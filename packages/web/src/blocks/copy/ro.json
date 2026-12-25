@@ -1427,7 +1427,7 @@
       "counts": "Pe o rază de {d}: {n} locuri pentru persoane cu dizabilități cu senzor, dintre care {free} libere și {occupied} ocupate; restul fără citire actuală.",
       "permit": "Doar cu un card de parcare valabil pentru persoane cu dizabilități. „Nicio citire actuală a senzorului” înseamnă necunoscut, nu liber.",
       "site": "locuri rezervate: {n}{when} (fără senzor, ocuparea nu este publicată)",
-      "siteWhen": ", rezervat: „{w}”",
+      "siteWhen": ", rezervat: {w}",
       "siteCounts": "Fără senzor pe o rază de {d}: amplasamente — {sites}, în total locuri rezervate — {spaces}; dacă un loc este liber nu se publică.",
       "permitOnly": "Doar cu un card de parcare valabil pentru persoane cu dizabilități."
     },

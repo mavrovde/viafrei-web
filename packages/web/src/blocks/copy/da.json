@@ -1385,7 +1385,7 @@
       "counts": "Inden for {d}: handicapparkeringspladser med sensor: {n}, heraf meldt ledige: {free} og optaget: {occupied}; resten uden aktuel melding.",
       "permit": "Kun for indehavere af et handicapparkeringskort. „Ingen aktuel sensormelding“ betyder ukendt, ikke ledig.",
       "site": "reserverede pladser: {n}{when} (ingen sensor, ingen belægning offentliggjort)",
-      "siteWhen": ", reserveret: „{w}“",
+      "siteWhen": ", reserveret: {w}",
       "siteCounts": "Uden sensor inden for {d}: placeringer: {sites}, reserverede pladser i alt: {spaces} — om en plads er ledig, offentliggøres ikke.",
       "permitOnly": "Kun for indehavere af et handicapparkeringskort."
     },

@@ -19,8 +19,8 @@ import { lineHtml, PAGE_ROWS, pagedRows, phonePage } from "../lib/card-rows.js";
 import { esc, mapPoint, osmMapLink, raw } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
-import type { Attribution } from "../home/germany-now.js";
-import { ADAPTER_LICENCE, creditLine } from "../home/tiles-render.js";
+import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
+import { creditLines, oncePerFamily, withoutNotes } from "../shared/credit-lines.js";
 import { atOf, berlinWhen, contextOf, creditedFamilies, shownOccupancy, sourceNameOf, sourcesFoot, speedRowsOn, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
@@ -39,6 +39,7 @@ import type { RoadJunction } from "./motorway-first.js";
 import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingViewOf, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { arr, isObj, nonBlank, num } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
+import { isSpeedNotice } from "../shared/credit-notes.js";
 
 /** A junction of the road (`listMotorways`), the one an API row names or the nearest to it. */
 type LayerJunction = { readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number };
@@ -82,8 +83,7 @@ function atJunctionHtml(lang: Lang, j: LayerJunction | null): string {
 
 /** The answer's credit lines for the families of the rows shown, each line once (two feeds of one publisher may share one), as plain lines (no disclosure). */
 export function creditLinesFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
-  const ctx = contextOf(lang, r);
-  return [...new Set(r.meta.attribution.filter((a, i, all) => families.has(a.family) && all.findIndex((b) => b.family === a.family) === i).map((a: Attribution) => creditLine(ctx, a)))].join("");
+  return creditLines(contextOf(lang, r), oncePerFamily(r.meta.attribution).filter((a) => families.has(a.family))).join("");
 }
 
 /** The answer's credit lines for the families of the rows shown, each family once, under the sources disclosure. */
@@ -662,10 +662,12 @@ export function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   // review of #200: the page asks every location the API gives (`MOTORWAY_SPEED_ROWS`, its most); a corridor holding more
   // says so in words (the source's batch, the rest not listed), never a bare "+N"
   const plus = (n: number, given: number): string => (n > 0 ? `<p class="pcard__note">${esc(fill(c.mw.panels.speedMore, { n, m: given }))}</p>` : "");
+  // the notice stands as the card's first line, so its credits do not say it again
+  const cited = { ...r, meta: withoutNotes(r.meta, isSpeedNotice) };
   const pageOf = ownPageOf(official);
-  const officialPart = official.length === 0 ? "" : listMore(lang, official.map((x) => speedRow(lang, x, pageOf(x)))) + speedNotesHtml(lang, official) + plus(more, listed.length) + datesHtml(lang, official) + creditsFor(lang, r, fam(official));
+  const officialPart = official.length === 0 ? "" : listMore(lang, official.map((x) => speedRow(lang, x, pageOf(x)))) + speedNotesHtml(lang, official) + plus(more, listed.length) + datesHtml(lang, official) + creditsFor(lang, cited, fam(official));
   const osmList = listMore(lang, osmRows.map((x) => speedRow(lang, x)), CARD_FIRST, "pcard__list");
-  const osm = osmRows.length === 0 ? "" : `<div class="pcard__osm">${osmList}${plus(osmTotal - osmRows.length, osmRows.length)}${creditsFor(lang, r, fam(osmRows))}${offerHtml(lang)}</div>`;
+  const osm = osmRows.length === 0 ? "" : `<div class="pcard__osm">${osmList}${plus(osmTotal - osmRows.length, osmRows.length)}${creditsFor(lang, cited, fam(osmRows))}${offerHtml(lang)}</div>`;
   return cardHtml(lang, "speed", c.mw.cards.kind.speed, official.length + osmAll.length, freshHtml(lang, r, now), `<p class="pcard__note">${esc(c.place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"))}</p>${officialPart}${osm}`);
 }
 

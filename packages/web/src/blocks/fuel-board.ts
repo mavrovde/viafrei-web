@@ -23,22 +23,20 @@
  * cheapest price's station is named with its town, linked to the town's page at its fuel card when the answer gives the
  * town's slug.
  */
-import { agePill, creditLine as creditFrame, esc, landNameOf, raw, tileNote, tileShell, type RenderedState } from "@viafrei/design";
-import { sourceCredit } from "../site/source-list.js";
+import { agePill, esc, landNameOf, raw, tileNote, tileShell, type RenderedState } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import type { NationalKeeper } from "../home/national-keeper.js";
 import { CLARITY_STOP_CLASS } from "../analytics/clarity.js";
 import { HOME_COPY, tt, type TileKey } from "../home/copy.js";
-import { metaOf, type Attribution, type NowMeta } from "../home/germany-now.js";
+import { metaOf, type NowMeta } from "../home/germany-now.js";
 import { berlinClock, berlinMoment, duration } from "../home/tiles-render.js";
 import { TAGS, berlinDayOf } from "../lib/dates.js";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { SETTINGS } from "../lib/settings.js";
-import { datedCredit } from "../site/attribution-year.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import type { Lang } from "../site/pages.js";
-import { entryLinkHtml } from "../site/source-entry.js";
+import { notesOfLine, prescribedCredit, pricesCredit, withoutUnowned } from "../shared/credit-lines.js";
 import { rulingLinesOf } from "./place-fuel.js";
 import { isCount, isInstant, isObj } from "../shared/json.js";
 
@@ -314,34 +312,6 @@ const NOTE_KEY: Readonly<Record<Exclude<RenderedState, "ok">, TileKey>> = { stal
 // Credits
 // ---------------------------------------------------------------------------
 
-const https = (u: string | null | undefined): u is string => typeof u === "string" && u.startsWith("https://");
-
-/** A licence-text link beside a line whose licensor prescribes none. */
-const licenceLink = (lang: Lang, a: Attribution): string =>
-  https(a.licenceUrl) ? ` · <a class="credit__licence" href="${s(a.licenceUrl)}" rel="license noopener noreferrer" lang="${lang}">${s(tt(lang, "tile.licenceText"))}</a>` : "";
-
-/** The prices' notes, verbatim: the board's answer carries one, the MTS-K's (`meta.notes.purpose`). */
-const notesOf = (meta: NowMeta): readonly string[] => [...meta.notes.condition, ...meta.notes.purpose];
-
-/** The prices' line, linked, with the MTS-K note in the same element (R6). */
-function pricesCredit(lang: Lang, meta: NowMeta, a: Attribution): string {
-  const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(a.text)}</a>` : s(a.text);
-  const notes = notesOf(meta).map((n) => ` <span class="credit__note">${s(n)}</span>`).join("");
-  return creditFrame({ body: raw(body), after: raw(licenceLink(lang, a) + entryLinkHtml(lang, a) + notes), ...(notes === "" ? {} : { modifier: "credit--fuel" }) });
-}
-
-/** The gazetteer's line: the register's prescribed links when its text is the register's, else linked as any line. */
-function gazetteerCredit(lang: Lang, a: Attribution, now: Date): string {
-  const text = datedCredit(a.text, now);
-  const reg = sourceCredit(a.family);
-  const parts = reg !== undefined && datedCredit(reg.text, now) === text ? reg.parts : null;
-  if (parts !== null) {
-    const dated = parts.map((p) => ({ ...p, text: datedCredit(p.text, now) }));
-    return creditFrame({ body: raw(dated.map((p) => (p.href === null ? s(p.text) : `<a href="${s(p.href)}" rel="license noopener noreferrer">${s(p.text)}</a>`)).join("")), after: raw(entryLinkHtml(lang, a)) });
-  }
-  const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(text)}</a>` : s(text);
-  return creditFrame({ body: raw(body), after: raw(licenceLink(lang, a) + entryLinkHtml(lang, a)) });
-}
 
 // ---------------------------------------------------------------------------
 // The tile
@@ -448,7 +418,8 @@ export function renderFuelBoardTile(lang: Lang, b: FuelBoard): string | null {
   const board = gazetteer === null ? "" : boardHtml(lang, b, now);
   const shown = quiet(summary.state) && board !== "" ? boardState(b, now) : summary;
   const note = board === "" && summary.state === "empty" ? tt(lang, "fuel.asked", { w: duration(lang, b.windowSeconds) }) : null;
-  const credits = pricesCredit(lang, b.meta, prices) + (gazetteer === null ? "" : gazetteerCredit(lang, gazetteer, new Date()));
+  // the consumers' note belongs to the prices' line, as does one the answer gives to no source
+  const credits = pricesCredit(lang, prices, prices.sourceUrl, notesOfLine(b.meta, prices.family)) + (gazetteer === null ? "" : prescribedCredit({ lang, meta: withoutUnowned(b.meta) }, gazetteer, new Date()));
   const state = shown.state;
   return tileShell({
     id: "fuel",

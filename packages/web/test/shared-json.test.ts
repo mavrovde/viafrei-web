@@ -58,6 +58,7 @@ describe("a shared helper is written once", () => {
     ["nameHtml", "import { esc } from \"@viafrei/design\";\nconst name = (n: string): string => `<span translate=\"no\">${esc(n)}</span>`;"],
     ["esc", "const escapeAttr = (s: string) => s.replace(/&/g, \"&amp;\").replace(/\"/g, \"&quot;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\");"],
     ["unescapeAttr", "const u = (s: string) => s.replace(/&#39;/g, \"'\").replace(/&quot;/g, '\"').replace(/&lt;/g, \"<\").replace(/&gt;/g, \">\").replace(/&amp;/g, \"&\");"],
+    ["anyText", "const read = { text(v: unknown): string | null { return typeof v === \"string\" ? v : null; } };"],
     ["metresBetween", readFileSync(join(src, "shared", "geo.ts"), "utf8").replaceAll("metresBetween", "far")],
   ])("%s, in another spelling, is refused", (name, code) => {
     expect(copiesIn("x.ts", code).map((c) => c.split(" = ")[1])).toContain(name);
@@ -67,6 +68,8 @@ describe("a shared helper is written once", () => {
       "const isText = (v: unknown): v is string => typeof v === \"string\";",
       "const text = (v: unknown): string => (typeof v === \"string\" ? v.trim() : \"\");",
       "export const make = (o: { n: number }) => { const read = (v: unknown) => (o.n > 0 && typeof v === \"number\" ? v : null); return read; };",
+      // a loop in a constant it needs: never run, a sample could keep it for ever
+      "const spin = (v: unknown) => { while (v === null) continue; return v; };\nconst text = (v: unknown) => (typeof v === \"string\" ? spin(v) : null);",
       "import { nameHtml } from \"../shared/html.js\";\nconst name = (n: string): string => nameHtml(n);",
     ]) expect(copiesIn("x.ts", code), code).toEqual([]);
   });

@@ -16,7 +16,7 @@ import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
 import type { BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { footnoteHtml, messageTextHtml, type MessageTranslation, phaseOf, type Situation, sourceNames, translatedNoteHtml, weekdayWhen, whenText, whereHtml } from "./entry.js";
+import { footnoteHtml, messageTextHtml, phaseOf, type Situation, sourceNames, translatedNoteHtml, weekdayWhen, whenText, whereHtml } from "./entry.js";
 import { motorwayPath } from "../site/motorways.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, listHtml } from "./motorway-card.js";
@@ -27,6 +27,7 @@ import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import { junctionNameHtml } from "./junction-name.js";
 import { showsOriginal } from "../i18n/original.js";
+import { translationOf } from "../shared/translation.js";
 import { isObj, nonBlank, num, objs } from "../shared/json.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 
@@ -130,13 +131,6 @@ export function coverageHtml(lang: Lang, sight: readonly Record<string, unknown>
   return `<p class="motorway__note">${esc(fill(c.coverage, { held: held.join(", ") }))}${missing.length === 0 ? "" : ` ${esc(fill(c.coverageMissing, { missing: missing.join(", ") }))}`}</p>`;
 }
 
-/** The API's translation of a message's detail (`MessageTranslation`), or null when the answer carries none. */
-export function detailTranslationOf(m: Record<string, unknown>): MessageTranslation | null {
-  const t = m["detailTranslation"];
-  if (!isObj(t) || (t["state"] !== "done" && t["state"] !== "pending" && t["state"] !== "none")) return null;
-  return { state: t["state"], language: strOr(t["language"], ""), machine: t["machine"] === true, text: typeof t["text"] === "string" ? t["text"] : null };
-}
-
 /**
  * A message's detail on a page in another language than German (viafrei-api#105 A1): the API's translation, marked
  * automatic and linked to the row's German original, or, while it is made, the German-only line marked pending
@@ -144,7 +138,7 @@ export function detailTranslationOf(m: Record<string, unknown>): MessageTranslat
  * translates nothing here (no translation, or none): the row then reads as it did before the translation.
  */
 export function messageDetailHtml(lang: Lang, road: string, m: Record<string, unknown>, k: number): { readonly line: string; readonly fold: string } {
-  const tr = detailTranslationOf(m);
+  const tr = translationOf(m["detailTranslation"]);
   if (showsOriginal(lang) || tr === null || tr.state === "none") return { line: "", fold: "" };
   // a message with no detail (absent, or white space alone) has no line: `messageTextHtml` says null
   const detail = typeof m["detail"] === "string" ? m["detail"] : null;
@@ -214,7 +208,7 @@ export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now:
   const body = listed.length === 0 ? `<p class="pcard__note">${esc(fill(m.none, { road }))}</p>` : `<ul class="pcard__list motorway__list">${listed.map((x, k) => messageRow(lang, road, r, x, k, now)).join("")}</ul>`;
   const credits = creditsFor(lang, r, familiesOf(listed, ["sourceFamily", "creditedFamilies"]));
   // the translation's note under the list when a row shows one (ours, automatic, the German binding, the models' credit)
-  const note = translatedNoteHtml(lang, listed.map((x) => ({ descriptionTranslation: nonBlank(x["detail"]) === null ? null : detailTranslationOf(x) })));
+  const note = translatedNoteHtml(lang, listed.map((x) => ({ description: nonBlank(x["detail"]), descriptionTranslation: nonBlank(x["detail"]) === null ? null : translationOf(x["detailTranslation"]) })));
   const translatedNote = note === null ? "" : `<p class="motorway__note">${note}</p>`;
   return cardHtml(lang, "messages", title, items.length, freshHtml(lang, r, now), body + german + translatedNote + told + cut + coverageHtml(lang, sight) + credits);
 }

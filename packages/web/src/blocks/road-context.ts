@@ -17,10 +17,9 @@ import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, type BlockRead } from "./common.js";
 import { blockHtml, capital, credits, dayOf, failedBlock, headHtml, listDateHtml, noteHtml, quoteHtml, radiusText, readHtml, rowsHtml, statedDay, whereHtml, wordOf, type Obj } from "./context-block.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
-import { translatedNoteHtml, type MessageTranslation } from "./entry.js";
-import { detailTranslationOf } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
 import { pageWords, showsOriginal } from "../i18n/original.js";
+import { translatedHtml, translationOf, translationsNote, type MessageTranslation } from "../shared/translation.js";
 import { isObj, num, objs, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 
@@ -55,7 +54,7 @@ function entranceFacts(lang: Lang, x: Obj, facts: Obj): readonly string[] {
 
 /** The API's translation of an entry's words into the page's language, once it is made; null on the German page and without one. */
 function translatedOf(lang: Lang, x: Obj): MessageTranslation | null {
-  const t = detailTranslationOf(x);
+  const t = translationOf(x["detailTranslation"]);
   return pageWords(lang, str(x["detail"]) ?? "", str(x["detail"]) === null ? null : t).by === "translation" ? t : null;
 }
 
@@ -64,12 +63,12 @@ function saidHtml(lang: Lang, label: string, x: Obj): string {
   const own = str(x["detail"]);
   if (own === null) return "";
   const t = translatedOf(lang, x);
-  return quoteHtml(lang, label, own) + (t === null ? "" : `; ${esc(BLOCKS_COPY[lang].entries.autoTranslation)}: <q lang="${lang}">${esc(t.text ?? "")}</q>`);
+  return quoteHtml(lang, label, own) + (t === null ? "" : `; ${translatedHtml(lang, esc(t.text ?? ""))}`);
 }
 
 /** What the shown translations of `rows` owe: ours, automatic, the German binding, the models' credit; "" with none. */
 function translatedNote(lang: Lang, rows: readonly Obj[]): string {
-  const note = translatedNoteHtml(lang, rows.map((x) => ({ descriptionTranslation: translatedOf(lang, x) })));
+  const note = translationsNote(lang, rows.map((x) => translatedOf(lang, x)));
   return note === null ? "" : `<p class="pcard__note">${note}</p>`;
 }
 

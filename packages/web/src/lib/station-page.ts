@@ -131,7 +131,6 @@ async function stationCards(
   s: StationSections,
   o: {
     readonly page: BlockRead;
-    readonly meta: Parameters<typeof withLinkedOsmNotice>[2];
     readonly now: Date;
     readonly filter: ReturnType<typeof boardFilterOf>;
     readonly params: URLSearchParams;
@@ -148,7 +147,7 @@ async function stationCards(
   let html = out.html;
   if (!html.includes(OSM_STATION_MARKER) && linkedStationSlugs(lang, html).some((x) => x !== o.slug)) {
     const catalogue = await readStationIndex(o.api.cache, o.api.timeoutMs);
-    const linked = catalogue === null ? null : withLinkedOsmNotice(lang, html, o.meta, catalogue);
+    const linked = catalogue === null ? null : withLinkedOsmNotice(lang, html, catalogue);
     if (linked === null) throw new StationNoticeUnread("a linked station's OpenStreetMap notice is unread: the station catalogue did not answer");
     html = linked;
   }
@@ -201,7 +200,7 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   const place = bundle === undefined ? reading.then((x) => placeOf(x.location)) : location.then(placeOf);
   const areaOf = (point: string, reads?: PlaceCardReads): Promise<ObjectArea> => placeCardsArea(api.cache, lang, point, h.name, { ...t, place, open: STATION_CARDS_OPEN, ownStation: a.slug, chargingFilter: chargingFilterOf(params), ...(reads === undefined ? {} : { reads }), ...(api.now === undefined ? {} : { now: api.now() }) });
   const area = at !== null && later ? cardsLaterArea({ lang, kind: "station", at, label: h.name, own: a.slug, ev: chargingFilterForward(params) }, place) : stationArea(at, bundle, areaOf);
-  const cards = stationCards(lang, s, { page, meta, now, filter, params, api, slug: a.slug, reading, area });
+  const cards = stationCards(lang, s, { page, now, filter, params, api, slug: a.slug, reading, area });
   // its failure is the page body's to log and show (`streamedBlock`): marked handled here, so the time until the body
   // awaits it never makes it an unhandled rejection
   cards.catch(() => undefined);

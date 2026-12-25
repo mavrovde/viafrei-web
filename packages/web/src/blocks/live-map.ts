@@ -21,7 +21,8 @@ import { RAIL_INFRAGO } from "../generated/rail-infrago.js";
 import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import { VG2500_KREISE } from "../generated/vg2500-kreise.js";
 import { metaOf } from "../home/germany-now.js";
-import { creditLine } from "../home/tiles-render.js";
+import type { Attribution } from "../home/germany-now.js";
+import { creditLines, oncePerFamily } from "../shared/credit-lines.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
 import { datedCredit } from "../site/attribution-year.js";
 import { compareMotorways, motorwayPath } from "../site/motorways.js";
@@ -235,21 +236,11 @@ export type LiveMapReads = { readonly lines: BlockRead; readonly states: BlockRe
  */
 function creditsOfRead(lang: Lang, r: BlockRead | null, skip: ReadonlySet<string> = new Set(), summarised = false, now: Date = new Date()): string {
   if (r === null) return "";
-  const c = contextOf(lang, r);
-  const seen = new Set(skip);
-  return r.meta.attribution
-    .filter((a) => {
-      if (seen.has(a.family)) return false;
-      seen.add(a.family);
-      return true;
-    })
-    .map((a) => {
-      const own = summarised ? alteredLineOf(a.family) : null;
-      return creditLine(c, own === null ? a : { ...a, text: datedCredit(own, now) });
-    })
-    // Two families of one register entry (`dwd_warnings`, `dwd_warnings_en`) give one summary line: print it once.
-    .filter((line, i, all) => all.indexOf(line) === i)
-    .join("");
+  const worded = (a: Attribution): Attribution => {
+    const own = summarised ? alteredLineOf(a.family) : null;
+    return own === null ? a : { ...a, text: datedCredit(own, now) };
+  };
+  return creditLines(contextOf(lang, r), oncePerFamily(r.meta.attribution).filter((a) => !skip.has(a.family)).map(worded)).join("");
 }
 
 const familiesOf = (r: BlockRead): ReadonlySet<string> => new Set(r.meta.attribution.map((a) => a.family));

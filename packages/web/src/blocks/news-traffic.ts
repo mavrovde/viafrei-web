@@ -27,7 +27,8 @@ import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
 import { HOME_COPY, tt } from "../home/copy.js";
-import { creditLine, momentText } from "../home/tiles-render.js";
+import { momentText } from "../home/tiles-render.js";
+import { creditLines } from "../shared/credit-lines.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { contextOf, lacksSources, type BlockRead } from "./common.js";
@@ -244,7 +245,7 @@ function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeo
   // a family the API lists the closure with (`alsoFrom`) is always named
   const publisher = byFamily.get(a.family);
   const others = a.also.map((f) => byFamily.get(f)).filter((x): x is Attribution => x !== undefined && (x.licence !== publisher?.licence || a.from?.includes(x.family) === true));
-  const credits = [publisher, ...others].filter((x): x is Attribution => x !== undefined).map((x) => creditLine(ctx, x)).join("");
+  const credits = creditLines(ctx, [publisher, ...others].filter((x) => x !== undefined)).join("");
   return (
     `<li class="news-entry news-entry--traffic" id="${announcementId(a.key ?? a.id)}">` +
     `<p class="news-entry__meta"><span class="news-badge news-badge--traffic">${esc(c.badge)}</span> ` +

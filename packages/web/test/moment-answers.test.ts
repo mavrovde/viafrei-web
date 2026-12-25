@@ -11,7 +11,6 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { all } from "@viafrei/design/testing";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { t, type MessageKey } from "../src/i18n/index.js";
 import { FUEL_ASKS, MOMENTS, TOOL_GROUPS, TOOL_GROUP_SIGNS, answerKey } from "../src/site/examples.js";
@@ -108,7 +107,7 @@ describe("the home's moments answer EVERY question (owner 2026-10-05: \"Not only
     // 2.6.19 (#746): through CreditList, whose every line is a CreditItem
     expect(ans).toContain("<CreditList lang={lang} credits={full}");
     expect(readFileSync(join(SRC, "components", "CreditList.astro"), "utf8")).toContain("<CreditItem c={c} lang={lang} />");
-    expect(all(readFileSync(join(SRC, "components", "CreditItem.astro"), "utf8"), "li[lang=\"de\"]").length).toBeGreaterThan(0);
+    expect(readFileSync(join(SRC, "components", "CreditItem.astro"), "utf8")).toContain("registerCreditHtml(c, lang");
     expect(ans).toContain('t(lang, "day.answer.asOf", answer.values)');
     // the first is shown open, outside the fold
     expect(day.indexOf("answerKey(m, 1)")).toBeLessThan(day.indexOf('<details class="fold moment__more">', day.indexOf("MOMENTS.map((m, n)")));

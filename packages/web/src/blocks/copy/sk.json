@@ -1464,7 +1464,7 @@
       "counts": "Do {d}: miesta pre ľudí so zdravotným postihnutím so senzorom: {n}, z toho hlásené voľné: {free}, obsadené: {occupied}; ostatné bez aktuálneho údaja.",
       "permit": "Len pre držiteľov parkovacieho preukazu pre ľudí so zdravotným postihnutím. „Žiadny aktuálny údaj senzora“ znamená neznáme, nie voľné.",
       "site": "vyhradené miesta: {n}{when} (bez senzora, obsadenosť sa nezverejňuje)",
-      "siteWhen": ", vyhradené: „{w}“",
+      "siteWhen": ", vyhradené: {w}",
       "siteCounts": "Bez senzora do {d}: lokality: {sites}, spolu vyhradených miest: {spaces} – či je miesto voľné, sa nezverejňuje.",
       "permitOnly": "Len pre držiteľov parkovacieho preukazu pre ľudí so zdravotným postihnutím."
     },

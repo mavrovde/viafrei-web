@@ -1386,7 +1386,7 @@
       "counts": "Dans un rayon de {d} : places pour personnes handicapées avec capteur : {n}, dont libres : {free}, occupées : {occupied} ; les autres n’ont pas de relevé actuel.",
       "permit": "Réservé aux titulaires d’une carte de stationnement pour personnes handicapées. « Pas de relevé actuel du capteur » signifie inconnu, pas libre.",
       "site": "places réservées : {n}{when} (sans capteur, aucune occupation publiée)",
-      "siteWhen": ", réservées : « {w} »",
+      "siteWhen": ", réservées : {w}",
       "siteCounts": "Sans capteur dans un rayon de {d} : sites : {sites}, avec au total {spaces} places réservées — on ne publie pas si une place est libre.",
       "permitOnly": "Réservé aux titulaires d’une carte de stationnement pour personnes handicapées."
     },

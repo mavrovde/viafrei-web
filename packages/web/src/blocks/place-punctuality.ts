@@ -17,7 +17,8 @@
 import { esc, landNameOf } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
-import { contextOf, creditsOf, readBlock, type BlockRead } from "./common.js";
+import { contextOf, readBlock, type BlockRead } from "./common.js";
+import { creditsOf } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { count, isObj } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";

@@ -11,6 +11,8 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache, createApiLimiter, type ApiCache, type CachedReadOptions } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { citiesCard, crossingsCard, fetchMotorwayPageFromApi, fetchMotorwayPageStreamed, junctionSlug, motorwayPageHead, renderMotorwayPage, roadWeatherCard, routeHtml, timelineHtml, weatherCard, type MotorwayReads } from "../src/blocks/motorway-page.js";
+import { notesByFamilyOf } from "../e2e/api-world.js";
+import type { ApiFetch } from "../src/api/client.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
@@ -150,10 +152,17 @@ afterEach(() => {
   mocks = [];
 });
 const ok = (body: unknown): MockReply => ({ status: 200, body });
+/** The recorded answers predate `meta.notesByFamily`, which the API gives on every data answer: each note beside its own source, as the contract asks. */
+const split = (fetchImpl: ApiFetch): ApiFetch => async (url, init) => {
+  const r = await fetchImpl(url, init);
+  const body = (await r.json()) as { meta?: { attribution?: unknown; notes?: { condition?: readonly string[] }; notesByFamily?: unknown } };
+  if (body.meta?.notes?.condition !== undefined && Array.isArray(body.meta.attribution) && body.meta.notesByFamily === undefined) body.meta.notesByFamily = notesByFamilyOf(body as Parameters<typeof notesByFamilyOf>[0]);
+  return { status: r.status, headers: r.headers, json: () => Promise.resolve(body) };
+};
 const cacheOf = (o: Parameters<typeof createApiMock>[0] = {}) => {
   const m = createApiMock({ ...o, respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()), ...o.respond } });
   mocks.push(m);
-  return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
+  return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: split(m.fetch), env: {} }) };
 };
 /** An exit page as the exit catalogue lists it (`verdict`); `exit-robots-13.test.ts` holds the one it does not. */
 const page = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, segment?: string) => {

@@ -322,7 +322,9 @@ describe("a station page linking a neighbour the match alone decided carries tod
   };
 
   it("the neighbour linked and credited: the notice once, at the page's end, today's words", async () => {
-    const a = await resolve(catalogue(neighbours));
+    const cat = catalogue(neighbours);
+    // the catalogue's notes are other sources', as its split says
+    const a = await resolve({ ...cat, meta: { ...cat.meta, notesByFamily: { kvb_aufzugsstoerung: metaOf(cat).notes } } } as Env);
     expect(a.kind).toBe("page");
     if (a.kind !== "page") return;
     expect(linkedStationSlugs("de", a.html)).toContain("koeln-neumarkt");
@@ -342,12 +344,22 @@ describe("a station page linking a neighbour the match alone decided carries tod
     expect(a.kind === "page" ? a.html : "x").not.toContain("data-osm-stations");
   });
 
+  it("the notice of a linked neighbour stands alone, so it prints the match's own note and one the catalogue gives to no source", () => {
+    const cat = catalogue(neighbours);
+    const notes = (...condition: string[]) => ({ condition, purpose: [] });
+    const meta = { ...metaOf(cat), notes: notes("Own note", "Another's note", "Caveat"), notesByFamily: { [OSM_STATION_FAMILY]: notes("Own note"), other: notes("Another's note") } };
+    const html = withLinkedOsmNotice("de", "<section><a href=\"/de/station/koeln-neumarkt\">Köln Neumarkt</a></section>", { data: cat.data, meta }) ?? "";
+    expect(all(html, ".credit__note").map(text)).toEqual(["Own note", "Caveat"]);
+    // beside the other lines of its answer the notice leaves the caveat to them
+    expect(all(osmStationNoticeHtml("de", meta, OSM), ".credit__note").map(text)).toEqual(["Own note"]);
+  });
+
   it("a fragment carrying the notice already gets no second, whatever it links", () => {
     const cat = catalogue(neighbours);
     const html = `<section><a href="/de/station/koeln-neumarkt">Köln Neumarkt</a>${osmStationNoticeHtml("de", metaOf(cat), OSM)}</section>`;
-    expect(withLinkedOsmNotice("de", html, metaOf(cat), { data: cat.data, meta: metaOf(cat) })).toBe(html);
+    expect(withLinkedOsmNotice("de", html, { data: cat.data, meta: metaOf(cat) })).toBe(html);
     const bare = "<section><a href=\"/de/station/koeln-neumarkt\">Köln Neumarkt</a></section>";
-    expect(withLinkedOsmNotice("de", bare, metaOf(cat), { data: cat.data, meta: metaOf(cat) })?.match(/data-osm-stations/gu)).toHaveLength(1);
+    expect(withLinkedOsmNotice("de", bare, { data: cat.data, meta: metaOf(cat) })?.match(/data-osm-stations/gu)).toHaveLength(1);
   });
 
   it("the station itself matched and a matched neighbour: one notice, never two", async () => {

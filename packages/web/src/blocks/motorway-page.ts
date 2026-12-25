@@ -19,7 +19,6 @@
  * fragment the layout loads (`motorway-fuel.ts`).
  */
 import { limitsUnsaidHtml } from "./work-facts.js";
-import { creditLine, looseNotes } from "../home/tiles-render.js";
 import { isWarningsFamily } from "../site/summary-credit.js";
 import { pagedRows, restRow, rowsFold } from "../lib/card-rows.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -30,7 +29,8 @@ import type { Lang } from "../site/pages.js";
 import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
-import { atOf, instant, berlinWhen, contextOf, creditsOf, DWD_WARNINGS_FAMILY, oldWarningsOf, oldWarningsReason, lacksSources, lampOn, readBlock, sourcesFoot, staleSourcesHtml, type BlockRead, readAt } from "./common.js";
+import { atOf, instant, berlinWhen, contextOf, DWD_WARNINGS_FAMILY, oldWarningsOf, oldWarningsReason, lacksSources, lampOn, readBlock, sourcesFoot, staleSourcesHtml, type BlockRead, readAt } from "./common.js";
+import { creditLines, creditsOf, creditsOfSeveral } from "../shared/credit-lines.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { NO_CHARGING_FILTER, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
@@ -284,7 +284,7 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
   const why = rows.length === 0 ? "" : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${rows.map(reason).join("")}</ol>`;
   // a reason that counts the DWD's warnings is our summary of them: its line stands with it
   const warned = d.lampReasons.some((x) => x.reason === "weather_warning" && x.count > 0) ? r.meta.attribution.filter((a) => isWarningsFamily(a.family)) : [];
-  const source = [...new Set(warned.map((a) => creditLine(contextOf(lang, r), a)))].join("");
+  const source = creditLines(contextOf(lang, r), warned).join("");
   return `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header><div class="ampel__body">${ampelSvgHtml(lang, w, "ampel", why === "" ? "ampel-line" : "ampel-why")}<div class="ampel__text"><p class="ampel__line" id="ampel-line">${line}</p><p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}${source}</div></div>${ampelHowHtml(lang)}</section>`;
 }
 
@@ -1422,12 +1422,6 @@ function pageCardsOf(p: PageParts, live: readonly string[]): readonly string[] {
   return all.map((x) => (paging === null || view.you !== null ? pageCard(x, { lang, road, exit: null, open: null }, Infinity) : pageCard(x, paging)));
 }
 
-/** `r` with the notes the answers of `others` owe their families beside its own: one list of credits speaks for all of them. */
-function withNotesOf(r: BlockRead, others: readonly (BlockRead | null | undefined)[]): BlockRead {
-  const theirs = Object.assign({}, ...others.map((x) => x?.meta.notesByFamily ?? {})) as BlockRead["meta"]["notesByFamily"];
-  return Object.keys(theirs).length === 0 ? r : { ...r, meta: { ...r.meta, notesByFamily: { ...theirs, ...r.meta.notesByFamily } } };
-}
-
 /** The page's sources: only the publishers whose rows it shows (today's `#mw-sources`), never every family an answer lists. */
 function pageCreditsHtml(p: PageParts, ways: string): string {
   const { reads, cond, exit } = p;
@@ -1446,14 +1440,8 @@ function pageCreditsHtml(p: PageParts, ways: string): string {
   ];
   const ends = (exit === null && MOTORWAY_ENDS[p.road] !== undefined) || (!cond.stale && measured !== null && measured.near.length > 0);
   const used = usedAttributions({ cond, placed: p.placed, stated: measuredFamilies(measured), list: reads.list, route: (p.junctions ?? []).length > 0, reads: shown, ends });
-  const noted = withNotesOf(cond, [reads.list, ...shown]);
-  // notes the conditions' answer names no family for: `creditsOf` prints them only where no note names one
-  // and leaves out one that stands beside a source's line here already; one of a source without a line here stays
-  const told = new Set(used.flatMap((a) => noted.meta.notesByFamily[a.family] ?? []).flatMap((n) => [...n.condition, ...n.purpose]));
-  const untold = (list: readonly string[]): readonly string[] => list.filter((n) => !told.has(n));
-  const { condition, purpose } = cond.meta.notes;
-  const loose = noted === cond ? "" : looseNotes(contextOf(p.lang, { ...cond, meta: { ...cond.meta, notes: { condition: untold(condition), purpose: untold(purpose) } } }));
-  return sourcesFoot(p.lang, creditsOf(contextOf(p.lang, noted), used) + loose);
+  // a note without a source of its own stands here for the conditions' answer; each other answer's stands in its card
+  return sourcesFoot(p.lang, creditsOfSeveral(p.lang, [cond.meta, ...[reads.list, ...shown].map((r) => r?.meta)], used, { looseOf: "first" }));
 }
 
 /**

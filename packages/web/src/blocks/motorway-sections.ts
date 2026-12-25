@@ -14,19 +14,19 @@
  *
  * Pure; every value is escaped here.
  */
-import { creditLine as creditFrame, esc, raw } from "@viafrei/design";
+import { esc } from "@viafrei/design";
 import { sourceCredit } from "../site/source-list.js";
 import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Attribution } from "../home/germany-now.js";
 import { hatchedHtml } from "./hatched-marks.js";
-import { creditLine, creditNotesHtml } from "../home/tiles-render.js";
+import { creditLines, inlineCredits, oncePerFamily, oncePerText, summaryCredit } from "../shared/credit-lines.js";
 import { wayOf } from "../home/report-text.js";
 import { connectNoteLineHtml, endpointChipHtml } from "../lib/connect-note.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
 import { TAGS, berlinDayOf } from "../lib/dates.js";
 import { motorwayExitPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
-import { entryLinkHtml, withEntryLink } from "../site/source-entry.js";
+import { withEntryLink } from "../site/source-entry.js";
 import { exitSlug } from "../site/slug.js";
 import { atOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
@@ -99,9 +99,7 @@ const DWD_SUMMARY = alteredLineOf("dwd_warnings");
 export function marksCreditHtml(lang: Lang, shows: string, warnings: BlockRead | null): string {
   if (DWD_SUMMARY === null) return "";
   const by = warnings?.meta.attribution.find((a) => isWarningsFamily(a.family));
-  const notes = warnings === null || by === undefined ? "" : creditNotesHtml(contextOf(lang, warnings), by.family);
-  const after = by === undefined ? "" : entryLinkHtml(lang, by) + notes;
-  return creditFrame({ body: raw(`<span lang="${lang}">${esc(shows)}</span> ${esc(DWD_SUMMARY)}`), after: raw(after), ...(notes === "" ? {} : { modifier: "credit--note" }) });
+  return summaryCredit(lang, shows, DWD_SUMMARY, warnings === null || by === undefined ? null : { meta: warnings.meta, source: by });
 }
 
 /**
@@ -433,7 +431,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   // the sources of what is drawn: the base map, the lines' own line (the BASt LCL), the reports' publishers, and each
   // drawn layer's own publishers
   const drawnFamilies = new Set(marks.flatMap((m) => familiesOfSituation(m.r.s)));
-  const layerCredits = (r: BlockRead | null | undefined, ms: readonly PointMark[], all = false): string[] => (r === undefined || r === null || ms.length === 0 ? [] : creditsOf(lang, r, (a) => all || ms.some((m) => m.family === a.family)));
+  const layerCredits = (r: BlockRead | null | undefined, ms: readonly PointMark[], all = false): readonly string[] => (r === undefined || r === null || ms.length === 0 ? [] : creditsOf(lang, r, (a) => all || ms.some((m) => m.family === a.family)));
   const credits = [
     ...creditsOf(lang, lines, () => true),
     // the towns' GN250 line exactly when towns are drawn (M32)
@@ -463,10 +461,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
 }
 
 /** The credit lines of `r`'s attributions that `keep` admits, each family once, as the answer states them. */
-function creditsOf(lang: Lang, r: BlockRead, keep: (a: Attribution) => boolean): string[] {
-  const ctx = contextOf(lang, r);
-  return r.meta.attribution.filter((a, i, all) => keep(a) && all.findIndex((b) => b.family === a.family) === i).map((a) => creditLine(ctx, a));
-}
+const creditsOf = (lang: Lang, r: BlockRead, keep: (a: Attribution) => boolean): readonly string[] => creditLines(contextOf(lang, r), oncePerFamily(r.meta.attribution).filter(keep));
 
 // ---------------------------------------------------------------------------
 // The rules of every motorway
@@ -573,7 +568,7 @@ export function lorryBanHtml(lang: Lang, r: BlockRead | null | undefined, now: D
 function banExample(lang: Lang, i: AskInput, now: Date): QA[] {
   const o = banOf(i.ban);
   const said = o === null ? [] : banSentences(lang, o, now);
-  return said.length === 0 ? [] : [{ q: fillHtml(BLOCKS_COPY[lang].mw.ask.qBan, { road: nameHtml(i.road) }), a: esc(said.join(" ")), by: [rulesAttribution()] }];
+  return said.length === 0 ? [] : [{ q: fillHtml(BLOCKS_COPY[lang].mw.ask.qBan, { road: nameHtml(i.road) }), a: esc(said.join(" ")), by: rulesSource(lang, i.cond) }];
 }
 
 /**
@@ -590,7 +585,7 @@ export function roadLengthKm(junctions: readonly Pick<RoadJunction, "km">[]): nu
 /** "On every motorway": the speed, the rescue lane and the emergency numbers, the review date and the credit line. */
 export function rulesHtml(lang: Lang, cond: BlockRead, ban = ""): string {
   const c = BLOCKS_COPY[lang].mw.rules;
-  const credit = sourcesFoot(lang, creditLine(contextOf(lang, cond), rulesAttribution()));
+  const credit = sourcesFoot(lang, creditLines(contextOf(lang, cond), [rulesAttribution()]).join(""));
   return (
     `<section class="motorway__layer motorway__rules" id="mw-rules" aria-labelledby="mw-rules-t"><h2 class="motorway__h2" id="mw-rules-t">${esc(c.head)}</h2>` +
     ban +
@@ -652,19 +647,20 @@ const ASK_EXAMPLES = 3;
 const PLANNED_DAYS = 7;
 
 /** `foot`: the credits of an answer from many sources as a card's foot shows them, in place of the source line. */
-type Credited = Pick<Attribution, "family" | "text">;
-type QA = { readonly q: string; readonly a: string; /** Its source line's credits, none for no line. */ readonly by: readonly Credited[]; readonly foot?: string };
+type QA = { readonly q: string; readonly a: string; /** Its source line (`inlineCredits`); "" for no line. */ readonly by: string; readonly foot?: string };
 
 /** The most sources an example names whole in its source line. */
 const SOURCES_IN_LINE = 2;
 /** What an example owes the answer's `families`: their texts, each once, in its source line; past `SOURCES_IN_LINE` the publishers' names in view and the lines behind the cards' fold. */
 function sourcesOf(lang: Lang, r: BlockRead, families: ReadonlySet<string>): Pick<QA, "by" | "foot"> {
-  const by = [...new Map(r.meta.attribution.filter((a) => families.has(a.family)).map((a) => [creditTextOf(a), a] as const)).values()];
-  if (by.length > SOURCES_IN_LINE) return { by: [], foot: sourcesFoot(lang, creditLinesFor(lang, r, families)) };
-  return { by };
+  const by = oncePerText(r.meta, r.meta.attribution.filter((a) => families.has(a.family)).map((a) => ({ ...a, text: creditTextOf(a) })));
+  if (by.length > SOURCES_IN_LINE) return { by: "", foot: sourcesFoot(lang, creditLinesFor(lang, r, families)) };
+  return { by: inlineCredits(contextOf(lang, r), by) };
 }
-/** The answer's attribution of `family`; none when the answer carries none. */
-const sourceOf = (r: BlockRead | null, family: string): readonly Credited[] => r?.meta.attribution.filter((a) => a.family === family).slice(0, 1) ?? [];
+/** The source line of `family`; "" when the answer does not credit it. */
+const sourceOf = (lang: Lang, r: BlockRead | null, family: string): string => (r === null ? "" : inlineCredits(contextOf(lang, r), r.meta.attribution.filter((a) => a.family === family).slice(0, 1)));
+/** The source line of the rules of the road, which are our own reading of the law. */
+const rulesSource = (lang: Lang, cond: BlockRead): string => inlineCredits(contextOf(lang, cond), [rulesAttribution()]);
 
 export type AskInput = {
   readonly road: string;
@@ -693,7 +689,7 @@ export function askExamples(lang: Lang, i: AskInput, now: Date): readonly QA[] {
   const c = BLOCKS_COPY[lang].mw.ask;
   const road = nameHtml(i.road);
   const out: QA[] = [...liveExamples(lang, i, now), ...plannedExample(lang, i, now), ...siteExamples(lang, i, now), ...banExample(lang, i, now), ...routeExample(lang, i)];
-  out.push({ q: fillHtml(c.qRescue, { road }), a: citedHtml(BLOCKS_COPY[lang].mw.rules.rescue), by: [rulesAttribution()] });
+  out.push({ q: fillHtml(c.qRescue, { road }), a: citedHtml(BLOCKS_COPY[lang].mw.rules.rescue), by: rulesSource(lang, i.cond) });
   return out.slice(0, ASK_EXAMPLES);
 }
 
@@ -794,7 +790,7 @@ function plannedExample(lang: Lang, i: AskInput, now: Date): QA[] {
   const phase = phaseOf(p);
   const begins = phase === null ? (p.from === null ? null : new Date(p.from)) : phase.from;
   const s = begins === null ? t : berlinWhen(lang, begins, now);
-  return [{ q: fillHtml(c.qPlanned, { road: nameHtml(i.road) }, { d: PLANNED_DAYS }), a: fillHtml(c.aPlanned, { where: what }, { planned: plural(lang, c.plannedN, closures.length), s, t }), by: sourceOf(i.cond, p.sourceFamily ?? "autobahn") }];
+  return [{ q: fillHtml(c.qPlanned, { road: nameHtml(i.road) }, { d: PLANNED_DAYS }), a: fillHtml(c.aPlanned, { where: what }, { planned: plural(lang, c.plannedN, closures.length), s, t }), by: sourceOf(lang, i.cond, p.sourceFamily ?? "autobahn") }];
 }
 
 /** A free lorry space and a fast charger, each with its junction. */
@@ -826,14 +822,13 @@ function routeExample(lang: Lang, i: AskInput): QA[] {
   const road = nameHtml(i.road);
   const km = roadLengthKm(js);
   const along = km === null ? "" : ` ${esc(fill(c.aRouteKm, { km: distanceText(lang, km * 1000) }))}`;
-  return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: junctionNameHtml(lang, wholeJunction(a)), b: junctionNameHtml(lang, wholeJunction(b)) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }) + along, by: sourceOf(i.list, "bast_lcl") }];
+  return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: junctionNameHtml(lang, wholeJunction(a)), b: junctionNameHtml(lang, wholeJunction(b)) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }) + along, by: sourceOf(lang, i.list, "bast_lcl") }];
 }
 
 /** One example: the question, the answer, its source line (or the foot of its many sources), and the connect note. */
 function exampleHtml(lang: Lang, x: QA, note: string): string {
   const c = BLOCKS_COPY[lang].mw.ask;
-  const by = `<span lang="de">${x.by.map((a) => esc(creditTextOf(a)) + entryLinkHtml(lang, a)).join(" · ")}</span>`;
-  const src = x.by.length === 0 ? "" : `<p class="motorway__src">${fillHtml(c.source, { s: by })}</p>`;
+  const src = x.by === "" ? "" : `<p class="motorway__src">${fillHtml(c.source, { s: `<span lang="de">${x.by}</span>` })}</p>`;
   const foot = x.foot === undefined ? "" : `<div class="motorway__src">${x.foot}</div>`;
   return `<li><q class="pcard__q">${x.q}</q><p class="motorway__answer">${x.a}</p>${src}${foot}${note}</li>`;
 }

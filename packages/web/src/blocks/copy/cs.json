@@ -1436,7 +1436,7 @@
       "counts": "V okruhu {d}: místa pro ZTP se senzorem: {n}, z toho hlášeno volných: {free} a obsazených: {occupied}; ostatní bez aktuálního hlášení.",
       "permit": "Jen pro držitele parkovacího průkazu pro osoby se zdravotním postižením. „Žádné aktuální hlášení senzoru“ znamená neznámé, ne volné.",
       "site": "vyhrazená místa: {n}{when} (bez senzoru, obsazenost se nezveřejňuje)",
-      "siteWhen": ", vyhrazeno: „{w}“",
+      "siteWhen": ", vyhrazeno: {w}",
       "siteCounts": "Bez senzoru v okruhu {d}: lokality: {sites}, vyhrazených míst celkem: {spaces} — zda je místo volné, se nezveřejňuje.",
       "permitOnly": "Jen pro držitele parkovacího průkazu pro osoby se zdravotním postižením."
     },

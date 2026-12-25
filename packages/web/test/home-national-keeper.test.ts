@@ -17,6 +17,7 @@ import { readNow } from "../src/home/germany-now.js";
 import { clearHomeKept } from "../src/lib/home-kept.js";
 import { setLogSink } from "../src/lib/log.js";
 import { EMBEDDED_TILES } from "../src/lib/tiles.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf } from "./api-mock.js";
 
 // each home's own `/v1/germany/now`: the most keys the keeper can hold (the settings are read when they are first imported)
@@ -73,6 +74,24 @@ async function motorwayFlood(cache: ApiCache, n: number, lang: "de" | "en"): Pro
 afterEach(() => {
   for (const k of keepers.splice(0)) k.stop();
   clearHomeKept();
+});
+
+describe("many languages", () => {
+  it("one look asks at most the set number of reads at once, and all of them", async () => {
+    let [open, most, asked] = [0, 0, 0];
+    const get = async (): Promise<unknown> => {
+      most = Math.max(most, ++open);
+      asked += 1;
+      await new Promise((r) => setTimeout(r, 1));
+      open -= 1;
+      return { state: "fresh" };
+    };
+    const keeper = createNationalKeeper({ get, pin: () => undefined, holds: () => false } as unknown as ApiCache, { timer: false, atOnce: 3 });
+    keepers.push(keeper);
+    for (const l of LIVE_LANGS) keeper.watch(l, NOW_NEEDS, 1_000);
+    await keeper.tick();
+    expect([most, asked]).toEqual([3, LIVE_LANGS.length + 4]);
+  });
 });
 
 describe("the home's national reads in the site cache", () => {

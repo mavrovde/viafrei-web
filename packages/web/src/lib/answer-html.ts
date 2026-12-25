@@ -8,13 +8,11 @@
  * A string, not a component, because the place cards are a digest fragment the
  * shell splices answers into (`lib/place-asks.ts`); the home's `LiveAsk` and the
  * sign use the same functions, so a live answer is credited the same wherever
- * it stands. The credit line is `CreditItem.astro`'s markup, and
- * `test/answer-html.test.ts` holds the two to the same output.
+ * it stands. The credit line is the register's (`shared/credit-lines.ts`).
  */
 import type { ConnectSource } from "@viafrei/design";
 import { sourceCredit, type SourceCredit as Credit } from "../site/source-list.js";
-import { entryLinkHtml } from "../site/source-entry.js";
-import { datedCredit } from "../site/attribution-year.js";
+import { registerCreditHtml } from "../shared/credit-lines.js";
 import { t } from "../i18n/index.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { answerParts, answerState, answerTime, type AskEntry, type AskNote } from "./ask.js";
@@ -22,27 +20,8 @@ import { connectNoteHtml } from "./connect-note.js";
 import { showsOriginal } from "../i18n/original.js";
 import { escQuoted } from "../shared/html.js";
 
-
-
 /** The escape by the name the legal pages' frame reads it: that file is part of their dated content, so an import in it is not moved for tidiness. */
 export { escQuoted as esc } from "../shared/html.js";
-
-/**
- * `CreditItem.astro`, as a string. `summarised`: the sentence is our summary of the source's values, so a source that
- * prescribes a line for that case (`altered`, the DWD's "Datenbasis: …, zusammengefasst") is credited by it, never by its
- * "Quelle:" line (data-steward 2026-10-15, C1); its licence link stays.
- */
-export function creditHtml(c: Credit, lang: Lang, summarised = false, now: Date = new Date()): string {
-  // #804: a line naming the year of retrieval says the reader's Berlin year, by this request's clock.
-  const own = summarised && c.altered !== null ? datedCredit(c.altered, now) : null;
-  const body =
-    c.parts !== null && own === null
-      ? c.parts.map((p) => (p.href === null ? escQuoted(p.text) : `<a href="${escQuoted(p.href)}" rel="license noopener noreferrer">${escQuoted(p.text)}</a>`)).join("")
-      : `<a href="${escQuoted(c.url)}" rel="noopener noreferrer">${escQuoted(own ?? datedCredit(c.text, now))}</a>` +
-        (c.licence !== null ? ` · <a class="credit__licence" href="${escQuoted(c.licence.url)}" rel="license noopener noreferrer" lang="${lang}">${escQuoted(t(lang, "sources.licenceText"))}</a>` : "");
-  const condition = c.condition !== null ? `<br><span class="credit__condition">${escQuoted(c.condition)}</span>` : "";
-  return `<li lang="de">${body}${entryLinkHtml(lang, { family: c.id, text: c.text })}${condition}</li>`;
-}
 
 /** The ODbL databases an answer may come from, and the name its § 4.6 offer gives each (the digest's, on the place cards). */
 const ODBL_OSM = "osm";
@@ -107,7 +86,7 @@ export function answerCreditsHtml(lang: Lang, e: AskEntry): string {
   const known = credits.every((c): c is Credit => c !== undefined) ? credits : null;
   const creditBlock =
     known !== null
-      ? `<ul class="credits qa-answer__credits">${known.map((c) => creditHtml(c, lang, e.projection.summarised === true)).join("")}</ul>`
+      ? `<ul class="credits qa-answer__credits">${known.map((c) => registerCreditHtml(c, lang, { summarised: e.projection.summarised === true })).join("")}</ul>`
       : `<p class="qa-answer__credits live-ask__credit" lang="de">${escQuoted(e.projection.attribution)}</p>`;
   // A legal note the register already prints under its credit line (the condition) is not printed twice.
   const notes = (e.projection.notes ?? []).filter((n) => !(known ?? []).some((c) => c.condition === n.text));

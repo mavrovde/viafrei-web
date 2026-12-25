@@ -15,8 +15,7 @@ import { esc } from "@viafrei/design";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
 import { VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import { SETTINGS } from "../lib/settings.js";
-import type { Attribution } from "../home/germany-now.js";
-import { creditLine } from "../home/tiles-render.js";
+import { creditLines, oncePerFamily } from "../shared/credit-lines.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { withEntryLink } from "../site/source-entry.js";
@@ -698,10 +697,9 @@ function reasonOf(i: AroundItem): string | null {
 
 /** The credit lines of the map's drawn sources and the listed items' families, from the answer's attributions. */
 function creditsHtml(lang: Lang, read: BlockRead, ids: ReadonlySet<string>): string {
-  const ctx = contextOf(lang, read);
-  const seen = new Set<string>();
-  const lines = read.meta.attribution.filter((x: Attribution) => ids.has(x.family) && !seen.has(x.family) && (seen.add(x.family), true)).map((x) => creditLine(ctx, x)).filter((x, i, all) => all.indexOf(x) === i);
-  return staleSourcesHtml(lang, read, read.meta.attribution.filter((x) => ids.has(x.family))) + (ids.has("bkg_vg2500") ? withEntryLink(lang, VG2500_CREDIT_DE) : "") + lines.join("");
+  const shown = read.meta.attribution.filter((x) => ids.has(x.family));
+  const lines = creditLines(contextOf(lang, read), oncePerFamily(shown));
+  return staleSourcesHtml(lang, read, shown) + (ids.has("bkg_vg2500") ? withEntryLink(lang, VG2500_CREDIT_DE) : "") + lines.join("");
 }
 
 /** The block with no course to show: its head line and the plain note. */

@@ -18,7 +18,8 @@ import { PAGES, pathFor, type Lang, type PageId } from "../site/pages.js";
 import { isSearchQuery, searchPath } from "../site/search.js";
 import { escQuoted } from "../shared/html.js";
 import { apiSiteSearch, nearestSpellings, RESULTS_PER_PAGE, SEARCH_RESULTS_DEADLINE_MS, SEARCH_SUGGEST_DEADLINE_MS, SUGGEST_PER_KIND, type ApiSearchOptions, type NearestSpellings } from "../blocks/site-search.js";
-import { contextOf, creditsOf } from "../blocks/common.js";
+import { contextOf } from "../blocks/common.js";
+import { creditsOf } from "../shared/credit-lines.js";
 
 /** The searched kinds (viafrei-api's), in their tie order, then the shell's own. */
 export const SEARCHED_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;

@@ -30,7 +30,8 @@ import { placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
 import { isLang } from "../i18n/index.js";
-import { berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
+import { berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
+import { creditsOf, creditsOfSeveral } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { fuelHead } from "./heads.js";
 import { areaLabelOf, CHARGING_NEAR_PATH, chargingCardQuery, ENERGY_ALTERNATIVES_SHOWN, LOCATION_PATH, nearItem, nearOf, nearSitesOf, whereaboutsOf, type NearSite, type Whereabouts } from "./charging-page.js";
@@ -172,7 +173,9 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
     `<div class="energypage__pricesout"></div></div>`;
   const near = nearNamed(nearRead);
   const nearList = near.length === 0 ? "" : `<h2>${esc(e.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => nearItem(lang, n.site)).join("")}</ul>`;
-  const credits = creditsOf({ ...contextOf(lang, station), meta: { ...station.meta, notes: { condition: [], purpose: [] }, notesByFamily: {} } }, pageLines(s, station, location, used, near));
+  // the station's answer notes its prices, and those stand in the slot under a credit of their own
+  const named = { ...station.meta, notes: { condition: [], purpose: [] }, notesByFamily: {} };
+  const credits = creditsOfSeveral(lang, [named, location?.meta, nearRead?.meta], pageLines(s, station, location, used, near));
   const head =
     ` data-kind="fuel" data-slug="${esc(slug)}"` +
     ` data-h1="${esc(s.name)}" data-title="${esc(title)}" data-description="${esc(description)}" data-name="${esc(s.name)}"` +

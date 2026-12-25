@@ -11,7 +11,8 @@ import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { ORIGINAL_LANG } from "../i18n/original.js";
+import { ORIGINAL_LANG, pageWords } from "../i18n/original.js";
+import { translatedHtml, translationOf, translationsNote, type MessageTranslation } from "../shared/translation.js";
 import { isObj, num, objs, oneLine } from "../shared/json.js";
 
 type Obj = Readonly<Record<string, unknown>>;
@@ -30,7 +31,7 @@ type TimeFee = {
   readonly validUntil: Date | null;
   /** The operator's own sentence, in each language it wrote; `translation`: of the German one, where the API made one. */
   readonly texts: readonly OwnText[];
-  readonly translation: OwnText | null;
+  readonly translation: MessageTranslation | null;
 };
 /** One charge point's published prices. */
 export type Prices = { readonly perKwh: Amount | null; readonly perMinute: Amount | null; readonly perSession: Amount | null; readonly timeFees: readonly TimeFee[]; readonly updatedAt: Date | null; /** A fee is published beside the price per kWh (`furtherFee`), and none of those named here is it. */ readonly further: boolean };
@@ -49,7 +50,6 @@ const ownText = (v: Obj): OwnText | null => {
 function timeFeeOf(v: Obj): TimeFee | null {
   const perMinute = amountOf(v["perMinute"]);
   if (perMinute === null) return null;
-  const t = v["textTranslation"];
   return {
     perMinute, cap: num(v["capAmount"]), from: num(v["fromMinute"]), to: num(v["toMinute"]), countsFrom: oneLine(v["countsFrom"]) ?? "",
     hours: objs(v["hours"]).flatMap((h) => {
@@ -58,7 +58,7 @@ function timeFeeOf(v: Obj): TimeFee | null {
     }),
     validFrom: at(v["validFrom"]), validUntil: at(v["validUntil"]),
     texts: objs(v["texts"]).flatMap((x) => ownText(x) ?? []),
-    translation: isObj(t) && t["state"] === "done" ? ownText(t) : null,
+    translation: translationOf(v["textTranslation"]),
   };
 }
 
@@ -95,11 +95,15 @@ function minutesText(lang: Lang, f: TimeFee): string {
   return known === null ? m : fill(known, { m }).trim();
 }
 
-/** The operator's own sentence: in the page's language, else its translation, else its German, else any it wrote. */
+/** The operator's own sentence: in the page's language, else its translation, marked as one with what it owes, else its German, else any it wrote. */
 function ownSentence(lang: Lang, f: TimeFee): string {
-  const x = f.texts.find((t) => t.lang === lang) ?? (f.translation?.lang === lang ? f.translation : null) ?? f.texts.find((t) => t.lang === ORIGINAL_LANG) ?? f.texts[0];
+  const own = f.texts.find((t) => t.lang === lang);
+  const german = f.texts.find((t) => t.lang === ORIGINAL_LANG);
+  const x = own ?? german ?? f.texts[0];
   if (x === undefined) return "";
-  const html = x.lang === lang ? esc(x.text) : `<span lang="${esc(x.lang)}">${esc(x.text)}</span>`;
+  const words = own === undefined && german !== undefined ? pageWords(lang, german.text, f.translation) : null;
+  const html =
+    words?.by === "translation" ? `${translatedHtml(lang, esc(words.text))} <small>(${translationsNote(lang, [f.translation]) ?? ""})</small>` : x.lang === lang ? esc(x.text) : `<span lang="${esc(x.lang)}">${esc(x.text)}</span>`;
   return esc(fill(BLOCKS_COPY[lang].place.charging.prices.operator, { text: "\u0000" })).replace("\u0000", () => html);
 }
 

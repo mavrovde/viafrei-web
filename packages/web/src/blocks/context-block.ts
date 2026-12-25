@@ -17,6 +17,7 @@ import { mapPart } from "./map-app.js";
 import { creditsFor } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
 import { showsOriginal } from "../i18n/original.js";
+import { oncePerText } from "../shared/credit-lines.js";
 import { isObj, num, str } from "../shared/json.js";
 
 export type Obj = Readonly<Record<string, unknown>>;
@@ -101,15 +102,8 @@ export const headHtml = (id: string, text: string): string => `<p class="pcard__
 /** The block of a read that failed: its head and the card's own error sentence, and no claim about the place. */
 export const failedBlock = (lang: Lang, id: string, head: string): string => `<div>${headHtml(id, head)}${noteHtml(BLOCKS_COPY[lang].place.error)}</div>`;
 
-/** The families whose credit line the block prints: two families of one publisher with one line (a site list and its counts) are credited once. */
-function creditedOnce(r: BlockRead, families: ReadonlySet<string>): ReadonlySet<string> {
-  const lines = new Map<string, string>();
-  for (const a of r.meta.attribution) {
-    const line = JSON.stringify([a.text, a.sourceUrl, a.licenceUrl]);
-    if (families.has(a.family) && !lines.has(line)) lines.set(line, a.family);
-  }
-  return new Set(lines.values());
-}
+/** The families whose credit line the block prints: two of one publisher that say the same line (a site list and its counts) are credited once. */
+const creditedOnce = (r: BlockRead, families: ReadonlySet<string>): ReadonlySet<string> => new Set(oncePerText(r.meta, r.meta.attribution.filter((a) => families.has(a.family))).map((a) => a.family));
 
 /** A block with its stale line and the credits of the families it shows; "" for a block with nothing to show. */
 export const blockHtml = (lang: Lang, r: BlockRead, now: Date, body: string, families: ReadonlySet<string>, after = ""): string =>

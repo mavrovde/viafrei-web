@@ -7,7 +7,8 @@
 import { createHash } from "node:crypto";
 import type { ApiCache } from "../api/cache.js";
 import { HOME_LIVE_MAP_ID, kreiseLayerSvg, liveMapHtml, overlayPayload, railLayerSvg, readLiveMap, readOverlay } from "../blocks/live-map.js";
-import { contextOf, creditsOf, readBlock, type BlockRead } from "../blocks/common.js";
+import { contextOf, readBlock, type BlockRead } from "../blocks/common.js";
+import { creditsOf } from "../shared/credit-lines.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
 import { escQuoted } from "../shared/html.js";
 import { isLang } from "../i18n/index.js";

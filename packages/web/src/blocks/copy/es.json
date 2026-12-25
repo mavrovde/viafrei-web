@@ -1386,7 +1386,7 @@
       "counts": "En un radio de {d}: plazas para personas con discapacidad con sensor: {n}; libres: {free}, ocupadas: {occupied}; el resto no tiene lectura actual.",
       "permit": "Solo para titulares de la tarjeta de estacionamiento para personas con discapacidad. «Sin lectura actual del sensor» significa desconocido, no libre.",
       "site": "plazas reservadas: {n}{when} (sin sensor, no se publica la ocupación)",
-      "siteWhen": ", reservadas: «{w}»",
+      "siteWhen": ", reservadas: {w}",
       "siteCounts": "Sin sensor en un radio de {d}: ubicaciones: {sites}, con {spaces} plazas reservadas entre todas; no se publica si una plaza está libre.",
       "permitOnly": "Solo para titulares de la tarjeta de estacionamiento para personas con discapacidad."
     },

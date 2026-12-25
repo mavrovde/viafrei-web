@@ -10,7 +10,8 @@ import { fuelBoardFromApi } from "../src/blocks/fuel-board.js";
 import { fetchMotorwayTopFromApi } from "../src/blocks/motorway-top.js";
 import { fetchStationTopFromApi } from "../src/blocks/station-top.js";
 import { fetchTilesFromApi } from "../src/home/from-api.js";
-import { answerCreditsHtml, creditHtml } from "../src/lib/answer-html.js";
+import { answerCreditsHtml } from "../src/lib/answer-html.js";
+import { registerCreditHtml } from "../src/shared/credit-lines.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";
@@ -67,7 +68,7 @@ describe("a credit line leads to its source's legal entry", () => {
       expect(found.without).toEqual([]);
       expect(found.linked).toBeGreaterThan(0);
     }
-    expect(creditHtml(sourceCredit("bkg_gvisys")!, "de")).toContain(`#${entryAnchor("bkg_gvisys")}"`);
+    expect(registerCreditHtml(sourceCredit("bkg_gvisys")!, "de")).toContain(`#${entryAnchor("bkg_gvisys")}"`);
   });
   it("a map's base line, which its publisher prescribes, stays word for word and gets the link once the API lists the source", () => {
     expect(withEntryLink("de", VG2500_CREDIT_DE).replace(/ · <a class="credit__entry"[^>]*>[^<]*<\/a>/u, "")).toBe(VG2500_CREDIT_DE);
@@ -93,7 +94,7 @@ describe("a credit line leads to its source's legal entry", () => {
   });
   it("finds each line without the link, beside a linked one too", () => {
     const text = sourceCredit("tankerkoenig")!.text;
-    const linked = creditHtml(sourceCredit("bkg_gvisys")!, "de").replace("</li>", ` · ${text}</li>`);
+    const linked = registerCreditHtml(sourceCredit("bkg_gvisys")!, "de").replace("</li>", ` · ${text}</li>`);
     expect(creditEntries(linked, NOW)).toEqual({ without: [expect.stringContaining(text.slice(0, 40))], linked: 1 });
     expect(creditEntries(`<p class="x">${text}</p>`, NOW).without).toHaveLength(1);
   });

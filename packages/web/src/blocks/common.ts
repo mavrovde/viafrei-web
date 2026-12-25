@@ -8,7 +8,7 @@ import { alwaysShownText, esc, shortSource, textOf } from "@viafrei/design";
 import type { ApiCache, CachedAnswer, CachedReadOptions } from "../api/cache.js";
 import type { ApiGetPath, ApiParams } from "../api/client.js";
 import { metaOf, standOf, type Attribution, type NowMeta } from "../home/germany-now.js";
-import { adapterLine, creditLine, looseNotes, type RenderContext } from "../home/tiles-render.js";
+import type { RenderContext } from "../home/tiles-render.js";
 import { dateTimeFormat, relativeTimeFormat } from "../lib/intl-formats.js";
 import { TAGS, berlinDayOf } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
@@ -246,16 +246,6 @@ export function oldWarningsReason(lang: Lang, at: Date | null, now: Date): strin
 
 /** The context the home's credit lines are written in (`tiles-render.ts`), for a block's answer. */
 export const contextOf = (lang: Lang, r: BlockRead): RenderContext => ({ lang, meta: r.meta, heldS: Math.floor(r.heldMs / 1000) });
-
-/**
- * The block's credit lines: one per attribution of the answer, in its order, the unsplit notes once, and the licence
- * our adapted figures stand under once when any source is share-alike.
- */
-export function creditsOf(c: RenderContext, list: readonly Attribution[] = c.meta.attribution): string {
-  const sa = list.find((a) => a.shareAlike);
-  // one line once: two families of one publisher under one licence (KVB's lift and escalator files) say the same line
-  return [...new Set(list.map((a) => creditLine(c, a)))].join("") + looseNotes(c) + (sa === undefined ? "" : adapterLine(c, sa));
-}
 
 const BLOCK = /<(p|div)\b[^>]*>[\s\S]*?<\/\1>/gu;
 /** A credit line the sources component keeps in view whole (the 2026-11-03 ruling): it stands beside a folded card too (#1176). */
