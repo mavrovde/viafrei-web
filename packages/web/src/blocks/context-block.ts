@@ -66,21 +66,28 @@ export function ageHtml(lang: Lang, instants: readonly unknown[], now: Date): st
   return at.length === 0 ? "" : noteHtml(fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: berlinWhen(lang, new Date(Math.min(...at)), now) }));
 }
 
-/** The publisher's own day of an entry in Berlin (`providerUpdatedAt`, else its `facts.data_of`), or null where it states none. */
+/** When WE last read an entry: `lastReadAt`; `publishedSeenAt`, all an older API sends, is a read of ours too, never a date of the publisher's. */
+const readOf = (x: Obj): Date | null => instant(x["lastReadAt"]) ?? instant(x["publishedSeenAt"]);
+
+/**
+ * The publisher's own day of an entry in Berlin (`providerUpdatedAt`, else its `facts.data_of`), or null where it states
+ * none: a placeholder (the years 1 and 9999) is no day, nor is one after the day we read the entry.
+ */
 export function statedDay(x: Obj): string | null {
   const at = instant(x["providerUpdatedAt"]);
-  if (at !== null) return berlinDayOf(at);
-  const day = isObj(x["facts"]) ? str(x["facts"]["data_of"]) : null;
-  return dayOf("de", day) === null ? null : day;
+  const fact = isObj(x["facts"]) ? str(x["facts"]["data_of"]) : null;
+  const day = at === null ? fact : berlinDayOf(at);
+  if (day === null || dayOf("de", day) === null) return null;
+  const read = readOf(x);
+  return read !== null && day > berlinDayOf(read) ? null : day;
 }
 
 /**
  * The day WE last read the rows ("Liste gelesen am 24. Dezember 2026"): the oldest, so no row was read earlier than the
- * words say. `lastReadAt` is that read; `publishedSeenAt`, all an older API sends, is one of ours too, never a date of the
- * publisher's. "" when none is stated.
+ * words say. "" when none is stated.
  */
 function readText(lang: Lang, rows: readonly Obj[]): string {
-  const at = rows.flatMap((x) => (instant(x["lastReadAt"]) ?? instant(x["publishedSeenAt"]))?.getTime() ?? []);
+  const at = rows.flatMap((x) => readOf(x)?.getTime() ?? []);
   return at.length === 0 ? "" : fill(BLOCKS_COPY[lang].place.city.readOn, { t: calendarDay(berlinDayOf(new Date(Math.min(...at))), lang) });
 }
 

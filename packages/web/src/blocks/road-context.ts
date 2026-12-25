@@ -172,8 +172,9 @@ const familiesOf = (rows: readonly Obj[]): ReadonlySet<string> => new Set(rows.m
 function otherRow(lang: Lang, x: Obj, sections: number, dated: string): string {
   const said = [str(x["name"]), str(x["ref"])].filter((t, i, all): t is string => t !== null && (i === 0 || all[0]?.includes(t) !== true)).join(" ");
   const own = str(x["detail"]);
-  // a source's words that are its date alone are said by the list's dates
-  const dateAlone = statedDay(x) !== null && own !== null && /^Stand \d{2}\.\d{2}\.\d{4}$/u.test(own);
+  // a source's words that are only the date the list says are not said twice; another date is the source's own statement
+  const day = statedDay(x);
+  const dateAlone = day !== null && own === `Stand ${day.split("-").reverse().join(".")}`;
   const detail = own === null || dateAlone ? "" : showsOriginal(lang) ? esc(own) : saidHtml(lang, "", x);
   return `<li>${[said === "" ? "" : `${nameHtml(said)}${sections > 1 ? ` (${figure(lang, sections)}×)` : ""}`, detail].filter((t) => t !== "").join(" · ")}${dated}${whereHtml(lang, x)}</li>`.replace("<li> · ", "<li>");
 }
@@ -188,7 +189,8 @@ type Counted = { readonly x: Obj; readonly n: number };
 function mergedSection(a: Obj, b: Obj): Obj {
   const near = (num(b["distanceM"]) ?? Infinity) < (num(a["distanceM"]) ?? Infinity) ? b : a;
   const older = (statedDay(b) ?? "") < (statedDay(a) ?? "") ? b : a;
-  return { ...near, providerUpdatedAt: older["providerUpdatedAt"], facts: older["facts"] };
+  // the date with the read it is judged by
+  return { ...near, providerUpdatedAt: older["providerUpdatedAt"], facts: older["facts"], lastReadAt: older["lastReadAt"], publishedSeenAt: older["publishedSeenAt"] };
 }
 const eachOnce = (rows: readonly Obj[]): readonly Counted[] => {
   const seen = new Map<string, Counted>();

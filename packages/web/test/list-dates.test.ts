@@ -41,6 +41,16 @@ describe("the dates of a list, and which date is whose", () => {
     expect(notes(listDates("de", [{ ...old, facts: { data_of: "2024-02-31" } }]).line), "no such day").toEqual(["Liste gelesen am 20. Dezember 2026"]);
     expect(statedDay({ ...old, ...MAY }), "the publisher's instant before the fact").toBe("2026-05-27");
   });
+  it.each(["0001-01-01T00:00:00Z", "9999-12-31T23:59:59Z", "2026-12-24T23:00:00Z"])("%s is no publisher's day: a placeholder, or after the day we read the entry", (providerUpdatedAt) => {
+    const dates = listDates("de", [row({ providerUpdatedAt }), row(APRIL)]);
+    expect(dates.row(row({ providerUpdatedAt }))).toBe("");
+    expect(notes(listDates("de", [row({ providerUpdatedAt })]).line)).toEqual(["Liste gelesen am 24. Dezember 2026"]);
+  });
+  it("the day we read the entry may be the publisher's day; `facts.data_of` is held to the same rule", () => {
+    expect(statedDay(row({ providerUpdatedAt: "2026-12-24T22:59:59Z" }))).toBe("2026-12-24");
+    expect(statedDay(row({ facts: { data_of: "2026-12-24" } }))).toBe("2026-12-24");
+    expect(statedDay(row({ facts: { data_of: "2026-12-25" } }))).toBeNull();
+  });
   it("nothing stated, nothing said", () => {
     for (const rows of [[], [{ publishedSeenAt: null }], [{ lastReadAt: "no time", providerUpdatedAt: "no time" }]]) expect(listDates("de", rows)).toMatchObject({ line: "" });
   });
@@ -119,6 +129,17 @@ describe("the lists on the roads card", () => {
     expect(text(first(html, "li")!)).not.toContain("Stand");
     expect(notes(html)).toContain("Stand laut Herausgeber: 29. April 2024 · Liste gelesen am 24. Dezember 2026");
   });
+  it("a source's words of another date than the list's stay", () => {
+    const html = roadContextHtml("de", blockRead(cities("cycle_path", [entry("a", "2026-05-27T09:00:00Z", { detail: "Stand 29.04.2024" })])), NOW);
+    expect(text(first(html, "li")!)).toContain("Stand 29.04.2024");
+    expect(notes(html)).toContain("Stand laut Herausgeber: 27. Mai 2026 · Liste gelesen am 24. Dezember 2026");
+  });
+  it.each(["0001-01-01T00:00:00Z", "9999-12-31T23:59:59Z"])("a placeholder date (%s) leaves the block whole, with the day we read it", (at) => {
+    for (const html of [roadContextHtml("de", blockRead(cities("residents_parking", [entry("a", at)])), NOW), roadContextHtml("de", blockRead(cities("cycle_route", [entry("a", at), entry("a", APRIL)])), NOW)]) {
+      expect(html).toContain("Ort a");
+      expect(notes(html)).toContain("Liste gelesen am 24. Dezember 2026");
+    }
+  });
   it("a state the publisher measured keeps its own time as such", () => {
     const html = cityTrafficHtml("de", blockRead(hamburgTraffic()), NOW);
     expect(notes(html).some((n) => n.startsWith("Stand "))).toBe(true);
@@ -141,6 +162,11 @@ describe("coach places and on-street bays on the parking card", () => {
   it("the publisher's date where the list states it, on the entry where the entries differ", () => {
     const coach = (id: string, providerUpdatedAt: string | null): Json => entry("coach_parking", { id, name: `Platz ${id}`, providerUpdatedAt });
     expect(notes(page("de", [coach("a", "2026-05-26T22:00:00Z")]))).toContain("Stand laut Herausgeber: 27. Mai 2026 · Liste gelesen am 24. Dezember 2026");
+    for (const placeholder of ["0001-01-01T00:00:00Z", "9999-12-31T23:59:59Z"]) {
+      const card = page("de", [coach("a", placeholder)]);
+      expect(card).toContain("Platz a");
+      expect(notes(card)).toContain("Liste gelesen am 24. Dezember 2026");
+    }
     const html = page("de", [coach("a", "2026-05-26T22:00:00Z"), coach("b", null)]);
     const rows = all(html, "li").map(text).filter((t) => t.startsWith("Platz "));
     expect(rows[0]).toContain(" · Stand laut Herausgeber: 27. Mai 2026 · 200 m");
