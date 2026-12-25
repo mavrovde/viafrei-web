@@ -33,6 +33,7 @@ import { HOME_COPY, tt, type CityKey, type TileKey } from "./copy.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
 import { mapLink } from "../blocks/map-app.js";
 import type { Attribution, GermanyNow, NowArea, NowJam, NowFacts, NowMainStation, NowPlace, NowReport, NowSeen, NowSourceCount, NowTiles, Outcome, PartBase } from "./germany-now.js";
+import { showsOriginal } from "../i18n/original.js";
 
 export { ADAPTER_LICENCE };
 /** Up to this many source rows on a places tile, plus every stale one. */
@@ -205,7 +206,7 @@ export function noteHtml(c: Pick<RenderContext, "lang" | "meta">, note: string):
   // page's own words, the city's sentence kept verbatim as a quote a page does not translate (#449)
   const hh = c.lang !== "de" && c.lang !== "en" ? HAMBURG_NOTE.exec(note) : null;
   if (hh !== null) return `<span class="credit__note" lang="${c.lang}">${s(tt(c.lang, "parking.hamburgNote", { quote: "\u0000" })).replace("\u0000", () => `<span translate="no">${s(hh[1] ?? "")}</span>`)}</span>`;
-  const text = c.lang === "de" ? s(note) : s(note).replace(NOTE_GERMAN, (m) => `<span translate="no">${m}</span>`);
+  const text = showsOriginal(c.lang) ? s(note) : s(note).replace(NOTE_GERMAN, (m) => `<span translate="no">${m}</span>`);
   const lang = noteLang(note);
   return `<span class="credit__note"${lang === null ? "" : ` lang="${lang}"`}>${text}</span>`;
 }
@@ -482,7 +483,7 @@ function foreignWhere(lang: Lang, item: NowReport): { readonly where: string; re
 
 function reportRow(c: RenderContext, item: NowReport): { readonly html: string; readonly omitted: boolean } {
   const lang = c.lang;
-  const { where, omitted } = lang === "de" ? { where: germanWhere(item), omitted: false } : foreignWhere(lang, item);
+  const { where, omitted } = showsOriginal(lang) ? { where: germanWhere(item), omitted: false } : foreignWhere(lang, item);
   const since = item.since === null ? "" : `<p class="report__time">${s(tt(lang, "digest.since", { t: momentText(lang, new Date(item.since), now(c)) }))}</p>`;
   // the report's own point on the map and in the visitor's map app, as every row with a point carries them; none without one
   const map = item.location === null ? "" : mapLink(lang, item.location.lat, item.location.lon);
@@ -844,14 +845,14 @@ const cityPath = (lang: Lang, key: string): string => placePath(lang, slugify((H
 function cityJamRow(c: RenderContext, j: NowJam): { readonly html: string; readonly omitted: boolean } | null {
   const lang = c.lang;
   // A police line whose licence attaches a condition (the Baden-Württemberg RVWD messages) stands on the German page only.
-  if (lang !== "de" && j.origin === "police" && notesOf(c, j.sourceFamily).some((n) => RVWD.test(n))) return null;
+  if (!showsOriginal(lang) && j.origin === "police" && notesOf(c, j.sourceFamily).some((n) => RVWD.test(n))) return null;
   const parts: string[] = [s(tt(lang, "kind.jam"))];
   if (j.queueKm !== null) parts.push(s(tt(lang, "jams.km", { km: numberFormat(TAGS[lang], { maximumFractionDigits: 1 }).format(j.queueKm) })));
   if (j.delaySeconds !== null && j.delaySeconds >= 60) parts.push(s(tt(lang, "jams.delay", { m: Math.round(j.delaySeconds / 60) })));
   parts.push(fill(lang, "jams.near", { city: nameLink(cityName(lang, j.city), cityPath(lang, j.city)) }));
   let where = "";
   let omitted = false;
-  if (lang === "de") where = s(j.where);
+  if (showsOriginal(lang)) where = s(j.where);
   else {
     const way = wayOf(j.origin === "police" ? j.direction : autobahnHeading(j.where.split(" · ")[1] ?? null));
     const heading = way?.to ?? "";

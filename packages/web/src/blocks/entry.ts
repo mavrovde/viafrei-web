@@ -116,6 +116,7 @@ export type EntryInput = {
 const name = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 import { junctionNameHtml, wholeJunction } from "./junction-name.js";
 import { explanationOf, workFactsHtml, workTranslations } from "./work-facts.js";
+import { ORIGINAL_LANG, pageWords, showsOriginal } from "../i18n/original.js";
 
 /** A template with HTML slots: the template escaped, the slots put in as given. */
 function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
@@ -134,7 +135,7 @@ function fillHtml(template: string, slots: Readonly<Record<string, string>>): st
 function placeHtml(lang: Lang, s: Situation): string {
   const place = typeof s.place === "string" ? noteText(s.place) : "";
   const said = noteText(s.description ?? "");
-  return place === "" || (lang === "de" && (said === place || said.startsWith(`${place} · `))) ? "" : `<span lang="de" translate="no">${esc(place)}</span>`;
+  return place === "" || (showsOriginal(lang) && (said === place || said.startsWith(`${place} · `))) ? "" : `<span lang="de" translate="no">${esc(place)}</span>`;
 }
 
 /** The order the parties of a roadwork are named in; a role the API added since has no word here and is not said. */
@@ -239,7 +240,7 @@ const TITLE_ROAD = /^[ABLK] ?\d{1,4}(?=[\s|]|$)/u;
 export function titleHtml(lang: Lang, title: string | null): string {
   const t = (title ?? "").trim();
   if (t === "") return "";
-  if (lang === "de") return name(t);
+  if (showsOriginal(lang)) return name(t);
   const road = TITLE_ROAD.exec(t)?.[0] ?? "";
   const rest = t.slice(road.length).trim();
   const parts = rest.split("|").map((p) => titlePartHtml(lang, p.trim())).filter((p) => p !== "");
@@ -466,9 +467,9 @@ export function ownHeadline(lang: Lang, s: Headlined): string | null {
   const kinds: Readonly<Record<string, string | undefined>> = de.entries.kinds;
   if (same(kinds["other"])) return null;
   if (!neutralKind(s.kind) && (same(kinds[s.kind]) || same((de.mw.kind as Readonly<Record<string, string | undefined>>)[s.kind]))) return null;
-  if (lang === "de") return s.headline.trim();
-  const t = s.headlineTranslation;
-  return t !== null && t !== undefined && t.language === lang && t.text.trim() !== "" ? t.text.trim() : null;
+  const t = s.headlineTranslation ?? null;
+  const words = pageWords(lang, s.headline.trim(), t === null ? null : { ...t, state: "done" });
+  return words.by === "none" ? null : words.text;
 }
 /** Whether the page's word for a kind says no kind ("Verkehrsmeldung": a jam, a hazard, one the page does not know). */
 function neutralKind(kind: string): boolean {
@@ -492,7 +493,7 @@ export function wordingHtml(lang: Lang, s: Situation): string {
   const words = [publishedHeadline(s), s.description ?? ""].map((x) => x.trim()).filter((x) => x !== "");
   const text = [...new Set(words)].join(" — ");
   if (text === "") return "";
-  if (lang !== "de" && s.textLanguage === "de") {
+  if (!showsOriginal(lang) && s.textLanguage === ORIGINAL_LANG) {
     const c = BLOCKS_COPY[lang].entries;
     return `${esc(c.wording)}: ${esc(c.germanOnlyText)}${s.translation === "pending" ? ` · ${esc(c.translationPending)}` : ""}`;
   }
@@ -506,7 +507,7 @@ export function wordingHtml(lang: Lang, s: Situation): string {
  * translated text.
  */
 export function translationNoteHtml(lang: Lang, s: Pick<Situation, "translation" | "textLanguage">): string {
-  if (lang === "de" || s.textLanguage === lang || (s.translation !== "pending" && s.translation !== "none")) return "";
+  if (showsOriginal(lang) || s.textLanguage === lang || (s.translation !== "pending" && s.translation !== "none")) return "";
   const c = BLOCKS_COPY[lang].entries;
   return ` <small class="entry__lang">${esc(c.germanOnlyText)}${s.translation === "pending" ? ` · ${esc(c.translationPending)}` : ""}</small>`;
 }
@@ -559,7 +560,8 @@ export function messageTextHtml(lang: Lang, s: Pick<Situation, "description" | "
   const text = noteText(s.description ?? "");
   if (text === "") return null;
   const c = BLOCKS_COPY[lang].entries;
-  if (lang === "de") {
+  const words = pageWords(lang, text, s.descriptionTranslation);
+  if (words.by === "publisher") {
     if (text.length <= MESSAGE_FOLD_CHARS) return { line: `${esc(c.wording)}: <q>${esc(text)}</q>`, fold: "" };
     return { line: `${esc(c.wording)}: <q>${esc(firstSentence(text))} …</q>`, fold: more(esc(c.fullText), `<q>${esc(text)}</q>`) };
   }
@@ -567,15 +569,14 @@ export function messageTextHtml(lang: Lang, s: Pick<Situation, "description" | "
   const arrow = ' <span aria-hidden="true">→</span>';
   const linked = (label: string): string =>
     germanHref === null ? esc(label) : `<a href="${esc(germanHref)}" hreflang="de" aria-label="${esc(`${label}: ${row}`)}">${esc(label)}${arrow}</a>`;
-  const tr = s.descriptionTranslation ?? null;
-  const t = tr?.state === "done" ? noteText(tr.text ?? "") : "";
-  if (t !== "") {
+  if (words.by === "translation") {
+    const t = noteText(words.text);
     const original = `<span class="entry__original">${linked(c.originalGerman)}</span>`;
     const label = `<span class="entry__machine">${esc(c.autoTranslation)}</span>`;
     if (t.length <= MESSAGE_FOLD_CHARS) return { line: `${label}: <q lang="${lang}">${esc(t)}</q> · ${original}`, fold: "" };
     return { line: `${label}: <q lang="${lang}">${esc(firstSentence(t))} …</q> · ${original}`, fold: more(esc(c.fullText), `<q lang="${lang}">${esc(t)}</q>`) };
   }
-  const pending = tr?.state === "pending" ? ` · <span class="entry__pending">${esc(c.translationPending)}</span>` : "";
+  const pending = words.pending ? ` · <span class="entry__pending">${esc(c.translationPending)}</span>` : "";
   return { line: `${esc(c.wording)}: ${linked(c.germanOnlyText)}${pending}`, fold: "" };
 }
 
@@ -587,7 +588,7 @@ export const OPUS_MT_CREDIT = "Opus-MT, Helsinki-NLP (Tiedemann, Thottingal)";
  * when the engine made a text, the models' credit (CC BY 4.0). Null on the German page or with no translated row.
  */
 export function translatedNoteHtml(lang: Lang, rows: readonly Pick<Situation, "descriptionTranslation" | "workFacts">[]): string | null {
-  if (lang === "de") return null;
+  if (showsOriginal(lang)) return null;
   const done = rows.flatMap((s) => [s.descriptionTranslation ?? null, ...workTranslations(s)]).filter((t): t is MessageTranslation => t?.state === "done" && (t.text ?? "").trim() !== "");
   if (done.length === 0) return null;
   const credit = done.some((t) => t.machine)

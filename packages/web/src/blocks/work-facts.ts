@@ -10,6 +10,7 @@ import { numberFormat } from "../lib/intl-formats.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { rowNow, type MessageTranslation, type Situation } from "./entry.js";
+import { pageWords } from "../i18n/original.js";
 
 type Facts = Readonly<Record<string, unknown>>;
 const factsOf = (s: Pick<Situation, "workFacts">): Facts | null => (typeof s.workFacts === "object" && s.workFacts !== null ? (s.workFacts as Facts) : null);
@@ -49,9 +50,8 @@ export function workFactsHtml(lang: Lang, s: Situation, publisher: string | null
   const stands = rowNow(s, now);
   const paths: Readonly<Record<string, string>> = stands === "to_come" ? c.pathsToCome : stands === "over" ? {} : c.paths;
   const hours = text(f["hoursText"]);
-  const t = translationOf(f["hoursTextTranslation"]);
-  const done = t?.state === "done" && t.language === lang ? text(t.text) : "";
-  const hoursHtml = lang === "de" ? esc(hours) : done !== "" ? esc(done) : `<span lang="de">${esc(hours)}</span> (${esc(BLOCKS_COPY[lang].entries.inGerman)})`;
+  const said = pageWords(lang, hours, translationOf(f["hoursTextTranslation"]));
+  const hoursHtml = said.by !== "none" ? esc(said.text) : `<span lang="de">${esc(hours)}</span> (${esc(BLOCKS_COPY[lang].entries.inGerman)})`;
   const page = text(f["publisherPage"]);
   return [
     ...figure(f["remainingWidthM"], c.width, true),

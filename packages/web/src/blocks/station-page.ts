@@ -46,6 +46,7 @@ import { placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { calendarDay } from "../lib/dates.js";
 import { SETTINGS } from "../lib/settings.js";
+import { showsOriginal } from "../i18n/original.js";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
@@ -563,7 +564,7 @@ function stopAlertsHtml(lang: Lang, x: NearbyStop, now: Date): string {
   if (x.alerts.length === 0) return "";
   const p = BLOCKS_COPY[lang].state.alert;
   const item = (a: StopAlert): string => {
-    const head = lang === "de" ? `<span class="pcard__official" lang="de">${esc(cutHeadline(a.header))}</span>` : `<strong>${esc(p.alert)}</strong>`;
+    const head = showsOriginal(lang) ? `<span class="pcard__official" lang="de">${esc(cutHeadline(a.header))}</span>` : `<strong>${esc(p.alert)}</strong>`;
     const until = a.until === null ? "" : ` · ${esc(fill(p.alertUntil, { t: berlinWhen(lang, a.until, now) }))}`;
     return `<li><span class="stpage__sym" aria-hidden="true">⚠️</span>${head}${until}</li>`;
   };
@@ -646,7 +647,7 @@ export function stopViewHtml(lang: Lang, station: { readonly slug: string; reado
   const back = `${stationPath(lang, station.slug)}#pcard-station-nearby`;
   const deps = departuresOf(s.raw);
   const board = deps.length === 0 ? `<p class="stpage__note">${esc(k.noDepartures)}</p>` : departuresTable(lang, deps, now);
-  const german = lang === "de" || s.alerts.length === 0 ? "" : `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.alert.germanOnly)}</p>`;
+  const german = showsOriginal(lang) || s.alerts.length === 0 ? "" : `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.alert.germanOnly)}</p>`;
   const alerts = s.alerts.length === 0 ? "" : `<h2 class="stpage__h3">${esc(k.alerts)}</h2>${stopAlertsHtml(lang, s, now)}${german}`;
   const MARK = "\u0000";
   const lead = esc(fill(k.stopLead, { d: walkText(lang, s.metres), name: MARK })).split(MARK).join(`<span translate="no">${esc(station.name)}</span>`);
@@ -715,7 +716,7 @@ export function nearbyCard(lang: Lang, h: StationHeader, stops: BlockRead | null
     const map = at === null ? "" : nearbyMapSvg(lang, at, list.map((x) => ({ letter: x.letter, name: x.name, href: stopHref(lang, h.slug, x), point: x.point })), STATION_NEARBY.stopsM);
     alerted = list.some((x) => x.alerts.length > 0);
     // the publishers' own words are German: elsewhere the alerts name only the word, and the note says where the words are
-    const german = lang !== "de" && alerted ? `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.alert.germanOnly)}</p>` : "";
+    const german = !showsOriginal(lang) && alerted ? `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.alert.germanOnly)}</p>` : "";
     stopsHtml = leadP(fill(k.lead, { d })) + `<div class="stlive__nearby">${map}${pagedRows(lang, list.map((x) => nearbyStopHtml(lang, h.slug, x, now)), '<ol class="stlive__stops">', PAGE_ROWS, "station-stops-rest")}</div>` + german + staleHtml(lang, stops, now);
     // an alert names no family of its own: shown, every source of the answer is credited
     feet.push(footOf(lang, stops, alerted ? [] : list.flatMap((x) => x.raw.slice(0, STATION_NEARBY.shown).flatMap((y) => [y["sourceFamily"], y["realtimeSource"]]))));
@@ -845,7 +846,7 @@ export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
     // its tracks (or its number) on every other page
     const tracks = pos === null || x["nameShared"] === true ? [] : liftTracks(pos);
     const byTracks = tracks.length > 0 ? fill(l.liftPlatform, { p: tracks.join("/") }) : no !== null ? fill(l.liftNumber, { n: no }) : "";
-    const where = lang === "de" && !kvb ? (pos !== null && x["nameShared"] !== true ? pos : no !== null ? fill(l.liftNumber, { n: no }) : (pos ?? "")) : byTracks;
+    const where = showsOriginal(lang) && !kvb ? (pos !== null && x["nameShared"] !== true ? pos : no !== null ? fill(l.liftNumber, { n: no }) : (pos ?? "")) : byTracks;
     const word =
       state === "inactive"
         ? `<strong class="stlive__out"><span class="stpage__sym" aria-hidden="true">⛔</span>${esc(l.platformLift.out)}</strong>`
@@ -853,7 +854,7 @@ export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
           ? `<span class="stlive__ok"><span class="stpage__sym" aria-hidden="true">✓</span>${esc(l.platformLift.ok)}</span>`
           : `<span><span class="stpage__sym" aria-hidden="true">?</span>${esc(l.liftUnknown)}</span>`;
     const why = str(x["stateExplanation"]);
-    return `<li class="stlive__lift stlive__lift--${state === "inactive" || state === "active" ? state : "unknown"}"><span class="stpage__sym" aria-hidden="true">${LIFT_SYM[kind] ?? "▪"}</span><strong>${esc(kinds[kind] ?? kinds["other"] ?? kind)}</strong> ${where === "" ? "" : `${esc(where)}: `}${word}${why === null || lang !== "de" || state !== "inactive" ? "" : ` · ${esc(fill(l.liftReason, { r: why }))}`}</li>`;
+    return `<li class="stlive__lift stlive__lift--${state === "inactive" || state === "active" ? state : "unknown"}"><span class="stpage__sym" aria-hidden="true">${LIFT_SYM[kind] ?? "▪"}</span><strong>${esc(kinds[kind] ?? kinds["other"] ?? kind)}</strong> ${where === "" ? "" : `${esc(where)}: `}${word}${why === null || !showsOriginal(lang) || state !== "inactive" ? "" : ` · ${esc(fill(l.liftReason, { r: why }))}`}</li>`;
   };
   // #1094 (owner 2026-10-27: no limit on lifts): every unit stays in the page. #1175 (0.11.7's digest card): those out of
   // service first and open, an unknown state open too (never counted as working); the working ones behind one fold. When every
@@ -931,7 +932,7 @@ export function alertsCard(lang: Lang, page: BlockRead, s: StationSections, now:
     const where = [...(a["atStation"] === true ? [c.live.alertsAtStation] : []), ...(lines.length === 0 ? [] : [fill(c.alertLines, { lines: lines.join(", ") })])];
     // the publisher's headline is German: the German page prints it, every other page the word for a disruption (#449,
     // as a stop's alerts say it, `stopAlertsHtml`) with the lines it names
-    const head = lang === "de" ? esc(str(a["header"]) ?? "") : esc(BLOCKS_COPY[lang].state.alert.alert);
+    const head = showsOriginal(lang) ? esc(str(a["header"]) ?? "") : esc(BLOCKS_COPY[lang].state.alert.alert);
     return `<li><strong>${head}</strong>${where.length === 0 ? "" : ` <span class="stpage__note">· ${esc(where.join(" · "))}</span>`}</li>`;
   });
   return card(lang, "alerts", c.live.alertsTitle, pagedRows(lang, items, STATIC_LIST), sectionFoot(lang, page, sec), true, freshHtml(lang, page, now));

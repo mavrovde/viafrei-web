@@ -68,6 +68,7 @@ import { motorwaySearchHtml } from "./motorway-search.js";
 import { pathsOf } from "./live-map.js";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
 import type { ExitVerdict } from "../lib/sitemap-api.js";
+import { showsOriginal } from "../i18n/original.js";
 
 /** The around block's words the road page shares (the no-course note). */
 const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, { readonly noCourse: string; readonly stale: string }>>;
@@ -298,7 +299,7 @@ function jamLevel(n: number): number {
 /** A jam's name in the strip: a word of ViaFrei's own is the page's word for a jam, never a name of the publisher's. */
 function timelineJamName(lang: Lang, j: TimelineHour["items"][number]): string {
   if (j.headlineBy === "viafrei") return esc(BLOCKS_COPY[lang].mw.kind.jam);
-  if (lang === "de") return nameHtml(j.headline);
+  if (showsOriginal(lang)) return nameHtml(j.headline);
   // a translated page names the jam's stretch in its own words (#449): the publisher's title is "A7 | AS X - AS Y"
   return sectionNameHtml(lang, j.headline.slice(j.headline.indexOf("|") + 1).trim());
 }
@@ -611,9 +612,9 @@ function warningWords(lang: Lang, w: Warning): { readonly head: string; readonly
     const more = en.description === null ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(BLOCKS_COPY[lang].mw.warnDetails)}</summary><div class="pcard__morebody"><p class="pcard__official" lang="en">${esc(en.description)}</p></div></details>`;
     return { head: official("en", en.headline), more };
   }
-  const word = lang === "de" ? null : hazardWord(lang, w.hazard, w.event);
+  const word = showsOriginal(lang) ? null : hazardWord(lang, w.hazard, w.event);
   if (word !== null) return { head: `<strong>${esc(word)}</strong>`, more: germanFoldHtml(lang, [w.headline, w.description]) };
-  return { head: `${official("de", w.headline)}${lang === "de" ? "" : ` (${esc(BLOCKS_COPY[lang].entries.inGerman)})`}`, more: germanFoldHtml(lang, [w.description]) };
+  return { head: `${official("de", w.headline)}${showsOriginal(lang) ? "" : ` (${esc(BLOCKS_COPY[lang].entries.inGerman)})`}`, more: germanFoldHtml(lang, [w.description]) };
 }
 
 /**

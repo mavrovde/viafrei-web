@@ -7,6 +7,7 @@
 import { esc } from "@viafrei/design";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
 import type { Lang } from "../site/pages.js";
+import { showsOriginal } from "../i18n/original.js";
 
 const WORDS = AROUND_COPY.langs as Readonly<Record<Lang, { readonly exit: string; readonly interchange: string }>>;
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
@@ -34,7 +35,7 @@ export function wholeJunction(j: { readonly name: string; readonly kind?: string
 
 /** One junction named whole, in the page's words (see the file's head). */
 export function junctionNameHtml(lang: Lang, full: string): string {
-  const t = lang === "de" ? null : typedJunction(full);
+  const t = showsOriginal(lang) ? null : typedJunction(full);
   if (t === null || t.name === "") return nameHtml(full);
   return esc(t.type === "AS" ? WORDS[lang].exit : WORDS[lang].interchange).replace("{n}", () => nameHtml(t.name));
 }

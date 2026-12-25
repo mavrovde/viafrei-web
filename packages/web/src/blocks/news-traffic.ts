@@ -36,6 +36,7 @@ import { headlinedOf, ownHeadline, phaseNow, phaseOf, rowNow, publishedHeadline,
 import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangFor } from "../api/client.js";
+import { showsOriginal } from "../i18n/original.js";
 
 export const ROADS_PATH = "/v1/states/{state}/road-conditions" as const;
 /** A closure is "long" from one day of planned duration (the main app's `ANNOUNCE_MIN_S`). */
@@ -239,9 +240,9 @@ function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeo
   const ask = named === null ? c.askNoRoad : c.ask.replace("{road}", () => named);
   const words = whatOf(a.road, a.headline);
   const own = ownHeadline(lang, a.said);
-  const printed = lang === "de" && words !== null ? words : own;
+  const printed = showsOriginal(lang) && words !== null ? words : own;
   const what = printed === null ? "" : `<p class="news-entry__text">${esc(printed)}</p>`;
-  const germanOnly = lang !== "de" && words !== null && c.germanOnly !== "" ? `<p class="news-entry__note">${esc(c.germanOnly)}</p>` : "";
+  const germanOnly = !showsOriginal(lang) && words !== null && c.germanOnly !== "" ? `<p class="news-entry__note">${esc(c.germanOnly)}</p>` : "";
   const from = a.since;
   // one that has not begun says from when it will be closed
   const since = from === null ? "" : ` · ${esc((from.getTime() > now.getTime() ? BLOCKS_COPY[lang].entries.when.from.replace("{a}", () => momentText(lang, from, now)) : c.since.replace("{t}", () => momentText(lang, from, now))))}`;

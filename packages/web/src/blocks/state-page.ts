@@ -42,6 +42,7 @@ import { extentOf, mapCard, stateFrame, stateIndexMapHtml, type IndexLand } from
 import { distanceText } from "./place-fuel.js";
 import { AFFECTED_PATH, stationChips, stationTopRows } from "./station-top.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
+import { showsOriginal } from "../i18n/original.js";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
@@ -178,8 +179,8 @@ export function longBlock(lang: Lang, r: BlockRead | null, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   const items = rows.map((c) => {
     // the publisher's title on the German page; without one ViaFrei's own word, else the page's word for a closure
-    const own = c.headline === null ? (c.own(lang) ?? (lang === "de" ? BLOCKS_COPY[lang].entries.kinds.closure : null)) : null;
-    const words = own !== null ? ` · ${esc(own)}` : lang === "de" && c.headline !== null ? ` · <span lang="de">${esc(c.headline)}</span>` : "";
+    const own = c.headline === null ? (c.own(lang) ?? (showsOriginal(lang) ? BLOCKS_COPY[lang].entries.kinds.closure : null)) : null;
+    const words = own !== null ? ` · ${esc(own)}` : showsOriginal(lang) && c.headline !== null ? ` · <span lang="de">${esc(c.headline)}</span>` : "";
     const map = mapLink(lang, c.lat, c.lon);
     const mapPart = map === "" ? "" : ` · ${map}`;
     return `<li>${link(motorwayPath(lang, c.road), c.road)}${words} · ${esc(fill(t.since, { t: berlinWhen(lang, c.since!, now) }))}${mapPart}</li>`;
@@ -348,7 +349,7 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
   const gap = lacksSources(reads.roads);
   const summary = ct === "" ? `<p class="statepage__none">${gap ? esc(BLOCKS_COPY[lang].gap.note) : fillHtml(t.nothing, { land: nameSpan(land) })} ${stand}</p>` : `<p class="statepage__counts">${esc(ct)} · ${stand}</p>${gap ? `<p class="statepage__honest">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : ""}`;
   const jamRows = longestJams(reads.jams).map((j) => {
-    const words = lang === "de" ? [j.headline, j.subtitle].filter((x): x is string => x !== null).map((x) => `<span lang="de">${esc(x)}</span>`) : [];
+    const words = showsOriginal(lang) ? [j.headline, j.subtitle].filter((x): x is string => x !== null).map((x) => `<span lang="de">${esc(x)}</span>`) : [];
     const facts = [
       ...(j.lengthM === null ? [] : [esc(distanceText(lang, j.lengthM))]),
       ...(j.delayMin === null || j.delayMin <= 0 ? [] : [esc(fill(t.delay, { min: Math.round(j.delayMin) }))]),
@@ -459,12 +460,12 @@ function alertsBlock(lang: Lang, code: string, r: BlockRead | null, now: Date): 
     const lineHtml = lines.length === 0 ? "" : fillHtml(t.alert.alertLines, { lines: lines.map((l) => `<span translate="no">${esc(l)}</span>`).join(", ") });
     const until = Date.parse(str(x["until"]) ?? "");
     const untilHtml = Number.isNaN(until) ? "" : esc(fill(t.alert.alertUntil, { t: berlinWhen(lang, new Date(until), now) }));
-    const words = lang === "de" ? `<span lang="de">${esc(str(x["header"]) ?? "")}</span>` : `<strong>${esc(t.alert.alert)}</strong>`;
+    const words = showsOriginal(lang) ? `<span lang="de">${esc(str(x["header"]) ?? "")}</span>` : `<strong>${esc(t.alert.alert)}</strong>`;
     return `<li>${[words, lineHtml, untilHtml].filter((f) => f !== "").join(" · ")}</li>`;
   };
   const totalN = num(r.data["total"]) ?? all.length;
   const more = totalN > shown.length ? `<p class="statepage__more">${esc(fill(t.alert.alertsMore, { n: totalN - shown.length }))}</p>` : "";
-  const german = lang === "de" || t.alert.germanOnly === "" ? "" : `<p class="statepage__method">${esc(t.alert.germanOnly)}</p>`;
+  const german = showsOriginal(lang) || t.alert.germanOnly === "" ? "" : `<p class="statepage__method">${esc(t.alert.germanOnly)}</p>`;
   const families = new Set(shown.flatMap((x) => arr(x["sourceFamilies"]).filter((f): f is string => typeof f === "string")));
   return `${head}<ul class="statepage__alerts">${shown.map(item).join("")}</ul>${more}${german}${foot(lang, r, families)}`;
 }

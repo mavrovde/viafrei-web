@@ -40,6 +40,7 @@ import { roadGaps } from "./motorway-first.js";
 import { junctionLinkHtml, junctionNameHtml, wholeJunction } from "./junction-name.js";
 import { facilityName } from "./motorway-around.js";
 import { contextSources, OVERVIEW_LABELS_MAX, OVERVIEW_MIN_POPULATION, renderContext, type MapTown } from "./map-context.js";
+import { showsOriginal } from "../i18n/original.js";
 
 /** A junction of the road, as `listMotorways` states it. */
 export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
@@ -392,7 +393,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   // page keeps the title; a report without its publisher's title is named by its stretch there too
   const markWhere = (s: PlacedReport["s"]): string => {
     const title = publishedHeadline(s);
-    if (lang === "de" && title !== "") return ` · ${svgName(title)}`;
+    if (showsOriginal(lang) && title !== "") return ` · ${svgName(title)}`;
     const ends = [s.position?.junctionFrom ?? null, s.position?.junctionTo ?? null].filter((n): n is string => n !== null && n.trim() !== "");
     return ends.length === 0 ? "" : ` · ${[...new Set(ends)].map((n) => svgJunction(lang, n)).join(" – ")}`;
   };

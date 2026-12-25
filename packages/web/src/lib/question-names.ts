@@ -5,9 +5,10 @@
  */
 import { esc } from "./answer-html.js";
 import type { Lang } from "../site/pages.js";
+import { showsOriginal } from "../i18n/original.js";
 
 const KEPT_NAMES = /Frankfurt am Main|(?:Münster|Köln|Hannover|Nürnberg) Hbf|Bayern/gu;
 
 export function questionHtml(lang: Lang, text: string): string {
-  return lang === "de" ? esc(text) : esc(text).replace(KEPT_NAMES, (m) => `<span translate="no">${m}</span>`);
+  return showsOriginal(lang) ? esc(text) : esc(text).replace(KEPT_NAMES, (m) => `<span translate="no">${m}</span>`);
 }

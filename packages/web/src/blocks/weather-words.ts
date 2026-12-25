@@ -8,6 +8,7 @@
 import type { Lang } from "../site/pages.js";
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY } from "./copy.js";
+import { showsOriginal } from "../i18n/original.js";
 
 type Obj = Readonly<Record<string, unknown>>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -50,20 +51,20 @@ export function englishOf(w: Obj): { readonly headline: string; readonly descrip
  */
 export function eventNameHtml(lang: Lang, event: string): string {
   if (event !== event.toUpperCase()) return `<span lang="en" translate="no">${esc(event)}</span>`;
-  return `<span lang="de" translate="no">${esc(event)}</span>${lang === "de" ? "" : ` (${esc(BLOCKS_COPY[lang].entries.inGerman)})`}`;
+  return `<span lang="de" translate="no">${esc(event)}</span>${showsOriginal(lang) ? "" : ` (${esc(BLOCKS_COPY[lang].entries.inGerman)})`}`;
 }
 
 /** An event in the page's language: the DWD's English name on the English page; else our word, the DWD's own name beside it. */
 export function eventHtml(lang: Lang, event: string | null): string {
   if (event === null) return "";
   const own = eventNameHtml(lang, event);
-  const word = lang === "de" || (lang === "en" && event !== event.toUpperCase()) ? null : hazardWord(lang, null, event);
+  const word = showsOriginal(lang) || (lang === "en" && event !== event.toUpperCase()) ? null : hazardWord(lang, null, event);
   return word === null ? own : `${esc(word)}: ${own}`;
 }
 
 /** The DWD's German text of a warning behind a fold whose label says that it is German; "" without a text. */
 export function germanFoldHtml(lang: Lang, texts: readonly (string | null | undefined)[]): string {
   const body = texts.flatMap((t) => (typeof t === "string" && t.trim() !== "" ? [`<p class="pcard__official" lang="de">${esc(t)}</p>`] : [])).join("");
-  const label = `${BLOCKS_COPY[lang].mw.warnDetails}${lang === "de" ? "" : ` (${BLOCKS_COPY[lang].entries.inGerman})`}`;
+  const label = `${BLOCKS_COPY[lang].mw.warnDetails}${showsOriginal(lang) ? "" : ` (${BLOCKS_COPY[lang].entries.inGerman})`}`;
   return body === "" ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(label)}</summary><div class="pcard__morebody">${body}</div></details>`;
 }

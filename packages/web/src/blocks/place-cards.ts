@@ -84,6 +84,7 @@ import { stopAlertsHtml } from "./place-alerts.js";
 import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
 import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownMore, readTownSpeed, townFold, type TownMoreAsk, townPartRows, townSizes, townSpeedRows, withTownRead } from "./speed-town.js";
 import { t } from "../i18n/index.js";
+import { showsOriginal } from "../i18n/original.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
@@ -976,8 +977,8 @@ function roadForecastHtml(lang: Lang, d: Readonly<Record<string, unknown>>, now:
  */
 function warningHeadline(lang: Lang, w: Row): { readonly text: string; readonly own: boolean; readonly from: readonly Row[] } | null {
   const en = lang === "en" ? englishOf(w) : null;
-  const text = lang === "de" ? str(w["headline"]) : (en?.headline ?? hazardWord(lang, w["hazard"], w["event"] ?? w["headline"]));
-  return text === null ? null : { text, own: lang === "de" || en !== null, from: en === null ? [] : [en.row] };
+  const text = showsOriginal(lang) ? str(w["headline"]) : (en?.headline ?? hazardWord(lang, w["hazard"], w["event"] ?? w["headline"]));
+  return text === null ? null : { text, own: showsOriginal(lang) || en !== null, from: en === null ? [] : [en.row] };
 }
 
 /**
@@ -1013,7 +1014,7 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false):
     const when = until === null ? c.warnings.open : fill(c.warnings.until, { t: berlinWhen(lang, until, now) });
     const headline = warningHeadline(lang, w);
     // no text of the DWD's in the page's language: its German one stays within reach
-    const german = lang === "de" || headline?.own === true ? "" : germanFoldHtml(lang, [str(w["headline"]), str(w["description"])]);
+    const german = showsOriginal(lang) || headline?.own === true ? "" : germanFoldHtml(lang, [str(w["headline"]), str(w["description"])]);
     return `<li>${headline === null ? "" : `<strong>${headline.own ? nameHtml(headline.text) : esc(headline.text)}</strong> · `}${esc(word)} · ${esc(when)}${german}</li>`;
   });
   const count = rows.length === 1 ? c.warnings.countOne : fill(c.warnings.count, { n: rows.length });
@@ -1626,7 +1627,7 @@ function roadItems(lang: Lang, r: BlockRead, rows: readonly RoadRow[], page: str
     const said = (s.description ?? "").trim() === "" ? { ...s, description: title } : s;
     const text = messageTextHtml(lang, said, page === null ? null : `${placePath("de", page)}#${id}`);
     // the German page quotes the description alone: the publisher's headline stands in the row's what line
-    const headline = lang === "de" && text !== null ? title : "";
+    const headline = showsOriginal(lang) && text !== null ? title : "";
     const what = headline === "" || headline === (said.description ?? "").trim() ? {} : { what: `${whatText(lang, s)} · ${headline}` };
     const entry = { situation: s, sources: sourcesOfSituation(r.meta.attribution, s), ...what, ...(text === null ? {} : { wordingHtml: text.line, tail: text.fold }) };
     return `<li id="${id}">${entryHtml(lang, entry, at)}</li>`;

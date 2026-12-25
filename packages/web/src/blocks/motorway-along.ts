@@ -26,6 +26,7 @@ import { distanceText } from "./place-fuel.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import { junctionNameHtml } from "./junction-name.js";
+import { showsOriginal } from "../i18n/original.js";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const arr = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
@@ -156,7 +157,7 @@ export function detailTranslationOf(m: Record<string, unknown>): MessageTranslat
  */
 export function messageDetailHtml(lang: Lang, road: string, m: Record<string, unknown>, k: number): { readonly line: string; readonly fold: string } {
   const tr = detailTranslationOf(m);
-  if (lang === "de" || tr === null || tr.state === "none") return { line: "", fold: "" };
+  if (showsOriginal(lang) || tr === null || tr.state === "none") return { line: "", fold: "" };
   // a message with no detail (absent, or white space alone) has no line: `messageTextHtml` says null
   const detail = typeof m["detail"] === "string" ? m["detail"] : null;
   const said = messageTextHtml(lang, { description: detail, descriptionTranslation: tr, road, kind: strOr(m["kind"], "other") as Situation["kind"] }, `${motorwayPath("de", road)}#mw-m${String(k)}`);
@@ -180,7 +181,7 @@ function messageRow(lang: Lang, road: string, r: BlockRead, m: Record<string, un
   const author = str(m["authorFamily"]) ?? strOr(m["sourceFamily"], "");
   const authorName = sourceNames(r.meta.attribution, author)[0] ?? author;
   const translated = messageDetailHtml(lang, road, m, k);
-  const wording = lang === "de" && words !== "" ? `<span class="pcard__sub">${fillHtml(c.wording, { source: nameHtml(authorName) })} <q lang="de">${esc(words)}</q></span>` : translated.line;
+  const wording = showsOriginal(lang) && words !== "" ? `<span class="pcard__sub">${fillHtml(c.wording, { source: nameHtml(authorName) })} <q lang="de">${esc(words)}</q></span>` : translated.line;
   const credited = Array.isArray(m["creditedFamilies"]) ? (m["creditedFamilies"] as unknown[]).filter((x): x is string => typeof x === "string") : [];
   // a family the answer credits no line to is named by its family, as today's `sourceTitle` falls back to the id
   const others = [...new Set(credited.filter((f) => f !== author && f !== m["sourceFamily"] && f !== "bast_lcl").flatMap((f) => { const t = sourceNames(r.meta.attribution, f); return t.length === 0 ? [f] : t; }))];
@@ -218,7 +219,7 @@ export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now:
   // every message is listed, the card pager folding the rows past its first (prod 2026-12-15: a card listed 40 and
   // only counted the rest)
   const listed = items;
-  const german = lang !== "de" && listed.length > 0 ? `<p class="motorway__note">${esc(m.wordingGerman)}</p>` : "";
+  const german = !showsOriginal(lang) && listed.length > 0 ? `<p class="motorway__note">${esc(m.wordingGerman)}</p>` : "";
   const toldN = numOr(p["toldByLand"], 0);
   const told = toldN > 0 ? `<p class="motorway__note">${esc(fill(m.toldByLand, { n: toldN }))}</p>` : "";
   const cut = p["truncated"] === true ? `<p class="motorway__note">${esc(m.truncated)}</p>` : "";
@@ -247,7 +248,7 @@ export function bridgesCard(lang: Lang, r: BlockRead | null, now: Date): string 
     const named = x["nameBy"] === "viafrei" ? esc(own.charAt(0).toLocaleUpperCase(TAGS[lang]) + own.slice(1)) : nameHtml(strOr(x["name"], ""));
     const state = `<strong>${esc(x["state"] === "closed" ? b.closed : b.restricted)}</strong>`;
     const text = str(x["text"]);
-    const words = lang === "de" && text !== null ? ` · ${fillHtml(b.state, { state: `<q lang="de">${esc(text)}</q>` })}` : "";
+    const words = showsOriginal(lang) && text !== null ? ` · ${fillHtml(b.state, { state: `<q lang="de">${esc(text)}</q>` })}` : "";
     return `<li id="mw-b${String(k)}">${named} · ${state}${words}${mapOf(lang, x["location"])}</li>`;
   });
   const note = `<p class="motorway__note">${esc(b.coverage)}</p>`;
@@ -275,7 +276,7 @@ function signedDetourHtml(lang: Lang, x: Record<string, unknown>): string {
   const said = [str(x["title"]), str(x["place"])].filter((s): s is string => s !== null).join(" — ");
   const viaHtml = via === null ? "" : ` · ${fillHtml(d.via, { via: nameHtml(via) })}`;
   const vehicles = x["vehiclesOnly"] === true ? ` · ${esc(d.vehicles)}` : "";
-  const words = lang === "de" && said !== "" ? ` · <q lang="de">${esc(said)}</q>` : "";
+  const words = showsOriginal(lang) && said !== "" ? ` · <q lang="de">${esc(said)}</q>` : "";
   return `<li><strong>${esc(d.signed)}</strong>${viaHtml}${vehicles}${words}${mapOf(lang, x["location"])}</li>`;
 }
 
@@ -463,7 +464,7 @@ export function lorryCard(lang: Lang, r: BlockRead | null, order: ReadonlyMap<st
       }
       const street = [str(x["street"]), str(x["municipality"])].filter((s): s is string => s !== null).join(", ");
       const what = street === "" ? lorryWhatHtml(lang, x) : `${lorryWhatHtml(lang, x)} — ${nameHtml(street)}`;
-      const hours = [lang === "de" ? str(x["days"]) : null, str(x["times"])].filter((s): s is string => s !== null).join(" ");
+      const hours = [showsOriginal(lang) ? str(x["days"]) : null, str(x["times"])].filter((s): s is string => s !== null).join(" ");
       rows.push({ at: p.at, html: lorryRowHtml(lang, placedWhere(lang, p.a, junctionOf(x["junctionTo"])), what, hours, publisher, x["location"]) });
     }
     for (const x of arr(b["stretches"])) {
@@ -507,7 +508,7 @@ export function camerasCard(lang: Lang, r: BlockRead | null, now: Date): string 
   });
   const viewOn = str(p["viewOn"]);
   // the portal's and the control centre's own names stay as their publisher writes them (#449): never translated
-  const named = (t: string): string => (lang === "de" ? esc(t) : esc(t).replace(/Verkehrsportal Hamburg|Verkehrsleitzentrale/gu, (m) => `<span translate="no">${m}</span>`));
+  const named = (t: string): string => (showsOriginal(lang) ? esc(t) : esc(t).replace(/Verkehrsportal Hamburg|Verkehrsleitzentrale/gu, (m) => `<span translate="no">${m}</span>`));
   const link = viewOn === null ? "" : `<a href="${esc(viewOn)}" rel="noopener noreferrer nofollow">${named(c.cameras.viewOn)}</a>. `;
   return cardHtml(lang, "cameras", c.cards.kind.cameras, rows.length, freshHtml(lang, r, now), listHtml(rows) + `<p class="motorway__note">${link}${named(c.cameras.caveat)}</p>` + creditsFor(lang, r, cameraFamilies(r, items)));
 }

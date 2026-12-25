@@ -16,6 +16,7 @@ import { berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
+import { showsOriginal } from "../i18n/original.js";
 
 const STATION_ALERTS_SHOWN = SETTINGS.stationAlertsShown;
 const ALERT_SHORT = SETTINGS.alertHeadlineShort;
@@ -57,7 +58,7 @@ function alertSentence(lang: Lang, a: Alert, now: Date, full: boolean): string {
   const lines = a.lines.length === 0 ? "" : esc(fill(s.alertLines, { lines: "\u0000" })).replace("\u0000", () => a.lines.map(nameHtml).join(", "));
   const at = a.stops.length === 0 ? "" : esc(fill(s.alertAt, { stops: "\u0000" })).replace("\u0000", () => a.stops.map(nameHtml).join(", "));
   const until = a.until === null ? "" : esc(fill(s.alertUntil, { t: berlinWhen(lang, a.until, now) }));
-  if (lang === "de") {
+  if (showsOriginal(lang)) {
     const facts = full ? [lines, at, until].filter((x) => x !== "").join(" · ") : "";
     return `<span class="pcard__official" lang="de">${esc(cutHeadline(a.header, full ? ALERT_FULL : ALERT_SHORT))}</span>${facts === "" ? "" : ` · ${facts}`}`;
   }
@@ -78,7 +79,7 @@ export function stopAlertsHtml(lang: Lang, r: BlockRead, now: Date): { readonly 
   const total = Math.max(stated ?? all.length, all.length);
   const notes = [`<span aria-hidden="true">⚠</span> ${alertSentence(lang, first, now, false)}`, ...(s.germanOnly === "" ? [] : [esc(s.germanOnly)])];
   // the German note is the headline alone (cut to a line); elsewhere it already carries every fact
-  const firstSaysAll = lang !== "de" || (first.header.length <= ALERT_SHORT && first.lines.length === 0 && first.stops.length === 0 && first.until === null);
+  const firstSaysAll = !showsOriginal(lang) || (first.header.length <= ALERT_SHORT && first.lines.length === 0 && first.stops.length === 0 && first.until === null);
   const more = total - shown.length;
   const fold =
     total > 1 || !firstSaysAll
