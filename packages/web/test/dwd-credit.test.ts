@@ -10,14 +10,18 @@ import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { creditsOf, contextOf, type BlockRead } from "../src/blocks/common.js";
 import { ampelHtml } from "../src/blocks/motorway-page.js";
+import { marksCreditHtml } from "../src/blocks/motorway-sections.js";
 import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { weatherCard as stateWeather } from "../src/blocks/state-page.js";
+import { answerCreditsHtml } from "../src/lib/answer-html.js";
+import { projectSiteExample } from "../src/lib/site-examples-project.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { motorwayAroundRoute } from "../src/lib/motorway-around.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { creditTextOf, underOurWords } from "../src/site/summary-credit.js";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
+import { PAGES_OF_LISTS } from "./list-pages.js";
 
 const SUMMARY = "Datenbasis: Deutscher Wetterdienst, zusammengefasst";
 /** The source note of the warnings; the road weather's own ("Quelle: Deutscher Wetterdienst. Datenquelle: …") is another line. */
@@ -115,6 +119,68 @@ describe("the motorway page and its block around a position", () => {
     const own = text(first(html, ".mwa__map .motorway__mapsrc")!);
     expect(own).toContain(SUMMARY);
     expect(own).not.toMatch(SOURCE);
+  });
+});
+
+describe("the condition the warnings come with", () => {
+  /** SYNTHETIC: the note as an answer carries it, in German for every language. */
+  const NOTE = "© GeoBasis-DE / BKG 2021 (Daten modifiziert)";
+  const FAMILIES = ["dwd_warnings", "dwd_warnings_en"];
+  type Meta = { attribution?: { family: string }[]; notes?: { condition: string[]; purpose: string[] }; notesByFamily?: Record<string, unknown> };
+  /** Puts the note into every `meta` that credits the warnings, a bundled card's own as well. */
+  const note = (v: unknown): void => {
+    if (typeof v !== "object" || v === null) return;
+    const m = (v as { meta?: Meta }).meta;
+    const owed = (Array.isArray(m?.attribution) ? m.attribution : []).map((a) => a.family).filter((f) => FAMILIES.includes(f));
+    if (m !== undefined && owed.length > 0) {
+      m.notes = { condition: [...(m.notes?.condition ?? []), NOTE], purpose: m.notes?.purpose ?? [] };
+      m.notesByFamily = { ...m.notesByFamily, ...Object.fromEntries(owed.map((f) => [f, { condition: [NOTE], purpose: [] }])) };
+    }
+    Object.values(v).forEach(note);
+  };
+  /** The stand-in's answers with the note. */
+  const noted = async (url: string, init: unknown): Promise<Response> => {
+    const r = await fetch(url, init as RequestInit);
+    const body: unknown = await r.json();
+    note(body);
+    return new Response(JSON.stringify(body), { status: r.status, headers: { "content-type": "application/json" } });
+  };
+  it("no credit of the warnings stands without it, on every page with lists", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    const api = await startApiStandIn({ city: { mode: "answer", clock: NOW.getTime() } });
+    try {
+      const credited: Record<string, number> = {};
+      for (const [page, render] of Object.entries(PAGES_OF_LISTS)) {
+        const html = await render(createApiCache({ baseUrl: api.url, fetchImpl: noted as never, env: {}, rules: SITE_CACHE_RULES }));
+        const lines = all(html, "p.credit").map(text).filter((x) => x.includes(SUMMARY));
+        credited[page] = lines.length;
+        expect(lines.filter((x) => !x.includes(NOTE)), page).toEqual([]);
+      }
+      expect(credited["a motorway"]).toBeGreaterThanOrEqual(2);
+      expect(credited["a city"]).toBeGreaterThanOrEqual(1);
+      expect(credited["a Land"]).toBeGreaterThanOrEqual(1);
+    } finally {
+      vi.useRealTimers();
+      await api.close();
+    }
+  }, 60_000);
+  it.each(["de", "tr"] as const)("the marks on the motorway's map carry it, %s", (lang) => {
+    const w = read("getWeatherRisk");
+    const textOf = (h: string): string => text(first(h, "p.credit")!);
+    const html = marksCreditHtml(lang, "marks", { ...w, meta: { ...w.meta, notesByFamily: Object.fromEntries(FAMILIES.map((f) => [f, { condition: [NOTE], purpose: [] }])) } });
+    expect(textOf(html)).toContain(SUMMARY);
+    expect(textOf(html)).toContain(NOTE);
+    expect(textOf(marksCreditHtml(lang, "marks", w))).not.toContain(NOTE);
+  });
+  it("the example answer about a Land's warnings carries it", () => {
+    const recorded = JSON.parse(readFileSync(new URL("./fixtures/site-examples-mcp.json", import.meta.url), "utf8")) as { examples: { weatherLand: { result: { structuredContent: Record<string, unknown>; _meta: Record<string, unknown> } } } };
+    const { structuredContent: s, _meta: m } = recorded.examples.weatherLand.result;
+    expect(projectSiteExample("weatherLand", s, m)?.notes).toBeUndefined();
+    for (const p of [projectSiteExample("weatherLand", { ...s, conditionNote: NOTE }, m), projectSiteExample("weatherLand", s, { ...m, conditionNote: NOTE })]) {
+      expect(p?.notes).toEqual([{ text: NOTE, lang: "de" }]);
+      expect(answerCreditsHtml("tr", { key: "weatherLand", tool: "check_weather_warnings", askedAt: NOW.toISOString(), projection: p! })).toContain(NOTE);
+    }
   });
 });
 

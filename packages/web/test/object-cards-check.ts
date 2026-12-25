@@ -1,5 +1,5 @@
 /**
- * The check every object page's tests run on its around block (owner 2026-12-21): with WEB_PLACE_CARDS_LATER on, a
+ * The check every object page's tests run on its around block (owner 2026-12-21): with a signing key set, a
  * document that is not a verified crawler's carries the cards' frames and asks no card read.
  */
 import { expect } from "vitest";

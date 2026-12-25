@@ -1281,8 +1281,7 @@
     "zone": {
       "head": "Düşük emisyon bölgesi",
       "green": "{name}: düşük emisyon bölgesi — giriş yalnızca yeşil etiketle (emisyon grubu 4).",
-      "extent": "Bölge, {link} anlatılan alanı kapsar; yerleşim yerinin tamamını kapsamayabilir.",
-      "extentLink": "bu yerin Almanca sayfasında",
+      "plaque": "Yeşil etiket zorunludur (emisyon grubu 4). Araç tescil daireleri, TÜV/DEKRA/GTÜ/KÜS ve yetkili servisler, araç tescil belgesi (bölüm I) gösterildiğinde verir.",
       "excluded": "{name} bir düşük emisyon bölgesine sahip; bölgenin verilerini aktaramıyoruz. Yeşil etiket olmadan girmemeniz daha iyi olur.",
       "lifted": "{name}: düşük emisyon bölgesi {d} tarihinde kaldırıldı; orada artık etiket gerekmiyor — yerindeki trafik işaretleri belirleyicidir.",
       "reviewed": "{d} tarihinde kontrol edildi · Bilgi amaçlıdır, hukuki danışmanlık değildir.",
@@ -1292,7 +1291,7 @@
       "zoneIn": "{where} {zone} düşük emisyon bölgesinin içinde.",
       "zoneOut": "{where} {zone} düşük emisyon bölgesinin dışında; sınırı {d} uzaklıkta.",
       "zoneReleased": "{where} düşük emisyon bölgesinin ({zone}) kenarında serbest bırakılmış bir alanda.",
-      "zoneGreenFact": "İşaretli neredeyse tüm bölgeler yeşil etiket ister; bağlayıcı olan ek levhadır.",
+      "zoneGreenFact": "İşaretli neredeyse tüm düşük emisyon bölgeleri bugün yeşil etiket ister (emisyon grubu 4). Hangi etiketin geçerli olduğunu bölge levhasının altındaki ek levha bağlayıcı olarak belirler. (Umweltbundesamt, Umweltzonen in Deutschland; doğrulanmadı: bir yerde tek bir bölgenin hâlâ sarı veya kırmızı etiketleri kabul edip etmediği — şüphe hâlinde ek levha belirleyicidir — kaynağa bakın)",
       "zoneDate": "Bölge verileri {d} tarihli (yayıncının tarihi).",
       "zoneRead": "Bölge sınırı en son {d} tarihinde okundu.",
       "doubt": "Her ayrıntı doğrulanmış değil — kaynağa bakın.",
@@ -1679,6 +1678,11 @@
           "red": "genellikle dolu"
         }
       }
+    },
+    "said": {
+      "city": "şehre göre",
+      "publisher": "yayıncıya göre",
+      "rule": "yayıncıya göre kural"
     }
   },
   "board": {

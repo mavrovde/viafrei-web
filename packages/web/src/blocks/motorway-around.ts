@@ -9,6 +9,7 @@
  * the radius as a stretch, the Ampel's lamp and reasons, the map's frame and line, and the frame's context (towns,
  * other motorways, streets, small-radius borders), each already cut to the frame. Pure; every value is escaped here.
  */
+import { hatchedHtml } from "./hatched-marks.js";
 import { isWarningsFamily } from "../site/summary-credit.js";
 import { esc } from "@viafrei/design";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
@@ -526,7 +527,7 @@ export function aroundMapSvg(lang: Lang, a: Around, v: Pick<AroundView, "how">):
     l.push(q);
     byKind.set(i.kind, l);
   }
-  for (const [kind, ps] of byKind) parts.push(`<path class="mwa-mark ${MARK[kind]}" d="${dots(ps)}" stroke-width="${r1(u * 1.4)}"/>`);
+  for (const [kind, ps] of byKind) parts.push(`<path class="mwa-mark ${MARK[kind]}" d="${dots(ps)}" stroke-width="${r1(u * 1.4)}"/>${kind === "roadworks" ? hatchedHtml("mwa-hatch", dots(ps), u * 1.4) : ""}`);
   if (byKind.has("service")) sources.add("bast_lcl");
   const you = frameOf(a.at.lat, a.at.lon);
   const avoid: Rect[] = [...linePts.map((q) => pointBox(q, u * 0.6)), ...[...byKind.values()].flat().map((q) => pointBox(q, u * 1.2))];

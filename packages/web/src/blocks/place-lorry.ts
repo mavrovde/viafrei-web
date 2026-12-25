@@ -9,10 +9,10 @@ import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { esc } from "@viafrei/design";
 import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
-import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
-import { TAGS } from "../lib/dates.js";
+import { numberFormat } from "../lib/intl-formats.js";
+import { calendarDay, TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
-import { contextOf, sourceNameOf, type BlockRead } from "./common.js";
+import { berlinDayOf, contextOf, sourceNameOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { lorryOfferHtml, lorryWhatHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
@@ -45,14 +45,6 @@ function fillHtml(template: string, slots: Readonly<Record<string, string>>): st
     out = out.replace(`\u0000${String(i)}\u0000`, () => v);
   });
   return out;
-}
-
-/** The day VMZ Bremen's files were read, as the condition states it: "18.10.2026" on the German page, ISO elsewhere. */
-function readDate(lang: Lang, at: string): string {
-  const iso = dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(at));
-  if (lang !== "de") return iso;
-  const [y, m, d] = iso.split("-");
-  return `${d ?? ""}.${m ?? ""}.${y ?? ""}`;
 }
 
 /** What the road card's lorry part gives the card: its block, and which families its blocks credit inside themselves. */
@@ -152,7 +144,7 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   // VMZ Bremen's condition, with the day its files were read, whenever a Bremen block is on the card (#641)
   const hb = networks.find((g) => g["network"] === "hb");
   const hbRead = hb === undefined ? null : str(arr(hb["readDates"])[0]?.["readAt"]);
-  if (hbRead !== null) notes.push(names(fill(l.hbCondition, { date: readDate(lang, hbRead) })));
+  if (hbRead !== null) notes.push(names(fill(l.hbCondition, { date: calendarDay(berlinDayOf(new Date(hbRead)), lang) })));
   // a ban whose scope is not stated is information, not legal advice (#586)
   if (banNote) notes.push(esc(l.banNote));
   if (heavy.length > 0) notes.push(names(l.heavyTransportNote));

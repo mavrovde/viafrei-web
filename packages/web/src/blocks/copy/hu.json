@@ -1281,8 +1281,7 @@
     "zone": {
       "head": "Környezetvédelmi övezet",
       "green": "{name}: környezetvédelmi övezet — behajtás csak zöld matricával (4. kibocsátási csoport).",
-      "extent": "Az övezet azt a területet fedi le, amelyet ez ír le: {link} – nem feltétlenül az egész települést.",
-      "extentLink": "a hely német oldala",
+      "plaque": "Zöld matrica szükséges (4. kibocsátási csoport). A járműnyilvántartó hivatalok, a TÜV/DEKRA/GTÜ/KÜS és az engedéllyel rendelkező műhelyek adják ki a forgalmi engedély (I. rész) bemutatásakor.",
       "excluded": "{name}: van környezetvédelmi övezet; az adatait nem adhatjuk tovább. Zöld matrica nélkül inkább ne hajtson be.",
       "lifted": "{name}: a környezetvédelmi övezetet {d} napján megszüntették; matrica ott már nem kell — a helyszíni táblák döntenek.",
       "reviewed": "Ellenőrizve: {d} · Tájékoztató jellegű, nem jogi tanács.",
@@ -1292,7 +1291,7 @@
       "zoneIn": "{where} ezen belül fekszik: {zone}.",
       "zoneOut": "{where} ezen kívül fekszik: {zone}; a határa {d} távolságra van.",
       "zoneReleased": "{where} a környezetvédelmi övezet ({zone}) szélén lévő, felmentett területen fekszik.",
-      "zoneGreenFact": "Gyakorlatilag minden kitáblázott övezet zöld matricát kér; a kiegészítő tábla dönt.",
+      "zoneGreenFact": "Ma gyakorlatilag minden kitáblázott környezetvédelmi övezet zöld matricát kér (4. kibocsátási csoport). Hogy melyik matrica érvényes, azt az övezeti tábla alatti kiegészítő tábla határozza meg kötelező érvénnyel. (Umweltbundesamt, Umweltzonen in Deutschland; nem megerősített: beenged-e még valahol egy-egy övezet sárga vagy piros matricával — kétség esetén a kiegészítő tábla dönt — ellenőrizze a forrást)",
       "zoneDate": "Övezeti adatok, állapot: {d} (a kiadó dátuma).",
       "zoneRead": "Az övezethatár utolsó beolvasása: {d}.",
       "doubt": "Nem minden részlet megerősített — ellenőrizze a forrást.",
@@ -1679,6 +1678,11 @@
           "red": "általában tele"
         }
       }
+    },
+    "said": {
+      "city": "a város szerint",
+      "publisher": "a kiadó szerint",
+      "rule": "szabály a kiadó szerint"
     }
   },
   "board": {

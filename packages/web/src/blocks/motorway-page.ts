@@ -1431,6 +1431,12 @@ function pageCardsOf(p: PageParts, live: readonly string[]): readonly string[] {
   return all.map((x) => (paging === null || view.you !== null ? pageCard(x, { lang, road, exit: null, open: null }, Infinity) : pageCard(x, paging)));
 }
 
+/** `r` with the notes the answers of `others` owe their families beside its own: one list of credits speaks for all of them. */
+function withNotesOf(r: BlockRead, others: readonly (BlockRead | null | undefined)[]): BlockRead {
+  const theirs = Object.assign({}, ...others.map((x) => x?.meta.notesByFamily ?? {})) as BlockRead["meta"]["notesByFamily"];
+  return Object.keys(theirs).length === 0 ? r : { ...r, meta: { ...r.meta, notesByFamily: { ...theirs, ...r.meta.notesByFamily } } };
+}
+
 /** The page's sources: only the publishers whose rows it shows (today's `#mw-sources`), never every family an answer lists. */
 function pageCreditsHtml(p: PageParts, ways: string): string {
   const { reads, cond, exit } = p;
@@ -1449,7 +1455,7 @@ function pageCreditsHtml(p: PageParts, ways: string): string {
   ];
   const ends = (exit === null && MOTORWAY_ENDS[p.road] !== undefined) || (!cond.stale && measured !== null && measured.near.length > 0);
   const used = usedAttributions({ cond, placed: p.placed, stated: measuredFamilies(measured), list: reads.list, route: (p.junctions ?? []).length > 0, reads: shown, ends });
-  return sourcesFoot(p.lang, creditsOf(contextOf(p.lang, cond), used));
+  return sourcesFoot(p.lang, creditsOf(contextOf(p.lang, withNotesOf(cond, [reads.list, ...shown])), used));
 }
 
 /**

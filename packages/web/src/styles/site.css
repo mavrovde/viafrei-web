@@ -1137,6 +1137,11 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .mw-ends { fill: none; stroke: var(--sign-bg); stroke-linecap: round; }
 .motorway__gaps { margin: 0; padding-inline-start: var(--s-4); font-size: var(--fs-0); color: var(--fg-muted); }
 .mw-parking, .mw-charging, .mw-camera, .mw-weather, .mw-closure, .mw-roadworks, .mw-jam { fill: none; stroke-linecap: round; }
+/* Roadworks, on the maps and in the legend: a grey ring filled with a hatch, never a plain grey dot (that is road weather). */
+.mw-roadworks { stroke: var(--fg-muted); }
+.mw-hatched { fill: none; stroke-linecap: round; }
+.mw-hatch__ground { fill: var(--surface); }
+.mw-hatch__line { fill: var(--fg-muted); }
 .mw-parking { stroke: var(--accent); stroke-linecap: square; }
 /* #891 (K1–K6): a ring around a drawn site whose publisher states an amenity — under its dot, the dot's colour, translucent. */
 .mw-amen { fill: none; stroke: var(--accent); stroke-opacity: 0.35; stroke-linecap: round; }
@@ -1144,15 +1149,13 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .mw-camera { stroke: var(--fg); stroke-linecap: square; }
 .mw-weather { stroke: var(--empty); }
 .mw-closure { stroke: var(--error); }
-.mw-roadworks { stroke: url(#mw-hatch); }
 .mw-jam { stroke: var(--stale); }
 /* #894: a jam along its extent, and its end marked in ink, a square so it is not read as a jam dot. */
 .mw-jam-extent { fill: none; stroke: var(--stale); stroke-linecap: round; }
 .mw-jam-end { fill: none; stroke: var(--fg); stroke-linecap: square; }
 /* #1114 (ruling 2): a closure and a roadworks along their extent on the LCL line. */
-.mw-closure-ext, .mw-works-ext { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mw-closure-ext { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .mw-closure-ext { stroke: var(--error); }
-.mw-works-ext { stroke: url(#mw-hatch); }
 .mw-delay text { fill: var(--fg); font-family: var(--font); font-weight: var(--weight-strong); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .mw-stand { fill: var(--fg-muted); font-family: var(--font); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .motorway__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--fs-1); }
@@ -1160,7 +1163,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .mw-key { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 50%; background: var(--fg-muted); }
 .mw-key--line { border-radius: 2px; background: var(--sign-bg); }
 .mw-key--closure { background: var(--error); }
-.mw-key--roadworks { background: repeating-linear-gradient(45deg, var(--fg-muted) 0 2px, transparent 2px 4px); border: 1px solid var(--fg-muted); }
+.mw-key--roadworks { background: repeating-linear-gradient(45deg, var(--fg-muted) 0 2px, var(--surface) 2px 4px); border: 1px solid var(--fg-muted); }
 .mw-key--jam { background: var(--stale); }
 .mw-key--warn { border-radius: 2px; background: var(--stale-bg); border: 1px solid var(--stale); }
 .mw-key--parking { border-radius: 2px; background: var(--accent); }
@@ -1249,7 +1252,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .mwcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mwcard__r { flex: 1 1 8rem; min-width: 0; font-size: var(--fs-1); font-weight: var(--weight-strong); overflow-wrap: normal; hyphens: none; }
 .mwcard__c { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--s-1); }
-.mwc { display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-meta); line-height: 1.6; font-weight: var(--weight-strong); white-space: nowrap; hyphens: none; color: var(--fg-muted); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.mwc { display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-meta); line-height: 1.6; font-weight: var(--weight-strong); hyphens: none; color: var(--fg-muted); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .mwc--closure { color: var(--error); background: var(--error-bg); box-shadow: none; }
 .mwc--jam { color: var(--stale); background: var(--stale-bg); box-shadow: none; }
 .motorway-top__cta { margin: 0; }
@@ -1783,7 +1786,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .mwa__map { margin: var(--s-2) 0; display: flex; flex-direction: column; gap: var(--s-2); }
 .mwa__svg { max-height: 60vh; }
 .mwa-radius { fill: var(--accent-soft); fill-opacity: 0.55; stroke: var(--you); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-.mwa__svg .mw-roadworks { stroke: var(--fg-muted); }
 .mwa-warning, .mwa-dwd { fill: none; stroke: var(--stale); stroke-linecap: round; }
 .mwa-way { fill: none; stroke: var(--fg); }
 .mwa-nearest { fill: none; stroke: var(--fg-muted); stroke-linecap: round; }
@@ -2431,7 +2433,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
      counts — the ends wrapping made a row 56–92 px at 1280 px and the strip 1 471 px */
   .desk__heat .mwcard__r { flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-0); }
   .desk__heat .sttop__n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .desk__heat :is(.mwcard__c, .sttop__c) { font-size: var(--fs-0); }
+  .desk__heat :is(.mwcard__c, .sttop__c, .mwc) { font-size: var(--fs-0); }
   .desk--home .place__none { padding: var(--s-2) var(--s-3); font-size: var(--fs-0); }
   .desk__heat :is(.mwcard, .sttop) { line-height: 1.2; padding-block: 1px; }
   /* from 1400 px the page has room to spare (5.6 of its 8 screens at 1440), so the heat rows breathe again: the strip is then

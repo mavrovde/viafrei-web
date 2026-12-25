@@ -62,7 +62,7 @@ export type ApiLang = Lang;
  * it, `translation` and the German original beside (`RoadSituation.translation`). The site asks these in its own
  * language (`apiTextLangOf`); the translation fill runs in the API, the site only passes `lang`.
  */
-const MESSAGE_TEXT_PATHS: ReadonlySet<string> = new Set([
+export const MESSAGE_TEXT_PATHS: ReadonlySet<string> = new Set([
   "/v1/place-cards",
   "/v1/road-conditions",
   "/v1/states/{state}/road-conditions",
@@ -70,14 +70,33 @@ const MESSAGE_TEXT_PATHS: ReadonlySet<string> = new Set([
   "/v1/motorways/{road}/along",
   "/v1/roads/{road}/situations",
 ]);
+/**
+ * The other operations whose answers carry a translation beside a provider's text (a service alert, a lift's place, a
+ * loading rule): asked in the page's own language too, while `WEB_API_OWN_LANGUAGE` is 1. Their own words (source notes,
+ * rules, notices) are German for `de` and English for every other language, as with `en`. `/v1/motorways/{road}/parking-options`
+ * takes every language too, but its answer has no translated field: 22 equal copies of a large list, so it stays at two.
+ */
+export const OWN_LANGUAGE_PATHS: ReadonlySet<string> = new Set([
+  "/v1/germany/now",
+  "/v1/motorways/{road}/around",
+  "/v1/nearby",
+  "/v1/parking-bays",
+  "/v1/parking-options",
+  "/v1/states/{state}/service-alerts",
+  "/v1/stations/{stationId}/facilities",
+  "/v1/stations/{stationId}/page",
+  "/v1/stop-boards",
+  "/v1/transit-disruptions",
+  "/v1/watch",
+] satisfies readonly ApiGetPath[]);
 /** The language a message-text read asks in (`MESSAGE_TEXT_PATHS`): the page's own, any of the 22. */
 export const apiTextLangOf = (lang: Lang): ApiLang => lang;
-/** The language a read of `path` asks in: the page's own for a message-text operation, else `apiLangOf`. */
-export const apiLangFor = (path: string, lang: Lang): ApiLang => (MESSAGE_TEXT_PATHS.has(path) ? apiTextLangOf(lang) : apiLangOf(lang));
+/** The language a read of `path` asks in: the page's own where the answer carries translations, else `apiLangOf`. */
+export const apiLangFor = (path: string, lang: Lang, ownLanguage: boolean = SETTINGS.apiOwnLanguage === 1): ApiLang =>
+  MESSAGE_TEXT_PATHS.has(path) || (ownLanguage && OWN_LANGUAGE_PATHS.has(path)) ? apiTextLangOf(lang) : apiLangOf(lang);
 /**
  * The API language a page in the site language `lang` asks in: German for German, English for every other of the
- * site's languages (the API answers de and en). Every read of the site asks through it, a single read and the bundled
- * card read alike, so one page's reads never ask in two languages.
+ * site's languages, for an operation that answers in these two only. `apiLangFor` chooses by operation.
  */
 export const apiLangOf = (lang: Lang): ApiLang => (lang === "de" ? "de" : "en");
 

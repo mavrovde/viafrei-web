@@ -9,6 +9,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { listDateHtml, readHtml } from "../src/blocks/context-block.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { placeLorry } from "../src/blocks/place-lorry.js";
 import { roadContextHtml } from "../src/blocks/road-context.js";
 import { calendarDay } from "../src/lib/dates.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -36,6 +37,15 @@ describe("the date of a list, and which date it is", () => {
     expect(notes(listDateHtml("de", [row("2026-12-24T10:00:00Z", "2026-05-27"), row("2026-12-24T10:00:00Z", "2024-04-29")]))).toEqual(["Stand 29. April 2024"]);
     expect(notes(listDateHtml("de", [row("2026-12-24T10:00:00Z", "2024-04-29"), row("2026-12-24T10:00:00Z")]))).toEqual(["Liste gelesen am 24. Dezember 2026"]);
     expect(notes(listDateHtml("de", [row("2026-12-24T10:00:00Z", "2024-02-31")])), "no such day").toEqual(["Liste gelesen am 24. Dezember 2026"]);
+  });
+  it("the day VMZ Bremen's files were read, in the condition of its lorry data: every language's own form, the Berlin day", () => {
+    const network = { network: "hb", covered: true, coveredFamilies: ["lorry_hb"], creditedFamilies: [], groups: [], kinds: [], odblDatabases: [], priority: [], readDates: [{ family: "lorry_hb", readAt: "2026-10-17T22:30:00Z" }], restrictions: [] };
+    const r = blockRead({ data: { lorry: { networks: [network], longLorryRoads: [], longCreditedFamilies: [], note: null, odblOffer: null } }, meta: { attribution: [], generatedAt: NOW.toISOString() } });
+    for (const lang of LIVE_LANGS) {
+      const said = fill(BLOCKS_COPY[lang].place.lorry.hbCondition, { date: calendarDay("2026-10-18", lang) });
+      expect(text(first(placeLorry(lang, r).html, "p.pcard__note")!), lang).toContain(said);
+    }
+    expect(text(first(placeLorry("en", r).html, "p.pcard__note")!)).toContain("18 October 2026");
   });
   it("says it apart from a publisher's date in every language", () => {
     for (const lang of LIVE_LANGS) {

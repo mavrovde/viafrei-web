@@ -48,12 +48,11 @@ import { RETRY_WAITS_MS } from "./fragment-retry.js";
 import { FRAGMENT_EXPIRES_PARAM, FRAGMENT_SIGNATURE_PARAM, fragmentExpiry, fragmentKeys, signFragment, verifyFragment, type FragmentKeys, type FragmentVerdict } from "./fragment-token.js";
 import { logLine } from "./log.js";
 import { scriptLiteral } from "./script-literal.js";
-import { readSetting, SETTINGS } from "./settings.js";
+import { SETTINGS } from "./settings.js";
 import { withRefreshHooks } from "./card-hooks.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { gemeindeOfPoint } from "../blocks/place-fuel.js";
 import { placeCardFramesHtml, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads, type PointGemeinde } from "../blocks/place-cards.js";
-import { processEnv } from "./process-env.js";
 
 /** The fragment's path on this origin. */
 export const PLACE_CARDS_LATER_PATH = "/fragment/place-cards";
@@ -87,11 +86,10 @@ const POINT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;
 
 /**
  * Whether this request's document leaves its cards to the browser: everyone but a verified search engine or AI
- * assistant. Read per request (`readSetting`), so the switch is the process environment's at that moment. Without a
- * signing key (`WEB_FRAGMENT_KEY`; the server does not start so, `requireFragmentKeys`) no query could be signed and
- * the fragment would refuse every frame, so the document reads its cards itself.
+ * assistant. Without a signing key (`WEB_FRAGMENT_KEY`; the built server does not start so, `requireFragmentKeys`) no
+ * query could be signed and the fragment would refuse every frame, so the document reads its cards itself.
  */
-export const cardsLater = (): boolean => readSetting("placeCardsLater", processEnv()) === 1 && currentAgentClass() !== "search" && fragmentKeys() !== undefined;
+export const cardsLater = (): boolean => currentAgentClass() !== "search" && fragmentKeys() !== undefined;
 
 /** The signatures' scope: this fragment's, so no other fragment's signature opens it. */
 const SIGNED_SCOPE = "place-cards";

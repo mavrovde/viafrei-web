@@ -285,8 +285,7 @@ describe("the around block's cards against today's", () => {
     turnsRed(check, html, html.replace(zone, "").replace(speed, zone + speed));
   });
 
-  it("owner 2026-12-21 (WEB_PLACE_CARDS_LATER 1): anyone but a verified crawler gets the frames and the page asks no card read", async () => {
-    vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
+  it("anyone but a verified crawler gets the frames and the page asks no card read", async () => {
     // the key the frames' query is signed with (viafrei-web#287): without one the document reads its cards
     vi.stubEnv("WEB_FRAGMENT_KEY", "7e57".repeat(16));
     try {
@@ -312,7 +311,7 @@ describe("the around block's cards against today's", () => {
     const aside = first(await areaOf("de"), "aside.place__rules");
     if (aside === null) throw new Error("no zone block");
     const notes = all(aside, "p.pcard__note").map((p) => text(p));
-    expect(notes[0]).toBe(`${fill(z.zoneIn, { where: z.wherePoint, zone: "Umweltzone Köln" })} ${fill(z.zoneDate, { d: "24.06.2025" })}`);
+    expect(notes[0]).toBe(`${fill(z.zoneIn, { where: z.wherePoint, zone: "Umweltzone Köln" })} ${fill(z.zoneDate, { d: "24. Juni 2025" })}`);
     expect(notes[1]).toBe(fill(z.green, { name: "Köln" }));
     expect(all(aside, "q").map((q) => text(q))).toEqual([fill(z.ask, { place: "Köln" })]);
     expect(all(aside, "footer").map((f) => text(f)).join(" ")).toContain("Verkehrsregeln: ViaFrei");

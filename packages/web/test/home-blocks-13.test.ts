@@ -4,6 +4,8 @@
  * marked SYNTHETIC examples (`api-proposed.json`, `x-proposed-fields` … `x-example`) and the proposed
  * GET /v1/catalogue/{kind}'s example; every outcome, the credits from `meta.attribution`, and the 22 languages' words.
  */
+import { readFileSync } from "node:fs";
+
 import { PAGE_ROWS } from "../src/lib/card-rows.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { first } from "@viafrei/design/testing";
@@ -65,7 +67,7 @@ describe("the motorway block", () => {
     // A7 and A3 both have 13 closures and jams; A7's longer delay puts it first. A2 has roadworks only: not listed.
     expect([...b.html.matchAll(/href="\/de\/autobahn\/(a\d+)"/gu)].map((x) => x[1])).toEqual(["a7", "a3", "a1", "a100", "a81"]);
     expect(b.html).toContain('<span class="mwcard__r" translate="no">Füssen – Flensburg/Harrislee</span>');
-    expect(b.html).toContain('<span class="mwk mwc--jam">1 Stau +18 min</span>');
+    expect(b.html).toContain('<span class="mwc mwc--jam">1 Stau +18 min</span>');
     expect(b.html).not.toMatch(/>0 /u);
     expect(b.html).not.toContain("Planned short-duration roadworks are planned at short notice and often changed</span>,");
     expect(b.html).toContain('aria-labelledby="motorway-top-t"');
@@ -136,7 +138,14 @@ describe("the motorway block", () => {
   });
 
   it("writes a delay under a minute as nothing", () => {
-    expect(topChips("en", { closures: 0, jams: 2, warnings: 0, roadworks: 0 }, 59)).toBe('<span class="mwk mwc--jam">2 jams</span>');
+    expect(topChips("en", { closures: 0, jams: 2, warnings: 0, roadworks: 0 }, 59)).toBe('<span class="mwc mwc--jam">2 jams</span>');
+    // the pill's own style: a class of its own, a colour for a closure and a jam, and no label is kept on one line it does not fit
+    const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8");
+    const pill = /^\.mwc \{([^}]*)\}/mu.exec(css)?.[1] ?? "";
+    expect(pill).toContain("border-radius: var(--r-pill)");
+    expect(pill).not.toContain("nowrap");
+    expect(css).toMatch(/^\.mwc--closure \{ color: var\(--error\); background: var\(--error-bg\)/mu);
+    expect(css).toMatch(/^\.mwc--jam \{ color: var\(--stale\); background: var\(--stale-bg\)/mu);
   });
 });
 

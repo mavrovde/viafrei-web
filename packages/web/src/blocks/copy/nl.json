@@ -1281,8 +1281,7 @@
     "zone": {
       "head": "Milieuzone",
       "green": "{name}: milieuzone — toegang alleen met de groene sticker (emissieklasse 4).",
-      "extent": "De zone omvat het gebied dat op de {link} beschreven staat, niet noodzakelijk de hele plaats.",
-      "extentLink": "Duitse pagina van deze plaats",
+      "plaque": "Verplicht: de groene sticker (emissieklasse 4). Die krijgt u bij de voertuigregistratie, TÜV/DEKRA/GTÜ/KÜS en erkende garages op vertoon van het kentekenbewijs (deel I).",
       "excluded": "{name} heeft een milieuzone; de gegevens ervan mogen we niet doorgeven. Zonder groene sticker kun je er beter niet in rijden.",
       "lifted": "{name}: de milieuzone is op {d} opgeheven; een sticker is daar niet meer nodig — de borden ter plaatse zijn beslissend.",
       "reviewed": "Gecontroleerd op {d} · Ter informatie, geen juridisch advies.",
@@ -1292,7 +1291,7 @@
       "zoneIn": "{where} ligt binnen de {zone}.",
       "zoneOut": "{where} ligt buiten de {zone}; de grens ligt op {d}.",
       "zoneReleased": "{where} ligt in een vrijgesteld gebied aan de rand van de milieuzone ({zone}).",
-      "zoneGreenFact": "Vrijwel elke bewegwijzerde zone vraagt de groene sticker; het onderbord is beslissend.",
+      "zoneGreenFact": "Vrijwel elke bewegwijzerde milieuzone vraagt vandaag de groene sticker (emissieklasse 4). Het onderbord onder het zonebord bepaalt bindend welke sticker geldt. (Umweltbundesamt, Umweltzonen in Deutschland; niet bevestigd: of ergens nog een enkele zone gele of rode stickers toelaat — bij twijfel beslist het onderbord — controleer de bron)",
       "zoneDate": "Zonegegevens per {d} (datum van de uitgever).",
       "zoneRead": "Zonegrens laatst opgehaald op {d}.",
       "doubt": "Niet elk detail is bevestigd — controleer de bron.",
@@ -1679,6 +1678,11 @@
           "red": "meestal vol"
         }
       }
+    },
+    "said": {
+      "city": "volgens de stad",
+      "publisher": "volgens de uitgever",
+      "rule": "regel volgens de uitgever"
     }
   },
   "board": {

@@ -1282,8 +1282,7 @@
     "zone": {
       "head": "Zone à faibles émissions",
       "green": "{name} : zone à faibles émissions — accès uniquement avec la vignette verte (groupe d’émissions 4).",
-      "extent": "La zone couvre le périmètre décrit sur la {link}, pas forcément tout le lieu.",
-      "extentLink": "page allemande de ce lieu",
+      "plaque": "Obligatoire : la vignette verte (groupe d’émissions 4). Elle est délivrée par les services d’immatriculation, TÜV/DEKRA/GTÜ/KÜS et les garages agréés sur présentation du certificat d’immatriculation (partie I).",
       "excluded": "{name} a une zone à faibles émissions ; nous ne pouvons pas en transmettre les données. Sans vignette verte, mieux vaut ne pas y entrer.",
       "lifted": "{name} : la zone à faibles émissions a été supprimée le {d} ; aucune vignette n’y est plus nécessaire — la signalisation sur place fait foi.",
       "reviewed": "Vérifié le {d} · À titre d’information, pas un conseil juridique.",
@@ -1293,7 +1292,7 @@
       "zoneIn": "{where} se trouve à l’intérieur de la zone : {zone}.",
       "zoneOut": "{where} se trouve à l’extérieur de la zone ({zone}) ; sa limite est à {d}.",
       "zoneReleased": "{where} se trouve dans une zone exemptée en bordure de la zone à faibles émissions ({zone}).",
-      "zoneGreenFact": "Pratiquement toutes les zones signalisées exigent la vignette verte ; le panneau complémentaire fait foi.",
+      "zoneGreenFact": "Pratiquement toutes les zones à faibles émissions signalisées exigent aujourd’hui la vignette verte (groupe d’émissions 4). Seul le panneau complémentaire placé sous le panneau de zone fait foi pour savoir quelle vignette est valable. (Umweltbundesamt, Umweltzonen in Deutschland ; non confirmé : si une zone admet encore quelque part les vignettes jaunes ou rouges — en cas de doute, le panneau complémentaire fait foi — vérifiez la source)",
       "zoneDate": "Données de la zone à la date du {d} (date de l’éditeur).",
       "zoneRead": "Limite de la zone lue pour la dernière fois le {d}.",
       "doubt": "Tous les détails ne sont pas confirmés — vérifiez la source.",
@@ -1680,6 +1679,11 @@
           "red": "généralement complet"
         }
       }
+    },
+    "said": {
+      "city": "selon la ville",
+      "publisher": "selon l’éditeur",
+      "rule": "règle selon l’éditeur"
     }
   },
   "board": {

@@ -40,8 +40,8 @@ describe("the limiter lets reads that fit start past a wide head that does not, 
     expect(l.stats()).toMatchObject({ inFlight: 4, queued: 0 });
     b!();
     expect(l.stats()).toMatchObject({ inFlight: 0, queued: 0 });
-    // the same on the page's own lane, and with the card lane's fair share off: a read arriving behind a wide head starts
-    const f = createApiLimiter(4, { fairShare: false });
+    // the same on the page's own lane: a read arriving behind a wide head starts
+    const f = createApiLimiter(4);
     const own = await f.acquire("first", 1_000);
     const wide = f.acquire("first", 1_000, 4);
     const narrow = await f.acquire("first", 1_000);
@@ -135,7 +135,7 @@ describe("the limiter lets reads that fit start past a wide head that does not, 
       const b = {};
       const c = {};
       let page: object = a;
-      const l = createApiLimiter(4, { wideBypassMs: 50, fairShare: true, ownerOf: () => page });
+      const l = createApiLimiter(4, { wideBypassMs: 50, ownerOf: () => page });
       const order: string[] = [];
       // page A holds every permit and queues its bundle of three
       const held = await Promise.all([1, 2, 3, 4].map(() => l.acquire("card", 5_000)));

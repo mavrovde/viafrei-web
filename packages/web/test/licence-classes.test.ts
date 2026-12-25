@@ -14,10 +14,9 @@ const SPELLINGS: Readonly<Record<string, string>> = {
   "Creative Commons Zero 1.0 Universal (CC0 1.0)": "CC0 1.0",
   "Open Database License 1.0": "ODbL 1.0",
   "Open Database License 1.0 (ODbL 1.0)": "ODbL 1.0",
+  "Open Data (freie Nutzung), keine benannte Lizenz": "LICENSE_FREE_USE_OPEN_DATA",
   "Keine Lizenz gesetzt (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)": "AFIR Art. 20, keine Lizenz angegeben",
 };
-/** Classes that wait for the steward's word. The list may only get shorter. */
-const WAITING: readonly string[] = ["Open Data (freie Nutzung), keine benannte Lizenz"];
 
 /** The sources of no known class: neither ruled, nor always shown, nor named as unruled. */
 const unknownClasses = (sources: readonly Source[]): string[] => [
@@ -35,7 +34,7 @@ describe("the licence classes of the sources", () => {
   });
   it("every source of the recorded list is of a ruled class, or its lines are always shown", () => {
     expect(SOURCES.length).toBeGreaterThan(300);
-    expect(unknownClasses(SOURCES), "a new class: ask the data steward, then add it to FOLD_RULED_LICENCES or FOLD_UNRULED_CREDITS").toEqual(WAITING);
+    expect(unknownClasses(SOURCES), "a new class: ask the data steward, then add it to FOLD_RULED_LICENCES or FOLD_UNRULED_CREDITS").toEqual([]);
   });
   it("every spelling names a ruled class", () => {
     for (const ruled of Object.values(SPELLINGS)) expect(FOLD_RULED_LICENCES).toContain(ruled);

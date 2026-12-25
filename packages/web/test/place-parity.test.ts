@@ -12,12 +12,13 @@ import { createApiCache } from "../src/api/cache.js";
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
+import { calendarDay } from "../src/lib/dates.js";
 import { motorwayReachM, zoneDistance } from "../src/blocks/place-cards.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
-type Outline = { readonly h3: readonly string[]; readonly neighbours: { readonly lead: readonly string[]; readonly rows: readonly string[]; readonly notes: readonly string[] }; readonly zone: readonly string[]; readonly cases: Readonly<Record<"outside340" | "outside960" | "outside12300" | "released", readonly string[]>> };
+type Outline = { readonly h3: readonly string[]; readonly neighbours: { readonly lead: readonly string[]; readonly rows: readonly string[]; readonly notes: readonly string[] } };
 const TODAY = (JSON.parse(readFileSync(new URL("./fixtures/todays-place-outline.json", import.meta.url), "utf8")) as { place: Readonly<Record<string, Outline>> }).place;
 type Env = { data: unknown; meta: Record<string, unknown> };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
@@ -124,51 +125,49 @@ describe("the place page's cards against today's", () => {
     turnsRed(check, html, html.replace(none, ""));
   });
 
-  it.each([...LIVE_LANGS])("%s: the zone block's boundary sentence names the place's centre, with the data's date as today", async (lang) => {
-    const today = TODAY[lang]?.zone[0];
+  const firstNote = (h: string): string | undefined => all(ZONE_BLOCK.exec(h)?.[0] ?? "", "p.pcard__note").map((p) => text(p))[0];
+  /** The day in the page's words, as the card's review date. */
+  const dated = (sentence: string, day: string, lang: Lang): string => {
+    const said = fill(sentence, { d: calendarDay(day, lang) });
+    // a date that ends in a full stop ("8 ноября 2026 г.") closes the sentence with it
+    return said.endsWith("..") ? said.slice(0, -1) : said;
+  };
+  it.each([...LIVE_LANGS])("%s: the zone block's boundary sentence names the place's centre, with the data's date", async (lang) => {
     const { html } = await pageOf(lang);
     const z = BLOCKS_COPY[lang].place.zone;
+    const where = fill(z.whereCentre, { place: "Köln" });
     const check = (h: string): void => {
-      expect(all(ZONE_BLOCK.exec(h)?.[0] ?? "", "p.pcard__note").map((p) => text(p))[0]).toBe(today);
+      expect(firstNote(h)).toBe(`${fill(z.zoneIn, { where, zone: "Umweltzone Köln" })} ${dated(z.zoneDate, "2025-06-24", lang)}`);
     };
     // mutant: the boundary said of "the chosen point", as on a point's page
-    const centre = z.whereCentre.replace("{place}", "");
-    turnsRed(check, html, html.replace(ZONE_BLOCK, (b) => b.replace(centre, `${z.wherePoint} `).replace(/Köln/u, "")));
+    turnsRed(check, html, html.replace(ZONE_BLOCK, (b) => b.replace(esc(where), esc(z.wherePoint))));
   });
 
-  const firstNote = (h: string): string | undefined => all(ZONE_BLOCK.exec(h)?.[0] ?? "", "p.pcard__note").map((p) => text(p))[0];
-  const CASES = [
-    ["outside340", outsideAt(340), 340],
-    ["outside960", outsideAt(960), 960],
-    ["outside12300", outsideAt(12_300), 12_300],
-    ["released", released, null],
-  ] as const;
-  it.each([...LIVE_LANGS])("%s: the boundary sentence outside the zone (340 m, 960 m, 12.3 km) and in a released area says what today's says", async (lang) => {
-    for (const [id, answer, metres] of CASES) {
-      const today = TODAY[lang]?.cases[id][0];
+  it.each([...LIVE_LANGS])("%s: the boundary sentence outside the zone (metres to 10, kilometres to one decimal) and in a released area", async (lang) => {
+    const z = BLOCKS_COPY[lang].place.zone;
+    const where = fill(z.whereCentre, { place: "Köln" });
+    const outside = (d: string): string => `${fill(z.zoneOut, { where, zone: "Umweltzone Köln", d })} ${dated(z.zoneDate, "2025-06-24", lang)}`;
+    const CASES = [
+      [outsideAt(340), outside("340 m"), "340 m"],
+      [outsideAt(960), outside("960 m"), "960 m"],
+      [outsideAt(12_300), outside(zoneDistance(lang, 12_300)), "12"],
+      [released, `${fill(z.zoneReleased, { where, zone: "Transferfläche A96 - A95" })} ${dated(z.zoneRead, "2026-11-08", lang)}`, "Transferfläche A96"],
+    ] as const;
+    for (const [answer, says, part] of CASES) {
       const { html } = await pageOf(lang, { getDrivingRules: answer });
       const check = (h: string): void => {
-        expect(firstNote(h), id).toBe(today);
+        expect(firstNote(h)).toBe(says);
       };
-      // mutant: another distance, or another released area
-      const mutant = html.replace(ZONE_BLOCK, (b) => (metres === null ? b.replace("Transferfläche A96 - A95", "Transferfläche") : b.replace(esc(zoneDistance(lang, metres)), esc(zoneDistance(lang, metres * 2)))));
-      turnsRed(check, html, mutant);
+      turnsRed(check, html, html.replace(ZONE_BLOCK, (b) => b.replace(part, "7")));
     }
   });
 
-  it.each(LIVE_LANGS.filter((l) => l !== "de" && l !== "en"))("%s: the entry's sentence is today's, up to today's source sentence the answer does not carry", async (lang) => {
-    const today = TODAY[lang]?.zone[1] ?? "";
-    const z = BLOCKS_COPY[lang].place.zone;
+  it.each([...LIVE_LANGS])("%s: the entry's sentence says what entering the zone takes", async (lang) => {
     const { html } = await pageOf(lang);
     const check = (h: string): void => {
-      const mine = all(ZONE_BLOCK.exec(h)?.[0] ?? "", "p.pcard__note").map((p) => text(p))[1] ?? "";
-      expect(mine.length).toBeGreaterThan(0);
-      expect(today.startsWith(mine), `${mine} | ${today}`).toBe(true);
-      // what today's adds after it is its source (and doubt) sentence alone, never the extent the entry's sentence carries
-      expect(today.slice(mine.length)).not.toContain(z.extentLink);
+      expect(all(ZONE_BLOCK.exec(h)?.[0] ?? "", "p.pcard__note").map((p) => text(p))[1]).toBe(fill(BLOCKS_COPY[lang].place.zone.green, { name: "Köln" }));
     };
-    // mutant: the extent sentence (the link to the place's German page) left out
-    turnsRed(check, html, html.replace(/ [^<]*<a href="\/de\/place\/koeln" hreflang="de">[^<]*<\/a>[^<]*/u, ""));
+    turnsRed(check, html, html.replace(ZONE_BLOCK, ""));
   });
 
   it("a neighbour whose motorways were not read gets no state line and the card says the lamps could not be read, never 'no motorway'", async () => {

@@ -1356,8 +1356,7 @@
     "zone": {
       "head": "Mažos taršos zona",
       "green": "{name}: mažos taršos zona — įvažiuoti tik su žaliu ženkleliu (taršos grupė 4).",
-      "extent": "Zona apima teritoriją, aprašytą {link}, nebūtinai visą vietovę.",
-      "extentLink": "šios vietos vokiškame puslapyje",
+      "plaque": "Būtinas žalias ženklelis (taršos grupė 4). Jį išduoda transporto priemonių registracijos įstaigos, TÜV/DEKRA/GTÜ/KÜS ir įgaliotos dirbtuvės, pateikus registracijos liudijimą (I dalis).",
       "excluded": "{name} turi mažos taršos zoną; jos duomenų perduoti negalime. Be žalio ženklelio geriau neįvažiuokite.",
       "lifted": "{name}: mažos taršos zona panaikinta {d}; ženklelio ten nebereikia — lemia ženklai vietoje.",
       "reviewed": "Peržiūrėta {d} · Informacija, o ne teisinė konsultacija.",
@@ -1367,7 +1366,7 @@
       "zoneIn": "{where} yra zonos viduje: {zone}.",
       "zoneOut": "{where} yra už zonos ribų ({zone}); jos riba už {d}.",
       "zoneReleased": "{where} yra išimties teritorijoje mažos taršos zonos pakraštyje ({zone}).",
-      "zoneGreenFact": "Praktiškai kiekviena ženklais pažymėta zona reikalauja žalio ženklelio; lemia papildomas ženklas.",
+      "zoneGreenFact": "Šiandien praktiškai kiekviena ženklais pažymėta mažos taršos zona reikalauja žalio ženklelio (taršos grupė 4). Kuris ženklelis galioja, privalomai nurodo papildomas ženklas po zonos ženklu. (Umweltbundesamt, Umweltzonen in Deutschland; nepatvirtinta: ar kuri nors atskira zona dar įsileidžia su geltonais ar raudonais ženkleliais — kilus abejonių galioja papildomas ženklas — pasitikrinkite šaltinyje)",
       "zoneDate": "Zonos duomenys: {d} (leidėjo data).",
       "zoneRead": "Zonos riba paskutinį kartą nuskaityta {d}.",
       "doubt": "Ne kiekviena detalė patvirtinta — pasitikrinkite šaltinyje.",
@@ -1773,6 +1772,11 @@
           "red": "paprastai pilna"
         }
       }
+    },
+    "said": {
+      "city": "miesto duomenimis",
+      "publisher": "leidėjo duomenimis",
+      "rule": "taisyklė leidėjo duomenimis"
     }
   },
   "board": {

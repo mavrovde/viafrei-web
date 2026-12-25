@@ -58,7 +58,6 @@ const mocks: ApiMock[] = [];
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout", "performance"], now: NOW });
   // a person's cards are read in the browser, which needs the key their query is signed with (`cardsLater`)
-  vi.stubEnv("WEB_PLACE_CARDS_LATER", "1");
   vi.stubEnv("WEB_FRAGMENT_KEY", "0f".repeat(32));
 });
 afterEach(() => {

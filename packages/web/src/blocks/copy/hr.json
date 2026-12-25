@@ -1321,8 +1321,7 @@
     "zone": {
       "head": "Ekološka zona",
       "green": "{name}: ekološka zona — ulazak samo sa zelenom naljepnicom (skupina emisija 4).",
-      "extent": "Zona obuhvaća područje opisano na {link}, ne nužno cijelo mjesto.",
-      "extentLink": "njemačkoj stranici ovog mjesta",
+      "plaque": "Potrebna je zelena naljepnica (skupina emisija 4). Izdaju je uredi za registraciju vozila, TÜV/DEKRA/GTÜ/KÜS i ovlaštene radionice uz predočenje prometne dozvole (dio I).",
       "excluded": "{name} ima ekološku zonu; njezine podatke ne smijemo prosljeđivati. Bez zelene naljepnice radije ne ulazite.",
       "lifted": "{name}: ekološka zona ukinuta je {d}; naljepnica ondje više nije potrebna — odlučuje signalizacija na licu mjesta.",
       "reviewed": "Provjereno {d} · Informativno, nije pravni savjet.",
@@ -1332,7 +1331,7 @@
       "zoneIn": "{where} nalazi se unutar zone: {zone}.",
       "zoneOut": "{where} nalazi se izvan zone {zone}; njezina je granica udaljena {d}.",
       "zoneReleased": "{where} nalazi se na izuzetom području na rubu ekološke zone ({zone}).",
-      "zoneGreenFact": "Gotovo svaka označena zona traži zelenu naljepnicu; odlučuje dopunska ploča.",
+      "zoneGreenFact": "Gotovo svaka označena ekološka zona danas traži zelenu naljepnicu (skupina emisija 4). Koja naljepnica vrijedi, obvezujuće određuje dopunska ploča ispod znaka zone. (Umweltbundesamt, Umweltzonen in Deutschland; nije potvrđeno: dopušta li negdje pojedina zona još žute ili crvene naljepnice — u dvojbi vrijedi dopunska ploča — provjerite kod izvora)",
       "zoneDate": "Podaci o zoni od {d} (datum izdavača).",
       "zoneRead": "Granica zone posljednji put dohvaćena {d}.",
       "doubt": "Nije potvrđena svaka pojedinost — provjerite kod izvora.",
@@ -1736,6 +1735,11 @@
           "red": "obično puno"
         }
       }
+    },
+    "said": {
+      "city": "prema gradu",
+      "publisher": "prema izdavaču",
+      "rule": "pravilo prema izdavaču"
     }
   },
   "board": {

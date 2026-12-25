@@ -5,7 +5,7 @@
  * fresh time; a home view then needs no permit for them, a visitor never waits on the keeper's ask, and when the API
  * does not answer the reads still go stale and then to error by the cache's rule.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_RULE, answerHoldMs, cacheClassOf, createApiCache, createApiLimiter, type ApiCache, type ApiLimiter } from "../src/api/cache.js";
 import { FUEL_BOARD_PATH, fuelBoardFromApi } from "../src/blocks/fuel-board.js";
 import { FIXTURE } from "./fuel-board-report.js";
@@ -18,6 +18,11 @@ import { clearHomeKept } from "../src/lib/home-kept.js";
 import { setLogSink } from "../src/lib/log.js";
 import { EMBEDDED_TILES } from "../src/lib/tiles.js";
 import { API_BASE, createApiMock, exampleOf } from "./api-mock.js";
+
+// each home's own `/v1/germany/now`: the most keys the keeper can hold (the settings are read when they are first imported)
+vi.hoisted(() => {
+  process.env["WEB_API_OWN_LANGUAGE"] = "1";
+});
 
 const HOME_OPS = ["getGermanyNow", "getNationalSummary", "listMotorways"];
 const BUDGET = 1_000_000;
@@ -95,21 +100,21 @@ describe("the home's national reads in the site cache", () => {
     expect(m.calls.filter((c) => c.operationId === "getNationalSummary").length).toBe(2);
   });
 
-  it("pins only the home's own keys: a motorway-page flood leaves 3 pinned per API language, the heap within budget", async () => {
+  it("pins only the home's own keys: a motorway-page flood leaves each home's reads pinned, the heap within budget", async () => {
     const { m, cache, keeper } = siteOf();
     keeper.watch("en", NOW_NEEDS, 2_000);
     keeper.watch("de", NOW_NEEDS, 2_000);
-    // every other language reads the API in English: the same keys as en
+    // every other language shares the two English reads and adds its own `/v1/germany/now`
     keeper.watch("fr", NOW_NEEDS, 2_000);
     await keeper.tick();
-    expect(cache.stats().pinned).toBe(3 * 2);
+    expect(cache.stats().pinned).toBe(3 * 2 + 1);
     await motorwayFlood(cache, 30, "de");
     await motorwayFlood(cache, 30, "en");
-    expect(cache.stats().pinned, "no motorway page's key is pinned").toBe(3 * 2);
+    expect(cache.stats().pinned, "no motorway page's key is pinned").toBe(3 * 2 + 1);
     expect(cache.stats().bytes).toBeLessThanOrEqual(BUDGET);
-    // the flood's own entries went first: the home's six are all still held
+    // the flood's own entries went first: the home's seven are all still held
     const calls = homeCalls(m);
-    for (const lang of ["de", "en"] as const) await fetchTilesFromApi(lang, { cache, keeper, timeoutMs: 2_000, fuel: false });
+    for (const lang of ["de", "en", "fr"] as const) await fetchTilesFromApi(lang, { cache, keeper, timeoutMs: 2_000, fuel: false });
     expect(homeCalls(m)).toBe(calls);
   });
 
@@ -271,13 +276,14 @@ describe("the home's national reads in the site cache", () => {
     const { m, keeper } = siteOf();
     keeper.watch("en", NOW_NEEDS, 2_000);
     keeper.watch("fr", NOW_NEEDS, 2_000);
-    expect(keeper.kept()).toHaveLength(1);
+    expect(keeper.kept()).toHaveLength(2);
     const a = keeper.tick();
     const b = keeper.tick();
     expect(b).toBe(a);
     await Promise.all([a, b]);
     expect(keeper.rounds()).toBe(1);
-    expect(homeCalls(m)).toBe(3);
+    // the two shared reads once, `/v1/germany/now` once for each language
+    expect(homeCalls(m)).toBe(4);
   });
 });
 

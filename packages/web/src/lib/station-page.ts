@@ -29,7 +29,7 @@ import { metaOf } from "../home/germany-now.js";
 import { keyNotFound } from "../api/pending-operations.js";
 import { noteLocationAsked } from "./page-timing.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
-import { apiLangOf } from "../api/client.js";
+import { apiLangFor } from "../api/client.js";
 
 type StationPageAnswer =
   | { readonly kind: "unavailable" }
@@ -168,7 +168,7 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   if (a.kind === "none") return { kind: "missing" };
   if (a.kind === "respell") return { kind: "redirect", to: stationPath(lang, a.slug) };
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
-  const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangOf(lang), essential: true, ...t });
+  const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangFor("/v1/stations/{stationId}/page", lang), essential: true, ...t });
   // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (r.state === "not-found") return { kind: keyNotFound("getStationPage") };
   if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
@@ -256,7 +256,7 @@ export async function resolveStationStop(lang: Lang, raw: string, key: string, a
   if (a.kind === "none" || !STOP_KEY.test(key)) return { kind: "missing" };
   if (a.kind === "respell") return { kind: "redirect", to: stationStopPath(lang, a.slug, key) };
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
-  const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangOf(lang), essential: true, ...t });
+  const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangFor("/v1/stations/{stationId}/page", lang), essential: true, ...t });
   if (r.state === "not-found") return { kind: keyNotFound("getStationPage") };
   if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
   const s = sectionsOf((r.envelope as { data?: unknown }).data);

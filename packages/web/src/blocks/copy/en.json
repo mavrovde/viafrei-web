@@ -1281,8 +1281,7 @@
     "zone": {
       "head": "Low-emission zone",
       "green": "{name}: low-emission zone — entry only with the green plaque (emission group 4).",
-      "extent": "The zone covers the area described on the {link}, not necessarily the whole place.",
-      "extentLink": "German page of this place",
+      "plaque": "Required: the green plaque (emission group 4). You can buy it at vehicle registration offices, TÜV/DEKRA/GTÜ/KÜS and approved garages on presentation of the vehicle registration document (part I).",
       "excluded": "{name} has a low-emission zone; we may not pass its data on. Without a green plaque, better not drive in.",
       "lifted": "{name}: the low-emission zone was lifted on {d}; no plaque is needed there any more — the signs on the spot still decide.",
       "reviewed": "Reviewed {d} · Informational, not legal advice.",
@@ -1679,6 +1678,11 @@
           "red": "usually full"
         }
       }
+    },
+    "said": {
+      "city": "according to the town",
+      "publisher": "according to the publisher",
+      "rule": "rule according to the publisher"
     }
   },
   "board": {

@@ -1282,8 +1282,7 @@
     "zone": {
       "head": "Zona a basse emissioni",
       "green": "{name}: zona a basse emissioni — accesso solo con il bollino verde (classe di emissione 4).",
-      "extent": "La zona comprende l’area descritta nella {link}, non necessariamente l’intera località.",
-      "extentLink": "pagina in tedesco di questo luogo",
+      "plaque": "È obbligatorio il bollino verde (classe di emissione 4). Lo rilasciano gli uffici di immatricolazione, TÜV/DEKRA/GTÜ/KÜS e le officine autorizzate dietro presentazione della carta di circolazione (parte I).",
       "excluded": "{name} ha una zona a basse emissioni; non possiamo trasmetterne i dati. Senza bollino verde è meglio non entrare.",
       "lifted": "{name}: la zona a basse emissioni è stata abolita il {d}; lì non serve più alcun bollino — fa fede la segnaletica sul posto.",
       "reviewed": "Verificato il {d} · A titolo informativo, non è consulenza legale.",
@@ -1293,7 +1292,7 @@
       "zoneIn": "{where} si trova all’interno della zona: {zone}.",
       "zoneOut": "{where} si trova fuori dalla zona {zone}; il suo confine è a {d}.",
       "zoneReleased": "{where} si trova in un’area esclusa al margine della zona a basse emissioni ({zone}).",
-      "zoneGreenFact": "In pratica ogni zona segnalata richiede il bollino verde; fa fede il pannello integrativo.",
+      "zoneGreenFact": "In pratica ogni zona a basse emissioni segnalata richiede oggi il bollino verde (classe di emissione 4). Quale bollino valga lo stabilisce in modo vincolante il pannello integrativo sotto il segnale di zona. (Umweltbundesamt, Umweltzonen in Deutschland; non confermato: se qualche singola zona ammetta ancora bollini gialli o rossi — in caso di dubbio fa fede il pannello integrativo — verifichi presso la fonte)",
       "zoneDate": "Dati della zona aggiornati al {d} (data dell’editore).",
       "zoneRead": "Confine della zona letto l’ultima volta il {d}.",
       "doubt": "Non tutti i dettagli sono confermati — verifichi presso la fonte.",
@@ -1680,6 +1679,11 @@
           "red": "di solito pieno"
         }
       }
+    },
+    "said": {
+      "city": "secondo la città",
+      "publisher": "secondo l’editore",
+      "rule": "regola secondo l’editore"
     }
   },
   "board": {

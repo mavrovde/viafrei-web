@@ -1330,8 +1330,7 @@
     "zone": {
       "head": "Nízkoemisní zóna",
       "green": "{name}: nízkoemisní zóna — vjezd jen se zelenou plaketou (emisní skupina 4).",
-      "extent": "Zóna zahrnuje oblast popsanou na {link}, ne nutně celé místo.",
-      "extentLink": "německé stránce tohoto místa",
+      "plaque": "Potřebná je zelená plaketa (emisní skupina 4). Vydávají ji registrační místa vozidel, TÜV/DEKRA/GTÜ/KÜS a autorizované servisy po předložení osvědčení o registraci vozidla (část I).",
       "excluded": "{name} má nízkoemisní zónu; její data nesmíme předávat. Bez zelené plakety raději nevjíždějte.",
       "lifted": "{name}: nízkoemisní zóna byla zrušena {d}; plaketa tam už není potřeba — rozhoduje dopravní značení na místě.",
       "reviewed": "Ověřeno {d} · Pro informaci, ne právní poradenství.",
@@ -1341,7 +1340,7 @@
       "zoneIn": "{where} leží v zóně: {zone}.",
       "zoneOut": "{where} leží mimo zónu: {zone}; její hranice je {d} odsud.",
       "zoneReleased": "{where} leží ve vyňaté oblasti na okraji nízkoemisní zóny ({zone}).",
-      "zoneGreenFact": "Prakticky každá označená zóna vyžaduje zelenou plaketu; rozhoduje dodatková tabulka.",
+      "zoneGreenFact": "Prakticky každá označená nízkoemisní zóna dnes vyžaduje zelenou plaketu (emisní skupina 4). Která plaketa platí, závazně určuje dodatková tabulka pod značkou zóny. (Umweltbundesamt, Umweltzonen in Deutschland; nepotvrzeno: zda některá jednotlivá zóna ještě připouští žluté nebo červené plakety — v případě pochybností platí dodatková tabulka — ověřte si to u zdroje)",
       "zoneDate": "Stav dat zóny: {d} (údaj vydavatele).",
       "zoneRead": "Hranice zóny naposledy načtena {d}.",
       "doubt": "Ne každý detail je potvrzen — ověřte si to u zdroje.",
@@ -1745,6 +1744,11 @@
           "red": "obvykle plno"
         }
       }
+    },
+    "said": {
+      "city": "podle města",
+      "publisher": "podle vydavatele",
+      "rule": "pravidlo podle vydavatele"
     }
   },
   "board": {

@@ -1321,8 +1321,7 @@
     "zone": {
       "head": "Zemu emisiju zona",
       "green": "{name}: zemu emisiju zona — iebraukt tikai ar zaļo uzlīmi (emisiju grupa 4).",
-      "extent": "Zona aptver teritoriju, kas aprakstīta {link}, ne obligāti visu vietu.",
-      "extentLink": "šīs vietas vāciskajā lapā",
+      "plaque": "Vajadzīga zaļā uzlīme (emisiju grupa 4). To izsniedz transportlīdzekļu reģistrācijas iestādes, TÜV/DEKRA/GTÜ/KÜS un pilnvarotas darbnīcas, uzrādot reģistrācijas apliecību (I daļa).",
       "excluded": "{name} ir zemu emisiju zona; tās datus mēs nedrīkstam nodot. Bez zaļās uzlīmes labāk neiebrauciet.",
       "lifted": "{name}: zemu emisiju zona atcelta {d}; uzlīme tur vairs nav vajadzīga — izšķir ceļa zīmes uz vietas.",
       "reviewed": "Pārskatīts {d} · Informācija, nevis juridiska konsultācija.",
@@ -1332,7 +1331,7 @@
       "zoneIn": "{where} atrodas zonā: {zone}.",
       "zoneOut": "{where} atrodas ārpus zonas ({zone}); tās robeža ir {d} attālumā.",
       "zoneReleased": "{where} atrodas izņēmuma teritorijā zemu emisiju zonas malā ({zone}).",
-      "zoneGreenFact": "Praktiski katra ar zīmēm apzīmēta zona prasa zaļo uzlīmi; izšķir papildzīme.",
+      "zoneGreenFact": "Praktiski katra ar zīmēm apzīmēta zemu emisiju zona šodien prasa zaļo uzlīmi (emisiju grupa 4). Kura uzlīme ir derīga, saistoši nosaka papildzīme zem zonas zīmes. (Umweltbundesamt, Umweltzonen in Deutschland; nav apstiprināts: vai kāda atsevišķa zona vēl pieļauj dzeltenas vai sarkanas uzlīmes — šaubu gadījumā izšķir papildzīme — pārbaudiet avotā)",
       "zoneDate": "Zonas dati uz: {d} (izdevēja datums).",
       "zoneRead": "Zonas robeža pēdējoreiz nolasīta {d}.",
       "doubt": "Ne katra detaļa ir apstiprināta — pārbaudiet avotā.",
@@ -1736,6 +1735,11 @@
           "red": "parasti pilns"
         }
       }
+    },
+    "said": {
+      "city": "pēc pilsētas datiem",
+      "publisher": "pēc izdevēja datiem",
+      "rule": "noteikums pēc izdevēja datiem"
     }
   },
   "board": {

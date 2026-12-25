@@ -11,7 +11,7 @@ import { createServer, type Server } from "node:http";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HEADERS_TIMEOUT_MS, KEEP_ALIVE_TIMEOUT_MS } from "@viafrei/design/http-idle";
 
 const PKG = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -57,6 +57,13 @@ describe("#1332: the shell's server entry", () => {
     expect(readFileSync(join(PKG, "astro.config.mjs"), "utf8")).toMatch(/^\s*adapter: nodeWithIdleTimeouts\(\{ mode: "standalone" \}\),$/m);
   });
 
+  // a server starts with the key its card queries are signed with
+  beforeEach(() => {
+    vi.stubEnv("WEB_FRAGMENT_KEY", "0f".repeat(32));
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
   it("disables the adapter's autostart before the adapter module runs, starts ONE server, and gives it the shared timeouts", async () => {
     vi.resetModules();
     adapter.mode = "standalone";
@@ -148,9 +155,9 @@ describe("#1332: the shell's server entry", () => {
     const key = "0f".repeat(32);
     try {
       for (const [bad, said] of [
-        [{ WEB_PLACE_CARDS_LATER: "1", WEB_FRAGMENT_KEY: "" }, /^viafrei-web: refusing to start: WEB_FRAGMENT_KEY must be set /u],
-        [{ WEB_PLACE_CARDS_LATER: "1", WEB_FRAGMENT_KEY: "nope" }, /^viafrei-web: refusing to start: WEB_FRAGMENT_KEY must be exactly 64 hex characters$/u],
-        [{ WEB_PLACE_CARDS_LATER: "0", WEB_FRAGMENT_KEY: key, WEB_FRAGMENT_PREVIOUS_KEY: key.slice(2) }, /^viafrei-web: refusing to start: WEB_FRAGMENT_PREVIOUS_KEY must be exactly 64 hex characters$/u],
+        [{ WEB_FRAGMENT_KEY: "" }, /^viafrei-web: refusing to start: WEB_FRAGMENT_KEY must be set /u],
+        [{ WEB_FRAGMENT_KEY: "nope" }, /^viafrei-web: refusing to start: WEB_FRAGMENT_KEY must be exactly 64 hex characters$/u],
+        [{ WEB_FRAGMENT_KEY: key, WEB_FRAGMENT_PREVIOUS_KEY: key.slice(2) }, /^viafrei-web: refusing to start: WEB_FRAGMENT_PREVIOUS_KEY must be exactly 64 hex characters$/u],
       ] as const) {
         vi.resetModules();
         adapter.mode = "standalone";
@@ -164,7 +171,7 @@ describe("#1332: the shell's server entry", () => {
         // the message names the variable, never a value
         expect(String(err.mock.lastCall?.[0])).not.toContain(key.slice(2));
       }
-      for (const good of [{ WEB_PLACE_CARDS_LATER: "1", WEB_FRAGMENT_KEY: key }, { WEB_PLACE_CARDS_LATER: "0", WEB_FRAGMENT_KEY: "" }]) {
+      for (const good of [{ WEB_FRAGMENT_KEY: key }]) {
         vi.resetModules();
         exit.mockClear();
         adapter.started.length = 0;

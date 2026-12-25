@@ -47,7 +47,7 @@ import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinDayOf, berlinWhen, contextOf, creditedFamilies, lacksSources, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead, readAt } from "./common.js";
-import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
+import { BLOCKS_COPY, closedOnce, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { closureIdle, entryHtml, familiesOfSituation, greenText, lampedNow, messageAnchor, messageTextHtml, rowNow, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
@@ -66,7 +66,7 @@ import { ADAPTER_LICENCE, creditLine } from "../home/tiles-render.js";
 import type { Attribution } from "../home/germany-now.js";
 import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../lib/parking-context.js";
 import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
-import { apiTextLangOf } from "../api/client.js";
+import { apiLangOf, apiTextLangOf } from "../api/client.js";
 import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import { readStationIndex } from "./station-index.js";
 import { sidGateHtml } from "../lib/sid.js";
@@ -1365,7 +1365,7 @@ function parkingContextHtml(lang: Lang, r: BlockRead): string {
       return [
         esc(c.coach.variant[variant === "stop_only" ? "stop_only" : "parking"]),
         ...(f.coaches === null ? [] : [esc(pluralWith(lang, c.coach.coaches, f.coaches, { n: fmt(f.coaches) }))]),
-        ...(f.remark === null ? [] : [quoteHtml(lang, "laut Stadt", f.remark)]),
+        ...(f.remark === null ? [] : [quoteHtml(lang, BLOCKS_COPY[lang].place.said.city, f.remark)]),
       ].join("; ");
     }
     const sp = c.streetParking;
@@ -2034,61 +2034,49 @@ function zoneEntryOf(data: Readonly<Record<string, unknown>>, plaque: Readonly<R
   return { name: entry, plakette: str(plaque["plakette"]), covered: plaque["covered"] === true, ...NO_TEXTS };
 }
 
-/** The plaque sentence the tool's own zone line carries after a green zone's description (German and English). */
-export const LEZ_GREEN_PLAQUE = {
-  de: "Erforderlich: die grüne Plakette (Schadstoffgruppe 4). Sie gibt es bei Zulassungsstellen, TÜV/DEKRA/GTÜ/KÜS und anerkannten Werkstätten gegen Vorlage der Zulassungsbescheinigung Teil I.",
-  en: "Required: the green plaque (emission group 4). You can buy it at vehicle registration offices, TÜV/DEKRA/GTÜ/KÜS and approved garages on presentation of the vehicle registration document (part I).",
-} as const;
-
 /**
- * The German and English pages print the tool's own zone sentence (today's `lezZoneSentence`): "<name>: <zone>
- * <excluded text, or the green plaque> (<source>; <not confirmed: … — check the source>)", from the entry's texts the
- * answer carries; null when it carries no description or no source (the plain sentences then speak).
+ * The zone in full: "<name>: <what the zone covers> <the green plaque, or why its data is not given> (<source>; <what
+ * is not confirmed>)"; null when the answer carries no description or no source (the plain sentences then speak). The
+ * API writes in German and English. On another language's page a green zone's description stands in English, marked as
+ * that, and the rest is the page's own; a zone that is lifted or not given is said by the plain sentences alone.
  */
-function toolZoneSentence(lang: "de" | "en", e: ZoneEntry): string | null {
-  if (e.zone === null || e.source === null) return null;
-  const parts = [e.zone, ...(e.excludedText !== null ? [e.excludedText] : e.plakette === "green" ? [LEZ_GREEN_PLAQUE[lang]] : [])];
-  const source = e.unconfirmedNote === null ? e.source : `${e.source}; ${e.unconfirmedNote}`;
-  return `${nameHtml(e.name)}${esc(`: ${parts.join(" ")} (${source})`)}`;
+function wholeZoneSentence(lang: Lang, e: ZoneEntry): string | null {
+  const apiLang = apiLangOf(lang);
+  const own = lang === apiLang;
+  const green = e.plakette === "green" && e.excludedText === null;
+  if (e.zone === null || e.source === null || (!own && !green)) return null;
+  const z = BLOCKS_COPY[lang].place.zone;
+  const zone = own ? esc(e.zone) : `<span lang="${apiLang}">${esc(e.zone)}</span>`;
+  const rule = green ? z.plaque : e.excludedText;
+  const doubt = own ? e.unconfirmedNote : z.doubt.replace(/\.$/u, "");
+  const open = e.unconfirmedNote === null || doubt === null ? "" : `; ${esc(doubt)}`;
+  return `${nameHtml(e.name)}: ${zone}${rule === null ? "" : ` ${esc(rule)}`} (${nameHtml(e.source)}${open})`;
 }
 
 /** `copy` filled with the entry's name (as a name) and `d`, escaped. */
 const withName = (copy: string, name: string, d = ""): string => esc(fill(copy, { name: "\u0000", d })).replace("\u0000", () => nameHtml(name));
 
 /**
- * The entry's sentence (today's `rulesHtml`): a lifted zone says so and when, a zone whose data may not be passed on
- * says that, a green zone what entering takes — with, beyond German and English, the link to the place's German page
- * that describes its area. An entry without a plaque says nothing: the answer does not carry an entry's lifted day, so
- * it cannot tell a lifted zone from none, and a lifted one must never read "has no zone" (today's rule).
+ * The entry's sentence: the zone in full (`wholeZoneSentence`), else in short: a lifted zone says so and when, a zone
+ * whose data may not be passed on says that, a green zone what entering takes, each with its open doubt and its source.
+ * An entry without a plaque says nothing: the answer does not carry an entry's lifted day, so it cannot tell a lifted
+ * zone from none, and a lifted one must never read "has no zone".
  */
-function zoneEntryHtml(lang: Lang, e: ZoneEntry, liftedOn: string | null, pageSlug: string | null): string {
+function zoneEntryHtml(lang: Lang, e: ZoneEntry, liftedOn: string | null): string {
+  const whole = wholeZoneSentence(lang, e);
+  if (whole !== null) return whole;
   const z = BLOCKS_COPY[lang].place.zone;
-  const tool = lang === "de" || lang === "en" ? toolZoneSentence(lang, e) : null;
-  if (tool !== null) return tool;
-  // beyond German and English: the operative fact in the page's words, that a detail is open, and the source by name
   const source = e.source;
   const tail = (e.unconfirmed === null ? "" : ` ${esc(z.doubt)}`) + (source === null ? "" : ` ${esc(fill(z.source, { s: "\u0000" })).replace("\u0000", () => nameHtml(source))}`);
-  if (liftedOn !== null) return withName(z.lifted, e.name, zoneDay(lang, liftedOn)) + tail;
+  if (liftedOn !== null) return withName(z.lifted, e.name, calendarDay(liftedOn, lang)) + tail;
   if (!e.covered) return withName(z.excluded, e.name) + tail;
-  if (e.plakette !== "green") return "";
-  const link = pageSlug === null ? "" : `<a href="${esc(placePath("de", pageSlug))}" hreflang="de">${esc(z.extentLink)}</a>`;
-  const extent = lang === "de" || lang === "en" || link === "" ? "" : ` ${esc(fill(z.extent, { link: "\u0000" })).replace("\u0000", () => link)}`;
-  return withName(z.green, e.name) + extent + tail;
+  return e.plakette === "green" ? withName(z.green, e.name) + tail : "";
 }
 
-/** A zone data's day as today's sentences print it: German and English the tool's (`lezDay`: 24.06.2025, 2025-06-24), the others a calendar day. */
-function zoneDay(lang: Lang, day: string): string {
-  if (lang === "en") return day;
-  if (lang === "de") return day.split("-").reverse().join(".");
-  return calendarDay(day, lang);
-}
-
-/** A boundary's distance as today's sentences print it: German and English the tool's (`lezDistance`: metres to 10, km to one decimal), the others the site's. */
+/** A boundary's distance: metres to 10, from a kilometre on kilometres to one decimal, in the page's notation. */
 export function zoneDistance(lang: Lang, m: number): string {
-  if (lang !== "de" && lang !== "en") return distanceText(lang, m);
-  if (m < 1000) return `${String(Math.max(10, Math.round(m / 10) * 10))} m`;
-  const km = (Math.round(m / 100) / 10).toFixed(1);
-  return `${lang === "de" ? km.replace(".", ",") : km} km`;
+  if (m < 995) return `${String(Math.max(10, Math.round(m / 10) * 10))} m`;
+  return `${numberFormat(TAGS[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(m / 1000)} km`;
 }
 
 /** The published boundary's verdict at the point, or the place's centre on a place's page (today's `boundaryHtml`), its plaque where no entry follows, and its data's date. */
@@ -2107,8 +2095,8 @@ function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zone
   const dataDate = str(v["dataDate"]);
   const readAt = instant(v["boundaryReadAt"]);
   let date = "";
-  if (dataDate !== null) date = ` ${fill(z.zoneDate, { d: zoneDay(lang, dataDate) })}`;
-  else if (readAt !== null) date = ` ${fill(z.zoneRead, { d: zoneDay(lang, berlinDayOf(readAt)) })}`;
+  if (dataDate !== null) date = ` ${fill(z.zoneDate, { d: calendarDay(dataDate, lang) })}`;
+  else if (readAt !== null) date = ` ${closedOnce(fill(z.zoneRead, { d: calendarDay(berlinDayOf(readAt), lang) }))}`;
   return esc(verdict + plaque + date);
 }
 
@@ -2120,7 +2108,7 @@ type ZoneSentences = { readonly boundary: string; readonly sentence: string; rea
  * its zone is not lifted, said of the place's centre on a place's page and of the point elsewhere; the entry's when
  * the curated list holds one.
  */
-function zoneSentencesOf(lang: Lang, data: Readonly<Record<string, unknown>>, at: { readonly town: string | null; readonly pageSlug: string | null; readonly centre: boolean }): ZoneSentences {
+function zoneSentencesOf(lang: Lang, data: Readonly<Record<string, unknown>>, at: { readonly town: string | null; readonly centre: boolean }): ZoneSentences {
   const z = BLOCKS_COPY[lang].place.zone;
   const v = isObj(data["zoneVerdict"]) ? data["zoneVerdict"] : null;
   const liftedOn = v === null ? null : str(v["liftedOn"]);
@@ -2129,7 +2117,7 @@ function zoneSentencesOf(lang: Lang, data: Readonly<Record<string, unknown>>, at
   const where = at.centre && at.town !== null ? fill(z.whereCentre, { place: at.town }) : z.wherePoint;
   const answers = v !== null && ZONE_VERDICTS.has(v["kind"]) && liftedOn === null;
   const boundary = answers ? zoneBoundaryHtml(lang, v, arr(data["zones"]).filter(isObj), where, entry === null) : "";
-  const sentence = entry === null ? "" : zoneEntryHtml(lang, entry, liftedOn, at.pageSlug);
+  const sentence = entry === null ? "" : zoneEntryHtml(lang, entry, liftedOn);
   return { boundary, sentence, entry };
 }
 
@@ -2152,10 +2140,10 @@ const noteOf = (html: string): string => (html === "" ? "" : `<p class="pcard__n
  * zone data may not be passed on speaks through that entry alone: "outside the zone of <neighbour>" would then read as
  * all clear, so only a point inside a published boundary is told.
  */
-function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, pageSlug: string | null, centre: boolean): string {
+function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, centre: boolean): string {
   if (r === null || !isObj(r.data)) return "";
   if (town === null && !(isObj(r.data["zoneVerdict"]) && r.data["zoneVerdict"]["kind"] === "inside")) return "";
-  const { boundary, sentence, entry } = zoneSentencesOf(lang, r.data, { town, pageSlug, centre });
+  const { boundary, sentence, entry } = zoneSentencesOf(lang, r.data, { town, centre });
   if (boundary === "" && sentence === "") return "";
   const z = BLOCKS_COPY[lang].place.zone;
   const reviewed = str(r.data["reviewedOn"]);
@@ -2344,7 +2332,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, reason?.text, reads.roads, jumps, o.now, reads.at ?? null, reason?.credits)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
     ampel +
     (body === "" ? "" : `<div class="place__cards">${body}</div>`) +
-    placeZoneHtml(lang, reads, o, page) +
+    placeZoneHtml(lang, reads, o) +
     quietHtml(lang, reads.weather, o.now) +
     `</section>`
   );
@@ -2489,11 +2477,11 @@ function withPlaceChip(lang: Lang, id: PlaceCardId, html: string, at: string, hr
  * The zone block of a set (none when the zone was not asked): a place's page asks it of the place's centre, under the
  * place's name; a point's area of the point, under its Gemeinde's name.
  */
-function placeZoneHtml(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions, page: string | null): string {
+function placeZoneHtml(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions): string {
   if (reads.zone === undefined) return "";
   const centre = o.slug !== null;
   const town = centre ? o.label : (o.town ?? null);
-  return zoneHtml(lang, reads.zone, town, page, centre);
+  return zoneHtml(lang, reads.zone, town, centre);
 }
 
 /** The newest instant of the reads (the page is written at it), or `fallback` when none answered. */

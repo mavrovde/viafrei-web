@@ -71,7 +71,7 @@ The image reads its configuration from the environment. The main variables:
 |---|---|---|
 | `VIAFREI_API_URL` | `http://127.0.0.1:8080` | viafrei-api's origin (no path); the site's only data source |
 | `VIAFREI_API_KEY` | unset (keyless reads) | the site's API key, sent as a Bearer header and never logged; 16 to 512 visible ASCII characters |
-| `WEB_FRAGMENT_KEY` | unset (the server does not start) | the key the pages sign their card queries with: 64 hex characters (32 random bytes, `openssl rand -hex 32`), the same in every replica, never logged. Required unless `WEB_PLACE_CARDS_LATER=0` |
+| `WEB_FRAGMENT_KEY` | unset (the server does not start) | the key the pages sign their card queries with: 64 hex characters (32 random bytes, `openssl rand -hex 32`), the same in every replica, never logged. Required |
 | `WEB_FRAGMENT_PREVIOUS_KEY` | unset | the key before a rotation, still accepted; remove it once `WEB_FRAGMENT_TOKEN_LIFETIME_S` has passed |
 | `HOST`, `PORT` | `0.0.0.0`, `8792` in the image | the listener |
 | `IMPRESSUM_NAME`, `IMPRESSUM_STREET`, `IMPRESSUM_CITY`, `IMPRESSUM_EMAIL` | unset | the § 5 DDG identity; without it `/impressum` and `/datenschutz` answer 500. Optional: `IMPRESSUM_PHONE`, `IMPRESSUM_VAT_ID`, `IMPRESSUM_AUTHORITY`, `CONTACT_EMAIL` |
