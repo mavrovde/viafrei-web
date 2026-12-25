@@ -1090,7 +1090,8 @@
         "differ": "diğer noktalarda ücretler farklı",
         "stand": "fiyat tarihi {t}",
         "noStand": "fiyat tarihi belirtilmemiş",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "ayrıca işletmecinin başka ücretleri"
       }
     },
     "parking": {

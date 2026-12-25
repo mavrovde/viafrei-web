@@ -1149,7 +1149,8 @@
         "differ": "kitose vietose kiti mokesčiai",
         "stand": "kaina {t} duomenimis",
         "noStand": "kainos data nenurodyta",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "ir kiti operatoriaus mokesčiai"
       }
     },
     "parking": {

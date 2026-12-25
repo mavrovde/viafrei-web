@@ -1122,7 +1122,8 @@
         "differ": "citos punktos citas maksas",
         "stand": "cena uz {t}",
         "noStand": "cenas datums nav norādīts",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "un citas operatora maksas"
       }
     },
     "parking": {

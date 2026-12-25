@@ -97,7 +97,7 @@ type Conditions = {
   /** The sources the lamp read, by group, each fresh or not (viafrei-api's `sight`); any not fresh is the `limited_sight` reason. */
   readonly sight?: readonly { readonly group: string; readonly state: string }[];
   readonly situations: readonly (Situation & { readonly kind: string })[];
-  readonly roadWide: { readonly jams: number; readonly warnings: number; readonly closures: number; readonly roadworks: number } | null;
+  readonly roadWide: { readonly jams: number; readonly warnings: number; readonly closures: number; readonly roadworks: number; /** The police and Land messages the lamp read, by kind. */ readonly police?: { readonly jams: number; readonly closures: number } } | null;
   readonly roadStatus: { readonly windowEnd: string | null; readonly items: readonly RoadStatusItem[] } | null;
 };
 type SourceStamp = { readonly family: string; readonly lastCheckedAt: string | null; readonly possiblyStale: boolean };
@@ -203,14 +203,16 @@ function roadReadOf(cond: BlockRead, d: Conditions): { readonly cond: BlockRead;
 }
 
 /**
- * The counts the page says of the road: the road operator's road-wide ones, and never fewer than the reports in force that
- * its cards list, which other publishers may state alone. A first line of the operator's counts said "nothing reported"
- * under a red lamp, over a listed closure of the police. None without the road's reading.
+ * The counts the page says of the road, as the lamp counts them: the road operator's road-wide ones with the jams and
+ * closures of the police and Land messages beside them (the API leaves out a message of an event the operator reports).
+ * A kind both hold none of, though its card lists a report in force, is one at least: the first line said "nothing
+ * reported" under a red lamp, over a listed closure. None without the road's reading.
  */
 function countsOf(d: Conditions, now: Date): RoadCounts & { readonly warnings: number } {
   if (d.roadWide === null) return { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
-  const listed = (card: SituationCard): number => d.situations.filter((s) => SITUATION_CARD(s) === card && rowNow(s, now) === "in_force").length;
-  return { closures: Math.max(d.roadWide.closures, listed("closures")), jams: Math.max(d.roadWide.jams, listed("jams")), warnings: Math.max(d.roadWide.warnings, listed("warnings")), roadworks: Math.max(d.roadWide.roadworks, listed("roadworks")) };
+  const { police, ...w } = d.roadWide;
+  const least = (card: SituationCard, n: number): number => (n === 0 && d.situations.some((s) => SITUATION_CARD(s) === card && rowNow(s, now) === "in_force") ? 1 : n);
+  return { closures: least("closures", w.closures + (police?.closures ?? 0)), jams: least("jams", w.jams + (police?.jams ?? 0)), warnings: least("warnings", w.warnings), roadworks: least("roadworks", w.roadworks) };
 }
 
 /** The lamp's first reason in words, for a first line that counts no report ("Wetterwarnung · 2 gemeldet"); null under a green lamp. */

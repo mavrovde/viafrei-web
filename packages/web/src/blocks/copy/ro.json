@@ -1122,7 +1122,8 @@
         "differ": "la alte puncte taxele diferă",
         "stand": "preț la {t}",
         "noStand": "data prețului nu este indicată",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "plus alte taxe ale operatorului"
       }
     },
     "parking": {

@@ -1122,7 +1122,8 @@
         "differ": "na drugim mjestima druge naknade",
         "stand": "cijena na dan {t}",
         "noStand": "datum cijene nije naveden",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "plus druge naknade operatora"
       }
     },
     "parking": {

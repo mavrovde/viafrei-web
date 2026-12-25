@@ -50,13 +50,21 @@ export async function readTownSpeed(cache: ApiCache, lang: Lang, at: string, ags
   return withDeadline(readTownPart(cache, lang, at, ags, null, o), PLACE_SPEED_TOWN_WAIT_MS, null);
 }
 
-/** The list's rows by street, an announced check only while it is not over on `now`'s day, none `ring` (the card's own rows) holds; and how many the answer left out. */
+/** The list's rows by street, an announced check only while it is not over on `now`'s day, none `ring` (the card's own rows) holds; and how many of the list are not among them: those past the answer, and those with a place of their own beyond the ring. */
 export function townSpeedRows(r: BlockRead | null | undefined, ring: readonly Row[], now: Date): { readonly rows: readonly Row[]; readonly more: number } {
   const listed = r !== null && r !== undefined && isObj(r.data) && Array.isArray(r.data["official"]) ? (r.data["official"] as readonly unknown[]) : [];
   const held = new Set(ring.map((x) => x["id"]));
-  const rows = speedRowsOn(listed, now).filter(isObj).filter((x) => !isObj(x["location"]) && !held.has(x["id"]));
+  const open = speedRowsOn(listed, now).filter(isObj).filter((x) => !held.has(x["id"]));
+  const rows = open.filter((x) => !isObj(x["location"]));
   const total = isObj(r?.data) ? r.data["officialTotal"] : null;
-  return { rows, more: rows.length === 0 || typeof total !== "number" ? 0 : Math.max(0, total - listed.length) };
+  return { rows, more: rows.length === 0 || typeof total !== "number" ? 0 : Math.max(0, total - listed.length) + open.length - rows.length };
+}
+
+/** The rows of a further part of the list, with a place of their own or without, and how many of the part are not shown: announced checks that are over. */
+export function townPartRows(r: TownRead, now: Date): { readonly rows: readonly Row[]; readonly past: number } {
+  const listed = isObj(r.data) && Array.isArray(r.data["official"]) ? (r.data["official"] as readonly unknown[]) : [];
+  const rows = speedRowsOn(listed, now).filter(isObj);
+  return { rows, past: listed.length - rows.length };
 }
 
 // ---------------------------------------------------------------- the list's further parts, each behind a fold

@@ -1154,7 +1154,8 @@
         "differ": "на інших точках інші збори",
         "stand": "ціна на {t}",
         "noStand": "дату ціни не вказано",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "плюс інші збори оператора"
       }
     },
     "parking": {

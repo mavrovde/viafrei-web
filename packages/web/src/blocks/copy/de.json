@@ -1090,7 +1090,8 @@
         "differ": "an anderen Ladepunkten andere Gebühren",
         "stand": "Preisstand {t}",
         "noStand": "Preisstand nicht angegeben",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "dazu weitere Gebühren des Betreibers"
       }
     },
     "parking": {

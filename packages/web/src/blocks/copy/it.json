@@ -1091,7 +1091,8 @@
         "differ": "altre tariffe agli altri punti di ricarica",
         "stand": "prezzo al {t}",
         "noStand": "data del prezzo non indicata",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "più altri costi del gestore"
       }
     },
     "parking": {

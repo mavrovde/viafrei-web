@@ -1154,7 +1154,8 @@
         "differ": "na innych punktach inne opłaty",
         "stand": "cena na {t}",
         "noStand": "daty ceny nie podano",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "oraz dalsze opłaty operatora"
       }
     },
     "parking": {

@@ -1090,7 +1090,8 @@
         "differ": "andre gebyrer ved andre ladepunkter",
         "stand": "pris pr. {t}",
         "noStand": "prisens dato ikke oplyst",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "plus yderligere gebyrer fra operatøren"
       }
     },
     "parking": {

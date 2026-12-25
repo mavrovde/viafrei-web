@@ -1090,7 +1090,8 @@
         "differ": "más töltőpontokon más díjak",
         "stand": "ár dátuma: {t}",
         "noStand": "az ár dátuma nincs megadva",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "továbbá az üzemeltető egyéb díjai"
       }
     },
     "parking": {

@@ -141,10 +141,10 @@ export type FirstInput = {
 /** The reports the first block may show, the gravest cards first. */
 const topPlaced = (i: FirstInput): readonly PlacedReport[] => (i.cond.stale ? [] : (["closures", "jams", "warnings", "roadworks"] as const).flatMap((card) => i.placed.filter((x) => x.card === card).slice(0, TOP_ITEMS_DESK)));
 
-/** The register lines the first block's statements come from: the Autobahn GmbH's sweep, the sources of the items it shows (a lamp's weather reason: the warnings'), and the junctions' register when the route is counted. */
+/** The register lines the first block's statements come from: the Autobahn GmbH's sweep, the sources of the reports its line counts (a lamp's weather reason: the warnings'), and the junctions' register when the route is counted. */
 function firstSources(i: FirstInput): readonly string[] {
   if (i.cond.stale) return [];
-  const shown = new Set(topPlaced(i).flatMap((x) => familiesOfSituation(x.s)));
+  const shown = new Set(i.placed.flatMap((x) => familiesOfSituation(x.s)));
   const live = i.cond.meta.attribution.filter((a) => a.family === "autobahn" || shown.has(a.family) || (i.countsLine === null && (i.reason ?? null) !== null && isWarningsFamily(a.family))).map((a) => a.text);
   const route = i.junctions !== null && i.junctions.length > 0 && i.list !== null ? i.list.meta.attribution.filter((a) => a.family === "bast_lcl").map((a) => a.text) : [];
   return [...live, ...route].filter((x, k, xs) => xs.indexOf(x) === k);

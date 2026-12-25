@@ -20,13 +20,13 @@ const recorded = snapshotOf<Env>("listSpeedCameras")!;
 const osm = (recorded.data["osm"] as Row[])[0]!;
 const site = (i: number): Row => ({ ...osm, id: `se:${String(i)}`, kind: "measuring_site", street: `Weg ${String(i)}`, locationLabel: null, limitKmh: null, firstDay: null, lastDay: null, location: null });
 /** An API whose list has `total` entries in parts of `size`; every address it is asked. */
-function api(total: number, size: number, paged = true) {
+function api(total: number, size: number, paged = true, more: (i: number) => Row = () => ({})) {
   const asked: URL[] = [];
   const fetchImpl = (url: string): Promise<Response> => {
     const u = new URL(url);
     asked.push(u);
     const from = Number((u.searchParams.get("cursor") ?? "c0").slice(1));
-    const official = Array.from({ length: Math.max(0, Math.min(size, total - from)) }, (_, i) => site(from + i));
+    const official = Array.from({ length: Math.max(0, Math.min(size, total - from)) }, (_, i) => ({ ...site(from + i), ...more(from + i) }));
     const page = paged ? { page: { limit: size, hasMore: true, nextCursor: from + size < total ? `c${String(from + size)}` : null } } : {};
     const body = { data: { official, officialTotal: total, osm: [], osmTotal: 0 }, meta: { ...recorded.meta, ...page } };
     return Promise.resolve(new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } }));
@@ -60,6 +60,19 @@ describe("a town's whole speed-check list", () => {
     // the same question each time, the cursor alone moved
     expect(a.asked.map((u) => u.searchParams.get("cursor"))).toEqual([null, "c10", "c20"]);
     expect(new Set(a.asked.map((u) => ["at", "ags", "limit", "radius_m"].map((k) => u.searchParams.get(k)).join())).size).toBe(1);
+  });
+  it("a part lists its rows with a place of their own too, and says how many are not shown: every entry is accounted for", async () => {
+    const located = { location: { lat: 50.9, lon: 7.3 } };
+    const over = { kind: "mobile_announced", firstDay: "2026-12-01", lastDay: "2026-12-02" };
+    const a = api(30, 10, true, (i) => (i === 3 || i === 12 ? located : i === 14 || i === 25 ? over : {}));
+    const page = cardOf((await readTownSpeed(a.cache, "de", AT, AGS))!);
+    expect(page).toContain("hier nicht aufgeführt: 1<");
+    const part = await (await cardMoreRoute(new Request(urlOf(page)), { cache: a.cache, timeoutMs: 1000, now: () => NOW })).text();
+    expect(all(part, "li").map(text).filter((t) => t.includes("Weg "))).toHaveLength(9);
+    expect(part).toContain("Weg 12");
+    expect(part).toContain("hier nicht aufgeführt: 1<");
+    const whole = cardOf((await readTownSpeed(api(5, 10, true, (i) => (i === 3 ? located : {})).cache, "de", AT, AGS))!);
+    expect(whole).toContain("hier nicht aufgeführt: 1<");
   });
   it("an API without pages gives the number alone, a list that is whole neither", async () => {
     const old = (await readTownSpeed(api(25, 10, false).cache, "de", AT, AGS))!;

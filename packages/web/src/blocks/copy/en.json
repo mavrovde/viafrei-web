@@ -1090,7 +1090,8 @@
         "differ": "other charge points have other fees",
         "stand": "price as of {t}",
         "noStand": "date of the price not stated",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "plus further fees of the operator"
       }
     },
     "parking": {

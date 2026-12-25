@@ -1149,7 +1149,8 @@
         "differ": "na iných bodoch iné poplatky",
         "stand": "cena k {t}",
         "noStand": "dátum ceny neuvedený",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "plus ďalšie poplatky prevádzkovateľa"
       }
     },
     "parking": {

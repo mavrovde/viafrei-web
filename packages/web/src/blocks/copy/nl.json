@@ -1090,7 +1090,8 @@
         "differ": "bij andere laadpunten andere kosten",
         "stand": "prijs per {t}",
         "noStand": "datum van de prijs niet vermeld",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "plus verdere kosten van de exploitant"
       }
     },
     "parking": {

@@ -1122,7 +1122,8 @@
         "differ": "на другим местима друге накнаде",
         "stand": "цена на дан {t}",
         "noStand": "датум цене није наведен",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "плус друге накнаде оператора"
       }
     },
     "parking": {

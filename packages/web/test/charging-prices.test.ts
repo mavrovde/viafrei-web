@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { chargingBlockHtml, siteOf } from "../src/blocks/charging-page.js";
 import { pricesLine, pricesOf, type Prices } from "../src/blocks/charging-prices.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -14,7 +15,7 @@ type Raw = Record<string, unknown>;
 const eur = (amount: number, tax = "included"): Raw => ({ amount, currency: "EUR", tax, taxRate: null });
 const fee = (o: Raw = {}): Raw => ({ perMinute: eur(0.1), capAmount: 20, fromMinute: 120, toMinute: null, countsFrom: "end_of_charging", hours: [], validFrom: "2026-04-09T10:00:00Z", validUntil: null, texts: [], ...o });
 const raw = (o: Raw = {}): Raw => ({ perKwh: eur(0.62), perMinute: null, perSession: null, timeFees: [], updatedAt: null, ...o });
-const point = (o: Raw = {}): { prices: Prices | null } => ({ prices: pricesOf(raw(o)) });
+const point = (o: Raw = {}): { prices: Prices | null } => ({ prices: pricesOf(raw(o), false) });
 const plain = (html: string): string => text(first(`<div id="t">${html}</div>`, "div")!).replace(/\u00a0/gu, " ");
 const said = (o: Raw, lang: Lang = "de", whole = false): string => plain(pricesLine(lang, [point(o)], whole, NOW)).replace(" · Preisstand nicht angegeben", "");
 const oneFee = (o: Raw): string => said({ timeFees: [fee(o)] }).replace("0,62 €/kWh inkl. USt, dazu 0,10 € je Minute", "").trim();
@@ -44,6 +45,21 @@ describe("a point's prices", () => {
     for (const validFrom of [null, NOW.toISOString()]) expect(oneFee({ validFrom })).not.toContain("gilt");
     expect(plain(pricesLine("de", [point({ updatedAt: "2026-12-23T02:21:00Z" })], false, NOW))).toMatch(/ · Preisstand .*03:21/u);
     expect(plain(pricesLine("de", [point()], false, NOW))).toContain("Preisstand nicht angegeben");
+  });
+  it.each(LIVE_LANGS)("%s: a fee the answer only says to exist is said to exist, on a card and on the site's page", (lang) => {
+    const site = (furtherFee: unknown, o: Raw = {}): string[] => ["one", "all"].map((p) => {
+      const s = siteOf({ id: "s1", sourceFamily: "alpha", chargePoints: [{ furtherFee, prices: raw(o), connectors: [] }] })!;
+      return plain(chargingBlockHtml(lang, s, NOW, "", null, p as "one" | "all"));
+    });
+    const { further } = BLOCKS_COPY[lang].place.charging.prices;
+    for (const html of site(true)) expect(html).toContain(`, ${further}`);
+    // an amount that cannot be read is no fee that is named
+    for (const html of site(true, { timeFees: [{ perMinute: null }] })) expect(html).toContain(further);
+    for (const html of [...site(false), ...site(undefined), ...site(true, { perSession: eur(1) }), ...site(true, { perMinute: eur(1) }), ...site(true, { timeFees: [fee()] })]) expect(html).not.toContain(further);
+  });
+  it("points of one price, one with a further fee: said to differ", () => {
+    const line = plain(pricesLine("de", [{ prices: pricesOf(raw(), false) }, { prices: pricesOf(raw(), true) }], false, NOW));
+    expect(line).toContain(BLOCKS_COPY.de.place.charging.prices.differ);
   });
   it("a fee whose validity has ended is charged no more: not said, no difference, no line of its own", () => {
     const over = fee({ validUntil: NOW.toISOString() });

@@ -104,6 +104,15 @@ describe("the motorway's first line agrees with its lamp and its lists", () => {
     expect(text(first(html, "#motorway")!)).not.toContain(BLOCKS_COPY.de.mw.page.quiet.split("(")[0]!);
     // the operator's count stands where it holds more than the list
     expect(line(motorway([police], [], NOW, { ...RED, roadWide: { ...WIDE, closures: 4, jams: 1 } }))).toContain("4 Sperrungen, 1 Stau");
+    // the messages the lamp counts beside the operator's reports join them; the list's rows are not added again
+    expect(line(motorway([police, { ...police, id: "datex:a:2" }], [], NOW, { ...RED, roadWide: { ...WIDE, closures: 1, police: { jams: 2, closures: 1 } } }))).toContain("2 Sperrungen, 2 Staus");
+    expect(line(motorway([own()], [], NOW, { roadWide: { ...WIDE, police: { jams: 0, closures: 1 } } }))).toContain("2 Sperrungen");
+  });
+  it("the recorded A3 counts as its lamp does: 6 closures and 7 jams", () => {
+    const { data, meta } = snapshotOf<{ data: Row; meta: BlockRead["meta"] }>("getMotorwayConditions")!;
+    const cond = { data, meta: { ...meta, notesByFamily: {} }, heldMs: 0, stale: false };
+    const a = renderMotorwayPage("de", "A3", { cond, list: null, timeline: null, crossings: null, weather: null, roadWeather: null, places: null } as unknown as Parameters<typeof renderMotorwayPage>[2], undefined, new Date(meta.generatedAt));
+    expect(a.kind === "page" ? line(a.html) : "").toContain("6 Sperrungen, 7 Staus");
   });
   it.each(LIVE_LANGS)("%s: with nothing counted, the lamp's reason; over a closure to come, nothing in force; else nothing", (lang) => {
     const c = BLOCKS_COPY[lang].mw.ampel;

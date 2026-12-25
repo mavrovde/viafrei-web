@@ -780,6 +780,7 @@ evst__op
 evst__page
 evst__plug
 evst__power
+evst__price
 evst__pts
 evst__where
 pcard__live

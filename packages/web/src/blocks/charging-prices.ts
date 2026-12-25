@@ -2,7 +2,8 @@
  * What charging costs (viafrei-api#545, `ChargePoint.prices` since API 2.28.0): the price per kWh with the fees beside it,
  * the start fee, a price per minute and the blocking fee with its cap and the moment its minutes count from. Every amount
  * is said as published, with its tax as the operator states it. A fee not published is not said, never as nought or
- * "free", and no total is worked out.
+ * "free", and no total is worked out; one the answer only says to exist (`furtherFee`) is said so, so that the price per
+ * kWh never stands alone beside it.
  */
 import { esc } from "@viafrei/design";
 import { TAGS } from "../lib/dates.js";
@@ -34,7 +35,7 @@ export type TimeFee = {
   readonly translation: OwnText | null;
 };
 /** One charge point's published prices. */
-export type Prices = { readonly perKwh: Amount | null; readonly perMinute: Amount | null; readonly perSession: Amount | null; readonly timeFees: readonly TimeFee[]; readonly updatedAt: Date | null };
+export type Prices = { readonly perKwh: Amount | null; readonly perMinute: Amount | null; readonly perSession: Amount | null; readonly timeFees: readonly TimeFee[]; readonly updatedAt: Date | null; /** A fee is published beside the price per kWh (`furtherFee`), and none of those named here is it. */ readonly further: boolean };
 
 function amountOf(v: unknown): Amount | null {
   const amount = isObj(v) ? num(v["amount"]) : null;
@@ -63,11 +64,12 @@ function timeFeeOf(v: Obj): TimeFee | null {
   };
 }
 
-/** The prices of a charge point's `prices`; null where the answer carries none it can say. */
-export function pricesOf(v: unknown): Prices | null {
+/** The prices of a charge point's `prices`; null where the answer carries none it can say. `furtherFee`: the point's. */
+export function pricesOf(v: unknown, furtherFee: unknown): Prices | null {
   if (!isObj(v)) return null;
   const p = { perKwh: amountOf(v["perKwh"]), perMinute: amountOf(v["perMinute"]), perSession: amountOf(v["perSession"]), timeFees: objs(v["timeFees"]).flatMap((f) => timeFeeOf(f) ?? []), updatedAt: at(v["updatedAt"]) };
-  return p.perKwh === null && p.perMinute === null && p.perSession === null && p.timeFees.length === 0 ? null : p;
+  const further = furtherFee === true && p.perMinute === null && p.perSession === null && p.timeFees.length === 0;
+  return p.perKwh === null && p.perMinute === null && p.perSession === null && p.timeFees.length === 0 ? null : { ...p, further };
 }
 
 /** An amount as published, to its six decimals; at least the cents. */
@@ -138,7 +140,9 @@ function pricesHtml(lang: Lang, p: Prices, o: { readonly from: boolean; readonly
       ].filter((x) => x !== "").join(", ");
     }),
   ];
-  const said = kwh === null ? fees.join("; ") : `<strong>${esc(kwh)}</strong>${fees.length === 0 ? "" : `, ${esc(fill(c.plus, { fees: "\u0000" })).replace("\u0000", () => fees.join("; "))}`}`;
+  // the operator publishes a fee the answer does not name: said to exist, never left out
+  const further = p.further ? `, ${esc(c.further)}` : "";
+  const said = kwh === null ? fees.join("; ") : `<strong>${esc(kwh)}</strong>${fees.length === 0 ? "" : `, ${esc(fill(c.plus, { fees: "\u0000" })).replace("\u0000", () => fees.join("; "))}`}${further}`;
   return [said, o.feesDiffer ? esc(c.differ) : "", esc(p.updatedAt === null ? c.noStand : fill(c.stand, { t: berlinWhen(lang, p.updatedAt, now) }))].filter((x) => x !== "").join(" · ");
 }
 
@@ -148,7 +152,7 @@ function chargedNow(p: Prices, now: Date): Prices | null {
   return p.perKwh === null && p.perMinute === null && p.perSession === null && timeFees.length === 0 ? null : { ...p, timeFees };
 }
 
-const feesKey = (p: Prices): string => JSON.stringify([p.perSession, p.perMinute, p.timeFees]);
+const feesKey = (p: Prices): string => JSON.stringify([p.perSession, p.perMinute, p.timeFees, p.further]);
 const kwhOf = (p: Prices): number => p.perKwh?.amount ?? Infinity;
 
 /**

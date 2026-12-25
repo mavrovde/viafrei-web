@@ -1091,7 +1091,8 @@
         "differ": "noutros pontos, outras taxas",
         "stand": "preço em {t}",
         "noStand": "data do preço não indicada",
-        "points": "{points}: {prices}"
+        "points": "{points}: {prices}",
+        "further": "mais outras taxas do operador"
       }
     },
     "parking": {

@@ -319,7 +319,7 @@ export function rowNow(s: Timed, now: Date): RowNow {
   return Date.parse(String(v.until)) <= now.getTime() ? "over" : "in_force";
 }
 
-type LampRow = Timed & { readonly kind?: unknown; readonly road?: unknown; readonly blocked?: unknown; readonly closureScope?: unknown; /** The operator's own list a row is from: only its rows carry one. */ readonly autobahnList?: unknown; /** Set by the page on a planned closure of the road's status that has begun since the read. */ readonly announced?: unknown };
+type LampRow = Timed & { readonly id?: unknown; readonly kind?: unknown; readonly road?: unknown; readonly blocked?: unknown; readonly closureScope?: unknown; /** The operator's own list a row is from: only its rows carry one. */ readonly autobahnList?: unknown; /** Set by the page on a planned closure of the road's status that has begun since the read. */ readonly announced?: unknown };
 
 /** Whether the row closes the carriageway or the whole road: what the red lamp stands for. */
 const closesRoad = (s: LampRow): boolean => s.blocked === true && s.closureScope !== "ramp";
@@ -351,10 +351,13 @@ export function lampedNow<T>(data: T, now: Date, readAt: Date): T {
   const reasons = d["lampReasons"] as readonly { readonly reason: string; readonly lamp: string; readonly count: number }[];
   const counted = reasons.filter((r) => r.reason === "road_closed").reduce((n, r) => n + r.count, 0);
   const uncounted = begun.filter((s) => s.kind === "closure" && (s.announced === true || (typeof s.autobahnList === "string" && phaseOf(s) === null)));
+  // another publisher's message joins the messages' count
+  const messages = begun.filter((s) => phaseOf(s) === null && String(s.id).startsWith("datex:")).length;
   const wide = d["roadWide"], roads = d["roads"];
+  const police = (wide as Counted | null | undefined)?.["police"];
   return {
     ...data, lamp: "red", lampReason: "road_closed", lampReasons: [{ reason: "road_closed", lamp: "red", count: counted + begun.length }, ...reasons.filter((r) => r.reason !== "road_closed")],
-    ...(typeof wide === "object" && wide !== null ? { roadWide: moreClosures(wide as Counted, uncounted.length) } : {}),
+    ...(typeof wide === "object" && wide !== null ? { roadWide: { ...moreClosures(wide as Counted, uncounted.length), ...(typeof police === "object" && police !== null ? { police: moreClosures(police as Counted, messages) } : {}) } } : {}),
     ...(Array.isArray(roads) ? { roads: (roads as readonly Counted[]).map((r) => moreClosures(r, uncounted.filter((s) => s.road === r["road"]).length)) } : {}),
   };
 }
