@@ -108,6 +108,13 @@ describe("the motorway's first line agrees with its lamp and its lists", () => {
     expect(line(motorway([police, { ...police, id: "datex:a:2" }], [], NOW, { ...RED, roadWide: { ...WIDE, closures: 1, police: { jams: 2, closures: 1 } } }))).toContain("2 Sperrungen, 2 Staus");
     expect(line(motorway([own()], [], NOW, { roadWide: { ...WIDE, police: { jams: 0, closures: 1 } } }))).toContain("2 Sperrungen");
   });
+  it("a police closure begun since the read joins the messages' count, beside the operator's", () => {
+    const wide = (closures: number): Row => ({ roadWide: { ...WIDE, closures, police: { jams: 0, closures: 0 } } });
+    expect(line(motorway([own()], [], NOW, wide(0)))).toContain("1 Sperrung ");
+    expect(line(motorway([own()], [], NOW, wide(1)))).toContain("2 Sperrungen");
+    expect(line(motorway([own()], [], BEFORE, wide(1)))).toContain("1 Sperrung ");
+    expect(lampedNow<Row>({ lamp: "green", lampReasons: [], situations: [own()], ...wide(0) }, NOW, new Date(READ))["roadWide"]).toEqual({ ...WIDE, police: { jams: 0, closures: 1 } });
+  });
   it("the recorded A3 counts as its lamp does: 6 closures and 7 jams", () => {
     const { data, meta } = snapshotOf<{ data: Row; meta: BlockRead["meta"] }>("getMotorwayConditions")!;
     const cond = { data, meta: { ...meta, notesByFamily: {} }, heldMs: 0, stale: false };

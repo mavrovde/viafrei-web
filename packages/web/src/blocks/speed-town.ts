@@ -60,10 +60,10 @@ export function townSpeedRows(r: BlockRead | null | undefined, ring: readonly Ro
   return { rows, more: rows.length === 0 || typeof total !== "number" ? 0 : Math.max(0, total - listed.length) + open.length - rows.length };
 }
 
-/** The rows of a further part of the list, with a place of their own or without, and how many of the part are not shown: announced checks that are over. */
-export function townPartRows(r: TownRead, now: Date): { readonly rows: readonly Row[]; readonly past: number } {
+/** The rows of a further part of the list, with a place of their own or without, and how many of the part are not among them: announced checks that are over, and the rows the card lists already (`held`, their ids). */
+export function townPartRows(r: TownRead, held: readonly string[], now: Date): { readonly rows: readonly Row[]; readonly past: number } {
   const listed = isObj(r.data) && Array.isArray(r.data["official"]) ? (r.data["official"] as readonly unknown[]) : [];
-  const rows = speedRowsOn(listed, now).filter(isObj);
+  const rows = speedRowsOn(listed, now).filter(isObj).filter((x) => !held.includes(String(x["id"])));
   return { rows, past: listed.length - rows.length };
 }
 
@@ -75,15 +75,26 @@ export const SPEED_CARD = "speed";
 const CURSOR = /^[\w.~+/=:-]{1,512}$/u;
 const POINT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;
 
-/** A further part asked for: the town's list, the API's cursor, and how many entries stand before it. */
-export type TownMoreAsk = { readonly lang: Lang; readonly at: string; readonly ags: string; readonly after: string; readonly from: number };
+/** The most of the card's own rows a fold names, and the longest id of one. */
+const HELD_MOST = 50, HELD_ID_LENGTH = 128;
+/** Those of the ids `held` that a part of the list does not hold: a later part may. */
+export function heldPast(r: BlockRead | null | undefined, held: readonly string[]): readonly string[] {
+  const listed = isObj(r?.data) && Array.isArray(r.data["official"]) ? (r.data["official"] as readonly unknown[]) : [];
+  const here = new Set(listed.filter(isObj).map((x) => x["id"]));
+  return held.filter((id) => !here.has(id) && id.length <= HELD_ID_LENGTH).slice(0, HELD_MOST);
+}
+
+/** A further part asked for: the town's list, the API's cursor, how many entries stand before it, and the ids of the card's own rows, which a part does not list again. */
+export type TownMoreAsk = { readonly lang: Lang; readonly at: string; readonly ags: string; readonly after: string; readonly from: number; readonly held: readonly string[] };
 
 /** The public request read, or null when it is malformed. */
 export function townMoreAskOf(params: URLSearchParams): TownMoreAsk | null {
   const v = (k: string): string => params.get(k) ?? "";
   const [lang, at, ags, after, from] = [v("lang"), v("at"), v("ags"), v("after"), v("from")];
   if (v("card") !== SPEED_CARD || !isLang(lang) || !POINT.test(at) || !/^\d{8}$/u.test(ags) || !CURSOR.test(after) || !/^[1-9]\d{0,5}$/u.test(from)) return null;
-  return { lang, at, ags, after, from: Number(from) };
+  const held = params.getAll("held");
+  if (held.length > HELD_MOST || held.some((id) => id === "" || id.length > HELD_ID_LENGTH)) return null;
+  return { lang, at, ags, after, from: Number(from), held };
 }
 
 /** Its read (`readTownPart`), on the caller's deadline. */
@@ -98,15 +109,17 @@ export function townSizes(r: BlockRead | null | undefined): { readonly here: num
 /**
  * The fold of the list's next part, `from` entries standing before it: the card pager's `details.pager`, one read per
  * opening, so a town's whole list is reachable and no page carries it unasked. "" where the list ends or the API gives
- * no cursor. Without a script the opened fold holds a link to the part itself.
+ * no cursor. `held`: the ids of the card's own rows a later part may hold (`heldPast`). Without a script the opened fold holds a link to the part itself.
  */
-export function townFold(lang: Lang, r: BlockRead | null | undefined, from: number): string {
+export function townFold(lang: Lang, r: BlockRead | null | undefined, from: number, held: readonly string[] = []): string {
   const list = r === null || r === undefined || !("list" in r) ? null : (r as TownRead).list;
   const { total } = townSizes(r);
   if (list === null || list.next === null || from >= total) return "";
   const c = BLOCKS_COPY[lang].pager;
   const k = Math.min(PLACE_SPEED_TOWN_ROWS, total - from);
-  const url = `/fragment/more?${new URLSearchParams({ card: SPEED_CARD, lang, at: list.at, ags: list.ags, after: list.next, from: String(from) }).toString()}`;
+  const asked = new URLSearchParams({ card: SPEED_CARD, lang, at: list.at, ags: list.ags, after: list.next, from: String(from) });
+  for (const id of held) asked.append("held", id);
+  const url = `/fragment/more?${asked.toString()}`;
   const label = fill(c.listNext, { k, a: from + 1, b: from + k, n: total });
   return (
     `<details class="pcard__more pager" data-deps="1" data-more="${esc(url)}" data-loaded="${esc(fill(c.listLoaded, { k }))}" data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +

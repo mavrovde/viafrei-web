@@ -82,7 +82,7 @@ import { coachesHtml } from "./coach-departures.js";
 import { forecastFamilies, forecastHtml } from "./parking-forecast.js";
 import { stopAlertsHtml } from "./place-alerts.js";
 import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
-import { checkDays, checkedDirection, checkPlace, oldListOf, readTownMore, readTownSpeed, townFold, type TownMoreAsk, townPartRows, townSizes, townSpeedRows, withTownRead } from "./speed-town.js";
+import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownMore, readTownSpeed, townFold, type TownMoreAsk, townPartRows, townSizes, townSpeedRows, withTownRead } from "./speed-town.js";
 import { t } from "../i18n/index.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
@@ -2050,7 +2050,7 @@ function speedCard(lang: Lang, r: BlockRead | null, town: BlockRead | null | und
   if (rows.length === 0) return "";
   // the list's further entries behind a fold, each opening one read; an API without pages gives their number alone, as
   // does this part of the list for its rows with a place beyond the ring
-  const rest = townFold(lang, town, townSizes(town).here);
+  const rest = townFold(lang, town, townSizes(town).here, heldPast(town, ring.official.map((x) => String(x["id"]))));
   const size = townSizes(town);
   const unlisted = streets.more - (rest === "" ? 0 : Math.max(0, size.total - size.here));
   const more = (unlisted <= 0 ? "" : note(fill(s.moreTown, { n: unlisted }))) + rest;
@@ -2067,10 +2067,10 @@ export async function townSpeedStep(ask: TownMoreAsk, o: { readonly cache: ApiCa
   const r = await readTownMore(o.cache, ask, { timeoutMs: o.timeoutMs });
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"])) return null;
   const now = o.now?.() ?? new Date();
-  const { rows, past } = townPartRows(r, now);
+  const { rows, past } = townPartRows(r, ask.held, now);
   const { here, total } = townSizes(r);
   const end = `<p class="pcard__note pager__end">${esc(fill(BLOCKS_COPY[lang].pager.listEnd, { n: total }))}</p>`;
-  const next = here === 0 ? "" : townFold(lang, r, ask.from + here);
+  const next = here === 0 ? "" : townFold(lang, r, ask.from + here, heldPast(r, ask.held));
   return (rows.length === 0 ? "" : `<ul class="pcard__list">${speedItems(lang, rows, ownPageOf(rows), now).join("")}</ul>` + speedNotesHtml(lang, rows)) + (past === 0 ? "" : `<p class="pcard__note">${esc(fill(BLOCKS_COPY[lang].place.speed.moreTown, { n: past }))}</p>`) + (next === "" ? end : next);
 }
 

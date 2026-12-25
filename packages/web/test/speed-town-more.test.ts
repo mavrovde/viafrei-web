@@ -7,7 +7,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { renderPlaceCards, townSpeedStep, type PlaceCardReads } from "../src/blocks/place-cards.js";
-import { readTownSpeed, townFold, townMoreAskOf, townSizes, type TownRead } from "../src/blocks/speed-town.js";
+import { heldPast, readTownSpeed, townFold, townMoreAskOf, townSizes, type TownRead } from "../src/blocks/speed-town.js";
 import { cardMoreRoute } from "../src/lib/card-more.js";
 import { API_BASE, snapshotOf } from "./api-mock.js";
 
@@ -74,6 +74,29 @@ describe("a town's whole speed-check list", () => {
     const whole = cardOf((await readTownSpeed(api(5, 10, true, (i) => (i === 3 ? located : {})).cache, "de", AT, AGS))!);
     expect(whole).toContain("hier nicht aufgeführt: 1<");
   });
+  it("a check the card lists by its own read stands in no later part again, and the part says how many it leaves out", async () => {
+    const located = { location: { lat: 50.73, lon: 7.1 } };
+    const a = api(30, 10, true, (i) => ([3, 12, 25].includes(i) ? located : {}));
+    const town = (await readTownSpeed(a.cache, "de", AT, AGS))!;
+    const ring = [3, 12, 25].map((i) => ({ ...site(i), ...located }));
+    const page = renderPlaceCards("de", { ...NONE, speed: { ...town, data: { official: ring, osm: [], officialTotal: 3, osmTotal: 0 } }, speedTown: town }, { label: "Beispielstadt", slug: "beispielstadt", now: NOW });
+    const step = async (u: URL): Promise<string> => (await cardMoreRoute(new Request(u), { cache: a.cache, timeoutMs: 1000, now: () => NOW })).text();
+    // the row the first part holds itself is not asked for again
+    expect(urlOf(page).searchParams.getAll("held")).toEqual(["se:12", "se:25"]);
+    const second = await step(urlOf(page));
+    expect(urlOf(second).searchParams.getAll("held")).toEqual(["se:25"]);
+    const third = await step(urlOf(second));
+    const seen = [page, second, third].flatMap((h) => all(h, "li").map(text).filter((t) => t.includes("Weg ")).map((t) => /Weg \d+/u.exec(t)![0]));
+    expect(seen).toHaveLength(30);
+    expect(new Set(seen).size).toBe(30);
+    for (const part of [second, third]) expect(part).toContain("hier nicht aufgeführt: 1<");
+    expect(page).not.toContain("hier nicht aufgeführt");
+    const asked = (ids: string[]): unknown => townMoreAskOf(new URLSearchParams([...urlOf(second).searchParams].filter(([k]) => k !== "held").concat(ids.map((id) => ["held", id]))));
+    expect(asked(Array.from({ length: 50 }, () => "x".repeat(128)))).not.toBeNull();
+    for (const bad of [[""], ["x".repeat(129)], Array.from({ length: 51 }, () => "x")]) expect(asked(bad)).toBeNull();
+    // a row with an overlong id costs the reader no fold: it is not named
+    expect(heldPast(town, ["y".repeat(129), "se:3", "se:12"])).toEqual(["se:12"]);
+  });
   it("an API without pages gives the number alone, a list that is whole neither", async () => {
     const old = (await readTownSpeed(api(25, 10, false).cache, "de", AT, AGS))!;
     expect(old.list.next).toBeNull();
@@ -97,7 +120,7 @@ describe("a town's whole speed-check list", () => {
   });
   it("a request that is malformed is refused, a failed read is said, an empty part ends the list", async () => {
     const good = { card: "speed", lang: "de", at: AT, ags: AGS, after: "c10", from: "10" };
-    expect(townMoreAskOf(new URLSearchParams(good))).toEqual({ lang: "de", at: AT, ags: AGS, after: "c10", from: 10 });
+    expect(townMoreAskOf(new URLSearchParams(good))).toEqual({ lang: "de", at: AT, ags: AGS, after: "c10", from: 10, held: [] });
     for (const o of [{ card: "x" }, { lang: "xx" }, { at: "1" }, { ags: "0531400" }, { ags: "053140000" }, { after: "" }, { after: "a b" }, { after: "a".repeat(513) }, { from: "0" }, { from: "1234567" }]) {
       expect(townMoreAskOf(new URLSearchParams({ ...good, ...o })), JSON.stringify(o)).toBeNull();
       const res = await cardMoreRoute(new Request(`https://site.example/fragment/more?${new URLSearchParams({ ...good, ...o }).toString()}`), { cache: api(25, 10).cache, timeoutMs: 1000 });
