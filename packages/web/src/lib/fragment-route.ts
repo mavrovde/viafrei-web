@@ -29,6 +29,7 @@ import type { ApiSearchOptions } from "../blocks/site-search.js";
 import type { ApiCache } from "../api/cache.js";
 import { SETTINGS } from "./settings.js";
 import { cappedBody } from "./capped-body.js";
+import { emptyAnswer } from "../shared/answers.js";
 
 const MAX_BODY = SETTINGS.fragmentMaxBodyBytes;
 
@@ -51,7 +52,6 @@ const NO_STORE: Readonly<Record<string, string>> = { "cache-control": "no-store"
  * Tankerkönig rows — carries the fuel fragments' `private, no-store` and the full `X-Robots-Tag`, a 4xx and a 5xx too.
  */
 export const PLACE_FRAGMENT_HEADERS: Readonly<Record<string, string>> = FUEL_PRIVATE_HEADERS;
-const empty = (status: number, base: Readonly<Record<string, string>> = NO_STORE): Response => new Response(null, { status, headers: { ...base } });
 const html = (body: string, extra: Record<string, string> = {}, base: Readonly<Record<string, string>> = NO_STORE): Response =>
   new Response(body, { status: 200, headers: { "content-type": "text/html; charset=utf-8", ...base, ...extra } });
 
@@ -82,21 +82,21 @@ export const PLACE_BUSY_REFILL_MS = SETTINGS.placeBusyRefillMs;
  * request an MCP restart lost is submitted again (#712).
  */
 export async function placeRoute(req: Request, o: RefreshOptions & { readonly timeoutMs: number }, api: PickApiOptions & { readonly index?: ApiCache }): Promise<Response> {
-  if (req.method !== "POST") return empty(405, PLACE_FRAGMENT_HEADERS);
+  if (req.method !== "POST") return emptyAnswer(405, PLACE_FRAGMENT_HEADERS);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
-  if (b === null || lang === null || typeof b["at"] !== "string") return empty(400, PLACE_FRAGMENT_HEADERS);
+  if (b === null || lang === null || typeof b["at"] !== "string") return emptyAnswer(400, PLACE_FRAGMENT_HEADERS);
   const asked = b["at"];
   const how = b["how"];
   const snap = b["snap"] === true;
   // "no such place" before anything else: a key of no known shape is read nowhere
-  if (!isPlaceKey(asked)) return empty(404, PLACE_FRAGMENT_HEADERS);
+  if (!isPlaceKey(asked)) return emptyAnswer(404, PLACE_FRAGMENT_HEADERS);
   // What may be read, decided before any read (`lib/fragment-ask.ts`): a key the server issued, or from a page of this
   // site a catalogue key or a point on the site's grid. The line names the route, never the key.
   const ask = keyAskOf(req, asked, askSigned(PLACE_FILL_SCOPE, [lang, asked, snap ? "1" : "0"], b) || askSigned(PLACE_KEY_SCOPE, [asked], b));
   if (ask.kind === "refused") {
     logLine(40, { kind: "fragment_refused", key: PLACE_FRAGMENT_PATH, status: 403 }, "a place request that is neither signed nor a page's own was refused");
-    return empty(403, PLACE_FRAGMENT_HEADERS);
+    return emptyAnswer(403, PLACE_FRAGMENT_HEADERS);
   }
   if (ask.kind === "far") return html(farPlaceHtml(lang), { "place-outside": "far", "place-label": encodeURIComponent(t(lang, "place.germany")) }, PLACE_FRAGMENT_HEADERS);
   const at = ask.at;
@@ -122,10 +122,10 @@ export async function placeRoute(req: Request, o: RefreshOptions & { readonly ti
   // #1070: a position far from Germany is answered with "all of Germany" — the island shows it and remembers nothing.
   if (a.kind === "far") return html(farPlaceHtml(lang), { "place-outside": "far", "place-label": encodeURIComponent(t(lang, "place.germany")) }, PLACE_FRAGMENT_HEADERS);
   // #1198: "no such place" is the 404 and nothing else.
-  if (a.kind === "missing") return empty(404, PLACE_FRAGMENT_HEADERS);
+  if (a.kind === "missing") return emptyAnswer(404, PLACE_FRAGMENT_HEADERS);
   // #1224: cards whose read did not arrive are a 503, private and no-store, which the island and the filler ask again
   // (`lib/fragment-retry.ts`); never another place
-  if (a.kind !== "place") return empty(503, PLACE_FRAGMENT_HEADERS);
+  if (a.kind !== "place") return emptyAnswer(503, PLACE_FRAGMENT_HEADERS);
   const p = a.place;
   const fuel = fuelAsk === null ? null : await fuelAsk;
   // No lost requests (owner 2026-10-15): a pending card is wrapped again for as long as it is pending (#712 `fillOf`).
@@ -149,12 +149,12 @@ function fuelFailText(lang: Lang): string {
 
 /** POST `/fragment/station-suggest` (2.4.6) — the station search's suggestions for what was typed, `{ q, lang }`. */
 export async function stationSuggestRoute(req: Request, api: ApiSearchOptions): Promise<Response> {
-  if (req.method !== "POST") return empty(405);
+  if (req.method !== "POST") return emptyAnswer(405);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
-  if (b === null || lang === null || typeof b["q"] !== "string") return empty(400);
+  if (b === null || lang === null || typeof b["q"] !== "string") return emptyAnswer(400);
   const s = await fetchStationSuggest(b["q"], lang, api);
-  return s === null ? empty(502) : html(s);
+  return s === null ? emptyAnswer(502) : html(s);
 }
 
 /**
@@ -164,13 +164,13 @@ export async function stationSuggestRoute(req: Request, api: ApiSearchOptions): 
  */
 /** `api`: viafrei-web#13, the digest's kinds written from viafrei-api. */
 export async function siteSearchRoute(req: Request, api: ApiSearchOptions): Promise<Response> {
-  if (req.method !== "POST") return empty(405);
+  if (req.method !== "POST") return emptyAnswer(405);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
-  if (b === null || lang === null || typeof b["q"] !== "string") return empty(400);
+  if (b === null || lang === null || typeof b["q"] !== "string") return emptyAnswer(400);
   const q = b["q"];
   const r = await siteSearch(lang, q, { mode: "suggest" }, api);
-  return r === null ? empty(400) : html(renderResults(lang, q, r, { mode: "suggest" }));
+  return r === null ? emptyAnswer(400) : html(renderResults(lang, q, r, { mode: "suggest" }));
 }
 
 /**
@@ -180,10 +180,10 @@ export async function siteSearchRoute(req: Request, api: ApiSearchOptions): Prom
  */
 /** `api`: as `siteSearchRoute`'s; the places part stays the place fragment's. */
 export async function suggestRoute(req: Request, api: ApiSearchOptions): Promise<Response> {
-  if (req.method !== "POST") return empty(405);
+  if (req.method !== "POST") return emptyAnswer(405);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
-  if (b === null || lang === null || typeof b["q"] !== "string") return empty(400);
+  if (b === null || lang === null || typeof b["q"] !== "string") return emptyAnswer(400);
   const s = await headerSuggest(lang, b["q"], api);
-  return s === null ? empty(400) : html(s);
+  return s === null ? emptyAnswer(400) : html(s);
 }

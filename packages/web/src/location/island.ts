@@ -155,6 +155,7 @@ import { SETTINGS } from "../lib/settings.js";
 import { AROUND_DEFAULT_KM, AROUND_MAX_KM, AROUND_MIN_KM } from "../lib/motorway-around.js";
 import { SECURITY_HEADERS } from "../security/csp.js";
 import { ISLAND_SCRIPT_ROUTE } from "./island-route.js";
+import { emptyAnswer } from "../shared/answers.js";
 
 export type IslandLabels = {
   readonly exact: string;
@@ -1419,9 +1420,9 @@ export const ISLAND_SCRIPT_CACHE = "public, max-age=31536000, immutable";
  * it as they fetch a page.
  */
 export function islandScriptFile(req: Request): Response {
-  if (req.method !== "GET") return new Response(null, { status: 405, headers: { ...SECURITY_HEADERS, allow: "GET", "cache-control": "no-store" } });
+  if (req.method !== "GET") return emptyAnswer(405, { ...SECURITY_HEADERS, allow: "GET" });
   const q = new URL(req.url).searchParams;
-  if (q.get("v") !== islandScriptVersion() || [...q.keys()].some((k) => k !== "v")) return new Response(null, { status: 400, headers: { ...SECURITY_HEADERS, "cache-control": "no-store" } });
+  if (q.get("v") !== islandScriptVersion() || [...q.keys()].some((k) => k !== "v")) return emptyAnswer(400, SECURITY_HEADERS);
   return new Response(islandFileText(), { status: 200, headers: { ...SECURITY_HEADERS, "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": ISLAND_SCRIPT_CACHE } });
 }
 

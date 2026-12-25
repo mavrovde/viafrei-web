@@ -4,6 +4,7 @@ import { CARD_RETRY_HEADERS, cardRetryRoute } from "../../lib/motorway-retry.js"
 import { siteApiCache } from "../../home/from-api.js";
 import { withinBudget } from "../../lib/page-budget.js";
 import { SETTINGS } from "../../lib/settings.js";
+import { onlyMethod } from "../../shared/answers.js";
 
 /** The fragment's read deadline (`WEB_CARD_RETRY_TIMEOUT_MS`), within the request's own budget. */
 const CARD_RETRY_TIMEOUT_MS = SETTINGS.cardRetryTimeoutMs;
@@ -15,4 +16,4 @@ export const GET: APIRoute = ({ request, locals }) => {
   const { timeoutMs } = withinBudget({ timeoutMs: CARD_RETRY_TIMEOUT_MS }, locals.budgetEndsAt);
   return cardRetryRoute(request, { cache: siteApiCache(env.apiUrl), timeoutMs, ...(locals.budgetEndsAt === undefined ? {} : { endsAt: locals.budgetEndsAt }) });
 };
-export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { ...CARD_RETRY_HEADERS, allow: "GET" } });
+export const ALL: APIRoute = onlyMethod("GET", CARD_RETRY_HEADERS);

@@ -33,6 +33,7 @@ import { readDeadline } from "./read-deadline.js";
 import { SETTINGS } from "./settings.js";
 import { processEnv, type Env } from "./process-env.js";
 import { num } from "../shared/json.js";
+import { emptyAnswer } from "../shared/answers.js";
 
 /** Under the island's 2 s, with the API's own deadline inside it. */
 export const SPOT_TIMEOUT_MS = SETTINGS.spotTimeoutMs;
@@ -44,7 +45,7 @@ export type SpotFetch = (url: string, init: { readonly method: "POST"; readonly 
 type SpotOptions = { readonly baseUrl: string | undefined; readonly timeoutMs?: number; readonly fetch?: SpotFetch; readonly env?: Env };
 
 const HEADERS = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } as const;
-const none = (status = 204): Response => new Response(null, { status, headers: { ...HEADERS } });
+const none = (status = 204): Response => emptyAnswer(status, HEADERS);
 
 /** C3: a person's fetch from this origin's page, and no class nginx gave a robot. */
 function spotAsks(req: Request): boolean {
@@ -53,7 +54,7 @@ function spotAsks(req: Request): boolean {
 }
 
 export async function spotRoute(req: Request, o: SpotOptions): Promise<Response> {
-  if (req.method !== "POST") return new Response(null, { status: 405, headers: { ...HEADERS, allow: "POST" } });
+  if (req.method !== "POST") return emptyAnswer(405, { ...HEADERS, allow: "POST" });
   if (!spotAsks(req)) return none();
   const b = await bodyOf(req);
   const lang = typeof b?.["lang"] === "string" && isLang(b["lang"]) ? b["lang"] : null;

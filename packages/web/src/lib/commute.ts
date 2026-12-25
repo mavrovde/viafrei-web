@@ -12,12 +12,12 @@ import { bodyOf } from "./fragment-route.js";
 import type { ApiCache } from "../api/cache.js";
 import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
 import { esc } from "@viafrei/design";
+import { emptyAnswer } from "../shared/answers.js";
 
 /** The page's first block (`PAGE_FIRST_OPEN` … `PAGE_FIRST_CLOSE`, `motorway-first-html.ts`). */
 export const PAGE_FIRST_OPEN = '<div class="pagefirst" id="page-first">';
 export const PAGE_FIRST_CLOSE = "</div><!--/page-first-->";
 
-const empty = (status: number): Response => new Response(null, { status, headers: { "cache-control": "no-store" } });
 
 /** The card from a page fragment, or null when the fragment holds no first block. */
 export function commuteCard(lang: Lang, road: string, page: string): string | null {
@@ -40,14 +40,14 @@ async function roadPage(road: string, lang: Lang, api: ApiCache, timeoutMs: numb
 }
 
 export async function commuteRoute(req: Request, api: ApiCache, timeoutMs?: number): Promise<Response> {
-  if (req.method !== "POST") return empty(405);
+  if (req.method !== "POST") return emptyAnswer(405);
   const b = await bodyOf(req);
-  if (b === null || typeof b["lang"] !== "string" || !isLang(b["lang"]) || typeof b["road"] !== "string" || !MOTORWAY_NUMBER.test(b["road"])) return empty(400);
+  if (b === null || typeof b["lang"] !== "string" || !isLang(b["lang"]) || typeof b["road"] !== "string" || !MOTORWAY_NUMBER.test(b["road"])) return emptyAnswer(400);
   const lang = b["lang"];
   const f = await roadPage(b["road"], lang, api, timeoutMs);
-  if (f.kind === "missing") return empty(404);
-  if (f.kind === "failed") return empty(502);
+  if (f.kind === "missing") return emptyAnswer(404);
+  if (f.kind === "failed") return emptyAnswer(502);
   const card = commuteCard(lang, b["road"], f.html);
-  if (card === null) return empty(502);
+  if (card === null) return emptyAnswer(502);
   return new Response(card, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
 }

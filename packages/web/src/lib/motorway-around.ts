@@ -40,6 +40,7 @@ import { AROUND_FRAGMENT_PATH, askSigned, keyAskOf, PLACE_KEY_SCOPE } from "./fr
 import { logLine } from "./log.js";
 import { processEnv, type Env } from "./process-env.js";
 import { isObj } from "../shared/json.js";
+import { emptyAnswer } from "../shared/answers.js";
 
 /** The radius chips (km) and the default, pinned by test/motorway-around.test.ts. */
 export const AROUND_CHIPS_KM = [5, 10, 25, 50, 100] as const;
@@ -174,7 +175,6 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
   return { html, main: mainHtml, key: at, label };
 }
 
-const empty = (status: number): Response => new Response(null, { status, headers: { "cache-control": "no-store" } });
 
 /** A place slug's Gemeinde key (`ags:` and its eight digits), from the place catalogue: null when the slug names none, undefined when the API did not answer. */
 async function agsOfPlace(slug: string, o: AroundReadOptions): Promise<string | null | undefined> {
@@ -184,27 +184,27 @@ async function agsOfPlace(slug: string, o: AroundReadOptions): Promise<string | 
 
 /** POST `/fragment/motorway-around`: `{ at, road, r, how, lang }`. */
 export async function motorwayAroundRoute(req: Request, o: AroundReadOptions, on: boolean = motorwayAroundOn()): Promise<Response> {
-  if (req.method !== "POST") return empty(405);
-  if (!on) return empty(404);
+  if (req.method !== "POST") return emptyAnswer(405);
+  if (!on) return emptyAnswer(404);
   const b = await bodyOf(req);
-  if (b === null || typeof b["lang"] !== "string" || !isLang(b["lang"]) || typeof b["at"] !== "string" || typeof b["road"] !== "string") return empty(400);
+  if (b === null || typeof b["lang"] !== "string" || !isLang(b["lang"]) || typeof b["at"] !== "string" || typeof b["road"] !== "string") return emptyAnswer(400);
   const road = canonicalMotorway(b["road"]);
-  if (road === null || motorwaySlug(road) !== b["road"].toLowerCase()) return empty(400);
+  if (road === null || motorwaySlug(road) !== b["road"].toLowerCase()) return emptyAnswer(400);
   // What may be read, decided before any read (`lib/fragment-ask.ts`); the line names the route, never the key.
-  if (!isPlaceKey(b["at"])) return empty(404);
+  if (!isPlaceKey(b["at"])) return emptyAnswer(404);
   const ask = keyAskOf(req, b["at"], askSigned(PLACE_KEY_SCOPE, [b["at"]], b));
   if (ask.kind === "refused") {
     logLine(40, { kind: "fragment_refused", key: AROUND_FRAGMENT_PATH, status: 403 }, "an around request that is neither signed nor a page's own was refused");
-    return empty(403);
+    return emptyAnswer(403);
   }
-  if (ask.kind === "far") return empty(404);
+  if (ask.kind === "far") return emptyAnswer(404);
   let at = ask.at;
   // the answer is the asked key's: a place picked by its page (`slug:`) stays that pick, so the island keeps its name (#1198)
   const asked = at;
   if (at.startsWith("slug:")) {
     const key = await agsOfPlace(at.slice("slug:".length), o);
-    if (key === undefined) return empty(503);
-    if (key === null) return empty(404);
+    if (key === undefined) return emptyAnswer(503);
+    if (key === null) return emptyAnswer(404);
     at = key;
   }
   const r = typeof b["r"] === "number" || typeof b["r"] === "string" ? String(b["r"]) : String(AROUND_DEFAULT_KM);
@@ -212,7 +212,7 @@ export async function motorwayAroundRoute(req: Request, o: AroundReadOptions, on
   // #1081: the radius view's charging list under the page's filter (the island sends the address's `ev_*`)
   const ev = typeof b["ev"] === "string" && b["ev"].length <= 2000 ? chargingFilterForward(new URLSearchParams(b["ev"])) : "";
   const f = await fetchMotorwayAround(road, at, r, typeof b["how"] === "string" ? b["how"] : "manual", b["lang"], o, isStretch(b["s"]) ? b["s"] : null, layersOf(b["l"]), b["main"] !== false, ev);
-  if (f === null) return empty(404);
+  if (f === null) return emptyAnswer(404);
   // The main block rides in an inert <template> after the around block; the island moves it into the page (2.3.8).
   return new Response(f.main === null ? f.html : `${f.html}<template id="${MAIN_NEXT_ID}">${f.main}</template>`, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "place-key": asked, "place-label": encodeURIComponent(f.label) } });
 }

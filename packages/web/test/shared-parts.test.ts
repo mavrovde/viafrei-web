@@ -1,6 +1,7 @@
 /** The small shared parts: texts with holes, markup, distances, the Berlin day and the attributes of our own markup. */
 import { describe, expect, it } from "vitest";
 import { berlinDayOf } from "../src/lib/dates.js";
+import { emptyAnswer, onlyMethod } from "../src/shared/answers.js";
 import { attributeOf, shownValue } from "../src/shared/attributes.js";
 import { metresBetween } from "../src/shared/geo.js";
 import { escQuoted, fillHtml, nameHtml } from "../src/shared/html.js";
@@ -41,4 +42,20 @@ it("distances: none to itself, a degree of latitude, half round the earth", () =
 
 it("the calendar day is Berlin's, in summer and in winter", () => {
   expect(["2026-12-25T22:59:59Z", "2026-12-25T23:00:00Z", "2026-07-01T21:59:59Z", "2026-07-01T22:00:00Z"].map((t) => berlinDayOf(new Date(t)))).toEqual(["2026-12-25", "2026-12-26", "2026-07-01", "2026-07-02"]);
+});
+
+describe("answers without a body", () => {
+  const headers = (r: Response): Record<string, string> => Object.fromEntries(r.headers);
+  it("are kept by nobody unless the route says otherwise", async () => {
+    const r = emptyAnswer(404);
+    expect([r.status, await r.text(), headers(r)]).toEqual([404, "", { "cache-control": "no-store" }]);
+    expect(headers(emptyAnswer(503, { "cache-control": "private, no-store", "retry-after": "5" }))).toEqual({ "cache-control": "private, no-store", "retry-after": "5" });
+  });
+  it("a route's own caching stands alone, however its name is written", () => {
+    expect(headers(emptyAnswer(405, { "Cache-Control": "private, no-cache" }))).toEqual({ "cache-control": "private, no-cache" });
+  });
+  it("another method is a 405 that names the one allowed", () => {
+    const r = onlyMethod("POST", { "x-robots-tag": "noindex" })();
+    expect([r.status, headers(r)]).toEqual([405, { allow: "POST", "cache-control": "no-store", "x-robots-tag": "noindex" }]);
+  });
 });
