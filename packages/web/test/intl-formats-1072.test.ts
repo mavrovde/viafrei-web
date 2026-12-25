@@ -140,6 +140,7 @@ describe("#1072 part 2: one Intl formatter per locale and options in the web she
     expect(files.length).toBeGreaterThan(50);
     const ALLOW: Readonly<Record<string, string>> = {
       "lib/intl-formats.ts": "the cache itself",
+      "analytics/consent-store.ts": "read in the browser alone, for the dialog's one date",
       "lib/motorway-filter.ts": "browser script source inside AGES_JS / FILTER_JS template strings",
       "lib/card-refresh.ts": "browser script source inside REFRESH_JS (#939: one formatter per page, the failure line's Berlin time)",
       "lib/pwa.ts": "service-worker script source inside serviceWorkerSource() (#1181 feature 7: the offline line's Berlin time, one formatter per offline answer, in the worker)",

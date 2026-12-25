@@ -33,8 +33,8 @@ import { chromium } from "playwright";
 import { startGzipFront } from "../e2e/gzip-front.js";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { startShell } from "../e2e/server.js";
-import { HOME_REFRESH_CONTENT, LIVE_LANGS, pathFor } from "../src/site/pages.js";
-import { homeReload } from "../src/lib/auto-reload.js";
+import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
+import { HOME_REFRESH_CONTENT, homeReload } from "../src/lib/auto-reload.js";
 
 // #747 (2.1.24): the examples page joins the gate, the longest page of answer cards beside the connect page
 export const PAGES = ["/de", "/en", "/de/connect", "/de/developers", "/de/business", "/de/fuel", "/de/examples"] as const;

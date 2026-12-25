@@ -30,8 +30,8 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { placePath } from "../src/site/places.js";
 import { motorwayPath } from "../src/site/motorways.js";
-import { HOME_REFRESH_CONTENT, pathFor } from "../src/site/pages.js";
-import { homeReload } from "../src/lib/auto-reload.js";
+import { pathFor } from "../src/site/pages.js";
+import { HOME_REFRESH_CONTENT, homeReload } from "../src/lib/auto-reload.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { heightCap } from "./page-heights.js";
 import { openEveryFold, stickAt, stickyWalk } from "./sticky-bound.js";

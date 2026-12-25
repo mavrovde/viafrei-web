@@ -242,7 +242,7 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_EXAMPLE_MAX_AGE_MS` | 86400000 | 8640000–864000000 | lib/ask.ts `EXAMPLE_MAX_AGE_MS` | An example card older than this is not shown. |
 | `WEB_DEGRADED_REFRESH_S` | 5 | 3–50 | lib/degraded.ts `DEGRADED_REFRESH_S` | A degraded page's first refresh; doubled per step up to WEB_DEGRADED_REFRESH_MAX_S. |
 | `WEB_DEGRADED_REFRESH_MAX_S` | 60 | 6–600 | lib/degraded.ts `DEGRADED_REFRESH_MAX_S` | A degraded page's longest refresh. |
-| `WEB_HOME_REFRESH_S` | 1200 | 120–12000 | site/pages.ts `HOME_REFRESH_S` | The home reloads after this long (owner 2026-10-03: 20 min). |
+| `WEB_HOME_REFRESH_S` | 1200 | 120–12000 | lib/auto-reload.ts `HOME_REFRESH_S` | The home reloads after this long (owner 2026-10-03: 20 min). |
 | `WEB_NATIONAL_CADENCE_S` | 60 | 6–600 | home/national.ts `CADENCE_S` | The national figures' stated refresh cadence. |
 | `WEB_TILE_SHOW_BY_MS` | 1500 | 150–15000 | lib/fill.ts `TILE_SHOW_BY_MS` | A tile says its error once the visitor has looked at loading this long (rendered into the script). |
 | `WEB_LIVE_MAP_REFRESH_MS` | 120000 | 12000–1200000 | lib/live-map.ts `LIVE_MAP_REFRESH_MS` | The live map reloads its layer this often while visible (rendered into the script). |

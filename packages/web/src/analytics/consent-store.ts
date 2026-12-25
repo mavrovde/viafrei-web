@@ -13,7 +13,6 @@
  *   * A day is a UTC calendar day. A decision dated in the future (a clock set back) still stands: a refusal is never
  *     re-asked early because a clock moved.
  */
-import { dateTimeFormat } from "../lib/intl-formats.js";
 
 export const CONSENT_KEY = "viafrei.consent.analytics";
 /** R3: section 5's storage paragraph in `LegalPrivacy.astro`; the footer link of a page without script points here. */
@@ -85,7 +84,8 @@ export function stateOf(raw: string | null, nowMs: number): { readonly key: "non
 /** The day as the page's language writes a date, at UTC so it is the day stored and never the one before. */
 export function formatDay(day: string, htmlLang: string): string {
   try {
-    return dateTimeFormat(htmlLang, { dateStyle: "long", timeZone: "UTC" }).format(new Date(dayStartMs(day) + DAY_MS / 2));
+    // read in the browser alone, once per dialog: no kept formatters, which come with the server's settings
+    return new Intl.DateTimeFormat(htmlLang, { dateStyle: "long", timeZone: "UTC" }).format(new Date(dayStartMs(day) + DAY_MS / 2));
   } catch {
     return day;
   }

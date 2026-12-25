@@ -7,10 +7,10 @@
  * is reachable from this package at all, and no test here makes a live call.
  */
 import { describe, expect, it } from "vitest";
+import { HOME_REFRESH_CONTENT, HOME_REFRESH_S } from "../src/lib/auto-reload.js";
 import { placeRoute } from "../src/lib/fragment-route.js";
 import { setLogSink } from "../src/lib/log.js";
 import { askRefresh, AUTO_RELOAD_URL, FUEL_FILL_HEAD_MAX_MS, FUEL_FILL_MARGIN_MS, FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_FILL_RETRY_MS, fillOf, fragmentAsks, HELD, HOWS, isAutoReload, personAsks, type PostLike } from "../src/lib/fuel-refresh.js";
-import { HOME_REFRESH_CONTENT, HOME_REFRESH_S } from "../src/site/pages.js";
 import { placeFirstRender } from "../src/lib/place-first.js";
 import { resolvePlacePage } from "../src/lib/place-page.js";
 import { homePlace } from "../src/location/server.js";

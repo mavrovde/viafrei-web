@@ -16,7 +16,8 @@
 import type { ChildProcess } from "node:child_process";
 import { gzipSync } from "node:zlib";
 import { chromium, type Browser, type Page } from "playwright";
-import { HOME_REFRESH_CONTENT, LIVE_LANGS, allPaths, type Lang } from "../src/site/pages.js";
+import { LIVE_LANGS, allPaths, type Lang } from "../src/site/pages.js";
+import { HOME_REFRESH_CONTENT } from "../src/lib/auto-reload.js";
 import { menuGroups, reviewedLocales } from "../src/i18n/locales.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, classesIn, classesOf, elements, parse, text as nodeText } from "@viafrei/design/testing";
