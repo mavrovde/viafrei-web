@@ -507,7 +507,7 @@ type GapEnd = { readonly exitId: string; readonly name: string };
 
 const RELATED_KINDS: readonly string[] = ["spur", "joins", "bridge", "bridged"];
 
-/** The answer's related motorways (`meta.related`); none when the answer carries none (an API before Release B). */
+/** The answer's related motorways (`meta.related`); none when the answer carries none. */
 export function relatedOf(r: BlockRead): readonly Related[] {
   return (r.meta.related ?? []).filter(isObj).flatMap((x): Related[] => {
     if (typeof x["kind"] !== "string" || !RELATED_KINDS.includes(x["kind"]) || typeof x["road"] !== "string" || typeof x["exitId"] !== "string") return [];

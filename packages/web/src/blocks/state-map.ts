@@ -62,7 +62,7 @@ type LandExtent = { readonly lat0: number; readonly lon0: number; readonly lat1:
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
-/** The facts answer's extent, or null when it holds none (a Land with no keyed town, an older API). */
+/** The facts answer's extent, or null when it holds none (a Land with no keyed town). */
 export function extentOf(data: unknown): LandExtent | null {
   const e = isObj(data) ? data["extent"] : null;
   if (!isObj(e)) return null;

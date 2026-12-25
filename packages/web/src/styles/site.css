@@ -323,6 +323,7 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 .fuel__price { font-weight: var(--weight-strong); white-space: nowrap; }
 .fuel__median { color: var(--fg-muted); white-space: nowrap; }
 .fuel__where, .fuel-board__prices { margin: 2px 0 0; font-size: var(--fs-0); color: var(--fg-muted); overflow-wrap: anywhere; hyphens: manual; }
+.fuel__station-name, .fuel-board__where-name { color: var(--fg); font-weight: 500; }
 .fuel-board__lands, .fuel-board__stations { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
 .fuel-board__land-head { margin: 0; font-size: var(--fs-1); }
 .fuel-board__land-name { font-weight: var(--weight-strong); }

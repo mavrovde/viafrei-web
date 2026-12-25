@@ -480,7 +480,7 @@ function exitOf(j: Obj | null): Whereabouts["exit"] {
  * The description of a page's point as the page's own answer carries it (`whereabouts` of `getChargingSite` and
  * `getStationPage`, viafrei-api 2.12.0: `describeLocation`'s data for the same key and point, its sources credited in
  * the page's own meta), as the read `describeLocation` would be: a page that has it asks its point once, not twice, and
- * its card reads wait for one answer less. Null when the answer carries none (an older API, a key without the scope, or
+ * its card reads wait for one answer less. Null when the answer carries none (a key without the scope, or
  * the API's own read of it failed), or licence notes it does not split by family: which of them the description's
  * sources owe is then unknown, and a card crediting them would print every note of the page (`looseNotes`). Null too
  * when a source the description names has no credit in the page's meta: a card takes its credit there by family, so it

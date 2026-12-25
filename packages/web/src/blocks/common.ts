@@ -63,7 +63,7 @@ export function familiesOfRow(x: Row): readonly string[] {
   return [...new Set([x["sourceFamily"], ...listOf(x["alsoFamilies"]), ...listOf(x["alsoFrom"]), ...listOf(x["alsoSourceFamilies"]), report])].filter((f): f is string => typeof f === "string" && f !== "");
 }
 
-/** The domains whose sources may state a row's live part without the row naming them (an API before `alsoFamilies` and `occupancy.sourceFamily`); null: none. */
+/** The domains whose sources may state a row's live part without the row naming them (no `alsoFamilies`, no `occupancy.sourceFamily`); null: none. */
 function unnamedLive(x: Row): readonly string[] | null {
   if (Array.isArray(x["chargePoints"]) && !Array.isArray(x["alsoFamilies"])) return isObj(x["bay"]) || x["chargePoints"].some((p) => isObj(p) && isObj(p["availability"])) ? ["energy", "parking"] : null;
   return isObj(x["occupancy"]) && typeof x["occupancy"]["sourceFamily"] !== "string" && !READINGS_OF.has(x["sourceFamily"]) ? ["parking"] : null;

@@ -114,12 +114,11 @@ export const BORDER_NEAR_M = 30_000;
 
 /**
  * #1070: the nearest German town of a position that may lie outside Germany, within {@link BORDER_NEAR_M}; null
- * otherwise. Release B names it `borderGemeinde` (the nearest Gemeinde by its centroid); an answer without that field
- * (an API before Release B) names it as `municipality`.
+ * otherwise: `borderGemeinde`, the nearest Gemeinde by its centroid.
  */
 export function borderTownOf(data: unknown): { readonly name: string; readonly metres: number; readonly at: string } | null {
   if (!isRec(data) || data["mayLieOutsideGermany"] !== true) return null;
-  const m = "borderGemeinde" in data ? data["borderGemeinde"] : data["municipality"];
+  const m = data["borderGemeinde"];
   const loc = isRec(m) ? m["location"] : null;
   if (!isRec(m) || !isRec(loc) || typeof m["name"] !== "string" || typeof m["distanceM"] !== "number" || typeof loc["lat"] !== "number" || typeof loc["lon"] !== "number") return null;
   if (m["distanceM"] > BORDER_NEAR_M || m["name"].trim() === "") return null;

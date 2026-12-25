@@ -198,8 +198,8 @@ export function placeNearHtml(lang: Lang, v: unknown): string {
  * #891 (steward O3, C1, C3): the charging site nearest a site of a place's parking card (`listParkingOptions`
  * include=nearest_charging, `nearestCharging`), a line of its own under OpenStreetMap's: "In der Nähe (Luftlinie):
  * Ladesäule 150 kW, 110 m (RheinEnergie)", the operator a proper name; linked to its point where the answer gives one.
- * Credited by its own family's line in the card's foot (`nearChargerFamilies`). Nothing when the answer names none (an
- * API before Release B, or no charging site in reach).
+ * Credited by its own family's line in the card's foot (`nearChargerFamilies`). Nothing when the answer names none (no
+ * charging site in reach).
  */
 export function placeChargerHtml(lang: Lang, v: unknown): string {
   if (!isObj(v)) return "";

@@ -38,7 +38,7 @@ export type Situation = {
   readonly delayMin: number | null;
   /** The publisher's title, or ViaFrei's own word for the kind (`headlineBy`); empty when the licence allows neither. */
   readonly headline: string;
-  /** Who worded the headline: `publisher`, `viafrei` (one fixed table of the API's) or null for an empty one. Absent from an API before it: the publisher. */
+  /** Who worded the headline: `publisher`, `viafrei` (one fixed table of the API's) or null for an empty one. Absent: the publisher. */
   readonly headlineBy?: string | null;
   /** ViaFrei's own headline in the page's language, where the API's table holds it. */
   readonly headlineTranslation?: { readonly language: string; readonly text: string } | null;

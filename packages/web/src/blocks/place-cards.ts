@@ -967,7 +967,7 @@ const NATIONAL_SURVEYS: ReadonlySet<string> = new Set(["bfrk_spnv", "bfrk_oepnv"
  * What a step-free survey counted at a stop (`listStopBoards` include=survey, `stops[].survey`), as prod 0.11.7's
  * stations card said it: a survey, never a working lift — "Erhebung VBB: 3 Aufzüge" behind the stop's one closed
  * "Ausstattung" disclosure under its departures. A city publisher states no data status, so it is named, never called
- * checked. Nothing when the answer carries no survey (an API before Release B, or a stop no survey lists).
+ * checked. Nothing when the answer carries no survey (a stop no survey lists).
  */
 export function stopSurveyHtml(lang: Lang, survey: unknown, facilities: unknown = null, attribution: readonly Attribution[] = []): string {
   const s = BLOCKS_COPY[lang].place.stations;
@@ -1962,8 +1962,8 @@ function speedCard(lang: Lang, r: BlockRead | null, town: BlockRead | null | und
   // no site in the ring and none by street: no card, as prod 0.11.7's digest judged it (its speed judge `speedCardOf`,
   // line 91 at the digest release web 0.11.7 pinned: no official and no OpenStreetMap row is null, the card not written)
   if (rows.length === 0) return "";
-  // the list's further entries behind a fold, each opening one read; an API without pages gives their number alone, as
-  // does this part of the list for its rows with a place beyond the ring
+  // the list's further entries behind a fold, each opening one read; this part's rows with a
+  // place beyond the ring are given by their number alone
   const rest = townFold(lang, town, townSizes(town).here, heldPast(town, ring.official.map((x) => String(x["id"]))));
   const size = townSizes(town);
   const unlisted = streets.more - (rest === "" ? 0 : Math.max(0, size.total - size.here));

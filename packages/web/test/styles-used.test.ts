@@ -1,6 +1,6 @@
 /**
- * Every class the stylesheets name is written by the site's code, whole or as a prefix the code completes
- * (`pcard--${state}`). A style nobody writes is weight on every page.
+ * Every class the stylesheets name is written by the site's code, whole or put together with a value
+ * (`pcard--${state}`, `${cls}-name`). A style nobody writes is weight on every page.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,12 +18,15 @@ const code = read("web/src", /\.(?:ts|astro)$/u) + read("design/src", /\.ts$/u);
 const written = new Set(code.match(/[\w-]+/gu));
 /** What stands before a value put into a name: `pcard--${…}`, `"since--" + …`. */
 const prefixes = new Set([...code.matchAll(/([\w-]*[-_])(?:\$\{|["'`] ?\+)/gu)].map((m) => m[1] ?? "").filter((p) => p.length > 2));
+/** What follows a value that is a class itself: `${cls}-name`. */
+const suffixes = [...new Set([...code.matchAll(/\}([-_]{1,2}[a-z][\w-]*)/gu)].map((m) => m[1] ?? ""))];
+const isWritten = (c: string): boolean => written.has(c) || [...prefixes].some((p) => c.startsWith(p)) || suffixes.some((x) => c.endsWith(x) && written.has(c.slice(0, -x.length)));
 
 describe("the stylesheets", () => {
   it("every class is written by the code", () => {
     const classes = [...new Set([...css.matchAll(/\.(-?[a-z_][\w-]*)/giu)].map((m) => m[1] ?? ""))].sort((a, b) => a.localeCompare(b));
     expect(classes.length).toBeGreaterThan(800);
-    const unwritten = classes.filter((c) => !written.has(c) && ![...prefixes].some((p) => c.startsWith(p)) && ELSEWHERE[c] === undefined);
+    const unwritten = classes.filter((c) => !isWritten(c) && ELSEWHERE[c] === undefined);
     expect(unwritten, "delete the style").toEqual([]);
   });
 });

@@ -26,7 +26,7 @@ export const PLACE_SPEED_TOWN_WAIT_MS = SETTINGS.placeSpeedTownWaitMs;
 /** The smallest circle the operation takes: only the rows with no point are used, so the located ones are kept few. */
 const TOWN_RADIUS_M = 1_000;
 
-/** A part of a town's list: where it goes on (`next`, the API's cursor), null on the last one and from an API without pages. */
+/** A part of a town's list: where it goes on (`next`, the API's cursor), null on the last one. */
 export type TownRead = BlockRead & { readonly list: { readonly at: string; readonly ags: string; readonly next: string | null } };
 
 /** One read of the list: its first part, or the one after `cursor`. */
