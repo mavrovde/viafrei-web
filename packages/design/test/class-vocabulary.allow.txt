@@ -530,7 +530,9 @@ mwcard__r
 mwcard
 mwcard__c
 mwc
-
+mw-hatched
+mw-hatch__ground
+mw-hatch__line
 motorway-top__lead
 motorway-top__list
 sttop__chip

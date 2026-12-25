@@ -47,7 +47,7 @@ import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinDayOf, berlinWhen, contextOf, creditedFamilies, lacksSources, creditsOf, mustShow, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, staleSourcesHtml, lampOn, oldLampsOf, withRows, type BlockRead, readAt } from "./common.js";
-import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
+import { BLOCKS_COPY, closedOnce, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml, warningsFreshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { closureIdle, entryHtml, familiesOfSituation, greenText, lampedNow, messageAnchor, messageTextHtml, rowNow, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
@@ -2096,7 +2096,7 @@ function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zone
   const readAt = instant(v["boundaryReadAt"]);
   let date = "";
   if (dataDate !== null) date = ` ${fill(z.zoneDate, { d: calendarDay(dataDate, lang) })}`;
-  else if (readAt !== null) date = ` ${fill(z.zoneRead, { d: calendarDay(berlinDayOf(readAt), lang) })}`;
+  else if (readAt !== null) date = ` ${closedOnce(fill(z.zoneRead, { d: calendarDay(berlinDayOf(readAt), lang) }))}`;
   return esc(verdict + plaque + date);
 }
 

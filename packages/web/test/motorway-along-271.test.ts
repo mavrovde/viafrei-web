@@ -14,7 +14,7 @@ import { resolveMapApps } from "../src/blocks/map-app.js";
 import { alongCards, bordersCard, bridgesCard, camerasCard, coverageHtml, detoursCard, exitWaysHtml, lorryCard, lorryKindOf, lorryWhatHtml, messagesCard } from "../src/blocks/motorway-along.js";
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
 import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
-import type { Lang } from "../src/site/pages.js";
+import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
 
 type Envelope = { data: Record<string, unknown>; meta: BlockRead["meta"] };
@@ -334,6 +334,13 @@ describe("the place page's zone entry from 2.7.1's ZoneCity texts", () => {
     expect(notes(zoneOf("en", blockOfRules(lifted)))[0]).toBe(`Köln: Lifted on 22.02.2024. (${CITY.source})`);
     // no description carried: the plain sentence speaks
     expect(notes(zoneOf("de", blockOfRules({ ...CITY, zone: null })))[0]).toBe(`${fill(BLOCKS_COPY.de.place.zone.green, { name: "Köln" })} ${fill(BLOCKS_COPY.de.place.zone.source, { s: CITY.source })}`);
+  });
+
+  it.each(LIVE_LANGS)("the whole sentence in %s: name, zone, the plaque's rule in the page's words, the source", (lang) => {
+    const z = BLOCKS_COPY[lang].place.zone;
+    expect(notes(zoneOf(lang, blockOfRules(CITY)))[0]).toBe(`Köln: ${CITY.zone} ${z.plaque} (${CITY.source})`);
+    if (lang !== "de") expect(z.plaque).not.toBe(BLOCKS_COPY.de.place.zone.plaque);
+    if (lang !== "en") expect(z.plaque).not.toBe(BLOCKS_COPY.en.place.zone.plaque);
   });
 
   it("the other languages print the same sentence in their words, the zone's description in English and marked as that", () => {

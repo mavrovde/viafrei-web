@@ -84,6 +84,9 @@ type BlocksCopy = {
 
 export const BLOCKS_COPY: Readonly<Record<Lang, BlocksCopy>> = Object.freeze({ de, en, ru, bg, uk, ro, tr, fr, es, it, pt, nl, da, pl, cs, sk, hu, hr, sr, lt, lv, el });
 
+/** A sentence closed once: a value put before its full stop may end in one itself ("18 ноября 2026 г."). */
+export const closedOnce = (sentence: string): string => sentence.replace(/(?<!\.)\.\.$/u, ".");
+
 /** A string with its `{name}` holes filled; values go in raw and the caller escapes the result. A hole left unfilled throws. */
 export function fill(text: string, vars: Readonly<Record<string, string | number>> = {}): string {
   return text.replace(/\{(\w+)\}/g, (_whole, name: string) => {

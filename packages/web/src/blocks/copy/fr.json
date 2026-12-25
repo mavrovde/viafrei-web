@@ -1292,7 +1292,7 @@
       "zoneIn": "{where} se trouve à l’intérieur de la zone : {zone}.",
       "zoneOut": "{where} se trouve à l’extérieur de la zone ({zone}) ; sa limite est à {d}.",
       "zoneReleased": "{where} se trouve dans une zone exemptée en bordure de la zone à faibles émissions ({zone}).",
-      "zoneGreenFact": "Pratiquement toutes les zones à faibles émissions signalisées exigent aujourd’hui la vignette verte (groupe d’émissions 4). Le panneau complémentaire placé sous le panneau de zone indique, et lui seul fait foi, quelle vignette est valable. (Umweltbundesamt, Umweltzonen in Deutschland ; non confirmé : si une zone admet encore quelque part les vignettes jaunes ou rouges — en cas de doute, le panneau complémentaire fait foi — vérifiez la source)",
+      "zoneGreenFact": "Pratiquement toutes les zones à faibles émissions signalisées exigent aujourd’hui la vignette verte (groupe d’émissions 4). Seul le panneau complémentaire placé sous le panneau de zone fait foi pour savoir quelle vignette est valable. (Umweltbundesamt, Umweltzonen in Deutschland ; non confirmé : si une zone admet encore quelque part les vignettes jaunes ou rouges — en cas de doute, le panneau complémentaire fait foi — vérifiez la source)",
       "zoneDate": "Données de la zone à la date du {d} (date de l’éditeur).",
       "zoneRead": "Limite de la zone lue pour la dernière fois le {d}.",
       "doubt": "Tous les détails ne sont pas confirmés — vérifiez la source.",

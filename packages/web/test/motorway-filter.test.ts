@@ -47,7 +47,8 @@ describe("D3: the shell's kinds are the digest's block registry", () => {
     expect([...MOTORWAY_FILTER_KINDS]).toEqual([...MOTORWAY_KINDS]);
   });
   it("each kind's map classes", () => {
-    expect(MOTORWAY_FILTER_MAP).toEqual(MOTORWAY_KIND_MAP);
+    // the hatch over a roadworks dot is the site's own
+    expect(MOTORWAY_FILTER_MAP).toEqual({ ...MOTORWAY_KIND_MAP, roadworks: ["mw-roadworks", "mw-hatched", "mw-key--roadworks"] });
   });
   it("#987: each kind's icon is the digest's (one symbol id per kind, the card head's own)", () => {
     for (const k of MOTORWAY_KINDS) expect(MOTORWAY_FILTER_ICONS[k], k).toBe(MOTORWAY_KIND_META[k].icon);

@@ -69,12 +69,12 @@ export type MotorwayFilterKind = (typeof MOTORWAY_FILTER_KINDS)[number];
  */
 export const MOTORWAY_FILTER_ICONS: Readonly<Record<MotorwayFilterKind, string>> = Object.fromEntries(MOTORWAY_FILTER_KINDS.map((k) => [k, `mwi-${k}`])) as Record<MotorwayFilterKind, string>;
 
-/** The maps' mark classes of each kind (the digest's `MOTORWAY_KIND_MAP`, pinned equal), hidden with the kind. */
+/** The maps' mark classes of each kind hidden with the kind. */
 export const MOTORWAY_FILTER_MAP: Readonly<Record<MotorwayFilterKind, readonly string[]>> = {
   closures: ["mw-closure", "mw-closure-ext", "mw-key--closure"],
   jams: ["mw-jam", "mw-jam-extent", "mw-jam-end", "mw-delay", "mw-key--jam"],
   warnings: ["mwa-warning"],
-  roadworks: ["mw-roadworks", "mw-works-ext", "mw-key--roadworks"],
+  roadworks: ["mw-roadworks", "mw-hatched", "mw-key--roadworks"],
   planned: [],
   crossings: [],
   messages: [],

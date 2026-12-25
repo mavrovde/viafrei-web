@@ -1331,7 +1331,7 @@
       "zoneIn": "{where} se află în zona cu emisii reduse {zone}.",
       "zoneOut": "{where} se află în afara zonei cu emisii reduse {zone}; limita ei este la {d}.",
       "zoneReleased": "{where} se află într-o suprafață exceptată la marginea zonei cu emisii reduse ({zone}).",
-      "zoneGreenFact": "Practic toate zonele cu emisii reduse semnalizate cer astăzi autocolantul verde (grupa de emisii 4). Panoul suplimentar de sub indicatorul zonei stabilește obligatoriu ce autocolant este valabil. (Umweltbundesamt, Umweltzonen in Deutschland; neconfirmat: dacă undeva o zonă mai admite autocolante galbene sau roșii — în caz de dubiu decide panoul suplimentar — verificați la sursă)",
+      "zoneGreenFact": "Practic toate zonele cu emisii reduse semnalizate cer astăzi autocolantul verde (grupa de emisii 4). Ce autocolant este valabil stabilește panoul suplimentar de sub indicatorul zonei; acesta are caracter obligatoriu. (Umweltbundesamt, Umweltzonen in Deutschland; neconfirmat: dacă undeva o zonă mai admite autocolante galbene sau roșii — în caz de dubiu decide panoul suplimentar — verificați la sursă)",
       "zoneDate": "Datele zonei la {d} (data editorului).",
       "zoneRead": "Limita zonei citită ultima dată la {d}.",
       "doubt": "Nu toate detaliile sunt confirmate — verificați la sursă.",

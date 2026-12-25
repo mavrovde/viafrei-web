@@ -18,6 +18,7 @@ import { creditLine as creditFrame, esc, raw } from "@viafrei/design";
 import { sourceCredit } from "../site/source-list.js";
 import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Attribution } from "../home/germany-now.js";
+import { hatchedHtml } from "./hatched-marks.js";
 import { creditLine, creditNotesHtml } from "../home/tiles-render.js";
 import { wayOf } from "../home/report-text.js";
 import { connectNoteLineHtml, endpointChipHtml } from "../lib/connect-note.js";
@@ -392,7 +393,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     ...dots("mw-parking", layer.parking, 0.8),
     ...dots("mw-charging", layer.charging, 0.7),
     ...dots("mw-weather", layer.weather, 0.8),
-    ...(["roadworks", "jam", "closure"] as const).flatMap((k) => (of(k).length === 0 ? [] : [`<path class="mw-${k}" d="${of(k).map((m) => dot(m.p)).join("")}" stroke-width="${r1(u * 1.5)}"/>`])),
+    ...(["roadworks", "jam", "closure"] as const).flatMap((k) => (of(k).length === 0 ? [] : [`<path class="mw-${k}" d="${of(k).map((m) => dot(m.p)).join("")}" stroke-width="${r1(u * 1.5)}"/>${k === "roadworks" ? hatchedHtml("mw-hatch", of(k).map((m) => dot(m.p)).join(""), u * 1.5) : ""}`])),
     ...(delays.length === 0 ? [] : [`<g class="mw-delay">${delays.map((l) => `<text x="${r1(l.x)}" y="${r1(l.y)}" font-size="${r1(u * 1.9)}">${esc(l.text)}</text>`).join("")}</g>`]),
   ];
   const word: Readonly<Record<MarkKind, string>> = { closure: c.closure, roadworks: c.roadworks, jam: c.jam };

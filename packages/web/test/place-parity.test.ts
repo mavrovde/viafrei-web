@@ -127,7 +127,11 @@ describe("the place page's cards against today's", () => {
 
   const firstNote = (h: string): string | undefined => all(ZONE_BLOCK.exec(h)?.[0] ?? "", "p.pcard__note").map((p) => text(p))[0];
   /** The day in the page's words, as the card's review date. */
-  const dated = (sentence: string, day: string, lang: Lang): string => fill(sentence, { d: calendarDay(day, lang) });
+  const dated = (sentence: string, day: string, lang: Lang): string => {
+    const said = fill(sentence, { d: calendarDay(day, lang) });
+    // a date that ends in a full stop ("8 ноября 2026 г.") closes the sentence with it
+    return said.endsWith("..") ? said.slice(0, -1) : said;
+  };
   it.each([...LIVE_LANGS])("%s: the zone block's boundary sentence names the place's centre, with the data's date", async (lang) => {
     const { html } = await pageOf(lang);
     const z = BLOCKS_COPY[lang].place.zone;
