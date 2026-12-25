@@ -6,10 +6,16 @@
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import type { PlaceCardReads } from "../src/blocks/place-cards.js";
 import { cardList, failedView, lead, placeCard, type CardContext, type PlaceCard } from "../src/features/place/card.js";
 import { placeCards } from "../src/features/place/register.js";
 import { placeCardFramesHtml, renderPlaceCards } from "../src/features/place/set.js";
+import { CARD_EVENT_IDS } from "../src/analytics/events.js";
+import { PLACE_REFRESH_SECONDS } from "../src/lib/card-hooks.js";
+import { PLACE_PAGER_CARDS } from "../src/lib/card-more.js";
+import { setLogSink } from "../src/lib/log.js";
+import { PLACE_CARD_IDS } from "../src/lib/topic-filter.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
 const NOW = new Date("2026-12-25T09:00:00Z");
@@ -69,6 +75,58 @@ describe("a new card: its module and one entry of the register", () => {
   });
 });
 
+describe("a card that throws", () => {
+  const boom = (): never => {
+    throw new Error("a broken card");
+  };
+  const reads = { ...FAILED, parking: read([]) };
+  const mark = { kind: "parking", card: "parking", state: "neutral", at: { lat: 50, lon: 7 }, anchor: "ferries-r0", titleHtml: "Fähre Nord", word: "Fähren", family: "town_list", read: read([]) } as const;
+  const AT = { lat: 50, lon: 7 };
+  /** The page with the broken card on it, and what was logged of it. */
+  const broken = (own: Partial<PlaceCard>): { readonly html: string; readonly lines: readonly Record<string, unknown>[] } => {
+    const lines: Record<string, unknown>[] = [];
+    const back = setLogSink((l) => void lines.push(JSON.parse(l) as Record<string, unknown>));
+    try {
+      return { html: page({ ...reads, at: AT }, { ...FERRIES, ...own }), lines };
+    } finally {
+      back();
+    }
+  };
+  const others = (html: string): readonly string[] => all(html, "article.pcard").map((a) => a.attrs["id"]!).filter((id) => id !== "pcard-ferries");
+  const whole = page(reads, FERRIES);
+  it.each([
+    ["view", { view: boom }],
+    ["frame", { question: boom }],
+  ] as const)("in its %s: shows its error without age, question or mark, is logged by name, and every other card stands", (part, own) => {
+    const { html, lines } = broken({ ...own, map: { rank: 0, marks: () => [mark] } });
+    const card = cardOf(html, "ferries")!;
+    expect(text(first(card, ".pcard__lead")!)).toBe(BLOCKS_COPY.de.place.error);
+    for (const s of [".fresh", ".pcard__ask", ".pcard__foot", ".pcard__list"]) expect(first(card, s), s).toBeNull();
+    expect(html).not.toContain("ferries-r0");
+    expect(others(html)).toEqual(others(whole));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ level: 50, kind: "place_card_failed", key: `ferries/${part}`, err: { message: "a broken card" } });
+  });
+  it.each([
+    ["marks", { map: { rank: 0, marks: boom } }],
+    ["age", { fresh: boom }],
+    ["circle", { unringed: boom }],
+  ] as const)("in its %s: keeps its rows, goes without that part and is logged by name", (part, own) => {
+    const { html, lines } = broken(own);
+    const card = cardOf(html, "ferries")!;
+    expect(all(card, "ul.pcard__list li").map(text)).toEqual(["Fähre Nord", "Fähre Süd"]);
+    expect(first(card, ".fresh") === null).toBe(part === "age");
+    expect(text(first(card, ".pcard__at")!), "no circle is named that may not hold").toBe(part === "circle" ? "Musterstadt" : "Musterstadt · 5,0 km");
+    expect(others(html)).toEqual(others(whole));
+    expect(lines.map((l) => l["key"])).toEqual([`ferries/${part}`]);
+  });
+  it("a card that does not throw is not logged, and its marks stand on the map", () => {
+    const { html, lines } = broken({ map: { rank: 0, marks: () => [mark] } });
+    expect(html).toContain("ferries-r0");
+    expect(lines).toEqual([]);
+  });
+});
+
 describe("every registered card", () => {
   const cards = placeCards();
   it("has a name of its own, and its words in every language", () => {
@@ -80,9 +138,20 @@ describe("every registered card", () => {
       }
     }
   });
-  it("whose rows the map marks has a turn of its own there", () => {
-    const ranks = cards.flatMap((c) => c.map?.rank ?? []);
-    expect(new Set(ranks).size).toBe(ranks.length);
+  it("whose rows the map marks has a turn of its own there: what is on the roads first, then where to park, then the stops", () => {
+    const turns = cards.flatMap((c) => (c.map === undefined ? [] : [{ id: c.id, rank: c.map.rank }])).sort((a, b) => a.rank - b.rank);
+    expect(turns.map((x) => x.id)).toEqual(["roads", "motorways", "parking", "lorry", "charging", "stations"]);
+    expect(new Set(turns.map((x) => x.rank)).size).toBe(turns.length);
+  });
+  it.each([
+    ["the topic filter", PLACE_CARD_IDS, []],
+    // the fuel card's prices are its script's own; the speed card opens its rows by street instead
+    ["the pager", PLACE_PAGER_CARDS, ["fuel", "speed"]],
+    // the fuel card's prices are asked by its own script
+    ["the refresh in place", Object.keys(PLACE_REFRESH_SECONDS), ["fuel"]],
+    ["the usage events", CARD_EVENT_IDS, []],
+  ] as const)("is known to %s, or is named here as an exception", (_list, names: readonly string[], exceptions: readonly string[]) => {
+    expect(cards.map((c) => c.id).filter((id) => !names.includes(id))).toEqual(exceptions);
   });
   const EMPTY: PlaceCardReads = {
     ...FAILED, roads: read({ situations: [], lamp: "green", lampReasons: [] }), parking: read([]), lorry: read([]), charging: read([]), stops: read({ stops: [] }), neighbours: read([]), weather: read({ warnings: [] }), speed: read({ official: [], osm: [] }),

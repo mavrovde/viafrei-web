@@ -5,7 +5,8 @@
  * rows, its "none" sentence or its error, and the credits of what it shows. It prints no frame and knows no other card.
  * The set (`set.ts`) prints every card of the register (`register.ts`) with {@link cardHtml}: the head with its place,
  * radius and age, the question for an assistant, the sources, the folds. So a new card is one module and one line of
- * the register, beside its words in the language files.
+ * the register, beside its words in the language files; the places that still know cards by name are listed in
+ * `docs/development.md`, "A new card on a place's page".
  */
 import { esc, SECTION_ROWS } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
@@ -26,8 +27,9 @@ export type CardContext = PlaceCardsOptions & {
 
 /**
  * What a card shows. `rows`: entries, or blocks of its own; `none`: the read answered and holds nothing for the card, which
- * says so; `failed`: the API did not answer, or its answer does not hold. A failed card shows nothing of a source, so it
- * has no credit, and it asks no question.
+ * says so; `failed`: the API did not answer, or its answer does not hold. A failed card shows nothing of that read, so it
+ * has no credit for it, and it asks no question; the blocks of its other reads (on the roads and the stations card) stand
+ * after its sentence, each with its own credit.
  */
 export type CardView =
   | {

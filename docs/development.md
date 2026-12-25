@@ -61,9 +61,19 @@ a release; leave that file out of ordinary changes (see [RELEASING](RELEASING.md
 2. Put its title and its question into the language files (`place.title`, `place.ask.q`).
 3. Add it to `packages/web/src/features/place/register.ts`, where it stands on the page.
 
-The page, its frames, its jump links and its map take it from there. A read the page does not ask yet is added to
-`PlaceCardReads`. The topic filter (`lib/topic-filter.ts`), the pager (`lib/card-more.ts`) and the usage events
-(`analytics/events.ts`) still hold lists of card names of their own.
+The page, its frames, its jump links and its map take it from there. A card whose own code throws shows its error and is
+logged (`place_card_failed`); the others stand.
+
+These places in `packages/web/src/` still know the cards by name; `test/place-card-contract.test.ts` fails while a
+registered card is missing in one of them and is not named there as an exception:
+
+- `lib/topic-filter.ts`, `PLACE_CARD_IDS`: the boxes of the topic filter, in their order.
+- `lib/card-more.ts`, `PLACE_PAGER_CARDS`: the cards an address without a script opens further.
+- `lib/card-hooks.ts`, `PLACE_REFRESH_SECONDS`: the cards a reader refreshes in place, and how often they do it by themselves.
+- `analytics/events.ts`, `CARD_EVENT_IDS`: the names a usage event may carry.
+
+A read the page does not ask yet is added to `PlaceCardReads` and asked for in both ways the cards are read:
+`readPlaceCards` (one request per read) and `readPlaceCardsBundle` (all in one).
 
 ## Tests
 

@@ -7,6 +7,7 @@ import { hasRows } from "../../lib/card-rows.js";
 import { esc, foldSummaryHtml, liftCredits, PAGE_HEAD_COPY, unruledCredit } from "@viafrei/design";
 import type { ApiCache } from "../../api/cache.js";
 import { withDeadline } from "../../lib/fill.js";
+import { logLine } from "../../lib/log.js";
 import type { Lang } from "../../site/pages.js";
 import { motorwayPath } from "../../site/motorways.js";
 import { placePath } from "../../site/places.js";
@@ -19,7 +20,7 @@ import { readPlacePunctuality } from "../../blocks/place-punctuality.js";
 import { readTownSpeed } from "../../blocks/speed-town.js";
 import { t } from "../../i18n/index.js";
 import { nameHtml } from "../../shared/html.js";
-import { cardHtml, type CardContext, type PlaceCard } from "./card.js";
+import { cardHtml, failedView, type CardContext, type CardView, type PlaceCard } from "./card.js";
 import { placeCards } from "./register.js";
 import { blockReads, type PlaceCardReads, NEIGHBOURS_PATH, ZONE_PATH, zoneQuery, speedCellAt, readPlaceCards, firstReason, placeAmpelHtml, rowsCountOf, placeFirstHtml, stationLinksOf, type PlaceChargingFilter, placeChargingReads, placeChargingFilter, type OwnSite, zoneHtml, quietHtml, type CardJump } from "../../blocks/place-cards.js";
 
@@ -126,6 +127,34 @@ export function outsideHtml(lang: Lang, o: PlaceOutside): string {
   return `<div class="place__outside">${lead}<p class="place__outside-cross">${esc(t(lang, "place.outsideCrossings"))}</p><ul class="place__outside-list">${items}</ul>${foot}</div>`;
 }
 
+/** What a card makes, or `otherwise` where it throws: logged with the card's name, and the other cards stand. */
+function madeBy<T>(card: PlaceCard, part: "view" | "marks" | "age" | "circle" | "frame", make: () => T, otherwise: T): T {
+  try {
+    return make();
+  } catch (err) {
+    logLine(50, { kind: "place_card_failed", key: `${card.id}/${part}`, err }, `the ${part} of a place's card threw; the other cards stand`);
+    return otherwise;
+  }
+}
+
+/**
+ * A card written: its view and its markup. `threw`: its view or its frame failed, so it shows its error, and no age and
+ * no mark of rows it does not show.
+ */
+type WrittenCard = { readonly view: CardView; readonly html: string; readonly threw: boolean };
+/** A card of the page; null: the page has no such card now. */
+function writtenCard(lang: Lang, card: PlaceCard, reads: PlaceCardReads, context: CardContext, chipHref: string | null): WrittenCard | null {
+  const chip = (ringed: boolean): string => placeChipHtml(lang, card, context.label, chipHref, ringed);
+  const failed = failedView(lang);
+  const view = madeBy(card, "view", () => card.view(reads, context), failed);
+  if (view === null) return null;
+  const threw: WrittenCard = { view: failed, html: cardHtml(lang, card, failed, chip(true), null), threw: true };
+  if (view === failed) return threw;
+  const ringed = madeBy(card, "circle", () => card.unringed?.(reads, context) !== true, false);
+  const age = madeBy(card, "age", () => card.fresh?.(reads, context) ?? "", "");
+  return madeBy<WrittenCard>(card, "frame", () => ({ view, html: cardHtml(lang, card, view, chip(ringed) + age, context.label), threw: false }), threw);
+}
+
 /**
  * The whole set in the digest's root (`<section class="place" id="place-cards">`, the shape the place page and the
  * around block of an object page embed): the heading, the Ampel, then each card of the register, in its order.
@@ -140,16 +169,18 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const chipHref = o.slug !== null ? "#place" : o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
   // 0.11.7 paged a Gemeinde's own cards, first rows open (#1176); a point's cards stood whole (`cardList`)
   const context: CardContext = { ...o, lang, fold: o.slug !== null };
-  const marks = register.flatMap((card) => card.map ?? []).sort((a, b) => a.rank - b.rank).flatMap((m) => m.marks(reads, context));
+  const written = register.map((card) => ({ card, made: writtenCard(lang, card, reads, context, chipHref) }));
+  const marks = written
+    .flatMap(({ card, made }) => (card.map === undefined || made?.threw === true ? [] : [{ card, map: card.map }]))
+    .sort((a, b) => a.map.rank - b.map.rank)
+    .flatMap(({ card, map }) => madeBy(card, "marks", () => map.marks(reads, context), []));
   const ampel = placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now, reads.at ?? null, marks);
   const open = o.open ?? CARDS_OPEN;
   const reason = firstReason(lang, reads.roads, reads.weather, o.now);
   const jumps: CardJump[] = [];
-  const cards = register.flatMap((card) => {
-    const view = card.view(reads, context);
-    if (view === null) return [];
-    const chip = placeChipHtml(lang, card, o.label, chipHref, card.unringed?.(reads, context) !== true);
-    const html = cardHtml(lang, card, view, chip + (card.fresh?.(reads, context) ?? ""), o.label);
+  const cards = written.flatMap(({ card, made }) => {
+    if (made === null) return [];
+    const { view, html } = made;
     const count = card.uncounted === true ? null : rowsCountOf(html);
     jumps.push({ id: card.id, title: card.title(lang), count });
     if (jumps.length <= open) return [{ card, html }];

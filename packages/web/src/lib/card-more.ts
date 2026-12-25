@@ -51,7 +51,7 @@ export const CARD_MORE_HEADERS: Readonly<Record<string, string>> = {
  * The place cards (the digest's `PLACE_CARD_IDS`): the no-script `?<card>=N` of a place page opens one of them, and
  * nothing else on that page is read as a pager parameter. The fuel card is not one (#1065).
  */
-const PLACE_PAGER_CARDS = ["stations", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts"] as const;
+export const PLACE_PAGER_CARDS = ["stations", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts"] as const;
 
 /** #938 E1: the `card` word of a stop's departures step on `/fragment/more`. */
 const DEPARTURES_CARD = "departures";
