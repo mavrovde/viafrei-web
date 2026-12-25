@@ -25,6 +25,7 @@
  * `CLARITY_PROJECT_ID` by `clarityConfigOf` at boot, which refuses a value
  * that is not a Clarity id instead of serving pages that report to nothing.
  */
+import type { Env } from "../lib/process-env.js";
 
 /** A Clarity project id: lower-case letters and digits, 8 to 12 of them (ten today). Anything else is not one. */
 export const CLARITY_ID = /^[a-z0-9]{8,12}$/;
@@ -47,7 +48,7 @@ export function clarityIdOf(raw: string | undefined): string | undefined {
  *
  * Returns the id to use, or undefined for off.
  */
-export function clarityConfigOf(env: Readonly<Record<string, string | undefined>>): string | undefined {
+export function clarityConfigOf(env: Env): string | undefined {
   const raw = (env["CLARITY_PROJECT_ID"] ?? "").trim();
   const sw = (env["CLARITY_ENABLED"] ?? "").trim().toLowerCase();
   let enabled: boolean;
@@ -79,7 +80,7 @@ export type ClarityApi = {
  * carries either with a value starts no Clarity at all; both searches are full page loads, so the next page is
  * judged afresh. An address that cannot be read is treated as carrying one.
  */
-export const FREE_TEXT_PARAMS = ["find", "q"] as const;
+const FREE_TEXT_PARAMS = ["find", "q"] as const;
 
 export function carriesFreeText(href: string): boolean {
   let u: URL;

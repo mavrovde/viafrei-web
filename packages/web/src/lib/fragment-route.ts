@@ -12,7 +12,7 @@
 import { isLang, t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { placeFill } from "./fill.js";
-import { askRefresh, fillCounter, FUEL_FILL_HEAD_STEPS, FUEL_FILL_POLLS_SEEN, FUEL_FILL_RETRY_MS, FUEL_REFRESH_BG_MS, fillOf, fragmentAsks, type PostLike, type RefreshTarget } from "./fuel-refresh.js";
+import { askRefresh, fillCounter, FUEL_FILL_HEAD_STEPS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, fillOf, fragmentAsks, type PostLike, type RefreshTarget } from "./fuel-refresh.js";
 import { FUEL_PRIVATE_HEADERS } from "./fuel-fragment.js";
 import { farPlaceHtml } from "./place.js";
 import { placeAnswerFromApi } from "./place-api.js";
@@ -58,22 +58,13 @@ const html = (body: string, extra: Record<string, string> = {}, base: Readonly<R
 const langOf = (b: Record<string, unknown>): Lang | null => (typeof b["lang"] === "string" && isLang(b["lang"]) ? b["lang"] : null);
 
 /** Where the fuel refresh is asked (viafrei-api, the old app's 2.6.60), and an injectable fetch for the tests. */
-export type RefreshOptions = {
+type RefreshOptions = {
   readonly refreshUrl?: RefreshTarget | undefined;
   readonly refreshFetch?: PostLike;
 };
 
 /** #1184: how long the placeholder of a refused fill waits before it asks again (the filler's own floor). */
 export const PLACE_BUSY_REFILL_MS = SETTINGS.placeBusyRefillMs;
-
-/**
- * #1198 review: a read that did not ARRIVE (the deadline, a refused connection, a 5xx other than the 503 refusal) is the
- * expensive case — a digest that is slow or away — so its placeholder backs off: 2 s on the first miss (the first ask of
- * an unread place answered the next time in 1.6 s on prod), doubling per miss, never beyond the filler's 30 s retry.
- */
-export function placeLateRefillMs(polls: number): number {
-  return Math.min(PLACE_BUSY_REFILL_MS * 2 ** Math.max(0, polls), FUEL_FILL_RETRY_MS);
-}
 
 /**
  * The island's place request. Since #564 it carries `how` — how the place was
@@ -152,7 +143,7 @@ export async function placeRoute(req: Request, o: RefreshOptions & { readonly ti
  * because the shell is what saw the failure. Kept identical to
  * `packages/digest` `PLACE_COPY[lang].fuel.refresh.unavailable` by a test.
  */
-export function fuelFailText(lang: Lang): string {
+function fuelFailText(lang: Lang): string {
   return t(lang, "place.fuelUnavailable");
 }
 

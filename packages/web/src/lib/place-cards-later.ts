@@ -53,13 +53,14 @@ import { withRefreshHooks } from "./card-hooks.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { gemeindeOfPoint } from "../blocks/place-fuel.js";
 import { placeCardFramesHtml, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads, type PointGemeinde } from "../blocks/place-cards.js";
+import { processEnv } from "./process-env.js";
 
 /** The fragment's path on this origin. */
 export const PLACE_CARDS_LATER_PATH = "/fragment/place-cards";
 
 /** The object pages whose around block can be read later, each with its own options of `placeCardsArea`. */
-export const CARDS_LATER_KINDS = ["charging", "fuel", "station", "exit"] as const;
-export type CardsLaterKind = (typeof CARDS_LATER_KINDS)[number];
+const CARDS_LATER_KINDS = ["charging", "fuel", "station", "exit"] as const;
+type CardsLaterKind = (typeof CARDS_LATER_KINDS)[number];
 
 /** What the fragment needs to render an object's area as its page did. */
 export type CardsLaterAsk = {
@@ -90,14 +91,14 @@ const POINT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;
  * signing key (`WEB_FRAGMENT_KEY`; the server does not start so, `requireFragmentKeys`) no query could be signed and
  * the fragment would refuse every frame, so the document reads its cards itself.
  */
-export const cardsLater = (): boolean => readSetting("placeCardsLater", process.env) === 1 && currentAgentClass() !== "search" && fragmentKeys() !== undefined;
+export const cardsLater = (): boolean => readSetting("placeCardsLater", processEnv()) === 1 && currentAgentClass() !== "search" && fragmentKeys() !== undefined;
 
 /** The signatures' scope: this fragment's, so no other fragment's signature opens it. */
 const SIGNED_SCOPE = "place-cards";
 /** The values a signature covers, as the query carries them (an absent one is empty), in this order. */
 const signedValues = (v: { readonly lang: string; readonly kind: string; readonly at: string; readonly label: string; readonly own?: string | undefined; readonly ev?: string | undefined }): readonly string[] => [v.lang, v.kind, v.at, v.label, v.own ?? "", v.ev ?? ""];
 /** What a test names instead of the process's keys and clock. */
-export type CardsLaterSigning = { readonly keys?: FragmentKeys | undefined; readonly nowMs?: number };
+type CardsLaterSigning = { readonly keys?: FragmentKeys | undefined; readonly nowMs?: number };
 
 /** The fragment's query for `a`. */
 export function cardsLaterQuery(a: CardsLaterAsk): string {
@@ -173,7 +174,7 @@ type RenderOptions = { readonly timeoutMs: number; readonly now?: () => Date };
  * Bounded: at most `WEB_PLACE_CARDS_LATER_FIRST_MAX` requests at once start so, each one more asks as a page's card does,
  * so a burst of them never stands before the crawled pages.
  */
-export async function cardsLaterRender(cache: ApiCache, a: CardsLaterAsk, o: RenderOptions): Promise<ObjectArea> {
+async function cardsLaterRender(cache: ApiCache, a: CardsLaterAsk, o: RenderOptions): Promise<ObjectArea> {
   if (asksFirst >= FIRST_MAX) return renderCards(cache, a, o, {});
   asksFirst++;
   try {

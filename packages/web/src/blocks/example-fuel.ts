@@ -36,7 +36,7 @@ export const EXAMPLE_FUEL_RADIUS_M = 10_000;
 export const EXAMPLE_FUEL_LIMIT = 10;
 export const EXAMPLE_FUEL_PATH = "/fragment/example-fuel";
 
-export type ExampleFuelGrade = "e5" | "e10" | "diesel";
+type ExampleFuelGrade = "e5" | "e10" | "diesel";
 /** Each example's question as a point and a grade: the town's centre the question names, the grade it asks for. */
 export const EXAMPLE_FUEL = {
   goerlitz: { at: "51.15270,14.98760", grade: "diesel" },
@@ -66,9 +66,9 @@ export async function readExampleFuel(cache: ApiCache, lang: Lang, key: ExampleF
 }
 
 /** The sentence the card says when it could not read the prices now: no figure, nothing stale. */
-export const exampleFuelError = (lang: Lang): string => `${ROOT}<p class="pcard__note">${esc(BLOCKS_COPY[lang].fuel.error)}</p></div>`;
+const exampleFuelError = (lang: Lang): string => `${ROOT}<p class="pcard__note">${esc(BLOCKS_COPY[lang].fuel.error)}</p></div>`;
 /** The sentence for a request that is not a person's view: nothing was read. */
-export const exampleFuelRefused = (lang: Lang): string => `${ROOT}<p class="pcard__note">${esc(BLOCKS_COPY[lang].fuel.viewOnly)}</p></div>`;
+const exampleFuelRefused = (lang: Lang): string => `${ROOT}<p class="pcard__note">${esc(BLOCKS_COPY[lang].fuel.viewOnly)}</p></div>`;
 
 type Pick = { readonly s: FuelStation; readonly eur: number; readonly reportedAt: string; readonly current: boolean };
 

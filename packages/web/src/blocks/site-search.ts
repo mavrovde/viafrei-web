@@ -50,7 +50,7 @@ import { PLACE_KEY_SCOPE, signedAsk } from "../lib/fragment-ask.js";
 
 /** The searched kinds, in the order a tie is broken by (`lib/site-search.ts` `SEARCHED_KINDS`). */
 export const API_SEARCH_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
-export type ApiSearchKind = (typeof API_SEARCH_KINDS)[number];
+type ApiSearchKind = (typeof API_SEARCH_KINDS)[number];
 
 export const MOTORWAYS_PATH = "/v1/motorways" as const;
 export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
@@ -65,7 +65,7 @@ export const SEARCH_SUGGEST_DEADLINE_MS = SETTINGS.searchSuggestDeadlineMs;
 export const SEARCH_RESULTS_DEADLINE_MS = SETTINGS.searchResultsDeadlineMs;
 /** The LCL's interchanges: an Autobahnkreuz or an Autobahndreieck; two of one name this close are one (the digest's `SAME_INTERCHANGE_M`). */
 const INTERCHANGE_KINDS: ReadonlySet<string> = new Set(["interchange", "triangle"]);
-export const SAME_INTERCHANGE_M = 3_000;
+const SAME_INTERCHANGE_M = 3_000;
 
 /** A search cache: its own heap, the held lists' rule and deadline (`fetchImpl` and `env` for a test's API). */
 export function createSearchApiCache(apiUrl: string, o: Pick<ApiCacheOptions, "fetchImpl" | "env" | "now" | "limiter"> = {}): ApiCache {
@@ -79,7 +79,7 @@ export function searchApiCache(apiUrl: string): ApiCache {
   return shared.cache;
 }
 
-export type SearchHit = {
+type SearchHit = {
   readonly kind: ApiSearchKind;
   readonly name: string;
   readonly where: readonly string[];
@@ -105,7 +105,7 @@ export type SearchHit = {
 export type ApiSearchAsk = { readonly full: false } | { readonly full: true; readonly kind: ApiSearchKind | null; readonly page: number };
 
 /** What the shell's `parseDigest` read from the digest's answer, written directly. */
-export type ApiSearchAnswer = {
+type ApiSearchAnswer = {
   readonly groups: readonly { readonly kind: ApiSearchKind; readonly best: number; readonly total: number; readonly items: string }[];
   readonly partial: readonly ApiSearchKind[];
   readonly credits: string;
@@ -240,7 +240,7 @@ export function motorwayHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHi
 }
 
 /** One junction of the held index: the LCL's name without its type word, its road, and for an interchange the roads it joins. */
-export type JunctionEntry = {
+type JunctionEntry = {
   readonly road: string;
   readonly number: string | null;
   readonly name: string;
@@ -421,14 +421,14 @@ export function poiHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
 }
 
 /** A typed postcode: its five digits alone, as the API's postcode read takes them (never a prefix, never paged). */
-export const POSTCODE_QUERY = /^\d{5}$/u;
+const POSTCODE_QUERY = /^\d{5}$/u;
 
 /**
  * The postcode a query names (`listPlaces`, kind postcode, at most one row): the digest's area "code town" (the code
  * alone when no town names it), the home at the postcode (`?at=plz:<code>`), ranked as an exact name. A row whose
  * `postcode` is not the five digits asked is not listed.
  */
-export function postcodeHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
+function postcodeHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
   const asked = q.text.trim();
   for (const p of arr(r.data)) {
     if (!isObj(p) || p["kind"] !== "postcode") continue;
@@ -608,7 +608,7 @@ const RANK = { address: 0, town: 1, exact: 2, prefix: 3, fuzzy: 4 } as const;
 export const DISTRICT_ASK_LIMIT = SETTINGS.searchDistrictAskLimit;
 
 /** Whether a query asks for city districts at all (the digest's `suggestDistricts`): three letters at least, not digits alone. */
-export function asksDistricts(q: SearchQuery): boolean {
+function asksDistricts(q: SearchQuery): boolean {
   const folded = searchKey(q.text);
   return folded.length >= 3 && !/^\d+$/u.test(folded);
 }
@@ -624,7 +624,7 @@ export function asksDistricts(q: SearchQuery): boolean {
  * The key is `PlaceItem.geonameId`, which the API gives every city district and only those: a locality without it is
  * no city district (an island, kind locality too) and is not one the district list offers.
  */
-export function districtHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
+function districtHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
   const out: { readonly hit: SearchHit; readonly population: number; readonly i: number }[] = [];
   for (const p of arr(r.data)) {
     if (!isObj(p) || p["kind"] !== "locality") continue;

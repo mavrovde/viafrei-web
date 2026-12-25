@@ -62,7 +62,7 @@ const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? 
  * (`getPlaceOverview`, around its Gemeinde's key), an `ags:` key by its Gemeinde (`getPlaceByAgs`, proposed: while the
  * API does not offer it, its 404 is no answer, never "no such place"). Any other key: undefined.
  */
-export async function nearWhereOf(cache: ApiCache, lang: Lang, key: string, o: { readonly timeoutMs?: number } = {}): Promise<WhereAnswer | undefined> {
+async function nearWhereOf(cache: ApiCache, lang: Lang, key: string, o: { readonly timeoutMs?: number } = {}): Promise<WhereAnswer | undefined> {
   const opts = { apiLang: apiLangOf(lang), visitor: true, ...o };
   const pt = /^pt:(-?\d{1,2}(?:\.\d{1,6})?),(-?\d{1,3}(?:\.\d{1,6})?)$/u.exec(key);
   if (pt !== null) {

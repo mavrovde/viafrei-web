@@ -50,7 +50,7 @@ export function expireClarityCookies(jar: { cookie: string }, hostname: string):
 }
 
 /** Expire every cookie whose name matches, on every domain it can carry; returns the names it expired. */
-export function expireCookies(jar: { cookie: string }, hostname: string, pattern: RegExp): string[] {
+function expireCookies(jar: { cookie: string }, hostname: string, pattern: RegExp): string[] {
   const names = [
     ...new Set(
       jar.cookie

@@ -9,7 +9,7 @@ import { foldTile, foldWhole, type PageHeadLang } from "@viafrei/design";
 import { hasRows } from "./card-rows.js";
 
 /** A panel of the band: its tile id and its fragment. */
-export type NowPanel = { readonly id: string; readonly html: string };
+type NowPanel = { readonly id: string; readonly html: string };
 
 /** Whether the band's `i`-th panel of a group folds: every panel after the first that lists no row (owner 2026-12-22, `hasRows`), the fuel tile never. */
 export const nowPanelFolds = (p: NowPanel, i: number): boolean => i > 0 && p.id !== "fuel" && !p.html.includes("credit--fuel") && !hasRows(p.html);

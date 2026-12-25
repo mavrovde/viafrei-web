@@ -32,7 +32,7 @@ import { appReference, type AppAny } from "../test/app-reference.js";
 const { ATTRIBUTION, conditionAsRegistered, creditParts, holdsNoData, licenceTextOf } = await appReference(import.meta.url, "@viafrei/ingest");
 
 /** The SEP-2127 MCP Server Card (#534), as the old server built it; carried forward unchanged since 2.6.60. */
-export type ServerCard = {
+type ServerCard = {
   readonly $schema: string;
   readonly name: string;
   readonly version: string;
@@ -44,7 +44,7 @@ export type ServerCard = {
   readonly _meta: Readonly<Record<string, unknown>>;
 };
 
-export type Catalogue = {
+type Catalogue = {
   readonly release: { readonly version: string; readonly date: string; readonly anchor: string };
   /** `description`: the first sentence of the tool's own description — the one line `/llms-full.txt` prints (#531). */
   readonly tools: readonly { readonly name: string; readonly title: string; readonly description: string }[];
@@ -75,7 +75,7 @@ export type Catalogue = {
  *     family"): the business page's gate (#1190) classes an API credit by it. A page whose rows differ in class, or a
  *     family the API states no such page for, is classed nowhere, so the gate refuses it.
  */
-export type Contract = {
+type Contract = {
   readonly tools: readonly { readonly name: string; readonly args: readonly ToolArg[]; readonly schema: Readonly<Record<string, unknown>> }[];
   readonly contractReleases: readonly { readonly version: string; readonly date: string; readonly tools: readonly string[] }[];
   readonly errors: { readonly rateLimited: number; readonly sessionNotFound: number };
@@ -83,31 +83,16 @@ export type Contract = {
   readonly licenceClassesBySourceUrl: Readonly<Record<string, LicenceClass>>;
 };
 
-export type ToolArg = { readonly name: string; readonly type: string; readonly required: boolean; readonly enum?: readonly string[] };
+type ToolArg = { readonly name: string; readonly type: string; readonly required: boolean; readonly enum?: readonly string[] };
 
 /** How many releases "What's new" lists (#992: "the last three releases that touched the tool contract"). */
-export const CONTRACT_RELEASES = 3;
-
-/** A tool's arguments as its input schema declares them, `language` left out. */
-export function argsOf(schema: { readonly properties?: unknown; readonly required?: unknown }): ToolArg[] {
-  const props = (typeof schema.properties === "object" && schema.properties !== null ? schema.properties : {}) as Record<string, Record<string, unknown>>;
-  const required = new Set(Array.isArray(schema.required) ? (schema.required as string[]) : []);
-  return Object.entries(props)
-    .filter(([name]) => name !== "language")
-    .map(([name, p]) => {
-      const items = (typeof p["items"] === "object" && p["items"] !== null ? p["items"] : {}) as Record<string, unknown>;
-      const type = typeof p["type"] === "string" ? (p["type"] === "array" && typeof items["type"] === "string" ? `${items["type"]}[]` : p["type"]) : Array.isArray(p["anyOf"]) ? "union" : "any";
-      const en = Array.isArray(p["enum"]) ? p["enum"] : Array.isArray(items["enum"]) ? items["enum"] : null;
-      const arg: ToolArg = { name, type, required: required.has(name) };
-      return en !== null && en.length <= 12 && en.every((v) => typeof v === "string") ? { ...arg, enum: en } : arg;
-    });
-}
+const CONTRACT_RELEASES = 3;
 
 /**
  * The newest CHANGELOG blocks that name a catalogue tool in backticks, at most `max` (#992). A block is
  * `## [X.Y.Z] — YYYY-MM-DD` up to the next `## [`; `[Unreleased]` is never a release.
  */
-export function contractReleasesOf(changelog: string, toolNames: readonly string[], max: number = CONTRACT_RELEASES): { version: string; date: string; tools: string[] }[] {
+function contractReleasesOf(changelog: string, toolNames: readonly string[], max: number = CONTRACT_RELEASES): { version: string; date: string; tools: string[] }[] {
   const out: { version: string; date: string; tools: string[] }[] = [];
   const heads = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\] — (\d{4}-\d{2}-\d{2})$/gm)];
   for (let i = 0; i < heads.length && out.length < max; i += 1) {

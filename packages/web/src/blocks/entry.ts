@@ -38,7 +38,7 @@ export type Situation = {
   readonly delayMin: number | null;
   /** The publisher's title, or ViaFrei's own word for the kind (`headlineBy`); empty when the licence allows neither. */
   readonly headline: string;
-  /** Who worded the headline: `publisher`, `viafrei` (one fixed table of the API's) or null for an empty one. Absent from an API before it: the publisher. */
+  /** Who worded the headline: `publisher`, `viafrei` (one fixed table of the API's) or null for an empty one. Absent: the publisher. */
   readonly headlineBy?: string | null;
   /** ViaFrei's own headline in the page's language, where the API's table holds it. */
   readonly headlineTranslation?: { readonly language: string; readonly text: string } | null;
@@ -95,7 +95,7 @@ export type Situation = {
 /** viafrei-api's `MessageTranslation`: a publisher's text in the page's language, `machine` when the engine made it. */
 export type MessageTranslation = { readonly language: string; readonly machine: boolean; readonly state: "done" | "pending" | "none"; readonly text: string | null };
 
-export type EntryInput = {
+type EntryInput = {
   readonly situation: Situation;
   /** The publishers' names of every source that carries it (the attribution titles). */
   readonly sources: readonly string[];
@@ -266,7 +266,7 @@ export function weekdayWhen(lang: Lang, d: Date, now: Date): string {
 }
 
 /** "in 3 hours", "in 6 days", "2 days ago": minutes under an hour and a half, hours under a day and a half, else days. */
-export function relativeHint(lang: Lang, d: Date, now: Date): string {
+function relativeHint(lang: Lang, d: Date, now: Date): string {
   const s = (d.getTime() - now.getTime()) / 1000;
   const f = relativeTimeFormat(TAGS[lang], { numeric: "auto" });
   if (Math.abs(s) < 90 * 60) return f.format(Math.round(s / 60), "minute");
@@ -506,7 +506,7 @@ export function wordingHtml(lang: Lang, s: Situation): string {
  * German", and "translation pending" while the API's translation is being made. Nothing on the German page or for a
  * translated text.
  */
-export function translationNoteHtml(lang: Lang, s: Pick<Situation, "translation" | "textLanguage">): string {
+function translationNoteHtml(lang: Lang, s: Pick<Situation, "translation" | "textLanguage">): string {
   if (showsOriginal(lang) || s.textLanguage === lang || (s.translation !== "pending" && s.translation !== "none")) return "";
   const c = BLOCKS_COPY[lang].entries;
   return ` <small class="entry__lang">${esc(c.germanOnlyText)}${s.translation === "pending" ? ` · ${esc(c.translationPending)}` : ""}</small>`;

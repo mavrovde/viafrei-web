@@ -108,7 +108,7 @@ type Warning = { /** What it warns of, by the answer's code or the DWD's event n
 type RoadWeather = { readonly name: string; readonly location?: { readonly lat?: unknown; readonly lon?: unknown } | null; readonly segmentType: number | null; readonly junction: { readonly name: string } | null; readonly hours: readonly { readonly validAt: string; readonly runAt: string; readonly surfaceTempC: number | null; readonly airTempC: number | null; readonly roadCondition: number | null }[] };
 
 /** The API's answer for a motorway or exit page: the fragment, or why there is none. */
-export type MotorwayApiAnswer =
+type MotorwayApiAnswer =
   /** `exit`: an exit page's junction, its name and point (the place cards around it are read there). */
   | {
       readonly kind: "page";
@@ -507,7 +507,7 @@ type GapEnd = { readonly exitId: string; readonly name: string };
 
 const RELATED_KINDS: readonly string[] = ["spur", "joins", "bridge", "bridged"];
 
-/** The answer's related motorways (`meta.related`); none when the answer carries none (an API before Release B). */
+/** The answer's related motorways (`meta.related`); none when the answer carries none. */
 export function relatedOf(r: BlockRead): readonly Related[] {
   return (r.meta.related ?? []).filter(isObj).flatMap((x): Related[] => {
     if (typeof x["kind"] !== "string" || !RELATED_KINDS.includes(x["kind"]) || typeof x["road"] !== "string" || typeof x["exitId"] !== "string") return [];
@@ -815,7 +815,7 @@ function landsOf(lang: Lang, junctions: readonly Junction[]): string[] {
  * the layers the address chose (`f=1`), the cards of the others left out; null for every layer.
  */
 /** The options of a motorway page's read (`fetchMotorwayPageFromApi`, `fetchMotorwayPageStreamed`). */
-export type MotorwayPageOptions = {
+type MotorwayPageOptions = {
   readonly timeoutMs?: number;
   /** The request's deadline (epoch ms, `locals.budgetEndsAt`): the conditions' later pages get what is left of it. */
   readonly endsAt?: number;
@@ -872,7 +872,7 @@ export async function fetchMotorwayPageFromApi(
  * ways and catalogue entry): `head` is the page written from them alone, `page` the whole page once the card reads
  * (started beside them) answered. The head's root attributes and lead are the whole page's (`renderMotorwayPage`).
  */
-export type MotorwayStream = { readonly kind: "stream"; readonly head: Extract<MotorwayApiAnswer, { kind: "page" }>; readonly page: Promise<Extract<MotorwayApiAnswer, { kind: "page" }>> };
+type MotorwayStream = { readonly kind: "stream"; readonly head: Extract<MotorwayApiAnswer, { kind: "page" }>; readonly page: Promise<Extract<MotorwayApiAnswer, { kind: "page" }>> };
 
 export async function fetchMotorwayPageStreamed(
   lang: Lang,
@@ -1291,13 +1291,13 @@ const LAYER_OF_CARD = { live: "events", crossings: "events", messages: "events",
  * the junctions unread (the list's error line) or a junction the list does not name, the name stands as text, never a
  * link to nothing.
  */
-export function unlinkAbsentJunctions(html: string): string {
+function unlinkAbsentJunctions(html: string): string {
   const ids = new Set([...html.matchAll(/\sid="(mw-j-[^"]+)"/gu)].map((m) => m[1]));
   return html.replace(/<a(?: class="mw-in")? href="#(mw-j-[^"]+)">(.*?)<\/a>/gsu, (all, id: string, inner: string) => (ids.has(id) ? all : inner));
 }
 
 /** What a motorway page is written for beside its road, its reads and its segment. */
-export type MotorwayPageView = {
+type MotorwayPageView = {
   /** What the API's exit catalogue says of an exit page (`EXIT_ROBOTS`). */
   readonly verdict: ExitVerdict;
   /** The search box's words. */

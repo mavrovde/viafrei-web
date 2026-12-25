@@ -23,12 +23,12 @@ import { SETTINGS } from "./settings.js";
 
 export const STAR_STORE = "viafrei.star";
 export const STAR_MAX_PAGES = SETTINGS.starMaxPages;
-export const STAR_MAX_ITEMS = 8;
-export const COMMUTE_ROUTE = "/fragment/commute";
+const STAR_MAX_ITEMS = 8;
+const COMMUTE_ROUTE = "/fragment/commute";
 export const SW_PATH = "/sw.js";
 
-export type StarItem = { readonly k: string; readonly l: number | null; readonly n: string };
-export type SinceMarks = { readonly fresh: readonly string[]; readonly longer: readonly string[]; readonly gone: readonly string[] };
+type StarItem = { readonly k: string; readonly l: number | null; readonly n: string };
+type SinceMarks = { readonly fresh: readonly string[]; readonly longer: readonly string[]; readonly gone: readonly string[] };
 
 /**
  * The marks of a visit, a pure function (embedded in the page script as text and tested here): `prev` the kept items,
@@ -47,8 +47,6 @@ export function sinceMarks(prev: readonly StarItem[], now: readonly StarItem[]):
   const gone = prev.filter((x) => !is.has(x.k)).map((x) => x.n);
   return { fresh, longer, gone };
 }
-
-export type StarWords = { readonly add: string; readonly remove: string; readonly neu: string; readonly gone: string; readonly longer: string; readonly install: string };
 
 /** The page script: the star, the marks, the service worker once starred, the install prompt from the second visit. */
 export function starScript(): string {

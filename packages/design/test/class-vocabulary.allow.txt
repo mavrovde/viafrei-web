@@ -408,7 +408,6 @@ stpage-list
 stpage-list--cols
 stpage-search
 stpage__card
-stpage__head
 stpage__intro
 stpage__lead
 stpage__name

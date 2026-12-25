@@ -1,5 +1,5 @@
 /** `--shard k/n` of a script that takes a list of pages: shard k holds the places p of the list with p mod n = k - 1. */
-export type Shard = { readonly index: number; readonly count: number };
+type Shard = { readonly index: number; readonly count: number };
 
 /** The shard named on the command line, the whole list without one; a `--shard` that is not k/n with 1 ≤ k ≤ n throws. */
 export function shardArg(argv: readonly string[]): Shard {

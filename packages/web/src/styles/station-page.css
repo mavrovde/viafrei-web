@@ -5,7 +5,6 @@
  * scoped under the `stpage` blocks, so none reaches the punctuality tile's `.station` (site.css).
  */
 .stpage { display: grid; gap: var(--s-3); }
-.stpage__head p { margin: 0 0 var(--s-1); }
 .stpage__kicker, .stpage__label, .stpage__stand, .stpage__note { color: var(--fg-muted); font-size: var(--fs-0); }
 .stpage__jump ul { list-style: none; padding: 0; margin: var(--s-2) 0 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
 .stpage__jump a { display: inline-block; min-height: var(--target); line-height: var(--target); }
@@ -64,8 +63,7 @@
 /* #1092: every travel mode has one look on every board (the word or the line name says it; the frame only groups) */
 .stlive__board del { color: var(--fg-muted); }
 .stlive__board ins { text-decoration: none; }
-.stlive__out, .stlive__moved { font-weight: var(--weight-strong); }
-.stlive__unknown { color: var(--fg-muted); }
+.stlive__out { font-weight: var(--weight-strong); }
 /* #1083: the board as the display on the platform — navy, white text, amber delays, the track in a white square; the
    same in both themes (tokens.css --board-*). Our own navy and no operator's mark: no brand on the board. */
 .stlive__display { background: var(--board-bg); color: var(--board-fg); border-radius: 6px; padding: var(--s-1) var(--s-2) var(--s-2); }
@@ -81,13 +79,12 @@
 .stlive__display .pcard__board, .stlive__display .pcard__in, .stlive__display ins { color: var(--board-fg); }
 /* #1147: the replacement-bus badge on the display takes the display's ink — the card's ink on the board's navy was 1.05:1 (axe) */
 .stlive__display .pcard__sev { color: var(--board-fg); border-color: var(--board-fg); }
-.stlive__display .pcard__clock, .stlive__display del, .stlive__display .stlive__unknown { color: var(--board-muted); }
-.stlive__display .pcard__state--late.pcard__state--strong, .stlive__display .pcard__state--cancelled, .stlive__display .stlive__moved { color: var(--board-amber); }
+.stlive__display .pcard__clock, .stlive__display del { color: var(--board-muted); }
+.stlive__display .pcard__state--late.pcard__state--strong, .stlive__display .pcard__state--cancelled { color: var(--board-amber); }
 .stlive__display .pcard__state--timetable, .stlive__display .pcard__state--noforecast { color: var(--board-muted); }
 .stlive__display .pcard__dep--cancelled td { color: var(--board-muted); }
 .stlive__display .pcard__dep--cancelled .pcard__state { color: var(--board-amber); }
 .stlive__gleis { display: inline-block; min-width: 1.6em; padding: 0 var(--s-1); text-align: center; background: var(--board-gleis-bg); color: var(--board-gleis-ink); border-radius: 3px; font-weight: var(--weight-strong); }
-.stlive__access a { display: inline-block; min-height: var(--target); line-height: var(--target); }
 .stlive__lift--inactive { font-weight: var(--weight-strong); }
 /* owner 2026-10-26: the interchange's U-Bahn, tram and bus lines, one line under the chips */
 .stlive__lines { margin: 0; }
@@ -99,11 +96,6 @@
 .stlive__subhead { font-size: inherit; font-weight: var(--weight-strong); margin: var(--s-1) 0; }
 /* owner 2026-10-27: each block's freshness sign (freshness.css) on its own line under the title, as on the motorway cards */
 .pcard__head > .fresh { flex-basis: 100%; order: 3; }
-.stlive__fresh { margin: var(--s-2) 0 0; }
-/* #1109: the sources folded under the answer — a native <details>, small and muted*/
-.fresh__more { font-size: var(--fs-0); color: var(--fg-muted); }
-.fresh__more > summary { cursor: pointer; }
-.fresh__list { margin: var(--s-1) 0 0; }
 /* owner 2026-11-02 hotfix: the board carries the card's .pcard__board class (its cells keep one line, so no column
    collapses to a letter a line); site.css's `.pcard__board del/ins` is parsed after this sheet, so the display's
    planned and expected times are scoped one class higher here or they would be the card's dark ink on the navy. */

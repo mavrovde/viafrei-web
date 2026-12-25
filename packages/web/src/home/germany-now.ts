@@ -19,7 +19,7 @@ import { noteUsed } from "../site/source-used.js";
 
 export const NOW_PATH = "/v1/germany/now";
 
-export const OUTCOMES = ["ok", "empty", "unavailable", "timeout", "withheld"] as const;
+const OUTCOMES = ["ok", "empty", "unavailable", "timeout", "withheld"] as const;
 export type Outcome = (typeof OUTCOMES)[number];
 
 export type NowSeen = { readonly at: string | null; readonly ageS: number | null; readonly staleAfterS: number; readonly stale: boolean };
@@ -49,9 +49,6 @@ export type PartBase = {
 };
 export type Part<F> = PartBase & { readonly figures?: F };
 
-/** National fuel, withheld for good (data-steward's Tankerkoenig ruling, viafrei-api#345): never asked, always this part. */
-export const FUEL_WITHHELD: PartBase = Object.freeze({ outcome: "withheld", cadenceSeconds: 0, seen: Object.freeze({ at: null, ageS: null, staleAfterS: 0, stale: false }), sources: [], missingSources: [] });
-
 export type NowPlace = {
   readonly kind: "section" | "note" | "junction" | "none";
   readonly text: string | null;
@@ -78,7 +75,7 @@ export type NowReport = {
   readonly alsoSourceFamilies: readonly string[];
   readonly location: { readonly lat: number; readonly lon: number } | null;
 };
-export type NowCount = { readonly key: string; readonly n: number };
+type NowCount = { readonly key: string; readonly n: number };
 export type NowSourceCount = { readonly sourceFamily: string; readonly sites: number; readonly units: number | null; readonly seen: NowSeen; readonly statusOnly: boolean };
 export type NowLifts = {
   readonly total: number;
@@ -102,7 +99,7 @@ export type NowArea = {
   /** A city's place page slug. */
   readonly slug?: string | null;
 };
-export type NowPunctuality = {
+type NowPunctuality = {
   readonly windowMinutes: number;
   readonly reporting: number;
   readonly trips: number | null;
@@ -139,7 +136,7 @@ export type NowJam = {
   readonly sourceFamily: string;
   readonly alsoSourceFamilies: readonly string[];
 };
-export type NowJams = {
+type NowJams = {
   readonly current: boolean;
   readonly radiusKm: number;
   readonly rvwd: boolean;
@@ -177,9 +174,9 @@ export type Attribution = {
   readonly sourceUrl: string | null;
 };
 /** One family's entry of meta.freshness: its data instant (null when unknown), and whether the API calls it stale by the family's own cadence (absent when it does not say); when its source was last asked and found current, where the answer says it. */
-export type FreshnessEntry = { readonly family: string; readonly dataAsOf: string | null; /** The data's age in whole seconds when the API read it. */ readonly ageS?: number; readonly stale?: boolean; readonly lastCheckedAt?: string | null };
+type FreshnessEntry = { readonly family: string; readonly dataAsOf: string | null; /** The data's age in whole seconds when the API read it. */ readonly ageS?: number; readonly stale?: boolean; readonly lastCheckedAt?: string | null };
 /** One entry of meta.statements: what a source says of its own data, and the language the text is in. */
-export type SourceStatement = { readonly family: string; readonly text: string; readonly textLanguage: string };
+type SourceStatement = { readonly family: string; readonly text: string; readonly textLanguage: string };
 export type NowMeta = {
   readonly requestId: string;
   readonly generatedAt: string;

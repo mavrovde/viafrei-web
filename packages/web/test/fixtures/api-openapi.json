@@ -467,6 +467,11 @@
               "null"
             ]
           },
+          "lastReadAt": {
+            "description": "When its source was last read successfully with the entry in the list, also when it answered that nothing had changed; not a date the publisher gives (providerUpdatedAt is that one).",
+            "format": "date-time",
+            "type": "string"
+          },
           "location": {
             "$ref": "#/components/schemas/Position",
             "description": "The point of the feature nearest the motorway's line."
@@ -478,8 +483,16 @@
               "null"
             ]
           },
+          "providerUpdatedAt": {
+            "description": "The publisher's own date of the entry, or of the list it stands in; null when the source states none. A day stated without a time is the midnight in Berlin that begins it (2024-04-28T22:00:00Z is 29 April 2024): show the day in Berlin time.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "publishedSeenAt": {
-            "description": "When the source last published it.",
+            "description": "When the entry was last taken from its source, not a date of the publisher in spite of the name: it stands still while the source answers that nothing has changed. Read lastReadAt.",
             "format": "date-time",
             "type": "string"
           },
@@ -512,6 +525,8 @@
           "location",
           "distanceM",
           "publishedSeenAt",
+          "lastReadAt",
+          "providerUpdatedAt",
           "junction"
         ],
         "type": "object"
@@ -637,6 +652,10 @@
               "string",
               "null"
             ]
+          },
+          "viaTranslation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "via in the language asked (lang), as placeTranslation; absent when it holds names alone, lang is German or not asked, or the source may not be translated: show it as published."
           }
         },
         "required": [
@@ -2455,7 +2474,7 @@
                 ]
               },
               "kind": {
-                "description": "What it is. Open enumeration; treat an unknown value as other.",
+                "description": "What it is. recommendation: a strategy a traffic centre has switched, its recommendation of a route; it restricts nobody, gives the lamp no signal and is counted as no restriction. Open enumeration; treat an unknown value as other.",
                 "enum": [
                   "closure",
                   "roadworks",
@@ -2464,6 +2483,7 @@
                   "hazard",
                   "restriction",
                   "weather",
+                  "recommendation",
                   "other"
                 ],
                 "type": "string"
@@ -2752,6 +2772,10 @@
               "wordsPhase": {
                 "$ref": "#/components/schemas/WordsPhase",
                 "description": "The phase of the works description is of, when the publisher tells the works in phases with their own times: its start and end, and whether it is in force. Absent when description is of the whole works: then validity's from and until are its times."
+              },
+              "workFacts": {
+                "$ref": "#/components/schemas/WorkFacts",
+                "description": "What a city's or a Land's own roadwork states of the road beside its length (lengthM) and lanes, as its publisher gives it. Present on the conditions near a position, where these works are answered; absent when none of it is published."
               },
               "works": {
                 "description": "Who a city roadwork is done for or by, as its publisher names them: public bodies and companies alone, from a reviewed list. A name not on the list is left out and not marked, so an absent field does not say the publisher names nobody. Present on the conditions near a position.",
@@ -3912,6 +3936,121 @@
         ],
         "type": "object"
       },
+      "ChargeAmount": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "As published, never converted, up to six decimals.",
+            "examples": [
+              0.1
+            ],
+            "format": "double",
+            "type": "number"
+          },
+          "currency": {
+            "description": "ISO 4217.",
+            "examples": [
+              "EUR"
+            ],
+            "type": "string"
+          },
+          "tax": {
+            "description": "Whether the operator says that the amount includes VAT.",
+            "enum": [
+              "included",
+              "excluded",
+              "not_stated"
+            ],
+            "type": "string"
+          },
+          "taxRate": {
+            "description": "The published VAT rate in percent.",
+            "examples": [
+              19
+            ],
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "tax",
+          "taxRate"
+        ],
+        "type": "object"
+      },
+      "ChargeFeeHours": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "description": "The days of the week; empty: every day. Open enumeration.",
+            "items": {
+              "enum": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "from": {
+            "examples": [
+              "09:00"
+            ],
+            "type": "string"
+          },
+          "to": {
+            "description": "At or before from: on the next day.",
+            "examples": [
+              "22:00"
+            ],
+            "type": "string"
+          },
+          "zone": {
+            "description": "The clock from and to are written in: Berlin time, or UTC where the operator marks them so; they are never converted.",
+            "enum": [
+              "local",
+              "utc"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "days",
+          "zone"
+        ],
+        "type": "object"
+      },
+      "ChargeFeeText": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "examples": [
+              "de"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "text"
+        ],
+        "type": "object"
+      },
       "ChargePoint": {
         "additionalProperties": false,
         "properties": {
@@ -3986,6 +4125,191 @@
               "null"
             ]
           },
+          "prices": {
+            "additionalProperties": false,
+            "description": "Every price the operator publishes for the point; null when it publishes none.",
+            "properties": {
+              "perKwh": {
+                "additionalProperties": false,
+                "description": "Per kWh charged.",
+                "properties": {
+                  "amount": {
+                    "description": "As published, never converted, up to six decimals.",
+                    "examples": [
+                      0.1
+                    ],
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "currency": {
+                    "description": "ISO 4217.",
+                    "examples": [
+                      "EUR"
+                    ],
+                    "type": "string"
+                  },
+                  "tax": {
+                    "description": "Whether the operator says that the amount includes VAT.",
+                    "enum": [
+                      "included",
+                      "excluded",
+                      "not_stated"
+                    ],
+                    "type": "string"
+                  },
+                  "taxRate": {
+                    "description": "The published VAT rate in percent.",
+                    "examples": [
+                      19
+                    ],
+                    "format": "double",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "amount",
+                  "currency",
+                  "tax",
+                  "taxRate"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "perMinute": {
+                "additionalProperties": false,
+                "description": "Per minute, from the first.",
+                "properties": {
+                  "amount": {
+                    "description": "As published, never converted, up to six decimals.",
+                    "examples": [
+                      0.1
+                    ],
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "currency": {
+                    "description": "ISO 4217.",
+                    "examples": [
+                      "EUR"
+                    ],
+                    "type": "string"
+                  },
+                  "tax": {
+                    "description": "Whether the operator says that the amount includes VAT.",
+                    "enum": [
+                      "included",
+                      "excluded",
+                      "not_stated"
+                    ],
+                    "type": "string"
+                  },
+                  "taxRate": {
+                    "description": "The published VAT rate in percent.",
+                    "examples": [
+                      19
+                    ],
+                    "format": "double",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "amount",
+                  "currency",
+                  "tax",
+                  "taxRate"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "perSession": {
+                "additionalProperties": false,
+                "description": "Once a charging session (a start fee).",
+                "properties": {
+                  "amount": {
+                    "description": "As published, never converted, up to six decimals.",
+                    "examples": [
+                      0.1
+                    ],
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "currency": {
+                    "description": "ISO 4217.",
+                    "examples": [
+                      "EUR"
+                    ],
+                    "type": "string"
+                  },
+                  "tax": {
+                    "description": "Whether the operator says that the amount includes VAT.",
+                    "enum": [
+                      "included",
+                      "excluded",
+                      "not_stated"
+                    ],
+                    "type": "string"
+                  },
+                  "taxRate": {
+                    "description": "The published VAT rate in percent.",
+                    "examples": [
+                      19
+                    ],
+                    "format": "double",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "amount",
+                  "currency",
+                  "tax",
+                  "taxRate"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "timeFees": {
+                "description": "Fees above zero for the time the point is taken, such as a blocking or a parking fee. Empty: none, or one we could not read: see furtherFee.",
+                "items": {
+                  "$ref": "#/components/schemas/ChargeTimeFee"
+                },
+                "type": "array"
+              },
+              "updatedAt": {
+                "description": "When the operator last changed the prices, as it states (UTC); null when it does not.",
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "perKwh",
+              "perMinute",
+              "perSession",
+              "timeFees",
+              "updatedAt"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "terms": {
             "$ref": "#/components/schemas/ChargeTerms",
             "description": "The point's terms of use as its register states them (the terms the conditions filter keeps by): true or false as stated, null when not stated."
@@ -3998,7 +4322,8 @@
           "availability",
           "connectors",
           "terms",
-          "furtherFee"
+          "furtherFee",
+          "prices"
         ],
         "type": "object"
       },
@@ -4039,6 +4364,97 @@
           "card",
           "free",
           "public"
+        ],
+        "type": "object"
+      },
+      "ChargeTimeFee": {
+        "additionalProperties": false,
+        "properties": {
+          "capAmount": {
+            "description": "The most the fee can come to, in the currency and with the tax of perMinute; null when no such limit is published.",
+            "examples": [
+              12
+            ],
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "countsFrom": {
+            "description": "What the minutes count from, only as the operator's own sentence says it. not_stated: it does not say; never take it for the start of charging.",
+            "enum": [
+              "end_of_charging",
+              "start_of_charging",
+              "not_stated"
+            ],
+            "type": "string"
+          },
+          "fromMinute": {
+            "description": "The minute the fee starts at; what it is counted from is countsFrom.",
+            "examples": [
+              240
+            ],
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hours": {
+            "description": "The times of day it applies in; empty: all day, every day.",
+            "items": {
+              "$ref": "#/components/schemas/ChargeFeeHours"
+            },
+            "type": "array"
+          },
+          "perMinute": {
+            "$ref": "#/components/schemas/ChargeAmount"
+          },
+          "textTranslation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "The German sentence in the language asked (lang), as descriptionTranslation: done, pending or none; absent when lang is German or not asked, the operator writes that language itself, or the source may not be translated."
+          },
+          "texts": {
+            "description": "The operator's own sentence about the fee, verbatim, in each language it writes.",
+            "items": {
+              "$ref": "#/components/schemas/ChargeFeeText"
+            },
+            "type": "array"
+          },
+          "toMinute": {
+            "description": "The minute the fee ends at.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "validFrom": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "validUntil": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "perMinute",
+          "capAmount",
+          "fromMinute",
+          "toMinute",
+          "countsFrom",
+          "hours",
+          "validFrom",
+          "validUntil",
+          "texts"
         ],
         "type": "object"
       },
@@ -4376,6 +4792,10 @@
             },
             "type": "array"
           },
+          "feesDiffer": {
+            "description": "The fees beside the price per kWh differ between the place's points: say so.",
+            "type": "boolean"
+          },
           "fromRegister": {
             "description": "A Bundesnetzagentur register row is among the records.",
             "type": "boolean"
@@ -4421,6 +4841,195 @@
               "object",
               "null"
             ]
+          },
+          "priceWithFees": {
+            "additionalProperties": false,
+            "description": "All prices of one point: the one with the lowest price per kWh, at one price one with a further fee; where no point has a price per kWh, the first that publishes any. Show its fees beside its price: prices of different points never belong together. null: no point publishes a price.",
+            "properties": {
+              "perKwh": {
+                "additionalProperties": false,
+                "description": "Per kWh charged.",
+                "properties": {
+                  "amount": {
+                    "description": "As published, never converted, up to six decimals.",
+                    "examples": [
+                      0.1
+                    ],
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "currency": {
+                    "description": "ISO 4217.",
+                    "examples": [
+                      "EUR"
+                    ],
+                    "type": "string"
+                  },
+                  "tax": {
+                    "description": "Whether the operator says that the amount includes VAT.",
+                    "enum": [
+                      "included",
+                      "excluded",
+                      "not_stated"
+                    ],
+                    "type": "string"
+                  },
+                  "taxRate": {
+                    "description": "The published VAT rate in percent.",
+                    "examples": [
+                      19
+                    ],
+                    "format": "double",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "amount",
+                  "currency",
+                  "tax",
+                  "taxRate"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "perMinute": {
+                "additionalProperties": false,
+                "description": "Per minute, from the first.",
+                "properties": {
+                  "amount": {
+                    "description": "As published, never converted, up to six decimals.",
+                    "examples": [
+                      0.1
+                    ],
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "currency": {
+                    "description": "ISO 4217.",
+                    "examples": [
+                      "EUR"
+                    ],
+                    "type": "string"
+                  },
+                  "tax": {
+                    "description": "Whether the operator says that the amount includes VAT.",
+                    "enum": [
+                      "included",
+                      "excluded",
+                      "not_stated"
+                    ],
+                    "type": "string"
+                  },
+                  "taxRate": {
+                    "description": "The published VAT rate in percent.",
+                    "examples": [
+                      19
+                    ],
+                    "format": "double",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "amount",
+                  "currency",
+                  "tax",
+                  "taxRate"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "perSession": {
+                "additionalProperties": false,
+                "description": "Once a charging session (a start fee).",
+                "properties": {
+                  "amount": {
+                    "description": "As published, never converted, up to six decimals.",
+                    "examples": [
+                      0.1
+                    ],
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "currency": {
+                    "description": "ISO 4217.",
+                    "examples": [
+                      "EUR"
+                    ],
+                    "type": "string"
+                  },
+                  "tax": {
+                    "description": "Whether the operator says that the amount includes VAT.",
+                    "enum": [
+                      "included",
+                      "excluded",
+                      "not_stated"
+                    ],
+                    "type": "string"
+                  },
+                  "taxRate": {
+                    "description": "The published VAT rate in percent.",
+                    "examples": [
+                      19
+                    ],
+                    "format": "double",
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "amount",
+                  "currency",
+                  "tax",
+                  "taxRate"
+                ],
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "timeFees": {
+                "description": "Fees above zero for the time the point is taken, such as a blocking or a parking fee. Empty: none, or one we could not read: see furtherFee.",
+                "items": {
+                  "$ref": "#/components/schemas/ChargeTimeFee"
+                },
+                "type": "array"
+              },
+              "updatedAt": {
+                "description": "When the operator last changed the prices, as it states (UTC); null when it does not.",
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "perKwh",
+              "perMinute",
+              "perSession",
+              "timeFees",
+              "updatedAt"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "pricesDiffer": {
+            "description": "Points of the place have different prices per kWh: say the price as a lowest one only then.",
+            "type": "boolean"
           },
           "registerReleasedOn": {
             "description": "The release (Berlin date) of the register file the place's register rows come from; null when none is among them.",
@@ -4511,6 +5120,9 @@
           "status",
           "price",
           "furtherFee",
+          "priceWithFees",
+          "pricesDiffer",
+          "feesDiffer",
           "connectors"
         ],
         "type": "object"
@@ -5414,6 +6026,64 @@
           "vehicles",
           "heavyVehicles",
           "usualVehicles"
+        ],
+        "type": "object"
+      },
+      "CityPlacesBlock": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "taxi",
+              "mobility_station",
+              "bike_parking",
+              "bike_service"
+            ],
+            "type": "string"
+          },
+          "held": {
+            "description": "Whether any source answered here lists such places. false: nothing was looked for, so an empty block says nothing about the place; true with total 0: none is listed within radiusM, and only the cities whose lists we hold are searched.",
+            "type": "boolean"
+          },
+          "items": {
+            "description": "Nearest first, three at most, as listRoadContext answers them.",
+            "items": {
+              "$ref": "#/components/schemas/RoadContextItem"
+            },
+            "type": "array"
+          },
+          "name": {
+            "description": "What the entries' source calls the kind, in nameLanguage; null when none is listed or none names it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nameLanguage": {
+            "description": "The language of name (BCP 47); null when name is.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "radiusM": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "description": "How many are listed within radiusM, of which items are the nearest.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "held",
+          "name",
+          "nameLanguage",
+          "radiusM",
+          "total",
+          "items"
         ],
         "type": "object"
       },
@@ -6962,6 +7632,24 @@
         ],
         "type": "object"
       },
+      "EventTranslation": {
+        "additionalProperties": false,
+        "properties": {
+          "original": {
+            "description": "The event as published, one of events.",
+            "type": "string"
+          },
+          "translation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "As a road situation's descriptionTranslation: done, pending or none."
+          }
+        },
+        "required": [
+          "original",
+          "translation"
+        ],
+        "type": "object"
+      },
       "ExitInterchangeRoad": {
         "additionalProperties": false,
         "properties": {
@@ -7357,7 +8045,7 @@
         "additionalProperties": false,
         "properties": {
           "ageS": {
-            "description": "generatedAt minus dataAsOf, in whole seconds; null when dataAsOf is.",
+            "description": "The data's age in whole seconds when the answer's rows were read; 0 for data dated later, null when dataAsOf is. That read may lie before generatedAt, so generatedAt minus dataAsOf can be more.",
             "format": "int64",
             "type": [
               "integer",
@@ -10029,7 +10717,7 @@
             ]
           },
           "mayLieOutsideGermany": {
-            "description": "True when the position may lie outside Germany, off the coast or across the border: no Land area covers it (a point on a border is inside). Where no Land area is held: no address within 1.5 km, and at least half of the circle of 15 km around it, in neighbouring eighths, holds none. The facts are then the nearest in Germany and may not describe the position itself.",
+            "description": "True when the position may lie outside Germany, off the coast or across the border: no Land area covers it (a point on a border is inside). Where no Land area is held: no address within 1.5 km, and at least half of the circle of 15 km around it, in neighbouring eighths, holds none. The facts are then the nearest in Germany and may not describe the position itself. false with meta.partial true may mean that this was not judged, because the source of the Land areas and addresses was not read: the facts may then be the nearest in Germany to a position abroad.",
             "type": "boolean"
           },
           "municipality": {
@@ -14034,7 +14722,7 @@
             ]
           },
           "id": {
-            "description": "The source record and publication (sourceId#publicationId).",
+            "description": "The recommendation's id, as the same record has it in every other answer (GET /v1/road-situations/{situationId} reads it). Opaque: it names no source.",
             "type": "string"
           },
           "impact": {
@@ -15717,6 +16405,13 @@
             "$ref": "#/components/schemas/NearbyChargingRegister",
             "description": "Only with charging_group=place, when a Bundesnetzagentur register row is among the charging places: the register's release."
           },
+          "cityPlaces": {
+            "description": "The asked taxi, mobility_station, bike_parking and bike_service, a block each in the order asked.",
+            "items": {
+              "$ref": "#/components/schemas/CityPlacesBlock"
+            },
+            "type": "array"
+          },
           "fuel": {
             "description": "The cheapest current E5 prices first, three at most, each with its E5 price only.",
             "items": {
@@ -16070,7 +16765,8 @@
               "station",
               "junction",
               "motorways",
-              "needs"
+              "needs",
+              "city_places"
             ],
             "type": "string"
           },
@@ -16444,7 +17140,7 @@
             "description": "A Land's newest observation; null for a city.",
             "properties": {
               "ageS": {
-                "description": "meta.generatedAt minus at, in whole seconds; null when at is.",
+                "description": "The figure's age in whole seconds when the tiles were read; null when at is. That read may lie before meta.generatedAt, so meta.generatedAt minus at can be more.",
                 "format": "int64",
                 "type": [
                   "integer",
@@ -17086,7 +17782,7 @@
         "additionalProperties": false,
         "properties": {
           "ageS": {
-            "description": "meta.generatedAt minus at, in whole seconds; null when at is.",
+            "description": "The figure's age in whole seconds when the tiles were read; null when at is. That read may lie before meta.generatedAt, so meta.generatedAt minus at can be more.",
             "format": "int64",
             "type": [
               "integer",
@@ -18337,10 +19033,15 @@
         "additionalProperties": false,
         "properties": {
           "detail": {
+            "description": "What else the publisher states in words, verbatim in German; null when nothing.",
             "type": [
               "string",
               "null"
             ]
+          },
+          "detailTranslation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "detail in the language asked (lang), names as published: done, pending or none; absent when lang is German or not asked, and when the source may not be translated."
           },
           "distanceM": {
             "format": "int64",
@@ -18358,15 +19059,31 @@
             "type": "string"
           },
           "kind": {
-            "description": "Open enumeration; treat an unknown value as other.",
+            "description": "Open enumeration; treat an unknown value as other, and say it by kindName.",
             "enum": [
               "coach_parking",
-              "street_parking"
+              "street_parking",
+              "motorhome_parking",
+              "bike_parking"
             ],
             "type": "string"
           },
+          "kindName": {
+            "description": "What the entry's source calls the kind, in the language asked, else in that of the answer's own texts (meta.language), else in German; null when it names none, as for the coach places and bays.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kindNameLanguage": {
+            "description": "The language of kindName (BCP 47); null when kindName is.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "kindTotal": {
-            "description": "The entries of this kind in its radius (2 km for coach places, 300 m for bays), the bays counted one per bay inside it.",
+            "description": "The entries of this kind in its radius (2 km for coach places, 300 m for bays, the kind's own for any other), the bays counted one per bay inside it.",
             "format": "int64",
             "type": "integer"
           },
@@ -18380,6 +19097,11 @@
               "object",
               "null"
             ]
+          },
+          "lastReadAt": {
+            "description": "When its source was last read successfully with the entry in the list, also when it answered that nothing had changed; not a date the publisher gives (providerUpdatedAt is that one).",
+            "format": "date-time",
+            "type": "string"
           },
           "location": {
             "$ref": "#/components/schemas/Position",
@@ -18396,8 +19118,16 @@
             "format": "int64",
             "type": "integer"
           },
+          "providerUpdatedAt": {
+            "description": "The publisher's own date of the entry, or of the list it stands in; null when the source states none. A day stated without a time is the midnight in Berlin that begins it (2024-04-28T22:00:00Z is 29 April 2024): show the day in Berlin time.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "publishedSeenAt": {
-            "description": "When the source last published the entry.",
+            "description": "When the entry was last taken from its source, not a date of the publisher in spite of the name: it stands still while the source answers that nothing has changed. Read lastReadAt.",
             "format": "date-time",
             "type": "string"
           },
@@ -18420,6 +19150,8 @@
         },
         "required": [
           "kind",
+          "kindName",
+          "kindNameLanguage",
           "sourceFamily",
           "id",
           "variant",
@@ -18430,6 +19162,8 @@
           "location",
           "distanceM",
           "publishedSeenAt",
+          "lastReadAt",
+          "providerUpdatedAt",
           "kindTotal",
           "kindVariants",
           "partsInside"
@@ -18746,7 +19480,7 @@
                 ]
               },
               "roadContext": {
-                "description": "The city's coach places within 2 km and on-street bay rules within 300 m, three of each at most, the coach places for parking first; empty where no city publishes them; null when not read: a question with a kind, free_min or facilities.",
+                "description": "The city's coach places within 2 km and on-street bay rules within 300 m, and, where a source brings them, motorhome places (within roads.context_motorhome_radius_m) and bicycle stands (within roads.context_other_radius_m) unless the source states a radius; three of each at most, the coach places for parking first; empty where no city publishes them; null when not read: a question with a kind, free_min or facilities.",
                 "items": {
                   "$ref": "#/components/schemas/ParkingContextItem"
                 },
@@ -21070,11 +21804,24 @@
               "null"
             ]
           },
+          "lastReadAt": {
+            "description": "When its source was last read successfully with the entry in the list, also when it answered that nothing had changed; not a date the publisher gives (providerUpdatedAt is that one).",
+            "format": "date-time",
+            "type": "string"
+          },
           "location": {
             "$ref": "#/components/schemas/Position"
           },
+          "providerUpdatedAt": {
+            "description": "The publisher's own date of the entry, or of the list it stands in; null when the source states none. A day stated without a time is the midnight in Berlin that begins it (2024-04-28T22:00:00Z is 29 April 2024): show the day in Berlin time.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "publishedSeenAt": {
-            "description": "When the source last published the entry.",
+            "description": "When the entry was last taken from its source, not a date of the publisher in spite of the name: it stands still while the source answers that nothing has changed. Read lastReadAt.",
             "format": "date-time",
             "type": "string"
           },
@@ -21089,6 +21836,8 @@
           "location",
           "distanceM",
           "publishedSeenAt",
+          "lastReadAt",
+          "providerUpdatedAt",
           "sourceFamily"
         ],
         "type": "object"
@@ -21462,6 +22211,11 @@
           "id": {
             "type": "string"
           },
+          "lastReadAt": {
+            "description": "When its source was last read successfully with the entry in the list, also when it answered that nothing had changed; not a date the publisher gives (providerUpdatedAt is that one).",
+            "format": "date-time",
+            "type": "string"
+          },
           "location": {
             "$ref": "#/components/schemas/Position",
             "description": "The point of the entry nearest the asked position."
@@ -21473,8 +22227,16 @@
               "null"
             ]
           },
+          "providerUpdatedAt": {
+            "description": "The publisher's own date of the entry, or of the list it stands in; null when the source states none. A day stated without a time is the midnight in Berlin that begins it (2024-04-28T22:00:00Z is 29 April 2024): show the day in Berlin time.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "publishedSeenAt": {
-            "description": "When the source last published the entry.",
+            "description": "When the entry was last taken from its source, not a date of the publisher in spite of the name: it stands still while the source answers that nothing has changed. Read lastReadAt.",
             "format": "date-time",
             "type": "string"
           },
@@ -21526,7 +22288,9 @@
           "facts",
           "location",
           "distanceM",
-          "publishedSeenAt"
+          "publishedSeenAt",
+          "lastReadAt",
+          "providerUpdatedAt"
         ],
         "type": "object"
       },
@@ -22322,7 +23086,7 @@
             ]
           },
           "kind": {
-            "description": "What it is. Open enumeration; treat an unknown value as other.",
+            "description": "What it is. recommendation: a strategy a traffic centre has switched, its recommendation of a route; it restricts nobody, gives the lamp no signal and is counted as no restriction. Open enumeration; treat an unknown value as other.",
             "enum": [
               "closure",
               "roadworks",
@@ -22331,6 +23095,7 @@
               "hazard",
               "restriction",
               "weather",
+              "recommendation",
               "other"
             ],
             "type": "string"
@@ -22619,6 +23384,10 @@
           "wordsPhase": {
             "$ref": "#/components/schemas/WordsPhase",
             "description": "The phase of the works description is of, when the publisher tells the works in phases with their own times: its start and end, and whether it is in force. Absent when description is of the whole works: then validity's from and until are its times."
+          },
+          "workFacts": {
+            "$ref": "#/components/schemas/WorkFacts",
+            "description": "What a city's or a Land's own roadwork states of the road beside its length (lengthM) and lanes, as its publisher gives it. Present on the conditions near a position, where these works are answered; absent when none of it is published."
           },
           "works": {
             "description": "Who a city roadwork is done for or by, as its publisher names them: public bodies and companies alone, from a reviewed list. A name not on the list is left out and not marked, so an absent field does not say the publisher names nobody. Present on the conditions near a position.",
@@ -24621,13 +25390,127 @@
             "$ref": "#/components/schemas/Links"
           },
           "meta": {
-            "$ref": "#/components/schemas/PagedMeta"
+            "$ref": "#/components/schemas/SpeedMeta"
           }
         },
         "required": [
           "data",
           "meta",
           "links"
+        ],
+        "type": "object"
+      },
+      "SpeedMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "description": "The oldest dataAsOf of the live families of meta.freshness: those with a staleAfterS of at most 10800 (a source read at least hourly), and those whose live figures the answer carries (a departure's realtime source, a recorded train board, a charge point's fresh status); when none is live, of the families whose rows the answer lists, not of one that only names or places them (a district's gazetteer, the station register's name). A register (a daily or rarer load, the timetable, OpenStreetMap) states its instant in its own freshness entry only. Null when one of those is unknown.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attribution": {
+            "description": "One entry per contributing source family; clients displaying the data must show its text.",
+            "items": {
+              "$ref": "#/components/schemas/Attribution"
+            },
+            "type": "array"
+          },
+          "freshness": {
+            "description": "One entry per contributing source family.",
+            "items": {
+              "$ref": "#/components/schemas/FreshnessEntry"
+            },
+            "type": "array"
+          },
+          "generatedAt": {
+            "description": "When the service produced this body.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "lampFamilies": {
+            "description": "The families of the answer that a lamp rests on (role sweep or warnings in meta.freshness): while one of them is stale, the absence of reports is no green. Absent when the answer has none.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "language": {
+            "description": "The language of the texts in data (BCP 47).",
+            "type": "string"
+          },
+          "notes": {
+            "$ref": "#/components/schemas/Notes"
+          },
+          "notesByFamily": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Notes"
+            },
+            "description": "The licence notes of meta.notes split by the source family each belongs to, so a client prints a note beside that family's attribution; one entry per family that has a note, empty when none has. A note the answer itself adds (a dated caveat of the answer) is in meta.notes only.",
+            "type": "object"
+          },
+          "page": {
+            "$ref": "#/components/schemas/SpeedPage"
+          },
+          "requestId": {
+            "description": "The request id, equal to the X-Request-Id header.",
+            "type": "string"
+          },
+          "statements": {
+            "description": "What the sources of the answer say of their own data (where one records little, so that no entry is no all-clear): show each beside its family's rows, and where the answer lists none. Each text also stands in meta.notes.condition and in the family's notesByFamily. Absent when no source says anything.",
+            "items": {
+              "$ref": "#/components/schemas/SourceStatement"
+            },
+            "type": "array"
+          },
+          "warnings": {
+            "description": "Warnings about this answer; empty when there is none.",
+            "items": {
+              "$ref": "#/components/schemas/DataWarning"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "page",
+          "asOf",
+          "freshness",
+          "attribution",
+          "notes",
+          "notesByFamily",
+          "warnings",
+          "requestId",
+          "generatedAt",
+          "language"
+        ],
+        "type": "object"
+      },
+      "SpeedPage": {
+        "additionalProperties": false,
+        "properties": {
+          "hasMore": {
+            "description": "True when more items lie within the radius than were returned.",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "The limit applied.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "nextCursor": {
+            "description": "The cursor of the next page of official locations; null on the last. hasMore is also true while the osm block, which has no pages, holds more than limit.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "nextCursor",
+          "limit",
+          "hasMore"
         ],
         "type": "object"
       },
@@ -25895,6 +26778,10 @@
               "string",
               "null"
             ]
+          },
+          "stateExplanationTranslation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "stateExplanation in the language asked (lang), as positionTranslation: done, pending or none; absent when lang is German or not asked, or the source may not be translated."
           }
         },
         "required": [
@@ -26843,6 +27730,10 @@
             ],
             "type": "string"
           },
+          "headlineTranslation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "The operator's headline in the language asked (lang), as descriptionTranslation: done, pending or none; absent when lang is German or not asked, or the source may not be translated."
+          },
           "kind": {
             "description": "What it is: the hourly ledger holds the road operator's jams alone.",
             "enum": [
@@ -26856,6 +27747,10 @@
               "string",
               "null"
             ]
+          },
+          "subtitleTranslation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "subtitle in the language asked (lang): the connecting words translated, every name as published; absent when it holds names alone too."
           }
         },
         "required": [
@@ -27413,6 +28308,13 @@
       "WeatherDistrictProperties": {
         "additionalProperties": false,
         "properties": {
+          "eventTranslations": {
+            "description": "The events in the language asked (lang), in the order of events; absent when lang is German or not asked, or the source may not be translated.",
+            "items": {
+              "$ref": "#/components/schemas/EventTranslation"
+            },
+            "type": "array"
+          },
           "events": {
             "description": "The events of its warnings, as the DWD names them (German), in order.",
             "items": {
@@ -27670,6 +28572,10 @@
               "null"
             ]
           },
+          "descriptionTranslation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "description in the language asked (lang), as a road situation's descriptionTranslation: done, pending or none; absent when lang is German or not asked, when english gives it in that language, or when the source may not be translated. A translation is not the issuer's wording."
+          },
           "english": {
             "additionalProperties": false,
             "description": "The issuer's own English text of the warning, its English message for the same alert, unaltered; null when the issuer gave none or its English source is not read for the key. The source is credited in meta.attribution when given.",
@@ -27723,6 +28629,10 @@
               "null"
             ]
           },
+          "eventTranslation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "event in the language asked (lang), as a road situation's descriptionTranslation: done, pending or none; absent when lang is German or not asked, or when the source may not be translated. A translation is not the issuer's wording."
+          },
           "hazard": {
             "description": "What it warns of. Open enumeration; treat an unknown value as other.",
             "enum": [
@@ -27744,6 +28654,10 @@
             "description": "The official wording, in textLanguage.",
             "type": "string"
           },
+          "headlineTranslation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "headline in the language asked (lang), as a road situation's descriptionTranslation: done, pending or none; absent when lang is German or not asked, when english gives it in that language, or when the source may not be translated. A translation is not the issuer's wording."
+          },
           "id": {
             "type": "string"
           },
@@ -27764,6 +28678,10 @@
               "string",
               "null"
             ]
+          },
+          "instructionTranslation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "instruction in the language asked (lang), as a road situation's descriptionTranslation: done, pending or none; absent when lang is German or not asked, when english gives it in that language, or when the source may not be translated. A translation is not the issuer's wording."
           },
           "issuer": {
             "description": "The issuing service.",
@@ -27890,6 +28808,117 @@
           "from",
           "until",
           "state"
+        ],
+        "type": "object"
+      },
+      "WorkFacts": {
+        "additionalProperties": false,
+        "properties": {
+          "closedPaths": {
+            "description": "The parts of the road the publisher says are closed. A half-side, partial or passing closure is not among them. Open enumeration.",
+            "items": {
+              "enum": [
+                "carriageway",
+                "footway",
+                "cycleway"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "explanation": {
+            "description": "What is built and why, in the publisher's words, German; it can be long.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "explanationTranslation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "The explanation in the language asked (lang), as descriptionTranslation: done, pending or none; absent when lang is German or not asked, or the source may not be translated."
+          },
+          "from": {
+            "description": "Where the stretch begins: a street, a cross street, or a house number of the street in place.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hoursText": {
+            "description": "The days and hours of the work in the publisher's words, Berlin time. It says when people work there, not whether the road is closed now.",
+            "examples": [
+              "Mo,Di,Mi,Do,Fr: 6:00-18:00"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hoursTextTranslation": {
+            "$ref": "#/components/schemas/MessageTranslation",
+            "description": "hoursText in the language asked (lang), as descriptionTranslation: done, pending or none; absent when lang is German or not asked, or the source may not be translated."
+          },
+          "maxWeightT": {
+            "description": "The weight limit at the works, in tonnes.",
+            "examples": [
+              3.5
+            ],
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "publisherPage": {
+            "description": "The publisher's page of this very work; null when it links none, or only a start page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "remainingWidthM": {
+            "description": "The width left for vehicles, in metres. A published 0 is no width and is null here.",
+            "examples": [
+              3
+            ],
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "speedLimitKmh": {
+            "description": "The speed limit at the works, in km/h.",
+            "examples": [
+              30
+            ],
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "to": {
+            "description": "Where the stretch ends, as from.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "remainingWidthM",
+          "maxWeightT",
+          "speedLimitKmh",
+          "hoursText",
+          "from",
+          "to",
+          "closedPaths",
+          "explanation",
+          "publisherPage"
         ],
         "type": "object"
       },
@@ -29673,7 +30702,8 @@
                                 "free": null,
                                 "public": null
                               },
-                              "furtherFee": false
+                              "furtherFee": false,
+                              "prices": null
                             },
                             {
                               "id": "DE*SYN*E000011",
@@ -29691,7 +30721,8 @@
                                 "free": null,
                                 "public": null
                               },
-                              "furtherFee": false
+                              "furtherFee": false,
+                              "prices": null
                             },
                             {
                               "id": "DE*SYN*E000012",
@@ -29709,7 +30740,8 @@
                                 "free": null,
                                 "public": null
                               },
-                              "furtherFee": false
+                              "furtherFee": false,
+                              "prices": null
                             }
                           ],
                           "sourceFamily": "charge_alpha",
@@ -29765,7 +30797,8 @@
                                 "free": null,
                                 "public": null
                               },
-                              "furtherFee": false
+                              "furtherFee": false,
+                              "prices": null
                             },
                             {
                               "id": "DE*SYN*E000021",
@@ -29779,7 +30812,8 @@
                                 "free": null,
                                 "public": null
                               },
-                              "furtherFee": false
+                              "furtherFee": false,
+                              "prices": null
                             },
                             {
                               "id": "DE*SYN*E000022",
@@ -29797,7 +30831,8 @@
                                 "free": null,
                                 "public": null
                               },
-                              "furtherFee": false
+                              "furtherFee": false,
+                              "prices": null
                             },
                             {
                               "id": "DE*SYN*E000023",
@@ -29815,7 +30850,8 @@
                                 "free": null,
                                 "public": null
                               },
-                              "furtherFee": false
+                              "furtherFee": false,
+                              "prices": null
                             }
                           ],
                           "sourceFamily": "charge_alpha",
@@ -30168,7 +31204,8 @@
                               "free": null,
                               "public": null
                             },
-                            "furtherFee": false
+                            "furtherFee": false,
+                            "prices": null
                           },
                           {
                             "id": "DE*SYN*E000021",
@@ -30182,7 +31219,8 @@
                               "free": null,
                               "public": null
                             },
-                            "furtherFee": false
+                            "furtherFee": false,
+                            "prices": null
                           },
                           {
                             "id": "DE*SYN*E000022",
@@ -30200,7 +31238,8 @@
                               "free": null,
                               "public": null
                             },
-                            "furtherFee": false
+                            "furtherFee": false,
+                            "prices": null
                           },
                           {
                             "id": "DE*SYN*E000023",
@@ -30218,7 +31257,8 @@
                               "free": null,
                               "public": null
                             },
-                            "furtherFee": false
+                            "furtherFee": false,
+                            "prices": null
                           }
                         ],
                         "sourceFamily": "charge_alpha",
@@ -40109,6 +41149,8 @@
                               },
                               "distanceM": 100,
                               "publishedSeenAt": "2026-03-29T00:00:00Z",
+                              "lastReadAt": "2026-03-29T23:59:00Z",
+                              "providerUpdatedAt": "2026-02-14T00:00:00Z",
                               "junction": {
                                 "id": "58:1:1001",
                                 "number": "1",
@@ -40189,6 +41231,8 @@
                               },
                               "distanceM": 222,
                               "publishedSeenAt": "2026-03-29T00:00:00Z",
+                              "lastReadAt": "2026-03-29T23:59:00Z",
+                              "providerUpdatedAt": null,
                               "junction": {
                                 "id": "58:1:1001",
                                 "number": "1",
@@ -40213,6 +41257,8 @@
                               },
                               "distanceM": 445,
                               "publishedSeenAt": "2026-03-29T00:00:00Z",
+                              "lastReadAt": "2026-03-29T23:59:00Z",
+                              "providerUpdatedAt": null,
                               "junction": {
                                 "id": "58:1:1001",
                                 "number": "1",
@@ -42759,6 +43805,7 @@
                   "hazard",
                   "restriction",
                   "weather",
+                  "recommendation",
                   "other"
                 ],
                 "type": "string"
@@ -45746,7 +46793,7 @@
                           {
                             "road": "A101",
                             "sourceFamily": "routing_bab",
-                            "id": "bab#ex-s1",
+                            "id": "recommendation:25a646773c17e5f1",
                             "kind": "detour",
                             "via": "A102",
                             "words": "Umleitung über die A102",
@@ -48495,12 +49542,12 @@
             }
           },
           {
-            "description": "The categories, comma-separated. Default: fuel, charging, parking, station and junction. motorways (the motorways nearest the position, as the platform's place page lists them on its motorway card) only when named. An everyday need (groceries to cash_machine) only when named; pharmacy (OpenStreetMap's amenity=pharmacy and healthcare=pharmacy, a part of health) and cash_machine (amenity=atm, a part of money) are each a need of their own, each in its own radius of 1 or 2 km, widened up to 5 km where fewer than three are near. safety, the former name of police and toilets, answers as both.",
+            "description": "The categories, comma-separated. Default: fuel, charging, parking, station and junction. motorways (the motorways nearest the position, as the platform's place page lists them on its motorway card) only when named. An everyday need (groceries to cash_machine) only when named; pharmacy (OpenStreetMap's amenity=pharmacy and healthcare=pharmacy, a part of health) and cash_machine (amenity=atm, a part of money) are each a need of their own, each in its own radius of 1 or 2 km, widened up to 5 km where fewer than three are near. safety, the former name of police and toilets, answers as both. taxi (taxi ranks), mobility_station (places to change between shared vehicles and public transport), bike_parking (bicycle stands) and bike_service (repair stands and pumps) only when named: a city's own lists, within radius_m, in cityPlaces.",
             "explode": false,
             "in": "query",
             "name": "categories",
             "schema": {
-              "description": "The categories, comma-separated. Default: fuel, charging, parking, station and junction. motorways (the motorways nearest the position, as the platform's place page lists them on its motorway card) only when named. An everyday need (groceries to cash_machine) only when named; pharmacy (OpenStreetMap's amenity=pharmacy and healthcare=pharmacy, a part of health) and cash_machine (amenity=atm, a part of money) are each a need of their own, each in its own radius of 1 or 2 km, widened up to 5 km where fewer than three are near. safety, the former name of police and toilets, answers as both.",
+              "description": "The categories, comma-separated. Default: fuel, charging, parking, station and junction. motorways (the motorways nearest the position, as the platform's place page lists them on its motorway card) only when named. An everyday need (groceries to cash_machine) only when named; pharmacy (OpenStreetMap's amenity=pharmacy and healthcare=pharmacy, a part of health) and cash_machine (amenity=atm, a part of money) are each a need of their own, each in its own radius of 1 or 2 km, widened up to 5 km where fewer than three are near. safety, the former name of police and toilets, answers as both. taxi (taxi ranks), mobility_station (places to change between shared vehicles and public transport), bike_parking (bicycle stands) and bike_service (repair stands and pumps) only when named: a city's own lists, within radius_m, in cityPlaces.",
               "items": {
                 "enum": [
                   "fuel",
@@ -48519,7 +49566,11 @@
                   "toilets",
                   "pharmacy",
                   "cash_machine",
-                  "safety"
+                  "safety",
+                  "taxi",
+                  "mobility_station",
+                  "bike_parking",
+                  "bike_service"
                 ],
                 "type": "string"
               },
@@ -48540,14 +49591,34 @@
             }
           },
           {
-            "description": "The language of the answer's texts (de, en): the source notes, rules texts and notices. Default: the instance's language, German.",
+            "description": "The site language of the page asking (de, en, ru, bg, uk, ro, tr, fr, es, nl, pl, it, lt, cs, hu, sk, da, pt, hr, sr, el, lv): the answer's own texts (source notes, rules texts, notices) are German for de and English for every other; the provider message texts are asked in it. Default: the instance's language, German.",
             "example": "en",
             "in": "query",
             "name": "lang",
             "schema": {
               "enum": [
                 "de",
-                "en"
+                "en",
+                "ru",
+                "bg",
+                "uk",
+                "ro",
+                "tr",
+                "fr",
+                "es",
+                "nl",
+                "pl",
+                "it",
+                "lt",
+                "cs",
+                "hu",
+                "sk",
+                "da",
+                "pt",
+                "hr",
+                "sr",
+                "el",
+                "lv"
               ],
               "type": "string"
             }
@@ -51568,7 +52639,8 @@
                               ],
                               "page": {
                                 "limit": 50,
-                                "hasMore": false
+                                "hasMore": false,
+                                "nextCursor": null
                               }
                             },
                             "links": {
@@ -56160,6 +57232,7 @@
                   "hazard",
                   "restriction",
                   "weather",
+                  "recommendation",
                   "other"
                 ],
                 "type": "string"
@@ -56862,7 +57935,9 @@
                                   "lon": 7.521
                                 },
                                 "distanceM": 334,
-                                "publishedSeenAt": "2026-03-29T23:00:00Z"
+                                "publishedSeenAt": "2026-03-29T23:00:00Z",
+                                "lastReadAt": "2026-03-29T23:59:00Z",
+                                "providerUpdatedAt": null
                               }
                             ]
                           },
@@ -56893,7 +57968,9 @@
                                   "lon": 7.521
                                 },
                                 "distanceM": 111,
-                                "publishedSeenAt": "2026-03-29T23:00:00Z"
+                                "publishedSeenAt": "2026-03-29T23:00:00Z",
+                                "lastReadAt": "2026-03-29T23:59:00Z",
+                                "providerUpdatedAt": null
                               },
                               {
                                 "id": "ex-w2",
@@ -56911,7 +57988,9 @@
                                   "lon": 7.521
                                 },
                                 "distanceM": 222,
-                                "publishedSeenAt": "2026-03-29T23:00:00Z"
+                                "publishedSeenAt": "2026-03-29T23:00:00Z",
+                                "lastReadAt": "2026-03-29T23:59:00Z",
+                                "providerUpdatedAt": null
                               }
                             ]
                           }
@@ -56929,6 +58008,8 @@
                               },
                               "distanceM": 222,
                               "publishedSeenAt": "2026-03-29T23:00:00Z",
+                              "lastReadAt": "2026-03-29T23:59:00Z",
+                              "providerUpdatedAt": null,
                               "sourceFamily": "hh_verkehrskameras"
                             }
                           ]
@@ -57214,14 +58295,34 @@
             }
           },
           {
-            "description": "The language of the answer's texts (de, en): the source notes, rules texts and notices. Default: the instance's language, German.",
+            "description": "The site language of the page asking (de, en, ru, bg, uk, ro, tr, fr, es, nl, pl, it, lt, cs, hu, sk, da, pt, hr, sr, el, lv): the answer's own texts (source notes, rules texts, notices) are German for de and English for every other; the provider message texts are asked in it. Default: the instance's language, German.",
             "example": "en",
             "in": "query",
             "name": "lang",
             "schema": {
               "enum": [
                 "de",
-                "en"
+                "en",
+                "ru",
+                "bg",
+                "uk",
+                "ro",
+                "tr",
+                "fr",
+                "es",
+                "nl",
+                "pl",
+                "it",
+                "lt",
+                "cs",
+                "hu",
+                "sk",
+                "da",
+                "pt",
+                "hr",
+                "sr",
+                "el",
+                "lv"
               ],
               "type": "string"
             }
@@ -58762,6 +59863,17 @@
             }
           },
           {
+            "description": "The meta.page.nextCursor of the page before; omit for the first page. It moves the official block alone: officialTotal, officialWithoutPoint and the osm block are the same on every page.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "The meta.page.nextCursor of the page before; omit for the first page. It moves the official block alone: officialTotal, officialWithoutPoint and the osm block are the same on every page.",
+              "pattern": "^[0-9]{1,5}$",
+              "type": "string"
+            }
+          },
+          {
             "description": "A Gemeinde's eight-digit official key. With it, the official block also holds that Gemeinde's locations that have no point (a street of its town's list, location null), as the platform's place page lists its Gemeinde's; they are ordered and counted with the rest. Without it, only located rows in the area are read.",
             "explode": false,
             "in": "query",
@@ -58897,7 +60009,8 @@
                         ],
                         "page": {
                           "limit": 2,
-                          "hasMore": false
+                          "hasMore": false,
+                          "nextCursor": null
                         }
                       },
                       "links": {
@@ -59804,6 +60917,7 @@
                   "hazard",
                   "restriction",
                   "weather",
+                  "recommendation",
                   "other"
                 ],
                 "type": "string"
@@ -64745,14 +65859,34 @@
             }
           },
           {
-            "description": "The language of the answer's texts (de, en): the source notes, rules texts and notices. Default: the instance's language, German.",
+            "description": "The site language of the page asking (de, en, ru, bg, uk, ro, tr, fr, es, nl, pl, it, lt, cs, hu, sk, da, pt, hr, sr, el, lv): the answer's own texts (source notes, rules texts, notices) are German for de and English for every other; the provider message texts are asked in it. Default: the instance's language, German.",
             "example": "en",
             "in": "query",
             "name": "lang",
             "schema": {
               "enum": [
                 "de",
-                "en"
+                "en",
+                "ru",
+                "bg",
+                "uk",
+                "ro",
+                "tr",
+                "fr",
+                "es",
+                "nl",
+                "pl",
+                "it",
+                "lt",
+                "cs",
+                "hu",
+                "sk",
+                "da",
+                "pt",
+                "hr",
+                "sr",
+                "el",
+                "lv"
               ],
               "type": "string"
             }

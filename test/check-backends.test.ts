@@ -291,6 +291,8 @@ describe("the helpers", () => {
   it("envNames: property, optional, index, constant and destructured names, in the order the line holds them", () => {
     expect([...envNames('f(env["B_URL"], env.A, process.env?.C, "D_TOKEN")')]).toEqual(["B_URL", "A", "C", "D_TOKEN"]);
     expect([...envNames("const { A, B: b, C = 1, } = process.env")]).toEqual(["A", "B", "C"]);
+    // the site's own door (packages/web/src/lib/process-env.ts)
+    expect([...envNames('f(processEnv()["A_URL"], processEnv().B); const { C } = processEnv();')]).toEqual(["A_URL", "B", "C"]);
     expect([...envNames("const x = 1")]).toEqual([]);
   });
 

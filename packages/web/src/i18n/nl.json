@@ -10,8 +10,6 @@
     "skip": "Naar de inhoud",
     "mainNav": "Hoofdnavigatie",
     "langNav": "Taal kiezen",
-    "currentLang": "huidige taal",
-    "sample": "Voorbeeldwaarden, geen live gegevens",
     "crumbs": "U bent hier"
   },
   "nav": {
@@ -54,22 +52,6 @@
     "meta": "Voorbeeld: zo antwoordt je assistent met ViaFrei — ingekort, met voorbeeldwaarden.",
     "badge": "{road} – pagina van de snelweg"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Meldingen op snelwegen"
-      },
-      "charging": {
-        "title": "Laadpunten"
-      },
-      "lorry": {
-        "title": "Parkeerplaatsen voor vrachtwagens"
-      },
-      "lifts": {
-        "title": "Liften en roltrappen"
-      }
-    }
-  },
   "tile": {
     "error": "nu niet leesbaar",
     "errorNote": "Deze bron antwoordt nu niet. We tonen liever niets dan een oud cijfer als nieuw.",
@@ -91,8 +73,6 @@
     "count": "{n, plural, one {# tool} other {# tools}}"
   },
   "connect": {
-    "heading": "In 60 seconden verbonden",
-    "lead": "Eén eindpunt, geen account, geen sleutel. Kies je client en volg de stappen.",
     "endpointLabel": "MCP-eindpunt (Streamable HTTP)",
     "legacyLabel": "Voor oudere clients (HTTP + SSE)",
     "clients": {
@@ -165,7 +145,6 @@
     "privacy": "Privacy",
     "privacySettings": "Privacy-instellingen",
     "terms": "Gebruiksvoorwaarden",
-    "languages": "Talen",
     "refresh": "Deze pagina laadt elke 20 minuten opnieuw; elke tegel toont hoe oud zijn cijfer is.",
     "openData": "Gebouwd op open data. Elk cijfer noemt zijn bron."
   },
@@ -199,8 +178,7 @@
     "stationTop": {
       "head": "Stations nu: uitval, vertragingen, storingsmeldingen, liften",
       "all": "Alle stations",
-      "search": "Station zoeken",
-      "go": "Zoeken"
+      "search": "Station zoeken"
     }
   },
   "tiles": {
@@ -226,7 +204,6 @@
       "again": "Ook uit de bronnen hierboven:"
     },
     "limitLabel": "Eerlijk gezegd",
-    "cta": "Aan de slag",
     "moments": {
       "commute": {
         "title": "’s Ochtends naar het werk",
@@ -246,7 +223,6 @@
         "q2": "Wanneer vertrekt de volgende S-Bahn vanaf Frankfurt Hauptwache?",
         "a1": "{s1}, op {km},{kmd} km; daarna {s2} en {s3}.",
         "limit": "De dienstregeling van elke bus- en tramhalte tonen we zodra die geladen is — tot dan stations en de situatie in je regio.",
-        "board": "Dienstregeling bij je halte",
         "a2": "Eerst de {l1} naar {d1} om {t1} van spoor {p1}, +{delay1} min, en de {l2} naar {d2} om {t2}, +{delay2} min; grotere vertragingen zijn niet gemeld.",
         "q3": "Vertrekken er op het hoofdstation van Leipzig nu treinen met vertraging?",
         "a3": "Ja, {late} van de {total}, waaronder: de {l1} naar {d1} met +{dl1} min van spoor {p1} en de {l2} naar {d2} met +{dl2} min; de andere {n} komende vertrekken zijn op tijd."
@@ -931,7 +907,6 @@
       "exact": "afgerond, ca. 500 m",
       "approx": "bij benadering (via je internetverbinding)",
       "chosen": "gekozen",
-      "saved": "opgeslagen",
       "rough": "bij benadering (browser)"
     },
     "germany": "Heel Duitsland",
@@ -961,9 +936,7 @@
     },
     "geoipCredit": "Benaderde plaats uit het IP-adres:",
     "pageTitle": "{place}: afsluitingen, werkzaamheden, verkeer – ViaFrei",
-    "pageDescription": "File, wegwerkzaamheden en afsluitingen in {place}, plus parkeren, laadpalen, brandstofprijzen en noodweer – live uit open data, elk cijfer met bron.",
     "pageLead": "Alles wat ViaFrei nu over {place} weet – uit open data, met de bron bij elk cijfer.",
-    "pageMissing": "Deze plaats kennen we niet.",
     "geoipModified": "uittreksel bewerkt",
     "loadingCards": "De kaarten voor deze plaats worden geladen …",
     "reloadCards": "Laad de pagina opnieuw om de kaarten te zien",
@@ -1000,7 +973,6 @@
         "ampel": "Het verkeerslicht beoordeelt nog steeds alles – sommige redenen ervan zijn nu verborgen."
       }
     },
-    "pageDescriptionRoads": "{place}: afsluitingen en werkzaamheden nu op {roads} – plus files, parkeren, laden en waarschuwingen, live met de bron.",
     "topics": {
       "legend": "Onderwerpen",
       "apply": "Toepassen",
@@ -1011,8 +983,6 @@
     "head": {
       "live": "Live voor",
       "scope": "Gebied",
-      "search": "Plaats zoeken",
-      "searchHint": "Adres, postcode, wijk of station",
       "locate": "Mijn locatie gebruiken",
       "confirmQ": "Klopt deze plaats?",
       "yes": "Ja",
@@ -1030,8 +1000,7 @@
       "recent": "Recent gekozen",
       "popular": "Populair",
       "drop": "{place} verwijderen",
-      "found": "Suggesties: {n}",
-      "how": "Een plaats, adres of station uit de lijst toont de kaarten daar; Enter doorzoekt de hele site."
+      "found": "Suggesties: {n}"
     }
   },
   "newsPage": {
@@ -1084,7 +1053,6 @@
     "connectDescription": "Eén adres, geen sleutel: koppel ViaFrei in Claude, ChatGPT, Copilot, Cursor, Gemini CLI of Le Chat en vraag live naar files, treinen en parkeren.",
     "motorwaysTitle": "Files en wegwerkzaamheden Autobahn nu – Duitsland – ViaFrei",
     "motorwaysDescription": "Alle Duitse snelwegen live: files, afsluitingen, werkzaamheden, omleidingen, parkeren en laden, met een kaart en een pagina per snelweg.",
-    "motorwayH1": "{road} nu",
     "motorwayLead": "File, afsluitingen en wegwerkzaamheden op de {road}, live uit open data, met bron en tijdstip.",
     "motorwaysH1": "Snelwegen in Duitsland",
     "motorwaysLead": "Elke snelweg met zijn actuele meldingen. Kies er een voor file, afsluitingen, wegwerkzaamheden en het verloop.",
@@ -1098,7 +1066,6 @@
     "linksMotorways": "Snelwegen live",
     "linksPlaces": "Steden live",
     "allMotorways": "Alle snelwegen",
-    "allPlaces": "Meer steden",
     "imprintDescription": "Colofon van viafrei.de: wie ViaFrei exploiteert, het realtime mobiliteitsplatform voor AI-assistenten, en hoe u de exploitant bereikt.",
     "privacyDescription": "Privacyverklaring van viafrei.de: wat ViaFrei opslaat en wat niet, hoe toestemming werkt en welke rechten u hebt – geen account, geen profiel.",
     "termsDescription": "Gebruiksvoorwaarden van ViaFrei: onder welke voorwaarden u gegevens zoals de bezetting van vrachtwagenparkeerplaatsen van Toll Collect GmbH mag gebruiken.",
@@ -1171,7 +1138,6 @@
     "nearby": {
       "question": "Wat is er hier in de buurt?",
       "near": "Binnen {km} km: station {station}; laadstations: {charging}, parkeerplaatsen: {parking} (van elk hoogstens drie getoond).",
-      "noStation": "Geen station binnen {km} km; laadstations: {charging}, parkeerplaatsen: {parking} (van elk hoogstens drie getoond).",
       "none": "Binnen {km} km staat geen station, laadstation of parkeerplaats vermeld."
     },
     "poi": {
@@ -1208,8 +1174,6 @@
   },
   "search": {
     "label": "Zoeken op ViaFrei",
-    "placeholder": "Plaats, snelweg, station, pagina …",
-    "submit": "Zoeken",
     "title": "Zoeken",
     "description": "Vind plaatsen, snelwegen, knooppunten, stations en pagina's op ViaFrei.",
     "hint": "Typ minstens twee tekens.",

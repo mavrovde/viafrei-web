@@ -24,7 +24,7 @@ import { MOTORWAY_ENDS } from "./motorway-ends.js";
 export const HEAD_TITLE_MAX = 60;
 export const HEAD_DESCRIPTION_MIN = 70;
 export const HEAD_DESCRIPTION_MAX = 155;
-export const HEAD_BRAND = " – ViaFrei";
+const HEAD_BRAND = " – ViaFrei";
 
 export type HeadPair = { readonly title: string; readonly description: string };
 
@@ -43,12 +43,12 @@ export function firstTitle(forms: readonly string[]): string {
 }
 
 /** Whether a description is within the bounds and ends a whole sentence. */
-export function headDescriptionFits(d: string): boolean {
+function headDescriptionFits(d: string): boolean {
   return d.length >= HEAD_DESCRIPTION_MIN && d.length <= HEAD_DESCRIPTION_MAX && /[.!?]$/u.test(d) && !/(?:…|\.\.\.)$/u.test(d);
 }
 
 /** The description: the first form within the bounds, else the first one under the maximum, else the shortest. */
-export function pickDescription(forms: readonly string[]): string {
+function pickDescription(forms: readonly string[]): string {
   return forms.find(headDescriptionFits) ?? forms.find((d) => d.length <= HEAD_DESCRIPTION_MAX) ?? shortest(forms);
 }
 
@@ -76,7 +76,7 @@ const commas = (...parts: readonly (string | null)[]): string => parts.filter(he
 // --- motorway junctions -------------------------------------------------------------------------------------------
 
 /** A junction as the register gives it: its bare or typed name and its kind (junction, interchange, triangle). */
-export type HeadJunction = { readonly id?: string; readonly name: string; readonly kind?: string | null; readonly order?: number | null };
+type HeadJunction = { readonly id?: string; readonly name: string; readonly kind?: string | null; readonly order?: number | null };
 
 const KIND_TYPE: Readonly<Record<string, "AS" | "AK" | "AD">> = { junction: "AS", exit: "AS", interchange: "AK", triangle: "AD" };
 /**
@@ -254,7 +254,7 @@ export function stateHead(lang: Lang, code: string, land: string): HeadPair {
 
 // --- charging sites and fuel stations -------------------------------------------------------------------------------
 
-export type EnergyHeadKind = "charging" | "fuel";
+type EnergyHeadKind = "charging" | "fuel";
 
 /** A station noun in a name, in the data's German (counted on a German page only). */
 const DATA_NOUNS: Readonly<Record<EnergyHeadKind, RegExp>> = {
@@ -277,7 +277,7 @@ export function carriesStationNoun(lang: Lang, kind: EnergyHeadKind, name: strin
 }
 
 /** The own name worth saying: not the operator's, not merely the street line. */
-export function ownNameOf(own: string | null, who: string | null, street: string | null): string | null {
+function ownNameOf(own: string | null, who: string | null, street: string | null): string | null {
   const o = (own ?? "").trim();
   if (o === "" || norm(o) === norm(who ?? "") || (street !== null && norm(o) === norm(street))) return null;
   return o;

@@ -38,9 +38,9 @@ import { SETTINGS } from "../lib/settings.js";
 import { apiLangFor } from "../api/client.js";
 import { showsOriginal } from "../i18n/original.js";
 
-export const ROADS_PATH = "/v1/states/{state}/road-conditions" as const;
+const ROADS_PATH = "/v1/states/{state}/road-conditions" as const;
 /** A closure is "long" from one day of planned duration (the main app's `ANNOUNCE_MIN_S`). */
-export const ANNOUNCE_MIN_S = 24 * 3600;
+const ANNOUNCE_MIN_S = 24 * 3600;
 /** How many the page shows: the longest first. */
 export const ANNOUNCE_LIMIT = 8;
 /** The publishers' open-ended sentinel year. */
@@ -49,14 +49,14 @@ const OPEN_ENDED_YEAR = 2099;
 export const NEWS_PAGE_LIMIT = SETTINGS.newsPageLimit;
 export const NEWS_MAX_PAGES = SETTINGS.newsMaxPages;
 /** The main app's `SAME_EVENT_START_TOLERANCE_MS`, `SAME_EVENT_DISTANCE_M` and `ROAD_NOW_SOURCE_PRECEDENCE`. */
-export const SAME_EVENT_START_TOLERANCE_MS = 10 * 60_000;
-export const SAME_EVENT_DISTANCE_M = 1000;
+const SAME_EVENT_START_TOLERANCE_MS = 10 * 60_000;
+const SAME_EVENT_DISTANCE_M = 1000;
 /**
  * The families the main app's national road read admits (`roadNowSourceGates()` without city feeds: the Autobahn ticks
  * and `ROAD_EVENT_FEED_KEYS`). The API's `state=de` answer also carries the city and Land feeds; the News block is the
  * national reading, so a closure of any other family is not one of its entries (viafrei-web#87).
  */
-export const NATIONAL_FAMILIES: ReadonlySet<string> = new Set(["autobahn", "roadworks_bast", "ald_14d", "nms_events", "bab_messages"]);
+const NATIONAL_FAMILIES: ReadonlySet<string> = new Set(["autobahn", "roadworks_bast", "ald_14d", "nms_events", "bab_messages"]);
 const PRECEDENCE: Readonly<Record<string, number>> = { autobahn: 0, nms_events: 1, roadworks_bast: 2 };
 const precedenceOf = (family: string): number => PRECEDENCE[family] ?? 9;
 
@@ -90,7 +90,7 @@ export type Closure = {
   readonly from?: readonly string[];
 };
 /** One entry: the closure kept, and the families of the copies folded into it. */
-export type Announcement = Closure & { readonly until: Date; readonly also: readonly string[] };
+type Announcement = Closure & { readonly until: Date; readonly also: readonly string[] };
 
 /** The closures of the answer; a situation without an id or a family is not one (it cannot be credited), nor one of a family the national reading does not admit. */
 export function closuresOf(data: unknown): readonly Closure[] {
@@ -219,7 +219,7 @@ export function whatOf(road: string | null, title: string | null): string | null
 const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", () => road) });
 
 /** The reads the block is written from: the pages of the answer (null: no answer and nothing kept). */
-export type NewsReads = { readonly pages: readonly BlockRead[] | null };
+type NewsReads = { readonly pages: readonly BlockRead[] | null };
 
 /** The fragment: the list, the "none" line, or the "could not be read" line (the main app's three answers). */
 export function renderNewsTraffic(lang: Lang, reads: NewsReads, now: Date): string {

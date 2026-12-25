@@ -73,7 +73,7 @@ export const PLACE_ASKS_RING_M = 5_000;
 /** The look-ahead the weather sentence names: `check_weather_warnings`'s, which reads the same `getWeatherRisk`. */
 export const WEATHER_LOOKAHEAD_H = 24;
 /** The pharmacy the health card's question asks for, by name, as the MCP's local ask does. */
-export const PHARMACY_NAME = "Apotheke";
+const PHARMACY_NAME = "Apotheke";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const rowsOf = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);

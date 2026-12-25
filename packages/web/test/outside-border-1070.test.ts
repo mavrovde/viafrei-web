@@ -11,16 +11,12 @@ import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
 describe("#1070: the border line and its crossings", () => {
-  it("names the town Release B's borderGemeinde names, before the older municipality", () => {
+  it("names the town borderGemeinde names, never the farther municipality", () => {
     const at = { lat: 48.5728, lon: 7.8156 };
     const data = { gemeinde: null, mayLieOutsideGermany: true, municipality: { name: "Elsewhere", distanceM: 9_000, location: at }, borderGemeinde: { name: "Kehl", code: "08317057", slug: "kehl", distanceM: 4_700, location: at, sourceFamily: "bkg_gvisys" } };
     expect(borderTownOf(data)).toEqual({ name: "Kehl", metres: 4_700, at: "48.57280,7.81560" });
-    // Release B says none is near: no town, never the older field's farther one
+    // none is near: no town, never the municipality's farther one
     expect(borderTownOf({ ...data, borderGemeinde: null })).toBeNull();
-    // an answer before Release B names it as the municipality
-    const { borderGemeinde, ...old } = data;
-    expect(borderGemeinde.name).toBe("Kehl");
-    expect(borderTownOf(old)?.name).toBe("Elsewhere");
   });
 
   it("lists each crossing linking its motorway page, with its point's name and distance, under the register's credit", () => {

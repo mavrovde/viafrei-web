@@ -30,7 +30,7 @@ function orderOf(js: readonly RoadJunction[], j: Obj): number | null {
   return k < 0 ? null : k;
 }
 
-export type LongestGap = { readonly from: RoadJunction; readonly to: RoadJunction; readonly km: number };
+type LongestGap = { readonly from: RoadJunction; readonly to: RoadJunction; readonly km: number };
 
 /**
  * The longest way between two neighbours of: the road's two ends and the junctions a fast charger stands at. "none" when

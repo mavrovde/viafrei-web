@@ -8,14 +8,14 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { distanceText } from "./place-fuel.js";
 
 /** The Ampel's lamp words, as the copy names them. */
-export type AmpelWord = "red" | "yellow" | "green";
+type AmpelWord = "red" | "yellow" | "green";
 
 /**
  * The figures of the platform's motorway Ampel the rule's words cite. The API states the rule in its contract
  * (`lamp`: a weather warning of level 3 or 4 is red, of level 1 or 2 yellow, a jam of 30 minutes or more red), never
  * as numbers in an answer, so the card says them from here.
  */
-export const AMPEL_RULE = {
+const AMPEL_RULE = {
   /** The DWD warning levels that are red, and those that are yellow. */
   dwdRed: "3–4",
   dwdYellow: "1–2",

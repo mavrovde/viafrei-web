@@ -915,7 +915,7 @@ function transitTile(c: RenderContext, part: NowTiles["transit"]): Rendered | nu
 
 /** The home's tiles in the order the page embeds them (the main app's MOMENT and EXTRA tiles). */
 export const HOME_TILES = ["punctuality", "lifts", "reports", "jams", "lorry", "charging", "station", "fuel", "carparks"] as const;
-export type HomeTileId = (typeof HOME_TILES)[number];
+type HomeTileId = (typeof HOME_TILES)[number];
 /** What the home asks GET /v1/germany/now for: the tiles no released operation answers (`national.ts`). */
 export const HOME_NEEDS = ["reports", "fuel", "punctuality", "jams", "station"] as const satisfies readonly (keyof NowTiles)[];
 /**
@@ -953,8 +953,7 @@ export function renderTile(id: HomeTileId | "transit", tiles: NowTiles, c: Rende
 // ---------------------------------------------------------------------------
 
 /** The today strip's facts, in the order the home shows them. */
-export const HOME_FACTS = ["roads", "punctuality", "charging", "lorry"] as const;
-export type HomeFactId = (typeof HOME_FACTS)[number];
+type HomeFactId = "roads" | "punctuality" | "charging" | "lorry";
 
 type FactPart = NowFacts[HomeFactId];
 /** What a fact shows: unavailable without figures or without a credit line it can print, else the part's outcome. */

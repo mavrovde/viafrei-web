@@ -12,7 +12,7 @@
 import { dateTimeFormat } from "../lib/intl-formats.js";
 import { codeUnitOrder } from "../lib/text-scan.js";
 
-export type LastmodEntry = readonly [hash: string, date: string];
+type LastmodEntry = readonly [hash: string, date: string];
 export type LastmodMapV2 = { readonly version: 2; readonly pages: Readonly<Record<string, LastmodEntry>> };
 type LastmodMapV1 = { readonly version: 1; readonly pages: Readonly<Record<string, { readonly hash: string; readonly date: string }>> };
 

@@ -60,7 +60,7 @@ import { SETTINGS } from "./settings.js";
 
 /** The rules, by the name each hit is counted under. */
 export const LEGACY_RULES = ["page-word", "motorway", "place-ort", "place-ags", "stretch-lcl"] as const;
-export type LegacyRule = (typeof LEGACY_RULES)[number];
+type LegacyRule = (typeof LEGACY_RULES)[number];
 
 /** The page words before #892, per page: German's own words (and, in every other language, their 301s). */
 const FORMER_PAGE_WORDS: readonly { readonly id: PageId; readonly word: string }[] = [
@@ -80,7 +80,7 @@ export const LEGACY_FIXED: readonly { readonly from: `/${string}`; readonly to: 
 ]);
 
 /** What a legacy address needs: a fixed target, or a lookup the digest answers. */
-export type LegacyDecision =
+type LegacyDecision =
   | { readonly rule: LegacyRule; readonly to: `/${string}` }
   | { readonly rule: "place-ags"; readonly lang: Lang; readonly ags: string }
   /** A typed name (`/de/ort/Köln`): its one page by the name lookup, else `fallback` (the page route's own lookup then answers). */
@@ -139,7 +139,7 @@ function decodeSafe(s: string): string {
 }
 
 /** Count one hit: the rule's name only (#898's evidence). */
-export function countLegacyHit(rule: LegacyRule): void {
+function countLegacyHit(rule: LegacyRule): void {
   logLine(30, { kind: "legacy_redirect", key: rule, status: 301 }, "a pre-#892 address was redirected (temporary, #898)");
 }
 

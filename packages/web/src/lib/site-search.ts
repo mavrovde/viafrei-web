@@ -22,15 +22,13 @@ import { contextOf, creditsOf } from "../blocks/common.js";
 
 /** The searched kinds (viafrei-api's), in their tie order, then the shell's own. */
 export const SEARCHED_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
-export const WEB_KINDS = ["page", "news"] as const;
-export const ALL_KINDS = [...SEARCHED_KINDS, ...WEB_KINDS] as const;
+const WEB_KINDS = ["page", "news"] as const;
+const ALL_KINDS = [...SEARCHED_KINDS, ...WEB_KINDS] as const;
 export type Kind = (typeof ALL_KINDS)[number];
 export const isKind = (k: string): k is Kind => (ALL_KINDS as readonly string[]).includes(k);
 
 /** The public route the header box asks (POST, JSON `{ q, lang }`). */
 export const SITE_SEARCH_ROUTE = "/fragment/search";
-/** What the digest's answer, and the shell's, begins with: the place search's list, so the type-ahead accepts it. */
-export const SITE_SEARCH_SHAPE = /^<div class="place-suggest site-results[ "]/;
 
 export type Group = {
   readonly kind: Kind;
@@ -97,7 +95,7 @@ export function pageHits(lang: Lang, q: string): Hit[] {
 }
 
 /** The News entries a query names, by their title in the visitor's language (an entry has text in some languages only). */
-export function newsHits(lang: Lang, q: string): Hit[] {
+function newsHits(lang: Lang, q: string): Hit[] {
   return entriesFor(lang)
     .map((e) => ({ name: e.t.title, where: e.date, href: `${pathFor("news", lang)}#${e.id}`, score: score(e.t.title, q) }))
     .filter((h) => h.score > 0)
@@ -105,7 +103,7 @@ export function newsHits(lang: Lang, q: string): Hit[] {
 }
 
 /** The shell's own groups, cut to `per` (from the page's offset). */
-export function webGroups(lang: Lang, q: string, want: (k: Kind) => boolean, from: number, per: number): Group[] {
+function webGroups(lang: Lang, q: string, want: (k: Kind) => boolean, from: number, per: number): Group[] {
   const out: Group[] = [];
   for (const [kind, hits] of [["page", pageHits(lang, q)], ["news", newsHits(lang, q)]] as const) {
     if (!want(kind) || hits.length === 0) continue;
@@ -131,7 +129,7 @@ export function searchHref(lang: Lang, q: string, kind: Kind | null = null, page
   return `${searchPath(lang)}?${u.toString()}`;
 }
 
-export type RenderAsk = { readonly mode: "suggest" } | { readonly mode: "page"; readonly kind: Kind | null; readonly page: number };
+type RenderAsk = { readonly mode: "suggest" } | { readonly mode: "page"; readonly kind: Kind | null; readonly page: number };
 
 /** The results as the box's list (`suggest`) or the search page's groups (`page`). */
 export function renderResults(lang: Lang, q: string, r: Results, ask: RenderAsk): string {
@@ -198,7 +196,7 @@ export async function siteSearch(lang: Lang, q: string, ask: RenderAsk, api: Api
 }
 
 /** The nearest spellings as the empty state lists them: each a search for that name, then the credit lines their read owes. */
-export function nearestOf(lang: Lang, n: NearestSpellings | null): Nearest | null {
+function nearestOf(lang: Lang, n: NearestSpellings | null): Nearest | null {
   if (n === null) return null;
   const item = n.names.map((name) => `<li class="place-sug place-sug--exit"><a class="place-opt" href="${esc(searchHref(lang, name))}"><span class="place-opt__name" translate="no">${esc(name)}</span></a></li>`).join("");
   return { item, credits: creditsOf(contextOf(lang, n.read)) };

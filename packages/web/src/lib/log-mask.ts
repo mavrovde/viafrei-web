@@ -156,7 +156,7 @@ export function boundMessage(input: string): string {
 }
 
 /** A stack as it may be stored: masked, then cut to `STACK_MAX_BYTES` bytes without splitting a character. */
-export function boundStack(input: string): string {
+function boundStack(input: string): string {
   const masked = maskLogText(input);
   if (Buffer.byteLength(masked, "utf8") <= STACK_MAX_BYTES) return masked;
   let out = "";
@@ -188,31 +188,16 @@ export function boundKey(input: string): string | null {
   return KEY_SHAPE.test(masked) ? masked : null;
 }
 
-/**
- * A name the CLIENT chose — an unknown JSON-RPC method or tool name (T2):
- * masked, then `[A-Za-z0-9/_.-]` only (so a mask's `<ip>` is left as the plain
- * word), at most 64 characters, then the masks again.
- */
-export function clientKey(input: unknown): string | null {
-  if (typeof input !== "string") return null;
-  const kept = maskLogText(input).replace(/[^A-Za-z0-9/_.-]/g, "").slice(0, KEY_MAX_CHARS);
-  if (kept === "") return null;
-  const masked = maskLogText(kept).slice(0, KEY_MAX_CHARS);
-  return KEY_SHAPE.test(masked) ? masked : null;
-}
-
 /** A route template from a path with Astro or express parameters: `[slug]`/`:slug` → `:slug`, never a value. */
 export function routeTemplate(pattern: string): string | null {
   return boundKey(pattern.replace(/\[\.{0,3}([A-Za-z0-9_]+)\]/g, ":$1"));
 }
 
-/** The SQLSTATE shape (PostgreSQL error classes): never an errno like `EPIPE`. */
-const SQLSTATE = /^(?:[0-9][0-9A-Z]|P0|XX|F0|HV)[0-9A-Z]{3}$/;
 /** An error's class or code as stored: `ECONNREFUSED`, `57014`, `TypeError` — a closed shape, never free text. */
 const ERR_CODE = /^[A-Za-z0-9_.-]{1,64}$/;
 
 /** The `err` of a log line (T1): name, code, message and stack — masked and bounded, nothing else of the error. */
-export type LoggedError = { readonly name?: string; readonly code?: string; readonly message: string; readonly stack?: string };
+type LoggedError = { readonly name?: string; readonly code?: string; readonly message: string; readonly stack?: string };
 
 /** The T1 view of anything thrown or passed as `err`: an Error, a string, or an object with a message. */
 export function serializeLogError(e: unknown): LoggedError {
@@ -224,11 +209,4 @@ export function serializeLogError(e: unknown): LoggedError {
   if ((typeof o.code === "string" || typeof o.code === "number") && ERR_CODE.test(String(o.code))) out.code = String(o.code);
   if (typeof o.stack === "string") out.stack = boundStack(o.stack);
   return out;
-}
-
-/** The five-character SQLSTATE of a database error, when `e` carries one. */
-export function sqlstateOf(e: unknown): string | undefined {
-  if (typeof e !== "object" || e === null) return undefined;
-  const code = (e as { code?: unknown }).code;
-  return typeof code === "string" && SQLSTATE.test(code) ? code : undefined;
 }

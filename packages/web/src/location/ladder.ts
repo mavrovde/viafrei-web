@@ -28,7 +28,7 @@ export function cellKey(lat: number, lon: number): string {
 }
 
 /** What the server knows before any script runs: the IP rung's answer. */
-export type ServerRung =
+type ServerRung =
   /** A German address: cards for the Gemeinde its point lies in. */
   | { readonly kind: "ip"; readonly at: string }
   /** An address outside Germany: the picker hero; a neighbour's point offers the nearest German towns. */
@@ -46,9 +46,6 @@ export function serverRung(hit: GeoHit | null): ServerRung {
   if (NEIGHBOURS.has(hit.country) && hit.lat !== null && hit.lon !== null) return { kind: "outside", border: cellKey(hit.lat, hit.lon) };
   return { kind: "outside", border: null };
 }
-
-/** How the page knows the place it shows — the pill's word and the `location_source` event's value. */
-export type PlaceSource = "browser" | "ip" | "manual" | "saved" | "none";
 
 /**
  * A key the island may hand to the shell: exactly the digest's grammar, nothing longer (#892: `slug:<place slug>`, a

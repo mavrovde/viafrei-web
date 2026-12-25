@@ -3,8 +3,8 @@
  * ended on another page is refused, and the medians of RUNS runs are judged against the floors.
  */
 import { describe, expect, it } from "vitest";
-import { HOME_REFRESH_CONTENT, HOME_REFRESH_S, HOME_REFRESH_URL, LIVE_LANGS } from "../src/site/pages.js";
-import { autoReloadScript, homeReload } from "../src/lib/auto-reload.js";
+import { HOME_REFRESH_URL, LIVE_LANGS } from "../src/site/pages.js";
+import { autoReloadScript, HOME_REFRESH_CONTENT, HOME_REFRESH_S, homeReload } from "../src/lib/auto-reload.js";
 import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, attemptScores, metricsLine, incompleteReason, judge, CHROME_FLAGS, chromeLaunch, lighthouseConfig, measureOnce, median, runWith, type Launch, type Scores } from "../scripts/lighthouse.js";
 
 const ok: Scores = { performance: 98, accessibility: 100, seo: 100, "best-practices": 100 };

@@ -32,7 +32,7 @@ const HTML_HEADERS: Readonly<Record<string, string>> = { "content-type": "text/h
 const empty = (status: number): Response => new Response(null, { status, headers: { "cache-control": "no-store" } });
 
 /** The API path: the cache and the read's time limit. */
-export type MotorwayNearApi = { readonly cache: ApiCache; readonly timeoutMs?: number };
+type MotorwayNearApi = { readonly cache: ApiCache; readonly timeoutMs?: number };
 
 /**
  * POST `/fragment/motorway-near`: `{ at, lang }` — the motorways in the default radius around a place key (`pt:`,

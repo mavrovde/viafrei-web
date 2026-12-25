@@ -42,9 +42,7 @@ strong { font-weight: var(--weight-strong); }
 .muted { color: var(--fg-muted); }
 .small { font-size: var(--fs-0); }
 .grid { display: grid; gap: var(--gap); }
-.grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s-5); box-shadow: 0 1px 2px rgb(from var(--shadow) r g b / 0.06); }
 .card > :last-child { margin-bottom: 0; }
 
@@ -190,7 +188,6 @@ strong { font-weight: var(--weight-strong); }
 /* ---------------------------------------------------------- chip --- */
 .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: 0; margin: 0 0 var(--s-4); list-style: none; }
 .chip { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 32px; padding: var(--s-1) var(--s-3); border-radius: var(--r-pill); background: var(--accent-soft); color: var(--fg); font-size: var(--fs-1); font-weight: 500; }
-.chip__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
 
 /* ---------------------------------------------------------- hero --- */
 .hero { padding-block: var(--s-6) var(--s-6); }
@@ -256,7 +253,6 @@ a.shield:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
 .tile__sub { margin: 0; font-size: var(--fs-1); color: var(--fg-muted); }
 .tile__body > :last-child { margin-bottom: 0; }
 .tile__foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--s-2); padding-top: var(--s-3); border-top: 1px solid var(--line); }
-.tile__sample { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
 
 /* the age pill: a dot, a word and a time; colour never alone */
 .age { display: inline-flex; align-items: center; gap: var(--s-2); align-self: flex-start; min-height: 26px; padding: 2px var(--s-3) 2px var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-0); font-weight: 500; line-height: 1; margin: 0; }
@@ -315,7 +311,6 @@ a.shield:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
 .srcrow__fig { margin: 0; font-size: var(--fs-1); font-weight: 500; }
 .srcrow__age { color: var(--fg-muted); font-weight: 400; font-size: var(--fs-0); }
 .srcrow--stale .srcrow__age { color: var(--stale); font-weight: 600; }
-.kv--fuel { margin-bottom: var(--s-2); }
 /* the fuel tile (owner 2026-10-05): a stacked list, never a table — the three-column table
    ran out of the card and widened the page to 1 477 px at 1 366. Per grade one line
    (grade, cheapest, median) that wraps between its parts and never inside one, then the
@@ -574,7 +569,6 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 .kv dd { margin: 0; font-weight: var(--weight-strong); text-align: right; }
 .price { font-size: var(--fs-4); font-weight: var(--weight-strong); letter-spacing: -0.01em; }
 .price small { font-size: 0.55em; font-weight: 500; color: var(--fg-muted); }
-.tile--fuel .tile__num { font-size: var(--fs-4); }
 
 /* ----------------------------------------------------------- disclosure --- */
 .disclosure { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
@@ -713,7 +707,6 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
   .hero__talk { margin-bottom: var(--s-3); }
   .sources__grid { grid-template-columns: 1fr 1fr; }
   .sources__grid > :first-child { grid-column: 1 / -1; }
-  .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid--3 { grid-template-columns: 1fr; }
   .brand__claim { display: none; }
 }
@@ -838,8 +831,6 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
   .hero { padding-block: var(--s-3) var(--s-4); }
 }
 @media (max-width: 480px) {
-  .grid--4 { grid-template-columns: 1fr; }
-  .grid--2 { grid-template-columns: 1fr; }
   .card, .tile { padding: var(--s-4); }
   /* #1153 (lead 2026-11-03): the header now carries the place row (up to ~550 px with the beta notice in bg/el), and the
      hero's connect button must still end on a 375×812 phone's first screen in every live language, 40 px clear for
@@ -1018,19 +1009,17 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
 .placehead__more { color: var(--fg-muted); }
 .placehead__src { margin: 0 0 var(--s-2); font-size: var(--fs-0); color: var(--fg-muted); }
 .placehead__confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-2); font-size: var(--fs-0); }
-.placehead__confirm[hidden], .placehead__search[hidden], .placehead__upd[hidden] { display: none; }
+.placehead__confirm[hidden], .placehead__upd[hidden] { display: none; }
 /* #1190: the IP guess's question in a road page's fold is one row where the words fit, so it costs the first screen ~50 px */
 @media (max-width: 600px) {
   .site-place__wrap[data-fold] .placehead__confirm { gap: 0 var(--s-1); }
   .site-place__wrap[data-fold] .placehead__confirm .btn { padding: var(--s-1) var(--s-2); font-size: inherit; }
 }
-.placehead__search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); max-width: 40rem; margin: 0 0 var(--s-2); }
 .placehead__results { grid-column: 1 / -1; }
 .placehead__upd { margin: 0 0 var(--s-2); font-size: var(--fs-0); color: var(--fg); }
 .placehead__note { margin: 0 0 var(--s-3); padding: var(--s-3); border: 1px dashed var(--line); border-radius: var(--r-sm); background: var(--surface); }
 .placehead__note[hidden] { display: none; }
 .place-sug { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-2); }
-.place-sug__map, .place-opt__note { font-size: var(--fs-0); color: var(--fg-muted); }
 .pcard__at { display: inline-block; margin-block: var(--s-1); font-size: var(--fs-0); color: var(--fg-muted); }
 .pcard__atname { font-weight: var(--weight-strong); color: var(--fg); }
 /* #1088: the hero in two parts around the place block */
@@ -1049,15 +1038,13 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
 }
 @keyframes vf-place-in { from { opacity: 0.35; } to { opacity: 1; } }
 .place-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.place-chip, .place-chips .place-opt { text-decoration: none; min-height: var(--target); }
+.place-chips .place-opt { text-decoration: none; min-height: var(--target); }
 /* 2.4.6: a remembered POSITION is a button (a position never stands in a URL), drawn like the links beside it */
 button.place-opt { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
 .place-page__head { padding-top: var(--s-5); }
 /* #1112: the position bar — inline, no dialog: "Mein Standort" on its own row (#1139), the search, then ONE row of chips that scrolls
    sideways on a narrow screen (never a second screen of chips, never a horizontal page scroll). */
-.placepos { margin: 0 0 var(--s-2); max-width: 48rem; }
 .placepos__search { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2); }
-.placepos__pin { font-size: var(--fs-1); }
 .placepos__geo[hidden] { display: none; }
 .placepos__search .placehead__results { grid-column: 1 / -1; }
 /* #1139: "Mein Standort" on its own row above the search, never beside the box (it read as the search's button); a full
@@ -1067,7 +1054,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .placepos__lbl { flex: none; font-size: var(--fs-0); color: var(--fg-muted); }
 .placepos__chips { position: relative; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-block: 2px; }
 .placepos__chips li { flex: none; display: inline-flex; align-items: center; }
-.placepos .chip[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
 .chip__x { min-width: var(--target); min-height: var(--target); padding: 0; border: 0; background: none; color: var(--fg-muted); font: inherit; cursor: pointer; }
 .chip__x:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .placepos__privacy { margin-top: var(--s-2); font-size: var(--fs-0); color: var(--fg-muted); }
@@ -1105,7 +1091,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .motorway, .motorways { display: flex; flex-direction: column; gap: var(--s-3); margin-bottom: var(--s-5); }
 .motorway__h2 { margin: var(--s-3) 0 0; font-size: var(--fs-4); }
 .motorway__h { margin: var(--s-2) 0 0; font-size: var(--fs-2); }
-.motorway__counts, .motorway__quiet, .motorway__stand, .motorway__stale, .motorway__error, .motorway__none, .motorway__next, .motorway__example, .motorway__answer, .motorway__index { margin: 0; }
+.motorway__counts, .motorway__quiet, .motorway__stand, .motorway__stale, .motorway__error, .motorway__none, .motorway__next, .motorway__answer { margin: 0; }
 .motorway__stale, .motorway__note { color: var(--fg-muted); }
 .motorway__note { margin: 0; font-size: var(--fs-0); }
 .motorway__error { padding: var(--s-2) var(--s-3); border-radius: var(--r); background: var(--error-bg); }
@@ -1113,7 +1099,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .motorway__junctions { margin: 0; padding-inline-start: var(--s-5); columns: 16rem; column-gap: var(--s-5); font-size: var(--fs-1); }
 .motorway__junctions li { break-inside: avoid; }
 .motorway__no { display: inline-block; min-width: 2.2em; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
-.motorway-index, .motorway-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
+.motorway-index { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
 .motorway-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
 .motorway-index li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
 /* 2.4.3 (/bg/autobahn on a phone): a select is as wide as its longest option — the sort's in eight languages ran past 320 px */
@@ -1163,13 +1149,10 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 /* #894: a jam along its extent, and its end marked in ink, a square so it is not read as a jam dot. */
 .mw-jam-extent { fill: none; stroke: var(--stale); stroke-linecap: round; }
 .mw-jam-end { fill: none; stroke: var(--fg); stroke-linecap: square; }
-.mw-hatch { fill: var(--fg-muted); }
-/* #1114 (ruling 2): a closure and a roadworks along their extent on the LCL line, and the chevrons of the direction of travel
-   (decorative: the row's own direction line says it in words). */
+/* #1114 (ruling 2): a closure and a roadworks along their extent on the LCL line. */
 .mw-closure-ext, .mw-works-ext { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .mw-closure-ext { stroke: var(--error); }
 .mw-works-ext { stroke: url(#mw-hatch); }
-.mw-chev { fill: none; stroke: var(--surface); stroke-width: 0.22; stroke-linecap: round; stroke-linejoin: round; }
 .mw-delay text { fill: var(--fg); font-family: var(--font); font-weight: var(--weight-strong); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .mw-stand { fill: var(--fg-muted); font-family: var(--font); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .motorway__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--fs-1); }
@@ -1198,12 +1181,8 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .motorway__subhead { margin: 0; font-weight: var(--weight-strong); }
 /* a link to a junction lands its row a little below the window's top edge, as `.pcard [id]` does: flush, the row's top stood above it */
 .motorway__strip li { padding-block: 2px; scroll-margin-top: var(--s-4); }
-.motorway__here { font-size: var(--fs-0); color: var(--fg-muted); }
-.motorway__j--alert .motorway__here { color: var(--error); font-weight: var(--weight-strong); }
 /* #716 (2.1.16): planned closures, the rules block, the charging gap, interchanges, the full assistant block,
    the index's search and overview, and the home's catalogue. Tokens only, both themes hold. */
-.motorway__detours { margin: var(--s-1) 0 0; padding-inline-start: var(--s-4); font-size: var(--fs-1); color: var(--fg-muted); }
-.motorway__meets { font-size: var(--fs-0); color: var(--fg-muted); }
 .motorway__chgap { display: flex; flex-direction: column; gap: var(--s-1); }
 .motorway__chgap p, .motorway__rules p { margin: 0; }
 .motorway__examples { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
@@ -1309,10 +1288,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .motorway__layers label.chip input { margin: 0; accent-color: var(--fg); }
 .motorway__filter button { min-height: var(--target); padding: 0 var(--s-4); border: 0; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font: inherit; font-weight: var(--weight-strong); cursor: pointer; }
 .motorway__shown { margin: 0; font-weight: var(--weight-strong); }
-.motorway__fold, .motorway__gloss { font-size: var(--fs-0); color: var(--fg-muted); }
-/* #894: a jam's end, length, trend and detour under its row; the end first and strong. */
-.motorway__jam { display: block; font-size: var(--fs-0); color: var(--fg-muted); }
-.motorway__jam-end { color: var(--fg); }
+.motorway__fold { font-size: var(--fs-0); color: var(--fg-muted); }
 .motorway__layer { display: flex; flex-direction: column; gap: var(--s-2); }
 .motorway__layer p { margin: 0; }
 .motorway__fuel [hidden] { display: none; }
@@ -1348,7 +1324,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 /* #1040: the § 23 Abs. 1c StVO notice opens the speed card, above its list and never folded; the German original
    under it on a non-German page is quieter. */
 .pcard__notice { margin: 0; padding: var(--s-2) var(--s-3); border-left: 3px solid var(--warn-rim); font-size: var(--fs-0); }
-.pcard__notice--de { color: var(--fg-muted); }
 /* #707: the SID clickwrap — the button (shown by the shell's script only), the acceptance sentence beside it; the
    figures arrive in .sid-gate__out after the click. The motorway filter's button pair, nothing new. */
 .sid-gate__btn { min-height: var(--target); padding: 0 var(--s-4); border: 0; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font: inherit; font-weight: var(--weight-strong); cursor: pointer; }
@@ -1358,8 +1333,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 /* owner 2026-12-22: the remembered acceptance's way back, under the figures — one quiet text button, never a prompt. */
 .sid-gate__kept { margin: 0; font-size: var(--fs-0); }
 .sid-gate__forget { min-height: var(--target); padding: 0; border: 0; background: none; color: var(--fg-muted); font: inherit; text-decoration: underline; cursor: pointer; }
-/* The lifts of the stations nearby, on the stations card (owner 2026-10-12). */
-.pcard__lifts { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .pcard__subhead { margin: 0; font-size: var(--fs-1); font-weight: var(--weight-strong); }
 .pcard__list { margin: 0; padding-inline-start: var(--s-4); display: grid; gap: var(--s-1); }
 /* 2.5.7 (#1085 AC 2): a map mark's jump lands its row a little below the top edge, never flush on it — the header's
@@ -1512,7 +1485,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .pcard__dep--cancelled .pcard__state { color: var(--fg); }
 .pcard__state--late.pcard__state--strong, .pcard__state--cancelled { font-weight: var(--weight-strong); }
 .pcard__state--timetable, .pcard__state--noforecast { color: var(--fg-muted); }
-.pcard__load { font-size: var(--fs-0); }
 /* the line badge: the route's own colour painted by an SVG under the name (the policy allows no style attribute), or the mode's token */
 .pcard__badge { position: relative; display: inline-block; min-width: 2.25em; padding: 0 var(--s-1); border-radius: var(--r-sm); background: var(--line-regional); color: var(--on-line); font-weight: var(--weight-strong); text-align: center; overflow: hidden; }
 .pcard__badge[data-mode="long"] { background: var(--line-long); }
@@ -1555,13 +1527,12 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 }
 /* #1061: one road event as a driver reads it (cards/shared/entry-html.ts), and the pager's end line */
 .entry__l { display: block; }
-.entry__src, .entry__wording, .entry__placed, .entry__unknown { color: var(--fg-muted); font-size: var(--fs-0); }
+.entry__src, .entry__wording, .entry__unknown { color: var(--fg-muted); font-size: var(--fs-0); }
 /* #1031 part 2: our translation of a publisher's text — the label is a word, never a colour alone */
 .entry__machine { font-weight: 600; }
 .entry__pending { font-style: italic; }
 /* #937: a DWD warning off the German page — the binding German original and our translation, each under its own label. */
-.pcard__label { margin: var(--s-2) 0 0; font-size: var(--fs-0); color: var(--fg-muted); font-weight: var(--weight-strong); }
-.pcard__official, .pcard__translation { margin: var(--s-1) 0 0; }
+.pcard__official { margin: var(--s-1) 0 0; }
 .pcard__ask { font-size: var(--fs-1); }
 .pcard__asklabel { color: var(--fg-muted); }
 .pcard__foot { margin-top: auto; padding-top: var(--s-2); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--s-1); }
@@ -1593,7 +1564,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .place__outside, .place__far { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r); background: var(--empty-bg); color: var(--fg); }
 .place__outside-lead, .place__outside-cross { margin: 0; }
 .place__outside-list { margin: var(--s-2) 0 0; padding-left: var(--s-5); }
-.place__foot { font-size: var(--fs-0); color: var(--fg-muted); }
 /* #711 E: the zone hint from get_driving_rules' table, with its review date and its own line. */
 .place__rules { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r); background: var(--empty-bg); color: var(--fg); display: grid; gap: var(--s-1); }
 .place__rulestitle { margin: 0; font-size: var(--fs-1); font-weight: var(--weight-strong); }
@@ -1605,9 +1575,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 @media (max-width: 640px) {
   .sheet { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: var(--r) var(--r) 0 0; }
 }
-.sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-3); }
-.sheet__title { margin: 0; font-size: var(--fs-3); }
-.sheet__label { display: block; font-weight: var(--weight-strong); margin-bottom: var(--s-1); }
 .sheet__input { width: 100%; min-height: var(--target); padding: var(--s-2) var(--s-3); border: 1.5px solid var(--line); border-radius: var(--r); background: var(--bg); color: var(--fg); font: inherit; }
 .sheet__input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .sheet__results { margin-block: var(--s-2); }
@@ -1615,10 +1582,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .place-suggest__list .place-opt { display: block; min-height: var(--target); padding: var(--s-2) var(--s-3); border-radius: var(--r); color: var(--fg); text-decoration: none; }
 .place-suggest__list .place-opt:hover, .place-suggest__list .place-opt:focus-visible { background: var(--accent-soft); }
 .place-opt__where { color: var(--fg-muted); }
-.sheet__privacy { margin: var(--s-3) 0; font-size: var(--fs-0); color: var(--fg-muted); }
-.sheet__actions, .sheet__foot { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; margin-block: var(--s-3); }
-.sheet__foot { justify-content: space-between; }
-.sheet__group { margin: var(--s-3) 0 var(--s-2); font-weight: var(--weight-strong); }
 .btn--quiet { border-color: transparent; }
 
 /* ---- News (#588): the page, its entries and the home's strip. Existing token pairs only. ---- */
@@ -1825,7 +1788,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .mwa-way { fill: none; stroke: var(--fg); }
 .mwa-nearest { fill: none; stroke: var(--fg-muted); stroke-linecap: round; }
 .mwa-entry { fill: none; stroke: var(--sign-bg); stroke-linecap: square; }
-.mwa-entry-t, .mwa-you-t { fill: var(--fg); font-family: var(--font); font-weight: var(--weight-strong); paint-order: stroke; stroke: var(--you-ring); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.mwa-entry-t { fill: var(--fg); font-family: var(--font); font-weight: var(--weight-strong); paint-order: stroke; stroke: var(--you-ring); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .mwa-pin { fill: var(--you); stroke: var(--you-ring); vector-effect: non-scaling-stroke; stroke-width: 3px; }
 .mwa-halo { fill: var(--you); fill-opacity: 0.3; stroke: none; }
 .mwa-area { fill: var(--you); fill-opacity: 0.22; stroke: var(--you); stroke-dasharray: 4 3; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
@@ -1892,7 +1855,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .ampel__scope { margin: 0; }
 .ampel__why { margin: 0; padding-inline-start: var(--s-5); display: grid; gap: var(--s-1); font-size: var(--fs-1); }
 .ampel__src { color: var(--fg-muted); font-size: var(--fs-0); }
-.ampel__more { margin: 0; }
 .ampel__how { font-size: var(--fs-1); }
 .ampel__how summary { cursor: pointer; min-height: var(--target); padding-block: var(--s-3); box-sizing: border-box; font-weight: var(--weight-strong); }
 .ampel__how ul { margin: 0; padding-inline-start: var(--s-5); display: grid; gap: var(--s-1); }
@@ -1902,10 +1864,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .pam { margin: var(--s-3) 0 0; display: grid; gap: var(--s-2); }
 .pam__svg { display: block; width: 100%; max-width: 22rem; height: auto; aspect-ratio: 1; background: var(--map-land); border-radius: var(--r-sm); }
 .pam__cap { font-size: var(--fs-0); color: var(--fg-muted); display: grid; gap: var(--s-1); }
-/* #1114 (AC 7): a map past its deadline is its text twin, set as the caption is */
-.pam--twin { border-inline-start: 2px solid var(--line); padding-inline-start: var(--s-2); }
-.pam__twin { margin: 0; font-size: var(--fs-0); }
-.pam__key { display: inline-flex; align-items: center; gap: var(--s-1); }
 .pam-radius { fill: none; stroke: var(--accent); stroke-width: 1.5px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
 .pam-centre { fill: var(--fg); stroke: var(--surface); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .pam-mark { stroke: var(--surface); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
@@ -1916,15 +1874,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .pam-mark--green { fill: var(--lamp-go); }
 .pam-mark--neutral { fill: var(--fg-muted); }
 .pam-mark--ring { fill: var(--surface); stroke: var(--fg); stroke-width: 2px; }
-.pam-warn { fill: none; stroke-width: 3px; vector-effect: non-scaling-stroke; }
-.pam-warn--red { stroke: var(--lamp-stop); }
-.pam-warn--yellow { stroke: var(--lamp-wait); }
-.pam-key { display: inline-block; width: 0.9em; height: 0.9em; background: var(--fg-muted); }
-.pam-key--parking { border-radius: var(--r-sm); }
-.pam-key--charging { transform: rotate(45deg) scale(0.8); }
-.pam-key--station { border-radius: var(--r-pill); background: var(--surface); box-shadow: inset 0 0 0 2px var(--fg); }
-/* #1114 (ruling 3): a station lift a triangle, on the map and in its key */
-.pam-key--lift { clip-path: polygon(50% 0, 100% 90%, 0 90%); }
 /* 2.4.8 (#1085 AC 2, owner 2026-10-28): ONE rule for both maps — a mark links to its row, and its tap target is a
    24 CSS px round dot at any zoom (`MARK_TARGET_PX` in the digest's map-mark-links.ts, pinned against this rule by a test);
    transparent, so the drawing is unchanged, and the focus ring shows on it */
@@ -1945,7 +1894,6 @@ body:has(#pcard-station-lifts[hidden]) .pam-mark--in-station-lifts,
 body:has(#pcard-warnings[hidden]) .pam-mark--in-warnings { display: none; }
 .tpf__ampel { display: none; margin: var(--s-2) 0 0; }
 body:has(#pcard-roads[hidden]):has(.place-ampel .ampel__reason--in-roads) .tpf__ampel,
-body:has(#pcard-motorways[hidden]):has(.place-ampel .ampel__reason--in-motorways) .tpf__ampel,
 body:has(#pcard-warnings[hidden]):has(.place-ampel .ampel__reason--in-warnings) .tpf__ampel { display: block; }
 /* review N2 (2.3.23): a row's lamp dot with its word (`mw-lamp--<lamp>`) — on the road page's crossings card AND on the place
    page's Autobahn and Nachbarorte cards, so it lives here and not in the road page's own rules. */

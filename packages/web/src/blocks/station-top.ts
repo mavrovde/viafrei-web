@@ -28,7 +28,7 @@ export const STATION_TOP_DESK = 10;
 export const AFFECTED_PATH = "/v1/affected-stations" as const;
 export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
 
-export type StationTopRow = { readonly name: string; readonly slug: string | null; readonly cancelled: number; readonly late: number; readonly alerts: number; readonly liftsOut: number };
+type StationTopRow = { readonly name: string; readonly slug: string | null; readonly cancelled: number; readonly late: number; readonly alerts: number; readonly liftsOut: number };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const count = (v: unknown): number => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : 0);

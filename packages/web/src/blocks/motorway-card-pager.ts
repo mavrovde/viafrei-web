@@ -44,7 +44,7 @@ export function cardOpenOf(params: URLSearchParams): CardPaging["open"] {
 }
 
 /** The card's list: where it stands in the card (its first `<ul>` to the end of the fold that holds its rest), its class, its rows. */
-export type CardList = { readonly start: number; readonly end: number; readonly cls: string; readonly rows: readonly string[] };
+type CardList = { readonly start: number; readonly end: number; readonly cls: string; readonly rows: readonly string[] };
 
 const LIST_OPEN = /<ul class="(pcard__list motorway__list[^"]*)"(?: id="[^"]*")?>/u;
 const REST_OPEN = '<details class="pcard__more mwk__more">';
@@ -106,7 +106,7 @@ export function cardRowsOf(page: string, kind: MotorwayFilterKind): CardList | n
 }
 
 /** The fold's step address: the card's next rows from `from`, for a list of `n` rows. */
-export const cardMoreOf = (p: Pick<CardPaging, "lang" | "road" | "exit">, kind: MotorwayFilterKind, from: number, n: number): string =>
+const cardMoreOf = (p: Pick<CardPaging, "lang" | "road" | "exit">, kind: MotorwayFilterKind, from: number, n: number): string =>
   `${MORE_ROUTE}?card=${kind}&lang=${p.lang}&road=${encodeURIComponent(p.road)}${p.exit === null ? "" : `&exit=${encodeURIComponent(p.exit)}`}&n=${String(n)}&from=${String(from)}`;
 
 /** "Next k (a–b of n)"; `ph`: the first row it opens on a phone, whose own first page is shorter, when that differs (only one of the two is laid out). */
@@ -140,7 +140,7 @@ export function foldAfter(p: Pick<CardPaging, "lang" | "road" | "exit">, kind: M
 }
 
 /** The `?<card>=N` that opens a card to its whole list: the most pages the key names (`cardOpenOf`, 99). */
-export const WHOLE_LIST_PAGES = 99;
+const WHOLE_LIST_PAGES = 99;
 /** The class of a card cut by the page's one conditions read (`wholeListLink` under its rows; no fold of its own). */
 export const CUT_CARD_CLASS = "mwk--cut";
 const CUT_CARD = new RegExp(`^<section class="pcard mwk[^"]*\\b${CUT_CARD_CLASS}\\b`, "u");

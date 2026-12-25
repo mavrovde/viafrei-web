@@ -25,7 +25,7 @@ export const FUEL_STATION_FRAGMENT_ON = true;
 export const FUEL_STATION_PATH = "/fragment/fuel-station";
 
 /** The prices block's root class, the shape the page's loader checks. */
-export const FUEL_STATION_ROOT = "fuel-station";
+const FUEL_STATION_ROOT = "fuel-station";
 
 /**
  * The page's one script: the prices slot (`.energypage__prices`) asks for its prices when it comes into view — never

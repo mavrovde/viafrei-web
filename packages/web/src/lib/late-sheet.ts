@@ -26,6 +26,7 @@
  * above the hold, or the visitor scrolled).
  */
 
+import { LATE_SHEET_EVENT } from "./late-mark.js";
 import { lateScriptsSrc } from "./late-scripts.js";
 import { SETTINGS } from "./settings.js";
 
@@ -46,9 +47,6 @@ export function holdWaitsForScripts(type: string, pages: number = LATE_HOLD_GATE
 
 /** The hold's class: the script writes it as an empty `<i hidden>` right before itself. */
 export const LATE_SHEET_HOLD = "vf-hold";
-
-/** Dispatched on the document when the hold has gone: what stood below it can now take the focus (`consent-ui.ts`). */
-export const LATE_SHEET_EVENT = "vf:sheet";
 
 /**
  * The inline rule that holds back what follows the hold in the document: its later siblings, and the later siblings

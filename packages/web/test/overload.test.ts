@@ -363,7 +363,7 @@ describe("#1205: one pass key for every replica", () => {
   it("the process-wide book reads the shared key", () => {
     const index = read("packages/web/src/overload/index.ts");
     expect(index).toContain("createPassBook(passBookDeps())");
-    expect(index).toContain("passKeyFrom(process.env)");
+    expect(index).toContain("passKeyFrom(processEnv())");
   });
   // cross-repo(ops): generating the key on the host is the private ops repository's deploy
   it.skip("the host generates the shared key for every replica (compose and the k8s Secret alike)", () => {});

@@ -31,7 +31,7 @@ export type PlaceCardId = (typeof PLACE_CARD_IDS)[number];
  * 2026-11-02: the one "Polizei & WC" card became two, `police` and `toilets`, so a choice saved with the old card's id
  * still opens both — the only place that id is still read, and only as a key of this map.
  */
-export const RETIRED_TOPICS: Readonly<Record<string, readonly PlaceCardId[]>> = {
+const RETIRED_TOPICS: Readonly<Record<string, readonly PlaceCardId[]>> = {
   pois: ["groceries", "health", "money", "food", "lodging", "garage", "police", "toilets"],
   safety: ["police", "toilets"],
 };
@@ -108,7 +108,7 @@ export function applyTopics(html: string, chosen: readonly PlaceCardId[] | null)
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The copy of the bar: #983's words for "Alle", "Keine", "merken" (`filterCopy`), the topics' own for the rest. */
-export function topicCopy(lang: Lang): Readonly<Record<"legend" | "apply" | "all" | "none" | "allLabel" | "noneLabel" | "save" | "saved" | "forget" | "nothing" | "shown" | "attention" | "ampel", string>> {
+function topicCopy(lang: Lang): Readonly<Record<"legend" | "apply" | "all" | "none" | "allLabel" | "noneLabel" | "save" | "saved" | "forget" | "nothing" | "shown" | "attention" | "ampel", string>> {
   const f = filterCopy(lang);
   return {
     legend: t(lang, "place.topics.legend"),
@@ -129,7 +129,7 @@ export function topicCopy(lang: Lang): Readonly<Record<"legend" | "apply" | "all
 }
 
 /** "3 von 9 Themen angezeigt". */
-export function shownText(lang: Lang, n: number, total: number): string {
+function shownText(lang: Lang, n: number, total: number): string {
   return topicCopy(lang).shown.replace("{n}", () => String(n)).replace("{total}", () => String(total));
 }
 

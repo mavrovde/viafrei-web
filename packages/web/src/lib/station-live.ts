@@ -44,12 +44,3 @@ export function withStationLive(page: string, live: string | null, lang: Lang, m
   const head = page.slice(0, end).replace('href="#station-platforms"', 'href="#pcard-station-platforms"');
   return head + live + rest;
 }
-
-/**
- * 2.4.6: the static part's frame when the digest did not send it inside the deadline (and this shell holds no earlier
- * copy): the station's name (from the held station list, `lib/station-names.ts`) as the page's head, and the page's
- * loading state where its cards would stand — filled in place by the page's script like the live part.
- */
-export function stationPageLoading(lang: Lang, name: string): string {
-  return `<section class="stpage stpart--loading" id="station"><header class="stpage__head"><p class="stpage__name" translate="no">${escapeText(name)}</p></header><p class="stpage__note" role="status">${escapeText(t(lang, "tile.errorNote"))}</p><p class="stpage__note" hidden>${escapeText(t(lang, "tile.loading"))}</p></section>`;
-}

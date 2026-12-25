@@ -37,10 +37,10 @@ import type { Lang } from "../site/pages.js";
 
 export type TileKey = keyof typeof de.tiles;
 export type CityKey = keyof typeof en.cityNames;
-export type GlossaryKey = keyof typeof en.roadworks;
+type GlossaryKey = keyof typeof en.roadworks;
 
 /** One language's tile copy. German has no fuel words and no glossary: it prints the provider's own. */
-export type HomeCopy = {
+type HomeCopy = {
   readonly tiles: Readonly<Record<TileKey, string>>;
   readonly cityNames: Readonly<Record<CityKey, string>>;
   readonly fuelWords: { readonly units: Readonly<Record<string, string>>; readonly grades: Readonly<Record<string, string>> } | null;

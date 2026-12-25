@@ -44,9 +44,9 @@ const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
 type Grade = (typeof GRADE_ORDER)[number];
 const isGrade = (g: unknown): g is Grade => typeof g === "string" && (GRADE_ORDER as readonly string[]).includes(g);
 
-export const FUEL_STATION_API_PATH = "/v1/fuel-options/{fuelId}" as const;
+const FUEL_STATION_API_PATH = "/v1/fuel-options/{fuelId}" as const;
 /** The prices slot's root class (the main app's `renderFuelPrices`). */
-export const FUEL_PRICES_ROOT = "fuel-station";
+const FUEL_PRICES_ROOT = "fuel-station";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
@@ -54,8 +54,8 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 const noTranslate = (s: string): string => `<span translate="no">${esc(s)}</span>`;
 const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;
 
-export type FuelPagePrice = { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: Date };
-export type FuelPageStation = {
+type FuelPagePrice = { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: Date };
+type FuelPageStation = {
   readonly id: string;
   readonly slug: string | null;
   readonly name: string;
@@ -208,7 +208,7 @@ const blockOf = (answer: Answer): BlockRead | null => {
   return meta === null ? null : { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
 };
 
-export type FuelStationRead =
+type FuelStationRead =
   | { readonly kind: "ok"; readonly read: BlockRead; readonly station: FuelPageStation }
   | { readonly kind: "missing" }
   /** The API answers the station under another slug: this address is an older one, gone for good. */
@@ -216,7 +216,7 @@ export type FuelStationRead =
   | { readonly kind: "failed" };
 
 /** The station by its page's slug: its 404 is no page; an answer under another slug is an older address, gone (only the current slug is a page). */
-export async function readFuelStation(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number } = {}): Promise<FuelStationRead> {
+async function readFuelStation(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number } = {}): Promise<FuelStationRead> {
   if (!isEnergySlug(slug)) return { kind: "missing" };
   const answer = await cache.get<unknown>(FUEL_STATION_API_PATH, { fuelId: slug }, { apiLang: apiLangOf(lang), first: true, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
   if (answer.state === "not-found") return keyNotFound("getFuelStation") === "missing" ? { kind: "missing" } : { kind: "failed" };
@@ -275,7 +275,7 @@ async function nearReadOf(cache: ApiCache, lang: Lang, at: string, reads: CardsB
 }
 
 /** The price block (the main app's `renderFuelPrices`): one row per grade, its price and when it was reported, and the ruling's line with its note. */
-export function renderFuelPrices(lang: Lang, read: BlockRead, s: FuelPageStation, now: Date): string | null {
+function renderFuelPrices(lang: Lang, read: BlockRead, s: FuelPageStation, now: Date): string | null {
   const tk = rulingLinesOf(read.meta);
   if (tk === null) return null;
   const c = BLOCKS_COPY[lang].fuel;

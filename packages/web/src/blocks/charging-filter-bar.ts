@@ -22,14 +22,14 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 
 /** The four power bands (today's `POWER_BANDS`): AC up to 22.2 kW, DC below 50, DC below 150, HPC from 150. */
-export const POWER_BANDS = ["ac", "mid", "fast", "hpc"] as const;
-export type PowerBand = (typeof POWER_BANDS)[number];
+const POWER_BANDS = ["ac", "mid", "fast", "hpc"] as const;
+type PowerBand = (typeof POWER_BANDS)[number];
 /** The plugs the bar offers, in today's order, each by its own name except Type 2, which the page spells. */
 export const CONNECTORS = ["ccs2", "type2", "chademo", "mcs"] as const;
 export type Connector = (typeof CONNECTORS)[number];
 const CONNECTOR_NAME: Readonly<Record<Connector, string | null>> = { ccs2: "CCS2", type2: null, chademo: "CHAdeMO", mcs: "MCS" };
 /** The key of "operator not stated". */
-export const NO_OPERATOR_KEY = "-";
+const NO_OPERATOR_KEY = "-";
 const BAND_CLASS: Readonly<Record<PowerBand, string>> = { ac: "AC", mid: "DC", fast: "DC", hpc: "HPC" };
 
 export type ChargingFilter = { readonly operators: readonly string[]; readonly bands: readonly PowerBand[]; readonly plugs: readonly Connector[]; readonly freeNow: boolean };
@@ -55,7 +55,7 @@ export function connectorOf(name: unknown): Connector | null {
 }
 
 /** The words that never name a brand: legal forms and generic words (today's `OPERATOR_STOP_WORDS`). */
-export const OPERATOR_STOP_WORDS: readonly string[] = [
+const OPERATOR_STOP_WORDS: readonly string[] = [
   "gmbh", "mbh", "kgaa", "ohg", "gbr", "und", "haftungsbeschränkt",
   "stadtwerke", "energie", "energieversorgung", "mobility", "mobilität",
   "deutschland", "germany", "charging", "service", "services", "solution",
@@ -65,7 +65,7 @@ export const OPERATOR_STOP_WORDS: readonly string[] = [
 ];
 
 /** The two-letter words that do name a brand (today's `OPERATOR_SHORT_BRANDS`): "BP Europa SE", "GP JOULE Connect GmbH". */
-export const OPERATOR_SHORT_BRANDS: readonly string[] = ["bp", "gp"];
+const OPERATOR_SHORT_BRANDS: readonly string[] = ["bp", "gp"];
 
 /** The characters a key word is made of; everything else separates words. */
 const WORD_SPLIT = /[^a-z0-9äöüß]+/u;
@@ -100,7 +100,7 @@ function valuesOf(q: URLSearchParams, key: string): readonly string[] {
 const BAND_KW: Readonly<Record<PowerBand, { readonly min: number | null; readonly max: number | null }>> = { ac: { min: null, max: 22.2 }, mid: { min: 22.3, max: 49.9 }, fast: { min: 50, max: 149.9 }, hpc: { min: 150, max: null } };
 
 /** The charging-options query of a filter: what viafrei-api can keep for it (`min_kw`, `max_kw`, `connector`, `operator`, `only_available`). */
-export type ChargingApiQuery = { readonly min_kw?: number; readonly max_kw?: number; readonly connector?: Connector; readonly operator?: string; readonly only_available?: boolean };
+type ChargingApiQuery = { readonly min_kw?: number; readonly max_kw?: number; readonly connector?: Connector; readonly operator?: string; readonly only_available?: boolean };
 
 /**
  * A filter as viafrei-api's charging-options read keeps it (row #8's gap): the chosen bands' power range, when they are
@@ -168,7 +168,7 @@ function liveOf(site: Row): Live {
   return states.length > 0 ? "stale" : "none";
 }
 
-export type ChargingView = {
+type ChargingView = {
   /** The circle's radius, in metres. */
   readonly radiusM: number;
   readonly filter: ChargingFilter;
@@ -188,7 +188,7 @@ export function chargingViewOf(sites: readonly Row[], filter: ChargingFilter, ra
 }
 
 /** A band's label (today's `bandLabel`): its class's name, then its range in the page's words. */
-export function bandLabel(lang: Lang, b: PowerBand): string {
+function bandLabel(lang: Lang, b: PowerBand): string {
   const w = BLOCKS_COPY[lang].place.chargingFilter;
   const ranges: Readonly<Record<PowerBand, string>> = {
     ac: fill(w.bandUpTo, { kw: 22 }),

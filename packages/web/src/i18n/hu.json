@@ -10,8 +10,6 @@
     "skip": "Ugrás a tartalomra",
     "mainNav": "Főmenü",
     "langNav": "Nyelv választása",
-    "currentLang": "jelenlegi nyelv",
-    "sample": "Mintaértékek, nem élő adatok",
     "crumbs": "Itt jár"
   },
   "nav": {
@@ -54,22 +52,6 @@
     "meta": "Példa: így válaszol asszisztense a ViaFreivel — rövidítve, mintaértékekkel.",
     "badge": "{road} – az autópálya oldala"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Bejelentések az autópályákon"
-      },
-      "charging": {
-        "title": "Töltőpontok"
-      },
-      "lorry": {
-        "title": "Kamionparkolók"
-      },
-      "lifts": {
-        "title": "Liftek és mozgólépcsők"
-      }
-    }
-  },
   "tile": {
     "error": "most nem olvasható",
     "errorNote": "Ez a forrás most nem válaszol. Inkább nem mutatunk semmit, mint hogy egy régi számot újként mutassunk.",
@@ -91,8 +73,6 @@
     "count": "Eszközök: {n}"
   },
   "connect": {
-    "heading": "Csatlakozás 60 másodperc alatt",
-    "lead": "Egy végpont, nincs fiók, nincs kulcs. Válassza ki a kliensét, és kövesse a lépéseket.",
     "endpointLabel": "MCP-végpont (Streamable HTTP)",
     "legacyLabel": "Régebbi kliensekhez (HTTP + SSE)",
     "clients": {
@@ -165,7 +145,6 @@
     "privacy": "Adatvédelem",
     "privacySettings": "Adatvédelmi beállítások",
     "terms": "Felhasználási feltételek",
-    "languages": "Nyelvek",
     "refresh": "Ez az oldal 20 percenként újratöltődik; minden csempe mutatja, milyen régi a száma.",
     "openData": "Nyílt adatokból készült. Minden szám megnevezi a forrását."
   },
@@ -199,8 +178,7 @@
     "stationTop": {
       "head": "Állomások most: kimaradások, késések, zavarokról szóló közlemények, liftek",
       "all": "Összes pályaudvar",
-      "search": "Pályaudvar keresése",
-      "go": "Keresés"
+      "search": "Pályaudvar keresése"
     }
   },
   "tiles": {
@@ -226,7 +204,6 @@
       "again": "A fenti forrásokból is:"
     },
     "limitLabel": "Őszintén szólva",
-    "cta": "Indulás",
     "moments": {
       "commute": {
         "title": "Reggeli munkába járás",
@@ -246,7 +223,6 @@
         "q2": "Mikor indul a következő S-Bahn a frankfurti Hauptwache megállóból?",
         "a1": "{s1}, {km},{kmd} km távolságra; utána: {s2} és {s3}.",
         "limit": "Minden busz- és villamosmegálló menetrendjét megmutatjuk, amint betöltöttük — addig az állomásokat és a régió helyzetét.",
-        "board": "Menetrend a megállójában",
         "a2": "Következik: {l1}, cél: {d1}, {t1}, vágány: {p1}, +{delay1} perc, és {l2}, cél: {d2}, {t2}, +{delay2} perc; nagyobb késést nem jelentenek.",
         "q3": "Késnek most a vonatok a lipcsei főpályaudvarról?",
         "a3": "Igen, {total} közül {late}, köztük: {l1}, cél: {d1}, +{dl1} perc, vágány: {p1}, és {l2}, cél: {d2}, +{dl2} perc; a többi következő indulás ({n}) pontos."
@@ -931,7 +907,6 @@
       "exact": "kerekítve, kb. 500 m",
       "approx": "hozzávetőleges (az internetkapcsolat alapján)",
       "chosen": "kiválasztva",
-      "saved": "mentve",
       "rough": "hozzávetőleges (böngésző)"
     },
     "germany": "Egész Németország",
@@ -961,9 +936,7 @@
     },
     "geoipCredit": "Hozzávetőleges hely az IP-cím alapján:",
     "pageTitle": "{place}: lezárások, útépítések, forgalom – ViaFrei",
-    "pageDescription": "Dugók, útépítések és lezárások – hely: {place}; továbbá parkolás, töltők, üzemanyagárak és időjárási figyelmeztetések, élőben, nyílt adatokból, forrással.",
     "pageLead": "Minden, amit a ViaFrei most tud erről a helyről: {place} – nyílt adatokból, minden szám forrásával.",
-    "pageMissing": "Ezt a helyet nem ismerjük.",
     "geoipModified": "kivonat módosítva",
     "loadingCards": "A hely kártyái betöltődnek …",
     "reloadCards": "Töltse be újra az oldalt a kártyák megtekintéséhez",
@@ -1000,7 +973,6 @@
         "ampel": "A lámpa továbbra is mindent értékel – egyes okai most rejtve vannak."
       }
     },
-    "pageDescriptionRoads": "{place}: lezárások és útépítések most ezeken: {roads} – plusz dugók, parkolás, töltés és figyelmeztetések, élőben forrással.",
     "topics": {
       "legend": "Témák",
       "apply": "Alkalmaz",
@@ -1011,8 +983,6 @@
     "head": {
       "live": "Élőben:",
       "scope": "Terület",
-      "search": "Hely keresése",
-      "searchHint": "Cím, irányítószám, városrész vagy állomás",
       "locate": "Saját helyzetem használata",
       "confirmQ": "Ez a helyes hely?",
       "yes": "Igen",
@@ -1030,8 +1000,7 @@
       "recent": "Legutóbbiak",
       "popular": "Népszerűek",
       "drop": "{place} eltávolítása",
-      "found": "Javaslatok: {n}",
-      "how": "A lista egy helye, címe vagy állomása az ottani kártyákat mutatja; az Enter az egész oldalon keres."
+      "found": "Javaslatok: {n}"
     }
   },
   "newsPage": {
@@ -1084,7 +1053,6 @@
     "connectDescription": "Egy cím, kulcs nélkül: kösse be a ViaFreit a Claude, ChatGPT, Copilot, Cursor, Gemini CLI vagy Le Chat alá, és kérdezzen dugókról, vonatokról.",
     "motorwaysTitle": "Dugó és útfelújítás az autópályán most – Németország – ViaFrei",
     "motorwaysDescription": "Minden német autópálya élőben: dugók, lezárások, útépítések, terelések, parkolás és töltés, térképpel és autópályánként egy oldallal.",
-    "motorwayH1": "{road} autópálya most",
     "motorwayLead": "Dugók, lezárások és útépítések – autópálya: {road}, élőben, nyílt adatokból, mindegyik forrással és időponttal.",
     "motorwaysH1": "Autópályák Németországban",
     "motorwaysLead": "Minden autópálya az aktuális bejelentéseivel. Válasszon egyet a dugókhoz, lezárásokhoz, útépítésekhez és a nyomvonalához.",
@@ -1098,7 +1066,6 @@
     "linksMotorways": "Autópályák élőben",
     "linksPlaces": "Városok élőben",
     "allMotorways": "Minden autópálya",
-    "allPlaces": "További városok",
     "imprintDescription": "A viafrei.de impresszuma: ki üzemelteti a ViaFreit, a valós idejű mobilitási platformot MI-asszisztensek számára, és hogyan érhető el.",
     "privacyDescription": "A viafrei.de adatvédelmi tájékoztatója: mit tárol a ViaFrei és mit nem, hogyan működik a hozzájárulás és milyen jogai vannak – fiók nélkül.",
     "termsDescription": "A ViaFrei felhasználási feltételei: milyen feltételekkel használhat olyan adatokat, mint a Toll Collect GmbH kamionparkolóinak foglaltsága.",
@@ -1171,7 +1138,6 @@
     "nearby": {
       "question": "Mi van itt a közelben?",
       "near": "{km} km-en belül: állomás: {station}; töltőállomások: {charging}, parkolás: {parking} (mindegyikből legfeljebb három látható).",
-      "noStation": "{km} km-en belül nincs állomás; töltőállomások: {charging}, parkolás: {parking} (mindegyikből legfeljebb három látható).",
       "none": "{km} km-en belül nincs nyilvántartva állomás, töltőállomás vagy parkoló."
     },
     "poi": {
@@ -1208,8 +1174,6 @@
   },
   "search": {
     "label": "Keresés a ViaFrein",
-    "placeholder": "Hely, autópálya, állomás, oldal …",
-    "submit": "Keresés",
     "title": "Keresés",
     "description": "Helyek, autópályák, csomópontok, állomások és oldalak keresése a ViaFrein.",
     "hint": "Írjon be legalább két karaktert.",

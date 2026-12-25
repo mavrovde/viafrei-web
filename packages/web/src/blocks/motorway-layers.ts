@@ -39,7 +39,7 @@ import type { RoadJunction } from "./motorway-first.js";
 import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingViewOf, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 
 /** A junction of the road (`listMotorways`), the one an API row names or the nearest to it. */
-export type LayerJunction = { readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number };
+type LayerJunction = { readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
@@ -116,7 +116,7 @@ function groupOf(kind: string | null, name: string | null): 0 | 1 | 2 {
 type AmenityKey = keyof (typeof BLOCKS_COPY)["de"]["mw"]["amenity"]["words"];
 
 /** The amenity line its publisher states (today's `amenitiesHtml`): the present ones, then the stated "no"s, or "not reported". */
-export function amenityHtml(lang: Lang, v: unknown): string {
+function amenityHtml(lang: Lang, v: unknown): string {
   const c = BLOCKS_COPY[lang].mw.amenity;
   const order = Object.keys(c.words) as AmenityKey[];
   const present = isObj(v) ? arr(v["present"]).filter((x): x is AmenityKey => typeof x === "string" && x in c.words) : [];
@@ -198,8 +198,8 @@ export function placeNearHtml(lang: Lang, v: unknown): string {
  * #891 (steward O3, C1, C3): the charging site nearest a site of a place's parking card (`listParkingOptions`
  * include=nearest_charging, `nearestCharging`), a line of its own under OpenStreetMap's: "In der Nähe (Luftlinie):
  * Ladesäule 150 kW, 110 m (RheinEnergie)", the operator a proper name; linked to its point where the answer gives one.
- * Credited by its own family's line in the card's foot (`nearChargerFamilies`). Nothing when the answer names none (an
- * API before Release B, or no charging site in reach).
+ * Credited by its own family's line in the card's foot (`nearChargerFamilies`). Nothing when the answer names none (no
+ * charging site in reach).
  */
 export function placeChargerHtml(lang: Lang, v: unknown): string {
   if (!isObj(v)) return "";
@@ -240,7 +240,7 @@ const CHIP_LEAD: readonly AmenityKey[] = ["toilet", "shower", "restaurant", "sna
  * chips, a group of their own, one per kind a listed site has nearby, no count. CSS only (`site.css`,
  * `motorway-page.css`): a checked chip hides every row without its class. Nothing for a group no chip could keep a row in.
  */
-export function parkingChipsHtml(lang: Lang, sites: readonly Record<string, unknown>[], free: (x: Record<string, unknown>) => boolean): string {
+function parkingChipsHtml(lang: Lang, sites: readonly Record<string, unknown>[], free: (x: Record<string, unknown>) => boolean): string {
   const c = BLOCKS_COPY[lang].mw.amenity;
   const m = c.chips;
   const chip = (value: string, word: string): string => `<label class="chip"><input type="checkbox" value="${value}"> ${esc(word)}</label>`;
@@ -496,7 +496,7 @@ export function truckSpaceOf(parking: BlockRead | null, js: readonly LayerJuncti
 // ---------------------------------------------------------------------------
 
 /** A site of `listMotorwayCharging` as the shared charging block reads one: its points by the answer's own tally. */
-export function chargingSiteOf(v: Record<string, unknown>): Site | null {
+function chargingSiteOf(v: Record<string, unknown>): Site | null {
   const id = str(v["siteId"]);
   const family = str(v["sourceFamily"]);
   if (id === null || family === null) return null;
@@ -533,7 +533,7 @@ export function chargingSiteOf(v: Record<string, unknown>): Site | null {
 
 /** The charging card: the read's time, each site the shared block with its junction, the free ones first over the cap. */
 /** How far from a junction or service area a charger is "at" it: the radius the filter's lines name (the main app's `CHARGING_ANCHOR_M`). */
-export const MOTORWAY_CHARGING_ANCHOR_M = 600;
+const MOTORWAY_CHARGING_ANCHOR_M = 600;
 
 /**
  * #1081 on a road (prod 0.11.7's motorway charging card): the filter bar over the road's chargers. `circle` is the

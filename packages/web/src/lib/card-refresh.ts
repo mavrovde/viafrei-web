@@ -56,13 +56,13 @@ export function validatorOf(asked: string | null): string | null {
 }
 
 /** #1042: the station page's live cards, refreshed in place like a place card. */
-export const STATION_LIVE_CARDS = Object.keys(STATION_REFRESH_SECONDS);
+const STATION_LIVE_CARDS = Object.keys(STATION_REFRESH_SECONDS);
 
 /** The place cards a refresh may ask for (every one of the cadence table, the Ampel's too: the fuel card never, #1065). */
 const isPlaceCard = (card: string): boolean => card in PLACE_REFRESH_SECONDS;
 
 /** What a refresh asks: the card's origin, the card, the language, the page's own choices (a station board's filters, a charging filter). */
-export type CardRefreshAsk = { readonly origin: CardOrigin; readonly card: string; readonly lang: Lang; readonly params: URLSearchParams };
+type CardRefreshAsk = { readonly origin: CardOrigin; readonly card: string; readonly lang: Lang; readonly params: URLSearchParams };
 
 /**
  * A public request read, or null when it is malformed. A station card (`station=<slug>`) carries the person's choices of
@@ -92,10 +92,10 @@ export function cardRefreshAsk(params: URLSearchParams): CardRefreshAsk | null {
   return { origin: { place }, card, lang, params: ev };
 }
 
-export type CardRefreshOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date };
+type CardRefreshOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date };
 
 /** The card's article re-read from viafrei-api with its hooks: null for a page that no longer shows it, undefined when a read failed. */
-export async function refreshedCard(ask: CardRefreshAsk, o: CardRefreshOptions): Promise<string | null | undefined> {
+async function refreshedCard(ask: CardRefreshAsk, o: CardRefreshOptions): Promise<string | null | undefined> {
   const { origin, card, lang } = ask;
   if ("place" in origin) {
     const ev = ask.params.toString();

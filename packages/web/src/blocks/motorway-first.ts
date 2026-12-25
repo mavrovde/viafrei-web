@@ -36,7 +36,7 @@ export const junctionAnchor = (j: Pick<RoadJunction, "id">): string => `mw-j-${j
 export const landAnchor = (state: string): string => `mw-land-${state}`;
 
 /** At most this many junctions named under the intro (today's `INTRO_JUNCTIONS_MAX`); the cards hold the rest. */
-export const INTRO_JUNCTIONS_MAX = 5;
+const INTRO_JUNCTIONS_MAX = 5;
 
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const bare = (n: string): string => n.replace(/^(?:AS|AK|AD)\.?\s+/u, "").trim().toLocaleLowerCase("de");
@@ -52,7 +52,7 @@ export function junctionOfName(junctions: readonly RoadJunction[] | null, name: 
 }
 
 /** The junction a report is placed at: the first its position names. */
-export function junctionOfReport(junctions: readonly RoadJunction[] | null, s: Situation): RoadJunction | null {
+function junctionOfReport(junctions: readonly RoadJunction[] | null, s: Situation): RoadJunction | null {
   const p = s.position;
   return junctionOfName(junctions, p?.junctionFrom, p?.junctionFromNumber) ?? junctionOfName(junctions, p?.junctionTo, p?.junctionToNumber);
 }
@@ -65,7 +65,7 @@ const SEVERITY = { closures: "closure", jams: "jam", warnings: "disruption", roa
 const LAMP: Readonly<Record<"red" | "amber" | "green", StatusLamp>> = { red: "red", amber: "amber", green: "green" };
 
 /** A listed stretch as today's first block writes it: "AS X - AS Y" without the "AS" mark, an en dash between; null when the report names no junction. */
-export function stretchOf(s: Situation): string | null {
+function stretchOf(s: Situation): string | null {
   const strip = (n: string | null | undefined): string => (n ?? "").replace(/\bAS\s+/gu, "").trim();
   const a = strip(s.position?.junctionFrom);
   const b = strip(s.position?.junctionTo);
@@ -116,7 +116,7 @@ function itemOf(lang: Lang, road: string, x: PlacedReport, now: Date): TopItem {
   };
 }
 
-export type FirstInput = {
+type FirstInput = {
   readonly road: string;
   readonly lamp: "red" | "amber" | "green";
   readonly cond: BlockRead;
@@ -188,7 +188,7 @@ export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string 
 // ---------------------------------------------------------------------------
 
 /** The road's length along its own chains of the lines layer, km (the steps between two chains not counted); null without a line. */
-export function roadKm(lines: BlockRead | null, road: string): number | null {
+function roadKm(lines: BlockRead | null, road: string): number | null {
   const data = lines?.data;
   const features = typeof data === "object" && data !== null && Array.isArray((data as { features?: unknown }).features) ? ((data as { features: unknown[] }).features as { geometry?: { type?: string; coordinates?: unknown }; properties?: { road?: unknown } }[]) : [];
   let m = 0;
@@ -270,7 +270,7 @@ function chainMetres(chain: Chain): number {
 }
 
 /** The ids an HTML text renders: a link is made only to one of these. */
-export const idsIn = (html: string): ReadonlySet<string> => new Set([...html.matchAll(/\sid="([^"]+)"/gu)].map((x) => x[1]!));
+const idsIn = (html: string): ReadonlySet<string> => new Set([...html.matchAll(/\sid="([^"]+)"/gu)].map((x) => x[1]!));
 
 /** A template with HTML slots: the template escaped, the slots put in as given. */
 function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
@@ -294,7 +294,7 @@ function linkFigure(text: string, id: string, link: (id: string, html: string) =
   return `${esc(text.slice(0, m.index))}${link(id, esc(body))}${esc(tail)}`;
 }
 
-export type IntroInput = {
+type IntroInput = {
   readonly road: string;
   readonly junctions: readonly RoadJunction[] | null;
   readonly lines: BlockRead | null;
@@ -309,7 +309,7 @@ export type IntroInput = {
 };
 
 /** "Betroffen: AS X, AK Y." — the junctions with a closure, a jam or roadworks reported now, in road order, each linked to its exit page; "" when none. */
-export function happeningHtml(lang: Lang, i: Pick<IntroInput, "road" | "junctions" | "placed" | "stale" | "slug">): string {
+function happeningHtml(lang: Lang, i: Pick<IntroInput, "road" | "junctions" | "placed" | "stale" | "slug">): string {
   if (i.stale || i.junctions === null) return "";
   const js = i.junctions;
   const at = [...new Set(i.placed.filter((x) => x.card !== "warnings").flatMap((x) => {
@@ -400,11 +400,11 @@ export function registerAttribution(id: string): Attribution {
   return { family: id, domain: "reference", publisher: r.text, text: r.text, licence: r.licence?.name ?? "", licenceUrl: r.licence?.url ?? "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: r.url };
 }
 
-export function landsAttribution(): Attribution {
+function landsAttribution(): Attribution {
   return registerAttribution("bkg_gvisys");
 }
 
-export type UsedInput = {
+type UsedInput = {
   readonly cond: BlockRead;
   readonly placed: readonly PlacedReport[];
   /** Families of the conditions the page states beyond the reports listed (the measured state, `measuredFamilies`). */

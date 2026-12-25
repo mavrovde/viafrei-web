@@ -23,7 +23,7 @@ const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 export const STATION_FIRST_DEPARTURES = 3;
 const RAIL_LAMP: Readonly<Record<string, StatusLamp>> = { red: "red", yellow: "amber", green: "green" };
 /** A rail lamp as the page head's lamp: yellow is the pattern's amber, anything not judged its unknown. */
-export const railLamp = (l: unknown): StatusLamp => RAIL_LAMP[str(l) ?? ""] ?? "unknown";
+const railLamp = (l: unknown): StatusLamp => RAIL_LAMP[str(l) ?? ""] ?? "unknown";
 const lampWord = (lang: Lang, l: StatusLamp): string => PAGE_HEAD_COPY[lang].lamp[l];
 const anchor = (id: string): string => `pcard-station-${id}`;
 const boardAnchor = `#${anchor("board")}`;
@@ -72,7 +72,7 @@ export function reasonHref(lang: Lang, slug: string | null, r: Row): string {
   }
 }
 
-export type StationFirstInput = {
+type StationFirstInput = {
   readonly slug: string | null;
   /** The page answer's `railAmpel` (lamp, reasons, lines). */
   readonly ampel: unknown;
@@ -191,8 +191,8 @@ export function chipsHtml(lang: Lang, x: StationChips): string {
 }
 
 /** The modes a station is served by, in today's order. */
-export const SERVED_MODES = ["rail", "sbahn", "subway", "tram", "bus"] as const;
-export type ServedMode = (typeof SERVED_MODES)[number];
+const SERVED_MODES = ["rail", "sbahn", "subway", "tram", "bus"] as const;
+type ServedMode = (typeof SERVED_MODES)[number];
 const SERVED_BADGE = { rail: "long", sbahn: "sbahn", subway: "subway", tram: "tram", bus: "bus" } as const;
 const isUName = (l: string): boolean => /^U\s?\d/u.test(l.trim());
 export type LineGroup = { readonly modes: readonly string[]; readonly lines: readonly string[] };
@@ -263,8 +263,8 @@ export function linesHereHtml(lang: Lang, slug: string | null, groups: readonly 
 }
 
 /** The nearby map's frame: a square of `MAP_SIZE` units, the walking radius drawn at `MAP_RING` units from its centre. */
-export const MAP_SIZE = 240;
-export const MAP_RING = 100;
+const MAP_SIZE = 240;
+const MAP_RING = 100;
 type Point = { readonly lat: number; readonly lon: number };
 
 /** A point on the map (today's `mapPoint`): metres east and north of the station scaled to the ring, held inside the frame. */
@@ -283,7 +283,7 @@ export function mapPoint(at: Point, p: Point, radiusM: number): { readonly x: nu
   return { x: Math.round((MAP_SIZE / 2 + x) * 10) / 10, y: Math.round((MAP_SIZE / 2 + y) * 10) / 10 };
 }
 
-export type MapStop = { readonly letter: string; readonly name: string; readonly href: string | null; readonly point: Point | null };
+type MapStop = { readonly letter: string; readonly name: string; readonly href: string | null; readonly point: Point | null };
 type PlacedStop = MapStop & { readonly href: string; readonly point: Point };
 const placed = (s: MapStop): s is PlacedStop => s.point !== null && s.href !== null;
 

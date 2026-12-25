@@ -67,10 +67,9 @@ describe("#1099: the streets are stroked lines, never filled shapes", () => {
     }
   });
 
-  it("the streets' legend key is a line in the streets' colour, spaced from its word", () => {
+  it("the streets' legend key is a line in the streets' colour", () => {
     const key = /\.mw-key--streets \{([^}]*)\}/.exec(site)?.[1] ?? "";
     expect(key).toMatch(/background: var\(--map-road\)/);
     expect(key).toMatch(/height: 0\.3em/);
-    expect(/\.pam__key \{([^}]*)\}/.exec(site)?.[1] ?? "").toMatch(/gap: /);
   });
 });

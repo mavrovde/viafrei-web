@@ -10,7 +10,6 @@
  * shape this comment promises — the nine ids, both paths per id, no two
  * paths equal, the nine home blocks in order.
  */
-import { SETTINGS } from "../lib/settings.js";
 
 /**
  * The languages that are LIVE: listed, linked, in the sitemap (D6). The five
@@ -162,7 +161,7 @@ export const HOME_BLOCKS = [
   "audience", // … under both: travellers, developers, business
   "sources", // the duplicate credit list of what is on the page, what we do not answer, privacy — and the footer
 ] as const;
-export type HomeBlock = (typeof HOME_BLOCKS)[number];
+type HomeBlock = (typeof HOME_BLOCKS)[number];
 
 /** The header anchors, in nav order — three, and the one filled action. */
 export const HOME_ANCHORS: readonly HomeBlock[] = ["day", "start", "tools"];
@@ -191,14 +190,6 @@ export function pageAt(path: string): { readonly id: PageId; readonly lang: Lang
 }
 
 /**
- * The home's automatic reload, in seconds (D3). Owner 2026-10-03: 20 minutes
- * instead of 60 s, because a timed reload throws screen-reader and keyboard
- * users back to the top (axe meta-refresh, WCAG 2.2.1). Every tile shows its
- * own age between reloads. `e2e/a11y.e2e.ts` excepts meta-refresh on the home
- * ONLY at exactly this value, so a change here is a change to that exception.
- */
-export const HOME_REFRESH_S = SETTINGS.homeRefreshS;
-/**
  * Where the home's automatic reload goes: the same page, MARKED (#564 review).
  * A reload is a navigation like a person's, and a marked render — and the
  * island on it, until the person touches the place bar — asks no provider for
@@ -206,5 +197,3 @@ export const HOME_REFRESH_S = SETTINGS.homeRefreshS;
  * avoid "regelmäßige, nicht explizit vom User initiierte Requests".
  */
 export const HOME_REFRESH_URL = "?r=auto";
-/** The meta refresh's `content`, exactly: the delay and the marked address. The a11y exception and the Lighthouse gate pin this value. */
-export const HOME_REFRESH_CONTENT = `${String(HOME_REFRESH_S)};url=${HOME_REFRESH_URL}`;

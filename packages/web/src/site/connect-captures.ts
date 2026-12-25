@@ -20,7 +20,7 @@ import { phoneClients } from "./connect-phone.js";
 export type CaptureTarget = `client:${string}:${string}` | `phone:${string}:${string}` | `ask:${string}` | `live:${string}`;
 
 /** Who can take a pending capture: the owner (a signed-in account or a desktop app we do not run). */
-export type PendingCapture = { readonly by: "owner"; readonly what: string };
+type PendingCapture = { readonly by: "owner"; readonly what: string };
 
 const ASK = "the question asked in a signed-in assistant with ViaFrei connected, fresh from production: ViaFrei's answer with its attribution line";
 const LIVE = "this example's question asked in a signed-in assistant with ViaFrei connected, fresh from production: the answer with its attribution line";

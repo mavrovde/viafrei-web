@@ -27,7 +27,7 @@ import type { MomentAnswer } from "./examples.js";
  * (v1.8.2), one call per question with the arguments it implies; the words
  * are `connectPage.askAnswers.<key>` in the deck, the shape `MomentAnswer`'s.
  */
-export type ConnectPrompt = {
+type ConnectPrompt = {
   readonly tool: string;
   readonly key: MessageKey;
   readonly answerKey: MessageKey;

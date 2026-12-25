@@ -154,7 +154,7 @@ let warmed: string | null = null;
 let warmTimer: NodeJS.Timeout | undefined;
 
 /** The exit list, `held` when the catalogue gave none now and this is the last one this process read whole. */
-export type ExitList = { readonly entries: readonly ExitRegisterEntry[]; readonly held: boolean };
+type ExitList = { readonly entries: readonly ExitRegisterEntry[]; readonly held: boolean };
 
 /**
  * The exit list the exit file and the exit pages' robots BOTH read (viafrei-web#13 review): the catalogue's, else

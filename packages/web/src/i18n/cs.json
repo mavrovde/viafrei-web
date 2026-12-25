@@ -10,8 +10,6 @@
     "skip": "Přejít k obsahu",
     "mainNav": "Hlavní navigace",
     "langNav": "Vyberte jazyk",
-    "currentLang": "zvolený jazyk",
-    "sample": "Ukázkové hodnoty, ne živá data",
     "crumbs": "Nacházíte se zde"
   },
   "nav": {
@@ -54,22 +52,6 @@
     "meta": "Příklad: takto odpovídá váš asistent s ViaFrei — zkráceno, s ukázkovými hodnotami.",
     "badge": "{road} – stránka dálnice"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Hlášení z dálnic"
-      },
-      "charging": {
-        "title": "Nabíjecí body"
-      },
-      "lorry": {
-        "title": "Parkování pro kamiony"
-      },
-      "lifts": {
-        "title": "Výtahy a eskalátory"
-      }
-    }
-  },
   "tile": {
     "error": "teď nečitelné",
     "errorNote": "Tento zdroj teď neodpovídá. Raději neukážeme nic, než abychom staré číslo vydávali za nové.",
@@ -91,8 +73,6 @@
     "count": "{n, plural, one {# nástroj} few {# nástroje} other {# nástrojů}}"
   },
   "connect": {
-    "heading": "Připojeno za 60 sekund",
-    "lead": "Jedna adresa, žádný účet, žádný klíč. Vyberte svého klienta a postupujte podle kroků.",
     "endpointLabel": "Koncový bod MCP (Streamable HTTP)",
     "legacyLabel": "Pro starší klienty (HTTP + SSE)",
     "clients": {
@@ -165,7 +145,6 @@
     "privacy": "Ochrana soukromí",
     "privacySettings": "Nastavení soukromí",
     "terms": "Podmínky použití",
-    "languages": "Jazyky",
     "refresh": "Tato stránka se obnovuje každých 20 minut; každá dlaždice ukazuje, jak staré je její číslo.",
     "openData": "Postaveno z otevřených dat. Každé číslo uvádí svůj zdroj."
   },
@@ -199,8 +178,7 @@
     "stationTop": {
       "head": "Nádraží teď: zrušené spoje, zpoždění, hlášení o mimořádnostech, výtahy",
       "all": "Všechna nádraží",
-      "search": "Hledat nádraží",
-      "go": "Hledat"
+      "search": "Hledat nádraží"
     }
   },
   "tiles": {
@@ -226,7 +204,6 @@
       "again": "Také podle zdrojů výše:"
     },
     "limitLabel": "Upřímně řečeno",
-    "cta": "Začít",
     "moments": {
       "commute": {
         "title": "Ráno do práce",
@@ -246,7 +223,6 @@
         "q2": "Kdy jede další S-Bahn ze zastávky Frankfurt Hauptwache?",
         "a1": "{s1}, {km},{kmd} km odsud; dál {s2} a {s3}.",
         "limit": "Jízdní řád každé autobusové a tramvajové zastávky ukážeme, jakmile bude načten — do té doby nádraží a situaci ve vašem regionu.",
-        "board": "Jízdní řád na vaší zastávce",
         "a2": "Nejdřív {l1}, směr {d1}, v {t1} z koleje {p1}, +{delay1} min, a {l2}, směr {d2}, v {t2}, +{delay2} min; větší zpoždění hlášena nejsou.",
         "q3": "Odjíždějí teď z hlavního nádraží v Lipsku vlaky se zpožděním?",
         "a3": "Ano, {late} z {total}, mezi nimi: {l1}, směr {d1}, +{dl1} min, z koleje {p1}, a {l2}, směr {d2}, +{dl2} min; ostatní nejbližší odjezdy ({n}) jsou včas."
@@ -931,7 +907,6 @@
       "exact": "zaokrouhleno, asi 500 m",
       "approx": "přibližně (podle vašeho internetového připojení)",
       "chosen": "vybráno",
-      "saved": "uloženo",
       "rough": "přibližně (prohlížeč)"
     },
     "germany": "Celé Německo",
@@ -961,9 +936,7 @@
     },
     "geoipCredit": "Přibližné místo podle IP adresy:",
     "pageTitle": "{place}: uzavírky, práce na silnici, doprava – ViaFrei",
-    "pageDescription": "Kolony, práce na silnici a uzavírky v místě {place}, k tomu parkování, nabíječky, ceny paliv a varování před počasím – živě z otevřených dat, se zdrojem.",
     "pageLead": "Vše, co ViaFrei právě ví o místě {place} – z otevřených dat, se zdrojem u každého čísla.",
-    "pageMissing": "Toto místo neznáme.",
     "geoipModified": "výňatek upraven",
     "loadingCards": "Karty pro toto místo se načítají …",
     "reloadCards": "Načtěte stránku znovu a uvidíte karty",
@@ -1000,7 +973,6 @@
         "ampel": "Semafor dál hodnotí vše – některé jeho důvody jsou teď skryté."
       }
     },
-    "pageDescriptionRoads": "{place}: uzavírky a práce na silnici nyní na {roads} – k tomu kolony, parkování, nabíjení a výstrahy, živě se zdrojem.",
     "topics": {
       "legend": "Témata",
       "apply": "Použít",
@@ -1011,8 +983,6 @@
     "head": {
       "live": "Živě pro",
       "scope": "Oblast",
-      "search": "Hledat místo",
-      "searchHint": "Adresa, PSČ, čtvrť nebo nádraží",
       "locate": "Použít moji polohu",
       "confirmQ": "Je to správné místo?",
       "yes": "Ano",
@@ -1030,8 +1000,7 @@
       "recent": "Nedávné",
       "popular": "Oblíbené",
       "drop": "Odebrat {place}",
-      "found": "Návrhy: {n}",
-      "how": "Místo, adresa nebo nádraží ze seznamu zobrazí karty odtud; Enter prohledá celý web."
+      "found": "Návrhy: {n}"
     }
   },
   "newsPage": {
@@ -1084,7 +1053,6 @@
     "connectDescription": "Jedna adresa, žádný klíč: připojte ViaFrei v Claude, ChatGPT, Copilot, Cursor, Gemini CLI nebo Le Chat a ptejte se živě na kolony, vlaky a parkování.",
     "motorwaysTitle": "Kolony a stavby na dálnicích teď – Německo – ViaFrei",
     "motorwaysDescription": "Všechny německé dálnice živě: kolony, uzavírky, práce na silnici, objížďky, parkování a nabíjení, s mapou a stránkou pro každou dálnici.",
-    "motorwayH1": "Dálnice {road} teď",
     "motorwayLead": "Kolony, uzavírky a práce na silnici na {road}, živě z otevřených dat, se zdrojem a stavem.",
     "motorwaysH1": "Dálnice v Německu",
     "motorwaysLead": "Každá dálnice s aktuálními hlášeními. Vyberte jednu a uvidíte kolony, uzavírky, práce na silnici a její průběh.",
@@ -1098,7 +1066,6 @@
     "linksMotorways": "Dálnice živě",
     "linksPlaces": "Města živě",
     "allMotorways": "Všechny dálnice",
-    "allPlaces": "Další města",
     "imprintDescription": "Tiráž viafrei.de: kdo provozuje ViaFrei, platformu mobility v reálném čase pro AI asistenty, a jak kontaktovat provozovatele.",
     "privacyDescription": "Zásady ochrany soukromí viafrei.de: co ViaFrei ukládá a co ne, jak funguje souhlas a jaká máte práva – bez účtu a bez profilu.",
     "termsDescription": "Podmínky použití ViaFrei: za jakých podmínek smíte používat data, jako je obsazenost parkovišť pro nákladní vozidla od Toll Collect GmbH.",
@@ -1171,7 +1138,6 @@
     "nearby": {
       "question": "Co je tu poblíž?",
       "near": "Do {km} km: nádraží {station}; nabíjecí stanice: {charging}, parkoviště: {parking} (z každého nejvýš tři).",
-      "noStation": "Do {km} km žádné nádraží; nabíjecí stanice: {charging}, parkoviště: {parking} (z každého nejvýš tři).",
       "none": "Do {km} km není evidováno nádraží, nabíjecí stanice ani parkoviště."
     },
     "poi": {
@@ -1208,8 +1174,6 @@
   },
   "search": {
     "label": "Hledat na ViaFrei",
-    "placeholder": "Místo, dálnice, nádraží, stránka …",
-    "submit": "Hledat",
     "title": "Hledání",
     "description": "Najděte místa, dálnice, křižovatky, nádraží a stránky ViaFrei.",
     "hint": "Zadejte alespoň dva znaky.",

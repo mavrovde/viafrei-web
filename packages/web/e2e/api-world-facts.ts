@@ -2,7 +2,7 @@
  * What the API states of a source beside its data since viafrei-api 2.24.0, put into the world's answers, whose recordings
  * predate it: a family's `role` in `meta.freshness`, how far a road situation's source reaches and whose it is, the family
  * an occupancy was read from, the sources a road's status was read without (none here), whose a detour recommendation is,
- * the live source a charging site credits, that no further fee of a charge point is known (2.26.0), that a station unit's description may be shown, and the legal details of each
+ * the live source a charging site credits, that no further fee and no price of a charge point is known (2.29.0), that a station unit's description may be shown, and the legal details of each
  * row of the source list. A value an answer already states stays.
  *
  * What a source is comes from `test/fixtures/api-source-facts.json`, taken from viafrei-api's own test seed
@@ -60,7 +60,7 @@ export function withSourceFacts<T>(body: T): T {
     if (isObj(out["punctuality"]) && "sourceFamily" in out["punctuality"]) out["punctuality"] = { modes: [], ...out["punctuality"] };
     if (Array.isArray(out["chargePoints"]) && typeof family === "string") {
       const live = isLive(out) ? liveFamily(family, credits) : undefined;
-      return { alsoFamilies: live === undefined ? [] : [live], fromRegister: family === CHARGING_REGISTER, ...out, chargePoints: each(out["chargePoints"], "availability", { furtherFee: false }) };
+      return { alsoFamilies: live === undefined ? [] : [live], fromRegister: family === CHARGING_REGISTER, ...out, chargePoints: each(out["chargePoints"], "availability", { furtherFee: false, prices: null }) };
     }
     if (!SITUATION.every((k) => k in out)) return out;
     const { scope, precedence, motorwayOperator, plannedOnly } = usageOf(family, false);

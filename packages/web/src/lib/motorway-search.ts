@@ -30,7 +30,7 @@ export const SEARCH_SECTION_ID = "mw-search";
 /** The quiet time after the last key before the page is asked (ms). */
 export const SEARCH_DEBOUNCE_MS = SETTINGS.searchDebounceMs;
 /** The status region the script keeps (`role="status"`), the one that announces the count. */
-export const SEARCH_LIVE_CLASS = "mws__live";
+const SEARCH_LIVE_CLASS = "mws__live";
 
 /** Whether an embedded fragment carries the search box (the page then includes the script). */
 export const hasSearchBox = (fragment: string): boolean => fragment.includes(`id="${SEARCH_INPUT_ID}"`);

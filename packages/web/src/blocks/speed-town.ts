@@ -26,7 +26,7 @@ export const PLACE_SPEED_TOWN_WAIT_MS = SETTINGS.placeSpeedTownWaitMs;
 /** The smallest circle the operation takes: only the rows with no point are used, so the located ones are kept few. */
 const TOWN_RADIUS_M = 1_000;
 
-/** A part of a town's list: where it goes on (`next`, the API's cursor), null on the last one and from an API without pages. */
+/** A part of a town's list: where it goes on (`next`, the API's cursor), null on the last one. */
 export type TownRead = BlockRead & { readonly list: { readonly at: string; readonly ags: string; readonly next: string | null } };
 
 /** One read of the list: its first part, or the one after `cursor`. */
@@ -70,7 +70,7 @@ export function townPartRows(r: TownRead, held: readonly string[], now: Date): {
 // ---------------------------------------------------------------- the list's further parts, each behind a fold
 
 /** The `card` word of a further part on `/fragment/more`. */
-export const SPEED_CARD = "speed";
+const SPEED_CARD = "speed";
 /** A cursor as the API gives it: opaque, in the characters of a URL's query. */
 const CURSOR = /^[\w.~+/=:-]{1,512}$/u;
 const POINT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;

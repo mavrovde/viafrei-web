@@ -56,7 +56,7 @@ export const FROZEN_AT: Date = FIXTURE_NOW;
 export const PAGE_MASKS = [".age", ".fresh__age", "time"] as const;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-export const BASELINE_DIR = join(HERE, "..", "e2e", "__screenshots__", "linux");
+const BASELINE_DIR = join(HERE, "..", "e2e", "__screenshots__", "linux");
 
 /**
  * #989: the language menu OPEN, header and footer — the flags live inside a closed `<details>`, so no
@@ -89,7 +89,7 @@ export const RELATED_ROAD = "A7";
 export const RELATED_WIDTHS = [390, 1120] as const;
 export const RELATED_SHOTS = ["crossings", "map"] as const;
 /** On the fixture A7, about 8 km from its first junction (the #1032 e2e's position). */
-export const RELATED_POSITION = { latitude: 54.7551, longitude: 9.4999, accuracy: 20 } as const;
+const RELATED_POSITION = { latitude: 54.7551, longitude: 9.4999, accuracy: 20 } as const;
 export function relatedShotName(what: (typeof RELATED_SHOTS)[number], width: number, scheme: string): string {
   return `related-${what}-${RELATED_ROAD.toLowerCase()}-de-${String(width)}-${scheme}.png`;
 }
@@ -108,7 +108,7 @@ export const BOARD_SHOTS = [
   { what: "station-board", path: "/de/station/koeln-hbf", card: "#pcard-station-board", widths: [320, 360, 390, 1280] },
   { what: "place-stations", path: "/de/place/koeln", card: "#pcard-stations", widths: [360] },
 ] as const;
-export const BOARD_MASKS = ["time:visible", ".pcard__in:visible", ".age:visible", ".fresh__age:visible"] as const;
+const BOARD_MASKS = ["time:visible", ".pcard__in:visible", ".age:visible", ".fresh__age:visible"] as const;
 export const BOARD_SHOT_COUNT = BOARD_SHOTS.reduce((n, b) => n + b.widths.length, 0);
 export function boardShotName(what: (typeof BOARD_SHOTS)[number]["what"], width: number, scheme: string): string {
   return `board-${what}-de-${String(width)}-${scheme}.png`;

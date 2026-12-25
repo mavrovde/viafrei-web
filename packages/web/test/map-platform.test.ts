@@ -18,7 +18,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { mapPlatformOfUserAgent } from "@viafrei/design";
 import { clickEvent, factsOf } from "../src/analytics/listener.js";
-import { mapQuery } from "../src/lib/tiles.js";
 import { varyWith } from "../src/lib/vary.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
@@ -46,11 +45,7 @@ describe("condition 9: the platform, reduced first and alone", () => {
   // cross-repo(ops): the nginx configuration of the edge and the fragment cache is the private ops repository's
   it.skip("no Accept-CH anywhere in the nginx configuration", () => {});
 
-  it("only three values reach a fragment's address, and other adds nothing to a URL", () => {
-    expect(mapQuery({ mapPlatform: "android" })).toBe("&map=android");
-    expect(mapQuery({ mapPlatform: "ios" })).toBe("&map=ios");
-    expect(mapQuery({ mapPlatform: "other" })).toBe("");
-    expect(mapQuery({})).toBe("");
+  it("a user agent is read as one of three platforms", () => {
     expect(mapPlatformOfUserAgent("Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile Safari/537.36")).toBe("android");
   });
 

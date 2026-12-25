@@ -123,7 +123,7 @@ describe("the configuration (clarityConfigOf, readEnv)", () => {
   });
   it("the middleware reads it once at load and ends the process on a refusal, with one line and no value", () => {
     const mw = read("src/middleware.ts");
-    expect(mw).toMatch(/const CLARITY_ID = \(\(\): string \| undefined => \{\s*try \{\s*return clarityConfigOf\(process\.env\);/);
+    expect(mw).toMatch(/const CLARITY_ID = \(\(\): string \| undefined => \{\s*try \{\s*return clarityConfigOf\(processEnv\(\)\);/);
     expect(mw).toMatch(/catch \(err\) \{\s*logLine\(60, \{ kind: "config_refused", key: "clarity" \}[^;]*;\s*process\.exit\(78\);/);
     expect(mw).toContain("const CLARITY = STAGING ? undefined : CLARITY_ID;");
     expect(mw).toContain("context.locals.clarityId = CLARITY;");

@@ -24,7 +24,7 @@ export const SITEMAP_HELD_ENTRY_MAX_BYTES = SETTINGS.sitemapHeldEntryMaxBytes;
 
 const store = new HeldStore<null>(SITEMAP_HELD_MAX_BYTES, SITEMAP_HELD_ENTRY_MAX_BYTES, SITEMAP_HELD_MAX);
 
-export function unavailableSitemap(retryAfterS: number): Response {
+function unavailableSitemap(retryAfterS: number): Response {
   return new Response(null, { status: 503, headers: { "retry-after": String(retryAfterS), "cache-control": "no-store" } });
 }
 

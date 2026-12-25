@@ -30,7 +30,7 @@ import type { Lang } from "../site/pages.js";
 import { draftTextsFor, newsTextsFor } from "./i18n/index.js";
 
 export const NEWS_KINDS = ["new", "plan"] as const;
-export type NewsKind = (typeof NEWS_KINDS)[number];
+type NewsKind = (typeof NEWS_KINDS)[number];
 
 export type NewsText = {
   readonly title: string;

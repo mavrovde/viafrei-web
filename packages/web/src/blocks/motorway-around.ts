@@ -16,7 +16,7 @@ import { VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
-import { MOTORWAY_REGISTER, motorwayExitPath, motorwayPath } from "../site/motorways.js";
+import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { withEntryLink } from "../site/source-entry.js";
 import { exitSlug } from "../site/slug.js";
@@ -40,7 +40,7 @@ export const AROUND_LIST_MAX = SETTINGS.aroundListMax;
 /** The IP approximation is an area of this radius, never a pin (the platform's `IP_AREA_M`). */
 export const IP_AREA_KM = 5;
 /** The jam's reference speed for "Stauende in etwa …, rund … Min." (the platform's `REFERENCE_KMH`). */
-export const REFERENCE_KMH = 100;
+const REFERENCE_KMH = 100;
 
 export type AroundHow = "browser" | "ip" | "manual" | "saved";
 export type Sense = "pos" | "neg";
@@ -49,10 +49,10 @@ export type AroundJunction = { readonly id: string; readonly type: "AS" | "AK" |
 type LL = { readonly lat: number; readonly lon: number };
 type Lamp3 = "red" | "yellow" | "green" | "grey";
 
-export type AroundItemKind = "closure" | "roadworks" | "jam" | "warning" | "parking" | "charging" | "service" | "camera" | "weather" | "dwd" | "message" | "bridge";
+type AroundItemKind = "closure" | "roadworks" | "jam" | "warning" | "parking" | "charging" | "service" | "camera" | "weather" | "dwd" | "message" | "bridge";
 type Hazard = "fog" | "ice" | "rain" | "gusts" | "warning";
 const HAZARDS: ReadonlySet<string> = new Set(["fog", "ice", "rain", "gusts", "warning"]);
-export type AroundJam = {
+type AroundJam = {
   /** in: the position lies in the jam; behind: the jam lies behind in its direction; other: the opposite carriageway; ahead: its end lies ahead. */
   readonly where: "in" | "behind" | "other" | "ahead" | null;
   readonly lastExit: number | null;
@@ -449,7 +449,7 @@ function aroundKeyText(lang: Lang, kind: AroundItemKind): string {
   }
 }
 /** The legend of the radius map: one entry per class the SVG draws (the line, then each mark kind in `AROUND_KEYS`). */
-export function aroundLegendHtml(lang: Lang, line: boolean, kinds: ReadonlySet<string>, streets = false): string {
+function aroundLegendHtml(lang: Lang, line: boolean, kinds: ReadonlySet<string>, streets = false): string {
   const m = COPY[lang].map;
   const li = [
     ...(line ? [`<li><span class="mw-key mw-key--line" aria-hidden="true"></span>${safe(m.junction)}</li>`] : []),
@@ -651,10 +651,10 @@ function itemHtml(lang: Lang, a: Around, i: AroundItem, n: number): string {
 }
 
 /** An around item's anchor: its index in the list. */
-export const aroundAnchor = (n: number): string => `mwa-i${String(n)}`;
+const aroundAnchor = (n: number): string => `mwa-i${String(n)}`;
 
 /** The count line, which follows the shell's type filter: the figure a span of its own, every kind's count in a `<data>` value. */
-export function aroundCountHtml(lang: Lang, kinds: readonly (string | null)[] | ReadonlyMap<string, number>, radiusKm: number): string {
+function aroundCountHtml(lang: Lang, kinds: readonly (string | null)[] | ReadonlyMap<string, number>, radiusKm: number): string {
   const c = COPY[lang].around;
   const by = new Map<string, number>();
   if (Array.isArray(kinds)) for (const k of kinds as readonly (string | null)[]) by.set(k ?? "_", (by.get(k ?? "_") ?? 0) + 1);
@@ -798,6 +798,3 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
   const ampel = aroundAmpelHtml(lang, a, v.dir ?? null, now, atOf(read), readAt(read));
   return `<section class="mwa" id="motorway-around" aria-labelledby="mwa-h"${whole ? " data-mw-whole" : ""}>${ampel}<h2 class="motorway__h2" id="mwa-h">${head}</h2>${fallback}${abroad}${where}${nextLine}${piece}${way}${other}${trip}${map}${count}${inForce}${live}${order}${list}${more}</section>`;
 }
-
-/** The exit page of junction `j` of the road (its slug), for a row that links one. */
-export const aroundExitPath = (lang: Lang, road: string, j: AroundJunction): string => motorwayExitPath(lang, road, exitSlug({ no: j.no, name: j.name }));

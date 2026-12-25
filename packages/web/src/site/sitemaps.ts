@@ -61,7 +61,7 @@ export const isSitemapLang = (lang: Lang): boolean => SITEMAP_LANGS.includes(lan
 
 export const SITEMAP_INDEX = "/sitemap-index.xml";
 export const PAGES_SITEMAP = "/sitemap.xml";
-export const PLACES_INDEX = "/sitemap-places.xml";
+const PLACES_INDEX = "/sitemap-places.xml";
 export const placesSitemap = (lang: Lang): `/${string}` => `/sitemap-places-${lang}.xml`;
 export const motorwaysSitemap = (lang: Lang): `/${string}` => `/sitemap-motorways-${lang}.xml`;
 /** #1025: the indexable exit pages of one language (`/sitemap-exits-<lang>.xml`). */

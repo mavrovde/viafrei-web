@@ -42,8 +42,8 @@ import { SETTINGS } from "../lib/settings.js";
 import { LATE_SCRIPTS_ROUTE } from "../lib/late-scripts.js";
 import { ISLAND_SCRIPT_ROUTE } from "../location/island-route.js";
 
-export const WIKI = `${BRIDGE_REPO}/wiki`;
-export const NPM_BRIDGE = "viafrei";
+const WIKI = `${BRIDGE_REPO}/wiki`;
+const NPM_BRIDGE = "viafrei";
 
 /** The crawler tokens live in `crawlers.ts` (#1065 C1): robots.txt and the person gate read the same list. */
 export { AI_CRAWLERS, CORPUS_CRAWLERS, PACED_CRAWLERS, SEO_CRAWLERS } from "./crawlers.js";
@@ -152,7 +152,7 @@ export const MOTORWAY_PAGE_HOLDS =
  * since 2.4.5 (the live board, the lifts, the platforms, the facilities, the place cards of its position), and the
  * fuel named as what it is on those cards: loaded only in a reader's browser, never crawlable.
  */
-export const STATION_PAGE_HOLDS =
+const STATION_PAGE_HOLDS =
   "the next departures and arrivals live with their track (Gleis), each train's delay or cancellation, and filters by mode, track, destination and step-free access; " +
   "which lifts and escalators work now (DB FaSta), each with its time; " +
   "the platforms with their height and step-free access; the facilities DB states (lockers, Wi-Fi, travel centre, mobility service and its hours); " +
@@ -169,7 +169,7 @@ export const STATION_PAGE_HOLDS =
 export const PLACE_SITEMAP_MIN_POPULATION = 10_000;
 
 /** One public page family (#1077): an example address in a language, what it answers, and the tool that gives the same answer. */
-export type PageFamily = {
+type PageFamily = {
   readonly name: string;
   /** The page-map ids this family stands for ([] for a family of dynamic pages). */
   readonly pages: readonly PageId[];
@@ -240,7 +240,7 @@ export const notForCrawlersLines = (): string[] => [
 ];
 
 /** One line per register motorway: its English and its German page. */
-export const motorwayLines = (): string[] => MOTORWAY_REGISTER.map((r) => `- ${r}: ${SITE_ORIGIN}${motorwayPath("en", r)} — Deutsch: ${SITE_ORIGIN}${motorwayPath("de", r)}`);
+const motorwayLines = (): string[] => MOTORWAY_REGISTER.map((r) => `- ${r}: ${SITE_ORIGIN}${motorwayPath("en", r)} — Deutsch: ${SITE_ORIGIN}${motorwayPath("de", r)}`);
 
 /**
  * A catalogue line the generator cut at 200 characters (`firstSentence` in

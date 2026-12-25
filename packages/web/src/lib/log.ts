@@ -13,8 +13,8 @@ import { boundKey, boundMessage, serializeLogError } from "./log-mask.js";
 import { isApiProblemKey } from "./api-problems.js";
 
 /** pino's numbers; 30 (info) only for a COUNT line, the legacy redirects' (#892, `legacy-redirects.ts`), and an API cache's boot line (viafrei-web#116) — the collector keeps 40 and up. */
-export type LogLevel = 30 | 40 | 50 | 60;
-export type LogFields = {
+type LogLevel = 30 | 40 | 50 | 60;
+type LogFields = {
   readonly kind: string;
   readonly key?: string | null;
   readonly status?: number | null;
@@ -70,7 +70,7 @@ export type LogFields = {
 
 /** Why the overload gate refused a page: past its share with an address, or past the one share of every request without one. */
 export const REFUSAL_REASONS = ["over_share", "over_share_no_address"] as const;
-export type RefusalReason = (typeof REFUSAL_REASONS)[number];
+type RefusalReason = (typeof REFUSAL_REASONS)[number];
 const AGENT_LABEL = /^[a-z]{1,16}(?::[a-z0-9-]{1,32})?$/;
 
 /** The bounded key of a line, null without a key. */

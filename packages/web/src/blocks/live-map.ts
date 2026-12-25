@@ -39,10 +39,10 @@ const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinit
 const n1 = (n: number): string => String(Math.round(n * 10) / 10);
 
 /** The simplification tolerance, km in the asset's frame (the main app's `OVERVIEW_TOLERANCE_KM`). */
-export const MAP_TOLERANCE_KM = 2;
+const MAP_TOLERANCE_KM = 2;
 /** The no-script figure's stroke widths, in the asset's units. */
-export const MAP_LINE_W = 2.4;
-export const MAP_HOT_W = 4;
+const MAP_LINE_W = 2.4;
+const MAP_HOT_W = 4;
 /** The live map's figure id on the motorway index; every other placement names its own. */
 export const LIVE_MAP_INDEX_ID = "lmap";
 /** The home's figure id. */
@@ -52,7 +52,7 @@ export const STATE_LIVE_MAP_ID = "lmap-land";
 /** A road page's live map's figure id (one per page; the index's is `lmap`). */
 export const ROAD_LIVE_MAP_ID = "lmap-road";
 /** The shortest side of a frame cropped to points (km; the main app's `LIVE_MAP_MIN_SIDE_KM`). */
-export const LIVE_MAP_MIN_SIDE_KM = 60;
+const LIVE_MAP_MIN_SIDE_KM = 60;
 /** The margin around the points, a share of the frame's longer side (the main app's `CROP_PAD`). */
 const LIVE_MAP_CROP_PAD = 0.1;
 
@@ -82,7 +82,7 @@ export function liveFrameOf(points: readonly { readonly lat: number; readonly lo
 }
 
 /** How far outside its frame a cropped map still draws a road (km). */
-export const LIVE_MAP_FRAME_MARGIN_KM = 15;
+const LIVE_MAP_FRAME_MARGIN_KM = 15;
 /** How long a Land page waits for the live map's reads before it draws the base map instead (the main app's `LIVE_MAP_READ_MS`). */
 export const LIVE_MAP_READ_MS = SETTINGS.liveMapReadMs;
 
@@ -156,7 +156,7 @@ export function pathsOf(data: unknown): ReadonlyMap<string, string> {
 export type MapState = "free" | "roadworks" | "jam" | "closure";
 type Counts = { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number };
 /** One road on the map: its state now (or at the frame's hour), whether it has roadworks, the words it is named by. */
-export type MapRoad = { readonly road: string; readonly state: MapState | null; readonly works: boolean; readonly label: string };
+type MapRoad = { readonly road: string; readonly state: MapState | null; readonly works: boolean; readonly label: string };
 
 const STATES: readonly string[] = ["free", "roadworks", "jam", "closure"];
 
@@ -173,7 +173,7 @@ function countsWords(lang: Lang, c: Counts): string {
 }
 
 /** The words a line is named by: "A2 · 6 Sperrungen · 3 Staus · 0 Baustellen"; the road alone without a count. */
-export function roadLabel(lang: Lang, road: string, c: Counts | null): string {
+function roadLabel(lang: Lang, road: string, c: Counts | null): string {
   if (c === null) return road;
   const none = c.closures + c.jams + c.warnings + c.roadworks === 0;
   return `${road} · ${none ? BLOCKS_COPY[lang].lmap.nothing : countsWords(lang, c)}`;
@@ -203,16 +203,16 @@ export function hoursOf(states: unknown): [number, string][] {
 }
 
 /** A frame of a cropped map, in the asset's units. */
-export type MapFrame = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
+type MapFrame = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
 /**
  * Where a figure stands: its id, its frame (null: the national map), its title, whether it carries its own heading;
  * `order`: the roads in the order of the list the figure stands beside (the index's rows), which its lines and so its
  * Tab order follow, a road the list lacks after them by number.
  */
-export type LiveMapPlace = { readonly id: string; readonly frame: MapFrame | null; readonly title: string; readonly heading: boolean; readonly order?: readonly string[] };
+type LiveMapPlace = { readonly id: string; readonly frame: MapFrame | null; readonly title: string; readonly heading: boolean; readonly order?: readonly string[] };
 
 /** Whether a road's path has a vertex inside the frame widened by the margin — the roads a cropped map draws. */
-export function pathInFrame(d: string, f: MapFrame): boolean {
+function pathInFrame(d: string, f: MapFrame): boolean {
   const m = LIVE_MAP_FRAME_MARGIN_KM;
   for (const p of d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/gu)) {
     const x = Number(p[1]);
@@ -223,7 +223,7 @@ export function pathInFrame(d: string, f: MapFrame): boolean {
 }
 
 /** A road's path id: the figure's id and the road number, nothing else. */
-export const roadPathId = (road: string, id: string): string => `${id}-${road.replace(/[^A-Za-z0-9]/gu, "")}`;
+const roadPathId = (road: string, id: string): string => `${id}-${road.replace(/[^A-Za-z0-9]/gu, "")}`;
 
 /** The live map's reads: the lines (the figure stands or falls with them) and the states (null: lines coloured by nothing). */
 export type LiveMapReads = { readonly lines: BlockRead; readonly states: BlockRead | null };
@@ -308,10 +308,10 @@ export function liveMapHtml(lang: Lang, x: LiveMapReads, at: LiveMapPlace): stri
 }
 
 /** The main app's rail Ampel rule, its figures as the delay layer's legend names them (`RAIL_AMPEL_RULE`, unchanged). */
-export const RAIL_AMPEL_FIGURES = { minTrips: 3, lateOverMin: 5, redCancelledPct: 20, redLatePct: 40, yellowLatePct: 10 } as const;
+const RAIL_AMPEL_FIGURES = { minTrips: 3, lateOverMin: 5, redCancelledPct: 20, redLatePct: 40, yellowLatePct: 10 } as const;
 
 /** The delay layer's legend: what yellow and red mean by the rail Ampel's rule. Plain text: the caller escapes it. */
-export function saLegendOf(lang: Lang): { readonly late: string; readonly bad: string; readonly share: string } {
+function saLegendOf(lang: Lang): { readonly late: string; readonly bad: string; readonly share: string } {
   const t = BLOCKS_COPY[lang].lmap;
   const R = RAIL_AMPEL_FIGURES;
   return {
@@ -384,10 +384,10 @@ export const RAIL_INFRAGO_CREDIT_DE =
   `Datenquelle: DB InfraGO AG, Bahn-Geodaten / ${String(RAIL_INFRAGO.year)}, CC BY 4.0, bearbeitet</a></p>`;
 
 /** The credit lines each source prints, read once per overlay. */
-export type OverlayCredits = { readonly lines: string; readonly states: string; readonly stations: string; readonly warn: string };
+type OverlayCredits = { readonly lines: string; readonly states: string; readonly stations: string; readonly warn: string };
 
 /** The figure's credit lines for each combination of the toggles: a line exactly when an element of its source is drawn. */
-export function overlayCredits(lang: Lang, roads: readonly MapRoad[], c: OverlayCredits, stations: number, kreise: number | null): Record<string, string> {
+function overlayCredits(lang: Lang, roads: readonly MapRoad[], c: OverlayCredits, stations: number, kreise: number | null): Record<string, string> {
   const out: Record<string, string> = {};
   for (const key of LAYER_KEYS) {
     const l = layersOf(key);
@@ -404,10 +404,10 @@ export function overlayCredits(lang: Lang, roads: readonly MapRoad[], c: Overlay
 }
 
 /** The Kreise's names by AGS (VG2500 `GEN`, the same file and credit). */
-export const KREIS_NAMES: ReadonlyMap<string, string> = new Map(VG2500_KREISE.kreise.map(([ags, name]) => [ags, name]));
+const KREIS_NAMES: ReadonlyMap<string, string> = new Map(VG2500_KREISE.kreise.map(([ags, name]) => [ags, name]));
 
 /** A DWD Warnstufe's name: the German name exact; elsewhere with our gloss, marked as ours. */
-export function warnLevelText(lang: Lang, level: number): string {
+function warnLevelText(lang: Lang, level: number): string {
   const i = String(Math.min(4, Math.max(1, level))) as "1" | "2" | "3" | "4";
   const de = BLOCKS_COPY.de.place.warnings.level[i];
   if (lang === "de") return de;
@@ -432,7 +432,7 @@ export function kreiseOnMap(lang: Lang, data: unknown): [string, number, string]
 
 const berlinHm = (d: Date): string => dateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
 
-export type OverlayReads = LiveMapReads & { readonly states: BlockRead; readonly stations: BlockRead | null; readonly warn: BlockRead | null; readonly hour: number | null };
+type OverlayReads = LiveMapReads & { readonly states: BlockRead; readonly stations: BlockRead | null; readonly warn: BlockRead | null; readonly hour: number | null };
 
 /**
  * The overlay the script applies: `[road, state, works, label]` per road drawn, the warned Kreise (null at a past hour:
@@ -470,7 +470,7 @@ export function stationsOf(data: unknown): Station[] {
 }
 
 /** A station dot's id: our slug (no provider id, no coordinate). */
-export const stationDotId = (slug: string): string => `lms-${slug.replace(/[^a-z0-9-]/gu, "")}`;
+const stationDotId = (slug: string): string => `lms-${slug.replace(/[^a-z0-9-]/gu, "")}`;
 
 /** The rail layer: DB InfraGO's lines, then one dot per station on top, each a link to its station page. */
 export function railLayerSvg(lang: Lang, data: unknown): string {

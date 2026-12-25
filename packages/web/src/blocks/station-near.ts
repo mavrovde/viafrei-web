@@ -56,7 +56,7 @@ function rowsOf(read: BlockRead): { readonly rows: readonly NearRow[]; readonly 
 }
 
 /** The block for one place: its heading, the lead naming the place, the list (or the "none within" line), its credits. */
-export function renderStationNear(lang: Lang, place: string, read: BlockRead): string {
+function renderStationNear(lang: Lang, place: string, read: BlockRead): string {
   const c = BLOCKS_COPY[lang].station.index;
   const MARK = "\u0000";
   const line = (s: string): string =>

@@ -99,7 +99,8 @@ const BAYS_CREDIT = {
 
 /** The coach place and the on-street bays of the parking answer: a ticket by day, a stopping ban in the morning. */
 function bayRows(now: number): readonly Obj[] {
-  const row = { sourceFamily: BAYS_FAMILY, ref: null, detail: null, publishedSeenAt: new Date(Math.floor(now / QUARTER_MS) * QUARTER_MS).toISOString(), kindVariants: null };
+  const readAt = new Date(Math.floor(now / QUARTER_MS) * QUARTER_MS).toISOString();
+  const row = { sourceFamily: BAYS_FAMILY, kindName: null, kindNameLanguage: null, ref: null, detail: null, publishedSeenAt: readAt, lastReadAt: readAt, providerUpdatedAt: null, kindVariants: null };
   return [
     { ...row, kind: "coach_parking", id: "ex-c1", variant: "parking", name: "Beispielplatz", detail: COACH_REMARK, facts: { coaches: 4 }, ...northOf(400), kindTotal: 1, partsInside: 1 },
     { ...row, kind: "street_parking", id: "ex-s1", variant: "ticket", name: "Marktstraße", facts: { when_1: "16:9_18", rule_2: "no_stopping", when_2: "15:6_9", max_minutes: 120, vehicles: "cars" }, ...northOf(120), kindTotal: 6, partsInside: 6 },

@@ -17,7 +17,7 @@
  * not naming the road — is ignored rather than printed.
  */
 
-export type MotorwayHead = {
+type MotorwayHead = {
   /** The fragment without the head attributes and without the intro. */
   readonly html: string;
   readonly title: string | null;
@@ -50,7 +50,7 @@ export type MotorwayHead = {
 
 /** What a result page shows, with headroom: anything longer is not the digest's (`fitTitle` fits it to the page). #1110: 100, an interchange's two names. */
 export const HEAD_TITLE_LIMIT = 100;
-export const HEAD_DESCRIPTION_LIMIT = 200;
+const HEAD_DESCRIPTION_LIMIT = 200;
 
 const ROOT = /^<section class="motorway" id="motorway"([^>]*)>/;
 const FIRST = /^<div class="pagefirst" id="page-first">([\s\S]*?)<\/div><!--\/page-first-->/;

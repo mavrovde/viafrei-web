@@ -27,9 +27,9 @@ import { distanceText } from "./place-fuel.js";
 import { frameOf } from "./state-map.js";
 
 /** The most marks a place map draws (prod's `PLACE_MAP_MARKS_MAX`): the rest are counted in the twin, and the card lists every one. */
-export const PLACE_MAP_MARKS_MAX = 40;
+const PLACE_MAP_MARKS_MAX = 40;
 /** A jam this long or longer is red (the Ampel's `AMPEL_JAM_RED_S`, 30 minutes). */
-export const JAM_RED_MIN = 30;
+const JAM_RED_MIN = 30;
 /** An anchor a mark may link to: our own ids only, never a scheme, a path or a coordinate. */
 const OWN_ANCHOR = /^[a-z][a-z0-9-]{0,40}$/u;
 

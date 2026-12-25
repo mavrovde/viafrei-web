@@ -21,11 +21,23 @@
  */
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { SETTINGS } from "./settings.js";
+import { HOME_REFRESH_URL } from "../site/pages.js";
 
 /** A key, pointer, wheel, touch, focus move or scroll within this long means the person is still on the page. */
 export const AUTO_RELOAD_IDLE_MS = SETTINGS.autoReloadIdleMs;
 /** How often a reload that waits for the person looks again. */
 export const AUTO_RELOAD_RETRY_MS = SETTINGS.autoReloadRetryMs;
+
+/**
+ * The home's automatic reload, in seconds (D3). Owner 2026-10-03: 20 minutes
+ * instead of 60 s, because a timed reload throws screen-reader and keyboard
+ * users back to the top (axe meta-refresh, WCAG 2.2.1). Every tile shows its
+ * own age between reloads. `e2e/a11y.e2e.ts` excepts meta-refresh on the home
+ * ONLY at exactly this value, so a change here is a change to that exception.
+ */
+export const HOME_REFRESH_S = SETTINGS.homeRefreshS;
+/** The meta refresh's `content`, exactly: the delay and the marked address. The a11y exception and the Lighthouse gate pin this value. */
+export const HOME_REFRESH_CONTENT = `${String(HOME_REFRESH_S)};url=${HOME_REFRESH_URL}`;
 
 export type AutoReloadConfig = {
   /** Milliseconds after the page was opened. */

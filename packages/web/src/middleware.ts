@@ -32,6 +32,7 @@ import { rewrittenStream } from "./lib/html-stream.js";
 import { isBrowserReload, pageLateOf, pageTimingOf } from "./lib/page-timing.js";
 import { SETTINGS } from "./lib/settings.js";
 import { lateScriptsRewriter } from "./lib/late-scripts.js";
+import { processEnv } from "./lib/process-env.js";
 
 /**
  * One nonce per request, the CSP header for it, and the nonce written onto the script and style elements of the
@@ -55,7 +56,7 @@ const PAGE_TIMING_MIN_MS = SETTINGS.pageTimingMinMs;
 
 const CLARITY_ID = ((): string | undefined => {
   try {
-    return clarityConfigOf(process.env);
+    return clarityConfigOf(processEnv());
   } catch (err) {
     logLine(60, { kind: "config_refused", key: "clarity" }, err instanceof Error ? err.message : "the Clarity configuration is refused");
     process.exit(78);
@@ -70,7 +71,7 @@ const CLARITY_ID = ((): string | undefined => {
  */
 const STAGING = ((): boolean => {
   try {
-    return stagingOf(process.env);
+    return stagingOf(processEnv());
   } catch (err) {
     logLine(60, { kind: "config_refused", key: "staging" }, err instanceof Error ? err.message : "the staging switch is refused");
     process.exit(78);
@@ -88,7 +89,7 @@ const CLARITY = STAGING ? undefined : CLARITY_ID;
  */
 ((): void => {
   try {
-    passKeyFrom(process.env);
+    passKeyFrom(processEnv());
   } catch (err) {
     logLine(60, { kind: "config_refused", key: "web_pass_key" }, err instanceof Error ? err.message : "the overload pass key is refused");
     process.exit(78);
@@ -134,7 +135,7 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // #1166: one two-second budget for every API read of this request (#1310: a verified crawler's is eight, `pageBudgetMs`) — the legacy lookup below and the page's own.
   context.locals.budgetEndsAt = budgetFrom(Date.now(), currentAgentClass());
   const nonce = newNonce((n) => randomBytes(n));
-  const googleTag = STAGING || process.env["GOOGLE_TAG"] === "" ? undefined : process.env["GOOGLE_TAG"];
+  const googleTag = STAGING || processEnv()["GOOGLE_TAG"] === "" ? undefined : processEnv()["GOOGLE_TAG"];
   context.locals.nonce = nonce;
   context.locals.googleTag = googleTag;
   context.locals.clarityId = CLARITY;

@@ -14,7 +14,7 @@ import { SETTINGS } from "./settings.js";
 export type PlaceIndexEntry = { readonly slug: string; readonly name: string; readonly ags: string | null };
 
 /** The list asks every Gemeinde, not the sitemap's largest (the proposed `min_population=0`). */
-export const PLACE_INDEX_MIN_POPULATION = 0;
+const PLACE_INDEX_MIN_POPULATION = 0;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -32,7 +32,7 @@ function entriesOf(d: unknown): { readonly total: number; readonly rows: readonl
 }
 
 /** Every place page, following the catalogue's cursor; null when a page did not arrive or the pages do not add up. */
-export async function readPlaceIndex(cache: ApiCache, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<readonly PlaceIndexEntry[] | null> {
+async function readPlaceIndex(cache: ApiCache, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<readonly PlaceIndexEntry[] | null> {
   const rows: PlaceIndexEntry[] = [];
   let cursor: string | undefined;
   let total: number | null = null;

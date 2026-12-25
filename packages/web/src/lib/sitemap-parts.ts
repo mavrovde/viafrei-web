@@ -57,13 +57,13 @@ export function sitemapPartsCache(apiUrl: string): ApiCache {
 }
 
 /** One catalogue page of a parted kind: its records and the catalogue's total. */
-export type PartPage = { readonly total: number; readonly rows: readonly CatalogueRow[] };
+type PartPage = { readonly total: number; readonly rows: readonly CatalogueRow[] };
 
 /**
  * The catalogue page of `kind` of at most `limit` records from record `offset`; null when the page is not given, is
  * not of the kind, is malformed, or holds fewer records than its total says lie there (never a shorter list).
  */
-export async function readPartPage(cache: ApiCache, kind: SitemapPartKind, offset: number, limit: number, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<PartPage | null> {
+async function readPartPage(cache: ApiCache, kind: SitemapPartKind, offset: number, limit: number, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<PartPage | null> {
   const params = { kind, limit, ...(offset === 0 ? {} : { cursor: String(offset) }) };
   const a = await cache.get<unknown, typeof CATALOGUE_PATH>(CATALOGUE_PATH, params, { timeoutMs });
   if (a.state !== "fresh" && a.state !== "stale") return null;
@@ -106,21 +106,21 @@ export function forgetPartsCacheForTest(): void {
 }
 
 /** The held body's key of a kind index, and of one of its parts. */
-export const partedKey = (kind: SitemapPartKind, lang: Lang): string => `sitemap-${kind}-${lang}`;
-export const partKey = (kind: SitemapPartKind, lang: Lang, n: number): string => `sitemap-${kind}-${lang}-${String(n)}`;
+const partedKey = (kind: SitemapPartKind, lang: Lang): string => `sitemap-${kind}-${lang}`;
+const partKey = (kind: SitemapPartKind, lang: Lang, n: number): string => `sitemap-${kind}-${lang}-${String(n)}`;
 
 /**
  * The catalogue's total of `kind` (a page of one record), remembered as its last total; else the last total this
  * process read; null when it never read one.
  */
-export async function readPartTotal(cache: ApiCache, kind: SitemapPartKind): Promise<number | null> {
+async function readPartTotal(cache: ApiCache, kind: SitemapPartKind): Promise<number | null> {
   const page = await readPartPage(cache, kind, 0, 1);
   if (page !== null && page.total > 0) lastTotals.set(kind, page.total);
   return lastTotals.get(kind) ?? null;
 }
 
 /** The parts of `kind` in `lang` an index names, each dated by the last body built for it. */
-export function partFiles(kind: SitemapPartKind, lang: Lang, total: number, size: number = SITEMAP_PART_MAX_URLS): readonly { readonly path: `/${string}`; readonly lastmod: string | null }[] {
+function partFiles(kind: SitemapPartKind, lang: Lang, total: number, size: number = SITEMAP_PART_MAX_URLS): readonly { readonly path: `/${string}`; readonly lastmod: string | null }[] {
   return Array.from({ length: partCountOf(total, size) }, (_, i) => ({ path: partSitemap(kind, lang, i + 1), lastmod: partDays.get(`${kind}-${String(i + 1)}`) ?? null }));
 }
 

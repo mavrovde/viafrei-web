@@ -105,14 +105,14 @@ export const FIRST_SCREEN_CSS = subsetOf(FIRST_SCREEN_SOURCES);
  * (`pagefirst__sources`, `design/src/sources-names.ts`: unstyled it stood at the body's 17 px until the sheet came, then
  * 13 px, and the jump links under it moved up 8 px, CLS 0.011 on the Köln place, phone lab), and the header's hidden flag sprite.
  */
-export const SHELL_FIRST_SCREEN_SOURCES = [baseAstro, headerAstro, languageListAstro, placeBarAstro, placeHeadAstro, roadSignAstro, crumbsAstro, pageHeadAstro, pageHeadTs, sourcesNamesTs, FLAG_SPRITE_MARKUP] as const;
+const SHELL_FIRST_SCREEN_SOURCES = [baseAstro, headerAstro, languageListAstro, placeBarAstro, placeHeadAstro, roadSignAstro, crumbsAstro, pageHeadAstro, pageHeadTs, sourcesNamesTs, FLAG_SPRITE_MARKUP] as const;
 
 /**
  * Each lab page type's first screen: the shell's and its own layout's, with what that layout writes before the whole
  * sheet applies (its streamed first block, its first cards). One page type's head no longer carries every other type's
  * rules: the head is part of the document a phone must load before its first paint.
  */
-export const FIRST_SCREEN_SOURCES_OF = {
+const FIRST_SCREEN_SOURCES_OF = {
   home: [...SHELL_FIRST_SCREEN_SOURCES, heroAstro, homeAstro],
   news: [...SHELL_FIRST_SCREEN_SOURCES, newsAstro, newsTrafficAstro],
   state: [...SHELL_FIRST_SCREEN_SOURCES, stateAstro, lateFirstAstro, stateCardsAstro, stateFirstTs],

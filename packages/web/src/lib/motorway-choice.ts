@@ -15,7 +15,7 @@ import { junctionSlugs, exitSlug, readStretch, stretchSlug, towardsSlug } from "
 export type ChoiceJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number; readonly km: number | null; readonly order: number };
 
 export type Sense = "pos" | "neg";
-export type Compass = "north" | "east" | "south" | "west";
+type Compass = "north" | "east" | "south" | "west";
 
 export type MotorwayChoice = {
   /** The stretch, as junction indexes in the road's order (lo ≤ hi); null: the whole road. */

@@ -34,8 +34,8 @@ describe("the bar's D8 sentence", () => {
 });
 
 describe("the stylesheet", () => {
-  const cards = ["roads", "motorways", "warnings"] as const;
-  it("the note is hidden by default and shown for each card the digest tags a reason with, while that card is hidden", () => {
+  const cards = ["roads", "warnings"] as const;
+  it("the note is hidden by default and shown for each card a reason is tagged with, while that card is hidden", () => {
     expect(css).toMatch(/\.tpf__ampel \{ display: none;/u);
     for (const c of cards) expect(css, c).toContain(`body:has(#pcard-${c}[hidden]):has(.place-ampel .ampel__reason--in-${c}) .tpf__ampel`);
   });

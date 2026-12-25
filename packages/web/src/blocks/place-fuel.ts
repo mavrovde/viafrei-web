@@ -67,7 +67,7 @@ const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
 type Grade = (typeof GRADE_ORDER)[number];
 const isGrade = (g: unknown): g is Grade => typeof g === "string" && (GRADE_ORDER as readonly string[]).includes(g);
 
-export type FuelPrice = { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: string; readonly current: boolean };
+type FuelPrice = { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: string; readonly current: boolean };
 type Address = { readonly street: string | null; readonly number: string | null; readonly postcode: string | null; readonly place: string | null };
 export type FuelStation = {
   readonly id: string;
@@ -139,7 +139,7 @@ export function rulingLinesOf(meta: BlockRead["meta"]): Attribution | null {
  * The card's stations: the nearest three, then every other station of the read (at most `FUEL_STATIONS_READ`)
  * holding a grade's cheapest current open price, nearest first, each once.
  */
-export function shownStations(all: readonly FuelStation[]): { readonly stations: readonly FuelStation[]; readonly cheapest: ReadonlySet<string>; readonly compared: number } {
+function shownStations(all: readonly FuelStation[]): { readonly stations: readonly FuelStation[]; readonly cheapest: ReadonlySet<string>; readonly compared: number } {
   const near = [...all].sort((x, y) => x.distanceM - y.distanceM).slice(0, FUEL_STATIONS_READ);
   const best = new Map<Grade, { readonly id: string; readonly eur: number }>();
   for (const s of near) {
@@ -216,9 +216,9 @@ export const placeFuelRefused = (lang: Lang): string => `${ROOT}<p class="pcard_
 export const placeFuelError = (lang: Lang): string => `${ROOT}<p class="pcard__lead">${esc(BLOCKS_COPY[lang].fuel.error)}</p></div>`;
 
 /** The fuel answer read for a place: the read and the ring it was asked in. */
-export type FuelRead = { readonly read: FuelBlock; readonly radiusM: number };
+type FuelRead = { readonly read: FuelBlock; readonly radiusM: number };
 /** A `listFuelOptions` read: the block's frame and the envelope's `osmWithoutPrice`. */
-export type FuelBlock = BlockRead & { readonly osm?: unknown };
+type FuelBlock = BlockRead & { readonly osm?: unknown };
 
 /**
  * The card from one `listFuelOptions` answer: the fragment's body, the empty root when no station stands in the ring,
@@ -331,7 +331,7 @@ function withoutStation(f: FuelRead, slug: string): FuelRead {
   return { ...f, read: { ...f.read, data } };
 }
 
-export type PlaceFuelApiOptions = {
+type PlaceFuelApiOptions = {
   readonly cache: ApiCache;
   readonly timeoutMs: number;
   readonly now?: () => Date;

@@ -4,7 +4,7 @@
  * (`home/from-api.ts`). Isolation is the contract: a tile that fails, is slow, or answers something that is not a
  * tile renders as THAT tile's `is-error` state and the rest of the page is unaffected.
  */
-import { agePill, esc, tileNote, tileShell, type MapPlatform } from "@viafrei/design";
+import { agePill, esc, tileNote, tileShell } from "@viafrei/design";
 import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { declareHomeSlots, keepHome, keptHome, type HomeSlot } from "./home-kept.js";
@@ -30,9 +30,9 @@ import { declareHomeSlots, keepHome, keptHome, type HomeSlot } from "./home-kept
  * registry and NOT live until #399, so it is not here: a tile with nothing to
  * show is not embedded rather than embedded empty.
  */
-export const MOMENT_TILES = ["punctuality", "lifts", "reports", "jams", "lorry", "charging"] as const;
+const MOMENT_TILES = ["punctuality", "lifts", "reports", "jams", "lorry", "charging"] as const;
 /** A moment's second tile, rendered under its first (`Moment.extra`). */
-export const EXTRA_TILES = ["station", "fuel", "carparks"] as const;
+const EXTRA_TILES = ["station", "fuel", "carparks"] as const;
 export const EMBEDDED_TILES = [...MOMENT_TILES, ...EXTRA_TILES] as const;
 export type EmbeddedTileId = (typeof EMBEDDED_TILES)[number];
 
@@ -47,7 +47,7 @@ export type FactId = (typeof FACTS)[number];
  * or absent means the slot is not rendered at all — never a placeholder that
  * reads like a feature.
  */
-export const PENDING_TILES = ["transit"] as const;
+const PENDING_TILES = ["transit"] as const;
 export type PendingTileId = (typeof PENDING_TILES)[number];
 type AnyId = EmbeddedTileId | `fact-${FactId}` | PendingTileId;
 
@@ -83,23 +83,6 @@ export type FetchLike = (url: string, init: { readonly signal: AbortSignal; read
   readonly headers: { get(name: string): string | null };
   text(): Promise<string>;
 }>;
-
-export type TileFetchOptions = {
-  readonly baseUrl: string;
-  readonly timeoutMs: number;
-  readonly fetchImpl?: FetchLike;
-  /**
-   * #944: the visitor's platform for the map links (`locals.mapPlatform`, the middleware's reduction of the
-   * User-Agent to android | ios | other). Sent as `map=` to the fragments that carry map links, so it is part
-   * of every key that keeps one (the fragment cache's `$args`, the kept motorway fragments by URL).
-   */
-  readonly mapPlatform?: MapPlatform | undefined;
-};
-
-/** #944: the `&map=` of a fragment URL — nothing for `other` (the digest's default), so those URLs and keys are unchanged. */
-export function mapQuery(o: { readonly mapPlatform?: MapPlatform | undefined }): string {
-  return o.mapPlatform === "android" || o.mapPlatform === "ios" ? `&map=${o.mapPlatform}` : "";
-}
 
 type TitleKey = `tiles.${EmbeddedTileId}`;
 const TITLE_KEY: Readonly<Record<EmbeddedTileId, TitleKey>> = {
@@ -142,7 +125,7 @@ export type PageTiles = Readonly<Record<EmbeddedTileId, TileResult>> & {
 };
 
 /** Every home slot this module owns (#772): the kept store holds these and nothing else. */
-export const HOME_TILE_SLOTS: readonly HomeSlot[] = [...EMBEDDED_TILES.map((id) => `tile-${id}` as const), ...FACTS.map((id) => `fact-${id}` as const), ...PENDING_TILES.map((id) => `pending-${id}` as const)];
+const HOME_TILE_SLOTS: readonly HomeSlot[] = [...EMBEDDED_TILES.map((id) => `tile-${id}` as const), ...FACTS.map((id) => `fact-${id}` as const), ...PENDING_TILES.map((id) => `pending-${id}` as const)];
 declareHomeSlots(HOME_TILE_SLOTS);
 
 /** The reason a fact that answered without a figure is recorded under: an answer, never kept over. */

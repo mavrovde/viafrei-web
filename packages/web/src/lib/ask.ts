@@ -122,7 +122,7 @@ function figure(lang: Lang, n: number): string {
 }
 
 /** A run of the sentence: the deck's words, or a name the data gives (rendered `translate="no"`, #449). */
-export type AnswerPart = { readonly text: string; readonly name: boolean };
+type AnswerPart = { readonly text: string; readonly name: boolean };
 
 const HOLE = "\u0000";
 

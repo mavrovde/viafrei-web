@@ -48,10 +48,9 @@ import { CLARITY_GRANTED, clarityStarted, startClarity, withdrawClarity, type Cl
 import { PRIVACY_SETTINGS_ANCHOR, formatDay, isConsentSheet, readStored, standing, stateOf, writeStored, type Decision } from "./consent-store.js";
 import { event, isLocationSource, type TrackedEvent } from "./events.js";
 import { expireClarityCookies, expireGaCookies } from "./ga-cookies.js";
-import { takeLateReload } from "../lib/late-mark.js";
+import { LATE_SHEET_EVENT, takeLateReload } from "../lib/late-mark.js";
 import { CODE_COPY_EVENT, cardMoreEvent, cardRefreshEvent, cleanLocation, clickEvent, copyEvent, devCopyEvent, factsOf, isAutomaticReload, isLang, pageView } from "./listener.js";
 import { ENDPOINT_COPY_EVENT } from "../lib/endpoint-copy.js";
-import { LATE_SHEET_EVENT } from "../lib/late-sheet.js";
 
 export const GTAG_ORIGIN = "https://www.googletagmanager.com";
 /** The element the page renders for the dialog; its `data-config` is a {@link ConsentConfig} as JSON. */

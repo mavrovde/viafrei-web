@@ -6,7 +6,7 @@
  * its floor (the #1184 shape), and an answer that is no fragment is a 503 the island and the filler ask again (#1224).
  */
 import { describe, expect, it } from "vitest";
-import { placeLateRefillMs, placeRoute } from "../src/lib/fragment-route.js";
+import { placeRoute } from "../src/lib/fragment-route.js";
 import type { MockReply } from "./api-mock.js";
 import { placeApi } from "./place-api-fake.js";
 
@@ -32,10 +32,6 @@ describe("#1198: a place's cards are a 404 only when there is no such place", ()
       expect(await r.text()).toBe("");
     });
   }
-
-  it("the back-off is 2 s doubling per miss and never above the filler's 30 s retry", () => {
-    expect([0, 1, 2, 3, 4, 5, 99].map(placeLateRefillMs)).toEqual([2_000, 4_000, 8_000, 16_000, 30_000, 30_000, 30_000]);
-  });
 
   it("no such place (the API's own 404) is the 404 — and the only 404 (#1224: every other kind is no 404)", async () => {
     expect((await ask("missing")).status).toBe(404);

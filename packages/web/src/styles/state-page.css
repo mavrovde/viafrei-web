@@ -8,8 +8,8 @@
 .statepage__card { display: grid; gap: var(--s-2); padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
 .statepage__card h2 { font-size: var(--fs-2); margin: 0; }
 .statepage__card h3 { font-size: var(--fs-1); margin: var(--s-2) 0 0; }
-.statepage__counts, .statepage__none, .statepage__nolisting { font-weight: var(--weight-strong); }
-.statepage__stand, .statepage__method, .statepage__unplaced, .statepage__truncated, .statepage__src { color: var(--fg-muted); font-size: var(--fs-0); font-weight: normal; }
+.statepage__counts, .statepage__none { font-weight: var(--weight-strong); }
+.statepage__stand, .statepage__method, .statepage__src { color: var(--fg-muted); font-size: var(--fs-0); font-weight: normal; }
 .statepage__facts, .statepage__jams, .statepage__cities, .stateindex__list { margin: 0; padding-left: var(--s-4); display: grid; gap: var(--s-1); }
 .statepage__cities, .stateindex__list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
 .stateindex__list { display: grid; }

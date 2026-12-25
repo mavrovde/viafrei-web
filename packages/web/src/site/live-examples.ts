@@ -181,14 +181,14 @@ import type { SignKind } from "./signs.js";
 /** The placeholder a value carries until it is read off a production answer. */
 export const TODO_VALUE = "TODO-VALUE";
 
-export type LiveKey =
+type LiveKey =
   | "stadtbahn" | "bikes"
   | "lift" | "alert" | "enbw" | "ecomove" | "ocpdb" | "lsr" | "charger" | "hamburg" | "hhworks" | "muenster" | "carpark"
   | "motorway" | "citywork" | "landroad" | "saxony" | "bwroad" | "roadworks" | "kiel"
   | "truckstop" | "lorry" | "parkride" | "platform" | "train" | "region" | "tomorrow" | "closure" | "weather"
   | LiveFuelKey;
 /** The fuel cards: answered live (owner decision 2026-12-02), so the deck holds their question and title only. */
-export type LiveFuelKey = "fuelcity" | "fuelroad" | "fuelland";
+type LiveFuelKey = "fuelcity" | "fuelroad" | "fuelland";
 /** A card whose answer is recorded: the deck holds its title, question, answer and note. */
 export type RecordedKey = Exclude<LiveKey, LiveFuelKey>;
 export type RecordedExample = LiveExample & { readonly key: RecordedKey };

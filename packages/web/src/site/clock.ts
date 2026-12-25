@@ -13,12 +13,11 @@
  * - RUN: even in a test build, only `VF_FROZEN_NOW` (an ISO instant) freezes the clock. An unreadable value
  *   throws and never falls back silently.
  */
+import { processEnv, type Env } from "../lib/process-env.js";
 declare const __VF_TEST_CLOCK__: boolean | undefined;
 
 /** The variable a test build reads its frozen instant from. */
 export const FROZEN_NOW_ENV = "VF_FROZEN_NOW";
-/** The build-time variable that compiles the seam in (astro.config.mjs). */
-export const TEST_BUILD_ENV = "VF_TEST_BUILD";
 
 /** True only when the bundle was built with the seam (`VF_TEST_BUILD=1`); unbundled code (a unit test) reads a global. */
 export function testClockBuilt(): boolean {
@@ -26,7 +25,7 @@ export function testClockBuilt(): boolean {
 }
 
 /** Now, for a server render: the real clock, or a test build's frozen instant. */
-export function siteNow(env: Readonly<Record<string, string | undefined>> = process.env): Date {
+export function siteNow(env: Env = processEnv()): Date {
   if (!testClockBuilt()) return new Date();
   const raw = env[FROZEN_NOW_ENV];
   if (raw === undefined || raw === "") return new Date();

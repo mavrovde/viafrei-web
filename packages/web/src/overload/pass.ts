@@ -20,9 +20,10 @@
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { SETTINGS } from "../lib/settings.js";
+import type { Env } from "../lib/process-env.js";
 
 export const PASS_COOKIE = "__Host-vf_pass";
-export const PASS_VERSION = "1";
+const PASS_VERSION = "1";
 /** P3: the most a pass is accepted after its signed issue time — twelve hours. */
 export const PASS_MAX_AGE_S = SETTINGS.passMaxAgeS;
 /** P3: the cookie's attributes, exactly. A browser-session cookie. */
@@ -42,7 +43,7 @@ export const PASS_MEMORY_MAX = SETTINGS.passMemoryMax;
 
 const b64url = (b: Buffer): string => b.toString("base64url");
 
-export type PassDeps = { readonly key?: Buffer; readonly now?: () => number; readonly random?: (n: number) => Buffer };
+type PassDeps = { readonly key?: Buffer; readonly now?: () => number; readonly random?: (n: number) => Buffer };
 
 export type PassBook = {
   /** A new pass value (no attribute). */
@@ -94,7 +95,7 @@ function bounded<V>(max: number): { get(k: string): V | undefined; set(k: string
 }
 
 /** #1205: the shared pass key's environment name, and its one shape — the rule `deploy-path.sh` applies on the host. */
-export const PASS_KEY_ENV = "WEB_PASS_KEY";
+const PASS_KEY_ENV = "WEB_PASS_KEY";
 export const PASS_KEY_HEX = /^[0-9a-fA-F]{64}$/;
 
 /**
@@ -104,7 +105,7 @@ export const PASS_KEY_HEX = /^[0-9a-fA-F]{64}$/;
  * host regenerates any value not of this shape (`the deploy`, `grep -Eqx '[0-9a-fA-F]{64}'`), so
  * the two rules are one: what the host keeps, the web accepts.
  */
-export function passKeyFrom(env: Readonly<Record<string, string | undefined>>): Buffer | undefined {
+export function passKeyFrom(env: Env): Buffer | undefined {
   const raw = (env[PASS_KEY_ENV] ?? "").trim();
   if (raw === "") return undefined;
   if (!PASS_KEY_HEX.test(raw)) throw new Error(`${PASS_KEY_ENV} must be exactly 64 hex characters (the host generates them)`);

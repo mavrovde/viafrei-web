@@ -26,7 +26,7 @@ type Param = { readonly name?: unknown; readonly in?: unknown };
 type Operation = { readonly operationId?: unknown; readonly parameters?: readonly Param[] };
 type PathItem = { readonly get?: Operation; readonly post?: unknown; readonly put?: unknown; readonly patch?: unknown; readonly delete?: unknown; readonly parameters?: readonly Param[] };
 export type OpenApi = { readonly paths?: Readonly<Record<string, PathItem>> };
-export type GetOperation = { readonly operationId: string; readonly path: readonly string[]; readonly query: readonly string[] };
+type GetOperation = { readonly operationId: string; readonly path: readonly string[]; readonly query: readonly string[] };
 
 /** The `/v1/` GET operations of an OpenAPI document, by path, in path order. */
 export function getOperations(doc: OpenApi): Record<string, GetOperation> {

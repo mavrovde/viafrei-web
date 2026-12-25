@@ -5,7 +5,7 @@
  *
  * #1051 — THE CASCADE: this sheet is parsed BEFORE site.css. `Base.astro` renders the head slot (this <style>) and
  * Astro appends the shared stylesheet's <link> (`renderHead()`) after it, just before </head>; so at EQUAL specificity
- * the shared sheet wins (`.pcard` at site.css beat `.mwk--fold` and `.mwk--compact`, framing what was meant frameless).
+ * the shared sheet wins (`.pcard` there would frame what a rule of one class here means to be frameless).
  * Every rule here that overrides a site.css rule on the same element is therefore scoped under the page's container,
  * `.motorway-page` (#motorway-main): one class more, so it wins by construction — never `!important`, never by order.
  * `test/motorway-page-css.test.ts` holds that rule.
@@ -99,9 +99,6 @@
 /* #987: the reference panels (bridges, borders), compact at the end: one line per item, no card frame */
 .mwk-ref { margin-block: var(--s-4); border-block-start: 1px solid var(--line); padding-block-start: var(--s-3); }
 .mwk-ref__t { margin: 0 0 var(--s-2); font-weight: var(--weight-strong); }
-.motorway-page .mwk--compact { background: none; box-shadow: none; border: 0; padding: 0; margin-block-end: var(--s-3); }
-.mwk--compact .mwk__t { font-size: var(--fs-1); }
-.motorway-page .mwk__compact { padding-inline-start: var(--s-4); }
 /* #996–#999 (2.3.23): the search box and its grouped results, the links of the description, the crossings' lamps, the
    cities' external marker and class, the junction list's Land and gap markers. */
 .mws { margin-block: var(--s-3); }
@@ -110,13 +107,12 @@
 .mws__g { margin-block: var(--s-3) var(--s-1); font-size: var(--fs-1); }
 .mws__list { margin: 0; padding-inline-start: var(--s-4); }
 .mws__hit { margin-block: var(--s-1); }
-.mws__n, .mws__stand, .motorway__km, .mwc__stand { color: var(--fg-muted); font-size: var(--fs-0); }
+.mws__n, .mws__stand, .motorway__km { color: var(--fg-muted); font-size: var(--fs-0); }
 .mw-in { text-decoration-style: dotted; }
 /* an interchange that meets several motorways wraps its shields: a 390 px phone never scrolls sideways */
 .mwc__other { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); margin-inline-end: var(--s-2); }
 .mw-ext__mark { margin-inline-start: 0.2em; }
 .motorway__landmark { display: block; font-weight: var(--weight-strong); margin-block-start: var(--s-2); }
 .motorway__landmark:empty { display: none; }
-.motorway__gap { display: block; color: var(--fg-muted); font-style: italic; }
 /* #1180: the dashboard's filter chips are 32 px tall (WCAG 2.5.8 asks 24), so the bar takes fewer lines beside the map. */
 @media (min-width: 1024px) { .desk .mwf__opt { min-height: 32px; } .desk .mwf__opts { gap: var(--s-1) var(--s-2); } }

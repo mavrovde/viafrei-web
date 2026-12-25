@@ -93,7 +93,7 @@ export function tilePlaceholder(id: string, title: string, lang: Lang, path: str
 /** The place fragment's fill request (POST /fragment/place): the key, the language, how, and whether to answer a point as its Gemeinde. */
 /** `polls` (#712): how many fills of this pending card came before (a count, never a cap); `head`: how many of the last were at the queue's head (the back-off). */
 /** `how` (#981 C1): `fill` for a re-read, `held` for none, or the island's own `how` (`page`, `ip`) — a first render's marker, the page's one ask. */
-export type PlaceFillBody = { readonly at: string; readonly lang: Lang; readonly how: How | "held"; readonly snap?: true; readonly polls?: number; readonly head?: number; readonly ev?: string; readonly g?: string };
+type PlaceFillBody = { readonly at: string; readonly lang: Lang; readonly how: How | "held"; readonly snap?: true; readonly polls?: number; readonly head?: number; readonly ev?: string; readonly g?: string };
 
 /**
  * The place cards, wrapped to be filled: either the cards that DID arrive with

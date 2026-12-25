@@ -24,7 +24,7 @@ import { chromium } from "playwright";
 const PUBLIC = new URL("../public/", import.meta.url).pathname;
 
 /** The favicon's mark (public/favicon.svg), drawn large on the brand blue. */
-export const OG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+const OG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#0a4a93"/>
   <rect x="24" y="24" width="1152" height="582" rx="28" fill="none" stroke="#fff" stroke-width="6"/>
   <g transform="translate(150 155) scale(10)">

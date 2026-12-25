@@ -54,7 +54,7 @@ import { MCP_ENDPOINT } from "./endpoints.js";
 import { pathFor, type Lang } from "./pages.js";
 
 export const CONNECT_CLIENT_IDS = ["claudeAi", "claudeDesktop", "claudeCode", "chatgpt", "copilot", "cursor", "geminiCli", "windsurf", "codex", "leChat", "generic", "stdio"] as const;
-export type ConnectClientId = (typeof CONNECT_CLIENT_IDS)[number];
+type ConnectClientId = (typeof CONNECT_CLIENT_IDS)[number];
 
 /** The product names of the clients #1003 added — the same in every language. */
 const BRAND: Readonly<Partial<Record<ConnectClientId, string>>> = {
@@ -117,7 +117,7 @@ const MISTRAL_GUIDE: ClientGuide = { name: "Mistral Le Chat", href: "https://doc
 const VSCODE_GUIDE: ClientGuide = { name: "VS Code", href: "https://code.visualstudio.com/docs/agent-customization/mcp-servers" };
 const COPILOT_GUIDE: ClientGuide = { name: "GitHub Copilot", href: "https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/customize-copilot/extend-copilot-with-tools-and-context/extend-copilot-chat-with-mcp" };
 const CURSOR_GUIDE: ClientGuide = { name: "Cursor", href: "https://cursor.com/docs/mcp" };
-export const CLIENT_GUIDES: Readonly<Record<ConnectClientId, readonly ClientGuide[]>> = {
+const CLIENT_GUIDES: Readonly<Record<ConnectClientId, readonly ClientGuide[]>> = {
   claudeAi: [CLAUDE_GUIDE],
   claudeDesktop: [CLAUDE_GUIDE],
   claudeCode: [{ name: "Claude Code", href: "https://code.claude.com/docs/en/mcp" }],
@@ -164,9 +164,9 @@ export type ShotId = (typeof SHOT_IDS)[number];
 /** The day the claude.ai screenshots were taken, shown in each caption. */
 export const SHOTS_TAKEN = "2026-10-28";
 /** One image: its file under `src/assets/connect/`, the day it was taken, and what it shows (untranslated: a product and its version). */
-export type ShotMeta = { readonly file: string; readonly taken: string; readonly kind: "screen" | "phone" | "terminal"; readonly what: string };
+type ShotMeta = { readonly file: string; readonly taken: string; readonly kind: "screen" | "phone" | "terminal"; readonly what: string };
 /** The day the phone captures were taken (#1106). */
-export const PHONE_SHOTS_TAKEN = "2026-11-01";
+const PHONE_SHOTS_TAKEN = "2026-11-01";
 export const SHOT_META: Readonly<Record<ShotId, ShotMeta>> = {
   claude1: { file: "claude-1-add.webp", taken: SHOTS_TAKEN, kind: "screen", what: "claude.ai" },
   claude2: { file: "claude-2-name-url.webp", taken: SHOTS_TAKEN, kind: "screen", what: "claude.ai" },
@@ -186,7 +186,7 @@ export const SHOT_META: Readonly<Record<ShotId, ShotMeta>> = {
 const CLIENT_SHOTS: Readonly<Partial<Record<ConnectClientId, readonly ShotId[]>>> = { claudeCode: ["claudeCode1"], geminiCli: ["geminiCli1"], generic: ["generic1"], stdio: ["stdio1"] };
 
 /** A client shown as numbered steps: Claude with a screenshot per step, ChatGPT with a diagram (no screenshot yet). */
-export type ClientFlow = {
+type ClientFlow = {
   readonly steps: readonly { readonly text: string; readonly shots: readonly ShotId[] }[];
   readonly diagram?: { readonly title: string; readonly boxes: readonly string[]; readonly caption: string };
   readonly avail?: string;
@@ -222,8 +222,8 @@ function flowOf(lang: Lang, id: ConnectClientId): ClientFlow | undefined {
  *   reason; the row keeps its draft line. Never set `verified` from the docs alone.
  */
 export const PENDING_REASONS = ["account", "app", "signIn"] as const;
-export type PendingReason = (typeof PENDING_REASONS)[number];
-export type ClientCheck = { readonly verified: { readonly date: string; readonly version: string } } | { readonly pending: PendingReason; readonly docs: string };
+type PendingReason = (typeof PENDING_REASONS)[number];
+type ClientCheck = { readonly verified: { readonly date: string; readonly version: string } } | { readonly pending: PendingReason; readonly docs: string };
 /** The day every row's steps were last checked against the vendor's guide (#1090). */
 export const DOCS_CHECKED = "2026-10-28";
 export const CLIENT_CHECKS: Readonly<Record<ConnectClientId, ClientCheck>> = {

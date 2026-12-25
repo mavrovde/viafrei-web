@@ -38,6 +38,7 @@ import { filterCardsOf } from "./motorway-filter.js";
 import { SETTINGS } from "./settings.js";
 import { AROUND_FRAGMENT_PATH, askSigned, keyAskOf, PLACE_KEY_SCOPE } from "./fragment-ask.js";
 import { logLine } from "./log.js";
+import { processEnv, type Env } from "./process-env.js";
 
 /** The radius chips (km) and the default, pinned by test/motorway-around.test.ts. */
 export const AROUND_CHIPS_KM = [5, 10, 25, 50, 100] as const;
@@ -53,7 +54,7 @@ const HOWS = new Set(["browser", "ip", "manual", "saved"]);
  * position bar and `/fragment/motorway-around` answers 404 — the page is exactly as before. `VF_MOTORWAY_AROUND=1`
  * turns it on (the e2e server sets it; production's `.env` does not until that ruling).
  */
-export function motorwayAroundOn(env: Readonly<Record<string, string | undefined>> = process.env): boolean {
+export function motorwayAroundOn(env: Env = processEnv()): boolean {
   return env["VF_MOTORWAY_AROUND"] === "1";
 }
 
@@ -69,10 +70,10 @@ export function aroundRadius(params: URLSearchParams): { readonly km: number; re
  * address (narrowed inside the radius); null when none was asked for or the answer had no stretch. The main block is as the page
  * would embed it (`motorwayHeadOf`: its head attributes and intro taken off, the page keeps its static ones, G5.4).
  */
-export type AroundFragment = { readonly html: string; readonly main: string | null; readonly key: string; readonly label: string };
+type AroundFragment = { readonly html: string; readonly main: string | null; readonly key: string; readonly label: string };
 
 /** The element the POST answer carries the main block in, for the island to swap (a template: inert, never rendered where it lies). */
-export const MAIN_NEXT_ID = "mw-main-next";
+const MAIN_NEXT_ID = "mw-main-next";
 
 /** The layer ids the address may carry (`?layer=…&f=1`), forwarded as the address's view, never a position. */
 const layersOf = (v: unknown): readonly string[] | null =>

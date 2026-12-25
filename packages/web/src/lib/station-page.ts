@@ -31,7 +31,7 @@ import { noteLocationAsked } from "./page-timing.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { apiLangOf } from "../api/client.js";
 
-export type StationPageAnswer =
+type StationPageAnswer =
   | { readonly kind: "unavailable" }
   | { readonly kind: "missing" }
   | { readonly kind: "redirect"; readonly to: `/${string}` }
@@ -60,7 +60,7 @@ export type StationCards = Pick<Extract<StationPageAnswer, { kind: "page" }>, "h
  * answered. A neighbour's OpenStreetMap notice that cannot be shown (`withLinkedOsmNotice`) fails `cards`: after the
  * first byte that is the cards' error line, no longer the page's 503.
  */
-export type StationStreamAnswer =
+type StationStreamAnswer =
   | Exclude<StationPageAnswer, { kind: "page" }>
   | {
       readonly kind: "page";
@@ -78,7 +78,7 @@ export type StationStreamAnswer =
 /** The OpenStreetMap notice of a linked neighbour could not be shown: the catalogue that tells it was not read. */
 export class StationNoticeUnread extends Error {}
 
-export type StationApiPath = {
+type StationApiPath = {
   readonly cache: ApiCache;
   readonly timeoutMs?: number;
   readonly now?: () => Date;
@@ -209,7 +209,7 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   return { kind: "page", slug: a.slug, path: stationPath(lang, a.slug), variant: [...params.keys()].length > 0, name: stationHeadOf(stationNameHtml(h.name)).name, facts: stationFactsOf(lang, s, located), point: at !== null, cards };
 }
 
-export type StationIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };
+type StationIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };
 
 /**
  * viafrei-web#13: the station catalogue from the API: the person's choice read as the
@@ -225,7 +225,7 @@ export async function resolveStationIndexFromApi(lang: Lang, api: StationApiPath
 }
 
 /** #1043 (c): a stop around a station on its own address — its view, its names and its addresses; never indexed. */
-export type StationStopAnswer =
+type StationStopAnswer =
   | { readonly kind: "unavailable" }
   | { readonly kind: "missing" }
   /** An old stop address of a known station (`OLD_STOP_KEY`) naming no stop of its walk: 410, no redirect, no link. */

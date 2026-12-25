@@ -64,7 +64,7 @@ export const edgeVerified = (headers: Headers): boolean => headers.get(VERIFIED_
 export const NGINX_RANGE_CHECKED = /googlebot|google-inspectiontool|googleother|bingbot/i;
 
 /** #1290: the `CRAWLER_FAMILIES` that are search engines — every crawler of these operators shares their priority. */
-export const ENGINE_FAMILIES: ReadonlySet<string> = new Set(["google", "bing", "yandex", "apple", "duckduckgo"]);
+const ENGINE_FAMILIES: ReadonlySet<string> = new Set(["google", "bing", "yandex", "apple", "duckduckgo"]);
 
 /** Whether this request claims the priority of the search engines and AI assistants (a claim, not yet a proof). */
 export function claimsPriority(nginx: AgentClass | null, ua: string | null): boolean {

@@ -38,6 +38,7 @@ import { BRIDGE_REPO, GLAMA_LISTING, NPM_PACKAGE, SMITHERY_LISTING } from "../si
 import { TRY_IT_FALLBACK, curlSession, quickTabs, stdioPackage } from "../site/dev-quickstart.js";
 import { TOOL_GROUPS, TOOL_GROUP_SIGNS } from "../site/examples.js";
 import type { Lang } from "../site/pages.js";
+import { processEnv } from "../lib/process-env.js";
 
 interface Props {
   lang: Lang;
@@ -47,7 +48,7 @@ const now = new Date();
 const [held, call] = await Promise.all([fetchAsks({ now }), fetchTryIt({ now })]);
 /** #992: no example older than a day — an older answer is left out, never shown as stale. */
 const asks = withinDay(held, now);
-const deployed = (process.env["APP_VERSION"] ?? "").trim().replace(/^v/, "");
+const deployed = (processEnv()["APP_VERSION"] ?? "").trim().replace(/^v/, "");
 const version = deployed === "" ? null : deployed;
 const date = version !== null && version === catalogue.release.version && catalogue.release.date !== null ? calendarDay(catalogue.release.date, lang) : null;
 const links: readonly { readonly href: string; readonly label: string }[] = [

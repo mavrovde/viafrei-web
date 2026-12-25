@@ -57,12 +57,12 @@ export function frameOf(lat: number, lon: number): { readonly x: number; readonl
 }
 
 /** The Land's box in degrees, as the facts answer's `extent` carries it. */
-export type LandExtent = { readonly lat0: number; readonly lon0: number; readonly lat1: number; readonly lon1: number };
+type LandExtent = { readonly lat0: number; readonly lon0: number; readonly lat1: number; readonly lon1: number };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
-/** The facts answer's extent, or null when it holds none (a Land with no keyed town, an older API). */
+/** The facts answer's extent, or null when it holds none (a Land with no keyed town). */
 export function extentOf(data: unknown): LandExtent | null {
   const e = isObj(data) ? data["extent"] : null;
   if (!isObj(e)) return null;
@@ -84,7 +84,7 @@ export function stateFrame(e: LandExtent): { readonly x: number; readonly y: num
 }
 
 /** One motorway item the map draws: its kind and its position. */
-export type MapPoint = { readonly kind: string; readonly lat: number; readonly lon: number };
+type MapPoint = { readonly kind: string; readonly lat: number; readonly lon: number };
 
 /** A dot's class: closures, roadworks and jams their own, anything else a warning (the main app's `dotKind`). */
 const dotKind = (kind: string): string => (kind === "closure" || kind === "roadworks" || kind === "jam" ? kind : "warning");

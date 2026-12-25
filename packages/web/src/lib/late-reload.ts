@@ -46,7 +46,7 @@ export const PLACE_LATE_RELOAD_FLOOR_MS = SETTINGS.placeLateReloadFloorMs;
 export const PLACE_LATE_ID = "place-late";
 
 /** Why a place page ended with the late block: its cards' reads were still running (`late`), were refused, or had failed or run out. */
-export type LateReason = "late" | "refused" | "failed";
+type LateReason = "late" | "refused" | "failed";
 
 export type LateReloadConfig = { readonly afterMs: number; readonly floorMs: number; readonly id: string; /** the one-shot mark the reloaded page reads (`lib/late-mark.ts`) */ readonly mark: string };
 

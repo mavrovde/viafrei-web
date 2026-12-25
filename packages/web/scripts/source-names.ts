@@ -29,7 +29,7 @@ export type Allowed = Readonly<Record<string, { readonly ids: readonly string[];
 const filesUnder = (dir: string, ext: RegExp): string[] => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && ext.test(e.name)).map((e) => join(e.parentPath, e.name));
 
 /** Every source id the repository's data names. */
-export function knownIds(root = PACKAGE): Set<string> {
+function knownIds(root = PACKAGE): Set<string> {
   const ids = new Set<string>();
   const add = (v: unknown): void => {
     if (typeof v !== "string" || !/^[a-z0-9]+(?:[_-][a-z0-9]+)*$/u.test(v)) return;

@@ -31,22 +31,23 @@ import { personAsks } from "./fuel-refresh.js";
 import { logFragmentFailure } from "./log.js";
 import { readDeadline } from "./read-deadline.js";
 import { SETTINGS } from "./settings.js";
+import { processEnv, type Env } from "./process-env.js";
 
 /** Under the island's 2 s, with the API's own deadline inside it. */
 export const SPOT_TIMEOUT_MS = SETTINGS.spotTimeoutMs;
 /** The four page kinds an object lookup may open: `/<lang>/<kind>/<slug>`. */
-export const SPOT_HREF = /^\/([a-z]{2})\/(?:station|fuel|charging|autobahn)\/[a-z0-9][a-z0-9-]*$/;
+const SPOT_HREF = /^\/([a-z]{2})\/(?:station|fuel|charging|autobahn)\/[a-z0-9][a-z0-9-]*$/;
 
 export type SpotFetch = (url: string, init: { readonly method: "POST"; readonly headers: Record<string, string>; readonly body: string; readonly signal: AbortSignal }) => Promise<{ readonly status: number; readonly headers: { get(name: string): string | null }; json(): Promise<unknown> }>;
 /** `baseUrl`: viafrei-api's origin (`VIAFREI_API_URL`), undefined when none is configured; `env`: where the site key is read. */
-export type SpotOptions = { readonly baseUrl: string | undefined; readonly timeoutMs?: number; readonly fetch?: SpotFetch; readonly env?: Readonly<Record<string, string | undefined>> };
+type SpotOptions = { readonly baseUrl: string | undefined; readonly timeoutMs?: number; readonly fetch?: SpotFetch; readonly env?: Env };
 
 const HEADERS = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } as const;
 const none = (status = 204): Response => new Response(null, { status, headers: { ...HEADERS } });
 const num = (x: unknown): number | null => (typeof x === "number" && Number.isFinite(x) ? x : null);
 
 /** C3: a person's fetch from this origin's page, and no class nginx gave a robot. */
-export function spotAsks(req: Request): boolean {
+function spotAsks(req: Request): boolean {
   if ((req.headers.get(AGENT_CLASS_HEADER) ?? "").trim() !== "") return false;
   return personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment");
 }
@@ -66,7 +67,7 @@ export async function spotRoute(req: Request, o: SpotOptions): Promise<Response>
   const f: SpotFetch = o.fetch ?? ((u, init) => fetch(u, init));
   const deadline = readDeadline(o.timeoutMs ?? SPOT_TIMEOUT_MS);
   try {
-    const headers = { ...apiHeaders(o.env ?? process.env), "content-type": "application/json" };
+    const headers = { ...apiHeaders(o.env ?? processEnv()), "content-type": "application/json" };
     const res = await f(url, { method: "POST", headers, body: JSON.stringify({ lat, lon, acc, lang: apiLangOf(lang) }), signal: deadline.signal });
     if (res.status === 200) {
       const hit = spotOf(lang, await res.json());
@@ -93,7 +94,7 @@ const SLUG = /^[a-z0-9][a-z0-9-]*$/;
  * The page of `POST /v1/spot`'s answer (`data: {kind, slug, road, label}`): a station's, a fuel station's, a charging
  * site's, or a service area's motorway page; null for an answer that names none of them.
  */
-export function spotOf(lang: Lang, body: unknown): { readonly href: string; readonly label: string } | null {
+function spotOf(lang: Lang, body: unknown): { readonly href: string; readonly label: string } | null {
   const d = typeof body === "object" && body !== null ? (body as { data?: unknown }).data : null;
   if (typeof d !== "object" || d === null) return null;
   const { kind, slug, road, label } = d as Record<string, unknown>;

@@ -49,7 +49,7 @@ export const POINT_BOX = { south: 46.27, north: 56.06, west: 4.87, east: 16.04 }
 const POINT = /^pt:(-?\d{1,2}(?:\.\d{1,6})?),(-?\d{1,3}(?:\.\d{1,6})?)$/u;
 
 /** What a test names instead of the process's keys and clock. */
-export type AskSigning = { readonly keys?: FragmentKeys | undefined; readonly nowMs?: number };
+type AskSigning = { readonly keys?: FragmentKeys | undefined; readonly nowMs?: number };
 
 /**
  * What the server puts beside `values` under `scope`: `g`, the expiry and the signature as one text
@@ -70,7 +70,7 @@ export function askSigned(scope: string, values: readonly string[], body: Readon
   return verifyFragment({ keys: "keys" in o ? o.keys : fragmentKeys(), scope, values, expires: g.slice(0, Math.max(dot, 0)), signature: g.slice(dot + 1), nowMs: o.nowMs ?? Date.now() }) === "ok";
 }
 
-export type KeyAsk =
+type KeyAsk =
   /** Read `at`: the key as asked, or an unsigned point's cell. `signed`: the server issued it. */
   | { readonly kind: "read"; readonly at: string; readonly signed: boolean }
   /** A point outside the box around Germany: far, answered without a read. */

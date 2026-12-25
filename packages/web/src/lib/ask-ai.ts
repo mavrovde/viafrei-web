@@ -19,7 +19,7 @@ export const AI_APPS = [
   { id: "chatgpt", name: "ChatGPT", base: "https://chatgpt.com/?q=" },
   { id: "claude", name: "Claude", base: "https://claude.ai/new?q=" },
 ] as const;
-export type AiApp = (typeof AI_APPS)[number];
+type AiApp = (typeof AI_APPS)[number];
 
 /** At most this many questions stand in a box. */
 export const AI_QUESTIONS_MAX = 3;
@@ -40,7 +40,7 @@ export function aiHref(app: AiApp, question: string): string {
 
 export const ASK_AI = "askai";
 export const ASK_AI_COPY = "askai__copy";
-export const ASK_AI_COPIED = "is-copied";
+const ASK_AI_COPIED = "is-copied";
 
 /** Reveals the copy buttons and copies a row's question; no event, no storage. Idempotent (`window.vfAsk`). */
 export function askCopyScript(): string {

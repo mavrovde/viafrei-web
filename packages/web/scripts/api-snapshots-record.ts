@@ -33,7 +33,7 @@ export const RECORDER_VERSION = 1;
 export const CORPUS_DIR = fileURLToPath(new URL("../test/fixtures/api-snapshots/", import.meta.url));
 const CONTRACT = fileURLToPath(new URL("../test/fixtures/api-openapi.json", import.meta.url));
 
-export const INPUTS = "Köln Dom (50.9413,6.9583), motorway A3, Land 05, EVA 8000207 (Köln Hbf), area 05315; the two operations taking a restricted id are asked with an id of the list answer read before them.";
+const INPUTS = "Köln Dom (50.9413,6.9583), motorway A3, Land 05, EVA 8000207 (Köln Hbf), area 05315; the two operations taking a restricted id are asked with an id of the list answer read before them.";
 const AT = "50.9413,6.9583";
 const STATION = "1:de:05315:11211:1:11";
 
@@ -96,13 +96,13 @@ export const REQUESTS: Readonly<Record<string, Request>> = {
 };
 
 /** The operations the corpus leaves to their document example, and why. */
-export const NOT_RECORDED: Readonly<Record<string, string>> = {
+const NOT_RECORDED: Readonly<Record<string, string>> = {
   getDrivingRules: "not asked: its document example stands",
   getKey: "not asked: the answer describes the asking key",
   getRefresh: "not asked: a refresh is made by a POST, and the recorder only reads",
 };
 
-export type RecorderOptions = { readonly maxRequests: number; readonly paceMs: number; readonly timeoutMs: number };
+type RecorderOptions = { readonly maxRequests: number; readonly paceMs: number; readonly timeoutMs: number };
 const SPECS = {
   maxRequests: { env: "API_SNAPSHOTS_MAX_REQUESTS", def: 60, min: 1, max: 200 },
   paceMs: { env: "API_SNAPSHOTS_PACE_MS", def: 1500, min: 1000, max: 60_000 },
@@ -122,7 +122,7 @@ export function optionsOf(env: Readonly<Record<string, string | undefined>>): Re
 }
 
 export type FetchLike = (url: string, init: { readonly method: "GET"; readonly headers: Readonly<Record<string, string>>; readonly signal: AbortSignal }) => Promise<{ readonly status: number; json(): Promise<unknown> }>;
-export type ReadEntry = { readonly request: string; readonly status: number };
+type ReadEntry = { readonly request: string; readonly status: number };
 export type ReadResult = { readonly startedAt: string; readonly endedAt: string; readonly requests: Readonly<Record<string, ReadEntry>>; readonly skipped: Readonly<Record<string, string>>; readonly bodies: Readonly<Record<string, unknown>>; readonly stopped?: string };
 export type ReadDeps = { readonly baseUrl: string; readonly env: Readonly<Record<string, string | undefined>>; readonly fetchImpl: FetchLike; readonly sleep: (ms: number) => Promise<void>; readonly now: () => Date; readonly requests?: Readonly<Record<string, Request>> };
 
@@ -257,7 +257,7 @@ export function corpusOf(read: ReadResult): Corpus {
 }
 
 /** The frame of one operation recorded later than the corpus around it (`RECORDED.json` `operations`). */
-export type OperationFrame = { readonly recordedAt: string; readonly recorderVersion: number; readonly apiVersion: string; readonly contractVersion: string; readonly applied: readonly string[] };
+type OperationFrame = { readonly recordedAt: string; readonly recorderVersion: number; readonly apiVersion: string; readonly contractVersion: string; readonly applied: readonly string[] };
 
 /**
  * A write of only the named operations into a corpus that stays otherwise as it is: their answers replace the

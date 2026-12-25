@@ -15,7 +15,7 @@ export const TRY_IT_MAX_AGE_MS = SETTINGS.tryItMaxAgeMs;
 /** The largest result the page prints; a bigger one is not shown rather than cut (a cut JSON is not a response). */
 export const TRY_IT_MAX_BYTES = SETTINGS.tryItMaxBytes;
 
-export type TryItCall = { readonly tool: string; readonly args: Readonly<Record<string, unknown>>; readonly askedAt: string; readonly result: Readonly<Record<string, unknown>> };
+type TryItCall = { readonly tool: string; readonly args: Readonly<Record<string, unknown>>; readonly askedAt: string; readonly result: Readonly<Record<string, unknown>> };
 
 const obj = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 

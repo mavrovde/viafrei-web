@@ -62,7 +62,7 @@ export function pageRewriter(rewrite: PieceRewrite): { push(text: string): strin
   };
 }
 
-export type StreamHooks = {
+type StreamHooks = {
   /** Called once with the whole raw body (before any rewrite) when the render ends without error. */
   readonly onEnd: (raw: string) => void;
   /** Called once when the render fails before its end, with the raw body written until then; the stream then ends. */

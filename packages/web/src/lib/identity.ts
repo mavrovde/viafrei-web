@@ -5,6 +5,7 @@
  * the legal page is a 500 — never a half Impressum with an empty line where a
  * name belongs. No value lives in any committed file.
  */
+import { processEnv, type Env } from "./process-env.js";
 export type Identity = {
   readonly name: string;
   /** Empty when `addressPending`: a placeholder is never rendered. */
@@ -29,7 +30,7 @@ export type Identity = {
 export const REQUIRED_IDENTITY = ["IMPRESSUM_NAME", "IMPRESSUM_STREET", "IMPRESSUM_CITY", "IMPRESSUM_EMAIL"] as const;
 
 /** the deploy `LANDING_AUTHORITY_FALLBACK`, verbatim. */
-export const AUTHORITY_FALLBACK = "die Landesdatenschutzbehörde am Sitz des Verantwortlichen";
+const AUTHORITY_FALLBACK = "die Landesdatenschutzbehörde am Sitz des Verantwortlichen";
 
 /** What the legal pages print where a placeholder address would have been (F-9). German, like both pages. */
 export const ADDRESS_PENDING_NOTE = "Anschrift wird ergänzt";
@@ -47,7 +48,7 @@ export function looksLikePlaceholder(value: string): boolean {
 
 export class MissingIdentity extends Error {}
 
-export function readIdentity(env: Readonly<Record<string, string | undefined>> = process.env): Identity {
+export function readIdentity(env: Env = processEnv()): Identity {
   const raw = (k: string): string | undefined => {
     const v = (env[k] ?? "").trim();
     return v === "" ? undefined : v;
@@ -81,7 +82,7 @@ export function readIdentity(env: Readonly<Record<string, string | undefined>> =
 }
 
 /** The business contact (#144) on its own: `CONTACT_EMAIL`, else the § 5 address, else none — never a 500, the page then points at the Impressum. */
-export function readContactEmail(env: Readonly<Record<string, string | undefined>> = process.env): string | null {
+export function readContactEmail(env: Env = processEnv()): string | null {
   for (const k of ["CONTACT_EMAIL", "IMPRESSUM_EMAIL"]) {
     const v = (env[k] ?? "").trim();
     if (v !== "" && !looksLikePlaceholder(v)) return v;
@@ -90,7 +91,7 @@ export function readContactEmail(env: Readonly<Record<string, string | undefined
 }
 
 /** For a page's frontmatter: the identity, or the 500 the page must return instead of rendering half of itself. */
-export function identityOrError(env: Readonly<Record<string, string | undefined>> = process.env): Identity | Response {
+export function identityOrError(env: Env = processEnv()): Identity | Response {
   try {
     return readIdentity(env);
   } catch (e) {

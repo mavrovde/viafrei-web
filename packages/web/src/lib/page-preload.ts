@@ -12,7 +12,7 @@
 const PAGES: Readonly<Record<string, () => Promise<unknown>>> = import.meta.glob(["../pages/**/*.astro", "../pages/**/*.ts"]);
 
 /** A page module that did not load at boot: its source path (`pageKey`) and why. */
-export type PreloadFailure = { readonly key: string; readonly reason: unknown };
+type PreloadFailure = { readonly key: string; readonly reason: unknown };
 export type PreloadResult = { readonly loaded: number; readonly failed: number; readonly failures: readonly PreloadFailure[] };
 
 /**

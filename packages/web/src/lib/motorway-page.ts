@@ -36,7 +36,7 @@ import { exitVerdict } from "./sitemap-api.js";
 import { notAPerson } from "./degraded.js";
 
 
-export type MotorwayPageAnswer =
+type MotorwayPageAnswer =
   | { readonly kind: "unavailable" }
   /** `status` (#892): 301 for an address that moved, 303 for the filter form's submission, whose answer is the stretch's own address. */
   | { readonly kind: "redirect"; readonly to: `/${string}`; readonly status?: 301 | 303 }
@@ -58,7 +58,7 @@ export type MotorwayLate = { readonly html: string; readonly area?: ObjectArea }
  * written from them alone (its root's title, description, robots and exit, and its lead, are the whole page's), `late`
  * the whole fragment and an exit page's place cards once read, written after the head and the H1 have left.
  */
-export type MotorwayStreamAnswer =
+type MotorwayStreamAnswer =
   | Exclude<MotorwayPageAnswer, { kind: "page" }>
   | { readonly kind: "page"; readonly road: string; readonly head: string; readonly variant: boolean; readonly path: `/${string}`; readonly late: Promise<MotorwayLate>; /** An exit page whose exit list nobody has read yet (`exitVerdict`: unknown). */ readonly undecided?: true };
 
@@ -109,7 +109,7 @@ export function motorwayAddress(lang: Lang, raw: string): { readonly kind: "cano
  * says of it (`exitVerdict`): its robots are `index` exactly when it is listed, so the page and the exit file answer
  * from one list.
  */
-export type MotorwayApiPath = {
+type MotorwayApiPath = {
   readonly cache: ApiCache;
   readonly catalogue: ApiCache;
   readonly timeoutMs?: number;
@@ -248,7 +248,7 @@ export async function resolveMotorwayPageStreamed(lang: Lang, raw: string, rest:
   return apiChoicePage(lang, a.road, segments, params, api);
 }
 
-export type MotorwayIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "redirect"; readonly to: `/${string}` } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };
+type MotorwayIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "redirect"; readonly to: `/${string}` } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };
 
 /**
  * `params`: the address's query (#716 C1). A search or an order renders the

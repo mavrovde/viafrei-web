@@ -57,7 +57,7 @@ const motorwaysOf = (motorways: Motorways) => (url: URL): MockReply => {
 type Overview = { data: { place: { id: string; name: string; location: { lat: number; lon: number } } } };
 
 type StoreFill = { readonly entries: number; readonly MiB: number; readonly budgetMiB: number };
-export type PlaceHeapReport = {
+type PlaceHeapReport = {
   readonly pages: number;
   readonly rendered: number;
   readonly ms: number;

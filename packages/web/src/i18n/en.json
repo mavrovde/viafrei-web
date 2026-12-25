@@ -10,8 +10,6 @@
     "skip": "Skip to content",
     "mainNav": "Main navigation",
     "langNav": "Choose language",
-    "currentLang": "current language",
-    "sample": "Sample values, not live data",
     "crumbs": "You are here"
   },
   "nav": {
@@ -54,22 +52,6 @@
     "meta": "Example: how your assistant answers with ViaFrei — shortened, with sample values.",
     "badge": "{road} – motorway page"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Motorway reports"
-      },
-      "charging": {
-        "title": "Charge points"
-      },
-      "lorry": {
-        "title": "Lorry parking"
-      },
-      "lifts": {
-        "title": "Lifts and escalators"
-      }
-    }
-  },
   "tile": {
     "error": "not readable right now",
     "errorNote": "This source is not answering right now. We would rather show nothing than an old figure as a new one.",
@@ -91,8 +73,6 @@
     "count": "{n} tools"
   },
   "connect": {
-    "heading": "Connected in 60 seconds",
-    "lead": "One endpoint, no account, no key. Pick your client and follow the steps.",
     "endpointLabel": "MCP endpoint (Streamable HTTP)",
     "legacyLabel": "For older clients (HTTP + SSE)",
     "clients": {
@@ -165,7 +145,6 @@
     "privacy": "Privacy",
     "privacySettings": "Privacy settings",
     "terms": "Terms of use",
-    "languages": "Languages",
     "refresh": "This page reloads every 20 minutes; every tile shows how old its figure is.",
     "openData": "Built from open data. Every figure names its source."
   },
@@ -199,8 +178,7 @@
     "stationTop": {
       "head": "Stations now: cancellations, delays, disruption notices, lifts",
       "all": "All stations",
-      "search": "Find a station",
-      "go": "Search"
+      "search": "Find a station"
     }
   },
   "tiles": {
@@ -226,7 +204,6 @@
       "again": "Also from the sources above:"
     },
     "limitLabel": "To be honest",
-    "cta": "Get started",
     "moments": {
       "commute": {
         "title": "The morning commute",
@@ -246,7 +223,6 @@
         "q2": "When is the next S-Bahn from Frankfurt Hauptwache?",
         "a1": "{s1}, {km}.{kmd} km away; next come {s2} and {s3}.",
         "limit": "We will show the timetable of every bus and tram stop once it is loaded — until then, stations and the situation in your region.",
-        "board": "Timetable at your stop",
         "a2": "Next are the {l1} to {d1} at {t1} from platform {p1}, +{delay1} min, and the {l2} to {d2} at {t2}, +{delay2} min; no bigger delays are reported.",
         "q3": "Are trains leaving Leipzig main station late right now?",
         "a3": "Yes, {late} of {total}, among them: the {l1} to {d1}, +{dl1} min, from platform {p1}, and the {l2} to {d2}, +{dl2} min; the other {n} upcoming departures are on time."
@@ -931,7 +907,6 @@
       "exact": "rounded, about 500 m",
       "approx": "approximate (from your internet connection)",
       "chosen": "chosen",
-      "saved": "saved",
       "rough": "approximate (browser)"
     },
     "germany": "All of Germany",
@@ -961,9 +936,7 @@
     },
     "geoipCredit": "Approximate place from the IP address:",
     "pageTitle": "{place}: closures, roadworks, traffic now – ViaFrei",
-    "pageDescription": "Jams, roadworks and closures in {place}, plus parking, chargers, fuel prices and weather warnings – live from open data, every figure with its source.",
     "pageLead": "Everything ViaFrei knows about {place} right now – from open data, with the source of every figure.",
-    "pageMissing": "We do not know this place.",
     "geoipModified": "extract modified",
     "loadingCards": "The cards for this place are loading …",
     "reloadCards": "Reload the page to see the cards",
@@ -1000,7 +973,6 @@
         "ampel": "The traffic light still judges everything – some of its reasons are hidden right now."
       }
     },
-    "pageDescriptionRoads": "{place}: closures and roadworks now on {roads} – plus jams, parking, chargers and warnings, live from open data with the source.",
     "topics": {
       "legend": "Topics",
       "apply": "Apply",
@@ -1011,8 +983,6 @@
     "head": {
       "live": "Live for",
       "scope": "Area",
-      "search": "Search a place",
-      "searchHint": "Address, postcode, district or station",
       "locate": "Use my location",
       "confirmQ": "Is this the right place?",
       "yes": "Yes",
@@ -1030,8 +1000,7 @@
       "recent": "Recent",
       "popular": "Popular",
       "drop": "Remove {place}",
-      "found": "Suggestions: {n}",
-      "how": "A place, address or station from the list shows the cards there; Enter searches the whole site."
+      "found": "Suggestions: {n}"
     }
   },
   "newsPage": {
@@ -1084,7 +1053,6 @@
     "connectDescription": "One address, no key: connect ViaFrei in Claude, ChatGPT, Copilot, Cursor, Gemini CLI or Le Chat and ask live about jams, trains and parking in Germany.",
     "motorwaysTitle": "Autobahn traffic jams & roadworks now – Germany – ViaFrei",
     "motorwaysDescription": "Every German motorway live: jams, closures, roadworks, detours, parking and charging, sorted by number or by the worst now, with a map and a page each.",
-    "motorwayH1": "{road} motorway now",
     "motorwayLead": "Jams, closures and roadworks on the {road}, live from open data, each with its source and time.",
     "motorwaysH1": "Motorways in Germany",
     "motorwaysLead": "Every motorway with its current reports. Pick one for jams, closures, roadworks and its route.",
@@ -1098,7 +1066,6 @@
     "linksMotorways": "Motorways live",
     "linksPlaces": "Cities live",
     "allMotorways": "All motorways",
-    "allPlaces": "More cities",
     "imprintDescription": "Legal notice of viafrei.de: who runs ViaFrei, the real-time mobility platform for AI assistants, and how to reach the operator.",
     "privacyDescription": "Privacy policy of viafrei.de: what ViaFrei stores and what it does not, how consent works and which rights you have – no account, no profile.",
     "termsDescription": "ViaFrei's terms of use: the conditions under which you may use data such as Toll Collect GmbH's truck-parking occupancy.",
@@ -1171,7 +1138,6 @@
     "nearby": {
       "question": "What is near here?",
       "near": "Within {km} km: station {station}; charging stations: {charging}, parking: {parking} (at most three of each shown).",
-      "noStation": "No station within {km} km; charging stations: {charging}, parking: {parking} (at most three of each shown).",
       "none": "No station, charging station or parking is listed within {km} km."
     },
     "poi": {
@@ -1208,8 +1174,6 @@
   },
   "search": {
     "label": "Search ViaFrei",
-    "placeholder": "Place, motorway, station, page …",
-    "submit": "Search",
     "title": "Search",
     "description": "Find places, motorways, junctions, stations and pages on ViaFrei.",
     "hint": "Type at least two characters.",

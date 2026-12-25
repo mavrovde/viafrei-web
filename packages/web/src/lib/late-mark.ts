@@ -4,9 +4,13 @@
  * (`takeLateReload`): a page reloaded so is the same visit of the same page, and sends no second page view
  * (`analytics/consent-ui.ts`). Nothing about the reader is in it; it is gone with the tab at the latest.
  *
- * Its own small module: the page's bundled script reads it, and must not carry the server's settings with it.
+ * Its own small module, with the event of the late stylesheet: the page's bundled script reads both, and must not carry
+ * the server's settings with it (`test/client-scripts.test.ts`).
  */
 export const LATE_RELOAD_MARK = "vf.late.now";
+
+/** Dispatched on the document when the hold of `lib/late-sheet.ts` has gone: what stood below it can now take the focus (`consent-ui.ts`). */
+export const LATE_SHEET_EVENT = "vf:sheet";
 
 type Store = { getItem(key: string): string | null; removeItem(key: string): void };
 

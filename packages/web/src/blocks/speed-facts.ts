@@ -31,7 +31,7 @@ export function countsText(lang: Lang, v: unknown): string | null {
 }
 
 /** The town's reason in its own German words, marked so on every other page; "" for none. */
-export function reasonHtml(lang: Lang, x: Obj): string {
+function reasonHtml(lang: Lang, x: Obj): string {
   const own = str(x["reason"]);
   if (own === null) return "";
   const label = BLOCKS_COPY[lang].place.speed.reason;

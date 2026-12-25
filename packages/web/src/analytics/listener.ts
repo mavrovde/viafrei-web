@@ -30,7 +30,7 @@ export type ClickFacts = {
 };
 
 /** #992: the attribute a business call to action carries. */
-export const BUSINESS_CTA_ATTR = "data-vf-cta";
+const BUSINESS_CTA_ATTR = "data-vf-cta";
 /** #992: the DOM event the code-copy script fires after a successful copy: `{ detail: { what, client } }`. */
 export const CODE_COPY_EVENT = "vf:code-copy";
 

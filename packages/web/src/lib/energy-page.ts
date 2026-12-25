@@ -22,10 +22,10 @@ import { readChargingPage } from "../blocks/charging-page.js";
 import { placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
 import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 
-export const ENERGY_HEAD_TITLE_LIMIT = 140;
-export const ENERGY_HEAD_DESCRIPTION_LIMIT = 300;
+const ENERGY_HEAD_TITLE_LIMIT = 140;
+const ENERGY_HEAD_DESCRIPTION_LIMIT = 300;
 
-export const ENERGY_PAGE_SHAPE = /^<section class="energypage energypage--(fuel|charging)" id="energypage"([^>]*)>/;
+const ENERGY_PAGE_SHAPE = /^<section class="energypage energypage--(fuel|charging)" id="energypage"([^>]*)>/;
 
 export type EnergyHead = {
   /** The fragment without the head attributes. */
@@ -96,7 +96,7 @@ export type EnergyPageAnswer =
   | { readonly kind: "gone" }
   | { readonly kind: "page"; readonly slug: string; readonly path: `/${string}`; readonly head: EnergyHead; readonly area: ObjectArea };
 
-export type ChargingApiPath = {
+type ChargingApiPath = {
   readonly cache: ApiCache;
   readonly timeoutMs?: number;
   readonly now?: () => Date;

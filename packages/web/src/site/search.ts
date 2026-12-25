@@ -15,6 +15,6 @@ export const SEARCH_ALTERNATES: Readonly<Record<Lang, `/${string}`>> = Object.fr
 export const SEARCH_DISALLOW: readonly string[] = ["/*/search$", "/*/search?"];
 
 /** What a query may be: 2–60 characters once trimmed (the station search's bounds, the digest's `SEARCH_QUERY_MIN/MAX`). */
-export const SEARCH_MIN = 2;
+const SEARCH_MIN = 2;
 export const SEARCH_MAX = 60;
 export const isSearchQuery = (q: string): boolean => q.trim().length >= SEARCH_MIN && q.trim().length <= SEARCH_MAX;

@@ -119,7 +119,7 @@ function charging(s: Record<string, unknown>): Body | null {
 }
 
 /** Whether any site in reach carries an occupancy reading (#864); the tool's own flag for "none publishes one" wins. */
-export function hasOccupancyReadings(s: Record<string, unknown>, fac: readonly Record<string, unknown>[]): boolean {
+function hasOccupancyReadings(s: Record<string, unknown>, fac: readonly Record<string, unknown>[]): boolean {
   if (s["noOccupancyData"] === true) return false;
   if (fac.some((f) => num(f["spacesFree"]) !== null)) return true;
   const inScope = num(s["facilitiesInScope"]);
@@ -190,7 +190,7 @@ const ids = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is str
 const neverShown = (id: string): boolean => NEVER_SHOWN.has(id) || NEVER_SHOWN_PREFIXES.some((p) => id.startsWith(p));
 
 /** Why an answer is deliberately no site answer, as the store logs it. */
-export type SiteExampleRefusal = "purpose-note" | `never-shown:${string}` | "terms" | "condition-note" | "no-register-ids";
+type SiteExampleRefusal = "purpose-note" | `never-shown:${string}` | "terms" | "condition-note" | "no-register-ids";
 
 function refusal(key: SiteExampleKey, s: Record<string, unknown>, m: Record<string, unknown> | null): SiteExampleRefusal | null {
   if ((str(s["purposeNote"]) ?? str(m?.["purposeNote"])) !== null) return "purpose-note";

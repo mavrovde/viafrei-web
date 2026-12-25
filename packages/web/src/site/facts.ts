@@ -16,7 +16,7 @@ import { NOTE_CLIENTS } from "./connect-clients.js";
 import { MOTORWAY_REGISTER } from "./motorways.js";
 import { LIVE_LANGS } from "./pages.js";
 
-export type SiteFacts = {
+type SiteFacts = {
   readonly tools: number;
   readonly prompts: number;
   readonly resources: number;

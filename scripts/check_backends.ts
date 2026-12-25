@@ -72,11 +72,11 @@ const CALL_RE = /\bfetch\s*\(|\.request\s*\(|\bnew\s+(?:WebSocket|EventSource|XM
 const URL_RE = /\b(?:https?|wss?):\/\/([A-Za-z0-9*][A-Za-z0-9*._-]*(?::\d+)?)(\/[^\s"'`<>)]*)?/gu;
 /** XML namespace names: identifiers that look like URLs and are never fetched. */
 const NAMESPACE_RE = /^www\.w3\.org\/(?:2000\/svg|1999\/xhtml|1999\/xlink|XML\/1998\/namespace|2000\/xmlns\/)$/u;
-/** An environment variable read as a property (`env.X`, `process.env?.X`) or by index (`env["X"]`). */
-const ENV_DOT_RE = /(?:process\.env|import\.meta\.env|\benv)\s*\??\.\s*([A-Z][A-Z0-9_]*)\b/gu;
-const ENV_INDEX_RE = /(?:process\.env|import\.meta\.env|\benv)\s*\[\s*["'`]([A-Z][A-Z0-9_]*)["'`]\s*\]/gu;
+/** An environment variable read as a property (`env.X`, `process.env?.X`, `processEnv().X`) or by index (`env["X"]`). */
+const ENV_DOT_RE = /(?:process\.env|import\.meta\.env|\bprocessEnv\(\)|\benv)\s*\??\.\s*([A-Z][A-Z0-9_]*)\b/gu;
+const ENV_INDEX_RE = /(?:process\.env|import\.meta\.env|\bprocessEnv\(\)|\benv)\s*\[\s*["'`]([A-Z][A-Z0-9_]*)["'`]\s*\]/gu;
 /** The `} = process.env` that closes a destructuring of the environment; its `{` is found by destructuredEnv. */
-const ENV_DESTRUCTURE_TAIL_RE = /\}\s*=\s*(?:process\.env|import\.meta\.env)\b/gu;
+const ENV_DESTRUCTURE_TAIL_RE = /\}\s*=\s*(?:process\.env\b|import\.meta\.env\b|processEnv\(\))/gu;
 const ENV_CONST_RE = /["'`]([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:URL|URI|ORIGIN|HOST|HOSTNAME|ENDPOINT|ADDR|ADDRESS|KEY|TOKEN|DSN|SECRET))["'`]/gu;
 const IMPORT_RE = /(?:\bfrom|\bimport|\brequire)\s*(?:\(\s*)?["']([^"'\s]+)["']/gu;
 /** import(x) or require(x) of a computed name could load any module: refused, so the import rule cannot be walked around. */

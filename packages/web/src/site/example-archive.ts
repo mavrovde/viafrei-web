@@ -34,7 +34,7 @@ export const MOMENT_DOMAIN: Readonly<Record<MomentKey, ArchiveDomain>> = {
 };
 
 /** Each former business question's domain: the weather warnings a guest or a public body asks for are none of the five. */
-export const BUSINESS_DOMAIN: Readonly<Record<BusinessAsk["n"], ArchiveDomain>> = { 1: "roads", 2: "charging", 3: "more", 4: "roads", 5: "roads", 6: "more" };
+const BUSINESS_DOMAIN: Readonly<Record<BusinessAsk["n"], ArchiveDomain>> = { 1: "roads", 2: "charging", 3: "more", 4: "roads", 5: "roads", 6: "more" };
 
 export type ArchiveEntry =
   | { readonly kind: "moment"; readonly id: `ex-moment-${string}`; readonly domain: ArchiveDomain; readonly moment: Moment; readonly n: 1 | 2 | 3 }

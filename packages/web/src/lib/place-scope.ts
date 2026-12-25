@@ -17,7 +17,7 @@ import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { isAddressableKey } from "../location/ladder.js";
 
 /** What the address asked for (`?scope=de`, `?at=<addressable key>`): Germany, a chosen key, or nothing. */
-export type ScopeAsk = { readonly kind: "germany" } | { readonly kind: "at"; readonly at: string } | { readonly kind: "none" };
+type ScopeAsk = { readonly kind: "germany" } | { readonly kind: "at"; readonly at: string } | { readonly kind: "none" };
 
 /**
  * The home's address choice. `?at=` is honoured for an ADDRESSABLE key only (a Gemeinde, a district, a postcode —
@@ -35,7 +35,7 @@ export function scopeHrefs(path: string, placeHref: string | null): { readonly p
 }
 
 /** The script's words, in the page's language. */
-export function placeHeadCopy(lang: Lang): Readonly<Record<string, string>> {
+function placeHeadCopy(lang: Lang): Readonly<Record<string, string>> {
   return {
     // the template itself: the script fills {place}
     upd: t(lang, "place.head.updated", { place: "{place}" }),

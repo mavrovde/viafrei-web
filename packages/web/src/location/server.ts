@@ -38,7 +38,7 @@ export function crawlerPattern(tokens: readonly string[]): RegExp {
  */
 export const CRAWLER = crawlerPattern(ROBOTS_CRAWLERS);
 
-export type HomePlace = {
+type HomePlace = {
   /** #1088: `chosen` — the address named a Gemeinde, a district or a postcode (`?at=`); `germany` — `?scope=de`. */
   readonly source: "ip" | "none" | "outside" | "chosen" | "germany";
   readonly place: PlaceFragment | null;

@@ -19,12 +19,12 @@ import { SETTINGS } from "./settings.js";
 const OVERLAY_MAX_AGE_S = SETTINGS.liveMapOverlayMaxAgeS;
 const MAP_LAYER_MAX_AGE_S = SETTINGS.mapLayerMaxAgeS;
 
-export type MapApi = { readonly cache: ApiCache; readonly timeoutMs: number };
+type MapApi = { readonly cache: ApiCache; readonly timeoutMs: number };
 
 const empty = (status: number, extra: Record<string, string> = {}): Response => new Response(null, { status, headers: { "cache-control": "no-store", ...extra } });
 
 /** A strong ETag of a body this site wrote, in the digest's shape (`"mw-<kind>-<16>"`). */
-export const siteEtag = (kind: string, body: string): string => `"mw-${kind}-${createHash("sha256").update(body).digest("base64url").slice(0, 16)}"`;
+const siteEtag = (kind: string, body: string): string => `"mw-${kind}-${createHash("sha256").update(body).digest("base64url").slice(0, 16)}"`;
 
 /** 200 with the body and its ETag, or 304 when the browser holds that tag. */
 function send(req: Request, body: string, kind: string, headers: Record<string, string>): Response {

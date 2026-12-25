@@ -52,9 +52,9 @@ import { isSlug } from "../site/slug.js";
 import { negotiate } from "./negotiate.js";
 
 /** The cookie the language menu's click sets. */
-export const LANG_COOKIE = "vf_lang";
+const LANG_COOKIE = "vf_lang";
 /** The query marker every language-menu link carries. */
-export const PICK_PARAM = "setlang";
+const PICK_PARAM = "setlang";
 /** One year, in seconds. */
 export const LANG_COOKIE_MAX_AGE_S = 365 * 24 * 60 * 60;
 
@@ -108,7 +108,7 @@ export function hasLangChoice(cookie: string | null): boolean {
 }
 
 /** Whether the request came from one of our own pages: `Sec-Fetch-Site: same-origin`, or a Referer on our host. */
-export function sameOrigin(headers: Headers): boolean {
+function sameOrigin(headers: Headers): boolean {
   if (headers.get("sec-fetch-site") === "same-origin") return true;
   const ref = headers.get("referer");
   if (ref === null || ref === "") return false;
@@ -164,7 +164,7 @@ export function decideLanguage(method: string, url: URL, headers: Headers): Lang
 export const REDIRECT_VARY = ["Accept-Language", "Cookie"] as const;
 
 /** The `Set-Cookie` value for a choice. */
-export function langCookie(lang: Lang): string {
+function langCookie(lang: Lang): string {
   return `${LANG_COOKIE}=${lang}; Path=/; Max-Age=${String(LANG_COOKIE_MAX_AGE_S)}; SameSite=Lax; Secure; HttpOnly`;
 }
 

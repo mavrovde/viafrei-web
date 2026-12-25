@@ -3,7 +3,7 @@
  * 0.11.7's place card printed it (2.2.6, #638-#641, #586, #943, #1063, #1193): per publisher's network one block of
  * the restrictions a driver acts on, each with its street and distance, one closing count and the no-all-clear; an ODbL
  * database's credit lines inside its own block (K7.1, K5.2); the priority network's roads; the long-lorry network with
- * the ordinance named as what binds. Nothing when the answer carries no lorry part (an API before Release B).
+ * the ordinance named as what binds. Nothing when the answer carries no lorry part.
  */
 import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { esc } from "@viafrei/design";

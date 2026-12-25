@@ -39,7 +39,7 @@ export function clearSiteApiCache(): void {
   shared = null;
 }
 
-export type ApiTileOptions = {
+type ApiTileOptions = {
   readonly cache: ApiCache;
   readonly timeoutMs: number;
   /**
@@ -71,7 +71,7 @@ const result = (id: TileResult["id"], r: Rendered, cadenceSeconds: number | null
 export const NOW_NEEDS = HOME_NEEDS.filter((id) => id !== "fuel");
 
 /** The path of the national fuel figures (Release A, site key only). */
-export const FUEL_NATIONAL_PATH = "/v1/fuel/national" as const;
+const FUEL_NATIONAL_PATH = "/v1/fuel/national" as const;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
@@ -149,7 +149,7 @@ export function fuelNationalOf(env: { readonly data: unknown; readonly meta?: un
 }
 
 /** The fuel slot from GET /v1/fuel/national's answer: its tile, or the honest error tile when it did not answer. */
-export function fuelFromApi(lang: Lang, n: FuelNational | null): TileResult {
+function fuelFromApi(lang: Lang, n: FuelNational | null): TileResult {
   const r = fuelNationalTile(lang, n);
   return n === null ? { id: "fuel", fetched: "error", html: r.html, cadenceSeconds: null, credits: [], reason: NO_ANSWER } : { id: "fuel", fetched: "ok", html: r.html, cadenceSeconds: null, credits: r.credits };
 }
@@ -216,7 +216,7 @@ export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowR
 }
 
 /** The transit slot states no source and no time, so it needs no answer's frame: an empty one stands in. */
-export const EMPTY_META: RenderContext["meta"] = { requestId: "", generatedAt: new Date(0).toISOString(), language: "", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} };
+const EMPTY_META: RenderContext["meta"] = { requestId: "", generatedAt: new Date(0).toISOString(), language: "", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} };
 
 /** The punctuality fact: the punctuality tile's lead Land (`rankedLands`: most observed trips), under the tile's own sources. */
 function punctualityFact(part: NowTiles["punctuality"]): NowFacts {

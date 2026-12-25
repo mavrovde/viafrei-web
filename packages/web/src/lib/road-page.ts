@@ -12,7 +12,7 @@ import { unescapeAttr } from "./motorway-head.js";
 export const ROAD_HEAD_TITLE_LIMIT = 100;
 export const ROAD_HEAD_DESCRIPTION_LIMIT = 200;
 
-export const ROAD_PAGE_SHAPE = /^<section class="roadpage" id="roadpage"([^>]*)>/;
+const ROAD_PAGE_SHAPE = /^<section class="roadpage" id="roadpage"([^>]*)>/;
 
 export type RoadHead = {
   /** The fragment without the head attributes. */

@@ -11,8 +11,8 @@ import { AxeBuilder } from "@axe-core/playwright";
 import type { NodeResult, Result } from "axe-core";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { HOME_REFRESH_CONTENT, LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
-import { homeReload } from "../src/lib/auto-reload.js";
+import { LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
+import { HOME_REFRESH_CONTENT, homeReload } from "../src/lib/auto-reload.js";
 import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
 

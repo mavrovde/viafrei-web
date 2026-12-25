@@ -8,7 +8,8 @@ import { describe, expect, it } from "vitest";
 import { lateScriptsSrc } from "../src/lib/late-scripts.js";
 import { SETTING_SPECS } from "../src/lib/settings.js";
 import { LATE_SHEET_TYPES } from "../src/styles/first-screen.js";
-import { LATE_HOLD_GATE_BITS, LATE_HOLD_GATE_PAGES, LATE_HOLD_MAX_MS, holdWaitsForScripts, LATE_SHEET_CSS, LATE_SHEET_EVENT, LATE_SHEET_HOLD, lateSheetScript, sheetAfterBoard, sheetMarkup } from "../src/lib/late-sheet.js";
+import { LATE_SHEET_EVENT } from "../src/lib/late-mark.js";
+import { LATE_HOLD_GATE_BITS, LATE_HOLD_GATE_PAGES, LATE_HOLD_MAX_MS, holdWaitsForScripts, LATE_SHEET_CSS, LATE_SHEET_HOLD, lateSheetScript, sheetAfterBoard, sheetMarkup } from "../src/lib/late-sheet.js";
 
 type El = { tag: string; className?: string; hidden?: boolean; rel?: string; href?: string; src?: string; nonce?: string; onload?: () => void; onerror?: () => void; removed?: boolean; remove: () => void };
 

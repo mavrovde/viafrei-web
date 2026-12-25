@@ -51,6 +51,7 @@ import { motorwayPath } from "./motorways.js";
 import { placePath } from "./places.js";
 import { LCL_CREDIT } from "./lcl-credit.js";
 import { STADA_CREDIT, ZHV_CREDIT, type DatasetCredit } from "./stada-credit.js";
+import { processEnv, type Env } from "../lib/process-env.js";
 
 /**
  * A source's credit as the graph carries it (#1107): a `CreativeWork` — what schema.org's `isBasedOn` expects — and
@@ -100,12 +101,12 @@ const SITE_ID = `${SITE_ORIGIN}/#website`;
 const APP_ID = `${SITE_ORIGIN}/#mcp-server`;
 
 /** The version the host reports, without a leading `v`; undefined when the host reports none. */
-export function deployedVersion(env: Readonly<Record<string, string | undefined>> = process.env): string | undefined {
+export function deployedVersion(env: Env = processEnv()): string | undefined {
   const v = (env["APP_VERSION"] ?? "").trim().replace(/^v/, "");
   return /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(v) ? v : undefined;
 }
 
-export type JsonLd = { readonly "@context": "https://schema.org"; readonly "@graph": readonly Record<string, unknown>[] };
+type JsonLd = { readonly "@context": "https://schema.org"; readonly "@graph": readonly Record<string, unknown>[] };
 
 /** The graph a page carries in its <head>, or null for a page of `NO_JSON_LD`. */
 export function pageJsonLd(page: PageId, lang: Lang, version: string | undefined): string | null {
@@ -266,7 +267,7 @@ export const energyCrumbs = (kind: "fuel" | "charging", lang: Lang, name: string
 ];
 
 /** #1076: what a station page's graph says beyond its name — its address, read off the fragment's head. */
-export type EnergyJsonLdFacts = {
+type EnergyJsonLdFacts = {
   readonly street: string | null;
   readonly postcode: string | null;
   readonly city: string | null;
@@ -303,7 +304,7 @@ export function energyJsonLd(kind: "charging" | "fuel", lang: Lang, name: string
 }
 
 /** #1095: where a station sits — its Land (in the page's language, with its two-digit key) and its town page. */
-export type StationWhere = { readonly land?: string | null; readonly landKey?: string | null; readonly place?: { readonly slug: string; readonly name: string } | null };
+type StationWhere = { readonly land?: string | null; readonly landKey?: string | null; readonly place?: { readonly slug: string; readonly name: string } | null };
 
 /**
  * A station's trail (#1041; #1095: Germany's stations → the Land → the town → the station). The Land is the station
@@ -419,7 +420,7 @@ export function roadIndexJsonLd(lang: Lang, meta: PageMeta): string {
 }
 
 /** #1027: schema.org has no road type; Wikidata's "road", the #1077 shape the motorway's graph uses. */
-export const ROAD_ADDITIONAL_TYPE = "https://www.wikidata.org/wiki/Q34442";
+const ROAD_ADDITIONAL_TYPE = "https://www.wikidata.org/wiki/Q34442";
 
 /**
  * A road page's graph (#1027): WebPage and BreadcrumbList, home → the road, and the road itself as a `Thing` — its

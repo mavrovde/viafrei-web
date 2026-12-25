@@ -25,7 +25,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 /** The production server's heap flags (the web Deployment's NODE_OPTIONS), and a full collection to read the live heap. */
-export const PROD_HEAP_FLAGS = ["--max-old-space-size=128", "--max-semi-space-size=8", "--expose-gc"];
+const PROD_HEAP_FLAGS = ["--max-old-space-size=128", "--max-semi-space-size=8", "--expose-gc"];
 
 const entry = fileURLToPath(new URL("./place-heap-load.ts", import.meta.url));
 // the real path: node names its main module by it, and the bundle compares that with argv[1]

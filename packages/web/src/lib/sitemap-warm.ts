@@ -26,8 +26,8 @@ export const SITEMAP_WARM_READY_MS = SETTINGS.sitemapWarmReadyMs;
 
 export type SitemapBuild = (kind: SitemapFileKind, lang: Lang, apiUrl: string) => Promise<Response>;
 /** Builds a parted kind's index and every part in one language (`warmParted`): how many files it tried and built. */
-export type PartedBuild = (kind: SitemapPartKind, lang: Lang, apiUrl: string) => Promise<{ readonly files: number; readonly held: number }>;
-export type WarmDeps = { readonly build?: SitemapBuild; readonly buildParted?: PartedBuild; readonly now?: () => number; readonly readyMs?: number; readonly preload?: () => Promise<PreloadResult> };
+type PartedBuild = (kind: SitemapPartKind, lang: Lang, apiUrl: string) => Promise<{ readonly files: number; readonly held: number }>;
+type WarmDeps = { readonly build?: SitemapBuild; readonly buildParted?: PartedBuild; readonly now?: () => number; readonly readyMs?: number; readonly preload?: () => Promise<PreloadResult> };
 
 type Warm = { readonly apiUrl: string; readonly startedAt: number; readonly readyMs: number; readonly now: () => number; done: boolean; timedOut: boolean };
 let warm: Warm | null = null;

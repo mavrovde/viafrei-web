@@ -34,7 +34,7 @@ function kept(rows: readonly string[]): { readonly rows: readonly string[]; read
 /** A phone's own line, after a list that is one page on a desktop and longer than a phone's: shown on a phone alone. */
 const phoneLine = (label: string): string => `<details class="pcard__more pcard__more--ph"><summary class="pcard__moresum">${label}</summary></details>`;
 /** A list's first page as a phone takes it. */
-export type PhonePage = {
+type PhonePage = {
   readonly rows: string;
   /** The rows only a phone keeps, for the words of the line that opens them (`lineHtml`). */
   readonly hidden: string;

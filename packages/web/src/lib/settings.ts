@@ -11,9 +11,10 @@
  * This module imports only the design leaf's idle timeouts (their defaults live there), so any module may read it.
  */
 import { HEADERS_TIMEOUT_MS, KEEP_ALIVE_TIMEOUT_MS, UPSTREAM_IDLE_MS } from "@viafrei/design/http-idle";
+import { processEnv, type Env } from "./process-env.js";
 
-export type SettingKind = "int" | "frac";
-export type SettingSpec = {
+type SettingKind = "int" | "frac";
+type SettingSpec = {
   readonly env: string;
   readonly def: number;
   readonly kind: SettingKind;
@@ -205,7 +206,7 @@ export const SETTING_SPECS = {
   exampleMaxAgeMs: { env: "WEB_EXAMPLE_MAX_AGE_MS", def: 86_400_000, kind: "int", min: 8_640_000, max: 864_000_000, usedIn: "lib/ask.ts `EXAMPLE_MAX_AGE_MS`", doc: "An example card older than this is not shown." },
   degradedRefreshS: { env: "WEB_DEGRADED_REFRESH_S", def: 5, kind: "int", min: 3, max: 50, usedIn: "lib/degraded.ts `DEGRADED_REFRESH_S`", doc: "A degraded page's first refresh; doubled per step up to WEB_DEGRADED_REFRESH_MAX_S." },
   degradedRefreshMaxS: { env: "WEB_DEGRADED_REFRESH_MAX_S", def: 60, kind: "int", min: 6, max: 600, usedIn: "lib/degraded.ts `DEGRADED_REFRESH_MAX_S`", doc: "A degraded page's longest refresh." },
-  homeRefreshS: { env: "WEB_HOME_REFRESH_S", def: 1200, kind: "int", min: 120, max: 12_000, usedIn: "site/pages.ts `HOME_REFRESH_S`", doc: "The home reloads after this long (owner 2026-10-03: 20 min)." },
+  homeRefreshS: { env: "WEB_HOME_REFRESH_S", def: 1200, kind: "int", min: 120, max: 12_000, usedIn: "lib/auto-reload.ts `HOME_REFRESH_S`", doc: "The home reloads after this long (owner 2026-10-03: 20 min)." },
   nationalCadenceS: { env: "WEB_NATIONAL_CADENCE_S", def: 60, kind: "int", min: 6, max: 600, usedIn: "home/national.ts `CADENCE_S`", doc: "The national figures' stated refresh cadence." },
   tileShowByMs: { env: "WEB_TILE_SHOW_BY_MS", def: 1500, kind: "int", min: 150, max: 15_000, usedIn: "lib/fill.ts `TILE_SHOW_BY_MS`", doc: "A tile says its error once the visitor has looked at loading this long (rendered into the script)." },
   liveMapRefreshMs: { env: "WEB_LIVE_MAP_REFRESH_MS", def: 120_000, kind: "int", min: 12_000, max: 1_200_000, usedIn: "lib/live-map.ts `LIVE_MAP_REFRESH_MS`", doc: "The live map reloads its layer this often while visible (rendered into the script)." },
@@ -283,7 +284,6 @@ export const SETTING_SPECS = {
 
 export type SettingKey = keyof typeof SETTING_SPECS;
 export type Settings = { readonly [K in SettingKey]: number };
-type Env = Readonly<Record<string, string | undefined>>;
 
 function valueOf(spec: SettingSpec, raw: string | undefined): number {
   const v = (raw ?? "").trim();
@@ -408,4 +408,4 @@ export function readMcpUrl(env: Env): string {
 export const SETTING_DEFAULTS: Settings = Object.fromEntries((Object.keys(SETTING_SPECS) as SettingKey[]).map((k) => [k, SETTING_SPECS[k].def])) as Settings;
 
 /** This process's settings, read once from its environment (none in a browser: the defaults). */
-export const SETTINGS: Settings = readSettings((globalThis as { process?: { env?: Env } }).process?.env ?? {});
+export const SETTINGS: Settings = readSettings(processEnv());

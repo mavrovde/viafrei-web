@@ -10,8 +10,6 @@
     "skip": "Gå til indholdet",
     "mainNav": "Hovednavigation",
     "langNav": "Vælg sprog",
-    "currentLang": "aktivt sprog",
-    "sample": "Eksempelværdier, ikke live-data",
     "crumbs": "Du er her"
   },
   "nav": {
@@ -54,22 +52,6 @@
     "meta": "Eksempel: sådan svarer din assistent med ViaFrei — forkortet, med eksempelværdier.",
     "badge": "{road} – motorvejens side"
   },
-  "proof": {
-    "tiles": {
-      "reports": {
-        "title": "Meldinger på motorveje"
-      },
-      "charging": {
-        "title": "Ladepunkter"
-      },
-      "lorry": {
-        "title": "Parkeringspladser til lastbiler"
-      },
-      "lifts": {
-        "title": "Elevatorer og rulletrapper"
-      }
-    }
-  },
   "tile": {
     "error": "kan ikke læses lige nu",
     "errorNote": "Denne kilde svarer ikke lige nu. Vi viser hellere ingenting end et gammelt tal som et nyt.",
@@ -91,8 +73,6 @@
     "count": "{n, plural, one {# værktøj} other {# værktøjer}}"
   },
   "connect": {
-    "heading": "Forbundet på 60 sekunder",
-    "lead": "Ét endepunkt, ingen konto, ingen nøgle. Vælg din klient, og følg trinnene.",
     "endpointLabel": "MCP-endepunkt (Streamable HTTP)",
     "legacyLabel": "Til ældre klienter (HTTP + SSE)",
     "clients": {
@@ -165,7 +145,6 @@
     "privacy": "Privatliv",
     "privacySettings": "Privatlivsindstillinger",
     "terms": "Brugsbetingelser",
-    "languages": "Sprog",
     "refresh": "Denne side genindlæses hvert 20. minut; hver flise viser, hvor gammelt dens tal er.",
     "openData": "Bygget på åbne data. Hvert tal nævner sin kilde."
   },
@@ -199,8 +178,7 @@
     "stationTop": {
       "head": "Stationer nu: aflysninger, forsinkelser, driftsmeddelelser, elevatorer",
       "all": "Alle stationer",
-      "search": "Søg efter station",
-      "go": "Søg"
+      "search": "Søg efter station"
     }
   },
   "tiles": {
@@ -226,7 +204,6 @@
       "again": "Også fra kilderne ovenfor:"
     },
     "limitLabel": "Helt ærligt",
-    "cta": "Kom i gang",
     "moments": {
       "commute": {
         "title": "Til arbejde om morgenen",
@@ -246,7 +223,6 @@
         "q2": "Hvornår kører den næste S-Bahn fra Frankfurt Hauptwache?",
         "a1": "{s1}, {km},{kmd} km væk; derefter {s2} og {s3}.",
         "limit": "Køreplanen for hvert bus- og sporvognsstoppested viser vi, så snart den er indlæst — indtil da stationer og situationen i din region.",
-        "board": "Køreplan ved dit stoppested",
         "a2": "Først {l1} til {d1} kl. {t1} fra spor {p1}, +{delay1} min., og {l2} til {d2} kl. {t2}, +{delay2} min.; større forsinkelser er ikke meldt.",
         "q3": "Kører der tog fra Leipzig Hovedbanegård med forsinkelse lige nu?",
         "a3": "Ja, {late} af {total}, blandt dem: {l1} til {d1} med +{dl1} min. fra spor {p1} og {l2} til {d2} med +{dl2} min.; de øvrige {n} kommende afgange er til tiden."
@@ -931,7 +907,6 @@
       "exact": "afrundet, ca. 500 m",
       "approx": "omtrentlig (via din internetforbindelse)",
       "chosen": "valgt",
-      "saved": "gemt",
       "rough": "omtrentlig (browser)"
     },
     "germany": "Hele Tyskland",
@@ -961,9 +936,7 @@
     },
     "geoipCredit": "Omtrentligt sted ud fra IP-adressen:",
     "pageTitle": "{place}: spærringer, vejarbejde, trafik nu – ViaFrei",
-    "pageDescription": "Kø, vejarbejde og spærringer i {place}, plus parkering, ladestandere, brændstofpriser og uvejrsvarsler – live fra åbne data, hvert tal med kilde.",
     "pageLead": "Alt, hvad ViaFrei ved om {place} lige nu – fra åbne data, med kilden ved hvert tal.",
-    "pageMissing": "Dette sted kender vi ikke.",
     "geoipModified": "uddrag bearbejdet",
     "loadingCards": "Kortene for dette sted indlæses …",
     "reloadCards": "Genindlæs siden for at se kortene",
@@ -1000,7 +973,6 @@
         "ampel": "Trafiklyset vurderer stadig alt – nogle af dets grunde er skjult lige nu."
       }
     },
-    "pageDescriptionRoads": "{place}: spærringer og vejarbejde nu på {roads} – plus kø, parkering, opladning og varsler, live med kilden.",
     "topics": {
       "legend": "Emner",
       "apply": "Anvend",
@@ -1011,8 +983,6 @@
     "head": {
       "live": "Direkte for",
       "scope": "Område",
-      "search": "Søg et sted",
-      "searchHint": "Adresse, postnummer, bydel eller station",
       "locate": "Brug min placering",
       "confirmQ": "Er det det rigtige sted?",
       "yes": "Ja",
@@ -1030,8 +1000,7 @@
       "recent": "Seneste",
       "popular": "Populære",
       "drop": "Fjern {place}",
-      "found": "Forslag: {n}",
-      "how": "Et sted, en adresse eller en station fra listen viser kortene der; Enter søger på hele siden."
+      "found": "Forslag: {n}"
     }
   },
   "newsPage": {
@@ -1084,7 +1053,6 @@
     "connectDescription": "Én adresse, ingen nøgle: forbind ViaFrei i Claude, ChatGPT, Copilot, Cursor, Gemini CLI eller Le Chat, og spørg live om kø, tog og parkering.",
     "motorwaysTitle": "Kø og vejarbejde på motorvejen nu – Tyskland – ViaFrei",
     "motorwaysDescription": "Alle tyske motorveje live: kø, spærringer, vejarbejde, omkørsler, parkering og opladning, med et kort og en side for hver motorvej.",
-    "motorwayH1": "{road} nu",
     "motorwayLead": "Kø, spærringer og vejarbejde på {road}, live fra åbne data, med kilde og tidspunkt.",
     "motorwaysH1": "Motorveje i Tyskland",
     "motorwaysLead": "Hver motorvej med dens aktuelle meldinger. Vælg en for kø, spærringer, vejarbejde og forløb.",
@@ -1098,7 +1066,6 @@
     "linksMotorways": "Motorveje live",
     "linksPlaces": "Byer live",
     "allMotorways": "Alle motorveje",
-    "allPlaces": "Flere byer",
     "imprintDescription": "Kolofon for viafrei.de: hvem der driver ViaFrei, realtids-mobilitetsplatformen for AI-assistenter, og hvordan du når operatøren.",
     "privacyDescription": "Privatlivspolitik for viafrei.de: hvad ViaFrei gemmer og ikke gemmer, hvordan samtykke virker, og hvilke rettigheder du har – ingen konto.",
     "termsDescription": "ViaFreis brugsbetingelser: på hvilke betingelser du må bruge data som Toll Collect GmbH's belægning på lastbilparkeringer.",
@@ -1171,7 +1138,6 @@
     "nearby": {
       "question": "Hvad er der her i nærheden?",
       "near": "Inden for {km} km: station {station}; ladestationer: {charging}, parkering: {parking} (højst tre af hver vist).",
-      "noStation": "Ingen station inden for {km} km; ladestationer: {charging}, parkering: {parking} (højst tre af hver vist).",
       "none": "Inden for {km} km er der hverken en station, en ladestation eller en parkeringsplads."
     },
     "poi": {
@@ -1208,8 +1174,6 @@
   },
   "search": {
     "label": "Søg på ViaFrei",
-    "placeholder": "Sted, motorvej, station, side …",
-    "submit": "Søg",
     "title": "Søgning",
     "description": "Find steder, motorveje, tilslutninger, stationer og sider på ViaFrei.",
     "hint": "Skriv mindst to tegn.",

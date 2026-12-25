@@ -52,7 +52,7 @@ export interface IdleTimeouts {
 }
 
 /** The two fields of `node:http`'s `Server` this sets; structural, so the leaf imports nothing. */
-export interface IdleTunable {
+interface IdleTunable {
   keepAliveTimeout: number;
   headersTimeout: number;
 }

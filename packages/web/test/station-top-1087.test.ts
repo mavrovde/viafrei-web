@@ -42,7 +42,6 @@ describe("#1087: the home's station block in the shell", () => {
       const c = STATION_COPY[lang];
       expect(t(lang, "now.stationTop.head"), lang).toBe(c.top.head);
       expect(t(lang, "now.stationTop.search"), lang).toBe(c.index.search);
-      expect(t(lang, "now.stationTop.go"), lang).toBe(c.index.go);
       expect(t(lang, "now.stationTop.all"), lang).toBe(c.index.head);
     }
   });

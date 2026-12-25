@@ -20,6 +20,7 @@
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readSetting, SETTINGS } from "./settings.js";
+import { processEnv, type Env } from "./process-env.js";
 
 /** How long after a page's render its fragment signatures are accepted, seconds. */
 export const FRAGMENT_TOKEN_LIFETIME_S = SETTINGS.fragmentTokenLifetimeS;
@@ -35,7 +36,6 @@ export const FRAGMENT_EXPIRES_PARAM = "x";
 export const FRAGMENT_SIGNATURE_PARAM = "s";
 
 export type FragmentKeys = { readonly current: Buffer; readonly previous?: Buffer };
-type Env = Readonly<Record<string, string | undefined>>;
 
 const keyOf = (env: Env, name: string): Buffer | undefined => {
   const raw = (env[name] ?? "").trim();
@@ -71,7 +71,7 @@ export function requireFragmentKeys(env: Env): void {
 let held: { readonly current: string; readonly previous: string; readonly keys: FragmentKeys | undefined } | null = null;
 
 /** This process's keys, read from its environment at each call (parsed again only when a value changed). */
-export function fragmentKeys(env: Env = process.env): FragmentKeys | undefined {
+export function fragmentKeys(env: Env = processEnv()): FragmentKeys | undefined {
   const current = env[FRAGMENT_KEY_ENV] ?? "";
   const previous = env[FRAGMENT_PREVIOUS_KEY_ENV] ?? "";
   if (held?.current !== current || held.previous !== previous) held = { current, previous, keys: fragmentKeysFrom(env) };
@@ -94,7 +94,7 @@ export function fragmentExpiry(nowMs: number, lifetimeS: number = FRAGMENT_TOKEN
 export const FRAGMENT_REFUSALS = ["no_key", "unsigned", "malformed", "expired", "signature"] as const;
 export type FragmentVerdict = "ok" | (typeof FRAGMENT_REFUSALS)[number];
 
-export type FragmentCheck = {
+type FragmentCheck = {
   readonly keys: FragmentKeys | undefined;
   readonly scope: string;
   readonly values: readonly string[];

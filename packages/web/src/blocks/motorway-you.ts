@@ -66,7 +66,7 @@ const chainsOf = (line: readonly (readonly LL[])[]): readonly Chain[] =>
   });
 
 /** A point's spot on the line: its chain and its metres along it (projected onto the nearest segment, flat earth). */
-export function spotOn(chains: readonly Chain[], p: LL): { readonly chain: number; readonly along: number } | null {
+function spotOn(chains: readonly Chain[], p: LL): { readonly chain: number; readonly along: number } | null {
   const k = Math.cos((p.lat * Math.PI) / 180);
   let best: { chain: number; along: number; d: number } | null = null;
   chains.forEach((c, ci) => {
@@ -119,7 +119,7 @@ export function betweenOf(line: readonly (readonly LL[])[], junctions: readonly 
 }
 
 /** One row of a card as the position list reads it: its `<li>`, and its metres along (null: no point, no badge). */
-export type YouRow = { readonly li: string; readonly d: number | null };
+type YouRow = { readonly li: string; readonly d: number | null };
 
 const off = (you: PageYou): boolean => !you.onRoad && you.entry !== null;
 

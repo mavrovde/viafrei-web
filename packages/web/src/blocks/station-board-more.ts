@@ -18,7 +18,7 @@ import { BLOCKS_COPY } from "./copy.js";
 import { boardFilterOf, boardHref, type BoardFilter, type BoardSide } from "./station-board-filter.js";
 
 /** The `card` word of a board step on `/fragment/more`. */
-export const BOARD_CARD = "board";
+const BOARD_CARD = "board";
 /** At most this many steps under one board side (`WEB_STATION_BOARD_STEPS`). */
 export const STATION_BOARD_STEPS = SETTINGS.stationBoardSteps;
 /** An instant as a step carries it: UTC, whole seconds (the API's `plannedAt`). */
@@ -44,7 +44,7 @@ export const instantOf = (iso: string): string | null => {
 };
 
 /** The step's address. */
-export function boardMoreOf(a: Omit<BoardMoreAsk, "lang"> & { readonly lang: Lang }): string {
+function boardMoreOf(a: Omit<BoardMoreAsk, "lang"> & { readonly lang: Lang }): string {
   const f = a.filter;
   const q: [string, string][] = [
     ["card", BOARD_CARD],

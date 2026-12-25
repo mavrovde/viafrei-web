@@ -43,7 +43,7 @@ export function creditHtml(c: Credit, lang: Lang, summarised = false, now: Date 
 }
 
 /** The ODbL databases an answer may come from, and the name its § 4.6 offer gives each (the digest's, on the place cards). */
-export const ODBL_OSM = "osm";
+const ODBL_OSM = "osm";
 export const ODBL_DATABASES: Readonly<Record<string, string>> = { mobilithek_park_trucklounge: "Trucklounge Ecopark", mobilithek_park_trucklounge_occ: "Trucklounge Ecopark" };
 
 const HOLE = "\u0000";

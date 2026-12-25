@@ -4,9 +4,9 @@
  * readable source and over the minified text the page carries (`src/generated/inline-scripts.json`).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AUTO_RELOAD_IDLE_MS, AUTO_RELOAD_RETRY_MS, autoReload, autoReloadScript, metaRefreshContent, type AutoReloadConfig } from "../src/lib/auto-reload.js";
+import { AUTO_RELOAD_IDLE_MS, AUTO_RELOAD_RETRY_MS, autoReload, autoReloadScript, HOME_REFRESH_CONTENT, HOME_REFRESH_S, metaRefreshContent, type AutoReloadConfig } from "../src/lib/auto-reload.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { HOME_REFRESH_CONTENT, HOME_REFRESH_S, HOME_REFRESH_URL } from "../src/site/pages.js";
+import { HOME_REFRESH_URL } from "../src/site/pages.js";
 
 type Listener = () => void;
 type FakeEl = { tagName: string; type?: string; isContentEditable?: boolean; value?: string };
