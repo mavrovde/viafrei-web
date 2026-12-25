@@ -9,11 +9,12 @@ import type { ApiCache } from "../api/cache.js";
 import { HOME_LIVE_MAP_ID, kreiseLayerSvg, liveMapHtml, overlayPayload, railLayerSvg, readLiveMap, readOverlay } from "../blocks/live-map.js";
 import { contextOf, creditsOf, readBlock, type BlockRead } from "../blocks/common.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
-import { esc } from "./answer-html.js";
+import { escQuoted } from "../shared/html.js";
 import { isLang } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { homeMapFold, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "./live-map.js";
 import { SETTINGS } from "./settings.js";
+import { emptyAnswer } from "../shared/answers.js";
 
 /** A picked area's overlay max-age (`WEB_LIVE_MAP_OVERLAY_MAX_AGE_S`), and a base layer's (`WEB_MAP_LAYER_MAX_AGE_S`). */
 const OVERLAY_MAX_AGE_S = SETTINGS.liveMapOverlayMaxAgeS;
@@ -21,7 +22,6 @@ const MAP_LAYER_MAX_AGE_S = SETTINGS.mapLayerMaxAgeS;
 
 type MapApi = { readonly cache: ApiCache; readonly timeoutMs: number };
 
-const empty = (status: number, extra: Record<string, string> = {}): Response => new Response(null, { status, headers: { "cache-control": "no-store", ...extra } });
 
 /** A strong ETag of a body this site wrote, in the digest's shape (`"mw-<kind>-<16>"`). */
 const siteEtag = (kind: string, body: string): string => `"mw-${kind}-${createHash("sha256").update(body).digest("base64url").slice(0, 16)}"`;
@@ -38,14 +38,14 @@ function send(req: Request, body: string, kind: string, headers: Record<string, 
 
 /** GET `/fragment/live-map?lang=<l>` from the API: the national figure under the home's id, in its own fold. */
 export async function liveMapFigureFromApi(req: Request, api: MapApi): Promise<Response> {
-  if (req.method !== "GET") return empty(405, { allow: "GET" });
+  if (req.method !== "GET") return emptyAnswer(405, { allow: "GET" });
   const q = new URL(req.url).searchParams;
   const lang = q.get("lang") ?? "";
-  if (!isLang(lang) || [...q.keys()].some((k) => k !== "lang")) return empty(400);
+  if (!isLang(lang) || [...q.keys()].some((k) => k !== "lang")) return emptyAnswer(400);
   const x = await readLiveMap(api.cache, lang, { timeoutMs: api.timeoutMs });
-  if (x === null) return empty(504);
+  if (x === null) return emptyAnswer(504);
   const fig = liveMapHtml(lang, x, { id: HOME_LIVE_MAP_ID, frame: null, title: BLOCKS_COPY[lang].lmap.mapTitle, heading: false });
-  if (!isHomeFigure(fig)) return empty(502);
+  if (!isHomeFigure(fig)) return emptyAnswer(502);
   return send(req, homeMapFold(lang, fig), "lm", { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "no-cache" });
 }
 
@@ -55,43 +55,43 @@ export async function liveMapFigureFromApi(req: Request, api: MapApi): Promise<R
  * 503 the script retries.
  */
 export async function motorwayOverlayFromApi(req: Request, api: MapApi): Promise<Response> {
-  if (req.method !== "GET") return empty(405, { allow: "GET" });
+  if (req.method !== "GET") return emptyAnswer(405, { allow: "GET" });
   const q = new URL(req.url).searchParams;
   const lang = q.get("lang") ?? "";
   const h = q.get("h");
-  if (!isLang(lang) || (h !== null && !/^(?:[0-9]|1[0-9]|2[0-3])$/.test(h)) || [...q.keys()].some((k) => k !== "lang" && k !== "h")) return empty(400);
+  if (!isLang(lang) || (h !== null && !/^(?:[0-9]|1[0-9]|2[0-3])$/.test(h)) || [...q.keys()].some((k) => k !== "lang" && k !== "h")) return emptyAnswer(400);
   const x = await readOverlay(api.cache, lang, h === null ? null : Number(h), { timeoutMs: api.timeoutMs });
-  if (x === "no-hour") return empty(404);
+  if (x === "no-hour") return emptyAnswer(404);
   // A past hour the script asked for: a late or failed read is retried by it (503 + Retry-After); now stays 504.
-  if (x === null) return h === null ? empty(504) : empty(503, { "retry-after": "1" });
+  if (x === null) return h === null ? emptyAnswer(504) : emptyAnswer(503, { "retry-after": "1" });
   const body = JSON.stringify(overlayPayload(lang, x));
-  if (!isOverlay(body)) return empty(502);
+  if (!isOverlay(body)) return emptyAnswer(502);
   return send(req, body, "ov", { "content-type": "application/json; charset=utf-8", "x-robots-tag": "noindex", "cache-control": h === null ? "no-cache" : `private, max-age=${String(OVERLAY_MAX_AGE_S)}` });
 }
 
 /** GET `/fragment/map-layer?l=rail|kreise&lang=<l>` from the API: the rail lines with the stations read, the Kreise (the site's asset). */
 export async function mapLayerFromApi(req: Request, api: MapApi): Promise<Response> {
-  if (req.method !== "GET") return empty(405, { allow: "GET" });
+  if (req.method !== "GET") return emptyAnswer(405, { allow: "GET" });
   const q = new URL(req.url).searchParams;
   const lang = q.get("lang") ?? "";
   const l = q.get("l") ?? "";
-  if (!isLang(lang) || (l !== "rail" && l !== "kreise" && l !== "sa") || [...q.keys()].some((k) => k !== "lang" && k !== "l")) return empty(400);
+  if (!isLang(lang) || (l !== "rail" && l !== "kreise" && l !== "sa") || [...q.keys()].some((k) => k !== "lang" && k !== "l")) return emptyAnswer(400);
   if (l === "sa") {
     // the share-alike layer: revalidated on every ask, as before; a read that did not answer is a 503 the script asks again
     const r = await readBlock(api.cache, lang, "/v1/map/layers/rail-delays", undefined, { timeoutMs: api.timeoutMs });
-    if (r === null) return empty(503, { "retry-after": "1" });
+    if (r === null) return emptyAnswer(503, { "retry-after": "1" });
     const sa = saLayerOf(lang, r);
-    if (sa === null || !isSaLayer(sa)) return empty(502);
+    if (sa === null || !isSaLayer(sa)) return emptyAnswer(502);
     return send(req, sa, "sa", { "content-type": "application/json; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "no-cache" });
   }
   let body: string;
   if (l === "kreise") body = kreiseLayerSvg();
   else {
     const st = await readBlock(api.cache, lang, "/v1/map/layers/rail-stations", undefined, { timeoutMs: api.timeoutMs });
-    if (st === null) return empty(504);
+    if (st === null) return emptyAnswer(504);
     body = railLayerSvg(lang, st.data);
   }
-  if (!isGeoLayer(l, body)) return empty(502);
+  if (!isGeoLayer(l, body)) return emptyAnswer(502);
   return send(req, body, l, { "content-type": "image/svg+xml; charset=utf-8", "x-robots-tag": "noindex", "cache-control": `public, max-age=${String(MAP_LAYER_MAX_AGE_S)}` });
 }
 
@@ -108,7 +108,7 @@ const SA_DATASET = "DELFI-Realtime SIRI ET";
 function saNoticeHtml(lang: Lang, texts: readonly string[]): string {
   const db = texts.map((x) => /„([^“]+)“/u.exec(x)?.[1]).find((x) => x !== undefined) ?? SA_DATASET;
   const licence = `<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">${SA_LICENCE}</a>`;
-  return `<p class="lmap__sa-licence">${esc(BLOCKS_COPY[lang].lmap.saLicence).replace("{db}", () => `<span lang="de">${esc(db)}</span>`).replace("{licence}", () => licence)}</p>`;
+  return `<p class="lmap__sa-licence">${escQuoted(BLOCKS_COPY[lang].lmap.saLicence).replace("{db}", () => `<span lang="de">${escQuoted(db)}</span>`).replace("{licence}", () => licence)}</p>`;
 }
 
 /**

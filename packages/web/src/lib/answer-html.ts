@@ -20,10 +20,12 @@ import { pathFor, type Lang } from "../site/pages.js";
 import { answerParts, answerState, answerTime, type AskEntry, type AskNote } from "./ask.js";
 import { connectNoteHtml } from "./connect-note.js";
 import { showsOriginal } from "../i18n/original.js";
+import { escQuoted } from "../shared/html.js";
 
 
-const ESC: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-export const esc = (s: string): string => s.replace(/[&<>"']/gu, (c) => ESC[c] ?? c);
+
+/** The escape by the name the legal pages' frame reads it: that file is part of their dated content, so an import in it is not moved for tidiness. */
+export { escQuoted as esc } from "../shared/html.js";
 
 /**
  * `CreditItem.astro`, as a string. `summarised`: the sentence is our summary of the source's values, so a source that
@@ -35,10 +37,10 @@ export function creditHtml(c: Credit, lang: Lang, summarised = false, now: Date 
   const own = summarised && c.altered !== null ? datedCredit(c.altered, now) : null;
   const body =
     c.parts !== null && own === null
-      ? c.parts.map((p) => (p.href === null ? esc(p.text) : `<a href="${esc(p.href)}" rel="license noopener noreferrer">${esc(p.text)}</a>`)).join("")
-      : `<a href="${esc(c.url)}" rel="noopener noreferrer">${esc(own ?? datedCredit(c.text, now))}</a>` +
-        (c.licence !== null ? ` · <a class="credit__licence" href="${esc(c.licence.url)}" rel="license noopener noreferrer" lang="${lang}">${esc(t(lang, "sources.licenceText"))}</a>` : "");
-  const condition = c.condition !== null ? `<br><span class="credit__condition">${esc(c.condition)}</span>` : "";
+      ? c.parts.map((p) => (p.href === null ? escQuoted(p.text) : `<a href="${escQuoted(p.href)}" rel="license noopener noreferrer">${escQuoted(p.text)}</a>`)).join("")
+      : `<a href="${escQuoted(c.url)}" rel="noopener noreferrer">${escQuoted(own ?? datedCredit(c.text, now))}</a>` +
+        (c.licence !== null ? ` · <a class="credit__licence" href="${escQuoted(c.licence.url)}" rel="license noopener noreferrer" lang="${lang}">${escQuoted(t(lang, "sources.licenceText"))}</a>` : "");
+  const condition = c.condition !== null ? `<br><span class="credit__condition">${escQuoted(c.condition)}</span>` : "";
   return `<li lang="de">${body}${entryLinkHtml(lang, { family: c.id, text: c.text })}${condition}</li>`;
 }
 
@@ -53,7 +55,7 @@ function fillHtml(lang: Lang, key: "ask.offerOsm" | "ask.offerDb", holes: Readon
   const text = t(lang, key, Object.fromEntries(names.map((k, i) => [k, `${HOLE}${String(i)}${HOLE}`])));
   return text
     .split(HOLE)
-    .map((part, i) => (i % 2 === 1 ? (holes[names[Number(part)] ?? ""] ?? "") : esc(part)))
+    .map((part, i) => (i % 2 === 1 ? (holes[names[Number(part)] ?? ""] ?? "") : escQuoted(part)))
     .join("");
 }
 
@@ -62,11 +64,11 @@ function fillHtml(lang: Lang, key: "ask.offerOsm" | "ask.offerDb", holes: Readon
  * linking the Impressum: the sentence the place cards print beside the same rows. The § 4.3 notice is the credit line.
  */
 export function offerHtml(lang: Lang, sources: readonly string[]): string {
-  const link = `<a href="${esc(pathFor("impressum", lang))}">${esc(t(lang, "ask.offerLink"))}</a>`;
+  const link = `<a href="${escQuoted(pathFor("impressum", lang))}">${escQuoted(t(lang, "ask.offerLink"))}</a>`;
   const out: string[] = [];
   if (sources.includes(ODBL_OSM)) out.push(fillHtml(lang, "ask.offerOsm", { link }));
   const dbs = [...new Set(sources.map((id) => ODBL_DATABASES[id]).filter((d): d is string => d !== undefined))];
-  for (const db of dbs) out.push(fillHtml(lang, "ask.offerDb", { db: `<span translate="no">${esc(db)}</span>`, link }));
+  for (const db of dbs) out.push(fillHtml(lang, "ask.offerDb", { db: `<span translate="no">${escQuoted(db)}</span>`, link }));
   return out.map((o) => `<p class="qa-answer__note qa-answer__offer">${o}</p>`).join("");
 }
 
@@ -75,7 +77,7 @@ export function offerHtml(lang: Lang, sources: readonly string[]): string {
  * `shareAlikeOffer` (viafrei-web#90: the site search's postcode row, computed from OpenStreetMap's addresses).
  */
 export function offerOsmHtml(lang: Lang, offerUrl: string): string {
-  const link = `<a href="${esc(offerUrl)}">${esc(t(lang, "ask.offerLink"))}</a>`;
+  const link = `<a href="${escQuoted(offerUrl)}">${escQuoted(t(lang, "ask.offerLink"))}</a>`;
   return `<p class="qa-answer__note qa-answer__offer" lang="${lang}">${fillHtml(lang, "ask.offerOsm", { link })}</p>`;
 }
 
@@ -89,9 +91,9 @@ const SHARE_ALIKE_NOTE = /^Diese Angaben stehen unter (CC BY-SA) \(Share-alike\)
  */
 function noteHtml(lang: Lang, n: AskNote): string {
   const sa = showsOriginal(lang) ? null : SHARE_ALIKE_NOTE.exec(n.text);
-  if (sa === null) return `<p class="qa-answer__note"${n.lang === null ? "" : ` lang="${esc(n.lang)}"`}>${esc(n.text)}</p>`;
-  const licence = `<a href="${esc(sa[3] ?? "")}" rel="license noopener noreferrer">${esc(sa[2] ?? "")}</a>`;
-  return `<p class="qa-answer__note" lang="${lang}">${esc(t(lang, "ask.shareAlike", { source: sa[1] ?? "", licence: "\u0000" })).replace("\u0000", () => licence)}</p>`;
+  if (sa === null) return `<p class="qa-answer__note"${n.lang === null ? "" : ` lang="${escQuoted(n.lang)}"`}>${escQuoted(n.text)}</p>`;
+  const licence = `<a href="${escQuoted(sa[3] ?? "")}" rel="license noopener noreferrer">${escQuoted(sa[2] ?? "")}</a>`;
+  return `<p class="qa-answer__note" lang="${lang}">${escQuoted(t(lang, "ask.shareAlike", { source: sa[1] ?? "", licence: "\u0000" })).replace("\u0000", () => licence)}</p>`;
 }
 
 /**
@@ -106,7 +108,7 @@ export function answerCreditsHtml(lang: Lang, e: AskEntry): string {
   const creditBlock =
     known !== null
       ? `<ul class="credits qa-answer__credits">${known.map((c) => creditHtml(c, lang, e.projection.summarised === true)).join("")}</ul>`
-      : `<p class="qa-answer__credits live-ask__credit" lang="de">${esc(e.projection.attribution)}</p>`;
+      : `<p class="qa-answer__credits live-ask__credit" lang="de">${escQuoted(e.projection.attribution)}</p>`;
   // A legal note the register already prints under its credit line (the condition) is not printed twice.
   const notes = (e.projection.notes ?? []).filter((n) => !(known ?? []).some((c) => c.condition === n.text));
   return creditBlock + notes.map((n) => noteHtml(lang, n)).join("") + offerHtml(lang, e.projection.sources);
@@ -123,10 +125,10 @@ export function answerHtml(lang: Lang, e: AskEntry, now: Date, source: ConnectSo
   const state = answerState(e, now);
   return (
     `<div class="qa-answer live-ask__answer ${state}" data-ask="${e.key}">` +
-    `<p class="qa-answer__head"><strong>${esc(t(lang, "ask.live"))}</strong> ` +
-    `<span class="age"><span class="age__dot" aria-hidden="true"></span><time datetime="${esc(e.projection.asOf)}">${esc(t(lang, "ask.asOf", { time: answerTime(lang, e) }))}</time></span> ` +
-    `<span><span class="visually-hidden">${esc(t(lang, "ask.tool"))}: </span><code translate="no">${esc(e.tool)}</code></span></p>` +
-    `<p class="qa-answer__text">${parts.map((p) => (p.name ? `<span translate="no">${esc(p.text)}</span>` : esc(p.text))).join("")}</p>` +
+    `<p class="qa-answer__head"><strong>${escQuoted(t(lang, "ask.live"))}</strong> ` +
+    `<span class="age"><span class="age__dot" aria-hidden="true"></span><time datetime="${escQuoted(e.projection.asOf)}">${escQuoted(t(lang, "ask.asOf", { time: answerTime(lang, e) }))}</time></span> ` +
+    `<span><span class="visually-hidden">${escQuoted(t(lang, "ask.tool"))}: </span><code translate="no">${escQuoted(e.tool)}</code></span></p>` +
+    `<p class="qa-answer__text">${parts.map((p) => (p.name ? `<span translate="no">${escQuoted(p.text)}</span>` : escQuoted(p.text))).join("")}</p>` +
     answerCreditsHtml(lang, e) +
     `</div>` +
     connectNoteHtml(lang, source)

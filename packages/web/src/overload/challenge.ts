@@ -43,6 +43,7 @@ import { CARD_RETRY_ROUTE } from "../lib/motorway-retry-href.js";
 import { cappedBody } from "../lib/capped-body.js";
 import { logLine } from "../lib/log.js";
 import { routeTemplate } from "../lib/log-mask.js";
+import { esc } from "@viafrei/design";
 
 /** Where the script posts its answer. */
 export const PASS_ROUTE = "/_vf/pass";
@@ -144,7 +145,6 @@ export function solvePass(w: any): void {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return */
 
-const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The interim page (P6). `retry`: this address without its fragment, the "try again" link of a stopped attempt (#1205). */
 export function challengePage(lang: Lang, challenge: string, nonce: string, retry = "/"): string {

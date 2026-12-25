@@ -14,12 +14,9 @@ import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { distanceText } from "./place-fuel.js";
 import { berlinWhen } from "./common.js";
+import { arr, isObj, num, str } from "../shared/json.js";
 
 type Row = Readonly<Record<string, unknown>>;
-const isObj = (v: unknown): v is Row => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 
 /** The four power bands (today's `POWER_BANDS`): AC up to 22.2 kW, DC below 50, DC below 150, HPC from 150. */
 const POWER_BANDS = ["ac", "mid", "fast", "hpc"] as const;

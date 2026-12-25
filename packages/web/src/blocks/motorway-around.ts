@@ -26,12 +26,15 @@ import { atOf, berlinWhen, contextOf, staleSourcesHtml, type BlockRead, readAt }
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { familiesOfSituation, greenText, lampedNow, titleHtml, whatLine, whereHtml, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
-import { clipPolyline, contextSources, frameNum, pointBox, renderContext, safe, type MapContext, type Pt, type Rect, type ShieldLink } from "./map-context.js";
+import { clipPolyline, contextSources, frameNum, pointBox, renderContext, type MapContext, type Pt, type Rect, type ShieldLink } from "./map-context.js";
 import { distanceText } from "./place-fuel.js";
 import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
 import { frameOf } from "./state-map.js";
 import { eventHtml } from "./weather-words.js";
 import { showsOriginal } from "../i18n/original.js";
+import { anyText, arr, isObj, num } from "../shared/json.js";
+import { metresBetween } from "../shared/geo.js";
+import { escQuoted } from "../shared/html.js";
 
 type Copy = (typeof AROUND_COPY.langs)["de"];
 const COPY = AROUND_COPY.langs as Readonly<Record<Lang, Copy>>;
@@ -130,10 +133,6 @@ export type AroundView = {
 // The answer, read
 // ---------------------------------------------------------------------------
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const str = (v: unknown): string | null => (typeof v === "string" ? v : null);
 const ll = (v: unknown): LL | null => {
   if (!isObj(v)) return null;
   const lat = num(v["lat"]);
@@ -157,7 +156,7 @@ const JAM_PLACES: ReadonlySet<unknown> = new Set(["in", "behind", "other", "ahea
 /** The weather a jam lies in, by its source (the DWD's warning or the road's station); null for any other. */
 function jamWeatherOf(w: unknown): AroundJam["weather"] {
   if (!isObj(w) || (w["source"] !== "dwd" && w["source"] !== "road")) return null;
-  return { hazard: HAZARDS.has(str(w["hazard"]) ?? "") ? (w["hazard"] as Hazard) : null, source: w["source"] };
+  return { hazard: HAZARDS.has(anyText(w["hazard"]) ?? "") ? (w["hazard"] as Hazard) : null, source: w["source"] };
 }
 
 /** An item's jam as the answer states it, its junctions by `jOf`; null for an item without one. */
@@ -166,7 +165,7 @@ function aroundJamOf(v: unknown, jOf: (exitId: unknown) => number | null): Aroun
   return {
     where: JAM_PLACES.has(v["where"]) ? (v["where"] as AroundJam["where"]) : null,
     lastExit: jOf(v["lastExit"]),
-    lastRest: str(v["lastRest"]),
+    lastRest: anyText(v["lastRest"]),
     toEndM: num(v["toEndM"]),
     toEndMin: num(v["toEndMin"]),
     weather: jamWeatherOf(v["weather"]),
@@ -179,11 +178,11 @@ export function aroundJunctionsOf(list: unknown, road: string): AroundJunction[]
   const row = arr(list).find((x) => isObj(x) && x["road"] === road);
   return arr(isObj(row) ? row["exits"] : null).flatMap((x) => {
     if (!isObj(x)) return [];
-    const id = str(x["id"]);
-    const name = str(x["name"]);
+    const id = anyText(x["id"]);
+    const name = anyText(x["name"]);
     const at = ll(x);
-    const type = TYPE[str(x["kind"]) ?? ""];
-    return id === null || name === null || at === null || type === undefined ? [] : [{ id, type, no: str(x["number"]), name, ...at }];
+    const type = TYPE[anyText(x["kind"]) ?? ""];
+    return id === null || name === null || at === null || type === undefined ? [] : [{ id, type, no: anyText(x["number"]), name, ...at }];
   });
 }
 
@@ -223,21 +222,21 @@ export function aroundOf(road: string, data: unknown, junctions: readonly Around
       ? { dir: tripSense, end: tripEnd, jams: num(tripV["jams"]) ?? 0, delayS: num(tripV["delayS"]) ?? 0 }
       : null;
   const otherV = data["other"];
-  const otherRoad = isObj(otherV) ? str(otherV["road"]) : null;
+  const otherRoad = isObj(otherV) ? anyText(otherV["road"]) : null;
   const otherM = isObj(otherV) ? num(otherV["distanceM"]) : null;
   const lampV = isObj(data["lamp"]) ? data["lamp"] : {};
   const lampOf = (v: unknown): "red" | "amber" | "green" => (v === "red" || v === "amber" ? v : "green");
   const items: AroundItem[] = arr(data["items"]).flatMap((x) => {
     if (!isObj(x)) return [];
-    const named = str(x["kind"]) ?? "";
+    const named = anyText(x["kind"]) ?? "";
     const kind = KIND_OF_API[named] ?? (named === "weather" ? "" : named);
     const loc = ll(x["location"]);
     const metres = num(x["distanceM"]);
     if (!KINDS.has(kind) || loc === null || metres === null) return [];
     // a word of ViaFrei's own (API 2.22) only says the kind again, which the page says itself
-    const name = x["nameBy"] === "viafrei" ? null : str(x["name"]);
+    const name = x["nameBy"] === "viafrei" ? null : anyText(x["name"]);
     const side = x["side"] === "pos" || x["side"] === "neg" ? x["side"] : null;
-    return [{ kind: kind as AroundItemKind, id: str(x["id"]), along: num(x["along"]), name, metres, side, j: jOf(x["exitId"]), ...loc, situation: isObj(x["situation"]) ? (x["situation"] as unknown as Situation) : null, jam: aroundJamOf(x["jam"], jOf) }];
+    return [{ kind: kind as AroundItemKind, id: anyText(x["id"]), along: num(x["along"]), name, metres, side, j: jOf(x["exitId"]), ...loc, situation: isObj(x["situation"]) ? (x["situation"] as unknown as Situation) : null, jam: aroundJamOf(x["jam"], jOf) }];
   });
   const counts = new Map<string, number>();
   // by the filter's kinds, as the count line's `<data>` names them (the API's `closure` is the filter's `closures`)
@@ -251,14 +250,14 @@ export function aroundOf(road: string, data: unknown, junctions: readonly Around
   const place = isObj(data["place"]) ? data["place"] : {};
   const shields = [...arr(data["crossings"]), ...arr(data["related"])].flatMap((x) => {
     if (!isObj(x)) return [];
-    const r = str(x["road"]);
+    const r = anyText(x["road"]);
     const j = jOf(x["exitId"]);
     const o = isObj(x["otherExit"]) ? x["otherExit"] : null;
-    const name = o === null ? null : str(o["name"]);
+    const name = o === null ? null : anyText(o["name"]);
     if (r === null || j === null) return [];
-    const lamp = LAMP3[str(x["lamp"]) ?? ""] ?? "grey";
+    const lamp = LAMP3[anyText(x["lamp"]) ?? ""] ?? "grey";
     // the other road's page there, by the segment its own junction list writes (the type word is not part of it)
-    return [{ road: r, j, segment: name === null ? null : exitSlug({ no: str(o?.["number"]) ?? null, name: typedJunction(name)?.name ?? name }), lamp, asOf: x["lampStale"] === true }];
+    return [{ road: r, j, segment: name === null ? null : exitSlug({ no: anyText(o?.["number"]) ?? null, name: typedJunction(name)?.name ?? name }), lamp, asOf: x["lampStale"] === true }];
   });
   const map = isObj(data["map"]) ? data["map"] : {};
   const fr = isObj(map["frame"]) ? map["frame"] : {};
@@ -275,7 +274,7 @@ export function aroundOf(road: string, data: unknown, junctions: readonly Around
       : {
           towns: arr(cx["towns"]).flatMap((t) => {
             const q = pt(t);
-            const name = isObj(t) ? str(t["name"]) : null;
+            const name = isObj(t) ? anyText(t["name"]) : null;
             return q === null || name === null ? [] : [{ name, ...q, pop: (isObj(t) ? num(t["pop"]) : null) ?? 0 }];
           }),
           network: new Map(arr(cx["network"]).flatMap((n) => (isObj(n) && typeof n["road"] === "string" ? [[n["road"], arr(n["chains"]).map(pts)] as const] : []))),
@@ -324,18 +323,18 @@ function fillCopy(template: string, vars: Readonly<Record<string, string | numbe
 }
 /** A template with HTML slots: the words escaped, the slots put in as given. */
 export const fillHtml = (t: string, vars: Record<string, string | number>, html: Record<string, string>): string => {
-  let s = safe(fillCopy(t, { ...vars, ...Object.fromEntries(Object.keys(html).map((k, n) => [k, `\u0000${String(n)}`])) }));
+  let s = escQuoted(fillCopy(t, { ...vars, ...Object.fromEntries(Object.keys(html).map((k, n) => [k, `\u0000${String(n)}`])) }));
   Object.values(html).forEach((h, n) => (s = s.replace(`\u0000${String(n)}`, () => h)));
   return s;
 };
-const nameHtml = (n: string): string => `<span translate="no">${safe(n)}</span>`;
+const nameHtml = (n: string): string => `<span translate="no">${escQuoted(n)}</span>`;
 /** A junction as the page names it: "AS Kassel-Nord" on the German page, the junction word in the page's language elsewhere. */
 export function junctionHtml(lang: Lang, j: Pick<AroundJunction, "type" | "name">): string {
   // the API names a junction whole, as the LCL signs it ("AS Düren"): the type is said once, never "AS AS Düren"
   const name = typedJunction(j.name)?.name ?? j.name;
   if (showsOriginal(lang)) return nameHtml(`${j.type} ${name}`);
   const c = COPY[lang];
-  return safe(j.type === "AS" ? c.exit : c.interchange).replace("{n}", () => nameHtml(name));
+  return escQuoted(j.type === "AS" ? c.exit : c.interchange).replace("{n}", () => nameHtml(name));
 }
 /** The same words without markup, from the junction's values (an SVG text, a mark's label): escaped where written. */
 export function junctionText(lang: Lang, j: Pick<AroundJunction, "type" | "name">): string {
@@ -354,14 +353,6 @@ const circle = (c: Pt, r: number): string => {
   return `M${r2(c.x - R)} ${r2(c.y)}a${r2(R)} ${r2(R)} 0 1 0 ${r2(2 * R)} 0a${r2(R)} ${r2(R)} 0 1 0 ${r2(-2 * R)} 0Z`;
 };
 const dotsAt = (r1: (v: number) => string, ps: readonly Pt[]): string => ps.map((p) => `M${r1(p.x)} ${r1(p.y)}h0`).join("");
-export const metresBetween = (aLat: number, aLon: number, bLat: number, bLon: number): number => {
-  const R = 6_371_000;
-  const rad = Math.PI / 180;
-  const dLat = (bLat - aLat) * rad;
-  const dLon = (bLon - aLon) * rad;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * rad) * Math.cos(bLat * rad) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
-};
 const COMPASS = (from: LL, to: LL): number => {
   const dy = to.lat - from.lat;
   const dx = (to.lon - from.lon) * Math.cos((from.lat * Math.PI) / 180);
@@ -398,7 +389,7 @@ export function youMarkSvg(you: Pt, u: number, how: AroundHow, areaKm: number): 
 export function youLegendHtml(lang: Lang, how: AroundHow, picked: boolean): string {
   const c = COPY[lang].around;
   const text = picked ? c.chosenLabel : how === "browser" ? `${c.youLabel} (${c.howExact})` : how === "ip" ? `${c.youLabel} (${c.howIp})` : c.youLabel;
-  return `<p class="mwa__legend"><span class="mw-key mw-key--you${how === "ip" ? " mw-key--youarea" : ""}" aria-hidden="true"></span>${safe(text)}</p>`;
+  return `<p class="mwa__legend"><span class="mw-key mw-key--you${how === "ip" ? " mw-key--youarea" : ""}" aria-hidden="true"></span>${escQuoted(text)}</p>`;
 }
 
 /** The mark class of each kind; a message and a bridge are listed, never drawn. */
@@ -453,11 +444,11 @@ function aroundKeyText(lang: Lang, kind: AroundItemKind): string {
 function aroundLegendHtml(lang: Lang, line: boolean, kinds: ReadonlySet<string>, streets = false): string {
   const m = COPY[lang].map;
   const li = [
-    ...(line ? [`<li><span class="mw-key mw-key--line" aria-hidden="true"></span>${safe(m.junction)}</li>`] : []),
-    ...(streets ? [`<li><span class="mw-key mw-key--streets" aria-hidden="true"></span>${safe(m.streets)}</li>`] : []),
-    ...AROUND_KEYS.filter((x) => kinds.has(x.kind)).map((x) => `<li><span class="mw-key ${x.key}" aria-hidden="true"></span>${x.icon === null ? "" : kindIcon(x.icon)}${safe(aroundKeyText(lang, x.kind))}</li>`),
+    ...(line ? [`<li><span class="mw-key mw-key--line" aria-hidden="true"></span>${escQuoted(m.junction)}</li>`] : []),
+    ...(streets ? [`<li><span class="mw-key mw-key--streets" aria-hidden="true"></span>${escQuoted(m.streets)}</li>`] : []),
+    ...AROUND_KEYS.filter((x) => kinds.has(x.kind)).map((x) => `<li><span class="mw-key ${x.key}" aria-hidden="true"></span>${x.icon === null ? "" : kindIcon(x.icon)}${escQuoted(aroundKeyText(lang, x.kind))}</li>`),
   ];
-  return li.length === 0 ? "" : `<ul class="motorway__legend mwa__keys" aria-label="${safe(m.legend)}">${li.join("")}</ul>`;
+  return li.length === 0 ? "" : `<ul class="motorway__legend mwa__keys" aria-label="${escQuoted(m.legend)}">${li.join("")}</ul>`;
 }
 
 /** The linked shields: one at each of this road's interchanges (and related contacts) in the answer, to the other road's page there. */
@@ -539,7 +530,7 @@ export function aroundMapSvg(lang: Lang, a: Around, v: Pick<AroundView, "how">):
     parts.push(`<path class="mwa-nearest" d="${dots([n])}" stroke-width="${r1(u * 1.2)}"/>`);
     parts.push(`<path class="mwa-entry" d="${dots([e])}" stroke-width="${r1(u * 1.8)}"/>`);
     const name = junctionText(lang, entryJ);
-    parts.push(`<text class="mwa-entry-t" x="${r1(e.x + u * 1.5)}" y="${r1(e.y + u * 0.6)}" font-size="${r1(u * 2)}" translate="no">${safe(name)}</text>`);
+    parts.push(`<text class="mwa-entry-t" x="${r1(e.x + u * 1.5)}" y="${r1(e.y + u * 0.6)}" font-size="${r1(u * 2)}" translate="no">${escQuoted(name)}</text>`);
     sources.add("bast_lcl");
     avoid.push(pointBox(e, u * 1.5), pointBox(n, u * 1.2), { x0: e.x + u * 1.2, y0: e.y - u * 1.8, x1: e.x + u * 1.8 + name.length * u * 1.2, y1: e.y + u * 1.2 });
   }
@@ -563,8 +554,8 @@ export function aroundMapSvg(lang: Lang, a: Around, v: Pick<AroundView, "how">):
   const body = ctx.linkedShields === "" ? parts.join("") + youMark : `<g aria-hidden="true">${parts.join("")}</g>${ctx.linkedShields}<g aria-hidden="true">${youMark}</g>`;
   const svg =
     `<svg class="motorway__svg mwa__svg" viewBox="${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}" role="${ctx.linkedShields === "" ? "img" : "group"}" aria-labelledby="mwa-map-t mwa-map-d" preserveAspectRatio="xMidYMid meet">` +
-    `<title id="mwa-map-t">${safe(fillCopy(c.mapTitle, { road: a.road, r: a.radiusKm }))}</title>` +
-    `<desc id="mwa-map-d">${safe(fillCopy(c.mapDesc, { road: a.road, r: a.radiusKm }))}</desc>` +
+    `<title id="mwa-map-t">${escQuoted(fillCopy(c.mapTitle, { road: a.road, r: a.radiusKm }))}</title>` +
+    `<desc id="mwa-map-d">${escQuoted(fillCopy(c.mapDesc, { road: a.road, r: a.radiusKm }))}</desc>` +
     body +
     `</svg>`;
   return { svg, sources, legend: aroundLegendHtml(lang, runs.length > 0, new Set(byKind.keys()), ctx.drawn.includes("mwc-streets")) };
@@ -602,10 +593,10 @@ function itemHtml(lang: Lang, a: Around, i: AroundItem, n: number): string {
   const first = a.junctions[0];
   const last = a.junctions.at(-1);
   const to = i.side === "pos" ? last : i.side === "neg" ? first : undefined;
-  const where = to === undefined ? safe(c.here) : safe(fillCopy(c.towards, { km: distanceText(lang, i.metres), to: to.name }));
+  const where = to === undefined ? escQuoted(c.here) : escQuoted(fillCopy(c.towards, { km: distanceText(lang, i.metres), to: to.name }));
   const j = i.j === null ? undefined : a.junctions[i.j];
   const at = j === undefined ? "" : ` · ${junctionHtml(lang, j)}`;
-  const own = (name: string | null): string => (name === null || name.trim() === "" ? "" : ` · <span translate="no">${safe(name)}</span>`);
+  const own = (name: string | null): string => (name === null || name.trim() === "" ? "" : ` · <span translate="no">${escQuoted(name)}</span>`);
   const map = (): string => {
     const m = mapLink(lang, i.lat, i.lon);
     return m === "" ? "" : ` · ${m}`;
@@ -617,25 +608,25 @@ function itemHtml(lang: Lang, a: Around, i: AroundItem, n: number): string {
     const delay = s.delayMin !== null && s.delayMin >= 1 ? ` · ${esc(fill(BLOCKS_COPY[lang].motorwayTop.delay, { m: s.delayMin }))}` : "";
     const m = s.location === null ? "" : mapLink(lang, s.location.lat, s.location.lon);
     head = `<strong>${esc(whatLine(lang, s))}</strong>${w === "" ? "" : ` · ${w}`}${delay}${m === "" ? "" : ` · ${m}`}`;
-  } else if (i.kind === "dwd") head = `<strong>${safe(c.kinds.dwd)}</strong>${i.name === null || i.name.trim() === "" ? "" : ` · ${eventHtml(lang, i.name.trim())}`}${map()}`;
-  else if (i.kind in c.kinds) head = `<strong>${safe((c.kinds as Readonly<Record<string, string>>)[i.kind] ?? "")}</strong>${own(i.kind === "parking" || i.kind === "service" ? facilityName(lang, i.name) : i.name)}${map()}`;
+  } else if (i.kind === "dwd") head = `<strong>${escQuoted(c.kinds.dwd)}</strong>${i.name === null || i.name.trim() === "" ? "" : ` · ${eventHtml(lang, i.name.trim())}`}${map()}`;
+  else if (i.kind in c.kinds) head = `<strong>${escQuoted((c.kinds as Readonly<Record<string, string>>)[i.kind] ?? "")}</strong>${own(i.kind === "parking" || i.kind === "service" ? facilityName(lang, i.name) : i.name)}${map()}`;
   else if (i.kind === "message") {
     // the publisher's German title, in the page's words where it only names a road and its direction
     const title = titleHtml(lang, i.name);
-    const kind = `<strong>${safe(BLOCKS_COPY[lang].entries.kinds.other)}</strong>`;
+    const kind = `<strong>${escQuoted(BLOCKS_COPY[lang].entries.kinds.other)}</strong>`;
     head = [kind, title].filter((x) => x !== "").join(" · ") + map();
-  } else head = `<strong>${safe(COPY[lang].map.junction)}</strong>${own(i.name)}${map()}`;
+  } else head = `<strong>${escQuoted(COPY[lang].map.junction)}</strong>${own(i.name)}${map()}`;
   let jam = "";
   const x = i.jam;
   if (x !== null && x.where !== null) {
-    if (x.where === "in") jam = safe(c.jamIn);
-    else if (x.where === "behind") jam = safe(c.jamBehind);
-    else if (x.where === "other") jam = safe(c.jamOther);
+    if (x.where === "in") jam = escQuoted(c.jamIn);
+    else if (x.where === "behind") jam = escQuoted(c.jamBehind);
+    else if (x.where === "other") jam = escQuoted(c.jamOther);
     else {
       const lj = x.lastExit === null ? undefined : a.junctions[x.lastExit];
-      const exit = lj === undefined ? safe(c.noExit) : safe(fillCopy(c.lastExit, { junction: "\u0000" })).replace("\u0000", () => junctionHtml(lang, lj));
+      const exit = lj === undefined ? escQuoted(c.noExit) : escQuoted(fillCopy(c.lastExit, { junction: "\u0000" })).replace("\u0000", () => junctionHtml(lang, lj));
       const rest = x.lastRest === null ? null : facilityName(lang, x.lastRest);
-      jam = `${safe(fillCopy(c.jamAhead, { km: distanceText(lang, x.toEndM ?? 0), min: x.toEndMin ?? 0, v: REFERENCE_KMH }))} · ${exit}${rest === null ? "" : ` · ${safe(fillCopy(c.lastRest, { name: rest }))}`}`;
+      jam = `${escQuoted(fillCopy(c.jamAhead, { km: distanceText(lang, x.toEndM ?? 0), min: x.toEndMin ?? 0, v: REFERENCE_KMH }))} · ${exit}${rest === null ? "" : ` · ${escQuoted(fillCopy(c.lastRest, { name: rest }))}`}`;
     }
     jam = `<br><span class="mwa__jam">${jam}</span>`;
   }
@@ -643,9 +634,9 @@ function itemHtml(lang: Lang, a: Around, i: AroundItem, n: number): string {
     const w = x.weather;
     if (w !== null) {
       const what = w.source === "road" ? c.hazards.slippery : c.hazards[w.hazard ?? "warning"];
-      jam += `<br><span class="mwa__weather"><strong>${safe(fillCopy(c.weatherAt, { what }))}</strong>${w.hazard === "fog" ? ` ${safe(COPY[lang].fog)}` : ""}</span>`;
+      jam += `<br><span class="mwa__weather"><strong>${escQuoted(fillCopy(c.weatherAt, { what }))}</strong>${w.hazard === "fog" ? ` ${escQuoted(COPY[lang].fog)}` : ""}</span>`;
     }
-    if (x.dark) jam += `<br><span class="mwa__dark">${safe(c.dark)}</span>`;
+    if (x.dark) jam += `<br><span class="mwa__dark">${escQuoted(c.dark)}</span>`;
   }
   const kind = REF_KIND[i.kind];
   return `<li class="mwa__item${kind === null ? "" : ` mwa__item--${kind}`}" id="${aroundAnchor(n)}">${head}<br><span class="mwa__pos">${where}${at}</span>${jam}</li>`;
@@ -663,8 +654,7 @@ function aroundCountHtml(lang: Lang, kinds: readonly (string | null)[] | Readonl
   const total = [...by.values()].reduce((x, n) => x + n, 0);
   const value = [...by].map(([k, n]) => `${k}:${String(n)}`).join(" ");
   const [before = "", after = ""] = fillCopy(c.count.replace("{n}", "\u0000"), { r: radiusKm }).split("\u0000");
-  const text = (t: string): string => (t === "" ? "" : safe(t));
-  return `<p class="mwa__count" aria-live="polite">${text(before)}<span class="mwa__n">${String(total)}</span>${text(after)}<data class="mwa__by" value="${value}"></data></p>`;
+  return `<p class="mwa__count" aria-live="polite">${escQuoted(before)}<span class="mwa__n">${String(total)}</span>${escQuoted(after)}<data class="mwa__by" value="${value}"></data></p>`;
 }
 
 /** The position's Ampel (`motorway-ampel-around`): the lamp, its reasons grouped by code, the scope line of the radius. */
@@ -717,8 +707,8 @@ function creditsHtml(lang: Lang, read: BlockRead, ids: ReadonlySet<string>): str
 /** The block with no course to show: its head line and the plain note. */
 export function aroundNoCourseHtml(lang: Lang, road: string, v: Pick<AroundView, "radius">): string {
   const c = COPY[lang].around;
-  const fallback = v.radius.fallback ? `<p class="motorway__note mwa__fallback">${safe(fillCopy(c.fallback, { r: v.radius.km }))}</p>` : "";
-  return `<section class="mwa" id="motorway-around" aria-labelledby="mwa-h"><h2 class="motorway__h2" id="mwa-h">${safe(fillCopy(c.head, { road }))}</h2>${fallback}<p class="motorway__note">${safe(COPY[lang].noCourse)}</p></section>`;
+  const fallback = v.radius.fallback ? `<p class="motorway__note mwa__fallback">${escQuoted(fillCopy(c.fallback, { r: v.radius.km }))}</p>` : "";
+  return `<section class="mwa" id="motorway-around" aria-labelledby="mwa-h"><h2 class="motorway__h2" id="mwa-h">${escQuoted(fillCopy(c.head, { road }))}</h2>${fallback}<p class="motorway__note">${escQuoted(COPY[lang].noCourse)}</p></section>`;
 }
 
 /** The block. */
@@ -726,25 +716,25 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
   const c = COPY[lang].around;
   const road = a.road;
   const js = a.junctions;
-  const fallback = v.radius.fallback ? `<p class="motorway__note mwa__fallback">${safe(fillCopy(c.fallback, { r: v.radius.km }))}</p>` : "";
+  const fallback = v.radius.fallback ? `<p class="motorway__note mwa__fallback">${escQuoted(fillCopy(c.fallback, { r: v.radius.km }))}</p>` : "";
   const entryJ = a.entry === null ? null : (js[a.entry.j] ?? null);
   const nearJ = a.near === null ? null : (js[a.near] ?? null);
   const head = a.onRoad || entryJ === null ? fillHtml(c.head, { road }, {}) : fillHtml(c.headFrom, { road }, { junction: junctionHtml(lang, entryJ) });
   const who = a.picked ? c.chosenLabel : c.youLabel;
-  const whereText = a.onRoad ? (nearJ === null ? null : fillHtml(c.onRoad, { road }, { junction: junctionHtml(lang, nearJ) })) : safe(fillCopy(c.offRoad, { road, km: distanceText(lang, a.nearest.offM) }));
-  const where = whereText === null ? "" : `<p class="mwa__where mwa__you"><span class="mw-key mw-key--you${v.how === "ip" ? " mw-key--youarea" : ""}" aria-hidden="true"></span><strong>${safe(who)}:</strong> ${whereText}</p>`;
+  const whereText = a.onRoad ? (nearJ === null ? null : fillHtml(c.onRoad, { road }, { junction: junctionHtml(lang, nearJ) })) : escQuoted(fillCopy(c.offRoad, { road, km: distanceText(lang, a.nearest.offM) }));
+  const where = whereText === null ? "" : `<p class="mwa__where mwa__you"><span class="mw-key mw-key--you${v.how === "ip" ? " mw-key--youarea" : ""}" aria-hidden="true"></span><strong>${escQuoted(who)}:</strong> ${whereText}</p>`;
   const link = (lat: number, lon: number): string => {
     const m = mapLink(lang, lat, lon);
     return m === "" ? "" : ` · ${m}`;
   };
-  const entryName = (j: AroundJunction): string => `<span translate="no">${safe(j.name)}</span>${j.no === null || j.no === "" ? "" : ` (<span translate="no">${safe(j.no)}</span>)`}`;
+  const entryName = (j: AroundJunction): string => `<span translate="no">${escQuoted(j.name)}</span>${j.no === null || j.no === "" ? "" : ` (<span translate="no">${escQuoted(j.no)}</span>)`}`;
   const way =
     a.onRoad || entryJ === null || a.entry === null
       ? ""
-      : `<ul class="mwa__way"><li>${safe(fillCopy(c.nearestPoint, { road, km: distanceText(lang, a.nearest.offM) }))}${link(a.nearest.lat, a.nearest.lon)}</li>` +
+      : `<ul class="mwa__way"><li>${escQuoted(fillCopy(c.nearestPoint, { road, km: distanceText(lang, a.nearest.offM) }))}${link(a.nearest.lat, a.nearest.lon)}</li>` +
         `<li>${fillHtml(c.entry, { km: distanceText(lang, a.entry.metres) }, { junction: entryName(entryJ) })}${link(entryJ.lat, entryJ.lon)}</li></ul>`;
   const nextJ = !a.onRoad || a.next === null ? null : (js[a.next.j] ?? null);
-  const nextLine = nextJ === null || a.next === null ? "" : `<p class="mwa__next">${fillHtml(c.nextEntry, { km: distanceText(lang, a.next.metres) }, { junction: `<span translate="no">${safe(nextJ.name)}</span>${nextJ.no === null || nextJ.no === "" ? "" : ` (${safe(nextJ.no)})`}` })}${link(nextJ.lat, nextJ.lon)}</p>`;
+  const nextLine = nextJ === null || a.next === null ? "" : `<p class="mwa__next">${fillHtml(c.nextEntry, { km: distanceText(lang, a.next.metres) }, { junction: `<span translate="no">${escQuoted(nextJ.name)}</span>${nextJ.no === null || nextJ.no === "" ? "" : ` (${escQuoted(nextJ.no)})`}` })}${link(nextJ.lat, nextJ.lon)}</p>`;
   const jl = (j: number): string => {
     const x = js[j];
     return x === undefined ? "" : junctionHtml(lang, x);
@@ -752,9 +742,9 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
   const piece = a.piece === null ? "" : `<p class="mwa__piece">${fillHtml(c.piece, { road }, { a: jl(a.piece.lo), b: jl(a.piece.hi) })}</p>`;
   const abroadJ = a.outside ? (entryJ ?? nearJ) : null;
   const abroad = abroadJ === null ? "" : `<p class="mwa__outside">${fillHtml(c.outside, {}, { junction: junctionHtml(lang, abroadJ) })}${link(abroadJ.lat, abroadJ.lon)}</p>`;
-  const other = a.other === null ? "" : `<p class="mwa__other">${safe(fillCopy(c.other, { road: a.other.road, km: distanceText(lang, a.other.metres) }))} <a href="${safe(motorwayPath(lang, a.other.road))}">${safe(a.other.road)}</a></p>`;
+  const other = a.other === null ? "" : `<p class="mwa__other">${escQuoted(fillCopy(c.other, { road: a.other.road, km: distanceText(lang, a.other.metres) }))} <a href="${escQuoted(motorwayPath(lang, a.other.road))}">${escQuoted(a.other.road)}</a></p>`;
   const twinJ = entryJ ?? nearJ;
-  const twin = twinJ === null ? "" : `<p class="mwa__twin">${fillHtml(c.twin, { km: distanceText(lang, metresBetween(twinJ.lat, twinJ.lon, a.at.lat, a.at.lon)), dir: c.compass[COMPASS({ lat: twinJ.lat, lon: twinJ.lon }, a.at)] ?? "" }, { junction: junctionHtml(lang, twinJ) })}</p>`;
+  const twin = twinJ === null ? "" : `<p class="mwa__twin">${fillHtml(c.twin, { km: distanceText(lang, metresBetween(twinJ, a.at)), dir: c.compass[COMPASS({ lat: twinJ.lat, lon: twinJ.lon }, a.at)] ?? "" }, { junction: junctionHtml(lang, twinJ) })}</p>`;
   const drawnMap = aroundMapSvg(lang, a, v);
   const credits = new Set<string>(drawnMap.sources);
   // the block names a warning by its kind, counts it in its lamp and says which jam lies in one: our summary in every language
@@ -764,7 +754,7 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
   if (jamWarned) for (const f of warned) credits.add(f);
   const map = `<figure class="mwa__map">${drawnMap.svg}<figcaption>${drawnMap.legend}${youLegendHtml(lang, v.how, a.picked)}${twin}<div class="motorway__mapsrc">${creditsHtml(lang, read, credits)}</div></figcaption></figure>`;
   const listed = a.items.slice(0, AROUND_LIST_MAX);
-  const order = a.items.some((i) => i.jam !== null) ? `<p class="motorway__note mwa__order">${safe(a.trip === null ? c.order : c.orderDir)}</p>` : "";
+  const order = a.items.some((i) => i.jam !== null) ? `<p class="motorway__note mwa__order">${escQuoted(a.trip === null ? c.order : c.orderDir)}</p>` : "";
   const trip = (() => {
     const t = a.trip;
     const toJ = t === null ? undefined : js[t.dir === "pos" ? js.length - 1 : 0];
@@ -775,27 +765,27 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
   // the main block following the radius: its kinds' counts, the API's (every item within the radius); else the list's own
   const whole = v.wholeShown === true && a.stretch === null;
   const count = (v.mainFollows === true || whole) && a.stretch === null ? "" : aroundCountHtml(lang, v.mainFollows === true && a.counts.size > 0 ? a.counts : a.items.map((i) => REF_KIND[i.kind]), a.radiusKm);
-  const list = a.items.length === 0 ? `<p class="motorway__none">${safe(fillCopy(c.none, { r: a.radiusKm }))}</p>` : `<ol class="mwa__list">${listed.map((i, n) => itemHtml(lang, a, i, n)).join("")}</ol>`;
-  const more = a.items.length > listed.length ? `<p class="motorway__note mwa__more">${safe(fillCopy(c.more, { n: a.items.length - listed.length }))}</p>` : "";
+  const list = a.items.length === 0 ? `<p class="motorway__none">${escQuoted(fillCopy(c.none, { r: a.radiusKm }))}</p>` : `<ol class="mwa__list">${listed.map((i, n) => itemHtml(lang, a, i, n)).join("")}</ol>`;
+  const more = a.items.length > listed.length ? `<p class="motorway__note mwa__more">${escQuoted(fillCopy(c.more, { n: a.items.length - listed.length }))}</p>` : "";
   const chosen = v.chosen ?? null;
   const named = chosen !== null && js[chosen.lo] !== undefined && js[chosen.hi] !== undefined;
-  const reset = v.reset === true ? `<p class="motorway__note mwa__reset" role="status">${safe(fillCopy(COPY[lang].outsideRadius, { r: a.radiusKm }))}</p>` : "";
+  const reset = v.reset === true ? `<p class="motorway__note mwa__reset" role="status">${escQuoted(fillCopy(COPY[lang].outsideRadius, { r: a.radiusKm }))}</p>` : "";
   const inForce =
     reset +
     (named && v.mainFollows === true && v.chosenInside === true
       ? `<p class="motorway__note mwa__inforce">${fillHtml(c.inForceStretchRadius, { r: a.radiusKm }, { a: jl(chosen.lo), b: jl(chosen.hi) })}</p>`
       : whole
-        ? `<p class="motorway__note mwa__inforce">${safe(fillCopy(c.inForceRadiusNone, { road, r: a.radiusKm }))}</p>`
+        ? `<p class="motorway__note mwa__inforce">${escQuoted(fillCopy(c.inForceRadiusNone, { road, r: a.radiusKm }))}</p>`
       : named && v.mainFollows !== true
         ? `<p class="motorway__note mwa__inforce">${fillHtml(c.inForceStretch, {}, { a: jl(chosen.lo), b: jl(chosen.hi) })}</p>`
         : v.mainFollows !== true
-          ? `<p class="motorway__note mwa__inforce">${safe(fillCopy(c.inForceWhole, { road }))}</p>`
+          ? `<p class="motorway__note mwa__inforce">${escQuoted(fillCopy(c.inForceWhole, { road }))}</p>`
           : a.stretch === null
-            ? `<p class="motorway__note mwa__inforce">${safe(fillCopy(c.inForceRadiusNone, { road, r: a.radiusKm }))}</p>`
+            ? `<p class="motorway__note mwa__inforce">${escQuoted(fillCopy(c.inForceRadiusNone, { road, r: a.radiusKm }))}</p>`
             : a.stretch.lo === a.stretch.hi
               ? `<p class="motorway__note mwa__inforce">${fillHtml(c.inForceRadiusOne, { r: a.radiusKm }, { a: jl(a.stretch.lo) })}</p>`
               : `<p class="motorway__note mwa__inforce">${fillHtml(c.inForceRadius, { r: a.radiusKm }, { a: jl(a.stretch.lo), b: jl(a.stretch.hi) })}</p>`);
-  const live = v.liveUnavailable === true ? `<p class="motorway__note">${safe(c.liveUnavailable)}</p>` : "";
+  const live = v.liveUnavailable === true ? `<p class="motorway__note">${escQuoted(c.liveUnavailable)}</p>` : "";
   const ampel = aroundAmpelHtml(lang, a, v.dir ?? null, now, atOf(read), readAt(read));
   return `<section class="mwa" id="motorway-around" aria-labelledby="mwa-h"${whole ? " data-mw-whole" : ""}>${ampel}<h2 class="motorway__h2" id="mwa-h">${head}</h2>${fallback}${abroad}${where}${nextLine}${piece}${way}${other}${trip}${map}${count}${inForce}${live}${order}${list}${more}</section>`;
 }

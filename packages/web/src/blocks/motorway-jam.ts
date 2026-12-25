@@ -10,10 +10,9 @@ import { numberFormat } from "../lib/intl-formats.js";
 import type { Lang } from "../site/pages.js";
 import { instant } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { isObj, num } from "../shared/json.js";
 
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const pad = (n: number): string => String(n).padStart(2, "0");
 
 /** The operator's reports are named `autobahn:<site id>` by the conditions. */

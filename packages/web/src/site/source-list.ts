@@ -21,6 +21,7 @@ import { outsideRequests } from "../lib/outside-requests.js";
 import { SETTINGS } from "../lib/settings.js";
 import { RETRIEVAL_YEAR } from "./attribution-year.js";
 import { isUsed, usedCount } from "./source-used.js";
+import { isObj } from "../shared/json.js";
 
 /** One credit line of the list. */
 export type SourceCredit = {
@@ -87,7 +88,6 @@ const BUILT_IDS: ReadonlySet<string> = new Set(BUILT_CREDITS.map((c) => c.id));
 const FEED_PREFIX = "mobilithek_";
 
 type Obj = Readonly<Record<string, unknown>>;
-const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const words = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 const web = (v: unknown): string | null => (typeof v === "string" && URL.canParse(v) && /^https?:\/\//u.test(v) ? v : null);
 const strings = (v: unknown): readonly string[] => (Array.isArray(v) ? v.map(words).filter((x) => x !== "") : []);

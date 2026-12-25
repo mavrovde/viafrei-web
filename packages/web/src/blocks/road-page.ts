@@ -29,6 +29,8 @@ import { apiLangOf } from "../api/client.js";
 import { metaOf } from "../home/germany-now.js";
 import { LIVE_MAP_READ_MS, ROAD_LIVE_MAP_ID, liveFrameOf, liveMapHtml, readLiveMapWithin, type LiveMapReads } from "./live-map.js";
 import { showsOriginal } from "../i18n/original.js";
+import { isObj, num, str } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 const ROAD_SITUATIONS_PATH = "/v1/roads/{road}/situations" as const;
 /** Rows a road page reads, newest first (the main app's page bound). */
@@ -73,9 +75,6 @@ type RoadPageModel = {
   readonly counts: { readonly closures: number; readonly works: number; readonly other: number };
 };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const date = (v: unknown): Date | null => {
   if (typeof v !== "string") return null;
   const t = Date.parse(v);
@@ -209,9 +208,8 @@ export function roadPageModel(read: BlockRead, at: Date): RoadPageModel | null {
   };
 }
 
-const name = (s: string): string => `<span translate="no">${esc(s)}</span>`;
 const hole = (text: string, html: string): string => esc(text).replace("\u0000", () => html);
-const placeLink = (lang: Lang, p: RoadPlace): string => (p.slug === null ? name(p.name) : `<a href="${esc(placePath(lang, p.slug))}" translate="no">${esc(p.name)}</a>`);
+const placeLink = (lang: Lang, p: RoadPlace): string => (p.slug === null ? nameHtml(p.name) : `<a href="${esc(placePath(lang, p.slug))}" translate="no">${esc(p.name)}</a>`);
 
 /** The sixteen Länder's ISO codes by key, for a Land's road's title. */
 const isoOf = (land: string): string => (ROAD_LAND_SLUGS[Number(land) - 1] ?? "").toUpperCase();
@@ -258,7 +256,7 @@ function itemHtml(lang: Lang, i: RoadItem, now: Date, credit: (families: readonl
   const where = i.place !== null ? `${hole(fill(c.near, { place: "\u0000" }), placeLink(lang, i.place))}${map === "" ? "" : ` · ${map}`}` : map !== "" ? map : esc(c.noPoint);
   const words = [i.placeText, i.detailText].filter((x): x is string => x !== null);
   const text = words.length === 0 ? "" : showsOriginal(lang) ? `<p class="roadpage__text" lang="de">${esc(words.join(" – "))}</p>` : c.germanOnly === "" ? "" : `<p class="roadpage__note">${esc(c.germanOnly)}</p>`;
-  const detour = i.detourVia === null ? "" : `<p class="roadpage__detour">${hole(fill(c.detour, { via: "\u0000" }), name(i.detourVia))}</p>`;
+  const detour = i.detourVia === null ? "" : `<p class="roadpage__detour">${hole(fill(c.detour, { via: "\u0000" }), nameHtml(i.detourVia))}</p>`;
   return (
     `<li class="roadpage__item roadpage__item--${i.group}" id="${i.id}">` +
     `<p class="roadpage__what"><strong>${what}</strong>${when === "" ? "" : ` · <span class="roadpage__when">${when}</span>`}</p>` +
@@ -276,7 +274,7 @@ function roadFirstHtml(lang: Lang, m: RoadPageModel, gap: boolean): string {
   const h = PAGE_HEAD_COPY[lang];
   const lamp = roadLampOf(m);
   const counts = roadPageCounts(lang, m.counts);
-  const sentence = counts === "" && gap ? esc(BLOCKS_COPY[lang].gap.note) : counts === "" ? hole(fill(c.none, { road: "\u0000" }), name(m.road)) : `${name(m.road)}: ${esc(counts)}`;
+  const sentence = counts === "" && gap ? esc(BLOCKS_COPY[lang].gap.note) : counts === "" ? hole(fill(c.none, { road: "\u0000" }), nameHtml(m.road)) : `${nameHtml(m.road)}: ${esc(counts)}`;
   const stand = raw(esc(fill(c.stand, { t: berlinWhen(lang, m.at, m.at) })));
   const items: TopItem[] = m.items
     .filter((i) => i.group === "now")
@@ -332,12 +330,12 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, li
   const credit = (families: readonly string[]): string => creditsOf(ctx, families.flatMap((f) => lines.get(f) ?? []));
   const { title, description } = roadPageHead(lang, m);
   const robots = m.indexable ? "index, follow" : "noindex, follow";
-  const lead = land === null ? hole(fill(c.lead, { road: "\u0000" }), name(m.road)) : esc(fill(c.leadLand, { road: "\u0000", land: "\u0001" })).replace("\u0000", () => name(m.road)).replace("\u0001", () => name(land));
+  const lead = land === null ? hole(fill(c.lead, { road: "\u0000" }), nameHtml(m.road)) : esc(fill(c.leadLand, { road: "\u0000", land: "\u0001" })).replace("\u0000", () => nameHtml(m.road)).replace("\u0001", () => nameHtml(land));
   const counts = roadPageCounts(lang, m.counts);
   const stand = `<span class="roadpage__stand">${esc(fill(c.stand, { t: berlinWhen(lang, now, now) }))}</span>`;
   const gap = lacksSources(read);
   const missing = gap ? `<p class="roadpage__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "";
-  const summary = counts !== "" ? `<p class="roadpage__counts">${esc(counts)} · ${stand}</p>${missing}` : gap ? `${missing}<p>${stand}</p>` : `<p class="roadpage__none">${hole(fill(c.none, { road: "\u0000" }), name(m.road))} ${stand}</p>`;
+  const summary = counts !== "" ? `<p class="roadpage__counts">${esc(counts)} · ${stand}</p>${missing}` : gap ? `${missing}<p>${stand}</p>` : `<p class="roadpage__none">${hole(fill(c.none, { road: "\u0000" }), nameHtml(m.road))} ${stand}</p>`;
   const groups = (["now", "soon", "ended"] as const)
     .map((g) => {
       const xs = m.items.filter((i) => i.group === g);
@@ -348,7 +346,7 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, li
   const places =
     m.places.length === 0
       ? ""
-      : `<h2 class="roadpage__group" id="road-places">${hole(fill(c.places, { road: "\u0000" }), name(m.road))}</h2><ul class="roadpage__places">${m.places.map((p) => `<li>${placeLink(lang, p)}</li>`).join("")}</ul>`;
+      : `<h2 class="roadpage__group" id="road-places">${hole(fill(c.places, { road: "\u0000" }), nameHtml(m.road))}</h2><ul class="roadpage__places">${m.places.map((p) => `<li>${placeLink(lang, p)}</li>`).join("")}</ul>`;
   // every line the shown items owe, and the gazetteer's (any other family the answer names) once a town is shown
   const shown = new Set(m.items.flatMap((i) => i.families));
   const owed = read.meta.attribution.filter((a) => shown.has(a.family) || (m.places.length > 0 && a.domain !== "roads"));

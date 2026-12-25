@@ -14,13 +14,13 @@
  */
 import type { Lang } from "../site/pages.js";
 import { energyPath, isEnergySlug, type EnergyKind } from "../site/energy.js";
-import { unescapeAttr } from "./motorway-head.js";
 import { type ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS } from "../api/client.js";
 import { readChargingPage } from "../blocks/charging-page.js";
 import { placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
 import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
+import { attributeOf, shownValue } from "../shared/attributes.js";
 
 const ENERGY_HEAD_TITLE_LIMIT = 140;
 const ENERGY_HEAD_DESCRIPTION_LIMIT = 300;
@@ -51,17 +51,7 @@ const coord = (v: string | null, limit: number): number | null => {
   return Math.abs(n) <= limit ? n : null;
 };
 
-function attr(attrs: string, name: string): string | null {
-  const m = new RegExp(` ${name}="([^"]*)"`).exec(attrs);
-  return m === null ? null : unescapeAttr(m[1] ?? "");
-}
 
-const clean = (v: string | null, limit: number): string | null => {
-  if (v === null) return null;
-  const t = v.trim();
-  if (t === "" || t.length > limit || /[<>{}]|\bundefined\b|\bnull\b/.test(t)) return null;
-  return t;
-};
 
 /** The head off a page's fragment, and the fragment without it. A fragment about another page (kind or slug) yields no head. */
 export function energyHeadOf(fragment: string, kind: EnergyKind, slug: string): EnergyHead {
@@ -71,21 +61,21 @@ export function energyHeadOf(fragment: string, kind: EnergyKind, slug: string): 
   const attrs = root[2] ?? "";
   const kept = attrs.replace(/ data-(?:kind|slug|h1|title|description|name|robots|lastmod|street|postcode|city|lat|lon)="[^"]*"/g, "");
   const html = `<section class="energypage energypage--${root[1] ?? kind}" id="energypage"${kept}>${fragment.slice(root[0].length)}`;
-  if (root[1] !== kind || attr(attrs, "data-kind") !== kind || attr(attrs, "data-slug") !== slug) return { ...none, html };
-  const name = clean(attr(attrs, "data-name"), 100);
-  const lm = attr(attrs, "data-lastmod");
+  if (root[1] !== kind || attributeOf(attrs, "data-kind") !== kind || attributeOf(attrs, "data-slug") !== slug) return { ...none, html };
+  const name = shownValue(attributeOf(attrs, "data-name"), 100);
+  const lm = attributeOf(attrs, "data-lastmod");
   return {
     html,
-    h1: clean(attr(attrs, "data-h1"), 120),
+    h1: shownValue(attributeOf(attrs, "data-h1"), 120),
     name,
-    title: clean(attr(attrs, "data-title"), ENERGY_HEAD_TITLE_LIMIT),
-    description: clean(attr(attrs, "data-description"), ENERGY_HEAD_DESCRIPTION_LIMIT),
+    title: shownValue(attributeOf(attrs, "data-title"), ENERGY_HEAD_TITLE_LIMIT),
+    description: shownValue(attributeOf(attrs, "data-description"), ENERGY_HEAD_DESCRIPTION_LIMIT),
     lastmod: lm !== null && /^\d{4}-\d{2}-\d{2}$/.test(lm) ? lm : null,
-    street: clean(attr(attrs, "data-street"), 120),
-    postcode: ((p) => (p !== null && /^\d{5}$/.test(p) ? p : null))(attr(attrs, "data-postcode")),
-    city: clean(attr(attrs, "data-city"), 80),
-    lat: coord(attr(attrs, "data-lat"), 90),
-    lon: coord(attr(attrs, "data-lon"), 180),
+    street: shownValue(attributeOf(attrs, "data-street"), 120),
+    postcode: ((p) => (p !== null && /^\d{5}$/.test(p) ? p : null))(attributeOf(attrs, "data-postcode")),
+    city: shownValue(attributeOf(attrs, "data-city"), 80),
+    lat: coord(attributeOf(attrs, "data-lat"), 90),
+    lon: coord(attributeOf(attrs, "data-lon"), 180),
   };
 }
 

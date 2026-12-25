@@ -19,6 +19,7 @@ import { contextOf, creditsOf, readBlock, type BlockRead } from "./common.js";
 import type { Lang } from "../site/pages.js";
 import { apiLangOf } from "../api/client.js";
 import { metaOf } from "../home/germany-now.js";
+import { isNum, isObj, str } from "../shared/json.js";
 
 export type PickApiOptions = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
 
@@ -32,14 +33,11 @@ type PickFromApi =
   | { readonly kind: "missing" }
   | { readonly kind: "failed" };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 const pointOf = (p: Record<string, unknown>): string | null => {
   const loc = p["location"];
-  return isObj(loc) && finite(loc["lat"]) && finite(loc["lon"]) ? `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}` : null;
+  return isObj(loc) && isNum(loc["lat"]) && isNum(loc["lon"]) ? `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}` : null;
 };
-const nameOf = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 
 /** The district a GeoNames id names: the read's row of kind locality that carries that id, else `missing`. */
 async function districtFromApi(id: string, lang: Lang, o: PickApiOptions): Promise<PickFromApi> {
@@ -50,9 +48,9 @@ async function districtFromApi(id: string, lang: Lang, o: PickApiOptions): Promi
   for (const p of read.data) {
     if (!isObj(p) || p["kind"] !== "locality" || p["geonameId"] !== Number(id)) continue;
     const at = pointOf(p);
-    const name = nameOf(p["name"]);
+    const name = str(p["name"]);
     if (at === null || name === null) continue;
-    const of = nameOf(p["partOf"]);
+    const of = str(p["partOf"]);
     return { kind: "point", at, label: of === null || of === name ? name : `${name}, ${of}`, read };
   }
   return { kind: "missing" };
@@ -71,10 +69,10 @@ async function poiFromApi(id: string, lang: Lang, o: PickApiOptions): Promise<Pi
   if (meta === null || !isObj(p)) return { kind: "failed" };
   const read: BlockRead = { data: p, meta, heldMs: a.state === "stale" ? a.ageMs : 0, stale: a.state === "stale" };
   const at = pointOf(p);
-  const name = nameOf(p["name"]);
+  const name = str(p["name"]);
   if (at === null || name === null) return { kind: "failed" };
   // the town it lies in (`PoiPicked.town`, the Gemeinde its point is inside)
-  const part = nameOf(p["town"]);
+  const part = str(p["town"]);
   return { kind: "point", at, label: part === null || part === name ? name : `${name}, ${part}`, read };
 }
 
@@ -93,7 +91,7 @@ export async function placePointOfPickFromApi(pick: string, lang: Lang, o: PickA
     if (!isObj(p) || p["kind"] !== "postcode" || p["postcode"] !== code) continue;
     const at = pointOf(p);
     if (at === null) continue;
-    const town = nameOf(p["name"]);
+    const town = str(p["name"]);
     return { kind: "point", at, label: town === null || town === code ? code : `${code} ${town}`, read };
   }
   return { kind: "missing" };

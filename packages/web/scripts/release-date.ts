@@ -2,7 +2,7 @@
  * `releaseDateOf`, apart from the catalogue generator (viafrei-web#53): the lastmod gate's test reads it, and the
  * generator imports the main app's packages, so the rule lives here, with no import beyond the lastmod map.
  */
-import { berlinDay } from "../src/site/lastmod-map.js";
+import { berlinDayOf } from "../src/lib/dates.js";
 
 /**
  * The release's day: its CHANGELOG heading's date; else the date this version's
@@ -19,5 +19,5 @@ export function releaseDateOf(changelog: string, version: string, now: Date, com
   const m = new RegExp(`^## \\[${version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\] — (\\d{4}-\\d{2}-\\d{2})`, "m").exec(changelog);
   if (m !== null) return m[1]!;
   if (committed?.version === version && typeof committed.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(committed.date)) return committed.date;
-  return berlinDay(now);
+  return berlinDayOf(now);
 }

@@ -17,11 +17,11 @@ import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { lampHtml, type Lamp } from "./motorway-page.js";
 import { distanceText } from "./place-fuel.js";
+import { isObj, nonEmpty } from "../shared/json.js";
 
 /** One motorway around the place: its road, its distance in metres, its lamp when the API gives one. */
 export type NearRow = { readonly road: string; readonly metres: number; readonly lamp: Lamp | null };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isLamp = (v: unknown): v is Lamp => v === "red" || v === "amber" || v === "green";
 
 /** The rows of a `listMotorways` answer asked with `at`, in the API's order (nearest first); null for another shape. */
@@ -54,7 +54,6 @@ type Where = { readonly at: string; readonly name: string };
 /** What a read gave: the place, "no German place" (404), or no answer in time. */
 type WhereAnswer = { readonly kind: "ok"; readonly where: Where } | { readonly kind: "none" } | { readonly kind: "failed" };
 
-const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 
 /**
  * The place a key names, read from the API: a `pt:` key snapped to its cell and named by the Gemeinde it lies in
@@ -71,7 +70,7 @@ async function nearWhereOf(cache: ApiCache, lang: Lang, key: string, o: { readon
     if (r.state !== "fresh" && r.state !== "stale") return { kind: "failed" };
     const d = r.envelope.data;
     const g = isObj(d) && d["mayLieOutsideGermany"] !== true ? d["gemeinde"] : null;
-    const name = isObj(g) ? str(g["name"]) : null;
+    const name = isObj(g) ? nonEmpty(g["name"]) : null;
     return name === null ? { kind: "none" } : { kind: "ok", where: { at, name } };
   }
   if (key.startsWith("slug:")) {
@@ -83,7 +82,7 @@ async function nearWhereOf(cache: ApiCache, lang: Lang, key: string, o: { readon
     const d = r.envelope.data;
     const place = isObj(d) ? d["place"] : null;
     const g = isObj(d) ? d["gemeinde"] : null;
-    const name = isObj(place) ? str(place["name"]) : null;
+    const name = isObj(place) ? nonEmpty(place["name"]) : null;
     const ags = isObj(g) && typeof g["code"] === "string" && /^\d{8}$/u.test(g["code"]) ? g["code"] : null;
     return name === null || ags === null ? { kind: "none" } : { kind: "ok", where: { at: `ags:${ags}`, name } };
   }
@@ -94,7 +93,7 @@ async function nearWhereOf(cache: ApiCache, lang: Lang, key: string, o: { readon
     if (r.state === "not-found") return { kind: "none" };
     if (r.state !== "fresh" && r.state !== "stale") return { kind: "failed" };
     const d = r.envelope.data;
-    const name = isObj(d) ? str(d["name"]) : null;
+    const name = isObj(d) ? nonEmpty(d["name"]) : null;
     return name === null ? { kind: "none" } : { kind: "ok", where: { at: `ags:${ags}`, name } };
   }
   return undefined;

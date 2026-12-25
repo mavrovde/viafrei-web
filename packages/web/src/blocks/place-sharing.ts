@@ -14,16 +14,12 @@ import { creditLinesFor } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
+import { arr, isNum, isObj, num, str } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 /** The most stations the block lists, nearest first (0.11.7's `SHARING_CARD_ROWS`). */
 export const SHARING_SHOWN = SETTINGS.sharingShown;
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const familiesOf = (v: unknown): readonly string[] => arr(v).flatMap((f) => (str(f) === null ? [] : [str(f) ?? ""]));
 
 /** The block under the stops card's foot, or "" when the answer carries no sharing part or it states nothing near. */
@@ -58,7 +54,7 @@ export function sharingHtml(lang: Lang, r: BlockRead, now: Date): string {
     const ev = num(v["electric"]) ?? 0;
     notes.push(`${pluralWith(lang, w.floating, count, { n, d: distanceText(lang, first) })}${ev > 0 ? ` (${plural(lang, w.electric, ev)})` : ""}`);
   }
-  const seen = shown.map((x) => Date.parse(str(x["countedAt"]) ?? "")).filter((t) => Number.isFinite(t));
+  const seen = shown.map((x) => Date.parse(str(x["countedAt"]) ?? "")).filter(isNum);
   if (seen.length > 0) notes.push(fill(w.at, { t: berlinWhen(lang, new Date(Math.max(...seen)), now) }));
   // each publisher whose station or bike is stated; a printed count is the fact of every feed it counts
   // (`stationsSourceFamilies`, `vehicles.sourceFamilies`), whether a listed row comes from it or not

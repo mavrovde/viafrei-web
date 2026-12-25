@@ -5,6 +5,7 @@
  * event stream; both are read, and the message with the request's id is the answer. No SDK: the site carries no MCP
  * dependency for four requests a quarter of an hour.
  */
+import { objOf } from "../shared/json.js";
 
 /** The protocol revision the client asks for; the server's answer names the one the session speaks. */
 export const MCP_PROTOCOL_VERSION = "2025-06-18";
@@ -30,7 +31,6 @@ type McpClientOptions = {
 
 const NULL_BODY: ReadonlySet<number> = new Set([204, 205, 304]);
 
-const obj = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 
 /** The JSON-RPC messages of a server-sent event stream: each event's `data:` lines joined, parsed as JSON. */
 export function sseMessages(body: string): unknown[] {
@@ -58,11 +58,11 @@ async function answerOf(res: Response, id: number): Promise<Record<string, unkno
   const text = await res.text();
   const messages = type.startsWith("text/event-stream") ? sseMessages(text) : [JSON.parse(text) as unknown];
   for (const m of messages.flatMap((x): unknown[] => (Array.isArray(x) ? (x as unknown[]) : [x]))) {
-    const msg = obj(m);
+    const msg = objOf(m);
     if (msg === null || msg["id"] !== id) continue;
-    const err = obj(msg["error"]);
+    const err = objOf(msg["error"]);
     if (err !== null) throw new Error(`MCP request ${String(id)}: error ${String(err["code"])} ${String(err["message"])}`);
-    const result = obj(msg["result"]);
+    const result = objOf(msg["result"]);
     if (result === null) throw new Error(`MCP request ${String(id)}: no result`);
     return result;
   }

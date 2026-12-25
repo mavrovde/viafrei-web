@@ -16,7 +16,7 @@ import { entriesFor } from "../news/entries.js";
 import { pageMeta } from "../site/meta.js";
 import { PAGES, pathFor, type Lang, type PageId } from "../site/pages.js";
 import { isSearchQuery, searchPath } from "../site/search.js";
-import { esc } from "./answer-html.js";
+import { escQuoted } from "../shared/html.js";
 import { apiSiteSearch, nearestSpellings, RESULTS_PER_PAGE, SEARCH_RESULTS_DEADLINE_MS, SEARCH_SUGGEST_DEADLINE_MS, SUGGEST_PER_KIND, type ApiSearchOptions, type NearestSpellings } from "../blocks/site-search.js";
 import { contextOf, creditsOf } from "../blocks/common.js";
 
@@ -76,7 +76,7 @@ const pageName = (id: PageId, lang: Lang): string => pageMeta(id, lang).title.re
 type Hit = { readonly name: string; readonly where: string; readonly href: string; readonly score: number };
 
 const li = (kind: Kind, h: Hit): string =>
-  `<li class="place-sug place-sug--${kind}"><a class="place-opt" href="${esc(h.href)}"><span class="place-opt__name">${esc(h.name)}</span>${h.where === "" ? "" : ` <span class="place-opt__where">· ${esc(h.where)}</span>`}</a></li>`;
+  `<li class="place-sug place-sug--${kind}"><a class="place-opt" href="${escQuoted(h.href)}"><span class="place-opt__name">${escQuoted(h.name)}</span>${h.where === "" ? "" : ` <span class="place-opt__where">· ${escQuoted(h.where)}</span>`}</a></li>`;
 
 /**
  * The site's pages a query names: by the page's name in the visitor's language, in German and in English (a German
@@ -119,7 +119,7 @@ export function ranked(groups: readonly Group[]): Group[] {
 }
 
 /** A Gemeinde's second action, labelled: the home's cards at it. */
-const withAltLabels = (items: string, lang: Lang): string => items.replace(/<a class="ss-alt" href="([^"]*)"><\/a>/g, (_m, href: string) => `<a class="ss-alt" href="${href}">${esc(t(lang, "search.alt"))}</a>`);
+const withAltLabels = (items: string, lang: Lang): string => items.replace(/<a class="ss-alt" href="([^"]*)"><\/a>/g, (_m, href: string) => `<a class="ss-alt" href="${href}">${escQuoted(t(lang, "search.alt"))}</a>`);
 
 /** The search page's address for a query, one kind and a page of it. */
 export function searchHref(lang: Lang, q: string, kind: Kind | null = null, page = 1): string {
@@ -135,30 +135,30 @@ type RenderAsk = { readonly mode: "suggest" } | { readonly mode: "page"; readonl
 export function renderResults(lang: Lang, q: string, r: Results, ask: RenderAsk): string {
   const h = ask.mode === "suggest" ? "h3" : "h2";
   const sections = ranked(r.groups).map((g) => {
-    const head = `<${h} class="ss-group__head">${esc(t(lang, `search.kind.${g.kind}`))}${g.total > 1 ? ` <span class="ss-group__n">(${String(g.total)})</span>` : ""}</${h}>`;
+    const head = `<${h} class="ss-group__head">${escQuoted(t(lang, `search.kind.${g.kind}`))}${g.total > 1 ? ` <span class="ss-group__n">(${String(g.total)})</span>` : ""}</${h}>`;
     let more = "";
-    if (ask.mode === "page" && ask.kind === null && g.total > RESULTS_PER_PAGE) more = `<p class="ss-more"><a href="${esc(searchHref(lang, q, g.kind))}">${esc(t(lang, "search.showAll"))}</a></p>`;
+    if (ask.mode === "page" && ask.kind === null && g.total > RESULTS_PER_PAGE) more = `<p class="ss-more"><a href="${escQuoted(searchHref(lang, q, g.kind))}">${escQuoted(t(lang, "search.showAll"))}</a></p>`;
     if (ask.mode === "page" && ask.kind === g.kind) {
       const last = Math.max(1, Math.ceil(g.total / RESULTS_PER_PAGE));
       const links = [
-        ask.page > 1 ? `<a rel="prev" href="${esc(searchHref(lang, q, g.kind, ask.page - 1))}">${esc(t(lang, "search.prev"))}</a>` : "",
-        `<span>${esc(t(lang, "search.pageOf", { page: String(ask.page), pages: String(last) }))}</span>`,
-        ask.page < last ? `<a rel="next" href="${esc(searchHref(lang, q, g.kind, ask.page + 1))}">${esc(t(lang, "search.next"))}</a>` : "",
+        ask.page > 1 ? `<a rel="prev" href="${escQuoted(searchHref(lang, q, g.kind, ask.page - 1))}">${escQuoted(t(lang, "search.prev"))}</a>` : "",
+        `<span>${escQuoted(t(lang, "search.pageOf", { page: String(ask.page), pages: String(last) }))}</span>`,
+        ask.page < last ? `<a rel="next" href="${escQuoted(searchHref(lang, q, g.kind, ask.page + 1))}">${escQuoted(t(lang, "search.next"))}</a>` : "",
       ].filter((x) => x !== "");
-      more = `<nav class="ss-pager" aria-label="${esc(t(lang, "search.pager"))}">${links.join(" ")}</nav>`;
+      more = `<nav class="ss-pager" aria-label="${escQuoted(t(lang, "search.pager"))}">${links.join(" ")}</nav>`;
     }
     return `<section class="ss-group ss-group--${g.kind}">${head}<ul class="place-suggest__list">${withAltLabels(g.items, lang)}</ul>${more}</section>`;
   });
-  const partial = r.partial.length === 0 ? "" : `<p class="ss-partial">${esc(t(lang, "search.partial"))}</p>`;
-  const all = ask.mode === "suggest" && sections.length > 0 ? `<p class="ss-more"><a href="${esc(searchHref(lang, q))}">${esc(t(lang, "search.allResults"))}</a></p>` : "";
+  const partial = r.partial.length === 0 ? "" : `<p class="ss-partial">${escQuoted(t(lang, "search.partial"))}</p>`;
+  const all = ask.mode === "suggest" && sections.length > 0 ? `<p class="ss-more"><a href="${escQuoted(searchHref(lang, q))}">${escQuoted(t(lang, "search.allResults"))}</a></p>` : "";
   return `<div class="place-suggest site-results">${sections.join("")}${partial}${all}${r.credits}</div>`;
 }
 
 /** The empty state: said in words, with the nearest spellings (when the API gives some) and the motorway index. */
 export function renderNone(lang: Lang, q: string, nearest: Nearest | null): string {
-  const near = nearest === null ? "" : `<p>${esc(t(lang, "search.nearest"))}</p><ul class="place-suggest__list">${withAltLabels(nearest.item, lang)}</ul>`;
-  const index = `<p><a href="${esc(pathFor("motorways", lang))}">${esc(t(lang, "search.motorwayIndex"))}</a></p>`;
-  return `<div class="place-suggest site-results ss-none"><p class="ss-none__say">${esc(t(lang, "search.none", { q: q.trim() }))}</p>${near}${index}${nearest?.credits ?? ""}</div>`;
+  const near = nearest === null ? "" : `<p>${escQuoted(t(lang, "search.nearest"))}</p><ul class="place-suggest__list">${withAltLabels(nearest.item, lang)}</ul>`;
+  const index = `<p><a href="${escQuoted(pathFor("motorways", lang))}">${escQuoted(t(lang, "search.motorwayIndex"))}</a></p>`;
+  return `<div class="place-suggest site-results ss-none"><p class="ss-none__say">${escQuoted(t(lang, "search.none", { q: q.trim() }))}</p>${near}${index}${nearest?.credits ?? ""}</div>`;
 }
 
 /** The nearest spellings: their list items and the credit lines their names owe. */
@@ -198,6 +198,6 @@ export async function siteSearch(lang: Lang, q: string, ask: RenderAsk, api: Api
 /** The nearest spellings as the empty state lists them: each a search for that name, then the credit lines their read owes. */
 function nearestOf(lang: Lang, n: NearestSpellings | null): Nearest | null {
   if (n === null) return null;
-  const item = n.names.map((name) => `<li class="place-sug place-sug--exit"><a class="place-opt" href="${esc(searchHref(lang, name))}"><span class="place-opt__name" translate="no">${esc(name)}</span></a></li>`).join("");
+  const item = n.names.map((name) => `<li class="place-sug place-sug--exit"><a class="place-opt" href="${escQuoted(searchHref(lang, name))}"><span class="place-opt__name" translate="no">${escQuoted(name)}</span></a></li>`).join("");
   return { item, credits: creditsOf(contextOf(lang, n.read)) };
 }

@@ -9,6 +9,7 @@
  * Any `ev_*` key makes the page a person's view: `noindex` (with `noarchive`), its canonical the unfiltered page (D2).
  */
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
+import { esc } from "@viafrei/design";
 
 /** The five keys, in the order they are forwarded (`ev_term`: the terms of use, #1081 phase 2). */
 export const CHARGING_FILTER_KEYS = ["ev_op", "ev_kw", "ev_plug", "ev_free", "ev_term"] as const;
@@ -76,15 +77,13 @@ export function carriesChargingFilterForm(html: string): boolean {
  */
 export const CHARGING_FORM_KEEPS = ["topics", "f", "layer", "show", "find", "r", "from", "to", "dir", "platform", "mode", "access"] as const;
 
-const escapeAttr = (s: string): string => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
 /** Every charging filter form of `html` with the page's other choices (`CHARGING_FORM_KEEPS`) as hidden inputs, escaped. */
 export function keepChoicesInChargingForm(html: string, params: URLSearchParams): string {
   if (!carriesChargingFilterForm(html)) return html;
   const keep: string[] = [];
   for (const k of CHARGING_FORM_KEEPS) {
     for (const v of params.getAll(k).slice(0, 8)) {
-      if (v.length <= 200) keep.push(`<input type="hidden" name="${k}" value="${escapeAttr(v)}">`);
+      if (v.length <= 200) keep.push(`<input type="hidden" name="${k}" value="${esc(v)}">`);
     }
   }
   if (keep.length === 0) return html;

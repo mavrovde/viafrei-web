@@ -33,7 +33,7 @@
  * Names only, never a logo (nominative use), the same in every language; every sentence about them is translated.
  */
 import { t, type MessageKey } from "../i18n/index.js";
-import { esc } from "../lib/answer-html.js";
+import { escQuoted } from "../shared/html.js";
 import { dayOf, shotHtml, type ShotFile } from "../lib/connect-blocks.js";
 import { MCP_ENDPOINT } from "./endpoints.js";
 import type { ClientGuide, ShotId } from "./connect-clients.js";
@@ -108,8 +108,8 @@ function lineKey(c: PhoneClient): MessageKey {
 
 function guidesHtml(lang: Lang, c: PhoneClient): string {
   // two links to one vendor carry the same name; the second says which article by its number
-  return `<p class="cguide">${esc(`${t(lang, "connectPage.guide")}:`)} ${c.guides
-    .map((g, i) => `<a href="${esc(g.href)}" target="_blank" rel="noopener noreferrer" translate="no">${esc(c.guides.length > 1 ? `${g.name} ${String(i + 1)}` : g.name)}</a>`)
+  return `<p class="cguide">${escQuoted(`${t(lang, "connectPage.guide")}:`)} ${c.guides
+    .map((g, i) => `<a href="${escQuoted(g.href)}" target="_blank" rel="noopener noreferrer" translate="no">${escQuoted(c.guides.length > 1 ? `${g.name} ${String(i + 1)}` : g.name)}</a>`)
     .join(" · ")}</p>`;
 }
 
@@ -118,15 +118,15 @@ export function phoneBlockHtml(lang: Lang, c: PhoneClient, shots: Readonly<Recor
   const date = dayOf(lang, c.checked);
   const body =
     c.status === "steps"
-      ? `<p>${esc(t(lang, "connectPage.phone.where"))}</p>` +
+      ? `<p>${escQuoted(t(lang, "connectPage.phone.where"))}</p>` +
         `<ol class="csteps">${c.steps
-          .map((k, i) => `<li><p>${esc(t(lang, k, { url: MCP_ENDPOINT }))}</p>${(c.shots[i] ?? []).map((id) => shotHtml(lang, id, shots[id])).join("")}</li>`)
+          .map((k, i) => `<li><p>${escQuoted(t(lang, k, { url: MCP_ENDPOINT }))}</p>${(c.shots[i] ?? []).map((id) => shotHtml(lang, id, shots[id])).join("")}</li>`)
           .join("")}</ol>`
-      : `<p>${esc(t(lang, lineKey(c), { name: c.name, date }))}</p>`;
+      : `<p>${escQuoted(t(lang, lineKey(c), { name: c.name, date }))}</p>`;
   const check =
     c.device === null
-      ? `<p class="ccheck"><span class="draft">${esc(t(lang, "connectPage.phone.checked", { date }))}</span></p>`
-      : `<p class="ccheck">${esc(t(lang, "connectPage.phone.device", { date: dayOf(lang, c.device.date), app: c.device.app }))}</p>`;
+      ? `<p class="ccheck"><span class="draft">${escQuoted(t(lang, "connectPage.phone.checked", { date }))}</span></p>`
+      : `<p class="ccheck">${escQuoted(t(lang, "connectPage.phone.device", { date: dayOf(lang, c.device.date), app: c.device.app }))}</p>`;
   return body + guidesHtml(lang, c) + check;
 }
 

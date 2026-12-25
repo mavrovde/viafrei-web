@@ -15,6 +15,7 @@ import { SETTINGS } from "../lib/settings.js";
 import { budgetLeft } from "../lib/page-budget.js";
 import type { Lang } from "../site/pages.js";
 import { blockReadOf, type BlockRead } from "./common.js";
+import { isObj } from "../shared/json.js";
 
 /** The most pages of the conditions a `?<card>=N` address reads (`WEB_MOTORWAY_PAGER_PAGES_MAX`). */
 export const MOTORWAY_PAGER_PAGES_MAX = SETTINGS.motorwayPagerPagesMax;
@@ -42,7 +43,6 @@ export function wholeListEndsAt(endsAt: number | undefined, pages: number, start
 export const MOTORWAY_CONDITIONS_CONCURRENCY = SETTINGS.motorwayConditionsConcurrency;
 
 const CONDITIONS = "/v1/motorways/{road}/conditions" as const;
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** The next page's cursor an answer names (`meta.page.nextCursor`), or null on the last page. */
 function nextCursorOf(envelope: unknown): string | null {

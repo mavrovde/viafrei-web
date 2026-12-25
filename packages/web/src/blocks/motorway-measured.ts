@@ -9,12 +9,12 @@ import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { count, isObj } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 /** The state at the road's counting sites, as viafrei-api states it (`MotorwayData.motorway.measured`). */
 export type Measured = { readonly sites: number; readonly standstill: number; readonly slow: number; readonly heavy: number; readonly free: number; readonly laneSites: number; readonly at: Date; readonly near: readonly string[] };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const count = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : null);
 
 /** The reading of a conditions answer's data; null for none, one without its time, or one missing a count. */
 export function measuredOf(data: unknown): Measured | null {
@@ -47,7 +47,7 @@ export function measuredHtml(lang: Lang, m: Measured | null, now: Date): string 
     ...([[m.standstill, c.standstill], [m.slow, c.slow], [m.heavy, c.heavy]] as const).filter(([n]) => n > 0),
     [m.free, c.free] as const,
   ].map(([n, w]) => `${String(n)} ${w}`).join(", ");
-  const names = m.near.map((n) => `<span translate="no">${esc(n)}</span>`).join(", ");
+  const names = m.near.map(nameHtml).join(", ");
   const near = m.near.length === 0 ? "" : `; ${esc(fill(c.near, { list: "\u0000" })).replace("\u0000", () => names)}`;
   const lanes = m.laneSites === 0 ? "" : `; ${esc(fill(c.lanes, { n: m.laneSites }))}`;
   return `<p class="motorway__note" id="mw-measured">${esc(lead)}: ${esc(levels)}${near}${lanes}.</p>`;

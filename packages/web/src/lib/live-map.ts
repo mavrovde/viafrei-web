@@ -33,6 +33,7 @@ import { isLang } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { SETTINGS } from "./settings.js";
+import { emptyAnswer } from "../shared/answers.js";
 
 /** The public route the script asks. */
 const LIVE_MAP_ROUTE = "/fragment/motorway-overlay";
@@ -433,10 +434,10 @@ export function liveMapLoaderScript(lang: Lang): string {
  * the home runs the same code as the index. Kept a year, immutable, under its version; any other version or parameter is refused.
  */
 export function liveMapScriptFile(req: Request): Response {
-  if (req.method !== "GET") return empty(405, { allow: "GET" });
+  if (req.method !== "GET") return emptyAnswer(405, { allow: "GET" });
   const q = new URL(req.url).searchParams;
   const lang = q.get("lang") ?? "";
-  if (!isLang(lang) || q.get("v") !== liveMapScriptVersion() || [...q.keys()].some((k) => k !== "lang" && k !== "v")) return empty(400);
+  if (!isLang(lang) || q.get("v") !== liveMapScriptVersion() || [...q.keys()].some((k) => k !== "lang" && k !== "v")) return emptyAnswer(400);
   return new Response(liveMapScript(lang), { status: 200, headers: { "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": LIVE_MAP_SCRIPT_CACHE } });
 }
 
@@ -456,11 +457,11 @@ const HOME_LIVE_MAP_FOLD = "lmap__homefold";
  * 0.3–1.3 screens taller than the place's column.
  */
 export function homeMapFold(lang: Lang, figure: string): string {
+  // between tags alone, where a quotation mark needs no escape, so the words stay as the texts have them
   const label = PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => PAGE_HEAD_COPY[lang].map).replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
   return foldWhole(lang, figure, label, HOME_LIVE_MAP_FOLD);
 }
 
-const empty = (status: number, extra: Record<string, string> = {}): Response => new Response(null, { status, headers: { "cache-control": "no-store", ...extra } });
 
 /** The sixteen combinations of the four toggles (roads, works, rail, warn), as the digest keys them. */
 export const LAYER_KEYS: readonly string[] = Array.from({ length: 16 }, (_, i) => (15 - i).toString(2).padStart(4, "0"));

@@ -38,6 +38,8 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { SETTINGS } from "../lib/settings.js";
 import { mapPart, mapSearchLink } from "./map-app.js";
 import { apiLangOf } from "../api/client.js";
+import { isObj, str } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 /** The ruling's credit line, verbatim: the answer must carry exactly this text, linked to `TANKERKOENIG_URL`. */
 export const TANKERKOENIG_CREDIT = "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet";
@@ -83,8 +85,6 @@ export type FuelStation = {
 };
 type OsmStation = { readonly name: string | null; readonly brand: string | null; readonly address: Address | null; readonly distanceM: number; readonly lat: number | null; readonly lon: number | null };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 
 function priceOf(v: unknown): FuelPrice | null {
   if (!isObj(v) || !isGrade(v["fuel"]) || typeof v["priceEur"] !== "number" || !Number.isFinite(v["priceEur"]) || typeof v["reportedAt"] !== "string" || Number.isNaN(Date.parse(v["reportedAt"]))) return null;
@@ -164,7 +164,6 @@ function byGrade(stations: readonly FuelStation[], grades: readonly Grade[], gra
   return { stations: [...holds, ...stations.filter((s) => price(s) === undefined)], grades: [grade, ...grades.filter((g) => g !== grade)] };
 }
 
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 export const addressText = (a: Address): string => [[a.street, a.number].filter((x) => x !== null).join(" "), [a.postcode, a.place].filter((x) => x !== null).join(" ")].filter((x) => x !== "").join(", ");
 
 /** One station's head and its price table (the main app's `fuelStationsHtml`). */

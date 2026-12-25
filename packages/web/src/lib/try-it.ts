@@ -9,6 +9,7 @@
  */
 import { ensureStarted, heldCall } from "./site-examples.js";
 import { SETTINGS } from "./settings.js";
+import { objOf } from "../shared/json.js";
 
 /** The page's own ceiling (#992 "no example answer older than 24 h"); the MCP side's is far shorter. */
 export const TRY_IT_MAX_AGE_MS = SETTINGS.tryItMaxAgeMs;
@@ -17,16 +18,15 @@ export const TRY_IT_MAX_BYTES = SETTINGS.tryItMaxBytes;
 
 type TryItCall = { readonly tool: string; readonly args: Readonly<Record<string, unknown>>; readonly askedAt: string; readonly result: Readonly<Record<string, unknown>> };
 
-const obj = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 
 /** The route's body as a call, or null: a known shape, young enough at `now`, no consumer-only source in it. */
 export function parseTryIt(body: unknown, now: Date): TryItCall | null {
-  const c = obj(obj(body)?.["call"]);
+  const c = objOf(objOf(body)?.["call"]);
   if (c === null) return null;
   const tool = c["tool"];
-  const args = obj(c["args"]);
+  const args = objOf(c["args"]);
   const askedAt = c["askedAt"];
-  const result = obj(c["result"]);
+  const result = objOf(c["result"]);
   if (typeof tool !== "string" || !/^[a-z][a-z_]{2,40}$/u.test(tool) || args === null || result === null) return null;
   if (typeof askedAt !== "string" || askedAt.length > 40) return null;
   const at = Date.parse(askedAt);
@@ -34,8 +34,8 @@ export function parseTryIt(body: unknown, now: Date): TryItCall | null {
   // a result is something a client can read: a text block or a structured answer; an empty shell is a placeholder
   const content = result["content"];
   if (!Array.isArray(content)) return null;
-  const texts = content.filter((b): b is { type: "text"; text: string } => obj(b)?.["type"] === "text" && typeof obj(b)?.["text"] === "string" && (obj(b)?.["text"] as string).trim() !== "");
-  if (texts.length === 0 && obj(result["structuredContent"]) === null) return null;
+  const texts = content.filter((b): b is { type: "text"; text: string } => objOf(b)?.["type"] === "text" && typeof objOf(b)?.["text"] === "string" && (objOf(b)?.["text"] as string).trim() !== "");
+  if (texts.length === 0 && objOf(result["structuredContent"]) === null) return null;
   if (result["isError"] === true) return null;
   const text = JSON.stringify(result);
   if (text.length > TRY_IT_MAX_BYTES) return null;

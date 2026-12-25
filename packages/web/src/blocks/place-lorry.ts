@@ -10,21 +10,17 @@ import { esc } from "@viafrei/design";
 import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
 import { numberFormat } from "../lib/intl-formats.js";
-import { calendarDay, TAGS } from "../lib/dates.js";
+import { calendarDay, TAGS, berlinDayOf } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
-import { berlinDayOf, contextOf, sourceNameOf, type BlockRead } from "./common.js";
+import { contextOf, sourceNameOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { lorryOfferHtml, lorryWhatHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
 import { mapPart } from "./map-app.js";
 import { showsOriginal } from "../i18n/original.js";
+import { isObj, num, objs, str, strs } from "../shared/json.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const arr = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const strs = (v: unknown): readonly string[] => (Array.isArray(v) ? v.filter((s): s is string => typeof s === "string" && s !== "") : []);
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 
 /** The radius the API counts a network's restrictions and priority sections in (`groups`, `kinds`, `priority`: 5 km). */
 const LORRY_RADIUS_KM = 5;
@@ -37,15 +33,6 @@ const HEAVY = "heavy_transport";
 /** Hamburg's long-lorry roads, permitted since 2015 (prod's `lorry_hh_langlkw`). */
 const HH_LONG = "lorry_hh_langlkw";
 
-/** A template with HTML slots: the template escaped, the slots put in as given. */
-function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
-  const keys = Object.keys(slots);
-  let out: string = esc(fill(template, Object.fromEntries(keys.map((k, i) => [k, `\u0000${String(i)}\u0000`]))));
-  Object.values(slots).forEach((v, i) => {
-    out = out.replace(`\u0000${String(i)}\u0000`, () => v);
-  });
-  return out;
-}
 
 /** What the road card's lorry part gives the card: its block, and which families its blocks credit inside themselves. */
 export type PlaceLorry = {
@@ -85,13 +72,13 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   const row = (f: string): Attribution | undefined => r.meta.attribution.find((a) => a.family === f);
   const odbl = (f: string): boolean => /ODbL/u.test(row(f)?.licence ?? "");
   const names = (t: string): string => (showsOriginal(lang) ? esc(t) : esc(t).replace(LORRY_NAMES, (x) => nameHtml(x)));
-  const networks = arr(lorry["networks"]).filter((g) => g["covered"] === true);
+  const networks = objs(lorry["networks"]).filter((g) => g["covered"] === true);
   const inBlock = new Set<string>();
   const foot = new Set<string>();
   let banNote = false;
   const blocks = networks.flatMap((g) => {
-    const total = arr(g["groups"]).reduce((a, x) => a + (num(x["count"]) ?? 0), 0);
-    const unnamed = arr(g["groups"]).reduce((a, x) => a + (num(x["unnamed"]) ?? 0), 0);
+    const total = objs(g["groups"]).reduce((a, x) => a + (num(x["count"]) ?? 0), 0);
+    const unnamed = objs(g["groups"]).reduce((a, x) => a + (num(x["unnamed"]) ?? 0), 0);
     const credited = strs(g["creditedFamilies"]);
     const network = str(g["network"]) ?? "";
     const who =
@@ -106,7 +93,7 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
     const km = esc(n(LORRY_RADIUS_KM));
     // a publisher that covers the place and lists nothing here says so — never silence, never an all-clear (#641)
     if (total === 0) return [{ html: `<li class="pcard__lorry-db">${fillHtml(l.noneListed, { km, who: nameHtml(who) })}${credits}`, dbs: strs(g["odblDatabases"]), lines }];
-    const listed = arr(g["restrictions"]);
+    const listed = objs(g["restrictions"]);
     if (listed.some((x) => x["kind"] === "hgv_ban" && x["sign"] == null && x["value"] == null)) banNote = true;
     const head = strs(g["odblDatabases"]).length > 0 ? `${nameHtml(who)}, ${esc(l.odblHeld)}` : nameHtml(who);
     const items = listed.map((x) => itemHtml(lang, x));
@@ -122,7 +109,7 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   const items = blocks.map((b) => `${b.html}${inBlockOffer && b.dbs.length === 1 ? lorryOfferHtml(lang, b.dbs) : ""}</li>`);
   // the priority network: SEVAS names the streets its routes use (#943 AC 4); any other network keeps its nearest section
   const byNearest = (a: Record<string, unknown>, b: Record<string, unknown>): number => (num(a["nearestM"]) ?? Infinity) - (num(b["nearestM"]) ?? Infinity);
-  const priority = networks.flatMap((g) => arr(g["priority"]).map((p) => ({ p, network: str(g["network"]) })));
+  const priority = networks.flatMap((g) => objs(g["priority"]).map((p) => ({ p, network: str(g["network"]) })));
   const named = priority.filter(({ p, network }) => network === "sevas" && p["category"] !== HEAVY && strs(p["streets"]).length > 0).map(({ p }) => p).sort(byNearest);
   const plain = priority.filter(({ p }) => p["category"] !== HEAVY && !named.includes(p)).map(({ p }) => p).sort(byNearest);
   const heavy = priority.filter(({ p }) => p["category"] === HEAVY).map(({ p }) => p).sort(byNearest);
@@ -132,7 +119,7 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   if (plain.length > 0) items.push(`<li>${fillHtml(l.priority, { d: near(plain[0]) })}</li>`);
   if (heavy.length > 0) items.push(`<li>${fillHtml(l.heavyTransport, { d: near(heavy[0]) })}</li>`);
   const notes: string[] = [];
-  const long = arr(lorry["longLorryRoads"]);
+  const long = objs(lorry["longLorryRoads"]);
   if (long.length > 0) {
     const roads = long.map((x) => `${nameHtml(str(x["road"]) ?? "")}${x["sourceFamily"] === HH_LONG ? ` (${esc(l.hamburg2015)})` : ""} ${esc(distanceText(lang, num(x["nearestM"]) ?? 0))}`).join(", ");
     items.push(`<li>${fillHtml(l.long, { roads })}</li>`);
@@ -143,7 +130,7 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   }
   // VMZ Bremen's condition, with the day its files were read, whenever a Bremen block is on the card (#641)
   const hb = networks.find((g) => g["network"] === "hb");
-  const hbRead = hb === undefined ? null : str(arr(hb["readDates"])[0]?.["readAt"]);
+  const hbRead = hb === undefined ? null : str(objs(hb["readDates"])[0]?.["readAt"]);
   if (hbRead !== null) notes.push(names(fill(l.hbCondition, { date: calendarDay(berlinDayOf(new Date(hbRead)), lang) })));
   // a ban whose scope is not stated is information, not legal advice (#586)
   if (banNote) notes.push(esc(l.banNote));

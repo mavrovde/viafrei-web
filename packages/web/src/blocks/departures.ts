@@ -15,6 +15,7 @@ import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { isSpace, runStart } from "../lib/text-scan.js";
+import { int, isObj, str } from "../shared/json.js";
 
 /** The travel modes a traveller recognises on a station board, in the board's order. */
 export const TRAVEL_MODES = ["long", "regional", "sbahn", "subway", "tram", "bus", "sev"] as const;
@@ -137,9 +138,6 @@ export function lineColourOf(raw: unknown, text: unknown = null): LineColour | n
   return { bg, ink: light >= dark ? "light" : "dark" };
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const int = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) ? v : null);
 
 /** A departure of the API's answer (`Departure` of the contract), or null when it names no planned time. */
 export function departureOf(x: unknown): Departure | null {

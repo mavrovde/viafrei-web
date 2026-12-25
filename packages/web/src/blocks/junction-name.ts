@@ -8,9 +8,9 @@ import { esc } from "@viafrei/design";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
 import type { Lang } from "../site/pages.js";
 import { showsOriginal } from "../i18n/original.js";
+import { nameHtml } from "../shared/html.js";
 
 const WORDS = AROUND_COPY.langs as Readonly<Record<Lang, { readonly exit: string; readonly interchange: string }>>;
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 /** The type word before the name, as the Location Code List writes it ("AS Kassel-Nord", "AD. Hamburg-Ost"), or after it ("Köln-Ost AK"). */
 const TYPED = /^(?:(AS|AK|AD)\.?\s+(.+)|(.+?)\s+(AS|AK|AD)\.?)$/u;
 

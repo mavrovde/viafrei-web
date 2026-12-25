@@ -44,6 +44,8 @@ import { SETTINGS } from "../lib/settings.js";
 import { noteLocationAsked } from "../lib/page-timing.js";
 import type { PlaceCardReads } from "./place-cards.js";
 import { pricesLine, pricesOf, type Prices } from "./charging-prices.js";
+import { arr, isObj, num, objOf, str } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 export const CHARGING_SITE_PATH = "/v1/charging-options/{chargingId}" as const;
 export const CHARGING_NEAR_PATH = "/v1/charging-options" as const;
@@ -86,11 +88,6 @@ const HEADING_MAX = 34;
 /** The most live-status dots a block draws; more points are said as "+n". */
 export const CHARGING_DOTS_MAX = 12;
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
-const noTranslate = (s: string): string => `<span translate="no">${esc(s)}</span>`;
 const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;
 
 // --- plugs: the main app's `connectorsOf`, read from the API's labels. `ChargingConnector.type` is the plug's name in the
@@ -407,8 +404,8 @@ function chargingHead(s: Site, where: string, page: string | null): string {
   const own = s.name !== null && s.name.toLowerCase() !== (s.operator ?? "").toLowerCase() ? s.name : null;
   const address = addressOf(s.street, s.number, s.city);
   const label = own ?? (s.operator === null ? address : null);
-  const name = label === null ? "" : `<strong>${noTranslate(label)}</strong> `;
-  const addr = address !== null && address !== label ? `<span class="pcard__addr">${noTranslate(address)}</span> ` : "";
+  const name = label === null ? "" : `<strong>${nameHtml(label)}</strong> `;
+  const addr = address !== null && address !== label ? `<span class="pcard__addr">${nameHtml(address)}</span> ` : "";
   const badgeName = badge + name;
   const who = page === null || badgeName === "" ? badgeName : `<a class="evst__page" href="${esc(page)}">${badgeName.trimEnd()}</a> `;
   return `<div class="evst__head">${who}${addr}<span class="evst__where">${where}</span></div>`;
@@ -459,7 +456,6 @@ function headAttrs(o: { h1: string | null; title: string; description: string; n
 export type Whereabouts = { readonly town: { readonly name: string; readonly slug: string | null; readonly family: string | null } | null; readonly land: { readonly code: string; readonly family: string | null } | null; readonly exit: { readonly road: string; readonly number: string | null; readonly name: string; readonly metres: number; readonly family: string | null } | null };
 
 type Obj = Readonly<Record<string, unknown>>;
-const objOf = (v: unknown): Obj | null => (isObj(v) ? v : null);
 function townOf(g: Obj | null): Whereabouts["town"] {
   const name = str(g?.["name"]);
   if (name === null) return null;
@@ -596,10 +592,10 @@ function pointsTable(lang: Lang, s: Site, now: Date): string {
 /** The facts: the address, the operator, the town, the Land and the nearest junction, each a link where a page exists; with the families of the places they name. */
 function chargingFacts(lang: Lang, s: Site, w: Whereabouts, address: string | null): { readonly facts: readonly string[]; readonly used: readonly (string | null)[] } {
   const e = BLOCKS_COPY[lang].energy;
-  const facts = [`<li>${esc(e.address)}: ${address === null ? "–" : noTranslate(address)}</li>`, ...(s.operator === null ? [] : [`<li>${esc(e.operator)}: ${noTranslate(s.operator)}</li>`])];
+  const facts = [`<li>${esc(e.address)}: ${address === null ? "–" : nameHtml(address)}</li>`, ...(s.operator === null ? [] : [`<li>${esc(e.operator)}: ${nameHtml(s.operator)}</li>`])];
   const used: (string | null)[] = [];
   if (w.town !== null) {
-    facts.push(`<li>${esc(e.town)}: ${w.town.slug === null ? noTranslate(w.town.name) : link(placePath(lang, w.town.slug), w.town.name)}</li>`);
+    facts.push(`<li>${esc(e.town)}: ${w.town.slug === null ? nameHtml(w.town.name) : link(placePath(lang, w.town.slug), w.town.name)}</li>`);
     used.push(w.town.family);
   }
   const land = w.land === null ? null : STATES[Number(w.land.code) - 1];

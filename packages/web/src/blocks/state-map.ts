@@ -9,6 +9,7 @@ import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Lang } from "../site/pages.js";
 import { withEntryLink } from "../site/source-entry.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { isNum, isObj } from "../shared/json.js";
 
 /** The most dots one Land's map draws (the main app's bound: it keeps the page's bytes). */
 export const STATE_MAP_DOTS_MAX = 300;
@@ -59,15 +60,13 @@ export function frameOf(lat: number, lon: number): { readonly x: number; readonl
 /** The Land's box in degrees, as the facts answer's `extent` carries it. */
 type LandExtent = { readonly lat0: number; readonly lon0: number; readonly lat1: number; readonly lon1: number };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 /** The facts answer's extent, or null when it holds none (a Land with no keyed town). */
 export function extentOf(data: unknown): LandExtent | null {
   const e = isObj(data) ? data["extent"] : null;
   if (!isObj(e)) return null;
   const { lat0, lon0, lat1, lon1 } = e;
-  return fin(lat0) && fin(lon0) && fin(lat1) && fin(lon1) ? { lat0, lon0, lat1, lon1 } : null;
+  return isNum(lat0) && isNum(lon0) && isNum(lat1) && isNum(lon1) ? { lat0, lon0, lat1, lon1 } : null;
 }
 
 /** The Land's frame in the asset's units: its box, at least 30 km a side, with the margin. */

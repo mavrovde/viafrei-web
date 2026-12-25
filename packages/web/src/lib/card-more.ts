@@ -34,6 +34,8 @@ import { EXIT_SEGMENT } from "./motorway.js";
 import { codeUnitOrder } from "./text-scan.js";
 import { SETTINGS } from "./settings.js";
 import { budgetLeft } from "./page-budget.js";
+import { isObj } from "../shared/json.js";
+import { unescapeAttr } from "../shared/attributes.js";
 
 /** The public route. */
 const CARD_MORE_ROUTE = "/fragment/more";
@@ -128,7 +130,6 @@ export function departuresFold(lang: Lang, at: string, stop: string, after: stri
 
 /** A fold of `departuresFold`: its whole markup and its step's address (`data-more`, escaped). */
 const FOLD = /<details class="pcard__more pager" data-deps="1" data-more="([^"]*)"[^>]*><summary class="pcard__moresum">[^<]*<\/summary><div class="pcard__morebody">(?:(?!<\/div>)[\s\S])*<\/div><\/details>/gu;
-const unesc = (s: string): string => s.replace(/&quot;/gu, '"').replace(/&#39;/gu, "'").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&");
 
 /**
  * #938 E1 without a script: a place page asked with `?stop=<id>&departures=N` (`placeOpenOf`) has that stop's first N
@@ -150,7 +151,7 @@ export async function openDeparturesSteps(html: string, open: string | null | un
     if (left <= 0) return out;
     let found: { readonly whole: string; readonly ask: DeparturesAsk } | null = null;
     for (const f of out.matchAll(FOLD)) {
-      const ask = departuresAskOf(new URLSearchParams(unesc(f[1]!).split("?")[1] ?? ""));
+      const ask = departuresAskOf(new URLSearchParams(unescapeAttr(f[1]!).split("?")[1] ?? ""));
       if (ask !== null && ask.stop === stop && ask.steps === step) {
         found = { whole: f[0], ask };
         break;
@@ -165,7 +166,6 @@ export async function openDeparturesSteps(html: string, open: string | null | un
   return out;
 }
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const plannedOf = (x: Readonly<Record<string, unknown>>): string | null => (typeof x["plannedAt"] === "string" && AFTER.test(x["plannedAt"]) ? x["plannedAt"] : null);
 
 /**

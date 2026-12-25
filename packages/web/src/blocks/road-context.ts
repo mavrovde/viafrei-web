@@ -15,12 +15,14 @@ import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, type BlockRead } from "./common.js";
-import { blockHtml, capital, credits, dayOf, failedBlock, headHtml, isObj, listDateHtml, nameHtml, noteHtml, num, objs, quoteHtml, radiusText, readHtml, rowsHtml, statedDay, str, whereHtml, wordOf, type Obj } from "./context-block.js";
+import { blockHtml, capital, credits, dayOf, failedBlock, headHtml, listDateHtml, noteHtml, quoteHtml, radiusText, readHtml, rowsHtml, statedDay, whereHtml, wordOf, type Obj } from "./context-block.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { translatedNoteHtml, type MessageTranslation } from "./entry.js";
 import { detailTranslationOf } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
 import { pageWords, showsOriginal } from "../i18n/original.js";
+import { isObj, num, objs, str } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 const wordsOf = (lang: Lang) => BLOCKS_COPY[lang].place.city.context;
 type Kind = keyof (typeof BLOCKS_COPY)["de"]["place"]["city"]["context"]["head"];

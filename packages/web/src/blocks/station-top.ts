@@ -23,6 +23,7 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { standOf as answerStand } from "../home/germany-now.js";
 import type { BlockHtml } from "./motorway-top.js";
+import { isObj, nonBlank } from "../shared/json.js";
 
 export const STATION_TOP_DESK = 10;
 export const AFFECTED_PATH = "/v1/affected-stations" as const;
@@ -30,18 +31,16 @@ export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
 
 type StationTopRow = { readonly name: string; readonly slug: string | null; readonly cancelled: number; readonly late: number; readonly alerts: number; readonly liftsOut: number };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const count = (v: unknown): number => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : 0);
-const text = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
 
 /** The rows with a name; the counts a row lacks are zero. */
 export function stationTopRows(data: unknown): readonly StationTopRow[] {
   if (!Array.isArray(data)) return [];
   return data.flatMap((x): StationTopRow[] => {
     if (!isObj(x)) return [];
-    const name = text(x["displayName"]) ?? text(x["name"]);
+    const name = nonBlank(x["displayName"]) ?? nonBlank(x["name"]);
     if (name === null) return [];
-    return [{ name, slug: text(x["slug"]), cancelled: count(x["cancelled"]), late: count(x["late"]), alerts: count(x["alerts"]), liftsOut: count(x["liftsOut"]) }];
+    return [{ name, slug: nonBlank(x["slug"]), cancelled: count(x["cancelled"]), late: count(x["late"]), alerts: count(x["alerts"]), liftsOut: count(x["liftsOut"]) }];
   });
 }
 

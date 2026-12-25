@@ -17,6 +17,7 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { phonePage } from "../lib/card-rows.js";
+import { isCount, isObj } from "../shared/json.js";
 
 /** How many motorways the home lists, on every screen (web#123 § 4, owner redesign 2026-12-06: was five on a phone and ten in
  * the desktop's heat strip); the rest are one click away in the Autobahn directory, the block's own call to every motorway. */
@@ -28,12 +29,10 @@ type MotorwayTopRow = { readonly road: string; readonly counts: MotorwayCounts; 
 export type BlockState = "ok" | "empty" | "stale" | "unavailable" | "error";
 export type BlockHtml = { readonly html: string; readonly state: BlockState };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const count = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0;
 function countsOf(v: unknown): MotorwayCounts | null {
   if (!isObj(v)) return null;
   const { closures, jams, warnings, roadworks } = v;
-  return count(closures) && count(jams) && count(warnings) && count(roadworks) ? { closures, jams, warnings, roadworks } : null;
+  return isCount(closures) && isCount(jams) && isCount(warnings) && isCount(roadworks) ? { closures, jams, warnings, roadworks } : null;
 }
 const endsOf = (v: unknown): MotorwayTopRow["ends"] => (isObj(v) && typeof v["from"] === "string" && typeof v["to"] === "string" && v["from"] !== "" && v["to"] !== "" ? { from: v["from"], to: v["to"] } : null);
 

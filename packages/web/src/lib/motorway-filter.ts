@@ -28,9 +28,10 @@ import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { TAGS } from "./dates.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
-import { allNone, esc as escHtml } from "@viafrei/design";
+import { allNone, esc } from "@viafrei/design";
 import { listFormat, numberFormat, pluralRules } from "./intl-formats.js";
 import { SETTINGS } from "./settings.js";
+import { unescapeAttr } from "../shared/attributes.js";
 
 /** How often the freshness signs' ages are repainted in the browser (`WEB_AGES_REPAINT_MS`), in both scripts' configuration. */
 const AGES_REPAINT_MS = SETTINGS.agesRepaintMs;
@@ -138,7 +139,6 @@ export function showQuery(params: URLSearchParams): string {
   return s === null || s.length === 0 || s.length === MOTORWAY_FILTER_KINDS.length ? "" : `show=${s.join(",")}`;
 }
 
-const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The copy the bar and its script use, in the page's language. */
 export function filterCopy(lang: Lang): Readonly<Record<"legend" | "all" | "none" | "allLabel" | "noneLabel" | "save" | "saved" | "forget" | "everything" | "nothing" | "sum" | "sumR" | "zero" | "one" | "few" | "many" | "other" | "ampel", string>> {
@@ -189,8 +189,7 @@ export function summaryText(lang: Lang, cards: readonly FilterCard[], shown: Rea
   const on = cards.filter((x) => shown.has(x.kind));
   if (on.length === 0) return c.nothing;
   const n = on.reduce((a, x) => a + (x.n ?? 0), 0);
-  const decode = (s: string): string => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-  const kinds = on.length === cards.length ? c.everything : kindsText(lang, on.map((x) => decode(x.title)));
+  const kinds = on.length === cards.length ? c.everything : kindsText(lang, on.map((x) => unescapeAttr(x.title)));
   return (radiusKm === null ? c.sum : c.sumR).replace("{kinds}", () => kinds).replace("{r}", () => String(radiusKm)).replace("{n}", () => entriesText(lang, c, n));
 }
 
@@ -209,7 +208,7 @@ export function motorwayFilterHtml(lang: Lang, cards: readonly FilterCard[], sho
     `<section class="wrap mwf" id="mwf" hidden aria-labelledby="mwf-l">` +
     `<fieldset class="mwf__set"><legend class="mwf__legend" id="mwf-l">${esc(c.legend)}</legend>` +
     `<div class="mwf__opts">${boxes}</div>` +
-    `<p class="mwf__acts">${allNone({ all: { text: escHtml(c.all), label: escHtml(c.allLabel), hook: "mwf__all" }, none: { text: escHtml(c.none), label: escHtml(c.noneLabel), hook: "mwf__none" } })} <button type="button" class="btn mwf__save">${esc(c.save)}</button> <span class="motorway__note mwf__kept" hidden>${esc(c.saved)} <button type="button" class="placebar__forget mwf__forget">${esc(c.forget)}</button></span></p>` +
+    `<p class="mwf__acts">${allNone({ all: { text: esc(c.all), label: esc(c.allLabel), hook: "mwf__all" }, none: { text: esc(c.none), label: esc(c.noneLabel), hook: "mwf__none" } })} <button type="button" class="btn mwf__save">${esc(c.save)}</button> <span class="motorway__note mwf__kept" hidden>${esc(c.saved)} <button type="button" class="placebar__forget mwf__forget">${esc(c.forget)}</button></span></p>` +
     `</fieldset>` +
     `<p class="mwf__sum" id="mwf-sum" aria-live="polite">${esc(summaryText(lang, cards, shown))}</p>` +
     `<p class="motorway__note mwf__ampel" id="mwf-ampel" hidden>${esc(c.ampel)}</p>` +

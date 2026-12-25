@@ -3,10 +3,11 @@ import { siteApiCache } from "../../home/from-api.js";
 import { readEnv } from "../../lib/env.js";
 import { motorwayAroundOn } from "../../lib/motorway-around.js";
 import { motorwayNearRoute } from "../../lib/motorway-near.js";
+import { onlyMethod } from "../../shared/answers.js";
 
 /** POST `/fragment/motorway-near` — the motorways around the visitor's remembered place, for the motorway index (#1113). */
 export const POST: APIRoute = ({ request }) => {
   const env = readEnv();
   return motorwayNearRoute(request, { cache: siteApiCache(env.apiUrl), timeoutMs: env.placeTimeoutMs }, motorwayAroundOn());
 };
-export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { allow: "POST", "cache-control": "no-store" } });
+export const ALL: APIRoute = onlyMethod("POST");

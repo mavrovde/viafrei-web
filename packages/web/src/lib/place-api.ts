@@ -29,6 +29,7 @@ import type { PlaceFragment } from "./place.js";
 import { PLACE_ASKS_SSR_MS, readPlaceAsks, spliceAnswers } from "./place-asks.js";
 import { heldAgsOfSlug, slugOfAgs } from "./place-catalogue.js";
 import { withRefreshHooks } from "./card-hooks.js";
+import { isObj } from "../shared/json.js";
 
 export type PlaceApiOptions = {
   readonly cache: ApiCache;
@@ -57,7 +58,6 @@ type PlaceApiAnswer =
   | { readonly kind: "far" }
   | { readonly kind: "failed" };
 
-const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 const pointOfKey = (at: string): string | null => {
   const m = /^pt:(-?\d{1,2}(?:\.\d{1,6})?),(-?\d{1,3}(?:\.\d{1,6})?)$/u.exec(at);
@@ -117,10 +117,10 @@ export const BORDER_NEAR_M = 30_000;
  * otherwise: `borderGemeinde`, the nearest Gemeinde by its centroid.
  */
 export function borderTownOf(data: unknown): { readonly name: string; readonly metres: number; readonly at: string } | null {
-  if (!isRec(data) || data["mayLieOutsideGermany"] !== true) return null;
+  if (!isObj(data) || data["mayLieOutsideGermany"] !== true) return null;
   const m = data["borderGemeinde"];
-  const loc = isRec(m) ? m["location"] : null;
-  if (!isRec(m) || !isRec(loc) || typeof m["name"] !== "string" || typeof m["distanceM"] !== "number" || typeof loc["lat"] !== "number" || typeof loc["lon"] !== "number") return null;
+  const loc = isObj(m) ? m["location"] : null;
+  if (!isObj(m) || !isObj(loc) || typeof m["name"] !== "string" || typeof m["distanceM"] !== "number" || typeof loc["lat"] !== "number" || typeof loc["lon"] !== "number") return null;
   if (m["distanceM"] > BORDER_NEAR_M || m["name"].trim() === "") return null;
   return { name: m["name"].trim(), metres: m["distanceM"], at: `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}` };
 }
@@ -146,15 +146,15 @@ async function borderCardsFromApi(lang: Lang, town: { readonly name: string; rea
  */
 async function borderCrossingsAt(lang: Lang, point: string, o: PlaceApiOptions): Promise<Pick<PlaceOutside, "crossings" | "credit">> {
   const r = await readBlock(o.cache, lang, "/v1/location", { at: point, include: "border_crossings" }, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
-  const rows = r === null || !isRec(r.data) || !Array.isArray(r.data["borderCrossings"]) ? [] : r.data["borderCrossings"];
-  const crossings = rows.filter(isRec).flatMap((c) => (typeof c["road"] === "string" && typeof c["distanceM"] === "number" ? [{ road: c["road"], name: typeof c["name"] === "string" ? c["name"] : "", metres: c["distanceM"] }] : []));
+  const rows = r === null || !isObj(r.data) || !Array.isArray(r.data["borderCrossings"]) ? [] : r.data["borderCrossings"];
+  const crossings = rows.filter(isObj).flatMap((c) => (typeof c["road"] === "string" && typeof c["distanceM"] === "number" ? [{ road: c["road"], name: typeof c["name"] === "string" ? c["name"] : "", metres: c["distanceM"] }] : []));
   if (r === null || crossings.length === 0) return {};
   const lcl = r.meta.attribution.filter((a) => a.family === "bast_lcl");
   return { crossings, credit: lcl.length === 0 ? "" : creditsOf(contextOf(lang, r), lcl) };
 }
 
 /** The Gemeinde's official key (`LocationData.gemeinde.code`, eight digits) as the stations card's region lead reads it, when named. */
-const gemeindeKeyOf = (gem: unknown): { readonly ags?: string } => (isRec(gem) && typeof gem["code"] === "string" && /^\d{8}$/u.test(gem["code"]) ? { ags: gem["code"] } : {});
+const gemeindeKeyOf = (gem: unknown): { readonly ags?: string } => (isObj(gem) && typeof gem["code"] === "string" && /^\d{8}$/u.test(gem["code"]) ? { ags: gem["code"] } : {});
 
 /** The cards around a point: its nearest Gemeinde's (`snap`: that Gemeinde's own page cards), `far` for none near. */
 async function pointCardsFromApi(lang: Lang, point: string, o: PlaceApiOptions): Promise<PlaceApiAnswer> {
@@ -181,8 +181,8 @@ async function pointCardsFromApi(lang: Lang, point: string, o: PlaceApiOptions):
     const town = borderTownOf(where.envelope.data);
     return town === null ? { kind: "far" } : borderCardsFromApi(lang, town, o, await borderCrossingsAt(lang, point, o));
   }
-  const gem = isRec(where.envelope.data) ? where.envelope.data["gemeinde"] : null;
-  const outside = isRec(gem) && gem["inside"] === false ? ({ outside: "border" } as const) : {};
+  const gem = isObj(where.envelope.data) ? where.envelope.data["gemeinde"] : null;
+  const outside = isObj(gem) && gem["inside"] === false ? ({ outside: "border" } as const) : {};
   if (o.snap === true) {
     const r = await slugCardsFromApi(lang, g.slug, o);
     return r.kind === "place" ? { kind: "place", place: { ...r.place, ...outside } } : r;

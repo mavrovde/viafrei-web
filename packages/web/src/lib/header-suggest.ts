@@ -11,7 +11,7 @@
  */
 import type { Lang } from "../site/pages.js";
 import { t } from "../i18n/index.js";
-import { esc } from "./answer-html.js";
+import { escQuoted } from "../shared/html.js";
 import { renderNone, renderResults, siteSearch, type Group, type Kind, type Results } from "./site-search.js";
 import { SEARCH_SUGGEST_DEADLINE_MS, type ApiSearchOptions } from "../blocks/site-search.js";
 import { SETTINGS } from "./settings.js";
@@ -49,7 +49,7 @@ export function mergeSuggest(lang: Lang, q: string, site: Results | null): strin
   const groups: Group[] = stationPlaceLines(site === null ? [] : site.groups.filter((g) => HEADER_SITE_KINDS.includes(g.kind)));
   const partial = site === null ? [] : site.partial.filter((k) => HEADER_SITE_KINDS.includes(k));
   if (groups.length === 0) {
-    const said = site === null || partial.length > 0 ? `<p class="ss-partial">${esc(t(lang, "search.partial"))}</p>` : "";
+    const said = site === null || partial.length > 0 ? `<p class="ss-partial">${escQuoted(t(lang, "search.partial"))}</p>` : "";
     return renderNone(lang, q, site?.nearest ?? null).replace(/<\/div>$/, `${said}</div>`);
   }
   return renderResults(lang, q, { groups, partial, credits: oneCreditEach(site?.credits ?? "") }, { mode: "suggest" });

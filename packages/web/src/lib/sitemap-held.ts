@@ -16,6 +16,7 @@ import { DEGRADED_HEADER } from "./degraded.js";
 import { HeldStore } from "./held-store.js";
 import { XML_HEADERS } from "../site/sitemaps.js";
 import { SETTINGS } from "./settings.js";
+import { emptyAnswer } from "../shared/answers.js";
 
 /** Bound of the held bodies: every sitemap address of every language and part, with room to spare. */
 export const SITEMAP_HELD_MAX = SETTINGS.sitemapHeldMax;
@@ -25,7 +26,7 @@ export const SITEMAP_HELD_ENTRY_MAX_BYTES = SETTINGS.sitemapHeldEntryMaxBytes;
 const store = new HeldStore<null>(SITEMAP_HELD_MAX_BYTES, SITEMAP_HELD_ENTRY_MAX_BYTES, SITEMAP_HELD_MAX);
 
 function unavailableSitemap(retryAfterS: number): Response {
-  return new Response(null, { status: 503, headers: { "retry-after": String(retryAfterS), "cache-control": "no-store" } });
+  return emptyAnswer(503, { "retry-after": String(retryAfterS) });
 }
 
 /**

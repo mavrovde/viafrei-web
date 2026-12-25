@@ -14,6 +14,7 @@ import type { Lang } from "../site/pages.js";
 import type { BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
+import { fillHtml, nameHtml } from "../shared/html.js";
 
 /** The around block's words (the radius's shown line). */
 const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, (typeof AROUND_COPY.langs)["de"]>>;
@@ -21,17 +22,7 @@ const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, (typeof AROUND_C
 type Typed = "AS" | "AK" | "AD";
 type FormJunction = ChoiceJunction & { readonly type: Typed | null };
 
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 
-/** A copy template with HTML slots: the template escaped, the slots as given. */
-function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
-  const keys = Object.keys(slots);
-  let out = String(esc(fill(template, Object.fromEntries(keys.map((k, i) => [k, `\u0000${String(i)}\u0000`])))));
-  keys.forEach((k, i) => {
-    out = out.replace(`\u0000${String(i)}\u0000`, () => slots[k] ?? "");
-  });
-  return out;
-}
 
 /** The junction's sign (AS/AK/AD), from its name's prefix or else its kind; null when neither says. */
 function typeOf(name: string | undefined, kind: string | undefined): Typed | null {

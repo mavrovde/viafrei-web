@@ -17,6 +17,8 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { showsOriginal } from "../i18n/original.js";
+import { isObj, strs } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 const STATION_ALERTS_SHOWN = SETTINGS.stationAlertsShown;
 const ALERT_SHORT = SETTINGS.alertHeadlineShort;
@@ -24,9 +26,6 @@ const ALERT_FULL = SETTINGS.alertHeadlineFull;
 
 type Alert = { readonly header: string; readonly lines: readonly string[]; readonly stops: readonly string[]; readonly until: Date | null; readonly families: readonly string[] };
 
-const isObj = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v);
-const strs = (v: unknown): readonly string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x !== "") : []);
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 
 /** A headline past `max` characters, cut at the last whole word before it, with " …" (0.11.7's `cutHeadline`). */
 export const cutHeadline = (h: string, max: number): string => (h.length > max ? `${h.slice(0, max).replace(/\s+\S*$/u, "")} …` : h);

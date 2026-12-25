@@ -23,12 +23,12 @@ import { creditLine, creditNotesHtml } from "../home/tiles-render.js";
 import { wayOf } from "../home/report-text.js";
 import { connectNoteLineHtml, endpointChipHtml } from "../lib/connect-note.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
-import { TAGS } from "../lib/dates.js";
+import { TAGS, berlinDayOf } from "../lib/dates.js";
 import { motorwayExitPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { entryLinkHtml, withEntryLink } from "../site/source-entry.js";
 import { exitSlug } from "../site/slug.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { closureIdle, directionHtml, familiesOfSituation, ownHeadline, phaseOf, publishedHeadline, titleHtml, whereHtml, type Situation } from "./entry.js";
 import { frameOf } from "./state-map.js";
@@ -42,6 +42,8 @@ import { junctionLinkHtml, junctionNameHtml, wholeJunction } from "./junction-na
 import { facilityName } from "./motorway-around.js";
 import { contextSources, OVERVIEW_LABELS_MAX, OVERVIEW_MIN_POPULATION, renderContext, type MapTown } from "./map-context.js";
 import { showsOriginal } from "../i18n/original.js";
+import { arr, isObj, nonBlank, objOf } from "../shared/json.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
 
 /** A junction of the road, as `listMotorways` states it. */
 export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
@@ -50,22 +52,11 @@ export type PlacedReport = { readonly s: Situation & { readonly kind: string }; 
 /** A planned full closure of the coming days (`roadStatus`, status planned). */
 type PlannedItem = { readonly term?: string; readonly sourceFamily?: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly wordsPhase?: Situation["wordsPhase"] };
 
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const svgName = (n: string): string => `<tspan translate="no">${esc(n)}</tspan>`;
 /** A junction named in the SVG's words, as {@link junctionNameHtml} names it, its name a `tspan`. */
 const svgJunction = (lang: Lang, n: string): string => junctionNameHtml(lang, n).replace(/<span translate="no">/gu, '<tspan translate="no">').replace(/<\/span>/gu, "</tspan>");
 const r1 = (n: number): string => String(Math.round(n * 10) / 10);
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** A template with HTML slots: the template escaped, the slots put in as given. */
-function fillHtml(template: string, slots: Readonly<Record<string, string>>, vars: Readonly<Record<string, string | number>> = {}): string {
-  const keys = Object.keys(slots);
-  let out: string = esc(fill(template, { ...vars, ...Object.fromEntries(keys.map((k, i) => [k, `\u0000${String(i)}\u0000`])) }));
-  keys.forEach((k, i) => {
-    out = out.replace(`\u0000${String(i)}\u0000`, () => slots[k] ?? "");
-  });
-  return out;
-}
 
 /** The junction's own name without the register's type word ("AS Pocking" → "Pocking"), the form a report is placed by. */
 const bareName = (n: string): string => n.replace(/^(?:AS|AK|AD|AD\.|AK\.)\s+/u, "").trim();
@@ -167,9 +158,6 @@ export function warnedPath(chains: readonly (readonly FramePoint[])[], warnings:
 /** A point mark of a service layer: its frame point, the row it links to, the link's name and its publisher's family. */
 type PointMark = { readonly p: { readonly x: number; readonly y: number }; readonly anchor: string; readonly label: string; readonly family: string; readonly amen?: string | null };
 
-const objOf = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
-const listOf = (v: unknown): readonly unknown[] => (Array.isArray(v) ? (v as unknown[]) : []);
-const textOf = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
 function latLonOf(v: unknown): { readonly lat: number; readonly lon: number } | null {
   const o = objOf(v);
   const lat = o?.["lat"];
@@ -183,30 +171,30 @@ function pointMarks(lang: Lang, i: RoadMapInput): { readonly parking: PointMark[
   const named = (kind: string, n: string | null): string => (n === null ? esc(kind) : `${esc(kind)} · ${svgName(n)}`);
   // a road-weather station named after its junction ("AK Regensburg") says the junction type in the page's words (#449)
   const weatherName = (n: string | null): string => (n === null ? esc(c.weather) : `${esc(c.weather)} · ${svgJunction(lang, n)}`);
-  const parking = listOf(i.parking?.data).flatMap((v, k) => {
+  const parking = arr(i.parking?.data).flatMap((v, k) => {
     const o = objOf(v);
     const at = latLonOf(o?.["location"]);
     // a site whose reading is given only after the terms are accepted is never marked (today's `neverMarked`), nor a
     // share-alike database's site (M11: those stand in their own block beside the list, never on the map)
     if (o === null || at === null || o["termsRequired"] === true) return [];
-    const family = textOf(o["sourceFamily"]) ?? "";
+    const family = nonBlank(o["sourceFamily"]) ?? "";
     if (i.parking?.meta.attribution.some((a) => a.family === family && a.shareAlike === true) === true) return [];
-    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-pk${String(k)}`, label: named(c.parking, facilityName(lang, textOf(o["name"]))), family, amen: amenityLabel(lang, o["amenities"]) }];
+    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-pk${String(k)}`, label: named(c.parking, facilityName(lang, nonBlank(o["name"]))), family, amen: amenityLabel(lang, o["amenities"]) }];
   });
-  const charging = listOf(objOf(i.charging?.data)?.["sites"]).flatMap((v, k) => {
+  const charging = arr(objOf(i.charging?.data)?.["sites"]).flatMap((v, k) => {
     const o = objOf(v);
     const at = latLonOf(o?.["location"]);
-    const family = textOf(o?.["sourceFamily"]);
-    if (o === null || at === null || textOf(o["siteId"]) === null || family === null) return [];
-    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-ch${String(k)}`, label: named(c.charging, textOf(o["name"]) ?? textOf(o["operator"])), family }];
+    const family = nonBlank(o?.["sourceFamily"]);
+    if (o === null || at === null || nonBlank(o["siteId"]) === null || family === null) return [];
+    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-ch${String(k)}`, label: named(c.charging, nonBlank(o["name"]) ?? nonBlank(o["operator"])), family }];
   });
   const rw = objOf(i.roadWeather?.data);
   // the card's own rows: a station with its next hour, in its order (`mw-rw<i>`)
-  const stations = rw === null || rw["available"] === false ? [] : listOf(rw["stations"]).filter((v) => listOf(objOf(v)?.["hours"]).length > 0);
+  const stations = rw === null || rw["available"] === false ? [] : arr(rw["stations"]).filter((v) => arr(objOf(v)?.["hours"]).length > 0);
   const weather = stations.flatMap((v, k) => {
     const o = objOf(v);
     const at = latLonOf(o?.["location"]);
-    return o === null || at === null ? [] : [{ p: frameOf(at.lat, at.lon), anchor: `mw-rw${String(k)}`, label: weatherName(textOf(o["name"])), family: "" }];
+    return o === null || at === null ? [] : [{ p: frameOf(at.lat, at.lon), anchor: `mw-rw${String(k)}`, label: weatherName(nonBlank(o["name"])), family: "" }];
   });
   return { parking, charging, weather };
 }
@@ -266,10 +254,10 @@ function networkOf(lines: BlockRead, road: string): ReadonlyMap<string, readonly
  * the read failed or holds no feature collection.
  */
 export function townsOf(r: BlockRead | null | undefined): readonly MapTown[] {
-  const features = listOf(objOf(r?.data)?.["features"]);
+  const features = arr(objOf(r?.data)?.["features"]);
   return features.flatMap((f, i): MapTown[] => {
     const g = objOf(objOf(f)?.["geometry"]);
-    const c = listOf(g?.["coordinates"]);
+    const c = arr(g?.["coordinates"]);
     const name = objOf(objOf(f)?.["properties"])?.["name"];
     if (typeof name !== "string" || name.trim() === "" || typeof c[0] !== "number" || typeof c[1] !== "number") return [];
     return [{ name: name.trim(), ...frameOf(c[1], c[0]), pop: OVERVIEW_MIN_POPULATION + features.length - i }];
@@ -526,7 +514,7 @@ export function banStatesOf(junctions: readonly Pick<RoadJunction, "state">[], e
   return states.length === 0 ? null : states.join(",");
 }
 
-const banOf = (r: BlockRead | null | undefined): BanOutlook | null => (r === null || r === undefined || typeof r.data !== "object" || r.data === null || Array.isArray(r.data) ? null : (r.data as BanOutlook));
+const banOf = (r: BlockRead | null | undefined): BanOutlook | null => (isObj(r?.data) ? (r.data as unknown as BanOutlook) : null);
 
 /** A calendar day as a weekday and a date in the page's language, with its year when not `now`'s (today's `banDayText`). */
 function banDayText(lang: Lang, day: string, now: Date): string {

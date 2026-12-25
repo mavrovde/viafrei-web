@@ -8,6 +8,7 @@
 import { esc } from "@viafrei/design";
 import COPY from "./copy/parking-amenities.json" with { type: "json" };
 import type { Lang } from "../site/pages.js";
+import { isObj } from "../shared/json.js";
 
 type Words = { readonly head: string; readonly none: string; readonly yes: Readonly<Record<string, string>>; readonly no: Readonly<Record<string, string>>; readonly chips: { readonly legend: string; readonly hint: string } };
 const WORDS = COPY.langs as Readonly<Record<Lang, Words>>;
@@ -16,7 +17,6 @@ const ORDER: readonly string[] = COPY.order;
 const AMENITY_CHIPS_MAX = 5;
 
 const listOf = (v: unknown): readonly string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
-const isObj = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v);
 /** The amenities a site's publisher states present, in vocabulary order. */
 const presentOf = (a: unknown): readonly string[] => (isObj(a) ? ORDER.filter((x) => listOf(a["present"]).includes(x)) : []);
 

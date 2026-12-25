@@ -25,6 +25,7 @@ import { declaresAgent } from "../overload/crawler-claims.js";
 import { edgeVerified } from "../overload/verified-class.js";
 import type { Lang } from "../site/pages.js";
 import { SETTINGS } from "./settings.js";
+import { esc } from "@viafrei/design";
 
 export const DEGRADED_HEADER = "x-vf-degraded";
 /** The query the person's degraded page counts its reloads in. */
@@ -55,7 +56,6 @@ export function notAPerson(headers: Headers): boolean {
   return declaresAgent(headers.get("user-agent"));
 }
 
-const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The degraded page's HTML: one heading, one sentence, a link home; it reloads `url` with its wait counter raised. */
 export function degradedPage(lang: Lang, url: URL): string {

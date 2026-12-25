@@ -9,7 +9,7 @@
  * The groups are a grid whose columns follow the number of panels (`auto-fit`), so no cell is ever empty: a fact or a
  * tile that did not answer is simply not there, and a group with nothing in it is not printed.
  */
-import { PAGE_HEAD_COPY } from "@viafrei/design";
+import { PAGE_HEAD_COPY, esc } from "@viafrei/design";
 import RoadLinks from "./RoadLinks.astro";
 import { HOME_LIVE_MAP_SLOT } from "../lib/live-map.js";
 import { nowFolded, nowPanelFolds } from "../lib/now-fold.js";
@@ -42,7 +42,6 @@ type NowGroup = { readonly key: "roads" | "rail" | "energy" | "parking"; readonl
  * same way (`foldWhole`), and so do the wide lists. A credit line of a class the ruling did not read stays in view
  * beside the fold (FS8). The fuel tile never folds (its sample, qualifier and MTS-K note may not, #423, FS5).
  */
-const esc = (s: string): string => s.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 const folded = (html: string, label: string, cls: string): string => nowFolded(lang, html, esc(label), cls);
 /** A wide list: in view when it lists a row, else folded on a phone. */
 const wide = (html: string, label: string): string => (hasRows(html) ? html : folded(html, label, "now__fold"));

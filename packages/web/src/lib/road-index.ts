@@ -7,7 +7,7 @@
  * address a Land page links. Only ids that are road pages (`isRoadId`) are linked; a Land with none says so.
  */
 import { landNameOf } from "@viafrei/design";
-import { esc } from "./answer-html.js";
+import { escQuoted } from "../shared/html.js";
 import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { ROAD_LAND_SLUGS, isRoadId, roadLabelOfId, roadPath } from "../site/roads.js";
@@ -32,20 +32,20 @@ const numberOf = (id: string): number => Number(/(\d+)/u.exec(id.split("/").at(-
 const byNumber = (a: string, b: string): number => numberOf(a) - numberOf(b) || a.localeCompare(b);
 
 const list = (lang: Lang, ids: readonly string[]): string =>
-  `<ul class="stpage-list stpage-list--cols">${ids.map((id) => `<li><a href="${esc(roadPath(lang, id))}" translate="no">${esc(roadLabelOfId(id))}</a></li>`).join("")}</ul>`;
+  `<ul class="stpage-list stpage-list--cols">${ids.map((id) => `<li><a href="${escQuoted(roadPath(lang, id))}" translate="no">${escQuoted(roadLabelOfId(id))}</a></li>`).join("")}</ul>`;
 
 /** The hub's body from the catalogue's road ids: every group, or the one Land's (`land`). */
 export function roadIndexHtml(lang: Lang, ids: readonly string[], land: string | null): string {
   const roads = ids.filter(isRoadId);
-  const lead = `<p class="lead">${esc(t(lang, "roadPages.lead"))}</p>`;
+  const lead = `<p class="lead">${escQuoted(t(lang, "roadPages.lead"))}</p>`;
   const landGroup = (key: string, heading: "h2" | "none"): string => {
     const name = landNameOf(lang, key) ?? key;
     const mine = roads.filter((id) => landKeyOfRoad(id) === key).sort(byNumber);
-    const head = heading === "h2" ? `<h2 id="land-${key}" translate="no">${esc(name)}</h2>` : "";
-    return mine.length === 0 ? (heading === "h2" ? "" : `<p class="stpage__note">${esc(t(lang, "roadPages.landNone", { land: name }))}</p>`) : `${head}${list(lang, mine)}`;
+    const head = heading === "h2" ? `<h2 id="land-${key}" translate="no">${escQuoted(name)}</h2>` : "";
+    return mine.length === 0 ? (heading === "h2" ? "" : `<p class="stpage__note">${escQuoted(t(lang, "roadPages.landNone", { land: name }))}</p>`) : `${head}${list(lang, mine)}`;
   };
-  if (land !== null) return `<section class="stpage" id="roadindex">${lead}${landGroup(land, "none")}<p><a href="${esc(roadIndexPath(lang))}">${esc(t(lang, "roadPages.all"))} →</a></p></section>`;
+  if (land !== null) return `<section class="stpage" id="roadindex">${lead}${landGroup(land, "none")}<p><a href="${escQuoted(roadIndexPath(lang))}">${escQuoted(t(lang, "roadPages.all"))} →</a></p></section>`;
   const federal = roads.filter((id) => landKeyOfRoad(id) === null).sort(byNumber);
   const lands = ROAD_LAND_SLUGS.map((_, i) => landGroup(String(i + 1).padStart(2, "0"), "h2")).join("");
-  return `<section class="stpage" id="roadindex">${lead}${federal.length === 0 ? "" : `<h2 id="federal">${esc(t(lang, "roadPages.federal"))}</h2>${list(lang, federal)}`}${lands}</section>`;
+  return `<section class="stpage" id="roadindex">${lead}${federal.length === 0 ? "" : `<h2 id="federal">${escQuoted(t(lang, "roadPages.federal"))}</h2>${list(lang, federal)}`}${lands}</section>`;
 }

@@ -25,6 +25,7 @@ import { pathFor, type Lang } from "../site/pages.js";
 import { entriesFor, newestNewsDate, NEWS_ENTRIES, type NewsEntry } from "./entries.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
 import { SETTINGS } from "../lib/settings.js";
+import { esc } from "@viafrei/design";
 
 /**
  * `YYYY-MM-DD` → that day's 00:00 in Europe/Berlin as an RFC 3339 instant with
@@ -44,7 +45,6 @@ export function berlinDay(day: string): string {
   throw new Error(`no Berlin midnight found for ${day}`);
 }
 
-const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The feed's own path for a language: the page's path with `.xml`. */
 export function feedPath(lang: Lang): string {

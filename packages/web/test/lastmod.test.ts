@@ -19,6 +19,7 @@ import {
   checkFile,
   closure,
   contentFiles,
+  CHROME,
   diskReader,
   drift,
   ENTRY,
@@ -37,11 +38,12 @@ import {
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { newestNewsDate } from "../src/news/entries.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
-import { berlinDay, fromParsed, readMap as parseMap, writeMap } from "../src/site/lastmod-map.js";
+import { fromParsed, readMap as parseMap, writeMap } from "../src/site/lastmod-map.js";
 import { lastmodFrom, lastmodOf, releaseDay } from "../src/site/lastmod.js";
 import { releaseDateOf } from "../scripts/release-date.js";
 import { LEGAL_TEXTS } from "../src/site/legal-texts.js";
 import { LIVE_LANGS, PAGES } from "../src/site/pages.js";
+import { berlinDayOf } from "../src/lib/dates.js";
 
 const committedText = readFileSync(LASTMOD_FILE, "utf8");
 const committed = readMap(LASTMOD_FILE);
@@ -204,6 +206,15 @@ describe("the content rule is unchanged (#934 A3)", () => {
     }
   });
 
+  it("the small shared helpers are no page's content, each named by itself: a new shared file would count", () => {
+    for (const m of ["json", "html", "text", "geo", "attributes", "answers"]) {
+      const rel = `src/shared/${m}.ts`;
+      expect(diskReader(rel), rel).not.toBeNull();
+      expect(allHashes(editing(rel, (s) => `${s}\n// planted\n`)), rel).toEqual(live);
+    }
+    expect(CHROME.filter((c) => c.startsWith("src/shared") && c.endsWith("/"))).toEqual([]);
+  });
+
   it("the API files that shape what a page shows stay hashed: a change to each moves the pages that read it", () => {
     for (const rel of ["src/api/client.ts", "src/api/place-cards.ts", "src/api/trim.ts"]) {
       const moved = movedKeys(allHashes(editing(rel, (s) => `${s}\n// planted\n`)));
@@ -315,7 +326,7 @@ describe("the sitemap between cuts (#934 C1, C2, A4)", () => {
   });
   it("a page new since the cut carries the release day — the build's Berlin day, else the catalogue's release date — never a missing <lastmod>", () => {
     expect(releaseDay({ APP_BUILT_AT: "2026-10-22T22:30:00Z" })).toBe("2026-10-23");
-    expect(releaseDay({ APP_BUILT_AT: "2026-10-23T09:00:00Z" })).toBe(berlinDay(new Date("2026-10-23T09:00:00Z")));
+    expect(releaseDay({ APP_BUILT_AT: "2026-10-23T09:00:00Z" })).toBe(berlinDayOf(new Date("2026-10-23T09:00:00Z")));
     expect(releaseDay({})).toBe(catalogue.release.date);
     expect(releaseDay({ APP_BUILT_AT: "not a time" })).toBe(catalogue.release.date);
     const rows = without(committed!.pages, "fuel:tr");

@@ -15,6 +15,7 @@ import type { Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
 import { stationLiveChoice } from "../lib/station.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { count, isObj, nonBlank } from "../shared/json.js";
 
 const BOARD_TRAVEL = ["long", "regional", "sbahn", "subway", "tram", "bus", "sev"] as const;
 type BoardTravel = (typeof BOARD_TRAVEL)[number];
@@ -147,9 +148,6 @@ export type BoardChoices = {
   readonly dropped: { readonly value: string; readonly kind: PlaceKind | null; readonly key: string | null } | null;
 };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const count = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : null);
-const text = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
 const KINDS: readonly PlaceKind[] = ["track", "stop", "stand", "plain"];
 const kindOf = (v: unknown): PlaceKind | null => (typeof v === "string" && (KINDS as readonly string[]).includes(v) ? (v as PlaceKind) : null);
 
@@ -165,7 +163,7 @@ export function boardChoicesOf(data: unknown): BoardChoices | null {
   const travel = list("travel");
   const places = list("places");
   const destinations = list("destinations");
-  const names = Array.isArray(c["names"]) ? (c["names"] as unknown[]).flatMap((x) => (text(x) === null ? [] : [x as string])) : null;
+  const names = Array.isArray(c["names"]) ? (c["names"] as unknown[]).flatMap((x) => (nonBlank(x) === null ? [] : [x as string])) : null;
   if (travel === null || places === null || destinations === null || names === null) return null;
   const d = c["dropped"];
   return {
@@ -179,17 +177,17 @@ export function boardChoicesOf(data: unknown): BoardChoices | null {
     }),
     places: places.flatMap((x) => {
       const n = count(x["n"]);
-      const value = text(x["value"]);
+      const value = nonBlank(x["value"]);
       const kind = kindOf(x["kind"]);
-      const key = text(x["key"]);
+      const key = nonBlank(x["key"]);
       return value === null || kind === null || key === null || n === null || n === 0 ? [] : [{ value, kind, key, n }];
     }),
     destinations: destinations.flatMap((x) => {
       const n = count(x["n"]);
-      const name = text(x["name"]);
+      const name = nonBlank(x["name"]);
       return name === null || n === null || n === 0 ? [] : [{ name, n }];
     }),
-    dropped: isObj(d) && text(d["value"]) !== null ? { value: d["value"] as string, kind: kindOf(d["kind"]), key: text(d["key"]) } : null,
+    dropped: isObj(d) && nonBlank(d["value"]) !== null ? { value: d["value"] as string, kind: kindOf(d["kind"]), key: nonBlank(d["key"]) } : null,
   };
 }
 

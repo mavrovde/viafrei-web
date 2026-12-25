@@ -23,9 +23,10 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { wayOf } from "../home/report-text.js";
 import { familiesOfSituation, phaseNow, phaseOf, type Situation } from "./entry.js";
 import { distanceText } from "./place-fuel.js";
-import { metresBetween } from "./site-search.js";
 import type { PlacedReport } from "./motorway-sections.js";
 import { junctionLinkHtml, junctionNameHtml, wholeJunction } from "./junction-name.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
+import { metresBetween } from "../shared/geo.js";
 
 /** A junction of the road as viafrei-api lists it (`/v1/motorways`, `exits`); since 2.7.1 with its schematic kilometre and its place in the road's order (null where the register holds none). */
 export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
@@ -38,7 +39,6 @@ export const landAnchor = (state: string): string => `mw-land-${state}`;
 /** At most this many junctions named under the intro (today's `INTRO_JUNCTIONS_MAX`); the cards hold the rest. */
 const INTRO_JUNCTIONS_MAX = 5;
 
-const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const bare = (n: string): string => n.replace(/^(?:AS|AK|AD)\.?\s+/u, "").trim().toLocaleLowerCase("de");
 
 /** The road's junction a report's position names (its number first, else its name), or null. */
@@ -272,15 +272,6 @@ function chainMetres(chain: Chain): number {
 /** The ids an HTML text renders: a link is made only to one of these. */
 const idsIn = (html: string): ReadonlySet<string> => new Set([...html.matchAll(/\sid="([^"]+)"/gu)].map((x) => x[1]!));
 
-/** A template with HTML slots: the template escaped, the slots put in as given. */
-function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
-  const keys = Object.keys(slots);
-  let out: string = esc(fill(template, Object.fromEntries(keys.map((k, n) => [k, `\u0000${String(n)}\u0000`]))));
-  keys.forEach((k, n) => {
-    out = out.replace(`\u0000${String(n)}\u0000`, () => slots[k] ?? "");
-  });
-  return out;
-}
 
 /** The figure inside a counted phrase as a link: from its first digit to the end, a closing bracket or full stop left outside. */
 function linkFigure(text: string, id: string, link: (id: string, html: string) => string): string {

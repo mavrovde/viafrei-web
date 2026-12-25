@@ -28,6 +28,8 @@ import { freshHtml } from "./motorway-card.js";
 import { lampHtml, type Lamp } from "./motorway-page.js";
 import type { MotorwayCounts } from "./motorway-top.js";
 import { showsOriginal } from "../i18n/original.js";
+import { isCount, isObj } from "../shared/json.js";
+import { fillHtml } from "../shared/html.js";
 
 /** At most this many motorways are named per line of the summary, the rest as "+N" (the main app's `SUMMARY_ROADS_MAX`). */
 export const SUMMARY_ROADS_MAX = SETTINGS.motorwayIndexSummaryRoads;
@@ -57,12 +59,10 @@ function hitsOf(v: unknown): readonly IndexHit[] | undefined {
 /** A text search: a query with no digit (a junction or a town); one with a digit is a motorway number. */
 const isTextSearch = (q: string): boolean => q !== "" && !/\d/u.test(q);
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const count = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0;
 function countsOf(v: unknown): MotorwayCounts | null {
   if (!isObj(v)) return null;
   const { closures, jams, warnings, roadworks } = v;
-  return count(closures) && count(jams) && count(warnings) && count(roadworks) ? { closures, jams, warnings, roadworks } : null;
+  return isCount(closures) && isCount(jams) && isCount(warnings) && isCount(roadworks) ? { closures, jams, warnings, roadworks } : null;
 }
 const meetsOf = (v: unknown): readonly string[] => (Array.isArray(v) ? (v as readonly unknown[]).flatMap((x) => (typeof x === "string" ? [x] : isObj(x) && typeof x["road"] === "string" ? [x["road"]] : [])) : []);
 
@@ -137,13 +137,6 @@ function indexDescriptionOf(lang: Lang, s: IndexSummary | null, max: number = IN
 }
 
 const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", () => road) });
-/** A text with `{name}` holes filled by markup: the text escaped, the markup as it is. */
-const fillHtml = (text: string, vars: Readonly<Record<string, string>>): string => {
-  const marks = Object.keys(vars).map((k, i) => [k, `\u0000${String(i)}\u0000`] as const);
-  let out: string = esc(fill(text, Object.fromEntries(marks)));
-  for (const [k, m] of marks) out = out.replace(m, vars[k] ?? "");
-  return out;
-};
 
 function summaryHtml(lang: Lang, s: IndexSummary, thumb: string): string {
   const c = BLOCKS_COPY[lang].mwIndex.seo;

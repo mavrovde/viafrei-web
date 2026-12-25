@@ -12,7 +12,7 @@
 import { landNameOf } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 // today's escaping, the apostrophe included, so the catalogue is byte for byte today's
-import { esc } from "../lib/answer-html.js";
+import { escQuoted } from "../shared/html.js";
 import { STATION_SEARCH_MAX } from "../lib/station.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
@@ -20,6 +20,7 @@ import { contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import { readHeldCatalogue } from "./site-search.js";
+import { isObj, nonEmpty } from "../shared/json.js";
 
 /** The catalogue's first list: the stations of these categories, by Land (today's `STATION_INDEX_LARGEST_MAX_CATEGORY`). */
 const STATION_INDEX_LARGEST_MAX_CATEGORY = 3;
@@ -39,27 +40,25 @@ type IndexStation = {
 /** What the person asked: a search (`q`, already cleaned), one Land's list (`land`, its key), or neither. */
 export type IndexQuery = { readonly q: string; readonly land: string | null };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 
 /** The catalogue's stations (an entry without its slug or name is no station); null when the answer is no catalogue. */
 export function indexStationsOf(data: unknown): readonly IndexStation[] | null {
   if (!isObj(data) || !Array.isArray(data["items"])) return null;
   return data["items"].filter(isObj).flatMap((x): IndexStation[] => {
-    const slug = str(x["slug"]);
-    const name = str(x["name"]);
+    const slug = nonEmpty(x["slug"]);
+    const name = nonEmpty(x["name"]);
     if (slug === null || name === null) return [];
-    const ags = str(x["municipalityCode"]);
+    const ags = nonEmpty(x["municipalityCode"]);
     const category = x["category"];
     return [
       {
         slug,
         name,
-        town: str(x["town"]),
+        town: nonEmpty(x["town"]),
         category: typeof category === "number" && Number.isInteger(category) ? category : null,
         landKey: ags?.slice(0, 2) ?? "",
-        land: str(x["land"]),
-        family: str(x["sourceFamily"]),
+        land: nonEmpty(x["land"]),
+        family: nonEmpty(x["sourceFamily"]),
         osm: namesOsm(x["odblDatabases"]),
       },
     ];
@@ -92,23 +91,23 @@ export function renderStationIndex(lang: Lang, r: BlockRead, query: IndexQuery):
   const shown: IndexStation[] = [];
   const link = (x: IndexStation): string => {
     shown.push(x);
-    return `<li><a href="${esc(stationPath(lang, x.slug))}" translate="no">${esc(x.name)}</a></li>`;
+    return `<li><a href="${escQuoted(stationPath(lang, x.slug))}" translate="no">${escQuoted(x.name)}</a></li>`;
   };
   const landName = (key: string, fallback: string | null): string => landNameOf(lang, key === "" ? null : key) ?? fallback ?? "–";
   const index = pathFor("stations", lang);
   const form =
-    `<form class="stpage-search" method="get" action="${esc(index)}" role="search">` +
-    `<label for="station-q">${esc(c.search)}</label> ` +
-    `<input class="sheet__input" id="station-q" name="q" type="search" maxlength="60" value="${esc(query.q)}" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="station-q-results">` +
+    `<form class="stpage-search" method="get" action="${escQuoted(index)}" role="search">` +
+    `<label for="station-q">${escQuoted(c.search)}</label> ` +
+    `<input class="sheet__input" id="station-q" name="q" type="search" maxlength="60" value="${escQuoted(query.q)}" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="station-q-results">` +
     `<div class="sheet__results" id="station-q-results" aria-live="polite"></div></form>`;
   let body: string;
   if (query.q !== "") {
     const hits = searchIndex(rows, query.q);
-    body = hits.length === 0 ? `<p class="stpage__note">${esc(fill(c.none, { q: query.q }))}</p>` : `<p>${esc(fill(c.found, { n: hits.length, q: query.q }))}</p><ul class="stpage-list">${hits.slice(0, STATION_SEARCH_MAX).map(link).join("")}</ul>`;
+    body = hits.length === 0 ? `<p class="stpage__note">${escQuoted(fill(c.none, { q: query.q }))}</p>` : `<p>${escQuoted(fill(c.found, { n: hits.length, q: query.q }))}</p><ul class="stpage-list">${hits.slice(0, STATION_SEARCH_MAX).map(link).join("")}</ul>`;
   } else if (query.land !== null) {
     const key = query.land;
     const mine = rows.filter((x) => x.landKey === key).sort(byName);
-    body = `<h2>${esc(fill(c.allIn, { land: landName(key, mine[0]?.land ?? null) }))}</h2><p>${esc(fill(c.count, { n: mine.length }))}</p><ul class="stpage-list stpage-list--cols">${mine.map(link).join("")}</ul>`;
+    body = `<h2>${escQuoted(fill(c.allIn, { land: landName(key, mine[0]?.land ?? null) }))}</h2><p>${escQuoted(fill(c.count, { n: mine.length }))}</p><ul class="stpage-list stpage-list--cols">${mine.map(link).join("")}</ul>`;
   } else {
     const byLand = new Map<string, IndexStation[]>();
     for (const x of rows) byLand.set(x.landKey, [...(byLand.get(x.landKey) ?? []), x]);
@@ -117,10 +116,10 @@ export function renderStationIndex(lang: Lang, r: BlockRead, query: IndexQuery):
       .map(([key, rs]) => {
         const largest = rs.filter((x) => x.category !== null && x.category <= STATION_INDEX_LARGEST_MAX_CATEGORY).sort(bySize);
         const name = landName(key, rs[0]?.land ?? null);
-        const all = key === "" ? "" : ` <a class="stpage-land__all" href="${esc(index)}?land=${esc(key)}">${esc(fill(c.allIn, { land: name }))} (${esc(fill(c.count, { n: rs.length }))})</a>`;
-        return `<section class="stpage-land"><h3>${esc(name)}</h3>${largest.length === 0 ? "" : `<ul class="stpage-list">${largest.map(link).join("")}</ul>`}<p>${all}</p></section>`;
+        const all = key === "" ? "" : ` <a class="stpage-land__all" href="${escQuoted(index)}?land=${escQuoted(key)}">${escQuoted(fill(c.allIn, { land: name }))} (${escQuoted(fill(c.count, { n: rs.length }))})</a>`;
+        return `<section class="stpage-land"><h3>${escQuoted(name)}</h3>${largest.length === 0 ? "" : `<ul class="stpage-list">${largest.map(link).join("")}</ul>`}<p>${all}</p></section>`;
       });
-    body = `<h2>${esc(c.largest)}</h2>${sections.join("")}`;
+    body = `<h2>${escQuoted(c.largest)}</h2>${sections.join("")}`;
   }
   // the lines the answer credits, as it credits them, by family (today's order); the match's rides in its notice
   const lines = r.meta.attribution.filter((a) => a.family !== OSM_STATION_FAMILY).sort((a, b) => a.family.localeCompare(b.family, "en"));
@@ -128,7 +127,7 @@ export function renderStationIndex(lang: Lang, r: BlockRead, query: IndexQuery):
   const osm = osmNoticeOf(shown.some((x) => x.osm), r.meta);
   if (osm === "unshowable") return null;
   const notice = osm === null ? "" : osmStationNoticeHtml(lang, r.meta, osm);
-  return `<section class="stpage-index" id="station-index"><p class="lead">${esc(fill(c.lead, { n: rows.length }))}</p>${form}${body}${credit}${notice}</section>`;
+  return `<section class="stpage-index" id="station-index"><p class="lead">${escQuoted(fill(c.lead, { n: rows.length }))}</p>${form}${body}${credit}${notice}</section>`;
 }
 
 /** The catalogue read, every page, within the caller's time (else the held search's); null when it was not given whole (then there is no page). */

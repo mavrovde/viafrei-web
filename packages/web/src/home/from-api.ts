@@ -25,6 +25,7 @@ import { logLine } from "../lib/log.js";
 import { readNow, type NowFacts, type NowRead, type NowTiles } from "./germany-now.js";
 import { readMotorwayReports, readNational, type MotorwaysRead, type NationalRead } from "./national.js";
 import { HOME_NEEDS, TRANSIT_ARRIVING, fuelNationalTile, fuelWithheldTile, rankedLands, renderFact, renderTile, type FuelNational, type FuelNationalGrade, type FuelNationalTown, type RenderContext, type Rendered } from "./tiles-render.js";
+import { anyText, isInstant, isObj, nonBlank } from "../shared/json.js";
 
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
 
@@ -73,8 +74,6 @@ export const NOW_NEEDS = HOME_NEEDS.filter((id) => id !== "fuel");
 /** The path of the national fuel figures (Release A, site key only). */
 const FUEL_NATIONAL_PATH = "/v1/fuel/national" as const;
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
 
 /**
  * GET /v1/fuel/national, read per view (never kept: `NEVER_CACHED`; the API answers it `private, no-store`); null when
@@ -94,9 +93,6 @@ export async function readFuelNational(cache: ApiCache, o: { readonly timeoutMs?
 
 /** A price as the API writes it ("1.739", euros per litre, to the tenth of a cent). */
 const PRICE = /^\d{1,2}\.\d{1,3}$/u;
-const instant = (v: unknown): v is string => typeof v === "string" && !Number.isNaN(Date.parse(v));
-/** A station's published word: a string, else null (web 0.12.13 prod: a word that was not a string was trimmed, a 500). */
-const word = (v: unknown): string | null => (typeof v === "string" ? v : null);
 
 /** `FuelNationalCheapest.town` (the API's `FuelBoardTown`); null when it is null or off that shape (the city names it then). */
 function fuelTownOf(v: unknown): FuelNationalTown | null {
@@ -118,8 +114,8 @@ export function fuelNationalGradeOf(v: unknown): FuelNationalGrade | null {
   const { grade, stations, medianEur, cheapestEur, observedFrom, observedTo } = v;
   if (typeof grade !== "string" || typeof stations !== "number" || !Number.isInteger(stations) || stations < 1) return null;
   if (typeof medianEur !== "string" || !PRICE.test(medianEur) || typeof cheapestEur !== "string" || !PRICE.test(cheapestEur)) return null;
-  if (!instant(observedFrom) || !instant(observedTo) || !instant(c["observedAt"])) return null;
-  const cheapest = { brand: word(c["brand"]), name: word(c["name"]), street: word(c["street"]), houseNo: word(c["houseNo"]), postcode: word(c["postcode"]), city: word(c["city"]), town: fuelTownOf(c["town"]), observedAt: c["observedAt"] };
+  if (!isInstant(observedFrom) || !isInstant(observedTo) || !isInstant(c["observedAt"])) return null;
+  const cheapest = { brand: anyText(c["brand"]), name: anyText(c["name"]), street: anyText(c["street"]), houseNo: anyText(c["houseNo"]), postcode: anyText(c["postcode"]), city: anyText(c["city"]), town: fuelTownOf(c["town"]), observedAt: c["observedAt"] };
   return { grade, stations, medianEur, cheapestEur, observedFrom, observedTo, cheapest };
 }
 
@@ -136,16 +132,16 @@ export function fuelNationalOf(env: { readonly data: unknown; readonly meta?: un
   const grades = read.map(fuelNationalGradeOf).filter((g): g is FuelNationalGrade => g !== null);
   if (grades.length < read.length) logLine(40, { kind: "api_answer_off_contract", key: FUEL_NATIONAL_PATH, count: read.length - grades.length }, "the API's national fuel answer holds a grade off its contract; the grade is not shown");
   const notes = isObj(meta["notes"]) ? meta["notes"] : {};
-  const purpose = Array.isArray(notes["purpose"]) ? notes["purpose"].map(str).filter((x): x is string => x !== null).join(" ") || null : str(notes["purpose"]);
-  const attribution = Array.isArray(meta["attribution"]) ? meta["attribution"].map((x) => (isObj(x) ? str(x["text"]) : str(x))).filter((x): x is string => x !== null) : [];
+  const purpose = Array.isArray(notes["purpose"]) ? notes["purpose"].map(nonBlank).filter((x): x is string => x !== null).join(" ") || null : nonBlank(notes["purpose"]);
+  const attribution = Array.isArray(meta["attribution"]) ? meta["attribution"].map((x) => (isObj(x) ? nonBlank(x["text"]) : nonBlank(x))).filter((x): x is string => x !== null) : [];
   // each line's own licence text and source, from the structured credit of the same text (`meta.credits`)
   const credits = (Array.isArray(meta["credits"]) ? meta["credits"] : []).filter(isObj);
   const lines = attribution.map((text) => {
-    const c = credits.find((x) => str(x["text"]) === text);
-    return { text, licenceUrl: c === undefined ? null : str(c["licenceUrl"]), sourceUrl: c === undefined ? null : str(c["sourceUrl"]) };
+    const c = credits.find((x) => nonBlank(x["text"]) === text);
+    return { text, licenceUrl: c === undefined ? null : nonBlank(c["licenceUrl"]), sourceUrl: c === undefined ? null : nonBlank(c["sourceUrl"]) };
   });
   const w = data["windowSeconds"];
-  return { grades, windowSeconds: typeof w === "number" && Number.isFinite(w) && w > 0 ? w : null, attribution: lines, attributionUrl: str(meta["attributionUrl"]), purpose, generatedAt: str(meta["generatedAt"]) ?? new Date().toISOString() };
+  return { grades, windowSeconds: typeof w === "number" && Number.isFinite(w) && w > 0 ? w : null, attribution: lines, attributionUrl: nonBlank(meta["attributionUrl"]), purpose, generatedAt: nonBlank(meta["generatedAt"]) ?? new Date().toISOString() };
 }
 
 /** The fuel slot from GET /v1/fuel/national's answer: its tile, or the honest error tile when it did not answer. */

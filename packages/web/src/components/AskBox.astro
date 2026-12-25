@@ -12,6 +12,7 @@ import { t } from "../i18n/index.js";
 import { AI_APPS, ASK_AI, ASK_AI_COPY, aiHref, aiQuestions, askCopyScript } from "../lib/ask-ai.js";
 import { askLink, subjectOf, type AskAbout } from "../lib/next-step.js";
 import type { Lang } from "../site/pages.js";
+import { esc } from "@viafrei/design";
 
 interface Props {
   lang: Lang;
@@ -20,7 +21,6 @@ interface Props {
 const { lang, about } = Astro.props;
 const ask = askLink(lang, about);
 // the subject is a name, not a word of the page's language: marked as such (one language per page, the judge of #938)
-const esc = (v: string): string => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const subject = esc(about.kind === "exit" ? about.road : subjectOf(about));
 const marked = (q: string): string => esc(q).replace(subject, () => `<span translate="no">${subject}</span>`);
 const questions = aiQuestions(lang, about).map((q) => ({ html: marked(q), apps: AI_APPS.map((app) => ({ name: app.name, label: t(lang, "ai.open", { app: app.name }), href: aiHref(app, q) })) }));

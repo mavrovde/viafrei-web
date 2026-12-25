@@ -18,6 +18,7 @@ import { berlinTime } from "./dates.js";
 import { numberFormat } from "./intl-formats.js";
 import { ensureStarted, heldAsks } from "./site-examples.js";
 import { SETTINGS } from "./settings.js";
+import { isNum, objOf } from "../shared/json.js";
 
 export const ASK_KEYS = ["roads", "lorryPark", "hydrogen", "weatherLand", "transit", "charging", "chargingNear", "parking", "roadsNear", "weather", "nearby", "poi"] as const;
 export type AskKey = (typeof ASK_KEYS)[number];
@@ -41,20 +42,19 @@ export type AskSet = ReadonlyMap<AskKey, AskEntry>;
 
 export const EMPTY_ASKS: AskSet = new Map();
 
-const obj = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const isIso = (v: unknown): v is string => typeof v === "string" && v.length <= 40 && !Number.isNaN(Date.parse(v));
 /** A name the data gives (a road, a station, an operator): short text, no markup-ish control characters. */
 const isName = (v: unknown): v is string => typeof v === "string" && v.trim() !== "" && v.length <= 200 && !/[\u0000-\u001f<>]/u.test(v);
 
 const isNote = (v: unknown): v is AskNote => {
-  const n = obj(v);
+  const n = objOf(v);
   return typeof n?.["text"] === "string" && n["text"].trim() !== "" && n["text"].length <= 2_000 && (n["lang"] === null || (typeof n["lang"] === "string" && /^[a-z]{2}$/u.test(n["lang"])));
 };
 
 /** One entry, exactly as the MCP side serves it, or null. */
 export function parseAsk(x: unknown): AskEntry | null {
-  const e = obj(x);
-  const p = obj(e?.["projection"]);
+  const e = objOf(x);
+  const p = objOf(e?.["projection"]);
   if (e === null || p === null) return null;
   const key = e["key"];
   if (typeof key !== "string" || !(ASK_KEYS as readonly string[]).includes(key)) return null;
@@ -63,10 +63,10 @@ export function parseAsk(x: unknown): AskEntry | null {
   if (!isIso(e["askedAt"]) || !isIso(p["asOf"])) return null;
   const variant = p["variant"];
   if (typeof variant !== "string" || !/^[A-Za-z]{1,30}$/u.test(variant)) return null;
-  const values = obj(p["values"]);
-  const names = obj(p["names"]);
+  const values = objOf(p["values"]);
+  const names = objOf(p["names"]);
   if (values === null || names === null) return null;
-  if (!Object.values(values).every((v) => typeof v === "number" && Number.isFinite(v))) return null;
+  if (!Object.values(values).every(isNum)) return null;
   if (!Object.values(names).every(isName)) return null;
   const attribution = p["attribution"];
   if (typeof attribution !== "string" || attribution.trim() === "" || attribution.length > 2_000) return null;
@@ -97,7 +97,7 @@ export function parseAsk(x: unknown): AskEntry | null {
 
 /** The whole set, keyed; a duplicate key keeps the first, a bad entry is dropped. */
 export function parseAsks(body: unknown): AskSet {
-  const list = obj(body)?.["examples"];
+  const list = objOf(body)?.["examples"];
   const out = new Map<AskKey, AskEntry>();
   if (!Array.isArray(list)) return out;
   for (const x of list) {

@@ -29,11 +29,12 @@ import { isPlaceSlug } from "../site/places.js";
 import { isStationSlug } from "../site/stations.js";
 import { isRoadId } from "../site/roads.js";
 import { MOTORWAY_NUMBER } from "../site/motorways.js";
-import { berlinDay } from "../site/lastmod-map.js";
 import { PLACE_SITEMAP_MIN_POPULATION } from "../site/discovery.js";
 import { EXIT_SEGMENT, type ExitRegisterEntry } from "./motorway.js";
 import { codeUnitOrder } from "./text-scan.js";
 import { SETTINGS } from "./settings.js";
+import { isObj } from "../shared/json.js";
+import { berlinDayOf } from "./dates.js";
 
 /** The catalogue's kinds read whole through this cache; the parted kinds (charging, fuel, stops) are `sitemap-parts.ts`'s. */
 export type SitemapCatalogueKind = "places" | "exits" | "stations" | "roads" | "states";
@@ -71,7 +72,6 @@ export function sitemapApiCache(apiUrl: string): ApiCache {
 /** One record of the catalogue as the API states it. */
 export type CatalogueRow = { readonly slug: string; readonly lastModified: string | null };
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 /** An instant the API states (RFC 3339 with its zone), or null; anything else is no instant. */
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
 const instantOf = (v: unknown): Date | null | undefined => {
@@ -141,7 +141,7 @@ export function exitEntriesOf(rows: readonly CatalogueRow[]): readonly ExitRegis
     const [road, segment, ...rest] = r.slug.split("/");
     const upper = (road ?? "").toUpperCase();
     if (segment === undefined || rest.length > 0 || !MOTORWAY_NUMBER.test(upper) || !EXIT_SEGMENT.test(segment)) continue;
-    out.push({ road: upper, slug: segment, day: r.lastModified === null ? null : berlinDay(new Date(r.lastModified)) });
+    out.push({ road: upper, slug: segment, day: r.lastModified === null ? null : berlinDayOf(new Date(r.lastModified)) });
   }
   return out;
 }

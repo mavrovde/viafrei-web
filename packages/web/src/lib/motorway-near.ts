@@ -15,6 +15,7 @@ import type { Lang } from "../site/pages.js";
 import { bodyOf } from "./fragment-route.js";
 import { nearScript } from "./near-script.js";
 import { AROUND_DEFAULT_KM, motorwayAroundOn } from "./motorway-around.js";
+import { emptyAnswer } from "../shared/answers.js";
 
 /** The public route the script asks. */
 export const MOTORWAY_NEAR_ROUTE = "/fragment/motorway-near";
@@ -29,7 +30,6 @@ export function motorwayNearScript(lang: Lang): string {
 }
 
 const HTML_HEADERS: Readonly<Record<string, string>> = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" };
-const empty = (status: number): Response => new Response(null, { status, headers: { "cache-control": "no-store" } });
 
 /** The API path: the cache and the read's time limit. */
 type MotorwayNearApi = { readonly cache: ApiCache; readonly timeoutMs?: number };
@@ -39,12 +39,12 @@ type MotorwayNearApi = { readonly cache: ApiCache; readonly timeoutMs?: number }
  * `slug:` or `ags:`), read from viafrei-api (`blocks/motorway-near.ts`), behind the road pages' position switch.
  */
 export async function motorwayNearRoute(req: Request, api: MotorwayNearApi, on: boolean = motorwayAroundOn()): Promise<Response> {
-  if (req.method !== "POST") return empty(405);
-  if (!on) return empty(404);
+  if (req.method !== "POST") return emptyAnswer(405);
+  if (!on) return emptyAnswer(404);
   const b = await bodyOf(req);
-  if (b === null || typeof b["lang"] !== "string" || !isLang(b["lang"]) || typeof b["at"] !== "string") return empty(400);
-  if (!/^(?:slug:[a-z0-9]+(?:-[a-z0-9]+)*|ags:\d{8}|pt:-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?)$/.test(b["at"])) return empty(400);
+  if (b === null || typeof b["lang"] !== "string" || !isLang(b["lang"]) || typeof b["at"] !== "string") return emptyAnswer(400);
+  if (!/^(?:slug:[a-z0-9]+(?:-[a-z0-9]+)*|ags:\d{8}|pt:-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?)$/.test(b["at"])) return emptyAnswer(400);
   const r = await motorwayNearFromApi(api.cache, b["lang"], b["at"], AROUND_DEFAULT_KM, api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs });
-  if (r === undefined) return empty(400);
-  return r.status === 200 ? new Response(r.html, { status: 200, headers: HTML_HEADERS }) : empty(r.status);
+  if (r === undefined) return emptyAnswer(400);
+  return r.status === 200 ? new Response(r.html, { status: 200, headers: HTML_HEADERS }) : emptyAnswer(r.status);
 }

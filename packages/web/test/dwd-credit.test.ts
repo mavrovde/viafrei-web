@@ -165,6 +165,29 @@ describe("the condition the warnings come with", () => {
       await api.close();
     }
   }, 60_000);
+  it("the motorway's sources keep the notes the conditions' answer names no family for", async () => {
+    const LOOSE = "SYNTHETIC: a note of no family";
+    const ELSEWHERE = "SYNTHETIC: a note of a family that has no line here";
+    const api = await startApiStandIn({ city: { mode: "answer" } });
+    const unsplit = async (url: string, init: unknown): Promise<Response> => {
+      const r = await noted(url, init);
+      const body = (await r.json()) as { meta: Meta };
+      if (new URL(url).pathname.endsWith("/conditions")) Object.assign(body.meta, { notes: { condition: [LOOSE, NOTE, ELSEWHERE], purpose: [] }, notesByFamily: {} });
+      else body.meta.notesByFamily = { ...body.meta.notesByFamily, no_line_here: { condition: [ELSEWHERE], purpose: [] } };
+      return new Response(JSON.stringify(body), { status: r.status, headers: r.headers });
+    };
+    try {
+      const html = await PAGES_OF_LISTS["a motorway"]!(createApiCache({ baseUrl: api.url, fetchImpl: unsplit as never, env: {}, rules: SITE_CACHE_RULES }));
+      const foot = first(html, "#mw-sources")!;
+      expect(text(foot)).toContain(NOTE);
+      expect(text(foot).split(LOOSE)).toHaveLength(2);
+      expect(text(foot).split(ELSEWHERE)).toHaveLength(2);
+      // the note another answer names by its source stands with that source, not a second time among the loose ones
+      expect(all(foot, "p.credit").map(text).filter((x) => x.includes(LOOSE) && x.includes(NOTE))).toEqual([]);
+    } finally {
+      await api.close();
+    }
+  });
   it.each(["de", "tr"] as const)("the marks on the motorway's map carry it, %s", (lang) => {
     const w = read("getWeatherRisk");
     const textOf = (h: string): string => text(first(h, "p.credit")!);

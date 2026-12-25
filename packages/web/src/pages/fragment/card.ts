@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { readEnv } from "../../lib/env.js";
 import { CARD_REFRESH_HEADERS, cardRefreshRoute } from "../../lib/card-refresh.js";
 import { siteApiCache } from "../../home/from-api.js";
+import { onlyMethod } from "../../shared/answers.js";
 
 /** GET `/fragment/card` — one card refreshed in place (#939), re-read from viafrei-api, revalidated by its hash. */
 export const GET: APIRoute = ({ request }) => {
@@ -9,4 +10,4 @@ export const GET: APIRoute = ({ request }) => {
   // every card waits a tile's deadline, the reads its page makes (from the same API cache)
   return cardRefreshRoute(request, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs });
 };
-export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { ...CARD_REFRESH_HEADERS, allow: "GET" } });
+export const ALL: APIRoute = onlyMethod("GET", CARD_REFRESH_HEADERS);

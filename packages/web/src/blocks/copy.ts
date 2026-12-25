@@ -34,6 +34,8 @@ import el from "./copy/el.json" with { type: "json" };
 import type { Lang } from "../site/pages.js";
 import { TAGS } from "../lib/dates.js";
 import { pluralRules } from "../lib/intl-formats.js";
+import { closedOnce, fill } from "../shared/text.js";
+export { closedOnce, fill };
 
 /** A word with its plural forms (`Intl.PluralRules` categories; `other` always), `{n}` filled. */
 export type Plural = { readonly other: string } & Readonly<Partial<Record<"zero" | "one" | "two" | "few" | "many", string>>>;
@@ -83,18 +85,6 @@ type BlocksCopy = {
 };
 
 export const BLOCKS_COPY: Readonly<Record<Lang, BlocksCopy>> = Object.freeze({ de, en, ru, bg, uk, ro, tr, fr, es, it, pt, nl, da, pl, cs, sk, hu, hr, sr, lt, lv, el });
-
-/** A sentence closed once: a value put before its full stop may end in one itself ("18 ноября 2026 г."). */
-export const closedOnce = (sentence: string): string => sentence.replace(/(?<!\.)\.\.$/u, ".");
-
-/** A string with its `{name}` holes filled; values go in raw and the caller escapes the result. A hole left unfilled throws. */
-export function fill(text: string, vars: Readonly<Record<string, string | number>> = {}): string {
-  return text.replace(/\{(\w+)\}/g, (_whole, name: string) => {
-    const v = vars[name];
-    if (v === undefined) throw new Error(`blocks copy: no value for {${name}} in "${text}"`);
-    return String(v);
-  });
-}
 
 /** A count with its word in the page's plural form, `{n}` the number as the digest wrote it (unformatted). */
 export function plural(lang: Lang, word: Plural, n: number): string {

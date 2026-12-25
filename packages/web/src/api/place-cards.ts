@@ -8,6 +8,7 @@
  * operation's answer (`trimSiteAnswer`), and the cards render from it as from their single reads.
  */
 import type { ApiEnvelope, ApiGetPath } from "./client.js";
+import { isObj } from "../shared/json.js";
 
 /** The bundled card read's path. */
 export const PLACE_CARDS_PATH = "/v1/place-cards" as const satisfies ApiGetPath;
@@ -47,7 +48,6 @@ export type PlaceCardKey = keyof typeof PLACE_CARD_PATHS;
 export const NEW_PLACE_CARDS = ["cityTraffic", "roadContext", "coaches"] as const;
 export type NewPlaceCardKey = (typeof NEW_PLACE_CARDS)[number];
 
-const isObj = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v);
 /** The cards of a bundle that answered (status 200, an envelope), by name: what the site cache keeps as each card's last good answer. */
 export function answeredCards(envelope: ApiEnvelope<unknown>): Readonly<Record<string, unknown>> {
   const out: Record<string, unknown> = {};

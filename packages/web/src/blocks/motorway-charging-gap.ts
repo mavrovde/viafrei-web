@@ -12,6 +12,7 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { junctionNameHtml, wholeJunction } from "./junction-name.js";
 import type { RoadJunction } from "./motorway-first.js";
 import { distanceText } from "./place-fuel.js";
+import { isObj } from "../shared/json.js";
 
 /** A fast charger: at least this power, kW (0.11.7's `FAST_KW`); under `SLOW_KW` the lowest class. */
 const FAST_KW = 150;
@@ -20,7 +21,6 @@ const SLOW_KW = 50;
 export const CHARGING_SITES_MAX = 250;
 
 type Obj = Readonly<Record<string, unknown>>;
-const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const kwOf = (x: Obj): number | null => (typeof x["maxPowerKw"] === "number" && Number.isFinite(x["maxPowerKw"]) && x["maxPowerKw"] > 0 ? x["maxPowerKw"] : null);
 
 /** The place in the road's order of the junction a site stands at; null when the list does not hold it. */

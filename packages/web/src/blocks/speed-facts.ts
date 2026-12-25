@@ -8,8 +8,10 @@ import { esc } from "@viafrei/design";
 import { numberFormat } from "../lib/intl-formats.js";
 import { calendarDay, TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
-import { isObj, nameHtml, noteHtml, num, quoteHtml, str, type Obj } from "./context-block.js";
+import { noteHtml, quoteHtml, type Obj } from "./context-block.js";
 import { BLOCKS_COPY } from "./copy.js";
+import { isObj, num, str } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/u;
 

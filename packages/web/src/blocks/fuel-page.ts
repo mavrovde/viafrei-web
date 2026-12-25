@@ -38,6 +38,8 @@ import { placeCardsArea, readPlaceCardsBundle } from "./place-cards.js";
 import { cardsLater, cardsLaterArea } from "../lib/place-cards-later.js";
 import type { ObjectArea } from "../lib/object-area.js";
 import { addressText, distanceText, gemeindeOf, priceText, rulingLinesOf } from "./place-fuel.js";
+import { isObj, num, str } from "../shared/json.js";
+import { nameHtml } from "../shared/html.js";
 
 /** The pump's rows (the main app's `FUEL_GRADE_ORDER`, as the place card's columns). */
 const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
@@ -48,10 +50,6 @@ const FUEL_STATION_API_PATH = "/v1/fuel-options/{fuelId}" as const;
 /** The prices slot's root class (the main app's `renderFuelPrices`). */
 const FUEL_PRICES_ROOT = "fuel-station";
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const noTranslate = (s: string): string => `<span translate="no">${esc(s)}</span>`;
 const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;
 
 type FuelPagePrice = { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: Date };
@@ -110,10 +108,10 @@ const addressOf = (s: FuelPageStation): string | null => {
 function factsOf(lang: Lang, s: FuelPageStation, w: Whereabouts): { readonly facts: readonly string[]; readonly used: readonly (string | null)[] } {
   const e = BLOCKS_COPY[lang].energy;
   const address = addressOf(s);
-  const facts = [`<li>${esc(e.address)}: ${address === null ? "–" : `${noTranslate(address)} · ${mapSearchLink(lang, address)}`}</li>`, ...(s.wholeDay ? [`<li>${esc(e.wholeDay)}</li>`] : [])];
+  const facts = [`<li>${esc(e.address)}: ${address === null ? "–" : `${nameHtml(address)} · ${mapSearchLink(lang, address)}`}</li>`, ...(s.wholeDay ? [`<li>${esc(e.wholeDay)}</li>`] : [])];
   const used: (string | null)[] = [];
   if (w.town !== null) {
-    facts.push(`<li>${esc(e.town)}: ${w.town.slug === null ? noTranslate(w.town.name) : link(placePath(lang, w.town.slug), w.town.name)}</li>`);
+    facts.push(`<li>${esc(e.town)}: ${w.town.slug === null ? nameHtml(w.town.name) : link(placePath(lang, w.town.slug), w.town.name)}</li>`);
     used.push(w.town.family);
   }
   const land = w.land === null ? undefined : STATES[Number(w.land.code) - 1];
@@ -187,7 +185,7 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
     dataAttr("lon", s.lon === null ? null : s.lon.toFixed(5));
   // 0.11.7's first block: the address with its map search and "open around the clock", before the prices
   const own = addressOf(s);
-  const first = [own === null ? null : `${noTranslate(own)} · ${mapSearchLink(lang, own)}`, s.wholeDay ? esc(e.wholeDay) : null].filter((x): x is string => x !== null);
+  const first = [own === null ? null : `${nameHtml(own)} · ${mapSearchLink(lang, own)}`, s.wholeDay ? esc(e.wholeDay) : null].filter((x): x is string => x !== null);
   return (
     `<section class="energypage energypage--fuel" id="energypage"${head}>` +
     (first.length === 0 ? "" : `<div class="pagefirst" id="page-first"><p class="energypage__first">${first.join(" · ")}</p></div><!--/page-first-->`) +

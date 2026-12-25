@@ -50,7 +50,8 @@ import { createHash, type Hash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { berlinDay, isDay, readMap as parseMap, writeMap, type LastmodMapV2 } from "../src/site/lastmod-map.js";
+import { berlinDayOf } from "../src/lib/dates.js";
+import { isDay, readMap as parseMap, writeMap, type LastmodMapV2 } from "../src/site/lastmod-map.js";
 import { LEGAL_TEXTS } from "../src/site/legal-texts.js";
 import { LIVE_LANGS, PAGES, type Lang, type PageId } from "../src/site/pages.js";
 import { codeUnitOrder } from "../src/lib/text-scan.js";
@@ -109,6 +110,14 @@ export const CHROME: readonly string[] = [
   // `api/trim.ts` (the fields the cache keeps of an answer), as each shapes what a page shows
   "src/api/cache.ts",
   "src/api/pending-operations.ts",
+  // the small shared helpers, which say no words of their own: named one by one, because a shared part that does (a
+  // credit line, a card's frame) is content
+  "src/shared/json.ts",
+  "src/shared/html.ts",
+  "src/shared/text.ts",
+  "src/shared/geo.ts",
+  "src/shared/attributes.ts",
+  "src/shared/answers.ts",
 ];
 
 export type Reader = (rel: string) => string | null;
@@ -410,7 +419,7 @@ export function freshProblems(text: string, hashes: Readonly<Record<string, stri
 }
 
 /** Today's Europe/Berlin day (#925): a cut at 00:30 Berlin is that Berlin day, not the UTC day before. */
-export const todayBerlin = (now: Date = new Date()): string => berlinDay(now);
+export const todayBerlin = (now: Date = new Date()): string => berlinDayOf(now);
 
 /** The newest commit day (`YYYY-MM-DD`) among a page's content files — the seed of a row the map has never held. */
 function gitDay(page: PageId | "place" | "motorway"): string | null {

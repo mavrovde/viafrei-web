@@ -33,6 +33,7 @@ import type { Lang } from "../site/pages.js";
 import { answerHtml } from "./answer-html.js";
 import { type AskEntry, type AskKey, type AskProjection, type AskSet } from "./ask.js";
 import { SETTINGS } from "./settings.js";
+import { isObj, num, objs } from "../shared/json.js";
 
 /** Which local answer answers which card's question. */
 export const PLACE_CARD_ASK: Readonly<Record<string, AskKey>> = { warnings: "weather", roads: "roadsNear", health: "poi", charging: "chargingNear", parking: "parking" };
@@ -75,9 +76,6 @@ export const WEATHER_LOOKAHEAD_H = 24;
 /** The pharmacy the health card's question asks for, by name, as the MCP's local ask does. */
 const PHARMACY_NAME = "Apotheke";
 
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const rowsOf = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
-const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 /** A name the sentence may carry (`parseAsk`'s rule): short text, no markup-ish character. */
 const name = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" && v.length <= 200 && !/[\u0000-\u001f<>]/u.test(v) ? v.trim() : null);
 const km = (m: number): number => Math.round(m / 100) / 10;
@@ -135,7 +133,7 @@ function entryOf(key: AskKey, tool: string, r: BlockRead, body: Body, families: 
 /** The warnings card: how many official DWD warnings are in force and the highest level; a kept (stale) read says nothing. */
 export function weatherAsk(r: BlockRead | null): AskEntry | null {
   if (r === null || r.stale || !isObj(r.data) || !Array.isArray(r.data["warnings"])) return null;
-  const warnings = rowsOf(r.data["warnings"]);
+  const warnings = objs(r.data["warnings"]);
   // the sentence is our summary of the DWD's warnings: the road-weather families are no source of it (data-steward C1)
   const families = r.meta.attribution.map((a) => a.family).filter((f) => registerIdOf(f) !== "dwd_road");
   // old warnings and none listed: no "none in force" is said of them
@@ -150,7 +148,7 @@ export function weatherAsk(r: BlockRead | null): AskEntry | null {
 /** How many situations a road read counts (`counts`: every one the filters keep, before the limit); null when it holds none. */
 function situations(r: BlockRead | null): number | null {
   if (r === null || r.stale || !isObj(r.data) || !Array.isArray(r.data["counts"])) return null;
-  return rowsOf(r.data["counts"]).reduce((sum, c) => sum + (num(c["situations"]) ?? 0), 0);
+  return objs(r.data["counts"]).reduce((sum, c) => sum + (num(c["situations"]) ?? 0), 0);
 }
 
 /** The roads card: the jams, closures and restrictions within the ring, each counted by the API's own kinds. */
@@ -166,7 +164,7 @@ export function roadsAsk(jams: BlockRead | null, closures: BlockRead | null, res
 /** The health card: the nearest pharmacy, with its street where the data gives one. */
 export function pharmacyAsk(r: BlockRead | null): AskEntry | null {
   if (r === null || !Array.isArray(r.data)) return null;
-  const p = rowsOf(r.data)[0];
+  const p = objs(r.data)[0];
   if (p === undefined) return entryOf("poi", "find_poi", r, { variant: "none", values: {}, names: {} }, null);
   const n = name(p["name"]);
   const m = num(p["distanceM"]);
@@ -195,7 +193,7 @@ function addressOf(s: Record<string, unknown>): string | null {
 /** The charging card: the nearest site that reports a fresh status, else the nearest one, with its address and power. */
 export function chargingAsk(r: BlockRead | null): AskEntry | null {
   if (r === null || !Array.isArray(r.data)) return null;
-  const sites = rowsOf(r.data);
+  const sites = objs(r.data);
   if (sites.length === 0) return entryOf("chargingNear", "find_charging_station", r, { variant: "none", values: {}, names: {} }, null);
   const live = sites.find((s) => liveStatus(s) !== null);
   const pick = live ?? sites[0];
@@ -226,10 +224,10 @@ const CAR_PARK_KINDS: ReadonlySet<string> = new Set(["garage", "car_park", "surf
  */
 export function parkingAsk(free: BlockRead | null, around: BlockRead | null): AskEntry | null {
   if (free === null || !Array.isArray(free.data)) return null;
-  const p = rowsOf(free.data).find((x) => x["termsRequired"] !== true && isObj(x["occupancy"]) && (num(x["occupancy"]["free"]) ?? 0) >= 1);
+  const p = objs(free.data).find((x) => x["termsRequired"] !== true && isObj(x["occupancy"]) && (num(x["occupancy"]["free"]) ?? 0) >= 1);
   if (p === undefined) {
     if (around === null || !Array.isArray(around.data)) return null;
-    const published = rowsOf(around.data).some((x) => typeof x["kind"] === "string" && CAR_PARK_KINDS.has(x["kind"]) && isObj(x["occupancy"]) && num(x["occupancy"]["free"]) !== null);
+    const published = objs(around.data).some((x) => typeof x["kind"] === "string" && CAR_PARK_KINDS.has(x["kind"]) && isObj(x["occupancy"]) && num(x["occupancy"]["free"]) !== null);
     return entryOf("parking", "find_parking", published ? around : free, { variant: published ? "none" : "unpublished", values: {}, names: {} }, null);
   }
   const occ = isObj(p["occupancy"]) ? p["occupancy"] : null;

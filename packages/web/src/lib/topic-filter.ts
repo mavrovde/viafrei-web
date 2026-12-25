@@ -19,7 +19,8 @@ import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { filterCopy } from "./motorway-filter.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
-import { allNone, esc as escHtml } from "@viafrei/design";
+import { allNone, esc } from "@viafrei/design";
+import { unescapeAttr } from "../shared/attributes.js";
 
 export const PLACE_CARD_IDS = ["stations", "fuel", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts", "speed"] as const;
 export type PlaceCardId = (typeof PLACE_CARD_IDS)[number];
@@ -83,7 +84,12 @@ export function topicsQuery(chosen: readonly PlaceCardId[] | null): string {
 /** One card of a fragment: its id, its heading as printed, and whether it needs attention now. */
 export type TopicCard = { readonly id: PlaceCardId; readonly title: string; readonly attention: boolean };
 
-const unescape = (s: string): string => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+/** What stands between the tags of our own markup: a "<" opens a tag up to its ">"; one that never closes takes the rest with it. */
+const betweenTags = (html: string): string =>
+  html
+    .split("<")
+    .map((part, i) => (i === 0 ? part : part.includes(">") ? part.slice(part.indexOf(">") + 1) : ""))
+    .join("");
 
 /** The cards of a place fragment, in its order, each with its own heading (the icon left out). */
 export function topicCardsOf(html: string): readonly TopicCard[] {
@@ -92,7 +98,7 @@ export function topicCardsOf(html: string): readonly TopicCard[] {
     const id = m[2] ?? "";
     if (!isId(id) || out.some((c) => c.id === id)) continue;
     const h = /<h3 class="pcard__title"[^>]*>([\s\S]*?)<\/h3>/.exec(m[3] ?? "");
-    const title = unescape((h?.[1] ?? "").replace(/<span class="pcard__icon"[^>]*>[\s\S]*?<\/span>/g, "").replace(/<[^>]+>/g, "")).trim();
+    const title = unescapeAttr(betweenTags((h?.[1] ?? "").replace(/<span class="pcard__icon"[^>]*>[\s\S]*?<\/span>/g, ""))).trim();
     out.push({ id, title: title === "" ? id : title, attention: / pcard--attention\b/.test(m[1] ?? "") });
   }
   return out;
@@ -105,7 +111,6 @@ export function applyTopics(html: string, chosen: readonly PlaceCardId[] | null)
   return html.replace(/<article class="pcard([^"]*)" id="pcard-([a-z]+)"/g, (all, _cls: string, id: string) => (keep.has(id) ? all : `${all} hidden`));
 }
 
-const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The copy of the bar: #983's words for "Alle", "Keine", "merken" (`filterCopy`), the topics' own for the rest. */
 function topicCopy(lang: Lang): Readonly<Record<"legend" | "apply" | "all" | "none" | "allLabel" | "noneLabel" | "save" | "saved" | "forget" | "nothing" | "shown" | "attention" | "ampel", string>> {
@@ -146,7 +151,7 @@ export function topicBarHtml(lang: Lang, cards: readonly TopicCard[], chosen: re
     .join("");
   const hidden = cards.filter((x) => x.attention && !on.has(x.id));
   // #1158: "Alle · Keine" is the one shared control (`@viafrei/design` `allNone`), its links the no-script targets
-  const allOpt = { text: escHtml(c.all), label: escHtml(c.allLabel), hook: "tpf__all", href: path } as const;
+  const allOpt = { text: esc(c.all), label: esc(c.allLabel), hook: "tpf__all", href: path } as const;
   const alerts = hidden
     .map((x) => `<a class="chip tpf__alert" href="${esc(`${path}${topicsQuery([...(chosen ?? []), x.id].filter((v, i, a) => a.indexOf(v) === i))}`)}" data-topic="${x.id}">${esc(c.attention.replace("{topic}", () => x.title))}</a>`)
     .join(" ");
@@ -158,7 +163,7 @@ export function topicBarHtml(lang: Lang, cards: readonly TopicCard[], chosen: re
     `<details class="fold tpf__fold"><summary class="fold__summary">${esc(c.legend)} (${String(cards.length)})</summary>` +
     `<div class="tpf__opts">${boxes}</div></details>` +
     `<input type="hidden" name="f" value="1">` +
-    `<p class="tpf__acts">${allNone({ all: allOpt, none: { text: escHtml(c.none), label: escHtml(c.noneLabel), hook: "tpf__none", href: `${path}?f=1` } })} ` +
+    `<p class="tpf__acts">${allNone({ all: allOpt, none: { text: esc(c.none), label: esc(c.noneLabel), hook: "tpf__none", href: `${path}?f=1` } })} ` +
     `<noscript><button type="submit" class="btn btn--sm tpf__apply">${esc(c.apply)}</button></noscript> <button type="button" class="btn btn--sm tpf__save" hidden>${esc(c.save)}</button> ` +
     `<span class="motorway__note tpf__kept" hidden>${esc(c.saved)} <button type="button" class="placebar__forget tpf__forget">${esc(c.forget)}</button></span></p>` +
     `</fieldset>` +

@@ -27,6 +27,7 @@ import type { Lang } from "../site/pages.js";
 import { bodyOf } from "./fragment-route.js";
 import { geoipCreditHtml } from "./geoip-credit.js";
 import { nearScript } from "./near-script.js";
+import { emptyAnswer } from "../shared/answers.js";
 
 export { STATION_NEAR_OPEN };
 
@@ -89,17 +90,16 @@ export function stationNearScript(lang: Lang): string {
   return nearScript({ lang, slot: STATION_NEAR_SLOT, route: STATION_NEAR_ROUTE, shape: STATION_NEAR_OPEN });
 }
 
-const empty = (status: number): Response => new Response(null, { status, headers: { ...STATION_NEAR_HEADERS } });
 
 /** POST `/fragment/station-near`: `{ at, lang }` — the stations nearest a remembered place or a device-rounded cell. */
 export async function stationNearRoute(req: Request, o: StationNearOptions): Promise<Response> {
-  if (req.method !== "POST") return empty(405);
+  if (req.method !== "POST") return emptyAnswer(405, STATION_NEAR_HEADERS);
   const b = await bodyOf(req);
-  if (b === null || typeof b["lang"] !== "string" || !isLang(b["lang"]) || typeof b["at"] !== "string") return empty(400);
+  if (b === null || typeof b["lang"] !== "string" || !isLang(b["lang"]) || typeof b["at"] !== "string") return emptyAnswer(400, STATION_NEAR_HEADERS);
   const at = nearKeyOf(b["at"]);
-  if (at === null) return empty(400);
+  if (at === null) return emptyAnswer(400, STATION_NEAR_HEADERS);
   const f = await nearOf(o, b["lang"], at);
-  if (f.kind === "missing") return empty(404);
-  if (f.kind !== "ok") return empty(502);
+  if (f.kind === "missing") return emptyAnswer(404, STATION_NEAR_HEADERS);
+  if (f.kind !== "ok") return emptyAnswer(502, STATION_NEAR_HEADERS);
   return new Response(f.html, { status: 200, headers: { "content-type": "text/html; charset=utf-8", ...STATION_NEAR_HEADERS, "x-robots-tag": "noindex, nofollow" } });
 }

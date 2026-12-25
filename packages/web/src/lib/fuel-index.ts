@@ -21,7 +21,7 @@
  * line instead and the board's fragment is never asked for; search engines and the answer agents keep it under
  * `noarchive` (C5).
  */
-import { esc } from "./answer-html.js";
+import { escQuoted } from "../shared/html.js";
 import { t } from "../i18n/index.js";
 import { placePath, POPULAR_PLACES, popularSlug } from "../site/places.js";
 import { pathFor, type Lang } from "../site/pages.js";
@@ -30,7 +30,7 @@ import { CORPUS_CRAWLERS, SEO_CRAWLERS, isAutomationAgent } from "../site/crawle
 /** `{place}` in a sentence, as the link the fuel script reads the place from (`a.place__page`). */
 function withPlace(lang: Lang, link: string): string {
   const MARK = "\u0000";
-  return t(lang, "fuelPage.hereHead", { place: MARK }).split(MARK).map((x) => esc(x)).join(link);
+  return t(lang, "fuelPage.hereHead", { place: MARK }).split(MARK).map((x) => escQuoted(x)).join(link);
 }
 
 /** The visitor's place on the fuel index: its name and its page's slug. */
@@ -40,14 +40,14 @@ type FuelHere = { readonly label: string; readonly slug: string };
 export function fuelHereHtml(lang: Lang, here: FuelHere | null): string {
   const head = `<h2 class="fuel-here__h" id="fuel-here-h">`;
   if (here === null)
-    return `<section class="fuel-here" id="fuel-here" aria-labelledby="fuel-here-h">${head}${esc(t(lang, "fuelPage.hereHeadNone"))}</h2><p class="fuel-here__none">${esc(t(lang, "fuelPage.hereNone"))}</p></section>`;
-  const link = `<a class="place__page" href="${esc(placePath(lang, here.slug))}"><span translate="no">${esc(here.label)}</span></a>`;
+    return `<section class="fuel-here" id="fuel-here" aria-labelledby="fuel-here-h">${head}${escQuoted(t(lang, "fuelPage.hereHeadNone"))}</h2><p class="fuel-here__none">${escQuoted(t(lang, "fuelPage.hereNone"))}</p></section>`;
+  const link = `<a class="place__page" href="${escQuoted(placePath(lang, here.slug))}"><span translate="no">${escQuoted(here.label)}</span></a>`;
   return (
     `<section class="fuel-here place" id="fuel-here" aria-labelledby="fuel-here-h">${head}${withPlace(lang, link)}</h2>` +
     `<div class="pcard__fuelslot">` +
-    `<p class="pcard__note pcard__fueljs">${esc(t(lang, "fuelPage.hereNoScript"))}</p>` +
-    `<p class="pcard__note pcard__fuelloading" hidden>${esc(t(lang, "fuelPage.hereLoading"))}</p>` +
-    `<p class="pcard__note pcard__fuelfailed" hidden>${esc(t(lang, "fuelPage.hereFailed"))}</p>` +
+    `<p class="pcard__note pcard__fueljs">${escQuoted(t(lang, "fuelPage.hereNoScript"))}</p>` +
+    `<p class="pcard__note pcard__fuelloading" hidden>${escQuoted(t(lang, "fuelPage.hereLoading"))}</p>` +
+    `<p class="pcard__note pcard__fuelfailed" hidden>${escQuoted(t(lang, "fuelPage.hereFailed"))}</p>` +
     `<div class="pcard__fuelout" aria-live="polite"></div>` +
     `</div></section>`
   );
@@ -55,8 +55,8 @@ export function fuelHereHtml(lang: Lang, here: FuelHere | null): string {
 
 /** The cities: the big cities' place pages, each with its own person-gated prices; no figure here. */
 export function fuelCitiesHtml(lang: Lang): string {
-  const items = POPULAR_PLACES.map((p) => `<li><a href="${esc(placePath(lang, popularSlug(p)))}"><span translate="no">${esc(p.name)}</span></a></li>`).join("");
-  return `<section class="fuel-cities" id="fuel-cities" aria-labelledby="fuel-cities-h"><h2 class="fuel-cities__h" id="fuel-cities-h">${esc(t(lang, "fuelPage.cities"))}</h2><p class="fuel-cities__lead">${esc(t(lang, "fuelPage.citiesLead"))}</p><ul class="fuel-cities__list">${items}</ul></section>`;
+  const items = POPULAR_PLACES.map((p) => `<li><a href="${escQuoted(placePath(lang, popularSlug(p)))}"><span translate="no">${escQuoted(p.name)}</span></a></li>`).join("");
+  return `<section class="fuel-cities" id="fuel-cities" aria-labelledby="fuel-cities-h"><h2 class="fuel-cities__h" id="fuel-cities-h">${escQuoted(t(lang, "fuelPage.cities"))}</h2><p class="fuel-cities__lead">${escQuoted(t(lang, "fuelPage.citiesLead"))}</p><ul class="fuel-cities__list">${items}</ul></section>`;
 }
 
 /**
@@ -79,13 +79,13 @@ export const isBoard = (html: string | null): html is string => html !== null &&
  * page does not show (review N5). `board` is the digest's fragment (the error tile included), null when withheld.
  */
 export function fuelBoardSectionHtml(lang: Lang, board: string | null): string {
-  const lead = isBoard(board) ? `<p class="lead">${esc(t(lang, "fuelPage.lead"))}</p>` : `<p class="lead fuel-page__unavailable">${esc(t(lang, "fuelPage.unavailable"))}</p>`;
+  const lead = isBoard(board) ? `<p class="lead">${escQuoted(t(lang, "fuelPage.lead"))}</p>` : `<p class="lead fuel-page__unavailable">${escQuoted(t(lang, "fuelPage.unavailable"))}</p>`;
   return (
     `<section class="block" id="board" aria-labelledby="board-h"><div class="wrap">` +
-    `<h2 id="board-h" class="fuel-page__h">${esc(t(lang, "fuelPage.boardHead"))}</h2>` +
+    `<h2 id="board-h" class="fuel-page__h">${escQuoted(t(lang, "fuelPage.boardHead"))}</h2>` +
     lead +
     `<div class="fuel-page">${board ?? ""}</div>` +
-    `<p class="fuel-all"><a href="${esc(pathFor("start", lang))}">${esc(t(lang, "fuelPage.back"))}</a></p>` +
+    `<p class="fuel-all"><a href="${escQuoted(pathFor("start", lang))}">${escQuoted(t(lang, "fuelPage.back"))}</a></p>` +
     `</div></section>`
   );
 }
