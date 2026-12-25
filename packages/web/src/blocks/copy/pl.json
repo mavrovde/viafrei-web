@@ -1566,6 +1566,7 @@
     "badgeAttention": "Uwaga",
     "city": {
       "readOn": "listę odczytano {t}",
+      "stated": "data wydawcy: {t}",
       "traffic": {
         "title": "Stan ruchu w pobliżu",
         "head": "Zmierzony stan ruchu w promieniu {km} km",

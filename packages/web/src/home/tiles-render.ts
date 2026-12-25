@@ -773,7 +773,7 @@ function cityJamRow(c: RenderContext, j: NowJam): ReportRow | null {
     const heading = way?.to ?? "";
     if (way?.both === true) where = s(BLOCKS_COPY[lang].entries.dir.both);
     else if (heading !== "") where = fill(lang, "jams.towards", { x: nameHtml(heading) });
-    const t: ForeignText = { original: j.where, translation: translationOf(j.textTranslation) };
+    const t: ForeignText = { original: j.text ?? j.where, translation: translationOf(j.textTranslation) };
     const words = j.origin === "police" ? foreignHtml(lang, t) : null;
     if (words !== null) {
       // the whole message, its direction in it

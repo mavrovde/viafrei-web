@@ -289,7 +289,12 @@ describe("the disabled-badge bays: today's block of the city parking card", () =
     expect(done).toContain('href="/de/place/koeln#pcard-parking"');
     expect(done).not.toContain("Opus-MT");
     expect(all(said({}), ".pcard__live q").map((q) => [q.attrs["lang"], text(q)])).toEqual([["de", "Mo-Fr 8-18 Uhr"]]);
-    expect(said({ reservedWhen: "<b>Mo-Fr</b>" })).toContain("&lt;b&gt;Mo-Fr");
+    const own = { reservedWhen: "<b>Mo-Fr</b>" };
+    const german = cardIn(pageOf({ parking: read("listParkingOptions", []), bays: bays([bay({ sensor: false, spaces: 2, ...own })], { staticSites: 1, staticSpaces: 2 }) }), "parking");
+    for (const html of [said(own), german]) {
+      expect(html).toContain("&lt;b&gt;Mo-Fr&lt;/b&gt;");
+      expect(all(html, ".pcard__live b")).toEqual([]);
+    }
     expect(said({})).not.toContain(BLOCKS_COPY.en.entries.translatedNote);
   });
 
