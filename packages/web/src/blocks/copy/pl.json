@@ -1571,6 +1571,7 @@
     },
     "badgeAttention": "Uwaga",
     "city": {
+      "readOn": "odczytano {t}",
       "traffic": {
         "title": "Stan ruchu w pobliżu",
         "head": "Zmierzony stan ruchu w promieniu {km} km",

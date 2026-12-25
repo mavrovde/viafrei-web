@@ -1524,6 +1524,7 @@
     },
     "badgeAttention": "Uzmanību",
     "city": {
+      "readOn": "nolasīts {t}",
       "traffic": {
         "title": "Satiksmes stāvoklis tuvumā",
         "head": "Izmērītais satiksmes stāvoklis {km} km rādiusā",

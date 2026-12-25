@@ -250,7 +250,7 @@ describe("the road context (#307)", () => {
     expect(winter).toContain("Brückenweg (Priorität 2)");
     // the streets by name, each once
     expect(winter).toContain("5 Straßen mit Winterdienst im Umkreis von 500 m");
-    expect(winter).toContain("Stand 06:00");
+    expect(winter).toContain("Gelesen am 23. Dezember 2026");
     const detour = said(html, "pcard-context-detour");
     expect(detour).toContain("Ortsdurchfahrt Musterdorf (für Pkw und Lkw; 9,1 km länger; etwa 9 min mehr; Durchfahrtshöhe 3,8 m; 1. Dezember 2026 – 31. Januar 2027)");
     expect(detour).toContain(BLOCKS_COPY.de.place.city.context.planned);
@@ -281,7 +281,7 @@ describe("the road context (#307)", () => {
     expect(cameras).toContain("9 Verkehrskameras im Umkreis von 2 km");
     expect(cameras).toContain("Kamera Musterplatz 1");
     expect(cameras).toContain("Quelle city_cameras");
-    expect(cameras).toContain("Stand 07:00");
+    expect(cameras).toContain("Gelesen am 23. Dezember 2026");
   });
   it("a loading bay: its street and the publisher's rule on every page, two bays of one street both, the API's translation after the original", async () => {
     const a = hamburgContext();

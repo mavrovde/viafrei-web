@@ -1478,6 +1478,7 @@
     },
     "badgeAttention": "Atención",
     "city": {
+      "readOn": "leído el {t}",
       "traffic": {
         "title": "Estado del tráfico cercano",
         "head": "Estado del tráfico medido en un radio de {km} km",

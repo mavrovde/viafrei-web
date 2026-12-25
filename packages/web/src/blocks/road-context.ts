@@ -15,7 +15,7 @@ import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, type BlockRead } from "./common.js";
-import { ageHtml, blockHtml, capital, credits, dayOf, failedBlock, headHtml, isObj, nameHtml, noteHtml, num, objs, quoteHtml, radiusText, rowsHtml, str, whereHtml, wordOf, type Obj } from "./context-block.js";
+import { blockHtml, capital, credits, dayOf, failedBlock, headHtml, isObj, listDateHtml, nameHtml, noteHtml, num, objs, quoteHtml, radiusText, readHtml, rowsHtml, statedDay, str, whereHtml, wordOf, type Obj } from "./context-block.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { translatedNoteHtml, type MessageTranslation } from "./entry.js";
 import { detailTranslationOf } from "./motorway-along.js";
@@ -157,7 +157,7 @@ const familiesOf = (rows: readonly Obj[]): ReadonlySet<string> => new Set(rows.m
 function otherRow(lang: Lang, x: Obj, sections: number): string {
   const said = [str(x["name"]), str(x["ref"])].filter((t, i, all): t is string => t !== null && (i === 0 || all[0]?.includes(t) !== true)).join(" ");
   // the day of the source's file, where the source states it: we saw the row today, the data may be years old
-  const day = dayOf(lang, isObj(x["facts"]) ? x["facts"]["data_of"] : null);
+  const day = dayOf(lang, statedDay(x));
   const own = str(x["detail"]);
   const dated = day !== null && own !== null && /^Stand \d{2}\.\d{2}\.\d{4}$/u.test(own);
   const detail = own === null || dated ? "" : lang === "de" ? esc(own) : saidHtml(lang, "", x);
@@ -194,7 +194,7 @@ function otherKindHtml(lang: Lang, r: BlockRead, k: Obj, rows: readonly Obj[], n
   const total = num(k["total"]);
   const radiusM = num(k["radiusM"]);
   const text = total === null || radiusM === null ? called : esc(fill(w.otherKind, { kind: "\u0000", n: figure(lang, total), d: radiusText(lang, radiusM) })).replace("\u0000", () => called);
-  const body = `<p class="pcard__subhead" id="${esc(id)}">${text}</p>` + rowsHtml(lang, (kind !== null && IN_SECTIONS.has(kind) ? eachOnce(rows) : rows.map((x) => ({ x, n: 1 }))).map(({ x, n }) => otherRow(lang, x, n)), id) + translatedNote(lang, rows) + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
+  const body = `<p class="pcard__subhead" id="${esc(id)}">${text}</p>` + rowsHtml(lang, (kind !== null && IN_SECTIONS.has(kind) ? eachOnce(rows) : rows.map((x) => ({ x, n: 1 }))).map(({ x, n }) => otherRow(lang, x, n)), id) + translatedNote(lang, rows) + readHtml(lang, rows.map((x) => x["publishedSeenAt"]));
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 
@@ -208,7 +208,7 @@ function kindHtml(lang: Lang, r: BlockRead, k: Obj, now: Date): string {
   const own = kind as Kind;
   const id = `pcard-context-${own}`;
   const translated = own === "loading_zone" || own === "pedestrian_zone_access" ? translatedNote(lang, rows) : "";
-  const body = headHtml(id, headText(lang, wordsOf(lang).near[own], title, k)) + rowsHtml(lang, rows.map((x) => itemRow(lang, own, x, now)), id) + translated + kindNotes(lang, own, k).map(noteHtml).join("") + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
+  const body = headHtml(id, headText(lang, wordsOf(lang).near[own], title, k)) + rowsHtml(lang, rows.map((x) => itemRow(lang, own, x, now)), id) + translated + kindNotes(lang, own, k).map(noteHtml).join("") + listDateHtml(lang, rows);
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 
@@ -218,7 +218,7 @@ function camerasHtml(lang: Lang, r: BlockRead, cameras: Obj, now: Date): string 
   if (rows.length === 0) return "";
   const id = "pcard-context-cameras";
   const items = rows.map((x) => `<li>${nameHtml(str(x["label"]) ?? str(x["id"]) ?? "")}${whereHtml(lang, x)}</li>`);
-  const body = headHtml(id, headText(lang, wordsOf(lang).near.cameras, wordsOf(lang).cameras, cameras)) + rowsHtml(lang, items, id) + ageHtml(lang, rows.map((x) => x["publishedSeenAt"]), now);
+  const body = headHtml(id, headText(lang, wordsOf(lang).near.cameras, wordsOf(lang).cameras, cameras)) + rowsHtml(lang, items, id) + listDateHtml(lang, rows);
   return blockHtml(lang, r, now, body, familiesOf(rows));
 }
 

@@ -23,7 +23,7 @@ import { exitSlug } from "../site/slug.js";
 import { typedJunction } from "./junction-name.js";
 import { atOf, berlinWhen, contextOf, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { familiesOfSituation, whatLine, whereHtml, type Situation } from "./entry.js";
+import { familiesOfSituation, titleHtml, whatLine, whereHtml, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { clipPolyline, contextSources, frameNum, pointBox, renderContext, safe, type MapContext, type Pt, type Rect, type ShieldLink } from "./map-context.js";
 import { distanceText } from "./place-fuel.js";
@@ -617,7 +617,11 @@ function itemHtml(lang: Lang, a: Around, i: AroundItem, n: number): string {
     head = `<strong>${esc(whatLine(lang, s))}</strong>${w === "" ? "" : ` · ${w}`}${delay}${m === "" ? "" : ` · ${m}`}`;
   } else if (i.kind === "dwd") head = `<strong>${safe(c.kinds.dwd)}</strong>${i.name === null || i.name.trim() === "" ? "" : ` · ${eventHtml(lang, i.name.trim())}`}${map()}`;
   else if (i.kind in c.kinds) head = `<strong>${safe((c.kinds as Readonly<Record<string, string>>)[i.kind] ?? "")}</strong>${own(i.kind === "parking" || i.kind === "service" ? facilityName(lang, i.name) : i.name)}${map()}`;
-  else head = `<strong>${safe(i.kind === "message" ? BLOCKS_COPY[lang].entries.kinds.other : COPY[lang].map.junction)}</strong>${own(i.name)}${map()}`;
+  else if (i.kind === "message") {
+    // the publisher's German title, in the page's words where it only names a road and its direction
+    const title = titleHtml(lang, i.name);
+    head = `<strong>${safe(BLOCKS_COPY[lang].entries.kinds.other)}</strong>${title === "" ? "" : ` · ${title}`}${map()}`;
+  } else head = `<strong>${safe(COPY[lang].map.junction)}</strong>${own(i.name)}${map()}`;
   let jam = "";
   const x = i.jam;
   if (x !== null && x.where !== null) {

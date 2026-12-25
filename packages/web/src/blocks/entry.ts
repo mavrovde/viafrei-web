@@ -18,6 +18,7 @@ import { dateTimeFormat, relativeTimeFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { ROUTE_WORDS } from "../site/slug.js";
+import { destinationOf, TOWARD } from "../home/report-text.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 
 /** The released RoadSituation's fields the entry reads, `state` and `town` among them. */
@@ -175,10 +176,27 @@ export function whereHtml(lang: Lang, s: Situation, junctionHref: EntryInput["ju
   return [head, placeHtml(lang, s), town, land].filter((x) => x !== "").join(" · ");
 }
 
+/**
+ * A message's German title as a line of the page: whole on the German page. On every other the part before the German
+ * word for the direction ("A1 Saarbrücken") and the destination in the page's words; a title that is no such place is
+ * German prose and is not printed ("").
+ */
+export function titleHtml(lang: Lang, title: string | null): string {
+  const t = (title ?? "").trim();
+  if (lang === "de" || t === "") return t === "" ? "" : name(t);
+  const parts = t.split(TOWARD);
+  const [from, to] = parts;
+  if (parts.length !== 2 || from === undefined || to === undefined || GERMAN_PROSE.test(from) || GERMAN_PROSE.test(to)) return "";
+  return [from === "" ? "" : name(from), fillHtml(BLOCKS_COPY[lang].entries.dir.toward, { to: name(to) })].filter((x) => x !== "").join(" · ");
+}
+/** The marks and words of a German sentence, which no name of a place holds. */
+const GERMAN_PROSE = /[,;:]|(?<![\p{L}\p{N}])(?:zwischen|und|nach|von|bis|bei|aus|in|auf|km|beide[nr]?|gesperrt|Stau|Sperrung|Baustelle|Unfall)(?![\p{L}\p{N}])/iu;
+
 /** Line 2: which direction; the destination is the publisher's place name, marked as a name. */
 export function directionHtml(lang: Lang, s: Situation): string {
   const c = BLOCKS_COPY[lang].entries.dir;
-  if (s.directionText !== null && s.directionText.trim() !== "") return fillHtml(c.toward, { to: name(s.directionText.trim()) });
+  const to = destinationOf(s.directionText);
+  if (to !== null) return fillHtml(c.toward, { to: name(to) });
   return esc(s.direction === "both" ? c.both : c.unknown);
 }
 

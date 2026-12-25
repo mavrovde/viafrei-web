@@ -1477,6 +1477,7 @@
     },
     "badgeAttention": "Attention",
     "city": {
+      "readOn": "read on {t}",
       "traffic": {
         "title": "Traffic state nearby",
         "head": "Measured traffic state within {km} km",

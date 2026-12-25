@@ -9,9 +9,9 @@
 import { esc } from "@viafrei/design";
 import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
-import { calendarDay, TAGS } from "../lib/dates.js";
+import { calendarDay, publicationText, TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
-import { berlinWhen, instant, staleHtml, type BlockRead } from "./common.js";
+import { berlinDayOf, berlinWhen, instant, staleHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { mapPart } from "./map-app.js";
 import { creditsFor } from "./motorway-layers.js";
@@ -60,12 +60,36 @@ export function radiusText(lang: Lang, metres: number): string {
 /** The Berlin clock of an instant. */
 export const clockOf = (lang: Lang, d: Date): string => dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(d);
 /** A day an answer states (`YYYY-MM-DD`) in the page's words; null when it states none. */
-export const dayOf = (lang: Lang, v: unknown): string | null => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(v) && instant(v) !== null ? calendarDay(v, lang) : null);
+export const dayOf = (lang: Lang, v: unknown): string | null => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(v) ? publicationText(v, lang) : null);
 
 /** The age of what a block shows: "as of" its oldest instant, so no row is older than the line says; "" when none is stated. */
 export function ageHtml(lang: Lang, instants: readonly unknown[], now: Date): string {
   const at = instants.flatMap((v) => instant(v)?.getTime() ?? []);
   return at.length === 0 ? "" : noteHtml(fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: berlinWhen(lang, new Date(Math.min(...at)), now) }));
+}
+
+/**
+ * The day WE last read the rows, in words that say so ("Gelesen am 24. Dezember 2026"): the oldest, so no row was read
+ * earlier than the line says. For an instant the API gives of our read and not of the publisher's: `publishedSeenAt` moves
+ * at every read of an unchanged list, however old the list is. "" when none is stated.
+ */
+export function readHtml(lang: Lang, instants: readonly unknown[]): string {
+  const at = instants.flatMap((v) => instant(v)?.getTime() ?? []);
+  return at.length === 0 ? "" : noteHtml(capital(lang, fill(BLOCKS_COPY[lang].place.city.readOn, { t: calendarDay(berlinDayOf(new Date(Math.min(...at))), lang) })));
+}
+
+/** The publisher's own day of an entry (`facts.data_of`, `YYYY-MM-DD`), or null where it states none. */
+export const statedDay = (x: Obj): string | null => {
+  const day = isObj(x["facts"]) ? str(x["facts"]["data_of"]) : null;
+  return dayOf("de", day) === null ? null : day;
+};
+
+/** The date of a list, and which date it is: the publisher's ("Stand", the oldest) where every row states it, else the day we read it. */
+export function listDateHtml(lang: Lang, rows: readonly Obj[]): string {
+  const days = rows.flatMap((x) => statedDay(x) ?? []);
+  if (days.length === 0 || days.length < rows.length) return readHtml(lang, rows.map((x) => x["publishedSeenAt"]));
+  const oldest = days.reduce((a, b) => (a < b ? a : b));
+  return noteHtml(capital(lang, fill(BLOCKS_COPY[lang].place.city.traffic.asOf, { t: calendarDay(oldest, lang) })));
 }
 
 /**

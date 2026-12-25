@@ -19,6 +19,7 @@ import { sourceCredit } from "../site/source-list.js";
 import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
+import { destinationOf } from "../home/report-text.js";
 import { connectNoteLineHtml, endpointChipHtml } from "../lib/connect-note.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
@@ -28,7 +29,7 @@ import { entryLinkHtml, withEntryLink } from "../site/source-entry.js";
 import { exitSlug } from "../site/slug.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { directionHtml, familiesOfSituation, ownHeadline, phaseOf, publishedHeadline, whereHtml, type Situation } from "./entry.js";
+import { directionHtml, familiesOfSituation, ownHeadline, phaseOf, publishedHeadline, titleHtml, whereHtml, type Situation } from "./entry.js";
 import { frameOf } from "./state-map.js";
 import { pathsOf } from "./live-map.js";
 import { alteredLineOf, creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
@@ -699,12 +700,14 @@ export function askExamples(lang: Lang, i: AskInput, now: Date): readonly QA[] {
   return out.slice(0, ASK_EXAMPLES);
 }
 
-/** Where a report is, as an example says it: its stretch, else its publisher's headline, else ViaFrei's own or the kind's word. */
+/** Where a report is, as an example says it: its stretch, else its publisher's headline (`titleHtml`), else ViaFrei's own or the kind's word. */
 function exampleWhere(lang: Lang, s: Situation, kind: string): string {
   const w = whereHtml(lang, s);
   if (w !== "") return w;
-  const title = publishedHeadline(s);
-  return title === "" ? esc(ownHeadline(lang, s) ?? kind) : nameHtml(title);
+  // a publisher's headline is German: another page takes only a place from it, else the direction, else the kind's word
+  const title = titleHtml(lang, publishedHeadline(s));
+  if (title !== "") return title;
+  return lang !== "de" && destinationOf(s.directionText) !== null ? directionHtml(lang, s) : esc(ownHeadline(lang, s) ?? kind);
 }
 
 /** The jams and the closures, over a fresh read. */

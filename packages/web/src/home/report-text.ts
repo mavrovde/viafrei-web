@@ -68,6 +68,14 @@ export function noteOf(text: string): { readonly junction: Junction; readonly fr
   return { junction: { kind: coded ? junctionKind(code) : null, name }, from: way === "aus" ? other : null, to: way === "in" ? other : null };
 }
 
+/** The German word between a road's start and its destination ("Saarbrücken Richtung Trier"), which a page says in its own language. */
+export const TOWARD = /(?:^|\s)(?:Fahrtr|R)ichtung\s+/u;
+/** The destination a publisher's direction names, without its German word: "Trier" of "Saarbrücken Richtung Trier"; null for none. */
+export function destinationOf(direction: string | null | undefined): string | null {
+  const to = (direction ?? "").trim().split(TOWARD).at(-1) ?? "";
+  return to === "" ? null : to;
+}
+
 /** The text cut at each dash with white space on both sides, that white space dropped; read once. */
 export function splitAtSpacedDashes(text: string): string[] {
   const parts: string[] = [];
