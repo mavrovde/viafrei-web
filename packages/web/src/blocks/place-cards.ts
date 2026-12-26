@@ -23,7 +23,6 @@
  * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
  */
 import { creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
-import { nearbyStrategies, NO_STRATEGIES, strategiesHtml, strategyFamilies } from "./motorway-strategies.js";
 import { amenitiesHtml, amenityChipsHtml } from "./parking-amenities.js";
 import { isKvbUnit, kvbUnitLabel } from "../lib/kvb-units.js";
 import { standOf } from "../home/germany-now.js";
@@ -31,12 +30,10 @@ import { alwaysShownText, esc, foldWhole, jumpLinks, PAGE_HEAD_COPY, pageLinesHt
 import { whenOfRow } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
 import type { ApiCache } from "../api/cache.js";
-import { pathFor, type Lang } from "../site/pages.js";
-import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
-import { exitSlug } from "../site/slug.js";
+import { type Lang } from "../site/pages.js";
 import { placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, instant, shownOccupancy, sourceNameOf, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, sourcesFoot, staleHtml, lampOn, oldLampsOf, type BlockRead, readAt } from "./common.js";
+import { atOf, instant, shownOccupancy, sourceNameOf, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, sourcesFoot, staleHtml, oldLampsOf, type BlockRead, readAt } from "./common.js";
 import { creditLines, withoutUnowned } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, closedOnce, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
@@ -66,7 +63,7 @@ import { stopAlertsHtml } from "./place-alerts.js";
 import { showsOriginal } from "../i18n/original.js";
 import { foreignHtml, foreignNotes, translationOf, type ForeignText } from "../shared/translation.js";
 import { cardList, cardWords, failedView, lead, list, note, placeCard, watchWords, type CardContext, type CardView } from "../features/place/card.js";
-import { isAutobahnCardRow, isShut, roadAnchorsOf, roadItems, roadMarks, roadNotesHtml, roadRowsOf } from "../features/place/road-rows.js";
+import { isAutobahnCardRow, roadAnchorsOf, roadRowsOf } from "../features/place/road-rows.js";
 import { RINGS, rowMarks, withinRing } from "../features/place/rows.js";
 import { warningsCount, warningsOf } from "../features/place/warnings.js";
 import { arr, isObj, num, str } from "../shared/json.js";
@@ -74,7 +71,7 @@ import { fillHtml, nameHtml } from "../shared/html.js";
 import { metresBetween } from "../shared/geo.js";
 import { BAY_RADIUS_M, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, PR_FAMILIES } from "../features/place/rules.js";
 import { type Point, pointAt } from "../features/place/cells.js";
-import { ageOf, footLines, footOf, isLamp, type Lamp, LAMP_WORD, lampHtml, locationMap, ring } from "../features/place/parts.js";
+import { ageOf, footLines, footOf, isLamp, type Lamp, LAMP_WORD, locationMap, ring } from "../features/place/parts.js";
 
 /** The main app's rings, metres: a card's rows are those inside the ring its nearest row falls in. */
 const PLACE_RINGS = RINGS;
@@ -784,73 +781,6 @@ function baysHtml(lang: Lang, r: BlockRead | null, now: Date, page: string | nul
   );
 }
 
-/**
- * The motorways near the point, nearest first, each at its nearest junction (Release B's `motorways`, the three
- * nearest with their lamp; else `listNearby`'s junctions), the junction a link to the motorway's page centred on it
- * (prod 0.11.7, #1000), and under
- * them Autobahn GmbH's rows near the place, moved here from the roads card (prod 0.11.7, #715), credited beside the
- * junctions' lines by the road read's own.
- */
-function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockRead | null = null, page: string | null = null, fold = false): CardView {
-  const c = BLOCKS_COPY[lang].place;
-  const near = roads === null ? [] : (roadRowsOf(roads)?.motorways ?? []);
-  const nearBlock = roads === null || near.length === 0 ? "" : `<div class="pcard__near"><p class="pcard__subhead">${esc(c.motorways.near)}</p>${list(roadItems(lang, roads, near, page), "near")}</div>`;
-  const nearHtml = nearBlock + roadNotesHtml(lang, near);
-  const nearFoot = roads === null || near.length === 0 ? "" : footLines(lang, roads, near.map((x) => x.s), false);
-  const urgent = near.some((x) => isShut(x.s, now));
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["junctions"])) return failedView(lang);
-  // `centred`: the junction is the location code list's (Release B's motorways), whose exits the motorway pages are;
-  // a junction of the nearby answer's own list is named, not linked
-  const nearest = new Map<string, { readonly name: string; readonly no: string | null; readonly distanceM: number; readonly centred: boolean; readonly location: unknown }>();
-  const rowsOfMw = Array.isArray(r.data["motorways"]) ? r.data["motorways"].filter(isObj) : null;
-  // Release B answers the nearest motorways themselves, each at its nearest junction; an answer without them is
-  // judged from the junctions it lists
-  for (const m of rowsOfMw ?? []) {
-    const road = str(m["road"]);
-    const j = isObj(m["junction"]) ? m["junction"] : null;
-    const name = j === null ? null : str(j["name"]);
-    const dist = j === null ? null : num(j["distanceM"]);
-    if (road !== null && name !== null && dist !== null && /^A\d{1,3}$/u.test(road) && !nearest.has(road)) nearest.set(road, { name, no: j === null ? null : str(j["number"]), distanceM: dist, centred: true, location: j === null ? null : j["location"] });
-  }
-  if (nearest.size === 0) for (const j of r.data["junctions"].filter(isObj)) {
-    const road = str(j["road"]);
-    const name = str(j["name"]);
-    const dist = num(j["distanceM"]);
-    if (road === null || name === null || dist === null || !/^A\d{1,3}$/u.test(road)) continue;
-    const had = nearest.get(road);
-    if (had === undefined || dist < had.distanceM) nearest.set(road, { name, no: str(j["number"]), distanceM: dist, centred: false, location: j["location"] });
-  }
-  const d = ring(lang, PLACE_RINGS_M.nearby);
-  // each row's lamp as 0.11.7's dot, the road's own (its catalogue row, `motorways[].motorway.lamp`): the contract
-  // states no junction-local lamp (0.11.7 judged one; a Release B row, dropped for its cost per bundle); grey when the
-  // answer states none; none from an answer that carries no `motorways` (a read that did not ask them)
-  const lampOf = (road: string): string => {
-    if (rowsOfMw === null) return "";
-    const row = rowsOfMw.find((m) => m["road"] === road);
-    const l = row !== undefined && isObj(row["motorway"]) ? row["motorway"]["lamp"] : null;
-    return ` · ${lampHtml(lang, lampOn(r, isLamp(l) ? l : null))}`;
-  };
-  // the operator's switched strategies on the motorways listed (`motorways[].plans`), each line naming its motorway; an
-  // old answer states none as in force
-  const switched = r.stale ? NO_STRATEGIES : nearbyStrategies(rowsOfMw, now);
-  const strategies = strategiesHtml(lang, switched, r, now, true);
-  const strategyBlock = strategies === "" ? "" : `<div class="pcard__near">${strategies}</div>`;
-  const strategyRows = [...strategyFamilies(switched)].map((sourceFamily) => ({ sourceFamily }));
-  const foot = (rows: readonly unknown[]): string => sourcesFoot(lang, footLines(lang, r, [...rows, ...strategyRows]) + nearFoot);
-  if (nearest.size === 0) return { state: "none", body: lead(fill(c.none, { d, list: c.title.motorways })) + nearHtml + staleHtml(lang, r, now), credits: foot(r.data["junctions"]), attention: urgent };
-  const items = [...nearest.entries()]
-    .sort((a, b) => a[1].distanceM - b[1].distanceM)
-    .map(([road, j]) => {
-      const exit = j.centred ? `<a href="${esc(motorwayExitPath(lang, road, exitSlug({ no: j.no, name: j.name })))}">${nameHtml(j.name)}</a>` : nameHtml(j.name);
-      return `<li><a class="shield" href="${esc(motorwayPath(lang, road))}" translate="no">${esc(road)}</a> · ${exit} · ${esc(distanceText(lang, j.distanceM))}${locationMap(lang, j.location)}${lampOf(road)}</li>`;
-    });
-  // prod 0.11.7's links line: all reports on the nearest motorway, then the index of every motorway
-  const first = [...nearest.entries()].sort((a, b) => a[1].distanceM - b[1].distanceM)[0]?.[0];
-  const index = `<a href="${esc(pathFor("motorways", lang))}">${esc(c.motorways.indexLink)}</a>`;
-  const links = `<p class="pcard__links">${first === undefined ? "" : `<a href="${esc(motorwayPath(lang, first))}">${esc(fill(c.motorways.pageLink, { road: first }))}</a> · `}${index}</p>`;
-  return { state: "rows", body: lead(fill(c.motorways.lead, { d })) + cardList(items, fold) + nearHtml + strategyBlock + staleHtml(lang, r, now) + links, credits: foot(r.data["junctions"]), attention: urgent };
-}
-
 // ---------------------------------------------------------------- the low-emission zone
 
 /** A register key standing in for a zone's name ("DE_NW_23"): never shown as a name. */
@@ -1080,14 +1010,4 @@ export const LORRY = placeCard({
   fresh: ({ lorry }, c) => ageOf(lorry, c),
   ringM: PLACE_RINGS_M.lorry,
   map: { rank: 4, marks: ({ lorry }, c) => parkingMarks("lorry", lorry, null, c) },
-});
-export const MOTORWAYS = placeCard({
-  ...cardWords("motorways"),
-  ...watchWords("motorways"),
-  icon: "🛣",
-  refresh: "roads",
-  asks: ["nearby", "roads"],
-  view: ({ nearby, roads }, c) => motorwaysCard(c.lang, nearby, c.now, roads, c.slug, c.fold),
-  fresh: ({ nearby }, c) => ageOf(nearby, c),
-  map: { rank: 2, marks: ({ roads, at }, c) => roadMarks("motorways", roadRowsOf(roads, at ?? null)?.motorways ?? [], roads, c) },
 });
