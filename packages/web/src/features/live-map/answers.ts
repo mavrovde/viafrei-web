@@ -4,6 +4,7 @@ import type { ApiCache } from "../../api/cache.js";
 import { readBlock } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { isLang } from "../../i18n/index.js";
+import { logLine } from "../../lib/log.js";
 import { emptyAnswer } from "../../shared/answers.js";
 import type { Lang } from "../../site/pages.js";
 import { saLayerOf } from "./delays.js";
@@ -24,6 +25,12 @@ const SVG = "image/svg+xml; charset=utf-8";
 const REVALIDATE = "no-cache";
 /** A read that did not answer in time and that the script asks again. */
 const askAgain = (): Response => emptyAnswer(503, { "retry-after": "1" });
+
+/** An answer the site wrote and may not send (`guards.ts`): said in the log by its layer, never its content. */
+function refused(layer: "lm" | "ov" | "sa" | "rail" | "kreise"): Response {
+  logLine(50, { kind: "live_map_refused", key: layer, status: 502 }, "a live map answer did not pass its check and was not sent");
+  return emptyAnswer(502);
+}
 
 /** 200 with the body and its tag, or 304 when the browser holds that tag. */
 function send(req: Request, body: string, kind: string, type: string, cacheControl: string): Response {
@@ -48,7 +55,7 @@ export async function liveMapFigureFromApi(req: Request, api: MapApi): Promise<R
   const x = await readLiveMap(api.cache, ask.lang, { timeoutMs: api.timeoutMs });
   if (x === null) return emptyAnswer(504);
   const figure = liveMapHtml(ask.lang, x, { id: HOME_LIVE_MAP_ID, frame: null, title: BLOCKS_COPY[ask.lang].lmap.mapTitle, heading: false });
-  return isHomeFigure(figure) ? send(req, homeMapFold(ask.lang, figure), "lm", HTML, REVALIDATE) : emptyAnswer(502);
+  return isHomeFigure(figure) ? send(req, homeMapFold(ask.lang, figure), "lm", HTML, REVALIDATE) : refused("lm");
 }
 
 /**
@@ -64,7 +71,7 @@ export async function motorwayOverlayFromApi(req: Request, api: MapApi): Promise
   if (x === "no-hour") return emptyAnswer(404);
   if (x === null) return h === null ? emptyAnswer(504) : askAgain();
   const body = JSON.stringify(overlayPayload(ask.lang, x));
-  return isOverlay(body) ? send(req, body, "ov", JSON_TYPE, h === null ? REVALIDATE : `private, max-age=${String(OVERLAY_MAX_AGE_S)}`) : emptyAnswer(502);
+  return isOverlay(body) ? send(req, body, "ov", JSON_TYPE, h === null ? REVALIDATE : `private, max-age=${String(OVERLAY_MAX_AGE_S)}`) : refused("ov");
 }
 
 /** The CC BY-SA delay layer. */
@@ -72,7 +79,7 @@ async function delayLayer(req: Request, lang: Lang, api: MapApi): Promise<Respon
   const r = await readBlock(api.cache, lang, "/v1/map/layers/rail-delays", undefined, { timeoutMs: api.timeoutMs });
   if (r === null) return askAgain();
   const body = saLayerOf(lang, r);
-  return body !== null && isSaLayer(body) ? send(req, body, "sa", JSON_TYPE, REVALIDATE) : emptyAnswer(502);
+  return body !== null && isSaLayer(body) ? send(req, body, "sa", JSON_TYPE, REVALIDATE) : refused("sa");
 }
 
 /** The rail lines with the stations read, or the Kreise (the site's own drawing). */
@@ -80,7 +87,7 @@ async function geoLayer(req: Request, lang: Lang, l: "rail" | "kreise", api: Map
   const stations = l === "rail" ? await readBlock(api.cache, lang, "/v1/map/layers/rail-stations", undefined, { timeoutMs: api.timeoutMs }) : null;
   if (l === "rail" && stations === null) return emptyAnswer(504);
   const body = l === "rail" ? railLayerSvg(lang, stations?.data) : kreiseLayerSvg();
-  return isGeoLayer(l, body) ? send(req, body, l, SVG, `public, max-age=${String(MAP_LAYER_MAX_AGE_S)}`) : emptyAnswer(502);
+  return isGeoLayer(l, body) ? send(req, body, l, SVG, `public, max-age=${String(MAP_LAYER_MAX_AGE_S)}`) : refused(l);
 }
 
 /** GET `/fragment/map-layer?l=rail|kreise|sa&lang=<l>`. */

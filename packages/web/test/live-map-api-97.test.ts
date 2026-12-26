@@ -8,7 +8,7 @@
  * say which road is in which frame.
  */
 import { alteredLineOf } from "../src/site/summary-credit.js";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { all, first } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { RAIL_INFRAGO } from "../src/generated/rail-infrago.js";
@@ -27,10 +27,14 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { liveMapFigureFromApi, mapLayerFromApi, motorwayOverlayFromApi } from "../src/features/live-map/answers.js";
 import { saLayerOf } from "../src/features/live-map/delays.js";
 import { hasLiveMap } from "../src/features/live-map/figure.js";
-import { isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "../src/features/live-map/guards.js";
+import { isCreditBlock, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "../src/features/live-map/guards.js";
 import { simplifyPts } from "../src/features/map/geometry.js";
 import { metaOf } from "../src/home/germany-now.js";
-import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { setLogSink } from "../src/lib/log.js";
+import { creditsOf } from "../src/shared/credit-lines.js";
+import { type Lang, LIVE_LANGS } from "../src/site/pages.js";
+import { holdSourceRows, sourceRowsOf } from "../src/site/source-list.js";
+import { API_BASE, createApiMock, exampleOf, problem, RECORDED, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 import { statePageOf } from "./state-page-of.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string; attribution: Record<string, unknown>[] } };
@@ -363,5 +367,53 @@ describe("the Land page's map (viafrei-web#97)", () => {
     const t0 = Date.now();
     expect(await readLiveMapWithin(never, "de", 30)).toBeNull();
     expect(Date.now() - t0).toBeLessThan(500);
+  });
+});
+
+describe("the check of what is sent lets every answer of today pass", () => {
+  /** The sources as recorded, so a credit line carries the link to its entry too. */
+  const sources = snapshotOf<{ data: readonly Record<string, unknown>[]; meta: Record<string, unknown> }>("listSources");
+  if (sources === undefined) throw new Error("no recorded listSources");
+  beforeAll(() => { holdSourceRows(sourceRowsOf(sources)); });
+
+  it.each([...LIVE_LANGS])("%s: each of the map's answers", async (lang: Lang) => {
+    const { api } = mockApi({ getMapWeatherDistricts: () => ok(exampleOf("getMapWeatherDistricts")), getMapRailDelays: () => ok(exampleOf("getMapRailDelays")) });
+    const asked = [
+      await liveMapFigureFromApi(get(`/fragment/live-map?lang=${lang}`), api),
+      await motorwayOverlayFromApi(get(`/fragment/motorway-overlay?lang=${lang}`), api),
+      await motorwayOverlayFromApi(get(`/fragment/motorway-overlay?lang=${lang}&h=1`), api),
+      ...(await Promise.all(["rail", "kreise", "sa"].map((l) => mapLayerFromApi(get(`/fragment/map-layer?l=${l}&lang=${lang}`), api)))),
+    ];
+    expect(asked.map((r) => r.status)).toEqual([200, 200, 200, 200, 200, 200]);
+    expect(await asked[1]?.text()).toContain("credit__entry");
+  });
+
+  it("the credits of every recorded answer and of every source, with their notes, in every language", () => {
+    const answers = Object.keys(RECORDED.requests).flatMap((id) => {
+      const recorded = snapshotOf<{ meta?: unknown }>(id)?.meta;
+      return recorded === undefined ? [] : (metaOf(recorded as Record<string, unknown>) ?? []);
+    });
+    const [base] = answers;
+    if (base === undefined) throw new Error("no recorded answer");
+    const listed = metaOf({ ...sources.meta, attribution: sources.data.map((r) => ({ domain: "roads", ...r, text: r["attribution"] })) });
+    expect([answers.length, listed?.attribution.length ?? 0].map((n) => n > 25)).toEqual([true, true]);
+    for (const lang of LIVE_LANGS) for (const meta of [...answers, ...(listed === null ? [] : [listed])]) {
+      const html = creditsOf({ lang, meta });
+      expect(isCreditBlock(html), `${lang} ${html.slice(0, 400)}`).toBe(true);
+    }
+  });
+
+  it("one that does not pass is not sent, and the log names its layer", async () => {
+    const lines: string[] = [];
+    const restore = setLogSink((l) => lines.push(l));
+    try {
+      const bad = exampleOf<Env>("getMapRailDelays");
+      const { api } = mockApi({ getMapRailDelays: () => ok({ ...bad, data: { ...(bad.data as object), licence: "none" } }) });
+      expect((await mapLayerFromApi(get("/fragment/map-layer?l=sa&lang=de"), api)).status).toBe(502);
+    } finally {
+      restore();
+    }
+    const said = lines.map((l) => JSON.parse(l) as Record<string, unknown>).filter((l) => l["kind"] === "live_map_refused");
+    expect(said.map((l) => [l["level"], l["key"], l["status"]])).toEqual([[50, "sa", 502]]);
   });
 });
