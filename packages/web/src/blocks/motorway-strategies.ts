@@ -19,7 +19,7 @@ import { berlinWhen, instant, sourceNameOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { registerAttribution } from "./motorway-first.js";
 import { sourceFreshHtml } from "./motorway-card.js";
-import { creditsFor } from "./motorway-layers.js";
+import { creditsFor } from "../shared/answer-credits.js";
 import { showsOriginal } from "../i18n/original.js";
 import { isObj, objs, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";

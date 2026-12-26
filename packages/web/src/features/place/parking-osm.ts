@@ -3,7 +3,7 @@ import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { mapPart } from "../../blocks/map-app.js";
-import { creditsFor, offerHtml } from "../../blocks/motorway-layers.js";
+import { creditsFor, offerHtml } from "../../shared/answer-credits.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { isListed, isSameMapped } from "../../lib/parking-names.js";
 import { compassEighth } from "../../shared/geo.js";

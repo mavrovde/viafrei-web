@@ -9,7 +9,7 @@ import { all, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { equipmentHtml, stopEquipment } from "../src/features/place/stop-survey.js";
 import { placeLorry } from "../src/blocks/place-lorry.js";
-import { nearChargerFamilies, placeChargerHtml } from "../src/blocks/motorway-layers.js";
+import { nearChargerFamilies, placeChargerHtml } from "../src/features/place/parking-near.js";
 import { sourcesFoot } from "../src/blocks/common.js";
 import { parkingOptions, roadLorry } from "../e2e/api-world-place.js";
 import { attributionOf, stopBoards } from "../e2e/api-world-station.js";

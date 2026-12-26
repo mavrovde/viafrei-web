@@ -11,7 +11,7 @@ import { gzipSync } from "node:zlib";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
 import { MAP_GZIP_MAX } from "../src/blocks/map-context.js";
-import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
+import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import { slugCardsFromApi } from "../src/lib/place-api.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { API_BASE, createApiMock, type ApiMock } from "./api-mock.js";

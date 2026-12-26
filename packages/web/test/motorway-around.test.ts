@@ -187,7 +187,7 @@ describe("2.3.8: the page's main block follows the radius (owner 2026-10-21)", (
   });
 
   it("the API's road-weather rows (`roadWeather`) are the block's weather rows; a bare `weather` is no API kind", async () => {
-    const { aroundOf, aroundJunctionsOf } = await import("../src/blocks/motorway-around.js");
+    const { aroundOf, aroundJunctionsOf } = await import("../src/features/motorway/around.js");
     const a = exampleOf("getMotorwayAround", "a3");
     const list = exampleOf("listMotorways");
     const data = a.data as Record<string, unknown> & { items: Record<string, unknown>[] };
@@ -200,7 +200,7 @@ describe("2.3.8: the page's main block follows the radius (owner 2026-10-21)", (
   });
 
   it("#901: the answer's counts are keyed by the filter's kinds, so the type filter's count line drops a closure it hides", async () => {
-    const { aroundOf, aroundJunctionsOf } = await import("../src/blocks/motorway-around.js");
+    const { aroundOf, aroundJunctionsOf } = await import("../src/features/motorway/around.js");
     const a = exampleOf("getMotorwayAround", "a3");
     const list = exampleOf("listMotorways");
     const data = { ...(a.data as Record<string, unknown>), counts: { closure: 2, jam: 1, roadWeather: 3, parking: 4, service: 1, weather: 5 } };
@@ -209,7 +209,7 @@ describe("2.3.8: the page's main block follows the radius (owner 2026-10-21)", (
   });
 
   it("each item keeps its id and its signed metres along the road", async () => {
-    const { aroundOf, aroundJunctionsOf } = await import("../src/blocks/motorway-around.js");
+    const { aroundOf, aroundJunctionsOf } = await import("../src/features/motorway/around.js");
     const a = exampleOf("getMotorwayAround", "a3");
     const data = a.data as Record<string, unknown> & { items: Record<string, unknown>[] };
     const items = aroundOf("A3", data, aroundJunctionsOf(exampleOf("listMotorways").data, "A3"))?.items ?? [];

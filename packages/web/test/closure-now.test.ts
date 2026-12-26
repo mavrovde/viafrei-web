@@ -7,7 +7,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { readAt, type BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { rowNow, lampedNow, type Situation } from "../src/blocks/entry.js";
-import { renderMotorwayPage } from "../src/blocks/motorway-page.js";
+import { renderMotorwayPage } from "../src/features/motorway/page.js";
 import { renderNewsTraffic } from "../src/blocks/news-traffic.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import { placeFirstHtml } from "../src/blocks/place-cards.js";

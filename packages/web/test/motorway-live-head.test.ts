@@ -6,7 +6,9 @@
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
-import { linkAmpelRows, liveHeadLine, routeHtml, stretchIdsOf } from "../src/blocks/motorway-page.js";
+import { linkAmpelRows } from "../src/features/motorway/ampel.js";
+import { liveHeadLine } from "../src/features/motorway/live-head.js";
+import { routeHtml, stretchIdsOf } from "../src/features/motorway/route.js";
 import { choiceJunctionsOf, choiceOf, segmentsAsk } from "../src/lib/motorway-choice.js";
 
 /** The per-direction counts' rows: every `motorway__dirs` row that is not a jam total (the helper reads no `:not`). */

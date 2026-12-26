@@ -56,6 +56,15 @@ export function ownPageOf(rows: readonly Obj[]): (x: Obj) => string | null {
   return (x) => (shared.has(str(x["municipality"]) ?? "") ? null : pageOf(x));
 }
 
+const wordFor = (words: Readonly<Record<string, string>>, code: string | null): string | null => (code !== null && code in words ? (words[code] ?? null) : null);
+/** What checks at a location (null for a kind without a word), and what of: what it checks and the limits. */
+export function checkWordsOf(lang: Lang, x: Obj): { readonly kind: string | null; readonly facts: readonly string[] } {
+  const s = BLOCKS_COPY[lang].place.speed;
+  const [limit, lorry] = [num(x["limitKmh"]), num(x["lorryLimitKmh"])];
+  const facts = [wordFor(s.enforces, str(x["enforces"])), limit === null ? null : `${String(limit)} km/h`, lorry === null ? null : `${s.hgv} ${String(lorry)} km/h`];
+  return { kind: wordFor(s.kinds, str(x["kind"])), facts: facts.filter((t) => t !== null) };
+}
+
 /** What a town states of a row: its counts, its reason in its own German words, and the row's own page (`ownPageOf`). */
 export type SpeedFacts = { readonly counts: string | null; readonly reason: string | null; readonly page: string | null };
 export const speedFactsOf = (lang: Lang, x: Obj, page: string | null): SpeedFacts => ({ counts: countsText(lang, x["counts"]), reason: str(x["reason"]), page });

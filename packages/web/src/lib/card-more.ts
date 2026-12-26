@@ -22,7 +22,7 @@ import type { Lang } from "../site/pages.js";
 import { berlinWhen, readBlock } from "../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { departuresOf, departuresTable } from "../blocks/departures.js";
-import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
+import { fetchMotorwayPageFromApi } from "../features/motorway/read.js";
 import { MOTORWAY_PAGER_PAGES_MAX } from "../blocks/motorway-pager.js";
 import { boardStep } from "../blocks/station-page.js";
 import { townSpeedStep } from "../features/place/speed.js";

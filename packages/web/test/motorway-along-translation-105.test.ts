@@ -10,10 +10,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { OPUS_MT_CREDIT, translationOf } from "../src/shared/translation.js";
-import {
-  messageDetailHtml,
-  messagesCard,
-} from "../src/blocks/motorway-along.js";
+import { messageDetailHtml, messagesCard } from "../src/features/motorway/messages.js";
 import { exampleOf } from "./api-mock.js";
 
 type Envelope = { data: Record<string, unknown>; meta: BlockRead["meta"] };

@@ -11,9 +11,10 @@ import AROUND_COPY from "../src/blocks/copy/motorway-around.json" with { type: "
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { directionHtml, entryHtml, titleHtml, type Situation } from "../src/blocks/entry.js";
-import { aroundOf, renderMotorwayAround, type AroundJunction } from "../src/blocks/motorway-around.js";
+import { renderMotorwayAround } from "../src/features/motorway/around-block.js";
+import { aroundOf, type AroundJunction } from "../src/features/motorway/around.js";
 import { wayOf } from "../src/home/report-text.js";
-import { withoutExample } from "../src/blocks/motorway-sections.js";
+import { withoutExample } from "../src/features/motorway/ask-examples.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 
 const NOW = new Date("2026-12-24T07:09:00Z");

@@ -7,7 +7,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { AROUND_JUNCTIONS, LINE, NOW, at, jamItem, page, parking } from "./digest-support/motorway-around.test.support.js";
-import { aroundJunctionsOf, aroundMapSvg, aroundOf, renderMotorwayAround, type AroundView } from "../src/blocks/motorway-around.js";
+import { renderMotorwayAround } from "../src/features/motorway/around-block.js";
+import { aroundMapSvg } from "../src/features/motorway/around-map.js";
+import type { AroundView } from "../src/features/motorway/around-words.js";
+import { aroundJunctionsOf, aroundOf } from "../src/features/motorway/around.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import type { Lang } from "../src/site/pages.js";
 import { appReference } from "./app-reference.js";

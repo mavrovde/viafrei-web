@@ -14,7 +14,7 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
-import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
+import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
 
 const PAGE_CSS = new URL("../src/styles/motorway-page.css", import.meta.url);

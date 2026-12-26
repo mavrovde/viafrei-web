@@ -23,7 +23,7 @@ import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { wayOf } from "../home/report-text.js";
 import { familiesOfSituation, phaseNow, phaseOf, type Situation } from "./entry.js";
 import { distanceText } from "./place-fuel.js";
-import type { PlacedReport } from "./motorway-sections.js";
+import type { PlacedReport } from "../features/motorway/junctions.js";
 import { junctionLinkHtml, junctionNameHtml, wholeJunction } from "./junction-name.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 import { metresBetween } from "../shared/geo.js";

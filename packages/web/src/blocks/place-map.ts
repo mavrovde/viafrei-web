@@ -22,7 +22,7 @@ import { berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { familiesOfSituation, rowNow, whatText, type Situation } from "./entry.js";
 import { contextSources, frameNum, renderContext } from "./map-context.js";
-import { creditLinesFor } from "./motorway-layers.js";
+import { creditLinesFor } from "../shared/answer-credits.js";
 import { distanceText } from "./place-fuel.js";
 import { frameOf } from "./state-map.js";
 

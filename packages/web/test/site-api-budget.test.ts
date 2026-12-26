@@ -541,15 +541,15 @@ describe("the trimmed answers", () => {
     // card's look-ahead, sliced to its read
     expect(hits.sort()).toEqual([
       "api/client.ts \\[\"(terms|query)\"\\]",
-      "blocks/motorway-along.ts \\[\"sight\"\\]",
-      "blocks/motorway-around.ts \\.sight\\b",
-      "blocks/motorway-page.ts \\.sight\\b",
       "blocks/place-cards.ts \\.sight\\b",
       "blocks/station-first.ts \\.sight\\b",
+      "features/motorway/ampel.ts \\.sight\\b",
+      "features/motorway/around-ampel.ts \\.sight\\b",
+      "features/motorway/messages.ts \\[\"sight\"\\]",
       "features/place/road-forecast.ts roadForecast",
     ]);
     // the two card files read the copy's words alone, never an answer's sight
-    for (const f of ["blocks/motorway-around.ts", "blocks/place-cards.ts"]) {
+    for (const f of ["features/motorway/around-ampel.ts", "blocks/place-cards.ts"]) {
       const owners = [...readFileSync(join(dir, f), "utf8").matchAll(/([\w.]+)\.sight\b/gu)].map((m) => m[1]);
       expect(owners.filter((o) => o !== "c" && o !== "mw" && o !== "mw.ampel"), f).toEqual([]);
     }

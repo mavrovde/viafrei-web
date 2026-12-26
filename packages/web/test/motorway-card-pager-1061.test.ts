@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { all as els, first, text } from "@viafrei/design/testing";
 import { cardListOf, cardOpenOf, cardRowsOf, cardStepHtml, foldAfter, MOTORWAY_CARD_PAGE_SIZE, pageCard, type CardPaging } from "../src/blocks/motorway-card-pager.js";
-import { listMore } from "../src/blocks/motorway-layers.js";
+import { listMore } from "../src/features/motorway/layer-rows.js";
 import { cardHtml } from "../src/blocks/motorway-card.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { LIVE_LANGS as LANGS } from "../src/site/pages.js";

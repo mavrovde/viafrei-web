@@ -22,7 +22,7 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { chargingFactsOf, renderChargingPage, siteOf, streetLine } from "../src/blocks/charging-page.js";
 import { carriesStationNoun, chargingHead, exitHead, fuelHead, HEAD_DESCRIPTION_MAX, HEAD_DESCRIPTION_MIN, HEAD_TITLE_MAX, junctionWords, placeDescription, roadHead, STATE_CITIES, stateHead, type ChargingFacts, type EnergySubject } from "../src/blocks/heads.js";
 import { fuelStationOf, renderFuelPage } from "../src/blocks/fuel-page.js";
-import { motorwayPageHead } from "../src/blocks/motorway-page.js";
+import { motorwayPageHead } from "../src/features/motorway/head.js";
 import type { RoadJunction } from "../src/blocks/motorway-first.js";
 import { VG2500_KREISE } from "../src/generated/vg2500-kreise.js";
 import { energyHeadOf } from "../src/lib/energy-page.js";

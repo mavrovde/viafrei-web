@@ -6,13 +6,12 @@
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { creditsFor } from "../../blocks/motorway-layers.js";
+import { adapterHtml, creditsFor } from "../../shared/answer-credits.js";
 import { forecastFamilies, forecastHtml } from "../../blocks/parking-forecast.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { isListed } from "../../lib/parking-names.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { isObj, num, str } from "../../shared/json.js";
-import { ADAPTER_LICENCE } from "../../site/adapter-licence.js";
 import type { Lang } from "../../site/pages.js";
 import { list } from "./card.js";
 import { placedOf } from "./parking-osm.js";
@@ -59,7 +58,6 @@ export function rideHtml(lang: Lang, r: BlockRead, rows: readonly Row[], now: Da
   const c = BLOCKS_COPY[lang].place;
   // the dataset's and the licence's own names, printed as names
   const names = { db: nameHtml("P+R NRW"), lic: nameHtml("CC BY-SA") };
-  const adapter = `<p class="tile__licence" lang="${lang}">${fillHtml(c.sa.adapter, names)} <a href="${esc(ADAPTER_LICENCE.url)}" rel="license noopener noreferrer">${esc(ADAPTER_LICENCE.name)}</a></p>`;
   const credits = creditsFor(lang, r, familiesOf([...rows, ...forecastFamilies(lang, r, rows, now)]));
-  return `<div class="pcard__osm"><p class="pcard__note"><strong>${fillHtml(c.prHead, names)}</strong></p>${list(rows.map((x) => rideItem(lang, r, x, now)), "ride")}${credits}${adapter}</div>`;
+  return `<div class="pcard__osm"><p class="pcard__note"><strong>${fillHtml(c.prHead, names)}</strong></p>${list(rows.map((x) => rideItem(lang, r, x, now)), "ride")}${credits}${adapterHtml(lang, "P+R NRW", "CC BY-SA")}</div>`;
 }

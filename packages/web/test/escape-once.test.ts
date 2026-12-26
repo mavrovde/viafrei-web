@@ -8,7 +8,10 @@
 import { describe, expect, it } from "vitest";
 import { all } from "@viafrei/design/testing";
 import { esc } from "@viafrei/design";
-import { aroundJunctionsOf, aroundMapSvg, aroundOf, junctionHtml, junctionText, renderMotorwayAround, type Around, type AroundItem } from "../src/blocks/motorway-around.js";
+import { renderMotorwayAround } from "../src/features/motorway/around-block.js";
+import { aroundMapSvg } from "../src/features/motorway/around-map.js";
+import { junctionHtml, junctionText } from "../src/features/motorway/around-words.js";
+import { aroundJunctionsOf, aroundOf, type Around, type AroundItem } from "../src/features/motorway/around.js";
 import { placeAmpelHtml, placeAmpelReason, placeFirstHtml } from "../src/blocks/place-cards.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { exampleOf } from "./api-mock.js";

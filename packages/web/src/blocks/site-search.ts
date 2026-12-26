@@ -40,7 +40,7 @@ import { placePath } from "../site/places.js";
 import { isRoadId, roadLabelOfId, roadPath, ROAD_LAND_SLUGS } from "../site/roads.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, nextCursorOf } from "../lib/sitemap-api.js";
-import { junctionSlug } from "./motorway-page.js";
+import { junctionSlug } from "../features/motorway/route.js";
 import { junctionWordAsks, matchScore, matchScoreOfKey, parseSearchQuery, ROAD_PAGE_KEY, roadRefKey, searchKey, type MatchScore, type SearchQuery } from "../lib/search-query.js";
 import type { BlockRead } from "./common.js";
 import { heapShareBytes } from "../lib/heap-budget.js";
@@ -464,7 +464,7 @@ export function itemHtml(h: SearchHit): string {
 }
 
 /** The credit lines the shown names owe: per read, the attribution of each family its shown hits carry, each line once. */
-export function creditsHtml(lang: Lang, hits: readonly SearchHit[]): string {
+function creditsHtml(lang: Lang, hits: readonly SearchHit[]): string {
   const lines: string[] = [];
   const reads = [...new Set(hits.map((h) => h.read).filter((r): r is BlockRead => r !== null))];
   for (const r of reads) {

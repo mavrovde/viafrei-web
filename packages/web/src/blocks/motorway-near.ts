@@ -15,7 +15,8 @@ import { isPlaceSlug } from "../site/places.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { lampHtml, type Lamp } from "./motorway-page.js";
+import { lampHtml } from "../features/motorway/ampel.js";
+import type { Lamp } from "../features/motorway/conditions.js";
 import { distanceText } from "./place-fuel.js";
 import { isObj, nonEmpty } from "../shared/json.js";
 

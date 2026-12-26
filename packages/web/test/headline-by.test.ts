@@ -9,7 +9,7 @@ import { all, parse, text as textOf, type El } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { entryHtml, ownHeadline, whatLine, type Situation } from "../src/blocks/entry.js";
-import { roadMapHtml } from "../src/blocks/motorway-sections.js";
+import { roadMapHtml } from "../src/features/motorway/map.js";
 import { announcementsOf, closuresOf, renderNewsTraffic } from "../src/blocks/news-traffic.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";

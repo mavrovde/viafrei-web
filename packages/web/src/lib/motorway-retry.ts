@@ -19,7 +19,7 @@
 import { isLang } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import type { ApiCache } from "../api/cache.js";
-import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
+import { fetchMotorwayPageFromApi } from "../features/motorway/read.js";
 import { EXIT_SEGMENT } from "./motorway.js";
 import { CARD_RETRY_KINDS, type CardRetryKind } from "./motorway-retry-href.js";
 

@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { VG2500, VG2500_CREDIT_DE } from "../src/generated/vg2500.js";
-import { timelineHtml } from "../src/blocks/motorway-page.js";
+import { timelineHtml } from "../src/features/motorway/timeline.js";
 import { extentOf, frameOf, mapCard, STATE_MAP_DOTS_MAX, stateFrame, utm32 } from "../src/blocks/state-map.js";
 
 const NRW = { lat0: 50.33, lon0: 5.97, lat1: 52.47, lon1: 9.39 };

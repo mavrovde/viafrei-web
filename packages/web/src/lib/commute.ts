@@ -10,7 +10,7 @@ import { MOTORWAY_NUMBER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { bodyOf } from "./fragment-route.js";
 import type { ApiCache } from "../api/cache.js";
-import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
+import { fetchMotorwayPageFromApi } from "../features/motorway/read.js";
 import { esc } from "@viafrei/design";
 import { emptyAnswer } from "../shared/answers.js";
 
