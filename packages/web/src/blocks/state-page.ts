@@ -37,7 +37,7 @@ import { stateHead } from "./heads.js";
 import { eventHtml } from "./weather-words.js";
 import { entryHtml, familiesOfSituation, headlinedOf, lampedNow, ownHeadline, phaseOf, publishedHeadline, type RowNow, rowNow, sourcesOfSituation, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
-import { timelineHtml } from "./motorway-page.js";
+import { timelineHtml } from "../features/motorway/timeline.js";
 import { LIVE_MAP_READ_MS, STATE_LIVE_MAP_ID, liveMapHtml, readLiveMapWithin, type LiveMapReads } from "./live-map.js";
 import { extentOf, mapCard, stateFrame, stateIndexMapHtml, type IndexLand } from "./state-map.js";
 import { distanceText } from "./place-fuel.js";

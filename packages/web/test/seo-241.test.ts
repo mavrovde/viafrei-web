@@ -15,7 +15,7 @@ import { motorwayExitPath, motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
 import { exitsLangXml, exitsSitemap, indexFiles, newestDay, stationsSitemap } from "../src/site/sitemaps.js";
 import { exitJsonLd, motorwayCrumbs, motorwayJsonLd, motorwaysCrumbs, placeCrumbs } from "../src/site/structured-data.js";
-import { motorwayPageHead } from "../src/blocks/motorway-page.js";
+import { motorwayPageHead } from "../src/features/motorway/head.js";
 import type { RoadJunction } from "../src/blocks/motorway-first.js";
 
 /** The exit the graph cases name (a junction of the register's shape). */

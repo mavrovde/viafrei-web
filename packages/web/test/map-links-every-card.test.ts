@@ -18,7 +18,7 @@ import { nearbyHtml } from "../src/features/motorway/parking-amenities.js";
 import { parkingCard } from "../src/features/motorway/parking.js";
 import { speedCard } from "../src/features/motorway/speed.js";
 import { placeChargerHtml, placeNearHtml } from "../src/features/place/parking-near.js";
-import { roadWeatherCard } from "../src/blocks/motorway-page.js";
+import { roadWeatherCard } from "../src/features/motorway/weather.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import { NEEDS } from "../src/features/place/rules.js";
 import { parkingRow } from "../src/features/place/parking-rows.js";

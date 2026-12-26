@@ -40,7 +40,7 @@ import { placePath } from "../site/places.js";
 import { isRoadId, roadLabelOfId, roadPath, ROAD_LAND_SLUGS } from "../site/roads.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, nextCursorOf } from "../lib/sitemap-api.js";
-import { junctionSlug } from "./motorway-page.js";
+import { junctionSlug } from "../features/motorway/route.js";
 import { junctionWordAsks, matchScore, matchScoreOfKey, parseSearchQuery, ROAD_PAGE_KEY, roadRefKey, searchKey, type MatchScore, type SearchQuery } from "../lib/search-query.js";
 import type { BlockRead } from "./common.js";
 import { heapShareBytes } from "../lib/heap-budget.js";

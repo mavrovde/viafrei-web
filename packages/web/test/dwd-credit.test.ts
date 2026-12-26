@@ -10,7 +10,7 @@ import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { contextOf, type BlockRead } from "../src/blocks/common.js";
 import { creditsOf } from "../src/shared/credit-lines.js";
-import { ampelHtml } from "../src/blocks/motorway-page.js";
+import { ampelHtml } from "../src/features/motorway/ampel.js";
 import { marksCreditHtml } from "../src/features/motorway/map.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";

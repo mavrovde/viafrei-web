@@ -20,7 +20,7 @@ import { detoursCard } from "../src/features/motorway/detours.js";
 import { exitWaysHtml } from "../src/features/motorway/exit-ways.js";
 import { lorryCard } from "../src/features/motorway/lorry.js";
 import { coverageHtml, messagesCard } from "../src/features/motorway/messages.js";
-import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
+import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";

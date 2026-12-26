@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import { weatherCard as motorwayWeather } from "../src/blocks/motorway-page.js";
+import { weatherCard as motorwayWeather } from "../src/features/motorway/weather.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import { weatherCard as stateWeather } from "../src/blocks/state-page.js";
 import { hazardWord } from "../src/blocks/weather-words.js";

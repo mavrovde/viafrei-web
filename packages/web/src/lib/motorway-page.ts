@@ -17,7 +17,7 @@ import type { Lang } from "../site/pages.js";
 import { canonicalMotorway, motorwayExitPath, motorwayPath, motorwaySlug } from "../site/motorways.js";
 import type { ApiCache } from "../api/cache.js";
 import { fetchMotorwayIndexFromApi, indexQueryOf } from "../blocks/motorway-index.js";
-import { fetchMotorwayPageStreamed } from "../blocks/motorway-page.js";
+import { fetchMotorwayPageStreamed } from "../features/motorway/read.js";
 import { readBlock } from "../blocks/common.js";
 import { LOCATION_PATH } from "../blocks/charging-page.js";
 import { placeCardsArea } from "../features/place/set.js";

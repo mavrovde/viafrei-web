@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApiCache, createApiLimiter } from "../src/api/cache.js";
-import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
+import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import { chargingCard } from "../src/features/motorway/charging.js";
 import { parkingCard } from "../src/features/motorway/parking.js";
 import { cardErrorHtml, cardHtml } from "../src/blocks/motorway-card.js";

@@ -11,7 +11,7 @@ import { NO_CHARGING_FILTER, type ChargingFilter } from "../src/blocks/charging-
 import { chargingCard } from "../src/features/motorway/charging.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
-import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
+import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import { CHARGING_SITES_MAX, chargingGapHtml, longestGapOf } from "../src/blocks/motorway-charging-gap.js";
 import { jamHtml } from "../src/blocks/motorway-jam.js";
 import { strategiesHtml, strategiesOf } from "../src/blocks/motorway-strategies.js";

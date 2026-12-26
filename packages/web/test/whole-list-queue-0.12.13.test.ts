@@ -20,7 +20,7 @@ vi.hoisted(() => {
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first } from "@viafrei/design/testing";
 import { createApiCache, createApiLimiter, type ApiLimiter } from "../src/api/cache.js";
-import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
+import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import { CUT_CARD_CLASS } from "../src/blocks/motorway-card-pager.js";
 import { MOTORWAY_PAGER_PAGES_MAX, MOTORWAY_WHOLE_LIST_BUDGET_MS, readConditionsPages } from "../src/blocks/motorway-pager.js";
 import { API_BASE, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";

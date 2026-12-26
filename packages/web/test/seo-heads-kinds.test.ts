@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { landNameOf, pageDescription, PAGE_HEAD_COPY } from "@viafrei/design";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { HEAD_DESCRIPTION_MAX, HEAD_DESCRIPTION_MIN, stateHead } from "../src/blocks/heads.js";
-import { motorwayPageHead } from "../src/blocks/motorway-page.js";
+import { motorwayPageHead } from "../src/features/motorway/head.js";
 import type { RoadJunction } from "../src/blocks/motorway-first.js";
 import { roadPageHead } from "../src/blocks/road-page.js";
 import { fitDescription, fitTitle, motorwayMeta, pageMeta, placeMeta, stationMeta, stopMeta, type PageMeta } from "../src/site/meta.js";

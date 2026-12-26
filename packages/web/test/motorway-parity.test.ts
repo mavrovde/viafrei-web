@@ -16,7 +16,7 @@ import { createApiCache } from "../src/api/cache.js";
 import { RELEASED_GET_OPERATIONS } from "../src/api/client.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
+import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import type { PlacedReport } from "../src/features/motorway/junctions.js";
 import { MAP_LABELS_MAX, placeDelayLabels, scaleKm } from "../src/features/motorway/map-geometry.js";
 import { roadMapHtml } from "../src/features/motorway/map.js";

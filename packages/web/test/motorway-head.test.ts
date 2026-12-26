@@ -17,7 +17,7 @@ import { unescapeAttr } from "../src/shared/attributes.js";
 import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX, motorwayMeta } from "../src/site/meta.js";
 import { MOTORWAY_REGISTER } from "../src/site/motorways.js";
-import { motorwayPageHead } from "../src/blocks/motorway-page.js";
+import { motorwayPageHead } from "../src/features/motorway/head.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { appReference, type AppAny } from "./app-reference.js";
 const { motorwayDescriptionOf, motorwayHeadAttrs, motorwayTitleOf } = await appReference(import.meta.url, "@viafrei/digest");

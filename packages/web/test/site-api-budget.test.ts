@@ -541,9 +541,9 @@ describe("the trimmed answers", () => {
     // card's look-ahead, sliced to its read
     expect(hits.sort()).toEqual([
       "api/client.ts \\[\"(terms|query)\"\\]",
-      "blocks/motorway-page.ts \\.sight\\b",
       "blocks/place-cards.ts \\.sight\\b",
       "blocks/station-first.ts \\.sight\\b",
+      "features/motorway/ampel.ts \\.sight\\b",
       "features/motorway/around-ampel.ts \\.sight\\b",
       "features/motorway/messages.ts \\[\"sight\"\\]",
       "features/place/road-forecast.ts roadForecast",
