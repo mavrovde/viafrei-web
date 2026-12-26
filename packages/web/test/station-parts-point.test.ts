@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
-import { readStationParts } from "../src/blocks/station-page.js";
+import { readStationParts } from "../src/features/station/read.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
 
 describe("a station's reads without its point", () => {

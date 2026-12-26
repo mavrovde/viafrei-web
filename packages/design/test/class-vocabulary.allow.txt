@@ -696,7 +696,7 @@ pcard__st
 tmchips
 pcard__mode
 
-# viafrei-web#13: the station page from viafrei-api (src/blocks/station-page.ts), the main app's digest names carried over.
+# viafrei-web#13: the station page from viafrei-api (src/features/station/page.ts), the main app's digest names carried over.
 station-live
 stlive__card
 stlive__lift

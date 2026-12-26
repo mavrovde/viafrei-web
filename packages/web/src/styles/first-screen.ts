@@ -50,7 +50,7 @@ import { lineBadge } from "../features/station/line-badge.js";
  * in the first screen by itself: a class left out would move the page when the whole sheet comes.
  */
 const STATION_CARD_SOURCES: readonly string[] = Object.values(
-  import.meta.glob<string>(["../blocks/station-{page,first}.ts", "../features/station/*.ts", "!../features/station/{board-form,board-more,departures-table,line-badge,live-part,name,near,near-slot,osm-notice,top,top-search}.ts"], { query: "?raw", import: "default", eager: true }),
+  import.meta.glob<string>(["../features/station/*.ts", "!../features/station/{board-form,board-more,departures-table,line-badge,live-part,name,near,near-slot,osm-notice,top,top-search}.ts"], { query: "?raw", import: "default", eager: true }),
 );
 
 /** The site's whole stylesheet, in the order Base.astro imports it. */

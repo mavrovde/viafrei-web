@@ -1,12 +1,15 @@
-/** What stands first on a station page, and the lines over its live cards: they move into `features/station/`. */
+/**
+ * What stands first on a station page: the rail lamp's status line with its reasons linked to their cards, the next three
+ * departures, the line lamps, the sources of what the block states, the jumps. Every figure is the caller's; a part not
+ * read says nothing or its error, never none.
+ */
 import { alwaysShownText, esc, type JumpLink, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, type PageSource, pageSourcesHtml, raw, sourcesOfHtml, type StatusLamp, statusLamp, statusLine, textOf, type TopItem, topItems } from "@viafrei/design";
-import { type BoardFilter, boardHref, NO_FILTER } from "../features/station/board-filter.js";
-import type { Departure } from "../features/station/departures.js";
-import { clock, departureWhenHtml } from "../features/station/departures-table.js";
-import { lineBadge } from "../features/station/line-badge.js";
-import { arr, int, isObj, str } from "../shared/json.js";
-import type { Lang } from "../site/pages.js";
-import { BLOCKS_COPY, fill } from "./copy.js";
+import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { arr, int, isObj, str } from "../../shared/json.js";
+import type { Lang } from "../../site/pages.js";
+import { type BoardFilter, boardHref, NO_FILTER } from "./board-filter.js";
+import type { Departure } from "./departures.js";
+import { departureWhenHtml } from "./departures-table.js";
 
 type Row = Readonly<Record<string, unknown>>;
 
@@ -16,7 +19,7 @@ const RAIL_LAMP: Readonly<Record<string, StatusLamp>> = { red: "red", yellow: "a
 /** A rail lamp as the page head's lamp: yellow is the pattern's amber, anything not judged its unknown. */
 const railLamp = (l: unknown): StatusLamp => RAIL_LAMP[str(l) ?? ""] ?? "unknown";
 const lampWord = (lang: Lang, l: StatusLamp): string => PAGE_HEAD_COPY[lang].lamp[l];
-const anchor = (id: string): string => `pcard-station-${id}`;
+export const anchor = (id: string): string => `pcard-station-${id}`;
 const boardAnchor = `#${anchor("board")}`;
 /** A card's credits anchor when it has a footer of its own, else the card. */
 const sourcesAnchor = (id: string, html: string): string => (html.includes(` id="${anchor(id)}-sources"`) ? `${anchor(id)}-sources` : anchor(id));
@@ -27,7 +30,7 @@ function mustShow(block: string): boolean {
 }
 
 /** The board's address with one choice made, or the board's own anchor on a page without a slug. */
-function hrefWith(lang: Lang, slug: string | null, f: Partial<BoardFilter>): string {
+export function hrefWith(lang: Lang, slug: string | null, f: Partial<BoardFilter>): string {
   return slug === null ? boardAnchor : boardHref(lang, slug, { ...NO_FILTER, ...f });
 }
 const lineChoice = (line: string, long: boolean): Partial<BoardFilter> => (long ? { mode: "long" } : { line });
@@ -159,96 +162,4 @@ export function stationFirstHtml(lang: Lang, x: StationFirstInput, now: Date): s
   ];
   const guarded = kept.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${block}</div>` : block;
   return `<div class="pagefirst" id="page-first">` + guarded + pageSourcesHtml(lang, names) + String(jumpLinks(links, raw(esc(c.page.jump)))) + `</div><!--/page-first-->`;
-}
-
-const sym = (s: string): string => `<span class="stpage__sym" aria-hidden="true">${s}</span>`;
-export type StationChips = { readonly alerts: number | null; readonly cancelled: number | null; readonly liftsOut: number | null; readonly stepFree: { readonly now: number; readonly of: number } | null; readonly liveAt: Date | null };
-
-/** The chips over the live cards (today's `chipsHtml`): the alerts, the cancelled, the lifts, step-free now; the board's Stand. */
-export function chipsHtml(lang: Lang, x: StationChips): string {
-  const k = BLOCKS_COPY[lang].station.live;
-  const chip = (id: string, warn: boolean, symbol: string, text: string): string => {
-    const cls = warn ? "stlive__chip stlive__chip--warn" : "stlive__chip";
-    return `<li class="${cls}"><a href="#${anchor(id)}">${sym(symbol)}${esc(text)}</a></li>`;
-  };
-  const items: string[] = [];
-  if (x.alerts !== null) items.push(x.alerts > 0 ? chip("alerts", true, "⚠️", fill(k.chipAlerts, { n: x.alerts })) : chip("alerts", false, "✓", k.chipNoAlerts));
-  if (x.cancelled !== null && x.cancelled > 0) items.push(chip("board", true, "✕", fill(k.chipCancelled, { n: x.cancelled })));
-  if (x.liftsOut !== null) items.push(x.liftsOut > 0 ? chip("lifts", true, "⛔", fill(k.chipLiftsOut, { n: x.liftsOut })) : chip("lifts", false, "✓", k.chipLiftsOk));
-  if (x.stepFree !== null) items.push(chip("platforms", x.stepFree.now < x.stepFree.of, "♿", fill(k.chipStepFree, { n: x.stepFree.now, total: x.stepFree.of })));
-  if (items.length === 0) return "";
-  const at = x.liveAt === null ? "" : `<p class="stpage__stand">${esc(fill(k.chipLive, { t: clock(lang, x.liveAt) }))}</p>`;
-  return `<nav class="stlive__chips" aria-label="${esc(k.now)}"><ul>${items.join("")}</ul>${at}</nav>`;
-}
-
-/** The modes a station is served by, in today's order. */
-const SERVED_MODES = ["rail", "sbahn", "subway", "tram", "bus"] as const;
-type ServedMode = (typeof SERVED_MODES)[number];
-const SERVED_BADGE = { rail: "long", sbahn: "sbahn", subway: "subway", tram: "tram", bus: "bus" } as const;
-const isUName = (l: string): boolean => /^U\s?\d/u.test(l.trim());
-export type LineGroup = { readonly modes: readonly string[]; readonly lines: readonly string[] };
-const strings = (v: unknown): readonly string[] => arr(v).flatMap((x) => (typeof x === "string" ? [x] : []));
-
-/** The interchange's groups (`getTrainBoard` `interchange.lines`); null when the answer holds none. */
-export function lineGroupsOf(data: unknown): readonly LineGroup[] | null {
-  const ic = isObj(data) ? data["interchange"] : null;
-  if (!isObj(ic)) return null;
-  return arr(ic["lines"])
-    .filter(isObj)
-    .map((g) => ({ modes: strings(g["modes"]), lines: strings(g["lines"]) }))
-    .filter((g) => g.lines.length > 0);
-}
-
-/** The modes of the interchange's groups: a tram line named U… an U-Bahn (today's `stationServedOf`). */
-function groupModes(groups: readonly LineGroup[]): readonly string[] {
-  const has: string[] = [];
-  for (const g of groups) {
-    const tram = g.modes.includes("tram");
-    if (g.modes.includes("subway") || (tram && g.lines.some(isUName))) has.push("subway");
-    if (tram && g.lines.some((l) => !isUName(l))) has.push("tram");
-    if (g.modes.includes("bus")) has.push("bus");
-  }
-  return has;
-}
-
-/**
- * The modes served (today's `stationServedOf` and `servedShownOf`): the modes the station's own records name
- * (`listStations`), and the U-Bahn, tram and bus of its interchange; a DB station (an EVA number) always runs trains.
- * Null when neither was read.
- */
-export function servedOf(recordModes: readonly string[] | null, groups: readonly LineGroup[] | null, register: boolean): readonly ServedMode[] | null {
-  if (recordModes === null && groups === null) return null;
-  const has = new Set<string>([...(recordModes ?? []), ...groupModes(groups ?? [])]);
-  const served = SERVED_MODES.filter((m) => has.has(m));
-  if (!register || served.includes("rail") || served.includes("sbahn")) return served;
-  return ["rail", ...served];
-}
-
-/** "Hier fahren" with a badge per mode, in the page's words; "" when none is known. */
-export function servedHtml(lang: Lang, served: readonly ServedMode[] | null): string {
-  if (served === null || served.length === 0) return "";
-  const words = BLOCKS_COPY[lang].place.stations.mode as Readonly<Record<ServedMode, string>>;
-  const badges = served.map((m) => lineBadge(words[m], SERVED_BADGE[m])).join(" ");
-  return `<p class="stlive__served"><strong>${esc(BLOCKS_COPY[lang].station.live.servedBy)}</strong> ${badges}</p>`;
-}
-
-/**
- * "Linien hier" (today's `linesHtml`): the interchange's U-Bahn, tram and bus lines under their mode words, each line
- * linking the board filtered to it. The read failed: the place card's error sentence; nothing to name: nothing.
- */
-export function linesHereHtml(lang: Lang, slug: string | null, groups: readonly LineGroup[] | null | "error"): string {
-  const k = BLOCKS_COPY[lang].station.live;
-  const head = `<strong>${esc(k.linesHere)}</strong>`;
-  if (groups === "error") return `<p class="stlive__lines stlive__lines--error">${head} ${esc(BLOCKS_COPY[lang].place.error)}</p>`;
-  if (groups === null || groups.length === 0) return "";
-  const words = BLOCKS_COPY[lang].place.stations.mode as Readonly<Record<string, string>>;
-  const line = (l: string): string => {
-    if (slug === null) return `<span translate="no">${esc(l)}</span>`;
-    return `<a href="${esc(hrefWith(lang, slug, { line: l }))}" rel="nofollow" translate="no">${esc(l)}</a>`;
-  };
-  const group = (g: LineGroup): string => {
-    const modes = esc(g.modes.map((m) => words[m] ?? m).join(" / "));
-    return `<span class="stlive__mode">${modes}:</span> ${g.lines.map(line).join(", ")}`;
-  };
-  return `<p class="stlive__lines">${head} ${groups.map(group).join(" · ")}</p>`;
 }

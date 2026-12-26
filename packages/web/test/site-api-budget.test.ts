@@ -542,11 +542,11 @@ describe("the trimmed answers", () => {
     expect(hits.sort()).toEqual([
       "api/client.ts \\[\"(terms|query)\"\\]",
       "blocks/place-cards.ts \\.sight\\b",
-      "blocks/station-first.ts \\.sight\\b",
       "features/motorway/ampel.ts \\.sight\\b",
       "features/motorway/around-ampel.ts \\.sight\\b",
       "features/motorway/messages.ts \\[\"sight\"\\]",
       "features/place/road-forecast.ts roadForecast",
+      "features/station/first.ts \\.sight\\b",
     ]);
     // the two card files read the copy's words alone, never an answer's sight
     for (const f of ["features/motorway/around-ampel.ts", "blocks/place-cards.ts"]) {
