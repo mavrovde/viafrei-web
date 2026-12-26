@@ -17,7 +17,7 @@ import { ROAD_FORECAST_READ, trimSiteAnswer } from "../src/api/trim.js";
 import { apiProblemsNow, problemTypeOf, withApiProblems } from "../src/lib/api-problems.js";
 import { readEnv } from "../src/lib/env.js";
 import { formatLogLine, setLogSink } from "../src/lib/log.js";
-import { createSearchApiCache, readHeldCatalogue } from "../src/blocks/site-search.js";
+import { createSearchApiCache, readHeldCatalogue } from "../src/features/search/store.js";
 import { PLACE_CARDS_BUNDLE_PERMITS, readPlaceCardsBundle } from "../src/features/place/reads.js";
 import { PLACE_CARDS_PATH } from "../src/api/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/features/charging/resolve.js";

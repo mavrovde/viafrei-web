@@ -5,9 +5,11 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { all } from "@viafrei/design/testing";
-import { renderNone, searchHref, siteSearch } from "../src/lib/site-search.js";
-import { headerSuggest } from "../src/lib/header-suggest.js";
-import { createSearchApiCache, pointKey } from "../src/blocks/site-search.js";
+import { headerSuggest } from "../src/features/search/header.js";
+import { renderNone, searchHref } from "../src/features/search/print.js";
+import { siteSearch } from "../src/features/search/search.js";
+import { pointKey } from "../src/features/search/stations.js";
+import { createSearchApiCache } from "../src/features/search/store.js";
 import { API_BASE, RELEASE_A, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 import { t } from "../src/i18n/index.js";
 

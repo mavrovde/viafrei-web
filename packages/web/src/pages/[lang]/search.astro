@@ -3,8 +3,8 @@
 import SearchPage from "../../layouts/SearchPage.astro";
 import { isLang } from "../../i18n/index.js";
 import { readEnv } from "../../lib/env.js";
-import { searchApiCache } from "../../blocks/site-search.js";
-import { resolveSearchPage } from "../../lib/search-page.js";
+import { searchApiCache } from "../../features/search/store.js";
+import { resolveSearchPage } from "../../features/search/page.js";
 
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");

@@ -10,7 +10,7 @@ import { motorwayAroundRoute } from "../src/lib/motorway-around.js";
 import { asksFromPage } from "../src/lib/fuel-refresh.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { placeCardsPlaceholder } from "../src/lib/place-first.js";
-import { itemHtml } from "../src/blocks/site-search.js";
+import { itemHtml } from "../src/features/search/print.js";
 import { cellKey } from "../src/location/ladder.js";
 import { islandLoader } from "../src/location/island.js";
 import { fillScript } from "../src/lib/fill.js";
@@ -142,17 +142,17 @@ describe("the signature beside a key", () => {
     const body = JSON.parse((/data-vf-body="([^"]+)"/u.exec(placeCardsPlaceholder("slug:koeln", "de", { how: "page", request: doc }))?.[1] ?? "").replaceAll("&quot;", '"')) as Record<string, unknown>;
     expect(askSigned(PLACE_FILL_SCOPE, ["de", "slug:koeln", "0"], body)).toBe(true);
     expect(askSigned(PLACE_FILL_SCOPE, ["de", "slug:bonn", "0"], body)).toBe(false);
-    const hit = { kind: "station", name: "Köln Hbf", where: [], href: "/de/station/koeln-hbf", score: 1, family: null, read: null } as const;
-    const li = itemHtml({ ...hit, at: OFF_GRID });
+    const hit = { kind: "station", name: "Köln Hbf", where: [], href: "/de/station/koeln-hbf", score: 1 } as const;
+    const li = itemHtml("de", { ...hit, at: OFF_GRID });
     const m = / data-at="pt:50\.93811,6\.95707" data-kind="station" data-g="(\d+\.[\w-]{43})">/u.exec(li);
     expect(askSigned(PLACE_KEY_SCOPE, [OFF_GRID], { g: m?.[1] })).toBe(true);
     // a catalogue key needs none
-    expect(itemHtml({ ...hit, at: "ags:05315000" })).not.toContain("data-g=");
+    expect(itemHtml("de", { ...hit, at: "ags:05315000" })).not.toContain("data-g=");
   });
 
   it("without a key nothing is signed and the markup is as before", () => {
-    const hit = { kind: "station", name: "Köln Hbf", where: [], href: "/de/station/koeln-hbf", score: 1, family: null, read: null, at: OFF_GRID } as const;
-    expect(itemHtml(hit)).toContain(' data-kind="station"><span');
+    const hit = { kind: "station", name: "Köln Hbf", where: [], href: "/de/station/koeln-hbf", score: 1, at: OFF_GRID } as const;
+    expect(itemHtml("de", hit)).toContain(' data-kind="station"><span');
   });
 });
 

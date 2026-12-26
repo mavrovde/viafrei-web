@@ -23,9 +23,10 @@ import { logLine } from "./log.js";
 import { placePointOfPickFromApi, type PickApiOptions } from "../blocks/place-pick.js";
 import { PLACE_ASKS_FILL_MS, PLACE_ASKS_SSR_MS } from "./place-asks.js";
 import { fetchStationSuggest } from "./suggest.js";
-import { renderResults, siteSearch } from "./site-search.js";
-import { headerSuggest } from "./header-suggest.js";
-import type { ApiSearchOptions } from "../blocks/site-search.js";
+import { headerSuggest } from "../features/search/header.js";
+import { renderResults } from "../features/search/print.js";
+import { siteSearch } from "../features/search/search.js";
+import type { SearchApi } from "../features/search/store.js";
 import type { ApiCache } from "../api/cache.js";
 import { SETTINGS } from "./settings.js";
 import { cappedBody } from "./capped-body.js";
@@ -148,7 +149,7 @@ function fuelFailText(lang: Lang): string {
 }
 
 /** POST `/fragment/station-suggest` (2.4.6) — the station search's suggestions for what was typed, `{ q, lang }`. */
-export async function stationSuggestRoute(req: Request, api: ApiSearchOptions): Promise<Response> {
+export async function stationSuggestRoute(req: Request, api: SearchApi): Promise<Response> {
   if (req.method !== "POST") return emptyAnswer(405);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
@@ -158,12 +159,11 @@ export async function stationSuggestRoute(req: Request, api: ApiSearchOptions): 
 }
 
 /**
- * POST `/fragment/search` (#1111) — the header box's suggestions for what was typed, `{ q, lang }`: the digest's groups
- * and the shell's own (pages, News), merged. What was typed travels in the body, never in an address, and is kept by
+ * POST `/fragment/search` (#1111) — the header box's suggestions for what was typed, `{ q, lang }`: viafrei-api's kinds
+ * and the site's own (pages, News), merged. What was typed travels in the body, never in an address, and is kept by
  * nobody (no-store; nothing logs it).
  */
-/** `api`: viafrei-web#13, the digest's kinds written from viafrei-api. */
-export async function siteSearchRoute(req: Request, api: ApiSearchOptions): Promise<Response> {
+export async function siteSearchRoute(req: Request, api: SearchApi): Promise<Response> {
   if (req.method !== "POST") return emptyAnswer(405);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
@@ -175,11 +175,10 @@ export async function siteSearchRoute(req: Request, api: ApiSearchOptions): Prom
 
 /**
  * POST `/fragment/suggest` — the header's one search (#1153): the places and the site search's other kinds in one list
- * (`lib/header-suggest.ts`), `{ q, lang }`. 2.5.8 (#1111 AC 7): a query it accepts is always a 200 — a digest that is
+ * (`features/search/header.ts`), `{ q, lang }`. 2.5.8 (#1111 AC 7): a query it accepts is always a 200 — an API that is
  * late or down leaves its groups out and the box says so; a 400 is what is no question (2–80 characters).
  */
-/** `api`: as `siteSearchRoute`'s; the places part stays the place fragment's. */
-export async function suggestRoute(req: Request, api: ApiSearchOptions): Promise<Response> {
+export async function suggestRoute(req: Request, api: SearchApi): Promise<Response> {
   if (req.method !== "POST") return emptyAnswer(405);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);

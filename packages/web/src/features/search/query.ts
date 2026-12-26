@@ -14,8 +14,8 @@
  *
  * Pure: no I/O, no clock, no language.
  */
-import { canonicalMotorway } from "../site/motorways.js";
-import { isDigit, runEnd } from "./text-scan.js";
+import { canonicalMotorway } from "../../site/motorways.js";
+import { isDigit, runEnd } from "../../lib/text-scan.js";
 
 export const SEARCH_QUERY_MIN = 2;
 const SEARCH_QUERY_MAX = 60;

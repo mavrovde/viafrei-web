@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { searchApiCache } from "../../blocks/site-search.js";
+import { searchApiCache } from "../../features/search/store.js";
 import { readEnv } from "../../lib/env.js";
 import { suggestRoute } from "../../lib/fragment-route.js";
 import { onlyMethod } from "../../shared/answers.js";

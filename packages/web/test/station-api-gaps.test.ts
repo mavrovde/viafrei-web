@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { linkedStationSlugs, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml, withLinkedOsmNotice } from "../src/features/station/osm-notice.js";
-import { readHeldCatalogue } from "../src/blocks/site-search.js";
+import { readHeldCatalogue } from "../src/features/search/store.js";
 import { indexStationsOf, readStationIndex, renderStationIndex, searchIndex } from "../src/blocks/station-index.js";
 import { codesOf } from "../src/features/station/head.js";
 import { renderStationPage } from "../src/features/station/page.js";

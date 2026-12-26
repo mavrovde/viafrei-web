@@ -20,7 +20,7 @@ import { contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "../features/station/osm-notice.js";
-import { readHeldCatalogue } from "./site-search.js";
+import { readHeldCatalogue } from "../features/search/store.js";
 import { isObj, nonEmpty } from "../shared/json.js";
 
 /** The catalogue's first list: the stations of these categories, by Land (today's `STATION_INDEX_LARGEST_MAX_CATEGORY`). */

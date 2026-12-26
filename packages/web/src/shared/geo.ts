@@ -1,5 +1,5 @@
 /** Distances on the earth. */
-type Point = { readonly lat: number; readonly lon: number };
+export type Point = { readonly lat: number; readonly lon: number };
 
 /** The eighth of the compass `to` lies in, seen from `from`: 0 north, then clockwise to 7. */
 export function compassEighth(from: Point, to: Point): number {

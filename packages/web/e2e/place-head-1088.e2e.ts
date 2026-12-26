@@ -213,7 +213,7 @@ describe("search in the headline: address, postcode, district, point of interest
     await page.fill("#place-hq", "Wehlheiden");
     const opt = page.locator("#place-hresults li.place-sug", { hasText: "Wehlheiden" });
     await opt.waitFor({ timeout: 2000 });
-    // the site's own list item (`site-search.ts` itemHtml): "name, town"; the kind word and map link were the old stub's markup
+    // the site's own list item (`features/search/print.ts` itemHtml): "name, town"; the kind word and map link were the old stub's markup
     expect(await opt.textContent()).toContain("Wehlheiden, Kassel");
     expect(await page.getAttribute("#place-hq", "aria-expanded")).toBe("true");
     await opt.locator("a.place-opt").click();
