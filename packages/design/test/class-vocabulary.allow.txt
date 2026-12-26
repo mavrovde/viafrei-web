@@ -1134,3 +1134,16 @@ mwk__all
 late-error
 # the longest stretch without a fast charger, in the charging card (src/blocks/motorway-charging-gap.ts): the main app's own class, styled by the site's stylesheet as a column of a head and its lines; no shared class stacks them so.
 motorway__chgap
+# the states a departure row, its line badge and a status lamp are composed in, written out for the station's first screen (src/styles/first-screen.ts): their rules stand before the sheet.
+is-shown
+pcard__dep
+pcard__dep--cancelled
+pcard__badge--dark
+pcard__state--late
+pcard__state--strong
+pcard__state--cancelled
+pcard__state--timetable
+pcard__state--noforecast
+statusline--amber
+statusline--red
+statusline--unknown

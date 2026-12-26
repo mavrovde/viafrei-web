@@ -12,6 +12,8 @@ import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all } from "@viafrei/design/testing";
 import { startApiMockServer } from "./api-mock-server.js";
+import { departuresTable } from "../src/features/station/departures-table.js";
+import type { Departure } from "../src/features/station/departures.js";
 import { flagSprite } from "../src/i18n/flags.js";
 import { classTable, codeOf, firstScreenCss, foldCss, selectorClasses, selectorIds, selectorTypes, sourceClasses, sourceElements } from "../src/lib/first-screen-css.js";
 
@@ -167,8 +169,12 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
     // every one but the home fetches the whole sheet after its first paint: the home's band below its head is in a phone's first screen
     const { LATE_SHEET_TYPES } = (await vite!.ssrLoadModule("/src/styles/first-screen.ts")) as { LATE_SHEET_TYPES: ReadonlySet<string> };
     expect([...LATE_SHEET_TYPES].sort()).toEqual(["motorway", "news", "place", "road", "state", "station"]);
+    // every type's rules together, each once; the pages without a first screen of their own carry `union`, whose sources
+    // hold no station card, so the station's (its board's rows in every state) may be longer than it, within its own limit
+    const together = [...new Set(Object.values(of).flatMap((css) => css.split("}")))].reduce((n, rule) => n + rule.length + 1, 0);
     for (const [type, css] of Object.entries(of)) {
-      expect(css.length, type).toBeLessThan(union.length);
+      expect(css.length, type).toBeLessThan(together);
+      expect(css.length, type).toBeLessThan(type === "station" ? 45_000 : union.length);
       for (const sel of [":root{", ".site-head", ".pagehead", ".crumbs", ".wrap"]) expect(css, `${type} ${sel}`).toContain(sel);
       expect(css, type).toMatch(/\.flag-sprite\s*\{[^}]*position:\s*absolute/);
       // the first block's source line at its own 13 px before the sheet: at the body's 17 px it stood 8 px taller, and
@@ -295,20 +301,42 @@ describe("the station's cards in its first screen", () => {
     expect(left.filter((name) => !existsSync(`${FEATURE}${name}.ts`))).toEqual([]);
   });
 
-  /** What stands before the hold and waits for the sheet all the same, as it did when this was first stated: the columns and states of the board's rows, a few words' marks. */
-  const WAITING = new Set([
-    "pcard__dep", "pcard__dep--cancelled", "pcard__dest", "pcard__lc", "pcard__pf", "pcard__st", "pcard__state", "pcard__state--cancelled", "pcard__state--late", "pcard__state--strong",
-    "pcard__state--timetable", "pcard__to", "pcard__when", "pcard__refresh", "jumps", "roadsign--warning", "sources__line", "statusline--amber", "statusline--red",
-  ]);
+  /** What stands before the hold and waits for the sheet all the same: marks whose rules move nothing. */
+  const WAITING = ["jumps", "roadsign--warning"];
+  /** The classes some rule of `css` names. */
+  const ruled = (css: string): ReadonlySet<string> => new Set([...css.matchAll(/\.([a-zA-Z_][\w-]*)/gu)].map((m) => m[1]!));
+  /** The classes `html` writes that the whole sheet has a rule for. */
+  const styledIn = (html: string, sheet: ReadonlySet<string>): string[] => [...new Set(all(html, "[class]").flatMap((e) => (e.attrs["class"] ?? "").split(/\s+/u)))].filter((c) => sheet.has(c));
+
   it("every class written before the hold that the sheet has a rule for has one in the first screen, but those stated", async () => {
     const html = await render("/src/pages/[lang]/station/[slug].astro", "/de/station/koeln-hbf", { slug: "koeln-hbf" });
     const before = html.slice(html.indexOf("<body"), html.indexOf('document.createElement("link")'));
     const { station, whole } = await subset();
-    const ruled = (css: string): ReadonlySet<string> => new Set([...css.matchAll(/\.([a-zA-Z_][\w-]*)/gu)].map((m) => m[1]!));
     const [first, sheet] = [ruled(station), ruled(whole)];
-    const written = [...new Set(all(before, "[class]").flatMap((e) => (e.attrs["class"] ?? "").split(/\s+/u)))].filter((c) => sheet.has(c));
+    const written = styledIn(before, sheet);
     expect(written.length).toBeGreaterThan(100);
-    expect(written.filter((c) => !first.has(c) && !WAITING.has(c))).toEqual([]);
+    // the list exactly: a class that got its rule leaves it
+    expect(written.filter((c) => !first.has(c)).sort()).toEqual(WAITING);
+  }, 60_000);
+
+  it("every state a board's row can have is styled before the sheet, not only those the page above shows", async () => {
+    const { station, whole } = await subset();
+    const now = new Date("2026-12-26T08:00:00Z");
+    const row = (o: Partial<Departure>): Departure => ({ line: "U2", travel: "subway", colour: null, destination: "Pankow", aimed: now, delayMin: 0, live: true, cancelled: false, noForecast: false, platform: "1", ...o }) as Departure;
+    const rows = [
+      row({}), row({ cancelled: true }), row({ live: false }), row({ noForecast: true }), row({ delayMin: 2 }), row({ delayMin: 9 }), row({ delayMin: -1 }),
+      row({ travel: "sev", platform: null }), row({ colour: { bg: "#ffdd00", ink: "dark" } }), row({ colour: { bg: "#003399", ink: "light" } }),
+    ];
+    const written = styledIn(departuresTable("de", rows, now, null, { fold: { shown: 1, id: "rest" } }), ruled(whole));
+    expect(written).toEqual(expect.arrayContaining(["pcard__state--late", "pcard__state--strong", "pcard__state--cancelled", "pcard__state--timetable", "pcard__state--noforecast", "pcard__sevline", "pcard__badgebg", "pcard__rest"]));
+    const first = ruled(station);
+    expect(written.filter((c) => !first.has(c))).toEqual([]);
+    // the phone's grid needs the body's rule, and the rows past the fold stay folded: they stood until the sheet came
+    expect(station).toContain(".pcard__board tbody{display:block}");
+    expect(station).toMatch(/@media not print\{:has\(\+ \.pcard__more--rows:not\(\[open\]\)\)[^{]*\.pcard__rest\{display:none\}/u);
+    expect(station).toContain(".pcard__board del{");
+    expect(station).toContain(".pcard__board ins{");
+    for (const lamp of ["red", "amber", "unknown"]) expect(station, lamp).toContain(`.statusline--${lamp} .statusline__lamp{`);
   }, 60_000);
 });
 
