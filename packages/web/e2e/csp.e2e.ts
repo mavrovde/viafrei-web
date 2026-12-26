@@ -155,7 +155,7 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
       const bg = await page.$eval("body", (b) => getComputedStyle(b).backgroundColor);
       expect(bg).toBe("rgb(243, 245, 248)"); // --bg in the light theme
       // no style attribute in the markup (the CSP refuses one); the ONE property a script sets through the CSSOM, which
-      // the CSP allows, is the desktop dashboard's header height on <html> (#1180, `lib/desk.ts`: `--desk-top`), and only
+      // the CSP allows, is the desktop dashboard's header height on <html> (#1180, `features/desk`: `--desk-top`), and only
       // from 1024 px: below, the script writes nothing, so the exception does not hold there
       const desk = (page.viewportSize()?.width ?? 0) >= 1024;
       const inlineStyles = await page.$$eval("[style]", (els, d) => els.filter((e) => !(d && e === document.documentElement && /^--desk-top: \d+px;$/.test(e.getAttribute("style") ?? ""))).length, desk);

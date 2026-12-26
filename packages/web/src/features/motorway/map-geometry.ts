@@ -1,15 +1,15 @@
 /** The road map's geometry, in the frame's units (km): the road's runs, its frame or the radius's, the warned part of the line, the labels that fit. */
 import type { BlockRead } from "../../blocks/common.js";
-import { pathsOf } from "../../blocks/live-map.js";
+import { pathsOf } from "../live-map/lines.js";
 import type { PageYou } from "../../blocks/motorway-you.js";
-import { frameOf } from "../../blocks/state-map.js";
+import { oneDecimal as r1 } from "../map/path.js";
+import { frameOf } from "../map/projection.js";
 import { VG2500 } from "../../generated/vg2500.js";
 import { arr, isObj, objOf } from "../../shared/json.js";
 import { overlaps, type Rect } from "../map/geometry.js";
 import { OVERVIEW_MIN_POPULATION } from "../map/labels.js";
 import type { MapTown } from "../map/layers.js";
 
-export const r1 = (n: number): string => String(Math.round(n * 10) / 10);
 
 export type FramePoint = { readonly x: number; readonly y: number };
 

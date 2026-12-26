@@ -13,7 +13,6 @@ import { fetchTilesFromApi } from "../src/home/from-api.js";
 import { answerCreditsHtml } from "../src/lib/answer-html.js";
 import { registerCreditHtml } from "../src/shared/credit-lines.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
-import { resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
 import { entryAnchor } from "../src/site/source-anchor.js";
 import { withEntryLink } from "../src/site/source-entry.js";
@@ -21,6 +20,7 @@ import { holdSourceRows, listedSources, sourceCredit, sourceRowsOf } from "../sr
 import { creditEntries } from "./credit-entries.js";
 import { renderWith, type Render } from "./invented-source.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
+import { statePageOf } from "./state-page-of.js";
 
 const NOW = new Date("2026-12-22T09:00:00Z");
 const recorded = JSON.parse(readFileSync(new URL("./fixtures/api-snapshots/listSources.json", import.meta.url), "utf8")) as { data: Record<string, unknown>[] };
@@ -46,7 +46,7 @@ const PAGES: Readonly<Record<string, Render>> = {
   "a big city": place("koeln"),
   "a city": place(CITY_SLUG),
   "a motorway": motorway("a7"),
-  "a Land": async (cache) => strings(await resolveStatePageFromApi("de", "nordrhein-westfalen", { cache, now })),
+  "a Land": async (cache) => strings(await statePageOf("de", "nordrhein-westfalen", { cache, now })),
   "a station": async (cache) => strings(await resolveStationPageFromApi("de", "koeln-hbf", { cache, now })),
   "the motorways' top": async (cache) => strings(await fetchMotorwayTopFromApi("de", cache)),
   "the stations' top": async (cache) => strings(await fetchStationTopFromApi("de", cache)),

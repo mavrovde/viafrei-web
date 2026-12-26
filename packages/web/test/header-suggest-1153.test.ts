@@ -1,23 +1,25 @@
 /**
  * #1153: the header's ONE search suggests the site search's places, motorways, stations, junctions, pages and News
- * entries (#1111, every kind read from viafrei-api) in one list (`lib/header-suggest.ts`), ordered by the best match
+ * entries (#1111, every kind read from viafrei-api) in one list (`features/search/header.ts`), ordered by the best match
  * of each group: "A7" leads with the motorway, "Köln Hbf" with the station, "Köln" with the place. Each credit line
  * is printed once.
  */
 import { describe, expect, it } from "vitest";
-import { HEADER_SITE_KINDS, HEADER_SUGGEST_TIMEOUT_MS, mergeSuggest, oneCreditEach } from "../src/lib/header-suggest.js";
+import { oneCreditEach } from "../src/features/search/credits.js";
+import { headerHtml, withStationPoints } from "../src/features/search/header.js";
+import type { Group, Hit, Results } from "../src/features/search/hit.js";
+import type { Kind } from "../src/features/search/kinds.js";
+import { HEADER_SUGGEST_TIMEOUT_MS } from "../src/features/search/limits.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE } from "./api-mock.js";
 import { suggestRoute } from "../src/lib/fragment-route.js";
 import { t } from "../src/i18n/index.js";
-import type { Group, Results } from "../src/lib/site-search.js";
 import { all } from "@viafrei/design/testing";
 
-const sug = (href: string, name: string, where: string): string =>
-  `<li class="place-sug"><a class="place-opt" href="${href}"><span class="place-opt__name" translate="no">${name}</span> <span class="place-opt__where">· ${where}</span></a></li>`;
+const sug = (href: string, name: string, where: string): Omit<Hit, "kind" | "score"> => ({ href, name, where: [where] });
 const GZ = `<p class="place-suggest__credit">Gemeinden: © BKG</p>`;
 const STADA = `<p class="place-suggest__credit">Bahnhöfe: DB InfraGO (CC BY 4.0)</p>`;
-const group = (kind: Group["kind"], best: number, items: readonly string[]): Group => ({ kind, best, total: items.length, items: items.join("") });
+const group = (kind: Kind, best: number, hits: readonly Omit<Hit, "kind" | "score">[]): Group => ({ kind, best, total: hits.length, hits: hits.map((h) => ({ ...h, kind, score: best })) });
 const site = (groups: readonly Group[], credits = "", partial: Results["partial"] = []): Results => ({ groups, partial, credits });
 
 /** The groups of the merged list, in order, by their section class. */
@@ -27,29 +29,28 @@ const hrefs = (html: string): string[] => all(html, "a.place-opt").map((a) => a.
 
 describe("#1153 the header's merged suggestions", () => {
   it("'A7' leads with the motorway", () => {
-    const html = mergeSuggest("de", "A7", site([group("place", 1, [sug("#ags:01001000", "Aabach", "Gemeinde")]), group("motorway", 3, [sug("/de/autobahn/a7", "A7", "Flensburg – Füssen")]), group("exit", 2, [sug("/de/autobahn/a7#ak-kassel", "A7 Kassel-Nord", "Anschluss")])]));
+    const html = headerHtml("de", "A7", site([group("place", 1, [sug("#ags:01001000", "Aabach", "Gemeinde")]), group("motorway", 3, [sug("/de/autobahn/a7", "A7", "Flensburg – Füssen")]), group("exit", 2, [sug("/de/autobahn/a7#ak-kassel", "A7 Kassel-Nord", "Anschluss")])]));
     expect(kinds(html)[0]).toBe("motorway");
     expect(hrefs(html)[0]).toBe("/de/autobahn/a7");
   });
   it("'Köln Hbf' leads with the station page; each credit line once", () => {
-    const html = mergeSuggest("de", "Köln Hbf", site([group("place", 1, [sug("#pt:50.94303,6.95871", "Köln Hbf, Köln", "Bahnhof")]), group("station", 3, [sug("/de/station/koeln-hbf", "Köln Hbf", "Köln")])], `${STADA}${STADA}`));
+    const html = headerHtml("de", "Köln Hbf", site([group("place", 1, [sug("#pt:50.94303,6.95871", "Köln Hbf, Köln", "Bahnhof")]), group("station", 3, [sug("/de/station/koeln-hbf", "Köln Hbf", "Köln")])], `${STADA}${STADA}`));
     expect(kinds(html)).toEqual(["station", "place"]);
     expect(hrefs(html)[0]).toBe("/de/station/koeln-hbf");
     expect(html.split("DB InfraGO").length - 1).toBe(1);
   });
-  it("'Köln' leads with the place; the places, areas and points of interest are the search's own kinds now", () => {
-    expect(HEADER_SITE_KINDS).toEqual(["motorway", "road", "place", "station", "exit", "area", "poi", "page", "news"]);
-    const html = mergeSuggest("de", "Köln", site([group("place", 3, [sug("/de/place/koeln", "Köln", "Gemeinde")]), group("station", 2, [sug("/de/station/koeln-hbf", "Köln Hbf", "Köln")]), group("page", 1, [sug("/de/news", "Neuigkeiten zu Köln", "Seite")])]));
+  it("'Köln' leads with the place", () => {
+    const html = headerHtml("de", "Köln", site([group("place", 3, [sug("/de/place/koeln", "Köln", "Gemeinde")]), group("station", 2, [sug("/de/station/koeln-hbf", "Köln Hbf", "Köln")]), group("page", 1, [sug("/de/news", "Neuigkeiten zu Köln", "Seite")])]));
     expect(kinds(html)).toEqual(["place", "station", "page"]);
     expect(hrefs(html)[0]).toBe("/de/place/koeln");
   });
   it("nothing found is the empty state; a kind that did not answer, or no answer at all, is said in words (2.5.8)", () => {
-    const neither = mergeSuggest("de", "zz", null);
+    const neither = headerHtml("de", "zz", null);
     expect(neither).toMatch(/^<div class="place-suggest site-results ss-none"/);
     expect(neither).toContain(t("de", "search.partial"));
-    expect(mergeSuggest("de", "zz", site([]))).not.toContain(t("de", "search.partial"));
-    expect(mergeSuggest("de", "zz", site([], "", ["place"]))).toContain(t("de", "search.partial"));
-    const some = mergeSuggest("de", "A7", site([group("motorway", 3, [sug("/de/autobahn/a7", "A7", "x")])], "", ["place"]));
+    expect(headerHtml("de", "zz", site([]))).not.toContain(t("de", "search.partial"));
+    expect(headerHtml("de", "zz", site([], "", ["place"]))).toContain(t("de", "search.partial"));
+    const some = headerHtml("de", "A7", site([group("motorway", 3, [sug("/de/autobahn/a7", "A7", "x")])], "", ["place"]));
     expect(kinds(some)).toEqual(["motorway"]);
     expect(some).toContain(t("de", "search.partial"));
   });
@@ -70,8 +71,8 @@ describe("#1153 the header's merged suggestions", () => {
     expect((await suggestRoute(post("K"), a)).status).toBe(400);
   });
   it("#1158 as 0.11.7: a station's line is a plain link in the stations' group, its point a station line of the places'", () => {
-    const pt = '<li class="place-sug place-sug--station"><a class="place-opt" href="/de/station/koeln-hbf" data-at="pt:50.94303,6.95873" data-kind="station"><span class="place-opt__name" translate="no">Köln Hbf</span></a></li>';
-    const html = mergeSuggest("de", "Köln Hbf", site([group("place", 1, [sug("/de/place/koeln", "Köln", "Gemeinde")]), { kind: "station", best: 3, total: 1, items: pt }]));
+    const pt = { href: "/de/station/koeln-hbf", name: "Köln Hbf", where: [], at: "pt:50.94303,6.95873" };
+    const html = headerHtml("de", "Köln Hbf", site([group("place", 1, [sug("/de/place/koeln", "Köln", "Gemeinde")]), group("station", 3, [pt])]));
     // the station named exactly leads, with its page as an ordinary link (followed, nothing kept)
     expect(kinds(html)).toEqual(["station", "place"]);
     const first = all(html, "a.place-opt")[0];
@@ -82,8 +83,15 @@ describe("#1153 the header's merged suggestions", () => {
     expect(kept.map((a) => [a.attrs.href, a.attrs["data-at"]])).toEqual([["/de/station/koeln-hbf", "pt:50.94303,6.95873"]]);
   });
 
+  it("the points go into the places' group, made last where no place was found; without a point the groups stay", () => {
+    const st = group("station", 3, [{ href: "/de/station/a", name: "A", where: [], at: "pt:50.1,6.1" }, { href: "/de/station/b", name: "B", where: [] }]);
+    const poi = group("poi", 1, [sug("/de?at=poi:1", "A", "X")]);
+    expect(withStationPoints([st, poi]).map((g) => [g.kind, g.best, g.total, g.hits.map((h) => h.at ?? null)])).toEqual([["station", 3, 2, [null, null]], ["poi", 1, 1, [null]], ["place", 0, 1, ["pt:50.1,6.1"]]]);
+    expect(withStationPoints([poi])).toEqual([poi]);
+  });
+
   it("prints each credit line once, in the order first met", () => {
-    expect(oneCreditEach(`${GZ}${STADA}`, `${STADA}<p>OSM</p>`)).toBe(`${GZ}${STADA}<p>OSM</p>`);
-    expect(oneCreditEach("", "")).toBe("");
+    expect(oneCreditEach(`${GZ}${STADA}${STADA}<p>OSM</p>`)).toBe(`${GZ}${STADA}<p>OSM</p>`);
+    expect(oneCreditEach("")).toBe("");
   });
 });

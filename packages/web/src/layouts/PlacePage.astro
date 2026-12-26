@@ -32,7 +32,8 @@ import PageHead from "../components/PageHead.astro";
 import { placeCrumbs, placeJsonLd } from "../site/structured-data.js";
 import Crumbs from "../components/Crumbs.astro";
 import { blockHeaderPlace } from "../lib/header-place.js";
-import { deskScript, placeDesk } from "../lib/desk.js";
+import { placeDesk } from "../features/desk/pages.js";
+import { deskScript } from "../features/desk/script.js";
 
 interface Props {
   lang: Lang;

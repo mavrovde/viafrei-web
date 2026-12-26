@@ -719,7 +719,7 @@ stpage__stand
 stpage__sym
 stpage__table
 
-# viafrei-web#13: the Land pages from viafrei-api (src/blocks/state-page.ts), the main app's digest names carried over.
+# viafrei-web#13: the Land pages from viafrei-api (src/features/state/page.ts), the main app's digest names carried over.
 stateindex__counts
 stateindex__lamp
 stateindex__list
@@ -808,7 +808,7 @@ stmap__svg
 stmap-dot
 mw-land
 mw-borders
-# viafrei-web#97: the live map from viafrei-api (src/blocks/live-map.ts), the main app's digest names carried over.
+# viafrei-web#97: the live map from viafrei-api (src/features/live-map), the main app's digest names carried over.
 lmap__asof
 lmap__bar
 lmap__hint
@@ -1045,7 +1045,6 @@ sid-gate__kept
 sid-gate__out
 sid-gate__q
 sid-notice
-place-sug--exit
 # the blocks the site renders from viafrei-api since it left the digest (credits, departures, motorway, place, station, map and Land blocks), each a class the site's stylesheet styles or its scripts select.
 pcard__badge--own
 pcard__badgebg
@@ -1134,3 +1133,16 @@ mwk__all
 late-error
 # the longest stretch without a fast charger, in the charging card (src/blocks/motorway-charging-gap.ts): the main app's own class, styled by the site's stylesheet as a column of a head and its lines; no shared class stacks them so.
 motorway__chgap
+# the states a departure row, its line badge and a status lamp are composed in, written out for the station's first screen (src/styles/first-screen.ts): their rules stand before the sheet.
+is-shown
+pcard__dep
+pcard__dep--cancelled
+pcard__badge--dark
+pcard__state--late
+pcard__state--strong
+pcard__state--cancelled
+pcard__state--timetable
+pcard__state--noforecast
+statusline--amber
+statusline--red
+statusline--unknown

@@ -6,7 +6,7 @@
  * and was never seen by the server: the cell of "use my location" (rounded on the device, a privacy rule that stays),
  * a place remembered in the browser. So a signature cannot be asked of every request. The rule instead:
  *
- *  - a key the SERVER issued (a page's placeholder, `lib/fill.ts`; a suggestion's own point, `blocks/site-search.ts`)
+ *  - a key the SERVER issued (a page's placeholder, `lib/fill.ts`; a suggestion's own point, `features/search/print.ts`)
  *    carries an expiry and a signature (`lib/fragment-token.ts`): read as asked, whoever sends it;
  *  - anything else must be a request from a page of this site by its shape (`asksFromPage`; `approvedAgentAsks`: a
  *    search engine's or an AI assistant's renderer, Lighthouse; or a verified crawler's class), and then only two kinds of key are read:

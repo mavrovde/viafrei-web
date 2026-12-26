@@ -9,7 +9,7 @@ import { withoutYearMark } from "../src/features/charging/status.js";
 import { destinationShown } from "../src/features/station/departures-table.js";
 import { whatOf } from "../src/blocks/news-traffic.js";
 import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes } from "../src/home/report-text.js";
-import { normalizeName, roadPrefixOf, roadRefKey } from "../src/lib/search-query.js";
+import { normalizeName, roadPrefixOf, roadRefKey } from "../src/features/search/query.js";
 import { codeUnitOrder, hasLineTerminator, isLineTerminator, trimEndWhere, isSpace } from "../src/lib/text-scan.js";
 
 const LONG = 50_000;

@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { getHeapStatistics } from "node:v8";
 import { API_BASE, createApiMock, snapshotOf, type MockReply } from "../test/api-mock.js";
 import { siteApiCache } from "../src/home/from-api.js";
-import { readHeldCatalogue, searchApiCache } from "../src/blocks/site-search.js";
+import { readHeldCatalogue, searchApiCache } from "../src/features/search/store.js";
 import { OLD_SPACE_BYTES } from "../src/lib/heap-budget.js";
 import { readCatalogue, readIndexDays, readMotorwayRoads, sitemapApiCache } from "../src/lib/sitemap-api.js";
 import { slugCardsFromApi } from "../src/lib/place-api.js";

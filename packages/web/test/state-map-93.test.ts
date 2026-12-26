@@ -6,7 +6,10 @@ import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { VG2500, VG2500_CREDIT_DE } from "../src/generated/vg2500.js";
 import { timelineHtml } from "../src/features/motorway/timeline.js";
-import { extentOf, frameOf, mapCard, STATE_MAP_DOTS_MAX, stateFrame, utm32 } from "../src/blocks/state-map.js";
+import { frameOf, utm32 } from "../src/features/map/projection.js";
+import { baseMapHtml, extentOf, mapCard, stateFrame } from "../src/features/state/map.js";
+import type { StateReads } from "../src/features/state/read.js";
+import { STATE_MAP_DOTS_MAX } from "../src/features/state/rules.js";
 
 const NRW = { lat0: 50.33, lon0: 5.97, lat1: 52.47, lon1: 9.39 };
 const viewBox = (html: string): number[] => (/viewBox="([^"]+)"/u.exec(html)?.[1] ?? "").split(" ").map(Number);
@@ -25,7 +28,7 @@ describe("the Land page's map (viafrei-web#93)", () => {
   });
 
   it("draws no card without an extent", () => {
-    expect(mapCard("de", "Bremen", null, [{ kind: "jam", lat: 53, lon: 8.8 }], "<footer>x</footer>")).toBe("");
+    expect(mapCard("de", "04", { facts: null } as unknown as StateReads)).toBe("");
   });
 
   it("frames a city-state at least 30 km a side, with the margin, centred on its box", () => {
@@ -40,16 +43,13 @@ describe("the Land page's map (viafrei-web#93)", () => {
   });
 
   it("draws the outline and borders framed to the Land, a dot of its kind per item, the BKG credit, and the dots' sources", () => {
-    const html = mapCard("en", "North Rhine-Westphalia", NRW, [
+    const html = baseMapHtml("en", "North Rhine-Westphalia", NRW, [
       { kind: "closure", lat: 51.2, lon: 7 },
       { kind: "jam", lat: 51.4, lon: 7.2 },
       { kind: "roadworks", lat: 51.5, lon: 7.4 },
       { kind: "warning", lat: 51.6, lon: 7.6 },
       { kind: "other", lat: 51.7, lon: 7.8 },
-    ], `<footer class="statepage__src">Autobahn</footer>`);
-    const card = first(html, "#state-map");
-    expect([card?.tag, card?.attrs["class"]]).toEqual(["section", "statepage__card"]);
-    expect(text((card && first(card, "h2")) ?? { text: "" })).toBe("Map");
+    ], `<footer class="statepage__src">Autobahn</footer>`, "");
     expect(html).toContain(`d="${VG2500.outline}"`);
     expect(html).toContain(`d="${VG2500.borders}"`);
     const f = stateFrame(NRW);
@@ -62,8 +62,8 @@ describe("the Land page's map (viafrei-web#93)", () => {
 
   it("caps the dots, escapes the Land's name, and prints the dots' sources only when a dot is drawn", () => {
     const many = Array.from({ length: STATE_MAP_DOTS_MAX + 5 }, () => ({ kind: "jam", lat: 51, lon: 7 }));
-    expect(all(mapCard("de", "X", NRW, many, ""), "circle")).toHaveLength(STATE_MAP_DOTS_MAX);
-    const none = mapCard("de", "<b>&", NRW, [], `<footer>dots</footer>`);
+    expect(all(baseMapHtml("de", "X", NRW, many, "", ""), "circle")).toHaveLength(STATE_MAP_DOTS_MAX);
+    const none = baseMapHtml("de", "<b>&", NRW, [], `<footer>dots</footer>`, "");
     expect(all(none, "footer").map((e) => text(e))).not.toContain("dots");
     expect(none).toContain("&lt;b&gt;&amp;");
     expect(none).toContain(VG2500_CREDIT_DE);

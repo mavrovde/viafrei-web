@@ -1,12 +1,17 @@
 /**
- * The site search's readers of the API's lists, row by row (`src/blocks/site-search.ts`, viafrei-web#13): a row that
- * does not hold is left out, never a broken hit; and the query's own limits (`src/lib/search-query.ts`). Every row here
+ * The site search's readers of the API's lists, row by row (`src/features/search`, viafrei-web#13): a row that
+ * does not hold is left out, never a broken hit; and the query's own limits (`query.ts`). Every row here
  * is SYNTHETIC.
  */
 import { describe, expect, it } from "vitest";
 import type { BlockRead } from "../src/blocks/common.js";
-import { addressHits, junctionHits, junctionIndex, kreisOf, motorwayHits, placeHits, poiHits, roadHits, searchApiCache, stationHits, stationIndex, within } from "../src/blocks/site-search.js";
-import { matchScoreOfKey, parseSearchQuery, roadRefKey, type SearchQuery } from "../src/lib/search-query.js";
+import { junctionHits, junctionIndex } from "../src/features/search/junctions.js";
+import { motorwayHits } from "../src/features/search/motorways.js";
+import { addressHits, kreisOf, placeHits, poiHits } from "../src/features/search/places.js";
+import { matchScoreOfKey, parseSearchQuery, roadRefKey, type SearchQuery } from "../src/features/search/query.js";
+import { roadHits } from "../src/features/search/roads.js";
+import { stationHits, stationIndex } from "../src/features/search/stations.js";
+import { inTime, searchApiCache } from "../src/features/search/store.js";
 
 const read = (data: unknown): BlockRead => ({ data, meta: { generatedAt: "2026-03-30T08:00:00Z", asOf: null, attribution: [], notesByFamily: {} }, heldMs: 0, stale: false }) as unknown as BlockRead;
 const q = (raw: string): SearchQuery => {
@@ -97,10 +102,10 @@ describe("the hits of each list", () => {
 });
 
 describe("the search's own timing and cache", () => {
-  it("within: a promise that settles in time is its value; a late or a failed one is late", async () => {
-    expect(await within(Promise.resolve(4), 1_000)).toBe(4);
-    expect(typeof (await within(new Promise(() => undefined), 10))).toBe("symbol");
-    expect(typeof (await within(Promise.reject(new Error("x")), 1_000))).toBe("symbol");
+  it("inTime: a promise that settles in time is its value; a late or a failed one is null", async () => {
+    expect(await inTime(Promise.resolve(4), 1_000)).toBe(4);
+    expect(await inTime(new Promise(() => undefined), 10)).toBeNull();
+    expect(await inTime(Promise.reject(new Error("x")), 1_000)).toBeNull();
   });
 
   it("one cache per API origin: the same origin the same cache, another origin a new one", () => {

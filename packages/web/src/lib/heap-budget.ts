@@ -106,7 +106,7 @@ export const OLD_SPACE_BYTES: number = oldSpaceOf(HEAP_LIMIT_BYTES, process.exec
  * Each heap store's share of the old space (budgets on the production flags' 96 MiB in brackets; the held sets they
  * were sized against are measured in `test/heap-budget-116.test.ts`):
  * - `api` (15.36 MiB): the site's API cache (`home/from-api.ts` `siteApiCache`, every page group read from the API);
- * - `search` (5.76 MiB): the site search's held lists (`blocks/site-search.ts`), one German copy;
+ * - `search` (5.76 MiB): the site search's held lists (`features/search/store.ts`), one German copy;
  * - `sitemap` (5.76 MiB): the sitemaps' lists of every kind (`lib/sitemap-api.ts`), one German copy.
  */
 export const HEAP_SHARES = { api: SETTINGS.heapShareApi, search: SETTINGS.heapShareSearch, sitemap: SETTINGS.heapShareSitemap } as const;

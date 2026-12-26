@@ -21,7 +21,7 @@ import { announcementsOf, closuresOf } from "../src/blocks/news-traffic.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { roadContextHtml } from "../src/blocks/road-context.js";
-import { longClosures } from "../src/blocks/state-page.js";
+import { longClosures } from "../src/features/state/situations.js";
 import { countsText, ownPageOf, speedFactsHtml, speedFactsOf, speedNotesHtml } from "../src/blocks/speed-facts.js";
 import { TAGS } from "../src/lib/dates.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";

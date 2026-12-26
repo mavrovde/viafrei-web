@@ -70,6 +70,9 @@ export function relPath(runs: readonly (readonly Pt[])[], step: number, close = 
   return d;
 }
 
+/** A number of a drawing in whole kilometres' units, one decimal. */
+export const oneDecimal = (n: number): string => String(Math.round(n * 10) / 10);
+
 /**
  * 2.4.6 (the owner's A4 near Aachen): THE one rule of a number's precision in every server-drawn map — a fifth
  * of the map's mark unit `u` (`max(w, h) / 110`) or finer, and never coarser than a tenth. A fixed tenth of a km wrote
