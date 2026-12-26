@@ -15,7 +15,8 @@
  *   npm run web:inline        (VF_INLINE_WRITE=1 vitest run packages/web/test/inline-scripts.test.ts)
  */
 import { ACTION_BAR_JS } from "../src/lib/action-bar.js";
-import { DESK_HEAT_JS, DESK_JS } from "../src/lib/desk.js";
+import { DESK_HEAT_JS } from "../src/features/desk/heat.js";
+import { DESK_JS } from "../src/features/desk/script.js";
 import { transformSync } from "esbuild";
 import { placeIsland } from "../src/location/island.js";
 import { askAgain } from "../src/lib/fragment-retry.js";

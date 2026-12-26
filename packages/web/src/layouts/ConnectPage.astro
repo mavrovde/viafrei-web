@@ -49,7 +49,8 @@ import { MCP_SSE_ENDPOINT } from "../site/endpoints.js";
 import { endpointChipHtml } from "../lib/connect-note.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { askAboutOf, askQuestion, asksAbout } from "../lib/next-step.js";
-import { connectDesk, deskScript } from "../lib/desk.js";
+import { connectDesk } from "../features/desk/pages.js";
+import { deskScript } from "../features/desk/script.js";
 
 interface Props {
   lang: Lang;

@@ -11,7 +11,7 @@ import { SETTINGS } from "./settings.js";
 /** Whether a card's HTML lists rows: a list item or a table row. Credit lines are paragraphs, so they are never one. */
 export const hasRows = (html: string): boolean => /<(?:li|tr)[\s>]/u.test(html);
 
-/** The same test in a selector of the desk's configuration (`lib/desk.ts`): the sections without a row. */
+/** The same test in a selector of the desk's configuration (`features/desk`): the sections without a row. */
 export const WITHOUT_ROWS = ":not(:has(li, tr))";
 
 /** The first page of a list, on every page: `WEB_FOLD_CARD_ROWS`. */
