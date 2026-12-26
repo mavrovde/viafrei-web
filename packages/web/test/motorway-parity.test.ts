@@ -18,7 +18,9 @@ import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import type { PlacedReport } from "../src/features/motorway/junctions.js";
-import { MAP_LABELS_MAX, placeDelayLabels, scaleKm } from "../src/features/motorway/map-geometry.js";
+import { OVERVIEW_LABELS_MAX } from "../src/features/map/labels.js";
+import { scaleKm } from "../src/features/map/scale.js";
+import { placeDelayLabels } from "../src/features/motorway/map-geometry.js";
 import { roadMapHtml } from "../src/features/motorway/map.js";
 import { foldSearch, queryOf, scoreOf, suggestions } from "../src/blocks/motorway-search.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
@@ -126,7 +128,7 @@ const chargingA7 = (): unknown => {
     data: {
       road: ROAD,
       sites: [
-        site({ siteId: "cs-1", name: "Schnelllader Probeort", operator: "Strom AG", location: nearJunction(3), maxPowerKw: 300, status: { free: 3, occupied: 1, outOfOrder: 0, stale: 0, total: 4, observedAt: observed }, junction: junctionOf(3) }),
+        site({ siteId: "cs-1", name: "Schnelllader Probeort", operator: "Strom AG", location: nearJunction(3), maxPowerKw: 300, status: { free: 3, occupied: 1, outOfOrder: 0, stale: false, total: 4, observedAt: observed }, junction: junctionOf(3) }),
         site({ siteId: "cs-2", name: null, operator: "Laden GmbH", location: nearJunction(19), points: 2, maxPowerKw: 50, junction: junctionOf(19) }),
       ],
     },
@@ -479,7 +481,7 @@ describe("the map's layers from released routes", () => {
     // 0.11.7's frame of a road from Flensburg to Füssen (`viewBoxOf`: its extent, 3:4 at the least) holds nearly all
     // Germany, and its overview names every Land whose label fits; Hamburg's would sit on the line and is left out
     expect(names).toEqual(["Schleswig-Holstein", "Niedersachsen", "Bremen", "Nordrhein-Westfalen", "Hessen", "Rheinland-Pfalz", "Baden-Württemberg", "Bayern", "Saarland", "Berlin", "Brandenburg", "Mecklenburg-Vorpommern", "Sachsen", "Sachsen-Anhalt", "Thüringen"]);
-    expect(names.length).toBeLessThanOrEqual(MAP_LABELS_MAX);
+    expect(names.length).toBeLessThanOrEqual(OVERVIEW_LABELS_MAX);
     expect(scaleKm(1000)).toBe(200);
     expect(scaleKm(70)).toBe(10);
     expect(scaleKm(240)).toBe(20);

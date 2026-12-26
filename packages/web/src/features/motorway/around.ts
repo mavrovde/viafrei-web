@@ -2,11 +2,12 @@
  * The answer of `getMotorwayAround` read against the road's junctions of `listMotorways`: the anchor, the items within the
  * radius (nearest first), the lamp and its reasons, the map's frame and line with its context, each already cut to the frame.
  */
-import type { Situation } from "../../blocks/entry.js";
 import { typedJunction } from "../../blocks/junction-name.js";
-import type { MapContext, Pt } from "../../blocks/map-context.js";
 import { anyText, arr, isObj, num } from "../../shared/json.js";
 import { exitSlug } from "../../site/slug.js";
+import type { Pt } from "../map/geometry.js";
+import type { MapContext } from "../map/layers.js";
+import type { Situation } from "../situation/situation.js";
 
 export type Sense = "pos" | "neg";
 

@@ -2,7 +2,6 @@
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { footnoteHtml } from "../../blocks/entry.js";
 import { lorryKindOf, lorryOfferHtml, lorryWhatHtml } from "../../blocks/lorry-words.js";
 import { cardHtml, freshHtml } from "../../blocks/motorway-card.js";
 import { showsOriginal } from "../../i18n/original.js";
@@ -12,6 +11,7 @@ import { creditsFor } from "../../shared/answer-credits.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { nonBlank, num, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
+import { footnoteHtml } from "../situation/entry.js";
 import { type AlongJunction, failed, familiesOf, junctionOf, mapOf, partOf, placedWhere, type Row, withheld } from "./along-parts.js";
 import { listMore } from "./layer-rows.js";
 

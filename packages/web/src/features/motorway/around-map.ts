@@ -1,11 +1,15 @@
 /** The radius map of the around block: the line, the marks, the way to the road, the shields and the position, with its legend. */
 import AROUND_COPY from "../../blocks/copy/motorway-around.json" with { type: "json" };
 import { hatchedHtml } from "../../blocks/hatched-marks.js";
-import { contextSources, frameNum, type Pt, renderContext, type ShieldLink } from "../../blocks/map-context.js";
 import { frameOf } from "../../blocks/state-map.js";
 import { escQuoted } from "../../shared/html.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
+import { renderContext } from "../map/context.js";
+import type { Pt } from "../map/geometry.js";
+import { contextSources } from "../map/layers.js";
+import { frameNum } from "../map/path.js";
+import type { ShieldLink } from "../map/shields.js";
 import { aroundDrawingOf, MARK } from "./around-map-view.js";
 import { type AroundHow, type AroundView, COPY, fillCopy, junctionText } from "./around-words.js";
 import type { Around, AroundItemKind } from "./around.js";

@@ -1,7 +1,6 @@
 /** The parts of the along answer (`listMotorwayAlong`) as its cards read them: a part and its outcome, a row's junction, its place and its map link. */
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
-import { type Situation, whereHtml } from "../../blocks/entry.js";
 import { junctionNameHtml } from "../../blocks/junction-name.js";
 import { mapPart } from "../../blocks/map-app.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";
@@ -9,6 +8,8 @@ import { pointOf } from "../../blocks/osm-near.js";
 import { nameHtml } from "../../shared/html.js";
 import { isObj, nonBlank, num } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
+import type { Situation } from "../situation/situation.js";
+import { whereHtml } from "../situation/where.js";
 
 /** A row or a part of the answer, whose fields nobody vouches for. */
 export type Row = Readonly<Record<string, unknown>>;

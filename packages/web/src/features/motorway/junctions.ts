@@ -1,9 +1,9 @@
 /** The road's junctions and the reports placed on them, as every part of a motorway page reads them. */
-import type { Situation } from "../../blocks/entry.js";
 import type { RoadJunction } from "../../blocks/motorway-first.js";
 import { motorwayExitPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
 import { exitSlug } from "../../site/slug.js";
+import type { Situation } from "../situation/situation.js";
 
 /** A report of the conditions, with the card it is listed in (`closures`, `jams`, `roadworks`, `warnings`) and its row's anchor. */
 export type PlacedReport = { readonly s: Situation & { readonly kind: string }; readonly card: "closures" | "jams" | "roadworks" | "warnings"; readonly anchor: string };

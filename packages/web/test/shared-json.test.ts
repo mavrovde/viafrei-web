@@ -15,6 +15,8 @@ describe("the readers", () => {
     expect(kept(json.nonEmpty)).toEqual(["  ", " a  b\n", "a"]);
     expect(kept(json.anyText)).toEqual(["", "  ", " a  b\n", "a"]);
     expect(kept(json.oneLine)).toEqual(["a b", "a"]);
+    expect(VALUES.map(json.textOnLine).filter((x) => x !== "")).toEqual(["a b", "a"]);
+    expect([5, null, undefined, " "].map(json.textOnLine)).toEqual(["", "", "", ""]);
   });
   it("numbers are finite, whole or counts; an object is no list and not null", () => {
     expect(kept(json.num)).toEqual([0, 1.5]);
@@ -55,6 +57,8 @@ describe("a shared helper is written once", () => {
     ["oneLine", "const str = (v: unknown): string | null => (typeof v === \"string\" && v.trim() !== \"\" ? v.replace(/\\s+/gu, \" \").trim() : null);"],
     ["num", "const num = (x: unknown): number | null => (Number.isFinite(x) ? (x as number) : null);"],
     ["isInstant", "const instant = (x: unknown): x is string => typeof x === \"string\" && !Number.isNaN(Date.parse(x));"],
+    ["textOnLine", "const text = (v: unknown): string => (typeof v === \"string\" ? v.replace(/\\s+/gu, \" \").trim() : \"\");"],
+    ["oneSpaced", "const tidy = (t: string) => t.trim().replace(/\\s+/g, \" \");"],
     ["nameHtml", "import { esc } from \"@viafrei/design\";\nconst name = (n: string): string => `<span translate=\"no\">${esc(n)}</span>`;"],
     ["esc", "const escapeAttr = (s: string) => s.replace(/&/g, \"&amp;\").replace(/\"/g, \"&quot;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\");"],
     ["unescapeAttr", "const u = (s: string) => s.replace(/&#39;/g, \"'\").replace(/&quot;/g, '\"').replace(/&lt;/g, \"<\").replace(/&gt;/g, \">\").replace(/&amp;/g, \"&\");"],

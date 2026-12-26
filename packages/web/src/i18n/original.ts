@@ -5,6 +5,7 @@
  * prints the API's translation, marked as one, or says in its own words that the text is German only. How a card
  * writes that is the card's matter; whether it may is decided here.
  */
+import { oneSpaced } from "../shared/text.js";
 import type { Lang } from "../site/pages.js";
 
 /** The language the publishers write in. */
@@ -22,9 +23,8 @@ type PageWords =
   | { readonly by: "translation"; readonly text: string }
   | { readonly by: "none"; readonly pending: boolean };
 
-const squashed = (t: string): string => t.replace(/\s+/gu, " ").trim();
 /** Whether a translation only says its original again (names, numbers, a line's stops): nothing was translated. */
-export const saysTheSame = (original: string, translated: string | null): boolean => squashed(translated ?? "") === squashed(original);
+export const saysTheSame = (original: string, translated: string | null): boolean => oneSpaced(translated ?? "") === oneSpaced(original);
 
 /**
  * The words a page in `lang` prints for a publisher's `original`, given the API's `translation` of it (null: none came).

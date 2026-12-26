@@ -29,7 +29,7 @@ import { FUEL_NEAR_RADIUS_M, FUEL_OUTER_RADIUS_M } from "../src/blocks/place-fue
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M } from "../src/features/place/rules.js";
 import { ADDRESS_SUGGEST_LIMIT, DISTRICT_ASK_LIMIT, DISTRICT_SUGGEST_LIMIT, PLACE_SUGGEST_LIMIT, POI_SUGGEST_LIMIT, RESULTS_PER_PAGE, SUGGEST_PER_KIND } from "../src/blocks/site-search.js";
 import { SID_MAX_IDS } from "../src/lib/sid.js";
-import { STREETS_BYTES_OVERVIEW, STREETS_BYTES_ZOOMED } from "../src/blocks/map-context.js";
+import { STREETS_BYTES_OVERVIEW, STREETS_BYTES_ZOOMED } from "../src/features/map/streets.js";
 import { AROUND_DEFAULT_KM } from "../src/lib/motorway-around.js";
 import { STATION_NEAR_M } from "../src/blocks/station-page.js";
 import { CHALLENGE_MAX_BODY_BYTES, challengePage, POW_BATCH } from "../src/overload/challenge.js";

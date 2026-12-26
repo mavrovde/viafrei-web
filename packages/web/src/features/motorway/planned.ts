@@ -1,5 +1,5 @@
 /** The planned closures and works of a road's status, each as the situation its entry is written from. */
-import type { Situation } from "../../blocks/entry.js";
+import type { Situation } from "../situation/situation.js";
 
 /** Whether a planned item is a closure: planned works and restrictions stand in the same list. */
 export const isPlannedClosure = (x: { readonly term?: string }): boolean => x.term === undefined || x.term === "closure";

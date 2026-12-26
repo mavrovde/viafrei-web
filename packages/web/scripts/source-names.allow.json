@@ -4,7 +4,7 @@
   "src/blocks/example-fuel.ts": { "ids": ["tankerkoenig"], "why": "legal duty: the fuel price operation and its purpose note are bound to this one source by its terms" },
   "src/blocks/fuel-board.ts": { "ids": ["bkg_gvisys"], "why": "the fuel board's town names come from the municipality register, credited where the answer credits it" },
   "src/blocks/fuel-page.ts": { "ids": ["tankerkoenig"], "why": "legal duty: the fuel price operation and its purpose note are bound to this one source by its terms" },
-  "src/blocks/map-context.ts": { "ids": ["bkg_vg250", "osm_streets", "bast_lcl", "bkg_gvisys"], "why": "the drawn base map's own data (outlines, streets, junctions), which the site ships itself" },
+  "src/features/map/layers.ts": { "ids": ["bkg_vg250", "osm_streets", "bast_lcl", "bkg_gvisys"], "why": "the drawn base map's own data (outlines, streets, junctions), which the site ships itself" },
   "src/blocks/motorway-first.ts": { "ids": ["autobahn", "bast_lcl", "bkg_gvisys"], "why": "the first answer's three registers (sweep, junctions, municipalities), each credited when the answer credits it" },
   "src/blocks/motorway-fuel.ts": { "ids": ["tankerkoenig"], "why": "legal duty: the fuel price operation and its purpose note are bound to this one source by its terms" },
   "src/blocks/motorway-measured.ts": { "ids": ["los_nrw", "los_nrw_sites", "los_nrw_lanes", "los_nrw_lane_sites"], "why": "the measured lanes and sites of one operator: the API states counts and no source per count" },

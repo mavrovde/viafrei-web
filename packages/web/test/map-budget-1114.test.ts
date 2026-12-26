@@ -10,7 +10,7 @@
 import { gzipSync } from "node:zlib";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
-import { MAP_GZIP_MAX } from "../src/blocks/map-context.js";
+import { MAP_GZIP_MAX } from "../src/features/map/streets.js";
 import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import { slugCardsFromApi } from "../src/lib/place-api.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";

@@ -5,7 +5,6 @@
 import type { ApiCache } from "../../api/cache.js";
 import { type ChargingFilter, isChargingFiltered, NO_CHARGING_FILTER } from "../../blocks/charging-filter-bar.js";
 import { type BlockRead, readBlock } from "../../blocks/common.js";
-import { OVERVIEW_MIN_POPULATION } from "../../blocks/map-context.js";
 import type { CardPaging } from "../../blocks/motorway-card-pager.js";
 import type { FormRadius } from "../../blocks/motorway-filter-form.js";
 import { type ChargingAsk, MOTORWAY_CONDITIONS_FIRST_LIMIT, MOTORWAY_CONDITIONS_LIMIT, readConditionsPages, wholeListEndsAt } from "../../blocks/motorway-pager.js";
@@ -15,6 +14,7 @@ import type { CardRetryKind } from "../../lib/motorway-retry-href.js";
 import { SETTINGS } from "../../lib/settings.js";
 import type { ExitVerdict } from "../../lib/sitemap-api.js";
 import type { Lang } from "../../site/pages.js";
+import { OVERVIEW_MIN_POPULATION } from "../map/labels.js";
 import { banStatesOf } from "./ban.js";
 import type { MotorwayApiAnswer } from "./head.js";
 import type { MotorwayReads } from "./page-parts.js";

@@ -5,7 +5,8 @@
  * never folded either (a generic word is no evidence). The site's row is its most severe member (a closure with works
  * is a closure), "in both directions" when its members' directions differ. Pure; the rows come nearest first.
  */
-import { publishedHeadline, type Situation } from "../blocks/entry.js";
+import { publishedHeadline } from "../features/situation/headline.js";
+import type { Situation } from "../features/situation/situation.js";
 import { codeUnitOrder } from "./text-scan.js";
 
 /** How far apart two items of one site may lie on a road (a long works site's two directions, its ramps). */

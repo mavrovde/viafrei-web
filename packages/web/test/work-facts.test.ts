@@ -6,7 +6,9 @@
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { entryHtml, translatedNoteHtml, type Situation } from "../src/blocks/entry.js";
+import { entryHtml } from "../src/features/situation/entry.js";
+import { translatedNoteHtml } from "../src/features/situation/message.js";
+import type { Situation } from "../src/features/situation/situation.js";
 import { explanationOf, limitsUnsaidHtml, workFactsHtml, workTranslations } from "../src/blocks/work-facts.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";

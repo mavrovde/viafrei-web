@@ -2,7 +2,6 @@
 import { cityTrafficHtml } from "../../blocks/city-traffic.js";
 import { atOf, berlinWhen, type BlockRead, lacksSources, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
-import { rowNow, type Situation } from "../../blocks/entry.js";
 import { placeLorry } from "../../blocks/place-lorry.js";
 import { roadContextHtml } from "../../blocks/road-context.js";
 import { statingFamilies } from "../../blocks/road-statements.js";
@@ -10,6 +9,8 @@ import { TAGS } from "../../lib/dates.js";
 import { listFormat } from "../../lib/intl-formats.js";
 import { objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
+import { rowNow } from "../situation/phase.js";
+import type { Situation } from "../situation/situation.js";
 import { cardList, type CardView, cardWords, failedView, lead, note, placeCard, watchWords } from "./card.js";
 import type { Point } from "./cells.js";
 import { ageOf, footOf, ring } from "./parts.js";

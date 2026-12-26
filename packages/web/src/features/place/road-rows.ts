@@ -1,6 +1,5 @@
 /** The rows of the road read, which the roads and the motorways card, the first block and the place's map share. */
 import { atOf, type BlockRead } from "../../blocks/common.js";
-import { entryHtml, messageAnchor, messageTextHtml, publishedHeadline, rowNow, type Situation, sourcesOfSituation, translatedNoteHtml, whatText } from "../../blocks/entry.js";
 import { type PlaceMapMark, roadMark } from "../../blocks/place-map.js";
 import { limitsUnsaidHtml } from "../../blocks/work-facts.js";
 import { showsOriginal } from "../../i18n/original.js";
@@ -9,6 +8,12 @@ import { metresBetween } from "../../shared/geo.js";
 import { isObj, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { placePath } from "../../site/places.js";
+import { entryHtml } from "../situation/entry.js";
+import { publishedHeadline, whatText } from "../situation/headline.js";
+import { messageAnchor, messageTextHtml, translatedNoteHtml } from "../situation/message.js";
+import { rowNow } from "../situation/phase.js";
+import type { Situation } from "../situation/situation.js";
+import { sourcesOfSituation } from "../situation/sources.js";
 import type { CardContext } from "./card.js";
 import type { Point } from "./cells.js";
 import { inRing } from "./rows.js";

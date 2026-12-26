@@ -33,5 +33,7 @@ export const nonEmpty = (v: unknown): string | null => (typeof v === "string" &&
 export const anyText = (v: unknown): string | null => (typeof v === "string" ? v : null);
 /** A text on one line, every run of spaces and line ends one space; null when nothing is left. */
 export const oneLine = (v: unknown): string | null => str(v)?.replace(/\s+/gu, " ") ?? null;
+/** The same; "" when nothing is left, and for what is no text. */
+export const textOnLine = (v: unknown): string => oneLine(v) ?? "";
 /** Whether it is a text that names an instant. */
 export const isInstant = (v: unknown): v is string => typeof v === "string" && !Number.isNaN(Date.parse(v));

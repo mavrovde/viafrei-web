@@ -6,21 +6,16 @@ import type { NowMeta } from "../home/germany-now.js";
 import { showsOriginal } from "../i18n/original.js";
 import type { Lang } from "../site/pages.js";
 import { fillHtml, nameHtml } from "./html.js";
+import { oneSpaced } from "./text.js";
 
 const RVWD = /Verkehrswarndienst|RVWD|Landesmeldestelle Baden-Württemberg/u;
 const RVWD_NAMES = /Rahmenrichtlinie für den Verkehrswarndienst|Landesmeldestelle Baden-Württemberg|Verkehrswarndienst|RVWD/gu;
 
-/**
- * The German a publisher's note carries into a translated page's note: its proper names (the RVWD's bodies, KVB's
- * company name) and its own words quoted („Diese Echtzeitdaten sind ungeprüft.“), each printed as a name a page
- * does not translate (`translate="no"`), as every publisher name on the site is.
- */
-const squashed = (t: string): string => t.replace(/\s+/gu, " ").trim();
 /** ViaFrei's own speed-camera notice as the API says it (German, English): the site's copy says it in every language. */
-const SPEED_NOTICE: ReadonlySet<string> = new Set([BLOCKS_COPY.de.place.speed.notice, BLOCKS_COPY.en.place.speed.notice].map(squashed));
+const SPEED_NOTICE: ReadonlySet<string> = new Set([BLOCKS_COPY.de.place.speed.notice, BLOCKS_COPY.en.place.speed.notice].map(oneSpaced));
 
 /** Whether a note is that notice, which a speed card says as its first line. */
-export const isSpeedNotice = (note: string): boolean => SPEED_NOTICE.has(squashed(note));
+export const isSpeedNotice = (note: string): boolean => SPEED_NOTICE.has(oneSpaced(note));
 
 /** The notice in the page's words, the court it cites printed as a name. */
 export const speedNoticeHtml = (lang: Lang): string => esc(BLOCKS_COPY[lang].place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"));
@@ -28,6 +23,11 @@ export const speedNoticeHtml = (lang: Lang): string => esc(BLOCKS_COPY[lang].pla
 /** The API's note on the Hamburg car parks: its German quote is the city's own words. */
 const HAMBURG_NOTE = /^Free spaces of the Hamburg car parks: the publisher states („[^“]*“) — these real-time figures are unverified\.$/u;
 
+/**
+ * The German a publisher's note carries into a translated page's note: its proper names (the RVWD's bodies, KVB's
+ * company name) and its own words quoted („Diese Echtzeitdaten sind ungeprüft.“), each printed as a name a page
+ * does not translate (`translate="no"`), as every publisher name on the site is.
+ */
 const NOTE_GERMAN = /„[^“]*“|Rahmenrichtlinie für den Verkehrswarndienst|Landesmeldestelle Baden-Württemberg|Verkehrswarndienst|Kölner Verkehrs-Betriebe AG/gu;
 
 type NoteContext = { readonly lang: Lang; readonly meta: Pick<NowMeta, "statements"> };
