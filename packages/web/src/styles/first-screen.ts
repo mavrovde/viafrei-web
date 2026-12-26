@@ -54,9 +54,9 @@ export const STATION_CARD_MODULES: Readonly<Record<string, string>> =
 
 /**
  * The modules that write a Land page's cards: every one of its feature but the map (its drawing's rules come with the
- * sheet), the index of the sixteen, the reads and what decides an address.
+ * sheet), the index of the sixteen, the reads and what decides an address. `first-screen-css.test.ts` states the list.
  */
-const STATE_CARD_MODULES: Readonly<Record<string, string>> =
+export const STATE_CARD_MODULES: Readonly<Record<string, string>> =
   import.meta.glob<string>(["../features/state/*.ts", "!../features/state/{index-page,map,read,resolve}.ts"], { query: "?raw", import: "default", eager: true });
 
 /** The one element of `flagSprite()` the first screen must style: its hidden sprite. */

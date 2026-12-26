@@ -80,13 +80,18 @@ const withPoints = (hits: readonly SourcedHit[], points: ReadonlyMap<string, str
     return at === undefined ? h : { ...h, at };
   });
 
+/** #1158: the points of the stations a query names, for the header's list only; null when it asks none or the read did not come. */
+export async function readStationPoints(lang: Lang, q: SearchQuery, o: SearchApi, ms: number): Promise<ReadonlyMap<string, string> | null> {
+  if (o.stationPoints !== true) return null;
+  const r = await inTime(readTyped(o.cache, lang, "/v1/stations", { q: q.text, railway: true }, ms), ms);
+  return r === null ? null : stationPoints(lang, r.data);
+}
+
 /** A catalogue whose entries carry no name finds nothing: missing, never guessed. */
-export async function findStations(lang: Lang, q: SearchQuery, o: SearchApi, ms: number): Promise<readonly SourcedHit[]> {
-  // #1158: the points, asked beside the held catalogue (never after it), for the header's list only
-  const named = o.stationPoints === true ? inTime(readTyped(o.cache, lang, "/v1/stations", { q: q.text, railway: true }, ms), ms) : null;
+export async function findStations(lang: Lang, q: SearchQuery, o: SearchApi, points: Promise<ReadonlyMap<string, string> | null>): Promise<readonly SourcedHit[]> {
   const r = need(await readHeldCatalogue(o.cache, "stations"));
   if (!namesStations(r.data)) throw new Error("the stations' catalogue names no station");
   const hits = stationHits(lang, stationIndex(r.data), r, q);
-  const points = hits.length > 0 ? await named : null;
-  return points === null ? hits : withPoints(hits, stationPoints(lang, points.data));
+  const known = hits.length > 0 ? await points : null;
+  return known === null ? hits : withPoints(hits, known);
 }

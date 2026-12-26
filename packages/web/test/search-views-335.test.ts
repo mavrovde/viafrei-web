@@ -1,5 +1,6 @@
 /** What the site search decides (`src/features/search`), apart from the markup. Every row is SYNTHETIC. */
 import { describe, expect, it } from "vitest";
+import { all, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { deadlineOf, groupsOf } from "../src/features/search/api-search.js";
 import { familiesOf } from "../src/features/search/credits.js";
@@ -9,6 +10,7 @@ import { type SearchAsk, wants } from "../src/features/search/kinds.js";
 import { RESULTS_PER_PAGE, SEARCH_RESULTS_DEADLINE_MS, SEARCH_SUGGEST_DEADLINE_MS, SUGGEST_PER_KIND } from "../src/features/search/limits.js";
 import { pageAskOf } from "../src/features/search/page.js";
 import { placeAsks, rankPlaces } from "../src/features/search/place-list.js";
+import { renderResults } from "../src/features/search/print.js";
 import type { SearchApi } from "../src/features/search/store.js";
 
 const read = (families: readonly string[]): BlockRead => ({ data: null, meta: { attribution: families.map((family) => ({ family })) }, heldMs: 0, stale: false }) as unknown as BlockRead;
@@ -84,6 +86,26 @@ describe("the groups", () => {
     expect(all.groups.map((g) => [g.kind, g.best, g.total])).toEqual([["motorway", 3, 2]]);
     expect(all.partial).toEqual(["station", "poi"]);
     expect(groupsOf(answers, page("poi"))).toEqual({ groups: [], partial: ["poi"] });
+  });
+});
+
+describe("a kind with more hits than a box shows", () => {
+  it("ranks by the best of those shown, so a hidden one lifts no group", () => {
+    const found = [...Array.from({ length: SUGGEST_PER_KIND }, (_, i) => hit("station", `s${String(i)}`, 1)), hit("station", "exact", 3)];
+    const best = (ask: SearchAsk): readonly number[] => groupsOf([{ kinds: ["station"], found: { station: found } }], ask).groups.map((g) => g.best);
+    expect([best(SUGGEST), best(page(null))]).toEqual([[1], [3]]);
+  });
+});
+
+describe("a name from outside", () => {
+  it("is printed escaped, in its name and beside it, in the box and on the page", () => {
+    const bad = `<b>"&'`;
+    const groups = [{ kind: "station" as const, best: 3, total: 1, hits: [hit("station", bad, 3, { where: [bad], href: "/de/station/x" })] }];
+    for (const ask of [SUGGEST, page(null)]) {
+      const html = renderResults("de", "x", { groups, partial: [], credits: "" }, ask);
+      expect([...all(html, ".place-opt__name"), ...all(html, ".place-opt__where [translate]")].map(text), ask.mode).toEqual([bad, bad]);
+      expect(all(html, "b")).toEqual([]);
+    }
   });
 });
 

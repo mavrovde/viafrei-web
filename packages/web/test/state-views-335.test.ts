@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import { alertsOf } from "../src/features/state/alerts.js";
+import { alertsBlock, alertsOf } from "../src/features/state/alerts.js";
 import { countsOf, type KindCounts, landNowOf } from "../src/features/state/counts.js";
 import { firstSentence, topKey, topReports } from "../src/features/state/first.js";
 import { indexRowsOf } from "../src/features/state/index-page.js";
@@ -119,6 +119,15 @@ describe("rail and public transport", () => {
     expect([a?.shown.length, a?.more, a?.shown[0]?.lines, a?.shown[0]?.until]).toEqual([5, 4, ["1", "2", "4", "5", "6", "7"], null]);
     expect(alertsOf(read({ alerts: [] }))).toEqual({ shown: [], more: 0 });
     expect(alertsOf(read(null))).toBeNull();
+  });
+
+  it("the source of an alert shown is credited, one of an alert not shown is not", () => {
+    const [own] = meta.attribution;
+    if (own === undefined) throw new Error("no recorded attribution");
+    const credited = { ...meta, attribution: [{ ...own, family: "shown", text: "© SHOWN" }, { ...own, family: "hidden", text: "© HIDDEN" }] };
+    const alerts = ["shown", "shown", "shown", "shown", "shown", "hidden"].map((f) => ({ header: "Störung", sourceFamilies: [f] }));
+    const html = alertsBlock("de", "05", read({ alerts }, { meta: credited }), NOW);
+    expect([html.includes("© SHOWN"), html.includes("© HIDDEN")]).toEqual([true, false]);
   });
 });
 

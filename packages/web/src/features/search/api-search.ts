@@ -12,20 +12,25 @@ import { motorwayHits } from "./motorways.js";
 import { findPlaces, PLACE_LIST_KINDS } from "./place-list.js";
 import { parseSearchQuery, type SearchQuery } from "./query.js";
 import { findRoads } from "./roads.js";
-import { findStations } from "./stations.js";
+import { findStations, readStationPoints } from "./stations.js";
 import { inTime, need, readHeldMotorways, type SearchApi } from "./store.js";
 
 /** What a source found of its kinds, and those of them a part of it could not answer. */
 type Found = Partial<Record<SearchedKind, readonly SourcedHit[]>> & { readonly missing?: readonly SearchedKind[] };
 type Source = { readonly kinds: readonly SearchedKind[]; readonly find: () => Promise<Found> };
 
-const sourcesOf = (lang: Lang, q: SearchQuery, o: SearchApi, ms: number): readonly Source[] => [
-  { kinds: ["motorway"], find: async () => ({ motorway: motorwayHits(lang, need(await readHeldMotorways(o.cache, false)), q) }) },
-  { kinds: ["road"], find: async () => ({ road: await findRoads(lang, q.text, o) }) },
-  { kinds: ["exit"], find: async () => ({ exit: await findJunctions(lang, q, o, ms) }) },
-  { kinds: ["station"], find: async () => ({ station: await findStations(lang, q, o, ms) }) },
-  { kinds: PLACE_LIST_KINDS, find: () => findPlaces(lang, q, o, ms) },
-];
+/** One source per read of the kinds an ask wants. The stations' points are asked here, first of all: they have the least time. */
+function sourcesOf(lang: Lang, q: SearchQuery, ask: SearchAsk, o: SearchApi, ms: number): readonly Source[] {
+  const points = wants(ask, "station") ? readStationPoints(lang, q, o, ms) : Promise.resolve(null);
+  const all: readonly Source[] = [
+    { kinds: ["motorway"], find: async () => ({ motorway: motorwayHits(lang, need(await readHeldMotorways(o.cache, false)), q) }) },
+    { kinds: ["road"], find: async () => ({ road: await findRoads(lang, q.text, o) }) },
+    { kinds: ["exit"], find: async () => ({ exit: await findJunctions(lang, q, o, ms) }) },
+    { kinds: ["station"], find: async () => ({ station: await findStations(lang, q, o, points) }) },
+    { kinds: PLACE_LIST_KINDS, find: () => findPlaces(lang, q, o, ms) },
+  ];
+  return all.filter((s) => s.kinds.some((k) => wants(ask, k)));
+}
 
 /** The deadline of a kind for an ask. */
 export const deadlineOf = (ask: SearchAsk, o: SearchApi): number => o.deadlineMs ?? (ask.mode === "page" ? SEARCH_RESULTS_DEADLINE_MS : SEARCH_SUGGEST_DEADLINE_MS);
@@ -50,7 +55,7 @@ export async function searchApi(lang: Lang, raw: string, ask: SearchAsk, o: Sear
   const q = parseSearchQuery(raw);
   if (q === null) return null;
   const ms = deadlineOf(ask, o);
-  const sources = sourcesOf(lang, q, o, ms).filter((s) => s.kinds.some((k) => wants(ask, k)));
+  const sources = sourcesOf(lang, q, ask, o, ms);
   const answers = await Promise.all(sources.map(async ({ kinds, find }) => ({ kinds, found: await inTime(find(), ms) })));
   const { groups, partial } = groupsOf(answers, ask);
   return { groups, partial, credits: creditsHtml(lang, groups.flatMap((g) => g.hits)) };

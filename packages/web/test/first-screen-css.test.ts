@@ -280,16 +280,20 @@ describe("a station page: the sheet after its live board", () => {
   }, 60_000);
 });
 
-describe("the station's cards in its first screen", () => {
-  it("are read from exactly these modules: one that comes, goes or moves is stated here", async () => {
-    if (vite === undefined) throw new Error("vite did not start");
-    const { STATION_CARD_MODULES } = (await vite.ssrLoadModule("/src/styles/first-screen.ts")) as { STATION_CARD_MODULES: Readonly<Record<string, string>> };
-    expect(Object.keys(STATION_CARD_MODULES).map((path) => path.replace(/^.*\/|\.ts$/gu, "")).sort()).toEqual([
+describe("a feature's cards in its page's first screen", () => {
+  const MODULES = {
+    STATION_CARD_MODULES: [
       "alerts", "around", "board", "board-choices", "board-filter", "board-step", "board-view", "board-words", "card-parts", "chips", "choice", "connections", "departures",
       "facilities", "facts", "figures", "first", "head", "late", "lift-view", "lifts", "lines-here", "live-head", "nearby", "page", "parking-charging", "platforms", "read",
       "roads", "rules", "sections", "sources", "stop-map", "stop-rows", "stop-view", "stops", "travel-mode",
-    ]);
-    for (const [path, source] of Object.entries(STATION_CARD_MODULES)) expect(source.length, path).toBeGreaterThan(0);
+    ],
+    STATE_CARD_MODULES: ["alerts", "counts", "facts", "first", "land", "page", "parts", "rail", "rules", "situations", "stations", "traffic", "warnings", "week"],
+  } as const;
+  it.each(["STATION_CARD_MODULES", "STATE_CARD_MODULES"] as const)("%s are exactly these: one that comes, goes or moves is stated here", async (name) => {
+    if (vite === undefined) throw new Error("vite did not start");
+    const read = ((await vite.ssrLoadModule("/src/styles/first-screen.ts")) as Readonly<Record<typeof name, Readonly<Record<string, string>>>>)[name];
+    expect(Object.keys(read).map((path) => path.replace(/^.*\/|\.ts$/gu, "")).sort()).toEqual(MODULES[name]);
+    for (const [path, source] of Object.entries(read)) expect(source.length, path).toBeGreaterThan(0);
   }, 60_000);
 
   it.each(["station", "state"])("%s: leave out only modules that exist: a renamed one would come in unseen", (feature) => {

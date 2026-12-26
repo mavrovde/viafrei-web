@@ -86,8 +86,10 @@ describe("#1158 the header's station lines carry their point", () => {
   it("a station listStations places: data-at and data-kind beside its page; a plain link when it is not answered", async () => {
     const list = snap("listStations");
     const row = { ...(list.data as Record<string, unknown>[])[0], name: "Köln Hbf", slug: "koeln-hbf", location: { lat: 50.943029, lon: 6.958729 } };
-    const { cache } = apiOf({ listMotorways: motorways([]), listStations: () => ok({ ...list, data: [row] }) });
+    const { m, cache } = apiOf({ listMotorways: motorways([]), listStations: () => ok({ ...list, data: [row] }) });
     const html = (await headerSuggest("de", "Köln Hbf", { cache })) ?? "";
+    // the point has the header's 300 ms only: its read is the first to ask for a permit
+    expect(m.calls[0]?.url.pathname).toBe("/v1/stations");
     // as 0.11.7's header: the stations' group links the page plainly, the places' group carries the station's point
     const lines = all(html, "a.place-opt").filter((x) => x.attrs.href === "/de/station/koeln-hbf");
     expect(lines.map((x) => x.attrs["data-at"] ?? null)).toEqual([null, "pt:50.94303,6.95873"]);
