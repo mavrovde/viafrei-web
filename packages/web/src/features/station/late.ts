@@ -51,7 +51,7 @@ export function stationLateOf(c: StationCards): StationLate {
  * #1175: the block's link to the parking card, which stands in the place cards' fragment and not in the block's: only
  * when that fragment holds one, under its own title.
  */
-export function withParkingJump(first: string | null, area: string | null): string | null {
+function withParkingJump(first: string | null, area: string | null): string | null {
   if (first === null || area === null) return first;
   const title = /id="pcard-parking-t"[^>]*>(?:<span[^>]*>[^<]*<\/span>)?\s*([^<]+)</u.exec(area)?.[1]?.trim();
   if (title === undefined || title === "") return first;

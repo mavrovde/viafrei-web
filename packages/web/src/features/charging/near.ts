@@ -45,6 +45,12 @@ export function nearSitesOf(data: unknown, own: Pick<Site, "slug" | "id"> | null
     .sort((a, b) => a.metres - b.metres);
 }
 
+/** The sites nearby the page lists: the nearest, only those whose own feed's line the answer carries (a row that cannot be credited is not shown). */
+export function nearShown(near: BlockRead | null, own: Site): readonly NearSite[] {
+  const credited = new Set((near?.meta.attribution ?? []).map((a) => a.family));
+  return near === null ? [] : nearSitesOf(near.data, own).filter((n) => credited.has(n.family)).slice(0, ENERGY_ALTERNATIVES_SHOWN);
+}
+
 export const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;
 
 /** A nearby site's list item: its page link and its distance. */

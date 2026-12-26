@@ -84,3 +84,13 @@ export function tallyOf(points: readonly Point[]): Tally {
   for (const p of points) t[p.state] += 1;
   return t;
 }
+
+/** The highest power any point of the site states, kW; null when none does. */
+export function maxPowerOf(s: Pick<Site, "points">): number | null {
+  const powers = s.points.flatMap((p) => (p.maxKw !== null && p.maxKw > 0 ? [p.maxKw] : []));
+  return powers.length === 0 ? null : Math.max(...powers);
+}
+/** The plugs of the site's points, each once. */
+export const plugsOf = (s: Pick<Site, "points">): readonly Connector[] => [...new Set(s.points.flatMap((p) => p.plugs))];
+/** How many points a feed states a current state of (free, taken or out of order). */
+export const currentOf = (t: Tally): number => t.available + t.occupied + t.out_of_order;

@@ -10,13 +10,11 @@ import type { Lang } from "../../site/pages.js";
 import { addressOf } from "./address.js";
 import { plugHtml } from "./plugs.js";
 import { POWER_CLASS_NAME, powerClassOf } from "./power.js";
-import { REGISTER_FAMILY, type Site, tallyOf } from "./site.js";
+import { maxPowerOf, plugsOf, REGISTER_FAMILY, type Site, tallyOf } from "./site.js";
 import { chargerBayHtml, chargingAvailabilityHtml, dotsHtml, endedSourceLine } from "./status.js";
 
 /** The site's map link (an OpenStreetMap point), or "". */
-export const mapLinkOf = (lang: Lang, s: { readonly lat: number | null; readonly lon: number | null }): string => {
-  return mapLink(lang, s.lat, s.lon);
-};
+export const mapLinkOf = (lang: Lang, s: Pick<Site, "lat" | "lon">): string => mapLink(lang, s.lat, s.lon);
 
 /** A row's map link after its distance on a card: " · <link>", or "" (the main app's `mapPart`). */
 export const chargingMapPart = (lang: Lang, s: Site): string => {
@@ -72,9 +70,8 @@ function chargingHead(s: Site, where: string, page: string | null): string {
 /** A charging block's power line: the highest power with its class chip, the points, a chip per plug; "" with none. */
 function chargingPowerLine(lang: Lang, s: Site): string {
   const k = BLOCKS_COPY[lang].place.charging;
-  const powers = s.points.map((p) => p.maxKw).filter((x): x is number => x !== null && x > 0);
-  const maxKw = powers.length === 0 ? null : Math.max(...powers);
-  const plugs = [...new Set(s.points.flatMap((x) => x.plugs))];
+  const maxKw = maxPowerOf(s);
+  const plugs = plugsOf(s);
   const cls = powerClassOf(maxKw, plugs);
   const power: string[] = [];
   if (maxKw !== null && cls !== null) {

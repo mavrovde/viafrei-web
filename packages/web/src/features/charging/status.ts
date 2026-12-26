@@ -7,11 +7,11 @@ import { dateTimeFormat } from "../../lib/intl-formats.js";
 import { isSpace, trimEndWhere } from "../../lib/text-scan.js";
 import type { Lang } from "../../site/pages.js";
 import { CHARGING_DOTS_MAX } from "./rules.js";
-import { type BayTally, type Point, type PointState, type Tally, tallyOf } from "./site.js";
+import { type BayTally, currentOf, type Point, type PointState, type Tally, tallyOf } from "./site.js";
 
 /** Free is green, none free amber; with nothing current the lamp does not know, and is never green. */
 export function chargingLamp(t: Tally): StatusLamp {
-  if (t.available + t.occupied + t.out_of_order === 0) return "unknown";
+  if (currentOf(t) === 0) return "unknown";
   return t.available > 0 ? "green" : "amber";
 }
 
@@ -28,20 +28,23 @@ const newestAt = (points: readonly Point[], states: readonly PointState[]): Date
 export function chargingAvailabilityHtml(lang: Lang, points: readonly Point[], now: Date): string {
   const w = BLOCKS_COPY[lang].place.charging;
   const t = tallyOf(points);
-  const fresh = t.available + t.occupied + t.out_of_order;
+  const timeOf = (at: Date | null): string => (at === null ? "" : berlinWhen(lang, at, now));
+  const staleAt = timeOf(newestAt(points, ["stale"]));
   const unknownTail = t.unknown === 0 ? "" : `, ${fill(w.unknownTail, { n: t.unknown })}`;
-  const staleAsOf = newestAt(points, ["stale"]);
-  const staleAt = staleAsOf === null ? "" : berlinWhen(lang, staleAsOf, now);
-  if (fresh === 0 && t.stale > 0) return `<span class="pcard__live pcard__live--stale">${esc(fill(w.staleOnly, { t: staleAt }) + unknownTail)}</span>`;
+  if (currentOf(t) === 0) {
+    if (t.stale === 0) return `<span class="pcard__live pcard__live--unknown">${esc(w.noStatus)}</span>`;
+    return `<span class="pcard__live pcard__live--stale">${esc(fill(w.staleOnly, { t: staleAt }) + unknownTail)}</span>`;
+  }
   const staleTail = t.stale === 0 ? "" : `, ${fill(w.staleTail, { n: t.stale, t: staleAt })}`;
-  const statusAsOf = newestAt(points, ["available", "occupied", "out_of_order"]);
-  const stamp = statusAsOf === null ? "" : ` <span class="pcard__seen">(${esc(fill(w.at, { t: berlinWhen(lang, statusAsOf, now) }))})</span>`;
-  let head: string;
-  if (t.available > 0) head = fill(w.free, { n: t.available, m: fresh });
-  else if (t.occupied > 0) head = w.occupied;
-  else if (t.out_of_order > 0) head = w.outOfOrder;
-  else return `<span class="pcard__live pcard__live--unknown">${esc(w.noStatus)}</span>`;
-  return `<span class="pcard__live">${esc(head + staleTail + unknownTail)}</span>${stamp}`;
+  const statusAt = timeOf(newestAt(points, ["available", "occupied", "out_of_order"]));
+  const stamp = statusAt === "" ? "" : ` <span class="pcard__seen">(${esc(fill(w.at, { t: statusAt }))})</span>`;
+  return `<span class="pcard__live">${esc(currentWord(lang, t) + staleTail + unknownTail)}</span>${stamp}`;
+}
+/** "N von M frei"; when nothing is free the worst true state, "belegt" before "außer Betrieb". */
+function currentWord(lang: Lang, t: Tally): string {
+  const w = BLOCKS_COPY[lang].place.charging;
+  if (t.available > 0) return fill(w.free, { n: t.available, m: currentOf(t) });
+  return t.occupied > 0 ? w.occupied : w.outOfOrder;
 }
 
 /** The main app's `chargerBayHtml` (#580): one sensor says free, occupied or no current reading; several their counts. */
@@ -73,7 +76,7 @@ export function endedSourceLine(lang: Lang, lastBodyAt: Date | null): string {
 
 /** The dots: one per point with a live state, at most `CHARGING_DOTS_MAX` then "+n"; none where no point is current. */
 export function dotsHtml(t: Tally): string {
-  if (t.available + t.occupied + t.out_of_order === 0) return "";
+  if (currentOf(t) === 0) return "";
   const dot = (cls: string, n: number): string[] => new Array<string>(n).fill(`<span class="evst__dot evst__dot--${cls}"></span>`);
   const kinds = [...dot("free", t.available), ...dot("taken", t.occupied), ...dot("out", t.out_of_order), ...dot("none", t.stale + t.unknown)];
   const more = kinds.length > CHARGING_DOTS_MAX ? `<span class="evst__more">+${String(kinds.length - CHARGING_DOTS_MAX)}</span>` : "";

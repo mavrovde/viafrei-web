@@ -74,7 +74,7 @@ export function sideViewOf(side: Side, r: BlockRead | null, f: BoardFilter): Sid
 }
 
 /** A further step: its departures (none: nothing left in the window), how many the window still holds after them, and where the next step starts. */
-export type StepView = { readonly departures: readonly Departure[]; readonly rest: number; readonly next: StepStart | null };
+type StepView = { readonly departures: readonly Departure[]; readonly rest: number; readonly next: StepStart | null };
 
 /** A step from its answer: the window's rows from `after` to its end, the `skip` rows at `after` already shown left out; null when it is no board. */
 export function stepViewOf(ask: BoardMoreAsk, data: unknown): StepView | null {
