@@ -7,12 +7,15 @@
 import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
-import { stopSurveyHtml } from "../src/blocks/place-cards.js";
+import { equipmentHtml, stopEquipment } from "../src/features/place/stop-survey.js";
 import { placeLorry } from "../src/blocks/place-lorry.js";
 import { nearChargerFamilies, placeChargerHtml } from "../src/blocks/motorway-layers.js";
 import { sourcesFoot } from "../src/blocks/common.js";
 import { parkingOptions, roadLorry } from "../e2e/api-world-place.js";
 import { attributionOf, stopBoards } from "../e2e/api-world-station.js";
+import type { Lang } from "../src/site/pages.js";
+
+const stopSurveyHtml = (lang: Lang, survey: unknown, facilities: unknown = null): string => equipmentHtml(lang, stopEquipment(lang, survey, facilities, []));
 
 const textOf = (html: string): string => html.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ").trim();
 const KOELN = "50.9413,6.9583";

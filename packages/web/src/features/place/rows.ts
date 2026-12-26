@@ -40,7 +40,7 @@ export const familiesOf = (rows: readonly Row[]): ReadonlySet<string> => new Set
 
 type MarkedCard = "stations" | "parking" | "lorry" | "charging";
 /** The anchor of a card's k-th row, which its mark on the map links. */
-const rowAnchor = (card: MarkedCard, k: number): string => `${card}-r${String(k)}`;
+export const rowAnchor = (card: MarkedCard, k: number): string => `${card}-r${String(k)}`;
 /** A card's items, each under its anchor. */
 export const anchored = (card: MarkedCard, items: readonly string[]): readonly string[] => items.map((x, k) => x.replace(/^<li>/u, `<li id="${rowAnchor(card, k)}">`));
 

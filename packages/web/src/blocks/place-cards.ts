@@ -1,66 +1,30 @@
 /**
- * The shared place cards from viafrei-api (viafrei-web#13): the "around here" card set of the place page
- * and the exit page (`exit`), and later the station page. The main app writes them in its
- * digest (`presentation/place-tiles.ts` over `cards/*`); here each card reads one released operation at the place's
- * point (`at=`) and the site writes every word around the answer's codes and numbers (`BLOCKS_COPY[lang].place`, the
- * main app's words unchanged).
- *
- * The cards, in the main app's order: the Ampel (the worse of `listRoadConditions`'s and `getWeatherRisk`'s lamps, a
- * read that failed a yellow reason of its own), the DWD warnings, public transport (`listStopBoards`: the nearest stops
- * with their next departures, each stop's board the station page's board), fuel (the frame
- * only: its prices are the person-gated fragment, `place-fuel.ts`), parking and lorry parking (`listParkingOptions`),
- * roads (`listRoadConditions`, each row the shared entry), the motorways (`listNearby`'s junctions), charging
- * (`listChargingOptions`), the everyday needs (`listNearby`'s needs), the neighbouring towns
- * (`listNeighbouringPlaces`, place pages only) and the planned speed enforcement (`listSpeedCameras`).
- *
- * Each card has its outcomes: rows; its own "none" sentence when the answer is empty; the stale line when the site's
- * cache kept the answer past its life; the error sentence when the API did not answer or the answer does not hold.
- * Every credit line is the answer's own (`meta.attribution`), printed beside the rows it covers. No Tankerkönig datum
- * is ever read here: the fuel card is its frame, and the page's script asks the prices for a person's view.
- *
- * viafrei-web#110: every card that is no error card asks its question to the reader's AI assistant under its rows
- * (`pcard__ask`, the digest's `card()` words), the cards an assistant can also watch a second line, then the "only with
- * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
+ * What a place's page says around its cards: the traffic light with its map, the first block, the low-emission zone and
+ * the block of what is quiet. The cards themselves stand in `features/place/`, one module each; `set.ts` prints them all.
  */
 import { creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
-import { isKvbUnit, kvbUnitLabel } from "../lib/kvb-units.js";
 import { standOf } from "../home/germany-now.js";
 import { alwaysShownText, esc, foldWhole, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { whenOfRow } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
-import type { ApiCache } from "../api/cache.js";
-import { type Lang } from "../site/pages.js";
-import { placePath } from "../site/places.js";
-import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, instant, sourceNameOf, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, sourcesFoot, staleHtml, oldLampsOf, type BlockRead, readAt } from "./common.js";
+import type { Lang } from "../site/pages.js";
+import { atOf, instant, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, staleHtml, oldLampsOf, type BlockRead, readAt } from "./common.js";
 import { creditLines, withoutUnowned } from "../shared/credit-lines.js";
-import { BLOCKS_COPY, closedOnce, fill, plural, pluralWith, type Plural } from "./copy.js";
-import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
+import { BLOCKS_COPY, closedOnce, fill, plural } from "./copy.js";
 import { closureIdle, familiesOfSituation, greenText, lampedNow, rowNow, whatText, type Situation } from "./entry.js";
-import { distanceText } from "./place-fuel.js";
 import { connectNoteLineHtml } from "../lib/connect-note.js";
 import { calendarDay, TAGS, berlinDayOf } from "../lib/dates.js";
-import { mapPart } from "./map-app.js";
-import { placePunctualityOf, punctualityCredits, punctualityLeadHtml, type PlacePunctuality } from "./place-punctuality.js";
 import { numberFormat } from "../lib/intl-formats.js";
-import type { Attribution } from "../home/germany-now.js";
 import { apiLangOf } from "../api/client.js";
-import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./osm-station-notice.js";
-import { readStationIndex } from "./station-index.js";
-import { departuresFold, lastPlannedOf } from "../lib/card-more.js";
 import { placeMapHtml, type PlaceMapMark } from "./place-map.js";
-import { sharingHtml } from "./place-sharing.js";
-import { coachesHtml } from "./coach-departures.js";
-import { stopAlertsHtml } from "./place-alerts.js";
-import { cardList, cardWords, failedView, lead, note, placeCard, watchWords, type CardContext, type CardView } from "../features/place/card.js";
+import { note } from "../features/place/card.js";
 import { isAutobahnCardRow, roadAnchorsOf, roadRowsOf } from "../features/place/road-rows.js";
-import { rowMarks } from "../features/place/rows.js";
 import { warningsCount, warningsOf } from "../features/place/warnings.js";
 import { arr, isObj, num, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 import { PLACE_LIMITS, PLACE_RINGS_M } from "../features/place/rules.js";
-import { type Point } from "../features/place/cells.js";
-import { ageOf, footLines, footOf, isLamp, type Lamp, LAMP_WORD, ring } from "../features/place/parts.js";
+import type { Point } from "../features/place/cells.js";
+import { footOf, isLamp, type Lamp, LAMP_WORD, ring } from "../features/place/parts.js";
 
 /** A place overview's named point, "lat,lon" to five places (the place page's cards' `at`); null without a name or a location. */
 export function namedPointOf(data: unknown): { readonly name: string; readonly at: string } | null {
@@ -274,178 +238,6 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
 
 // ---------------------------------------------------------------- the cards
 
-const STOP_MODES = ["rail", "sbahn", "subway", "tram", "bus"] as const;
-type StopMode = (typeof STOP_MODES)[number];
-const MODE_ICON: Readonly<Record<"rail" | "tram" | "bus", string>> = { rail: "🚆", tram: "🚊", bus: "🚌" };
-/** A mode as a badge: S and U are the signs themselves, read out by their full name; the others a pictogram, read out likewise. */
-function modeBadge(lang: Lang, m: StopMode): string {
-  const word = esc(BLOCKS_COPY[lang].place.stations.mode[m]);
-  if (m === "sbahn" || m === "subway") {
-    const letter = m === "sbahn" ? "S" : "U";
-    return `<span class="pcard__mode pcard__mode--${letter.toLowerCase()}"><span aria-hidden="true" translate="no">${letter}</span><span class="visually-hidden">${word}</span></span>`;
-  }
-  return `<span class="pcard__mode pcard__mode--${m}"><span aria-hidden="true">${MODE_ICON[m]}</span><span class="visually-hidden">${word}</span></span>`;
-}
-
-/** The minutes the answer's window spans (the boards' "next N minutes"); the API's default hour when it names none. */
-function windowMinutes(data: Record<string, unknown>): number {
-  const w = isObj(data["window"]) ? data["window"] : {};
-  const from = Date.parse(str(w["from"]) ?? "");
-  const until = Date.parse(str(w["until"]) ?? "");
-  return Number.isNaN(from) || Number.isNaN(until) || until <= from ? 60 : Math.round((until - from) / 60_000);
-}
-
-/** The city survey publishers, named on the card as their own credit lines name them (prod 0.11.7's `SURVEY_PUBLISHER`, #586, #612). */
-const SURVEY_PUBLISHER: Readonly<Record<string, string>> = { dresden_bf_haltestellen: "Landeshauptstadt Dresden", muenster_bf_haltestellen: "Stadtwerke Münster", vbb_haltestellenzugaenge: "VBB" };
-/** The national survey's two lists, labelled as the BFRK's and with their checked state. */
-const NATIONAL_SURVEYS: ReadonlySet<string> = new Set(["bfrk_spnv", "bfrk_oepnv"]);
-
-/**
- * What a step-free survey counted at a stop (`listStopBoards` include=survey, `stops[].survey`), as prod 0.11.7's
- * stations card said it: a survey, never a working lift — "Erhebung VBB: 3 Aufzüge" behind the stop's one closed
- * "Ausstattung" disclosure under its departures. A city publisher states no data status, so it is named, never called
- * checked. Nothing when the answer carries no survey (a stop no survey lists).
- */
-export function stopSurveyHtml(lang: Lang, survey: unknown, facilities: unknown = null, attribution: readonly Attribution[] = []): string {
-  const s = BLOCKS_COPY[lang].place.stations;
-  const units = facilityUnitsOf(facilities);
-  const surveyLine = stopSurveyLine(lang, survey, attribution);
-  if (surveyLine === "" && units.length === 0) return "";
-  // #1147: a unit out of service is said in the summary, per kind, without opening anything; named in the facts line
-  const kinds = [...new Set(units.map((u) => u.kind))];
-  const words = s.facility as Readonly<Record<string, string>>;
-  const down = kinds.flatMap((k) => {
-    const n = units.filter((u) => u.kind === k && u.state === "inactive").length;
-    return n === 0 ? [] : [`${words[k] ?? words["other"] ?? k}: ${String(n)} ${s.outOfService}`];
-  });
-  const out = units.filter((u) => u.state === "inactive").map((u) => u.name);
-  const parts = [surveyLine, out.length === 0 ? "" : `<strong>${esc(s.outOfService)}:</strong> ${out.map((x) => esc(x)).join(", ")}`].filter((x) => x !== "");
-  const summary = `${esc(s.facilities)}${down.length === 0 ? "" : ` · <strong>${esc(down.join(", "))}</strong>`}`;
-  return `<details class="pcard__more"><summary class="pcard__moresum">${summary}</summary><div class="pcard__morebody"><span class="pcard__sub pcard__fac">${parts.join(" · ")}</span></div></details>`;
-}
-
-type FacilityUnit = { readonly kind: string; readonly state: string; readonly name: string; readonly family: string | null };
-/**
- * A stop's lifts and escalators (`listStopBoards` include=facilities, `stops[].facilities`, as `listStationFacilities`
- * answers them), each named as the station page names it: its position, a KVB unit by its Kennung, else its number.
- */
-function facilityUnitsOf(facilities: unknown): readonly FacilityUnit[] {
-  if (!isObj(facilities) || !Array.isArray(facilities["facilities"])) return [];
-  return facilities["facilities"].filter(isObj).map((u) => {
-    const family = str(u["sourceFamily"]);
-    const kvb = isKvbUnit(family);
-    const name = (kvb ? kvbUnitLabel(str(u["id"]) ?? "", str(u["position"])) : (str(u["position"]) ?? str(u["equipmentNo"]))) ?? str(u["id"]) ?? "";
-    return { kind: str(u["kind"]) ?? "other", state: str(u["state"]) ?? "unknown", name, family };
-  });
-}
-/** The families of a stop's units, for its credit. */
-const facilityFamiliesOf = (facilities: unknown): readonly string[] => facilityUnitsOf(facilities).flatMap((u) => (u.family === null ? [] : [u.family]));
-
-/** The survey's line ("Erhebung VBB: 3 Aufzüge"), escaped; "" when the answer carries no survey that counted something. */
-function stopSurveyLine(lang: Lang, survey: unknown, attribution: readonly Attribution[]): string {
-  if (!isObj(survey) || typeof survey["source"] !== "string") return "";
-  const s = BLOCKS_COPY[lang].place.stations;
-  const v = s.survey;
-  const count = (word: Plural, n: number | null): string | null => (n === null || n <= 0 ? null : pluralWith(lang, word, n, { n }));
-  const b = isObj(survey["boarding"]) ? survey["boarding"] : null;
-  const counted = [
-    survey["stepFree"] === "yes" ? v.stepFreeYes : survey["stepFree"] === "partial" ? v.stepFreePartial : null,
-    count(v.boardingLevel, b === null ? null : num(b["level"])),
-    count(v.boardingLimited, b === null ? null : num(b["limited"])),
-    count(v.boardingNone, b === null ? null : num(b["none"])),
-    count(v.lifts, num(survey["lifts"])),
-    count(v.ramps, num(survey["ramps"])),
-    count(v.guidance, num(survey["guidance"])),
-  ].filter((t): t is string => t !== null);
-  if (counted.length === 0) return "";
-  // a survey the site has no words of its own for is named by its credit line; the two national ones are the BFRK's
-  const source = survey["source"];
-  const line = NATIONAL_SURVEYS.has(source) ? undefined : attribution.find((a) => a.family === source);
-  const by = SURVEY_PUBLISHER[source] ?? (line === undefined ? undefined : sourceNameOf(line));
-  const label = by !== undefined ? fill(v.labelBy, { by }) : survey["validated"] === true ? v.labelChecked : v.label;
-  return esc(`${label}: ${counted.join(", ")}`);
-}
-
-/**
- * The nearest stops and what leaves there (`listStopBoards`, the main app's transit card): each stop with its modes (the
- * modes its listed departures carry), its walk, and its departures as the station page's board writes them; the mode
- * chips over them when more than one mode leaves. A stop the API names a station page for (its `slug`) links
- * it. The credits are the families of the departures shown: the timetable's and each live feed that spoke for one.
- *
- * 0.11.7's region lead stands over the stops (`placePunctualityOf`): the share of late trips in the city, Kreis or
- * Land, the window and the skipped stops, credited by its own answer; the card asks for attention (its pill) when that
- * share does or a shown departure is cancelled. Each stop's line ends with its map links (" · Karte · Google Maps").
- */
-function stationsCard(lang: Lang, r: BlockRead | null, coaches: BlockRead | null | undefined, now: Date, catalogue: BlockRead | null | undefined, ownStation: string | null = null, punct: PlacePunctuality = { kind: "none" }, fold = false, page: string | null = null): CardView {
-  const c = BLOCKS_COPY[lang].place;
-  const s = c.stations;
-  const pLead = punctualityLeadHtml(lang, punct);
-  // a stated or withheld lead stands first; a failed one is a note after the stops (0.11.7's `stationsPiece`)
-  const [before, after] = punct.kind === "figure" ? [pLead, ""] : ["", pLead];
-  const pAttention = punct.kind === "figure" && punct.attention;
-  const pFoot = (credited: ReadonlySet<string>): string => punctualityCredits(lang, punct, credited);
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["stops"])) return failedView(lang, s.error, coachesHtml(lang, coaches, [], now));
-  const stops = r.data["stops"].filter(isObj).filter((x) => (num(x["distanceM"]) ?? Infinity) <= PLACE_RINGS_M.stops);
-  const d = ring(lang, PLACE_RINGS_M.stops);
-  // #711: the shared bikes, a block of their own under the card's sources (0.11.7's `after`), whether or not a stop is near
-  const bikes = sharingHtml(lang, r, now);
-  // #308: the coaches and private trains, after the local stops; a train a stop lists too stands once, at its stop
-  const apart = coachesHtml(lang, coaches, stops.flatMap((x) => arr(x["departures"]).filter(isObj)), now);
-  if (stops.length === 0) return { state: "none", body: before + lead(fill(s.none, { d })) + after + staleHtml(lang, r, now) + apart, credits: sourcesFoot(lang, footLines(lang, r) + pFoot(new Set(r.meta.attribution.map((a) => a.family)))), attention: pAttention, after: bikes };
-  const shown = stops.map((st) => ({ st, deps: departuresOf(st["departures"]), raw: arr(st["departures"]).filter(isObj) }));
-  // a stop's station page is linked only against the held catalogue — a page the OpenStreetMap match alone
-  // decided brings the match's ODbL notice into the card's foot, once (the digest's place-tiles `card()`); with no
-  // catalogue, or a decided page whose match the catalogue does not credit, the stop is named, not linked
-  const decided = catalogue === null || catalogue === undefined ? null : osmDecidedSlugsOf(catalogue.data);
-  const credit = catalogue?.meta.attribution.find((a) => a.family === OSM_STATION_FAMILY) ?? null;
-  const links = (slug: string | null): slug is string => slug !== null && isStationSlug(slug) && decided !== null && (credit !== null || !decided.has(slug));
-  const items = shown.map(({ st, deps, raw }, k) => {
-    const name = str(st["name"]) ?? "";
-    const slug = str(st["slug"]);
-    // #1084: on a station's page its own stop is the current page, named "dieser Bahnhof" (the digest's `hereHead`)
-    const own = slug !== null && slug === ownStation && isStationSlug(slug);
-    const head = own
-      ? `<a href="${esc(stationPath(lang, slug))}" aria-current="page">${nameHtml(name)}</a> <span class="pcard__here">${esc(s.here)}</span>`
-      : links(slug)
-        ? `<a href="${esc(stationPath(lang, slug))}">${nameHtml(name)}</a>`
-        : nameHtml(name);
-    const modes = STOP_MODES.filter((m) => raw.some((x) => x["mode"] === m));
-    const dist = num(st["distanceM"]);
-    const walk = dist === null ? "" : esc(`${distanceText(lang, dist)} · ${fill(s.walk, { w: Math.max(1, Math.ceil(dist / 80)) })}`);
-    // row #14 (#938 E1): the stop's next departures behind a fold, read from the last one shown
-    const loc = isObj(st["location"]) ? st["location"] : {};
-    const lat = num(loc["lat"]);
-    const lon = num(loc["lon"]);
-    // 0.11.7's stop line ends with its map links, as #181's message rows do (`mapPart`: nothing for a stop without a point)
-    const sub = `<span class="pcard__sub">${modes.map((m) => modeBadge(lang, m)).join(" ")}${modes.length === 0 || walk === "" ? "" : " "}${walk}${mapPart(lang, lat, lon)}</span>`;
-    const stopId = str(st["stopId"]);
-    const last = lastPlannedOf(raw);
-    const fold = deps.length === 0 || lat === null || lon === null || stopId === null || last === null ? "" : departuresFold(lang, `${lat.toFixed(6)},${lon.toFixed(6)}`, stopId, last, 1);
-    return `<li><span id="stations-r${String(k)}" class="pcard__stop">${head}</span>${sub}${deps.length === 0 ? "" : departuresTable(lang, deps, now) + fold}${stopSurveyHtml(lang, st["survey"], st["facilities"], r.meta.attribution)}</li>`;
-  });
-  // a survey said on a stop is credited beside the departures (its family is the survey's `source`)
-  const surveyed = shown.flatMap(({ st }) => [...(isObj(st["survey"]) && stopSurveyLine(lang, st["survey"], r.meta.attribution) !== "" ? [st["survey"]["source"]] : []), ...facilityFamiliesOf(st["facilities"])]);
-  // 0.11.7's alerts under the stops: the first in a line, "Alle Meldungen (N)" in a fold, each shown one credited
-  const german = page !== null ? placePath("de", page) : ownStation !== null ? stationPath("de", ownStation) : null;
-  const alerts = stopAlertsHtml(lang, r, now, german === null ? null : `${german}#pcard-stations`);
-  const families = [...shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])), ...surveyed, ...alerts.families].map((f) => ({ sourceFamily: f }));
-  const body = before + lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + cardList(items, fold) + alerts.html + after + staleHtml(lang, r, now) + apart;
-  const linksDecided = credit !== null && shown.some(({ st }) => { const s = str(st["slug"]); return links(s) && decided?.has(s) === true; });
-  const credited = new Set(families.map((f) => f.sourceFamily).filter((f): f is string => typeof f === "string"));
-  const cancelled = shown.some(({ deps }) => deps.some((x) => x.cancelled));
-  return { state: "rows", body: body, credits: sourcesFoot(lang, footLines(lang, r, families) + pFoot(credited)) + (linksDecided ? osmStationNoticeHtml(lang, r.meta, credit) : ""), attention: pAttention || cancelled, after: bikes };
-}
-
-/**
- * The held station catalogue the stations card links its stops' pages against (`stationsCard`): read only when a stop
- * of `stops` names a station page; undefined when none does, null when it could not be read (the stops are then named,
- * not linked, so the cards never wait on or fail for it).
- */
-export async function stationLinksOf(cache: ApiCache, stops: BlockRead | null, timeoutMs?: number): Promise<BlockRead | null | undefined> {
-  const named = stops !== null && isObj(stops.data) && arr(stops.data["stops"]).some((x) => isObj(x) && isStationSlug(str(x["slug"]) ?? ""));
-  return named ? readStationIndex(cache, timeoutMs) : undefined;
-}
-
 // ---------------------------------------------------------------- the low-emission zone
 
 /** A register key standing in for a zone's name ("DE_NW_23"): never shown as a name. */
@@ -627,27 +419,3 @@ export function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
     `<footer class="place__clearsrc" id="pcard-warnings-sources">${footOf(lang, r)}</footer></div>`
   );
 }
-
-/** The static timetable's family: a stop's position on the map is its (CC BY 4.0); no delay colours it (R2, M6). */
-const TIMETABLE_FAMILY = "delfi_static";
-
-// ---------------------------------------------------------------- the cards of the register (`features/place/register.ts`)
-
-function stopMarks(r: BlockRead | null, c: CardContext): readonly PlaceMapMark[] {
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["stops"]) || !r.meta.attribution.some((a) => a.family === TIMETABLE_FAMILY)) return [];
-  return rowMarks(c, "stations", "station", r, r.data["stops"].filter(isObj).filter((x) => (num(x["distanceM"]) ?? Infinity) <= PLACE_RINGS_M.stops), { family: () => TIMETABLE_FAMILY });
-}
-
-export const STATIONS = placeCard({
-  ...cardWords("stations"),
-  ...watchWords("stations"),
-  icon: "🚆",
-  refresh: "departures",
-  asks: ["stops", "coaches", "punctKreis", "punctLand"],
-  view: (reads, c) => stationsCard(c.lang, reads.stops, reads.coaches, c.now, c.stations, c.ownStation ?? null, placePunctualityOf(reads.punctKreis, reads.punctLand), c.fold, c.slug),
-  fresh: ({ stops }, c) => ageOf(stops, c),
-  ringM: PLACE_RINGS_M.stops,
-  map: { rank: 6, marks: ({ stops }, c) => stopMarks(stops, c) },
-  uncounted: true,
-});
-

@@ -26,7 +26,8 @@ import { placeChargingFilter, type PlaceChargingFilter, placeChargingReads } fro
 import { placeCards } from "./register.js";
 import { blockReads, type PlaceCardReads, NEIGHBOURS_PATH, ZONE_PATH, zoneQuery, readPlaceCards } from "./reads.js";
 import { speedCellAt } from "./speed-read.js";
-import { firstReason, placeAmpelHtml, rowsCountOf, placeFirstHtml, stationLinksOf, zoneHtml, quietHtml, type CardJump } from "../../blocks/place-cards.js";
+import { stationLinksOf } from "./station-links.js";
+import { firstReason, placeAmpelHtml, rowsCountOf, placeFirstHtml, zoneHtml, quietHtml, type CardJump } from "../../blocks/place-cards.js";
 
 /**
  * #1177/#1176 (owner 2026-11-05, decision 1), prod 0.11.7's `CARDS_OPEN`: on a phone a place's cards WITHOUT ROWS after the first stand
