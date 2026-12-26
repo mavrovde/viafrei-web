@@ -14,7 +14,7 @@ import { calendarDay, TAGS, berlinDayOf } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { contextOf, sourceNameOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { lorryOfferHtml, lorryWhatHtml } from "./motorway-along.js";
+import { lorryOfferHtml, lorryWhatHtml } from "./lorry-words.js";
 import { distanceText } from "./place-fuel.js";
 import { mapPart } from "./map-app.js";
 import { showsOriginal } from "../i18n/original.js";

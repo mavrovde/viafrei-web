@@ -8,7 +8,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { bordersCard, bridgesCard, camerasCard, detoursCard, lorryCard, messagesCard } from "../src/blocks/motorway-along.js";
+import { bordersCard } from "../src/features/motorway/borders.js";
+import { bridgesCard } from "../src/features/motorway/bridges.js";
+import { camerasCard } from "../src/features/motorway/cameras.js";
+import { detoursCard } from "../src/features/motorway/detours.js";
+import { lorryCard } from "../src/features/motorway/lorry.js";
+import { messagesCard } from "../src/features/motorway/messages.js";
 import { nearbyHtml, parkingCard, placeChargerHtml, placeNearHtml, speedCard } from "../src/blocks/motorway-layers.js";
 import { roadWeatherCard } from "../src/blocks/motorway-page.js";
 import { renderPlaceCards } from "../src/features/place/set.js";

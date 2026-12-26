@@ -10,7 +10,7 @@ import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { entryHtml, type Situation } from "../src/blocks/entry.js";
-import { bridgesCard } from "../src/blocks/motorway-along.js";
+import { bridgesCard } from "../src/features/motorway/bridges.js";
 import { aroundJunctionsOf, aroundOf, renderMotorwayAround } from "../src/blocks/motorway-around.js";
 import { familiesIn } from "../src/blocks/motorway-first.js";
 import { fetchMotorwayPageFromApi, timelineHtml } from "../src/blocks/motorway-page.js";

@@ -12,7 +12,7 @@ import { greenText, lampedNow, phaseNow, phaseOf, whenText, type Situation } fro
 import { whenOfRow } from "../src/blocks/motorway-first.js";
 import { speedCard } from "../src/blocks/motorway-layers.js";
 import { plannedSituation } from "../src/blocks/motorway-sections.js";
-import { messagesCard } from "../src/blocks/motorway-along.js";
+import { messagesCard } from "../src/features/motorway/messages.js";
 import { announcementsOf, closuresOf } from "../src/blocks/news-traffic.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";

@@ -44,7 +44,9 @@ import { MOTORWAY_CONDITIONS_FIRST_LIMIT, MOTORWAY_CONDITIONS_LIMIT, readConditi
 import { CUT_CARD_CLASS, pageCard, wholeListLink, type CardPaging } from "./motorway-card-pager.js";
 import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, CARD_FIRST, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
-import { alongCards, exitWaysHtml, type SwitchedBlock } from "./motorway-along.js";
+import { alongCards } from "../features/motorway/along.js";
+import type { SwitchedBlock } from "../features/motorway/detours.js";
+import { exitWaysHtml } from "../features/motorway/exit-ways.js";
 import { conditionStrategies, strategiesHtml, strategyCredits } from "./motorway-strategies.js";
 import { jamHtml, jamsOf } from "./motorway-jam.js";
 import { measuredFamilies, measuredHtml, measuredOf } from "./motorway-measured.js";
