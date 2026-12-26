@@ -29,7 +29,7 @@ import { contextSources } from "../features/map/layers.js";
 import { frameNum } from "../features/map/path.js";
 import { creditLinesFor } from "../shared/answer-credits.js";
 import { distanceText } from "./place-fuel.js";
-import { frameOf } from "./state-map.js";
+import { frameOf } from "../features/map/projection.js";
 
 /** The most marks a place map draws (prod's `PLACE_MAP_MARKS_MAX`): the rest are counted in the twin, and the card lists every one. */
 const PLACE_MAP_MARKS_MAX = 40;

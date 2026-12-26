@@ -719,7 +719,7 @@ stpage__stand
 stpage__sym
 stpage__table
 
-# viafrei-web#13: the Land pages from viafrei-api (src/blocks/state-page.ts), the main app's digest names carried over.
+# viafrei-web#13: the Land pages from viafrei-api (src/features/state/page.ts), the main app's digest names carried over.
 stateindex__counts
 stateindex__lamp
 stateindex__list

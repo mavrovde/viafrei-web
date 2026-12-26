@@ -36,8 +36,8 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { liveMapFigureFromApi, mapLayerFromApi, motorwayOverlayFromApi, saLayerOf } from "../src/lib/live-map-api.js";
 import { hasLiveMap, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "../src/lib/live-map.js";
 import { metaOf } from "../src/home/germany-now.js";
-import { resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { statePageOf } from "./state-page-of.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string; attribution: Record<string, unknown>[] } };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
@@ -343,9 +343,9 @@ describe("the Land page's map (viafrei-web#97)", () => {
   };
   const page = async (respond: Readonly<Record<string, (url: URL) => MockReply>>): Promise<string> => {
     const { api } = mockApi({ getStateFacts: facts, ...respond });
-    const a = await resolveStatePageFromApi("de", "nordrhein-westfalen", { cache: api.cache });
+    const a = await statePageOf("de", "nordrhein-westfalen", { cache: api.cache });
     if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
-    return a.head.html;
+    return a.html;
   };
 
   it("an answered overview gives the live map cropped to the Land", async () => {

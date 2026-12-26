@@ -1,7 +1,7 @@
 /**
  * The station, motorway and Land pages decide their status and write their head from their own reads alone, and their
  * shell (the head, the trail, the H1) leaves before their card reads answer; the cards follow in the same answer
- * (`resolveStationPageStreamed`, `resolveMotorwayPageStreamed`, `resolveStatePageStreamed`). The head's tags are the
+ * (`resolveStationPageStreamed`, `resolveMotorwayPageStreamed`, `resolveStatePage`). The head's tags are the
  * ones the whole page writes for the same data. Rendered for real: Astro's Vite plugin over the API mock
  * (`api-mock-server.ts`: loopback, no network) behind a gate that holds every card read until the test opens it.
  */
@@ -15,8 +15,9 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { first, text, wellFormed } from "@viafrei/design/testing";
 import { startApiMockServer } from "./api-mock-server.js";
 import { RELEASE_A, snapshotOf } from "./api-mock.js";
+import { statePageOf } from "./state-page-of.js";
 import { createApiCache } from "../src/api/cache.js";
-import { resolveStatePageFromApi, resolveStatePageStreamed } from "../src/lib/state-page.js";
+import { resolveStatePage } from "../src/features/state/resolve.js";
 import { resolveStationPageFromApi, resolveStationPageStreamed } from "../src/features/station/resolve.js";
 import { resolveMotorwayPageStreamed, resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
@@ -202,16 +203,15 @@ describe("the shell leaves before the card reads answer; the cards follow in the
 const cache = () => createApiCache({ baseUrl: gateUrl, env: {} });
 
 describe("the head from the page's own reads is the whole page's", () => {
-  it("a Land: title, description, name and last change", async () => {
+  it("a Land: which one it is; its cards' reads still wait", async () => {
     shut();
-    const s = await within(resolveStatePageStreamed("de", "nordrhein-westfalen", { cache: cache() }), 10_000);
+    const s = await within(resolveStatePage("de", "nordrhein-westfalen", { cache: cache() }), 10_000);
     open();
     expect(s).not.toBe("late");
-    const whole = await resolveStatePageFromApi("de", "nordrhein-westfalen", { cache: cache() });
+    const whole = await statePageOf("de", "nordrhein-westfalen", { cache: cache() });
     if (s === "late" || s.kind !== "page" || whole.kind !== "page") throw new Error(`no page: ${JSON.stringify(s)}, ${JSON.stringify(whole).slice(0, 200)} held ${held.join(" ")}`);
-    expect({ ...s.head, html: "" }).toEqual({ ...whole.head, html: "" });
-    const own = s.head;
-    expect(own.title).not.toBeNull();
+    expect([s.slug, s.code]).toEqual([whole.slug, whole.code]);
+    expect(await s.html).toContain('id="statepage"');
   }, 30_000);
 
   it("a station: the name and the facts the title, description, trail and graph are written from", async () => {

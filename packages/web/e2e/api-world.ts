@@ -14,7 +14,7 @@ import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
 import { catalogueJunctions, conditions, crossings, heavy, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER, productionScale, quietRoad, relatedOf } from "./api-world-motorway.js";
 import { scaledAlong, scaledBoard, scaledCarParks, scaledPlaces, scaledRoadWeather, scaledWeather } from "./api-world-scale.js";
-import { frameOf } from "../src/blocks/state-map.js";
+import { frameOf } from "../src/features/map/projection.js";
 import { berlinRoads } from "./api-world-berlin.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
 import { addressesList, locationGemeinde, locationOutside, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";

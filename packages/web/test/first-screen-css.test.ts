@@ -281,8 +281,6 @@ describe("a station page: the sheet after its live board", () => {
 });
 
 describe("the station's cards in its first screen", () => {
-  const FEATURE = fileURLToPath(new URL("../src/features/station/", import.meta.url));
-
   it("are read from exactly these modules: one that comes, goes or moves is stated here", async () => {
     if (vite === undefined) throw new Error("vite did not start");
     const { STATION_CARD_MODULES } = (await vite.ssrLoadModule("/src/styles/first-screen.ts")) as { STATION_CARD_MODULES: Readonly<Record<string, string>> };
@@ -294,11 +292,11 @@ describe("the station's cards in its first screen", () => {
     for (const [path, source] of Object.entries(STATION_CARD_MODULES)) expect(source.length, path).toBeGreaterThan(0);
   }, 60_000);
 
-  it("leave out only modules that exist: a renamed one would come in unseen", () => {
+  it.each(["station", "state"])("%s: leave out only modules that exist: a renamed one would come in unseen", (feature) => {
     const source = readFileSync(fileURLToPath(new URL("../src/styles/first-screen.ts", import.meta.url)), "utf8");
-    const left = /"!\.\.\/features\/station\/\{([^}]+)\}\.ts"/u.exec(source)?.[1]?.split(",") ?? [];
+    const left = new RegExp(`"!\\.\\./features/${feature}/\\{([^}]+)\\}\\.ts"`, "u").exec(source)?.[1]?.split(",") ?? [];
     expect(left.length).toBeGreaterThan(0);
-    expect(left.filter((name) => !existsSync(`${FEATURE}${name}.ts`))).toEqual([]);
+    expect(left.filter((name) => !existsSync(fileURLToPath(new URL(`../src/features/${feature}/${name}.ts`, import.meta.url))))).toEqual([]);
   });
 
   /** What stands before the hold and waits for the sheet all the same: marks whose rules move nothing. */

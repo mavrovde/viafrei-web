@@ -11,7 +11,7 @@ import { NOW } from "../e2e/fixture-world.js";
 import { NATIONAL_LONG_CLOSURES, RECORDED_STATE } from "../e2e/api-world-states.js";
 import { siteApiCache } from "../src/home/from-api.js";
 import { newsTrafficFromApi } from "../src/blocks/news-traffic.js";
-import { resolveStateIndexFromApi } from "../src/lib/state-page.js";
+import { resolveStateIndex } from "../src/features/state/resolve.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { sitemapApiCache } from "../src/lib/sitemap-api.js";
 import { iconSprite } from "../src/lib/motorway-icons.js";
@@ -38,7 +38,7 @@ describe("the world's Land road conditions", () => {
   });
 
   it("the states index shows the recorded Land's figures under it alone", async () => {
-    const a = await resolveStateIndexFromApi("de", { cache: siteApiCache(api.url), now: () => NOW });
+    const a = await resolveStateIndex("de", { cache: siteApiCache(api.url), now: () => NOW });
     expect(a.kind).toBe("page");
     const html = a.kind === "page" ? a.html : "";
     const counts = [...html.matchAll(/<span class="stateindex__counts">([^<]*)<\/span>/gu)].map((m) => m[1]);

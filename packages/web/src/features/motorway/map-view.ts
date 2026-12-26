@@ -3,7 +3,7 @@ import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { pathsOf } from "../../blocks/live-map.js";
 import { aheadBehind, type PageYou } from "../../blocks/motorway-you.js";
-import { frameOf } from "../../blocks/state-map.js";
+import { frameOf } from "../map/projection.js";
 import type { Lang } from "../../site/pages.js";
 import { pointBox, type Rect } from "../map/geometry.js";
 import type { PlacedReport } from "./junctions.js";

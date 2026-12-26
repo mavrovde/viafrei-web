@@ -31,7 +31,7 @@ import { withEntryLink } from "../site/source-entry.js";
 import { stationPath } from "../site/stations.js";
 import { contextOf, readBlock, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { frameOf } from "./state-map.js";
+import { frameOf } from "../features/map/projection.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangOf } from "../api/client.js";
 import { isNum, isObj } from "../shared/json.js";

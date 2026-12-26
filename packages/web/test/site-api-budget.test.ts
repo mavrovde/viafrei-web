@@ -21,9 +21,10 @@ import { createSearchApiCache, readHeldCatalogue } from "../src/blocks/site-sear
 import { PLACE_CARDS_BUNDLE_PERMITS, readPlaceCardsBundle } from "../src/features/place/reads.js";
 import { PLACE_CARDS_PATH } from "../src/api/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/features/charging/resolve.js";
-import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
+import { resolveStateIndex } from "../src/features/state/resolve.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { statePageOf } from "./state-page-of.js";
 
 type Env = { data: Record<string, unknown>; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -572,7 +573,7 @@ describe("the trimmed answers", () => {
     const trimmed = site(mockOf().fetch, { trim: trimSiteAnswer });
     const now = new Date(snap("listStateRoadConditions").meta.generatedAt);
     for (const lang of ["de", "en"] as const) {
-      const page = async (c: typeof whole): Promise<unknown> => ({ page: await resolveStatePageFromApi(lang, "bayern", { cache: c, now: () => now }), index: await resolveStateIndexFromApi(lang, { cache: c, now: () => now }) });
+      const page = async (c: typeof whole): Promise<unknown> => ({ page: await statePageOf(lang, "bayern", { cache: c, now: () => now }), index: await resolveStateIndex(lang, { cache: c, now: () => now }) });
       const a = (await page(whole)) as { page: { kind: string; head?: unknown } };
       expect(a.page.kind).toBe("page");
       expect(JSON.stringify(await page(trimmed))).toBe(JSON.stringify(a));

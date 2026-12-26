@@ -6,7 +6,8 @@ import { hatchedHtml } from "../../blocks/hatched-marks.js";
 import { junctionNameHtml, wholeJunction } from "../../blocks/junction-name.js";
 import { roadGaps, type RoadJunction } from "../../blocks/motorway-first.js";
 import { youMapLegendHtml, youMapSvg } from "../../blocks/motorway-you.js";
-import { frameOf } from "../../blocks/state-map.js";
+import { oneDecimal as r1 } from "../map/path.js";
+import { frameOf } from "../map/projection.js";
 import { VG2500, VG2500_CREDIT_DE } from "../../generated/vg2500.js";
 import type { Attribution } from "../../home/germany-now.js";
 import { showsOriginal } from "../../i18n/original.js";
@@ -20,7 +21,7 @@ import { contextSources } from "../map/layers.js";
 import { publishedHeadline } from "../situation/headline.js";
 import { familiesOfSituation } from "../situation/sources.js";
 import type { PlacedReport } from "./junctions.js";
-import { type FramePoint, networkOf, r1, townsOf } from "./map-geometry.js";
+import { type FramePoint, networkOf, townsOf } from "./map-geometry.js";
 import { type PointMark, type RoadMapInput, svgJunction, svgName } from "./map-layers.js";
 import { type MarkKind, type RoadMap, roadMapOf } from "./map-view.js";
 
