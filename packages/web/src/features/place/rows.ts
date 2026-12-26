@@ -11,23 +11,32 @@ import type { Row } from "./parts.js";
 /** The rings, metres: a card shows the rows inside the ring its nearest row falls in. */
 export const RINGS = [5_000, 15_000, 50_000] as const;
 
-/** The rows inside the ring the nearest one falls in, nearest first, and that ring; one without a distance is none of them. Null when nothing lies inside the last ring. */
-export function inRing<T>(rows: readonly T[], metresOf: (x: T) => number | null): { readonly ringM: number; readonly rows: readonly T[] } | null {
-  const placed = rows
+const byDistance = <T>(rows: readonly T[], metresOf: (x: T) => number | null): readonly { readonly x: T; readonly m: number }[] =>
+  rows
     .flatMap((x) => {
       const m = metresOf(x);
       return m === null ? [] : [{ x, m }];
     })
     .sort((a, b) => a.m - b.m);
+const statedMetres = (x: Row): number | null => num(x["distanceM"]);
+
+/** The rows inside the ring the nearest one falls in, nearest first, and that ring; one without a distance is none of them. Null when nothing lies inside the last ring. */
+export function inRing<T>(rows: readonly T[], metresOf: (x: T) => number | null): { readonly ringM: number; readonly rows: readonly T[] } | null {
+  const placed = byDistance(rows, metresOf);
   const ringM = RINGS.find((r) => (placed[0]?.m ?? Infinity) <= r);
   return ringM === undefined ? null : { ringM, rows: placed.filter((r) => r.m <= ringM).map((r) => r.x) };
 }
 
 /** The same of an answer's rows, by the distance it states, at most `max` of them. */
 export function withinRing<T extends Row>(rows: readonly T[], max: number): { readonly ringM: number; readonly rows: readonly T[] } | null {
-  const near = inRing(rows, (x) => num(x["distanceM"]));
+  const near = inRing(rows, statedMetres);
   return near === null ? null : { ...near, rows: near.rows.slice(0, max) };
 }
+/** The nearest rows within `metres`, at most `max`. */
+export const nearestWithin = <T extends Row>(rows: readonly T[], metres: number, max: number): readonly T[] => byDistance(rows, statedMetres).filter((r) => r.m <= metres).slice(0, max).map((r) => r.x);
+
+/** The sources rows name as their own. */
+export const familiesOf = (rows: readonly Row[]): ReadonlySet<string> => new Set(rows.flatMap((x) => str(x["sourceFamily"]) ?? []));
 
 type MarkedCard = "stations" | "parking" | "lorry" | "charging";
 /** The anchor of a card's k-th row, which its mark on the map links. */

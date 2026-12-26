@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import { OSM_PARKING_SHOWN } from "../src/blocks/place-cards.js";
+import { OSM_PARKING_SHOWN } from "../src/features/place/parking-osm.js";
 import type { OwnSite } from "../src/features/place/charging.js";
 import { withinRing } from "../src/features/place/rows.js";
 import { PLACE_LIMITS, PLACE_SHOWN } from "../src/features/place/rules.js";

@@ -32,7 +32,7 @@ import { frameOf } from "./state-map.js";
 import { eventHtml } from "./weather-words.js";
 import { showsOriginal } from "../i18n/original.js";
 import { anyText, arr, isObj, num } from "../shared/json.js";
-import { metresBetween } from "../shared/geo.js";
+import { compassEighth, metresBetween } from "../shared/geo.js";
 import { escQuoted } from "../shared/html.js";
 
 type Copy = (typeof AROUND_COPY.langs)["de"];
@@ -352,12 +352,6 @@ const circle = (c: Pt, r: number): string => {
   return `M${r2(c.x - R)} ${r2(c.y)}a${r2(R)} ${r2(R)} 0 1 0 ${r2(2 * R)} 0a${r2(R)} ${r2(R)} 0 1 0 ${r2(-2 * R)} 0Z`;
 };
 const dotsAt = (r1: (v: number) => string, ps: readonly Pt[]): string => ps.map((p) => `M${r1(p.x)} ${r1(p.y)}h0`).join("");
-const COMPASS = (from: LL, to: LL): number => {
-  const dy = to.lat - from.lat;
-  const dx = (to.lon - from.lon) * Math.cos((from.lat * Math.PI) / 180);
-  const deg = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
-  return Math.round(deg / 45) % 8;
-};
 const kindIcon = (k: string): string => {
   const id = (AROUND_COPY.icons as Readonly<Record<string, string>>)[k];
   return id === undefined ? "" : `<svg class="mwi" aria-hidden="true" focusable="false"><use href="#${id}"/></svg>`;
@@ -742,7 +736,7 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
   const abroad = abroadJ === null ? "" : `<p class="mwa__outside">${fillHtml(c.outside, {}, { junction: junctionHtml(lang, abroadJ) })}${link(abroadJ.lat, abroadJ.lon)}</p>`;
   const other = a.other === null ? "" : `<p class="mwa__other">${escQuoted(fillCopy(c.other, { road: a.other.road, km: distanceText(lang, a.other.metres) }))} <a href="${escQuoted(motorwayPath(lang, a.other.road))}">${escQuoted(a.other.road)}</a></p>`;
   const twinJ = entryJ ?? nearJ;
-  const twin = twinJ === null ? "" : `<p class="mwa__twin">${fillHtml(c.twin, { km: distanceText(lang, metresBetween(twinJ, a.at)), dir: c.compass[COMPASS({ lat: twinJ.lat, lon: twinJ.lon }, a.at)] ?? "" }, { junction: junctionHtml(lang, twinJ) })}</p>`;
+  const twin = twinJ === null ? "" : `<p class="mwa__twin">${fillHtml(c.twin, { km: distanceText(lang, metresBetween(twinJ, a.at)), dir: c.compass[compassEighth({ lat: twinJ.lat, lon: twinJ.lon }, a.at)] ?? "" }, { junction: junctionHtml(lang, twinJ) })}</p>`;
   const drawnMap = aroundMapSvg(lang, a, v);
   const credits = new Set<string>(drawnMap.sources);
   // the block names a warning by its kind, counts it in its lamp and says which jam lies in one: our summary in every language

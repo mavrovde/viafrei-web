@@ -6,12 +6,14 @@
  * car parks are one within `OSM_SAME_SITE_M` under the same name.
  */
 
+import { metresBetween } from "../shared/geo.js";
+
 /** An OpenStreetMap car park this near a listed site is that site, whatever its name. */
-export const OSM_TWIN_M = 75;
+const OSM_TWIN_M = 75;
 /** An OpenStreetMap car park this near a listed site is that site when the names agree. */
-export const OSM_NAMED_TWIN_M = 200;
+const OSM_NAMED_TWIN_M = 200;
 /** Two OpenStreetMap car parks this near each other are one when their names agree. */
-export const OSM_SAME_SITE_M = 150;
+const OSM_SAME_SITE_M = 150;
 
 /** Words that say "car park" and nothing about which one. Compared after `fold`. */
 const GENERIC = new Set([
@@ -66,3 +68,15 @@ export function sameParkingName(a: string | null, b: string | null): boolean {
   const mb = nameMarks(b);
   return ma.size === mb.size && subset(ma, mb);
 }
+
+type Placed = { readonly name: string | null; readonly at: { readonly lat: number; readonly lon: number } | null };
+const metresApart = (a: Placed, b: Placed): number => (a.at === null || b.at === null ? Infinity : metresBetween(a.at, b.at));
+
+/** Whether a car park of another list is one of `sites`; one without a place is none. */
+export const isListed = (park: Placed, sites: readonly Placed[]): boolean =>
+  sites.some((site) => {
+    const m = metresApart(site, park);
+    return m <= OSM_TWIN_M || (m <= OSM_NAMED_TWIN_M && sameParkingName(site.name, park.name));
+  });
+/** Whether two of OpenStreetMap's car parks are one. */
+export const isSameMapped = (a: Placed, b: Placed): boolean => metresApart(a, b) <= OSM_SAME_SITE_M && sameParkingName(a.name, b.name);

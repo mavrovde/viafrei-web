@@ -27,7 +27,7 @@ const TAGS: Samples = [[' a="x &amp; y" b="2"', "a"], [' a="1"', "c"], ["", "a"]
 const HOLES: Samples = [["{a} & {b}", { a: "<1>", b: 2 }], ["{a}", {}], ["x", {}]];
 const SLOTS: Samples = [["{a} & {b}", { a: "<i>" }, { b: "<2>" }], ["x", {}, {}]];
 /** What each shared function is asked. */
-const ASKED: Readonly<Record<string, Samples>> = { metresBetween: POINTS, attributeOf: TAGS, fill: HOLES, fillHtml: SLOTS, shownValue: [["a", 5, null], ["abcdef", 5, null], ["<b>", 9, null], [null, 9, null], ["ab", 9, "x"]] };
+const ASKED: Readonly<Record<string, Samples>> = { metresBetween: POINTS, compassEighth: POINTS, attributeOf: TAGS, fill: HOLES, fillHtml: SLOTS, shownValue: [["a", 5, null], ["abcdef", 5, null], ["<b>", 9, null], [null, 9, null], ["ab", 9, "x"]] };
 const functionsOf = (m: object): [string, Fn][] => Object.entries(m).flatMap(([k, v]) => (typeof v === "function" ? [[k, v as Fn] as [string, Fn]] : []));
 const SHARED: readonly (readonly [string, Fn, Samples])[] = [
   ...functionsOf(json).map(([k, f]) => [k, f, VALUES] as const),
