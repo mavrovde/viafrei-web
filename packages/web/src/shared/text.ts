@@ -9,5 +9,8 @@ export function fill(text: string, vars: Readonly<Record<string, string | number
   });
 }
 
+/** A text on one line: every run of white space one space, none around it. */
+export const oneSpaced = (t: string): string => t.replace(/\s+/gu, " ").trim();
+
 /** A sentence closed once: a value put before its full stop may end in one itself ("18 ноября 2026 г."). */
 export const closedOnce = (sentence: string): string => sentence.replace(/(?<!\.)\.\.$/u, ".");

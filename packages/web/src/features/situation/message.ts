@@ -3,10 +3,17 @@ import { esc } from "@viafrei/design";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { workTranslations } from "../../blocks/work-facts.js";
 import { ORIGINAL_LANG, pageWords, saysTheSame, showsOriginal } from "../../i18n/original.js";
+import { oneSpaced } from "../../shared/text.js";
 import { translatedHtml, translationsNote } from "../../shared/translation.js";
 import type { Lang } from "../../site/pages.js";
 import { publishedHeadline, whatText } from "./headline.js";
 import type { Situation } from "./situation.js";
+
+/** That a text is German only, and "translation pending" while the API's translation of it is being made. */
+function germanOnlyHtml(lang: Lang, s: Pick<Situation, "translation">): string {
+  const c = BLOCKS_COPY[lang].entries;
+  return esc(c.germanOnlyText) + (s.translation === "pending" ? ` · ${esc(c.translationPending)}` : "");
+}
 
 /**
  * The publisher's wording, quoted once: its headline and text. A German text is never printed on a page in another
@@ -17,10 +24,7 @@ export function wordingHtml(lang: Lang, s: Situation): string {
   const words = [publishedHeadline(s), s.description ?? ""].map((x) => x.trim()).filter((x) => x !== "");
   const text = [...new Set(words)].join(" — ");
   if (text === "") return "";
-  if (!showsOriginal(lang) && s.textLanguage === ORIGINAL_LANG) {
-    const c = BLOCKS_COPY[lang].entries;
-    return `${esc(c.wording)}: ${esc(c.germanOnlyText)}${s.translation === "pending" ? ` · ${esc(c.translationPending)}` : ""}`;
-  }
+  if (!showsOriginal(lang) && s.textLanguage === ORIGINAL_LANG) return `${esc(BLOCKS_COPY[lang].entries.wording)}: ${germanOnlyHtml(lang, s)}`;
   const other = s.textLanguage !== lang ? ` lang="${esc(s.textLanguage)}"` : "";
   return `${esc(BLOCKS_COPY[lang].entries.wording)}: <q${other}>${esc(text)}</q>${translationNoteHtml(lang, s)}`;
 }
@@ -32,15 +36,11 @@ export function wordingHtml(lang: Lang, s: Situation): string {
  */
 function translationNoteHtml(lang: Lang, s: Pick<Situation, "translation" | "textLanguage">): string {
   if (showsOriginal(lang) || s.textLanguage === lang || (s.translation !== "pending" && s.translation !== "none")) return "";
-  const c = BLOCKS_COPY[lang].entries;
-  return ` <small class="entry__lang">${esc(c.germanOnlyText)}${s.translation === "pending" ? ` · ${esc(c.translationPending)}` : ""}</small>`;
+  return ` <small class="entry__lang">${germanOnlyHtml(lang, s)}</small>`;
 }
 
 /** A message text longer than this is folded after its first sentence (three lines on a phone; the digest's rule). */
 export const MESSAGE_FOLD_CHARS = 180;
-
-/** A message text on one line: its runs of white space one space. */
-export const noteText = (t: string): string => t.replace(/\s+/gu, " ").trim();
 
 /** The first sentence of a text, or its first `MESSAGE_FOLD_CHARS` characters cut at a word when no sentence ends there. */
 export function firstSentence(text: string): string {
@@ -81,7 +81,7 @@ export function messageAnchor(key: string): string {
  * Null when the situation carries no description (its entry then keeps the shared wording line).
  */
 export function messageTextHtml(lang: Lang, s: Pick<Situation, "description" | "descriptionTranslation" | "road" | "kind">, germanHref: string | null): { readonly line: string; readonly fold: string } | null {
-  const text = noteText(s.description ?? "");
+  const text = oneSpaced(s.description ?? "");
   if (text === "") return null;
   const c = BLOCKS_COPY[lang].entries;
   const words = pageWords(lang, text, s.descriptionTranslation);
@@ -95,7 +95,7 @@ export function messageTextHtml(lang: Lang, s: Pick<Situation, "description" | "
   const linked = (label: string): string =>
     germanHref === null ? esc(label) : `<a href="${esc(germanHref)}" hreflang="de" aria-label="${esc(`${label}: ${row}`)}">${esc(label)}${arrow}</a>`;
   if (words.by === "translation") {
-    const t = noteText(words.text);
+    const t = oneSpaced(words.text);
     const original = `<span class="entry__original">${linked(c.originalGerman)}</span>`;
     if (t.length <= MESSAGE_FOLD_CHARS) return { line: `${translatedHtml(lang, esc(t))} · ${original}`, fold: "" };
     return { line: `${translatedHtml(lang, `${esc(firstSentence(t))} …`)} · ${original}`, fold: more(esc(c.fullText), `<q lang="${lang}">${esc(t)}</q>`) };

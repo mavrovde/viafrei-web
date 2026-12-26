@@ -12,11 +12,12 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { rowNow } from "../features/situation/phase.js";
 import type { Situation } from "../features/situation/situation.js";
 import { pageWords, saysTheSame, showsOriginal } from "../i18n/original.js";
+import { oneSpaced } from "../shared/text.js";
 import { translationOf, type MessageTranslation } from "../shared/translation.js";
 
 type Facts = Readonly<Record<string, unknown>>;
 const factsOf = (s: Pick<Situation, "workFacts">): Facts | null => (typeof s.workFacts === "object" && s.workFacts !== null ? (s.workFacts as Facts) : null);
-const text = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/gu, " ").trim() : "");
+const text = (v: unknown): string => (typeof v === "string" ? oneSpaced(v) : "");
 
 /** The API's translations of the facts' texts, for the note under a list that shows one. */
 export function workTranslations(s: Pick<Situation, "workFacts">): readonly MessageTranslation[] {

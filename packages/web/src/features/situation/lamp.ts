@@ -16,7 +16,13 @@ function begunSince(s: LampRow, readAt: Date, now: Date): boolean {
 }
 
 type Counted = Readonly<Record<string, unknown>>;
+const isCounted = (v: unknown): v is Counted => typeof v === "object" && v !== null;
 const moreClosures = (c: Counted, n: number): Counted => (n > 0 && typeof c["closures"] === "number" ? { ...c, closures: c["closures"] + n } : c);
+/** The road-wide counts with `n` closures more of the operator's, and `messages` more of the police's. */
+function roadWideWith(wide: Counted, n: number, messages: number): Counted {
+  const police = wide["police"];
+  return { ...moreClosures(wide, n), ...(isCounted(police) ? { police: moreClosures(police, messages) } : {}) };
+}
 
 /**
  * An answer with `lamp`, `lampReasons` and `situations` as it stands at `now`. The answer is kept for minutes, while the
@@ -28,20 +34,21 @@ const moreClosures = (c: Counted, n: number): Counted => (n > 0 && typeof c["clo
  */
 export function lampedNow<T>(data: T, now: Date, readAt: Date): T {
   if (typeof data !== "object" || data === null) return data;
-  const d = data as Readonly<Record<string, unknown>>;
-  if (!Array.isArray(d["situations"]) || !Array.isArray(d["lampReasons"])) return data;
-  const begun = (d["situations"] as readonly (LampRow | null)[]).filter((s): s is LampRow => s !== null && begunSince(s, readAt, now));
+  const { situations, lampReasons, roadWide, roads } = data as Readonly<Record<string, unknown>>;
+  if (!Array.isArray(situations) || !Array.isArray(lampReasons)) return data;
+  const begun = (situations as readonly (LampRow | null)[]).filter((s): s is LampRow => s !== null && begunSince(s, readAt, now));
   if (begun.length === 0) return data;
-  const reasons = d["lampReasons"] as readonly { readonly reason: string; readonly lamp: string; readonly count: number }[];
+  const reasons = lampReasons as readonly { readonly reason: string; readonly lamp: string; readonly count: number }[];
   const counted = reasons.filter((r) => r.reason === "road_closed").reduce((n, r) => n + r.count, 0);
   const uncounted = begun.filter((s) => s.kind === "closure" && (s.announced === true || (typeof s.autobahnList === "string" && phaseOf(s) === null)));
   // another publisher's message joins the messages' count
   const messages = begun.filter((s) => phaseOf(s) === null && String(s.id).startsWith("datex:")).length;
-  const wide = d["roadWide"], roads = d["roads"];
-  const police = (wide as Counted | null | undefined)?.["police"];
   return {
-    ...data, lamp: "red", lampReason: "road_closed", lampReasons: [{ reason: "road_closed", lamp: "red", count: counted + begun.length }, ...reasons.filter((r) => r.reason !== "road_closed")],
-    ...(typeof wide === "object" && wide !== null ? { roadWide: { ...moreClosures(wide as Counted, uncounted.length), ...(typeof police === "object" && police !== null ? { police: moreClosures(police as Counted, messages) } : {}) } } : {}),
+    ...data,
+    lamp: "red",
+    lampReason: "road_closed",
+    lampReasons: [{ reason: "road_closed", lamp: "red", count: counted + begun.length }, ...reasons.filter((r) => r.reason !== "road_closed")],
+    ...(isCounted(roadWide) ? { roadWide: roadWideWith(roadWide, uncounted.length, messages) } : {}),
     ...(Array.isArray(roads) ? { roads: (roads as readonly Counted[]).map((r) => moreClosures(r, uncounted.filter((s) => s.road === r["road"]).length)) } : {}),
   };
 }

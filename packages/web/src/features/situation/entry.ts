@@ -46,15 +46,15 @@ type EntryInput = {
 const WORKS_ROLES = ["client", "contractor", "responsible", "requester"] as const;
 /** The kinds of party that may be named: a person never is, nor a kind the API added since. */
 const WORKS_KINDS: ReadonlySet<string> = new Set(["public", "company"]);
-/** Whom a city roadwork is done for or by, one part per role, the names as published. */
-function worksHtml(lang: Lang, s: Situation): string {
-  const c = BLOCKS_COPY[lang].entries.works;
+/** Whom a city roadwork is done for or by: the names of each role as published, each once. */
+export function partiesOf(s: Pick<Situation, "works">): readonly { readonly role: (typeof WORKS_ROLES)[number]; readonly names: readonly string[] }[] {
   const all: NonNullable<Situation["works"]> = Array.isArray(s.works) ? s.works : [];
   return WORKS_ROLES.flatMap((role) => {
     const names = [...new Set(all.filter((w) => w.role === role && WORKS_KINDS.has(w.kind) && typeof w.name === "string").map((w) => w.name.trim()))].filter((n) => n !== "");
-    return names.length === 0 ? [] : [fillHtml(c[role], { names: names.map(nameHtml).join(", ") })];
-  }).join(" · ");
+    return names.length === 0 ? [] : [{ role, names }];
+  });
 }
+const worksHtml = (lang: Lang, s: Situation): string => partiesOf(s).map((x) => fillHtml(BLOCKS_COPY[lang].entries.works[x.role], { names: x.names.map(nameHtml).join(", ") })).join(" · ");
 
 /** Line 4: what it means — the published closure, lanes and delay; "not stated" when none is published. */
 export function impactHtml(lang: Lang, s: Situation): string {

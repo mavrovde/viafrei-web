@@ -55,6 +55,7 @@ describe("a shared helper is written once", () => {
     ["oneLine", "const str = (v: unknown): string | null => (typeof v === \"string\" && v.trim() !== \"\" ? v.replace(/\\s+/gu, \" \").trim() : null);"],
     ["num", "const num = (x: unknown): number | null => (Number.isFinite(x) ? (x as number) : null);"],
     ["isInstant", "const instant = (x: unknown): x is string => typeof x === \"string\" && !Number.isNaN(Date.parse(x));"],
+    ["oneSpaced", "const tidy = (t: string) => t.trim().replace(/\\s+/g, \" \");"],
     ["nameHtml", "import { esc } from \"@viafrei/design\";\nconst name = (n: string): string => `<span translate=\"no\">${esc(n)}</span>`;"],
     ["esc", "const escapeAttr = (s: string) => s.replace(/&/g, \"&amp;\").replace(/\"/g, \"&quot;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\");"],
     ["unescapeAttr", "const u = (s: string) => s.replace(/&#39;/g, \"'\").replace(/&quot;/g, '\"').replace(/&lt;/g, \"<\").replace(/&gt;/g, \">\").replace(/&amp;/g, \"&\");"],
