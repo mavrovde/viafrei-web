@@ -1,7 +1,7 @@
 /** The road map's geometry, in the frame's units (km): the road's runs, its frame or the radius's, the warned part of the line, the labels that fit. */
 import type { BlockRead } from "../../blocks/common.js";
 import { pathsOf } from "../../blocks/live-map.js";
-import { type MapTown, OVERVIEW_LABELS_MAX, OVERVIEW_MIN_POPULATION } from "../../blocks/map-context.js";
+import { type MapTown, OVERVIEW_LABELS_MAX, OVERVIEW_MIN_POPULATION, type Rect } from "../../blocks/map-context.js";
 import type { PageYou } from "../../blocks/motorway-you.js";
 import { frameOf } from "../../blocks/state-map.js";
 import { VG2500 } from "../../generated/vg2500.js";
@@ -74,11 +74,7 @@ export function scaleKm(widthKm: number): number {
 /** At most this many context labels on the road's map (today's `OVERVIEW_LABELS_MAX`). */
 export const MAP_LABELS_MAX = OVERVIEW_LABELS_MAX;
 
-type Rect = { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number };
-
 const overlaps = (a: Rect, b: Rect): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-
-export const pointBox = (p: { readonly x: number; readonly y: number }, half: number): Rect => ({ x0: p.x - half, y0: p.y - half, x1: p.x + half, y1: p.y + half });
 
 /**
  * The jams' delay labels that may be printed (the digest's `placeDelayLabels`, 2.1.16, #716 F3; prod 0.11.7 draws them):

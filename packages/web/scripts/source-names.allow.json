@@ -39,6 +39,7 @@
   "src/features/motorway/planned.ts": { "ids": ["autobahn"], "why": "the operator's own plans, while an item names no source" },
   "src/features/motorway/rules.ts": { "ids": ["viafrei_rules"], "why": "our own rules text and its line of the register" },
   "src/features/motorway/conditions.ts": { "ids": ["autobahn"], "why": "the sweep's own check time, until the API states a role per stamp" },
+  "src/features/motorway/around-map-view.ts": { "ids": ["dwd"], "why": "'dwd' is a kind of row here, not a source" },
   "src/features/place/parts.ts": { "ids": ["tankerkoenig"], "why": "legal duty: a fuel price is a person's to ask, so no card of a place credits it" },
   "src/features/place/rules.ts": { "ids": ["park_nrw_pr", "mobilithek_"], "why": "a share-alike database's rows stand in a block of their own, under the register's prefix too" },
   "src/features/place/parking-osm.ts": { "ids": ["osm"], "why": "the map licence's offer of the derived database stands beside the car parks taken from it" },

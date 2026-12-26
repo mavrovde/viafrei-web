@@ -5,10 +5,9 @@ import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { familiesOfSituation, publishedHeadline } from "../../blocks/entry.js";
 import { hatchedHtml } from "../../blocks/hatched-marks.js";
 import { junctionNameHtml, wholeJunction } from "../../blocks/junction-name.js";
-import { pathsOf } from "../../blocks/live-map.js";
 import { contextSources, renderContext } from "../../blocks/map-context.js";
 import { roadGaps, type RoadJunction } from "../../blocks/motorway-first.js";
-import { aheadBehind, youMapLegendHtml, youMapSvg } from "../../blocks/motorway-you.js";
+import { youMapLegendHtml, youMapSvg } from "../../blocks/motorway-you.js";
 import { frameOf } from "../../blocks/state-map.js";
 import { VG2500, VG2500_CREDIT_DE } from "../../generated/vg2500.js";
 import type { Attribution } from "../../home/germany-now.js";
@@ -19,12 +18,9 @@ import type { Lang } from "../../site/pages.js";
 import { withEntryLink } from "../../site/source-entry.js";
 import { alteredLineOf, isWarningsFamily } from "../../site/summary-credit.js";
 import type { PlacedReport } from "./junctions.js";
-import { chainsOfPath, type FramePoint, networkOf, placeDelayLabels, pointBox, r1, radiusFrame, roadFrame, townsOf, warnedPath } from "./map-geometry.js";
-import { type PointMark, pointMarks, type RoadMapInput, svgJunction, svgName } from "./map-layers.js";
-
-type MarkKind = "closure" | "roadworks" | "jam";
-
-const MARK_OF: Readonly<Record<PlacedReport["card"], MarkKind | null>> = { closures: "closure", roadworks: "roadworks", jams: "jam", warnings: null };
+import { type FramePoint, networkOf, r1, townsOf } from "./map-geometry.js";
+import { type PointMark, type RoadMapInput, svgJunction, svgName } from "./map-layers.js";
+import { type MarkKind, type RoadMap, roadMapOf } from "./map-view.js";
 
 /** The register's line for our summary of the DWD warnings' areas ("Datenbasis: …, zusammengefasst"): the M25 marks' credit. */
 const DWD_SUMMARY = alteredLineOf("dwd_warnings");
@@ -36,144 +32,157 @@ export function marksCreditHtml(lang: Lang, shows: string, warnings: BlockRead |
   return summaryCredit(lang, shows, DWD_SUMMARY, warnings === null || by === undefined ? null : { meta: warnings.meta, source: by });
 }
 
-export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date): string {
-  const { lines, junctions, reports, cond } = i;
-  if (lines === null) return "";
-  const d = pathsOf(lines.data).get(road);
-  if (d === undefined || d === "") return "";
-  const c = BLOCKS_COPY[lang].mw.map;
-  const js = junctions ?? [];
-  const chains = chainsOfPath(d);
-  const pts = chains.flat();
-  const jp = js.map((j) => frameOf(j.lat, j.lon));
-  // with a position the map is drawn in the radius's frame (0.11.7's `aroundBox`), else the road's own box
-  const zoom = i.you == null ? null : radiusFrame(i.you);
-  const vb = zoom ?? roadFrame(pts.length === 0 ? jp : pts);
-  const u = Math.max(vb.w, vb.h) / 110;
-  // in the radius's frame a point is drawn (and keyed in the legend) only where the frame shows it
-  const shown = (p: FramePoint): boolean => zoom === null || (p.x >= zoom.x && p.x <= zoom.x + zoom.w && p.y >= zoom.y && p.y <= zoom.y + zoom.h);
-  const marks = reports.flatMap((r) => {
-    const k = MARK_OF[r.card];
-    if (k === null || r.s.location === null) return [];
-    const p = frameOf(r.s.location.lat, r.s.location.lon);
-    return shown(p) ? [{ r, k, p }] : [];
-  });
-  const of = (k: MarkKind): typeof marks => marks.filter((m) => m.k === k);
-  const dot = (p: { readonly x: number; readonly y: number }): string => `M${r1(p.x)} ${r1(p.y)}h0`;
-  const first = jp[0];
-  const last = jp.at(-1);
-  const all0 = pointMarks(lang, i);
-  const layer = { parking: all0.parking.filter((m) => shown(m.p)), charging: all0.charging.filter((m) => shown(m.p)), weather: all0.weather.filter((m) => shown(m.p)) };
-  const warnD = warnedPath(chains, i.warnings, shown);
-  // D13: with a direction the stretch ahead of the person and behind them shaded (off the road, cut at the entry)
-  const cut = i.you == null ? null : i.you.entry !== null && !i.you.onRoad ? i.you.entry.j : i.you.anchor;
-  const sides = i.you == null || cut === null ? null : aheadBehind(chains, frameOf(cut.lat, cut.lon), i.you.dir);
-  const runsD = (runs: readonly (readonly FramePoint[])[]): string => runs.map((run) => `M${run.map((q) => `${r1(q.x)} ${r1(q.y)}`).join("L")}`).join("");
-  const delays = placeDelayLabels(
-    of("jam").flatMap((m) => (m.r.s.delayMin === null || m.r.s.delayMin <= 0 ? [] : [{ x: m.p.x, y: m.p.y, delayMin: m.r.s.delayMin }])),
-    (m) => fill(BLOCKS_COPY[lang].mw.messages.delay, { m }),
-    u,
-  );
-  const avoid = [...pts.map((p) => pointBox(p, u * 0.6)), ...marks.map((m) => pointBox(m.p, u * 1.2)), ...delays.map((l) => l.box)];
-  // #984: the context (the Land names, the Großstädte of `getMapTowns`, the other motorways, the scale and the north
-  // arrow), as 0.11.7's overview draws it (`renderContext`), its labels kept clear of the line and the marks
-  const ctx = renderContext({ vb, u, mode: "overview", road, context: { towns: townsOf(i.towns), network: networkOf(lines, road) }, avoid });
-  const dots = (cls: string, ms: readonly PointMark[], size: number): string[] => (ms.length === 0 ? [] : [`<path class="${cls}" d="${ms.map((m) => dot(m.p)).join("")}" stroke-width="${r1(u * size)}"/>`]);
-  const parts = [
+type Context = ReturnType<typeof renderContext>;
+const KINDS = ["closure", "roadworks", "jam"] as const;
+const dot = (p: FramePoint): string => `M${r1(p.x)} ${r1(p.y)}h0`;
+const dots = (ps: readonly FramePoint[]): string => ps.map(dot).join("");
+const pointsOf = (m: RoadMap, kind: MarkKind): readonly FramePoint[] => m.reports.filter((x) => x.kind === kind).map((x) => x.p);
+
+/** The drawing, from the ground up; `ctx`: what stands around the road. */
+function drawingHtml(m: RoadMap, ctx: Context): string {
+  const { u, sites } = m;
+  const path = (html: (line: string) => string, d: string, width: number): string => (d === "" ? "" : html(`d="${d}" stroke-width="${r1(width)}"`));
+  const marks = (cls: string, ps: readonly FramePoint[], size: number): string => path((l) => `<path class="${cls}" ${l}/>`, dots(ps), u * size);
+  const runs = (rs: RoadMap["ahead"]): string => rs.map((run) => `M${run.map((q) => `${r1(q.x)} ${r1(q.y)}`).join("L")}`).join("");
+  const works = dots(pointsOf(m, "roadworks"));
+  return [
     `<path class="mw-land" d="${VG2500.outline}"/>`,
     `<path class="mw-borders" d="${VG2500.borders}"/>`,
     ctx.under,
-    ...(sides === null || sides.behind.length === 0 ? [] : [`<path class="mw-behind" d="${runsD(sides.behind)}" stroke-width="${r1(u * 3)}"/>`]),
-    ...(sides === null || sides.ahead.length === 0 ? [] : [`<path class="mw-ahead" d="${runsD(sides.ahead)}" stroke-width="${r1(u * 3)}"/>`]),
+    path((l) => `<path class="mw-behind" ${l}/>`, runs(m.behind), u * 3),
+    path((l) => `<path class="mw-ahead" ${l}/>`, runs(m.ahead), u * 3),
     // M25: the DWD mark on the line, under it
-    ...(warnD === "" ? [] : [`<path class="mw-warn" d="${warnD}" stroke-width="${r1(u * 2.2)}"/>`]),
-    `<path class="mw-line" d="${d}" stroke-width="${r1(u * 0.7)}"/>`,
+    path((l) => `<path class="mw-warn" ${l}/>`, m.warned, u * 2.2),
+    path((l) => `<path class="mw-line" ${l}/>`, m.line, u * 0.7),
     // F4b: each chain's two ends capped in the line's colour, so a break reads as one
-    ...(chains.length === 0 ? [] : [`<path class="mw-ends" d="${chains.flatMap((ch) => [dot(ch[0]!), dot(ch.at(-1)!)]).join("")}" stroke-width="${r1(u * 1.3)}"/>`]),
-    ...(jp.length === 0 ? [] : [`<path class="mw-junctions" d="${jp.map(dot).join("")}" stroke-width="${r1(u / 3)}"/>`]),
+    path((l) => `<path class="mw-ends" ${l}/>`, dots(m.chains.flatMap((ch) => [ch[0]!, ch.at(-1)!])), u * 1.3),
+    path((l) => `<path class="mw-junctions" ${l}/>`, dots(m.junctions), u / 3),
     ctx.over,
     // #891 (K1–K6): a ring on a drawn site's own point for what its publisher states present, under the site's dot
-    ...layer.parking.flatMap((m) => (m.amen == null ? [] : [`<path class="mw-amen" d="${dot(m.p)}" stroke-width="${r1(u * 2)}"><title>${esc(m.amen)}</title></path>`])),
-    ...dots("mw-parking", layer.parking, 0.8),
-    ...dots("mw-charging", layer.charging, 0.7),
-    ...dots("mw-weather", layer.weather, 0.8),
-    ...(["roadworks", "jam", "closure"] as const).flatMap((k) => (of(k).length === 0 ? [] : [`<path class="mw-${k}" d="${of(k).map((m) => dot(m.p)).join("")}" stroke-width="${r1(u * 1.5)}"/>${k === "roadworks" ? hatchedHtml("mw-hatch", of(k).map((m) => dot(m.p)).join(""), u * 1.5) : ""}`])),
-    ...(delays.length === 0 ? [] : [`<g class="mw-delay">${delays.map((l) => `<text x="${r1(l.x)}" y="${r1(l.y)}" font-size="${r1(u * 1.9)}">${esc(l.text)}</text>`).join("")}</g>`]),
-  ];
-  const word: Readonly<Record<MarkKind, string>> = { closure: c.closure, roadworks: c.roadworks, jam: c.jam };
-  // a report's mark is named by its stretch in the page's words (#449), never by the publisher's German title; the German
-  // page keeps the title; a report without its publisher's title is named by its stretch there too
-  const markWhere = (s: PlacedReport["s"]): string => {
-    const title = publishedHeadline(s);
-    if (showsOriginal(lang) && title !== "") return ` · ${svgName(title)}`;
-    const ends = [s.position?.junctionFrom ?? null, s.position?.junctionTo ?? null].filter((n): n is string => n !== null && n.trim() !== "");
-    return ends.length === 0 ? "" : ` · ${[...new Set(ends)].map((n) => svgJunction(lang, n)).join(" – ")}`;
-  };
-  const linkOf = (anchor: string, label: string, p: { readonly x: number; readonly y: number }): string => `<a class="map-link" href="#${esc(anchor)}"><title>${label}</title><path class="map-hit" d="${dot(p)}"/></a>`;
-  // the reports' links last: an SVG has no z-index, and a report's target must lie above a site's at the same spot
-  // 2.4.8 (#1085 AC 2): every mark whose row this render holds links to it; a row the page does not render, no link
-  const linkable = i.linkable ?? ((): boolean => true);
-  const links = [...[...layer.parking, ...layer.charging, ...layer.weather].filter((m) => linkable(m.anchor)).map((m) => linkOf(m.anchor, m.label, m.p)), ...marks.filter((m) => linkable(m.r.anchor)).map((m) => linkOf(m.r.anchor, `${esc(word[m.k])}${markWhere(m.r.s)}`, m.p))];
-  const stand = fill(c.stand, { t: berlinWhen(lang, atOf(cond), now) });
-  const counted = (t: string, n: number): string => `${t} (${String(n)})`;
-  const kinds = (["closure", "roadworks", "jam"] as const).filter((k) => of(k).length > 0);
-  const countsDesc = kinds.map((k) => counted(word[k], of(k).length)).join(", ");
-  const ja = js[0];
-  const jb = js.at(-1);
-  const countedPart = countsDesc === "" ? "" : " " + esc(countsDesc) + ".";
-  const desc = first === undefined || last === undefined || ja === undefined || jb === undefined ? "" : `${fillHtml(c.desc, { a: svgJunction(lang, ja.name), b: svgJunction(lang, jb.name) }, { road })}${countedPart} ${esc(stand)}.`;
-  const svg =
-    `<svg class="motorway__svg" viewBox="${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}" role="${links.length > 0 ? "group" : "img"}" aria-labelledby="mw-map-t${desc === "" ? "" : " mw-map-d"}" preserveAspectRatio="xMidYMid meet">` +
+    ...sites.parking.map((s) => (s.amen == null ? "" : `<path class="mw-amen" d="${dot(s.p)}" stroke-width="${r1(u * 2)}"><title>${esc(s.amen)}</title></path>`)),
+    marks("mw-parking", sites.parking.map((s) => s.p), 0.8),
+    marks("mw-charging", sites.charging.map((s) => s.p), 0.7),
+    marks("mw-weather", sites.weather.map((s) => s.p), 0.8),
+    marks("mw-roadworks", pointsOf(m, "roadworks"), 1.5),
+    works === "" ? "" : hatchedHtml("mw-hatch", works, u * 1.5),
+    marks("mw-jam", pointsOf(m, "jam"), 1.5),
+    marks("mw-closure", pointsOf(m, "closure"), 1.5),
+    m.delays.length === 0 ? "" : `<g class="mw-delay">${m.delays.map((l) => `<text x="${r1(l.x)}" y="${r1(l.y)}" font-size="${r1(u * 1.9)}">${esc(l.text)}</text>`).join("")}</g>`,
+  ].join("");
+}
+
+/**
+ * Where a report's mark stands: its stretch in the page's words (#449), never the publisher's German title; the German
+ * page keeps the title; a report without its publisher's title is named by its stretch there too.
+ */
+function markWhere(lang: Lang, s: PlacedReport["s"]): string {
+  const title = publishedHeadline(s);
+  if (showsOriginal(lang) && title !== "") return ` · ${svgName(title)}`;
+  const ends = [s.position?.junctionFrom, s.position?.junctionTo].flatMap((n) => (n == null || n.trim() === "" ? [] : [n]));
+  return ends.length === 0 ? "" : ` · ${[...new Set(ends)].map((n) => svgJunction(lang, n)).join(" – ")}`;
+}
+/**
+ * The marks' links, each to its row, where this render holds it (2.4.8, #1085 AC 2). The reports' stand last: an SVG has no
+ * z-index, and a report's target must lie above a site's at the same spot.
+ */
+function linksHtml(lang: Lang, m: RoadMap, linkable: (anchor: string) => boolean): string {
+  const words = BLOCKS_COPY[lang].mw.map;
+  const sites = [...m.sites.parking, ...m.sites.charging, ...m.sites.weather];
+  const reports = m.reports.map(({ kind, report, p }) => ({ p, anchor: report.anchor, label: `${esc(words[kind])}${markWhere(lang, report.s)}` }));
+  return [...sites, ...reports]
+    .filter((x) => linkable(x.anchor))
+    .map((x) => `<a class="map-link" href="#${esc(x.anchor)}"><title>${x.label}</title><path class="map-hit" d="${dot(x.p)}"/></a>`)
+    .join("");
+}
+
+/** What each kind of report counts on the map: "3 closures", as the legend and the description say it. */
+const countsOf = (lang: Lang, m: RoadMap): readonly { readonly kind: MarkKind; readonly text: string }[] =>
+  KINDS.flatMap((kind) => {
+    const n = pointsOf(m, kind).length;
+    return n === 0 ? [] : [{ kind, text: `${BLOCKS_COPY[lang].mw.map[kind]} (${String(n)})` }];
+  });
+
+function svgHtml(lang: Lang, road: string, i: RoadMapInput, m: RoadMap, ctx: Context, stand: string): string {
+  const c = BLOCKS_COPY[lang].mw.map;
+  const { frame: f, u } = m;
+  const links = linksHtml(lang, m, i.linkable ?? (() => true));
+  const [a, b] = [i.junctions?.[0], i.junctions?.at(-1)];
+  const counts = countsOf(lang, m).map((x) => x.text).join(", ");
+  const desc = a === undefined || b === undefined ? "" : `${fillHtml(c.desc, { a: svgJunction(lang, a.name), b: svgJunction(lang, b.name) }, { road })}${counts === "" ? "" : ` ${esc(counts)}.`} ${esc(stand)}.`;
+  return (
+    `<svg class="motorway__svg" viewBox="${r1(f.x)} ${r1(f.y)} ${r1(f.w)} ${r1(f.h)}" role="${links === "" ? "img" : "group"}" aria-labelledby="mw-map-t${desc === "" ? "" : " mw-map-d"}" preserveAspectRatio="xMidYMid meet">` +
     `<title id="mw-map-t">${esc(fill(c.title, { road }))}</title>` +
     (desc === "" ? "" : `<desc id="mw-map-d">${desc}</desc>`) +
-    `<g id="mw-map-g">${parts.join("")}</g>` +
-    (links.length === 0 ? "" : `<g class="map-links">${links.join("")}</g>`) +
+    `<g id="mw-map-g">${drawingHtml(m, ctx)}</g>` +
+    (links === "" ? "" : `<g class="map-links">${links}</g>`) +
     // the position last, above every mark and every mark's link (#1085 AC 2), outside the drawn group (the thumbnail's)
     (i.you == null ? "" : youMapSvg(i.you, u, frameOf, r1)) +
-    `<text class="mw-stand" x="${r1(vb.x + u)}" y="${r1(vb.y + vb.h - u)}" font-size="${r1(u * 1.9)}">${esc(stand)}</text>` +
-    `</svg>`;
-  // the keys in today's tier order: the line, the reports, then the parking, the chargers and the stations
-  const key = (cls: string, t: string): string => `<li><span class="mw-key mw-key--${cls}" aria-hidden="true"></span>${esc(t)}</li>`;
-  const keys = [
+    `<text class="mw-stand" x="${r1(f.x + u)}" y="${r1(f.y + f.h - u)}" font-size="${r1(u * 1.9)}">${esc(stand)}</text>` +
+    `</svg>`
+  );
+}
+
+/** The keys of what is drawn, in today's tier order: the line, the reports, then the parking, the chargers and the stations. */
+function keysHtml(lang: Lang, m: RoadMap): string {
+  const c = BLOCKS_COPY[lang].mw.map;
+  const you = BLOCKS_COPY[lang].mw.you;
+  const key = (cls: string, text: string, drawn = true): string => (drawn ? `<li><span class="mw-key mw-key--${cls}" aria-hidden="true"></span>${esc(text)}</li>` : "");
+  return [
     key("line", c.junction),
-    ...kinds.map((k) => key(k, counted(word[k], of(k).length))),
-    ...(warnD === "" ? [] : [key("warn", c.warning)]),
-    ...(sides === null || sides.ahead.length === 0 ? [] : [key("ahead", BLOCKS_COPY[lang].mw.you.mapAhead)]),
-    ...(sides === null || sides.behind.length === 0 ? [] : [key("behind", BLOCKS_COPY[lang].mw.you.mapBehind)]),
-    ...(layer.parking.length === 0 ? [] : [key("parking", c.parking)]),
-    ...(layer.parking.some((m) => m.amen != null) ? [key("amen", c.amenities)] : []),
-    ...(layer.charging.length === 0 ? [] : [key("charging", c.charging)]),
-    ...(layer.weather.length === 0 ? [] : [key("weather", c.weather)]),
-  ];
-  const notDrawn = reports.filter((r) => MARK_OF[r.card] !== null && r.s.location === null).length;
-  // the sources of what is drawn: the base map, the lines' own line (the BASt LCL), the reports' publishers, and each
-  // drawn layer's own publishers
-  const drawnFamilies = new Set(marks.flatMap((m) => familiesOfSituation(m.r.s)));
-  const layerCredits = (r: BlockRead | null | undefined, ms: readonly PointMark[], all = false): readonly string[] => (r === undefined || r === null || ms.length === 0 ? [] : creditsOf(lang, r, (a) => all || ms.some((m) => m.family === a.family)));
-  const credits = [
-    ...creditsOf(lang, lines, () => true),
-    // the towns' GN250 line exactly when towns are drawn (M32)
-    ...(i.towns == null || !ctx.drawn.includes("mwc-towns") ? [] : creditsOf(lang, i.towns, (a) => contextSources(ctx.drawn).includes(a.family))),
-    ...creditsOf(lang, cond, (a) => drawnFamilies.has(a.family)),
-    ...layerCredits(i.parking, layer.parking),
-    ...layerCredits(i.charging, layer.charging),
-    ...layerCredits(i.roadWeather, layer.weather, true),
+    ...countsOf(lang, m).map((x) => key(x.kind, x.text)),
+    key("warn", c.warning, m.warned !== ""),
+    key("ahead", you.mapAhead, m.ahead.length > 0),
+    key("behind", you.mapBehind, m.behind.length > 0),
+    key("parking", c.parking, m.sites.parking.length > 0),
+    key("amen", c.amenities, m.sites.parking.some((s) => s.amen != null)),
+    key("charging", c.charging, m.sites.charging.length > 0),
+    key("weather", c.weather, m.sites.weather.length > 0),
+  ].join("");
+}
+
+/** The sources of what is drawn: the lines' own (the BASt LCL), the towns' GN250 line exactly when towns are drawn (M32), the reports' publishers, each drawn layer's own. */
+function mapCreditsHtml(lang: Lang, i: RoadMapInput, m: RoadMap, drawn: Context["drawn"]): string {
+  const of = (r: BlockRead | null | undefined, keep: (family: string) => boolean): readonly string[] => (r == null ? [] : creditsOf(lang, r, (a) => keep(a.family)));
+  const reported = new Set(m.reports.flatMap((x) => familiesOfSituation(x.report.s)));
+  const sited = (marks: readonly PointMark[]) => (family: string) => marks.some((s) => s.family === family);
+  const lines = [
+    ...of(i.lines, () => true),
+    ...of(i.towns, (f) => drawn.includes("mwc-towns") && contextSources(drawn).includes(f)),
+    ...of(i.cond, (f) => reported.has(f)),
+    ...of(i.parking, sited(m.sites.parking)),
+    ...of(i.charging, sited(m.sites.charging)),
+    ...of(i.roadWeather, () => m.sites.weather.length > 0),
     // the warning marks are our summary of the DWD's areas: its "Datenbasis: …, zusammengefasst" line, never its Quelle line
-    ...(warnD === "" ? [] : [marksCreditHtml(lang, c.marksCredit, i.warnings ?? null)]),
-  ]
-    .filter((x, k, xs) => xs.indexOf(x) === k)
-    .join("");
-  // F4b (today's `gapsHtml`): each break of the line, named from the junctions on either side of it
-  const gaps = roadGaps(lines, road, js);
-  const gapName = (j: RoadJunction): string => junctionNameHtml(lang, wholeJunction(j));
-  const gapsHtml = gaps.length === 0 ? "" : `<ul class="motorway__gaps">${gaps.map((g) => `<li>${esc(fill(c.gap, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => gapName(g.a)).replace("\u0000b", () => gapName(g.b))}</li>`).join("")}</ul>`;
+    ...(m.warned === "" ? [] : [marksCreditHtml(lang, BLOCKS_COPY[lang].mw.map.marksCredit, i.warnings ?? null)]),
+  ];
+  return [...new Set(lines)].join("");
+}
+
+/** F4b (today's `gapsHtml`): each break of the line, named from the junctions on either side of it. */
+function gapsHtml(lang: Lang, road: string, lines: BlockRead, junctions: readonly RoadJunction[]): string {
+  const name = (j: RoadJunction): string => junctionNameHtml(lang, wholeJunction(j));
+  const gaps = roadGaps(lines, road, junctions).map((g) => `<li>${fillHtml(BLOCKS_COPY[lang].mw.map.gap, { a: name(g.a), b: name(g.b) })}</li>`);
+  return gaps.length === 0 ? "" : `<ul class="motorway__gaps">${gaps.join("")}</ul>`;
+}
+
+/** The map as a figure: the drawing, its legend, what it leaves out and its sources; "" where the lines' answer draws none of the road. */
+export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date): string {
+  const { lines } = i;
+  const m = lines === null ? null : roadMapOf(lang, road, { ...i, lines });
+  if (lines === null || m === null) return "";
+  const c = BLOCKS_COPY[lang].mw.map;
+  const stand = fill(c.stand, { t: berlinWhen(lang, atOf(i.cond), now) });
+  // #984: the context (the Land names, the Großstädte of `getMapTowns`, the other motorways, the scale and the north
+  // arrow), as 0.11.7's overview draws it, its labels kept clear of the line and the marks
+  const ctx = renderContext({ vb: m.frame, u: m.u, mode: "overview", road, context: { towns: townsOf(i.towns), network: networkOf(lines, road) }, avoid: m.avoid });
+  const note = (text: string): string => `<p class="motorway__note">${esc(text)}</p>`;
   return (
     `<figure class="motorway__map" aria-labelledby="mw-map-h">` +
     `<h2 class="motorway__h2" id="mw-map-h">${esc(c.head)}</h2>` +
-    svg +
-    `<figcaption><ul class="motorway__legend" aria-label="${esc(c.legend)}">${keys.join("")}</ul>${i.you == null ? "" : youMapLegendHtml(lang, i.you)}<p class="motorway__note">${esc(stand)}</p><p class="motorway__note">${esc(c.schematic)}</p>${gapsHtml}` +
-    (notDrawn === 0 ? "" : `<p class="motorway__note">${esc(fill(c.notDrawn, { n: notDrawn }))}</p>`) +
-    `<div class="motorway__mapsrc"><p class="motorway__subhead">${esc(c.sources)}</p>${withEntryLink(lang, VG2500_CREDIT_DE)}${credits}</div></figcaption>` +
+    svgHtml(lang, road, i, m, ctx, stand) +
+    `<figcaption><ul class="motorway__legend" aria-label="${esc(c.legend)}">${keysHtml(lang, m)}</ul>${i.you == null ? "" : youMapLegendHtml(lang, i.you)}` +
+    note(stand) + note(c.schematic) + gapsHtml(lang, road, lines, i.junctions ?? []) + (m.unplaced === 0 ? "" : note(fill(c.notDrawn, { n: m.unplaced }))) +
+    `<div class="motorway__mapsrc"><p class="motorway__subhead">${esc(c.sources)}</p>${withEntryLink(lang, VG2500_CREDIT_DE)}${mapCreditsHtml(lang, i, m, ctx.drawn)}</div></figcaption>` +
     `</figure>`
   );
 }

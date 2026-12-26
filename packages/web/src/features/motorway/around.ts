@@ -23,7 +23,7 @@ type Hazard = "fog" | "ice" | "rain" | "gusts" | "warning";
 
 const HAZARDS: ReadonlySet<string> = new Set(["fog", "ice", "rain", "gusts", "warning"]);
 
-type AroundJam = {
+export type AroundJam = {
   /** in: the position lies in the jam; behind: the jam lies behind in its direction; other: the opposite carriageway; ahead: its end lies ahead. */
   readonly where: "in" | "behind" | "other" | "ahead" | null;
   readonly lastExit: number | null;

@@ -1,11 +1,12 @@
 /** The radius map of the around block: the line, the marks, the way to the road, the shields and the position, with its legend. */
 import AROUND_COPY from "../../blocks/copy/motorway-around.json" with { type: "json" };
 import { hatchedHtml } from "../../blocks/hatched-marks.js";
-import { clipPolyline, contextSources, frameNum, pointBox, type Pt, type Rect, renderContext, type ShieldLink } from "../../blocks/map-context.js";
+import { contextSources, frameNum, type Pt, renderContext, type ShieldLink } from "../../blocks/map-context.js";
 import { frameOf } from "../../blocks/state-map.js";
 import { escQuoted } from "../../shared/html.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
+import { aroundDrawingOf, MARK } from "./around-map-view.js";
 import { type AroundHow, type AroundView, COPY, fillCopy, junctionText } from "./around-words.js";
 import type { Around, AroundItemKind } from "./around.js";
 
@@ -34,22 +35,6 @@ export function youMarkSvg(you: Pt, u: number, how: AroundHow, areaKm: number): 
   if (how === "ip") return `<g class="mwa-you mwa-you--area"><path class="mwa-area" d="${circle(you, Math.max(areaKm, u * 2.5))}"/></g>`;
   return `<g class="mwa-you"><path class="mwa-halo" d="${circle(you, u * 4.5)}"/><path class="mwa-pin" d="${circle(you, u * 2.5)}" stroke-width="${frameNum(u)(u * 0.9)}"/></g>`;
 }
-
-/** The mark class of each kind; a message and a bridge are listed, never drawn. */
-const MARK: Readonly<Record<AroundItemKind, string>> = {
-  closure: "mw-closure",
-  roadworks: "mw-roadworks",
-  jam: "mw-jam",
-  warning: "mwa-warning",
-  parking: "mw-parking",
-  charging: "mw-charging",
-  service: "mwa-service",
-  camera: "mw-camera",
-  weather: "mw-weather",
-  dwd: "mwa-dwd",
-  message: "",
-  bridge: "",
-};
 
 /** The radius map's legend: its key, its words and its kind's icon per drawn mark class, in this order. */
 const AROUND_KEYS: readonly { readonly kind: AroundItemKind; readonly key: string; readonly icon: string | null }[] = [
@@ -113,96 +98,58 @@ function shieldLinksOf(lang: Lang, a: Around): ShieldLink[] {
   return out;
 }
 
+/** The drawing under the position, from the ground up; `ctx`: what stands around the road. */
+function drawingHtml(a: Around, m: ReturnType<typeof aroundDrawingOf>, ctx: ReturnType<typeof renderContext>): string {
+  const { u, way } = m;
+  const r1 = frameNum(u);
+  const dots = (ps: readonly Pt[]): string => dotsAt(r1, ps);
+  const xy = (p: Pt): string => `${r1(p.x)} ${r1(p.y)}`;
+  return [
+    ctx.under,
+    `<path class="mwa-radius" d="${circle(m.centre, a.radiusKm)}"/>`,
+    m.runs.length === 0 ? "" : `<path class="mw-line" d="${m.runs.map((run) => `M${run.map(xy).join("L")}`).join("")}" stroke-width="${r1(u * 0.7)}"/>`,
+    m.junctions.length === 0 ? "" : `<path class="mw-junctions" d="${dots(m.junctions)}" stroke-width="${r1(u * 0.35)}"/>`,
+    ctx.over,
+    ...[...m.marks].map(([kind, ps]) => `<path class="mwa-mark ${MARK[kind]}" d="${dots(ps)}" stroke-width="${r1(u * 1.4)}"/>${kind === "roadworks" ? hatchedHtml("mwa-hatch", dots(ps), u * 1.4) : ""}`),
+    way === null
+      ? ""
+      : `<path class="mwa-way" d="M${xy(m.you)}L${xy(way.entry)}" stroke-width="${r1(u * 0.5)}" stroke-dasharray="${r1(u * 1.2)} ${r1(u * 0.8)}"/>` +
+        `<path class="mwa-nearest" d="${dots([way.nearest])}" stroke-width="${r1(u * 1.2)}"/>` +
+        `<path class="mwa-entry" d="${dots([way.entry])}" stroke-width="${r1(u * 1.8)}"/>` +
+        `<text class="mwa-entry-t" x="${r1(way.entry.x + u * 1.5)}" y="${r1(way.entry.y + u * 0.6)}" font-size="${r1(u * 2)}" translate="no">${escQuoted(way.name)}</text>`,
+  ].join("");
+}
+
 /**
  * The zoomed SVG: the context under everything, the line inside the frame, one mark per listed item, the radius, the
  * way on, and the position on top. `sources`: the register ids of what the SVG draws.
  */
 export function aroundMapSvg(lang: Lang, a: Around, v: Pick<AroundView, "how">): { readonly svg: string; readonly sources: ReadonlySet<string>; readonly legend: string } {
   const c = COPY[lang].around;
-  const vb = a.frame;
-  const u = Math.max(vb.w, vb.h) / 110;
-  const r1 = frameNum(u);
-  const dots = (ps: readonly Pt[]): string => dotsAt(r1, ps);
-  const sources = new Set<string>();
-  const frame = { x0: vb.x, y0: vb.y, x1: vb.x + vb.w, y1: vb.y + vb.h };
-  const inBox = (q: Pt, pad: number): boolean => q.x >= vb.x - pad && q.x <= vb.x + vb.w + pad && q.y >= vb.y - pad && q.y <= vb.y + vb.h + pad;
-  const runs: string[] = [];
-  const jPts: Pt[] = [];
-  const linePts: Pt[] = [];
-  for (const ch of a.line) {
-    let run: Pt[] = [];
-    const flush = (): void => {
-      if (run.length > 1 && clipPolyline(run, frame).length > 0) runs.push(`M${run.map((z) => `${r1(z.x)} ${r1(z.y)}`).join("L")}`);
-      run = [];
-    };
-    for (const p of ch) {
-      const q = frameOf(p.lat, p.lon);
-      if (inBox(q, 15)) {
-        run.push(q);
-        if (inBox(q, 0)) linePts.push(q);
-        if (p.junction && inBox(q, 0)) jPts.push(q);
-      } else flush();
-    }
-    flush();
-  }
-  if (runs.length > 0 || jPts.length > 0) sources.add("bast_lcl");
-  const parts: string[] = [];
-  const centre = frameOf(a.anchor.lat, a.anchor.lon);
-  const ctxUnderAt = parts.length;
-  parts.push("");
-  parts.push(`<path class="mwa-radius" d="${circle(centre, a.radiusKm)}"/>`);
-  if (runs.length > 0) parts.push(`<path class="mw-line" d="${runs.join("")}" stroke-width="${r1(u * 0.7)}"/>`);
-  if (jPts.length > 0) parts.push(`<path class="mw-junctions" d="${dots(jPts)}" stroke-width="${r1(u * 0.35)}"/>`);
-  const ctxOverAt = parts.length;
-  parts.push("");
-  const byKind = new Map<AroundItemKind, Pt[]>();
-  for (const i of a.items) {
-    if (MARK[i.kind] === "") continue;
-    const q = frameOf(i.lat, i.lon);
-    if (!inBox(q, 0)) continue;
-    const l = byKind.get(i.kind) ?? [];
-    l.push(q);
-    byKind.set(i.kind, l);
-  }
-  for (const [kind, ps] of byKind) parts.push(`<path class="mwa-mark ${MARK[kind]}" d="${dots(ps)}" stroke-width="${r1(u * 1.4)}"/>${kind === "roadworks" ? hatchedHtml("mwa-hatch", dots(ps), u * 1.4) : ""}`);
-  if (byKind.has("service")) sources.add("bast_lcl");
-  const you = frameOf(a.at.lat, a.at.lon);
-  const avoid: Rect[] = [...linePts.map((q) => pointBox(q, u * 0.6)), ...[...byKind.values()].flat().map((q) => pointBox(q, u * 1.2))];
-  const entryJ = a.entry === null ? undefined : a.junctions[a.entry.j];
-  if (!a.onRoad && entryJ !== undefined) {
-    const e = frameOf(entryJ.lat, entryJ.lon);
-    const n = frameOf(a.nearest.lat, a.nearest.lon);
-    parts.push(`<path class="mwa-way" d="M${r1(you.x)} ${r1(you.y)}L${r1(e.x)} ${r1(e.y)}" stroke-width="${r1(u * 0.5)}" stroke-dasharray="${r1(u * 1.2)} ${r1(u * 0.8)}"/>`);
-    parts.push(`<path class="mwa-nearest" d="${dots([n])}" stroke-width="${r1(u * 1.2)}"/>`);
-    parts.push(`<path class="mwa-entry" d="${dots([e])}" stroke-width="${r1(u * 1.8)}"/>`);
-    const name = junctionText(lang, entryJ);
-    parts.push(`<text class="mwa-entry-t" x="${r1(e.x + u * 1.5)}" y="${r1(e.y + u * 0.6)}" font-size="${r1(u * 2)}" translate="no">${escQuoted(name)}</text>`);
-    sources.add("bast_lcl");
-    avoid.push(pointBox(e, u * 1.5), pointBox(n, u * 1.2), { x0: e.x + u * 1.2, y0: e.y - u * 1.8, x1: e.x + u * 1.8 + name.length * u * 1.2, y1: e.y + u * 1.2 });
-  }
-  const roadLink = (road: string): { readonly href: string; readonly label: string } | null => (hasMotorwayPage(road) ? { href: motorwayPath(lang, road), label: fillCopy(COPY[lang].badge, { road }) } : null);
+  const m = aroundDrawingOf(lang, a);
+  const { frame: vb, radiusKm } = a;
+  const r1 = frameNum(m.u);
   const ctx = renderContext({
     vb,
-    u,
+    u: m.u,
     mode: "zoomed",
-    radiusKm: a.radiusKm,
+    radiusKm,
     road: a.road,
     context: a.context,
     vg250: a.vg250,
-    avoid,
+    avoid: m.avoid,
     shieldLinks: shieldLinksOf(lang, a),
-    roadLink,
+    roadLink: (road) => (hasMotorwayPage(road) ? { href: motorwayPath(lang, road), label: fillCopy(COPY[lang].badge, { road }) } : null),
   });
-  parts[ctxUnderAt] = ctx.under;
-  parts[ctxOverAt] = ctx.over;
-  for (const id of contextSources(ctx.drawn)) sources.add(id);
-  const youMark = youMarkSvg(you, u, v.how, Math.min(IP_AREA_KM, a.radiusKm));
-  const body = ctx.linkedShields === "" ? parts.join("") + youMark : `<g aria-hidden="true">${parts.join("")}</g>${ctx.linkedShields}<g aria-hidden="true">${youMark}</g>`;
+  const registered = m.runs.length > 0 || m.junctions.length > 0 || m.marks.has("service") || m.way !== null;
+  const drawing = drawingHtml(a, m, ctx);
+  const you = youMarkSvg(m.you, m.u, v.how, Math.min(IP_AREA_KM, radiusKm));
+  const linked = ctx.linkedShields !== "";
+  const vars = { road: a.road, r: radiusKm };
   const svg =
-    `<svg class="motorway__svg mwa__svg" viewBox="${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}" role="${ctx.linkedShields === "" ? "img" : "group"}" aria-labelledby="mwa-map-t mwa-map-d" preserveAspectRatio="xMidYMid meet">` +
-    `<title id="mwa-map-t">${escQuoted(fillCopy(c.mapTitle, { road: a.road, r: a.radiusKm }))}</title>` +
-    `<desc id="mwa-map-d">${escQuoted(fillCopy(c.mapDesc, { road: a.road, r: a.radiusKm }))}</desc>` +
-    body +
+    `<svg class="motorway__svg mwa__svg" viewBox="${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}" role="${linked ? "group" : "img"}" aria-labelledby="mwa-map-t mwa-map-d" preserveAspectRatio="xMidYMid meet">` +
+    `<title id="mwa-map-t">${escQuoted(fillCopy(c.mapTitle, vars))}</title><desc id="mwa-map-d">${escQuoted(fillCopy(c.mapDesc, vars))}</desc>` +
+    (linked ? `<g aria-hidden="true">${drawing}</g>${ctx.linkedShields}<g aria-hidden="true">${you}</g>` : drawing + you) +
     `</svg>`;
-  return { svg, sources, legend: aroundLegendHtml(lang, runs.length > 0, new Set(byKind.keys()), ctx.drawn.includes("mwc-streets")) };
+  return { svg, sources: new Set([...(registered ? ["bast_lcl"] : []), ...contextSources(ctx.drawn)]), legend: aroundLegendHtml(lang, m.runs.length > 0, new Set(m.marks.keys()), ctx.drawn.includes("mwc-streets")) };
 }
