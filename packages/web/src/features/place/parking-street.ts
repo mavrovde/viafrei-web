@@ -6,7 +6,7 @@ import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { capital, listDates, quoteHtml, whereHtml } from "../../blocks/context-block.js";
 import { BLOCKS_COPY, fill, pluralWith } from "../../blocks/copy.js";
-import { creditsFor } from "../../blocks/motorway-layers.js";
+import { creditsFor } from "../../shared/answer-credits.js";
 import { numberFormat } from "../../lib/intl-formats.js";
 import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../../lib/parking-context.js";
 import { nameHtml } from "../../shared/html.js";

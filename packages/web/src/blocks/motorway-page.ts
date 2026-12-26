@@ -42,7 +42,11 @@ import { cardHtml, freshHtml, layoutCardsHtml, listHtml, warningsFreshHtml, type
 import { CARD_RETRY_WAITS_MS, motorwayRetryHref, type CardRetryKind } from "../lib/motorway-retry-href.js";
 import { MOTORWAY_CONDITIONS_FIRST_LIMIT, MOTORWAY_CONDITIONS_LIMIT, readConditionsPages, wholeListEndsAt, type ChargingAsk } from "./motorway-pager.js";
 import { CUT_CARD_CLASS, pageCard, wholeListLink, type CardPaging } from "./motorway-card-pager.js";
-import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, CARD_FIRST, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
+import { chargingCard, type MotorwayChargingBar, fastChargingOf } from "../features/motorway/charging.js";
+import { fuelCard } from "../features/motorway/fuel.js";
+import { CARD_FIRST, listMore, nearestJunction, stretchReadsOf, youReadsOf } from "../features/motorway/layer-rows.js";
+import { parkingCard, truckSpaceOf } from "../features/motorway/parking.js";
+import { speedCard } from "../features/motorway/speed.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
 import { alongCards } from "../features/motorway/along.js";
 import type { SwitchedBlock } from "../features/motorway/detours.js";

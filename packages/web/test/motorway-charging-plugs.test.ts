@@ -3,7 +3,7 @@
  * did. The road's answer (`listMotorwayCharging`) names each site's plugs (`sites[].plugs`), not each point's.
  */
 import { describe, expect, it } from "vitest";
-import { chargingCard } from "../src/blocks/motorway-layers.js";
+import { chargingCard } from "../src/features/motorway/charging.js";
 import { NO_CHARGING_FILTER } from "../src/blocks/charging-filter-bar.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import type { NowMeta } from "../src/home/germany-now.js";

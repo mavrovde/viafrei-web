@@ -8,7 +8,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { NO_CHARGING_FILTER, type ChargingFilter } from "../src/blocks/charging-filter-bar.js";
-import { chargingCard } from "../src/blocks/motorway-layers.js";
+import { chargingCard } from "../src/features/motorway/charging.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";

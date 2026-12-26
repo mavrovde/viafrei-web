@@ -14,7 +14,7 @@ import type { Lang } from "../site/pages.js";
 import { berlinWhen, instant, staleHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { mapPart } from "./map-app.js";
-import { creditsFor } from "./motorway-layers.js";
+import { creditsFor } from "../shared/answer-credits.js";
 import { distanceText } from "./place-fuel.js";
 import { showsOriginal } from "../i18n/original.js";
 import { oncePerText } from "../shared/credit-lines.js";

@@ -4,7 +4,7 @@ import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { cardHtml, freshHtml, listHtml } from "../../blocks/motorway-card.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";
-import { creditsFor } from "../../blocks/motorway-layers.js";
+import { creditsFor } from "../../shared/answer-credits.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";

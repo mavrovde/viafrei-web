@@ -6,7 +6,7 @@
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { creditsFor } from "../../blocks/motorway-layers.js";
+import { creditsFor } from "../../shared/answer-credits.js";
 import { forecastFamilies, forecastHtml } from "../../blocks/parking-forecast.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { isListed } from "../../lib/parking-names.js";

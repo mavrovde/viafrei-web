@@ -10,7 +10,7 @@ import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { aroundAmpelHtml, type Around, type AroundItem } from "../src/blocks/motorway-around.js";
 import { greenText, lampedNow, phaseNow, phaseOf, whenText, type Situation } from "../src/blocks/entry.js";
 import { whenOfRow } from "../src/blocks/motorway-first.js";
-import { speedCard } from "../src/blocks/motorway-layers.js";
+import { speedCard } from "../src/features/motorway/speed.js";
 import { plannedSituation } from "../src/blocks/motorway-sections.js";
 import { messagesCard } from "../src/features/motorway/messages.js";
 import { announcementsOf, closuresOf } from "../src/blocks/news-traffic.js";

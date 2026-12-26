@@ -7,7 +7,9 @@
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { creditedFamilies, familiesOfRow, withRows, type BlockRead } from "../src/blocks/common.js";
-import { creditLinesFor, fastChargingOf, parkingCard, truckSpaceOf } from "../src/blocks/motorway-layers.js";
+import { fastChargingOf } from "../src/features/motorway/charging.js";
+import { parkingCard, truckSpaceOf } from "../src/features/motorway/parking.js";
+import { creditLinesFor } from "../src/shared/answer-credits.js";
 import { askExamples, askHtml } from "../src/blocks/motorway-sections.js";
 import { familiesIn } from "../src/blocks/motorway-first.js";
 import { renderPlaceCards } from "../src/features/place/set.js";

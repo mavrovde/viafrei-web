@@ -3,7 +3,7 @@ import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { cardHtml, freshHtml, listHtml } from "../../blocks/motorway-card.js";
-import { creditsFor } from "../../blocks/motorway-layers.js";
+import { creditsFor } from "../../shared/answer-credits.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { nameHtml } from "../../shared/html.js";
 import { objs } from "../../shared/json.js";

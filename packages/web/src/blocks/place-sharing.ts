@@ -10,7 +10,7 @@ import { esc } from "@viafrei/design";
 import { berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith } from "./copy.js";
 import { mapPart } from "./map-app.js";
-import { creditLinesFor } from "./motorway-layers.js";
+import { creditLinesFor } from "../shared/answer-credits.js";
 import { distanceText } from "./place-fuel.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";

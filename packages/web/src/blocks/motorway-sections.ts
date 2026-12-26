@@ -34,7 +34,10 @@ import { closureIdle, directionHtml, familiesOfSituation, ownHeadline, phaseOf, 
 import { frameOf } from "./state-map.js";
 import { pathsOf } from "./live-map.js";
 import { alteredLineOf, creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
-import { amenityLabel, creditLinesFor, FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
+import { FAST_KW, type fastChargingOf } from "../features/motorway/charging.js";
+import { amenityLabel } from "../features/motorway/parking-amenities.js";
+import type { truckSpaceOf } from "../features/motorway/parking.js";
+import { creditLinesFor } from "../shared/answer-credits.js";
 import { distanceText } from "./place-fuel.js";
 import { aheadBehind, youMapLegendHtml, youMapSvg, type PageYou } from "./motorway-you.js";
 import { roadGaps } from "./motorway-first.js";
