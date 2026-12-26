@@ -2,8 +2,10 @@
 import { esc } from "@viafrei/design";
 import { type BlockRead, contextOf, sourcesFoot, staleSourcesHtml } from "../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
+import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
 import { type Lang, pathFor } from "../site/pages.js";
 import { creditLines, oncePerFamily } from "./credit-lines.js";
+import { fillHtml, nameHtml } from "./html.js";
 
 /** The answer's credit lines for the families of the rows shown, each line once (two feeds of one publisher may share one), as plain lines (no disclosure). */
 export function creditLinesFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
@@ -21,6 +23,12 @@ export function offerHtml(lang: Lang): string {
   const c = BLOCKS_COPY[lang].mw.parking;
   const link = `<a href="${esc(pathFor("impressum", lang))}">${esc(c.offerLink)}</a>`;
   return `<p class="tile__licence">${esc(fill(c.offer, { link: "\u0000" })).replace("\u0000", () => link)}</p>`;
+}
+
+/** The sentence a CC BY-SA database owes under its rows, with the licence of what we adapt; its name and the licence's are printed as names. */
+export function adapterHtml(lang: Lang, db: string, licence: string): string {
+  const said = fillHtml(BLOCKS_COPY[lang].place.sa.adapter, { db: nameHtml(db), lic: nameHtml(licence) });
+  return `<p class="tile__licence" lang="${lang}">${said} <a href="${esc(ADAPTER_LICENCE.url)}" rel="license noopener noreferrer">${esc(ADAPTER_LICENCE.name)}</a></p>`;
 }
 
 /** The families the API credits OpenStreetMap's nearby objects under. */

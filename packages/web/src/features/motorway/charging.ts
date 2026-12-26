@@ -11,12 +11,12 @@ import { mapPart } from "../../blocks/map-app.js";
 import { cardErrorHtml, cardHtml, type CardRetry, freshHtml } from "../../blocks/motorway-card.js";
 import { chargingGapHtml } from "../../blocks/motorway-charging-gap.js";
 import type { RoadJunction } from "../../blocks/motorway-first.js";
-import { keptOf, type PageYou, youListHtml } from "../../blocks/motorway-you.js";
+import type { PageYou } from "../../blocks/motorway-you.js";
 import { pointOf } from "../../blocks/osm-near.js";
 import { creditsFor } from "../../shared/answer-credits.js";
 import { arr, isObj, nonBlank, num } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
-import { atJunctionHtml, type LayerJunction, listMore, rowRef } from "./layer-rows.js";
+import { atJunctionHtml, type LayerJunction, travelList } from "./layer-rows.js";
 
 /** A site of `listMotorwayCharging` as the shared charging block reads one: its points by the answer's own tally. */
 function chargingSiteOf(v: Record<string, unknown>): Site | null {
@@ -54,7 +54,6 @@ function chargingSiteOf(v: Record<string, unknown>): Site | null {
   };
 }
 
-/** The charging card: the read's time, each site the shared block with its junction, the free ones first over the cap. */
 /** How far from a junction or service area a charger is "at" it: the radius the filter's lines name (the main app's `CHARGING_ANCHOR_M`). */
 const MOTORWAY_CHARGING_ANCHOR_M = 600;
 
@@ -89,18 +88,20 @@ function barRowOf(x: Readonly<Record<string, unknown>>): Readonly<Record<string,
   return { operator: x["operator"] ?? null, chargePoints };
 }
 
-/** `road`: the whole road's junctions, for the longest stretch without a fast charger; null on a stretch's, an exit's or a position's page. */
+/**
+ * The charging card: the filter bar, the read's time, then every site the shared block with its junction, the card pager
+ * folding the rest (prod 2026-12-15: a whole road's card stopped at 40 of 221). `road`: the whole road's junctions, for the longest stretch without a fast charger; null on a
+ * stretch's, an exit's or a position's page.
+ */
 export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: PageYou | null = null, bar?: MotorwayChargingBar, retry?: CardRetry, road: readonly RoadJunction[] | null = null): string {
   const c = BLOCKS_COPY[lang].mw;
   const title = c.cards.kind.charging;
   if (r === null) return cardHtml(lang, "charging", title, null, "", cardErrorHtml(lang, c.charging.error, retry), retry === undefined ? {} : { retry });
   if (!isObj(r.data) || !Array.isArray(r.data["sites"])) return cardHtml(lang, "charging", title, null, freshHtml(lang, r, now), `<p class="motorway__error">${esc(c.charging.error)}</p>`);
-  const all = r.data["sites"].filter(isObj).flatMap((x, i) => {
+  const shown = r.data["sites"].filter(isObj).flatMap((x, i) => {
     const s = chargingSiteOf(x);
     return s === null ? [] : [{ s, x, i }];
   });
-  // every site is listed (prod 2026-12-15: a whole road's card stopped at 40 of 221), the card pager folding the rest
-  const shown = all;
   const circle = bar === undefined ? null : (bar.circle ?? r);
   const view = bar === undefined || circle === null || !isObj(circle.data) ? null : chargingViewOf(arr(circle.data["sites"]).filter(isObj).map(barRowOf), bar.filter, MOTORWAY_CHARGING_ANCHOR_M);
   // the bar submits to this page (the filtered page is a person's choice, kept by nobody), over the road's read note
@@ -118,8 +119,7 @@ export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: Pa
   const families = new Set(shown.flatMap(({ s, x }) => [s.family, ...arr(x["alsoFamilies"]).filter((f): f is string => typeof f === "string")]));
   // over every site of the road alone: a filtered list says neither the longest stretch nor "none"
   const gap = road === null || you !== null || (bar !== undefined && isChargingFiltered(bar.filter)) ? "" : chargingGapHtml(lang, road, shown.map(({ x }) => x));
-  const alongOf = you === null ? null : new Map(keptOf(you, "charging", shown.map(({ x }) => x).map(rowRef("siteId"))).map((k) => [k.i, k.d] as const));
-  const list = you === null || alongOf === null ? listMore(lang, rows) : youListHtml(lang, you, rows.map((li, k) => ({ li, d: alongOf.get(k) ?? null })));
+  const list = travelList(lang, you, "charging", "siteId", shown.map(({ x }) => x), rows);
   return cardHtml(lang, "charging", title, rows.length, freshHtml(lang, r, now), lead + list + gap, { foot: unknown + creditsFor(lang, r, families) });
 }
 

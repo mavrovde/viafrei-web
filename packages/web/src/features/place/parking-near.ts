@@ -1,11 +1,9 @@
 /** What stands under a parking site of a place's card: what OpenStreetMap maps near it, and the nearest charging site. */
 import { esc, mapPoint, osmMapLink, raw } from "@viafrei/design";
-import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { nearOf } from "../../blocks/osm-near.js";
 import { TAGS } from "../../lib/dates.js";
 import { numberFormat } from "../../lib/intl-formats.js";
-import { creditsFor, offerHtml, OSM_FAMILIES } from "../../shared/answer-credits.js";
 import { isObj, num } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 
@@ -50,11 +48,4 @@ export function placeChargerHtml(lang: Lang, v: unknown): string {
 /** The families of the charging sites a parking card names near its sites (`placeChargerHtml`), each credited by its own line (C3). */
 export function nearChargerFamilies(rows: readonly unknown[]): readonly { readonly sourceFamily: string }[] {
   return rows.flatMap((x) => (isObj(x) && isObj(x["nearestCharging"]) && placeChargerHtml("de", x["nearestCharging"]) !== "" && typeof x["nearestCharging"]["sourceFamily"] === "string" ? [{ sourceFamily: x["nearestCharging"]["sourceFamily"] }] : []));
-}
-
-/** O3/O4 under a card whose sites name what OpenStreetMap maps near them: OpenStreetMap's line and the § 4.6 offer. */
-export function nearSourceHtml(lang: Lang, r: BlockRead, rows: readonly unknown[]): string {
-  if (!rows.some((x) => isObj(x) && nearOf(x["nearbyAmenities"]).length > 0)) return "";
-  const credit = creditsFor(lang, r, OSM_FAMILIES);
-  return credit === "" ? "" : `<div class="pcard__nearsrc">${credit}${offerHtml(lang)}</div>`;
 }

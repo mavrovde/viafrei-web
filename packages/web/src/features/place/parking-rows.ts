@@ -2,7 +2,7 @@
 import { esc } from "@viafrei/design";
 import { type BlockRead, shownOccupancy, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { nearChargerFamilies, nearSourceHtml, placeChargerHtml, placeNearHtml } from "./parking-near.js";
+import { nearSourceHtml } from "../../blocks/osm-near.js";
 import { amenitiesHtml, amenityChipsHtml } from "../../blocks/parking-amenities.js";
 import { forecastFamilies, forecastHtml } from "../../blocks/parking-forecast.js";
 import { distanceText } from "../../blocks/place-fuel.js";
@@ -13,6 +13,7 @@ import { nameHtml } from "../../shared/html.js";
 import { num, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { cardList, type CardContext, type CardView, lead } from "./card.js";
+import { nearChargerFamilies, placeChargerHtml, placeNearHtml } from "./parking-near.js";
 import { footOf, locationMap, ring, type Row } from "./parts.js";
 import { anchored, rowMarks } from "./rows.js";
 
