@@ -9,13 +9,13 @@
  * `/fragment/more` step it answers a crawler as it answers a person (no-store, noindex; no agent class is refused).
  */
 import { esc } from "@viafrei/design";
-import { isLang } from "../i18n/index.js";
-import type { Lang } from "../site/pages.js";
-import { isStationSlug } from "../site/stations.js";
-import { SETTINGS } from "../lib/settings.js";
-import { dateTimeFormat } from "../lib/intl-formats.js";
-import { BLOCKS_COPY } from "./copy.js";
-import { boardFilterOf, boardHref, type BoardFilter, type BoardSide } from "./station-board-filter.js";
+import { BLOCKS_COPY } from "../../blocks/copy.js";
+import { isLang } from "../../i18n/index.js";
+import { dateTimeFormat } from "../../lib/intl-formats.js";
+import { SETTINGS } from "../../lib/settings.js";
+import type { Lang } from "../../site/pages.js";
+import { isStationSlug } from "../../site/stations.js";
+import { type BoardFilter, boardFilterOf, boardHref, type BoardSide } from "./board-filter.js";
 
 /** The `card` word of a board step on `/fragment/more`. */
 const BOARD_CARD = "board";

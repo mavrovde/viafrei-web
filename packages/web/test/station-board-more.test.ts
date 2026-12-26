@@ -9,8 +9,8 @@ import { cardMoreRoute } from "../src/lib/card-more.js";
 import { createApiCache, type ApiCache, type CachedReadOptions } from "../src/api/cache.js";
 import { API_BASE, createApiMock, snapshotOf, type MockReply } from "./api-mock.js";
 import { boardCard, STATION_LIMITS } from "../src/blocks/station-page.js";
-import { boardMoreAskOf, STATION_BOARD_STEPS } from "../src/blocks/station-board-more.js";
-import { NO_FILTER } from "../src/blocks/station-board-filter.js";
+import { boardMoreAskOf, STATION_BOARD_STEPS } from "../src/features/station/board-more.js";
+import { NO_FILTER } from "../src/features/station/board-filter.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import type { BlockRead } from "../src/blocks/common.js";
 

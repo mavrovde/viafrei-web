@@ -7,7 +7,7 @@
  * Every fetch here is a stub.
  */
 import { describe, expect, it } from "vitest";
-import { stationFactsOf } from "../src/lib/station.js";
+import { stationFactsOf } from "../src/features/station/facts.js";
 import { stationLiveError, withStationLive } from "../src/lib/station-live.js";
 import { cardEtagOf, cardRefreshAsk, cardRefreshRoute, STATION_CARD_PUBLIC, validatorOf } from "../src/lib/card-refresh.js";
 import { createApiCache } from "../src/api/cache.js";

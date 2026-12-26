@@ -13,7 +13,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { t } from "../src/i18n/index.js";
-import { stationFactsOf } from "../src/lib/station.js";
+import { stationFactsOf } from "../src/features/station/facts.js";
 import { FRAGMENT_DISALLOW, llmsFullTxt, llmsTxt, robotsTxt, serverCard } from "../src/site/discovery.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { DESCRIPTION_MAX, TITLE_FIT, stationLabel, stationMeta } from "../src/site/meta.js";

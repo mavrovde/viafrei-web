@@ -13,7 +13,7 @@ import type { Departure } from "../features/station/departures.js";
 import { clock, departureWhenHtml } from "../features/station/departures-table.js";
 import { lineBadge } from "../features/station/line-badge.js";
 import { distanceText } from "./place-fuel.js";
-import { boardHref, NO_FILTER, type BoardFilter } from "./station-board-filter.js";
+import { type BoardFilter, boardHref, NO_FILTER } from "../features/station/board-filter.js";
 import { arr, int, isObj, str } from "../shared/json.js";
 
 type Row = Readonly<Record<string, unknown>>;

@@ -680,7 +680,7 @@ place__clearsrc
 place__rules
 place__rulestitle
 place__rulessrc
-# viafrei-web#13: the departure board from viafrei-api (src/blocks/departures.ts) on the place cards' stops, the main app's digest names carried over.
+# viafrei-web#13: the departure board from viafrei-api (src/features/station/departures-table.ts) on the place cards' stops, the main app's digest names carried over.
 pcard__in
 pcard__clock
 pcard__badge

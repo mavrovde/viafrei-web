@@ -9,7 +9,8 @@
  */
 import type { Lang } from "../site/pages.js";
 import { stationAddress, stationPath } from "../site/stations.js";
-import { stationIndexChoice, stationLiveChoice, type StationFacts } from "./station.js";
+import { stationIndexChoice, stationLiveChoice } from "../features/station/choice.js";
+import type { StationFacts } from "../features/station/facts.js";
 import type { ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { placeCardsArea, STATION_CARDS_OPEN } from "../features/place/set.js";
@@ -17,7 +18,7 @@ import { readPlaceCardsBundle, type PlaceCardReads } from "../features/place/rea
 import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationFactsOf, stationNameHtml, stationOsmOf, STOP_KEY, STOP_VIEW, stopViewHtml, type StationSections } from "../blocks/station-page.js";
 import { stationHeadOf } from "./station-head.js";
-import { boardFilterOf } from "../blocks/station-board-filter.js";
+import { boardFilterOf } from "../features/station/board-filter.js";
 import { readStationIndex, renderStationIndex } from "../blocks/station-index.js";
 import { linkedStationSlugs, OSM_STATION_MARKER, withLinkedOsmNotice } from "../blocks/osm-station-notice.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";

@@ -19,7 +19,7 @@ import { pagedBody, PAGE_ROWS, pagedRows, phonePage, PHONE_ROWS, lineHtml } from
 import { esc, LAND_KEYS, landNameOf, PAGE_HEAD_COPY } from "@viafrei/design";
 import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
-import type { StationFacts } from "../lib/station.js";
+import type { StationFacts } from "../features/station/facts.js";
 import type { Lang } from "../site/pages.js";
 import { atOf, berlinWhen, contextOf, creditedFamilies, mustShow, readBlock, sourcesFoot, staleHtml, staleSourcesHtml, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
@@ -37,8 +37,10 @@ import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from 
 import type { Attribution } from "../home/germany-now.js";
 import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";
 import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, servedOf, stationFirstHtml, type LineGroup, type StationChips } from "./station-first.js";
-import { boardFold, instantOf, nextOf, STATION_BOARD_STEPS, windowMinutesOf, type BoardMoreAsk } from "./station-board-more.js";
-import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
+import { boardFold, type BoardMoreAsk, instantOf, nextOf, STATION_BOARD_STEPS, windowMinutesOf } from "../features/station/board-more.js";
+import { type BoardChoices, boardChoicesOf } from "../features/station/board-choices.js";
+import { type BoardFilter, boardParams, type BoardSide, boardStartOf, isFiltered, NO_FILTER } from "../features/station/board-filter.js";
+import { boardFilterForm } from "../features/station/board-form.js";
 import { LOCATION_PATH, whereaboutsOf } from "./charging-page.js";
 import { parkingRow } from "../features/place/parking-rows.js";
 import { listedRoadSituations } from "../features/place/road-rows.js";

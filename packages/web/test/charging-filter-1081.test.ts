@@ -16,7 +16,7 @@ import { EVENTS } from "../src/analytics/events.js";
 import { REFRESH_JS, cardRefreshAsk } from "../src/lib/card-refresh.js";
 import { CHARGING_FILTER_KEYS, CHARGING_FILTER_PAIR_SOURCE, carriesChargingFilterForm, chargingFilterForTopics, chargingFilterForward, hasChargingFilter, keepChoicesInChargingForm } from "../src/lib/charging-filter.js";
 import { motorwayViewQuery, carriesMotorwayForm } from "../src/lib/motorway.js";
-import { stationLiveChoice } from "../src/lib/station.js";
+import { stationLiveChoice } from "../src/features/station/choice.js";
 import { robotsTxt } from "../src/site/discovery.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 
