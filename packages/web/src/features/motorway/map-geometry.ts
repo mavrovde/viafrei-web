@@ -1,8 +1,8 @@
 /** The road map's geometry, in the frame's units (km): the road's runs, its frame or the radius's, the warned part of the line, the labels that fit. */
 import type { BlockRead } from "../../blocks/common.js";
 import { pathsOf } from "../../blocks/live-map.js";
-import type { Rect } from "../map/geometry.js";
-import { OVERVIEW_LABELS_MAX, OVERVIEW_MIN_POPULATION } from "../map/labels.js";
+import { overlaps, type Rect } from "../map/geometry.js";
+import { OVERVIEW_MIN_POPULATION } from "../map/labels.js";
 import type { MapTown } from "../map/layers.js";
 import type { PageYou } from "../../blocks/motorway-you.js";
 import { frameOf } from "../../blocks/state-map.js";
@@ -63,20 +63,6 @@ export function warnedPath(chains: readonly (readonly FramePoint[])[], warnings:
   }
   return out.join("");
 }
-
-/** The scale bar's length: the 1–2–5 step nearest below a fifth of the frame's width, km (today's `scaleKm`). */
-export function scaleKm(widthKm: number): number {
-  const target = widthKm / 5;
-  const p = 10 ** Math.floor(Math.log10(target));
-  const m = target / p;
-  if (m >= 5) return 5 * p;
-  return (m >= 2 ? 2 : 1) * p;
-}
-
-/** At most this many context labels on the road's map (today's `OVERVIEW_LABELS_MAX`). */
-export const MAP_LABELS_MAX = OVERVIEW_LABELS_MAX;
-
-const overlaps = (a: Rect, b: Rect): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
 /**
  * The jams' delay labels that may be printed (the digest's `placeDelayLabels`, 2.1.16, #716 F3; prod 0.11.7 draws them):

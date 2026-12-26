@@ -31,7 +31,7 @@ const KEPT: Readonly<Record<string, string>> = {
   "blocks/charging-filter-bar.ts HPC": "an abbreviation, the same in every language",
   "shared/translation.ts CC BY 4.0": "a licence's name",
   "blocks/live-map.ts , CC BY 4.0, bearbeitet": "a credit line, word for word",
-  "features/map/context.ts km": "the unit's sign on the map's scale",
+  "features/map/scale.ts km": "the unit's sign on the map's scale",
   "blocks/motorway-search.ts tr: rast": "a short form a visitor types for a rest area, no language",
   "lib/geoip-credit.ts IP Geolocation by DB-IP": "a credit line, word for word",
   "lib/geoip-credit.ts CC BY 4.0": "a licence's name",

@@ -19,7 +19,7 @@ const CTX_PAD_EM = 0.3;
 
 /** A label to place: its anchor point, its text and its font size (frame units). */
 export type LabelAsk = { readonly x: number; readonly y: number; readonly text: string; readonly size: number; readonly dot: boolean };
-type PlacedLabel = { readonly x: number; readonly y: number; readonly anchor: "start" | "middle" | "end"; readonly text: string; readonly size: number; readonly box: Rect; readonly at: Pt };
+export type PlacedLabel = { readonly x: number; readonly y: number; readonly anchor: "start" | "middle" | "end"; readonly text: string; readonly size: number; readonly box: Rect; readonly at: Pt };
 
 /** A label's box for a baseline at (x, y) with the given anchor. */
 function labelBox(x: number, y: number, text: string, size: number, anchor: "start" | "middle" | "end"): Rect {
