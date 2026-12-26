@@ -23,7 +23,7 @@ import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
 import { creditLines, oncePerFamily, withoutNotes } from "../shared/credit-lines.js";
 import { atOf, berlinWhen, contextOf, creditedFamilies, shownOccupancy, sourceNameOf, sourcesFoot, speedRowsOn, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
-import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
+import { ownPageOf, speedFactsHtml, speedFactsOf, speedNotesHtml } from "./speed-facts.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat, pluralRules } from "../lib/intl-formats.js";
 import { chargingBlockHtml, type Point, type PointState, type Site } from "./charging-page.js";
@@ -633,7 +633,7 @@ function speedRow(lang: Lang, x: Record<string, unknown>, page: string | null = 
     enforces !== null && enforces in s.enforces ? esc(s.enforces[enforces as keyof typeof s.enforces]) : "",
     limit === null ? "" : esc(`${String(limit)} km/h`),
     lorry === null ? "" : esc(`${s.hgv} ${String(lorry)} km/h`),
-    ...speedFactsHtml(lang, x, page),
+    ...speedFactsHtml(lang, speedFactsOf(lang, x, page)),
   ].filter((t) => t !== "");
   const junction = j === null ? "" : " · " + nameHtml(j);
   return `<li>${parts.join(" · ")}${mapPart(lang, at?.lat, at?.lon)}${junction}</li>`;

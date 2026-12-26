@@ -3,8 +3,8 @@ import { esc } from "@viafrei/design";
 import type { ApiCache } from "../../api/cache.js";
 import { type BlockRead, speedRowsOn, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { ownPageOf, speedFactsHtml, speedNotesHtml } from "../../blocks/speed-facts.js";
-import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownMore, townFold, type TownMoreAsk, townPartRows, townSizes, townSpeedRows, withTownRead } from "../../blocks/speed-town.js";
+import { ownPageOf, type SpeedFacts, speedFactsHtml, speedFactsOf, speedNotesHtml } from "../../blocks/speed-facts.js";
+import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownMore, townFold, type TownMoreAsk, type TownNext, townNextOf, townPartRows, townSizes, townSpeedRows, withTownRead } from "../../blocks/speed-town.js";
 import { withoutNotes } from "../../shared/credit-lines.js";
 import { isSpeedNotice, speedNoticeHtml } from "../../shared/credit-notes.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
@@ -30,8 +30,8 @@ type SpeedLine = {
   readonly direction: string | null;
   /** What is checked, the limits, and the year of an old list. */
   readonly facts: readonly string[];
-  /** What the town states beyond that, as markup (`speed-facts.ts`). */
-  readonly stated: readonly string[];
+  /** What the town states beyond that. */
+  readonly stated: SpeedFacts;
   readonly location: unknown;
 };
 type DatedLine = SpeedLine & { readonly days: readonly string[] };
@@ -48,7 +48,7 @@ function speedLine(lang: Lang, x: Row, page: string | null, now: Date): SpeedLin
     lorry === null ? null : `${s.hgv} ${String(lorry)} km/h`,
     old === null ? null : fill(old.yearly ? s.yearly : s.stale, { year: old.year }),
   ].filter((t): t is string => t !== null);
-  return { kind: wordFor(s.kinds, str(x["kind"])), place: checkPlace(x), direction: checkedDirection(x), facts, stated: speedFactsHtml(lang, x, page), location: x["location"] };
+  return { kind: wordFor(s.kinds, str(x["kind"])), place: checkPlace(x), direction: checkedDirection(x), facts, stated: speedFactsOf(lang, x, page), location: x["location"] };
 }
 
 /**
@@ -76,7 +76,7 @@ function lineItem(lang: Lang, l: DatedLine): string {
     l.direction === null ? "" : fillHtml(s.direction, { d: nameHtml(l.direction) }),
     esc(l.days.join("; ")),
     ...l.facts.map((t) => esc(t)),
-    ...l.stated,
+    ...speedFactsHtml(lang, l.stated),
   ];
   return `<li>${parts.filter((t) => t !== "").join(" · ")}${locationMap(lang, l.location)}</li>`;
 }
@@ -91,31 +91,31 @@ type SpeedRows = {
   readonly streets: boolean;
   /** How many entries of the town's list are neither shown nor behind its fold: those with a place beyond the circle. */
   readonly beyond: number;
-  /** The fold of the list's next part, as markup; "" where the list ends. */
-  readonly next: string;
+  /** The list's next part, which the card's fold opens; null where the list ends. */
+  readonly next: TownNext | null;
 };
 /** The rows the card shows: those of its circle, then the town's by street (`town`: its official list by its key); null when its own read does not hold. */
-export function speedRowsOf(lang: Lang, r: BlockRead | null, town: BlockRead | null | undefined, now: Date): SpeedRows | null {
+export function speedRowsOf(r: BlockRead | null, town: BlockRead | null | undefined, now: Date): SpeedRows | null {
   const circle = circleRows(r, now);
   if (circle === null) return null;
   const { rows: streets, more } = townSpeedRows(town, circle.official, now);
   const { here, total } = townSizes(town);
-  const next = townFold(lang, town, here, heldPast(town, circle.official.map((x) => String(x["id"]))));
-  return { official: [...circle.official, ...streets], osm: circle.osm, streets: streets.length > 0, beyond: Math.max(0, more - (next === "" ? 0 : Math.max(0, total - here))), next };
+  const next = townNextOf(town, here, heldPast(town, circle.official.map((x) => String(x["id"]))));
+  return { official: [...circle.official, ...streets], osm: circle.osm, streets: streets.length > 0, beyond: Math.max(0, more - (next === null ? 0 : Math.max(0, total - here))), next };
 }
 
 const beyondHtml = (lang: Lang, n: number): string => (n === 0 ? "" : note(fill(BLOCKS_COPY[lang].place.speed.moreTown, { n })));
 
 function speedCard(lang: Lang, r: BlockRead | null, town: BlockRead | null | undefined, now: Date, fold: boolean): CardView | null {
-  const shown = speedRowsOf(lang, r, town, now);
+  const shown = speedRowsOf(r, town, now);
   if (r === null || shown === null) return failedView(lang);
   const rows = [...shown.official, ...shown.osm];
   // nothing in the circle and nothing by street: the page has no such card
   if (rows.length === 0) return null;
-  const read = shown.streets || shown.next !== "" ? withTownRead(r, town) : r;
+  const read = shown.streets || shown.next !== null ? withTownRead(r, town) : r;
   return {
     state: "rows",
-    body: `<p class="pcard__note pcard__notice">${speedNoticeHtml(lang)}</p>` + cardList(speedItems(lang, rows, shown.official, now), fold) + speedNotesHtml(lang, shown.official) + beyondHtml(lang, shown.beyond) + shown.next + staleHtml(lang, read, now),
+    body: `<p class="pcard__note pcard__notice">${speedNoticeHtml(lang)}</p>` + cardList(speedItems(lang, rows, shown.official, now), fold) + speedNotesHtml(lang, shown.official) + beyondHtml(lang, shown.beyond) + townFold(lang, shown.next) + staleHtml(lang, read, now),
     credits: footOf(lang, { ...read, meta: withoutNotes(read.meta, isSpeedNotice) }, rows),
   };
 }
@@ -131,10 +131,10 @@ export async function townSpeedStep(ask: TownMoreAsk, o: { readonly cache: ApiCa
   const now = o.now?.() ?? new Date();
   const { rows, past } = townPartRows(r, ask.held, now);
   const { here, total } = townSizes(r);
-  const next = here === 0 ? "" : townFold(lang, r, ask.from + here, heldPast(r, ask.held));
+  const next = here === 0 ? null : townNextOf(r, ask.from + here, heldPast(r, ask.held));
   const items = rows.length === 0 ? "" : `<ul class="pcard__list">${speedItems(lang, rows, rows, now).join("")}</ul>${speedNotesHtml(lang, rows)}`;
   const end = `<p class="pcard__note pager__end">${esc(fill(BLOCKS_COPY[lang].pager.listEnd, { n: total }))}</p>`;
-  return items + beyondHtml(lang, past) + (next === "" ? end : next);
+  return items + beyondHtml(lang, past) + (next === null ? end : townFold(lang, next));
 }
 
 export const SPEED = placeCard({
@@ -146,6 +146,6 @@ export const SPEED = placeCard({
   view: ({ speed, speedTown }, c) => speedCard(c.lang, speed, speedTown, c.now, c.fold),
   fresh: ({ speed }, c) => ageOf(speed, c),
   ringM: PLACE_RINGS_M.speed,
-  unringed: ({ speed, speedTown }, c) => speedRowsOf(c.lang, speed, speedTown, c.now)?.streets === true,
+  unringed: ({ speed, speedTown }, c) => speedRowsOf(speed, speedTown, c.now)?.streets === true,
   wideInThree: true,
 });

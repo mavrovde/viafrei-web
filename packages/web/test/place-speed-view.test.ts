@@ -1,6 +1,5 @@
 /** What the speed card shows of its two reads, before it is printed (`features/place/speed.ts`). SYNTHETIC rows. */
 import { describe, expect, it } from "vitest";
-import { all } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { PLACE_LIMITS } from "../src/features/place/rules.js";
@@ -42,28 +41,28 @@ describe("the rows", () => {
   const town = (total: number, next: string | null = null): BlockRead => read({ official: [row("t1"), row("t2", located), row("o0")], officialTotal: total }, { list: { at: "50.9,6.9", ags: "05315000", next } });
 
   it("are none where the answer does not hold both lists", () => {
-    expect(speedRowsOf("de", null, undefined, NOW)).toBeNull();
-    expect(speedRowsOf("de", read({ official: [] }), undefined, NOW)).toBeNull();
-    expect(speedRowsOf("de", read({ osm: [] }), undefined, NOW)).toBeNull();
+    expect(speedRowsOf(null, undefined, NOW)).toBeNull();
+    expect(speedRowsOf(read({ official: [] }), undefined, NOW)).toBeNull();
+    expect(speedRowsOf(read({ osm: [] }), undefined, NOW)).toBeNull();
   });
   it("are the circle's up to the card's limit, the towns' own before OpenStreetMap's", () => {
-    const shown = speedRowsOf("de", circle(PLACE_LIMITS.speed - 1, 5), undefined, NOW);
+    const shown = speedRowsOf(circle(PLACE_LIMITS.speed - 1, 5), undefined, NOW);
     expect([shown?.official.length, shown?.osm.length]).toEqual([PLACE_LIMITS.speed - 1, 1]);
-    expect(shown).toMatchObject({ streets: false, beyond: 0, next: "" });
+    expect(shown).toMatchObject({ streets: false, beyond: 0, next: null });
   });
   it("then the town's by street; those it holds elsewhere are counted, none twice", () => {
-    const shown = speedRowsOf("de", circle(1, 0), town(3), NOW);
+    const shown = speedRowsOf(circle(1, 0), town(3), NOW);
     expect(shown?.official.map((x) => x["id"])).toEqual(["o0", "t1"]);
-    expect(shown).toMatchObject({ streets: true, beyond: 1, next: "" });
+    expect(shown).toMatchObject({ streets: true, beyond: 1, next: null });
   });
   it("counts no entry of the list that its fold opens", () => {
-    expect(speedRowsOf("de", circle(1, 0), town(13), NOW)?.beyond).toBe(11);
-    const folded = speedRowsOf("de", circle(1, 0), town(13, "next-part"), NOW);
+    expect(speedRowsOf(circle(1, 0), town(13), NOW)?.beyond).toBe(11);
+    const folded = speedRowsOf(circle(1, 0), town(13, "next-part"), NOW);
     expect(folded?.beyond).toBe(1);
-    expect(all(folded?.next ?? "", "details")).toHaveLength(1);
+    expect(folded?.next).toMatchObject({ ags: "05315000", after: "next-part", from: 3, total: 13 });
   });
   it("leaves out an announced check that is over", () => {
     const over = read({ official: [row("a", { kind: "mobile_announced", firstDay: "2026-12-24", lastDay: "2026-12-24" })], osm: [] });
-    expect(speedRowsOf("de", over, undefined, NOW)?.official).toEqual([]);
+    expect(speedRowsOf(over, undefined, NOW)?.official).toEqual([]);
   });
 });

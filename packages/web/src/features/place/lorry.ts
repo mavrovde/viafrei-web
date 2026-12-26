@@ -1,4 +1,4 @@
-/** The card of the lorry parks and rest areas. */
+/** The card of the lorry parks and rest areas; share-alike park-and-ride rows of its answer stand in their own block after the list. */
 import type { BlockRead } from "../../blocks/common.js";
 import { staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
@@ -7,12 +7,10 @@ import { objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { type CardView, cardWords, failedView, note, placeCard } from "./card.js";
 import type { Point } from "./cells.js";
+import { rideHtml, splitSites } from "./parking-ride.js";
 import { ageOf, type Row } from "./parts.js";
-import { isWithheld, noSites, type Sites, siteMarks, sitesCredits, sitesHtml } from "./parking-rows.js";
-import { withinRing } from "./rows.js";
-import { PLACE_RINGS_M, PLACE_SHOWN } from "./rules.js";
-
-const sitesOf = (r: BlockRead | null): Sites | null => withinRing(objs(r?.data), PLACE_SHOWN);
+import { isWithheld, noSites, siteMarks, sitesCredits, sitesHtml } from "./parking-rows.js";
+import { PLACE_RINGS_M } from "./rules.js";
 
 /** Under the list: the gate that asks for the terms of the readings withheld here (the click reads them at `at`), else that no reading is shown. */
 function underList(lang: Lang, rows: readonly Row[], at: Point | null): string {
@@ -23,9 +21,11 @@ function underList(lang: Lang, rows: readonly Row[], at: Point | null): string {
 
 function lorryCard(lang: Lang, r: BlockRead | null, at: Point | null, now: Date, fold: boolean): CardView {
   if (!Array.isArray(r?.data)) return failedView(lang);
-  const sites = sitesOf(r);
-  if (sites === null) return noSites(lang, "lorry", r, PLACE_RINGS_M.lorry, now);
-  return { state: "rows", body: sitesHtml(lang, "lorry", r, sites, now, fold, underList(lang, sites.rows, at)) + staleHtml(lang, r, now), credits: sitesCredits(lang, r, sites.rows, now) };
+  const { sites, ride } = splitSites(objs(r.data));
+  if (sites === null && ride.length === 0) return noSites(lang, "lorry", r, PLACE_RINGS_M.lorry, now);
+  const rows = sites?.rows ?? [];
+  const main = sites === null ? "" : sitesHtml(lang, "lorry", r, sites, now, fold, underList(lang, rows, at));
+  return { state: "rows", body: main + rideHtml(lang, r, ride, now) + staleHtml(lang, r, now), credits: sitesCredits(lang, r, rows, now) };
 }
 
 export const LORRY = placeCard({
@@ -36,5 +36,5 @@ export const LORRY = placeCard({
   view: ({ lorry, at }, c) => lorryCard(c.lang, lorry, at ?? null, c.now, c.fold),
   fresh: ({ lorry }, c) => ageOf(lorry, c),
   ringM: PLACE_RINGS_M.lorry,
-  map: { rank: 4, marks: ({ lorry }, c) => (lorry === null ? [] : siteMarks(c, "lorry", lorry, sitesOf(lorry))) },
+  map: { rank: 4, marks: ({ lorry }, c) => (lorry === null ? [] : siteMarks(c, "lorry", lorry, splitSites(objs(lorry.data)).sites)) },
 });

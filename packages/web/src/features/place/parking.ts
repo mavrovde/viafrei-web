@@ -8,27 +8,19 @@ import { objs } from "../../shared/json.js";
 import { type CardContext, type CardView, cardWords, failedView, note, placeCard } from "./card.js";
 import { baysHtml } from "./parking-bays.js";
 import { isInFirstRing, type MappedParking, mappedParkingHtml, mappedParkingOf } from "./parking-osm.js";
-import { rideHtml, rideRowsOf } from "./parking-ride.js";
-import { isWithheld, noSites, type Sites, siteMarks, sitesCredits, sitesHtml } from "./parking-rows.js";
+import { rideHtml, splitSites } from "./parking-ride.js";
+import { isWithheld, noSites, siteMarks, sitesCredits, sitesHtml } from "./parking-rows.js";
 import { streetParkingHtml } from "./parking-street.js";
-import { ageOf, type Row } from "./parts.js";
+import { ageOf } from "./parts.js";
 import type { PlaceCardReads } from "./reads.js";
-import { withinRing } from "./rows.js";
-import { PLACE_RINGS_M, PLACE_SHOWN, PR_FAMILIES } from "./rules.js";
+import { PLACE_RINGS_M } from "./rules.js";
 
-type Parking = {
-  /** The main list: the nearest sites, none of the share-alike database. */
-  readonly sites: Sites | null;
-  readonly ride: readonly Row[];
-  readonly mapped: MappedParking | null;
-};
+type Parking = ReturnType<typeof splitSites> & { readonly mapped: MappedParking | null };
 /** What the card lists. Where OpenStreetMap maps a car park inside the first ring, no site beyond that ring is listed. */
 export function parkingOf(r: BlockRead, nearby: BlockRead | null): Parking {
   const mapped = mappedParkingOf(r, nearby);
   const near = mapped?.rows.some(isInFirstRing) === true ? objs(r.data).filter(isInFirstRing) : objs(r.data);
-  const isRide = (x: Row): boolean => PR_FAMILIES.has(x["sourceFamily"]);
-  const sites = withinRing(near.filter((x) => !isRide(x)), PLACE_SHOWN);
-  return { sites, ride: rideRowsOf(near.filter(isRide), sites), mapped };
+  return { ...splitSites(near), mapped };
 }
 
 function parkingCard({ parking: r, nearby, bays, at }: Pick<PlaceCardReads, "parking" | "nearby" | "bays" | "at">, { lang, now, fold, slug }: CardContext): CardView {

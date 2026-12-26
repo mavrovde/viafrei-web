@@ -1,5 +1,5 @@
 /**
- * The rows of the share-alike park-and-ride database (CC BY-SA) on the parking card: a block of their own after the main
+ * The rows of the share-alike park-and-ride database (CC BY-SA) on the parking and the lorry card: a block of their own after the main
  * list, held apart and not compared with it, under their own credit and the licence of what we adapt. Its occupancy is
  * never carried: whatever figure an answer holds, the row says only that.
  */
@@ -19,10 +19,22 @@ import { placedOf } from "./parking-osm.js";
 import { type Sites, siteKind } from "./parking-rows.js";
 import { locationMap, type Row } from "./parts.js";
 import { familiesOf, nearestWithin, withinRing } from "./rows.js";
-import { PLACE_SHOWN } from "./rules.js";
+import { PLACE_SHOWN, PR_FAMILIES } from "./rules.js";
+
+type Split = {
+  /** The main list: the nearest sites, none of the share-alike database. */
+  readonly sites: Sites | null;
+  readonly ride: readonly Row[];
+};
+/** An answer's sites as both cards list them. The API answers a lorry's question with every kind of site, so its answer can hold these rows too. */
+export function splitSites(rows: readonly Row[]): Split {
+  const isRide = (x: Row): boolean => PR_FAMILIES.has(x["sourceFamily"]);
+  const sites = withinRing(rows.filter((x) => !isRide(x)), PLACE_SHOWN);
+  return { sites, ride: rideRowsOf(rows.filter(isRide), sites) };
+}
 
 /** The rows shown: inside the main list's ring (with none, inside the nearest row's own), none that is a site the main list shows. */
-export function rideRowsOf(rows: readonly Row[], main: Sites | null): readonly Row[] {
+function rideRowsOf(rows: readonly Row[], main: Sites | null): readonly Row[] {
   const listed = (main?.rows ?? []).map(placedOf);
   const apart = rows.filter((x) => !isListed(placedOf(x), listed));
   return main === null ? (withinRing(apart, PLACE_SHOWN)?.rows ?? []) : nearestWithin(apart, main.ringM, PLACE_SHOWN);

@@ -31,12 +31,6 @@ export function countsText(lang: Lang, v: unknown): string | null {
   return `${said.join(", ")} (${from === `${year}-01-01` && to === `${year}-12-31` ? year : days})`;
 }
 
-/** The town's reason in its own German words, marked so on every other page; "" for none. */
-function reasonHtml(lang: Lang, x: Obj): string {
-  const own = str(x["reason"]);
-  return own === null ? "" : quoteHtml(lang, BLOCKS_COPY[lang].place.speed.reason, own);
-}
-
 /** The page a row names; null for none and for an address that is no web address. */
 const pageOf = (x: Obj): string | null => {
   const url = str(x["publisherUrl"]);
@@ -62,10 +56,12 @@ export function ownPageOf(rows: readonly Obj[]): (x: Obj) => string | null {
   return (x) => (shared.has(str(x["municipality"]) ?? "") ? null : pageOf(x));
 }
 
-/** A row's facts in order, each HTML: the counts, the reason, and its own page (`ownPageOf`). */
-export function speedFactsHtml(lang: Lang, x: Obj, page: string | null): readonly string[] {
-  return [esc(countsText(lang, x["counts"]) ?? ""), reasonHtml(lang, x), page === null ? "" : pageHtml(lang, page)].filter((t) => t !== "");
-}
+/** What a town states of a row: its counts, its reason in its own German words, and the row's own page (`ownPageOf`). */
+export type SpeedFacts = { readonly counts: string | null; readonly reason: string | null; readonly page: string | null };
+export const speedFactsOf = (lang: Lang, x: Obj, page: string | null): SpeedFacts => ({ counts: countsText(lang, x["counts"]), reason: str(x["reason"]), page });
+/** Those stated, in this order, each HTML. */
+export const speedFactsHtml = (lang: Lang, f: SpeedFacts): readonly string[] =>
+  [esc(f.counts ?? ""), f.reason === null ? "" : quoteHtml(lang, BLOCKS_COPY[lang].place.speed.reason, f.reason), f.page === null ? "" : pageHtml(lang, f.page)].filter((t) => t !== "");
 
 /**
  * What stands once below the rows: that figures tell of past checks and of no camera of today, the page of each town,
