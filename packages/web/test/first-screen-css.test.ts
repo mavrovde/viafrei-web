@@ -5,6 +5,7 @@
  * mock (`api-mock-server.ts`: loopback, no database, no network), as in `degraded-wait-1205.test.ts`.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
@@ -270,6 +271,44 @@ describe("a station page: the sheet after its live board", () => {
     // the held cards are written as before: a crawler and a browser without scripts read them all
     for (const id of ["pcard-station-lifts", "pcard-station-nearby"]) expect(html.indexOf(`id="${id}"`), id).toBeGreaterThan(hold);
     expect(html.lastIndexOf("<footer")).toBeGreaterThan(hold);
+  }, 60_000);
+});
+
+describe("the station's cards in its first screen", () => {
+  const FEATURE = fileURLToPath(new URL("../src/features/station/", import.meta.url));
+
+  it("are read from exactly these modules: one that comes, goes or moves is stated here", async () => {
+    if (vite === undefined) throw new Error("vite did not start");
+    const { STATION_CARD_MODULES } = (await vite.ssrLoadModule("/src/styles/first-screen.ts")) as { STATION_CARD_MODULES: Readonly<Record<string, string>> };
+    expect(Object.keys(STATION_CARD_MODULES).map((path) => path.replace(/^.*\/|\.ts$/gu, "")).sort()).toEqual([
+      "alerts", "around", "board", "board-choices", "board-filter", "board-step", "board-view", "board-words", "card-parts", "chips", "choice", "connections", "departures",
+      "facilities", "facts", "figures", "first", "head", "late", "lift-view", "lifts", "lines-here", "live-head", "nearby", "page", "parking-charging", "platforms", "read",
+      "roads", "rules", "sections", "sources", "stop-map", "stop-rows", "stop-view", "stops", "travel-mode",
+    ]);
+    for (const [path, source] of Object.entries(STATION_CARD_MODULES)) expect(source.length, path).toBeGreaterThan(0);
+  }, 60_000);
+
+  it("leave out only modules that exist: a renamed one would come in unseen", () => {
+    const source = readFileSync(fileURLToPath(new URL("../src/styles/first-screen.ts", import.meta.url)), "utf8");
+    const left = /"!\.\.\/features\/station\/\{([^}]+)\}\.ts"/u.exec(source)?.[1]?.split(",") ?? [];
+    expect(left.length).toBeGreaterThan(0);
+    expect(left.filter((name) => !existsSync(`${FEATURE}${name}.ts`))).toEqual([]);
+  });
+
+  /** What stands before the hold and waits for the sheet all the same, as it did when this was first stated: the columns and states of the board's rows, a few words' marks. */
+  const WAITING = new Set([
+    "pcard__dep", "pcard__dep--cancelled", "pcard__dest", "pcard__lc", "pcard__pf", "pcard__st", "pcard__state", "pcard__state--cancelled", "pcard__state--late", "pcard__state--strong",
+    "pcard__state--timetable", "pcard__to", "pcard__when", "pcard__refresh", "jumps", "roadsign--warning", "sources__line", "statusline--amber", "statusline--red",
+  ]);
+  it("every class written before the hold that the sheet has a rule for has one in the first screen, but those stated", async () => {
+    const html = await render("/src/pages/[lang]/station/[slug].astro", "/de/station/koeln-hbf", { slug: "koeln-hbf" });
+    const before = html.slice(html.indexOf("<body"), html.indexOf('document.createElement("link")'));
+    const { station, whole } = await subset();
+    const ruled = (css: string): ReadonlySet<string> => new Set([...css.matchAll(/\.([a-zA-Z_][\w-]*)/gu)].map((m) => m[1]!));
+    const [first, sheet] = [ruled(station), ruled(whole)];
+    const written = [...new Set(all(before, "[class]").flatMap((e) => (e.attrs["class"] ?? "").split(/\s+/u)))].filter((c) => sheet.has(c));
+    expect(written.length).toBeGreaterThan(100);
+    expect(written.filter((c) => !first.has(c) && !WAITING.has(c))).toEqual([]);
   }, 60_000);
 });
 

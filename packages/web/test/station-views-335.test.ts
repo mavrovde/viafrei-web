@@ -5,7 +5,10 @@ import { boardFilterOf, NO_FILTER } from "../src/features/station/board-filter.j
 import type { BoardMoreAsk } from "../src/features/station/board-more.js";
 import { sideViewOf, stepViewOf } from "../src/features/station/board-view.js";
 import { liftListsOf, type LiftRow, liftRowOf, translatedTexts } from "../src/features/station/lift-view.js";
+import { sectionsOf } from "../src/features/station/sections.js";
+import { sourcesCard, staticSources } from "../src/features/station/sources.js";
 import { type NearbyStop, stopFamilies } from "../src/features/station/stops.js";
+import { isTravelMode, TRAVEL_MODES } from "../src/features/station/travel-mode.js";
 import { snapshotOf } from "./api-mock.js";
 
 const translated = (text: string) => ({ language: "en", state: "done", text, machine: true, leftOut: false, terms: [] });
@@ -73,6 +76,30 @@ describe("the board", () => {
     const past = stepViewOf(ask, read([5, 8, 31], { matched: 9 }).data);
     expect([past?.departures.length, past?.next]).toEqual([1, null]);
     expect(stepViewOf(ask, null)).toBeNull();
+  });
+});
+
+describe("the travel modes", () => {
+  it("are the seven a board is filtered by, the replacement buses one of them", () => {
+    expect(TRAVEL_MODES).toEqual(["long", "regional", "sbahn", "subway", "tram", "bus", "sev"]);
+    expect([isTravelMode("sev"), isTravelMode("plane")]).toEqual([true, false]);
+  });
+});
+
+describe("the sources card", () => {
+  const credit = (family: string) => ({ ...answer.meta.attribution[0]!, family, text: `Quelle ${family}` });
+  const page = (...families: string[]): BlockRead => ({ ...read([], {}), meta: { ...answer.meta, notesByFamily: {}, attribution: families.map(credit) } }) as unknown as BlockRead;
+
+  it("credits the register and the platforms' inventory, not the sources of the other parts", () => {
+    const s = sectionsOf({ sections: [{ id: "header", sources: ["db_stada"], header: { name: "Dom" } }, { id: "platforms", sources: ["db_platforms"] }, { id: "lifts", sources: ["db_fasta"] }] });
+    if (s === null) throw new Error("no sections");
+    const html = sourcesCard("de", [page("db_stada", "db_platforms", "db_fasta")], null, staticSources(s, "", null));
+    expect([html.includes("Quelle db_stada"), html.includes("Quelle db_platforms"), html.includes("Quelle db_fasta")]).toEqual([true, true, false]);
+  });
+
+  it("never credits the fuel prices: they come in a fragment of their own, with their credit", () => {
+    const html = sourcesCard("de", [page("tankerkoenig", "db_stada")]);
+    expect([html.includes("Quelle db_stada"), html.includes("tankerkoenig")]).toEqual([true, false]);
   });
 });
 

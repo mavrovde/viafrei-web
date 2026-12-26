@@ -46,14 +46,13 @@ import { lineBadge } from "../features/station/line-badge.js";
 
 /**
  * The modules that write a station page's own cards, every one of its feature but those named: the board's table and
- * badges and its form (their rows are `DEPARTURE_ROW_MARKUP`), what stands on other pages, and what decides an address. A new module of the feature is
- * in the first screen by itself: a class left out would move the page when the whole sheet comes.
+ * badges and its form (their rows are `DEPARTURE_ROW_MARKUP`), what stands on other pages, and what decides an address.
+ * A new module of the feature is in the first screen by itself: a class left out would move the page when the whole
+ * sheet comes. `first-screen-css.test.ts` states the list, so none comes or goes unseen.
  */
-const STATION_CARD_SOURCES: readonly string[] = Object.values(
-  import.meta.glob<string>(["../features/station/*.ts", "!../features/station/{board-form,board-more,departures-table,line-badge,live-part,name,near,near-slot,osm-notice,resolve,resolve-index,resolve-stop,top,top-search}.ts"], { query: "?raw", import: "default", eager: true }),
-);
+export const STATION_CARD_MODULES: Readonly<Record<string, string>> =
+  import.meta.glob<string>(["../features/station/*.ts", "!../features/station/{board-form,board-more,departures-table,line-badge,live-part,name,near,near-slot,osm-notice,resolve,resolve-index,resolve-stop,top,top-search}.ts"], { query: "?raw", import: "default", eager: true });
 
-/** The site's whole stylesheet, in the order Base.astro imports it. */
 /** The one element of `flagSprite()` the first screen must style: its hidden sprite. */
 const FLAG_SPRITE_MARKUP = `<svg class="flag-sprite">`;
 /** The home's "stations now" block (`features/station/top.ts`): its frame, in the first screen of the home and of a Land. */
@@ -64,6 +63,7 @@ const STATION_TOP_MARKUP = `<section class="station-top">`;
  */
 const DEPARTURE_ROW_MARKUP = departureWhenHtml("de", { aimed: new Date(0), delayMin: null, cancelled: false }, new Date(0)) + lineBadge("S1", "sbahn");
 
+/** The site's whole stylesheet, in the order Base.astro imports it. */
 export const SITE_CSS_SOURCES = [tokensCss, brandCss, siteCss] as const;
 
 /** What the first screen is made of (see the module comment). */
@@ -142,7 +142,7 @@ const FIRST_SCREEN_SOURCES_OF = {
    * and the star (the first block's source names are the shell's). Without them a row stood 17 px high until the sheet came, then 56 px,
    * and the page below moved (CLS 0.10 phone, 0.13 desktop on a slow line).
    */
-  station: [...SHELL_FIRST_SCREEN_SOURCES, stationAstro, lateFirstAstro, stationMainAstro, stationAreaAstro, ...STATION_CARD_SOURCES, DEPARTURE_ROW_MARKUP, starAstro],
+  station: [...SHELL_FIRST_SCREEN_SOURCES, stationAstro, lateFirstAstro, stationMainAstro, stationAreaAstro, ...Object.values(STATION_CARD_MODULES), DEPARTURE_ROW_MARKUP, starAstro],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
 export type FirstScreenType = keyof typeof FIRST_SCREEN_SOURCES_OF;

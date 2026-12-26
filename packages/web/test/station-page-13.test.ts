@@ -183,6 +183,9 @@ describe("the station page from the API", () => {
     // the API's 410: a station closed for good, gone; one closed for a shorter time is its 404, the 404 page
     expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(410, "gone") })).a).toEqual({ kind: "gone", gonePath: "/de/station/koeln-hbf" });
     expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(404, "not-found") })).a).toEqual({ kind: "missing", gonePath: "/de/station/koeln-hbf" });
+    // a 404 or a 410 that is no word of the API's own names no page as gone: a held copy of it would be dropped
+    expect((await resolve("de", "koeln-hbf", { getStationPage: () => ({ status: 404, body: "not found" }) })).a).toEqual({ kind: "missing" });
+    expect((await resolve("de", "koeln-hbf", { getStationPage: () => ({ status: 410, body: "gone" }) })).a).toEqual({ kind: "unavailable" });
     expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(500, "internal") })).a).toEqual({ kind: "unavailable" });
     expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(503, "unavailable") })).a).toEqual({ kind: "unavailable" });
     // an answer that names no station is no page either
