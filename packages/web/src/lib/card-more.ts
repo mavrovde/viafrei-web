@@ -25,7 +25,7 @@ import { departuresOf, departuresTable } from "../blocks/departures.js";
 import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
 import { MOTORWAY_PAGER_PAGES_MAX } from "../blocks/motorway-pager.js";
 import { boardStep } from "../blocks/station-page.js";
-import { townSpeedStep } from "../blocks/place-cards.js";
+import { townSpeedStep } from "../features/place/speed.js";
 import { townMoreAskOf } from "../blocks/speed-town.js";
 import { boardMoreAskOf } from "../blocks/station-board-more.js";
 import { cardRowsOf, cardStepHtml, MOTORWAY_CARD_PAGE_SIZE } from "../blocks/motorway-card-pager.js";

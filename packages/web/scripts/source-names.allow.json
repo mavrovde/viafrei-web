@@ -32,6 +32,7 @@
   "src/features/place/parts.ts": { "ids": ["tankerkoenig"], "why": "legal duty: a fuel price is a person's to ask, so no card of a place credits it" },
   "src/features/place/rules.ts": { "ids": ["park_nrw_pr", "mobilithek_"], "why": "a share-alike database's rows stand in a block of their own, under the register's prefix too" },
   "src/features/place/speed-read.ts": { "ids": ["osm"], "why": "the answer's two lists are named `official` and `osm`" },
+  "src/features/place/speed.ts": { "ids": ["osm"], "why": "the answer's two lists are named `official` and `osm`" },
   "src/lib/answer-html.ts": { "ids": ["osm", "mobilithek_park_trucklounge", "mobilithek_park_trucklounge_occ"], "why": "share-alike databases whose own notice the text of an answer owes" },
   "src/lib/ask.ts": { "ids": ["tankerkoenig"], "why": "legal duty: the fuel price operation and its purpose note are bound to this one source by its terms" },
   "src/lib/fold-credits.ts": { "ids": ["tankerkoenig"], "why": "legal duty: the fuel price operation and its purpose note are bound to this one source by its terms" },

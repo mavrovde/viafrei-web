@@ -7,7 +7,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import { townSpeedStep } from "../src/blocks/place-cards.js";
+import { townSpeedStep } from "../src/features/place/speed.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { heldPast, readTownSpeed, townFold, townMoreAskOf, townSizes, type TownRead } from "../src/blocks/speed-town.js";
 import { cardMoreRoute } from "../src/lib/card-more.js";

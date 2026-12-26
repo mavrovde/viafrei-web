@@ -22,6 +22,9 @@ const SPEED_NOTICE: ReadonlySet<string> = new Set([BLOCKS_COPY.de.place.speed.no
 /** Whether a note is that notice, which a speed card says as its first line. */
 export const isSpeedNotice = (note: string): boolean => SPEED_NOTICE.has(squashed(note));
 
+/** The notice in the page's words, the court it cites printed as a name. */
+export const speedNoticeHtml = (lang: Lang): string => esc(BLOCKS_COPY[lang].place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"));
+
 /** The API's note on the Hamburg car parks: its German quote is the city's own words. */
 const HAMBURG_NOTE = /^Free spaces of the Hamburg car parks: the publisher states („[^“]*“) — these real-time figures are unverified\.$/u;
 
@@ -37,7 +40,7 @@ const noteSpan = (lang: string | null, html: string): string => `<span class="cr
  */
 function inPageWords(lang: Lang, note: string): string | null {
   if (lang === "de" || lang === "en") return null;
-  if (isSpeedNotice(note)) return esc(BLOCKS_COPY[lang].place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"));
+  if (isSpeedNotice(note)) return speedNoticeHtml(lang);
   if (RVWD.test(note)) return esc(tt(lang, "jams.rvwd")).replace(RVWD_NAMES, (m) => nameHtml(m));
   const quote = HAMBURG_NOTE.exec(note)?.[1];
   return quote === undefined ? null : fillHtml(tt(lang, "parking.hamburgNote", { quote: "{quote}" }), { quote: nameHtml(quote) });

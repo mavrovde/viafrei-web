@@ -42,8 +42,8 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, speedRowsOn, staleHtml, lampOn, oldLampsOf, type BlockRead, readAt } from "./common.js";
-import { creditLines, withoutNotes, withoutUnowned } from "../shared/credit-lines.js";
+import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, staleHtml, lampOn, oldLampsOf, type BlockRead, readAt } from "./common.js";
+import { creditLines, withoutUnowned } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, closedOnce, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { closureIdle, entryHtml, familiesOfSituation, greenText, lampedNow, messageAnchor, messageTextHtml, rowNow, sourcesOfSituation, translatedNoteHtml, publishedHeadline, whatText, type Situation } from "./entry.js";
@@ -74,8 +74,6 @@ import { listDates, quoteHtml } from "./context-block.js";
 import { coachesHtml } from "./coach-departures.js";
 import { forecastFamilies, forecastHtml } from "./parking-forecast.js";
 import { stopAlertsHtml } from "./place-alerts.js";
-import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
-import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownMore, townFold, type TownMoreAsk, townPartRows, townSizes, townSpeedRows, withTownRead } from "./speed-town.js";
 import { showsOriginal } from "../i18n/original.js";
 import { foreignHtml, foreignNotes, translationOf, type ForeignText } from "../shared/translation.js";
 import { warningsFreshHtml } from "./motorway-card.js";
@@ -85,10 +83,8 @@ import { cardList, cardWords, failedView, lead, list, note, placeCard, watchWord
 import { arr, isObj, num, str } from "../shared/json.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 import { metresBetween } from "../shared/geo.js";
-import { isSpeedNotice } from "../shared/credit-notes.js";
 import { BAY_RADIUS_M, CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, PR_FAMILIES } from "../features/place/rules.js";
 import { type Point, pointAt } from "../features/place/cells.js";
-import type { PlaceCardReads } from "../features/place/reads.js";
 import { ageOf, footLines, footOf, isLamp, type Lamp, LAMP_WORD, lampHtml, locationMap, ring, type Row } from "../features/place/parts.js";
 
 /** The main app's rings, metres: a card's rows are those inside the ring its nearest row falls in. */
@@ -127,9 +123,6 @@ export function namedPointOf(data: unknown): { readonly name: string; readonly a
 const LAMP_RANK: Readonly<Record<Lamp, number>> = { green: 0, amber: 1, red: 2 };
 
 const worse = (a: Lamp, b: Lamp): Lamp => (LAMP_RANK[b] > LAMP_RANK[a] ? b : a);
-
-/** The speed-camera notice: the court it cites (OLG Karlsruhe) is a proper name, untranslated. */
-const speedNoticeHtml = (text: string): string => esc(text).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"));
 
 // ---------------------------------------------------------------- the Ampel
 
@@ -1277,99 +1270,6 @@ export type OwnSite = { readonly slug: string };
 /** A row is the page's own site when it carries the page's slug (the main app's `withoutOwnCharging`: by slug alone). */
 export const isOwnSite = (s: { readonly slug: string | null }, own: OwnSite | null): boolean => own !== null && s.slug === own.slug;
 
-/** The rows the card reads at the point itself, the ended checks left out: the official ones, then OpenStreetMap's. */
-function ringSpeedRows(r: BlockRead | null, now: Date): { readonly official: readonly Row[]; readonly osm: readonly Row[] } | null {
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"]) || !Array.isArray(r.data["osm"])) return null;
-  const official = speedRowsOn(arr(r.data["official"]), now).filter(isObj).slice(0, PLACE_LIMITS.speed);
-  return { official, osm: arr(r.data["osm"]).filter(isObj).slice(0, PLACE_LIMITS.speed - official.length) };
-}
-
-/** Whether the speed card lists rows by street alone: its chip then names no radius, since such a row has no distance. */
-const listsStreets = (reads: Pick<PlaceCardReads, "speed" | "speedTown">, now: Date): boolean => {
-  const ring = ringSpeedRows(reads.speed, now);
-  return ring !== null && townSpeedRows(reads.speedTown, ring.official, now).rows.length > 0;
-};
-
-/**
- * One line per located site, and per street, direction, check and limit for the rows with no point: those that would read
- * the same are one line, an announced check's days joined on it. A row of a list over a year old says which year's it is, so it never reads as a current camera.
- */
-function speedItems(lang: Lang, rows: readonly Row[], pageOf: (x: Row) => string | null, now: Date): string[] {
-  const s = BLOCKS_COPY[lang].place.speed;
-  const lines = new Map<string, { readonly head: string; readonly tail: string; readonly days: Set<string> }>();
-  for (const x of rows) {
-    const kind = str(x["kind"]);
-    const enforces = str(x["enforces"]);
-    const where = checkPlace(x);
-    const direction = checkedDirection(x);
-    const limit = num(x["limitKmh"]);
-    const lorry = num(x["lorryLimitKmh"]);
-    const old = oldListOf(x, now);
-    const head = [
-      kind !== null && kind in s.kinds ? `<strong>${esc(s.kinds[kind as keyof typeof s.kinds])}</strong>` : "",
-      where === null ? esc(s.unnamed) : nameHtml(where),
-      direction === null ? "" : esc(fill(s.direction, { d: "\u0000" })).replace("\u0000", () => nameHtml(direction)),
-    ].filter((t) => t !== "").join(" · ");
-    const facts = [
-      enforces !== null && enforces in s.enforces ? esc(s.enforces[enforces as keyof typeof s.enforces]) : "",
-      limit === null ? "" : esc(`${String(limit)} km/h`),
-      lorry === null ? "" : esc(`${s.hgv} ${String(lorry)} km/h`),
-      old === null ? "" : esc(fill(old.yearly ? s.yearly : s.stale, { year: old.year })),
-      ...speedFactsHtml(lang, x, pageOf(x)),
-    ].filter((t) => t !== "");
-    const tail = facts.map((t) => ` · ${t}`).join("") + locationMap(lang, x["location"]);
-    const days = checkDays(lang, x, now);
-    // a located site is a site of its own; rows by street that read the same tell the reader one thing
-    const key = isObj(x["location"]) ? `site ${String(lines.size)}` : `${head}\u0000${tail}`;
-    const line = lines.get(key) ?? { head, tail, days: new Set<string>() };
-    if (days !== null) line.days.add(days);
-    lines.set(key, line);
-  }
-  return [...lines.values()].map((l) => `<li>${l.head}${l.days.size === 0 ? "" : ` · ${esc([...l.days].join("; "))}`}${l.tail}</li>`);
-}
-
-/** `town`: the town's official list by its key, whose rows by street stand after the located official ones. */
-function speedCard(lang: Lang, r: BlockRead | null, town: BlockRead | null | undefined, now: Date, fold = false): CardView | null {
-  const c = BLOCKS_COPY[lang].place;
-  const s = c.speed;
-  const ring = ringSpeedRows(r, now);
-  if (r === null || ring === null) return failedView(lang);
-  const streets = townSpeedRows(town, ring.official, now);
-  const official = [...ring.official, ...streets.rows];
-  const rows = [...official, ...ring.osm];
-  // no site in the ring and none by street: no card, as prod 0.11.7's digest judged it (its speed judge `speedCardOf`,
-  // line 91 at the digest release web 0.11.7 pinned: no official and no OpenStreetMap row is null, the card not written)
-  if (rows.length === 0) return null;
-  // the list's further entries behind a fold, each opening one read; this part's rows with a
-  // place beyond the ring are given by their number alone
-  const rest = townFold(lang, town, townSizes(town).here, heldPast(town, ring.official.map((x) => String(x["id"]))));
-  const size = townSizes(town);
-  const unlisted = streets.more - (rest === "" ? 0 : Math.max(0, size.total - size.here));
-  const more = (unlisted <= 0 ? "" : note(fill(s.moreTown, { n: unlisted }))) + rest;
-  const read = streets.rows.length === 0 && rest === "" ? r : withTownRead(r, town);
-  return { state: "rows", body: `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + cardList(speedItems(lang, rows, ownPageOf(official), now), fold) + speedNotesHtml(lang, official) + more + staleHtml(lang, read, now), credits: footOf(lang, { ...read, meta: withoutNotes(read.meta, isSpeedNotice) }, rows) };
-}
-
-/**
- * A further part of a town's speed-check list (`townFold`): its rows as the card writes them, their notes and credits,
- * then the next part's fold or the end of the list. Null when the read failed.
- */
-export async function townSpeedStep(ask: TownMoreAsk, o: { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date }): Promise<string | null> {
-  const { lang } = ask;
-  const r = await readTownMore(o.cache, ask, { timeoutMs: o.timeoutMs });
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"])) return null;
-  const now = o.now?.() ?? new Date();
-  const { rows, past } = townPartRows(r, ask.held, now);
-  const { here, total } = townSizes(r);
-  const end = `<p class="pcard__note pager__end">${esc(fill(BLOCKS_COPY[lang].pager.listEnd, { n: total }))}</p>`;
-  const next = here === 0 ? "" : townFold(lang, r, ask.from + here, heldPast(r, ask.held));
-  return (rows.length === 0 ? "" : `<ul class="pcard__list">${speedItems(lang, rows, ownPageOf(rows), now).join("")}</ul>` + speedNotesHtml(lang, rows)) + (past === 0 ? "" : `<p class="pcard__note">${esc(fill(BLOCKS_COPY[lang].place.speed.moreTown, { n: past }))}</p>`) + (next === "" ? end : next);
-}
-
-/**
- * The main app's quiet block at the end of the set: what is quiet around the place (today: no DWD warning in force),
- * with the warnings' credits; written only when the weather answer holds no warning.
- */
 // ---------------------------------------------------------------- the low-emission zone
 
 /** A register key standing in for a zone's name ("DE_NW_23"): never shown as a name. */
@@ -1536,6 +1436,10 @@ export function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, c
   );
 }
 
+/**
+ * The main app's quiet block at the end of the set: what is quiet around the place (today: no DWD warning in force),
+ * with the warnings' credits; written only when the weather answer holds no warning.
+ */
 export function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
   // a card is shown or quiet, never both: with the road forecast the warnings card stands and says the all-clear itself;
   // with old warnings nothing is clear, and that card says so
@@ -1672,15 +1576,3 @@ export const CHARGING = placeCard({
   map: { rank: 5, marks: ({ charging }, c) => chargingMarks(charging, c) },
 });
 
-export const SPEED = placeCard({
-  ...cardWords("speed"),
-  icon: "📷",
-  refresh: "byHand",
-  unpaged: true,
-  asks: ["speed", "speedTown"],
-  view: ({ speed, speedTown }, c) => speedCard(c.lang, speed, speedTown, c.now, c.fold),
-  fresh: ({ speed }, c) => ageOf(speed, c),
-  ringM: PLACE_RINGS_M.speed,
-  unringed: (reads, c) => listsStreets(reads, c.now),
-  wideInThree: true,
-});
