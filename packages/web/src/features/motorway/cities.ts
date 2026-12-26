@@ -6,50 +6,80 @@ import { junctionNameHtml, wholeJunction } from "../../blocks/junction-name.js";
 import { mapPart } from "../../blocks/map-app.js";
 import { cardHtml, freshHtml } from "../../blocks/motorway-card.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";
+import { pointOf } from "../../blocks/osm-near.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { creditsOf } from "../../shared/credit-lines.js";
-import { nameHtml } from "../../shared/html.js";
-import { arr, isObj } from "../../shared/json.js";
+import { fillHtml, nameHtml } from "../../shared/html.js";
+import { anyText, num, objOf, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { placePath } from "../../site/places.js";
+import type { Row } from "./along-parts.js";
 import { lampHtml } from "./ampel.js";
 import { staleOf } from "./card-parts.js";
+import type { Lamp } from "./conditions.js";
 import { listMore } from "./layer-rows.js";
 
 /** The reach a town's class takes from its exit (today's `CITY_REACH`, the API's rule): big 15 km, mid 8 km, others 3 km. */
 const CITY_REACH_M = { big: 15_000, mid: 8_000, small: 3_000 } as const;
 
-/**
- * The towns at the road's exits (`listMotorwayPlaces`), as today's card writes them: each once at its nearest exit, the
- * big and middle towns first, then the others, in the road's order; the town's page, its class, its exit (linked to its
- * route row) and how far the town lies from it, its own website, its map link and the motorways it is along with its
- * lamp; the reach rule under the list. A read that failed says so; none in reach says that.
- */
+type Town = {
+  /** What its row's anchor is named by. */
+  readonly id: string;
+  readonly name: string;
+  readonly slug: string | null;
+  readonly size: "big" | "mid" | null;
+  readonly exit: { readonly junction: { readonly id: string; readonly name: string; readonly number: string | null }; readonly metres: number } | null;
+  readonly website: string | null;
+  readonly at: { readonly lat: number; readonly lon: number } | null;
+  /** The motorways it is along. */
+  readonly roads: readonly string[];
+  readonly lamp: Lamp | null;
+};
+function townOf(t: Row): Town {
+  const [exit, metres] = [objOf(t["exit"]), num(t["exitM"])];
+  const [id, name] = [anyText(exit?.["id"]), anyText(exit?.["name"])];
+  return {
+    id: anyText(t["ags"]) ?? anyText(t["id"]) ?? "",
+    name: anyText(t["name"]) ?? "",
+    slug: anyText(t["slug"]),
+    size: t["class"] === "big" || t["class"] === "mid" ? t["class"] : null,
+    exit: id === null || name === null || metres === null ? null : { junction: { id, name, number: anyText(exit?.["number"]) }, metres },
+    website: anyText(t["website"]),
+    at: pointOf(t["location"]),
+    roads: objs(t["motorways"]).flatMap((m) => anyText(m["road"]) ?? []),
+    lamp: t["lamp"] === "red" || t["lamp"] === "amber" || t["lamp"] === "green" ? t["lamp"] : null,
+  };
+}
+/** The towns, each once at its nearest exit: the big and middle ones first, then the others, in the road's order. */
+export function townsAtExitsOf(data: unknown): readonly Town[] {
+  const rows = objs(data);
+  return [...rows.filter((t) => t["class"] !== "small"), ...rows.filter((t) => t["class"] === "small")].map(townOf);
+}
+
+/** The town's page, its class, its exit (linked to its route row) and how far it lies from it, its own website, its map link, and the motorways it is along with its lamp. */
+function townHtml(lang: Lang, t: Town, lamp: Lamp | null): string {
+  const c = BLOCKS_COPY[lang].mw.cities;
+  const parts = [
+    t.slug === null ? nameHtml(t.name) : `<a href="${esc(placePath(lang, t.slug))}" translate="no">${esc(t.name)}</a>`,
+    t.size === "big" ? ` <span class="mwcity__cls mwcity__cls--big">${esc(c.big)}</span>` : t.size === "mid" ? ` <span class="mwcity__cls">${esc(c.mid)}</span>` : "",
+  ];
+  if (t.exit !== null) {
+    const { junction: j, metres } = t.exit;
+    const link = `<a href="#${esc(junctionAnchor(j))}">${junctionNameHtml(lang, wholeJunction(j))}${j.number === null ? "" : ` (${nameHtml(j.number)})`}</a>`;
+    parts.push(` · ${fillHtml(c.exit, { junction: link }, { km: distanceText(lang, metres) })}`);
+  }
+  if (t.website !== null) parts.push(` · <a href="${esc(t.website)}" target="_blank" rel="noopener noreferrer external" class="mw-ext" aria-label="${esc(`${c.website} ${t.name}, ${c.external}`)}">${esc(c.website)}<span class="mw-ext__mark" aria-hidden="true"> ↗</span></a>`);
+  parts.push(mapPart(lang, t.at?.lat, t.at?.lon));
+  if (t.roads.length > 0) parts.push(`<span class="pcard__sub mwp-state">${esc(fill(BLOCKS_COPY[lang].place.neighbours.along, { roads: t.roads.join(", ") }))} · ${lampHtml(lang, lamp)}</span>`);
+  return `<li id="mw-city-${esc(t.id)}">${parts.join("")}</li>`;
+}
+
+/** The card, with the reach rule under the list. A read that failed says so; none in reach says that. */
 export function citiesCard(lang: Lang, road: string, r: BlockRead | null, now: Date): string {
   const c = BLOCKS_COPY[lang].mw;
   if (r === null) return cardHtml(lang, "cities", c.cards.kind.cities, null, "", `<p class="motorway__error">${esc(c.cities.unread)}</p>`);
-  const rows = arr(r.data).filter(isObj);
-  if (rows.length === 0) return cardHtml(lang, "cities", c.cards.kind.cities, 0, freshHtml(lang, r, now), `<p class="pcard__note">${esc(fill(c.cities.none, { road }))}</p>`);
-  const ordered = [...rows.filter((t) => t["class"] !== "small"), ...rows.filter((t) => t["class"] === "small")];
-  const items = ordered.map((t) => {
-    const name = typeof t["name"] === "string" ? t["name"] : "";
-    const slug = typeof t["slug"] === "string" ? t["slug"] : null;
-    const town = slug === null ? nameHtml(name) : `<a href="${esc(placePath(lang, slug))}" translate="no">${esc(name)}</a>`;
-    const cls = t["class"] === "big" ? ` <span class="mwcity__cls mwcity__cls--big">${esc(c.cities.big)}</span>` : t["class"] === "mid" ? ` <span class="mwcity__cls">${esc(c.cities.mid)}</span>` : "";
-    const j = isObj(t["exit"]) && typeof t["exit"]["id"] === "string" && typeof t["exit"]["name"] === "string" ? { id: t["exit"]["id"], name: t["exit"]["name"], number: typeof t["exit"]["number"] === "string" ? t["exit"]["number"] : null } : null;
-    const exitM = typeof t["exitM"] === "number" ? t["exitM"] : null;
-    const junction = j === null ? "" : `<a href="#${esc(junctionAnchor(j))}">${junctionNameHtml(lang, wholeJunction(j))}${j.number === null ? "" : ` (${nameHtml(j.number)})`}</a>`;
-    const exit = j === null || exitM === null ? "" : ` · ${esc(fill(c.cities.exit, { junction: "\u0000", km: distanceText(lang, exitM) })).replace("\u0000", () => junction)}`;
-    const website = typeof t["website"] === "string" ? t["website"] : null;
-    const web = website === null ? "" : ` · <a href="${esc(website)}" target="_blank" rel="noopener noreferrer external" class="mw-ext" aria-label="${esc(`${c.cities.website} ${name}, ${c.cities.external}`)}">${esc(c.cities.website)}<span class="mw-ext__mark" aria-hidden="true"> ↗</span></a>`;
-    const at = isObj(t["location"]) ? t["location"] : null;
-    const map = at === null ? "" : mapPart(lang, at["lat"] as number, at["lon"] as number);
-    const roads = arr(t["motorways"]).filter(isObj).map((m) => m["road"]).filter((x): x is string => typeof x === "string");
-    const lamp = lampOn(r, t["lamp"] === "red" || t["lamp"] === "amber" || t["lamp"] === "green" ? t["lamp"] : null);
-    const state = roads.length === 0 ? "" : `<span class="pcard__sub mwp-state">${esc(fill(BLOCKS_COPY[lang].place.neighbours.along, { roads: roads.join(", ") }))} · ${lampHtml(lang, lamp)}</span>`;
-    const id = typeof t["ags"] === "string" ? t["ags"] : typeof t["id"] === "string" ? t["id"] : "";
-    return `<li id="mw-city-${esc(id)}">${town}${cls}${exit}${web}${map}${state}</li>`;
-  });
+  const towns = townsAtExitsOf(r.data);
+  if (towns.length === 0) return cardHtml(lang, "cities", c.cards.kind.cities, 0, freshHtml(lang, r, now), `<p class="pcard__note">${esc(fill(c.cities.none, { road }))}</p>`);
   const rule = `<p class="motorway__note">${esc(fill(c.cities.rule, { big: distanceText(lang, CITY_REACH_M.big), mid: distanceText(lang, CITY_REACH_M.mid), small: distanceText(lang, CITY_REACH_M.small) }))}</p>`;
-  return cardHtml(lang, "cities", c.cards.kind.cities, rows.length, freshHtml(lang, r, now), listMore(lang, items) + rule, { foot: sourcesFoot(lang, staleOf(lang, r) + creditsOf(contextOf(lang, r))) });
+  return cardHtml(lang, "cities", c.cards.kind.cities, towns.length, freshHtml(lang, r, now), listMore(lang, towns.map((t) => townHtml(lang, t, lampOn(r, t.lamp)))) + rule, { foot: sourcesFoot(lang, staleOf(lang, r) + creditsOf(contextOf(lang, r))) });
 }

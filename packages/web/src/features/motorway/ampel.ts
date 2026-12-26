@@ -52,43 +52,63 @@ function weatherSightOf(lang: Lang, d: Conditions, now: Date): string | null {
   return oldWarningsReason(lang, instant(arr(d.sourceStamps).filter(isObj).find((s) => s["family"] === DWD_WARNINGS_FAMILY)?.["lastCheckedAt"]), now);
 }
 
-/** The Ampel: the road's lamp, its reasons grouped by code (the API counts them), the scope line. */
+/** One reason of the lamp, as its line and its row say it. */
+type Reason = {
+  readonly lamp: Lamp;
+  readonly word: string;
+  /** How many reports it groups; null for a source out of sight, which counts no report. */
+  readonly count: number | null;
+  /** Where its rows are on the page. */
+  readonly href: string | null;
+  /** Said as a sentence of its own, not as a kind of report. */
+  readonly plain?: boolean;
+};
+/**
+ * The lamp's reasons as the API groups them, in its order. The DWD warnings' sight has a sentence of its own and stands
+ * for the group it names; the plain word stands for the other sources, if any. The Autobahn GmbH's stands after the red
+ * reasons and before the yellow ones (today's order by lamp).
+ */
+export function lampReasonsOf(lang: Lang, d: Conditions, sight: AutobahnSight | null, now: Date): readonly Reason[] {
+  const c = BLOCKS_COPY[lang].mw.ampel;
+  const weather = weatherSightOf(lang, d, now);
+  const onlyWeather = weather !== null && arr(d.sight).every((x) => !isObj(x) || x["state"] === "fresh" || x["group"] === "weather");
+  const reasons = d.lampReasons
+    .filter((x) => x.count > 0)
+    .flatMap(({ lamp, reason, count }): Reason[] => {
+      if (reason !== "limited_sight") return [{ lamp, word: c.why[(WHY[reason] ?? "warning") as keyof typeof c.why], count, href: WHY_CARD[reason] ?? null }];
+      return [...(weather === null ? [] : [{ lamp, word: weather, count: null, href: "#mwk-weather", plain: true }]), ...(onlyWeather ? [] : [{ lamp, word: c.sight.word, count: null, href: null }])];
+    });
+  const own = sightTextOf(lang, sight, now);
+  if (own === null) return reasons;
+  const red = reasons.filter((x) => x.lamp === "red").length;
+  return [...reasons.slice(0, red), { lamp: "amber", word: own, count: null, href: null, plain: true }, ...reasons.slice(red)];
+}
+
+const wordHtml = (x: Reason): string => (x.plain === true ? esc(x.word) : `<strong>${esc(x.word)}</strong>`);
+function reasonHtml(lang: Lang, x: Reason): string {
+  const said = wordHtml(x) + (x.count === null ? "" : ` · ${esc(fill(BLOCKS_COPY[lang].mw.ampel.grouped, { n: x.count }))}`);
+  return `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}">${x.href === null ? said : `<a href="${x.href}">${said}</a>`}</li>`;
+}
+
+/** The Ampel: the road's lamp, its reasons, the scope line. */
 export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead, now: Date, scope: "road" | "choice" = "road", sight: AutobahnSight | null = null): string {
   const c = BLOCKS_COPY[lang].mw.ampel;
   // today's limited sight of the Autobahn GmbH keeps the lamp from green and is said as a reason of its own
   const lamp: Lamp = sight !== null && d.lamp === "green" ? "amber" : d.lamp;
   const w = LAMP_WORD[lamp];
-  const sightText = sightTextOf(lang, sight, now);
-  type Row = { readonly lamp: Lamp; readonly html: string; readonly head: string };
-  const weatherSight = weatherSightOf(lang, d, now);
-  // the weather's own sight reason stands for the group it names; the plain word for the other sources, if any
-  const onlyWeather = weatherSight !== null && arr(d.sight).every((x) => !isObj(x) || x["state"] === "fresh" || x["group"] === "weather");
-  const rows: Row[] = d.lampReasons
-    .filter((x) => x.count > 0)
-    .flatMap((x): Row[] => {
-      if (x.reason === "limited_sight") {
-        // a source out of sight is no warning, and its count is of sources, not of reports
-        const word = `<strong>${esc(c.sight.word)}</strong>`;
-        const weather: Row[] = weatherSight === null ? [] : [{ lamp: x.lamp, head: esc(weatherSight), html: `<a href="#mwk-weather">${esc(weatherSight)}</a>` }];
-        return onlyWeather ? weather : [...weather, { lamp: x.lamp, head: word, html: word }];
-      }
-      const what = `<strong>${esc(c.why[(WHY[x.reason] ?? "warning") as keyof typeof c.why])}</strong>`;
-      const word = `${what} · ${esc(fill(c.grouped, { n: x.count }))}`;
-      const to = WHY_CARD[x.reason];
-      return [{ lamp: x.lamp, head: what, html: to === undefined ? word : `<a href="${to}">${word}</a>` }];
-    });
-  // the sight reason stands after the red reasons and before the yellow ones (today's order by lamp)
-  if (sightText !== null) rows.splice(rows.filter((x) => x.lamp === "red").length, 0, { lamp: "amber", head: esc(sightText), html: esc(sightText) });
-  const line =
-    rows.length === 0
-      ? `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${esc(fill(greenText(lang, d.situations, now), { t: berlinWhen(lang, atOf(r), now) }))}`
-      : `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${rows[0]?.head ?? ""}`;
-  const reason = (x: Row): string => `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}">${x.html}</li>`;
-  const why = rows.length === 0 ? "" : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${rows.map(reason).join("")}</ol>`;
+  const reasons = lampReasonsOf(lang, d, sight, now);
+  const first = reasons[0];
+  const said = first === undefined ? esc(fill(greenText(lang, d.situations, now), { t: berlinWhen(lang, atOf(r), now) })) : wordHtml(first);
+  const why = first === undefined ? "" : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${reasons.map((x) => reasonHtml(lang, x)).join("")}</ol>`;
   // a reason that counts the DWD's warnings is our summary of them: its line stands with it
   const warned = d.lampReasons.some((x) => x.reason === "weather_warning" && x.count > 0) ? r.meta.attribution.filter((a) => isWarningsFamily(a.family)) : [];
-  const source = creditLines(contextOf(lang, r), warned).join("");
-  return `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header><div class="ampel__body">${ampelSvgHtml(lang, w, "ampel", why === "" ? "ampel-line" : "ampel-why")}<div class="ampel__text"><p class="ampel__line" id="ampel-line">${line}</p><p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}${source}</div></div>${ampelHowHtml(lang)}</section>`;
+  const text =
+    `<p class="ampel__line" id="ampel-line"><strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${said}</p>` +
+    `<p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}${creditLines(contextOf(lang, r), warned).join("")}`;
+  return (
+    `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header>` +
+    `<div class="ampel__body">${ampelSvgHtml(lang, w, "ampel", first === undefined ? "ampel-line" : "ampel-why")}<div class="ampel__text">${text}</div></div>${ampelHowHtml(lang)}</section>`
+  );
 }
 
 /**

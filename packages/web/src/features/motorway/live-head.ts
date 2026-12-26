@@ -44,6 +44,24 @@ function liveCountsText(lang: Lang, c: { readonly closures: number; readonly jam
   return (["closures", "jams", "warnings", "roadworks"] as const).filter((k) => c[k] > 0 || (k !== "warnings" && !gap)).map((k) => plural(lang, n[k], c[k])).join(" · ");
 }
 
+/** What the reports hold, in all and per named direction (null: those that name none), the directions in the reports' order. */
+type Tally = { readonly closures: number; readonly jams: number; readonly roadworks: number; /** The jams' stated delays together. */ readonly delayMin: number };
+type DirectionTally = Tally & { readonly direction: string | null };
+export function talliesOf(situations: readonly Situation[]): { readonly all: Tally; readonly byDirection: readonly DirectionTally[] } {
+  const none: Tally = { closures: 0, jams: 0, roadworks: 0, delayMin: 0 };
+  const plus = (t: Tally, s: Situation, card: "closures" | "jams" | "roadworks"): Tally => ({ ...t, [card]: t[card] + 1, delayMin: t.delayMin + (s.kind === "jam" ? Math.max(0, s.delayMin ?? 0) : 0) });
+  let all = none;
+  const by = new Map<string | null, Tally>();
+  for (const s of situations) {
+    const card = SITUATION_CARD(s);
+    if (card === null || card === "warnings") continue;
+    const direction = (s.directionText ?? "").trim() || null;
+    all = plus(all, s, card);
+    by.set(direction, plus(by.get(direction) ?? none, s, card));
+  }
+  return { all, byDirection: [...by].map(([direction, t]) => ({ ...t, direction })) };
+}
+
 /**
  * The head line under "reported now" (prod 0.11.7's digest `liveHtml` head: `motorway__counts`, `headerHtml`,
  * `jamTotalsHtml`), from the conditions this page already read: the road-wide counts (of the whole works' time, so said as counted, in force and planned) with their sign; the counts per
@@ -53,75 +71,55 @@ function liveCountsText(lang: Lang, c: { readonly closures: number; readonly jam
 export function liveHeadLine(lang: Lang, d: Conditions, cond: BlockRead, now: Date): string {
   if (d.roadWide === null) return "";
   const w = countsOf(d, now);
-  const head = `<p class="motorway__counts"><strong>${esc(fill(BLOCKS_COPY[lang].mw.page.counted, { counts: liveCountsText(lang, w, lacksSources(cond)) }))}</strong> ${freshHtml(lang, cond, now)}</p>`;
-  const byCard = { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
-  for (const s of d.situations) {
-    const k = SITUATION_CARD(s);
-    if (k !== null) byCard[k] += 1;
-  }
-  const whole = byCard.closures === w.closures && byCard.jams === w.jams && byCard.roadworks === w.roadworks;
-  const dirOf = (s: Situation): string | null => (s.directionText === null || s.directionText.trim() === "" ? null : s.directionText.trim());
-  return head + (whole ? byDirectionHtml(lang, d, dirOf, lacksSources(cond)) : "") + nextClosureHtml(lang, d, now) + (byCard.jams > 0 && byCard.jams === w.jams ? jamTotalsHtml(lang, d, dirOf) : "");
+  const gap = lacksSources(cond);
+  const { all, byDirection } = talliesOf(d.situations);
+  const wholeJams = all.jams === w.jams;
+  const whole = wholeJams && all.closures === w.closures && all.roadworks === w.roadworks;
+  return (
+    `<p class="motorway__counts"><strong>${esc(fill(BLOCKS_COPY[lang].mw.page.counted, { counts: liveCountsText(lang, w, gap) }))}</strong> ${freshHtml(lang, cond, now)}</p>` +
+    (whole ? byDirectionHtml(lang, byDirection, gap) : "") +
+    nextClosureHtml(lang, nextClosureOf(d.roadStatus?.items ?? [], now), now) +
+    (wholeJams ? jamTotalsHtml(lang, d.situations) : "")
+  );
 }
 
 /** The counts per direction (the digest's `headerHtml`): only when two directions or more hold something. */
-function byDirectionHtml(lang: Lang, d: Conditions, dirOf: (s: Situation) => string | null, gap: boolean): string {
+function byDirectionHtml(lang: Lang, by: readonly DirectionTally[], gap: boolean): string {
+  if (by.length < 2) return "";
   const c = BLOCKS_COPY[lang].mw.page;
-  const by = new Map<string | null, { closures: number; jams: number; roadworks: number }>();
-  for (const s of d.situations) {
-    const k = SITUATION_CARD(s);
-    if (k === null || k === "warnings") continue;
-    const key = dirOf(s);
-    const e = by.get(key) ?? { closures: 0, jams: 0, roadworks: 0 };
-    e[k] += 1;
-    by.set(key, e);
-  }
-  const rows = [...by].filter(([, e]) => e.closures + e.jams + e.roadworks > 0);
-  if (rows.length < 2) return "";
-  const lis = rows.map(([dir, e]) => `<li>${withHtml(c.direction, { counts: liveCountsText(lang, { ...e, warnings: 0 }, gap) }, "dir", dir === null ? esc(c.noDirection) : nameHtml(dir))}</li>`);
-  return `<h3 class="motorway__h">${esc(c.byDirection)}</h3><ul class="motorway__dirs">${lis.join("")}</ul>`;
-}
-
-/** When a planned closure begins: the phase's own start where the answer states one. */
-const beginOf = (x: RoadStatusItem): number => {
-  const phase = phaseOf(x);
-  return phase === null ? Date.parse(x.from ?? "") : (phase.from?.getTime() ?? Number.NaN);
-};
-
-/** The next planned full closure that has not begun: its lead and direction as the planned card names them, its start. */
-function nextClosureHtml(lang: Lang, d: Conditions, now: Date): string {
-  const c = BLOCKS_COPY[lang].mw.page;
-  let next: RoadStatusItem | null = null;
-  for (const x of d.roadStatus?.items ?? []) {
-    const t = x.status === "planned" && isPlannedClosure(x) ? beginOf(x) : Number.NaN;
-    if (Number.isFinite(t) && t >= now.getTime() && (next === null || t < beginOf(next))) next = x;
-  }
-  if (next === null) return "";
-  // the closure named as its entry names it (#449): its stretch and direction in the page's words, never the German title
-  const s = plannedSituation(next, 0);
-  const sub = (next.subtitle ?? "").trim();
-  const where = s.position?.junctionFrom == null ? [plannedWhat(lang, next), ...(sub === "" ? [] : [nameHtml(sub)])].join(" · ") : [whereHtml(lang, s), directionHtml(lang, s)].filter((x) => x !== "").join(" · ");
-  return `<p class="motorway__next">${withHtml(c.nextClosure, { t: berlinWhen(lang, new Date(beginOf(next)), now) }, "where", where)}</p>`;
+  const rows = by.map((t) => `<li>${withHtml(c.direction, { counts: liveCountsText(lang, { ...t, warnings: 0 }, gap) }, "dir", t.direction === null ? esc(c.noDirection) : nameHtml(t.direction))}</li>`);
+  return `<h3 class="motorway__h">${esc(c.byDirection)}</h3><ul class="motorway__dirs">${rows.join("")}</ul>`;
 }
 
 /** The jams' delay per named direction (the digest's `jamTotalsHtml`). */
-function jamTotalsHtml(lang: Lang, d: Conditions, dirOf: (s: Situation) => string | null): string {
+function jamTotalsHtml(lang: Lang, situations: readonly Situation[]): string {
   const c = BLOCKS_COPY[lang].mw.page;
-  const by = new Map<string, { n: number; m: number }>();
-  for (const s of d.situations) {
-    const dir = s.kind === "jam" ? dirOf(s) : null;
-    if (dir === null) continue;
-    const e = by.get(dir) ?? { n: 0, m: 0 };
-    e.n += 1;
-    e.m += s.delayMin !== null && s.delayMin > 0 ? s.delayMin : 0;
-    by.set(dir, e);
-  }
-  if (by.size === 0) return "";
-  const lis = [...by].map(([dir, e]) => {
-    const n = plural(lang, c.n.jams, e.n);
-    return `<li>${e.m >= 1 ? withHtml(c.jamTotal, { m: e.m, n }, "dir", nameHtml(dir)) : withHtml(c.jamTotalNoDelay, { n }, "dir", nameHtml(dir))}</li>`;
+  // counted of the jams alone, so the directions stand in the order of their first jam
+  const rows = talliesOf(situations.filter((s) => s.kind === "jam")).byDirection.flatMap((t) => {
+    if (t.direction === null) return [];
+    const n = plural(lang, c.n.jams, t.jams);
+    return [`<li>${t.delayMin >= 1 ? withHtml(c.jamTotal, { m: t.delayMin, n }, "dir", nameHtml(t.direction)) : withHtml(c.jamTotalNoDelay, { n }, "dir", nameHtml(t.direction))}</li>`];
   });
-  return `<h3 class="motorway__h">${esc(c.jamTotalsHead)}</h3><ul class="motorway__dirs motorway__jam-totals">${lis.join("")}</ul>`;
+  return rows.length === 0 ? "" : `<h3 class="motorway__h">${esc(c.jamTotalsHead)}</h3><ul class="motorway__dirs motorway__jam-totals">${rows.join("")}</ul>`;
+}
+
+/** The next planned full closure that has not begun, with its start: the phase's own where the answer states one. */
+export function nextClosureOf(items: readonly RoadStatusItem[], now: Date): { readonly item: RoadStatusItem; readonly begins: Date } | null {
+  const beginOf = (x: RoadStatusItem): number => {
+    const phase = phaseOf(x);
+    return phase === null ? Date.parse(x.from ?? "") : (phase.from?.getTime() ?? Number.NaN);
+  };
+  const ahead = items.filter((x) => x.status === "planned" && isPlannedClosure(x)).map((item) => ({ item, t: beginOf(item) })).filter((x) => x.t >= now.getTime());
+  const first = ahead.reduce<(typeof ahead)[number] | null>((a, x) => (a === null || x.t < a.t ? x : a), null);
+  return first === null ? null : { item: first.item, begins: new Date(first.t) };
+}
+/** It is named as its entry names it (#449): its stretch and direction in the page's words, never the German title. */
+function nextClosureHtml(lang: Lang, next: ReturnType<typeof nextClosureOf>, now: Date): string {
+  if (next === null) return "";
+  const s = plannedSituation(next.item, 0);
+  const sub = (next.item.subtitle ?? "").trim();
+  const where = s.position?.junctionFrom == null ? [plannedWhat(lang, next.item), sub === "" ? "" : nameHtml(sub)] : [whereHtml(lang, s), directionHtml(lang, s)];
+  return `<p class="motorway__next">${withHtml(BLOCKS_COPY[lang].mw.page.nextClosure, { t: berlinWhen(lang, next.begins, now) }, "where", where.filter((x) => x !== "").join(" · "))}</p>`;
 }
 
 export function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {

@@ -3,12 +3,12 @@ import { esc } from "@viafrei/design";
 import type { ApiCache } from "../../api/cache.js";
 import { type BlockRead, speedRowsOn, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { ownPageOf, type SpeedFacts, speedFactsHtml, speedFactsOf, speedNotesHtml } from "../../blocks/speed-facts.js";
+import { checkWordsOf, ownPageOf, type SpeedFacts, speedFactsHtml, speedFactsOf, speedNotesHtml } from "../../blocks/speed-facts.js";
 import { checkDays, checkedDirection, checkPlace, heldPast, oldListOf, readTownMore, townFold, type TownMoreAsk, type TownNext, townNextOf, townPartRows, townSizes, townSpeedRows, withTownRead } from "../../blocks/speed-town.js";
 import { withoutNotes } from "../../shared/credit-lines.js";
 import { isSpeedNotice, speedNoticeHtml } from "../../shared/credit-notes.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
-import { arr, isObj, num, objs, str } from "../../shared/json.js";
+import { arr, isObj, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { cardList, type CardView, cardWords, failedView, note, placeCard } from "./card.js";
 import { ageOf, footOf, locationMap, type Row } from "./parts.js";
@@ -36,19 +36,13 @@ type SpeedLine = {
 };
 type DatedLine = SpeedLine & { readonly days: readonly string[] };
 
-const wordFor = (words: Readonly<Record<string, string>>, code: string | null): string | null => (code !== null && code in words ? (words[code] ?? null) : null);
-
 /** A row's line. One of a list over a year old says which year's it is, so it never reads as a camera of today. */
 function speedLine(lang: Lang, x: Row, page: string | null, now: Date): SpeedLine {
   const s = BLOCKS_COPY[lang].place.speed;
-  const [limit, lorry, old] = [num(x["limitKmh"]), num(x["lorryLimitKmh"]), oldListOf(x, now)];
-  const facts = [
-    wordFor(s.enforces, str(x["enforces"])),
-    limit === null ? null : `${String(limit)} km/h`,
-    lorry === null ? null : `${s.hgv} ${String(lorry)} km/h`,
-    old === null ? null : fill(old.yearly ? s.yearly : s.stale, { year: old.year }),
-  ].filter((t): t is string => t !== null);
-  return { kind: wordFor(s.kinds, str(x["kind"])), place: checkPlace(x), direction: checkedDirection(x), facts, stated: speedFactsOf(lang, x, page), location: x["location"] };
+  const { kind, facts } = checkWordsOf(lang, x);
+  const old = oldListOf(x, now);
+  const said = old === null ? facts : [...facts, fill(old.yearly ? s.yearly : s.stale, { year: old.year })];
+  return { kind, place: checkPlace(x), direction: checkedDirection(x), facts: said, stated: speedFactsOf(lang, x, page), location: x["location"] };
 }
 
 /**
