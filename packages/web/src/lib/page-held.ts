@@ -19,6 +19,8 @@
  *    `no-store` alone is NOT a refusal: every database page layout sends it for freshness (no cache may serve a
  *    closure that has ended), so refusing it would hold nothing; what makes a render one visitor's is named above;
  *  - it is not a whole 200 (a degraded answer, any other status, a HEAD).
+ * A PAGE THAT IS GONE IS FORGOTTEN: a 404 or a 410 of an address, whoever asked, drops every copy held of it
+ * (`forgetGone`), so a later 503 never hands a crawler the old 200. A 503, a timeout and a cut answer keep it.
  * FUEL IS NEVER HELD OR REPLAYED: the fuel pages carry the MTS-K prices (Tankerkönig), which may not be handed to a
  * corpus crawler from a store of ours, so `HELD_PAGE` does not name them at all.
  *
@@ -46,6 +48,10 @@ let refused = 0;
 /** The key of a page's copy: its address (path and query) and the map platform its links were written for. */
 const heldKey = (url: URL, mapPlatform: string | undefined): string => `${url.pathname}${url.search}|${mapPlatform ?? ""}`;
 
+const withoutEndSlash = (path: string): string => path.replace(/\/+$/, "");
+/** The page a key's copy is of: its path, without the query, the map platform and a slash at its end. */
+const pageOfKey = (key: string): string => withoutEndSlash(key.includes("?") ? key.slice(0, key.indexOf("?")) : key.slice(0, key.lastIndexOf("|")));
+
 /** Keep `raw` (the body as rendered, before the middleware's nonce) for `key`, its `nonce` attribute removed. */
 function holdPage(key: string, raw: string, nonce: string, flags: HeldFlags): boolean {
   return store.set(key, raw.split(` nonce="${nonce}"`).join(""), flags);
@@ -71,6 +77,17 @@ export function verifiedReplay(o: { readonly method: string; readonly url: URL; 
   if (copy === null) return { response: o.response, flags: null };
   const headers = { "content-type": "text/html; charset=utf-8", "cache-control": copy.flags.cacheControl ?? "no-store", [DEGRADED_HEADER]: "1" };
   return { response: new Response(o.method === "HEAD" ? null : copy.raw, { status: 200, headers }), flags: copy.flags };
+}
+
+/**
+ * The middleware's forget, before the replay: a 404 or a 410 says the page is not there, to every client alike (the
+ * path alone decides it, never the query), so every copy held of it goes: each query, each map platform, with and
+ * without a slash at its end. Any other status keeps them.
+ */
+export function forgetGone(o: { readonly method: string; readonly url: URL; readonly status: number }): void {
+  if (!isGet(o.method) || (o.status !== 404 && o.status !== 410) || !HELD_PAGE.test(o.url.pathname)) return;
+  const page = withoutEndSlash(o.url.pathname);
+  store.dropWhere((key) => pageOfKey(key) === page);
 }
 
 /** S7: an answer that says it is one client's — it sets a cookie, varies by one, or is private to its receiver. */

@@ -69,6 +69,11 @@ export class HeldStore<M> {
     this.total = 0;
   }
 
+  /** Forget every text whose key `matches`. */
+  dropWhere(matches: (key: string) => boolean): void {
+    for (const key of [...this.held.keys()]) if (matches(key)) this.drop(key);
+  }
+
   private drop(key: string): void {
     const e = this.held.get(key);
     if (e === undefined) return;

@@ -15,7 +15,7 @@ import { mapPlatformOfUserAgent } from "@viafrei/design";
 import { resolveMapApps } from "./blocks/map-app.js";
 import { varyWith } from "./lib/vary.js";
 import { currentAgentClass, withAgentClass } from "./lib/agent-class.js";
-import { countVerifiedRefused, keepRendered, verifiedReplay } from "./lib/page-held.js";
+import { countVerifiedRefused, forgetGone, keepRendered, verifiedReplay } from "./lib/page-held.js";
 import { warmExitCatalogue } from "./lib/sitemap-api.js";
 import { warmPlaceIndex } from "./lib/place-page.js";
 import { warmStationIndex } from "./blocks/station-index.js";
@@ -214,6 +214,9 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
   // database page that could not be read now is answered with the last copy this process rendered (`lib/page-held.ts`),
   // a 200 marked degraded; only with nothing held does it keep its 503, counted apart (`verified_refused`)
   const cls = currentAgentClass();
+  // a page that is not there any more (404, 410) is not replayed later: its held copies go. A page's rewrite to /404
+  // runs an inner pass of its own; this outer one still holds the address that was asked
+  forgetGone({ method: context.request.method, url: context.url, status: response.status });
   const replay = verifiedReplay({ method: context.request.method, url: context.url, mapPlatform: context.locals.mapPlatform, cls, response });
   if (replay.flags !== null) {
     response = replay.response;

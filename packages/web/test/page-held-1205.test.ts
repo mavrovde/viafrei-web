@@ -15,7 +15,7 @@ import { all, text as textOf } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { DEGRADED_HEADER } from "../src/lib/degraded.js";
 import { HeldStore, owned } from "../src/lib/held-store.js";
-import { HELD_PAGE, PAGE_HELD_ENTRY_MAX_BYTES, PAGE_HELD_MAX_BYTES, answerIsPerClient, clearHeldPages, countVerifiedRefused, heldPages, keepRendered, verifiedReplay } from "../src/lib/page-held.js";
+import { HELD_PAGE, PAGE_HELD_ENTRY_MAX_BYTES, PAGE_HELD_MAX_BYTES, answerIsPerClient, clearHeldPages, countVerifiedRefused, forgetGone, heldPages, keepRendered, verifiedReplay } from "../src/lib/page-held.js";
 import { SITEMAP_HELD_ENTRY_MAX_BYTES, SITEMAP_HELD_MAX_BYTES, clearHeldSitemaps, heldSitemaps, sitemapAnswer } from "../src/lib/sitemap-held.js";
 
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
@@ -157,6 +157,39 @@ describe("#1205 review B1: only a verified crawler's own render that read no vis
     expect(keep("/de/place/koeln", { headers: new Headers({ [DEGRADED_HEADER]: "1" }) }), "a degraded page").toBe(false);
     expect(keep("/de/place/koeln", { method: "HEAD" }), "a HEAD carries no body").toBe(false);
     expect(keep("/de/connect"), "not a held family").toBe(false);
+    expect(heldPages().pages).toBe(0);
+  });
+});
+
+describe("a page that is gone (404, 410) is never replayed: every copy held of its address goes", () => {
+  const answer = (path: string, status: number, method = "GET"): void => forgetGone({ method, url: new URL(`http://shell${path}`), status });
+  for (const [family, path] of FAMILIES) {
+    for (const status of [404, 410]) {
+      it(`${family}: 200, ${String(status)}, 503 → the 503, no old page`, () => {
+        expect(keep(path)).toBe(true);
+        answer(path, status);
+        expect(heldPages()).toMatchObject({ pages: 0, bytes: 0 });
+        expect(replay(path, "search").response.status).toBe(503);
+      });
+    }
+  }
+
+  it("every form of the address: each map platform, each query, with and without a slash at its end; no other page's", () => {
+    for (const mapPlatform of ["other", "ios", "android"]) for (const p of ["/de/place/koeln", "/de/place/koeln?open=a|b", "/de/place/koeln/"]) keep(p, { mapPlatform });
+    const others = ["/de/place/koeln-deutz", "/en/place/koeln", "/de/place/koel", "/de/station/koeln"];
+    for (const p of others) keep(p);
+    expect(heldPages().pages).toBe(9 + others.length);
+    answer("/de/place/koeln?x=1", 410);
+    expect(heldPages().pages).toBe(others.length);
+    for (const p of others) expect(replay(p, "search").response.status, p).toBe(200);
+  });
+
+  it("any other answer keeps the copy; a HEAD's 410 drops it, a POST's 404 does not", () => {
+    keep("/de/place/koeln");
+    for (const status of [200, 301, 304, 429, 500, 503, 504]) answer("/de/place/koeln", status);
+    answer("/de/place/koeln", 404, "POST");
+    expect(replay("/de/place/koeln", "search").response.status).toBe(200);
+    answer("/de/place/koeln", 410, "HEAD");
     expect(heldPages().pages).toBe(0);
   });
 });

@@ -55,7 +55,9 @@ beforeAll(async () => {
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
   container = await AstroContainer.create();
-}, 30_000);
+  // the pages' first compile belongs to the setup: on a busy machine it alone is longer than one test's time
+  for (const file of [CHARGING_FILE, FUEL_FILE, STATION_FILE, STOP_FILE]) await vite.ssrLoadModule(file);
+}, 120_000);
 
 afterAll(async () => {
   await vite?.close();
