@@ -2,6 +2,20 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.30.1](https://github.com/mavrovde/viafrei-web/compare/v0.30.0...v0.30.1) (2026-12-26)
+
+
+### Fixed
+
+* **motorway:** outdated charger counts say so; the live map is one feature of small modules ([#349](https://github.com/mavrovde/viafrei-web/issues/349)) ([08fa6c1](https://github.com/mavrovde/viafrei-web/commit/08fa6c133278544a7144155532635d51461c94c2)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+* **pages:** a page that is gone for good answers 410 ([#347](https://github.com/mavrovde/viafrei-web/issues/347)) ([3a52c74](https://github.com/mavrovde/viafrei-web/commit/3a52c7458647865304bc2d8b05ea61430f3f0c0c))
+
+
+### Changed
+
+* **motorway:** the motorway page is one feature of small modules ([#348](https://github.com/mavrovde/viafrei-web/issues/348)) ([cd6aabd](https://github.com/mavrovde/viafrei-web/commit/cd6aabda2d3366a5b49cae91645197f2a2f6bc47)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+* **place:** every card of a place stands in its own module ([#345](https://github.com/mavrovde/viafrei-web/issues/345)) ([939bee9](https://github.com/mavrovde/viafrei-web/commit/939bee9be5792abbf382e9e8810b3d4d351d2593)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+
 ## [0.30.0](https://github.com/mavrovde/viafrei-web/compare/v0.29.0...v0.30.0) (2026-12-25)
 
 
