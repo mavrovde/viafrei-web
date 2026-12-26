@@ -9,7 +9,8 @@
  *   served as `stale` with its age, as long as it is no older than the rule's `maxStaleMs`. Past that, and with
  *   no copy at all, the answer is `error`, and the card shows its error state.
  * - **A definitive 4xx** (any other than 408 and 429): the copy is dropped, never served stale. A 404 or a 410
- *   answers `not-found`; every other 4xx answers `error`.
+ *   answers `not-found`, a 410 with `gone` beside it (the address names no page any more); every other 4xx answers
+ *   `error`. Neither is kept: the next ask reads the API again, so a station open again is a page at once.
  * - **Heap budget** (viafrei-web#116): `HEAP_SHARES.api` of the process's old space (`lib/heap-budget.ts`), never
  *   above `DEFAULT_BUDGET_BYTES`; an explicit `budgetBytes` may only lower it. On the production flags (a 96 MiB old
  *   space) that is 15.36 MiB. `stats()` is logged once when a named cache is made (info) and, at warn, when entries
@@ -546,7 +547,8 @@ export type CachedAnswer<T> =
       readonly parts?: Readonly<Record<string, HeldPart>>;
     }
   | { readonly state: "stale"; readonly envelope: ApiEnvelope<T>; readonly ageMs: number; readonly parts?: Readonly<Record<string, HeldPart>> }
-  | { readonly state: "not-found" }
+  /** The API holds nothing under the address; `gone`: it said so by a 410, the address named something once. */
+  | { readonly state: "not-found"; readonly gone?: true }
   | { readonly state: "error" };
 
 export type CachedReadOptions = {
@@ -682,7 +684,7 @@ type Read =
   | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number; readonly cacheControl: string | null; readonly age: string | null }
   | { readonly kind: "not-modified"; readonly cacheControl: string | null; readonly age: string | null }
   | { readonly kind: "fail"; readonly refused?: true; readonly retryAfterMs?: number; /** the site's own limiter refused it (no API call) */ readonly limiter?: true; /** the call was made and no answer came: its deadline passed, or the connection failed */ readonly unanswered?: true }
-  | { readonly kind: "gone"; readonly notFound: boolean };
+  | { readonly kind: "gone"; readonly status: number };
 
 /**
  * One API call to make (`read`): `timeoutMs` is its whole time, the wait for a slot of the limiter and the call itself,
@@ -723,10 +725,14 @@ type StoredAsk = {
 };
 type ReadOf<K extends Read["kind"]> = Extract<Read, { readonly kind: K }>;
 
+/** What a definitive 4xx answers its caller: nothing under the address (a 404, or a 410 with `gone`), else an error. */
+const answerOfGone = (status: number): { readonly state: "not-found"; readonly gone?: true } | { readonly state: "error" } =>
+  status === 410 ? { state: "not-found", gone: true } : status === 404 ? { state: "not-found" } : { state: "error" };
+
 /** What a status alone answers, whatever the body: a 304, a settled 4xx, a refusal, no JSON; undefined for a body to read. */
 function readOfStatus(res: ApiResponse, etag: string | null): Read | undefined {
   if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified", cacheControl: res.headers.get("cache-control"), age: res.headers.get("age") };
-  if (isDefinitive4xx(res.status)) return { kind: "gone", notFound: res.status === 404 || res.status === 410 };
+  if (isDefinitive4xx(res.status)) return { kind: "gone", status: res.status };
   if (res.status === 429) {
     const retryAfterMs = retryAfterMsOf(res.headers.get("retry-after"));
     return retryAfterMs === undefined ? { kind: "fail", refused: true } : { kind: "fail", refused: true, retryAfterMs };
@@ -1285,7 +1291,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     if (r.kind === "gone") {
       drop(key);
       count(path, "error");
-      return r.notFound ? { state: "not-found" } : { state: "error" };
+      return answerOfGone(r.status);
     }
     const last = entries.get(key);
     if (r.kind === "fail") return answerFailed(a, r, last);
@@ -1310,7 +1316,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const ask: ReadAsk = { url, path, etag: null, timeoutMs, lane: own ? "first" : "card", permits: opt.permits ?? 1, callMs, stop: opt.signal, gone, mark };
       const r = await crawlerAgain(await read({ ...ask, tell: opt.tell }), path, own, t0, timeoutMs, callMs, opt.signal, (left) => read({ ...ask, timeoutMs: left, lane: "first" }));
       if (r.kind === "ok") return { state: "fresh", envelope: r.envelope as ApiEnvelope<T>, ageMs: 0 };
-      return r.kind === "gone" && r.notFound ? { state: "not-found" } : { state: "error" };
+      return r.kind === "gone" ? answerOfGone(r.status) : { state: "error" };
     }
     const key = cacheKey(url);
     // this caller's own give-up: its option's signal and, for a long wait, its client gone; never the shared read's

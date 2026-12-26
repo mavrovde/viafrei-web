@@ -36,6 +36,8 @@ import { isObj } from "../shared/json.js";
 type StationPageAnswer =
   | { readonly kind: "unavailable" }
   | { readonly kind: "missing" }
+  /** The API's 410: the station of this address has been closed for good (viafrei-api's own rule): 410, no redirect, no link. */
+  | { readonly kind: "gone" }
   | { readonly kind: "redirect"; readonly to: `/${string}` }
   | {
       readonly kind: "page";
@@ -94,7 +96,8 @@ type StationApiPath = {
  *     its canonical), as the digest's is;
  *   - `getStationPage` by the slug (`getStationPage.stationId` takes it), the page's essential read (it starts before
  *     any card read, and a refusal with nothing held is asked again): the API's 404 is the 404 page
- *     (`keyNotFound`; the operation takes the slug since the contract at ecee25e5); any other
+ *     (`keyNotFound`; the operation takes the slug since the contract at ecee25e5), its 410 the gone page (a station
+ *     closed for longer than the API waits; closed for a shorter time it is the 404 still); any other
  *     failure (or an answer that names no station) a 503 — never a page that claims what it could not read;
  *   - the register's slug of the answer is another one (a renamed station) → 301 to its page;
  *   - else the page: its cards from `getStationPage`, `listStationDepartures`, `listStationFacilities` and the
@@ -171,7 +174,7 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangFor("/v1/stations/{stationId}/page", lang), essential: true, ...t });
   // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
-  if (r.state === "not-found") return { kind: keyNotFound("getStationPage") };
+  if (r.state === "not-found") return { kind: r.gone === true ? "gone" : keyNotFound("getStationPage") };
   if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
   const e = r.envelope as { data?: unknown; meta?: unknown };
   const meta = metaOf(e.meta);
@@ -229,7 +232,7 @@ export async function resolveStationIndexFromApi(lang: Lang, api: StationApiPath
 type StationStopAnswer =
   | { readonly kind: "unavailable" }
   | { readonly kind: "missing" }
-  /** An old stop address of a known station (`OLD_STOP_KEY`) naming no stop of its walk: 410, no redirect, no link. */
+  /** The station is gone (`StationPageAnswer`), or an old stop address of a known one (`OLD_STOP_KEY`) names no stop of its walk: 410, no redirect, no link. */
   | { readonly kind: "gone" }
   | { readonly kind: "redirect"; readonly to: `/${string}` }
   | { readonly kind: "page"; readonly slug: string; readonly html: string; readonly path: `/${string}`; readonly back: `/${string}`; readonly stop: string; readonly station: string; readonly town: string | null };
@@ -250,7 +253,7 @@ export const stationStopPath = (lang: Lang, slug: string, key: string): `/${stri
  * slug's address), the stop boards within the walk (`/v1/stop-boards`, every departure of the window up to the
  * `per_stop` ceiling) and the station's own stop place (its board's `stopCode`, left out of the list as on the
  * station's card); the stop is the one whose family the key folds. 404 for a key naming no stop of the walk, 410 for an
- * old five-part address (`OLD_STOP_KEY`) of a known station naming none.
+ * old five-part address (`OLD_STOP_KEY`) of a known station naming none, and for every stop of a station that is gone.
  */
 export async function resolveStationStop(lang: Lang, raw: string, key: string, api: StationApiPath): Promise<StationStopAnswer> {
   const a = stationAddress(raw);
@@ -258,7 +261,7 @@ export async function resolveStationStop(lang: Lang, raw: string, key: string, a
   if (a.kind === "respell") return { kind: "redirect", to: stationStopPath(lang, a.slug, key) };
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangFor("/v1/stations/{stationId}/page", lang), essential: true, ...t });
-  if (r.state === "not-found") return { kind: keyNotFound("getStationPage") };
+  if (r.state === "not-found") return { kind: r.gone === true ? "gone" : keyNotFound("getStationPage") };
   if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
   const s = sectionsOf((r.envelope as { data?: unknown }).data);
   if (s === null) return { kind: "unavailable" };

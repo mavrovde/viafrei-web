@@ -280,6 +280,20 @@ describe("AC3: a failed or late API read serves the last good copy with its age,
 });
 
 describe("a definitive 4xx drops the copy; a passing one serves it stale", () => {
+  it("a 410 is not kept, and leaves no copy to serve: a later failure is an error, and an answer again a page at once", async () => {
+    const c = clock();
+    const status = [200, 410, 503, 410, 200];
+    const api = fakeApi((_c, n) => (status[n - 1] === 200 ? { status: 200, body: env1(n) } : { status: status[n - 1]! }));
+    const cache = createApiCache(base({ fetchImpl: api.fetchImpl, now: c.now }));
+    const ask = () => cache.get("/v1/germany", undefined, {});
+    expect((await ask()).state).toBe("fresh");
+    c.advance(60_000);
+    expect(await ask()).toEqual({ state: "not-found", gone: true });
+    expect(await ask()).toEqual({ state: "error" });
+    expect(await ask()).toEqual({ state: "not-found", gone: true });
+    expect(await ask()).toMatchObject({ state: "fresh", envelope: env1(5) });
+    expect(api.calls).toHaveLength(5);
+  });
   for (const [status, state] of [[404, "not-found"], [410, "not-found"], [400, "error"], [401, "error"], [403, "error"], [422, "error"], [408, "stale"], [429, "stale"], [500, "stale"], [503, "stale"]] as const) {
     it(`${String(status)} after a good copy: ${state}`, async () => {
       const c = clock();
@@ -287,7 +301,9 @@ describe("a definitive 4xx drops the copy; a passing one serves it stale", () =>
       const cache = createApiCache(base({ fetchImpl: api.fetchImpl, now: c.now }));
       await cache.get("/v1/germany", undefined, {});
       c.advance(60_000);
-      expect((await cache.get("/v1/germany", undefined, {})).state).toBe(state);
+      const a = await cache.get("/v1/germany", undefined, {});
+      expect(a.state).toBe(state);
+      expect("gone" in a, "gone is a 410's alone").toBe(status === 410);
       expect(cache.stats().entries).toBe(state === "stale" ? 1 : 0);
       expect(isDefinitive4xx(status)).toBe(state !== "stale");
     });

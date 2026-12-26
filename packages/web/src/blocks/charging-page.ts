@@ -651,7 +651,7 @@ type ChargingResolved =
       readonly cards?: PlaceCardReads;
     }
   | { readonly kind: "missing" }
-  /** The API answers the site under another slug: this address is an older one, gone for good. */
+  /** The API answers the site under another slug (this address is an older one), or says by a 410 that the site it named is closed: gone for good. */
   | { readonly kind: "gone" }
   | { readonly kind: "failed" };
 
@@ -683,7 +683,7 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   // busy moment of the API's admission is a slower page, not a 503
   const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { apiLang, essential: true, ...t });
   // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
-  if (answer.state === "not-found") return keyNotFound("getChargingSite") === "missing" ? { kind: "missing" } : { kind: "failed" };
+  if (answer.state === "not-found") return answer.gone === true ? { kind: "gone" } : keyNotFound("getChargingSite") === "missing" ? { kind: "missing" } : { kind: "failed" };
   const site = blockOf(answer);
   const s = site === null ? null : siteOf(site.data);
   if (site === null || s === null) return { kind: "failed" };

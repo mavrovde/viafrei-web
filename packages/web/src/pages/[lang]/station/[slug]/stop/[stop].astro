@@ -5,7 +5,7 @@
  * (`/v1/stations/{id}/page` and `/v1/stop-boards`, `lib/station-page.ts` `resolveStationStop`). Indexable since the
  * owner's order of 2026-12-22 (it was `noindex, follow`, the rule of 2026-11-15): every stop page that answers 200 is listed in the stop
  * sitemaps (`/sitemap-stops-<lang>.xml`, `site/sitemaps.ts`); its address has no variant, so it carries no robots meta. 404 for a key naming no stop around the station, 410 for an old five-part address (the 0.11
- * site's, `OLD_STOP_KEY`) of a known station naming none, 301 for another spelling of the station.
+ * site's, `OLD_STOP_KEY`) of a known station naming none and for a station the API says is gone, 301 for another spelling of the station.
  */
 import Base from "../../../../../layouts/Base.astro";
 import GonePage from "../../../../../layouts/GonePage.astro";
@@ -28,8 +28,8 @@ const a = await resolveStationStop(lang, Astro.params["slug"] ?? "", Astro.param
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);
-// an old five-part stop address of a known station naming no stop of its walk: the gone page (410), as the 404 page
-// answers (its headers, no robots meta), with no redirect and no link
+// an old five-part stop address of a known station naming no stop of its walk, or a gone station: the gone page (410, no-store, no
+// robots meta), with no redirect and no link
 const p = a.kind === "page" ? a : null;
 if (p !== null) Astro.response.headers.set("Cache-Control", "no-store");
 const key = Astro.params["stop"] ?? "";

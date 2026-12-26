@@ -62,6 +62,11 @@ describe("#27: a stop around a station on viafrei-api", () => {
     const m = createApiMock({ fields: "all", respond: { getStationPage: () => problem(404, "not-found") } });
     const unknown = { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 1000, now: () => NOW };
     expect((await resolveStationStop("de", "nirgendwo-hbf", "de-08317-33014-1-1", unknown)).kind).toBe("missing");
+    // a station that is gone (the API's 410): each of its stop pages is, and nothing more is read
+    const g = createApiMock({ fields: "all", respond: { getStationPage: () => problem(410, "gone") } });
+    const closed = { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: g.fetch, env: {} }), timeoutMs: 1000, now: () => NOW };
+    for (const k of ["de-05315-11212", "de-05315-99999", "de-08317-33014-1-1"]) expect((await resolveStationStop("de", "koeln-hbf", k, closed)).kind, k).toBe("gone");
+    expect(new Set(g.calls.map((c) => c.operationId))).toEqual(new Set(["getStationPage"]));
   });
 
   it("another spelling of the station is a 301 to its stop under the canonical slug", async () => {

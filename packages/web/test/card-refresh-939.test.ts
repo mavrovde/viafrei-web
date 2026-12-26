@@ -79,6 +79,10 @@ describe("#939, row #13: the card route re-reads viafrei-api", () => {
       const r = await cardRefreshRoute(req(q), { ...o, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) });
       expect([r.status, r.headers.get("cache-control")], q).toEqual([404, "no-store"]);
     }
+    // a station that is gone (the API's 410) shows no card either
+    const g = createApiMock({ fields: "all", respond: { getStationPage: () => problem(410, "gone") } });
+    const gone = await cardRefreshRoute(req("station=koeln-hbf&card=board&lang=de"), { ...o, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: g.fetch, env: {} }) });
+    expect([gone.status, gone.headers.get("cache-control")]).toEqual([404, "no-store"]);
     const failed = await cardRefreshRoute(req("place=koeln&card=stations&lang=de"), api(503).o);
     expect([failed.status, failed.headers.get("cache-control")]).toEqual([502, "no-store"]);
   });

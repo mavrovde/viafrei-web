@@ -1,5 +1,6 @@
 ---
-/** `/<lang>/station/<slug>` — one station's page (#1041): 301 for another spelling or a renamed station's old slug, 404 for an unknown station. */
+/** `/<lang>/station/<slug>` — one station's page (#1041): 301 for another spelling or a renamed station's old slug, 404 for an unknown station, 410 for one the API says is gone. */
+import GonePage from "../../../layouts/GonePage.astro";
 import StationPage from "../../../layouts/StationPage.astro";
 import { isLang } from "../../../i18n/index.js";
 import { readEnv } from "../../../lib/env.js";
@@ -25,4 +26,4 @@ if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);
 ---
 
-<StationPage lang={lang} slug={a.slug} name={a.name} facts={a.facts} variant={a.variant} noarchive={hasChargingFilter(Astro.url.searchParams)} point={a.point} topics={topicsOf(Astro.url.searchParams)} cards={a.cards} />
+{a.kind === "gone" ? <GonePage lang={lang} /> : <StationPage lang={lang} slug={a.slug} name={a.name} facts={a.facts} variant={a.variant} noarchive={hasChargingFilter(Astro.url.searchParams)} point={a.point} topics={topicsOf(Astro.url.searchParams)} cards={a.cards} />}

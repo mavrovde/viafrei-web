@@ -173,6 +173,8 @@ describe("a charging site's page from the API", () => {
   it("the 404, the gone page for an answer under another slug (410, never a 301) and the 503", async () => {
     // getChargingSite.chargingId takes the slug (the contract since group 1): the API's 404 is the 404 page
     expect((await page("de", { getChargingSite: () => problem(404, "not-found") })).a).toEqual({ kind: "missing" });
+    // its 410: the site a former address named is closed
+    expect((await page("de", { getChargingSite: () => problem(410, "gone") })).a).toEqual({ kind: "gone" });
     expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) })).a).toEqual({ kind: "gone" });
     expect((await page("de", { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ kind: "failed" });
     expect((await page("de", { getChargingSite: () => ok({ data: {}, meta: snap("getChargingSite").meta }) })).a).toEqual({ kind: "failed" });

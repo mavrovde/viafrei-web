@@ -177,6 +177,9 @@ describe("the station page from the API", () => {
   it("is the 404 for a slug no station carries, a 503 when the page's read fails, a 301 for another spelling or a renamed station", async () => {
     // getStationPage takes the slug (the contract at ecee25e5): its 404 is "no such station"
     expect((await resolve("de", "nirgendwo-hbf")).a).toEqual({ kind: "missing" });
+    // the API's 410: a station closed for good, gone; one closed for a shorter time is its 404, the 404 page
+    expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(410, "gone") })).a).toEqual({ kind: "gone" });
+    expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(404, "not-found") })).a).toEqual({ kind: "missing" });
     expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(500, "internal") })).a).toEqual({ kind: "unavailable" });
     expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(503, "unavailable") })).a).toEqual({ kind: "unavailable" });
     // an answer that names no station is no page either
