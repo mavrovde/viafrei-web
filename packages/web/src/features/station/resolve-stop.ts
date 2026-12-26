@@ -29,7 +29,6 @@ export const OLD_STOP_KEY = /^[a-z]{2}-\d{5}-[A-Za-z0-9_.]{1,40}-[A-Za-z0-9_.]{1
 /** A stop's view address (`/<lang>/station/<slug>/stop/<key>`). */
 export const stationStopPath = (lang: Lang, slug: string, key: string): `/${string}` => `${stationPath(lang, slug)}/stop/${key}`;
 
-/** The stop view: a respelled or renamed station's slug is a 301 to the same stop; a key naming no stop around it is a 404. */
 /**
  * A stop around a station, on viafrei-api (row #27): the station's page read (its name, its point, a respelt or moved
  * slug's address), the stop boards within the walk (`/v1/stop-boards`, every departure of the window up to the

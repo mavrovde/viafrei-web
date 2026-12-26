@@ -23,25 +23,34 @@ export function alertWords(lang: Lang, x: ForeignText): string {
 export const alertNotes = (lang: Lang, texts: readonly ForeignText[], href: string | null, of: string): string =>
   foreignNotes(lang, texts, { href, of, germanOnly: BLOCKS_COPY[lang].state.alert.germanOnly }).map((n) => `<p class="pcard__note">${n}</p>`).join("");
 
+type PageAlert = { readonly headline: ForeignText; readonly lines: readonly string[]; readonly atStation: boolean };
+const pageAlertOf = (a: Readonly<Record<string, unknown>>): PageAlert => ({
+  headline: { original: str(a["header"]) ?? "", translation: translationOf(a["headerTranslation"]) },
+  lines: arr(a["lines"]).filter((x): x is string => typeof x === "string"),
+  atStation: a["atStation"] === true,
+});
+
+/**
+ * One disruption: the publisher's headline is German, so the German page prints it, every other page the word for a
+ * disruption (#449, as a stop's alerts say it, `stopAlertsHtml`) with its translation; then the lines it names.
+ */
+function pageAlertHtml(lang: Lang, a: PageAlert): string {
+  const c = BLOCKS_COPY[lang].station;
+  const where = [...(a.atStation ? [c.live.alertsAtStation] : []), ...(a.lines.length === 0 ? [] : [fill(c.alertLines, { lines: a.lines.join(", ") })])];
+  const head = showsOriginal(lang) ? `<strong>${esc(a.headline.original)}</strong>` : alertWords(lang, a.headline);
+  return `<li>${head}${where.length === 0 ? "" : ` <span class="stpage__note">· ${esc(where.join(" · "))}</span>`}</li>`;
+}
+
 /** The disruptions (`service_alerts` of the page): each publisher's headline, the lines it names, at the station or not. */
 export function alertsCard(lang: Lang, page: BlockRead, s: StationSections, now: Date): string {
   const c = BLOCKS_COPY[lang].station;
   const sec = s["service_alerts"];
   if (sec === undefined || !Array.isArray(sec["alerts"])) return card(lang, "alerts", c.live.alertsTitle, leadP(c.live.alertsError));
-  const alerts = sec["alerts"].filter(isObj);
+  const alerts = sec["alerts"].filter(isObj).map(pageAlertOf);
   const asOf = Date.parse(str(sec["asOf"]) ?? "");
   const t = berlinWhen(lang, Number.isNaN(asOf) ? atOf(page) : new Date(asOf), now);
   if (alerts.length === 0) return card(lang, "alerts", c.live.alertsTitle, leadP(fill(c.live.alertsNone, { t })), sectionFoot(lang, page, sec), false, freshHtml(lang, page, now));
-  const pageHeadline = (a: Readonly<Record<string, unknown>>): ForeignText => ({ original: str(a["header"]) ?? "", translation: translationOf(a["headerTranslation"]) });
-  const slug = headerOf(s).slug;
-  const notes = alertNotes(lang, alerts.map(pageHeadline), germanCard(slug, "alerts"), c.live.alertsTitle);
-  const items = alerts.map((a) => {
-    const lines = arr(a["lines"]).filter((x): x is string => typeof x === "string");
-    const where = [...(a["atStation"] === true ? [c.live.alertsAtStation] : []), ...(lines.length === 0 ? [] : [fill(c.alertLines, { lines: lines.join(", ") })])];
-    // the publisher's headline is German: the German page prints it, every other page the word for a disruption (#449,
-    // as a stop's alerts say it, `stopAlertsHtml`) with its translation, and the lines it names
-    const head = showsOriginal(lang) ? `<strong>${esc(str(a["header"]) ?? "")}</strong>` : alertWords(lang, pageHeadline(a));
-    return `<li>${head}${where.length === 0 ? "" : ` <span class="stpage__note">· ${esc(where.join(" · "))}</span>`}</li>`;
-  });
+  const notes = alertNotes(lang, alerts.map((a) => a.headline), germanCard(headerOf(s).slug, "alerts"), c.live.alertsTitle);
+  const items = alerts.map((a) => pageAlertHtml(lang, a));
   return card(lang, "alerts", c.live.alertsTitle, pagedRows(lang, items, STATIC_LIST) + notes, sectionFoot(lang, page, sec), true, freshHtml(lang, page, now));
 }

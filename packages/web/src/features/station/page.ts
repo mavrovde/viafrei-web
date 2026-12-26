@@ -7,7 +7,6 @@
  * nothing is guessed.
  */
 import { type ChargingFilter, NO_CHARGING_FILTER } from "../../blocks/charging-filter-bar.js";
-import { stationLiveLoading } from "./live-part.js";
 import { isObj, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { alertsCard } from "./alerts.js";
@@ -19,9 +18,10 @@ import { facilitiesHtml } from "./facilities.js";
 import type { StationFacts } from "./facts.js";
 import { firstHtml } from "./figures.js";
 import { headHtml } from "./head.js";
-import { stationNameHtml } from "./name.js";
 import { liftsCard } from "./lifts.js";
 import { liveHeadHtml } from "./live-head.js";
+import { stationLiveLoading } from "./live-part.js";
+import { stationNameHtml } from "./name.js";
 import { nearbyCard } from "./nearby.js";
 import { parkingChargingCard } from "./parking-charging.js";
 import { platformsCard } from "./platforms.js";

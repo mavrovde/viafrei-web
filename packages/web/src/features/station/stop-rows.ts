@@ -15,7 +15,7 @@ import { departuresTable } from "./departures-table.js";
 import { lineBadge } from "./line-badge.js";
 import { STATION_NEARBY } from "./rules.js";
 import { headlineOf, type NearbyStop, type StopAlert, stopHref } from "./stops.js";
-import { TRAVEL_MODES, type TravelMode } from "./travel-mode.js";
+import { isTravelMode, type TravelMode } from "./travel-mode.js";
 
 /** "350 m · 5 Min. zu Fuß": the distance, then the walk (the main app's `walkText`). */
 export const walkText = (lang: Lang, m: number): string => `${distanceText(lang, m)} · ${fill(BLOCKS_COPY[lang].place.stations.walk, { w: Math.max(1, Math.ceil(m / 80)) })}`;
@@ -24,8 +24,7 @@ export const walkText = (lang: Lang, m: number): string => `${distanceText(lang,
 export function lineBadgesHtml(x: NearbyStop): string {
   const byLine = new Map<string, TravelMode>();
   for (const d of departuresOf(x.raw)) if (d.line !== null && !byLine.has(d.line.trim())) byLine.set(d.line.trim(), d.travel);
-  const known = (m: string): m is TravelMode => (TRAVEL_MODES as readonly string[]).includes(m);
-  return x.lines.map((l) => lineBadge(l.line, byLine.get(l.line.trim()) ?? (known(l.mode) ? l.mode : "bus"))).join(" ");
+  return x.lines.map((l) => lineBadge(l.line, byLine.get(l.line.trim()) ?? (isTravelMode(l.mode) ? l.mode : "bus"))).join(" ");
 }
 
 /** The alerts naming one stop (today's `stopAlertsHtml`): the publisher's headline on the German page, elsewhere the word "Störung" with its translation, and until when. */

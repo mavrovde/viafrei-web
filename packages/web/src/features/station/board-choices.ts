@@ -1,11 +1,11 @@
 /** The choices a board's answer offers (`BoardWindow.choices`, asked with `choices=true`): each with how many rows it keeps under the other choices. */
-import { count, isObj, nonBlank } from "../../shared/json.js";
-import { BOARD_TRAVEL, type BoardTravel } from "./board-filter.js";
+import { anyText, count, isObj, nonBlank } from "../../shared/json.js";
+import { isTravelMode, type TravelMode } from "./travel-mode.js";
 
 export type PlaceKind = "track" | "stop" | "stand" | "plain";
 export type BoardChoices = {
   readonly total: number;
-  readonly travel: readonly { readonly mode: BoardTravel; readonly n: number }[];
+  readonly travel: readonly { readonly mode: TravelMode; readonly n: number }[];
   readonly places: readonly { readonly value: string; readonly kind: PlaceKind; readonly key: string; readonly n: number }[];
   readonly destinations: readonly { readonly name: string; readonly n: number }[];
   readonly names: readonly string[];
@@ -39,7 +39,8 @@ export function boardChoicesOf(data: unknown): BoardChoices | null {
     names,
     travel: travel.flatMap((x) => {
       const n = count(x["n"]);
-      return typeof x["mode"] === "string" && (BOARD_TRAVEL as readonly string[]).includes(x["mode"]) && n !== null && n > 0 ? [{ mode: x["mode"] as BoardTravel, n }] : [];
+      const mode = anyText(x["mode"]);
+      return mode !== null && isTravelMode(mode) && n !== null && n > 0 ? [{ mode, n }] : [];
     }),
     places: places.flatMap((x) => {
       const n = count(x["n"]);

@@ -92,3 +92,7 @@ export function nearbyStopsOf(data: unknown, own: OwnStop): readonly NearbyStop[
     .slice(0, STATION_NEARBY.stops)
     .map((x, i) => ({ ...x, letter: STOP_LETTERS[i] ?? "" }));
 }
+
+/** Whom the shown stops owe their credit: the families of the departures shown (`per` a stop). An alert names none of its own: with one shown, every source of the answer is credited (no family named, `footOf`). */
+export const stopFamilies = (stops: readonly NearbyStop[], per = Infinity): readonly unknown[] =>
+  stops.some((x) => x.alerts.length > 0) ? [] : stops.flatMap((x) => x.raw.slice(0, per).flatMap((y) => [y["sourceFamily"], y["realtimeSource"]]));

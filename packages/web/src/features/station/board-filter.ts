@@ -7,15 +7,14 @@ import { dateTimeFormat } from "../../lib/intl-formats.js";
 import type { Lang } from "../../site/pages.js";
 import { stationPath } from "../../site/stations.js";
 import { stationLiveChoice } from "./choice.js";
+import { isTravelMode, type TravelMode } from "./travel-mode.js";
 
-export const BOARD_TRAVEL = ["long", "regional", "sbahn", "subway", "tram", "bus", "sev"] as const;
-export type BoardTravel = (typeof BOARD_TRAVEL)[number];
 export type BoardSide = "dep" | "arr";
 type BoardTime = { readonly kind: "now" } | { readonly kind: "in"; readonly min: 30 | 60 } | { readonly kind: "at"; readonly hhmm: string };
 
 export type BoardFilter = {
   readonly side: BoardSide;
-  readonly mode: BoardTravel | null;
+  readonly mode: TravelMode | null;
   readonly platform: string | null;
   readonly to: string | null;
   readonly line: string | null;
@@ -37,7 +36,7 @@ export function boardFilterOf(params: URLSearchParams): BoardFilter {
   const time = q.get("time");
   return {
     side: q.get("side") === "arr" ? "arr" : "dep",
-    mode: mode !== null && (BOARD_TRAVEL as readonly string[]).includes(mode) ? (mode as BoardTravel) : null,
+    mode: mode !== null && isTravelMode(mode) ? mode : null,
     platform: q.get("platform"),
     to: q.get("to"),
     line: q.get("line"),

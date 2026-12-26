@@ -3,9 +3,11 @@
  * national rule over the GTFS route type, the line and the category the API answers, so the page and the assistant
  * name a departure with the same word.
  */
+
 /** The travel modes a traveller recognises on a station board, in the board's order. */
 export const TRAVEL_MODES = ["long", "regional", "sbahn", "subway", "tram", "bus", "sev"] as const;
 export type TravelMode = (typeof TRAVEL_MODES)[number];
+export const isTravelMode = (m: string): m is TravelMode => (TRAVEL_MODES as readonly string[]).includes(m);
 
 /** The long-distance products a line or a category names. */
 const LONG_NAME = /^(?:ICE|ICD|IC|EC|ECE|EN|NJ|RJ|RJX|FLX|TGV)(?:\s?\d|$)/u;

@@ -1,4 +1,5 @@
 /** The facts of a station its page's title and structured data are built from (#1044). */
+
 /**
  * #1044: StaDa's facts of a station, from the digest's `Station-Facts` header (base64url JSON) — what the page's title
  * and structured data say beyond the name. Read strictly: a value of another shape is no facts, never a guess.

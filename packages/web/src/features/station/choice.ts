@@ -1,8 +1,6 @@
 /** The choices in the address of a station page and of the catalogue (#1041, #1042), cleaned as the pages read them. */
 import { chargingFilterForward } from "../../lib/charging-filter.js";
-
-/** #1092: the board's travel modes (the digest's `TRAVEL_MODES`; the shell reads no ingest package). */
-const BOARD_TRAVEL_MODES = ["long", "regional", "sbahn", "subway", "tram", "bus", "sev"] as const;
+import { isTravelMode } from "./travel-mode.js";
 
 /**
  * #1042, #1092: the person's choices the live part takes from the address, each by its own shape, in the digest's
@@ -16,7 +14,7 @@ export function stationLiveChoice(params: URLSearchParams): string {
   const out: string[] = [];
   if (params.get("side") === "arr") out.push("side=arr");
   const mode = params.get("mode") ?? "";
-  if ((BOARD_TRAVEL_MODES as readonly string[]).includes(mode)) out.push(`mode=${mode}`);
+  if (isTravelMode(mode)) out.push(`mode=${mode}`);
   const g = (params.get("platform") ?? "").trim().toLowerCase();
   if (/^[sb]?\d{1,3}[a-z]?$/.test(g)) out.push(`platform=${g}`);
   const to = (params.get("to") ?? "")

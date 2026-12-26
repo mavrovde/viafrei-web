@@ -1,7 +1,8 @@
 /** The view of one stop around a station, on an address of its own. */
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
-import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { BLOCKS_COPY } from "../../blocks/copy.js";
+import { fillHtml, nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { stationPath } from "../../site/stations.js";
 import { alertNotes } from "./alerts.js";
@@ -9,7 +10,7 @@ import { footOf } from "./card-parts.js";
 import { departuresOf } from "./departures.js";
 import { departuresTable } from "./departures-table.js";
 import { lineBadgesHtml, stopAlertsHtml, walkText } from "./stop-rows.js";
-import { headlineOf, nearbyStopsOf, stopHref } from "./stops.js";
+import { headlineOf, nearbyStopsOf, stopFamilies, stopHref } from "./stops.js";
 
 /**
  * A stop's own view (`/<lang>/station/<slug>/stop/<key>`, row #27 of the move off the digest; today's
@@ -27,11 +28,10 @@ export function stopViewHtml(lang: Lang, station: { readonly slug: string; reado
   const board = deps.length === 0 ? `<p class="stpage__note">${esc(k.noDepartures)}</p>` : departuresTable(lang, deps, now);
   const german = alertNotes(lang, s.alerts.map(headlineOf), stopHref("de", station.slug, s), k.alerts);
   const alerts = s.alerts.length === 0 ? "" : `<h2 class="stpage__h3">${esc(k.alerts)}</h2>${stopAlertsHtml(lang, s, now)}${german}`;
-  const MARK = "\u0000";
-  const lead = esc(fill(k.stopLead, { d: walkText(lang, s.metres), name: MARK })).split(MARK).join(`<span translate="no">${esc(station.name)}</span>`);
-  const backText = esc(fill(k.back, { name: MARK })).split(MARK).join(`<span translate="no">${esc(station.name)}</span>`);
-  // an alert names no family of its own: shown, every source of the answer is credited
-  const foot = footOf(lang, stops, s.alerts.length > 0 ? [] : s.raw.flatMap((y) => [y["sourceFamily"], y["realtimeSource"]]));
+  const name = nameHtml(station.name);
+  const lead = fillHtml(k.stopLead, { d: esc(walkText(lang, s.metres)), name });
+  const backText = fillHtml(k.back, { name });
+  const foot = footOf(lang, stops, stopFamilies([s]));
   const html =
     `<section class="stlive stlive--stop" id="station-stop">` +
     `<p class="stlive__back"><a href="${esc(back)}" rel="up">← ${backText}</a></p>` +

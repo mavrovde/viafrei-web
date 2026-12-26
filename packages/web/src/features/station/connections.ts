@@ -3,7 +3,6 @@ import { esc } from "@viafrei/design";
 import { whereaboutsOf } from "../../blocks/whereabouts.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { mapPart } from "../../blocks/map-app.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { pagedRows } from "../../lib/card-rows.js";
 import { arr, isObj, num, str } from "../../shared/json.js";
@@ -11,6 +10,7 @@ import { MOTORWAY_NUMBER, motorwayPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
 import { placePath } from "../../site/places.js";
 import { isStationSlug, stationPath } from "../../site/stations.js";
+import { locationMap } from "../place/parts.js";
 import { footOf, STATIC_LIST, staticCard } from "./card-parts.js";
 import { STATION_NEIGHBOURS } from "./rules.js";
 import type { StationHeader } from "./sections.js";
@@ -21,9 +21,6 @@ const STATION_JUNCTIONS = 12;
 export const JUNCTION_FAMILY = "bast_lcl";
 
 /** The motorway junctions the connections card lists: the nearby read's, a numbered motorway's only, nearest first. */
-/** A row's map links from its `location` (" · Karte" and the map-app slot); nothing when the answer gives it no point. */
-const locationMap = (lang: Lang, v: unknown): string => (isObj(v) ? mapPart(lang, num(v["lat"]), num(v["lon"])) : "");
-
 export function junctionsOf(nearby: BlockRead | null): readonly { readonly road: string; readonly name: string; readonly no: string | null; readonly metres: number; readonly family: string | null; readonly location: unknown }[] {
   return nearby === null || !isObj(nearby.data) ? [] : arr(nearby.data["junctions"]).filter(isObj).flatMap((j) => {
     const road = str(j["road"]);
@@ -31,6 +28,19 @@ export function junctionsOf(nearby: BlockRead | null): readonly { readonly road:
     const metres = num(j["distanceM"]);
     return road === null || name === null || metres === null || !MOTORWAY_NUMBER.test(road) ? [] : [{ road, name, no: str(j["number"]), metres, family: str(j["sourceFamily"]), location: j["location"] }];
   }).sort((a, b) => a.metres - b.metres).slice(0, STATION_JUNCTIONS);
+}
+
+type Neighbour = { readonly slug: string; readonly name: string; readonly metres: number; readonly family: string | null; readonly location: unknown };
+/** The stations near this one, each with a page of its own: itself (by its address or its name) left out, each once, nearest first. */
+function neighboursOf(h: StationHeader, stations: BlockRead | null): readonly Neighbour[] {
+  const rows = arr(stations?.data).filter(isObj).flatMap((x): Neighbour[] => {
+    const slug = str(x["slug"]);
+    const name = str(x["name"]);
+    const metres = num(x["distanceM"]);
+    if (slug === null || !isStationSlug(slug) || slug === h.slug || name === null || name === h.name || metres === null) return [];
+    return [{ slug, name, metres, family: str(x["sourceFamily"]), location: x["location"] }];
+  });
+  return rows.filter((x, i) => rows.findIndex((y) => y.slug === x.slug) === i).sort((a, b) => a.metres - b.metres).slice(0, STATION_NEIGHBOURS);
 }
 
 /**
@@ -55,12 +65,7 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
     parts.push(`<h3 class="stpage__h3">${esc(k.motorways)}</h3>${pagedRows(lang, li, STATIC_LIST)}`);
     feet.push(footOf(lang, nearby, junctions.map((x) => x.family)));
   }
-  const near = stations === null ? [] : arr(stations.data).filter(isObj).flatMap((x) => {
-    const slug = str(x["slug"]);
-    const name = str(x["name"]);
-    const metres = num(x["distanceM"]);
-    return slug === null || !isStationSlug(slug) || slug === h.slug || name === null || name === h.name || metres === null ? [] : [{ slug, name, metres, family: str(x["sourceFamily"]), location: x["location"] }];
-  }).filter((x, i, all) => all.findIndex((y) => y.slug === x.slug) === i).sort((a, b) => a.metres - b.metres).slice(0, STATION_NEIGHBOURS);
+  const near = neighboursOf(h, stations);
   if (stations !== null && near.length > 0) {
     const li = near.map((x) => `<li><a href="${esc(stationPath(lang, x.slug))}" translate="no">${esc(x.name)}</a> <span class="pcard__sub">${esc(distanceText(lang, x.metres))}${locationMap(lang, x.location)}</span></li>`);
     parts.push(`<h3 class="stpage__h3">${esc(k.stations)}</h3>${pagedRows(lang, li, STATIC_LIST)}`);
