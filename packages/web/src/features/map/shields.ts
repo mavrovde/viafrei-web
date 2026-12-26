@@ -30,7 +30,7 @@ type ShieldAsk = {
    * the shields that are LINKS at a point of this road — each Kreuz or Dreieck (and each related motorway's
    * contact) in the frame, to the other motorway's page there, with that page's lamp. Placed before every other shield.
    */
-  readonly links: readonly ShieldLink[];
+  readonly linked: readonly ShieldLink[];
   /**
    * a plain shield's road page (href and accessible name). Given, EVERY shield of the map is a link — a road
    * without a page gets no shield; absent, the shields stay decorative.
@@ -59,7 +59,7 @@ const SIDES = [1, 2, 3].flatMap((k) => ([[0, -1], [0, 1], [1, 0], [-1, 0], [1, -
 function linkShields(ask: ShieldAsk, max: number, taken: Rect[]): readonly Shield[] {
   const out: Shield[] = [];
   const h = ask.size * HEIGHT_EM;
-  for (const { road, at, lamp, href, label } of ask.links) {
+  for (const { road, at, lamp, href, label } of ask.linked) {
     if (out.length >= max) break;
     if (!inside(at, ask.frame)) continue;
     const w = widthOf(road, ask.size, LAMP_EM);
@@ -106,6 +106,6 @@ function roadShields(ask: ShieldAsk, linked: ReadonlySet<string>, max: number, t
 /** The map's shields in the order they were placed: the interchanges' links, then the roads' own. `taken` grows by each. */
 export function shieldsOf(ask: ShieldAsk, taken: Rect[]): readonly Shield[] {
   const max = Math.min(SHIELDS_MAX, ask.cap);
-  const links = linkShields(ask, max, taken);
-  return [...links, ...roadShields(ask, new Set(links.map((s) => s.road)), max - links.length, taken)];
+  const first = linkShields(ask, max, taken);
+  return [...first, ...roadShields(ask, new Set(first.map((s) => s.road)), max - first.length, taken)];
 }

@@ -87,7 +87,7 @@ export function renderContext(ask: ContextAsk): ContextRender {
     { layer: "mwc-roads", body: roads === "" ? "" : `<path d="${roads}" stroke-width="${n(u * (overview ? 0.35 : 0.45))}"/>` },
   ];
   const ours: readonly Group[] = [{ layer: "mwc-scale", body: scale.svg }, { layer: "mwc-north", body: north.svg }, { layer: "mwc-shields", body: shields(false), names: true }];
-  const links: readonly Group[] = [{ layer: "mwc-links", body: shields(true), reached: true, names: true }];
+  const shieldLinks: readonly Group[] = [{ layer: "mwc-links", body: shields(true), reached: true, names: true }];
   const names: readonly Group[] = [
     { layer: "mwc-lands", body: landsSvg(v.lands, n), reached: true, names: true },
     { layer: "mwc-towns", body: townsSvg(v.towns, v.townSize, n), reached: true, names: true },
@@ -95,8 +95,8 @@ export function renderContext(ask: ContextAsk): ContextRender {
   return {
     under: groupsSvg(under),
     over: groupsSvg([...ours, ...names]),
-    drawn: [...under, ...ours, ...links, ...names].filter((x) => x.body !== "").map((x) => x.layer),
+    drawn: [...under, ...ours, ...shieldLinks, ...names].filter((x) => x.body !== "").map((x) => x.layer),
     labels: v.shields.length + v.lands.length + v.towns.length,
-    linkedShields: groupsSvg(links),
+    linkedShields: groupsSvg(shieldLinks),
   };
 }

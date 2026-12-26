@@ -25,7 +25,7 @@ export type ContextAsk = {
   readonly avoid?: readonly Rect[];
   /** Drop the frame fill (the overview has its own ground, the VG2500 outline). */
   readonly fill?: boolean;
-  /** The shields at this road's own interchanges (`shieldsOf`'s `links`); the overview draws none. */
+  /** The shields at this road's own interchanges (`shieldsOf`'s `linked`); the overview draws none. */
   readonly shieldLinks?: readonly ShieldLink[];
   /** A road's page for its shield (`shieldsOf`'s `roadLink`). */
   readonly roadLink?: (road: string) => { readonly href: string; readonly label: string } | null;
@@ -93,7 +93,7 @@ export function contextOf(ask: ContextAsk, taken0: readonly Rect[]): ContextView
   const cap = zoomed ? ZOOM_LABELS_MAX : OVERVIEW_LABELS_MAX;
   const size = SIZE_U[mode];
   const shieldSize = u * size.shield;
-  const shields = zoomed ? shieldsOf({ frame: rectOf(vb), u, size: shieldSize, cap, roads, links: ask.shieldLinks ?? [], roadLink: ask.roadLink }, taken) : [];
+  const shields = zoomed ? shieldsOf({ frame: rectOf(vb), u, size: shieldSize, cap, roads, linked: ask.shieldLinks ?? [], roadLink: ask.roadLink }, taken) : [];
   const room = rectOf(vb, u * 0.5);
   const landSize = u * size.land;
   const landAsks = !drawsVg2500(ask) ? [] : zoomed ? landsAtBorders(base, vb, landSize) : landsInFrame(base.lands ?? [], vb, landSize);
