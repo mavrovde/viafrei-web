@@ -29,7 +29,7 @@ const PAD = 0.08;
 const MIN_SIDE_KM = 30;
 
 /** The Land's box in degrees. */
-export type LandExtent = { readonly lat0: number; readonly lon0: number; readonly lat1: number; readonly lon1: number };
+type LandExtent = { readonly lat0: number; readonly lon0: number; readonly lat1: number; readonly lon1: number };
 
 /** The facts answer's extent, or null when it holds none (a Land with no keyed town). */
 export function extentOf(data: unknown): LandExtent | null {
@@ -51,7 +51,7 @@ export function stateFrame(e: LandExtent): Box {
 }
 
 /** One motorway report the map draws: its kind and its position. */
-export type MapDot = { readonly kind: string; readonly lat: number; readonly lon: number };
+type MapDot = { readonly kind: string; readonly lat: number; readonly lon: number };
 
 /** A dot's class: closures, roadworks and jams their own, anything else a warning. */
 const dotKind = (kind: string): string => (kind === "closure" || kind === "roadworks" || kind === "jam" ? kind : "warning");
