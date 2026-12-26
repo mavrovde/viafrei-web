@@ -37,7 +37,7 @@ import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, serve
 import { boardFold, instantOf, nextOf, STATION_BOARD_STEPS, windowMinutesOf, type BoardMoreAsk } from "./station-board-more.js";
 import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
 import { LOCATION_PATH, whereaboutsOf } from "./charging-page.js";
-import { parkingRow } from "./place-cards.js";
+import { parkingRow } from "../features/place/parking-rows.js";
 import { listedRoadSituations } from "../features/place/road-rows.js";
 import { chargingItems } from "../features/place/charging.js";
 import { nearbyQuery } from "../features/place/reads.js";

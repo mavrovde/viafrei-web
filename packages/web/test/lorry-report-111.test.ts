@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { lorryReportRow, parkingRow, percentText, statesPercent } from "../src/blocks/place-cards.js";
+import { lorryReportRow, parkingRow, percentText, statesPercent } from "../src/features/place/parking-rows.js";
 import { numberFormat } from "../src/lib/intl-formats.js";
 import { createApiCache } from "../src/api/cache.js";
 import { SID_ACCEPT, SID_ROUTE, sidFiguresHtml, sidGateHtml, sidRoute } from "../src/lib/sid.js";

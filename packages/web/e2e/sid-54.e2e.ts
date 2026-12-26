@@ -21,7 +21,7 @@ import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { SID_CREDIT, SID_PURPOSE, SID_SITES, type SidMode } from "./api-world-sid.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { percentText } from "../src/blocks/place-cards.js";
+import { percentText } from "../src/features/place/parking-rows.js";
 import { startShell } from "./server.js";
 
 const PORT = 8869;

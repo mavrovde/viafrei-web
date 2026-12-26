@@ -33,7 +33,7 @@ import type { ApiCache } from "../api/cache.js";
 import { type Lang } from "../site/pages.js";
 import { placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, instant, shownOccupancy, sourceNameOf, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, sourcesFoot, staleHtml, oldLampsOf, type BlockRead, readAt } from "./common.js";
+import { atOf, instant, sourceNameOf, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, sourcesFoot, staleHtml, oldLampsOf, type BlockRead, readAt } from "./common.js";
 import { creditLines, withoutUnowned } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, closedOnce, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
@@ -63,6 +63,7 @@ import { stopAlertsHtml } from "./place-alerts.js";
 import { showsOriginal } from "../i18n/original.js";
 import { foreignHtml, foreignNotes, translationOf, type ForeignText } from "../shared/translation.js";
 import { cardList, cardWords, failedView, lead, list, note, placeCard, watchWords, type CardContext, type CardView } from "../features/place/card.js";
+import { parkingRow, siteKind } from "../features/place/parking-rows.js";
 import { isAutobahnCardRow, roadAnchorsOf, roadRowsOf } from "../features/place/road-rows.js";
 import { RINGS, rowMarks, withinRing } from "../features/place/rows.js";
 import { warningsCount, warningsOf } from "../features/place/warnings.js";
@@ -71,7 +72,7 @@ import { fillHtml, nameHtml } from "../shared/html.js";
 import { metresBetween } from "../shared/geo.js";
 import { BAY_RADIUS_M, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, PR_FAMILIES } from "../features/place/rules.js";
 import { type Point, pointAt } from "../features/place/cells.js";
-import { ageOf, footLines, footOf, isLamp, type Lamp, LAMP_WORD, locationMap, ring } from "../features/place/parts.js";
+import { ageOf, footLines, footOf, isLamp, type Lamp, LAMP_WORD, ring } from "../features/place/parts.js";
 
 /** The main app's rings, metres: a card's rows are those inside the ring its nearest row falls in. */
 const PLACE_RINGS = RINGS;
@@ -466,70 +467,6 @@ export async function stationLinksOf(cache: ApiCache, stops: BlockRead | null, t
   return named ? readStationIndex(cache, timeoutMs) : undefined;
 }
 
-type ParkingKind = keyof (typeof BLOCKS_COPY)["de"]["place"]["parking"]["kind"];
-const PARKING_KIND: Readonly<Record<string, ParkingKind>> = { garage: "car_park", car_park: "car_park", surface: "car_park", park_and_ride: "park_and_ride", truck: "truck", truck_parking: "truck", rest_area: "rest_area" };
-
-type ParkingCopy = (typeof BLOCKS_COPY)[Lang]["place"]["parking"];
-/** A site's occupancy words: full, closed, or the free spaces with the share taken; "" where the operator states none. */
-function parkingState(p: ParkingCopy, occ: Readonly<Record<string, unknown>> | null, free: number | null, total: number | null): string {
-  if (occ === null) return "";
-  if (occ["state"] === "full") return p.full;
-  if (occ["state"] === "closed") return p.closed;
-  if (free === null) return "";
-  return [fill(p.free, { n: free }), total === null || total === 0 ? "" : fill(p.pct, { p: Math.round(((total - free) / total) * 100) })].filter((t) => t !== "").join(", ");
-}
-/**
- * Whether a reading is one of the contract that states the percentage (viafrei-api #111 A1 as amended 2026-12-22):
- * its `percent` is there, a number or null. An API that does not send the field yet is written as before.
- */
-export const statesPercent = (occ: Readonly<Record<string, unknown>> | null): occ is Readonly<Record<string, unknown>> => occ !== null && Object.hasOwn(occ, "percent");
-
-/**
- * A lorry park's report as its source publishes it (A1): the status in a word and the percentage. No free-space
- * figure: the source publishes none and none is derived. A status it does not name and a percentage it does not
- * state say nothing, never a zero.
- */
-/** A published percentage in the page language's own number and percent form ("85 %", "85%", "%85"; a decimal with its own mark). */
-export const percentText = (lang: Lang, pct: number): string => numberFormat(TAGS[lang], { style: "percent", maximumFractionDigits: 1 }).format(pct / 100);
-function reportWords(lang: Lang, p: ParkingCopy, occ: Readonly<Record<string, unknown>>): string {
-  const word = { free: p.stFree, filling: p.stFilling, full: p.full, closed: p.closed }[str(occ["state"]) ?? ""] ?? "";
-  const pct = num(occ["percent"]);
-  return [word, pct === null || pct < 0 ? "" : fill(p.pctShare, { p: percentText(lang, pct) })].filter((t) => t !== "").join(", ");
-}
-
-/**
- * A lorry park's row after the terms were accepted (`lib/sid.ts`, the one writer of a Toll Collect figure): its kind,
- * name, the STATIC capacity of the site (`capacityTruck`, labelled as a fixed figure, never a live count), the report's
- * status and percentage, the distance. A reading of the earlier contract is written by `parkingRow`, as before.
- */
-export function lorryReportRow(lang: Lang, x: Readonly<Record<string, unknown>>): string {
-  const occ = shownOccupancy(x);
-  // a reading of the earlier contract, and one whose source does publish a free count, are written as before
-  if (!statesPercent(occ) || num(occ["free"]) !== null) return parkingRow(lang, "lorry", x);
-  const p = BLOCKS_COPY[lang].place.parking;
-  const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
-  const name = str(x["name"]);
-  const dist = num(x["distanceM"]);
-  const cap = num(x["capacityTruck"]);
-  const state = reportWords(lang, p, occ);
-  const parts = [esc(kind), name === null ? "" : nameHtml(name), cap === null || cap <= 0 ? "" : esc(fill(p.capStatic, { n: numberFormat(lang).format(cap) })), state === "" ? "" : `<span class="pcard__state">${esc(state)}</span>`, dist === null ? "" : esc(distanceText(lang, dist))].filter((t) => t !== "");
-  return `<li>${parts.join(" · ")}${locationMap(lang, x["location"])}</li>`;
-}
-
-/** One site's row: its kind, name, spaces, occupancy and distance (the station page's parking half writes the same). */
-export function parkingRow(lang: Lang, id: "parking" | "lorry", x: Readonly<Record<string, unknown>>): string {
-  const p = BLOCKS_COPY[lang].place.parking;
-  const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
-  const name = str(x["name"]);
-  const dist = num(x["distanceM"]);
-  const occ = shownOccupancy(x);
-  const free = occ === null ? null : num(occ["free"]);
-  const total = occ === null ? null : num(occ["total"]);
-  const state = parkingState(p, occ, free, total);
-  const parts = [esc(kind), name === null ? "" : nameHtml(name), total === null ? "" : esc(fill(id === "lorry" ? p.truck : p.spaces, { n: total })), state === "" ? "" : `<span class="pcard__state">${esc(state)}</span>`, dist === null ? "" : esc(distanceText(lang, dist))].filter((t) => t !== "");
-  return `<li>${parts.join(" · ")}${locationMap(lang, x["location"])}</li>`;
-}
-
 /** Parking (or lorry parking): the nearest sites, each with its spaces and, where the operator publishes it, its occupancy. */
 function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, ringM: number, now: Date, nearby: BlockRead | null = null, from: Point | null = null, bays: BlockRead | null = null, fold = false, page: string | null = null): CardView {
   const c = BLOCKS_COPY[lang].place;
@@ -665,7 +602,7 @@ function prBlock(lang: Lang, r: BlockRead, now: Date, prRows: readonly Readonly<
  */
 function prRow(lang: Lang, x: Readonly<Record<string, unknown>>): string {
   const c = BLOCKS_COPY[lang].place;
-  const kind = c.parking.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
+  const kind = siteKind(lang, x);
   const name = str(x["name"]);
   const total = isObj(x["occupancy"]) ? num(x["occupancy"]["total"]) : null;
   const q = pointAt(x);
@@ -1000,14 +937,4 @@ export const PARKING = placeCard({
   fresh: ({ parking }, c) => ageOf(parking, c),
   ringM: PLACE_RINGS_M.parking,
   map: { rank: 3, marks: ({ parking, nearby }, c) => parkingMarks("parking", parking, nearby, c) },
-});
-export const LORRY = placeCard({
-  ...cardWords("lorry"),
-  icon: "🚛",
-  refresh: "byHand",
-  asks: ["lorry"],
-  view: ({ lorry, at }, c) => parkingCard(c.lang, "lorry", lorry, PLACE_RINGS_M.lorry, c.now, null, at ?? null, null, c.fold),
-  fresh: ({ lorry }, c) => ageOf(lorry, c),
-  ringM: PLACE_RINGS_M.lorry,
-  map: { rank: 4, marks: ({ lorry }, c) => parkingMarks("lorry", lorry, null, c) },
 });

@@ -13,7 +13,7 @@ import { nearbyHtml, parkingCard, placeChargerHtml, placeNearHtml, speedCard } f
 import { roadWeatherCard } from "../src/blocks/motorway-page.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import { NEEDS } from "../src/features/place/rules.js";
-import { parkingRow } from "../src/blocks/place-cards.js";
+import { parkingRow } from "../src/features/place/parking-rows.js";
 import { readPlaceCards } from "../src/features/place/reads.js";
 import { readPlaceFuel, renderPlaceFuel } from "../src/blocks/place-fuel.js";
 import { placeLorry } from "../src/blocks/place-lorry.js";
