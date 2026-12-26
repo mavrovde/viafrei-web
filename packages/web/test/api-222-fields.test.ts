@@ -16,7 +16,7 @@ import { aroundJunctionsOf, aroundOf } from "../src/features/motorway/around.js"
 import { familiesIn } from "../src/blocks/motorway-first.js";
 import { fetchMotorwayPageFromApi, timelineHtml } from "../src/blocks/motorway-page.js";
 import { renderNewsTraffic } from "../src/blocks/news-traffic.js";
-import { roadMapHtml } from "../src/blocks/motorway-sections.js";
+import { roadMapHtml } from "../src/features/motorway/map.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import { placeFirstHtml } from "../src/blocks/place-cards.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";

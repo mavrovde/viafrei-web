@@ -14,7 +14,7 @@ import { directionHtml, entryHtml, titleHtml, type Situation } from "../src/bloc
 import { renderMotorwayAround } from "../src/features/motorway/around-block.js";
 import { aroundOf, type AroundJunction } from "../src/features/motorway/around.js";
 import { wayOf } from "../src/home/report-text.js";
-import { withoutExample } from "../src/blocks/motorway-sections.js";
+import { withoutExample } from "../src/features/motorway/ask-examples.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 
 const NOW = new Date("2026-12-24T07:09:00Z");

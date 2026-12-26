@@ -10,7 +10,8 @@ import { creditedFamilies, familiesOfRow, withRows, type BlockRead } from "../sr
 import { fastChargingOf } from "../src/features/motorway/charging.js";
 import { parkingCard, truckSpaceOf } from "../src/features/motorway/parking.js";
 import { creditLinesFor } from "../src/shared/answer-credits.js";
-import { askExamples, askHtml } from "../src/blocks/motorway-sections.js";
+import { askExamples } from "../src/features/motorway/ask-examples.js";
+import { askHtml } from "../src/features/motorway/ask.js";
 import { familiesIn } from "../src/blocks/motorway-first.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";

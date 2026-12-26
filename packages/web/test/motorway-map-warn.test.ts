@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { BlockRead } from "../src/blocks/common.js";
-import { warnedPath } from "../src/blocks/motorway-sections.js";
+import { warnedPath } from "../src/features/motorway/map-geometry.js";
 import { frameOf } from "../src/blocks/state-map.js";
 
 const NOW = "2026-12-01T18:00:00Z";

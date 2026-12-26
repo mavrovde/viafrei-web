@@ -17,7 +17,9 @@ import { lorryCard } from "../src/features/motorway/lorry.js";
 import { messagesCard } from "../src/features/motorway/messages.js";
 import { citiesCard, fetchMotorwayPageFromApi, routeHtml, BAN_DAYS } from "../src/blocks/motorway-page.js";
 import { motorwaySearchHtml } from "../src/blocks/motorway-search.js";
-import { askExamples, banSentences, banStatesOf, lorryBanHtml, roadLengthKm, type AskInput, type BanOutlook } from "../src/blocks/motorway-sections.js";
+import { askExamples, type AskInput } from "../src/features/motorway/ask-examples.js";
+import { banSentences, banStatesOf, lorryBanHtml, type BanOutlook } from "../src/features/motorway/ban.js";
+import { roadLengthKm } from "../src/features/motorway/junctions.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
 
 type Envelope = { data: Record<string, unknown>; meta: BlockRead["meta"] };

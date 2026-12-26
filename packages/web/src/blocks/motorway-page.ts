@@ -60,7 +60,13 @@ import { OVERVIEW_MIN_POPULATION } from "./map-context.js";
 import { choiceJunctionsOf, choiceOf, type ChoiceAsk, type MotorwayChoice } from "../lib/motorway-choice.js";
 import { MOTORWAY_LAYERS } from "../lib/motorway.js";
 import { formJunctionsOf, motorwayFilterHtml, type FormRadius } from "./motorway-filter-form.js";
-import { askHtml, banStatesOf, faqHtml, lorryBanHtml, isPlannedClosure, plannedSituation, roadLengthKm, roadMapHtml, rulesHtml, type PlacedReport, type RoadCounts } from "./motorway-sections.js";
+import { askHtml } from "../features/motorway/ask.js";
+import { banStatesOf, lorryBanHtml } from "../features/motorway/ban.js";
+import { faqHtml } from "../features/motorway/faq.js";
+import { roadLengthKm, type PlacedReport, type RoadCounts } from "../features/motorway/junctions.js";
+import { roadMapHtml } from "../features/motorway/map.js";
+import { isPlannedClosure, plannedSituation } from "../features/motorway/planned.js";
+import { rulesHtml } from "../features/motorway/rules.js";
 
 /** How many days after today the lorry ban's outlook looks ahead (today's `lorryBanOutlook` default, the API's too). */
 export const BAN_DAYS = 7;

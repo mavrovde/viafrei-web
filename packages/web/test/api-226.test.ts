@@ -12,7 +12,7 @@ import type { Around, AroundItem } from "../src/features/motorway/around.js";
 import { greenText, lampedNow, phaseNow, phaseOf, whenText, type Situation } from "../src/blocks/entry.js";
 import { whenOfRow } from "../src/blocks/motorway-first.js";
 import { speedCard } from "../src/features/motorway/speed.js";
-import { plannedSituation } from "../src/blocks/motorway-sections.js";
+import { plannedSituation } from "../src/features/motorway/planned.js";
 import { messagesCard } from "../src/features/motorway/messages.js";
 import { announcementsOf, closuresOf } from "../src/blocks/news-traffic.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
