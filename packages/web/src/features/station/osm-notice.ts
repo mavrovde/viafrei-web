@@ -1,8 +1,8 @@
 /**
  * The ODbL notice of a station whose page exists only because a stop was matched to an underground OpenStreetMap
- * station (today's `presentation/osm-station-notice.ts`): the match's credit line, linked to OpenStreetMap's copyright
- * page, and the ODbL 1.0 § 4.6 offer of the matched list, the Impressum of the page's language linked. One notice per
- * fragment, at its end, marked so a fragment never carries two.
+ * station: the match's credit line, linked to OpenStreetMap's copyright page, and the ODbL 1.0 § 4.6 offer of the matched
+ * list, the Impressum of the page's language linked. One notice per fragment, at its end, marked so a fragment never
+ * carries two.
  *
  * Which station is matched is the API's to say: `odblDatabases` names "OpenStreetMap" (the station page's `data`, a
  * catalogue entry), the family `osm_underground_stations` credited in `meta.attribution`. The line on a German page is
@@ -12,13 +12,13 @@
  * show, so it may not be shown (`osmNoticeOf` says "unshowable").
  */
 import { esc } from "@viafrei/design";
-import type { Attribution, NowMeta } from "../home/germany-now.js";
-import { creditLines, withoutUnowned } from "../shared/credit-lines.js";
-import { pathFor, type Lang } from "../site/pages.js";
-import { stationPath } from "../site/stations.js";
-import { BLOCKS_COPY } from "./copy.js";
-import { showsOriginal } from "../i18n/original.js";
-import { isObj } from "../shared/json.js";
+import { BLOCKS_COPY } from "../../blocks/copy.js";
+import type { Attribution, NowMeta } from "../../home/germany-now.js";
+import { showsOriginal } from "../../i18n/original.js";
+import { creditLines, withoutUnowned } from "../../shared/credit-lines.js";
+import { isObj } from "../../shared/json.js";
+import { type Lang, pathFor } from "../../site/pages.js";
+import { stationPath } from "../../site/stations.js";
 
 /** The match's family, as the API credits it. */
 export const OSM_STATION_FAMILY = "osm_underground_stations";
@@ -55,7 +55,6 @@ export function linkedStationSlugs(lang: Lang, html: string): readonly string[] 
   }
   return out;
 }
-
 
 /** The slugs of the catalogue's entries the OpenStreetMap match alone decided (their `odblDatabases` name it). */
 export function osmDecidedSlugsOf(data: unknown): ReadonlySet<string> {

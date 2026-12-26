@@ -13,7 +13,7 @@ import { createApiCache } from "../src/api/cache.js";
 import { MAP_GZIP_MAX } from "../src/features/map/streets.js";
 import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import { slugCardsFromApi } from "../src/lib/place-api.js";
-import { resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
 import { API_BASE, createApiMock, type ApiMock } from "./api-mock.js";
 
 /** Every `<figure>` of a fragment that draws a map (holds an `<svg`), cut at its own closing tag. */

@@ -1,28 +1,26 @@
 /**
- * #1182 on viafrei-api (row #23 of the move off the digest): the stations nearest the visitor's place on the station
- * index — named by the place (the Gemeinde the point lies in or is nearest, `/v1/location`'s `gemeinde.name`), never by a coordinate — read from
- * `GET /v1/stations?at=&radius_m=` (railway stations within `STATION_NEAR_M`, nearest first). The block's shape is the
- * digest's (`STATION_NEAR_OPEN`, the heading, the lead naming the place, one linked row per station with its distance),
- * its credits the answer's own families, and a station named by the OpenStreetMap match carries its ODbL notice (a
- * station so named without its credit is left out).
+ * #1182: the stations nearest the visitor's place on the station index — named by the place (the Gemeinde the point lies
+ * in or is nearest, `/v1/location`'s `gemeinde.name`), never by a coordinate — read from
+ * `GET /v1/stations?at=&radius_m=` (railway stations within `STATION_NEAR_M`, nearest first). Its credits are the
+ * answer's own families, and a station named by the OpenStreetMap match carries its ODbL notice (a station so named
+ * without its credit is left out).
  */
 import { esc } from "@viafrei/design";
-import type { ApiCache } from "../api/cache.js";
-import { slugOfAgs } from "../lib/place-catalogue.js";
-import type { Lang } from "../site/pages.js";
-import { isStationSlug, stationPath } from "../site/stations.js";
-import { contextOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
-import { creditsOf } from "../shared/credit-lines.js";
-import { BLOCKS_COPY, fill } from "./copy.js";
-import { LOCATION_PATH } from "./charging-page.js";
-import { namesOsm, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
-import { distanceText, placePointOf } from "./place-fuel.js";
-import { STATION_NEAR_M, STATION_NEIGHBOURS } from "../features/station/rules.js";
-import { isObj } from "../shared/json.js";
+import type { ApiCache } from "../../api/cache.js";
+import { LOCATION_PATH } from "../../blocks/charging-page.js";
+import { type BlockRead, contextOf, readBlock, sourcesFoot } from "../../blocks/common.js";
+import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { distanceText, placePointOf } from "../../blocks/place-fuel.js";
+import { slugOfAgs } from "../../lib/place-catalogue.js";
+import { creditsOf } from "../../shared/credit-lines.js";
+import { isObj } from "../../shared/json.js";
+import type { Lang } from "../../site/pages.js";
+import { isStationSlug, stationPath } from "../../site/stations.js";
+import { namesOsm, osmNoticeOf, osmStationNoticeHtml } from "./osm-notice.js";
+import { STATION_NEAR_M, STATION_NEIGHBOURS } from "./rules.js";
 
 /** The block's root, as the digest wrote it and the near script checks it. */
 export const STATION_NEAR_OPEN = '<section class="station-near" id="station-near" aria-labelledby="station-near-t">';
-
 
 /** A key's point (`lat,lon`, 5 decimals): a point as it is, a Gemeinde by its key or its page's slug at its overview's point. */
 async function pointOf(cache: ApiCache, lang: Lang, at: string, timeoutMs: number): Promise<string | null | undefined> {

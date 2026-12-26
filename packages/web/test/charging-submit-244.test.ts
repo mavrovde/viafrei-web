@@ -117,7 +117,7 @@ describe("where the stand-alone script is carried (needsChargingSubmit)", () => 
     const mw = src("components", "MotorwayBody.astro");
     expect(mw).toContain("const evSubmit = needsChargingSubmit({ refresh: false, html, swaps: around !== null });");
     expect(mw).toContain("{evSubmit && <script is:inline set:html={chargingSubmitScript()} />}");
-    expect(src("lib", "station-late.ts")).toContain("evSubmit: needsChargingSubmit({ refresh: refreshes, html, swaps: false }),");
+    expect(src("features", "station", "late.ts")).toContain("evSubmit: needsChargingSubmit({ refresh: refreshes, html, swaps: false }),");
     expect(src("components", "StationScripts.astro")).toContain("{late?.evSubmit && <script is:inline set:html={chargingSubmitScript()} />}");
     const pb = src("components", "PlaceBlock.astro");
     expect(pb).toContain('const evSubmit = needsChargingSubmit({ refresh: refreshes, html: place?.html ?? "", swaps: true });');

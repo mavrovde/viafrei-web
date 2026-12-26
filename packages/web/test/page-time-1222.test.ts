@@ -16,7 +16,7 @@ import { resolveFuelPageFromApi } from "../src/blocks/fuel-page.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { pageTimingOf, readBegins, type PageTiming } from "../src/lib/page-timing.js";
 import { SETTING_SPECS } from "../src/lib/settings.js";
-import { resolveStationPageStreamed } from "../src/lib/station-page.js";
+import { resolveStationPageStreamed } from "../src/features/station/resolve.js";
 import { readStationIndex } from "../src/blocks/station-index.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 

@@ -46,7 +46,7 @@ import { timelineHtml } from "../features/motorway/timeline.js";
 import { LIVE_MAP_READ_MS, STATE_LIVE_MAP_ID, liveMapHtml, readLiveMapWithin, type LiveMapReads } from "./live-map.js";
 import { extentOf, mapCard, stateFrame, stateIndexMapHtml, type IndexLand } from "./state-map.js";
 import { distanceText } from "./place-fuel.js";
-import { AFFECTED_PATH, stationChips, stationTopRows } from "./station-top.js";
+import { AFFECTED_PATH, stationChips, stationTopRows } from "../features/station/top.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { showsOriginal } from "../i18n/original.js";
 import { foreignHtml, foreignNotes, translationOf, type ForeignText } from "../shared/translation.js";

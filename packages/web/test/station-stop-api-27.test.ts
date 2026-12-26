@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
-import { resolveStationStop } from "../src/lib/station-page.js";
+import { resolveStationStop } from "../src/features/station/resolve-stop.js";
 import { API_BASE, createApiMock, problem } from "./api-mock.js";
 
 const NOW = new Date("2026-12-01T18:45:00Z");

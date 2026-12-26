@@ -1,13 +1,8 @@
-/**
- * #1087 parts 2 and 3: the home's and the catalogue's station block (#1199: "Bahnhöfe jetzt: Ausfälle, Verspätungen,
- * …"), read from viafrei-api (`blocks/station-top.ts`). Its parts here: the station search, the block's error state —
- * its heading, the error note, the station search and the link to every station — and the catalogue's splice
- * (`withStationTop`): never a missing block and never a broken page.
- */
+/** The parts of the "stations now" block the shell writes itself: the station search, the error state, and the block put into the catalogue (#1087, #1182). */
 import { esc } from "@viafrei/design";
-import { t } from "../i18n/index.js";
-import { pathFor, type Lang } from "../site/pages.js";
-import { declareHomeSlots } from "./home-kept.js";
+import { t } from "../../i18n/index.js";
+import { declareHomeSlots } from "../../lib/home-kept.js";
+import { type Lang, pathFor } from "../../site/pages.js";
 
 declareHomeSlots(["station-top"]);
 

@@ -19,7 +19,7 @@ import { stationPath } from "../site/stations.js";
 import { contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
+import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "../features/station/osm-notice.js";
 import { readHeldCatalogue } from "./site-search.js";
 import { isObj, nonEmpty } from "../shared/json.js";
 

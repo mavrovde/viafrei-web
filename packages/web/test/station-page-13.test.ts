@@ -19,8 +19,8 @@ import { BOARD_SHOWN, STATION_LIMITS } from "../src/features/station/rules.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
 import { stationDepartures } from "../e2e/api-world-station.js";
 import { SETTING_SPECS } from "../src/lib/settings.js";
-import { stationHeadOf } from "../src/lib/station-head.js";
-import { resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { stationHeadOf } from "../src/features/station/name.js";
+import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, UNRECORDED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 

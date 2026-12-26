@@ -5,7 +5,7 @@ import { type BlockRead, sourcesFoot, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { type Departure, departuresOf } from "../station/departures.js";
 import { departuresTable, modeChipsHtml } from "../station/departures-table.js";
-import { osmStationNoticeHtml } from "../../blocks/osm-station-notice.js";
+import { osmStationNoticeHtml } from "../station/osm-notice.js";
 import { stopAlertsHtml } from "../../blocks/place-alerts.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import type { PlaceMapMark } from "../../blocks/place-map.js";

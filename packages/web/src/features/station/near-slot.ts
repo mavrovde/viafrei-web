@@ -5,7 +5,7 @@
  *
  *  - L2, the approximate place from the IP address (`location/server.ts` `motorwayIpCell`): the local DB-IP Lite
  *    file, in memory; never asked for a crawler, `DNT: 1` or `Sec-GPC: 1`; only the cell goes on, to viafrei-api
- *    (`blocks/station-near.ts`: `/v1/location` and `/v1/stations` at the cell); DB-IP's CC BY 4.0 line stands under the block whenever the lookup ran.
+ *    (`near.ts`: `/v1/location` and `/v1/stations` at the cell); DB-IP's CC BY 4.0 line stands under the block whenever the lookup ran.
  *  - L1 / L3, the browser's position and the remembered choice: what the location island wrote on a click in the
  *    place bar (the ~500 m cell rounded ON THE DEVICE, `location/island.ts`, or a pick), read by the shared near
  *    script (`lib/near-script.ts`), which writes nothing; "Ort vergessen" puts the server's block back.
@@ -16,20 +16,18 @@
  * travels in a POST body, never in a URL, so the access log's request line names no place (`/fragment/station-near`).
  * No consent is asked and none is consulted: nothing here is analytics.
  */
-import type { ApiCache } from "../api/cache.js";
-import { stationNearFromApi, STATION_NEAR_OPEN, type StationNearApi } from "../blocks/station-near.js";
-import { logLine } from "./log.js";
-import { isLang } from "../i18n/index.js";
-import { cellKey } from "../location/ladder.js";
-import { motorwayIpCell } from "../location/server.js";
-import type { GeoIp } from "../location/geoip.js";
-import type { Lang } from "../site/pages.js";
-import { bodyOf } from "./fragment-route.js";
-import { geoipCreditHtml } from "./geoip-credit.js";
-import { nearScript } from "./near-script.js";
-import { emptyAnswer } from "../shared/answers.js";
-
-export { STATION_NEAR_OPEN };
+import type { ApiCache } from "../../api/cache.js";
+import { isLang } from "../../i18n/index.js";
+import { bodyOf } from "../../lib/fragment-route.js";
+import { geoipCreditHtml } from "../../lib/geoip-credit.js";
+import { logLine } from "../../lib/log.js";
+import { nearScript } from "../../lib/near-script.js";
+import type { GeoIp } from "../../location/geoip.js";
+import { cellKey } from "../../location/ladder.js";
+import { motorwayIpCell } from "../../location/server.js";
+import { emptyAnswer } from "../../shared/answers.js";
+import type { Lang } from "../../site/pages.js";
+import { STATION_NEAR_OPEN, type StationNearApi, stationNearFromApi } from "./near.js";
 
 /** The public route the script asks. */
 export const STATION_NEAR_ROUTE = "/fragment/station-near";
@@ -89,7 +87,6 @@ export function withStationNear(indexHtml: string, slotHtml: string): string {
 export function stationNearScript(lang: Lang): string {
   return nearScript({ lang, slot: STATION_NEAR_SLOT, route: STATION_NEAR_ROUTE, shape: STATION_NEAR_OPEN });
 }
-
 
 /** POST `/fragment/station-near`: `{ at, lang }` — the stations nearest a remembered place or a device-rounded cell. */
 export async function stationNearRoute(req: Request, o: StationNearOptions): Promise<Response> {

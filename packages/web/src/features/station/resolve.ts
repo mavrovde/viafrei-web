@@ -7,38 +7,32 @@
  *   - a slug the API does not hold → the 404 page (a station is not a place an address can be guessed into);
  *   - the API not answering → 503, never a redirect that would tell an index the page has moved.
  */
-import type { Lang } from "../site/pages.js";
-import { stationAddress, stationPath } from "../site/stations.js";
-import { stationIndexChoice, stationLiveChoice } from "../features/station/choice.js";
-import type { StationFacts } from "../features/station/facts.js";
-import type { ObjectArea } from "./object-area.js";
-import type { ApiCache } from "../api/cache.js";
-import { placeCardsArea, STATION_CARDS_OPEN } from "../features/place/set.js";
-import { readPlaceCardsBundle, type PlaceCardReads } from "../features/place/reads.js";
-import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
-import { stationNameHtml } from "../features/station/head.js";
-import { renderStationSections } from "../features/station/page.js";
-import { readStationParts } from "../features/station/read.js";
-import { stopViewHtml } from "../features/station/stop-view.js";
-import { STOP_KEY } from "../features/station/stops.js";
-import { STATION_NEARBY, STOP_VIEW } from "../features/station/rules.js";
-import { headerOf, pointOf, sectionsOf, stationFactsOf, stationOsmOf, type StationSections } from "../features/station/sections.js";
-import { stationHeadOf } from "./station-head.js";
-import { boardFilterOf } from "../features/station/board-filter.js";
-import { readStationIndex, renderStationIndex } from "../blocks/station-index.js";
-import { linkedStationSlugs, OSM_STATION_MARKER, withLinkedOsmNotice } from "../blocks/osm-station-notice.js";
-import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
-import { chargingFilterForward } from "./charging-filter.js";
-import { withRefreshHooks } from "./card-hooks.js";
-
-import { readBlock, type BlockRead } from "../blocks/common.js";
-import { LOCATION_PATH, whereaboutsReadOf } from "../blocks/charging-page.js";
-import { metaOf } from "../home/germany-now.js";
-import { keyNotFound } from "../api/pending-operations.js";
-import { noteLocationAsked } from "./page-timing.js";
-import { gemeindeOf } from "../blocks/place-fuel.js";
-import { apiLangFor } from "../api/client.js";
-import { isObj } from "../shared/json.js";
+import type { ApiCache } from "../../api/cache.js";
+import { apiLangFor } from "../../api/client.js";
+import { keyNotFound } from "../../api/pending-operations.js";
+import { chargingFilterOf } from "../../blocks/charging-filter-bar.js";
+import { LOCATION_PATH, whereaboutsReadOf } from "../../blocks/charging-page.js";
+import { type BlockRead, readBlock } from "../../blocks/common.js";
+import { gemeindeOf } from "../../blocks/place-fuel.js";
+import { readStationIndex } from "../../blocks/station-index.js";
+import { metaOf } from "../../home/germany-now.js";
+import { withRefreshHooks } from "../../lib/card-hooks.js";
+import { chargingFilterForward } from "../../lib/charging-filter.js";
+import type { ObjectArea } from "../../lib/object-area.js";
+import { noteLocationAsked } from "../../lib/page-timing.js";
+import { cardsLater, cardsLaterArea } from "../../lib/place-cards-later.js";
+import type { Lang } from "../../site/pages.js";
+import { stationAddress, stationPath } from "../../site/stations.js";
+import { type PlaceCardReads, readPlaceCardsBundle } from "../place/reads.js";
+import { placeCardsArea, STATION_CARDS_OPEN } from "../place/set.js";
+import { boardFilterOf } from "./board-filter.js";
+import { stationLiveChoice } from "./choice.js";
+import type { StationFacts } from "./facts.js";
+import { stationHeadOf, stationNameHtml } from "./name.js";
+import { linkedStationSlugs, OSM_STATION_MARKER, withLinkedOsmNotice } from "./osm-notice.js";
+import { renderStationSections } from "./page.js";
+import { readStationParts } from "./read.js";
+import { headerOf, pointOf, sectionsOf, stationFactsOf, stationOsmOf, type StationSections } from "./sections.js";
 
 type StationPageAnswer =
   | { readonly kind: "unavailable" }
@@ -63,7 +57,7 @@ type StationPageAnswer =
     };
 
 /** The API's answer that it holds no such station: the kind of page, and `gonePath`, this page's address, when the API said so itself (`said`). */
-const noStation = (r: { readonly said?: true; readonly gone?: true }, path: `/${string}`) => ({ kind: r.gone === true ? ("gone" as const) : keyNotFound("getStationPage"), ...(r.said === true ? { gonePath: path } : {}) });
+export const noStation = (r: { readonly said?: true; readonly gone?: true }, path: `/${string}`) => ({ kind: r.gone === true ? ("gone" as const) : keyNotFound("getStationPage"), ...(r.said === true ? { gonePath: path } : {}) });
 
 /** The station page's parts that rest on its cards' reads, written after its head and H1 have left. */
 export type StationCards = Pick<Extract<StationPageAnswer, { kind: "page" }>, "html" | "facts" | "area" | "loading">;
@@ -92,7 +86,7 @@ type StationStreamAnswer =
 /** The OpenStreetMap notice of a linked neighbour could not be shown: the catalogue that tells it was not read. */
 export class StationNoticeUnread extends Error {}
 
-type StationApiPath = {
+export type StationApiPath = {
   readonly cache: ApiCache;
   readonly timeoutMs?: number;
   readonly now?: () => Date;
@@ -111,7 +105,7 @@ type StationApiPath = {
  *     failure (or an answer that names no station) a 503 — never a page that claims what it could not read;
  *   - the register's slug of the answer is another one (a renamed station) → 301 to its page;
  *   - else the page: its cards from `getStationPage`, `listStationDepartures`, `listStationFacilities` and the
- *     reads at its point (`blocks/station-page.ts`), the place cards of its point (`placeCardsArea`). The point is
+ *     reads at its point (`read.ts`), the place cards of its point (`placeCardsArea`). The point is
  *     described once, by the page's own answer (`whereaboutsReadOf`), or by a read of the page's own (`first`) when that
  *     carries no description; the place cards are one read
  *     (`readPlaceCardsBundle`) asked for the point's Gemeinde as soon as that is known, and its `listNearby` card is
@@ -222,76 +216,3 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   const located = await location;
   return { kind: "page", slug: a.slug, path: stationPath(lang, a.slug), variant: [...params.keys()].length > 0, name: stationHeadOf(stationNameHtml(h.name)).name, facts: stationFactsOf(lang, s, located), point: at !== null, cards };
 }
-
-type StationIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };
-
-/**
- * viafrei-web#13: the station catalogue from the API: the person's choice read as the
- * digest's catalogue reads it (`stationIndexChoice`: the cleaned search, a Land's key), the list from
- * GET /v1/catalogue/stations (`blocks/station-index.ts`). A choice is a variant, as the digest's is; no catalogue, or
- * one listing a matched station it does not credit, is the 503.
- */
-export async function resolveStationIndexFromApi(lang: Lang, api: StationApiPath, params: URLSearchParams = new URLSearchParams()): Promise<StationIndexAnswer> {
-  const choice = new URLSearchParams(stationIndexChoice(params));
-  const r = await readStationIndex(api.cache, api.timeoutMs);
-  const html = r === null ? null : renderStationIndex(lang, r, { q: choice.get("q") ?? "", land: choice.get("land") });
-  return html === null ? { kind: "unavailable" } : { kind: "page", html, variant: [...params.keys()].length > 0 };
-}
-
-/** #1043 (c): a stop around a station on its own address — its view, its names and its addresses; never indexed. */
-type StationStopAnswer =
-  | { readonly kind: "unavailable" }
-  | { readonly kind: "missing"; readonly gonePath?: `/${string}` }
-  /** The station is gone (`StationPageAnswer`), or an old stop address of a known one (`OLD_STOP_KEY`) names no stop of its walk: 410, no redirect, no link. */
-  | { readonly kind: "gone"; readonly gonePath?: `/${string}` }
-  | { readonly kind: "redirect"; readonly to: `/${string}` }
-  | { readonly kind: "page"; readonly slug: string; readonly html: string; readonly path: `/${string}`; readonly back: `/${string}`; readonly stop: string; readonly station: string; readonly town: string | null };
-
-/**
- * The stop address the 0.11 site linked: a DELFI quay-level id folded, five parts (`de-08317-33014-1-1`: country,
- * Kreis, stop place, area, quay). Today's views are keyed by the stop place alone (three parts, `familyOf`), so an
- * address of this shape that names no stop of the walk is gone for good (owner: 410, never a redirect).
- */
-export const OLD_STOP_KEY = /^[a-z]{2}-\d{5}-[A-Za-z0-9_.]{1,40}-[A-Za-z0-9_.]{1,20}-[A-Za-z0-9_.]{1,20}$/u;
-
-/** A stop's view address (`/<lang>/station/<slug>/stop/<key>`). */
-export const stationStopPath = (lang: Lang, slug: string, key: string): `/${string}` => `${stationPath(lang, slug)}/stop/${key}`;
-
-/** The stop view: a respelled or renamed station's slug is a 301 to the same stop; a key naming no stop around it is a 404. */
-/**
- * A stop around a station, on viafrei-api (row #27): the station's page read (its name, its point, a respelt or moved
- * slug's address), the stop boards within the walk (`/v1/stop-boards`, every departure of the window up to the
- * `per_stop` ceiling) and the station's own stop place (its board's `stopCode`, left out of the list as on the
- * station's card); the stop is the one whose family the key folds. 404 for a key naming no stop of the walk, 410 for an
- * old five-part address (`OLD_STOP_KEY`) of a known station naming none, and for every stop of a station that is gone.
- * Without the station's own board its stop place is unknown and takes a place among the stops asked, so one of the walk
- * may have fallen off the list: a key found is still the page, a key not found is then the 503, never a 404 or a 410.
- */
-export async function resolveStationStop(lang: Lang, raw: string, key: string, api: StationApiPath): Promise<StationStopAnswer> {
-  const a = stationAddress(raw);
-  if (a.kind === "none" || !STOP_KEY.test(key)) return { kind: "missing" };
-  if (a.kind === "respell") return { kind: "redirect", to: stationStopPath(lang, a.slug, key) };
-  const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
-  const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangFor("/v1/stations/{stationId}/page", lang), essential: true, ...t });
-  if (r.state === "not-found") return noStation(r, stationStopPath(lang, a.slug, key));
-  if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
-  const s = sectionsOf((r.envelope as { data?: unknown }).data);
-  if (s === null) return { kind: "unavailable" };
-  const h = headerOf(s);
-  if (h.slug !== null && h.slug !== a.slug) return { kind: "redirect", to: stationStopPath(lang, h.slug, key) };
-  const p = pointOf(s);
-  if (p === null) return { kind: "missing" };
-  const at = `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
-  const n = STATION_NEARBY;
-  const [stops, board] = await Promise.all([
-    readBlock(api.cache, lang, "/v1/stop-boards", { at, radius_m: n.stopsM, limit: n.stops + 1, per_stop: STOP_VIEW.perStop, duration_min: STOP_VIEW.durationMin, modes: n.modes.join(",") }, t),
-    readBlock(api.cache, lang, "/v1/stations/{stationId}/departures", { stationId: a.slug, limit: 1 }, t),
-  ]);
-  if (stops === null) return { kind: "unavailable" };
-  const st = board !== null && isObj(board.data) && isObj(board.data["station"]) ? board.data["station"]["stopCode"] : null;
-  const view = stopViewHtml(lang, { slug: a.slug, name: h.name, family: typeof st === "string" ? st : null }, stops, key, api.now?.() ?? new Date());
-  if (view === null && board === null) return { kind: "unavailable" };
-  if (view === null) return { kind: OLD_STOP_KEY.test(key) ? "gone" : "missing" };
-  return { kind: "page", slug: a.slug, html: view.html, path: stationStopPath(lang, a.slug, key), back: `${stationPath(lang, a.slug)}#pcard-station-nearby`, stop: view.stop, station: h.name, town: h.city };
-}
-

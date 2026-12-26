@@ -1,13 +1,6 @@
-/**
- * #1042: the station page's live part put into its static page. The static fragment is the page as the source
- * version stands (cached by its ETag); the live part is the minute's — the chips and the four cards. It goes right
- * after the page's head, and its platforms card (the same table with the lift serving each platform now) stands in
- * for the static one, whose jump link is pointed at it. When the live part did not answer inside the deadline, the
- * static page stands whole and one sentence says the live data is not readable right now — never a missing page and
- * never a wait past two seconds.
- */
-import { t } from "../i18n/index.js";
-import type { Lang } from "../site/pages.js";
+/** The live part of a station page while it is not there: its loading state and its error, and a live part put into a page (#1042). */
+import { t } from "../../i18n/index.js";
+import type { Lang } from "../../site/pages.js";
 
 /** The static page's platforms card, whole (`renderStationPage`: a section with no section inside it). */
 const STATIC_PLATFORMS = /<section class="pcard stpage__card" id="station-platforms"[^>]*>[\s\S]*?<\/section>/;

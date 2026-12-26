@@ -10,7 +10,7 @@
   "src/blocks/motorway-measured.ts": { "ids": ["los_nrw", "los_nrw_sites", "los_nrw_lanes", "los_nrw_lane_sites"], "why": "the measured lanes and sites of one operator: the API states counts and no source per count" },
   "src/blocks/motorway-strategies.ts": { "ids": ["autobahn", "routing_bab", "routing_bayern", "routing_dvl_ni", "bast_lcl"], "why": "operators' names of three known guidance sources; any other is named by its credit line" },
   "src/blocks/news-traffic.ts": { "ids": ["autobahn", "roadworks_bast", "ald_14d", "nms_events", "bab_messages"], "why": "which reports are national: until the API states RoadSituation.scope, only these are counted nationally" },
-  "src/blocks/osm-station-notice.ts": { "ids": ["osm_underground_stations"], "why": "the notice of the station match that the share-alike licence of this one database owes" },
+  "src/features/station/osm-notice.ts": { "ids": ["osm_underground_stations"], "why": "the notice of the station match that the share-alike licence of this one database owes" },
   "src/blocks/place-cards.ts": { "ids": ["autobahn", "dwd_road", "uba_umweltzonen"], "why": "the first lamps' source, the road-weather lines of the lamp's reason, and the national zones, named by their city" },
   "src/blocks/place-fuel.ts": { "ids": ["tankerkoenig", "osm"], "why": "legal duty of the price source, and the map licence's offer beside the brand names" },
   "src/blocks/place-lorry.ts": { "ids": ["lorry_hh_langlkw"], "why": "one field-trial network has a condition of its own, until the API states LorryNetwork.condition" },

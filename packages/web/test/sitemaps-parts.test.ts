@@ -14,7 +14,7 @@ import { clearSitemapApiCache } from "../src/lib/sitemap-api.js";
 import { SITEMAP_PART_MAX_BYTES, SITEMAP_PART_MAX_URLS, SITEMAP_PARTS_STORE_BYTES, clearSitemapParts, forgetPartsCacheForTest, partCountOf, partEntriesOf, partFileOf, partPathOf, sitemapPart, sitemapPartedIndex, sitemapPartsCache, warmParted } from "../src/lib/sitemap-parts.js";
 import { ALL_SITEMAPS, SITEMAP_LANGS, SITEMAP_PART_KINDS, partSitemap, partedSitemap, type SitemapPartKind } from "../src/site/sitemaps.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
-import { stationStopPath } from "../src/lib/station-page.js";
+import { stationStopPath } from "../src/features/station/resolve-stop.js";
 import { SLUG_MAX } from "../src/site/slug.js";
 import { robotsBody } from "../src/pages/robots.txt.js";
 import { GET as chargingRoute } from "../src/pages/sitemap-charging-[file].xml.js";

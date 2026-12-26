@@ -1,7 +1,7 @@
 ---
 /**
  * `/<lang>/station` — the station catalogue (#1041), every language. #1182: the search, then the stations nearest the
- * visitor (`lib/station-near.ts`, the data steward's ruling of 2026-11-08, point 2: the IP rung here, the remembered
+ * visitor (`features/station/near-slot.ts`, the data steward's ruling of 2026-11-08, point 2: the IP rung here, the remembered
  * choice in the page's script), then the stations most delayed now (`/v1/affected-stations`, under the panel
  * deadline; left out when it did not arrive), then the catalogue by Land. Both blocks are asked for the bare
  * catalogue only.
@@ -11,11 +11,11 @@ import { isLang } from "../../i18n/index.js";
 import { readEnv } from "../../lib/env.js";
 import { withinBudget } from "../../lib/page-budget.js";
 import { unavailableAnswer } from "../../lib/degraded.js";
-import { resolveStationIndexFromApi } from "../../lib/station-page.js";
+import { resolveStationIndexFromApi } from "../../features/station/resolve-index.js";
 import { siteApiCache } from "../../home/from-api.js";
-import { withStationTop } from "../../lib/station-top.js";
-import { fetchStationTopFromApi } from "../../blocks/station-top.js";
-import { stationNearIp, stationNearSlotHtml, withStationNear } from "../../lib/station-near.js";
+import { withStationTop } from "../../features/station/top-search.js";
+import { fetchStationTopFromApi } from "../../features/station/top.js";
+import { stationNearIp, stationNearSlotHtml, withStationNear } from "../../features/station/near-slot.js";
 import { PANEL_DEADLINE_MS } from "../../lib/fill.js";
 
 const lang = Astro.params["lang"] ?? "";

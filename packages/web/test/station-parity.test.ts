@@ -21,7 +21,7 @@ import { sourcesCard } from "../src/features/station/sources.js";
 import { STATION_AROUND_ROWS, STATION_CHARGING_CIRCLE, STATION_NEARBY, STATION_PARKING_CHARGING_M } from "../src/features/station/rules.js";
 import { sectionsOf } from "../src/features/station/sections.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
-import { resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
 import { departuresOf } from "../src/features/station/departures.js";
 import { chipsHtml } from "../src/features/station/chips.js";
 import { railLinesHtml, reasonHref, reasonText, STATION_FIRST_DEPARTURES } from "../src/features/station/first.js";

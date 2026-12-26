@@ -1,4 +1,4 @@
-/** The head of a station's fragment: its name line, the register's kicker, address and identifiers, and the page's jump list. */
+/** The head of a station's fragment: the register's kicker, address and identifiers, and the page's jump list. */
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import type { Lang } from "../../site/pages.js";
@@ -35,9 +35,4 @@ function jumpNavHtml(lang: Lang, cards: Readonly<Record<string, string>>): strin
   const present = Object.keys(titles).filter((id) => (cards[id] ?? "") !== "");
   const item = (id: string): string => `<li><a href="#${targets[id] ?? ""}">${esc(titles[id] ?? "")}</a></li>`;
   return `<nav class="stpage__jump" aria-label="${esc(c.page.jump)}"><ul>${present.map(item).join("")}</ul></nav>`;
-}
-
-/** The fragment's name line, which the layout reads the page's name off (`stationHeadOf`). */
-export function stationNameHtml(name: string): string {
-  return `<p class="stpage__name" translate="no">${esc(name)}</p>`;
 }

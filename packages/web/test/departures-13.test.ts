@@ -1,5 +1,5 @@
 /**
- * A departure's travel mode and its reading from the API's answer (`src/blocks/departures.ts`, viafrei-web#13): the
+ * A departure's travel mode and its reading from the API's answer (`src/features/station/travel-mode.ts`, viafrei-web#13): the
  * route type first, the line and the category where the type says no more; a rail replacement bus before all.
  */
 import { describe, expect, it } from "vitest";

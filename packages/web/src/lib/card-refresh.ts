@@ -20,7 +20,7 @@ import { stationLiveChoice } from "../features/station/choice.js";
 import { CHARGING_FILTER_PAIR_SOURCE, EVF_SUBMIT_JS, chargingFilterTail } from "./charging-filter.js";
 import { articleOf, cardAnchorOf, placeRefreshSeconds, STATION_REFRESH_SECONDS, type CardOrigin } from "./card-hooks.js";
 import { slugCardsFromApi } from "./place-api.js";
-import { resolveStationPageFromApi } from "./station-page.js";
+import { resolveStationPageFromApi } from "../features/station/resolve.js";
 import { askAgain, RETRY_WAITS_MS } from "./fragment-retry.js";
 import { SETTINGS } from "./settings.js";
 

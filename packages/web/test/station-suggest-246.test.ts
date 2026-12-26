@@ -1,7 +1,7 @@
 /**
  * 2.4.6 review: the station search as the shell writes it and the route that answers its suggestions.
  *
- * 1. The home block's error state carries the station search (`lib/station-top.ts`), which the shell must write itself
+ * 1. The home block's error state carries the station search (`features/station/top-search.ts`), which the shell must write itself
  *    because the digest did not answer — so it is a second copy of the digest's `stationSearchForm`. The shell imports
  *    no digest module at run time; this test holds the two equal, byte for byte, in every language.
  * 2. `POST /fragment/station-suggest` (`stationSuggestRoute`): POST only, a known language and a string `q`, the site
@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { stationSuggestRoute } from "../src/lib/fragment-route.js";
-import { stationTopError } from "../src/lib/station-top.js";
+import { stationTopError } from "../src/features/station/top-search.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";

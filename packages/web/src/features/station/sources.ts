@@ -2,7 +2,7 @@
 import { esc } from "@viafrei/design";
 import { type BlockRead, contextOf, mustShow } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { OSM_STATION_FAMILY, osmStationNoticeHtml } from "../../blocks/osm-station-notice.js";
+import { OSM_STATION_FAMILY, osmStationNoticeHtml } from "./osm-notice.js";
 import type { Attribution } from "../../home/germany-now.js";
 import { berlinDayOf, calendarDay } from "../../lib/dates.js";
 import { creditsOf } from "../../shared/credit-lines.js";

@@ -12,7 +12,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { stopAlertsHtml } from "../src/blocks/place-alerts.js";
 import { fetchTilesFromApi } from "../src/home/from-api.js";
 import { resolveStatePageFromApi } from "../src/lib/state-page.js";
-import { resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
 import { OPUS_MT_CREDIT } from "../src/shared/translation.js";
 import type { Lang } from "../src/site/pages.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";

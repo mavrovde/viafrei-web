@@ -194,7 +194,7 @@ async function renderCards(cache: ApiCache, a: CardsLaterAsk, o: RenderOptions, 
   const own = a.own === undefined ? {} : a.kind === "charging" ? { ownCharging: { slug: a.own } } : a.kind === "station" ? { ownStation: a.own } : {};
   const station = a.kind === "station" ? { open: STATION_CARDS_OPEN, chargingFilter: chargingFilterOf(new URLSearchParams(a.ev ?? "")) } : {};
   const area = await placeCardsArea(cache, a.lang, a.at, a.label, { timeoutMs: o.timeoutMs, endsAt, place, ...own, ...station, reads, ...(o.now === undefined ? {} : { now: o.now() }) });
-  // a station's area refreshes card by card in place, as on its page (`lib/station-page.ts`)
+  // a station's area refreshes card by card in place, as on its page (`features/station/resolve.ts`)
   return area.kind === "ok" && a.kind === "station" && a.own !== undefined ? { kind: "ok", html: withRefreshHooks(a.lang, area.html, { station: a.own, area: true }) } : area;
 }
 

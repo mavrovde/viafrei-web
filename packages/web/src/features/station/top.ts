@@ -1,30 +1,29 @@
 /**
- * The home's "stations now" block from viafrei-api (viafrei-web#13), the main app's `renderStationTop` in the site:
- * the stations with the most cancelled and late departures, service alerts and lifts out of service now, each chip
- * naming what it counts ("label: number", so no language needs a plural); the station search; the link to every
- * station with their count; the sources.
+ * The home's "stations now" block (viafrei-web#13): the stations with the most cancelled and late departures, service
+ * alerts and lifts out of service now, each chip naming what it counts ("label: number", so no language needs a plural);
+ * the station search; the link to every station with their count; the sources.
  *
  * It reads GET /v1/affected-stations with its row fields `slug` and `displayName`, and the count from
- * GET /v1/catalogue/stations. Each outcome says itself: no answer is the
- * block's error state (the site's own, `stationTopError`); a row without a slug is named but not linked; without the catalogue the link carries no count.
- * Whether the real-time departures are live is read off the answer's stand (its freshest delivering feed, `meta.freshness`), not off its rows, as the main
- * app reads its newest real-time check: a quiet hour with live feeds counts nothing and is still live.
+ * GET /v1/catalogue/stations. Each outcome says itself: no answer is the block's error state (`stationTopError`); a row
+ * without a slug is named but not linked; without the catalogue the link carries no count. Whether the real-time
+ * departures are live is read off the answer's stand (its freshest delivering feed, `meta.freshness`), not off its
+ * rows: a quiet hour with live feeds counts nothing and is still live.
  */
-import { restRow, rowsFold } from "../lib/card-rows.js";
 import { esc } from "@viafrei/design";
-import type { ApiCache, CachedReadOptions } from "../api/cache.js";
-import { numberFormat } from "../lib/intl-formats.js";
-import { TAGS } from "../lib/dates.js";
-import { pathFor, type Lang } from "../site/pages.js";
-import { stationPath } from "../site/stations.js";
-import { t } from "../i18n/index.js";
-import { searchForm, stationTopError } from "../lib/station-top.js";
-import { BLOCKS_COPY, fill } from "./copy.js";
-import { atOf, berlinWhen, contextOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
-import { creditsOf } from "../shared/credit-lines.js";
-import { standOf as answerStand } from "../home/germany-now.js";
-import type { BlockHtml } from "./motorway-top.js";
-import { isObj, nonBlank } from "../shared/json.js";
+import type { ApiCache, CachedReadOptions } from "../../api/cache.js";
+import { atOf, berlinWhen, type BlockRead, contextOf, readBlock, sourcesFoot } from "../../blocks/common.js";
+import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import type { BlockHtml } from "../../blocks/motorway-top.js";
+import { standOf as answerStand } from "../../home/germany-now.js";
+import { t } from "../../i18n/index.js";
+import { restRow, rowsFold } from "../../lib/card-rows.js";
+import { TAGS } from "../../lib/dates.js";
+import { numberFormat } from "../../lib/intl-formats.js";
+import { searchForm, stationTopError } from "./top-search.js";
+import { creditsOf } from "../../shared/credit-lines.js";
+import { isObj, nonBlank } from "../../shared/json.js";
+import { type Lang, pathFor } from "../../site/pages.js";
+import { stationPath } from "../../site/stations.js";
 
 export const STATION_TOP_DESK = 10;
 export const AFFECTED_PATH = "/v1/affected-stations" as const;

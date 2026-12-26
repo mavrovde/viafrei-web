@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { stationFactsOf } from "../src/features/station/facts.js";
-import { stationLiveError, withStationLive } from "../src/lib/station-live.js";
+import { stationLiveError, withStationLive } from "../src/features/station/live-part.js";
 import { cardEtagOf, cardRefreshAsk, cardRefreshRoute, STATION_CARD_PUBLIC, validatorOf } from "../src/lib/card-refresh.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock } from "./api-mock.js";

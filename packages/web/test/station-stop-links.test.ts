@@ -10,7 +10,8 @@ import { describe, expect, it } from "vitest";
 import { all } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { familyOf, STOP_KEY } from "../src/features/station/stops.js";
-import { resolveStationPageFromApi, resolveStationStop } from "../src/lib/station-page.js";
+import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
+import { resolveStationStop } from "../src/features/station/resolve-stop.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, UNRECORDED, createApiMock, snapshotOf, type MockReply } from "./api-mock.js";
 

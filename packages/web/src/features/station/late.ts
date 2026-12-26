@@ -1,16 +1,17 @@
 /**
  * What a station page writes once its card reads answered (`resolveStationPageStreamed`'s `cards`), after its head and
  * H1 have left: the first block for under the H1, the fragment, the place cards, and which of the page's scripts the
- * cards need. The same rules the layout applied to the whole page before it streamed (#1042, #1081, #1084, 2.4.4, 2.4.6).
+ * cards need.
  */
-import type { StationCards } from "./station-page.js";
-import type { ObjectArea } from "./object-area.js";
-import { stationHeadOf, withParkingJump } from "./station-head.js";
-import { liftPlaceFirst } from "./place-head.js";
-import { carriesRefresh } from "./card-refresh.js";
-import { carriesDeparturesFold } from "./card-more.js";
-import { needsChargingSubmit } from "./charging-filter.js";
-import { iconSprite } from "./motorway-icons.js";
+import { jumpItem, raw } from "@viafrei/design";
+import { carriesDeparturesFold } from "../../lib/card-more.js";
+import { carriesRefresh } from "../../lib/card-refresh.js";
+import { needsChargingSubmit } from "../../lib/charging-filter.js";
+import { iconSprite } from "../../lib/motorway-icons.js";
+import type { ObjectArea } from "../../lib/object-area.js";
+import { liftPlaceFirst } from "../../lib/place-head.js";
+import { stationHeadOf } from "./name.js";
+import type { StationCards } from "./resolve.js";
 
 export type StationLate = {
   readonly first: string | null;
@@ -44,4 +45,15 @@ export function stationLateOf(c: StationCards): StationLate {
     hasAges: html.includes('class="fresh__age"') || (area.kind === "ok" && area.html.includes('class="fresh__age"')),
     sprite: iconSprite(html + (area.kind === "ok" ? area.html : "")),
   };
+}
+
+/**
+ * #1175: the block's link to the parking card, which stands in the place cards' fragment and not in the block's: only
+ * when that fragment holds one, under its own title.
+ */
+export function withParkingJump(first: string | null, area: string | null): string | null {
+  if (first === null || area === null) return first;
+  const title = /id="pcard-parking-t"[^>]*>(?:<span[^>]*>[^<]*<\/span>)?\s*([^<]+)</u.exec(area)?.[1]?.trim();
+  if (title === undefined || title === "") return first;
+  return first.replace("</ul></nav>", () => `${jumpItem({ target: "pcard-parking", label: raw(title), count: null })}</ul></nav>`);
 }

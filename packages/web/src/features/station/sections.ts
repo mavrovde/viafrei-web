@@ -2,7 +2,7 @@
 import { LAND_KEYS, landNameOf } from "@viafrei/design";
 import { whereaboutsOf } from "../../blocks/charging-page.js";
 import type { BlockRead } from "../../blocks/common.js";
-import { namesOsm, osmNoticeOf } from "../../blocks/osm-station-notice.js";
+import { namesOsm, osmNoticeOf } from "./osm-notice.js";
 import type { Attribution } from "../../home/germany-now.js";
 import { arr, int, isObj, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";

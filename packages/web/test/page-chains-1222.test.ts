@@ -17,7 +17,7 @@ import { withAgentClass, type AgentClass } from "../src/lib/agent-class.js";
 import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { pageTimingOf } from "../src/lib/page-timing.js";
-import { resolveStationPageStreamed } from "../src/lib/station-page.js";
+import { resolveStationPageStreamed } from "../src/features/station/resolve.js";
 import { stationMeta } from "../src/site/meta.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, snapshotOf, SPEC, type ApiMock, type MockReply } from "./api-mock.js";

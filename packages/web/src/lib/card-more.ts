@@ -11,7 +11,7 @@
  * answers the page is written from (`fetchMotorwayPageFromApi`, the site's API cache) and answers that card's next rows
  * and the next fold, or the end line; 409 when the list's length changed since the page was written (the script reloads
  * the page). Row #14, a place card's pages: the API-rendered place cards carry the main app's first rows and no fold.
- * 2026-12-15, a station board's window past its read: `?card=board` (`blocks/station-board-more.ts`), one read per open.
+ * 2026-12-15, a station board's window past its read: `?card=board` (`features/station/board-more.ts`), one read per open.
  * Any other card is no request (400).
  */
 import { esc } from "@viafrei/design";
@@ -261,7 +261,7 @@ export async function cardMoreRoute(request: Request, o: CardMoreOptions): Promi
     const step = await motorwayStep(mw, o);
     return step.status === 200 ? new Response(step.html, { status: 200, headers: CARD_MORE_HEADERS }) : refuse(step.status);
   }
-  // 2026-12-15: a station board's rows past its read (`blocks/station-board-more.ts`): one read per open
+  // 2026-12-15: a station board's rows past its read (`features/station/board-more.ts`): one read per open
   const board = boardMoreAskOf(params);
   if (board !== null) {
     const html = await boardStep(board, o);
