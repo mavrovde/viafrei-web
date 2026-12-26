@@ -4,55 +4,78 @@ import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
-import { isObj, nonBlank, objs } from "../../shared/json.js";
+import { isObj, nonBlank, num, objOf, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
-import { mapOf, numOr, strOr } from "./along-parts.js";
+import { mapOf, type Row } from "./along-parts.js";
 
 /** The events each direction of an exit lists (today's `EXIT_WAYS_LIST_MAX`); the rest link to "reported now". */
 const EXIT_WAYS_LIST_MAX = 3;
 
-/** Where a situation lies from the junction: "2 km after", "500 m before", or at it. */
-function aheadText(lang: Lang, aheadM: number, distanceM: number): string {
-  const c = BLOCKS_COPY[lang].mw.exitWays;
-  if (Math.abs(aheadM) < 1) return c.atJunction;
-  return fill(aheadM > 0 ? c.after : c.before, { d: distanceText(lang, distanceM) });
-}
+type ExitEvent = { readonly kind: string; readonly title: string | null; /** Signed metres ahead of the junction, and how far off it is. */ readonly aheadM: number; readonly distanceM: number };
+type ExitStop = { readonly kind: "charging" | "parking" | "service"; readonly name: string | null; readonly aheadM: number; readonly at: unknown };
+type ExitWay = {
+  readonly sense: "pos" | "neg";
+  readonly towards: string | null;
+  readonly events: readonly ExitEvent[];
+  /** How many events are not listed. */
+  readonly more: number;
+  readonly stop: ExitStop | null;
+};
+type ExitWays = {
+  /** Whether the operator's lists were read: only then may a direction say that nothing is on it. */
+  readonly read: boolean;
+  readonly aroundM: number;
+  readonly stopWithinM: number;
+  readonly ways: readonly ExitWay[];
+};
 
-function stopHtml(lang: Lang, next: Record<string, unknown> | null, withinM: number): string {
-  const c = BLOCKS_COPY[lang].mw.exitWays;
-  if (next === null) return `<p class="exitways__next">${esc(fill(c.noStop, { d: distanceText(lang, withinM) }))}</p>`;
-  const kind = next["kind"] === "charging" ? c.charging : next["kind"] === "parking" ? c.parking : c.service;
-  const name = nonBlank(next["name"]);
-  const ahead = numOr(next["aheadM"], 0);
-  const where = ahead < 1 ? esc(c.atJunction) : esc(distanceText(lang, ahead));
-  return `<p class="exitways__next"><strong>${esc(c.nextStop)}</strong>: ${esc(kind)}${name === null ? "" : ` · ${nameHtml(name)}`} · ${where}${mapOf(lang, next["at"])}</p>`;
-}
-
-function wayHtml(lang: Lang, w: Record<string, unknown>, live: string, aroundM: number, withinM: number): string {
-  const c = BLOCKS_COPY[lang].mw.exitWays;
-  const words = BLOCKS_COPY[lang].mw.messages.kinds;
-  const kinds = words as Readonly<Record<string, string>>;
-  const sense = w["direction"] === "neg" ? "neg" : "pos";
-  const to = isObj(w["towards"]) ? nonBlank(w["towards"]["name"]) : null;
-  const head = to === null ? esc(sense === "pos" ? "→" : "←") : fillHtml(c.towards, { to: nameHtml(to) });
-  const id = `exit-ways-${sense}`;
+function wayOf(w: Row): ExitWay {
   const all = objs(w["situations"]);
-  const listed = all.slice(0, EXIT_WAYS_LIST_MAX);
-  const rest = all.length - listed.length;
-  const events =
-    live === "unread"
-      ? ""
-      : listed.length === 0
-        ? `<p class="exitways__none">${esc(fill(c.nothing, { d: distanceText(lang, aroundM) }))}</p>`
-        : `<ul class="exitways__list">${listed
-            .map((s) => {
-              const kind = strOr(s["kind"], "warning");
-              const title = nonBlank(s["title"]);
-              const line = `<strong>${esc(kinds[kind] ?? words.other)}</strong>${title === null ? "" : ` · ${esc(title)}`}`;
-              return `<li class="exitways__item exitways__item--${esc(kind)}">${line}<br><span class="exitways__pos">${esc(aheadText(lang, numOr(s["aheadM"], 0), numOr(s["distanceM"], 0)))}</span></li>`;
-            })
-            .join("")}${rest > 0 ? `<li class="exitways__more"><a class="mw-in" href="#motorway-now-t">+${String(rest)}</a></li>` : ""}</ul>`;
-  return `<div class="exitways__way exitways__way--${sense}" role="group" aria-labelledby="${id}"><h3 class="exitways__to" id="${id}">${head}</h3>${events}${stopHtml(lang, isObj(w["next"]) ? w["next"] : null, withinM)}</div>`;
+  const next = objOf(w["next"]);
+  return {
+    sense: w["direction"] === "neg" ? "neg" : "pos",
+    towards: nonBlank(objOf(w["towards"])?.["name"]),
+    events: all.slice(0, EXIT_WAYS_LIST_MAX).map((s) => ({ kind: nonBlank(s["kind"]) ?? "warning", title: nonBlank(s["title"]), aheadM: num(s["aheadM"]) ?? 0, distanceM: num(s["distanceM"]) ?? 0 })),
+    more: Math.max(0, all.length - EXIT_WAYS_LIST_MAX),
+    stop: next === null ? null : { kind: next["kind"] === "charging" || next["kind"] === "parking" ? next["kind"] : "service", name: nonBlank(next["name"]), aheadM: num(next["aheadM"]) ?? 0, at: next["at"] },
+  };
+}
+/** The exit's answer; null where it names no direction. */
+export function exitWaysOf(data: unknown): ExitWays | null {
+  const ways = isObj(data) ? objs(data["ways"]).map(wayOf) : [];
+  if (!isObj(data) || ways.length === 0) return null;
+  return { read: (nonBlank(data["live"]) ?? "unread") !== "unread", aroundM: num(data["aroundM"]) ?? 0, stopWithinM: num(data["nextWithinM"]) ?? 0, ways };
+}
+
+/** Where an event lies from the junction: "2 km after", "500 m before", or at it. */
+function aheadText(lang: Lang, e: ExitEvent): string {
+  const c = BLOCKS_COPY[lang].mw.exitWays;
+  if (Math.abs(e.aheadM) < 1) return c.atJunction;
+  return fill(e.aheadM > 0 ? c.after : c.before, { d: distanceText(lang, e.distanceM) });
+}
+function eventHtml(lang: Lang, e: ExitEvent): string {
+  const words = BLOCKS_COPY[lang].mw.messages.kinds;
+  const line = `<strong>${esc((words as Readonly<Record<string, string>>)[e.kind] ?? words.other)}</strong>${e.title === null ? "" : ` · ${esc(e.title)}`}`;
+  return `<li class="exitways__item exitways__item--${esc(e.kind)}">${line}<br><span class="exitways__pos">${esc(aheadText(lang, e))}</span></li>`;
+}
+function eventsHtml(lang: Lang, w: ExitWay, aroundM: number): string {
+  if (w.events.length === 0) return `<p class="exitways__none">${esc(fill(BLOCKS_COPY[lang].mw.exitWays.nothing, { d: distanceText(lang, aroundM) }))}</p>`;
+  const more = w.more === 0 ? "" : `<li class="exitways__more"><a class="mw-in" href="#motorway-now-t">+${String(w.more)}</a></li>`;
+  return `<ul class="exitways__list">${w.events.map((e) => eventHtml(lang, e)).join("")}${more}</ul>`;
+}
+
+/** The next stop ahead, or that none lies within the answer's reach. */
+function stopHtml(lang: Lang, s: ExitStop | null, withinM: number): string {
+  const c = BLOCKS_COPY[lang].mw.exitWays;
+  if (s === null) return `<p class="exitways__next">${esc(fill(c.noStop, { d: distanceText(lang, withinM) }))}</p>`;
+  const where = s.aheadM < 1 ? c.atJunction : distanceText(lang, s.aheadM);
+  return `<p class="exitways__next"><strong>${esc(c.nextStop)}</strong>: ${esc(c[s.kind])}${s.name === null ? "" : ` · ${nameHtml(s.name)}`} · ${esc(where)}${mapOf(lang, s.at)}</p>`;
+}
+
+function wayHtml(lang: Lang, w: ExitWay, v: ExitWays): string {
+  const head = w.towards === null ? esc(w.sense === "pos" ? "→" : "←") : fillHtml(BLOCKS_COPY[lang].mw.exitWays.towards, { to: nameHtml(w.towards) });
+  const id = `exit-ways-${w.sense}`;
+  return `<div class="exitways__way exitways__way--${w.sense}" role="group" aria-labelledby="${id}"><h3 class="exitways__to" id="${id}">${head}</h3>${v.read ? eventsHtml(lang, w, v.aroundM) : ""}${stopHtml(lang, w.stop, v.stopWithinM)}</div>`;
 }
 
 /**
@@ -61,17 +84,11 @@ function wayHtml(lang: Lang, w: Record<string, unknown>, live: string, aroundM: 
  * traffic cannot be read" when the operator's lists were not read. Nothing when the read failed.
  */
 export function exitWaysHtml(lang: Lang, r: BlockRead | null): string {
-  if (r === null || !isObj(r.data)) return "";
-  const d = r.data;
+  const v = exitWaysOf(r?.data);
+  if (v === null) return "";
   const c = BLOCKS_COPY[lang].mw.exitWays;
-  const ways = objs(d["ways"]);
-  if (ways.length === 0) return "";
-  const live = strOr(d["live"], "unread");
-  const aroundM = numOr(d["aroundM"], 0);
-  const withinM = numOr(d["nextWithinM"], 0);
-  const unread = live === "unread" ? `<p class="exitways__unread">${esc(c.unread)}</p>` : "";
   return (
-    `<section id="exit-ways" aria-labelledby="exit-ways-h"><h2 class="exitways__h" id="exit-ways-h">${esc(fill(c.head, { d: distanceText(lang, aroundM) }))}</h2>${unread}` +
-    `<div class="exitways__cols">${ways.map((w) => wayHtml(lang, w, live, aroundM, withinM)).join("")}</div></section>`
+    `<section id="exit-ways" aria-labelledby="exit-ways-h"><h2 class="exitways__h" id="exit-ways-h">${esc(fill(c.head, { d: distanceText(lang, v.aroundM) }))}</h2>${v.read ? "" : `<p class="exitways__unread">${esc(c.unread)}</p>`}` +
+    `<div class="exitways__cols">${v.ways.map((w) => wayHtml(lang, w, v)).join("")}</div></section>`
   );
 }

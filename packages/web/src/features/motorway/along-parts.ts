@@ -5,9 +5,13 @@ import { type Situation, whereHtml } from "../../blocks/entry.js";
 import { junctionNameHtml } from "../../blocks/junction-name.js";
 import { mapPart } from "../../blocks/map-app.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";
+import { pointOf } from "../../blocks/osm-near.js";
 import { nameHtml } from "../../shared/html.js";
 import { isObj, nonBlank, num } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
+
+/** A row or a part of the answer, whose fields nobody vouches for. */
+export type Row = Readonly<Record<string, unknown>>;
 
 /** A row's text or number, or the word the card says where the answer leaves it out. */
 export const strOr = (v: unknown, fallback: string): string => nonBlank(v) ?? fallback;
@@ -22,13 +26,6 @@ export const junctionOf = (v: unknown): AlongJunction | null => {
   const id = nonBlank(v["id"]);
   const name = nonBlank(v["name"]);
   return id === null || name === null ? null : { id, name, number: nonBlank(v["number"]), state: nonBlank(v["state"]) };
-};
-
-const pointOf = (v: unknown): { readonly lat: number; readonly lon: number } | null => {
-  if (!isObj(v)) return null;
-  const lat = num(v["lat"]);
-  const lon = num(v["lon"]);
-  return lat === null || lon === null ? null : { lat, lon };
 };
 
 export const mapOf = (lang: Lang, v: unknown): string => {
@@ -67,15 +64,15 @@ export function placedWhere(lang: Lang, a: AlongJunction, b: AlongJunction | nul
 }
 
 /** The part of the answer, or null when the answer has none (not asked, or no answer at all). */
-export function partOf(r: BlockRead | null, key: string): Record<string, unknown> | null {
+export function partOf(r: BlockRead | null, key: string): Row | null {
   if (r === null || !isObj(r.data)) return null;
   const p = r.data[key];
   return isObj(p) ? p : null;
 }
 
-export const failed = (p: Record<string, unknown>): boolean => p["outcome"] === "unavailable" || p["outcome"] === "timeout";
+export const failed = (p: Row): boolean => p["outcome"] === "unavailable" || p["outcome"] === "timeout";
 
-export const withheld = (p: Record<string, unknown>): boolean => p["outcome"] === "withheld";
+export const withheld = (p: Row): boolean => p["outcome"] === "withheld";
 
-export const familiesOf = (rows: readonly Record<string, unknown>[], keys: readonly string[] = ["sourceFamily"]): Set<string> =>
+export const familiesOf = (rows: readonly Row[], keys: readonly string[] = ["sourceFamily"]): Set<string> =>
   new Set(rows.flatMap((x) => keys.flatMap((k) => (Array.isArray(x[k]) ? (x[k] as unknown[]) : [x[k]]))).filter((f): f is string => typeof f === "string"));
