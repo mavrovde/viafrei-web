@@ -6,6 +6,7 @@ import { saLayerOf } from "../src/features/live-map/delays.js";
 import { inListOrder, strokeShare } from "../src/features/live-map/figure.js";
 import { liveFrameOf, pathInFrame } from "../src/features/live-map/frame.js";
 import { stationsOf } from "../src/features/live-map/geometry.js";
+import { isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "../src/features/live-map/guards.js";
 import { LAYER_KEYS, layersOf } from "../src/features/live-map/layers.js";
 import { pathsOf } from "../src/features/live-map/lines.js";
 import { overlayPayload, type OverlayReads } from "../src/features/live-map/overlay.js";
@@ -120,5 +121,23 @@ describe("the stations", () => {
     expect(layer([row], true)).toContain('"stations":[["a","late","A"]]');
     expect(layer([], false)).toBe('{"license":"CC BY-SA 4.0","stations":[],"credits":""}');
     for (const none of [layer([row], false), layer([row, { ...row, state: "early" }], true), layer([row], true, "CC BY 4.0")]) expect(none).toBeNull();
+  });
+});
+
+describe("what the script writes into the page is checked before it is sent", () => {
+  const credits = Object.fromEntries(LAYER_KEYS.map((k) => [k, "<p>c</p>"]));
+  const overlay = (more: object): boolean => isOverlay(JSON.stringify({ at: null, roads: [["A1", "jam", 1, "A1"]], hours: [], kreise: [], credits, warnAt: null, ...more }));
+  const BAD = ["<script>x</script>", '<p onclick="x">', '<a href="http://x.example">', '<a href="javascript:x">', "<iframe>"];
+
+  it("an overlay whose credits carry markup that runs is refused, in every combination", () => {
+    expect(overlay({})).toBe(true);
+    for (const bad of BAD) for (const k of LAYER_KEYS) expect(overlay({ credits: { ...credits, [k]: bad } }), `${k} ${bad}`).toBe(false);
+  });
+
+  it("so are the delay layer, a geometry layer and the home's figure", () => {
+    const sa = (html: string): boolean => isSaLayer(JSON.stringify({ license: "CC BY-SA 4.0", stations: [], credits: html }));
+    const geo = (html: string): boolean => isGeoLayer("rail", `<g class="lmap__rail">${html}</g>`);
+    const home = (html: string): boolean => isHomeFigure(`<figure class="motorway__map motorway-overview lmap" id="lmap-home">${html}</figure>`);
+    for (const check of [sa, geo, home]) expect([check(""), ...BAD.map(check)]).toEqual([true, ...BAD.map(() => false)]);
   });
 });
