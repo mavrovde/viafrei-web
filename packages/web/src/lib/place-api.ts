@@ -60,7 +60,8 @@ export type PlaceApiOptions = {
 
 type PlaceApiAnswer =
   | { readonly kind: "place"; readonly place: PlaceFragment }
-  | { readonly kind: "missing" }
+  /** `said`: the API said by a problem of its own that the slug names no place (`ApiCache`). */
+  | { readonly kind: "missing"; readonly said?: true }
   | { readonly kind: "far" }
   | { readonly kind: "failed" };
 
@@ -82,7 +83,7 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   // it; a process that does not hold the index yet renders the card without the lead
   const key = o.index === undefined ? undefined : heldAgsOfSlug(o.index, slug);
   const ov = await o.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), first: true, ...t0 });
-  if (ov.state === "not-found") return { kind: "missing" };
+  if (ov.state === "not-found") return { kind: "missing", ...(ov.said === true ? { said: true } : {}) };
   if (ov.state !== "fresh" && ov.state !== "stale") return { kind: "failed" };
   const named = namedPointOf(ov.envelope.data);
   if (named === null) return { kind: "failed" };

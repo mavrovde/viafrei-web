@@ -16,6 +16,8 @@ const rest = Astro.params["rest"] ?? "";
 // verified crawler's own, so a crawler waits behind a full limiter instead of being refused at a person's deadline
 const { timeoutMs } = withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt);
 const a = await resolveRoadPageFromApi(lang, rest, siteApiCache(env.apiUrl), { timeoutMs });
+// the API itself said this address names nothing: its held page goes (`lib/page-held.ts`)
+if ("gonePath" in a) Astro.locals.gonePath = a.gonePath;
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);

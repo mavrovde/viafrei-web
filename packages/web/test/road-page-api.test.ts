@@ -115,6 +115,11 @@ describe("the road page from listRoadSituations", () => {
     const { cache } = api();
     expect(await resolveRoadPageFromApi("de", "B51", cache)).toEqual({ kind: "redirect", to: "/de/road/b51" });
     expect(await resolveRoadPageFromApi("de", "k12", cache)).toEqual({ kind: "missing" });
+    // the API's own 404 names the road's page as gone (its held copy goes); any other 404 does not
+    const own = api({ respond: () => ({ status: 404, body: { type: "https://api.viafrei.de/problems/not-found", status: 404 } }) });
+    expect(await resolveRoadPageFromApi("de", "b51", own.cache)).toEqual({ kind: "missing", gonePath: "/de/road/b51" });
+    const anybodys = api({ respond: () => ({ status: 404, body: { status: 404 } }) });
+    expect(await resolveRoadPageFromApi("de", "b51", anybodys.cache)).toEqual({ kind: "missing" });
     const down = api({ respond: () => ({ status: 503, body: { status: 503, code: "unavailable" } }) });
     expect((await resolveRoadPageFromApi("de", "b51", down.cache)).kind).toBe("unavailable");
   });

@@ -19,6 +19,9 @@
  *    `no-store` alone is NOT a refusal: every database page layout sends it for freshness (no cache may serve a
  *    closure that has ended), so refusing it would hold nothing; what makes a render one visitor's is named above;
  *  - it is not a whole 200 (a degraded answer, any other status, a HEAD).
+ * A PAGE THAT IS GONE IS FORGOTTEN: when the API says itself that a page's slug names nothing, whoever asked, every copy
+ * held of that page is dropped (`forgetGone`), so a later 503 never hands a crawler the old 200. Any other answer keeps
+ * it: a 503, a timeout, a cut answer, a 404 of an address no page reads.
  * FUEL IS NEVER HELD OR REPLAYED: the fuel pages carry the MTS-K prices (Tankerkönig), which may not be handed to a
  * corpus crawler from a store of ours, so `HELD_PAGE` does not name them at all.
  *
@@ -46,6 +49,10 @@ let refused = 0;
 /** The key of a page's copy: its address (path and query) and the map platform its links were written for. */
 const heldKey = (url: URL, mapPlatform: string | undefined): string => `${url.pathname}${url.search}|${mapPlatform ?? ""}`;
 
+const withoutEndSlash = (path: string): string => path.replace(/\/+$/, "");
+/** The page a key's copy is of: its path, without the query, the map platform and a slash at its end. */
+const pageOfKey = (key: string): string => withoutEndSlash(key.includes("?") ? key.slice(0, key.indexOf("?")) : key.slice(0, key.lastIndexOf("|")));
+
 /** Keep `raw` (the body as rendered, before the middleware's nonce) for `key`, its `nonce` attribute removed. */
 function holdPage(key: string, raw: string, nonce: string, flags: HeldFlags): boolean {
   return store.set(key, raw.split(` nonce="${nonce}"`).join(""), flags);
@@ -71,6 +78,18 @@ export function verifiedReplay(o: { readonly method: string; readonly url: URL; 
   if (copy === null) return { response: o.response, flags: null };
   const headers = { "content-type": "text/html; charset=utf-8", "cache-control": copy.flags.cacheControl ?? "no-store", [DEGRADED_HEADER]: "1" };
   return { response: new Response(o.method === "HEAD" ? null : copy.raw, { status: 200, headers }), flags: copy.flags };
+}
+
+/**
+ * The middleware's forget: `path` is the address a page built from a slug the API itself said names nothing
+ * (`locals.gonePath`), so every copy held of it goes: each query, each map platform, with and without a slash at its
+ * end. Never the request's address with the answer's status: Astro reads a path loosely (an encoded backslash is a
+ * slash, an encoded tab nothing), so a 404 of a misspelt address can carry a living page's path, and anybody could
+ * empty the store with it.
+ */
+export function forgetGone(path: string): void {
+  if (!HELD_PAGE.test(path)) return;
+  store.dropWhere((key) => pageOfKey(key) === path);
 }
 
 /** S7: an answer that says it is one client's — it sets a cookie, varies by one, or is private to its receiver. */

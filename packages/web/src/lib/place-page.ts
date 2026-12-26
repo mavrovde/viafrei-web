@@ -24,7 +24,12 @@ import { currentAgentClass } from "./agent-class.js";
 // the held place index lives beside its read (`place-catalogue.ts`), so the cards' own reads can take a key from it
 export { cachedPlaceIndex, clearHeldPlaceIndex, warmPlaceIndex } from "./place-catalogue.js";
 
-export type PlacePageAnswer =
+/**
+ * `gonePath`: this page's address, when the API itself said its slug names no place (`locals.gonePath`), whatever the
+ * name lookup after it answers.
+ */
+export type PlacePageAnswer = PlaceAnswerKind & { readonly gonePath?: `/${string}` };
+type PlaceAnswerKind =
   | { readonly kind: "missing" }
   /** The place could not be identified (the slug's key did not arrive in time): a 503, never a 404 that would tell an index the place is gone. */
   | { readonly kind: "unavailable" }
@@ -86,7 +91,10 @@ export async function resolvePlacePage(
   const r = await placeFirstRender(at, lang, { ...o, timeoutMs: within(), ...ask, deadlineMs: cardsMs, endsAt, deferFailed: true });
   if (r.kind === "deferred") return deferredPage(lang, slug, r.html, o, nameWait(), r.running);
   // Only the API's own 404 is a 404 (#1224): anything else that is no place is not known to be none.
-  if (r.kind === "missing") return byName(lang, slug, o.index, within());
+  if (r.kind === "missing") {
+    const a = await byName(lang, slug, o.index, within());
+    return r.said === true ? { ...a, gonePath: placePath(lang, slug) } : a;
+  }
   if (r.kind !== "place") return { kind: "unavailable" };
   // #938 E1 without a script: a stop's departures steps the address asks for, opened in place (no address, no read)
   const html = await openDeparturesSteps(r.place.html, o.open, { cache: o.api, timeoutMs: within(), endsAt });

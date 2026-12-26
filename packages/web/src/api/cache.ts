@@ -8,8 +8,9 @@
  * - **The API fails or misses its deadline** (a network error, a 5xx, a 408 or a 429): the last good copy is
  *   served as `stale` with its age, as long as it is no older than the rule's `maxStaleMs`. Past that, and with
  *   no copy at all, the answer is `error`, and the card shows its error state.
- * - **A definitive 4xx** (any other than 408 and 429): the copy is dropped, never served stale. A 404 or a 410
- *   answers `not-found`; every other 4xx answers `error`.
+ * - **A definitive 4xx** (any other than 408 and 429): the copy is dropped, never served stale. A 404
+ *   answers `not-found`, and so does a 410 whose body is the API's own problem `gone` (with `gone` beside it: the
+ *   address names no page any more); every other 4xx, a 410 of anybody else's among them, answers `error`. Neither is kept: the next ask reads the API again, so a station open again is a page at once.
  * - **Heap budget** (viafrei-web#116): `HEAP_SHARES.api` of the process's old space (`lib/heap-budget.ts`), never
  *   above `DEFAULT_BUDGET_BYTES`; an explicit `budgetBytes` may only lower it. On the production flags (a 96 MiB old
  *   space) that is 15.36 MiB. `stats()` is logged once when a named cache is made (info) and, at warn, when entries
@@ -84,7 +85,7 @@ import { getHeapStatistics } from "node:v8";
 import { HEAP_LIMIT_BYTES, HEAP_SHARES, OLD_SPACE_BYTES, checkShelfHeadroom, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
 import { currentAgentClass, currentRequestSignal, type AgentClass } from "../lib/agent-class.js";
-import { apiRequestNow, LIMITER_COLD, LIMITER_PROBLEM, LIMITER_STALE, noteApiMost, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
+import { apiRequestNow, LIMITER_COLD, LIMITER_PROBLEM, LIMITER_STALE, noteApiMost, noteApiProblem, problemNameOf, problemTypeOf } from "../lib/api-problems.js";
 import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 import { answeredCards } from "./place-cards.js";
 import { readBegins, type ReadMark } from "../lib/page-timing.js";
@@ -546,7 +547,11 @@ export type CachedAnswer<T> =
       readonly parts?: Readonly<Record<string, HeldPart>>;
     }
   | { readonly state: "stale"; readonly envelope: ApiEnvelope<T>; readonly ageMs: number; readonly parts?: Readonly<Record<string, HeldPart>> }
-  | { readonly state: "not-found" }
+  /**
+   * The API holds nothing under the address. `said`: by a problem of its own (`answerOfGone`), not by a 404 that may be
+   * anybody's (an error page in front of it); `gone`: by its 410, the address named something once.
+   */
+  | { readonly state: "not-found"; readonly said?: true; readonly gone?: true }
   | { readonly state: "error" };
 
 export type CachedReadOptions = {
@@ -682,7 +687,7 @@ type Read =
   | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number; readonly cacheControl: string | null; readonly age: string | null }
   | { readonly kind: "not-modified"; readonly cacheControl: string | null; readonly age: string | null }
   | { readonly kind: "fail"; readonly refused?: true; readonly retryAfterMs?: number; /** the site's own limiter refused it (no API call) */ readonly limiter?: true; /** the call was made and no answer came: its deadline passed, or the connection failed */ readonly unanswered?: true }
-  | { readonly kind: "gone"; readonly notFound: boolean };
+  | { readonly kind: "gone"; readonly status: number; /** the problem a JSON 404 or 410 names (`problemNameOf`) */ readonly problem?: string | null };
 
 /**
  * One API call to make (`read`): `timeoutMs` is its whole time, the wait for a slot of the limiter and the call itself,
@@ -723,10 +728,23 @@ type StoredAsk = {
 };
 type ReadOf<K extends Read["kind"]> = Extract<Read, { readonly kind: K }>;
 
+/**
+ * What a definitive 4xx answers its caller. The API's word on an address is its own JSON problem: a 410 of type `gone`,
+ * a 404 of type `not-found` (`said`). A 410 with any other body (an HTML error page) says nothing about the address: an
+ * error, never the gone page. A 404 with any other body stays `not-found` as it always was, without `said`, so no held
+ * page is dropped for it. An API of before the 410 answers a closed station or site with its 404 `not-found`: the
+ * 404 page, as before, and its held page is dropped all the same, so this site works in front of either.
+ */
+const answerOfGone = (r: ReadOf<"gone">): Extract<CachedAnswer<never>, { readonly state: "not-found" | "error" }> => {
+  if (r.status === 410 && r.problem === "gone") return { state: "not-found", said: true, gone: true };
+  if (r.status === 404) return r.problem === "not-found" ? { state: "not-found", said: true } : { state: "not-found" };
+  return { state: "error" };
+};
+
 /** What a status alone answers, whatever the body: a 304, a settled 4xx, a refusal, no JSON; undefined for a body to read. */
 function readOfStatus(res: ApiResponse, etag: string | null): Read | undefined {
   if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified", cacheControl: res.headers.get("cache-control"), age: res.headers.get("age") };
-  if (isDefinitive4xx(res.status)) return { kind: "gone", notFound: res.status === 404 || res.status === 410 };
+  if (isDefinitive4xx(res.status)) return { kind: "gone", status: res.status };
   if (res.status === 429) {
     const retryAfterMs = retryAfterMsOf(res.headers.get("retry-after"));
     return retryAfterMs === undefined ? { kind: "fail", refused: true } : { kind: "fail", refused: true, retryAfterMs };
@@ -1015,6 +1033,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   const answered = async (a: ReadAsk, res: ApiResponse, headAt: number): Promise<Read> => {
     if (res.status === 429 || res.status === 503) noteApiProblem(`${res.status} ${problemTypeOf(await res.json().catch(() => null))}`);
     const settled = readOfStatus(res, a.etag);
+    // a 404 or a 410 is the API's word only by its own problem: the body names it, any other body names none
+    if (settled?.kind === "gone" && (res.status === 404 || res.status === 410) && (res.headers.get("content-type") ?? "").includes("json")) return { ...settled, problem: problemNameOf(await res.json().catch(() => null)) };
     if (settled !== undefined) return settled;
     // read whole before it is parsed (0.12.15: an answer kept whole is measured by its own bytes)
     const text = res.text === undefined ? undefined : await res.text();
@@ -1285,7 +1305,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     if (r.kind === "gone") {
       drop(key);
       count(path, "error");
-      return r.notFound ? { state: "not-found" } : { state: "error" };
+      return answerOfGone(r);
     }
     const last = entries.get(key);
     if (r.kind === "fail") return answerFailed(a, r, last);
@@ -1310,7 +1330,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const ask: ReadAsk = { url, path, etag: null, timeoutMs, lane: own ? "first" : "card", permits: opt.permits ?? 1, callMs, stop: opt.signal, gone, mark };
       const r = await crawlerAgain(await read({ ...ask, tell: opt.tell }), path, own, t0, timeoutMs, callMs, opt.signal, (left) => read({ ...ask, timeoutMs: left, lane: "first" }));
       if (r.kind === "ok") return { state: "fresh", envelope: r.envelope as ApiEnvelope<T>, ageMs: 0 };
-      return r.kind === "gone" && r.notFound ? { state: "not-found" } : { state: "error" };
+      return r.kind === "gone" ? answerOfGone(r) : { state: "error" };
     }
     const key = cacheKey(url);
     // this caller's own give-up: its option's signal and, for a long wait, its client gone; never the shared read's

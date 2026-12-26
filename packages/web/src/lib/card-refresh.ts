@@ -105,7 +105,7 @@ async function refreshedCard(ask: CardRefreshAsk, o: CardRefreshOptions): Promis
     return articleOf(r.place.html, cardAnchorOf("pcard-", card));
   }
   const a = await resolveStationPageFromApi(lang, origin.station, { cache: o.cache, timeoutMs: o.timeoutMs, ...(o.now === undefined ? {} : { now: o.now }) }, ask.params);
-  if (a.kind === "missing" || a.kind === "redirect") return null;
+  if (a.kind === "missing" || a.kind === "gone" || a.kind === "redirect") return null;
   if (a.kind !== "page") return undefined;
   if (origin.area === true) return a.area.kind === "ok" ? articleOf(a.area.html, cardAnchorOf("pcard-", card)) : a.area.kind === "none" ? null : undefined;
   return articleOf(a.html, `pcard-station-${card}`);

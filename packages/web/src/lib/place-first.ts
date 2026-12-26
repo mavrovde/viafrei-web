@@ -68,7 +68,7 @@ type FirstRender =
   | { readonly kind: "place"; readonly place: PlaceFragment; readonly fuel: FuelNote | null }
   /** The cards missed the deadline: `html` is the placeholder the filler fetches. */
   | { readonly kind: "deferred"; readonly html: string; readonly fuel: FuelNote | null; /** whether the cards' read was still running when the wait ended (late), not ended without cards (failed) */ readonly running: boolean }
-  | { readonly kind: "missing" }
+  | { readonly kind: "missing"; readonly said?: true }
   /** #1070: the point is far from Germany: the page shows all of Germany. */
   | { readonly kind: "far" }
   | { readonly kind: "failed" };

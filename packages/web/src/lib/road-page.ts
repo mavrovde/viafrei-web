@@ -55,7 +55,8 @@ export function roadHeadOf(fragment: string, lang: Lang): RoadHead {
 
 export type RoadPageAnswer =
   | { readonly kind: "unavailable" }
-  | { readonly kind: "missing" }
+  /** `gonePath`: this page's address, when the API itself said its road is none (`locals.gonePath`). */
+  | { readonly kind: "missing"; readonly gonePath?: `/${string}` }
   | { readonly kind: "redirect"; readonly to: `/${string}` }
   | { readonly kind: "page"; readonly id: string; readonly path: `/${string}`; readonly head: RoadHead };
 

@@ -280,14 +280,51 @@ describe("AC3: a failed or late API read serves the last good copy with its age,
 });
 
 describe("a definitive 4xx drops the copy; a passing one serves it stale", () => {
-  for (const [status, state] of [[404, "not-found"], [410, "not-found"], [400, "error"], [401, "error"], [403, "error"], [422, "error"], [408, "stale"], [429, "stale"], [500, "stale"], [503, "stale"]] as const) {
+  it("a 410 is not kept, and leaves no copy to serve: a later failure is an error, and an answer again a page at once", async () => {
+    const c = clock();
+    const status = [200, 410, 503, 410, 200];
+    const api = fakeApi((_c, n) => (status[n - 1] === 200 ? { status: 200, body: env1(n) } : { status: status[n - 1]!, body: { type: "https://api.viafrei.de/problems/gone" } }));
+    const cache = createApiCache(base({ fetchImpl: api.fetchImpl, now: c.now }));
+    const ask = () => cache.get("/v1/germany", undefined, {});
+    expect((await ask()).state).toBe("fresh");
+    c.advance(60_000);
+    expect(await ask()).toEqual({ state: "not-found", said: true, gone: true });
+    expect(await ask()).toEqual({ state: "error" });
+    expect(await ask()).toEqual({ state: "not-found", said: true, gone: true });
+    expect(await ask()).toMatchObject({ state: "fresh", envelope: env1(5) });
+    expect(api.calls).toHaveLength(5);
+  });
+  it("the API's word on an address is its own JSON problem: any other 410 is an error, any other 404 is not `said`", async () => {
+    const json = "application/problem+json";
+    const own = (name: string): unknown => ({ type: `https://api.viafrei.de/problems/${name}`, code: name });
+    const cases: [number, string | null, unknown, unknown][] = [
+      [410, json, own("gone"), { state: "not-found", said: true, gone: true }],
+      [410, json, own("not-found"), { state: "error" }],
+      [410, json, { type: "about:blank", code: "gone" }, { state: "error" }],
+      [410, "text/html", own("gone"), { state: "error" }],
+      [410, null, undefined, { state: "error" }],
+      [404, json, own("not-found"), { state: "not-found", said: true }],
+      [404, json, own("gone"), { state: "not-found" }],
+      [404, json, { type: "about:blank", title: "Not Found" }, { state: "not-found" }],
+      [404, "text/html", own("not-found"), { state: "not-found" }],
+      [404, json, "no object", { state: "not-found" }],
+    ];
+    for (const [status, type, body, want] of cases) {
+      const cache = createApiCache(base({ fetchImpl: () => Promise.resolve({ status, headers: { get: (n) => (n === "content-type" ? type : null) }, json: () => (body === undefined ? Promise.reject(new Error("no body")) : Promise.resolve(body)) }) }));
+      const at = `${String(status)} ${String(type)} ${JSON.stringify(body)}`;
+      expect(await cache.get("/v1/germany", undefined, {}), at).toEqual(want);
+      expect(await cache.get("/v1/germany", undefined, { visitor: true }), `${at}, a visitor's read`).toEqual(want);
+    }
+  });
+  for (const [status, state] of [[404, "not-found"], [410, "error"], [400, "error"], [401, "error"], [403, "error"], [422, "error"], [408, "stale"], [429, "stale"], [500, "stale"], [503, "stale"]] as const) {
     it(`${String(status)} after a good copy: ${state}`, async () => {
       const c = clock();
       const api = fakeApi((_c, n) => (n === 1 ? { status: 200, body: env1(1) } : { status }));
       const cache = createApiCache(base({ fetchImpl: api.fetchImpl, now: c.now }));
       await cache.get("/v1/germany", undefined, {});
       c.advance(60_000);
-      expect((await cache.get("/v1/germany", undefined, {})).state).toBe(state);
+      const a = await cache.get("/v1/germany", undefined, {});
+      expect(a.state).toBe(state);
       expect(cache.stats().entries).toBe(state === "stale" ? 1 : 0);
       expect(isDefinitive4xx(status)).toBe(state !== "stale");
     });

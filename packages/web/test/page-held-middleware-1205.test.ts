@@ -75,6 +75,36 @@ describe("#1205 review N7: the middleware holds only a verified crawler's own re
   });
 });
 
+describe("a page that is gone: the middleware forgets its held copy when the page says so (`locals.gonePath`), whoever was told", () => {
+  /** The answer of a page that is not there; `said`: the page named its own address as gone. */
+  const notThere = (status: number, said: boolean) => (l: Locals) => (): Promise<Response> => {
+    if (said) l["gonePath"] = PATH;
+    return Promise.resolve(new Response("<!doctype html><html><head></head><body><h1>gone</h1></body></html>", { status, headers: { "content-type": "text/html; charset=utf-8" } }));
+  };
+
+  for (const status of [404, 410]) {
+    for (const who of ["crawler", "person"] as const) {
+      it(`200, ${String(status)} to a ${who}, 503: the 503, not the old page; a ${String(status)} without the page's word keeps the copy`, async () => {
+        await run("crawler", page("old-page"));
+        expect((await run(who, notThere(status, false))).status).toBe(status);
+        expect(heldPages().pages).toBe(1);
+        expect((await run(who, notThere(status, true))).status).toBe(status);
+        expect(heldPages().pages).toBe(0);
+        expect((await run("crawler", unavailable)).status).toBe(503);
+      });
+    }
+  }
+
+  it("200, 503, 503: a 503 keeps the copy, both are answered with it", async () => {
+    await run("crawler", page("old-page"));
+    for (let i = 0; i < 2; i++) {
+      const r = await run("crawler", unavailable);
+      expect(r.status).toBe(200);
+      expect(all(await r.text(), "h1").map(textOf)).toEqual(["old-page"]);
+    }
+  });
+});
+
 describe("the API's refusals a page met: counted through the streamed body, on the page's one line", () => {
   /** A page whose layout reads the API while its body streams (Astro renders a layout as the body is read): the read is refused. */
   const streamed = (code: string) => (): (() => Promise<Response>) => async () => {
