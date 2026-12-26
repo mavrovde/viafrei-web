@@ -28,7 +28,7 @@ import { createApiCache, siteApiLimiter, type ApiCache } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { STOP_KEY } from "../blocks/station-page.js";
+import { STOP_KEY } from "../features/station/stops.js";
 import { isLang } from "../i18n/index.js";
 import { readEnv } from "./env.js";
 import { SITEMAP_LANGS, SITEMAP_PART_KINDS, isSitemapLang, partLangXml, partSitemap, sitemapIndexXml, newestDay, type SitemapPartKind } from "../site/sitemaps.js";
