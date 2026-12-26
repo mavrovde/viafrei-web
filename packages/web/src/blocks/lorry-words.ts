@@ -1,6 +1,5 @@
 /** A lorry restriction in the page's words, and the ODbL offer of the networks: a motorway's card and a place's say them. */
 import { esc } from "@viafrei/design";
-import { strOr } from "../features/motorway/along-parts.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
@@ -33,7 +32,7 @@ export function lorryKindOf(kind: string): LorryKindWord {
 /** A restriction's kind and value as today's card prints it ("Durchfahrtshöhe 3,8 m"), with its additional signs. */
 export function lorryWhatHtml(lang: Lang, x: Record<string, unknown>): string {
   const l = BLOCKS_COPY[lang].mw.lorry;
-  const kind = lorryKindOf(strOr(x["kind"], "other"));
+  const kind = lorryKindOf(nonBlank(x["kind"]) ?? "other");
   const word = l.kind[kind];
   const value = num(x["value"]);
   const unit = nonBlank(x["unit"]);

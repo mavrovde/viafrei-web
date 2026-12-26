@@ -165,7 +165,13 @@ function gapsHtml(lang: Lang, road: string, lines: BlockRead, junctions: readonl
   return gaps.length === 0 ? "" : `<ul class="motorway__gaps">${gaps.join("")}</ul>`;
 }
 
-/** The map as a figure: the drawing, its legend, what it leaves out and its sources; "" where the lines' answer draws none of the road. */
+/**
+ * The road's map (today's page's `motorwayMapHtml`): Germany's outline and Länder, the other motorways, the road's line,
+ * its two ends and its junctions, the scale, the north arrow and the Land names, the parking sites, the chargers and the
+ * road-weather stations, and a mark at each closure, roadworks and jam that carries a point, every mark linked to its
+ * row. "" when the lines are not read or hold no line of the road: today's page draws no map for a road whose course it
+ * does not hold, and its heading goes with it.
+ */
 export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date): string {
   const { lines } = i;
   const m = lines === null ? null : roadMapOf(lang, road, { ...i, lines });

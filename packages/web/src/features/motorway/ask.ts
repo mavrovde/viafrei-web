@@ -6,9 +6,6 @@ import { fillHtml } from "../../shared/html.js";
 import { type Lang, pathFor } from "../../site/pages.js";
 import { askExamples, type AskInput, type QA } from "./ask-examples.js";
 
-/** How many example questions the block shows (today's page's `ASK_EXAMPLES`). */
-export const ASK_EXAMPLES = 3;
-
 /** One example: the question, the answer, its source line (or the foot of its many sources), and the connect note. */
 function exampleHtml(lang: Lang, x: QA, note: string): string {
   const c = BLOCKS_COPY[lang].mw.ask;

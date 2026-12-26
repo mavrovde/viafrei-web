@@ -90,10 +90,6 @@ const exitAttrsOf = (lang: Lang, road: string, exit: Junction | null, ix: Interc
 };
 
 /**
- * The page from its reads (`segment`: an exit page's path segment). The road's page is `index, follow`; an exit page's
- * robots are its verdict's (`EXIT_ROBOTS`).
- */
-/**
  * An exit page's robots: `index, follow` when the API's exit catalogue lists it, as the exit sitemap does, `noindex,
  * follow` when it does not, so no exit page is noindex while the sitemap lists it, nor indexable while it does not.
  * `unknown` when no list was read (the exit sitemap is a 503 then): no verdict, and the page writes no mark.

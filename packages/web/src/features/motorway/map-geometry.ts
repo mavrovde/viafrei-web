@@ -145,13 +145,6 @@ export function roadFrame(pts: readonly FramePoint[]): { readonly x: number; rea
   return { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h };
 }
 
-/**
- * The road's map (today's page's `motorwayMapHtml`): Germany's outline and Länder, the other motorways, the road's line,
- * its two ends and its junctions, the scale, the north arrow and the Land names, the parking sites, the chargers and the
- * road-weather stations, and a mark at each closure, roadworks and jam that carries a point, every mark linked to its
- * row. "" when the lines are not read or hold no line of the road: today's page draws no map for a road whose course it
- * does not hold, and its heading goes with it.
- */
 /** The points of a road's path ("M x y L x y … M x y …", as `pathsOf` writes it), in order, one list per run (`M`). */
 export function chainsOfPath(d: string): FramePoint[][] {
   return d

@@ -158,6 +158,10 @@ function pageHtml(p: PageParts, rows: Conditions): string {
   return linkAmpelRows(unlinkAbsentJunctions(pageRootTag(p) + `<div class="pagefirst" id="page-first">${first}</div><!--/page-first-->` + intro + page + `</section>`));
 }
 
+/**
+ * The page from its reads (`segment`: an exit page's path segment). The road's page is `index, follow`; an exit page's
+ * robots are its verdict's (`EXIT_ROBOTS`).
+ */
 export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, o: Partial<MotorwayPageView> = {}): MotorwayApiAnswer {
   const view: MotorwayPageView = { ...PLAIN_VIEW, ...o };
   const cond0 = reads.cond;

@@ -14,7 +14,6 @@ import { motorwayExitPath, motorwayPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
 import { lampHtml } from "./ampel.js";
 import { COPY } from "./around-words.js";
-import { withHtml } from "./card-parts.js";
 import type { Lamp } from "./conditions.js";
 import { CARD_FIRST } from "./layer-rows.js";
 import { type Junction, junctionSlug } from "./route.js";
@@ -72,7 +71,7 @@ function relatedHtml(lang: Lang, road: string, rel: readonly Related[], junction
     };
     const text =
       (e.kind === "spur" || e.kind === "joins") && here !== null
-        ? withHtml(c[e.kind], { road }, "junction", junctionNameHtml(lang, wholeJunction(here)))
+        ? fillHtml(c[e.kind], { junction: junctionNameHtml(lang, wholeJunction(here)) }, { road })
         : (e.kind === "bridge" || e.kind === "bridged") && e.gap !== null
           ? fillHtml(c[e.kind], { a: end(e.gap[0]), b: end(e.gap[1]) }, { road })
           : esc(fill(c.relatedLink, { road: e.road }));

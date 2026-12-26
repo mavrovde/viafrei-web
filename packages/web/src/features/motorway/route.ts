@@ -16,7 +16,6 @@ import { roadLengthKm } from "./junctions.js";
 
 export type Junction = RoadJunction;
 
-/** The route: its ends, its Länder and every junction in order, each exit linked to its own page. */
 /**
  * The route: its ends, its length and Länder (always the whole road's), then the junction strip — on a stretch's page only
  * the stretch's junctions (prod 0.11.7's digest `stripHtml` with `inStretch`), `keep` naming them by id.

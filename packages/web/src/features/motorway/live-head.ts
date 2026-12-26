@@ -6,20 +6,16 @@ import { directionHtml, phaseOf, type Situation, whereHtml } from "../../blocks/
 import { freshHtml } from "../../blocks/motorway-card.js";
 import { measuredHtml, measuredOf } from "../../blocks/motorway-measured.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../../home/germany-now.js";
-import { nameHtml } from "../../shared/html.js";
+import { fillHtml, nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { ampelHtml } from "./ampel.js";
-import { withHtml } from "./card-parts.js";
 import { type AutobahnSight, type Conditions, countsOf, type RoadStatusItem, SITUATION_CARD } from "./conditions.js";
 import { isPlannedClosure, plannedSituation } from "./planned.js";
 import { plannedWhat } from "./reports.js";
 import type { Junction } from "./route.js";
 import { timelineHtml } from "./timeline.js";
 
-/**
- * The Ampel and "reported now": a kept answer past its life is said to be old and shows no lamp, no hour and no live
- * row (never an old state as current); a fresh one its lamp, its quiet line when nothing is reported, and today's hours.
- */
+/** What the head is written from. */
 type LiveHeadInput = {
   readonly road: string;
   readonly d: Conditions;
@@ -87,7 +83,7 @@ export function liveHeadLine(lang: Lang, d: Conditions, cond: BlockRead, now: Da
 function byDirectionHtml(lang: Lang, by: readonly DirectionTally[], gap: boolean): string {
   if (by.length < 2) return "";
   const c = BLOCKS_COPY[lang].mw.page;
-  const rows = by.map((t) => `<li>${withHtml(c.direction, { counts: liveCountsText(lang, { ...t, warnings: 0 }, gap) }, "dir", t.direction === null ? esc(c.noDirection) : nameHtml(t.direction))}</li>`);
+  const rows = by.map((t) => `<li>${fillHtml(c.direction, { dir: t.direction === null ? esc(c.noDirection) : nameHtml(t.direction) }, { counts: liveCountsText(lang, { ...t, warnings: 0 }, gap) })}</li>`);
   return `<h3 class="motorway__h">${esc(c.byDirection)}</h3><ul class="motorway__dirs">${rows.join("")}</ul>`;
 }
 
@@ -98,7 +94,7 @@ function jamTotalsHtml(lang: Lang, situations: readonly Situation[]): string {
   const rows = talliesOf(situations.filter((s) => s.kind === "jam")).byDirection.flatMap((t) => {
     if (t.direction === null) return [];
     const n = plural(lang, c.n.jams, t.jams);
-    return [`<li>${t.delayMin >= 1 ? withHtml(c.jamTotal, { m: t.delayMin, n }, "dir", nameHtml(t.direction)) : withHtml(c.jamTotalNoDelay, { n }, "dir", nameHtml(t.direction))}</li>`];
+    return [`<li>${t.delayMin >= 1 ? fillHtml(c.jamTotal, { dir: nameHtml(t.direction) }, { m: t.delayMin, n }) : fillHtml(c.jamTotalNoDelay, { dir: nameHtml(t.direction) }, { n })}</li>`];
   });
   return rows.length === 0 ? "" : `<h3 class="motorway__h">${esc(c.jamTotalsHead)}</h3><ul class="motorway__dirs motorway__jam-totals">${rows.join("")}</ul>`;
 }
@@ -119,9 +115,13 @@ function nextClosureHtml(lang: Lang, next: ReturnType<typeof nextClosureOf>, now
   const s = plannedSituation(next.item, 0);
   const sub = (next.item.subtitle ?? "").trim();
   const where = s.position?.junctionFrom == null ? [plannedWhat(lang, next.item), sub === "" ? "" : nameHtml(sub)] : [whereHtml(lang, s), directionHtml(lang, s)];
-  return `<p class="motorway__next">${withHtml(BLOCKS_COPY[lang].mw.page.nextClosure, { t: berlinWhen(lang, next.begins, now) }, "where", where.filter((x) => x !== "").join(" · "))}</p>`;
+  return `<p class="motorway__next">${fillHtml(BLOCKS_COPY[lang].mw.page.nextClosure, { where: where.filter((x) => x !== "").join(" · ") }, { t: berlinWhen(lang, next.begins, now) })}</p>`;
 }
 
+/**
+ * The Ampel and "reported now": a kept answer past its life is said to be old and shows no lamp, no hour and no live
+ * row (never an old state as current); a fresh one its lamp, its quiet line when nothing is reported, and today's hours.
+ */
 export function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
   const { road, d, cond, timeline, exit, search, unread, kept, chosen } = i;
   const c = BLOCKS_COPY[lang].mw.page;

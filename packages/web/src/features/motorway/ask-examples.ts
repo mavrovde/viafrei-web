@@ -12,7 +12,6 @@ import { inlineCredits, oncePerText } from "../../shared/credit-lines.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { creditTextOf } from "../../site/summary-credit.js";
-import { ASK_EXAMPLES } from "./ask.js";
 import { banOf, banSentences } from "./ban.js";
 import { FAST_KW, type fastChargingOf } from "./charging.js";
 import { type PlacedReport, type RoadCounts, roadLengthKm } from "./junctions.js";
@@ -29,6 +28,9 @@ function banExample(lang: Lang, i: AskInput, now: Date): QA[] {
   const said = o === null ? [] : banSentences(lang, o, now);
   return said.length === 0 ? [] : [{ q: fillHtml(BLOCKS_COPY[lang].mw.ask.qBan, { road: nameHtml(i.road) }), a: esc(said.join(" ")), by: rulesSource(lang, i.cond) }];
 }
+
+/** How many example questions the block shows (today's page's `ASK_EXAMPLES`). */
+const ASK_EXAMPLES = 3;
 
 /** The days the planned closures' question names (today's page's `PLANNED_DAYS`). */
 const PLANNED_DAYS = 7;

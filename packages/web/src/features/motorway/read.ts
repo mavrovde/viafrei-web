@@ -10,7 +10,7 @@ import type { CardPaging } from "../../blocks/motorway-card-pager.js";
 import type { FormRadius } from "../../blocks/motorway-filter-form.js";
 import { type ChargingAsk, MOTORWAY_CONDITIONS_FIRST_LIMIT, MOTORWAY_CONDITIONS_LIMIT, readConditionsPages, wholeListEndsAt } from "../../blocks/motorway-pager.js";
 import type { PageYou } from "../../blocks/motorway-you.js";
-import { type ChoiceAsk, choiceJunctionsOf, choiceOf } from "../../lib/motorway-choice.js";
+import { type ChoiceAsk, choiceJunctionsOf, choiceOf, type MotorwayChoice } from "../../lib/motorway-choice.js";
 import type { CardRetryKind } from "../../lib/motorway-retry-href.js";
 import { SETTINGS } from "../../lib/settings.js";
 import type { ExitVerdict } from "../../lib/sitemap-api.js";
@@ -27,34 +27,21 @@ export const BAN_DAYS = 7;
 /** Locations of each speed block a page asks (`WEB_MOTORWAY_SPEED_ROWS`, the API's most). */
 const MOTORWAY_SPEED_ROWS = SETTINGS.motorwaySpeedRows;
 
-/**
- * The motorway page (or, with `segment`, the exit page) from the API, in the fragment contract. `unavailable` when the
- * conditions cannot be read; `not-found` when `segment` names no exit of the road's junctions. `verdict`: what the
- * API's exit catalogue says of the exit (`exitVerdict`, read beside the page's reads), the one rule an exit page's
- * robots follow (`EXIT_ROBOTS`; absent: unlisted).
- */
-/**
- * The page's reads, all at once: the conditions, the junctions, today's hours, the crossings, the weather, the road
- * weather, the towns below the road, what lies along it (`listMotorwayAlong`: the messages, bridges, detours, border
- * crossings, lorry networks and cameras in one read), the map's lines and the layers; on an exit page the exit's two
- * directions (`getMotorwayExit`), asked as soon as the junctions name the exit's id, and no hours (the road page's
- * alone). The conditions and the junctions, which decide whether there is a page at all, are the page's own reads
- * (`first`).
- */
-/**
- * `choice` (#15): a stretch, a direction or the form's fields, read against the API's junctions (`lib/motorway-choice.ts`)
- * and asked of the conditions as `from_exit`, `to_exit`, `direction`; the answer names the choice's own path. `layers`:
- * the layers the address chose (`f=1`), the cards of the others left out; null for every layer.
- */
 /** The options of a motorway page's read (`fetchMotorwayPageFromApi`, `fetchMotorwayPageStreamed`). */
 type MotorwayPageOptions = {
   readonly timeoutMs?: number;
   /** The request's deadline (epoch ms, `locals.budgetEndsAt`): the conditions' later pages get what is left of it. */
   readonly endsAt?: number;
   readonly segment?: string;
+  /** What the API's exit catalogue says of the exit (`exitVerdict`, read beside the page's reads), which its robots follow (`EXIT_ROBOTS`); absent: unlisted. */
   readonly verdict?: ExitVerdict | Promise<ExitVerdict>;
   readonly find?: string;
+  /**
+   * #15: a stretch, a direction or the form's fields, read against the API's junctions (`lib/motorway-choice.ts`) and asked
+   * of the conditions as `from_exit`, `to_exit`, `direction`; the answer names the choice's own path.
+   */
   readonly choice?: ChoiceAsk;
+  /** The layers the address chose (`f=1`), the cards of the others left out; null for every layer. */
   readonly layers?: ReadonlySet<string> | null;
   /**
    * The pages of the conditions read (`readConditionsPages`): 1 by default, one read of `MOTORWAY_CONDITIONS_FIRST_LIMIT`
@@ -106,6 +93,110 @@ export async function fetchMotorwayPageFromApi(
  */
 type MotorwayStream = { readonly kind: "stream"; readonly head: Extract<MotorwayApiAnswer, { kind: "page" }>; readonly page: Promise<Extract<MotorwayApiAnswer, { kind: "page" }>> };
 
+/** One page's question to the API: its road, its options, and how its reads wait. */
+type Asked = {
+  readonly cache: ApiCache;
+  readonly lang: Lang;
+  readonly road: string;
+  readonly o: MotorwayPageOptions;
+  readonly wait: { readonly timeoutMs?: number };
+  /**
+   * The page's own reads, which it cannot stand without, start before any card read queued at the site's limiter, as a
+   * station's or a place's own read does (`first`); on an exit page so do its junction's own, the exit and its Ampel
+   * (prod 2026-12-16: chained after the junctions, they queued behind the card reads and held the exit pages' p90 near 3 s).
+   */
+  readonly own: { readonly timeoutMs?: number; readonly first: true };
+};
+
+/** The page's own reads: the junctions, an exit page's exit, the choice the address made of the road, and the conditions asked for it. */
+function ownReads({ cache, lang, road, o, own }: Asked): { readonly list: Promise<BlockRead | null>; readonly exit: Promise<BlockRead | null>; readonly chosen: Promise<MotorwayChoice | null>; readonly cond: ReturnType<typeof readConditionsPages> } {
+  const { segment } = o;
+  const list = readBlock(cache, lang, "/v1/motorways", { road }, own);
+  const exit =
+    segment === undefined
+      ? Promise.resolve(null)
+      : list.then((l) => {
+          const j = junctionsOf(l, road)?.find((x) => junctionSlug(x) === segment);
+          if (j !== undefined) o.onExit?.({ name: j.name, lat: j.lat, lon: j.lon });
+          return j === undefined ? null : readBlock(cache, lang, "/v1/motorways/{road}/exits/{exitId}", { road, exitId: j.id }, own);
+        });
+  // a choice's conditions are asked once the junctions named its ends: the stretch and carriageway are the API's own filter
+  const chosen = o.choice === undefined ? Promise.resolve(null) : list.then((l) => choiceIn(l, road, o.choice ?? {}));
+  // the conditions: by default one read of web 0.12.8's size, each card's rows past it behind its fold (`?<card>=N`,
+  // the whole list: prod 2026-12-16, every page read on every road page took the motorway pages' p90 from about 1.5 to
+  // 3 s); the whole list (`pages` above 1) reads the API's largest page, page after page by its cursor, those the counts
+  // announce asked at once (`MOTORWAY_CONDITIONS_CONCURRENCY`)
+  const pages = o.pages ?? 1;
+  // the whole list has its own deadline, not the page's two seconds (`wholeListEndsAt`); one read keeps the request's
+  const endsAt = wholeListEndsAt(o.endsAt, pages);
+  // and each of its reads gets what is left of that deadline, not the page's per-read timeout (the route's `timeoutMs`,
+  // itself cut to the page's two seconds): prod 2026-12-16 on 0.12.12, A7's later pages were still given up at it
+  const paged = endsAt === undefined ? own : { first: true as const, ...(pages > 1 || o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), endsAt };
+  const conditions = (c: MotorwayChoice | null): ReturnType<typeof readConditionsPages> => readConditionsPages(cache, lang, { road, ...c?.query, limit: pages > 1 ? MOTORWAY_CONDITIONS_LIMIT : MOTORWAY_CONDITIONS_FIRST_LIMIT }, pages, paged);
+  const cond = o.choice === undefined ? conditions(null) : chosen.then((c) => (c === null ? null : conditions(c)));
+  return { list, exit, chosen, cond };
+}
+/** The choice read against the junctions of `list`; null where it does not hold the road or the choice names none of it. */
+function choiceIn(list: BlockRead | null, road: string, ask: ChoiceAsk): MotorwayChoice | null {
+  const js = list === null ? null : choiceJunctionsOf(list.data, road);
+  return js === null ? null : choiceOf(js, ask);
+}
+
+type CardReads = Omit<MotorwayReads, "cond" | "list" | "exitWays" | "lines" | "crossings" | "chargingBar"> & { readonly chargingCircle: BlockRead | null };
+const NO_CARD_READS: CardReads = { exitLamp: null, timeline: null, weather: null, roadWeather: null, places: null, along: null, towns: null, parking: null, carParks: null, charging: null, speed: null, ban: null, chargingCircle: null };
+
+/**
+ * The cards' reads, started beside the page's own (as main's one `Promise.all` did), never after them: each gets the
+ * `timeoutMs` the page's budget fixed at its start, so one started after the own reads could end past the budget, and on
+ * a whole-list page past the edge's proxy timeout. A card asked again (`onlyCard`) reads its own card's alone.
+ */
+async function cardReads({ cache, lang, road, o, wait, own }: Asked, list: Promise<BlockRead | null>, signal: AbortSignal): Promise<CardReads> {
+  const { segment, onlyCard } = o;
+  const c = { ...wait, signal };
+  const at = { road };
+  const none = Promise.resolve(null);
+  const when = (asked: boolean, read: () => Promise<BlockRead | null>): Promise<BlockRead | null> => (asked ? read() : none);
+  const every = onlyCard === undefined;
+  const parkingOn = every || onlyCard === "parking";
+  const chargingOn = every || onlyCard === "charging";
+  const [exitLamp, timeline, weather, roadWeather, places, along, towns, parking, carParks, charging, speed, ban, chargingCircle] = await Promise.all([
+    // an exit page's Ampel is its one junction's (0.11.7's exit page drew it under the `exit-…` stretch filter, the scope
+    // a crossing's lamp is judged for), so it is the lamp the link to it showed: the API judges that junction's lamp over
+    // all its situations, one row asked; the page's lists stay the road's
+    when(every && o.choice === undefined && segment !== undefined, () =>
+      list.then((l) => {
+        const exit = choiceIn(l, road, { stretch: segment ?? null });
+        return exit === null || exit.stretch === null || exit.stretch.lo !== exit.stretch.hi ? null : readBlock(cache, lang, "/v1/motorways/{road}/conditions", { road, ...exit.query, limit: 1 }, own);
+      }),
+    ),
+    // today's hours are the road page's alone: an exit page neither shows them nor credits them (`liveHead`, `usedAttributions`)
+    when(every && segment === undefined, () => readBlock(cache, lang, "/v1/motorways/{road}/timeline", at, c)),
+    when(every, () => readBlock(cache, lang, "/v1/motorways/{road}/weather", at, c)),
+    when(every, () => readBlock(cache, lang, "/v1/motorways/{road}/road-weather", at, c)),
+    when(every, () => readBlock(cache, lang, "/v1/motorways/{road}/places", at, c)),
+    when(every, () => readBlock(cache, lang, "/v1/motorways/{road}/along", at, c)),
+    // the road map's Großstädte (0.11.7's held context, #984): one national read, the same key for every road's map,
+    // which the cache holds for all of them; an exit page's map is its junction's and asks none
+    when(every && segment === undefined, () => readBlock(cache, lang, "/v1/map/layers/towns", { min_population: OVERVIEW_MIN_POPULATION }, c)),
+    when(parkingOn, () => readBlock(cache, lang, "/v1/motorways/{road}/parking-options", at, c)),
+    when(parkingOn, () => readBlock(cache, lang, "/v1/motorways/{road}/car-parks", at, c)),
+    when(chargingOn, () => readBlock(cache, lang, "/v1/motorways/{road}/charging", { ...at, ...o.charging }, c)),
+    when(every, () => readBlock(cache, lang, "/v1/motorways/{road}/speed-cameras", { ...at, limit: MOTORWAY_SPEED_ROWS }, c)),
+    // the lorry ban's outlook over the road's Länder, an exit page's over its junction's (today's `sectionLands`): asked once the list named them
+    when(every, () =>
+      list.then((l) => {
+        const js = junctionsOf(l, road);
+        const states = js === null ? null : banStatesOf(js, segment === undefined ? null : (js.find((j) => junctionSlug(j) === segment) ?? null));
+        return states === null ? null : readBlock(cache, lang, "/v1/lorry-rules/outlook", { states, days: BAN_DAYS }, c);
+      }),
+    ),
+    // under a choice the bar still offers what the whole road holds: its unfiltered read beside the card's own
+    when(every && isChargingFiltered(o.chargingFilter ?? NO_CHARGING_FILTER), () => readBlock(cache, lang, "/v1/motorways/{road}/charging", at, c)),
+  ]);
+  return { exitLamp, timeline, weather, roadWeather, places, along, towns, parking, carParks, charging, speed, ban, chargingCircle };
+}
+
+/** The page of its reads. `unavailable` when the conditions cannot be read; `not-found` when `segment` names no exit of the road's junctions. */
 export async function fetchMotorwayPageStreamed(
   lang: Lang,
   road: string,
@@ -113,105 +204,24 @@ export async function fetchMotorwayPageStreamed(
   o: MotorwayPageOptions = {},
   nowOf: () => Date = () => new Date(),
 ): Promise<MotorwayStream | Exclude<MotorwayApiAnswer, { kind: "page" }>> {
-  const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
-  const at = { road };
-  // the two reads the page cannot stand without (the conditions and the junctions) are the page's own: they start before
-  // any card read queued at the site's limiter, as a station's or a place's own read does (`first`); on an exit page
-  // so are its junction's own reads, the exit and its Ampel (prod 2026-12-16: chained after the junctions, they queued
-  // behind the card reads and held the exit pages' p90 near 3 s)
-  const own = { ...t, first: true };
-  const listP = readBlock(cache, lang, "/v1/motorways", { road }, own);
-  const segment = o.segment;
-  const exitP =
-    segment === undefined
-      ? Promise.resolve(null)
-      : listP.then((list) => {
-          const exit = junctionsOf(list, road)?.find((j) => junctionSlug(j) === segment);
-          if (exit !== undefined) o.onExit?.({ name: exit.name, lat: exit.lat, lon: exit.lon });
-          return exit === undefined ? null : readBlock(cache, lang, "/v1/motorways/{road}/exits/{exitId}", { road, exitId: exit.id }, own);
-        });
-  // the lorry ban's outlook over the road's Länder, an exit page's over its junction's (today's `sectionLands`): asked once the list named them
-  const banOf = (c: typeof t): Promise<BlockRead | null> => listP.then((list) => {
-    const js = junctionsOf(list, road);
-    const states = js === null ? null : banStatesOf(js, segment === undefined ? null : (js.find((j) => junctionSlug(j) === segment) ?? null));
-    return states === null ? null : readBlock(cache, lang, "/v1/lorry-rules/outlook", { states, days: BAN_DAYS }, c);
-  });
-  // a choice's conditions are asked once the junctions named its ends: the stretch and carriageway are the API's own filter
-  const chosenP =
-    o.choice === undefined
-      ? Promise.resolve(null)
-      : listP.then((list) => {
-          const js = list === null ? null : choiceJunctionsOf(list.data, road);
-          return js === null ? null : choiceOf(js, o.choice ?? {});
-        });
-  // the conditions: by default one read of web 0.12.8's size, each card's rows past it behind its fold (`?<card>=N`,
-  // the whole list: prod 2026-12-16, every page read on every road page took the motorway pages' p90 from about 1.5 to
-  // 3 s); the whole list (`pages` above 1) reads the API's largest page, page after page by its cursor, those the counts
-  // announce asked at once (`MOTORWAY_CONDITIONS_CONCURRENCY`)
-  const pages = o.pages ?? 1;
-  // the whole list has its own deadline, not the page's two seconds (`wholeListEndsAt`); one read keeps the request's
-  const ends = wholeListEndsAt(o.endsAt, pages);
-  // and each of its reads gets what is left of that deadline, not the page's per-read timeout (the route's `timeoutMs`,
-  // itself cut to the page's two seconds): prod 2026-12-16 on 0.12.12, A7's later pages were still given up at it
-  const paged = ends === undefined ? own : { first: true as const, ...(pages > 1 || o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), endsAt: ends };
-  const lim = { limit: pages > 1 ? MOTORWAY_CONDITIONS_LIMIT : MOTORWAY_CONDITIONS_FIRST_LIMIT };
-  const condP = o.choice === undefined ? readConditionsPages(cache, lang, { ...at, ...lim }, pages, paged) : chosenP.then((c) => (c === null ? null : readConditionsPages(cache, lang, { road, ...c.query, ...lim }, pages, paged)));
-  const chargingFilter = o.chargingFilter ?? NO_CHARGING_FILTER;
-  // under a choice the bar still offers what the whole road holds: its unfiltered read beside the card's own
-  const circleOf = (c: typeof t): Promise<BlockRead | null> => (isChargingFiltered(chargingFilter) ? readBlock(cache, lang, "/v1/motorways/{road}/charging", at, c) : Promise.resolve(null));
-  // an exit page's Ampel is its one junction's (0.11.7's exit page drew it under the `exit-…` stretch filter, the scope
-  // a crossing's lamp is judged for), so it is the lamp the link to it showed: the API judges that junction's lamp over
-  // all its situations, one row asked; the page's lists stay the road's
-  const exitLampOf = (): Promise<BlockRead | null> =>
-    o.choice !== undefined || segment === undefined
-      ? Promise.resolve(null)
-      : listP.then((list) => {
-          const js = list === null ? null : choiceJunctionsOf(list.data, road);
-          const c = js === null ? null : choiceOf(js, { stretch: segment });
-          return c === null || c.stretch === null || c.stretch.lo !== c.stretch.hi ? null : readBlock(cache, lang, "/v1/motorways/{road}/conditions", { road, ...c.query, limit: 1 }, own);
-        });
-  // the page's own reads decide its status and its head (`MotorwayStream`); every other read is a card's, started beside them
-  // (the map's lines too: one national read the cache holds for every road, and the first block names the map when there is one)
-  // a card asked again reads its own card's reads alone (`onlyCard`): every other card read is not started
-  const only = o.onlyCard;
-  const other = only !== undefined;
-  const none = Promise.resolve(null);
-  const linesP = other ? none : readBlock(cache, lang, "/v1/map/layers/motorways", undefined, t);
+  const wait = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  const asked: Asked = { cache, lang, road, o, wait, own: { ...wait, first: true } };
+  const own = ownReads(asked);
+  // the map's lines (one national read the cache holds for every road; the first block names the map when there is one) and
+  // the crossings (the lead links their card only when they were read) are the head's too; a card asked again reads neither
+  const heads = o.onlyCard === undefined;
+  const linesP = heads ? readBlock(cache, lang, "/v1/map/layers/motorways", undefined, wait) : null;
+  const crossingsP = heads ? readBlock(cache, lang, "/v1/motorways/{road}/crossings", { road }, wait) : null;
+  // an address that turns out no page gives its card reads up, and their outcome is never read: one still queued leaves the
+  // queue, one in flight is dropped once no other request waits on it (`CachedReadOptions.signal`)
   const gaveUp = new AbortController();
-  const c = { ...t, signal: gaveUp.signal };
-  // the crossings too: the lead links their card (`#mwk-crossings`) only when they were read
-  const crossingsP = other ? none : readBlock(cache, lang, "/v1/motorways/{road}/crossings", at, t);
-  const parkingOn = only === undefined || only === "parking";
-  const chargingOn = only === undefined || only === "charging";
-  // the cards' reads start here, beside the page's own (as main's one `Promise.all` did), never after them: each gets the
-  // `timeoutMs` the page's budget fixed at its start, so one started after the own reads could end past the budget, and on
-  // a whole-list page past the edge's proxy timeout. An address that turns out no page gives them up (`gaveUp`): a read
-  // still queued leaves the queue, one in flight is dropped once no other request waits on it (`CachedReadOptions.signal`)
-  const cardsP = Promise.all([
-    other ? none : exitLampOf(),
-    // today's hours are the road page's alone: an exit page neither shows them nor credits them (`liveHead`, `usedAttributions`)
-    other || segment !== undefined ? none : readBlock(cache, lang, "/v1/motorways/{road}/timeline", at, c),
-    other ? none : readBlock(cache, lang, "/v1/motorways/{road}/weather", at, c),
-    other ? none : readBlock(cache, lang, "/v1/motorways/{road}/road-weather", at, c),
-    other ? none : readBlock(cache, lang, "/v1/motorways/{road}/places", at, c),
-    other ? none : readBlock(cache, lang, "/v1/motorways/{road}/along", at, c),
-    // the road map's Großstädte (0.11.7's held context, #984): one national read, the same key for every road's map,
-    // which the cache holds for all of them; an exit page's map is its junction's and asks none
-    other || segment !== undefined ? none : readBlock(cache, lang, "/v1/map/layers/towns", { min_population: OVERVIEW_MIN_POPULATION }, c),
-    parkingOn ? readBlock(cache, lang, "/v1/motorways/{road}/parking-options", at, c) : none,
-    parkingOn ? readBlock(cache, lang, "/v1/motorways/{road}/car-parks", at, c) : none,
-    chargingOn ? readBlock(cache, lang, "/v1/motorways/{road}/charging", { ...at, ...o.charging }, c) : none,
-    other ? none : readBlock(cache, lang, "/v1/motorways/{road}/speed-cameras", { ...at, limit: MOTORWAY_SPEED_ROWS }, c),
-    other ? none : banOf(c),
-    other ? none : circleOf(c),
-  ]);
-  // an address that is no page: its card reads are given up and their outcome is never read
+  const cardsP = cardReads(asked, own.list, gaveUp.signal);
   const giveUp = <A>(answer: A): A => {
     gaveUp.abort();
     cardsP.catch(() => undefined);
     return answer;
   };
-  const [chosen, verdict, cond, list, exitWays, lines, crossings] = await Promise.all([chosenP, o.verdict ?? "unlisted", condP, listP, exitP, linesP, crossingsP]).catch((err: unknown) => {
+  const [chosen, verdict, cond, list, exitWays, lines, crossings] = await Promise.all([own.chosen, o.verdict ?? "unlisted", own.cond, own.list, own.exit, linesP, crossingsP]).catch((err: unknown) => {
     // an own read that threw leaves no page either: the cards are given up, the error is the caller's
     giveUp(null);
     throw err;
@@ -219,8 +229,8 @@ export async function fetchMotorwayPageStreamed(
   // the register answered and holds no such road (an address like /autobahn/a999): no page, the index (today's 301),
   // never the degraded page an unread source gets
   if (list !== null && junctionsOf(list, road) === null && cond === null) return giveUp({ kind: "not-found" });
-  const render = (r: Omit<MotorwayReads, "cond" | "list" | "exitWays" | "lines" | "chargingBar"> & { readonly chargingCircle: BlockRead | null }): MotorwayApiAnswer => {
-    const page = renderMotorwayPage(lang, road, { ...r, cond, list, exitWays, lines, chargingBar: { filter: chargingFilter, circle: r.chargingCircle } }, o.segment, nowOf(), {
+  const render = ({ chargingCircle, ...cards }: CardReads): MotorwayApiAnswer => {
+    const page = renderMotorwayPage(lang, road, { ...cards, cond, list, exitWays, lines, crossings, chargingBar: { filter: o.chargingFilter ?? NO_CHARGING_FILTER, circle: chargingCircle } }, o.segment, nowOf(), {
       verdict,
       find: o.find ?? "",
       layers: o.layers ?? null,
@@ -234,10 +244,10 @@ export async function fetchMotorwayPageStreamed(
   // the head: the page written from its own reads alone, every card's read unanswered — its root's title, description,
   // robots and exit, its first block and its lead are the whole page's (they rest on the conditions, the junctions, the
   // exit's ways and the map's lines)
-  const head = render({ exitLamp: null, timeline: null, crossings, weather: null, roadWeather: null, places: null, along: null, towns: null, parking: null, carParks: null, charging: null, speed: null, ban: null, chargingCircle: null });
+  const head = render(NO_CARD_READS);
   if (head.kind !== "page") return giveUp(head);
-  const page = cardsP.then(([exitLamp, timeline, weather, roadWeather, places, along, towns, parking, carParks, charging, speed, ban, chargingCircle]) => {
-    const whole = render({ exitLamp, timeline, crossings, weather, roadWeather, places, along, towns, parking, carParks, charging, speed, ban, chargingCircle });
+  const page = cardsP.then((cards) => {
+    const whole = render(cards);
     // the status was the head's: the same own reads cannot write another one with the cards
     if (whole.kind !== "page") throw new Error(`the motorway page's cards changed its answer to ${whole.kind}`);
     return whole;
