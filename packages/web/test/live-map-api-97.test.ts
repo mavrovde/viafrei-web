@@ -14,27 +14,21 @@ import { createApiCache } from "../src/api/cache.js";
 import { RAIL_INFRAGO } from "../src/generated/rail-infrago.js";
 import { VG2500, VG2500_CREDIT_DE } from "../src/generated/vg2500.js";
 import { VG2500_KREISE } from "../src/generated/vg2500-kreise.js";
-import {
-  LAYER_KEYS,
-  RAIL_INFRAGO_CREDIT_DE,
-  STATE_LIVE_MAP_ID,
-  drawnAs,
-  hoursOf,
-  kreiseLayerSvg,
-  kreiseOnMap,
-  liveMapHtml,
-  overlayPayload,
-  pathsOf,
-  railLayerSvg,
-  readLiveMapWithin,
-  readOverlay,
-  roadsOnMap,
-  simplify,
-  type LiveMapReads,
-} from "../src/blocks/live-map.js";
+import { RAIL_INFRAGO_CREDIT_DE } from "../src/features/live-map/credits.js";
+import { liveMapHtml, type LiveMapReads } from "../src/features/live-map/figure.js";
+import { kreiseLayerSvg, railLayerSvg } from "../src/features/live-map/geometry.js";
+import { drawnAs, LAYER_KEYS } from "../src/features/live-map/layers.js";
+import { pathsOf } from "../src/features/live-map/lines.js";
+import { kreiseOnMap, overlayPayload } from "../src/features/live-map/overlay.js";
+import { readLiveMapWithin, readOverlay } from "../src/features/live-map/read.js";
+import { hoursOf, roadsOnMap } from "../src/features/live-map/roads.js";
+import { STATE_LIVE_MAP_ID } from "../src/features/live-map/rules.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { liveMapFigureFromApi, mapLayerFromApi, motorwayOverlayFromApi, saLayerOf } from "../src/lib/live-map-api.js";
-import { hasLiveMap, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "../src/lib/live-map.js";
+import { liveMapFigureFromApi, mapLayerFromApi, motorwayOverlayFromApi } from "../src/features/live-map/answers.js";
+import { saLayerOf } from "../src/features/live-map/delays.js";
+import { hasLiveMap } from "../src/features/live-map/figure.js";
+import { isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "../src/features/live-map/guards.js";
+import { simplifyPts } from "../src/features/map/geometry.js";
 import { metaOf } from "../src/home/germany-now.js";
 import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 import { statePageOf } from "./state-page-of.js";
@@ -108,8 +102,8 @@ describe("the live map's lines from the API (viafrei-web#97)", () => {
   });
 
   it("simplifies by Douglas–Peucker: a point within the tolerance goes, one beyond it stays", () => {
-    expect(simplify([{ x: 0, y: 0 }, { x: 5, y: 1 }, { x: 10, y: 0 }], 2)).toHaveLength(2);
-    expect(simplify([{ x: 0, y: 0 }, { x: 5, y: 3 }, { x: 10, y: 0 }], 2)).toHaveLength(3);
+    expect(simplifyPts([{ x: 0, y: 0 }, { x: 5, y: 1 }, { x: 10, y: 0 }], 2)).toHaveLength(2);
+    expect(simplifyPts([{ x: 0, y: 0 }, { x: 5, y: 3 }, { x: 10, y: 0 }], 2)).toHaveLength(3);
   });
 });
 

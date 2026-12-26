@@ -91,7 +91,7 @@ describe("no other module writes a line", () => {
    * `blocks/common.ts` reads such a line and writes none. The others are finished lines of map bases, whose words their
    * publisher prescribes and which come with no note, and the home's list that repeats lines its tiles print.
    */
-  const FIXED = ["blocks/common.ts", "blocks/live-map.ts", "components/Sources.astro", "generated/vg2500.ts"];
+  const FIXED = ["blocks/common.ts", "components/Sources.astro", "features/live-map/credits.ts", "generated/vg2500.ts"];
   it("by the design system's frame of the design system or by its own markup", () => {
     const writes = readdirSync(src, { recursive: true, encoding: "utf8" })
       .filter((f) => /\.(?:ts|astro)$/u.test(f) && f !== join("shared", "credit-lines.ts"))

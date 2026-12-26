@@ -1198,7 +1198,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .mw-hot { fill: none; stroke: var(--error); stroke-linejoin: round; stroke-linecap: round; }
 .mw-key--hot { border-radius: 2px; background: var(--error); }
 .motorway-overview__svg { max-height: 70vh; }
-/* #1183: the live map — the overview's own paths re-classed by the script (`lib/live-map.ts`); without it nothing here
+/* #1183: the live map — the overview's own paths re-classed by the script (`features/live-map`); without it nothing here
    applies but the link focus. States repeat the legend's words: closure --error, jam --stale, roadworks a dashed
    --fg-muted over the line; tokens only, both themes hold. The live map takes the touch gestures (AC 7). */
 .lmap__view { position: relative; }

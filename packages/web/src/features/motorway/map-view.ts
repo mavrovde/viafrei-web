@@ -1,7 +1,7 @@
 /** What the road's map draws, before it is drawn: its frame, the road's runs, the reports and the sites with a place in it, the stretch ahead and behind, the labels. */
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { pathsOf } from "../../blocks/live-map.js";
+import { pathsOf } from "../live-map/lines.js";
 import { aheadBehind, type PageYou } from "../../blocks/motorway-you.js";
 import { frameOf } from "../map/projection.js";
 import type { Lang } from "../../site/pages.js";

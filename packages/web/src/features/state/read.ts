@@ -4,7 +4,9 @@
  */
 import type { ApiCache } from "../../api/cache.js";
 import { type BlockRead, readBlock } from "../../blocks/common.js";
-import { LIVE_MAP_READ_MS, type LiveMapReads, readLiveMapWithin } from "../../blocks/live-map.js";
+import type { LiveMapReads } from "../live-map/figure.js";
+import { readLiveMapWithin } from "../live-map/read.js";
+import { LIVE_MAP_READ_MS } from "../live-map/rules.js";
 import type { Lang } from "../../site/pages.js";
 import { AFFECTED_PATH } from "../station/top.js";
 import { STATE_LIMITS } from "./rules.js";

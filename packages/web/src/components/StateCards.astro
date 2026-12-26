@@ -6,7 +6,8 @@
  */
 import type { Lang } from "../site/pages.js";
 import type { StreamedBlock } from "../lib/streamed-block.js";
-import { hasLiveMap, liveMapScript } from "../lib/live-map.js";
+import { hasLiveMap } from "../features/live-map/figure.js";
+import { liveMapScript } from "../features/live-map/script.js";
 import LateError from "./LateError.astro";
 
 interface Props {

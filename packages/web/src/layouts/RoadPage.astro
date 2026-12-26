@@ -20,7 +20,8 @@ import { nextRoads } from "../lib/next-step.js";
 import type { RoadHead } from "../lib/road-page.js";
 import { liftPlaceFirst } from "../lib/place-head.js";
 import roadPageCss from "../styles/road-page.css?raw";
-import { hasLiveMap, liveMapScript } from "../lib/live-map.js";
+import { hasLiveMap } from "../features/live-map/figure.js";
+import { liveMapScript } from "../features/live-map/script.js";
 
 interface Props {
   lang: Lang;

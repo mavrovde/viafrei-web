@@ -17,7 +17,8 @@ import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
-import { hasLiveMap, LIVE_MAP_SCRIPT_CACHE } from "../src/lib/live-map.js";
+import { hasLiveMap } from "../src/features/live-map/figure.js";
+import { LIVE_MAP_SCRIPT_CACHE } from "../src/features/live-map/rules.js";
 import { HOME_RAW_MAX } from "../scripts/budget.js";
 
 const PORT = 8834;

@@ -808,7 +808,7 @@ stmap__svg
 stmap-dot
 mw-land
 mw-borders
-# viafrei-web#97: the live map from viafrei-api (src/blocks/live-map.ts), the main app's digest names carried over.
+# viafrei-web#97: the live map from viafrei-api (src/features/live-map), the main app's digest names carried over.
 lmap__asof
 lmap__bar
 lmap__hint

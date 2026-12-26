@@ -39,7 +39,7 @@
  * id for the page's life); a section without one is a new element to the script and folds again.
  */
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
-import { HOME_LIVE_MAP_SLOT } from "./live-map.js";
+import { HOME_LIVE_MAP_SLOT } from "../features/live-map/rules.js";
 import { PAGE_HEAD_COPY } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { WITHOUT_ROWS } from "./card-rows.js";

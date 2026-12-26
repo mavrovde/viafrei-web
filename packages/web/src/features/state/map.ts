@@ -6,7 +6,8 @@
 import { esc, PAGE_HEAD_COPY } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { liveMapHtml, STATE_LIVE_MAP_ID } from "../../blocks/live-map.js";
+import { liveMapHtml } from "../live-map/figure.js";
+import { STATE_LIVE_MAP_ID } from "../live-map/rules.js";
 import { VG2500, VG2500_CREDIT_DE } from "../../generated/vg2500.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { arr, isNum, isObj, objs, str } from "../../shared/json.js";
