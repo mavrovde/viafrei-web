@@ -5,7 +5,7 @@ import { junctionNameHtml, wholeJunction } from "../../blocks/junction-name.js";
 import { wayOf } from "../../home/report-text.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
-import { oneSpaced } from "../../shared/text.js";
+import { textOnLine } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { ROUTE_WORDS } from "../../site/slug.js";
 import type { Situation } from "./situation.js";
@@ -18,8 +18,8 @@ export type JunctionHref = (name: string, no: string | null | undefined) => stri
  * and on the German page when the description quoted below says it already: as its whole, or as its start ("place · text").
  */
 function placeHtml(lang: Lang, s: Situation): string {
-  const place = typeof s.place === "string" ? oneSpaced(s.place) : "";
-  const said = oneSpaced(s.description ?? "");
+  const place = textOnLine(s.place);
+  const said = textOnLine(s.description);
   return place === "" || (showsOriginal(lang) && (said === place || said.startsWith(`${place} · `))) ? "" : `<span lang="de" translate="no">${esc(place)}</span>`;
 }
 

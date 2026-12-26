@@ -12,27 +12,26 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { rowNow } from "../features/situation/phase.js";
 import type { Situation } from "../features/situation/situation.js";
 import { pageWords, saysTheSame, showsOriginal } from "../i18n/original.js";
-import { oneSpaced } from "../shared/text.js";
+import { textOnLine } from "../shared/json.js";
 import { translationOf, type MessageTranslation } from "../shared/translation.js";
 
 type Facts = Readonly<Record<string, unknown>>;
 const factsOf = (s: Pick<Situation, "workFacts">): Facts | null => (typeof s.workFacts === "object" && s.workFacts !== null ? (s.workFacts as Facts) : null);
-const text = (v: unknown): string => (typeof v === "string" ? oneSpaced(v) : "");
 
 /** The API's translations of the facts' texts, for the note under a list that shows one. */
 export function workTranslations(s: Pick<Situation, "workFacts">): readonly MessageTranslation[] {
   const f = factsOf(s);
   return (["hoursText", "explanation"] as const).flatMap((k) => {
     const t = translationOf(f?.[`${k}Translation`]);
-    return t === null || saysTheSame(text(f?.[k]), t.text) ? [] : [t];
+    return t === null || saysTheSame(textOnLine(f?.[k]), t.text) ? [] : [t];
   });
 }
 
 /** What is built and why, as a message's text with its translation; null when none is published or the description says the same. */
 export function explanationOf(s: Pick<Situation, "workFacts" | "description" | "road" | "kind">): Pick<Situation, "description" | "descriptionTranslation" | "road" | "kind"> | null {
   const f = factsOf(s);
-  const said = text(f?.["explanation"]);
-  return said === "" || said === text(s.description) ? null : { description: said, descriptionTranslation: translationOf(f?.["explanationTranslation"]), road: s.road ?? null, kind: s.kind };
+  const said = textOnLine(f?.["explanation"]);
+  return said === "" || said === textOnLine(s.description) ? null : { description: said, descriptionTranslation: translationOf(f?.["explanationTranslation"]), road: s.road ?? null, kind: s.kind };
 }
 
 /** Under a list whose publisher states facts of works, once: a width or weight not said is not published, which is no "no limit". */
@@ -48,16 +47,16 @@ export function workFactsHtml(lang: Lang, s: Situation, publisher: string | null
     const said = esc(fill(copy, { n: numberFormat(TAGS[lang], { maximumFractionDigits: 2 }).format(v) }));
     return [strong ? `<strong>${said}</strong>` : said];
   };
-  const [from, to] = [text(f["from"]), text(f["to"])];
+  const [from, to] = [textOnLine(f["from"]), textOnLine(f["to"])];
   // a street or a house number as published: a name, never translated
   const named = (copy: string, a: string, b: string): string => esc(fill(copy, { a: "\u0001", b: "\u0002" })).replace("\u0001", () => `<span lang="de" translate="no">${esc(a)}</span>`).replace("\u0002", () => `<span lang="de" translate="no">${esc(b)}</span>`);
   const one = from === "" ? to : from;
   const stands = rowNow(s, now);
   const paths: Readonly<Record<string, string>> = stands === "to_come" ? c.pathsToCome : stands === "over" ? {} : c.paths;
-  const hours = text(f["hoursText"]);
+  const hours = textOnLine(f["hoursText"]);
   const said = pageWords(lang, hours, translationOf(f["hoursTextTranslation"]));
   const hoursHtml = said.by === "translation" || showsOriginal(lang) ? esc(said.by === "none" ? hours : said.text) : said.by === "publisher" ? `<span lang="de">${esc(hours)}</span>` : `<span lang="de">${esc(hours)}</span> (${esc(BLOCKS_COPY[lang].entries.inGerman)})`;
-  const page = text(f["publisherPage"]);
+  const page = textOnLine(f["publisherPage"]);
   return [
     ...figure(f["remainingWidthM"], c.width, true),
     ...figure(f["maxWeightT"], c.weight, true),
