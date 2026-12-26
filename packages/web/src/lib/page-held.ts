@@ -19,8 +19,9 @@
  *    `no-store` alone is NOT a refusal: every database page layout sends it for freshness (no cache may serve a
  *    closure that has ended), so refusing it would hold nothing; what makes a render one visitor's is named above;
  *  - it is not a whole 200 (a degraded answer, any other status, a HEAD).
- * A PAGE THAT IS GONE IS FORGOTTEN: a 404 or a 410 of an address, whoever asked, drops every copy held of it
- * (`forgetGone`), so a later 503 never hands a crawler the old 200. A 503, a timeout and a cut answer keep it.
+ * A PAGE THAT IS GONE IS FORGOTTEN: when the API says itself that a page's slug names nothing, whoever asked, every copy
+ * held of that page is dropped (`forgetGone`), so a later 503 never hands a crawler the old 200. Any other answer keeps
+ * it: a 503, a timeout, a cut answer, a 404 of an address no page reads.
  * FUEL IS NEVER HELD OR REPLAYED: the fuel pages carry the MTS-K prices (Tankerkönig), which may not be handed to a
  * corpus crawler from a store of ours, so `HELD_PAGE` does not name them at all.
  *
@@ -80,14 +81,15 @@ export function verifiedReplay(o: { readonly method: string; readonly url: URL; 
 }
 
 /**
- * The middleware's forget, before the replay: a 404 or a 410 says the page is not there, to every client alike (the
- * path alone decides it, never the query), so every copy held of it goes: each query, each map platform, with and
- * without a slash at its end. Any other status keeps them.
+ * The middleware's forget: `path` is the address a page built from a slug the API itself said names nothing
+ * (`locals.gonePath`), so every copy held of it goes: each query, each map platform, with and without a slash at its
+ * end. Never the request's address with the answer's status: Astro reads a path loosely (an encoded backslash is a
+ * slash, an encoded tab nothing), so a 404 of a misspelt address can carry a living page's path, and anybody could
+ * empty the store with it.
  */
-export function forgetGone(o: { readonly method: string; readonly url: URL; readonly status: number }): void {
-  if (!isGet(o.method) || (o.status !== 404 && o.status !== 410) || !HELD_PAGE.test(o.url.pathname)) return;
-  const page = withoutEndSlash(o.url.pathname);
-  store.dropWhere((key) => pageOfKey(key) === page);
+export function forgetGone(path: string): void {
+  if (!HELD_PAGE.test(path)) return;
+  store.dropWhere((key) => pageOfKey(key) === path);
 }
 
 /** S7: an answer that says it is one client's — it sets a cookie, varies by one, or is private to its receiver. */

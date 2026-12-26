@@ -360,7 +360,7 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, li
   return `<section class="roadpage" id="roadpage"${head}>${roadFirstHtml(lang, m, lacksSources(read))}<p class="lead roadpage__intro">${lead}</p>${summary}${roadMapHtml(lang, m, live)}${groups}${more}${places}${sources}</section>`;
 }
 
-type RoadRead = { readonly kind: "ok"; readonly html: string } | { readonly kind: "missing" } | { readonly kind: "failed" };
+type RoadRead = { readonly kind: "ok"; readonly html: string } | { readonly kind: "missing"; /** by the API's own problem (`ApiCache`) */ readonly said?: true } | { readonly kind: "failed" };
 
 /** One road's page by its canonical id: its 404 is no road (the 404 page), any other failure unavailable. */
 export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: { readonly timeoutMs?: number; readonly now?: () => Date } = {}): Promise<RoadRead> {
@@ -376,7 +376,7 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: {
   const liveP = readLiveMapWithin(cache, lang, LIVE_MAP_READ_MS, t);
   const answer = await answerP;
   // the API's 404 is no such road (the 404 page); a road no reading names is a 200 with an empty list, its page
-  if (answer.state === "not-found") return { kind: "missing" };
+  if (answer.state === "not-found") return { kind: "missing", ...(answer.said === true ? { said: true } : {}) };
   if (answer.state !== "fresh" && answer.state !== "stale") return { kind: "failed" };
   const meta = metaOf(answer.envelope.meta);
   if (meta === null) return { kind: "failed" };
@@ -394,7 +394,7 @@ export async function resolveRoadPageFromApi(lang: Lang, raw: string, cache: Api
   if (a.kind === "none") return { kind: "missing" };
   if (a.kind === "respell") return { kind: "redirect", to: roadPath(lang, a.id) };
   const r = await readRoadPage(cache, lang, a.id, o);
-  if (r.kind === "missing") return { kind: "missing" };
+  if (r.kind === "missing") return { kind: "missing", ...(r.said === true ? { gonePath: roadPath(lang, a.id) } : {}) };
   if (r.kind === "failed") return { kind: "unavailable" };
   return { kind: "page", id: a.id, path: roadPath(lang, a.id), head: roadHeadOf(r.html, lang) };
 }

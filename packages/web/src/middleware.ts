@@ -214,9 +214,9 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
   // database page that could not be read now is answered with the last copy this process rendered (`lib/page-held.ts`),
   // a 200 marked degraded; only with nothing held does it keep its 503, counted apart (`verified_refused`)
   const cls = currentAgentClass();
-  // a page that is not there any more (404, 410) is not replayed later: its held copies go. A page's rewrite to /404
-  // runs an inner pass of its own; this outer one still holds the address that was asked
-  forgetGone({ method: context.request.method, url: context.url, status: response.status });
+  // the page says that the API holds nothing under its slug (`locals.gonePath`): it is not replayed later. The locals
+  // are the request's own, kept through a page's rewrite to /404
+  if (context.locals.gonePath !== undefined) forgetGone(context.locals.gonePath);
   const replay = verifiedReplay({ method: context.request.method, url: context.url, mapPlatform: context.locals.mapPlatform, cls, response });
   if (replay.flags !== null) {
     response = replay.response;

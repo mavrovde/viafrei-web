@@ -28,6 +28,8 @@ declare namespace App {
     budgetEndsAt?: number;
     /** #1205 review B1: set by a render that read the visitor — the request's address, the GeoIP file, a near-IP or around block, the fuel board's withholding — so it is never held for a crawler (`lib/page-held.ts`). */
     perVisitor?: boolean;
+    /** Set by a page whose slug the API itself said names nothing (its 404 `not-found` or 410 `gone`): the page's own address, built from that slug; the copies held of it for a crawler are dropped (`lib/page-held.ts`). */
+    gonePath?: `/${string}` | undefined;
     /** The header's own location island (`Header.astro`), written right after the page's H1 by the first `PageHead` or `Hero` that takes it, else at the end of `<main>` (`lib/header-island.ts`). */
     headerIsland?: string | null;
     /** The whole sheet's address until a page head links it (`lib/header-island.ts`). */

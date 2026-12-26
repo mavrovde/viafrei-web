@@ -14,6 +14,8 @@ if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
 // viafrei-web#13: writes the page from viafrei-api; #1310: inside the request's budget (a verified crawler's eight seconds)
 const a = await resolveChargingPageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: withinBudget({ timeoutMs: env.placeTimeoutMs }, Astro.locals.budgetEndsAt).timeoutMs });
+// the API itself said this address names nothing: its held page goes (`lib/page-held.ts`)
+if ("gonePath" in a) Astro.locals.gonePath = a.gonePath;
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 ---

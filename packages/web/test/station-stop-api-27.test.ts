@@ -69,6 +69,22 @@ describe("#27: a stop around a station on viafrei-api", () => {
     expect(new Set(g.calls.map((c) => c.operationId))).toEqual(new Set(["getStationPage"]));
   });
 
+  it("the station's own board unread: a stop not found is the 503, a three-part key and an old one alike; a stop found is its page", async () => {
+    const m = createApiMock({ fields: "all", respond: { listStationDepartures: () => problem(503, "upstream-unavailable") } });
+    const api = { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 1000, now: () => NOW };
+    for (const k of ["de-05315-99999", "de-08317-33014-1-1"]) expect(await resolveStationStop("de", "koeln-hbf", k, api), k).toEqual({ kind: "unavailable" });
+    expect((await resolveStationStop("de", "koeln-hbf", "de-05315-11212", api)).kind).toBe("page");
+  });
+
+  it("only the API's own word on the station names the stop's address gone (`gonePath`), never a key its boards do not list", async () => {
+    const with_ = (status: number, name: string) => ({ cache: createApiCache({ baseUrl: API_BASE, fetchImpl: createApiMock({ fields: "all", respond: { getStationPage: () => problem(status, name) } }).fetch, env: {} }), timeoutMs: 1000, now: () => NOW });
+    const gonePath = "/de/station/koeln-hbf/stop/de-05315-11212";
+    expect(await resolveStationStop("de", "koeln-hbf", "de-05315-11212", with_(410, "gone"))).toEqual({ kind: "gone", gonePath });
+    expect(await resolveStationStop("de", "koeln-hbf", "de-05315-11212", with_(404, "not-found"))).toEqual({ kind: "missing", gonePath });
+    expect(await resolveStationStop("de", "koeln-hbf", "de-05315-99999", setup().api)).toEqual({ kind: "missing" });
+    expect(await resolveStationStop("de", "koeln-hbf", "de-08317-33014-1-1", setup().api)).toEqual({ kind: "gone" });
+  });
+
   it("another spelling of the station is a 301 to its stop under the canonical slug", async () => {
     expect(await resolveStationStop("de", "Koeln-Hbf", "de-05315-11212", setup().api)).toEqual({ kind: "redirect", to: "/de/station/koeln-hbf/stop/de-05315-11212" });
   });

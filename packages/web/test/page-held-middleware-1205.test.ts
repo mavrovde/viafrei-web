@@ -75,17 +75,20 @@ describe("#1205 review N7: the middleware holds only a verified crawler's own re
   });
 });
 
-describe("a page that is gone: the middleware forgets its held copy, whoever was told", () => {
-  /** The answer of a page that is not there; `secured` as a rewrite to /404 leaves its inner pass, its policy already set. */
-  const notThere = (status: number, secured: boolean) => () => (): Promise<Response> =>
-    Promise.resolve(new Response("<!doctype html><html><head></head><body><h1>gone</h1></body></html>", { status, headers: { "content-type": "text/html; charset=utf-8", ...(secured ? { "Content-Security-Policy": "default-src 'none'" } : {}) } }));
+describe("a page that is gone: the middleware forgets its held copy when the page says so (`locals.gonePath`), whoever was told", () => {
+  /** The answer of a page that is not there; `said`: the page named its own address as gone. */
+  const notThere = (status: number, said: boolean) => (l: Locals) => (): Promise<Response> => {
+    if (said) l["gonePath"] = PATH;
+    return Promise.resolve(new Response("<!doctype html><html><head></head><body><h1>gone</h1></body></html>", { status, headers: { "content-type": "text/html; charset=utf-8" } }));
+  };
 
-  for (const [name, status, secured] of [["410", 410, false], ["404 by a rewrite", 404, true], ["404 the page wrote itself", 404, false]] as const) {
+  for (const status of [404, 410]) {
     for (const who of ["crawler", "person"] as const) {
-      it(`200, ${name} to a ${who}, 503: the 503, not the old page`, async () => {
+      it(`200, ${String(status)} to a ${who}, 503: the 503, not the old page; a ${String(status)} without the page's word keeps the copy`, async () => {
         await run("crawler", page("old-page"));
+        expect((await run(who, notThere(status, false))).status).toBe(status);
         expect(heldPages().pages).toBe(1);
-        expect((await run(who, notThere(status, secured))).status).toBe(status);
+        expect((await run(who, notThere(status, true))).status).toBe(status);
         expect(heldPages().pages).toBe(0);
         expect((await run("crawler", unavailable)).status).toBe(503);
       });

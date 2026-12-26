@@ -61,6 +61,12 @@ export function problemTypeOf(body: unknown): ApiProblemType {
   return code === "overloaded" || code === "rate-limited" ? code : "other";
 }
 
+/** What a problem's `type` URI names (`…/problems/<name>`); null for a body that is no problem of the API's own catalogue. */
+export function problemNameOf(body: unknown): string | null {
+  const type = typeof body === "object" && body !== null ? (body as { readonly type?: unknown }).type : undefined;
+  return typeof type === "string" ? (/\/problems\/([a-z0-9-]+)$/u.exec(type)?.[1] ?? null) : null;
+}
+
 /** The refusals of one request, counted while its render runs (`inApiProblems`) and read once its body is read. */
 type ApiProblemCount = Map<ApiProblemKey, number>;
 const scope = new AsyncLocalStorage<ApiProblemCount>();

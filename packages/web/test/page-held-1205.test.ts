@@ -161,17 +161,14 @@ describe("#1205 review B1: only a verified crawler's own render that read no vis
   });
 });
 
-describe("a page that is gone (404, 410) is never replayed: every copy held of its address goes", () => {
-  const answer = (path: string, status: number, method = "GET"): void => forgetGone({ method, url: new URL(`http://shell${path}`), status });
+describe("a page the API said is gone is never replayed: every copy held of its address goes (`forgetGone`)", () => {
   for (const [family, path] of FAMILIES) {
-    for (const status of [404, 410]) {
-      it(`${family}: 200, ${String(status)}, 503 → the 503, no old page`, () => {
-        expect(keep(path)).toBe(true);
-        answer(path, status);
-        expect(heldPages()).toMatchObject({ pages: 0, bytes: 0 });
-        expect(replay(path, "search").response.status).toBe(503);
-      });
-    }
+    it(`${family}: 200, gone, 503 → the 503, no old page`, () => {
+      expect(keep(path)).toBe(true);
+      forgetGone(path);
+      expect(heldPages()).toMatchObject({ pages: 0, bytes: 0 });
+      expect(replay(path, "search").response.status).toBe(503);
+    });
   }
 
   it("every form of the address: each map platform, each query, with and without a slash at its end; no other page's", () => {
@@ -179,18 +176,9 @@ describe("a page that is gone (404, 410) is never replayed: every copy held of i
     const others = ["/de/place/koeln-deutz", "/en/place/koeln", "/de/place/koel", "/de/station/koeln"];
     for (const p of others) keep(p);
     expect(heldPages().pages).toBe(9 + others.length);
-    answer("/de/place/koeln?x=1", 410);
+    forgetGone("/de/place/koeln");
     expect(heldPages().pages).toBe(others.length);
     for (const p of others) expect(replay(p, "search").response.status, p).toBe(200);
-  });
-
-  it("any other answer keeps the copy; a HEAD's 410 drops it, a POST's 404 does not", () => {
-    keep("/de/place/koeln");
-    for (const status of [200, 301, 304, 429, 500, 503, 504]) answer("/de/place/koeln", status);
-    answer("/de/place/koeln", 404, "POST");
-    expect(replay("/de/place/koeln", "search").response.status).toBe(200);
-    answer("/de/place/koeln", 410, "HEAD");
-    expect(heldPages().pages).toBe(0);
   });
 });
 

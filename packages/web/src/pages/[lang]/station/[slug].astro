@@ -21,6 +21,8 @@ const params = new URLSearchParams(Astro.url.searchParams);
 if (params.get("access") === "1" && !params.has("stepfree")) params.set("stepfree", "1");
 // the status and the head from the station's own reads; its cards are read beside them and written after the H1
 const a = await resolveStationPageStreamed(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt).timeoutMs }, params);
+// the API itself said this address names nothing: its held page goes (`lib/page-held.ts`)
+if ("gonePath" in a) Astro.locals.gonePath = a.gonePath;
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);

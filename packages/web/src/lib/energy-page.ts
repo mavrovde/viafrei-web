@@ -82,9 +82,10 @@ export function energyHeadOf(fragment: string, kind: EnergyKind, slug: string): 
 
 export type EnergyPageAnswer =
   | { readonly kind: "unavailable" }
-  | { readonly kind: "missing" }
-  /** An older address the API knows under another slug: 410, no redirect, no link. */
-  | { readonly kind: "gone" }
+  /** `gonePath`, here and below: this page's address, when the API itself said its slug names nothing (`locals.gonePath`). */
+  | { readonly kind: "missing"; readonly gonePath?: `/${string}` }
+  /** An older address the API knows under another slug, or a site it says is closed for good: 410, no redirect, no link. */
+  | { readonly kind: "gone"; readonly gonePath?: `/${string}` }
   | { readonly kind: "page"; readonly slug: string; readonly path: `/${string}`; readonly head: EnergyHead; readonly area: ObjectArea };
 
 type ChargingApiPath = {
@@ -112,9 +113,8 @@ export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: C
     ? (at: string, p: { readonly label: string; readonly slug: string } | null, timeoutMs: number) => readPlaceCardsBundle(api.cache, lang, at, { timeoutMs, ...(p === null ? {} : { placeId: p.slug, town: p.label }) })
     : undefined;
   const r = await readChargingPage(api.cache, lang, raw, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now }), ...(cardsOf === undefined ? {} : { cardsOf }) });
-  if (r.kind === "missing") return { kind: "missing" };
+  if (r.kind === "missing" || r.kind === "gone") return { kind: r.kind, ...(r.said === true ? { gonePath: energyPath("charging", lang, raw) } : {}) };
   if (r.kind === "failed") return { kind: "unavailable" };
-  if (r.kind === "gone") return { kind: "gone" };
   const area: ObjectArea = r.at === null ? { kind: "none" } : later ? await cardsLaterArea({ lang, kind: "charging", at: r.at, label: r.label, ...(r.own === undefined || r.own === null ? {} : { own: r.own.slug }) }, r.place ?? null) : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, ...(r.cards === undefined ? {} : { reads: r.cards }), timeoutMs: Math.max(1, endsAt - Date.now()), ...(api.now === undefined ? {} : { now: api.now() }) });
   return { kind: "page", slug: raw, path: energyPath("charging", lang, raw), head: energyHeadOf(r.html, "charging", raw), area };
 }

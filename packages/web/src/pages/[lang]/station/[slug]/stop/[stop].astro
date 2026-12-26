@@ -25,6 +25,8 @@ const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
 const a = await resolveStationStop(lang, Astro.params["slug"] ?? "", Astro.params["stop"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt).timeoutMs });
+// the API itself said this address names nothing: its held page goes (`lib/page-held.ts`)
+if ("gonePath" in a) Astro.locals.gonePath = a.gonePath;
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);

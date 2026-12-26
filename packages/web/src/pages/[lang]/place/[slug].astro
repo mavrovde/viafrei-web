@@ -22,6 +22,8 @@ const ev = chargingFilterForTopics(Astro.url.searchParams, topicsOf(Astro.url.se
 // the place page from viafrei-api: the slug's overview names its point, the cards are read there; a typed name is
 // looked up in the place catalogue (#739). The head and the H1 leave once the overview named the place; the cards follow
 const a = await resolvePlacePageStreamed(lang, Astro.params["slug"] ?? "", { api: siteApiCache(env.apiUrl), index: sitemapApiCache(env.apiUrl), timeoutMs: env.placeTimeoutMs, request: Astro.request, open, ev, endsAt: Astro.locals.budgetEndsAt });
+// the API itself said this address names nothing: its held page goes (`lib/page-held.ts`)
+if ("gonePath" in a) Astro.locals.gonePath = a.gonePath;
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, a.temporary === true ? 302 : 301);
