@@ -84,6 +84,8 @@ describe("the block around a position", () => {
   it("credits what the map draws, each report's publishers, and the warnings where one is listed or a jam lies in one", () => {
     expect(families(item("closure", { situation: { sourceFamily: "police", alsoFrom: ["land"] } }))).toEqual(["drawn", "police", "land"]);
     expect(families(item("dwd"))).toEqual(["drawn", "warner"]);
+    expect(families(item("service"))).toEqual(["drawn", "bast_lcl"]);
+    expect(families(item("camera"))).toEqual(["drawn", "autobahn"]);
     expect(families(item("jam", { situation: { sourceFamily: "police" }, jam: { weather: { source: "dwd" } } }))).toEqual(["drawn", "police", "warner"]);
   });
 
