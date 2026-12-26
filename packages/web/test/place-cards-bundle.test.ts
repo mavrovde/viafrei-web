@@ -29,7 +29,7 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { placeCardsArea } from "../src/features/place/set.js";
 import { geodesicMetres } from "../src/features/place/cells.js";
 import { PLACE_CARDS_BUNDLE_PERMITS, readPlaceCardsBundle } from "../src/features/place/reads.js";
-import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
+import { resolveChargingPageFromApi } from "../src/features/charging/resolve.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { cachedPlaceIndex, clearHeldPlaceIndex } from "../src/lib/place-catalogue.js";

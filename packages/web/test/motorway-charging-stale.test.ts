@@ -1,7 +1,8 @@
 /** `MotorwayChargingSite.status.stale` is one word for the whole site: an outdated count is never shown as a current one. */
 import { describe, expect, it } from "vitest";
-import { chargingAvailabilityHtml, siteOf } from "../src/blocks/charging-page.js";
 import type { BlockRead } from "../src/blocks/common.js";
+import { siteOf } from "../src/features/charging/site.js";
+import { chargingAvailabilityHtml } from "../src/features/charging/status.js";
 import { chargingCard } from "../src/features/motorway/charging.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 

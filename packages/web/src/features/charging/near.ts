@@ -1,0 +1,53 @@
+/** The charging sites near a site: which rows of the charging card's answer they are, and their list items. */
+import { esc } from "@viafrei/design";
+import { type BlockRead, withRows } from "../../blocks/common.js";
+import { distanceText } from "../../blocks/place-fuel.js";
+import { arr, isObj, num, str } from "../../shared/json.js";
+import { energyPath } from "../../site/energy.js";
+import type { Lang } from "../../site/pages.js";
+import { ENERGY_ALTERNATIVES_SHOWN, ENERGY_NEAR_M } from "./rules.js";
+import type { Site } from "./site.js";
+
+/**
+ * The sites nearby off the charging card's answer: its rows within `ENERGY_NEAR_M`, nearest first, as many as a read of
+ * them would give, with those rows' credits (`withRows`). The API's contract requires every row's `distanceM` (an
+ * integer, never null, in the published ChargingSite schema), so a row without one is malformed and not listed.
+ */
+export function nearOf(card: BlockRead | null): BlockRead | null {
+  if (card === null || !Array.isArray(card.data)) return card;
+  const rows = card.data
+    .filter(isObj)
+    .flatMap((x) => {
+      const m = num(x["distanceM"]);
+      return m === null || m > ENERGY_NEAR_M ? [] : [{ x, m }];
+    })
+    .sort((a, b) => a.m - b.m)
+    .slice(0, ENERGY_ALTERNATIVES_SHOWN + 1)
+    .map((r) => r.x);
+  return withRows(card, rows);
+}
+
+/** The other sites nearby, each a page: the site itself and a site without a page left out, the nearest first. */
+export type NearSite = { readonly slug: string; readonly label: string; readonly metres: number; readonly family: string };
+export function nearSitesOf(data: unknown, own: Pick<Site, "slug" | "id"> | null): readonly NearSite[] {
+  return arr(data)
+    .filter(isObj)
+    .flatMap((x): NearSite[] => {
+      const slug = str(x["slug"]);
+      const metres = num(x["distanceM"]);
+      const family = str(x["sourceFamily"]);
+      if (slug === null || (own !== null && (slug === own.slug || str(x["id"]) === own.id)) || metres === null || family === null) return [];
+      const a = isObj(x["address"]) ? x["address"] : {};
+      const who = str(x["operator"]) ?? str(x["name"]) ?? "";
+      const label = [who, str(a["street"]) ?? ""].filter((s) => s !== "").join(", ");
+      return [{ slug, label: label === "" ? slug : label, metres, family }];
+    })
+    .sort((a, b) => a.metres - b.metres);
+}
+
+export const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;
+
+/** A nearby site's list item: its page link and its distance. */
+export function nearItem(lang: Lang, n: NearSite): string {
+  return `<li>${link(energyPath("charging", lang, n.slug), n.label)} <span class="energypage__dist">${esc(distanceText(lang, n.metres))}</span></li>`;
+}

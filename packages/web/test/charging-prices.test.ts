@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { OPUS_MT_CREDIT } from "../src/shared/translation.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import { chargingBlockHtml, siteOf } from "../src/blocks/charging-page.js";
+import { chargingBlockHtml } from "../src/features/charging/block.js";
+import { siteOf } from "../src/features/charging/site.js";
 import { pricesLine, pricesOf, type Prices } from "../src/blocks/charging-prices.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 

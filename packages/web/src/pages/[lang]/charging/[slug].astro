@@ -5,7 +5,7 @@ import GonePage from "../../../layouts/GonePage.astro";
 import { isLang } from "../../../i18n/index.js";
 import { readEnv } from "../../../lib/env.js";
 import { unavailableAnswer } from "../../../lib/degraded.js";
-import { resolveChargingPageFromApi } from "../../../lib/energy-page.js";
+import { resolveChargingPageFromApi } from "../../../features/charging/resolve.js";
 import { siteApiCache } from "../../../home/from-api.js";
 import { withinBudget } from "../../../lib/page-budget.js";
 

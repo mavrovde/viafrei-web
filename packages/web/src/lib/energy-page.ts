@@ -1,27 +1,14 @@
 /**
- * #1076: one fuel station's and one charging site's page. The page's head — title, description, robots, the name, the
- * day it last changed and the address facts the JSON-LD is built from — is carried on the rendered page's root and read
- * and STRIPPED here (`energyHeadOf`); a value that is not plausibly ours is ignored, and the layout falls back to its
- * own words. The charging page is read from viafrei-api (`resolveChargingPageFromApi`):
- *   - a slug that cannot be one (no ten-letter key) → the 404 page, nothing asked;
- *   - the API's site under the slug asked → the page; an answer under another slug (an older address: the ten-letter
- *     key published before the slugs were stored, or another record of the site's place) → the gone page (410), never
- *     a 301 and never a link (owner: a page answers only at its current slug), so a crawler drops it sooner;
- *   - none → the 404 page; the API not answering → 503, never a redirect.
+ * #1076: the head of a fuel station's and of a charging site's page — title, description, robots, the name, the day it last
+ * changed and the address facts the JSON-LD is built from — is carried on the rendered page's root and read and STRIPPED
+ * here (`energyHeadOf`); a value that is not plausibly ours is ignored, and the layout falls back to its own words.
  *
  * No fuel figure travels this way (data-steward #1065 PF1, applied to one station): the page's prices are a slot the
  * person-gated `/fragment/fuel-station` fills (`lib/fuel-station.ts`).
  */
-import type { Lang } from "../site/pages.js";
-import { energyPath, isEnergySlug, type EnergyKind } from "../site/energy.js";
-import { type ObjectArea } from "./object-area.js";
-import type { ApiCache } from "../api/cache.js";
-import { API_MAX_TIMEOUT_MS } from "../api/client.js";
-import { readChargingPage } from "../blocks/charging-page.js";
-import { placeCardsArea } from "../features/place/set.js";
-import { readPlaceCardsBundle } from "../features/place/reads.js";
-import { cardsLater, cardsLaterArea } from "./place-cards-later.js";
 import { attributeOf, shownValue } from "../shared/attributes.js";
+import type { EnergyKind } from "../site/energy.js";
+import type { ObjectArea } from "./object-area.js";
 
 const ENERGY_HEAD_TITLE_LIMIT = 140;
 const ENERGY_HEAD_DESCRIPTION_LIMIT = 300;
@@ -51,8 +38,6 @@ const coord = (v: string | null, limit: number): number | null => {
   const n = Number(v);
   return Math.abs(n) <= limit ? n : null;
 };
-
-
 
 /** The head off a page's fragment, and the fragment without it. A fragment about another page (kind or slug) yields no head. */
 export function energyHeadOf(fragment: string, kind: EnergyKind, slug: string): EnergyHead {
@@ -87,34 +72,3 @@ export type EnergyPageAnswer =
   /** An older address the API knows under another slug, or a site it says is closed for good: 410, no redirect, no link. */
   | { readonly kind: "gone"; readonly gonePath?: `/${string}` }
   | { readonly kind: "page"; readonly slug: string; readonly path: `/${string}`; readonly head: EnergyHead; readonly area: ObjectArea };
-
-type ChargingApiPath = {
-  readonly cache: ApiCache;
-  readonly timeoutMs?: number;
-  readonly now?: () => Date;
-};
-
-/**
- * viafrei-web#13: a charging site's page from the API, the same answers as the
- * digest's: a slug that cannot be a page → the 404 page, nothing asked; the API's 404 → the 404 page; another slug in
- * the answer → the gone page (410), never a 301 (owner: only the current slug is a page); any other failure → 503. The page's around block is the place
- * cards of the site's point (`placeCardsArea`), asked once the site's point is known, headed as today's page heads
- * it (`areaLabelOf`: "In der Nähe von <operator>, <street>, <town>") and with the site itself left out of its
- * charging card, as today's page leaves it out.
- */
-export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: ChargingApiPath): Promise<EnergyPageAnswer> {
-  if (!isEnergySlug(raw)) return { kind: "missing" };
-  // one deadline for the page: the cards are given what is left of it after the site's reads
-  const endsAt = Date.now() + (api.timeoutMs ?? API_MAX_TIMEOUT_MS);
-  // the cards are read with the site's whereabouts, and the sites nearby are their charging card (one read)
-  // owner 2026-12-21: anyone but a verified crawler gets the cards in the browser (`lib/place-cards-later.ts`): no bundle here
-  const later = cardsLater();
-  const cardsOf = !later
-    ? (at: string, p: { readonly label: string; readonly slug: string } | null, timeoutMs: number) => readPlaceCardsBundle(api.cache, lang, at, { timeoutMs, ...(p === null ? {} : { placeId: p.slug, town: p.label }) })
-    : undefined;
-  const r = await readChargingPage(api.cache, lang, raw, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now }), ...(cardsOf === undefined ? {} : { cardsOf }) });
-  if (r.kind === "missing" || r.kind === "gone") return { kind: r.kind, ...(r.said === true ? { gonePath: energyPath("charging", lang, raw) } : {}) };
-  if (r.kind === "failed") return { kind: "unavailable" };
-  const area: ObjectArea = r.at === null ? { kind: "none" } : later ? await cardsLaterArea({ lang, kind: "charging", at: r.at, label: r.label, ...(r.own === undefined || r.own === null ? {} : { own: r.own.slug }) }, r.place ?? null) : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, ...(r.cards === undefined ? {} : { reads: r.cards }), timeoutMs: Math.max(1, endsAt - Date.now()), ...(api.now === undefined ? {} : { now: api.now() }) });
-  return { kind: "page", slug: raw, path: energyPath("charging", lang, raw), head: energyHeadOf(r.html, "charging", raw), area };
-}

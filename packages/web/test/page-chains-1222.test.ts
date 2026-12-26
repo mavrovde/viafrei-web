@@ -15,7 +15,7 @@ import type { ApiFetch } from "../src/api/client.js";
 import { readStationIndex } from "../src/blocks/station-index.js";
 import { withAgentClass, type AgentClass } from "../src/lib/agent-class.js";
 import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
-import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
+import { resolveChargingPageFromApi } from "../src/features/charging/resolve.js";
 import { pageTimingOf } from "../src/lib/page-timing.js";
 import { resolveStationPageStreamed } from "../src/features/station/resolve.js";
 import { stationMeta } from "../src/site/meta.js";

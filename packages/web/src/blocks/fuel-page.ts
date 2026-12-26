@@ -34,7 +34,10 @@ import { berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js"
 import { creditsOf, creditsOfSeveral } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { fuelHead } from "./heads.js";
-import { areaLabelOf, CHARGING_NEAR_PATH, chargingCardQuery, ENERGY_ALTERNATIVES_SHOWN, LOCATION_PATH, nearItem, nearOf, nearSitesOf, whereaboutsOf, type NearSite, type Whereabouts } from "./charging-page.js";
+import { areaLabelOf } from "../features/charging/head.js";
+import { nearItem, nearOf, type NearSite, nearSitesOf } from "../features/charging/near.js";
+import { CHARGING_NEAR_PATH, chargingCardQuery, ENERGY_ALTERNATIVES_SHOWN } from "../features/charging/rules.js";
+import { LOCATION_PATH, type Whereabouts, whereaboutsOf } from "./whereabouts.js";
 import { placeCardsArea } from "../features/place/set.js";
 import { readPlaceCardsBundle } from "../features/place/reads.js";
 import { cardsLater, cardsLaterArea } from "../lib/place-cards-later.js";

@@ -1,5 +1,5 @@
 {
-  "src/blocks/charging-page.ts": { "ids": ["bnetza_lsr"], "why": "the charging register is the official list: 'laut Ladesäulenregister' is said of it alone until the API marks a site as fromRegister" },
+  "src/features/charging/site.ts": { "ids": ["bnetza_lsr"], "why": "the charging register is the official list: 'laut Ladesäulenregister' is said of it alone until the API marks a site as fromRegister" },
   "src/blocks/common.ts": { "ids": ["park_trucklounge_static", "park_trucklounge_dyn", "dwd_warnings", "autobahn"], "why": "the warnings' and lamps' first sources, used only while the API states no lampFamilies and no role; readings of a list are credited with it" },
   "src/blocks/example-fuel.ts": { "ids": ["tankerkoenig"], "why": "legal duty: the fuel price operation and its purpose note are bound to this one source by its terms" },
   "src/blocks/fuel-board.ts": { "ids": ["bkg_gvisys"], "why": "the fuel board's town names come from the municipality register, credited where the answer credits it" },

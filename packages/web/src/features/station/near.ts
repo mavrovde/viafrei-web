@@ -7,7 +7,7 @@
  */
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../../api/cache.js";
-import { LOCATION_PATH } from "../../blocks/charging-page.js";
+import { LOCATION_PATH } from "../../blocks/whereabouts.js";
 import { type BlockRead, contextOf, readBlock, sourcesFoot } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { distanceText, placePointOf } from "../../blocks/place-fuel.js";

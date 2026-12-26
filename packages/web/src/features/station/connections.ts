@@ -1,6 +1,6 @@
 /** The card of the connections: the station's town, the motorway junctions and the stations near it. */
 import { esc } from "@viafrei/design";
-import { whereaboutsOf } from "../../blocks/charging-page.js";
+import { whereaboutsOf } from "../../blocks/whereabouts.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { mapPart } from "../../blocks/map-app.js";

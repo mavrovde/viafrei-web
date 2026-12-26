@@ -755,7 +755,7 @@ news-entry
 news-entry--traffic
 news-entry__note
 news-traffic--none
-# viafrei-web#13: the charging site page from viafrei-api (src/blocks/charging-page.ts), the main app's digest names carried over.
+# viafrei-web#13: the charging site page from viafrei-api (src/features/charging/page.ts), the main app's digest names carried over.
 energypage__dist
 energypage__facts
 energypage__first

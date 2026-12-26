@@ -13,7 +13,7 @@ import type { ApiFetch, ApiResponse } from "../src/api/client.js";
 import { withAgentClass, type AgentClass } from "../src/lib/agent-class.js";
 import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
 import { resolveFuelPageFromApi } from "../src/blocks/fuel-page.js";
-import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
+import { resolveChargingPageFromApi } from "../src/features/charging/resolve.js";
 import { pageTimingOf, readBegins, type PageTiming } from "../src/lib/page-timing.js";
 import { SETTING_SPECS } from "../src/lib/settings.js";
 import { resolveStationPageStreamed } from "../src/features/station/resolve.js";

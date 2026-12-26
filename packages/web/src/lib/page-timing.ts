@@ -23,7 +23,7 @@
  *    (a held fresh copy is no stage): 1 when the page's reads all start together, 3 for a read, then one that needs its
  *    answer, then one that needs that one's;
  *  - `locationAsks`: how often a station's or a charging site's page asked `describeLocation` for its point because its own
- *    answer's `whereabouts` could not be used (`blocks/charging-page.ts` `whereaboutsReadOf`), a held copy's answer
+ *    answer's `whereabouts` could not be used (`blocks/whereabouts.ts` `whereaboutsReadOf`), a held copy's answer
  *    included: 0 on such a page is the read saved, and always 0 on every other page.
  */
 import { apiRequestNow } from "./api-problems.js";

@@ -6,7 +6,11 @@
  */
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import { CHARGING_DOTS_MAX, chargerBayHtml, chargingAvailabilityHtml, chargingBlockHtml, endedSourceLine, powerClassOf, REGISTER_FAMILY, siteOf, type Site } from "../src/blocks/charging-page.js";
+import { chargingBlockHtml } from "../src/features/charging/block.js";
+import { powerClassOf } from "../src/features/charging/power.js";
+import { CHARGING_DOTS_MAX } from "../src/features/charging/rules.js";
+import { REGISTER_FAMILY, type Site, siteOf } from "../src/features/charging/site.js";
+import { chargerBayHtml, chargingAvailabilityHtml, endedSourceLine } from "../src/features/charging/status.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 

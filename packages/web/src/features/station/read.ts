@@ -7,7 +7,7 @@
  */
 import type { ApiCache } from "../../api/cache.js";
 import { chargingApiQueryOf, type ChargingFilter, isChargingFiltered, NO_CHARGING_FILTER } from "../../blocks/charging-filter-bar.js";
-import { LOCATION_PATH } from "../../blocks/charging-page.js";
+import { LOCATION_PATH } from "../../blocks/whereabouts.js";
 import { type BlockRead, readBlock } from "../../blocks/common.js";
 import type { Lang } from "../../site/pages.js";
 import { nearbyQuery } from "../place/reads.js";

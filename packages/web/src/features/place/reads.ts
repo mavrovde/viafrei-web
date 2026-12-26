@@ -5,7 +5,7 @@
 import type { ApiCache, TellDeadline } from "../../api/cache.js";
 import { apiTextLangOf } from "../../api/client.js";
 import { type NewPlaceCardKey, offersCard, PLACE_CARDS_PATH, type PlaceCardKey } from "../../api/place-cards.js";
-import { CHARGING_LIST_PATH, chargingCardQuery } from "../../blocks/charging-page.js";
+import { CHARGING_LIST_PATH, chargingCardQuery } from "../charging/rules.js";
 import { type BlockRead, readBlock } from "../../blocks/common.js";
 import { metaOf } from "../../home/germany-now.js";
 import { SETTINGS } from "../../lib/settings.js";

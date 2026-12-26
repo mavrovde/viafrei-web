@@ -20,7 +20,7 @@ import { formatLogLine, setLogSink } from "../src/lib/log.js";
 import { createSearchApiCache, readHeldCatalogue } from "../src/blocks/site-search.js";
 import { PLACE_CARDS_BUNDLE_PERMITS, readPlaceCardsBundle } from "../src/features/place/reads.js";
 import { PLACE_CARDS_PATH } from "../src/api/place-cards.js";
-import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
+import { resolveChargingPageFromApi } from "../src/features/charging/resolve.js";
 import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";

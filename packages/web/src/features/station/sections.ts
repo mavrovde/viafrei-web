@@ -1,6 +1,6 @@
 /** The page's own answer (`getStationPage`), read by its sections: the register's record, the point, the platforms, and the facts for the title and the structured data. */
 import { LAND_KEYS, landNameOf } from "@viafrei/design";
-import { whereaboutsOf } from "../../blocks/charging-page.js";
+import { whereaboutsOf } from "../../blocks/whereabouts.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { namesOsm, osmNoticeOf } from "./osm-notice.js";
 import type { Attribution } from "../../home/germany-now.js";

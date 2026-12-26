@@ -4,7 +4,8 @@
  */
 import { esc } from "@viafrei/design";
 import { type ChargingFilter, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingViewOf, isChargingFiltered } from "../../blocks/charging-filter-bar.js";
-import { chargingBlockHtml, type Point, type PointState, type Site } from "../../blocks/charging-page.js";
+import { chargingBlockHtml } from "../charging/block.js";
+import type { Point, PointState, Site } from "../charging/site.js";
 import { atOf, berlinWhen, type BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { mapPart } from "../../blocks/map-app.js";

@@ -19,7 +19,7 @@ import type { ApiCache } from "../api/cache.js";
 import { fetchMotorwayIndexFromApi, indexQueryOf } from "../blocks/motorway-index.js";
 import { fetchMotorwayPageStreamed } from "../features/motorway/read.js";
 import { readBlock } from "../blocks/common.js";
-import { LOCATION_PATH } from "../blocks/charging-page.js";
+import { LOCATION_PATH } from "../blocks/whereabouts.js";
 import { placeCardsArea } from "../features/place/set.js";
 import { readPlaceCardsBundle } from "../features/place/reads.js";
 import { cardsLater, cardsLaterArea } from "./place-cards-later.js";

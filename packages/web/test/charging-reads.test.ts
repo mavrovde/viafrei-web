@@ -12,7 +12,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache, ESSENTIAL_RETRIES, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M } from "../src/features/place/rules.js";
-import { ENERGY_ALTERNATIVES_SHOWN, ENERGY_NEAR_M, nearOf } from "../src/blocks/charging-page.js";
+import { nearOf } from "../src/features/charging/near.js";
+import { ENERGY_ALTERNATIVES_SHOWN, ENERGY_NEAR_M } from "../src/features/charging/rules.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { speedCard as motorwaySpeedCard } from "../src/features/motorway/speed.js";
 import { readBlock, type BlockRead } from "../src/blocks/common.js";
@@ -22,7 +23,7 @@ import { LORRY_CELL_DEG, LORRY_CELL_LIMIT, lorryRowsAt, mergedRows, readLorry } 
 import { PLACE_LIMITS, PLACE_RINGS_M } from "../src/features/place/rules.js";
 import { readSpeedCell, SPEED_CELL_MARGIN_M, speedCellOf } from "../src/features/place/speed-read.js";
 import { readPlaceCards } from "../src/features/place/reads.js";
-import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
+import { resolveChargingPageFromApi } from "../src/features/charging/resolve.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 

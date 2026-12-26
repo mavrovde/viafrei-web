@@ -1,7 +1,9 @@
 /** The card of the charging sites, with its filter where the page has one. */
 import { esc } from "@viafrei/design";
 import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, type ChargingView, chargingViewOf, isChargingFiltered } from "../../blocks/charging-filter-bar.js";
-import { chargingBlockHtml, chargingMapPart, ENDED_SOURCE_YIELD_M, type Site, siteOf, tallyOf } from "../../blocks/charging-page.js";
+import { chargingBlockHtml, chargingMapPart } from "../charging/block.js";
+import { ENDED_SOURCE_YIELD_M } from "../charging/rules.js";
+import { type Site, siteOf, tallyOf } from "../charging/site.js";
 import { type BlockRead, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { distanceText } from "../../blocks/place-fuel.js";

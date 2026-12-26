@@ -11,7 +11,7 @@ import type { ApiCache } from "../../api/cache.js";
 import { apiLangFor } from "../../api/client.js";
 import { keyNotFound } from "../../api/pending-operations.js";
 import { chargingFilterOf } from "../../blocks/charging-filter-bar.js";
-import { LOCATION_PATH, whereaboutsReadOf } from "../../blocks/charging-page.js";
+import { LOCATION_PATH, whereaboutsReadOf } from "../../blocks/whereabouts.js";
 import { type BlockRead, readBlock } from "../../blocks/common.js";
 import { gemeindeOf } from "../../blocks/place-fuel.js";
 import { readStationIndex } from "../../blocks/station-index.js";
