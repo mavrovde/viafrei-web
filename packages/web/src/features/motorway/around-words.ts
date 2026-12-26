@@ -46,7 +46,7 @@ export const fillHtml = (t: string, vars: Record<string, string | number>, html:
   return s;
 };
 
-const nameHtml = (n: string): string => `<span translate="no">${escQuoted(n)}</span>`;
+export const nameHtml = (n: string): string => `<span translate="no">${escQuoted(n)}</span>`;
 
 /** A junction as the page names it: "AS Kassel-Nord" on the German page, the junction word in the page's language elsewhere. */
 export function junctionHtml(lang: Lang, j: Pick<AroundJunction, "type" | "name">): string {

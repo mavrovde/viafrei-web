@@ -10,12 +10,19 @@ import type { Lang } from "../../site/pages.js";
 import { isWarningsFamily } from "../../site/summary-credit.js";
 import type { AutobahnSight, Conditions, Lamp } from "./conditions.js";
 
-const LAMP_WORD = { red: "red", amber: "yellow", green: "green" } as const;
+export const LAMP_WORD = { red: "red", amber: "yellow", green: "green" } as const;
 
-const LAMP_CARD = { red: "attention", amber: "info", green: "clear" } as const;
+/** The card's look for a lamp. */
+export const LAMP_CARD = { red: "attention", amber: "info", green: "clear" } as const;
 
 /** The Ampel's reason codes in the main app's words (`why`); a code with none reads as a warning, never dropped. */
 const WHY: Readonly<Record<string, string>> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", weather_warning: "warning" };
+
+/** A reason's word. */
+export const whyWord = (lang: Lang, code: string): string => {
+  const { why } = BLOCKS_COPY[lang].mw.ampel;
+  return why[(WHY[code] ?? "warning") as keyof typeof why];
+};
 
 /** Where a reason's rows are on the page. */
 const WHY_CARD: Readonly<Record<string, string>> = { road_closed: "#mwk-closures", ramp_closed: "#mwk-closures", jam: "#mwk-jams", narrowing: "#mwk-roadworks", weather_warning: "#mwk-weather" };
@@ -26,7 +33,7 @@ export function reasonOfLamp(lang: Lang, d: Conditions, now: Date): string | nul
   const x = d.lampReasons.find((r) => r.count > 0);
   if (d.lamp === "green" || x === undefined) return null;
   if (x.reason === "limited_sight") return weatherSightOf(lang, d, now) ?? c.sight.word;
-  return `${c.why[(WHY[x.reason] ?? "warning") as keyof typeof c.why]} · ${fill(c.grouped, { n: x.count })}`;
+  return `${whyWord(lang, x.reason)} · ${fill(c.grouped, { n: x.count })}`;
 }
 
 export function lampHtml(lang: Lang, lamp: Lamp | null): string {
@@ -75,7 +82,7 @@ export function lampReasonsOf(lang: Lang, d: Conditions, sight: AutobahnSight | 
   const reasons = d.lampReasons
     .filter((x) => x.count > 0)
     .flatMap(({ lamp, reason, count }): Reason[] => {
-      if (reason !== "limited_sight") return [{ lamp, word: c.why[(WHY[reason] ?? "warning") as keyof typeof c.why], count, href: WHY_CARD[reason] ?? null }];
+      if (reason !== "limited_sight") return [{ lamp, word: whyWord(lang, reason), count, href: WHY_CARD[reason] ?? null }];
       return [...(weather === null ? [] : [{ lamp, word: weather, count: null, href: "#mwk-weather", plain: true }]), ...(onlyWeather ? [] : [{ lamp, word: c.sight.word, count: null, href: null }])];
     });
   const own = sightTextOf(lang, sight, now);

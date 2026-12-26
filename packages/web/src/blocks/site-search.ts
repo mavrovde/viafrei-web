@@ -464,7 +464,7 @@ export function itemHtml(h: SearchHit): string {
 }
 
 /** The credit lines the shown names owe: per read, the attribution of each family its shown hits carry, each line once. */
-export function creditsHtml(lang: Lang, hits: readonly SearchHit[]): string {
+function creditsHtml(lang: Lang, hits: readonly SearchHit[]): string {
   const lines: string[] = [];
   const reads = [...new Set(hits.map((h) => h.read).filter((r): r is BlockRead => r !== null))];
   for (const r of reads) {
