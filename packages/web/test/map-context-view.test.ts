@@ -85,7 +85,8 @@ describe("the labels of a map", () => {
       if (label === undefined) throw new Error("the town has room beside the drawing");
       expect(ours.some((o) => overlaps(o, label.box))).toBe(false);
       // and the map is printed with exactly that place
-      expect(renderContext(a).over).toContain(`<text x="${n(label.x)}" y="${n(label.y)}"`);
+      const printed = [...renderContext(a).over.matchAll(/\bx="([^"]+)" y="([^"]+)"[^>]*>Ort\b/gu)].map((m) => [m[1], m[2]]);
+      expect(printed).toContainEqual([n(label.x), n(label.y)]);
     }
   });
 });
