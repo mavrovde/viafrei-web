@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.30.2](https://github.com/mavrovde/viafrei-web/compare/v0.30.1...v0.30.2) (2026-12-26)
+
+
+### Changed
+
+* **station:** the station and charging pages are features of small modules ([#350](https://github.com/mavrovde/viafrei-web/issues/350)) ([76716c1](https://github.com/mavrovde/viafrei-web/commit/76716c101747fee36779d4b71c4e6da2edebe9cd)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+
 ## [0.30.1](https://github.com/mavrovde/viafrei-web/compare/v0.30.0...v0.30.1) (2026-12-26)
 
 
