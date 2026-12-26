@@ -1,9 +1,9 @@
 /** The card of the connections: the station's town, the motorway junctions and the stations near it. */
 import { esc } from "@viafrei/design";
-import { whereaboutsOf } from "../../blocks/whereabouts.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { distanceText } from "../../blocks/place-fuel.js";
+import { whereaboutsOf } from "../../blocks/whereabouts.js";
 import { pagedRows } from "../../lib/card-rows.js";
 import { arr, isObj, num, str } from "../../shared/json.js";
 import { MOTORWAY_NUMBER, motorwayPath } from "../../site/motorways.js";

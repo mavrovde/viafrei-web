@@ -3,8 +3,7 @@
  *  - the title names the station with its town and the four things searched for it (departures, the track, lifts,
  *    disruptions), in every language, within the title limit; the description within its limit — and both unique
  *    across stations that share a name in different towns;
- *  - the digest's facts header carries the Land (in the page's language, with its key), the town page and the record's
- *    Stand, read back strictly by the shell;
+ *  - the facts carry the Land (in the page's language, with its key), the town page and the record's Stand;
  *  - the graph: a BreadcrumbList home → stations → Land → town → station with a crawlable address for every step,
  *    the TrainStation's `addressRegion` and `containedInPlace` (the town page), and the WebPage's `dateModified` — a
  *    schema-shape rule, with mutants it must refuse;
@@ -13,7 +12,9 @@
  */
 import { describe, expect, it } from "vitest";
 import { t } from "../src/i18n/index.js";
-import { stationFactsOf } from "../src/features/station/facts.js";
+import type { BlockRead } from "../src/blocks/common.js";
+import type { StationFacts } from "../src/features/station/facts.js";
+import { sectionsOf, stationFactsOf } from "../src/features/station/sections.js";
 import { FRAGMENT_DISALLOW, llmsFullTxt, llmsTxt, robotsTxt, serverCard } from "../src/site/discovery.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { DESCRIPTION_MAX, TITLE_FIT, stationLabel, stationMeta } from "../src/site/meta.js";
@@ -22,21 +23,9 @@ import { placePath } from "../src/site/places.js";
 import { SITEMAP_INDEX, stationsSitemap } from "../src/site/sitemaps.js";
 import { stationPath } from "../src/site/stations.js";
 import { stationCrumbs, stationJsonLd } from "../src/site/structured-data.js";
-import { appReference, type AppAny } from "./app-reference.js";
-const { stationPageOf } = await appReference(import.meta.url, "digest:src/analysis/station-page.js");
-const { stationFactsHeader } = await appReference(import.meta.url, "digest:src/presentation/station-page-html.js");
-type StationRecordRow = AppAny;
 
-const RECORD: StationRecordRow = {
-  station_no: "8192", slug: "kleinhalt", name: "Kleinhalt", eva_no: "8099001", eva_nos: ["8099001"], ds100: null, ifopt: null, category: 6,
-  federal_state: "Sachsen", municipality_code: "14626110", street: "Bahnhofstr. 1", zipcode: "02826", city: "Görlitz", lat: 51.15, lon: 14.98, stepless_access: "yes",
-  has_parking: true, has_bicycle_parking: null, has_local_public_transport: null, has_public_facilities: null, has_locker_system: null, has_taxi_rank: null,
-  has_travel_necessities: null, has_wifi: null, has_travel_center: null, has_railway_mission: null, has_db_lounge: null, has_lost_and_found: null, has_car_rental: null,
-  mobility_service: null, mobility_staff: null, db_information: null, local_service_staff: null, service_phone: null,
-  last_seen_at: new Date("2026-10-27T03:00:00Z"), updated_at: new Date("2026-10-20T03:00:00Z"), place_slug: "goerlitz", place_name: "Görlitz",
-};
-const none = { ok: true as const, value: [] };
-const PAGE = stationPageOf({ record: RECORD, platforms: none, around: none, neighbours: none, junctions: none });
+const STAND = new Date("2026-10-20T03:00:00Z");
+const FACTS: StationFacts = { street: "Bahnhofstr. 1", zip: "02826", city: "Görlitz", lat: 51.15, lon: 14.98, stepless: "yes", amenities: ["Parkplatz"], source: "db_stada", land: "Sachsen", landKey: "14", place: { slug: "goerlitz", name: "Görlitz" }, stand: STAND };
 
 /** Real name collisions of the station register: one name, several towns. */
 const SAME_NAME: readonly [string, string][] = [
@@ -87,23 +76,28 @@ describe("#1095 the title and the description", () => {
   });
 });
 
-describe("#1095 the facts header: the Land, the town page and the Stand", () => {
-  it("the digest writes them in the page's language and the shell reads them back", () => {
-    const de = stationFactsOf(stationFactsHeader("de", PAGE))!;
-    expect([de.land, de.landKey, de.place, de.stand?.toISOString()]).toEqual(["Sachsen", "14", { slug: "goerlitz", name: "Görlitz" }, PAGE.stand.toISOString()]);
-    expect(stationFactsOf(stationFactsHeader("en", PAGE))!.land).toBe("Saxony");
+describe("#1095 the facts: the Land, the town page and the Stand", () => {
+  const facts = (lang: "de" | "en", land: string, asOf: string): StationFacts => {
+    const s = sectionsOf({ sections: [{ id: "header", asOf, header: { name: "Kleinhalt", land } }] });
+    if (s === null) throw new Error("no sections");
+    const location = { data: { gemeinde: { name: "Görlitz", slug: "goerlitz" } } } as unknown as BlockRead;
+    return stationFactsOf(lang, s, location);
+  };
+
+  it("say the Land in the page's language, whichever the answer names it in", () => {
+    const de = facts("de", "Sachsen", STAND.toISOString());
+    expect([de.land, de.landKey, de.place, de.stand]).toEqual(["Sachsen", "14", { slug: "goerlitz", name: "Görlitz" }, STAND]);
+    expect([facts("en", "Sachsen", "").land, facts("de", "Saxony", "").land]).toEqual(["Saxony", "Sachsen"]);
   });
 
-  it("is read strictly: a bad key, slug or date is no value", () => {
-    const enc = (x: unknown): string => Buffer.from(JSON.stringify(x)).toString("base64url");
-    const f = stationFactsOf(enc({ land: "<b>", landKey: "99", place: { slug: "Gör litz", name: "Görlitz" }, stand: "gestern" }))!;
-    expect([f.land, f.landKey, f.place, f.stand]).toEqual([null, null, null, null]);
-    expect(stationFactsOf(enc({ place: { slug: "goerlitz", name: 3 } }))!.place).toBeNull();
+  it("a Land of no known key keeps its name and has no page, a day that cannot be read is none", () => {
+    const f = facts("de", "Anderswo", "gestern");
+    expect([f.land, f.landKey, f.stand]).toEqual(["Anderswo", null, null]);
   });
 });
 
 describe("#1095 the graph", () => {
-  const facts = stationFactsOf(stationFactsHeader("de", PAGE))!;
+  const facts = FACTS;
   const path = stationPath("de", "kleinhalt");
   const graph = (f: typeof facts | null): Record<string, unknown>[] => (JSON.parse(stationJsonLd("de", "Kleinhalt", path, f)) as { "@graph": Record<string, unknown>[] })["@graph"];
 
@@ -150,7 +144,7 @@ describe("#1095 the graph", () => {
     const st = g.find((n) => n["@type"] === "TrainStation")!;
     expect((st["address"] as Record<string, unknown>)["addressRegion"]).toBe("Sachsen");
     expect(st["containedInPlace"]).toEqual({ "@type": "Place", name: "Görlitz", url: `${SITE_ORIGIN}${placePath("de", "goerlitz")}` });
-    expect(g.find((n) => n["@type"] === "WebPage")!["dateModified"]).toBe(PAGE.stand.toISOString());
+    expect(g.find((n) => n["@type"] === "WebPage")!["dateModified"]).toBe(STAND.toISOString());
     // without the facts: no region, no town, no date — never a guess
     const bare = graph(null);
     expect(bare.find((n) => n["@type"] === "TrainStation")!["containedInPlace"]).toBeUndefined();

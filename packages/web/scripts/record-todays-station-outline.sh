@@ -58,7 +58,7 @@ EOF
   sed -n '/^const NO_FILTER: BoardFilter = /,/^const view = /p' "$LIVE_SRC"
   sed -n '/^function busy(): StationLive/,/^const cardOf = /p' "$LIVE_SRC" | sed '$d'
   cat <<EOF
-// the site's composition (features/station/live-part.ts withStationLive): the live part after the page's head, the static platforms card out
+// the site's composition: the live part after the page's head, the static platforms card out
 const STATIC_PLATFORMS = /<section class="pcard stpage__card" id="station-platforms"[^>]*>[\\s\\S]*?<\\/section>/;
 function compose(pageHtml: string, live: string): string {
   const at = pageHtml.indexOf("</header>");

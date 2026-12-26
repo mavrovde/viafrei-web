@@ -2,15 +2,15 @@
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { entryHtml } from "../situation/entry.js";
-import type { Situation } from "../situation/situation.js";
-import { familiesOfSituation, sourcesOfSituation } from "../situation/sources.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { statingFamilies } from "../../blocks/road-statements.js";
 import { PAGE_ROWS, pagedRows } from "../../lib/card-rows.js";
 import { isObj, num } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { listedRoadSituations } from "../place/road-rows.js";
+import { entryHtml } from "../situation/entry.js";
+import type { Situation } from "../situation/situation.js";
+import { familiesOfSituation, sourcesOfSituation } from "../situation/sources.js";
 import { footOf, noteP } from "./card-parts.js";
 import { STATION_NEARBY } from "./rules.js";
 import { standOf } from "./sections.js";

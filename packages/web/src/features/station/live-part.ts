@@ -1,16 +1,6 @@
-/** The live part of a station page while it is not there: its loading state and its error, and a live part put into a page (#1042). */
+/** The live part of a station page while it is not there: its loading state (#1042). */
 import { t } from "../../i18n/index.js";
 import type { Lang } from "../../site/pages.js";
-
-/** The static page's platforms card, whole (`renderStationPage`: a section with no section inside it). */
-const STATIC_PLATFORMS = /<section class="pcard stpage__card" id="station-platforms"[^>]*>[\s\S]*?<\/section>/;
-/** The end of the static page's head, where the live part goes. */
-const HEAD_END = "</header>";
-
-/** The block a page shows when its live part did not answer. */
-export function stationLiveError(lang: Lang): string {
-  return `<section class="stlive stlive--error" id="station-live"><p class="stpage__note" role="status">${escapeText(t(lang, "tile.errorNote"))}</p></section>`;
-}
 
 /**
  * 2.4.6: the block a page shows when its live part was not ready inside the deadline — its loading state. Without
@@ -24,17 +14,3 @@ export function stationLiveLoading(lang: Lang): string {
 
 /** Between tags alone, where a quotation mark needs no escape: the block is compared with the page's own words, which keep theirs. */
 const escapeText = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-/**
- * The static fragment with its live part after its head; null live = the block `missing` names — `loading` when the
- * live part was not ready in time (the page's script asks again), `error` when what came back was not a live part.
- */
-export function withStationLive(page: string, live: string | null, lang: Lang, missing: "loading" | "error" = "error"): string {
-  const at = page.indexOf(HEAD_END);
-  if (at < 0) return page;
-  const end = at + HEAD_END.length;
-  if (live === null) return page.slice(0, end) + (missing === "loading" ? stationLiveLoading(lang) : stationLiveError(lang)) + page.slice(end);
-  const rest = page.slice(end).replace(STATIC_PLATFORMS, "");
-  const head = page.slice(0, end).replace('href="#station-platforms"', 'href="#pcard-station-platforms"');
-  return head + live + rest;
-}
