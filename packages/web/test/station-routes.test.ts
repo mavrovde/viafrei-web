@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
-import { stationHeadOf } from "../src/lib/station-head.js";
+import { stationHeadOf } from "../src/features/station/name.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { STATION_RESERVED, isStationSlug, stationAddress, stationPath } from "../src/site/stations.js";
 import { stationsLangXml } from "../src/site/sitemaps.js";

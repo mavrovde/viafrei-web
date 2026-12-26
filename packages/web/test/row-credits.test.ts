@@ -15,7 +15,7 @@ import { askHtml } from "../src/features/motorway/ask.js";
 import { familiesIn } from "../src/blocks/motorway-first.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
-import { parkingChargingCard } from "../src/blocks/station-page.js";
+import { parkingChargingCard } from "../src/features/station/parking-charging.js";
 import { metaOf } from "../src/home/germany-now.js";
 import { chargingAsk, parkingAsk } from "../src/lib/place-asks.js";
 import { snapshotOf } from "./api-mock.js";

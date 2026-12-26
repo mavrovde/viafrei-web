@@ -317,7 +317,7 @@ export const stationCrumbs = (lang: Lang, name: string, path: `/${string}`, wher
   crumb(name, path),
 ];
 
-/** #1044: what a station's graph says beyond its name (`lib/station.ts` `StationFacts`, read off the digest's header). */
+/** #1044: what a station's graph says beyond its name (`features/station/facts.ts` `StationFacts`). */
 export type StationJsonLdFacts = StationWhere & {
   readonly street: string | null;
   readonly zip: string | null;

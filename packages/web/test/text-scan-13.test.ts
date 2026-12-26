@@ -4,8 +4,9 @@
  * characters, in under 500 ms. The values are invented.
  */
 import { describe, expect, it } from "vitest";
-import { streetLine, withoutYearMark } from "../src/blocks/charging-page.js";
-import { destinationShown } from "../src/blocks/departures.js";
+import { streetLine } from "../src/features/charging/address.js";
+import { withoutYearMark } from "../src/features/charging/status.js";
+import { destinationShown } from "../src/features/station/departures-table.js";
 import { whatOf } from "../src/blocks/news-traffic.js";
 import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes } from "../src/home/report-text.js";
 import { normalizeName, roadPrefixOf, roadRefKey } from "../src/lib/search-query.js";

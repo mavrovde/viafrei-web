@@ -31,7 +31,7 @@ import { ADDRESS_SUGGEST_LIMIT, DISTRICT_ASK_LIMIT, DISTRICT_SUGGEST_LIMIT, PLAC
 import { SID_MAX_IDS } from "../src/lib/sid.js";
 import { STREETS_BYTES_OVERVIEW, STREETS_BYTES_ZOOMED } from "../src/features/map/streets.js";
 import { AROUND_DEFAULT_KM } from "../src/lib/motorway-around.js";
-import { STATION_NEAR_M } from "../src/blocks/station-page.js";
+import { STATION_NEAR_M } from "../src/features/station/rules.js";
 import { CHALLENGE_MAX_BODY_BYTES, challengePage, POW_BATCH } from "../src/overload/challenge.js";
 import { freshAgesScript } from "../src/lib/motorway-filter.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";

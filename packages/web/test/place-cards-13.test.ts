@@ -16,7 +16,7 @@ import { placeCardsArea, placeCardsNow, renderPlaceCards } from "../src/features
 import { NEEDS, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN } from "../src/features/place/rules.js";
 import { readPlaceCards, type PlaceCardReads, STOP_BOARD_INCLUDE } from "../src/features/place/reads.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
-import { parkingChargingCard } from "../src/blocks/station-page.js";
+import { parkingChargingCard } from "../src/features/station/parking-charging.js";
 import { t } from "../src/i18n/index.js";
 import { placeFuelScript } from "../src/lib/place-fuel.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";

@@ -17,7 +17,6 @@ import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 import { NEAR_JS } from "../src/lib/near-script.js";
 import {
   STATION_NEAR_HEADERS,
-  STATION_NEAR_OPEN,
   STATION_NEAR_ROUTE,
   STATION_NEAR_SLOT,
   nearKeyOf,
@@ -26,7 +25,8 @@ import {
   stationNearScript,
   stationNearSlotHtml,
   withStationNear,
-} from "../src/lib/station-near.js";
+} from "../src/features/station/near-slot.js";
+import { STATION_NEAR_OPEN } from "../src/features/station/near.js";
 import { t } from "../src/i18n/index.js";
 import { createApiCache } from "../src/api/cache.js";
 import type { ApiFetch } from "../src/api/client.js";

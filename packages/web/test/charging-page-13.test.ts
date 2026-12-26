@@ -10,9 +10,15 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
-import { connectorsOf, ENERGY_ALTERNATIVES_SHOWN, ENERGY_POINTS_SHOWN, fitHeading, placeHeading, readChargingPage, renderChargingPage, siteOf, streetLine } from "../src/blocks/charging-page.js";
+import { fitHeading, placeHeading, streetLine } from "../src/features/charging/address.js";
+import { renderChargingPage } from "../src/features/charging/page.js";
+import { connectorsOf } from "../src/features/charging/plugs.js";
+import { readChargingPage } from "../src/features/charging/read.js";
+import { ENERGY_ALTERNATIVES_SHOWN, ENERGY_POINTS_SHOWN } from "../src/features/charging/rules.js";
+import { siteOf } from "../src/features/charging/site.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import { energyHeadOf, resolveChargingPageFromApi } from "../src/lib/energy-page.js";
+import { resolveChargingPageFromApi } from "../src/features/charging/resolve.js";
+import { energyHeadOf } from "../src/lib/energy-page.js";
 import { type Lang, LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 

@@ -1,5 +1,5 @@
 /**
- * What the blocks of a place's surroundings share (`city-traffic.ts`, `road-context.ts`, `coach-departures.ts`): the
+ * What the blocks of a place's surroundings share (`city-traffic.ts`, `road-context.ts`, `features/place/coaches.ts`): the
  * readers of an answer's values, and the block itself. A block stands inside a card, under that card's own sources, with
  * its own head, credit and age, and it fails alone: a read that failed is its head with the card's error sentence.
  *

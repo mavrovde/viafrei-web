@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import { stationTopError } from "../src/lib/station-top.js";
+import { stationTopError } from "../src/features/station/top-search.js";
 import { clearHomeKept } from "../src/lib/home-kept.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { t } from "../src/i18n/index.js";

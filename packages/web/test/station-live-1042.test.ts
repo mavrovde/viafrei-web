@@ -2,13 +2,13 @@
  * #1042 / #1044 through the shell: the station page's live part asked beside the static page under the same deadline
  * (never a wait past it, never a missing page), put after the head with its platforms card standing in for the static
  * one; the person's choices (`platform`, `to`, `access`) by their shapes only, noindex; the live cards refreshed in
- * place through `/fragment/card?station=`; StaDa's facts read strictly off the `Station-Facts` header into the
+ * place through `/fragment/card?station=`; StaDa's facts in the
  * TrainStation graph with its credit; and every title naming the station and its town, unique across a station set.
  * Every fetch here is a stub.
  */
 import { describe, expect, it } from "vitest";
-import { stationFactsOf } from "../src/lib/station.js";
-import { stationLiveError, withStationLive } from "../src/lib/station-live.js";
+import type { StationFacts } from "../src/features/station/facts.js";
+import { stationLiveLoading } from "../src/features/station/live-part.js";
 import { cardEtagOf, cardRefreshAsk, cardRefreshRoute, STATION_CARD_PUBLIC, validatorOf } from "../src/lib/card-refresh.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
@@ -17,40 +17,13 @@ import { stationJsonLd } from "../src/site/structured-data.js";
 import { STADA_CREDIT } from "../src/site/stada-credit.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { t } from "../src/i18n/index.js";
-import { appReference, type AppAny } from "./app-reference.js";
-const { stationFactsHeader } = await appReference(import.meta.url, "digest:src/presentation/station-page-html.js");
-const { stationPageOf } = await appReference(import.meta.url, "digest:src/analysis/station-page.js");
-type StationRecordRow = AppAny;
 
-const RECORD: StationRecordRow = {
-  station_no: "3320", slug: "koeln-hbf", name: "Köln Hbf", eva_no: "8000207", eva_nos: ["8000207"], ds100: "KK", ifopt: null, category: 1,
-  federal_state: "Nordrhein-Westfalen", municipality_code: "05315000", street: "Trankgasse 11", zipcode: "50667", city: "Köln", lat: 50.94303, lon: 6.958729, stepless_access: "yes",
-  has_parking: true, has_bicycle_parking: null, has_local_public_transport: null, has_public_facilities: true, has_locker_system: null, has_taxi_rank: null,
-  has_travel_necessities: null, has_wifi: true, has_travel_center: null, has_railway_mission: null, has_db_lounge: null, has_lost_and_found: null, has_car_rental: null,
-  mobility_service: null, mobility_staff: null, db_information: null, local_service_staff: null, service_phone: null,
-  last_seen_at: new Date("2026-10-26T03:00:00Z"), updated_at: new Date("2026-10-20T03:00:00Z"), place_slug: null, place_name: null,
-};
-const none = { ok: true as const, value: [] };
-const PAGE = stationPageOf({ record: RECORD, platforms: none, around: none, neighbours: none, junctions: none });
-const LIVE_HTML =
-  '<section class="stlive" id="station-live"><nav class="stlive__chips" aria-label="Jetzt"><ul></ul></nav>' +
-  '<article class="pcard stpage__card stlive__card pcard--ok" id="pcard-station-platforms" aria-labelledby="pcard-station-platforms-t" data-card="/fragment/card?station=koeln-hbf&amp;card=platforms&amp;lang=de" data-refresh="300"><header class="pcard__head"><h2 class="pcard__title" id="pcard-station-platforms-t">Bahnsteige</h2></header><p>Aufzug jetzt</p><footer class="pcard__foot">x</footer></article></section>';
-
-const FACTS = stationFactsHeader("de", PAGE);
+const FACTS: StationFacts = { street: "Trankgasse 11", zip: "50667", city: "Köln", lat: 50.94303, lon: 6.958729, stepless: "yes", amenities: ["Parkplatz", "WC", "WLAN"], source: "db_stada" };
 
 describe("#1042 the live part on the station page", () => {
-
-
-
-
-  it("the error block is in the page's language, in every language", () => {
-    for (const l of LIVE_LANGS) expect(stationLiveError(l)).toContain(t(l, "tile.errorNote").replace(/'/g, "'").slice(0, 10));
+  it("says in the page's language, in every language, that it did not come", () => {
+    for (const l of LIVE_LANGS) expect(stationLiveLoading(l)).toContain(t(l, "tile.errorNote").slice(0, 10));
   });
-
-  it("withStationLive leaves a fragment with no head untouched", () => {
-    expect(withStationLive("<section>x</section>", LIVE_HTML, "de")).toBe("<section>x</section>");
-  });
-
 });
 
 describe("#1042 the live cards refresh in place, from viafrei-api (row #26)", () => {
@@ -98,28 +71,14 @@ describe("#1042 caching: a bare station live card is a minute's public data", ()
 });
 
 describe("#1044 the station's facts, its graph and its title", () => {
-  it("the facts header is read strictly", () => {
-    expect(stationFactsOf(FACTS)).toMatchObject({ street: "Trankgasse 11", zip: "50667", city: "Köln", lat: 50.94303, lon: 6.958729, stepless: "yes" });
-    expect(stationFactsOf(FACTS)!.amenities).toHaveLength(3);
-    const enc = (x: unknown): string => Buffer.from(JSON.stringify(x)).toString("base64url");
-    expect(stationFactsOf(enc({ city: "<b>x</b>", lat: 10, lon: 200, zip: "1234", amenities: ["a", 3, "<x>"] }))).toEqual({ street: null, zip: null, city: null, lat: null, lon: null, stepless: null, amenities: ["a"], source: "db_stada", land: null, landKey: null, place: null, stand: null });
-    // #1087: whose record — the zHV's for a railway station StaDa does not list; anything else is StaDa's
-    expect(stationFactsOf(enc({ source: "delfi_zhv" }))?.source).toBe("delfi_zhv");
-    expect(stationFactsOf(enc({ source: "osm" }))?.source).toBe("db_stada");
-    expect(stationFactsOf("not base64 !")).toBeNull();
-    expect(stationFactsOf(null)).toBeNull();
-    expect(stationFactsOf(enc([1, 2]))).not.toBeNull();
-  });
-
   it("#1087: a railway station StaDa does not list credits the zHV in its graph, never StaDa", () => {
-    const enc = (x: unknown): string => Buffer.from(JSON.stringify(x)).toString("base64url");
-    const g = (JSON.parse(stationJsonLd("de", "Alsdorf, Annapark Bf", "/de/station/alsdorf-annapark-bf", stationFactsOf(enc({ lat: 50.87, lon: 6.16, source: "delfi_zhv" })))) as { "@graph": Record<string, unknown>[] })["@graph"];
+    const g = (JSON.parse(stationJsonLd("de", "Alsdorf, Annapark Bf", "/de/station/alsdorf-annapark-bf", { ...FACTS, lat: 50.87, lon: 6.16, source: "delfi_zhv" })) as { "@graph": Record<string, unknown>[] })["@graph"];
     const based = g.find((n) => n["@type"] === "TrainStation")!["isBasedOn"] as Record<string, unknown>;
     expect(based["name"]).toBe("DELFI zHV");
     expect(based["creditText"]).toBe("Haltestellendaten: DELFI e.V. (zentrales Haltestellenverzeichnis), CC BY 4.0, bearbeitet");
   });
 
-  const ldOf = (facts: ReturnType<typeof stationFactsOf>) => {
+  const ldOf = (facts: StationFacts | null) => {
     const g = (JSON.parse(stationJsonLd("de", "Köln Hbf", "/de/station/koeln-hbf", facts)) as { "@graph": Record<string, unknown>[] })["@graph"];
     return g.find((n) => n["@type"] === "TrainStation")!;
   };
@@ -140,7 +99,7 @@ describe("#1044 the station's facts, its graph and its title", () => {
   };
 
   it("the TrainStation: address, point, facilities, free entry and StaDa's credit — and a mutant without address or geo is caught", () => {
-    const n = ldOf(stationFactsOf(FACTS));
+    const n = ldOf(FACTS);
     expect(valid(n)).toBe(true);
     const without = (k: string): Record<string, unknown> => Object.fromEntries(Object.entries(n).filter(([x]) => x !== k));
     const noAddress = without("address");

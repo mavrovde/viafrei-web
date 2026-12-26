@@ -2,11 +2,11 @@
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { CITY_SLUG } from "../e2e/api-world-city.js";
 import { fetchMotorwayTopFromApi } from "../src/blocks/motorway-top.js";
-import { fetchStationTopFromApi } from "../src/blocks/station-top.js";
+import { fetchStationTopFromApi } from "../src/features/station/top.js";
 import { fetchTilesFromApi } from "../src/home/from-api.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolveStatePageFromApi } from "../src/lib/state-page.js";
-import { resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
 import { renderWith, type Render } from "./invented-source.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 

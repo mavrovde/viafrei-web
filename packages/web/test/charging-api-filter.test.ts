@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { chargingApiQueryOf, chargingFilterOf } from "../src/blocks/charging-filter-bar.js";
-import { readStationParts } from "../src/blocks/station-page.js";
+import { readStationParts } from "../src/features/station/read.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
 

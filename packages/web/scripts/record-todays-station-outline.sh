@@ -3,7 +3,7 @@
 # station renderers over the Köln Hbf test page of its station tests, in every live language. The static page (the
 # register's record, the platforms, the places within 300 m, the neighbours and junctions of its page test) and the
 # live part (the busy minute of its live test: a late train, a cancelled one, a lift out of service, the stops around
-# it, the parking and charging at its point) are put together as the site puts them (`lib/station-live.ts`: the live
+# it, the parking and charging at its point) are put together as the site puts them (`features/station/live-part.ts`: the live
 # part after the page's head, the static platforms card left out for the live one). Never typed by hand; the API
 # path's page is held to it (test/station-parity.test.ts).
 #
@@ -58,7 +58,7 @@ EOF
   sed -n '/^const NO_FILTER: BoardFilter = /,/^const view = /p' "$LIVE_SRC"
   sed -n '/^function busy(): StationLive/,/^const cardOf = /p' "$LIVE_SRC" | sed '$d'
   cat <<EOF
-// the site's composition (lib/station-live.ts withStationLive): the live part after the page's head, the static platforms card out
+// the site's composition: the live part after the page's head, the static platforms card out
 const STATIC_PLATFORMS = /<section class="pcard stpage__card" id="station-platforms"[^>]*>[\\s\\S]*?<\\/section>/;
 function compose(pageHtml: string, live: string): string {
   const at = pageHtml.indexOf("</header>");
@@ -83,7 +83,7 @@ describe("station outline export", () => {
       }
       outline[lang] = out;
     }
-    const about = "The outline of today's station page (the main app's station renderers, packages/digest/src/presentation/station-page-html.ts and station-live-html.ts, put together as the site's lib/station-live.ts puts them), recorded from the main app at commit $SHA over the Köln Hbf test page of its station-page-html.test.ts and the busy minute of its station-live-html.test.ts, in every live language: each h2 in page order, its id, its text and the h3s under it. Written by packages/web/scripts/record-todays-station-outline.sh <checkout of the main app>, never by hand; the API path's page is held to it (station-parity.test.ts).";
+    const about = "The outline of today's station page (the main app's station renderers, packages/digest/src/presentation/station-page-html.ts and station-live-html.ts, put together as the site's features/station/live-part.ts puts them), recorded from the main app at commit $SHA over the Köln Hbf test page of its station-page-html.test.ts and the busy minute of its station-live-html.test.ts, in every live language: each h2 in page order, its id, its text and the h3s under it. Written by packages/web/scripts/record-todays-station-outline.sh <checkout of the main app>, never by hand; the API path's page is held to it (station-parity.test.ts).";
     writeFileSync(process.env.VF_OUTLINE_OUT ?? "", JSON.stringify({ _about: about, station: "koeln-hbf", outline }, null, 2) + "\\n");
   });
 });

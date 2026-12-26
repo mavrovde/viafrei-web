@@ -6,7 +6,7 @@
  * the page map ("stations"), so its title, alternates and JSON-LD come from
  * the map like every page's. A search (`?q=`) or one Land's list (`?land=`) is
  * `noindex` with the bare catalogue as its canonical and is never kept.
- * Unmeasured (no row of `ANALYTICS_PAGES`). #1182: after the search, the stations near the visitor (`lib/station-near.ts`).
+ * Unmeasured (no row of `ANALYTICS_PAGES`). #1182: after the search, the stations near the visitor (`features/station/near-slot.ts`).
  */
 import Base from "./Base.astro";
 import PageHead from "../components/PageHead.astro";
@@ -18,7 +18,7 @@ import stationPageCss from "../styles/station-page.css?raw";
 import { carriesSuggest } from "../lib/suggest.js";
 import { liftPlaceFirst } from "../lib/place-head.js";
 import { headerPlaceFor } from "../lib/header-place.js";
-import { STATION_NEAR_HEADERS, stationNearScript } from "../lib/station-near.js";
+import { STATION_NEAR_HEADERS, stationNearScript } from "../features/station/near-slot.js";
 
 interface Props {
   lang: Lang;

@@ -14,7 +14,8 @@ import { weatherCard as motorwayWeather } from "../src/features/motorway/weather
 import { renderPlaceCards } from "../src/features/place/set.js";
 import { placeAmpelReason } from "../src/blocks/place-cards.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
-import { firstHtml, sectionsOf } from "../src/blocks/station-page.js";
+import { firstHtml } from "../src/features/station/figures.js";
+import { sectionsOf } from "../src/features/station/sections.js";
 import { citiesCard as stateCities, weatherCard as stateWeather } from "../src/blocks/state-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { createApiCache, createApiLimiter } from "../src/api/cache.js";

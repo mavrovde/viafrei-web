@@ -13,13 +13,13 @@ import { landNameOf } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 // today's escaping, the apostrophe included, so the catalogue is byte for byte today's
 import { escQuoted } from "../shared/html.js";
-import { STATION_SEARCH_MAX } from "../lib/station.js";
+import { STATION_SEARCH_MAX } from "../features/station/choice.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
 import { contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
+import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "../features/station/osm-notice.js";
 import { readHeldCatalogue } from "./site-search.js";
 import { isObj, nonEmpty } from "../shared/json.js";
 

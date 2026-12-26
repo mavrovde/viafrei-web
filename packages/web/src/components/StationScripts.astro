@@ -1,11 +1,11 @@
 ---
 /**
  * A station page's scripts and icon sprite, at its end: which ones the cards need is known once they are read
- * (`lib/station-late.ts`). The page declared its scripts before its first byte (`StationPage.astro`).
+ * (`features/station/late.ts`). The page declared its scripts before its first byte (`StationPage.astro`).
  */
 import type { Lang } from "../site/pages.js";
 import type { StreamedBlock } from "../lib/streamed-block.js";
-import type { StationLate } from "../lib/station-late.js";
+import type { StationLate } from "../features/station/late.js";
 import { cardRefreshScript } from "../lib/card-refresh.js";
 import { cardPagerScript } from "../lib/card-more.js";
 import { chargingSubmitScript } from "../lib/charging-filter.js";

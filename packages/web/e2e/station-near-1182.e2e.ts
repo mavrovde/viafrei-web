@@ -18,7 +18,7 @@ import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, first } from "@viafrei/design/testing";
 import { pathFor } from "../src/site/pages.js";
-import { STATION_NEAR_M, STATION_NEIGHBOURS } from "../src/blocks/station-page.js";
+import { STATION_NEAR_M, STATION_NEIGHBOURS } from "../src/features/station/rules.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { stationsNear } from "./api-world-station.js";
 import { startShell } from "./server.js";

@@ -2,7 +2,7 @@
 /**
  * A station page (#1041): `/<lang>/station/<slug>` — the static cards of one
  * DB station (platforms, facilities, around the station, connections, the
- * sources), written from viafrei-api (`lib/station-page.ts`), each card with
+ * sources), written from viafrei-api (`features/station/resolve.ts`), each card with
  * its licence line. The `<h1>` is the station's name. Unmeasured, like a place
  * page. `no-store`: the page carries a per-request CSP nonce. The language switcher points at the SAME station in
  * every language (the slug is the same in all of them).
@@ -15,14 +15,14 @@ import { stationPath } from "../site/stations.js";
 import { stationLabel, stationMeta } from "../site/meta.js";
 import { stationCrumbs, stationJsonLd } from "../site/structured-data.js";
 import PageHead from "../components/PageHead.astro";
-import type { StationFacts } from "../lib/station.js";
-import type { StationCards } from "../lib/station-page.js";
+import type { StationFacts } from "../features/station/facts.js";
+import type { StationCards } from "../features/station/resolve.js";
 import type { PlaceCardId } from "../lib/topic-filter.js";
 import stationPageCss from "../styles/station-page.css?raw";
 import freshnessCss from "../styles/freshness.css?raw";
 import { deskScript, stationDesk } from "../lib/desk.js";
 import { streamedBlock } from "../lib/streamed-block.js";
-import { stationLateOf } from "../lib/station-late.js";
+import { stationLateOf } from "../features/station/late.js";
 import AskBox from "../components/AskBox.astro";
 import LateFirst from "../components/LateFirst.astro";
 import StationMain from "../components/StationMain.astro";

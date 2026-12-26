@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
-import { boardCaption, placeWords } from "../src/blocks/station-page.js";
-import type { BoardChoices } from "../src/blocks/station-board-filter.js";
-import { departuresTable, type Departure } from "../src/blocks/departures.js";
+import { boardCaption } from "../src/features/station/board.js";
+import { placeWords } from "../src/features/station/board-words.js";
+import type { BoardChoices } from "../src/features/station/board-choices.js";
+import type { Departure } from "../src/features/station/departures.js";
+import { departuresTable } from "../src/features/station/departures-table.js";
 
 const dep = (platform: string | null, travel: Departure["travel"]): Departure => ({ aimed: new Date("2026-10-03T08:10:00Z"), delayMin: null, cancelled: false, live: false, noForecast: false, line: "X", destination: "Y", platform, travel });
 const choices = (places: BoardChoices["places"]): BoardChoices => ({ total: 3, travel: [], places, destinations: [], names: [], issues: 0, stepFree: null, dropped: null });

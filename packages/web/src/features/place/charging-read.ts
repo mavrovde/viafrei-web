@@ -1,7 +1,7 @@
 /** The reads of the charging card's filter. */
 import type { ApiCache } from "../../api/cache.js";
 import { type ChargingFilter, chargingApiQueryOf, isChargingFiltered } from "../../blocks/charging-filter-bar.js";
-import { CHARGING_LIST_PATH } from "../../blocks/charging-page.js";
+import { CHARGING_LIST_PATH } from "../charging/rules.js";
 import { type BlockRead, readBlock } from "../../blocks/common.js";
 import type { Lang } from "../../site/pages.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M } from "./rules.js";

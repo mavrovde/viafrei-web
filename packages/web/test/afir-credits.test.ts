@@ -8,7 +8,7 @@
  */
 import { all, first, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
-import { renderChargingPage } from "../src/blocks/charging-page.js";
+import { renderChargingPage } from "../src/features/charging/page.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { tt } from "../src/home/copy.js";
 import { metaOf } from "../src/home/germany-now.js";

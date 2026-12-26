@@ -7,7 +7,7 @@
  * Mutant (alone, this file run, restored): the block inserted before the search (`slice(0, at.index)`) → "the order" red.
  */
 import { describe, expect, it } from "vitest";
-import { withStationTop } from "../src/lib/station-top.js";
+import { withStationTop } from "../src/features/station/top-search.js";
 
 const INDEX =
   `<section class="stpage-index" id="station-index"><p class="lead">5.400 Bahnhöfe</p>` +

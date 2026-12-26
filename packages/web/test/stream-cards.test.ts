@@ -17,10 +17,10 @@ import { startApiMockServer } from "./api-mock-server.js";
 import { RELEASE_A, snapshotOf } from "./api-mock.js";
 import { createApiCache } from "../src/api/cache.js";
 import { resolveStatePageFromApi, resolveStatePageStreamed } from "../src/lib/state-page.js";
-import { resolveStationPageFromApi, resolveStationPageStreamed } from "../src/lib/station-page.js";
+import { resolveStationPageFromApi, resolveStationPageStreamed } from "../src/features/station/resolve.js";
 import { resolveMotorwayPageStreamed, resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
-import { stationHeadOf } from "../src/lib/station-head.js";
+import { stationHeadOf } from "../src/features/station/name.js";
 import { stationMeta } from "../src/site/meta.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
