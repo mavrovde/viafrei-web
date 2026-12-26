@@ -2,7 +2,13 @@
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead, contextOf, sourcesFoot } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
-import { closureIdle, directionHtml, familiesOfSituation, ownHeadline, phaseOf, publishedHeadline, type Situation, titleHtml, whereHtml } from "../../blocks/entry.js";
+import { ownHeadline, publishedHeadline } from "../situation/headline.js";
+import { closureIdle } from "../situation/lamp.js";
+import { phaseOf } from "../situation/phase.js";
+import type { Situation } from "../situation/situation.js";
+import { familiesOfSituation } from "../situation/sources.js";
+import { titleHtml } from "../situation/title.js";
+import { directionHtml, whereHtml } from "../situation/where.js";
 import { junctionNameHtml, wholeJunction } from "../../blocks/junction-name.js";
 import type { RoadJunction } from "../../blocks/motorway-first.js";
 import { distanceText } from "../../blocks/place-fuel.js";

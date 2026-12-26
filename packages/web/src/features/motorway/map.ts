@@ -2,7 +2,8 @@
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead, contextOf } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { familiesOfSituation, publishedHeadline } from "../../blocks/entry.js";
+import { publishedHeadline } from "../situation/headline.js";
+import { familiesOfSituation } from "../situation/sources.js";
 import { hatchedHtml } from "../../blocks/hatched-marks.js";
 import { junctionNameHtml, wholeJunction } from "../../blocks/junction-name.js";
 import { renderContext } from "../map/context.js";

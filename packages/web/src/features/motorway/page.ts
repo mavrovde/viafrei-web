@@ -7,7 +7,7 @@
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, lacksSources, sourcesFoot } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { closureIdle, greenText } from "../../blocks/entry.js";
+import { closureIdle, greenText } from "../situation/lamp.js";
 import { MOTORWAY_ENDS } from "../../blocks/motorway-ends.js";
 import { formJunctionsOf, motorwayFilterHtml } from "../../blocks/motorway-filter-form.js";
 import { junctionOfName, motorwayFirstHtml, motorwayIntroHtml, usedAttributions } from "../../blocks/motorway-first.js";

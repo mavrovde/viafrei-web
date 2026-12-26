@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import type { Situation } from "../src/blocks/entry.js";
+import type { Situation } from "../src/features/situation/situation.js";
 import { departureOf, lineBadge, lineColourOf } from "../src/blocks/departures.js";
 import { equipmentHtml, stopEquipment } from "../src/features/place/stop-survey.js";
 import { foldRoadSites, ROAD_SITE_FOLD_M, roadSiteKey, siteSituation } from "../src/lib/road-sites.js";

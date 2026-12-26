@@ -2,7 +2,8 @@
 import { esc } from "@viafrei/design";
 import { berlinWhen } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { greenText, lampedNow, type Situation } from "../../blocks/entry.js";
+import { greenText, lampedNow } from "../situation/lamp.js";
+import type { Situation } from "../situation/situation.js";
 import { ampelHowHtml, ampelSvgHtml } from "../../blocks/motorway-ampel-parts.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import type { Lang } from "../../site/pages.js";

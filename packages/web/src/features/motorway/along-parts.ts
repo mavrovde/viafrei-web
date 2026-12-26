@@ -1,7 +1,8 @@
 /** The parts of the along answer (`listMotorwayAlong`) as its cards read them: a part and its outcome, a row's junction, its place and its map link. */
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
-import { type Situation, whereHtml } from "../../blocks/entry.js";
+import type { Situation } from "../situation/situation.js";
+import { whereHtml } from "../situation/where.js";
 import { junctionNameHtml } from "../../blocks/junction-name.js";
 import { mapPart } from "../../blocks/map-app.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";

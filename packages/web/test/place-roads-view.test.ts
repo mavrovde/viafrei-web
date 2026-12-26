@@ -1,7 +1,7 @@
 /** Which road rows a place's cards list, and what they count (`features/place/road-rows.ts`, `roads.ts`). SYNTHETIC rows. */
 import { describe, expect, it } from "vitest";
 import type { BlockRead } from "../src/blocks/common.js";
-import type { Situation } from "../src/blocks/entry.js";
+import type { Situation } from "../src/features/situation/situation.js";
 import { isAutobahnCardRow, isShut, listedRoadSituations, roadAnchorsOf, roadRowsOf } from "../src/features/place/road-rows.js";
 import { roadCounts } from "../src/features/place/roads.js";
 import { PLACE_LIMITS } from "../src/features/place/rules.js";

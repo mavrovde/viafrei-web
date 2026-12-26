@@ -2,7 +2,7 @@
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { footnoteHtml } from "../../blocks/entry.js";
+import { footnoteHtml } from "../situation/entry.js";
 import { lorryKindOf, lorryOfferHtml, lorryWhatHtml } from "../../blocks/lorry-words.js";
 import { cardHtml, freshHtml } from "../../blocks/motorway-card.js";
 import { showsOriginal } from "../../i18n/original.js";

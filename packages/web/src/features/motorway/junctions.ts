@@ -1,5 +1,5 @@
 /** The road's junctions and the reports placed on them, as every part of a motorway page reads them. */
-import type { Situation } from "../../blocks/entry.js";
+import type { Situation } from "../situation/situation.js";
 import type { RoadJunction } from "../../blocks/motorway-first.js";
 import { motorwayExitPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";

@@ -1,7 +1,10 @@
 /** The items of the around block, nearest first, and their count. */
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { type Situation, titleHtml, whatLine, whereHtml } from "../../blocks/entry.js";
+import { whatLine } from "../situation/headline.js";
+import type { Situation } from "../situation/situation.js";
+import { titleHtml } from "../situation/title.js";
+import { whereHtml } from "../situation/where.js";
 import { facilityName } from "../../blocks/facility-name.js";
 import { mapLink } from "../../blocks/map-app.js";
 import { distanceText } from "../../blocks/place-fuel.js";

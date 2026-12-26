@@ -2,7 +2,8 @@
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead, instant, lacksSources } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { entryHtml, familiesOfSituation, footnoteHtml, sourcesOfSituation } from "../../blocks/entry.js";
+import { entryHtml, footnoteHtml } from "../situation/entry.js";
+import { familiesOfSituation, sourcesOfSituation } from "../situation/sources.js";
 import { mapPart } from "../../blocks/map-app.js";
 import { CUT_CARD_CLASS, wholeListLink } from "../../blocks/motorway-card-pager.js";
 import { cardHtml, freshHtml, listHtml } from "../../blocks/motorway-card.js";

@@ -2,7 +2,9 @@
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead, lacksSources } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
-import { directionHtml, phaseOf, type Situation, whereHtml } from "../../blocks/entry.js";
+import { phaseOf } from "../situation/phase.js";
+import type { Situation } from "../situation/situation.js";
+import { directionHtml, whereHtml } from "../situation/where.js";
 import { freshHtml } from "../../blocks/motorway-card.js";
 import { measuredHtml, measuredOf } from "../../blocks/motorway-measured.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../../home/germany-now.js";

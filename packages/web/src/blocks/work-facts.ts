@@ -9,7 +9,8 @@ import { TAGS } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { rowNow, type Situation } from "./entry.js";
+import { rowNow } from "../features/situation/phase.js";
+import type { Situation } from "../features/situation/situation.js";
 import { pageWords, saysTheSame, showsOriginal } from "../i18n/original.js";
 import { translationOf, type MessageTranslation } from "../shared/translation.js";
 

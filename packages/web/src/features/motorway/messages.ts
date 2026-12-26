@@ -6,7 +6,11 @@
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
-import { messageTextHtml, phaseOf, type Situation, sourceNames, translatedNoteHtml, weekdayWhen, whenText } from "../../blocks/entry.js";
+import { messageTextHtml, translatedNoteHtml } from "../situation/message.js";
+import { phaseOf } from "../situation/phase.js";
+import type { Situation } from "../situation/situation.js";
+import { sourceNames } from "../situation/sources.js";
+import { weekdayWhen, whenText } from "../situation/when.js";
 import { cardHtml, freshHtml } from "../../blocks/motorway-card.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { creditsFor } from "../../shared/answer-credits.js";

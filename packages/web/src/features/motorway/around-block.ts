@@ -3,7 +3,7 @@
  * way to the road, the radius map, the count, the line of which view the lists below follow, and the list.
  */
 import { atOf, type BlockRead, contextOf, readAt, staleSourcesHtml } from "../../blocks/common.js";
-import { familiesOfSituation } from "../../blocks/entry.js";
+import { familiesOfSituation } from "../situation/sources.js";
 import { mapLink } from "../../blocks/map-app.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { VG2500_CREDIT_DE } from "../../generated/vg2500.js";
