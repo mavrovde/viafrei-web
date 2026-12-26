@@ -165,7 +165,7 @@ function liveOf(site: Row): Live {
   return states.length > 0 ? "stale" : "none";
 }
 
-type ChargingView = {
+export type ChargingView = {
   /** The circle's radius, in metres. */
   readonly radiusM: number;
   readonly filter: ChargingFilter;
