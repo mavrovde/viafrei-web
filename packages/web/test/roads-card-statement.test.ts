@@ -8,7 +8,8 @@ import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { metaOf } from "../src/home/germany-now.js";
-import { nearbyCard, type StationHeader } from "../src/blocks/station-page.js";
+import { nearbyCard } from "../src/blocks/station-page.js";
+import type { StationHeader } from "../src/features/station/sections.js";
 import { snapshotOf } from "./api-mock.js";
 import { all, first, text as textOf } from "@viafrei/design/testing";
 

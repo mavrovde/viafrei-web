@@ -25,7 +25,7 @@ import { departuresOf } from "../features/station/departures.js";
 import { departuresTable } from "../features/station/departures-table.js";
 import { fetchMotorwayPageFromApi } from "../features/motorway/read.js";
 import { MOTORWAY_PAGER_PAGES_MAX } from "../blocks/motorway-pager.js";
-import { boardStep } from "../blocks/station-page.js";
+import { boardStep } from "../features/station/board-step.js";
 import { townSpeedStep } from "../features/place/speed.js";
 import { townMoreAskOf } from "../blocks/speed-town.js";
 import { boardMoreAskOf } from "../features/station/board-more.js";

@@ -17,7 +17,7 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { LOCATION_PATH } from "./charging-page.js";
 import { namesOsm, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import { distanceText, placePointOf } from "./place-fuel.js";
-import { STATION_NEAR_M, STATION_NEIGHBOURS } from "./station-page.js";
+import { STATION_NEAR_M, STATION_NEIGHBOURS } from "../features/station/rules.js";
 import { isObj } from "../shared/json.js";
 
 /** The block's root, as the digest wrote it and the near script checks it. */

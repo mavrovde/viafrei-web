@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
-import { boardCaption, placeWords } from "../src/blocks/station-page.js";
+import { boardCaption } from "../src/features/station/board.js";
+import { placeWords } from "../src/features/station/board-words.js";
 import type { BoardChoices } from "../src/features/station/board-choices.js";
 import type { Departure } from "../src/features/station/departures.js";
 import { departuresTable } from "../src/features/station/departures-table.js";

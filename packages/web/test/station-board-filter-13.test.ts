@@ -10,7 +10,7 @@ import { type BoardChoices, boardChoicesOf } from "../src/features/station/board
 import { berlinInstant, boardFilterOf, boardFilterQuery, boardHref, boardParams, boardStartOf, isFiltered, NO_FILTER } from "../src/features/station/board-filter.js";
 import { boardFilterForm, clockChoices, placeText } from "../src/features/station/board-form.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";
-import { STATION_LIMITS } from "../src/blocks/station-page.js";
+import { STATION_LIMITS } from "../src/features/station/rules.js";
 import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { API_BASE, UNRECORDED, createApiMock, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
 
