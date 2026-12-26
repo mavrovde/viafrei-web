@@ -1,8 +1,10 @@
 /** What stands around a map's own line, decided before it is drawn (`features/map/view.ts`, `shields.ts`, `names.ts`). SYNTHETIC frame, roads and towns. */
 import { describe, expect, it } from "vitest";
 import { renderContext } from "../src/features/map/context.js";
-import { overlaps, type Pt } from "../src/features/map/geometry.js";
+import { overlaps, pointBox, type Pt } from "../src/features/map/geometry.js";
 import { contextSources, type MapContext } from "../src/features/map/layers.js";
+import { frameNum } from "../src/features/map/path.js";
+import { northArrow, scaleBar } from "../src/features/map/scale.js";
 import { shieldBox } from "../src/features/map/shields.js";
 import { STREETS_BYTES_ZOOMED, streetsSvg } from "../src/features/map/streets.js";
 import { type ContextAsk, contextOf } from "../src/features/map/view.js";
@@ -39,6 +41,17 @@ describe("the shields", () => {
     expect(contextOf(ask(o), []).shields.map((s) => [s.road, s.lamp, s.to?.href])).toEqual([["A2", "red", "/A2"], ["A4", null, "/r/A4"]]);
     expect(contextOf(ask({ ...o, mode: "overview" }), []).shields).toEqual([]);
   });
+  it("are six at most, the linked and the plain ones together", () => {
+    const shieldLinks = [15, 40, 65, 90].map((x, i) => link(`A${String(i + 2)}`, { x, y: 20 }));
+    const five = roads(...[40, 52, 64, 76, 88].map((y, i) => [`A${String(i + 20)}`, across(y)] as const));
+    const { shields } = contextOf(ask({ radiusKm: 5, context: five, shieldLinks }), []);
+    expect([shields.length, shields.filter((s) => s.lamp !== null).length]).toEqual([6, 4]);
+  });
+  it("stand at the middle of the road's run, and where that is taken at three tenths of it, then at seven", () => {
+    const line = roads(["A2", across(50)]);
+    const at = (...taken: readonly number[]) => contextOf(ask({ radiusKm: 5, context: line, avoid: taken.map((x) => pointBox({ x, y: 50 }, 2)) }), []).shields.map((s) => Math.round(s.at.x));
+    expect([at(), at(55), at(55, 33), at(55, 33, 77)]).toEqual([[55], [33], [77], []]);
+  });
 });
 
 describe("the names", () => {
@@ -52,6 +65,28 @@ describe("the names", () => {
     const zoomed = contextOf(ask({ radiusKm: 5, context: context({ towns }) }), []).towns;
     expect(zoomed.map((t) => t.text)).toEqual(towns.slice(0, 12).map((t) => t.name));
     expect(contextOf(ask({ mode: "overview", base: { outline: "", borders: "" }, context: context({ towns }) }), []).towns).toHaveLength(11);
+  });
+});
+
+describe("the labels of a map", () => {
+  it("are twelve at most on a zoomed map, its shields, Land names and towns together", () => {
+    const towns = Array.from({ length: 30 }, (_, i) => ({ name: `T${String(i)}`, x: 8 + (i % 6) * 18, y: 12 + Math.floor(i / 6) * 20, pop: 200_000 - i }));
+    const network = new Map([10, 25, 40, 70, 85, 100].map((y, i) => [`A${String(i + 2)}`, [across(y)]]));
+    const v = contextOf(ask({ context: context({ towns, network }) }), []);
+    expect([v.shields.length, v.lands.length, v.towns.length]).toEqual([6, 2, 4]);
+  });
+  it("stand clear of the scale bar and of the north arrow", () => {
+    const n = frameNum(1);
+    const ours = [scaleBar(vb, 1, n).box, northArrow(vb, 1, n).box];
+    for (const own of ours) {
+      const town = { name: "Ort", x: (own.x0 + own.x1) / 2, y: (own.y0 + own.y1) / 2, pop: 1 };
+      const a = ask({ radiusKm: 5, context: context({ towns: [town] }) });
+      const [label] = contextOf(a, ours).towns;
+      if (label === undefined) throw new Error("the town has room beside the drawing");
+      expect(ours.some((o) => overlaps(o, label.box))).toBe(false);
+      // and the map is printed with exactly that place
+      expect(renderContext(a).over).toContain(`<text x="${n(label.x)}" y="${n(label.y)}"`);
+    }
   });
 });
 
