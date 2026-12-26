@@ -128,7 +128,7 @@ describe("what the script writes into the page is checked before it is sent", ()
   const credits = Object.fromEntries(LAYER_KEYS.map((k) => [k, "<p>c</p>"]));
   const overlay = (more: object): boolean => isOverlay(JSON.stringify({ at: null, roads: [["A1", "jam", 1, "A1"]], hours: [], kreise: [], credits, warnAt: null, ...more }));
   const BAD = [
-    "<script>x</script>", "<SCRIPT>x</SCRIPT>", "<iframe>", "<svg/onload=x>", "<svg/onload>", "<object data=x>", '<img src="https://x.example/x.png">', "<!--", "<",
+    "<script>x</script>", "<SCRIPT>x</SCRIPT>", "<script \n>x</script \n>", '<p ONCLICK="x">', '<A HREF="//x.example">', "<iframe>", "<svg/onload=x>", "<svg/onload>", "<object data=x>", '<img src="https://x.example/x.png">', "<!--", "<",
     '<p onclick="x">', '<p onclick = "x">', '<p class="x"onclick="x">', '<p style="x">', '<a href="http://x.example">', "<a href='http://x.example'>", "<a href=https://x.example>",
     '<a href="//x.example">', '<a href="/\\\\x.example">', '<a href="/\t/x.example">', '<a href="javascript:x">', '<a href=" https://x.example">', '<a href="">',
   ];
@@ -144,7 +144,7 @@ describe("what the script writes into the page is checked before it is sent", ()
     const home = (html: string): boolean => isHomeFigure(`<figure class="motorway__map motorway-overview lmap" id="lmap-home">${html}</figure>`);
     const credited = (html: string): boolean => home(`<div class="motorway__mapsrc">${html}</div>`);
     for (const check of [sa, geo, credited]) expect([check(""), ...BAD.filter(check)]).toEqual([true]);
-    for (const bad of ["<script>", "<svg/onload=x>", '<p onclick = "x">', "<object>", '<img src="x">', '<a href="//x.example">', "<a href='http://x.example'>"]) expect(home(`<div class="motorway__mapsrc"></div>${bad}`), bad).toBe(false);
+    for (const bad of ["<script>", "<svg/onload=x>", '<p onclick = "x">', "<object>", '<img src="x">', '<a href="//x.example">', "<a href='http://x.example'>", `<p title='<div class="motorway__mapsrc">' onclick=x ></div>`]) expect(home(`<div class="motorway__mapsrc"></div>${bad}`), bad).toBe(false);
     // a figure without its credits is not sent
     expect(home("<svg></svg>")).toBe(false);
   });

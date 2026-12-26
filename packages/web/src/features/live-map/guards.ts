@@ -22,8 +22,8 @@ const GEO_TAGS: Allowed = {
   a: { href: OWN_PAGE, "aria-label": ANY },
 };
 
-/** One tag as this site writes it: a lower-case name, attributes in double quotes after one space each. */
-const TAG = /^<(\/?)([a-z]+)((?: [a-z-]+="[^"<>]*")*)(\/?)>/;
+/** One tag: a name, attributes in double quotes after one space each. In either case, so that `<SCRIPT ONLOAD=…>` is read and refused by name. */
+const TAG = /^<(\/?)([a-z]+)((?: [a-z-]+="[^"<>]*")*)\s*(\/?)>/i;
 
 /** Whether every `<` of a markup opens an allowed tag: a text's own is written `&lt;`. */
 function holdsOnly(html: string, allowed: Allowed): boolean {
@@ -31,13 +31,13 @@ function holdsOnly(html: string, allowed: Allowed): boolean {
     const [, closing, name = "", attributes = ""] = TAG.exec(piece) ?? [];
     const own = Object.hasOwn(allowed, name) ? allowed[name] : undefined;
     if (closing === undefined || own === undefined || (closing === "/" && attributes !== "")) return false;
-    return [...attributes.matchAll(/ ([a-z-]+)="([^"]*)"/g)].every(([, key = "", value = ""]) => Object.hasOwn(own, key) && own[key]?.test(value) === true);
+    return [...attributes.matchAll(/ ([a-z-]+)="([^"]*)"/gi)].every(([, key = "", value = ""]) => Object.hasOwn(own, key) && own[key]?.test(value) === true);
   });
 }
 export const isCreditBlock = (v: unknown): v is string => typeof v === "string" && holdsOnly(v, CREDIT_TAGS);
 
 /** Markup that may never stand in the home's figure, whose own tags are many. */
-const UNSAFE = /<(?:script|style|foreignObject|iframe|object|embed|img|image)|javascript:|[\s\/"']on[a-z]+\s*=|xlink:href|\shref\s*=(?!"(?:\/[a-z]|#|https:\/\/))/i;
+const UNSAFE = /<(?:script|style|foreignObject|iframe|object|embed|img|image)|javascript:|[\s\/"']on[a-z]+\s*=|xlink:href|=\s*'|\shref\s*=(?!"(?:\/[a-z]|#|https:\/\/))/i;
 
 function objectOf(body: string): Readonly<Record<string, unknown>> | null {
   try {
