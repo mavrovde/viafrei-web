@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { NOW } from "./fixture-world.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { MAP_TOWNS } from "./real-towns.js";
-import { clipPolyline, type Pt } from "../src/blocks/map-context.js";
+import { clipPolyline, type Pt } from "../src/features/map/geometry.js";
 
 const ago = (m: number): string => new Date(NOW.getTime() - m * 60_000).toISOString();
 

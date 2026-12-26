@@ -4,7 +4,8 @@
  */
 import type { Situation } from "../../blocks/entry.js";
 import { typedJunction } from "../../blocks/junction-name.js";
-import type { MapContext, Pt } from "../../blocks/map-context.js";
+import type { Pt } from "../map/geometry.js";
+import type { MapContext } from "../map/layers.js";
 import { anyText, arr, isObj, num } from "../../shared/json.js";
 import { exitSlug } from "../../site/slug.js";
 

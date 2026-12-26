@@ -1,7 +1,9 @@
 /** The road map's geometry, in the frame's units (km): the road's runs, its frame or the radius's, the warned part of the line, the labels that fit. */
 import type { BlockRead } from "../../blocks/common.js";
 import { pathsOf } from "../../blocks/live-map.js";
-import { type MapTown, OVERVIEW_LABELS_MAX, OVERVIEW_MIN_POPULATION, type Rect } from "../../blocks/map-context.js";
+import type { Rect } from "../map/geometry.js";
+import { OVERVIEW_LABELS_MAX, OVERVIEW_MIN_POPULATION } from "../map/labels.js";
+import type { MapTown } from "../map/layers.js";
 import type { PageYou } from "../../blocks/motorway-you.js";
 import { frameOf } from "../../blocks/state-map.js";
 import { VG2500 } from "../../generated/vg2500.js";

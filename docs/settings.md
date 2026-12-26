@@ -303,8 +303,8 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_ISLAND_GEO_MAX_AGE_MS` | 300000 | 30000–3000000 | location/island.ts `GEO_MAX_AGE_MS` (its config) | How old a coarse position the browser already holds may be. |
 | `WEB_ISLAND_LOCATE_GIVE_UP_MS` | 20000 | 2000–120000 | location/island.ts `LOCATE_GIVE_UP_MS` (its config) | When the island gives up on a locating the browser never answered and says so. |
 | `WEB_SID_MAX_IDS` | 40 | 4–100 | lib/sid.ts `SID_MAX_IDS` | Lorry parking sites behind one terms gate (/v1/parking-options limit, the API's most 100). |
-| `WEB_MAP_STREETS_BYTES_ZOOMED` | 32000 | 3200–320000 | blocks/map-context.ts `STREETS_BYTES_ZOOMED` | The most bytes the streets may add to one zoomed map's markup (the place map, a radius, a motorway's own map): page weight. |
-| `WEB_MAP_STREETS_BYTES_OVERVIEW` | 24000 | 2400–240000 | blocks/map-context.ts `STREETS_BYTES_OVERVIEW` | The most bytes the streets may add to one overview map's markup. |
+| `WEB_MAP_STREETS_BYTES_ZOOMED` | 32000 | 3200–320000 | features/map/streets.ts `STREETS_BYTES_ZOOMED` | The most bytes the streets may add to one zoomed map's markup (the place map, a radius, a motorway's own map): page weight. |
+| `WEB_MAP_STREETS_BYTES_OVERVIEW` | 24000 | 2400–240000 | features/map/streets.ts `STREETS_BYTES_OVERVIEW` | The most bytes the streets may add to one overview map's markup. |
 | `WEB_AROUND_DEFAULT_KM` | 25 | 2–100 | lib/motorway-around.ts `AROUND_DEFAULT_KM` | A motorway's surroundings' radius when none is chosen, km (also the place island's, rendered into its config). Within 1 to 100, the API's radius (AROUND_MAX_KM stays the API's 100). |
 | `WEB_AROUND_SLIDER_DEBOUNCE_MS` | 250 | 25–2500 | components/MotorwayPlace.astro `AROUND_SLIDER_MS` (its script's vars) | How long the radius control rests (a drag, a run of zoom steps) before the surroundings are asked once. |
 | `WEB_STATION_NEAR_M` | 25000 | 2500–50000 | blocks/station-page.ts `STATION_NEAR_M` | The radius a station's neighbouring stations are read within (/v1/stations radius_m, the API's most 50 km), m; the page names it in km. |
