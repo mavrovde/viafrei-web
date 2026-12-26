@@ -11,7 +11,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import { BAY_RADIUS_M, BAY_ROWS, PLACE_SHOWN, PR_FAMILY } from "../src/features/place/rules.js";
-import { ROAD_WEATHER_HOURS } from "../src/blocks/place-cards.js";
+import { ROAD_WEATHER_HOURS } from "../src/features/place/road-forecast.js";
 import { readPlaceCards, type PlaceCardReads } from "../src/features/place/reads.js";
 import { sameParkingName } from "../src/lib/parking-names.js";
 import { coachParkingFactsOf, parkingTimesOf, streetParkingFactsOf } from "../src/lib/parking-context.js";

@@ -25,16 +25,12 @@
 import { limitsUnsaidHtml } from "./work-facts.js";
 import { creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
 import { nearbyStrategies, NO_STRATEGIES, strategiesHtml, strategyFamilies } from "./motorway-strategies.js";
-import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { amenitiesHtml, amenityChipsHtml } from "./parking-amenities.js";
 import { foldRoadSites, siteSituation } from "../lib/road-sites.js";
 import { isKvbUnit, kvbUnitLabel } from "../lib/kvb-units.js";
-import { junctionNameHtml } from "./junction-name.js";
-import { ROAD_FORECAST_READ } from "../api/trim.js";
 import { standOf } from "../home/germany-now.js";
 import { alwaysShownText, esc, foldWhole, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { whenOfRow } from "./motorway-first.js";
-import { englishOf, germanFoldHtml, hazardWord } from "./weather-words.js";
 import { sectionNameHtml } from "./junction-name.js";
 import type { ApiCache } from "../api/cache.js";
 import { pathFor, type Lang } from "../site/pages.js";
@@ -42,7 +38,7 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { DWD_WARNINGS_FAMILY, atOf, instant, shownOccupancy, sourceNameOf, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, staleHtml, lampOn, oldLampsOf, type BlockRead, readAt } from "./common.js";
+import { atOf, instant, shownOccupancy, sourceNameOf, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, readBlock, sourcesFoot, staleHtml, lampOn, oldLampsOf, type BlockRead, readAt } from "./common.js";
 import { creditLines, withoutUnowned } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, closedOnce, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
@@ -76,16 +72,16 @@ import { forecastFamilies, forecastHtml } from "./parking-forecast.js";
 import { stopAlertsHtml } from "./place-alerts.js";
 import { showsOriginal } from "../i18n/original.js";
 import { foreignHtml, foreignNotes, translationOf, type ForeignText } from "../shared/translation.js";
-import { warningsFreshHtml } from "./motorway-card.js";
 import { cityTrafficHtml } from "./city-traffic.js";
 import { roadContextHtml } from "./road-context.js";
 import { cardList, cardWords, failedView, lead, list, note, placeCard, watchWords, type CardContext, type CardView } from "../features/place/card.js";
+import { warningsCount, warningsOf } from "../features/place/warnings.js";
 import { arr, isObj, num, str } from "../shared/json.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 import { metresBetween } from "../shared/geo.js";
 import { BAY_RADIUS_M, CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, PR_FAMILIES } from "../features/place/rules.js";
 import { type Point, pointAt } from "../features/place/cells.js";
-import { ageOf, footLines, footOf, isLamp, type Lamp, LAMP_WORD, lampHtml, locationMap, ring, type Row } from "../features/place/parts.js";
+import { ageOf, footLines, footOf, isLamp, type Lamp, LAMP_WORD, lampHtml, locationMap, ring } from "../features/place/parts.js";
 
 /** The main app's rings, metres: a card's rows are those inside the ring its nearest row falls in. */
 const PLACE_RINGS = [5_000, 15_000, 50_000] as const;
@@ -179,7 +175,7 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPa
   const reasons: AmpelReason[] = [];
   const warned = weather.meta.attribution.filter((a) => isWarningsFamily(a.family));
   if (n > 0 && wxLamp !== "green") {
-    const count = n === 1 ? c.warnings.countOne : fill(c.warnings.count, { n });
+    const count = warningsCount(lang, n);
     reasons.push({ html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[wxLamp]} ampel__reason--in-warnings"><a href="#pcard-warnings"><strong>${esc(mw.ampel.why.warning)}</strong> · ${esc(count)}</a></li>`, text: `${mw.ampel.why.warning} · ${count}`, credits: [...new Set(warned.map(creditTextOf))] });
   }
   if (old !== null) reasons.push(yellow(oldWarningsReason(lang, old.at, now), true));
@@ -322,117 +318,6 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
 }
 
 // ---------------------------------------------------------------- the cards
-
-/** The road-forecast rows the weather card lists for its nearest station (today's `ROAD_WEATHER_HOURS`). */
-export const ROAD_WEATHER_HOURS = 6;
-/** A road class from this one on is slippery (today's `SLIPPERY_FROM`: snow, hoar frost, freezing wet, black ice). */
-const SLIPPERY_FROM = 3;
-const HOUR_MS = 3_600_000;
-
-type ForecastHour = { readonly at: Date; readonly runAt: Date | null; readonly rc: number | null; readonly ts: number | null; readonly air: number | null };
-
-/** A station's hours from the current slot on (never a slot that is over), oldest first. */
-function hoursOf(s: Readonly<Record<string, unknown>>, now: Date): ForecastHour[] {
-  const from = Math.floor(now.getTime() / 60_000) * 60_000;
-  return arr(s["hours"])
-    .filter(isObj)
-    .flatMap((h) => {
-      const at = instant(h["validAt"]);
-      return at === null || at.getTime() < from ? [] : [{ at, runAt: instant(h["runAt"]), rc: num(h["roadCondition"]), ts: num(h["surfaceTempC"]), air: num(h["airTempC"]) }];
-    })
-    .sort((a, b) => a.at.getTime() - b.at.getTime());
-}
-
-/**
- * The DWD road-surface forecast as a block of the weather card, as today's page shows it on every place page, a
- * warning in force or none: a head that says model forecast with the run time (the stale caution first when the run is
- * older than four hours), the nearest station's next hours, the stations with their first slippery hour when one
- * forecasts one, else the one "none until" sentence, and the point-not-road sentence. Nothing when no station has an
- * hour to come or the run is older than a day.
- */
-function roadForecastHtml(lang: Lang, d: Readonly<Record<string, unknown>>, now: Date): string {
-  const c = BLOCKS_COPY[lang].mw.roadWeather;
-  const stations = arr(d["roadForecast"]).filter(isObj).slice(0, ROAD_FORECAST_READ).map((s) => ({ s, hours: hoursOf(s, now) }));
-  const nearest = stations[0];
-  const first = nearest?.hours[0];
-  if (nearest === undefined || first === undefined) return "";
-  const runAt = first.runAt ?? first.at;
-  if (now.getTime() - runAt.getTime() > 24 * HOUR_MS) return "";
-  const until = new Date(now.getTime() + 24 * HOUR_MS);
-  const deg = (v: number): string => numberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.round(v * 10) / 10).replace(/^-/, "−");
-  const cls = (rc: number | null): string => (rc === null ? c.clsNone : (c.cls[rc] ?? c.clsNone));
-  const temp = (ts: number | null): string => (ts === null ? c.tempNone : fill(c.temp, { v: deg(ts) }));
-  const rows = nearest.hours.slice(0, ROAD_WEATHER_HOURS).map((h) => {
-    const parts = [...(h.air === null ? [] : [fill(c.air, { v: deg(h.air) })]), `${temp(h.ts)}, ${cls(h.rc)}`];
-    return `<li><span class="num">${esc(berlinWhen(lang, h.at, now))}</span> ${esc(parts.join(" · "))}</li>`;
-  });
-  const slips = stations.map(({ s, hours }) => ({ s, slip: hours.find((h) => h.at <= until && h.rc !== null && h.rc >= SLIPPERY_FROM) }));
-  const slippery = slips.some((x) => x.slip !== undefined);
-  const none = fill(c.noSlip, { t: berlinWhen(lang, until, now) });
-  const lines = slips.map(({ s, slip }) => {
-    const m = num(s["distanceM"]);
-    const seg = s["segmentType"] === 2 ? c.segment.bridge : c.segment.road;
-    const when = slip === undefined ? esc(none) : `<strong>${esc(fill(c.slip, { t: berlinWhen(lang, slip.at, now), cls: cls(slip.rc), temp: temp(slip.ts) }))}</strong>`;
-    return `<li>${nameHtml(str(s["name"]) ?? "")} (${esc(seg)}${m === null ? "" : `, ${esc(distanceText(lang, m))}`}) · ${when}</li>`;
-  });
-  const notes = [slippery ? c.slipNote : `${none.charAt(0).toUpperCase()}${none.slice(1)}.`, c.point].map((n) => note(n)).join("");
-  const stale = now.getTime() - runAt.getTime() > 4 * HOUR_MS ? `${esc(c.stale)} ` : "";
-  return `<div><p class="pcard__subhead">${stale}${esc(fill(c.head, { t: berlinWhen(lang, runAt, now) }))}</p><p class="pcard__note">${esc(fill(c.hoursHead, { station: "\u0000" })).replace("\u0000", () => junctionNameHtml(lang, str(nearest.s["name"]) ?? ""))}</p>${pagedRows(lang, rows, '<ul class="pcard__deps">', PAGE_ROWS, "pcard-warnings-hours-rest")}${slippery ? list(lines, "slippery") : ""}${notes}</div>`;
-}
-
-/**
- * A warning's headline in the page's language: the DWD's German one on the German page, its own English one on the
- * English page (only as the DWD issued it, `unaltered`), with the row its source is credited by; elsewhere what it warns
- * of in the page's words (`own` false); null when the answer does not say.
- */
-function warningHeadline(lang: Lang, w: Row): { readonly text: string; readonly own: boolean; readonly from: readonly Row[] } | null {
-  const en = lang === "en" ? englishOf(w) : null;
-  const text = showsOriginal(lang) ? str(w["headline"]) : (en?.headline ?? hazardWord(lang, w["hazard"], w["event"] ?? w["headline"]));
-  return text === null ? null : { text, own: showsOriginal(lang) || en !== null, from: en === null ? [] : [en.row] };
-}
-
-/**
- * The sources of the road forecast shown: those its stations name; while the API names none, the DWD's forecast when the
- * answer credits it, else every weather line of the answer but the warnings' own.
- */
-const FIRST_ROAD_FORECAST = "dwd_road_forecast";
-function forecastSources(r: BlockRead): readonly Row[] {
-  const d = isObj(r.data) ? r.data : {};
-  const named = arr(d["roadForecast"]).filter(isObj).filter((x) => typeof x["sourceFamily"] === "string");
-  if (named.length > 0) return named;
-  const all = r.meta.attribution.filter((a) => a.domain === "weather").map((a) => a.family);
-  if (all.includes(FIRST_ROAD_FORECAST)) return [{ sourceFamily: FIRST_ROAD_FORECAST }];
-  const warned = new Set(arr(d["warnings"]).filter(isObj).map((w) => w["sourceFamily"]));
-  return all.filter((f) => f !== DWD_WARNINGS_FAMILY && !warned.has(f)).map((f) => ({ sourceFamily: f }));
-}
-
-/** The DWD warnings in force at the point; none is the card's clear line, never an all-clear without the answer. */
-function warningsCard(lang: Lang, r: BlockRead | null, now: Date, fold = false): CardView | null {
-  const c = BLOCKS_COPY[lang].place;
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"])) return failedView(lang);
-  const rows = r.data["warnings"].filter(isObj);
-  // today's page: the road forecast stands in the card on every day, a warning in force or none
-  const road = roadForecastHtml(lang, r.data, now);
-  // none in force and no forecast: no card; the set's quiet block at its end says so (`quietHtml`)
-  const old = oldWarningsOf(r);
-  if (rows.length === 0 && road === "" && old === null) return null;
-  const items = rows.map((w) => {
-    const level = num(w["level"]);
-    const word = level !== null && String(level) in c.warnings.level ? c.warnings.level[String(level) as keyof typeof c.warnings.level] : "";
-    const v = isObj(w["validity"]) ? w["validity"] : {};
-    const until = instant(v["until"]);
-    const when = until === null ? c.warnings.open : fill(c.warnings.until, { t: berlinWhen(lang, until, now) });
-    const headline = warningHeadline(lang, w);
-    // no text of the DWD's in the page's language: its German one stays within reach
-    const german = showsOriginal(lang) || headline?.own === true ? "" : germanFoldHtml(lang, [str(w["headline"]), str(w["description"])]);
-    return `<li>${headline === null ? "" : `<strong>${headline.own ? nameHtml(headline.text) : esc(headline.text)}</strong> · `}${esc(word)} · ${esc(when)}${german}</li>`;
-  });
-  const count = rows.length === 1 ? c.warnings.countOne : fill(c.warnings.count, { n: rows.length });
-  // the forecast's line is credited beside the warnings' when it is shown (its station catalogue carries the same words, said once)
-  const german = road === "" ? rows : [...(rows.length === 0 && old === null ? [] : [{ sourceFamily: DWD_WARNINGS_FAMILY }]), ...forecastSources(r)];
-  const credited = [...german, ...rows.flatMap((w) => warningHeadline(lang, w)?.from ?? [])];
-  return { state: "rows", body: (rows.length === 0 ? lead(old === null ? c.warnings.clear : BLOCKS_COPY[lang].state.weatherStale) : lead(count) + cardList(items, fold)) + road + staleHtml(lang, r, now), credits: footOf(lang, r, credited), attention: true };
-}
 
 const STOP_MODES = ["rail", "sbahn", "subway", "tram", "bus"] as const;
 type StopMode = (typeof STOP_MODES)[number];
@@ -1443,7 +1328,7 @@ export function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, c
 export function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
   // a card is shown or quiet, never both: with the road forecast the warnings card stands and says the all-clear itself;
   // with old warnings nothing is clear, and that card says so
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"]) || r.data["warnings"].length > 0 || oldWarningsOf(r) !== null || roadForecastHtml(lang, r.data, now) !== "") return "";
+  if (r === null || warningsOf(lang, r, now) !== "quiet") return "";
   const c = BLOCKS_COPY[lang].place;
   return (
     `<div class="place__clear"><p class="place__clearlead"><span aria-hidden="true">✓</span> <strong>${esc(c.clearLead)}</strong></p>` +
@@ -1500,15 +1385,6 @@ function stopMarks(r: BlockRead | null, c: CardContext): readonly PlaceMapMark[]
     });
 }
 
-export const WARNINGS = placeCard({
-  ...cardWords("warnings"),
-  ...watchWords("warnings"),
-  icon: "⛈",
-  refresh: "states",
-  asks: ["weather"],
-  view: ({ weather }, c) => warningsCard(c.lang, weather, c.now, c.fold),
-  fresh: ({ weather }, c) => ageOf(weather, c, warningsFreshHtml),
-});
 export const STATIONS = placeCard({
   ...cardWords("stations"),
   ...watchWords("stations"),

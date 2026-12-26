@@ -2,11 +2,12 @@
  * The register of a place's cards, in the order they stand on the page (the Ampel stands above them). A new card is its
  * module, its name in `names.ts` and one entry here: what is read, refreshed and opened further follows from the entry.
  */
-import { CHARGING, LORRY, MOTORWAYS, PARKING, ROADS, STATIONS, WARNINGS } from "../../blocks/place-cards.js";
+import { CHARGING, LORRY, MOTORWAYS, PARKING, ROADS, STATIONS } from "../../blocks/place-cards.js";
 import { FUEL } from "./fuel.js";
 import { NEED_CARDS } from "./needs.js";
 import { NEIGHBOURS } from "./neighbours.js";
 import { SPEED } from "./speed.js";
+import { WARNINGS } from "./warnings.js";
 import type { PlaceCard } from "./card.js";
 
 /** Asked when a page is written, never while the modules load: some of the cards' modules still import each other in a circle. */
