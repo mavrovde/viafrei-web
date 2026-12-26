@@ -47,6 +47,12 @@ describe("each function that prints a line prints its notes", () => {
   it.each(Object.entries(PRINTED))("%s: every note once, word for word; of an answer that does not split them too", (_name, print) => {
     for (const meta of [META, UNSPLIT]) expect([...new Set(notesIn(print(meta)))].sort()).toEqual(["Note A <1>", "Note B"]);
   });
+  it("a broken address links nothing: the source is named in plain text", () => {
+    for (const bad of ["https://example.org/a b", "https://", "http://example.org", " https://example.org"]) {
+      const line = credits.creditsOf({ lang: "de", meta: META }, [source("alpha", { sourceUrl: bad, licenceUrl: bad })]);
+      expect([all(line, "p.credit").map(text).join("").includes("Line of alpha"), all(line, `a[href="${bad}"]`).length, all(line, "a:not(.credit__entry)").length], bad).toEqual([true, 0, 0]);
+    }
+  });
   it("a note stands in the line of its own source", () => {
     const lines = all(PRINTED["creditsOf"]!(META), "p.credit").map(text);
     expect(lines).toHaveLength(2);

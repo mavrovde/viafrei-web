@@ -144,7 +144,14 @@ describe("what the script writes into the page is checked before it is sent", ()
     const home = (html: string): boolean => isHomeFigure(`<figure class="motorway__map motorway-overview lmap" id="lmap-home">${html}</figure>`);
     const credited = (html: string): boolean => home(`<div class="motorway__mapsrc">${html}</div>`);
     for (const check of [sa, geo, credited]) expect([check(""), ...BAD.filter(check)]).toEqual([true]);
-    for (const bad of ["<script>", "<svg/onload=x>", '<p onclick = "x">', "<object>", '<img src="x">', '<a href="//x.example">', "<a href='http://x.example'>"]) expect(home(bad), bad).toBe(false);
+    for (const bad of ["<script>", "<svg/onload=x>", '<p onclick = "x">', "<object>", '<img src="x">', '<a href="//x.example">', "<a href='http://x.example'>"]) expect(home(`<div class="motorway__mapsrc"></div>${bad}`), bad).toBe(false);
+    // a figure without its credits is not sent
+    expect(home("<svg></svg>")).toBe(false);
+  });
+
+  it("the words and addresses of a credit are no markup: they never hide the home's map", () => {
+    const home = (note: string): boolean => isHomeFigure(`<figure class="motorway__map motorway-overview lmap" id="lmap-home"><div class="motorway__mapsrc"><p>${note}</p></div></figure>`);
+    for (const note of ["Stand online = heute", "kein javascript: hier", '<a href="https://x.example/online=1">X</a>', '<a href="https://x.example/?a= online=1">X</a>']) expect(home(note), note).toBe(true);
   });
 
   it("a geometry layer links this site's pages alone", () => {

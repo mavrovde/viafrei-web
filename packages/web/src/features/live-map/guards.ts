@@ -78,7 +78,15 @@ export function isSaLayer(body: string): boolean {
   return Array.isArray(o["stations"]) && o["stations"].every(isDelayRow);
 }
 
-/** The home's figure: one live map, under the home's id, nothing that runs, its credits as in every other answer. */
-export const isHomeFigure = (body: string): boolean =>
-  body.startsWith('<figure class="motorway__map motorway-overview lmap" id="lmap-home"') && body.endsWith("</figure>") && !UNSAFE.test(body) &&
-  [...body.matchAll(/<div class="motorway__mapsrc">([\s\S]*?)<\/div>/g)].every((m) => isCreditBlock(m[1]));
+/** The credit blocks of a figure, apart from the rest of it. */
+const CREDIT_PART = /<div class="motorway__mapsrc">([\s\S]*?)<\/div>/g;
+
+/**
+ * The home's figure: one live map, under the home's id, nothing that runs. Its credits are checked as in every other
+ * answer, and only so: a note's words ("online = …") or a source's address are no markup.
+ */
+export function isHomeFigure(body: string): boolean {
+  if (!body.startsWith('<figure class="motorway__map motorway-overview lmap" id="lmap-home"') || !body.endsWith("</figure>")) return false;
+  const credits = [...body.matchAll(CREDIT_PART)].map((m) => m[1]);
+  return credits.length > 0 && credits.every(isCreditBlock) && !UNSAFE.test(body.replace(CREDIT_PART, ""));
+}
