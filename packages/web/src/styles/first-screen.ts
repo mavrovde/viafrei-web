@@ -43,7 +43,8 @@ import sourcesNamesTs from "../../../design/src/sources-names.ts?raw";
 import starAstro from "../components/Star.astro?raw";
 import placeFirstTs from "../lib/place-head.ts?raw";
 import { classTable, firstScreenCss, sourceClasses, sourceElements } from "../lib/first-screen-css.js";
-import { departureWhenHtml, lineBadge } from "../blocks/departures.js";
+import { departureWhenHtml } from "../features/station/departures-table.js";
+import { lineBadge } from "../features/station/line-badge.js";
 
 /** The site's whole stylesheet, in the order Base.astro imports it. */
 /** The one element of `flagSprite()` the first screen must style: its hidden sprite. */

@@ -3,7 +3,8 @@
  * route type first, the line and the category where the type says no more; a rail replacement bus before all.
  */
 import { describe, expect, it } from "vitest";
-import { departureOf, isReplacementBus, travelModeOf, type TravelMode, type TravelModeInput } from "../src/blocks/departures.js";
+import { departureOf } from "../src/features/station/departures.js";
+import { isReplacementBus, type TravelMode, type TravelModeInput, travelModeOf } from "../src/features/station/travel-mode.js";
 
 const r = (routeType: number | null, line: string | null = null, category: string | null = null): TravelModeInput => ({ routeType, line, category });
 

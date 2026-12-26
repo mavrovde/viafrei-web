@@ -17,7 +17,7 @@ import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { chipsOf, renderStationPage, sectionsOf, sourcesCard, STATION_AROUND_ROWS, STATION_CHARGING_CIRCLE, STATION_NEARBY, STATION_PARKING_CHARGING_M, type StationReads } from "../src/blocks/station-page.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";
-import { departuresOf } from "../src/blocks/departures.js";
+import { departuresOf } from "../src/features/station/departures.js";
 import { chipsHtml, lineGroupsOf, linesHereHtml, mapPoint, nearbyMapSvg, railLinesHtml, reasonHref, reasonText, servedOf, STATION_FIRST_DEPARTURES } from "../src/blocks/station-first.js";
 import { chargingFilterOf, connectorOf, operatorKeyOf, powerBandOf } from "../src/blocks/charging-filter-bar.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";

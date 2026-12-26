@@ -5,7 +5,10 @@
  * the bare "16".
  */
 import { describe, expect, it } from "vitest";
-import { departuresTable, signedLine, type Departure, type TravelMode } from "../src/blocks/departures.js";
+import type { Departure } from "../src/features/station/departures.js";
+import { departuresTable } from "../src/features/station/departures-table.js";
+import { signedLine } from "../src/features/station/line-badge.js";
+import type { TravelMode } from "../src/features/station/travel-mode.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 

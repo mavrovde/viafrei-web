@@ -7,16 +7,16 @@
  * A train the stops above list too is shown once, there. A departure without a prediction says it is the timetable's.
  */
 import { esc } from "@viafrei/design";
-import { numberFormat } from "../lib/intl-formats.js";
-import { TAGS } from "../lib/dates.js";
-import type { Lang } from "../site/pages.js";
-import { berlinWhen, instant, type BlockRead } from "./common.js";
-import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, joined, radiusText, rowsHtml, whereHtml, type Obj } from "./context-block.js";
-import { BLOCKS_COPY, fill } from "./copy.js";
-import { sourceFreshHtml } from "./motorway-card.js";
-import { t } from "../i18n/index.js";
-import { isObj, num, objs, str } from "../shared/json.js";
-import { nameHtml } from "../shared/html.js";
+import { berlinWhen, type BlockRead, instant } from "../../blocks/common.js";
+import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, joined, type Obj, radiusText, rowsHtml, whereHtml } from "../../blocks/context-block.js";
+import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { sourceFreshHtml } from "../../blocks/motorway-card.js";
+import { t } from "../../i18n/index.js";
+import { TAGS } from "../../lib/dates.js";
+import { numberFormat } from "../../lib/intl-formats.js";
+import { nameHtml } from "../../shared/html.js";
+import { isObj, num, objs, str } from "../../shared/json.js";
+import type { Lang } from "../../site/pages.js";
 
 const ID = "pcard-coaches";
 /** A name with its hole filled by a name of the answer, which is no text to translate. */

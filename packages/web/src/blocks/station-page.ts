@@ -29,7 +29,10 @@ import { freshHtml } from "./motorway-card.js";
 
 /** The head's freshness sign of a card whose body says itself when its answer is a kept one past its life (`staleHtml`). */
 const headSign = (lang: Lang, r: BlockRead, now: Date): string => (r.stale ? "" : freshHtml(lang, r, now));
-import { departuresOf, departuresTable, lineBadge, modeChipsHtml, TRAVEL_MODES, type Departure, type TravelMode } from "./departures.js";
+import { type Departure, departuresOf } from "../features/station/departures.js";
+import { departuresTable, modeChipsHtml } from "../features/station/departures-table.js";
+import { lineBadge } from "../features/station/line-badge.js";
+import { TRAVEL_MODES, type TravelMode } from "../features/station/travel-mode.js";
 import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import type { Attribution } from "../home/germany-now.js";
 import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";

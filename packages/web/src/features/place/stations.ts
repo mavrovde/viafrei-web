@@ -1,9 +1,10 @@
 /** The card of public transport: the nearest stops with what leaves there, their alerts, the coaches, the shared bikes. */
 import { esc } from "@viafrei/design";
-import { coachesHtml } from "../../blocks/coach-departures.js";
+import { coachesHtml } from "./coaches.js";
 import { type BlockRead, sourcesFoot, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { type Departure, departuresOf, departuresTable, modeChipsHtml } from "../../blocks/departures.js";
+import { type Departure, departuresOf } from "../station/departures.js";
+import { departuresTable, modeChipsHtml } from "../station/departures-table.js";
 import { osmStationNoticeHtml } from "../../blocks/osm-station-notice.js";
 import { stopAlertsHtml } from "../../blocks/place-alerts.js";
 import { distanceText } from "../../blocks/place-fuel.js";

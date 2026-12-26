@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { streetLine, withoutYearMark } from "../src/blocks/charging-page.js";
-import { destinationShown } from "../src/blocks/departures.js";
+import { destinationShown } from "../src/features/station/departures-table.js";
 import { whatOf } from "../src/blocks/news-traffic.js";
 import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes } from "../src/home/report-text.js";
 import { normalizeName, roadPrefixOf, roadRefKey } from "../src/lib/search-query.js";

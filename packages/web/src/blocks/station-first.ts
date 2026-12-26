@@ -9,7 +9,9 @@
 import { alwaysShownText, esc, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfHtml, statusLamp, statusLine, textOf, topItems, type JumpLink, type PageSource, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { clock, departureWhenHtml, lineBadge, type Departure } from "./departures.js";
+import type { Departure } from "../features/station/departures.js";
+import { clock, departureWhenHtml } from "../features/station/departures-table.js";
+import { lineBadge } from "../features/station/line-badge.js";
 import { distanceText } from "./place-fuel.js";
 import { boardHref, NO_FILTER, type BoardFilter } from "./station-board-filter.js";
 import { arr, int, isObj, str } from "../shared/json.js";

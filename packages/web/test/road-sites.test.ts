@@ -6,7 +6,8 @@
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import type { Situation } from "../src/features/situation/situation.js";
-import { departureOf, lineBadge, lineColourOf } from "../src/blocks/departures.js";
+import { departureOf } from "../src/features/station/departures.js";
+import { lineBadge, lineColourOf } from "../src/features/station/line-badge.js";
 import { equipmentHtml, stopEquipment } from "../src/features/place/stop-survey.js";
 import { foldRoadSites, ROAD_SITE_FOLD_M, roadSiteKey, siteSituation } from "../src/lib/road-sites.js";
 import { isKvbUnit, kvbUnitLabel } from "../src/lib/kvb-units.js";
