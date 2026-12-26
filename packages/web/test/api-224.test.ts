@@ -13,7 +13,7 @@ import { phaseOf, whenText, type Situation } from "../src/blocks/entry.js";
 import { closuresOf } from "../src/blocks/news-traffic.js";
 import { whenOfRow } from "../src/blocks/motorway-first.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import { roadsSummary } from "../src/blocks/place-cards.js";
+import { roadsSummary } from "../src/features/place/roads.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { roadContextHtml } from "../src/blocks/road-context.js";
 import { trafficCard, type StateReads } from "../src/blocks/state-page.js";
