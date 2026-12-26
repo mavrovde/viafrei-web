@@ -126,7 +126,7 @@ const chargingA7 = (): unknown => {
     data: {
       road: ROAD,
       sites: [
-        site({ siteId: "cs-1", name: "Schnelllader Probeort", operator: "Strom AG", location: nearJunction(3), maxPowerKw: 300, status: { free: 3, occupied: 1, outOfOrder: 0, stale: 0, total: 4, observedAt: observed }, junction: junctionOf(3) }),
+        site({ siteId: "cs-1", name: "Schnelllader Probeort", operator: "Strom AG", location: nearJunction(3), maxPowerKw: 300, status: { free: 3, occupied: 1, outOfOrder: 0, stale: false, total: 4, observedAt: observed }, junction: junctionOf(3) }),
         site({ siteId: "cs-2", name: null, operator: "Laden GmbH", location: nearJunction(19), points: 2, maxPowerKw: 50, junction: junctionOf(19) }),
       ],
     },

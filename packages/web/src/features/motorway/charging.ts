@@ -18,6 +18,17 @@ import { arr, isObj, nonBlank, num } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { atJunctionHtml, type LayerJunction, travelList } from "./layer-rows.js";
 
+/**
+ * The state of each point the site's `status` counts: free, taken, out of order. `stale` speaks for the whole site (no
+ * point has a current status, the counts are the last ones known), so every counted point is then an outdated one.
+ */
+function statedPoints(status: Readonly<Record<string, unknown>> | null): readonly PointState[] {
+  if (status === null) return [];
+  const stale = status["stale"] === true;
+  const counts: readonly (readonly [PointState, unknown])[] = [["available", status["free"]], ["occupied", status["occupied"]], ["out_of_order", status["outOfOrder"]]];
+  return counts.flatMap(([state, n]) => Array.from({ length: num(n) ?? 0 }, (): PointState => (stale ? "stale" : state)));
+}
+
 /** A site of `listMotorwayCharging` as the shared charging block reads one: its points by the answer's own tally. */
 function chargingSiteOf(v: Record<string, unknown>): Site | null {
   const id = nonBlank(v["siteId"]);
@@ -30,8 +41,7 @@ function chargingSiteOf(v: Record<string, unknown>): Site | null {
   const maxKw = num(v["maxPowerKw"]);
   const seen = nonBlank(st?.["observedAt"]);
   const when = seen === null ? null : new Date(seen);
-  const counts: readonly [PointState, number][] = st === null ? [] : [["available", num(st["free"]) ?? 0], ["occupied", num(st["occupied"]) ?? 0], ["out_of_order", num(st["outOfOrder"]) ?? 0], ["stale", num(st["stale"]) ?? 0]];
-  const published: Point[] = counts.flatMap(([state, n]) => Array.from({ length: n }, (): Point => ({ state, at: when, maxKw, plugs: [], published: true, prices: null })));
+  const published = statedPoints(st).map((state): Point => ({ state, at: when, maxKw, plugs: [], published: true, prices: null }));
   const rest: Point[] = Array.from({ length: Math.max(0, total - published.length) }, (): Point => ({ state: "unknown", at: null, maxKw, plugs: [], published: st !== null, prices: null }));
   const last = nonBlank(v["lastPublishedAt"]);
   return {
@@ -73,12 +83,7 @@ function barRowOf(x: Readonly<Record<string, unknown>>): Readonly<Record<string,
   const st = isObj(x["status"]) ? x["status"] : null;
   const total = num(x["points"]) ?? num(st?.["total"]) ?? 0;
   const observedAt = nonBlank(st?.["observedAt"]);
-  const stale = st?.["stale"] === true;
-  const states: string[] = st === null ? [] : [
-    ...Array<string>(num(st["free"]) ?? 0).fill(stale ? "stale" : "available"),
-    ...Array<string>(num(st["occupied"]) ?? 0).fill(stale ? "stale" : "occupied"),
-    ...Array<string>(num(st["outOfOrder"]) ?? 0).fill(stale ? "stale" : "out_of_order"),
-  ];
+  const states = statedPoints(st);
   const connectors = arr(x["plugs"]).flatMap((p) => (typeof p === "string" ? [{ type: p }] : []));
   const chargePoints = Array.from({ length: Math.max(total, states.length) }, (_, k) => ({
     maxPowerKw: num(x["maxPowerKw"]),
