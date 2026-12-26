@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { all, first, parse, text as textOf, type El } from "@viafrei/design/testing";
 import { berlinWhen, type BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { aroundAmpelHtml } from "../src/blocks/motorway-around.js";
+import { aroundAmpelHtml } from "../src/features/motorway/around-ampel.js";
 import { layoutCardsHtml } from "../src/blocks/motorway-card.js";
 import { ampelHtml, weatherCard as motorwayWeather } from "../src/blocks/motorway-page.js";
 import { renderPlaceCards } from "../src/features/place/set.js";

@@ -42,7 +42,7 @@ import { distanceText } from "./place-fuel.js";
 import { aheadBehind, youMapLegendHtml, youMapSvg, type PageYou } from "./motorway-you.js";
 import { roadGaps } from "./motorway-first.js";
 import { junctionLinkHtml, junctionNameHtml, wholeJunction } from "./junction-name.js";
-import { facilityName } from "./motorway-around.js";
+import { facilityName } from "./facility-name.js";
 import { contextSources, OVERVIEW_LABELS_MAX, OVERVIEW_MIN_POPULATION, renderContext, type MapTown } from "./map-context.js";
 import { showsOriginal } from "../i18n/original.js";
 import { arr, isObj, nonBlank, objOf } from "../shared/json.js";

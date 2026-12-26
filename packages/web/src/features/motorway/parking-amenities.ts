@@ -1,7 +1,7 @@
 /** The amenities of a parking site as its publisher states them, what OpenStreetMap maps near it, and the chips that filter by them. */
 import { esc, mapPoint, osmMapLink, raw } from "@viafrei/design";
 import { BLOCKS_COPY, fill, type Plural, pluralWith } from "../../blocks/copy.js";
-import { facilityName } from "../../blocks/motorway-around.js";
+import { facilityName } from "../../blocks/facility-name.js";
 import { type AmenityKey, NEARBY_OSM, nearOf } from "../../blocks/osm-near.js";
 import { TAGS } from "../../lib/dates.js";
 import { pluralRules } from "../../lib/intl-formats.js";

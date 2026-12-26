@@ -159,7 +159,7 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_PLACE_ASKS_SSR_MS` | 400 | 40–4000 | lib/place-asks.ts `PLACE_ASKS_SSR_MS` | How long a first render waits for a place's answers, ms; the background fill waits longer. |
 | `WEB_PLACE_ASKS_FILL_MS` | 2500 | 250–25000 | lib/place-asks.ts `PLACE_ASKS_FILL_MS` | How long the place questions' fill waits. |
 | `WEB_LIVE_MAP_READ_MS` | 600 | 60–6000 | blocks/live-map.ts `LIVE_MAP_READ_MS` | How long a Land page waits for the live map's reads before it draws the base map instead (the main app's `LIVE_MAP_READ_MS`). |
-| `WEB_AROUND_LIST_MAX` | 30 | 3–300 | blocks/motorway-around.ts `AROUND_LIST_MAX` | At most this many items in a motorway's around list (the count line counts every one). |
+| `WEB_AROUND_LIST_MAX` | 30 | 3–300 | features/motorway/around-list.ts `AROUND_LIST_MAX` | At most this many items in a motorway's around list (the count line counts every one). |
 | `WEB_AROUND_MIN_MS` | 250 | 25–2500 | lib/motorway-around.ts `AROUND_MIN_MS` | The least time worth reading a motorway's surroundings. |
 | `WEB_PLACE_BUSY_REFILL_MS` | 2000 | 200–20000 | lib/fragment-route.ts `PLACE_BUSY_REFILL_MS` | #1184: how long the placeholder of a refused fill waits before it asks again (the filler's own floor). |
 | `WEB_FRAGMENT_MAX_BODY_BYTES` | 512 | 64–5120 | lib/fragment-route.ts `MAX_BODY` | The largest fragment request body. |

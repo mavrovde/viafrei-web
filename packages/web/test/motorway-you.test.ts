@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import type { AroundJunction } from "../src/blocks/motorway-around.js";
+import type { AroundJunction } from "../src/features/motorway/around.js";
 import { aheadBehind, alongByRule, betweenOf, eventAlong, HERE_M, keptOf, youListHtml, youMapLegendHtml, youMapSvg, type PageYou } from "../src/blocks/motorway-you.js";
 import { youReadsOf } from "../src/features/motorway/layer-rows.js";
 import type { BlockRead } from "../src/blocks/common.js";

@@ -7,7 +7,7 @@
  * the position travels in the body, never in the access-logged URL. The key is
  * the cell the DEVICE rounded (`pt:` on the ~500 m grid) or a chosen Gemeinde
  * (`ags:`/`slug:`, a slug turned into its Gemeinde by `getPlaceOverview`). The
- * block is written here (`blocks/motorway-around.ts`) from viafrei-api's
+ * block is written here (`features/motorway/around-block.ts`) from viafrei-api's
  * `getMotorwayAround`, read per visitor (never kept), and the road's junctions of
  * `listMotorways`; the main block for the radius's stretch is the motorway page's
  * own (`fetchMotorwayPageFromApi`). The answer is `no-store`.
@@ -22,7 +22,9 @@ import { placeScopeOf } from "./place-scope.js";
 import { bodyOf } from "./fragment-route.js";
 import type { ApiCache } from "../api/cache.js";
 import { apiLangFor } from "../api/client.js";
-import { aroundJunctionsOf, aroundNoCourseHtml, aroundOf, renderMotorwayAround, type AroundHow } from "../blocks/motorway-around.js";
+import { aroundNoCourseHtml, renderMotorwayAround } from "../features/motorway/around-block.js";
+import type { AroundHow } from "../features/motorway/around-words.js";
+import { aroundJunctionsOf, aroundOf } from "../features/motorway/around.js";
 import { readBlock, type BlockRead } from "../blocks/common.js";
 import { metaOf } from "../home/germany-now.js";
 import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
