@@ -6,11 +6,6 @@
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
-import { messageTextHtml, translatedNoteHtml } from "../situation/message.js";
-import { phaseOf } from "../situation/phase.js";
-import type { Situation } from "../situation/situation.js";
-import { sourceNames } from "../situation/sources.js";
-import { weekdayWhen, whenText } from "../situation/when.js";
 import { cardHtml, freshHtml } from "../../blocks/motorway-card.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { creditsFor } from "../../shared/answer-credits.js";
@@ -19,6 +14,11 @@ import { nonBlank, num, objs, strs } from "../../shared/json.js";
 import { translationOf } from "../../shared/translation.js";
 import { motorwayPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
+import { messageTextHtml, translatedNoteHtml } from "../situation/message.js";
+import { phaseOf } from "../situation/phase.js";
+import type { Situation } from "../situation/situation.js";
+import { sourceNames } from "../situation/sources.js";
+import { weekdayWhen, whenText } from "../situation/when.js";
 import { type AlongJunction, failed, familiesOf, junctionOf, mapOf, partOf, placedWhere, type Row, withheld } from "./along-parts.js";
 
 /** The Länder whose police the page reads fresh, and those it does not; a Land without a name is neither. */

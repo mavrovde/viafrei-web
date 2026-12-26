@@ -2,11 +2,11 @@
 import { esc } from "@viafrei/design";
 import { berlinWhen } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { greenText, lampedNow } from "../situation/lamp.js";
-import type { Situation } from "../situation/situation.js";
 import { ampelHowHtml, ampelSvgHtml } from "../../blocks/motorway-ampel-parts.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import type { Lang } from "../../site/pages.js";
+import { greenText, lampedNow } from "../situation/lamp.js";
+import type { Situation } from "../situation/situation.js";
 import { LAMP_CARD, LAMP_WORD, whyWord } from "./ampel.js";
 import { AROUND_LIST_MAX, aroundAnchor } from "./around-list.js";
 import type { Around, AroundItem, Sense } from "./around.js";

@@ -1,7 +1,7 @@
 /** What the radius map of the around block draws, before it is drawn: the line's runs in its frame, the marks by kind, the way to the road. */
-import { clipPolyline, pointBox, type Pt, type Rect } from "../map/geometry.js";
 import { frameOf } from "../../blocks/state-map.js";
 import type { Lang } from "../../site/pages.js";
+import { clipPolyline, pointBox, type Pt, type Rect } from "../map/geometry.js";
 import { junctionText } from "./around-words.js";
 import type { Around, AroundItemKind } from "./around.js";
 

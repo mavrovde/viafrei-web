@@ -2,12 +2,12 @@
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead, contextOf, DWD_WARNINGS_FAMILY, instant, oldWarningsReason } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { greenText } from "../situation/lamp.js";
 import { ampelHowHtml, ampelSvgHtml } from "../../blocks/motorway-ampel-parts.js";
 import { creditLines } from "../../shared/credit-lines.js";
 import { arr, isObj } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { isWarningsFamily } from "../../site/summary-credit.js";
+import { greenText } from "../situation/lamp.js";
 import type { AutobahnSight, Conditions, Lamp } from "./conditions.js";
 
 export const LAMP_WORD = { red: "red", amber: "yellow", green: "green" } as const;
