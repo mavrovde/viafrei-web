@@ -4,7 +4,7 @@
  * sentence. No leading zeros, in every site language.
  */
 import { describe, expect, it } from "vitest";
-import { roadsSummary, type RoadCounts } from "../src/blocks/place-cards.js";
+import { roadsSummary, type RoadCounts } from "../src/features/place/roads.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
 const D = "5,0 km";

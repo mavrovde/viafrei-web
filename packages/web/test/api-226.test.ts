@@ -18,7 +18,7 @@ import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { roadContextHtml } from "../src/blocks/road-context.js";
 import { longClosures } from "../src/blocks/state-page.js";
-import { countsText, ownPageOf, speedFactsHtml, speedNotesHtml } from "../src/blocks/speed-facts.js";
+import { countsText, ownPageOf, speedFactsHtml, speedFactsOf, speedNotesHtml } from "../src/blocks/speed-facts.js";
 import { TAGS } from "../src/lib/dates.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { exampleOf, snapshotOf } from "./api-mock.js";
@@ -76,8 +76,8 @@ describe("what a town states of its speed checks", () => {
     expect(below([a!, { ...a!, municipality: "Nebenort" }, { ...a!, municipality: null }])).toEqual(["Seite der Stadt (Beispielstadt)", "Seite der Stadt (Nebenort)", "Seite der Stadt"]);
     expect(below([a!, b!])).toEqual([]);
     expect([a!, b!, bad!, none].map(ownPageOf([a!, b!, bad!, none]))).toEqual(["https://a.example/", "http://b.example/", null, null]);
-    expect(speedFactsHtml("de", a!, "https://a.example/").join("")).toContain('href="https://a.example/"');
-    expect(speedFactsHtml("de", a!, null)).toEqual([]);
+    expect(speedFactsHtml("de", speedFactsOf("de", a!, "https://a.example/")).join("")).toContain('href="https://a.example/"');
+    expect(speedFactsHtml("de", speedFactsOf("de", a!, null))).toEqual([]);
     expect(below([bad!])).toEqual([]);
   });
   it("two towns' offices stand apart, one without a town by itself; the caution only beside figures of the past", () => {
@@ -86,7 +86,7 @@ describe("what a town states of its speed checks", () => {
     for (const [basis, n] of [["yearly_statistic", 1], ["check_log", 1], ["list", 0], ["announcement", 0]] as const) expect(notes([site("1", { basis })]), basis).toHaveLength(n);
   });
   it("the reason is quoted as text, never as markup, on the German page too", () => {
-    expect(speedFactsHtml("de", { reason: "<b>Lärm</b>" }, null)).toEqual(["Grund laut Stadt: „&lt;b&gt;Lärm&lt;/b&gt;“"]);
+    expect(speedFactsHtml("de", speedFactsOf("de", { reason: "<b>Lärm</b>" }, null))).toEqual(["Grund laut Stadt: „&lt;b&gt;Lärm&lt;/b&gt;“"]);
   });
 });
 

@@ -7,9 +7,9 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import { townSpeedStep } from "../src/blocks/place-cards.js";
+import { townSpeedStep } from "../src/features/place/speed.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
-import { heldPast, readTownSpeed, townFold, townMoreAskOf, townSizes, type TownRead } from "../src/blocks/speed-town.js";
+import { heldPast, readTownSpeed, townFold, townMoreAskOf, townNextOf, townSizes, type TownRead } from "../src/blocks/speed-town.js";
 import { cardMoreRoute } from "../src/lib/card-more.js";
 import { API_BASE, snapshotOf } from "./api-mock.js";
 
@@ -110,13 +110,14 @@ describe("a town's whole speed-check list", () => {
   });
   it("the fold: a link for a page without a script, its words in the page's language, none past the end or for a bad cursor", async () => {
     const town = (await readTownSpeed(api(900, 10).cache, "en", AT, AGS))!;
-    const html = townFold("en", town, 10);
+    const html = townFold("en", townNextOf(town, 10, []));
     expect(first(html, "a")!.attrs["rel"]).toBe("nofollow");
     expect(first(html, "a")!.attrs["href"]).toBe(first(html, "details")!.attrs["data-more"]);
     expect(first(html, "details")!.attrs["data-loaded"]).toBe("200 more entries loaded");
     expect(text(first(html, "summary")!)).toBe("Next 200 (11–210 of 900)");
-    expect(townFold("en", town, 900)).toBe("");
-    for (const r of [null, undefined, { data: town.data, meta: town.meta, heldMs: 0, stale: false }]) expect(townFold("en", r, 1)).toBe("");
+    expect(townNextOf(town, 900, [])).toBeNull();
+    expect(townFold("en", null)).toBe("");
+    for (const r of [null, undefined, { data: town.data, meta: town.meta, heldMs: 0, stale: false }]) expect(townNextOf(r, 1, [])).toBeNull();
     expect(townSizes(null)).toEqual({ here: 0, total: 0 });
     expect(townSizes(town)).toEqual({ here: 10, total: 900 });
   });

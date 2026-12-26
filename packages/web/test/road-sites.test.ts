@@ -7,9 +7,12 @@ import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import type { Situation } from "../src/blocks/entry.js";
 import { departureOf, lineBadge, lineColourOf } from "../src/blocks/departures.js";
-import { stopSurveyHtml } from "../src/blocks/place-cards.js";
+import { equipmentHtml, stopEquipment } from "../src/features/place/stop-survey.js";
 import { foldRoadSites, ROAD_SITE_FOLD_M, roadSiteKey, siteSituation } from "../src/lib/road-sites.js";
 import { isKvbUnit, kvbUnitLabel } from "../src/lib/kvb-units.js";
+import type { Lang } from "../src/site/pages.js";
+
+const stopSurveyHtml = (lang: Lang, survey: unknown, facilities: unknown = null): string => equipmentHtml(lang, stopEquipment(lang, survey, facilities, []));
 
 const sit = (id: string, o: Partial<Situation>): Situation => ({
   id, kind: "roadworks", direction: "north", directionText: "Richtung Köln", location: { lat: 50.9, lon: 6.9 },

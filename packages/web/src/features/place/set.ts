@@ -21,10 +21,13 @@ import { readTownSpeed } from "../../blocks/speed-town.js";
 import { t } from "../../i18n/index.js";
 import { nameHtml } from "../../shared/html.js";
 import { cardHtml, failedView, type CardContext, type CardView, type PlaceCard } from "./card.js";
+import type { OwnSite } from "./charging.js";
+import { placeChargingFilter, type PlaceChargingFilter, placeChargingReads } from "./charging-read.js";
 import { placeCards } from "./register.js";
 import { blockReads, type PlaceCardReads, NEIGHBOURS_PATH, ZONE_PATH, zoneQuery, readPlaceCards } from "./reads.js";
 import { speedCellAt } from "./speed-read.js";
-import { firstReason, placeAmpelHtml, rowsCountOf, placeFirstHtml, stationLinksOf, type PlaceChargingFilter, placeChargingReads, placeChargingFilter, type OwnSite, zoneHtml, quietHtml, type CardJump } from "../../blocks/place-cards.js";
+import { stationLinksOf } from "./station-links.js";
+import { firstReason, placeAmpelHtml, rowsCountOf, placeFirstHtml, zoneHtml, quietHtml, type CardJump } from "../../blocks/place-cards.js";
 
 /**
  * #1177/#1176 (owner 2026-11-05, decision 1), prod 0.11.7's `CARDS_OPEN`: on a phone a place's cards WITHOUT ROWS after the first stand

@@ -545,15 +545,15 @@ describe("the trimmed answers", () => {
       "blocks/motorway-around.ts \\.sight\\b",
       "blocks/motorway-page.ts \\.sight\\b",
       "blocks/place-cards.ts \\.sight\\b",
-      "blocks/place-cards.ts roadForecast",
       "blocks/station-first.ts \\.sight\\b",
+      "features/place/road-forecast.ts roadForecast",
     ]);
     // the two card files read the copy's words alone, never an answer's sight
     for (const f of ["blocks/motorway-around.ts", "blocks/place-cards.ts"]) {
       const owners = [...readFileSync(join(dir, f), "utf8").matchAll(/([\w.]+)\.sight\b/gu)].map((m) => m[1]);
       expect(owners.filter((o) => o !== "c" && o !== "mw" && o !== "mw.ampel"), f).toEqual([]);
     }
-    expect(readFileSync(join(dir, "blocks/place-cards.ts"), "utf8")).toContain('arr(d["roadForecast"]).filter(isObj).slice(0, ROAD_FORECAST_READ)');
+    expect(readFileSync(join(dir, "features/place/road-forecast.ts"), "utf8")).toContain('objs(r.data["roadForecast"]) : []).slice(0, ROAD_FORECAST_READ)');
   });
 
   it("a charging page renders the same from the trimmed answers as from the whole ones", async () => {

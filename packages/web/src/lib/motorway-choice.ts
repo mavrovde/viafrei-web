@@ -62,7 +62,7 @@ export function towardsOf(slugs: readonly string[]): Readonly<Record<Sense, stri
 }
 
 /** The compass of a sense on this road (see the module's note); null for a road of fewer than two junctions. */
-export function compassOf(js: readonly ChoiceJunction[], sense: Sense): Compass | null {
+function compassOf(js: readonly ChoiceJunction[], sense: Sense): Compass | null {
   const a = js[0];
   const b = js[js.length - 1];
   if (a === undefined || b === undefined || a === b) return null;

@@ -48,7 +48,7 @@ export function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], 
 export function footLines(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null): string {
   const families = new Set(creditedFamilies(r, rows));
   for (const f of lorry?.foot ?? []) families.add(f);
-  // P+R NRW is credited in its own block (`prBlock`), never in the card foot; so are the city's coach places and bays;
+  // P+R NRW is credited in its own block (`rideHtml`), never in the card foot; so are the city's coach places and bays;
   // and a lorry block's ODbL lines, which stand inside their block (#1193: each register line once per card)
   const aside = new Set(arr(r.meta.around?.["roadContext"]).map((x) => (isObj(x) ? x["sourceFamily"] : null)));
   const inBlock = lorry?.inBlock ?? new Set<string>();

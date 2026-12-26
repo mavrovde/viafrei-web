@@ -23,7 +23,7 @@ import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
 import { creditLines, oncePerFamily, withoutNotes } from "../shared/credit-lines.js";
 import { atOf, berlinWhen, contextOf, creditedFamilies, shownOccupancy, sourceNameOf, sourcesFoot, speedRowsOn, staleSourcesHtml, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
-import { ownPageOf, speedFactsHtml, speedNotesHtml } from "./speed-facts.js";
+import { ownPageOf, speedFactsHtml, speedFactsOf, speedNotesHtml } from "./speed-facts.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat, pluralRules } from "../lib/intl-formats.js";
 import { chargingBlockHtml, type Point, type PointState, type Site } from "./charging-page.js";
@@ -39,7 +39,7 @@ import type { RoadJunction } from "./motorway-first.js";
 import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingViewOf, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { arr, isObj, nonBlank, num } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
-import { isSpeedNotice } from "../shared/credit-notes.js";
+import { isSpeedNotice, speedNoticeHtml } from "../shared/credit-notes.js";
 
 /** A junction of the road (`listMotorways`), the one an API row names or the nearest to it. */
 type LayerJunction = { readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number };
@@ -633,7 +633,7 @@ function speedRow(lang: Lang, x: Record<string, unknown>, page: string | null = 
     enforces !== null && enforces in s.enforces ? esc(s.enforces[enforces as keyof typeof s.enforces]) : "",
     limit === null ? "" : esc(`${String(limit)} km/h`),
     lorry === null ? "" : esc(`${s.hgv} ${String(lorry)} km/h`),
-    ...speedFactsHtml(lang, x, page),
+    ...speedFactsHtml(lang, speedFactsOf(lang, x, page)),
   ].filter((t) => t !== "");
   const junction = j === null ? "" : " · " + nameHtml(j);
   return `<li>${parts.join(" · ")}${mapPart(lang, at?.lat, at?.lon)}${junction}</li>`;
@@ -668,7 +668,7 @@ export function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const officialPart = official.length === 0 ? "" : listMore(lang, official.map((x) => speedRow(lang, x, pageOf(x)))) + speedNotesHtml(lang, official) + plus(more, listed.length) + datesHtml(lang, official) + creditsFor(lang, cited, fam(official));
   const osmList = listMore(lang, osmRows.map((x) => speedRow(lang, x)), CARD_FIRST, "pcard__list");
   const osm = osmRows.length === 0 ? "" : `<div class="pcard__osm">${osmList}${plus(osmTotal - osmRows.length, osmRows.length)}${creditsFor(lang, cited, fam(osmRows))}${offerHtml(lang)}</div>`;
-  return cardHtml(lang, "speed", c.mw.cards.kind.speed, official.length + osmAll.length, freshHtml(lang, r, now), `<p class="pcard__note">${esc(c.place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"))}</p>${officialPart}${osm}`);
+  return cardHtml(lang, "speed", c.mw.cards.kind.speed, official.length + osmAll.length, freshHtml(lang, r, now), `<p class="pcard__note">${speedNoticeHtml(lang)}</p>${officialPart}${osm}`);
 }
 
 // ---------------------------------------------------------------------------

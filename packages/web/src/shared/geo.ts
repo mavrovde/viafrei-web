@@ -1,6 +1,13 @@
 /** Distances on the earth. */
 type Point = { readonly lat: number; readonly lon: number };
 
+/** The eighth of the compass `to` lies in, seen from `from`: 0 north, then clockwise to 7. */
+export function compassEighth(from: Point, to: Point): number {
+  const dx = (to.lon - from.lon) * Math.cos((from.lat * Math.PI) / 180);
+  const deg = ((Math.atan2(dx, to.lat - from.lat) * 180) / Math.PI + 360) % 360;
+  return Math.round(deg / 45) % 8;
+}
+
 const EARTH_RADIUS_M = 6_371_000;
 const RAD = Math.PI / 180;
 

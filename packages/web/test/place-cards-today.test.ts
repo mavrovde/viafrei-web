@@ -9,9 +9,10 @@ import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { LORRY } from "../src/features/place/lorry.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import { BAY_RADIUS_M, BAY_ROWS, PLACE_SHOWN, PR_FAMILY } from "../src/features/place/rules.js";
-import { ROAD_WEATHER_HOURS } from "../src/blocks/place-cards.js";
+import { ROAD_WEATHER_HOURS } from "../src/features/place/road-forecast.js";
 import { readPlaceCards, type PlaceCardReads } from "../src/features/place/reads.js";
 import { sameParkingName } from "../src/lib/parking-names.js";
 import { coachParkingFactsOf, parkingTimesOf, streetParkingFactsOf } from "../src/lib/parking-context.js";
@@ -195,6 +196,39 @@ describe("P+R NRW's share-alike rows: a block of their own, never counted or com
     expect(text(all(card, "ul.pcard__list")[0]!)).not.toContain("P+R");
     expect(block).toContain("P+R NRW: NRW.Mobidrom via Mobilithek, Datensatz „Gebündelte Daten Park+Ride NRW“, CC BY-SA, bearbeitet");
     expect(card.split("NRW.Mobidrom via Mobilithek, Datensatz „Geb")).toHaveLength(2);
+  });
+
+  // the API answers a lorry's question with every kind of site (`kinds` of `listParkingOptions`), so its answer can hold these rows too
+  describe("in the lorry card's answer", () => {
+    const truck = (name: string, n: number): Record<string, unknown> => ({ ...row(name, n, "park_nrw_parken"), kind: "truck" });
+    const marksOf = (r: BlockRead): unknown[] => (LORRY.map?.marks({ ...none, lorry: r }, { lang: "de", fold: false, label: "Köln", slug: "koeln", now: NOW }) ?? []).map((m) => [m.anchor, m.family]);
+
+    it("alone: no main list and no mark, the block with its CC BY-SA credit and licence", () => {
+      // a mark is refused for the split, not only for the credit's flag: the line does not say share-alike here
+      const r = read("listParkingOptions", [row("P+R Deutz", 700, PR_FAMILY)], { attribution: [...meta.attribution, { ...prLine, shareAlike: false }] });
+      const card = cardIn(pageOf({ lorry: r }), "lorry");
+      const block = blockOf(card);
+      expect(all(block, "li").map((li) => text(li).split(" · ")[1])).toEqual(["P+R Deutz"]);
+      expect(block).toContain("P+R NRW: NRW.Mobidrom via Mobilithek");
+      expect(all(block, "p.tile__licence a")[0]!.attrs["href"]).toBe(ADAPTER);
+      expect(card.replace(block, "")).not.toContain("P+R Deutz");
+      expect(card.replace(block, "")).not.toContain("P+R NRW: NRW.Mobidrom");
+      expect(marksOf(r)).toEqual([]);
+    });
+    it("beside an own site at the same position: that site alone, its mark on its own row; one elsewhere stands in the block", () => {
+      const twin = parking([row("P+R Rasthof", 500, PR_FAMILY), truck("Rasthof", 500)]);
+      const card = cardIn(pageOf({ lorry: twin }), "lorry");
+      expect(all(card, "ul.pcard__list li").map((li) => text(li).split(" · ")[1])).toEqual(["Rasthof"]);
+      expect(blockOf(card)).toBe("");
+      expect(card).not.toContain("P+R Rasthof");
+      expect(marksOf(twin)).toEqual([["lorry-r0", "park_nrw_parken"]]);
+
+      const two = parking([row("P+R Deutz", 300, PR_FAMILY), truck("Rasthof", 500)]);
+      const both = cardIn(pageOf({ lorry: two }), "lorry");
+      expect(text(all(both, "ul.pcard__list")[0]!)).not.toContain("P+R");
+      expect(blockOf(both)).toContain("P+R Deutz");
+      expect(marksOf(two)).toEqual([["lorry-r0", "park_nrw_parken"]]);
+    });
   });
 
   it("no operator's row: the nearest P+R row's ring; none inside any ring: no block", () => {

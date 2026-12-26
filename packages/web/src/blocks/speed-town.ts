@@ -106,18 +106,34 @@ export function townSizes(r: BlockRead | null | undefined): { readonly here: num
   return { here: Array.isArray(d["official"]) ? d["official"].length : 0, total: typeof d["officialTotal"] === "number" ? d["officialTotal"] : 0 };
 }
 
-/**
- * The fold of the list's next part, `from` entries standing before it: the card pager's `details.pager`, one read per
- * opening, so a town's whole list is reachable and no page carries it unasked. "" where the list ends or the API gives
- * no cursor. `held`: the ids of the card's own rows a later part may hold (`heldPast`). Without a script the opened fold holds a link to the part itself.
- */
-export function townFold(lang: Lang, r: BlockRead | null | undefined, from: number, held: readonly string[] = []): string {
+/** What a town's list holds after the entries read, and how it is asked for. */
+export type TownNext = {
+  readonly at: string;
+  readonly ags: string;
+  readonly after: string;
+  /** The entries standing before it, and those of the whole list. */
+  readonly from: number;
+  readonly total: number;
+  /** The ids of the card's own rows a later part may hold (`heldPast`). */
+  readonly held: readonly string[];
+};
+/** The list's next part, `from` entries standing before it; null where the list ends or the API gives no cursor. */
+export function townNextOf(r: BlockRead | null | undefined, from: number, held: readonly string[]): TownNext | null {
   const list = r === null || r === undefined || !("list" in r) ? null : (r as TownRead).list;
   const { total } = townSizes(r);
-  if (list === null || list.next === null || from >= total) return "";
+  return list === null || list.next === null || from >= total ? null : { at: list.at, ags: list.ags, after: list.next, from, total, held };
+}
+
+/**
+ * The fold of that part: the card pager's `details.pager`, one read per opening, so a town's whole list is reachable
+ * and no page carries it unasked; "" for none. Without a script the opened fold holds a link to the part itself.
+ */
+export function townFold(lang: Lang, next: TownNext | null): string {
+  if (next === null) return "";
+  const { at, ags, after, from, total, held } = next;
   const c = BLOCKS_COPY[lang].pager;
   const k = Math.min(PLACE_SPEED_TOWN_ROWS, total - from);
-  const asked = new URLSearchParams({ card: SPEED_CARD, lang, at: list.at, ags: list.ags, after: list.next, from: String(from) });
+  const asked = new URLSearchParams({ card: SPEED_CARD, lang, at, ags, after, from: String(from) });
   for (const id of held) asked.append("held", id);
   const url = `/fragment/more?${asked.toString()}`;
   const label = fill(c.listNext, { k, a: from + 1, b: from + k, n: total });

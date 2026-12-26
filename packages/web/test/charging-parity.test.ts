@@ -19,7 +19,7 @@ import { areaLabelOf, CHARGING_NEAR_PATH, CHARGING_SITE_PATH, LOCATION_PATH, rea
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { metaOf } from "../src/home/germany-now.js";
-import { isOwnSite } from "../src/blocks/place-cards.js";
+import { isOwnSite } from "../src/features/place/charging.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { expectFrames } from "./object-cards-check.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";

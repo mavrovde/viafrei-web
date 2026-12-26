@@ -1,7 +1,7 @@
 /**
  * #1084, #1188: the place cards of an OBJECT's position, under the object's own section — a station's, a fuel
  * station's, a charging site's, an exit's — framed by the place pages' own topic bar (`components/AroundBlock.astro`,
- * the ONE around block of every object page). The cards are read from viafrei-api (`blocks/place-cards.ts`); cards
+ * the ONE around block of every object page). The cards are read from viafrei-api (`features/place/reads.ts`); cards
  * that did not answer are the block's loading state (asked again by the page's script), its error sentence without
  * script — one sentence in the page's language — never a slow page.
  */
