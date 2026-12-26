@@ -46,16 +46,18 @@ import { lineBadge } from "../features/station/line-badge.js";
 
 /**
  * The modules that write a station page's own cards, every one of its feature but those named: the board's table and
- * badges and its form (their rows are `DEPARTURE_ROW_MARKUP`), and what stands on other pages. A new module of the feature is
+ * badges and its form (their rows are `DEPARTURE_ROW_MARKUP`), what stands on other pages, and what decides an address. A new module of the feature is
  * in the first screen by itself: a class left out would move the page when the whole sheet comes.
  */
 const STATION_CARD_SOURCES: readonly string[] = Object.values(
-  import.meta.glob<string>(["../features/station/*.ts", "!../features/station/{board-form,board-more,departures-table,line-badge,live-part,name,near,near-slot,osm-notice,top,top-search}.ts"], { query: "?raw", import: "default", eager: true }),
+  import.meta.glob<string>(["../features/station/*.ts", "!../features/station/{board-form,board-more,departures-table,line-badge,live-part,name,near,near-slot,osm-notice,resolve,resolve-index,resolve-stop,top,top-search}.ts"], { query: "?raw", import: "default", eager: true }),
 );
 
 /** The site's whole stylesheet, in the order Base.astro imports it. */
 /** The one element of `flagSprite()` the first screen must style: its hidden sprite. */
 const FLAG_SPRITE_MARKUP = `<svg class="flag-sprite">`;
+/** The home's "stations now" block (`features/station/top.ts`): its frame, in the first screen of the home and of a Land. */
+const STATION_TOP_MARKUP = `<section class="station-top">`;
 /**
  * A departure row as a station's first block lifts it (its countdown, its clock, its line badge), written by the
  * functions that write it: the markup, not `departures-table.ts`, whose other cards' class names would pull their rules in.
@@ -99,10 +101,15 @@ export const FIRST_SCREEN_SOURCES = [
   // is an svg's default 300 × 150 box in the header row until the sheet applies, and the whole page moves up when it
   // does. Its markup alone, not the file: the file's SVG path data would read as class names and pull unrelated rules in
   FLAG_SPRITE_MARKUP,
+  STATION_TOP_MARKUP,
 ] as const;
 
 /** A subset of the site's sheet: the rules every class and element the given sources write needs. */
-const subsetOf = (sources: readonly string[]): string => firstScreenCss(SITE_CSS_SOURCES.join("\n"), sourceClasses(sources, classTable(designClasses)), sourceElements(sources));
+const subsetOf = (given: readonly string[]): string => {
+  // every word a source writes may be a class, an import's path too, and `station` is one: the paths into that feature write none
+  const sources = given.map((s) => s.replace(/ from "[^"\n]*\/features\/station\/[^"\n]*"/gu, ""));
+  return firstScreenCss(SITE_CSS_SOURCES.join("\n"), sourceClasses(sources, classTable(designClasses)), sourceElements(sources));
+};
 
 /** The subset inlined in the head of every page that has no first screen of its own below (`FIRST_SCREEN_CSS_OF`). */
 export const FIRST_SCREEN_CSS = subsetOf(FIRST_SCREEN_SOURCES);
@@ -121,9 +128,9 @@ const SHELL_FIRST_SCREEN_SOURCES = [baseAstro, headerAstro, languageListAstro, p
  * rules: the head is part of the document a phone must load before its first paint.
  */
 const FIRST_SCREEN_SOURCES_OF = {
-  home: [...SHELL_FIRST_SCREEN_SOURCES, heroAstro, homeAstro],
+  home: [...SHELL_FIRST_SCREEN_SOURCES, heroAstro, homeAstro, STATION_TOP_MARKUP],
   news: [...SHELL_FIRST_SCREEN_SOURCES, newsAstro, newsTrafficAstro],
-  state: [...SHELL_FIRST_SCREEN_SOURCES, stateAstro, lateFirstAstro, stateCardsAstro, stateFirstTs],
+  state: [...SHELL_FIRST_SCREEN_SOURCES, stateAstro, lateFirstAstro, stateCardsAstro, stateFirstTs, STATION_TOP_MARKUP],
   road: [...SHELL_FIRST_SCREEN_SOURCES, roadAstro, nextStepAstro, roadFirstTs],
   // the place page's late block (`PlaceLate.astro`) carries the "Weiter" row and the place cards' motorway rows
   // and its first block's top items can name a motorway by its shield (`lib/place-head.ts`)
