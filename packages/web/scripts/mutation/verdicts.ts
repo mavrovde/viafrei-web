@@ -150,18 +150,18 @@ class Court {
     return this.alive.has(m) && this.lived.get(t)?.has(m) !== true;
   }
 
-  /** Asks the tests, step by step; `all`: then every test about what is still alive. */
+  /** Asks the tests, step by step; `all`: then every test about what is still alive. Without it the slowest tests are not asked at all. */
   async tries(all: boolean, tell: (line: string) => void): Promise<void> {
     this.deal(true);
-    await this.steps((ms) => tell(`${String(this.alive.size)} alive after the first tests of up to ${String(ms)} ms`));
+    await this.steps(all ? STEPS : STEPS.slice(0, -1), (ms) => tell(`${String(this.alive.size)} alive after the first tests of up to ${String(ms)} ms`));
     if (!all || this.alive.size === 0) return;
     this.deal(false);
-    await this.steps(() => undefined);
+    await this.steps(STEPS, () => undefined);
     tell(`${String(this.alive.size)} alive after every test that comes by them`);
   }
 
-  private async steps(after: (upToMs: number) => void): Promise<void> {
-    for (const [i, step] of STEPS.entries()) {
+  private async steps(steps: readonly (typeof STEPS)[number][], after: (upToMs: number) => void): Promise<void> {
+    for (const [i, step] of steps.entries()) {
       const from = STEPS[i - 1]?.upToMs ?? -1;
       const files = new Map<string, Test[]>();
       for (const t of this.open.keys()) if (t.ms > from && t.ms <= step.upToMs) files.set(t.file, [...(files.get(t.file) ?? []), t]);
