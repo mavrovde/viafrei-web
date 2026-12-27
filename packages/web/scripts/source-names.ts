@@ -18,7 +18,7 @@ import ts from "typescript";
 const PACKAGE = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const ALLOW_PATH = join(PACKAGE, "scripts", "source-names.allow.json");
 /** Files that hold data, not product code: generated copies and recorded facts, and the published news (history). */
-const NOT_PRODUCT = [/^src\/generated\//u, /^src\/recorded\//u, /^src\/news\/entries\.ts$/u];
+const NOT_PRODUCT = [/^src\/generated\//u, /^src\/recorded\//u, /^src\/news\/(?:before\.ts|facts\/[^/]+\.ts)$/u];
 /** Fewer ids or files than these: the check read the wrong tree and may not pass. */
 const LEAST_IDS = 300;
 const LEAST_FILES = 200;

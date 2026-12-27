@@ -1,6 +1,6 @@
 /**
  * The News page's "Plans" against GitHub (#588): which open issues the owner
- * has labelled `planned` have no `kind: "plan"` entry in `src/news/entries.ts`,
+ * has labelled `planned` have no `kind: "plan"` entry in `src/news/facts/plans.ts`,
  * and which plan entries name an issue that is closed or no longer labelled.
  *
  *   npx tsx packages/web/scripts/news-plans.ts
@@ -19,7 +19,8 @@
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NEWS_ENTRIES, type NewsEntry } from "../src/news/entries.js";
+import { NEWS_ENTRIES } from "../src/news/entries.js";
+import type { NewsEntry } from "../src/news/types.js";
 import { toolPath } from "./tool-path.js";
 
 const PLANNED_LABEL = "planned";
