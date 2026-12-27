@@ -14,7 +14,8 @@
  */
 import { BUSINESS_ASKS, type BusinessAsk } from "./business-asks.js";
 import { FUEL_ASKS, MOMENTS, type FuelAsk, type Moment, type MomentKey } from "./examples.js";
-import { LIVE_EXAMPLES, type Domain, type LiveExample } from "./live-examples.js";
+import { LIVE_EXAMPLES } from "./live-examples.js";
+import type { Domain, LiveExample } from "./live-examples/types.js";
 
 /** The page's sections, in order: the five domains of the connect page, then the moments that are none of them. */
 export const ARCHIVE_DOMAINS = ["transit", "roads", "parking", "charging", "fuel", "more"] as const;

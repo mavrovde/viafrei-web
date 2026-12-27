@@ -14,7 +14,8 @@ import { describe, expect, it } from "vitest";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import register from "../src/generated/register.json" with { type: "json" };
 import { catalogue as deck, t, type MessageKey } from "../src/i18n/index.js";
-import { CARD_EXPIRES, CITYWORK_CARD_EXPIRES, CONNECT_EXAMPLES, connectExamples, DOMAINS, KIEL_CARD_EXPIRES, LIVE_EXAMPLES, TODO_VALUE, isRecorded, namesOf, pendingValues, recheckAfterDeploy, type LiveExample, type RecordedExample, type RecordedKey } from "../src/site/live-examples.js";
+import { CARD_EXPIRES, CITYWORK_CARD_EXPIRES, CONNECT_EXAMPLES, connectExamples, KIEL_CARD_EXPIRES, LIVE_EXAMPLES, TODO_VALUE, isRecorded, namesOf, pendingValues, recheckAfterDeploy } from "../src/site/live-examples.js";
+import { CARD_ORDER, DOMAINS, type LiveExample, type RecordedExample, type RecordedKey } from "../src/site/live-examples/types.js";
 import { LIVE_LANGS, PAGE_IDS } from "../src/site/pages.js";
 import { FUEL_ASKS, MOMENTS } from "../src/site/examples.js";
 import { isExampleFuelKey } from "../src/blocks/example-fuel.js";
@@ -59,6 +60,10 @@ const RECORDED = LIVE_EXAMPLES.filter(isRecorded);
 const RECORDED_KEYS = KEYS.filter((k): k is RecordedKey => !k.startsWith("fuel"));
 
 describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
+  it("stand in the stated order, each key with exactly one card (#335: one file per domain)", () => {
+    expect(LIVE_EXAMPLES.map((e) => e.key)).toEqual([...CARD_ORDER]);
+  });
+
   it("are the two v1.8.16 cards, one answer per v1.8.1 integration and the v1.8.2 to v1.8.12 answers, each with the tool that gave it", () => {
     expect(LIVE_EXAMPLES.map((e) => [e.key, e.tool])).toEqual([
       ["stadtbahn", "check_station_facilities"],

@@ -41,7 +41,7 @@ keeps the licence named with it, and the attribution line is the one to show.
     (https://creativecommons.org/licenses/by/4.0/).
       TMC Location Code List (LCL 22.0): Bundesanstalt für Straßenwesen (BASt), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), bearbeitet
 
-  - The example answers of the site (packages/web/src/site/live-examples.ts),
+  - The example answers of the site (packages/web/src/site/live-examples/),
     short extracts of recorded answers. Each names its sources by id under
     "credits"; the line and the licence of an id stand in
     packages/web/src/generated/catalogue.json. Some are share-alike: those from
