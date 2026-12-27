@@ -13,6 +13,7 @@ const HELD: readonly RegExp[] = [
   /^packages\/web\/src\/news\//,
   /^packages\/web\/src\/blocks\/(?:motorway-(?:ampel-parts|card|card-pager|charging-gap|ends|filter-form|first|fuel|jam|measured|near|pager|strategies|top|you)|lorry-words|hatched-marks)\.ts$/,
   /^packages\/web\/src\/blocks\/(?:place-(?:alerts|cards|lorry|map|pick|punctuality|sharing)|parking-(?:amenities|forecast)|map-app|osm-near|facility-name)\.ts$/,
+  /^packages\/web\/src\/blocks\/(?:charging-(?:filter-bar|prices)|common|copy|heads|example-fuel|fuel-page|place-fuel|city-traffic|context-block|speed-(?:facts|town)|station-index)\.ts$/,
 ];
 /** Modules that decide too and are not held yet: said on every whole run, so that nobody takes its green for theirs. */
 export const NOT_HELD = "shared/, most of blocks/, features/ and lib/; of api/ only cache/lines.ts, which writes the log";

@@ -163,7 +163,7 @@ const kwhOf = (p: Prices): number => p.perKwh?.amount ?? Infinity;
  * different price, with the number of points it is for, when there is more than one.
  */
 export function pricesLine(lang: Lang, points: readonly { readonly prices: Prices | null }[], whole: boolean, now: Date): string {
-  const priced = points.flatMap((p) => (p.prices === null ? [] : (chargedNow(p.prices, now) ?? []))).sort((a, b) => kwhOf(a) - kwhOf(b) || 0);
+  const priced = points.flatMap((p) => (p.prices === null ? [] : (chargedNow(p.prices, now) ?? []))).sort((a, b) => kwhOf(a) - kwhOf(b));
   const [first] = priced;
   if (first === undefined) return "";
   const line = (html: string): string => `<div class="evst__data evst__price">${html}</div>`;

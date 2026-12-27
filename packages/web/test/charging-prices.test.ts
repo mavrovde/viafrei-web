@@ -34,6 +34,17 @@ describe("a point's prices", () => {
     expect(oneFee({ capAmount: null, countsFrom: "a_new_word", fromMinute: null, toMinute: 9 })).toBe("bis Minute 9");
     expect(oneFee({ capAmount: null, countsFrom: "not_stated", fromMinute: null })).toBe("");
   });
+  it("what cannot be read is not said, and what is left stands", () => {
+    expect(said({ updatedAt: "gestern" })).toBe("0,62 €/kWh inkl. USt");
+    expect(said({ perSession: { ...eur(1), amount: null }, perMinute: { ...eur(1), currency: null } })).toBe("0,62 €/kWh inkl. USt");
+    expect(said({ perKwh: null, timeFees: [fee({ capAmount: null })] })).toBe("0,10 € je Minute inkl. USt ab 120 Minuten nach Ladeende");
+    expect(oneFee({ capAmount: null, hours: [{ to: "20:00" }, { from: "08:00", to: "20:00", days: [5, "monday"] }] })).toBe("ab 120 Minuten nach Ladeende, Mo 08:00–20:00");
+    expect(pricesLine("de", [point({ timeFees: [fee({ texts: [{ text: "ohne Sprache" }] })] })], true, NOW)).not.toContain("ohne Sprache");
+    expect([pricesOf(raw({ perKwh: null }), true), pricesOf(null, true)]).toEqual([null, null]);
+  });
+  it.each(LIVE_LANGS)("%s: no blank before a comma and none twice, whatever a fee leaves out", (lang) => {
+    for (const countsFrom of ["end_of_charging", "start_of_charging", "not_stated"]) expect(pricesLine(lang, [point({ timeFees: [fee({ countsFrom, fromMinute: null })] })], false, NOW)).not.toMatch(/ {2}| ,/u);
+  });
   it("start fee, price per minute and tax: as published, the tax again only where it changes", () => {
     expect(said({ perSession: eur(1), perMinute: eur(0.083333, "excluded"), timeFees: [fee({ perMinute: eur(0.2, "excluded"), capAmount: null }), fee({ perMinute: eur(0.3, "not_stated"), capAmount: null })] }))
       .toBe("0,62 €/kWh inkl. USt, dazu Startgebühr 1,00 €; 0,083333 € je Minute zzgl. USt; 0,20 € je Minute ab 120 Minuten nach Ladeende; 0,30 € je Minute (Steuer nicht angegeben) ab 120 Minuten nach Ladeende");

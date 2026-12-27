@@ -93,6 +93,5 @@ export function plural(lang: Lang, word: Plural, n: number): string {
 
 /** A plural form chosen by `n`, its holes filled from `vars` (a form holding more than the count). */
 export function pluralWith(lang: Lang, word: Plural, n: number, vars: Readonly<Record<string, string | number>>): string {
-  const form = pluralRules(TAGS[lang]).select(n);
-  return fill((form === "other" ? undefined : word[form]) ?? word.other, vars);
+  return fill(word[pluralRules(TAGS[lang]).select(n)] ?? word.other, vars);
 }

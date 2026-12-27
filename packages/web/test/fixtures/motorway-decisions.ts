@@ -9,7 +9,7 @@ export const NOON = new Date("2026-12-27T11:00:00Z");
 export const hours = (h: number): string => new Date(NOON.getTime() + h * 3_600_000).toISOString();
 
 export const credit = (family: string, text = `Amt ${family}, CC BY 4.0`) => ({ family, domain: "mobility", publisher: family, text, licence: "CC BY 4.0", licenceUrl: "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: null });
-type Credit = ReturnType<typeof credit>;
+type Credit = BlockRead["meta"]["attribution"][number];
 
 /** An answer written at noon, crediting `families` (a family by its name, or a whole line). */
 export const answer = (data: unknown, families: readonly (string | Credit)[] = [], o: { readonly stale?: boolean; readonly meta?: Readonly<Record<string, unknown>> } = {}): BlockRead => ({

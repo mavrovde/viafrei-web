@@ -8,7 +8,7 @@ import { esc } from "@viafrei/design";
 import { numberFormat } from "../lib/intl-formats.js";
 import { calendarDay, TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
-import { noteHtml, quoteHtml, type Obj } from "./context-block.js";
+import { noteHtml, quoteHtml, wordOf, type Obj } from "./context-block.js";
 import { BLOCKS_COPY } from "./copy.js";
 import { isObj, num, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
@@ -18,8 +18,8 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/u;
 /** "Fälle: 5.000 (2024)": a whole calendar year by its number, else the first and last day; null where nothing is counted or the period is not stated. */
 export function countsText(lang: Lang, v: unknown): string | null {
   if (!isObj(v)) return null;
-  const [from, to] = [str(v["from"]), str(v["to"])];
-  if (from === null || to === null || !DAY.test(from) || !DAY.test(to)) return null;
+  const [from, to] = [str(v["from"]) ?? "", str(v["to"]) ?? ""];
+  if (!DAY.test(from) || !DAY.test(to)) return null;
   const words = BLOCKS_COPY[lang].place.speed.counts;
   const said = (["checks", "vehicles", "violations", "cases"] as const).flatMap((k) => {
     const n = num(v[k]);
@@ -56,13 +56,12 @@ export function ownPageOf(rows: readonly Obj[]): (x: Obj) => string | null {
   return (x) => (shared.has(str(x["municipality"]) ?? "") ? null : pageOf(x));
 }
 
-const wordFor = (words: Readonly<Record<string, string>>, code: string | null): string | null => (code !== null && code in words ? (words[code] ?? null) : null);
 /** What checks at a location (null for a kind without a word), and what of: what it checks and the limits. */
 export function checkWordsOf(lang: Lang, x: Obj): { readonly kind: string | null; readonly facts: readonly string[] } {
   const s = BLOCKS_COPY[lang].place.speed;
   const [limit, lorry] = [num(x["limitKmh"]), num(x["lorryLimitKmh"])];
-  const facts = [wordFor(s.enforces, str(x["enforces"])), limit === null ? null : `${String(limit)} km/h`, lorry === null ? null : `${s.hgv} ${String(lorry)} km/h`];
-  return { kind: wordFor(s.kinds, str(x["kind"])), facts: facts.filter((t) => t !== null) };
+  const facts = [wordOf(s.enforces, str(x["enforces"])), limit === null ? null : `${String(limit)} km/h`, lorry === null ? null : `${s.hgv} ${String(lorry)} km/h`];
+  return { kind: wordOf(s.kinds, str(x["kind"])), facts: facts.filter((t) => t !== null) };
 }
 
 /** What a town states of a row: its counts, its reason in its own German words, and the row's own page (`ownPageOf`). */
