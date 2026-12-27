@@ -28,6 +28,8 @@ const LORRY_RADIUS_KM = 5;
 const NETWORK_PUBLISHER: Readonly<Record<string, string>> = { sevas: "NRW.Mobidrom (SEVAS)", ivm: "ivm Frankfurt RheinMain", hb: "VMZ Bremen" };
 /** The names inside the lorry copy, kept as names on a translated page (#449). */
 const LORRY_NAMES = /LKWÜberlStVAusnV|VMZ Bremen/gu;
+/** The bracket with the day the files were read, in Bremen's condition in every language: it goes when no day is known. */
+const READ_DAY = / \([^()]*\{date\}[^()]*\)/u;
 /** A heavy-transport network is no lorry priority network (#570): its own line. */
 const HEAVY = "heavy_transport";
 /** Hamburg's long-lorry roads, permitted since 2015 (prod's `lorry_hh_langlkw`). */
@@ -144,10 +146,12 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
     if (long.some((x) => typeof x["sourceFamily"] === "string" && x["sourceFamily"].includes("bast"))) notes.push(names(l.notice));
     for (const f of strs(lorry["longCreditedFamilies"])) foot.add(f);
   }
-  // VMZ Bremen's condition, with the day its files were read, whenever a Bremen block is on the card (#641)
+  // VMZ Bremen's condition whenever a Bremen block is on the card (#641), with the day its files were read where one is known
   const hb = networks.find((g) => g["network"] === "hb");
-  const hbRead = instant(objs(hb?.["readDates"])[0]?.["readAt"]);
-  if (hbRead !== null) notes.push(names(fill(l.hbCondition, { date: calendarDay(berlinDayOf(hbRead), lang) })));
+  if (hb !== undefined) {
+    const readAt = instant(objs(hb["readDates"])[0]?.["readAt"]);
+    notes.push(names(readAt === null ? l.hbCondition.replace(READ_DAY, "") : fill(l.hbCondition, { date: calendarDay(berlinDayOf(readAt), lang) })));
+  }
   // a ban whose scope is not stated is information, not legal advice (#586)
   if (banNote) notes.push(esc(l.banNote));
   if (heavy.length > 0) notes.push(names(l.heavyTransportNote));
