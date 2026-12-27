@@ -6,11 +6,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createVitest, type TestSpecification, type Vitest } from "vitest/node";
-import { FACTS_FILE, JOB_FILE, type Job } from "./job.js";
+import { FACTS_FILE, JOB_FILE, type Job, type Judged } from "./job.js";
 import { loadedAs, textsOf } from "./loaded.js";
 
 export type ToJudge =
-  | { readonly say: "start"; readonly root: string; readonly files: readonly { readonly file: string; readonly first: number }[]; readonly jobFile: string; readonly factsFile: string }
+  | { readonly say: "start"; readonly root: string; readonly files: readonly Judged[]; readonly jobFile: string; readonly factsFile: string }
   | { readonly say: "run"; readonly test: string; readonly job: Job };
 export type FromJudge =
   /** The test files whose modules reach a judged file, from the repository root. */

@@ -53,7 +53,7 @@ const sumOf = (tests: readonly Test[]): number => tests.reduce((sum, t) => sum +
 /** What the first run says: the tests, and the files that come by a mutant while they load. */
 type Reach = { readonly tests: readonly Test[]; readonly loads: ReadonlyMap<string, ReadonlySet<number>> };
 
-async function reachOf(files: readonly string[], ask: Ask, atOnce: number, redAllowed: (test: string) => boolean): Promise<Reach> {
+async function reachOf(files: readonly string[], ask: Ask, atOnce: number, redAllowed: (test: string) => boolean, tell: (line: string) => void): Promise<Reach> {
   const tests: Test[] = [];
   const loads = new Map<string, ReadonlySet<number>>();
   const red: string[] = [];
@@ -62,7 +62,10 @@ async function reachOf(files: readonly string[], ask: Ask, atOnce: number, redAl
     for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
       let run = await ask(file, job({ mode: "reach" }), FIRST_MS);
       // a machine under load can stand still for longer than any test takes: only a second time it is the file's own
-      if (run.hung) run = await ask(file, job({ mode: "reach" }), FIRST_MS);
+      if (run.hung) {
+        tell(`${file} stood still and is asked once more`);
+        run = await ask(file, job({ mode: "reach" }), FIRST_MS);
+      }
       if (run.hung || run.errors.length > 0) red.push(`${file}: ${run.errors[0] ?? "does not end"}`);
       for (const f of run.facts) {
         if (f.is === "loaded") loads.set(file, new Set(f.by));
@@ -273,7 +276,7 @@ class Court {
 
 /** The verdict on each mutant 0 to `count` - 1. Throws `RedTests` when the tests do not pass as they are. */
 export async function verdictsOf(o: { readonly count: number; /** Not judged: equal to the source. */ readonly leave: ReadonlySet<number>; readonly tests: readonly string[]; readonly ask: Ask; readonly atOnce: number; /** Whether what lives is judged from a loading of its own. */ readonly loads: boolean; /** How near a test file is to a mutant's module, 0 to 2: the nearest are asked first. */ readonly nearness: (file: string, mutant: number) => number; /** Told of each mutant that lives as soon as it is sure. */ readonly lives: (v: Verdict) => void; readonly redAllowed: (test: string) => boolean; readonly tell: (line: string) => void }): Promise<Verdict[]> {
-  const reach = await reachOf(o.tests, o.ask, o.atOnce, o.redAllowed);
+  const reach = await reachOf(o.tests, o.ask, o.atOnce, o.redAllowed, o.tell);
   const all = Array.from({ length: o.count }, (_, i) => i);
   const met = new Map<number, number>();
   for (const t of reach.tests) if (t.ok) for (const m of t.by) met.set(m, (met.get(m) ?? 0) + 1);

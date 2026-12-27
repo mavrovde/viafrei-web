@@ -6,17 +6,15 @@
 import { join } from "node:path";
 import { build } from "esbuild";
 import { asFunction, joining, MODULE_SCRIPTS } from "../inline-min.js";
-import { mutantsOf, switched } from "./mutants.js";
+import type { Judged } from "./job.js";
+import { switched } from "./mutants.js";
 
 const INLINE = "/src/generated/inline-scripts.json";
 
 /** The judged modules with every mutant behind its switch, by their absolute paths; `first` is the number of a module's first mutant. */
-export const textsOf = (root: string, files: readonly { readonly file: string; readonly first: number }[], read: (path: string) => string): ReadonlyMap<string, string> =>
+export const textsOf = (root: string, files: readonly Judged[], read: (path: string) => string): ReadonlyMap<string, string> =>
   new Map(
-    files.map(({ file, first }) => {
-      const text = read(join(root, file));
-      return [join(root, file), switched(text, mutantsOf(file, text), first)] as const;
-    }),
+    files.map(({ file, first, mutants }) => [join(root, file), switched(read(join(root, file)), mutants, first)] as const),
   );
 
 /** The text loaded for a module's `id` whose own text is `code`; undefined: its own. */

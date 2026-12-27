@@ -7,9 +7,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { asWhole, type Equivalent } from "../scripts/mutation/equivalent.js";
 import entries from "../scripts/mutation/equivalent.json" with { type: "json" };
 import { filesFor, testWords, workersFrom } from "../scripts/mutation/check.js";
-import { mutantsOf, switched, SWITCH } from "../scripts/mutation/mutants.js";
+import { switched, SWITCH } from "../scripts/mutation/mutants.js";
 import { nearTests } from "../scripts/mutation/nearness.js";
 import { inScope, isAsked, readsSourceText, shareOf } from "../scripts/mutation/scope.js";
+import { mutantsOf } from "./fixtures/mutants-of.js";
 
 const changes = (text: string): string[] => mutantsOf("a.ts", text).map((m) => `${m.was} => ${m.now}`);
 const g = globalThis as Record<string, unknown>;

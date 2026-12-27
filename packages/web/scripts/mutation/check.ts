@@ -6,10 +6,12 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { shardArg } from "../shard-arg.js";
 import { toolPath } from "../tool-path.js";
-import { asWhole } from "./equivalent.js";
+import { asWhole, listedIn } from "./equivalent.js";
+import type { Judged } from "./job.js";
 import { Judges, type Ask } from "./judges.js";
-import { changesIn, type Mutant } from "./mutants.js";
+import { changesIn, settled, type Change, type LeftOut, type Mutant } from "./mutants.js";
 import { nearTests } from "./nearness.js";
+import { refusedBy } from "./refused.js";
 import { inScope, isAsked, NOT_HELD, readsSourceText, shareOf } from "./scope.js";
 import { RedTests, verdictsOf, type Verdict } from "./verdicts.js";
 
@@ -55,7 +57,9 @@ export type World = {
   readonly changedSince: (commit: string) => readonly string[];
   readonly read: (file: string) => string;
   readonly has: (file: string) => boolean;
-  readonly judges: (atOnce: number, files: readonly { readonly file: string; readonly first: number }[]) => { readonly tests: () => Promise<readonly string[]>; readonly ask: Ask; readonly close: () => void };
+  /** The changes the type checker refuses, of those it is asked about. */
+  readonly refused: (modules: readonly { readonly text: string; readonly changes: readonly Change[] }[]) => ReadonlySet<Change>;
+  readonly judges: (atOnce: number, files: readonly Judged[]) => { readonly tests: () => Promise<readonly string[]>; readonly ask: Ask; readonly close: () => void };
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly processors: number;
   readonly say: (line: string) => void;
@@ -66,6 +70,7 @@ export const repository = (say: (line: string) => void): World => ({
   changedSince: (commit) => git("diff", "--name-only", "--diff-filter=d", `${commit}...HEAD`, "--", "packages/web/src"),
   read: (file) => readFileSync(join(ROOT, file), "utf8"),
   has: (file) => existsSync(join(ROOT, file)),
+  refused: (modules) => refusedBy(ROOT, modules),
   judges: (atOnce, files) => new Judges(atOnce, ROOT, files),
   env: process.env,
   processors: availableParallelism(),
@@ -83,15 +88,15 @@ function livedLine(m: Mutant, v: Verdict, onGitHub: boolean): string {
   return `${mark}${m.file}:${line}  ${short(m.was)}  →  ${short(m.now)}  (${by}${left})`;
 }
 
-type Module = { readonly file: string; readonly text: string; readonly mutants: readonly Mutant[]; readonly leftOut: ReturnType<typeof changesIn>["leftOut"] };
+type Module = { readonly file: string; readonly text: string; readonly mutants: readonly Mutant[]; readonly leftOut: readonly LeftOut[] };
 
 /** Each module with the number of its first mutant, counted through all of them. */
-function numbered(modules: readonly Module[]): { readonly file: string; readonly first: number }[] {
+function numbered(modules: readonly Module[]): Judged[] {
   let next = 0;
   return modules.map((m) => {
     const first = next;
     next += m.mutants.length;
-    return { file: m.file, first };
+    return { file: m.file, first, mutants: m.mutants };
   });
 }
 
@@ -100,15 +105,19 @@ function leftOutLine(modules: readonly Module[]): string {
   const by = new Map<string, number>();
   for (const m of modules) for (const { why } of m.leftOut) by.set(why, (by.get(why) ?? 0) + 1);
   const words = [...by].map(([why, n]) => `${String(n)} x ${why}`).join("; ");
-  return `  left out, for they change only how a thing is written (written.ts): ${words === "" ? "none" : words}`;
+  return `  left out (written.ts): ${words === "" ? "none" : words}`;
 }
 
 /** Runs the check and answers its exit code. */
 async function check(argv: readonly string[], w: World): Promise<0 | 1 | 2> {
   const started = Date.now();
-  const made = filesFor(argv, w.tracked(), w.changedSince).map((file): Module => {
+  const planned = filesFor(argv, w.tracked(), w.changedSince).map((file) => {
     const text = w.read(file);
-    const { judged, leftOut } = changesIn(file, text);
+    return { file, text, changes: changesIn(file, text) };
+  });
+  const refused = w.refused(planned);
+  const made = planned.map(({ file, text, changes }): Module => {
+    const { judged, leftOut } = settled(changes, (c) => refused.has(c), listedIn(file, text));
     return { file, text, mutants: judged, leftOut };
   });
   const mine = shareOf(made, shardArg(argv), (m) => m.mutants.length);

@@ -8,15 +8,15 @@ import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import type { Fact, Job } from "../scripts/mutation/job.js";
 import { Judges, type Run } from "../scripts/mutation/judges.js";
-import { mutantsOf } from "../scripts/mutation/mutants.js";
 import { RedTests, verdictsOf } from "../scripts/mutation/verdicts.js";
+import { mutantsOf } from "./fixtures/mutants-of.js";
 
 const ROOT = fileURLToPath(new URL("./fixtures/mutation", import.meta.url));
 
 describe("the check on a real module", () => {
-  const judges = new Judges(1, ROOT, [{ file: "rule.ts", first: 0 }]);
-  afterAll(() => judges.close());
   const mutants = mutantsOf("rule.ts", readFileSync(`${ROOT}/rule.ts`, "utf8"));
+  const judges = new Judges(1, ROOT, [{ file: "rule.ts", first: 0, mutants }]);
+  afterAll(() => judges.close());
   const livedOf = async (loads: boolean): Promise<string[]> => {
     const verdicts = await verdictsOf({ count: mutants.length, leave: new Set(), tests: await judges.tests(), ask: judges.ask, atOnce: 1, loads, nearness: () => 2, lives: () => undefined, redAllowed: () => false, tell: () => undefined });
     return verdicts.filter((v) => !v.killed).map((v) => `${mutants[v.mutant]?.was ?? ""} => ${mutants[v.mutant]?.now ?? ""} (${String(v.tests)})`);
@@ -125,12 +125,14 @@ describe("the verdicts, from what the files say", () => {
   });
 
   it("a first run that stands still is asked once more, and red only the second time", async () => {
+    const told: string[] = [];
     const standing = (times: number): Promise<unknown> => {
       let n = 0;
       const ask = (_: string, job: Job): Promise<Run> => Promise.resolve(job.mode === "reach" ? { facts: [reach("t", [0])], ok: true, errors: [], hung: n++ < times } : { facts: [killed(0)], ok: true, errors: [], hung: false });
-      return verdictsOf({ count: 1, leave: new Set(), tests: ["a.ts"], ask, atOnce: 1, loads: true, nearness: () => 2, lives: () => undefined, redAllowed: () => false, tell: () => undefined });
+      return verdictsOf({ count: 1, leave: new Set(), tests: ["a.ts"], ask, atOnce: 1, loads: true, nearness: () => 2, lives: () => undefined, redAllowed: () => false, tell: (l) => told.push(l) });
     };
     await expect(standing(1)).resolves.toMatchObject([{ killed: true }]);
+    expect(told[0]).toBe("a.ts stood still and is asked once more");
     await expect(standing(2)).rejects.toThrow("does not end");
   });
 

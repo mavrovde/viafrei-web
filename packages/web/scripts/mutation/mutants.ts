@@ -8,7 +8,7 @@
  * an error says.
  */
 import ts from "typescript";
-import { writtenOnly, type Written } from "./written.js";
+import { mayBeType, writtenAs, type Written } from "./written.js";
 
 export type Mutant = {
   /** Path from the repository root. */
@@ -21,7 +21,16 @@ export type Mutant = {
   readonly now: string;
 };
 /** One that is not judged, and why (`written.ts`). */
-type LeftOut = Mutant & { readonly why: Written };
+export type LeftOut = Mutant & { readonly why: Written };
+/** One as the syntax tree gives it, before it is known what counts (`settled`). */
+export type Change = Mutant & {
+  /** It is writing, whatever its types. */
+  readonly why: Written | null;
+  /** It is writing when the type checker refuses it. */
+  readonly ifRefused: Written | null;
+  /** The mutants (`keyOf`) of which each tells what this one would. */
+  readonly toldBy: readonly string[];
+};
 
 /** `<` and its like move by one, equality turns round: the bugs a missing boundary test lets through. */
 const COMPARED: Readonly<Record<string, string>> = { "<": "<=", "<=": "<", ">": ">=", ">=": ">", "===": "!==", "!==": "===", "==": "!=", "!=": "==" };
@@ -33,10 +42,8 @@ const TWINS: ReadonlyMap<string, string> = new Map([ ["some", "every"], ["every"
 /** What is told to the log, or measured for its lines (a read's mark, a page's notes of the API), is not shown to a visitor. */
 const LOGGED = /^(?:(?:log|logger|console|lines|(?:a\.)?mark)\b|logLine$|noteApi(?:Most|Problem)$)/;
 
-/** A function whose name says that it answers with text: put together with `+`, texts are no sum. */
-const SAYS = /(?:Html|Text|Words?|Lines?|Note)$|^(?:esc|fill|plural)$/;
 const isText = (n: ts.Expression): boolean =>
-  (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && SAYS.test(n.expression.text)) || ts.isStringLiteralLike(n) || ts.isTemplateExpression(n) || (ts.isParenthesizedExpression(n) && isText(n.expression)) || (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken && (isText(n.left) || isText(n.right)));
+  ts.isStringLiteralLike(n) || ts.isTemplateExpression(n) || (ts.isParenthesizedExpression(n) && isText(n.expression)) || (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken && (isText(n.left) || isText(n.right)));
 
 /** Whether nothing below this node is judged: types, imports, the log, an error's words. */
 function isSilent(n: ts.Node, source: ts.SourceFile): boolean {
@@ -61,44 +68,39 @@ function onlyChooses(n: ts.Node): boolean {
 /** Whether `a?.b.c()` goes on after this call: replaced alone, the rest of the chain would no longer stop with it. */
 const inChain = (n: ts.CallExpression): boolean => ts.isOptionalChain(n) && (ts.isPropertyAccessExpression(n.parent) || ts.isElementAccessExpression(n.parent) || ts.isCallExpression(n.parent)) && n.parent.expression === n;
 
-/** A node, and the text put in its place. */
-type Change = readonly [ts.Node, string];
+/** A node, the text put in its place, and the changes of which each tells what this one would. */
+type Planted = readonly [at: ts.Node, now: string, toldBy?: readonly Planted[]];
 
 const textOf = (n: ts.Node): string => n.getText();
 const isFixed = (n: ts.Node): boolean => n.kind === ts.SyntaxKind.TrueKeyword || n.kind === ts.SyntaxKind.FalseKeyword;
 
+const isOf = (x: ts.Expression, op: "&&" | "||"): x is ts.BinaryExpression => ts.isBinaryExpression(x) && textOf(x.operatorToken) === op;
+/** The two sides of a condition, each alone in its place. */
+const alone = (x: ts.BinaryExpression): Planted[] => [[x, textOf(x.left)], [x, textOf(x.right)]];
+
 /**
- * Whether a condition is an `&&` (or `||`) with a judged mutant for one of its sides. "Always" says nothing more than
- * `a` alone does in the place of `a && b`: the case that tells them apart, where `b` does not hold, tells it as well.
+ * A condition that always holds, and one that never does. "Always" says nothing more than `a` alone does in the place of
+ * `a && b`: the case that tells them apart, where `b` does not hold, tells it as well. So with "never" and `a || b`.
  */
-const hasSide = (x: ts.Expression, op: "&&" | "||"): boolean =>
-  ts.isBinaryExpression(x) && textOf(x.operatorToken) === op && [x.left, x.right].some((side) => writtenOnly(x, textOf(side)) === null);
-
-/** A condition that always holds, and one that never does. */
-function condition(x: ts.Expression): Change[] {
-  if (isFixed(x)) return [];
-  const always: Change[] = hasSide(x, "&&") ? [] : [[x, "true"]];
-  return hasSide(x, "||") ? always : [...always, [x, "false"]];
-}
+const condition = (x: ts.Expression): Planted[] => (isFixed(x) ? [] : [[x, "true", isOf(x, "&&") ? alone(x) : []], [x, "false", isOf(x, "||") ? alone(x) : []]]);
 /** A loop's: one that never ends would tell only the time limit. */
-const loop = (x: ts.Expression | undefined): Change[] => (x === undefined || isFixed(x) ? [] : [[x, "false"]]);
+const loop = (x: ts.Expression | undefined): Planted[] => (x === undefined || isFixed(x) ? [] : [[x, "false"]]);
 
-const isLogic = (op: string): boolean => op === "&&" || op === "||";
 /** `m[1] ?? ""` is the type checker's question about a match, not a decision. */
 const isOfMatch = (n: ts.BinaryExpression): boolean => ts.isElementAccessExpression(n.left) && ts.isNumericLiteral(n.left.argumentExpression) && /^(?:""|null|0)$/.test(textOf(n.right));
 
-function binary(n: ts.BinaryExpression): Change[] {
+function binary(n: ts.BinaryExpression): Planted[] {
   const [left, right, op] = [textOf(n.left), textOf(n.right), textOf(n.operatorToken)];
   // the side left out, whichever it is: a rule of two reasons needs a case for each of them
   // (of `a && b && c` the last alone says nothing more than `a && c` and `b && c` do: what tells one of them tells it)
-  if (isLogic(op)) return ts.isBinaryExpression(n.left) && textOf(n.left.operatorToken) === op ? [[n, left]] : [[n, left], [n, right]];
+  if (op === "&&" || op === "||") return [[n, left], [n, right, isOf(n.left, op) ? alone(n.left) : []]];
   if (op === "??") return isOfMatch(n) ? [] : [[n, left]];
   if (/^[!=]==?$/u.test(op) && onlyChooses(n)) return [];
-  const other = COMPARED[op] ?? (isText(n) || isText(n.right) ? undefined : RECKONED[op]);
+  const other = COMPARED[op] ?? RECKONED[op];
   return other === undefined ? [] : [[n, `${left} ${other} ${right}`]];
 }
 
-function call(n: ts.CallExpression): Change[] {
+function call(n: ts.CallExpression): Planted[] {
   if (!ts.isPropertyAccessExpression(n.expression) || inChain(n)) return [];
   const { name, expression: receiver, questionDotToken } = n.expression;
   if (STEPS.has(name.text)) return [[n, textOf(receiver)]];
@@ -107,7 +109,7 @@ function call(n: ts.CallExpression): Change[] {
 }
 
 /** A call, an assignment or a `delete` that stands alone, left out. */
-function step(n: ts.ExpressionStatement): Change[] {
+function step(n: ts.ExpressionStatement): Planted[] {
   const e = ts.isVoidExpression(n.expression) || ts.isAwaitExpression(n.expression) ? n.expression.expression : n.expression;
   const called = ts.isCallExpression(e) && e.expression.kind !== ts.SyntaxKind.SuperKeyword && !LOGGED.test(textOf(e.expression));
   const set = ts.isBinaryExpression(e) && e.operatorToken.kind === ts.SyntaxKind.EqualsToken;
@@ -115,7 +117,7 @@ function step(n: ts.ExpressionStatement): Change[] {
 }
 
 /** The mutants of one node, as the texts put in the place of a node. */
-function changesOf(n: ts.Node): Change[] {
+function changesOf(n: ts.Node): Planted[] {
   if (ts.isIfStatement(n)) return condition(n.expression);
   if (ts.isConditionalExpression(n)) return condition(n.condition);
   if (ts.isWhileStatement(n) || ts.isDoStatement(n)) return loop(n.expression);
@@ -127,32 +129,47 @@ function changesOf(n: ts.Node): Change[] {
   return ts.isExpressionStatement(n) ? step(n) : [];
 }
 
-/** Every change of the file, in the order of its text, the outer one before the inner: those judged, and those left out. */
-export function changesIn(file: string, text: string): { readonly judged: Mutant[]; readonly leftOut: LeftOut[] } {
+const keyOf = (start: number, end: number, now: string): string => `${String(start)}:${String(end)}:${now}`;
+const isTextSum = (n: ts.Node): boolean => ts.isBinaryExpression(n) && /^\+=?$/.test(textOf(n.operatorToken)) && (isText(n) || isText(n.right));
+
+/** Every change of the file, in the order of its text, the outer one before the inner. */
+export function changesIn(file: string, text: string): Change[] {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-  const out = new Map<string, Mutant>(); // two rules that say the same make one mutant
-  const written = new Map<string, LeftOut>();
+  const out = new Map<string, Change>(); // two rules that say the same make one mutant
   const visit = (n: ts.Node): void => {
     if (isSilent(n, source)) return;
-    for (const [at, now] of changesOf(n)) {
+    for (const [at, now, toldBy = []] of changesOf(n)) {
       const [start, end] = [at.getStart(source), at.getEnd()];
       const was = text.slice(start, end);
       if (was === now) continue;
-      const mutant = { file, start, end, line: source.getLineAndCharacterOfPosition(start).line + 1, was, now };
-      const why = writtenOnly(at, now);
-      const key = `${String(start)}:${String(end)}:${now}`;
-      if (why === null) out.set(key, mutant);
-      else written.set(key, { ...mutant, why });
+      const line = source.getLineAndCharacterOfPosition(start).line + 1;
+      const why = isTextSum(at) ? "texts put together" : writtenAs(at);
+      out.set(keyOf(start, end, now), { file, start, end, line, was, now, why, ifRefused: mayBeType(at, now), toldBy: toldBy.map(([x, instead]) => keyOf(x.getStart(source), x.getEnd(), instead)) });
     }
     ts.forEachChild(n, visit);
   };
   visit(source);
-  const inOrder = (a: Mutant, b: Mutant): number => a.start - b.start || b.end - a.end;
-  return { judged: [...out.values()].sort(inOrder), leftOut: [...written.values()].sort(inOrder) };
+  return [...out.values()].sort((a, b) => a.start - b.start || b.end - a.end);
 }
 
-/** Every mutant of the file that is judged. */
-export const mutantsOf = (file: string, text: string): Mutant[] => changesIn(file, text).judged;
+/**
+ * Which changes of one file are judged, and which are left out: `isRefused`, whether the type checker would not let it
+ * through (`refused.ts`); `isListed`, whether it is known to be equal to the source, so that it tells nothing of another.
+ */
+export function settled(changes: readonly Change[], isRefused: (c: Change) => boolean, isListed: (m: Mutant) => boolean): { readonly judged: Mutant[]; readonly leftOut: LeftOut[] } {
+  const why = new Map(changes.map((c) => [c, c.why ?? (c.ifRefused !== null && isRefused(c) ? c.ifRefused : null)]));
+  const tells = new Set(changes.filter((c) => why.get(c) === null && !isListed(c)).map((c) => keyOf(c.start, c.end, c.now)));
+  const judged: Mutant[] = [];
+  const leftOut: LeftOut[] = [];
+  for (const c of changes) {
+    const { file, start, end, line, was, now } = c;
+    const mutant = { file, start, end, line, was, now };
+    const reason = why.get(c) ?? (c.toldBy.some((k) => tells.has(k)) ? "another mutant tells it already" : null);
+    if (reason === null) judged.push(mutant);
+    else leftOut.push({ ...mutant, why: reason });
+  }
+  return { judged, leftOut };
+}
 
 /** The global every place of a mutant asks: with a mutant's number, whether that mutant is the one switched on. */
 export const SWITCH = "__vfMutantOn";
