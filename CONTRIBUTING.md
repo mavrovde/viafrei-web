@@ -22,6 +22,10 @@ The privacy tests read the schema of the database release pinned as `database` i
 tests hold the site to from the retired app is recorded in `packages/web/test/fixtures/` and read
 from there.
 
+The words of the privacy notice and of the terms of use are pinned section by section, in every language
+and setting (`packages/web/test/legal-pins.test.ts`). After a change that was ruled on, renew the pins with
+`VF_LEGAL_WRITE=1 npx vitest run packages/web/test/legal-pins.test.ts` and commit them with it.
+
 ```bash
 npm ci
 npm run pinned
