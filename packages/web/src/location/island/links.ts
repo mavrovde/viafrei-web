@@ -12,7 +12,7 @@ const PAGE = /^(?:station|place|fuel|charging|autobahn|road)(?:\/[a-z0-9][a-z0-9
 /** #1186: whether a kind has pages of its own and `p` is one: the one rule every entry is read by. */
 export const isPage = (k: unknown, p: unknown): p is string => typeof p === "string" && p.length <= 90 && PAGE.test(`${String(k)}/${p}`);
 /** The address of a kind's page, or null. */
-export const pageOf = (lang: string, k: unknown, p: unknown): string | null => (isPage(k, p) ? `/${lang}/${String(k)}/${p}` : null);
+export const pageOf = (lang: string, k: unknown, p: unknown): string | null => (isPage(k, p) ? `/${lang}/${String(k)}/${encodeURI(p)}` : null);
 /** #1186: the kind and the page a path names (`/de/station/x`: station, x), or null. */
 export const pageIn = (path: string): PageRef | null => {
   const m = /^\/[a-z]{2}\/([a-z]+)\/(.+)$/.exec(path);
@@ -27,7 +27,7 @@ export const slugPage = (lang: string, at: string | null): string | null => page
  * position never stands in an address). A motorway page (`road`) keeps every place on its road.
  */
 export const placeHref = (lang: string, road: boolean, base: string, at: string | null, slug: string | null): string =>
-  (road ? null : (pageOf(lang, "place", slug) ?? slugPage(lang, at))) ?? (isPlaceKey(at) && !/^pt:/.test(at) ? `${base}?at=${at}` : base);
+  (road ? null : (pageOf(lang, "place", slug) ?? slugPage(lang, at))) ?? (isPlaceKey(at) && !/^pt:/.test(at) ? `${base}?at=${encodeURI(at)}` : base);
 
 /** The key a link names, or null: a point (`#pt:…`), a remembered place's no-script target (`…?at=…`) or a place page's slug (#892). */
 export const keyIn = (href: string): string | null => {
