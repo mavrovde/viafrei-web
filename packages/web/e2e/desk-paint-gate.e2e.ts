@@ -138,7 +138,10 @@ const closedFolds = (page: Page, fold: string, keeps: string): Promise<{ section
       const isClosed = (s: Element): boolean => {
         const own = s.querySelector(":scope > details.fold");
         if (own) return !own.hasAttribute("open") && getComputedStyle(own.querySelector(":scope > summary")!).display !== "none";
-        return Array.from(s.children).every((c) => c.matches(keep!) || getComputedStyle(c).display === "none");
+        const isHidden = (c: Element): boolean => getComputedStyle(c).display === "none";
+        // a credit its licence wants in sight stays (`stpage__keep`): the list is there for it, and folded all the same
+        const onlyKept = (c: Element): boolean => c.matches(".stpage__sources") && Array.from(c.children).every((li) => li.matches(".stpage__keep") || isHidden(li));
+        return Array.from(s.children).every((c) => c.matches(keep!) || isHidden(c) || onlyKept(c));
       };
       const open = all.filter((s) => !isClosed(s));
       return { sections: all.length, closed: all.length - open.length, open: open.slice(0, 3).map((s) => s.id || s.className).join(" | ") };
