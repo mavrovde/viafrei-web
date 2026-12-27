@@ -7,7 +7,7 @@
  * the place before. On the home the in-place swap stays.
  */
 import type { ChildProcess } from "node:child_process";
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type Page, type Request } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
@@ -166,7 +166,7 @@ describe.each([
   const BONN = { at: "ags:05314000", label: "Bonn", how: "manual" };
 
   /** The home with Bonn kept; `slow` holds the permission's answer, or every ask for cards, until it is let go. */
-  async function slowHome(slow: "permission" | "cards"): Promise<{ ctx: BrowserContext; page: Page; letGo: () => Promise<void> }> {
+  async function slowHome(slow: "permission" | "cards"): Promise<{ ctx: BrowserContext; page: Page; asked: () => number; letGo: () => Promise<void> }> {
     const ctx = await browser.newContext({ viewport, geolocation: { latitude: 52.0, longitude: 9.0, accuracy: 900 }, permissions: ["geolocation"] });
     ctx.setDefaultTimeout(2000);
     await ctx.addInitScript(
@@ -183,22 +183,30 @@ describe.each([
       { kept: BONN, hold: slow === "permission" },
     );
     const page = await ctx.newPage();
+    const asks: Request[] = [];
     const waiting: (() => Promise<void>)[] = [];
     let holding = slow === "cards";
     await page.route("**/fragment/place", async (r) => {
+      asks.push(r.request());
       if (holding) waiting.push(() => r.continue());
       else await r.continue();
     });
     await page.goto(`${BASE}/de`, { waitUntil: "load" });
-    if (holding) await expect.poll(() => waiting.length).toBe(1);
+    // the island comes in a file of its own, after the first paint: once it runs, Bonn's hold is on and the bar listens
+    await page.waitForSelector("#place-slot[data-pending]", { state: "attached" });
+    if (holding) await expect.poll(() => asks.length).toBe(1);
     const letGo = async (): Promise<void> => {
       holding = false;
+      const tick = (): Promise<void> => page.evaluate(() => navigator.permissions.query({ name: "geolocation" }).then(() => new Promise((done) => setTimeout(done, 0))));
       await page.evaluate(() => document.dispatchEvent(new CustomEvent("test:go")));
+      await tick();
       // an ask the page has given up is let go as well: its answer must change nothing
       await Promise.all(waiting.splice(0).map((go) => go()));
-      await page.waitForLoadState("networkidle");
+      // every answer has reached the page, and the page has read it
+      for (const ask of asks) await (await ask.response())?.finished();
+      await tick();
     };
-    return { ctx, page, letGo };
+    return { ctx, page, asked: () => asks.length, letGo };
   }
   const label = async (page: Page): Promise<string> => ((await page.locator("#place-pill-label").textContent()) ?? "").trim();
   const kept = (page: Page): Promise<string | null> => page.evaluate(() => (JSON.parse(localStorage.getItem("viafrei.place") ?? "null") as { label: string } | null)?.label ?? null);
@@ -271,9 +279,10 @@ describe.each([
 
   for (const first of ["a pick", "use my location"]) {
     it(`${first} with slow cards, then "forget place": never written again, and not in the address`, async () => {
-      const { ctx, page, letGo } = await slowHome("cards");
+      const { ctx, page, asked, letGo } = await slowHome("cards");
       if (first === "a pick") await pickWehlheiden(page);
       else await page.click("#place-geo");
+      await expect.poll(asked).toBe(2);
       await forget(page);
       await settled(page);
       const shown = await label(page);

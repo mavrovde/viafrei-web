@@ -135,7 +135,7 @@ describe("state: the rungs, a choice, the way back", () => {
 
   it("a choice retires the position and the cards on their way; Germany goes back to the place shown, an IP guess as a guess", () => {
     const s = stateOf({ source: "ip", at: KOELN.at, label: "Köln" }, "Köln", false);
-    expect(newChoice({ ...s, locate_: 4, ask_: 7, going_: true })).toEqual({ locate_: 5, ask_: 8, going_: false });
+    expect(newChoice({ ...s, locate_: 4, ask_: 7, going_: true })).toEqual({ locate_: 5, ask_: 8, going_: false, found_: null });
     expect(backAfter(s, null)).toEqual({ at: KOELN.at, how: "ip", label: "Köln" });
     expect(backAfter({ ...s, source_: "saved" }, { ...KOELN, how: "browser" })).toMatchObject({ how: "browser" });
     expect(backAfter({ ...s, shown_: null }, null)).toBe(s.back_);

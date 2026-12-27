@@ -313,6 +313,25 @@ describe("what a choice that shows nothing goes back to", () => {
   });
 });
 
+describe("the object a click found", () => {
+  it("is not the name of a later, coarser position in the same area", async () => {
+    const station = { status: 200, headers: { "spot-href": "/de/station/kassel-hbf", "spot-label": "Kassel%20Hbf" } };
+    for (const { clicks, mine } of [
+      { clicks: [20], mine: { label: "Kassel Hbf", k: "station", p: "kassel-hbf" } },
+      { clicks: [20, 900], mine: { label: "Kassel", k: "point" } },
+    ]) {
+      const v = await visit({ path: "/de/station/kassel-hbf", reply: (ask) => (ask.url === "/fragment/spot" ? station : cards(CELL)) });
+      for (const accuracy of clicks) {
+        await v.fire("place-geo");
+        v.positions.at(-1)!.ok({ ...HERE, accuracy });
+        await v.settle();
+      }
+      await v.fire("place-mine");
+      expect(v.recent()).toEqual([{ at: CELL, m: MONTH, ...mine }]);
+    }
+  });
+});
+
 describe("a motorway page's radius, set just before a choice", () => {
   /** One's own position at 25 km, and the cards of 5 km on their way. */
   const turned = async () => {

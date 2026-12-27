@@ -89,8 +89,9 @@ export const placeShown = (at: string, how: string): Partial<State> => ({ shown_
 /**
  * A choice (a place, "Ganz Deutschland", "forget", "use my location") retires every position and every ask for cards
  * still on its way: the last thing the visitor chose wins (owner 2026-10-13, "I chose koln hbf, I want stay there").
+ * The object an older click found goes too: a later, coarser position in the same area is not at it.
  */
-export const newChoice = (s: State): Partial<State> => ({ locate_: s.locate_ + 1, ask_: s.ask_ + 1, going_: false });
+export const newChoice = (s: State): Partial<State> => ({ locate_: s.locate_ + 1, ask_: s.ask_ + 1, going_: false, found_: null });
 /**
  * The place "Ganz Deutschland" goes back to when it is chosen now; `kept` is the kept choice. While the place shown has
  * no name yet (its cards are still loading) it has the one it is known by, never another place's. While the cards are
