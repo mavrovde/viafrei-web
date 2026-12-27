@@ -12,11 +12,12 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { rowNow } from "../features/situation/phase.js";
 import type { Situation } from "../features/situation/situation.js";
 import { pageWords, saysTheSame, showsOriginal } from "../i18n/original.js";
-import { textOnLine } from "../shared/json.js";
+import { objOf, strs, textOnLine } from "../shared/json.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
 import { translationOf, type MessageTranslation } from "../shared/translation.js";
 
 type Facts = Readonly<Record<string, unknown>>;
-const factsOf = (s: Pick<Situation, "workFacts">): Facts | null => (typeof s.workFacts === "object" && s.workFacts !== null ? (s.workFacts as Facts) : null);
+const factsOf = (s: Pick<Situation, "workFacts">): Facts | null => objOf(s.workFacts);
 
 /** The API's translations of the facts' texts, for the note under a list that shows one. */
 export function workTranslations(s: Pick<Situation, "workFacts">): readonly MessageTranslation[] {
@@ -37,6 +38,34 @@ export function explanationOf(s: Pick<Situation, "workFacts" | "description" | "
 /** Under a list whose publisher states facts of works, once: a width or weight not said is not published, which is no "no limit". */
 export const limitsUnsaidHtml = (lang: Lang, rows: readonly Pick<Situation, "workFacts">[]): string => (rows.some((s) => factsOf(s) !== null) ? `<p class="pcard__note">${esc(BLOCKS_COPY[lang].entries.workFacts.unsaid)}</p>` : "");
 
+/** The hours of work in the page's words: the translation, else the publisher's German, marked as German beyond the German page. */
+function hoursHtml(lang: Lang, hours: string, translation: MessageTranslation | null): string {
+  const said = pageWords(lang, hours, translation);
+  if (said.by === "translation") return esc(said.text);
+  if (showsOriginal(lang)) return esc(hours);
+  const german = `<span lang="de">${esc(hours)}</span>`;
+  return said.by === "publisher" ? german : `${german} (${esc(BLOCKS_COPY[lang].entries.inGerman)})`;
+}
+
+/** The words for a closed path: that it is closed while the works last, that it will be before; none once they are over. */
+function pathWords(lang: Lang, s: Situation, now: Date): Readonly<Record<string, string>> {
+  const c = BLOCKS_COPY[lang].entries.workFacts;
+  const stands = rowNow(s, now);
+  if (stands === "over") return {};
+  return stands === "to_come" ? c.pathsToCome : c.paths;
+}
+
+/** A name as published (a street, a house number, an office): never translated. */
+const germanName = (t: string): string => `<span lang="de" translate="no">${esc(t)}</span>`;
+/** The works' stretch, or the one end of it that is published; none without either. */
+function stretchOf(lang: Lang, from: string, to: string): readonly string[] {
+  const c = BLOCKS_COPY[lang].entries.workFacts;
+  const [one = null, other = null] = [from, to].filter((t) => t !== "");
+  if (one === null) return [];
+  if (other === null) return [fillHtml(c.at, { a: germanName(one) })];
+  return [fillHtml(c.between, { a: germanName(one), b: germanName(other) })];
+}
+
 /** The facts of a row, its limits first; "" where the publisher states none. `publisher`: whose page the link names. */
 export function workFactsHtml(lang: Lang, s: Situation, publisher: string | null, now: Date): string {
   const f = factsOf(s);
@@ -47,24 +76,17 @@ export function workFactsHtml(lang: Lang, s: Situation, publisher: string | null
     const said = esc(fill(copy, { n: numberFormat(TAGS[lang], { maximumFractionDigits: 2 }).format(v) }));
     return [strong ? `<strong>${said}</strong>` : said];
   };
-  const [from, to] = [textOnLine(f["from"]), textOnLine(f["to"])];
-  // a street or a house number as published: a name, never translated
-  const named = (copy: string, a: string, b: string): string => esc(fill(copy, { a: "\u0001", b: "\u0002" })).replace("\u0001", () => `<span lang="de" translate="no">${esc(a)}</span>`).replace("\u0002", () => `<span lang="de" translate="no">${esc(b)}</span>`);
-  const one = from === "" ? to : from;
-  const stands = rowNow(s, now);
-  const paths: Readonly<Record<string, string>> = stands === "to_come" ? c.pathsToCome : stands === "over" ? {} : c.paths;
+  const paths = pathWords(lang, s, now);
   const hours = textOnLine(f["hoursText"]);
-  const said = pageWords(lang, hours, translationOf(f["hoursTextTranslation"]));
-  const hoursHtml = said.by === "translation" || showsOriginal(lang) ? esc(said.by === "none" ? hours : said.text) : said.by === "publisher" ? `<span lang="de">${esc(hours)}</span>` : `<span lang="de">${esc(hours)}</span> (${esc(BLOCKS_COPY[lang].entries.inGerman)})`;
   const page = textOnLine(f["publisherPage"]);
   return [
     ...figure(f["remainingWidthM"], c.width, true),
     ...figure(f["maxWeightT"], c.weight, true),
     ...figure(f["speedLimitKmh"], c.speed, true),
-    ...(Array.isArray(f["closedPaths"]) ? f["closedPaths"] : []).flatMap((p) => (typeof p === "string" && Object.hasOwn(paths, p) ? [esc(paths[p]!)] : [])),
+    ...strs(f["closedPaths"]).flatMap((p) => (Object.hasOwn(paths, p) ? [esc(paths[p]!)] : [])),
     ...figure(s.lengthM, c.length, false),
-    ...(from !== "" && to !== "" ? [named(c.between, from, to)] : one === "" ? [] : [named(c.at, one, "")]),
-    ...(hours === "" ? [] : [esc(fill(c.hours, { text: "\u0000" })).replace("\u0000", () => hoursHtml)]),
-    ...(publisher === null || !/^https?:\/\//iu.test(page) ? [] : [`<a href="${esc(page)}" rel="noopener" hreflang="de">${esc(fill(c.page, { publisher: "\u0000" })).replace("\u0000", () => `<span translate="no">${esc(publisher)}</span>`)}</a>`]),
+    ...stretchOf(lang, textOnLine(f["from"]), textOnLine(f["to"])),
+    ...(hours === "" ? [] : [fillHtml(c.hours, { text: hoursHtml(lang, hours, translationOf(f["hoursTextTranslation"])) })]),
+    ...(publisher === null || !/^https?:\/\//iu.test(page) ? [] : [`<a href="${esc(page)}" rel="noopener" hreflang="de">${fillHtml(c.page, { publisher: nameHtml(publisher) })}</a>`]),
   ].join(" · ");
 }

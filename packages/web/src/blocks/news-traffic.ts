@@ -31,15 +31,15 @@ import { momentText } from "../shared/moments.js";
 import { creditLines } from "../shared/credit-lines.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
-import { contextOf, lacksSources, type BlockRead } from "./common.js";
-import { BLOCKS_COPY } from "./copy.js";
+import { contextOf, instant, lacksSources, type BlockRead } from "./common.js";
+import { BLOCKS_COPY, fill } from "./copy.js";
 import { headlinedOf, ownHeadline, publishedHeadline, type Headlined } from "../features/situation/headline.js";
 import { phaseNow, phaseOf, rowNow } from "../features/situation/phase.js";
 import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangFor } from "../api/client.js";
 import { showsOriginal } from "../i18n/original.js";
-import { isObj, num, str } from "../shared/json.js";
+import { nonEmpty, num, objOf, objs, str, strs } from "../shared/json.js";
 import { metresBetween } from "../shared/geo.js";
 
 const ROADS_PATH = "/v1/states/{state}/road-conditions" as const;
@@ -60,14 +60,9 @@ const SAME_EVENT_DISTANCE_M = 1000;
  * and `ROAD_EVENT_FEED_KEYS`). The API's `state=de` answer also carries the city and Land feeds; the News block is the
  * national reading, so a closure of any other family is not one of its entries (viafrei-web#87).
  */
-const NATIONAL_FAMILIES: ReadonlySet<string> = new Set(["autobahn", "roadworks_bast", "ald_14d", "nms_events", "bab_messages"]);
+const NATIONAL_FAMILIES: readonly string[] = ["autobahn", "roadworks_bast", "ald_14d", "nms_events", "bab_messages"];
 const PRECEDENCE: Readonly<Record<string, number>> = { autobahn: 0, nms_events: 1, roadworks_bast: 2 };
 const precedenceOf = (family: string): number => PRECEDENCE[family] ?? 9;
-
-const time = (v: unknown): Date | null => {
-  const t = typeof v === "string" ? Date.parse(v) : Number.NaN;
-  return Number.isNaN(t) ? null : new Date(t);
-};
 
 /** One closure as the API states it, read for the rule. */
 export type Closure = {
@@ -88,31 +83,49 @@ export type Closure = {
   readonly lon: number | null;
   readonly family: string;
   /** The further families that state the same closure (`alsoFrom`). */
-  readonly from?: readonly string[];
+  readonly from: readonly string[];
 };
 /** One entry: the closure kept, and the families of the copies folded into it. */
 type Announcement = Closure & { readonly until: Date; readonly also: readonly string[] };
 
 /** The closures of the answer; a situation without an id or a family is not one (it cannot be credited), nor one of a family the national reading does not admit. */
 export function closuresOf(data: unknown): readonly Closure[] {
-  const list = isObj(data) && Array.isArray(data["situations"]) ? data["situations"] : [];
-  return list.flatMap((s): Closure[] => {
-    if (!isObj(s) || s["kind"] !== "closure") return [];
+  return objs(objOf(data)?.["situations"]).flatMap((s): Closure[] => {
     const id = str(s["id"]);
-    const family = str(s["sourceFamily"]);
-    if (id === null || family === null || !NATIONAL_FAMILIES.has(family)) return [];
+    const family = NATIONAL_FAMILIES.find((f) => f === str(s["sourceFamily"]));
+    if (s["kind"] !== "closure" || id === null || family === undefined) return [];
     const said = headlinedOf(s, "closure");
-    const v = isObj(s["validity"]) ? s["validity"] : {};
-    const loc = isObj(s["location"]) ? s["location"] : {};
-    // a work of several phases is closed for the time of the phase whose words it shows, not for the whole work's
-    const phase = phaseOf(s);
-    return [{ id, key: str(s["eventKey"]), road: str(s["road"]), headline: str(publishedHeadline(said)), said, since: phase === null ? time(v["from"]) : phase.from, until: phase === null ? time(v["until"]) : phase.until, over: (now) => rowNow(s, now) === "over", reached: (now) => phaseNow(s, now) === "reached", lat: num(loc["lat"]), lon: num(loc["lon"]), family, ...(Array.isArray(s["alsoFrom"]) ? { from: s["alsoFrom"].filter((f): f is string => typeof f === "string" && f !== family) } : {}) }];
+    const loc = objOf(s["location"]);
+    return [
+      {
+        id,
+        key: str(s["eventKey"]),
+        road: str(s["road"]),
+        headline: str(publishedHeadline(said)),
+        said,
+        ...timesOf(s),
+        over: (now) => rowNow(s, now) === "over",
+        reached: (now) => phaseNow(s, now) === "reached",
+        lat: num(loc?.["lat"]),
+        lon: num(loc?.["lon"]),
+        family,
+        from: strs(s["alsoFrom"]).filter((f) => f !== family),
+      },
+    ];
   });
+}
+
+/** The time a closure is told for: of works in phases the phase whose words it shows, not the whole works. */
+function timesOf(s: Readonly<Record<string, unknown>>): Pick<Closure, "since" | "until"> {
+  const phase = phaseOf(s);
+  if (phase !== null) return { since: phase.from, until: phase.until };
+  const v = objOf(s["validity"]);
+  return { since: instant(v?.["from"]), until: instant(v?.["until"]) };
 }
 
 const hasEnd = (until: Date | null): until is Date => until !== null && until.getUTCFullYear() < OPEN_ENDED_YEAR;
 
-const normText = (s: string | null): string => (s ?? "").toLowerCase().replace(/\s+/gu, " ").trim();
+const normText = (s: string | null): string => (s ?? "").toLowerCase().replace(/\s+/gu, " ");
 /** The main app's `sameRoadEvent` for two closures (one band): the same road and start, and the same words or two publishers' copies a kilometre apart. */
 function sameEvent(a: Closure, b: Closure): boolean {
   if (a.road === null || a.road !== b.road) return false;
@@ -136,16 +149,13 @@ export function announcementsOf(closures: readonly Closure[], now: Date, credite
   for (const c of long) {
     const i = kept.findIndex((k) => sameEvent(k, c));
     if (i < 0) {
-      kept.push({ ...c, also: [...(c.from ?? [])].sort(codeUnitOrder) });
+      kept.push({ ...c, also: [...c.from].sort(codeUnitOrder) });
       continue;
     }
     const k = kept[i]!;
-    const winner = precedenceOf(c.family) < precedenceOf(k.family) ? { ...c } : { ...k };
-    const loser = winner.id === c.id ? k : c;
-    const also = new Set([...k.also, ...(c.from ?? []), loser.family]);
-    also.delete(winner.family);
-    const from = [...new Set([...(k.from ?? []), ...(c.from ?? [])])].filter((f) => f !== winner.family);
-    kept[i] = { ...winner, also: [...also].sort(codeUnitOrder), ...(from.length === 0 ? {} : { from }) };
+    const [winner, loser] = precedenceOf(c.family) < precedenceOf(k.family) ? [c, k] : [k, c];
+    const others = (families: readonly string[]): readonly string[] => [...new Set(families)].filter((f) => f !== winner.family);
+    kept[i] = { ...winner, until: winner.until, also: [...others([...k.also, ...c.from, loser.family])].sort(codeUnitOrder), from: others([...k.from, ...c.from]) };
   }
   const span = (a: Announcement): number => a.until.getTime() - (a.since?.getTime() ?? t);
   // an entry whose publisher's line the answer does not carry is not shown: nothing may stand without its source
@@ -160,7 +170,8 @@ export function announcementsOf(closures: readonly Closure[], now: Date, credite
 export const announcementId = (id: string): string => `traffic-${createHash("sha256").update(id).digest("hex").slice(0, 12)}`;
 
 // --- the main app's `titleParts(road, title).what`: the publisher's words with the road and internal references taken out
-const WORK_ORDER_RE = /[A-Za-zÄÖÜäöü]{0,6}[_ -]?\d{4}-\d{4,}(?:[_-][A-Za-z0-9]+)*[_-]?/gu;
+/** A work order ("AB_2026-12345"): whole words alone, never the end of a longer one before the number. */
+const WORK_ORDER_RE = /(?<![A-Za-zÄÖÜäöü])[A-Za-zÄÖÜäöü]{0,6}[_ -]?\d{4}-\d{4,}(?:[_-][A-Za-z0-9]+)*[_-]?/gu;
 const REF_HEAD = /^[A-ZÄÖÜ]$/u;
 const REF_LETTER = /^[A-Za-zÄÖÜäöü]$/u;
 const isRefLetter = (ch: string | undefined): boolean => ch !== undefined && REF_LETTER.test(ch);
@@ -178,36 +189,38 @@ function trailingRefOf(text: string, end: number): number {
   const word = runStart(text, gap, isRefLetter);
   return gap - word >= 2 && gap - word <= 4 && REF_HEAD.test(text.charAt(word)) ? word : -1;
 }
-/** The text without a trailing " - AB 1234" or " – 12-34" reference and the dash and white space around it; read once. */
+/** The text without a trailing " - AB 1234" or " – 12-34" reference and the white space before it; read once. */
 function withoutTrailingRef(text: string): string {
-  const ref = trailingRefOf(text, runStart(text, text.length, isSpace));
-  if (ref < 0) return text;
-  const dash = runStart(text, ref, isSpace);
-  return isDash(text[dash - 1]) ? text.slice(0, runStart(text, dash - 1, isSpace)) : text;
+  // without a reference (-1) no dash stands before it either
+  const dash = runStart(text, trailingRefOf(text, runStart(text, text.length, isSpace)), isSpace);
+  // the dash itself goes with the title's edges (`tidyTitle`)
+  return isDash(text[dash - 1]) ? text.slice(0, dash) : text;
 }
-const NON_VALUE_RE = /^(?:undefined|null|nan|n\/?a|-+)$/iu;
-const collapseSeparatorRuns = (text: string): string => text.replace(/[\s\-–—_]+/gu, (run) => ((run.match(/[-–—_]/gu)?.length ?? 0) >= 2 ? " – " : run));
+const NON_VALUE_RE = /^(?:undefined|null|nan|n\/?a|-+)?$/iu;
+const saysSomething = (text: string): boolean => !NON_VALUE_RE.test(text);
+const collapseSeparatorRuns = (text: string): string => text.replace(/[\s\-–—_]+/gu, (run) => (run.replace(/\s/gu, "").length >= 2 ? " – " : run));
 const isTitleEdge = (ch: string | undefined): boolean => ch !== undefined && (isSpace(ch) || "-–—_|:,.".includes(ch));
-const tidyTitle = (text: string): string => trimEndWhere(collapseSeparatorRuns(text.replace(/\s+/gu, " ")).replace(/^[\s\-–—_|:,.]+/u, ""), isTitleEdge).trim();
-function leadingRoadRe(road: string): RegExp | null {
-  const m = /^([A-Z]+)(\d+)$/u.exec(road);
-  return m === null ? null : new RegExp(String.raw`^(?:${m[1] ?? ""}\s*0*${m[2] ?? ""}|0*${m[2] ?? ""})\b`, "u");
+const tidyTitle = (text: string): string => trimEndWhere(collapseSeparatorRuns(text.replace(/\s+/gu, " ")).replace(/^[\s\-–—_|:,.]+/u, ""), isTitleEdge);
+/** A title without the road it starts with ("A3", "A 03", the bare number). */
+function withoutRoad(road: string | null, text: string): string {
+  const m = /^([A-Z]+)(\d+)$/u.exec(road ?? "");
+  if (m === null) return text;
+  const [, letters = "", number = ""] = m;
+  return text.replace(new RegExp(String.raw`^(?:${letters}\s*0*${number}|0*${number})\b`, "u"), "");
 }
 /** The words an entry prints under its title (German page only); null when the title said nothing beyond the road and the stretch. */
 export function whatOf(road: string | null, title: string | null): string | null {
   // the main app's `eventTitle`: a title that is only the kind's code says nothing
   const original = (title ?? "").trim();
-  if (original === "" || original === "closure" || /^[a-z]+(?:[A-Z][a-z0-9]*)+$/u.test(original)) return null;
-  const re = road === null ? null : leadingRoadRe(road);
-  const withoutRoad = (text: string): string => (re === null ? text : text.replace(re, ""));
+  if (original === "closure" || /^[a-z]+(?:[A-Z][a-z0-9]*)+$/u.test(original)) return null;
   const pipe = original.indexOf("|");
   if (pipe >= 0) {
     const section = tidyTitle(original.slice(pipe + 1));
-    const head = tidyTitle(withoutRoad(tidyTitle(original.slice(0, pipe))));
-    if (section !== "" && !NON_VALUE_RE.test(section)) return head === "" || NON_VALUE_RE.test(head) ? null : head;
+    const head = tidyTitle(withoutRoad(road, tidyTitle(original.slice(0, pipe))));
+    if (saysSomething(section)) return saysSomething(head) ? head : null;
   }
-  const cleaned = tidyTitle(withoutTrailingRef(withoutRoad(original).replace(WORK_ORDER_RE, " ")));
-  return cleaned === "" || NON_VALUE_RE.test(cleaned) ? null : cleaned;
+  const cleaned = tidyTitle(withoutTrailingRef(withoutRoad(road, original).replace(WORK_ORDER_RE, " ")));
+  return saysSomething(cleaned) ? cleaned : null;
 }
 
 const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", () => road) });
@@ -218,35 +231,40 @@ type NewsReads = { readonly pages: readonly BlockRead[] | null };
 /** The fragment: the list, the "none" line, or the "could not be read" line (the main app's three answers). */
 export function renderNewsTraffic(lang: Lang, reads: NewsReads, now: Date): string {
   const c = BLOCKS_COPY[lang].news;
-  const first = reads.pages?.[0];
-  if (reads.pages === null || first === undefined) return `<p class="news-traffic news-traffic--error">${esc(c.unavailable)}</p>`;
-  const byFamily = new Map<string, Attribution>(reads.pages.flatMap((p) => p.meta.attribution.map((a) => [a.family, a] as const)));
-  const items = announcementsOf(reads.pages.flatMap((p) => closuresOf(p.data)), now, (f) => byFamily.has(f));
-  if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(reads.pages.some(lacksSources) ? BLOCKS_COPY[lang].gap.note : c.none)}</p>`;
+  const pages = reads.pages ?? [];
+  const [first] = pages;
+  if (first === undefined) return `<p class="news-traffic news-traffic--error">${esc(c.unavailable)}</p>`;
+  const byFamily = new Map<string, Attribution>(pages.flatMap((p) => p.meta.attribution.map((a) => [a.family, a] as const)));
+  const items = announcementsOf(pages.flatMap((p) => closuresOf(p.data)), now, (f) => byFamily.has(f));
+  if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(pages.some(lacksSources) ? BLOCKS_COPY[lang].gap.note : c.none)}</p>`;
   const ctx = contextOf(lang, first);
   return pagedRows(lang, items.map((a) => entryHtml(lang, a, now, ctx, byFamily)), '<ul class="news-list news-traffic">');
 }
 
+/** Since when it is closed; one that has not begun says from when it will be. */
+function startText(lang: Lang, from: Date, now: Date): string {
+  const t = momentText(lang, from, now);
+  return from.getTime() > now.getTime() ? fill(BLOCKS_COPY[lang].entries.when.from, { a: t }) : fill(BLOCKS_COPY[lang].news.since, { t });
+}
+
 function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeof contextOf>, byFamily: ReadonlyMap<string, Attribution>): string {
   const c = BLOCKS_COPY[lang].news;
-  const road = a.road === null ? "" : `${shield(lang, a.road)} `;
-  const named = a.road;
-  const ask = named === null ? c.askNoRoad : c.ask.replace("{road}", () => named);
+  const { road: named, since: from } = a;
+  const road = named === null ? "" : `${shield(lang, named)} `;
+  const ask = named === null ? c.askNoRoad : fill(c.ask, { road: named });
   const words = whatOf(a.road, a.headline);
   const own = ownHeadline(lang, a.said);
   const printed = showsOriginal(lang) && words !== null ? words : own;
   const what = printed === null ? "" : `<p class="news-entry__text">${esc(printed)}</p>`;
-  const germanOnly = !showsOriginal(lang) && words !== null && c.germanOnly !== "" ? `<p class="news-entry__note">${esc(c.germanOnly)}</p>` : "";
-  const from = a.since;
-  // one that has not begun says from when it will be closed
-  const since = from === null ? "" : ` · ${esc((from.getTime() > now.getTime() ? BLOCKS_COPY[lang].entries.when.from.replace("{a}", () => momentText(lang, from, now)) : c.since.replace("{t}", () => momentText(lang, from, now))))}`;
+  const germanOnly = !showsOriginal(lang) && words !== null ? `<p class="news-entry__note">${esc(c.germanOnly)}</p>` : "";
   // the end of a phase read as in force is no end of the closure
-  const until = a.reached(now) ? BLOCKS_COPY[lang].entries.when.phaseNextUnread : c.until.replace("{t}", () => momentText(lang, a.until, now));
+  const until = a.reached(now) ? BLOCKS_COPY[lang].entries.when.phaseNextUnread : fill(c.until, { t: momentText(lang, a.until, now) });
+  const since = from === null ? "" : ` · ${esc(startText(lang, from, now))}`;
   // the entry's own lines: its publisher's, then each other publisher of its copies, once per licence (the main app's rule);
   // a family the API lists the closure with (`alsoFrom`) is always named
-  const publisher = byFamily.get(a.family);
-  const others = a.also.map((f) => byFamily.get(f)).filter((x): x is Attribution => x !== undefined && (x.licence !== publisher?.licence || a.from?.includes(x.family) === true));
-  const credits = creditLines(ctx, [publisher, ...others].filter((x) => x !== undefined)).join("");
+  const licence = byFamily.get(a.family)?.licence;
+  const others = a.also.filter((f) => a.from.includes(f) || byFamily.get(f)?.licence !== licence);
+  const credits = creditLines(ctx, [a.family, ...others].flatMap((f) => byFamily.get(f) ?? [])).join("");
   return (
     `<li class="news-entry news-entry--traffic" id="${announcementId(a.key ?? a.id)}">` +
     `<p class="news-entry__meta"><span class="news-badge news-badge--traffic">${esc(c.badge)}</span> ` +
@@ -264,21 +282,21 @@ function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeo
 /** One page of the answer as a read with the cursor of the next (null: no more), or null when the API gave none. */
 function pageOf(answer: Awaited<ReturnType<ApiCache["get"]>>): { readonly read: BlockRead; readonly next: string | null } | null {
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
-  const e: unknown = answer.envelope;
-  const meta = isObj(e) ? metaOf(e["meta"]) : null;
-  if (!isObj(e) || meta === null) return null;
-  const p = isObj(e["meta"]) ? e["meta"]["page"] : null;
-  const next = isObj(p) && p["hasMore"] === true && typeof p["nextCursor"] === "string" && p["nextCursor"] !== "" ? p["nextCursor"] : null;
-  return { read: { data: e["data"], meta, heldMs: answer.ageMs, stale: answer.state === "stale" }, next };
+  const { data, meta: stated } = answer.envelope;
+  const meta = metaOf(stated);
+  if (meta === null) return null;
+  const page = objOf(objOf(stated)?.["page"]);
+  return { read: { data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" }, next: page?.["hasMore"] === true ? nonEmpty(page["nextCursor"]) : null };
 }
 
 /** The read: all of Germany's long closures, page after page while the API says there are more (at most `NEWS_MAX_PAGES`). */
 export async function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly timeoutMs?: number } = {}): Promise<NewsReads> {
   const pages: BlockRead[] = [];
-  let cursor: string | undefined;
+  const wait = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  let cursor: string | null = null;
   for (let i = 0; i < NEWS_MAX_PAGES; i++) {
-    const params = { state: "de", kinds: "closure", min_duration_h: ANNOUNCE_MIN_S / 3600, limit: NEWS_PAGE_LIMIT, ...(cursor === undefined ? {} : { cursor }) };
-    const page = pageOf(await cache.get<unknown, typeof ROADS_PATH>(ROADS_PATH, params, { apiLang: apiLangFor(ROADS_PATH, lang), ...o }));
+    const params = { state: "de", kinds: "closure", min_duration_h: ANNOUNCE_MIN_S / 3600, limit: NEWS_PAGE_LIMIT, ...(cursor === null ? {} : { cursor }) };
+    const page = pageOf(await cache.get<unknown, typeof ROADS_PATH>(ROADS_PATH, params, { apiLang: apiLangFor(ROADS_PATH, lang), ...wait }));
     // a first page not given is no answer; a later one leaves the pages read (the longest are judged among them)
     if (page === null) return { pages: pages.length === 0 ? null : pages };
     pages.push(page.read);
@@ -290,6 +308,6 @@ export async function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly
 
 /** The fragment from the API (`NewsPage.astro`). */
 export async function newsTrafficFromApi(lang: Lang, api: { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date }): Promise<string> {
-  const reads = await readNewsTraffic(api.cache, lang, api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs });
+  const reads = await readNewsTraffic(api.cache, lang, api);
   return renderNewsTraffic(lang, reads, api.now?.() ?? new Date());
 }

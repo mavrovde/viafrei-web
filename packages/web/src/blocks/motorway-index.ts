@@ -12,7 +12,7 @@
  */
 import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
-import { HOME_COPY, tt } from "../home/copy.js";
+import { HOME_COPY } from "../home/copy.js";
 import { TAGS } from "../lib/dates.js";
 import { listFormat } from "../lib/intl-formats.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -28,12 +28,13 @@ import { liveMapHtml } from "../features/live-map/figure.js";
 import { readLiveMap } from "../features/live-map/read.js";
 import { LIVE_MAP_INDEX_ID } from "../features/live-map/rules.js";
 import { freshHtml } from "./motorway-card.js";
+import { isLamp } from "../features/place/parts.js";
 import { lampHtml } from "../features/motorway/ampel.js";
 import type { Lamp } from "../features/motorway/conditions.js";
 import { countsOf, worstFirst, type MotorwayCounts } from "./motorway-top.js";
 import { showsOriginal } from "../i18n/original.js";
-import { isObj } from "../shared/json.js";
-import { fillHtml } from "../shared/html.js";
+import { anyText, arr, count, isObj, nonEmpty, objs } from "../shared/json.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
 import { INDEX_SEARCH_MAX, motorwaySearchOf } from "../lib/motorway.js";
 
 /** At most this many motorways are named per line of the summary, the rest as "+N" (the main app's `SUMMARY_ROADS_MAX`). */
@@ -45,24 +46,23 @@ type IndexSort = "number" | "worst";
 export type IndexQuery = { readonly q: string; readonly sort: IndexSort };
 
 /** One motorway of the index: its counts (null: the summary holds no current row of it), its lamp, its connections. */
-type IndexRow = { readonly road: string; readonly counts: MotorwayCounts | null; readonly worstDelayS: number | null; readonly lamp: Lamp | null; readonly meets: readonly string[]; readonly hits?: readonly IndexHit[] };
+type IndexRow = { readonly road: string; readonly counts: MotorwayCounts | null; readonly worstDelayS: number | null; readonly lamp: Lamp | null; readonly meets: readonly string[]; readonly hits: readonly IndexHit[] };
 /** A junction a text search matched (`MotorwayRow.hits`, proposed): its name, number and kind. */
 type IndexHit = { readonly name: string; readonly number: string | null; readonly kind: string };
 
-/** The matched junctions of a row (`hits`): undefined without the field, the well-formed ones otherwise. */
-function hitsOf(v: unknown): readonly IndexHit[] | undefined {
-  if (!Array.isArray(v)) return undefined;
-  return (v as readonly unknown[]).flatMap((h) => {
-    if (typeof h !== "object" || h === null) return [];
-    const o = h as Record<string, unknown>;
-    return typeof o["name"] === "string" && o["name"] !== "" && typeof o["kind"] === "string" ? [{ name: o["name"], number: typeof o["number"] === "string" ? o["number"] : null, kind: o["kind"] }] : [];
+/** The matched junctions of a row (`hits`), those that name themselves and their kind; none without the field. */
+const hitsOf = (v: unknown): readonly IndexHit[] =>
+  objs(v).flatMap((h) => {
+    const name = nonEmpty(h["name"]);
+    const kind = anyText(h["kind"]);
+    return name === null || kind === null ? [] : [{ name, number: anyText(h["number"]), kind }];
   });
-}
 
 /** A text search: a query with no digit (a junction or a town); one with a digit is a motorway number. */
 const isTextSearch = (q: string): boolean => q !== "" && !/\d/u.test(q);
 
-const meetsOf = (v: unknown): readonly string[] => (Array.isArray(v) ? (v as readonly unknown[]).flatMap((x) => (typeof x === "string" ? [x] : isObj(x) && typeof x["road"] === "string" ? [x["road"]] : [])) : []);
+/** The motorways a row meets, each by its number or as a row of its own. */
+const meetsOf = (v: unknown): readonly string[] => arr(v).flatMap((x) => anyText(isObj(x) ? x["road"] : x) ?? []);
 
 /** The rows of a `listMotorways` answer in the natural order; null for another shape. */
 function indexRowsOf(data: unknown): readonly IndexRow[] | null {
@@ -70,10 +70,8 @@ function indexRowsOf(data: unknown): readonly IndexRow[] | null {
   const out: IndexRow[] = [];
   for (const x of data as readonly unknown[]) {
     if (!isObj(x) || typeof x["road"] !== "string") return null;
-    const d = x["worstDelayS"];
-    const l = x["lamp"];
-    const hits = hitsOf(x["hits"]);
-    out.push({ road: x["road"], counts: countsOf(x["counts"]), worstDelayS: typeof d === "number" && d >= 0 ? d : null, lamp: l === "red" || l === "amber" || l === "green" ? l : null, meets: meetsOf(x["meets"]), ...(hits === undefined ? {} : { hits }) });
+    const lamp = x["lamp"];
+    out.push({ road: x["road"], counts: countsOf(x["counts"]), worstDelayS: count(x["worstDelayS"]), lamp: isLamp(lamp) ? lamp : null, meets: meetsOf(x["meets"]), hits: hitsOf(x["hits"]) });
   }
   return out.sort((a, b) => compareMotorways(a.road, b.road));
 }
@@ -85,12 +83,9 @@ export function indexQueryOf(params: URLSearchParams): IndexQuery {
 
 /** A number search (the main app's `searchMotorways`): the motorway of that number first, then those whose number starts with it. */
 export function searchByNumber(roads: readonly string[], q: string): readonly string[] {
-  const digits = /(\d{1,3})/u.exec(q)?.[1];
-  if (digits === undefined) return [];
-  const n = String(Number(digits));
-  const exact = roads.find((r) => r === `A${n}`);
-  const hits = roads.filter((r) => r.slice(1).startsWith(n));
-  return exact === undefined ? hits : [exact, ...hits.filter((r) => r !== exact)];
+  const exact = `A${String(Number(/\d{1,3}/u.exec(q)?.[0]))}`;
+  const hits = roads.filter((r) => r.startsWith(exact));
+  return [...hits.filter((r) => r === exact), ...hits.filter((r) => r !== exact)];
 }
 
 const SUMMARY_KINDS = ["closures", "jams", "roadworks"] as const;
@@ -99,30 +94,30 @@ type IndexSummary = { readonly kinds: Readonly<Record<SummaryKind, { readonly n:
 
 function summaryOf(rows: readonly IndexRow[]): IndexSummary {
   const kind = (k: SummaryKind): { n: number; roads: string[] } => {
-    const on = rows.filter((r) => r.counts !== null && r.counts[k] > 0);
-    return { n: on.reduce((s, r) => s + (r.counts?.[k] ?? 0), 0), roads: on.map((r) => r.road) };
+    const on = rows.flatMap((r) => (r.counts === null ? [] : [{ road: r.road, n: r.counts[k] }])).filter((r) => r.n > 0);
+    return { n: on.reduce((s, r) => s + r.n, 0), roads: on.map((r) => r.road) };
   };
   return { kinds: { closures: kind("closures"), jams: kind("jams"), roadworks: kind("roadworks") }, unread: rows.filter((r) => r.counts === null).map((r) => r.road) };
 }
 
 const kindWords = (lang: Lang, s: IndexSummary, k: SummaryKind): string => (s.kinds[k].n === 0 ? BLOCKS_COPY[lang].mwIndex.seo.none[k] : plural(lang, BLOCKS_COPY[lang].counts[k], s.kinds[k].n));
 
-/** The page's description from the sums (`indexDescriptionOf`), shortened by its own structure; null when it does not fit. */
-function indexDescriptionOf(lang: Lang, s: IndexSummary | null, max: number = INDEX_DESCRIPTION_MAX): string | null {
-  if (s === null) return null;
+/** The page's description from the sums (`indexDescriptionOf`), its part after the dash left out where it is too long; null when it does not fit then either. */
+function indexDescriptionOf(lang: Lang, s: IndexSummary): string | null {
   const list = listFormat(TAGS[lang], { style: "long", type: "conjunction" }).format(SUMMARY_KINDS.map((k) => kindWords(lang, s, k)));
   const text = fill(BLOCKS_COPY[lang].mwIndex.seo.description, { list });
-  if (text.length <= max) return text;
-  const dash = text.lastIndexOf(" – ");
-  const short = dash > 0 ? `${text.slice(0, dash)}.` : text;
-  return short.length <= max ? short : null;
+  const short = `${text.slice(0, text.lastIndexOf(" – "))}.`;
+  return [text, short].find((x) => x.length <= INDEX_DESCRIPTION_MAX) ?? null;
 }
 
 const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", () => road) });
 
 function summaryHtml(lang: Lang, s: IndexSummary, thumb: string): string {
   const c = BLOCKS_COPY[lang].mwIndex.seo;
-  const roads = (rs: readonly string[]): string => [...rs.slice(0, SUMMARY_ROADS_MAX).map((r) => shield(lang, r)), ...(rs.length > SUMMARY_ROADS_MAX ? [`<span class="motorway-index__n">+${String(rs.length - SUMMARY_ROADS_MAX)}</span>`] : [])].join(" ");
+  const roads = (rs: readonly string[]): string => {
+    const more = rs.length - SUMMARY_ROADS_MAX;
+    return rs.slice(0, SUMMARY_ROADS_MAX).map((r) => shield(lang, r)).join(" ") + (more > 0 ? ` <span class="motorway-index__n">+${String(more)}</span>` : "");
+  };
   const lines = SUMMARY_KINDS.map((k) => {
     const words = kindWords(lang, s, k);
     return s.kinds[k].n === 0 ? `<li>${esc(words)}</li>` : `<li>${fillHtml(c.on, { what: esc(words), roads: roads(s.kinds[k].roads) })}</li>`;
@@ -149,73 +144,91 @@ function countsText(lang: Lang, n: MotorwayCounts): string {
   return [plural(lang, w.closures, n.closures), plural(lang, w.jams, n.jams), ...(n.warnings > 0 ? [plural(lang, w.warnings, n.warnings)] : []), plural(lang, w.roadworks, n.roadworks)].join(" · ");
 }
 
-/** The reads the index stands on: the motorways (null: no answer in time) and the live map (null: none drawn). */
-type IndexReads = { readonly list: BlockRead | null; readonly map: Awaited<ReturnType<typeof readLiveMap>> };
+/** The reads the index stands on: the motorways and the live map (null: none drawn, a search asks none). */
+type IndexReads = { readonly list: BlockRead; readonly map: Awaited<ReturnType<typeof readLiveMap>> };
 
 /** A matched junction as the digest named it (`junctionHtml`): "AK Köln-Nord" on the German page, the kind in words elsewhere, linked to its exit page. */
 function hitHtml(lang: Lang, road: string, h: IndexHit): string {
   const href = esc(motorwayExitPath(lang, road, exitSlug({ no: h.number, name: h.name })));
-  const name = `<span translate="no">${esc(h.name)}</span>`;
-  const type = h.kind === "interchange" ? "AK" : h.kind === "triangle" ? "AD" : "AS";
-  const text = showsOriginal(lang) ? `<span translate="no">${esc(`${type} ${h.name}`)}</span>` : esc(tt(lang, type === "AS" ? "where.exit" : "where.interchange", { n: "\u0000" })).replace("\u0000", () => name);
+  const type = HIT_TYPE[h.kind] ?? "AS";
+  const word = type === "AS" ? "where.exit" : "where.interchange";
+  const text = showsOriginal(lang) ? nameHtml(`${type} ${h.name}`) : fillHtml(HOME_COPY[lang].tiles[word], { n: nameHtml(h.name) });
   return `<a href="${href}">${text}</a>`;
+}
+/** The type word of a junction's kind; any other kind is an exit. */
+const HIT_TYPE: Readonly<Record<string, "AK" | "AD">> = { interchange: "AK", triangle: "AD" };
+
+/** The line that says how old the figures are, or that there are none to show. */
+function standHtml(lang: Lang, list: BlockRead, s: ReturnType<typeof standOf>, now: Date): string {
+  const c = BLOCKS_COPY[lang].mwIndex.page;
+  const sign = freshHtml(lang, list, now, MOTORWAY_STAND_FAMILY);
+  if (s === null) return `<p class="motorway__error">${esc(c.liveError)} ${sign}</p>`;
+  if (list.stale || s.stale) return `<p class="motorway__stale">${esc(fill(c.stale, { t: berlinWhen(lang, new Date(s.at), atOf(list)) }))} ${sign}</p>`;
+  return `<p class="motorway__stand">${sign}</p>`;
+}
+
+/** What a search found: how many, or nothing, with the way back to all. */
+function foundHtml(lang: Lang, q: string, n: number): string {
+  const c = BLOCKS_COPY[lang].mwIndex;
+  const all = `<a href="${esc(pathFor("motorways", lang))}">${esc(c.extras.showAll)}</a>`;
+  if (n > 0) return `<p class="motorway__note" role="status">${esc(pluralWith(lang, c.extras.found, n, { n, q }))} · ${all}</p>`;
+  return `<p class="motorway__none" role="status">${esc(fill(isTextSearch(q) ? c.noMatch : c.extras.noMatch, { q }))} ${all}</p>`;
+}
+
+/** #996: a town or junction found — which motorways, and where: each junction a link to that motorway's exit page. */
+function townsHtml(lang: Lang, q: string, rows: readonly IndexRow[]): string {
+  const c = BLOCKS_COPY[lang].mwIndex;
+  const at = (r: IndexRow): string => fillHtml(c.atJunctions, { junctions: r.hits.map((h) => hitHtml(lang, r.road, h)).join(", ") });
+  const items = rows.filter((r) => r.hits.length > 0).map((r) => `<li>${shield(lang, r.road)} ${at(r)}</li>`);
+  return `<h2 class="motorway__h2">${esc(fill(c.townHits, { q }))}</h2><ul class="motorway-index__towns">${items.join("")}</ul>`;
+}
+
+/** One motorway of the list: its shield, its lamp, its counts, and the motorways it meets. */
+function rowHtml(lang: Lang, r: IndexRow): string {
+  const c = BLOCKS_COPY[lang].mwIndex;
+  const parts = [shield(lang, r.road)];
+  if (r.lamp !== null) parts.push(lampHtml(lang, r.lamp));
+  if (r.counts !== null) {
+    const nothing = Object.values(r.counts).every((n) => n === 0);
+    parts.push(`<span class="motorway-index__n">${esc(nothing ? c.page.nothing : countsText(lang, r.counts))}</span>`);
+  }
+  if (r.meets.length > 0) parts.push(`<span class="motorway-index__joins">${fillHtml(c.connects, { roads: r.meets.map((o) => shield(lang, o)).join(" ") })}</span>`);
+  return `<li>${parts.join(" ")}</li>`;
+}
+
+/** The rows a query lists, in its order: the API's own for a town, those of a number, or all. */
+function askedRows(rows: readonly IndexRow[], query: IndexQuery): readonly IndexRow[] {
+  const number = query.q !== "" && !isTextSearch(query.q);
+  const asked = number ? searchByNumber(rows.map((r) => r.road), query.q).flatMap((road) => rows.filter((r) => r.road === road)) : rows;
+  return query.sort === "worst" ? [...asked].sort(worstFirst) : asked;
 }
 
 /** The index from its reads; null for an answer of another shape. A text search lists the rows the API matched (`q`) with their junctions. */
 function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: IndexQuery, now: Date = new Date()): string | null {
-  const text = isTextSearch(query.q);
   const c = BLOCKS_COPY[lang].mwIndex;
-  const rows = x.list === null ? [] : indexRowsOf(x.list.data);
+  const rows = indexRowsOf(x.list.data);
   if (rows === null) return null;
   // the owner rule: the Stand is the Autobahn GmbH tick (the freshest delivering source), not the oldest feed's check
-  const s = x.list === null ? null : standOf(x.list.meta, MOTORWAY_STAND_FAMILY);
-  const state = x.list === null || s === null ? "error" : x.list.stale || s.stale ? "stale" : "ok";
-  const sign = x.list === null ? "" : ` ${freshHtml(lang, x.list, now, MOTORWAY_STAND_FAMILY)}`;
-  const at = x.list === null ? now : atOf(x.list);
-  const stand =
-    state === "error"
-      ? `<p class="motorway__error">${esc(c.page.liveError)}${sign}</p>`
-      : state === "stale"
-        ? `<p class="motorway__stale">${esc(fill(c.page.stale, { t: berlinWhen(lang, new Date(s?.at ?? at.toISOString()), at) }))}${sign}</p>`
-        : `<p class="motorway__stand">${sign.trim()}</p>`;
-  const hits = query.q === "" ? null : text ? rows.map((r) => r.road) : searchByNumber(rows.map((r) => r.road), query.q);
-  const allowed = hits === null ? null : new Set(hits);
-  const kept = allowed === null ? [...rows] : rows.filter((r) => allowed.has(r.road));
-  const ordered = query.sort === "worst" ? kept.sort(worstFirst) : hits !== null ? hits.flatMap((h) => kept.filter((r) => r.road === h)) : kept;
-  const all = `<a href="${esc(pathFor("motorways", lang))}">${esc(c.extras.showAll)}</a>`;
-  const found =
-    hits === null
-      ? ""
-      : hits.length === 0
-        ? `<p class="motorway__none" role="status">${esc(fill(text ? c.noMatch : c.extras.noMatch, { q: query.q }))} ${all}</p>`
-        : `<p class="motorway__note" role="status">${esc(pluralWith(lang, c.extras.found, hits.length, { n: hits.length, q: query.q }))} · ${all}</p>`;
-  // #996: a town or junction found — which motorways, and where: each junction a link to that motorway's exit page
-  const towns = !text || ordered.length === 0 ? "" : `<h2 class="motorway__h2">${esc(fill(c.townHits, { q: query.q }))}</h2><ul class="motorway-index__towns">${hits === null ? "" : hits.flatMap((road) => {
-    const hs = rows.find((r) => r.road === road)?.hits ?? [];
-    return hs.length === 0 ? [] : [`<li>${shield(lang, road)} ${fillHtml(c.atJunctions, { junctions: hs.map((h) => hitHtml(lang, road, h)).join(", ") })}</li>`];
-  }).join("")}</ul>`;
-  const lis = ordered.map((r) => {
-    const counts = r.counts === null ? "" : r.counts.closures + r.counts.jams + r.counts.warnings + r.counts.roadworks === 0 ? ` <span class="motorway-index__n">${esc(c.page.nothing)}</span>` : ` <span class="motorway-index__n">${esc(countsText(lang, r.counts))}</span>`;
-    const joins = r.meets.length === 0 ? "" : ` <span class="motorway-index__joins">${fillHtml(c.connects, { roads: r.meets.map((o) => shield(lang, o)).join(" ") })}</span>`;
-    return `<li>${shield(lang, r.road)}${r.lamp === null ? "" : ` ${lampHtml(lang, r.lamp)}`}${counts}${joins}</li>`;
-  });
-  const summary = hits === null && state === "ok" ? summaryOf(rows) : null;
-  const description = indexDescriptionOf(lang, summary);
-  const map = hits === null && x.map !== null ? liveMapHtml(lang, x.map, { id: LIVE_MAP_INDEX_ID, frame: null, title: BLOCKS_COPY[lang].lmap.mapTitle, heading: true, order: ordered.map((r) => r.road) }) : "";
+  const s = standOf(x.list.meta, MOTORWAY_STAND_FAMILY);
+  const current = s !== null && !s.stale && !x.list.stale;
+  const listed = askedRows(rows, query);
+  const summary = query.q === "" && current ? summaryOf(rows) : null;
+  const description = summary === null ? null : indexDescriptionOf(lang, summary);
+  const map = x.map === null ? "" : liveMapHtml(lang, x.map, { id: LIVE_MAP_INDEX_ID, frame: null, title: BLOCKS_COPY[lang].lmap.mapTitle, heading: true, order: listed.map((r) => r.road) });
   const thumb = map === "" ? "" : `<a class="motorway__thumb" href="#mw-ov-h" aria-label="${esc(c.extras.mapHead)}"><svg viewBox="0 0 ${String(VG2500.width)} ${String(VG2500.height)}" aria-hidden="true" focusable="false"><use href="#mw-ov-g"/></svg></a>`;
-  const foot = x.list === null ? "" : `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, x.list)))}</footer>`;
+  const described = description === null ? "" : ` data-description="${esc(description)}"`;
   return (
-    `<section class="motorways" id="motorway-index" aria-label="${esc(c.label)}"${description === null ? "" : ` data-description="${esc(description)}"`}>` +
-    stand +
+    `<section class="motorways" id="motorway-index" aria-label="${esc(c.label)}"${described}>` +
+    standHtml(lang, x.list, s, now) +
     (summary === null ? "" : summaryHtml(lang, summary, thumb)) +
     formHtml(lang, query) +
-    found +
-    towns +
+    (query.q === "" ? "" : foundHtml(lang, query.q, listed.length)) +
+    (isTextSearch(query.q) && listed.length > 0 ? townsHtml(lang, query.q, rows) : "") +
     map +
-    (lis.length === 0 ? "" : `<ul class="motorway-index">${lis.join("")}</ul>`) +
-    (query.sort === "worst" && state === "ok" ? `<p class="motorway__note">${esc(c.extras.worstNote)}</p>` : "") +
-    (state !== "ok" ? "" : `<p class="motorway__note">${esc(c.page.countsNote)}</p>`) +
-    foot +
+    (listed.length === 0 ? "" : `<ul class="motorway-index">${listed.map((r) => rowHtml(lang, r)).join("")}</ul>`) +
+    (query.sort === "worst" && current ? `<p class="motorway__note">${esc(c.extras.worstNote)}</p>` : "") +
+    (current ? `<p class="motorway__note">${esc(c.page.countsNote)}</p>` : "") +
+    `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, x.list)))}</footer>` +
     `</section>`
   );
 }

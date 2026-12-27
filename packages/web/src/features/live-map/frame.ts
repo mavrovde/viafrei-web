@@ -9,8 +9,8 @@ import { LIVE_MAP_CROP_PAD, LIVE_MAP_FRAME_MARGIN_KM, LIVE_MAP_MIN_SIDE_KM } fro
  * The frame around points: their box with a margin, no side shorter than the least, in Germany's aspect and never
  * wider than Germany (a road across the whole country is the national frame). Null with no point.
  */
-export function liveFrameOf(points: readonly { readonly lat: number; readonly lon: number }[]): Box | null {
-  const ps = points.filter((p) => isNum(p.lat) && isNum(p.lon)).map((p) => frameOf(p.lat, p.lon));
+export function liveFrameOf(points: readonly { readonly lat: number | null; readonly lon: number | null }[]): Box | null {
+  const ps = points.flatMap(({ lat, lon }) => (isNum(lat) && isNum(lon) ? [frameOf(lat, lon)] : []));
   if (ps.length === 0) return null;
   const [x0, x1] = [Math.min(...ps.map((p) => p.x)), Math.max(...ps.map((p) => p.x))];
   const [y0, y1] = [Math.min(...ps.map((p) => p.y)), Math.max(...ps.map((p) => p.y))];
