@@ -38,7 +38,7 @@ describe("the breaks of a road's line", () => {
   it("the lines of another road, and what is no line, are not the road's", () => {
     expect(roadGaps(lines(feature("A7", A), feature("A8", B)), "A7", [a, b, c])).toEqual([]);
     expect(roadGaps(lines(feature("A7", A), { properties: { road: "A7" }, geometry: { type: "Polygon", coordinates: [B] } }), "A7", [a, b, c])).toEqual([]);
-    for (const none of [null, answer(null)]) expect(roadGaps(none, "A7", [a, b, c])).toEqual([]);
+    for (const none of [null, answer(null), answer({})]) expect(roadGaps(none, "A7", [a, b, c])).toEqual([]);
   });
 });
 

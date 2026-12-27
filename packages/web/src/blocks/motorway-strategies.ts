@@ -43,7 +43,7 @@ const namedOf = (f: string): NamedFamily | null => STRATEGY_FAMILIES.find((x) =>
 /** The families given, those the copy names first and in their order, then the others by their id. */
 const inOrder = (fs: Iterable<string>): readonly string[] => {
   const all = [...new Set(fs)];
-  return [...STRATEGY_FAMILIES.filter((f) => all.includes(f)), ...all.filter((f) => namedOf(f) === null).sort((a, b) => (a < b ? -1 : 1))];
+  return [...STRATEGY_FAMILIES.filter((f) => all.includes(f)), ...all.filter((f) => namedOf(f) === null).sort()];
 };
 /** A source's name by its credit line in the answer; null when the answer does not credit it. */
 const creditedName = (r: BlockRead, f: string): string | null => {
@@ -181,10 +181,6 @@ export function strategyFamilies(x: Strategies): ReadonlySet<string> {
   return out;
 }
 
-/** The credits of the listed strategies from the answer that carries them (the conditions' leaves the code list's line to the register). */
-export function strategyCredits(lang: Lang, r: BlockRead, x: Strategies): string {
-  const families = strategyFamilies(x);
-  if (families.size === 0) return "";
-  const named = !families.has("bast_lcl") || r.meta.attribution.some((a) => a.family === "bast_lcl");
-  return creditsFor(lang, named ? r : { ...r, meta: { ...r.meta, attribution: [...r.meta.attribution, registerAttribution("bast_lcl")] } }, families);
-}
+/** The credits of the listed strategies from the answer that carries them; the code list's line is the register's where the answer has none (the first line of a family stands). */
+export const strategyCredits = (lang: Lang, r: BlockRead, x: Strategies): string =>
+  creditsFor(lang, { ...r, meta: { ...r.meta, attribution: [...r.meta.attribution, registerAttribution("bast_lcl")] } }, strategyFamilies(x));
