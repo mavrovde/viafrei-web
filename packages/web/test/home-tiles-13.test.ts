@@ -7,7 +7,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
-import { asGermanyNow, isPart, metaOf, readNow, type Attribution, type GermanyNow, type NowTiles, type Outcome, type PartBase } from "../src/home/germany-now.js";
+import { asGermanyNow, isPart, readNow, type GermanyNow, type NowTiles, type Outcome, type PartBase } from "../src/home/germany-now.js";
+import { metaOf, type Attribution } from "../src/shared/answer-meta.js";
 import { stateOf, type RenderContext } from "../src/home/tiles/part.js";
 import { rankedLands } from "../src/home/tiles/punctuality-lands.js";
 import { HOME_TILES, TRANSIT_ARRIVING, renderTile } from "../src/home/tiles/render.js";

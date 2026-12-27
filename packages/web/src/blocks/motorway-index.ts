@@ -22,7 +22,7 @@ import { exitSlug } from "../site/slug.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { atOf, berlinWhen, contextOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
-import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
+import { MOTORWAY_STAND_FAMILY, standOf } from "../shared/answer-meta.js";
 import { BLOCKS_COPY, fill, plural, pluralWith } from "./copy.js";
 import { liveMapHtml } from "../features/live-map/figure.js";
 import { readLiveMap } from "../features/live-map/read.js";

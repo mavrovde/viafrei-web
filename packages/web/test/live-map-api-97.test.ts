@@ -29,7 +29,7 @@ import { saLayerOf } from "../src/features/live-map/delays.js";
 import { hasLiveMap } from "../src/features/live-map/figure.js";
 import { isCreditBlock, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "../src/features/live-map/guards.js";
 import { simplifyPts } from "../src/features/map/geometry.js";
-import { metaOf } from "../src/home/germany-now.js";
+import { metaOf } from "../src/shared/answer-meta.js";
 import { setLogSink } from "../src/lib/log.js";
 import { creditsOf } from "../src/shared/credit-lines.js";
 import { type Lang, LIVE_LANGS } from "../src/site/pages.js";

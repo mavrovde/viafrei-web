@@ -6,7 +6,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import { asGermanyNow, type GermanyNow, type NowReport, type NowSeen, type NowTiles } from "../src/home/germany-now.js";
+import { asGermanyNow, type GermanyNow, type NowReport, type NowTiles } from "../src/home/germany-now.js";
+import type { NowSeen } from "../src/shared/answer-meta.js";
 import { aged, type RenderContext } from "../src/home/tiles/part.js";
 import { renderTile } from "../src/home/tiles/render.js";
 import { TILE_SOURCE_ROWS } from "../src/home/tiles/rules.js";

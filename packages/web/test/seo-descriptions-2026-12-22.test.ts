@@ -16,7 +16,7 @@
  *      languages' forms (hyphens, junction words, prepositions before a name, plug clauses).
  */
 import { describe, expect, it } from "vitest";
-import { metaOf } from "../src/home/germany-now.js";
+import { metaOf } from "../src/shared/answer-meta.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { streetLine } from "../src/features/charging/address.js";

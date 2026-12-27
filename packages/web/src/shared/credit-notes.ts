@@ -2,7 +2,7 @@
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY } from "../blocks/copy.js";
 import { tt } from "../home/copy.js";
-import type { NowMeta } from "../home/germany-now.js";
+import type { NowMeta } from "./answer-meta.js";
 import { germanOrEnglish, showsOriginal } from "../i18n/original.js";
 import type { Lang } from "../site/pages.js";
 import { fillHtml, nameHtml } from "./html.js";

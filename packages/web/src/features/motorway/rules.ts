@@ -2,7 +2,7 @@
 import { esc } from "@viafrei/design";
 import { type BlockRead, contextOf, sourcesFoot } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import type { Attribution } from "../../home/germany-now.js";
+import type { Attribution } from "../../shared/answer-meta.js";
 import { TAGS } from "../../lib/dates.js";
 import { dateTimeFormat } from "../../lib/intl-formats.js";
 import { creditLines } from "../../shared/credit-lines.js";

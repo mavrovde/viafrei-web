@@ -8,7 +8,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
-import type { Attribution } from "../src/home/germany-now.js";
+import type { Attribution } from "../src/shared/answer-meta.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { API_BASE, createApiMock, snapshotOf, type ApiMock } from "./api-mock.js";
 import { appReference } from "./app-reference.js";

@@ -20,7 +20,8 @@
  */
 import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
-import { metaOf, newestOf, UNSEEN, type NowFact, type NowFacts, type NowLifts, type NowMeta, type NowSeen, type NowSourceCount, type NowTiles, type Part } from "./germany-now.js";
+import type { NowFact, NowFacts, NowLifts, NowSourceCount, NowTiles, Part } from "./germany-now.js";
+import { metaOf, newestOf, UNSEEN, type NowMeta, type NowSeen } from "../shared/answer-meta.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangOf } from "../api/client.js";
 import { isNum, isObj } from "../shared/json.js";

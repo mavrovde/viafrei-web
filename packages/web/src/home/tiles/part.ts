@@ -2,7 +2,8 @@
 import type { RenderedState } from "@viafrei/design";
 import type { Lang } from "../../site/pages.js";
 import { isShownSource } from "../../site/source-list.js";
-import type { Attribution, GermanyNow, NowSeen, Outcome, PartBase } from "../germany-now.js";
+import type { GermanyNow, Outcome, PartBase } from "../germany-now.js";
+import type { Attribution, NowSeen } from "../../shared/answer-meta.js";
 
 /** What one render needs beyond the part: the answer's frame and the page. */
 export type RenderContext = {

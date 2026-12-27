@@ -15,7 +15,7 @@
 import { pagedRows } from "../lib/card-rows.js";
 import { esc, jumpLinks, landNameOf, PAGE_HEAD_COPY, raw, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
-import type { Attribution } from "../home/germany-now.js";
+import type { Attribution } from "../shared/answer-meta.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
@@ -27,7 +27,7 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { roadHead, type HeadPair } from "./heads.js";
 import { mapLink } from "./map-app.js";
 import { apiLangOf } from "../api/client.js";
-import { metaOf } from "../home/germany-now.js";
+import { metaOf } from "../shared/answer-meta.js";
 import { liveMapHtml, type LiveMapReads } from "../features/live-map/figure.js";
 import { liveFrameOf } from "../features/live-map/frame.js";
 import { readLiveMapWithin } from "../features/live-map/read.js";

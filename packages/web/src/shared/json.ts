@@ -37,3 +37,5 @@ export const oneLine = (v: unknown): string | null => str(v)?.replace(/\s+/gu, "
 export const textOnLine = (v: unknown): string => oneLine(v) ?? "";
 /** Whether it is a text that names an instant. */
 export const isInstant = (v: unknown): v is string => typeof v === "string" && !Number.isNaN(Date.parse(v));
+/** A list of strings. */
+export const isStrings = (v: unknown): v is readonly string[] => Array.isArray(v) && v.every((x) => typeof x === "string");

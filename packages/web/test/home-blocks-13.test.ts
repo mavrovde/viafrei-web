@@ -15,7 +15,7 @@ import { berlinWhen, readBlock, sourcesFoot, type BlockRead } from "../src/block
 import { MOTORWAYS_PATH, fetchMotorwayTopFromApi, motorwayTopRows, renderMotorwayTop, topChips } from "../src/blocks/motorway-top.js";
 import { AFFECTED_PATH, fetchStationTopFromApi, renderStationTop, stationTopRows } from "../src/features/station/top.js";
 import { stationTopError } from "../src/features/station/top-search.js";
-import { MOTORWAY_STAND_FAMILY, standOf } from "../src/home/germany-now.js";
+import { MOTORWAY_STAND_FAMILY, standOf } from "../src/shared/answer-meta.js";
 import { LIVE_LANGS as LANGS, pathFor, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
 

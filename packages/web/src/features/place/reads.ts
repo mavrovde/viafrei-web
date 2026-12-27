@@ -7,7 +7,7 @@ import { apiTextLangOf } from "../../api/client.js";
 import { type NewPlaceCardKey, offersCard, PLACE_CARDS_PATH, type PlaceCardKey } from "../../api/place-cards.js";
 import { CHARGING_LIST_PATH, chargingCardQuery } from "../charging/rules.js";
 import { type BlockRead, readBlock } from "../../blocks/common.js";
-import { metaOf } from "../../home/germany-now.js";
+import { metaOf } from "../../shared/answer-meta.js";
 import { SETTINGS } from "../../lib/settings.js";
 import { arr, isObj, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";

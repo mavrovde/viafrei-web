@@ -4,7 +4,7 @@ import { atOf, berlinWhen, type BlockRead, lacksSources } from "../../blocks/com
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
 import { freshHtml } from "../../blocks/motorway-card.js";
 import { measuredHtml, measuredOf } from "../../blocks/motorway-measured.js";
-import { MOTORWAY_STAND_FAMILY, standOf } from "../../home/germany-now.js";
+import { MOTORWAY_STAND_FAMILY, standOf } from "../../shared/answer-meta.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { phaseOf } from "../situation/phase.js";

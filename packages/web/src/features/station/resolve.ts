@@ -15,7 +15,7 @@ import { LOCATION_PATH, whereaboutsReadOf } from "../../blocks/whereabouts.js";
 import { type BlockRead, readBlock } from "../../blocks/common.js";
 import { gemeindeOf } from "../../blocks/place-fuel.js";
 import { readStationIndex } from "../../blocks/station-index.js";
-import { metaOf } from "../../home/germany-now.js";
+import { metaOf } from "../../shared/answer-meta.js";
 import { withRefreshHooks } from "../../lib/card-hooks.js";
 import { chargingFilterForward } from "../../lib/charging-filter.js";
 import type { ObjectArea } from "../../lib/object-area.js";

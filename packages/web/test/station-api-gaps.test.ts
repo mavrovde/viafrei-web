@@ -17,7 +17,7 @@ import { codesOf } from "../src/features/station/head.js";
 import { renderStationPage } from "../src/features/station/page.js";
 import type { StationReads } from "../src/features/station/read.js";
 import { stationOsmOf } from "../src/features/station/sections.js";
-import type { Attribution } from "../src/home/germany-now.js";
+import type { Attribution } from "../src/shared/answer-meta.js";
 import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
 import { resolveStationIndexFromApi } from "../src/features/station/resolve-index.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";

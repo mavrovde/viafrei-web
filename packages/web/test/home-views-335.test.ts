@@ -1,6 +1,7 @@
 /** What the home's tiles decide (`src/home/tiles`), apart from the markup. Every row is SYNTHETIC. */
 import { describe, expect, it } from "vitest";
-import type { NowArea, NowJam, NowMainStation, NowSeen, NowSourceCount, NowTiles } from "../src/home/germany-now.js";
+import type { NowArea, NowJam, NowMainStation, NowSourceCount, NowTiles } from "../src/home/germany-now.js";
+import type { NowSeen } from "../src/shared/answer-meta.js";
 import { cheapestNames, shownGrades, windowSecondsOf, type FuelNational, type FuelNationalGrade } from "../src/home/tiles/fuel-national.js";
 import { shownJams } from "../src/home/tiles/jam-row.js";
 import { rankedCities } from "../src/home/tiles/jams.js";

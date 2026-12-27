@@ -9,7 +9,7 @@ import { jamHtml, jamsOf } from "../../blocks/motorway-jam.js";
 import { conditionStrategies, strategiesHtml, strategyCredits } from "../../blocks/motorway-strategies.js";
 import { eventAlong, type PageYou, youListHtml } from "../../blocks/motorway-you.js";
 import { limitsUnsaidHtml } from "../../blocks/work-facts.js";
-import { MOTORWAY_STAND_FAMILY } from "../../home/germany-now.js";
+import { MOTORWAY_STAND_FAMILY } from "../../shared/answer-meta.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { entryHtml, footnoteHtml } from "../situation/entry.js";

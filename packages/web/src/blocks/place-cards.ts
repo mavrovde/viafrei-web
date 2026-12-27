@@ -3,7 +3,7 @@
  * the block of what is quiet. The cards themselves stand in `features/place/`, one module each; `set.ts` prints them all.
  */
 import { creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
-import { standOf } from "../home/germany-now.js";
+import { standOf } from "../shared/answer-meta.js";
 import { alwaysShownText, esc, foldWhole, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { whenOfRow } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";

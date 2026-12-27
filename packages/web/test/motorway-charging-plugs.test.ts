@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { chargingCard } from "../src/features/motorway/charging.js";
 import { NO_CHARGING_FILTER } from "../src/blocks/charging-filter-bar.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import type { NowMeta } from "../src/home/germany-now.js";
+import type { NowMeta } from "../src/shared/answer-meta.js";
 
 const NOW = new Date("2026-12-10T12:00:00Z");
 const meta: NowMeta = { requestId: "r", generatedAt: NOW.toISOString(), language: "de", asOf: NOW.toISOString(), attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} };

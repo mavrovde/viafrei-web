@@ -18,7 +18,7 @@ import { mapSearchLink } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import { apiLangOf } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
-import { metaOf, type Attribution } from "../home/germany-now.js";
+import { metaOf, type Attribution } from "../shared/answer-meta.js";
 import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personAsks, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
 import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
 import { energyHeadOf, type EnergyPageAnswer } from "../lib/energy-page.js";

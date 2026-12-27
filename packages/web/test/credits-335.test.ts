@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { createApiCache, SITE_CACHE_RULES } from "../src/api/cache.js";
-import type { Attribution, NowMeta } from "../src/home/germany-now.js";
+import type { Attribution, NowMeta } from "../src/shared/answer-meta.js";
 import * as credits from "../src/shared/credit-lines.js";
 import { codeOf } from "../src/lib/first-screen-css.js";
 import { sourceCredit } from "../src/site/source-list.js";

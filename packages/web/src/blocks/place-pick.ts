@@ -19,7 +19,7 @@ import { contextOf, readBlock, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import type { Lang } from "../site/pages.js";
 import { apiLangOf } from "../api/client.js";
-import { metaOf } from "../home/germany-now.js";
+import { metaOf } from "../shared/answer-meta.js";
 import { isNum, isObj, str } from "../shared/json.js";
 
 export type PickApiOptions = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
