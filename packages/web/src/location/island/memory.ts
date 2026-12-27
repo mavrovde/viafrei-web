@@ -66,7 +66,7 @@ export const foundAt = (i: Island, at: string): Found | null => {
 };
 /** #1170: one entry at the head of the recent places ("my places"); written on a click only. */
 export const addRecent = (i: Island, at: string, label: string, picked: Picked | null = null): void =>
-  write(i.w_, RECENT, recentsWith(recents(i), at, label, i.month_, picked, picked?.k ? null : foundAt(i, at)));
+  write(i.w_, RECENT, recentsWith(recents(i), at, label, i.month_, picked, foundAt(i, at)));
 /** Keeps the visitor's choice of a place; one made by hand joins the recent places too. */
 export const remember = (i: Island, at: string, label: string, how: string, picked: Picked | null = null): void => {
   write(i.w_, KEY, placeEntry(at, label, how, i.month_, i.found_));

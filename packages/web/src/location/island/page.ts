@@ -93,7 +93,7 @@ export const pathNow = (i: Island): string => i.w_.location.pathname;
 /** Puts another query in the page's address, without a new history entry: a reload shows it and Back leaves the page. */
 export const setQuery = (w: Browser, query: string): void => {
   try {
-    w.history.replaceState(w.history.state ?? null, "", w.location.pathname + query + w.location.hash);
+    w.history.replaceState(w.history.state, "", w.location.pathname + query + w.location.hash);
   } catch {
     /* the browser takes no more changes now: the address stays */
   }

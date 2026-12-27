@@ -31,7 +31,7 @@ type Read = {
 
 /** The pill as the cards shown say, after "locating". */
 const repill = (i: Island, r: Read): void => {
-  if (r.click_) setPill(i, i.shown_ === null && i.source_ === "none" ? null : i.name_, i.source_);
+  if (r.click_) setPill(i, i.source_ === "none" ? null : i.name_, i.source_);
 };
 
 /** #1171: is the visitor AT an object with a page? The one request with the exact position; no answer in time is none. */
@@ -49,18 +49,16 @@ const fallBack = async (i: Island, r: Read, told?: () => void): Promise<void> =>
   const kept = r.kept_;
   if (kept !== null && kept.at !== i.shown_) {
     const ok = await load(i, kept.at, "saved");
-    if (ok) {
-      i.source_ = "saved";
-      showKept(i, true);
-    }
+    if (ok) showKept(i, true);
     // superseded (null): the newer ask owns the held cards
     if (ok !== null) unhold(i);
   } else if (kept !== null) {
+    i.source_ = "saved";
     // named before it is revealed: `unhold` would put the server's name back
     setPill(i, kept.label, "saved", kept.at);
     reveal(i);
     showKept(i, true);
-    ownShown(i);
+    ownShown(i, kept.at);
   } else unhold(i);
   told?.();
   r.then_();
@@ -85,7 +83,7 @@ const loadCell = async (i: Island, r: Read, at: string): Promise<void> => {
     unhold(i);
   }
   if (ok && r.click_) {
-    const here = i.outside_ === null ? (i.shown_ ?? at) : null;
+    const here = i.outside_ === null ? i.shown_ : null;
     // #1070: a position outside Germany is shown, never kept
     if (here !== null) remember(i, here, i.name_, "browser");
     showKept(i, here !== null);
@@ -95,7 +93,7 @@ const loadCell = async (i: Island, r: Read, at: string): Promise<void> => {
       if (i.rough_) note(i, i.words_.geoApprox);
     }
     // #863: on a place page the position's own page (or the home), never the old heading over new cards
-    if (i.onPlace_) openPage(i, here, null);
+    if (i.onPlace_) openPage(i, here);
   } else if (ok) showKept(i, at === r.kept_?.at);
   r.then_();
 };
@@ -107,11 +105,10 @@ const loadFound = async (i: Island, r: Read, f: Fix): Promise<void> => {
   const at = cellKey(f.lat, f.lon);
   const [ask, locate] = [i.ask_, i.locate_];
   const s = await spot(i, f);
-  if (ask !== i.ask_ || locate !== i.locate_) return r.then_();
+  if (ask !== i.ask_ || locate !== i.locate_) return;
   i.found_ = s && { at, l: s.name_, ...pageIn(s.href_) };
   if (s === null || s.href_ === pathNow(i)) return loadCell(i, r, at);
   remember(i, at, s.name_, "browser");
-  r.then_();
   go(i, s.href_);
 };
 /** A fix read silently, on a standing permission: it replaces nothing it is not sure of (`judge`). */
@@ -123,14 +120,13 @@ const takeSilently = (i: Island, r: Read, f: Fix): Promise<void> | void => {
   i.source_ = "browser";
   setPill(i, i.name_, "browser");
   reveal(i);
-  ownShown(i);
+  ownShown(i, v.at_);
   r.then_();
 };
 
 /** Reads the position: after a click fresh and precise, else (a standing permission) cheaply. */
 export const locate = (i: Island, click_: boolean, kept_: KeptPlace | null, then_: () => void): void => {
-  if (click_) i.locate_++;
-  const mine = i.locate_;
+  const mine = ++i.locate_;
   let open = true;
   const r: Read = {
     click_,
@@ -139,7 +135,7 @@ export const locate = (i: Island, click_: boolean, kept_: KeptPlace | null, then
     claim_: () => {
       if (!open || mine !== i.locate_) return false;
       open = false;
-      if (click_) i.pill_.removeAttribute("aria-busy");
+      i.pill_.removeAttribute("aria-busy");
       return true;
     },
   };

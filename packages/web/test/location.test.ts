@@ -444,6 +444,8 @@ function fakeWindow(
       if (e.type === "vf:place") f.placed.push(e.init?.detail as unknown as { label: string | null; how: string });
       const source = e.init?.detail?.source;
       if (e.type === "vf:location" && source !== undefined) f.events.push(source);
+      // as a browser does: the island hears its own events
+      for (const fn of f.docListeners[e.type] ?? []) fn(e);
       return true;
     },
     addEventListener: (t: string, fn: (e: unknown) => void) => {

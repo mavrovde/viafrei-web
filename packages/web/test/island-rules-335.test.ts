@@ -121,7 +121,7 @@ describe("fix: how near is the same place", () => {
 
 describe("state: the rungs, a choice, the way back", () => {
   it("the server's page starts as what it names", () => {
-    const start = (source: "ip" | "page" | "none" | "chosen" | "germany", key: string | null) => stateOf({ source, at: key, label: key && "Köln" }, "Köln", 25, false);
+    const start = (source: "ip" | "page" | "none" | "chosen" | "germany", key: string | null) => stateOf({ source, at: key, label: key && "Köln" }, "Köln", false);
     expect(start("ip", KOELN.at)).toMatchObject({ shown_: KOELN.at, source_: "ip", back_: { how: "ip" } });
     expect(start("page", KOELN.at)).toMatchObject({ source_: "manual", back_: { how: "manual" } });
     expect(start("chosen", KOELN.at)).toMatchObject({ source_: "manual" });
@@ -134,11 +134,11 @@ describe("state: the rungs, a choice, the way back", () => {
   });
 
   it("a choice retires the position on its way; Germany goes back to the place shown, an IP guess as a guess", () => {
-    const s = stateOf({ source: "ip", at: KOELN.at, label: "Köln" }, "Köln", 25, false);
+    const s = stateOf({ source: "ip", at: KOELN.at, label: "Köln" }, "Köln", false);
     expect(newChoice({ ...s, locate_: 4 })).toEqual({ locate_: 5, found_: null });
-    expect(backAfter(s, undefined)).toEqual({ at: KOELN.at, how: "ip", label: "Köln" });
-    expect(backAfter({ ...s, source_: "saved" }, "browser")).toMatchObject({ how: "browser" });
-    expect(backAfter({ ...s, shown_: null }, undefined)).toBe(s.back_);
+    expect(backAfter(s, null)).toEqual({ at: KOELN.at, how: "ip", label: "Köln" });
+    expect(backAfter({ ...s, source_: "saved" }, { ...KOELN, how: "browser" })).toMatchObject({ how: "browser" });
+    expect(backAfter({ ...s, shown_: null }, null)).toBe(s.back_);
   });
 });
 

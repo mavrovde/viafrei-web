@@ -29,16 +29,16 @@ export const putInHeader = (i: Island, at: string, label: string, how: string): 
 const withPage = (i: Island, at: string, picked: Picked | null): Picked | null =>
   picked?.k === "area" && /^(?:ags|slug):/.test(at) && pageOf(i.cfg_.lang, "place", i.slug_) !== null ? { k: "place", p: i.slug_ } : picked;
 
-/** A place is chosen: its cards here, or (on a place page) its own page; `href` is its link where that alone names the page. */
-const choose = async (i: Island, at: string, label: string, href: string | null, picked: Picked): Promise<void> => {
+/** A place is chosen: its cards here, or (on a place page) its own page. */
+const choose = async (i: Island, at: string, label: string, picked: Picked): Promise<void> => {
   choice(i);
   if (i.onPlace_) {
     // #892: the page's own place is picked by its page link (a `slug:` key) as often as by its key
     const here = pathNow(i);
-    if (at === i.shown_ || (/\/place\//.test(here) && placePage(i, at, href) === here)) return;
+    if (at === i.shown_ || (/\/place\//.test(here) && placePage(i, at) === here)) return;
     // remembered as on the home; nothing is swapped here
     remember(i, at, label, "manual", picked);
-    openPage(i, at, href);
+    openPage(i, at);
     return;
   }
   if (i.header_) {
@@ -60,7 +60,7 @@ const choose = async (i: Island, at: string, label: string, href: string | null,
 export const chooseGermany = (i: Island): void => {
   choice(i);
   reveal(i);
-  i.back_ = backAfter(i, i.shown_ === null ? undefined : keptNow(i)?.how);
+  i.back_ = backAfter(i, keptNow(i));
   rememberGermany(i);
   showKept(i, true);
   i.slot_.innerHTML = "";
@@ -69,7 +69,6 @@ export const chooseGermany = (i: Island): void => {
   // #895: the motorway page's Ampel goes back to the whole road's (lib/motorway-ampel.ts)
   tell(i, "vf:cleared");
   setAddress(i, null);
-  showChips(i);
 };
 /** #1088: the place radio: on "Ganz Deutschland" it goes back to its place; else it takes the visitor to the bar's search. */
 export const choosePlace = async (i: Island): Promise<void> => {
@@ -98,7 +97,6 @@ export const forgetAll = (i: Island): void => {
   forget(i, true);
   showChips(i);
   showKept(i, false);
-  showStar(i);
   say(i, i.words_.germany);
 };
 /** The ★: one's own position joins the recent places (it stays the remembered choice, which follows the visitor), or a place page's place is chosen. */
@@ -116,10 +114,9 @@ export const makeMine = (i: Island): void => {
   choice(i);
   // #1158: kept with this page, so its chip opens it again
   remember(i, at, name, "manual", pickedAs(i, pathNow(i), at));
-  // #1187: the pill then names it
+  // #1187: the pill then names it, and the chips follow the pill (`vf:place`)
   setPill(i, name, "saved", at);
   showKept(i, true);
-  showChips(i);
 };
 
 /** A click in the bar: a chip's × drops it from the recent places; a chip or a suggestion is a place chosen. */
@@ -144,7 +141,7 @@ export const pick = (i: Island, e: Event): void => {
   // #1158: a chip goes where its link goes: a station's or a town's page from anywhere, any target from a page that
   // shows no cards of its own; remembered first, so a position reaches the home through the stored place and never
   // through the address. On the home a target there changes the cards in place; a motorway page keeps every chip on its road.
-  const leaves = href.startsWith("/") && href !== pathNow(i) + i.w_.location.search && (i.header_ || i.onPlace_ || pageIn(href) !== null);
+  const leaves = href !== pathNow(i) + i.w_.location.search && (i.header_ || i.onPlace_ || pageIn(href) !== null);
   if (!i.road_ && leaves && i.list_?.contains(a)) {
     choice(i);
     remember(i, at, name, "manual", picked);
@@ -157,6 +154,5 @@ export const pick = (i: Island, e: Event): void => {
     hits.innerHTML = "";
     setText(byId(i, "place-hstatus"), "");
   }
-  // this page's own chip: the key alone decides where a place page goes
-  void choose(i, at, name, a.getAttribute("data-at") === null ? href || null : null, picked);
+  void choose(i, at, name, picked);
 };

@@ -6,7 +6,7 @@
  * (`scripts/inline-min.ts`), never one that is stored, sent or read by another script.
  */
 import type { IslandConfig } from "./config.js";
-import type { Found, KeptPlace } from "./kept.js";
+import type { Found, Kept, KeptPlace } from "./kept.js";
 
 /** The place "Ganz Deutschland" goes back to; `how` "ip" for a guess, which is never kept. */
 type Back = Pick<KeptPlace, "at" | "how" | "label">;
@@ -29,8 +29,6 @@ export type State = {
   back_: Back | null;
   /** #890 (owner 2026-10-21): the place is the visitor's OWN position, the only one with a radius. */
   own_: boolean;
-  /** The radius the block on screen was asked at. */
-  askedR_: number;
   /** A motorway page's main block is the radius's, not the page's own. */
   swapped_: boolean;
   /** #564: the home's automatic reload opened the page and nobody has touched it: nothing it does by itself asks for prices. */
@@ -56,7 +54,7 @@ export const isFixed = (s: Server["source"]): boolean => /page|chosen|germany/.t
 const howOf = (s: Server): string => (s.source === "ip" ? "ip" : "manual");
 
 /** The state the server's page starts in; `name` is the pill's own text (a motorway's pill names its road first, so there it is the server's label). */
-export const stateOf = (s: Server, name: string, radius: number, quiet_: boolean): State => ({
+export const stateOf = (s: Server, name: string, quiet_: boolean): State => ({
   shown_: s.at,
   source_: /ip|page|chosen/.test(s.source) ? howOf(s) : "none",
   name_: name,
@@ -65,7 +63,6 @@ export const stateOf = (s: Server, name: string, radius: number, quiet_: boolean
   // #1113: an address's or a page's place is kept as chosen when the visitor goes back to it; an IP guess is not kept
   back_: s.at !== null && s.label !== null ? { at: s.at, how: howOf(s), label: s.label } : null,
   own_: false,
-  askedR_: radius,
   swapped_: false,
   quiet_,
   pending_: false,
@@ -85,11 +82,14 @@ export const placeShown = (at: string, how: string): Partial<State> => ({ shown_
  * thing the visitor chose wins (owner 2026-10-13, "I chose koln hbf, I want stay there").
  */
 export const newChoice = (s: State): Partial<State> => ({ locate_: s.locate_ + 1, found_: null });
-/** The place "Ganz Deutschland" goes back to when it is chosen now; `kept` is how the kept entry was found. */
-export const backAfter = (s: State, kept: string | undefined): Back | null => {
+/**
+ * The place "Ganz Deutschland" goes back to when it is chosen now; `kept` is the kept choice. While the place shown has
+ * no name yet (its cards are still loading) it has the one it is known by, never another place's.
+ */
+export const backAfter = (s: State, kept: Kept | null): Back | null => {
   if (s.shown_ === null) return s.back_;
-  const how = s.source_ === "saved" ? kept : s.source_;
-  return { at: s.shown_, how: how === "manual" || how === "browser" ? how : "ip", label: s.name_ || (s.back_?.label ?? "") };
+  const how = s.source_ === "saved" ? kept?.how : s.source_;
+  return { at: s.shown_, how: how === "manual" || how === "browser" ? how : "ip", label: s.name_ || ([kept, s.back_].find((p) => p?.at === s.shown_)?.label ?? "") };
 };
 
 /** Where a page that names no place itself begins, by the order of the ladder. */

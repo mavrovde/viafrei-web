@@ -4,7 +4,6 @@
  * made swaps nothing and tells nothing. Without this the 25 km block answering late put itself back over the 5 km one
  * the visitor had chosen.
  */
-import { isPlaceKey } from "../ladder.js";
 import { askBody, isCards, nameIn, outsideIn } from "./answer.js";
 import { keptNow } from "./memory.js";
 import { isMainInUse, restoreMain, setOwn, swapMain } from "./motorway.js";
@@ -34,19 +33,16 @@ export const nowGermany = (i: Island): void => {
   setPill(i, null, "none");
   say(i, i.words_.germany);
 };
-/** The cards (`own`: of the visitor's own position, asked at radius `radius`) in the page's place, the pill with them. */
-const putCards = (i: Island, res: Response, html: string, at: string, how: string, own: boolean, radius: number): void => {
+/** The cards (`own`: of the visitor's own position) in the page's place, the pill with them. */
+const putCards = (i: Island, res: Response, html: string, at: string, how: string, own: boolean): void => {
   i.slot_.innerHTML = html;
-  if (i.road_) {
-    // #890 (2.3.8): the page's main block, rendered by the server for the radius's stretch, rides in an inert
-    // <template> after the block, so the stretch never enters the address (G5.3) and nothing is filtered here (M7)
-    const next = i.slot_.querySelector("template#mw-main-next");
-    if (next !== null && own) swapMain(i, next.innerHTML);
-    // #901 review 2: also a radius that holds no junction shows the whole road's main block again
-    else if (!own || i.slot_.querySelector("[data-mw-whole]") !== null) restoreMain(i);
-    next?.remove();
-    i.askedR_ = radius;
-  }
+  // #890 (2.3.8): a motorway page's main block, rendered by the server for the radius's stretch, rides in an inert
+  // <template> after the block, so the stretch never enters the address (G5.3) and nothing is filtered here (M7)
+  const next = i.slot_.querySelector("template#mw-main-next");
+  if (next !== null && own) swapMain(i, next.innerHTML);
+  // #901 review 2: also a radius that holds no junction shows the whole road's main block again
+  else if (!own || i.slot_.querySelector("[data-mw-whole]") !== null) restoreMain(i);
+  next?.remove();
   // whatever was held is replaced: shown before the filler is woken for the new cards
   reveal(i);
   tell(i, "vf:fill");
@@ -69,7 +65,6 @@ const putCards = (i: Island, res: Response, html: string, at: string, how: strin
  * for it (nothing is swapped under the visitor's focus); `again`: the same place at another radius.
  */
 export const load = async (i: Island, at: string, how: string, auto = false, again = false): Promise<Shown> => {
-  if (!isPlaceKey(at)) return false;
   const mine = ++i.ask_;
   const superseded = (): boolean => mine !== i.ask_;
   // #1112: the cards on screen stay while the next ones load, marked as updating; never blanked
@@ -87,7 +82,7 @@ export const load = async (i: Island, at: string, how: string, auto = false, aga
     // #1224: a server that did not answer is asked again (`lib/fragment-retry.ts`) while the slot keeps its loading
     // state; only once the waits are spent is it said as failed. A newer ask stops the asking.
     const res = (await i.retry_(i.w_, () => post(i, i.road_ ? "/fragment/motorway-around" : "/fragment/place", body), (_answer, unanswered) => !superseded() && unanswered, i.waits_, false)) as Response | null;
-    if (superseded() || res?.status !== 200) return failed();
+    if (res?.status !== 200) return failed();
     const html = await res.text();
     if (superseded()) return null;
     if (!isCards(html)) return done(i, false);
@@ -102,31 +97,35 @@ export const load = async (i: Island, at: string, how: string, auto = false, aga
     }
     i.slug_ = res.headers.get("place-slug");
     // nothing is swapped under the visitor's focus by an ask they did not make; the next radius change swaps both
-    if (!(i.road_ && auto && isMainInUse(i))) putCards(i, res, html, at, how, own, radius);
+    if (!(auto && isMainInUse(i))) putCards(i, res, html, at, how, own);
     return done(i, true);
   } catch {
     return failed();
   }
 };
 
-/** The visitor's own position shown without a load: the block on screen is the radius's only if it was asked at that radius. */
-export const ownShown = (i: Island): void => {
+/** The cards of `at` on screen are the visitor's own position's: on a motorway page the server's block has the default radius, so another one is asked for. */
+export const ownShown = (i: Island, at: string): void => {
   setOwn(i, true);
-  if (i.road_ && i.shown_ !== null && i.road_.r !== i.askedR_) void load(i, i.shown_, i.source_, true, true);
+  if (i.road_ && i.road_.r !== i.cfg_.rd) void load(i, at, i.source_, true);
 };
+/** The visitor's own position, while its cards are shown: the only place with a radius. */
+const ownAt = (i: Island): string | null => (i.own_ ? i.shown_ : null);
 /** #890: the page's radius control changed the radius: the same place again, at the new one. */
 export const setRadius = (i: Island, asked: unknown): void => {
   const r = Number(asked);
   if (!i.road_ || !(r >= i.cfg_.rMin && r <= i.cfg_.rMax)) return;
   i.road_.r = r;
-  if (i.shown_ !== null && i.own_) void load(i, i.shown_, i.source_, false, true);
+  const at = ownAt(i);
+  if (at !== null) void load(i, at, i.source_, false, true);
 };
 /** Which rung won, told once: to the consent script, which sends it only after consent and never with a place. */
 export const settle = (i: Island): void => {
   if (i.settled_) return;
   i.settled_ = true;
   // #890 (2.3.8): the server's block came with the first HTML, its radius's main block did not: asked once now
-  if (i.road_?.follow === true && !i.swapped_ && i.shown_ !== null && i.own_) void load(i, i.shown_, i.source_, true, true);
+  const at = ownAt(i);
+  if (i.road_?.follow === true && !i.swapped_ && at !== null) void load(i, at, i.source_, true);
   // #890 (G5): a motorway page is measured, so it never says how its position was found
   if (i.road_) return;
   i.d_.documentElement.setAttribute("data-vf-location", i.source_);
