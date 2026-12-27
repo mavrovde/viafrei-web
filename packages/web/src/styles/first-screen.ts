@@ -63,6 +63,8 @@ export const STATE_CARD_MODULES: Readonly<Record<string, string>> =
 const FLAG_SPRITE_MARKUP = `<svg class="flag-sprite">`;
 /** The home's "stations now" block (`features/station/top.ts`): its frame, in the first screen of the home and of a Land. */
 const STATION_TOP_MARKUP = `<section class="station-top">`;
+/** A page's section below its head (the home's "Deutschland jetzt" band stands in a phone's first screen). */
+const BLOCK_MARKUP = `<section class="block">`;
 /**
  * A departure row as a station's first block lifts it (its countdown, its clock, its line badge), written by the
  * functions that write it: the markup, not `departures-table.ts`, whose other cards' class names would pull their rules in.
@@ -146,13 +148,13 @@ const SHELL_FIRST_SCREEN_SOURCES = [baseAstro, headerAstro, languageListAstro, p
  * rules: the head is part of the document a phone must load before its first paint.
  */
 const FIRST_SCREEN_SOURCES_OF = {
-  home: [...SHELL_FIRST_SCREEN_SOURCES, heroAstro, homeAstro, STATION_TOP_MARKUP],
+  home: [...SHELL_FIRST_SCREEN_SOURCES, heroAstro, homeAstro, STATION_TOP_MARKUP, BLOCK_MARKUP],
   news: [...SHELL_FIRST_SCREEN_SOURCES, newsAstro, newsTrafficAstro],
   state: [...SHELL_FIRST_SCREEN_SOURCES, stateAstro, lateFirstAstro, stateCardsAstro, ...Object.values(STATE_CARD_MODULES), STATION_TOP_MARKUP],
   road: [...SHELL_FIRST_SCREEN_SOURCES, roadAstro, nextStepAstro, roadFirstTs],
   // the place page's late block (`PlaceLate.astro`) carries the "Weiter" row and the place cards' motorway rows
   // and its first block's top items can name a motorway by its shield (`lib/place-head.ts`)
-  place: [...SHELL_FIRST_SCREEN_SOURCES, placeAstro, lateFirstAstro, nextStepAstro, motorwayFirstTs, placeFirstTs],
+  place: [...SHELL_FIRST_SCREEN_SOURCES, placeAstro, lateFirstAstro, nextStepAstro, motorwayFirstTs, placeFirstTs, BLOCK_MARKUP],
   motorway: [...SHELL_FIRST_SCREEN_SOURCES, motorwayAstro, motorwayBodyAstro, nextStepAstro, motorwayFirstTs],
   /**
    * A station page's first screen: its own cards paint before the whole sheet (it follows them, `StationPage.astro`):

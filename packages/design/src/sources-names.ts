@@ -169,9 +169,8 @@ export function foldSummaryHtml(lang: PageHeadLang, labelHtml: string, foldedHtm
 
 /**
  * FS8: the licence classes data-steward ruling FS-2026-11-06 read and allowed to fold WITH their data, as the register
- * writes them. A class not on this list may not fold until the steward adds it; its credit lines are named in
- * {@link FOLD_UNRULED_CREDITS} so a fold can keep them in view, and `packages/web/test/licence-classes.test.ts` refuses a
- * source of the recorded list whose class is neither ruled nor matched there.
+ * writes them. A class not on this list may not fold until the steward adds it: `packages/web/test/licence-classes.test.ts` refuses a
+ * source of the recorded list whose class is not ruled here.
  */
 export const FOLD_RULED_LICENCES: readonly string[] = [
   "CC BY 4.0",
@@ -199,20 +198,3 @@ export const FOLD_RULED_LICENCES: readonly string[] = [
   "ViaFrei editorial content (informational, not legal advice)",
   "ViaFrei service metadata (no provider data)",
 ];
-
-/**
- * FS8: the credit lines of register classes the ruling did not read. Such a line never folds: a fold that holds one keeps
- * it in view beside the fold. Empty since FS12 (2026-11-06) ruled the two it held (the Autobahn GmbH's, the Chargepool
- * AFIR offer's "lizenzfrei"). A new class is either added to {@link FOLD_RULED_LICENCES} by the steward or named here.
- */
-export const FOLD_UNRULED_CREDITS: readonly RegExp[] = [];
-
-/** Whether a credit line belongs to a class the ruling did not read (FS8): it stays in view. */
-export function unruledCredit(block: string): boolean {
-  return unruledText(textOf(block));
-}
-
-/** {@link unruledCredit} for a register line's plain text (a `CreditItem`'s `c.text`). */
-export function unruledText(text: string): boolean {
-  return FOLD_UNRULED_CREDITS.some((re) => re.test(text));
-}

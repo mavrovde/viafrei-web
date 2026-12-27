@@ -4,7 +4,7 @@
  */
 import { packed } from "../../lib/card-pack.js";
 import { hasRows } from "../../lib/card-rows.js";
-import { esc, foldSummaryHtml, liftCredits, PAGE_HEAD_COPY, unruledCredit } from "@viafrei/design";
+import { esc, foldSummaryHtml, liftCredits, PAGE_HEAD_COPY } from "@viafrei/design";
 import type { ApiCache } from "../../api/cache.js";
 import { withDeadline } from "../../lib/fill.js";
 import { logLine } from "../../lib/log.js";
@@ -62,7 +62,7 @@ function foldCard(lang: Lang, card: PlaceCard, html: string, outside: boolean): 
     notices.push(n);
     return "";
   });
-  const { rest, lifted } = liftCredits(body, (b) => unruledCredit(b) || (outside && mustShow(b)));
+  const { rest, lifted } = liftCredits(body, (b) => outside && mustShow(b));
   const label = esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: card.title(lang) }));
   const foot = lifted === "" ? "" : `<footer class="pcard__foot">${lifted}</footer>`;
   return `${top}${notices.join("")}<details class="fold pcard__fold"><summary class="fold__summary">${foldSummaryHtml(lang, label, body)}</summary>${rest}</details>${foot}</article>`;

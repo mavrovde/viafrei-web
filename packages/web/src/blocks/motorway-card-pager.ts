@@ -190,10 +190,10 @@ export function pageCard(card: string, p: CardPaging, size: number = MOTORWAY_CA
     const page = phonePage(p.lang, rows, false);
     return page.fold === "" ? card : `${card.slice(0, list.start)}<ul class="${list.cls}" id="${id}">${page.rows}</ul>${page.fold}${card.slice(list.end)}`;
   }
-  const parts = at < 0 ? [markedRows(rows, to)] : [markedRows(rows.slice(0, from), 0, 0), { rows: rows.slice(from, to).join(""), hidden: "", lifted: "" }, markedRows(rows.slice(to), 0, 0)];
-  const all = (k: "rows" | "hidden" | "lifted"): string => parts.map((x) => x[k]).join("");
+  const parts = at < 0 ? [markedRows(rows, to)] : [markedRows(rows.slice(0, from), 0, 0), { rows: rows.slice(from, to).join(""), hidden: "" }, markedRows(rows.slice(to), 0, 0)];
+  const all = (k: "rows" | "hidden"): string => parts.map((x) => x[k]).join("");
   const fold = shown < total ? foldAfter(p, kind, shown, total, step, to, all("hidden"), at < 0 ? PHONE_ROWS : 0) : rowsFold(p.lang, total, id, to - from, lineHtml(p.lang, label, all("hidden")));
-  return `${card.slice(0, list.start)}<ul class="${list.cls}" id="${id}">${all("rows")}</ul>${fold}${all("lifted")}${card.slice(list.end)}`;
+  return `${card.slice(0, list.start)}<ul class="${list.cls}" id="${id}">${all("rows")}</ul>${fold}${card.slice(list.end)}`;
 }
 
 /** A step of the fold: rows `from`..`from + size - 1` of the list, then the next fold or the end line ("" past the end). */

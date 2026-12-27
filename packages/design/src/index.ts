@@ -35,6 +35,6 @@ export { CONNECT_SOURCES, CONNECT_SOURCE_ATTR, PLUG_ICON, connectNote, isConnect
 export { endpointChip, splitEndpoint, type EndpointChip, type EndpointChipWords } from "./endpoint-chip.js";
 export { ALL_NONE_HOOKS, allNone, type AllNoneHook, type AllNoneOption } from "./all-none.js";
 export { foldTile, foldWhole, liftCredits, type LiftedCredits } from "./fold.js";
-export { ALWAYS_SHOWN, alwaysShownText, creditNames, FOLD_RULED_LICENCES, FOLD_UNRULED_CREDITS, foldSourcesFromTexts, foldSourcesHtml, foldSummaryHtml, pageLinesHtml, pageSourcesHtml, shortSource, sourcesOfHtml, sourcesOfTexts, textOf, unruledCredit, unruledText, type PageSource } from "./sources-names.js";
+export { ALWAYS_SHOWN, alwaysShownText, creditNames, FOLD_RULED_LICENCES, foldSourcesFromTexts, foldSourcesHtml, foldSummaryHtml, pageLinesHtml, pageSourcesHtml, shortSource, sourcesOfHtml, sourcesOfTexts, textOf, type PageSource } from "./sources-names.js";
 export { DESCRIPTION_MAX, DESCRIPTION_MIN, PAGE_DESCRIPTION_COPY, pageDescription, type DescribedKind, type DescribedSubject } from "./page-description.js";
 export { LAND_KEYS, landNameOf, type LandKey } from "./land-names.js";

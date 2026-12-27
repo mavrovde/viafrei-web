@@ -12,7 +12,7 @@
  */
 import type { PageHeadLang } from "./page-head-copy.js";
 import { replaceCreditBlocks } from "./scan.js";
-import { foldSummaryHtml, unruledCredit } from "./sources-names.js";
+import { foldSummaryHtml } from "./sources-names.js";
 
 export type LiftedCredits = { readonly rest: string; readonly lifted: string };
 
@@ -69,12 +69,11 @@ function balanced(html: string): boolean {
 
 /**
  * A fragment folded whole: data and credit lines in one `<details>`, the summary its label and the FS3 line naming every
- * publisher of the fragment. `keep` names the credit lines that may not fold even with their data — always those of a
- * class the ruling did not read (FS8, `unruledCredit`), and the caller's own (FS4: the lines beside data it keeps in
- * view); they are lifted out unchanged, in order, and printed right after the fold.
+ * publisher of the fragment. `keep` names the credit lines that may not fold even with their data (FS4: the lines
+ * beside data the caller keeps in view); they are lifted out unchanged, in order, and printed right after the fold.
  */
 export function foldWhole(lang: PageHeadLang, html: string, labelHtml: string, cls: string, keep: (block: string) => boolean = () => false): string {
-  const { rest, lifted } = liftCredits(html, (b) => unruledCredit(b) || keep(b));
+  const { rest, lifted } = liftCredits(html, keep);
   return `<details class="fold ${cls}"><summary class="fold__summary">${foldSummaryHtml(lang, labelHtml, html)}</summary>${rest}</details>${lifted}`;
 }
 

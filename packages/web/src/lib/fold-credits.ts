@@ -4,21 +4,18 @@
  * the digest's `<p class="credit">` blocks (`@viafrei/design`'s `foldWhole` reads those).
  *
  * - FS5: an example crediting Tankerkönig never folds (#423: a price stands with its credit, in view).
- * - FS8: an example crediting a line of a licence class the ruling did not read (`unruledText`) never folds either — a
- *   `CreditItem` line cannot be lifted out of its answer. None is unruled since FS12 (the Autobahn GmbH's and the
- *   Chargepool AFIR offer's classes are ruled); the check stays for the next new class.
  * - FS3: a fold's summary names every publisher of the examples inside (`foldSourcesFor`).
  */
 import { sourceCredit, type SourceCredit as Credit } from "../site/source-list.js";
-import { alwaysShownText, foldSourcesFromTexts, unruledText } from "@viafrei/design";
+import { alwaysShownText, foldSourcesFromTexts } from "@viafrei/design";
 import { datedCredit } from "../site/attribution-year.js";
 import type { Lang } from "../site/pages.js";
 
 const FUEL = new Set(["tankerkoenig", "tankerkoenig_hist"]);
 
-/** Whether an example credited to these register ids may stand inside a fold (FS5, FS8). */
+/** Whether an example credited to these register ids may stand inside a fold (FS5). */
 export function mayFold(ids: readonly string[]): boolean {
-  return ids.every((id) => !FUEL.has(id) && !unruledText(sourceCredit(id)?.text ?? ""));
+  return ids.every((id) => !FUEL.has(id));
 }
 
 /** FS3: the summary's "Quellen: …" line for the examples credited to these ids, each publisher once, whole, with the year its line carries (`datedCredit`). */
@@ -35,7 +32,7 @@ export function foldSourcesFor(lang: Lang, ids: readonly string[], now: Date = n
 /** #1179, #1182: how many examples of one list stand before its fold (the connect page's two lists, each domain of the examples page). */
 export const EXAMPLES_OPEN = 3;
 /**
- * The first `n` examples stand open, and so does every later one that may not fold (FS5, FS8), in its place; the rest
+ * The first `n` examples stand open, and so does every later one that may not fold (FS5), in its place; the rest
  * fold, in their order.
  */
 export function splitFold<T>(items: readonly T[], n: number, idsOf: (x: T) => readonly string[]): { readonly open: readonly T[]; readonly folded: readonly T[] } {
@@ -61,10 +58,9 @@ export function splitCredits(credits: readonly Credit[]): { readonly shown: read
 /**
  * The one "must stay whole" rule for a register line in an answer's credit list (data-steward on 2.6.19): a line with a
  * condition of use, or of an `ALWAYS_SHOWN` provider (OpenStreetMap and every ODbL line, Tankerkönig/MTS-K, Toll
- * Collect, every GeoNutzV line, the DWD's, every CC BY 3.0 line), or of a licence class the ruling did not read (FS8,
- * `unruledText`, the check `mayFold` keeps), is printed in full beside its answer: never folded
+ * Collect, every GeoNutzV line, the DWD's, every CC BY 3.0 line), is printed in full beside its answer: never folded
  * (`splitCredits`), never only named as standing above it (`Answer.astro`'s `above`).
  */
 export function staysWhole(c: { readonly condition: unknown; readonly text: string }): boolean {
-  return c.condition !== null || alwaysShownText(c.text) || unruledText(c.text);
+  return c.condition !== null || alwaysShownText(c.text);
 }

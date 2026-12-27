@@ -8,7 +8,6 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FOLD_UNRULED_CREDITS } from "@viafrei/design";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { LONGEST, WHOLE_LISTS } from "../e2e/page-list.js";
 import { snapshotOf, withAddedFields } from "./api-mock.js";
@@ -60,20 +59,6 @@ describe("a list's next pages (`pagedRows`, `pagedBody`)", () => {
     const credit = '<p class="credit" lang="de"><a href="https://example.org/">Daten: Beispielamt</a></p>';
     expect(first(pagedRows("de", li(PAGE_ROWS + 1, credit), "<ul>"), "summary .fold__sources")).not.toBeNull();
   });
-  it("a credit line of an unruled licence never folds, not even with its row: it stands right after the fold (FS8)", () => {
-    const line = '<p class="credit" lang="de">Daten: Planted Unruled</p>';
-    const rows = li(PAGE_ROWS + 1, line);
-    expect(pagedRows("de", rows, "<ul>").endsWith("</details>"), "a ruled line folds with its row").toBe(true);
-    const list = FOLD_UNRULED_CREDITS as RegExp[];
-    list.push(/Planted Unruled/u);
-    try {
-      const html = pagedRows("de", rows, "<ul>");
-      expect(html.endsWith(`</details>${line}`)).toBe(true);
-      expect(all(first(html, "details")!, "p.credit")).toHaveLength(0);
-    } finally {
-      list.pop();
-    }
-  });
   it("in print the later rows and the folded pages are laid out", () => {
     const css = readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8");
     expect(css).toMatch(/@media not print \{ :has\(\+ \.pcard__more--rows/u);
@@ -91,7 +76,7 @@ describe("a list's next pages (`pagedRows`, `pagedBody`)", () => {
 describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
   const phoneRows = (html: string): string[] => all(html, "li.pcard__ph").map((x) => text(x));
   it("not set (0): the desktop's, and not a byte more", () => {
-    expect(phonePage("de", li(4), false, 0)).toEqual({ rows: li(4).join(""), hidden: "", fold: "", lifted: "" });
+    expect(phonePage("de", li(4), false, 0)).toEqual({ rows: li(4).join(""), hidden: "", fold: "" });
     expect(markedRows(li(4), 5, 0).rows).toBe(li(4).join(""));
     expect(pagedRows("de", li(4), "<ul>", 5, undefined, 0)).toBe(`<ul>${li(4).join("")}</ul>`);
   });
@@ -117,19 +102,6 @@ describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
     for (const i of [2, 3]) expect(short).toContain(`Amt ${String(i)}`);
     // and without the setting the rows after the first page alone
     expect(names(pagedRows("de", credited(7), "<ul>", 5, undefined, 0))).not.toContain("Amt 5");
-  });
-  it("a credit line of an unruled licence never folds on a phone either: it stands after the line (FS8)", () => {
-    const list = FOLD_UNRULED_CREDITS as RegExp[];
-    list.push(/Amt 2/u);
-    try {
-      for (const n of [3, 7]) {
-        const html = pagedRows("de", credited(n), "<ul>", 5, undefined, 1);
-        expect(html.endsWith("Daten: Amt 2</a></p>"), String(n)).toBe(true);
-        expect(all(html, "p.credit").filter((x) => text(x) === "Daten: Amt 2")).toHaveLength(1);
-      }
-    } finally {
-      list.pop();
-    }
   });
   it("a row that has a class keeps it", () => {
     expect(markedRows(['<li id="a" class="x">1</li>', '<li class="y">2</li>', "<li>3</li>"], 2, 1).rows).toBe('<li id="a" class="x">1</li><li class="pcard__ph y">2</li><li class="pcard__rest">3</li>');

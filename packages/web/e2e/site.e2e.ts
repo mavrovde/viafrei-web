@@ -29,7 +29,7 @@ import { DEFAULT_LANG, LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
 import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
 import { entryAnchor } from "../src/site/source-anchor.js";
 import { listedSources, refreshSourceList } from "../src/site/source-list.js";
-import { MCP_REGISTRY_AUTH, llmsFullTxt, llmsTxt, robotsTxt, securityTxt, serverCard } from "../src/site/discovery.js";
+import { MCP_REGISTRY_PROOF, llmsFullTxt, llmsTxt, robotsTxt, securityTxt, serverCard } from "../src/site/discovery.js";
 import { NO_JSON_LD, deployedVersion, structuredData } from "../src/site/structured-data.js";
 import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
@@ -144,7 +144,7 @@ describe("the discovery routes (#531)", () => {
       "/llms.txt": { type: "text/plain; charset=utf-8", body: llmsTxt() },
       "/llms-full.txt": { type: "text/plain; charset=utf-8", body: llmsFullTxt() },
       "/.well-known/mcp/server-card.json": { type: "application/json; charset=utf-8", body: `${JSON.stringify(serverCard(), null, 2)}\n` },
-      "/.well-known/mcp-registry-auth": { type: "text/plain; charset=utf-8", body: MCP_REGISTRY_AUTH },
+      "/.well-known/mcp-registry-auth": { type: "text/plain; charset=utf-8", body: MCP_REGISTRY_PROOF },
       "/.well-known/mcp.json": { type: "application/json; charset=utf-8", body: `${JSON.stringify(serverCard(), null, 2)}\n` },
       "/.well-known/security.txt": { type: "text/plain; charset=utf-8", body: securityTxt() },
       "/robots.txt": { type: "text/plain; charset=utf-8", body: robotsTxt() },

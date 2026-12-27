@@ -3,7 +3,7 @@
  * until the steward has read the class. The list is the API's own, as recorded; a new recording with a new class is red.
  */
 import { readFileSync } from "node:fs";
-import { FOLD_RULED_LICENCES, FOLD_UNRULED_CREDITS, alwaysShownText } from "@viafrei/design";
+import { FOLD_RULED_LICENCES, alwaysShownText } from "@viafrei/design";
 import { describe, expect, it } from "vitest";
 
 type Source = { readonly family: string; readonly licence: string; readonly attribution: string | null };
@@ -18,12 +18,12 @@ const SPELLINGS: Readonly<Record<string, string>> = {
   "Keine Lizenz gesetzt (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)": "AFIR Art. 20, keine Lizenz angegeben",
 };
 
-/** The sources of no known class: neither ruled, nor always shown, nor named as unruled. */
+/** The sources of no known class: neither ruled nor always shown. */
 const unknownClasses = (sources: readonly Source[]): string[] => [
   ...new Set(
     sources
       .filter((s) => !FOLD_RULED_LICENCES.includes(SPELLINGS[s.licence] ?? s.licence))
-      .filter((s) => !alwaysShownText(s.attribution ?? "") && !FOLD_UNRULED_CREDITS.some((re) => re.test(s.attribution ?? "")))
+      .filter((s) => !alwaysShownText(s.attribution ?? ""))
       .map((s) => s.licence),
   ),
 ];
@@ -34,7 +34,7 @@ describe("the licence classes of the sources", () => {
   });
   it("every source of the recorded list is of a ruled class, or its lines are always shown", () => {
     expect(SOURCES.length).toBeGreaterThan(300);
-    expect(unknownClasses(SOURCES), "a new class: ask the data steward, then add it to FOLD_RULED_LICENCES or FOLD_UNRULED_CREDITS").toEqual([]);
+    expect(unknownClasses(SOURCES), "a new class: ask the data steward, then add it to FOLD_RULED_LICENCES").toEqual([]);
   });
   it("every spelling names a ruled class", () => {
     for (const ruled of Object.values(SPELLINGS)) expect(FOLD_RULED_LICENCES).toContain(ruled);

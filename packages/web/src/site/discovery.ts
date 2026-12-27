@@ -398,12 +398,12 @@ export const llmsFullTxt = (): string => llmsBody(true);
 export const serverCard = (): typeof catalogue.serverCard => catalogue.serverCard;
 
 /**
- * The official MCP Registry's HTTP domain authentication for viafrei.de
- * (#531): the registry fetches this file and checks a publish request's
- * signature against the ed25519 PUBLIC key in it. Public by design — the
- * private half is the owner's, on no host and in no repository.
+ * The line the official MCP Registry reads on viafrei.de to know who may publish under that name (#531): the ed25519
+ * PUBLIC key it checks a publish request's signature against. Nothing here is secret: the private half is on no host
+ * and in no repository. The key stands apart from the line, under the name of what it is.
  */
-export const MCP_REGISTRY_AUTH = "v=MCPv1; k=ed25519; p=jUqCmjmgZc7SVATg6yb5ainOGw/LGb1XZOsgf88rl/w=";
+const REGISTRY_PUBLIC_KEY = "jUqCmjmgZc7SVATg6yb5ainOGw/LGb1XZOsgf88rl/w=";
+export const MCP_REGISTRY_PROOF = `v=MCPv1; k=ed25519; p=${REGISTRY_PUBLIC_KEY}`;
 
 /**
  * The server card's two `/.well-known/` paths (#734). Both hosts answer both,
