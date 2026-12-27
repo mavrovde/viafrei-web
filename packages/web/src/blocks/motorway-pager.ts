@@ -15,7 +15,7 @@ import { SETTINGS } from "../lib/settings.js";
 import { budgetLeft } from "../lib/page-budget.js";
 import type { Lang } from "../site/pages.js";
 import { blockReadOf, type BlockRead } from "./common.js";
-import { isObj } from "../shared/json.js";
+import { count, isObj } from "../shared/json.js";
 
 /** The most pages of the conditions a `?<card>=N` address reads (`WEB_MOTORWAY_PAGER_PAGES_MAX`). */
 export const MOTORWAY_PAGER_PAGES_MAX = SETTINGS.motorwayPagerPagesMax;
@@ -51,14 +51,14 @@ function nextCursorOf(envelope: unknown): string | null {
   return typeof c === "string" && /^[0-9]{1,4}$/u.test(c) ? c : null;
 }
 
-/** How many situations the filters keep before limit and cursor (`data.counts`, summed over the families), or null without counts. */
-function keptOf(data: Record<string, unknown>): number | null {
+/** How many situations the filters keep before limit and cursor (`data.counts`, summed over the families); 0 without counts, or with one that is none: nothing is known then. */
+function keptOf(data: Record<string, unknown>): number {
   const counts = data["counts"];
-  if (!Array.isArray(counts) || counts.length === 0) return null;
+  if (!Array.isArray(counts)) return 0;
   let n = 0;
   for (const c of counts as readonly unknown[]) {
-    const k = isObj(c) ? c["situations"] : null;
-    if (typeof k !== "number" || !Number.isInteger(k) || k < 0) return null;
+    const k = count(isObj(c) ? c["situations"] : null);
+    if (k === null) return 0;
     n += k;
   }
   return n;
@@ -71,11 +71,11 @@ function keptOf(data: Record<string, unknown>): number | null {
  * answer no counts, or the first cursor is not the offset past a full first page; a guess the chain does not confirm is
  * never used (`readConditionsPages`).
  */
-function cursorsAhead(first: string, limit: unknown, kept: number | null, pages: number): readonly string[] {
-  const step = typeof limit === "number" ? limit : typeof limit === "string" && /^[0-9]{1,3}$/u.test(limit) ? Number(limit) : NaN;
+function cursorsAhead(first: string | null, limit: unknown, kept: number, pages: number): readonly string[] {
+  const step = Number(limit);
   const at = Number(first);
   // the first page full at the asked limit names the cursor `limit` when the cursor is the offset; any other first cursor: no guess
-  if (kept === null || !Number.isInteger(step) || step <= 0 || at !== step) return [];
+  if (step <= 0 || at !== step) return [];
   const out: string[] = [];
   for (let c = at; c < kept && out.length < pages - 1; c += step) out.push(String(c));
   return out;
@@ -113,13 +113,13 @@ export async function readConditionsPages(cache: ApiCache, lang: Lang, query: Ap
   if (first === null) return null;
   let cursor = answer.state === "fresh" || answer.state === "stale" ? nextCursorOf(answer.envelope) : null;
   if (pages <= 1 || !isObj(first.data)) return { ...first, more: cursor !== null };
-  const optsOf = (left: number) => ({ apiLang, ...waitOf(left), ...(Number.isFinite(left) ? { timeoutMs: Math.min(o.timeoutMs ?? left, left) } : o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
+  const optsOf = (left: number) => ({ apiLang, ...waitOf(left), ...(Number.isFinite(left) ? { timeoutMs: Math.min(o.timeoutMs ?? left, left) } : {}) });
   const situations: unknown[] = Array.isArray(first.data["situations"]) ? [...(first.data["situations"] as readonly unknown[])] : [];
   // a row's identity: its id, or the row itself when it names none (never merged with another)
   const idOf = (x: unknown): unknown => (isObj(x) && typeof x["id"] === "string" ? x["id"] : x);
   const seen = new Set<unknown>(situations.map(idOf));
   // the later pages asked ahead, `concurrency` in flight; a read of a cursor the chain names is taken from here
-  const ahead = cursor === null || concurrency <= 1 ? [] : cursorsAhead(cursor, query.limit, keptOf(first.data), pages);
+  const ahead = concurrency <= 1 ? [] : cursorsAhead(cursor, query.limit, keptOf(first.data), pages);
   const asked = new Map<string, { readonly p: Promise<CachedAnswer<unknown> | null>; readonly stop: AbortController }>();
   const taken = new Set<string>();
   let next = 0;
@@ -140,15 +140,15 @@ export async function readConditionsPages(cache: ApiCache, lang: Lang, query: Ap
       // the deadline spent: the rows read stand, the next page is not asked
       if (budgetLeft(deadline) <= LIMITER_MIN_START_MS) break;
       const early = asked.get(cursor);
-      if (early !== undefined) taken.add(cursor);
+      taken.add(cursor);
       // a guess that failed (an error answer, or a read given up) is only a guess lost: the chain reads that cursor itself
       const guessed = early === undefined ? null : await early.p;
       const held = guessed !== null && (guessed.state === "fresh" || guessed.state === "stale") ? guessed : null;
       const r = held ?? (await cache.get<unknown>(CONDITIONS, { ...query, cursor }, optsOf(budgetLeft(deadline))));
       // the next guesses go out as soon as the chain took one, so `concurrency` stay in flight
-      if (early !== undefined) askAhead(ahead.indexOf(cursor) + 1 + concurrency);
+      askAhead(ahead.indexOf(cursor) + 1 + concurrency);
       if (r.state !== "fresh" && r.state !== "stale") break;
-      const d = isObj(r.envelope) ? r.envelope["data"] : null;
+      const d = r.envelope.data;
       // a page that adds no row ends the chain (a cursor the API repeats, or a page past the rows)
       const fresh = isObj(d) && Array.isArray(d["situations"]) ? (d["situations"] as readonly unknown[]).filter((x) => !seen.has(idOf(x))) : [];
       if (fresh.length === 0) break;
