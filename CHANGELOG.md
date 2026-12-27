@@ -2,6 +2,19 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.30.3](https://github.com/mavrovde/viafrei-web/compare/v0.30.2...v0.30.3) (2026-12-27)
+
+
+### Fixed
+
+* **web:** an old address of a stop is gone also at a station without its own board ([#363](https://github.com/mavrovde/viafrei-web/issues/363)) ([eabc708](https://github.com/mavrovde/viafrei-web/commit/eabc708233fa551d6d3f126a7267f6c0ed446f3d)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+* **web:** the newest choice of a place wins, and "forget place" is final ([#362](https://github.com/mavrovde/viafrei-web/issues/362)) ([9de8170](https://github.com/mavrovde/viafrei-web/commit/9de81700588adc6368c70cd3405ffcbd0048579c)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+
+
+### Changed
+
+* **web:** unused code is gone, what stood twice is written once ([#359](https://github.com/mavrovde/viafrei-web/issues/359)) ([78abfb1](https://github.com/mavrovde/viafrei-web/commit/78abfb140ff19572f7ed8bd202ab09ab80765495)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+
 ## [0.30.2](https://github.com/mavrovde/viafrei-web/compare/v0.30.1...v0.30.2) (2026-12-27)
 
 
