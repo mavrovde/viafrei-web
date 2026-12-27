@@ -6,8 +6,7 @@
  * its error state with its sentence, never left blank.
  */
 import { describe, expect, it } from "vitest";
-import { fillScript, PANEL_DEADLINE_MS, placeFill, TILE_SHOW_BY_MS, tilePlaceholder, withDeadline } from "../src/lib/fill.js";
-import { errorTile } from "../src/lib/tiles.js";
+import { fillScript, PANEL_DEADLINE_MS, placeFill, withDeadline } from "../src/lib/fill.js";
 import { FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_RETRY_MS } from "../src/lib/fuel-refresh.js";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 
@@ -15,17 +14,7 @@ import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 // The server half
 // ---------------------------------------------------------------------------
 
-
 describe("the first render", () => {
-
-  it("no layout jump: the placeholder is the error tile's box — the same elements, classes and order, only the state and the words differ", () => {
-    const shape = (h: string): string => h.replace(/>[^<]*</g, "><").replace(/ (aria-busy|data-vf-[a-z]+)="[^"]*"/g, "").replace(/is-(loading|error)/, "is-X");
-    expect(shape(tilePlaceholder("fuel", "Tanken", "de", "/fragment/tile?id=fuel&lang=de"))).toBe(shape(errorTile("fuel", "de")));
-  });
-
-
-
-
   it("the deadline is half a second, and withDeadline gives the fallback, never a rejection", async () => {
     expect(PANEL_DEADLINE_MS).toBe(500);
     expect(await withDeadline(new Promise(() => undefined), 10, "late")).toBe("late");
@@ -129,10 +118,10 @@ const run = async (w: unknown): Promise<void> => {
   for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
 };
 
-const tilePanel = (id: string): Node =>
-  node({ "data-vf-fill": `/fragment/tile?id=${id}&lang=de`, "data-vf-shape": "tile", "data-vf-id": `tile-${id}`, "aria-busy": "true" }, ["tile", "is-loading"], [
+const cardsPanel = (id: string): Node =>
+  node({ "data-vf-fill": `/fragment/place?id=${id}&lang=de`, "data-vf-shape": "place", "data-vf-id": "place-cards", "aria-busy": "true" }, ["place-fill", "is-loading"], [
     node({ "data-vf-failtext": "gerade nicht lesbar" }, ["age__state"], [], "wird geladen …"),
-    node({ "data-vf-failtext": "Diese Quelle antwortet gerade nicht." }, ["tile__note"], [], "Diese Zahl kommt gleich."),
+    node({ "data-vf-failtext": "Diese Quelle antwortet gerade nicht." }, ["place-fill__note"], [], "Diese Zahl kommt gleich."),
   ]);
 
 describe("the filler, as shipped (src/lib/fill.ts → the page's inline script)", () => {
@@ -149,35 +138,27 @@ describe("the filler, as shipped (src/lib/fill.ts → the page's inline script)"
     expect(s).not.toMatch(/(?:MIN_DELAY_MS|MAX_DELAY_MS|RETRY_MS)\s*=\s*\d/u);
   });
 
-  it("fills a slow tile from this origin and fades it in", async () => {
-    const p = tilePanel("fuel");
-    const pg = page([p], { "/fragment/tile?id=fuel&lang=de": { status: 200, body: '<section class="tile is-ok" id="tile-fuel"><p>1,799</p></section>' } });
+  it("fills slow cards from this origin and fades it in", async () => {
+    const p = cardsPanel("fuel");
+    const pg = page([p], { "/fragment/place?id=fuel&lang=de": { status: 200, body: '<section class="place" id="place-cards"><p>1,799</p></section>' } });
     await run(pg.win);
-    expect(pg.fetched).toEqual([{ url: "/fragment/tile?id=fuel&lang=de", init: { headers: { accept: "text/html" }, credentials: "omit" } }]);
-    expect(p.outer).toBe('<section class="tile is-ok" id="tile-fuel"><p>1,799</p></section>');
-    expect(pg.arrived["tile-fuel"]?.classes.has("is-new")).toBe(true);
-  });
-
-  it("#717 C-4: fills the fuel tile whose root carries the Clarity stop marker (the digest's real shape)", async () => {
-    const p = tilePanel("fuel");
-    const body = '<section class="tile is-ok vf-noclarity" id="tile-fuel"><p>1,799</p></section>';
-    const pg = page([p], { "/fragment/tile?id=fuel&lang=de": { status: 200, body } });
-    await run(pg.win);
-    expect(p.outer).toBe(body);
+    expect(pg.fetched).toEqual([{ url: "/fragment/place?id=fuel&lang=de", init: { headers: { accept: "text/html" }, credentials: "omit" } }]);
+    expect(p.outer).toBe('<section class="place" id="place-cards"><p>1,799</p></section>');
+    expect(pg.arrived["place-cards"]?.classes.has("is-new")).toBe(true);
   });
 
   it("respects reduced motion: swapped, not faded", async () => {
-    const p = tilePanel("fuel");
-    const pg = page([p], { "/fragment/tile?id=fuel&lang=de": { status: 200, body: '<section class="tile is-ok" id="tile-fuel"></section>' } }, true);
+    const p = cardsPanel("fuel");
+    const pg = page([p], { "/fragment/place?id=fuel&lang=de": { status: 200, body: '<section class="place" id="place-cards"></section>' } }, true);
     await run(pg.win);
     expect(p.outer).not.toBeNull();
-    expect(pg.arrived["tile-fuel"]?.classes.has("is-new")).toBe(false);
+    expect(pg.arrived["place-cards"]?.classes.has("is-new")).toBe(false);
   });
 
   it("a background fetch that fails — a 502, a network error, an answer that is not ours — shows the error state with its sentence, never a blank card", async () => {
-    for (const a of [{ status: 502, body: "" }, "throw", { status: 200, body: "<p>not a tile</p>" }, { status: 200, body: '<section class="tile is-ok"><script>x</script></section>' }] as const) {
-      const p = tilePanel("jams");
-      await run(page([p], { "/fragment/tile?id=jams&lang=de": a }).win);
+    for (const a of [{ status: 502, body: "" }, "throw", { status: 200, body: "<p>not the cards</p>" }, { status: 200, body: '<section class="place" id="place-cards"><script>x</script></section>' }] as const) {
+      const p = cardsPanel("jams");
+      await run(page([p], { "/fragment/place?id=jams&lang=de": a }).win);
       expect(p.outer, JSON.stringify(a)).toBeNull();
       expect(p.classes.has("is-error")).toBe(true);
       expect(p.classes.has("is-loading")).toBe(false);
@@ -188,7 +169,7 @@ describe("the filler, as shipped (src/lib/fill.ts → the page's inline script)"
 
   it("never fetches outside this origin's fragment routes", async () => {
     for (const path of ["https://evil.example/x", "//evil.example/x", "/api/x", "/fragment/../x"]) {
-      const p = node({ "data-vf-fill": path, "data-vf-shape": "tile" }, ["is-loading"]);
+      const p = node({ "data-vf-fill": path, "data-vf-shape": "place" }, ["is-loading"]);
       const pg = page([p], {});
       await run(pg.win);
       expect(pg.fetched, path).toEqual([]);
@@ -239,8 +220,8 @@ describe("the filler, as shipped (src/lib/fill.ts → the page's inline script)"
   });
 
   it("a placeholder another rung replaced meanwhile is not filled over the person's choice", async () => {
-    const p = tilePanel("fuel");
-    const pg = page([p], { "/fragment/tile?id=fuel&lang=de": { status: 200, body: '<section class="tile is-ok" id="tile-fuel"></section>', delayMs: 250 } });
+    const p = cardsPanel("fuel");
+    const pg = page([p], { "/fragment/place?id=fuel&lang=de": { status: 200, body: '<section class="place" id="place-cards"></section>', delayMs: 250 } });
     await run(pg.win);
     // (the fetch is still running — 250 ms leaves room for a loaded full-suite run, which
     // took longer than the old 20 ms to get here) — the island swaps the slot: the placeholder is detached
@@ -250,14 +231,14 @@ describe("the filler, as shipped (src/lib/fill.ts → the page's inline script)"
   });
 
   it("the island's `vf:fill` wakes it again for cards it put in the slot, and nothing is fetched twice", async () => {
-    const first = tilePanel("fuel");
+    const first = cardsPanel("fuel");
     const panels = [first];
-    const pg = page(panels, { "/fragment/tile?id=fuel&lang=de": { status: 200, body: '<section class="tile is-ok" id="tile-fuel"></section>' }, "/fragment/place": { status: 200, body: '<section class="place" id="place-cards"></section>' } });
+    const pg = page(panels, { "/fragment/place?id=fuel&lang=de": { status: 200, body: '<section class="place" id="place-cards"></section>' }, "/fragment/place": { status: 200, body: '<section class="place" id="place-cards"></section>' } });
     await run(pg.win);
     panels.push(node({ "data-vf-fill": "/fragment/place", "data-vf-body": "{}", "data-vf-shape": "place", "data-vf-id": "place-cards" }));
     for (const l of pg.listeners["vf:fill"] ?? []) l();
     for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
-    expect(pg.fetched.map((f) => f.url)).toEqual(["/fragment/tile?id=fuel&lang=de", "/fragment/place"]);
+    expect(pg.fetched.map((f) => f.url)).toEqual(["/fragment/place?id=fuel&lang=de", "/fragment/place"]);
   });
 
   it("the place placeholder (cards not arrived) says it is loading, and fails to the place's own sentence", () => {
@@ -320,14 +301,6 @@ describe("#1224: the filler asks a part the digest did not answer again, the pla
     expect(next.classes.has("is-error")).toBe(false);
   });
 
-  it("#1239: a place placeholder is NOT said as failed at the tile's show-by mark — it keeps loading through its asks", async () => {
-    const el = placeholder();
-    const pg = page([el], { "/fragment/place": [{ status: 503, body: "" }, { status: 200, body: cards }] });
-    await run(pg.win);
-    expect(pg.timers).not.toContain(TILE_SHOW_BY_MS);
-    expect(el.outer).toBe(cards);
-  });
-
   it("a 404 (no such place) is final: asked once, no wait, the error state", async () => {
     const el = placeholder();
     const pg = page([el], { "/fragment/place": { status: 404, body: "" } });
@@ -335,116 +308,5 @@ describe("#1224: the filler asks a part the digest did not answer again, the pla
     expect(pg.fetched).toHaveLength(1);
     expect(pg.timers).toEqual([]);
     expect(el.classes.has("is-error")).toBe(true);
-  });
-});
-
-describe("#1239: a tile the digest does not answer stops making the visitor wait at TILE_SHOW_BY_MS, and is asked on behind it", () => {
-  /** A window with a clock the test moves, and fetches the test answers one by one. */
-  function clocked(panel: Node) {
-    let now = 0;
-    const timers: { at: number; f: () => void }[] = [];
-    const pending: ((a: { status: number; body: string }) => void)[] = [];
-    const win = {
-      document: {
-        querySelectorAll: (sel: string) => (sel === "[data-vf-fill]" && panel.isConnected ? [panel] : []),
-        getElementById: () => node({}),
-        addEventListener: () => undefined,
-        dispatchEvent: () => undefined,
-      },
-      matchMedia: () => ({ matches: true }),
-      setTimeout: (f: () => void, ms: number) => {
-        const t = { at: now + ms, f };
-        timers.push(t);
-        return t;
-      },
-      clearTimeout: (t: unknown) => {
-        const i = timers.indexOf(t as (typeof timers)[number]);
-        if (i >= 0) timers.splice(i, 1);
-      },
-      CustomEvent: class {
-        constructor(public type: string) {}
-      },
-      fetch: () =>
-        new Promise((r) => {
-          pending.push((a) => r({ status: a.status, headers: { get: () => null }, text: () => Promise.resolve(a.body) }));
-        }),
-    };
-    const settle = async (): Promise<void> => {
-      for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
-    };
-    const advance = async (ms: number): Promise<void> => {
-      now += ms;
-      for (;;) {
-        const due = timers.filter((t) => t.at <= now).sort((a, b) => a.at - b.at)[0];
-        if (due === undefined) break;
-        timers.splice(timers.indexOf(due), 1);
-        due.f();
-        await settle();
-      }
-    };
-    const answer = async (a: { status: number; body: string }): Promise<void> => {
-      pending.shift()?.(a);
-      await settle();
-    };
-    return { win, advance, answer, asks: () => pending.length, timers: () => timers.length };
-  }
-
-  it("is inside the owner's two-second ceiling, and shipped in the page's script", () => {
-    expect(TILE_SHOW_BY_MS).toBeLessThanOrEqual(2_000);
-    expect(fillScript()).toContain(`, ${String(TILE_SHOW_BY_MS)}, {"minMs":`);
-  });
-
-  it("a hanging ask: still loading just before the mark, the error state with its sentence AT the mark, the ask still out", async () => {
-    const p = tilePanel("lifts");
-    const c = clocked(p);
-    await run(c.win);
-    expect(c.asks()).toBe(1);
-    await c.advance(TILE_SHOW_BY_MS - 1);
-    expect(p.classes.has("is-loading")).toBe(true);
-    await c.advance(1);
-    expect(p.classes.has("is-error")).toBe(true);
-    expect(p.classes.has("is-loading")).toBe(false);
-    expect(p.children.map((n) => n.textContent)).toEqual(["gerade nicht lesbar", "Diese Quelle antwortet gerade nicht."]);
-    expect(c.asks()).toBe(1);
-  });
-
-  it("asked on behind the error: a later answer replaces the error tile, without a reload", async () => {
-    const p = tilePanel("lifts");
-    const c = clocked(p);
-    await run(c.win);
-    await c.advance(TILE_SHOW_BY_MS);
-    expect(p.classes.has("is-error")).toBe(true);
-    await c.answer({ status: 502, body: "" }); // the shell's tile deadline
-    await c.advance(RETRY_WAITS_MS[0] ?? 0);
-    expect(c.asks()).toBe(1);
-    await c.answer({ status: 200, body: '<section class="tile is-ok" id="tile-lifts"><p>12</p></section>' });
-    expect(p.outer).toBe('<section class="tile is-ok" id="tile-lifts"><p>12</p></section>');
-  });
-
-  it("a slow but live tile that answers before the mark is filled and never shown as an error", async () => {
-    const p = tilePanel("reports");
-    const c = clocked(p);
-    await run(c.win);
-    await c.advance(1_000);
-    expect(c.timers()).toBe(1); // the show-by mark, pending
-    await c.answer({ status: 200, body: '<section class="tile is-ok" id="tile-reports"><p>3</p></section>' });
-    expect(p.outer).toBe('<section class="tile is-ok" id="tile-reports"><p>3</p></section>');
-    expect(c.timers()).toBe(0); // and cleared by the answer, not left to fire into a filled tile
-    await c.advance(TILE_SHOW_BY_MS);
-    expect(p.classes.has("is-error")).toBe(false);
-  });
-
-  it("every ask spent: the error state stays, and no more asks than 1 + RETRY_WAITS_MS.length", async () => {
-    const p = tilePanel("lifts");
-    const c = clocked(p);
-    await run(c.win);
-    for (const w of [0, ...RETRY_WAITS_MS]) {
-      await c.advance(w);
-      expect(c.asks()).toBe(1);
-      await c.answer({ status: 502, body: "" });
-    }
-    await c.advance(60_000);
-    expect(c.asks()).toBe(0);
-    expect(p.classes.has("is-error")).toBe(true);
   });
 });

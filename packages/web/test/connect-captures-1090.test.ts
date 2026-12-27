@@ -2,7 +2,7 @@
  * #1090 (2.4.8): the connect page's images and each client row's own check record.
  *
  * - Coverage: every client step and every example answer has a real image or a named PENDING capture, never both,
- *   never neither (`site/connect-captures.ts`), so a new client, step or example without one fails here.
+ *   never neither (`test/connect-captures.ts`), so a new client, step or example without one fails here.
  * - The files: every committed image is a WebP of at most 60 KB whose header size is the size the page reserves,
  *   carries NO metadata chunk (EXIF, XMP, ICC profile — the RIFF chunk list is read, not the file name), and is
  *   used; no orphan file ships.
@@ -18,9 +18,10 @@ import { all, first, text } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
 import { clientExtrasHtml, dayOf, shotAnchor, shotCaption, shotFullAnchor, type ShotFile } from "../src/lib/connect-blocks.js";
 import { CLIENT_CHECKS, CONNECT_CLIENT_IDS, DOCS_CHECKED, PENDING_REASONS, SHOT_IDS, SHOT_META, connectClients, isVerified, type ShotId } from "../src/site/connect-clients.js";
-import { PENDING_CAPTURES, captureTargets, capturedTargets, type CaptureTarget } from "../src/site/connect-captures.js";
+import { PENDING_CAPTURES, captureTargets, capturedTargets, type CaptureTarget } from "./connect-captures.js";
 import { phoneBlockHtml, phoneClients } from "../src/site/connect-phone.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { siteCss } from "./site-css.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ASSETS = join(HERE, "..", "src", "assets", "connect");
@@ -218,7 +219,7 @@ describe("#1090: the terminal transcripts and the full-size view", () => {
   });
 
   it("the stylesheet shows the full view only while it is the target", () => {
-    const css = readFileSync(join(HERE, "..", "src", "styles", "site.css"), "utf8");
+    const css = siteCss();
     expect(css).toMatch(/\.cshot__full \{ display: none; \}/u);
     expect(css).toMatch(/\.cshot__full:target \{[^}]*position: fixed;[^}]*display: flex;/u);
   });

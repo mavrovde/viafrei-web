@@ -26,7 +26,7 @@ const SECURITY_TXT_URL = "https://viafrei.de/.well-known/security.txt";
 // from (test/app-reference.ts, #53). This repository's own version is the site's, never the server's.
 const SERVER_VERSION = APP_REFERENCE_RELEASE.replace(/^viafrei-app /u, "");
 import { AI_ASSISTANTS, EDGE_PRIORITY_BOTS } from "../src/site/crawlers.js";
-import { AI_CRAWLERS, CARD_HEADERS, CARD_WELL_KNOWN_PATHS, CORPUS_CRAWLERS, SECURITY_TXT_DAYS, SECURITY_TXT_PATH, TEXT_HEADERS, securityTxt, FRAGMENT_ALLOW, FRAGMENT_DISALLOW, MCP_REGISTRY_AUTH, PACED_CRAWLERS, SEO_CLASS_TOKENS, SEO_CRAWLERS, SEO_CRAWL_DELAY_S, llmsFullTxt, llmsTxt, robotsTxt, serverCard, wholeWords } from "../src/site/discovery.js";
+import { AI_CRAWLERS, CARD_HEADERS, CARD_WELL_KNOWN_PATHS, CORPUS_CRAWLERS, SECURITY_TXT_DAYS, SECURITY_TXT_PATH, TEXT_HEADERS, securityTxt, FRAGMENT_ALLOW, FRAGMENT_DISALLOW, MCP_REGISTRY_PROOF, PACED_CRAWLERS, SEO_CLASS_TOKENS, SEO_CRAWLERS, SEO_CRAWL_DELAY_S, llmsFullTxt, llmsTxt, robotsTxt, serverCard, wholeWords } from "../src/site/discovery.js";
 import { LATE_SCRIPTS_ROUTE, lateScriptsSrc } from "../src/lib/late-scripts.js";
 import { ISLAND_SCRIPT_ROUTE, islandScriptVersion } from "../src/location/island.js";
 import { MOTORWAY_FUEL_PATH } from "../src/lib/motorway-fuel.js";
@@ -371,10 +371,10 @@ describe("/.well-known/security.txt (RFC 9116, #734)", () => {
 
 describe("/.well-known/mcp-registry-auth (#531)", () => {
   it("is exactly the MCP Registry's line with the ed25519 PUBLIC key", () => {
-    expect(MCP_REGISTRY_AUTH).toBe("v=MCPv1; k=ed25519; p=jUqCmjmgZc7SVATg6yb5ainOGw/LGb1XZOsgf88rl/w=");
+    expect(MCP_REGISTRY_PROOF).toBe("v=MCPv1; k=ed25519; p=jUqCmjmgZc7SVATg6yb5ainOGw/LGb1XZOsgf88rl/w=");
     // a 32-byte ed25519 public key, base64 — never a private key (64 bytes) or a PEM block
-    expect(Buffer.from(MCP_REGISTRY_AUTH.split("p=")[1]!, "base64")).toHaveLength(32);
-    expect(MCP_REGISTRY_AUTH).not.toMatch(/PRIVATE/);
+    expect(Buffer.from(MCP_REGISTRY_PROOF.split("p=")[1]!, "base64")).toHaveLength(32);
+    expect(MCP_REGISTRY_PROOF).not.toMatch(/PRIVATE/);
   });
 });
 

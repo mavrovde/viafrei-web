@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { NOTE_CLIENTS } from "../src/site/connect-clients.js";
+import { siteCss } from "./site-css.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const read = (...p: string[]): string => readFileSync(join(SRC, ...p), "utf8");
@@ -68,7 +69,7 @@ describe("#1089: the header button says what it connects", () => {
   it("the header carries the long and the short form; the stylesheet shows one of them per width and never wraps the button", () => {
     const header = read("components", "Header.astro");
     expect(header).toMatch(/<span class="site-head__cta-long">\{t\(lang, "nav\.cta"\)\}<\/span><span class="site-head__cta-short">\{t\(lang, "nav\.ctaShort"\)\}<\/span>/);
-    const css = read("styles", "site.css");
+    const css = siteCss();
     expect(css).toContain(".site-head__cta { white-space: nowrap; }");
     expect(css).toContain(".site-head__cta-short { display: none; }");
     expect(css).toMatch(/@media \(max-width: 1279px\) \{ \.site-head__cta-long \{ display: none; \} \.site-head__cta-short \{ display: inline; \} \}/);

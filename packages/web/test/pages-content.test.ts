@@ -21,6 +21,7 @@ import { NOT_COVERED } from "../src/site/not-covered.js";
 import { MissingIdentity, REQUIRED_IDENTITY, identityOrError, readIdentity } from "../src/lib/identity.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { LIVE_LANGS, PAGES } from "../src/site/pages.js";
+import { siteCss } from "./site-css.js";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = join(WEB, "..", "..");
@@ -107,7 +108,7 @@ describe("quotation marks are the page language's own (#449)", () => {
     for (const lang of LIVE_LANGS) expect([t(lang, "quote.open"), t(lang, "quote.close")], lang).toEqual(EXPECTED[lang]);
   });
   it("no stylesheet types a quotation mark for the questions", () => {
-    const css = readFileSync(join(WEB, "src", "styles", "site.css"), "utf8");
+    const css = siteCss();
     expect(css).not.toMatch(/ask__q::(before|after)/);
   });
 });

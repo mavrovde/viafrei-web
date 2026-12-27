@@ -27,12 +27,3 @@ export const PITCH_CLOSE_EN = "One MCP. No API key. No sign-up.";
 
 /** The pitch, the line under the tagline. */
 export const PITCH_EN = `${PITCH_LEAD_EN}. Trains and buses, traffic and roadworks, fuel, charging, parking and weather. ${PITCH_CLOSE_EN}`;
-
-/**
- * The pitch for a field too short for it (owner rule 4 of #935): the full
- * pitch, else its first sentence and its close, else the tagline alone.
- */
-export function brandWithin(max: number): string {
-  for (const form of [PITCH_EN, `${PITCH_LEAD_EN}. ${PITCH_CLOSE_EN}`, TAGLINE_EN]) if (form.length <= max) return form;
-  throw new Error(`no brand form fits ${String(max)} characters; the tagline is ${String(TAGLINE_EN.length)}`);
-}

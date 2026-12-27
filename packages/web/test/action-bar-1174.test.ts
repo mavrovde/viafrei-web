@@ -1,17 +1,15 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { transform } from "lightningcss";
 import { describe, expect, it } from "vitest";
 import { ACTION_BAR_FROM_PX, ACTION_BAR_JS } from "../src/lib/action-bar.js";
+import { siteCss } from "./site-css.js";
 
-const CSS_PATH = fileURLToPath(new URL("../src/styles/site.css", import.meta.url));
 
 /** The stylesheet as the build ships it: the same minifier, so a rule it rewrites is judged as rewritten. */
 const shipped = (code: string): string => transform({ filename: "site.css", code: Buffer.from(code), minify: true }).code.toString();
 
 describe("#1174: the bottom bar's scroll timeline survives the minifier", () => {
   it("no shipped animation shorthand carries the timeline, and the timeline is declared on its own", () => {
-    const css = shipped(readFileSync(CSS_PATH, "utf8"));
+    const css = shipped(siteCss());
     // Chromium refuses `animation: linear both bar-in scroll(root)` as a whole: no animation, the bar hidden for ever
     expect(css).not.toMatch(/animation:[^;}]*scroll\(/);
     expect(css).toMatch(/\.actionbar\{[^}]*animation:[^;}]*bar-in/);
@@ -25,7 +23,7 @@ describe("#1174: the bottom bar's scroll timeline survives the minifier", () => 
   });
 
   it("a person who asks for reduced motion is shown the bar from the stylesheet's start too", () => {
-    const css = shipped(readFileSync(CSS_PATH, "utf8"));
+    const css = shipped(siteCss());
     expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\{html\[data-actionbar=on\] \.actionbar\{[^}]*opacity:1/);
   });
 });

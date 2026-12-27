@@ -4,7 +4,6 @@
  * marked SYNTHETIC examples (`api-proposed.json`, `x-proposed-fields` … `x-example`) and the proposed
  * GET /v1/catalogue/{kind}'s example; every outcome, the credits from `meta.attribution`, and the 22 languages' words.
  */
-import { readFileSync } from "node:fs";
 
 import { PAGE_ROWS } from "../src/lib/card-rows.js";
 import { afterEach, describe, expect, it } from "vitest";
@@ -12,12 +11,13 @@ import { first } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill, plural } from "../src/blocks/copy.js";
 import { berlinWhen, readBlock, sourcesFoot, type BlockRead } from "../src/blocks/common.js";
-import { MOTORWAYS_PATH, fetchMotorwayTopFromApi, motorwayTopRows, renderMotorwayTop, topChips } from "../src/blocks/motorway-top.js";
+import { MOTORWAYS_PATH, fetchMotorwayTopFromApi, motorwayTopRows, renderMotorwayTop, topChips, worstFirst } from "../src/blocks/motorway-top.js";
 import { AFFECTED_PATH, fetchStationTopFromApi, renderStationTop, stationTopRows } from "../src/features/station/top.js";
 import { stationTopError } from "../src/features/station/top-search.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../src/shared/answer-meta.js";
 import { LIVE_LANGS as LANGS, pathFor, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
+import { siteCss } from "./site-css.js";
 
 const holes = (x: string): string[] => [...x.matchAll(/\{(\w+)\}/gu)].map((m) => m[1] ?? "").sort();
 
@@ -129,6 +129,12 @@ describe("the motorway block", () => {
     expect(motorwayTopRows([null, { road: "A1", counts, worstDelayS: -5, ends: { from: "", to: "B" } }])).toEqual([{ road: "A1", counts, worstDelayS: null, ends: null }]);
   });
 
+  it("the order of both motorway lists: the most affected first, equal ones by number, a row without counts last", () => {
+    const row = (road: string, jams: number | null, worstDelayS: number | null = null) => ({ road, worstDelayS, counts: jams === null ? null : { closures: 0, jams, warnings: 0, roadworks: 0 } });
+    const rows = [row("A9", null), row("A10", 0), row("A2", 0), row("A7", 2, 60), row("A8", 2, 600)];
+    expect(rows.sort(worstFirst).map((r) => r.road)).toEqual(["A8", "A7", "A2", "A10", "A9"]);
+  });
+
   it("says an answer without its time is not current: the error note, no ranking", () => {
     const b = blockOf(withAddedFields("listMotorways", snapshotOf("listMotorways")));
     const r = renderMotorwayTop("en", { ...b, meta: { ...b.meta, asOf: null, freshness: [] } });
@@ -140,7 +146,7 @@ describe("the motorway block", () => {
   it("writes a delay under a minute as nothing", () => {
     expect(topChips("en", { closures: 0, jams: 2, warnings: 0, roadworks: 0 }, 59)).toBe('<span class="mwc mwc--jam">2 jams</span>');
     // the pill's own style: a class of its own, a colour for a closure and a jam, and no label is kept on one line it does not fit
-    const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8");
+    const css = siteCss();
     const pill = /^\.mwc \{([^}]*)\}/mu.exec(css)?.[1] ?? "";
     expect(pill).toContain("border-radius: var(--r-pill)");
     expect(pill).not.toContain("nowrap");

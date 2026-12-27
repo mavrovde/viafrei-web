@@ -1,5 +1,5 @@
 /** What a tile may show of its part of the answer: decided here, printed by `frame.ts`. */
-import type { RenderedState } from "@viafrei/design";
+import type { TileState } from "@viafrei/design";
 import { isShownSource } from "../../site/source-list.js";
 import type { Outcome, PartBase } from "../germany-now.js";
 import type { Attribution, NowSeen } from "../../shared/answer-meta.js";
@@ -16,7 +16,7 @@ export function aged(seen: NowSeen, heldS: number): NowSeen {
 }
 
 /** The rendered state of an outcome: unavailable, timeout and withheld all show nothing. */
-export function stateOf(outcome: Outcome, stale: boolean): RenderedState {
+export function stateOf(outcome: Outcome, stale: boolean): TileState {
   if (outcome === "ok") return stale ? "stale" : "ok";
   return outcome === "empty" ? "empty" : "error";
 }

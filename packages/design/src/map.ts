@@ -24,11 +24,6 @@ import { esc, raw, type Html } from "./html.js";
 export const MAP_PLATFORMS = ["other", "android", "ios"] as const;
 export type MapPlatform = (typeof MAP_PLATFORMS)[number];
 
-/** The `map` query value the shell sends the digest: one of the three, anything else (or nothing) is `other`. */
-export function mapPlatformOf(v: unknown): MapPlatform {
-  return v === "android" || v === "ios" ? v : "other";
-}
-
 /**
  * The platform of a `User-Agent`: "Android" is Android; "iPhone", "iPad" or
  * "iPod" is iOS, and so is "Macintosh" with a "Mobile/" build token (the iPad
@@ -128,9 +123,4 @@ export function appMapLink(t: MapTarget, platform: MapPlatform, words: MapAppWor
   const word = platform === "android" ? words.android : platform === "ios" ? words.apple : words.google;
   // Google's and Apple's map names are brands — proper names a translated page keeps (#449) and a translator leaves alone; Android's words are ours.
   return mapAnchor(appMapUrl(t, platform, label), esc(word), platform !== "android");
-}
-
-/** Both links of one item: "Karte · Google Maps" (the separator the cards use between a row's parts). */
-export function mapLinks(t: MapTarget, platform: MapPlatform, o: { readonly osmWords: Html; readonly words: MapAppWords; readonly label?: string; readonly zoom?: number }): Html {
-  return raw(`${osmMapLink(t, o.osmWords, o.zoom)} · ${appMapLink(t, platform, o.words, o.label)}`);
 }

@@ -20,15 +20,13 @@
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { metaOf } from "../shared/answer-meta.js";
-import type { RenderContext } from "../shared/render-context.js";
 import { t } from "../i18n/index.js";
 import { fuelAnswer } from "../lib/fuel-fragment.js";
 import { personAsks } from "../lib/fuel-refresh.js";
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
-import { berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
-import { creditsOf } from "../shared/credit-lines.js";
+import { berlinWhen, contextOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { addressText, distanceText, priceText, rulingLinesOf, stationOf, type FuelStation } from "./place-fuel.js";
+import { addressText, distanceText, fuelFootHtml, priceText, rulingLinesOf, stationOf, type FuelStation } from "./place-fuel.js";
 import { apiLangOf } from "../api/client.js";
 
 /** The ruling's area: one point, 10 km at most, nearest first. */
@@ -121,9 +119,7 @@ export function renderExampleFuel(lang: Lang, key: ExampleFuelKey, r: BlockRead 
       ? withNames((h) => t(lang, "day.fuelAsks.goerlitz.a", { euro, cent, reported, ...h }), { station, address })
       : `${esc(c.noPrice)}: ${esc(price + " " + c.unit)} · <span translate="no">${esc(station)}</span>, <span translate="no">${esc(address)}</span> · ${esc(fill(c.seen, { t: reported }))}`;
   }
-  const ctx: RenderContext = contextOf(lang, r);
-  const fuelCtx: RenderContext = { ...ctx, meta: { ...ctx.meta, language: "de", notesByFamily: Object.keys(ctx.meta.notesByFamily).length > 0 ? ctx.meta.notesByFamily : { tankerkoenig: ctx.meta.notes } } };
-  return `${ROOT}${when}<p class="qa-answer__text">${sentence}</p><footer class="pcard__foot">${sourcesFoot(lang, creditsOf(fuelCtx, [tk]))}</footer></div>`;
+  return `${ROOT}${when}<p class="qa-answer__text">${sentence}</p>${fuelFootHtml(lang, contextOf(lang, r), tk)}</div>`;
 }
 
 /** The fragment's query: the example and the language, each of its own shape; null for anything else. */

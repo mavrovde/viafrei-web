@@ -45,7 +45,7 @@ most and, where today's value already is that most (`WEB_DEPARTURES_STEP_LIMIT`,
 it equal to this page.
 
 The browser's timers (`WEB_AUTO_RELOAD_*`, `WEB_SEARCH_DEBOUNCE_MS`, `WEB_SW_MAX_PAGES`, `WEB_STAR_MAX_PAGES`,
-`WEB_TILE_SHOW_BY_MS`, `WEB_LIVE_MAP_REFRESH_MS`, `WEB_ISLAND_*`, `WEB_AROUND_DEFAULT_KM`, `WEB_AROUND_SLIDER_DEBOUNCE_MS`,
+`WEB_LIVE_MAP_REFRESH_MS`, `WEB_ISLAND_*`, `WEB_AROUND_DEFAULT_KM`, `WEB_AROUND_SLIDER_DEBOUNCE_MS`,
 the cards' `WEB_CARD_REFRESH_*` cadences (each card's `data-refresh`), backoff and event share, `WEB_PAGER_RELOAD_MS`,
 `WEB_AGES_REPAINT_MS`, `WEB_POW_BATCH` (the challenge's `data-batch`), and the fill's `WEB_FUEL_FILL_MIN_MS`, `_MAX_MS`,
 `_RETRY_MS`) are rendered by the server into the script or its configuration; the island keeps no default of its own.
@@ -225,7 +225,7 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_ALERT_HEADLINE_SHORT` | 90 | 20–500 | blocks/place-alerts.ts `ALERT_SHORT` | The characters of a German alert headline the stops card's first-alert note shows before it is cut at a word (0.11.7's `ALERT_SHORT`: one line on a phone). |
 | `WEB_ALERT_HEADLINE_FULL` | 280 | 28–2000 | blocks/place-alerts.ts `ALERT_FULL` | The characters of a German alert headline the "Alle Meldungen" list shows before it is cut at a word (0.11.7's `ALERT_FULL`: three lines on a phone). |
 | `WEB_MOTORWAY_CARD_PAGE_SIZE` | 12 | 4–60 | blocks/motorway-card-pager.ts `MOTORWAY_CARD_PAGE_SIZE` | Rows a motorway card holds in the page's HTML before its pager fold (#1061, the digest's ui.card_page_size), and the rows each step of the fold loads. In view are the first `WEB_FOLD_CARD_ROWS` of them; the others open with the fold's line. |
-| `WEB_MOTORWAY_INDEX_SEARCH_MAX` | 40 | 12–80 | blocks/motorway-index.ts `INDEX_SEARCH_MAX` | The longest query the motorway index's form takes and reads (the main app's INDEX_SEARCH_MAX). |
+| `WEB_MOTORWAY_INDEX_SEARCH_MAX` | 40 | 12–80 | lib/motorway.ts `INDEX_SEARCH_MAX` | The longest query the motorway index's form takes and reads (the main app's INDEX_SEARCH_MAX). |
 | `WEB_MOTORWAY_FUEL_MAX` | 10 | 1–25 | blocks/motorway-fuel.ts `MOTORWAY_FUEL_MAX` | Stations a motorway's fuel layer shows, in the API's order (the main app's MOTORWAY_FUEL_MAX, the n of its disclosure); at most the data ruling's 25. |
 | `WEB_FUEL_STATIONS_READ` | 25 | 3–25 | blocks/place-fuel.ts `FUEL_STATIONS_READ` | Stations the fuel card reads, nearest first; at most 25, the data ruling's bound, at least the 3 it shows. |
 | `WEB_FUEL_STALE_AFTER_S` | 3600 | 360–36000 | features/fuel-board/rules.ts `FUEL_STALE_AFTER_S` | A fuel price older than this is no longer fresh: the fuel board dates its row as older and its pill as stale (the digest's fuel stale-after). |
@@ -242,7 +242,6 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_DEGRADED_REFRESH_MAX_S` | 60 | 6–600 | lib/degraded.ts `DEGRADED_REFRESH_MAX_S` | A degraded page's longest refresh. |
 | `WEB_HOME_REFRESH_S` | 1200 | 120–12000 | lib/auto-reload.ts `HOME_REFRESH_S` | The home reloads after this long (owner 2026-10-03: 20 min). |
 | `WEB_NATIONAL_CADENCE_S` | 60 | 6–600 | home/national.ts `CADENCE_S` | The national figures' stated refresh cadence. |
-| `WEB_TILE_SHOW_BY_MS` | 1500 | 150–15000 | lib/fill.ts `TILE_SHOW_BY_MS` | A tile says its error once the visitor has looked at loading this long (rendered into the script). |
 | `WEB_LIVE_MAP_REFRESH_MS` | 120000 | 12000–1200000 | features/live-map/rules.ts `LIVE_MAP_REFRESH_MS` | The live map reloads its layer this often while visible (rendered into the script). |
 | `WEB_SEO_CRAWL_DELAY_S` | 10 | 1–100 | site/discovery.ts `SEO_CRAWL_DELAY_S` | robots.txt Crawl-delay for the SEO tools and paced crawlers. |
 | `WEB_LOG_MESSAGE_MAX_CHARS` | 300 | 30–3000 | lib/log-mask.ts `MESSAGE_MAX_CHARS` | A logged message is cut to this many characters. |

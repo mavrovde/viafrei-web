@@ -11,8 +11,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { all, first, parse, text } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
-import { clientExtrasHtml, shotDate, type ShotFile } from "../src/lib/connect-blocks.js";
-import { CONNECT_CLIENT_IDS, GUIDE_DOMAINS, SHOT_META, connectClients, type ShotId } from "../src/site/connect-clients.js";
+import { clientExtrasHtml, dayOf, type ShotFile } from "../src/lib/connect-blocks.js";
+import { CONNECT_CLIENT_IDS, GUIDE_DOMAINS, SHOTS_TAKEN, SHOT_META, connectClients, type ShotId } from "../src/site/connect-clients.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -57,10 +57,10 @@ describe("#1090: Claude's steps with the real screenshots", () => {
         expect(img.attrs.alt, `${lang} alt ${String(k)}`).toBe(t(lang, `connectPage.shot.${CLAUDE_IDS[k]!}`));
         expect((img.attrs.alt ?? "").length, lang).toBeGreaterThan(20);
       }
-      for (const c of all(html, "figure.cshot figcaption")) expect(text(c), lang).toBe(t(lang, "connectPage.shot.caption", { date: shotDate(lang) }));
+      for (const c of all(html, "figure.cshot figcaption")) expect(text(c), lang).toBe(t(lang, "connectPage.shot.caption", { date: dayOf(lang, SHOTS_TAKEN) }));
       expect(first(html, ".draft"), lang).toBeNull();
     }
-    expect(shotDate("de")).toBe("28.10.2026");
+    expect(dayOf("de", SHOTS_TAKEN)).toBe("28.10.2026");
   });
   it("the steps are the live UI's: Customize → Connectors → + Add, the name ViaFrei and the MCP server URL, then ask and allow", () => {
     const steps = all(block("en", "claudeAi"), "ol.csteps li p").map((p) => text(p));

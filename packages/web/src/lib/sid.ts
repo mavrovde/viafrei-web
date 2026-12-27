@@ -357,6 +357,3 @@ scan();`;
 export function sidScript(): string {
   return `(${INLINE_SCRIPTS.sid})();`;
 }
-
-/** Whether a fragment carries a gate. */
-export const carriesSid = (html: string): boolean => html.includes('class="sid-gate"');

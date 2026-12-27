@@ -1,5 +1,5 @@
 /** The summary of the board, decided: which grades have a figure, how fresh they are, over which window the medians stand. */
-import type { RenderedState } from "@viafrei/design";
+import type { TileState } from "@viafrei/design";
 import { GRADES } from "./rules.js";
 import { newestSeen, seenOf, type Seen, type Shown } from "./seen.js";
 import type { BoardSummary, SummaryGrade } from "./types.js";
@@ -30,7 +30,7 @@ function windowOf(summary: BoardSummary, seen: Seen | null): { readonly from: Da
 export function summaryView(summary: BoardSummary | null, now: Date): SummaryView {
   const grades = (summary?.grades ?? []).filter((g) => g.cheapest !== null || g.median !== null).sort((x, y) => GRADES.indexOf(x.grade) - GRADES.indexOf(y.grade));
   if (summary === null || grades.length === 0) return { state: "empty", seen: null, grades: [], sample: null };
-  const state: RenderedState = grades.every((g) => isStale(g, now)) ? "stale" : "ok";
+  const state: TileState = grades.every((g) => isStale(g, now)) ? "stale" : "ok";
   // the pill dates the newest price the summary holds
   const seen = newestSeen(grades.flatMap((g) => seensOf(g, now)));
   return { state, seen, grades, sample: grades.some((g) => g.median !== null) ? { stations: summary.sampleStations, window: windowOf(summary, seen) } : null };

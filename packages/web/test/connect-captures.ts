@@ -11,10 +11,10 @@
  * Every capture taken in a signed-in account shows only ViaFrei (owner 2026-10-28): name, e-mail, avatar,
  * organisation, other connectors and other conversations cropped or masked before the file is committed.
  */
-import { CONNECT_PROMPTS } from "./connect-prompts.js";
-import { CONNECT_EXAMPLES } from "./live-examples.js";
-import { connectClients, type ShotId } from "./connect-clients.js";
-import { phoneClients } from "./connect-phone.js";
+import { CONNECT_PROMPTS } from "../src/site/connect-prompts.js";
+import { CONNECT_EXAMPLES } from "../src/site/live-examples.js";
+import { connectClients, type ShotId } from "../src/site/connect-clients.js";
+import { phoneClients } from "../src/site/connect-phone.js";
 
 /** A target: `client:<id>:<step>` (1-based), `phone:<id>:<step>` (#1106), `ask:<question>` or `live:<example>`. */
 export type CaptureTarget = `client:${string}:${string}` | `phone:${string}:${string}` | `ask:${string}` | `live:${string}`;

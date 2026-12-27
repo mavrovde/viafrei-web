@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { all, text } from "../src/testing/index.js";
 import { foldTile, foldWhole, liftCredits } from "../src/fold.js";
-import { creditNames, FOLD_RULED_LICENCES, FOLD_UNRULED_CREDITS, foldSourcesFromTexts, foldSourcesHtml, unruledText } from "../src/sources-names.js";
+import { creditNames, FOLD_RULED_LICENCES, foldSourcesFromTexts, foldSourcesHtml } from "../src/sources-names.js";
 
 const A = '<p class="credit" lang="de">Daten: A — <a href="x">DL-DE BY 2.0</a></p>';
 const B = '<p class="credit credit--note" lang="de">MTS-K: nur zur Information</p>';
@@ -79,8 +79,7 @@ describe("FS12 (2026-11-06): the two classes FS8 held back fold WITH their data,
     const out = foldWhole("de", `${BODY}${A}${AB}${CP}`, "Z", "c");
     expect(out).toBe(`<details class="fold c"><summary class="fold__summary"><span class="fold__label">Z</span><span class="fold__sources">Quellen: <span translate="no">A</span>, <span translate="no">Autobahn GmbH des Bundes</span>, <span translate="no">Chargepool Enerando Technologies GmbH</span></span></summary>${BODY}${A}${AB}${CP}</details>`);
   });
-  it("FS8 continues: the list of unruled lines is empty, and a caller's keep still lifts a line right after the fold", () => {
-    expect(FOLD_UNRULED_CREDITS).toEqual([]);
+  it("both classes are ruled, and a caller's keep still lifts a line right after the fold", () => {
     expect(FOLD_RULED_LICENCES).toEqual(expect.arrayContaining(["open data (Autobahn GmbH)", "lizenzfrei (conditionForUse)"]));
     const out = foldTile("de", `<section class="tile">${BODY}${AB}</section>`, "Z", "c")!;
     expect(out.endsWith(`${AB}</details></section>`)).toBe(true);
@@ -99,11 +98,5 @@ describe("FS-2026-11-06 for register lines given as text (the shell's CreditItem
     expect(all(html, 'span[translate="no"]').map((e) => text(e))).toEqual(["Deutsche Bahn AG", "DELFI e.V.", "Bundesnetzagentur.de"]);
     expect(text(all(html, ".fold__sources")[0]!)).toBe("Quellen: Deutsche Bahn AG, DELFI e.V., Bundesnetzagentur.de");
     expect(foldSourcesFromTexts("de", [])).toBe("");
-  });
-  it("FS8: unruledText reads a register text as unruledCredit reads its line (no class is unruled since FS12)", () => {
-    // FS12: neither class is held back any more
-    expect(unruledText("Verkehrsdaten: Autobahn GmbH des Bundes")).toBe(false);
-    expect(unruledText("Ladepunkte und Verfügbarkeit: Chargepool Enerando Technologies GmbH via Mobilithek, lizenzfrei")).toBe(false);
-    expect(unruledText("Fahrplandaten: DELFI e.V., CC BY 4.0, bearbeitet")).toBe(false);
   });
 });

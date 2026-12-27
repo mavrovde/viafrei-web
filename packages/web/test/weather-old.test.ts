@@ -12,7 +12,7 @@ import { layoutCardsHtml } from "../src/blocks/motorway-card.js";
 import { ampelHtml } from "../src/features/motorway/ampel.js";
 import { weatherCard as motorwayWeather } from "../src/features/motorway/weather.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import { placeAmpelReason } from "../src/blocks/place-cards.js";
+import { firstReason } from "../src/blocks/place-cards.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { weatherCard as stateWeather } from "../src/features/state/warnings.js";
 import { weatherAsk } from "../src/lib/place-asks.js";
@@ -65,7 +65,7 @@ describe.each(LANGS)("old weather data, %s", (lang) => {
       expect(one(card, ".fresh").attrs["class"]).toContain("fresh--stale");
       expect(first(html, ".place__clear")).toBeNull();
     }
-    expect(placeAmpelReason(lang, greenRoads(), weather("amber", [], OLD), NOW)).toBe(oldReason(lang));
+    expect(firstReason(lang, greenRoads(), weather("amber", [], OLD), NOW)?.text).toBe(oldReason(lang));
   });
 
   it("place cards: never green on old warnings, whatever the answer's lamp says, nor on a kept copy past its life", () => {
@@ -120,7 +120,7 @@ describe.each(LANGS)("old weather data, %s", (lang) => {
     const reason = { reason: "limited_sight", lamp: "amber" as const, count: 2 };
     const around = { road: "A3", lamp: { lamp: "amber", reasons: [reason] }, items: [], onRoad: true, radiusKm: 25 } as unknown as Parameters<typeof aroundAmpelHtml>[1];
     expect(reasons(aroundAmpelHtml(lang, around, null, NOW, NOW, NOW), "#motorway-ampel-around")).toEqual([c.mw.ampel.sight.word]);
-    expect(placeAmpelReason(lang, read("listRoadConditions", { lamp: "amber", lampReasons: [reason] }, []), null, NOW)).toBe(c.mw.ampel.sight.word);
+    expect(firstReason(lang, read("listRoadConditions", { lamp: "amber", lampReasons: [reason] }, []), null, NOW)?.text).toBe(c.mw.ampel.sight.word);
   });
 
   it("the Land's weather card: old with none listed is unknown, old with rows keeps them under the sentence", () => {

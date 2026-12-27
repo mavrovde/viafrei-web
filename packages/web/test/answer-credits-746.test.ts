@@ -15,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { FOLD_UNRULED_CREDITS, alwaysShownText, shortSource } from "@viafrei/design";
+import { alwaysShownText, shortSource } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { t, type MessageKey } from "../src/i18n/index.js";
@@ -145,25 +145,6 @@ describe("#746: an answer names the publishers whose lines stand above it on the
     expect(vbb.text).toContain("CC BY 4.0");
     expect(staysWhole(vbb)).toBe(false);
     expect(splitCredits(byId(["osm", "dwd", "vbb_rt", "vrn_rt"]))).toEqual({ shown: byId(["osm", "dwd"]), folded: byId(["vbb_rt", "vrn_rt"]) });
-  });
-
-  it("staysWhole keeps a line of an unruled licence class whole (FS8), so it never folds and is never only named", async () => {
-    // plant in both module graphs: this file's, and the one vite renders Answer.astro from
-    const ssr = ((await vite!.ssrLoadModule("@viafrei/design")) as { FOLD_UNRULED_CREDITS: RegExp[] }).FOLD_UNRULED_CREDITS;
-    const planted = [...new Set([FOLD_UNRULED_CREDITS as RegExp[], ssr])];
-    const vbb = byId(["vbb_rt"])[0]!;
-    expect(staysWhole(vbb)).toBe(false);
-    for (const p of planted) p.push(/Verkehrsverbund Berlin-Brandenburg/u);
-    try {
-      expect(staysWhole(vbb)).toBe(true);
-      expect(splitCredits(byId(["vbb_rt", "vrn_rt", "autobahn"])).shown.map((c) => c.id)).toContain("vbb_rt");
-      const ans: MomentAnswer = { ...a3, credits: ["vbb_rt", ...nameable] };
-      const html = await render(ans, answerKey(jam, 3), ans.credits);
-      expect(all(html, 'ul.qa-answer__credits li[lang="de"]').map((li) => text(li)).some((t) => t.includes(head("vbb_rt")))).toBe(true);
-    } finally {
-      for (const p of planted) p.pop();
-    }
-    expect(staysWhole(vbb)).toBe(false);
   });
 
   it("staysWhole: each ALWAYS_SHOWN provider alone, and a condition alone, keep a line whole; a plain line does not", () => {

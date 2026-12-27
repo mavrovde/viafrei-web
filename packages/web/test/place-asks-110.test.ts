@@ -20,7 +20,7 @@ import { renderPlaceCards } from "../src/features/place/set.js";
 import { NEEDS } from "../src/features/place/rules.js";
 import { readPlaceCards } from "../src/features/place/reads.js";
 import { answerCreditsHtml } from "../src/lib/answer-html.js";
-import { answerText } from "../src/lib/ask.js";
+import { answerParts } from "../src/lib/ask.js";
 import { chargingAsk, parkingAsk, pharmacyAsk, PLACE_ASKS_RING_M, readPlaceAsks, registerIdOf, roadsAsk, spliceAnswers, weatherAsk, WEATHER_LOOKAHEAD_H } from "../src/lib/place-asks.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
@@ -219,7 +219,7 @@ describe("the place cards' live answers from the API (#110 AC2)", () => {
     const noneFree = blockOf({ ...p, data: [] });
     expect(parkingAsk(noneFree, blockOf(p))?.projection.variant).toBe("none");
     expect(parkingAsk(noneFree, blockOf({ ...p, data: (p.data as { occupancy: unknown }[]).map((x) => ({ ...x, occupancy: null })) }))?.projection.variant).toBe("unpublished");
-    for (const e of [none, pharmacyAsk(blockOf({ ...snap("listPois"), data: [] }))]) expect(e === null ? null : answerText("en", e)).not.toBeNull();
+    for (const e of [none, pharmacyAsk(blockOf({ ...snap("listPois"), data: [] }))]) expect(e === null ? null : answerParts("en", e)).not.toBeNull();
   });
 
   it("name the register entry of each API family, the Mobilithek feeds by their prefixed id", () => {

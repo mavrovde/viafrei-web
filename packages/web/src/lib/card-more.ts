@@ -39,6 +39,7 @@ import { placeCards } from "../features/place/register.js";
 import { budgetLeft } from "./page-budget.js";
 import { isObj } from "../shared/json.js";
 import { unescapeAttr } from "../shared/attributes.js";
+import { stepFold } from "../shared/folds.js";
 
 /** The public route. */
 const CARD_MORE_ROUTE = "/fragment/more";
@@ -128,10 +129,7 @@ const noScriptHref = (lang: Lang, at: string, stop: string, after: string, steps
  */
 export function departuresFold(lang: Lang, at: string, stop: string, after: string, steps: number): string {
   const c = BLOCKS_COPY[lang].pager;
-  return (
-    `<details class="pcard__more pager" data-deps="1" data-more="${esc(departuresMoreOf(lang, at, stop, after, steps))}" data-loaded="${esc(c.loaded)}" data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +
-    `<summary class="pcard__moresum">${esc(c.more)}</summary><div class="pcard__morebody"><a href="${esc(noScriptHref(lang, at, stop, after, steps))}" rel="nofollow">${esc(c.more)}</a></div></details>`
-  );
+  return stepFold(c.more, departuresMoreOf(lang, at, stop, after, steps), noScriptHref(lang, at, stop, after, steps), c);
 }
 
 /** A fold of `departuresFold`: its whole markup and its step's address (`data-more`, escaped). */

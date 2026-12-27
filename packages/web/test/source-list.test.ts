@@ -10,6 +10,7 @@ import { entryAnchor } from "../src/site/source-anchor.js";
 import { LEGAL_COPY, entryLinkHtml, sourceEntries, sourceEntryHtml } from "../src/site/source-entry.js";
 import { BUILT_CREDITS, hiddenSources, holdSourceRows, incompleteOf, licenceOf, listedIdOf, listedSources, refreshSourceList, sourceCredit, sourceCredits, sourceRowsOf } from "../src/site/source-list.js";
 import { clearUsed, noteUsed } from "../src/site/source-used.js";
+import { siteCss } from "./site-css.js";
 
 type Row = Record<string, unknown>;
 const recorded = JSON.parse(readFileSync(new URL("./fixtures/api-snapshots/listSources.json", import.meta.url), "utf8")) as { data: Row[]; meta: Record<string, unknown> };
@@ -155,7 +156,7 @@ describe("a source's legal entry", () => {
     expect(entryLinkHtml("en", { family: "zz_unknown", text: "nobody" })).toBe("");
   });
   it("the entry's line is a full tap target high, like every other control", () => {
-    const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8");
+    const css = siteCss();
     expect(/^\.credit__legal > summary \{([^}]*)\}/mu.exec(css)?.[1]).toContain("min-height: var(--target);");
   });
   it("adds only that link to a page: every line, name and note stays as it was", { timeout: 60_000 }, async () => {

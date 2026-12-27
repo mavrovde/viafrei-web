@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import register from "../src/generated/register.json" with { type: "json" };
 import { catalogue as deck, t, type MessageKey } from "../src/i18n/index.js";
-import { CARD_EXPIRES, CITYWORK_CARD_EXPIRES, CONNECT_EXAMPLES, connectExamples, KIEL_CARD_EXPIRES, LIVE_EXAMPLES, TODO_VALUE, isRecorded, namesOf, pendingValues, recheckAfterDeploy } from "../src/site/live-examples.js";
+import { CARD_EXPIRES, CITYWORK_CARD_EXPIRES, CONNECT_EXAMPLES, connectExamples, KIEL_CARD_EXPIRES, LIVE_EXAMPLES, TODO_VALUE, isRecorded, namesOf, pendingValues } from "../src/site/live-examples.js";
 import { CARD_ORDER, DOMAINS, type LiveExample, type RecordedExample, type RecordedKey } from "../src/site/live-examples/types.js";
 import { LIVE_LANGS, PAGE_IDS } from "../src/site/pages.js";
 import { FUEL_ASKS, MOMENTS } from "../src/site/examples.js";
@@ -33,15 +33,6 @@ const shownAt = (at: Date, ms: number): readonly string[] => connectExamples(new
  */
 const STILL_PENDING: string[] = [];
 
-/**
- * The v1.8.1 examples, read off the recorded pulls of 2026-10-05 before the
- * feeds reach production. After the v1.8.1 deploy: ask production each
- * question, confirm or replace the figures and the "Stand", drop `recheck`
- * from the example, and remove its key here in the same commit.
- */
-// v1.9.14 (#488, #490): the BEMaS and the Hamburg Bauweiser cards were read off the recorded cuts; #746 asked production
-// both on 2026-10-16 (Bauweiser confirmed, BEMaS replaced with production's answer), so none is left.
-const RECHECK_AFTER_DEPLOY: string[] = [];
 
 const KEYS = [
   "stadtbahn", "bikes",
@@ -138,7 +129,6 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     }
     for (const k of ["enbw", "ecomove"] as const) {
       const e = LIVE_EXAMPLES.find((x) => x.key === k)!;
-      expect(e.recheck, k).toBeUndefined();
       expect(e.values["asOf"], k).toMatch(/^14\.12\.2026, \d\d:\d\d$/);
       const vars = { ...e.values, ...namesOf(e) };
       expect(t("de", `connectPage.live.${k}.a`, vars), k).toContain(`${e.values["euro"]},${e.values["cent"]} €/kWh`);
@@ -160,7 +150,6 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     expect(credits["muenster"]).toEqual(["bkg_gvisys", "delfi_zhv", "muenster_pls", "osm"]);
     for (const k of ["ocpdb", "lsr", "hamburg", "muenster"] as const) {
       const e = LIVE_EXAMPLES.find((x) => x.key === k)!;
-      expect(e.recheck, k).toBeUndefined();
       expect(e.values["asOf"], k).toMatch(/^14\.12\.2026, \d\d:\d\d$/);
       // short cards: the page-weight budget (owner)
       for (const lang of LIVE_LANGS) expect(t(lang, `connectPage.live.${k}.a`, { ...e.values, ...namesOf(e) }).length, `${lang}: ${k}`).toBeLessThanOrEqual(170);
@@ -206,7 +195,6 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     // production's own answers: nothing to re-check, every one re-asked on 2026-11-16 (2.6.19, #746)
     for (const k of ASKED_OF_PRODUCTION) {
       const e = LIVE_EXAMPLES.find((x) => x.key === k)!;
-      expect(e.recheck, k).toBeUndefined();
       expect(e.values["asOf"], k).toMatch(/^14\.12\.2026, \d\d:\d\d$/);
     }
     // the share-alike P+R line keeps its licence in the credit, never in the copy
@@ -457,7 +445,6 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     const e = LIVE_EXAMPLES.find((x) => x.key === "bwroad")!;
     // the L1100, a Landesstraße of Baden-Württemberg, asked for this week (re-asked 2026-12-14); its Quelle line names BEMaS and, as answered, the Thüringen register.
     expect([...e.credits]).toEqual(["bemas_bw", "mobilithek_roadworks_ald_th"]);
-    expect(e.recheck).toBeUndefined();
     const a = (lang: (typeof LIVE_LANGS)[number]): string => t(lang, "connectPage.live.bwroad.a", { ...e.values, ...namesOf(e) });
     expect(a("de")).toBe("Arbeitsstellen: 1, vom 14.12.2026 bis 20.12.2026; eine davon läuft bis 31.12.2029.");
     expect(a("en")).toBe("Roadworks sites: 1, from 14.12.2026 to 20.12.2026; one of them runs until 31.12.2029.");
@@ -484,12 +471,6 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     expect([...pendingValues()].sort()).toEqual([...STILL_PENDING].sort());
     // a value that is not the marker must look like a figure read off an answer, never left blank
     for (const e of LIVE_EXAMPLES) for (const [k, v] of Object.entries(e.values)) if (v !== TODO_VALUE) expect(v.trim(), `${e.key}.${k}`).not.toBe("");
-  });
-
-  it("names every example read off a recording, to be re-checked against production after the deploy", () => {
-    expect([...recheckAfterDeploy()].sort()).toEqual([...RECHECK_AFTER_DEPLOY].sort());
-    // and every example carries the date its figures describe
-    for (const e of RECORDED) expect(e.values["asOf"], e.key).toMatch(/^\d\d\.\d\d\.\d{4}, \d\d:\d\d$/);
   });
 });
 
@@ -612,9 +593,8 @@ describe("the Kiel card: a summary that keeps every element of the message (#473
 describe("the Berlin card: a city-street message found by place, confirmed on production v1.8.10 (#474)", () => {
   const card = LIVE_EXAMPLES.find((e) => e.key === "citywork")!;
 
-  it("names the question production was asked, with the answer's own Stand and no recheck flag", () => {
+  it("names the question production was asked, with the answer's own Stand", () => {
     expect(card.tool).toBe("check_road_status");
-    expect(card.recheck).toBeUndefined();
     expect(card.values["asOf"]).toBe("14.12.2026, 11:31");
     // 2.6.63: the answer no longer names the street or its section ("Ort nicht angegeben"), so the card says only that a carriageway is fully closed.
     expect(card.names).toEqual({ city: "Schiffbauerdamm, Berlin" });
@@ -636,9 +616,8 @@ describe("the Berlin card: a city-street message found by place, confirmed on pr
 describe("the closure card: an A7 closure near Hamburg, re-asked of production on 2026-12-14 (#746)", () => {
   const card = LIVE_EXAMPLES.find((e) => e.key === "closure")!;
 
-  it("names the question production was asked, with the answer's own Stand and no recheck flag", () => {
+  it("names the question production was asked, with the answer's own Stand", () => {
     expect(card.tool).toBe("check_road_status");
-    expect(card.recheck).toBeUndefined();
     expect(card.credits).toEqual(["autobahn", "bast_lcl", "bkg_gvisys", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"]);
     // re-asked 2026-12-14: the answer lists the Altonatunnel works between HH-Volkspark and HH-Othmarschen, no ramp, no Bahrenfeld and no end
     expect(card.values).toEqual({ asOf: "14.12.2026, 11:39" });
@@ -738,7 +717,6 @@ describe("the v1.8.16 cards: the Stadtbahn lifts (#487) and the shared bikes (#4
     expect(namesOf(e)).toEqual({ station: "Frankfurt (Main) Hbf" });
     // 11 of 42 out, among them 2 in Wartung and 4 im Umbau, as production counted them (re-asked 2026-12-14)
     expect(e.values).toEqual({ out: "11", total: "42", maint: "2", rebuild: "4", asOf: "14.12.2026, 11:49" });
-    expect(e.recheck).toBeUndefined();
     expect(Number(e.values["maint"]) + Number(e.values["rebuild"])).toBeLessThanOrEqual(Number(e.values["out"]));
     expect(answer(e, "de")).toBe(
       "11 von 42 gemeldeten Anlagen sind außer Betrieb, darunter 2 in Wartung und 4 im Umbau. Gezählt sind die Anlagen, die die Bahn für den Bahnhof meldet; Anlagen städtischer Verkehrsbetriebe fehlen.",

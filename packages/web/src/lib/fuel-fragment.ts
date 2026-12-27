@@ -16,11 +16,6 @@ export const FUEL_FRAGMENT_HEADERS: Readonly<Record<string, string>> = { "conten
 /** An answer with those headers. */
 export const fuelAnswer = (status: number, body: string): Response => new Response(body, { status, headers: { ...FUEL_FRAGMENT_HEADERS } });
 
-/** (f): the digest fragment's shape — one `<div class="<root>">`, no script, no style, no `javascript:`, no frame or image. */
-export function isFragmentOf(root: string, body: string): boolean {
-  return body.startsWith(`<div class="${root}">`) && body.trimEnd().endsWith("</div>") && !/<script|<style|javascript:|<iframe|<img/i.test(body);
-}
-
 /** The fragment wrapped to be re-read (#712): the delay and the poll count ride on its own root tag. */
 export function refillOf(root: string, body: string, delayMs: number, polls: number, head = 0): string {
   return body.replace(`<div class="${root}">`, () => `<div class="${root}" data-vf-refill="${String(Math.ceil(delayMs))}" data-vf-polls="${String(polls)}" data-vf-head="${String(head)}">`);

@@ -16,7 +16,7 @@ import { all, first, text, type El } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { carriesSid, SID_ACCEPT, SID_DEADLINE_MS, SID_JS, SID_ROUTE, sidFiguresHtml, sidGateHtml, sidRoadGateHtml, sidRoute } from "../src/lib/sid.js";
+import { SID_ACCEPT, SID_DEADLINE_MS, SID_JS, SID_ROUTE, sidFiguresHtml, sidGateHtml, sidRoadGateHtml, sidRoute } from "../src/lib/sid.js";
 import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { createApiCache } from "../src/api/cache.js";
 import { SID_CREDIT, SID_FAMILY } from "../e2e/api-world-sid.js";
@@ -258,7 +258,5 @@ describe("#707: the click script", () => {
     expect(SID_JS).not.toMatch(/role|alert\(|data-sid-error/u);
     expect(SID_JS).not.toMatch(/sessionStorage|indexedDB|document\.cookie|sendBeacon/);
     expect(SID_JS).toContain(`setTimeout(function () { ctl.abort(); }, ${String(SID_DEADLINE_MS)})`);
-    expect(carriesSid('<div class="sid-gate" data-sid-ids="1">')).toBe(true);
-    expect(carriesSid("<div>")).toBe(false);
   });
 });

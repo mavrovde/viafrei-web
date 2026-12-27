@@ -1337,7 +1337,6 @@
       "bandRange": "{a}–{b} kW",
       "bandFrom": "legalább {kw} kW",
       "plug": "Csatlakozó",
-      "type2": "2-es típus",
       "freeNow": "most szabad",
       "apply": "Alkalmaz",
       "reset": "Szűrők törlése",

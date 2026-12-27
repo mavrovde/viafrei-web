@@ -8,7 +8,7 @@
  *
  * The reads:
  *   - `getFuelStation` by the page's slug (`getFuelStation.fuelId` takes it since the release-A contract), with
- *     `FuelStationData.slug`. Its 404 is the 404 page (`keyNotFound`); another slug in the answer is the gone page (410), never a 301.
+ *     `FuelStationData.slug`. Its 404 is the 404 page; another slug in the answer is the gone page (410), never a 301.
  *   - `describeLocation` at the station's point: the town (its place page), the Land, the nearest junction, each
  *     credited to the family the answer names for it, as the charging page reads them.
  * The page itself shows no price: the prices are a person's request (`fuelStationApiRoute`), behind the same gate.
@@ -17,12 +17,10 @@ import { esc, landNameOf } from "@viafrei/design";
 import { mapSearchLink } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import { apiLangOf } from "../api/client.js";
-import { keyNotFound } from "../api/pending-operations.js";
 import { metaOf, type Attribution } from "../shared/answer-meta.js";
-import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personAsks, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
+import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personsFragment, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
 import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
 import { energyHeadOf, type EnergyPageAnswer } from "../lib/energy-page.js";
-import { AGENT_CLASS_HEADER } from "../lib/agent-class.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
 import { motorwayExitPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
@@ -31,7 +29,7 @@ import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
 import { isLang } from "../i18n/index.js";
 import { berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
-import { creditsOf, creditsOfSeveral } from "../shared/credit-lines.js";
+import { creditsOfSeveral } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { fuelHead } from "./heads.js";
 import { areaLabelOf } from "../features/charging/head.js";
@@ -42,14 +40,10 @@ import { placeCardsArea } from "../features/place/set.js";
 import { readPlaceCardsBundle } from "../features/place/reads.js";
 import { cardsLater, cardsLaterArea } from "../lib/place-cards-later.js";
 import type { ObjectArea } from "../lib/object-area.js";
-import { addressText, distanceText, gemeindeOf, priceText, rulingLinesOf } from "./place-fuel.js";
+import { addressText, distanceText, fuelFootHtml, gemeindeOf, GRADE_ORDER, isGrade, priceText, rulingLinesOf, type Grade } from "./place-fuel.js";
 import { isObj, num, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 
-/** The pump's rows (the main app's `FUEL_GRADE_ORDER`, as the place card's columns). */
-const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
-type Grade = (typeof GRADE_ORDER)[number];
-const isGrade = (g: unknown): g is Grade => typeof g === "string" && (GRADE_ORDER as readonly string[]).includes(g);
 
 const FUEL_STATION_API_PATH = "/v1/fuel-options/{fuelId}" as const;
 /** The prices slot's root class (the main app's `renderFuelPrices`). */
@@ -224,7 +218,7 @@ type FuelStationRead =
 async function readFuelStation(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number } = {}): Promise<FuelStationRead> {
   if (!isEnergySlug(slug)) return { kind: "missing" };
   const answer = await cache.get<unknown>(FUEL_STATION_API_PATH, { fuelId: slug }, { apiLang: apiLangOf(lang), first: true, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
-  if (answer.state === "not-found") return keyNotFound("getFuelStation") === "missing" ? { kind: "missing" } : { kind: "failed" };
+  if (answer.state === "not-found") return { kind: "missing" };
   const read = blockOf(answer);
   const station = read === null ? null : fuelStationOf(read.data);
   if (read === null || station === null) return { kind: "failed" };
@@ -292,10 +286,8 @@ function renderFuelPrices(lang: Lang, read: BlockRead, s: FuelPageStation, now: 
     const text = priceText(lang, p.priceEur);
     return [`<tr><th scope="row">${esc(c.grades[g])}</th><td><span class="fuelst__price num">${esc(text)}</span> <span class="fuelst__seen">${esc(fill(c.seen, { t: berlinWhen(lang, p.reportedAt, now) }))}</span></td></tr>`];
   });
-  const ctx = contextOf(lang, read);
-  const fuelCtx = { ...ctx, meta: { ...ctx.meta, language: "de", notesByFamily: Object.keys(ctx.meta.notesByFamily).length > 0 ? ctx.meta.notesByFamily : { tankerkoenig: ctx.meta.notes } } };
   const table = rows.length === 0 ? `<p class="pcard__fuelstate">${esc(c.noPrice)}</p>` : `<table class="fuelst"><caption>${esc(fill(c.caption, { u: c.unit }))}</caption><tbody>${rows.join("")}</tbody></table>`;
-  return `${root}${table}<footer class="pcard__foot">${sourcesFoot(lang, creditsOf(fuelCtx, [tk]))}</footer></div>`;
+  return `${root}${table}${fuelFootHtml(lang, contextOf(lang, read), tk)}</div>`;
 }
 
 /**
@@ -308,8 +300,7 @@ export async function fuelStationApiRoute(req: Request, o: { readonly cache: Api
   const slug = url.searchParams.get("station") ?? "";
   const lang = url.searchParams.get("lang") ?? "";
   if (!isEnergySlug(slug) || !isLang(lang)) return fuelAnswer(404, "");
-  const person = (req.headers.get(AGENT_CLASS_HEADER) ?? "").trim() === "" && personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment");
-  if (!person) return fuelAnswer(200, `<div class="${FUEL_PRICES_ROOT}"><p class="pcard__note">${esc(BLOCKS_COPY[lang].fuel.viewOnly)}</p></div>`);
+  if (!personsFragment(req)) return fuelAnswer(200, `<div class="${FUEL_PRICES_ROOT}"><p class="pcard__note">${esc(BLOCKS_COPY[lang].fuel.viewOnly)}</p></div>`);
   const r = await readFuelStation(o.cache, lang, slug, { timeoutMs: o.timeoutMs });
   // the prices of the page's own slug only: an older address is no station of its own
   if (r.kind === "missing" || r.kind === "gone") return fuelAnswer(404, "");

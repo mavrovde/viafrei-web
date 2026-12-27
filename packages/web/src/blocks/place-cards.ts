@@ -29,6 +29,7 @@ import { nameHtml } from "../shared/html.js";
 import { PLACE_LIMITS, PLACE_RINGS_M } from "../features/place/rules.js";
 import type { Point } from "../features/place/cells.js";
 import { footOf, isLamp, type Lamp, LAMP_WORD, ring } from "../features/place/parts.js";
+import { LAMP_CARD } from "../features/motorway/ampel.js";
 
 /** A place overview's named point, "lat,lon" to five places (the place page's cards' `at`); null without a name or a location. */
 export function namedPointOf(data: unknown): { readonly name: string; readonly at: string } | null {
@@ -118,9 +119,6 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPa
 /** The place Ampel's first reason (the order its list shows them); none when it has none. */
 export const firstReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null, now: Date): AmpelReason | undefined =>
   [...roadsAmpel(lang, roads, now).reasons, ...weatherAmpel(lang, weather, now).reasons][0];
-/** The words of the place Ampel's first reason, without markup. */
-export const placeAmpelReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null, now: Date): string | undefined => firstReason(lang, roads, weather, now)?.text;
-const AMPEL_KIND: Readonly<Record<Lamp, string>> = { red: "attention", amber: "info", green: "clear" };
 
 /**
  * The inline traffic light (the digest's `ampelSvg`): three lamps in a vertical housing, the lit one filled, each with
@@ -160,7 +158,7 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", () => nameHtml(label));
   const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", () => nameHtml(label));
   const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.map((x) => x.html).join("")}</ol>`;
-  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}${x.source ?? ""}</div></div>${placeMapFold(lang, placeMapHtml(lang, point, PLACE_RINGS_M.roads, marks, roads === null ? null : new Date(standOf(roads.meta)?.at ?? roads.meta.generatedAt), now))}</div>`;
+  return `<div role="region" class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}${x.source ?? ""}</div></div>${placeMapFold(lang, placeMapHtml(lang, point, PLACE_RINGS_M.roads, marks, roads === null ? null : new Date(standOf(roads.meta)?.at ?? roads.meta.generatedAt), now))}</div>`;
 }
 
 /**

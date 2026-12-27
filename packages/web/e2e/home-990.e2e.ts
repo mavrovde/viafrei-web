@@ -12,7 +12,6 @@ import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startMcpStub } from "../test/mcp-stub.js";
 import { EMBEDDED_TILES, FACTS } from "../src/lib/tiles.js";
-import { TILE_SHOW_BY_MS } from "../src/lib/fill.js";
 import { HOME_BLOCKS } from "../src/site/pages.js";
 
 const PORT = 8903;
@@ -119,12 +118,12 @@ describe("#990: the home, one topic in one place", () => {
     });
   }
 
-  it("the panels that miss the deadline are still filled: the fill script is inline on the home and on a place page, called with its deadline", async () => {
+  it("the panels that miss the deadline are still filled: the fill script is inline on the home and on a place page, called with its waits", async () => {
     for (const path of ["/de", "/de/place/berlin"]) {
       const r = await fetch(`${BASE}${path}`);
       const html = await r.text();
       expect(html, path).toMatch(/\(function panelFill\(/);
-      expect(html, path).toContain(`, ${String(TILE_SHOW_BY_MS)}, {"minMs":`);
+      expect(html, path).toContain(`, {"minMs":`);
     }
   });
 });

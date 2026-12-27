@@ -22,6 +22,7 @@ import type { Around, AroundJunction } from "../features/motorway/around.js";
 import { distanceText } from "./place-fuel.js";
 import { typedJunction } from "./junction-name.js";
 import { metresBetween } from "../shared/geo.js";
+import { moreFold } from "../shared/folds.js";
 
 type LL = { readonly lat: number; readonly lon: number };
 
@@ -184,7 +185,7 @@ export function youListHtml(lang: Lang, you: PageYou, rows: readonly YouRow[], c
   const c = BLOCKS_COPY[lang].mw.you;
   const head =
     you.dir !== null && before.length > 0
-      ? `<details class="pcard__more mwk__behindbox"><summary class="pcard__moresum">${esc(pluralWith(lang, c.behindMore, before.length, { n: before.length }))}</summary><div class="pcard__morebody"><ul class="${cls}">${before.join("")}</ul></div></details>`
+      ? moreFold(esc(pluralWith(lang, c.behindMore, before.length, { n: before.length })), `<ul class="${cls}">${before.join("")}</ul>`, "mwk__behindbox")
       : "";
   const top = you.dir === null ? before : [];
   return `${head}<ul class="${cls} mwk__road">${[...top, dividerHtml(lang, you, hereList), ...after, ...loose].join("")}</ul>`;

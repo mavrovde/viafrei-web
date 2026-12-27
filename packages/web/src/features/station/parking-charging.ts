@@ -21,7 +21,7 @@ function aroundListHtml(lang: Lang, items: readonly string[]): string {
   const rest = items.slice(STATION_AROUND_ROWS);
   const page = phonePage(lang, open, rest.length > 0);
   const fold = rest.length === 0 ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${lineHtml(lang, esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: items.length })), page.hidden)}</summary><ul class="pcard__list">${rest.join("")}</ul></details>`;
-  return `<ul class="pcard__list">${page.rows}</ul>${fold}${page.fold}${page.lifted}`;
+  return `<ul class="pcard__list">${page.rows}</ul>${fold}${page.fold}`;
 }
 /** A list's rows within the ring; null when the read failed or its answer is no list. */
 const ringRows = (r: BlockRead | null): readonly Row[] | null => (r === null || !Array.isArray(r.data) ? null : r.data.filter(isObj).filter((x) => (num(x["distanceM"]) ?? Infinity) <= STATION_PARKING_CHARGING_M));

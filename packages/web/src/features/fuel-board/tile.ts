@@ -23,7 +23,7 @@
  * cheapest price's station is named with its town, linked to the town's page at its fuel card when the answer gives the
  * town's slug.
  */
-import { esc, raw, tileNote, tileShell, type RenderedState } from "@viafrei/design";
+import { esc, raw, tileNote, tileShell, type TileState } from "@viafrei/design";
 import { CLARITY_STOP_CLASS } from "../../analytics/clarity.js";
 import { tt, type TileKey } from "../../home/copy.js";
 import { duration } from "../../shared/moments.js";
@@ -35,10 +35,10 @@ import { summaryHtml } from "./summary-html.js";
 import { summaryView } from "./summary.js";
 import type { FuelBoard } from "./types.js";
 
-const NOTE_KEY: Readonly<Record<Exclude<RenderedState, "ok">, TileKey>> = { stale: "tile.staleNote", empty: "tile.emptyNote", error: "tile.errorNote" };
+const NOTE_KEY: Readonly<Record<Exclude<TileState, "ok">, TileKey>> = { stale: "tile.staleNote", empty: "tile.emptyNote", error: "tile.errorNote" };
 
 /** The sentence under the title: what was asked when nothing at all is shown, else what the state means; "" when all is well. */
-function noteText(lang: Lang, b: FuelBoard, state: RenderedState, nothing: boolean): string {
+function noteText(lang: Lang, b: FuelBoard, state: TileState, nothing: boolean): string {
   if (nothing) return tt(lang, "fuel.asked", { w: duration(lang, b.windowSeconds) });
   return state === "ok" ? "" : tt(lang, NOTE_KEY[state]);
 }

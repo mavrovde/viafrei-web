@@ -30,17 +30,16 @@ import { LIVE_MAP_INDEX_ID } from "../features/live-map/rules.js";
 import { freshHtml } from "./motorway-card.js";
 import { lampHtml } from "../features/motorway/ampel.js";
 import type { Lamp } from "../features/motorway/conditions.js";
-import type { MotorwayCounts } from "./motorway-top.js";
+import { countsOf, worstFirst, type MotorwayCounts } from "./motorway-top.js";
 import { showsOriginal } from "../i18n/original.js";
-import { isCount, isObj } from "../shared/json.js";
+import { isObj } from "../shared/json.js";
 import { fillHtml } from "../shared/html.js";
+import { INDEX_SEARCH_MAX, motorwaySearchOf } from "../lib/motorway.js";
 
 /** At most this many motorways are named per line of the summary, the rest as "+N" (the main app's `SUMMARY_ROADS_MAX`). */
 export const SUMMARY_ROADS_MAX = SETTINGS.motorwayIndexSummaryRoads;
 /** The longest description the summary writes (the main app's `SEO_DESCRIPTION_MAX`); a longer one leaves the catalogue's. */
 export const INDEX_DESCRIPTION_MAX = SETTINGS.motorwayIndexDescriptionMax;
-/** The longest query the form takes (the main app's `INDEX_SEARCH_MAX`). */
-export const INDEX_SEARCH_MAX = SETTINGS.motorwayIndexSearchMax;
 
 type IndexSort = "number" | "worst";
 export type IndexQuery = { readonly q: string; readonly sort: IndexSort };
@@ -63,11 +62,6 @@ function hitsOf(v: unknown): readonly IndexHit[] | undefined {
 /** A text search: a query with no digit (a junction or a town); one with a digit is a motorway number. */
 const isTextSearch = (q: string): boolean => q !== "" && !/\d/u.test(q);
 
-function countsOf(v: unknown): MotorwayCounts | null {
-  if (!isObj(v)) return null;
-  const { closures, jams, warnings, roadworks } = v;
-  return isCount(closures) && isCount(jams) && isCount(warnings) && isCount(roadworks) ? { closures, jams, warnings, roadworks } : null;
-}
 const meetsOf = (v: unknown): readonly string[] => (Array.isArray(v) ? (v as readonly unknown[]).flatMap((x) => (typeof x === "string" ? [x] : isObj(x) && typeof x["road"] === "string" ? [x["road"]] : [])) : []);
 
 /** The rows of a `listMotorways` answer in the natural order; null for another shape. */
@@ -86,14 +80,7 @@ function indexRowsOf(data: unknown): readonly IndexRow[] | null {
 
 /** The address's choice (`motorwayIndexChoice`'s rules): the query cut as the shell cuts it, the order (most affected first by default). */
 export function indexQueryOf(params: URLSearchParams): IndexQuery {
-  const raw = params.get("q") ?? "";
-  const q = raw
-    .normalize("NFC")
-    .replace(/[^\p{L}\p{N} .\-]/gu, "")
-    .replace(/\s+/gu, " ")
-    .trim()
-    .slice(0, /\d/u.test(raw) ? 12 : INDEX_SEARCH_MAX);
-  return { q, sort: params.get("sort") === "number" ? "number" : "worst" };
+  return { q: motorwaySearchOf(params), sort: params.get("sort") === "number" ? "number" : "worst" };
 }
 
 /** A number search (the main app's `searchMotorways`): the motorway of that number first, then those whose number starts with it. */
@@ -104,15 +91,6 @@ export function searchByNumber(roads: readonly string[], q: string): readonly st
   const exact = roads.find((r) => r === `A${n}`);
   const hits = roads.filter((r) => r.slice(1).startsWith(n));
   return exact === undefined ? hits : [exact, ...hits.filter((r) => r !== exact)];
-}
-
-/** Most affected first: closures and jams together, the longest delay, the warnings, the roadworks; a row without counts last. */
-function worstFirst(a: IndexRow, b: IndexRow): number {
-  const s = (r: IndexRow): readonly number[] => (r.counts === null ? [-1, -1, -1, -1] : [r.counts.closures + r.counts.jams, r.worstDelayS ?? 0, r.counts.warnings, r.counts.roadworks]);
-  const x = s(a);
-  const y = s(b);
-  for (let k = 0; k < x.length; k += 1) if (x[k] !== y[k]) return (y[k] ?? 0) - (x[k] ?? 0);
-  return compareMotorways(a.road, b.road);
 }
 
 const SUMMARY_KINDS = ["closures", "jams", "roadworks"] as const;

@@ -28,6 +28,7 @@ import { t } from "../src/i18n/index.js";
 import { MOTORWAY_REGISTER, motorwayPageAt } from "../src/site/motorways.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, snapshotOf, type ApiMock } from "./api-mock.js";
+import { siteCss } from "./site-css.js";
 
 const ROOT = new URL("../../../", import.meta.url);
 const read = (p: string): string => readFileSync(new URL(p, ROOT), "utf8");
@@ -131,7 +132,7 @@ describe("the shell's own badge and its words (AC 4)", () => {
 
 describe("the look (AC 5): hover and focus only, no new colour", () => {
   it("a.shield's rules set no colour, background or border", () => {
-    const css = read("packages/web/src/styles/site.css");
+    const css = siteCss();
     const rules = [...css.matchAll(/^a\.shield[^{]*\{([^}]*)\}/gm)].map((m) => m[1] ?? "");
     expect(rules.length).toBeGreaterThanOrEqual(2);
     for (const r of rules) expect(r).not.toMatch(/(?:^|;)\s*(?:color|background|border|box-shadow|outline)\s*:/);

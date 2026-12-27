@@ -24,10 +24,9 @@ import { energyPath } from "../site/energy.js";
 import { motorwayPath, MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
-import { AGENT_CLASS_HEADER } from "./agent-class.js";
 import { escQuoted } from "../shared/html.js";
 import { bodyOf } from "./fragment-route.js";
-import { personAsks } from "./fuel-refresh.js";
+import { personsFragment } from "./fuel-refresh.js";
 import { logFragmentFailure } from "./log.js";
 import { readDeadline } from "./read-deadline.js";
 import { SETTINGS } from "./settings.js";
@@ -47,15 +46,10 @@ type SpotOptions = { readonly baseUrl: string | undefined; readonly timeoutMs?: 
 const HEADERS = { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } as const;
 const none = (status = 204): Response => emptyAnswer(status, HEADERS);
 
-/** C3: a person's fetch from this origin's page, and no class nginx gave a robot. */
-function spotAsks(req: Request): boolean {
-  if ((req.headers.get(AGENT_CLASS_HEADER) ?? "").trim() !== "") return false;
-  return personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment");
-}
-
 export async function spotRoute(req: Request, o: SpotOptions): Promise<Response> {
   if (req.method !== "POST") return emptyAnswer(405, { ...HEADERS, allow: "POST" });
-  if (!spotAsks(req)) return none();
+  // C3: a person's fetch from this origin's page, and no class nginx gave a robot
+  if (!personsFragment(req)) return none();
   const b = await bodyOf(req);
   const lang = typeof b?.["lang"] === "string" && isLang(b["lang"]) ? b["lang"] : null;
   const lat = num(b?.["lat"]);

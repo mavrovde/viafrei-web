@@ -14,9 +14,8 @@
  * literals of tracked and untracked `.ts`, `.astro` and `.svelte` files
  * under each package's `src/`, tests and goldens excluded; a token holding
  * an interpolation (`${…}`, `{…}`) is not a name and is skipped. A class
- * built in code (`C.tile`, `stateClass(s)`, Astro's `class:list`) is not a
- * literal and is not read — the first two are the vocabulary by
- * construction.
+ * built in code (`C.tile`, Astro's `class:list`) is not a literal and
+ * is not read — the first is the vocabulary by construction.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -81,6 +80,6 @@ describe("#922 D2: runtime class literals are the shared vocabulary or listed", 
     expect(classLiterals('<p class="tile__note">x</p><span class="a  b">')).toEqual(["tile__note", "a", "b"]);
     expect(classLiterals('`<li class="pcard pcard--${v}">` <div class={x}>')).toEqual(["pcard"]);
     expect(classLiterals('/class="(?:tile--[a-z]+ )?is-(ok|stale)"/ `<b class="${on === 1 ? "x" : "y"}">`')).toEqual([]);
-    expect(SHARED.has("tile__note") && SHARED.has("age__state") && SHARED.has("is-loading")).toBe(true);
+    expect(SHARED.has("tile__note") && SHARED.has("age__state") && SHARED.has("is-stale")).toBe(true);
   });
 });

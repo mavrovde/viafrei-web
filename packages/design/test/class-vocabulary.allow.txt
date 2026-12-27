@@ -1079,7 +1079,6 @@ mwk__you
 mw-key--entry
 mw-key--you
 mwk__herelist
-mwk__behindbox
 ampel__reason--in-roads
 ampel__reason--in-warnings
 pcard__links
@@ -1134,6 +1133,7 @@ late-error
 # the longest stretch without a fast charger, in the charging card (src/blocks/motorway-charging-gap.ts): the main app's own class, styled by the site's stylesheet as a column of a head and its lines; no shared class stacks them so.
 motorway__chgap
 # the states a departure row, its line badge and a status lamp are composed in, written out for the station's first screen (src/styles/first-screen.ts): their rules stand before the sheet.
+is-loading
 is-shown
 pcard__dep
 pcard__dep--cancelled

@@ -1,6 +1,6 @@
 /**
  * The place page from viafrei-api against today's (test/fixtures/todays-place-outline.json, recorded from today's
- * site's own renderer by scripts/record-todays-place-outline.sh): the cards' headings in today's order with the
+ * site's own renderer before it was retired): the cards' headings in today's order with the
  * neighbouring towns and the low-emission zone last, the neighbouring towns' rows, and the zone's boundary sentence at
  * the place's centre. The API answers here mirror the recorded world: two neighbouring towns (one along the A1 and
  * A3 with a green lamp, one along none) and the place's centre inside the national register's zone of Köln.

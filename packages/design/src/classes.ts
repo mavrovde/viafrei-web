@@ -3,7 +3,7 @@
  * `tileShell`, `agePill`, `creditLine` and their pieces emit, and what a
  * package writes when it draws one of those pieces itself. A class here is a
  * contract with a stylesheet — `test/css-coverage.test.ts` asserts every value
- * of `C` has at least one rule in `packages/web/src/styles/site.css` — so a
+ * of `C` has at least one rule in `packages/web/src/styles/site/` — so a
  * class renamed in one place is a red test, not an unstyled tile.
  *
  * `HOOK` is the other kind: a class no stylesheet styles on purpose, written
@@ -55,7 +55,7 @@ export const C = {
   allNone: "all-none",
   allNoneOpt: "all-none__opt",
   allNoneSep: "all-none__sep",
-  /** #1181 feature 2: today's timeline (`timeline.ts`), one strip of hours with a `:target` panel per reported hour. */
+  /** #1181 feature 2: today's timeline (the motorway page's), one strip of hours with a `:target` panel per reported hour. */
   timeline: "timeline",
   timelineHead: "timeline__head",
   timelineBars: "timeline__bars",

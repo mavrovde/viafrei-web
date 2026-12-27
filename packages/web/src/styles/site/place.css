@@ -1,0 +1,96 @@
+/* ---------------------------------------------------------------------------
+ * #564 — the location-aware home: the pill, the place sheet and the place
+ * cards (the digest's `place-tiles.ts` markup). Existing tokens only, so the
+ * contrast gate's pairs cover every colour here; severity is never colour
+ * alone — every attention card also carries its badge word.
+ * ------------------------------------------------------------------------- */
+.placebar { padding-block: var(--s-4) var(--s-2); }
+/* owner redesign, 2026-12-06: on the home, a seam between the landing pitch (the hero) and the visitor's own place
+   below it, so the two read as separate cards rather than one mixed column — a hairline rule that costs no extra
+   height (#1177's first-screen budget on a phone stays exactly as tight as it was; from 600 px up there is room to
+   also breathe a little). Scoped to the home: a place page's own block sits right under its H1 and status, where a
+   border would only repeat the breadcrumb's rule above it. */
+.desk--home .desk__col--place > .placebar { border-top: 1px solid var(--line); }
+@media (min-width: 600px) { .desk--home .desk__col--place > .placebar { margin-top: var(--s-5); padding-top: var(--s-4); } }
+.placepill { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2); min-height: var(--target); padding: var(--s-2) var(--s-4); border-radius: var(--r-pill); border: 1.5px solid var(--accent); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-1); cursor: pointer; text-align: start; }
+.placepill:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.placepill { max-width: 100%; }
+/* A full label ("Dachsweg 12, Alsdorf", v2.0.10) stays on one line and ends in an ellipsis at 375 px. */
+.placepill__label { font-weight: var(--weight-strong); min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.placebar__kept { margin: var(--s-2) 0 0; font-size: var(--fs-meta); color: var(--fg-muted); }
+.placebar__kept[hidden] { display: none; }
+/* "Use my location" gave no fix (location/island/): said where it is seen, not only to a screen reader. */
+.placebar__geo { margin: var(--s-2) 0 0; font-size: var(--fs-0); color: var(--fg); max-width: 60ch; }
+.placebar__geo[hidden] { display: none; }
+.placebar__forget { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; min-height: var(--target); }
+.placebar__forget:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.place__title { overflow-wrap: anywhere; }
+.placepill__how { color: var(--fg-muted); }
+.placebar__why { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); max-width: 60ch; }
+.placebar__credit { margin: var(--s-3) 0 0; font-size: var(--fs-0); color: var(--fg-muted); }
+.placebar__credit a { color: inherit; }
+/* #1088: the place headline — "Live für [📍 X ▾] [🇩🇪 Ganz Deutschland]", one radio group; the row stays on screen
+   (sticky) while the place section does, as its summary. */
+.placehead { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding-block: var(--s-2); background: var(--bg); font-size: var(--fs-2); font-weight: var(--weight-strong); }
+.placehead__lead { white-space: nowrap; }
+.placehead__scope { display: inline-flex; flex-wrap: wrap; gap: var(--s-2); min-width: 0; max-width: 100%; }
+.placehead__opt { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--target); max-width: 100%; padding: var(--s-1) var(--s-3); border-radius: var(--r-pill); border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); font-size: var(--fs-1); text-decoration: none; }
+.placehead__opt[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.placehead__opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.placehead__more { color: var(--fg-muted); }
+.placehead__src { margin: 0 0 var(--s-2); font-size: var(--fs-0); color: var(--fg-muted); }
+.placehead__confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-2); font-size: var(--fs-0); }
+.placehead__confirm[hidden], .placehead__upd[hidden] { display: none; }
+/* #1190: the IP guess's question in a road page's fold is one row where the words fit, so it costs the first screen ~50 px */
+@media (max-width: 600px) {
+  .site-place__wrap[data-fold] .placehead__confirm { gap: 0 var(--s-1); }
+  .site-place__wrap[data-fold] .placehead__confirm .btn { padding: var(--s-1) var(--s-2); font-size: inherit; }
+}
+.placehead__results { grid-column: 1 / -1; }
+.placehead__upd { margin: 0 0 var(--s-2); font-size: var(--fs-0); color: var(--fg); }
+.placehead__note { margin: 0 0 var(--s-3); padding: var(--s-3); border: 1px dashed var(--line); border-radius: var(--r-sm); background: var(--surface); }
+.placehead__note[hidden] { display: none; }
+.place-sug { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-2); }
+.pcard__at { display: inline-block; margin-block: var(--s-1); font-size: var(--fs-0); color: var(--fg-muted); }
+.pcard__atname { font-weight: var(--weight-strong); color: var(--fg); }
+/* #1088: the hero in two parts around the place block */
+.hero--head { padding-block-end: 0; }
+.hero--head .hero__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "act"; }
+.hero--rest .hero__grid { grid-template-areas: "lead talk" "more talk"; }
+@media (max-width: 860px) { .hero--rest .hero__grid { grid-template-areas: "talk" "lead" "more"; } }
+/* Held while the place this device remembers loads (location/island/): no visible jump from the IP guess. */
+.place-slot[data-pending] { position: relative; min-height: calc(var(--s-3) * 2 + 1.5em); }
+.place-slot[data-pending] > * { visibility: hidden; }
+.place-slot[data-pending]::before { content: attr(data-loading); position: absolute; inset-inline: 0; top: var(--s-3); color: var(--fg-muted); font-size: var(--fs-1); }
+.place-slot { margin-top: var(--s-3); }
+.place-slot:empty { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .place-slot.is-new .place { animation: vf-place-in 600ms var(--ease); }
+}
+@keyframes vf-place-in { from { opacity: 0.35; } to { opacity: 1; } }
+.place-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.place-chips .place-opt { text-decoration: none; min-height: var(--target); }
+/* 2.4.6: a remembered POSITION is a button (a position never stands in a URL), drawn like the links beside it */
+button.place-opt { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
+.place-page__head { padding-top: var(--s-5); }
+/* #1112: the position bar — inline, no dialog: "Mein Standort" on its own row (#1139), the search, then ONE row of chips that scrolls
+   sideways on a narrow screen (never a second screen of chips, never a horizontal page scroll). */
+.placepos__search { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2); }
+.placepos__geo[hidden] { display: none; }
+.placepos__search .placehead__results { grid-column: 1 / -1; }
+/* #1139: "Mein Standort" on its own row above the search, never beside the box (it read as the search's button); a full
+   sentence in most languages, so it wraps rather than pushing a phone's page past 375 px */
+.placepos__geo { display: inline-flex; align-items: center; gap: var(--s-1); margin-bottom: var(--s-2); max-width: 100%; white-space: normal; text-align: start; }
+.placepos__row { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2); min-width: 0; }
+.placepos__lbl { flex: none; font-size: var(--fs-0); color: var(--fg-muted); }
+.placepos__chips { position: relative; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-block: 2px; }
+.placepos__chips li { flex: none; display: inline-flex; align-items: center; }
+.chip__x { min-width: var(--target); min-height: var(--target); padding: 0; border: 0; background: none; color: var(--fg-muted); font: inherit; cursor: pointer; }
+.chip__x:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.placepos__privacy { margin-top: var(--s-2); font-size: var(--fs-0); color: var(--fg-muted); }
+.placepos__privacy summary { cursor: pointer; min-height: var(--target); display: flex; align-items: center; gap: var(--s-1); }
+.placepos__privacy p { margin: var(--s-1) 0 0; max-width: 70ch; }
+/* #1112: the cards on screen stay while the next place's load, dimmed — never blanked. */
+.place-slot.is-updating:not(.mwa-slot) { opacity: 0.55; transition: opacity 0.15s; }
+
+.place-page__head h1 { margin: 0 0 var(--s-2); font-size: var(--fs-6); }

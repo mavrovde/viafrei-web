@@ -129,10 +129,6 @@
  * moved the next-oldest off: the e-clearing.net charger in Düsseldorf (v1.8.1, #468; re-asked in v1.8.10), deleted
  * here and from the seven catalogues in the same change. The charging domain keeps its newer cards (EnBW, Eco-Movement,
  * OCPDB, the Ladesäulenregister).
- * Each carries `recheck`: after the v1.8.1 (or v1.8.2) deploy, ask production the same
- * question and either confirm the figures still describe that answer's shape
- * or replace them (and the "Stand") with production's — then drop the flag.
- * `recheckAfterDeploy()` is the list, and `test/live-examples.test.ts` pins it.
  *
  * 2.1.24 (#746, owner 2026-10-15: "restore every removed example"), ASKED OF PRODUCTION (mcp.viafrei.de,
  * serverInfo 2.1.23) on 2026-10-16 between 21:14 and 21:21 Europe/Berlin, one call per card with `language: "de"`,
@@ -238,11 +234,6 @@ export function connectExamples(now: Date): readonly LiveExample[] {
 /** Every value still waiting for a production answer, as `<example>.<value>`. */
 export function pendingValues(): readonly string[] {
   return LIVE_EXAMPLES.flatMap((e) => Object.entries(e.values).filter(([, v]) => v === TODO_VALUE).map(([k]) => `${e.key}.${k}`));
-}
-
-/** Every example whose figures came from a recording and must be re-checked against production after the deploy. */
-export function recheckAfterDeploy(): readonly string[] {
-  return LIVE_EXAMPLES.filter((e) => e.recheck !== undefined).map((e) => e.key);
 }
 
 /** The proper names an example's question and answer may carry, by placeholder. */

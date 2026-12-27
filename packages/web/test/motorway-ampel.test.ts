@@ -10,6 +10,7 @@ import { ampelSwapScript, liftAmpel, liftAroundAmpel } from "../src/lib/motorway
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
 import { appReference } from "./app-reference.js";
 import { ISLAND_SOURCE } from "./script-source.js";
+import { siteCss } from "./site-css.js";
 const { renderAmpel, renderMotorwayPage } = await appReference(import.meta.url, "@viafrei/digest");
 
 const NOW = new Date("2026-10-21T08:00:00Z");
@@ -85,7 +86,7 @@ describe("the layout", () => {
     expect(astro.indexOf("<MotorwayPlace")).toBeLessThan(astro.indexOf('class="wrap motorway-page"'));
   });
   it("styles the lamps from tokens only", () => {
-    const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8");
+    const css = siteCss();
     const block = css.slice(css.indexOf("#895: the motorway Ampel"));
     expect(block).toContain("var(--lamp-stop)");
     expect(block).toContain("var(--lamp-wait)");

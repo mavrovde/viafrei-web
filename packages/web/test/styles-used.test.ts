@@ -6,7 +6,7 @@
  * What this does not see: the values after `--`. `pcard--gone` passes because the code writes `pcard--${state}`,
  * whether or not a state is called `gone`.
  */
-import { RENDERED_STATES } from "@viafrei/design";
+import { TILE_STATES } from "@viafrei/design";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -24,10 +24,10 @@ const amenities = Object.keys(de.mw.amenity.words).map((k) => k.replaceAll("_", 
 const STARTS: Readonly<Record<string, readonly string[]>> = {
   "am-": amenities, // an amenity of a parking place, the card's filter reads it
   "nb-": amenities, // an amenity beside the parking place
-  "is-": RENDERED_STATES, // a tile's state
+  "is-": TILE_STATES, // a tile's state
 };
 
-const sheets = read("web/src", /\.css$/u) + read("design/src", /\.css$/u);
+const sheets = read("web/src", /\.css$/u) + read("design", /^[^\/]+\.css$/u);
 const css = sheets.replace(/url\([^)]*\)/gu, "");
 const code = read("web/src", /\.(?:ts|astro)$/u) + read("design/src", /\.ts$/u);
 const written = new Set(code.match(/[\w-]+/gu));

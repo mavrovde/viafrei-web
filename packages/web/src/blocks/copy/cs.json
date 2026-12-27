@@ -1386,7 +1386,6 @@
       "bandRange": "{a}–{b} kW",
       "bandFrom": "od {kw} kW",
       "plug": "Konektor",
-      "type2": "Typ 2",
       "freeNow": "volné nyní",
       "apply": "Použít",
       "reset": "Zrušit filtry",

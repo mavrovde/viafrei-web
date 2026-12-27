@@ -50,6 +50,4 @@ export type LiveExample = {
    * `test/live-examples.test.ts` refuses such an example without it.
    */
   readonly verbatim?: string;
-  /** Read off a recording, not production: to be re-checked against production after the deploy that enables the feed. */
-  readonly recheck?: "v1.8.1" | "v1.8.2" | "v1.8.9" | "v1.8.10" | "v1.9.14";
 };

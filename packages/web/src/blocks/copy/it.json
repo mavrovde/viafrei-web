@@ -1338,7 +1338,6 @@
       "bandRange": "{a}–{b} kW",
       "bandFrom": "da {kw} kW",
       "plug": "Presa",
-      "type2": "Tipo 2",
       "freeNow": "libero ora",
       "apply": "Applica",
       "reset": "Azzera i filtri",

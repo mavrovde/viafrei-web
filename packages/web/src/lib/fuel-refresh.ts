@@ -39,7 +39,7 @@
  *     until the page's own script POSTs it (#981 C1);
  *   - the home's own automatic reload (`<meta http-equiv="refresh">`, every 20
  *     minutes) is a navigation too, so it goes to a MARKED address
- *     (`?r=auto`, `AUTO_RELOAD_URL`) and a marked render asks nothing — nor
+ *     (`?r=auto`, `HOME_REFRESH_URL`) and a marked render asks nothing — nor
  *     does the island on that page until the person touches the place bar (it
  *     sends `how: "held"`, the one `how` that never asks);
  *   - a fragment request asks only when the browser says it came from THIS
@@ -55,11 +55,11 @@
  * `#ort-tanken`).
  */
 import { CRAWLER } from "../location/server.js";
-import { HOME_REFRESH_URL } from "../site/pages.js";
 import { isAutomationAgent } from "../site/crawlers.js";
 import { claimsPriority } from "../overload/verified-class.js";
 import { logLine } from "./log.js";
 import { SETTINGS } from "./settings.js";
+import { AGENT_CLASS_HEADER } from "./agent-class.js";
 
 /**
  * How the island says it got the place (`how` in the POST body); `fill` is the
@@ -76,8 +76,6 @@ export const HOWS = ["ip", "page", "manual", "browser", "saved", "auto", "fill"]
 export const HELD = "held" as const;
 /** The query parameter the home's automatic reload carries (`r=auto`): a marked render asks nothing. */
 const AUTO_RELOAD_PARAM = "r";
-/** The meta refresh's target: the same page, marked. Relative, so it keeps the path (`site/pages.ts`, pinned equal by a test). */
-export const AUTO_RELOAD_URL = HOME_REFRESH_URL;
 /** Whether a URL is the home's automatic reload. */
 export function isAutoReload(url: string | URL | undefined): boolean {
   if (url === undefined) return false;
@@ -174,6 +172,16 @@ const isScriptFetch = (h: { get(n: string): string | null }): boolean =>
 export type AskingRequest = { readonly method: string; readonly headers: { get(n: string): string | null }; readonly url?: string };
 
 /**
+ * A GET or a POST from a browser's agent: no crawler, no client that declares automation (#1221: Lightpanda,
+ * HeadlessChrome, … never start a provider request) and no prefetch.
+ */
+function browserAsks(req: AskingRequest): boolean {
+  if (req.method !== "GET" && req.method !== "POST") return false;
+  const ua = req.headers.get("user-agent") ?? "";
+  return ua.trim() !== "" && !CRAWLER.test(ua) && !isAutomationAgent(ua) && !isPrefetch(req.headers);
+}
+
+/**
  * A person's own request, not a robot, a prefetch, a HEAD, a script or an
  * automatic reload. `document`: a page render (a top-level navigation, not
  * the marked reload) — since #981 C1 it decides only whether the page carries
@@ -183,17 +191,17 @@ export type AskingRequest = { readonly method: string; readonly headers: { get(n
  */
 export function personAsks(req: AskingRequest, kind: "document" | "fragment"): boolean {
   const h = req.headers;
-  if (req.method !== "GET" && req.method !== "POST") return false;
-  const ua = h.get("user-agent") ?? "";
-  // #1221: a client that declares automation (Lightpanda, HeadlessChrome, …) never starts a provider request
-  if (ua.trim() === "" || CRAWLER.test(ua) || isAutomationAgent(ua)) return false;
-  if (isPrefetch(h)) return false;
+  if (!browserAsks(req)) return false;
   // #981 review B1: a fragment is a script's fetch from this origin's page — same-origin AND the shape of a fetch
   // (`Sec-Fetch-Dest: empty`, a cors or same-origin mode), so a walk replaying a navigation's headers asks nothing.
   if (kind === "fragment") return isScriptFetch(h);
   if (h.get("sec-fetch-mode") !== "navigate" || h.get("sec-fetch-dest") !== "document") return false;
   return !isAutoReload(req.url);
 }
+
+/** A person's script asks for this fragment: `personAsks`, and nginx put the request in no agent class (#1141). */
+export const personsFragment = (req: Request): boolean =>
+  (req.headers.get(AGENT_CLASS_HEADER) ?? "").trim() === "" && personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment");
 
 /** The fetch metadata headers a browser that knows them sends with every request. */
 const FETCH_METADATA = ["sec-fetch-site", "sec-fetch-mode", "sec-fetch-dest", "sec-fetch-user"] as const;
@@ -207,11 +215,7 @@ const FETCH_METADATA = ["sec-fetch-site", "sec-fetch-mode", "sec-fetch-dest", "s
  * (`lib/place-cards-later.ts`). A request with any of the headers present is judged by them, never here.
  */
 export function asksWithoutFetchMetadata(req: AskingRequest): boolean {
-  const h = req.headers;
-  if (req.method !== "GET" && req.method !== "POST") return false;
-  const ua = h.get("user-agent") ?? "";
-  if (ua.trim() === "" || CRAWLER.test(ua) || isAutomationAgent(ua) || isPrefetch(h)) return false;
-  return FETCH_METADATA.every((n) => h.get(n) === null);
+  return browserAsks(req) && FETCH_METADATA.every((n) => req.headers.get(n) === null);
 }
 
 /**

@@ -1,0 +1,464 @@
+/* From 1024 px: the header in two rows, each page's grid, the collapse. */
+/* ------------------------------------------------------------ desktop --- */
+/* #1180 (the desktop dashboard): from 1024 px the header is two thin rows — the brand, "Mit Ihrer KI verbinden" and the
+   language (the four anchors and the claim wait on the connect page and in the footer), then the beta notice on the left
+   and the folded place bar on the right: the pill, "Ganz Deutschland", the one search field and the opener. Each row
+   reads left to right in DOM order, so the visual order is the focus order (#1158) and the phone's layout is what it
+   was. Opened (the opener, the pill), the bar takes the full width under them. The home before it knows a place
+   (no `data-fold` yet, open on a phone) is folded the same way here (owner 2026-11-06: the compact header wins from
+   1024 px); a page without the opener (the search page) keeps today's header. */
+@media (min-width: 1024px) {
+  .site-head:has(> .site-place #place-open) {
+    /* 2026-12-06: the beta notice is now a pill inside the header row (`.site-head__row`) beside the brand, not a row
+       of its own, so the grid under it keeps one column — the place bar alone. */
+    display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
+    padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2));
+  }
+  .site-head:has(> .site-place #place-open) > .site-head__row { grid-area: 1 / 1; width: auto; margin: 0; min-height: 48px; }
+  .site-head:has(> .site-place #place-open) .site-nav, .site-head:has(> .site-place #place-open) .brand__claim { display: none; }
+  /* the button and the language at the row's right end, so the language panel (right-aligned to its summary) opens
+     inside the viewport — left-clustered, it opened at x −96 at 1366 px (tiles.e2e, real fragments) */
+  .site-head:has(> .site-place #place-open) > .site-head__row > .site-head__cta { margin-left: auto; }
+  .site-head:has(> .site-place #place-open) > .site-place { grid-area: 2 / 1; border-top: 0; min-width: 0; }
+  /* (the opener's id in the selector too: without it the folded rule above, which names #place-open, outweighs this one) */
+  .site-head:has(> .site-place #place-open):has(> .site-place [data-fold="open"]) > .site-place { grid-area: 3 / 1 / 4 / -1; border-top: 1px solid var(--line); }
+  .site-place .site-place__wrap:has(#place-open):not([data-fold="open"]) .btn.site-place__open { display: inline-flex; flex: none; justify-content: center; width: var(--target); min-height: var(--target); margin: 0; padding: 0; border-color: var(--line); }
+  .site-place .site-place__wrap[data-fold="open"] .btn.site-place__close { display: inline-flex; align-self: flex-start; margin: 0; padding: var(--s-1) var(--s-3); border-color: var(--line); font-size: var(--fs-1); }
+  .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__open-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* the line: the pill, then the field filling what is left; the status, "Mein Standort", the chips and the lock wait
+     behind the pill. What the browser keeps and the IP guess's question stay in view, on a second line of the cell. */
+  .site-place__wrap:has(#place-open):not([data-fold="open"]) { flex-direction: row; flex-wrap: wrap; align-items: center; width: auto; margin: 0; padding-block: var(--s-1); gap: var(--s-1) var(--s-2); }
+  .site-place__wrap:has(#place-open):not([data-fold="open"]) .placehead { flex: none; flex-wrap: nowrap; }
+  .site-place__wrap:has(#place-open):not([data-fold="open"]) :is(.placehead__lead, .placehead__src) { display: none; }
+  .site-place__wrap:has(#place-open):not([data-fold="open"]) .placepill { flex-wrap: nowrap; max-width: 16rem; }
+  .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__rows > :is(.site-place__geo, .placebar__geo, .site-place__tools), .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__foot > .placepos__privacy, .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__foot:not(:has(#place-kept:is(:not([hidden]), [data-held]))) { display: none; }
+  .site-place .site-place__wrap:has(#place-open):not([data-fold="open"]) .site-place__search { flex: 1 1 9rem; width: auto; min-width: 9rem; max-width: 28rem; }
+  /* #1201: the second line (what the browser keeps, the IP guess's question) takes the cell's width and gives it none:
+     its one-line length was the cell's max-content, so a kept place widened the auto column and squeezed the beta
+     notice into a ~60 px column, the header 311 px tall at 1024 px. With 18rem held for the notice the line wraps
+     inside the cell, and the field's basis is 9rem so the pill, "Ganz Deutschland", the opener and the field stay one
+     line at 1024 px */
+  .site-place__wrap:has(#place-open):not([data-fold="open"]) :is(.site-place__foot, .placehead__confirm) { flex-basis: 100%; line-height: 1.2; contain: inline-size; }
+  .site-place__wrap:has(#place-open):not([data-fold="open"]) .placehead__confirm .btn { min-height: 28px; padding-block: 0; }
+  .site-place__wrap:has(#place-open):not([data-fold="open"]) .placebar__forget { min-height: 24px; }
+}
+/* #1180: a dashboard page's grid. The left column (about 60 %) holds the page's blocks in their DOM order — the head
+   first (H1, status line, top items, jump links), then its sections; the right column (about 40 %) the page's map,
+   sticky, with its legend and its credit lines under it in the same box, which scrolls on its own when it is taller
+   than the window, so a credit never leaves the map it covers. A road page's fragment is one section: its children
+   stand in the grid as they stand in the page (`display: contents`), so the map needs no second copy and a swap of the
+   fragment's content keeps the layout. */
+@media (min-width: 1024px) {
+  html.has-desk { --max: 1360px; }
+  .desk { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); column-gap: var(--s-5); align-items: start; }
+  .desk > *, .desk--road .motorway-page > .motorway > * { grid-column: 1; min-width: 0; }
+  .desk .wrap { width: auto; margin-inline: 0; }
+  .desk--road .motorway-page, .desk--road .motorway-page > .motorway { display: contents; }
+  /* the eight-screen budget (#1180 AC 5): the cards that never fold — the closures and the jams — take the column's width,
+     their rows two by two. Half a column wide, the longer of the two stretched the other's row with it (a road's six
+     closures made a 1 500 px row beside two jams); the same rows, each the width it had, now stand in half the height.
+     A row that is not an event (the visitor's own position, `.mwk__you`, D13) takes the whole width. */
+  .desk--road #mw-cards > :is(#mwk-closures, #mwk-jams) { grid-column: 1 / -1; }
+  .desk--road #mw-cards > :is(#mwk-closures, #mwk-jams) > .motorway__list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-4); align-items: start; }
+  .desk--road #mw-cards > :is(#mwk-closures, #mwk-jams) > .motorway__list > :not(li[id]) { grid-column: 1 / -1; }
+  /* a place: the place bar, its slot and the fragment's section stand aside, so the Ampel card is a cell of the grid */
+  .desk--place .placebar, .desk--place .placebar > .wrap, .desk--place .place-slot, .desk--place .place-slot > .place { display: contents; }
+  .desk--place :is(.placebar > .wrap, .place-slot, .place-slot > .place) > * { grid-column: 1; min-width: 0; }
+  /* the fragment's own flex gap is gone with its box: the same space under each block (a grid row-gap would also open
+     between the empty rows the sticky card spans) */
+  .desk--place .place-slot > .place > * { margin-block: 0 var(--s-3); }
+  /* a station: its fragment's wrappers stand aside, so the board and each of the station's cards is a cell of the left
+     column, and the nearby stops' card — the station's map — the sticky cell of the right; the area under them as one block.
+     #1195: the station's part is a box of its own (`.desk__top`, the grid's columns as a subgrid), so the sticky map is
+     held by that box and ends with it: a sticky grid item is held by the whole grid, not by its rows, and it scrolled on
+     over the area's cards under it. */
+  .desk--station > .desk__top { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
+  .desk--station > .desk__top > * { grid-column: 1; min-width: 0; }
+  .desk--station > .desk__top > .wrap, .desk--station .stpage, .desk--station .stlive { display: contents; }
+  /* LCP 1: the page head's H1 and first block in the left column by name, not by auto-placement: before the sheet the
+     nearby card (the right column's sticky cell) is held back, so the first block flowed into the free right cell beside
+     the H1 and jumped to the left when the sheet came (desktop station CLS 0.351) */
+  .desk--station > .desk__top > .wrap > * { grid-column: 1; min-width: 0; }
+  .desk--station :is(.stpage, .stlive) > * { grid-column: 1; min-width: 0; margin-block: 0 var(--s-2); }
+  /* owner 2026-11-15, "compact desktop" (the eight-screen budget): the station's own cards a little tighter than a phone's */
+  .desk--station .stpage__card { padding-block: var(--s-3); }
+  /* the area under the station, the full width (the sticky map's own rows end above it), and its Ampel's map behind
+     its line as on a phone (#1175) — the browser's own fold */
+  .desk--station > .placebar { grid-column: 1 / -1; padding-block-start: 0; }
+  /* the area's speed card the full width (owner 2026-12-11 "Fold everything needed"): its § 23 StVO notice stands in view
+     whole (it never folds), and in one of the grid's three columns it stood ~310 px tall, its card alone in the last row */
+  .desk--station .place__cards > #pcard-speed { grid-column: 1 / -1; }
+  /* the map card in the narrower column: the drawing over its stops, as large as the column lets it be */
+  .desk--station #pcard-station-nearby .stlive__nearby { grid-template-columns: minmax(0, 1fr); }
+  .desk--station #pcard-station-nearby .stmap { max-width: min(100%, 22rem); }
+  .desk--station #place-ampel > .ampel__mapfold > .fold__summary { display: list-item; }
+  .desk--station #place-ampel > .ampel__mapfold:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
+  /* #1196: the panel shows all it holds — no height of its own, nothing scrolls inside it. It sticks under the header
+     with its map; a panel taller than the window keeps its foot below it until its own area ends, and then the end of
+     the area carries it up and shows the rest (#1195: the box holding it ends where its rows do — the grid, or the
+     station's `.desk__top` — so it never scrolls over a block, and its last line is reached by the page's scroll). */
+  .desk .desk__side, .desk--road .motorway-page > .motorway > .motorway__map, .desk--place .place-slot > .place > #place-ampel, .desk--station .stlive > #pcard-station-nearby { grid-column: 2; grid-row: 1 / span 99; position: sticky; top: calc(var(--desk-top, 7rem) + var(--s-3)); align-self: start; }
+  .desk .motorway__map > * { flex: none; }
+  .desk .motorway__map .motorway__svg { max-height: 62dvh; }
+  .desk .motorway__thumb { display: none; }
+  /* a place's Ampel in the narrower column: the lamp as the phone's, so the reasons keep their width, and the map as
+     large as the window lets it be under them (its credits under it in the same scrolling box) */
+  .desk--place #place-ampel .ampel__svg { width: 6rem; }
+  .desk--place #place-ampel .ampel__body { gap: var(--s-3); }
+  .desk--place #place-ampel .pam__svg { max-width: min(22rem, 100dvh - 34rem); min-width: 14rem; }
+  /* the stretch's two selects side by side, the direction and the rest under them */
+  .desk .motorway__filter > fieldset { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .desk .motorway__filter > fieldset > :not(label) { flex-basis: 100%; }
+  /* a dashboard reads at body size: the head's lead is a paragraph beside the map, not a deck */
+  .desk .pagehead .lead { font-size: var(--fs-2); }
+  /* owner 2026-11-15, "compact desktop" (the eight-screen budget): the star stands under the sticky map, before the ask box (the desk
+     script's `move`, `features/desk`), not as a row of its own under the head; a station's lamp per line stands beside its
+     status line, the head's other lines under both (the station's own blocks are tighter, above) */
+  .desk :is(.motorway__map, #place-ampel, #pcard-station-nearby) > .star { margin-block: var(--s-3) 0; }
+  /* until the script has moved it, the star takes no room under the head of a page that has a map to move it into: moved
+     after the first paint, it would pull the whole page up by its own row (a layout shift); with no map, it stays. The
+     server marks a star whose map is in its HTML (`data-desk-move`, `Star.astro`): the map is parsed after the star, so
+     the `:has` alone left a paint in between with the star's row shown; the `:has` still covers a map that came later */
+  .desk .star[data-desk-move]:not(:is(.motorway__map, #place-ampel, #pcard-station-nearby) > *),
+  .desk:has(:is(.motorway__map, #place-ampel, #pcard-station-nearby)) .star:not(:is(.motorway__map, #place-ampel, #pcard-station-nearby) > *) { display: none; }
+  /* the same for a station, in the station page's first-screen CSS (`FIRST_SCREEN_CSS_OF.station`): its cards paint before
+     the whole sheet, and the rule above names the other pages' maps too, so the subset cannot carry it; without it the
+     star's 44 px row stood under the head until the sheet came and the station's blocks then moved up by it */
+  .desk--station .star[data-desk-move]:not(#pcard-station-nearby > *) { display: none; }
+  /* the ask box likewise (LCP 1: no paint gate holds it): on a desktop it stands under the sticky map only, so its move
+     there after the first paint takes nothing away from the left column */
+  .desk:has(:is(.motorway__map, #place-ampel, #pcard-station-nearby)) #desk-ask:not(:is(.motorway__map, #place-ampel, #pcard-station-nearby) > *) { display: none; }
+  /* a moved star with no button shown (none revealed yet, or the script gave up) leaves no empty row with its margin */
+  .star:not(:has(> :not([hidden]))) { display: none; }
+  /* through the guarded statement's display:contents box (FS11d, `.pagefirst__now`) as well as directly */
+  .desk--station .pagefirst:has(.railampel) { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-4); }
+  .desk--station :is(.pagefirst:has(.railampel), .pagefirst:has(.railampel) > .pagefirst__now) > * { grid-column: 1 / -1; }
+  .desk--station :is(.pagefirst:has(.railampel), .pagefirst:has(.railampel) > .pagefirst__now) > .statusline { grid-column: 1; grid-row: 1; }
+  .desk--station :is(.pagefirst:has(.railampel), .pagefirst:has(.railampel) > .pagefirst__now) > .railampel { grid-column: 2; grid-row: 1; align-self: center; }
+}
+/* the cards packed into columns, no empty space under a card shorter than its neighbour: the server sets where a column
+   ends (`lib/card-pack.ts`, `.pk`), so a card that grows moves only what stands under it. Two columns beside the map of a
+   road or a place, from the width that holds two cards of 300 px; three where the cards have the page's width */
+@media (min-width: 1104px) {
+  .desk:is(.desk--road, .desk--place) .place__cards:has(> .pk2) { display: block; columns: 2; column-gap: var(--gap); }
+  .desk:is(.desk--road, .desk--place) .place__cards > .pk2 { display: block; break-before: column; }
+  .desk:is(.desk--road, .desk--place) .place__cards:has(> .pk2) > .pcard { break-inside: avoid; margin-block-end: var(--gap); }
+  .desk:is(.desk--road, .desk--place) .place__cards:has(> .pk2) > :is(#mwk-closures, #mwk-jams, .pcard:has(.pcard__board), .pcard:has(+ .pcard .pcard__board)) { column-span: all; }
+  /* the station's own cards two by two beside its map: the left column is two, which the head and the board take whole */
+  .desk--station:has(#pcard-station-nearby) { grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 6fr); }
+  .desk--station:has(#pcard-station-nearby) > .desk__top > *, .desk--station:has(#pcard-station-nearby) > .desk__top > .wrap > *, .desk--station:has(#pcard-station-nearby) :is(.stpage, .stlive) > * { grid-column: 1 / span 2; }
+  .desk--station:has(#pcard-station-nearby) :is(.stpage, .stlive) > :is(#pcard-station-lifts, #pcard-station-platforms, #pcard-station-alerts, #pcard-station-around, #station-facilities, #station-around, #station-connections, #station-sources) { grid-column: auto; }
+  .desk--station:has(#pcard-station-nearby) .stlive > #pcard-station-nearby { grid-column: 3; }
+}
+@media (min-width: 1024px) {
+  :is(.desk--station, html:not(.has-desk)) .place__cards:has(> .pk3) { display: block; columns: 3; column-gap: var(--gap); }
+  :is(.desk--station, html:not(.has-desk)) .place__cards > .pk3 { display: block; break-before: column; }
+  :is(.desk--station, html:not(.has-desk)) .place__cards:has(> .pk3) > .pcard { break-inside: avoid; margin-block-end: var(--gap); }
+  :is(.desk--station, html:not(.has-desk)) .place__cards:has(> .pk3) > :is(.pcard:has(.pcard__board), .pcard:has(+ .pcard .pcard__board)) { column-span: all; }
+  :is(.desk--station, html:not(.has-desk)) .place__cards:has(> .pk3) > #pcard-speed { column-span: all; }
+}
+/* #1180: the home's dashboard (`homeDesk`): three columns — the hero's head and the place on the left (about 40 %), the
+   heat strip in the middle and the connect block sticky on the right in the first screen; "Deutschland jetzt" two by two
+   under those two, and the questions, the news, the tools, the audience and the sources under it. Each column is a box only here; below 1024 px it is
+   `display: contents`, so a phone reads the blocks in the HTML's order as before. The heat strip is filled by the
+   home's heat script (the two "most affected now" lists, moved out of their groups) and is not shown below 1024 px; the
+   "Frag deine KI" box of a road, place or station page stands under its sticky map, where the desk script puts it, and
+   nowhere on a desktop before. */
+.desk__col, .desk__stick, .desk__top { display: contents; }
+.desk__heat { display: none; }
+/* LCP 1: the home's heat strip is moved by its own small script written right after "Deutschland jetzt" (`deskHeatScript`,
+   `features/desk`), not by the desk script at the end of the streamed grid. Until it has run (`data-desk-heat`, set on
+   every way out of it) the band is not shown on a desktop: shown with the two lists still in it and the strip still
+   empty, the move would grow the first row and push the band down (CLS 0.11-0.14 on the home, #1180). The first row
+   (the hero's head, the place, the strip, the connect block) waits for nothing. The animation is the safety of a script
+   that never ran: the band after 2 s, also under reduced motion (this rule outranks the reduced-motion reset). */
+@media (min-width: 1024px) and (scripting: enabled) {
+  .desk--home:not([data-desk-heat]) > .desk__col--now { visibility: hidden; animation: desk-show 0s linear 2s forwards !important; }
+}
+@keyframes desk-show { to { visibility: visible; } }
+/* LCP 1 (owner 2026-12-20): no paint gate. The grid's first paint is this sheet's: the home's heat strip is filled
+   right after "Deutschland jetzt" is parsed (above), and a page's folds and caps stand closed
+   from the first paint by the rules below, written from the desk's own configuration (`deskFirstPaintCss`,
+   `features/desk`; `test/desk-1180.test.ts` holds this text equal to it). They hold until the script's first run is over
+   (`data-desk-on`), each keeping the line of the button the script then adds, so its run moves nothing. The gate it
+   replaces held every block of the grid unseen until the script ran at the end of the streamed grid (or for 2 s): a
+   real desktop's render delay of 1.9-3.4 s at p75 on the station, the place and the home (RUM, 2026-12-13..20).
+   desk first paint: begin */
+@media (min-width: 1024px) and (scripting: enabled) {
+  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > .stpage__h3 { display: none; }
+  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
+  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
+  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)).pcard { gap: var(--s-2); }
+  .desk--home:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold) > .fold > .fold__summary,
+  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):has(> details.fold) > .fold > .fold__summary { display: list-item; }
+  .desk--home:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold) > .fold:not([open])::details-content,
+  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
+  .desk--home:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold).pcard:has(> .fold:not([open])),
+  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
+  .desk--home:not([data-desk-on]) #place-ampel ol.ampel__why > :nth-child(n+3) { display: none; }
+  .desk--home:not([data-desk-on]) #place-ampel ol.ampel__why:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--home:not([data-desk-on]) #day .moments > :nth-child(n+3) { display: none; }
+  .desk--home:not([data-desk-on]) #day .moments:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > .stpage__h3 { display: none; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)).pcard { gap: var(--s-2); }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):has(> details.fold) > .fold > .fold__summary { display: list-item; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
+  .desk--road:not([data-desk-on]) ul.motorway__examples > :nth-child(n+2) { display: none; }
+  .desk--road:not([data-desk-on]) ul.motorway__examples:has(> :nth-child(2))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--road:not([data-desk-on]) ol.ampel__why > :nth-child(n+3) { display: none; }
+  .desk--road:not([data-desk-on]) ol.ampel__why:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--place:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold) > .fold > .fold__summary { display: list-item; }
+  .desk--place:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold) > .fold:not([open])::details-content { content-visibility: hidden; }
+  .desk--place:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
+  .desk--place:not([data-desk-on]) #place-ampel ol.ampel__why > :nth-child(n+3) { display: none; }
+  .desk--place:not([data-desk-on]) #place-ampel ol.ampel__why:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)) > .stpage__h3 { display: none; }
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)).pcard { gap: var(--s-2); }
+  .desk--station:not([data-desk-on]) .place__cards > .pcard:has(> .pcard__fold) > .fold > .fold__summary,
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):has(> details.fold) > .fold > .fold__summary { display: list-item; }
+  .desk--station:not([data-desk-on]) .place__cards > .pcard:has(> .pcard__fold) > .fold:not([open])::details-content,
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
+  .desk--station:not([data-desk-on]) .place__cards > .pcard:has(> .pcard__fold).pcard:has(> .fold:not([open])),
+  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
+  .desk--station:not([data-desk-on]) #place-ampel ol.ampel__why > :nth-child(n+3) { display: none; }
+  .desk--station:not([data-desk-on]) #place-ampel ol.ampel__why:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > .stpage__h3 { display: none; }
+  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
+  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
+  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)).pcard { gap: var(--s-2); }
+  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):has(> details.fold) > .fold > .fold__summary { display: list-item; }
+  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
+  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
+  .desk--connect:not([data-desk-on]) #answers .cards > :nth-child(n+4) { display: none; }
+  .desk--connect:not([data-desk-on]) #answers .cards:has(> :nth-child(4))::after { content: ""; display: block; min-height: var(--target); }
+}
+/* desk first paint: end */
+/* #1181 feature 5: below 1024 px the box stands at the end of the page, its questions each with ChatGPT, Claude and copy */
+/* owner 2026-12-10 (390 px round): the box keeps the page's gutter (`.wrap`'s width) — it stands outside every `.wrap`,
+   and its heading, questions and buttons sat at the screen's left edge */
+#desk-ask { display: grid; gap: var(--s-2); margin-top: var(--s-3); width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+.askai { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.askai > li { display: grid; gap: var(--s-1); }
+.askai__apps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin: 0; font-size: var(--fs-0); }
+.askai__app, .askai__copy { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-2); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); color: var(--accent); font: inherit; text-decoration: none; cursor: pointer; }
+.askai__copy[hidden] { display: none; }
+.askai__status { color: var(--fg-muted); }
+@media (min-width: 1024px) {
+  .desk--home { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); grid-template-rows: auto auto 1fr; }
+  .desk--home > .desk__col { display: block; min-width: 0; }
+  .desk--home > .desk__col--place { grid-column: 1; grid-row: 1 / span 3; }
+  .desk--home > .desk__heat { grid-column: 2; grid-row: 1; }
+  .desk--home > .desk__col--now { grid-column: 2 / span 2; grid-row: 2; }
+  /* #1195: the connect column is exactly its row (stretched over it) and its inner box is the sticky one, so it sticks
+     beside the heat strip and ends with the row. Sticky itself, it was held by the whole grid rather than its row, and
+     it scrolled over the groups of "Deutschland jetzt" laid out under it in column 3. #1196: it shows all it holds. */
+  .desk--home > .desk__col--ask { grid-column: 3; grid-row: 1; align-self: stretch; }
+  .desk--home > .desk__col--ask > .desk__stick { display: block; position: sticky; top: calc(var(--desk-top, 7rem) + var(--s-3)); }
+  .desk--home > .desk__col--rest { grid-column: 2 / span 2; grid-row: 3; }
+  .desk--home .block, .desk--home .hero { padding-block: var(--s-2); }
+  .desk--home .block__head { margin-bottom: var(--s-3); }
+  .desk--home .hero h1 { font-size: var(--fs-4); line-height: 1.15; margin-bottom: var(--s-2); }
+  .desk--home .hero__pitch { font-size: var(--fs-1); margin-bottom: var(--s-3); }
+  .desk--home .hero__grid { gap: var(--s-3); }
+  .desk--home .placebar { padding-block: 0; }
+  /* the place's cards two by two; the ones that stand open (the warnings, the roads, the fuel) take the row */
+  .desk--home .place__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: var(--s-3); }
+  .desk--home .place__cards > :not([data-desk]) { grid-column: 1 / -1; }
+  .desk--home .place__cards > .pcard { margin: 0; }
+  /* the eight-screen budget (#1180 AC 5): the roads card never folds; its events stand two by two, as a road page's
+     closures and jams do */
+  .desk--home .place__cards > #pcard-roads > .pcard__list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-4); align-items: start; }
+  /* the place's map stands behind its line, as on a station page: the Ampel, its reasons and its line are the first screen */
+  .desk--home #place-ampel > .ampel__mapfold > .fold__summary { display: list-item; }
+  .desk--home #place-ampel > .ampel__mapfold:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
+  /* the national live map behind its line in the heat strip, like the place's map (#1180 AC 5: open it made the strip
+     taller than the place's column, 8.6–9.2 screens) */
+  .desk--home .lmap__homefold > .fold__summary { display: list-item; }
+  .desk--home .lmap__homefold:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
+  .desk--home #place-ampel .pam__svg { max-width: min(22rem, 100dvh - 34rem); min-width: 14rem; }
+  /* "Deutschland jetzt" under the heat strip and the connect block: its four groups two by two */
+  .desk--home .now > .wrap { columns: 2; column-gap: var(--s-4); }
+  .desk--home .now > .wrap > :not(.now__group) { column-span: all; }
+  .desk--home .now__group { break-inside: avoid; }
+  .desk--home .now__grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+  .desk--home .now__group { margin-block: 0 var(--s-3); min-width: 0; }
+  /* the hero's head as on a phone: the sentence and the one button (the connect block stands beside it) */
+  .desk--home .hero--head .hero__actions .btn:not(.btn--primary), .desk--home .hero--head .hero__clients { display: none; }
+  .desk--home .hero--head .hero__actions { margin-block-end: var(--s-2); }
+  .desk--home .hero__connected { margin-block-end: var(--s-2); font-size: var(--fs-meta); }
+  .desk--home .tpf { margin-block: var(--s-2); }
+  /* #1194: they wrap, none scrolls sideways; in the narrow first column the lorry-parking filter's compact chip
+     (`.tmchips`, 28 px, still above the 24 px target of WCAG 2.5.8), so the place's status stays in the first window */
+  .desk--home .tpf__opts { gap: var(--s-1); }
+  .desk--home .tpf__opts .tpf__opt { white-space: nowrap; min-height: 28px; gap: var(--s-1); padding: 0 var(--s-2); font-size: var(--fs-0); }
+  /* the place's jump links in the same compact chip (28 px, the 24 px target of WCAG 2.5.8 kept): four rows of 44 px
+     targets in the narrow first column made it the page's longest (#1180 AC 5) */
+  .desk--home .place .jumps__chip { min-height: 28px; }
+  .desk--home .now > .wrap > .block__head .lead { display: none; }
+  /* the heat strip: the motorways and the stations most affected now, side by side, open */
+  .desk__heat:has(> *) { display: grid; gap: var(--s-3); margin-block: var(--s-3); align-items: start; }
+  .desk__heat :is(.motorway-top__list, .station-top__list) { grid-template-columns: minmax(0, 1fr); }
+  .desk__heat > .now__widefold { margin: 0; min-width: 0; }
+  .desk__heat :is(.motorway-top__list, .station-top__list) { gap: var(--s-1); }
+  .desk__heat :is(.mwcard, .sttop) { padding: 2px var(--s-2); font-size: var(--fs-1); line-height: 1.3; row-gap: 0; min-height: 0; }
+  /* a heat row is two lines: the road and its ends (cut with an ellipsis; the motorway's page names them whole), then its
+     counts — the ends wrapping made a row 56–92 px at 1280 px and the strip 1 471 px */
+  .desk__heat .mwcard__r { flex: 1 1 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-0); }
+  .desk__heat .sttop__n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .desk__heat :is(.mwcard__c, .sttop__c, .mwc) { font-size: var(--fs-0); }
+  .desk--home .place__none { padding: var(--s-2) var(--s-3); font-size: var(--fs-0); }
+  .desk__heat :is(.mwcard, .sttop) { line-height: 1.2; padding-block: 1px; }
+  /* from 1400 px the page has room to spare (5.6 of its 8 screens at 1440), so the heat rows breathe again: the strip is then
+     taller than the connect column by more than half a window, which is the scroll the column stays stuck for (AC 4) */
+  @media (min-width: 1400px) { .desk__heat :is(.mwcard, .sttop) { line-height: 1.35; padding-block: 4px; } }
+  /* the shield beside its two lines, not above them */
+  .desk__heat .mwcard { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-2); align-items: center; }
+  .desk__heat .mwcard > .shield { grid-row: 1 / 3; }
+  .desk__heat :is(.motorway-top__cta, .station-top__cta) { margin-block: var(--s-1); }
+  .desk__heat :is(.motorway-top__cta, .station-top__cta) .btn { min-height: 32px; padding-block: 0; }
+  /* the home's cards and panels at a dashboard's density: the 24 px of a phone's tile is the height of a line here */
+  .desk--home :is(.now .tile, .place__cards > .pcard) { padding: var(--s-3); }
+  .desk--home .now .tile { gap: var(--s-2); }
+  .desk__heat :is(.motorway-top__cta, .station-top__cta) { margin-block: var(--s-2); }
+  /* the place cards' own "ask your AI" lines: the connect block beside them says it once for the page */
+  .desk--home .place__cards .pcard__ask, .desk--home .place__cards .pcard__ask ~ .connect-note, .desk--home .place__rules > :is(.pcard__ask, .connect-note) { display: none; }
+  /* a home without a place: "Deutschland jetzt" and the rest take the whole width under the first screen */
+  .desk--home:not(:has(.place__cards)) > :is(.desk__col--now, .desk__col--rest) { grid-column: 1 / -1; }
+  .desk--home:not(:has(.place__cards)) > .desk__col--place { grid-row: 1; }
+  /* the four groups in the journey's order on two rows: the road's in one column and the rail's in three (its panels beside
+     its other tiles: in one column of four it was twice as long as any other), then the energy's and the parking's halves */
+  .desk--home:not(:has(.place__cards)) .now > .wrap { columns: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--s-4); align-items: start; }
+  .desk--home:not(:has(.place__cards)) .now > .wrap > :not(.now__group) { grid-column: 1 / -1; }
+  .desk--home:not(:has(.place__cards)) #now-rail { grid-column: span 3; }
+  .desk--home:not(:has(.place__cards)) :is(#now-energy, #now-parking) { grid-column: span 2; }
+  .desk--home:not(:has(.place__cards)) #now-rail > .now__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; column-gap: var(--s-4); }
+  .desk--home:not(:has(.place__cards)) #now-rail > .now__grid > .now__cell { grid-column: 1; }
+  .desk--home:not(:has(.place__cards)) #now-rail > .now__grid > .now__cell:has(> #tile-punctuality) { grid-column: 2 / span 2; grid-row: 1 / span 3; }
+  .desk--home:not(:has(.place__cards)) #tile-punctuality > .tile__panels { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: var(--s-4); }
+  .desk--home:not(:has(.place__cards)) #tile-punctuality > .tile__panels > .punctuality__lands-panel { grid-column: 2; grid-row: 1 / span 2; }
+  .desk--home:not(:has(.place__cards)) .moments { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .desk__heat :is(.motorway-top__h, .station-top__h) { font-size: var(--fs-3); margin-bottom: var(--s-1); }
+  .desk__heat :is(.motorway-top__lead, .station-top__lead) { font-size: var(--fs-meta); margin-bottom: var(--s-2); }
+  .desk--home #start .band { padding: var(--s-4); }
+  .desk--home #start .steps { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+  /* the narrow right column: a step's words get the room a phone's have */
+  .desk--home #start .steps li { padding: var(--s-2) var(--s-2) var(--s-2) 2.6rem; font-size: var(--fs-1); }
+  .desk--home #start .steps li::before { left: var(--s-2); top: var(--s-2); }
+  /* the narrow right column: a button's label and an address wrap inside it rather than poke out (ru at 1024 px,
+     Linux fonts at 1280: header-1089, tiles.e2e) */
+  .desk--home #start .btn { white-space: normal; max-width: 100%; text-align: center; padding-inline: var(--s-4); }
+  .desk--home #start .fold--on-sign > .fold__summary.btn { width: 100%; }
+  .desk--home #start pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .desk--home #start .endpoint .endpoint-chip { font-size: var(--fs-1); }
+  .desk--home #start .endpoint-chip__url, .desk--home #start .endpoint-chip__url > * { overflow-wrap: anywhere; white-space: normal; }
+  .desk--home .desk__col--rest :is(.btn, .fold__summary) { white-space: normal; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+  .desk--home .moment__main { display: flex; gap: var(--s-2); }
+  .desk--home .day .block__head .lead { display: none; }
+  /* the place's three "nothing here" lines two by two */
+  .desk--home .place-slot > .place { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-3); align-items: start; }
+  .desk--home .place-slot > .place > :not(.place__none) { grid-column: 1 / -1; min-width: 0; }
+  .desk--home .place-slot > .place > * { margin-block: 0; }
+  .desk--home .moment, .desk--home .moment__lead { gap: var(--s-2); }
+  .desk--home .moments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); align-items: start; }
+  .desk--home .hero--rest .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* the sign in its half of the column is a phone's width (342 px at 1280), so it takes a phone's sign: the deck's 96 px
+     arrow and padding left its answer a 166 px column and the sign 705 px tall, the longest of the home's rows (#1180 AC 5) */
+  .desk--home .hero--rest .sign__panel { aspect-ratio: auto; grid-template-columns: minmax(0, 1fr) 56px; padding: var(--s-5); }
+  .desk--home .hero--rest .sign__a { font-size: var(--fs-3); }
+  .desk--home .hero--rest .sign__arrow { width: 52px; height: 52px; }
+  .desk--home .hero--rest .sign__arrow::before { width: 30px; height: 11px; margin-top: -5.5px; }
+  .desk--home .hero--rest .sign__arrow::after { margin-top: -17px; border-top-width: 17px; border-bottom-width: 17px; border-left-width: 24px; }
+  /* at 1024 px that half is 14 characters wide beside the arrow: the arrow stands under the words there */
+  @media (max-width: 1279px) { .desk--home .hero--rest .sign__panel { grid-template-columns: minmax(0, 1fr); } }
+  .desk #desk-ask { width: auto; margin-inline: 0; }
+  #desk-ask { display: grid; gap: var(--s-2); margin-top: var(--s-3); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+  .askbox__h { font-size: var(--fs-2); margin: 0; }
+  .askbox__q { margin: 0; color: var(--fg); }
+  .askbox__go { justify-self: start; }
+}
+/* #1180: the news page (no script): its head over the whole width, the entries on the left, the plans and the long
+   closures on the right. The connect page: the address sticky on the right (`.desk__side`), the rest on the left. */
+@media (min-width: 1024px) {
+  .desk--news { grid-template-rows: auto auto 1fr; }
+  .desk--news > .page-head { grid-column: 1 / -1; }
+  .desk--news > #new { grid-column: 1; grid-row: 2 / span 2; }
+  .desk--news > :is(#plans, #traffic) { grid-column: 2; }
+  .desk--news > .block, .desk--connect > .block { padding-block: var(--s-3); }
+  .desk--connect > .page-head { padding-block-end: 0; }
+  .desk--connect { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
+  /* the first three sources stand side by side: each has its legal line under it, and the collapsed page keeps its height */
+  .desk--connect #sources > .wrap > .catalogue { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-4); align-items: start; padding-left: 0; font-size: var(--fs-1); }
+  .desk--connect .asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); align-items: start; }
+}
+/* #1180: the top items after the phone's three (`TOP_ITEMS_DESK` in `@viafrei/design`) stand on a desktop only. */
+@media (max-width: 1023.98px) { .topitems__extra, .pagefirst__lines--desk { display: none; } }
+/* #1180: below 1024 px the columns are `display: contents`, but a selector still sees them: `.block + .block` no longer
+   reaches the connect block across its column, so its rule is said here (the phone's line above "Loslegen", as before) */
+@media (max-width: 1023.98px) { .desk--home > .desk__col--now:has(> .block:last-child) + .desk__col--ask > .desk__stick > .block:first-child { border-top: 1px solid var(--line); } }
+/* #1180: the desktop's collapse (`features/desk`): a folded section stands as its head, its count and its sources line,
+   with one "alle N anzeigen" button; a capped list shows its first rows (the rest carry `desk__cut`). The script sets the
+   attribute from 1024 px only, and takes it away below. Row ↔ marker: the lit mark takes the focus ring's stroke, the
+   lit row the accent outline; both are existing tokens, so the contrast gate already holds them in both themes. */
+@media (min-width: 1024px) {
+  /* #54: the SID consent step (`.sid-gate`, its figures arrive inside it) is an action the visitor takes on the page:
+     a folded card keeps it in view, or at 1024 px and up the step stood hidden under "alle N anzeigen" */
+  .desk [data-desk="folded"] > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  /* a station card's group heads (`.stpage__h3`) head rows that are folded: they fold with them */
+  .desk [data-desk="folded"] > .stpage__h3 { display: none; }
+  /* the station's register folded: the lines kept in view beside data (FS4, `mustShow`) stand, the others fold */
+  .desk [data-desk="folded"] > .stpage__sources:has(> .stpage__keep) { display: grid; }
+  .desk [data-desk="folded"] > .stpage__sources > :not(.stpage__keep) { display: none; }
+  .desk [data-desk="folded"].pcard { gap: var(--s-2); }
+  .desk .desk__cut { display: none; }
+  /* a card closed by its own fold (#1176): its summary — the label and the FS3 line — stands again, its body only when open */
+  .desk [data-desk="native"] > .fold > .fold__summary { display: list-item; }
+  .desk [data-desk="native"] > .fold:not([open])::details-content { content-visibility: hidden; }
+  .desk [data-desk="native"].pcard:has(> .fold:not([open])) { gap: var(--s-1); }
+  /* the connect block under a dashboard: its legacy endpoint and the per-client steps stay behind their line, as on a
+     phone — the browser's own fold, so it opens without a script; the endpoint and the steps above it stand */
+  html.has-desk #start .fold--on-sign > .fold__summary { display: list-item; }
+  html.has-desk #start .fold--on-sign:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
+  .desk__more { align-self: flex-start; min-height: var(--target); white-space: normal; max-width: 100%; text-align: start; }
+  .desk [id] { scroll-margin-top: calc(var(--s-6) * 2); }
+  .desk .is-hot:not(svg a), .desk .is-hit { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+  .desk .is-hit { background: var(--surface-2); }
+  .map-link.is-hot .map-hit { stroke: var(--accent); stroke-opacity: 0.45; }
+  .stmap__stop.is-hot circle { stroke: var(--accent); stroke-width: 4px; }
+  .map-link.is-near .map-hit { stroke: var(--accent); stroke-opacity: 0.18; }
+}
+/* #1183: the live map's rail and weather layers (put into the overview's svg by the script, LM4) and the CC BY-SA
+   delay layer, an svg of its own stacked over it (LM12) that takes no pointer. Tokens only, both themes hold. */
+.lmap__rail-line { fill: none; stroke: var(--fg-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linejoin: round; pointer-events: none; }
+.lmap__stations circle { fill: var(--surface); stroke: var(--fg); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.lmap__stations a:is(:hover, :focus-visible) circle { stroke: var(--accent); stroke-width: 2px; }
+.lmap__stations a:focus-visible { outline: none; }
+.lmap__kreise path { fill: none; stroke: none; pointer-events: none; }
+.lmap__kreise .lmap__warn--1 { fill: var(--stale); fill-opacity: 0.25; }
+.lmap__kreise .lmap__warn--2 { fill: var(--stale); fill-opacity: 0.5; }
+.lmap__kreise .lmap__warn--3 { fill: var(--error); fill-opacity: 0.4; }
+.lmap__kreise .lmap__warn--4 { fill: var(--error); fill-opacity: 0.7; }
+.lmap__sa { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+.lmap__sa--late { fill: var(--stale); }
+.lmap__sa--bad { fill: var(--error); }
+.lmap__sub { padding-inline-start: var(--s-3); }
+.lmap__key--rail { block-size: 2px; vertical-align: middle; background: var(--fg-muted); }
+.lmap__key--station, .lmap__key--sa-late, .lmap__key--sa-bad { inline-size: 0.7em; block-size: 0.7em; border-radius: var(--r-pill); border: 1px solid var(--fg); background: var(--surface); }
+.lmap__key--sa-late { background: var(--stale); }
+.lmap__key--sa-bad { background: var(--error); }
+.lmap__key--warn { background: var(--stale); opacity: 0.6; }
+.lmap__lg[hidden], .lmap__twin[hidden], .lmap__sasrc[hidden] { display: none; }
+.lmap__twin, .lmap__sa-list { margin: var(--s-2) 0 0; padding-inline-start: var(--s-4); font-size: var(--fs-0); }
+.lmap__sasrc { margin-block-start: var(--s-2); padding-block-start: var(--s-2); border-block-start: 1px solid var(--line); }

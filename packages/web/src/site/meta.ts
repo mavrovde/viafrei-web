@@ -147,8 +147,7 @@ export function homeMeta(tagline: string, pitch: string, titleTagline: string = 
 /**
  * The pitch in a field of `max` characters (#935, owner rule 4): the whole pitch;
  * else its first sentence and its close (the pitch without its second sentence, the
- * list of what is live); else the first sentence alone. The English form of the same
- * rule is `brandWithin` in `src/site/brand.ts`, held equal by `test/brand.test.ts`.
+ * list of what is live); else the first sentence alone.
  */
 export function pitchWithin(pitch: string, max: number): string {
   const sentences = pitch.split(/(?<=\.)\s+/u);

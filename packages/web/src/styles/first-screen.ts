@@ -8,7 +8,7 @@
  */
 import tokensCss from "../../../design/tokens.css?raw";
 import brandCss from "../../../design/brand.css?raw";
-import siteCss from "./site.css?raw";
+import siteCssIndex from "./site.css?raw";
 import designClasses from "../../../design/src/classes.ts?raw";
 import pageHeadTs from "../../../design/src/page-head.ts?raw";
 import baseAstro from "../layouts/Base.astro?raw";
@@ -63,6 +63,8 @@ export const STATE_CARD_MODULES: Readonly<Record<string, string>> =
 const FLAG_SPRITE_MARKUP = `<svg class="flag-sprite">`;
 /** The home's "stations now" block (`features/station/top.ts`): its frame, in the first screen of the home and of a Land. */
 const STATION_TOP_MARKUP = `<section class="station-top">`;
+/** A page's section below its head (the home's "Deutschland jetzt" band stands in a phone's first screen). */
+const BLOCK_MARKUP = `<section class="block">`;
 /**
  * A departure row as a station's first block lifts it (its countdown, its clock, its line badge), written by the
  * functions that write it: the markup, not `departures-table.ts`, whose other cards' class names would pull their rules in.
@@ -78,8 +80,19 @@ const DEPARTURE_BOARD_MARKUP =
   `<tbody class="pcard__rest is-shown amchips nbchips"><tr class="pcard__dep pcard__dep--cancelled"><td class="pcard__when"><ins><del><td class="pcard__lc"><span class="pcard__badge--own pcard__badge--dark"><svg class="pcard__badgebg">` +
   `<td class="pcard__to"><span class="pcard__sevline"><span class="pcard__sev"><span class="pcard__dest"><td class="pcard__pf"><td class="pcard__st">` +
   `<span class="pcard__state pcard__state--late pcard__state--strong pcard__state--cancelled pcard__state--timetable pcard__state--noforecast">`;
-/** What a station's first cards take from shared functions: the refresh link, a source line, the lamp of a status that is not green. */
-const STATION_SHARED_MARKUP = `<a class="pcard__refresh"><p class="sources__line"><li class="statusline--amber statusline--red statusline--unknown">`;
+/** What a station's first cards take from shared functions: the refresh link, a source line, what a fold holds, the lamp of a status that is not green. */
+const STATION_SHARED_MARKUP = `<a class="pcard__refresh"><p class="sources__line"><li class="statusline--amber statusline--red statusline--unknown"><div class="pcard__morebody">`;
+
+/** The files `site.css` imports, by the path it names them. */
+const SITE_CSS_FILES = import.meta.glob<string>("./site/*.css", { query: "?raw", import: "default", eager: true });
+/** `site.css` as the bundler ships it: each file it imports, in its order. */
+const siteCss = [...siteCssIndex.matchAll(/^@import "([^"]+)";$/gmu)]
+  .map(([, path = ""]) => {
+    const css = SITE_CSS_FILES[path];
+    if (css === undefined) throw new Error(`site.css imports ${path}, which is not in styles/site/`);
+    return css;
+  })
+  .join("\n");
 
 /** The site's whole stylesheet, in the order Base.astro imports it. */
 export const SITE_CSS_SOURCES = [tokensCss, brandCss, siteCss] as const;
@@ -146,13 +159,13 @@ const SHELL_FIRST_SCREEN_SOURCES = [baseAstro, headerAstro, languageListAstro, p
  * rules: the head is part of the document a phone must load before its first paint.
  */
 const FIRST_SCREEN_SOURCES_OF = {
-  home: [...SHELL_FIRST_SCREEN_SOURCES, heroAstro, homeAstro, STATION_TOP_MARKUP],
+  home: [...SHELL_FIRST_SCREEN_SOURCES, heroAstro, homeAstro, STATION_TOP_MARKUP, BLOCK_MARKUP],
   news: [...SHELL_FIRST_SCREEN_SOURCES, newsAstro, newsTrafficAstro],
   state: [...SHELL_FIRST_SCREEN_SOURCES, stateAstro, lateFirstAstro, stateCardsAstro, ...Object.values(STATE_CARD_MODULES), STATION_TOP_MARKUP],
   road: [...SHELL_FIRST_SCREEN_SOURCES, roadAstro, nextStepAstro, roadFirstTs],
   // the place page's late block (`PlaceLate.astro`) carries the "Weiter" row and the place cards' motorway rows
   // and its first block's top items can name a motorway by its shield (`lib/place-head.ts`)
-  place: [...SHELL_FIRST_SCREEN_SOURCES, placeAstro, lateFirstAstro, nextStepAstro, motorwayFirstTs, placeFirstTs],
+  place: [...SHELL_FIRST_SCREEN_SOURCES, placeAstro, lateFirstAstro, nextStepAstro, motorwayFirstTs, placeFirstTs, BLOCK_MARKUP],
   motorway: [...SHELL_FIRST_SCREEN_SOURCES, motorwayAstro, motorwayBodyAstro, nextStepAstro, motorwayFirstTs],
   /**
    * A station page's first screen: its own cards paint before the whole sheet (it follows them, `StationPage.astro`):

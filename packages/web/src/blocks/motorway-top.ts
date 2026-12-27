@@ -30,7 +30,7 @@ type MotorwayTopRow = { readonly road: string; readonly counts: MotorwayCounts; 
 export type BlockState = "ok" | "empty" | "stale" | "unavailable" | "error";
 export type BlockHtml = { readonly html: string; readonly state: BlockState };
 
-function countsOf(v: unknown): MotorwayCounts | null {
+export function countsOf(v: unknown): MotorwayCounts | null {
   if (!isObj(v)) return null;
   const { closures, jams, warnings, roadworks } = v;
   return isCount(closures) && isCount(jams) && isCount(warnings) && isCount(roadworks) ? { closures, jams, warnings, roadworks } : null;
@@ -52,8 +52,10 @@ export function motorwayTopRows(data: unknown): readonly MotorwayTopRow[] | null
 }
 
 const troubled = (r: MotorwayTopRow): boolean => r.counts.closures + r.counts.jams > 0;
-function worstFirst(a: MotorwayTopRow, b: MotorwayTopRow): number {
-  const s = (r: MotorwayTopRow): readonly number[] => [r.counts.closures + r.counts.jams, r.worstDelayS ?? 0, r.counts.warnings, r.counts.roadworks];
+type Ranked = { readonly road: string; readonly counts: MotorwayCounts | null; readonly worstDelayS: number | null };
+/** Most affected first: closures and jams together, the longest delay, the warnings, the roadworks; a row without counts last. */
+export function worstFirst(a: Ranked, b: Ranked): number {
+  const s = (r: Ranked): readonly number[] => (r.counts === null ? [-1, -1, -1, -1] : [r.counts.closures + r.counts.jams, r.worstDelayS ?? 0, r.counts.warnings, r.counts.roadworks]);
   const x = s(a);
   const y = s(b);
   for (let k = 0; k < x.length; k += 1) if (x[k] !== y[k]) return (y[k] ?? 0) - (x[k] ?? 0);

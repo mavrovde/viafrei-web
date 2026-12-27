@@ -15,7 +15,7 @@
  * imported by a runtime file.
  */
 import { dropDelimited } from "../scan.js";
-import { RENDERED_STATES, type RenderedState } from "../tile.js";
+import { TILE_STATES, type TileState } from "../tile.js";
 
 export type El = {
   readonly tag: string;
@@ -202,7 +202,7 @@ export function classesIn(html: string): ReadonlySet<string> {
 
 type TileView = {
   readonly id: string;
-  readonly state: RenderedState | "loading" | null;
+  readonly state: TileState | null;
   readonly title: string;
   /** What `aria-labelledby` names, read from the element it points at; null when it points at nothing. */
   readonly accessibleName: string | null;
@@ -222,7 +222,7 @@ export function tile(html: string): TileView {
   if (t === null) throw new Error("no section.tile in the fragment");
   const label = t.attrs["aria-labelledby"];
   const named = label === undefined ? null : (elements(root).find((e) => e.attrs.id === label) ?? null);
-  const state = classesOf(t).map((c) => c.replace(/^is-/, "")).find((c) => (RENDERED_STATES as readonly string[]).includes(c) || c === "loading");
+  const state = classesOf(t).map((c) => c.replace(/^is-/, "")).find((c) => (TILE_STATES as readonly string[]).includes(c));
   const pill = first(t, "p.age");
   const word = pill === null ? null : first(pill, ".age__state");
   const time = pill === null ? null : first(pill, ".age__time");

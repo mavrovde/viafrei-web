@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import { FLAG_ART, FLAG_CODES, FLAG_HEIGHT, FLAG_VIEWBOX, FLAG_WIDTH, flagSprite, flagSymbolId } from "../src/i18n/flags.js";
 import { LOCALES, flagsOf, type Locale } from "../src/i18n/locales.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { siteCss } from "./site-css.js";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const symbolIds = (sprite: string): Set<string> => new Set([...sprite.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1] ?? ""));
@@ -97,7 +98,7 @@ describe("the sprite (#989)", () => {
   });
 
   it("the stylesheet keeps the sprite out of the layout without display:none, and gives every flag its hairline", () => {
-    const css = readFileSync(join(WEB, "src", "styles", "site.css"), "utf8");
+    const css = siteCss();
     const rule = (sel: string): string => new RegExp(`(?:^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
     expect(rule(".flag-sprite")).toMatch(/position: absolute;.*width: 0;.*height: 0;/);
     expect(rule(".flag-sprite")).not.toMatch(/display:\s*none/);

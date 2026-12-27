@@ -8,6 +8,7 @@ import { translatedHtml, translationsNote } from "../../shared/translation.js";
 import type { Lang } from "../../site/pages.js";
 import { publishedHeadline, whatText } from "./headline.js";
 import type { Situation } from "./situation.js";
+import { moreFold } from "../../shared/folds.js";
 
 /** That a text is German only, and "translation pending" while the API's translation of it is being made. */
 function germanOnlyHtml(lang: Lang, s: Pick<Situation, "translation">): string {
@@ -49,10 +50,6 @@ export function firstSentence(text: string): string {
   return text.slice(0, MESSAGE_FOLD_CHARS).replace(/\s+\S*$/u, "");
 }
 
-/** A disclosure inside a card: the summary a full-size target, the body what it hides. */
-const more = (summary: string, body: string): string =>
-  `<details class="pcard__more"><summary class="pcard__moresum">${summary}</summary><div class="pcard__morebody">${body}</div></details>`;
-
 /**
  * A message's anchor on the page (#1031, prod web 0.11.7's `messageAnchor`): `m-` and eight hex digits of FNV-1a over
  * the event's stable key, the same on the German page and on every other, so "Original (German) →" lands on the same
@@ -88,7 +85,7 @@ export function messageTextHtml(lang: Lang, s: Pick<Situation, "description" | "
   if (words.by === "publisher") {
     const quoted = (t: string): string => `<q${showsOriginal(lang) ? "" : ` lang="${ORIGINAL_LANG}"`}>${t}</q>`;
     if (text.length <= MESSAGE_FOLD_CHARS) return { line: `${esc(c.wording)}: ${quoted(esc(text))}`, fold: "" };
-    return { line: `${esc(c.wording)}: ${quoted(`${esc(firstSentence(text))} …`)}`, fold: more(esc(c.fullText), quoted(esc(text))) };
+    return { line: `${esc(c.wording)}: ${quoted(`${esc(firstSentence(text))} …`)}`, fold: moreFold(esc(c.fullText), quoted(esc(text))) };
   }
   const row = (s.road ?? "").trim() !== "" ? (s.road ?? "").trim() : whatText(lang, s as Situation);
   const arrow = ' <span aria-hidden="true">→</span>';
@@ -98,7 +95,7 @@ export function messageTextHtml(lang: Lang, s: Pick<Situation, "description" | "
     const t = oneSpaced(words.text);
     const original = `<span class="entry__original">${linked(c.originalGerman)}</span>`;
     if (t.length <= MESSAGE_FOLD_CHARS) return { line: `${translatedHtml(lang, esc(t))} · ${original}`, fold: "" };
-    return { line: `${translatedHtml(lang, `${esc(firstSentence(t))} …`)} · ${original}`, fold: more(esc(c.fullText), `<q lang="${lang}">${esc(t)}</q>`) };
+    return { line: `${translatedHtml(lang, `${esc(firstSentence(t))} …`)} · ${original}`, fold: moreFold(esc(c.fullText), `<q lang="${lang}">${esc(t)}</q>`) };
   }
   const pending = words.pending ? ` · <span class="entry__pending">${esc(c.translationPending)}</span>` : "";
   return { line: `${esc(c.wording)}: ${linked(c.germanOnlyText)}${pending}`, fold: "" };

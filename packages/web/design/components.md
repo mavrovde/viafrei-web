@@ -2,7 +2,7 @@
 
 Phase 0 of the site design flow, within the owner's design decisions
 D1–D6 and the page budgets. One entry per component: what it is
-for, its states, the **exact class names** (`src/styles/site.css` is the only
+for, its states, the **exact class names** (`src/styles/site/` is the only
 place they are styled), and what the no-JS version does — which, for every
 component but one, *is* the version. Tokens: `packages/design/tokens.css` (this repository's copy). Copy:
 `src/i18n/{de,en}.json`. Legal strings: the register, never here.
@@ -106,10 +106,7 @@ sign and at the head of every report row.
   | `is-empty` | keine Daten / no data | dash, `--empty` on `--empty-bg` | “—” | `tile.emptyNote` — an empty answer is an answer, not a fault |
   | `is-error` | gerade nicht lesbar / not readable right now | triangle, `--error` on `--error-bg`, tile border tinted | “—” | `tile.errorNote` — never an old figure as a new one |
 
-  A fifth state, **`loading`**, is defined with the four in `@viafrei/design`
-  (`packages/design/src/tile.ts`) and printed
-  only by the shell's render-then-fill placeholder (`lib/fill.ts`);
-  `tile-states.test.ts` fails on any other `is-loading` in `src/`. The tile
+  There is no other state: `tile-states.test.ts` fails on `is-loading` in `src/`. The tile
   frame itself — head, pill, figure, note, credit foot — is one builder,
   `tileShell`, in the same package, for every tile the shell renders.
 - **Rules:** `ok` → `stale` is decided by age (three cadences);

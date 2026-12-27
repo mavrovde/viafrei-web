@@ -5,10 +5,10 @@
  * The width half is pinned in the digest (`JUNCTION_W_U < LINE_W_U`); this is
  * the colour half, read from the stylesheet the site ships.
  */
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { siteCss } from "./site-css.js";
 
-const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8");
+const css = siteCss();
 const rule = (sel: string): string => new RegExp(`^\\${sel} \\{([^}]*)\\}`, "m").exec(css)?.[1] ?? "";
 
 describe("the motorway map's line markers (F4a)", () => {

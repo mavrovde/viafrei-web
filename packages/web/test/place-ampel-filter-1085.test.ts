@@ -4,18 +4,15 @@
  * card's marks on the place map. The digest tags each reason and mark with its card; the rules here name exactly the
  * cards the digest tags with. The browser half is `e2e/place-ampel-filter-1085.e2e.ts`.
  */
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { retiredAppFile } from "./app-source.js";
 import { topicBarHtml, topicCardsOf } from "../src/lib/topic-filter.js";
 import { filterCopy } from "../src/lib/motorway-filter.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { siteCss } from "./site-css.js";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const css = readFileSync(join(HERE, "..", "src", "styles", "site.css"), "utf8");
+const css = siteCss();
 const renderer = (): string => retiredAppFile("packages/digest/dist/src/presentation/place-ampel-html.js");
 const analysis = (): string => retiredAppFile("packages/digest/dist/src/analysis/place-ampel.js");
 const FRAG = `<section class="place"><div class="place__cards"><article class="pcard pcard--info" id="pcard-roads"><header><h3 class="pcard__title" id="pcard-roads-t">Straßen</h3></header></article></div></section>`;

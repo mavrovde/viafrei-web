@@ -40,6 +40,6 @@ describe("#922 D3: @viafrei/design is a leaf", () => {
     expect(lint('import { safe } from "@viafrei/ingest";\n')).toEqual(["no-restricted-imports"]);
     expect(lint('import { tt } from "@viafrei/digest/presentation/i18n.js";\n')).toEqual(["no-restricted-imports"]);
     expect(lint('import { t } from "../../web/src/i18n/index.js";\n')).toEqual(["no-restricted-imports"]);
-    expect(lint('import { C } from "./classes.js";\nimport { RENDERED_STATES } from "../tile.js";\n')).toEqual([]);
+    expect(lint('import { C } from "./classes.js";\nimport { TILE_STATES } from "../tile.js";\n')).toEqual([]);
   });
 });

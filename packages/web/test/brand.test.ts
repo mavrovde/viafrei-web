@@ -1,6 +1,6 @@
 /**
  * The brand line (#935, owner 2026-10-22): one tagline and one pitch,
- * `TAGLINE_EN` and `PITCH_EN` in `src/site/brand.ts` (the old MCP server's until the old app's 2.6.60), and every
+ * `TAGLINE_EN` and `PITCH_EN` in `test/brand-words.ts` (the old MCP server's until the old app's 2.6.60), and every
  * copy that cannot import them held equal here — the site's `en.json`, the README headline, the package
  * descriptions and the two project briefs — so an edit to one of them alone is
  * red. Then the site's side: every language carries both lines in its own words,
@@ -9,7 +9,7 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PITCH_CLOSE_EN, PITCH_EN, PITCH_LEAD_EN, TAGLINE_EN, brandWithin } from "../src/site/brand.js";
+import { PITCH_CLOSE_EN, PITCH_EN, PITCH_LEAD_EN, TAGLINE_EN } from "./brand-words.js";
 import { describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { catalogue, t } from "../src/i18n/index.js";
@@ -59,13 +59,11 @@ describe("one brand line, held equal everywhere (#935 AC 4, AC 9)", () => {
     expect(pb[s0 + 2]).toContain(TAGLINE_EN);
   });
 
-  it("a short field gets the owner's order of forms: the pitch, then its first sentence and close, then the tagline", () => {
-    expect(brandWithin(500)).toBe(PITCH_EN);
-    expect(brandWithin(100)).toBe(`${PITCH_LEAD_EN}. ${PITCH_CLOSE_EN}`);
-    expect(brandWithin(60)).toBe(TAGLINE_EN);
-    expect(() => brandWithin(10)).toThrow(/no brand form fits/);
-    // the site's rule for a translated pitch is the same rule: on the English pitch the two agree
-    for (const max of [500, DESCRIPTION_MAX, 100]) expect(pitchWithin(PITCH_EN, max), String(max)).toBe(brandWithin(max));
+  it("a short field gets the owner's order of forms: the pitch, then its first sentence and close, then the first sentence", () => {
+    expect(pitchWithin(PITCH_EN, 500)).toBe(PITCH_EN);
+    expect(pitchWithin(PITCH_EN, 100)).toBe(`${PITCH_LEAD_EN}. ${PITCH_CLOSE_EN}`);
+    expect(pitchWithin(PITCH_EN, 60)).toBe(`${PITCH_LEAD_EN}.`);
+    expect(() => pitchWithin(PITCH_EN, 10)).toThrow(/fits no form/);
   });
 });
 

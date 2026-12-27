@@ -73,9 +73,9 @@ renderer's recorded answers:
 Both name the release they come from, `APP_REFERENCE_RELEASE`. `scripts/record-app-reference.sh
 <image ref>` is the one place that reads the app's image, to regenerate them; it needs a registry
 login and is never run by a gate. `.pinned/` now holds the public database image's migrations alone
-(`scripts/pinned-database.sh`). The `record-todays-*-outline.sh` recorders under
-`packages/web/scripts/` read a checkout of the main application by design: they take new goldens,
-they gate nothing. To check nothing else imports the app (the lint self-tests' own fixtures aside):
+(`scripts/pinned-database.sh`). The outlines of the retired app's
+pages (`packages/web/test/fixtures/todays-*-outline.json`) stay as recorded: their recorders went with
+the renderers they read. To check nothing else imports the app (the lint self-tests' own fixtures aside):
 
 ```bash
 git grep -nE "(from |import\()['\"](@viafrei/(digest|ingest|mcp|status)|[./]*\.pinned/app)" -- packages scripts

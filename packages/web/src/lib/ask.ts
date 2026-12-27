@@ -149,12 +149,6 @@ export function answerParts(lang: Lang, e: AskEntry): readonly AnswerPart[] | nu
     .filter((p) => p.text !== "");
 }
 
-/** The same sentence as plain text, or null. */
-export function answerText(lang: Lang, e: AskEntry): string | null {
-  const parts = answerParts(lang, e);
-  return parts === null ? null : parts.map((p) => p.text).join("");
-}
-
 /** When the data is from, in Berlin time ("14:05"). */
 export function answerTime(lang: Lang, e: AskEntry): string {
   return berlinTime(new Date(e.projection.asOf), lang);

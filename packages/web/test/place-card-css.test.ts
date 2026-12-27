@@ -6,10 +6,10 @@
  * lose their gap and the credits leave the bottom of the card (review
  * 2026-10-12). The e2e stub renders no cards, so this rule is pinned here.
  */
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { siteCss } from "./site-css.js";
 
-const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8");
+const css = siteCss();
 
 describe("the place card's nosnippet wrapper", () => {
   it("takes no box, so the card's flex layout reaches its children", () => {
