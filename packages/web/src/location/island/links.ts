@@ -19,14 +19,14 @@ export const pageIn = (path: string): PageRef | null => {
   return m !== null && isPage(m[1], m[2]) ? { k: m[1] ?? "", p: m[2] } : null;
 };
 /** The place page a `slug:` key names, or null. */
-export const slugPage = (lang: string, at: string | null): string | null => pageOf(lang, "place", /^slug:(.+)$/.exec(at ?? "")?.[1]);
+export const slugPage = (lang: string, at: string | null | undefined): string | null => pageOf(lang, "place", /^slug:(.+)$/.exec(at ?? "")?.[1]);
 
 /**
  * #1143, #1112: THE link of a place, the pill's and every recent chip's, so a chip works without JavaScript too: the
  * place's own page when it has one (a slug), `base` with `?at=` for another addressable key, else `base` itself (a
  * position never stands in an address). A motorway page (`road`) keeps every place on its road.
  */
-export const placeHref = (lang: string, road: boolean, base: string, at: string | null, slug: string | null): string =>
+export const placeHref = (lang: string, road: boolean, base: string, at: string | null | undefined, slug: string | null): string =>
   (road ? null : (pageOf(lang, "place", slug) ?? slugPage(lang, at))) ?? (isPlaceKey(at) && !/^pt:/.test(at) ? `${base}?at=${encodeURI(at)}` : base);
 
 /** The key a link names, or null: a point (`#pt:…`), a remembered place's no-script target (`…?at=…`) or a place page's slug (#892). */

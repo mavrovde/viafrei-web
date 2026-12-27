@@ -56,7 +56,7 @@ const pageFor = (w: Browser, cfg: IslandRunConfig, retry_: typeof askAgain, wait
   // a path of this site, whatever the link says: one slash of ours before it
   const base_ = `/${hrefOf($("place-scope-de")).replace(/\?scope=de$/, "").replace(/^[/\\]+/, "") || cfg.lang}`;
   return {
-    ...stateOf(server, name, cfg.rd, quiet),
+    ...stateOf(server, name, quiet),
     w_: w,
     d_: d,
     cfg_: cfg,
@@ -109,7 +109,7 @@ const wireBar = (i: Island, bar: HTMLElement): void => {
   for (const id of ["place-geo", "place-cgeo"])
     onClick(byId(i, id), () => {
       i.quiet_ = false;
-      locate(i, true, null, () => undefined);
+      locate(i, true);
     });
   onClick(byId(i, "place-scope-de"), (e) => {
     e.preventDefault();

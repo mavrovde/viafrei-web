@@ -7,7 +7,7 @@
  * the place before. On the home the in-place swap stays.
  */
 import type { ChildProcess } from "node:child_process";
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type Page, type Request } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
@@ -156,4 +156,152 @@ describe("the pill's word for a browser position (2.3.8)", () => {
       await ctx.close();
     }
   });
+});
+
+/** #335: the newest choice wins while the permission or older cards are slow: `test/island-newest-335.test.ts` walks every cell of the table, this walks the page itself. */
+describe.each([
+  { name: "desktop", viewport: { width: 1000, height: 900 } },
+  { name: "phone", viewport: { width: 390, height: 844 } },
+])("a choice made while something older is still on its way ($name)", ({ viewport }) => {
+  const BONN = { at: "ags:05314000", label: "Bonn", how: "manual" };
+
+  const label = async (page: Page): Promise<string> => ((await page.locator("#place-pill-label").textContent()) ?? "").trim();
+  const kept = (page: Page): Promise<string | null> => page.evaluate(() => (JSON.parse(localStorage.getItem("viafrei.place") ?? "null") as { label: string } | null)?.label ?? null);
+  /** A phone folds the bar into one line as soon as Bonn is named (#1177): the visitor opens it first. A desktop shows every row. */
+  const openBar = async (page: Page): Promise<void> => {
+    const opener = page.locator("#place-open");
+    if (await opener.isVisible()) await opener.click();
+    expect(await page.locator("#place-geo").isVisible()).toBe(true);
+  };
+
+  /** The home with Bonn kept and the bar open; `slow` holds the permission's answer, or every ask for cards, until it is let go. */
+  async function slowHome(slow: "permission" | "cards"): Promise<{ ctx: BrowserContext; page: Page; asked: () => number; letGo: () => Promise<void> }> {
+    const ctx = await browser.newContext({ viewport, geolocation: { latitude: 52.0, longitude: 9.0, accuracy: 900 }, permissions: ["geolocation"] });
+    ctx.setDefaultTimeout(2000);
+    await ctx.addInitScript(
+      ({ kept, hold }) => {
+        // once per tab: what the visitor forgot stays forgotten on the way back
+        if (sessionStorage.getItem("seeded") !== null) return;
+        sessionStorage.setItem("seeded", "1");
+        localStorage.setItem("viafrei.place", JSON.stringify(kept));
+        if (!hold) return;
+        const query = navigator.permissions.query.bind(navigator.permissions);
+        const go = new Promise<void>((resolve) => document.addEventListener("test:go", () => resolve()));
+        navigator.permissions.query = (d) => go.then(() => query(d));
+      },
+      { kept: BONN, hold: slow === "permission" },
+    );
+    const page = await ctx.newPage();
+    const asks: Request[] = [];
+    const waiting: (() => Promise<void>)[] = [];
+    let holding = slow === "cards";
+    await page.route("**/fragment/place", async (r) => {
+      asks.push(r.request());
+      if (holding) waiting.push(() => r.continue());
+      else await r.continue();
+    });
+    await page.goto(`${BASE}/de`, { waitUntil: "load" });
+    // the island comes in a file of its own, after the first paint: once it runs, Bonn's hold is on and the bar listens
+    await page.waitForSelector("#place-slot[data-pending]", { state: "attached" });
+    if (holding) await expect.poll(() => asks.length).toBe(1);
+    const before = asks.length;
+    await openBar(page);
+    // opening the bar is no choice: Bonn is still kept, named and waited for, and nothing more was asked
+    expect([await page.locator("#place-slot[data-pending]").count(), await label(page), await kept(page), asks.length]).toEqual([1, "Bonn", "Bonn", before]);
+    const letGo = async (): Promise<void> => {
+      holding = false;
+      const tick = (): Promise<void> => page.evaluate(() => navigator.permissions.query({ name: "geolocation" }).then(() => new Promise((done) => setTimeout(done, 0))));
+      await page.evaluate(() => document.dispatchEvent(new CustomEvent("test:go")));
+      await tick();
+      // an ask the page has given up is let go as well: its answer must change nothing
+      await Promise.all(waiting.splice(0).map((go) => go()));
+      // every answer has reached the page, and the page has read it
+      for (const ask of asks) await (await ask.response())?.finished();
+      await tick();
+    };
+    return { ctx, page, asked: () => asks.length, letGo };
+  }
+  const query = (page: Page): string => new URL(page.url()).search;
+  /** Nothing is held or marked as loading any more. */
+  const settled = async (page: Page): Promise<void> => void (await page.waitForFunction(() => document.querySelector("#place-slot[data-pending], #place-slot.is-updating, #place-pill[aria-busy]") === null));
+  /** The line with "forget place" is hidden until the kept place is shown; its button is pressed all the same. */
+  const forget = (page: Page): Promise<void> => page.$eval("#place-kept-forget", (e) => (e as HTMLElement).click());
+  const pickWehlheiden = async (page: Page): Promise<void> => {
+    await openSheet(page);
+    await page.locator("#place-hq").pressSequentially("wehl", { delay: 20 });
+    await page.locator("#place-hresults a.place-opt", { hasText: "Wehlheiden" }).first().click();
+  };
+  /** Another page and back: the home begins again from what is stored and from its address. */
+  const awayAndBack = async (page: Page): Promise<void> => {
+    await page.goto(`${BASE}/de/news`, { waitUntil: "load" });
+    await page.goBack({ waitUntil: "networkidle" });
+    await settled(page);
+  };
+
+  for (const slow of ["permission", "cards"] as const) {
+    it(`slow ${slow}, then "forget place": what the server showed, at once; nothing kept, also after back`, async () => {
+      const { ctx, page, letGo } = await slowHome(slow);
+      await forget(page);
+      await settled(page);
+      const shown = await label(page);
+      expect(shown).not.toBe("Bonn");
+      await letGo();
+      expect([await label(page), await kept(page), query(page)]).toEqual([shown, null, ""]);
+      await awayAndBack(page);
+      expect([await label(page), await kept(page)]).not.toContain("Bonn");
+      await ctx.close();
+    });
+
+    it(`slow ${slow}, then "Ganz Deutschland": no place's cards come after it, also after back`, async () => {
+      const { ctx, page, letGo } = await slowHome(slow);
+      await page.click("#place-scope-de");
+      await letGo();
+      const seenNow = async (): Promise<unknown[]> => [await page.locator("#place-slot .pcard").count(), query(page)];
+      expect(await seenNow()).toEqual([0, "?scope=de"]);
+      await awayAndBack(page);
+      expect(await seenNow()).toEqual([0, "?scope=de"]);
+      await ctx.close();
+    });
+
+    it(`slow ${slow}, then a pick: the picked place, also after back`, async () => {
+      const { ctx, page, letGo } = await slowHome(slow);
+      await pickWehlheiden(page);
+      await letGo();
+      await expect.poll(() => label(page)).toContain("Wehlheiden");
+      await settled(page);
+      expect(await kept(page)).toContain("Wehlheiden");
+      await awayAndBack(page);
+      expect(await label(page)).toContain("Wehlheiden");
+      await ctx.close();
+    });
+
+    it(`slow ${slow}, then "use my location": the position's cards, also after back`, async () => {
+      const { ctx, page, letGo } = await slowHome(slow);
+      await page.click("#place-geo");
+      await letGo();
+      await expect.poll(() => label(page)).toContain("Teststadt");
+      await settled(page);
+      expect(await kept(page)).toContain("Teststadt");
+      await awayAndBack(page);
+      await expect.poll(() => label(page)).toContain("Teststadt");
+      await ctx.close();
+    });
+  }
+
+  for (const first of ["a pick", "use my location"]) {
+    it(`${first} with slow cards, then "forget place": never written again, and not in the address`, async () => {
+      const { ctx, page, asked, letGo } = await slowHome("cards");
+      if (first === "a pick") await pickWehlheiden(page);
+      else await page.click("#place-geo");
+      await expect.poll(asked).toBe(2);
+      await forget(page);
+      await settled(page);
+      const shown = await label(page);
+      await letGo();
+      expect([await label(page), await kept(page), query(page)]).toEqual([shown, null, ""]);
+      await awayAndBack(page);
+      expect([await label(page), await kept(page)]).not.toContain("Bonn");
+      await ctx.close();
+    });
+  }
 });

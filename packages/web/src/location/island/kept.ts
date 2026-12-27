@@ -13,7 +13,7 @@ export type Kept = KeptPlace | KeptGermany;
 /** A recent place; every field is checked as it is read back. */
 export type Recent = { readonly at: string; readonly label: string; readonly m?: number; readonly k?: string; readonly p?: string };
 /** What a place was picked as: its kind, and its page where it has one. */
-export type Picked = { readonly k: string; readonly p?: string | null };
+export type Picked = { readonly k: string; readonly p?: string | null | undefined };
 /** #1186: an object of ours the visitor stands at: the cell, its name, its kind and its page. */
 export type Found = { readonly at: string; readonly l: string; readonly k?: string | undefined; readonly p?: string | undefined };
 
