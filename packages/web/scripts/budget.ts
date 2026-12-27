@@ -32,7 +32,7 @@
  * production and so reads as a pass about markup that never rendered:
  *   - a content page carrying `class="tile is-error"` (a tile the shell
  *     replaced with its error placeholder — no figure, no credit lines), or
- *     since #564 a LOADING placeholder (`tile is-loading`, `place-fill--loading`:
+ *     since #564 a LOADING placeholder (`place-fill--loading`:
  *     a panel that missed the first render's deadline and would be filled in
  *     the background — its weight is not in the first HTML either);
  *   - a fuel page whose board does not carry every Land at

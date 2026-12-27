@@ -8,8 +8,7 @@
  * per-panel deadline (`PANEL_DEADLINE_MS`). A panel that answers in time is in
  * the first HTML exactly as before: a reader without JavaScript and a crawler
  * get the whole page. A panel that misses it is printed as a PLACEHOLDER of
- * the same shape and size (`tile is-loading`, the same header, figure and note
- * as the error tile), saying in words that it is loading, and carrying the
+ * the same shape and size, saying in words that it is loading, and carrying the
  * same-origin fragment URL it can be fetched from. The one inline script below
  * (`panelFill`, under the request's nonce) then fetches each placeholder in
  * the background — from THIS origin only (`connect-src 'self'`), never a third

@@ -88,7 +88,7 @@ export function motorwaySearchOf(params: URLSearchParams): string {
  * only these, each by its own shape. Empty: the bare index, the only one kept.
  * #996 (2.3.23): `q` is a motorway number (at most 12 characters, as before) or
  * a junction or a town (letters, an umlaut too, digits, spaces, `.` and `-`, at
- * most 40) — the digest's `indexQueryOf` rule.
+ * most `WEB_MOTORWAY_INDEX_SEARCH_MAX`) — the digest's `indexQueryOf` rule.
  */
 export function motorwayIndexChoice(params: URLSearchParams): string {
   const out: string[] = [];

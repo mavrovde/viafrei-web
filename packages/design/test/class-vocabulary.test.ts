@@ -14,9 +14,8 @@
  * literals of tracked and untracked `.ts`, `.astro` and `.svelte` files
  * under each package's `src/`, tests and goldens excluded; a token holding
  * an interpolation (`${…}`, `{…}`) is not a name and is skipped. A class
- * built in code (`C.tile`, `stateClass(s)`, Astro's `class:list`) is not a
- * literal and is not read — the first two are the vocabulary by
- * construction.
+ * built in code (`C.tile`, Astro's `class:list`) is not a literal and
+ * is not read — the first is the vocabulary by construction.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";

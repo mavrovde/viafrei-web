@@ -17,7 +17,7 @@
  *    crawler, no HEAD, no prefetch/prerender, a same-origin script fetch) —
  *    otherwise the answer is the sentence and no data, and the API is asked
  *    nothing;
- *  - (f) HTML only — the card's one root (`isPlaceFuelFragment`);
+ *  - (f) HTML only — the card's one root;
  *  - (g) the shell's uniform nginx rate limit, nothing more;
  *  - (h) `PLACE_FUEL_FRAGMENT_ON`, the off switch, pinned by a test.
  *
