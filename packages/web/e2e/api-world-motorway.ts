@@ -388,7 +388,7 @@ export function listMotorways(q: URLSearchParams): unknown {
       road, name: road, kilometres, states, junctions: exits.length, situations: situationsOf(s), sourceFamily: "autobahn", lamp: lampOf(s), ends,
       meets: [...new Set(interchangesOf(road).map((x) => x.meets))],
       counts: { closures: s.closures, jams: s.jams, warnings: s.warnings, roadworks: s.roadworks }, worstDelayS: worstDelayOf(road),
-      ...(want === null ? {} : { exits }),
+      ...(want === null && q.get("with_exits") !== "true" ? {} : { exits }),
     };
   });
 }
