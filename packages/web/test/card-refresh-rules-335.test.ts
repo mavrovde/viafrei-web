@@ -27,6 +27,10 @@ describe("the addresses", () => {
     expect(askOf(CARD, 1, true, "")).toBe(CARD);
   });
 
+  it("only a fragment of this origin is asked, whatever the card's address says", () => {
+    for (const card of ["https://example.org/x?a=1", "//example.org/x?a=1", "javascript:alert(1)", ""]) expect(askOf(card, 2, true, "?ev_kw=ac"), card).toMatch(/^\/fragment\/[^?]*\?/);
+  });
+
   it("the charging form's choices take the place of the ones the address had, everything else stays", () => {
     const form = new FormData();
     expect(withCharging("?topics=a&ev_kw=ac&ev_free=1", form)).toBe("?topics=a");

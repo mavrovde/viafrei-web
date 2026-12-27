@@ -20,11 +20,13 @@ const queryOf = (pairs: readonly string[]): string => (pairs.length > 0 ? `?${pa
 
 /**
  * The address a refresh asks: the card's own, with the pages it shows (#938: an expanded card stays expanded) and, for
- * the charging card, the address's filter (#1081: it stays filtered).
+ * the charging card, the address's filter (#1081: it stays filtered). Only a fragment of this origin is ever asked: the
+ * path's start is written here, what the page says comes after it.
  */
 export const askOf = (card: string, pages: number, charging: boolean, search: string): string => {
+  const [path = "", ...query] = card.split("?");
   const filter = charging ? pageQuery(search).filter((p) => CHARGING_PAIR.test(p)) : [];
-  return [pages > 1 ? `${card}&pages=${String(pages)}` : card, ...filter].join("&");
+  return `/fragment/${path.replace(/^\/fragment\//, "")}?${[query.join("?"), ...(pages > 1 ? [`pages=${String(pages)}`] : []), ...filter].join("&")}`;
 };
 
 /** The page's query with the charging form's choices in place of the ones it had. */

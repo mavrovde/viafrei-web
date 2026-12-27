@@ -53,7 +53,8 @@ const pageFor = (w: Browser, cfg: IslandRunConfig, retry_: typeof askAgain, wait
   const header_ = cfg.header === true || slot === null;
   const text = pillName_?.textContent ?? "";
   const name = around ? (server.label ?? "") : text;
-  const base_ = hrefOf($("place-scope-de")).replace(/\?scope=de$/, "") || `/${cfg.lang}`;
+  // a path of this site, whatever the link says: one slash of ours before it
+  const base_ = `/${hrefOf($("place-scope-de")).replace(/\?scope=de$/, "").replace(/^[/\\]+/, "") || cfg.lang}`;
   return {
     ...stateOf(server, name, cfg.rd, quiet),
     w_: w,
