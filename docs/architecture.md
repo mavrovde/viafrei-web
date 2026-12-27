@@ -55,7 +55,7 @@ browser ──► the edge ──► the shell (this repository, port 8792)
 `packages/web/scripts/mutation/` plants one small bug at a time in the modules that decide what is shown, and a test must
 fail for each; it is no part of the image. `mutants.ts` makes the bugs from the syntax tree, `scope.ts` names the modules
 held, `verdicts.ts` chooses which test is asked about which bug, `judges.ts` and `judge.ts` run the tests in processes of
-their own, and `equivalent.json` lists the bugs no test could notice, each with its reason. `.github/workflows/mutation.yml`
+their own, where `session.ts` says whose turn it is and what may be believed, and `equivalent.json` lists the bugs no test could notice, each with its reason. `.github/workflows/mutation.yml`
 runs it: [CONTRIBUTING](../CONTRIBUTING.md) says when, and what to do about one that lives.
 
 ## The image

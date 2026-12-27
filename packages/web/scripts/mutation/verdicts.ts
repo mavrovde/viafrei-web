@@ -43,6 +43,11 @@ export class RedTests extends Error {}
 /** One loading for one mutant: the tests of a file it leaves out, and the time of the others. */
 type Case = { readonly file: string; readonly leaveOut: readonly string[]; readonly ms: number; readonly longest: number };
 
+/** The same order on every machine, whatever its language. */
+const byCode = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
+
+const stepOf = (t: Test): number => STEPS.findIndex((s) => t.ms <= s.upToMs);
+
 const sumOf = (tests: readonly Test[]): number => tests.reduce((sum, t) => sum + t.ms, 0);
 
 /** What the first run says: the tests, and the files that come by a mutant while they load. */
@@ -66,7 +71,7 @@ async function reachOf(files: readonly string[], ask: Ask, atOnce: number, redAl
     }
   };
   await Promise.all(Array.from({ length: atOnce }, one));
-  if (red.length > 0) throw new RedTests(`mutation: red with no mutant on, so nothing can be judged:\n  ${red.sort().join("\n  ")}`);
+  if (red.length > 0) throw new RedTests(`mutation: red with no mutant on, so nothing can be judged:\n  ${[...red].sort(byCode).join("\n  ")}`);
   return { tests, loads };
 }
 
@@ -87,6 +92,19 @@ async function workOff(atOnce: number, next: () => (() => Promise<void>) | null)
 function endless(run: Run): number | null {
   const last = run.facts.at(-1);
   return run.hung && last?.is === "turn" ? last.mutant : null;
+}
+
+/** How many tests of each step a mutant was given. */
+class Places {
+  private readonly taken = new Map<string, number>();
+
+  take(mutant: number, step: number): boolean {
+    const key = `${String(mutant)} ${String(step)}`;
+    const n = this.taken.get(key) ?? 0;
+    if (n >= (STEPS[step]?.tests ?? 0)) return false;
+    this.taken.set(key, n + 1);
+    return true;
+  }
 }
 
 class Court {
@@ -114,22 +132,20 @@ class Court {
    * allows, the module's own and then the quicker ones; after that all of them, less those that said it lived.
    */
   private deal(first: boolean): void {
-    const asked = new Map<number, number[]>();
+    const places = new Places();
     for (const t of this.open.keys()) this.open.set(t, []);
     const byTime = [...this.open.keys()].sort((a, b) => a.ms - b.ms);
     for (const own of [true, false]) {
       for (const t of byTime) {
-        const step = STEPS.findIndex((s) => t.ms <= s.upToMs);
-        for (const m of t.by) {
-          if (!this.alive.has(m) || this.isOwn(t.file, m) !== own || this.lived.get(t)?.has(m) === true) continue;
-          const counts = asked.get(m) ?? STEPS.map(() => 0);
-          asked.set(m, counts);
-          if (first && (counts[step] ?? 0) >= (STEPS[step]?.tests ?? 0)) continue;
-          counts[step] = (counts[step] ?? 0) + 1;
-          this.open.get(t)?.push(m);
-        }
+        const step = stepOf(t);
+        const mine = t.by.filter((m) => this.isOwn(t.file, m) === own && this.wants(t, m) && (!first || places.take(m, step)));
+        this.open.get(t)?.push(...mine);
       }
     }
+  }
+
+  private wants(t: Test, m: number): boolean {
+    return this.alive.has(m) && this.lived.get(t)?.has(m) !== true;
   }
 
   /** Asks the tests, step by step; `all`: then every test about what is still alive. */
@@ -224,9 +240,15 @@ class Court {
       return async () => {
         let spent = 0;
         for (const [i, c] of next.cases.entries()) {
-          if (i >= next.most.files || spent > next.most.ms) return void unasked.set(next.m, next.cases.length - i);
+          if (i >= next.most.files || spent > next.most.ms) {
+            unasked.set(next.m, next.cases.length - i);
+            return;
+          }
           spent += c.ms;
-          if (await kills(c, next.m)) return void this.alive.delete(next.m);
+          if (await kills(c, next.m)) {
+            this.alive.delete(next.m);
+            return;
+          }
         }
       };
     });

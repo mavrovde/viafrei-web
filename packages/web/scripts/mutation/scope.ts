@@ -36,7 +36,8 @@ export function ownTests(modules: readonly string[], tests: readonly { readonly 
 export function shareOf<T>(all: readonly T[], shard: { readonly index: number; readonly count: number }, cost: (x: T) => number): T[] {
   const parts = Array.from({ length: shard.count }, () => ({ sum: 0, mine: new Set<T>() }));
   for (const x of [...all].sort((a, b) => cost(b) - cost(a))) {
-    const least = parts.reduce((a, b) => (b.sum < a.sum ? b : a));
+    const [least] = [...parts].sort((a, b) => a.sum - b.sum);
+    if (least === undefined) break;
     least.sum += cost(x);
     least.mine.add(x);
   }

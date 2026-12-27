@@ -1,19 +1,13 @@
 /**
  * One judge process of the mutation check: a vitest that stays up, with one worker thread, whose modules carry the
- * mutants of the files judged (`switched`). Nothing is written into the source: the changed text exists only in this
- * process. `main.ts` starts a few of these and gives each one test file after another.
- *
- * The scripts a page carries as text are joined from modules by the build (`inline-min.ts`). Their tests run the text,
- * so it is joined here from the same changed modules, and a mutant of a module is one of the shipped script as well.
+ * mutants of the files judged (`loaded.ts`). Nothing is written into the source: the changed text exists only in this
+ * process. `judges.ts` starts a few of these and gives each one test file after another.
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build } from "esbuild";
 import { createVitest, type TestSpecification, type Vitest } from "vitest/node";
-import { asFunction, joining, MODULE_SCRIPTS } from "../inline-min.js";
 import { FACTS_FILE, JOB_FILE, type Job } from "./job.js";
-import { mutantsOf, switched } from "./mutants.js";
+import { loadedAs, textsOf } from "./loaded.js";
 
 export type ToJudge =
   | { readonly say: "start"; readonly root: string; readonly files: readonly { readonly file: string; readonly first: number }[]; readonly jobFile: string; readonly factsFile: string }
@@ -24,21 +18,12 @@ export type FromJudge =
   /** The file's run is over; `ok` when every test of it passed and it loaded. */
   | { readonly say: "done"; readonly ok: boolean; readonly errors: readonly string[] };
 
-const INLINE = "/src/generated/inline-scripts.json";
-const say = (m: FromJudge): void => void process.send?.(m);
+const say = (m: FromJudge): void => {
+  process.send?.(m);
+};
 
-async function vitestOver(root: string, texts: ReadonlyMap<string, string>): Promise<Vitest> {
-  const plugin = {
-    name: "mutation",
-    enforce: "pre" as const,
-    async transform(code: string, id: string): Promise<string | undefined> {
-      const path = id.split("?")[0] ?? "";
-      if (path.endsWith(INLINE)) return withModules(code, texts);
-      // a module read as text (`?raw`: the styles look for the classes it writes) stays the text it is
-      return /[?&]raw\b/.test(id) ? undefined : texts.get(path);
-    },
-  };
-  return createVitest(
+const vitestOver = (root: string, texts: ReadonlyMap<string, string>): Promise<Vitest> =>
+  createVitest(
     "test",
     {
       root,
@@ -57,31 +42,8 @@ async function vitestOver(root: string, texts: ReadonlyMap<string, string>): Pro
       hookTimeout: 0,
       dangerouslyIgnoreUnhandledErrors: true,
     },
-    { plugins: [plugin] },
+    { plugins: [{ name: "mutation", enforce: "pre", transform: (code: string, id: string) => loadedAs(id, code, texts) }] },
   );
-}
-
-/** The generated scripts, those with a judged module in them joined anew from the changed texts. */
-async function withModules(json: string, texts: ReadonlyMap<string, string>): Promise<string> {
-  const scripts = JSON.parse(json) as Record<string, string>;
-  for (const script of Object.keys(MODULE_SCRIPTS) as (keyof typeof MODULE_SCRIPTS)[]) {
-    let touched = false;
-    const changed = {
-      name: "mutation",
-      setup(b: { onLoad(o: { filter: RegExp }, f: (a: { path: string }) => { contents: string; loader: "ts" } | undefined): void }): void {
-        b.onLoad({ filter: /\.ts$/ }, ({ path }) => {
-          const contents = texts.get(path);
-          if (contents === undefined) return undefined;
-          touched = true;
-          return { contents, loader: "ts" };
-        });
-      },
-    };
-    const { outputFiles } = await build({ ...joining(script), plugins: [changed] });
-    if (touched) scripts[script] = asFunction(script, outputFiles?.[0]?.text ?? "");
-  }
-  return JSON.stringify(scripts);
-}
 
 let vitest: Vitest | undefined;
 let specs: ReadonlyMap<string, TestSpecification> = new Map();
@@ -89,15 +51,10 @@ let jobFile = "";
 
 async function heard(m: ToJudge): Promise<void> {
   if (m.say === "start") {
-    process.env[JOB_FILE] = jobFile = m.jobFile;
+    jobFile = m.jobFile;
+    process.env[JOB_FILE] = m.jobFile;
     process.env[FACTS_FILE] = m.factsFile;
-    const texts = new Map(
-      m.files.map(({ file, first }) => {
-        const text = readFileSync(join(m.root, file), "utf8");
-        return [join(m.root, file), switched(text, mutantsOf(file, text), first)] as const;
-      }),
-    );
-    vitest = await vitestOver(m.root, texts);
+    vitest = await vitestOver(m.root, textsOf(m.root, m.files, (path) => readFileSync(path, "utf8")));
     specs = new Map((await vitest.getRelevantTestSpecifications()).map((s) => [s.moduleId.slice(m.root.length + 1), s]));
     say({ say: "ready", tests: [...specs.keys()] });
     return;

@@ -72,9 +72,11 @@ jobs:
               *) echo "::error::mutation-night.sh needed says '$answer'"; exit 1 ;;
             esac
           fi
-          echo "count=$count" >> "$GITHUB_OUTPUT"
-          echo "since=$since" >> "$GITHUB_OUTPUT"
-          echo "shards=[$(seq -s, 1 "$count")]" >> "$GITHUB_OUTPUT"
+          {
+            echo "count=$count"
+            echo "since=$since"
+            echo "shards=[$(seq -s, 1 "$count")]"
+          } >> "$GITHUB_OUTPUT"
 
   shards:
     name: Mutation shard

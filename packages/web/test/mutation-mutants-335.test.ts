@@ -6,7 +6,7 @@ import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
 import { asWhole, type Equivalent } from "../scripts/mutation/equivalent.js";
 import entries from "../scripts/mutation/equivalent.json" with { type: "json" };
-import { filesFor, testWords, workersFrom } from "../scripts/mutation/main.js";
+import { filesFor, testWords, workersFrom } from "../scripts/mutation/check.js";
 import { mutantsOf, switched, SWITCH } from "../scripts/mutation/mutants.js";
 import { inScope, isAsked, ownTests, readsSourceText, shareOf } from "../scripts/mutation/scope.js";
 

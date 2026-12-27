@@ -22,7 +22,7 @@ export type Mutant = {
 
 /** `<` and its like move by one, equality turns round: the bugs a missing boundary test lets through. */
 const COMPARED: Readonly<Record<string, string>> = { "<": "<=", "<=": "<", ">": ">=", ">=": ">", "===": "!==", "!==": "===", "==": "!=", "!=": "==" };
-const RECKONED: Readonly<Record<string, string>> = { "+": "-", "-": "+", "*": "/", "/": "*", "%": "*" };
+const RECKONED: Readonly<Record<string, string>> = { "+=": "-=", "-=": "+=", "+": "-", "-": "+", "*": "/", "/": "*", "%": "*" };
 /** A step of a chain that chooses, orders or cuts: left out, its receiver goes on whole. */
 const STEPS: ReadonlySet<string> = new Set(["filter", "sort", "toSorted", "reverse", "toReversed", "slice", "trim", "toLowerCase"]);
 /** A call that has a twin with the other meaning. */
@@ -56,43 +56,58 @@ function onlyChooses(n: ts.Node): boolean {
 /** Whether `a?.b.c()` goes on after this call: replaced alone, the rest of the chain would no longer stop with it. */
 const inChain = (n: ts.CallExpression): boolean => ts.isOptionalChain(n) && (ts.isPropertyAccessExpression(n.parent) || ts.isElementAccessExpression(n.parent) || ts.isCallExpression(n.parent)) && n.parent.expression === n;
 
+/** A node, and the text put in its place. */
+type Change = readonly [ts.Node, string];
+
+const textOf = (n: ts.Node): string => n.getText();
+const isFixed = (n: ts.Node): boolean => n.kind === ts.SyntaxKind.TrueKeyword || n.kind === ts.SyntaxKind.FalseKeyword;
+
+/** A condition that always holds, and one that never does. */
+const condition = (x: ts.Expression): Change[] => (isFixed(x) ? [] : [[x, "true"], [x, "false"]]);
+/** A loop's: one that never ends would tell only the time limit. */
+const loop = (x: ts.Expression | undefined): Change[] => (x === undefined || isFixed(x) ? [] : [[x, "false"]]);
+
+const isLogic = (op: string): boolean => op === "&&" || op === "||";
+/** `m[1] ?? ""` is the type checker's question about a match, not a decision. */
+const isOfMatch = (n: ts.BinaryExpression): boolean => ts.isElementAccessExpression(n.left) && ts.isNumericLiteral(n.left.argumentExpression) && /^(?:""|null|0)$/.test(textOf(n.right));
+
+function binary(n: ts.BinaryExpression): Change[] {
+  const [left, right, op] = [textOf(n.left), textOf(n.right), textOf(n.operatorToken)];
+  // the side left out, whichever it is: a rule of two reasons needs a case for each of them
+  if (isLogic(op)) return [[n, left], [n, right]];
+  if (op === "??") return isOfMatch(n) ? [] : [[n, left]];
+  if (/^[!=]==?$/u.test(op) && onlyChooses(n)) return [];
+  const other = COMPARED[op] ?? (isText(n) || isText(n.right) ? undefined : RECKONED[op]);
+  return other === undefined ? [] : [[n, `${left} ${other} ${right}`]];
+}
+
+function call(n: ts.CallExpression): Change[] {
+  if (!ts.isPropertyAccessExpression(n.expression) || inChain(n)) return [];
+  const { name, expression: receiver, questionDotToken } = n.expression;
+  if (STEPS.has(name.text)) return [[n, textOf(receiver)]];
+  const twin = TWINS.get(name.text);
+  return twin === undefined ? [] : [[n, `${textOf(receiver)}${questionDotToken ? "?." : "."}${twin}(${n.arguments.map(textOf).join(", ")})`]];
+}
+
+/** A call, an assignment or a `delete` that stands alone, left out. */
+function step(n: ts.ExpressionStatement): Change[] {
+  const e = ts.isVoidExpression(n.expression) || ts.isAwaitExpression(n.expression) ? n.expression.expression : n.expression;
+  const called = ts.isCallExpression(e) && e.expression.kind !== ts.SyntaxKind.SuperKeyword && !LOGGED.test(textOf(e.expression));
+  const set = ts.isBinaryExpression(e) && e.operatorToken.kind === ts.SyntaxKind.EqualsToken;
+  return called || set || ts.isDeleteExpression(e) ? [[n.expression, "void 0"]] : [];
+}
+
 /** The mutants of one node, as the texts put in the place of a node. */
-function changesOf(n: ts.Node, source: ts.SourceFile): (readonly [ts.Node, string])[] {
-  const say = (x: ts.Node): string => x.getText(source);
-  /** A condition that always holds, and one that never does; a loop that never ends would tell only the time limit. */
-  const condition = (x: ts.Expression, loop = false): (readonly [ts.Node, string])[] =>
-    x.kind === ts.SyntaxKind.TrueKeyword || x.kind === ts.SyntaxKind.FalseKeyword ? [] : loop ? [[x, "false"]] : [[x, "true"], [x, "false"]];
+function changesOf(n: ts.Node): Change[] {
   if (ts.isIfStatement(n)) return condition(n.expression);
   if (ts.isConditionalExpression(n)) return condition(n.condition);
-  if (ts.isWhileStatement(n) || ts.isDoStatement(n)) return condition(n.expression, true);
-  if (ts.isForStatement(n)) return n.condition === undefined ? [] : condition(n.condition, true);
-  if (n.kind === ts.SyntaxKind.TrueKeyword) return [[n, "false"]];
-  if (n.kind === ts.SyntaxKind.FalseKeyword) return [[n, "true"]];
-  if (isNot(n)) return onlyChooses(n) ? [] : [[n, say(n.operand)]];
-  if (ts.isBinaryExpression(n)) {
-    const [left, right, op] = [say(n.left), say(n.right), say(n.operatorToken)];
-    // the side left out, whichever it is: a rule of two reasons needs a case for each of them
-    if (op === "&&" || op === "||") return [[n, left], [n, right]];
-    // `m[1] ?? ""` is the type checker's question about a match, not a decision
-    if (op === "??") return ts.isElementAccessExpression(n.left) && ts.isNumericLiteral(n.left.argumentExpression) && /^(?:""|null|0)$/.test(right) ? [] : [[n, left]];
-    if (op === "+=" || op === "-=") return isText(n.right) ? [] : [[n, `${left} ${op === "+=" ? "-=" : "+="} ${right}`]];
-    if (/^[!=]==?$/u.test(op) && onlyChooses(n)) return [];
-    const other = COMPARED[op] ?? (isText(n) ? undefined : RECKONED[op]);
-    return other === undefined ? [] : [[n, `${left} ${other} ${right}`]];
-  }
-  if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && !inChain(n)) {
-    const { name, expression: receiver, questionDotToken } = n.expression;
-    const twin = TWINS.get(name.text);
-    if (STEPS.has(name.text)) return [[n, say(receiver)]];
-    return twin === undefined ? [] : [[n, `${say(receiver)}${questionDotToken ? "?." : "."}${twin}(${n.arguments.map(say).join(", ")})`]];
-  }
-  if (ts.isExpressionStatement(n)) {
-    const e = ts.isVoidExpression(n.expression) || ts.isAwaitExpression(n.expression) ? n.expression.expression : n.expression;
-    const called = ts.isCallExpression(e) && e.expression.kind !== ts.SyntaxKind.SuperKeyword && !LOGGED.test(say(e.expression));
-    const set = ts.isBinaryExpression(e) && e.operatorToken.kind === ts.SyntaxKind.EqualsToken;
-    return called || set || ts.isDeleteExpression(e) ? [[n.expression, "void 0"]] : [];
-  }
-  return [];
+  if (ts.isWhileStatement(n) || ts.isDoStatement(n)) return loop(n.expression);
+  if (ts.isForStatement(n)) return loop(n.condition);
+  if (isFixed(n)) return [[n, String(n.kind !== ts.SyntaxKind.TrueKeyword)]];
+  if (isNot(n)) return onlyChooses(n) ? [] : [[n, textOf(n.operand)]];
+  if (ts.isBinaryExpression(n)) return binary(n);
+  if (ts.isCallExpression(n)) return call(n);
+  return ts.isExpressionStatement(n) ? step(n) : [];
 }
 
 /** Every mutant of the file, in the order of its text, the outer one before the inner. */
@@ -101,7 +116,7 @@ export function mutantsOf(file: string, text: string): Mutant[] {
   const out = new Map<string, Mutant>(); // two rules that say the same make one mutant
   const visit = (n: ts.Node): void => {
     if (isSilent(n, source)) return;
-    for (const [at, now] of changesOf(n, source)) {
+    for (const [at, now] of changesOf(n)) {
       const [start, end] = [at.getStart(source), at.getEnd()];
       const was = text.slice(start, end);
       if (was !== now) out.set(`${String(start)}:${String(end)}:${now}`, { file, start, end, line: source.getLineAndCharacterOfPosition(start).line + 1, was, now });

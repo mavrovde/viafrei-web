@@ -40,6 +40,13 @@ export type Fact =
 export const JOB_FILE = "VF_MUTATION_JOB";
 export const FACTS_FILE = "VF_MUTATION_FACTS";
 
+/** A value the judge process handed on; without it the worker was started by somebody else. */
+export function named(env: Readonly<Record<string, string | undefined>>, name: string): string {
+  const v = env[name];
+  if (v === undefined || v === "") throw new Error(`mutation: the worker has no ${name}`);
+  return v;
+}
+
 /** The facts of a file, whole lines only: the last may be cut where the worker was stopped. */
 export function factsIn(text: string): Fact[] {
   const lines = text.split("\n");
