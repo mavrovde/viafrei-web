@@ -263,7 +263,7 @@ function wordsHtml(lang: Lang, i: RoadItem): string {
 
 function itemHtml(lang: Lang, i: RoadItem, now: Date, sources: string): string {
   const kinds = BLOCKS_COPY[lang].place.roads.kind;
-  const what = [...new Set([kinds[i.kind], ...(i.closes ? [kinds.closure] : [])])].map(esc).join(" · ");
+  const what = [...new Set([kinds[i.kind], ...(i.closes ? [kinds.closure] : [])])].map((k) => esc(k)).join(" · ");
   const when = whenHtml(lang, i, now);
   const whenPart = when === "" ? "" : ` · <span class="roadpage__when">${when}</span>`;
   const detour = i.detourVia === null ? "" : `<p class="roadpage__detour">${fillHtml(BLOCKS_COPY[lang].road.detour, { via: nameHtml(i.detourVia) })}</p>`;
@@ -370,7 +370,7 @@ function headAttrs(lang: Lang, m: RoadPageModel): string {
   return (
     ` data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${m.indexable ? "index, follow" : "noindex, follow"}" data-road="${esc(m.road)}"` +
     (m.lastmod === null ? "" : ` data-lastmod="${day(m.lastmod)}"`) +
-    (main === null || main.slug === null ? "" : ` data-place="${esc(main.name)}" data-place-path="${esc(placePath(lang, main.slug))}"`)
+    (main?.slug == null ? "" : ` data-place="${esc(main.name)}" data-place-path="${esc(placePath(lang, main.slug))}"`)
   );
 }
 
