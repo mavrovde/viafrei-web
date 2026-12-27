@@ -1,0 +1,19 @@
+{
+  "title": "Künye",
+  "binding": "Bu bir çeviridir; yalnızca {link} bağlayıcıdır.",
+  "bindingLink": "Almanca metin",
+  "offer": "§ 5 DDG (Alman Dijital Hizmetler Yasası) uyarınca bilgiler",
+  "country": "Almanya",
+  "contact": "İletişim",
+  "email": "E-posta",
+  "phone": "Telefon",
+  "vat": "KDV kimlik numarası",
+  "vatLine": "§ 27a UStG (Alman KDV Yasası) uyarınca KDV kimlik numarası",
+  "responsible": "§ 18 fıkra 2 MStV (Alman Medya Devlet Antlaşması) uyarınca içerikten sorumlu kişi",
+  "disputes": "Tüketici uyuşmazlıklarının çözümü",
+  "disputesText": "Bir tüketici uzlaştırma kurumu önündeki uyuşmazlık çözüm süreçlerine katılmaya istekli veya yükümlü değiliz.",
+  "privacy": "Veri koruma",
+  "privacyText": "Bu sitenin kişisel verileri nasıl işlediği şurada açıklanır: {link}.",
+  "privacyLink": "gizlilik bildirimi",
+  "addressPending": "Adres eklenecek"
+}

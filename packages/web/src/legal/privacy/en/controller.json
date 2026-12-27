@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Controller"
+  },
+  {
+    "p": "The controller within the meaning of the General Data Protection Regulation (GDPR) is:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em lang=\"de\">{addressNote}.</em><br>Germany<br>Email: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Germany<br>Email: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telephone: {phone}"
+  },
+  {
+    "p": "No data protection officer has been appointed; the conditions of Art. 37 GDPR and § 38 of the German Federal Data Protection Act (BDSG) are not met."
+  }
+]

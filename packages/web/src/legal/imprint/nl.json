@@ -1,0 +1,19 @@
+{
+  "title": "Colofon",
+  "binding": "Dit is een vertaling; de {link} is bindend.",
+  "bindingLink": "Duitse tekst",
+  "offer": "Gegevens volgens § 5 DDG (Duitse wet inzake digitale diensten)",
+  "country": "Duitsland",
+  "contact": "Contact",
+  "email": "E-mail",
+  "phone": "Telefoon",
+  "vat": "Btw-identificatienummer",
+  "vatLine": "Btw-identificatienummer volgens § 27a UStG (Duitse btw-wet)",
+  "responsible": "Verantwoordelijk voor de inhoud volgens § 18 lid 2 MStV (Duits mediaverdrag)",
+  "disputes": "Beslechting van consumentengeschillen",
+  "disputesText": "Wij zijn niet bereid of verplicht deel te nemen aan een geschillenprocedure bij een geschilleninstantie voor consumenten.",
+  "privacy": "Gegevensbescherming",
+  "privacyText": "Hoe deze site met persoonsgegevens omgaat, staat in de {link}.",
+  "privacyLink": "privacyverklaring",
+  "addressPending": "Adres wordt aangevuld"
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Impresum",
+  "binding": "Ovo je prijevod; obvezujući je {link}.",
+  "bindingLink": "njemački tekst",
+  "offer": "Podaci prema § 5 DDG (njemački zakon o digitalnim uslugama)",
+  "country": "Njemačka",
+  "contact": "Kontakt",
+  "email": "E-pošta",
+  "phone": "Telefon",
+  "vat": "Identifikacijski broj za PDV",
+  "vatLine": "Identifikacijski broj za PDV prema § 27a UStG (njemački zakon o PDV-u)",
+  "responsible": "Odgovoran za sadržaj prema § 18 st. 2 MStV (njemački državni ugovor o medijima)",
+  "disputes": "Rješavanje potrošačkih sporova",
+  "disputesText": "Nismo spremni ni obvezni sudjelovati u postupcima rješavanja sporova pred tijelom za mirenje potrošača.",
+  "privacy": "Zaštita podataka",
+  "privacyText": "Kako ova stranica postupa s osobnim podacima, opisuje {link}.",
+  "privacyLink": "izjava o privatnosti",
+  "addressPending": "Adresa će biti dopunjena"
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Kolofon",
+  "binding": "Dette er en oversættelse; den {link} er bindende.",
+  "bindingLink": "tyske tekst",
+  "offer": "Oplysninger i henhold til § 5 DDG (den tyske lov om digitale tjenester)",
+  "country": "Tyskland",
+  "contact": "Kontakt",
+  "email": "E-mail",
+  "phone": "Telefon",
+  "vat": "Momsregistreringsnummer",
+  "vatLine": "Momsregistreringsnummer i henhold til § 27a UStG (den tyske momslov)",
+  "responsible": "Ansvarlig for indholdet i henhold til § 18, stk. 2 MStV (den tyske medietraktat)",
+  "disputes": "Løsning af forbrugertvister",
+  "disputesText": "Vi er hverken villige eller forpligtede til at deltage i tvistbilæggelse ved et forbrugerklagenævn.",
+  "privacy": "Databeskyttelse",
+  "privacyText": "Hvordan dette websted behandler personoplysninger, står i {link}.",
+  "privacyLink": "privatlivserklæringen",
+  "addressPending": "Adressen tilføjes"
+}

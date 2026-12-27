@@ -1,6 +1,7 @@
 /**
- * The Art. 13 DSGVO privacy notice, German and binding on every language's page: which sections it has, in which order,
- * and when a section or a sentence is shown. The words are `privacy/*.json`, a file per section, printed by `blocks.ts`.
+ * The Art. 13 DSGVO privacy notice: which sections it has, in which order, and when a section or a sentence is shown. The
+ * words are `privacy/*.json`, a file per section, printed by `blocks.ts`. The German text is binding; the English page
+ * prints a translation of it (`privacy-words.ts`), every other language the German text itself.
  *
  * The words are the data steward's and ship with the mechanism they describe: a word is changed when the site does
  * something else, and only there. Where each section comes from, and what keeps it true:
@@ -54,49 +55,35 @@
  *   the notice and the switch cannot disagree.
  */
 import { ADDRESS_PENDING_NOTE, type Identity } from "../lib/identity.js";
-import { blocksHtml, fillSlots, holds, type Block, type Conditions } from "./blocks.js";
-import choices from "./privacy/choices.json" with { type: "json" };
-import clarity from "./privacy/clarity.json" with { type: "json" };
-import cloudflare from "./privacy/cloudflare.json" with { type: "json" };
-import controller from "./privacy/controller.json" with { type: "json" };
-import crawlerCheck from "./privacy/crawler-check.json" with { type: "json" };
-import errorReports from "./privacy/error-reports.json" with { type: "json" };
-import googleAnalytics from "./privacy/google-analytics.json" with { type: "json" };
-import hosting from "./privacy/hosting.json" with { type: "json" };
-import keptOnDevice from "./privacy/kept-on-device.json" with { type: "json" };
-import liveReads from "./privacy/live-reads.json" with { type: "json" };
-import mcpLogs from "./privacy/mcp-logs.json" with { type: "json" };
-import noTracking from "./privacy/no-tracking.json" with { type: "json" };
-import overload from "./privacy/overload.json" with { type: "json" };
-import place from "./privacy/place.json" with { type: "json" };
-import rights from "./privacy/rights.json" with { type: "json" };
-import statusPage from "./privacy/status-page.json" with { type: "json" };
-import visitors from "./privacy/visitors.json" with { type: "json" };
-import websiteLogs from "./privacy/website-logs.json" with { type: "json" };
+import { blocksHtml, fillSlots, holds, type Conditions } from "./blocks.js";
+import { privacyWords, type PrivacySection } from "./privacy-words.js";
+import type { Lang } from "../site/pages.js";
 
 /** The notice's sections in the order they are printed; a section with a condition is shown only while it holds. */
-const PRIVACY_SECTIONS: readonly { readonly when?: string; readonly blocks: readonly Block[] }[] = [
-  { blocks: controller },
-  { blocks: hosting },
-  { blocks: cloudflare },
-  { blocks: websiteLogs },
-  { blocks: overload },
-  { blocks: crawlerCheck },
-  { blocks: mcpLogs },
-  { blocks: statusPage },
-  { blocks: liveReads },
-  { blocks: errorReports },
-  { blocks: visitors },
-  { when: "noAnalytics", blocks: noTracking },
-  { when: "analytics", blocks: googleAnalytics },
-  { when: "clarity", blocks: clarity },
-  { blocks: choices },
-  { blocks: place },
-  { blocks: keptOnDevice },
-  { blocks: rights },
+const PRIVACY_SECTIONS: readonly { readonly when?: string; readonly name: PrivacySection }[] = [
+  { name: "controller" },
+  { name: "hosting" },
+  { name: "cloudflare" },
+  { name: "websiteLogs" },
+  { name: "overload" },
+  { name: "crawlerCheck" },
+  { name: "mcpLogs" },
+  { name: "statusPage" },
+  { name: "liveReads" },
+  { name: "errorReports" },
+  { name: "visitors" },
+  { when: "noAnalytics", name: "noTracking" },
+  { when: "analytics", name: "googleAnalytics" },
+  { when: "clarity", name: "clarity" },
+  { name: "choices" },
+  { name: "place" },
+  { name: "keptOnDevice" },
+  { name: "rights" },
 ];
 
 export type PrivacyFacts = {
+  /** The language of the words: one the notice is written in. */
+  readonly lang: Lang;
   readonly id: Identity;
   readonly imprintHref: string;
   /** Whether a GOOGLE_TAG is configured for this render. */
@@ -127,5 +114,6 @@ export function privacyHtml(f: PrivacyFacts, conditions: Conditions = privacyCon
   const { name, street, city, email, phone = "", authority } = f.id;
   const slots = { name, street, city, email, phone, authority, addressNote: ADDRESS_PENDING_NOTE, imprint: f.imprintHref };
   const shown = PRIVACY_SECTIONS.filter((s) => holds(conditions, s.when));
-  return shown.map((s) => blocksHtml(conditions, s.blocks)).join("").split(WITHDRAW).map((html) => fillSlots(html, slots));
+  const { sections } = privacyWords(f.lang);
+  return shown.map((s) => blocksHtml(conditions, sections[s.name])).join("").split(WITHDRAW).map((html) => fillSlots(html, slots));
 }

@@ -493,7 +493,7 @@ describe("one purpose, no record (P1, P5)", () => {
   it("no module outside src/overload reads the pass cookie's name", () => {
     // the site is the one runtime left: the retired digest and ingest packages are not in this repository
     const runtime = walk(join(REPO, "packages/web/src"));
-    const allowed = new Set([join(REPO, "packages/web/src/overload/pass.ts"), join(REPO, "packages/web/src/legal/privacy/overload.json")]);
+    const allowed = new Set([join(REPO, "packages/web/src/overload/pass.ts"), ...["overload.json", "en/overload.json"].map((f) => join(REPO, "packages/web/src/legal/privacy", f))]);
     expect(readers(runtime).filter((f) => !allowed.has(f)).map((f) => f.slice(REPO.length))).toEqual([]);
   });
   // cross-repo(ops): the edge's configuration is the private ops repository's

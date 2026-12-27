@@ -1,0 +1,9 @@
+[
+  {
+    "id": "fehlermeldungen",
+    "h3": "Error messages of our services"
+  },
+  {
+    "p": "So that we can still trace faults after a restart or update of our services, a program on our server copies the warnings and error messages of our services – the MCP server, the website application, the service that builds the maps, the database and the data retrievals – from their container logs into a table of our database on this server every five minutes and before every update. The logs of the web server that delivers the website (above under “Website viafrei.de”) are not included. For each message only the following is stored: the service, the type of error as a fixed code, the function concerned (for example the name of a tool or the kind of a page, never the full address requested), the HTTP status code, the processing time, a message text shortened to 300 characters and a technical trace shortened to 2 KB, and per hour the time and the number. Before storing, we remove from the text IP addresses, session identifiers, access keys and other identifiers, coordinates and area identifiers, numbers with two or more decimal places, digit sequences of five digits or more, request parameters and everything in quotation marks. Tool arguments, search texts, places or areas asked about, browser identifications (User-Agent), cookies and request contents are not stored. Only the operator reads the entries, directly in the database and read-only; they are passed on to no one, not included in the nightly backup, and deleted automatically after 30 days; at every deployment we check that no older entry exists. <strong>Purpose:</strong> detecting, tracing and fixing faults. <strong>Legal basis:</strong> insofar as the entries still contain personal data at all after this clean-up, Art. 6(1)(f) GDPR; our legitimate interest is the secure and trouble-free operation of the service."
+  }
+]

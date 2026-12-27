@@ -1,18 +1,18 @@
 ---
 /**
- * One layout for the two legal pages in both languages (#379 PR-07, A4).
- * German is binding: the text is always the German one with `lang="de"`; the
- * English page puts one English sentence above it saying so. A missing
- * required identity name is a 500 with a one-line body — never a half page
- * (`e2e/legal.e2e.ts`).
+ * One layout for the legal pages in every language (#379 PR-07, A4). German is binding. A page whose text is translated
+ * prints the translation, which says so itself; a page without one (`textLang`, i18n/original.ts) prints the German text
+ * with `lang="de"` under one sentence in its own language. A missing required identity name is a 500 with a one-line
+ * body — never a half page (`e2e/legal.e2e.ts`).
  */
 import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import Base from "./Base.astro";
 import { t } from "../i18n/index.js";
+import { isCopy, textLang } from "../i18n/original.js";
 import { esc } from "../lib/answer-html.js";
 import type { Identity } from "../lib/identity.js";
 import { LEGAL_TEXTS, type LegalPage } from "../site/legal-texts.js";
-import { isBindingLegal, pathFor, type Lang } from "../site/pages.js";
+import { pathFor, type Lang } from "../site/pages.js";
 
 interface Props {
   lang: Lang;
@@ -24,9 +24,9 @@ const { lang, which, id } = Astro.props;
 const analytics = Astro.locals.googleTag !== undefined;
 // #717: Clarity runs only through the consent island, which needs the tag; so its section is said only with both.
 const clarity = analytics && Astro.locals.clarityId !== undefined;
-// #707: the terms carry their own binding sentence, in the page's language, linked to the German text. The others' note
-// is in the page's language inside the German text, so it says its own language; it stands under the H1 (#1182 AC 1).
-const note = !isBindingLegal(lang) && which !== "terms" ? `<p class="legal__note" lang="${lang}">${esc(t(lang, "legal.bindingNote"))}</p>` : "";
+const textIn = textLang(which, lang);
+// The note is in the page's language inside the German text, so it says its own language; it stands under the H1 (#1182 AC 1).
+const note = isCopy(which, lang) ? `<p class="legal__note" lang="${lang}">${esc(t(lang, "legal.bindingNote"))}</p>` : "";
 // #231: the page's text is the one component `site/legal-texts.ts` names for it; this layout imports no text itself, so
 // it cannot render another page's text, and the generator of the sitemap dates hashes exactly that component.
 const TEXTS = import.meta.glob<{ default: AstroComponentFactory }>("../components/Legal*.astro", { eager: true });
@@ -34,9 +34,9 @@ const Text = TEXTS[`../${LEGAL_TEXTS[which]}`]?.default;
 if (Text === undefined) throw new Error(`Legal.astro: no component at ${LEGAL_TEXTS[which]} for ${which}`);
 // each text's own props, typed by the page
 const props = {
-  impressum: { id, privacyHref: pathFor("datenschutz", "de") },
-  terms: { lang, name: id.name },
-  datenschutz: { id, imprintHref: pathFor("impressum", "de"), analytics, clarity },
+  impressum: { lang: textIn, id },
+  terms: { lang: textIn, name: id.name },
+  datenschutz: { lang: textIn, id, imprintHref: pathFor("impressum", textIn), analytics, clarity },
 } satisfies Record<LegalPage, object>;
 ---
 

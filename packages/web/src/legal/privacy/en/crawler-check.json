@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Checking search engine crawlers"
+  },
+  {
+    "p": "If a request presents itself as a crawler of Google or Microsoft Bing and comes from an address range published by them, we check by DNS whether the IP address really belongs to the operator (reverse and forward resolution of the name). For this, the IP address is sent as a DNS query through the resolvers of our hosting provider Hetzner Online GmbH (processor, see section 2) to the name servers of the address holder (Google LLC or Microsoft Corporation, possibly in the USA). We store the IP address and the result (confirmed/not confirmed) only in working memory, for at most 24 hours (technical upper limit 7 days), not in log files."
+  },
+  {
+    "p": "<strong>Purpose:</strong> protection against requests that falsely present themselves as a search engine, and a fair distribution of capacity. <strong>Legal basis:</strong> Art. 6(1)(f) GDPR."
+  }
+]

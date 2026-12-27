@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Visitor count without cookies"
+  },
+  {
+    "p": "So that we know how many people use this site, we evaluate the access log described in section 3 statistically on our own server. Nothing is stored on your device or read from it for this: no cookie, no local storage, no tracking pixel, no script. Only the information your browser sends anyway when calling up a page is used."
+  },
+  {
+    "p": "<strong>How we count:</strong> So that a visitor is counted only once a day, a program forms a cryptographic check value (HMAC-SHA-256) from the IP address (for IPv6 only from its first 64 bits) and the browser identification. The key for this is generated anew and at random for every calendar day, held only in working memory and discarded after the day's evaluation; it is never stored. The check values are not stored either. Without the key, a check value can neither be turned back into the IP address nor used to attribute a visit on another day to the same visitor. Anyone who comes on two days is counted on both days. We count requests with the same check value that lie at most 30 minutes apart as one visit; a visit ends at the latest with the calendar day."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>What is stored:</strong> totals only. Per day: the number of visitors and of visits; how many visits comprised 1, 2, 3, 4–5, 6–10 or more than 10 pages; the number of page views per page and language (on the motorway pages per motorway); the number of visits per entry page, per referring domain (for example “google.com”, without path and without search terms; a domain from which fewer than three visits came on a day only as “other”) and per search engine; the number of page views per device class (desktop, mobile device, tablet, or “other” if none of these three can be recognised). Per hour only the total number of visits and page views. None of these totals is broken down by another. The device class is derived from the browser identification; the identification itself is not stored. There is no IP address, no line per visitor or per visit and no usage profile in these statistics."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Automated requests:</strong> Requests by search engines and other automated programs are filtered out – programs that identify themselves as such in their browser identification, and requests that on that day load none of the files needed to display the page, or that by frequency and pattern correspond to an automated request. This classification takes place only during the evaluation, in working memory; only the number of requests filtered out in this way per day is stored. No list of addresses is kept for this, and no address is looked up."
+  },
+  {
+    "p": "<strong>Purpose and legal basis:</strong> Art. 6(1)(f) GDPR. Our legitimate interest is to know how many people this free service reaches and which pages and languages are needed, in order to operate and improve it. A count made only with consent would not come close to reflecting the usage. The evaluation is further processing of the data collected under section 3 for a purpose compatible with it (Art. 6(4) GDPR). Consent under § 25 TDDDG is not required, because information is neither stored on your device nor read from it."
+  },
+  {
+    "p": "<strong>Retention:</strong> The underlying logs are deleted after seven days, as described in section 3. The daily and hourly totals allow no conclusions about individual persons and are kept indefinitely."
+  },
+  {
+    "p": "<strong>Recipients:</strong> none. The evaluation runs solely on our server in Germany, which our hosting provider (section 2) operates on our behalf. Neither the logs nor the daily totals are transmitted to third parties; Google Analytics receives nothing from this count either."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Your right to object (Art. 21 GDPR)"
+      },
+      {
+        "p": "You can object to the visitor count at any time. The easiest way is by automated means (Art. 21(5) GDPR): if your browser sends the signal “Global Privacy Control” (Sec-GPC: 1) or “Do Not Track” (DNT: 1), your requests are not counted; they enter neither the number of visitors nor any other daily total. You can also object informally by email to the address given above. Because we cannot recognise your requests in the statistics (Art. 11 GDPR), an objection can technically be implemented only through one of these signals; we will point this out to you in our reply. Logging under section 3 to protect operations is unaffected by this; those logs are deleted after seven days, as described there."
+      }
+    ]
+  }
+]

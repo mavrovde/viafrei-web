@@ -1,0 +1,19 @@
+{
+  "title": "Rekvizitai",
+  "binding": "Tai vertimas; privalomas yra {link}.",
+  "bindingLink": "tekstas vokiečių kalba",
+  "offer": "Informacija pagal § 5 DDG (Vokietijos skaitmeninių paslaugų įstatymas)",
+  "country": "Vokietija",
+  "contact": "Kontaktai",
+  "email": "El. paštas",
+  "phone": "Telefonas",
+  "vat": "PVM mokėtojo kodas",
+  "vatLine": "PVM mokėtojo kodas pagal § 27a UStG (Vokietijos PVM įstatymas)",
+  "responsible": "Atsakingas už turinį pagal § 18 2 dalį MStV (Vokietijos žiniasklaidos sutartis)",
+  "disputes": "Vartotojų ginčų sprendimas",
+  "disputesText": "Nesame pasirengę ir neprivalome dalyvauti ginčų sprendimo procedūrose vartotojų ginčų taikinimo institucijoje.",
+  "privacy": "Duomenų apsauga",
+  "privacyText": "Kaip ši svetainė tvarko asmens duomenis, aprašyta čia: {link}.",
+  "privacyLink": "privatumo pranešimas",
+  "addressPending": "Adresas bus papildytas"
+}

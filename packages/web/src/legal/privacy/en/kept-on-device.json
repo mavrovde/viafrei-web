@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Truck-parking occupancy: your remembered acceptance"
+  },
+  {
+    "p": "The site shows the occupancy of truck parking (Toll Collect, SID) only once you accept section 2 of the terms of use with “Show occupancy”. Only with this click does your browser store the acceptance in <code>localStorage</code> (key <code>viafrei.sid.terms</code>): the identifier of the version you accepted, and the time. The site then does not ask you again on your next visit and loads the occupancy by itself. The entry is not a cookie and is not transmitted by itself; when loading the occupancy, the site sends only the identifier of the version to our own server, as with the click itself; the time does not leave your device. The entry remains until you choose “Forget my acceptance” beside the figures or delete this site's website data in your browser; if a new version of section 2 applies, it no longer counts and the site asks again. Without this click nothing is stored, and without a stored acceptance the site loads no occupancy by itself. <strong>Legal basis:</strong> § 25(2) no. 2 TDDDG (expressly requested by you) and Art. 6(1)(b) GDPR."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Remembered pages, your route and the offline view"
+  },
+  {
+    "p": "Only when you press the “Star this page” button on a motorway, place, station or federal state page does your browser store, under the key <code>viafrei.star</code> in its local storage (localStorage): the path and the name of the page, for a motorway its number, when you last saw the page, how often, and the identifiers and lengths of the first reports of that visit — only what the page itself shows, at most twelve pages. From this the site shows on your next visit what is new, has been lifted or has become longer. If you remove the last remembered page, the key is deleted. If you have remembered a motorway, the home page asks our own server for its situation; only the motorway number and the language go to our server, in the content of the request, to no one else, and none of it is stored. Likewise only after remembering, your browser sets up a service worker that keeps at most 20 recently opened public pages in your device's cache <code>vf-pages-1</code>, so that they remain readable without a connection, with their as-of time — never a page with fuel prices, never a personal or private page and never a part of a page loaded later. None of this leaves your device; you delete it with your browser's website data. <strong>Legal basis:</strong> § 25(2) no. 2 TDDDG (expressly requested by you) and Art. 6(1)(b) GDPR."
+  }
+]

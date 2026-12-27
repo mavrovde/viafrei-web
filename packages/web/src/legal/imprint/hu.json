@@ -1,0 +1,19 @@
+{
+  "title": "Impresszum",
+  "binding": "Ez fordítás; a {link} az irányadó.",
+  "bindingLink": "német szöveg",
+  "offer": "Adatok a DDG (a digitális szolgáltatásokról szóló német törvény) 5. §-a szerint",
+  "country": "Németország",
+  "contact": "Kapcsolat",
+  "email": "E-mail",
+  "phone": "Telefon",
+  "vat": "Közösségi adószám",
+  "vatLine": "Közösségi adószám az UStG (német áfatörvény) 27a. §-a szerint",
+  "responsible": "A tartalomért felelős az MStV (német médiaszerződés) 18. § (2) bekezdése szerint",
+  "disputes": "Fogyasztói vitarendezés",
+  "disputesText": "Nem vagyunk hajlandók és nem is vagyunk kötelesek fogyasztói békéltető testület előtti vitarendezési eljárásban részt venni.",
+  "privacy": "Adatvédelem",
+  "privacyText": "Hogy ez az oldal hogyan kezeli a személyes adatokat, itt olvasható: {link}.",
+  "privacyLink": "adatvédelmi tájékoztató",
+  "addressPending": "A cím később kerül kiegészítésre"
+}

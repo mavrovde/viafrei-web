@@ -1,0 +1,19 @@
+{
+  "title": "Date legale",
+  "binding": "Aceasta este o traducere; obligatoriu este {link}.",
+  "bindingLink": "textul german",
+  "offer": "Informații conform § 5 DDG (legea germană privind serviciile digitale)",
+  "country": "Germania",
+  "contact": "Contact",
+  "email": "E-mail",
+  "phone": "Telefon",
+  "vat": "Cod de identificare în scopuri de TVA",
+  "vatLine": "Cod de identificare în scopuri de TVA conform § 27a UStG (legea germană privind TVA)",
+  "responsible": "Responsabil pentru conținut conform § 18 alin. 2 MStV (tratatul german privind mass-media)",
+  "disputes": "Soluționarea litigiilor cu consumatorii",
+  "disputesText": "Nu suntem dispuși și nici obligați să participăm la proceduri de soluționare a litigiilor în fața unui organism de conciliere pentru consumatori.",
+  "privacy": "Protecția datelor",
+  "privacyText": "Modul în care acest site tratează datele cu caracter personal este descris în {link}.",
+  "privacyLink": "declarația de confidențialitate",
+  "addressPending": "Adresa va fi completată"
+}

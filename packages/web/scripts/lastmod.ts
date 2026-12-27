@@ -176,8 +176,8 @@ export function closure(entry: string, read: Reader = diskReader): string[] {
 
 /** The files that hold a page's own words or pictures; `.astro`: a legal text written as a component. */
 const WORDS = /^src\/(?:assets\/|legal\/.*\.json$|components\/Legal\w+\.astro$|generated\/(?:catalogue|contract)\.json$)/;
-/** A file of one language (`…/uk.json`): only that language's page says its words. */
-const LANGUAGE_FILE = /\/([a-z]{2})\.json$/;
+/** A file of one language (`…/uk.json`, `…/en/rights.json`): only that language's page says its words. */
+const LANGUAGE_FILE = /\/([a-z]{2})(?:\.json|\/[\w-]+\.json)$/;
 
 /** Whether a file the page renders holds words or pictures of its own in `lang`. */
 function saysWords(rel: string, lang: Lang): boolean {

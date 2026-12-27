@@ -16,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
 import { htmlLangOf, reviewedLocales } from "../src/i18n/locales.js";
+import { isCopy } from "../src/i18n/original.js";
 import { creditEntries } from "../test/credit-entries.js";
 import { CONNECT_PROMPTS } from "../src/site/connect-prompts.js";
 import { CONNECT_EXAMPLES, LIVE_EXAMPLES, connectExamples, isRecorded, namesOf } from "../src/site/live-examples.js";
@@ -25,7 +26,7 @@ import { anchorFor } from "../src/site/example-archive.js";
 import { EXAMPLE_LEDGER } from "../src/site/example-ledger.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { OG_IMAGE, pageMeta } from "../src/site/meta.js";
-import { DEFAULT_LANG, LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
+import { DEFAULT_LANG, LIVE_LANGS, PAGES, pathFor, type Lang } from "../src/site/pages.js";
 import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
 import { entryAnchor } from "../src/site/source-anchor.js";
 import { listedSources, refreshSourceList } from "../src/site/source-list.js";
@@ -212,12 +213,14 @@ describe("hreflang (#380)", () => {
   for (const p of PAGES.filter((x) => x.id !== "404")) {
     for (const l of LIVE_LANGS) {
       const path = pathFor(p.id, l);
-      it(`${path}: alternates are exactly the reviewed locales + x-default, and each answers 200`, async () => {
+      const copy = isCopy(p.id, l);
+      it(`${path}: ${copy ? "a copy of the German text names the German page and no alternate" : "alternates are exactly the translated locales + x-default, and each answers 200"}`, async () => {
         const body = html.get(path)!;
         const alts = [...body.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1]!, m[2]!] as const);
-        const expected = [...codes.map((c) => [c, `${SITE_ORIGIN}${pathFor(p.id, c as "de" | "en")}`] as const), ["x-default", `${SITE_ORIGIN}${pathFor(p.id, DEFAULT_LANG)}`] as const];
+        const canonical = pathFor(p.id, copy ? DEFAULT_LANG : l);
+        const expected = copy ? [] : [...codes.filter((c) => !isCopy(p.id, c as Lang)).map((c) => [c, `${SITE_ORIGIN}${pathFor(p.id, c as "de" | "en")}`] as const), ["x-default", `${SITE_ORIGIN}${pathFor(p.id, DEFAULT_LANG)}`] as const];
         expect(alts).toEqual(expected);
-        expect(all(body, `link[rel="canonical"][href="${SITE_ORIGIN}${path}"]`).length).toBeGreaterThan(0);
+        expect(all(body, 'link[rel="canonical"]').map((e) => e.attrs["href"])).toEqual([`${SITE_ORIGIN}${canonical}`]);
         for (const [, href] of alts) expect((await get(href.slice(SITE_ORIGIN.length))).status, href).toBe(200);
       });
     }
@@ -255,9 +258,15 @@ describe("the SEO sweep, rendered (#1020)", () => {
         // #1020 round 2: the motorway pages are /autobahn in every language; no link, canonical or alternate names the 301 word
         expect(body, `${path}: a /motorway address`).not.toMatch(/href="(?:https:\/\/viafrei\.de)?\/[a-z]{2}\/motorway(?:\/|")/);
         expect(all(body, 'link[rel="canonical"]').length, path).toBe(1);
-        expect(all(body, `link[rel="canonical"][href="${SITE_ORIGIN}${path}"]`).length, path).toBe(1);
+        // viafrei-web#358: a copy of the German text names the German page, and stands in no set of alternates
+        const copy = isCopy(p.id, l);
+        expect(all(body, `link[rel="canonical"][href="${SITE_ORIGIN}${copy ? pathFor(p.id, DEFAULT_LANG) : path}"]`).length, path).toBe(1);
         // reciprocal: every alternate of this page lists the same set — and so names this page back
         const mine = altsOf(body);
+        if (copy) {
+          expect(mine, path).toEqual([]);
+          continue;
+        }
         expect(mine).toContain(`${l} ${SITE_ORIGIN}${path}`);
         for (const a of mine) {
           const href = a.split(" ")[1]!.slice(SITE_ORIGIN.length);

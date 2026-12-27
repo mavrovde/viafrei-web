@@ -1,0 +1,19 @@
+{
+  "title": "Tiráž",
+  "binding": "Toto je preklad; záväzné je {link}.",
+  "bindingLink": "nemecké znenie",
+  "offer": "Údaje podľa § 5 DDG (nemecký zákon o digitálnych službách)",
+  "country": "Nemecko",
+  "contact": "Kontakt",
+  "email": "E-mail",
+  "phone": "Telefón",
+  "vat": "Identifikačné číslo pre DPH",
+  "vatLine": "Identifikačné číslo pre DPH podľa § 27a UStG (nemecký zákon o DPH)",
+  "responsible": "Zodpovednosť za obsah podľa § 18 ods. 2 MStV (nemecká štátna zmluva o médiách)",
+  "disputes": "Riešenie spotrebiteľských sporov",
+  "disputesText": "Nie sme ochotní ani povinní zúčastniť sa na konaniach o riešení sporov pred zmierovacím orgánom pre spotrebiteľov.",
+  "privacy": "Ochrana údajov",
+  "privacyText": "Ako táto stránka nakladá s osobnými údajmi, opisuje {link}.",
+  "privacyLink": "vyhlásenie o ochrane súkromia",
+  "addressPending": "Adresa bude doplnená"
+}

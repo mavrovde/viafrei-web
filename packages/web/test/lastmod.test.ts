@@ -177,6 +177,8 @@ describe("the content rule (#934 A3, viafrei-web#358)", () => {
   it("a legal text of one language moves that language's page alone, the binding German one every language's", () => {
     const planted = (t: string): string => t.replace("{", '{ "planted": "x",');
     expect(movedKeys(allHashes(editing("src/legal/terms/uk.json", planted)))).toEqual(["terms:uk"]);
+    expect(movedKeys(allHashes(editing("src/legal/imprint/uk.json", planted)))).toEqual(["impressum:uk"]);
+    expect(movedKeys(allHashes(editing("src/legal/privacy/en/rights.json", planted)))).toEqual(["datenschutz:en"]);
     expect(movedKeys(allHashes(editing("src/legal/privacy/rights.json", planted))).sort()).toEqual(LIVE_LANGS.map((l) => `datenschutz:${l}`).sort());
   });
 
