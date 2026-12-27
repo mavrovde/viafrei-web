@@ -20,6 +20,7 @@ import { API_BASE, createApiMock, snapshotOf, type MockReply } from "../test/api
 import { siteApiCache } from "../src/home/from-api.js";
 import { readHeldCatalogue, searchApiCache } from "../src/features/search/store.js";
 import { OLD_SPACE_BYTES } from "../src/lib/heap-budget.js";
+import { readExits } from "../src/lib/exit-list.js";
 import { readCatalogue, readIndexDays, readMotorwayRoads, sitemapApiCache } from "../src/lib/sitemap-api.js";
 import { slugCardsFromApi } from "../src/lib/place-api.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -42,7 +43,7 @@ export const numberOf = (s: string): number => Number.parseInt([...s].map((c) =>
 const inTurn = (n: number, step: (i: number) => Promise<void>): Promise<void> =>
   Array.from({ length: n }, (_, i) => i).reduce<Promise<void>>((p, i) => p.then(() => step(i)), Promise.resolve());
 
-const LIST_SIZES: Readonly<Record<string, number>> = { stations: 8_500, places: 3_000, exits: 3_000, roads: 2_000, states: 16 };
+const LIST_SIZES: Readonly<Record<string, number>> = { stations: 8_500, places: 3_000, roads: 2_000, states: 16 };
 const catalogueOf = (url: URL): MockReply => {
   const kind = url.pathname.split("/").at(-1) ?? "";
   const items = Array.from({ length: LIST_SIZES[kind] ?? 0 }, (_, i) => ({ slug: `${kind}-musterstadt-sued-${lettersOf(i)}`, lastModified: "2026-12-01T18:44:09.352Z", name: `Musterstadt-Süd Bahnhof ${String(i)}`, town: `Musterstadt ${String(i % 400)}`, category: "regional", sourceFamily: "delfi_zhv" }));
@@ -105,6 +106,7 @@ export async function runPlaceHeapLoad(pages: number): Promise<PlaceHeapReport> 
     await readIndexDays(sitemap);
     await readCatalogue(sitemap, "places");
     await readMotorwayRoads(sitemap);
+    await readExits(sitemap);
 
     const cache = siteApiCache(API_BASE);
     let peak = 0;

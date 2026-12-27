@@ -72,12 +72,15 @@ describe("the sitemap rule", () => {
     const isRoads = (f: { readonly path: string }): boolean => f.path.startsWith("/sitemap-roads-");
     // #1074: a Land file likewise — its lastmod is the Land list's newest day, absent when the list was not read
     const isStates = (f: { readonly path: string }): boolean => f.path.startsWith("/sitemap-states-");
-    expect(files.filter((f) => !isRoads(f) && !isStates(f)).every((f) => f.lastmod !== null && /^\d{4}-\d{2}-\d{2}$/.test(f.lastmod))).toBe(true);
+    // the exit files have none: the register gives no day (viafrei-web#358)
+    const isExits = (f: { readonly path: string }): boolean => f.path.startsWith("/sitemap-exits-");
+    expect(files.filter(isExits).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => null));
+    expect(files.filter((f) => !isRoads(f) && !isStates(f) && !isExits(f)).every((f) => f.lastmod !== null && /^\d{4}-\d{2}-\d{2}$/.test(f.lastmod))).toBe(true);
     expect(files.filter(isRoads).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => null));
     expect(files.filter(isStates).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => null));
-    expect(indexFiles(null, null, "2026-11-02").filter(isRoads).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => "2026-11-02"));
-    expect(indexFiles(null, null, null, "2026-11-03").filter(isStates).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => "2026-11-03"));
-    expect(indexFiles(null, null, null, "2026-11-03").filter(isRoads).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => null));
+    expect(indexFiles(null, "2026-11-02").filter(isRoads).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => "2026-11-02"));
+    expect(indexFiles(null, null, "2026-11-03").filter(isStates).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => "2026-11-03"));
+    expect(indexFiles(null, null, "2026-11-03").filter(isRoads).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => null));
     const pageDays = PAGES.filter((p) => p.id !== "404").flatMap((p) => SITEMAP_LANGS.map((l) => lastmodOf(p.id, l)!)).sort();
     expect(files[0]).toEqual({ path: "/sitemap.xml", lastmod: pageDays.at(-1) });
   });
@@ -90,7 +93,7 @@ describe("the sitemap rule", () => {
   it("#49: robots.txt and every index declare de and en sitemaps only — 21 sitemaps since the fuel indexes (owner ruling 2026-12-21, supersedes #1167 S1), 19 with the charging and stop indexes, 15 before, 136 before #49", () => {
     const txt = robotsTxt();
     const lines = txt.split("\n").filter((l) => l.startsWith("Sitemap: ")).map((l) => l.slice("Sitemap: ".length));
-    const indexed = [...locs(sitemapIndexXml(indexFiles("2026-11-01", "2026-11-01", "2026-11-01", "2026-11-01"))), ...locs(sitemapIndexXml(placeIndexFiles()))];
+    const indexed = [...locs(sitemapIndexXml(indexFiles("2026-11-01", "2026-11-01", "2026-11-01"))), ...locs(sitemapIndexXml(placeIndexFiles()))];
     for (const u of [...lines, ...indexed]) {
       // the parted kinds are declared by their kind index alone; an index of the site never names a kind index (no nesting);
       // fuel is one of them since the owner ruling 2026-12-21 (supersedes #1167 S1)

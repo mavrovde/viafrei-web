@@ -4,11 +4,12 @@ import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
 import { exitHead, type HeadPair, motorwayHead } from "../../blocks/heads.js";
 import type { BlockState } from "../../blocks/motorway-top.js";
-import type { ExitVerdict } from "../../lib/sitemap-api.js";
+import type { ExitVerdict } from "../../lib/exit-list.js";
 import { arr, isObj } from "../../shared/json.js";
 import { motorwayExitPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
 import { type Conditions, countsOf } from "./conditions.js";
+import type { ExitAddress } from "./exit-register.js";
 import type { PageParts } from "./page-parts.js";
 import { type Junction, junctionSlug } from "./route.js";
 
@@ -79,29 +80,36 @@ function interchangeOf(r: BlockRead | null): InterchangeHead | null {
   return { name, road: first["road"].toLowerCase(), number: typeof first["number"] === "string" ? first["number"] : null, pointName: first["name"] };
 }
 
-/**
- * The exit page's head: its junction, and its one address — for an interchange, the point of the motorway its exit
- * answer names first (the digest's `data-canonical`), under the interchange's name; else its own.
- */
-const exitAttrsOf = (lang: Lang, road: string, exit: Junction | null, ix: InterchangeHead | null): string => {
-  if (exit === null) return "";
-  const canonical = ix === null ? motorwayExitPath(lang, road, junctionSlug(exit)) : motorwayExitPath(lang, ix.road, junctionSlug({ number: ix.number, name: ix.pointName }));
-  return ` data-exit="${esc(ix?.name ?? exit.name)}" data-exit-lat="${exit.lat.toFixed(5)}" data-exit-lon="${exit.lon.toFixed(5)}" data-canonical="${esc(canonical)}"`;
-};
+/** The one address of an exit page: the exit list's (`exitVerdict`), which the exit sitemap holds too; with no list read, the interchange's first point or its own. */
+function exitAddressOf(road: string, exit: Junction, ix: InterchangeHead | null, verdict: ExitVerdict): ExitAddress {
+  if (typeof verdict === "object") return verdict;
+  return ix === null ? { road, slug: junctionSlug(exit) } : { road: ix.road, slug: junctionSlug({ number: ix.number, name: ix.pointName }) };
+}
+
+/** The exit page's head: its junction (an interchange under its own name) and its one address (`data-canonical`). */
+function exitAttrsOf(p: PageParts, exit: Junction): string {
+  const ix = interchangeOf(p.reads.exitWays ?? null);
+  const at = exitAddressOf(p.road, exit, ix, p.view.verdict);
+  return ` data-exit="${esc(ix?.name ?? exit.name)}" data-exit-lat="${exit.lat.toFixed(5)}" data-exit-lon="${exit.lon.toFixed(5)}" data-canonical="${esc(motorwayExitPath(p.lang, at.road, at.slug))}"`;
+}
 
 /**
- * An exit page's robots: `index, follow` when the API's exit catalogue lists it, as the exit sitemap does, `noindex,
- * follow` when it does not, so no exit page is noindex while the sitemap lists it, nor indexable while it does not.
- * `unknown` when no list was read (the exit sitemap is a 503 then): no verdict, and the page writes no mark.
+ * An exit page's robots: `index, follow` when the exit list names the page as its own address, as the exit sitemap
+ * does, else `noindex, follow`. `unknown` when no list was read (the exit sitemap is a 503 then): no verdict, and the
+ * page writes no mark.
  */
-const EXIT_ROBOTS: Readonly<Record<ExitVerdict, string>> = { listed: "index, follow", unlisted: "noindex, follow", unknown: "unknown" };
+function exitRobots(road: string, exit: Junction, verdict: ExitVerdict): string {
+  if (verdict === "unknown") return "unknown";
+  const own = verdict !== "unlisted" && verdict.road === road && verdict.slug === junctionSlug(exit);
+  return own ? "index, follow" : "noindex, follow";
+}
 
 /** The page's root tag: its search head, its robots and, on an exit page, its exit. */
 export function pageRootTag(p: PageParts): string {
   const { exit } = p;
   // the search head is evergreen (owner 2026-12-22 09:58): what is reported now stays on the page, never in the head
   const { title, description } = motorwayPageHead(p.lang, p.road, exit, p.junctions);
-  const robots = exit === null ? "index, follow" : EXIT_ROBOTS[p.view.verdict];
-  const exitAttrs = exitAttrsOf(p.lang, p.road, exit, exit === null ? null : interchangeOf(p.reads.exitWays ?? null));
+  const robots = exit === null ? "index, follow" : exitRobots(p.road, exit, p.view.verdict);
+  const exitAttrs = exit === null ? "" : exitAttrsOf(p, exit);
   return `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${robots}"${exitAttrs} aria-labelledby="motorway-now-t">`;
 }

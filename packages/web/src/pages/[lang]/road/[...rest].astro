@@ -6,6 +6,7 @@ import { readEnv } from "../../../lib/env.js";
 import { unavailableAnswer } from "../../../lib/degraded.js";
 import { resolveRoadPageFromApi } from "../../../blocks/road-page.js";
 import { siteApiCache } from "../../../home/from-api.js";
+import { sitemapApiCache } from "../../../lib/sitemap-api.js";
 import { withinBudget } from "../../../lib/page-budget.js";
 
 const lang = Astro.params["lang"] ?? "";
@@ -15,7 +16,7 @@ const rest = Astro.params["rest"] ?? "";
 // the page from viafrei-api's listRoadSituations, within the request's budget (#1166, #1310): a person's two seconds, a
 // verified crawler's own, so a crawler waits behind a full limiter instead of being refused at a person's deadline
 const { timeoutMs } = withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt);
-const a = await resolveRoadPageFromApi(lang, rest, siteApiCache(env.apiUrl), { timeoutMs });
+const a = await resolveRoadPageFromApi(lang, rest, siteApiCache(env.apiUrl), { timeoutMs, catalogue: sitemapApiCache(env.apiUrl) });
 // the API itself said this address names nothing: its held page goes (`lib/page-held.ts`)
 if ("gonePath" in a) Astro.locals.gonePath = a.gonePath;
 if (a.kind === "missing") return Astro.rewrite("/404");

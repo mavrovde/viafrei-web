@@ -177,8 +177,7 @@ describe("the exit sitemaps (#1025)", () => {
     }
     expect((await get("/sitemap-exits-xx.xml")).status).toBe(404);
   });
-  it("answer 503 with a Retry-After while the API's exit catalogue cannot answer — never an empty urlset", async () => {
-    // the digest era's "register has not completed a lap" is, with the API, an exit catalogue that does not answer
+  it("answer 503 with a Retry-After while the API's motorway register cannot answer — never an empty urlset", async () => {
     const early = await startApiStandIn({ exits: "down" });
     const s = await startShell(PORT + 1, { VIAFREI_API_URL: early.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
     try {
@@ -186,7 +185,7 @@ describe("the exit sitemaps (#1025)", () => {
         const r = await fetch(`http://127.0.0.1:${String(PORT + 1)}/sitemap-exits-${l}.xml`);
         expect([r.status, r.headers.get("retry-after"), await r.text()], l).toEqual([503, "180", ""]);
       }
-      // the index still names the exit files, with the template's day
+      // the index still names the exit files
       expect(await (await fetch(`http://127.0.0.1:${String(PORT + 1)}/sitemap-index.xml`)).text()).toContain(`<loc>${ORIGIN}/sitemap-exits-de.xml</loc>`);
     } finally {
       s.kill();

@@ -16,7 +16,7 @@ import { resolveMapApps } from "./blocks/map-app.js";
 import { varyWith } from "./lib/vary.js";
 import { currentAgentClass, withAgentClass } from "./lib/agent-class.js";
 import { countVerifiedRefused, forgetGone, keepRendered, verifiedReplay } from "./lib/page-held.js";
-import { warmExitCatalogue } from "./lib/sitemap-api.js";
+import { warmExitList } from "./lib/exit-list.js";
 import { warmPlaceIndex } from "./lib/place-page.js";
 import { warmStationIndex } from "./blocks/station-index.js";
 import { siteApiCache } from "./home/from-api.js";
@@ -105,8 +105,8 @@ const CLARITY = STAGING ? undefined : CLARITY_ID;
  */
 export const onRequest = defineMiddleware(async (context, next) => {
   const env = readEnv();
-  // viafrei-web#13: the exit catalogue the exit pages' robots read, asked from the first request too (`warmExitCatalogue`)
-  warmExitCatalogue(env.apiUrl);
+  // viafrei-web#13: the exit list the exit pages' robots read, asked from the first request too (`warmExitList`)
+  warmExitList(env.apiUrl);
   // the place index a late place page names its place from, held from the first request too (`warmPlaceIndex`)
   warmPlaceIndex(env.apiUrl);
   // the station catalogue the station and place pages read their links and notices from (`warmStationIndex`)

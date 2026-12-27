@@ -33,7 +33,7 @@ import { MOTORWAY_FILTER_KINDS } from "./motorway-filter.js";
 import { EXIT_SEGMENT, MOTORWAY_LAYERS, motorwayIndexChoice, motorwaySearchText, motorwayViewQuery } from "./motorway.js";
 import { segmentsAsk } from "./motorway-choice.js";
 import type { ObjectArea } from "./object-area.js";
-import { exitVerdict } from "./sitemap-api.js";
+import { exitVerdict } from "./exit-list.js";
 import { notAPerson } from "./degraded.js";
 
 
@@ -106,9 +106,8 @@ export function motorwayAddress(lang: Lang, raw: string): { readonly kind: "cano
  * `api`: the API path (viafrei-web#13). The bare road page and an exit page render from it, and (#15) a stretch, a
  * direction, a layer choice, a search, the type and charging filters and a card's pager (`apiChoicePage`). An exit the
  * API's junctions do not hold is a 301 to the road's page.
- * `catalogue`: the sitemaps' cache (`sitemapApiCache`), from which an exit page reads what the API's exit catalogue
- * says of it (`exitVerdict`): its robots are `index` exactly when it is listed, so the page and the exit file answer
- * from one list.
+ * `catalogue`: the sitemaps' cache (`sitemapApiCache`), from which an exit page reads what the exit list says of it
+ * (`exitVerdict`): its robots and its canonical, so the page and the exit file answer from one list.
  */
 type MotorwayApiPath = {
   readonly cache: ApiCache;
@@ -151,7 +150,7 @@ export function wholeListOf(open: CardPaging["open"], find: string | null): numb
 /** The bare road page or an exit page from the API, with the exit's place cards read at its junction's point. */
 async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath, find: string | null = null, open: CardPaging["open"] = null): Promise<MotorwayStreamAnswer> {
   const timeout = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
-  // an exit page's robots: what the API's exit catalogue says of it (the exit file's list), read beside the page
+  // an exit page's robots and canonical: what the exit file's list says of it, read beside the page
   const verdict = exit === null ? undefined : exitVerdict(api.catalogue, road, exit, api.timeoutMs);
   // the cards' pager (#1061): their first rows, a `?<card>=N` card opened to its first N pages; that page and a search
   // read the whole list, the bare page one read (`wholeListOf`)

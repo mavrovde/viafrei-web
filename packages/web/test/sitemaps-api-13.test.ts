@@ -13,7 +13,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
 import { createApiCache, DEFAULT_RULE, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { clearStationWarm, readStationIndex, warmStationIndex } from "../src/blocks/station-index.js";
-import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, EXITS_WARM_PAUSE_MS, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearHeldExits, clearSitemapApiCache, exitEntriesOf, exitVerdict, warmExitCatalogue, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
+import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearSitemapApiCache, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
+import { EXITS_WARM_PAUSE_MS, clearHeldExits, exitVerdict, warmExitList } from "../src/lib/exit-list.js";
+import { clearHeldRoads, roadIsListed } from "../src/lib/road-list.js";
 import { clearHeldSitemaps } from "../src/lib/sitemap-held.js";
 import { ALL_SITEMAPS, indexFiles, sitemapIndexXml } from "../src/site/sitemaps.js";
 import { STATES } from "../src/site/states.js";
@@ -25,20 +27,15 @@ import { GET as stationsRoute } from "../src/pages/sitemap-stations-[lang].xml.j
 import { GET as roadsRoute } from "../src/pages/sitemap-roads-[lang].xml.js";
 import { GET as statesRoute } from "../src/pages/sitemap-states-[lang].xml.js";
 import { GET as indexRoute } from "../src/pages/sitemap-index.xml.js";
-import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, problem, RELEASE_A, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 /** Every Tankerkönig marker a file could carry: the name, the domain, the credit, a fuel station's page. */
 const FUEL = /tankerk(?:ö|oe)nig|MTS-K|\/fuel\/|fuel-price|\be10\b|diesel/iu;
 const locs = (xml: string): string[] => [...xml.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((m) => m[1] ?? "");
 
-/** The input rows, as the catalogue states them: an exit and a station changed at 00:30 Berlin, 23:30 UTC the day before. */
+/** The input rows, as the catalogue states them: a station changed at 00:30 Berlin, 23:30 UTC the day before. */
 const ROWS: Readonly<Record<SitemapCatalogueKind, readonly CatalogueRow[]>> = {
   places: [{ slug: "berlin", lastModified: null }, { slug: "hamburg", lastModified: null }, { slug: "muenchen", lastModified: null }, { slug: "koeln", lastModified: "2026-12-01T10:00:00.000Z" }],
-  exits: [
-    { slug: "A1/exit-1-hamburg-horn", lastModified: "2026-11-30T23:30:00.000Z" },
-    { slug: "A1/exit-2-hamburg-billstedt", lastModified: null },
-    { slug: "A7/exit-nesselwang", lastModified: "2026-12-01T18:40:00.000Z" },
-  ],
   stations: [{ slug: "aachen-hbf", lastModified: "2026-11-30T23:30:00.000Z" }, { slug: "koeln-hbf", lastModified: "2026-12-01T18:40:00.000Z" }],
   roads: [{ slug: "b51", lastModified: "2026-11-01T08:00:00.000Z" }, { slug: "nw/l249", lastModified: "2026-11-02T08:00:00.000Z" }],
   // the catalogue's Länder by slug; the file lists them by their code, as the digest's list does
@@ -61,6 +58,16 @@ const catalogueReply = (rows: Readonly<Record<string, readonly CatalogueRow[]>>,
   return { status: 200, body };
 };
 
+/** The motorway register with every junction, as `listMotorways?with_exits=true` answers it (SYNTHETIC rows). */
+const junction = (id: number, number: string | null, name: string) => ({ id: `58:1:${String(id)}`, kind: "junction", number, name, lat: 50 + id / 100, lon: 9 });
+const REGISTER = [
+  { road: "A1", exits: [junction(1, "1", "Hamburg-Horn"), junction(2, "2", "Hamburg-Billstedt")] },
+  { road: "A7", exits: [junction(3, null, "Nesselwang")] },
+];
+const registerReply = (data: readonly unknown[] = REGISTER) => (): MockReply => ({ status: 200, body: { ...(snapshotOf<Record<string, unknown>>("listMotorways") ?? {}), data } });
+/** The page an exit verdict names. */
+const HORN = { road: "A1", slug: "exit-1-hamburg-horn" };
+
 let mocks: ApiMock[] = [];
 afterEach(() => {
   for (const m of mocks) m.assertClean();
@@ -79,11 +86,8 @@ const must = <T,>(x: T | null | undefined): T => {
 
 describe("the same input rows give the same files as the digest's lists", () => {
 
-  it("an exit's day is the Berlin day of its change, a station's the UTC day, as the digest's lists state them", () => {
-    expect(exitEntriesOf(ROWS.exits)[0]).toEqual({ road: "A1", slug: "exit-1-hamburg-horn", day: "2026-12-01" });
+  it("a station's day is the UTC day of its change, as the digest's list states it", () => {
     expect(must(stationEntriesOf(ROWS.stations))[0]).toEqual({ slug: "aachen-hbf", day: "2026-11-30" });
-    // a lower-case road is the register's road; a record in no exit shape is left out, as the register's line is
-    expect(exitEntriesOf([{ slug: "a3/exit-koeln-ost", lastModified: null }, { slug: "A3", lastModified: null }, { slug: "B51/exit-x", lastModified: null }, { slug: "A3/exit-x/y", lastModified: null }])).toEqual([{ road: "A3", slug: "exit-koeln-ost", day: null }]);
   });
 
   it("follows the catalogue's cursor and lists every page", async () => {
@@ -95,13 +99,11 @@ describe("the same input rows give the same files as the digest's lists", () => 
 
 describe("every outcome of a list", () => {
   it("empty: no file (the route's 503), never an empty urlset", async () => {
-    const empty = { listCatalogue: catalogueReply({ places: [], stations: [], roads: [], states: [], exits: [] }) };
+    const empty = { listCatalogue: catalogueReply({ places: [], stations: [], roads: [], states: [] }) };
     expect(placeSlugsOf(must(await rowsOf("places", empty)))).toBeNull();
     expect(stationEntriesOf(must(await rowsOf("stations", empty)))).toBeNull();
     expect(roadEntriesOf(must(await rowsOf("roads", empty)))).toBeNull();
     expect(stateEntriesOf(must(await rowsOf("states", empty)))).toBeNull();
-    // the exit file may be empty, as the register may (the digest's path writes it so)
-    expect(exitEntriesOf(must(await rowsOf("exits", empty)))).toEqual([]);
   });
 
   it("malformed or short: no list, never a shorter one", async () => {
@@ -175,14 +177,17 @@ describe("every outcome of a list", () => {
 describe("the sitemap routes", () => {
   let m: ApiMock;
   let respond: (url: URL) => MockReply;
+  let register: () => MockReply;
   beforeEach(() => {
     respond = catalogueReply(ROWS);
-    m = createApiMock({ respond: { listCatalogue: (u) => respond(u) } });
+    register = registerReply();
+    m = createApiMock({ offered: RELEASE_A, respond: { listCatalogue: (u) => respond(u), listMotorways: () => register() } });
     mocks.push(m);
     clearSitemapApiCache();
     clearSiteApiCache();
     clearHeldSitemaps();
     clearHeldExits();
+    clearHeldRoads();
     vi.stubEnv("VIAFREI_API_URL", API_BASE);
     vi.stubGlobal("fetch", (u: string, init: { headers: Record<string, string>; signal: AbortSignal }) => m.fetch(u, init));
   });
@@ -193,6 +198,7 @@ describe("the sitemap routes", () => {
     clearSiteApiCache();
     clearHeldSitemaps();
     clearHeldExits();
+    clearHeldRoads();
   });
   const ctx = (lang: string): APIContext => ({ params: { lang } }) as unknown as APIContext;
   const body = async (r: Response | Promise<Response>): Promise<{ status: number; text: string; degraded: string | null }> => {
@@ -204,8 +210,8 @@ describe("the sitemap routes", () => {
   it("the index: the same de and en files robots.txt names, dated from the catalogue, no charging file", async () => {
     const r = await body(indexRoute(ctx("de")) as Promise<Response>);
     expect(r.status).toBe(200);
-    const days = { exits: "2026-12-01", stations: "2026-12-01", roads: "2026-11-02", states: "2026-11-25" };
-    expect(r.text).toBe(sitemapIndexXml(indexFiles(days.exits, days.stations, days.roads, days.states)));
+    const days = { stations: "2026-12-01", roads: "2026-11-02", states: "2026-11-25" };
+    expect(r.text).toBe(sitemapIndexXml(indexFiles(days.stations, days.roads, days.states)));
     expect(await readIndexDays(sitemapApiCache(API_BASE))).toEqual(days);
     const named = locs(r.text).map((u) => u.replace("https://viafrei.de", ""));
     expect(named.every((p) => ALL_SITEMAPS.includes(p as `/${string}`))).toBe(true);
@@ -216,7 +222,7 @@ describe("the sitemap routes", () => {
   it("the index with no catalogue: the files' template days, as the digest's index when its lists do not answer", async () => {
     respond = () => problem(503, "unavailable");
     const r = await body(indexRoute(ctx("de")) as Promise<Response>);
-    expect(r.text).toBe(sitemapIndexXml(indexFiles(null, null, null, null)));
+    expect(r.text).toBe(sitemapIndexXml(indexFiles(null, null, null)));
   });
 
   it("robots.txt is the same with the switch on: the de and en files, the parted kinds by their kind index alone", () => {
@@ -228,6 +234,7 @@ describe("the sitemap routes", () => {
 
   it("the API failing: the last file this process built (degraded), else the 503 with its Retry-After", async () => {
     respond = () => problem(503, "unavailable");
+    register = () => problem(503, "unavailable");
     const none = await stationsRoute(ctx("en"));
     expect((none as Response).status).toBe(503);
     expect((none as Response).headers.get("retry-after")).toBe("300");
@@ -243,89 +250,98 @@ describe("the sitemap routes", () => {
   });
 
   // viafrei-web#13 review: the exit pages' robots and the exit file read ONE list (`readExits`), so after one good read
-  // a catalogue that fails past the cache's day, answers a 4xx or is malformed never makes them disagree
+  // a register that fails past the cache's day, answers a 4xx or holds no junction never makes them disagree
   it.each([
     ["a 4xx", () => problem(404, "not-found")],
-    ["a malformed list", catalogueReply(ROWS, 50_000, { total: 99 })],
+    ["a register without junctions", registerReply([{ road: "A1", exits: [] }])],
     ["the API away", () => problem(503, "unavailable")],
   ] as const)("after one good read, %s: the page and the exit file give the same answer, from the held list", async (_, fail) => {
-    const cache = sitemapApiCache(API_BASE);
     const good = await body(exitsRoute(ctx("en")) as Promise<Response>);
     expect(good.status).toBe(200);
-    expect(locs(good.text)).toContain("https://viafrei.de/en/autobahn/a1/exit-1-hamburg-horn");
-    expect(await exitVerdict(cache, "a1", "exit-1-hamburg-horn")).toBe("listed");
-    // the cache's copy gone (its day over, or a new list refused) and the catalogue failing
+    expect(locs(good.text)).toEqual(["a1/exit-1-hamburg-horn", "a1/exit-2-hamburg-billstedt", "a7/exit-nesselwang"].map((x) => `https://viafrei.de/en/autobahn/${x}`));
+    expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toEqual(HORN);
+    // the cache's copy gone (its day over, or a new list refused) and the register failing
     clearSitemapApiCache();
     clearSiteApiCache();
-    respond = fail;
+    register = fail;
     const held = await body(exitsRoute(ctx("en")) as Promise<Response>);
     expect(held).toEqual({ status: 200, text: good.text, degraded: "1" });
     const after = sitemapApiCache(API_BASE);
-    expect(await exitVerdict(after, "a1", "exit-1-hamburg-horn")).toBe("listed");
-    expect(await exitVerdict(after, "a7", "exit-nesselwang")).toBe("listed");
+    expect(await exitVerdict(after, "a1", "exit-1-hamburg-horn")).toEqual(HORN);
+    expect(await exitVerdict(after, "a7", "exit-nesselwang")).toEqual({ road: "A7", slug: "exit-nesselwang" });
     expect(await exitVerdict(after, "a1", "exit-9-not-listed")).toBe("unlisted");
-    expect(locs(held.text).some((u) => u.endsWith("/exit-9-not-listed"))).toBe(false);
   });
 
   it("a newer list a page read last is the one the exit file holds too, never the file's own older body", async () => {
     expect((await exitsRoute(ctx("en")) as Response).status).toBe(200);
     clearSitemapApiCache();
-    clearSiteApiCache();
-    respond = catalogueReply({ ...ROWS, exits: [...ROWS.exits, { slug: "A3/exit-115-passau-nord", lastModified: null }] });
-    expect(await exitVerdict(sitemapApiCache(API_BASE), "a3", "exit-115-passau-nord")).toBe("listed");
+    const passau = { road: "A3", slug: "exit-115-passau-nord" };
+    register = registerReply([...REGISTER, { road: "A3", exits: [junction(4, "115", "AS Passau-Nord")] }]);
+    expect(await exitVerdict(sitemapApiCache(API_BASE), "a3", passau.slug)).toEqual(passau);
     clearSitemapApiCache();
-    clearSiteApiCache();
-    respond = () => problem(503, "unavailable");
+    register = () => problem(503, "unavailable");
     const held = await body(exitsRoute(ctx("en")) as Promise<Response>);
     expect(held.degraded).toBe("1");
     expect(locs(held.text)).toContain("https://viafrei.de/en/autobahn/a3/exit-115-passau-nord");
-    expect(await exitVerdict(sitemapApiCache(API_BASE), "a3", "exit-115-passau-nord")).toBe("listed");
+    expect(await exitVerdict(sitemapApiCache(API_BASE), "a3", passau.slug)).toEqual(passau);
   });
 
   it("no list ever read: the page has no verdict and the exit file is the 503, the same answer", async () => {
-    respond = () => problem(404, "not-found");
+    register = () => problem(404, "not-found");
     expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe("unknown");
     expect((await exitsRoute(ctx("en")) as Response).status).toBe(503);
   });
 
-  it.each([
-    ["empty", []],
-    ["holding no exit in the register's shape", [{ slug: "nonsense", lastModified: null }, { slug: "A1/not-an-exit/x", lastModified: null }]],
-  ] as const)("a catalogue %s is no list: unknown and the 503 in a fresh process, asked again, and the list held before it stands", async (_, exits) => {
-    respond = catalogueReply({ ...ROWS, exits });
+  it("a register without a junction is no list: unknown and the 503 in a fresh process, and asked again at once", async () => {
+    register = registerReply([]);
     expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe("unknown");
     expect((await exitsRoute(ctx("en")) as Response).status).toBe(503);
     // a 200, but no copy of it is kept: the next read asks the API and finds the list
-    respond = catalogueReply(ROWS);
-    expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe("listed");
-    clearSitemapApiCache();
-    respond = catalogueReply({ ...ROWS, exits });
-    expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe("listed");
-    expect((await body(exitsRoute(ctx("en")) as Promise<Response>)).degraded).toBe("1");
+    register = registerReply();
+    expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toEqual(HORN);
   });
 
-  it("cold start: the exit catalogue is asked once from the first request, so the first exit page under its short deadline reads it", async () => {
-    warmExitCatalogue(API_BASE);
-    warmExitCatalogue(API_BASE);
-    await vi.waitFor(() => expect(m.calls.filter((c) => c.url.pathname === "/v1/catalogue/exits")).toHaveLength(1));
-    await vi.waitFor(async () => expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn", 1)).toBe("listed"));
-    expect(m.calls.filter((c) => c.url.pathname === "/v1/catalogue/exits")).toHaveLength(1);
-    // asked from every request of a process whose exit pages read the API (idempotent), the way the station list is
+  it("the traffic of the moment is never asked: the exit file and the verdict read the register alone", async () => {
+    await exitsRoute(ctx("de"));
+    await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn");
+    expect(m.calls.map((c) => `${c.url.pathname}${c.url.searchParams.get("with_exits") === "true" ? " with every junction" : ""}`)).toEqual(["/v1/motorways with every junction"]);
+  });
+
+  it("the road pages and the road file read ONE list, held when the catalogue fails", async () => {
+    const good = await body(roadsRoute(ctx("de")) as Promise<Response>);
+    expect(locs(good.text)).toEqual(["https://viafrei.de/de/road/b51", "https://viafrei.de/de/road/nw/l249"]);
+    const asked = async (): Promise<readonly (boolean | null)[]> => Promise.all(["b51", "nw/l249", "b2"].map((id) => roadIsListed(sitemapApiCache(API_BASE), id)));
+    expect(await asked()).toEqual([true, true, false]);
+    clearSitemapApiCache();
+    respond = () => problem(503, "unavailable");
+    expect(await asked()).toEqual([true, true, false]);
+    expect(await body(roadsRoute(ctx("de")) as Promise<Response>)).toEqual({ status: 200, text: good.text, degraded: "1" });
+    clearHeldRoads();
+    expect(await asked()).toEqual([null, null, null]);
+  });
+
+  it("cold start: the exit list is asked once from the first request, so the first exit page under its short deadline reads it", async () => {
+    warmExitList(API_BASE);
+    warmExitList(API_BASE);
+    await vi.waitFor(() => expect(m.calls.filter((c) => c.url.pathname === "/v1/motorways")).toHaveLength(1));
+    await vi.waitFor(async () => expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn", 1)).toEqual(HORN));
+    expect(m.calls.filter((c) => c.url.pathname === "/v1/motorways")).toHaveLength(1);
+    // asked from every request of a process (idempotent), the way the station list is
     const mw = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
-    expect(mw).toMatch(/^  warmExitCatalogue\(env\.apiUrl\);$/mu);
+    expect(mw).toMatch(/^  warmExitList\(env\.apiUrl\);$/mu);
   });
 
   it("cold start with the API failing: the exit list is asked again after each pause until it is held, then never again", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
-      const reads = (): number => m.calls.filter((c) => c.url.pathname === "/v1/catalogue/exits").length;
+      const reads = (): number => m.calls.filter((c) => c.url.pathname === "/v1/motorways").length;
       const turns = async (): Promise<void> => {
         for (let i = 0; i < 50; i++) await new Promise((r) => setImmediate(r));
       };
       // a page's own read is not the warm-up's: the verdict is asked with no time to read
       const verdict = () => exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn", 1);
-      respond = () => problem(503, "unavailable");
-      warmExitCatalogue(API_BASE);
+      register = () => problem(503, "unavailable");
+      warmExitList(API_BASE);
       await turns();
       expect(reads()).toBe(1);
       expect(await verdict()).toBe("unknown");
@@ -335,11 +351,11 @@ describe("the sitemap routes", () => {
       vi.advanceTimersByTime(1);
       await turns();
       expect(reads()).toBe(2);
-      respond = catalogueReply(ROWS);
+      register = registerReply();
       vi.advanceTimersByTime(EXITS_WARM_PAUSE_MS);
       await turns();
       expect(reads()).toBe(3);
-      expect(await verdict()).toBe("listed");
+      expect(await verdict()).toEqual(HORN);
       vi.advanceTimersByTime(EXITS_WARM_PAUSE_MS * 10);
       await turns();
       expect(reads()).toBe(3);

@@ -12,7 +12,7 @@ import type { PageYou } from "../../blocks/motorway-you.js";
 import { type ChoiceAsk, choiceJunctionsOf, choiceOf, type MotorwayChoice } from "../../lib/motorway-choice.js";
 import type { CardRetryKind } from "../../lib/motorway-retry-href.js";
 import { SETTINGS } from "../../lib/settings.js";
-import type { ExitVerdict } from "../../lib/sitemap-api.js";
+import type { ExitVerdict } from "../../lib/exit-list.js";
 import type { Lang } from "../../site/pages.js";
 import { OVERVIEW_MIN_POPULATION } from "../map/labels.js";
 import { banStatesOf } from "./ban.js";
@@ -33,7 +33,7 @@ type MotorwayPageOptions = {
   /** The request's deadline (epoch ms, `locals.budgetEndsAt`): the conditions' later pages get what is left of it. */
   readonly endsAt?: number;
   readonly segment?: string;
-  /** What the API's exit catalogue says of the exit (`exitVerdict`, read beside the page's reads), which its robots follow (`EXIT_ROBOTS`); absent: unlisted. */
+  /** What the exit list says of the exit (`exitVerdict`, read beside the page's reads), which its robots and its canonical follow; absent: unlisted. */
   readonly verdict?: ExitVerdict | Promise<ExitVerdict>;
   readonly find?: string;
   /**

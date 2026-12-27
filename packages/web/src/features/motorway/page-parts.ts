@@ -8,7 +8,7 @@ import type { BlockState } from "../../blocks/motorway-top.js";
 import type { PageYou } from "../../blocks/motorway-you.js";
 import type { MotorwayChoice } from "../../lib/motorway-choice.js";
 import { CARD_RETRY_WAITS_MS, type CardRetryKind, motorwayRetryHref } from "../../lib/motorway-retry-href.js";
-import type { ExitVerdict } from "../../lib/sitemap-api.js";
+import type { ExitVerdict } from "../../lib/exit-list.js";
 import type { Lang } from "../../site/pages.js";
 import type { MotorwayChargingBar } from "./charging.js";
 import type { Conditions } from "./conditions.js";
@@ -26,7 +26,7 @@ export function pageState(cond: BlockRead, d: Conditions): BlockState {
 
 /** What a motorway page is written for beside its road, its reads and its segment. */
 export type MotorwayPageView = {
-  /** What the API's exit catalogue says of an exit page (`EXIT_ROBOTS`). */
+  /** What the exit list says of an exit page: its robots and its canonical (`head.ts`). */
   readonly verdict: ExitVerdict;
   /** The search box's words. */
   readonly find: string;

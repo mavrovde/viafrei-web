@@ -3,8 +3,8 @@
  * (no exit list was ever read by this process: a fresh replica while the API is slow). Unknown was answered `noindex`,
  * which takes a good page out of an index; a crawler now gets the 503 with `Retry-After` the site gives it for any page
  * it could not read, and a person the page with no robots mark. The exit sitemap stands on the same list in each state.
- * SYNTHETIC: the recorded road with one junction of the A3 (as `verified-exit-read.test.ts`), catalogue rows in the
- * catalogue's shape. Loopback only.
+ * SYNTHETIC: the recorded road with one junction of the A3 (as `verified-exit-read.test.ts`), which is an interchange
+ * with the A8 in the register of the last case. Loopback only.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
@@ -13,7 +13,7 @@ import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all } from "@viafrei/design/testing";
 import { startApiMockServer, type ApiMockServer } from "./api-mock-server.js";
-import { snapshotOf, type MockReply } from "./api-mock.js";
+import { RELEASE_A, snapshotOf, type MockReply } from "./api-mock.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const FILE = "/src/pages/[lang]/autobahn/[road]/[...rest].astro";
@@ -22,21 +22,17 @@ const PATH = `/de/autobahn/a3/${EXIT}`;
 const BROWSER = "Mozilla/5.0 (X11; Linux x86_64) Chrome/131.0 Safari/537.36";
 const CRAWLER = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 
-const motorways = (): MockReply => {
+type Junction = Readonly<Record<string, unknown>>;
+const PASSAU: Junction = { id: "58:1:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 };
+const motorways = (roads: Readonly<Record<string, readonly Junction[]>>) => (): MockReply => {
   const s = snapshotOf<{ data: Record<string, unknown>[] }>("listMotorways");
   if (s === undefined) throw new Error("no recorded listMotorways");
-  return { status: 200, body: { ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits: [{ id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 }] }] } };
+  return { status: 200, body: { ...s, data: Object.entries(roads).map(([road, exits]) => ({ ...s.data[0], road, name: road, exits })) } };
 };
-const catalogue = (slugs: readonly string[]) => (): MockReply => ({
-  status: 200,
-  body: {
-    data: { kind: "exits", total: slugs.length, items: slugs.map((slug) => ({ slug, lastModified: null })) },
-    meta: { requestId: "00000000-0000-0000-0000-000000000000", generatedAt: "2026-12-01T19:00:00Z", language: "de", asOf: null, freshness: [], attribution: [], notes: { condition: [], purpose: [] }, warnings: [], page: { limit: 50_000, hasMore: false, nextCursor: null }, query: {} },
-  },
-});
 const away = (): MockReply => ({ status: 503, body: { type: "about:blank", status: 503, title: "Service Unavailable", code: "unavailable" } });
 
-let listCatalogue: () => MockReply = away;
+/** The register with every junction, which the exit list is read from. */
+let register: () => MockReply = away;
 let api: ApiMockServer | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
@@ -44,7 +40,7 @@ let saved: string | undefined;
 
 beforeAll(async () => {
   saved = process.env["VIAFREI_API_URL"];
-  api = await startApiMockServer({ fields: "all", respond: { listMotorways: motorways, listCatalogue: () => listCatalogue() } });
+  api = await startApiMockServer({ offered: RELEASE_A, fields: "all", respond: { listMotorways: (u) => (u.searchParams.get("with_exits") === "true" ? register() : motorways({ A3: [PASSAU] })()) } });
   process.env["VIAFREI_API_URL"] = api.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
@@ -64,8 +60,9 @@ afterAll(async () => {
 
 /** A fresh process: no exit list held, nothing cached (the route's own module instances). */
 beforeEach(async () => {
-  const m = (await vite!.ssrLoadModule("/src/lib/sitemap-api.ts")) as unknown as { readonly clearHeldExits: () => void; readonly clearSitemapApiCache: () => void };
-  m.clearHeldExits();
+  const list = (await vite!.ssrLoadModule("/src/lib/exit-list.ts")) as unknown as { readonly clearHeldExits: () => void };
+  list.clearHeldExits();
+  const m = (await vite!.ssrLoadModule("/src/lib/sitemap-api.ts")) as unknown as { readonly clearSitemapApiCache: () => void };
   m.clearSitemapApiCache();
   const h = (await vite!.ssrLoadModule("/src/lib/sitemap-held.ts")) as unknown as { readonly clearHeldSitemaps: () => void };
   h.clearHeldSitemaps();
@@ -90,7 +87,7 @@ const noindex = (robots: readonly string[]): boolean => robots.some((r) => /noin
 
 describe("an exit page's robots in the three states of the exit list", () => {
   it("listed: the page, no noindex, for a crawler and a person; the exit file lists it", async () => {
-    listCatalogue = catalogue([`A3/${EXIT}`]);
+    register = motorways({ A3: [PASSAU] });
     for (const ua of [CRAWLER, BROWSER]) {
       const p = await get(ua);
       expect([p.status, noindex(p.robots)], ua).toEqual([200, false]);
@@ -100,7 +97,7 @@ describe("an exit page's robots in the three states of the exit list", () => {
   }, 60_000);
 
   it("not listed: the page, noindex, for both; the exit file does not list it", async () => {
-    listCatalogue = catalogue(["A3/exit-118-pocking"]);
+    register = motorways({ A3: [{ ...PASSAU, id: "58:1:118", number: "118", name: "AS Pocking" }] });
     for (const ua of [CRAWLER, BROWSER]) {
       const p = await get(ua);
       expect([p.status, noindex(p.robots)], ua).toEqual([200, true]);
@@ -111,7 +108,7 @@ describe("an exit page's robots in the three states of the exit list", () => {
   }, 60_000);
 
   it("unknown: a crawler the 503 with Retry-After, a person the page with no noindex; the exit file is a 503 too", async () => {
-    listCatalogue = away;
+    register = away;
     const crawler = await get(CRAWLER);
     expect([crawler.status, crawler.retryAfter !== null, crawler.html]).toEqual([503, true, ""]);
     const person = await get(BROWSER);

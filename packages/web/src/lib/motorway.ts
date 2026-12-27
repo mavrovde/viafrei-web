@@ -100,8 +100,5 @@ export function motorwayIndexChoice(params: URLSearchParams): string {
   return out.join("&");
 }
 
-/** One indexable exit page of the exit catalogue (#1025): its motorway, its path segment, and the day its live state last started moving (null: none stated). */
-export type ExitRegisterEntry = { readonly road: string; readonly slug: string; readonly day: string | null };
-
 /** The shape of an exit segment (`exit-1-hamburg-horn`, `exit-nesselwang`): what `exitSlug` builds and nothing else. */
 export const EXIT_SEGMENT = /^exit(?:-[a-z0-9]+)+$/;

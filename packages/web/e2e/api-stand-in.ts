@@ -270,8 +270,8 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
       return;
     }
     const roadRead = ROAD_READ.test((req.url ?? "").split("?")[0] ?? "");
-    // `exits: "down"`: the exit catalogue cannot answer (a fresh API whose live read of the location code list fails)
-    const exitRead = (req.url ?? "").split("?")[0] === "/v1/catalogue/exits";
+    // `exits: "down"`: the register with every junction cannot answer, which the exit list is read from
+    const exitRead = (req.url ?? "").split("?")[0] === "/v1/motorways" && new URLSearchParams((req.url ?? "").split("?")[1] ?? "").get("with_exits") === "true";
     if ((roadRead && o.roads === "down") || (exitRead && o.exits === "down")) {
       res.writeHead(503, { "content-type": "application/problem+json", "retry-after": "60" }).end(JSON.stringify({ type: "about:blank", title: "unavailable", status: 503 }));
       return;

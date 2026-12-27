@@ -3,6 +3,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import type { ApiCache } from "../src/api/cache.js";
 import { readRoadPage, resolveRoadPageFromApi, roadKeyOf, roadPageHead, roadPageModel, roadQueryOf } from "../src/blocks/road-page.js";
+import { clearHeldRoads } from "../src/lib/road-list.js";
 import type { Lang } from "../src/site/pages.js";
 import { answer, credit, each, hours, links, NOON, words } from "./fixtures/motorway-decisions.js";
 
@@ -47,6 +48,22 @@ describe("the road asked", () => {
     expect([title("B 51", null), title("L 249", "05"), title("L 380", "08")]).toEqual(["B 51: Sperrung, Baustelle aktuell – ViaFrei", "L 249 Nordrhein-Westfalen: Sperrung, Baustelle aktuell", "L 380 Baden-Württemberg: Sperrung, Baustelle aktuell"]);
     // too long a name gives way to the Land's short sign
     expect(title("L 3047", "13", "fr")).toMatch(/\(MV\)|Mecklembourg/u);
+  });
+});
+
+describe("whether the page may be indexed", () => {
+  /** The road list as the catalogue answers it. */
+  const listOf = (...slugs: readonly string[]): ApiCache =>
+    ({ get: () => Promise.resolve(slugs.length === 0 ? { state: "error" } : { state: "fresh", ageMs: 0, envelope: { data: { kind: "roads", total: slugs.length, items: slugs.map((slug) => ({ slug, lastModified: null })) }, meta: {} } }) }) as unknown as ApiCache;
+  const robots = async (rows: readonly unknown[], catalogue?: ApiCache): Promise<string | undefined> => attr(await page(rows, { o: { now: () => NOON, ...(catalogue === undefined ? {} : { catalogue }) } }), "data-robots");
+
+  it("as the road list says, which the road sitemap is written from: also with nothing reported now, and not with a report alone", async () => {
+    clearHeldRoads();
+    expect([await robots([], listOf("b51")), await robots([report()], listOf("b2", "nw/l51"))]).toEqual(["index, follow", "noindex, follow"]);
+  });
+  it("with no list read, by the list's own rule over the page's reports", async () => {
+    clearHeldRoads();
+    expect([await robots([report()], listOf()), await robots([], listOf()), await robots([report()]), await robots([report({ group: "soon" })])]).toEqual(["index, follow", "noindex, follow", "index, follow", "noindex, follow"]);
   });
 });
 
