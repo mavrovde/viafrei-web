@@ -105,16 +105,16 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
   const vb = { x: ctr.x - half, y: ctr.y - half, w: 2 * half, h: 2 * half };
   const u = vb.w / 110;
   const n2 = frameNum(u);
-  const inFrame = (q: { readonly x: number; readonly y: number }): boolean => q.x >= vb.x && q.x <= vb.x + vb.w && q.y >= vb.y && q.y <= vb.y + vb.h;
+  const inFrame = (q: { readonly x: number; readonly y: number }): boolean => Math.abs(q.x - ctr.x) <= half && Math.abs(q.y - ctr.y) <= half;
   // the stated order (R8): by severity, then nearest the place's centre first, then the cards' own order
   const all = marks0
-    .map((m, i) => ({ m, q: frameOf(m.at.lat, m.at.lon), i }))
+    .map((m) => ({ m, q: frameOf(m.at.lat, m.at.lon) }))
     .filter((x) => inFrame(x.q))
     .map((x) => ({ ...x, d: Math.hypot(x.q.x - ctr.x, x.q.y - ctr.y) }))
-    .sort((a, b) => severity(a.m) - severity(b.m) || a.d - b.d || a.i - b.i);
+    .sort((a, b) => severity(a.m) - severity(b.m) || a.d - b.d);
   const marks = all.slice(0, PLACE_MAP_MARKS_MAX);
-  const avoid = marks.map((m) => ({ x0: m.q.x - 2 * u, y0: m.q.y - 2 * u, x1: m.q.x + 2 * u, y1: m.q.y + 2 * u }));
-  const ctx = renderContext({ vb, u, mode: "zoomed", radiusKm: radiusM / 1000, road: "", context: null, avoid });
+  // no name is drawn in so small a frame, so there is none to keep off the marks (`avoid`)
+  const ctx = renderContext({ vb, u, mode: "zoomed", radiusKm: radiusM / 1000, road: "", context: null });
   const dots = marks
     .map(({ m, q }) => {
       const x = n2(q.x);

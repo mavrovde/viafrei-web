@@ -13,13 +13,13 @@
  * carry it (`sourceFamilies`) in the card's foot; an alert not listed is not credited.
  */
 import { esc } from "@viafrei/design";
-import { berlinWhen, type BlockRead } from "./common.js";
+import { berlinWhen, type BlockRead, instant } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { showsOriginal } from "../i18n/original.js";
 import { foreignHtml, foreignNotes, foreignWords, translationOf, type ForeignText, type MessageTranslation } from "../shared/translation.js";
-import { isObj, strs } from "../shared/json.js";
+import { int, isObj, nonEmpty, objOf, objs, str, strs } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 import { moreFold } from "../shared/folds.js";
 
@@ -35,19 +35,19 @@ export const cutHeadline = (h: string, max: number): string => (h.length > max ?
 
 /** The answer's alerts, one per message (its headline and end), in the order the stops carry them. */
 export function alertsOf(data: unknown): readonly Alert[] {
-  const stops = isObj(data) && Array.isArray(data["stops"]) ? data["stops"].filter(isObj) : [];
+  const stops = isObj(data) ? objs(data["stops"]) : [];
   const byMessage = new Map<string, { header: string; lines: Set<string>; stops: string[]; until: Date | null; families: Set<string>; translation: MessageTranslation | null }>();
   for (const st of stops) {
-    const name = typeof st["name"] === "string" ? st["name"] : "";
-    for (const a of Array.isArray(st["alerts"]) ? st["alerts"].filter(isObj) : []) {
-      const header = typeof a["header"] === "string" ? a["header"].trim() : "";
-      if (header === "") continue;
-      const until = typeof a["until"] === "string" && Number.isFinite(Date.parse(a["until"])) ? new Date(a["until"]) : null;
-      const key = `${header}\u0000${until?.toISOString() ?? ""}`;
+    const name = nonEmpty(st["name"]);
+    for (const a of objs(st["alerts"])) {
+      const header = str(a["header"]);
+      if (header === null) continue;
+      const until = instant(a["until"]);
+      const key = `${header}\u0000${String(until?.getTime())}`;
       const m = byMessage.get(key) ?? { header, lines: new Set<string>(), stops: [], until, families: new Set<string>(), translation: translationOf(a["headerTranslation"]) };
       for (const l of strs(a["lines"])) m.lines.add(l);
       for (const f of strs(a["sourceFamilies"])) m.families.add(f);
-      if (a["namesStop"] === true && name !== "" && !m.stops.includes(name)) m.stops.push(name);
+      if (a["namesStop"] === true && name !== null && !m.stops.includes(name)) m.stops.push(name);
       byMessage.set(key, m);
     }
   }
@@ -80,9 +80,9 @@ export function stopAlertsHtml(lang: Lang, r: BlockRead, now: Date, germanHref: 
   const all = alertsOf(r.data);
   const first = all[0];
   if (first === undefined) return { html: "", families: [] };
+  // these are credited: without the fold there is but the first
   const shown = all.slice(0, STATION_ALERTS_SHOWN);
-  const stated = isObj(r.data) && typeof r.data["alertsTotal"] === "number" && Number.isInteger(r.data["alertsTotal"]) ? r.data["alertsTotal"] : null;
-  const total = Math.max(stated ?? all.length, all.length);
+  const total = Math.max(int(objOf(r.data)?.["alertsTotal"]) ?? 0, all.length);
   // the German note is the headline alone (cut to a line); elsewhere it already carries every fact
   const words = showsOriginal(lang) ? first.header : (foreignWords(lang, headlineOf(first)) ?? "");
   const firstSaysAll = words.length <= ALERT_SHORT && (!showsOriginal(lang) || (first.lines.length === 0 && first.stops.length === 0 && first.until === null));
@@ -91,8 +91,6 @@ export function stopAlertsHtml(lang: Lang, r: BlockRead, now: Date, germanHref: 
     total > 1 || !firstSaysAll
       ? moreFold(esc(fill(s.alertsAll, { n: total })), `<ul class="pcard__list">${shown.map((a) => `<li>${alertSentence(lang, a, now, true)}</li>`).join("")}</ul>${more > 0 ? `<p class="pcard__note">${esc(fill(s.alertsMore, { n: more }))}</p>` : ""}`)
       : "";
-  // what is shown is credited: the first alert always, the listed ones when the fold lists them
-  const credited = fold === "" ? [first] : shown;
-  const notes = [`<span aria-hidden="true">⚠</span> ${alertSentence(lang, first, now, false)}`, ...foreignNotes(lang, credited.map(headlineOf), { href: germanHref, of: BLOCKS_COPY[lang].place.title.stations, germanOnly: s.germanOnly })];
-  return { html: `${notes.map((n) => `<p class="pcard__note">${n}</p>`).join("")}${fold}`, families: [...new Set(credited.flatMap((a) => a.families))] };
+  const notes = [`<span aria-hidden="true">⚠</span> ${alertSentence(lang, first, now, false)}`, ...foreignNotes(lang, shown.map(headlineOf), { href: germanHref, of: BLOCKS_COPY[lang].place.title.stations, germanOnly: s.germanOnly })];
+  return { html: `${notes.map((n) => `<p class="pcard__note">${n}</p>`).join("")}${fold}`, families: [...new Set(shown.flatMap((a) => a.families))] };
 }
