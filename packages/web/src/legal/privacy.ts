@@ -47,7 +47,8 @@
  *   Its first sentence names the pages Clarity runs on (`measurementOf` in `site/pages.ts`): not the motorway pages.
  * - `choices`: "Themenauswahl" (anchor `themen`, #1050) replaced the "Mein Tag" paragraph of #798 (text of 2026-10-18).
  *   The topic filter's choice IS the address (`?topics=`, reaching the server log and, with consent, GA's page address),
- *   and `viafrei.topics` is written only after the "merken" click. It ships with the filter (src/lib/topic-filter.ts).
+ *   and `viafrei.topics` is written only after the "merken" click. This filter reverses the steward's condition C1 of
+ *   #798 ("never submitted") on the owner's #1050. The text ships with the filter (src/lib/topic-filter.ts).
  * - `place`: the motorway pages' position (#890), text of 2026-10-21 (G5 as amended, G5.10): the paragraph
  *   `#ort-autobahn` and the heading that names the motorway pages are shown exactly when `motorwayAroundOn()` is true, so
  *   the notice and the switch cannot disagree.
