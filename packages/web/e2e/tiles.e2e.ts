@@ -606,7 +606,7 @@ describe("the shell", () => {
         // 2.5.16 (owner 2026-11-06 "Raise limits", inside the 700 KB raw budget): 256 078 B (de) on Linux at 1a1f49f2b —
         // FS11's names line under each first block is the growth. The bound moves to 262 000 B.
         // 2.5.17 (#1180, the desktop dashboard): the desk script with the home's config (6 417 B inline: the minified
-        // `lib/desk.ts` and its fold/cap/move lists) and the heat strip's rows six to ten of each top list,
+        // `features/desk` and its fold/cap/move lists) and the heat strip's rows six to ten of each top list,
         // 1 616 B) — de measured 265 416 B on Linux (noble arm64) on these fragments. The bound
         // moves to 268 000 B, inside the 700 KB raw budget; the gzip limit below is unchanged. Owner 2026-11-06 ("Raise to 268 KB"): the desk script stays inline, before first paint.
         console.log(`home raw html ${lang}: ${String(html.length)} B`);

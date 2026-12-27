@@ -1198,7 +1198,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .mw-hot { fill: none; stroke: var(--error); stroke-linejoin: round; stroke-linecap: round; }
 .mw-key--hot { border-radius: 2px; background: var(--error); }
 .motorway-overview__svg { max-height: 70vh; }
-/* #1183: the live map — the overview's own paths re-classed by the script (`lib/live-map.ts`); without it nothing here
+/* #1183: the live map — the overview's own paths re-classed by the script (`features/live-map`); without it nothing here
    applies but the link focus. States repeat the legend's words: closure --error, jam --stale, roadworks a dashed
    --fg-muted over the line; tokens only, both themes hold. The live map takes the touch gestures (AC 7). */
 .lmap__view { position: relative; }
@@ -1516,7 +1516,7 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 }
 /* #1091: a table's folded rows are a second tbody of the SAME table, shown while the toggle after the table is open */
 /* a link to a row past the first page (`#…`) shows the list whole */
-/* nor while a chip of the card filters its rows (every row is judged, no script), nor once a map's mark has shown them (`is-shown`, `lib/desk.ts`) */
+/* nor while a chip of the card filters its rows (every row is judged, no script), nor once a map's mark has shown them (`is-shown`, `features/desk`) */
 @media not print { :has(+ .pcard__more--rows:not([open])):not(.is-shown, :has(.pcard__rest:target, .pcard__rest :target), .pcard:has(:is(.amchips, .nbchips) :checked) *) .pcard__rest { display: none; } }
 /* a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`): a card's rows after it (`.pcard__ph`) wait for the line right after the list;
    not while the address names one of them, nor while a chip of the card filters its rows */
@@ -2227,7 +2227,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   /* a dashboard reads at body size: the head's lead is a paragraph beside the map, not a deck */
   .desk .pagehead .lead { font-size: var(--fs-2); }
   /* owner 2026-11-15, "compact desktop" (the eight-screen budget): the star stands under the sticky map, before the ask box (the desk
-     script's `move`, `lib/desk.ts`), not as a row of its own under the head; a station's lamp per line stands beside its
+     script's `move`, `features/desk`), not as a row of its own under the head; a station's lamp per line stands beside its
      status line, the head's other lines under both (the station's own blocks are tighter, above) */
   .desk :is(.motorway__map, #place-ampel, #pcard-station-nearby) > .star { margin-block: var(--s-3) 0; }
   /* until the script has moved it, the star takes no room under the head of a page that has a map to move it into: moved
@@ -2282,7 +2282,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
 .desk__col, .desk__stick, .desk__top { display: contents; }
 .desk__heat { display: none; }
 /* LCP 1: the home's heat strip is moved by its own small script written right after "Deutschland jetzt" (`deskHeatScript`,
-   `lib/desk.ts`), not by the desk script at the end of the streamed grid. Until it has run (`data-desk-heat`, set on
+   `features/desk`), not by the desk script at the end of the streamed grid. Until it has run (`data-desk-heat`, set on
    every way out of it) the band is not shown on a desktop: shown with the two lists still in it and the strip still
    empty, the move would grow the first row and push the band down (CLS 0.11-0.14 on the home, #1180). The first row
    (the hero's head, the place, the strip, the connect block) waits for nothing. The animation is the safety of a script
@@ -2294,7 +2294,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
 /* LCP 1 (owner 2026-12-20): no paint gate. The grid's first paint is this sheet's: the home's heat strip is filled
    right after "Deutschland jetzt" is parsed (above), and a page's folds and caps stand closed
    from the first paint by the rules below, written from the desk's own configuration (`deskFirstPaintCss`,
-   `lib/desk.ts`; `test/desk-1180.test.ts` holds this text equal to it). They hold until the script's first run is over
+   `features/desk`; `test/desk-1180.test.ts` holds this text equal to it). They hold until the script's first run is over
    (`data-desk-on`), each keeping the line of the button the script then adds, so its run moves nothing. The gate it
    replaces held every block of the grid unseen until the script ran at the end of the streamed grid (or for 2 s): a
    real desktop's render delay of 1.9-3.4 s at p75 on the station, the place and the home (RUM, 2026-12-13..20).
@@ -2523,7 +2523,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
 /* #1180: below 1024 px the columns are `display: contents`, but a selector still sees them: `.block + .block` no longer
    reaches the connect block across its column, so its rule is said here (the phone's line above "Loslegen", as before) */
 @media (max-width: 1023.98px) { .desk--home > .desk__col--now:has(> .block:last-child) + .desk__col--ask > .desk__stick > .block:first-child { border-top: 1px solid var(--line); } }
-/* #1180: the desktop's collapse (`lib/desk.ts`): a folded section stands as its head, its count and its sources line,
+/* #1180: the desktop's collapse (`features/desk`): a folded section stands as its head, its count and its sources line,
    with one "alle N anzeigen" button; a capped list shows its first rows (the rest carry `desk__cut`). The script sets the
    attribute from 1024 px only, and takes it away below. Row ↔ marker: the lit mark takes the focus ring's stroke, the
    lit row the accent outline; both are existing tokens, so the contrast gate already holds them in both themes. */

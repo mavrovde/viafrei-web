@@ -15,7 +15,8 @@
  *   npm run web:inline        (VF_INLINE_WRITE=1 vitest run packages/web/test/inline-scripts.test.ts)
  */
 import { ACTION_BAR_JS } from "../src/lib/action-bar.js";
-import { DESK_HEAT_JS, DESK_JS } from "../src/lib/desk.js";
+import { DESK_HEAT_JS } from "../src/features/desk/heat.js";
+import { DESK_JS } from "../src/features/desk/script.js";
 import { transformSync } from "esbuild";
 import { placeIsland } from "../src/location/island.js";
 import { askAgain } from "../src/lib/fragment-retry.js";
@@ -30,7 +31,8 @@ import { PLACEHEAD_JS } from "../src/lib/place-scope.js";
 import { SUGGEST_JS } from "../src/lib/suggest.js";
 import { NEAR_JS } from "../src/lib/near-script.js";
 import { RECENT_KINDS_JS } from "../src/lib/recent-kinds.js";
-import { LIVE_MAP_JS, LIVE_MAP_LOADER_JS } from "../src/lib/live-map.js";
+import { LIVE_MAP_LOADER_JS } from "../src/features/live-map/home.js";
+import { LIVE_MAP_JS } from "../src/features/live-map/script.js";
 import { autoReload } from "../src/lib/auto-reload.js";
 import { lateReload } from "../src/lib/late-reload.js";
 import { openConnectHow } from "../src/lib/connect-how.js";

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { landKeyOfRoad, roadIndexHtml, roadIndexLand, roadIndexPath } from "../src/lib/road-index.js";
 import { roadCrumbs, roadIndexJsonLd, roadsCrumbs, structuredData } from "../src/site/structured-data.js";
 import { fitDescription, fitTitle, pageMeta } from "../src/site/meta.js";
-import { trafficCard } from "../src/blocks/state-page.js";
+import { trafficCard } from "../src/features/state/traffic.js";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { first, text } from "@viafrei/design/testing";

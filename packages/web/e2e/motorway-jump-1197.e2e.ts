@@ -1,7 +1,7 @@
 /**
  * #1197: on a motorway page a link of the first block — a jump chip ("Sperrungen 4"), a top item naming one closure —
  * scrolls ONCE to its target and stays. The owner saw the page "jumping there and back" (A5, A81): the browser jumps to
- * the anchor, and then the desk script (`lib/desk.ts`, on `hashchange` and at load) scrolled a second time, centring the
+ * the anchor, and then the desk script (`features/desk`, on `hashchange` and at load) scrolled a second time, centring the
  * target, whether or not the target had been hidden in a fold.
  *
  * Every link of `#page-first` that names an anchor is clicked from the top of the page, and `scrollY` is recorded on

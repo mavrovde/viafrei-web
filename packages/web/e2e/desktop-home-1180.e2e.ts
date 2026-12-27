@@ -239,7 +239,7 @@ describe("the home's connect block is sticky and covers nothing (#1180 AC 4)", (
     });
   }
   // the place bar opened grows the sticky header without a resize: the sticky column must read its height again
-  // (`lib/desk.ts`, a ResizeObserver on `.site-head`), or the map slides under the header
+  // (`features/desk`, a ResizeObserver on `.site-head`), or the map slides under the header
   for (const [name, path, col] of [
     ["place", placePath("de", "koeln"), "#place-ampel"],
     ["home", HOME_AT("de"), ".desk__col--ask > .desk__stick"],

@@ -74,7 +74,8 @@ export const withNotesOf = (first: NowMeta, others: readonly (NowMeta | undefine
 
 type Line = { readonly body: string; readonly after: string; readonly notes: string; readonly noted: "credit--note" | "credit--fuel" };
 
-const https = (u: string | null): u is string => u?.startsWith("https://") === true;
+/** An address a line may link; a broken one (a space in it) leaves the line as plain text. */
+const https = (u: string | null): u is string => u !== null && /^https:\/\/\S+$/u.test(u);
 const linked = (text: string, href: string | null): string => (https(href) ? `<a href="${esc(href)}" rel="license noopener noreferrer">${esc(text)}</a>` : esc(text));
 /** The licence's text beside a line that owes it, in the page's language; "" without an https address. */
 const licenceLink = (lang: Lang, url: string | null): string => (https(url) ? ` · <a class="credit__licence" href="${esc(url)}" rel="license noopener noreferrer" lang="${lang}">${esc(tt(lang, "tile.licenceText"))}</a>` : "");

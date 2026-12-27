@@ -47,6 +47,12 @@ describe("each function that prints a line prints its notes", () => {
   it.each(Object.entries(PRINTED))("%s: every note once, word for word; of an answer that does not split them too", (_name, print) => {
     for (const meta of [META, UNSPLIT]) expect([...new Set(notesIn(print(meta)))].sort()).toEqual(["Note A <1>", "Note B"]);
   });
+  it("a broken address links nothing: the source is named in plain text", () => {
+    for (const bad of ["https://example.org/a b", "https://", "http://example.org", " https://example.org"]) {
+      const line = credits.creditsOf({ lang: "de", meta: META }, [source("alpha", { sourceUrl: bad, licenceUrl: bad })]);
+      expect([all(line, "p.credit").map(text).join("").includes("Line of alpha"), all(line, `a[href="${bad}"]`).length, all(line, "a:not(.credit__entry)").length], bad).toEqual([true, 0, 0]);
+    }
+  });
   it("a note stands in the line of its own source", () => {
     const lines = all(PRINTED["creditsOf"]!(META), "p.credit").map(text);
     expect(lines).toHaveLength(2);
@@ -91,7 +97,7 @@ describe("no other module writes a line", () => {
    * `blocks/common.ts` reads such a line and writes none. The others are finished lines of map bases, whose words their
    * publisher prescribes and which come with no note, and the home's list that repeats lines its tiles print.
    */
-  const FIXED = ["blocks/common.ts", "blocks/live-map.ts", "components/Sources.astro", "generated/vg2500.ts"];
+  const FIXED = ["blocks/common.ts", "components/Sources.astro", "features/live-map/credits.ts", "generated/vg2500.ts"];
   it("by the design system's frame of the design system or by its own markup", () => {
     const writes = readdirSync(src, { recursive: true, encoding: "utf8" })
       .filter((f) => /\.(?:ts|astro)$/u.test(f) && f !== join("shared", "credit-lines.ts"))

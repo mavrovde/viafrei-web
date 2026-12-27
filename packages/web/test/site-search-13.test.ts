@@ -10,10 +10,14 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import { API_SEARCH_KINDS, apiSiteSearch, createSearchApiCache, namesStations, SEARCH_RESULTS_DEADLINE_MS, type ApiSearchAsk } from "../src/blocks/site-search.js";
+import { searchApi } from "../src/features/search/api-search.js";
+import { type SearchAsk, SEARCHED_KINDS } from "../src/features/search/kinds.js";
+import { SEARCH_RESULTS_DEADLINE_MS } from "../src/features/search/limits.js";
+import { resolveSearchPage } from "../src/features/search/page.js";
+import { siteSearch } from "../src/features/search/search.js";
+import { namesStations } from "../src/features/search/stations.js";
+import { createSearchApiCache } from "../src/features/search/store.js";
 import { t } from "../src/i18n/index.js";
-import { resolveSearchPage } from "../src/lib/search-page.js";
-import { siteSearch } from "../src/lib/site-search.js";
 import { type Lang, LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -70,10 +74,10 @@ const apiOf = (r: Respond = {}, today = false) => {
   mocks.push(m);
   return { m, cache: createSearchApiCache(API_BASE, { fetchImpl: m.fetch, env: {}, now: () => NOW.getTime() }) };
 };
-const PAGE: ApiSearchAsk = { full: true, kind: null, page: 1 };
+const PAGE: SearchAsk = { mode: "page", kind: null, page: 1 };
 const search = async (lang: Lang, q: string, r: Respond = {}, today = false) => {
   const { m, cache } = apiOf(r, today);
-  const a = await apiSiteSearch(lang, q, PAGE, { cache, deadlineMs: SEARCH_RESULTS_DEADLINE_MS });
+  const a = await searchApi(lang, q, PAGE, { cache, deadlineMs: SEARCH_RESULTS_DEADLINE_MS });
   return { m, a };
 };
 const page = async (lang: Lang, q: string, r: Respond = {}, today = false) => {
@@ -135,7 +139,7 @@ describe("the site search from the API", () => {
   it("lists a motorway's junctions nearest a place typed after it", async () => {
     const { a } = await search("de", "A3 Mülheim");
     const exit = a?.groups.find((g) => g.kind === "exit");
-    expect(all(exit?.items ?? "", ".place-opt__name").map(text)).toEqual(["Köln-Mülheim"]);
+    expect(exit?.hits.map((h) => h.name)).toEqual(["Köln-Mülheim"]);
   });
 
   it("finds a Bundesstraße and a Landesstraße by number, the Land said beside it", async () => {
@@ -164,7 +168,7 @@ describe("the site search from the API", () => {
     expect((await page("de", "A")).html).toContain("ss-hint");
     expect(m.calls).toEqual([]);
     const { cache } = apiOf();
-    expect(await apiSiteSearch("de", "!!!", PAGE, { cache })).toBeNull();
+    expect(await searchApi("de", "!!!", PAGE, { cache })).toBeNull();
   });
 
   it("unavailable: the API down leaves every one of its kinds out and says some results are not shown", async () => {
@@ -223,13 +227,13 @@ describe("the site search from the API", () => {
     const { cache } = apiOf();
     const r = await siteSearch("de", "Köln", { mode: "suggest" }, { cache });
     expect(r?.groups.map((g) => g.kind)).toEqual(expect.arrayContaining(["place", "station"]));
-    expect(API_SEARCH_KINDS).toEqual(["motorway", "road", "place", "station", "exit", "area", "poi"]);
+    expect(SEARCHED_KINDS).toEqual(["motorway", "road", "place", "station", "exit", "area", "poi"]);
   });
 });
 
 describe("the search's words and the fuel rule", () => {
   it.each([...LANGS])("%s says every API kind, the partial line and the empty state in its own words", (lang: Lang) => {
-    for (const k of API_SEARCH_KINDS) expect(t(lang, `search.kind.${k}`).trim(), `${lang} ${k}`).not.toBe("");
+    for (const k of SEARCHED_KINDS) expect(t(lang, `search.kind.${k}`).trim(), `${lang} ${k}`).not.toBe("");
     for (const k of ["search.partial", "search.motorwayIndex", "search.hint"] as const) expect(t(lang, k).trim(), `${lang} ${k}`).not.toBe("");
     expect(t(lang, "search.none", { q: "Qxzv" })).toContain("Qxzv");
   });

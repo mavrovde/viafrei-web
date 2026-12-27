@@ -1937,8 +1937,6 @@
     "cities": "The largest towns",
     "fuel": "Fuel prices",
     "stand": "As of {t}",
-    "indexTitle": "The 16 German Länder: motorways now",
-    "indexDescription": "All 16 German Länder with the reports on their motorways, as of {stand}.",
     "indexLead": "The 16 German Länder, each with its own page: the motorways now, the largest towns and the neighbouring Länder.",
     "indexMap": "Map of the 16 Länder, each with its lamp",
     "indexNothing": "nothing reported",

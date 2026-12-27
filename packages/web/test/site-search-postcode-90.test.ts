@@ -16,8 +16,11 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import { apiSiteSearch, createSearchApiCache, SEARCH_RESULTS_DEADLINE_MS, type ApiSearchAsk } from "../src/blocks/site-search.js";
-import { resolveSearchPage } from "../src/lib/search-page.js";
+import { searchApi } from "../src/features/search/api-search.js";
+import type { SearchAsk } from "../src/features/search/kinds.js";
+import { SEARCH_RESULTS_DEADLINE_MS } from "../src/features/search/limits.js";
+import { createSearchApiCache } from "../src/features/search/store.js";
+import { resolveSearchPage } from "../src/features/search/page.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Attribution = { family: string; shareAlike: boolean; shareAlikeOffer: string | null } & Record<string, unknown>;
@@ -29,7 +32,7 @@ const snap = (id: string): Body => {
 };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
 const NOW = new Date(snap("listMotorways").meta.generatedAt);
-const PAGE: ApiSearchAsk = { full: true, kind: null, page: 1 };
+const PAGE: SearchAsk = { mode: "page", kind: null, page: 1 };
 
 const OSM = snap("describeLocation").meta.attribution.find((a) => a.family === "osm");
 if (OSM === undefined) throw new Error("no recorded osm attribution");
@@ -73,7 +76,7 @@ const apiOf = (r: Respond) => {
 };
 const search = async (q: string, r: Respond) => {
   const { m, cache } = apiOf(r);
-  return { m, a: await apiSiteSearch("de", q, PAGE, { cache, deadlineMs: SEARCH_RESULTS_DEADLINE_MS }) };
+  return { m, a: await searchApi("de", q, PAGE, { cache, deadlineMs: SEARCH_RESULTS_DEADLINE_MS }) };
 };
 const page = async (q: string, r: Respond) => {
   const { cache } = apiOf(r);

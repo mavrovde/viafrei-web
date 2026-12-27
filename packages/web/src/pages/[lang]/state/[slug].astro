@@ -4,7 +4,7 @@ import StatePage from "../../../layouts/StatePage.astro";
 import { isLang } from "../../../i18n/index.js";
 import { readEnv } from "../../../lib/env.js";
 import { unavailableAnswer } from "../../../lib/degraded.js";
-import { resolveStatePageStreamed } from "../../../lib/state-page.js";
+import { resolveStatePage } from "../../../features/state/resolve.js";
 import { siteApiCache } from "../../../home/from-api.js";
 import { withinBudget } from "../../../lib/page-budget.js";
 
@@ -15,10 +15,10 @@ const env = readEnv();
 // a verified crawler's own, so a crawler waits behind a full limiter instead of being refused at a person's deadline
 const { timeoutMs } = withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt);
 // the status and the head from the Land's own read; the cards are read beside it and written after the H1
-const a = await resolveStatePageStreamed(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs });
+const a = await resolveStatePage(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs });
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);
 ---
 
-<StatePage lang={lang} slug={a.slug} head={a.head} page={a.page} />
+<StatePage lang={lang} slug={a.slug} code={a.code} html={a.html} />

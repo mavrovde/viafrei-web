@@ -1,6 +1,6 @@
 /** What the parts of a motorway page are written from: its reads, each cut to the page's stretch or position, and what the page is asked for. */
 import type { BlockRead } from "../../blocks/common.js";
-import { pathsOf } from "../../blocks/live-map.js";
+import { pathsOf } from "../live-map/lines.js";
 import type { CardPaging } from "../../blocks/motorway-card-pager.js";
 import type { CardRetry } from "../../blocks/motorway-card.js";
 import type { FormRadius } from "../../blocks/motorway-filter-form.js";

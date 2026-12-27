@@ -34,7 +34,6 @@ import stateCardsAstro from "../components/StateCards.astro?raw";
 import stationMainAstro from "../components/StationMain.astro?raw";
 import stationAreaAstro from "../components/StationArea.astro?raw";
 import nextStepAstro from "../components/NextStep.astro?raw";
-import stateFirstTs from "../blocks/state-page.ts?raw";
 import roadFirstTs from "../blocks/road-page.ts?raw";
 import motorwayFirstTs from "../blocks/motorway-first.ts?raw";
 import sourcesNamesTs from "../../../design/src/sources-names.ts?raw";
@@ -53,6 +52,13 @@ import { lineBadge } from "../features/station/line-badge.js";
 export const STATION_CARD_MODULES: Readonly<Record<string, string>> =
   import.meta.glob<string>(["../features/station/*.ts", "!../features/station/{board-form,board-more,departures-table,line-badge,live-part,name,near,near-slot,osm-notice,resolve,resolve-index,resolve-stop,top,top-search}.ts"], { query: "?raw", import: "default", eager: true });
 
+/**
+ * The modules that write a Land page's cards: every one of its feature but the map (its drawing's rules come with the
+ * sheet), the index of the sixteen, the reads and what decides an address. `first-screen-css.test.ts` states the list.
+ */
+export const STATE_CARD_MODULES: Readonly<Record<string, string>> =
+  import.meta.glob<string>(["../features/state/*.ts", "!../features/state/{index-page,map,read,resolve}.ts"], { query: "?raw", import: "default", eager: true });
+
 /** The one element of `flagSprite()` the first screen must style: its hidden sprite. */
 const FLAG_SPRITE_MARKUP = `<svg class="flag-sprite">`;
 /** The home's "stations now" block (`features/station/top.ts`): its frame, in the first screen of the home and of a Land. */
@@ -62,6 +68,18 @@ const STATION_TOP_MARKUP = `<section class="station-top">`;
  * functions that write it: the markup, not `departures-table.ts`, whose other cards' class names would pull their rules in.
  */
 const DEPARTURE_ROW_MARKUP = departureWhenHtml("de", { aimed: new Date(0), delayMin: null, cancelled: false }, new Date(0)) + lineBadge("S1", "sbahn");
+/**
+ * The departure board's rows, its marks and its folded rest: without these rules a phone painted the board as a table of
+ * five columns, which became a grid of two lines when the sheet came, and every row past the fold stood until then (the
+ * fold's rule names the marks that open it: `is-shown` and a card's chips). Every state of a row stands here, not only those
+ * of one day (`first-screen-css.test.ts` prints each); an operator's own badge is an svg, 300 × 150 until its rule comes.
+ */
+const DEPARTURE_BOARD_MARKUP =
+  `<tbody class="pcard__rest is-shown amchips nbchips"><tr class="pcard__dep pcard__dep--cancelled"><td class="pcard__when"><ins><del><td class="pcard__lc"><span class="pcard__badge--own pcard__badge--dark"><svg class="pcard__badgebg">` +
+  `<td class="pcard__to"><span class="pcard__sevline"><span class="pcard__sev"><span class="pcard__dest"><td class="pcard__pf"><td class="pcard__st">` +
+  `<span class="pcard__state pcard__state--late pcard__state--strong pcard__state--cancelled pcard__state--timetable pcard__state--noforecast">`;
+/** What a station's first cards take from shared functions: the refresh link, a source line, the lamp of a status that is not green. */
+const STATION_SHARED_MARKUP = `<a class="pcard__refresh"><p class="sources__line"><li class="statusline--amber statusline--red statusline--unknown">`;
 
 /** The site's whole stylesheet, in the order Base.astro imports it. */
 export const SITE_CSS_SOURCES = [tokensCss, brandCss, siteCss] as const;
@@ -94,7 +112,7 @@ export const FIRST_SCREEN_SOURCES = [
   stationAreaAstro,
   nextStepAstro,
   pageHeadTs,
-  stateFirstTs,
+  ...Object.values(STATE_CARD_MODULES),
   roadFirstTs,
   motorwayFirstTs,
   // the header's language menu writes the hidden flag sprite (`flagSprite`, `i18n/flags.ts`): without its rule the sprite
@@ -107,7 +125,7 @@ export const FIRST_SCREEN_SOURCES = [
 /** A subset of the site's sheet: the rules every class and element the given sources write needs. */
 const subsetOf = (given: readonly string[]): string => {
   // every word a source writes may be a class, an import's path too, and `station` is one: the paths into that feature write none
-  const sources = given.map((s) => s.replace(/ from "[^"\n]*\/features\/station\/[^"\n]*"/gu, ""));
+  const sources = given.map((s) => s.replace(/ from "[^"\n]*\/station\/[^"\n]*"/gu, ""));
   return firstScreenCss(SITE_CSS_SOURCES.join("\n"), sourceClasses(sources, classTable(designClasses)), sourceElements(sources));
 };
 
@@ -130,7 +148,7 @@ const SHELL_FIRST_SCREEN_SOURCES = [baseAstro, headerAstro, languageListAstro, p
 const FIRST_SCREEN_SOURCES_OF = {
   home: [...SHELL_FIRST_SCREEN_SOURCES, heroAstro, homeAstro, STATION_TOP_MARKUP],
   news: [...SHELL_FIRST_SCREEN_SOURCES, newsAstro, newsTrafficAstro],
-  state: [...SHELL_FIRST_SCREEN_SOURCES, stateAstro, lateFirstAstro, stateCardsAstro, stateFirstTs, STATION_TOP_MARKUP],
+  state: [...SHELL_FIRST_SCREEN_SOURCES, stateAstro, lateFirstAstro, stateCardsAstro, ...Object.values(STATE_CARD_MODULES), STATION_TOP_MARKUP],
   road: [...SHELL_FIRST_SCREEN_SOURCES, roadAstro, nextStepAstro, roadFirstTs],
   // the place page's late block (`PlaceLate.astro`) carries the "Weiter" row and the place cards' motorway rows
   // and its first block's top items can name a motorway by its shield (`lib/place-head.ts`)
@@ -142,7 +160,7 @@ const FIRST_SCREEN_SOURCES_OF = {
    * and the star (the first block's source names are the shell's). Without them a row stood 17 px high until the sheet came, then 56 px,
    * and the page below moved (CLS 0.10 phone, 0.13 desktop on a slow line).
    */
-  station: [...SHELL_FIRST_SCREEN_SOURCES, stationAstro, lateFirstAstro, stationMainAstro, stationAreaAstro, ...Object.values(STATION_CARD_MODULES), DEPARTURE_ROW_MARKUP, starAstro],
+  station: [...SHELL_FIRST_SCREEN_SOURCES, stationAstro, lateFirstAstro, stationMainAstro, stationAreaAstro, ...Object.values(STATION_CARD_MODULES), DEPARTURE_ROW_MARKUP, DEPARTURE_BOARD_MARKUP, STATION_SHARED_MARKUP, starAstro],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
 export type FirstScreenType = keyof typeof FIRST_SCREEN_SOURCES_OF;

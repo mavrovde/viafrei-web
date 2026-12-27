@@ -30,7 +30,7 @@ const TEXT_FILES: Readonly<Record<string, string>> = {
 const KEPT: Readonly<Record<string, string>> = {
   "blocks/charging-filter-bar.ts HPC": "an abbreviation, the same in every language",
   "shared/translation.ts CC BY 4.0": "a licence's name",
-  "blocks/live-map.ts , CC BY 4.0, bearbeitet": "a credit line, word for word",
+  "features/live-map/credits.ts , CC BY 4.0, bearbeitet": "a credit line, word for word",
   "features/map/scale.ts km": "the unit's sign on the map's scale",
   "blocks/motorway-search.ts tr: rast": "a short form a visitor types for a rest area, no language",
   "lib/geoip-credit.ts IP Geolocation by DB-IP": "a credit line, word for word",
@@ -150,7 +150,6 @@ const LANGUAGE_FACTS: Readonly<Record<string, readonly [times: number, why: stri
   "api/client.ts": [1, "the language the API is asked in"],
   "blocks/fuel-board.ts": [1, "a state's name: the API has the German and the English one"],
   "blocks/heads.ts": [2, "German nouns in a German page's title"],
-  "blocks/live-map.ts": [1, "the map's words are the German catalogue with the page's own over it"],
   "layouts/Legal.astro": [1, "the German legal text is the binding one"],
   "lib/sid.ts": [2, "the terms' address, and the language of a note"],
   "pages/[lang]/datenschutz.astro": [1, "the German page has its own address"],

@@ -7,9 +7,12 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { DESK_FOLD_KEEPS, DESK_FROM_PX, DESK_HEAT_JS, DESK_JS, DESK_PAGES, HOME_HEAT_MOVES, connectDesk, deskFirstPaintCss, deskHeatScript, deskScript, homeDesk, placeDesk, roadDesk, selectorList, stationDesk } from "../src/lib/desk.js";
+import { DESK_FOLD_KEEPS, deskFirstPaintCss, selectorList } from "../src/features/desk/first-paint.js";
+import { DESK_HEAT_JS, deskHeatScript, HOME_HEAT_MOVES } from "../src/features/desk/heat.js";
+import { connectDesk, DESK_FROM_PX, DESK_PAGES, homeDesk, placeDesk, roadDesk, stationDesk } from "../src/features/desk/pages.js";
+import { DESK_JS, deskScript } from "../src/features/desk/script.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { HOME_LIVE_MAP_SLOT } from "../src/lib/live-map.js";
+import { HOME_LIVE_MAP_SLOT } from "../src/features/live-map/rules.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
 const CSS = readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8");

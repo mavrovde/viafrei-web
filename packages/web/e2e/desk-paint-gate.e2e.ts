@@ -19,7 +19,8 @@
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DESK_FOLD_KEEPS, DESK_PAGES } from "../src/lib/desk.js";
+import { DESK_FOLD_KEEPS } from "../src/features/desk/first-paint.js";
+import { DESK_PAGES } from "../src/features/desk/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
 import { startApiStandIn } from "./api-stand-in.js";

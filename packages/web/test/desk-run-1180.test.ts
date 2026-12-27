@@ -11,7 +11,8 @@
  *     page) — the observer's answer carries it; without an observer it is read in the next frame.
  */
 import { describe, expect, it } from "vitest";
-import { DESK_JS, type DeskConfig } from "../src/lib/desk.js";
+import type { DeskConfig } from "../src/features/desk/pages.js";
+import { DESK_JS } from "../src/features/desk/script.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 
 type Fn = (e?: unknown) => void;

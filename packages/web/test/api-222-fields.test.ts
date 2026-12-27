@@ -23,7 +23,7 @@ import { renderPlaceCards } from "../src/features/place/set.js";
 import { placeFirstHtml } from "../src/blocks/place-cards.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { placeMapHtml, roadMark } from "../src/blocks/place-map.js";
-import { weekBlock } from "../src/blocks/state-page.js";
+import { weekBlock } from "../src/features/state/week.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock } from "./api-mock.js";
 

@@ -11,8 +11,8 @@ import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { CITY_SLUG } from "../e2e/api-world-city.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { INVENTED, INVENTED_NOTE, noted, renamed, renderWith, type Render } from "./invented-source.js";
+import { statePageOf } from "./state-page-of.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
-import { resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
 import { fetchMotorwayTopFromApi } from "../src/blocks/motorway-top.js";
 import { fetchStationTopFromApi } from "../src/features/station/top.js";
@@ -45,7 +45,7 @@ const PAGES: Readonly<Record<string, Render>> = {
   "city state": place("berlin"),
   "motorway with cameras": motorway("a7"),
   motorway: motorway("a3"),
-  Land: async (cache) => JSON.stringify(await resolveStatePageFromApi("de", "nordrhein-westfalen", { cache, now })),
+  Land: async (cache) => JSON.stringify(await statePageOf("de", "nordrhein-westfalen", { cache, now })),
   station: async (cache) => JSON.stringify(await resolveStationPageFromApi("de", "koeln-hbf", { cache, now })),
   "motorways top": async (cache) => JSON.stringify(await fetchMotorwayTopFromApi("de", cache)),
   "stations top": async (cache) => JSON.stringify(await fetchStationTopFromApi("de", cache)),

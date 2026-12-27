@@ -5,9 +5,11 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { all } from "@viafrei/design/testing";
-import { renderNone, searchHref, siteSearch } from "../src/lib/site-search.js";
-import { headerSuggest } from "../src/lib/header-suggest.js";
-import { createSearchApiCache, pointKey } from "../src/blocks/site-search.js";
+import { headerSuggest } from "../src/features/search/header.js";
+import { renderNone, searchHref } from "../src/features/search/print.js";
+import { siteSearch } from "../src/features/search/search.js";
+import { pointKey } from "../src/features/search/stations.js";
+import { createSearchApiCache } from "../src/features/search/store.js";
 import { API_BASE, RELEASE_A, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 import { t } from "../src/i18n/index.js";
 
@@ -84,8 +86,10 @@ describe("#1158 the header's station lines carry their point", () => {
   it("a station listStations places: data-at and data-kind beside its page; a plain link when it is not answered", async () => {
     const list = snap("listStations");
     const row = { ...(list.data as Record<string, unknown>[])[0], name: "Köln Hbf", slug: "koeln-hbf", location: { lat: 50.943029, lon: 6.958729 } };
-    const { cache } = apiOf({ listMotorways: motorways([]), listStations: () => ok({ ...list, data: [row] }) });
+    const { m, cache } = apiOf({ listMotorways: motorways([]), listStations: () => ok({ ...list, data: [row] }) });
     const html = (await headerSuggest("de", "Köln Hbf", { cache })) ?? "";
+    // the point has the header's 300 ms only: its read is the first to ask for a permit
+    expect(m.calls[0]?.url.pathname).toBe("/v1/stations");
     // as 0.11.7's header: the stations' group links the page plainly, the places' group carries the station's point
     const lines = all(html, "a.place-opt").filter((x) => x.attrs.href === "/de/station/koeln-hbf");
     expect(lines.map((x) => x.attrs["data-at"] ?? null)).toEqual([null, "pt:50.94303,6.95873"]);

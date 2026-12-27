@@ -5,7 +5,7 @@
  * which the band waits for unseen, is set on every way out: a phone, no `matchMedia`, a throw.
  */
 import { describe, expect, it } from "vitest";
-import { HOME_HEAT_MOVES } from "../src/lib/desk.js";
+import { HOME_HEAT_MOVES } from "../src/features/desk/heat.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 
 class Node0 {

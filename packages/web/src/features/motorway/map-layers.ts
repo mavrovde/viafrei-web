@@ -6,7 +6,7 @@ import { facilityName } from "../../blocks/facility-name.js";
 import { junctionNameHtml } from "../../blocks/junction-name.js";
 import type { RoadJunction } from "../../blocks/motorway-first.js";
 import type { PageYou } from "../../blocks/motorway-you.js";
-import { frameOf } from "../../blocks/state-map.js";
+import { frameOf } from "../map/projection.js";
 import { arr, nonBlank, objOf } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import type { PlacedReport } from "./junctions.js";

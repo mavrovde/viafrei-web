@@ -24,7 +24,9 @@ import { atOf, berlinWhen, contextOf, readBlock, sourcesFoot, type BlockRead } f
 import { creditsOf } from "../shared/credit-lines.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
 import { BLOCKS_COPY, fill, plural, pluralWith } from "./copy.js";
-import { LIVE_MAP_INDEX_ID, liveMapHtml, readLiveMap } from "./live-map.js";
+import { liveMapHtml } from "../features/live-map/figure.js";
+import { readLiveMap } from "../features/live-map/read.js";
+import { LIVE_MAP_INDEX_ID } from "../features/live-map/rules.js";
 import { freshHtml } from "./motorway-card.js";
 import { lampHtml } from "../features/motorway/ampel.js";
 import type { Lamp } from "../features/motorway/conditions.js";

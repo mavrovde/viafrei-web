@@ -11,11 +11,11 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { stopAlertsHtml } from "../src/blocks/place-alerts.js";
 import { fetchTilesFromApi } from "../src/home/from-api.js";
-import { resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
 import { OPUS_MT_CREDIT } from "../src/shared/translation.js";
 import type { Lang } from "../src/site/pages.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
+import { statePageOf } from "./state-page-of.js";
 
 // as the infrastructure sets it: the settings are read when they are first imported
 vi.hoisted(() => {
@@ -80,7 +80,7 @@ function planted(state: "done" | "pending" | "none"): { readonly cache: ReturnTy
 }
 type Page = (lang: Lang, cache: ReturnType<typeof createApiCache>) => Promise<string>;
 const station: Page = async (lang, cache) => strings(await resolveStationPageFromApi(lang, "koeln-hbf", { cache }));
-const state: Page = async (lang, cache) => strings(await resolveStatePageFromApi(lang, "nordrhein-westfalen", { cache }));
+const state: Page = async (lang, cache) => strings(await statePageOf(lang, "nordrhein-westfalen", { cache }));
 const city: Page = async (lang, cache) => strings(await resolvePlacePageFromApi(lang, CITY, { cache }));
 const home: Page = async (lang, cache) => strings(await fetchTilesFromApi(lang, { cache, timeoutMs: 5000, fuel: true } as never));
 

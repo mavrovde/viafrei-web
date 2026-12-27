@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { siteApiCache } from "../../home/from-api.js";
 import { readEnv } from "../../lib/env.js";
-import { motorwayOverlayFromApi } from "../../lib/live-map-api.js";
+import { motorwayOverlayFromApi } from "../../features/live-map/answers.js";
 import { onlyMethod } from "../../shared/answers.js";
 
 /** GET `/fragment/motorway-overlay` — the live map's states now or at a past hour of today (#1183). */

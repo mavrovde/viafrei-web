@@ -9,9 +9,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
-import { resolveStatePageFromApi } from "../src/lib/state-page.js";
 import type { Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
+import { statePageOf } from "./state-page-of.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -50,9 +50,9 @@ afterEach(() => {
 const page = async (lang: Lang): Promise<string> => {
   const m = createApiMock({ fields: FIELDS, respond: { listStateRoadConditions: roads, getStateFacts: facts, getStateTimeline: timeline } });
   mocks.push(m);
-  const a = await resolveStatePageFromApi(lang, NRW, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
+  const a = await statePageOf(lang, NRW, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
   if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
-  return a.head.html;
+  return a.html;
 };
 const shape = (s: string): string => s.replace(/\d+(?:[.,]\d+)*/gu, "#").replace(/\s+/gu, " ").trim();
 const headings = (html: string): string[] => ["h1", "h2", "h3"].flatMap((h) => all(html, h).map((e) => shape(text(e))));

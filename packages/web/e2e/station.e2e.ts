@@ -74,10 +74,10 @@ describe("a station page (#1041)", () => {
       expect((station["address"] as Record<string, unknown>)["addressLocality"]).toBe("Köln");
       expect((station["isBasedOn"] as Record<string, unknown>)["creditText"]).toBe("Bahnhofsdaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet");
       expect(ld).not.toMatch(/Min\. später|min late|fällt aus|außer Betrieb|out of service/);
-      // #1042: the live part (or its one-sentence error block) after the head; every live card with its licence line
-      // the LIVE part itself — the selector alone also matches the one-sentence error block (`stlive--error`)
+      // #1042: the live part (or its loading block, which says one sentence) after the head; every live card with its licence line
+      // the LIVE part itself — the selector alone also matches the block written when its reads did not come (`stpart--loading`)
       expect(all(r.body, "section.stlive#station-live")).toHaveLength(1);
-      expect(all(r.body, "section.stlive--error")).toHaveLength(0);
+      expect(all(r.body, "section.stlive.stpart--loading")).toHaveLength(0);
       expect(all(r.body, "section.stlive#station-live article.stpage__card").length).toBeGreaterThan(0);
       for (const card of all(r.body, "article.stpage__card")) expect(all(card, ".credit").length, card.attrs.id ?? "").toBeGreaterThan(0);
     });
@@ -90,9 +90,9 @@ describe("a station page (#1041)", () => {
       // #1084: the page carries its area's fuel card, so it is noarchive as well (the fuel page's rule)
       expect(r.body).toContain('content="noindex, follow, noarchive"');
       expect(all(r.body, `link[rel="canonical"][href="https://viafrei.de${stationPath(lang, "koeln-hbf")}"]`).length).toBeGreaterThan(0);
-      // the preconditions, unconditionally: the live part rendered (not its error block), its cards refresh in place and
+      // the preconditions, unconditionally: the live part rendered (not its loading block), its cards refresh in place and
       // its board carries the filter form — so the two claims below are about something the page has
-      expect(all(r.body, "section.stlive--error")).toHaveLength(0);
+      expect(all(r.body, "section.stlive.stpart--loading")).toHaveLength(0);
       expect(r.body).toContain('data-card="/fragment/card?station=');
       expect(all(r.body, "form.stlive__filter")).toHaveLength(1);
       expect(r.body).toContain("&amp;platform=4");

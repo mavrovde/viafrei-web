@@ -1,7 +1,7 @@
 /** The radius map of the around block: the line, the marks, the way to the road, the shields and the position, with its legend. */
 import AROUND_COPY from "../../blocks/copy/motorway-around.json" with { type: "json" };
 import { hatchedHtml } from "../../blocks/hatched-marks.js";
-import { frameOf } from "../../blocks/state-map.js";
+import { frameOf } from "../map/projection.js";
 import { escQuoted } from "../../shared/html.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";

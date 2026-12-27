@@ -14,7 +14,7 @@ import { ampelHtml } from "../src/features/motorway/ampel.js";
 import { marksCreditHtml } from "../src/features/motorway/map.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
-import { weatherCard as stateWeather } from "../src/blocks/state-page.js";
+import { weatherCard as stateWeather } from "../src/features/state/warnings.js";
 import { answerCreditsHtml } from "../src/lib/answer-html.js";
 import { projectSiteExample } from "../src/lib/site-examples-project.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";

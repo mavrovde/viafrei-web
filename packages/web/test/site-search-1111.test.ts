@@ -7,8 +7,12 @@ import { Script } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
 import { all, first } from "@viafrei/design/testing";
 import { siteSearchRoute, suggestRoute } from "../src/lib/fragment-route.js";
-import { resolveSearchPage } from "../src/lib/search-page.js";
-import { SEARCHED_KINDS, fold, pageHits, ranked, renderNone, renderResults, score, siteSearch, type Group, type Results } from "../src/lib/site-search.js";
+import { resolveSearchPage } from "../src/features/search/page.js";
+import { type Group, ranked, type Results } from "../src/features/search/hit.js";
+import { SEARCHED_KINDS } from "../src/features/search/kinds.js";
+import { fold, pageHits, score } from "../src/features/search/own.js";
+import { renderNone, renderResults } from "../src/features/search/print.js";
+import { siteSearch } from "../src/features/search/search.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, problem, type MockReply } from "./api-mock.js";
 import { SUGGEST_JS } from "../src/lib/suggest.js";
@@ -55,14 +59,14 @@ describe("#1111 the site's pages: by the name in the visitor's language, in Germ
 describe("#1111 the merge's order and words", () => {
   const R: Results = {
     groups: [
-      { kind: "motorway", best: 3, total: 1, items: `<li class="place-sug"><a class="place-opt" href="/de/autobahn/a7"><span class="place-opt__name" translate="no">A7</span></a></li>` },
-      { kind: "place", best: 2, total: 1, items: `<li class="place-sug"><a class="place-opt" href="/de/place/kevelaer"><span class="place-opt__name" translate="no">Kevelaer</span></a> <a class="ss-alt" href="/de?at=ags:05154036">Karten</a></li>` },
+      { kind: "motorway", best: 3, total: 1, hits: [{ kind: "motorway", name: "A7", where: [], href: "/de/autobahn/a7", score: 3 }] },
+      { kind: "place", best: 2, total: 1, hits: [{ kind: "place", name: "Kevelaer", where: [], href: "/de/place/kevelaer", alt: "/de?at=ags:05154036", score: 2 }] },
     ],
     partial: ["exit"],
     credits: `<p class="credit">BKG</p>`,
   };
   it("ranks best first, the kinds' order breaking a tie", () => {
-    const g = (kind: Group["kind"], best: number): Group => ({ kind, best, total: 1, items: "" });
+    const g = (kind: Group["kind"], best: number): Group => ({ kind, best, total: 1, hits: [] });
     expect(ranked([g("page", 2), g("station", 3), g("motorway", 2), g("place", 3)]).map((x) => x.kind)).toEqual(["place", "station", "motorway", "page"]);
   });
   it("renders the groups as plain links, says what is missing", () => {
@@ -76,7 +80,7 @@ describe("#1111 the merge's order and words", () => {
     expect(renderResults("de", "Kev", { ...R, partial: [] }, { mode: "suggest" })).not.toContain(t("de", "search.partial"));
   });
   it("a kind's page: 20 a page, the pager's prev/next on the right pages", () => {
-    const many: Results = { groups: [{ kind: "station", best: 2, total: 45, items: "" }], partial: [], credits: "" };
+    const many: Results = { groups: [{ kind: "station", best: 2, total: 45, hits: [] }], partial: [], credits: "" };
     const p1 = renderResults("en", "Köln", many, { mode: "page", kind: "station", page: 1 });
     expect(p1).not.toContain('rel="prev"');
     expect(p1).toContain('rel="next"');

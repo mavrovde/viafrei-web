@@ -114,11 +114,11 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_HEAP_HEADROOM_FRACTION` | 0.6 | 0.06–0.9 | lib/heap-budget.ts `HEAP_HEADROOM_FRACTION` | The least part of the old space the stores together leave to everything else. |
 | `WEB_POD_MEMORY_HEADROOM_FRACTION` | 0.3 | 0.03–0.9 | lib/heap-budget.ts `POD_MEMORY_HEADROOM` | With an explicit --max-old-space-size and a container memory limit, the part of the limit the whole V8 heap (old space and young generation) must leave free: refused at start otherwise. |
 | `WEB_LIVE_MAX_FRACTION` | 0.8 | 0.08–1 | scripts/place-heap-load.ts `LIVE_MAX_FRACTION` | The most of the old space the heap may hold after a full collection, every store full. |
-| `WEB_SEARCH_HELD_TIMEOUT_MS` | 8000 | 800–80000 | blocks/site-search.ts `SEARCH_HELD_TIMEOUT_MS` | A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`). |
-| `WEB_SEARCH_SUGGEST_DEADLINE_MS` | 250 | 25–2500 | blocks/site-search.ts `SEARCH_SUGGEST_DEADLINE_MS` | The digest's deadlines per kind: a suggestion list 250 ms, a results page 1 200 ms. |
-| `WEB_SEARCH_RESULTS_DEADLINE_MS` | 1200 | 120–12000 | blocks/site-search.ts `SEARCH_RESULTS_DEADLINE_MS` | How long the results page waits for its reads. |
-| `WEB_SEARCH_HELD_FRESH_MS` | 3600000 | 360000–36000000 | blocks/site-search.ts `SEARCH_HELD_RULE` | The search's held lists: asked at most this often. |
-| `WEB_SEARCH_HELD_MAX_STALE_MS` | 86400000 | 8640000–864000000 | blocks/site-search.ts `SEARCH_HELD_RULE` | The search's held lists: the last good list kept this long. |
+| `WEB_SEARCH_HELD_TIMEOUT_MS` | 8000 | 800–80000 | features/search/limits.ts `SEARCH_HELD_TIMEOUT_MS` | A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`). |
+| `WEB_SEARCH_SUGGEST_DEADLINE_MS` | 250 | 25–2500 | features/search/limits.ts `SEARCH_SUGGEST_DEADLINE_MS` | The digest's deadlines per kind: a suggestion list 250 ms, a results page 1 200 ms. |
+| `WEB_SEARCH_RESULTS_DEADLINE_MS` | 1200 | 120–12000 | features/search/limits.ts `SEARCH_RESULTS_DEADLINE_MS` | How long the results page waits for its reads. |
+| `WEB_SEARCH_HELD_FRESH_MS` | 3600000 | 360000–36000000 | features/search/limits.ts `SEARCH_HELD_RULE` | The search's held lists: asked at most this often. |
+| `WEB_SEARCH_HELD_MAX_STALE_MS` | 86400000 | 8640000–864000000 | features/search/limits.ts `SEARCH_HELD_RULE` | The search's held lists: the last good list kept this long. |
 | `WEB_SITEMAP_API_TIMEOUT_MS` | 8000 | 800–80000 | lib/sitemap-api.ts `SITEMAP_API_TIMEOUT_MS` | The digest's lists were read with 8 s (`INDEX_TIMEOUT_MS`); the API's are given the same. |
 | `WEB_CATALOGUE_FRESH_MS` | 10800000 | 1080000–108000000 | lib/sitemap-api.ts `CATALOGUE_RULE` | The sitemaps' catalogues: asked at most this often. |
 | `WEB_CATALOGUE_MAX_STALE_MS` | 86400000 | 8640000–864000000 | lib/sitemap-api.ts `CATALOGUE_RULE` | The sitemaps' catalogues: the last good list kept this long. |
@@ -152,13 +152,13 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_FRAGMENT_TOKEN_SKEW_S` | 60 | 6–600 | lib/fragment-token.ts `FRAGMENT_TOKEN_SKEW_S` | How far past its expiry a fragment query's signature is still accepted, seconds: the difference two replicas' clocks may have. |
 | `WEB_CARDS_MIN_MS` | 250 | 25–2500 | lib/place-first.ts `CARDS_MIN_MS` | The least time the cards get, ms: a warm digest answers in well under 10. |
 | `WEB_PANEL_DEADLINE_MS` | 500 | 50–5000 | lib/fill.ts `PANEL_DEADLINE_MS` | A page panel's read deadline. |
-| `WEB_SEARCH_PAGE_TIMEOUT_MS` | 1500 | 150–15000 | lib/search-page.ts `SEARCH_PAGE_TIMEOUT_MS` | The search page's read deadline. |
-| `WEB_HEADER_SUGGEST_TIMEOUT_MS` | 300 | 30–3000 | lib/header-suggest.ts `HEADER_SUGGEST_TIMEOUT_MS` | The header suggestions' read deadline. |
+| `WEB_SEARCH_PAGE_TIMEOUT_MS` | 1500 | 150–15000 | features/search/limits.ts `SEARCH_PAGE_TIMEOUT_MS` | The search page's read deadline. |
+| `WEB_HEADER_SUGGEST_TIMEOUT_MS` | 300 | 30–3000 | features/search/limits.ts `HEADER_SUGGEST_TIMEOUT_MS` | The header suggestions' read deadline. |
 | `WEB_SPOT_TIMEOUT_MS` | 1500 | 150–15000 | lib/spot.ts `SPOT_TIMEOUT_MS` | Under the island's 2 s, with the digest's own deadlines (connect 500 ms, statement 800 ms) inside it. |
 | `WEB_SID_DEADLINE_MS` | 2000 | 200–20000 | lib/sid.ts `SID_DEADLINE_MS` | The visitor waits at most this long (owner 2026-10-26, the two-second ceiling). |
 | `WEB_PLACE_ASKS_SSR_MS` | 400 | 40–4000 | lib/place-asks.ts `PLACE_ASKS_SSR_MS` | How long a first render waits for a place's answers, ms; the background fill waits longer. |
 | `WEB_PLACE_ASKS_FILL_MS` | 2500 | 250–25000 | lib/place-asks.ts `PLACE_ASKS_FILL_MS` | How long the place questions' fill waits. |
-| `WEB_LIVE_MAP_READ_MS` | 600 | 60–6000 | blocks/live-map.ts `LIVE_MAP_READ_MS` | How long a Land page waits for the live map's reads before it draws the base map instead (the main app's `LIVE_MAP_READ_MS`). |
+| `WEB_LIVE_MAP_READ_MS` | 600 | 60–6000 | features/live-map/rules.ts `LIVE_MAP_READ_MS` | How long a Land page waits for the live map's reads before it draws the base map instead (the main app's `LIVE_MAP_READ_MS`). |
 | `WEB_AROUND_LIST_MAX` | 30 | 3–300 | features/motorway/around-list.ts `AROUND_LIST_MAX` | At most this many items in a motorway's around list (the count line counts every one). |
 | `WEB_AROUND_MIN_MS` | 250 | 25–2500 | lib/motorway-around.ts `AROUND_MIN_MS` | The least time worth reading a motorway's surroundings. |
 | `WEB_PLACE_BUSY_REFILL_MS` | 2000 | 200–20000 | lib/fragment-route.ts `PLACE_BUSY_REFILL_MS` | #1184: how long the placeholder of a refused fill waits before it asks again (the filler's own floor). |
@@ -195,7 +195,7 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_UPSTREAM_IDLE_MS` | 90000 | 9000–280000 | server/entry.ts (checked against the keep-alive) | What the proxy in front keeps an idle upstream connection for; the keep-alive must outlast it (`@viafrei/design/http-idle`). |
 | `WEB_KEEP_ALIVE_TIMEOUT_MS` | 120000 | 12000–290000 | server/entry.ts `withIdleTimeouts` | How long the server keeps an idle keep-alive connection: above WEB_UPSTREAM_IDLE_MS. |
 | `WEB_HEADERS_TIMEOUT_MS` | 125000 | 12500–299000 | server/entry.ts `withIdleTimeouts` | How long the server waits for a request's headers: above the keep-alive, below Node's 300 s requestTimeout. |
-| `WEB_SEARCH_STORE_CEILING_BYTES` | 25165824 | 2621440–251658240 | blocks/site-search.ts `SEARCH_API_BUDGET_BYTES` (ceiling) | The most held heap the search's store may have, whatever its share. |
+| `WEB_SEARCH_STORE_CEILING_BYTES` | 25165824 | 2621440–251658240 | features/search/limits.ts `SEARCH_API_BUDGET_BYTES` (ceiling) | The most held heap the search's store may have, whatever its share. |
 | `WEB_SITEMAP_STORE_CEILING_BYTES` | 25165824 | 2621440–251658240 | lib/sitemap-api.ts `SITEMAP_API_BUDGET_BYTES` (ceiling) | The most held heap the sitemaps' store may have, whatever its share. |
 | `WEB_SOURCES_REFRESH_MS` | 600000 | 60000–6000000 | site/source-list.ts `SOURCES_REFRESH_MS` | How often the list of the credited sources is asked of the API (/v1/sources): a source it newly lists stands on the site after at most this long, with no build. A failed ask keeps the last good list. |
 | `WEB_SOURCES_RETRY_MS` | 60000 | 6000–600000 | site/source-list.ts `SOURCES_RETRY_MS` | How soon the list of the sources is asked again after an ask that failed or an answer that is no such list. |
@@ -243,7 +243,7 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_HOME_REFRESH_S` | 1200 | 120–12000 | lib/auto-reload.ts `HOME_REFRESH_S` | The home reloads after this long (owner 2026-10-03: 20 min). |
 | `WEB_NATIONAL_CADENCE_S` | 60 | 6–600 | home/national.ts `CADENCE_S` | The national figures' stated refresh cadence. |
 | `WEB_TILE_SHOW_BY_MS` | 1500 | 150–15000 | lib/fill.ts `TILE_SHOW_BY_MS` | A tile says its error once the visitor has looked at loading this long (rendered into the script). |
-| `WEB_LIVE_MAP_REFRESH_MS` | 120000 | 12000–1200000 | lib/live-map.ts `LIVE_MAP_REFRESH_MS` | The live map reloads its layer this often while visible (rendered into the script). |
+| `WEB_LIVE_MAP_REFRESH_MS` | 120000 | 12000–1200000 | features/live-map/rules.ts `LIVE_MAP_REFRESH_MS` | The live map reloads its layer this often while visible (rendered into the script). |
 | `WEB_SEO_CRAWL_DELAY_S` | 10 | 1–100 | site/discovery.ts `SEO_CRAWL_DELAY_S` | robots.txt Crawl-delay for the SEO tools and paced crawlers. |
 | `WEB_LOG_MESSAGE_MAX_CHARS` | 300 | 30–3000 | lib/log-mask.ts `MESSAGE_MAX_CHARS` | A logged message is cut to this many characters. |
 | `WEB_LOG_STACK_MAX_BYTES` | 2048 | 256–20480 | lib/log-mask.ts `STACK_MAX_BYTES` | A logged stack is cut to this many bytes. |
@@ -271,8 +271,8 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_SITEMAP_MAX_AGE_S` | 3600 | 360–36000 | site/sitemaps.ts `SITEMAP_MAX_AGE_S` | max-age of the sitemaps (the index and every file, Cache-Control public). |
 | `WEB_DISCOVERY_MAX_AGE_S` | 3600 | 360–36000 | site/discovery.ts `DISCOVERY_MAX_AGE_S` | max-age of the discovery files (robots.txt, llms.txt, the JSON cards, the news feed, the web manifest, the IndexNow key): how soon a changed robots.txt reaches the edge and the crawlers. |
 | `WEB_LEGACY_REDIRECT_MAX_AGE_S` | 86400 | 8640–604800 | lib/legacy-redirects.ts `LEGACY_REDIRECT_MAX_AGE_S` | max-age of an old address's 301 to its new page. |
-| `WEB_LIVE_MAP_OVERLAY_MAX_AGE_S` | 600 | 60–3600 | lib/live-map-api.ts `OVERLAY_MAX_AGE_S` | max-age of a live map's overlay for a picked area (Cache-Control private): the browser reuses it this long. |
-| `WEB_MAP_LAYER_MAX_AGE_S` | 86400 | 8640–604800 | lib/live-map-api.ts `MAP_LAYER_MAX_AGE_S` | max-age of a map's base layer (an SVG of reference geometry, Cache-Control public). |
+| `WEB_LIVE_MAP_OVERLAY_MAX_AGE_S` | 600 | 60–3600 | features/live-map/rules.ts `OVERLAY_MAX_AGE_S` | max-age of a live map's overlay for a picked area (Cache-Control private): the browser reuses it this long. |
+| `WEB_MAP_LAYER_MAX_AGE_S` | 86400 | 8640–604800 | features/live-map/rules.ts `MAP_LAYER_MAX_AGE_S` | max-age of a map's base layer (an SVG of reference geometry, Cache-Control public). |
 | `WEB_DEPARTURES_STEP_SIZE` | 8 | 1–15 | lib/card-more.ts `DEPARTURES_STEP_SIZE` | Departures one step of a stop's fold shows; at most WEB_DEPARTURES_STEP_PER_STOP, which each step reads. |
 | `WEB_DEPARTURES_STEP_RADIUS_M` | 100 | 100–1000 | lib/card-more.ts `STEP_READ` (radius_m) | The radius a departures step reads its stop within (/v1/stop-boards radius_m; the API's least is 100). |
 | `WEB_DEPARTURES_STEP_LIMIT` | 20 | 2–20 | lib/card-more.ts `STEP_READ` (limit) | Stops a departures step reads (/v1/stop-boards limit). At most 20, the API's most: it can only be lowered. |
@@ -290,13 +290,13 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_FUEL_OUTER_RADIUS_M` | 10000 | 1000–25000 | blocks/place-fuel.ts `FUEL_OUTER_RADIUS_M` | The fuel card's second ring, read when the first holds no station, m; at most the 25 km of the data ruling, and at most 10 000 while WEB_FUEL_STATIONS_READ is above 10. |
 | `WEB_CHARGING_CARD_RADIUS_M` | 5000 | 500–50000 | features/place/rules.ts `CHARGING_CARD_RADIUS_M` | The radius of the charging page's around cards (/v1/charging-options radius_m, the API's most 50 km). |
 | `WEB_CHARGING_CARD_LIMIT` | 5 | 1–50 | features/place/rules.ts `CHARGING_CARD_LIMIT` | Points the charging page's around cards read (/v1/charging-options limit). |
-| `WEB_SEARCH_SUGGEST_PER_KIND` | 4 | 1–20 | blocks/site-search.ts `SUGGEST_PER_KIND` | Hits of each kind a search suggestion list shows. |
-| `WEB_SEARCH_RESULTS_PER_PAGE` | 20 | 2–50 | blocks/site-search.ts `RESULTS_PER_PAGE` | Hits a search results page shows. |
-| `WEB_SEARCH_PLACE_SUGGEST_LIMIT` | 8 | 1–10 | blocks/site-search.ts `PLACE_SUGGEST_LIMIT` | Towns a place suggestion reads and lists (/v1/places limit, the API's most 10). |
-| `WEB_SEARCH_ADDRESS_SUGGEST_LIMIT` | 3 | 1–10 | blocks/site-search.ts `ADDRESS_SUGGEST_LIMIT` | Addresses a place suggestion reads (/v1/addresses limit). |
-| `WEB_SEARCH_DISTRICT_SUGGEST_LIMIT` | 5 | 1–10 | blocks/site-search.ts `DISTRICT_SUGGEST_LIMIT` | City districts a place suggestion lists; at most WEB_SEARCH_DISTRICT_ASK_LIMIT. |
-| `WEB_SEARCH_POI_SUGGEST_LIMIT` | 3 | 1–25 | blocks/site-search.ts `POI_SUGGEST_LIMIT` | Points of interest a place suggestion reads (/v1/pois limit, the API's most 25). |
-| `WEB_SEARCH_DISTRICT_ASK_LIMIT` | 10 | 1–10 | blocks/site-search.ts `DISTRICT_ASK_LIMIT` | City districts the district read asks (/v1/places limit). At most 10, the API's most: it can only be lowered. |
+| `WEB_SEARCH_SUGGEST_PER_KIND` | 4 | 1–20 | features/search/limits.ts `SUGGEST_PER_KIND` | Hits of each kind a search suggestion list shows. |
+| `WEB_SEARCH_RESULTS_PER_PAGE` | 20 | 2–50 | features/search/limits.ts `RESULTS_PER_PAGE` | Hits a search results page shows. |
+| `WEB_SEARCH_PLACE_SUGGEST_LIMIT` | 8 | 1–10 | features/search/limits.ts `PLACE_SUGGEST_LIMIT` | Towns a place suggestion reads and lists (/v1/places limit, the API's most 10). |
+| `WEB_SEARCH_ADDRESS_SUGGEST_LIMIT` | 3 | 1–10 | features/search/limits.ts `ADDRESS_SUGGEST_LIMIT` | Addresses a place suggestion reads (/v1/addresses limit). |
+| `WEB_SEARCH_DISTRICT_SUGGEST_LIMIT` | 5 | 1–10 | features/search/limits.ts `DISTRICT_SUGGEST_LIMIT` | City districts a place suggestion lists; at most WEB_SEARCH_DISTRICT_ASK_LIMIT. |
+| `WEB_SEARCH_POI_SUGGEST_LIMIT` | 3 | 1–25 | features/search/limits.ts `POI_SUGGEST_LIMIT` | Points of interest a place suggestion reads (/v1/pois limit, the API's most 25). |
+| `WEB_SEARCH_DISTRICT_ASK_LIMIT` | 10 | 1–10 | features/search/limits.ts `DISTRICT_ASK_LIMIT` | City districts the district read asks (/v1/places limit). At most 10, the API's most: it can only be lowered. |
 | `WEB_ISLAND_SUGGEST_DEBOUNCE_MS` | 200 | 20–2000 | location/island.ts `SUGGEST_MS` (its config) | How long the place island's address field rests before it asks /fragment/suggest (rendered into its config). |
 | `WEB_ISLAND_GEO_PRECISE_TIMEOUT_MS` | 15000 | 1500–60000 | location/island.ts `GEO_PRECISE_MS` (its config) | How long the browser's exact position may take when the person asked for it (the bar's button); below WEB_ISLAND_LOCATE_GIVE_UP_MS. |
 | `WEB_ISLAND_GEO_COARSE_TIMEOUT_MS` | 7000 | 700–60000 | location/island.ts `GEO_COARSE_MS` (its config) | How long the browser's coarse position may take otherwise. |

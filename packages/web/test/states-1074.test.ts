@@ -1,12 +1,10 @@
 /**
  * #1074: the Land pages in the shell — the table is the ingest's (held equal, slug, ISO code and English name, in AGS
  * order), another spelling of a Land is a 301 to its slug and costs no fetch, anything else the 404 page, a digest that
- * does not answer a 503; the head the digest writes on its fragment is read, bounded, checked against the Land asked
- * for and stripped; the sitemap's list is refused whole unless it is exactly the sixteen; each Land file entry carries
+ * does not answer a 503; the head names the Land in every language; the sitemap's list is refused whole unless it is exactly the sixteen; each Land file entry carries
  * its alternates; and the page's own graph carries no fuel and no figure (data-steward MF1). Every fetch is a stub.
  *
  * Mutants (2026-11-03, each alone, this file run, restored, `cmp` clean):
- *  - `stateHeadOf` taking any Land's fragment (`const mine = true`) → "a fragment about another Land gives no head" red;
  * *  - `fetchStateList` taking a long list (`out.length !== 16 ||` removed: seventeen lines, one Land twice) → "the list is refused whole" red;
  *  - a respelling fetched as the page (`a.kind === "respell"` branch removed) → "another spelling is a 301" red;
  *  - the Land files without alternates (`urlEntry` → `plainEntry` in `statesLangXml`) → "sixteen entries, each with its
@@ -14,32 +12,25 @@
  *  - a Land's English name altered in `site/states.ts` → "the table is the ingest's" red.
  */
 import { describe, expect, it } from "vitest";
-import { stateHeadOf, STATE_HEAD_DESCRIPTION_LIMIT, STATE_HEAD_TITLE_LIMIT } from "../src/lib/state-page.js";
+import { stateHead } from "../src/blocks/heads.js";
+import { landName, landPath, LANDS, stateCodeOf } from "../src/features/state/land.js";
 import { STATES, isStateSlug, stateAddress, statePath } from "../src/site/states.js";
 import { statesLangXml } from "../src/site/sitemaps.js";
 import { stateJsonLd } from "../src/site/structured-data.js";
-import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
+import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { appReference, type AppAny } from "./app-reference.js";
-const { LAENDER, LAND_SLUGS, landBySlug, landIndexPath, landPagePath } = await appReference(import.meta.url, "ingest:domain/places/laender.js");
-type Land = AppAny;
-const { statePageOf, stateListOf } = await appReference(import.meta.url, "digest:src/analysis/state-page.js");
+const { LAENDER, LAND_SLUGS, landIndexPath, landPagePath } = await appReference(import.meta.url, "ingest:domain/places/laender.js");
+const { stateListOf } = await appReference(import.meta.url, "digest:src/analysis/state-page.js");
 type StateRead = AppAny;
-const { renderStatePage } = await appReference(import.meta.url, "digest:src/presentation/state-page-html.js");
 
 const AT = new Date("2026-11-03T10:00:00Z");
 const TICK = new Date(AT.getTime() - 120_000);
-const land = (slug: string): Land => {
-  const l = landBySlug(slug);
-  if (l === null) throw new Error(slug);
-  return l;
-};
 const READ: StateRead = {
   at: AT,
   tick: TICK,
   rows: [{ source: "autobahn", road: "A9", kind: "closure", ext_id: "c1", title: "A9 | AS Beispiel-Nord", subtitle: "Beispielstadt -> Musterstadt", abnormal_traffic_type: null, delay_s: null, site_extents: null, starts_at: null, lat: 48.2, lon: 11.6, land: "09" }],
   cities: [{ ags: "09162000", name: "München" }],
 };
-const fragment = (lang: Lang, slug = "bayern"): string => renderStatePage(lang, statePageOf(land(slug), READ));
 
 
 describe("the table is the ingest's", () => {
@@ -82,34 +73,24 @@ describe("what an address names", () => {
 
 });
 
-describe("the head on the fragment", () => {
-  it("is read in every language, naming the Land", () => {
-    for (const l of LIVE_LANGS) {
-      const h = stateHeadOf(fragment(l, "nordrhein-westfalen"), "nordrhein-westfalen");
-      expect(h.name, l).not.toBeNull();
-      expect(h.title, l).toContain(h.name!);
-      expect(h.title!.length, l).toBeLessThanOrEqual(STATE_HEAD_TITLE_LIMIT);
-      expect(h.description!.length, l).toBeLessThanOrEqual(STATE_HEAD_DESCRIPTION_LIMIT);
+describe("the page's head", () => {
+  it("names the Land in every language, within what a search result shows", () => {
+    for (const l of LIVE_LANGS) for (const { code } of LANDS) {
+      const name = landName(l, code);
+      const h = stateHead(l, code, name);
+      expect([name, h.title.includes(name), h.description.includes(name)], `${l} ${code}`).toEqual([expect.stringMatching(/^\p{L}/u), true, true]);
+      expect(h.title.length, `${l} ${code}`).toBeLessThanOrEqual(100);
+      expect(h.description.length, `${l} ${code}`).toBeLessThanOrEqual(240);
+      expect(`${h.title}${h.description}`, `${l} ${code}`).not.toMatch(/[<>{}]|undefined|null/u);
     }
-    expect(stateHeadOf(fragment("en"), "bayern").name).toBe("Bavaria");
+    expect(landName("en", "09")).toBe("Bavaria");
   });
-  it("a fragment about another Land gives no head", () => {
-    const h = stateHeadOf(fragment("de", "hessen"), "bayern");
-    expect([h.name, h.title, h.description]).toEqual([null, null, null]);
-  });
-  it("a value that is not plausibly the digest's is ignored, never shown", () => {
-    const base = fragment("de");
-    const swap = (re: RegExp, v: string) => stateHeadOf(base.replace(re, v), "bayern");
-    expect(swap(/ data-title="[^"]*"/, ' data-title="Hessen – ViaFrei"').title).toBeNull();
-    expect(swap(/ data-title="[^"]*"/, ` data-title="Bayern ${"x".repeat(STATE_HEAD_TITLE_LIMIT)}"`).title).toBeNull();
-    expect(swap(/ data-description="[^"]*"/, ' data-description="Bayern {count}"').description).toBeNull();
-    expect(swap(/ data-description="[^"]*"/, ' data-description="Bayern undefined"').description).toBeNull();
-    expect(swap(/ data-lastmod="[^"]*"/, ' data-lastmod="gestern"').lastmod).toBeNull();
-    expect(swap(/ data-land-name="[^"]*"/, ' data-land-name=""').title).toBeNull();
-    expect(stateHeadOf("<p>not a Land</p>", "bayern")).toEqual({ html: "<p>not a Land</p>", title: null, description: null, name: null, lastmod: null });
+
+  it("a code is a Land's by its slug, and the other way round; no other code has a page", () => {
+    expect(LANDS.map((l) => [stateCodeOf(l.slug), landPath("de", l.code)])).toEqual(LANDS.map((l) => [l.code, `/de/state/${l.slug}`]));
+    expect([stateCodeOf("atlantis"), landPath("de", "17"), landPath("de", "")]).toEqual([null, null, null]);
   });
 });
-
 
 describe("the sitemap's list", () => {
   it("sixteen entries, each with its alternates in every language and x-default", () => {
@@ -128,12 +109,13 @@ describe("the sitemap's list", () => {
 describe("the page's graph (MF1)", () => {
   it("an AdministrativeArea in Germany with the Land's ISO code, and no fuel, no price, no figure", () => {
     for (const l of LIVE_LANGS) {
-      const h = stateHeadOf(fragment(l), "bayern");
-      const txt = stateJsonLd(l, h.name!, "BY", h.title!, h.description!, statePath(l, "bayern"));
+      const name = landName(l, "09");
+      const h = stateHead(l, "09", name);
+      const txt = stateJsonLd(l, name, "BY", h.title, h.description, statePath(l, "bayern"));
       const g = (JSON.parse(txt) as { "@graph": { "@type": string; identifier?: unknown; name?: unknown; containedInPlace?: { identifier?: unknown } }[] })["@graph"];
       const area = g.find((n) => n["@type"] === "AdministrativeArea");
       expect(area?.identifier, l).toBe("DE-BY");
-      expect(area?.name, l).toBe(h.name);
+      expect(area?.name, l).toBe(name);
       expect(area?.containedInPlace?.identifier).toBe("DE");
       // the site's own nodes (Organization, WebSite) describe the whole site, fuel included, on every page; the page's are judged
       // — the graph opens with those two (`siteNodes`), and everything after them is the page's

@@ -16,7 +16,7 @@
   "src/blocks/place-lorry.ts": { "ids": ["lorry_hh_langlkw"], "why": "one field-trial network has a condition of its own, until the API states LorryNetwork.condition" },
   "src/blocks/place-pick.ts": { "ids": ["osm"], "why": "the map licence's offer of the derived database stands beside the names taken from it" },
   "src/blocks/place-punctuality.ts": { "ids": ["vrn_rt"], "why": "one association's rate covers some modes only, until the API states DisruptionPunctuality.modes" },
-  "src/blocks/state-page.ts": { "ids": ["roadworks_akd", "bkg_gvisys", "autobahn"], "why": "a Land's federal figures: sweep, municipality register and one publisher without a time of day, until the API states scope and plannedOnly" },
+  "src/features/state/rules.ts": { "ids": ["roadworks_akd", "bkg_gvisys", "autobahn"], "why": "a Land's federal figures: sweep, municipality register and one publisher without a time of day, until the API states scope and plannedOnly" },
   "src/blocks/station-index.ts": { "ids": ["osm"], "why": "the map licence's offer of the derived database stands beside the names taken from it" },
   "src/features/station/around.ts": { "ids": ["osm"], "why": "the places around a station are OpenStreetMap's: read or not says whether the card stands" },
   "src/features/station/connections.ts": { "ids": ["bast_lcl"], "why": "the junctions' location codes, credited when the card lists one" },

@@ -36,8 +36,10 @@ import { HOME_REFRESH_S } from "../lib/auto-reload.js";
 import { isFilteredView, topicsOf, topicsQuery } from "../lib/topic-filter.js";
 import { chargingFilterForTopics, hasChargingFilter } from "../lib/charging-filter.js";
 import { blockHeaderPlace } from "../lib/header-place.js";
-import { deskHeatScript, deskScript, homeDesk } from "../lib/desk.js";
-import { liveMapLoaderScript } from "../lib/live-map.js";
+import { deskHeatScript } from "../features/desk/heat.js";
+import { homeDesk } from "../features/desk/pages.js";
+import { deskScript } from "../features/desk/script.js";
+import { liveMapLoaderScript } from "../features/live-map/home.js";
 
 interface Props {
   lang: Lang;

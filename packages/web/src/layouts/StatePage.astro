@@ -2,8 +2,8 @@
 /**
  * A Land page (#1074): `/<lang>/state/bayern` — the motorways now (counts, the longest jams, the motorways with
  * reports), the facts (area, capital, neighbours), the largest towns, each a link, and a plain link to the fuel page:
- * written from viafrei-api (`blocks/state-page.ts`). The title, description and the Land's name are the rendered
- * page's (`lib/state-page.ts` `stateHeadOf`). Unmeasured, like a station page. `no-store`: the page carries a per-request CSP
+ * written from viafrei-api (`features/state/`). The title and description are
+ * `stateHead`'s. Unmeasured, like a station page. `no-store`: the page carries a per-request CSP
  * nonce. #1182: the H1 and the fragment's first block through `PageHead` (#1173 order). The language switcher points at the SAME Land in every language (the slug is the same in all). The JSON-LD
  * (`stateJsonLd`) is built from the name and the table, never from a card: no fuel data, no figure (MF1).
  */
@@ -17,9 +17,8 @@ import { STATES, statePath } from "../site/states.js";
 import { fitDescription, fitTitle } from "../site/meta.js";
 import { stateHead } from "../blocks/heads.js";
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
-import { stateCodeOf } from "../blocks/state-page.js";
+import { landName } from "../features/state/land.js";
 import { stateCrumbs, stateJsonLd } from "../site/structured-data.js";
-import type { StateHead } from "../lib/state-page.js";
 import { liftPlaceFirst } from "../lib/place-head.js";
 import statePageCss from "../styles/state-page.css?raw";
 import { streamedBlock } from "../lib/streamed-block.js";
@@ -29,23 +28,22 @@ import StateCards from "../components/StateCards.astro";
 interface Props {
   lang: Lang;
   slug: string;
-  /** The head from the page's own read (`resolveStatePageStreamed`): title, description, name; no fragment. */
-  head: StateHead;
-  /** The whole page once its card reads answered: its fragment, written after the head and the H1 have left. */
-  page: Promise<StateHead>;
+  /** The Land's official code. */
+  code: string;
+  /** The page once its card reads answered (`resolveStatePage`), written after the head and the H1 have left. */
+  html: Promise<string>;
 }
-const { lang, slug, head, page } = Astro.props;
-const row = STATES.find((s) => s.slug === slug);
-const name = head.name ?? (lang === "en" ? (row?.nameEn ?? slug) : slug);
+const { lang, slug, code, html } = Astro.props;
+const name = landName(lang, code);
+const iso = STATES.find((s) => s.slug === slug)?.iso ?? "";
 const path = statePath(lang, slug);
-// the search head is the fragment's (`stateHead`), the same built here when the head's read did not answer
-const own = stateHead(lang, stateCodeOf(slug) ?? "", name);
-const meta = { title: fitTitle(head.title ?? own.title), description: fitDescription(head.description ?? own.description) };
+const head = stateHead(lang, code, name);
+const meta = { title: fitTitle(head.title), description: fitDescription(head.description) };
 // the H1 is the page's own line ("Bayern: Autobahnen jetzt, Städte und Fakten"), not the search title
 const h1 = fill(BLOCKS_COPY[lang].state.title, { land: name });
 // #1182: the first block (lamp, top items, jump links) stands under the H1, like every page type of #1173 — lifted off
 // the fragment once the card reads answered; a render that fails is logged once and is the cards' error line
-const cards = streamedBlock("state_cards", () => page.then((p) => liftPlaceFirst(p.html)));
+const cards = streamedBlock("state_cards", () => html.then(liftPlaceFirst));
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, statePath(l, slug)])) as Record<Lang, `/${string}`>;
 Astro.response.headers.set("Cache-Control", "no-store");
 // #1183 part 5: the live map cropped to the Land (`StateCards`), declared like every inline script before the first byte
@@ -54,7 +52,7 @@ Astro.locals.hasScript = true;
 const pageCss = statePageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
-<Base lang={lang} page="states" dynamic={{ ...meta, path, alternates, jsonLd: stateJsonLd(lang, name, row?.iso ?? "", meta.title, meta.description, path) }} firstScreen="state">
+<Base lang={lang} page="states" dynamic={{ ...meta, path, alternates, jsonLd: stateJsonLd(lang, name, iso, meta.title, meta.description, path) }} firstScreen="state">
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={stateCrumbs(lang, name, path)} namesFrom={2} />
   <PageHead h1={h1}><LateFirst from={cards} /></PageHead>

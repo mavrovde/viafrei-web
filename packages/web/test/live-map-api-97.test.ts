@@ -8,36 +8,34 @@
  * say which road is in which frame.
  */
 import { alteredLineOf } from "../src/site/summary-credit.js";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { all, first } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { RAIL_INFRAGO } from "../src/generated/rail-infrago.js";
 import { VG2500, VG2500_CREDIT_DE } from "../src/generated/vg2500.js";
 import { VG2500_KREISE } from "../src/generated/vg2500-kreise.js";
-import {
-  LAYER_KEYS,
-  RAIL_INFRAGO_CREDIT_DE,
-  STATE_LIVE_MAP_ID,
-  drawnAs,
-  hoursOf,
-  kreiseLayerSvg,
-  kreiseOnMap,
-  liveMapHtml,
-  overlayPayload,
-  pathsOf,
-  railLayerSvg,
-  readLiveMapWithin,
-  readOverlay,
-  roadsOnMap,
-  simplify,
-  type LiveMapReads,
-} from "../src/blocks/live-map.js";
+import { RAIL_INFRAGO_CREDIT_DE } from "../src/features/live-map/credits.js";
+import { liveMapHtml, type LiveMapReads } from "../src/features/live-map/figure.js";
+import { kreiseLayerSvg, railLayerSvg } from "../src/features/live-map/geometry.js";
+import { drawnAs, LAYER_KEYS } from "../src/features/live-map/layers.js";
+import { pathsOf } from "../src/features/live-map/lines.js";
+import { kreiseOnMap, overlayPayload } from "../src/features/live-map/overlay.js";
+import { readLiveMapWithin, readOverlay } from "../src/features/live-map/read.js";
+import { hoursOf, roadsOnMap } from "../src/features/live-map/roads.js";
+import { STATE_LIVE_MAP_ID } from "../src/features/live-map/rules.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { liveMapFigureFromApi, mapLayerFromApi, motorwayOverlayFromApi, saLayerOf } from "../src/lib/live-map-api.js";
-import { hasLiveMap, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "../src/lib/live-map.js";
+import { liveMapFigureFromApi, mapLayerFromApi, motorwayOverlayFromApi } from "../src/features/live-map/answers.js";
+import { saLayerOf } from "../src/features/live-map/delays.js";
+import { hasLiveMap } from "../src/features/live-map/figure.js";
+import { isCreditBlock, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "../src/features/live-map/guards.js";
+import { simplifyPts } from "../src/features/map/geometry.js";
 import { metaOf } from "../src/home/germany-now.js";
-import { resolveStatePageFromApi } from "../src/lib/state-page.js";
-import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { setLogSink } from "../src/lib/log.js";
+import { creditsOf } from "../src/shared/credit-lines.js";
+import { type Lang, LIVE_LANGS } from "../src/site/pages.js";
+import { holdSourceRows, sourceRowsOf } from "../src/site/source-list.js";
+import { API_BASE, createApiMock, exampleOf, problem, RECORDED, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { statePageOf } from "./state-page-of.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string; attribution: Record<string, unknown>[] } };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
@@ -108,8 +106,8 @@ describe("the live map's lines from the API (viafrei-web#97)", () => {
   });
 
   it("simplifies by Douglas–Peucker: a point within the tolerance goes, one beyond it stays", () => {
-    expect(simplify([{ x: 0, y: 0 }, { x: 5, y: 1 }, { x: 10, y: 0 }], 2)).toHaveLength(2);
-    expect(simplify([{ x: 0, y: 0 }, { x: 5, y: 3 }, { x: 10, y: 0 }], 2)).toHaveLength(3);
+    expect(simplifyPts([{ x: 0, y: 0 }, { x: 5, y: 1 }, { x: 10, y: 0 }], 2)).toHaveLength(2);
+    expect(simplifyPts([{ x: 0, y: 0 }, { x: 5, y: 3 }, { x: 10, y: 0 }], 2)).toHaveLength(3);
   });
 });
 
@@ -343,9 +341,9 @@ describe("the Land page's map (viafrei-web#97)", () => {
   };
   const page = async (respond: Readonly<Record<string, (url: URL) => MockReply>>): Promise<string> => {
     const { api } = mockApi({ getStateFacts: facts, ...respond });
-    const a = await resolveStatePageFromApi("de", "nordrhein-westfalen", { cache: api.cache });
+    const a = await statePageOf("de", "nordrhein-westfalen", { cache: api.cache });
     if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
-    return a.head.html;
+    return a.html;
   };
 
   it("an answered overview gives the live map cropped to the Land", async () => {
@@ -369,5 +367,53 @@ describe("the Land page's map (viafrei-web#97)", () => {
     const t0 = Date.now();
     expect(await readLiveMapWithin(never, "de", 30)).toBeNull();
     expect(Date.now() - t0).toBeLessThan(500);
+  });
+});
+
+describe("the check of what is sent lets every answer of today pass", () => {
+  /** The sources as recorded, so a credit line carries the link to its entry too. */
+  const sources = snapshotOf<{ data: readonly Record<string, unknown>[]; meta: Record<string, unknown> }>("listSources");
+  if (sources === undefined) throw new Error("no recorded listSources");
+  beforeAll(() => { holdSourceRows(sourceRowsOf(sources)); });
+
+  it.each([...LIVE_LANGS])("%s: each of the map's answers", async (lang: Lang) => {
+    const { api } = mockApi({ getMapWeatherDistricts: () => ok(exampleOf("getMapWeatherDistricts")), getMapRailDelays: () => ok(exampleOf("getMapRailDelays")) });
+    const asked = [
+      await liveMapFigureFromApi(get(`/fragment/live-map?lang=${lang}`), api),
+      await motorwayOverlayFromApi(get(`/fragment/motorway-overlay?lang=${lang}`), api),
+      await motorwayOverlayFromApi(get(`/fragment/motorway-overlay?lang=${lang}&h=1`), api),
+      ...(await Promise.all(["rail", "kreise", "sa"].map((l) => mapLayerFromApi(get(`/fragment/map-layer?l=${l}&lang=${lang}`), api)))),
+    ];
+    expect(asked.map((r) => r.status)).toEqual([200, 200, 200, 200, 200, 200]);
+    expect(await asked[1]?.text()).toContain("credit__entry");
+  });
+
+  it("the credits of every recorded answer and of every source, with their notes, in every language", () => {
+    const answers = Object.keys(RECORDED.requests).flatMap((id) => {
+      const recorded = snapshotOf<{ meta?: unknown }>(id)?.meta;
+      return recorded === undefined ? [] : (metaOf(recorded as Record<string, unknown>) ?? []);
+    });
+    const [base] = answers;
+    if (base === undefined) throw new Error("no recorded answer");
+    const listed = metaOf({ ...sources.meta, attribution: sources.data.map((r) => ({ domain: "roads", ...r, text: r["attribution"] })) });
+    expect([answers.length, listed?.attribution.length ?? 0].map((n) => n > 25)).toEqual([true, true]);
+    for (const lang of LIVE_LANGS) for (const meta of [...answers, ...(listed === null ? [] : [listed])]) {
+      const html = creditsOf({ lang, meta });
+      expect(isCreditBlock(html), `${lang} ${html.slice(0, 400)}`).toBe(true);
+    }
+  });
+
+  it("one that does not pass is not sent, and the log names its layer", async () => {
+    const lines: string[] = [];
+    const restore = setLogSink((l) => lines.push(l));
+    try {
+      const bad = exampleOf<Env>("getMapRailDelays");
+      const { api } = mockApi({ getMapRailDelays: () => ok({ ...bad, data: { ...(bad.data as object), licence: "none" } }) });
+      expect((await mapLayerFromApi(get("/fragment/map-layer?l=sa&lang=de"), api)).status).toBe(502);
+    } finally {
+      restore();
+    }
+    const said = lines.map((l) => JSON.parse(l) as Record<string, unknown>).filter((l) => l["kind"] === "live_map_refused");
+    expect(said.map((l) => [l["level"], l["key"], l["status"]])).toEqual([[50, "sa", 502]]);
   });
 });

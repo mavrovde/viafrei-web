@@ -1,5 +1,5 @@
 /**
- * #1183: the live map's shell half (`src/lib/live-map.ts`) — no browser (the browser half is `e2e/live-map-1183.e2e.ts`).
+ * #1183: the live map's shell half (`src/features/live-map`) — no browser (the browser half is `e2e/live-map-1183.e2e.ts`).
  *
  *  - the overlay route passes the digest's answer on only in its shape, with its ETag; a 304, a frame still being read
  *    (503 + Retry-After) and a refusal are passed on as such; a position or any other parameter is refused (LM23);
@@ -11,7 +11,11 @@ import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { HOME_LIVE_MAP_SLOT, LAYER_KEYS, LIVE_MAP_JS, LIVE_MAP_SCRIPT_ROUTE, hasLiveMap, isOverlay, liveMapScript, liveMapScriptFile, liveMapScriptVersion } from "../src/lib/live-map.js";
+import { hasLiveMap } from "../src/features/live-map/figure.js";
+import { isOverlay } from "../src/features/live-map/guards.js";
+import { LAYER_KEYS } from "../src/features/live-map/layers.js";
+import { HOME_LIVE_MAP_SLOT, LIVE_MAP_SCRIPT_ROUTE } from "../src/features/live-map/rules.js";
+import { LIVE_MAP_JS, liveMapScript, liveMapScriptFile, liveMapScriptVersion } from "../src/features/live-map/script.js";
 
 const CREDITS: Record<string, string> = Object.fromEntries(LAYER_KEYS.map((k) => [k, `<p class="credit">BKG ${k}</p>`]));
 const PAYLOAD = JSON.stringify({ at: null, roads: [["A1", "closure", 1, "A1 · 1 Sperrung"], ["A7", "", 0, "A7"]], kreise: [["05315", 2, "Köln · Markante Wetterwarnung"]], credits: CREDITS, hours: [[0, "00:00"]] });

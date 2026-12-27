@@ -14,7 +14,7 @@ import { weatherCard as motorwayWeather } from "../src/features/motorway/weather
 import { renderPlaceCards } from "../src/features/place/set.js";
 import { placeAmpelReason } from "../src/blocks/place-cards.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
-import { weatherCard as stateWeather } from "../src/blocks/state-page.js";
+import { weatherCard as stateWeather } from "../src/features/state/warnings.js";
 import { weatherAsk } from "../src/lib/place-asks.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { snapshotOf } from "./api-mock.js";

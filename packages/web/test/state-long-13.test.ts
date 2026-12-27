@@ -6,7 +6,9 @@ import { describe, expect, it } from "vitest";
 import { first, text, type El } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import { longBlock, longClosures, STATE_LIMITS } from "../src/blocks/state-page.js";
+import { STATE_LIMITS } from "../src/features/state/rules.js";
+import { longClosures } from "../src/features/state/situations.js";
+import { longBlock } from "../src/features/state/traffic.js";
 import { snapshotOf } from "./api-mock.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };

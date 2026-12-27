@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import type { BlockRead } from "../src/blocks/common.js";
 import { warnedPath } from "../src/features/motorway/map-geometry.js";
-import { frameOf } from "../src/blocks/state-map.js";
+import { frameOf } from "../src/features/map/projection.js";
 
 const NOW = "2026-12-01T18:00:00Z";
 const read = (data: unknown): BlockRead => ({ data, meta: { generatedAt: NOW, asOf: NOW } as BlockRead["meta"], heldMs: 0, stale: false });

@@ -15,7 +15,10 @@
  * FIXTURE: SYNTHETIC catalogue, junction, place and point-of-interest rows in the recorded answers' frames.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { apiSiteSearch, createSearchApiCache, SEARCH_RESULTS_DEADLINE_MS, type ApiSearchAsk } from "../src/blocks/site-search.js";
+import { searchApi } from "../src/features/search/api-search.js";
+import type { SearchAsk } from "../src/features/search/kinds.js";
+import { SEARCH_RESULTS_DEADLINE_MS } from "../src/features/search/limits.js";
+import { createSearchApiCache } from "../src/features/search/store.js";
 import type { Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -27,7 +30,7 @@ const snap = (id: string): Body => {
 };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
 const NOW = new Date(snap("listMotorways").meta.generatedAt);
-const PAGE: ApiSearchAsk = { full: true, kind: null, page: 1 };
+const PAGE: SearchAsk = { mode: "page", kind: null, page: 1 };
 
 type World = {
   /** Stations named after the town (each its own page), beside 3 000 others the query does not name. */
@@ -82,7 +85,7 @@ const groupsOf = async (lang: Lang, q: string, respond: Readonly<Record<string, 
   const m = createApiMock({ fields: ["PlaceItem.slug", "Poi.id"], respond });
   mocks.push(m);
   const cache = createSearchApiCache(API_BASE, { fetchImpl: m.fetch, env: {}, now: () => NOW.getTime() });
-  const a = await apiSiteSearch(lang, q, PAGE, { cache, deadlineMs: SEARCH_RESULTS_DEADLINE_MS });
+  const a = await searchApi(lang, q, PAGE, { cache, deadlineMs: SEARCH_RESULTS_DEADLINE_MS });
   return { partial: a?.partial ?? null, groups: Object.fromEntries((a?.groups ?? []).map((g) => [g.kind, g.total])) };
 };
 

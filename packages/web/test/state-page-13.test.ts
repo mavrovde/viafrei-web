@@ -14,11 +14,25 @@ import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { createApiCache, type ApiLane, type ApiLimiter } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { citiesCard, factsCard, lampOf, longestJams, mapRoads, railCard, renderStatePage, STATE_LIMITS, stateFirstHtml, stationsBlock, trafficCard, weekBlock, type StateReads } from "../src/blocks/state-page.js";
+import { stateHead } from "../src/blocks/heads.js";
+import { lampOf } from "../src/features/state/counts.js";
+import { citiesCard, factsCard } from "../src/features/state/facts.js";
+import { stateFirstHtml } from "../src/features/state/first.js";
+import { mapRoads } from "../src/features/state/map.js";
+import { renderStatePage } from "../src/features/state/page.js";
+import { railCard } from "../src/features/state/rail.js";
+import type { StateReads } from "../src/features/state/read.js";
+import { STATE_LIMITS } from "../src/features/state/rules.js";
+import { longestJams } from "../src/features/state/situations.js";
+import { stationsBlock } from "../src/features/state/stations.js";
+import { landName, stateCodeOf } from "../src/features/state/land.js";
+import { trafficCard } from "../src/features/state/traffic.js";
+import { weekBlock } from "../src/features/state/week.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
-import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
+import { resolveStateIndex } from "../src/features/state/resolve.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
+import { statePageOf } from "./state-page-of.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -70,9 +84,9 @@ const apiOf = (respond: Respond = {}, fields: readonly string[] = FIELDS) => {
 };
 const page = async (lang: Lang, respond: Respond = {}, fields?: readonly string[]) => {
   const { m, api } = apiOf(respond, fields);
-  const a = await resolveStatePageFromApi(lang, NRW, api);
+  const a = await statePageOf(lang, NRW, api);
   if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
-  return { m, a, html: a.head.html };
+  return { m, a, html: a.html };
 };
 const one = (html: string | ReturnType<typeof first>, sel: string) => {
   const e = first(html ?? "", sel);
@@ -102,45 +116,19 @@ const reads = (o: Partial<StateReads> = {}): StateReads => ({
   ...o,
 });
 const render = (lang: Lang, o: Partial<StateReads> = {}): string => {
-  const r = renderStatePage(lang, NRW, reads(o), NOW);
-  if (r === null) throw new Error("no page");
-  return r;
+  return renderStatePage(lang, "05", reads(o), NOW);
 };
 const first3 = (html: string) => liftPlaceFirst(html).first ?? "";
 
 describe("the Land page from the API", () => {
-  it("the head is stable (owner 2026-12-22 09:58): nothing reported, a jam only and failed reads give the identical title and description", async () => {
-    /** The recorded roads answer with its situations kept by `keep`, the counts emptied with them when none is kept. */
-    const roads = (keep: (s: Record<string, unknown>) => boolean) => (u: URL): MockReply => {
-      const r = roadsFor(FIELDS)(u) as { status: number; body: { data: Record<string, unknown> } };
-      const data = r.body.data;
-      const situations = (Array.isArray(data["situations"]) ? data["situations"] : []) as Record<string, unknown>[];
-      const kept = situations.filter(keep);
-      return { ...r, body: { ...r.body, data: { ...data, situations: kept, ...(kept.length === 0 ? { counts: [] } : {}) } } };
-    };
-    const fail = () => problem(503, "unavailable");
-    const states: Readonly<Record<string, Respond>> = {
-      recorded: {},
-      nothing: { listStateRoadConditions: roads(() => false) },
-      jam: { listStateRoadConditions: roads((x) => x["kind"] === "jam") },
-      failed: { getNationalSummary: fail, listStateServiceAlerts: fail, listStateWeatherWarnings: fail, getStateFacts: fail, getStateTimeline: fail, listStateRoadConditions: (u) => (u.searchParams.get("kinds") === "jam" ? fail() : roadsFor(FIELDS)(u)) },
-    };
-    for (const lang of ["de", "en"] as const) {
-      const heads = await Promise.all(Object.entries(states).map(async ([k, respond]) => [k, (({ title, description }) => ({ title, description }))((await page(lang, respond)).a.head)] as const));
-      for (const [k, h] of heads) expect(h, `${lang} ${k}`).toEqual(heads[0]?.[1]);
-    }
-  });
-
   it("writes the head and the first block in the main app's contract, from the Land's motorways", async () => {
     const { a, m, html } = await page("de");
     expect(a.slug).toBe(NRW);
-    expect(a.path).toBe("/de/state/nordrhein-westfalen");
+    expect(a.code).toBe("05");
     // the search head (seo-heads-spec 2026-12-22): the Land, its capital and largest towns; the H1 stays the page's line
-    expect(a.head).toMatchObject({
-      name: "Nordrhein-Westfalen",
+    expect(stateHead("de", a.code, landName("de", a.code))).toEqual({
       title: "Verkehr Nordrhein-Westfalen aktuell: Stau, Sperrungen",
       description: "Verkehrslage Nordrhein-Westfalen mit Düsseldorf: Stau, Sperrungen und Baustellen auf den Autobahnen, Unwetterwarnungen, Störungen bei Bus und Bahn.",
-      lastmod: "2026-12-01",
     });
     const f = first3(html);
     // the proposed roads' sum (SYNTHETIC: the live page's totals), the recorded lamp and Stand
@@ -249,14 +237,14 @@ describe("the Land page from the API", () => {
   it("answers 404 for no Land, 301 for another spelling, both without a read, and 503 when the motorways read fails", async () => {
     for (const [raw, kind, to] of [["nowhere", "missing", undefined], ["", "missing", undefined], ["NRW", "missing", undefined], ["nw", "redirect", "/de/state/nordrhein-westfalen"], ["Bayern", "redirect", "/de/state/bayern"], ["thuringen", "redirect", "/de/state/thueringen"]] as const) {
       const { m, api } = apiOf();
-      const a = await resolveStatePageFromApi("de", raw, api);
+      const a = await statePageOf("de", raw, api);
       expect(a.kind, raw).toBe(kind);
       if (to !== undefined) expect(a, raw).toMatchObject({ to });
       expect(m.calls, raw).toEqual([]);
     }
     for (const reply of [problem(500, "internal"), problem(503, "unavailable"), ok({ data: null })]) {
       const { api } = apiOf({ listStateRoadConditions: (u) => (u.searchParams.get("kinds") === "jam" ? ok(jamsOf()) : reply) });
-      expect((await resolveStatePageFromApi("de", NRW, api)).kind).toBe("unavailable");
+      expect((await statePageOf("de", NRW, api)).kind).toBe("unavailable");
     }
   });
 
@@ -369,7 +357,7 @@ describe("the Land page from the API", () => {
     const top = first3(render("de", { roads: blockOf(quiet), jams: null, weather: blockOf(w) }));
     expect(all(top, ".topitems__row--info").map((r) => text(one(r, ".topitems__where")))).toEqual(["Stufe 3, 2 Warngebiete", "Stufe 2, 12 Warngebiete"]);
     expect(all(card(html, "weather"), ".statepage__warn").map((x) => x.attrs["class"])).toEqual(["statepage__warn statepage__warn--3", "statepage__warn statepage__warn--2", "statepage__warn statepage__warn--1"]);
-    const hh = renderStatePage("de", "hamburg", reads({ facts: blockOf({ ...exampleOf<Env>("getStateFacts"), data: { state: "02", areaKm2: 755.09, capitals: [{ name: "Hamburg", slug: "hamburg" }], neighbours: ["01", "03"], cities: [] } }) }), NOW) ?? "";
+    const hh = renderStatePage("de", "02", reads({ facts: blockOf({ ...exampleOf<Env>("getStateFacts"), data: { state: "02", areaKm2: 755.09, capitals: [{ name: "Hamburg", slug: "hamburg" }], neighbours: ["01", "03"], cities: [] } }) }), NOW);
     expect(all(card(hh, "facts"), "li").map(text)).toEqual(["Fläche: 755,09 km²", "Stadtstaat: Hamburg", "Nachbarländer: Schleswig-Holstein, Niedersachsen"]);
     expect(first(hh, "#state-cities")).toBeNull();
   });
@@ -378,7 +366,7 @@ describe("the Land page from the API", () => {
     const { html } = await page(lang);
     expect(html).not.toMatch(FUEL);
     const { api } = apiOf();
-    const idx = await resolveStateIndexFromApi(lang, api);
+    const idx = await resolveStateIndex(lang, api);
     expect(idx.kind === "page" ? idx.html : "").not.toMatch(FUEL);
   });
 
@@ -395,7 +383,7 @@ describe("the Land page from the API", () => {
     };
     const m = createApiMock({ fields: FIELDS, respond: { listStateRoadConditions: roadsFor(FIELDS), getStateFacts: factsFor } });
     mocks.push(m);
-    const a = await resolveStatePageFromApi("de", NRW, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, limiter }), now: () => NOW });
+    const a = await statePageOf("de", NRW, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, limiter }), now: () => NOW });
     expect(a.kind).toBe("page");
     // the page's own read is asked first and synchronously, so the limiter's first acquire is its
     expect(Object.fromEntries(m.calls[0]!.url.searchParams)).not.toHaveProperty("kinds");
@@ -408,16 +396,16 @@ describe("the Land page from the API", () => {
   it("answers from the API", () => {
     const p = readFileSync(new URL("../src/pages/[lang]/state/[slug].astro", import.meta.url), "utf8");
     expect(p).toMatch(/const \{ timeoutMs \} = withinBudget\(\{ timeoutMs: env\.tileTimeoutMs \}, Astro\.locals\.budgetEndsAt\);/u);
-    expect(p).toMatch(/const a = await resolveStatePageStreamed\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs \}\);/u);
+    expect(p).toMatch(/const a = await resolveStatePage\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs \}\);/u);
     const i = readFileSync(new URL("../src/pages/[lang]/states.astro", import.meta.url), "utf8");
-    expect(i).toMatch(/const a = await resolveStateIndexFromApi\(lang, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\);/u);
+    expect(i).toMatch(/const a = await resolveStateIndex\(lang, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\);/u);
   });
 });
 
 describe("the index of the sixteen from the API", () => {
   it("reads each Land's motorways once and writes each row with its lamp in words and its counts", async () => {
     const { api, m } = apiOf();
-    const a = await resolveStateIndexFromApi("de", api);
+    const a = await resolveStateIndex("de", api);
     if (a.kind !== "page") throw new Error(a.kind);
     expect(m.calls.map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`)).toEqual(Array.from({ length: 16 }, (_, i) => `/v1/states/${String(i + 1).padStart(2, "0")}/road-conditions?road_class=motorway&limit=1&lang=de`));
     const rows = all(a.html, ".stateindex__row");
@@ -436,7 +424,7 @@ describe("the index of the sixteen from the API", () => {
 
   it("#1182 AC 5: the map of the sixteen is sixteen links at their Länder, each named with its lamp in words", async () => {
     for (const lang of LANGS) {
-      const a = await resolveStateIndexFromApi(lang, apiOf().api);
+      const a = await resolveStateIndex(lang, apiOf().api);
       if (a.kind !== "page") throw new Error(a.kind);
       const fig = one(a.html, "figure.stmap--index");
       expect(one(fig, "svg").attrs["aria-label"], lang).toBe(BLOCKS_COPY[lang].state.indexMap);
@@ -455,14 +443,14 @@ describe("the index of the sixteen from the API", () => {
 
   it("writes a Land that does not answer as unknown, today's API without counts, and 503 when none answers", async () => {
     const { api } = apiOf({ listStateRoadConditions: (u) => (u.pathname.startsWith("/v1/states/09/") ? problem(503, "unavailable") : roadsFor(FIELDS)(u)) });
-    const a = await resolveStateIndexFromApi("de", api);
+    const a = await resolveStateIndex("de", api);
     if (a.kind !== "page") throw new Error(a.kind);
     const by = at(all(a.html, ".stateindex__row"), 8);
     expect(by.attrs["class"]).toBe("stateindex__row stateindex__row--unknown");
     expect(text(by)).toBe(`Bayern · ${PAGE_HEAD_COPY.de.lamp.unknown}`);
-    const today = await resolveStateIndexFromApi("de", apiOf({}, []).api);
+    const today = await resolveStateIndex("de", apiOf({}, []).api);
     expect(all(today.kind === "page" ? today.html : "", ".stateindex__counts")).toEqual([]);
-    const none = await resolveStateIndexFromApi("de", apiOf({ listStateRoadConditions: () => problem(500, "internal") }).api);
+    const none = await resolveStateIndex("de", apiOf({ listStateRoadConditions: () => problem(500, "internal") }).api);
     expect(none.kind).toBe("unavailable");
   });
 });
@@ -486,7 +474,7 @@ describe("the Land pages' words", () => {
     for (const lang of ["de", "en"] as const) {
       const { html } = await page(lang);
       lines.push(`${lang}\tpage\t${html.replace(/\n/gu, "\\n")}`);
-      const idx = await resolveStateIndexFromApi(lang, apiOf().api);
+      const idx = await resolveStateIndex(lang, apiOf().api);
       lines.push(`${lang}\tindex\t${(idx.kind === "page" ? idx.html : idx.kind).replace(/\n/gu, "\\n")}`);
     }
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("./__golden__/state-page-13.tsv");
@@ -603,7 +591,7 @@ describe("the Land's roadworks of the week and its most affected stations (the m
 describe("the Land page's readers of malformed rows (SYNTHETIC rows)", () => {
   it("the API's lamp: yellow is amber, anything unknown is unknown; a slug that is no Land is no page", () => {
     expect(["red", "amber", "green", "yellow", "blue", null].map(lampOf)).toEqual(["red", "amber", "green", "amber", "unknown", "unknown"]);
-    expect(renderStatePage("de", "atlantis", reads(), NOW)).toBeNull();
+    expect(stateCodeOf("atlantis")).toBeNull();
   });
 
   it("a situation without a road or a kind, a warning without a level, a punctuality row without its trips, a town without a name: each left out", () => {

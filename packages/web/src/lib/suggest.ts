@@ -20,9 +20,12 @@
  */
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import type { Lang } from "../site/pages.js";
-import { renderResults, siteSearch, SITE_SEARCH_ROUTE } from "./site-search.js";
-import type { ApiSearchOptions } from "../blocks/site-search.js";
+import { renderResults } from "../features/search/print.js";
+import { siteSearch } from "../features/search/search.js";
+import type { SearchApi } from "../features/search/store.js";
 
+/** The public route the site search's box asks (POST, JSON `{ q, lang }`). */
+const SITE_SEARCH_ROUTE = "/fragment/search";
 /** The public route the station search asks (POST, JSON `{ q, lang }`). */
 const STATION_SUGGEST_ROUTE = "/fragment/station-suggest";
 /** What the digest's answer begins with: the place search's list. */
@@ -142,7 +145,7 @@ export const carriesSuggest = (html: string): boolean => /<input class="sheet__i
  * The station search's suggestion list for what was typed (2–60 characters): the site search's station kind, read from
  * viafrei-api, in the place search's list; null (too short or long, or the API did not answer).
  */
-export async function fetchStationSuggest(q: string, lang: Lang, api: ApiSearchOptions): Promise<string | null> {
+export async function fetchStationSuggest(q: string, lang: Lang, api: SearchApi): Promise<string | null> {
   const t = q.trim();
   if (t.length < 2 || t.length > 60) return null;
   const r = await siteSearch(lang, t, { mode: "page", kind: "station", page: 1 }, api);
