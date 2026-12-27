@@ -2,6 +2,19 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.30.2](https://github.com/mavrovde/viafrei-web/compare/v0.30.1...v0.30.2) (2026-12-27)
+
+
+### Changed
+
+* **station:** the station and charging pages are features of small modules ([#350](https://github.com/mavrovde/viafrei-web/issues/350)) ([76716c1](https://github.com/mavrovde/viafrei-web/commit/76716c101747fee36779d4b71c4e6da2edebe9cd)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+* **web:** state pages, search, live map and desk are features; departure rows no longer jump ([#352](https://github.com/mavrovde/viafrei-web/issues/352)) ([1728d80](https://github.com/mavrovde/viafrei-web/commit/1728d8012e914277987b87f0b3749ecd4bb25dab)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+* **web:** the home tiles, the news and the example answers are small modules ([#353](https://github.com/mavrovde/viafrei-web/issues/353)) ([ac75c35](https://github.com/mavrovde/viafrei-web/commit/ac75c35d258201f2f784a9d8ca72aec4630b757a)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+* **web:** the legal pages are data and small modules ([#354](https://github.com/mavrovde/viafrei-web/issues/354)) ([7c12c81](https://github.com/mavrovde/viafrei-web/commit/7c12c81a8a392cf13bac4206abfec4abacee40ee)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+* **web:** the legal text is held by a test, the fuel board is small modules ([#355](https://github.com/mavrovde/viafrei-web/issues/355)) ([cd7a82a](https://github.com/mavrovde/viafrei-web/commit/cd7a82afe784dd392ec02714ff79cc684937eda8)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+* **web:** the place search and the refresh of the cards are small modules ([#357](https://github.com/mavrovde/viafrei-web/issues/357)) ([3d62125](https://github.com/mavrovde/viafrei-web/commit/3d62125bbb51baf89506de37c969e3132f9013f2)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+* **web:** the storage of API answers is small modules ([#356](https://github.com/mavrovde/viafrei-web/issues/356)) ([4cf1e9a](https://github.com/mavrovde/viafrei-web/commit/4cf1e9af3dfc7b73a30b4d28cb54cb8b17146932)), closes [#335](https://github.com/mavrovde/viafrei-web/issues/335)
+
 ## [0.30.1](https://github.com/mavrovde/viafrei-web/compare/v0.30.0...v0.30.1) (2026-12-26)
 
 
