@@ -42,7 +42,7 @@ import { slugify } from "../src/site/slug.js";
 import { SETTINGS } from "../src/lib/settings.js";
 import { AROUND_DEFAULT_KM, AROUND_MAX_KM, AROUND_MIN_KM } from "../src/lib/motorway-around.js";
 import { appReference } from "./app-reference.js";
-import { ISLAND_SOURCE } from "./island-source.js";
+import { ISLAND_SOURCE } from "./script-source.js";
 const { CELL_DEG: PLATFORM_CELL } = await appReference(import.meta.url, "digest:src/analysis/place.js");
 const { placePath: digestPlacePath } = await appReference(import.meta.url, "digest:src/cards/shared/paths.js");
 const { SPOT_MAX_ACC } = await appReference(import.meta.url, "digest:src/analysis/spot.js");

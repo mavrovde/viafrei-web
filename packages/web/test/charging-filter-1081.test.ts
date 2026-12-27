@@ -13,13 +13,15 @@ import { Script } from "node:vm";
 import { all, first } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { EVENTS } from "../src/analytics/events.js";
-import { REFRESH_JS, cardRefreshAsk } from "../src/lib/card-refresh.js";
-import { CHARGING_FILTER_KEYS, CHARGING_FILTER_PAIR_SOURCE, carriesChargingFilterForm, chargingFilterForTopics, chargingFilterForward, hasChargingFilter, keepChoicesInChargingForm } from "../src/lib/charging-filter.js";
+import { REFRESH_SOURCE } from "./script-source.js";
+import { CHARGING_PAIR } from "../src/lib/charging-pair.js";
+import { cardRefreshAsk } from "../src/lib/card-refresh.js";
+import { CHARGING_FILTER_KEYS, carriesChargingFilterForm, chargingFilterForTopics, chargingFilterForward, hasChargingFilter, keepChoicesInChargingForm } from "../src/lib/charging-filter.js";
 import { motorwayViewQuery, carriesMotorwayForm } from "../src/lib/motorway.js";
 import { stationLiveChoice } from "../src/features/station/choice.js";
 import { robotsTxt } from "../src/site/discovery.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { ISLAND_SOURCE } from "./island-source.js";
+import { ISLAND_SOURCE } from "./script-source.js";
 
 const q = (s: string): URLSearchParams => new URLSearchParams(s);
 const src = (...p: string[]): string => readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", ...p), "utf8");
@@ -32,10 +34,9 @@ describe("the keys the shell forwards (#1081 D3)", () => {
     expect(chargingFilterForward(q("ev_term=open247,card&ev_free=1"))).toBe("ev_free=1&ev_term=open247%2Ccard");
   });
 
-  it("#1081 phase 2: the browser scripts carry every key of the list — the refresh by construction, the island's literal held equal", () => {
-    expect(CHARGING_FILTER_PAIR_SOURCE).toBe("^ev_(?:op|kw|plug|free|term)=[A-Za-z0-9%,._-]{1,200}$");
-    expect(REFRESH_JS).toContain(`/${CHARGING_FILTER_PAIR_SOURCE}/.test(p)`);
-    expect(INLINE_SCRIPTS.island).toContain(`/${CHARGING_FILTER_PAIR_SOURCE}/`);
+  it("#1081 phase 2: the browser scripts carry every key of the list — one rule for both (`charging-pair.ts`)", () => {
+    expect(CHARGING_PAIR.source).toBe(`^ev_(?:${CHARGING_FILTER_KEYS.map((k) => k.replace("ev_", "")).join("|")})=[A-Za-z0-9%,._-]{1,200}$`);
+    for (const script of [INLINE_SCRIPTS.refresh, INLINE_SCRIPTS.island]) expect(script).toContain(String(CHARGING_PAIR));
   });
 
   it("drops markup, a value of 300 characters, other keys, and stops at 16 values a key", () => {
@@ -104,23 +105,22 @@ describe("a filtered page is a person's view (#1081 D2)", () => {
 
 describe("the re-fetch (#1081 D1, D10)", () => {
   it("compiles, re-fetches the card alone, follows the address, announces the count and keeps focus", () => {
-    expect(() => new Script(REFRESH_JS)).not.toThrow();
-    expect(REFRESH_JS).toContain('document.addEventListener("submit", evForm);');
-    expect(REFRESH_JS).toContain('document.addEventListener("change", evForm);');
-    expect(REFRESH_JS).toContain("history.replaceState(history.state");
-    expect(REFRESH_JS).toContain('a.querySelector(".evf__count, .evf__none")');
-    expect(REFRESH_JS).toContain("if (back) back.focus();");
-    expect(REFRESH_JS).toContain('(evCard(a) ? evq() : "")');
+    expect(() => new Script(INLINE_SCRIPTS.refresh)).not.toThrow();
+    const charging = src("lib", "card-refresh", "charging.ts");
+    expect(charging).toContain('document.addEventListener("submit", onForm);');
+    expect(charging).toContain('document.addEventListener("change", onForm);');
+    expect(charging).toContain("history.replaceState(history.state");
+    expect(charging).toContain('sayCount(a, ".evf__count, .evf__none");');
+    expect(charging).toContain("if (same) a.querySelector<HTMLElement>(same)?.focus();");
   });
 
   it("D10: EVENTS gained no filter event, and a filter's re-fetch tells nobody", () => {
     // the nine of #1081's day plus #992's two (the business CTA, the developer copy) — none of them a filter's
     expect(EVENTS).toHaveLength(11);
     expect(EVENTS.filter((e) => /filter/u.test(e))).toEqual([]);
-    expect(REFRESH_JS).toContain('refresh(a, "filter", function () {');
-    expect(REFRESH_JS).toContain('if (how === "filter") return;');
-    const filterPart = REFRESH_JS.slice(REFRESH_JS.indexOf("function applyEv"));
-    expect(filterPart).not.toMatch(/dispatchEvent|gtag|dataLayer/);
+    expect(REFRESH_SOURCE).toContain('return refresh(a, "filter", landed);');
+    expect(REFRESH_SOURCE).toContain('if (how === "filter" ||');
+    expect(src("lib", "card-refresh", "charging.ts") + src("lib", "card-refresh", "board.ts")).not.toMatch(/dispatchEvent|gtag|dataLayer/);
   });
 });
 

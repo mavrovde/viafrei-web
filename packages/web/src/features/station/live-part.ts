@@ -5,7 +5,7 @@ import type { Lang } from "../../site/pages.js";
 /**
  * 2.4.6: the block a page shows when its live part was not ready inside the deadline — its loading state. Without
  * script nothing more will come, so it says the error sentence; the page's script shows the loading sentence instead,
- * asks for the page again and puts the live part in its place (`REFRESH_JS`, `lib/card-refresh.ts`), and after the
+ * asks for the page again and puts the live part in its place (`lib/card-refresh/fill.ts`), and after the
  * last try says the error sentence again.
  */
 export function stationLiveLoading(lang: Lang): string {

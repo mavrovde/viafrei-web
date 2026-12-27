@@ -11,7 +11,7 @@ import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
-import { REFRESH_JS } from "../src/lib/card-refresh.js";
+import { REFRESH_SOURCE } from "./script-source.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 
 afterEach(() => {
@@ -200,8 +200,8 @@ describe("#938 E1: the scripts carry the steps without a new one", () => {
   });
 
   it("the card refresh counts a stop's steps as no page of the card, and waits while one is open (a person's reading)", () => {
-    expect(REFRESH_JS).toContain("details.pager[data-state=done]:not([data-deps])");
-    expect(REFRESH_JS).toContain("details.pager[data-deps][data-state=done]");
+    expect(REFRESH_SOURCE).toContain("details.pager[data-state=done]:not([data-deps])");
+    expect(REFRESH_SOURCE).toContain("details.pager[data-deps][data-state=done]");
     expect(JSON.stringify(INLINE_SCRIPTS)).toContain("data-deps");
   });
 });

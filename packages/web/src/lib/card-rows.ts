@@ -69,7 +69,7 @@ export const showAllText = (lang: Lang, n: number): string => esc(PAGE_HEAD_COPY
  * A credit line of a licence the ruling did not read never folds, not even with its row (FS8, as `foldWhole`): it stands
  * right after the fold.
  * `restId` names the later rows, on a card that is refreshed in place: the refresh knows an opened fold by it (`openFolds`,
- * `lib/card-refresh.ts`), else by its place among the card's folds. `phone`: a phone's own first page (0: the same).
+ * `lib/card-refresh/card.ts`), else by its place among the card's folds. `phone`: a phone's own first page (0: the same).
  */
 export function pagedRows(lang: Lang, rows: readonly string[], open: string, first: number = PAGE_ROWS, restId?: string, phone: number = PHONE_ROWS): string {
   const close = open.startsWith("<ol") ? "</ol>" : "</ul>";

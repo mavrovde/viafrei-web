@@ -35,7 +35,7 @@ import { STATION_NEAR_M } from "../src/features/station/rules.js";
 import { CHALLENGE_MAX_BODY_BYTES, challengePage, POW_BATCH } from "../src/overload/challenge.js";
 import { freshAgesScript } from "../src/lib/motorway-filter.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { ISLAND_SOURCE } from "./island-source.js";
+import { ISLAND_SOURCE } from "./script-source.js";
 
 const KEYS = Object.keys(SETTING_SPECS) as SettingKey[];
 /** A valid value other than the default, within the range and the cross-checks. */

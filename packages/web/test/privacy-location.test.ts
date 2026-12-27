@@ -14,7 +14,7 @@ import { appFacts, appSource } from "./app-source.js";
 import { judge } from "../src/location/island/fix.js";
 import { aged } from "../src/location/island/kept.js";
 import { rungOf } from "../src/location/island/state.js";
-import { ISLAND_SOURCE } from "./island-source.js";
+import { ISLAND_SOURCE } from "./script-source.js";
 import { PRIVACY } from "./privacy-notice.js";
 
 const REPO = new URL("../../../", import.meta.url);

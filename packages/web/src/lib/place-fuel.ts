@@ -121,7 +121,7 @@ export function placeFuelQuery(url: URL): { readonly slug: string; readonly lang
 /**
  * The events after which the script looks for fuel slots again: cards put in after the first HTML carry the same slot
  * and none of its prices (`/fragment/place` answers the frame, as the page does).
- *  - `vf:swapped`: a station page's cards in place of its loading block (2.4.6, `REFRESH_JS`);
+ *  - `vf:swapped`: a station page's cards in place of its loading block (2.4.6, `lib/card-refresh/fill.ts`);
  *  - `vf:filled`: the panel filler's cards in place of the placeholder of a render whose cards missed its deadline
  *    (`lib/fill.ts`). A place page under load is often answered so (prod 2026-12-18, Alsdorf): the script had run on
  *    the placeholder, found no slot and was never told of the cards, so the card kept its no-script sentence and no

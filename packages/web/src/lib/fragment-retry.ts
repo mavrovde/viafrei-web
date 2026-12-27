@@ -1,13 +1,13 @@
 /**
  * #1224: ONE rule for a part of a page the digest did not answer — the object pages' around block and a station page's
- * parts (2.4.6, `REFRESH_JS`), the location island's place cards and the page's filler (`lib/fill.ts`): the part keeps its
+ * parts (2.4.6, `lib/card-refresh/fill.ts`), the location island's place cards and the page's filler (`lib/fill.ts`): the part keeps its
  * loading state and is asked again after `RETRY_WAITS_MS`, and says its error sentence only once those waits are spent.
  *
  * Two halves, one home:
  *  - the shell's side: `didNotAnswer` — no status (a deadline, a refused connection) or a 5xx is a digest that did not
  *    answer, which a page shows as loading; any other status is an answer (a 404 is "no such thing", final);
  *  - the browser's side: `askAgain`, the one fetch-and-retry, serialised into each inline script that asks a part again
- *    (`scripts/inline-min.ts` ships it minified as the `retry` inline script; `REFRESH_JS` carries its source).
+ *    (`scripts/inline-min.ts` ships it minified as the `retry` inline script; the refresh script joins it in).
  */
 
 /** The waits before each new ask, ms: three more asks, the last about six seconds after the first. Measured at 2.4.6. */

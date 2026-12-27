@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { ampelSwapScript, liftAmpel, liftAroundAmpel } from "../src/lib/motorway-ampel.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
 import { appReference } from "./app-reference.js";
-import { ISLAND_SOURCE } from "./island-source.js";
+import { ISLAND_SOURCE } from "./script-source.js";
 const { renderAmpel, renderMotorwayPage } = await appReference(import.meta.url, "@viafrei/digest");
 
 const NOW = new Date("2026-10-21T08:00:00Z");

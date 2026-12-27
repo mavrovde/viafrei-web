@@ -60,6 +60,7 @@
   "packages/web/test/card-pack.test.ts": 0.1,
   "packages/web/test/card-pager-chips.test.ts": 0.1,
   "packages/web/test/card-refresh-939.test.ts": 0.3,
+  "packages/web/test/card-refresh-rules-335.test.ts": 0.2,
   "packages/web/test/card-refresh-ampel-1114.test.ts": 0.1,
   "packages/web/test/card-retry-gate.test.ts": 0.1,
   "packages/web/test/carry-assets-web36.test.ts": 0.3,

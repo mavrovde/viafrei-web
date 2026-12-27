@@ -5,7 +5,8 @@
  * of either. Each case names the mutant it was proved red against.
  */
 import { describe, expect, it } from "vitest";
-import { REFRESH_JS, cardRefreshAsk, cardRefreshRoute } from "../src/lib/card-refresh.js";
+import { REFRESH_SOURCE } from "./script-source.js";
+import { cardRefreshAsk, cardRefreshRoute } from "../src/lib/card-refresh.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
 
@@ -35,8 +36,8 @@ describe("#1114: the Ampel's refresh through the shell", () => {
   });
   // mutant M-R7: the script's selectors left at `article.pcard[data-card]` (the Ampel never planned nor clicked)
   it("the script plans, clicks and resumes every .pcard[data-card], not the articles alone", () => {
-    expect(REFRESH_JS.match(/querySelectorAll\("\.pcard\[data-card\]"\)/gu)).toHaveLength(2);
-    expect(REFRESH_JS).toContain('l.closest(".pcard[data-card]")');
-    expect(REFRESH_JS).not.toMatch(/querySelectorAll\("article\.pcard\[data-card\]"\)/u);
+    expect(REFRESH_SOURCE).toContain('document.querySelectorAll<HTMLElement>(".pcard[data-card]")');
+    expect(REFRESH_SOURCE.match(/of cards\(\)/gu)).toHaveLength(2);
+    expect(REFRESH_SOURCE).toContain('hit(e, ".pcard__refresh")?.closest<HTMLElement>(".pcard[data-card]")');
   });
 });

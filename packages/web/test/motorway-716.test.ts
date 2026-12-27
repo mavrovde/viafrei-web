@@ -14,7 +14,7 @@ import { cleanLocation, clickEvent, factsOf, LIVE_BLOCKS, pageView } from "../sr
 import { islandScript } from "../src/location/island.js";
 import type { IslandConfig } from "../src/location/island/config.js";
 import { islandLabels } from "../src/location/labels.js";
-import { ISLAND_SOURCE } from "./island-source.js";
+import { ISLAND_SOURCE } from "./script-source.js";
 import { MOTORWAY_FUEL_FRAGMENT_ON, MOTORWAY_FUEL_PATH, motorwayFuelScript } from "../src/lib/motorway-fuel.js";
 import { MOTORWAY_FORM_MARK, MOTORWAY_LAYERS, MOTORWAY_SEARCH_FORM_MARK, carriesMotorwayForm, motorwayIndexChoice, motorwayViewQuery } from "../src/lib/motorway.js";
 import { contentSecurityPolicy } from "../src/security/csp.js";

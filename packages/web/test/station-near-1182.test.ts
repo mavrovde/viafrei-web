@@ -31,7 +31,7 @@ import { t } from "../src/i18n/index.js";
 import { createApiCache } from "../src/api/cache.js";
 import type { ApiFetch } from "../src/api/client.js";
 import { API_BASE, createApiMock, problem } from "./api-mock.js";
-import { ISLAND_SOURCE } from "./island-source.js";
+import { ISLAND_SOURCE } from "./script-source.js";
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => readFileSync(new URL(rel, REPO), "utf8");

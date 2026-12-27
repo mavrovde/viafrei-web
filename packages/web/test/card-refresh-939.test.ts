@@ -8,7 +8,7 @@
  *  - `card_refresh` (card, manual|auto, changed|unchanged) is in the consented event list (C4).
  */
 import { describe, expect, it } from "vitest";
-import { CARD_REFRESH_HEADERS, REFRESH_JS, cardEtagOf, cardRefreshRoute, cardRefreshScript, carriesRefresh, validatorOf } from "../src/lib/card-refresh.js";
+import { CARD_REFRESH_HEADERS, cardEtagOf, cardRefreshRoute, cardRefreshScript, carriesRefresh, validatorOf } from "../src/lib/card-refresh.js";
 import { articleOf, placeRefreshSeconds, STATION_REFRESH_SECONDS, withRefreshHooks } from "../src/lib/card-hooks.js";
 import { slugCardsFromApi } from "../src/lib/place-api.js";
 import { createApiCache } from "../src/api/cache.js";
@@ -17,6 +17,7 @@ import { API_BASE, createApiMock, problem } from "./api-mock.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 import { cardRefreshEvent } from "../src/analytics/listener.js";
 import { SETTINGS } from "../src/lib/settings.js";
+import { REFRESH_SOURCE } from "./script-source.js";
 
 const NOW = new Date("2026-12-01T18:45:00Z");
 /** viafrei-api over the mock; another status answers every read with that problem. */
@@ -108,37 +109,25 @@ describe("#939: the refresh script", () => {
     const values = new Set([...Object.values(placeRefreshSeconds()), ...Object.values(STATION_REFRESH_SECONDS)].filter((x): x is number => x !== null));
     expect(values.size).toBeGreaterThan(0);
     for (const v of values) {
-      expect(REFRESH_JS, String(v)).not.toMatch(new RegExp(`\\b${String(v)}\\b`));
+      expect(REFRESH_SOURCE, String(v)).not.toMatch(new RegExp(`\\b${String(v)}\\b`));
       expect(INLINE_SCRIPTS.refresh, String(v)).not.toMatch(new RegExp(`\\b${String(v)}\\b`));
     }
-    expect(REFRESH_JS).toContain('getAttribute("data-refresh")');
+    expect(REFRESH_SOURCE).toContain('getAttribute("data-refresh")');
   });
 
-  it("B3: pauses while the tab is hidden and refreshes once on return when due", () => {
-    expect(REFRESH_JS).toContain("if (document.hidden) { s.waiting = true; return; }");
-    expect(REFRESH_JS).toContain('"visibilitychange"');
-    expect(REFRESH_JS).toContain("if (s.waiting || Date.now() >= s.due) refresh(a, \"auto\");");
-  });
-
-  it("B4: a failure keeps the card, says the Stand kept and backs off ×2 up to eight times the cadence", () => {
-    const failed = REFRESH_JS.slice(REFRESH_JS.indexOf("}).catch(function () {"));
-    expect(failed).toContain("s.fails = Math.min(s.fails + 1, C.backoff)");
+  // B3 (the hidden tab), B4 (a failure) and the validator are run on the shipped script: `card-refresh-rules-335.test.ts`
+  it("B4: eight times the cadence at most, the time said in Berlin's", () => {
     expect(SETTINGS.cardRefreshBackoffSteps).toBe(3);
-    expect(failed).not.toContain("innerHTML");
-    expect(REFRESH_JS).toContain("var wait = e * Math.pow(2, s.fails);");
-    expect(REFRESH_JS).toContain('.replace("{t}", function () { return fmt ? fmt.format(s.asOf) : ""; })');
-    expect(REFRESH_JS).toContain('timeZone: "Europe/Berlin"');
+    expect(REFRESH_SOURCE).toContain("s.fails_ = Math.min(s.fails_ + 1, limits.backoff);");
+    expect(REFRESH_SOURCE).toContain('timeZone: "Europe/Berlin"');
   });
 
-  it("A3, A4, B6: asks the pages it shows, announces only a change, never moves focus, skips a card in use", () => {
-    expect(REFRESH_JS).toContain('"&pages=" + n');
-    expect(REFRESH_JS).toContain('if (r.status === 304) return { same: true };');
-    expect(REFRESH_JS).toContain('if (changed) {\n      say(a.getAttribute("data-updated"));');
-    expect(REFRESH_JS).toContain('"aria-live", "polite"');
-    expect(REFRESH_JS).toContain("if (focused && own(a)) own(a).focus();");
-    expect(REFRESH_JS).toContain("if (a.hidden || inside(a)) { plan(a); return; }");
-    expect(REFRESH_JS).toContain('details.pager[data-state=loading]');
-    expect(REFRESH_JS).toContain('"If-None-Match"');
+  it("A3, A4, B6: announces only a change, never moves focus, skips a card in use", () => {
+    expect(REFRESH_SOURCE).toContain('else if (changed) {\n      say(a.getAttribute("data-updated"));');
+    expect(REFRESH_SOURCE).toContain('"aria-live", "polite"');
+    expect(REFRESH_SOURCE).toContain("if (focused) buttonOf(a)?.focus();");
+    expect(REFRESH_SOURCE).toContain("else if (a.hidden || isInUse(a)) plan(a);");
+    expect(REFRESH_SOURCE).toContain("details.pager[data-state=loading]");
   });
 });
 
@@ -151,7 +140,7 @@ describe("#939 C4: the card_refresh event", () => {
   });
 
   it("an automatic refresh is sampled by the script, one in ten (WEB_CARD_REFRESH_EVENT_SAMPLE)", () => {
-    expect(REFRESH_JS).toContain('if (how === "auto" && Math.random() >= C.sample) return;');
+    expect(REFRESH_SOURCE).toContain('(how === "auto" && Math.random() >= limits.sample)) return;');
     expect(SETTINGS.cardRefreshEventSample).toBe(0.1);
   });
 });

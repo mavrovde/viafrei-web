@@ -5,7 +5,7 @@
  */
 import { Script, createContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { REFRESH_JS } from "../src/lib/card-refresh.js";
+import { cardRefreshScript } from "../src/lib/card-refresh.js";
 
 type Pending = { url: string; resolve: (html: string) => void };
 
@@ -65,6 +65,7 @@ function page(): { change: (data: Record<string, string[]>) => void; fetches: Pe
     fetch,
     FormData,
     WeakMap,
+    WeakSet,
     Intl,
     Date,
     Math,
@@ -78,7 +79,7 @@ function page(): { change: (data: Record<string, string[]>) => void; fetches: Pe
       constructor(public type: string) {}
     },
   });
-  new Script(REFRESH_JS).runInContext(ctx);
+  new Script(cardRefreshScript()).runInContext(ctx);
   const change = (d: Record<string, string[]>): void => {
     data = d;
     for (const l of listeners.get("change") ?? []) l({ target: form, preventDefault: () => undefined });
