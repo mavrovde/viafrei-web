@@ -76,6 +76,12 @@ describe.each(FORMS)("the main block of a motorway page (%s)", (form) => {
     expect(title(p)).toBe("25 km");
   });
 
+  it("an ask of the page's own swaps the block when the visitor's focus is not in it", async () => {
+    const c = config({ around: { road: "A7", r: 25, follow: true }, server: { source: "ip", at: "pt:51.31,9.4875", label: "Kassel" } });
+    const p = await openIsland(form, { html: PAGE, path: "/de/autobahn/a7", position: AT, answer: () => around(STRETCH) }, c);
+    expect([p.asks.length, title(p)]).toEqual([1, "25 km"]);
+  });
+
   it("a page whose main block is not there yet: the cards come, nothing else is touched", async () => {
     const p = await open([around(STRETCH)], PAGE.replace('id="motorway-main"', 'id="spaeter"'));
     expect([p.el("#spaeter h2").textContent, p.told("vf:main"), links(p)]).toEqual(["Ganze A7", [], ["#j1", "#j2", "/de/autobahn/a3"]]);
