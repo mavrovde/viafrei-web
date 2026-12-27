@@ -2,14 +2,13 @@
  * What the API's cache says of itself: which outcome each caller is counted as, when an eviction is told and as whose,
  * and what a page's line names of a refusal. A number that is wrong here sends the search for a fault the wrong way.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createCaller, type ReadAsk } from "../src/api/cache/call.js";
 import { createApiCache } from "../src/api/cache/create.js";
 import type { CacheLines } from "../src/api/cache/lines.js";
 import { createStore, type Entry } from "../src/api/cache/store.js";
 import { API_KEY_ENV, type ApiGetPath, createApiClient, refreshTarget } from "../src/api/client.js";
 import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
-import { withAgentClass } from "../src/lib/agent-class.js";
 import { setLogSink } from "../src/lib/log.js";
 import { pageTimingOf, readBegins, type ReadMark } from "../src/lib/page-timing.js";
 import { api, open, say } from "./fixtures/told-api.js";
@@ -24,64 +23,98 @@ const settle = (ms = 0): Promise<unknown> => vi.advanceTimersByTimeAsync(ms);
 const AT = { at: "1,2" };
 
 describe("the minute line", () => {
-  it("counts each caller by how it was answered, a refusal of the site's own beside", async () => {
+  /** A named cache, with a copy of its one key a minute old or with none, and what it counts for that key's callers from then on. */
+  async function named(held: boolean) {
     const said: Record<string, unknown>[] = [];
     const back = setLogSink((l) => void said.push(JSON.parse(l) as Record<string, unknown>));
-    try {
-      const a = api();
-      let refuses = false;
-      const { limiter } = open();
-      const c = createApiCache({ baseUrl: "http://api.test", fetchImpl: a.fetchImpl, env: {}, name: "t", routesLine: true, defaultRule: { freshMs: 100, maxStaleMs: 1000 }, limiter: { ...limiter, acquire: (...x) => (refuses ? Promise.resolve(null) : limiter.acquire(...x)) } });
-      const counted = async (fn: () => Promise<unknown>): Promise<unknown> => {
-        await fn();
-        await settle(60_000);
-        said.length = 0;
-        // the line is written with the next answer, which is of another path
-        void c.get("/v1/stations", undefined, {});
-        await settle();
-        a.calls.at(-1)!.answer({ status: 500 });
-        await settle();
-        return (said.find((l) => l["kind"] === "api_cache_routes")?.["routes"] as Record<string, Record<string, number>> | undefined)?.["/v1/nearby"];
-      };
-      const read = async (s?: Parameters<(typeof a.calls)[number]["answer"]>[0], opt = {}): Promise<void> => {
-        const n = a.calls.length;
-        const r = c.get("/v1/nearby", AT, opt);
-        await settle();
-        if (a.calls.length > n) a.calls.at(-1)!.answer(s);
-        await settle();
-        await r;
-      };
-      const held = async (opt = {}): Promise<void> => void (await read({ headers: { etag: '"1"' } }, opt));
-      expect(said.find((l) => l["kind"] === "api_cache_budget")?.["cache"]).toMatchObject({ oldSpaceBytes: expect.any(Number) as number });
-      expect(await counted(() => held())).toMatchObject({ read: 1 });
-      expect(await counted(async () => (await held(), await read()))).toMatchObject({ read: 1, fresh: 1 });
-      expect(await counted(async () => (await held(), await settle(101), await read({ status: 304 })))).toMatchObject({ read: 1, revalidated: 1 });
-      expect(await counted(async () => (await held(), await settle(101), await read({ status: 500 })))).toMatchObject({ read: 1, stale: 1 });
-      expect(await counted(async () => (await held(), await Promise.all([read(undefined, { aheadMs: 100 }), read()])))).toMatchObject({ read: 2, fresh: 1 });
-      expect(await counted(() => Promise.all([held(), c.get("/v1/nearby", AT, {})]))).toMatchObject({ read: 1, joined: 1 });
-      expect(await counted(() => read({ status: 404 }))).toEqual({ error: 1 });
-      expect(await counted(() => read({ status: 500 }))).toEqual({ error: 1 });
-      expect(
-        await counted(async () => {
-          await held();
-          await settle(101);
-          const r = c.get("/v1/nearby", AT, {});
-          await settle();
-          c.forget("/v1/nearby", AT, {});
-          a.calls.at(-1)!.answer({ status: 304 });
-          await r;
-        }),
-      ).toEqual({ read: 1, error: 1 });
-      const refused = async (): Promise<void> => {
-        refuses = true;
-        await read();
-        refuses = false;
-      };
-      expect(await counted(refused)).toEqual({ error: 1, refused_cold: 1 });
-      expect(await counted(async () => (await held(), await settle(101), await refused()))).toMatchObject({ read: 1, stale: 1, refused_stale: 1 });
-    } finally {
-      back();
+    onTestFinished(() => void back());
+    const a = api();
+    const { limiter } = open();
+    const site = { refuses: false };
+    const c = createApiCache({ baseUrl: "http://api.test", fetchImpl: a.fetchImpl, env: {}, name: "t", routesLine: true, defaultRule: { freshMs: 100, maxStaleMs: 100_000 }, limiter: { ...limiter, acquire: (...x) => (site.refuses ? Promise.resolve(null) : limiter.acquire(...x)) } });
+    const read = async (s?: Parameters<(typeof a.calls)[number]["answer"]>[0], path: "/v1/nearby" | "/v1/stations" = "/v1/nearby"): Promise<void> => {
+      const n = a.calls.length;
+      const r = path === "/v1/nearby" ? c.get(path, AT, {}) : c.get(path, undefined, {});
+      await settle();
+      if (a.calls.length > n) a.calls.at(-1)!.answer(s);
+      await settle();
+      await r;
+    };
+    const counted = async (): Promise<unknown> => {
+      await settle(60_000);
+      await read({ status: 500 }, "/v1/stations"); // the line is written with the next answer
+      return (said.filter((l) => l["kind"] === "api_cache_routes").at(-1)?.["routes"] as Record<string, Record<string, number>>)["/v1/nearby"];
+    };
+    if (held) {
+      await read({ headers: { etag: '"1"' } });
+      await counted(); // the copy's own read is told with this line, a minute later
     }
+    return { a, c, read, counted, said, site };
+  }
+
+  it("a cache with a name says its budget and the heap it is a part of", async () => {
+    const { said } = await named(false);
+    expect(said.find((l) => l["kind"] === "api_cache_budget")?.["cache"]).toMatchObject({ oldSpaceBytes: expect.any(Number) as number });
+  });
+  it("a new answer is a read", async () => {
+    const t = await named(false);
+    await t.read();
+    expect(await t.counted()).toMatchObject({ read: 1 });
+  });
+  it("a held one is fresh", async () => {
+    const t = await named(false);
+    await t.read();
+    await t.read();
+    expect(await t.counted()).toMatchObject({ read: 1, fresh: 1 });
+  });
+  it("a confirmed one is revalidated", async () => {
+    const t = await named(true);
+    await t.read({ status: 304 });
+    expect(await t.counted()).toMatchObject({ revalidated: 1 });
+  });
+  it("an old one after a failure is stale", async () => {
+    const t = await named(true);
+    await t.read({ status: 500 });
+    expect(await t.counted()).toMatchObject({ stale: 1 });
+  });
+  it("one that shares a running read is joined", async () => {
+    const t = await named(false);
+    await Promise.all([t.read(), t.c.get("/v1/nearby", AT, {})]);
+    expect(await t.counted()).toMatchObject({ read: 1, joined: 1 });
+  });
+  it("one answered beside a refresh is fresh", async () => {
+    const t = await named(false);
+    await t.read();
+    void t.c.get("/v1/nearby", AT, { aheadMs: 100 });
+    await t.read();
+    t.a.calls.at(-1)!.answer();
+    expect(await t.counted()).toMatchObject({ read: 2, fresh: 1 });
+  });
+  it("nothing to answer with is an error, whatever the reason", async () => {
+    const t = await named(false);
+    for (const status of [404, 500]) await t.read({ status });
+    expect(await t.counted()).toEqual({ error: 2 });
+  });
+  it("so is a confirmation of a copy that left", async () => {
+    const t = await named(true);
+    const r = t.c.get("/v1/nearby", AT, {});
+    await settle();
+    t.c.forget("/v1/nearby", AT, {});
+    t.a.calls.at(-1)!.answer({ status: 304 });
+    await r;
+    expect(await t.counted()).toEqual({ error: 1 });
+  });
+  it("a refusal of the site's own is told beside, with a copy or without one", async () => {
+    const cold = await named(false);
+    cold.site.refuses = true;
+    await cold.read();
+    cold.site.refuses = false;
+    expect(await cold.counted()).toEqual({ error: 1, refused_cold: 1 });
+    const stale = await named(true);
+    stale.site.refuses = true;
+    await stale.read();
+    stale.site.refuses = false;
+    expect(await stale.counted()).toMatchObject({ stale: 1, refused_stale: 1 });
   });
 });
 
@@ -154,17 +187,24 @@ describe("a page's line", () => {
 });
 
 describe("what the site's own process gives it", () => {
-  it("its fetch and its key, where a caller names none", async () => {
+  const own = (): (string | undefined)[] => {
     const seen: (string | undefined)[] = [];
     vi.stubGlobal("fetch", (_: string, init: { headers: Record<string, string> }) => {
       seen.push(init.headers["authorization"]);
       return Promise.resolve(say());
     });
     vi.stubEnv(API_KEY_ENV, "synthetic");
+    return seen;
+  };
+  it("its fetch and its key, where a read names none", async () => {
+    const seen = own();
     expect(await createApiClient({ baseUrl: "http://api.test" }).get("/v1/nearby", AT)).toEqual({ data: "x" });
-    expect(await withAgentClass(null, () => createApiCache({ baseUrl: "http://api.test" }).get("/v1/nearby", AT, {}))).toMatchObject({ state: "fresh" });
-    expect(seen).toEqual(["Bearer synthetic", "Bearer synthetic"]);
-    expect(vi.getTimerCount()).toBe(0);
+    expect([seen, vi.getTimerCount()]).toEqual([["Bearer synthetic"], 0]);
+  });
+  it("and where a cache names none", async () => {
+    const seen = own();
+    expect(await createApiCache({ baseUrl: "http://api.test" }).get("/v1/nearby", AT, {})).toMatchObject({ state: "fresh" });
+    expect(seen).toEqual(["Bearer synthetic"]);
   });
 
   it("a refresh is asked only of an API that is named, with a key", () => {

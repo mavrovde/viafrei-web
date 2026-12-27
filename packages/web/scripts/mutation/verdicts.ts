@@ -22,7 +22,7 @@ const STEPS = [
   { upToMs: Number.POSITIVE_INFINITY, tests: 3 },
 ] as const;
 /** The last judgement of one mutant: at most this many test files, and no more of them once their tests take this long. */
-const LOADS = { files: 3, ms: 10_000 } as const;
+const LOADS = { files: 12, ms: 10_000 } as const;
 /** A test gets this long, or ten times what it takes where that is more. */
 const PATIENCE_MS = 2_000;
 /** Its process is stopped this much later: a loop without an end lets nobody else speak. */
@@ -34,8 +34,10 @@ const job = (j: Partial<Job> & Pick<Job, "mode">): Job => ({ mutants: {}, on: nu
 
 export class RedTests extends Error {}
 
-/** One loading for one mutant: the tests of a file it leaves out, the time of the others, and the mutants the narrowest of them comes by. */
-type Case = { readonly narrow: number; readonly file: string; readonly leaveOut: readonly string[]; readonly ms: number; readonly longest: number };
+/** One loading for one mutant: the tests of a file it leaves out, the time of the others, and its rank: the mutants its narrowest test comes by, or, for one met while loading, those the file loads by the time it takes. */
+type Case = { readonly rank: number; readonly file: string; readonly leaveOut: readonly string[]; readonly ms: number; readonly longest: number };
+
+const sumOf = (tests: readonly Test[]): number => tests.reduce((sum, t) => sum + t.ms, 0);
 
 /** What the first run says: the tests, and the files that come by a mutant while they load. */
 type Reach = { readonly tests: readonly Test[]; readonly loads: ReadonlyMap<string, ReadonlySet<number>> };
@@ -179,7 +181,7 @@ class Court {
   async loads(): Promise<void> {
     const files = new Map<string, Test[]>();
     for (const t of this.reach.tests) files.set(t.file, [...(files.get(t.file) ?? []), t]);
-    const queue = [...this.alive].map((m) => ({ m, cases: [...files].flatMap(([file, tests]) => this.caseOf(m, file, tests)).sort((a, b) => a.narrow - b.narrow || a.ms - b.ms).slice(0, LOADS.files) }));
+    const queue = [...this.alive].map((m) => ({ m, cases: [...files].flatMap(([file, tests]) => this.caseOf(m, file, tests)).sort((a, b) => a.rank - b.rank || a.ms - b.ms).slice(0, LOADS.files) }));
     const sound = new Map<string, Promise<boolean>>();
     const kills = async (c: Case, m: number): Promise<boolean> => {
       if (await this.passes(c, m)) return false;
@@ -209,7 +211,7 @@ class Court {
     const asked = tests.filter((t) => t.ok && (loaded || t.by.includes(m)));
     if (asked.length === 0) return [];
     const mine = new Set(asked);
-    return [{ narrow: Math.min(...asked.map((t) => t.by.length)), file, leaveOut: tests.filter((t) => !mine.has(t)).map((t) => t.id), ms: asked.reduce((sum, t) => sum + t.ms, 0), longest: Math.max(...asked.map((t) => t.ms)) }];
+    return [{ rank: loaded ? (this.reach.loads.get(file)?.size ?? 0) * (100 + sumOf(asked)) : Math.min(...asked.map((t) => t.by.length)), file, leaveOut: tests.filter((t) => !mine.has(t)).map((t) => t.id), ms: sumOf(asked), longest: Math.max(...asked.map((t) => t.ms)) }];
   }
 
   private async passes(c: Case, on: number | null): Promise<boolean> {

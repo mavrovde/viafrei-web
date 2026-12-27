@@ -23,7 +23,7 @@ describe("the check on a real module", () => {
   };
 
   it("kills what a test would notice, however it is reached, and names what none does", { timeout: 120_000 }, async () => {
-    expect(await judges.tests()).toEqual(["rule.test.ts"]);
+    expect([...(await judges.tests())].sort()).toEqual(["first.test.ts", "rule.test.ts"]);
     expect(await livedOf(true)).toEqual(["name.length > 20 => name.length >= 20 (0)"]);
     expect(mutants.map((m) => `${m.was} => ${m.now}`)).toEqual(expect.arrayContaining(["Math.min(3, 5) => Math.max(3, 5)", "left -= 1 => left += 1", "asked.push(who) => void 0", "[...names].sort() => [...names]"]));
   });

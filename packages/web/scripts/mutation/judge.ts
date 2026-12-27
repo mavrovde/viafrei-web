@@ -104,8 +104,9 @@ async function heard(m: ToJudge): Promise<void> {
   if (vitest === undefined || spec === undefined) throw new Error(`mutation: no test file ${m.test}`);
   writeFileSync(jobFile, JSON.stringify(m.job));
   const { testModules } = await vitest.runTestSpecifications([spec]);
-  const errors = testModules.flatMap((t) => t.errors().map((e) => e.message));
-  say({ say: "done", ok: testModules.length === 1 && testModules.every((t) => t.ok()), errors });
+  // the files run before are in the answer too
+  const mine = testModules.find((t) => t.moduleId === spec.moduleId);
+  say({ say: "done", ok: mine?.ok() === true, errors: mine?.errors().map((e) => e.message) ?? [] });
 }
 
 process.on("message", (m: ToJudge) => {

@@ -9,7 +9,7 @@
  *   npm run mutation -- --shard=2/6               one of six parts of it (the night)
  *   npm run mutation -- src/api/trim.ts --tests=cache,trim
  *                                                 while tests are written: asks only the test files whose names hold one of
- *                                                 the words, and loads none for a single mutant, so one it names may be dead
+ *                                                 the words, so a mutant it names may be killed by another
  *
  * MUTATION_WORKERS (1 to 32, else the processors less one): the test files judged at a time.
  * Exit 0: every mutant was killed. 1: one lived, or an entry of `equivalent.json` fits nothing. 2: could not judge.
@@ -86,7 +86,7 @@ async function main(argv: readonly string[]): Promise<number> {
   const words = testWords(argv);
   const judges = new Judges(atOnce, ROOT, numbered);
   try {
-    const verdicts = await verdictsOf({ count: all.length, leave: equivalent, tests: (await judges.tests()).filter((t) => isAsked(t) && (words === null || words.some((w) => t.includes(w)))), loads: words === null, ask: judges.ask, atOnce, redAllowed: readsSourceText, tell: (l) => say(`  ${l} (${String(Math.round((Date.now() - started) / 1000))} s)`) });
+    const verdicts = await verdictsOf({ count: all.length, leave: equivalent, tests: (await judges.tests()).filter((t) => isAsked(t) && (words === null || words.some((w) => t.includes(w)))), loads: true, ask: judges.ask, atOnce, redAllowed: readsSourceText, tell: (l) => say(`  ${l} (${String(Math.round((Date.now() - started) / 1000))} s)`) });
     const lived = verdicts.filter((v) => !v.killed);
     for (const v of lived) {
       const m = all[v.mutant] as Mutant;
