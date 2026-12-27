@@ -85,11 +85,16 @@ import { getHeapStatistics } from "node:v8";
 import { HEAP_LIMIT_BYTES, HEAP_SHARES, OLD_SPACE_BYTES, checkShelfHeadroom, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
 import { currentAgentClass, currentRequestSignal, type AgentClass } from "../lib/agent-class.js";
-import { apiRequestNow, LIMITER_COLD, LIMITER_PROBLEM, LIMITER_STALE, noteApiMost, noteApiProblem, problemNameOf, problemTypeOf } from "../lib/api-problems.js";
-import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
+import { LIMITER_COLD, LIMITER_PROBLEM, LIMITER_STALE, noteApiMost, noteApiProblem, problemNameOf, problemTypeOf } from "../lib/api-problems.js";
+import { readSetting, SETTINGS } from "../lib/settings.js";
 import { answeredCards } from "./place-cards.js";
+import type { ApiLane } from "./cache/limiter-queue.js";
+import { API_MAX_IN_FLIGHT, createApiLimiter, type ApiLimiter } from "./cache/limiter.js";
 import { readBegins, type ReadMark } from "../lib/page-timing.js";
 import { processEnv, type Env } from "../lib/process-env.js";
+
+export type { ApiLane } from "./cache/limiter-queue.js";
+export { API_MAX_IN_FLIGHT, API_MAX_IN_FLIGHT_ENV, LIMITER_WIDE_BYPASS_MS, BACKGROUND_MAX_IN_FLIGHT, createApiLimiter, maxInFlightOf, siteApiLimiter, type ApiLimiter } from "./cache/limiter.js";
 
 /** How long a copy is served without asking (`freshMs`), and how old the last good copy may be when the API fails. */
 export type CacheRule = {
@@ -170,10 +175,6 @@ export const ESSENTIAL_MIN_ATTEMPT_MS = SETTINGS.essentialMinAttemptMs;
  * (`WEB_CRAWLER_READ_RETRIES`; 0: never).
  */
 export const CRAWLER_READ_RETRIES = SETTINGS.crawlerReadRetries;
-/** The most API calls in flight at once by default: the site key's share of the API's admission (its tier cap). */
-export const API_MAX_IN_FLIGHT = SETTING_SPECS.apiMaxInFlight.def;
-/** The variable that sets another number of calls in flight (a positive integer); unset is `API_MAX_IN_FLIGHT`. */
-export const API_MAX_IN_FLIGHT_ENV = SETTING_SPECS.apiMaxInFlight.env;
 /**
  * A read with less than this left of its deadline is not started: it fails at once. 200 ms is the site key's measured
  * answer time once admission is out of the way: storage took 89 ms at the median and 184 ms at p90 on the API's
@@ -181,228 +182,8 @@ export const API_MAX_IN_FLIGHT_ENV = SETTING_SPECS.apiMaxInFlight.env;
  * read started with this left answers in time about nine times in ten, and a permit is not spent on one that cannot.
  */
 export const LIMITER_MIN_START_MS = SETTINGS.limiterMinStartMs;
-/**
- * How long a queued read that does not fit at the head of the queue (a bundle of several permits) lets the reads behind
- * it that fit start past it, before the permits are reserved for it (`createApiLimiter`). Prod 2026-12-16 11:11-11:41:
- * strictly first in, first out, a bundle of 8 of 16 permits at the head held back every read behind it (queue median
- * 72, in flight median 13 of 16, 10 684 refusals in 30 minutes) while the API ran at a mean concurrency of 3.2.
- */
-export const LIMITER_WIDE_BYPASS_MS = SETTINGS.limiterWideBypassMs;
 /** A grant delayed past the queued wait (a stalled event loop) with this or less left is refused unstarted. */
 export const LIMITER_LATE_START_MS = SETTINGS.limiterLateStartMs;
-/**
- * The permits background reads may hold at once: the sitemaps' and the search's held lists, read with deadlines of
- * seconds. With all the permits theirs, a page's reads would wait behind them; with one, three stay for the pages.
- */
-export const BACKGROUND_MAX_IN_FLIGHT = SETTINGS.backgroundMaxInFlight;
-
-/** Who a read is for: the page's own (`first`), a card of a page (`card`), or a held list no visitor waits on (`background`). */
-export type ApiLane = "first" | "card" | "background";
-
-/**
- * The API permits one key may have in flight, shared by the caches that read with that key. A read takes the permits
- * the API's admission charges it (`permits`, default 1: the bundled cards take `PLACE_CARDS_BUNDLE_PERMITS`, the
- * API's `cards_inflight` share), so the site never asks more of the key than its share. `acquire` resolves with the
- * release of its permits, or null when the read could not start within `waitMs` (it is then failed, never started
- * late); a read with no wait left (`waitMs <= 0`, less than `LIMITER_MIN_START_MS` of its deadline) is refused at once,
- * even with permits free. A read asking more permits than its lane may ever hold is refused with a RangeError, never
- * queued to wait for ever (the site's setting is refused at boot first: `WEB_PLACE_CARDS_BUNDLE_PERMITS`).
- */
-export type ApiLimiter = {
-  /** `signal`: when it aborts, a read still queued leaves the queue and is answered null, as at its deadline. */
-  readonly acquire: (lane: ApiLane, waitMs: number, permits?: number, signal?: AbortSignal) => Promise<(() => void) | null>;
-  /** `inFlight` and `background` count permits, `queued` reads. */
-  readonly stats: () => { readonly max: number; readonly inFlight: number; readonly background: number; readonly queued: number };
-  /** How long the oldest permit in flight has been held, ms; 0 with none (the refusal's diagnostic, `LIMITER_DIAGNOSTICS`). */
-  readonly oldestHeldMs?: () => number;
-};
-
-/** The lanes in the order their queued reads start. */
-const LANES: readonly ApiLane[] = ["first", "card", "background"];
-
-/**
- * A limiter of `max` permits in flight. Queued reads start in lane order: the page's own first, then the cards, then
- * the background lists, which hold at most `BACKGROUND_MAX_IN_FLIGHT` permits (and never all `max`) at once.
- *
- * Fairness: first in, first out within a lane. The read at the head of the first lane with a queue starts when its
- * permits are free. A head that does not fit (a read of several permits, the bundled cards') lets the reads behind it
- * that fit in the permits free start past it, in lane order and then queue order, for `wideBypassMs` from its queueing
- * (`WEB_LIMITER_WIDE_BYPASS_MS`); past that, no read behind it, in its lane or a later one, starts before it does, so
- * the permits coming back are reserved for it, and so for every queued read that does not fit and has waited that
- * long, the head or not: such a read waits its bypass time plus the time the reads in flight take to answer, besides
- * what lane order and the card lane's fair share put ahead of it (an earlier lane's reads, the head a page holding
- * fewer card permits gets), never an endless stream of one-permit reads filling around it, and the permits it cannot
- * use yet are not left idle meanwhile. 0 is strictly first in, first out (the rollback). A read of an earlier lane still
- * goes ahead of it (lane order), as it always did; every wait ends at the read's deadline. Permits equal to `max` are
- * valid but slow: such a read starts only on an idle limiter and holds back the card and background lanes behind it,
- * so `max` should be at least twice the bundle's permits (`WEB_PLACE_CARDS_BUNDLE_PERMITS`; the deploy's pairing rule).
- *
- * The card lane's fair share: the lane's head is chosen again
- * at every start and every queued card read, as the queued card read of the page holding the fewest card permits in
- * flight, the earliest of those (the page is `ownerOf`, the request the read runs for; every read outside a request is
- * charged to one shared page of its own, so such reads compete as one page and are counted for what they hold). So:
- *  - a read whose page holds no card permits is never passed by a later read;
- *  - one page's reads keep their order;
- *  - a read may be passed while it waits, even at the head (a station page's bundle waiting for its 4 permits is passed
- *    by a later read of a page holding fewer, which starts in a permit free); its wait is still bounded by its deadline,
- *    and once its page's other reads have answered it holds none and is passed no more.
- * A page that queues all its card reads at once (a station page: its own ten and the bundle) thus no longer stands its
- * whole burst ahead of a page with one card read (a charging or a place page: the bundle), which before waited out the
- * burst and failed at its deadline (prod 2026-12-09: a charging page's one lost read, the bundle, the page answered at
- * its budget).
- */
-export function createApiLimiter(max: number, o: { readonly ownerOf?: () => object | undefined; readonly wideBypassMs?: number } = {}): ApiLimiter {
-  if (!(Number.isInteger(max) && max > 0)) throw new Error("api limiter: the calls in flight must be a positive integer");
-  const backgroundMax = Math.max(1, Math.min(BACKGROUND_MAX_IN_FLIGHT, max - 1));
-  const ownerOf = o.ownerOf ?? apiRequestNow;
-  const wideBypassMs = o.wideBypassMs ?? LIMITER_WIDE_BYPASS_MS;
-  if (!(Number.isFinite(wideBypassMs) && wideBypassMs >= 0)) throw new Error("api limiter: the wide bypass must be a finite number of ms, 0 or more");
-  // the one page every read outside a request is charged to
-  const unscoped = {};
-  type Waiter = { readonly permits: number; readonly owner: object; readonly queuedAt: number; readonly grant: (release: (() => void) | null) => void; timer: ReturnType<typeof setTimeout> | null };
-  // the card permits each page holds in flight
-  const held = new Map<object, number>();
-  const heldBy = (owner: object): number => held.get(owner) ?? 0;
-  const queues: Readonly<Record<ApiLane, Waiter[]>> = { first: [], card: [], background: [] };
-  let inFlight = 0;
-  let background = 0;
-  const fits = (lane: ApiLane, permits: number): boolean => inFlight + permits <= max && (lane !== "background" || background + permits <= backgroundMax);
-  // when each grant in flight started (its release removes it)
-  const started = new Set<{ readonly at: number }>();
-  const take = (lane: ApiLane, permits: number, owner: object): (() => void) => {
-    const grant = { at: performance.now() };
-    started.add(grant);
-    inFlight += permits;
-    if (lane === "background") background += permits;
-    const mine = lane === "card" ? owner : undefined;
-    if (mine !== undefined) held.set(mine, heldBy(mine) + permits);
-    let done = false;
-    return () => {
-      if (done) return;
-      done = true;
-      started.delete(grant);
-      inFlight -= permits;
-      if (lane === "background") background -= permits;
-      if (mine !== undefined) {
-        const n = heldBy(mine) - permits;
-        if (n > 0) held.set(mine, n);
-        else held.delete(mine);
-      }
-      pump();
-    };
-  };
-  // a lane's head: its earliest read, or on the card lane the earliest of the page holding fewest
-  const headOf = (lane: ApiLane): number => {
-    const q = queues[lane];
-    if (lane !== "card") return 0;
-    let best = 0;
-    for (let i = 1; i < q.length; i++) if (heldBy(q[i]!.owner) < heldBy(q[best]!.owner)) best = i;
-    return best;
-  };
-  // the first queued read from lane `lane` on that fits, in lane order then queue order (called when the lane's head
-  // does not fit, so it is never the head); none past a read that does not fit and has waited its bypass time, the
-  // head or not (a later lane's bundle behind a young head of an earlier lane, or a bundle the fair share does not
-  // make the head): the permits are reserved for every such read, not for the head alone
-  const fitBehind = (lane: ApiLane, at: number): { readonly lane: ApiLane; readonly i: number } | undefined => {
-    for (const l of LANES.slice(LANES.indexOf(lane))) {
-      const q = queues[l];
-      for (let i = 0; i < q.length; i++) {
-        const w = q[i]!;
-        if (fits(l, w.permits)) return { lane: l, i };
-        if (at - w.queuedAt >= wideBypassMs) return undefined;
-      }
-    }
-    return undefined;
-  };
-  const start = (lane: ApiLane, i: number): void => {
-    const w = queues[lane][i]!;
-    queues[lane].splice(i, 1);
-    if (w.timer !== null) clearTimeout(w.timer);
-    w.grant(take(lane, w.permits, w.owner));
-  };
-  // the head of the first lane with a queue starts when it fits; a head that does not fit lets the reads behind it that
-  // fit start past it within its bypass time (`wideBypassMs`), past that nothing behind it starts before it does
-  const pump = (): void => {
-    for (;;) {
-      const lane = LANES.find((l) => queues[l].length > 0);
-      if (lane === undefined) return;
-      const i = headOf(lane);
-      const w = queues[lane][i]!;
-      if (fits(lane, w.permits)) {
-        start(lane, i);
-        continue;
-      }
-      const at = performance.now();
-      if (at - w.queuedAt >= wideBypassMs) return;
-      const next = fitBehind(lane, at);
-      if (next === undefined) return;
-      start(next.lane, next.i);
-    }
-  };
-  const ahead = (lane: ApiLane): boolean => queues.first.length > 0 || (lane !== "first" && queues.card.length > 0) || (lane === "background" && queues.background.length > 0);
-  return {
-    acquire: (lane, waitMs, permits = 1, signal) => {
-      const most = lane === "background" ? backgroundMax : max;
-      if (!(Number.isInteger(permits) && permits >= 1 && permits <= most)) {
-        return Promise.reject(new RangeError(`api limiter: a ${lane} read of ${String(permits)} permits, the lane holds at most ${String(most)}`));
-      }
-      if (!(waitMs > 0) || signal?.aborted === true) return Promise.resolve(null);
-      const owner = ownerOf() ?? unscoped;
-      if (fits(lane, permits) && !ahead(lane)) return Promise.resolve(take(lane, permits, owner));
-      return new Promise((resolve) => {
-        const q = queues[lane];
-        // a queued read whose request is gone (its client closed, `signal`) leaves the queue at once, as at its deadline
-        const leave = (): void => {
-          const i = q.indexOf(w);
-          if (i < 0) return;
-          q.splice(i, 1);
-          if (w.timer !== null) clearTimeout(w.timer);
-          w.timer = null;
-          w.grant(null);
-          pump();
-        };
-        const w: Waiter = {
-          permits,
-          owner,
-          queuedAt: performance.now(),
-          grant: (release) => {
-            signal?.removeEventListener("abort", leave);
-            resolve(release);
-          },
-          timer: null,
-        };
-        signal?.addEventListener("abort", leave, { once: true });
-        // at the deadline the read is failed only after the answers that arrived meanwhile are read: after a stall of the
-        // event loop the timers run before the I/O, so without this turn a read is failed while the permits it waits for
-        // are held by calls whose answers already sit in their sockets (`setImmediate` runs after the I/O of the turn)
-        w.timer = setTimeout(() => {
-          w.timer = null;
-          setImmediate(() => {
-            const i = q.indexOf(w);
-            // started meanwhile (`pump`): a permit was released by an answer read in this turn
-            if (i < 0) return;
-            q.splice(i, 1);
-            w.grant(null);
-            // the reads it held back may fit now
-            pump();
-          });
-        }, waitMs);
-        q.push(w);
-        // under the fair share a read just queued may be the lane's head (its page holds fewer card permits); a read that
-        // fits may start past a head that does not, within that head's bypass time
-        pump();
-      });
-    },
-    stats: () => ({ max, inFlight, background, queued: queues.first.length + queues.card.length + queues.background.length }),
-    oldestHeldMs: () => {
-      let oldest = Number.POSITIVE_INFINITY;
-      for (const g of started) oldest = Math.min(oldest, g.at);
-      return oldest === Number.POSITIVE_INFINITY ? 0 : performance.now() - oldest;
-    },
-  };
-}
-
-/** The calls in flight `env` sets (`API_MAX_IN_FLIGHT_ENV`, a setting), else the default; a value out of its range is refused. */
 /**
  * The answers of this process whose bodies are being read with their permit already returned:
  * counted across the caches, as the permits are, and never above `WEB_API_BODIES_OPEN_MAX`.
@@ -410,17 +191,6 @@ export function createApiLimiter(max: number, o: { readonly ownerOf?: () => obje
 let bodiesOpen = 0;
 /** The bodies being read outside a permit, now (tests, and the bound's own proof). */
 export const apiBodiesOpen = (): number => bodiesOpen;
-
-export function maxInFlightOf(env: Env): number {
-  return readSetting("apiMaxInFlight", env);
-}
-
-let siteLimiter: ApiLimiter | null = null;
-/** The one limiter of the site's key, for the life of the process: the site's, the search's and the sitemaps' caches. */
-export function siteApiLimiter(env: Env = processEnv()): ApiLimiter {
-  siteLimiter ??= createApiLimiter(maxInFlightOf(env));
-  return siteLimiter;
-}
 
 /** A `Retry-After` header as milliseconds (delay-seconds or an HTTP date), or undefined without a readable one. */
 export function retryAfterMsOf(v: string | null, nowMs: number = Date.now()): number | undefined {

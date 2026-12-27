@@ -200,7 +200,7 @@ describe("the content rule is unchanged (#934 A3)", () => {
   });
 
   it("the API's transport plumbing is no page's content: a change to the site cache or the pending operations moves nothing (#219 review)", () => {
-    for (const rel of ["src/api/cache.ts", "src/api/pending-operations.ts"]) {
+    for (const rel of ["src/api/cache.ts", "src/api/cache/limiter.ts", "src/api/pending-operations.ts"]) {
       expect(diskReader(rel), rel).not.toBeNull();
       expect(allHashes(editing(rel, (s) => `${s}\n// planted\n`)), rel).toEqual(live);
     }
