@@ -239,7 +239,10 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
       const reload = isBrowserReload(context.request.headers.get("cache-control"));
       logLine(30, { kind: "page_timing", key: routeTemplate(context.routePattern), status: final.status, ms, ...t, renderMs: Math.max(0, ms - t.readWaitMs), ...(late === undefined ? {} : { late }), ...(reload ? { reload: 1 } : {}) }, "a page's time: the wait on its API reads, where it went, and the rest");
     }
-    if (final.status >= 500) logLine(50, { kind: "route_5xx", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }) }, "a page answered with a server error");
+    // a server error says where its time went: a long call or a long wait is the API's answer that came too late; neither, and no
+    // problem, is an answer the page itself could not use
+    const { calls, queueMaxMs, callMaxMs } = pageTimingOf(seen);
+    if (final.status >= 500) logLine(50, { kind: "route_5xx", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, calls, queueMaxMs, callMaxMs, ...(problems === undefined ? {} : { problems }) }, "a page answered with a server error");
     // #1205: a person's page whose fragment was refused, late or failed is a degraded 200 (`lib/degraded.ts`), never a
     // silent one: the same structured line, at warn, so the refusal stays counted. A page that answered while one of its
     // API reads was refused (a card's error, or a stale copy served) writes it too, with the refusals by problem type.
