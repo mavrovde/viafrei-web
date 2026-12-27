@@ -59,10 +59,10 @@ export function familiesOfRow(x: Row): readonly string[] {
   return [...new Set([x["sourceFamily"], ...arr(x["alsoFamilies"]), ...arr(x["alsoFrom"]), ...arr(x["alsoSourceFamilies"]), report])].filter((f): f is string => typeof f === "string" && f !== "");
 }
 
-/** The domains whose sources may state a row's live part without the row naming them (no `alsoFamilies`, no `occupancy.sourceFamily`); null: none. */
-function unnamedLive(x: Row): readonly string[] | null {
-  if (Array.isArray(x["chargePoints"]) && !Array.isArray(x["alsoFamilies"])) return isObj(x["bay"]) || x["chargePoints"].some((p) => isObj(p) && isObj(p["availability"])) ? ["energy", "parking"] : null;
-  return isObj(x["occupancy"]) && typeof x["occupancy"]["sourceFamily"] !== "string" && !READINGS_OF.has(x["sourceFamily"]) ? ["parking"] : null;
+/** The domains whose sources may state a row's live part without the row naming them (no `alsoFamilies`, no `occupancy.sourceFamily`). */
+function unnamedLive(x: Row): readonly string[] {
+  if (Array.isArray(x["chargePoints"]) && !Array.isArray(x["alsoFamilies"])) return isObj(x["bay"]) || x["chargePoints"].some((p) => isObj(p) && isObj(p["availability"])) ? ["energy", "parking"] : [];
+  return isObj(x["occupancy"]) && typeof x["occupancy"]["sourceFamily"] !== "string" && !READINGS_OF.has(x["sourceFamily"]) ? ["parking"] : [];
 }
 
 /**
@@ -73,11 +73,10 @@ function unnamedLive(x: Row): readonly string[] | null {
 export function creditedFamilies(r: BlockRead, rows: readonly unknown[]): ReadonlySet<string> {
   const shown = rows.filter(isObj);
   const out = new Set(shown.flatMap(familiesOfRow));
-  const domains = new Set(shown.flatMap((x) => unnamedLive(x) ?? []));
-  if (domains.size === 0) return out;
+  const domains = new Set(shown.flatMap(unnamedLive));
   const named = new Set(arr(r.data).filter(isObj).flatMap(familiesOfRow));
   // a share-alike line of its own is owed only by the rows of a database under the same licence (its feed of readings)
-  const owed = new Set(shown.filter((x) => unnamedLive(x) !== null).map((x) => r.meta.attribution.find((a) => a.family === x["sourceFamily"] && a.shareAlike)?.licence));
+  const owed = new Set(shown.filter((x) => unnamedLive(x).length > 0).map((x) => r.meta.attribution.find((a) => a.family === x["sourceFamily"] && a.shareAlike)?.licence));
   for (const a of r.meta.attribution) if (domains.has(a.domain) && (!a.shareAlike || owed.has(a.licence)) && !named.has(a.family)) out.add(a.family);
   return out;
 }
@@ -105,8 +104,7 @@ export async function readBlock<P extends ApiGetPath>(cache: ApiCache, lang: Lan
 /** A cached answer as a block reads it (`readBlock`): its data, meta and age, or null for no answer or an envelope without meta. */
 export function blockReadOf(answer: CachedAnswer<unknown>): BlockRead | null {
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
-  const e = answer.envelope;
-  if (!isObj(e) || !isObj(e["meta"])) return null;
+  const e = answer.envelope as Row;
   const meta = metaOf(e["meta"]);
   return meta === null ? null : { data: e["data"], meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
 }
@@ -218,7 +216,6 @@ export function staleHtml(lang: Lang, r: BlockRead, now: Date): string {
  */
 export function staleSourcesHtml(lang: Lang, r: BlockRead, shown: readonly Attribution[]): string {
   const old = new Map((r.meta.freshness ?? []).filter((f) => f.stale === true).map((f) => [f.family, instant(f.dataAsOf)]));
-  if (old.size === 0) return "";
   const byName = new Map<string, Date | null>();
   for (const a of shown) {
     const at = old.get(a.family);
@@ -250,7 +247,7 @@ export const contextOf = (lang: Lang, r: BlockRead): RenderContext => ({ lang, m
 const BLOCK = /<(p|div)\b[^>]*>[\s\S]*?<\/\1>/gu;
 /** A credit line the sources component keeps in view whole (the 2026-11-03 ruling): it stands beside a folded card too (#1176). */
 export const mustShow = (block: string): boolean => {
-  const open = block.slice(0, block.indexOf(">") + 1);
+  const open = block.slice(0, block.indexOf(">"));
   return /class="credit credit--/u.test(open) || block.includes("credit__note") || alwaysShownText(textOf(block));
 };
 
@@ -258,12 +255,12 @@ export const mustShow = (block: string): boolean => {
 export function sourcesFoot(lang: Lang, lines: string, also = ""): string {
   // the old sources' lines stand first and in view, never among the credits behind the disclosure
   const old = (lines.match(STALE_BLOCK) ?? []).join("");
-  return old + creditsFoot(lang, old === "" ? lines : lines.replace(STALE_BLOCK, ""), also);
+  return old + creditsFoot(lang, lines.replace(STALE_BLOCK, ""), also);
 }
 const STALE_BLOCK = /<p class="pcard__note fresh fresh--stale">[\s\S]*?<\/p>/gu;
 function creditsFoot(lang: Lang, credits: string, also: string): string {
   const blocks = credits.match(BLOCK) ?? [];
-  if (blocks.length === 0 || credits.replace(BLOCK, "").trim() !== "") return credits;
+  if (credits.replace(BLOCK, "").trim() !== "") return credits;
   const isCredit = (b: string): boolean => /^<p class="credit[ "]/u.test(b);
   const shown = blocks.filter((b) => isCredit(b) && mustShow(b));
   const folded = blocks.filter((b) => !shown.includes(b));
