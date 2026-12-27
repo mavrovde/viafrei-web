@@ -165,7 +165,16 @@ describe.each([
 ])("a choice made while something older is still on its way ($name)", ({ viewport }) => {
   const BONN = { at: "ags:05314000", label: "Bonn", how: "manual" };
 
-  /** The home with Bonn kept; `slow` holds the permission's answer, or every ask for cards, until it is let go. */
+  const label = async (page: Page): Promise<string> => ((await page.locator("#place-pill-label").textContent()) ?? "").trim();
+  const kept = (page: Page): Promise<string | null> => page.evaluate(() => (JSON.parse(localStorage.getItem("viafrei.place") ?? "null") as { label: string } | null)?.label ?? null);
+  /** A phone folds the bar into one line as soon as Bonn is named (#1177): the visitor opens it first. A desktop shows every row. */
+  const openBar = async (page: Page): Promise<void> => {
+    const opener = page.locator("#place-open");
+    if (await opener.isVisible()) await opener.click();
+    expect(await page.locator("#place-geo").isVisible()).toBe(true);
+  };
+
+  /** The home with Bonn kept and the bar open; `slow` holds the permission's answer, or every ask for cards, until it is let go. */
   async function slowHome(slow: "permission" | "cards"): Promise<{ ctx: BrowserContext; page: Page; asked: () => number; letGo: () => Promise<void> }> {
     const ctx = await browser.newContext({ viewport, geolocation: { latitude: 52.0, longitude: 9.0, accuracy: 900 }, permissions: ["geolocation"] });
     ctx.setDefaultTimeout(2000);
@@ -195,6 +204,10 @@ describe.each([
     // the island comes in a file of its own, after the first paint: once it runs, Bonn's hold is on and the bar listens
     await page.waitForSelector("#place-slot[data-pending]", { state: "attached" });
     if (holding) await expect.poll(() => asks.length).toBe(1);
+    const before = asks.length;
+    await openBar(page);
+    // opening the bar is no choice: Bonn is still kept, named and waited for, and nothing more was asked
+    expect([await page.locator("#place-slot[data-pending]").count(), await label(page), await kept(page), asks.length]).toEqual([1, "Bonn", "Bonn", before]);
     const letGo = async (): Promise<void> => {
       holding = false;
       const tick = (): Promise<void> => page.evaluate(() => navigator.permissions.query({ name: "geolocation" }).then(() => new Promise((done) => setTimeout(done, 0))));
@@ -208,8 +221,6 @@ describe.each([
     };
     return { ctx, page, asked: () => asks.length, letGo };
   }
-  const label = async (page: Page): Promise<string> => ((await page.locator("#place-pill-label").textContent()) ?? "").trim();
-  const kept = (page: Page): Promise<string | null> => page.evaluate(() => (JSON.parse(localStorage.getItem("viafrei.place") ?? "null") as { label: string } | null)?.label ?? null);
   const query = (page: Page): string => new URL(page.url()).search;
   /** Nothing is held or marked as loading any more. */
   const settled = async (page: Page): Promise<void> => void (await page.waitForFunction(() => document.querySelector("#place-slot[data-pending], #place-slot.is-updating, #place-pill[aria-busy]") === null));
