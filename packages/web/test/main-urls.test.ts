@@ -34,8 +34,8 @@ const declared = new Set([...robotsTxt().matchAll(/^Sitemap: (\S+)$/gmu)].map((m
 /** The sitemap a family's URL is listed in, and that sitemap's XML as the shell builds it. */
 function sitemapOf(u: MainUrl): { readonly path: string; readonly xml: string } {
   if (u.family === "page") return { path: PAGES_SITEMAP, xml: sitemapXml(() => null) };
-  if (u.family === "motorway") return { path: motorwaysSitemap(u.lang), xml: motorwaysLangXml(u.lang, MOTORWAY_REGISTER, null) };
-  return { path: placesSitemap(u.lang), xml: placesLangXml(u.lang, POPULAR_PLACES.map(popularSlug), null) };
+  if (u.family === "motorway") return { path: motorwaysSitemap(u.lang), xml: motorwaysLangXml(u.lang, MOTORWAY_REGISTER) };
+  return { path: placesSitemap(u.lang), xml: placesLangXml(u.lang, POPULAR_PLACES.map(popularSlug)) };
 }
 
 describe("#1110: the main URLs", () => {

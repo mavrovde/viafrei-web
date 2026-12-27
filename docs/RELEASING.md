@@ -236,7 +236,9 @@ updates or deletes one.
 
 ## The lastmod map at the cut
 
-`packages/web/src/generated/lastmod.json` dates each page for the sitemaps. It is a release
+`packages/web/src/generated/lastmod.json` dates each page of the page map for the sitemaps: a row
+moves when the page's own words or pictures in that language change, never for a change of code
+(the rule is at the top of `packages/web/scripts/lastmod.ts`). It is a release
 artefact: no feature commit changes it, and at the release it must be current
 (`scripts/check_lastmod_commits.sh`, run by `Site gates` on every pull request over its own
 commits; on the release pull request, whose range moves the version, it also runs

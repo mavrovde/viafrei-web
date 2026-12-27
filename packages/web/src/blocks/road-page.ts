@@ -15,6 +15,7 @@
 import { pagedRows } from "../lib/card-rows.js";
 import { esc, jumpLinks, LAND_KEYS, landNameOf, PAGE_HEAD_COPY, raw, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
+import { roadIsListed } from "../lib/road-list.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
@@ -199,7 +200,8 @@ export function roadPageModel(read: BlockRead, at: Date): RoadPageModel | null {
     at,
     items,
     more: d["more"] === true,
-    // an ended item is one of the last seven days (`groupOf`)
+    // the API's rule of a listed road, for a page asked while no road list was read (`roadIsListed`); an ended item is one
+    // of the last seven days (`groupOf`)
     indexable: items.some((i) => i.group !== "soon"),
     lastmod: stamps.length === 0 ? null : new Date(Math.max(...stamps)),
     mainPlace: main === null ? null : { ags: main.ags, name: main.name, slug: main.slug },
@@ -395,8 +397,15 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, li
 
 type RoadRead = { readonly kind: "ok"; readonly html: string } | { readonly kind: "missing"; /** by the API's own problem (`ApiCache`) */ readonly said?: true } | { readonly kind: "failed" };
 
+type RoadPageOptions = {
+  readonly timeoutMs?: number;
+  readonly now?: () => Date;
+  /** The sitemaps' cache (`sitemapApiCache`), whose road list says whether the page may be indexed, as it says what the road sitemap holds. */
+  readonly catalogue?: ApiCache;
+};
+
 /** One road's page by its canonical id: its 404 is no road (the 404 page), any other failure unavailable. */
-export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: { readonly timeoutMs?: number; readonly now?: () => Date } = {}): Promise<RoadRead> {
+export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: RoadPageOptions = {}): Promise<RoadRead> {
   const q = roadQueryOf(id);
   if (q === null) return { kind: "missing" };
   const params = { road: q.road, limit: ROAD_SITUATIONS_READ, ...(q.state === null ? {} : { state: q.state }) };
@@ -407,6 +416,7 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: {
   // the live map's two reads, the index's, the Land's and the home's (kept and shared): asked after the road's own and
   // beside it, dropped past the map's budget, never waited for by a page whose road read failed
   const liveP = readLiveMapWithin(cache, lang, LIVE_MAP_READ_MS, t);
+  const listedP = o.catalogue === undefined ? null : roadIsListed(o.catalogue, id, o.timeoutMs);
   const answer = await answerP;
   // the API's 404 is no such road (the 404 page); a road no reading names is a 200 with an empty list, its page
   if (answer.state === "not-found") return { kind: "missing", ...(answer.said === true ? { said: true } : {}) };
@@ -415,14 +425,16 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: {
   if (meta === null) return { kind: "failed" };
   const read: BlockRead = { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
   const m = roadPageModel(read, o.now?.() ?? new Date(Date.parse(meta.generatedAt) + answer.ageMs));
-  return m === null ? { kind: "failed" } : { kind: "ok", html: renderRoadPage(lang, read, m, await liveP) };
+  if (m === null) return { kind: "failed" };
+  const [live, listed] = await Promise.all([liveP, listedP]);
+  return { kind: "ok", html: renderRoadPage(lang, read, { ...m, indexable: listed ?? m.indexable }, live) };
 }
 
 /**
  * `raw`: the address after `road/` (`b51`, `nw/l249`, or another spelling of one): the canonical id → the page, another
  * spelling → 301, anything else or a road the API does not know → the 404 page, the API not answering → 503.
  */
-export async function resolveRoadPageFromApi(lang: Lang, raw: string, cache: ApiCache, o: { readonly timeoutMs?: number; readonly now?: () => Date } = {}): Promise<RoadPageAnswer> {
+export async function resolveRoadPageFromApi(lang: Lang, raw: string, cache: ApiCache, o: RoadPageOptions = {}): Promise<RoadPageAnswer> {
   const a = roadAddress(raw);
   if (a.kind === "none") return { kind: "missing" };
   if (a.kind === "respell") return { kind: "redirect", to: roadPath(lang, a.id) };

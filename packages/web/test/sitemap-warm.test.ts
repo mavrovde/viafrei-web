@@ -17,7 +17,9 @@ import { boundKey } from "../src/lib/log-mask.js";
 import { SETTING_SPECS, readSettings } from "../src/lib/settings.js";
 import { SITEMAP_FILE_KINDS, sitemapFile, sitemapFileKey, type SitemapFileKind } from "../src/lib/sitemap-files.js";
 import { clearHeldSitemaps, heldSitemaps } from "../src/lib/sitemap-held.js";
-import { clearHeldExits, clearSitemapApiCache } from "../src/lib/sitemap-api.js";
+import { clearHeldExits } from "../src/lib/exit-list.js";
+import { clearHeldRoads } from "../src/lib/road-list.js";
+import { clearSitemapApiCache } from "../src/lib/sitemap-api.js";
 import { SITEMAP_WARM_READY_MS, clearSitemapWarm, warmReady, warmSitemaps, type SitemapBuild } from "../src/lib/sitemap-warm.js";
 import { GET as healthz } from "../src/pages/healthz.js";
 import { GET as placesRoute } from "../src/pages/sitemap-places-[lang].xml.js";
@@ -43,6 +45,7 @@ afterEach(() => {
   clearSitemapWarm();
   clearHeldSitemaps();
   clearHeldExits();
+  clearHeldRoads();
   clearSitemapApiCache();
   clearSiteApiCache();
 });

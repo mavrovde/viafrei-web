@@ -3,11 +3,11 @@
  * page and the index read off the digest's fragments, the breadcrumbs (one list for the visible trail and the
  * JSON-LD), the exit page's graph with the LCL's credit inside it, and the new words in every page language.
  */
+import { all } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import de from "../src/i18n/de.json" with { type: "json" };
 import { t } from "../src/i18n/index.js";
 import { motorwayHeadOf, motorwayIndexHeadOf } from "../src/lib/motorway-head.js";
-import { lastmodOf } from "../src/site/lastmod.js";
 import { LCL_CREDIT } from "../src/site/lcl-credit.js";
 import { TITLE_FIT, fitTitle, pageMeta } from "../src/site/meta.js";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
@@ -26,8 +26,8 @@ const locs = (xml: string): string[] => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)
 
 describe("the exit sitemaps (#1025)", () => {
   const exits = [
-    { road: "A7", slug: "exit-4-probeort-3", day: "2099-01-01" },
-    { road: "A24", slug: "exit-1-hamburg-horn", day: null },
+    { road: "A7", slug: "exit-4-probeort-3" },
+    { road: "A24", slug: "exit-1-hamburg-horn" },
   ];
   it("one file per language, every entry its exit page — address and lastmod only, its alternates are in the page's head (2.4.2)", () => {
     for (const lang of LIVE_LANGS) {
@@ -37,22 +37,14 @@ describe("the exit sitemaps (#1025)", () => {
       expect(exitsSitemap(lang)).toBe(`/sitemap-exits-${lang}.xml`);
     }
   });
-  it("an entry's lastmod: the day its state last moved; the template's day only for an exit with none (a cut never stamps every exit)", () => {
-    const xml = exitsLangXml("de", exits, "2026-10-20");
-    expect([...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1])).toEqual(["2099-01-01", "2026-10-20"]);
-    expect(exitsLangXml("de", [{ road: "A7", slug: "exit-1-x", day: "2026-01-01" }], "2026-12-21")).toContain("<lastmod>2026-01-01</lastmod>");
-    expect(exitsLangXml("de", [])).toMatch(/<urlset[^>]*><\/urlset>\n$/);
+  it("an entry has no lastmod: a closure's first day or a release's is no day the page's lasting content changed (viafrei-web#358)", () => {
+    expect(all(exitsLangXml("de", exits), "lastmod")).toEqual([]);
+    expect(locs(exitsLangXml("de", []))).toEqual([]);
   });
-  it("the index names the de and en exit files (#49) with the register's newest day, or the template's when the register did not answer", () => {
-    const files = indexFiles("2099-01-01");
-    expect(files.filter((f) => f.path.startsWith("/sitemap-exits-")).map((f) => f.path)).toEqual(["de", "en"].map((l) => exitsSitemap(l as Lang)));
-    for (const l of ["de", "en"] as const) {
-      expect(files.find((f) => f.path === exitsSitemap(l))?.lastmod, l).toBe("2099-01-01");
-      expect(indexFiles(null).find((f) => f.path === exitsSitemap(l))?.lastmod, l).toBe(lastmodOf("motorway", l));
-      // the register's newest day even when older than the template's: the template's day only when none was read
-      expect(indexFiles("2000-01-01").find((f) => f.path === exitsSitemap(l))?.lastmod, l).toBe("2000-01-01");
-      expect(indexFiles(null, "2000-01-02").find((f) => f.path === stationsSitemap(l))?.lastmod, l).toBe("2000-01-02");
-    }
+  it("the index names the de and en exit files (#49), without a day; the station files with the station list's newest", () => {
+    const files = indexFiles("2000-01-02");
+    expect(files.filter((f) => f.path.startsWith("/sitemap-exits-"))).toEqual(["de", "en"].map((l) => ({ path: exitsSitemap(l as Lang), lastmod: null })));
+    for (const l of ["de", "en"] as const) expect(files.find((f) => f.path === stationsSitemap(l))?.lastmod, l).toBe("2000-01-02");
     expect(newestDay(["2026-10-01", null, "2026-10-03"])).toBe("2026-10-03");
   });
 });

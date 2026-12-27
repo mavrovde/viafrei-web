@@ -1,6 +1,6 @@
 /**
  * "Redirect once" (owner 2026-10-27, 2.4.4): a visitor ENTERING on a German page is sent once to the same page in
- * their language; a click in the language menu keeps the choice in `vf_lang`. Every condition of
+ * their language; a click in the language menu keeps the choice in `vf_lang`, told by the menu's script. Every condition of
  * `src/i18n/lang-redirect.ts` is judged here in both directions, then the Response the middleware returns.
  */
 import { readFileSync } from "node:fs";
@@ -15,7 +15,6 @@ import {
   languageResponse,
   mayRedirect,
   twinPath,
-  withPickMarker,
   type LangDecision,
 } from "../src/i18n/lang-redirect.js";
 import { LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
@@ -108,7 +107,7 @@ describe("the decision table (2.4.4)", () => {
   });
 
   it("HEAD, POST and every other method pass untouched", () => {
-    for (const m of ["HEAD", "POST", "PUT", "OPTIONS"]) expect(decide("/de/connect", {}, m), m).toMatchObject({ kind: "none", why: "not a GET" });
+    for (const m of ["HEAD", "POST", "PUT", "OPTIONS"]) expect(decide("/de/connect", {}, m).kind, m).toBe("none");
   });
 
   it("places, stations and motorway addresses go to their twin; the route words are the same in every language", () => {
@@ -147,34 +146,39 @@ describe("the decision table (2.4.4)", () => {
 });
 
 describe("the language menu's choice (vf_lang)", () => {
-  it("the marker is stripped by a 302 to the clean address, and a same-origin click stores the page's language", () => {
-    expect(decide("/de/connect?setlang=1", { "sec-fetch-site": "same-origin" })).toEqual({ kind: "pick", location: "/de/connect", cookie: "de" });
-    expect(decide("/bg/connect?setlang=1", { "sec-fetch-site": "same-origin" })).toEqual({ kind: "pick", location: "/bg/connect", cookie: "bg" });
-    expect(decide("/datenschutz?setlang=1", { "sec-fetch-site": "same-origin" })).toEqual({ kind: "pick", location: "/datenschutz", cookie: "de" });
-    expect(decide("/de/autobahn/a7?towards=x&setlang=1", { "sec-fetch-site": "same-origin" })).toEqual({ kind: "pick", location: "/de/autobahn/a7?towards=x", cookie: "de" });
+  const OURS = { "sec-fetch-site": "same-origin", "sec-fetch-mode": "no-cors" };
+
+  it("the menu's own POST to the address chosen keeps that page's language, German and the current one included", () => {
+    const kept = ["/de/connect", "/bg/connect", "/en", "/datenschutz", "/uk/autobahn/a7", "/ru/place/koeln"].map((p) => decide(p, OURS, "POST"));
+    expect(kept).toEqual(["de", "bg", "en", "de", "uk", "ru"].map((cookie) => ({ kind: "keep", cookie })));
   });
 
-  it("an old browser (no Sec-Fetch-Site) clicking on our page is a click of ours, with our page as Referer (same-origin, #1110) or none", () => {
+  it("an old browser (no Sec-Fetch-Site) is ours with our page as Referer (same-origin, #1110); saying neither, it keeps nothing", () => {
     expect(SECURITY_HEADERS["Referrer-Policy"]).toBe("same-origin");
-    expect(decide("/de/connect?setlang=1", { "sec-fetch-site": null, referer: null })).toMatchObject({ kind: "pick", cookie: "de" });
-    expect(decide("/de/connect?setlang=1", { "sec-fetch-site": null, referer: "https://viafrei.de/bg/connect" })).toMatchObject({ kind: "pick", cookie: "de" });
+    const old = (referer: string | null): string => decide("/de/connect", { "sec-fetch-site": null, referer }, "POST").kind;
+    expect([old("https://viafrei.de/bg/connect"), old(null), old(""), old("https://evil.example/")]).toEqual(["keep", "none", "none", "none"]);
   });
 
-  it("a marker from another site, or typed, is dropped but stores nothing", () => {
-    expect(decide("/de/connect?setlang=1", { "sec-fetch-site": "cross-site" })).toEqual({ kind: "pick", location: "/de/connect", cookie: null });
-    expect(decide("/de/connect?setlang=1", { "sec-fetch-site": "none" })).toMatchObject({ cookie: null });
-    expect(decide("/de/connect?setlang=1", { "sec-fetch-site": null, referer: "https://evil.example/" })).toMatchObject({ cookie: null });
+  it("a POST from another site, or to an address in no language, keeps nothing", () => {
+    for (const site of ["cross-site", "same-site", "none"]) expect(decide("/de/connect", { "sec-fetch-site": site }, "POST").kind, site).toBe("none");
+    expect(["/", "/fragment/sources", "//evil.example/de"].map((p) => decideLanguage("POST", new URL(`http://viafrei.de${p}`), new Headers(OURS)).kind)).toEqual(["none", "none", "none"]);
   });
 
-  it("a marker on an address in no language, or on a POST, does nothing", () => {
-    expect(decide("/?setlang=1", { "sec-fetch-site": "same-origin" })).toMatchObject({ kind: "none" });
-    expect(decide("/de/connect?setlang=1", { "sec-fetch-site": "same-origin" }, "POST")).toMatchObject({ kind: "none" });
+  it("the old marker's address leads for good to the clean one, for a GET and a HEAD, the rest of the query kept", () => {
+    for (const m of ["GET", "HEAD"]) {
+      const at = ["/de/connect?setlang=1", "/?setlang=1", "/datenschutz?setlang=1", "/de/autobahn/a7?towards=x&setlang=1", "/en?setlang="].map((p) => decide(p, { "user-agent": "Googlebot/2.1" }, m));
+      expect(at, m).toEqual(["/de/connect", "/", "/datenschutz", "/de/autobahn/a7?towards=x", "/en"].map((location) => ({ kind: "pick", location, cookie: null })));
+    }
   });
 
-  it("withPickMarker adds the marker before a fragment and after an existing query", () => {
-    expect(withPickMarker("/de/connect")).toBe("/de/connect?setlang=1");
-    expect(withPickMarker("/de/connect#beta")).toBe("/de/connect?setlang=1#beta");
-    expect(withPickMarker("/de/autobahn/a7?towards=x")).toBe("/de/autobahn/a7?towards=x&setlang=1");
+  it("…from a page of ours still open from before it keeps the choice; from another site, or typed, it keeps none", () => {
+    const cookie = (h: Readonly<Record<string, string | null>>): unknown => decide("/bg/connect?setlang=1", h);
+    expect(cookie({ "sec-fetch-site": "same-origin" })).toMatchObject({ cookie: "bg" });
+    for (const h of [{ "sec-fetch-site": "cross-site" }, { "sec-fetch-site": "none" }, { "sec-fetch-site": null, referer: null }]) expect(cookie(h)).toMatchObject({ kind: "pick", cookie: null });
+  });
+
+  it("a marker on an address in no language is no address of ours: no redirect to another host", () => {
+    expect(["/fragment/x?setlang=1", "//evil.example?setlang=1"].map((p) => decideLanguage("GET", new URL(`http://viafrei.de${p}`), new Headers()).kind)).toEqual(["none", "none"]);
   });
 
   it("hasLangChoice and langOfPath", () => {
@@ -197,13 +201,17 @@ describe("the responses", () => {
     expect(r?.headers.get("set-cookie")).toBeNull();
   });
 
-  it("a menu click is a 302 to the clean address carrying the first-party cookie: Path=/, a year, Lax, Secure, HttpOnly", () => {
-    const r = languageResponse(decide("/de/connect?setlang=1", { "sec-fetch-site": "same-origin" }));
-    expect(r?.status).toBe(302);
-    expect(r?.headers.get("location")).toBe("/de/connect");
-    expect(r?.headers.get("cache-control")).toBe("private, no-store");
-    expect(r?.headers.get("set-cookie")).toBe(`vf_lang=de; Path=/; Max-Age=${String(LANG_COOKIE_MAX_AGE_S)}; SameSite=Lax; Secure; HttpOnly`);
+  const cookie = `vf_lang=de; Path=/; Max-Age=${String(LANG_COOKIE_MAX_AGE_S)}; SameSite=Lax; Secure; HttpOnly`;
+  const wire = (r: Response | null): readonly unknown[] => [r?.status, ...["location", "cache-control", "vary", "set-cookie"].map((h) => r?.headers.get(h))];
+
+  it("the menu's choice is a 204 with the first-party cookie: Path=/, a year, Lax, Secure, HttpOnly; no cache keeps it", () => {
+    expect(wire(languageResponse(decide("/de/connect", { "sec-fetch-site": "same-origin" }, "POST")))).toEqual([204, null, "private, no-store", "Accept-Language, Cookie", cookie]);
     expect(LANG_COOKIE_MAX_AGE_S).toBe(31_536_000);
+  });
+
+  it("the old marker's address is a 301; no cache keeps it, for one visitor's carries the cookie and the next one's does not", () => {
+    expect(wire(languageResponse(decide("/de/connect?setlang=1", { "sec-fetch-site": "same-origin" })))).toEqual([301, "/de/connect", "private, no-store", "Accept-Language, Cookie", cookie]);
+    expect(wire(languageResponse(decide("/de/connect?setlang=1")))).toEqual([301, "/de/connect", "private, no-store", "Accept-Language, Cookie", null]);
   });
 
   it("nothing to do is no response at all", () => {
@@ -212,7 +220,7 @@ describe("the responses", () => {
 });
 
 describe("a redirect carries the page's security headers (2.4.4 review N1)", () => {
-  it("the language 302 with its cookie and the legacy 301 keep their own headers and gain the CSP and SECURITY_HEADERS", () => {
+  it("the old marker's 301 with its cookie and the legacy 301 keep their own headers and gain the CSP and SECURITY_HEADERS", () => {
     const pick = securedRedirect(languageResponse(decide("/de/connect?setlang=1", { "sec-fetch-site": "same-origin" }))!);
     const legacy = securedRedirect(new Response(null, { status: 301, headers: { location: "/de/place/koeln", "cache-control": "public, max-age=86400" } }));
     for (const r of [pick, legacy]) {
@@ -220,7 +228,7 @@ describe("a redirect carries the page's security headers (2.4.4 review N1)", () 
       for (const [k, v] of Object.entries(SECURITY_HEADERS)) expect(r.headers.get(k), k).toBe(v);
       expect(r.headers.get("x-content-type-options")).toBe("nosniff");
     }
-    expect(pick.status).toBe(302);
+    expect(pick.status).toBe(301);
     expect(pick.headers.get("location")).toBe("/de/connect");
     expect(pick.headers.get("cache-control")).toBe("private, no-store");
     expect(pick.headers.get("vary")).toBe("Accept-Language, Cookie");
@@ -238,7 +246,7 @@ describe("a redirect carries the page's security headers (2.4.4 review N1)", () 
   });
 });
 
-describe("wired once, in the middleware, before the page renders; the menu carries the marker", () => {
+describe("wired once, in the middleware, before the page renders", () => {
   it("the middleware returns the decision's response before next(), and marks a German page that may redirect", () => {
     const mw = read("src/middleware.ts");
     const at = mw.indexOf("languageResponse(decideLanguage(context.request.method, context.url, context.request.headers))");
@@ -246,11 +254,6 @@ describe("wired once, in the middleware, before the page renders; the menu carri
     expect(at).toBeLessThan(mw.indexOf("inApiProblems(seen, () => next())"));
     expect(mw).toContain("mayRedirect(context.url.pathname)");
     expect(mw).toContain('headers.set("Cache-Control", "private, no-cache")');
-  });
-
-  it("every link of the language list goes through withPickMarker", () => {
-    const list = read("src/components/LanguageList.astro");
-    expect(list).toContain("href: withPickMarker(hrefs?.[l] ?? pathFor(page, l))");
   });
 });
 
@@ -269,14 +272,5 @@ describe("the Datenschutz page names the cookie (German, so on every language's 
     expect(src).toContain("es entsteht keine Verbindung zu Google und es wird kein Cookie von Google gesetzt (Google Consent Mode v2 im Basic-Modus)");
     expect(src).toContain("bis dahin entsteht keine Verbindung zu Microsoft und es wird kein Cookie von Microsoft gesetzt.");
     expect(src).not.toMatch(/es wird kein Cookie gesetzt/);
-  });
-});
-
-describe("the menu's marker links are not crawled", () => {
-  it("every language link of the menu is rel=nofollow (the head's hreflang names the languages; a crawler following ?setlang=1 would spend a redirect per link)", () => {
-    const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", "components", "LanguageList.astro"), "utf8");
-    const links = src.match(/<a href=\{x\.href\}[^>]*>/g) ?? [];
-    expect(links.length).toBeGreaterThanOrEqual(2);
-    for (const a of links) expect(a).toContain('rel="nofollow"');
   });
 });

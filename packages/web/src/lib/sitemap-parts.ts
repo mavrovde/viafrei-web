@@ -18,7 +18,7 @@
  *   the 503 with Retry-After (`sitemap-held.ts`). A part past the last one the total gives is a 404.
  * - **Skipped, not refused**: a record whose slug no page of its kind takes (a charging or fuel slug `isEnergySlug`
  *   refuses; a stop that is not `<station slug>/<stop key>` as the stop page reads its address) is left out and the
- *   rest of the part stands, as the exit file skips a malformed exit (`exitEntriesOf`): one odd record never takes
+ *   rest of the part stands: one odd record never takes
  *   thousands of pages out of a sitemap.
  * - **The days**: a record's lastmod is the UTC day of its `lastModified` (a charging site's is already a day); a
  *   record without one has none. A kind index and `/sitemap-index.xml` date a part by the newest day of the last body

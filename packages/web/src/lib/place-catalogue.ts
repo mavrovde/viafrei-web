@@ -107,7 +107,7 @@ export async function cachedPlaceIndex(index: ApiCache, timeoutMs?: number): Pro
 }
 
 /**
- * Asks the place index once per process, from its first request (as `warmExitCatalogue` the exit list): a cold
+ * Asks the place index once per process, from its first request (as `warmExitList` the exit list): a cold
  * replica's first late place page then finds the index held, never a 50 000-place read inside a page's budget.
  */
 export function warmPlaceIndex(apiUrl: string): void {

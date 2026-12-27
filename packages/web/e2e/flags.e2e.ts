@@ -3,8 +3,7 @@
  *   - the menus' HTML with the flags taken out is, byte for byte after
  *     whitespace, the HTML of the menus before #989 (`test/__golden__/langmenu-before-989.json`,
  *     captured from the build of c50385e91): names, `lang`, `hreflang`, links and
- *     the current marker are unchanged, and the only additions are the flag and
- *     (2.4.4) the `?setlang=1` choice marker on each link;
+ *     the current marker are unchanged, and the only addition is the flag;
  *   - one sprite per page, outside every `<details>`, and every flag's `<use>`
  *     points at a `<symbol>` of it; English carries two flags, GB then US, every
  *     other language one, in the header AND the footer menu;
@@ -57,14 +56,11 @@ afterAll(async () => {
 
 const squash = (s: string): string => s.replace(/\s+/g, " ").replace(/> </g, "><").trim();
 const menus = (html: string): string[] => [...html.matchAll(/<details class="langmenu"[\s\S]*?<\/details>/g)].map((m) => m[0]);
-// 2.4.4: every menu link also carries the language-choice marker (`?setlang=1`, `i18n/lang-redirect.ts`) and rel="nofollow"; and the
-// summary's name begins with its visible badge, "DE – " (WCAG 2.5.3, axe-core 4.14's label-content-name-mismatch) — the three other
-// changes since #989, taken out here like the flags so the rest is still judged against the frozen golden.
+// The summary's name begins with its visible badge, "DE – " (WCAG 2.5.3, axe-core 4.14's label-content-name-mismatch) — the one
+// other change since #989, taken out here like the flags so the rest is still judged against the frozen golden.
 const withoutFlags = (menu: string): string =>
   menu
     .replace(/<span class="langs__flags" aria-hidden="true">[\s\S]*?<\/span>/g, "")
-    .replace(/\?setlang=1"/g, '"')
-    .replace(/ rel="nofollow"/g, "")
     .replace(/(<summary class="langmenu__summary" aria-label=")([^"]*?) – ([^"]*">\s*<span aria-hidden="true">)\2</, "$1$3$2<");
 
 describe("the flags are the only change to the menus (#989)", () => {

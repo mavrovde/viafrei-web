@@ -160,7 +160,7 @@ function pageHtml(p: PageParts, rows: Conditions): string {
 
 /**
  * The page from its reads (`segment`: an exit page's path segment). The road's page is `index, follow`; an exit page's
- * robots are its verdict's (`EXIT_ROBOTS`).
+ * robots and its canonical are its verdict's (`head.ts`).
  */
 export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, o: Partial<MotorwayPageView> = {}): MotorwayApiAnswer {
   const view: MotorwayPageView = { ...PLAIN_VIEW, ...o };

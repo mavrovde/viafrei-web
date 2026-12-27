@@ -17,6 +17,7 @@
  * board runs no script at all (v1.8.18): there the row is its no-script self — links and a GET form.
  */
 import LanguageList from "./LanguageList.astro";
+import { langChoiceScript } from "../i18n/lang-choice.js";
 import PlaceBar from "./PlaceBar.astro";
 import RoadSign from "./RoadSign.astro";
 import { t } from "../i18n/index.js";
@@ -117,7 +118,7 @@ const keptCheck = 'try{if(localStorage.getItem("viafrei.place"))document.getElem
   {scripts && <script is:inline set:html={ownIsland !== null ? `${headScript}\n;${keptCheck}` : headScript} />}
   {/* #1186: a recent place stored before the types is upgraded once (`lib/recent-kinds.ts`) */}
   {scripts && <script is:inline set:html={recentKindsScript()} />}
-  {scripts && <script is:inline set:html={actionBarScript() + connectHowScript()} />}
+  {scripts && <script is:inline set:html={actionBarScript() + connectHowScript() + langChoiceScript()} />}
 </header>
 <div class="actionbar">
   <a class="btn btn--primary" href={page === "start" ? "#start" : connect}><span class="cta-long">{t(lang, "hero.primary")}</span><span class="cta-short">{t(lang, "nav.cta")}</span></a>

@@ -6,7 +6,9 @@
  */
 import { siteApiCache } from "../home/from-api.js";
 import type { Lang } from "../site/pages.js";
-import { placeSlugsOf, readCatalogue, readExits, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf } from "./sitemap-api.js";
+import { readExits } from "./exit-list.js";
+import { readRoads } from "./road-list.js";
+import { placeSlugsOf, readCatalogue, readMotorwayRoads, sitemapApiCache, stateEntriesOf, stationEntriesOf } from "./sitemap-api.js";
 import { exitsLangXml, motorwaysLangXml, placesLangXml, roadsLangXml, stationsLangXml, statesLangXml } from "../site/sitemaps.js";
 import { sitemapAnswer, SITEMAP_RETRY_AFTER_S } from "./sitemap-held.js";
 import { SETTINGS } from "./settings.js";
@@ -44,7 +46,7 @@ export async function sitemapFile(kind: SitemapFileKind, lang: Lang, apiUrl: str
     case "exits": {
       // the exit list the exit pages' robots read (`readExits`): a held list is answered as held (degraded)
       const list = await readExits(cache);
-      return sitemapAnswer(key, list === null ? null : exitsLangXml(lang, list.entries), EXITS_RETRY_AFTER_S, list !== null && list.held);
+      return sitemapAnswer(key, list === null ? null : exitsLangXml(lang, list.register.listed), EXITS_RETRY_AFTER_S, list !== null && list.held);
     }
     case "stations": {
       // from the site's cache, where the station pages hold the same list (`warmStationIndex`): read once per process
@@ -53,9 +55,9 @@ export async function sitemapFile(kind: SitemapFileKind, lang: Lang, apiUrl: str
       return sitemapAnswer(key, list === null ? null : stationsLangXml(lang, list), SITEMAP_RETRY_AFTER_S);
     }
     case "roads": {
-      const rows = await readCatalogue(cache, "roads");
-      const list = rows === null ? null : roadEntriesOf(rows);
-      return sitemapAnswer(key, list === null ? null : roadsLangXml(lang, list), SITEMAP_RETRY_AFTER_S);
+      // the road list the road pages' robots read (`readRoads`): a held list is answered as held (degraded)
+      const list = await readRoads(cache);
+      return sitemapAnswer(key, list === null ? null : roadsLangXml(lang, list.entries), SITEMAP_RETRY_AFTER_S, list !== null && list.held);
     }
     case "states": {
       const rows = await readCatalogue(cache, "states");

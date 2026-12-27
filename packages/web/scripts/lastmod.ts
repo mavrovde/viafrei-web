@@ -4,22 +4,24 @@
  * #531's build day gave every URL the same date on every deploy, which tells a
  * search engine nothing).
  *
- * THE RULE. A page's content is
- *   - the source files it renders, followed transitively from its route file
- *     through relative imports — WITHOUT the chrome every page shares (the
- *     document shell, header, footer, language list, consent bar) and without
- *     code that renders no words of its own (`lib/`, `location/`,
- *     `analytics/`, `security/`, the page map, the styles); `catalogue.json`
- *     counts without its `release` block, which moves at every release;
- *   - the catalogue strings of ITS language that those files name: every
- *     dotted literal that is a key or a key prefix of the deck
- *     (`"connectPage.title"`, `` `day.${id}.scene` `` → `day.`);
- *   - its own title and description: the deck keys `pageMeta` reads for it
- *     (`META_KEYS`; the brand suffix is chrome).
+ * THE RULE (viafrei-web#358). A page's lasting content is the words and pictures of its own, in ITS language:
+ *   - the catalogue strings its files name: every dotted literal that is a key or a key prefix of the deck
+ *     (`"connectPage.title"`, `` `day.${id}.scene` `` → `day.`), looked for in the files it renders, followed
+ *     transitively from its route file through relative imports, WITHOUT what every page shares (`CHROME`);
+ *   - its own title and description: the deck keys `pageMeta` reads for it (`META_KEYS`; the brand suffix is chrome);
+ *   - a legal page's own text, the German one and its own language's;
+ *   - the pictures it shows, and the tools and the contract a page prints (`WORDS`; the catalogue without its
+ *     `release` block, which moves at every release).
+ * Code says no words, so a changed file of code moves nothing: until 0.30 every file counted, with all 22 languages',
+ * and nearly every page carried the day of the last release. The words of the live cards (`blocks/copy/`,
+ * `home/copy/`) are no page's own: they frame what is reported at the moment.
  * The content hash is SHA-256 over those, in a fixed order. The DATE is kept
  * while the hash is unchanged and set to the day of the regeneration when it
  * moves, so the date is the day a person changed what the page says — never
  * the build's or the request's day, and the same across any number of deploys.
+ *
+ * A place's and a motorway's page have no row: what they hold comes from the API, which gives no day it changed, and
+ * no honest date is known; their sitemaps leave `<lastmod>` out.
  *
  * WHEN (#934). The map is a RELEASE ARTEFACT: it is regenerated once, at the
  * cut, in the release commit, and a feature commit never touches it (the push
@@ -46,7 +48,7 @@
  * unchanged content keeps its date, a changed page moves alone.
  */
 import { execFileSync } from "node:child_process";
-import { createHash, type Hash } from "node:crypto";
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -60,12 +62,13 @@ import { toolPath } from "./tool-path.js";
 export const WEB_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const LASTMOD_FILE = join(WEB_ROOT, "src", "generated", "lastmod.json");
 
-/** The rows of the map: every page of `pages.ts` but the 404 and the News page, plus the place pages. */
-type LastmodKey = `${PageId | "place" | "motorway"}:${Lang}`;
+/** The rows of the map: every page of `pages.ts` but the 404 and the News page. */
+type HashedPage = Exclude<PageId, "404" | "news">;
+type LastmodKey = `${HashedPage}:${Lang}`;
 export type { LastmodMapV2 } from "../src/site/lastmod-map.js";
 
 /** The route file each page is rendered from (the German legal pages share their layout with this one). */
-export const ENTRY: Readonly<Record<Exclude<PageId, "404" | "news"> | "place" | "motorway", string>> = {
+export const ENTRY: Readonly<Record<HashedPage, string>> = {
   start: "src/pages/[lang]/index.astro",
   connect: "src/pages/[lang]/connect.astro",
   developers: "src/pages/[lang]/developers.astro",
@@ -77,11 +80,9 @@ export const ENTRY: Readonly<Record<Exclude<PageId, "404" | "news"> | "place" | 
   terms: "src/pages/[lang]/terms.astro",
   // the road hub (GSC 2026-12-21)
   roads: "src/pages/[lang]/road.astro",
-  place: "src/pages/[lang]/place/[slug].astro",
-  // #715: the motorway index (a page of the map) and a motorway page (dynamic, by its template like a place page)
+  // #715: the motorway index
   motorways: "src/pages/[lang]/autobahn.astro",
-  motorway: "src/pages/[lang]/autobahn/[road]/[...rest].astro",
-  // #1041: the station catalogue (a page of the map); a station page's sitemap day is the newer of this and its record's
+  // #1041: the station catalogue
   stations: "src/pages/[lang]/station.astro",
   // #1074: the index of the sixteen Länder (a page of the map)
   states: "src/pages/[lang]/states.astro",
@@ -89,7 +90,7 @@ export const ENTRY: Readonly<Record<Exclude<PageId, "404" | "news"> | "place" | 
   examples: "src/pages/[lang]/examples.astro",
 };
 
-/** Shared by every page, or code that prints no words of its own: not a page's content. */
+/** Shared by every page, or code that names no words of its own: not followed when a page's files are read. */
 export const CHROME: readonly string[] = [
   "src/layouts/Base.astro",
   "src/components/Header.astro",
@@ -104,21 +105,8 @@ export const CHROME: readonly string[] = [
   "src/analytics/",
   "src/security/",
   "src/styles/",
-  // the API's transport plumbing (viafrei-web#219 review): the site cache, its limiter and its read timing, and the
-  // operations not in the contract yet; they decide when and how an answer is read, never what a page says. Kept
-  // hashed: `api/client.ts` (the language an answer is asked in), `api/place-cards.ts` (which cards answered) and
-  // `api/trim.ts` (the fields the cache keeps of an answer), as each shapes what a page shows
-  "src/api/cache.ts",
-  "src/api/cache/",
-  "src/api/pending-operations.ts",
-  // the small shared helpers, which say no words of their own: named one by one, because a shared part that does (a
-  // credit line, a card's frame) is content
-  "src/shared/json.ts",
-  "src/shared/html.ts",
-  "src/shared/text.ts",
-  "src/shared/geo.ts",
-  "src/shared/attributes.ts",
-  "src/shared/answers.ts",
+  // the API's client and its cache: they decide when and how an answer is read, never what a page says
+  "src/api/",
 ];
 
 export type Reader = (rel: string) => string | null;
@@ -166,7 +154,7 @@ export function legalTextFiles(texts: LegalTexts = LEGAL_TEXTS): Readonly<Record
   return out;
 }
 
-/** The content files of a page, sorted: its closure without the chrome. */
+/** The files a page renders, sorted: its closure without the chrome. */
 export function closure(entry: string, read: Reader = diskReader): string[] {
   const seen = new Set<string>();
   const stack = [entry];
@@ -186,6 +174,17 @@ export function closure(entry: string, read: Reader = diskReader): string[] {
   return [...seen].sort(codeUnitOrder);
 }
 
+/** The files that hold a page's own words or pictures; `.astro`: a legal text written as a component. */
+const WORDS = /^src\/(?:assets\/|legal\/.*\.json$|components\/Legal\w+\.astro$|generated\/(?:catalogue|contract)\.json$)/;
+/** A file of one language (`…/uk.json`): only that language's page says its words. */
+const LANGUAGE_FILE = /\/([a-z]{2})\.json$/;
+
+/** Whether a file the page renders holds words or pictures of its own in `lang`. */
+function saysWords(rel: string, lang: Lang): boolean {
+  const of = LANGUAGE_FILE.exec(rel)?.[1];
+  return WORDS.test(rel) && (of === undefined || of === lang);
+}
+
 /** What of a file counts: `catalogue.json` without its release block, everything else verbatim. */
 function contentOf(rel: string, text: string): string {
   if (rel === "src/generated/catalogue.json") {
@@ -202,7 +201,7 @@ function contentOf(rel: string, text: string): string {
  * suffix every title carries: chrome. `test/lastmod.test.ts` compares this with
  * meta.ts's own text, so the two cannot drift.
  */
-export const META_KEYS: Readonly<Record<Exclude<PageId, "404" | "news"> | "place" | "motorway", readonly string[]>> = {
+export const META_KEYS: Readonly<Record<HashedPage, readonly string[]>> = {
   start: ["meta.tagline", "meta.pitch", "meta.titleTagline"],
   connect: ["seo.connectTitle", "seo.connectDescription"],
   developers: ["seo.developersTitle", "seo.developersDescription"],
@@ -216,10 +215,6 @@ export const META_KEYS: Readonly<Record<Exclude<PageId, "404" | "news"> | "place
   stations: ["seo.stationsTitle", "seo.stationsDescription"],
   states: ["statePages.title", "statePages.description"],
   examples: ["seo.examplesTitle", "examplesPage.lead"],
-  // the dynamic pages' own title (`placeMeta` in meta.ts); their descriptions and the motorway's head are the blocks
-  // copy's `heads` (`blocks/heads.ts`), hashed with the page's files
-  place: ["place.pageTitle"],
-  motorway: [],
 };
 
 function flatten(tree: unknown, prefix: string, out: Record<string, string>): Record<string, string> {
@@ -235,9 +230,8 @@ export function deckOf(lang: Lang, read: Reader = diskReader): Record<string, st
   return flatten(JSON.parse(text), "", {});
 }
 
-// A page's files are the same for every language and a deck the same for every page, so `allHashes` would scan each
-// page's texts once per language and walk every deck key for every literal it found: the dotted literals are read
-// once per texts array, and each deck's keys sorted once, a literal's keys then found by binary search.
+// A page's files are the same for every language and a deck the same for every page: the dotted literals are read once per
+// texts array, and each deck's keys sorted once, a literal's keys then found by binary search.
 // Both caches are keyed by object identity: a texts array or a deck must not be changed after it was first passed in.
 const literalsCache = new WeakMap<readonly string[], readonly string[]>();
 const keysCache = new WeakMap<Readonly<Record<string, string>>, { readonly sorted: readonly string[]; readonly tops: ReadonlySet<string> }>();
@@ -289,16 +283,11 @@ function deckLines(texts: readonly string[], flat: Readonly<Record<string, strin
 }
 
 /** The content hash of one page in one language. */
-export function pageHash(page: PageId | "place" | "motorway", lang: Lang, read: Reader = diskReader): string {
-  if (page === "404" || page === "news") throw new Error(`lastmod: ${page} carries no content hash`);
-  return hashOf(page, pageFiles(page, read), deckOf(lang, read));
-}
-
-type HashedPage = Exclude<PageId, "404" | "news"> | "place" | "motorway";
+export const pageHash = (page: HashedPage, lang: Lang, read: Reader = diskReader): string => hashOf(page, lang, pageFiles(page, read), deckOf(lang, read));
 
 /**
- * The files hashed as a page's content, sorted: its closure without the chrome and, for a legal page, its own text's
- * closure too. Throws on the shapes the legal-text block above refuses.
+ * The files a page's content is looked for in, sorted: its closure without the chrome and, for a legal page, its own
+ * text's closure too. Throws on the shapes the legal-text block above refuses.
  */
 export function contentFiles(page: HashedPage, read: Reader = diskReader, texts: LegalTexts = LEGAL_TEXTS): string[] {
   const legal = legalTextFiles(texts);
@@ -315,26 +304,20 @@ export function contentFiles(page: HashedPage, read: Reader = diskReader, texts:
   return [...files].sort(codeUnitOrder);
 }
 
-/** A page's file closure and each file's hashed content — the same for every language. */
-
+type PageFiles = { readonly files: readonly string[]; readonly texts: readonly string[] };
+/** A page's files and what counts of each — the same for every language. */
 function pageFiles(page: HashedPage, read: Reader): PageFiles {
   const files = contentFiles(page, read);
   return { files, texts: files.map((f) => contentOf(f, read(f)!)) };
 }
 
-type PageFiles = { readonly files: readonly string[]; readonly texts: readonly string[] };
-
-/** The running hash over a page's files, before any deck line: the same for every language, so `allHashes` makes it once. */
-function filesHash({ files, texts }: PageFiles): Hash {
+/** A page's hash in one language: its files with words, then the deck lines its files name. */
+function hashOf(page: HashedPage, lang: Lang, { files, texts }: PageFiles, deck: Readonly<Record<string, string>>): string {
   const h = createHash("sha256");
-  for (let i = 0; i < files.length; i++) h.update(`\0file ${files[i]}\0${texts[i]}`);
-  return h;
-}
-
-/** A page's hash in one language: its files' running hash (a copy, so the caller's stays unfinished) and the deck lines. */
-function hashOf(page: HashedPage, files: PageFiles, deck: Readonly<Record<string, string>>, head: Hash = filesHash(files)): string {
-  const h = head.copy();
-  for (const line of deckLines(files.texts, deck, META_KEYS[page])) h.update(`\0deck ${line}`);
+  files.forEach((f, i) => {
+    if (saysWords(f, lang)) h.update(`\0file ${f}\0${texts[i] ?? ""}`);
+  });
+  for (const line of deckLines(texts, deck, META_KEYS[page])) h.update(`\0deck ${line}`);
   return h.digest("hex");
 }
 
@@ -347,14 +330,11 @@ export function allHashes(from: Reader = diskReader): Record<LastmodKey, string>
     return memo.get(rel) ?? null;
   };
   const out: Partial<Record<LastmodKey, string>> = {};
-  const ids: HashedPage[] = [...PAGES.map((p) => p.id).filter((id): id is Exclude<PageId, "404" | "news"> => id !== "404" && id !== "news"), "place", "motorway"];
+  const ids = PAGES.map((p) => p.id).filter((id): id is HashedPage => id !== "404" && id !== "news");
   const decks = new Map(LIVE_LANGS.map((lang) => [lang, deckOf(lang, read)] as const));
   for (const id of ids) {
     const page = pageFiles(id, read);
-    // the files are hashed once per page, not once per language (22 times the same megabytes); each language's hash
-    // continues a copy of that state with its deck lines, byte for byte the hash `pageHash` gives (a test holds the two equal)
-    const head = filesHash(page);
-    for (const lang of LIVE_LANGS) out[`${id}:${lang}`] = hashOf(id, page, decks.get(lang)!, head);
+    for (const lang of LIVE_LANGS) out[`${id}:${lang}`] = hashOf(id, lang, page, decks.get(lang)!);
   }
   return out as Record<LastmodKey, string>;
 }
@@ -423,8 +403,7 @@ export function freshProblems(text: string, hashes: Readonly<Record<string, stri
 export const todayBerlin = (now: Date = new Date()): string => berlinDayOf(now);
 
 /** The newest commit day (`YYYY-MM-DD`) among a page's content files — the seed of a row the map has never held. */
-function gitDay(page: PageId | "place" | "motorway"): string | null {
-  if (page === "404" || page === "news") return null;
+function gitDay(page: HashedPage): string | null {
   const files = closure(ENTRY[page]);
   const out = execFileSync(toolPath("git"), ["-c", "color.ui=false", "log", "-1", "--format=%cs", "--", ...files], { cwd: WEB_ROOT, encoding: "utf8" }).trim();
   return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : null;
@@ -489,7 +468,7 @@ if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.
     // A seed is a map whose every row is "unchanged since its last commit".
     const pages: Record<string, readonly [string, string]> = {};
     for (const key of Object.keys(hashes)) {
-      const day = gitDay(key.split(":")[0] as PageId | "place" | "motorway");
+      const day = gitDay(key.split(":")[0] as HashedPage);
       if (day !== null) pages[key] = [hashes[key as LastmodKey], day];
     }
     prev = { version: 2, pages };

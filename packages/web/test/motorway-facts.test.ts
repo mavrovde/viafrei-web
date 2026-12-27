@@ -46,7 +46,7 @@ async function pageOf(lang: Lang, edit: (e: Env) => void = () => undefined, o: {
   edit(e);
   const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(e), ...o.respond } });
   mocks.push(m);
-  const r = await fetchMotorwayPageFromApi(lang, "A3", createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), o.segment === undefined ? {} : { segment: o.segment, verdict: "listed" }, () => NOW);
+  const r = await fetchMotorwayPageFromApi(lang, "A3", createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), o.segment === undefined ? {} : { segment: o.segment, verdict: { road: "A3", slug: o.segment } }, () => NOW);
   if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
   return { html: r.html, asked: m.calls.map((c) => c.operationId) };
 }

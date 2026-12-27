@@ -214,7 +214,7 @@ describe("the API path's road page has today's sections, in today's order", () =
 
   it("an exit page has today's sections but the road's questions, as today's exit page", async () => {
     const { cache } = cacheOf();
-    const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, { segment: "exit-21-probeort-20", verdict: "listed" }, () => NOW));
+    const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, { segment: "exit-21-probeort-20", verdict: { road: ROAD, slug: "exit-21-probeort-20" } }, () => NOW));
     // today's exit page: the exit's two directions (#exit-ways) stand in the first block, before the Ampel
     expect(outlineOf(html).map((h) => h.id)).toEqual(["exit-ways-h", "ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "motorway-ask-t"]);
   });

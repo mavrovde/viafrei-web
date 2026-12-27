@@ -11,7 +11,6 @@ csp	packages/web/test/csp.test.ts	<script type="application/ld+json" nonce="${no
 csp	packages/web/test/csp.test.ts	<script nonce="${nonce}">1</script>
 feed	packages/web/test/news.test.ts	<category term="plan"/>
 feed	packages/web/test/news.test.ts	<link rel="self" type="application/atom+xml" href="https://viafrei.de${feedPath(l)}"/>
-feed	packages/web/test/place-routes.test.ts	<loc>https://viafrei.de/${l}/place/koeln</loc><lastmod>${lastmodOf("place", l)!}</lastmod>
 source	packages/web/test/credit-links.test.ts	<li lang="de"><a href={c.url}
 source	packages/web/test/desk-1180.test.ts	<html lang={htmlLangOf(lang)} class={desk ? "has-desk" : undefined}>
 source	packages/web/test/desk-1180.test.ts	<div class="desk desk--news">
@@ -27,7 +26,6 @@ source	packages/web/test/place-asks.test.ts	`<article class="pcard pcard--${c.ve
 source	packages/web/test/place-asks.test.ts	`<p class="pcard__ask"><span class="pcard__asklabel">${safe(copy.ask.label)}:</span> <q class="pcard__q">${fillHtml(cardAsk(lang, c.id), { place: nameHtml(place) })}</q></p>`
 sequence	packages/web/e2e/motorway-amenities.e2e.ts	<span class="mw-key mw-key--amen" aria-hidden="true"></span>${legend}</li>
 sequence	packages/web/e2e/site.e2e.ts	class="credit__licence" href="${licenceTextFor(r.license)!.url}"
-feed	packages/web/test/seo-241.test.ts	<lastmod>2026-01-01</lastmod>
 feed	packages/web/e2e/seo-241.e2e.ts	<loc>${ORIGIN}/sitemap-exits-de.xml</loc>
 feed	packages/web/e2e/seo-241.e2e.ts	<loc>${ORIGIN}/sitemap-exits-${l}.xml</loc>
 source	packages/web/test/home-990.test.ts	<script is:inline set:html={fillScript()} />

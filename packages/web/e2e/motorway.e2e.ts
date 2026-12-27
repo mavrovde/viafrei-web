@@ -6,7 +6,6 @@
  * the per-language sitemaps list them; the Autobahn card on a place page links
  * to them and nothing is shown twice.
  */
-import { withPickMarker } from "../src/i18n/lang-redirect.js";
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -86,8 +85,7 @@ describe("a motorway page (#715)", () => {
       try {
         await page.goto(`${BASE}${path}`, { waitUntil: "load" });
         const hrefs = await page.locator("header a[hreflang]").evaluateAll((as) => as.map((a) => [a.getAttribute("hreflang") ?? "", a.getAttribute("href") ?? ""] as const));
-        // 2.4.4: each menu link carries the choice marker, which the shell strips with a 302 to the clean address
-        expect(new Map(hrefs)).toEqual(new Map(LIVE_LANGS.map((l) => [l, withPickMarker(want(l))])));
+        expect(new Map(hrefs)).toEqual(new Map(LIVE_LANGS.map((l) => [l, want(l)])));
         for (const [l, href] of hrefs) {
           const res = await page.goto(`${BASE}${href}`, { waitUntil: "load" });
           expect(res?.status(), `${l} ${href}`).toBe(200);
@@ -160,7 +158,8 @@ describe("sitemaps and robots (#715)", () => {
       const xml = (await get(`/sitemap-motorways-${l}.xml`)).body;
       // the fixture's register: twelve roads, the A10 of #1051 (D3) and the A59 the recorded Köln answers name
       expect(xml.match(/<url>/g)?.length, l).toBe(14);
-      expect(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)?.length, l).toBe(14);
+      // no day is known on which a motorway's page changed (viafrei-web#358)
+      expect(all(xml, "lastmod"), l).toEqual([]);
       expect((await get(`/sitemap-places-${l}.xml`)).body.match(/<url>/g)?.length, l).toBe(places);
     }
     expect((await get("/sitemap-motorways-xx.xml")).status).toBe(404);

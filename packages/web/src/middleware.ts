@@ -16,7 +16,7 @@ import { resolveMapApps } from "./blocks/map-app.js";
 import { varyWith } from "./lib/vary.js";
 import { currentAgentClass, withAgentClass } from "./lib/agent-class.js";
 import { countVerifiedRefused, forgetGone, keepRendered, verifiedReplay } from "./lib/page-held.js";
-import { warmExitCatalogue } from "./lib/sitemap-api.js";
+import { warmExitList } from "./lib/exit-list.js";
 import { warmPlaceIndex } from "./lib/place-page.js";
 import { warmStationIndex } from "./blocks/station-index.js";
 import { siteApiCache } from "./home/from-api.js";
@@ -105,8 +105,8 @@ const CLARITY = STAGING ? undefined : CLARITY_ID;
  */
 export const onRequest = defineMiddleware(async (context, next) => {
   const env = readEnv();
-  // viafrei-web#13: the exit catalogue the exit pages' robots read, asked from the first request too (`warmExitCatalogue`)
-  warmExitCatalogue(env.apiUrl);
+  // viafrei-web#13: the exit list the exit pages' robots read, asked from the first request too (`warmExitList`)
+  warmExitList(env.apiUrl);
   // the place index a late place page names its place from, held from the first request too (`warmPlaceIndex`)
   warmPlaceIndex(env.apiUrl);
   // the station catalogue the station and place pages read their links and notices from (`warmStationIndex`)
@@ -157,8 +157,8 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   }
 
   // 2.4.4 (owner 2026-10-27, "redirect once"): a visitor entering on a German page is sent once to the same page in
-  // their language, and a click in the language menu keeps that choice in `vf_lang` (`i18n/lang-redirect.ts`, where
-  // the conditions, the cookie decision and the privacy reasoning are written down). Pure header logic, no I/O.
+  // their language, and a click in the language menu keeps that choice in `vf_lang` (its own small POST, #358;
+  // `i18n/lang-redirect.ts` holds the conditions, the cookie decision and the privacy reasoning). Header logic, no I/O.
   const switched = languageResponse(decideLanguage(context.request.method, context.url, context.request.headers));
   if (switched !== null) return securedRedirect(switched);
 

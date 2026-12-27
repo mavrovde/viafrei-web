@@ -11,6 +11,10 @@
  * the process was given none — and never a missing `<lastmod>`. The 404 has
  * no row and is in no sitemap: null, and the element is then left out. A row
  * whose page has gone is never read, because the sitemaps iterate the page map.
+ *
+ * Only a page of the map has a day here. A place's, a motorway's, an exit's and a
+ * Land's page hold what the API answers, which gives no day it changed: they carry
+ * no `<lastmod>` (viafrei-web#358).
  */
 import map from "../generated/lastmod.json" with { type: "json" };
 import catalogue from "../generated/catalogue.json" with { type: "json" };
@@ -32,10 +36,10 @@ export function releaseDay(env: Env = processEnv()): string {
 }
 
 /** A page's `<lastmod>` from `rows` (the map's pages); `lastmodOf` is this over the committed map. */
-export function lastmodFrom(rows: LastmodMapV2["pages"], page: PageId | "place" | "motorway", lang: Lang, newSinceCut: () => string = releaseDay): string | null {
+export function lastmodFrom(rows: LastmodMapV2["pages"], page: PageId, lang: Lang, newSinceCut: () => string = releaseDay): string | null {
   if (page === "news") return entriesFor(lang)[0]?.date ?? null;
   if (page === "404") return null;
   return rows[`${page}:${lang}`]?.[1] ?? newSinceCut();
 }
 
-export const lastmodOf = (page: PageId | "place" | "motorway", lang: Lang): string | null => lastmodFrom(ROWS, page, lang);
+export const lastmodOf = (page: PageId, lang: Lang): string | null => lastmodFrom(ROWS, page, lang);

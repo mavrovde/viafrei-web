@@ -122,7 +122,7 @@ describe("#1076 the prices of one station: a person's view only (PF2/PF3), and a
 
 describe("the energy sitemaps: charging listed again (owner 2026-12-21, superseding #49 A), fuel too (owner ruling 2026-12-21, supersedes #1167 S1)", () => {
   it("robots.txt names the charging and fuel indexes in de and en; one charging route, one fuel route", () => {
-    const named = [...ALL_SITEMAPS, ...indexFiles("2026-11-01", "2026-11-01", "2026-11-01", "2026-11-01").map((f) => f.path)];
+    const named = [...ALL_SITEMAPS, ...indexFiles("2026-11-01", "2026-11-01").map((f) => f.path)];
     expect(named.filter((p) => /fuel/.test(p))).toEqual(["/sitemap-fuel-de.xml", "/sitemap-fuel-en.xml"]);
     expect(named.filter((p) => /charging/.test(p))).toEqual(["/sitemap-charging-de.xml", "/sitemap-charging-en.xml"]);
     expect(robotsTxt().match(/^Sitemap: .*fuel.*$/gmu)).toEqual(["Sitemap: https://viafrei.de/sitemap-fuel-de.xml", "Sitemap: https://viafrei.de/sitemap-fuel-en.xml"]);
