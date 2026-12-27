@@ -139,6 +139,31 @@ describe("the API's refusals a page met: counted through the streamed body, on t
     }
   });
 
+  it("a page's 503 says where its time went: its one call to the API and how long it took, beside the page's own time", async () => {
+    const { setLogSink } = await import("../src/lib/log.js");
+    const { createApiCache } = await import("../src/api/cache.js");
+    const lines: string[] = [];
+    const restore = setLogSink((l) => lines.push(l));
+    const late = () => async (): Promise<Response> => {
+      const cache = createApiCache({ baseUrl: "http://api.test", env: {}, fetchImpl: () => new Promise((done) => setTimeout(() => done(new Response("{}", { status: 503 })), 60)) });
+      await cache.get("/v1/weather-risk", { at: "50.9,6.9" }, {});
+      return new Response(null, { status: 503 });
+    };
+    try {
+      expect((await run("person", late)).status).toBe(503);
+      expect((await run("person", unavailable)).status).toBe(503);
+      const failed = lines.map((l) => JSON.parse(l) as Record<string, number>).filter((l) => (l["kind"] as unknown) === "route_5xx");
+      expect(failed).toHaveLength(2);
+      expect(failed[0]).toMatchObject({ calls: 1, joined: 0, queueMaxMs: expect.any(Number) as number });
+      expect(failed[0]!["callMaxMs"]).toBeGreaterThanOrEqual(50);
+      expect(failed[0]!["readWaitMs"]).toBeGreaterThanOrEqual(failed[0]!["callMaxMs"]! - 1);
+      // a page that asked nothing says so: its 503 is its own
+      expect(failed[1]).toMatchObject({ calls: 0, joined: 0, readWaitMs: 0, queueMaxMs: 0, callMaxMs: 0 });
+    } finally {
+      restore();
+    }
+  });
+
   it("a verified crawler's 200 that met a refusal is not held: the fuller copy held before stays the replay", async () => {
     await run("crawler", page("full-render"));
     expect(heldPages().pages).toBe(1);

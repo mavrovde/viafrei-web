@@ -37,8 +37,9 @@ export const stationStopPath = (lang: Lang, slug: string, key: string): `/${stri
  * old five-part address (`OLD_STOP_KEY`) of a known station naming none, and for every stop of a station that is gone.
  * Without the station's own board its stop place is unknown and takes a place among the stops asked, so one of the walk
  * may have fallen off the list: a key found is still the page, a key not found is then the 503, never a 404 or a 410.
- * A station the API says to have no board of its own (its 404 of type `not-found`) is no such case: nothing is unread, so
- * a key not found is the 404 or the 410 (prod 2026-12-27: old addresses of such stations answered 503 for good).
+ * A station the API says to have no board of its own (its 404 of type `not-found`) is no such case: asking again changes
+ * nothing, so a key not found is the 404 or the 410 (prod 2026-12-27: old addresses of such stations answered 503 for
+ * good). Its list is the one its card shows, cut alike: a stop past that end is linked nowhere, and is the 404 too.
  */
 export async function resolveStationStop(lang: Lang, raw: string, key: string, api: StationApiPath): Promise<StationStopAnswer> {
   const a = stationAddress(raw);
