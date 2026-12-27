@@ -34,7 +34,8 @@ async function vitestOver(root: string, texts: ReadonlyMap<string, string>): Pro
     async transform(code: string, id: string): Promise<string | undefined> {
       const path = id.split("?")[0] ?? "";
       if (path.endsWith(INLINE)) return withModules(code, texts);
-      return texts.get(path);
+      // a module read as text (`?raw`: the styles look for the classes it writes) stays the text it is
+      return /[?&]raw\b/.test(id) ? undefined : texts.get(path);
     },
   };
   return createVitest(
@@ -53,6 +54,7 @@ async function vitestOver(root: string, texts: ReadonlyMap<string, string>): Pro
       update: "none",
       // each test's own limit is the runner's; a leftover of a stopped test is no verdict
       testTimeout: 0,
+      hookTimeout: 0,
       dangerouslyIgnoreUnhandledErrors: true,
     },
     { plugins: [plugin] },

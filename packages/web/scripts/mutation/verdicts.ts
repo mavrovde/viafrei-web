@@ -3,26 +3,32 @@
  * Knows nothing of processes: `ask` loads a file (`judges.ts`), a test gives an own one.
  *
  * 1. Every test file that reaches a judged module runs once: which mutants does each test come by, how long is it.
- * 2. The quick tests are asked first, a file at a time, about every mutant they come by that is still alive.
+ * 2. The module's own tests and the quick ones are asked first, a file at a time, about every mutant they come by that
+ *    is still alive; then, about what lives, every other test that comes by it: no mutant is called alive because the
+ *    test that kills it was not asked.
  * 3. What is left is judged from the first import on, once per mutant: a rule read while the module loads, or an answer
  *    a module remembers, does not change in the middle of a loaded file.
  */
 import type { Fact, Job } from "./job.js";
 import type { Ask, Run } from "./judges.js";
 
-export type Verdict = { readonly mutant: number; readonly killed: boolean; /** How many tests come by it; 0 is a decision no test reads. */ readonly tests: number };
+export type Verdict = { readonly mutant: number; readonly killed: boolean; /** How many tests come by it; 0 is a decision no test reads. */ readonly tests: number; /** Of the files that meet it only while loading, those left unasked (`LOADS`). */ readonly unasked: number };
 
 type Test = { readonly id: string; readonly name: string; readonly file: string; readonly ms: number; readonly ok: boolean; readonly by: readonly number[]; steady: boolean };
 
-/** The tests asked, by their length: each step the slower ones, and fewer of them for one mutant. */
+/** The tests asked first, by their length: each step the slower ones, and fewer of them for one mutant. */
 const STEPS = [
   { upToMs: 5, tests: 300 },
   { upToMs: 50, tests: 15 },
   { upToMs: 500, tests: 5 },
   { upToMs: Number.POSITIVE_INFINITY, tests: 3 },
 ] as const;
-/** The last judgement of one mutant: at most this many test files, and no more of them once their tests take this long. */
+/**
+ * The last judgement of one mutant: at most this many test files, and no more of them once their tests take this long.
+ * One that is met only while loading has no other judgement, so it is given many more.
+ */
 const LOADS = { files: 12, ms: 10_000 } as const;
+const ONLY_LOADED = { files: 60, ms: 60_000 } as const;
 /** A test gets this long, or ten times what it takes where that is more. */
 const PATIENCE_MS = 2_000;
 /** Its process is stopped this much later: a loop without an end lets nobody else speak. */
@@ -34,8 +40,8 @@ const job = (j: Partial<Job> & Pick<Job, "mode">): Job => ({ mutants: {}, on: nu
 
 export class RedTests extends Error {}
 
-/** One loading for one mutant: the tests of a file it leaves out, the time of the others, and its rank: the mutants its narrowest test comes by, or, for one met while loading, those the file loads by the time it takes. */
-type Case = { readonly rank: number; readonly file: string; readonly leaveOut: readonly string[]; readonly ms: number; readonly longest: number };
+/** One loading for one mutant: the tests of a file it leaves out, and the time of the others. */
+type Case = { readonly file: string; readonly leaveOut: readonly string[]; readonly ms: number; readonly longest: number };
 
 const sumOf = (tests: readonly Test[]): number => tests.reduce((sum, t) => sum + t.ms, 0);
 
@@ -88,44 +94,61 @@ class Court {
   private readonly atWork = new Set<number>();
   /** Per test, the mutants it has yet to say something of. */
   private readonly open: Map<Test, number[]>;
+  /** What each test has said: the mutants that lived under it. */
+  private readonly lived = new Map<Test, Set<number>>();
 
   constructor(
     mutants: readonly number[],
     private readonly reach: Reach,
     private readonly ask: Ask,
     private readonly atOnce: number,
+    /** Whether a test file names the module of a mutant: the module's own tests. */
+    private readonly isOwn: (file: string, mutant: number) => boolean,
   ) {
     this.alive = new Set(mutants);
     this.open = new Map(reach.tests.filter((t) => t.ok).map((t) => [t, []]));
-    this.deal();
   }
 
   /**
-   * Each mutant's tests, as many of each length as `STEPS` allows: of those, the ones that come by the fewest mutants,
-   * for a test of one rule says more about it than a page that has a thousand of them.
+   * The mutants each test has yet to be asked about. At `first`, for one mutant, as many tests of each length as `STEPS`
+   * allows, the module's own and then the quicker ones; after that all of them, less those that said it lived.
    */
-  private deal(): void {
+  private deal(first: boolean): void {
     const asked = new Map<number, number[]>();
-    for (const t of [...this.open.keys()].sort((a, b) => a.by.length - b.by.length)) {
-      const step = STEPS.findIndex((s) => t.ms <= s.upToMs);
-      for (const m of t.by) {
-        if (!this.alive.has(m)) continue;
-        const counts = asked.get(m) ?? STEPS.map(() => 0);
-        asked.set(m, counts);
-        if ((counts[step] ?? 0) >= (STEPS[step]?.tests ?? 0)) continue;
-        counts[step] = (counts[step] ?? 0) + 1;
-        this.open.get(t)?.push(m);
+    for (const t of this.open.keys()) this.open.set(t, []);
+    const byTime = [...this.open.keys()].sort((a, b) => a.ms - b.ms);
+    for (const own of [true, false]) {
+      for (const t of byTime) {
+        const step = STEPS.findIndex((s) => t.ms <= s.upToMs);
+        for (const m of t.by) {
+          if (!this.alive.has(m) || this.isOwn(t.file, m) !== own || this.lived.get(t)?.has(m) === true) continue;
+          const counts = asked.get(m) ?? STEPS.map(() => 0);
+          asked.set(m, counts);
+          if (first && (counts[step] ?? 0) >= (STEPS[step]?.tests ?? 0)) continue;
+          counts[step] = (counts[step] ?? 0) + 1;
+          this.open.get(t)?.push(m);
+        }
       }
     }
   }
 
-  async tries(tell: (line: string) => void): Promise<void> {
+  /** Asks the tests, step by step; `all`: then every test about what is still alive. */
+  async tries(all: boolean, tell: (line: string) => void): Promise<void> {
+    this.deal(true);
+    await this.steps((ms) => tell(`${String(this.alive.size)} alive after the first tests of up to ${String(ms)} ms`));
+    if (!all || this.alive.size === 0) return;
+    this.deal(false);
+    await this.steps(() => undefined);
+    tell(`${String(this.alive.size)} alive after every test that comes by them`);
+  }
+
+  private async steps(after: (upToMs: number) => void): Promise<void> {
     for (const [i, step] of STEPS.entries()) {
       const from = STEPS[i - 1]?.upToMs ?? -1;
       const files = new Map<string, Test[]>();
       for (const t of this.open.keys()) if (t.ms > from && t.ms <= step.upToMs) files.set(t.file, [...(files.get(t.file) ?? []), t]);
       await workOff(this.atOnce, () => this.nextFile(files));
-      tell(`${String(this.alive.size)} alive after the tests of up to ${String(step.upToMs)} ms`);
+      after(step.upToMs);
     }
   }
 
@@ -170,18 +193,22 @@ class Court {
     if (f.is === "killed") this.alive.delete(f.mutant);
     else if (f.is === "lived") {
       const t = byId.get(f.test);
-      if (t !== undefined) this.open.set(t, (this.open.get(t) ?? []).filter((m) => m !== f.mutant));
+      if (t === undefined) return;
+      this.open.set(t, (this.open.get(t) ?? []).filter((m) => m !== f.mutant));
+      this.lived.set(t, (this.lived.get(t) ?? new Set()).add(f.mutant));
     } else if (f.is === "unsteady") {
       const t = byId.get(f.test);
       if (t !== undefined) t.steady = false;
     }
   }
 
-  /** The mutants still alive, each switched on before anything is loaded. */
-  async loads(): Promise<void> {
+  /** The mutants still alive, each switched on before anything is loaded. Answers how many files of each were left unasked. */
+  async loads(): Promise<ReadonlyMap<number, number>> {
     const files = new Map<string, Test[]>();
     for (const t of this.reach.tests) files.set(t.file, [...(files.get(t.file) ?? []), t]);
-    const queue = [...this.alive].map((m) => ({ m, cases: [...files].flatMap(([file, tests]) => this.caseOf(m, file, tests)).sort((a, b) => a.rank - b.rank || a.ms - b.ms).slice(0, LOADS.files) }));
+    const met = new Set(this.reach.tests.flatMap((t) => (t.ok ? t.by : [])));
+    const unasked = new Map<number, number>();
+    const queue = [...this.alive].map((m) => ({ m, most: met.has(m) ? LOADS : ONLY_LOADED, cases: [...files].flatMap(([file, tests]) => this.caseOf(m, file, tests)).sort((a, b) => Number(this.isOwn(b.file, m)) - Number(this.isOwn(a.file, m)) || a.ms - b.ms) }));
     const sound = new Map<string, Promise<boolean>>();
     const kills = async (c: Case, m: number): Promise<boolean> => {
       if (await this.passes(c, m)) return false;
@@ -196,13 +223,14 @@ class Court {
       if (next === undefined) return null;
       return async () => {
         let spent = 0;
-        for (const c of next.cases) {
-          if (spent > LOADS.ms) return;
+        for (const [i, c] of next.cases.entries()) {
+          if (i >= next.most.files || spent > next.most.ms) return void unasked.set(next.m, next.cases.length - i);
           spent += c.ms;
           if (await kills(c, next.m)) return void this.alive.delete(next.m);
         }
       };
     });
+    return unasked;
   }
 
   /** What a file is asked of one mutant: every test when the loading comes by it, else the tests that do. */
@@ -211,7 +239,7 @@ class Court {
     const asked = tests.filter((t) => t.ok && (loaded || t.by.includes(m)));
     if (asked.length === 0) return [];
     const mine = new Set(asked);
-    return [{ rank: loaded ? (this.reach.loads.get(file)?.size ?? 0) * (100 + sumOf(asked)) : Math.min(...asked.map((t) => t.by.length)), file, leaveOut: tests.filter((t) => !mine.has(t)).map((t) => t.id), ms: sumOf(asked), longest: Math.max(...asked.map((t) => t.ms)) }];
+    return [{ file, leaveOut: tests.filter((t) => !mine.has(t)).map((t) => t.id), ms: sumOf(asked), longest: Math.max(...asked.map((t) => t.ms)) }];
   }
 
   private async passes(c: Case, on: number | null): Promise<boolean> {
@@ -221,16 +249,16 @@ class Court {
 }
 
 /** The verdict on each mutant 0 to `count` - 1. Throws `RedTests` when the tests do not pass as they are. */
-export async function verdictsOf(o: { readonly count: number; /** Not judged: equal to the source. */ readonly leave: ReadonlySet<number>; readonly tests: readonly string[]; readonly ask: Ask; readonly atOnce: number; /** Whether what lives is judged from a loading of its own. */ readonly loads: boolean; readonly redAllowed: (test: string) => boolean; readonly tell: (line: string) => void }): Promise<Verdict[]> {
+export async function verdictsOf(o: { readonly count: number; /** Not judged: equal to the source. */ readonly leave: ReadonlySet<number>; readonly tests: readonly string[]; readonly ask: Ask; readonly atOnce: number; /** Whether what lives is judged from a loading of its own. */ readonly loads: boolean; /** Whether a test file is of the mutant's own module: asked first. */ readonly isOwn: (file: string, mutant: number) => boolean; readonly redAllowed: (test: string) => boolean; readonly tell: (line: string) => void }): Promise<Verdict[]> {
   const reach = await reachOf(o.tests, o.ask, o.atOnce, o.redAllowed);
   const all = Array.from({ length: o.count }, (_, i) => i);
   const met = new Map<number, number>();
   for (const t of reach.tests) if (t.ok) for (const m of t.by) met.set(m, (met.get(m) ?? 0) + 1);
   for (const by of reach.loads.values()) for (const m of by) met.set(m, (met.get(m) ?? 0) + 1);
-  const court = new Court(all.filter((m) => met.has(m) && !o.leave.has(m)), reach, o.ask, o.atOnce);
+  const court = new Court(all.filter((m) => met.has(m) && !o.leave.has(m)), reach, o.ask, o.atOnce, o.isOwn);
   o.tell(`${String(reach.tests.length)} tests of ${String(o.tests.length)} files come by ${String(met.size)} of ${String(o.count)} mutants`);
-  await court.tries(o.tell);
-  if (o.loads) await court.loads();
+  await court.tries(o.loads, o.tell);
+  const unasked = o.loads ? await court.loads() : new Map<number, number>();
   o.tell(`${String(court.alive.size)} alive after a loading of their own`);
-  return all.filter((m) => !o.leave.has(m)).map((mutant) => ({ mutant, killed: met.has(mutant) && !court.alive.has(mutant), tests: met.get(mutant) ?? 0 }));
+  return all.filter((m) => !o.leave.has(m)).map((mutant) => ({ mutant, killed: met.has(mutant) && !court.alive.has(mutant), tests: met.get(mutant) ?? 0, unasked: court.alive.has(mutant) ? (unasked.get(mutant) ?? 0) : 0 }));
 }

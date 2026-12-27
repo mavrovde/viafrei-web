@@ -60,6 +60,14 @@ export function filesFor(argv: readonly string[], tracked: readonly string[], ch
 /** The words of `--tests=`; null when every test is asked. */
 export const testWords = (argv: readonly string[]): readonly string[] | null => argv.find((a) => a.startsWith("--tests="))?.slice("--tests=".length).split(",") ?? null;
 
+/** Per module, the test files that name it: its own tests, which are asked first about its mutants. */
+export function ownTests(modules: readonly string[], tests: readonly { readonly file: string; readonly text: string }[]): ReadonlySet<string>[] {
+  return modules.map((m) => {
+    const named = `${m.replace(/^packages\/web\/src/, "").replace(/\.ts$/, "")}.`;
+    return new Set(tests.filter((t) => t.text.includes(named)).map((t) => t.file));
+  });
+}
+
 /** A mutant as the report names it. */
 const nameOf = (m: Mutant): string => {
   const short = (s: string): string => s.replace(/\s+/g, " ").slice(0, 160);
@@ -86,11 +94,14 @@ async function main(argv: readonly string[]): Promise<number> {
   const words = testWords(argv);
   const judges = new Judges(atOnce, ROOT, numbered);
   try {
-    const verdicts = await verdictsOf({ count: all.length, leave: equivalent, tests: (await judges.tests()).filter((t) => isAsked(t) && (words === null || words.some((w) => t.includes(w)))), loads: true, ask: judges.ask, atOnce, redAllowed: readsSourceText, tell: (l) => say(`  ${l} (${String(Math.round((Date.now() - started) / 1000))} s)`) });
+    const tests = (await judges.tests()).filter((t) => isAsked(t) && (words === null || words.some((w) => t.includes(w))));
+    const own = ownTests(mine.map((m) => m.file), tests.map((file) => ({ file, text: readFileSync(join(ROOT, file), "utf8") })));
+    const moduleOf = mine.flatMap((m, i) => m.mutants.map(() => i));
+    const verdicts = await verdictsOf({ count: all.length, leave: equivalent, tests, isOwn: (file, m) => own[moduleOf[m] ?? -1]?.has(file) === true, loads: true, ask: judges.ask, atOnce, redAllowed: readsSourceText, tell: (l) => say(`  ${l} (${String(Math.round((Date.now() - started) / 1000))} s)`) });
     const lived = verdicts.filter((v) => !v.killed);
     for (const v of lived) {
       const m = all[v.mutant] as Mutant;
-      say(`${process.env["GITHUB_ACTIONS"] === "true" ? `::error file=${m.file},line=${String(m.line)}::` : "✗ "}${nameOf(m)}  (${v.tests === 0 ? "no test comes by" : `${String(v.tests)} tests come by`})`);
+      say(`${process.env["GITHUB_ACTIONS"] === "true" ? `::error file=${m.file},line=${String(m.line)}::` : "✗ "}${nameOf(m)}  (${v.tests === 0 ? "no test comes by" : `${String(v.tests)} tests come by`}${v.unasked === 0 ? "" : `; ${String(v.unasked)} files were not loaded for it`})`);
     }
     for (const s of stale) say(`✗ equivalent.json: ${s.file} has no mutant "${s.was}" → "${s.now}" on a line "${s.line}"`);
     say(`mutation: ${String(verdicts.length - lived.length)} killed, ${String(lived.length)} lived`);
