@@ -168,8 +168,8 @@ const runStep = (script: string, env: Record<string, string>): { status: number;
 const condOf = (t: string, id: string): string => jobIf(job(t, id)).replace(/^"(.*)"$/u, "$1");
 
 describe("the workflows", () => {
-  it("are the five this repository runs", () => {
-    expect(files).toEqual(["ci.yml", "pre-release.yml", "release-please.yml", "release.yml", "security.yml"]);
+  it("are the six this repository runs", () => {
+    expect(files).toEqual(["ci.yml", "mutation.yml", "pre-release.yml", "release-please.yml", "release.yml", "security.yml"]);
   });
 
   it("pin every action by a full commit sha, with its version beside it, and the sha the siblings pin", () => {
@@ -325,9 +325,9 @@ describe("the workflows", () => {
     for (const image of ["VF_DATABASE_IMAGE", "VF_API_IMAGE"]) expect(read("docker-compose.yml")).toMatch(new RegExp(` {4}platform: linux/amd64[^\\n]*\\n {4}image: \\$\\{${image}:`, "u"));
   });
 
-  it("save CI minutes: no schedule, prose skips every job but one, main runs a release's merge only", () => {
+  it("save CI minutes: no schedule but the night of the mutants, prose skips every job but one, main runs a release's merge only", () => {
     for (const f of files) {
-      expect(text(f), `${f} has a schedule`).not.toMatch(/^\s+schedule:/mu);
+      if (f !== "mutation.yml") expect(text(f), `${f} has a schedule`).not.toMatch(/^\s+schedule:/mu);
       expect(text(f), `${f} runs on a push to any branch`).not.toMatch(/^ {2}push:\n(?! {4}(branches: \[main\]|tags:))/mu);
     }
     for (const f of ["ci.yml", "security.yml"]) {
@@ -538,7 +538,7 @@ describe("the workflows", () => {
   });
 
   // viafrei-web#51 (the owner's decision 18 in #55): every test pipeline here stays at or under 30 minutes.
-  it("cap every job of every workflow at 30 minutes, those of the release and the pre-release at 15", () => {
+  it("cap every job of every workflow at 30 minutes, those of the release, the pre-release and the mutants at 15", () => {
     let n = 0;
     for (const f of files) {
       const t = text(f);
@@ -550,7 +550,7 @@ describe("the workflows", () => {
         const m = /^ {4}timeout-minutes: (\d+)$/mu.exec(j);
         expect(m, `${f} ${id} has timeout-minutes`).not.toBeNull();
         // the release's jobs at the owner's 15 minutes per job (release run 47804545479: a 25-minute shard)
-        expect(Number(m?.[1]), `${f} ${id}`).toBeLessThanOrEqual(f.endsWith("release.yml") ? 15 : 30);
+        expect(Number(m?.[1]), `${f} ${id}`).toBeLessThanOrEqual(f.endsWith("release.yml") || f === "mutation.yml" ? 15 : 30);
         n++;
       }
     }

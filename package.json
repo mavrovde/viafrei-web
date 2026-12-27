@@ -29,6 +29,7 @@
     "web:e2e": "vitest run --config packages/web/vitest.e2e.config.ts",
     "web:budget": "tsx packages/web/scripts/budget.ts",
     "web:inline": "VF_INLINE_WRITE=1 vitest run packages/web/test/inline-scripts.test.ts",
+    "mutation": "tsx packages/web/scripts/mutation/main.ts",
     "web:lighthouse": "tsx packages/web/scripts/lighthouse.ts",
     "web:latency": "tsx packages/web/scripts/latency.ts",
     "web:heap-load": "node packages/web/scripts/place-heap-load-run.mjs",

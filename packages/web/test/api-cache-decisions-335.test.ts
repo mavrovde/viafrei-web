@@ -2,12 +2,13 @@
 import { describe, expect, it } from "vitest";
 import { ESSENTIAL_MIN_ATTEMPT_MS, ESSENTIAL_RETRIES, ESSENTIAL_RETRY_PAUSE_MS, essentialPauseMs, mayAskAgain } from "../src/api/cache/again.js";
 import { anyOf, isTooLate, LIMITER_LATE_START_MS, LIMITER_MIN_START_MS, permitWaitMs, withTold } from "../src/api/cache/deadlines.js";
-import { afterFailure, answersFresh, freshMsOf, holdMsOf, isFresh } from "../src/api/cache/freshness.js";
+import { afterFailure, answerHoldMs, answersFresh, freshMsOf, holdMsOf, isFresh } from "../src/api/cache/freshness.js";
 import { heapBoundsOf, makeRoom } from "../src/api/cache/heap.js";
 import { copyAnswer, missedAnswer, partsAfter } from "../src/api/cache/held-answer.js";
 import { routeFigures } from "../src/api/cache/lines.js";
-import { answerOfGone, readOfStatus } from "../src/api/cache/outcome.js";
+import { answerOfGone, readOfStatus, retryAfterMsOf } from "../src/api/cache/outcome.js";
 import { type CacheRule, checkRules, DEFAULT_RULE, isVisitorsOwn, policyOf, shelfStaleMsOf } from "../src/api/cache/rule.js";
+import { SITE_CACHE_RULES } from "../src/api/cache/site-rules.js";
 import { createShelf, withinStale } from "../src/api/cache/shelf.js";
 
 const RULE: CacheRule = { freshMs: 100, maxStaleMs: 1000 };
@@ -20,6 +21,8 @@ describe("which rule a read has", () => {
     expect(policyOf(rules, DEFAULT_RULE, "/v1/catalogue/{kind}", { kind: "stations" })).toBe(only);
     expect(policyOf(rules, DEFAULT_RULE, "/v1/catalogue/{kind}", { kind: "roads" })).toBe(DEFAULT_RULE);
     expect(policyOf(rules, DEFAULT_RULE, "/v1/catalogue/{kind}", undefined)).toBe(DEFAULT_RULE);
+    const both: CacheRule = { ...RULE, only: { kind: "stations", state: "05" } };
+    expect([{ kind: "stations" }, { kind: "stations", state: "05" }].map((p) => policyOf({ "/v1/catalogue/{kind}": both }, DEFAULT_RULE, "/v1/catalogue/{kind}", p))).toEqual([DEFAULT_RULE, both]);
     expect(policyOf(rules, DEFAULT_RULE, "/v1/location", undefined)).toBe("never");
     expect(policyOf(rules, DEFAULT_RULE, "/v1/stations", undefined)).toBe(DEFAULT_RULE);
     expect(policyOf(rules, DEFAULT_RULE, "/v1/fuel/board", undefined)).toMatchObject({ holdByAnswer: true });
@@ -36,9 +39,19 @@ describe("which rule a read has", () => {
   });
   it("refuses times that do not fit together, naming the path", () => {
     expect(() => checkRules({ "/v1/nearby": { freshMs: 2, maxStaleMs: 1 } }, RULE)).toThrow(/\/v1\/nearby/u);
+    expect(() => checkRules({}, { freshMs: -1, maxStaleMs: 1 })).toThrow(/the default/u);
     expect(() => checkRules({}, { freshMs: 0, maxStaleMs: 1, bareFreshMs: 2 })).toThrow(/the default/u);
+    for (const bareFreshMs of [-1, 1001]) expect(() => checkRules({ "/v1/nearby": { ...RULE, bareFreshMs } }, RULE), String(bareFreshMs)).toThrow();
+    for (const bareFreshMs of [0, 1000]) expect(() => checkRules({ "/v1/nearby": { ...RULE, bareFreshMs }, "/v1/stations": undefined } as never, RULE), String(bareFreshMs)).not.toThrow();
     expect(() => checkRules({ "/v1/nearby": "never" }, { freshMs: 0, maxStaleMs: 0 })).not.toThrow();
   });
+});
+
+it("the site keeps the evicted copies of the motorway reads, and honours the bundle's own time", () => {
+  const kept = (["/v1/motorways/{road}/conditions", "/v1/motorways/{road}/exits/{exitId}", "/v1/nearby"] as const).map((p) => shelfStaleMsOf(SITE_CACHE_RULES, p) !== undefined);
+  expect(kept).toEqual([true, true, false]);
+  const bundle = policyOf(SITE_CACHE_RULES, DEFAULT_RULE, "/v1/place-cards", {}) as CacheRule;
+  expect([freshMsOf(bundle, "max-age=1"), freshMsOf(bundle, null)]).toEqual([1000, bundle.bareFreshMs]);
 });
 
 describe("how long a copy serves", () => {
@@ -55,6 +68,7 @@ describe("how long a copy serves", () => {
     const honours: CacheRule = { ...RULE, freshMs: 30_000, maxStaleMs: 60_000, honourCacheControl: true, bareFreshMs: 7 };
     expect([null, "max-age=5", "max-age=600", "no-store, max-age=5"].map((c) => freshMsOf(honours, c))).toEqual([7, 5000, 30_000, 7]);
     expect(freshMsOf(RULE, "max-age=0")).toBe(100);
+    expect([["max-age=30", "5"], ["max-age=30", " 5 "], ["max-age=30", "soon"], ["max-age=30", "5s"], ["max-age=30", "0x5"], ["no-store, max-age=30", null], ["public", null], [null, null]].map(([c, a]) => answerHoldMs(c!, a!))).toEqual([25_000, 25_000, null, null, null, null, null, null]);
     const held: CacheRule = { freshMs: 0, maxStaleMs: 0, holdByAnswer: true };
     expect([holdMsOf(held, { cacheControl: "max-age=30", age: "29" }), holdMsOf(held, { cacheControl: "max-age=30", age: "30" }), holdMsOf(RULE, { cacheControl: null, age: null })]).toEqual([1000, null, 100]);
   });
@@ -75,6 +89,7 @@ describe("how long a copy serves", () => {
     expect(at(1001)).toMatchObject({ ageMs: 1, parts: { a: { ageMs: 1 } } });
     expect(at(1001)).not.toHaveProperty("parts.b");
     expect(partsAfter(RULE, { data: {} }, 0, undefined)).toBeUndefined();
+    expect(partsAfter(rule, { data: {} }, 5, new Map([["b", { value: undefined, at: 0 }]]))?.bytes).toBe(0);
   });
 });
 
@@ -90,6 +105,8 @@ describe("who makes room", () => {
     const copy = (bytes: number) => ({ bytes, storedAt: 0 });
     for (const k of ["a", "b"]) shelf.put(k, copy(10), 100, 100);
     expect(shelf.size()).toEqual({ entries: 2, bytes: 20, capBytes: 20 });
+    shelf.put("b", copy(10), 100, 100);
+    expect(shelf.size()).toEqual({ entries: 2, bytes: 20, capBytes: 20 });
     shelf.put("c", copy(1), 100, 100);
     shelf.put("late", copy(1), 100, 101);
     shelf.put("large", copy(21), 100, 0);
@@ -98,11 +115,16 @@ describe("who makes room", () => {
     expect(shelf.size()).toEqual({ entries: 2, bytes: 11, capBytes: 20 });
     expect([shelf.take("b"), shelf.take("b"), shelf.size().bytes]).toEqual([copy(10), undefined, 1]);
     expect([withinStale(copy(1), 100, 100), withinStale(copy(1), 100, 101), withinStale(copy(1), undefined, 0)]).toEqual([true, false, false]);
+    expect([150, 151].map((now) => withinStale({ bytes: 1, storedAt: 50 }, 100, now))).toEqual([true, false]);
+    const [whole, none] = [createShelf<{ bytes: number; storedAt: number }>(20), createShelf<{ bytes: number; storedAt: number }>(0)];
+    whole.put("a", copy(20), 100, 0);
+    none.put("a", copy(0), 100, 0);
+    expect([whole.size().entries, none.size().entries]).toEqual([1, 0]);
   });
   it("the bounds are whole shares of the budget, each refused outside its range", () => {
     const old = 1_000_000_000;
     expect(heapBoundsOf({ budgetBytes: 999, pinPercent: 10, routeQuotaPercent: 50, staleShelfBytes: 7 }, old)).toEqual({ budgetBytes: 999, pinCapBytes: 99, routeQuotaBytes: 499, shelfCapBytes: 7 });
-    for (const o of [{ budgetBytes: 0 }, { pinPercent: 0 }, { pinPercent: 101 }, { routeQuotaPercent: 1.5 }, { staleShelfBytes: -1 }, { staleShelfBytes: old }]) expect(() => heapBoundsOf(o, old), JSON.stringify(o)).toThrow();
+    for (const o of [{ budgetBytes: 0 }, { pinPercent: 0 }, { pinPercent: 101 }, { routeQuotaPercent: 1.5 }, { routeQuotaPercent: 0 }, { routeQuotaPercent: -1 }, { routeQuotaPercent: 101 }, { staleShelfBytes: 1.5 }, { staleShelfBytes: -1 }, { staleShelfBytes: old }]) expect(() => heapBoundsOf(o, old), JSON.stringify(o)).toThrow();
   });
 });
 
@@ -131,6 +153,7 @@ describe("who asks again", () => {
     expect([essentialPauseMs(1, {}, least), essentialPauseMs(1, {}, least - 1)]).toEqual([ESSENTIAL_RETRY_PAUSE_MS, null]);
     expect(essentialPauseMs(2, {}, 60_000)).toBe(2 * ESSENTIAL_RETRY_PAUSE_MS);
     expect([essentialPauseMs(1, { retryAfterMs: 1000 }, 60_000), essentialPauseMs(1, { retryAfterMs: 1000 }, 999)]).toEqual([1000, null]);
+    expect(essentialPauseMs(1, { retryAfterMs: 1000 }, 1000 + ESSENTIAL_MIN_ATTEMPT_MS - 1)).toBeNull();
     expect(essentialPauseMs(ESSENTIAL_RETRIES + 1, {}, 60_000)).toBeNull();
   });
   it("a verified crawler's read with time for another call, never past people's queued reads", () => {
@@ -153,10 +176,12 @@ describe("what an answer means", () => {
     const at = Date.parse("Fri, 25 Dec 2026 12:00:00 GMT");
     expect(readOfStatus(res(429, { "retry-after": "Fri, 25 Dec 2026 12:00:02 GMT" }), null, at)).toEqual({ kind: "fail", refused: true, retryAfterMs: 2000 });
     expect(readOfStatus(res(429), null, at)).toEqual({ kind: "fail", refused: true });
+    expect(["", "  ", "soon", " 2 ", "Fri, 25 Dec 2026 11:59:00 GMT"].map((v) => retryAfterMsOf(v, at))).toEqual([undefined, undefined, undefined, 2000, 0]);
+    expect("retryAfterMs" in (readOfStatus(res(429), null, at) ?? {})).toBe(false);
   });
   it("gone for good only by the API's own problem", () => {
     const of = (status: number, problem?: string) => answerOfGone({ kind: "gone", status, ...(problem === undefined ? {} : { problem }) });
-    expect([of(410, "gone"), of(410), of(404, "not-found"), of(404), of(400)]).toEqual([{ state: "not-found", said: true, gone: true }, { state: "error" }, { state: "not-found", said: true }, { state: "not-found" }, { state: "error" }]);
+    expect([of(410, "gone"), of(410), of(404, "not-found"), of(404), of(404, "gone"), of(400)]).toEqual([{ state: "not-found", said: true, gone: true }, { state: "error" }, { state: "not-found", said: true }, { state: "not-found" }, { state: "not-found" }, { state: "error" }]);
   });
 });
 

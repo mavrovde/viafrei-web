@@ -135,6 +135,7 @@ Everything is verified locally before the single push, and nothing is pushed to 
 | CI | `pull_request` and `push` to `main`; `workflow_dispatch` | first the `Changes` job (`scripts/changes.sh`): when every changed file is prose, every other job is skipped. Otherwise every job, the unit tests in four shards; on `main` only for a release's merge (`chore: release X.Y.Z`), its unit shards spared when the same tree is tested. No browser check: that is Pre-release |
 | Security | the same | the same `Changes` job, then CodeQL, the licences, gitleaks; dependency review on a pull request; on `main` only for a release's merge |
 | Pre-release | `workflow_dispatch` on a branch; a pull request that changes the workflow itself | the browser suite (nine shards), page weight, latency, Lighthouse, visual (two shards), DAST, the catalogue mutants. Nothing published |
+| Mutation | `pull_request`; every night; `workflow_dispatch` | the mutants of the modules that decide what is shown ([CONTRIBUTING](../CONTRIBUTING.md)): of the changed ones on a pull request (of every one when it changes the check), of every one at night, in eight parts. A red night opens one issue |
 | Release Please | `workflow_run` of CI and Security on `main`, `workflow_dispatch` | the release pull request, the draft, the tag |
 | Release | `push` of a `v*` tag, `workflow_dispatch` on a tag | the gate, the publish, the verification, the tags, the release page |
 
@@ -144,7 +145,7 @@ had it, 1 to 5 times among at least 35 audits, and one of them failed for it. `s
 incomplete audit, twice a page at the most; a third on one page ends the `Web judged (Lighthouse)` job with "could not check".
 Then run that one job again. The number of audits a page is not lowered.
 
-No workflow has a `schedule`. CI and Security cancel a pull request's older run
+Only Mutation has a `schedule`, for its night. CI and Security cancel a pull request's older run
 (`cancel-in-progress`). Dependabot opens its pull requests monthly.
 
 The push to `main` stays because the release gate (`scripts/ci-gate.ts`) requires CI and Security

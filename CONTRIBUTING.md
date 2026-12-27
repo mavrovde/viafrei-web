@@ -65,7 +65,8 @@ runs them on a branch.
   assets are listed as `browser`; that class is trusted by review, not enforced.
   The one reviewed list is `scripts/backends.allow`; a backend the site still reaches today is
   `pending`, with the issue that removes it, and an entry nothing uses fails as stale.
-- **Every job has a `timeout-minutes`**: at most 15 in `release.yml` and `pre-release.yml`, at most 30 elsewhere
+- **Every job has a `timeout-minutes`**: at most 15 in `release.yml`, `pre-release.yml` and
+  `mutation.yml`, at most 30 elsewhere
   (`test/workflows.test.ts`); a longer job is split into parallel jobs.
 - **The lastmod map changes only at a release** (`scripts/check_lastmod_commits.sh`; see
   [RELEASING](docs/RELEASING.md#the-lastmod-map-at-the-cut)).
@@ -74,6 +75,15 @@ runs them on a branch.
 - **Every catalogue has every key in every language** (`packages/web/test/i18n-parity.test.ts`).
   `scripts/web-i18n-mutation.sh` proves that check can fail: five mutants per catalogue, each
   on a copy. `pre-release.yml` runs them all before every release; `--list` prints them.
+- **Every mutant of a deciding module is killed** (`packages/web/scripts/mutation/`). The check plants one small bug
+  at a time (a condition, a boundary, a fallback, a sort left out, a call dropped), and a test must fail.
+  - `npm run mutation -- src/api/cache/rule.ts` judges one module. `scope.ts` there lists the ones held: `mutation.yml`
+    judges the changed ones on a pull request and all of them every night. A pull request that changes the check itself
+    (its rules, `equivalent.json`) has all of them judged too. One that changes only tests has none: a test that no
+    longer notices a mutant is found the night after the merge.
+  - A mutant that lives is named with its file, line and change. It wants a test of the behaviour. Where no test could
+    tell it from the source, it goes into `equivalent.json` with the reason, and with `times` when the same line stands
+    in the file more than once.
 - **`scripts/site-pages.txt` is generated** from `packages/web/src/site/pages.ts` by
   `packages/web/scripts/site-map.ts`. If the file drifts from the page map, `site-map.test.ts`
   fails.

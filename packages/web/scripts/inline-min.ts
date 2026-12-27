@@ -18,7 +18,7 @@ import { ACTION_BAR_JS } from "../src/lib/action-bar.js";
 import { DESK_HEAT_JS } from "../src/features/desk/heat.js";
 import { DESK_JS } from "../src/features/desk/script.js";
 import { fileURLToPath } from "node:url";
-import { buildSync, transformSync } from "esbuild";
+import { buildSync, transformSync, type BuildOptions } from "esbuild";
 import { askAgain } from "../src/lib/fragment-retry.js";
 import { AGES_JS, FILTER_JS } from "../src/lib/motorway-filter.js";
 import { PAGER_JS } from "../src/lib/card-more.js";
@@ -40,30 +40,39 @@ type Target = "es2019" | "es2020";
 /** The refresh and the charging filter's submit keep to the older syntax: no `?.` and no `??` is left in them. */
 const target = (name: InlineScriptName | undefined): Target => (name === "refresh" || name === "evf" ? "es2019" : "es2020");
 
-/**
- * A script written as modules (`entry`, whose export `name` runs it) as one function expression of `params`: esbuild
- * joins the modules, and nothing outside them is reached. No name of the text is the page's.
- */
-function bundled(entry: string, name: string, params: string, syntax: Target): string {
-  const out = buildSync({ entryPoints: [fileURLToPath(new URL(`../src/${entry}`, import.meta.url))], bundle: true, minifySyntax: true, write: false, format: "esm", target: syntax, charset: "utf8", legalComments: "none", logLevel: "silent" });
-  const text = out.outputFiles[0]?.text ?? "";
+/** The scripts written as modules: the entry, its export that runs it, the parameters it is called with. */
+export const MODULE_SCRIPTS = {
+  island: { entry: "location/island/run.ts", name: "placeIsland", params: "w, cfg, retry, waits" },
+  refresh: { entry: "lib/card-refresh/run.ts", name: "refreshCards", params: "C" },
+  evf: { entry: "lib/charging-submit.ts", name: "submitOnChange", params: "" },
+} as const;
+
+/** How esbuild joins the modules of a script: nothing outside them is reached. No name of the text is the page's. */
+export const joining = (script: keyof typeof MODULE_SCRIPTS): BuildOptions & { readonly write: false } =>
+  ({ entryPoints: [fileURLToPath(new URL(`../src/${MODULE_SCRIPTS[script].entry}`, import.meta.url))], bundle: true, minifySyntax: true, write: false, format: "esm", target: target(script), charset: "utf8", legalComments: "none", logLevel: "silent" });
+
+/** The joined modules' text as one function expression of the script's parameters. */
+export function asFunction(script: keyof typeof MODULE_SCRIPTS, text: string): string {
+  const { entry, name, params } = MODULE_SCRIPTS[script];
   const modules = text.replace(/export \{([^{}]*)\};\s*$/, (_, exported: string) => (exported.split(",").some((x) => x.trim() === name) ? "" : _));
   if (modules === text || /^\s*(?:import|export)\b/m.test(modules)) throw new Error(`inline-min: ${entry} does not join into one function of its export ${name}`);
   return `(function (${params}) {\n${modules}\nreturn ${name}(${params});\n})`;
 }
 
+const bundled = (script: keyof typeof MODULE_SCRIPTS): string => asFunction(script, buildSync(joining(script)).outputFiles?.[0]?.text ?? "");
+
 /** Each inline script's readable source, as one function expression. */
 export function inlineSources(): Readonly<Record<InlineScriptName, string>> {
   return {
-    island: bundled("location/island/run.ts", "placeIsland", "w, cfg, retry, waits", target("island")),
+    island: bundled("island"),
     retry: `(${askAgain.toString()})`,
     filter: `(function (C) {\n${FILTER_JS}\n})`,
     ages: `(function (C) {\n${AGES_JS}\n})`,
     pager: `(function (C) {\n${PAGER_JS}\n})`,
     topics: `(${TOPICS_JS})`,
-    refresh: bundled("lib/card-refresh/run.ts", "refreshCards", "C", target("refresh")),
+    refresh: bundled("refresh"),
     sid: `(function () {\n${SID_JS}\n})`,
-    evf: bundled("lib/charging-submit.ts", "submitOnChange", "", target("evf")),
+    evf: bundled("evf"),
     placehead: `(${PLACEHEAD_JS})`,
     actionbar: `(${ACTION_BAR_JS})`,
     desk: `(${DESK_JS})`,
