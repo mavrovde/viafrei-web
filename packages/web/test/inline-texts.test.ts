@@ -144,27 +144,12 @@ describe("the texts are in the language files", () => {
   });
 });
 
-/** Where, and how often, a page's language may be compared with German: facts of the language, not "original or translation". */
-const LANGUAGE_FACTS: Readonly<Record<string, readonly [times: number, why: string]>> = {
-  "api/client.ts": [1, "the language the API is asked in"],
-  "blocks/fuel-board.ts": [1, "a state's name: the API has the German and the English one"],
-  "blocks/heads.ts": [2, "German nouns in a German page's title"],
-  "layouts/Legal.astro": [1, "the German legal text is the binding one"],
-  "lib/sid.ts": [2, "the terms' address, and the language of a note"],
-  "pages/[lang]/datenschutz.astro": [1, "the German page has its own address"],
-  "pages/[lang]/impressum.astro": [1, "the German page has its own address"],
-  "pages/[lang]/terms.astro": [1, "the German page has its own address"],
-  "shared/credit-notes.ts": [1, "a licence note that exists in German and English"],
-  "site/source-entry.ts": [5, "a source's own texts, each in the language it is written in"],
-};
-
 describe("original or translation is decided in one place", () => {
   it("no other line asks whether the page is the German one", () => {
     const asks = sources.flatMap(({ file, code }) => {
       const times = [...code.matchAll(/\blang (?:===|!==) "de"|"de" (?:===|!==) \w*\.?lang\b/gu)].length;
       return file === "i18n/original.ts" || times === 0 ? [] : [[file, times] as const];
     });
-    const allowed = Object.entries(LANGUAGE_FACTS).map(([file, [times]]) => [file, times] as const);
-    expect(Object.fromEntries(asks), "use showsOriginal or pageWords (i18n/original.ts)").toEqual(Object.fromEntries(allowed));
+    expect(Object.fromEntries(asks), "use showsOriginal, germanOrEnglish or pageWords (i18n/original.ts), isBindingLegal (site/pages.ts), or data").toEqual({});
   });
 });

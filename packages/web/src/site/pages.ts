@@ -172,9 +172,12 @@ export function pageById(id: PageId): Page {
   return p;
 }
 
+/** Whether a legal page in `lang` is the binding text: the German one, which stands at the root (`/terms`), never under `/de`. */
+export const isBindingLegal = (lang: Lang): boolean => lang === DEFAULT_LANG;
+
 export function pathFor(id: PageId, lang: Lang): `/${string}` {
   const p = pageById(id);
-  if (p.legal && lang === DEFAULT_LANG) return p.slug as `/${string}`;
+  if (p.legal && isBindingLegal(lang)) return p.slug as `/${string}`;
   return `/${lang}${p.slug}`;
 }
 

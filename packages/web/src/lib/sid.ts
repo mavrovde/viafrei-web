@@ -30,10 +30,11 @@
  */
 import { esc } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
+import { germanOrEnglish, showsOriginal } from "../i18n/original.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { SETTINGS } from "./settings.js";
 import type { ApiCache } from "../api/cache.js";
-import type { Lang } from "../site/pages.js";
+import { pathFor, type Lang } from "../site/pages.js";
 import { berlinWhen, contextOf, familiesOfRow, readBlock, type BlockRead } from "../blocks/common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
@@ -75,7 +76,7 @@ const ROAD = /^A[1-9][0-9]{0,2}$/u;
 const MAX_BODY = SETTINGS.sidMaxBodyBytes;
 
 /** The terms page at section 2, in the page's language (German binding at the root, #707). */
-const sidTermsPath = (lang: Lang): string => (lang === "de" ? "/terms#sid" : `/${lang}/terms#sid`);
+const sidTermsPath = (lang: Lang): string => `${pathFor("terms", lang)}#sid`;
 
 /** `{terms}` filled with the link, everything else escaped. */
 function withTerms(lang: Lang, template: string): string {
@@ -180,7 +181,7 @@ export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string
   if (lines.length === 0) return `<div class="sid-figures"></div>`;
   // viafrei-api #111 K5 B5: the provider's purpose note as the API delivers it (German on a German page, English on
   // every other, so it is marked with its own language there); one the credit lines already carry is not said twice
-  const noteLang = lang === "de" ? "" : ` lang="en"`;
+  const noteLang = showsOriginal(lang) ? "" : ` lang="${germanOrEnglish(lang)}"`;
   const notes = [...new Set(purpose)].filter((n) => n.trim() !== "" && !credits.includes(esc(n))).map((n) => `<p class="pcard__note"${noteLang}>${esc(n)}</p>`).join("");
   return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence">${sidNoteHtml(lang)}</p>${sidPurposeHtml(lang)}${notes}${credits}</div>`;
 }

@@ -6,9 +6,10 @@
 import Legal from "../../layouts/Legal.astro";
 import { isLang } from "../../i18n/index.js";
 import { identityOrError } from "../../lib/identity.js";
+import { isBindingLegal } from "../../site/pages.js";
 
 const lang = Astro.params["lang"] ?? "";
-if (!isLang(lang) || lang === "de") return Astro.rewrite("/404");
+if (!isLang(lang) || isBindingLegal(lang)) return Astro.rewrite("/404");
 const id = identityOrError();
 if (id instanceof Response) return id;
 ---

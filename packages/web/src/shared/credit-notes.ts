@@ -3,7 +3,7 @@ import { esc } from "@viafrei/design";
 import { BLOCKS_COPY } from "../blocks/copy.js";
 import { tt } from "../home/copy.js";
 import type { NowMeta } from "../home/germany-now.js";
-import { showsOriginal } from "../i18n/original.js";
+import { germanOrEnglish, showsOriginal } from "../i18n/original.js";
 import type { Lang } from "../site/pages.js";
 import { fillHtml, nameHtml } from "./html.js";
 import { oneSpaced } from "./text.js";
@@ -39,7 +39,7 @@ const noteSpan = (lang: string | null, html: string): string => `<span class="cr
  * city's. Null for any other note.
  */
 function inPageWords(lang: Lang, note: string): string | null {
-  if (lang === "de" || lang === "en") return null;
+  if (germanOrEnglish(lang) === lang) return null;
   if (isSpeedNotice(note)) return speedNoticeHtml(lang);
   if (RVWD.test(note)) return esc(tt(lang, "jams.rvwd")).replace(RVWD_NAMES, (m) => nameHtml(m));
   const quote = HAMBURG_NOTE.exec(note)?.[1];

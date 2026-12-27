@@ -14,6 +14,12 @@ export const ORIGINAL_LANG = "de";
 /** Whether a page in `lang` prints the publishers' words, and their names, unmarked and as they are. */
 export const showsOriginal = (lang: Lang): boolean => lang === ORIGINAL_LANG;
 
+/**
+ * Of a text that exists in German and in English only, the one a page in `lang` gets: German for German, English for
+ * every other language.
+ */
+export const germanOrEnglish = (lang: Lang): "de" | "en" => (showsOriginal(lang) ? "de" : "en");
+
 /** What the API says of a text's translation into the page's language. */
 export type Translated = { readonly language: string; readonly state: "done" | "pending" | "none"; readonly text: string | null };
 

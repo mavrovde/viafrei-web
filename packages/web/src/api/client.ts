@@ -19,6 +19,7 @@
  */
 import { API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-operations.js";
 import { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
+import { germanOrEnglish } from "../i18n/original.js";
 import type { RefreshTarget } from "../lib/fuel-refresh.js";
 import { readDeadline } from "../lib/read-deadline.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -98,7 +99,7 @@ export const apiLangFor = (path: string, lang: Lang, ownLanguage: boolean = SETT
  * The API language a page in the site language `lang` asks in: German for German, English for every other of the
  * site's languages, for an operation that answers in these two only. `apiLangFor` chooses by operation.
  */
-export const apiLangOf = (lang: Lang): ApiLang => (lang === "de" ? "de" : "en");
+export const apiLangOf = (lang: Lang): ApiLang => germanOrEnglish(lang);
 
 export type ApiClientOptions = {
   readonly baseUrl: string;

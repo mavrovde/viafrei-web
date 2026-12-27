@@ -226,7 +226,10 @@ const unitOf = (lang: Lang, unit: string): string => {
 };
 
 /** A Land as the page's language names it: the answer's German or English name, else the site's own. */
-const landName = (lang: Lang, l: BoardLand): string => (lang === "de" ? l.name : lang === "en" ? l.nameEn : (landNameOf(lang, l.ags) ?? l.nameEn));
+function landName(lang: Lang, l: BoardLand): string {
+  const answered: Partial<Record<Lang, string>> = { de: l.name, en: l.nameEn };
+  return answered[lang] ?? landNameOf(lang, l.ags) ?? l.nameEn;
+}
 
 /** "Hauptstr. 12, 80331 Musterstadt": the parts the station's master data has. */
 function addressText(a: { readonly street: string | null; readonly houseNo: string | null; readonly postcode: string | null; readonly city: string | null }): string {
