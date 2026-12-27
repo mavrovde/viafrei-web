@@ -1,7 +1,9 @@
 /**
- * Which place's cards the island asks for and shows (`src/location/island/start.ts`, `cards.ts`, `pill.ts`): the ladder
- * at a visit's start, the newest ask that wins, what an answer must be, the radius of a motorway page, and what the pill
- * says meanwhile.
+ * Which place's cards the island asks for and shows: the ladder at a visit's start, the newest ask that wins, what an
+ * answer must be, the radius of a motorway page, and what the pill says meanwhile. The mutation check asks these first of
+ * `src/location/island/start.ts`, `src/location/island/cards.ts`, `src/location/island/pill.ts`,
+ * `src/location/island/motorway.ts`, `src/location/island/state.ts`, `src/location/island/run.ts`,
+ * `src/location/island/page.ts`, `src/location/island/words.ts`.
  */
 import { describe, expect, it } from "vitest";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";

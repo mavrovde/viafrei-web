@@ -1,6 +1,8 @@
 /**
- * What a choice in the place bar does (`src/location/island/choose.ts`, `chips.ts`, `memory.ts`, `suggest.ts`): which
- * place is shown, what the device keeps of it, where a click leads, and what "forget" leaves behind.
+ * What a choice in the place bar does: which place is shown, what the device keeps of it, where a click leads, and what
+ * "forget" leaves behind. The mutation check asks these first of
+ * `src/location/island/choose.ts`, `src/location/island/chips.ts`, `src/location/island/memory.ts`,
+ * `src/location/island/suggest.ts`, `src/location/island/kept.ts`, `src/location/island/address.ts`.
  */
 import { describe, expect, it } from "vitest";
 import { askBody, outsideIn } from "../src/location/island/answer.js";

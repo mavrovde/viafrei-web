@@ -69,7 +69,7 @@ process.on("unhandledRejection", (e) => void thrown.push(e));
 export const settle = async (): Promise<void> => {
   for (let i = 0; i < 2; i++) await new Promise((r) => setImmediate(r));
   const [first] = thrown.splice(0);
-  if (first !== undefined) throw first instanceof Error ? first : new Error(String(first));
+  if (first !== undefined) throw first instanceof Error ? first : new Error("the island threw no error", { cause: first });
 };
 
 /** Opens the page and lets the island begin; `visit.settle` after whatever the test does by hand. */

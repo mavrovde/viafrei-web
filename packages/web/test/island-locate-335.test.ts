@@ -1,5 +1,5 @@
 /**
- * The visitor's position (`src/location/island/locate.ts`, `fix.ts`): when it is read, what of it leaves the device, what
+ * The visitor's position (`src/location/island/locate.ts`, `src/location/island/fix.ts`): when it is read, what of it leaves the device, what
  * is kept of it, and that a later choice or a newer click always wins over one still on its way.
  */
 import { describe, expect, it } from "vitest";

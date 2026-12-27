@@ -56,8 +56,8 @@ export function parseIp(raw: string): { readonly v4: number } | { readonly v6: B
   const ip = raw.replace(/^\[|\]$/g, "").replace(/%.*$/, "");
   if (isIPv4(ip)) return { v4: v4num(ip) };
   if (!isIPv6(ip)) return null;
-  // the URL reader writes every spelling in one: groups of hex alone, and at most one "::" for the groups left out
-  const [left = [], right = []] = new URL(`http://[${ip}]`).hostname.slice(1, -1).split("::").map((half) => half.split(":").filter((g) => g !== ""));
+  // the URL reader writes every spelling in one: groups of hex alone, and at most one "::" for the groups left out (beside it, nothing is one of them)
+  const [left = [], right = []] = new URL(`http://[${ip}]`).hostname.slice(1, -1).split("::").map((half) => half.split(":"));
   const none = Array<string>(8 - left.length - right.length).fill("0");
   const v6 = Buffer.from([...left, ...none, ...right].map((g) => g.padStart(4, "0")).join(""), "hex");
   return v6.toString("hex", 0, 12) === MAPPED ? { v4: v6.readUInt32BE(12) } : { v6 };
