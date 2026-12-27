@@ -277,25 +277,6 @@ export function nearbyMotorwaysAt(at: { readonly lat: number; readonly lon: numb
 export const fixtureJunctions = (road: string): readonly { readonly no: string; readonly name: string }[] =>
   motorwayPoints(road).flatMap((p) => (p.tcd === 1 && p.junction_no !== null ? [{ no: p.junction_no, name: p.name }] : []));
 
-/**
- * The junctions the API's exit catalogue lists (`GET /v1/catalogue/exits`): those with a parking facility of a family
- * that is not share-alike, or a closure or roadworks site begun, placed at them (each site at its nearest junction).
- */
-export function catalogueJunctions(road: string): readonly { readonly no: string; readonly name: string }[] {
-  const js = motorwayPoints(road).filter((p) => p.tcd === 1 && p.junction_no !== null);
-  const near = (at: { readonly lat: number; readonly lon: number }): PointRow | undefined => js.reduce<PointRow | undefined>((b, x) => (b === undefined || metres(x, at) < metres(b, at) ? x : b), undefined);
-  const SHARE_ALIKE = new Set(["park_trucklounge_static", "park_nrw_pr"]);
-  const sites = [
-    ...motorwayParking(road).flatMap((x) => {
-      const o = x as { readonly location: { readonly lat: number; readonly lon: number }; readonly sourceFamily: string };
-      return SHARE_ALIKE.has(o.sourceFamily) ? [] : [o.location];
-    }),
-    ...motorwayListing(road).filter((r) => r.kind === "closure" || r.kind === "roadworks"),
-  ];
-  const at = new Set(sites.map((s) => near(s)?.lcd));
-  return js.filter((p) => at.has(p.lcd)).map((p) => ({ no: p.junction_no!, name: p.name }));
-}
-
 /** A road's summary; at production scale a heavy road's counts are its generated rows' (the listing's, the events' jams). */
 const summaryOf = (road: string): SummaryRow => {
   const row = MOTORWAY_SUMMARY.find((s) => s.road === road) ?? summaryRow(road, 0, 0, 0, 0);

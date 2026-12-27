@@ -11,8 +11,8 @@ import { NOW } from "./fixture-world.js";
 import { exampleOf } from "../test/api-mock.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
-import { exitSlug, slugify } from "../src/site/slug.js";
-import { catalogueJunctions, conditions, crossings, heavy, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER, productionScale, quietRoad, relatedOf } from "./api-world-motorway.js";
+import { slugify } from "../src/site/slug.js";
+import { conditions, crossings, heavy, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER, productionScale, quietRoad, relatedOf } from "./api-world-motorway.js";
 import { scaledAlong, scaledBoard, scaledCarParks, scaledPlaces, scaledRoadWeather, scaledWeather } from "./api-world-scale.js";
 import { frameOf } from "../src/features/map/projection.js";
 import { berlinRoads } from "./api-world-berlin.js";
@@ -66,11 +66,6 @@ const ROAD_ENTRIES = [entry("b51", { lastModified: ago(3 * 1440 - 5) }), entry("
 /** The Land catalogue: the sixteen, in their official order. */
 const STATE_ENTRIES = STATES.map((s) => entry(s.slug));
 
-/** The exit catalogue: the junctions the API's exit rule lists (`catalogueJunctions`), by motorway number, then in road order. */
-const EXIT_ENTRIES = [...MOTORWAY_REGISTER]
-  .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
-  .flatMap((road) => catalogueJunctions(road).map((j) => entry(`${road.toLowerCase()}/${exitSlug(j)}`)));
-
 /** The charging, fuel and stop pages the parted sitemaps list (viafrei-api 2.19.0's kinds `charging`, `fuel`, `stops`): the page slugs only. */
 const CHARGING_ENTRIES = [entry(AUTOHOF_CHARGING_SLUG, { lastModified: "2026-12-01T00:00:00.000Z" }), entry("rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", { lastModified: "2026-12-02T00:00:00.000Z" })];
 const FUEL_ENTRIES = [entry(AUTOHOF_FUEL_SLUG, { lastModified: "2026-12-01T17:20:00.000Z" })];
@@ -85,7 +80,6 @@ const CATALOGUES: Readonly<Record<string, readonly ReturnType<typeof entry>[]>> 
   places: PLACE_ENTRIES,
   roads: ROAD_ENTRIES,
   states: STATE_ENTRIES,
-  exits: EXIT_ENTRIES,
 };
 
 /** GET /v1/catalogue/{kind}: the kind's whole list on one page (the fixture's lists are far below any limit), the cursor ended. */
