@@ -18,7 +18,7 @@ import { lorryOfferHtml, lorryWhatHtml } from "./lorry-words.js";
 import { distanceText } from "./place-fuel.js";
 import { mapPart } from "./map-app.js";
 import { showsOriginal } from "../i18n/original.js";
-import { isObj, num, objs, str, strs } from "../shared/json.js";
+import { anyText, isObj, num, objs, str, strs } from "../shared/json.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 
 
@@ -65,6 +65,13 @@ function itemHtml(lang: Lang, x: Record<string, unknown>): string {
 }
 
 const sumOf = (rows: readonly Record<string, unknown>[], key: string): number => rows.reduce((a, x) => a + (num(x[key]) ?? 0), 0);
+
+/** VMZ Bremen's condition, with the day its files were read where one is known. */
+function bremenCondition(lang: Lang, hb: Readonly<Record<string, unknown>>): string {
+  const condition = BLOCKS_COPY[lang].place.lorry.hbCondition;
+  const readAt = instant(objs(hb["readDates"])[0]?.["readAt"]);
+  return readAt === null ? condition.replace(READ_DAY, "") : fill(condition, { date: calendarDay(berlinDayOf(readAt), lang) });
+}
 
 /** A road card's lorry block from its answer's `data.lorry`; nothing when the answer has none, or no network covers the point. */
 export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
@@ -122,7 +129,7 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   const roads = priority.filter((x) => !heavy.includes(x));
   const named = roads.filter(({ p, network }) => network === "sevas" && strs(p["streets"]).length > 0);
   const plain = roads.filter((x) => !named.includes(x));
-  for (const { p } of priority) if (typeof p["sourceFamily"] === "string") foot.add(p["sourceFamily"]);
+  for (const f of priority.flatMap(({ p }) => anyText(p["sourceFamily"]) ?? [])) foot.add(f);
   // a kind of section is said once, with the way to its nearest
   const say = (sections: typeof priority, line: (d: string) => string): void => {
     const [nearest] = sections;
@@ -146,23 +153,19 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
     if (long.some((x) => typeof x["sourceFamily"] === "string" && x["sourceFamily"].includes("bast"))) notes.push(names(l.notice));
     for (const f of strs(lorry["longCreditedFamilies"])) foot.add(f);
   }
-  // VMZ Bremen's condition whenever a Bremen block is on the card (#641), with the day its files were read where one is known
+  // VMZ Bremen's condition whenever a Bremen block is on the card (#641)
   const hb = networks.find((g) => g["network"] === "hb");
-  if (hb !== undefined) {
-    const readAt = instant(objs(hb["readDates"])[0]?.["readAt"]);
-    notes.push(names(readAt === null ? l.hbCondition.replace(READ_DAY, "") : fill(l.hbCondition, { date: calendarDay(berlinDayOf(readAt), lang) })));
-  }
+  if (hb !== undefined) notes.push(names(bremenCondition(lang, hb)));
   // a ban whose scope is not stated is information, not legal advice (#586)
   if (banNote) notes.push(esc(l.banNote));
   if (heavy.length > 0) notes.push(names(l.heavyTransportNote));
   if (items.length === 0) return NONE;
   const note = notes.length === 0 ? "" : `<p class="pcard__note">${notes.join(" ")}</p>`;
   const offers = inBlockOffer ? "" : lorryOfferHtml(lang, dbs);
-  for (const f of inBlock) foot.delete(f);
   return {
     html: `<div class="pcard__lorry"><p class="pcard__subhead">${esc(l.head)}</p>${pagedRows(lang, items, '<ul class="pcard__list">', PAGE_ROWS, "pcard-lorry-rest")}${note}${offers}</div>`,
     inBlock,
     inBlockCredits: blocks.map((b) => b.lines).join(""),
-    foot: [...foot],
+    foot: [...foot].filter((f) => !inBlock.has(f)),
   };
 }

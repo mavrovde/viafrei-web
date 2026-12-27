@@ -97,6 +97,12 @@ describe("the publisher's words of a title", () => {
     ["A3", "undefined | Leverkusen", null],
     ["A3", "Sperrung 2026-12345 | ", "Sperrung"],
     ["A3", "Sperrung 2026-12345|", "Sperrung"],
+    // a work order goes with its code in capitals; a word before it stays
+    ["A3", "Nord 2026-12345", "Nord"],
+    ["A3", "AS Hof 2026-12345-ab_ Rampe", "AS Hof Rampe"],
+    ["A3", "Sperrung AB_2026-12345 Nord", "Sperrung Nord"],
+    ["A3", "Sperrung ABCDEF 2026-12345", "Sperrung"],
+    ["A3", "Sperrung ABCDEFG 2026-12345", "Sperrung ABCDEFG"],
     ["A3", "Sperrung 2026-12345 | n/a", "Sperrung | n/a"],
     ["A3", "A3 null", null],
     ["A3", "A3 --", null],

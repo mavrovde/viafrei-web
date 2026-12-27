@@ -170,8 +170,8 @@ export function announcementsOf(closures: readonly Closure[], now: Date, credite
 export const announcementId = (id: string): string => `traffic-${createHash("sha256").update(id).digest("hex").slice(0, 12)}`;
 
 // --- the main app's `titleParts(road, title).what`: the publisher's words with the road and internal references taken out
-/** A work order ("AB_2026-12345"): whole words alone, never the end of a longer one before the number. */
-const WORK_ORDER_RE = /(?<![A-Za-zÄÖÜäöü])[A-Za-zÄÖÜäöü]{0,6}[_ -]?\d{4}-\d{4,}(?:[_-][A-Za-z0-9]+)*[_-]?/gu;
+/** A work order ("AB_2026-12345"), with the short code in capitals before its number; any other word before it stays. */
+const WORK_ORDER_RE = /(?:(?<![A-Za-zÄÖÜäöü])[A-ZÄÖÜ]{1,6}[_ -]?)?\d{4}-\d{4,}(?:[_-][A-Za-z0-9]+)*[_-]?/gu;
 const REF_HEAD = /^[A-ZÄÖÜ]$/u;
 const REF_LETTER = /^[A-Za-zÄÖÜäöü]$/u;
 const isRefLetter = (ch: string | undefined): boolean => ch !== undefined && REF_LETTER.test(ch);

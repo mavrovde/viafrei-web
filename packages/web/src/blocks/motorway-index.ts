@@ -203,6 +203,13 @@ function askedRows(rows: readonly IndexRow[], query: IndexQuery): readonly Index
   return query.sort === "worst" ? [...asked].sort(worstFirst) : asked;
 }
 
+/** Under current figures: how the most affected are ordered, where that was asked, and what the figures count. */
+function notesHtml(lang: Lang, query: IndexQuery): string {
+  const { extras, page } = BLOCKS_COPY[lang].mwIndex;
+  const notes = query.sort === "worst" ? [extras.worstNote, page.countsNote] : [page.countsNote];
+  return notes.map((n) => `<p class="motorway__note">${esc(n)}</p>`).join("");
+}
+
 /** The index from its reads; null for an answer of another shape. A text search lists the rows the API matched (`q`) with their junctions. */
 function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: IndexQuery, now: Date = new Date()): string | null {
   const c = BLOCKS_COPY[lang].mwIndex;
@@ -226,8 +233,7 @@ function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: IndexQuery
     (isTextSearch(query.q) && listed.length > 0 ? townsHtml(lang, query.q, rows) : "") +
     map +
     (listed.length === 0 ? "" : `<ul class="motorway-index">${listed.map((r) => rowHtml(lang, r)).join("")}</ul>`) +
-    (query.sort === "worst" && current ? `<p class="motorway__note">${esc(c.extras.worstNote)}</p>` : "") +
-    (current ? `<p class="motorway__note">${esc(c.page.countsNote)}</p>` : "") +
+    (current ? notesHtml(lang, query) : "") +
     `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, x.list)))}</footer>` +
     `</section>`
   );
