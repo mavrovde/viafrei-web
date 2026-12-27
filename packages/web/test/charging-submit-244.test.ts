@@ -1,105 +1,64 @@
 /**
  * 2.4.4 review B2: the charging filter's Apply is in <noscript>, so with scripts on a change must send the form on
  * EVERY page it renders — the motorway page's charging block (no data-card), a place card with no fragment, a card the
- * island swaps in. One rule (`EVF_SUBMIT_JS`), carried by the refresh script for a form it does not re-fetch in place
- * and by the stand-alone `evf` script on a page without the refresh script — RUN here in a VM, the shipped text, and
+ * island swaps in. One rule (`lib/charging-submit.ts`), carried by the refresh script for a form it does not re-fetch in place
+ * and by the stand-alone `evf` script on a page without the refresh script — RUN here, as shipped and as modules, and
  * the pages' decision (`needsChargingSubmit`) pinned where each page makes it.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Script, createContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { REFRESH_JS } from "../src/lib/card-refresh.js";
-import { EVF_JS, chargingSubmitScript, needsChargingSubmit } from "../src/lib/charging-filter.js";
+import { chargingSubmitScript, needsChargingSubmit } from "../src/lib/charging-filter.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
+import { FORMS, openPage, type Page } from "./script-page.js";
 
 const src = (...p: string[]): string => readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", ...p), "utf8");
 
-type Form = { requested: number; submitted: number; inCard: boolean; requestSubmit?: () => void; closest: (s: string) => unknown };
+const FORM = '<form class="evf"><input type="checkbox" name="ev_kw" value="hpc"><input type="checkbox" name="ev_free" value="1" disabled=""></form>';
+const inCard = (address: string): string => `<article class="pcard" id="pcard-charging"${address}>${FORM}</article>`;
+const CARD = ' data-card="/fragment/card?place=koeln&amp;card=charging"';
+const change = async (p: Page): Promise<readonly string[]> => {
+  expect(await p.fire("form input", "change")).toBe(false);
+  return p.el("form").sent;
+};
 
-function form(o: { inCard?: boolean; legacy?: boolean } = {}): Form {
-  const f: Form = {
-    requested: 0,
-    submitted: 0,
-    inCard: o.inCard === true,
-    closest: (s: string) => (s === "form.evf" ? f : s === "article.pcard[data-card]" && f.inCard ? card : null),
-  };
-  if (o.legacy !== true) f.requestSubmit = () => void f.requested++;
-  (f as unknown as { submit: () => void }).submit = () => void f.submitted++;
-  return f;
-}
-const card = { id: "pcard-charging", getAttribute: () => null, querySelector: () => null };
+describe.each(FORMS)("the stand-alone evf script (no refresh script on the page; %s)", (form) => {
+  it("a change sends the form — inside a card or not — with requestSubmit, else submit", async () => {
+    for (const html of [FORM, inCard(CARD)]) expect(await change(await openPage(form, { html }, "evf"))).toEqual(["requestSubmit"]);
+    const legacy = await openPage(form, { html: FORM }, "evf");
+    legacy.el("form").requestSubmit = undefined;
+    expect(await change(legacy)).toEqual(["submit"]);
+  });
 
-/** One page in a VM running `code`; `fire` dispatches an event to the document's listeners and says whether it was prevented. */
-function run(code: string): { fire: (type: string, target: unknown) => boolean } {
-  const listeners = new Map<string, ((e: unknown) => void)[]>();
-  const document = {
-    documentElement: { lang: "de" },
-    hidden: false,
-    activeElement: null,
-    body: { appendChild: () => undefined },
-    addEventListener: (t: string, f: (e: unknown) => void) => listeners.set(t, [...(listeners.get(t) ?? []), f]),
-    querySelectorAll: () => [],
-    getElementById: () => null,
-    createElement: () => ({ setAttribute: () => undefined, style: {} }),
-  };
-  const ctx = createContext({ document, location: { search: "", pathname: "/de/autobahn/a7", hash: "" }, history: { state: null, replaceState: () => undefined }, FormData: class { get(): null { return null; } getAll(): string[] { return []; } }, WeakMap, Date, Math, setTimeout: () => 0, clearTimeout: () => undefined, setInterval: () => 0 });
-  new Script(code).runInContext(ctx);
-  return {
-    fire: (type, target) => {
-      let prevented = false;
-      for (const l of listeners.get(type) ?? []) l({ type, target, preventDefault: () => void (prevented = true) });
-      return prevented;
-    },
-  };
-}
-const control = (f: Form, o: { disabled?: boolean } = {}): unknown => ({ disabled: o.disabled === true, closest: (s: string) => f.closest(s) });
-
-describe("the stand-alone evf script (no refresh script on the page)", () => {
-  for (const [name, code] of [["source", `(function () {\n${EVF_JS}\n})();`], ["shipped (minified)", chargingSubmitScript()]] as const) {
-    it(`${name}: a change sends the form — inside a card or not — with requestSubmit, else submit`, () => {
-      const p = run(code);
-      const out = form();
-      p.fire("change", control(out));
-      expect(out.requested).toBe(1);
-      const inCard = form({ inCard: true });
-      p.fire("change", control(inCard));
-      expect(inCard.requested).toBe(1);
-      const legacy = form({ legacy: true });
-      p.fire("change", control(legacy));
-      expect(legacy.submitted).toBe(1);
-    });
-
-    it(`${name}: a disabled box and a control of another form send nothing`, () => {
-      const p = run(code);
-      const f = form();
-      p.fire("change", control(f, { disabled: true }));
-      p.fire("change", { disabled: false, closest: () => null });
-      expect(f.requested + f.submitted).toBe(0);
-    });
-  }
-
-  it("the page calls the minified script", () => {
-    expect(chargingSubmitScript()).toBe(`(${INLINE_SCRIPTS.evf})();`);
+  it("a disabled box, a control of another form and an event of no element send nothing", async () => {
+    const p = await openPage(form, { html: `${FORM}<form id="other"><input name="x"></form>` }, "evf");
+    await p.fire("[name=ev_free]", "change");
+    await p.fire("#other input", "change");
+    await p.fire(null, "change");
+    expect(p.document.querySelectorAll("form").flatMap((f) => f.sent)).toEqual([]);
   });
 });
 
-describe("the refresh script carries the same rule for a form it does not re-fetch in place", () => {
-  it("a change on a form outside a data-card card is sent by the browser, and its submit is not prevented", () => {
-    const p = run(`(function () {\n${REFRESH_JS}\n})();`);
-    const f = form();
-    p.fire("change", control(f));
-    expect(f.requested).toBe(1);
-    expect(p.fire("submit", f)).toBe(false);
+it("the page calls the minified script", () => {
+  expect(chargingSubmitScript()).toBe(`(${INLINE_SCRIPTS.evf})();`);
+});
+
+describe.each(FORMS)("the refresh script carries the same rule for a form it does not re-fetch in place (%s)", (form) => {
+  it("a change on a form outside a data-card card, or in a browser that cannot stay, is sent; its submit is the browser's", async () => {
+    for (const o of [{ html: FORM }, { html: inCard("") }, { html: inCard(CARD), without: ["replaceState"] as const }, { html: inCard(CARD), without: ["FormData"] as const }]) {
+      const p = await openPage(form, o);
+      expect(await change(p)).toEqual(["requestSubmit"]);
+      expect(await p.fire("form", "submit")).toBe(false);
+      expect(p.asks).toEqual([]);
+    }
   });
 
-  it("a form inside a data-card card is re-fetched in place, never sent", () => {
-    const p = run(`(function () {\n${REFRESH_JS}\n})();`);
-    const f = form({ inCard: true });
-    // the in-place path prevents the submit; its change is the re-fetch (the refetch suite runs it), not a send
-    expect(p.fire("submit", f)).toBe(true);
-    expect(f.requested + f.submitted).toBe(0);
+  it("a form inside a data-card card is re-fetched in place, never sent; another form is not touched", async () => {
+    const p = await openPage(form, { html: `${inCard(CARD)}<form id="other"></form>`, answer: () => ({ status: 304 }) });
+    for (const event of ["submit", "change"]) expect(await p.fire("form.evf", event)).toBe(true);
+    expect([p.asks.length, p.el("form.evf").sent]).toEqual([2, []]);
+    expect(await p.fire("#other", "submit")).toBe(false);
   });
 });
 

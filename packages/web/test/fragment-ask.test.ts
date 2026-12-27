@@ -267,7 +267,7 @@ describe("a prerendering page asks nothing until it is activated", () => {
   });
 
   it("the island's file is asked for on `prerenderingchange`, not before; a page that is not prerendering asks at once", () => {
-    const cfg = { lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never, cell: { lat: 0, lon: 0 } } as const;
+    const cfg = { lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never } as const;
     const run = (d: Doc): { vfIslandP?: Promise<unknown> } => {
       const w: { vfIslandP?: Promise<unknown>; vfIsland: () => void } = { vfIsland: () => undefined };
       // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped script is the point

@@ -988,7 +988,7 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
 .placepill__label { font-weight: var(--weight-strong); min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .placebar__kept { margin: var(--s-2) 0 0; font-size: var(--fs-meta); color: var(--fg-muted); }
 .placebar__kept[hidden] { display: none; }
-/* "Use my location" gave no fix (location/island.ts): said where it is seen, not only to a screen reader. */
+/* "Use my location" gave no fix (location/island/): said where it is seen, not only to a screen reader. */
 .placebar__geo { margin: var(--s-2) 0 0; font-size: var(--fs-0); color: var(--fg); max-width: 60ch; }
 .placebar__geo[hidden] { display: none; }
 .placebar__forget { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; min-height: var(--target); }
@@ -1027,7 +1027,7 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
 .hero--head .hero__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "act"; }
 .hero--rest .hero__grid { grid-template-areas: "lead talk" "more talk"; }
 @media (max-width: 860px) { .hero--rest .hero__grid { grid-template-areas: "talk" "lead" "more"; } }
-/* Held while the place this device remembers loads (location/island.ts): no visible jump from the IP guess. */
+/* Held while the place this device remembers loads (location/island/): no visible jump from the IP guess. */
 .place-slot[data-pending] { position: relative; min-height: calc(var(--s-3) * 2 + 1.5em); }
 .place-slot[data-pending] > * { visibility: hidden; }
 .place-slot[data-pending]::before { content: attr(data-loading); position: absolute; inset-inline: 0; top: var(--s-3); color: var(--fg-muted); font-size: var(--fs-1); }

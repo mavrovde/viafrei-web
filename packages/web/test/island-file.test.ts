@@ -9,7 +9,7 @@ import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 import { ISLAND_SCRIPT_CACHE, ISLAND_SCRIPT_ROUTE, islandFileText, islandLoader, islandScriptFile, islandScriptVersion } from "../src/location/island.js";
 
-const CFG = { lang: "de" as const, server: { source: "ip" as const, at: "ags:05315000", label: "Köln </script>" }, labels: {} as never, cell: { lat: 0, lon: 0 } };
+const CFG = { lang: "de" as const, server: { source: "ip" as const, at: "ags:05315000", label: "Köln </script>" }, labels: {} as never };
 
 type Fake = { added: { src: string; nonce: string; onload?: () => void; onerror?: () => void }[]; runs: unknown[][]; frame: () => void; task: () => void; w: Record<string, unknown> };
 

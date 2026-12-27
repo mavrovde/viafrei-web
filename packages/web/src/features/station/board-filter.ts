@@ -25,9 +25,6 @@ export type BoardFilter = {
 
 export const NO_FILTER: BoardFilter = { side: "dep", mode: null, platform: null, to: null, line: null, time: { kind: "now" }, issues: false, stepFree: false };
 
-/** The address keys the board takes (the page's refresh script's `BOARD_KEYS`). */
-export const BOARD_KEYS: readonly string[] = ["side", "mode", "platform", "to", "line", "time", "at", "issues", "stepfree"];
-
 /** The person's choices, each by its own shape (`stationLiveChoice`); anything else is dropped. */
 export function boardFilterOf(params: URLSearchParams): BoardFilter {
   const q = new URLSearchParams(stationLiveChoice(params));

@@ -11,8 +11,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { cleanLocation, clickEvent, factsOf, LIVE_BLOCKS, pageView } from "../src/analytics/listener.js";
-import { islandScript, type IslandConfig } from "../src/location/island.js";
+import { islandScript } from "../src/location/island.js";
+import type { IslandConfig } from "../src/location/island/config.js";
 import { islandLabels } from "../src/location/labels.js";
+import { ISLAND_SOURCE } from "./script-source.js";
 import { MOTORWAY_FUEL_FRAGMENT_ON, MOTORWAY_FUEL_PATH, motorwayFuelScript } from "../src/lib/motorway-fuel.js";
 import { MOTORWAY_FORM_MARK, MOTORWAY_LAYERS, MOTORWAY_SEARCH_FORM_MARK, carriesMotorwayForm, motorwayIndexChoice, motorwayViewQuery } from "../src/lib/motorway.js";
 import { contentSecurityPolicy } from "../src/security/csp.js";
@@ -99,6 +101,7 @@ type El = {
   removeAttribute(n: string): void;
   addEventListener(): void;
   focus(): void;
+  querySelector(): null;
   querySelectorAll(): unknown[];
 };
 const elOf = (): El => ({
@@ -118,6 +121,7 @@ const elOf = (): El => ({
   },
   addEventListener: () => undefined,
   focus: () => undefined,
+  querySelector: () => null,
   querySelectorAll: () => [],
 });
 type Seen = {
@@ -201,7 +205,7 @@ const runScript = async (b: { win: Record<string, unknown> }, c: IslandConfig): 
   new Function("window", islandScript(c))(b.win);
   await settleAll();
 };
-const onMotorway = (server: IslandConfig["server"]): IslandConfig => ({ lang: "de", server, labels: islandLabels("de"), cell: { lat: 0, lon: 0 }, around: { road: "A7", r: 25 } });
+const onMotorway = (server: IslandConfig["server"]): IslandConfig => ({ lang: "de", server, labels: islandLabels("de"), around: { road: "A7", r: 25 } });
 const radius = async (b: { seen: Seen }, r: number): Promise<void> => {
   for (const fn of b.seen.listeners["vf:radius"] ?? []) fn({ detail: { r } });
   await settleAll();
@@ -253,7 +257,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
   });
 
   it("#901 review: no element carries data-vf-pos, and the analytics read no position marker but the data-vf-location rule", () => {
-    const files = [readSrc("location", "island.ts"), readSrc("components", "MotorwayPlace.astro"), readSrc("analytics", "consent-ui.ts"), readSrc("analytics", "listener.ts"), readSrc("layouts", "Base.astro"), readSrc("layouts", "MotorwayPage.astro")];
+    const files = [ISLAND_SOURCE, readSrc("components", "MotorwayPlace.astro"), readSrc("analytics", "consent-ui.ts"), readSrc("analytics", "listener.ts"), readSrc("layouts", "Base.astro"), readSrc("layouts", "MotorwayPage.astro")];
     for (const f of files) expect(f).not.toContain("data-vf-pos");
     const readsOf = (f: string): (string | undefined)[] => [...f.matchAll(/getAttribute\("(data-vf-[a-z-]+)"\)|dataset\.(vf[A-Za-z]+)/g)].map((m) => m[1] ?? m[2]);
     // the sweep can see a read: Consent's own data-vf-location read is found
@@ -271,11 +275,10 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
     }
     expect(readSrc("lib", "header-place.ts")).toContain('const label = shown && server.label !== null && server.label !== "" ? `${road} · ${server.label}` : road;');
     // every remembered label is the raw place, never the pill's text
-    const island = readSrc("location", "island.ts");
-    expect([...island.matchAll(/remember\([^;]*pillLabel/g)]).toEqual([]);
-    expect(island).toMatch(/remember\(shown \?\? at, pillRaw, "browser"\)/);
+    expect([...ISLAND_SOURCE.matchAll(/remember\([^;]*(?:pillName_|textContent)/g)]).toEqual([]);
+    expect(ISLAND_SOURCE).toContain('remember(i, here, i.name_, "browser")');
     // #1158: with the kind it was picked as beside it
-    expect(island).toMatch(/remember\(at, pillRaw \|\| label, "manual", null, up\)/);
+    expect(ISLAND_SOURCE).toContain('remember(i, at, i.name_ || label, "manual", withPage(i, at, picked))');
   });
 
 
@@ -296,7 +299,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
     }
     // the positive control: the same island on the home DOES tell its rung, so the assertion above can fail
     const home = motorwayBrowser({ permission: "prompt" });
-    await runScript(home, { lang: "de", server: { source: "ip", at: "pt:51.31,9.4875", label: "Kassel" }, labels: islandLabels("de"), cell: { lat: 0, lon: 0 } });
+    await runScript(home, { lang: "de", server: { source: "ip", at: "pt:51.31,9.4875", label: "Kassel" }, labels: islandLabels("de") });
     expect(home.seen.root.getAttribute("data-vf-location")).toBe("ip");
     expect(home.seen.dispatched).toContain("vf:location");
     // Consent's only sources for location_source are exactly those two signals
@@ -343,7 +346,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
       await radius(b, 50);
       expect(b.seen.title, r.name).toBe("Static title");
     }
-    expect(readSrc("location", "island.ts")).not.toMatch(/\.title\s*=[^=]/);
+    expect(ISLAND_SOURCE).not.toMatch(/\.title\s*=[^=]/);
     // a motorway page never hands the island a page place, so it never navigates for one
     // (#1088: "germany", the address's ?scope=de, is no page place either)
     // (2.4.6: "chosen", the address's ?at=, is a fixed place the island keeps — still no page place, so no navigation)

@@ -253,7 +253,7 @@ describe("C-4: no click in a marked region reaches the tag", () => {
     expect(read("src/lib/motorway-fuel.ts")).toContain('document.querySelector(".motorway__fuel")');
     // the place cards (and their fuel rows, ↻ and pager links) are swapped into #place-slot and nowhere else
     // — the one thing either appends to <body> is its polite live region, which carries announced text and no link
-    for (const f of ["src/lib/card-refresh.ts", "src/lib/card-more.ts"]) {
+    for (const f of ["src/lib/card-refresh/voice.ts", "src/lib/card-more.ts"]) {
       const appended = [...code(read(f)).matchAll(/document\.body\.(?:appendChild|append|prepend|insertAdjacentHTML)\(([^)]*)\)/g)].map((m) => m[1]);
       expect(appended, f).toEqual(["live"]);
     }

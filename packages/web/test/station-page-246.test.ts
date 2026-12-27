@@ -10,8 +10,7 @@
  * The page's script that fills a loading part in place is proven in a real browser (`e2e/station-246.e2e.ts`).
  */
 import { describe, expect, it } from "vitest";
-import { REFRESH_JS } from "../src/lib/card-refresh.js";
-import { askAgain, RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
+import { REFRESH_SOURCE } from "./script-source.js";
 
 
 
@@ -19,20 +18,19 @@ import { askAgain, RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 
 describe("the page's script fills a loading part from the page itself", () => {
   it("asks the page's own address, a station page's three parts only, three tries, then the error sentence", () => {
-    expect(REFRESH_JS).toContain('var PARTS = ["station", "station-live", "place-cards"];');
+    expect(REFRESH_SOURCE).toContain('const PARTS = ["station", "station-live", "place-cards"];');
     // #1224: the one ask-again of a part that did not answer, shared with the place island and the filler
-    expect(REFRESH_JS).toContain(`var FILL_WAITS = ${JSON.stringify(RETRY_WAITS_MS)};`);
-    expect(REFRESH_JS).toContain(`var askAgain = ${askAgain.toString()};`);
-    expect(REFRESH_JS).toContain("askAgain(window, askPage, function (left) { return left !== 0; }, FILL_WAITS, true)");
-    expect(REFRESH_JS).toContain("fetch(location.pathname + location.search,");
+    expect(REFRESH_SOURCE).toContain('import { askAgain, RETRY_WAITS_MS } from "../fragment-retry.js";');
+    expect(REFRESH_SOURCE).toContain("await askAgain(window, askPage, (left) => left !== 0, RETRY_WAITS_MS, true);");
+    expect(REFRESH_SOURCE).toContain("fetch(location.pathname + location.search,");
     // 2.4.6 review: marked, so the edge's access log (`$vf_visit`) does not count a re-ask as a page view (the case below)
-    expect(REFRESH_JS).toContain('headers: { accept: "text/html", "x-vf-fill": "1" }');
+    expect(REFRESH_SOURCE).toContain('headers: { accept: "text/html", "x-vf-fill": "1" }');
     // #1188: and the around block of every object page (`AroundBlock`'s `#vf-around`)
-    expect(REFRESH_JS).toContain('if (!document.getElementById("station") && !document.getElementById("vf-around")) return [];');
+    expect(REFRESH_SOURCE).toContain('document.getElementById("station") === null && document.getElementById("vf-around") === null');
     // a live part already in place is kept when the static part arrives around it
-    expect(REFRESH_JS).toContain('if (inner) inner.replaceWith(held);');
+    expect(REFRESH_SOURCE).toContain('put.querySelector("#station-live")?.replaceWith(live);');
     // the newly placed cards are scheduled for their refreshes, and the cards' own scripts hear of them
-    expect(REFRESH_JS).toContain('document.dispatchEvent(new CustomEvent("vf:swapped"))');
+    expect(REFRESH_SOURCE).toContain('tell("vf:swapped");');
   });
   // cross-repo(ops): the edge's access log is the private ops repository's configuration
   it.skip("the edge's access log does not count a request marked x-vf-fill as a page view (2.4.6 review)", () => {});

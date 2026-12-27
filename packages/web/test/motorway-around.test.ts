@@ -14,6 +14,8 @@ import { AROUND_CHIPS_KM, AROUND_DEFAULT_KM, AROUND_MIN_MS, AROUND_MAX_KM, AROUN
 import { motorwayViewQuery } from "../src/lib/motorway.js";
 import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 import { catalogueOf } from "./place-api-fake.js";
+import { isFixed } from "../src/location/island/state.js";
+import { ISLAND_SOURCE } from "./script-source.js";
 
 const DIGEST = (): string => retiredAppFile("packages/digest/dist/src/analysis/motorway-around.js");
 
@@ -347,10 +349,9 @@ describe("2.4.6: a place the ADDRESS names wins over the IP guess (owner, the A4
   it("MotorwayPage hands the chosen source to the island, which treats it as fixed (no IP, no remembered place, no fix replaces it)", () => {
     const page = readFileSync(join(import.meta.dirname, "..", "src", "layouts", "MotorwayPage.astro"), "utf8");
     expect(page).toContain('around.ip.source === "chosen" ? "chosen" : "ip"');
-    const island = readFileSync(join(import.meta.dirname, "..", "src", "location", "island.ts"), "utf8");
-    // the island reads the server's source once (`SRC`); "chosen" is still one of the sources that fix the place
-    expect(island).toMatch(/const SRC = SV\.source;/);
-    expect(island).toMatch(/const fixed = [^;]*SRC === "chosen"/);
+    const sources = ["ip", "page", "none", "chosen", "germany"] as const;
+    expect(sources.filter(isFixed)).toEqual(["page", "chosen", "germany"]);
+    expect(ISLAND_SOURCE).toContain("if (isFixed(i.cfg_.server.source)) return startFixed(i);");
   });
 });
 

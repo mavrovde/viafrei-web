@@ -17,7 +17,7 @@
  * fuel card is the deferred frame (no price, no station name, no credit), filled for a person by the place pages' own
  * gated script, so a charging page still carries no fuel data in its HTML; a block carrying that card (or still
  * loading, which may bring it) keeps the page out of every archive, as on a station page. A block not ready inside the
- * deadline is its loading state, filled in place by the refresh script (`lib/card-refresh.ts`).
+ * deadline is its loading state, filled in place by the refresh script (`lib/card-refresh/fill.ts`).
  */
 import { iconSprite } from "../lib/motorway-icons.js";
 import Base from "./Base.astro";

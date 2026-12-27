@@ -4,7 +4,7 @@
  * the location pill, the one-line reason, the place's cards (server-rendered at
  * the IP rung or on a place page), "Ganz Deutschland" with one line why when the
  * position is far outside Germany (#1070), and the place sheet. One inline script, under the nonce
- * (`location/island.ts`); with JavaScript off the cards and the city links
+ * (`location/island/`); with JavaScript off the cards and the city links
  * still work.
  *
  * #1153: the pill, the search, "use my location", the chips and "Ort vergessen" are the header's (`PlaceBar.astro`,
@@ -59,7 +59,6 @@ const script = islandLoader({
   lang,
   server: { source, at: source === "germany" ? null : (place?.at ?? deferred?.at ?? null), label: place?.label ?? null },
   labels: islandLabels(lang),
-  cell: { lat: 0, lon: 0 },
 });
 // #1065: the fuel card's prices, asked when the card comes into view (a person's view, never a crawler's) — on EVERY
 // place block, as the SID click below: the island puts cards in after the first render on any of them (the kept place,

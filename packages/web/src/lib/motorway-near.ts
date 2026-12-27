@@ -1,7 +1,7 @@
 /**
  * #1113: the motorway index applies the visitor's remembered choice like every other page. The index IS the whole
  * country, so a remembered "Ganz Deutschland" (or nothing remembered) leaves it as it is; a remembered place — a
- * pick or "use my location", what the location island wrote on the click (`location/island.ts`, `remember`) — adds,
+ * pick or "use my location", what the location island wrote on the click (`location/island/`, `remember`) — adds,
  * above the list, the motorways in the radius around it, each a link to its page, which re-centres on the same place.
  *
  * The script (`lib/near-script.ts`, shared with the station index since #1182) READS the choice and writes nothing; a

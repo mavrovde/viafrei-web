@@ -14,14 +14,6 @@ import { esc } from "@viafrei/design";
 /** The five keys, in the order they are forwarded (`ev_term`: the terms of use, #1081 phase 2). */
 export const CHARGING_FILTER_KEYS = ["ev_op", "ev_kw", "ev_plug", "ev_free", "ev_term"] as const;
 
-/**
- * One `key=value` pair of the address the browser scripts carry on (card-refresh's every refresh, the place island's
- * every ask), as a regular-expression source built from THE key list — so a key added above is carried by both. The
- * island is shipped as a function's text and cannot import it; `test/charging-filter-1081.test.ts` holds its literal
- * equal to this one.
- */
-export const CHARGING_FILTER_PAIR_SOURCE = `^ev_(?:${CHARGING_FILTER_KEYS.map((k) => k.slice(3)).join("|")})=[A-Za-z0-9%,._-]{1,200}$`;
-
 /** One forwarded value: an operator key, a band, a plug, a term, `1` — or a comma list of them (the script's form). */
 const VALUE = /^[a-z0-9äöüß,-]{1,200}$/u;
 /** At most this many values per key (the digest reads 16 at most). */
@@ -90,27 +82,7 @@ export function keepChoicesInChargingForm(html: string, params: URLSearchParams)
   return html.replace(/<form class="tpf evf"[^>]*>/g, (open) => `${open}${keep.join("")}`);
 }
 
-/**
- * 2.4.4 review B2: the charging filter has no Apply button with scripts on (the digest puts it in `<noscript>`), so a
- * change must send the form — on EVERY page the form can render, not only inside a card that refreshes in place. ONE
- * rule, carried by two scripts and never by both on one page: the refresh script (`REFRESH_JS`) applies it to a form
- * it does not re-fetch in place, and on a page without the refresh script the stand-alone `evf` script
- * ({@link chargingSubmitScript}, decided by {@link needsChargingSubmit}) applies it to every form. A box the page has
- * disabled sends nothing; `requestSubmit` keeps the form's own submit event (and its hidden inputs), `submit` is the
- * fallback of an older browser.
- */
-export const EVF_SUBMIT_JS = `// 2.4.4 review B2: the charging filter (form.evf) sends itself on change — its Apply is in <noscript>.
-function evSubmit(e) {
-  var t = e.target, f = t && t.closest ? t.closest("form.evf") : null;
-  if (!f || t.disabled) return;
-  if (typeof f.requestSubmit === "function") f.requestSubmit(); else f.submit();
-}`;
-
-/** The stand-alone script's source: the rule on every `form.evf` of the page (one delegated listener, so a swapped-in card is covered). */
-export const EVF_JS = `${EVF_SUBMIT_JS}
-document.addEventListener("change", evSubmit);`;
-
-/** The stand-alone script, under the page's nonce. */
+/** The stand-alone script (`lib/charging-submit.ts`), under the page's nonce. */
 export function chargingSubmitScript(): string {
   return `(${INLINE_SCRIPTS.evf})();`;
 }

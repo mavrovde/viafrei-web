@@ -9,7 +9,7 @@ import type { Lang } from "../../site/pages.js";
 import { HOME_COPY, tt } from "../copy.js";
 import { quietTile, section, type Rendered } from "./frame.js";
 import { cheapestNames, shownGrades, windowSecondsOf, type FuelNational, type FuelNationalGrade } from "./fuel-national.js";
-import type { RenderContext } from "./part.js";
+import type { RenderContext } from "../../shared/render-context.js";
 import { duration, intl } from "../../shared/moments.js";
 
 // the price and its unit never break apart (owner 2026-10-05: "1,739\u00a0€/l", as 0.11.7's board wrote it)

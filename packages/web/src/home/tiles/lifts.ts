@@ -3,7 +3,8 @@ import { esc } from "@viafrei/design";
 import { tt } from "../copy.js";
 import type { NowTiles } from "../germany-now.js";
 import { framed, isRendered, quietTile, section, type Rendered } from "./frame.js";
-import { nowOf, stateOf, type RenderContext } from "./part.js";
+import { nowOf, stateOf } from "./part.js";
+import type { RenderContext } from "../../shared/render-context.js";
 import { berlinMoment, intl } from "../../shared/moments.js";
 
 export function liftsTile(c: RenderContext, part: NowTiles["lifts"]): Rendered {

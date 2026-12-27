@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { ampelSwapScript, liftAmpel, liftAroundAmpel } from "../src/lib/motorway-ampel.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
 import { appReference } from "./app-reference.js";
+import { ISLAND_SOURCE } from "./script-source.js";
 const { renderAmpel, renderMotorwayPage } = await appReference(import.meta.url, "@viafrei/digest");
 
 const NOW = new Date("2026-10-21T08:00:00Z");
@@ -72,8 +73,7 @@ describe("the swap script (G5.5: it moves nodes, nothing else)", () => {
     expect(s).not.toMatch(/whole\.content\.replaceChildren|whole\.innerHTML|whole\.content\.append/);
     expect(s).toContain('addEventListener("vf:cleared"');
     expect(s).toContain("top.replaceChildren(whole.content.cloneNode(true))");
-    const island = readFileSync(new URL("../src/location/island.ts", import.meta.url), "utf8");
-    expect(island).toContain('fire("vf:cleared")');
+    expect(ISLAND_SOURCE).toContain('tell(i, "vf:cleared")');
   });
 });
 
@@ -130,7 +130,7 @@ describe("the swap script at load, run against a small fake page (#1113)", () =>
     whole.content = node("frag", [node("motorway-ampel")]);
     const els: Record<string, N> = { "ampel-slot": top, "ampel-whole": whole, "place-slot": node("place-slot", slotKids), "motorway-main": node("motorway-main") };
     const doc = { getElementById: (i: string) => els[i] ?? null, addEventListener: () => undefined };
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- the shipped text, run
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the shipped text, run
     new Function("document", ampelSwapScript())(doc);
     return { top };
   };

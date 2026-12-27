@@ -19,7 +19,7 @@ export function areaError(lang: Lang): string {
 /**
  * 2.4.6: the block's loading state — the cards did not answer inside the page's deadline. Without script it says the
  * error sentence (nothing more will come); the page's script shows the loading sentence and asks the page again
- * (`lib/card-refresh.ts`, the part `place-cards`), putting the cards in place once the API's answer is held.
+ * (`lib/card-refresh/fill.ts`, the part `place-cards`), putting the cards in place once the API's answer is held.
  */
 export function areaLoading(lang: Lang): string {
   return `<section class="place stpart--loading" id="place-cards"><p class="place__none" role="status">${esc(t(lang, "tile.errorNote"))}</p><p class="place__none" hidden>${esc(t(lang, "tile.loading"))}</p></section>`;

@@ -30,9 +30,11 @@ import { CELL_DEG, cellKey, isPlaceKey, serverRung } from "../src/location/ladde
 import { clientIp } from "../src/location/client-ip.js";
 import { placeApi } from "./place-api-fake.js";
 import { homePlace } from "../src/location/server.js";
-import { ISLAND_MAX_CHARS, ISLAND_SPARE_CHARS, islandRunConfig, islandScript, placeIsland, type IslandConfig, type IslandRunConfig } from "../src/location/island.js";
+import { ISLAND_MAX_CHARS, ISLAND_SPARE_CHARS, islandRunConfig, islandScript } from "../src/location/island.js";
+import type { IslandConfig, IslandRunConfig } from "../src/location/island/config.js";
+import { placeIsland } from "../src/location/island/run.js";
 import { askAgain } from "../src/lib/fragment-retry.js";
-import { minifyInline } from "../scripts/inline-min.js";
+import { inlineSources, minifyInline } from "../scripts/inline-min.js";
 import { islandLabels } from "../src/location/labels.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
@@ -40,6 +42,7 @@ import { slugify } from "../src/site/slug.js";
 import { SETTINGS } from "../src/lib/settings.js";
 import { AROUND_DEFAULT_KM, AROUND_MAX_KM, AROUND_MIN_KM } from "../src/lib/motorway-around.js";
 import { appReference } from "./app-reference.js";
+import { ISLAND_SOURCE } from "./script-source.js";
 const { CELL_DEG: PLATFORM_CELL } = await appReference(import.meta.url, "digest:src/analysis/place.js");
 const { placePath: digestPlacePath } = await appReference(import.meta.url, "digest:src/cards/shared/paths.js");
 const { SPOT_MAX_ACC } = await appReference(import.meta.url, "digest:src/analysis/spot.js");
@@ -258,6 +261,7 @@ type El = {
   querySelectorAll?: (s: string) => unknown[];
   /** #1158: the chip row knows its own chips (a click on one of them is a chip's). */
   contains?: (x: unknown) => boolean;
+  querySelector?: (s: string) => unknown;
   children: El[];
   appendChild(c: El): void;
 };
@@ -288,6 +292,9 @@ function el(id: string): El {
       delete this.attrs[n];
     },
     focus: () => void (e.focused += 1),
+    contains: () => false,
+    querySelector: () => null,
+    querySelectorAll: () => [],
     children: [],
     appendChild(c) {
       this.children.push(c);
@@ -427,6 +434,7 @@ function fakeWindow(
   };
   const doc = {
     getElementById: (i: string) => els[i] ?? null,
+    querySelectorAll: () => [],
     documentElement: root,
     activeElement: null,
     createElement: (t: string) => el(t),
@@ -536,7 +544,7 @@ function fakeWindow(
 }
 
 const LABELS: IslandConfig["labels"] = { exact: "gerundet, ca. 500 m", approx: "ungefähr", chosen: "gewählt", germany: "Ganz Deutschland", choose: "Ort wählen", loaded: "Karten für {place} geladen", failed: "x", noGeo: "y", locating: "Standort wird ermittelt …", rough: "ungefähr (Browser)", geoNo: "kein Standort: {why}; weiter: {place}.", geoDenied: "blockiert", geoUnavailable: "nicht verfügbar", geoTimeout: "nicht innerhalb von 15 s", geoApprox: "nur ungefähr", recent: "Zuletzt", drop: "{place} entfernen", found: "Vorschläge: {n}" };
-const cfg = (server: IslandConfig["server"]): IslandConfig => ({ lang: "de", server, labels: LABELS, cell: { lat: 0, lon: 0 } });
+const cfg = (server: IslandConfig["server"]): IslandConfig => ({ lang: "de", server, labels: LABELS });
 const flush = async (): Promise<void> => {
   for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
 };
@@ -558,15 +566,20 @@ const spend = async (f: Fake): Promise<number[]> => {
  */
 const DIRECT = (globalThis as { VF_ISLAND_DIRECT?: boolean }).VF_ISLAND_DIRECT === true;
 /** Runs the island directly on a run configuration (the settings-driven values changed by a test). */
+const startDirect = (f: Fake, c: IslandRunConfig): void => placeIsland(f.win as unknown as Window & typeof globalThis, c, askAgain, RETRY_WAITS_MS);
 const runDirect = async (f: Fake, c: IslandRunConfig): Promise<void> => {
-  placeIsland(f.win, c, askAgain, RETRY_WAITS_MS);
+  startDirect(f, c);
   await flush();
 };
-const run = async (f: Fake, c: IslandConfig): Promise<void> => {
-  if (DIRECT) return runDirect(f, islandRunConfig(c));
+/** The island's synchronous first step: before the first paint, nothing answered yet. */
+const start = (f: Fake, c: IslandConfig): void => {
+  if (DIRECT) return startDirect(f, islandRunConfig(c));
   // The very text the page carries.
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- running the shipped script is the point
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped script is the point
   new Function("window", islandScript(c))(f.win);
+};
+const run = async (f: Fake, c: IslandConfig): Promise<void> => {
+  start(f, c);
   await flush();
 };
 
@@ -578,7 +591,7 @@ const spareIsKept = (spare: Readonly<Record<string, number>>): void => {
   expect(by.filter(([, n]) => n < ISLAND_SPARE_CHARS)).toEqual([]);
 };
 
-describe("the island, as shipped (src/location/island.ts → the page's inline script)", () => {
+describe("the island, as shipped (src/location/island/ → the page's inline script)", () => {
   it("is one self-contained expression with no import and no helper the bundler would rename", () => {
     const s = islandScript(cfg({ source: "none", at: null, label: null }));
     expect(s).not.toMatch(/\bimport\b|\brequire\(|(^|[^\w-])__name\(|__vite/);
@@ -587,14 +600,15 @@ describe("the island, as shipped (src/location/island.ts → the page's inline s
 
   it("prints the island minified from this very source (#1064; was 2.3.11's comment-line strip) — the behaviour tests run the shipped text", () => {
     const printed = islandScript(cfg({ source: "none", at: null, label: null }));
-    expect(printed.startsWith(`(${minifyInline(`(${placeIsland.toString()})`)})(window, {`)).toBe(true);
-    expect(printed.length).toBeLessThan(placeIsland.toString().length * 0.8);
+    const { island } = inlineSources();
+    expect(printed.startsWith(`(${minifyInline(island)})(window, {`)).toBe(true);
+    expect(printed.length).toBeLessThan(island.length * 0.8);
   });
 
   it("stays inside the island budget (owner 2026-10-12: 20000 characters) with the REAL labels of every language, with room to spare", () => {
     const spare: Record<string, number> = {};
     for (const lang of LIVE_LANGS) {
-      const s = islandScript({ lang, server: { source: "ip", at: "ags:05334002", label: "Alsdorf" }, labels: islandLabels(lang), cell: { lat: 0, lon: 0 } });
+      const s = islandScript({ lang, server: { source: "ip", at: "ags:05334002", label: "Alsdorf" }, labels: islandLabels(lang) });
       spare[lang] = ISLAND_MAX_CHARS - s.length;
     }
     spareIsKept(spare);
@@ -696,8 +710,7 @@ describe("the island, as shipped (src/location/island.ts → the page's inline s
 
   it("an IP page with a kept browser area is held until the permission is known", () => {
     const f = fakeWindow({ permission: "never", stored: { "viafrei.place": { at: "pt:52.52,13.4025", label: "Berlin", how: "browser" } } });
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- running the shipped script is the point
-    new Function("window", islandScript(cfg({ source: "ip", at: "ags:05315000", label: "Köln" })))(f.win);
+    start(f, cfg({ source: "ip", at: "ags:05315000", label: "Köln" }));
     expect((f.els["place-slot"] as { attrs: Record<string, string> }).attrs["data-pending"]).toBe("");
   });
 
@@ -1155,8 +1168,7 @@ describe("the full label of a pick (v2.0.10)", () => {
   });
   it("the next visit shows the full label at once and asks for the pick's own key again", async () => {
     const f = fakeWindow({ permission: "denied", labels: { [pick]: "Dachsweg 12, Alsdorf" }, stored: { "viafrei.place": { at: pick, label: "Dachsweg 12, Alsdorf", how: "manual" } } });
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- running the shipped script is the point
-    new Function("window", islandScript(cfg({ source: "ip", at: "ags:05315000", label: "Köln" })))(f.win);
+    start(f, cfg({ source: "ip", at: "ags:05315000", label: "Köln" }));
     expect(f.els["place-pill-label"]?.textContent).toBe("Dachsweg 12, Alsdorf");
     await flush();
     expect(lastAt(f)).toBe(pick);
@@ -1186,8 +1198,8 @@ describe("the full label of a pick (v2.0.10)", () => {
 
 describe("privacy by construction (#564 § 6)", () => {
   const LOC = join(HERE, "..", "src", "location");
-  const files = readdirSync(LOC).filter((f) => f.endsWith(".ts"));
-  it("reads the location module", () => expect(files.length).toBeGreaterThanOrEqual(5));
+  const files = readdirSync(LOC, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".ts"));
+  it("reads the location module, the island's parts too", () => expect(files.filter((f) => f.startsWith("island/")).length).toBeGreaterThanOrEqual(15));
   it("nothing in src/location/ logs, writes a file or calls out", () => {
     for (const f of files) {
       const src = readFileSync(join(LOC, f), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
@@ -1195,11 +1207,12 @@ describe("privacy by construction (#564 § 6)", () => {
     }
   });
   it("the island calls this origin only — four relative routes (#890: the motorway page's around block; #1171: the object lookup), no other fetch", () => {
-    const s = readFileSync(join(LOC, "island.ts"), "utf8");
+    const s = ISLAND_SOURCE;
     // one ask, a POST without credentials, its address the caller's; and every caller names a route of this origin
-    expect([...s.matchAll(/\bfetch\b[^\n]*/g)].map((m) => m[0]).filter((x) => /\bfetch\(/.test(x))).toEqual(['fetch(url, { method: "POST", headers: { accept: "text/html", "content-type": "application/json" }, body, credentials: "omit" });']);
-    expect([...s.matchAll(/\bpost\(\s*(?:A \? "([^"]+)" : )?"([^"]+)"/g)].flatMap((m) => [m[1], m[2]]).filter((x) => x !== undefined).sort()).toEqual(["/fragment/motorway-around", "/fragment/place", "/fragment/spot", "/fragment/suggest"]);
-    expect(s).not.toMatch(/\bpost\(\s*[^"A\s]/);
+    expect([...s.matchAll(/\bfetch\b[^\n]*/g)].map((m) => m[0]).filter((x) => /\bfetch\(/.test(x))).toEqual(['fetch(route, { method: "POST", headers: { accept: "text/html", "content-type": "application/json" }, body, credentials: "omit" });']);
+    const asks = [...s.matchAll(/\bpost\(i, ([^\n]*)/g)].map((m) => m[1] ?? "");
+    expect(asks.map((a) => /^(?:i\.road_ \? "([^"]+)" : )?"([^"]+)", /.exec(a)?.slice(1)).flat().filter((x) => x !== undefined).sort()).toEqual(["/fragment/motorway-around", "/fragment/place", "/fragment/spot", "/fragment/suggest"]);
+    expect([...s.matchAll(/\bpost\(/g)]).toHaveLength(asks.length);
   });
   it("review 2.3.8 (dbip_city_lite): the island never hides the DB-IP credit — it stays wherever the lookup ran", () => {
     expect(islandScript(cfg({ source: "ip", at: "ags:05315000", label: "Köln" }))).not.toContain("placebar__credit");
@@ -1228,7 +1241,7 @@ describe("the island's `how` field (#564 fuel refresh), as shipped", () => {
     await run(a, ip);
     // granted: one load, the fresh fix (the kept area is only the fallback)
     expect(hows(a)).toEqual(["browser"]);
-    expect(readFileSync(join(HERE, "..", "src", "location", "island.ts"), "utf8")).not.toMatch(/load\([^)]*"auto"/);
+    expect(ISLAND_SOURCE).not.toMatch(/load\([^)]*"auto"/);
   });
 
   it("a place picked in the sheet is 'manual'", async () => {
@@ -1312,10 +1325,6 @@ describe("the island's `how` field (#564 fuel refresh), as shipped", () => {
  */
 describe("no visible jump from the IP guess to the remembered place, as shipped", () => {
   const ipServer = cfg({ source: "ip", at: "ags:05315000", label: "Köln" });
-  const start = (f: Fake, c: IslandConfig): void => {
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- running the shipped script is the point
-    new Function("window", islandScript(c))(f.win);
-  };
   const slotOf = (f: Fake): El => f.els["place-slot"] as El;
   /** The pill as the server rendered it for the IP rung. */
   const rendered = (f: Fake): Fake => {
@@ -1335,6 +1344,25 @@ describe("no visible jump from the IP guess to the remembered place, as shipped"
     expect(lastAt(f)).toBe("ags:05111000");
     expect(slotOf(f).attrs["data-pending"]).toBeUndefined();
     expect(slotOf(f).attrs["aria-busy"]).toBeUndefined();
+  });
+
+  it("a fallback to the kept area that a click overtakes never shows the server's cards: they stay held until the newer cards are there", async () => {
+    const [kept, here] = ["pt:52.52,13.4025", cellKey(50.8168, 6.2466)];
+    const f = rendered(fakeWindow({ stored: { "viafrei.place": { at: kept, label: "Berlin", how: "browser" } }, permission: "granted", withSheet: true, holdAt: [kept, here] }));
+    await run(f, ipServer);
+    expect(f.held.has(kept)).toBe(true);
+    // the browser gave the first reading nothing; the click's own fix (vaguer than an object's lookup takes) asks for its cell
+    (f.win["navigator"] as { geolocation: unknown }).geolocation = { getCurrentPosition: (ok: (p: unknown) => void) => ok({ coords: { latitude: 50.8168, longitude: 6.2466, accuracy: 500 } }) };
+    await click(f, "place-geo");
+    expect(f.held.has(here)).toBe(true);
+    f.held.get(kept)?.();
+    await flush();
+    expect(slotOf(f).attrs["data-pending"]).toBe("");
+    expect(slotOf(f).innerHTML).not.toContain(kept);
+    f.held.get(here)?.();
+    await flush();
+    expect(slotOf(f).attrs["data-pending"]).toBeUndefined();
+    expect(slotOf(f).innerHTML).toContain(here);
   });
 
   it("a remembered place that cannot be loaded: the server's cards are shown and the pill is put back", async () => {
@@ -1733,8 +1761,8 @@ describe("'use my location' — the review's cases (2026-10-13)", () => {
 
   // Boundaries, on a remembered area at pt:0,0 where a longitude offset of m/111320 is m metres exactly (measured).
   const zero = { "viafrei.place": { at: "pt:0,0", label: "Null", how: "browser" } };
-  const at = (m: number, accuracy: number): Promise<Fake> => {
-    const f = fakeWindow({ permission: "granted", position: { latitude: 0, longitude: m / 111_320, accuracy }, stored: zero });
+  const at = (m: number, accuracy: number, stored: Record<string, unknown> = zero, position = { latitude: 0, longitude: m / 111_320 }): Promise<Fake> => {
+    const f = fakeWindow({ permission: "granted", position: { ...position, accuracy }, stored });
     return run(f, ipServer).then(() => f);
   };
   it("accuracy exactly 250 m is trusted; 251 m is not", async () => {
@@ -1745,8 +1773,11 @@ describe("'use my location' — the review's cases (2026-10-13)", () => {
     expect(ats(await at(500, 250))).toEqual(["pt:0,0"]);
     expect(ats(await at(501, 250))).toEqual([cellKey(0, 501 / 111_320)]);
     // max(400, 2 × 100) = 400: exactly 400 m is the same place (KEEP_M), 401 m is elsewhere
-    expect(ats(await at(400, 100))).toEqual(["pt:0,0"]);
-    expect(ats(await at(401, 100))).toEqual([cellKey(0, 401 / 111_320)]);
+    // (in Köln, where the next cell to the east begins after 263 m: at pt:0,0 both fixes round to the kept cell itself)
+    const koeln = { "viafrei.place": { at: "pt:50.95,6.915", label: "Köln-Ehrenfeld", how: "browser" } };
+    const east = (m: number) => ({ latitude: 50.95, longitude: 6.915 + m / (111_320 * Math.cos((50.95 * Math.PI) / 180)) });
+    expect(ats(await at(400, 100, koeln, east(399.999)))).toEqual(["pt:50.95,6.915"]);
+    expect(ats(await at(401, 100, koeln, east(401)))).toEqual(["pt:50.95,6.9225"]);
   });
 
   it("a label with `$&` or `$'` is printed as written, in the spoken line and in the failure line", async () => {
@@ -1862,6 +1893,23 @@ describe("the island on a motorway page (#890: the same ladder, asking for 'arou
     expect(f.events).toEqual([]);
   });
 
+  it("an object's lookup that ends after a newer ask for cards (the radius) loads and opens nothing", async () => {
+    const f = fakeWindow({ permission: "granted", position: { latitude: 51.31, longitude: 9.49 }, withSheet: true, spot: "hold" });
+    await run(f, mw({ source: "none", at: null, label: null }));
+    await click(f, "place-geo");
+    expect(f.spots).toHaveLength(1);
+    for (const fn of f.docListeners["vf:radius"] ?? []) fn({ detail: { r: 5 } });
+    await flush();
+    const asked = (): unknown[] => f.posts.map((p) => (JSON.parse(p.body) as { r: number }).r);
+    expect(asked()).toEqual([25, 5]);
+    // the lookup's two seconds are over
+    for (const t of f.timers.splice(0)) t();
+    await flush();
+    expect(asked()).toEqual([25, 5]);
+    expect(f.assigned).toEqual([]);
+    expect(f.writes).toEqual([]);
+  });
+
   it("no position (no grant, nothing remembered): nothing is asked and the page stays as it was", async () => {
     const f = fakeWindow({ permission: "prompt", position: { latitude: 51.31, longitude: 9.49 } });
     await run(f, mw({ source: "none", at: null, label: null }));
@@ -1932,7 +1980,7 @@ describe("the island on a motorway page (#890: the same ladder, asking for 'arou
   it("stays inside the island budget with the around configuration, with room to spare", () => {
     const spare: Record<string, number> = {};
     for (const lang of LIVE_LANGS) {
-      const s = islandScript({ lang, server: { source: "ip", at: "pt:51.31,9.4875", label: "A7 · Kassel" }, labels: islandLabels(lang), cell: { lat: 0, lon: 0 }, around: { road: "A7", r: 25 } });
+      const s = islandScript({ lang, server: { source: "ip", at: "pt:51.31,9.4875", label: "A7 · Kassel" }, labels: islandLabels(lang), around: { road: "A7", r: 25 } });
       spare[lang] = ISLAND_MAX_CHARS - s.length;
     }
     spareIsKept(spare);
@@ -2208,8 +2256,7 @@ describe("#1112 the position bar: no dialog, chips that change the page in place
   };
 
   it("no <dialog> and no showModal() anywhere in the location flow: the island and every component the three page types render it with", () => {
-    const island = readFileSync(join(HERE, "..", "src", "location", "island.ts"), "utf8");
-    expect(island).not.toMatch(/showModal|<dialog|place-sheet|\.close\(\)/);
+    expect(ISLAND_SOURCE).not.toMatch(/showModal|<dialog|place-sheet|\.close\(\)/);
     for (const c of ["PlaceBlock", "PlaceHead", "PlaceBar", "MotorwayPlace"]) {
       const src = readFileSync(join(HERE, "..", "src", "components", `${c}.astro`), "utf8");
       expect(src, c).not.toMatch(/<dialog|showModal|PlaceSheet/);
@@ -2462,11 +2509,10 @@ describe("#1112 recent chips are links by the pill's rule; place-live speaks the
     await click(f, "place-bar", opt({ href: href ?? "", "data-at": at ?? "" }, "Wehlheiden, Kassel"));
     expect(lastAt(f)).toBe("dst:2891122");
     expect(f.els["place-pill"]?.attrs["href"]).toBe(href);
-    const src = readFileSync(join(HERE, "..", "src", "location", "island.ts"), "utf8");
-    expect(src).not.toMatch(/recentHref|createElement\(href === null \? "button"/);
-    // #1158: a chip's target is `tgt`, which falls back to the pill's rule for anything with no page of its own
-    expect(src).toContain('a.setAttribute("href", tgt(r));');
-    expect(src).toMatch(/\?\? placeHref\(r\.at, null\);\n/);
+    // #1158: a chip's target falls back to the pill's rule for anything with no page of its own, and only that rule builds a link
+    expect(ISLAND_SOURCE).toContain("href: targetOf(i, r)");
+    expect(ISLAND_SOURCE).toMatch(/\?\? linkOf\(i, r\.at, null\);\n/);
+    expect([...ISLAND_SOURCE.matchAll(/\?at=\$\{/g)]).toHaveLength(1);
   });
 
   it("with JavaScript a position chip changes the cards in place (no navigation), by its key — its link to the page itself is not followed", async () => {
@@ -2885,7 +2931,6 @@ describe("#1171 'use my location' at a station, a fuel station, a charging site 
   const none = cfg({ source: "none", at: null, label: null });
   const LAT = 50.951234;
   const LON = 6.917891;
-  const LOC = join(HERE, "..", "src", "location");
   const FUEL = { href: "/de/fuel/beispiel-beispielstadt-beispielweg-abcdefghij", label: "Beispiel, Beispielweg" };
   const at = cellKey(LAT, LON);
   const cardsAsked = (f: Fake): string[] => f.posts.filter((p) => p.url === "/fragment/place").map((p) => (JSON.parse(p.body) as { at: string }).at);
@@ -2916,8 +2961,7 @@ describe("#1171 'use my location' at a station, a fuel station, a charging site 
     expect(others(f)).not.toContain(String(LAT));
     expect(others(f)).not.toContain(String(LON));
     expect([...f.replaced, ...f.assigned].join(" ")).not.toContain(String(LAT));
-    const src = readFileSync(join(LOC, "island.ts"), "utf8");
-    expect(src).toMatch(/\bpost\("\/fragment\/spot", JSON\.stringify\(\{ lat, lon, acc, lang: cfg\.lang \}\)\)/);
+    expect(ISLAND_SOURCE).toContain('post(i, "/fragment/spot", JSON.stringify({ lat: f.lat, lon: f.lon, acc: f.acc, lang: i.cfg_.lang }))');
   });
 
   it("no match (204): the cell's cards, as before, and nothing opens (AC 2)", async () => {
@@ -2951,7 +2995,7 @@ describe("#1171 'use my location' at a station, a fuel station, a charging site 
     expect(cardsAsked(f)).toEqual([at]);
     expect(f.assigned).toEqual([]);
     // the lookup's limit is a setting (`WEB_ISLAND_SPOT_MS`, 2 s) the server renders into the island's config
-    expect(readFileSync(join(LOC, "island.ts"), "utf8")).toContain("const SPOT_MS = cfg.spotMs;");
+    expect(ISLAND_SOURCE).toContain("i.w_.setTimeout(() => ok(null), i.cfg_.spotMs);");
     expect(SETTINGS.islandSpotMs).toBe(2_000);
   });
 
@@ -3004,7 +3048,7 @@ describe("#1171 'use my location' at a station, a fuel station, a charging site 
   });
 
   it("a fix vaguer than the vaguest rule asks nothing — the island's bound is the digest's", async () => {
-    expect(readFileSync(join(LOC, "island.ts"), "utf8")).toContain(`const SPOT_ACC = ${String(SPOT_MAX_ACC)};`);
+    expect(ISLAND_SOURCE).toContain(`const SPOT_ACC = ${String(SPOT_MAX_ACC)};`);
     const f = fakeWindow({ permission: "prompt", position: { latitude: LAT, longitude: LON, accuracy: SPOT_MAX_ACC + 1 }, withSheet: true, spot: FUEL });
     await run(f, none);
     await click(f, "place-geo");
@@ -3063,7 +3107,7 @@ describe("#1186 every recent place keeps its type hidden and opens the page of t
   /** The entries, rendered on another page type (a news page): the header's island. */
   const chipsElsewhere = async (entries: unknown[], lang = "de", labels = LABELS): Promise<Fake> => {
     const g = fakeWindow({ permission: "denied", withSheet: true, headerOnly: true, pathname: `/${lang}/news`, stored: { "viafrei.place.recent": entries } });
-    await run(g, { lang, server: { source: "none", at: null, label: null }, labels, cell: { lat: 0, lon: 0 } });
+    await run(g, { lang, server: { source: "none", at: null, label: null }, labels });
     return g;
   };
 

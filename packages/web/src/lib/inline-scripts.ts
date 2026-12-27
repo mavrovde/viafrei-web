@@ -1,6 +1,6 @@
 /**
  * #1064: the page's inline scripts as the build minified them. Their sources
- * stay readable where they are written — the island (`location/island.ts`,
+ * stay readable where they are written — the island (`location/island/`,
  * `placeIsland`), the motorway bar (`lib/motorway-filter.ts`, `FILTER_JS`) and
  * the freshness ages (`AGES_JS`), the place cards' topic filter (`lib/topic-filter.ts`, `TOPICS_JS`, #1050) — and `scripts/inline-min.ts` prints each as
  * ONE function expression through esbuild's minifier into

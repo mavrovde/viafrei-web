@@ -4,7 +4,7 @@
  * the sign says "current" is judged by the source's own cadence (`meta.freshness[].stale`), not only by the site cache.
  */
 import { describe, expect, it } from "vitest";
-import { MOTORWAY_STAND_FAMILY, standOf, type NowMeta } from "../src/shared/answer-meta.js";
+import { metaOf, MOTORWAY_STAND_FAMILY, standOf, type NowMeta } from "../src/shared/answer-meta.js";
 import { berlinWhen, type BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { freshHtml } from "../src/blocks/motorway-card.js";
@@ -107,5 +107,19 @@ describe("the blocks show the freshest Stand", () => {
     const html = renderStationTop("en", r, null).html;
     expect(html).toContain(berlinWhen("en", new Date(FRESH), at(r)));
     expect(html).not.toContain(berlinWhen("en", new Date(OLD), at(r)));
+  });
+});
+
+describe("metaOf: an answer whose credits are not complete is no answer", () => {
+  const credit = { family: "autobahn", domain: "autobahn.de", publisher: "P", text: "Datenquelle: P", licence: "L", licenceUrl: "https://l.example/", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: null };
+  const answer = (attribution: readonly unknown[]) => ({ generatedAt: FRESH, attribution, notes: { condition: [], purpose: [] } });
+
+  it("a credit without its text, or without any field a credit line prints, makes the whole answer null", () => {
+    expect(metaOf(answer([credit]))?.attribution).toEqual([credit]);
+    for (const field of ["text", "family", "publisher", "licence", "licenceUrl", "shareAlike"]) {
+      const without = Object.fromEntries(Object.entries(credit).filter(([k]) => k !== field));
+      expect(metaOf(answer([without])), field).toBeNull();
+      expect(metaOf(answer([credit, without])), `${field}, beside a complete one`).toBeNull();
+    }
   });
 });

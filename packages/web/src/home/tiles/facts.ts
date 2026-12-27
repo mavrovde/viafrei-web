@@ -6,7 +6,8 @@ import { tt } from "../copy.js";
 import type { NowFacts, Outcome } from "../germany-now.js";
 import type { Attribution } from "../../shared/answer-meta.js";
 import { pill, sourceUrlsOf, stateNote, type Rendered } from "./frame.js";
-import { aged, attributionsOf, stateOf, type RenderContext } from "./part.js";
+import { aged, attributionsOf, stateOf } from "./part.js";
+import type { RenderContext } from "../../shared/render-context.js";
 import { intl } from "../../shared/moments.js";
 import { percent } from "./words.js";
 

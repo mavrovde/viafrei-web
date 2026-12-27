@@ -8,7 +8,8 @@ import { pathFor, type Lang } from "../../site/pages.js";
 import { HOME_COPY, tt, type TileKey } from "../copy.js";
 import type { NowReport } from "../germany-now.js";
 import { normPhrase } from "../report-text.js";
-import { nowOf, type RenderContext } from "./part.js";
+import { nowOf } from "./part.js";
+import type { RenderContext } from "../../shared/render-context.js";
 import { germanPlaceHtml, structuredPlace } from "./report-place.js";
 import { momentText } from "../../shared/moments.js";
 

@@ -1,7 +1,7 @@
 ---
 /**
  * The position bar of a motorway page (#890): the home's place pill, sheet and
- * location island (`location/island.ts`, the one ladder — remembered choice,
+ * location island (`location/island/`, the one ladder — remembered choice,
  * the browser's position rounded to the ~500 m cell ON THE DEVICE after a click
  * or a standing grant, the IP approximation), asking for "around you on this
  * road" instead of the place cards, and the radius control.
@@ -70,7 +70,6 @@ const script = islandLoader({
   lang,
   server: shown ? server : { source: server.source === "outside" || server.source === "germany" ? server.source : "none", at: null, label: null },
   labels: islandLabels(lang),
-  cell: { lat: 0, lon: 0 },
   around: { road, r: radiusKm, s: stretch, l: layers, follow },
 });
 /** How long the radius control rests before the surroundings are asked once (`WEB_AROUND_SLIDER_DEBOUNCE_MS`). */

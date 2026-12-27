@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PLACE_FUEL_RESCAN_EVENTS, placeFuelScript } from "../src/lib/place-fuel.js";
+import { ISLAND_SOURCE, REFRESH_SOURCE } from "./script-source.js";
 
 type Line = { hidden: boolean; style: { visibility: string } };
 const line = (hidden: boolean): Line => ({ hidden, style: { visibility: "" } });
@@ -82,12 +83,10 @@ describe("the fuel card of cards put in after the script ran asks its prices", (
 
   it("the events are the filler's and the island's own", () => {
     const fill = readFileSync(new URL("../src/lib/fill.ts", import.meta.url), "utf8");
-    const island = readFileSync(new URL("../src/location/island.ts", import.meta.url), "utf8");
-    const refresh = readFileSync(new URL("../src/lib/card-refresh.ts", import.meta.url), "utf8");
     expect(PLACE_FUEL_RESCAN_EVENTS).toEqual(["vf:swapped", "vf:filled", "vf:loaded"]);
     expect(fill).toContain('new w.CustomEvent("vf:filled"');
-    expect(island).toContain('fire("vf:loaded"');
-    expect(refresh).toContain('new CustomEvent("vf:swapped")');
+    expect(ISLAND_SOURCE).toContain('tell(i, "vf:loaded"');
+    expect(REFRESH_SOURCE).toContain('tell("vf:swapped");');
   });
 
   it("a place block whose cards are a placeholder carries the script", () => {

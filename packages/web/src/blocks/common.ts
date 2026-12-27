@@ -8,7 +8,7 @@ import { alwaysShownText, esc, shortSource, textOf } from "@viafrei/design";
 import type { ApiCache, CachedAnswer, CachedReadOptions } from "../api/cache.js";
 import type { ApiGetPath, ApiParams } from "../api/client.js";
 import { metaOf, standOf, type Attribution, type NowMeta } from "../shared/answer-meta.js";
-import type { RenderContext } from "../home/tiles/part.js";
+import type { RenderContext } from "../shared/render-context.js";
 import { dateTimeFormat, relativeTimeFormat } from "../lib/intl-formats.js";
 import { TAGS, berlinDayOf } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
