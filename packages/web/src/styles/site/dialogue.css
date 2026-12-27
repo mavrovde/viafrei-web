@@ -1,0 +1,159 @@
+/* The news page, and the layer over every card: the elevation, the chat bubbles, the endpoint chip. */
+/* ---- News (#588): the page, its entries and the home's strip. Existing token pairs only. ---- */
+.news-chips { margin: var(--s-4) 0 var(--s-2); }
+.news-feed { margin: 0; font-size: var(--fs-1); }
+.news-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-4); }
+.news-entry { min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: var(--s-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s-4); }
+.news-entry > p, .news-entry > h3 { margin: 0; }
+.news-entry__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: var(--fs-1); color: var(--fg-muted); }
+.news-entry__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.news-entry__ask, .news-entry__note { font-size: var(--fs-1); }
+.news-entry__asklabel { color: var(--fg-muted); }
+.news-entry__foot { font-size: var(--fs-0); }
+.news-badge { display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-0); font-weight: var(--weight-strong); }
+.news-badge--new { background: var(--ok-bg); color: var(--ok); }
+.news-badge--plan { background: var(--accent-soft); color: var(--fg); }
+.news-badge--traffic { background: var(--works-bg); color: var(--on-works); }
+.news-traffic--none, .news-traffic--error { color: var(--fg-muted); }
+.news-teaser__list { list-style: none; padding: 0; margin: 0 0 var(--s-3); display: grid; gap: var(--s-2); }
+.news-teaser__list time { color: var(--fg-muted); font-size: var(--fs-1); }
+.news-teaser__all { margin: 0; }
+
+/* ===================================================================================================================
+   #748 (owner 2026-10-14/15): the modern road-sign layer, over every card type. The identity stays — the sign blue
+   and yellow, the shields, the type — and so does every corner radius (`--r`, `--r-sm`, `--r-pill` and the sign's
+   12 px, pinned by test/design-748.test.ts) and every line a card carries: this layer only adds a soft elevation,
+   a clearer rhythm, the chat-bubble pair (the question a person asks, the answer ViaFrei gave) and, where a card is
+   wide enough, the card and its assistant half side by side. Colours are existing token pairs only (two declared
+   for it in tokens.css: --fg-muted and --accent on --accent-soft). Nothing here changes after the page has loaded,
+   so it adds no layout shift.
+   =================================================================================================================== */
+
+/* --- elevation: one soft lift for every card surface; a link card lifts a step on hover ------------------------- */
+.card, .moment, .pcard, .motorway__ask, .news-entry { box-shadow: var(--elev-1); }
+.tile:not(.tile--fact) { box-shadow: var(--elev-1); }
+.tile:not(.tile--fact):hover { box-shadow: var(--elev-2); }
+.mwcard, .motorway-index li { box-shadow: var(--elev-1); transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+.mwcard:hover { box-shadow: var(--elev-2); }
+/* the motorway index's rows become catalogue cards like the home's (.mwcard): its radius, its line */
+.motorway-index li { min-height: var(--target); box-sizing: border-box; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+.motorway-index li:has(a:hover) { border-color: var(--accent); box-shadow: var(--elev-2); }
+
+/* --- the chat-bubble pair -----------------------------------------------------------------------------------------
+   The QUESTION bubble: the sign-blue edge on the soft accent ground (the .ask look), a tail under it.
+   The ANSWER bubble: the quiet ground with the sign-blue edge (the .qa-answer look), a tail above it, set in from
+   the left so the two read as a conversation. Both keep their radius; the tails are drawn, not rounded. A <q> keeps
+   its own ::before/::after (they carry the quotation marks), so the motorway examples' questions draw no tail. */
+.ask, .answer__q, .pcard__ask, .motorway__examples .pcard__q { position: relative; }
+.answer__q, .pcard__ask, .motorway__examples .pcard__q { display: block; margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-sm); background: var(--accent-soft); border-left: 4px solid var(--accent); color: var(--fg); }
+.motorway__examples .pcard__q { font-weight: 600; }
+.ask::after, .answer__q::after, .pcard__ask::after { content: ""; position: absolute; left: var(--s-5); bottom: -6px; width: 12px; height: 12px; background: var(--accent-soft); transform: rotate(45deg); pointer-events: none; }
+.qa-answer, .answer__a, .motorway__answer { position: relative; box-shadow: var(--elev-1); }
+.answer__a, .pcard .qa-answer, .motorway__answer { margin: var(--s-2) 0 0 var(--s-5); padding: var(--s-3) var(--s-4); background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--sign-bg); border-radius: var(--r-sm); }
+.answer__a > p { margin: 0; }
+.qa-answer::before, .answer__a::before, .motorway__answer::before { content: ""; position: absolute; left: var(--s-4); top: -7px; width: 12px; height: 12px; background: var(--bg); border-left: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg); pointer-events: none; }
+.live-ask .ask { margin-bottom: var(--s-1); }
+.motorway__examples { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
+.motorway__examples li { display: grid; gap: 0; }
+.motorway__src { margin: var(--s-1) 0 0 var(--s-5); font-size: var(--fs-0); color: var(--fg-muted); }
+.answer__meta { margin-left: var(--s-5); }
+
+/* --- #1001: "works only with ViaFrei connected", under every example answer, the same place and look everywhere:
+   a plug, one sentence and a link-styled summary that opens the how-to in place (no script); a digest fragment
+   carries the plug, the sentence and a plain link. Set in like the bubble above it, one short line on a phone. */
+.connect-note { margin: var(--s-1) 0 0 var(--s-5); font-size: var(--fs-0); color: var(--fg); }
+.connect-note__summary { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-1); min-height: var(--target); cursor: pointer; list-style: none; }
+/* a page's later notes (`oneConnectNote`): the summary's line, its link to the page's one how-to */
+.connect-note--ref { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-1); min-height: var(--target); }
+/* at least 24 px tall (WCAG 2.5.8) and the line's own height: the 5 px of padding are the target, the equal negative margin
+   keeps the line box where the summary's line was (padding on both sides grew every later note 6 px and took the examples
+   page over its 27 screens). Upward only: the note's own top margin is above it, while a control can sit flush below it
+   (a fold's summary), and a target reaching into that control is obscured (axe target-size). */
+.connect-note--ref > .connect-note__link { display: inline-block; padding-top: 5px; margin-top: -5px; }
+.connect-note__summary::-webkit-details-marker { display: none; }
+.connect-note__icon { display: inline-block; flex: none; vertical-align: -0.2em; margin-right: var(--s-1); color: var(--accent); }
+.connect-note__text { font-weight: 600; }
+.connect-note__link { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.14em; white-space: nowrap; }
+.connect-note[open] > .connect-note__summary .connect-note__link { text-decoration-style: dotted; }
+.connect-note__body { display: grid; gap: var(--s-2); margin-top: var(--s-1); padding: var(--s-2) var(--s-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); }
+.connect-note__body > p { margin: 0; }
+.connect-note__clients a { white-space: nowrap; }
+.connect-note__guide { display: inline-flex; align-items: center; min-height: 24px; font-weight: 600; }
+@media (max-width: 600px) {
+  .connect-note { margin-left: 0; }
+}
+
+/* --- #1003: the endpoint chip — the ONE look of the MCP address on every surface: the design system's monospace on
+   an accent-tinted ground (its own tokens, so it reads the same on a card, the page ground and the blue band), the
+   host emphasised, the path legible. Scheme+host never wrap and the path never wraps, so at 320 px the only break is
+   the <wbr> before /mcp. The copy button is revealed by the shell's copy script only (`lib/endpoint-copy.ts`); the
+   status word appears after a copy and is announced (role=status). */
+.endpoint-chip { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; padding: 0.2em 0.3em 0.2em 0.6em; background: var(--chip-bg); color: var(--chip-ink); border: 1px solid var(--chip-rim); border-radius: var(--r-sm); vertical-align: middle; line-height: 1.35; }
+.endpoint-chip__url { min-width: 0; padding: 0; background: none; color: inherit; font-family: var(--font-mono); font-size: 0.95em; user-select: all; -webkit-user-select: all; }
+.endpoint-chip__host { white-space: nowrap; color: var(--chip-host); font-weight: 700; }
+.endpoint-chip__scheme { color: var(--chip-ink); font-weight: 400; }
+.endpoint-chip__path { white-space: nowrap; color: var(--chip-ink); font-weight: 600; }
+.endpoint-chip__copy { position: relative; flex: none; inline-size: var(--target); block-size: var(--target); margin-inline-start: var(--s-2); padding: 0; font-size: 1rem; color: var(--chip-host); background: transparent; border: 1px solid var(--chip-rim); border-radius: var(--r-sm); cursor: pointer; }
+.endpoint-chip__copy:hover { border-color: var(--chip-host); }
+.endpoint-chip__copy:focus-visible { outline: var(--focus-w) solid var(--chip-host); outline-offset: 2px; }
+/* the glyph, drawn here so no chip repeats an inline SVG: two sheets; after a copy, a tick */
+.endpoint-chip__copy::before, .endpoint-chip__copy::after { content: ""; position: absolute; inline-size: 0.6rem; block-size: 0.7rem; border: 2px solid currentColor; }
+.endpoint-chip__copy::before { top: calc(50% - 0.5rem); left: calc(50% - 0.5rem); }
+.endpoint-chip__copy::after { top: calc(50% - 0.25rem); left: calc(50% - 0.25rem); background: var(--chip-bg); }
+.endpoint-chip.is-copied .endpoint-chip__copy::before { display: none; }
+.endpoint-chip.is-copied .endpoint-chip__copy::after { top: calc(50% - 0.55rem); left: calc(50% - 0.25rem); inline-size: 0.45rem; block-size: 0.85rem; border-width: 0 2.5px 2.5px 0; background: none; transform: rotate(45deg); }
+.endpoint-chip__status { color: var(--chip-ink); font-size: var(--fs-0); font-weight: 600; }
+.endpoint-chip__status:not(:empty) { margin-inline: var(--s-1); }
+.endpoint .endpoint-chip, .connect-endpoint .endpoint-chip { font-size: clamp(var(--fs-0), 4.1vw, var(--fs-3)); }
+
+/* --- the Today pairs: the figure and its assistant half are ONE card, side by side from 1100 px ------------------ */
+@media (min-width: 721px) {
+  .pair:has(> .live-ask) { padding: var(--s-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--elev-1); gap: var(--s-3); }
+  .pair:has(> .live-ask) > .tile--fact { padding: var(--s-4); }
+}
+/* a figure and its age pill never break mid-word */
+.tile__num, .age { white-space: nowrap; }
+@media (min-width: 1100px) {
+  .pair:has(> .live-ask) > .live-ask { padding-left: var(--s-4); border-left: 1px solid var(--line); }
+}
+
+/* --- the connect and examples cards: the assistant half beside the card half on a wide screen -------------------- */
+.answer__talk, .answer__card { display: grid; gap: var(--s-2); min-width: 0; align-content: start; }
+@media (min-width: 900px) {
+  /* one card per row on the connect page; on the examples page the answer cards take the row, the questions two a row */
+  #answers .cards { grid-template-columns: minmax(0, 1fr); }
+  .cards:has(> .example) { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; }
+  /* the page of all examples stays within its 27 screens with the link to each source's legal entry in its credit lines */
+  .example .credits { gap: var(--s-1); line-height: 1.4; }
+  .cards > .example:has(> .card.answer) { grid-column: 1 / -1; }
+  #answers .card.answer, .example > .card.answer { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--s-5); align-items: start; }
+  #answers .card.answer > h3, .example > .card.answer > h3 { grid-column: 1 / -1; }
+  #answers .answer__card, .example .answer__card { padding-left: var(--s-5); border-left: 1px solid var(--line); }
+}
+
+/* --- the motorway page's assistant block: the invitation beside its examples from 900 px ------------------------ */
+@media (min-width: 900px) {
+  .motorway__ask { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto auto auto auto 1fr; column-gap: var(--s-6); row-gap: var(--s-2); align-items: start; }
+  .motorway__ask > * { grid-column: 1; }
+  .motorway__ask > .motorway__subhead { grid-column: 2; grid-row: 1; margin: 0; align-self: end; }
+  .motorway__ask > .motorway__examples { grid-column: 2; grid-row: 2 / -1; }
+}
+
+/* --- phones: the bubbles set in less, so a line holds as many words as before ------------------------------------ */
+@media (max-width: 600px) {
+  .answer__a, .pcard .qa-answer, .motorway__answer, .moment__answer, .answer__meta, .motorway__src { margin-left: var(--s-3); }
+  /* the bubbles' padding stays that of the boxes they replace on a phone, so the heights do not grow with the look */
+  .answer__q, .pcard__ask, .motorway__examples .pcard__q { padding: var(--s-1) var(--s-2); border-left-width: 3px; }
+  .answer__a, .pcard .qa-answer, .motorway__answer { padding: var(--s-1) var(--s-2); margin-top: 0; border-left-width: 3px; }
+  .answer__a, .answer__meta, .pcard .qa-answer, .motorway__answer, .motorway__src { margin-left: 0; }
+  .card.answer { gap: var(--s-2); }
+}
+
+/* --- print and forced colours: no lift, no drawn tails ------------------------------------------------------------ */
+@media print {
+  .card, .moment, .pcard, .tile, .qa-answer, .answer__a, .motorway__answer, .mwcard, .motorway-index li, .pair, .motorway__ask, .news-entry { box-shadow: none !important; }
+  .ask::after, .answer__q::after, .pcard__ask::after, .qa-answer::before, .answer__a::before, .motorway__answer::before { display: none; }
+}
+@media (forced-colors: active) {
+  .ask::after, .answer__q::after, .pcard__ask::after, .qa-answer::before, .answer__a::before, .motorway__answer::before { display: none; }
+}

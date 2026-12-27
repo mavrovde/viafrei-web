@@ -1,0 +1,310 @@
+/* What stands around a page's content (the action bar, the consent bar), the widths of the parts above, content pages and road signs. */
+/* ---------------------------------------------------- bottom action bar --- */
+.actionbar { display: none; }
+/* The bar appears only once the hero's own CTA has scrolled away — a
+   scroll-driven animation, no script. Without support it is simply always
+   there, and the body's bottom padding keeps it off the last content. */
+@keyframes bar-in { from { opacity: 0; visibility: hidden; transform: translateY(100%); } to { opacity: 1; visibility: visible; transform: none; } }
+
+/* --------------------------------------------------------- consent bar --- */
+/* the dialog's host (`ConsentHost.astro`) takes no box: the dialog is fixed to the viewport, as under the island before */
+vf-consent { display: contents; }
+.consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -8px 30px rgb(from var(--shadow) r g b / 0.14); padding: var(--s-4) 0 calc(var(--s-4) + env(safe-area-inset-bottom)); }
+.consent__row { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.consent__title { margin: 0 0 2px; font-weight: var(--weight-strong); }
+.consent__state { margin: 0 0 2px; }
+.consent__body { margin: 0; color: var(--fg-muted); font-size: var(--fs-1); }
+.consent__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); } /* equal width: decline is as big as accept (GA rule 1) */
+.consent__actions .btn { min-width: 9rem; }
+body:has(.consent) .actionbar { display: none; } /* consent replaces the bar, never covers it */
+body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); } /* 2.3.8: room for the bar itself (184 px on a phone), so the page's end is never under it */
+/* #1174: a first-time visitor's bar on a phone is a sheet of at most 120 px (safe area apart): the whole text in a box that
+   scrolls, the two equal buttons whole; no word of it is gone, and both answers stay one tap (`openPanel`, analytics/consent-ui.ts) */
+@media (max-width: 600px) {
+  .consent.consent--sheet { padding: var(--s-2) 0 calc(var(--s-2) + env(safe-area-inset-bottom)); }
+  .consent--sheet .consent__row { gap: var(--s-1); }
+  .consent--sheet .consent__text { max-height: 3.3rem; overflow-y: auto; overscroll-behavior: contain; font-size: var(--fs-0); line-height: 1.3; }
+  .consent--sheet .consent__body { font-size: inherit; }
+  .consent--sheet .consent__title { margin: 0; }
+  body:has(.consent--sheet) { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+  /* FS10a (data-steward FS-2026-11-06): a phone's scrollbar is an overlay that hides at rest, so the box SAYS that its
+     text goes on — a fade edge over its last few pixels AND a dashed cut line, a shape and not a colour alone. It is a
+     sticky end of the box's own content: in view at the box's foot while there is more to read, and, at the end, below
+     the Datenschutz link (its height is the room it adds), so the link is never under it. Where the browser has scroll
+     timelines the cue also fades out as the end is reached. */
+  .consent--sheet .consent__text::after { content: ""; display: block; position: sticky; bottom: 0; height: 0.4em; background: linear-gradient(to bottom, transparent, var(--surface)); border-bottom: 1px dashed var(--fg-muted); pointer-events: none; }
+  @supports (animation-timeline: scroll()) {
+    .consent--sheet .consent__text::after { animation: consent-cue linear both; }
+    /* the timeline in a later rule of its own, as the action bar's (#1177): folded into the shorthand Chromium refuses it */
+    :root .consent--sheet .consent__text::after { animation-timeline: scroll(nearest block); }
+  }
+}
+@keyframes consent-cue { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ------------------------------------------------------ 404 and misc --- */
+
+/* ------------------------------------------------------------- media --- */
+@media (max-width: 860px) {
+  .hero__grid { grid-template-columns: 1fr; grid-template-areas: "head" "act" "talk" "lead" "more"; }
+  .hero__talk { margin-bottom: var(--s-3); }
+  .sources__grid { grid-template-columns: 1fr 1fr; }
+  .sources__grid > :first-child { grid-column: 1 / -1; }
+  .grid--3 { grid-template-columns: 1fr; }
+  .brand__claim { display: none; }
+}
+@media (max-width: 720px) {
+  .site-nav { display: none; }
+  .site-head .btn { display: none; }
+  .site-head .langmenu { margin-left: auto; }
+  .actionbar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--line); padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom)); }
+  .actionbar .btn { width: 100%; }
+  @supports (animation-timeline: scroll()) {
+    /* hidden at rest: shown only by the scroll timeline, so a page that cannot
+       scroll (or a full-page capture) never has the bar over the first facts */
+    .actionbar { opacity: 0; visibility: hidden; animation: bar-in linear both; }
+    /* #1177: the timeline in a rule of its own. In the same rule the minifier folds it into the shorthand
+       ("animation: linear both bar-in scroll(root)"), which Chromium refuses as a whole: no animation at all, and the bar
+       stayed hidden for ever on every phone since it was made hidden at rest. A later rule is never merged. */
+    :root .actionbar { animation-timeline: scroll(root); animation-range: 520px 600px; }
+  }
+  /* #1174: a browser without scroll timelines hid the first screen's foot behind the bar (y 743-812). Hidden at rest there
+     too; the header's small script (`lib/action-bar.ts`) shows it from the same 520 px on. No script: no bar, nothing covered. */
+  @supports not (animation-timeline: scroll()) {
+    .actionbar { opacity: 0; visibility: hidden; }
+    html[data-actionbar="on"] .actionbar { opacity: 1; visibility: visible; }
+  }
+  /* #1177: reduced motion removes the timeline (`animation: none !important` below), so the script's attribute shows it */
+  @media (prefers-reduced-motion: reduce) { html[data-actionbar="on"] .actionbar { opacity: 1; visibility: visible; } }
+  .sign__panel { aspect-ratio: auto; grid-template-columns: minmax(0, 1fr) 56px; padding: var(--s-5); }
+  .sign__a { font-size: var(--fs-3); }
+  .sign__arrow { width: 52px; height: 52px; }
+  .sign__arrow::before { width: 30px; height: 11px; margin-top: -5.5px; }
+  .sign__arrow::after { margin-top: -17px; border-top-width: 17px; border-bottom-width: 17px; border-left-width: 24px; }
+  .tile { padding: var(--s-3); gap: var(--s-2); }
+  .tile__foot { padding-top: var(--s-2); gap: var(--s-1); }
+  .tile__num { font-size: var(--fs-4); }
+  .block { padding-block: var(--s-6); }
+  .sources__grid { grid-template-columns: 1fr; }
+  .consent__row { grid-template-columns: 1fr; }
+  .consent__actions .btn { min-width: 0; }
+}
+@media (max-width: 860px) {
+  .steps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .mobile-hide { display: none; }
+  /* tighter on a phone: the 44 px targets (#381 a11y) cost ~130 px against the 6 000 px mobile budget (#378) */
+  .moments { gap: var(--s-2); }
+  .moment, .moment__main, .moment__lead { gap: var(--s-2); }
+  .moment { padding: var(--s-2) var(--s-3); position: relative; }
+  .moment__title { font-size: var(--fs-3); align-self: center; margin: 0; }
+  .moment__scene { font-size: var(--fs-1); grid-column: 1 / -1; }
+  .ask { padding: var(--s-2) var(--s-3); margin-bottom: var(--s-1); }
+  .moment__answer { margin-left: var(--s-3); padding: var(--s-2) var(--s-3); gap: var(--s-1); }
+  .qa-answer__text { font-size: var(--fs-1); }
+  .tile--fact { padding: var(--s-3); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--s-1) var(--s-2); }
+  .tile--fact .tile__num { font-size: var(--fs-4); }
+  /* the sample sign's label and caption go on a phone; a LIVE answer keeps its time and its credits (attribution is law, #744 C3) */
+  .howto, .sign[data-live="0"] .sign__label { display: none; }
+  .tile--fact .tile__foot { padding-top: 2px; grid-column: 2; border-top: 0; margin: 0; }
+  .fact__line { font-size: var(--fs-1); gap: 0 var(--s-2); }
+  .moment__step { width: 1.6rem; height: 1.6rem; font-size: var(--fs-1); }
+  /* a moment's fold summary on a phone: the corner badge below is the base; both of today's folds (`.moment__qfold`,
+     `.moment__more`) are plain "show" lines over it, because each summary names its publishers (FS3) */
+  .moment__head { grid-template-columns: auto minmax(0, 1fr); } /* FS3: no corner badge beside it any more (`.moment__more`) */
+  .moment .fold > .fold__summary { position: absolute; top: var(--s-2); right: var(--s-2); width: var(--target); height: var(--target); min-height: var(--target); margin: 0; padding: 0; justify-content: center; font-size: var(--fs-3); line-height: 1; }
+  .moment .fold > .fold__summary::before { content: "+" / ""; } /* decorative: the hidden label is the whole accessible name */
+  /* #1177: a folded moment's first question is a plain "show" line, not the corner button, and the corner button for the
+     further questions waits until it is open */
+  .moment .moment__qfold > .fold__summary { position: static; width: auto; height: auto; min-height: var(--target); padding: 0; justify-content: flex-start; font-size: inherit; line-height: inherit; color: var(--accent); font-weight: var(--weight-strong); }
+  .moment .moment__qfold > .fold__summary::before { content: "+ "; }
+  .moment__main:has(.moment__qfold:not([open])) > .fold { display: none; }
+  .moment .fold[open] > .fold__summary::before { content: "−" / ""; }
+  .moment .fold:not([open]) { margin-top: calc(-1 * var(--s-2)); } /* a closed fold is 0 px tall; take back the flex gap it would cost */
+  .moment .fold__label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  /* FS3: the further questions' fold names its publishers, which a 44 px corner badge cannot hold, so it is a plain "show"
+     line as the first question's is, its label in view */
+  .moment .moment__more > .fold__summary { position: static; width: auto; height: auto; min-height: var(--target); padding: 0; justify-content: flex-start; font-size: inherit; line-height: inherit; color: var(--accent); font-weight: var(--weight-strong); flex-wrap: wrap; }
+  .moment .moment__more > .fold__summary::before { content: "+ "; }
+  .moment .moment__more[open] > .fold__summary::before { content: "− "; }
+  /* the first question's fold too (#1177): a bare "+" over its sources line said nothing a sighted reader could act on */
+  .moment .moment__more .fold__label, .moment .moment__qfold .fold__label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+  .steps { gap: var(--s-2); }
+  .steps li { padding: var(--s-2) var(--s-3) var(--s-2) 2.8rem; font-size: var(--fs-1); }
+  .steps li::before { left: var(--s-3); top: var(--s-2); }
+  .sign__q { font-size: var(--fs-1); }
+  /* title and age pill share a row; the scene runs under the step badge */
+  .tile__head { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-1) var(--s-2); }
+  .moment__head > div { display: contents; }
+  .day .block__head .lead { display: none; }
+  /* a fact: the figure beside its sentence, the pill and the line under it */
+  .tile--fact .fact__line { grid-column: 1 / -1; }
+  .hero__actions .btn:not(.btn--primary) { display: none; }
+  .hero__lead { font-size: var(--fs-1); margin-bottom: var(--s-4); }
+  .ask__tool { display: none; }
+  .tile__sub, .tile__note { font-size: var(--fs-0); }
+  .report { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-1) var(--s-2); padding: var(--s-2) 0; }
+  /* the time rides on the kind's row, the place spans under both (CI's Linux fonts measured 6 207 px at 390, #381) */
+  .report > div { display: contents; }
+  .report__kind { grid-column: 2; grid-row: 1; }
+  .report__time { grid-column: 3; grid-row: 1; white-space: nowrap; align-self: baseline; }
+  .report__where { grid-column: 2 / -1; grid-row: 2; margin: 0; }
+  .reports { gap: 0; }
+  /* a source row is one sentence: figure, age, then its credit, flowing */
+  .srcrow { display: block; }
+  .srcrow > * { display: inline; }
+  .srcrow > .credit::before { content: " — "; color: var(--fg-muted); }
+  .srcrow > .credit + :not(.credit)::before { content: " · "; color: var(--fg-muted); }
+  .srcrows { gap: var(--s-1); }
+  .sign__panel { padding: var(--s-4); }
+  .block { padding-block: var(--s-4); }
+  .now__cell .tile { padding: var(--s-3); }
+  .tile__panel { padding: var(--s-3); gap: var(--s-2); }
+  .sign[data-live="0"] .sign__meta { display: none; }
+  .hero__pitch { font-size: var(--fs-2); margin-bottom: var(--s-4); }
+  .hero h1 { margin-bottom: var(--s-2); font-size: var(--fs-5); }
+  .hero__actions { margin-bottom: var(--s-3); }
+  .hero__clients { margin: calc(-1 * var(--s-2)) 0 var(--s-3); font-size: var(--fs-0); }
+  .chips { margin-bottom: var(--s-3); gap: var(--s-1); }
+  .chip { min-height: 28px; font-size: var(--fs-0); }
+  .hero__phase { font-size: var(--fs-0); }
+  .site-foot { padding-block: var(--s-4) var(--s-5); }
+  .block__head { margin-bottom: var(--s-3); }
+  .hero { padding-block: var(--s-3) var(--s-4); }
+}
+@media (max-width: 480px) {
+  .card, .tile { padding: var(--s-4); }
+  /* #1153 (lead 2026-11-03): the header now carries the place row (up to ~550 px with the beta notice in bg/el), and the
+     hero's connect button must still end on a 375×812 phone's first screen in every live language, 40 px clear for
+     Linux's wider fonts (`e2e/tiles.e2e.ts`). The tagline and the pitch keep every word and their order (#935 rule 2);
+     they are set tighter instead — the tagline scales with the width from 22 px, the pitch at the labels' 15 px. */
+  .hero { padding-block-start: var(--s-1); }
+  .hero h1 { font-size: clamp(1.25rem, 0.5rem + 3vw, 1.75rem); line-height: 1.12; margin-bottom: var(--s-1); }
+  .hero__pitch { font-size: var(--fs-1); line-height: 1.35; margin-bottom: var(--s-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  .btn, .chip, .tile, .card, .disclosure, .shield, .age { border: 1px solid CanvasText; }
+  .sign__hi { outline: 2px solid CanvasText; }
+}
+@media print {
+  .site-head, .actionbar, .consent, .skip { display: none !important; }
+  .tile, .card, .band { box-shadow: none; break-inside: avoid; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }
+}
+
+/* ------------------------------------------------- content pages (#379) --- */
+.page-head { padding-block: var(--s-7) var(--s-5); }
+.page-head h1 { max-width: 22ch; }
+.page-head .lead { max-width: 60ch; }
+.asks { display: grid; gap: var(--s-4) var(--s-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
+.asks .ask { margin: 0; }
+.connect-endpoint { margin: var(--s-3) 0; }
+.client { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); margin-bottom: var(--s-2); }
+.client > summary { min-height: var(--target); display: flex; align-items: center; padding: 0 var(--s-4); font-weight: var(--weight-strong); cursor: pointer; }
+.client > :not(summary) { margin-inline: var(--s-4); }
+.client pre { position: relative; padding: var(--s-3); background: var(--bg); border-radius: var(--r-sm); overflow-x: auto; font-size: var(--fs-1); }
+/* #1090: a client's numbered steps, each with its real screenshot (the assistant's own UI, captioned with the day it was taken) */
+.csteps { margin-block: var(--s-3); padding-inline-start: var(--s-5); display: grid; gap: var(--s-4); }
+.csteps > li > p { margin: 0 0 var(--s-2); }
+.cshot { margin: 0 0 var(--s-3); display: grid; gap: var(--s-1); }
+.cshot img { display: block; width: 100%; max-width: 42rem; height: auto; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg); }
+.cshot figcaption { font-size: var(--fs-0); color: var(--fg-muted); }
+/* #1090: full size on the same page with no script — the thumbnail links to the figure's own #…-full anchor, shown only while :target; a click goes back */
+.cshot__open { display: block; cursor: zoom-in; }
+.cshot__full { display: none; }
+.cshot__full:target { position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center; padding: var(--s-3); background: rgb(from var(--shadow) r g b / 0.85); cursor: zoom-out; }
+.cshot__full:target img { width: auto; max-width: 100%; max-height: 100%; border: 0; }
+/* the row's own check line: verified in the client, or the guide only (then a draft line with its reason) */
+.ccheck { font-size: var(--fs-1); }
+/* the diagram where no screenshot exists: our own boxes and arrows, never the client's look */
+.cdiag { margin: 0 0 var(--s-3); display: grid; gap: var(--s-2); }
+.cdiag__steps { margin: 0; padding: 0; list-style: none; counter-reset: cd; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--s-2); }
+.cdiag__box { counter-increment: cd; flex: 1 1 12rem; position: relative; padding: var(--s-3); border: 2px dashed var(--accent); border-radius: var(--r-sm); background: var(--accent-soft); font-size: var(--fs-1); }
+.cdiag__box::before { content: counter(cd) " "; font-weight: var(--weight-strong); }
+.cdiag__box:not(:last-child)::after { content: "→"; position: absolute; right: calc(-1 * var(--s-2) - 0.2em); top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: var(--weight-strong); }
+.cdiag figcaption { font-size: var(--fs-0); color: var(--fg-muted); font-style: italic; }
+.cguide { font-size: var(--fs-1); }
+@media (max-width: 600px) { .cdiag__steps { flex-direction: column; } .cdiag__box:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: calc(-1 * var(--s-2) - 0.3em); transform: translateX(-50%); } }
+.catalogue { columns: 2 320px; column-gap: var(--s-6); padding-left: 1.1em; }
+.catalogue li { break-inside: avoid; margin-bottom: var(--s-1); }
+.cards { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.cards .card h3 { margin-top: 0; }
+.pill { display: inline-block; font-size: var(--fs-0); padding: 2px var(--s-2); border-radius: var(--r-pill); background: var(--accent-soft); color: var(--fg); font-weight: 500; }
+.wrap--narrow { width: min(100% - 2 * var(--gutter), 72ch); }
+.legal { padding-block: var(--s-6); }
+.legal h2 { font-size: var(--fs-3); margin-top: var(--s-6); }
+/* The Art. 21 objection notice of the visitor count (#535), "clearly and separately from any other information" (Art. 21(4) DSGVO). */
+.legal__box { margin-block: var(--s-5); padding: var(--s-3) var(--s-4); border: 2px solid var(--accent); border-radius: var(--r-sm); }
+.legal__box h3 { margin-top: 0; }
+.legal__note { margin-top: var(--s-6); padding: var(--s-3) var(--s-4); background: var(--accent-soft); border-radius: var(--r-sm); }
+.notfound { padding-block: var(--s-8); text-align: center; max-width: 36rem; }
+.notfound .lead { margin-inline: auto; }
+.notfound__code { font-size: clamp(64px, 18vw, 140px); font-weight: 800; line-height: 1; margin: 0; color: var(--accent); }
+.notfound__links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2) var(--s-5); padding: 0; list-style: none; }
+.notfound__choices { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2) var(--s-4); padding: 0; margin: 0 0 var(--s-5); list-style: none; font-size: 1.125rem; }
+
+/* -------------------------------------------------------------- beta --- */
+/* The notice every page carries (#471), since the 2026-12-06 redesign a pill beside the brand (`.beta-pop`, in the
+   header rules above), and the fuller paragraph on /connect#beta. Owner 2026-10-05: the
+   Autobahn sign panel (.band — the rounded field with its inner border, the
+   sign's type and the .sign__row layout), in the colours of the TEMPORARY
+   Wegweiser at a Baustelle: a yellow field, black text, black inner border
+   (`.band--temporary`). The VZ 101 "Gefahrstelle" triangle sits where the
+   route shield sits on the blue sign. Its own tokens (--works-bg, --on-works),
+   never the route badge's --sign-hi. */
+.band--temporary { background: var(--works-bg); color: var(--on-works); box-shadow: inset 0 0 0 3px var(--on-works), inset 0 0 0 6px var(--works-bg); }
+.band--temporary a:not(.btn) { color: inherit; text-decoration: underline; font-weight: var(--weight-strong); }
+.band--temporary .sign__row { align-items: flex-start; margin: 0; }
+.band--temporary > :last-child { margin-bottom: 0; }
+.beta__text { margin: 0; font-size: var(--fs-1); }
+.beta__label { font-weight: var(--weight-strong); font-size: var(--fs-2); margin-right: var(--s-1); }
+.beta-note h2 { margin: 0; }
+.beta-note .sign__row { margin-bottom: var(--s-3); align-items: center; }
+@media (max-width: 600px) {
+  .beta-note .beta__sign { --sign-size: 2.1rem; }
+  /* 2.4.3: the notice in caption size on a phone, so a motorway page's map and live summary stay on the first screen
+     at 375 × 812 with the reference fonts (#1028 § 3; the wide DejaVu put them 11 and 28 px below it). */
+  .beta__text { font-size: var(--fs-0); }
+  .beta__label { font-size: var(--fs-1); }
+}
+
+/* -------------------------------------------------------- road signs --- */
+/* RoadSign.astro (owner 2026-10-05): every panel carries the German traffic
+   sign a driver already knows. The blue is the Autobahn sign blue the site
+   already uses (--sign-bg, RAL 5017 family) with its white rim (--on-sign);
+   the symbols on a white service-sign panel are --on-sign-hi ink; VZ 224 is
+   --stop-bg/--stop-ink; VZ 101's rim is --warn-rim. A sign is the size of the
+   heading it stands in, and decorative unless it carries a label. */
+.roadsign { --sign-size: 1.6em; display: inline-block; flex: none; width: var(--sign-size); height: var(--sign-size); vertical-align: -0.4em; margin-right: 0.4em; }
+.roadsign--warning { width: calc(var(--sign-size) * 1.12); }
+.roadsign__field { fill: var(--sign-bg); }
+.roadsign__rim { fill: none; stroke: var(--on-sign); stroke-width: 1.4; }
+.roadsign__line { fill: none; stroke: var(--on-sign); stroke-width: 2.6; stroke-linecap: round; }
+.roadsign__dash { fill: none; stroke: var(--on-sign); stroke-width: 1.6; }
+.roadsign__glyph { fill: none; stroke: var(--on-sign); stroke-width: 4.6; stroke-linejoin: round; }
+.roadsign__glyph--small { stroke-width: 3.4; }
+.roadsign__fill, .roadsign__wheel, .roadsign__panel { fill: var(--on-sign); }
+.roadsign__ink { fill: none; stroke: var(--on-sign-hi); stroke-width: 2.6; stroke-linecap: round; }
+.roadsign__ink--thin { stroke-width: 1.8; stroke-linejoin: round; }
+.roadsign__inkfill { fill: var(--on-sign-hi); }
+.roadsign__stop { fill: var(--stop-bg); stroke: var(--stop-ink); stroke-width: 2.6; }
+.roadsign__h { fill: none; stroke: var(--stop-ink); stroke-width: 3.6; }
+.roadsign__tri { fill: var(--on-sign); stroke: var(--warn-rim); stroke-width: 10; stroke-linejoin: round; }
+.beta__sign { --sign-size: 2.6rem; margin: 0; vertical-align: middle; }
+
+/* ---------------------------------------------------- two real answers --- */
+/* #472: the question, the shortened answer, when and from where. No .ask and
+   no .ask__text here — the connect page's five questions are counted by that
+   class, and these two are answers, not prompts to copy. */
+.answer { display: grid; gap: var(--s-2); }
+.answer h3 { margin: 0; font-size: var(--fs-3); }
+.answer__q { margin: 0; font-weight: 600; }
+.answer__mark { color: var(--accent); }
+.answer__a { margin: 0; padding-left: var(--s-3); border-left: 4px solid var(--accent); }
+.answer__meta { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
+.answer__note { margin: 0; font-size: var(--fs-1); color: var(--fg-muted); }
+.answer .credits { font-size: var(--fs-0); color: var(--fg-muted); }

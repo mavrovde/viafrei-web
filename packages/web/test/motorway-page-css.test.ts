@@ -16,9 +16,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
 import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
+import { siteCss } from "./site-css.js";
 
 const PAGE_CSS = new URL("../src/styles/motorway-page.css", import.meta.url);
-const SITE_CSS = new URL("../src/styles/site.css", import.meta.url);
 
 type Rule = { readonly selectors: readonly string[]; readonly props: ReadonlySet<string> };
 
@@ -109,7 +109,7 @@ beforeAll(async () => {
 
 describe("#1051: the motorway page's rules win over the shared sheet by scope, not by order", () => {
   const pageCss = readFileSync(PAGE_CSS, "utf8");
-  const siteCss = readFileSync(SITE_CSS, "utf8");
+  const site = siteCss();
 
   it("the pages were read, and carry the quiet line and its chips (the pairs this judges)", () => {
     expect(html).toContain('id="mw-quiet"');
@@ -117,7 +117,7 @@ describe("#1051: the motorway page's rules win over the shared sheet by scope, n
   });
 
   it("every override of a shared rule on the same element out-specifies it — and pairs were judged", () => {
-    const r = unscopedOverrides(pageCss, siteCss, html);
+    const r = unscopedOverrides(pageCss, site, html);
     expect(r.bad).toEqual([]);
     // the pages' elements that carry a page class and a shared one were judged
     expect(r.pairs).toBeGreaterThanOrEqual(1);
@@ -126,7 +126,7 @@ describe("#1051: the motorway page's rules win over the shared sheet by scope, n
   it("the judge says no: the page's rules unscoped are named", () => {
     const planted = pageCss.replaceAll(".motorway-page .", ".");
     expect(planted).not.toBe(pageCss);
-    expect(unscopedOverrides(planted, siteCss, html).bad).not.toEqual([]);
+    expect(unscopedOverrides(planted, site, html).bad).not.toEqual([]);
   });
 
   it("a chip of the quiet line carries no .pcard (a chip, not a card), and nothing here is !important", () => {

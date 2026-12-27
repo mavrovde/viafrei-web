@@ -13,6 +13,7 @@ import { LONGEST, WHOLE_LISTS } from "../e2e/page-list.js";
 import { snapshotOf, withAddedFields } from "./api-mock.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { markedRows, pagedBody, pagedRows, PAGE_ROWS, phonePage, restClass, rowsFold } from "../src/lib/card-rows.js";
+import { siteCss } from "./site-css.js";
 
 const li = (n: number, inner = ""): string[] => Array.from({ length: n }, (_, i) => `<li>${String(i + 1)}${inner}</li>`);
 const classes = (e: El): string[] => (e.attrs["class"] ?? "").split(/\s+/u);
@@ -60,7 +61,7 @@ describe("a list's next pages (`pagedRows`, `pagedBody`)", () => {
     expect(first(pagedRows("de", li(PAGE_ROWS + 1, credit), "<ul>"), "summary .fold__sources")).not.toBeNull();
   });
   it("in print the later rows and the folded pages are laid out", () => {
-    const css = readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8");
+    const css = siteCss();
     expect(css).toMatch(/@media not print \{ :has\(\+ \.pcard__more--rows/u);
     expect(css).toContain(".pcard__more:not(.pager)::details-content { content-visibility: visible; display: block; height: auto; }");
   });
@@ -68,7 +69,7 @@ describe("a list's next pages (`pagedRows`, `pagedBody`)", () => {
     const t = pagedBody("en", li(PAGE_ROWS + 4), "rest");
     expect(all(`<table>${t.body}</table>`, "tbody").map((b) => kids(b).length)).toEqual([PAGE_ROWS, 4]);
     expect(first(t.fold, "summary")!.attrs["aria-controls"]).toBe("rest");
-    expect(readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8")).toContain(":has(+ .pcard__more--rows:not([open])):not(.is-shown, :has(.pcard__rest:target, .pcard__rest :target), .pcard:has(:is(.amchips, .nbchips) :checked) *) .pcard__rest { display: none; }");
+    expect(siteCss()).toContain(":has(+ .pcard__more--rows:not([open])):not(.is-shown, :has(.pcard__rest:target, .pcard__rest :target), .pcard:has(:is(.amchips, .nbchips) :checked) *) .pcard__rest { display: none; }");
     expect(pagedBody("en", li(PAGE_ROWS), "rest").fold).toBe("");
   });
 });
@@ -107,7 +108,7 @@ describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
     expect(markedRows(['<li id="a" class="x">1</li>', '<li class="y">2</li>', "<li>3</li>"], 2, 1).rows).toBe('<li id="a" class="x">1</li><li class="pcard__ph y">2</li><li class="pcard__rest">3</li>');
   });
   it("only a phone hides them, on the screen, while the line is closed, no row the address names and no filter chip is set", () => {
-    const css = readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8");
+    const css = siteCss();
     const at = css.indexOf("> .pcard__ph { display: none; }");
     expect(at).toBeGreaterThan(-1);
     const rule = css.slice(css.lastIndexOf("@media", at), at);
@@ -164,7 +165,7 @@ describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
       const t = pagedBody("de", li(4), "rest", 5, 2);
       expect(all(`<table>${t.body}</table>`, "li.pcard__ph")).toHaveLength(2);
       expect(all(t.fold, "details")).toHaveLength(1);
-      expect(readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8")).toContain("> table > tbody > .pcard__ph,");
+      expect(siteCss()).toContain("> table > tbody > .pcard__ph,");
     });
     it("no page or block marks a list's later rows by a rule of its own", () => {
       const src = fileURLToPath(new URL("../src/", import.meta.url));

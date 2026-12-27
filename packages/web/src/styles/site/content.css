@@ -1,0 +1,203 @@
+/* The developers and business pages, a page's head, its timeline, stars, jump chips and topics. */
+/* #992: the developers and business pages. A code block scrolls in its own box, never the page (375 px). */
+.code-box { position: relative; display: grid; gap: var(--s-2); min-width: 0; margin: 0 0 var(--s-3); }
+.code-box pre { position: relative; max-width: 100%; overflow-x: auto; margin: 0; padding: var(--s-3) var(--s-4); background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r-sm); font-size: var(--fs-1); line-height: 1.45; }
+.code-box pre:focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; }
+.code-box__copy { justify-self: start; min-height: 44px; } /* a target of 44 px (a11y e2e); .btn--sm alone is 36 */
+.code-box__status { font-size: var(--fs-0); color: var(--fg-muted); min-height: 1em; }
+.dev-hero__endpoint { margin: var(--s-4) 0; }
+.dev-hero__grid, .biz-hero__grid { display: grid; gap: var(--s-6); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .dev-hero__grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } .biz-hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.qs { min-width: 0; }
+.qs__tabs { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0 0 var(--s-4); }
+.qs__radio { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.qs__tab { display: inline-flex; align-items: center; min-height: var(--target); padding: var(--s-1) var(--s-4); border: 1.5px solid var(--line); border-radius: var(--r-pill); background: var(--surface); color: var(--fg); font-size: var(--fs-1); font-weight: 500; cursor: pointer; }
+.qs__tab:hover { border-color: var(--accent); }
+.qs__radio:checked + .qs__tab { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.qs__radio:focus-visible + .qs__tab { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; }
+.qs__panel { min-width: 0; }
+@supports selector(:has(*)) {
+  .qs:has(.qs__radio) .qs__panel { display: none; }
+  .qs:has(#qs-claudeCode:checked) #qs-panel-claudeCode, .qs:has(#qs-cursor:checked) #qs-panel-cursor, .qs:has(#qs-vscode:checked) #qs-panel-vscode, .qs:has(#qs-windsurf:checked) #qs-panel-windsurf, .qs:has(#qs-codex:checked) #qs-panel-codex, .qs:has(#qs-stdio:checked) #qs-panel-stdio, .qs:has(#qs-http:checked) #qs-panel-http { display: block; }
+}
+.dev-first { min-width: 0; padding: var(--s-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--elev-1); }
+.tool-card__prompt { margin: 0 0 var(--s-3); padding: var(--s-2) var(--s-3); border-inline-start: 3px solid var(--accent); background: var(--accent-soft); color: var(--fg); border-radius: var(--r-sm); font-style: italic; }
+.try__response { min-width: 0; display: grid; gap: var(--s-2); }
+.try__response pre { position: relative; max-width: 100%; max-height: 28rem; overflow: auto; margin: 0; padding: var(--s-3) var(--s-4); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); font-size: var(--fs-0); }
+p.try__response.is-error { padding: var(--s-3) var(--s-4); background: var(--error-bg); color: var(--error); border-radius: var(--r-sm); }
+.toolset { margin: 0 0 var(--s-6); }
+.tool-card { display: flex; flex-direction: column; min-width: 0; scroll-margin-top: var(--s-6); }
+.tool-card h3 code { overflow-wrap: anywhere; }
+.tool-card__args { font-size: var(--fs-1); overflow-wrap: anywhere; }
+.tool-card__schema { margin-top: auto; }
+.tool-card__schema summary { cursor: pointer; color: var(--accent); font-size: var(--fs-1); min-height: var(--target); display: flex; align-items: center; }
+.tool-card__schema pre { position: relative; max-width: 100%; max-height: 22rem; overflow: auto; padding: var(--s-3); background: var(--surface-2); border-radius: var(--r-sm); font-size: var(--fs-0); }
+.releases { list-style: none; padding: 0; display: grid; gap: var(--s-2); }
+.releases li { padding: var(--s-3) var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); overflow-wrap: anywhere; }
+.badges { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.badge { display: inline-flex; align-items: center; min-height: var(--target); padding: var(--s-1) var(--s-4); border: 1px solid var(--chip-rim); border-radius: var(--r-pill); background: var(--chip-bg); color: var(--chip-host); font-weight: 600; text-decoration: none; }
+.badge:hover { border-color: var(--chip-host); }
+.biz-hero__cta { display: flex; flex-wrap: wrap; gap: var(--s-3); margin: var(--s-5) 0 0; }
+/* the long call to action wraps inside its pill rather than push a phone page sideways, as in the hero (2.5.21 visual C3) */
+.biz-hero__cta .btn { max-width: 100%; white-space: normal; text-align: center; }
+.biz-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-3); counter-reset: step; }
+.biz-steps__step, .biz-how__box { position: relative; display: grid; gap: var(--s-1); min-width: 0; padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--s-4) + 2.25rem); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow-wrap: anywhere; }
+.biz-steps__step { box-shadow: var(--elev-1); counter-increment: step; }
+.biz-steps__step::before, .biz-how__box::before { content: counter(step); position: absolute; inset-inline-start: var(--s-4); top: var(--s-4); display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font-weight: var(--weight-strong); font-size: var(--fs-1); }
+@media (prefers-reduced-motion: no-preference) {
+  .biz-steps__step { animation: biz-step-in 0.5s var(--ease) both; }
+  .biz-steps__step:nth-child(2) { animation-delay: 0.15s; }
+  .biz-steps__step:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes biz-step-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+.proof { display: grid; align-items: start; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin: 0 0 var(--s-4); }
+.proof__cell { min-width: 0; margin: 0; padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+p.proof__cell.is-error { background: var(--error-bg); color: var(--error); border-color: transparent; }
+.proof__catalogue { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
+.proof__catalogue strong { font-size: var(--fs-3); }
+/* a card is as tall as its own content, never as its neighbour; a case with a tile of several panels takes the row, its
+   panels side by side */
+.cards:has(> .biz-case) { align-items: start; }
+.biz-case { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.biz-case:has(.tile__panels) { grid-column: 1 / -1; }
+.biz-case__live, .biz-case__now { margin-top: auto; }
+.biz-case__live summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: var(--target); display: flex; align-items: center; }
+.biz-case__live[open] > summary { margin-bottom: var(--s-3); }
+.biz-how { list-style: none; padding: 0; display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); counter-reset: step; }
+.biz-how__box { counter-increment: step; }
+.biz-how__box::before { background: var(--accent-soft); color: var(--accent); }
+.biz-how__flow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); color: var(--fg-muted); font-weight: 600; }
+.table-scroll { position: relative; max-width: 100%; overflow-x: auto; margin: 0 0 var(--s-3); }
+.biz-licences { width: 100%; min-width: 32rem; border-collapse: collapse; font-size: var(--fs-1); }
+.biz-licences th, .biz-licences td { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+.biz-licences thead th { background: var(--surface-2); }
+.biz-licences td:nth-child(2) { font-variant-numeric: tabular-nums; text-align: end; }
+
+/* #1174: the head of a content page on a phone, so its H1 starts inside 200 px with the kept line or the IP guess's row
+   standing too (e2e/first-screen-1174 measures each state). The breadcrumb is one line, its last step cut, never wrapped. */
+@media (max-width: 600px) {
+  .site-head__row { min-height: 48px; gap: var(--s-2); }
+  .beta-pop .beta__sign { display: none; }
+  .site-place__wrap[data-fold] { gap: 2px; padding-block: 2px; }
+  .site-place__wrap[data-fold] .placebar__forget { min-height: 24px; }
+  .site-place__wrap[data-fold] .placebar__kept { line-height: 1.2; }
+  .site-place__wrap[data-fold] .placehead__confirm { line-height: 1.2; }
+  .site-place__wrap[data-fold] .placehead__confirm .btn { min-height: 28px; padding-block: 0; }
+  .crumbs ol { flex-wrap: nowrap; margin-top: 2px; line-height: 1.3; white-space: nowrap; overflow: hidden; }
+  .crumbs li { flex: none; }
+  .crumbs li:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .motorway-page__head, .place-page__head { padding-top: 2px; }
+  main > .page-head, main > .desk > .page-head { padding-top: var(--s-1); }
+  main > .page-head, main > .desk > .page-head { padding-bottom: var(--s-3); }
+  main section > h1:first-child { margin-top: 0; }
+}
+
+/* #1173: the page head's one pattern (`@viafrei/design`'s `page-head.ts`) — no colour of its own: the Ampel's lamps,
+   and `unknown` the stale colour, never the good one. */
+.pagefirst { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); margin-block: var(--s-2); }
+.pagefirst > *, .pagefirst__now > * { margin: 0; } /* FS11d: the box around a guarded statement is display:contents, its children stand as the block's own */
+.statusline { display: flex; align-items: baseline; gap: var(--s-2); font-size: var(--fs-1); font-weight: var(--weight-strong); }
+.statusline__lamp { flex: none; width: .8em; height: .8em; border-radius: var(--r-pill); background: var(--lamp-go); align-self: center; }
+.statusline--red .statusline__lamp { background: var(--lamp-stop); }
+.statusline--amber .statusline__lamp { background: var(--lamp-wait); }
+.statusline--unknown .statusline__lamp { background: transparent; box-shadow: inset 0 0 0 2px var(--stale); }
+.statusline__stand { font-weight: normal; color: var(--fg-muted); white-space: nowrap; }
+.topitems { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; font-size: var(--fs-meta); line-height: 1.3; }
+.topitems__row { display: flex; gap: var(--s-2); align-items: baseline; }
+.topitems__mark { flex: none; width: .6em; height: .6em; border-radius: var(--r-sm); background: var(--works-bg); align-self: center; }
+.topitems__row--closure .topitems__mark { background: var(--lamp-stop); }
+.topitems__row--jam .topitems__mark { background: var(--lamp-wait); }
+.topitems__when { color: var(--fg-muted); white-space: nowrap; }
+/* #1181 feature 2: today's timeline (features/motorway/timeline.ts) — twelve hours a row on a phone, 24 from 768 px; each
+   bar's height is its level, a gap is dashed and a later hour faint, so neither reads as quiet; an hour's panel shows on
+   :target, no script. */
+.timeline { margin-block: var(--s-3); }
+.timeline__head { margin: 0 0 var(--s-1); font-size: var(--fs-1); }
+.timeline__bars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 11px; line-height: 1; }
+@media (min-width: 768px) { .timeline__bars { grid-template-columns: repeat(24, minmax(0, 1fr)); } }
+.timeline__bar { display: flex; flex-direction: column; justify-content: flex-end; min-height: 44px; }
+.timeline__bar > a, .timeline__bar > span { display: flex; align-items: flex-end; justify-content: center; min-height: 28px; padding-bottom: 2px; color: var(--fg-muted); text-decoration: none; border-bottom: 4px solid var(--lamp-go); }
+.timeline__bar > a { color: var(--fg); }
+.timeline__bar--l0 > * { border-bottom-color: var(--lamp-go); }
+.timeline__bar--l1 > * { border-bottom-width: 12px; border-bottom-color: var(--lamp-wait); }
+.timeline__bar--l2 > * { border-bottom-width: 20px; border-bottom-color: var(--lamp-wait); }
+.timeline__bar--l3 > * { border-bottom-width: 28px; border-bottom-color: var(--lamp-stop); }
+.timeline__bar--gap > * { border-bottom: 4px dashed var(--stale); }
+/* the hours still to come: a thin line, the hour in the muted ink at full strength (an opacity on it failed axe's colour contrast, #1180 AC 6) */
+.timeline__bar--later > * { border-bottom: 1px solid var(--stale); }
+.timeline__quiet { margin: var(--s-1) 0 0; font-size: var(--fs-0); color: var(--fg-muted); }
+.timeline__panel { display: none; margin-top: var(--s-2); font-size: var(--fs-0); }
+.timeline__panel:target { display: block; }
+.timeline__panel ul { margin: var(--s-1) 0 0; padding-left: 1.2em; }
+/* #1181 features 3, 4, 7: the star (revealed by its script), the "since your last visit" marks, the home's commute card
+   and the offline line of a kept page */
+.star { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-block: var(--s-1); }
+.star__btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); color: var(--accent); font: inherit; cursor: pointer; }
+.star__btn[hidden] { display: none; }
+.star__btn[aria-pressed="true"] { border-color: var(--accent); font-weight: var(--weight-strong); }
+.since { display: inline-block; margin-right: var(--s-1); padding: 0 .4em; border-radius: var(--r-sm); background: var(--accent); color: var(--surface); font-size: var(--fs-0); font-weight: var(--weight-strong); }
+.since--longer { background: var(--lamp-wait); color: var(--fg); }
+.since__gone { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
+.commute { margin-block: var(--s-3); padding: var(--s-3); border: 2px solid var(--accent); border-radius: var(--r-sm); background: var(--surface); }
+.commute__h { margin: 0 0 var(--s-2); font-size: var(--fs-2); }
+.commute .statusline { font-size: var(--fs-2); }
+.offline { margin: 0; padding: var(--s-2) var(--s-3); background: var(--works-bg); color: var(--fg); font-weight: var(--weight-strong); text-align: center; }
+/* FS11 (data-steward FS-2026-11-06, addendum): the block's credits in view, in the credit style (13 px, the muted
+   colour the contrast gate pairs with the page): an ALWAYS_SHOWN source's full line, then "Quellen: …", each name
+   underlined so it reads as a link to its card's credits, not as a jump chip. */
+.pagefirst__lines, .pagefirst__sources { font-size: var(--fs-0); color: var(--fg-muted); line-height: 1.4; overflow-wrap: anywhere; }
+.pagefirst__src { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.pagefirst__now { display: contents; } /* FS11d: the data-nosnippet box around a statement on an ALWAYS_SHOWN source keeps the grid */
+/* #1182: an exit page's two directions, side by side from 40em, one under the other on a phone */
+.exitways__h { font-size: var(--fs-1); margin: 0; }
+.exitways__cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); margin-top: var(--s-1); }
+@media (min-width: 40em) { .exitways__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.exitways__to { font-size: var(--fs-0); margin: 0 0 var(--s-1); }
+.exitways__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); font-size: var(--fs-0); overflow-wrap: anywhere; }
+.exitways__pos, .exitways__none, .exitways__unread { color: var(--fg-muted); }
+.exitways__none, .exitways__unread, .exitways__next { font-size: var(--fs-0); margin: var(--s-1) 0 0; overflow-wrap: anywhere; }
+/* #1194: every jump chip in view at once — they wrap; the row scrolled sideways with its scrollbar hidden, so a phone
+   showed three of the place's fourteen and nothing said there were more */
+.jumps__row { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
+.jumps__chip { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--target); padding: 0 var(--s-2); border-radius: var(--r-pill); background: var(--surface-2); font-size: var(--fs-0); white-space: nowrap; text-decoration: none; }
+.jumps__n { font-weight: var(--weight-strong); }
+.section__title { display: flex; align-items: baseline; gap: var(--s-2); }
+.section__n { font-size: var(--fs-1); font-weight: normal; color: var(--fg-muted); }
+
+/* #1194 (owner 2026-11-06): every topic in view at once — the chips wrap onto as many lines as they need, none
+   scrolls sideways (#1176 had them on one line); a chip's own words never break. */
+@media (max-width: 40em) {
+  /* the compact chip of the desktop's first column (28 px, above the 24 px target of WCAG 2.5.8): eighteen of them
+     wrap onto six lines instead of eight */
+  .tpf__opts { gap: var(--s-1); }
+  .tpf__opts .tpf__opt { white-space: nowrap; min-height: 28px; gap: var(--s-1); padding: 0 var(--s-2); font-size: var(--fs-0); }
+  /* 2.5.23: a chip whose one label is wider than the row itself (es "Aparcamientos para camiones y áreas de descanso"
+     at 320 px) stands alone on its line and wraps its words inside it, rather than pushing the page sideways (#1194's
+     "none is off screen", #1083 AC 8). A chip that fits keeps its words on one line: lines break at the max-content. */
+  .tpf__opts .tpf__opt { max-width: 100%; }
+  .tpf__opts .tpf__name { white-space: normal; min-width: 0; }
+  /* #1194 (owner 2026-11-06, "topics after the first item"): on the home the topics follow the first block and name
+     the same cards as its jump links, so on a phone the links stand aside for them — both, wrapped, would push the
+     place block past its ten screens (#1177) */
+  .place > .pagefirst:has(~ .tpf:not([hidden])) .jumps { display: none; }
+  .place__title { margin-block: var(--s-2); }
+}
+/* #1176: a card's rows after the third, behind "alle N anzeigen": in the HTML for a crawler, open by a tap and without a script. */
+.pcard__rest > summary { margin-top: var(--s-1); }
+
+/* #1177: the home's first screen on a phone: the sentence and the one button, then the place */
+@media (max-width: 40em) {
+  .hero--head .hero__actions .btn:not(.btn--primary), .hero--head .hero__clients { display: none; }
+  .hero--head .hero__actions { margin-block-end: var(--s-2); }
+}
+/* #1179: a news entry is its two lines until it is opened; the fold is the browser's, no script */
+.news-entry:has(.news-entry__fold:not([open])) .news-entry__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.news-older, .connect-more { margin-top: var(--s-3); }
+/* #1182: the examples page's fold is a row of its domain's grid on a phone; from 601 px up (open, its summary hidden) its
+   cards are that grid's own cells, so the open page lays out as one grid per domain */
+.cards > .examples-more { grid-column: 1 / -1; margin-top: 0; }
+@media (min-width: 601px) {
+  .cards > .examples-more, .cards > .examples-more::details-content, .examples-more > .cards { display: contents; }
+}
+/* #1179: the two folds' summaries are controls, so a touch target (a11y: 44 × 44 px) */
+.connect-more > summary, .news-entry__fold > summary, .news-older > summary { min-height: var(--target); padding-block: var(--s-2); box-sizing: border-box; cursor: pointer; color: var(--accent); font-weight: var(--weight-strong); }

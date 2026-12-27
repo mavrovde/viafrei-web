@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { isConsentSheet } from "../src/analytics/consent-store.js";
+import { siteCss } from "./site-css.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const read = (p: string): string => readFileSync(join(SRC, p), "utf8");
@@ -34,7 +35,7 @@ describe("FS10f: the sheet is the Google-only bar opened by itself, nothing else
 });
 
 describe("FS10a: the cue is in the stylesheet, a shape and not a colour alone", () => {
-  const css = read("styles/site.css");
+  const css = siteCss();
   it("a sticky end of the box with a dashed cut line, inside the phone rule", () => {
     const phone = css.slice(css.indexOf(".consent.consent--sheet {"));
     const rule = /\.consent--sheet \.consent__text::after \{([^}]*)\}/u.exec(phone)?.[1] ?? "";

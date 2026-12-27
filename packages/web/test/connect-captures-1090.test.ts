@@ -21,6 +21,7 @@ import { CLIENT_CHECKS, CONNECT_CLIENT_IDS, DOCS_CHECKED, PENDING_REASONS, SHOT_
 import { PENDING_CAPTURES, captureTargets, capturedTargets, type CaptureTarget } from "./connect-captures.js";
 import { phoneBlockHtml, phoneClients } from "../src/site/connect-phone.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { siteCss } from "./site-css.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ASSETS = join(HERE, "..", "src", "assets", "connect");
@@ -218,7 +219,7 @@ describe("#1090: the terminal transcripts and the full-size view", () => {
   });
 
   it("the stylesheet shows the full view only while it is the target", () => {
-    const css = readFileSync(join(HERE, "..", "src", "styles", "site.css"), "utf8");
+    const css = siteCss();
     expect(css).toMatch(/\.cshot__full \{ display: none; \}/u);
     expect(css).toMatch(/\.cshot__full:target \{[^}]*position: fixed;[^}]*display: flex;/u);
   });

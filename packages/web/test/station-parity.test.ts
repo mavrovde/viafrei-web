@@ -29,6 +29,7 @@ import { mapPoint, nearbyMapSvg } from "../src/features/station/stop-map.js";
 import { chargingFilterOf, connectorOf, operatorKeyOf, powerBandOf } from "../src/blocks/charging-filter-bar.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, UNRECORDED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { siteCss } from "./site-css.js";
 
 type Outline = readonly { readonly id: string; readonly text: string; readonly h3: readonly string[] }[];
 const TODAY = JSON.parse(readFileSync(new URL("./fixtures/todays-station-outline.json", import.meta.url), "utf8")) as { readonly _about: string; readonly station: string; readonly outline: Readonly<Record<string, Outline>> };
@@ -315,7 +316,7 @@ describe("the station section is styled only as the station page", () => {
   // (the #519 main-stations row, a two-column grid) also styles. Below 1024 px nothing switched it
   // off, so the page split into a 0 px and a 350 px column and the live cards wrapped one letter a line.
   it("names no class another component styles", () => {
-    const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const css = siteCss().replace(/\/\*[\s\S]*?\*\//g, "");
     const cls = (first(render("de"), "section#station")?.attrs.class ?? "").split(/\s+/).filter(Boolean);
     expect(cls).toContain("stpage");
     // Any selector naming the class (`.c {`, `li.c`, `.c > x`, `.c:hover`), but not `.c__part` or `.c-x`.

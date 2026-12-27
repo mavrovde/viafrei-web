@@ -1,0 +1,236 @@
+/* The motorway pages, their index and map, and the home's blocks of motorways and stations. */
+/* #715 (2.1.13): the Autobahn card's near rows and links, the motorway pages, the index and the link strip. */
+.pcard__near { display: flex; flex-direction: column; gap: var(--s-1); margin-top: var(--s-2); padding-top: var(--s-2); border-top: 1px solid var(--line); }
+.pcard__links { margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); font-size: var(--fs-1); }
+.pcard__q { font-style: italic; }
+.motorway-page__head { padding-top: var(--s-5); }
+.motorway-page__head h1 { margin: 0 0 var(--s-2); font-size: var(--fs-6); }
+/* #1153: the header carries the place row, so below 480 px a motorway page's title is set at the h2 size (as the hero's
+   tagline is) — the A7's live summary still ends on a 375×812 phone's first screen and the index's map shows on it
+   (`e2e/seo-241.e2e.ts`; Linux fonts: the A7 summary 888 → 773 px of 812) */
+@media (max-width: 480px) {
+  .motorway-page__head h1 { font-size: var(--fs-4); }
+  /* #1190: the lead at body size and less air above the title, so the summary stands on the first screen with the rows a
+     fold can hold (the kept place, the IP guess's question): e2e/place-fold-1190 measures each of them. The index's
+     summary is three lines of road numbers beside its map: the thumbnail at 5.5rem still shows more than the 108 px of
+     map the first screen owes, and the lines beside it run shorter. */
+  .motorway-page__head { padding-top: var(--s-2); }
+  .motorway-page__head .lead { font-size: var(--fs-2); }
+  .motorway-page__head--index h1 { font-size: var(--fs-3); }
+  .motorway-page__head--index .lead { font-size: var(--fs-1); }
+  .motorway__stand:has(+ .motorway-summary) { margin-block-end: calc(-1 * var(--s-2)); font-size: var(--fs-0); }
+  .motorway-summary .motorway__h2 { margin-top: 0; font-size: var(--fs-2); }
+  .motorway-summary .motorway__thumb { inline-size: 5.5rem; margin-inline-start: var(--s-2); }
+  .motorway-summary ul { font-size: var(--fs-1); }
+}
+.motorway, .motorways { display: flex; flex-direction: column; gap: var(--s-3); margin-bottom: var(--s-5); }
+.motorway__h2 { margin: var(--s-3) 0 0; font-size: var(--fs-4); }
+.motorway__h { margin: var(--s-2) 0 0; font-size: var(--fs-2); }
+.motorway__counts, .motorway__quiet, .motorway__stand, .motorway__stale, .motorway__error, .motorway__none, .motorway__next, .motorway__answer { margin: 0; }
+.motorway__stale, .motorway__note { color: var(--fg-muted); }
+.motorway__note { margin: 0; font-size: var(--fs-0); }
+.motorway__error { padding: var(--s-2) var(--s-3); border-radius: var(--r); background: var(--error-bg); }
+.motorway__list, .motorway__dirs { margin: 0; padding-inline-start: var(--s-4); display: grid; gap: var(--s-2); }
+.motorway__junctions { margin: 0; padding-inline-start: var(--s-5); columns: 16rem; column-gap: var(--s-5); font-size: var(--fs-1); }
+.motorway__junctions li { break-inside: avoid; }
+.motorway__no { display: inline-block; min-width: 2.2em; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.motorway-index { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
+.motorway-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.motorway-index li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+/* 2.4.3 (/bg/autobahn on a phone): a select is as wide as its longest option — the sort's in eight languages ran past 320 px */
+#mw-sort { max-width: 100%; }
+/* #1026: the breadcrumb trail (motorway, exit, place and index pages) — one line, the steps separated by a slash. */
+.crumbs ol { list-style: none; margin: var(--s-2) auto 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s-1); font-size: var(--fs-0); color: var(--fg-muted); }
+.crumbs li + li::before { content: "/"; margin-inline-end: var(--s-1); }
+/* #1025: an exit page's way along the motorway; #1028: the index's national summary and a road's questions. */
+.motorway__exitnav ul, .motorway-summary ul { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
+.motorway-summary ul { flex-direction: column; }
+.motorway-faq dt { font-weight: 600; margin-block-start: var(--s-2); }
+.motorway-faq dd { margin: 0; }
+.motorway-index__n, .motorway-index__joins { font-size: var(--fs-0); color: var(--fg-muted); }
+.motorway__foot { font-size: var(--fs-0); color: var(--fg-muted); }
+/* 2.1.16: stacked credit lines are link targets — 8 px between them keeps each one's 24 px target circle clear of the next (WCAG 2.5.8, Lighthouse target-size) */
+.motorway__foot { display: flex; flex-direction: column; gap: var(--s-2); }
+.motorway__ask { padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); display: flex; flex-direction: column; gap: var(--s-2); }
+.motorway__ask p { margin: 0; }
+/* #716 (2.1.15): the motorway map (an inline SVG from the digest), its legend and sources, the junction strip,
+   the stretch filter, the service-layer blocks and the fuel control. Colours are tokens only: the SVG takes
+   them through these classes, so both themes hold. */
+.motorway__map { margin: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.motorway__svg { width: 100%; max-height: 78vh; height: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); }
+/* #1028 § 3: the map's thumbnail at the head of the lead (the drawing by reference), so a phone sees the map above the fold. */
+.motorway__thumb { float: inline-end; inline-size: 7rem; margin: 0 0 var(--s-2) var(--s-3); }
+.motorway__thumb svg { display: block; inline-size: 100%; block-size: auto; max-block-size: 9rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); }
+/* the float stays inside its paragraph and its summary: the Ampel and the lists below keep their full width */
+.motorway__intro, .motorway-summary { display: flow-root; }
+.mw-land { fill: var(--surface); stroke: var(--fg-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; fill-rule: evenodd; }
+.mw-borders { fill: none; stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.mw-line { fill: none; stroke: var(--sign-bg); stroke-linejoin: round; stroke-linecap: round; }
+.mw-warn { fill: none; stroke: var(--stale-bg); stroke-linejoin: round; stroke-linecap: round; }
+.mw-junctions { fill: none; stroke: var(--on-sign); stroke-linecap: round; }
+/* 2.1.16 F4: the junction core is narrower than the line (never a hole in it); each chain end has a cap in the line's colour. */
+.mw-ends { fill: none; stroke: var(--sign-bg); stroke-linecap: round; }
+.motorway__gaps { margin: 0; padding-inline-start: var(--s-4); font-size: var(--fs-0); color: var(--fg-muted); }
+.mw-parking, .mw-charging, .mw-camera, .mw-weather, .mw-closure, .mw-roadworks, .mw-jam { fill: none; stroke-linecap: round; }
+/* Roadworks, on the maps and in the legend: a grey ring filled with a hatch, never a plain grey dot (that is road weather). */
+.mw-roadworks { stroke: var(--fg-muted); }
+.mw-hatched { fill: none; stroke-linecap: round; }
+.mw-hatch__ground { fill: var(--surface); }
+.mw-hatch__line { fill: var(--fg-muted); }
+.mw-parking { stroke: var(--accent); stroke-linecap: square; }
+/* #891 (K1–K6): a ring around a drawn site whose publisher states an amenity — under its dot, the dot's colour, translucent. */
+.mw-amen { fill: none; stroke: var(--accent); stroke-opacity: 0.35; stroke-linecap: round; }
+.mw-charging { stroke: var(--ok); }
+.mw-camera { stroke: var(--fg); stroke-linecap: square; }
+.mw-weather { stroke: var(--empty); }
+.mw-closure { stroke: var(--error); }
+.mw-jam { stroke: var(--stale); }
+/* #894: a jam along its extent, and its end marked in ink, a square so it is not read as a jam dot. */
+.mw-jam-extent { fill: none; stroke: var(--stale); stroke-linecap: round; }
+.mw-jam-end { fill: none; stroke: var(--fg); stroke-linecap: square; }
+/* #1114 (ruling 2): a closure and a roadworks along their extent on the LCL line. */
+.mw-closure-ext { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mw-closure-ext { stroke: var(--error); }
+.mw-delay text { fill: var(--fg); font-family: var(--font); font-weight: var(--weight-strong); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.mw-stand { fill: var(--fg-muted); font-family: var(--font); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.motorway__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--fs-1); }
+.motorway__legend li { display: inline-flex; align-items: center; gap: var(--s-2); }
+.mw-key { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 50%; background: var(--fg-muted); }
+.mw-key--line { border-radius: 2px; background: var(--sign-bg); }
+.mw-key--closure { background: var(--error); }
+.mw-key--roadworks { background: repeating-linear-gradient(45deg, var(--fg-muted) 0 2px, var(--surface) 2px 4px); border: 1px solid var(--fg-muted); }
+.mw-key--jam { background: var(--stale); }
+.mw-key--warn { border-radius: 2px; background: var(--stale-bg); border: 1px solid var(--stale); }
+.mw-key--parking { border-radius: 2px; background: var(--accent); }
+.mw-key--amen { background: var(--accent); opacity: 0.35; }
+.mw-key--charging { background: var(--ok); }
+.mw-key--camera { border-radius: 2px; background: var(--fg); }
+.mw-key--weather { background: var(--empty); }
+/* 2.4.6: the radius map's own legend (#motorway-around) — its message/DWD marks and its service areas */
+.mw-key--msg { background: var(--stale); }
+/* #1099: the streets' key is a line in the streets' own colour, not one more dot. */
+.mw-key--streets { border-radius: 2px; height: 0.3em; vertical-align: middle; background: var(--map-road); }
+.mw-key--service { border-radius: 2px; background: var(--sign-bg); }
+.mwa__keys { margin: 0; }
+.motorway__mapsrc { font-size: var(--fs-0); color: var(--fg-muted); }
+/* 2.1.17: the map's and the layers' stacked credit lines are link targets too — 8 px apart keeps each 24 px target circle clear (WCAG 2.5.8, Lighthouse target-size; /en and /ru A7 measured 97). Not the index's overview map, which passes and whose screenshot is a visual baseline */
+.motorway__mapsrc .credit, .motorway__layer .credit { margin: var(--s-1) 0 0; }
+.motorway__map:not(.motorway-overview) .motorway__mapsrc .credit, .motorway__layer .credit { margin-top: var(--s-2); }
+.motorway__subhead { margin: 0; font-weight: var(--weight-strong); }
+/* a link to a junction lands its row a little below the window's top edge, as `.pcard [id]` does: flush, the row's top stood above it */
+.motorway__strip li { padding-block: 2px; scroll-margin-top: var(--s-4); }
+/* #716 (2.1.16): planned closures, the rules block, the charging gap, interchanges, the full assistant block,
+   the index's search and overview, and the home's catalogue. Tokens only, both themes hold. */
+.motorway__chgap { display: flex; flex-direction: column; gap: var(--s-1); }
+.motorway__chgap p, .motorway__rules p { margin: 0; }
+.motorway__examples { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.motorway__examples li { display: flex; flex-direction: column; gap: var(--s-1); }
+.motorway__src { font-size: var(--fs-0); color: var(--fg-muted); }
+.motorway-search { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-3); }
+.motorway-search input, .motorway-search select, .motorway-search button { min-height: var(--target); font: inherit; }
+.motorway-search input { width: 8rem; }
+.motorway-search p { flex-basis: 100%; }
+.mw-hot { fill: none; stroke: var(--error); stroke-linejoin: round; stroke-linecap: round; }
+.mw-key--hot { border-radius: 2px; background: var(--error); }
+.motorway-overview__svg { max-height: 70vh; }
+/* #1183: the live map — the overview's own paths re-classed by the script (`features/live-map`); without it nothing here
+   applies but the link focus. States repeat the legend's words: closure --error, jam --stale, roadworks a dashed
+   --fg-muted over the line; tokens only, both themes hold. The live map takes the touch gestures (AC 7). */
+.lmap__view { position: relative; }
+.lmap__roads a:is(:hover, :focus-visible) { stroke: var(--accent); }
+.lmap__roads a:focus-visible { outline: none; }
+.motorway-overview__svg:focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; }
+.lmap--live .motorway-overview__svg { touch-action: none; cursor: grab; }
+.lmap--past .motorway-overview__svg { border-style: dashed; border-color: var(--stale); }
+.lmap__st { fill: none; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+.lmap__st--closure { stroke: var(--error); }
+.lmap__st--jam { stroke: var(--stale); }
+.lmap__st--roadworks { stroke: var(--fg-muted); stroke-linecap: butt; }
+.lmap__key--works { border-radius: 2px; height: 0.3em; vertical-align: middle; background: repeating-linear-gradient(90deg, var(--fg-muted) 0 4px, transparent 4px 7px); }
+.lmap__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-2); font-size: var(--fs-1); }
+.lmap__bar[hidden], .lmap__legend[hidden], .lmap__tip[hidden] { display: none; }
+/* where a script runs, the controls' row keeps its room (unseen) until the script shows it: it shows them once the first
+   overlay answered, after the first paint, and the map under them moved down by the row (144 px on a Land page's
+   desktop, CLS 0.047). `!important` because the global `[hidden]` rule is (line 30). The script's fetch failing leaves
+   the room empty, as a slow overlay would anyway */
+@media (scripting: enabled) {
+  .lmap:not(.lmap--live) > .lmap__bar[hidden] { display: flex !important; visibility: hidden; }
+}
+.lmap__layers { display: inline-flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin: 0; padding: 0; border: 0; }
+.lmap__layers legend { float: inline-start; margin-inline-end: var(--s-2); padding: 0; font-weight: var(--weight-strong); }
+.lmap__layers label, .lmap__time { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--target); }
+.lmap__zoom { display: inline-flex; gap: var(--s-1); }
+.lmap__zoom button { min-width: var(--target); min-height: var(--target); font: inherit; }
+.lmap__time input { inline-size: 10rem; min-height: var(--target); }
+.lmap__when { font-variant-numeric: tabular-nums; min-inline-size: 4ch; }
+.lmap__hint, .lmap__status { flex-basis: 100%; margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
+.lmap__status:empty { display: none; }
+.lmap__tip { position: absolute; z-index: 1; margin: 0; padding: 2px var(--s-2); max-inline-size: 18rem; pointer-events: none; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r-sm); font-size: var(--fs-0); box-shadow: 0 2px 6px rgb(15 27 43 / 0.15); }
+/* the home's live map in its own fold (`homeMapFold`): one line on a phone, open from 601 px (`.fold`); the desktop home closes it below */
+/* 2.1.17 (#716, owner: "visible and easy understandable, attractive"): the home's catalogue block — a card per motorway, the whole
+   card one link, its counts as worded chips (the colour repeats the word, never replaces it), then the catalogue as the primary
+   button. Every colour is an existing token pair of tokens.css: --error on --error-bg (the map's mw-closure), --stale on
+   --stale-bg (mw-jam), --fg-muted on --surface; the card --fg on --surface. One column to 600 px, then as many 15rem columns as fit. */
+.motorway-top { display: flex; flex-direction: column; gap: var(--s-3); }
+.motorway-top__h { margin: 0; font-size: var(--fs-4); }
+.motorway-top__lead { margin: 0; color: var(--fg-muted); max-width: 60ch; }
+.motorway-top__list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr; gap: var(--s-2); }
+@media (min-width: 600px) { .motorway-top__list { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } }
+/* #716 revisited (owner redesign, 2026-12-06): the home's "most affected now" list is its top 5 on every screen, rendered
+   so (`blocks/motorway-top.ts` `MOTORWAY_TOP_MAX`) — the rest stays one click away in the Autobahn directory, the block's
+   own call to every motorway, never a second "show more" control for the same rows. */
+.now__wide .motorway-top__list { gap: var(--s-3); }
+.now__wide .mwcard { padding: var(--s-3) var(--s-4); }
+.now__wide .mwcard .shield { min-width: 3.2em; justify-content: center; }
+.mwcard { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); min-height: var(--target); height: 100%; box-sizing: border-box; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--fg); text-decoration: none; transition: border-color var(--t-fast) var(--ease); }
+.mwcard:hover { border-color: var(--accent); }
+.mwcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mwcard__r { flex: 1 1 8rem; min-width: 0; font-size: var(--fs-1); font-weight: var(--weight-strong); overflow-wrap: normal; hyphens: none; }
+.mwcard__c { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.mwc { display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-meta); line-height: 1.6; font-weight: var(--weight-strong); hyphens: none; color: var(--fg-muted); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.mwc--closure { color: var(--error); background: var(--error-bg); box-shadow: none; }
+.mwc--jam { color: var(--stale); background: var(--stale-bg); box-shadow: none; }
+.motorway-top__cta { margin: 0; }
+.motorway-top__cta .btn { white-space: normal; text-align: center; }
+/* #1087 parts 2 and 3: the home's station block, the motorway block's shape — a card per station (the whole card one link, its
+   counts as worded chips, the colour repeating the word), then the station search and the catalogue as the primary button. The
+   same token pairs: --error on --error-bg for cancellations, --stale on --stale-bg for late departures, --fg-muted on --surface. */
+.station-top { display: flex; flex-direction: column; gap: var(--s-3); }
+.station-top__h { margin: 0; font-size: var(--fs-4); }
+.station-top__lead, .station-top__none { margin: 0; color: var(--fg-muted); max-width: 60ch; }
+.station-top__list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr; gap: var(--s-2); }
+@media (min-width: 600px) { .station-top__list { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } }
+.sttop { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); min-height: var(--target); height: 100%; box-sizing: border-box; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--fg); text-decoration: none; transition: border-color var(--t-fast) var(--ease); }
+.sttop:hover { border-color: var(--accent); }
+.sttop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sttop__n { flex: 1 1 100%; min-width: 0; font-weight: var(--weight-strong); overflow-wrap: anywhere; }
+.sttop__c { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.sttop__chip { display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-0); line-height: 1.6; font-weight: var(--weight-strong); color: var(--fg-muted); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.sttop__chip[data-kind="cancelled"] { color: var(--error); background: var(--error-bg); box-shadow: none; }
+.sttop__chip[data-kind="late"] { color: var(--stale); background: var(--stale-bg); box-shadow: none; }
+.station-top__search { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0; }
+.station-top__search label { flex-basis: 100%; font-weight: var(--weight-strong); }
+/* 2.4.6: the field is the place search's (sheet__input) and suggests as you type; its list takes the whole row */
+.station-top__search input { flex: 1 1 12rem; min-width: 0; max-width: 40rem; }
+.station-top__search .sheet__results, .stpage-search .sheet__results { flex-basis: 100%; margin-block: 0; }
+.station-top__cta { margin: 0; }
+.station-top__cta .btn { white-space: normal; text-align: center; }
+.station-top__foot { color: var(--fg-muted); font-size: var(--fs-0); }
+.motorway__filter fieldset { min-width: 0; /* a fieldset is min-content wide by default: the junction selects pushed a phone page 50 px wide (2.3.8) */ margin: 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); display: flex; flex-direction: column; gap: var(--s-2); }
+.motorway__filter legend { padding-inline: var(--s-1); font-weight: var(--weight-strong); }
+.motorway__filter label { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: var(--s-1); min-height: var(--target); margin-inline-end: var(--s-3); }
+.motorway__filter select { max-width: min(100%, 18rem); min-height: var(--target); font: inherit; }
+.motorway__filter p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); }
+.motorway__filter .motorway__layers { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--s-2); padding: 0; border: 0; background: none; }
+.motorway__layers label.chip { min-height: 32px; margin: 0; cursor: pointer; }
+.motorway__layers label.chip input { margin: 0; accent-color: var(--fg); }
+.motorway__filter button { min-height: var(--target); padding: 0 var(--s-4); border: 0; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font: inherit; font-weight: var(--weight-strong); cursor: pointer; }
+.motorway__shown { margin: 0; font-weight: var(--weight-strong); }
+.motorway__fold { font-size: var(--fs-0); color: var(--fg-muted); }
+.motorway__layer { display: flex; flex-direction: column; gap: var(--s-2); }
+.motorway__layer p { margin: 0; }
+.motorway__fuel [hidden] { display: none; }
+.motorway-fuel { display: flex; flex-direction: column; gap: var(--s-2); }
+.roadlinks { display: flex; flex-direction: column; gap: var(--s-1); margin-block: var(--s-4); font-size: var(--fs-1); }
+.roadlinks__row { margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
+.roadlinks__h { font-weight: var(--weight-strong); }

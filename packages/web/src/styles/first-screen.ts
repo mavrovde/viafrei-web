@@ -8,7 +8,7 @@
  */
 import tokensCss from "../../../design/tokens.css?raw";
 import brandCss from "../../../design/brand.css?raw";
-import siteCss from "./site.css?raw";
+import siteCssIndex from "./site.css?raw";
 import designClasses from "../../../design/src/classes.ts?raw";
 import pageHeadTs from "../../../design/src/page-head.ts?raw";
 import baseAstro from "../layouts/Base.astro?raw";
@@ -82,6 +82,17 @@ const DEPARTURE_BOARD_MARKUP =
   `<span class="pcard__state pcard__state--late pcard__state--strong pcard__state--cancelled pcard__state--timetable pcard__state--noforecast">`;
 /** What a station's first cards take from shared functions: the refresh link, a source line, what a fold holds, the lamp of a status that is not green. */
 const STATION_SHARED_MARKUP = `<a class="pcard__refresh"><p class="sources__line"><li class="statusline--amber statusline--red statusline--unknown"><div class="pcard__morebody">`;
+
+/** The files `site.css` imports, by the path it names them. */
+const SITE_CSS_FILES = import.meta.glob<string>("./site/*.css", { query: "?raw", import: "default", eager: true });
+/** `site.css` as the bundler ships it: each file it imports, in its order. */
+const siteCss = [...siteCssIndex.matchAll(/^@import "([^"]+)";$/gmu)]
+  .map(([, path = ""]) => {
+    const css = SITE_CSS_FILES[path];
+    if (css === undefined) throw new Error(`site.css imports ${path}, which is not in styles/site/`);
+    return css;
+  })
+  .join("\n");
 
 /** The site's whole stylesheet, in the order Base.astro imports it. */
 export const SITE_CSS_SOURCES = [tokensCss, brandCss, siteCss] as const;

@@ -1,0 +1,167 @@
+/* The maps' controls and context, and the Ampel. */
+/* #890: "around you" on a motorway page — the radius control (chips by thumb, a slider, keyboard-reachable,
+   a visible legend), the block, and its zoomed map: the radius a translucent circle, the position a pin in
+   --you with a --you-ring ring drawn above every mark, the IP approximation a soft area; the pulse only when
+   motion is welcome. While a new radius loads the old block stays, dimmed. */
+.mwr { border: 0; margin: var(--s-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; }
+.mwr__label { font-weight: var(--weight-strong); font-size: var(--fs-1); padding: 0; margin-inline-end: var(--s-2); }
+.mwr__chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.mwr__chip { min-height: 44px; min-width: 44px; justify-content: center; border: 1px solid transparent; cursor: pointer; }
+.mwr__chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.mwr__chip:focus-visible, .mwr__range input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mwr__range { flex: 1 1 10rem; min-width: 0; display: flex; }
+.mwr__range input { width: 100%; min-height: 44px; accent-color: var(--accent); }
+.mwr__out { font-variant-numeric: tabular-nums; font-size: var(--fs-1); min-width: 4.5em; }
+.mwr__status { flex-basis: 100%; margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
+.mwa-slot:empty { display: none; }
+.mwa-slot.is-updating .mwa, .motorway-page.is-updating { opacity: 0.55; transition: opacity 0.15s; }
+/* 2.3.8: the position named in the block's head line with the map's own swatch, and the legend line under each map. */
+.mwa__you { font-size: var(--fs-2); }
+.mwa__you .mw-key, .mwa__legend .mw-key { margin-inline-end: var(--s-2); vertical-align: -0.1em; }
+.mwa__legend { margin: 0; font-size: var(--fs-1); }
+.mw-key--you { width: 1em; height: 1em; background: var(--you); box-shadow: 0 0 0 2px var(--you-ring), 0 0 0 3px var(--you); }
+.mw-key--youarea { background: transparent; border: 2px dashed var(--you); box-shadow: none; }
+.mw-key--entry { border-radius: var(--r-sm); background: var(--sign-bg); }
+/* The map's zoom (2.3.8): + and − on the zoomed map, each a radius step; the map takes the two-finger gesture itself. */
+.mwa__map { position: relative; }
+/* The map takes the two-finger pinch only while it is focused (a tap or a click focuses it; the ring says so) —
+   otherwise the browser's own page zoom works over it too (WCAG 1.4.4). */
+.mwa__map:focus, .mwa__map:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: var(--r); }
+.mwa__map:focus-within .mwa__svg { touch-action: pan-x pan-y; }
+.mwz { position: absolute; top: var(--s-2); inset-inline-end: var(--s-2); z-index: 1; display: flex; flex-direction: column; gap: var(--s-1); }
+.mwz__btn { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--fg); font: inherit; font-size: 1.5rem; font-weight: var(--weight-strong); line-height: 1; cursor: pointer; }
+.mwz__btn[aria-disabled="true"] { color: var(--fg-muted); opacity: 0.5; cursor: default; }
+.mwz__btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mwa { margin-block: var(--s-3); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.mwa__way, .mwa__list { margin: var(--s-2) 0; padding-inline-start: var(--s-4); }
+.mwa__item { margin-block: var(--s-2); overflow-wrap: anywhere; }
+.mwa__pos, .mwa__jam { font-size: var(--fs-1); color: var(--fg-muted); }
+.mwa__jam { color: var(--fg); }
+.mwa__map { margin: var(--s-2) 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.mwa__svg { max-height: 60vh; }
+.mwa-radius { fill: var(--accent-soft); fill-opacity: 0.55; stroke: var(--you); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.mwa-warning, .mwa-dwd { fill: none; stroke: var(--stale); stroke-linecap: round; }
+.mwa-way { fill: none; stroke: var(--fg); }
+.mwa-nearest { fill: none; stroke: var(--fg-muted); stroke-linecap: round; }
+.mwa-entry { fill: none; stroke: var(--sign-bg); stroke-linecap: square; }
+.mwa-entry-t { fill: var(--fg); font-family: var(--font); font-weight: var(--weight-strong); paint-order: stroke; stroke: var(--you-ring); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.mwa-pin { fill: var(--you); stroke: var(--you-ring); vector-effect: non-scaling-stroke; stroke-width: 3px; }
+.mwa-halo { fill: var(--you); fill-opacity: 0.3; stroke: none; }
+.mwa-area { fill: var(--you); fill-opacity: 0.22; stroke: var(--you); stroke-dasharray: 4 3; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+@media (prefers-reduced-motion: no-preference) {
+  .mwa-halo { transform-box: fill-box; transform-origin: center; animation: mwa-pulse 1.8s ease-out infinite; }
+  @keyframes mwa-pulse { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
+}
+.motorway__nocoord { color: var(--fg-muted); font-size: var(--fs-0); }
+.mwa-service { fill: none; stroke: var(--sign-bg); stroke-linecap: square; }
+/* #984 (steward ruling 2026-10-24, M32): the maps' CONTEXT — quiet, under the line and the marks: our own frame fill and
+   the VG2500 land in --map-land, the Länder borders as hairlines, the other motorways thin in --map-road with their LCL
+   number on a pale shield, the GN250 towns as small muted dots with haloed names, the Land names spaced and italic, a
+   scale bar and a north arrow. Text is --fg-muted on --map-land or --surface (both pairs in tokens.css). */
+.mwc-fill, .mwc-land { fill: var(--map-land); stroke: none; fill-rule: evenodd; }
+.mwc-borders { fill: none; stroke: var(--fg-muted); stroke-opacity: 0.45; stroke-dasharray: 6 3; vector-effect: non-scaling-stroke; stroke-width: 1px; }
+/* #985 (M33): under 25 km the VG250 border lines — the national and Land borders as the VG2500 borders are drawn, a
+   little stronger, the Kreis borders as a fainter dotted hairline under them. */
+.mwc-vg250 path { fill: none; stroke: var(--fg-muted); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.mwc-vg250 .mwc-vg250--kreis { stroke-opacity: 0.35; stroke-dasharray: 2 3; stroke-width: 1px; }
+.mwc-vg250 .mwc-vg250--land, .mwc-vg250 .mwc-vg250--staat { stroke-opacity: 0.6; stroke-dasharray: 6 3; stroke-width: 1.5px; }
+.mwc-roads { fill: none; stroke: var(--map-road); stroke-linejoin: round; stroke-linecap: round; }
+/* #1099: the OSM streets, under the roads; the width is the path's own stroke-width (by class and zoom band). */
+.mwc-streets path { fill: none; stroke: var(--map-road); stroke-opacity: 0.45; stroke-linejoin: round; stroke-linecap: round; }
+.mwc-streets .mwc-st--2 { stroke-opacity: 0.7; }
+.mwc-shields rect { fill: var(--surface); stroke: var(--map-road); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.mwc-shields text { fill: var(--fg-muted); font-family: var(--font); font-weight: var(--weight-strong); text-anchor: middle; }
+.mwc-towns path { fill: none; stroke: var(--fg-muted); stroke-linecap: round; }
+.mwc-towns text, .mwc-lands text, .mwc-scale text { fill: var(--fg-muted); font-family: var(--font); paint-order: stroke; stroke: var(--map-land); stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mwc-lands text { text-anchor: middle; font-style: italic; letter-spacing: 0.08em; }
+.mwc-scale path { fill: none; stroke: var(--fg-muted); vector-effect: non-scaling-stroke; stroke-width: 1.5px; }
+.mwc-north path { fill: var(--fg-muted); stroke: var(--map-land); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+/* #1032: a shield that is a link — each interchange's, to the other motorway's page there, with that page's lamp; and on a
+   map with links every other shield links its road's page. A visible ring when focused (the link is the shield). */
+.mwc-links a { cursor: pointer; }
+.mwc-links rect { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.mwc-links text { fill: var(--accent); font-family: var(--font); font-weight: var(--weight-strong); text-anchor: middle; text-decoration: underline; }
+.mwc-links a:hover rect { fill: var(--accent-soft); }
+.mwc-links a:focus { outline: none; }
+.mwc-links a:focus-visible rect { stroke: var(--accent); stroke-width: 4px; }
+.mwc-lamp { fill: var(--lamp-off); stroke: var(--surface); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.mwc-lamp--red { fill: var(--lamp-stop); }
+.mwc-lamp--yellow { fill: var(--lamp-wait); }
+.mwc-lamp--green { fill: var(--lamp-go); }
+/* #1032: the related motorways after the crossings card's list. */
+.mwrel__h { font-size: var(--fs-1); margin-block: var(--s-3) var(--s-1); }
+
+/* --- #895: the motorway Ampel — a German light (red on top), the lit lamp filled, the others dark outlines, each with its word.
+   The card is a place card (`pcard`); its rim follows the lamp, and the word and the shape say the state as well. */
+.ampel-slot { margin-block: var(--s-4); }
+.ampel.pcard--info { border: 2px solid var(--stale); }
+.ampel.pcard--clear { border: 2px solid var(--ok); }
+.ampel__body { display: flex; gap: var(--s-4); align-items: flex-start; }
+.ampel__svg { flex: 0 0 auto; width: 8rem; height: auto; }
+.ampel__housing { fill: var(--lamp-housing); }
+.ampel__lamp { fill: var(--lamp-housing); stroke: var(--lamp-off); stroke-width: 2.5; }
+.ampel__lamp--red.is-on { fill: var(--lamp-stop); stroke: var(--lamp-stop); }
+.ampel__lamp--yellow.is-on { fill: var(--lamp-wait); stroke: var(--lamp-wait); }
+.ampel__lamp--green.is-on { fill: var(--lamp-go); stroke: var(--lamp-go); }
+.ampel__label { fill: var(--fg-muted); font: 18px var(--font); }
+.ampel__label.is-on { fill: var(--fg); font-weight: 700; }
+.ampel__text { min-width: 0; display: grid; gap: var(--s-2); }
+.ampel__line { margin: 0; font-size: var(--fs-2); }
+.ampel__word { font-size: var(--fs-3); }
+.ampel__scope { margin: 0; }
+.ampel__why { margin: 0; padding-inline-start: var(--s-5); display: grid; gap: var(--s-1); font-size: var(--fs-1); }
+.ampel__src { color: var(--fg-muted); font-size: var(--fs-0); }
+.ampel__how { font-size: var(--fs-1); }
+.ampel__how summary { cursor: pointer; min-height: var(--target); padding-block: var(--s-3); box-sizing: border-box; font-weight: var(--weight-strong); }
+.ampel__how ul { margin: 0; padding-inline-start: var(--s-5); display: grid; gap: var(--s-1); }
+/* #1085: a place's Ampel above its cards, and its map — the motorway map's base (.mwc-*), the radius dashed, each
+   drawable reason a dot in its lamp's colour, the place's centre in the text colour; tokens only, so dark mode follows. */
+.place-ampel { margin-block: var(--s-4); }
+.pam { margin: var(--s-3) 0 0; display: grid; gap: var(--s-2); }
+.pam__svg { display: block; width: 100%; max-width: 22rem; height: auto; aspect-ratio: 1; background: var(--map-land); border-radius: var(--r-sm); }
+.pam__cap { font-size: var(--fs-0); color: var(--fg-muted); display: grid; gap: var(--s-1); }
+.pam-radius { fill: none; stroke: var(--accent); stroke-width: 1.5px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.pam-centre { fill: var(--fg); stroke: var(--surface); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.pam-mark { stroke: var(--surface); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.pam-mark--red { fill: var(--lamp-stop); }
+.pam-mark--yellow { fill: var(--lamp-wait); }
+/* 2.4.8 (M35): the other kinds — a site a square, a charger a diamond, a stop a ring; a live state colours a site, a
+   stale or absent one is neutral (R7), a charger and a stop are presence only */
+.pam-mark--green { fill: var(--lamp-go); }
+.pam-mark--neutral { fill: var(--fg-muted); }
+.pam-mark--ring { fill: var(--surface); stroke: var(--fg); stroke-width: 2px; }
+/* 2.4.8 (#1085 AC 2, owner 2026-10-28): ONE rule for both maps — a mark links to its row, and its tap target is a
+   24 CSS px round dot at any zoom (`MARK_TARGET_PX` in the digest's map-mark-links.ts, pinned against this rule by a test);
+   transparent, so the drawing is unchanged, and the focus ring shows on it */
+.map-hit { fill: none; stroke: transparent; stroke-width: 24px; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: stroke; }
+.map-link { cursor: pointer; }
+.map-link:focus { outline: none; }
+.map-link:focus-visible .map-hit { stroke: var(--accent); stroke-opacity: 0.45; }
+/* 2.4.8 (#1085 AC 1 and 2, the motorway page's D8 and its marks): the topic filter hides a card by `hidden` (the script,
+   and the server for a page without one); the place map's marks of that card go with it, and the bar says when the
+   Ampel took a reason from it. The stylesheet alone, so no script and no CSP change is needed. */
+body:has(#pcard-roads[hidden]) .pam-mark--in-roads,
+body:has(#pcard-motorways[hidden]) .pam-mark--in-motorways,
+body:has(#pcard-parking[hidden]) .pam-mark--in-parking,
+body:has(#pcard-lorry[hidden]) .pam-mark--in-lorry,
+body:has(#pcard-charging[hidden]) .pam-mark--in-charging,
+body:has(#pcard-stations[hidden]) .pam-mark--in-stations,
+body:has(#pcard-station-lifts[hidden]) .pam-mark--in-station-lifts,
+body:has(#pcard-warnings[hidden]) .pam-mark--in-warnings { display: none; }
+.tpf__ampel { display: none; margin: var(--s-2) 0 0; }
+body:has(#pcard-roads[hidden]):has(.place-ampel .ampel__reason--in-roads) .tpf__ampel,
+body:has(#pcard-warnings[hidden]):has(.place-ampel .ampel__reason--in-warnings) .tpf__ampel { display: block; }
+/* review N2 (2.3.23): a row's lamp dot with its word (`mw-lamp--<lamp>`) — on the road page's crossings card AND on the place
+   page's Autobahn and Nachbarorte cards, so it lives here and not in the road page's own rules. */
+.mw-lamp { white-space: nowrap; font-size: var(--fs-0); }
+.mw-lamp__dot { display: inline-block; inline-size: 0.8em; block-size: 0.8em; border-radius: var(--r-pill); margin-inline-end: 0.25em; vertical-align: -0.05em; background: var(--lamp-off); }
+.mw-lamp--red .mw-lamp__dot { background: var(--lamp-stop); }
+.mw-lamp--yellow .mw-lamp__dot { background: var(--lamp-wait); }
+.mw-lamp--green .mw-lamp__dot { background: var(--lamp-go); }
+/* 2.4.3: the parking Ampel's `unclear` lamp — an implausible figure the publisher sent, no usable status word. Not grey ("no data"):
+   an outlined, hatched dot from the same off token, its word beside it ("Ampel: unklar"), so the state never rests on the shape alone. */
+.mw-lamp--unclear .mw-lamp__dot { background: repeating-linear-gradient(45deg, var(--lamp-off) 0 1.5px, transparent 1.5px 3px); box-shadow: inset 0 0 0 1.5px var(--lamp-off); }
+@media (max-width: 420px) {
+  .ampel__svg { width: 6rem; }
+  .ampel__body { gap: var(--s-3); }
+}

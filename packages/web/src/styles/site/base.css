@@ -1,0 +1,331 @@
+/* The document's base, the layout, the header, and the parts every page is made of: buttons, chips, the hero, signs, tiles, credits. */
+/* ---------------------------------------------------------------- base --- */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-family: var(--font); font-size: 100%; line-height: var(--lh); -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-size: var(--fs-2);
+  font-variant-numeric: tabular-nums; hyphens: auto; -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(var(--target) + var(--s-6)); /* room for the bottom action bar */
+}
+h1, h2, h3, h4 { line-height: var(--lh-tight); margin: 0 0 var(--s-3); font-weight: var(--weight-strong); letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: var(--fs-6); letter-spacing: -0.02em; }
+h2 { font-size: var(--fs-4); }
+h3 { font-size: var(--fs-3); }
+p, ul, ol, figure, pre { margin: 0 0 var(--s-3); }
+ul, ol { padding-left: 1.25em; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.14em; }
+a:hover { text-decoration-thickness: 2px; }
+code, pre { font-family: var(--font-mono); font-size: 0.92em; }
+strong { font-weight: var(--weight-strong); }
+:focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+[hidden] { display: none !important; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+/* ------------------------------------------------------------- layout --- */
+.wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+.block { padding-block: var(--s-7); }
+.block + .block { border-top: 1px solid var(--line); }
+.block__head { max-width: 46rem; margin-bottom: var(--s-5); }
+.block__head h2 { margin-bottom: var(--s-2); }
+.block__head .lead { color: var(--fg-muted); margin: 0; }
+.lead { font-size: var(--fs-3); line-height: 1.45; }
+.muted { color: var(--fg-muted); }
+.small { font-size: var(--fs-0); }
+.grid { display: grid; gap: var(--gap); }
+.grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s-5); box-shadow: 0 1px 2px rgb(from var(--shadow) r g b / 0.06); }
+.card > :last-child { margin-bottom: 0; }
+
+/* ------------------------------------------------------------- skip --- */
+.skip { position: absolute; left: var(--s-4); top: -100px; z-index: 100; padding: var(--s-2) var(--s-4); background: var(--accent); color: var(--on-accent); border-radius: var(--r-sm); font-weight: var(--weight-strong); }
+.skip:focus { top: var(--s-4); }
+
+/* ----------------------------------------------------------- header --- */
+/* .site-head, .site-head__row, .brand, .brand__mark and .brand__claim live in
+   packages/design/brand.css — the one header of viafrei.de, status and admin. */
+.site-nav { display: flex; gap: var(--s-1); margin-left: auto; }
+.site-nav a, .brand { white-space: nowrap; }
+@media (max-width: 1240px) { .brand__claim { display: none; } }
+@media (max-width: 1000px) { .site-nav { display: none; } .site-head .langmenu { margin-left: auto; } }
+.site-nav a { color: var(--fg); text-decoration: none; padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); min-height: var(--target); display: inline-flex; align-items: center; font-weight: 500; }
+.site-nav a:hover { background: var(--accent-soft); }
+.site-head .btn { margin-left: var(--s-2); }
+/* #1089: the button says what it connects; the short form stands in where the long one would push the nav */
+.site-head__cta { white-space: nowrap; }
+/* The claim may take two lines where a language's row is too wide for it on one (fr at 1280 px overflowed by 24 px):
+   the nav, the button and the language menu never wrap, so the brand is the one item that gives. */
+.site-head .brand { min-width: 0; }
+.site-head .brand__claim { white-space: normal; min-width: 0; line-height: 1.2; }
+/* #1153: the header is the site's one search and location dispatcher — under the brand row the beta notice and the
+   place row. It is too tall to stay on screen, so the header scrolls away with the page (brand.css makes it sticky for
+   status and admin); the suggestions open over the page below the field. Every target is 44 px.
+   #1158 (owner 2026-11-03: "clear and understandable styles for both types of devices"): ONE column of rows, the same
+   on a phone and a desktop — a centred column of 640 px there, the page's gutter here — in the order the keyboard
+   walks it: "Live für" and the radios with the status ONE line under them, "Mein Standort" (symbol and words, a
+   secondary action), the search, the recent places as a vertical list, and one small foot line (what this browser
+   keeps, and the lock with its words). Nothing in it is wider than the screen: a long sentence wraps, a long name
+   ends in an ellipsis, the popular chips scroll sideways inside their row, never the page. */
+.site-head { position: relative; }
+/* #1153/2026-12-06: the beta notice, a closed-by-default pill beside the brand — the full line and the link to the
+   explanation stand in its native `<details>` panel, open on tap or Enter, no script. */
+.beta-pop { position: relative; }
+.beta-pop > summary { list-style: none; cursor: pointer; }
+.beta-pop > summary::-webkit-details-marker { display: none; }
+.beta-pop__toggle { display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); min-width: var(--target); }
+.beta-pop__pill { display: inline-flex; align-items: center; gap: var(--s-1); padding: 2px var(--s-2); border-radius: var(--r-pill, 999px); background: var(--works-bg); color: var(--on-works); font-weight: var(--weight-strong); font-size: var(--fs-0); }
+.beta-pop__toggle:hover .beta-pop__pill { filter: brightness(0.96); }
+.beta-pop .beta__sign { --sign-size: 1.1rem; flex: none; }
+.beta-pop .beta__label { font-size: inherit; margin: 0; }
+.beta-pop__panel { position: absolute; top: calc(100% + var(--s-1)); left: 0; z-index: 40; width: max(16rem, 20vw); max-width: min(22rem, 90vw); padding: var(--s-3) var(--s-4); background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--elev-2); }
+.beta-pop .beta__text { margin: 0; font-size: var(--fs-1); line-height: 1.4; }
+.site-place { border-top: 1px solid var(--line); }
+.site-place__wrap { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-2); width: min(100% - 2 * var(--gutter), 40rem); padding-block: var(--s-2); }
+.site-place__wrap > *, .site-place__rows > * { min-width: 0; margin: 0; }
+/* #1190: the rows a road page's fold reveals: one element for `aria-controls`, no box of its own on any screen */
+.site-place__rows { display: contents; }
+.site-place .placehead { position: static; min-width: 0; gap: var(--s-1) var(--s-2); padding-block: 0; background: transparent; font-size: var(--fs-1); }
+/* the status: how the place was found and, after a swap, "aktualisiert für X" — one short line under the radios */
+.site-place .placehead__src { margin: 0; flex-basis: 100%; min-width: 0; }
+.site-place .placehead__upd { margin: 0; color: inherit; }
+.site-place .placehead__upd::before { content: " · "; color: var(--fg-muted); }
+.site-place .placepill__how:empty + .placehead__upd::before { content: none; }
+.site-place .placehead__confirm, .site-place .placebar__geo { margin: 0; }
+/* a place this browser keeps: its line is laid out (unseen) from the moment the bar is parsed (the one-line check after
+   the bar, `Header.astro`), so the location island — its script after the H1 — shows it without moving anything */
+.site-place #place-kept[hidden][data-held] { display: block !important; visibility: hidden; }
+/* "Mein Standort": a secondary action on its own row, symbol and words on every screen; a long sentence wraps */
+.site-place__geo { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.site-place__geo[hidden] { display: none; }
+.site-place .btn.placepos__geo:not([hidden]) { display: inline-flex; margin: 0; max-width: 100%; padding: var(--s-1) var(--s-3); border-color: var(--line); font-size: var(--fs-1); white-space: normal; text-align: start; }
+/* "Mein Standort" keeps its place while the island has not shown it yet, so showing it moves nothing — `!important`,
+   because the global `[hidden]` rule is (line 30): without it the box was never reserved, and showing the button moved
+   everything under it (a layout shift, `e2e/flags.e2e.ts` #989) */
+.site-place #place-geo[hidden] { display: inline-flex !important; visibility: hidden; }
+.site-place .btn:not([hidden]) { display: inline-flex; margin-left: 0; }
+/* the field alone in its form (the island's results float under it), the column's full width */
+.site-place .site-place__search { position: relative; display: block; width: 100%; max-width: none; }
+.site-place__search .placehead__input { width: 100%; min-height: var(--target); }
+.site-place .placehead__results { margin: 0; }
+.site-place .placehead__results:not(:empty) { position: absolute; top: 100%; left: 0; right: 0; z-index: 30; max-height: 70vh; overflow-y: auto; margin-top: var(--s-1); padding: var(--s-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 4px 16px color-mix(in srgb, var(--shadow) 14%, transparent); }
+.site-place__tools .placepos__row { margin: 0; }
+.site-place .chip[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+/* #1158: the recent places (the island's chips carry `data-at`): a vertical list, newest first, each row the column's
+   width and 44 px, the name with its kind's symbol, the × at the right. "Beliebt" stays one row of chips. */
+.placepos__row:has(a[data-at]) { flex-direction: column; align-items: stretch; gap: var(--s-1); }
+.placepos__chips:has(a[data-at]) { flex-direction: column; flex-wrap: nowrap; gap: 0; overflow: visible; padding-block: 0; border-top: 1px solid var(--line); }
+.placepos__chips:has(a[data-at]) li { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.placepos__chips li > a.chip[data-at] { flex: 1 1 auto; min-width: 0; min-height: var(--target); padding: 0 var(--s-2); border-radius: var(--r-sm); background: none; color: var(--fg); justify-content: flex-start; }
+.placepos__chips a.chip[data-at] .place-opt__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.placepos__chips a[data-kind]::before { flex: none; width: 1.4em; text-align: center; content: "📍"; content: "📍" / ""; }
+.placepos__chips a[data-kind="station"]::before { content: "🚉"; content: "🚉" / ""; }
+.placepos__chips a[data-kind="poi"]::before { content: "📌"; content: "📌" / ""; }
+.placepos__chips a[data-kind="point"]::before { content: "◎"; content: "◎" / ""; }
+/* the foot: "Ihr Browser merkt sich diesen Ort · Ort vergessen" and the privacy note, one small line; opened, the note
+   takes a row of its own */
+.site-place__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-3); font-size: var(--fs-0); color: var(--fg-muted); }
+.site-place__foot .placebar__kept, .site-place__foot .placepos__privacy { margin: 0; }
+.site-place__foot .placepos__privacy[open] { flex-basis: 100%; }
+/* #1174 (#1190, #1173): the folded bar — on every page but the home a phone shows ONE line, the pill and the search
+   symbol; the close control only while the rows are open. What the browser keeps ("Ort vergessen") and the IP guess's
+   confirm row stay visible under the line whenever they are shown: `place.privacy.body` promises the first. */
+.site-place .btn:is(.site-place__open, .site-place__close) { display: none; }
+@media (max-width: 600px) {
+  .site-place__wrap[data-fold="closed"] .placehead { flex-wrap: nowrap; }
+  .site-place__wrap[data-fold="closed"] :is(.placehead__lead, #place-scope-de, .placehead__src) { display: none; }
+  .site-place__wrap[data-fold="closed"] .placehead__scope { flex: 1 1 auto; }
+  .site-place__wrap[data-fold="closed"] .placepill { flex-wrap: nowrap; min-width: 0; }
+  .site-place .site-place__wrap[data-fold="closed"] .btn.site-place__open { display: inline-flex; flex: none; justify-content: center; width: var(--target); min-height: var(--target); margin: 0; padding: 0; border-color: var(--line); }
+  .site-place__open-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-place .site-place__wrap[data-fold="open"] .btn.site-place__close { display: inline-flex; align-self: flex-start; max-width: 100%; margin: 0; padding: var(--s-1) var(--s-3); border-color: var(--line); font-size: var(--fs-1); white-space: normal; text-align: start; }
+  .site-place__wrap[data-fold="closed"] .site-place__rows > :is(.site-place__geo, .placebar__geo, .site-place__search, .site-place__tools), .site-place__wrap[data-fold="closed"] .site-place__foot > .placepos__privacy, .site-place__wrap[data-fold="closed"] .site-place__foot:not(:has(#place-kept:is(:not([hidden]), [data-held]))) { display: none; }
+}
+@media (max-width: 600px) {
+  /* a phone: the rows closer together, so the page's own first screen keeps its call to action (tiles.e2e #1153) */
+  .site-place__wrap { gap: var(--s-1); padding-block: var(--s-1); }
+  .site-place .placehead { row-gap: 2px; }
+  .site-place .placehead__opt { padding-inline: var(--s-2); }
+  /* #1174/2026-12-06: the pill stays a single short line on a phone too, at the 14 px step (web#123 § 6); its panel hangs
+     from the header, not from the pill, between the page's gutters — anchored at the pill it ran 158 px past a 375 px
+     screen (tiles.e2e, no horizontal overflow at any width) */
+  .beta-pop__pill { font-size: var(--fs-meta); }
+  .beta-pop .beta__sign { --sign-size: 0.95rem; }
+  .beta-pop { position: static; }
+  .beta-pop__panel { top: 100%; left: var(--gutter); right: var(--gutter); width: auto; max-width: none; }
+}
+.site-results .ss-group__head { font-size: 1rem; margin: var(--s-3) 0 var(--s-1); }
+.site-results .ss-group__n, .site-results .place-opt__where { color: var(--fg-muted); font-weight: normal; }
+.site-results .ss-alt { display: inline-block; margin: 0 var(--s-3) var(--s-1); font-size: 0.9em; }
+.site-results .ss-more, .site-results .ss-partial, .ss-hint { margin-block: var(--s-2); }
+.site-results .ss-partial { color: var(--fg-muted); }
+.ss-pager { display: flex; gap: var(--s-3); align-items: center; margin-block: var(--s-2); }
+.search-page h1 { margin-bottom: var(--s-3); }
+.search-page__results { margin-block: var(--s-4); }
+.site-head__cta-short { display: none; }
+@media (max-width: 1279px) { .site-head__cta-long { display: none; } .site-head__cta-short { display: inline; } }
+
+/* -------------------------------------------------------- button --- */
+.btn { hyphens: manual; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: var(--target); padding: var(--s-2) var(--s-5); border-radius: var(--r-pill); border: 1.5px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-weight: var(--weight-strong); text-decoration: none; cursor: pointer; transition: transform var(--t-fast) var(--ease), background var(--t-fast) var(--ease); }
+.btn:hover { transform: translateY(-1px); background: var(--accent-soft); }
+.btn:active { transform: translateY(0); }
+.btn--primary { background: var(--accent); color: var(--on-accent); }
+.btn--primary:hover { background: var(--accent); filter: brightness(1.08); }
+/* on the sign band the button is the band's own white, never --surface: in the dark theme --surface is dark and the band's blue text on it failed 4.5:1 (axe, #381) */
+.btn--on-sign { background: var(--on-sign); color: var(--sign-bg); border-color: var(--on-sign); }
+.btn--on-sign:hover { background: var(--on-sign); }
+.btn--sm { min-height: 36px; padding: var(--s-1) var(--s-4); font-size: var(--fs-1); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* ---------------------------------------------------------- chip --- */
+.chips { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: 0; margin: 0 0 var(--s-4); list-style: none; }
+.chip { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 32px; padding: var(--s-1) var(--s-3); border-radius: var(--r-pill); background: var(--accent-soft); color: var(--fg); font-size: var(--fs-1); font-weight: 500; }
+
+/* ---------------------------------------------------------- hero --- */
+.hero { padding-block: var(--s-6) var(--s-6); }
+/* #742: the DOM is the phone's order (headline, conversation, button, lead, chips); the wide grid keeps the sign beside the text */
+.hero__grid { display: grid; column-gap: var(--s-6); grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "head talk" "act talk" "lead talk" "more talk"; align-content: center; }
+.hero__head { grid-area: head; align-self: end; }
+.hero__talk { grid-area: talk; align-self: center; }
+.hero__act { grid-area: act; }
+.hero__grid > .hero__lead { grid-area: lead; }
+.hero__more { grid-area: more; }
+.hero__clients { margin: calc(-1 * var(--s-3)) 0 var(--s-5); color: var(--fg-muted); font-size: var(--fs-1); max-width: 36rem; }
+.hero__pitch { max-width: 36rem; margin: 0 0 var(--s-5); font-size: var(--fs-3); line-height: 1.45; }
+.hero__connected { max-width: 36rem; margin: 0 0 var(--s-5); font-size: var(--fs-1); line-height: 1.5; color: var(--fg-muted); }
+.hero h1 { margin-bottom: var(--s-4); }
+.hero__lead { max-width: 34rem; margin-bottom: var(--s-5); }
+.hero__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-bottom: var(--s-5); }
+/* #1089's longer call to action ("In einer Minute mit Ihrer KI verbinden", 363 px) is wider than a 320 px phone: in the hero it wraps inside its pill rather than push the page sideways */
+.hero__actions .btn { max-width: 100%; white-space: normal; text-align: center; }
+/* #1180: the ask box's connect button wraps inside a phone's column (ru and uk at 320 px were 5 and 9 px wider) */
+.askbox { min-width: 0; max-width: 100%; }
+.askbox__go { max-width: 100%; white-space: normal; text-align: center; }
+/* On a phone the long form wraps to two lines (de 363 px in a 310 px pill at 390), which pushed #1088's place headline
+   below the first screen and overflowed the bottom bar's one-line button: below 480 px the hero's and the bar's
+   button say the header's form "Mit Ihrer KI verbinden" (nav.cta, #1089) — still naming what is connected. The hidden
+   form is display:none, so the accessible name is the shown one. */
+.cta-short { display: none; }
+@media (max-width: 479px) { .cta-long { display: none; } .cta-short { display: inline; } }
+.hero__phase { color: var(--fg-muted); font-size: var(--fs-1); max-width: 36rem; margin: 0; }
+
+/* ---------------------------------------------------------- sign --- */
+.sign { margin: 0; }
+.sign__panel { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: var(--s-4); aspect-ratio: 16 / 9; background: var(--sign-bg); color: var(--on-sign); border-radius: 12px; padding: var(--s-6); box-shadow: inset 0 0 0 3px var(--on-sign), inset 0 0 0 7px var(--sign-bg), 0 18px 40px rgb(from var(--shadow) r g b / 0.22); }
+.sign__row { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-3); }
+.sign__q { margin: 0; font-size: var(--fs-2); opacity: 0.92; }
+.sign__a { margin: 0; font-size: var(--fs-4); line-height: 1.22; font-weight: 500; letter-spacing: -0.005em; }
+.sign__hi { background: var(--sign-hi); color: var(--on-sign-hi); padding: 0 0.3em; border-radius: var(--r-sm); font-weight: var(--weight-strong); }
+.sign__label { font-size: var(--fs-0); opacity: 0.8; margin: var(--s-3) 0 0; }
+.sign__label .age__dot { display: inline-block; vertical-align: middle; } /* the cards' dot: round and pulsing while fresh, square once stale */
+.sign__meta { color: var(--fg-muted); font-size: var(--fs-0); margin: var(--s-3) 0 0; }
+/* the white arrow: a shaft and a head, drawn in CSS, pointing the way */
+.sign__arrow { position: relative; display: block; width: 88px; height: 88px; justify-self: end; }
+.sign__arrow::before { content: ""; position: absolute; left: 0; top: 50%; width: 50px; height: 18px; margin-top: -9px; background: var(--on-sign); border-radius: 3px; }
+.sign__arrow::after { content: ""; position: absolute; right: 0; top: 50%; width: 0; height: 0; margin-top: -30px; border-top: 30px solid transparent; border-bottom: 30px solid transparent; border-left: 42px solid var(--on-sign); }
+/* the route badge on the sign: yellow, as a Bundesstraße badge, so the number reads first */
+.shield--route { background: var(--sign-hi); color: var(--on-sign-hi); box-shadow: inset 0 0 0 2px var(--on-sign-hi); font-size: var(--fs-3); min-width: 2.4em; }
+
+/* route shield: white number on the sign blue, white border — the Autobahn sign */
+.shield { display: inline-flex; align-items: center; justify-content: center; min-width: 2.6em; height: 1.75em; padding: 0 0.45em; border-radius: 6px; background: var(--sign-bg); color: var(--on-sign); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 2px var(--on-sign); letter-spacing: 0.02em; font-size: var(--fs-1); flex: none; }
+/* #945: a badge that links to its motorway page keeps the badge's look; only hover (an underline) and the site-wide focus ring tell it is a link — no new colour. */
+a.shield { text-decoration: none; }
+a.shield:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
+
+/* ---------------------------------------------------------- tile --- */
+.tiles { list-style: none; padding: 0; margin: 0; }
+.tile { min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: var(--s-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s-5); min-height: 100%; box-shadow: 0 1px 2px rgb(from var(--shadow) r g b / 0.06); transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+.tile:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgb(from var(--shadow) r g b / 0.10); }
+.tile__head { display: flex; flex-direction: column; gap: var(--s-2); }
+.tile__title { margin: 0; font-size: var(--fs-1); font-weight: var(--weight-strong); color: var(--fg); }
+.tile__figure { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.tile__num { font-size: var(--fs-5); font-weight: var(--weight-strong); line-height: 1; letter-spacing: -0.02em; color: var(--fg); }
+.tile__unit { color: var(--fg-muted); font-size: var(--fs-1); }
+.tile__note { margin: 0; font-size: var(--fs-1); color: var(--fg-muted); }
+.tile__sub { margin: 0; font-size: var(--fs-1); color: var(--fg-muted); }
+.tile__body > :last-child { margin-bottom: 0; }
+.tile__foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--s-2); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+
+/* the age pill: a dot, a word and a time; colour never alone */
+.age { display: inline-flex; align-items: center; gap: var(--s-2); align-self: flex-start; min-height: 26px; padding: 2px var(--s-3) 2px var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-0); font-weight: 500; line-height: 1; margin: 0; }
+.age__dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+/* .age__time keeps the pill's full colour: an opacity on it blended --ok into --ok-bg at 3.9:1 — the token pair passes, the blend did not (Lighthouse, #381) */
+.is-ok .age { background: var(--ok-bg); color: var(--ok); }
+.is-ok .age__dot { animation: pulse var(--t-pulse) ease-in-out infinite; }
+.is-stale .age { background: var(--stale-bg); color: var(--stale); }
+.is-stale .age__dot { border-radius: 1px; } /* a square, not a circle */
+.is-empty .age { background: var(--empty-bg); color: var(--empty); }
+.is-empty .age__dot { width: 10px; height: 2px; border-radius: 1px; } /* a dash */
+.is-error .age { background: var(--error-bg); color: var(--error); }
+.is-error .age__dot { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid currentColor; border-radius: 0; background: none; } /* a triangle */
+.is-stale .tile__num { color: var(--fg-muted); }
+.is-empty .tile__num, .is-error .tile__num { color: var(--fg-muted); }
+.is-error { border-color: rgb(from var(--error) r g b / 0.45); }
+/* owner 2026-12-10 (390 px round): a folded tile on a phone is a "+ show …" line, not a card — the neutral rim whatever its
+   state (its state shows once opened, the pill and the note inside), and no fold gap under the line. From 601 px the fold
+   stands open without the attribute (the fold block below), so this is a phone's rule only. */
+@media (max-width: 600px) {
+  .tile:has(> .fold:not([open])) { border-color: var(--line); }
+  .tile > .fold:not([open]) > .fold__summary { margin-bottom: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .place.is-new { animation: vf-place-in 600ms var(--ease); }
+}
+.place-fill--loading { min-height: 12rem; padding: var(--s-5); border: 1px dashed var(--line); border-radius: var(--r); color: var(--fg-muted); }
+.place-fill--loading.is-error { border-style: solid; border-color: rgb(from var(--error) r g b / 0.45); color: var(--fg); }
+.place-fill__note { margin: 0; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* ---------------------------------------------------------- credit --- */
+.credit { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); line-height: 1.4; hyphens: manual; overflow-wrap: anywhere; min-width: 0; } /* a credit line quotes its source URL verbatim (the BKG line's datenquellen_gn250.pdf ran out of the punctuality tile, owner 2026-10-05): it breaks anywhere rather than widen the card */
+.credit a { color: inherit; text-decoration-color: rgb(from var(--fg-muted) r g b / 0.5); }
+.credit a:hover { color: var(--fg); }
+.credits { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); overflow-wrap: anywhere; } /* a credit line quotes a URL verbatim; unbroken it widened /connect to 699 px on a 375 px phone */
+.credit--note { font-style: normal; }
+.credit__note { display: block; margin-top: var(--s-1); }
+/* a source's legal entry: one closed line of a full tap target's height under its credit line, opened by a tap or by a card's link to it; open in print */
+.credit__legal > summary { width: fit-content; min-height: var(--target); padding-block: calc((var(--target) - 1lh) / 2); font-size: var(--fs-0); color: var(--fg-muted); cursor: pointer; }
+@media print { .credit__legal::details-content { content-visibility: visible; display: block; height: auto; } }
+.credit__legal { scroll-margin-top: calc(var(--s-6) * 2); }
+.credit__facts { margin: var(--s-1) 0 0; font-size: var(--fs-0); color: var(--fg-muted); overflow-wrap: anywhere; }
+/* a part a line, its label and its text run in, with no box around the two (some 1,400 of them stand on the page) */
+.credit__facts > * { display: inline; margin: 0; }
+.credit__facts > dt::after { content: ": "; }
+.credit__facts > dd:not(:last-child)::after { content: "\A"; white-space: pre; }
+.srcrows { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.srcrow { display: grid; gap: 2px; }
+.srcrow__fig { margin: 0; font-size: var(--fs-1); font-weight: 500; }
+.srcrow__age { color: var(--fg-muted); font-weight: 400; font-size: var(--fs-0); }
+.srcrow--stale .srcrow__age { color: var(--stale); font-weight: 600; }
+/* the fuel tile (owner 2026-10-05): a stacked list, never a table — the three-column table
+   ran out of the card and widened the page to 1 477 px at 1 366. Per grade one line
+   (grade, cheapest, median) that wraps between its parts and never inside one, then the
+   station on its own line. Nothing here has a width, so it cannot be wider than the card. */
+.fuel__legend { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
+ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; min-width: 0; }
+.fuel__row { padding: var(--s-2) 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.fuel__line { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-3); font-size: var(--fs-1); }
+.fuel__grade { font-weight: var(--weight-strong); hyphens: manual; white-space: nowrap; }
+.fuel__price { font-weight: var(--weight-strong); white-space: nowrap; }
+.fuel__median { color: var(--fg-muted); white-space: nowrap; }
+.fuel__where, .fuel-board__prices { margin: 2px 0 0; font-size: var(--fs-0); color: var(--fg-muted); overflow-wrap: anywhere; hyphens: manual; }
+.fuel__station-name, .fuel-board__where-name { color: var(--fg); font-weight: 500; }
+.fuel-board__lands, .fuel-board__stations { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
+.fuel-board__land-head { margin: 0; font-size: var(--fs-1); }
+.fuel-board__land-name { font-weight: var(--weight-strong); }
+.fuel-board__land-count { color: var(--fg-muted); }
+.fuel-board__stations { margin-top: var(--s-1); padding-left: var(--s-3); border-left: 2px solid var(--line); }
+.fuel-board__where { display: block; font-size: var(--fs-0); overflow-wrap: anywhere; }
+.fuel-board__price { white-space: nowrap; }
+/* the board on its own page (owner 2026-10-06): open, the Länder in columns where there is room */
+.fuel-board { margin-top: var(--s-3); }
+.fuel-board__summary { margin: 0 0 var(--s-3); font-weight: var(--weight-strong); }
+.fuel-page .fuel-board__lands { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--s-4); }
+.fuel-all { margin: var(--s-2) 0 0; font-size: var(--fs-1); }
+/* #1182: the fuel index — the visitor's place (a person-gated slot, no figure in the document), then the cities */
+.fuel-index .wrap { display: flex; flex-direction: column; gap: var(--s-5); }
+.fuel-here { gap: var(--s-2); }
+.fuel-here__h, .fuel-cities__h, .fuel-page__h { margin: 0; font-size: var(--fs-3); }
+.fuel-here__none, .fuel-cities__lead { margin: 0; }
+.fuel-cities { display: flex; flex-direction: column; gap: var(--s-2); }
+.fuel-cities__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+.shield--none { min-width: 0; width: 1.75em; box-shadow: none; background: var(--surface-2); }

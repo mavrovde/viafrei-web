@@ -6,6 +6,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { siteCss } from "./site-css.js";
 
 const STYLES = join(import.meta.dirname, "..", "src", "styles");
 // A <dialog> is in the top layer and is its own containing block; it needs no position of its own.
@@ -18,7 +19,7 @@ function rules(css: string): { selector: string; body: string }[] {
 }
 
 describe("every horizontal scroll container in the shell's stylesheets is positioned", () => {
-  const found = readdirSync(STYLES)
+  const found = readdirSync(STYLES, { recursive: true, encoding: "utf8" })
     .filter((f) => f.endsWith(".css"))
     .flatMap((f) => rules(readFileSync(join(STYLES, f), "utf8")).map((r) => ({ file: f, ...r })))
     .filter((r) => /(^|;|\s)overflow(-x)?\s*:\s*(auto|scroll)/.test(r.body) && !EXEMPT.has(r.selector));
@@ -35,6 +36,6 @@ describe("every horizontal scroll container in the shell's stylesheets is positi
 
 describe("the status block holds a sideways row (#1176)", () => {
   it("its one grid column may shrink, or the jump row's width becomes the page's", () => {
-    expect(readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8")).toMatch(/\.pagefirst \{[^}]*grid-template-columns: minmax\(0, 1fr\)/u);
+    expect(siteCss()).toMatch(/\.pagefirst \{[^}]*grid-template-columns: minmax\(0, 1fr\)/u);
   });
 });

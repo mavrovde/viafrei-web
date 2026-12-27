@@ -8,10 +8,11 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { siteCss } from "./site-css.js";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const tokens = readFileSync(join(WEB, "..", "design", "tokens.css"), "utf8");
-const css = readFileSync(join(WEB, "src", "styles", "site.css"), "utf8");
+const css = siteCss();
 const layer = css.slice(css.lastIndexOf("/*", css.indexOf("#748 (owner 2026-10-14/15): the modern road-sign layer")));
 
 describe("the modern road-sign layer (#748)", () => {

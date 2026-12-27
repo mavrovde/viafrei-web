@@ -16,9 +16,10 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, first, text } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
+import { siteCss } from "./site-css.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const CSS = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8");
+const CSS = siteCss();
 const TOKENS = readFileSync(new URL("../../design/tokens.css", import.meta.url), "utf8");
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;

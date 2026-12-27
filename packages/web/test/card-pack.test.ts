@@ -2,12 +2,11 @@
  * The cards packed into a desktop's columns (`lib/card-pack.ts`): where the columns begin, what a card's height is
  * estimated from, and the stylesheet's half (a break is laid out only where its number of columns is).
  */
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { breaksOf, packed, weightOf } from "../src/lib/card-pack.js";
+import { siteCss } from "./site-css.js";
 
-const CSS = readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8");
+const CSS = siteCss();
 const card = (rows: number, id = "a"): string => `<article class="pcard" id="${id}"><h3>Titel</h3><ul>${"<li>Eine Zeile mit etwas Text darin</li>".repeat(rows)}</ul></article>`;
 const row = weightOf(card(2)) - weightOf(card(1));
 

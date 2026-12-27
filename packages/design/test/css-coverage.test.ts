@@ -1,18 +1,18 @@
 /**
  * #922 D1: every class a building block emits (`C`) is a contract with the
  * site's stylesheet, so each has at least one rule in
- * `packages/web/src/styles/site.css`, read here as the file the shell ships.
+ * `packages/web/src/styles/site/`, read here as the files the shell ships.
  * Removing a rule turns this red, naming the class. Every `HOOK` is held
  * unstyled, so a hook that gains a rule moves to `C` rather than staying
  * under a name that says nobody styles it.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { C, HOOK } from "../src/classes.js";
 
-const SITE_CSS = join(dirname(fileURLToPath(import.meta.url)), "../../web/src/styles/site.css");
+const SITE_CSS = join(dirname(fileURLToPath(import.meta.url)), "../../web/src/styles/site");
 
 /** Every class a stylesheet's selectors name (comments and strings skipped; a declaration's value names none). */
 export function styledClasses(css: string): ReadonlySet<string> {
@@ -30,7 +30,7 @@ export const unstyled = (css: string, want: readonly string[]): readonly string[
 };
 
 describe("#922 D1: every building-block class has a rule in site.css", () => {
-  const css = readFileSync(SITE_CSS, "utf8");
+  const css = readdirSync(SITE_CSS).map((f) => readFileSync(join(SITE_CSS, f), "utf8")).join("\n");
 
   it("reads the stylesheet the shell ships (a sweep over nothing would pass)", () => {
     expect(styledClasses(css).size).toBeGreaterThan(300);

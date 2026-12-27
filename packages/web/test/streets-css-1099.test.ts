@@ -9,9 +9,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { L10N_PACKS, appSource } from "./app-source.js";
+import { siteCss } from "./site-css.js";
 
 const STYLES = join(import.meta.dirname, "..", "src", "styles");
-const site = readFileSync(join(STYLES, "site.css"), "utf8");
+const site = siteCss();
 const base = readFileSync(join(import.meta.dirname, "..", "src", "layouts", "Base.astro"), "utf8");
 const MAP = appSource("packages/digest/src/presentation/map-context.ts")!;
 

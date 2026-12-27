@@ -9,12 +9,12 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { siteCss } from "./site-css.js";
 
-const STYLES = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "styles");
 // The tokens live in the shared design package since #560 §1 (the status
 // console reads the same file); the site's own stylesheet stays here.
 const TOKENS = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "design", "tokens.css");
-const css = [TOKENS, join(STYLES, "site.css")].map((f) => readFileSync(f, "utf8")).join("\n");
+const css = `${readFileSync(TOKENS, "utf8")}\n${siteCss()}`;
 const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1]!.trim(), body: m[2]! }));
 
 describe("layout rules (#380)", () => {

@@ -2,7 +2,7 @@
 
 Phase 0 of the site design flow, within the owner's design decisions
 D1–D6 and the page budgets. One entry per component: what it is
-for, its states, the **exact class names** (`src/styles/site.css` is the only
+for, its states, the **exact class names** (`src/styles/site/` is the only
 place they are styled), and what the no-JS version does — which, for every
 component but one, *is* the version. Tokens: `packages/design/tokens.css` (this repository's copy). Copy:
 `src/i18n/{de,en}.json`. Legal strings: the register, never here.

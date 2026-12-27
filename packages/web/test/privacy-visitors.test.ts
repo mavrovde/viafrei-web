@@ -19,6 +19,7 @@ import { all, text as nodeText } from "@viafrei/design/testing";
 import { appSource } from "./app-source.js";
 import { appReference } from "./app-reference.js";
 import { PRIVACY } from "./privacy-notice.js";
+import { siteCss } from "./site-css.js";
 const { PAGES_PER_VISIT_BUCKETS, SEARCH_ENGINES, SITE_VISIT_DEVICES } = await appReference(import.meta.url, "ingest:platform/site-visits.js");
 
 const REPO = new URL("../../../", import.meta.url);
@@ -98,7 +99,7 @@ describe("section 4, Besucherzählung ohne Cookies (T2)", () => {
     expect(all(b, "h3[id=\"widerspruch-besucherzaehlung-h\"]").map(nodeText)).toContain("Ihr Widerspruchsrecht (Art. 21 DSGVO)");
     expect(flat(b)).toContain("Sendet Ihr Browser das Signal „Global Privacy Control“ (Sec-GPC: 1) oder „Do Not Track“ (DNT: 1), werden Ihre Aufrufe nicht gezählt");
     expect(flat(b)).toContain("lässt sich ein Widerspruch technisch nur über eines dieser Signale umsetzen");
-    expect(read("packages/web/src/styles/site.css")).toMatch(/\.legal__box \{[^}]*border:/u);
+    expect(siteCss()).toMatch(/\.legal__box \{[^}]*border:/u);
   });
 
   it("points to the box from 'Ihre Rechte'", () => {

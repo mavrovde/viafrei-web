@@ -15,6 +15,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AROUND_JUNCTIONS, NOW, page as supportPage } from "../test/digest-support/motorway-around.test.support.js";
 import { appReference, type AppAny } from "../test/app-reference.js";
+import { siteCss } from "../test/site-css.js";
 type Crossing = AppAny;
 type RelatedShown = AppAny;
 const { aroundOf } = await appReference(import.meta.url, "digest:src/analysis/motorway-around.js");
@@ -28,7 +29,7 @@ type AroundView = AppAny;
 const { crossingHref } = await appReference(import.meta.url, "digest:src/presentation/motorway-crossings-html.js");
 const { frameOf } = await appReference(import.meta.url, "digest:src/presentation/motorway-map.js");
 
-const CSS = ["../../design/tokens.css", "../src/styles/site.css"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8")).join("\n");
+const CSS = `${readFileSync(new URL("../../design/tokens.css", import.meta.url), "utf8")}\n${siteCss()}`;
 
 const P = supportPage();
 const AK = AROUND_JUNCTIONS.findIndex((j) => j.type === "AK");

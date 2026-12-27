@@ -11,10 +11,7 @@
  * The behaviour in a browser (no reload, the counts, the maps, the Ampel note, 1200/390 px, de/en) is
  * `e2e/motorway-filter.e2e.ts`.
  */
-import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { all } from "@viafrei/design/testing";
 import {
@@ -36,11 +33,11 @@ import { motorwayViewQuery } from "../src/lib/motorway.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { t } from "../src/i18n/index.js";
 import { appReference, type AppAny } from "./app-reference.js";
+import { siteCss } from "./site-css.js";
 const { AROUND_REF_KIND, MOTORWAY_ANCHOR_KIND: PLATFORM_ANCHORS, MOTORWAY_KIND_MAP, MOTORWAY_KIND_META, MOTORWAY_KINDS, cardHtml, cardsGridHtml, renderMotorwayPage } = await appReference(import.meta.url, "@viafrei/digest");
 type MotorwayKind = AppAny;
 
-const here = dirname(fileURLToPath(import.meta.url));
-const css = readFileSync(join(here, "../src/styles/site.css"), "utf8");
+const css = siteCss();
 
 describe("D3: the shell's kinds are the digest's block registry", () => {
   it("the kinds, in the registry's order", () => {

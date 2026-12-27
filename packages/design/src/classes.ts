@@ -3,7 +3,7 @@
  * `tileShell`, `agePill`, `creditLine` and their pieces emit, and what a
  * package writes when it draws one of those pieces itself. A class here is a
  * contract with a stylesheet — `test/css-coverage.test.ts` asserts every value
- * of `C` has at least one rule in `packages/web/src/styles/site.css` — so a
+ * of `C` has at least one rule in `packages/web/src/styles/site/` — so a
  * class renamed in one place is a red test, not an unstyled tile.
  *
  * `HOOK` is the other kind: a class no stylesheet styles on purpose, written

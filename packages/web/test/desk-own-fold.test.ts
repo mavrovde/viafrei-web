@@ -7,11 +7,10 @@
  * card shape at 1280 px, before the desk script has run and after it, and the cascade (specificity, then order) decides.
  * The render is `e2e/cards-first-page.e2e.ts`.
  */
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { siteCss } from "./site-css.js";
 
-const CSS = readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8");
+const CSS = siteCss();
 const VIEWPORT = 1280;
 
 // ---------------------------------------------------------------- a tiny tree

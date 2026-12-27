@@ -64,6 +64,6 @@ describe("#1158 allNone: the one all/none control", () => {
       if (/\.(?:tpf__acts|mwf__acts)\s+(?:a|button)\b/.test(text)) styled.push(`${f} (bar-scoped option rule)`);
     }
     expect(styled).toEqual([]);
-    expect(owners).toEqual(["packages/web/src/styles/site.css"]);
+    expect(owners).toEqual(["packages/web/src/styles/site/home.css"]);
   });
 });
