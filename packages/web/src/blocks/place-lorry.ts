@@ -134,7 +134,9 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   if (long.length > 0) {
     const listed = long.map((x) => {
       const m = num(x["nearestM"]);
-      return `${nameHtml(str(x["road"]) ?? "")}${x["sourceFamily"] === HH_LONG ? ` (${esc(l.hamburg2015)})` : ""}${m === null ? "" : ` ${esc(distanceText(lang, m))}`}`;
+      const year = x["sourceFamily"] === HH_LONG ? ` (${esc(l.hamburg2015)})` : "";
+      const way = m === null ? "" : ` ${esc(distanceText(lang, m))}`;
+      return nameHtml(str(x["road"]) ?? "") + year + way;
     });
     items.push(`<li>${fillHtml(l.long, { roads: listed.join(", ") })}</li>`);
     notes.push(names(l.binding));

@@ -58,6 +58,15 @@ async function reachOf(files: readonly string[], ask: Ask, atOnce: number, redAl
   const loads = new Map<string, ReadonlySet<number>>();
   const red: string[] = [];
   const queue = [...files];
+  const note = (file: string, run: Run): void => {
+    if (run.hung || run.errors.length > 0) red.push(`${file}: ${run.errors[0] ?? "does not end"}`);
+    for (const f of run.facts) {
+      if (f.is === "loaded") loads.set(file, new Set(f.by));
+      if (f.is !== "test") continue;
+      tests.push({ id: f.id, name: f.name, file, ms: f.ms, ok: f.ok, by: f.by, steady: true });
+      if (!f.ok && !redAllowed(f.name)) red.push(`${file}: ${f.name}`);
+    }
+  };
   const one = async (): Promise<void> => {
     for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
       let run = await ask(file, job({ mode: "reach" }), FIRST_MS);
@@ -66,13 +75,7 @@ async function reachOf(files: readonly string[], ask: Ask, atOnce: number, redAl
         tell(`${file} stood still and is asked once more`);
         run = await ask(file, job({ mode: "reach" }), FIRST_MS);
       }
-      if (run.hung || run.errors.length > 0) red.push(`${file}: ${run.errors[0] ?? "does not end"}`);
-      for (const f of run.facts) {
-        if (f.is === "loaded") loads.set(file, new Set(f.by));
-        if (f.is !== "test") continue;
-        tests.push({ id: f.id, name: f.name, file, ms: f.ms, ok: f.ok, by: f.by, steady: true });
-        if (!f.ok && !redAllowed(f.name)) red.push(`${file}: ${f.name}`);
-      }
+      note(file, run);
     }
   };
   await Promise.all(Array.from({ length: atOnce }, one));
@@ -274,13 +277,19 @@ class Court {
   }
 }
 
+/** How many tests, and loadings of a file, come by each mutant; none for one that nothing comes by. */
+function metBy(reach: Reach): ReadonlyMap<number, number> {
+  const met = new Map<number, number>();
+  const all = [...reach.tests.filter((t) => t.ok).map((t) => t.by), ...reach.loads.values()];
+  for (const by of all) for (const m of by) met.set(m, (met.get(m) ?? 0) + 1);
+  return met;
+}
+
 /** The verdict on each mutant 0 to `count` - 1. Throws `RedTests` when the tests do not pass as they are. */
 export async function verdictsOf(o: { readonly count: number; /** Not judged: equal to the source. */ readonly leave: ReadonlySet<number>; readonly tests: readonly string[]; readonly ask: Ask; readonly atOnce: number; /** Whether what lives is judged from a loading of its own. */ readonly loads: boolean; /** How near a test file is to a mutant's module, 0 to 2: the nearest are asked first. */ readonly nearness: (file: string, mutant: number) => number; /** Told of each mutant that lives as soon as it is sure. */ readonly lives: (v: Verdict) => void; readonly redAllowed: (test: string) => boolean; readonly tell: (line: string) => void }): Promise<Verdict[]> {
   const reach = await reachOf(o.tests, o.ask, o.atOnce, o.redAllowed, o.tell);
   const all = Array.from({ length: o.count }, (_, i) => i);
-  const met = new Map<number, number>();
-  for (const t of reach.tests) if (t.ok) for (const m of t.by) met.set(m, (met.get(m) ?? 0) + 1);
-  for (const by of reach.loads.values()) for (const m of by) met.set(m, (met.get(m) ?? 0) + 1);
+  const met = metBy(reach);
   const verdicts = new Map<number, Verdict>();
   const lived = (mutant: number, unasked: number): void => {
     const v = { mutant, killed: false, tests: met.get(mutant) ?? 0, unasked };

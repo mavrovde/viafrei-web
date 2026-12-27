@@ -280,7 +280,7 @@ function zoneEntryOf(data: Readonly<Record<string, unknown>>, plaque: Readonly<R
   const name = c === null ? null : str(c["name"]);
   if (c !== null && name !== null && (c["covered"] === true || c["excluded"] === true))
     return { name, plakette: str(c["plakette"]), covered: c["excluded"] !== true, zone: str(c["zone"]), excludedText: str(c["excludedText"]), unconfirmed: str(c["unconfirmed"]), unconfirmedNote: str(c["unconfirmedNote"]), source: str(c["source"]) };
-  if (plaque === null || plaque["from"] !== "curated_entry") return null;
+  if (plaque?.["from"] !== "curated_entry") return null;
   const entry = str(plaque["entry"]);
   return entry === null ? null : { name: entry, plakette: str(plaque["plakette"]), covered: plaque["covered"] === true, ...NO_TEXTS };
 }
@@ -299,7 +299,8 @@ function wholeZoneSentence(lang: Lang, e: ZoneEntry): string | null {
   const z = BLOCKS_COPY[lang].place.zone;
   const zone = own ? esc(e.zone) : `<span lang="${apiLang}">${esc(e.zone)}</span>`;
   const rule = green ? z.plaque : e.excludedText;
-  const open = e.unconfirmedNote === null ? "" : `; ${esc(own ? e.unconfirmedNote : z.doubt.replace(/\.$/u, ""))}`;
+  const doubt = own || e.unconfirmedNote === null ? e.unconfirmedNote : z.doubt.replace(/\.$/u, "");
+  const open = doubt === null ? "" : `; ${esc(doubt)}`;
   return `${nameHtml(e.name)}: ${zone}${rule === null ? "" : ` ${esc(rule)}`} (${nameHtml(e.source)}${open})`;
 }
 
@@ -329,23 +330,30 @@ export function zoneDistance(lang: Lang, m: number): string {
   return `${numberFormat(TAGS[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(m / 1000)} km`;
 }
 
-/** The published boundary's verdict at the point, or the place's centre on a place's page (today's `boundaryHtml`), its plaque where no entry follows, and its data's date; "" when the answer lacks the zone it speaks of. */
+/**
+ * What the published boundary says of the point: in a zone, outside it with the way to it, or in a released area. The
+ * name is the zone's own row's, else the one the verdict gives; null without a name or a way, never said with a gap.
+ */
+function zoneVerdictText(lang: Lang, v: Readonly<Record<string, unknown>>, zones: readonly Readonly<Record<string, unknown>>[], where: string): string | null {
+  const z = BLOCKS_COPY[lang].place.zone;
+  const rowOf = (key: unknown): Readonly<Record<string, unknown>> | undefined => zones.find((x) => x["key"] === key);
+  if (v["kind"] === "transfer") {
+    const area = str(rowOf(v["transfer"])?.["name"]) ?? str(v["releasedAreaName"]);
+    return area === null ? null : fill(z.zoneReleased, { where, zone: area });
+  }
+  const row = rowOf(v["zone"]);
+  const zone = row === undefined ? str(v["zoneName"]) : zoneNameOf(row);
+  if (zone === null) return null;
+  if (v["kind"] === "inside") return fill(z.zoneIn, { where, zone });
+  const m = num(v["distanceM"]);
+  return m === null ? null : fill(z.zoneOut, { where, zone, d: zoneDistance(lang, m) });
+}
+
+/** The published boundary's verdict at the point, or the place's centre on a place's page (today's `boundaryHtml`), its plaque where no entry follows, and its data's date; "" when the answer names no zone. */
 function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zones: readonly Readonly<Record<string, unknown>>[], where: string, plaqueHere: boolean): string {
   const z = BLOCKS_COPY[lang].place.zone;
-  // the sentence stands on the zone's row and the figure it names: without them it is left out, never said with a gap
-  const zone = zones.find((x) => x["key"] === (v["kind"] === "transfer" ? v["transfer"] : v["zone"]));
-  if (zone === undefined) return "";
-  let verdict: string;
-  if (v["kind"] === "inside") verdict = fill(z.zoneIn, { where, zone: zoneNameOf(zone) });
-  else if (v["kind"] === "outside") {
-    const m = num(v["distanceM"]);
-    if (m === null) return "";
-    verdict = fill(z.zoneOut, { where, zone: zoneNameOf(zone), d: zoneDistance(lang, m) });
-  } else {
-    const area = str(zone["name"]);
-    if (area === null) return "";
-    verdict = fill(z.zoneReleased, { where, zone: area });
-  }
+  const verdict = zoneVerdictText(lang, v, zones, where);
+  if (verdict === null) return "";
   const plaque = plaqueHere && isObj(v["plaque"]) && v["plaque"]["from"] === "national_fact" ? ` ${z.zoneGreenFact}` : "";
   const dataDate = str(v["dataDate"]);
   const readAt = instant(v["boundaryReadAt"]);

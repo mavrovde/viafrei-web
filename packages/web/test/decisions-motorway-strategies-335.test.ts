@@ -28,6 +28,8 @@ describe("the strategies in force", () => {
     expect(of([], stale)).toEqual(["routing_dvl_ni -2", "a -3", "z -1"]);
     // a list that names other sources too: only those known for strategies, by name or by a row of theirs
     expect(of([row({ sourceFamily: "a" })], stale, false)).toEqual(["routing_dvl_ni -2", "a -3"]);
+    // the others by their id's code units, on every machine the same
+    expect(of([], ["m", "z", "a", "ä", "Z", "k"].map((f) => old(f, -1)))).toEqual(["Z -1", "a -1", "k -1", "m -1", "z -1", "ä -1"]);
     // a check of no named source is nobody's
     const nobody = { sourceFamily: null, lastChecked: hours(-1) };
     expect([of([], [nobody]), of([row({ sourceFamily: null })], [nobody], false)]).toEqual([[], []]);

@@ -3,7 +3,7 @@ import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { namedPointOf, quietHtml, zoneDistance, zoneHtml } from "../src/blocks/place-cards.js";
 import type { Lang } from "../src/site/pages.js";
-import { answer, each, hours, NOON, words } from "./fixtures/motorway-decisions.js";
+import { answer, credit, each, hours, NOON, words } from "./fixtures/motorway-decisions.js";
 
 type Row = Readonly<Record<string, unknown>>;
 type Asked = { readonly lang?: Lang; readonly town?: string | null; readonly centre?: boolean };
@@ -24,9 +24,13 @@ describe("the published boundary's sentence", () => {
     ["outside, with the way to the boundary", { kind: "outside", zone: "k", distanceM: 1_234 }, {}, ["Der gewählte Punkt liegt außerhalb der Umweltzone Kassel; ihre Grenze ist 1,2 km entfernt."]],
     ["outside, no distance stated: none is made up", { kind: "outside", zone: "k" }, {}, []],
     ["in a released area, by its own name", { kind: "transfer", transfer: "k", zone: "x" }, {}, ["Der gewählte Punkt liegt in der freigegebenen Fläche „Umweltzone Kassel“ am Rand der Umweltzone."]],
-    ["in a released area the answer does not list", { kind: "transfer", transfer: "x", zone: "k" }, {}, []],
-    ["in a zone the answer does not list", { ...INSIDE, zone: "x" }, {}, []],
-    ["no boundary held says nothing", { kind: "unknown", zone: "k" }, {}, []],
+    ["in a released area the answer does not list: by the verdict's name, never by the zone's", { kind: "transfer", transfer: "x", zone: "k", zoneName: "Umweltzone Ulm", releasedAreaName: "Hafen" }, {}, ["Der gewählte Punkt liegt in der freigegebenen Fläche „Hafen“ am Rand der Umweltzone."]],
+    ["without that name either: nothing", { kind: "transfer", transfer: "x", zone: "k", zoneName: "Umweltzone Ulm" }, {}, []],
+    ["in a zone the answer does not list: by the verdict's name", { ...INSIDE, zone: "x", zoneName: "Umweltzone Ulm", releasedAreaName: "Hafen" }, {}, ["Der gewählte Punkt liegt in der Umweltzone Ulm."]],
+    ["outside such a one", { kind: "outside", zone: "x", zoneName: "Umweltzone Ulm", distanceM: 1_234 }, {}, ["Der gewählte Punkt liegt außerhalb der Umweltzone Ulm; ihre Grenze ist 1,2 km entfernt."]],
+    ["the zone's row before the verdict's name", { ...INSIDE, zoneName: "Umweltzone Ulm" }, {}, [IN]],
+    ["without that name either: nothing", { ...INSIDE, zone: "x" }, {}, []],
+    ["no boundary held says nothing", { kind: "unknown", zone: "k", distanceM: 500 }, {}, []],
     ["a lifted zone's boundary says nothing", { ...INSIDE, liftedOn: "2025-03-01" }, {}, []],
   ])("%s", (_, v, asked, sentences) => expect(said(verdict(v), asked)).toEqual(sentences));
 
@@ -50,7 +54,10 @@ describe("the published boundary's sentence", () => {
   ])("the zone's name: %s", (_, row, name) => {
     expect(said(verdict(INSIDE, [{ key: "other", name: "Umweltzone Ulm", city: "Ulm" }, null, { ...row, key: "k" }]))).toEqual([`Der gewählte Punkt liegt in der ${name}.`]);
   });
-  it("a released area without a name is not spoken of", () => expect(said(verdict({ kind: "transfer", transfer: "k" }, [{ key: "k", city: "Kassel" }]))).toEqual([]));
+  it("a released area whose row has no name goes by the verdict's; without one it is not spoken of", () => {
+    const area = (o: Row): string[] => said(verdict({ kind: "transfer", transfer: "k", ...o }, [{ key: "k", city: "Kassel" }]));
+    expect([area({ releasedAreaName: "Hafen" }), area({})]).toEqual([["Der gewählte Punkt liegt in der freigegebenen Fläche „Hafen“ am Rand der Umweltzone."], []]);
+  });
 
   it("the national fact on the plaque only where the boundary speaks alone", () => {
     const plaque = { from: "national_fact", plakette: "green" };
@@ -166,9 +173,11 @@ describe("a place's named point", () => {
 
 describe("what is quiet around a place", () => {
   it("said only when the weather answer holds no warning, with its credit", () => {
-    const quiet = quietHtml("de", answer({ warnings: [] }, ["dwd_warnings"]), NOON);
-    expect(words(quiet)).toMatch(/Alles ruhig .*keine Unwetterwarnung .*Deutscher Wetterdienst|Alles ruhig .*keine Unwetterwarnung/u);
-    expect(all(quiet, ".credit")).toHaveLength(1);
+    const quiet = quietHtml("de", answer({ warnings: [] }, [credit("dwd_warnings", "Datenbasis: Deutscher Wetterdienst, CC BY 4.0")]), NOON);
+    expect(words(quiet)).toMatch(/Alles ruhig .*keine Unwetterwarnung .*Deutscher Wetterdienst/u);
+    const credits = all(quiet, ".credit").map(text);
+    expect(credits).toHaveLength(1);
+    expect(credits[0]).toContain("Deutscher Wetterdienst");
     expect([quietHtml("de", null, NOON), quietHtml("de", answer({ warnings: [{ level: 2, headline: "Sturm" }] }), NOON), quietHtml("de", answer({ warnings: [] }, [], { stale: true }), NOON)]).toEqual(["", "", ""]);
   });
 });

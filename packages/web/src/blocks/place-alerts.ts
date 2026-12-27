@@ -87,9 +87,11 @@ export function stopAlertsHtml(lang: Lang, r: BlockRead, now: Date, germanHref: 
   const words = showsOriginal(lang) ? first.header : (foreignWords(lang, headlineOf(first)) ?? "");
   const firstSaysAll = words.length <= ALERT_SHORT && (!showsOriginal(lang) || (first.lines.length === 0 && first.stops.length === 0 && first.until === null));
   const more = total - shown.length;
+  const rows = shown.map((a) => `<li>${alertSentence(lang, a, now, true)}</li>`).join("");
+  const rest = more > 0 ? `<p class="pcard__note">${esc(fill(s.alertsMore, { n: more }))}</p>` : "";
   const fold =
     total > 1 || !firstSaysAll
-      ? moreFold(esc(fill(s.alertsAll, { n: total })), `<ul class="pcard__list">${shown.map((a) => `<li>${alertSentence(lang, a, now, true)}</li>`).join("")}</ul>${more > 0 ? `<p class="pcard__note">${esc(fill(s.alertsMore, { n: more }))}</p>` : ""}`)
+      ? moreFold(esc(fill(s.alertsAll, { n: total })), `<ul class="pcard__list">${rows}</ul>${rest}`)
       : "";
   const notes = [`<span aria-hidden="true">⚠</span> ${alertSentence(lang, first, now, false)}`, ...foreignNotes(lang, shown.map(headlineOf), { href: germanHref, of: BLOCKS_COPY[lang].place.title.stations, germanOnly: s.germanOnly })];
   return { html: `${notes.map((n) => `<p class="pcard__note">${n}</p>`).join("")}${fold}`, families: [...new Set(shown.flatMap((a) => a.families))] };

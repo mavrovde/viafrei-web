@@ -62,7 +62,7 @@ export function sharingHtml(lang: Lang, r: BlockRead, now: Date): string {
     const { count, nearestM } = floating;
     const n = floating.atLeast ? fill(w.atLeast, { n: count }) : String(count);
     const ev = electricOf(floating.electric);
-    notes.push(`${pluralWith(lang, w.floating, count, { n, d: distanceText(lang, nearestM) })}${ev === "" ? "" : ` (${ev})`}`);
+    notes.push(pluralWith(lang, w.floating, count, { n, d: distanceText(lang, nearestM) }) + (ev === "" ? "" : ` (${ev})`));
   }
   const seen = shown.map((x) => Date.parse(str(x["countedAt"]) ?? "")).filter(isNum);
   if (seen.length > 0) notes.push(fill(w.at, { t: berlinWhen(lang, new Date(Math.max(...seen)), now) }));

@@ -15,7 +15,8 @@ import ts from "typescript";
 export type Written = "a class, a style or a drawing's measure" | "a separator" | "a format's yes or no" | "texts put together" | "refused by the type checker: no text for an absent one" | "refused by the type checker: a question of a value's shape" | "another mutant tells it already";
 
 /** Attributes that say how a thing looks. `hidden`, `open`, `href`, `id` (a link's target), `aria-…` and `data-…` say what it is. */
-const LOOKS = /^(?:class|style|d|x|y|x1|x2|y1|y2|cx|cy|r|width|height|points|transform|viewBox|fill|stroke|stroke-[a-z]+)$/;
+const LOOKS: ReadonlySet<string> = new Set(["class", "style", "d", "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "width", "height", "points", "transform", "viewBox", "fill", "stroke"]);
+const isLooks = (attribute: string): boolean => LOOKS.has(attribute) || /^stroke-[a-z]+$/.test(attribute);
 /** A variable that may hold such an attribute's value; its uses tell (`onlyLooks`). */
 const LOOKS_NAME = /^(?:cls|class|className|style)$/;
 const FORMATS = /^(?:numberFormat|dateFormat|dateTimeFormat|pluralRules|(?:new )?Intl\.\w+|\w+\.toLocale(?:Date|Time)?String)$/;
@@ -34,11 +35,14 @@ function attributeOf(span: ts.TemplateSpan): string | null {
     if (s === span) break;
     before += `\u0000${s.literal.text}`;
   }
-  const tag = before.lastIndexOf("<") > before.lastIndexOf(">") ? before.slice(before.lastIndexOf("<")) : before.includes("<") || before.includes(">") ? "" : before;
-  return /(?:^|\s)([\w-]+)="[^"]*$/.exec(tag)?.[1] ?? null;
+  const opens = before.lastIndexOf("<");
+  const closes = before.lastIndexOf(">");
+  // after a whole tag the hole stands between tags; without any sign of one the text is a piece of an open tag
+  if (closes > opens) return null;
+  return /(?:^|\s)([\w-]+)="[^"]*$/.exec(before.slice(Math.max(opens, 0)))?.[1] ?? null;
 }
 
-const standsInLooks = (n: ts.Node): boolean => ts.isTemplateSpan(n.parent) && LOOKS.test(attributeOf(n.parent) ?? "");
+const standsInLooks = (n: ts.Node): boolean => ts.isTemplateSpan(n.parent) && isLooks(attributeOf(n.parent) ?? "");
 
 /** Whether a variable is written into such attributes and read nowhere else: `cls` may be a word of a sentence as well. */
 function onlyLooks(d: ts.VariableDeclaration): boolean {

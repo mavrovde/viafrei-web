@@ -28,7 +28,7 @@ describe("a facility's name", () => {
 });
 
 describe("a row's map links", () => {
-  const google = (html: string): string[] => links(resolveMapApps(html, "google"));
+  const google = (html: string): string[] => links(resolveMapApps(html, "other"));
   it("its point, or the search for its address, on the map and in the visitor's app", () => {
     expect(google(mapPart("de", 51.3, 9.5)).map((x) => x.split(" -> ")[0])).toEqual(["Karte", "Google Maps"]);
     expect(google(mapSearchLink("de", " Bad-Straße 1 "))).toEqual(google(mapSearchLink("de", "Bad-Straße 1")));
@@ -43,7 +43,7 @@ describe("a row's map links", () => {
     ["an address that does not decode", "de:q:%E0%A4%A", ""],
     ["an empty address", "de:q:%20", ""],
     ["an address", "de:q:Kassel", " · Google Maps"],
-  ])("a mark in the page: %s", (_, mark, text) => expect(resolveMapApps(`a<!--vf-map:${mark}-->b`, "google").replace(/<[^>]*>/gu, "")).toBe(`a${text}b`));
+  ])("a mark in the page: %s", (_, mark, text) => expect(resolveMapApps(`a<!--vf-map:${mark}-->b`, "other").replace(/<[^>]*>/gu, "")).toBe(`a${text}b`));
 });
 
 describe("what OpenStreetMap maps near a site", () => {
