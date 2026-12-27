@@ -17,7 +17,7 @@ import { esc, landNameOf } from "@viafrei/design";
 import { mapSearchLink } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import { apiLangOf } from "../api/client.js";
-import { metaOf, type Attribution } from "../shared/answer-meta.js";
+import type { Attribution } from "../shared/answer-meta.js";
 import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personsFragment, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
 import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
 import { energyHeadOf, type EnergyPageAnswer } from "../lib/energy-page.js";
@@ -28,7 +28,7 @@ import { placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
 import { isLang } from "../i18n/index.js";
-import { berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
+import { berlinWhen, blockReadOf, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { creditsOfSeveral } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { fuelHead } from "./heads.js";
@@ -200,13 +200,6 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
   );
 }
 
-type Answer = Awaited<ReturnType<ApiCache["get"]>>;
-const blockOf = (answer: Answer): BlockRead | null => {
-  if (answer.state !== "fresh" && answer.state !== "stale") return null;
-  const meta = metaOf(answer.envelope.meta);
-  return meta === null ? null : { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
-};
-
 type FuelStationRead =
   | { readonly kind: "ok"; readonly read: BlockRead; readonly station: FuelPageStation }
   | { readonly kind: "missing" }
@@ -219,7 +212,7 @@ async function readFuelStation(cache: ApiCache, lang: Lang, slug: string, o: { r
   if (!isEnergySlug(slug)) return { kind: "missing" };
   const answer = await cache.get<unknown>(FUEL_STATION_API_PATH, { fuelId: slug }, { apiLang: apiLangOf(lang), first: true, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
   if (answer.state === "not-found") return { kind: "missing" };
-  const read = blockOf(answer);
+  const read = blockReadOf(answer);
   const station = read === null ? null : fuelStationOf(read.data);
   if (read === null || station === null) return { kind: "failed" };
   if (station.slug !== null && station.slug !== slug) return { kind: "gone" };
@@ -242,10 +235,8 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
   const later = cardsLater();
   // the sites nearby need the station's point alone: without the bundle (a person's page) they are read
   // beside the whereabouts, one stage, not after it (2026-12-22: the page's reads ran station, whereabouts, nearby)
-  const nearBeside = later ? nearReadOf(api.cache, lang, at, undefined, t) : undefined;
-  // awaited below; a rejection before then is that await's
-  nearBeside?.catch(() => undefined);
-  const location = blockOf(await api.cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang: apiLangOf(lang), ...t }));
+  const [nearBeside, whereabouts] = await Promise.all([later ? nearReadOf(api.cache, lang, at, t) : null, api.cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang: apiLangOf(lang), ...t })]);
+  const location = blockReadOf(whereabouts);
   // #1188: the around block — the place cards of the station's point, headed by its brand (else name), street and town,
   // as the charging page heads its own; the point's Gemeinde is the whereabouts already read, never asked twice
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);
@@ -253,10 +244,10 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
   const label = areaLabelOf({ operator: r.station.brand, name: r.station.name, street: r.station.street }, town, raw);
   // the bundle takes two values of the whereabouts (the Gemeinde's slug: its neighbouring towns card; its name: the road
   // card's place and the zone's entry), so it is read after them
-  const reads = later ? undefined : await readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(place === null ? {} : { placeId: place.slug, town: place.label }) });
-  const nearRead = nearBeside === undefined ? await nearReadOf(api.cache, lang, at, reads, t) : await nearBeside;
+  const reads = later ? null : await readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(place === null ? {} : { placeId: place.slug, town: place.label }) });
+  const nearRead = reads === null ? nearBeside : nearOf(reads.charging);
   const html = renderFuelPage(lang, raw, r.read, r.station, location, nearRead);
-  const area: ObjectArea = later ? await cardsLaterArea({ lang, kind: "fuel", at, label }, place) : await placeCardsArea(api.cache, lang, at, label, { place, ...t, ...(reads === undefined ? {} : { reads }) });
+  const area: ObjectArea = reads === null ? await cardsLaterArea({ lang, kind: "fuel", at, label }, place) : await placeCardsArea(api.cache, lang, at, label, { place, ...t, reads });
   return { kind: "page", slug: raw, path: energyPath("fuel", lang, raw), head: energyHeadOf(html, "fuel", raw), area };
 }
 
@@ -264,12 +255,10 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
 const pointOf = (s: FuelPageStation): string | null => (s.lat === null || s.lon === null ? null : `${s.lat.toFixed(5)},${s.lon.toFixed(5)}`);
 
 type ReadTimeout = { readonly timeoutMs?: number };
-type CardsBundle = Awaited<ReturnType<typeof readPlaceCardsBundle>>;
 
-/** The charging sites nearby: the charging card's rows, from the cards' own answer where the page has them, else from the card's own read. */
-async function nearReadOf(cache: ApiCache, lang: Lang, at: string, reads: CardsBundle | undefined, t: ReadTimeout): Promise<BlockRead | null> {
-  if (reads !== undefined) return nearOf(reads.charging);
-  const card = blockOf(await cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang: apiLangOf(lang), ...t }));
+/** The charging sites nearby, from the charging card's own read, where the page does not read the cards. */
+async function nearReadOf(cache: ApiCache, lang: Lang, at: string, t: ReadTimeout): Promise<BlockRead | null> {
+  const card = blockReadOf(await cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang: apiLangOf(lang), ...t }));
   return nearOf(card);
 }
 
@@ -312,8 +301,8 @@ export async function fuelStationApiRoute(req: Request, o: { readonly cache: Api
   const { lat, lon } = r.station;
   if (lat === null || lon === null) return fuelAnswer(200, html);
   const note = await askRefresh(`pt:${lat.toFixed(5)},${lon.toFixed(5)}`, { url: o.refreshUrl, timeoutMs: FUEL_REFRESH_BG_MS, ...(o.refreshFetch === undefined ? {} : { fetchImpl: o.refreshFetch }) });
-  const polls = fillCounter(Number(url.searchParams.get("polls") ?? "0"), FUEL_FILL_POLLS_SEEN);
-  const head = fillCounter(Number(url.searchParams.get("head") ?? "0"), FUEL_FILL_HEAD_STEPS);
+  const polls = fillCounter(Number(url.searchParams.get("polls")), FUEL_FILL_POLLS_SEEN);
+  const head = fillCounter(Number(url.searchParams.get("head")), FUEL_FILL_HEAD_STEPS);
   const next = fillOf(note, polls > 0 ? "fill" : "page", polls, head);
   return fuelAnswer(200, next === null ? html : refillOf(FUEL_PRICES_ROOT, html, next.delayMs ?? FUEL_FILL_MIN_MS, next.polls, next.head));
 }

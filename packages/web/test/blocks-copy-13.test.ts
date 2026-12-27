@@ -114,4 +114,8 @@ describe("the blocks copy", () => {
     const [k0, w0] = words[0] as [string, Plural];
     for (const n of [0, 1, 2, 3, 5, 11, 21, 22, 101]) expect(plural(lang, w0, n), `${lang} ${k0} ${n}`).toContain(String(n));
   });
+  it("a form the word does not have is said in the one every word has", () => {
+    expect(new Intl.PluralRules("fr").select(1_000_000)).toBe("many");
+    expect(plural("fr", { one: "{n} mot", other: "{n} mots" }, 1_000_000)).toBe("1000000 mots");
+  });
 });

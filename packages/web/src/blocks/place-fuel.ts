@@ -79,9 +79,9 @@ export type FuelStation = {
   readonly openingState: string;
   readonly prices: readonly FuelPrice[];
   /** `FuelStation.address` */
-  readonly address?: Address | null;
+  readonly address: Address | null;
   /** `FuelStation.slug`: the station's own page */
-  readonly slug?: string | null;
+  readonly slug: string | null;
 };
 type OsmStation = { readonly name: string | null; readonly brand: string | null; readonly address: Address | null; readonly distanceM: number; readonly lat: number | null; readonly lon: number | null };
 
@@ -169,10 +169,13 @@ function shownStations(all: readonly FuelStation[]): { readonly stations: readon
 
 /** The main app's `byGrade`: the chosen grade's column first, its priced stations first, cheapest first. */
 function byGrade(stations: readonly FuelStation[], grades: readonly Grade[], grade: string | null): { readonly stations: readonly FuelStation[]; readonly grades: readonly Grade[] } {
-  if (!isGrade(grade) || !grades.includes(grade)) return { stations, grades };
-  const price = (s: FuelStation): number | undefined => s.prices.find((p) => p.fuel === grade && s.openingState !== "closed")?.priceEur;
-  const holds = stations.filter((s) => price(s) !== undefined).sort((a, b) => (price(a) ?? 0) - (price(b) ?? 0));
-  return { stations: [...holds, ...stations.filter((s) => price(s) === undefined)], grades: [grade, ...grades.filter((g) => g !== grade)] };
+  const chosen = grades.find((g) => g === grade);
+  if (chosen === undefined) return { stations, grades };
+  const holds = stations
+    .flatMap((s) => (s.openingState === "closed" ? [] : s.prices.filter((p) => p.fuel === chosen).map((p) => ({ s, eur: p.priceEur }))))
+    .sort((a, b) => a.eur - b.eur)
+    .map((x) => x.s);
+  return { stations: [...new Set([...holds, ...stations])], grades: [...new Set([chosen, ...grades])] };
 }
 
 export const addressText = (a: Address): string => [[a.street, a.number].filter((x) => x !== null).join(" "), [a.postcode, a.place].filter((x) => x !== null).join(" ")].filter((x) => x !== "").join(", ");
@@ -184,14 +187,14 @@ function stationHtml(lang: Lang, s: FuelStation, grades: readonly Grade[], cheap
   const once = new Set(s.prices.map((p) => berlinWhen(lang, new Date(p.reportedAt), now))).size <= 1;
   const badge = `<span class="fuelst__brand"${s.brand === null ? "" : ' translate="no"'}>${esc(s.brand ?? c.independent)}</span>`;
   const own = s.name === null || s.name.toLowerCase() === (s.brand ?? "").toLowerCase() ? "" : ` <strong>${nameHtml(s.name)}</strong>`;
-  const who = s.slug === null || s.slug === undefined ? `${badge}${own}` : `<a class="fuelst__page" href="${esc(energyPath("fuel", lang, s.slug))}">${badge}${own}</a>`;
-  const addr = s.address === null || s.address === undefined ? "" : ` <span class="pcard__addr">${nameHtml(addressText(s.address))}</span>`;
+  const who = s.slug === null ? `${badge}${own}` : `<a class="fuelst__page" href="${esc(energyPath("fuel", lang, s.slug))}">${badge}${own}</a>`;
+  const addr = s.address === null ? "" : ` <span class="pcard__addr">${nameHtml(addressText(s.address))}</span>`;
   const closed = s.openingState === "closed";
   const first = s.prices[0];
   const headSeen = !closed && first !== undefined && once ? ` <span class="fuelst__seen">${seen(first.reportedAt)}</span>` : "";
   // A priced station's point never goes into a link (the data steward, 2026-10-13 (a)): its map link searches the
   // printed address (the main app's `mapSearchLink`, (a′)); none without an address.
-  const search = s.address === null || s.address === undefined ? "" : mapSearchLink(lang, addressText(s.address));
+  const search = s.address === null ? "" : mapSearchLink(lang, addressText(s.address));
   const searchPart = search === "" ? "" : ` · ${search}`;
   const head = `<div class="fuelst__head">${who}${addr} <span class="fuelst__where">${esc(distanceText(lang, s.distanceM))}${searchPart}</span>${headSeen}</div>`;
   const state = (t: string): string => `<span class="pcard__fuelstate">${esc(t)}</span>`;
@@ -367,8 +370,8 @@ export async function placeFuelApiRoute(req: Request, o: PlaceFuelApiOptions): P
   // (`data-vf-refill`) until it settles.
   const reqUrl = new URL(req.url);
   const note = q.held ? null : await askRefresh(`pt:${at}`, { url: o.refreshUrl, timeoutMs: FUEL_REFRESH_BG_MS, snap: true, ...(o.refreshFetch === undefined ? {} : { fetchImpl: o.refreshFetch }) });
-  const polls = fillCounter(Number(reqUrl.searchParams.get("polls") ?? "0"), FUEL_FILL_POLLS_SEEN);
-  const head = fillCounter(Number(reqUrl.searchParams.get("head") ?? "0"), FUEL_FILL_HEAD_STEPS);
+  const polls = fillCounter(Number(reqUrl.searchParams.get("polls")), FUEL_FILL_POLLS_SEEN);
+  const head = fillCounter(Number(reqUrl.searchParams.get("head")), FUEL_FILL_HEAD_STEPS);
   const next = fillOf(note, polls > 0 ? "fill" : "page", polls, head);
   const f = await readPlaceFuel(o.cache, lang, at, { timeoutMs: o.timeoutMs });
   if (f === null) return fuelAnswer(502, "");
@@ -377,7 +380,8 @@ export async function placeFuelApiRoute(req: Request, o: PlaceFuelApiOptions): P
   const own = q.not === "" ? null : q.not.slice("&not=".length);
   const drawn = renderPlaceFuel(lang, own === null ? f : withoutStation(f, own), grade, o.now?.());
   const card = drawn === FUEL_NONE ? drawn : withFuelNote(drawn, fuelNoteHtml(lang, note));
-  return fuelAnswer(200, next === null || card === FUEL_NONE ? card : refillOf("place-fuel", card, next.delayMs ?? FUEL_FILL_MIN_MS, next.polls, next.head));
+  // an empty card has no place for the wait, and is not asked again
+  return fuelAnswer(200, next === null ? card : refillOf("place-fuel", card, next.delayMs ?? FUEL_FILL_MIN_MS, next.polls, next.head));
 }
 
 /**
@@ -398,7 +402,7 @@ export function fuelNoteHtml(lang: Lang, n: FuelNote | null): string {
 /** The card with the note as its last line (inside its root element); no note leaves it as it is. */
 function withFuelNote(card: string, note: string): string {
   const end = card.lastIndexOf("</div>");
-  return note === "" || end < 0 ? card : card.slice(0, end) + note + card.slice(end);
+  return card.slice(0, end) + note + card.slice(end);
 }
 
 /**
@@ -412,8 +416,8 @@ export async function fuelHereFromApi(
   o: { readonly cache: ApiCache; readonly timeoutMs: number; readonly geoipFile: string | undefined; readonly geo?: GeoIp | null },
 ): Promise<{ readonly label: string; readonly slug: string } | null> {
   const cell = motorwayIpCell(headers, o);
-  const at = cell.at === null ? null : /^(?:pt:)?(-?\d{1,3}(?:\.\d+)?,-?\d{1,3}(?:\.\d+)?)$/u.exec(cell.at)?.[1];
-  if (at === undefined || at === null) return null;
+  const at = /^(?:pt:)?(-?\d{1,3}(?:\.\d+)?,-?\d{1,3}(?:\.\d+)?)$/u.exec(cell.at ?? "")?.[1];
+  if (at === undefined) return null;
   return gemeindeOfPoint(o.cache, lang, at, { timeoutMs: o.timeoutMs, visitor: true });
 }
 
