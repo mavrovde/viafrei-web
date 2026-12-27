@@ -26,8 +26,6 @@ import { EMBEDDED_TILES, FACTS } from "../src/lib/tiles.js";
 import { t } from "../src/i18n/index.js";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
-import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
-import { TILE_SHOW_BY_MS } from "../src/lib/fill.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
 import { HOME_RAW_MAX, LIMITS } from "../scripts/budget.js";
@@ -159,11 +157,7 @@ describe("tile embedding and isolation", () => {
   });
 
   it("in a browser: a slow tile is filled in the background, a dead one turns into its error state with its sentence — never blank (#564)", async () => {
-    // #1239: the visitor-facing time, with the REAL clock and the product's own 2 s tile deadline. A hanging digest used
-    // to keep the tile "loading" for 1 + 3 deadlines plus RETRY_WAITS_MS (~14 s); now the tile says its error at
-    // TILE_SHOW_BY_MS after the page is shown — inside the owner's 2 s ceiling — and its asks go on behind it (#1224's
-    // retry is kept: a busy read is never final while asks remain). The slow tile (1 s) still fills, never an error.
-    // API era: the read that hangs is the national summary's; the home waits its panel deadline and paints that tile's
+    // the read that hangs is the national summary's; the home waits its panel deadline and paints that tile's
     // error state with its sentence in the first HTML (no fragment fills it later), so the visitor never reads "loading"
     await withApi({ hangOn: NATIONAL }, "2000");
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -180,8 +174,8 @@ describe("tile embedding and isolation", () => {
     expect(await page.$eval("#tile-lifts .tile__note", (e) => e.textContent)).toBe(t("de", "tile.errorNote"));
     expect(await page.$eval("#tile-lifts .age__state", (e) => e.textContent)).toBe(t("de", "tile.error"));
     await page.waitForSelector("#tile-reports.is-ok", { timeout: 2_000 });
-    // nothing was left to fill: no tile fragment is asked, now or after the show-by mark and the first retry wait
-    await page.waitForTimeout(Math.max(TILE_SHOW_BY_MS, RETRY_WAITS_MS[0] ?? 0) + 200);
+    // nothing was left to fill: no tile fragment is asked, now or later
+    await page.waitForTimeout(1_700);
     expect(fills.filter((f) => f.startsWith("/fragment/tile"))).toEqual([]);
     expect(await page.$eval("#tile-lifts", (e: Element) => e.className)).toBe("tile is-error");
     await ctx.close();

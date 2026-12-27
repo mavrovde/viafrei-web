@@ -5,21 +5,19 @@
  * direction (C5) — and the helpers themselves, which must be able to say no.
  */
 import { describe, expect, it } from "vitest";
-import { RENDERED_STATES, TILE_STATES, agePill, creditLine, esc, raw, stateClass, tileShell, type Html } from "../src/index.js";
+import { TILE_STATES, agePill, creditLine, esc, raw, tileShell, type Html } from "../src/index.js";
 import { all, classesIn, first, parse, text, tile, wellFormed } from "../src/testing/index.js";
 
 const shell = (over: Partial<Parameters<typeof tileShell>[0]> = {}): string =>
   tileShell({ id: "lifts", state: "ok", title: esc("Aufzüge"), pill: agePill({ word: esc("aktuell"), time: esc("vor 4 min") }), figure: { value: esc("97 %"), unit: esc("in Betrieb") }, credits: [creditLine({ body: esc("DB InfraGO AG") })], ...over });
 
 describe("tileShell", () => {
-  it("C1: every state of the contract, the loading one included, is its class on the tile", () => {
+  it("C1: every state of the contract is its class on the tile", () => {
     for (const s of TILE_STATES) {
       const t = tile(shell({ state: s }));
       expect(t.state, s).toBe(s);
       expect(classesIn(shell({ state: s })).has(`is-${s}`), s).toBe(true);
     }
-    for (const s of RENDERED_STATES) expect(stateClass(s)).toBe(`is-${s}`);
-    expect(() => stateClass("loading" as never)).toThrow(/not a rendered state/);
   });
 
   it("reads as a tile: labelled by its title, the pill's word and age, the figure, one credit per source", () => {

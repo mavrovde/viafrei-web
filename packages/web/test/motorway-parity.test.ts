@@ -1,8 +1,7 @@
 /**
  * The motorway page from viafrei-api renders what today's page renders: its sections in its order, in every live
  * language (`fixtures/todays-motorway-outline.json`, the h2 outline recorded from today's page's own renderer over its
- * A7 test page, never typed by hand: `bash packages/web/scripts/record-todays-motorway-outline.sh <checkout of the main
- * app>`, recorded from the main app at commit 25ac109217de3141308347fd68a1950711dc7c77, which its `_about` names); a road whose conditions carry no Autobahn GmbH reading (`roadWide` and `motorway`
+ * A7 test page, recorded from the main app at commit 25ac109217de3141308347fd68a1950711dc7c77, which its `_about` names); a road whose conditions carry no Autobahn GmbH reading (`roadWide` and `motorway`
  * null) is the quiet page today's page writes, never unavailable; and the towns below the road, still a proposed
  * operation, are not asked until the released contract offers them.
  * FIXTURES: the RECORDED production answer of GET /v1/motorways/A3/conditions (rendered as the A7: the page reads the

@@ -31,7 +31,7 @@
  * the real digest renderer over fixtures — measures the first HTML with every
  * panel in it. The fetches are same-origin and named here, not hidden.
  */
-import { agePill, esc, tileNote, tileShell } from "@viafrei/design";
+import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { t } from "../i18n/index.js";
 import type { How } from "./fuel-refresh.js";
@@ -51,16 +51,6 @@ import { SETTINGS } from "./settings.js";
  */
 export const PANEL_DEADLINE_MS = SETTINGS.panelDeadlineMs;
 
-/**
- * #1239: the longest a visitor looks at a tile's loading state before it says its error, ms, counted from the moment the
- * page's filler starts (the page is shown). The owner's ceiling is two seconds (2026-10-26). A hanging digest costs the
- * shell's whole 2 s tile deadline per ask, and the asks again after `RETRY_WAITS_MS` come on top — about 14 s in all, the
- * defect. So the tile says its error at this mark and the asks go on behind it; an answer that arrives later still
- * replaces the error tile. 1.5 s leaves a slow-but-live tile its room (a warm digest answers in milliseconds, the e2e
- * stub's "slow" tile in 1 s) and the page half a second to start its script inside the ceiling.
- */
-export const TILE_SHOW_BY_MS = SETTINGS.tileShowByMs;
-
 /** Resolve with `p`, or with `fallback` once `ms` passed — whichever is first. Never rejects if `p` does not. */
 export async function withDeadline<T, F>(p: Promise<T>, ms: number, fallback: F): Promise<T | F> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -69,25 +59,6 @@ export async function withDeadline<T, F>(p: Promise<T>, ms: number, fallback: F)
   } finally {
     clearTimeout(timer);
   }
-}
-
-/**
- * A tile that missed the deadline: the error tile's exact shape (header, age
- * pill, figure, note — so no layout jump), the state `is-loading`, words that
- * say so, the same-origin path to fill it from, and the error words it turns
- * into if that fails.
- */
-export function tilePlaceholder(id: string, title: string, lang: Lang, path: string): string {
-  return tileShell({
-    id,
-    state: "loading",
-    title: esc(title),
-    pill: agePill({ word: esc(t(lang, "tile.loading")), wordAttrs: { "data-vf-failtext": t(lang, "tile.error") } }),
-    figure: { value: null, unit: esc("") },
-    note: tileNote(esc(t(lang, "tile.loadingNote")), { "data-vf-failtext": t(lang, "tile.errorNote") }),
-    credits: [],
-    attrs: { "aria-busy": "true", "data-vf-fill": path, "data-vf-shape": "tile", "data-vf-id": `tile-${id}` },
-  });
 }
 
 /** The place fragment's fill request (POST /fragment/place): the key, the language, how, and whether to answer a point as its Gemeinde. */
@@ -123,17 +94,11 @@ export function loadingFrame(id: string, failText: string, inner: string): strin
  * The filler. Self-contained ON PURPOSE (serialised with `toString`, like the
  * location island): it references only its parameter and the browser's
  * globals through `w`. `test/fill.test.ts` runs this very text.
- *
- * #1239: a TILE says its error once the visitor has looked at "loading" for `showByMs` (`TILE_SHOW_BY_MS`), while its
- * asks go on behind it; an answer that arrives afterwards still replaces the error tile. The place cards keep loading
- * through their asks (#1224): their placeholder is the honest state of a cold read, and `place.failed` comes only when
- * the asks are spent.
+ * The place cards keep loading through their asks (#1224); `place.failed` comes only when the asks are spent.
  */
-export function panelFill(w: any, askAgain: typeof AskAgain, waits: readonly number[], showByMs: number, waitsMs: { readonly minMs: number; readonly maxMs: number; readonly retryMs: number }): void {
+export function panelFill(w: any, askAgain: typeof AskAgain, waits: readonly number[], waitsMs: { readonly minMs: number; readonly maxMs: number; readonly retryMs: number }): void {
   const d = w.document;
   const SHAPES: Record<string, RegExp> = {
-    // #717 C-4: the fuel tile's root also carries the Clarity stop marker after its state
-    tile: /^<section class="tile (?:tile--[a-z]+ )?is-(?:ok|stale|empty|error)(?: vf-noclarity)?"/,
     // #712: or the cards wrapped once more, while the person's request still waits in the queue; #1224 (2.5.22): or the
     // shell's LOADING placeholder (`place-fill place-fill--loading`, the #1184/#1198 answer for a read that missed the
     // deadline or was refused at the digest's cold-read limit) — still loading, filled again after its own delay.
@@ -188,14 +153,6 @@ export function panelFill(w: any, askAgain: typeof AskAgain, waits: readonly num
       if (el.isConnected === false) return;
     }
     const body: string | null = el.getAttribute("data-vf-body");
-    // #1239: a tile's error at `showByMs`, its asks going on behind it (see the doc comment)
-    let answered = false;
-    const showBy =
-      el.getAttribute("data-vf-shape") === "tile"
-        ? w.setTimeout(() => {
-            if (!answered && el.isConnected !== false) fail(el);
-          }, showByMs)
-        : null;
     // #1224: a 5xx or no answer at all is asked again (`lib/fragment-retry.ts`) while the placeholder keeps loading;
     // a placeholder another place replaced meanwhile stops the asking.
     const res: any = await askAgain(
@@ -205,8 +162,6 @@ export function panelFill(w: any, askAgain: typeof AskAgain, waits: readonly num
       waits,
       false,
     );
-    answered = true;
-    if (showBy !== null) w.clearTimeout(showBy);
     if (res === null) return failed(el);
     // A refusal of the shell's own (4xx: no such place, a bad body) is final; a 5xx has spent its asks.
     if (res.status !== 200) return res.status >= 400 && res.status < 500 ? fail(el) : failed(el);
@@ -249,10 +204,9 @@ export function panelFill(w: any, askAgain: typeof AskAgain, waits: readonly num
 /** The script text a page carries: the filler, nothing else. */
 export function fillScript(): string {
   // #1224: with the one ask-again of a part that did not answer, and its waits (`lib/fragment-retry.ts`)
-  // #1239: and the moment a tile stops making the visitor wait (`TILE_SHOW_BY_MS`)
   // and the fill's waits, the same settings the fill route answers with (`lib/fuel-refresh.ts`)
   const waitsMs = { minMs: SETTINGS.fuelFillMinMs, maxMs: SETTINGS.fuelFillMaxMs, retryMs: SETTINGS.fuelFillRetryMs };
   // A prerendering page asks nothing (its requests are refused as a prerender's, `lib/fragment-ask.ts`): the filler
   // starts when the page is activated, so the person who then sees it gets the cards.
-  return `(w=>{const go=()=>(${panelFill.toString()})(w, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)}, ${String(TILE_SHOW_BY_MS)}, ${JSON.stringify(waitsMs)});w.document.prerendering?w.document.addEventListener("prerenderingchange",go,{once:true}):go()})(window);`;
+  return `(w=>{const go=()=>(${panelFill.toString()})(w, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)}, ${JSON.stringify(waitsMs)});w.document.prerendering?w.document.addEventListener("prerenderingchange",go,{once:true}):go()})(window);`;
 }

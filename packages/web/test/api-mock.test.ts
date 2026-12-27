@@ -14,7 +14,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { API_GET_OPERATIONS, PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS, RELEASED_GET_OPERATIONS, apiUrlOf, type ApiGetPath } from "../src/api/client.js";
 import { PLACE_CARDS_DEADLINE, PLACE_CARDS_PATH } from "../src/api/place-cards.js";
-import { PENDING_KEY_PARAMETERS, PROPOSED_QUERY, keyNotFound } from "../src/api/pending-operations.js";
+import { PROPOSED_QUERY } from "../src/api/pending-operations.js";
 import { readFileSync, readdirSync } from "node:fs";
 import { API_BASE, OPS, PROPOSED_CHANGES, RELEASE_A, PROPOSED, RECORDED, RELEASED, UNRECORDED, createApiMock, exampleOf, opById, PROPOSED_FIELDS, rowsOf, snapshotOf, withAddedFields } from "./api-mock.js";
 
@@ -130,22 +130,6 @@ describe("the site's client against the API's document", () => {
       expect(added, path).toEqual(PROPOSED_QUERY[e.operationId]);
       for (const n of added) expect(proposals, `${e.operationId}.${n}`).toHaveProperty([`${e.operationId}.${n}`]);
     }
-  });
-
-  it("reads a 404 for a stable key as unavailable exactly while the proposals hold that key parameter", () => {
-    const proposals = (PROPOSED as unknown as { "x-proposed-parameters": Readonly<Record<string, unknown>> })["x-proposed-parameters"];
-    const released = Object.values(RELEASED_GET_OPERATIONS as Readonly<Record<string, { operationId: string; path: readonly string[] }>>);
-    // the proposals that widen a released operation's PATH parameter, by operation id
-    const keys = Object.fromEntries(
-      Object.keys(proposals)
-        .map((k) => k.split("."))
-        .filter(([op, name]) => released.some((r) => r.operationId === op && r.path.includes(name ?? "")))
-        .map(([op, name]) => [op, name]),
-    );
-    expect(PENDING_KEY_PARAMETERS).toEqual(keys);
-    for (const op of Object.keys(keys)) expect(keyNotFound(op), op).toBe("unavailable");
-    // the contract at ecee25e5 takes the slugs: a 404 for one is the 404 page
-    for (const op of ["getPlaceOverview", "getStationPage", "listStationDepartures", "listStationFacilities", "getChargingSite", "getMotorwayConditions"]) expect(keyNotFound(op), op).toBe("missing");
   });
 
   it("gives every proposed schema and field its meaning and its source in today's site", () => {

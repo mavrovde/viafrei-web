@@ -55,7 +55,7 @@ export const C = {
   allNone: "all-none",
   allNoneOpt: "all-none__opt",
   allNoneSep: "all-none__sep",
-  /** #1181 feature 2: today's timeline (`timeline.ts`), one strip of hours with a `:target` panel per reported hour. */
+  /** #1181 feature 2: today's timeline (the motorway page's), one strip of hours with a `:target` panel per reported hour. */
   timeline: "timeline",
   timelineHead: "timeline__head",
   timelineBars: "timeline__bars",

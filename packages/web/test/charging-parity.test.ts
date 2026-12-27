@@ -2,9 +2,7 @@
  * A charging site's page from viafrei-api renders what today's page renders: its sections in their order, its facts,
  * points and sites nearby, and its around block — headed by the site's operator, street and town, with the site itself
  * left out of its own charging card — in every live language. Today's page is RECORDED from the main app's own
- * renderers (`fixtures/todays-charging-outline.json`, never typed by hand:
- * `bash packages/web/scripts/record-todays-charging-outline.sh <checkout of the main app>`; its `_about` names the
- * commit), over a site that mirrors the one this test feeds the API path.
+ * renderers (`fixtures/todays-charging-outline.json`, whose `_about` names the commit), over a site that mirrors the one this test feeds the API path.
  *
  * FIXTURES: the RECORDED answers of getChargingSite, describeLocation and listChargingOptions, with the fields the
  * charging page test sets said SYNTHETIC where they are set (the slugs, the address, the plugs, the Gemeinde's slug
@@ -122,7 +120,7 @@ const pageOf = async (lang: Lang, r: Respond = {}) => {
   return a;
 };
 
-/** The recorder's own reading of a fragment (`record-todays-charging-outline.sh`), applied to the API path's. */
+/** The recorder's own reading of a fragment (the fixture's), applied to the API path's. */
 const SECTIONS = /<h2>|class="(pagefirst|fuelst__wrap|energypage__nolive|energypage__site|energypage__near|energypage__lead|energypage__facts|energypage__src)"/g;
 function outlineOf(html: string): FragmentOutline {
   return {

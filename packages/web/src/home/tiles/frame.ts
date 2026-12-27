@@ -1,5 +1,5 @@
 /** The frame of a tile: its title, its state's word, its figure, its note and its credit lines. */
-import { agePill, esc, raw, tileNote, tileShell, type Html, type RenderedState } from "@viafrei/design";
+import { agePill, esc, raw, tileNote, tileShell, type Html, type TileState } from "@viafrei/design";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { tileCredits } from "../../shared/credit-lines.js";
 import type { Lang } from "../../site/pages.js";
@@ -13,14 +13,14 @@ import { ageWords } from "./words.js";
 const NOTE_KEY: Readonly<Record<Exclude<Outcome, "ok">, TileKey>> = { empty: "tile.emptyNote", unavailable: "tile.errorNote", timeout: "tile.timeoutNote", withheld: "tile.withheldNote" };
 
 /** The pill: the state's word, the age when there is a figure to age. */
-export function pill(lang: Lang, outcome: Outcome, state: RenderedState, seen: NowSeen | null): Html {
+export function pill(lang: Lang, outcome: Outcome, state: TileState, seen: NowSeen | null): Html {
   const word = outcome === "withheld" ? tt(lang, "tile.withheld") : tt(lang, `tile.${state}`);
   const showsAge = (state === "ok" || state === "stale") && seen !== null;
   return agePill({ word: esc(word), ...(showsAge ? { time: esc(ageWords(lang, seen)) } : {}) });
 }
 
 /** The sentence a state owes: why nothing is shown, or that the figure is old. */
-export function stateNote(lang: Lang, outcome: Outcome, state: RenderedState): string {
+export function stateNote(lang: Lang, outcome: Outcome, state: TileState): string {
   if (outcome !== "ok") return tileNote(esc(tt(lang, NOTE_KEY[outcome])));
   return state === "stale" ? tileNote(esc(tt(lang, "tile.staleNote"))) : "";
 }
@@ -33,7 +33,7 @@ export type Rendered = {
   readonly html: string;
   readonly credits: readonly string[];
   readonly sourceUrls?: Readonly<Record<string, string | null>>;
-  readonly state: RenderedState;
+  readonly state: TileState;
   readonly outcome: Outcome;
   /** It names a source the answer carries no credit line for, so it shows nothing: a page that judges credits leaves it out (#1190, B7). */
   readonly uncredited?: true;
@@ -48,7 +48,7 @@ export const sourceUrlsOf = (list: readonly Attribution[]): Readonly<Record<stri
 type Piece = {
   readonly title: string;
   readonly outcome: Outcome;
-  readonly state: RenderedState;
+  readonly state: TileState;
   readonly seen: NowSeen | null;
   readonly figure?: { readonly value: string | null; readonly unit: string };
   readonly body: string;

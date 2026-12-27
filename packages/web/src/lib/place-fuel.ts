@@ -52,7 +52,7 @@
 import { isLang } from "../i18n/index.js";
 import { isPlaceSlug } from "../site/places.js";
 import { isEnergySlug } from "../site/energy.js";
-import { fuelLoaderJs, isFragmentOf } from "./fuel-fragment.js";
+import { fuelLoaderJs } from "./fuel-fragment.js";
 import { scriptLiteral } from "./script-literal.js";
 
 /** The off switch (h): false answers every request with the sentence, and no page carries the script. */
@@ -72,13 +72,6 @@ export const FUEL_GRADE_STORE = "viafrei.fuelgrade";
 
 /** The card's root class (`renderPlaceFuel` in `blocks/place-fuel.ts`). */
 const ROOT = "place-fuel";
-/** The empty root: a card the page would not show (no station held, nothing pending) — the script hides the card. */
-const NONE = `${ROOT} ${ROOT}--none`;
-
-export function isPlaceFuelFragment(body: string): boolean {
-  return isFragmentOf(ROOT, body) || isFragmentOf(NONE, body);
-}
-
 /**
  * The query: a stored place slug, a site language, `held=1` (ask nothing), and (#1061) the pager's `from` and `v` —
  * the stations from `from` on, pinned to the list's version; a pager's request is always `held` (it asks nothing).

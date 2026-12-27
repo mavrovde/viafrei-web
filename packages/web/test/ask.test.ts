@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { catalogue } from "../src/i18n/index.js";
-import { ANSWER_FRESH_MS, answerParts, answerState, answerText, ASK_KEYS, parseAsk, parseAsks, type AskEntry } from "../src/lib/ask.js";
-import { LIVE_LANGS } from "../src/site/pages.js";
+import { ANSWER_FRESH_MS, answerParts, answerState, ASK_KEYS, parseAsk, parseAsks, type AskEntry } from "../src/lib/ask.js";
+import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 
 /** What production served for the four national questions (recorded 2026-10-14 and 2026-11-05, `test/fixtures/asks.json`), its note with its language as the projection gives it. */
 const FIXTURE = JSON.parse(readFileSync(new URL("./fixtures/asks.json", import.meta.url), "utf8")) as { examples: unknown[] };
@@ -46,6 +46,8 @@ describe("parseAsk — the shell takes exactly the store's shape", () => {
     expect(set.get("roads")?.tool).toBe("check_autobahn_traffic");
   });
 });
+
+const answerText = (lang: Lang, e: AskEntry): string | undefined => answerParts(lang, e)?.map((p) => p.text).join("");
 
 describe("answerParts — one sentence per language, names untranslatable", () => {
   const set = parseAsks(FIXTURE);

@@ -45,7 +45,7 @@ most and, where today's value already is that most (`WEB_DEPARTURES_STEP_LIMIT`,
 it equal to this page.
 
 The browser's timers (`WEB_AUTO_RELOAD_*`, `WEB_SEARCH_DEBOUNCE_MS`, `WEB_SW_MAX_PAGES`, `WEB_STAR_MAX_PAGES`,
-`WEB_TILE_SHOW_BY_MS`, `WEB_LIVE_MAP_REFRESH_MS`, `WEB_ISLAND_*`, `WEB_AROUND_DEFAULT_KM`, `WEB_AROUND_SLIDER_DEBOUNCE_MS`,
+`WEB_LIVE_MAP_REFRESH_MS`, `WEB_ISLAND_*`, `WEB_AROUND_DEFAULT_KM`, `WEB_AROUND_SLIDER_DEBOUNCE_MS`,
 the cards' `WEB_CARD_REFRESH_*` cadences (each card's `data-refresh`), backoff and event share, `WEB_PAGER_RELOAD_MS`,
 `WEB_AGES_REPAINT_MS`, `WEB_POW_BATCH` (the challenge's `data-batch`), and the fill's `WEB_FUEL_FILL_MIN_MS`, `_MAX_MS`,
 `_RETRY_MS`) are rendered by the server into the script or its configuration; the island keeps no default of its own.
@@ -242,7 +242,6 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_DEGRADED_REFRESH_MAX_S` | 60 | 6–600 | lib/degraded.ts `DEGRADED_REFRESH_MAX_S` | A degraded page's longest refresh. |
 | `WEB_HOME_REFRESH_S` | 1200 | 120–12000 | lib/auto-reload.ts `HOME_REFRESH_S` | The home reloads after this long (owner 2026-10-03: 20 min). |
 | `WEB_NATIONAL_CADENCE_S` | 60 | 6–600 | home/national.ts `CADENCE_S` | The national figures' stated refresh cadence. |
-| `WEB_TILE_SHOW_BY_MS` | 1500 | 150–15000 | lib/fill.ts `TILE_SHOW_BY_MS` | A tile says its error once the visitor has looked at loading this long (rendered into the script). |
 | `WEB_LIVE_MAP_REFRESH_MS` | 120000 | 12000–1200000 | features/live-map/rules.ts `LIVE_MAP_REFRESH_MS` | The live map reloads its layer this often while visible (rendered into the script). |
 | `WEB_SEO_CRAWL_DELAY_S` | 10 | 1–100 | site/discovery.ts `SEO_CRAWL_DELAY_S` | robots.txt Crawl-delay for the SEO tools and paced crawlers. |
 | `WEB_LOG_MESSAGE_MAX_CHARS` | 300 | 30–3000 | lib/log-mask.ts `MESSAGE_MAX_CHARS` | A logged message is cut to this many characters. |

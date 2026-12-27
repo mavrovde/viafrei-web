@@ -19,7 +19,6 @@
  */
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
-import { keyNotFound } from "../api/pending-operations.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
@@ -315,8 +314,8 @@ async function readFuelEnvelope(cache: ApiCache, lang: Lang, at: string, radiusM
 export async function placePointOf(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number } = {}): Promise<string | null | undefined> {
   if (!isPlaceSlug(slug)) return null;
   const answer = await cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), ...o });
-  // the API takes the slug, so its 404 is no place (keyNotFound: the operation takes the slug since the contract at ecee25e5)
-  if (answer.state === "not-found") return keyNotFound("getPlaceOverview") === "missing" ? null : undefined;
+  // the API takes the slug, so its 404 is no place
+  if (answer.state === "not-found") return null;
   if (answer.state !== "fresh" && answer.state !== "stale") return undefined;
   const place = isObj(answer.envelope.data) ? answer.envelope.data["place"] : null;
   const loc = isObj(place) ? place["location"] : null;

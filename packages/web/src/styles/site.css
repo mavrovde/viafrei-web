@@ -276,14 +276,8 @@ a.shield:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
   .tile:has(> .fold:not([open])) { border-color: var(--line); }
   .tile > .fold:not([open]) > .fold__summary { margin-bottom: 0; }
 }
-/* #564 render-then-fill: a panel on its way. The SAME box as the error tile (header, pill, figure, note), so the
-   answer arriving moves nothing; the empty state's colours and a ring for its shape (words say it too). */
-.is-loading .age { background: var(--empty-bg); color: var(--empty); }
-.is-loading .age__dot { background: none; border: 2px solid currentColor; }
-.is-loading .tile__num { color: var(--fg-muted); }
 @media (prefers-reduced-motion: no-preference) {
-  .is-loading .age__dot { animation: pulse 1.6s var(--ease) infinite; }
-  .tile.is-new, .place.is-new { animation: vf-place-in 600ms var(--ease); }
+  .place.is-new { animation: vf-place-in 600ms var(--ease); }
 }
 .place-fill--loading { min-height: 12rem; padding: var(--s-5); border: 1px dashed var(--line); border-radius: var(--r); color: var(--fg-muted); }
 .place-fill--loading.is-error { border-style: solid; border-color: rgb(from var(--error) r g b / 0.45); color: var(--fg); }
@@ -1310,7 +1304,6 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 /* The fuel card's body sits in a <div data-nosnippet> (steward 2026-10-12): the div takes no box, so its children stay flex items of the card. */
 .pcard > [data-nosnippet] { display: contents; }
 .pcard--attention { border: 2px solid var(--warn-rim); }
-.pcard--error { background: var(--error-bg); }
 .pcard__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
 /* a card's ↻ is a pointer target of its own: WCAG 2.5.8's 24 px, its glyph centred (it stands right above the card's fold summary) */
 .pcard__refresh { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; }
@@ -2020,7 +2013,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
 .topitems__row--closure .topitems__mark { background: var(--lamp-stop); }
 .topitems__row--jam .topitems__mark { background: var(--lamp-wait); }
 .topitems__when { color: var(--fg-muted); white-space: nowrap; }
-/* #1181 feature 2: today's timeline (design/src/timeline.ts) — twelve hours a row on a phone, 24 from 768 px; each
+/* #1181 feature 2: today's timeline (features/motorway/timeline.ts) — twelve hours a row on a phone, 24 from 768 px; each
    bar's height is its level, a gap is dashed and a later hour faint, so neither reads as quiet; an hour's panel shows on
    :target, no script. */
 .timeline { margin-block: var(--s-3); }

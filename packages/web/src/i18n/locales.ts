@@ -6,7 +6,7 @@
  * five languages of #235 are added here one by one, `reviewed: false` until
  * signed, and stay invisible until then (D6).
  */
-import { LIVE_LANGS, type Lang } from "../site/pages.js";
+import type { Lang } from "../site/pages.js";
 import type { FlagCode } from "./flags.js";
 
 export type Locale = {
@@ -75,15 +75,6 @@ export const LOCALES: readonly Locale[] = [
 /** The locales a visitor can reach: reviewed ones only. */
 export function reviewedLocales(list: readonly Locale[] = LOCALES): readonly Locale[] {
   return list.filter((l) => l.reviewed);
-}
-
-/** A reviewed locale must also be a live language of the page map, or no page exists for it. */
-export function assertRegistryMatchesPages(list: readonly Locale[] = LOCALES): void {
-  const reviewed = reviewedLocales(list).map((l) => l.code);
-  const live = [...LIVE_LANGS] as string[];
-  if (reviewed.join(",") !== live.join(",")) {
-    throw new Error(`locales.ts reviewed [${reviewed.join(",")}] != pages.ts LIVE_LANGS [${live.join(",")}]`);
-  }
 }
 
 export function labelOf(code: Lang): string {

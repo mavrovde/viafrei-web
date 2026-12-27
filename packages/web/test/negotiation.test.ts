@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { negotiate } from "../src/i18n/negotiate.js";
-import { LOCALES, assertRegistryMatchesPages, reviewedLocales } from "../src/i18n/locales.js";
+import { LOCALES, reviewedLocales } from "../src/i18n/locales.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
 
 // The #380 table — pasted into the PR as written here.
 const TABLE: readonly [string | undefined, "de" | "en" | "ru" | "bg" | "uk" | "ro" | "tr"][] = [
@@ -61,7 +62,6 @@ describe("Accept-Language negotiation at / (#380)", () => {
   });
 
   it("the registry's reviewed locales are exactly the page map's live languages", () => {
-    expect(() => assertRegistryMatchesPages()).not.toThrow();
-    expect(() => assertRegistryMatchesPages([LOCALES[0]!])).toThrow(/LIVE_LANGS/);
+    expect(reviewedLocales().map((l) => l.code)).toEqual([...LIVE_LANGS]);
   });
 });

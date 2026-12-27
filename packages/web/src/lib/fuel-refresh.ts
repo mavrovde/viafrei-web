@@ -39,7 +39,7 @@
  *     until the page's own script POSTs it (#981 C1);
  *   - the home's own automatic reload (`<meta http-equiv="refresh">`, every 20
  *     minutes) is a navigation too, so it goes to a MARKED address
- *     (`?r=auto`, `AUTO_RELOAD_URL`) and a marked render asks nothing — nor
+ *     (`?r=auto`, `HOME_REFRESH_URL`) and a marked render asks nothing — nor
  *     does the island on that page until the person touches the place bar (it
  *     sends `how: "held"`, the one `how` that never asks);
  *   - a fragment request asks only when the browser says it came from THIS
@@ -55,7 +55,6 @@
  * `#ort-tanken`).
  */
 import { CRAWLER } from "../location/server.js";
-import { HOME_REFRESH_URL } from "../site/pages.js";
 import { isAutomationAgent } from "../site/crawlers.js";
 import { claimsPriority } from "../overload/verified-class.js";
 import { logLine } from "./log.js";
@@ -76,8 +75,6 @@ export const HOWS = ["ip", "page", "manual", "browser", "saved", "auto", "fill"]
 export const HELD = "held" as const;
 /** The query parameter the home's automatic reload carries (`r=auto`): a marked render asks nothing. */
 const AUTO_RELOAD_PARAM = "r";
-/** The meta refresh's target: the same page, marked. Relative, so it keeps the path (`site/pages.ts`, pinned equal by a test). */
-export const AUTO_RELOAD_URL = HOME_REFRESH_URL;
 /** Whether a URL is the home's automatic reload. */
 export function isAutoReload(url: string | URL | undefined): boolean {
   if (url === undefined) return false;

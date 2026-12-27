@@ -4,7 +4,7 @@
  * (data steward 2026-10-23, conditions 1, 2, 3, 5, 8, 9).
  */
 import { describe, expect, it } from "vitest";
-import { MAP_LABEL_MAX, MAP_PLATFORMS, appMapLink, appMapUrl, esc, mapLinks, mapPlatformOf, mapPlatformOfUserAgent, mapPoint, osmMapUrl, type MapTarget } from "../src/index.js";
+import { MAP_LABEL_MAX, MAP_PLATFORMS, appMapLink, appMapUrl, mapPlatformOfUserAgent, mapPoint, osmMapUrl, type MapTarget } from "../src/index.js";
 
 const UA = {
   chromeWindows: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
@@ -34,9 +34,6 @@ describe("condition 9: the User-Agent is reduced to android | ios | other", () =
     for (const x of [undefined, null, "", 42 as unknown as string]) expect(mapPlatformOfUserAgent(x)).toBe("other");
   });
   it("the digest takes only the three values: anything else is other", () => {
-    expect(mapPlatformOf("android")).toBe("android");
-    expect(mapPlatformOf("ios")).toBe("ios");
-    for (const x of [undefined, "", "desktop", "ANDROID", ["android"], "ios ", UA.chromeAndroid]) expect(mapPlatformOf(x)).toBe("other");
     expect([...MAP_PLATFORMS]).toEqual(["other", "android", "ios"]);
   });
 });
@@ -97,8 +94,5 @@ describe("the URLs (#944, steward 2026-10-23)", () => {
       expect(a).not.toMatch(/target=|<img|<svg|style=|class=/);
     }
     expect(appMapLink(P, "other", { ...w, google: '<b>"x"</b>' })).toContain(">&lt;b&gt;&quot;x&quot;&lt;/b&gt;</a>");
-    expect(mapLinks(P, "android", { osmWords: esc("Karte"), words: w })).toBe(
-      '<a href="https://www.openstreetmap.org/?mlat=49.45679&amp;mlon=11.08111#map=15/49.45679/11.08111" rel="noopener noreferrer nofollow">Karte</a> · <a href="geo:49.45679,11.08111?q=49.45679,11.08111" rel="noopener noreferrer nofollow">In Karten-App öffnen</a>',
-    );
   });
 });

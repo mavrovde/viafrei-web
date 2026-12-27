@@ -3,17 +3,17 @@
  * when it stops — and the shell's rule for which status is "did not answer".
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { askAgain, didNotAnswer, RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
+import { askAgain, RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 
 const notAnswered = (_r: unknown, u: boolean): boolean => u;
 
 describe("askAgain (#1224)", () => {
-  it("hands `again` exactly didNotAnswer's verdict for no answer, a 200, a 404, a 500 and a 503", async () => {
-    for (const status of [null, 200, 404, 500, 503]) {
+  it("hands `again` whether nothing answered:  no response and a 5xx, and no other status", async () => {
+    for (const status of [null, 200, 204, 301, 404, 429, 500, 503]) {
       let seen: boolean | undefined;
       await askAgain(globalThis, () => Promise.resolve(status === null ? null : { status }), (_r, u) => ((seen = u), false), [], false);
-      expect(seen, String(status)).toBe(didNotAnswer(status));
+      expect(seen, String(status)).toBe(status === null || status >= 500);
     }
   });
 
@@ -86,12 +86,5 @@ describe("askAgain (#1224)", () => {
   it("ships minified as the `retry` inline script, one self-contained expression", () => {
     expect(INLINE_SCRIPTS.retry).toMatch(/^\(async function/);
     expect(INLINE_SCRIPTS.retry).not.toMatch(/\bimport\b|\brequire\(|__name\(/);
-  });
-});
-
-describe("didNotAnswer (#1224): which status is a digest that did not answer", () => {
-  it("no status and every 5xx did not answer; a 2xx, 3xx or 4xx is an answer", () => {
-    for (const s of [null, 500, 502, 503, 504]) expect(didNotAnswer(s), String(s)).toBe(true);
-    for (const s of [200, 204, 301, 400, 404, 429]) expect(didNotAnswer(s), String(s)).toBe(false);
   });
 });

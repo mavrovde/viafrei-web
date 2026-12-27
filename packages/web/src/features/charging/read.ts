@@ -9,7 +9,6 @@
  */
 import type { ApiCache } from "../../api/cache.js";
 import { API_MAX_TIMEOUT_MS, apiLangOf } from "../../api/client.js";
-import { keyNotFound } from "../../api/pending-operations.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { gemeindeOf } from "../../blocks/place-fuel.js";
 import { LOCATION_PATH, whereaboutsOf, whereaboutsReadOf } from "../../blocks/whereabouts.js";
@@ -67,10 +66,10 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   // the one read the page cannot stand without: a refusal (429) with nothing held is asked again (`essential`), so a
   // busy moment of the API's admission is a slower page, not a 503
   const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { apiLang, essential: true, ...t });
-  // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
+  // the API takes the slug, so its 404 is the 404 page
   if (answer.state === "not-found") {
     const said = answer.said === true ? { said: true as const } : {};
-    return answer.gone === true ? { kind: "gone", ...said } : keyNotFound("getChargingSite") === "missing" ? { kind: "missing", ...said } : { kind: "failed" };
+    return { kind: answer.gone === true ? "gone" : "missing", ...said };
   }
   const site = blockOf(answer);
   const s = site === null ? null : siteOf(site.data);

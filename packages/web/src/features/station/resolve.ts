@@ -9,7 +9,6 @@
  */
 import type { ApiCache } from "../../api/cache.js";
 import { apiLangFor } from "../../api/client.js";
-import { keyNotFound } from "../../api/pending-operations.js";
 import { chargingFilterOf } from "../../blocks/charging-filter-bar.js";
 import { LOCATION_PATH, whereaboutsReadOf } from "../../blocks/whereabouts.js";
 import { type BlockRead, readBlock } from "../../blocks/common.js";
@@ -57,7 +56,7 @@ type StationPageAnswer =
     };
 
 /** The API's answer that it holds no such station: the kind of page, and `gonePath`, this page's address, when the API said so itself (`said`). */
-export const noStation = (r: { readonly said?: true; readonly gone?: true }, path: `/${string}`) => ({ kind: r.gone === true ? ("gone" as const) : keyNotFound("getStationPage"), ...(r.said === true ? { gonePath: path } : {}) });
+export const noStation = (r: { readonly said?: true; readonly gone?: true }, path: `/${string}`) => ({ kind: r.gone === true ? ("gone" as const) : ("missing" as const), ...(r.said === true ? { gonePath: path } : {}) });
 
 /** The station page's parts that rest on its cards' reads, written after its head and H1 have left. */
 export type StationCards = Pick<Extract<StationPageAnswer, { kind: "page" }>, "html" | "facts" | "area" | "loading">;
@@ -99,8 +98,8 @@ export type StationApiPath = {
  *     the board filters of `listStationDepartures`; a page under a choice is a variant (noindex, the bare page
  *     its canonical), as the digest's is;
  *   - `getStationPage` by the slug (`getStationPage.stationId` takes it), the page's essential read (it starts before
- *     any card read, and a refusal with nothing held is asked again): the API's 404 is the 404 page
- *     (`keyNotFound`; the operation takes the slug since the contract at ecee25e5), its 410 the gone page (a station
+ *     any card read, and a refusal with nothing held is asked again): the API's 404 is the 404 page,
+ *     its 410 the gone page (a station
  *     closed for longer than the API waits; closed for a shorter time it is the 404 still); any other
  *     failure (or an answer that names no station) a 503 — never a page that claims what it could not read;
  *   - the register's slug of the answer is another one (a renamed station) → 301 to its page;
@@ -177,7 +176,7 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   if (a.kind === "respell") return { kind: "redirect", to: stationPath(lang, a.slug) };
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangFor("/v1/stations/{stationId}/page", lang), essential: true, ...t });
-  // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
+  // the API takes the slug, so its 404 is the 404 page
   if (r.state === "not-found") return noStation(r, stationPath(lang, a.slug));
   if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
   const e = r.envelope as { data?: unknown; meta?: unknown };

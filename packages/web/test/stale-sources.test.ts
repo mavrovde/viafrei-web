@@ -12,7 +12,7 @@ import { crossingsCard } from "../src/features/motorway/crossings.js";
 import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import { weatherCard as motorwayWeather } from "../src/features/motorway/weather.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import { placeAmpelReason } from "../src/blocks/place-cards.js";
+import { firstReason } from "../src/blocks/place-cards.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { firstHtml } from "../src/features/station/figures.js";
 import { sectionsOf } from "../src/features/station/sections.js";
@@ -142,7 +142,7 @@ describe("the place and station cards", () => {
     expect(all(place("de", { weather, roads: read("listRoadConditions", [live("autobahn")], green) }), "#place-ampel")[0]?.attrs["class"]).toContain("ampel--green");
     for (const roads of [read("listRoadConditions", [old("autobahn")], green), read("listRoadConditions", [{ ...old("autobahn"), stale: false }], green, true)]) {
       expect(all(place("de", { weather, roads }), "#place-ampel")[0]?.attrs["class"]).toContain("ampel--yellow");
-      expect(placeAmpelReason("de", roads, weather, NOW)).toBe(reason);
+      expect(firstReason("de", roads, weather, NOW)?.text).toBe(reason);
     }
   });
 });

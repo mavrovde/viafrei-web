@@ -12,7 +12,7 @@ import { renderMotorwayAround } from "../src/features/motorway/around-block.js";
 import { aroundMapSvg } from "../src/features/motorway/around-map.js";
 import { junctionHtml, junctionText } from "../src/features/motorway/around-words.js";
 import { aroundJunctionsOf, aroundOf, type Around, type AroundItem } from "../src/features/motorway/around.js";
-import { placeAmpelHtml, placeAmpelReason, placeFirstHtml } from "../src/blocks/place-cards.js";
+import { placeAmpelHtml, firstReason, placeFirstHtml } from "../src/blocks/place-cards.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { exampleOf } from "./api-mock.js";
 
@@ -85,7 +85,7 @@ describe("the place Ampel's reason in the first block: from the reads, escaped o
 
   it("the reason's words are the Ampel list's first reason, without markup", () => {
     const r = roads({ lamp: "red", situations: [], lampReasons: [{ reason: "road_closed", lamp: "red", count: 2 }] });
-    const text = placeAmpelReason("en", r, null, new Date("2026-12-01T18:45:00Z"));
+    const text = firstReason("en", r, null, new Date("2026-12-01T18:45:00Z"))?.text;
     expect(text).toBeDefined();
     const ampel = placeAmpelHtml("en", "Testort", r, null, now);
     const li = /<li class="ampel__reason[^"]*">([\s\S]*?)<\/li>/u.exec(ampel)?.[1] ?? "";

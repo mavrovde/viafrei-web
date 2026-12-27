@@ -19,7 +19,7 @@ import { t } from "../src/i18n/index.js";
 import { dayOf, shotCaption, type ShotFile } from "../src/lib/connect-blocks.js";
 import { SHOT_IDS, SHOT_META, type ShotId } from "../src/site/connect-clients.js";
 import { MCP_ENDPOINT } from "../src/site/endpoints.js";
-import { PENDING_CAPTURES, captureTargets } from "../src/site/connect-captures.js";
+import { PENDING_CAPTURES, captureTargets } from "./connect-captures.js";
 import { PHONE_CHECKED, PHONE_CLIENTS, PHONE_CLIENT_IDS, PHONE_GUIDE_DOMAINS, PHONE_RECHECK_DAYS, phoneAnchor, phoneBlockHtml as blockHtml, phoneClients } from "../src/site/connect-phone.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 

@@ -8,7 +8,7 @@
  *
  * The reads:
  *   - `getFuelStation` by the page's slug (`getFuelStation.fuelId` takes it since the release-A contract), with
- *     `FuelStationData.slug`. Its 404 is the 404 page (`keyNotFound`); another slug in the answer is the gone page (410), never a 301.
+ *     `FuelStationData.slug`. Its 404 is the 404 page; another slug in the answer is the gone page (410), never a 301.
  *   - `describeLocation` at the station's point: the town (its place page), the Land, the nearest junction, each
  *     credited to the family the answer names for it, as the charging page reads them.
  * The page itself shows no price: the prices are a person's request (`fuelStationApiRoute`), behind the same gate.
@@ -17,7 +17,6 @@ import { esc, landNameOf } from "@viafrei/design";
 import { mapSearchLink } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import { apiLangOf } from "../api/client.js";
-import { keyNotFound } from "../api/pending-operations.js";
 import { metaOf, type Attribution } from "../shared/answer-meta.js";
 import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personAsks, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
 import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
@@ -224,7 +223,7 @@ type FuelStationRead =
 async function readFuelStation(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number } = {}): Promise<FuelStationRead> {
   if (!isEnergySlug(slug)) return { kind: "missing" };
   const answer = await cache.get<unknown>(FUEL_STATION_API_PATH, { fuelId: slug }, { apiLang: apiLangOf(lang), first: true, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
-  if (answer.state === "not-found") return keyNotFound("getFuelStation") === "missing" ? { kind: "missing" } : { kind: "failed" };
+  if (answer.state === "not-found") return { kind: "missing" };
   const read = blockOf(answer);
   const station = read === null ? null : fuelStationOf(read.data);
   if (read === null || station === null) return { kind: "failed" };

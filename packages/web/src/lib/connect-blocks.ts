@@ -21,7 +21,7 @@
  */
 import { escQuoted } from "../shared/html.js";
 import { t } from "../i18n/index.js";
-import { SHOTS_TAKEN, SHOT_META, isVerified, type ConnectClient, type ShotId } from "../site/connect-clients.js";
+import { SHOT_META, isVerified, type ConnectClient, type ShotId } from "../site/connect-clients.js";
 import { htmlLangOf } from "../i18n/locales.js";
 import { dateTimeFormat } from "./intl-formats.js";
 import type { Lang } from "../site/pages.js";
@@ -48,11 +48,6 @@ const SHOT_ALT: Readonly<Record<ShotId, `connectPage.shot.${ShotId}`>> = {
 /** A calendar day (`YYYY-MM-DD`) in the page's own date format. */
 export function dayOf(lang: Lang, iso: string): string {
   return dateTimeFormat(htmlLangOf(lang), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" }).format(new Date(`${iso}T12:00:00Z`));
-}
-
-/** The day the claude.ai screenshots were taken, in the page's own date format. */
-export function shotDate(lang: Lang): string {
-  return dayOf(lang, SHOTS_TAKEN);
 }
 
 /** The figure's id, and the id of its full-size view (`<figure id>` and `<a id>` on the same page). */

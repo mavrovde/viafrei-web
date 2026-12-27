@@ -1,8 +1,7 @@
 /**
  * The station page from viafrei-api renders what today's page renders: its sections in its order, in every live
  * language (`fixtures/todays-station-outline.json`, the outline recorded from today's page's own renderers over its
- * Köln Hbf test page, never typed by hand: `bash packages/web/scripts/record-todays-station-outline.sh <checkout of the
- * main app>`, recorded from the main app at the commit its `_about` names). Each card ported for it is held to today's
+ * Köln Hbf test page, recorded from the main app at the commit its `_about` names). Each card ported for it is held to today's
  * contents, and each check is shown to turn red on a mutant of the page; a part that was not read says so, never "none".
  * FIXTURES: the RECORDED production answers at Köln (`api-snapshots/`), the proposal's SYNTHETIC register record of
  * Köln Hbf (header, facility flags, stepless access), and the SYNTHETIC rows each case names.

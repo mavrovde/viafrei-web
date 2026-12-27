@@ -206,7 +206,6 @@ export const SETTING_SPECS = {
   degradedRefreshMaxS: { env: "WEB_DEGRADED_REFRESH_MAX_S", def: 60, kind: "int", min: 6, max: 600, usedIn: "lib/degraded.ts `DEGRADED_REFRESH_MAX_S`", doc: "A degraded page's longest refresh." },
   homeRefreshS: { env: "WEB_HOME_REFRESH_S", def: 1200, kind: "int", min: 120, max: 12_000, usedIn: "lib/auto-reload.ts `HOME_REFRESH_S`", doc: "The home reloads after this long (owner 2026-10-03: 20 min)." },
   nationalCadenceS: { env: "WEB_NATIONAL_CADENCE_S", def: 60, kind: "int", min: 6, max: 600, usedIn: "home/national.ts `CADENCE_S`", doc: "The national figures' stated refresh cadence." },
-  tileShowByMs: { env: "WEB_TILE_SHOW_BY_MS", def: 1500, kind: "int", min: 150, max: 15_000, usedIn: "lib/fill.ts `TILE_SHOW_BY_MS`", doc: "A tile says its error once the visitor has looked at loading this long (rendered into the script)." },
   liveMapRefreshMs: { env: "WEB_LIVE_MAP_REFRESH_MS", def: 120_000, kind: "int", min: 12_000, max: 1_200_000, usedIn: "features/live-map/rules.ts `LIVE_MAP_REFRESH_MS`", doc: "The live map reloads its layer this often while visible (rendered into the script)." },
   seoCrawlDelayS: { env: "WEB_SEO_CRAWL_DELAY_S", def: 10, kind: "int", min: 1, max: 100, usedIn: "site/discovery.ts `SEO_CRAWL_DELAY_S`", doc: "robots.txt Crawl-delay for the SEO tools and paced crawlers." },
   logMessageMaxChars: { env: "WEB_LOG_MESSAGE_MAX_CHARS", def: 300, kind: "int", min: 30, max: 3000, usedIn: "lib/log-mask.ts `MESSAGE_MAX_CHARS`", doc: "A logged message is cut to this many characters." },

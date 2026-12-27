@@ -118,8 +118,6 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPa
 /** The place Ampel's first reason (the order its list shows them); none when it has none. */
 export const firstReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null, now: Date): AmpelReason | undefined =>
   [...roadsAmpel(lang, roads, now).reasons, ...weatherAmpel(lang, weather, now).reasons][0];
-/** The words of the place Ampel's first reason, without markup. */
-export const placeAmpelReason = (lang: Lang, roads: BlockRead | null, weather: BlockRead | null, now: Date): string | undefined => firstReason(lang, roads, weather, now)?.text;
 const AMPEL_KIND: Readonly<Record<Lamp, string>> = { red: "attention", amber: "info", green: "clear" };
 
 /**

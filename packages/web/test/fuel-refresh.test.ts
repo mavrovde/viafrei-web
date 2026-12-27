@@ -10,9 +10,10 @@ import { describe, expect, it } from "vitest";
 import { HOME_REFRESH_CONTENT, HOME_REFRESH_S } from "../src/lib/auto-reload.js";
 import { placeRoute } from "../src/lib/fragment-route.js";
 import { setLogSink } from "../src/lib/log.js";
-import { askRefresh, AUTO_RELOAD_URL, FUEL_FILL_HEAD_MAX_MS, FUEL_FILL_MARGIN_MS, FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_FILL_RETRY_MS, fillOf, fragmentAsks, HELD, HOWS, isAutoReload, personAsks, type PostLike } from "../src/lib/fuel-refresh.js";
+import { askRefresh, FUEL_FILL_HEAD_MAX_MS, FUEL_FILL_MARGIN_MS, FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_FILL_RETRY_MS, fillOf, fragmentAsks, HELD, HOWS, isAutoReload, personAsks, type PostLike } from "../src/lib/fuel-refresh.js";
 import { placeFirstRender } from "../src/lib/place-first.js";
 import { resolvePlacePage } from "../src/lib/place-page.js";
+import { HOME_REFRESH_URL } from "../src/site/pages.js";
 import { homePlace } from "../src/location/server.js";
 import { createApiCache, type ApiCache } from "../src/api/cache.js";
 import { API_BASE, RELEASE_A, createApiMock, type ApiMock } from "./api-mock.js";
@@ -123,8 +124,8 @@ describe("the trigger: a person on a known position, and nothing else", () => {
   });
 
   it("the meta refresh's reload asks nothing: it goes to a MARKED address, and a marked render is not a person's action", () => {
-    expect(HOME_REFRESH_CONTENT).toBe(`${String(HOME_REFRESH_S)};url=${AUTO_RELOAD_URL}`);
-    expect(isAutoReload(new URL(AUTO_RELOAD_URL, "http://shell/de").href)).toBe(true);
+    expect(HOME_REFRESH_CONTENT).toBe(`${String(HOME_REFRESH_S)};url=${HOME_REFRESH_URL}`);
+    expect(isAutoReload(new URL(HOME_REFRESH_URL, "http://shell/de").href)).toBe(true);
     expect(personAsks(req("GET", NAV, "http://shell/de?r=auto"), "document")).toBe(false);
     expect(personAsks(req("GET", NAV, "http://shell/de?x=1&r=auto"), "document")).toBe(false);
     // only that mark
