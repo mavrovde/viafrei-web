@@ -8,25 +8,26 @@
 import { esc } from "@viafrei/design";
 import COPY from "./copy/parking-amenities.json" with { type: "json" };
 import type { Lang } from "../site/pages.js";
-import { isObj } from "../shared/json.js";
+import { arr, isObj } from "../shared/json.js";
 
-type Words = { readonly head: string; readonly none: string; readonly yes: Readonly<Record<string, string>>; readonly no: Readonly<Record<string, string>>; readonly chips: { readonly legend: string; readonly hint: string } };
+/** An amenity of the vocabulary; every language has its words (`COPY.langs`). */
+type Amenity = keyof typeof COPY.langs.de.yes;
+type Words = { readonly head: string; readonly none: string; readonly yes: Readonly<Record<Amenity, string>>; readonly no: Readonly<Record<Amenity, string>>; readonly chips: { readonly legend: string; readonly hint: string } };
 const WORDS = COPY.langs as Readonly<Record<Lang, Words>>;
-const ORDER: readonly string[] = COPY.order;
+const ORDER = COPY.order as readonly Amenity[];
 /** At most this many chips: what a person filters by, never the vocabulary (today's `AMENITY_CHIPS_MAX`). */
 const AMENITY_CHIPS_MAX = 5;
 
-const listOf = (v: unknown): readonly string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 /** The amenities a site's publisher states present, in vocabulary order. */
-const presentOf = (a: unknown): readonly string[] => (isObj(a) ? ORDER.filter((x) => listOf(a["present"]).includes(x)) : []);
+const presentOf = (a: unknown): readonly Amenity[] => (isObj(a) ? ORDER.filter((x) => arr(a["present"]).includes(x)) : []);
 
 /** One site's amenity line (see the file's head). */
 export function amenitiesHtml(lang: Lang, a: unknown): string {
   const w = WORDS[lang];
   const present = presentOf(a);
-  const absent = isObj(a) ? ORDER.filter((x) => listOf(a["absent"]).includes(x) && !present.includes(x)) : [];
+  const absent = isObj(a) ? ORDER.filter((x) => arr(a["absent"]).includes(x) && !present.includes(x)) : [];
   if (present.length + absent.length === 0) return `<span class="pcard__sub pcard__amen">${esc(w.none)}</span>`;
-  const words = [...present.map((x) => w.yes[x] ?? x), ...absent.map((x) => w.no[x] ?? x)].map((x) => esc(x)).join(esc(COPY.separator));
+  const words = [...present.map((x) => w.yes[x]), ...absent.map((x) => w.no[x])].map((x) => esc(x)).join(esc(COPY.separator));
   const [before = "", after = ""] = w.head.split("{list}");
   const classes = present.map((x) => ` am-${x.replaceAll("_", "-")}`).join("");
   return `<span class="pcard__sub pcard__amen${classes}">${esc(before)}${words}${esc(after)}</span>`;
@@ -38,6 +39,6 @@ export function amenityChipsHtml(lang: Lang, sites: readonly unknown[]): string 
   const offered = ORDER.filter((x) => stated.has(x)).slice(0, AMENITY_CHIPS_MAX);
   if (offered.length === 0) return "";
   const w = WORDS[lang];
-  const chips = offered.map((x) => `<label class="chip"><input type="checkbox" value="${esc(x)}"> ${esc(w.yes[x] ?? x)}</label>`).join("");
+  const chips = offered.map((x) => `<label class="chip"><input type="checkbox" value="${esc(x)}"> ${esc(w.yes[x])}</label>`).join("");
   return `<fieldset class="chips amchips"><legend>${esc(w.chips.legend)}</legend>${chips}<p>${esc(w.chips.hint)}</p></fieldset>`;
 }

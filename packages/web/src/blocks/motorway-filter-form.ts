@@ -15,6 +15,7 @@ import type { BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
 import { fillHtml, nameHtml } from "../shared/html.js";
+import { objs, textOnLine } from "../shared/json.js";
 
 /** The around block's words (the radius's shown line). */
 const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, (typeof AROUND_COPY.langs)["de"]>>;
@@ -22,11 +23,9 @@ const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, (typeof AROUND_C
 type Typed = "AS" | "AK" | "AD";
 type FormJunction = ChoiceJunction & { readonly type: Typed | null };
 
-
-
 /** The junction's sign (AS/AK/AD), from its name's prefix or else its kind; null when neither says. */
-function typeOf(name: string | undefined, kind: string | undefined): Typed | null {
-  const m = /^(AS|AK|AD)\s/u.exec(name ?? "");
+function typeOf(name: unknown, kind: unknown): Typed | null {
+  const m = /^(AS|AK|AD)\s/u.exec(textOnLine(name));
   if (m !== null) return m[1] as Typed;
   return kind === "junction" ? "AS" : kind === "interchange" ? "AK" : kind === "triangle" ? "AD" : null;
 }
@@ -36,23 +35,21 @@ export function formJunctionsOf(list: BlockRead | null, road: string): readonly 
   if (list === null) return null;
   const js = choiceJunctionsOf(list.data, road);
   if (js === null) return null;
-  const row = (Array.isArray(list.data) ? (list.data as readonly unknown[]) : []).find((x) => typeof x === "object" && x !== null && (x as Record<string, unknown>)["road"] === road) as Record<string, unknown> | undefined;
-  const raw = new Map((Array.isArray(row?.["exits"]) ? (row["exits"] as readonly Record<string, unknown>[]) : []).map((x) => [x["id"], x]));
+  const row = objs(list.data).find((x) => x["road"] === road);
+  const raw = new Map(objs(row?.["exits"]).map((x) => [x["id"], x]));
   return js.map((j) => {
     const r = raw.get(j.id);
-    return { ...j, type: typeOf(typeof r?.["name"] === "string" ? r["name"] : undefined, typeof r?.["kind"] === "string" ? r["kind"] : undefined) };
+    return { ...j, type: typeOf(r?.["name"], r?.["kind"]) };
   });
 }
 
 /** Each junction's option label: its number and name, the sign added where two junctions would read alike (the digest's `junctionLabels`). */
 export function junctionLabels(lang: Lang, js: readonly FormJunction[]): string[] {
   const plain = js.map((j) => (j.number === null ? j.name : `${j.number} ${j.name}`));
-  const seen = new Map<string, number>();
-  for (const l of plain) seen.set(l, (seen.get(l) ?? 0) + 1);
   const typed = BLOCKS_COPY[lang].mw.filter.typed;
   return js.map((j, i) => {
     const l = plain[i] ?? "";
-    if ((seen.get(l) ?? 0) < 2 || j.type === null) return l;
+    if (plain.indexOf(l) === plain.lastIndexOf(l) || j.type === null) return l;
     const named = fill(typed[j.type], { n: j.name });
     return j.number === null ? named : `${j.number} ${named}`;
   });
@@ -112,13 +109,13 @@ export function motorwayFilterHtml(lang: Lang, road: string, js: readonly FormJu
     return a === null || b === null ? null : { lo: Math.min(a, b), hi: Math.max(a, b) };
   };
   const within = radius === null ? null : spanOf(radius.within);
-  const own = radius === null ? (chosen?.stretch ?? null) : spanOf(radius.chosen);
+  const own = radius === null ? chosen?.stretch : spanOf(radius.chosen);
   const lo = own?.lo ?? null;
   const hi = own?.hi ?? null;
   const dir = chosen?.dir ?? null;
   const labels = junctionLabels(lang, js);
   // the junctions' names are names (`translate="no"` once on the select); the blank option is the page's own words
-  const span = within ?? { lo: 0, hi: js.length - 1 };
+  const span = within ?? { lo: 0, hi: js.length };
   const blankOf = (blank: string, end: "a" | "b"): string => (within === null ? blank : fill(end === "a" ? c.radiusStart : c.radiusEnd, { [end]: labels[end === "a" ? within.lo : within.hi] ?? "" }));
   const opts = (sel: number | null, blank: string, end: "a" | "b"): string =>
     `<option value="" translate="yes">${esc(blankOf(blank, end))}</option>` +
@@ -129,16 +126,15 @@ export function motorwayFilterHtml(lang: Lang, road: string, js: readonly FormJu
   const boxes = MOTORWAY_LAYERS.map((l) => `<label class="chip"><input type="checkbox" name="layer" value="${l}"${layers === null || layers.has(l) ? " checked" : ""}> ${esc(c.layer[l])}</label>`).join("");
   const kept = radius === null ? (chosen?.path ?? "") : radius.keptPath;
   const stretch = chosen?.stretch ?? null;
-  const a = stretch === null ? undefined : js[stretch.lo];
-  const b = stretch === null ? undefined : js[stretch.hi];
+  const stretchHtml = (s: { readonly lo: number; readonly hi: number }): string => {
+    const a = signedHtml(lang, js[s.lo]!);
+    const b = signedHtml(lang, js[s.hi]!);
+    if (radius === null) return fillHtml(c.shown, { a, b });
+    const r = String(radius.km);
+    return s.lo === s.hi ? fillHtml(AROUND_WORDS[lang].around.shownRadiusOne, { r, a }) : fillHtml(AROUND_WORDS[lang].around.shownRadius, { r, a, b });
+  };
   const shownParts = [
-    a === undefined || b === undefined
-      ? null
-      : radius === null
-        ? fillHtml(c.shown, { a: signedHtml(lang, a), b: signedHtml(lang, b) })
-        : a === b
-          ? fillHtml(AROUND_WORDS[lang].around.shownRadiusOne, { r: String(radius.km), a: signedHtml(lang, a) })
-          : fillHtml(AROUND_WORDS[lang].around.shownRadius, { r: String(radius.km), a: signedHtml(lang, a), b: signedHtml(lang, b) }),
+    stretch === null ? null : stretchHtml(stretch),
     dir === null ? null : fillHtml(c.shownDir, { name: nameHtml((dir === "pos" ? last : first).name) }),
   ].filter((x): x is string => x !== null);
   const shown = !variant ? "" : `<p class="motorway__shown">${shownParts.join(" · ")}${dir === null ? "" : ` <span class="motorway__note">${esc(c.noDirection)}</span>`}</p>`;

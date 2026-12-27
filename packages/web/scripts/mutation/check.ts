@@ -1,15 +1,18 @@
 /** The mutation check of one call (`main.ts` names its options): which modules, which tests, what is said and how it ends. */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { shardArg } from "../shard-arg.js";
 import { toolPath } from "../tool-path.js";
-import { asWhole } from "./equivalent.js";
+import { asWhole, listedIn } from "./equivalent.js";
+import type { Judged } from "./job.js";
 import { Judges, type Ask } from "./judges.js";
-import { mutantsOf, type Mutant } from "./mutants.js";
-import { inScope, isAsked, NOT_HELD, ownTests, readsSourceText, shareOf } from "./scope.js";
+import { changesIn, settled, type Change, type LeftOut, type Mutant } from "./mutants.js";
+import { nearTests } from "./nearness.js";
+import { refusedBy } from "./refused.js";
+import { inScope, isAsked, NOT_HELD, readsSourceText, shareOf } from "./scope.js";
 import { RedTests, verdictsOf, type Verdict } from "./verdicts.js";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url)).replace(/\/$/, "");
@@ -26,7 +29,7 @@ export function workersFrom(given: string | undefined, processors: number): numb
 /** The modules this call judges, in the order of their names. */
 export function filesFor(argv: readonly string[], tracked: readonly string[], changedSince: (commit: string) => readonly string[]): string[] {
   const named = argv.filter((a) => !a.startsWith("--"));
-  const unknown = argv.filter((a) => a.startsWith("--") && !/^--(?:since|shard|tests)=./.test(a));
+  const unknown = argv.filter((a) => a.startsWith("--") && !/^--(?:(?:since|shard|tests)=.|quick$)/.test(a));
   if (unknown.length > 0) throw new Error(`mutation: unknown ${unknown.join(" ")}`);
   if (named.length > 0) {
     return named.map((n) => {
@@ -53,7 +56,10 @@ export type World = {
   readonly tracked: () => readonly string[];
   readonly changedSince: (commit: string) => readonly string[];
   readonly read: (file: string) => string;
-  readonly judges: (atOnce: number, files: readonly { readonly file: string; readonly first: number }[]) => { readonly tests: () => Promise<readonly string[]>; readonly ask: Ask; readonly close: () => void };
+  readonly has: (file: string) => boolean;
+  /** The changes the type checker refuses, of those it is asked about. */
+  readonly refused: (modules: readonly { readonly text: string; readonly changes: readonly Change[] }[]) => ReadonlySet<Change>;
+  readonly judges: (atOnce: number, files: readonly Judged[]) => { readonly tests: () => Promise<readonly string[]>; readonly ask: Ask; readonly close: () => void };
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly processors: number;
   readonly say: (line: string) => void;
@@ -63,6 +69,8 @@ export const repository = (say: (line: string) => void): World => ({
   tracked: () => git("ls-files", "--cached", "--others", "--exclude-standard", "packages/web/src/*.ts"),
   changedSince: (commit) => git("diff", "--name-only", "--diff-filter=d", `${commit}...HEAD`, "--", "packages/web/src"),
   read: (file) => readFileSync(join(ROOT, file), "utf8"),
+  has: (file) => existsSync(join(ROOT, file)),
+  refused: (modules) => refusedBy(ROOT, modules),
   judges: (atOnce, files) => new Judges(atOnce, ROOT, files),
   env: process.env,
   processors: availableParallelism(),
@@ -80,24 +88,37 @@ function livedLine(m: Mutant, v: Verdict, onGitHub: boolean): string {
   return `${mark}${m.file}:${line}  ${short(m.was)}  →  ${short(m.now)}  (${by}${left})`;
 }
 
-type Module = { readonly file: string; readonly text: string; readonly mutants: readonly Mutant[] };
+type Module = { readonly file: string; readonly text: string; readonly mutants: readonly Mutant[]; readonly leftOut: readonly LeftOut[] };
 
 /** Each module with the number of its first mutant, counted through all of them. */
-function numbered(modules: readonly Module[]): { readonly file: string; readonly first: number }[] {
+function numbered(modules: readonly Module[]): Judged[] {
   let next = 0;
   return modules.map((m) => {
     const first = next;
     next += m.mutants.length;
-    return { file: m.file, first };
+    return { file: m.file, first, mutants: m.mutants };
   });
+}
+
+/** How many mutants were left out, by the reason: said on every run, for what is left out must stay seen. */
+function leftOutLine(modules: readonly Module[]): string {
+  const by = new Map<string, number>();
+  for (const m of modules) for (const { why } of m.leftOut) by.set(why, (by.get(why) ?? 0) + 1);
+  const words = [...by].map(([why, n]) => `${String(n)} x ${why}`).join("; ");
+  return `  left out (written.ts): ${words === "" ? "none" : words}`;
 }
 
 /** Runs the check and answers its exit code. */
 async function check(argv: readonly string[], w: World): Promise<0 | 1 | 2> {
   const started = Date.now();
-  const made = filesFor(argv, w.tracked(), w.changedSince).map((file): Module => {
+  const planned = filesFor(argv, w.tracked(), w.changedSince).map((file) => {
     const text = w.read(file);
-    return { file, text, mutants: mutantsOf(file, text) };
+    return { file, text, changes: changesIn(file, text) };
+  });
+  const refused = w.refused(planned);
+  const made = planned.map(({ file, text, changes }): Module => {
+    const { judged, leftOut } = settled(changes, (c) => refused.has(c), listedIn(file, text));
+    return { file, text, mutants: judged, leftOut };
   });
   const mine = shareOf(made, shardArg(argv), (m) => m.mutants.length);
   if (mine.length === 0) {
@@ -107,18 +128,20 @@ async function check(argv: readonly string[], w: World): Promise<0 | 1 | 2> {
   const all = mine.flatMap((m) => m.mutants);
   const { equivalent, stale } = asWhole(mine);
   w.say(`mutation: ${String(all.length)} mutants of ${String(mine.length)} modules, ${String(equivalent.size)} of them equal to the source`);
+  w.say(leftOutLine(mine));
   if (argv.every((a) => a.startsWith("--"))) w.say(`  not held yet: ${NOT_HELD}`);
   const atOnce = workersFrom(w.env["MUTATION_WORKERS"], w.processors);
   const words = testWords(argv);
   const judges = w.judges(atOnce, numbered(mine));
   try {
     const tests = (await judges.tests()).filter((t) => isAsked(t) && (words === null || words.some((x) => t.includes(x))));
-    const own = ownTests(mine.map((m) => m.file), tests.map((file) => ({ file, text: w.read(file) })));
+    const near = nearTests(mine.map((m) => m.file), tests, (file) => (/\.(?:ts|astro|svelte)$/.test(file) && w.has(file) ? w.read(file) : null));
     const moduleOf = mine.flatMap((m, i) => m.mutants.map(() => i));
     const tell = (line: string): void => w.say(`  ${line} (${String(Math.round((Date.now() - started) / 1000))} s)`);
-    const verdicts = await verdictsOf({ count: all.length, leave: equivalent, tests, isOwn: (file, m) => own[moduleOf[m] ?? -1]?.has(file) === true, loads: true, ask: judges.ask, atOnce, redAllowed: readsSourceText, tell });
+    // named as soon as it is sure: a part that is stopped at its limit has named what it found
+    const lives = (v: Verdict): void => w.say(livedLine(all[v.mutant] as Mutant, v, w.env["GITHUB_ACTIONS"] === "true"));
+    const verdicts = await verdictsOf({ count: all.length, leave: equivalent, tests, nearness: (file, m) => near[moduleOf[m] ?? -1]?.get(file) ?? 2, lives, loads: !argv.includes("--quick"), ask: judges.ask, atOnce, redAllowed: readsSourceText, tell });
     const lived = verdicts.filter((v) => !v.killed);
-    for (const v of lived) w.say(livedLine(all[v.mutant] as Mutant, v, w.env["GITHUB_ACTIONS"] === "true"));
     for (const s of stale) w.say(`✗ equivalent.json: ${s.file} has ${String(s.found)} mutants "${s.was}" → "${s.now}" on a line "${s.line}", the entry says ${String(s.times ?? 1)}`);
     w.say(`mutation: ${String(verdicts.length - lived.length)} killed, ${String(lived.length)} lived`);
     return lived.length + stale.length > 0 ? 1 : 0;

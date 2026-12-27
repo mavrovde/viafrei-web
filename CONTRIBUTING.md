@@ -81,6 +81,10 @@ runs them on a branch.
     judges the changed ones on a pull request and all of them every night. A pull request that changes the check itself
     (its rules, `equivalent.json`) has all of them judged too. One that changes only tests has none: a test that no
     longer notices a mutant is found the night after the merge.
+  - Left out, and counted on every run, is what decides nothing: how a decided thing is written (a class, a comma), what
+    the type checker would refuse, and what another mutant tells already. `written.ts` and `refused.ts` hold the rule.
+  - `npm run mutation -- src/shared/credit-lines.ts --quick` is a first look at a part that is not held yet. It leaves out
+    the slowest tests and the loadings, so a whole run kills some of those it names.
   - A mutant that lives is named with its file, line and change. It wants a test of the behaviour. Where no test could
     tell it from the source, it goes into `equivalent.json` with the reason, and with `times` when the same line stands
     in the file more than once.

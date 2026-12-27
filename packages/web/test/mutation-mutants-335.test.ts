@@ -7,8 +7,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { asWhole, type Equivalent } from "../scripts/mutation/equivalent.js";
 import entries from "../scripts/mutation/equivalent.json" with { type: "json" };
 import { filesFor, testWords, workersFrom } from "../scripts/mutation/check.js";
-import { mutantsOf, switched, SWITCH } from "../scripts/mutation/mutants.js";
-import { inScope, isAsked, ownTests, readsSourceText, shareOf } from "../scripts/mutation/scope.js";
+import { switched, SWITCH } from "../scripts/mutation/mutants.js";
+import { nearTests } from "../scripts/mutation/nearness.js";
+import { inScope, isAsked, readsSourceText, shareOf } from "../scripts/mutation/scope.js";
+import { mutantsOf } from "./fixtures/mutants-of.js";
 
 const changes = (text: string): string[] => mutantsOf("a.ts", text).map((m) => `${m.was} => ${m.now}`);
 const g = globalThis as Record<string, unknown>;
@@ -16,7 +18,7 @@ afterEach(() => void delete g[SWITCH]);
 
 describe("which bugs are planted", () => {
   it("a branch always and never taken, its boundary moved, each of two reasons alone", () => {
-    expect(changes("if (a < 3 && b) f();")).toEqual(["a < 3 && b => true", "a < 3 && b => false", "a < 3 && b => a < 3", "a < 3 && b => b", "a < 3 => a <= 3", "f() => void 0"]);
+    expect(changes("if (a < 3 && b) f();")).toEqual(["a < 3 && b => false", "a < 3 && b => a < 3", "a < 3 && b => b", "a < 3 => a <= 3", "f() => void 0"]);
   });
 
   it("a comparison is turned round where its value goes on, not where it only picks the branch", () => {
@@ -134,9 +136,18 @@ describe("which modules a call judges", () => {
     expect(() => filesFor(["--tests="], tracked, () => [])).toThrow("unknown --tests=");
   });
 
-  it("a module's own tests are the files that import it", () => {
-    const tests = [{ file: "a.test.ts", text: 'import { x } from "../src/api/trim.js";' }, { file: "b.test.ts", text: 'import { y } from "../src/api/trimmed.js";' }];
-    expect(ownTests(["packages/web/src/api/trim.ts", "packages/web/src/site/brand.ts"], tests)).toEqual([new Set(["a.test.ts"]), new Set()]);
+  it("the tests nearest to a module are those with the fewest imports between them, though none names it", () => {
+    const texts: Readonly<Record<string, string>> = {
+      "src/part.ts": "",
+      "src/whole.ts": 'import { part } from "./part.js";',
+      "src/page.ts": 'import { whole } from "./whole.js";',
+      "src/site.ts": 'import { page } from "./page.js";',
+      "test/whole.test.ts": 'import { whole } from "../src/whole.js";',
+      "test/page.test.ts": 'import { page } from "../src/page.js";',
+      "test/site.test.ts": 'import { site } from "../src/site.js";',
+    };
+    const tests = Object.keys(texts).filter((f) => f.startsWith("test/"));
+    expect(nearTests(["src/part.ts", "src/site.ts", "src/alone.ts"], tests, (f) => texts[f] ?? null)).toEqual([new Map([["test/whole.test.ts", 0], ["test/page.test.ts", 1]]), new Map([["test/site.test.ts", 0]]), new Map()]);
   });
 
   it("the shards hold every module once and share the work", () => {

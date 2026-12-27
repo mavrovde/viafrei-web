@@ -1,6 +1,6 @@
 /** What an answer says OpenStreetMap maps near a site: the kinds that may be named, each place found, and the credit it owes. */
 import { creditsFor, offerHtml, OSM_FAMILIES } from "../shared/answer-credits.js";
-import { arr, isObj, nonBlank, num } from "../shared/json.js";
+import { arr, isObj, num, str } from "../shared/json.js";
 import type { Lang } from "../site/pages.js";
 import type { BlockRead } from "./common.js";
 import type { BLOCKS_COPY } from "./copy.js";
@@ -18,12 +18,12 @@ type Near = { readonly kind: AmenityKey; readonly name: string; readonly metres:
 export function nearOf(v: unknown): readonly Near[] {
   return arr(v).flatMap((x) => {
     if (!isObj(x)) return [];
-    const kind = nonBlank(x["kind"]);
-    const name = nonBlank(x["name"]);
+    const kind = NEARBY_OSM.find((k) => k === x["kind"]);
+    const name = str(x["name"]);
     const metres = num(x["distanceM"]);
-    if (kind === null || !NEARBY_OSM.includes(kind as AmenityKey) || name === null || name.trim() === "" || metres === null) return [];
+    if (kind === undefined || name === null || metres === null) return [];
     const at = pointOf(x["location"]);
-    return [{ kind: kind as AmenityKey, name: name.trim(), metres, lat: at?.lat ?? null, lon: at?.lon ?? null }];
+    return [{ kind, name, metres, lat: at?.lat ?? null, lon: at?.lon ?? null }];
   });
 }
 

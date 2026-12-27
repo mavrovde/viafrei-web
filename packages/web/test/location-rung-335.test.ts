@@ -155,4 +155,8 @@ describe("the home when its place does not come", () => {
     expect(r).toMatchObject({ source: "ip", place: null, usedGeoIp: true, deferred: { at: "pt:50.94,6.96" } });
     expect(r.deferred?.html).toContain("&quot;how&quot;:&quot;ip&quot;");
   });
+
+  it("a server without a GeoIP file guesses no place, and the home stands", async () => {
+    expect(await homePlace(headers, "de", { api: silent(), timeoutMs: 300, deadlineMs: 1, geoipFile: undefined })).toEqual({ source: "none", place: null, usedGeoIp: false });
+  });
 });

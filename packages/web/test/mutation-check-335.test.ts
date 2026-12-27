@@ -6,6 +6,7 @@ import { exitCodeOf, repository, type World } from "../scripts/mutation/check.js
 import type { Fact } from "../scripts/mutation/job.js";
 import { loadedAs, textsOf } from "../scripts/mutation/loaded.js";
 import { SWITCH } from "../scripts/mutation/mutants.js";
+import { mutantsOf } from "./fixtures/mutants-of.js";
 import { toolPath } from "../scripts/tool-path.js";
 
 // no module of the site: the real list of equal mutants has nothing to say of it
@@ -21,6 +22,8 @@ function world(kills: readonly number[], o: Partial<World> & { readonly red?: tr
   const w: World = {
     tracked: () => Object.keys(texts),
     changedSince: () => [],
+    has: () => true,
+    refused: () => new Set(),
     read: (file) => texts[file] ?? 'import { isLong } from "../src/api/long.js";',
     judges: (atOnce, files) => {
       did.push(`${String(atOnce)} over ${files.map((f) => `${f.file} from ${String(f.first)}`).join(", ")}`);
@@ -48,7 +51,7 @@ describe("one call", () => {
     const t = world([0, 1, 2]);
     expect(await exitCodeOf(["--tests=/long"], t.w)).toBe(0);
     expect(t.did.filter((d) => !d.startsWith("try"))).toEqual([`2 over ${TRIM} from 0, packages/web/src/api/none.ts from 3`, `reach ${OWN}`, "closed"]);
-    expect(t.said[1]).toContain("not held yet: ");
+    expect([t.said[1], t.said[2]]).toEqual([expect.stringContaining("left out"), expect.stringContaining("not held yet: ")]);
     expect(t.said.at(-1)).toBe("mutation: 3 killed, 0 lived");
   });
 
@@ -84,8 +87,9 @@ describe("one call", () => {
 describe("what a judge loads", () => {
   const RETRIES = "packages/web/src/location/island/run.ts";
   const root = ROOT.pathname.replace(/\/$/, "");
-  const texts = textsOf(root, [{ file: RETRIES, first: 40 }], (path) => readFileSync(path, "utf8"));
   const path = `${root}/${RETRIES}`;
+  const read = (file: string): string => readFileSync(file, "utf8");
+  const texts = textsOf(root, [{ file: RETRIES, first: 40, mutants: mutantsOf(RETRIES, read(path)) }], read);
 
   it("a judged module with its mutants, but its own text where it is read as text, and any other module as it is", () => {
     expect(loadedAs(path, "", texts)).toContain(`globalThis.${SWITCH}?.(40)`);

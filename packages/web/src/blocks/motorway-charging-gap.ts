@@ -12,7 +12,7 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { junctionNameHtml, wholeJunction } from "./junction-name.js";
 import type { RoadJunction } from "./motorway-first.js";
 import { distanceText } from "./place-fuel.js";
-import { isObj } from "../shared/json.js";
+import { isObj, num } from "../shared/json.js";
 
 /** A fast charger: at least this power, kW (0.11.7's `FAST_KW`); under `SLOW_KW` the lowest class. */
 const FAST_KW = 150;
@@ -21,7 +21,10 @@ const SLOW_KW = 50;
 export const CHARGING_SITES_MAX = 250;
 
 type Obj = Readonly<Record<string, unknown>>;
-const kwOf = (x: Obj): number | null => (typeof x["maxPowerKw"] === "number" && Number.isFinite(x["maxPowerKw"]) && x["maxPowerKw"] > 0 ? x["maxPowerKw"] : null);
+const kwOf = (x: Obj): number | null => {
+  const kw = num(x["maxPowerKw"]);
+  return kw !== null && kw > 0 ? kw : null;
+};
 
 /** The place in the road's order of the junction a site stands at; null when the list does not hold it. */
 function orderOf(js: readonly RoadJunction[], j: Obj): number | null {
@@ -40,14 +43,18 @@ type LongestGap = { readonly from: RoadJunction; readonly to: RoadJunction; read
  * at a junction, a full answer, a junction the list does not hold, no kilometre.
  */
 export function longestGapOf(js: readonly RoadJunction[], sites: readonly Obj[]): LongestGap | "none" | null {
-  if (js.length < 2 || sites.length === 0 || sites.length >= CHARGING_SITES_MAX) return null;
-  const known = sites.map((x) => ({ x, kw: kwOf(x) })).filter((s) => s.kw !== null);
+  if (js.length < 2 || sites.length >= CHARGING_SITES_MAX) return null;
+  const known = sites.flatMap((x) => {
+    const kw = kwOf(x);
+    return kw === null ? [] : [{ x, kw }];
+  });
   if (known.length === 0) return null;
-  const fast = known.filter(({ kw }) => kw !== null && kw >= FAST_KW).map(({ x }) => x);
+  const fast = known.filter(({ kw }) => kw >= FAST_KW).map(({ x }) => x);
   if (fast.length === 0) return "none";
   const at = fast.flatMap((x) => (isObj(x["junction"]) ? [orderOf(js, x["junction"])] : []));
-  if (at.length === 0 || at.includes(null)) return null;
-  const stops = [...new Set([0, ...at.filter((k) => k !== null), js.length - 1])].sort((a, b) => a - b).map((k) => js[k]!);
+  const held = at.filter((k) => k !== null);
+  if (held.length === 0 || held.length < at.length) return null;
+  const stops = [...new Set([0, ...held, js.length - 1])].sort((a, b) => a - b).map((k) => js[k]!);
   let longest: LongestGap | null = null;
   for (const [i, to] of stops.entries()) {
     const from = stops[i - 1];

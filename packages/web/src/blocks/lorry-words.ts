@@ -3,22 +3,22 @@ import { esc } from "@viafrei/design";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
-import { nonBlank, num } from "../shared/json.js";
+import { nonBlank, num, str } from "../shared/json.js";
 import { type Lang, pathFor } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 
 type LorryKindWord = keyof (typeof BLOCKS_COPY)["de"]["mw"]["lorry"]["kind"];
 
 /** The networks' own kind names, put to the words today's page has for them; a kind it has no word for is "other". */
-const LORRY_KIND_ALIAS: Readonly<Record<string, LorryKindWord>> = {
-  height: "max_height",
-  weight: "max_weight",
-  width: "max_width",
-  length: "max_length",
-  axle_load: "max_axle_load",
-  ban: "hgv_ban",
-  hazmat: "hazmat_ban",
-};
+const LORRY_KIND_ALIAS: ReadonlyMap<string, LorryKindWord> = new Map([
+  ["height", "max_height"],
+  ["weight", "max_weight"],
+  ["width", "max_width"],
+  ["length", "max_length"],
+  ["axle_load", "max_axle_load"],
+  ["ban", "hgv_ban"],
+  ["hazmat", "hazmat_ban"],
+]);
 
 /** The kinds with a measured limit: one published without a figure is "value not stated", never zero. */
 const MEASURED: ReadonlySet<LorryKindWord> = new Set(["max_weight", "max_axle_load", "max_width", "max_height", "max_length", "hgv_ban"]);
@@ -26,17 +26,17 @@ const MEASURED: ReadonlySet<LorryKindWord> = new Set(["max_weight", "max_axle_lo
 export function lorryKindOf(kind: string): LorryKindWord {
   const words = BLOCKS_COPY.de.mw.lorry.kind;
   if (Object.hasOwn(words, kind)) return kind as LorryKindWord;
-  return LORRY_KIND_ALIAS[kind] ?? "other";
+  return LORRY_KIND_ALIAS.get(kind) ?? "other";
 }
 
 /** A restriction's kind and value as today's card prints it ("Durchfahrtshöhe 3,8 m"), with its additional signs. */
 export function lorryWhatHtml(lang: Lang, x: Record<string, unknown>): string {
   const l = BLOCKS_COPY[lang].mw.lorry;
-  const kind = lorryKindOf(nonBlank(x["kind"]) ?? "other");
+  const kind = lorryKindOf(nonBlank(x["kind"]) ?? "");
   const word = l.kind[kind];
   const value = num(x["value"]);
   const unit = nonBlank(x["unit"]);
-  const sign = nonBlank(x["sign"]);
+  const sign = str(x["sign"]);
   let what: string;
   if (kind === "other") what = esc(sign === null ? word : `${word} ${sign}`);
   else if (value === null || unit === null) {
@@ -44,7 +44,7 @@ export function lorryWhatHtml(lang: Lang, x: Record<string, unknown>): string {
     what = scopeUnstated ? `${esc(word)} (${esc(l.banScopeNotStated)})` : MEASURED.has(kind) ? `${esc(word)} (${esc(l.notStated)})` : esc(word);
   } else {
     const v = `${numberFormat(TAGS[lang], { maximumFractionDigits: 2 }).format(value)} ${unit}`;
-    const signNo = sign !== null && /^\d{3,4}(-\d+)?$/u.test(sign.trim()) ? ` (${fill(l.signNo, { sign: sign.trim() })})` : "";
+    const signNo = sign !== null && /^\d{3,4}(-\d+)?$/u.test(sign) ? ` (${fill(l.signNo, { sign })})` : "";
     what = esc(kind === "hgv_ban" ? `${fill(l.hgvOver, { kind: word, v })}${signNo}` : `${word} ${v}`);
   }
   const signs = (Array.isArray(x["additionalSigns"]) ? (x["additionalSigns"] as unknown[]) : []).filter((s): s is string => typeof s === "string" && s.trim() !== "");

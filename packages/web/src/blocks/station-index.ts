@@ -94,7 +94,7 @@ export function renderStationIndex(lang: Lang, r: BlockRead, query: IndexQuery):
     shown.push(x);
     return `<li><a href="${escQuoted(stationPath(lang, x.slug))}" translate="no">${escQuoted(x.name)}</a></li>`;
   };
-  const landName = (key: string, fallback: string | null): string => landNameOf(lang, key === "" ? null : key) ?? fallback ?? "–";
+  const landName = (key: string, fallback: string | null): string => landNameOf(lang, key) ?? fallback ?? "–";
   const index = pathFor("stations", lang);
   const form =
     `<form class="stpage-search" method="get" action="${escQuoted(index)}" role="search">` +

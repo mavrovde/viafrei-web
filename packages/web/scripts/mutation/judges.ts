@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { factsIn, type Fact, type Job } from "./job.js";
+import { factsIn, type Fact, type Job, type Judged } from "./job.js";
 import type { FromJudge, ToJudge } from "./judge.js";
 
 export type Run = { readonly facts: readonly Fact[]; readonly ok: boolean; readonly errors: readonly string[]; /** Stopped by us: nothing was heard for too long. */ readonly hung: boolean };
@@ -21,7 +21,7 @@ class Judge {
 
   constructor(
     private readonly root: string,
-    private readonly files: readonly { readonly file: string; readonly first: number }[],
+    private readonly files: readonly Judged[],
   ) {}
 
   /** The process, started when there is none, and the test files that reach what is judged. */
@@ -83,7 +83,7 @@ export class Judges {
   private readonly all: readonly Judge[];
   private readonly free: Judge[];
 
-  constructor(count: number, root: string, files: readonly { readonly file: string; readonly first: number }[]) {
+  constructor(count: number, root: string, files: readonly Judged[]) {
     this.all = Array.from({ length: count }, () => new Judge(root, files));
     this.free = [...this.all];
   }

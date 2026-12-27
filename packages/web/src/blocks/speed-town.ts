@@ -35,7 +35,7 @@ async function readTownPart(cache: ApiCache, lang: Lang, at: string, ags: string
   const a = await cache.get<unknown>(path, { at, radius_m: TOWN_RADIUS_M, limit: PLACE_SPEED_TOWN_ROWS, ags, ...(cursor === null ? {} : { cursor }) }, { apiLang: apiLangFor(path, lang), ...o });
   const read = blockReadOf(a);
   if (read === null) return null;
-  const meta = "envelope" in a && isObj(a.envelope) ? (a.envelope as Row)["meta"] : null;
+  const meta = (a as { readonly envelope?: Row }).envelope?.["meta"];
   const page = isObj(meta) ? meta["page"] : null;
   const next = isObj(page) ? page["nextCursor"] : null;
   return { ...read, list: { at, ags, next: typeof next === "string" && CURSOR.test(next) ? next : null } };
@@ -158,8 +158,8 @@ const dayOf = (v: unknown): string | null => (typeof v === "string" && /^\d{4}-\
 export function checkDays(lang: Lang, x: Row, now: Date): string | null {
   if (x["kind"] !== "mobile_announced") return null;
   const first = dayOf(x["firstDay"]) ?? dayOf(x["lastDay"]);
+  if (first === null) return null;
   const last = dayOf(x["lastDay"]) ?? first;
-  if (first === null || last === null) return null;
   const year = berlinDayOf(now).slice(0, 4);
   const text = (d: string): string => dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", weekday: "short", day: "numeric", month: "short", ...(d.startsWith(year) ? {} : { year: "numeric" }) }).format(new Date(`${d}T12:00:00Z`));
   return first === last ? text(first) : `${text(first)} – ${text(last)}`;
@@ -185,7 +185,8 @@ export function checkedDirection(x: Row): string | null {
 
 /** Where a row is: its street and the published place text beside it (a district, a stretch), each once; null for neither. */
 export function checkPlace(x: Row): string | null {
-  const [street, label] = [x["street"], x["locationLabel"]].map((v) => (typeof v === "string" ? v.trim() : ""));
-  if (street === undefined || street === "") return label === undefined || label === "" ? null : label;
-  return label === undefined || label === "" ? street : label.includes(street) ? label : `${street}, ${label}`;
+  const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+  const [street, label] = [text(x["street"]), text(x["locationLabel"])];
+  if (street === "") return label === "" ? null : label;
+  return label === "" ? street : label.includes(street) ? label : `${street}, ${label}`;
 }

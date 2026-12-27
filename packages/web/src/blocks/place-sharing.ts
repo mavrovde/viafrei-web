@@ -14,53 +14,61 @@ import { creditLinesFor } from "../shared/answer-credits.js";
 import { distanceText } from "./place-fuel.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
-import { arr, isNum, isObj, num, str } from "../shared/json.js";
+import { isNum, isObj, num, objOf, objs, str, strs } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 
 /** The most stations the block lists, nearest first (0.11.7's `SHARING_CARD_ROWS`). */
 export const SHARING_SHOWN = SETTINGS.sharingShown;
 
-const familiesOf = (v: unknown): readonly string[] => arr(v).flatMap((f) => (str(f) === null ? [] : [str(f) ?? ""]));
+type Floating = { readonly count: number; readonly atLeast: boolean; readonly electric: number | null; readonly nearestM: number; readonly families: readonly string[] };
+/** The bikes that stand on their own: how many, how far the nearest is, and whose they are; null when none is near. */
+function floatingOf(v: Readonly<Record<string, unknown>>): Floating | null {
+  const count = num(v["count"]);
+  const nearest = objs(v["nearest"]);
+  const nearestM = num(nearest[0]?.["distanceM"]);
+  if (count === null || count <= 0 || nearestM === null) return null;
+  return { count, atLeast: v["atLeast"] === true, electric: num(v["electric"]), nearestM, families: strs([...nearest.map((x) => x["sourceFamily"]), ...strs(v["sourceFamilies"])]) };
+}
 
 /** The block under the stops card's foot, or "" when the answer carries no sharing part or it states nothing near. */
 export function sharingHtml(lang: Lang, r: BlockRead, now: Date): string {
   const d = isObj(r.data) ? r.data["sharing"] : undefined;
   if (!isObj(d)) return "";
   const w = BLOCKS_COPY[lang].place.sharing;
-  const all = arr(d["stations"]).filter(isObj);
+  const all = objs(d["stations"]);
   const shown = all.filter((x) => x["available"] === true).slice(0, SHARING_SHOWN);
   const inRadius = num(d["stationsInRadius"]) ?? all.length;
   // the ring the answer was read in (`radiusM`); an answer that states none leaves the distance out
   const stated = num(d["radiusM"]);
   const radius = stated !== null && stated > 0 ? stated : null;
-  const v = isObj(d["vehicles"]) ? d["vehicles"] : null;
-  const nearest = v === null ? [] : arr(v["nearest"]).filter(isObj);
-  const count = v === null ? 0 : (num(v["count"]) ?? 0);
-  const first = count > 0 ? num(nearest[0]?.["distanceM"]) : null;
-  if (shown.length === 0 && first === null && inRadius <= 0) return "";
+  const floating = floatingOf(objOf(d["vehicles"]) ?? {});
+  const empty = shown.length === 0 && inRadius > 0;
+  if (shown.length === 0 && floating === null && !empty) return "";
+  const electricOf = (n: number | null): string => (n === null || n <= 0 ? "" : plural(lang, w.electric, n));
   const items = shown.map((x) => {
     const system = str(x["systemLabel"]);
     const sub = system === null ? "" : ` <span class="pcard__sub">${nameHtml(system)}</span>`;
-    const bikes = num(x["bikes"]) ?? 0;
-    const e = num(x["electricBikes"]);
-    const electric = e === null || e <= 0 ? "" : `, ${plural(lang, w.electric, e)}`;
-    const loc = isObj(x["location"]) ? x["location"] : {};
-    return `<li>${nameHtml(str(x["name"]) ?? str(x["id"]) ?? "")}${sub} · ${esc(`${plural(lang, w.bikes, bikes)}${electric}`)} · ${esc(distanceText(lang, num(x["distanceM"]) ?? 0))}${mapPart(lang, num(loc["lat"]), num(loc["lon"]))}</li>`;
+    // a figure the answer does not state is left out, never said as none
+    const bikes = num(x["bikes"]);
+    const free = [bikes === null ? "" : plural(lang, w.bikes, bikes), electricOf(num(x["electricBikes"]))].filter((s) => s !== "").join(", ");
+    const m = num(x["distanceM"]);
+    const parts = [`${nameHtml(str(x["name"]) ?? str(x["id"]) ?? "")}${sub}`, esc(free), m === null ? "" : esc(distanceText(lang, m))].filter((s) => s !== "");
+    const loc = objOf(x["location"]);
+    return `<li>${parts.join(" · ")}${mapPart(lang, num(loc?.["lat"]), num(loc?.["lon"]))}</li>`;
   });
   const notes: string[] = [];
-  if (shown.length === 0 && inRadius > 0) notes.push(plural(lang, w.noneAvailable, inRadius));
-  if (v !== null && first !== null) {
-    const n = v["atLeast"] === true ? fill(w.atLeast, { n: count }) : String(count);
-    const ev = num(v["electric"]) ?? 0;
-    notes.push(`${pluralWith(lang, w.floating, count, { n, d: distanceText(lang, first) })}${ev > 0 ? ` (${plural(lang, w.electric, ev)})` : ""}`);
+  if (empty) notes.push(plural(lang, w.noneAvailable, inRadius));
+  if (floating !== null) {
+    const { count, nearestM } = floating;
+    const n = floating.atLeast ? fill(w.atLeast, { n: count }) : String(count);
+    const ev = electricOf(floating.electric);
+    notes.push(pluralWith(lang, w.floating, count, { n, d: distanceText(lang, nearestM) }) + (ev === "" ? "" : ` (${ev})`));
   }
   const seen = shown.map((x) => Date.parse(str(x["countedAt"]) ?? "")).filter(isNum);
   if (seen.length > 0) notes.push(fill(w.at, { t: berlinWhen(lang, new Date(Math.max(...seen)), now) }));
   // each publisher whose station or bike is stated; a printed count is the fact of every feed it counts
   // (`stationsSourceFamilies`, `vehicles.sourceFamilies`), whether a listed row comes from it or not
-  const counted = [...(shown.length === 0 && inRadius > 0 ? familiesOf(d["stationsSourceFamilies"]) : []), ...(v !== null && first !== null ? familiesOf(v["sourceFamilies"]) : [])];
-  const rowFamilies = [...(shown.length === 0 ? all : shown), ...(first === null ? [] : nearest)].map((x) => str(x["sourceFamily"])).filter((f): f is string => f !== null);
-  const families = new Set([...rowFamilies, ...counted]);
+  const families = new Set([...strs((empty ? all : shown).map((x) => x["sourceFamily"])), ...(empty ? strs(d["stationsSourceFamilies"]) : []), ...(floating?.families ?? [])]);
   return (
     `<div class="pcard__sharing">` +
     `<p class="pcard__note"><strong>${esc(radius === null ? w.leadNear : fill(w.lead, { d: distanceText(lang, radius) }))}</strong></p>` +

@@ -58,7 +58,7 @@ export function worstFirst(a: Ranked, b: Ranked): number {
   const s = (r: Ranked): readonly number[] => (r.counts === null ? [-1, -1, -1, -1] : [r.counts.closures + r.counts.jams, r.worstDelayS ?? 0, r.counts.warnings, r.counts.roadworks]);
   const x = s(a);
   const y = s(b);
-  for (let k = 0; k < x.length; k += 1) if (x[k] !== y[k]) return (y[k] ?? 0) - (x[k] ?? 0);
+  for (const [k, n] of x.entries()) if (n !== y[k]) return (y[k] ?? 0) - n;
   return compareMotorways(a.road, b.road);
 }
 

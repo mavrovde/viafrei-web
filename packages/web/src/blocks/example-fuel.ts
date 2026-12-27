@@ -113,7 +113,7 @@ export function renderExampleFuel(lang: Lang, key: ExampleFuelKey, r: BlockRead 
     const [euro = "", cent = ""] = price.split(/[,.]/u);
     const station = pick.s.brand ?? pick.s.name ?? "";
     // the address the answer carries (`FuelStation.address`), else how far the station is: never a made-up place
-    const address = pick.s.address === null || pick.s.address === undefined ? distanceText(lang, pick.s.distanceM) : addressText(pick.s.address);
+    const address = pick.s.address === null ? distanceText(lang, pick.s.distanceM) : addressText(pick.s.address);
     const reported = berlinWhen(lang, new Date(pick.reportedAt), at);
     sentence = pick.current
       ? withNames((h) => t(lang, "day.fuelAsks.goerlitz.a", { euro, cent, reported, ...h }), { station, address })

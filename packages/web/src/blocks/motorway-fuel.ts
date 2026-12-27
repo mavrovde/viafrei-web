@@ -200,8 +200,8 @@ export async function motorwayFuelApiRoute(req: Request, o: MotorwayFuelApiOptio
   if (note === null) return fuelAnswer(200, first.html);
   const second = note.state === "refreshed" ? await read() : first;
   const html = second?.html ?? first.html;
-  const polls = fillCounter(Number(q.get("polls") ?? "0"), FUEL_FILL_POLLS_SEEN);
-  const head = fillCounter(Number(q.get("head") ?? "0"), FUEL_FILL_HEAD_STEPS);
+  const polls = fillCounter(Number(q.get("polls")), FUEL_FILL_POLLS_SEEN);
+  const head = fillCounter(Number(q.get("head")), FUEL_FILL_HEAD_STEPS);
   const next = fillOf(note, polls > 0 ? "fill" : "manual", polls, head);
   const end = html.lastIndexOf("</div>");
   const body = html.slice(0, end) + fuelNoteHtml(lang, note) + html.slice(end);

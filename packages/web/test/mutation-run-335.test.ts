@@ -8,17 +8,17 @@ import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import type { Fact, Job } from "../scripts/mutation/job.js";
 import { Judges, type Run } from "../scripts/mutation/judges.js";
-import { mutantsOf } from "../scripts/mutation/mutants.js";
 import { RedTests, verdictsOf } from "../scripts/mutation/verdicts.js";
+import { mutantsOf } from "./fixtures/mutants-of.js";
 
 const ROOT = fileURLToPath(new URL("./fixtures/mutation", import.meta.url));
 
 describe("the check on a real module", () => {
-  const judges = new Judges(1, ROOT, [{ file: "rule.ts", first: 0 }]);
-  afterAll(() => judges.close());
   const mutants = mutantsOf("rule.ts", readFileSync(`${ROOT}/rule.ts`, "utf8"));
+  const judges = new Judges(1, ROOT, [{ file: "rule.ts", first: 0, mutants }]);
+  afterAll(() => judges.close());
   const livedOf = async (loads: boolean): Promise<string[]> => {
-    const verdicts = await verdictsOf({ count: mutants.length, leave: new Set(), tests: await judges.tests(), ask: judges.ask, atOnce: 1, loads, isOwn: () => false, redAllowed: () => false, tell: () => undefined });
+    const verdicts = await verdictsOf({ count: mutants.length, leave: new Set(), tests: await judges.tests(), ask: judges.ask, atOnce: 1, loads, nearness: () => 2, lives: () => undefined, redAllowed: () => false, tell: () => undefined });
     return verdicts.filter((v) => !v.killed).map((v) => `${mutants[v.mutant]?.was ?? ""} => ${mutants[v.mutant]?.now ?? ""} (${String(v.tests)})`);
   };
 
@@ -36,15 +36,16 @@ describe("the check on a real module", () => {
 type Say = { readonly facts?: readonly Fact[]; readonly ok?: boolean; readonly hung?: boolean };
 
 /** Files that answer the first run with these facts, and every other job as `say` tells. */
-function court(count: number, files: Readonly<Record<string, readonly Fact[]>>, say: (file: string, job: Job) => Say, leave: ReadonlySet<number> = new Set(), isOwn: (file: string) => boolean = () => false) {
+function court(count: number, files: Readonly<Record<string, readonly Fact[]>>, say: (file: string, job: Job) => Say, leave: ReadonlySet<number> = new Set(), nearness: (file: string) => number = () => 2) {
   const asked: { file: string; job: Job }[] = [];
+  const told: number[] = [];
   const ask = (file: string, job: Job): Promise<Run> => {
     if (job.mode !== "reach") asked.push({ file, job });
     const s: Say = job.mode === "reach" ? { facts: files[file] ?? [] } : say(file, job);
     return Promise.resolve({ facts: s.facts ?? [], ok: s.ok ?? true, errors: [], hung: s.hung ?? false });
   };
-  const verdicts = verdictsOf({ count, leave, tests: Object.keys(files), ask, atOnce: 1, loads: true, isOwn, redAllowed: (t) => t === "text", tell: () => undefined });
-  return { asked, verdicts: verdicts.then((v) => v.map((x) => x.killed)) };
+  const verdicts = verdictsOf({ count, leave, tests: Object.keys(files), ask, atOnce: 1, loads: true, nearness, lives: (v) => void told.push(v.mutant), redAllowed: (t) => t === "text", tell: () => undefined });
+  return { asked, told, verdicts: verdicts.then((v) => v.map((x) => x.killed)) };
 }
 
 describe("the verdicts, from what the files say", () => {
@@ -71,7 +72,7 @@ describe("the verdicts, from what the files say", () => {
   });
 
   it("asks the module's own tests before the quicker ones of others", async () => {
-    const c = court(2, { ...crowd, "rule.ts": [reach("r", [0], 40)] }, tellsOne, new Set([1]), (file) => file === "rule.ts");
+    const c = court(2, { ...crowd, "rule.ts": [reach("r", [0], 40)] }, tellsOne, new Set([1]), (file) => (file === "rule.ts" ? 0 : 1));
     expect(await c.verdicts).toEqual([true]);
     expect(c.asked.filter((a) => a.job.mode === "try").length).toBeLessThan(17);
   });
@@ -83,7 +84,7 @@ describe("the verdicts, from what the files say", () => {
       if (job.mode === "load" && job.on === 1) asked.push(file);
       return Promise.resolve({ facts: job.mode === "reach" ? (pages[file] ?? []) : [], ok: job.on !== 0 || file !== "page39.ts", errors: [], hung: false });
     };
-    const verdicts = await verdictsOf({ count: 2, leave: new Set(), tests: Object.keys(pages), ask, atOnce: 1, loads: true, isOwn: () => false, redAllowed: () => false, tell: () => undefined });
+    const verdicts = await verdictsOf({ count: 2, leave: new Set(), tests: Object.keys(pages), ask, atOnce: 1, loads: true, nearness: () => 2, lives: () => undefined, redAllowed: () => false, tell: () => undefined });
     expect(verdicts.map((v) => [v.killed, v.unasked])).toEqual([[true, 0], [false, 10]]);
     expect(asked).toHaveLength(60);
   });
@@ -114,6 +115,25 @@ describe("the verdicts, from what the files say", () => {
     const c = court(1, { "a.ts": [reach("t", [0])] }, (_, job) => (job.mode === "try" ? { facts: [{ is: "unsteady", test: "t" }] } : { ok: job.on === null }));
     expect(await c.verdicts).toEqual([true]);
     expect(c.asked.map((a) => a.job.mode)).toEqual(["try", "load", "load"]);
+  });
+
+  it("names each that lives once, as soon as it is sure", async () => {
+    const c = court(3, { "a.ts": [reach("t", [0, 1])], "b.ts": [reach("u", [1])] }, (_, job) => ({ facts: job.mode === "try" ? Object.entries(job.mutants).flatMap(([t, by]) => by.map((m) => lived(m, t))) : [], ok: job.on !== 1 }));
+    expect(await c.verdicts).toEqual([false, true, false]);
+    // the one no test comes by before anything is asked
+    expect(c.told).toEqual([2, 0]);
+  });
+
+  it("a first run that stands still is asked once more, and red only the second time", async () => {
+    const told: string[] = [];
+    const standing = (times: number): Promise<unknown> => {
+      let n = 0;
+      const ask = (_: string, job: Job): Promise<Run> => Promise.resolve(job.mode === "reach" ? { facts: [reach("t", [0])], ok: true, errors: [], hung: n++ < times } : { facts: [killed(0)], ok: true, errors: [], hung: false });
+      return verdictsOf({ count: 1, leave: new Set(), tests: ["a.ts"], ask, atOnce: 1, loads: true, nearness: () => 2, lives: () => undefined, redAllowed: () => false, tell: (l) => told.push(l) });
+    };
+    await expect(standing(1)).resolves.toMatchObject([{ killed: true }]);
+    expect(told[0]).toBe("a.ts stood still and is asked once more");
+    await expect(standing(2)).rejects.toThrow("does not end");
   });
 
   it("a listed mutant is not asked for, one no test comes by lives without a question", async () => {

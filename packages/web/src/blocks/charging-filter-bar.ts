@@ -208,22 +208,22 @@ const box = (name: string, value: string, on: boolean, label: string): string =>
 const fieldset = (legend: string, boxes: readonly string[]): string => (boxes.length === 0 ? "" : `<fieldset class="tpf__set evf__set"><legend class="tpf__legend">${esc(legend)}</legend><div class="tpf__opts">${boxes.join("")}</div></fieldset>`);
 
 /** The spelling most sites publish, the first in alphabet on a tie (today's facet label). */
-function labelOf(spellings: ReadonlyMap<string, number>): string | null {
-  return [...spellings].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
+function labelOf(spellings: ReadonlyMap<string, number>): string {
+  return [...spellings].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? "";
 }
 
 /** The operators of the circle with their sites, by brand key, in their most published spelling; "operator not stated" last. */
-function operatorsOf(sites: readonly Row[]): readonly { readonly key: string; readonly label: string | null; readonly n: number }[] {
+function operatorsOf(sites: readonly Row[]): readonly { readonly key: string; readonly label: string; readonly n: number }[] {
   const by = new Map<string, { n: number; spellings: Map<string, number> }>();
   for (const x of sites) {
     const key = operatorKeyOf(x["operator"]);
     const o = by.get(key) ?? { n: 0, spellings: new Map<string, number>() };
     o.n += 1;
-    const name = str(x["operator"]);
-    if (name !== null) o.spellings.set(name, (o.spellings.get(name) ?? 0) + 1);
+    const name = str(x["operator"]) ?? "";
+    o.spellings.set(name, (o.spellings.get(name) ?? 0) + 1);
     by.set(key, o);
   }
-  return [...by].map(([key, o]) => ({ key, label: labelOf(o.spellings), n: o.n })).sort((a, b) => Number(a.key === NO_OPERATOR_KEY) - Number(b.key === NO_OPERATOR_KEY) || b.n - a.n || (a.label ?? "").localeCompare(b.label ?? ""));
+  return [...by].map(([key, o]) => ({ key, label: labelOf(o.spellings), n: o.n })).sort((a, b) => Number(a.key === NO_OPERATOR_KEY) - Number(b.key === NO_OPERATOR_KEY) || b.n - a.n || a.label.localeCompare(b.label));
 }
 
 /** The operator `<select>` with counts; "" when the circle names fewer than two and none is asked. */
@@ -231,11 +231,11 @@ function operatorSelect(lang: Lang, v: ChargingView): string {
   const w = BLOCKS_COPY[lang].place.chargingFilter;
   const ops = operatorsOf(v.sites);
   if (ops.length < 2 && v.filter.operators.length === 0) return "";
-  const option = (x: { readonly key: string; readonly label: string | null; readonly n: number }): string => {
-    const none = x.key === NO_OPERATOR_KEY || x.label === null;
+  const option = (x: { readonly key: string; readonly label: string; readonly n: number }): string => {
+    const none = x.key === NO_OPERATOR_KEY;
     const keep = none ? "" : ' translate="no"';
     const selected = v.filter.operators.includes(x.key) ? " selected" : "";
-    return `<option value="${esc(x.key)}"${keep}${selected}>${esc(none ? w.operatorNone : (x.label ?? ""))} (${String(x.n)})</option>`;
+    return `<option value="${esc(x.key)}"${keep}${selected}>${esc(none ? w.operatorNone : x.label)} (${String(x.n)})</option>`;
   };
   return `<label class="evf__op"><span class="tpf__legend">${esc(w.operator)}</span> <select name="ev_op"><option value="">${esc(w.operatorAll)}</option>${ops.map(option).join("")}</select></label>`;
 }
@@ -286,7 +286,7 @@ function freeLine(lang: Lang, v: ChargingView, now: Date): string {
   const staleAt = v.matching
     .filter((x) => liveOf(x) === "stale")
     .flatMap(pointsOf)
-    .flatMap((p) => (p.observedAt === null ? [] : [Date.parse(p.observedAt)]))
+    .map((p) => Date.parse(p.observedAt ?? ""))
     .filter((t) => !Number.isNaN(t));
   const why: string[] = [];
   if (count("taken") > 0) why.push(fill(w.taken, { n: count("taken") }));
@@ -316,8 +316,8 @@ function activeFiltersHtml(lang: Lang, v: ChargingView): string {
   const w = BLOCKS_COPY[lang].place.chargingFilter;
   const ops = operatorsOf(v.sites);
   const opHtml = (k: string): string => {
-    const label = ops.find((x) => x.key === k)?.label ?? null;
-    return k === NO_OPERATOR_KEY || label === null ? esc(w.operatorNone) : `<span translate="no">${esc(label)}</span>`;
+    const label = ops.find((x) => x.key === k)?.label;
+    return k === NO_OPERATOR_KEY || label === undefined ? esc(w.operatorNone) : `<span translate="no">${esc(label)}</span>`;
   };
   return [...v.filter.operators.map(opHtml), ...v.filter.bands.map((b) => esc(bandLabel(lang, b))), ...v.filter.plugs.map((p) => plugHtml(lang, p)), ...(v.filter.freeNow ? [esc(w.freeNow)] : [])].join(", ");
 }

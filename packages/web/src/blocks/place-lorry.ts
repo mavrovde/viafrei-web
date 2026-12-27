@@ -10,9 +10,9 @@ import { esc } from "@viafrei/design";
 import type { Attribution } from "../shared/answer-meta.js";
 import { creditLines } from "../shared/credit-lines.js";
 import { numberFormat } from "../lib/intl-formats.js";
-import { calendarDay, TAGS, berlinDayOf } from "../lib/dates.js";
+import { berlinDayOf, calendarDay, TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
-import { contextOf, sourceNameOf, type BlockRead } from "./common.js";
+import { contextOf, instant, sourceNameOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { lorryOfferHtml, lorryWhatHtml } from "./lorry-words.js";
 import { distanceText } from "./place-fuel.js";
@@ -62,6 +62,8 @@ function itemHtml(lang: Lang, x: Record<string, unknown>): string {
   return `<li>${lorryWhatHtml(lang, x)}${wherePart}${distPart}${mapHtml}</li>`;
 }
 
+const sumOf = (rows: readonly Record<string, unknown>[], key: string): number => rows.reduce((a, x) => a + (num(x[key]) ?? 0), 0);
+
 /** A road card's lorry block from its answer's `data.lorry`; nothing when the answer has none, or no network covers the point. */
 export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   const lorry = isObj(r.data) ? r.data["lorry"] : undefined;
@@ -70,25 +72,25 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   const n = (x: number): string => numberFormat(TAGS[lang]).format(x);
   const ctx = contextOf(lang, r);
   const row = (f: string): Attribution | undefined => r.meta.attribution.find((a) => a.family === f);
-  const odbl = (f: string): boolean => /ODbL/u.test(row(f)?.licence ?? "");
+  const rowsOf = (families: readonly string[]): readonly Attribution[] => families.flatMap((f) => row(f) ?? []);
   const names = (t: string): string => (showsOriginal(lang) ? esc(t) : esc(t).replace(LORRY_NAMES, (x) => nameHtml(x)));
   const networks = objs(lorry["networks"]).filter((g) => g["covered"] === true);
   const inBlock = new Set<string>();
   const foot = new Set<string>();
   let banNote = false;
   const blocks = networks.flatMap((g) => {
-    const total = objs(g["groups"]).reduce((a, x) => a + (num(x["count"]) ?? 0), 0);
-    const unnamed = objs(g["groups"]).reduce((a, x) => a + (num(x["unnamed"]) ?? 0), 0);
+    const total = sumOf(objs(g["groups"]), "count");
+    const unnamed = sumOf(objs(g["groups"]), "unnamed");
     const credited = strs(g["creditedFamilies"]);
     const network = str(g["network"]) ?? "";
     const who =
       NETWORK_PUBLISHER[network] ??
-      ([...new Set(strs(g["coveredFamilies"]).flatMap((f) => (row(f) === undefined ? [] : [sourceNameOf(row(f)!)])))].join(", ") || network);
+      ([...new Set(rowsOf(strs(g["coveredFamilies"])).map(sourceNameOf))].join(", ") || network);
     // an ODbL database's credit lines sit inside its block (K7.1, K5.2); the network's other families in the foot
-    const own = credited.filter(odbl);
-    for (const f of own) inBlock.add(f);
-    for (const f of credited.filter((f) => !odbl(f))) foot.add(f);
-    const lines = creditLines(ctx, own.flatMap((f) => row(f) ?? [])).join("");
+    const own = rowsOf(credited).filter((a) => a.licence.includes("ODbL"));
+    for (const a of own) inBlock.add(a.family);
+    for (const f of credited) foot.add(f);
+    const lines = creditLines(ctx, own).join("");
     const credits = lines === "" ? "" : `<footer class="pcard__lorry-credit">${lines}</footer>`;
     const km = esc(n(LORRY_RADIUS_KM));
     // a publisher that covers the place and lists nothing here says so — never silence, never an all-clear (#641)
@@ -106,23 +108,37 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   // #1063 (F2/F3): the § 4.6 offer once on the card — inside its block when it is the card's only ODbL database
   const dbs = [...new Set(blocks.flatMap((b) => b.dbs))];
   const inBlockOffer = dbs.length === 1 && blocks.filter((b) => b.dbs.length === 1).length === 1;
-  const items = blocks.map((b) => `${b.html}${inBlockOffer && b.dbs.length === 1 ? lorryOfferHtml(lang, b.dbs) : ""}</li>`);
+  const items = blocks.map((b) => `${b.html}${inBlockOffer ? lorryOfferHtml(lang, b.dbs) : ""}</li>`);
   // the priority network: SEVAS names the streets its routes use (#943 AC 4); any other network keeps its nearest section
-  const byNearest = (a: Record<string, unknown>, b: Record<string, unknown>): number => (num(a["nearestM"]) ?? Infinity) - (num(b["nearestM"]) ?? Infinity);
-  const priority = networks.flatMap((g) => objs(g["priority"]).map((p) => ({ p, network: str(g["network"]) })));
-  const named = priority.filter(({ p, network }) => network === "sevas" && p["category"] !== HEAVY && strs(p["streets"]).length > 0).map(({ p }) => p).sort(byNearest);
-  const plain = priority.filter(({ p }) => p["category"] !== HEAVY && !named.includes(p)).map(({ p }) => p).sort(byNearest);
-  const heavy = priority.filter(({ p }) => p["category"] === HEAVY).map(({ p }) => p).sort(byNearest);
-  for (const { p } of priority) if (typeof p["sourceFamily"] === "string" && !inBlock.has(p["sourceFamily"])) foot.add(p["sourceFamily"]);
-  const near = (p: Record<string, unknown> | undefined): string => esc(distanceText(lang, num(p?.["nearestM"]) ?? 0));
-  if (named.length > 0) items.push(`<li>${fillHtml(l.priorityRoads, { roads: [...new Set(named.flatMap((p) => strs(p["streets"])))].map(nameHtml).join(", "), d: near(named[0]) })}</li>`);
-  if (plain.length > 0) items.push(`<li>${fillHtml(l.priority, { d: near(plain[0]) })}</li>`);
-  if (heavy.length > 0) items.push(`<li>${fillHtml(l.heavyTransport, { d: near(heavy[0]) })}</li>`);
+  const priority = networks
+    .flatMap((g) => objs(g["priority"]).flatMap((p) => {
+      const m = num(p["nearestM"]);
+      return m === null ? [] : [{ p, m, network: str(g["network"]) }];
+    }))
+    .sort((a, b) => a.m - b.m);
+  const heavy = priority.filter(({ p }) => p["category"] === HEAVY);
+  const roads = priority.filter((x) => !heavy.includes(x));
+  const named = roads.filter(({ p, network }) => network === "sevas" && strs(p["streets"]).length > 0);
+  const plain = roads.filter((x) => !named.includes(x));
+  for (const { p } of priority) if (typeof p["sourceFamily"] === "string") foot.add(p["sourceFamily"]);
+  // a kind of section is said once, with the way to its nearest
+  const say = (sections: typeof priority, line: (d: string) => string): void => {
+    const [nearest] = sections;
+    if (nearest !== undefined) items.push(`<li>${line(esc(distanceText(lang, nearest.m)))}</li>`);
+  };
+  say(named, (d) => fillHtml(l.priorityRoads, { roads: [...new Set(named.flatMap(({ p }) => strs(p["streets"])))].map(nameHtml).join(", "), d }));
+  say(plain, (d) => fillHtml(l.priority, { d }));
+  say(heavy, (d) => fillHtml(l.heavyTransport, { d }));
   const notes: string[] = [];
   const long = objs(lorry["longLorryRoads"]);
   if (long.length > 0) {
-    const roads = long.map((x) => `${nameHtml(str(x["road"]) ?? "")}${x["sourceFamily"] === HH_LONG ? ` (${esc(l.hamburg2015)})` : ""} ${esc(distanceText(lang, num(x["nearestM"]) ?? 0))}`).join(", ");
-    items.push(`<li>${fillHtml(l.long, { roads })}</li>`);
+    const listed = long.map((x) => {
+      const m = num(x["nearestM"]);
+      const year = x["sourceFamily"] === HH_LONG ? ` (${esc(l.hamburg2015)})` : "";
+      const way = m === null ? "" : ` ${esc(distanceText(lang, m))}`;
+      return nameHtml(str(x["road"]) ?? "") + year + way;
+    });
+    items.push(`<li>${fillHtml(l.long, { roads: listed.join(", ") })}</li>`);
     notes.push(names(l.binding));
     // BASt's notice whenever a BASt row is shown
     if (long.some((x) => typeof x["sourceFamily"] === "string" && x["sourceFamily"].includes("bast"))) notes.push(names(l.notice));
@@ -130,8 +146,8 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   }
   // VMZ Bremen's condition, with the day its files were read, whenever a Bremen block is on the card (#641)
   const hb = networks.find((g) => g["network"] === "hb");
-  const hbRead = hb === undefined ? null : str(objs(hb["readDates"])[0]?.["readAt"]);
-  if (hbRead !== null) notes.push(names(fill(l.hbCondition, { date: calendarDay(berlinDayOf(new Date(hbRead)), lang) })));
+  const hbRead = instant(objs(hb?.["readDates"])[0]?.["readAt"]);
+  if (hbRead !== null) notes.push(names(fill(l.hbCondition, { date: calendarDay(berlinDayOf(hbRead), lang) })));
   // a ban whose scope is not stated is information, not legal advice (#586)
   if (banNote) notes.push(esc(l.banNote));
   if (heavy.length > 0) notes.push(names(l.heavyTransportNote));

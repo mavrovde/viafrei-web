@@ -67,8 +67,7 @@ const colon = (lang: Lang): string => (lang === "fr" ? "\u00a0: " : ": ");
 
 /** Items joined as a list: "a, b und c" (`and` the language's last joint; ", " where the language lists with commas). */
 function joinList(items: readonly string[], and: string): string {
-  if (items.length <= 1) return items[0] ?? "";
-  return `${items.slice(0, -1).join(", ")}${and}${items.at(-1) ?? ""}`;
+  return [items.slice(0, -1).join(", "), ...items.slice(-1)].filter((x) => x !== "").join(and);
 }
 
 /** Parts joined with commas, the empty ones left out. */
@@ -95,7 +94,7 @@ export function junctionWords(lang: Lang, j: HeadJunction, asExit: boolean): str
   const typed = typedJunction(j.name);
   const bare = (typed?.name ?? j.name).trim();
   if (bare === "") return null;
-  const type = (j.kind === undefined || j.kind === null ? undefined : KIND_TYPE[j.kind]) ?? typed?.type ?? "AS";
+  const type = KIND_TYPE[j.kind ?? ""] ?? typed?.type ?? "AS";
   if (SAYS_TYPE.test(bare)) return bare;
   const w = BLOCKS_COPY[lang].heads.exit;
   if (type === "AS") return asExit ? fill(w.exit, { name: bare }) : bare;
@@ -210,11 +209,10 @@ export function stopHead(lang: Lang, stop: string, station: string, town: string
   const same = stop.trim() === station.trim();
   const s = same ? stop.trim() : `${stop.trim()} (${station.trim()})`;
   // a name too long for any form keeps the stop's own name, without its station
-  const title = firstTitle([...w.titles.map((t) => fill(t, { s })), ...(same ? [] : w.titles.map((t) => fill(t, { s: stop.trim() }))), stop.trim()]);
+  const title = firstTitle([...w.titles.map((t) => fill(t, { s })), ...w.titles.map((t) => fill(t, { s: stop.trim() })), stop.trim()]);
   const alone = fill(w.alone, { stop: stop.trim() });
   const subject = same ? alone : fill(w.near, { stop: stop.trim(), station: label(station.trim(), town) });
-  const forms = [`${subject}${colon(lang)}${w.offer}.`, `${subject}${colon(lang)}${w.offerShort}.`];
-  return { title, description: pickDescription(same ? forms : [...forms, `${alone}${colon(lang)}${w.offer}.`, `${alone}${colon(lang)}${w.offerShort}.`]) };
+  return { title, description: pickDescription([subject, alone].flatMap((s) => [`${s}${colon(lang)}${w.offer}.`, `${s}${colon(lang)}${w.offerShort}.`])) };
 }
 
 // --- Länder ---------------------------------------------------------------------------------------------------------
@@ -272,16 +270,14 @@ const GERMAN_NOUN: Readonly<Record<EnergyHeadKind, string>> = {
 export function carriesStationNoun(lang: Lang, kind: EnergyHeadKind, name: string): boolean {
   if (showsOriginal(lang) && DATA_NOUNS[kind].test(name)) return true;
   const w = BLOCKS_COPY[lang].heads[kind];
-  const nouns = [w.named.replace("{name}", ""), w.noun].map((x) => x.trim().toLocaleLowerCase(lang));
   const text = name.toLocaleLowerCase(lang);
-  return nouns.some((n) => n !== "" && text.includes(n));
+  return [w.named.replace("{name}", "").trim(), w.noun].some((n) => text.includes(n.toLocaleLowerCase(lang)));
 }
 
 /** The own name worth saying: not the operator's, not merely the street line. */
 function ownNameOf(own: string | null, who: string | null, street: string | null): string | null {
-  const o = (own ?? "").trim();
-  if (o === "" || norm(o) === norm(who ?? "") || (street !== null && norm(o) === norm(street))) return null;
-  return o;
+  if (!held(own)) return null;
+  return [who ?? "", street].some((x) => x !== null && norm(own) === norm(x)) ? null : own.trim();
 }
 
 /**
@@ -294,7 +290,7 @@ function nameFor(lang: Lang, kind: EnergyHeadKind, name: string | null): string 
   const whole = name.replace(/\s+/gu, " ").trim();
   if (showsOriginal(lang)) return whole;
   const noun = GERMAN_NOUN[kind];
-  const bare = whole.replace(new RegExp(`[\\s-]*\\b(?:${noun})$`, "iu"), "").replace(new RegExp(`^(?:${noun})\\b[\\s-]*`, "iu"), "").trim();
+  const bare = whole.replace(new RegExp(`[\\s-]*\\b(?:${noun})$`, "iu"), "").replace(new RegExp(`^(?:${noun})\\b[\\s-]*`, "iu"), "");
   return bare === "" ? null : bare;
 }
 
@@ -325,7 +321,6 @@ export type EnergySubject = {
 function energyTitles(named: (who: string | null, spot: string | null) => string, who: string | null, spots: readonly string[], town: string | null, w: { readonly titleTown: string; readonly title: string }, spotKey: "spot" | "street"): string[] {
   const t = holdsTown(who, town) ? null : town;
   const bare = [commas(named(who, null), t), named(who, null), commas(named(null, null), t), named(null, null)];
-  if (spots.length === 0) return bare;
   // a spot too long for any form (an own name of 45 characters and no street) gives way to the town, never cut
   return [
     ...spots.flatMap((spot) => [
@@ -353,7 +348,7 @@ export function chargingHead(lang: Lang, subject: EnergySubject, facts: Charging
   // again there; a form that leaves the own name out keeps the noun
   const ownSays = own !== null && carriesStationNoun(lang, "charging", own);
   const say = (n: string | null, printsOwn: boolean, template: string, noun: string): string => (ownSays && printsOwn && n !== null ? n : namedAs(lang, "charging", n, template, noun));
-  const title = firstTitle(energyTitles((n, spot) => say(n, spot !== null && spot === own, w.named, w.noun), who, spots, subject.town, w, "spot"));
+  const title = firstTitle(energyTitles((n, spot) => say(n, spot === own, w.named, w.noun), who, spots, subject.town, w, "spot"));
   const many = facts.plugs.length > 1;
   const plugs = joinList(facts.plugs, w.and);
   const charge = facts.fast ? w.fast : w.slow;
@@ -367,17 +362,16 @@ export function chargingHead(lang: Lang, subject: EnergySubject, facts: Charging
           : w.none;
   // promise only what the page shows: the address when the record holds a street, the points' data when it lists any
   const more = !facts.points ? null : held(subject.street) ? (who === null ? w.moreNoOperator : w.more) : who === null ? w.moreNoAddressNoOperator : w.moreNoAddress;
-  const place = (pc: boolean, town: boolean): string | null => [pc ? subject.postcode : null, town ? subject.town : null].filter(held).join(" ") || null;
-  const form = (o: { readonly more: boolean; readonly pc: boolean; readonly town: boolean; readonly op: boolean; readonly own: boolean }): string =>
-    `${commas(say(o.op ? who : null, o.own, w.descNamed, w.descNoun), o.own ? own : null, street, place(o.pc, o.town))}${colon(lang)}${fact}${o.more && more !== null ? ` ${more}` : ""}`;
+  const wholePlace = [subject.postcode, subject.town].filter(held).join(" ");
+  const form = (operator: string | null, name: string | null, place: string | null, last: string | null): string => `${commas(say(operator, name !== null, w.descNamed, w.descNoun), name, street, place)}${colon(lang)}${fact}${last === null ? "" : ` ${last}`}`;
   const description = pickDescription([
-    form({ more: true, pc: true, town: true, op: true, own: true }),
-    form({ more: false, pc: true, town: true, op: true, own: true }),
-    form({ more: false, pc: false, town: true, op: true, own: true }),
-    form({ more: false, pc: false, town: false, op: true, own: true }),
-    form({ more: false, pc: false, town: false, op: false, own: true }),
-    form({ more: false, pc: false, town: false, op: false, own: false }),
-    form({ more: true, pc: false, town: true, op: false, own: false }),
+    form(who, own, wholePlace, more),
+    form(who, own, wholePlace, null),
+    form(who, own, subject.town, null),
+    form(who, own, null, null),
+    form(null, own, null, null),
+    form(null, null, null, null),
+    form(null, null, subject.town, more),
   ]);
   return { title, description };
 }
@@ -393,17 +387,17 @@ export function fuelHead(lang: Lang, subject: EnergySubject, aroundTheClock: boo
   const who = nameFor(lang, "fuel", subject.who);
   const named = (n: string | null): string => namedAs(lang, "fuel", n, w.named, w.noun);
   const title = firstTitle(energyTitles((n) => named(n), who, [subject.street].filter(held), subject.town, w, "street"));
-  const place = (pc: boolean): string | null => [pc ? subject.postcode : null, subject.town].filter(held).join(" ") || null;
-  const form = (offer: string, clock: boolean, pc: boolean, addr: "all" | "street" | "none"): string =>
-    `${commas(named(who), addr === "none" ? null : subject.street, addr === "all" ? place(pc) : null)}${colon(lang)}${offer}${clock && aroundTheClock ? ` ${w.aroundClock}` : ""}`;
+  const wholePlace = [subject.postcode, subject.town].filter(held).join(" ");
+  const clock = aroundTheClock ? ` ${w.aroundClock}` : "";
+  const form = (offer: string, street: string | null, place: string | null): string => `${commas(named(who), street, place)}${colon(lang)}${offer}`;
   const description = pickDescription([
-    form(w.offer, true, true, "all"),
-    form(w.offerShort, true, true, "all"),
-    form(w.offerShort, false, true, "all"),
-    form(w.offerShort, false, false, "all"),
-    form(w.offerShort, false, false, "street"),
-    form(w.offerShort, false, false, "none"),
-    form(w.offer, false, false, "none"),
+    form(`${w.offer}${clock}`, subject.street, wholePlace),
+    form(`${w.offerShort}${clock}`, subject.street, wholePlace),
+    form(w.offerShort, subject.street, wholePlace),
+    form(w.offerShort, subject.street, subject.town),
+    form(w.offerShort, subject.street, null),
+    form(w.offerShort, null, null),
+    form(w.offer, null, null),
   ]);
   return { title, description };
 }

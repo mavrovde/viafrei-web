@@ -181,10 +181,6 @@ export function strategyFamilies(x: Strategies): ReadonlySet<string> {
   return out;
 }
 
-/** The credits of the listed strategies from the answer that carries them (the conditions' leaves the code list's line to the register). */
-export function strategyCredits(lang: Lang, r: BlockRead, x: Strategies): string {
-  const families = strategyFamilies(x);
-  if (families.size === 0) return "";
-  const named = !families.has("bast_lcl") || r.meta.attribution.some((a) => a.family === "bast_lcl");
-  return creditsFor(lang, named ? r : { ...r, meta: { ...r.meta, attribution: [...r.meta.attribution, registerAttribution("bast_lcl")] } }, families);
-}
+/** The credits of the listed strategies from the answer that carries them; the code list's line is the register's where the answer has none (the first line of a family stands). */
+export const strategyCredits = (lang: Lang, r: BlockRead, x: Strategies): string =>
+  creditsFor(lang, { ...r, meta: { ...r.meta, attribution: [...r.meta.attribution, registerAttribution("bast_lcl")] } }, strategyFamilies(x));

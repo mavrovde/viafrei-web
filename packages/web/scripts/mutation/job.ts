@@ -3,6 +3,10 @@
  * (`judge.ts`) a job, the runner inside its test worker (`runner.ts`) reads it from a file and writes what it saw, a
  * line for each fact. Files and not messages: a mutant that never ends stops the worker, and what it wrote stays.
  */
+import type { Mutant } from "./mutants.js";
+
+/** A module that is judged, its mutants, and the number of the first of them. */
+export type Judged = { readonly file: string; readonly first: number; readonly mutants: readonly Mutant[] };
 
 /**
  * One loading of one test file.

@@ -21,8 +21,8 @@ import { oncePerText } from "../shared/credit-lines.js";
 import { isObj, num, str } from "../shared/json.js";
 
 export type Obj = Readonly<Record<string, unknown>>;
-/** A catalogue's own word for a code of an answer: a code never reaches a name of `Object.prototype`. */
-export const wordOf = (words: object, code: string | null): string | null => (code !== null && Object.hasOwn(words, code) ? str((words as Obj)[code]) : null);
+/** A catalogue's own word for a code of an answer: a code that is a name of `Object.prototype` reaches a function, which is no word. */
+export const wordOf = (words: object, code: string | null): string | null => str((words as Obj)[code ?? ""]);
 /** Whether the answer credits the family: a row without its source's line is not shown. */
 export const credits = (r: BlockRead, family: unknown): family is string => r.meta.attribution.some((a) => a.family === family);
 /** The parts of a row that say something, in order. */
