@@ -1,6 +1,6 @@
 /** The punctuality tile: the lead Land's share, the cities and the Länder, each panel with its own credit lines. */
 import { esc, tileFigure, tileHead } from "@viafrei/design";
-import { landName, landPath } from "../../features/state/land.js";
+import { landName, landPath } from "../../shared/lands.js";
 import { pagedRows } from "../../lib/card-rows.js";
 import { tileCredits } from "../../shared/credit-lines.js";
 import type { Lang } from "../../site/pages.js";
@@ -11,7 +11,8 @@ import { rowWords, withheldWords } from "./area-words.js";
 import { framed, isRendered, pill, quietTile, sourceUrlsOf, stateNote, type Rendered } from "./frame.js";
 import { nowOf, stateOf, type RenderContext, type ShownPart } from "./part.js";
 import { barScale, rankedLands, silentLands, withheldLands } from "./punctuality-lands.js";
-import { ageWords, berlinClock, intl, nameLink, percent } from "./words.js";
+import { berlinClock, intl } from "../../shared/moments.js";
+import { ageWords, nameLink, percent } from "./words.js";
 
 type Shown = ShownPart<NonNullable<NowTiles["punctuality"]>>;
 const TITLE_ID = "tile-punctuality-title";

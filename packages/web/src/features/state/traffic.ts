@@ -11,7 +11,7 @@ import { motorwayPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
 import { timelineHtml } from "../motorway/timeline.js";
 import { countsText, type LandNow, landNowOf, type RoadCounts, total } from "./counts.js";
-import { landName } from "./land.js";
+import { landName } from "../../shared/lands.js";
 import { failedP, foot, link, methodP, roadFamilies, standText, subhead } from "./parts.js";
 import type { StateReads } from "./read.js";
 import { STATE_LIMITS } from "./rules.js";

@@ -7,7 +7,7 @@ import { pagedRows } from "../../lib/card-rows.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
-import { landName } from "./land.js";
+import { landName } from "../../shared/lands.js";
 import { card, failedP, foot, noneP } from "./parts.js";
 import { STATE_LIMITS, TOP_WARNING_LEVEL } from "./rules.js";
 

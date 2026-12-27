@@ -10,7 +10,7 @@ import type { NowReport } from "../germany-now.js";
 import { normPhrase } from "../report-text.js";
 import { nowOf, type RenderContext } from "./part.js";
 import { germanPlaceHtml, structuredPlace } from "./report-place.js";
-import { momentText } from "./words.js";
+import { momentText } from "../../shared/moments.js";
 
 /** A row of a tile: whether a German text of it is left out, and the texts it shows translated. */
 export type ReportRow = { readonly html: string; readonly omitted: boolean; readonly translated: readonly ForeignText[] };

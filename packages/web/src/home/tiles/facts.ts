@@ -1,12 +1,13 @@
 /** The today strip's facts: one number in one sentence each. */
 import { esc } from "@viafrei/design";
-import { landName } from "../../features/state/land.js";
+import { landName } from "../../shared/lands.js";
 import { tileCredits } from "../../shared/credit-lines.js";
 import { tt } from "../copy.js";
 import type { Attribution, NowFacts, Outcome } from "../germany-now.js";
 import { pill, sourceUrlsOf, stateNote, type Rendered } from "./frame.js";
 import { aged, attributionsOf, stateOf, type RenderContext } from "./part.js";
-import { intl, percent } from "./words.js";
+import { intl } from "../../shared/moments.js";
+import { percent } from "./words.js";
 
 /** The today strip's facts, in the order the home shows them. */
 type HomeFactId = "roads" | "punctuality" | "charging" | "lorry";

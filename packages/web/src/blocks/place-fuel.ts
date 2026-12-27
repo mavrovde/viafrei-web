@@ -23,7 +23,7 @@ import { keyNotFound } from "../api/pending-operations.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
-import { duration } from "../home/tiles/words.js";
+import { duration } from "../shared/moments.js";
 import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personAsks, type FuelNote, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
 import { PLACE_FUEL_FRAGMENT_ON, placeFuelQuery } from "../lib/place-fuel.js";
 import { motorwayIpCell } from "../location/server.js";

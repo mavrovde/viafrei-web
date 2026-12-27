@@ -13,7 +13,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { stateHead } from "../src/blocks/heads.js";
-import { landName, landPath, LANDS, stateCodeOf } from "../src/features/state/land.js";
+import { landName, landPath, LANDS, stateCodeOf } from "../src/shared/lands.js";
 import { STATES, isStateSlug, stateAddress, statePath } from "../src/site/states.js";
 import { statesLangXml } from "../src/site/sitemaps.js";
 import { stateJsonLd } from "../src/site/structured-data.js";

@@ -17,7 +17,8 @@ import { autobahnHeading, wayOf } from "../report-text.js";
 import { nowOf, type RenderContext } from "./part.js";
 import { shield, type ReportRow } from "./report-row.js";
 import { CITY_JAM_ROWS, JAM_DELAY_MIN_S } from "./rules.js";
-import { berlinClock, fillTile, nameLink } from "./words.js";
+import { berlinClock } from "../../shared/moments.js";
+import { fillTile, nameLink } from "./words.js";
 
 /** The city's name in the page's language. */
 export const cityName = (lang: Lang, key: string): string => (HOME_COPY[lang].cityNames as Readonly<Record<string, string>>)[key] ?? (HOME_COPY.en.cityNames as Readonly<Record<string, string>>)[key] ?? key;

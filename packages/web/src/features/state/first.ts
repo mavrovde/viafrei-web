@@ -6,7 +6,7 @@ import { isObj, objs } from "../../shared/json.js";
 import { motorwayPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
 import { countsText, type LandNow, landNowOf, total } from "./counts.js";
-import { landName } from "./land.js";
+import { landName } from "../../shared/lands.js";
 import { link, standText } from "./parts.js";
 import type { StateReads } from "./read.js";
 import { STATE_LIMITS, SWEEP } from "./rules.js";

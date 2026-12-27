@@ -1,7 +1,7 @@
 /** The words of one area's or station's punctuality figures. */
 import type { Lang } from "../../site/pages.js";
 import { tt } from "../copy.js";
-import { intl } from "./words.js";
+import { intl } from "../../shared/moments.js";
 
 function delayMinutes(lang: Lang, m: number | null): string {
   if (m === null) return "—";

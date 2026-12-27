@@ -10,7 +10,7 @@ import { asGermanyNow, type GermanyNow, type NowReport, type NowSeen, type NowTi
 import { aged, type RenderContext } from "../src/home/tiles/part.js";
 import { renderTile } from "../src/home/tiles/render.js";
 import { TILE_SOURCE_ROWS } from "../src/home/tiles/rules.js";
-import { duration, momentText } from "../src/home/tiles/words.js";
+import { duration, momentText } from "../src/shared/moments.js";
 import { junctionOf } from "../src/home/report-text.js";
 import { HOME_COPY, tt } from "../src/home/copy.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";

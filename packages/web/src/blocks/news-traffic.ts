@@ -27,7 +27,7 @@ import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
 import { HOME_COPY, tt } from "../home/copy.js";
-import { momentText } from "../home/tiles/words.js";
+import { momentText } from "../shared/moments.js";
 import { creditLines } from "../shared/credit-lines.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";

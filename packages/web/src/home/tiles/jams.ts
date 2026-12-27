@@ -8,7 +8,7 @@ import { framed, gapHtml, gapNote, isRendered, quietTile, section, type Rendered
 import { cityName, cityPath, jamRow, shownJams } from "./jam-row.js";
 import { stateOf, type RenderContext } from "./part.js";
 import { rowNotes } from "./report-row.js";
-import { intl } from "./words.js";
+import { intl } from "../../shared/moments.js";
 
 type CityCount = NonNullable<NonNullable<NowTiles["jams"]>["figures"]>["cities"][number];
 /** The cities, most jams first; equal ones in the answer's order. */

@@ -4,7 +4,7 @@ import { fillHtml, nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { citiesCard, elsewhereCard, factsCard, fuelCard } from "./facts.js";
 import { stateFirstHtml } from "./first.js";
-import { landName } from "./land.js";
+import { landName } from "../../shared/lands.js";
 import { mapCard } from "./map.js";
 import { railCard } from "./rail.js";
 import type { StateReads } from "./read.js";

@@ -7,7 +7,7 @@ import { fillHtml, nameHtml } from "../../shared/html.js";
 import { anyText, arr, isObj, num, objs, str } from "../../shared/json.js";
 import { foreignHtml, foreignNotes, type ForeignText, translationOf } from "../../shared/translation.js";
 import type { Lang } from "../../site/pages.js";
-import { landName, landPath } from "./land.js";
+import { landName, landPath } from "../../shared/lands.js";
 import { failedP, foot, noneP, subhead } from "./parts.js";
 import { ALERT_LINES, STATE_LIMITS } from "./rules.js";
 

@@ -8,7 +8,8 @@ import type { Attribution, NowSourceCount, NowTiles } from "../germany-now.js";
 import { framed, isRendered, quietTile, section, uncredited, type Rendered } from "./frame.js";
 import { aged, attributionsOf, type RenderContext } from "./part.js";
 import { TILE_SOURCE_ROWS } from "./rules.js";
-import { ageWords, intl } from "./words.js";
+import { intl } from "../../shared/moments.js";
+import { ageWords } from "./words.js";
 
 const PLACES = {
   charging: { title: "places.charging", unit: "tile.charging.unit", sites: "tile.charging.sites" },

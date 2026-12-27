@@ -10,7 +10,7 @@ import { anyText, arr, isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { isPlaceSlug, placePath } from "../../site/places.js";
 import { countsOf, countsText, type KindCounts, lampOf } from "./counts.js";
-import { isCityState, landName, landPath } from "./land.js";
+import { isCityState, landName, landPath } from "../../shared/lands.js";
 import { card, failedP, foot, link, methodP } from "./parts.js";
 import { FACT_REGISTERS, SWEEP, TOWN_REGISTER } from "./rules.js";
 

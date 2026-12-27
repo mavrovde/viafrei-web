@@ -7,7 +7,7 @@ import { anyText, arr, objs, str } from "../../shared/json.js";
 import { type Lang, pathFor } from "../../site/pages.js";
 import { isStationSlug, stationPath } from "../../site/stations.js";
 import { stationChips, stationTopRows } from "../station/top.js";
-import { landName } from "./land.js";
+import { landName } from "../../shared/lands.js";
 import { failedP, foot, noneP, subhead } from "./parts.js";
 import { STATE_LIMITS } from "./rules.js";
 

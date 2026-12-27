@@ -4,7 +4,7 @@ import { tt } from "../copy.js";
 import type { NowTiles } from "../germany-now.js";
 import { framed, isRendered, quietTile, section, type Rendered } from "./frame.js";
 import { nowOf, stateOf, type RenderContext } from "./part.js";
-import { berlinMoment, intl } from "./words.js";
+import { berlinMoment, intl } from "../../shared/moments.js";
 
 export function liftsTile(c: RenderContext, part: NowTiles["lifts"]): Rendered {
   const title = tt(c.lang, "facilities.heading");

@@ -10,7 +10,7 @@ import { HOME_COPY, tt } from "../copy.js";
 import { quietTile, section, type Rendered } from "./frame.js";
 import { cheapestNames, shownGrades, windowSecondsOf, type FuelNational, type FuelNationalGrade } from "./fuel-national.js";
 import type { RenderContext } from "./part.js";
-import { duration, intl } from "./words.js";
+import { duration, intl } from "../../shared/moments.js";
 
 // the price and its unit never break apart (owner 2026-10-05: "1,739\u00a0€/l", as 0.11.7's board wrote it)
 const euro = (lang: Lang, v: string): string => `${numberFormat(TAGS[lang], { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(Number(v))}\u00a0${HOME_COPY[lang].fuelWords?.units["EUR/l"] ?? "€/l"}`;
