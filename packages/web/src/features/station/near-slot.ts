@@ -23,11 +23,12 @@ import { geoipCreditHtml } from "../../lib/geoip-credit.js";
 import { logLine } from "../../lib/log.js";
 import { nearScript } from "../../lib/near-script.js";
 import type { GeoIp } from "../../location/geoip.js";
-import { cellKey } from "../../location/ladder.js";
+import { cellKey, pointOfKey } from "../../location/ladder.js";
 import { motorwayIpCell } from "../../location/server.js";
 import { emptyAnswer } from "../../shared/answers.js";
 import type { Lang } from "../../site/pages.js";
 import { STATION_NEAR_OPEN, type StationNearApi, stationNearFromApi } from "./near.js";
+import { afterSearch } from "./top-search.js";
 
 /** The public route the script asks. */
 export const STATION_NEAR_ROUTE = "/fragment/station-near";
@@ -44,8 +45,8 @@ type StationNearOptions = { readonly cache: ApiCache; readonly timeoutMs: number
 export function nearKeyOf(at: string): string | null {
   if (/^ags:\d{8}$/.test(at)) return at;
   if (/^slug:[a-z0-9]+(?:-[a-z0-9]+)*$/.test(at) && at.length <= 90) return at;
-  const m = /^pt:(-?\d{1,2}(?:\.\d{1,6})?),(-?\d{1,3}(?:\.\d{1,6})?)$/.exec(at);
-  return m === null ? null : cellKey(Number(m[1]), Number(m[2]));
+  const p = pointOfKey(at);
+  return p === null ? null : cellKey(p.lat, p.lon);
 }
 
 type StationNearIp = { readonly html: string | null; readonly usedGeoIp: boolean };
@@ -77,10 +78,7 @@ export function stationNearSlotHtml(lang: Lang, ip: StationNearIp): string {
 
 /** The catalogue with the near slot right after its search (before the stations most delayed now); unchanged without a search. */
 export function withStationNear(indexHtml: string, slotHtml: string): string {
-  const at = /<form class="stpage-search"[\s\S]*?<\/form>/u.exec(indexHtml);
-  if (at === null) return indexHtml;
-  const end = at.index + at[0].length;
-  return `${indexHtml.slice(0, end)}${slotHtml}${indexHtml.slice(end)}`;
+  return afterSearch(indexHtml, slotHtml);
 }
 
 /** The page's call of the shared near script. */

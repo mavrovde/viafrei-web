@@ -10,7 +10,7 @@ import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { apiLangOf } from "../api/client.js";
 import { HOME_COPY } from "../home/copy.js";
-import { cellKey } from "../location/ladder.js";
+import { cellKey, pointOfKey } from "../location/ladder.js";
 import { isPlaceSlug } from "../site/places.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
@@ -64,9 +64,9 @@ type WhereAnswer = { readonly kind: "ok"; readonly where: Where } | { readonly k
  */
 async function nearWhereOf(cache: ApiCache, lang: Lang, key: string, o: { readonly timeoutMs?: number } = {}): Promise<WhereAnswer | undefined> {
   const opts = { apiLang: apiLangOf(lang), visitor: true, ...o };
-  const pt = /^pt:(-?\d{1,2}(?:\.\d{1,6})?),(-?\d{1,3}(?:\.\d{1,6})?)$/u.exec(key);
+  const pt = pointOfKey(key);
   if (pt !== null) {
-    const at = cellKey(Number(pt[1]), Number(pt[2])).slice("pt:".length);
+    const at = cellKey(pt.lat, pt.lon).slice("pt:".length);
     const r = await cache.get<unknown>("/v1/location", { at }, opts);
     if (r.state !== "fresh" && r.state !== "stale") return { kind: "failed" };
     const d = r.envelope.data;

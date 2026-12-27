@@ -80,8 +80,8 @@ const DEPARTURE_BOARD_MARKUP =
   `<tbody class="pcard__rest is-shown amchips nbchips"><tr class="pcard__dep pcard__dep--cancelled"><td class="pcard__when"><ins><del><td class="pcard__lc"><span class="pcard__badge--own pcard__badge--dark"><svg class="pcard__badgebg">` +
   `<td class="pcard__to"><span class="pcard__sevline"><span class="pcard__sev"><span class="pcard__dest"><td class="pcard__pf"><td class="pcard__st">` +
   `<span class="pcard__state pcard__state--late pcard__state--strong pcard__state--cancelled pcard__state--timetable pcard__state--noforecast">`;
-/** What a station's first cards take from shared functions: the refresh link, a source line, the lamp of a status that is not green. */
-const STATION_SHARED_MARKUP = `<a class="pcard__refresh"><p class="sources__line"><li class="statusline--amber statusline--red statusline--unknown">`;
+/** What a station's first cards take from shared functions: the refresh link, a source line, what a fold holds, the lamp of a status that is not green. */
+const STATION_SHARED_MARKUP = `<a class="pcard__refresh"><p class="sources__line"><li class="statusline--amber statusline--red statusline--unknown"><div class="pcard__morebody">`;
 
 /** The site's whole stylesheet, in the order Base.astro imports it. */
 export const SITE_CSS_SOURCES = [tokensCss, brandCss, siteCss] as const;

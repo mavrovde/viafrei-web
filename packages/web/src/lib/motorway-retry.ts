@@ -25,8 +25,7 @@ import { CARD_RETRY_KINDS, type CardRetryKind } from "./motorway-retry-href.js";
 
 export { CARD_RETRY_KINDS, CARD_RETRY_ROUTE, CARD_RETRY_WAITS_MS, cardRetryWaitsOf, motorwayRetryHref, type CardRetryKind } from "./motorway-retry-href.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
-import { AGENT_CLASS_HEADER } from "./agent-class.js";
-import { personAsks } from "./fuel-refresh.js";
+import { personsFragment } from "./fuel-refresh.js";
 
 /** Headers of every answer: one card of one page view, never kept, never indexed. */
 export const CARD_RETRY_HEADERS: Readonly<Record<string, string>> = {
@@ -73,8 +72,7 @@ export async function cardRetryRoute(request: Request, o: CardRetryOptions): Pro
   const refuse = (status: number): Response => new Response("", { status, headers: CARD_RETRY_HEADERS });
   const ask = cardRetryAskOf(new URL(request.url).searchParams);
   if (ask === null) return refuse(400);
-  const person = (request.headers.get(AGENT_CLASS_HEADER) ?? "").trim() === "" && personAsks({ method: request.method, headers: request.headers, url: request.url }, "fragment");
-  if (!person) return refuse(403);
+  if (!personsFragment(request)) return refuse(403);
   const r = await fetchMotorwayPageFromApi(ask.lang, ask.road, o.cache, { timeoutMs: o.timeoutMs, ...(o.endsAt === undefined ? {} : { endsAt: o.endsAt }), paging: { open: null }, onlyCard: ask.card, ...(ask.exit === null ? {} : { segment: ask.exit }) }, o.now);
   if (r.kind === "unavailable") return refuse(502);
   if (r.kind !== "page") return refuse(404);

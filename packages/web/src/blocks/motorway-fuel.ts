@@ -16,18 +16,16 @@ import { apiLangOf } from "../api/client.js";
 import { metaOf } from "../shared/answer-meta.js";
 import { duration } from "../shared/moments.js";
 import { isLang } from "../i18n/index.js";
-import { AGENT_CLASS_HEADER } from "../lib/agent-class.js";
 import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
-import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personAsks, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
+import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personsFragment, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
 import { choiceJunctionsOf, choiceOf, type ChoiceJunction, type MotorwayChoice } from "../lib/motorway-choice.js";
 import { SETTINGS } from "../lib/settings.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
 import { MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinWhenDay, contextOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
-import { creditsOf } from "../shared/credit-lines.js";
+import { atOf, berlinWhenDay, contextOf, readBlock, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { addressText, fuelNoteHtml, priceText, rulingLinesOf } from "./place-fuel.js";
+import { addressText, fuelFootHtml, fuelNoteHtml, GRADE_ORDER, isGrade, priceText, rulingLinesOf, type Grade } from "./place-fuel.js";
 import { isObj, num, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 
@@ -36,9 +34,6 @@ const MOTORWAY_FUEL_API_PATH = "/v1/motorways/{road}/fuel-options" as const;
 export const MOTORWAY_FUEL_MAX = SETTINGS.motorwayFuelMax;
 const ROOT = `<div class="motorway-fuel">`;
 
-const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
-type Grade = (typeof GRADE_ORDER)[number];
-const isGrade = (g: unknown): g is Grade => typeof g === "string" && (GRADE_ORDER as readonly string[]).includes(g);
 
 type MotorwayFuelStation = {
   readonly id: string;
@@ -109,14 +104,11 @@ function renderMotorwayFuelFromApi(lang: Lang, road: string, read: BlockRead, no
   const stations = (all as MotorwayFuelStation[]).slice(0, MOTORWAY_FUEL_MAX);
   if (stations.length === 0) return `${ROOT}${head}<p class="motorway__none">${esc(c.none)}</p></div>`;
   const windowS = num(d["windowSeconds"]);
-  const ctx = contextOf(lang, read);
-  // the MTS-K note stands in the Tankerkönig line's own element (the ruling's German text, so marked German)
-  const fuelCtx = { ...ctx, meta: { ...ctx.meta, language: "de", notesByFamily: Object.keys(ctx.meta.notesByFamily).length > 0 ? ctx.meta.notesByFamily : { tankerkoenig: ctx.meta.notes } } };
   return (
     `${ROOT}${head}` +
     (windowS === null ? "" : `<p class="motorway__note">${esc(fill(c.disclosure, { n: String(MOTORWAY_FUEL_MAX), w: duration(lang, windowS) }))}</p>`) +
     `<ul class="motorway__list">${stations.map((s) => `<li>${stationRow(lang, s, now)}</li>`).join("")}</ul>` +
-    `<footer class="pcard__foot">${sourcesFoot(lang, creditsOf(fuelCtx, [tk]))}</footer>` +
+    fuelFootHtml(lang, contextOf(lang, read), tk) +
     `</div>`
   );
 }
@@ -166,8 +158,7 @@ export async function motorwayFuelApiRoute(req: Request, o: MotorwayFuelApiOptio
   const road = q.get("road") ?? "";
   const lang = q.get("lang") ?? "";
   if (!MOTORWAY_NUMBER.test(road) || !isLang(lang)) return fuelAnswer(404, "");
-  const person = (req.headers.get(AGENT_CLASS_HEADER) ?? "").trim() === "" && personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment");
-  if (!person) return fuelAnswer(200, motorwayFuelRefused(lang));
+  if (!personsFragment(req)) return fuelAnswer(200, motorwayFuelRefused(lang));
   const stretch = segmentOf(q.get("stretch"));
   const towards = segmentOf(q.get("towards"));
   let choice: { readonly from_exit?: string; readonly to_exit?: string } = {};

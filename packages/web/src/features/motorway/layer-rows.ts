@@ -9,6 +9,7 @@ import { pointOf } from "../../blocks/osm-near.js";
 import { lineHtml, PAGE_ROWS, phonePage } from "../../lib/card-rows.js";
 import { isObj, nonBlank } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
+import { moreFold } from "../../shared/folds.js";
 
 /** A junction of the road (`listMotorways`), the one an API row names or the nearest to it. */
 export type LayerJunction = { readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number };
@@ -23,7 +24,7 @@ export function listMore(lang: Lang, lis: readonly string[], first = CARD_FIRST,
   // a card's own list gets a phone's page from the pager (`pageCard`), which reads its rows again
   const page = cls === null ? { rows: lis.slice(0, first).join(""), hidden: "", fold: "" } : phonePage(lang, lis.slice(0, first), lis.length > first);
   if (lis.length <= first) return ul([page.rows]) + page.fold;
-  return `${ul([page.rows])}<details class="pcard__more mwk__more"><summary class="pcard__moresum">${lineHtml(lang, esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: lis.length })), page.hidden)}</summary><div class="pcard__morebody">${ul(lis.slice(first))}</div></details>`;
+  return ul([page.rows]) + moreFold(lineHtml(lang, esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: lis.length })), page.hidden), ul(lis.slice(first)), "mwk__more");
 }
 
 /** A card's list of `sites` as their rows `lis`: on a page rendered for a position in the travel order around it (D13), else as given. */

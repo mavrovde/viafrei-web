@@ -14,6 +14,7 @@ import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { distanceText } from "./place-fuel.js";
 import { berlinWhen } from "./common.js";
+import { CONNECTORS, plugHtml, type Connector } from "../features/charging/plugs.js";
 import { arr, isObj, num, str } from "../shared/json.js";
 
 type Row = Readonly<Record<string, unknown>>;
@@ -21,10 +22,6 @@ type Row = Readonly<Record<string, unknown>>;
 /** The four power bands (today's `POWER_BANDS`): AC up to 22.2 kW, DC below 50, DC below 150, HPC from 150. */
 const POWER_BANDS = ["ac", "mid", "fast", "hpc"] as const;
 type PowerBand = (typeof POWER_BANDS)[number];
-/** The plugs the bar offers, in today's order, each by its own name except Type 2, which the page spells. */
-export const CONNECTORS = ["ccs2", "type2", "chademo", "mcs"] as const;
-export type Connector = (typeof CONNECTORS)[number];
-const CONNECTOR_NAME: Readonly<Record<Connector, string | null>> = { ccs2: "CCS2", type2: null, chademo: "CHAdeMO", mcs: "MCS" };
 /** The key of "operator not stated". */
 const NO_OPERATOR_KEY = "-";
 const BAND_CLASS: Readonly<Record<PowerBand, string>> = { ac: "AC", mid: "DC", fast: "DC", hpc: "HPC" };
@@ -194,12 +191,6 @@ function bandLabel(lang: Lang, b: PowerBand): string {
     hpc: fill(w.bandFrom, { kw: 150 }),
   };
   return `${BAND_CLASS[b]} ${ranges[b]}`;
-}
-
-/** A plug's label as HTML: Type 2 in the page's spelling, every other by its own name. */
-function plugHtml(lang: Lang, p: Connector): string {
-  const name = CONNECTOR_NAME[p];
-  return name === null ? esc(BLOCKS_COPY[lang].place.chargingFilter.type2) : `<span translate="no">${esc(name)}</span>`;
 }
 
 /** The circle's summary line (today's `chargingSummaryHtml`): its sites, and how many hold an HPC point. */

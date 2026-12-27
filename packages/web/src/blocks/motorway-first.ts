@@ -189,15 +189,16 @@ export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string 
 // The intro
 // ---------------------------------------------------------------------------
 
-/** The road's length along its own chains of the lines layer, km (the steps between two chains not counted); null without a line. */
-function roadKm(lines: BlockRead | null, road: string): number | null {
+/** The chains the lines layer holds of a road, in its order. */
+function chainsOfRoad(lines: BlockRead | null, road: string): ReturnType<typeof chainsOf> {
   const data = lines?.data;
   const features = typeof data === "object" && data !== null && Array.isArray((data as { features?: unknown }).features) ? ((data as { features: unknown[] }).features as { geometry?: { type?: string; coordinates?: unknown }; properties?: { road?: unknown } }[]) : [];
-  let m = 0;
-  for (const f of features) {
-    if (f.properties?.road !== road) continue;
-    for (const chain of chainsOf(f.geometry)) m += chainMetres(chain);
-  }
+  return features.filter((f) => f.properties?.road === road).flatMap((f) => chainsOf(f.geometry));
+}
+
+/** The road's length along its own chains of the lines layer, km (the steps between two chains not counted); null without a line. */
+function roadKm(lines: BlockRead | null, road: string): number | null {
+  const m = chainsOfRoad(lines, road).reduce((sum, chain) => sum + chainMetres(chain), 0);
   return m >= 1000 ? m / 1000 : null;
 }
 
@@ -210,9 +211,7 @@ const SPUR_TOUCH_M = 1_000;
 
 /** The road's chains of the lines layer, in the layer's (the road's) order, as [lon, lat] points. */
 function roadChains(lines: BlockRead | null, road: string): readonly Chain[] {
-  const data = lines?.data;
-  const features = typeof data === "object" && data !== null && Array.isArray((data as { features?: unknown }).features) ? ((data as { features: unknown[] }).features as { geometry?: { type?: string; coordinates?: unknown }; properties?: { road?: unknown } }[]) : [];
-  return features.filter((f) => f.properties?.road === road).flatMap((f) => chainsOf(f.geometry)).filter((c) => c.length > 0);
+  return chainsOfRoad(lines, road).filter((c) => c.length > 0);
 }
 
 const near = (p: readonly number[], lat: number, lon: number): number => metresBetween({ lat: p[1]!, lon: p[0]! }, { lat, lon });

@@ -52,6 +52,18 @@ type HomePlace = {
   readonly usedGeoIp: boolean;
 };
 
+/**
+ * What the visitor's address says of their place; null for whom it is not asked: a crawler, an objection signal
+ * (Art. 21(5) DSGVO, the Datenschutz page § "Ihr Ort"), or no local file.
+ */
+function rungOf(headers: { get(n: string): string | null }, o: { readonly geoipFile: string | undefined; readonly geo?: GeoIp | null }): ReturnType<typeof serverRung> | null {
+  if (CRAWLER.test(headers.get("user-agent") ?? "") || headers.get("sec-gpc") === "1" || headers.get("dnt") === "1") return null;
+  const geo = o.geo !== undefined ? o.geo : sharedGeoIp(o.geoipFile);
+  if (geo === null) return null;
+  const ip = clientIp(headers);
+  return serverRung(ip === null ? null : geo.lookup(ip));
+}
+
 export async function homePlace(
   headers: { get(n: string): string | null },
   lang: Lang,
@@ -62,36 +74,26 @@ export async function homePlace(
   // nothing at all, and an addressable key (`?at=`: a Gemeinde, a district, a postcode; never a point) is that place.
   const ask = o.url === undefined ? { kind: "none" as const } : placeScopeOf(new URL(o.url, "http://x").searchParams);
   if (ask.kind === "germany") return { source: "germany", place: null, usedGeoIp: false };
+  const render = (at: string, how: { readonly how: "page" | "ip"; readonly snap?: boolean }): ReturnType<typeof placeFirstRender> =>
+    placeFirstRender(at, lang, { ...o, ...how, request: { method: o.method ?? "GET", headers, ...(o.url === undefined ? {} : { url: o.url }) } });
   if (ask.kind === "at") {
-    const r = await placeFirstRender(ask.at, lang, { ...o, how: "page", request: { method: o.method ?? "GET", headers, ...(o.url === undefined ? {} : { url: o.url }) } });
+    const r = await render(ask.at, { how: "page" });
     if (r.kind === "deferred") return { source: "chosen", place: null, usedGeoIp: false, deferred: { at: ask.at, html: r.html } };
     if (r.kind === "place") return { source: "chosen", place: r.place, usedGeoIp: false };
   }
-  if (CRAWLER.test(headers.get("user-agent") ?? "")) return none;
-  // An objection signal (Art. 21(5) DSGVO, the Datenschutz page § "Ihr Ort"): no lookup at all.
-  if (headers.get("sec-gpc") === "1" || headers.get("dnt") === "1") return none;
-  const geo = o.geo !== undefined ? o.geo : sharedGeoIp(o.geoipFile);
-  if (geo === null) return none;
-  const ip = clientIp(headers);
-  const rung = serverRung(ip === null ? null : geo.lookup(ip));
-  if (rung.kind === "ip") {
-    // Owner 2026-10-12: the IP guess is a known position too — a person opening
-    // the home asks for its fuel prices (never a crawler: returned above).
-    // Only a top-level navigation by a person, never the meta refresh's marked reload (`lib/fuel-refresh.ts`).
-    const r = await placeFirstRender(rung.at, lang, { ...o, snap: true, how: "ip", request: { method: o.method ?? "GET", headers, ...(o.url === undefined ? {} : { url: o.url }) } });
-    if (r.kind === "deferred") return { source: "ip", place: null, usedGeoIp: true, deferred: { at: rung.at, html: r.html } };
-    return r.kind === "place" ? { source: "ip", place: r.place, usedGeoIp: true } : { ...none, usedGeoIp: true };
-  }
-  if (rung.kind === "outside") {
-    // #1070: the same rule as a browser fix — a neighbour's point near the border is answered as its nearest German
-    // place (the cards say so), one farther or any other country's address is "all of Germany", never an error.
-    if (rung.border === null) return { source: "outside", place: null, usedGeoIp: true };
-    const r = await placeFirstRender(rung.border, lang, { ...o, snap: true, how: "ip", request: { method: o.method ?? "GET", headers, ...(o.url === undefined ? {} : { url: o.url }) } });
-    if (r.kind === "deferred") return { source: "ip", place: null, usedGeoIp: true, deferred: { at: rung.border, html: r.html } };
+  const rung = rungOf(headers, o);
+  if (rung === null) return none;
+  // Owner 2026-10-12: the IP guess is a known position too — a person opening the home asks for its fuel prices (never a
+  // crawler: it has no rung). Only a top-level navigation by a person, never the meta refresh's marked reload
+  // (`lib/fuel-refresh.ts`). #1070: a neighbour's point near the border is answered as its nearest German place (the
+  // cards say so), one farther or any other country's address is "all of Germany", never an error.
+  const located = rung.kind === "ip" ? rung.at : rung.kind === "outside" ? rung.border : null;
+  if (located !== null) {
+    const r = await render(located, { snap: true, how: "ip" });
+    if (r.kind === "deferred") return { source: "ip", place: null, usedGeoIp: true, deferred: { at: located, html: r.html } };
     if (r.kind === "place") return { source: "ip", place: r.place, usedGeoIp: true };
-    return { source: "outside", place: null, usedGeoIp: true };
   }
-  return { ...none, usedGeoIp: true };
+  return { source: rung.kind === "outside" ? "outside" : "none", place: null, usedGeoIp: true };
 }
 
 /**
@@ -104,11 +106,8 @@ export function motorwayIpCell(
   o: { readonly geoipFile: string | undefined; readonly geo?: GeoIp | null },
 ): { readonly source: "ip" | "none" | "outside"; readonly at: string | null; readonly usedGeoIp: boolean } {
   const none = { source: "none" as const, at: null, usedGeoIp: false };
-  if (CRAWLER.test(headers.get("user-agent") ?? "") || headers.get("sec-gpc") === "1" || headers.get("dnt") === "1") return none;
-  const geo = o.geo !== undefined ? o.geo : sharedGeoIp(o.geoipFile);
-  if (geo === null) return none;
-  const ip = clientIp(headers);
-  const rung = serverRung(ip === null ? null : geo.lookup(ip));
+  const rung = rungOf(headers, o);
+  if (rung === null) return none;
   if (rung.kind === "ip") return { source: "ip", at: rung.at, usedGeoIp: true };
   // A neighbour's address: its cell too — the block then says how far the motorway is and where to join it in Germany.
   if (rung.kind === "outside" && rung.border !== null) return { source: "ip", at: rung.border, usedGeoIp: true };

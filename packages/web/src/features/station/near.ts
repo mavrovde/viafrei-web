@@ -18,14 +18,15 @@ import type { Lang } from "../../site/pages.js";
 import { isStationSlug, stationPath } from "../../site/stations.js";
 import { namesOsm, osmNoticeOf, osmStationNoticeHtml } from "./osm-notice.js";
 import { STATION_NEAR_M, STATION_NEIGHBOURS } from "./rules.js";
+import { pointOfKey } from "../../location/ladder.js";
 
 /** The block's root, as the digest wrote it and the near script checks it. */
 export const STATION_NEAR_OPEN = '<section class="station-near" id="station-near" aria-labelledby="station-near-t">';
 
 /** A key's point (`lat,lon`, 5 decimals): a point as it is, a Gemeinde by its key or its page's slug at its overview's point. */
 async function pointOf(cache: ApiCache, lang: Lang, at: string, timeoutMs: number): Promise<string | null | undefined> {
-  const pt = /^pt:(-?\d{1,2}(?:\.\d{1,6})?),(-?\d{1,3}(?:\.\d{1,6})?)$/u.exec(at);
-  if (pt !== null) return `${Number(pt[1]).toFixed(5)},${Number(pt[2]).toFixed(5)}`;
+  const pt = pointOfKey(at);
+  if (pt !== null) return `${pt.lat.toFixed(5)},${pt.lon.toFixed(5)}`;
   let slug: string | null | undefined = at.startsWith("slug:") ? at.slice("slug:".length) : null;
   if (/^ags:\d{8}$/u.test(at)) slug = await slugOfAgs(cache, at, timeoutMs);
   if (slug === null || slug === undefined) return slug;

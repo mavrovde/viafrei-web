@@ -11,11 +11,11 @@ import { withDeadline } from "../lib/fill.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { apiLangFor } from "../api/client.js";
-import { esc } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
 import { blockReadOf, speedRowsOn, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { isObj } from "../shared/json.js";
+import { stepFold } from "../shared/folds.js";
 
 type Row = Readonly<Record<string, unknown>>;
 
@@ -137,10 +137,7 @@ export function townFold(lang: Lang, next: TownNext | null): string {
   for (const id of held) asked.append("held", id);
   const url = `/fragment/more?${asked.toString()}`;
   const label = fill(c.listNext, { k, a: from + 1, b: from + k, n: total });
-  return (
-    `<details class="pcard__more pager" data-deps="1" data-more="${esc(url)}" data-loaded="${esc(fill(c.listLoaded, { k }))}" data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +
-    `<summary class="pcard__moresum">${esc(label)}</summary><div class="pcard__morebody"><a href="${esc(url)}" rel="nofollow">${esc(label)}</a></div></details>`
-  );
+  return stepFold(label, url, url, { ...c, loaded: fill(c.listLoaded, { k }) });
 }
 
 /** The card's read with the town's: the credits, notes and source ages of both, stale when either is. */

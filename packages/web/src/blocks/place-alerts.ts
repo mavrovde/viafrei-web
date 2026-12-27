@@ -21,6 +21,7 @@ import { showsOriginal } from "../i18n/original.js";
 import { foreignHtml, foreignNotes, foreignWords, translationOf, type ForeignText, type MessageTranslation } from "../shared/translation.js";
 import { isObj, strs } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
+import { moreFold } from "../shared/folds.js";
 
 const STATION_ALERTS_SHOWN = SETTINGS.stationAlertsShown;
 const ALERT_SHORT = SETTINGS.alertHeadlineShort;
@@ -88,7 +89,7 @@ export function stopAlertsHtml(lang: Lang, r: BlockRead, now: Date, germanHref: 
   const more = total - shown.length;
   const fold =
     total > 1 || !firstSaysAll
-      ? `<details class="pcard__more"><summary class="pcard__moresum">${esc(fill(s.alertsAll, { n: total }))}</summary><div class="pcard__morebody"><ul class="pcard__list">${shown.map((a) => `<li>${alertSentence(lang, a, now, true)}</li>`).join("")}</ul>${more > 0 ? `<p class="pcard__note">${esc(fill(s.alertsMore, { n: more }))}</p>` : ""}</div></details>`
+      ? moreFold(esc(fill(s.alertsAll, { n: total })), `<ul class="pcard__list">${shown.map((a) => `<li>${alertSentence(lang, a, now, true)}</li>`).join("")}</ul>${more > 0 ? `<p class="pcard__note">${esc(fill(s.alertsMore, { n: more }))}</p>` : ""}`)
       : "";
   // what is shown is credited: the first alert always, the listed ones when the fold lists them
   const credited = fold === "" ? [first] : shown;

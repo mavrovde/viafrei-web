@@ -6,6 +6,7 @@ import type { Attribution } from "../../shared/answer-meta.js";
 import { isKvbUnit, kvbUnitLabel } from "../../lib/kvb-units.js";
 import { isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
+import { moreFold } from "../../shared/folds.js";
 
 /** The city survey publishers, named as their own credit lines name them. */
 const SURVEY_PUBLISHER: Readonly<Record<string, string>> = { dresden_bf_haltestellen: "Landeshauptstadt Dresden", muenster_bf_haltestellen: "Stadtwerke Münster", vbb_haltestellenzugaenge: "VBB" };
@@ -80,5 +81,5 @@ export function equipmentHtml(lang: Lang, e: StopEquipment | null): string {
   const s = BLOCKS_COPY[lang].place.stations;
   const parts = [...(e.survey === null ? [] : [esc(e.survey)]), ...(e.out.length === 0 ? [] : [`<strong>${esc(s.outOfService)}:</strong> ${esc(e.out.join(", "))}`])];
   const summary = `${esc(s.facilities)}${e.down.length === 0 ? "" : ` · <strong>${esc(e.down.join(", "))}</strong>`}`;
-  return `<details class="pcard__more"><summary class="pcard__moresum">${summary}</summary><div class="pcard__morebody"><span class="pcard__sub pcard__fac">${parts.join(" · ")}</span></div></details>`;
+  return moreFold(summary, `<span class="pcard__sub pcard__fac">${parts.join(" · ")}</span>`);
 }

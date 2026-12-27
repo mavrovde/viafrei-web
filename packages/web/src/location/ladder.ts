@@ -27,6 +27,12 @@ export function cellKey(lat: number, lon: number): string {
   return `pt:${snap(lat, CELL_DEG.lat)},${snap(lon, CELL_DEG.lon)}`;
 }
 
+/** The position a `pt:` key names, as it stands in the key; null for any other key. */
+export function pointOfKey(key: string): { readonly lat: number; readonly lon: number } | null {
+  const m = /^pt:(-?\d{1,2}(?:\.\d{1,6})?),(-?\d{1,3}(?:\.\d{1,6})?)$/u.exec(key);
+  return m === null ? null : { lat: Number(m[1]), lon: Number(m[2]) };
+}
+
 /** What the server knows before any script runs: the IP rung's answer. */
 type ServerRung =
   /** A German address: cards for the Gemeinde its point lies in. */

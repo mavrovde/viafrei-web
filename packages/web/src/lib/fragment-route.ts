@@ -148,13 +148,19 @@ function fuelFailText(lang: Lang): string {
   return t(lang, "place.fuelUnavailable");
 }
 
-/** POST `/fragment/station-suggest` (2.4.6) — the station search's suggestions for what was typed, `{ q, lang }`. */
-export async function stationSuggestRoute(req: Request, api: SearchApi): Promise<Response> {
+/** What was typed in a search box and the page's language, from a POST's body; else the answer that refuses it. */
+async function typedOf(req: Request): Promise<{ readonly q: string; readonly lang: Lang } | Response> {
   if (req.method !== "POST") return emptyAnswer(405);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
-  if (b === null || lang === null || typeof b["q"] !== "string") return emptyAnswer(400);
-  const s = await fetchStationSuggest(b["q"], lang, api);
+  return b === null || lang === null || typeof b["q"] !== "string" ? emptyAnswer(400) : { q: b["q"], lang };
+}
+
+/** POST `/fragment/station-suggest` (2.4.6) — the station search's suggestions for what was typed, `{ q, lang }`. */
+export async function stationSuggestRoute(req: Request, api: SearchApi): Promise<Response> {
+  const ask = await typedOf(req);
+  if (ask instanceof Response) return ask;
+  const s = await fetchStationSuggest(ask.q, ask.lang, api);
   return s === null ? emptyAnswer(502) : html(s);
 }
 
@@ -164,11 +170,9 @@ export async function stationSuggestRoute(req: Request, api: SearchApi): Promise
  * nobody (no-store; nothing logs it).
  */
 export async function siteSearchRoute(req: Request, api: SearchApi): Promise<Response> {
-  if (req.method !== "POST") return emptyAnswer(405);
-  const b = await bodyOf(req);
-  const lang = b === null ? null : langOf(b);
-  if (b === null || lang === null || typeof b["q"] !== "string") return emptyAnswer(400);
-  const q = b["q"];
+  const ask = await typedOf(req);
+  if (ask instanceof Response) return ask;
+  const { q, lang } = ask;
   const r = await siteSearch(lang, q, { mode: "suggest" }, api);
   return r === null ? emptyAnswer(400) : html(renderResults(lang, q, r, { mode: "suggest" }));
 }
@@ -179,10 +183,8 @@ export async function siteSearchRoute(req: Request, api: SearchApi): Promise<Res
  * late or down leaves its groups out and the box says so; a 400 is what is no question (2–80 characters).
  */
 export async function suggestRoute(req: Request, api: SearchApi): Promise<Response> {
-  if (req.method !== "POST") return emptyAnswer(405);
-  const b = await bodyOf(req);
-  const lang = b === null ? null : langOf(b);
-  if (b === null || lang === null || typeof b["q"] !== "string") return emptyAnswer(400);
-  const s = await headerSuggest(lang, b["q"], api);
+  const ask = await typedOf(req);
+  if (ask instanceof Response) return ask;
+  const s = await headerSuggest(ask.lang, ask.q, api);
   return s === null ? emptyAnswer(400) : html(s);
 }

@@ -25,7 +25,7 @@ import { contextOf, readBlock } from "../blocks/common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pickCardsHtml, placePointOfPickFromApi } from "../blocks/place-pick.js";
-import { isPickKey } from "../location/ladder.js";
+import { isPickKey, pointOfKey } from "../location/ladder.js";
 import type { Lang } from "../site/pages.js";
 import { isPlaceSlug } from "../site/places.js";
 import { EMPTY_ASKS } from "./ask.js";
@@ -65,11 +65,6 @@ type PlaceApiAnswer =
   | { readonly kind: "far" }
   | { readonly kind: "failed" };
 
-
-const pointOfKey = (at: string): string | null => {
-  const m = /^pt:(-?\d{1,2}(?:\.\d{1,6})?),(-?\d{1,3}(?:\.\d{1,6})?)$/u.exec(at);
-  return m === null ? null : `${Number(m[1]).toFixed(5)},${Number(m[2]).toFixed(5)}`;
-};
 
 const asking = (o: PlaceApiOptions): boolean => o.request !== undefined && personAsks(o.request, o.view ?? "document");
 
@@ -207,7 +202,8 @@ export async function placeAnswerFromApi(at: string, lang: Lang, o: PlaceApiOpti
     if (slug === undefined) return { kind: "failed" };
     return slug === null ? { kind: "missing" } : slugCardsFromApi(lang, slug, o);
   }
-  const point = pointOfKey(at);
+  const named = pointOfKey(at);
+  const point = named === null ? null : `${named.lat.toFixed(5)},${named.lon.toFixed(5)}`;
   // a point snapped to its place keeps that place's key (`slug:kehl`); an unsnapped one keeps the key asked, as today's:
   // the device's cell (`pt:50.945,6.96`) goes back unchanged, never re-written as the five-decimal point the API is
   // asked at, which the visitor's island would then remember

@@ -11,6 +11,7 @@ import { numberFormat } from "../../lib/intl-formats.js";
 import { anyText, arr, isObj } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { staleOf } from "./card-parts.js";
+import { moreFold } from "../../shared/folds.js";
 
 type Warning = { /** What it warns of, by the answer's code or the DWD's event name. */ readonly hazard?: unknown; readonly event?: unknown; /** The DWD's own English text, as issued. */ readonly english?: { readonly headline: string; readonly description: string | null } | null; readonly headline: string; readonly description: string | null; readonly level: number; readonly until: string | null; readonly stretch: { readonly from: { readonly name: string }; readonly to: { readonly name: string } } | null };
 
@@ -44,7 +45,7 @@ function warningWords(lang: Lang, w: Warning): { readonly head: string; readonly
   const official = (of: string, t: string): string => `<span class="pcard__official" lang="${of}">${esc(t)}</span>`;
   const en = lang === "en" ? (w.english ?? null) : null;
   if (en !== null) {
-    const more = en.description === null ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(BLOCKS_COPY[lang].mw.warnDetails)}</summary><div class="pcard__morebody"><p class="pcard__official" lang="en">${esc(en.description)}</p></div></details>`;
+    const more = en.description === null ? "" : moreFold(esc(BLOCKS_COPY[lang].mw.warnDetails), `<p class="pcard__official" lang="en">${esc(en.description)}</p>`);
     return { head: official("en", en.headline), more };
   }
   const word = showsOriginal(lang) ? null : hazardWord(lang, w.hazard, w.event);

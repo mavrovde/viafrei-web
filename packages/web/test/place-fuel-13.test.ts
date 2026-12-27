@@ -131,6 +131,12 @@ describe("the fuel fragment from the API: a person's view", () => {
     expect(body).not.toContain(BLOCKS_COPY.de.fuel.note);
   });
 
+  it("the MTS-K note is marked German on a page whose answer is in another language", async () => {
+    const answer = recorded();
+    const { body } = await call(PATH.replace("lang=de", "lang=en"), PERSON, { listFuelOptions: () => ok({ ...answer, meta: { ...answer.meta, language: "en" } }) });
+    expect(all(body, 'span.credit__note[lang="de"]').map(text)).toEqual([MTSK_NOTE]);
+  });
+
   it("widens to the outer ring only when the inner one holds no station, and never past the ruling's bound", async () => {
     const { m, body } = await call(PATH, PERSON, { listFuelOptions: (u) => ok(u.searchParams.get("radius_m") === "5000" ? { ...recorded(), data: [] } : recorded()) });
     expect(fuelCalls(m).map((c) => c.url.searchParams.get("radius_m"))).toEqual(["5000", "10000"]);

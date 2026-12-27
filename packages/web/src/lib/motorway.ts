@@ -5,6 +5,7 @@
  */
 import { showQuery } from "./motorway-filter.js";
 import { carriesChargingFilterForm, chargingFilterForward } from "./charging-filter.js";
+import { SETTINGS } from "./settings.js";
 
 /**
  * The person's choice on a motorway page (#716, #892): the stretch and the
@@ -67,6 +68,20 @@ export function carriesMotorwayForm(html: string): boolean {
 /** The layer names the digest's filter knows (`LAYER_IDS` of `analysis/motorway-view.ts`, pinned by `test/motorway-716.test.ts`). */
 export const MOTORWAY_LAYERS = ["events", "parking", "charging", "weather", "cameras"] as const;
 
+/** The longest query the index's form takes (the main app's `INDEX_SEARCH_MAX`), and the longest with a digit (a motorway number). */
+export const INDEX_SEARCH_MAX = SETTINGS.motorwayIndexSearchMax;
+const INDEX_NUMBER_MAX = 12;
+/** What the index is searched for (`q`): letters, digits, spaces, `.` and `-` alone, cut to its length. */
+export function motorwaySearchOf(params: URLSearchParams): string {
+  const raw = params.get("q") ?? "";
+  return raw
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{N} .\-]/gu, "")
+    .replace(/\s+/gu, " ")
+    .trim()
+    .slice(0, /\d/u.test(raw) ? INDEX_NUMBER_MAX : INDEX_SEARCH_MAX);
+}
+
 /**
  * The index's search and order (#716 C1, 2.1.16): `q` and `sort=worst`/`sort=number` (#1182: the bare index is
  * most-affected first) —
@@ -77,13 +92,7 @@ export const MOTORWAY_LAYERS = ["events", "parking", "charging", "weather", "cam
  */
 export function motorwayIndexChoice(params: URLSearchParams): string {
   const out: string[] = [];
-  const raw = params.get("q") ?? "";
-  const q = raw
-    .normalize("NFC")
-    .replace(/[^\p{L}\p{N} .\-]/gu, "")
-    .replace(/\s+/gu, " ")
-    .trim()
-    .slice(0, /\d/u.test(raw) ? 12 : 40);
+  const q = motorwaySearchOf(params);
   if (q !== "") out.push(`q=${encodeURIComponent(q)}`);
   // #1182: the bare index is most-affected first; the natural order is the one asked for by name
   const sort = params.get("sort");

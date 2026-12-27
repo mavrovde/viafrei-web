@@ -1337,7 +1337,6 @@
       "bandRange": "{a}–{b} kW",
       "bandFrom": "ab {kw} kW",
       "plug": "Stecker",
-      "type2": "Typ 2",
       "freeNow": "jetzt frei",
       "apply": "Anwenden",
       "reset": "Filter zurücksetzen",

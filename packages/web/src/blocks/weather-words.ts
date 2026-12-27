@@ -10,6 +10,7 @@ import { esc } from "@viafrei/design";
 import { BLOCKS_COPY } from "./copy.js";
 import { showsOriginal } from "../i18n/original.js";
 import { isObj, str } from "../shared/json.js";
+import { moreFold } from "../shared/folds.js";
 
 type Obj = Readonly<Record<string, unknown>>;
 type Hazard = keyof (typeof BLOCKS_COPY)["de"]["hazards"];
@@ -65,5 +66,5 @@ export function eventHtml(lang: Lang, event: string | null): string {
 export function germanFoldHtml(lang: Lang, texts: readonly (string | null | undefined)[]): string {
   const body = texts.flatMap((t) => (typeof t === "string" && t.trim() !== "" ? [`<p class="pcard__official" lang="de">${esc(t)}</p>`] : [])).join("");
   const label = `${BLOCKS_COPY[lang].mw.warnDetails}${showsOriginal(lang) ? "" : ` (${BLOCKS_COPY[lang].entries.inGerman})`}`;
-  return body === "" ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(label)}</summary><div class="pcard__morebody">${body}</div></details>`;
+  return body === "" ? "" : moreFold(esc(label), body);
 }

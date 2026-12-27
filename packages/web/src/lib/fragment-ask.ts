@@ -27,7 +27,7 @@
 import { currentAgentClass } from "./agent-class.js";
 import { fragmentKeys, fragmentExpiry, signFragment, verifyFragment, type FragmentKeys } from "./fragment-token.js";
 import { approvedAgentAsks, asksFromPage, type AskingRequest } from "./fuel-refresh.js";
-import { cellKey } from "../location/ladder.js";
+import { cellKey, pointOfKey } from "../location/ladder.js";
 
 /** The scope of a body a page's placeholder carries for `POST /fragment/place`: its language, key and snap. */
 export const PLACE_FILL_SCOPE = "place";
@@ -45,8 +45,6 @@ export const PLACE_KEY_SCOPE = "place-key";
  * place cards answer with a border town is inside it. Geography, not a tunable limit.
  */
 export const POINT_BOX = { south: 46.27, north: 56.06, west: 4.87, east: 16.04 } as const;
-
-const POINT = /^pt:(-?\d{1,2}(?:\.\d{1,6})?),(-?\d{1,3}(?:\.\d{1,6})?)$/u;
 
 /** What a test names instead of the process's keys and clock. */
 type AskSigning = { readonly keys?: FragmentKeys | undefined; readonly nowMs?: number };
@@ -85,10 +83,9 @@ type KeyAsk =
 export function keyAskOf(req: AskingRequest, at: string, signed: boolean): KeyAsk {
   if (signed) return { kind: "read", at, signed: true };
   if (currentAgentClass() !== "search" && !asksFromPage(req) && !approvedAgentAsks(req)) return { kind: "refused" };
-  const m = POINT.exec(at);
+  const m = pointOfKey(at);
   if (m === null) return { kind: "read", at, signed: false };
-  const lat = Number(m[1]);
-  const lon = Number(m[2]);
+  const { lat, lon } = m;
   if (lat < POINT_BOX.south || lat > POINT_BOX.north || lon < POINT_BOX.west || lon > POINT_BOX.east) return { kind: "far" };
   const cell = cellKey(lat, lon);
   // a point on the grid keeps its own spelling (the island compares the answer's key with the one it asked)

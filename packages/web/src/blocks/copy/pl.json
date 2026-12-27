@@ -1417,7 +1417,6 @@
       "bandRange": "{a}–{b} kW",
       "bandFrom": "od {kw} kW",
       "plug": "Złącze",
-      "type2": "Typ 2",
       "freeNow": "wolne teraz",
       "apply": "Zastosuj",
       "reset": "Wyczyść filtry",

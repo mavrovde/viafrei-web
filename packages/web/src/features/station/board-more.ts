@@ -8,7 +8,6 @@
  * Without a script the fold holds a link to the board started at that row's minute (`boardHref`, nofollow). Like every
  * `/fragment/more` step it answers a crawler as it answers a person (no-store, noindex; no agent class is refused).
  */
-import { esc } from "@viafrei/design";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { isLang } from "../../i18n/index.js";
 import { dateTimeFormat } from "../../lib/intl-formats.js";
@@ -16,6 +15,7 @@ import { SETTINGS } from "../../lib/settings.js";
 import type { Lang } from "../../site/pages.js";
 import { isStationSlug } from "../../site/stations.js";
 import { type BoardFilter, boardFilterOf, boardHref, type BoardSide } from "./board-filter.js";
+import { stepFold } from "../../shared/folds.js";
 
 /** The `card` word of a board step on `/fragment/more`. */
 const BOARD_CARD = "board";
@@ -99,10 +99,7 @@ const berlinClock = (iso: string): string =>
 export function boardFold(ask: BoardMoreAsk, side: BoardSide, label: string): string {
   const c = BLOCKS_COPY[ask.lang].pager;
   const href = boardHref(ask.lang, ask.station, { ...ask.filter, side, time: { kind: "at", hhmm: berlinClock(ask.after) } });
-  return (
-    `<details class="pcard__more pager" data-deps="1" data-more="${esc(boardMoreOf(ask))}" data-loaded="${esc(c.loaded)}" data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +
-    `<summary class="pcard__moresum">${esc(label)}</summary><div class="pcard__morebody"><a href="${esc(href)}" rel="nofollow">${esc(label)}</a></div></details>`
-  );
+  return stepFold(label, boardMoreOf(ask), href, c);
 }
 
 /**

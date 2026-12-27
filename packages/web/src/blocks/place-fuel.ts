@@ -65,9 +65,9 @@ export const FUEL_CARD_NEAREST = 3;
  */
 export const FUEL_STATIONS_READ = SETTINGS.fuelStationsRead;
 /** The pump's column order (the main app's `FUEL_GRADE_ORDER`). */
-const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
-type Grade = (typeof GRADE_ORDER)[number];
-const isGrade = (g: unknown): g is Grade => typeof g === "string" && (GRADE_ORDER as readonly string[]).includes(g);
+export const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
+export type Grade = (typeof GRADE_ORDER)[number];
+export const isGrade = (g: unknown): g is Grade => typeof g === "string" && (GRADE_ORDER as readonly string[]).includes(g);
 
 type FuelPrice = { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: string; readonly current: boolean };
 type Address = { readonly street: string | null; readonly number: string | null; readonly postcode: string | null; readonly place: string | null };
@@ -125,6 +125,17 @@ export function distanceText(lang: Lang, metres: number): string {
 
 /** A price as a pump shows it, three decimals in the page's notation ("1,859"). */
 export const priceText = (lang: Lang, eur: number): string => numberFormat(TAGS[lang], { minimumFractionDigits: 3, maximumFractionDigits: 3, useGrouping: false }).format(eur);
+
+/**
+ * The foot of an answer with prices. The answer's own notes go into the Tankerkönig line (R6): the MTS-K note stands in
+ * the same element as the credit. `noteHtml` marks
+ * it German, whatever the language of the answer.
+ */
+export function fuelFootHtml(lang: Lang, ctx: RenderContext, tk: Attribution): string {
+  const { notesByFamily, notes } = ctx.meta;
+  const meta = { ...ctx.meta, notesByFamily: Object.keys(notesByFamily).length > 0 ? notesByFamily : { tankerkoenig: notes } };
+  return `<footer class="pcard__foot">${sourcesFoot(lang, creditsOf({ ...ctx, meta }, [tk]))}</footer>`;
+}
 
 /** Whether the answer carries the ruling's line, linked, and its note verbatim: else no price may be shown. */
 export function rulingLinesOf(meta: BlockRead["meta"]): Attribution | null {
@@ -235,9 +246,6 @@ export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, n
   const held = GRADE_ORDER.filter((g) => shown.stations.some((s) => s.openingState !== "closed" && s.prices.some((p) => p.fuel === g)));
   const order = byGrade(shown.stations, held, grade);
   const ctx: RenderContext = contextOf(lang, f.read);
-  // the answer's own notes go into the Tankerkönig line (R6): the MTS-K note stands in the same element as the credit
-  // (the note is the ruling's German text, checked above, so it is marked German whatever the answer's language)
-  const fuelCtx: RenderContext = { ...ctx, meta: { ...ctx.meta, language: "de", notesByFamily: Object.keys(ctx.meta.notesByFamily).length > 0 ? ctx.meta.notesByFamily : { tankerkoenig: ctx.meta.notes } } };
   const ring = `${numberFormat(TAGS[lang], { maximumFractionDigits: 0 }).format(f.radiusM / 1000)} km`;
   // the grade switch only where the page's script binds it (`placeFuelScript`, the slot's `.pcard__fuelout`): the
   // digest draws it in its `fuel` route's body alone (`fuelSwitch`), never in the cards it renders whole
@@ -257,7 +265,7 @@ export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, n
     gradeSwitch +
     list +
     notes +
-    `<footer class="pcard__foot">${sourcesFoot(lang, creditsOf(fuelCtx, [tk]))}</footer>` +
+    `${fuelFootHtml(lang, ctx, tk)}` +
     osm +
     `</div>`
   );

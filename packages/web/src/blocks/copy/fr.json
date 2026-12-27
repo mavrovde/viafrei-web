@@ -1338,7 +1338,6 @@
       "bandRange": "{a}–{b} kW",
       "bandFrom": "à partir de {kw} kW",
       "plug": "Prise",
-      "type2": "Type 2",
       "freeNow": "libre maintenant",
       "apply": "Appliquer",
       "reset": "Réinitialiser les filtres",

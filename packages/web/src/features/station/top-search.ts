@@ -8,6 +8,14 @@ declareHomeSlots(["station-top"]);
 
 type StationTopFetched = { readonly kind: "ok" | "kept"; readonly html: string } | { readonly kind: "error"; readonly html: string };
 
+/** The catalogue with `block` right after its search; unchanged without a search. */
+export function afterSearch(indexHtml: string, block: string): string {
+  const at = /<form class="stpage-search"[\s\S]*?<\/form>/u.exec(indexHtml);
+  if (at === null) return indexHtml;
+  const end = at.index + at[0].length;
+  return `${indexHtml.slice(0, end)}${block}${indexHtml.slice(end)}`;
+}
+
 /**
  * The search form, the digest's own shape (`stationSearchForm`, held equal by `test/station-suggest-246.test.ts`): GET
  * `q` to the station catalogue, no button (2.4.6) — it suggests stations as you type (`lib/suggest.ts`).
@@ -41,8 +49,5 @@ export function stationTopError(lang: Lang): string {
 export function withStationTop(indexHtml: string, top: StationTopFetched): string {
   if (top.kind === "error") return indexHtml;
   const block = top.html.replace(/<form class="station-top__search"[\s\S]*?<\/form>/u, "").replace(/<p class="station-top__cta">[\s\S]*?<\/p>/u, "");
-  const at = /<form class="stpage-search"[\s\S]*?<\/form>/u.exec(indexHtml);
-  if (at === null) return indexHtml;
-  const end = at.index + at[0].length;
-  return `${indexHtml.slice(0, end)}${block}${indexHtml.slice(end)}`;
+  return afterSearch(indexHtml, block);
 }

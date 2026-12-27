@@ -12,7 +12,7 @@ import { first } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill, plural } from "../src/blocks/copy.js";
 import { berlinWhen, readBlock, sourcesFoot, type BlockRead } from "../src/blocks/common.js";
-import { MOTORWAYS_PATH, fetchMotorwayTopFromApi, motorwayTopRows, renderMotorwayTop, topChips } from "../src/blocks/motorway-top.js";
+import { MOTORWAYS_PATH, fetchMotorwayTopFromApi, motorwayTopRows, renderMotorwayTop, topChips, worstFirst } from "../src/blocks/motorway-top.js";
 import { AFFECTED_PATH, fetchStationTopFromApi, renderStationTop, stationTopRows } from "../src/features/station/top.js";
 import { stationTopError } from "../src/features/station/top-search.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../src/shared/answer-meta.js";
@@ -127,6 +127,12 @@ describe("the motorway block", () => {
     expect(motorwayTopRows({ road: "A1" })).toBeNull();
     expect(motorwayTopRows([null, "A1", { road: 1, counts }, { road: "A2" }, { road: "A3", counts: { ...counts, jams: -1 } }])).toBeNull();
     expect(motorwayTopRows([null, { road: "A1", counts, worstDelayS: -5, ends: { from: "", to: "B" } }])).toEqual([{ road: "A1", counts, worstDelayS: null, ends: null }]);
+  });
+
+  it("the order of both motorway lists: the most affected first, equal ones by number, a row without counts last", () => {
+    const row = (road: string, jams: number | null, worstDelayS: number | null = null) => ({ road, worstDelayS, counts: jams === null ? null : { closures: 0, jams, warnings: 0, roadworks: 0 } });
+    const rows = [row("A9", null), row("A10", 0), row("A2", 0), row("A7", 2, 60), row("A8", 2, 600)];
+    expect(rows.sort(worstFirst).map((r) => r.road)).toEqual(["A8", "A7", "A2", "A10", "A9"]);
   });
 
   it("says an answer without its time is not current: the error note, no ranking", () => {

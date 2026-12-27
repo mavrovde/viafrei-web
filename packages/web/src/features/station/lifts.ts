@@ -9,6 +9,7 @@ import { foreignHtml, foreignNotes } from "../../shared/translation.js";
 import type { Lang } from "../../site/pages.js";
 import { card, footOf, germanCard, headSign, leadP } from "./card-parts.js";
 import { liftListsOf, type LiftRow, liftRowOf, type LiftWords, translatedTexts } from "./lift-view.js";
+import { moreFold } from "../../shared/folds.js";
 
 /** The lifts read's counts: out of service, and all; null when it failed. */
 export function liftCountsOf(lifts: BlockRead | null): { readonly out: number; readonly units: number } | null {
@@ -52,7 +53,7 @@ export function liftsCard(lang: Lang, r: BlockRead | null, slug: string | null, 
   const fold =
     working.length === 0
       ? ""
-      : `<details class="pcard__more"><summary class="pcard__moresum">${esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: `${String(working.length)} ${l.platformLift.ok}` }))}</summary><div class="pcard__morebody">${list}${items(working).join("")}</ul></div></details>`;
+      : moreFold(esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: `${String(working.length)} ${l.platformLift.ok}` })), `${list}${items(working).join("")}</ul>`);
   const notes = foreignNotes(lang, translatedTexts([...working, ...open]), { href: germanCard(slug, "lifts"), of: l.liftsTitle, germanOnly: "" }).map((n) => `<p class="pcard__note">${n}</p>`).join("");
   const body = leadP(fill(l.liftsLead, { n: counts.units })) + openHtml + fold + notes + staleHtml(lang, r, now);
   return card(lang, "lifts", l.liftsTitle, body, footOf(lang, r, answered.map((x) => x["sourceFamily"])), counts.out > 0, headSign(lang, r, now));
