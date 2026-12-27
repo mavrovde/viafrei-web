@@ -125,10 +125,12 @@ export function betweenOf(line: readonly (readonly LL[])[], junctions: readonly 
 /** One row of a card as the position list reads it: its `<li>`, and its metres along (null: no point, no badge). */
 type YouRow = { readonly li: string; readonly d: number | null };
 
-const off = (you: PageYou): boolean => !you.onRoad && you.entry !== null;
+const off = (you: PageYou): boolean => you.entry !== null;
 
-/** The travel order's sign: towards the last junction (`pos`, and with no direction the road's own order) or the first. */
-const signOf = (you: PageYou): number => (you.dir === "neg" ? -1 : 1);
+/** The metres ahead in the travel order: towards the last junction (`pos`, and with no direction the road's own order) or the first. */
+const aheadM = (you: PageYou, d: number): number => (you.dir === "neg" ? -d : d);
+/** Where a row lies in that order: here (0), ahead (1) or behind (-1). */
+const whereabouts = (you: PageYou, d: number): number => (Math.abs(d) <= HERE_M ? 0 : Math.sign(aheadM(you, d)));
 
 /**
  * A row's badge: "here"; with a direction (D13) the distance ahead or behind; without one the distance towards the
@@ -137,17 +139,17 @@ const signOf = (you: PageYou): number => (you.dir === "neg" ? -1 : 1);
 function badgeHtml(lang: Lang, you: PageYou, d: number): string {
   const c = BLOCKS_COPY[lang].mw.you;
   const o = off(you);
-  if (Math.abs(d) <= HERE_M) return `<span class="mwk__rel mwk__rel--here">${esc(o ? c.hereEntry : c.here)}</span> `;
+  if (whereabouts(you, d) === 0) return `<span class="mwk__rel mwk__rel--here">${esc(o ? c.hereEntry : c.here)}</span> `;
   const km = distanceText(lang, Math.abs(d));
-  const after = signOf(you) * d > 0;
+  const after = whereabouts(you, d) === 1;
   const arrow = `<span aria-hidden="true">${after ? "↓" : "↑"}</span>`;
   if (you.dir !== null) {
     const text = fill(after ? (o ? c.aheadEntry : c.ahead) : o ? c.behindEntry : c.behind, { km });
     return `<span class="mwk__rel mwk__rel--${after ? "ahead" : "behind"}">${arrow} ${esc(text)}</span> `;
   }
   // the road's end by its place name ("Richtung Köln-Lövenich"), the type word left out as today's badge does
-  const to = d > 0 ? you.last : you.first;
-  return `<span class="mwk__rel mwk__rel--towards">${arrow} ${esc(fill(o ? c.towardsEntry : c.towards, { km, to: to === null || to === undefined ? "" : (typedJunction(to.name)?.name ?? to.name) }))}</span> `;
+  const to = after ? you.last : you.first;
+  return `<span class="mwk__rel mwk__rel--towards">${arrow} ${esc(fill(o ? c.towardsEntry : c.towards, { km, to: to === null ? "" : (typedJunction(to.name)?.name ?? to.name) }))}</span> `;
 }
 
 /** The divider: where the person is on the road, or (off it) the entry they would join at, with its map links. */
@@ -156,7 +158,7 @@ function dividerHtml(lang: Lang, you: PageYou, hereList: string): string {
   if (off(you)) {
     const e = you.entry!;
     const named = you.picked && you.place !== null && you.place !== "";
-    const text = fillHtml(named ? c.youEntryPlace : c.youEntry, { km: distanceText(lang, e.metres), ...(named ? { place: you.place } : {}) }, { junction: junctionNumberedHtml(lang, e.j) });
+    const text = fillHtml(named ? c.youEntryPlace : c.youEntry, { km: distanceText(lang, e.metres), place: you.place ?? "" }, { junction: junctionNumberedHtml(lang, e.j) });
     return `<li class="mwk__you mwk__you--entry"><span class="mw-key mw-key--entry" aria-hidden="true"></span> <strong>${text}</strong>${mapPart(lang, e.j.lat, e.j.lon)}${hereList}</li>`;
   }
   // with a direction the two junctions are named in the travel order
@@ -174,13 +176,12 @@ const withBadge = (li: string, badge: string, cls = ""): string =>
  * (D13) the rows behind are muted and folded above the list under their count. The list's class is the card list's own.
  */
 export function youListHtml(lang: Lang, you: PageYou, rows: readonly YouRow[], cls = "pcard__list motorway__list"): string {
-  const sign = signOf(you);
-  const placed = rows.filter((r): r is YouRow & { d: number } => r.d !== null).sort((x, y) => sign * (x.d - y.d));
+  const placed = rows.filter((r): r is YouRow & { d: number } => r.d !== null).sort((x, y) => aheadM(you, x.d) - aheadM(you, y.d));
   const loose = rows.filter((r) => r.d === null).map((r) => r.li);
   const behind = you.dir === null ? "" : "mwk__behind";
-  const before = placed.filter((x) => Math.abs(x.d) > HERE_M && sign * x.d < 0).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d), behind));
-  const here = placed.filter((x) => Math.abs(x.d) <= HERE_M).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d)));
-  const after = placed.filter((x) => Math.abs(x.d) > HERE_M && sign * x.d > 0).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d)));
+  const before = placed.filter((x) => whereabouts(you, x.d) === -1).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d), behind));
+  const here = placed.filter((x) => whereabouts(you, x.d) === 0).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d)));
+  const after = placed.filter((x) => whereabouts(you, x.d) === 1).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d)));
   const hereList = here.length === 0 ? "" : `<ul class="mwk__herelist">${here.join("")}</ul>`;
   const c = BLOCKS_COPY[lang].mw.you;
   const head =
@@ -266,7 +267,8 @@ export function youMapLegendHtml(lang: Lang, you: PageYou): string {
 /** The position of an around answer as the page's cards and map read it; `place`: the answer's place name (a pick's). */
 export function pageYouOf(a: Around, how: AroundHow, place: string | null, dir: "pos" | "neg" | null = null): PageYou {
   const along = (kind: "parking" | "charging"): ReadonlyMap<string, number> => new Map(a.items.flatMap((x) => (x.kind !== kind || x.id === null || x.along === null ? [] : [[x.id, x.along] as const])));
-  const entryJ = a.entry === null ? undefined : a.junctions[a.entry.j];
+  const entry = a.onRoad ? null : a.entry;
+  const entryJ = entry === null ? undefined : a.junctions[entry.j];
   return {
     at: a.at,
     how,
@@ -275,7 +277,7 @@ export function pageYouOf(a: Around, how: AroundHow, place: string | null, dir: 
     radiusM: a.radiusKm * 1000,
     anchor: a.anchor,
     onRoad: a.onRoad,
-    entry: a.onRoad || entryJ === undefined || a.entry === null ? null : { j: entryJ, metres: a.entry.metres },
+    entry: entryJ === undefined || entry === null ? null : { j: entryJ, metres: entry.metres },
     between: betweenOf(a.line, a.junctions, a.anchor),
     first: a.junctions[0] ?? null,
     last: a.junctions.at(-1) ?? null,

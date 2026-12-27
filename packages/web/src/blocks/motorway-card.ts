@@ -105,25 +105,24 @@ export const CARD_KINDS = [
   ["bridges", "D"],
   ["borders", "D"],
 ] as const;
-const RANK = new Map<string, number>(CARD_KINDS.map(([k], i) => [k, i]));
-const TIER = new Map<string, string>(CARD_KINDS);
+const PLACES = new Map<string, { readonly tier: string; readonly rank: number }>(CARD_KINDS.map(([k, tier], rank) => [k, { tier, rank }]));
 
-type Laid = { readonly kind: string; readonly n: number | null; readonly failed: boolean; readonly html: string };
+type Laid = { readonly kind: string; readonly tier: string; readonly rank: number; /** Whether it counts no entry. */ readonly none: boolean; readonly failed: boolean; readonly html: string };
 
 const CARD_RE = /^<section class="pcard mwk[^"]*" id="mwk-([a-z]+)"/u;
 function parse(html: string): Laid {
-  const kind = CARD_RE.exec(html)?.[1];
-  if (kind === undefined || !RANK.has(kind)) throw new Error(`not a motorway card: ${html.slice(0, 80)}`);
-  const n = /<data class="mwk__n" value="(\d+)">/u.exec(html)?.[1];
-  return { kind, n: n === undefined ? null : Number(n), failed: html.includes('class="motorway__error"'), html };
+  const kind = CARD_RE.exec(html)?.[1] ?? "";
+  const place = PLACES.get(kind);
+  if (place === undefined) throw new Error(`not a motorway card: ${html.slice(0, 80)}`);
+  return { kind, ...place, none: html.includes('<data class="mwk__n" value="0">'), failed: html.includes('class="motorway__error"'), html };
 }
 
 /** Today's `compareCards`: the tier, then a card with entries before one without, then the registry. */
 function compare(a: Laid, b: Laid): number {
-  const t = (TIER.get(a.kind) ?? "D").localeCompare(TIER.get(b.kind) ?? "D");
+  const t = a.tier.localeCompare(b.tier);
   if (t !== 0) return t;
-  const e = Number(a.n === 0) - Number(b.n === 0);
-  return e !== 0 ? e : (RANK.get(a.kind) ?? 0) - (RANK.get(b.kind) ?? 0);
+  const e = Number(a.none) - Number(b.none);
+  return e !== 0 ? e : a.rank - b.rank;
 }
 
 /** A card's opening tag: its classes after "mwk", its id, its heading's id, its nosnippet mark. */
@@ -171,11 +170,11 @@ export function layoutCardsHtml(lang: Lang, cards: readonly string[], checkedAt:
     .filter((x) => x !== "")
     .map(parse)
     .sort(compare);
-  const empty = (x: Laid): boolean => x.n === 0 && !x.failed;
+  const empty = (x: Laid): boolean => x.none && !x.failed;
   // #987 (lost in the API move, rebuilt from the cards the page already holds): the bridges and borders (tier D) stand
   // compact in their own block after the grid, never in it
-  const grid = laid.filter((x) => !empty(x) && TIER.get(x.kind) !== "D");
-  const ref = laid.filter((x) => !empty(x) && TIER.get(x.kind) === "D");
+  const grid = laid.filter((x) => !empty(x) && x.tier !== "D");
+  const ref = laid.filter((x) => !empty(x) && x.tier === "D");
   const quiet = laid.filter(empty);
   const p = BLOCKS_COPY[lang].mw.panels;
   const checked = checkedAt === null ? "" : `<p class="mwk-quiet__checked"><time datetime="${esc(checkedAt.toISOString())}">${esc(fill(p.checked, { t: berlinWhen(lang, checkedAt, now) }))}</time></p>`;
