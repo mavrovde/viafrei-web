@@ -13,8 +13,8 @@ const main = (i: Island): HTMLElement | null => byId(i, "motorway-main");
  */
 const relink = (i: Island): void => {
   for (const a of i.d_.querySelectorAll("a.mw-in")) {
-    if (!i.links_.has(a)) i.links_.set(a, hrefOf(a));
-    const href = i.links_.get(a) ?? "";
+    const href = i.links_.get(a) ?? hrefOf(a);
+    i.links_.set(a, href);
     if (!href.startsWith("#")) continue;
     if (byId(i, href.slice(1)) !== null) a.setAttribute("href", href);
     else a.removeAttribute("href");

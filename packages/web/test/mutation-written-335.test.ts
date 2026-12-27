@@ -21,81 +21,90 @@ declare const s: { kind: string; list?: string }, p: { a: string | null; b: stri
 export {};
 `;
 
-type Case = { readonly text: string; readonly judged?: readonly string[]; readonly left?: readonly string[]; /** By its reason. */ readonly why?: string };
-const always = (c: string): string => `${c} => true`;
-const never = (c: string): string => `${c} => false`;
-const both = (c: string): string[] => [always(c), never(c)];
+/** Every mutant of the text: those judged, and those left out, each after its reason (`REASONS`). */
+type Case = { readonly text: string; readonly judged: readonly string[]; readonly left: readonly string[] };
+const REASONS: Readonly<Record<string, RegExp>> = { looks: /^a class/, separator: /^a separator/, format: /^a format/, texts: /^texts/, refused: /^refused/, told: /^another/ };
 
 const CASES: Readonly<Record<string, readonly Case[]>> = {
   "a class, a style, a drawing's measure": [
-    { text: 'export const t = `<p class="a${old ? " is-old" : ""}">`;', left: both("old"), why: "a class" },
-    { text: '`<i style="width:${w > 3 ? 1 : 2}px">`;', left: both("w > 3") },
-    { text: 'function f() { const cls = old ? "a" : "b"; return `<p class="${cls}">`; }', left: both("old") },
+    { text: 'export const t = `<p class="a${old ? " is-old" : ""}">`;', judged: [], left: ["looks: old => true", "looks: old => false"] },
+    { text: '`<i style="width:${w > 3 ? 1 : 2}px">`;', judged: [], left: ["looks: w > 3 => true", "looks: w > 3 => false", "looks: w > 3 => w >= 3"] },
+    { text: 'function f() { const cls = old ? "a" : "b"; return `<p class="${cls}">`; }', judged: [], left: ["looks: old => true", "looks: old => false"] },
   ],
   "not an element, a word, a link and its target, a label": [
-    ...['`<p${old ? " hidden" : ""}>`;', '`<p>${old ? "<b>old</b>" : ""}</p>`;', '`<a href="${old ? "/a" : "/b"}">`;', '`<li id="${old ? "a" : "b"}">`;', '`<p aria-label="${old ? "Old" : "New"}">`;', '`<p data-x="${old ? 1 : 2}" class="a">a</p>`;'].map((text) => ({ text, judged: both("old") })),
+    { text: '`<p${old ? " hidden" : ""}>`;', judged: ["old => true", "old => false"], left: [] },
+    { text: '`<p>${old ? "<b>old</b>" : ""}</p>`;', judged: ["old => true", "old => false"], left: [] },
+    { text: '`<a href="${old ? "/a" : "/b"}">`;', judged: ["old => true", "old => false"], left: [] },
+    { text: '`<li id="${old ? "a" : "b"}">`;', judged: ["old => true", "old => false"], left: [] },
+    { text: '`<p aria-label="${old ? "Old" : "New"}">`;', judged: ["old => true", "old => false"], left: [] },
+    { text: '`<p data-x="${old ? 1 : 2}" class="a">a</p>`;', judged: ["old => true", "old => false"], left: [] },
     // the road's condition in a sentence is no class, whatever its name
-    { text: 'function f() { const cls = old ? "wet" : "dry"; return `<p class="a">${cls}</p>`; }', judged: both("old") },
-    { text: 'function f() { const cls = old ? "wet" : "dry"; return `<p class="${cls}">${cls}</p>`; }', judged: both("old") },
-    { text: 'export const t = { cls: old ? "wet" : "dry" };', judged: both("old") },
+    { text: 'function f() { const cls = old ? "wet" : "dry"; return `<p class="a">${cls}</p>`; }', judged: ["old => true", "old => false"], left: [] },
+    { text: 'function f() { const cls = old ? "wet" : "dry"; return `<p class="${cls}">${cls}</p>`; }', judged: ["old => true", "old => false"], left: [] },
+    { text: 'export const t = { cls: old ? "wet" : "dry" };', judged: ["old => true", "old => false"], left: [] },
     // a function made inside such a place is called elsewhere too
-    { text: '`<p class="${[1].map((r) => { if (r > 2) return "b"; return "a"; })}">`;', judged: both("r > 2") },
+    { text: '`<p class="${[1].map((r) => { if (r > 2) return "b"; return "a"; })}">`;', judged: ["r > 2 => true", "r > 2 => false", "r > 2 => r >= 2"], left: [] },
   ],
   "a separator says nothing, a sign says something": [
-    { text: 'export const t = i > 0 ? ", " : "";', left: both("i > 0"), why: "a separator" },
-    { text: 'export const t = i > 0 ? " · " : ": ";', left: both("i > 0") },
-    ...[["→", "←"], ["↓", "↑"], ["&", "?"], [" – ", ""], ["one", ""]].map(([a, b]) => ({ text: `export const t = old ? "${a!}" : "${b!}";`, judged: both("old") })),
+    { text: 'export const t = i > 0 ? ", " : "";', judged: [], left: ["separator: i > 0 => true", "separator: i > 0 => false", "separator: i > 0 => i >= 0"] },
+    { text: 'export const t = i > 0 ? " · " : ": ";', judged: [], left: ["separator: i > 0 => true", "separator: i > 0 => false", "separator: i > 0 => i >= 0"] },
+    { text: 'export const t = old ? "→" : "←";', judged: ["old => true", "old => false"], left: [] },
+    { text: 'export const t = old ? "↓" : "↑";', judged: ["old => true", "old => false"], left: [] },
+    { text: 'export const t = old ? "&" : "?";', judged: ["old => true", "old => false"], left: [] },
+    { text: 'export const t = old ? " – " : "";', judged: ["old => true", "old => false"], left: [] },
+    { text: 'export const t = old ? "one" : "";', judged: ["old => true", "old => false"], left: [] },
   ],
   "a format's yes or no, not what decides what it names": [
-    { text: 'dateTimeFormat(lang, { hour12: false });', left: [`false => true`], why: "a format" },
-    { text: 'dateTimeFormat(lang, { day: "numeric", ...(base.startsWith("2") ? {} : { year: "numeric" }) });', judged: both('base.startsWith("2")') },
+    { text: "dateTimeFormat(lang, { hour12: false });", judged: ["dateTimeFormat(lang, { hour12: false }) => void 0"], left: ["format: false => true"] },
+    { text: 'dateTimeFormat(lang, { day: "numeric", ...(base.startsWith("2") ? {} : { year: "numeric" }) });', judged: ['dateTimeFormat(lang, { day: "numeric", ...(base.startsWith("2") ? {} : { year: "numeric" }) }) => void 0', 'base.startsWith("2") => true', 'base.startsWith("2") => false', 'base.startsWith("2") => base.endsWith("2")'], left: [] },
   ],
   "a question of the shape that the code after it needs": [
-    { text: 'if (!isObj(v) || typeof v["id"] !== "string") throw v; else lineHtml(v["id"]);', left: [never('!isObj(v) || typeof v["id"] !== "string"'), '!isObj(v) || typeof v["id"] !== "string" => !isObj(v)', '!isObj(v) || typeof v["id"] !== "string" => typeof v["id"] !== "string"'], judged: [always('!isObj(v) || typeof v["id"] !== "string"')], why: "refused" },
-    { text: 'export const t = isObj(v) ? v["a"] : null;', left: [always("isObj(v)")], judged: [never("isObj(v)")] },
-    { text: "export const t = p.a !== null && KINDS.has(p.a);", left: ["p.a !== null && KINDS.has(p.a) => KINDS.has(p.a)"], judged: ["p.a !== null && KINDS.has(p.a) => p.a !== null"] },
+    { text: 'if (!isObj(v) || typeof v["id"] !== "string") throw v; else lineHtml(v["id"]);', judged: ['!isObj(v) || typeof v["id"] !== "string" => true', 'lineHtml(v["id"]) => void 0'], left: ['refused: !isObj(v) || typeof v["id"] !== "string" => false', 'refused: !isObj(v) || typeof v["id"] !== "string" => !isObj(v)', 'refused: !isObj(v) || typeof v["id"] !== "string" => typeof v["id"] !== "string"'] },
+    { text: 'export const t = isObj(v) ? v["a"] : null;', judged: ["isObj(v) => false"], left: ["refused: isObj(v) => true"] },
+    { text: "export const t = p.a !== null && KINDS.has(p.a);", judged: ["p.a !== null && KINDS.has(p.a) => p.a !== null", "p.a !== null => p.a === null"], left: ["refused: p.a !== null && KINDS.has(p.a) => KINDS.has(p.a)"] },
   ],
   "a question of the shape that decides": [
     // whose credit stands: an occupancy without a source of its own
-    { text: 'export const t = isObj(x["occupancy"]) && typeof x["occupancy"]["sourceFamily"] !== "string";', judged: ['isObj(x["occupancy"]) && typeof x["occupancy"]["sourceFamily"] !== "string" => isObj(x["occupancy"])'] },
-    { text: 'export const t = isObj(v) ? (v["family"] ?? (typeof v["observedAt"] === "string" ? KINDS : null)) : null;', judged: both('typeof v["observedAt"] === "string"') },
-    { text: 'export const t = objs(v).some((q) => isObj(q) && isObj(q["availability"]));', judged: ['isObj(q) && isObj(q["availability"]) => isObj(q)'] },
+    { text: 'export const t = isObj(x["occupancy"]) && typeof x["occupancy"]["sourceFamily"] !== "string";', judged: ['isObj(x["occupancy"]) && typeof x["occupancy"]["sourceFamily"] !== "string" => isObj(x["occupancy"])', 'typeof x["occupancy"]["sourceFamily"] !== "string" => typeof x["occupancy"]["sourceFamily"] === "string"'], left: ['refused: isObj(x["occupancy"]) && typeof x["occupancy"]["sourceFamily"] !== "string" => typeof x["occupancy"]["sourceFamily"] !== "string"'] },
+    { text: 'export const t = isObj(v) ? (v["family"] ?? (typeof v["observedAt"] === "string" ? KINDS : null)) : null;', judged: ["isObj(v) => false", 'v["family"] ?? (typeof v["observedAt"] === "string" ? KINDS : null) => v["family"]', 'typeof v["observedAt"] === "string" => true', 'typeof v["observedAt"] === "string" => false'], left: ["refused: isObj(v) => true"] },
+    { text: 'export const t = objs(v).some((q) => isObj(q) && isObj(q["availability"]));', judged: ['objs(v).some((q) => isObj(q) && isObj(q["availability"])) => objs(v).every((q) => isObj(q) && isObj(q["availability"]))', 'isObj(q) && isObj(q["availability"]) => isObj(q)', 'isObj(q) && isObj(q["availability"]) => isObj(q["availability"])'], left: [] },
     // which closures count
-    { text: 'export const t = typeof s.list === "string" && phaseOf(s) === null;', judged: ['typeof s.list === "string" && phaseOf(s) === null => phaseOf(s) === null'] },
-    { text: 'export const t = KINDS.has(base) && typeof v !== "string" ? "unreadable" : base;', judged: ['KINDS.has(base) && typeof v !== "string" => KINDS.has(base)'] },
+    { text: 'export const t = typeof s.list === "string" && phaseOf(s) === null;', judged: ['typeof s.list === "string" && phaseOf(s) === null => typeof s.list === "string"', 'typeof s.list === "string" && phaseOf(s) === null => phaseOf(s) === null', 'typeof s.list === "string" => typeof s.list !== "string"', "phaseOf(s) === null => phaseOf(s) !== null"], left: [] },
+    { text: 'export const t = KINDS.has(base) && typeof v !== "string" ? "unreadable" : base;', judged: ['KINDS.has(base) && typeof v !== "string" => false', 'KINDS.has(base) && typeof v !== "string" => KINDS.has(base)', 'KINDS.has(base) && typeof v !== "string" => typeof v !== "string"'], left: ['told: KINDS.has(base) && typeof v !== "string" => true'] },
     // between two sources
-    { text: "export function f(around: unknown) { if (Array.isArray(around)) return objs(around); return objs(x); }", judged: both("Array.isArray(around)") },
-    { text: 'export const t = objs(Array.isArray(x["registers"]) ? x["registers"] : x["sources"]);', judged: both('Array.isArray(x["registers"])') },
-    { text: 'export const t = typeof x["year"] === "number" ? String(x["year"]) : null;', judged: both('typeof x["year"] === "number"') },
-    { text: 'export const t = KINDS.has(base) && !Array.isArray(x["registers"]) ? "no" : null;', judged: ['KINDS.has(base) && !Array.isArray(x["registers"]) => KINDS.has(base)'] },
+    { text: "export function f(around: unknown) { if (Array.isArray(around)) return objs(around); return objs(x); }", judged: ["Array.isArray(around) => true", "Array.isArray(around) => false"], left: [] },
+    { text: 'export const t = objs(Array.isArray(x["registers"]) ? x["registers"] : x["sources"]);', judged: ['Array.isArray(x["registers"]) => true', 'Array.isArray(x["registers"]) => false'], left: [] },
+    { text: 'export const t = typeof x["year"] === "number" ? String(x["year"]) : null;', judged: ['typeof x["year"] === "number" => true', 'typeof x["year"] === "number" => false'], left: [] },
+    { text: 'export const t = KINDS.has(base) && !Array.isArray(x["registers"]) ? "no" : null;', judged: ['KINDS.has(base) && !Array.isArray(x["registers"]) => false', 'KINDS.has(base) && !Array.isArray(x["registers"]) => KINDS.has(base)', 'KINDS.has(base) && !Array.isArray(x["registers"]) => !Array.isArray(x["registers"])'], left: ['told: KINDS.has(base) && !Array.isArray(x["registers"]) => true'] },
     // a value asked beside another, and one nobody knows
-    { text: "export const t = p.a !== null && p.a !== p.b;", judged: ["p.a !== null && p.a !== p.b => p.a !== p.b"] },
-    { text: "export const t = p.price !== null && old;", judged: ["p.price !== null && old => old"] },
-    { text: "export const t = p.a === null || p.a === p.b;", judged: ["p.a === null || p.a === p.b => p.a === p.b"] },
-    { text: 'export const t = typeof v === "number" && Number.isFinite(v);', judged: ['typeof v === "number" && Number.isFinite(v) => typeof v === "number"'] },
+    { text: "export const t = p.a !== null && p.a !== p.b;", judged: ["p.a !== null && p.a !== p.b => p.a !== null", "p.a !== null && p.a !== p.b => p.a !== p.b", "p.a !== null => p.a === null", "p.a !== p.b => p.a === p.b"], left: [] },
+    { text: "export const t = p.price !== null && old;", judged: ["p.price !== null && old => p.price !== null", "p.price !== null && old => old", "p.price !== null => p.price === null"], left: [] },
+    { text: "export const t = p.a === null || p.a === p.b;", judged: ["p.a === null || p.a === p.b => p.a === null", "p.a === null || p.a === p.b => p.a === p.b", "p.a === null => p.a !== null", "p.a === p.b => p.a !== p.b"], left: [] },
+    { text: 'export const t = typeof v === "number" && Number.isFinite(v);', judged: ['typeof v === "number" && Number.isFinite(v) => typeof v === "number"', 'typeof v === "number" && Number.isFinite(v) => Number.isFinite(v)', 'typeof v === "number" => typeof v !== "number"'], left: [] },
   ],
   "no text for an absent one": [
-    { text: 'lineHtml(p.a ?? "");', left: ['p.a ?? "" => p.a'], why: "refused" },
-    { text: "export const t: { a: string | null } = { a: s.list ?? null };", left: ["s.list ?? null => s.list"] },
+    { text: 'lineHtml(p.a ?? "");', judged: ['lineHtml(p.a ?? "") => void 0'], left: ['refused: p.a ?? "" => p.a'] },
+    { text: "export const t: { a: string | null } = { a: s.list ?? null };", judged: [], left: ["refused: s.list ?? null => s.list"] },
     // compared, or written into a page, where the mutant says "undefined"
-    { text: 'export const t = (s.list ?? "") === "";', judged: ['s.list ?? "" => s.list'] },
-    { text: "export const t = (s.list ?? null) !== null;", judged: ["s.list ?? null => s.list"] },
-    { text: 'export const t = `<p>${s.list ?? ""}</p>`;', judged: ['s.list ?? "" => s.list'] },
-    { text: "export const t = p.price ?? 0;", judged: ["p.price ?? 0 => p.price"] },
+    { text: 'export const t = (s.list ?? "") === "";', judged: ['(s.list ?? "") === "" => (s.list ?? "") !== ""', 's.list ?? "" => s.list'], left: [] },
+    { text: "export const t = (s.list ?? null) !== null;", judged: ["(s.list ?? null) !== null => (s.list ?? null) === null", "s.list ?? null => s.list"], left: [] },
+    { text: 'export const t = `<p>${s.list ?? ""}</p>`;', judged: ['s.list ?? "" => s.list'], left: [] },
+    { text: "export const t = p.price ?? 0;", judged: ["p.price ?? 0 => p.price"], left: [] },
   ],
   "texts put together are no sum": [
-    { text: "export const t = lineHtml(base) + lineHtml(lang);", left: ["lineHtml(base) + lineHtml(lang) => lineHtml(base) - lineHtml(lang)"], why: "texts" },
-    { text: 'export const t = base + ", ";', left: ['base + ", " => base - ", "'] },
-    { text: "export const t = countLines(base) + 1;", judged: ["countLines(base) + 1 => countLines(base) - 1"] },
+    { text: "export const t = lineHtml(base) + lineHtml(lang);", judged: [], left: ["texts: lineHtml(base) + lineHtml(lang) => lineHtml(base) - lineHtml(lang)"] },
+    { text: 'export const t = base + ", ";', judged: [], left: ['texts: base + ", " => base - ", "'] },
+    { text: "export const t = countLines(base) + 1;", judged: ["countLines(base) + 1 => countLines(base) - 1"], left: [] },
   ],
   "what another mutant tells already": [
-    { text: "export const t = old && i > 3 ? 1 : 2;", judged: ["old && i > 3 => old", "old && i > 3 => i > 3", never("old && i > 3")], left: [always("old && i > 3")], why: "another" },
-    { text: "export const t = old || i > 3 ? 1 : 2;", judged: [always("old || i > 3")], left: [never("old || i > 3")] },
-    { text: "export const t = old && i > 3 && w > 4;", judged: ["old && i > 3 && w > 4 => old && i > 3"], left: ["old && i > 3 && w > 4 => w > 4"] },
+    { text: "export const t = old && i > 3 ? 1 : 2;", judged: ["old && i > 3 => false", "old && i > 3 => old", "old && i > 3 => i > 3", "i > 3 => i >= 3"], left: ["told: old && i > 3 => true"] },
+    { text: "export const t = old || i > 3 ? 1 : 2;", judged: ["old || i > 3 => true", "old || i > 3 => old", "old || i > 3 => i > 3", "i > 3 => i >= 3"], left: ["told: old || i > 3 => false"] },
+    { text: "export const t = old && i > 3 && w > 4;", judged: ["old && i > 3 && w > 4 => old && i > 3", "old && i > 3 => old", "old && i > 3 => i > 3", "i > 3 => i >= 3", "w > 4 => w >= 4"], left: ["told: old && i > 3 && w > 4 => w > 4"] },
   ],
 };
 
 const name = (m: Mutant): string => `${m.was} => ${m.now}`;
+const reasonOf = (why: string): string => Object.entries(REASONS).find(([, r]) => r.test(why))?.[0] ?? why;
 const planned = Object.values(CASES).flat().map(({ text }, i) => {
   const whole = `${GIVEN}${text}\n`;
   return { text: whole, changes: changesIn(`packages/web/src/example${String(i)}.ts`, whole) };
@@ -110,8 +119,7 @@ describe("what is judged and what is left out", { timeout: 60_000 }, () => {
     it(title, () => {
       for (const [i, c] of cases.entries()) {
         const { judged, leftOut } = settled(planned[first + i]!.changes, (x) => refused.has(x), () => false);
-        expect(judged.map(name), c.text).toEqual(expect.arrayContaining([...(c.judged ?? [])]));
-        expect(leftOut.filter((m) => c.why === undefined || m.why.includes(c.why)).map(name), c.text).toEqual(expect.arrayContaining([...(c.left ?? [])]));
+        expect({ judged: judged.map(name), left: leftOut.map((m) => `${reasonOf(m.why)}: ${name(m)}`) }, c.text).toEqual({ judged: c.judged, left: c.left });
       }
     });
   }

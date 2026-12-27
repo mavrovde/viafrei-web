@@ -10,7 +10,7 @@ import { setText, tell, type Island } from "./page.js";
 import { fillIn, foundBy, pillName } from "./words.js";
 
 /** THE link of a place on this page. #1112: the page that shows a key from `?at=` is this one, except a place page, which IS its place: there, the home. */
-export const linkOf = (i: Island, at: string | null, slug: string | null): string => placeHref(i.cfg_.lang, !!i.road_, i.onPlace_ ? `/${i.cfg_.lang}` : i.base_, at, slug);
+export const linkOf = (i: Island, at: string | null | undefined, slug: string | null): string => placeHref(i.cfg_.lang, !!i.road_, i.onPlace_ ? `/${i.cfg_.lang}` : i.base_, at, slug);
 
 /**
  * Names `named` in the pill, found by `how`; null is no place. #1143: the link names the place the text names. `at`
@@ -20,13 +20,15 @@ export const linkOf = (i: Island, at: string | null, slug: string | null): strin
  * label), whatever name an answer gave its cards: a motorway's "around you" names its stretch by the nearest
  * junction's town ("A5 · Butzbach" for a remembered Alsdorf). Every name passes here. A position ("use my location")
  * is no choice: its answer names it.
+ * Naming it ends "locating".
  */
 export const setPill = (i: Island, named: string | null, how: string, at?: string | null, slug: string | null = null): void => {
   const kept = keptNow(i);
-  const label = named && kept?.how === "manual" && kept.at === at ? kept.label : named;
+  const label = kept?.how === "manual" && kept.at === at ? kept.label : named;
   const words = i.words_;
   i.name_ = label ?? "";
-  if (label === null || at !== undefined) i.pill_.setAttribute("href", label === null ? i.base_ : linkOf(i, at ?? null, slug));
+  i.pill_.removeAttribute("aria-busy");
+  if (label === null || at !== undefined) i.pill_.setAttribute("href", label === null ? i.base_ : linkOf(i, at, slug));
   setText(i.pillName_, pillName(label, i.road_?.road, i.back_?.label, words.choose));
   setText(i.pillHow_, label === null ? words.choose : how === "browser" && i.rough_ ? words.rough : (foundBy(words, how, kept?.how) ?? ""));
   // #1088: the headline (`lib/place-head.ts`) follows: which radio is on, the source line, "aktualisiert für"
@@ -37,7 +39,6 @@ export const loaded = (i: Island, label: string): string => fillIn(i.words_.load
 
 /** Shows what is held, whatever it is by now. */
 export const reveal = (i: Island): void => {
-  if (!i.pending_) return;
   i.pending_ = false;
   i.slot_.removeAttribute("data-pending");
   i.slot_.removeAttribute("aria-busy");
@@ -48,6 +49,7 @@ export const unhold = (i: Island): void => {
   setText(i.pillName_, i.held_.text_);
   i.name_ = i.held_.name_;
   setText(i.pillHow_, i.held_.how_);
+  i.pill_.removeAttribute("aria-busy");
   i.pill_.setAttribute("href", i.held_.href_);
   reveal(i);
   tell(i, "vf:place", { label: i.shown_ === null ? null : i.held_.name_, how: i.source_, outside: i.outside_ });

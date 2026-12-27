@@ -3,14 +3,13 @@
  * server's cards back, so the page never jumps from the IP's place to the visitor's (owner 2026-10-12). Then (`start`)
  * the ladder decides which place it is (`rungOf`).
  */
-import { load, ownShown, settle } from "./cards.js";
-import { showStar } from "./chips.js";
+import { fallBack, rest, retire, settle } from "./cards.js";
 import { putInHeader } from "./choose.js";
-import { backFrom, type KeptPlace } from "./kept.js";
+import { backFrom } from "./kept.js";
 import { locate } from "./locate.js";
 import { forget, keptNow, touch } from "./memory.js";
 import { showKept, type Island } from "./page.js";
-import { hold, reveal, setPill, unhold } from "./pill.js";
+import { hold, setPill } from "./pill.js";
 import { isFixed, noPlace, rungOf } from "./state.js";
 
 /** The first step, run before anything is awaited. */
@@ -42,36 +41,18 @@ const startHeader = (i: Island): void => {
   const kept = keptNow(i);
   if (kept !== null && kept.at !== null) putInHeader(i, kept.at, kept.label, "saved");
   showKept(i, kept !== null);
-  // #1186: on the page of the object the last click found the visitor at, its ★ keeps that object
-  showStar(i);
 };
 /** The address or the page names the place: nothing is loaded over it. */
 const startFixed = (i: Island): void => {
   const kept = keptNow(i);
   const germany = i.cfg_.server.source === "germany";
   showKept(i, kept !== null);
-  showStar(i);
   // #1088: `?scope=de` keeps the remembered place as the one the place radio goes back to, loaded only on a click
-  if (kept !== null && germany) i.back_ = kept.at === null ? (backFrom(kept) ?? i.back_) : { at: kept.at, how: kept.how, label: kept.label };
+  if (kept !== null && germany) i.back_ = kept.at === null ? backFrom(kept) : { at: kept.at, how: kept.how, label: kept.label };
   if (germany || (i.onPlace_ && kept?.at === null)) setPill(i, null, "none");
   // #1187: a place page is its place's cards; the pill stays the visitor's own place, never the page's
   else if (i.onPlace_ && kept !== null) setPill(i, kept.label, "saved", kept.at);
   settle(i);
-};
-
-/** The kept place: its cards, unless they are the ones shown. */
-const showKeptPlace = async (i: Island, kept: KeptPlace): Promise<void> => {
-  if (kept.at === i.shown_) {
-    i.source_ = "saved";
-    setPill(i, kept.label, "saved", kept.at);
-    reveal(i);
-    if (kept.how === "browser") ownShown(i);
-  } else if (await load(i, kept.at, "saved")) {
-    i.source_ = "saved";
-    reveal(i);
-  }
-  // #1153: said whether or not its cards came: the line is about this device, not about the cards
-  showKept(i, true);
 };
 
 export const start = async (i: Island): Promise<void> => {
@@ -85,15 +66,17 @@ export const start = async (i: Island): Promise<void> => {
   // only "denied": a one-visit grant reads "prompt" on the next load, and that is no withdrawal
   if (kept?.how === "browser" && allowed === "denied") {
     forget(i, false);
+    showKept(i, false);
     kept = null;
+    // a refused click was answered first and asked for its cards: they are not shown any more
+    if (i.going_) {
+      retire(i);
+      return rest(i);
+    }
   }
+  // the visitor chose, or asked for their position, meanwhile: the ladder is over, and that choice ends the beginning
+  if (i.locate_ > 0) return;
   if (kept !== null) touch(i, kept);
-  const rung = rungOf(allowed, kept);
-  if (rung === "fix") return locate(i, false, kept as KeptPlace | null, () => settle(i));
-  if (rung !== "germany") {
-    if (kept !== null) await showKeptPlace(i, kept as KeptPlace);
-    // not swapped (nothing kept, or the load failed): the server's cards and pill, as rendered
-    unhold(i);
-  }
-  settle(i);
+  if (rungOf(allowed, kept) === "fix") locate(i, false);
+  else await fallBack(i);
 };
