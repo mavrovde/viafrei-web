@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Frühere Statusseite und Betriebskonsole (eingestellt am 18.11.2026)"
+  },
+  {
+    "p": "Bis zum 18.11.2026 betrieben wir unter status.viafrei.de eine Statusseite und unter admin.viafrei.de eine Betriebskonsole; beide waren nur dem Betreiber zugänglich. Beide Adressen sind abgeschaltet und ihre Einträge im Namensdienst gelöscht. Cookies der Konsole (Anmeldung des Betreibers) werden nicht mehr gesetzt. Besucher der Website viafrei.de und des MCP-Endpunkts wurden in der Konsole nie erfasst: Sie hat keine Angaben aus deren Aufrufen gespeichert, und für den Aufruf der Statusseite haben wir kein Zugriffsprotokoll geschrieben."
+  },
+  {
+    "p": "Erhalten bleibt das Prüfprotokoll der Konsole. Es enthält je Eintrag den Zeitpunkt, den Handelnden (den Betreiber), die Aktion, die betroffene Funktion oder Einstellung, die Werte davor und danach, das Ergebnis und die IP-Adresse des Betreibers, von der die Anfrage kam; es betrifft nur Handlungen des Betreibers (Art. 6 Abs. 1 lit. f DSGVO: Nachvollziehbarkeit von Änderungen am Betrieb, Erkennen von Missbrauch). Es kann nachträglich nicht geändert werden, mit einer Ausnahme: Zwölf Monate nach einem Eintrag wird dessen IP-Adresse automatisch gelöscht; der Eintrag bleibt danach ohne IP-Adresse erhalten und lässt sich keiner Person außer dem Betreiber mehr zuordnen. In unseren nächtlichen Datensicherungen ist die Adresse noch enthalten, bis die jeweilige Sicherung im regelmäßigen Wechsel gelöscht wird; wir bewahren nur die sieben jüngsten Sicherungen auf. Zum Zeitpunkt dieser Erklärung enthält das Prüfprotokoll keine Einträge. Ebenso bleiben aggregierte Betriebsstatistiken (Zählwerte zu Abrufen und Datenquellen ohne Angaben zu einzelnen Personen) erhalten."
+  }
+]

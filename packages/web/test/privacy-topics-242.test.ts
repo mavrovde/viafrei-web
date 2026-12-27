@@ -16,11 +16,12 @@ const CARDS: readonly TopicCard[] = [
   { id: "fuel", title: "Tanken", attention: false },
 ];
 import { EVENTS, REFRESH_HOWS, REFRESH_RESULTS } from "../src/analytics/events.js";
+import { PRIVACY } from "./privacy-notice.js";
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => readFileSync(new URL(rel, REPO), "utf8");
 const flat = (s: string): string => s.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
-const src = read("packages/web/src/components/LegalPrivacy.astro");
+const src = PRIVACY;
 const themen = flat(src.slice(src.indexOf('<h3 id="themen">'), src.indexOf('<h3 id="ort">')));
 const s5 = src.slice(src.indexOf("<h2>5. Google Analytics — nur mit Ihrer Einwilligung</h2>"), src.indexOf('<p id="ga-ereignisse">'));
 

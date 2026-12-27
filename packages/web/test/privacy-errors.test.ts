@@ -13,11 +13,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MESSAGE_MAX_CHARS, STACK_MAX_BYTES } from "../src/lib/log-mask.js";
+import { PRIVACY } from "./privacy-notice.js";
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => readFileSync(new URL(rel, REPO), "utf8");
 
-const privacy = read("packages/web/src/components/LegalPrivacy.astro");
+const privacy = PRIVACY;
 const start = privacy.indexOf('<h3 id="fehlermeldungen">');
 const section = privacy.slice(start, privacy.indexOf('<h2 id="besucherzaehlung">', start));
 // viafrei-web#2: migration 0132 as the pinned viafrei-database release carries it — squashed into its baseline
@@ -27,7 +28,7 @@ describe("Fehlermeldungen unserer Dienste (#741 T12)", () => {
   it("exists once, at the end of section 3, and the MCP paragraph points at it", () => {
     expect(start).toBeGreaterThan(privacy.indexOf('<h3 id="live-abfragen">'));
     expect(privacy.indexOf('<h3 id="fehlermeldungen">', start + 1)).toBe(-1);
-    expect(privacy).toContain("eine Sicherung oder Archivierung findet nicht statt.\n    Ausgenommen sind allein die darin enthaltenen Warn- und Fehlermeldungen: Sie übernehmen wir zuvor bereinigt in unsere Datenbank, wie unter");
+    expect(privacy).toContain("eine Sicherung oder Archivierung findet nicht statt. Ausgenommen sind allein die darin enthaltenen Warn- und Fehlermeldungen: Sie übernehmen wir zuvor bereinigt in unsere Datenbank, wie unter");
   });
   it("states the bounds the mask and the table enforce", () => {
     expect(section).toContain(`auf ${String(MESSAGE_MAX_CHARS)} Zeichen gekürzter Meldungstext`);

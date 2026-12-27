@@ -1,0 +1,39 @@
+[
+  {
+    "h2": "6. Kontaktaufnahme per E-Mail"
+  },
+  {
+    "p": "Schreiben Sie uns an die oben genannte Adresse, verarbeiten wir Ihre Angaben ausschließlich zur Bearbeitung Ihrer Anfrage (Art. 6 Abs. 1 lit. f DSGVO, bei vertraglichen Anliegen Art. 6 Abs. 1 lit. b DSGVO). Die Nachrichten werden gelöscht, sobald die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungsfristen entgegenstehen."
+  },
+  {
+    "h2": "7. Ihre Rechte"
+  },
+  {
+    "p": "Sie haben uns gegenüber das Recht auf:"
+  },
+  {
+    "ul": [
+      "Auskunft über die zu Ihrer Person gespeicherten Daten (Art. 15 DSGVO),",
+      "Berichtigung unrichtiger Daten (Art. 16 DSGVO),",
+      "Löschung (Art. 17 DSGVO),",
+      "Einschränkung der Verarbeitung (Art. 18 DSGVO),",
+      "Datenübertragbarkeit (Art. 20 DSGVO),",
+      "Widerspruch gegen eine Verarbeitung, die auf Art. 6 Abs. 1 lit. f DSGVO beruht (Art. 21 DSGVO) — zur Besucherzählung siehe den <a href=\"#widerspruch-besucherzaehlung\">Hinweis zum Widerspruch unter Punkt 4</a>."
+    ]
+  },
+  {
+    "p": "Für die Ausübung genügt eine formlose Nachricht an die oben genannte E-Mail-Adresse."
+  },
+  {
+    "h2": "8. Beschwerderecht bei der Aufsichtsbehörde"
+  },
+  {
+    "p": "Unabhängig davon können Sie sich nach Art. 77 DSGVO bei einer Datenschutz-Aufsichtsbehörde beschweren. Zuständig ist {authority}; Sie können sich auch an die Aufsichtsbehörde Ihres gewöhnlichen Aufenthaltsorts wenden."
+  },
+  {
+    "h2": "9. Anbieterangaben"
+  },
+  {
+    "p": "Name und Anschrift des Verantwortlichen stehen zusätzlich im <a href=\"{imprint}\">Impressum</a>."
+  }
+]

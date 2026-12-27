@@ -10,9 +10,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { LEGAL_TEXTS } from "../src/site/legal-texts.js";
+import { noticeOf, PRIVACY } from "./privacy-notice.js";
 
 const read = (p: string): string => readFileSync(new URL(p, import.meta.url), "utf8");
-const src = read("../src/components/LegalPrivacy.astro");
+const src = PRIVACY;
 const layout = read("../src/layouts/Legal.astro");
 const pageMap = read("../../../scripts/site-pages.txt");
 const flat = (s: string): string => s.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
@@ -37,7 +38,7 @@ describe("#1235 the privacy page's host", () => {
   });
 
   it("stands outside any conditional branch", () => {
-    expect(src.slice(start, end)).not.toMatch(/[{}]/u);
+    for (const facts of [{ analytics: false }, { clarity: false }, { motorwayAround: false }, { id: { addressPending: true } }]) expect(noticeOf(facts), JSON.stringify(facts)).toContain(src.slice(start, end));
   });
 
   it("is rendered for every language route of the page map, with no language branch", () => {

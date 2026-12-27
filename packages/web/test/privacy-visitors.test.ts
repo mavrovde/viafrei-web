@@ -18,13 +18,14 @@ import { describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { appSource } from "./app-source.js";
 import { appReference } from "./app-reference.js";
+import { PRIVACY } from "./privacy-notice.js";
 const { PAGES_PER_VISIT_BUCKETS, SEARCH_ENGINES, SITE_VISIT_DEVICES } = await appReference(import.meta.url, "ingest:platform/site-visits.js");
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => appSource(rel) ?? readFileSync(new URL(rel, REPO), "utf8");
 const flat = (s: string): string => s.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
 
-const src = read("packages/web/src/components/LegalPrivacy.astro");
+const src = PRIVACY;
 const text = flat(src);
 const s4 = src.indexOf('<h2 id="besucherzaehlung">4. Besucherzählung ohne Cookies</h2>');
 const box = src.indexOf('<section class="legal__box" id="widerspruch-besucherzaehlung"');
@@ -51,7 +52,7 @@ describe("section 3 of the privacy notice (T1)", () => {
 describe("section 4, Besucherzählung ohne Cookies (T2)", () => {
   it("sits between section 3 and section 5, in both variants of the page", () => {
     expect(s4).toBeGreaterThan(src.indexOf("<h2>3. Server-Logfiles</h2>"));
-    expect(s4).toBeLessThan(src.indexOf("!analytics &&"));
+    expect(s4).toBeLessThan(src.indexOf("<h2>5. Kein Tracking, keine Drittanbieter</h2>"));
     expect(all(src, "h2").map(nodeText)).toContain("5. Kein Tracking, keine Drittanbieter");
     expect(all(src, "h2").map(nodeText)).toContain("5. Google Analytics — nur mit Ihrer Einwilligung");
     for (const [n, h] of [[6, "Kontaktaufnahme per E-Mail"], [7, "Ihre Rechte"], [8, "Beschwerderecht bei der Aufsichtsbehörde"], [9, "Anbieterangaben"]] as const) {

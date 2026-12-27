@@ -20,6 +20,7 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { SID_ACCEPT, SID_JS, SID_ROUTE, SID_STORE_JS, SID_STORE_KEY, sidFiguresHtml, sidGateHtml, sidNoteHtml, sidPurposeHtml, sidRoadGateHtml, sidScript } from "../src/lib/sid.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { TERMS } from "../src/site/terms.js";
+import { PRIVACY } from "./privacy-notice.js";
 
 type Store = { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void };
 type Mem = Store & { readonly map: Map<string, string> };
@@ -529,7 +530,7 @@ describe("no figure without the licence notice (owner 2026-12-22)", () => {
 });
 
 describe("the privacy notice names the entry", () => {
-  const src = readFileSync(new URL("../src/components/LegalPrivacy.astro", import.meta.url), "utf8");
+  const src = PRIVACY;
   const flat = src
     .slice(src.indexOf('<h3 id="lkw-zustimmung">'), src.indexOf('<h3 id="gemerkt">'))
     .replace(/<[^>]+>/gu, "")

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Themenauswahl"
+  },
+  {
+    "p": "Über den Karten der Startseite und jeder Ortsseite können Sie wählen, welche Themen angezeigt werden, etwa „Straßen“ oder „Tanken“. Ihre Auswahl steht in der Adresse der Seite (<code>?topics=roads,fuel</code>), damit Sie sie teilen oder als Lesezeichen behalten können. Bei eingeschaltetem JavaScript ändert die Auswahl nur die Adresse in Ihrem Browser, ohne die Seite neu zu laden. Sie erreicht unseren Server, wenn eine Seite mit dieser Adresse geladen wird — wie jede andere Adresse, die Sie aufrufen (siehe „3. Server-Logfiles“). Google erreicht sie auch dann nicht, wenn Sie Google Analytics zugestimmt haben: Gemessen wird nur die Startseite, nie eine Ortsseite; deren Seitenaufruf meldet die Seite selbst ohne den Teil der Adresse nach dem Fragezeichen, eine Änderung der Adresse ohne Neuladen erfasst die „erweiterte Messung“ für unsere Property nicht (siehe 5.), und beim Formular erfährt Google nur die Adresse der Seite, nicht die gewählten Themen. Die Auswahl enthält nur die Namen der gewählten Themen — keine Kennung, keinen Ort und keinen Standort. Nur wenn Sie „Auswahl merken“ anklicken, speichert Ihr Browser die Auswahl zusätzlich im <code>localStorage</code> (Schlüssel <code>viafrei.topics</code>), damit sie beim nächsten Besuch gilt; dieser Eintrag verlässt Ihr Gerät nicht, ist kein Cookie und ist dafür unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Er bleibt, bis Sie „Nicht mehr merken“ anklicken oder die Websitedaten dieser Seite in Ihrem Browser löschen. Ein älterer Eintrag der früheren Auswahl „Mein Tag“ (Schlüssel <code>viafrei.board</code>) wird beim nächsten Aufruf der Startseite oder einer Ortsseite gelöscht."
+  },
+  {
+    "id": "sprache",
+    "h3": "Sprachauswahl"
+  },
+  {
+    "p": "Öffnen Sie eine deutsche Seite dieses Angebots von außen — etwa über eine Suchmaschine, einen Link oder ein Lesezeichen —, leiten wir Sie einmal auf dieselbe Seite in der Sprache weiter, die Ihr Browser in der Kopfzeile „Accept-Language“ als bevorzugt meldet, sofern es die Seite in dieser Sprache gibt; sonst bleibt sie deutsch. Ausgewertet wird dafür nur diese Kopfzeile, und nur im Augenblick der Anfrage; gespeichert wird dabei nichts. Wählen Sie im Sprachmenü selbst eine Sprache, setzt unser Server ein Cookie (<code>vf_lang</code>), das nur den Code der gewählten Sprache enthält (etwa <code>de</code>) — keine Kennung, keinen Zeitpunkt, keinen Ort. Solange es besteht, leiten wir Sie nie mehr automatisch weiter: Ihre eigene Wahl hat Vorrang vor der Spracheinstellung Ihres Browsers. Es wird nur durch diesen Klick gesetzt, ist ein Cookie dieser Website (kein Drittanbieter), für Skripte nicht lesbar, wird nur über HTTPS übertragen und läuft nach einem Jahr ab; Sie können es jederzeit löschen, indem Sie die Websitedaten dieser Seite in Ihrem Browser löschen, oder überschreiben, indem Sie eine andere Sprache wählen. Es ist für die von Ihnen ausdrücklich gewünschte Einstellung unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG) und erfordert daher keine Einwilligung; es wird nicht protokolliert und an niemanden weitergegeben. <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist es, Ihnen die Seiten in der Sprache zu zeigen, die Sie gewählt haben."
+  },
+  {
+    "id": "suche",
+    "h3": "Suche"
+  },
+  {
+    "p": "Was Sie in das Suchfeld oben auf jeder Seite tippen, wird nur zur Beantwortung dieser einen Suche an unseren Server übermittelt und weder von unserer Anwendung protokolliert noch gespeichert noch an Google Analytics, Microsoft Clarity oder andere Dritte weitergegeben; die Vorschläge während des Tippens werden im Inhalt der Anfrage gesendet, nicht in der Adresse. Erst wenn Sie die Suche abschicken, öffnet sich die Ergebnisseite, deren Adresse den Suchbegriff enthält — sie steht dann wie jede aufgerufene Adresse im Zugriffsprotokoll des Webservers (Punkt 3) und wird mit ihm gelöscht. <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist es, Ihnen die gesuchte Seite zu zeigen."
+  }
+]

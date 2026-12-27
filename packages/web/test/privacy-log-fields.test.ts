@@ -5,10 +5,11 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { PRIVACY } from "./privacy-notice.js";
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => readFileSync(new URL(rel, REPO), "utf8");
-const privacy = read("packages/web/src/components/LegalPrivacy.astro");
+const privacy = PRIVACY;
 const record = read("packages/web/PRIVACY-overload.md").replace(/\s+/gu, " ");
 
 const BULLET =
@@ -29,7 +30,7 @@ describe("Datenschutz section 3: the access log's derived fields (steward 2026-1
   it("leaves the section's purpose, legal basis and retention as they were", () => {
     // the section's words with the markup stripped: the legal basis is text, not a pinned tag (#922 B2)
     expect(section.replace(/<[^>]+>/gu, "")).toContain("Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO.");
-    expect(section).toContain("jede\n    Datei wird am siebten Tag danach automatisch gelöscht");
+    expect(section).toContain("jede Datei wird am siebten Tag danach automatisch gelöscht");
     expect(items).toHaveLength(8);
   });
 

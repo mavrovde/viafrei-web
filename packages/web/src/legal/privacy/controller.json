@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Verantwortlicher"
+  },
+  {
+    "p": "Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Deutschland<br>E-Mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Deutschland<br>E-Mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefon: {phone}"
+  },
+  {
+    "p": "Ein Datenschutzbeauftragter ist nicht bestellt; die Voraussetzungen des Art. 37 DSGVO bzw. § 38 BDSG liegen nicht vor."
+  }
+]

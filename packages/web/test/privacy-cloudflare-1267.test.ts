@@ -9,10 +9,10 @@
  * unconditional, so every language route carries it (the page is German and
  * binding in all of them, `Legal.astro`).
  */
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { noticeOf, PRIVACY } from "./privacy-notice.js";
 
-const src = readFileSync(new URL("../src/components/LegalPrivacy.astro", import.meta.url), "utf8");
+const src = PRIVACY;
 const flat = (s: string): string => s.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
 const start = src.indexOf('<h3 id="cloudflare">');
 const end = src.indexOf("<h2>3. Server-Logfiles</h2>");
@@ -22,7 +22,7 @@ describe("#1267 the Cloudflare section", () => {
   it("stands in section 2, before the server logs, outside any conditional branch", () => {
     expect(start).toBeGreaterThan(src.indexOf("<h2>2. Hosting</h2>"));
     expect(end).toBeGreaterThan(start);
-    expect(src.slice(src.indexOf("<h2>2. Hosting</h2>"), start)).not.toMatch(/[{}]/u);
+    for (const facts of [{ analytics: false }, { clarity: false }, { motorwayAround: false }]) expect(noticeOf(facts), JSON.stringify(facts)).toContain(src.slice(src.indexOf("<h2>2. Hosting</h2>"), end));
   });
 
   it("names the processor, its address and the DPA under Art. 28", () => {
