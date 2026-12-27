@@ -34,6 +34,8 @@ type PickFromApi =
   | { readonly kind: "missing" }
   | { readonly kind: "failed" };
 
+/** The caller's deadline as a read takes it. */
+const waitOf = (o: PickApiOptions): { readonly timeoutMs?: number } => (o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
 
 const pointOf = (p: Record<string, unknown>): string | null => {
   const loc = p["location"];
@@ -44,7 +46,7 @@ const pointOf = (p: Record<string, unknown>): string | null => {
 async function districtFromApi(id: string, lang: Lang, o: PickApiOptions): Promise<PickFromApi> {
   // the read's own bounds (1 to 999999999): a longer key names no district it can answer
   if (id.length > 9) return { kind: "missing" };
-  const read = await readBlock(o.cache, lang, "/v1/places", { geoname_id: id, limit: 1 }, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
+  const read = await readBlock(o.cache, lang, "/v1/places", { geoname_id: id, limit: 1 }, waitOf(o));
   if (read === null || !Array.isArray(read.data)) return { kind: "failed" };
   for (const p of read.data) {
     if (!isObj(p) || p["kind"] !== "locality" || p["geonameId"] !== Number(id)) continue;
@@ -62,10 +64,10 @@ async function districtFromApi(id: string, lang: Lang, o: PickApiOptions): Promi
  * as the label; `missing` for the API's 404.
  */
 async function poiFromApi(id: string, lang: Lang, o: PickApiOptions): Promise<PickFromApi> {
-  const a = await o.cache.get<unknown>("/v1/pois/{poiId}", { poiId: id }, { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
+  const a = await o.cache.get<unknown>("/v1/pois/{poiId}", { poiId: id }, { apiLang: apiLangOf(lang), ...waitOf(o) });
   if (a.state === "not-found") return { kind: "missing" };
   if (a.state !== "fresh" && a.state !== "stale") return { kind: "failed" };
-  const meta = isObj(a.envelope.meta) ? metaOf(a.envelope.meta) : null;
+  const meta = metaOf(a.envelope.meta);
   const p = a.envelope.data;
   if (meta === null || !isObj(p)) return { kind: "failed" };
   const read: BlockRead = { data: p, meta, heldMs: a.state === "stale" ? a.ageMs : 0, stale: a.state === "stale" };
@@ -86,7 +88,7 @@ export async function placePointOfPickFromApi(pick: string, lang: Lang, o: PickA
   if (m === null) return { kind: "missing" };
   const code = m[1]!;
   if (code === "00000") return { kind: "missing" };
-  const read = await readBlock(o.cache, lang, "/v1/places", { q: code, kind: "postcode", limit: 1 }, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
+  const read = await readBlock(o.cache, lang, "/v1/places", { q: code, kind: "postcode", limit: 1 }, waitOf(o));
   if (read === null || !Array.isArray(read.data)) return { kind: "failed" };
   for (const p of read.data) {
     if (!isObj(p) || p["kind"] !== "postcode" || p["postcode"] !== code) continue;
@@ -104,17 +106,17 @@ export async function placePointOfPickFromApi(pick: string, lang: Lang, o: PickA
  * under and the ODbL § 4.6 offer the attribution names (`shareAlikeOffer`). Null when no card read answered.
  * `shows`: a person's request, whose fuel card carries the prices around the point (`pickFuelHtml`).
  */
-export async function pickCardsHtml(lang: Lang, p: Extract<PickFromApi, { kind: "point" }>, o: PickApiOptions, shows = false): Promise<string | null> {
-  const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+export async function pickCardsHtml(lang: Lang, p: Extract<PickFromApi, { kind: "point" }>, o: PickApiOptions, shows: boolean): Promise<string | null> {
   // the fuel card's prices are read beside the cards' reads (`placeCardsArea` awaits both), and the page link of the
   // point's Gemeinde as the digest's pick cards carry it: the pick's own read (a postcode or a district row) names no
   // Gemeinde page, so the point is described once (`/v1/location`, kept like any page's own point)
-  const area = await placeCardsArea(o.cache, lang, p.at, p.label, { ...t, ...(o.now === undefined ? {} : { now: o.now() }), fuel: pickFuelHtml(lang, p.at, o, shows) });
+  const area = await placeCardsArea(o.cache, lang, p.at, p.label, { ...waitOf(o), fuel: pickFuelHtml(lang, p.at, o, shows) });
   if (area.kind !== "ok") return null;
   const offers = p.read.meta.attribution.filter((a) => a.family === "osm" && a.shareAlike && a.shareAlikeOffer !== null && /^https:\/\//u.test(a.shareAlikeOffer)).map((a) => offerOsmHtml(lang, a.shareAlikeOffer!));
   const credits = `<div class="place__pick-credits">${creditsOf(contextOf(lang, p.read))}${[...new Set(offers)].join("")}</div>`;
+  // the cards always stand in their frame, a section
   const end = area.html.lastIndexOf("</section>");
-  return end < 0 ? area.html + credits : area.html.slice(0, end) + credits + area.html.slice(end);
+  return area.html.slice(0, end) + credits + area.html.slice(end);
 }
 
 /**
@@ -126,7 +128,7 @@ export async function pickCardsHtml(lang: Lang, p: Extract<PickFromApi, { kind: 
  */
 export async function pickFuelHtml(lang: Lang, at: string, o: PickApiOptions, shows: boolean): Promise<string> {
   if (!shows) return placeFuelRefused(lang);
-  const f = await readPlaceFuel(o.cache, lang, at, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
+  const f = await readPlaceFuel(o.cache, lang, at, waitOf(o));
   if (f === null) return placeFuelError(lang);
   const card = renderPlaceFuel(lang, f, null, o.now?.(), { gradeSwitch: false });
   return card === FUEL_NONE ? "" : card;

@@ -34,9 +34,9 @@ const isPlaceholder = (name: string): boolean => {
 export function facilityName(lang: Lang, name: string | null): string | null {
   if (name === null || isPlaceholder(name)) return null;
   const t = name.trim();
-  const cut = t.replace(COUNTRY_PREFIX, "").replace(TRAILING_ID, "").trim();
+  const cut = t.replace(COUNTRY_PREFIX, "").replace(TRAILING_ID, "");
   const listed = isPlaceholder(cut) ? t : cut;
   if (showsOriginal(lang)) return listed;
-  const own = listed.replace(KIND_PREFIX, "").trim();
-  return own !== "" && !ROAD_WORDS.test(own) && !SENTENCE_WORDS.test(own) ? own : null;
+  const own = listed.replace(KIND_PREFIX, "");
+  return !ROAD_WORDS.test(own) && !SENTENCE_WORDS.test(own) ? own : null;
 }

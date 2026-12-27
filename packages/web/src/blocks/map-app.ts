@@ -12,6 +12,7 @@
 import { appMapLink, encodeQuery, esc, mapPoint, osmMapLink, raw, type MapPlatform, type MapTarget } from "@viafrei/design";
 import { BLOCKS_COPY } from "./copy.js";
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
+import { str } from "../shared/json.js";
 
 /** The slot a block leaves for the platform link: `<!--vf-map:<lang>:p:<lat>,<lon>-->` or `…:q:<encoded address>-->`. */
 const SLOT = /<!--vf-map:([a-z]{2}):(p|q):([^-<>]*)-->/gu;
@@ -27,7 +28,6 @@ export function mapAppSlot(t: MapTarget, lang: Lang): string {
  * slot's language. A slot that does not parse is dropped, never echoed: no comment of ours reaches a page.
  */
 export function resolveMapApps(html: string, platform: MapPlatform): string {
-  if (!html.includes("<!--vf-map:")) return html;
   return html.replace(SLOT, (_m, lang: string, kind: string, v: string) => {
     if (!(LIVE_LANGS as readonly string[]).includes(lang)) return "";
     let t: MapTarget;
@@ -66,8 +66,9 @@ export function mapLink(lang: Lang, lat: number | null | undefined, lon: number 
  * platform link; empty for no address.
  */
 export function mapSearchLink(lang: Lang, address: string | null): string {
-  if (address === null || address.trim() === "") return "";
-  const t: MapTarget = { kind: "search", query: address.trim() };
+  const query = str(address);
+  if (query === null) return "";
+  const t: MapTarget = { kind: "search", query };
   return `${String(osmMapLink(t, raw(esc(BLOCKS_COPY[lang].entries.map))))}${mapAppSlot(t, lang)}`;
 }
 

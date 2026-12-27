@@ -221,7 +221,7 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
   const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : byReason ? esc(reason) : esc(lacksSources(roads) ? BLOCKS_COPY[lang].gap.note : nothing);
   const stand = read ? raw(esc(fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(roads), now) }))) : null;
   // each item links to its row where a card lists it (the roads card's listed rows, the motorways card's Autobahn rows,
-  // which it lists all of these), else to the roads card: an anchor no listed row carries is never linked
+  // which are all listed), else to the roads card: an anchor no listed row carries is never linked
   const anchors = roadAnchorsOf(rows);
   const split = roadRowsOf(roads, at);
   const shown = new Set([...(split?.listed ?? []), ...(split?.motorways ?? [])].map((x) => x.anchor));
@@ -232,7 +232,8 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
     const where = [s.road ? `<span translate="no">${esc(s.road)}</span>` : "", section === "" ? "" : sectionNameHtml(lang, section)].filter((x) => x !== "").join(" ");
     return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? esc(whatText(lang, s)) : where}</a>`), when: whenOfRow(lang, card, s, now) };
   });
-  const texts = read && (rows.length > 0 || lamp === "green") ? roads.meta.attribution.filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family))).map(creditTextOf) : [];
+  const credited = roads === null ? [] : roads.meta.attribution;
+  const texts = rows.length > 0 || lamp === "green" ? credited.filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family))).map(creditTextOf) : [];
   const warned = byReason ? credits : [];
   const lines = [...texts, ...warned].filter(alwaysShownText);
   const links: JumpLink[] = cards.map((x) => ({ target: `pcard-${x.id}`, label: raw(esc(x.title)), count: x.count }));

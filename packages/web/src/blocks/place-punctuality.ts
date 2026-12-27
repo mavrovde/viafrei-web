@@ -20,7 +20,7 @@ import type { Lang } from "../site/pages.js";
 import { contextOf, readBlock, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { count, isObj } from "../shared/json.js";
+import { anyText, count, isObj, nonBlank, num } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 
 /** The operation the lead reads (`listTransitDisruptions`). */
@@ -53,9 +53,10 @@ export async function readPlacePunctuality(cache: ApiCache, lang: Lang, ags: str
 
 /** One area's figure as `DisruptionPunctuality` states it; null when the answer holds none or not of that shape. */
 type AreaFigure = { readonly level: string; readonly code: string; readonly name: string | null; readonly observed: number; readonly late: number; readonly skipped: number; readonly untimed: number; readonly medianS: number | null; readonly family: string | null; readonly windowMin: number | null; readonly lateOverMin: number | null };
-const positive = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null);
-function figureOf(r: BlockRead | null | undefined): AreaFigure | null {
-  const p = r !== null && r !== undefined && isObj(r.data) ? r.data["punctuality"] : null;
+/** A count of at least one, or null. */
+const positive = (v: unknown): number | null => count(v) || null;
+function figureOf(r: BlockRead): AreaFigure | null {
+  const p = isObj(r.data) ? r.data["punctuality"] : null;
   if (!isObj(p)) return null;
   const observed = count(p["observed"]);
   const late = count(p["late"]);
@@ -63,24 +64,23 @@ function figureOf(r: BlockRead | null | undefined): AreaFigure | null {
   return {
     level: p["level"],
     code: p["code"],
-    name: typeof p["name"] === "string" && p["name"].trim() !== "" ? p["name"] : null,
+    name: nonBlank(p["name"]),
     observed,
     late,
     skipped: count(p["tripsSkippingStops"]) ?? 0,
     untimed: count(p["untimed"]) ?? 0,
-    medianS: typeof p["medianWorstDelaySeconds"] === "number" ? p["medianWorstDelaySeconds"] : null,
-    family: typeof p["sourceFamily"] === "string" ? p["sourceFamily"] : null,
+    medianS: num(p["medianWorstDelaySeconds"]),
+    family: anyText(p["sourceFamily"]),
     windowMin: positive(p["windowMin"]),
     lateOverMin: positive(p["lateOverMin"]),
   };
 }
 
-/** Why a figure is not the area's share (the digest's `withheldReason`, and the Land's few-trips floor), or null. */
-function withheldOf(f: AreaFigure, floor: boolean): "untimed" | "implausible" | "few_trips" | null {
-  const reported = f.observed + f.untimed;
-  if (reported > 0 && f.observed / reported < PUNCTUALITY_MIN_COVERAGE) return "untimed";
-  if (f.observed > 0 && f.medianS !== null && f.medianS > PUNCTUALITY_IMPLAUSIBLE_TYPICAL_S) return "implausible";
-  return floor && f.observed < PUNCTUALITY_MIN_TRIPS ? "few_trips" : null;
+/** Why a figure (of one trip or more) is not the area's share (the digest's `withheldReason`, and the few-trips floor, under which only a Land's comes here), or null. */
+function withheldOf(f: AreaFigure): "untimed" | "implausible" | "few_trips" | null {
+  if (f.observed < PUNCTUALITY_MIN_COVERAGE * (f.observed + f.untimed)) return "untimed";
+  if (f.medianS !== null && f.medianS > PUNCTUALITY_IMPLAUSIBLE_TYPICAL_S) return "implausible";
+  return f.observed < PUNCTUALITY_MIN_TRIPS ? "few_trips" : null;
 }
 
 /** The lead's verdict: nothing to say, the read failed, or the area's figure (withheld or stated). */
@@ -94,25 +94,28 @@ export type PlacePunctuality =
  * place without a key) say nothing; a failed Land read with no usable Kreis row is the card's "cannot say" note.
  */
 export function placePunctualityOf(punctKreis: BlockRead | null | undefined, punctLand: BlockRead | null | undefined): PlacePunctuality {
-  if (punctKreis === undefined && punctLand === undefined) return { kind: "none" };
-  const k = figureOf(punctKreis);
-  const usable = k !== null && (k.level === "city" || (k.level === "kreis" && k.name !== null)) && k.observed >= PUNCTUALITY_MIN_TRIPS;
   const pick = (f: AreaFigure, read: BlockRead, scope: "city" | "kreis" | "land"): PlacePunctuality => {
-    const withheld = withheldOf(f, scope === "land");
-    const sharePct = f.observed > 0 ? Math.round((100 * f.late) / f.observed) : 0;
+    const withheld = withheldOf(f);
+    const sharePct = Math.round((100 * f.late) / f.observed);
     return { kind: "figure", scope, figure: f, read, sharePct, withheld, attention: withheld === null && sharePct >= DISRUPTION_ATTENTION_PCT };
   };
-  if (usable && punctKreis !== null && punctKreis !== undefined) return pick(k, punctKreis, k.level === "kreis" ? "kreis" : "city");
+  if (punctKreis) {
+    const k = figureOf(punctKreis);
+    if (k !== null && k.observed >= PUNCTUALITY_MIN_TRIPS) {
+      if (k.level === "city") return pick(k, punctKreis, "city");
+      if (k.level === "kreis" && k.name !== null) return pick(k, punctKreis, "kreis");
+    }
+  }
   if (punctLand === null) return { kind: "error" };
+  if (punctLand === undefined) return { kind: "none" };
   const l = figureOf(punctLand);
-  if (l === null || l.observed === 0 || punctLand === undefined) return { kind: "none" };
-  return pick(l, punctLand, "land");
+  return l === null || l.observed === 0 ? { kind: "none" } : pick(l, punctLand, "land");
 }
 
 /** A Kreis by its name, said as a Kreis unless the name already says what it is (the digest's `kreisName`). */
 function areaHtml(lang: Lang, p: Extract<PlacePunctuality, { kind: "figure" }>): string {
   const f = p.figure;
-  if (p.scope === "land") return esc(landNameOf(lang, f.code.slice(0, 2)) ?? f.name ?? f.code);
+  if (p.scope === "land") return esc(landNameOf(lang, f.code) ?? f.name ?? f.code);
   const name = f.name ?? f.code;
   if (p.scope === "city" || /^(?:Region|Städteregion|Regionalverband|Landkreis|Kreis)\b/u.test(name)) return nameHtml(name);
   return esc(fill(BLOCKS_COPY[lang].place.stations.punct.kreis, { n: "\u0000" })).replace("\u0000", () => nameHtml(name));
@@ -135,6 +138,5 @@ export function punctualityLeadHtml(lang: Lang, p: PlacePunctuality): string {
 /** The lead's credit lines: every family the answer it stands on credits, except those the card already credits. */
 export function punctualityCredits(lang: Lang, p: PlacePunctuality, credited: ReadonlySet<string>): string {
   if (p.kind !== "figure") return "";
-  const list = p.read.meta.attribution.filter((a) => !credited.has(a.family));
-  return list.length === 0 ? "" : creditsOf(contextOf(lang, p.read), list);
+  return creditsOf(contextOf(lang, p.read), p.read.meta.attribution.filter((a) => !credited.has(a.family)));
 }
