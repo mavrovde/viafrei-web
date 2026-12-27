@@ -7,9 +7,9 @@
 import { askBody, isCards, nameIn, outsideIn } from "./answer.js";
 import { keptNow } from "./memory.js";
 import { isMainInUse, restoreMain, setOwn, swapMain } from "./motorway.js";
-import { note, post, say, tell, type Island } from "./page.js";
-import { loaded, reveal, setPill } from "./pill.js";
-import { noPlace, placeShown } from "./state.js";
+import { note, post, say, showKept, tell, type Island } from "./page.js";
+import { loaded, reveal, setPill, unhold } from "./pill.js";
+import { newChoice, noPlace, placeShown } from "./state.js";
 
 /** What an ask came to: shown; failed; or null, superseded by a newer ask, which owns the pill and the held cards: its caller does nothing. */
 type Shown = boolean | null;
@@ -36,6 +36,7 @@ export const nowGermany = (i: Island): void => {
 /** The cards (`own`: of the visitor's own position) in the page's place, the pill with them. */
 const putCards = (i: Island, res: Response, html: string, at: string, how: string, own: boolean): void => {
   i.slot_.innerHTML = html;
+  i.turning_ = false;
   // #890 (2.3.8): a motorway page's main block, rendered by the server for the radius's stretch, rides in an inert
   // <template> after the block, so the stretch never enters the address (G5.3) and nothing is filtered here (M7)
   const next = i.slot_.querySelector("template#mw-main-next");
@@ -66,6 +67,7 @@ const putCards = (i: Island, res: Response, html: string, at: string, how: strin
  */
 export const load = async (i: Island, at: string, how: string, auto = false, again = false): Promise<Shown> => {
   const mine = ++i.ask_;
+  if (again) i.turning_ = true;
   const superseded = (): boolean => mine !== i.ask_;
   // #1112: the cards on screen stay while the next ones load, marked as updating; never blanked
   i.slot_.classList.add("is-updating");
@@ -121,7 +123,8 @@ export const setRadius = (i: Island, asked: unknown): void => {
 };
 /** Which rung won, told once: to the consent script, which sends it only after consent and never with a place. */
 export const settle = (i: Island): void => {
-  if (i.settled_) return;
+  // #1153: the header alone shows no cards, so it tells nothing
+  if (i.settled_ || i.header_) return;
   i.settled_ = true;
   // #890 (2.3.8): the server's block came with the first HTML, its radius's main block did not: asked once now
   const at = ownAt(i);
@@ -130,4 +133,55 @@ export const settle = (i: Island): void => {
   if (i.road_) return;
   i.d_.documentElement.setAttribute("data-vf-location", i.source_);
   tell(i, "vf:location", { source: i.source_ });
+};
+
+/** After "locating": the pill says again how its place was found; while the cards are held it names the kept place. */
+const repill = (i: Island): void => {
+  if (i.pill_.getAttribute("aria-busy") === null) return;
+  const how = i.pending_ ? "saved" : i.source_;
+  setPill(i, how === "none" ? null : i.name_, how);
+};
+/**
+ * THE rule of the bar: the newest choice wins. Everything older still on its way, a position or cards, is retired: it
+ * shows nothing, stores nothing and tells nothing. Every choice begins so, and ends in `settle`, unless a newer one
+ * retired it in turn.
+ */
+export const retire = (i: Island): void => {
+  Object.assign(i, newChoice(i));
+  i.slot_.classList.remove("is-updating");
+  // a motorway page dims its main block too, until it is told that nothing is loading any more
+  if (i.road_) tell(i, "vf:loaded", { ok: true });
+  repill(i);
+};
+/** An action that shows nothing new has ended: what is there stays, and what was held is shown. */
+export const rest = (i: Island): void => {
+  repill(i);
+  unhold(i);
+  // the place stays, so the radius the visitor had just set for it is asked for again
+  if (i.turning_) setRadius(i, i.road_?.r);
+  settle(i);
+};
+/**
+ * The visit's beginning, and what follows an action that came to nothing (cards that failed, a position refused): while
+ * the page still shows the server's guess, the kept place; else what is there. `tried`: the place that just failed,
+ * not asked for twice. False when a newer choice took over.
+ */
+export const fallBack = async (i: Island, tried?: string): Promise<boolean> => {
+  const kept = keptNow(i);
+  if (i.fresh_ && kept !== null && kept.at !== null) {
+    if (kept.at === i.shown_) {
+      Object.assign(i, placeShown(kept.at, "saved"));
+      // named before it is revealed: `unhold` would put the server's name back
+      setPill(i, kept.label, "saved", kept.at);
+      reveal(i);
+      if (kept.how === "browser") ownShown(i, kept.at);
+    } else if (kept.at !== tried) {
+      i.going_ = true;
+      if ((await load(i, kept.at, "saved")) === null) return false;
+    }
+    // #1153: said whether or not its cards came: the line is about this device, not about the cards
+    showKept(i, true);
+  }
+  rest(i);
+  return true;
 };

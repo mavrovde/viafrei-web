@@ -110,16 +110,16 @@ describe("a click on 'use my location'", () => {
     expect([v.el("place-mine").hidden, (v.kept() as { at: string }).at]).toEqual([false, CELL]);
   });
 
-  it("during the silent reading ends the hold when it fails, whatever the silent one says later", async () => {
+  it("during the silent reading goes back to the kept area when it fails, whatever the silent one says later", async () => {
     const v = await visit({ server: GUESS, kept: AREA, permission: "granted" });
     expect(isHeld(v)).toBe(true);
     await v.fire("place-geo");
     v.positions[1]!.no({ code: 1 });
     await v.settle();
-    expect([isHeld(v), pillOf(v)[0]]).toEqual([false, "Vom Server"]);
+    expect([isHeld(v), pillOf(v)[0]]).toEqual([false, `Name ${AREA.at}`]);
     v.positions[0]!.ok(HERE);
     await v.settle();
-    expect(v.asks).toEqual([]);
+    expect(v.places()).toEqual([AREA.at]);
   });
 
   it("overtaken while its cards load leaves the pill and the held cards to the newer choice", async () => {
@@ -128,7 +128,7 @@ describe("a click on 'use my location'", () => {
     await v.fire("place-geo");
     await v.fire("other");
     await answers[1]!.give(cardsOf(CELL, "Kassel"));
-    expect([isHeld(v), v.kept(), v.text("place-pill-how")]).toEqual([true, BONN, WORDS.locating]);
+    expect([isHeld(v), v.kept(), v.text("place-pill-how")]).toEqual([true, BONN, WORDS.chosen]);
     await answers[2]!.give(cardsOf("ags:05111000", "Düsseldorf"));
     expect([isHeld(v), pillOf(v)]).toEqual([false, ["Düsseldorf", WORDS.chosen]]);
   });
@@ -310,9 +310,9 @@ describe("a position read on a standing grant", () => {
     expect(pillOf(v)).toEqual([AREA.label, WORDS.exact]);
   });
 
-  it("that does not come, with a kept area whose cards do not come either: the server's again, and no line", async () => {
+  it("that does not come, with a kept area whose cards do not come either: the server's again, and the line, for the area is still kept", async () => {
     const v = await silent({ server: GUESS, kept: AREA, position: 3, reply: () => ({ status: 404 }) });
-    expect([isHeld(v), pillOf(v), v.told("vf:location"), v.el("place-kept").hidden]).toEqual([false, ["Vom Server", "wie vom Server"], [{ source: "ip" }], true]);
+    expect([isHeld(v), pillOf(v), v.told("vf:location"), v.el("place-kept").hidden]).toEqual([false, ["Vom Server", "wie vom Server"], [{ source: "ip" }], false]);
   });
 
   it("somewhere else replaces the kept area; the line stays for the kept one alone", async () => {
@@ -321,7 +321,8 @@ describe("a position read on a standing grant", () => {
     const near = await silent({ server: GUESS, kept: AREA, position: exact(50.951, 6.916) });
     expect([near.places(), near.el("place-kept").hidden]).toEqual([[AREA.at], false]);
     const late = await silent({ server: GUESS, kept: AREA, position: exact(50.951, 6.916), reply: () => ({ status: 404 }) });
-    expect(late.el("place-kept").hidden).toBe(true);
+    // asked for once: the kept area is what has just failed
+    expect([late.places(), late.el("place-kept").hidden]).toEqual([[AREA.at], false]);
   });
 
   it("whose cards do not come leaves the server's", async () => {

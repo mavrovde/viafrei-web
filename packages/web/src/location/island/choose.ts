@@ -1,9 +1,9 @@
 /**
  * What a choice in the bar does (#1112): a place, "Ganz Deutschland", the way back from it, the ★, "forget place". Each
- * is written on the click itself, and each retires the positions still on their way.
+ * is written on the click itself, and each retires what is still on its way (`cards.ts` retire).
  */
 import { openPage, placePage, setAddress } from "./address.js";
-import { load, nowGermany } from "./cards.js";
+import { fallBack, load, nowGermany, rest, retire, settle } from "./cards.js";
 import { chipsOf, keyOf, ownPlace, pickedAs, showChips, showStar } from "./chips.js";
 import type { Picked } from "./kept.js";
 import { pageIn, pageOf } from "./links.js";
@@ -11,13 +11,8 @@ import { addRecent, dropRecent, forget, keptNow, remember, rememberGermany } fro
 import { restoreMain } from "./motorway.js";
 import { byId, go, hrefOf, pathNow, say, setText, showKept, tell, type Island } from "./page.js";
 import { loaded, reveal, setPill } from "./pill.js";
-import { backAfter, newChoice, placeShown } from "./state.js";
+import { backAfter, placeShown } from "./state.js";
 
-/** Every choice begins so: no position still on its way counts any more. */
-const choice = (i: Island): void => {
-  Object.assign(i, newChoice(i));
-  i.pill_.removeAttribute("aria-busy");
-};
 /** #1153: the header alone shows a place without its cards: the pill and the chips follow, nothing is loaded. */
 export const putInHeader = (i: Island, at: string, label: string, how: string): void => {
   Object.assign(i, placeShown(at, how));
@@ -31,7 +26,7 @@ const withPage = (i: Island, at: string, picked: Picked | null): Picked | null =
 
 /** A place is chosen: its cards here, or (on a place page) its own page. */
 const choose = async (i: Island, at: string, label: string, picked: Picked): Promise<void> => {
-  choice(i);
+  retire(i);
   if (i.onPlace_) {
     // #892: the page's own place is picked by its page link (a `slug:` key) as often as by its key
     const here = pathNow(i);
@@ -45,7 +40,9 @@ const choose = async (i: Island, at: string, label: string, picked: Picked): Pro
     remember(i, at, label, "manual", picked);
     putInHeader(i, at, label, "manual");
   } else {
-    if (!(await load(i, at, "manual"))) return;
+    const ok = await load(i, at, "manual");
+    if (ok === null) return;
+    if (!ok) return void (await fallBack(i, at));
     // remembered under the key it was picked by, with the full label its cards came back with, never only the town (v2.0.10)
     remember(i, at, i.name_ || label, "manual", withPage(i, at, picked));
   }
@@ -54,13 +51,14 @@ const choose = async (i: Island, at: string, label: string, picked: Picked): Pro
   showChips(i);
   // focus stays in the bar: on the chip of the place just chosen (now the first)
   if (!i.header_) chipsOf(i).find((c) => keyOf(c) === at)?.focus();
+  settle(i);
 };
 
 /** #1113, #1138: "Ganz Deutschland", the headline's radio: kept like a chosen place, with the place it goes back to. */
 export const chooseGermany = (i: Island): void => {
-  choice(i);
-  reveal(i);
+  retire(i);
   i.back_ = backAfter(i, keptNow(i));
+  reveal(i);
   rememberGermany(i);
   showKept(i, true);
   i.slot_.innerHTML = "";
@@ -69,6 +67,7 @@ export const chooseGermany = (i: Island): void => {
   // #895: the motorway page's Ampel goes back to the whole road's (lib/motorway-ampel.ts)
   tell(i, "vf:cleared");
   setAddress(i, null);
+  settle(i);
 };
 /** #1088: the place radio: on "Ganz Deutschland" it goes back to its place; else it takes the visitor to the bar's search. */
 export const choosePlace = async (i: Island): Promise<void> => {
@@ -79,24 +78,30 @@ export const choosePlace = async (i: Island): Promise<void> => {
     i.input_?.focus();
     return;
   }
-  choice(i);
+  retire(i);
   // #1113: an IP guess is no choice, so nothing is kept for it
   const guess = b.how === "ip";
   if (guess) forget(i, false);
   else remember(i, b.at, b.label, b.how);
   if (i.header_) putInHeader(i, b.at, b.label, "saved");
-  else if (!(await load(i, b.at, guess ? "ip" : "saved"))) return;
+  else {
+    const ok = await load(i, b.at, guess ? "ip" : "saved");
+    if (ok === null) return;
+    if (!ok) return rest(i);
+  }
   showKept(i, keptNow(i) !== null);
   setAddress(i, i.shown_ ?? b.at);
   showChips(i);
+  settle(i);
 };
 
-/** "Forget place" (the bar and the line under it): everything this device remembered, gone at once. */
+/** "Forget place" (the bar and the line under it): everything this device remembered, gone at once, and what was held for it is shown. */
 export const forgetAll = (i: Island): void => {
-  choice(i);
+  retire(i);
   forget(i, true);
   showChips(i);
   showKept(i, false);
+  rest(i);
   say(i, i.words_.germany);
 };
 /** The ★: one's own position joins the recent places (it stays the remembered choice, which follows the visitor), or a place page's place is chosen. */
@@ -111,7 +116,7 @@ export const makeMine = (i: Island): void => {
   const { at, label } = i.cfg_.server;
   if (!i.onPlace_ || at === null) return showStar(i);
   const name = label ?? i.held_.name_;
-  choice(i);
+  retire(i);
   // #1158: kept with this page, so its chip opens it again
   remember(i, at, name, "manual", pickedAs(i, pathNow(i), at));
   // #1187: the pill then names it, and the chips follow the pill (`vf:place`)
@@ -143,7 +148,7 @@ export const pick = (i: Island, e: Event): void => {
   // through the address. On the home a target there changes the cards in place; a motorway page keeps every chip on its road.
   const leaves = href !== pathNow(i) + i.w_.location.search && (i.header_ || i.onPlace_ || pageIn(href) !== null);
   if (!i.road_ && leaves && i.list_?.contains(a)) {
-    choice(i);
+    retire(i);
     remember(i, at, name, "manual", picked);
     go(i, href);
     return;

@@ -3,13 +3,13 @@
  * server's cards back, so the page never jumps from the IP's place to the visitor's (owner 2026-10-12). Then (`start`)
  * the ladder decides which place it is (`rungOf`).
  */
-import { load, ownShown, settle } from "./cards.js";
+import { fallBack, rest, retire, settle } from "./cards.js";
 import { putInHeader } from "./choose.js";
-import { backFrom, type KeptPlace } from "./kept.js";
+import { backFrom } from "./kept.js";
 import { locate } from "./locate.js";
 import { forget, keptNow, touch } from "./memory.js";
 import { showKept, type Island } from "./page.js";
-import { hold, reveal, setPill, unhold } from "./pill.js";
+import { hold, setPill } from "./pill.js";
 import { isFixed, noPlace, rungOf } from "./state.js";
 
 /** The first step, run before anything is awaited. */
@@ -55,40 +55,28 @@ const startFixed = (i: Island): void => {
   settle(i);
 };
 
-/** The kept place: its cards, unless they are the ones shown. */
-const showKeptPlace = async (i: Island, kept: KeptPlace): Promise<void> => {
-  if (kept.at === i.shown_) {
-    i.source_ = "saved";
-    setPill(i, kept.label, "saved", kept.at);
-    reveal(i);
-    if (kept.how === "browser") ownShown(i, kept.at);
-  } else await load(i, kept.at, "saved");
-  // #1153: said whether or not its cards came: the line is about this device, not about the cards
-  showKept(i, true);
-};
-
 export const start = async (i: Island): Promise<void> => {
   if (i.header_) return startHeader(i);
   if (isFixed(i.cfg_.server.source)) return startFixed(i);
   // armed BEFORE the permission query: a query that never settles must not leave the rung untold
   i.w_.setTimeout(() => settle(i), i.cfg_.settleMs);
   const allowed = await permission(i);
-  // the visitor chose, or asked for their position, meanwhile: nothing of the ladder takes its place
-  if (i.locate_ > 0) return settle(i);
   let kept = keptNow(i);
   // a browser-found area goes when the position is BLOCKED for this site (data-steward 2026-10-12, L2: Art. 7(3) GDPR);
   // only "denied": a one-visit grant reads "prompt" on the next load, and that is no withdrawal
   if (kept?.how === "browser" && allowed === "denied") {
     forget(i, false);
+    showKept(i, false);
     kept = null;
+    // a refused click was answered first and asked for its cards: they are not shown any more
+    if (i.going_) {
+      retire(i);
+      return rest(i);
+    }
   }
+  // the visitor chose, or asked for their position, meanwhile: the ladder is over, and that choice ends the beginning
+  if (i.locate_ > 0) return;
   if (kept !== null) touch(i, kept);
-  const rung = rungOf(allowed, kept);
-  if (rung === "fix") return locate(i, false, kept as KeptPlace | null, () => settle(i));
-  if (rung !== "germany") {
-    if (kept !== null) await showKeptPlace(i, kept as KeptPlace);
-    // not swapped (nothing kept, or the load failed): the server's cards and pill, as rendered
-    unhold(i);
-  }
-  settle(i);
+  if (rungOf(allowed, kept) === "fix") locate(i, false);
+  else await fallBack(i);
 };

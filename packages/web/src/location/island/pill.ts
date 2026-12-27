@@ -20,12 +20,14 @@ export const linkOf = (i: Island, at: string | null | undefined, slug: string | 
  * label), whatever name an answer gave its cards: a motorway's "around you" names its stretch by the nearest
  * junction's town ("A5 · Butzbach" for a remembered Alsdorf). Every name passes here. A position ("use my location")
  * is no choice: its answer names it.
+ * Naming it ends "locating".
  */
 export const setPill = (i: Island, named: string | null, how: string, at?: string | null, slug: string | null = null): void => {
   const kept = keptNow(i);
   const label = kept?.how === "manual" && kept.at === at ? kept.label : named;
   const words = i.words_;
   i.name_ = label ?? "";
+  i.pill_.removeAttribute("aria-busy");
   if (label === null || at !== undefined) i.pill_.setAttribute("href", label === null ? i.base_ : linkOf(i, at, slug));
   setText(i.pillName_, pillName(label, i.road_?.road, i.back_?.label, words.choose));
   setText(i.pillHow_, label === null ? words.choose : how === "browser" && i.rough_ ? words.rough : (foundBy(words, how, kept?.how) ?? ""));
@@ -47,6 +49,7 @@ export const unhold = (i: Island): void => {
   setText(i.pillName_, i.held_.text_);
   i.name_ = i.held_.name_;
   setText(i.pillHow_, i.held_.how_);
+  i.pill_.removeAttribute("aria-busy");
   i.pill_.setAttribute("href", i.held_.href_);
   reveal(i);
   tell(i, "vf:place", { label: i.shown_ === null ? null : i.held_.name_, how: i.source_, outside: i.outside_ });

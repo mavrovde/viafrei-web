@@ -163,7 +163,10 @@ describe("what a visit's start leaves alone", () => {
       await v.fire(how);
       await known.give("granted");
       expect([v.positions.length, v.places()], how).toEqual(how === "pick" ? [0, [BONN.at]] : [1, []]);
-      expect(v.told("vf:location")).toHaveLength(1);
+      // told once what is shown is settled: a position nobody answers is not waited for longer than the beginning may last
+      expect(v.told("vf:location"), how).toEqual(how === "pick" ? [{ source: "manual" }] : []);
+      await v.pass(v.config.settleMs);
+      expect(v.told("vf:location"), how).toEqual([{ source: how === "pick" ? "manual" : "ip" }]);
     }
   });
 });

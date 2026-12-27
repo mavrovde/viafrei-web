@@ -109,7 +109,7 @@ const wireBar = (i: Island, bar: HTMLElement): void => {
   for (const id of ["place-geo", "place-cgeo"])
     onClick(byId(i, id), () => {
       i.quiet_ = false;
-      locate(i, true, null, () => undefined);
+      locate(i, true);
     });
   onClick(byId(i, "place-scope-de"), (e) => {
     e.preventDefault();

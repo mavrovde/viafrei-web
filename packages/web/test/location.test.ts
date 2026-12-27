@@ -929,10 +929,12 @@ describe("another place chosen on a place page is that place's page (#863)", () 
     // a place chosen while the position's cards are on their way: the newer ask
     await click(f, "place-bar", option("/de/place/muenchen", "München"));
     expect(f.held.has("slug:muenchen")).toBe(true);
-    // the overtaken answer lands first: no repill to the IP place, no cards swapped, nothing kept
+    // the choice ended the locating: the pill says how the place still shown was found
+    expect(f.els["place-pill-how"]?.textContent).toBe("ungefähr");
+    // the overtaken answer lands first: no cards swapped, nothing kept
     f.held.get(cell)?.();
     await flush();
-    expect(f.els["place-pill-how"]?.textContent).toBe("Standort wird ermittelt …");
+    expect(f.els["place-pill-how"]?.textContent).toBe("ungefähr");
     expect(f.els["place-slot"]?.innerHTML).not.toContain(cell);
     expect(f.writes).toEqual([]);
     // the newer ask lands and is shown

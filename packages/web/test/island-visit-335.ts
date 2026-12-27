@@ -151,6 +151,8 @@ export function openVisit(o: Setup = {}) {
     asks,
     /** The places asked for, in order. */
     places: () => asks.filter((a) => a.body["at"] !== undefined).map((a) => a.body["at"]),
+    /** The device's storage, for what another window writes there. */
+    store,
     writes,
     jumps,
     /** The addresses put in the place of the page's own. */

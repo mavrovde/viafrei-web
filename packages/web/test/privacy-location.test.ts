@@ -297,7 +297,7 @@ describe("the privacy notice on the place (#564)", () => {
       'remember(i, at, s.name_, "browser");',
     ]);
     // what a position keeps is kept after a click alone
-    expect(island).toContain("if (ok && r.click_) {");
+    expect(island).toContain("if (r.click_) {\n    const here =");
     expect(island).toContain("if (!click_) return void takeSilently(i, r, f);");
     // #1170: the ★ adds one's own area to the recent places alone; else one entry is added by remember()
     expect([...island.matchAll(/\baddRecent\(i, /g)]).toHaveLength(2);
@@ -356,7 +356,7 @@ describe("the privacy notice on the place (#564)", () => {
     expect(rungOf("granted", { how: "manual" })).toBe("kept");
     for (const state of ["prompt", "denied"]) for (const kept of [null, { how: "browser" }, { how: "manual" }, { how: "germany" }]) expect(rungOf(state, kept)).not.toBe("fix");
     expect([...island.matchAll(/\blocate\(i, (\w+)/g)].map((m) => m[1]).sort()).toEqual(["false", "true"]);
-    expect(island).toContain('if (rung === "fix") return locate(i, false,');
+    expect(island).toContain('if (rungOf(allowed, kept) === "fix") locate(i, false);');
     expect((island.match(/getCurrentPosition\(/g) ?? []).length).toBe(1);
   });
 
