@@ -4,6 +4,7 @@
  * but the month an entry was last used (`tidy`, `touch`), and nothing is taken from an entry that does not hold its
  * shape (`kept.ts`).
  */
+import { arr } from "../../shared/json.js";
 import { aged, germanyEntry, keptFrom, placeEntry, recentsWith, type Found, type Kept, type KeptPlace, type Picked, type Stored } from "./kept.js";
 import { pageOf } from "./links.js";
 import { pathNow, type Browser, type Island } from "./page.js";
@@ -32,8 +33,6 @@ const write = (w: Browser, key: string, value?: unknown): void => {
 /** Keeps a list of recent places; an empty one is no entry. */
 const writeRecents = (w: Browser, list: readonly unknown[]): void => write(w, RECENT, list.length > 0 ? list : undefined);
 
-const listIn = (v: unknown): Stored => (Array.isArray(v) ? (v as Stored) : []);
-
 /** The start of a visit: leftovers of the old rule and expired entries go, an entry without a stamp gets this month's (#706). */
 export const tidy = (w: Browser, month: number): void => {
   if (read(w, ASKED) !== null) write(w, ASKED);
@@ -42,7 +41,7 @@ export const tidy = (w: Browser, month: number): void => {
   const kept = read(w, KEY);
   const now = aged(kept, month);
   if (now !== kept) write(w, KEY, now);
-  const list = listIn(read(w, RECENT));
+  const list = arr(read(w, RECENT)) as Stored;
   const fresh = list.map((r) => aged(r, month));
   if (fresh.some((r, n) => r !== list[n])) writeRecents(w, fresh.filter((r) => r !== undefined));
 };
@@ -53,7 +52,7 @@ export const touch = (i: Island, kept: Kept): void => {
 
 export const keptNow = (i: Island): Kept | null => keptFrom(read(i.w_, KEY));
 /** The recent places as stored; anything that is no list holds none. */
-export const recents = (i: Island): Stored => listIn(read(i.w_, RECENT));
+export const recents = (i: Island): Stored => arr(read(i.w_, RECENT)) as Stored;
 export const dropRecent = (i: Island, at: string | null): void => writeRecents(i.w_, recents(i).filter((r) => r !== null && r.at !== at));
 
 /**
