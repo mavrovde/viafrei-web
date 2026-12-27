@@ -76,6 +76,18 @@ describe("#27: a stop around a station on viafrei-api", () => {
     expect((await resolveStationStop("de", "koeln-hbf", "de-05315-11212", api)).kind).toBe("page");
   });
 
+  it("a station without a board of its own (the API's 404 of type not-found): nothing is unread, so an old key is gone and another one a 404; a 404 that is anybody's settles nothing", async () => {
+    const kindOf = async (k: string, type: string): Promise<string> => {
+      const m = createApiMock({ fields: "all", respond: { listStationDepartures: () => problem(404, type) } });
+      const api = { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 1000, now: () => NOW };
+      return (await resolveStationStop("de", "koeln-hbf", k, api)).kind;
+    };
+    expect(await kindOf("de-08317-33014-1-1", "not-found")).toBe("gone");
+    expect(await kindOf("de-05315-99999", "not-found")).toBe("missing");
+    expect(await kindOf("de-05315-11212", "not-found")).toBe("page");
+    expect(await kindOf("de-08317-33014-1-1", "something-else")).toBe("unavailable");
+  });
+
   it("only the API's own word on the station names the stop's address gone (`gonePath`), never a key its boards do not list", async () => {
     const with_ = (status: number, name: string) => ({ cache: createApiCache({ baseUrl: API_BASE, fetchImpl: createApiMock({ fields: "all", respond: { getStationPage: () => problem(status, name) } }).fetch, env: {} }), timeoutMs: 1000, now: () => NOW });
     const gonePath = "/de/station/koeln-hbf/stop/de-05315-11212";

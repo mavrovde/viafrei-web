@@ -1,6 +1,6 @@
 /** What the address of a stop around a station resolves to (#1043). */
 import { apiLangFor } from "../../api/client.js";
-import { readBlock } from "../../blocks/common.js";
+import { blockReadOf, readBlock } from "../../blocks/common.js";
 import { isObj } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { stationAddress, stationPath } from "../../site/stations.js";
@@ -37,6 +37,9 @@ export const stationStopPath = (lang: Lang, slug: string, key: string): `/${stri
  * old five-part address (`OLD_STOP_KEY`) of a known station naming none, and for every stop of a station that is gone.
  * Without the station's own board its stop place is unknown and takes a place among the stops asked, so one of the walk
  * may have fallen off the list: a key found is still the page, a key not found is then the 503, never a 404 or a 410.
+ * A station the API says to have no board of its own (its 404 of type `not-found`) is no such case: asking again changes
+ * nothing, so a key not found is the 404 or the 410 (prod 2026-12-27: old addresses of such stations answered 503 for
+ * good). Its list is the one its card shows, cut alike: a stop past that end is linked nowhere, and is the 404 too.
  */
 export async function resolveStationStop(lang: Lang, raw: string, key: string, api: StationApiPath): Promise<StationStopAnswer> {
   const a = stationAddress(raw);
@@ -54,14 +57,17 @@ export async function resolveStationStop(lang: Lang, raw: string, key: string, a
   if (p === null) return { kind: "missing" };
   const at = `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
   const n = STATION_NEARBY;
-  const [stops, board] = await Promise.all([
+  const boardPath = "/v1/stations/{stationId}/departures";
+  const [stops, own] = await Promise.all([
     readBlock(api.cache, lang, "/v1/stop-boards", { at, radius_m: n.stopsM, limit: n.stops + 1, per_stop: STOP_VIEW.perStop, duration_min: STOP_VIEW.durationMin, modes: n.modes.join(",") }, t),
-    readBlock(api.cache, lang, "/v1/stations/{stationId}/departures", { stationId: a.slug, limit: 1 }, t),
+    api.cache.get<unknown>(boardPath, { stationId: a.slug, limit: 1 }, { apiLang: apiLangFor(boardPath, lang), ...t }),
   ]);
   if (stops === null) return { kind: "unavailable" };
+  const board = blockReadOf(own);
+  const boardUnread = board === null && !(own.state === "not-found" && own.said === true);
   const st = board !== null && isObj(board.data) && isObj(board.data["station"]) ? board.data["station"]["stopCode"] : null;
   const view = stopViewHtml(lang, { slug: a.slug, name: h.name, family: typeof st === "string" ? st : null }, stops, key, api.now?.() ?? new Date());
-  if (view === null && board === null) return { kind: "unavailable" };
+  if (view === null && boardUnread) return { kind: "unavailable" };
   if (view === null) return { kind: OLD_STOP_KEY.test(key) ? "gone" : "missing" };
   return { kind: "page", slug: a.slug, html: view.html, path: stationStopPath(lang, a.slug, key), back: `${stationPath(lang, a.slug)}#pcard-station-nearby`, stop: view.stop, station: h.name, town: h.city };
 }
