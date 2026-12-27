@@ -51,8 +51,10 @@ describe("kept: what this device's entries are worth", () => {
   it("a choice counts with a key, a name and a way it was found; Germany counts without a key", () => {
     expect(keptFrom(KOELN)).toBe(KOELN);
     expect(keptFrom({ at: null, label: "", how: "germany" })).not.toBeNull();
-    for (const bad of [null, 7, "text", [], { ...KOELN, at: "ags:1" }, { ...KOELN, label: 5 }, { ...KOELN, label: "x".repeat(201) }, { ...KOELN, how: "ip" }, { at: "ags:05315000", label: "x", how: "germany" }]) expect(keptFrom(bad), JSON.stringify(bad)).toBeNull();
+    for (const bad of [null, 7, "text", [], { ...KOELN, at: "ags:1" }, { ...KOELN, label: 5 }, { ...KOELN, label: "x".repeat(201) }, { ...KOELN, label: [] }, { at: null, label: "", how: "manual" }, { ...KOELN, how: "ip" }, { at: "ags:05315000", label: "x", how: "germany" }]) expect(keptFrom(bad), JSON.stringify(bad)).toBeNull();
   });
+
+  it("a name of two hundred letters is still one", () => expect(keptFrom({ ...KOELN, label: "x".repeat(200) })).not.toBeNull());
 
   it("Germany keeps the place it goes back to, but never an IP guess", () => {
     const kept = germanyEntry({ at: KOELN.at, label: "Köln", how: "manual" }, 24321);
@@ -62,7 +64,7 @@ describe("kept: what this device's entries are worth", () => {
   });
 
   it("an entry goes after twelve months, gets a stamp when it has none, and else is the same object", () => {
-    expect([aged({ m: 1 }, 12), aged({ m: 1 }, 13), aged({ a: 1 }, 5), aged(null, 5)]).toEqual([{ m: 1 }, undefined, { a: 1, m: 5 }, null]);
+    expect([aged({ m: 1 }, 12), aged({ m: 1 }, 13), aged({ a: 1 }, 5), aged(null, 5), aged("text", 5)]).toEqual([{ m: 1 }, undefined, { a: 1, m: 5 }, null, "text"]);
   });
 
   it("a located place is kept with the object it was found at, a picked one is not", () => {
@@ -79,8 +81,10 @@ describe("kept: what this device's entries are worth", () => {
     expect(list[0]).toEqual({ at: "dst:3", label: "neu", m: 9, k: "area" });
     expect(recentsWith([], "pt:50,6", "hier", 9, null, null)[0]).toMatchObject({ k: "point", label: "hier" });
     expect(recentsWith([], "pt:50,6", "hier", 9, null, { at: "pt:50,6", l: "Hbf", k: "station", p: "x" })[0]).toMatchObject({ k: "station", p: "x", label: "Hbf" });
-    expect(shownRecents([null, { at: "bad", label: "x" }, { at: "dst:1", label: 3 as never }, ...six])).toHaveLength(5);
-    expect([kindOf("ags:1", "station"), kindOf("poi:1", null), kindOf("pt:1,1", "zzz"), kindOf("ags:1", undefined)]).toEqual(["station", "poi", "point", "area"]);
+    expect(shownRecents([null, { at: "bad", label: "x" }, { at: "dst:1", label: 3 as never }, ...six])).toEqual(six.slice(0, 5));
+    // a place that is no position says nothing of its kind when nobody picked it
+    expect(recentsWith([null, { at: "bad", label: "x" }], "ags:05315000", "Köln", 9, null, null)).toEqual([{ at: "ags:05315000", label: "Köln", m: 9 }]);
+    expect([kindOf("ags:1", "station"), kindOf("poi:1", null), kindOf("pt:1,1", "zzz"), kindOf("ags:1", undefined), kindOf("ags:1", "poi")]).toEqual(["station", "poi", "point", "area", "poi"]);
   });
 });
 
@@ -89,6 +93,7 @@ describe("fix: what a position is worth", () => {
 
   it("an accuracy the browser does not report is not trusted", () => {
     for (const acc of [Number.NaN, -1, undefined as never]) expect(at(acc).acc).toBe(Infinity);
+    expect(at(0).acc).toBe(0);
     expect([isExact(at(150)), isExact(at(151)), isRough(at(1_000)), isRough(at(1_001))]).toEqual([true, false, false, true]);
   });
 
@@ -96,8 +101,21 @@ describe("fix: what a position is worth", () => {
     expect(judge(at(20), "pt:50.95,6.915", null)).toEqual({ at_: "pt:50.95,6.915", rough_: false, same_: true });
     expect(judge(at(3_000), "pt:50.95,6.915", "pt:50.95,6.915")).toEqual({ at_: "pt:50.95,6.915", rough_: false, same_: true });
     expect(judge(at(900), "pt:50.95,6.915", "pt:52.52,13.4025")).toEqual({ at_: null, rough_: false });
+    // with nothing kept, the cards shown are nobody's choice: a fix too coarse to move them still agrees with them
+    expect(judge(at(900), "pt:50.95,6.915", null)).toEqual({ at_: "pt:50.95,6.915", rough_: false, same_: true });
+    expect(judge(at(250), "pt:50.95,6.915", "pt:52.52,13.4025")).toMatchObject({ same_: true });
     // a key that is no point is nowhere near
     expect(judge(at(20), "ags:05315000", null)).toEqual({ at_: "pt:50.95,6.915", rough_: false });
+  });
+});
+
+describe("fix: how near is the same place", () => {
+  /** A fix due north of the key "pt:0,0". */
+  const north = (metres: number) => fixOf({ latitude: metres / 111_320, longitude: 0, accuracy: 20 });
+
+  it("four hundred metres still are, one more is not, for the cards shown and for the kept area", () => {
+    expect([judge(north(400), "pt:0,0", null).same_, judge(north(401), "pt:0,0", null).same_]).toEqual([true, undefined]);
+    expect([judge(north(400), null, "pt:0,0").at_, judge(north(401), null, "pt:0,0").at_]).toEqual(["pt:0,0", "pt:0.005,0"]);
   });
 });
 
