@@ -78,9 +78,12 @@ runs them on a branch.
 - **Every mutant of a deciding module is killed** (`packages/web/scripts/mutation/`). The check plants one small bug
   at a time (a condition, a boundary, a fallback, a sort left out, a call dropped), and a test must fail.
   - `npm run mutation -- src/api/cache/rule.ts` judges one module. `scope.ts` there lists the ones held: `mutation.yml`
-    judges the changed ones on a pull request and all of them every night.
+    judges the changed ones on a pull request and all of them every night. A pull request that changes the check itself
+    (its rules, `equivalent.json`) has all of them judged too. One that changes only tests has none: a test that no
+    longer notices a mutant is found the night after the merge.
   - A mutant that lives is named with its file, line and change. It wants a test of the behaviour. Where no test could
-    tell it from the source, it goes into `equivalent.json` with the reason.
+    tell it from the source, it goes into `equivalent.json` with the reason, and with `times` when the same line stands
+    in the file more than once.
 - **`scripts/site-pages.txt` is generated** from `packages/web/src/site/pages.ts` by
   `packages/web/scripts/site-map.ts`. If the file drifts from the page map, `site-map.test.ts`
   fails.

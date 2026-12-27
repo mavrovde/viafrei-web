@@ -8,7 +8,7 @@ import { asWhole, type Equivalent } from "../scripts/mutation/equivalent.js";
 import entries from "../scripts/mutation/equivalent.json" with { type: "json" };
 import { filesFor, testWords, workersFrom } from "../scripts/mutation/main.js";
 import { mutantsOf, switched, SWITCH } from "../scripts/mutation/mutants.js";
-import { inScope, isAsked, readsSourceText, shareOf } from "../scripts/mutation/scope.js";
+import { inScope, isAsked, ownTests, readsSourceText, shareOf } from "../scripts/mutation/scope.js";
 
 const changes = (text: string): string[] => mutantsOf("a.ts", text).map((m) => `${m.was} => ${m.now}`);
 const g = globalThis as Record<string, unknown>;
@@ -90,8 +90,17 @@ describe("the mutants equal to the source", () => {
   });
 
   it("an entry that fits nothing is told; one of a module that is not judged now is not", () => {
-    for (const wrong of [{ ...entry, line: "const z = a < b;" }, { ...entry, now: "a > b" }]) expect(asWhole([module], [wrong]).stale).toEqual([wrong]);
+    for (const wrong of [{ ...entry, line: "const z = a < b;" }, { ...entry, now: "a > b" }]) expect(asWhole([module], [wrong]).stale).toEqual([{ ...wrong, found: 0 }]);
     expect(asWhole([module], [{ ...entry, file: "elsewhere.ts" }]).stale).toEqual([]);
+  });
+
+  it("an entry excuses as many mutants as it says: a second line of the same words is told, and none is excused", () => {
+    const text = "function f() {\n  const x = a < b;\n}\nfunction g() {\n  const x = a < b;\n}\n";
+    const twice = { file: "a.ts", text, mutants: mutantsOf("a.ts", text) };
+    const same: Equivalent = { file: "a.ts", line: "const x = a < b;", was: "a < b", now: "a <= b", why: "a test of this test" };
+    expect(asWhole([twice], [same])).toEqual({ equivalent: new Set(), stale: [{ ...same, found: 2 }] });
+    expect(asWhole([twice], [{ ...same, times: 2 }]).equivalent.size).toBe(2);
+    expect(asWhole([twice], [{ ...same, times: 3 }]).stale).toHaveLength(1);
   });
 
   it("every entry of the list has a reason and is of a module the check holds", () => {
@@ -116,11 +125,18 @@ describe("which modules a call judges", () => {
     expect(() => filesFor(["src/nope.ts"], tracked, () => [])).toThrow("no module");
     expect(() => filesFor(["--all"], tracked, () => [])).toThrow("unknown --all");
     expect(() => filesFor(["--since=main"], tracked, () => [])).toThrow("full commit");
+    for (const argv of [[], ["--shard=1/8"], [`--since=${SHA}`]]) expect(() => filesFor(argv, tracked.slice(2), () => [])).toThrow("holds no module");
+    expect(filesFor([`--since=${SHA}`], tracked, () => [])).toEqual([]);
   });
 
   it("while tests are written, the test files asked are named by words", () => {
     expect([testWords(["src/api/trim.ts", "--tests=cache,trim"]), testWords([])]).toEqual([["cache", "trim"], null]);
     expect(() => filesFor(["--tests="], tracked, () => [])).toThrow("unknown --tests=");
+  });
+
+  it("a module's own tests are the files that import it", () => {
+    const tests = [{ file: "a.test.ts", text: 'import { x } from "../src/api/trim.js";' }, { file: "b.test.ts", text: 'import { y } from "../src/api/trimmed.js";' }];
+    expect(ownTests(["packages/web/src/api/trim.ts", "packages/web/src/site/brand.ts"], tests)).toEqual([new Set(["a.test.ts"]), new Set()]);
   });
 
   it("the shards hold every module once and share the work", () => {

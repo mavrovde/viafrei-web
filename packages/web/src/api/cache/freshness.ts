@@ -16,8 +16,8 @@ export function cacheControlOf(v: string | null): { readonly noStore: boolean; r
 export function answerHoldMs(cacheControl: string | null, age: string | null): number | null {
   const c = cacheControlOf(cacheControl);
   if (c.noStore || c.maxAgeMs === undefined) return null;
-  const a = age === null ? 0 : /^\d+$/u.test(age.trim()) ? Number(age.trim()) * 1000 : c.maxAgeMs;
-  const hold = c.maxAgeMs - a;
+  const seconds = age === null ? "0" : age.trim();
+  const hold = /^\d+$/u.test(seconds) ? c.maxAgeMs - Number(seconds) * 1000 : 0;
   return hold > 0 ? hold : null;
 }
 

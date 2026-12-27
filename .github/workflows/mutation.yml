@@ -1,6 +1,6 @@
 # Do the tests notice a wrong decision? Every mutant of the modules that decide what is shown must make a test fail
 # (packages/web/scripts/mutation/, CONTRIBUTING.md). One that lives is an annotation at its file and line, and red.
-#   - A pull request: the modules it changes, against its base.
+#   - A pull request: the modules it changes, against its base; every module when it changes the check itself.
 #   - Every night: every module of the scope. By hand: gh workflow run mutation.yml --ref main
 # The one workflow with a schedule: the nightly run is its reason (viafrei-web#335). A night on a commit that passed
 # already is left out, a red one on main opens one issue, or comments it while it is open (scripts/mutation-night.sh).
@@ -28,8 +28,9 @@ env:
   NODE_VERSION: 26.13.1 # the Node of the image (Dockerfile)
 
 jobs:
-  # Which parts run: three for a pull request that changes the site's source, eight for a night, else none: a night over a
-  # commit that is judged already, or a pull request without a decision in it.
+  # Which parts run: three for a pull request that changes the site's source, eight for a night and for a pull request
+  # that changes the check (its rules, its list of equal mutants), else none: a night over a commit that is judged
+  # already, or a pull request without a decision in it. `since` is empty where every module is judged.
   question:
     name: Mutation plan
     runs-on: ubuntu-24.04
@@ -40,6 +41,7 @@ jobs:
     outputs:
       shards: ${{ steps.plan.outputs.shards }}
       count: ${{ steps.plan.outputs.count }}
+      since: ${{ steps.plan.outputs.since }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,12 +57,23 @@ jobs:
           GH_REPO: ${{ github.repository }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
+          since=
           if [[ $EVENT == pull_request ]]; then
-            changed=$(git diff --name-only "$PR_BASE...HEAD" -- packages/web/src)
-            if [[ -n $changed ]]; then count=3; else count=0; fi
-          elif [[ $(scripts/mutation-night.sh needed) == run=true ]]; then count=8
-          else count=0; fi
+            check=$(git diff --name-only "$PR_BASE...HEAD" -- packages/web/scripts/mutation)
+            source=$(git diff --name-only "$PR_BASE...HEAD" -- packages/web/src)
+            if [[ -n $check ]]; then count=8
+            elif [[ -n $source ]]; then count=3 since=$PR_BASE
+            else count=0; fi
+          else
+            answer=$(scripts/mutation-night.sh needed) # alone on its line: a script that cannot run ends the step
+            case $answer in
+              run=true) count=8 ;;
+              run=false) count=0 ;;
+              *) echo "::error::mutation-night.sh needed says '$answer'"; exit 1 ;;
+            esac
+          fi
           echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "since=$since" >> "$GITHUB_OUTPUT"
           echo "shards=[$(seq -s, 1 "$count")]" >> "$GITHUB_OUTPUT"
 
   shards:
@@ -91,11 +104,11 @@ jobs:
       - run: npm run pinned
       - name: The mutants of this part
         env:
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          SINCE: ${{ needs.question.outputs.since }}
           SHARD: ${{ matrix.shard }}/${{ needs.question.outputs.count }}
         run: |
           args=("--shard=$SHARD")
-          if [[ -n $PR_BASE ]]; then args+=("--since=$PR_BASE"); fi
+          if [[ -n $SINCE ]]; then args+=("--since=$SINCE"); fi
           npm run --silent mutation -- "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash # with pipefail: the check's own exit code is the step's
 

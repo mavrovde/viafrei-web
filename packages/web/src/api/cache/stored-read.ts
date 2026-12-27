@@ -84,13 +84,12 @@ export function createStoredRead(o: StoredReads): (a: StoredAsk) => Promise<Cach
     const { key, path, rule } = a;
     const { envelope, etag } = r;
     const at = now();
-    // an answer held only as it says itself (`holdByAnswer`) keeps no parts
-    const after = rule.holdByAnswer === true ? undefined : partsAfter(rule, envelope, at, store.peek(key)?.parts);
+    const after = partsAfter(rule, envelope, at, store.peek(key)?.parts);
     const copy = { envelope, etag, storedAt: at, path, ...(after === undefined ? {} : { parts: after.parts }) };
     const freshMs = holdMsOf(rule, r);
     // an answer that may not be held ends the copy before it; one that is its reader's alone leaves it as it was
     if (freshMs === null) store.drop(key);
-    else if (rule.holdByAnswer === true || !readersOnly(rule, a.tell, r)) store.put(key, { ...copy, bytes: heldBytesOf(key, r.bytes) + (after?.bytes ?? 0), freshMs });
+    else if (!readersOnly(rule, a.tell, r)) store.put(key, { ...copy, bytes: heldBytesOf(key, r.bytes) + (after?.bytes ?? 0), freshMs });
     count(path, "read");
     return copyAnswer("fresh", copy, rule, at);
   };

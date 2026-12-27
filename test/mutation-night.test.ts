@@ -1,6 +1,6 @@
 /** The night's two questions (scripts/mutation-night.sh) and the workflow that asks them, against a gh that writes its calls down. */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -89,6 +89,33 @@ describe("mutation.yml", () => {
   it("is green only when every planned part ran green, or none was planned", () => {
     const gate = step("Every part finished green");
     for (const [PLAN, COUNT, SHARDS, want] of [["success", "8", "success", 0], ["success", "0", "skipped", 0], ["success", "8", "skipped", 1], ["success", "8", "failure", 1], ["success", "3", "cancelled", 1], ["failure", "", "skipped", 1]] as const) expect(status(gate, { PLAN, COUNT, SHARDS }), `${PLAN} ${COUNT} ${SHARDS}`).toBe(want);
+  });
+
+  /** The plan step's outputs, for a pull request that changes `paths` or for a night whose script does `needed`. */
+  const plan = (o: { readonly paths?: readonly string[]; readonly needed?: string }): { readonly status: number | null; readonly out: string } => {
+    const at = mkdtempSync(join(dir, "plan-"));
+    const out = join(at, "out");
+    mkdirSync(join(at, "scripts"));
+    // a git that names those of the changed paths that lie under the one asked for (its last word)
+    writeFileSync(join(at, "git"), `#!/usr/bin/env bash\nfor p in ${(o.paths ?? []).join(" ")}; do if [[ $p == "\${!#}"/* ]]; then echo "$p"; fi; done\n`, { mode: 0o755 });
+    if (o.needed !== undefined) writeFileSync(join(at, "scripts/mutation-night.sh"), `#!/usr/bin/env bash\n${o.needed}\n`, { mode: 0o755 });
+    const r = spawnSync("bash", ["-e", "-c", step("How many parts")], { cwd: at, env: { PATH: `${at}:${process.env["PATH"] ?? ""}`, GITHUB_OUTPUT: out, EVENT: o.paths === undefined ? "schedule" : "pull_request", PR_BASE: SHA } });
+    return { status: r.status, out: existsSync(out) ? readFileSync(out, "utf8") : "" };
+  };
+
+  it("a pull request: three parts of what it changes, every module when it changes the check, else none", () => {
+    expect(plan({ paths: ["packages/web/src/api/trim.ts"] }).out).toContain(`count=3\nsince=${SHA}\nshards=[1,2,3`);
+    expect(plan({ paths: ["packages/web/src/api/trim.ts", "packages/web/scripts/mutation/equivalent.json"] }).out).toContain("count=8\nsince=\nshards=[1,2,3,4,5,6,7,8");
+    expect(plan({ paths: ["README.md", "packages/web/test/a.test.ts"] }).out).toContain("count=0\n");
+  });
+
+  it("a night: eight parts or none as the script says, and red when it says nothing", () => {
+    expect(plan({ needed: "echo run=true" }).out).toContain("count=8\n");
+    expect(plan({ needed: "echo run=false" })).toMatchObject({ status: 0, out: expect.stringContaining("count=0\n") as unknown });
+    for (const needed of [undefined, "exit 2", "true", "echo run=true; exit 1", "echo maybe"]) {
+      const { status: ended, out } = plan(needed === undefined ? {} : { needed });
+      expect([ended === 0, out], String(needed)).toEqual([false, ""]);
+    }
   });
 
   it("writes issues from the report of a night on main alone, and uses no secret but the run's own", () => {

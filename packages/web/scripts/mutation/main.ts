@@ -12,7 +12,7 @@
  *                                                 the words, so a mutant it names may be killed by another
  *
  * MUTATION_WORKERS (1 to 32, else the processors less one): the test files judged at a time.
- * Exit 0: every mutant was killed. 1: one lived, or an entry of `equivalent.json` fits nothing. 2: could not judge.
+ * Exit 0: every mutant was killed. 1: one lived, or an entry of `equivalent.json` does not fit as often as it says. 2: could not judge.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -24,7 +24,7 @@ import { toolPath } from "../tool-path.js";
 import { asWhole } from "./equivalent.js";
 import { Judges } from "./judges.js";
 import { mutantsOf, type Mutant } from "./mutants.js";
-import { inScope, isAsked, NOT_HELD, readsSourceText, shareOf } from "./scope.js";
+import { inScope, isAsked, NOT_HELD, ownTests, readsSourceText, shareOf } from "./scope.js";
 import { RedTests, verdictsOf } from "./verdicts.js";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url)).replace(/\/$/, "");
@@ -54,19 +54,14 @@ export function filesFor(argv: readonly string[], tracked: readonly string[], ch
   const since = argv.find((a) => a.startsWith("--since="))?.slice("--since=".length);
   if (since !== undefined && !/^[0-9a-f]{40}$/.test(since)) throw new Error(`mutation: --since takes a full commit, not '${since}'`);
   const changed = since === undefined ? null : new Set(changedSince(since));
-  return tracked.filter((f) => inScope(f) && (changed === null || changed.has(f)));
+  const held = tracked.filter(inScope);
+  // a renamed folder must not turn every night into an empty green one
+  if (held.length === 0) throw new Error("mutation: the scope (scope.ts) holds no module of this tree");
+  return held.filter((f) => changed === null || changed.has(f));
 }
 
 /** The words of `--tests=`; null when every test is asked. */
 export const testWords = (argv: readonly string[]): readonly string[] | null => argv.find((a) => a.startsWith("--tests="))?.slice("--tests=".length).split(",") ?? null;
-
-/** Per module, the test files that name it: its own tests, which are asked first about its mutants. */
-export function ownTests(modules: readonly string[], tests: readonly { readonly file: string; readonly text: string }[]): ReadonlySet<string>[] {
-  return modules.map((m) => {
-    const named = `${m.replace(/^packages\/web\/src/, "").replace(/\.ts$/, "")}.`;
-    return new Set(tests.filter((t) => t.text.includes(named)).map((t) => t.file));
-  });
-}
 
 /** A mutant as the report names it. */
 const nameOf = (m: Mutant): string => {
@@ -103,7 +98,7 @@ async function main(argv: readonly string[]): Promise<number> {
       const m = all[v.mutant] as Mutant;
       say(`${process.env["GITHUB_ACTIONS"] === "true" ? `::error file=${m.file},line=${String(m.line)}::` : "✗ "}${nameOf(m)}  (${v.tests === 0 ? "no test comes by" : `${String(v.tests)} tests come by`}${v.unasked === 0 ? "" : `; ${String(v.unasked)} files were not loaded for it`})`);
     }
-    for (const s of stale) say(`✗ equivalent.json: ${s.file} has no mutant "${s.was}" → "${s.now}" on a line "${s.line}"`);
+    for (const s of stale) say(`✗ equivalent.json: ${s.file} has ${String(s.found)} mutants "${s.was}" → "${s.now}" on a line "${s.line}", the entry says ${String(s.times ?? 1)}`);
     say(`mutation: ${String(verdicts.length - lived.length)} killed, ${String(lived.length)} lived`);
     return lived.length + stale.length > 0 ? 1 : 0;
   } catch (e) {
