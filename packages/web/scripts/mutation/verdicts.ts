@@ -60,7 +60,9 @@ async function reachOf(files: readonly string[], ask: Ask, atOnce: number, redAl
   const queue = [...files];
   const one = async (): Promise<void> => {
     for (let file = queue.shift(); file !== undefined; file = queue.shift()) {
-      const run = await ask(file, job({ mode: "reach" }), FIRST_MS);
+      let run = await ask(file, job({ mode: "reach" }), FIRST_MS);
+      // a machine under load can stand still for longer than any test takes: only a second time it is the file's own
+      if (run.hung) run = await ask(file, job({ mode: "reach" }), FIRST_MS);
       if (run.hung || run.errors.length > 0) red.push(`${file}: ${run.errors[0] ?? "does not end"}`);
       for (const f of run.facts) {
         if (f.is === "loaded") loads.set(file, new Set(f.by));
@@ -120,8 +122,8 @@ class Court {
     private readonly reach: Reach,
     private readonly ask: Ask,
     private readonly atOnce: number,
-    /** Whether a test file names the module of a mutant: the module's own tests. */
-    private readonly isOwn: (file: string, mutant: number) => boolean,
+    /** How near a test file is to a mutant's module: 0 its own tests, 1 the next ones, 2 any other (`nearness.ts`). */
+    private readonly nearness: (file: string, mutant: number) => number,
   ) {
     this.alive = new Set(mutants);
     this.open = new Map(reach.tests.filter((t) => t.ok).map((t) => [t, []]));
@@ -135,10 +137,10 @@ class Court {
     const places = new Places();
     for (const t of this.open.keys()) this.open.set(t, []);
     const byTime = [...this.open.keys()].sort((a, b) => a.ms - b.ms);
-    for (const own of [true, false]) {
+    for (const near of [0, 1, 2]) {
       for (const t of byTime) {
         const step = stepOf(t);
-        const mine = t.by.filter((m) => this.isOwn(t.file, m) === own && this.wants(t, m) && (!first || places.take(m, step)));
+        const mine = t.by.filter((m) => this.nearness(t.file, m) === near && this.wants(t, m) && (!first || places.take(m, step)));
         this.open.get(t)?.push(...mine);
       }
     }
@@ -218,13 +220,12 @@ class Court {
     }
   }
 
-  /** The mutants still alive, each switched on before anything is loaded. Answers how many files of each were left unasked. */
-  async loads(): Promise<ReadonlyMap<number, number>> {
+  /** The mutants still alive, each switched on before anything is loaded. `lives` is told of each that nothing kills, and how many files were left unasked. */
+  async loads(lives: (mutant: number, unasked: number) => void): Promise<void> {
     const files = new Map<string, Test[]>();
     for (const t of this.reach.tests) files.set(t.file, [...(files.get(t.file) ?? []), t]);
     const met = new Set(this.reach.tests.flatMap((t) => (t.ok ? t.by : [])));
-    const unasked = new Map<number, number>();
-    const queue = [...this.alive].map((m) => ({ m, most: met.has(m) ? LOADS : ONLY_LOADED, cases: [...files].flatMap(([file, tests]) => this.caseOf(m, file, tests)).sort((a, b) => Number(this.isOwn(b.file, m)) - Number(this.isOwn(a.file, m)) || a.ms - b.ms) }));
+    const queue = [...this.alive].map((m) => ({ m, most: met.has(m) ? LOADS : ONLY_LOADED, cases: [...files].flatMap(([file, tests]) => this.caseOf(m, file, tests)).sort((a, b) => this.nearness(a.file, m) - this.nearness(b.file, m) || a.ms - b.ms) }));
     const sound = new Map<string, Promise<boolean>>();
     const kills = async (c: Case, m: number): Promise<boolean> => {
       if (await this.passes(c, m)) return false;
@@ -241,7 +242,7 @@ class Court {
         let spent = 0;
         for (const [i, c] of next.cases.entries()) {
           if (i >= next.most.files || spent > next.most.ms) {
-            unasked.set(next.m, next.cases.length - i);
+            lives(next.m, next.cases.length - i);
             return;
           }
           spent += c.ms;
@@ -250,9 +251,9 @@ class Court {
             return;
           }
         }
+        lives(next.m, 0);
       };
     });
-    return unasked;
   }
 
   /** What a file is asked of one mutant: every test when the loading comes by it, else the tests that do. */
@@ -271,16 +272,24 @@ class Court {
 }
 
 /** The verdict on each mutant 0 to `count` - 1. Throws `RedTests` when the tests do not pass as they are. */
-export async function verdictsOf(o: { readonly count: number; /** Not judged: equal to the source. */ readonly leave: ReadonlySet<number>; readonly tests: readonly string[]; readonly ask: Ask; readonly atOnce: number; /** Whether what lives is judged from a loading of its own. */ readonly loads: boolean; /** Whether a test file is of the mutant's own module: asked first. */ readonly isOwn: (file: string, mutant: number) => boolean; readonly redAllowed: (test: string) => boolean; readonly tell: (line: string) => void }): Promise<Verdict[]> {
+export async function verdictsOf(o: { readonly count: number; /** Not judged: equal to the source. */ readonly leave: ReadonlySet<number>; readonly tests: readonly string[]; readonly ask: Ask; readonly atOnce: number; /** Whether what lives is judged from a loading of its own. */ readonly loads: boolean; /** How near a test file is to a mutant's module, 0 to 2: the nearest are asked first. */ readonly nearness: (file: string, mutant: number) => number; /** Told of each mutant that lives as soon as it is sure. */ readonly lives: (v: Verdict) => void; readonly redAllowed: (test: string) => boolean; readonly tell: (line: string) => void }): Promise<Verdict[]> {
   const reach = await reachOf(o.tests, o.ask, o.atOnce, o.redAllowed);
   const all = Array.from({ length: o.count }, (_, i) => i);
   const met = new Map<number, number>();
   for (const t of reach.tests) if (t.ok) for (const m of t.by) met.set(m, (met.get(m) ?? 0) + 1);
   for (const by of reach.loads.values()) for (const m of by) met.set(m, (met.get(m) ?? 0) + 1);
-  const court = new Court(all.filter((m) => met.has(m) && !o.leave.has(m)), reach, o.ask, o.atOnce, o.isOwn);
+  const verdicts = new Map<number, Verdict>();
+  const lived = (mutant: number, unasked: number): void => {
+    const v = { mutant, killed: false, tests: met.get(mutant) ?? 0, unasked };
+    verdicts.set(mutant, v);
+    o.lives(v);
+  };
+  for (const m of all) if (!met.has(m) && !o.leave.has(m)) lived(m, 0);
+  const court = new Court(all.filter((m) => met.has(m) && !o.leave.has(m)), reach, o.ask, o.atOnce, o.nearness);
   o.tell(`${String(reach.tests.length)} tests of ${String(o.tests.length)} files come by ${String(met.size)} of ${String(o.count)} mutants`);
   await court.tries(o.loads, o.tell);
-  const unasked = o.loads ? await court.loads() : new Map<number, number>();
+  if (o.loads) await court.loads(lived);
+  else for (const m of court.alive) lived(m, 0);
   o.tell(`${String(court.alive.size)} alive after a loading of their own`);
-  return all.filter((m) => !o.leave.has(m)).map((mutant) => ({ mutant, killed: met.has(mutant) && !court.alive.has(mutant), tests: met.get(mutant) ?? 0, unasked: court.alive.has(mutant) ? (unasked.get(mutant) ?? 0) : 0 }));
+  return all.filter((m) => !o.leave.has(m)).map((mutant) => verdicts.get(mutant) ?? { mutant, killed: true, tests: met.get(mutant) ?? 0, unasked: 0 });
 }

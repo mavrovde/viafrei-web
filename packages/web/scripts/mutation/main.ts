@@ -11,6 +11,8 @@
  *                                                 while tests are written: asks only the test files whose names hold one of
  *                                                 the words, so a mutant it names may be killed by another
  *
+ *   … --quick                                     a first look at a new part: no loading for a single mutant (as above)
+ *
  * MUTATION_WORKERS (1 to 32, else the processors less one): the test files judged at a time.
  * Exit 0: every mutant was killed. 1: one lived, or an entry of `equivalent.json` does not fit as often as it says. 2: could not judge.
  */

@@ -21,6 +21,7 @@ function world(kills: readonly number[], o: Partial<World> & { readonly red?: tr
   const w: World = {
     tracked: () => Object.keys(texts),
     changedSince: () => [],
+    has: () => true,
     read: (file) => texts[file] ?? 'import { isLong } from "../src/api/long.js";',
     judges: (atOnce, files) => {
       did.push(`${String(atOnce)} over ${files.map((f) => `${f.file} from ${String(f.first)}`).join(", ")}`);
@@ -48,7 +49,7 @@ describe("one call", () => {
     const t = world([0, 1, 2]);
     expect(await exitCodeOf(["--tests=/long"], t.w)).toBe(0);
     expect(t.did.filter((d) => !d.startsWith("try"))).toEqual([`2 over ${TRIM} from 0, packages/web/src/api/none.ts from 3`, `reach ${OWN}`, "closed"]);
-    expect(t.said[1]).toContain("not held yet: ");
+    expect([t.said[1], t.said[2]]).toEqual([expect.stringContaining("left out"), expect.stringContaining("not held yet: ")]);
     expect(t.said.at(-1)).toBe("mutation: 3 killed, 0 lived");
   });
 

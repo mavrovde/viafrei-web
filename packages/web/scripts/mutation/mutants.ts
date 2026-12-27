@@ -8,6 +8,7 @@
  * an error says.
  */
 import ts from "typescript";
+import { writtenOnly, type Written } from "./written.js";
 
 export type Mutant = {
   /** Path from the repository root. */
@@ -19,6 +20,8 @@ export type Mutant = {
   readonly was: string;
   readonly now: string;
 };
+/** One that is not judged, and why (`written.ts`). */
+type LeftOut = Mutant & { readonly why: Written };
 
 /** `<` and its like move by one, equality turns round: the bugs a missing boundary test lets through. */
 const COMPARED: Readonly<Record<string, string>> = { "<": "<=", "<=": "<", ">": ">=", ">=": ">", "===": "!==", "!==": "===", "==": "!=", "!=": "==" };
@@ -30,8 +33,10 @@ const TWINS: ReadonlyMap<string, string> = new Map([ ["some", "every"], ["every"
 /** What is told to the log, or measured for its lines (a read's mark, a page's notes of the API), is not shown to a visitor. */
 const LOGGED = /^(?:(?:log|logger|console|lines|(?:a\.)?mark)\b|logLine$|noteApi(?:Most|Problem)$)/;
 
+/** A function whose name says that it answers with text: put together with `+`, texts are no sum. */
+const SAYS = /(?:Html|Text|Words?|Lines?|Note)$|^(?:esc|fill|plural)$/;
 const isText = (n: ts.Expression): boolean =>
-  ts.isStringLiteralLike(n) || ts.isTemplateExpression(n) || (ts.isParenthesizedExpression(n) && isText(n.expression)) || (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken && (isText(n.left) || isText(n.right)));
+  (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && SAYS.test(n.expression.text)) || ts.isStringLiteralLike(n) || ts.isTemplateExpression(n) || (ts.isParenthesizedExpression(n) && isText(n.expression)) || (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken && (isText(n.left) || isText(n.right)));
 
 /** Whether nothing below this node is judged: types, imports, the log, an error's words. */
 function isSilent(n: ts.Node, source: ts.SourceFile): boolean {
@@ -62,8 +67,19 @@ type Change = readonly [ts.Node, string];
 const textOf = (n: ts.Node): string => n.getText();
 const isFixed = (n: ts.Node): boolean => n.kind === ts.SyntaxKind.TrueKeyword || n.kind === ts.SyntaxKind.FalseKeyword;
 
+/**
+ * Whether a condition is an `&&` (or `||`) with a judged mutant for one of its sides. "Always" says nothing more than
+ * `a` alone does in the place of `a && b`: the case that tells them apart, where `b` does not hold, tells it as well.
+ */
+const hasSide = (x: ts.Expression, op: "&&" | "||"): boolean =>
+  ts.isBinaryExpression(x) && textOf(x.operatorToken) === op && [x.left, x.right].some((side) => writtenOnly(x, textOf(side)) === null);
+
 /** A condition that always holds, and one that never does. */
-const condition = (x: ts.Expression): Change[] => (isFixed(x) ? [] : [[x, "true"], [x, "false"]]);
+function condition(x: ts.Expression): Change[] {
+  if (isFixed(x)) return [];
+  const always: Change[] = hasSide(x, "&&") ? [] : [[x, "true"]];
+  return hasSide(x, "||") ? always : [...always, [x, "false"]];
+}
 /** A loop's: one that never ends would tell only the time limit. */
 const loop = (x: ts.Expression | undefined): Change[] => (x === undefined || isFixed(x) ? [] : [[x, "false"]]);
 
@@ -74,7 +90,8 @@ const isOfMatch = (n: ts.BinaryExpression): boolean => ts.isElementAccessExpress
 function binary(n: ts.BinaryExpression): Change[] {
   const [left, right, op] = [textOf(n.left), textOf(n.right), textOf(n.operatorToken)];
   // the side left out, whichever it is: a rule of two reasons needs a case for each of them
-  if (isLogic(op)) return [[n, left], [n, right]];
+  // (of `a && b && c` the last alone says nothing more than `a && c` and `b && c` do: what tells one of them tells it)
+  if (isLogic(op)) return ts.isBinaryExpression(n.left) && textOf(n.left.operatorToken) === op ? [[n, left]] : [[n, left], [n, right]];
   if (op === "??") return isOfMatch(n) ? [] : [[n, left]];
   if (/^[!=]==?$/u.test(op) && onlyChooses(n)) return [];
   const other = COMPARED[op] ?? (isText(n) || isText(n.right) ? undefined : RECKONED[op]);
@@ -110,22 +127,32 @@ function changesOf(n: ts.Node): Change[] {
   return ts.isExpressionStatement(n) ? step(n) : [];
 }
 
-/** Every mutant of the file, in the order of its text, the outer one before the inner. */
-export function mutantsOf(file: string, text: string): Mutant[] {
+/** Every change of the file, in the order of its text, the outer one before the inner: those judged, and those left out. */
+export function changesIn(file: string, text: string): { readonly judged: Mutant[]; readonly leftOut: LeftOut[] } {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const out = new Map<string, Mutant>(); // two rules that say the same make one mutant
+  const written = new Map<string, LeftOut>();
   const visit = (n: ts.Node): void => {
     if (isSilent(n, source)) return;
     for (const [at, now] of changesOf(n)) {
       const [start, end] = [at.getStart(source), at.getEnd()];
       const was = text.slice(start, end);
-      if (was !== now) out.set(`${String(start)}:${String(end)}:${now}`, { file, start, end, line: source.getLineAndCharacterOfPosition(start).line + 1, was, now });
+      if (was === now) continue;
+      const mutant = { file, start, end, line: source.getLineAndCharacterOfPosition(start).line + 1, was, now };
+      const why = writtenOnly(at, now);
+      const key = `${String(start)}:${String(end)}:${now}`;
+      if (why === null) out.set(key, mutant);
+      else written.set(key, { ...mutant, why });
     }
     ts.forEachChild(n, visit);
   };
   visit(source);
-  return [...out.values()].sort((a, b) => a.start - b.start || b.end - a.end);
+  const inOrder = (a: Mutant, b: Mutant): number => a.start - b.start || b.end - a.end;
+  return { judged: [...out.values()].sort(inOrder), leftOut: [...written.values()].sort(inOrder) };
 }
+
+/** Every mutant of the file that is judged. */
+export const mutantsOf = (file: string, text: string): Mutant[] => changesIn(file, text).judged;
 
 /** The global every place of a mutant asks: with a mutant's number, whether that mutant is the one switched on. */
 export const SWITCH = "__vfMutantOn";

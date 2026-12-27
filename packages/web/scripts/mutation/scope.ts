@@ -1,7 +1,12 @@
 /** Which modules the mutation check judges and by which tests, and how a night's work is cut into parts. */
 import seconds from "../../../../test/unit-seconds.json" with { type: "json" };
 
-/** The modules held: every mutant of theirs is killed or named in `equivalent.json`, and a new one that lives is red. */
+/**
+ * What a mutant must change to count: a decision on what is shown. The rule is on the syntax tree (`written.ts`), and
+ * every run prints how many mutants it left out and why.
+ *
+ * The modules held: every mutant of theirs is killed or named in `equivalent.json`, and a new one that lives is red.
+ */
 const HELD: readonly RegExp[] = [
   /^packages\/web\/src\/api\/(?!cache\/lines\.ts$)/, // the lines are what the cache writes to the log
 ];
@@ -23,14 +28,6 @@ export const readsSourceText = (test: string): boolean => SOURCE_TEXT.some((r) =
 const TOO_LONG_S = 10;
 
 export const isAsked = (testFile: string, measured: Readonly<Record<string, number>> = seconds): boolean => (measured[testFile] ?? 0) <= TOO_LONG_S;
-
-/** Per module, the test files that name it: its own tests, which are asked first about its mutants. */
-export function ownTests(modules: readonly string[], tests: readonly { readonly file: string; readonly text: string }[]): ReadonlySet<string>[] {
-  return modules.map((m) => {
-    const named = `${m.replace(/^packages\/web\/src/, "").replace(/\.ts$/, "")}.`;
-    return new Set(tests.filter((t) => t.text.includes(named)).map((t) => t.file));
-  });
-}
 
 /** The part of the modules a shard judges: the dearest first, each to the part with the least work so far. */
 export function shareOf<T>(all: readonly T[], shard: { readonly index: number; readonly count: number }, cost: (x: T) => number): T[] {
