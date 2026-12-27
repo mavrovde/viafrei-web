@@ -2,7 +2,7 @@
 import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { placeLorry } from "../src/blocks/place-lorry.js";
-import type { Lang } from "../src/site/pages.js";
+import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { answer, credit, each, words } from "./fixtures/motorway-decisions.js";
 
 type Row = Readonly<Record<string, unknown>>;
@@ -101,10 +101,29 @@ describe("the networks near", () => {
     const kept = (lang: Lang): string[] => all(long([road()], lang).html, 'span[translate="no"]').map(text).filter((x) => x === "LKWÜberlStVAusnV");
     expect([kept("en"), kept("de")]).toEqual([["LKWÜberlStVAusnV"], []]);
   });
-  it("Bremen's condition with the day its files were read", () => {
-    const hb = (readDates: readonly unknown[], name = "hb"): string => words(block([network(), network({ network: name, readDates })]).html);
-    expect(hb([{ readAt: "2026-12-01T23:30:00Z" }])).toContain("(gelesen am 2. Dezember 2026)");
-    for (const without of [hb([]), hb([{ readAt: "bald" }]), hb([{ readAt: "2026-12-01T23:30:00Z" }], "x")]) expect(without).not.toContain("gelesen am");
+  const bremen = (readDates: readonly unknown[], lang: Lang = "de", name = "hb"): string => words(block([network(), network({ network: name, readDates })], {}, lang).html);
+  const READ = [{ readAt: "2026-12-01T23:30:00Z" }];
+  it("Bremen's condition with the day its files were read, only beside Bremen's block", () => {
+    expect(bremen(READ)).toContain("Höhen und Gewichte der VMZ Bremen stehen hier so, wie sie veröffentlicht sind (gelesen am 2. Dezember 2026). Verbindlich ist");
+    expect(bremen(READ, "de", "x")).not.toContain("Höhen und Gewichte der VMZ Bremen");
+  });
+  it.each<[Lang, string]>([
+    ["de", "wie sie veröffentlicht sind. Verbindlich ist allein die Beschilderung vor Ort"],
+    ["en", " as published. Only"],
+    ["fr", " publiés. "],
+    ["tr", " gösterilir. Yalnızca"],
+  ])("without a day that can be read the condition stands all the same, without its bracket: %s", (lang, said) => {
+    for (const none of [[], [{ readAt: "bald" }], [{}]]) expect(bremen(none, lang)).toContain(said);
+  });
+  it("in every language: the condition whole, no mark and no bracket left of the day", () => {
+    for (const lang of LIVE_LANGS) {
+      const note = (readDates: readonly unknown[]): string => all(block([network({ network: "hb", readDates })], {}, lang).html, ".pcard__note").map(text).join("");
+      const [dated, bare] = [note(READ), note([])];
+      expect(bare, lang).toContain("VMZ Bremen");
+      expect(bare, lang).not.toMatch(/[{}]|\(\s*\)| [.,]| {2}/u);
+      expect(dated.replace(/ \([^()]*2026[^()]*\)/u, ""), lang).toBe(bare);
+      expect(dated.length, lang).toBeGreaterThan(bare.length);
+    }
   });
 });
 

@@ -7,12 +7,15 @@
 import { esc, MAP_REL } from "@viafrei/design";
 import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
-import { berlinWhen } from "./common.js";
+import { berlinWhen, instant } from "./common.js";
 import { BLOCKS_COPY, fill, plural, type Plural } from "./copy.js";
 import { mapLink } from "./map-app.js";
 import { CARD_KINDS } from "./motorway-card.js";
 import { junctionAnchor, landAnchor, type RoadJunction } from "./motorway-first.js";
 import { distanceText } from "./place-fuel.js";
+import { INDEX_SEARCH_MAX } from "../lib/motorway.js";
+import { num } from "../shared/json.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
 
 /** The longest query read (the shell's `MOTORWAY_SEARCH_MAX`). */
 export const MOTORWAY_SEARCH_MAX = 60;
@@ -33,7 +36,7 @@ const ABBREVIATIONS: Readonly<Record<string, string>> = {
 };
 const TYPE_WORDS: ReadonlySet<string> = new Set(["as", "ak", "ad"]);
 
-/** German folding: lower case, ä/ö/ü/ß spelled out, every other accent dropped, anything not a letter or digit a space. */
+/** German folding: lower case, ä/ö/ü/ß spelled out, every other accent dropped, anything else a space. */
 export function foldSearch(s: string): string {
   return s
     .toLocaleLowerCase("de")
@@ -43,8 +46,7 @@ export function foldSearch(s: string): string {
     .replaceAll("ß", "ss")
     .normalize("NFKD")
     .replace(/[̀-ͯ]/gu, "")
-    .replace(/[^a-z0-9]+/gu, " ")
-    .trim();
+    .replace(/[^a-z0-9]+/gu, " ");
 }
 
 const wordsOf = (s: string): readonly string[] =>
@@ -59,7 +61,7 @@ export function queryOf(raw: string): SearchQuery {
   const q = raw.slice(0, MOTORWAY_SEARCH_MAX).trim();
   const words = wordsOf(q);
   const named = words.filter((w) => !TYPE_WORDS.has(w));
-  const number = named.length === 1 && /^\d{1,3}[a-z]?$/u.test(named[0]!) ? named[0]! : null;
+  const number = /^\d{1,3}[a-z]?$/u.exec(named.join(" "))?.[0] ?? null;
   return { raw: q, words, number };
 }
 
@@ -78,11 +80,6 @@ type SearchDoc = {
   readonly stand: Date | null;
 };
 
-/**
- * The score of one searchable for a query, 0 when it does not match (today's `scoreOf`): every word of the query
- * begins a word of the text (or, from three letters, sits inside one); an exact junction 1000, a junction whose words
- * begin with the query's 800, any other junction match 600, any other row 100 (+ 50 when its first word matches).
- */
 /** Whether the query asks one junction type (AS, AK, AD) and the junction's name is another. */
 function otherType(words: readonly string[], tw: readonly string[]): boolean {
   const asked = words.find((w) => TYPE_WORDS.has(w));
@@ -90,25 +87,33 @@ function otherType(words: readonly string[], tw: readonly string[]): boolean {
   return asked !== undefined && own !== undefined && asked !== own;
 }
 
+/**
+ * The score of one searchable for a query, 0 when it does not match (today's `scoreOf`): every word of the query
+ * begins a word of the text (or, from three letters, sits inside one); an exact junction 1000, a junction whose words
+ * begin with the query's 800, any other junction match 600, any other row 100 (+ 50 when its first word matches).
+ */
 export function scoreOf(q: SearchQuery, s: Pick<SearchDoc, "text" | "no" | "junction">): number {
-  if (q.words.length === 0) return 0;
-  const isJ = s.junction !== undefined;
   const tw = wordsOf(s.text);
-  const no = s.no === undefined || s.no === null ? null : foldSearch(s.no).replace(/\s+/gu, "");
-  if (isJ && q.number !== null && no !== null && no === q.number) return 1000;
-  if (isJ && otherType(q.words, tw)) return 0;
-  const named = q.words.filter((w) => !TYPE_WORDS.has(w) || !isJ);
-  if (named.length === 0) return 0;
+  return s.junction === undefined ? rowScore(q.words, tw) : junctionScore(q, tw, foldSearch(s.no ?? "").replace(/\s+/gu, ""));
+}
+
+const beginsWith = (core: readonly string[], [first = ""]: readonly string[]): boolean => core[0]?.startsWith(first) === true;
+const withoutType = (words: readonly string[]): readonly string[] => words.filter((w) => !TYPE_WORDS.has(w));
+
+function rowScore(words: readonly string[], tw: readonly string[]): number {
+  if (words.length === 0 || wordsFound(words, tw) === null) return 0;
+  return beginsWith(withoutType(tw), words) ? 150 : 100;
+}
+
+function junctionScore(q: SearchQuery, tw: readonly string[], no: string): number {
+  if (no === q.number) return 1000;
+  const named = withoutType(q.words);
+  if (named.length === 0 || otherType(q.words, tw)) return 0;
   const found = wordsFound(named, tw);
   if (found === null) return 0;
-  const prefixes = found === "prefixes";
-  const core = tw.filter((t) => !TYPE_WORDS.has(t));
-  const atStart = core[0] !== undefined && named[0] !== undefined && core[0].startsWith(named[0]);
-  if (isJ) {
-    if (core.join(" ") === named.join(" ")) return 1000;
-    return prefixes && atStart ? 800 : 600;
-  }
-  return 100 + (atStart ? 50 : 0);
+  const core = withoutType(tw);
+  if (core.join(" ") === named.join(" ")) return 1000;
+  return found === "prefixes" && beginsWith(core, named) ? 800 : 600;
 }
 
 /**
@@ -125,19 +130,12 @@ function wordsFound(named: readonly string[], tw: readonly string[]): "prefixes"
   return found;
 }
 
-/** Levenshtein distance, bounded by `max` (anything above is `max + 1`). */
-function editDistance(a: string, b: string, max = 99): number {
-  if (Math.abs(a.length - b.length) > max) return max + 1;
+/** Levenshtein distance. */
+function editDistance(a: string, b: string): number {
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i += 1) {
-    const cur = [i];
-    let best = i;
-    for (let j = 1; j <= b.length; j += 1) {
-      const v = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
-      cur.push(v);
-      if (v < best) best = v;
-    }
-    if (best > max) return max + 1;
+  for (const [i, x] of [...a].entries()) {
+    const cur = [i + 1];
+    for (const [j, y] of [...b].entries()) cur.push(Math.min(prev[j + 1]! + 1, cur[j]! + 1, prev[j]! + (x === y ? 0 : 1)));
     prev = cur;
   }
   return prev[b.length]!;
@@ -145,13 +143,13 @@ function editDistance(a: string, b: string, max = 99): number {
 
 /** The junction names nearest a query that found nothing, closest first, within about a third of the query's length. */
 export function suggestions(raw: string, names: readonly string[]): readonly string[] {
-  const q = wordsOf(raw).filter((w) => !TYPE_WORDS.has(w)).join(" ");
+  const q = withoutType(wordsOf(raw)).join(" ");
   if (q.length < 2) return [];
   const limit = Math.max(2, Math.ceil(q.length / 3));
   return [...new Set(names)]
     .map((n) => {
-      const f = wordsOf(n).filter((w) => !TYPE_WORDS.has(w)).join(" ");
-      return { n, d: Math.min(editDistance(q, f, limit), editDistance(q, f.slice(0, q.length), limit) + 1) };
+      const f = withoutType(wordsOf(n)).join(" ");
+      return { n, d: Math.min(editDistance(q, f), editDistance(q, f.slice(0, q.length)) + 1) };
     })
     .filter((x) => x.d <= limit)
     .sort((a, b) => a.d - b.d || a.n.localeCompare(b.n, "de"))
@@ -168,9 +166,9 @@ const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">",
 function withoutTags(html: string): string {
   let out = "";
   let from = 0;
-  for (let open = html.indexOf("<"); open >= 0; open = html.indexOf("<", from)) {
+  for (let open = html.indexOf("<"); open !== -1; open = html.indexOf("<", from)) {
     const close = html.indexOf(">", open);
-    if (close < 0) break;
+    if (close === -1) break;
     out += html.slice(from, open) + " ";
     from = close + 1;
   }
@@ -180,7 +178,7 @@ function withoutTags(html: string): string {
 /** The visible text of an HTML fragment: comments and tags dropped, entities decoded, spaces folded. */
 export function textOf(html: string): string {
   return withoutTags(html.replace(/<!--[\s\S]*?-->/gu, " "))
-    .replace(/&(amp|lt|gt|quot|#39|#x27|nbsp);/gu, (_m, e: string) => ENTITIES[e] ?? " ")
+    .replace(/&(amp|lt|gt|quot|#39|#x27|nbsp);/gu, (_m, e: string) => ENTITIES[e] as string)
     .replace(/\s+/gu, " ")
     .trim();
 }
@@ -196,49 +194,41 @@ const pointOfRow = (html: string): { readonly lat: number; readonly lon: number 
   return m === null ? null : { lat: Number(m[1]), lon: Number(m[2]) };
 };
 
-const timeOf = (html: string): Date | null => {
-  const m = /<time[^>]*\sdatetime="([^"]+)"/u.exec(html);
-  const d = m === null ? null : new Date(m[1]!);
-  return d === null || Number.isNaN(d.getTime()) ? null : d;
-};
+const timeOf = (html: string): Date | null => instant(/<time[^>]*\sdatetime="([^"]+)"/u.exec(html)?.[1]);
 
 /** Every row of every card of the rendered page: its kind, its id (or the card's), its text, its point and its Stand. */
 function cardDocs(html: string): readonly SearchDoc[] {
-  const out: SearchDoc[] = [];
-  const kinds = new Set<string>(KINDS);
-  const starts = [...html.matchAll(/<(?:section|details) class="[^"]*\bmwk\b[^"]*" id="mwk-([a-z]+)"/gu)];
-  starts.forEach((m, k) => {
-    const kind = m[1] ?? "";
-    if (!kinds.has(kind)) return;
-    const end = html.indexOf(m[0].startsWith("<details") ? "</details>" : "</section>", m.index);
-    const body = html.slice(m.index, Math.min(end < 0 ? html.length : end, starts[k + 1]?.index ?? html.length));
+  const starts = [...html.matchAll(/<(section|details) class="[^"]*\bmwk\b[^"]*" id="mwk-([a-z]+)"/gu)];
+  return starts.flatMap((m, k): readonly SearchDoc[] => {
+    const kind = KINDS.find((x) => x === m[2]);
+    if (kind === undefined) return [];
+    // a card ends with its own tag, and at the latest where the next one starts
+    const card = html.slice(m.index, starts[k + 1]?.index);
+    const [body = ""] = card.split(`</${String(m[1])}>`);
     const cardStand = timeOf(/<header[\s\S]*?<\/header>/u.exec(body)?.[0] ?? "");
-    for (const li of body.matchAll(/<li(\s[^>]*)?>([\s\S]*?)<\/li>/gu)) {
-      const inner = li[2] ?? "";
-      const text = textOf(withoutMapLinks(inner));
-      if (text === "") continue;
-      const id = /\sid="([^"]+)"/u.exec(li[1] ?? "")?.[1] ?? `mwk-${kind}`;
-      out.push({ group: kind as SearchGroup, text, anchor: id, at: pointOfRow(inner), stand: timeOf(inner) ?? cardStand });
-    }
+    return [...body.matchAll(/<li(\s[^>]*)?>([\s\S]*?)<\/li>/gu)].map(([, attributes = "", inner = ""]) => {
+      const id = /\sid="([^"]+)"/u.exec(attributes)?.[1] ?? `mwk-${kind}`;
+      return { group: kind, text: textOf(withoutMapLinks(inner)), anchor: id, at: pointOfRow(inner), stand: timeOf(inner) ?? cardStand };
+    });
   });
-  return out;
 }
 
-/** The route's searchables (every junction, every Land the route marks) and the rules' lines. */
-function pageDocs(lang: Lang, html: string, junctions: readonly RoadJunction[] | null, at: Date): readonly SearchDoc[] {
+/** The route's searchables: every junction and every Land the page marks. */
+function routeDocs(lang: Lang, html: string, junctions: readonly RoadJunction[], at: Date): readonly SearchDoc[] {
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/gu)].map((m) => m[1]!));
-  const js = junctions ?? [];
-  const route: SearchDoc[] = js.filter((j) => ids.has(junctionAnchor(j))).map((j) => ({ group: "junctions", text: j.name, no: j.number, junction: j, anchor: junctionAnchor(j), at: { lat: j.lat, lon: j.lon }, stand: at }));
-  const names = BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>;
-  const de = BLOCKS_COPY.de.entries.lands as Readonly<Record<string, string>>;
-  const lands: SearchDoc[] = [...new Set(js.map((j) => j.state).filter((s): s is string => s !== null && ids.has(landAnchor(s))))].map((s) => ({ group: "lands", text: [...new Set([names[s] ?? s, de[s] ?? s])].join(" / "), anchor: landAnchor(s), at: null, stand: at }));
-  const rulesAt = html.indexOf('id="mw-rules"');
-  const rulesHtml = rulesAt < 0 ? "" : html.slice(rulesAt, html.indexOf("</section>", rulesAt));
-  const rules: SearchDoc[] = [...rulesHtml.matchAll(/<(li|p)(\s[^>]*)?>([\s\S]*?)<\/\1>/gu)].flatMap((m) => {
-    const text = textOf(m[3] ?? "");
-    return text === "" ? [] : [{ group: "rules" as const, text, anchor: "mw-rules", at: null, stand: at }];
-  });
-  return [...route, ...lands, ...cardDocs(html), ...rules];
+  const js: SearchDoc[] = junctions.map((j) => ({ group: "junctions", text: j.name, no: j.number, junction: j, anchor: junctionAnchor(j), at: { lat: j.lat, lon: j.lon }, stand: at }));
+  const names: Readonly<Record<string, string>> = BLOCKS_COPY[lang].entries.lands;
+  const de: Readonly<Record<string, string>> = BLOCKS_COPY.de.entries.lands;
+  const states = [...new Set(junctions.flatMap((j) => j.state ?? []))];
+  const lands: SearchDoc[] = states.map((s) => ({ group: "lands", text: [...new Set([names[s] ?? s, de[s] ?? s])].join(" / "), anchor: landAnchor(s), at: null, stand: at }));
+  return [...js, ...lands].filter((d) => ids.has(d.anchor));
+}
+
+/** The lines of the page's rules. */
+function rulesDocs(html: string, at: Date): readonly SearchDoc[] {
+  const [, after = ""] = html.split('id="mw-rules"');
+  const [rules = ""] = after.split("</section>");
+  return [...rules.matchAll(/<(li|p)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gu)].map((m) => ({ group: "rules", text: textOf(m[2] ?? ""), anchor: "mw-rules", at: null, stand: at }));
 }
 
 /** The groups in the page's order: the route first, the cards in the registry's order, the rules last. */
@@ -253,26 +243,21 @@ function foundText(lang: Lang, word: Plural, n: number, q: string): string {
   return plural(lang, forms, n).split(mark).join(q);
 }
 
-type Hit = SearchDoc & { readonly score: number };
-
 /** A junction's result label: its name, and its number in brackets when it has one. */
 function junctionLabel(j: RoadJunction): string {
-  const no = j.number === null || j.number === "" ? "" : ` (<span translate="no">${esc(j.number)}</span>)`;
-  return `<span translate="no">${esc(j.name)}</span>${no}`;
+  return nameHtml(j.name) + (j.number === null || j.number === "" ? "" : ` (${nameHtml(j.number)})`);
 }
 
-function hitHtml(lang: Lang, road: string, h: Hit, slug: (j: RoadJunction) => string, now: Date): string {
+function hitHtml(lang: Lang, road: string, h: SearchDoc, slug: (j: RoadJunction) => string, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.search;
   const j = h.junction;
   const label = j === undefined ? esc(cut(h.text)) : junctionLabel(j);
   const parts = [`<a href="#${esc(h.anchor)}">${label}</a>`];
   // today's hit: the junction's schematic kilometre from the start of the route (viafrei-api 2.7.1 `MotorwayExit.km`)
-  if (typeof j?.km === "number" && Number.isFinite(j.km)) parts.push(esc(fill(c.km, { km: distanceText(lang, j.km * 1000) })));
+  const km = num(j?.km);
+  if (km !== null) parts.push(esc(fill(c.km, { km: distanceText(lang, km * 1000) })));
   if (h.stand !== null) parts.push(`<span class="mws__stand">${esc(fill(c.stand, { t: berlinWhen(lang, h.stand, now) }))}</span>`);
-  if (j !== undefined) {
-    const name = `<span translate="no">${esc(j.name)}</span>`;
-    parts.push(`<a href="${esc(motorwayExitPath(lang, road, slug(j)))}">${esc(fill(c.stretch, { junction: "\u0000" })).replace("\u0000", () => name)}</a>`);
-  }
+  if (j !== undefined) parts.push(`<a href="${esc(motorwayExitPath(lang, road, slug(j)))}">${fillHtml(c.stretch, { junction: nameHtml(j.name) })}</a>`);
   const map = h.at === null ? "" : mapLink(lang, h.at.lat, h.at.lon);
   if (map !== "") parts.push(map.replace(/^\s*·\s*/u, ""));
   return `<li class="mws__hit">${parts.join(" · ")}</li>`;
@@ -297,54 +282,56 @@ type SearchInput = {
   readonly slug: (j: RoadJunction) => string;
 };
 
-/** The search box (always) and, for a query, its grouped results. */
+/** The box: its label, the text asked, and an example of what to ask, a junction of this road where it has one. */
+function formHtml(lang: Lang, i: SearchInput, asked: string): string {
+  const c = BLOCKS_COPY[lang].mw.search;
+  const js = i.junctions ?? [];
+  const example = js.find((j) => /^AS\b/u.test(j.name) || j.kind === "junction") ?? js.find((j) => j.name !== "");
+  const exampleName = (example?.name ?? i.road).replace(/^AS\s+/u, "");
+  return (
+    `<form class="mws__form" method="get" action="${esc(motorwayPath(lang, i.road))}#mw-search" role="search">` +
+    `<label for="mws-q">${fillHtml(c.label, { road: nameHtml(i.road) })}</label> <input id="mws-q" name="find" type="search" maxlength="${String(MOTORWAY_SEARCH_MAX)}" autocomplete="off" value="${esc(asked)}" aria-describedby="mws-hint"> ` +
+    `<button type="submit">${esc(c.button)}</button><p class="motorway__note" id="mws-hint">${fillHtml(c.hint, { junction: nameHtml(exampleName) })}</p></form>`
+  );
+}
+
+/** What stands above the results or in place of them: how many, and the way back. */
+const statusHtml = (lang: Lang, i: SearchInput, said: string): string =>
+  `<p class="mws__n" role="status" aria-live="polite">${esc(said)} · <a href="${esc(motorwayPath(lang, i.road))}">${esc(BLOCKS_COPY[lang].mw.search.reset)}</a></p>`;
+
+/** Nothing found: the nearest junction names, and the search over every motorway. */
+function noneHtml(lang: Lang, i: SearchInput, asked: string): string {
+  const c = BLOCKS_COPY[lang].mw.search;
+  const link = (n: string): string => `<a href="${esc(motorwayPath(lang, i.road) + "?find=" + encodeURIComponent(n))}#mw-search" translate="no">${esc(n)}</a>`;
+  const near = suggestions(asked, (i.junctions ?? []).map((j) => j.name)).map(link).join(", ");
+  return (
+    statusHtml(lang, i, fill(c.none, { q: asked, road: i.road })) +
+    (near === "" ? "" : `<p class="mws__did">${esc(c.didYouMean)} ${near}</p>`) +
+    `<p><a href="${esc(pathFor("motorways", lang))}?q=${encodeURIComponent(asked.slice(0, INDEX_SEARCH_MAX))}">${esc(c.catalogue)}</a></p>`
+  );
+}
+
+/** One group's results, the first of them, and how many more there are. */
+function groupHtml(lang: Lang, i: SearchInput, g: SearchGroup, hits: readonly SearchDoc[], id: string, now: Date): string {
+  const items = hits.slice(0, SEARCH_GROUP_MAX).map((h) => hitHtml(lang, i.road, h, i.slug, now)).join("");
+  const left = hits.length - SEARCH_GROUP_MAX;
+  const more = left > 0 ? `<p class="motorway__note">${esc(fill(BLOCKS_COPY[lang].mw.search.moreInGroup, { n: left }))}</p>` : "";
+  return `<h3 class="motorway__h mws__g" id="${id}">${esc(groupTitle(lang, g))}</h3><ol class="mws__list" aria-labelledby="${id}">${items}</ol>${more}`;
+}
+
+/** The search box (always) and, for a query, its grouped results: the best hit's group first, then the page's order. */
 export function motorwaySearchHtml(lang: Lang, i: SearchInput, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.search;
   const q = queryOf(i.find);
-  const road = `<span translate="no">${esc(i.road)}</span>`;
-  const label = esc(fill(c.label, { road: "\u0000" })).replace("\u0000", () => road);
-  const js = i.junctions ?? [];
-  const example = js.find((j) => /^AS\b/u.test(j.name) || j.kind === "AS" || j.kind === "junction") ?? js.find((j) => j.name !== "");
-  const exampleName = (example?.name ?? i.road).replace(/^AS\s+/u, "");
-  const hint = esc(fill(c.hint, { junction: "\u0000" })).replace("\u0000", () => `<span translate="no">${esc(exampleName)}</span>`);
-  const action = motorwayPath(lang, i.road);
-  const form =
-    `<form class="mws__form" method="get" action="${esc(action)}#mw-search" role="search">` +
-    `<label for="mws-q">${label}</label> <input id="mws-q" name="find" type="search" maxlength="${String(MOTORWAY_SEARCH_MAX)}" autocomplete="off" value="${esc(q.raw)}" aria-describedby="mws-hint"> ` +
-    `<button type="submit">${esc(c.button)}</button><p class="motorway__note" id="mws-hint">${hint}</p></form>`;
+  const form = formHtml(lang, i, q.raw);
   if (q.raw === "") return `<section class="mws" id="mw-search" aria-label="${esc(fill(c.label, { road: i.road }))}">${form}</section>`;
-  const hits: Hit[] = pageDocs(lang, i.page, i.junctions, now)
-    .map((d, k) => ({ d, k, score: scoreOf(q, d) }))
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score || a.k - b.k)
-    .map((x) => ({ ...x.d, score: x.score }));
-  const reset = `<a href="${esc(action)}">${esc(c.reset)}</a>`;
-  let body: string;
-  if (hits.length === 0) {
-    const s = suggestions(q.raw, js.map((j) => j.name));
-    const suggested = (n: string): string => `<a href="${esc(action + "?find=" + encodeURIComponent(n))}#mw-search" translate="no">${esc(n)}</a>`;
-    const sugg = s.length === 0 ? "" : `<p class="mws__did">${esc(c.didYouMean)} ${s.map(suggested).join(", ")}</p>`;
-    body =
-      `<p class="mws__n" role="status" aria-live="polite">${esc(fill(c.none, { q: q.raw, road: i.road }))} · ${reset}</p>` +
-      sugg +
-      `<p><a href="${esc(pathFor("motorways", lang))}?q=${encodeURIComponent(q.raw.slice(0, 40))}">${esc(c.catalogue)}</a></p>`;
-  } else {
-    const best = hits[0]!.group;
-    const groups = GROUP_ORDER.map((g) => ({ g, hs: hits.filter((h) => h.group === g) }))
-      .filter((x) => x.hs.length > 0)
-      .sort((a, b) => Number(b.g === best) - Number(a.g === best));
-    const title = (g: SearchGroup): string => groupTitle(lang, g);
-    body =
-      `<p class="mws__n" role="status" aria-live="polite">${esc(foundText(lang, c.found, hits.length, q.raw))} · ${reset}</p>` +
-      groups
-        .map(({ g, hs }, k) => {
-          const more = hs.length > SEARCH_GROUP_MAX ? `<p class="motorway__note">${esc(fill(c.moreInGroup, { n: hs.length - SEARCH_GROUP_MAX }))}</p>` : "";
-          return `<h3 class="motorway__h mws__g" id="mws-g${String(k)}">${esc(title(g))}</h3><ol class="mws__list" aria-labelledby="mws-g${String(k)}">${hs
-            .slice(0, SEARCH_GROUP_MAX)
-            .map((h) => hitHtml(lang, i.road, h, i.slug, now))
-            .join("")}</ol>${more}`;
-        })
-        .join("");
-  }
+  const hits = [...routeDocs(lang, i.page, i.junctions ?? [], now), ...cardDocs(i.page), ...rulesDocs(i.page, now)]
+    .map((d) => ({ ...d, score: scoreOf(q, d) }))
+    .filter((d) => d.score > 0)
+    .sort((a, b) => b.score - a.score);
+  const [best] = hits;
+  const groups = GROUP_ORDER.filter((g) => hits.some((h) => h.group === g)).sort((a, b) => Number(b === best?.group) - Number(a === best?.group));
+  const found = groups.map((g, k) => groupHtml(lang, i, g, hits.filter((h) => h.group === g), `mws-g${String(k)}`, now)).join("");
+  const body = found === "" ? noneHtml(lang, i, q.raw) : statusHtml(lang, i, foundText(lang, c.found, hits.length, q.raw)) + found;
   return `<section class="mws" id="mw-search" aria-labelledby="mws-t"><h2 class="motorway__h2" id="mws-t">${esc(fill(c.head, { road: i.road }))}</h2>${form}${body}</section>`;
 }

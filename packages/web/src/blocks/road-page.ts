@@ -13,15 +13,14 @@
  * line, verbatim). The publisher's own words are printed on the German page only (#449).
  */
 import { pagedRows } from "../lib/card-rows.js";
-import { esc, jumpLinks, landNameOf, PAGE_HEAD_COPY, raw, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
+import { esc, jumpLinks, LAND_KEYS, landNameOf, PAGE_HEAD_COPY, raw, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
-import type { Attribution } from "../shared/answer-meta.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { ROAD_LAND_SLUGS, roadAddress, roadPath } from "../site/roads.js";
 import { roadHeadOf, type RoadPageAnswer } from "../lib/road-page.js";
-import { berlinWhen, contextOf, lacksSources, type BlockRead } from "./common.js";
+import { berlinWhen, contextOf, instant, lacksSources, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { roadHead, type HeadPair } from "./heads.js";
@@ -34,7 +33,7 @@ import { readLiveMapWithin } from "../features/live-map/read.js";
 import { LIVE_MAP_READ_MS, ROAD_LIVE_MAP_ID } from "../features/live-map/rules.js";
 import { showsOriginal } from "../i18n/original.js";
 import { isObj, num, str } from "../shared/json.js";
-import { nameHtml } from "../shared/html.js";
+import { fillHtml, nameHtml } from "../shared/html.js";
 
 const ROAD_SITUATIONS_PATH = "/v1/roads/{road}/situations" as const;
 /** Rows a road page reads, newest first (the main app's page bound). */
@@ -55,6 +54,7 @@ type RoadItem = {
   readonly closes: boolean;
   readonly since: Date | null;
   readonly until: Date | null;
+  /** When it ended, of an ended one alone. */
   readonly endedAt: Date | null;
   readonly lat: number | null;
   readonly lon: number | null;
@@ -79,20 +79,13 @@ type RoadPageModel = {
   readonly counts: { readonly closures: number; readonly works: number; readonly other: number };
 };
 
-const date = (v: unknown): Date | null => {
-  if (typeof v !== "string") return null;
-  const t = Date.parse(v);
-  return Number.isNaN(t) ? null : new Date(t);
-};
-
 /** The API's road and Land of a page id: `b51` → B51, `nw/l249` → L249 in Land 05. */
 export function roadQueryOf(id: string): { readonly road: string; readonly state: string | null } | null {
-  const [a, b] = id.split("/");
+  const [first = "", second] = id.split("/");
   const up = (r: string): string => `${r.slice(0, 1).toUpperCase()}${r.slice(1)}`;
-  if (b === undefined) return a === undefined ? null : { road: up(a), state: null };
-  const i = (ROAD_LAND_SLUGS as readonly string[]).indexOf(a ?? "");
-  if (i < 0) return null;
-  return { road: up(b), state: String(i + 1).padStart(2, "0") };
+  if (second === undefined) return { road: up(first), state: null };
+  const state = LAND_KEYS[(ROAD_LAND_SLUGS as readonly string[]).indexOf(first)];
+  return state === undefined ? null : { road: up(second), state };
 }
 
 /**
@@ -101,9 +94,10 @@ export function roadQueryOf(id: string): { readonly road: string; readonly state
  * case-insensitively; a page that refused the API's spelling answered every suffixed road unavailable (a crawler's 503).
  */
 export function roadKeyOf(v: unknown): string | null {
-  const m = typeof v === "string" ? /^([BLS])([1-9]\d{0,3})([A-Z]?)$/iu.exec(v.trim()) : null;
-  return m === null ? null : `${(m[1] ?? "").toUpperCase()}${m[2] ?? ""}${(m[3] ?? "").toLowerCase()}`;
+  const key = str(v);
+  return key !== null && ROAD_KEY.test(key) ? `${key.slice(0, 1).toUpperCase()}${key.slice(1).toLowerCase()}` : null;
 }
+const ROAD_KEY = /^[BLS][1-9]\d{0,3}[A-Z]?$/iu;
 
 /** The road's label as a reader writes it (`B 51`, `L 249`, `B 96n`). */
 const labelOf = (road: string): string => road.replace(/^([BLS])/u, "$1 ");
@@ -138,73 +132,75 @@ function placeOf(v: unknown): RoadPlace | null {
   return ags === null || name === null ? null : { ags, name, slug: slug !== null && isPlaceSlug(slug) ? slug : null };
 }
 
+/** One row of the answer in its group: what it says of the event at `at`. */
+function itemOf(r: Readonly<Record<string, unknown>>, own: Pick<RoadItem, "id" | "group" | "families" | "firstSeen">): RoadItem {
+  const said = str(r["kind"]) ?? "";
+  const kind: RoadKind = KINDS.has(said) ? (said as RoadKind) : "other";
+  return {
+    ...own,
+    kind,
+    closes: r["closes"] === true || kind === "closure",
+    since: instant(r["start"]),
+    until: instant(r["end"]),
+    endedAt: own.group === "ended" ? instant(r["endedAt"]) : null,
+    lat: num(r["lat"]),
+    lon: num(r["lon"]),
+    place: placeOf(r["gemeinde"]),
+    placeText: str(r["place"]),
+    detailText: str(r["detail"]),
+    detourVia: str(r["detourVia"]),
+  };
+}
+
+/** The answer's rows as the page's items, one per publication; null when a row does not say which, whose or since when it is known. */
+function itemsOf(rows: readonly unknown[], known: ReadonlySet<string>, at: Date): readonly RoadItem[] | null {
+  const byPub = new Map<string, RoadItem>();
+  for (const r of rows) {
+    if (!isObj(r)) return null;
+    const pub = str(r["publicationId"]);
+    const family = str(r["sourceFamily"]);
+    const firstSeen = instant(r["firstSeen"]);
+    if (pub === null || family === null || firstSeen === null) return null;
+    const group = groupOf({ group: r["group"], endedAt: instant(r["endedAt"]) }, at);
+    // a row whose line the answer does not carry is never shown: nothing on the page goes uncredited
+    if (group === null || !known.has(family)) continue;
+    const item = itemOf(r, { id: anchorOf(pub), group, families: [family], firstSeen });
+    const held = byPub.get(pub) ?? item;
+    // the same publication from two feeds: the nearer-to-now reading wins, both are credited
+    const keep = RANK[item.group] < RANK[held.group] ? item : held;
+    byPub.set(pub, { ...keep, families: [...new Set([...held.families, family])] });
+  }
+  return [...byPub.values()].sort((a, b) => RANK[a.group] - RANK[b.group] || (b.since?.getTime() ?? 0) - (a.since?.getTime() ?? 0) || a.id.localeCompare(b.id));
+}
+
+/** The towns the items lie in, the one with the most first. */
+function placesOf(items: readonly RoadItem[]): readonly (RoadPlace & { readonly n: number })[] {
+  const m = new Map<string, RoadPlace & { n: number }>();
+  for (const { place } of items) if (place !== null) m.set(place.ags, { ...place, n: (m.get(place.ags)?.n ?? 0) + 1 });
+  return [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "de"));
+}
+
 /** The page's model from one `listRoadSituations` answer; null when its frame does not hold. */
 export function roadPageModel(read: BlockRead, at: Date): RoadPageModel | null {
   const d = read.data;
   if (!isObj(d) || !Array.isArray(d["items"])) return null;
   const road = roadKeyOf(d["road"]);
-  if (road === null) return null;
-  const known = new Set(read.meta.attribution.map((a) => a.family));
-  const byPub = new Map<string, RoadItem>();
-  for (const r of d["items"]) {
-    if (!isObj(r)) return null;
-    const pub = str(r["publicationId"]);
-    const family = str(r["sourceFamily"]);
-    const firstSeen = date(r["firstSeen"]);
-    if (pub === null || family === null || firstSeen === null) return null;
-    // a row whose line the answer does not carry is never shown: nothing on the page goes uncredited
-    if (!known.has(family)) continue;
-    const endedAt = date(r["endedAt"]);
-    const group = groupOf({ group: r["group"], endedAt }, at);
-    if (group === null) continue;
-    const k = str(r["kind"]);
-    const kind: RoadKind = k !== null && KINDS.has(k) ? (k as RoadKind) : "other";
-    const item: RoadItem = {
-      id: anchorOf(pub),
-      group,
-      kind,
-      closes: r["closes"] === true || kind === "closure",
-      since: date(r["start"]),
-      until: date(r["end"]),
-      endedAt,
-      lat: num(r["lat"]),
-      lon: num(r["lon"]),
-      place: placeOf(r["gemeinde"]),
-      placeText: str(r["place"]),
-      detailText: str(r["detail"]),
-      detourVia: str(r["detourVia"]),
-      families: [family],
-      firstSeen,
-    };
-    const held = byPub.get(pub);
-    if (held === undefined) byPub.set(pub, item);
-    else {
-      // the same publication from two feeds: the nearer-to-now reading wins, both are credited
-      const keep = RANK[item.group] < RANK[held.group] ? item : held;
-      byPub.set(pub, { ...keep, families: [...new Set([...held.families, ...item.families])] });
-    }
-  }
-  const items = [...byPub.values()].sort((a, b) => RANK[a.group] - RANK[b.group] || (b.since?.getTime() ?? 0) - (a.since?.getTime() ?? 0) || a.id.localeCompare(b.id));
+  const items = itemsOf(d["items"], new Set(read.meta.attribution.map((a) => a.family)), at);
+  if (road === null || items === null) return null;
   const now = items.filter((i) => i.group === "now");
-  const tally = (xs: readonly RoadItem[]): (RoadPlace & { n: number })[] => {
-    const m = new Map<string, RoadPlace & { n: number }>();
-    for (const i of xs) if (i.place !== null) m.set(i.place.ags, { ...i.place, n: (m.get(i.place.ags)?.n ?? 0) + 1 });
-    return [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "de"));
-  };
-  const places = tally(items);
-  const main = tally(now)[0] ?? places[0] ?? null;
+  const places = placesOf(items);
+  const main = placesOf(now)[0] ?? places[0] ?? null;
   const closures = now.filter((i) => i.closes).length;
   const works = now.filter((i) => !i.closes && i.kind === "roadworks").length;
-  const stamps = items.flatMap((i) => [i.firstSeen.getTime(), ...(i.endedAt === null ? [] : [i.endedAt.getTime()])]).filter((t) => t <= at.getTime());
-  const floor = at.getTime() - ROAD_PAGE_RECENT_DAYS * 86_400_000;
-  const state = str(d["state"]);
+  const stamps = items.flatMap((i) => [i.firstSeen, i.endedAt]).flatMap((t) => (t === null || t > at ? [] : [t.getTime()]));
   return {
     road: labelOf(road),
-    land: state !== null && /^(0[1-9]|1[0-6])$/u.test(state) ? state : null,
+    land: LAND_KEYS.find((k) => k === d["state"]) ?? null,
     at,
     items,
     more: d["more"] === true,
-    indexable: items.some((i) => i.group === "now" || (i.endedAt !== null && i.endedAt.getTime() >= floor)),
+    // an ended item is one of the last seven days (`groupOf`)
+    indexable: items.some((i) => i.group !== "soon"),
     lastmod: stamps.length === 0 ? null : new Date(Math.max(...stamps)),
     mainPlace: main === null ? null : { ags: main.ags, name: main.name, slug: main.slug },
     places,
@@ -212,11 +208,10 @@ export function roadPageModel(read: BlockRead, at: Date): RoadPageModel | null {
   };
 }
 
-const hole = (text: string, html: string): string => esc(text).replace("\u0000", () => html);
 const placeLink = (lang: Lang, p: RoadPlace): string => (p.slug === null ? nameHtml(p.name) : `<a href="${esc(placePath(lang, p.slug))}" translate="no">${esc(p.name)}</a>`);
 
 /** The sixteen Länder's ISO codes by key, for a Land's road's title. */
-const isoOf = (land: string): string => (ROAD_LAND_SLUGS[Number(land) - 1] ?? "").toUpperCase();
+const LAND_ISO: ReadonlyMap<string | null, string> = new Map(LAND_KEYS.map((key, i) => [key, String(ROAD_LAND_SLUGS[i]).toUpperCase()]));
 
 /**
  * The search head (seo-heads-spec 2026-12-22, owner 09:58: stable): "L 380 Baden-Württemberg: Sperrung, Baustelle
@@ -224,80 +219,102 @@ const isoOf = (land: string): string => (ROAD_LAND_SLUGS[Number(land) - 1] ?? ""
  * alone (`roadHead`).
  */
 export function roadPageHead(lang: Lang, m: Pick<RoadPageModel, "road" | "land">): HeadPair {
-  return roadHead(lang, m.road, m.land === null ? null : landNameOf(lang, m.land), m.land === null ? null : isoOf(m.land) || null);
+  return roadHead(lang, m.road, landNameOf(lang, m.land), LAND_ISO.get(m.land) ?? null);
 }
 
 /** The counts of what is in force, "word: number" each; empty when nothing is. */
 function roadPageCounts(lang: Lang, counts: RoadPageModel["counts"]): string {
   const c = BLOCKS_COPY[lang].road;
-  return [
-    ...(counts.closures > 0 ? [fill(c.closures, { n: counts.closures })] : []),
-    ...(counts.works > 0 ? [fill(c.works, { n: counts.works })] : []),
-    ...(counts.other > 0 ? [fill(c.more, { n: counts.other })] : []),
-  ].join(", ");
+  const all: readonly (readonly [string, number])[] = [
+    [c.closures, counts.closures],
+    [c.works, counts.works],
+    [c.more, counts.other],
+  ];
+  return all.flatMap(([form, n]) => (n > 0 ? [fill(form, { n })] : [])).join(", ");
 }
 
 /** #1182: the road's lamp — a closure in force is red, anything else in force amber, nothing in force green. */
-function roadLampOf(m: Pick<RoadPageModel, "items">): StatusLamp {
-  const now = m.items.filter((i) => i.group === "now");
-  return now.some((i) => i.closes) ? "red" : now.length > 0 ? "amber" : "green";
+function roadLampOf(counts: RoadPageModel["counts"]): StatusLamp {
+  if (counts.closures > 0) return "red";
+  return counts.works + counts.other > 0 ? "amber" : "green";
 }
 
+/** Since and until when it stands, as far as the publisher said; of an ended one when it ended. */
 function whenHtml(lang: Lang, i: RoadItem, now: Date): string {
   const c = BLOCKS_COPY[lang].road;
-  if (i.group === "ended" && i.endedAt !== null) return esc(fill(c.endedAt, { t: berlinWhen(lang, i.endedAt, now) }));
-  return esc(
-    [...(i.since !== null ? [fill(c.since, { t: berlinWhen(lang, i.since, now) })] : []), ...(i.until !== null ? [fill(c.until, { t: berlinWhen(lang, i.until, now) })] : [])].join(" · "),
-  );
+  const at = (form: string, t: Date | null): readonly string[] => (t === null ? [] : [fill(form, { t: berlinWhen(lang, t, now) })]);
+  return esc((i.group === "ended" ? at(c.endedAt, i.endedAt) : [...at(c.since, i.since), ...at(c.until, i.until)]).join(" · "));
 }
 
-function itemHtml(lang: Lang, i: RoadItem, now: Date, credit: (families: readonly string[]) => string): string {
+/** Where it is: its town, its point on the map, or that the publisher gave neither. */
+function whereHtml(lang: Lang, i: RoadItem): string {
   const c = BLOCKS_COPY[lang].road;
+  const town = i.place === null ? "" : fillHtml(c.near, { place: placeLink(lang, i.place) });
+  const said = [town, mapLink(lang, i.lat, i.lon)].filter((x) => x !== "");
+  return said.length === 0 ? esc(c.noPoint) : said.join(" · ");
+}
+
+/** The publisher's own words on the German page, elsewhere that they are to be read there. */
+function wordsHtml(lang: Lang, i: RoadItem): string {
+  const words = [i.placeText, i.detailText].filter((x) => x !== null);
+  if (words.length === 0) return "";
+  return showsOriginal(lang) ? `<p class="roadpage__text" lang="de">${esc(words.join(" – "))}</p>` : `<p class="roadpage__note">${esc(BLOCKS_COPY[lang].road.germanOnly)}</p>`;
+}
+
+function itemHtml(lang: Lang, i: RoadItem, now: Date, sources: string): string {
   const kinds = BLOCKS_COPY[lang].place.roads.kind;
-  const what = i.closes && i.kind !== "closure" ? `${esc(kinds[i.kind])} · ${esc(kinds.closure)}` : esc(kinds[i.kind]);
+  const what = [...new Set([kinds[i.kind], ...(i.closes ? [kinds.closure] : [])])].map((k) => esc(k)).join(" · ");
   const when = whenHtml(lang, i, now);
-  const map = mapLink(lang, i.lat, i.lon);
-  const where = i.place !== null ? `${hole(fill(c.near, { place: "\u0000" }), placeLink(lang, i.place))}${map === "" ? "" : ` · ${map}`}` : map !== "" ? map : esc(c.noPoint);
-  const words = [i.placeText, i.detailText].filter((x): x is string => x !== null);
-  const text = words.length === 0 ? "" : showsOriginal(lang) ? `<p class="roadpage__text" lang="de">${esc(words.join(" – "))}</p>` : c.germanOnly === "" ? "" : `<p class="roadpage__note">${esc(c.germanOnly)}</p>`;
-  const detour = i.detourVia === null ? "" : `<p class="roadpage__detour">${hole(fill(c.detour, { via: "\u0000" }), nameHtml(i.detourVia))}</p>`;
+  const whenPart = when === "" ? "" : ` · <span class="roadpage__when">${when}</span>`;
+  const detour = i.detourVia === null ? "" : `<p class="roadpage__detour">${fillHtml(BLOCKS_COPY[lang].road.detour, { via: nameHtml(i.detourVia) })}</p>`;
   return (
     `<li class="roadpage__item roadpage__item--${i.group}" id="${i.id}">` +
-    `<p class="roadpage__what"><strong>${what}</strong>${when === "" ? "" : ` · <span class="roadpage__when">${when}</span>`}</p>` +
-    `<p class="roadpage__where">${where}</p>` +
-    text +
+    `<p class="roadpage__what"><strong>${what}</strong>${whenPart}</p>` +
+    `<p class="roadpage__where">${whereHtml(lang, i)}</p>` +
+    wordsHtml(lang, i) +
     detour +
-    `<footer class="roadpage__src">${credit(i.families)}</footer>` +
+    `<footer class="roadpage__src">${sources}</footer>` +
     `</li>`
   );
 }
+
+const noneHtml = (lang: Lang, road: string): string => fillHtml(BLOCKS_COPY[lang].road.none, { road: nameHtml(road) });
+
+/** The counted sentence; with nothing counted that nothing is reported, or that a source has not answered. */
+function sentenceOf(lang: Lang, m: RoadPageModel, gap: boolean): string {
+  const counts = roadPageCounts(lang, m.counts);
+  if (counts !== "") return `${nameHtml(m.road)}: ${esc(counts)}`;
+  return gap ? esc(BLOCKS_COPY[lang].gap.note) : noneHtml(lang, m.road);
+}
+
+/** What an item in force is in the first block. */
+function headKindOf(i: RoadItem): "closure" | "roadworks" | "disruption" {
+  if (i.closes) return "closure";
+  return i.kind === "roadworks" ? "roadworks" : "disruption";
+}
+
+const GROUPS = ["now", "soon", "ended"] as const;
+const ofGroup = (m: RoadPageModel, g: RoadGroup): readonly RoadItem[] => m.items.filter((i) => i.group === g);
 
 /** #1182: the page opens like a motorway page — the lamp, the counted sentence with its Stand, the items in force and the jump chips. */
 function roadFirstHtml(lang: Lang, m: RoadPageModel, gap: boolean): string {
   const c = BLOCKS_COPY[lang].road;
   const h = PAGE_HEAD_COPY[lang];
-  const lamp = roadLampOf(m);
-  const counts = roadPageCounts(lang, m.counts);
-  const sentence = counts === "" && gap ? esc(BLOCKS_COPY[lang].gap.note) : counts === "" ? hole(fill(c.none, { road: "\u0000" }), nameHtml(m.road)) : `${nameHtml(m.road)}: ${esc(counts)}`;
+  const lamp = roadLampOf(m.counts);
   const stand = raw(esc(fill(c.stand, { t: berlinWhen(lang, m.at, m.at) })));
-  const items: TopItem[] = m.items
-    .filter((i) => i.group === "now")
-    .map((i): TopItem => ({
-      severity: i.closes ? "closure" : i.kind === "roadworks" ? "roadworks" : "disruption",
-      what: raw(esc(i.closes ? h.what.closure : i.kind === "roadworks" ? h.what.roadworks : h.what.disruption)),
-      where: raw(i.place !== null ? placeLink(lang, i.place) : `<a href="#${i.id}">${esc(m.road)}</a>`),
-      when: i.until === null ? null : raw(esc(fill(h.until, { t: berlinWhen(lang, i.until, m.at) }))),
-    }));
-  const n = (g: RoadGroup): number => m.items.filter((i) => i.group === g).length;
-  const jumps: JumpLink[] = [
-    { target: "road-now", label: raw(esc(c.now)), count: n("now") },
-    { target: "road-soon", label: raw(esc(c.soon)), count: n("soon") },
-    { target: "road-ended", label: raw(esc(c.ended)), count: n("ended") },
+  const items = ofGroup(m, "now").map((i): TopItem => ({
+    severity: headKindOf(i),
+    what: raw(esc(h.what[headKindOf(i)])),
+    where: raw(i.place === null ? `<a href="#${i.id}">${esc(m.road)}</a>` : placeLink(lang, i.place)),
+    when: i.until === null ? null : raw(esc(fill(h.until, { t: berlinWhen(lang, i.until, m.at) }))),
+  }));
+  const jumps: readonly JumpLink[] = [
+    ...GROUPS.map((g) => ({ target: `road-${g}`, label: raw(esc(c[g])), count: ofGroup(m, g).length })),
     { target: "road-places", label: raw(esc(fill(c.places, { road: m.road }))), count: m.places.length },
   ];
   return (
     PAGE_FIRST_OPEN +
-    String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand, id: "road-status" })) +
+    String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentenceOf(lang, m, gap)), stand, id: "road-status" })) +
     String(topItems(items, raw(esc(h.top)))) +
     String(jumpLinks(jumps, raw(esc(h.jumps)))) +
     PAGE_FIRST_CLOSE
@@ -317,50 +334,63 @@ const day = (d: Date): string => d.toISOString().slice(0, 10);
  */
 export function roadMapHtml(lang: Lang, m: Pick<RoadPageModel, "road" | "items">, live: LiveMapReads | null): string {
   if (live === null) return "";
-  const frame = liveFrameOf(m.items.flatMap((i) => (i.lat === null || i.lon === null ? [] : [{ lat: i.lat, lon: i.lon }])));
+  const frame = liveFrameOf(m.items);
   if (frame === null) return "";
   const title = `${m.road}: ${BLOCKS_COPY[lang].lmap.mapTitle}`;
   const fig = liveMapHtml(lang, live, { id: ROAD_LIVE_MAP_ID, frame, title, heading: false });
   return fig === "" ? "" : `<h2 class="roadpage__group" id="road-map">${esc(PAGE_HEAD_COPY[lang].map)}</h2>${fig}`;
 }
 
+/** What the page rests on under its lead: the counts with their Stand, and what is said where a source is lacking. */
+function summaryHtml(lang: Lang, m: RoadPageModel, gap: boolean): string {
+  const counts = roadPageCounts(lang, m.counts);
+  const stand = `<span class="roadpage__stand">${esc(fill(BLOCKS_COPY[lang].road.stand, { t: berlinWhen(lang, m.at, m.at) }))}</span>`;
+  const missing = gap ? `<p class="roadpage__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "";
+  if (counts !== "") return `<p class="roadpage__counts">${esc(counts)} · ${stand}</p>${missing}`;
+  return gap ? `${missing}<p>${stand}</p>` : `<p class="roadpage__none">${noneHtml(lang, m.road)} ${stand}</p>`;
+}
+
+/** One group's items under its head; "" without one. */
+function groupHtml(lang: Lang, m: RoadPageModel, g: RoadGroup, credit: (families: readonly string[]) => string): string {
+  const rows = ofGroup(m, g).map((i) => itemHtml(lang, i, m.at, credit(i.families)));
+  if (rows.length === 0) return "";
+  return `<h2 class="roadpage__group" id="road-${g}">${esc(BLOCKS_COPY[lang].road[g])}</h2>${pagedRows(lang, rows, '<ul class="roadpage__list">')}`;
+}
+
+function placesHtml(lang: Lang, m: RoadPageModel): string {
+  if (m.places.length === 0) return "";
+  const towns = m.places.map((p) => `<li>${placeLink(lang, p)}</li>`).join("");
+  return `<h2 class="roadpage__group" id="road-places">${fillHtml(BLOCKS_COPY[lang].road.places, { road: nameHtml(m.road) })}</h2><ul class="roadpage__places">${towns}</ul>`;
+}
+
+/** What the page's head reads off the root. */
+function headAttrs(lang: Lang, m: RoadPageModel): string {
+  const { title, description } = roadPageHead(lang, m);
+  const main = m.mainPlace;
+  return (
+    ` data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${m.indexable ? "index, follow" : "noindex, follow"}" data-road="${esc(m.road)}"` +
+    (m.lastmod === null ? "" : ` data-lastmod="${day(m.lastmod)}"`) +
+    (main?.slug == null ? "" : ` data-place="${esc(main.name)}" data-place-path="${esc(placePath(lang, main.slug))}"`)
+  );
+}
+
 /** The page's fragment, its head on the root (the main app's `renderRoadPage` contract). */
 export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, live: LiveMapReads | null = null): string {
   const c = BLOCKS_COPY[lang].road;
-  const land = m.land === null ? null : landNameOf(lang, m.land);
-  const now = m.at;
+  const land = landNameOf(lang, m.land);
   const ctx = contextOf(lang, read);
-  const lines = new Map<string, Attribution>(read.meta.attribution.map((a) => [a.family, a]));
-  const credit = (families: readonly string[]): string => creditsOf(ctx, families.flatMap((f) => lines.get(f) ?? []));
-  const { title, description } = roadPageHead(lang, m);
-  const robots = m.indexable ? "index, follow" : "noindex, follow";
-  const lead = land === null ? hole(fill(c.lead, { road: "\u0000" }), nameHtml(m.road)) : esc(fill(c.leadLand, { road: "\u0000", land: "\u0001" })).replace("\u0000", () => nameHtml(m.road)).replace("\u0001", () => nameHtml(land));
-  const counts = roadPageCounts(lang, m.counts);
-  const stand = `<span class="roadpage__stand">${esc(fill(c.stand, { t: berlinWhen(lang, now, now) }))}</span>`;
+  const { attribution } = read.meta;
+  const credit = (families: readonly string[]): string => creditsOf(ctx, families.flatMap((family) => attribution.filter((a) => a.family === family)));
+  const road = nameHtml(m.road);
+  const lead = land === null ? fillHtml(c.lead, { road }) : fillHtml(c.leadLand, { road, land: nameHtml(land) });
   const gap = lacksSources(read);
-  const missing = gap ? `<p class="roadpage__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "";
-  const summary = counts !== "" ? `<p class="roadpage__counts">${esc(counts)} · ${stand}</p>${missing}` : gap ? `${missing}<p>${stand}</p>` : `<p class="roadpage__none">${hole(fill(c.none, { road: "\u0000" }), nameHtml(m.road))} ${stand}</p>`;
-  const groups = (["now", "soon", "ended"] as const)
-    .map((g) => {
-      const xs = m.items.filter((i) => i.group === g);
-      return xs.length === 0 ? "" : `<h2 class="roadpage__group" id="road-${g}">${esc(c[g])}</h2>${pagedRows(lang, xs.map((i) => itemHtml(lang, i, now, credit)), '<ul class="roadpage__list">')}`;
-    })
-    .join("");
+  const groups = GROUPS.map((g) => groupHtml(lang, m, g, credit)).join("");
   const more = m.more ? `<p class="roadpage__more">${esc(fill(c.more, { n: "…" }))}</p>` : "";
-  const places =
-    m.places.length === 0
-      ? ""
-      : `<h2 class="roadpage__group" id="road-places">${hole(fill(c.places, { road: "\u0000" }), nameHtml(m.road))}</h2><ul class="roadpage__places">${m.places.map((p) => `<li>${placeLink(lang, p)}</li>`).join("")}</ul>`;
   // every line the shown items owe, and the gazetteer's (any other family the answer names) once a town is shown
   const shown = new Set(m.items.flatMap((i) => i.families));
-  const owed = read.meta.attribution.filter((a) => shown.has(a.family) || (m.places.length > 0 && a.domain !== "roads"));
+  const owed = attribution.filter((a) => shown.has(a.family) || (m.places.length > 0 && a.domain !== "roads"));
   const sources = owed.length === 0 ? "" : `<h2 class="roadpage__group">${esc(c.sources)}</h2><div class="roadpage__sources">${creditsOf(ctx, owed)}</div>`;
-  const mainPath = m.mainPlace?.slug === null || m.mainPlace === null ? null : placePath(lang, m.mainPlace.slug);
-  const head =
-    ` data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${robots}" data-road="${esc(m.road)}"` +
-    (m.lastmod === null ? "" : ` data-lastmod="${day(m.lastmod)}"`) +
-    (m.mainPlace === null || mainPath === null ? "" : ` data-place="${esc(m.mainPlace.name)}" data-place-path="${esc(mainPath)}"`);
-  return `<section class="roadpage" id="roadpage"${head}>${roadFirstHtml(lang, m, lacksSources(read))}<p class="lead roadpage__intro">${lead}</p>${summary}${roadMapHtml(lang, m, live)}${groups}${more}${places}${sources}</section>`;
+  return `<section class="roadpage" id="roadpage"${headAttrs(lang, m)}>${roadFirstHtml(lang, m, gap)}<p class="lead roadpage__intro">${lead}</p>${summaryHtml(lang, m, gap)}${roadMapHtml(lang, m, live)}${groups}${more}${placesHtml(lang, m)}${sources}</section>`;
 }
 
 type RoadRead = { readonly kind: "ok"; readonly html: string } | { readonly kind: "missing"; /** by the API's own problem (`ApiCache`) */ readonly said?: true } | { readonly kind: "failed" };

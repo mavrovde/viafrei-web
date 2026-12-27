@@ -18,7 +18,8 @@ const TYPED = /^(?:(AS|AK|AD)\.?\s+(.+)|(.+?)\s+(AS|AK|AD)\.?)$/u;
 export function typedJunction(full: string): { readonly type: "AS" | "AK" | "AD"; readonly name: string } | null {
   const m = TYPED.exec(full.trim());
   if (m === null) return null;
-  return { type: (m[1] ?? m[4]) as "AS" | "AK" | "AD", name: (m[2] ?? m[3] ?? "").trim() };
+  const [, before, nameAfter, nameBefore, after] = m;
+  return { type: (before ?? after) as "AS" | "AK" | "AD", name: (nameAfter ?? nameBefore) as string };
 }
 
 /** The type word of a junction kind as the Location Code List writes it (0.11.7's junction `type`). */
@@ -29,14 +30,14 @@ const KIND_TYPE: Readonly<Record<string, "AS" | "AK" | "AD">> = { junction: "AS"
  * `junctionHtml(lang, type, name)` joined them; a name that already carries its type word, or a kind with none, as it is.
  */
 export function wholeJunction(j: { readonly name: string; readonly kind?: string | null }): string {
-  const t = j.kind === undefined || j.kind === null ? undefined : KIND_TYPE[j.kind];
+  const t = KIND_TYPE[j.kind ?? ""];
   return t === undefined || j.name.trim() === "" || typedJunction(j.name) !== null ? j.name : `${t} ${j.name.trim()}`;
 }
 
 /** One junction named whole, in the page's words (see the file's head). */
 export function junctionNameHtml(lang: Lang, full: string): string {
   const t = showsOriginal(lang) ? null : typedJunction(full);
-  if (t === null || t.name === "") return nameHtml(full);
+  if (t === null) return nameHtml(full);
   return esc(t.type === "AS" ? WORDS[lang].exit : WORDS[lang].interchange).replace("{n}", () => nameHtml(t.name));
 }
 

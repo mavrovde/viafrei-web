@@ -20,7 +20,7 @@ import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { distanceText } from "./place-fuel.js";
 import { pageWords, showsOriginal } from "../i18n/original.js";
 import { translatedHtml, translationOf, translationsNote, type MessageTranslation } from "../shared/translation.js";
-import { isObj, num, objs, str } from "../shared/json.js";
+import { isObj, num, objOf, objs, str, strs } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 
 const wordsOf = (lang: Lang) => BLOCKS_COPY[lang].place.city.context;
@@ -28,34 +28,46 @@ type Kind = keyof (typeof BLOCKS_COPY)["de"]["place"]["city"]["context"]["head"]
 const figure = (lang: Lang, n: number): string => numberFormat(TAGS[lang], { maximumFractionDigits: 1 }).format(n);
 const sentence = (lang: Lang, t: string): string => `${capital(lang, t)}.`;
 
+const factsIn = (x: Obj): Obj => objOf(x["facts"]) ?? {};
+
+/** A detour's days: both, or the last alone; a first day alone says nothing. */
+function detourDays(lang: Lang, x: Obj): readonly string[] {
+  const from = dayOf(lang, x["validFrom"]);
+  const to = dayOf(lang, x["validTo"]);
+  if (to === null) return [];
+  return [from === null ? fill(wordsOf(lang).detour.until, { date: to }) : `${from} – ${to}`];
+}
+
 /** A detour's facts: for whom, how much longer, its limits, its days. */
 function detourFacts(lang: Lang, x: Obj, facts: Obj): readonly string[] {
   const d = wordsOf(lang).detour;
-  const positive = (k: string): number | null => ((num(facts[k]) ?? 0) > 0 ? num(facts[k]) : null);
+  const positive = (k: string): number | null => {
+    const n = num(facts[k]);
+    return n !== null && n > 0 ? n : null;
+  };
   const km = positive("extra_km");
   const said = ([["min", "extra_min", "min"], ["weight", "max_weight_t", "t"], ["height", "max_height_m", "m"]] as const).flatMap(([word, fact, hole]) => {
     const n = positive(fact);
     return n === null ? [] : [fill(d[word], { [hole]: figure(lang, n) })];
   });
-  const from = dayOf(lang, x["validFrom"]);
-  const to = dayOf(lang, x["validTo"]);
-  const until = to === null ? [] : [fill(d.until, { date: to })];
-  return [wordOf(d.for, str(x["variant"])) ?? d.for.other, ...(km === null ? [] : [fill(d.km, { km: distanceText(lang, km * 1000) })]), ...said, ...(from !== null && to !== null ? [`${from} – ${to}`] : until)];
+  return [wordOf(d.for, str(x["variant"])) ?? d.for.other, ...(km === null ? [] : [fill(d.km, { km: distanceText(lang, km * 1000) })]), ...said, ...detourDays(lang, x)];
 }
 
 /** A pedestrian zone's entrance: its sign and the hours of deliveries. */
 function entranceFacts(lang: Lang, x: Obj, facts: Obj): readonly string[] {
   const e = wordsOf(lang).entrance;
-  const windows = (str(facts["loading_windows"]) ?? "").split(",").filter((w) => w !== "").map((w) => w.trim().replace("-", "–"));
+  const windows = strs((str(facts["loading_windows"]) ?? "").split(",").map((w) => w.trim().replace("-", "–")));
   const days = wordOf(e.days, str(facts["loading_days"])) ?? "";
-  const loading = windows.length === 0 ? [] : [fill(e.loading, { days, windows: windows.join(e.and) }).replace(/\s+/gu, " ").trim()];
+  const loading = windows.length === 0 ? [] : [fill(e.loading, { days, windows: windows.join(e.and) }).replace(/\s+/gu, " ")];
   return [wordOf(e.sign, str(x["variant"])) ?? e.sign.sign_not_listed, ...loading];
 }
 
 /** The API's translation of an entry's words into the page's language, once it is made; null on the German page and without one. */
 function translatedOf(lang: Lang, x: Obj): MessageTranslation | null {
+  const own = str(x["detail"]);
+  if (own === null) return null;
   const t = translationOf(x["detailTranslation"]);
-  return pageWords(lang, str(x["detail"]) ?? "", str(x["detail"]) === null ? null : t).by === "translation" ? t : null;
+  return pageWords(lang, own, t).by === "translation" ? t : null;
 }
 
 /** An entry's own words as the publisher states them, never read against the clock, and after them the API's translation where it gives one. */
@@ -79,15 +91,14 @@ function loadingFacts(lang: Lang, facts: Obj, now: Date): readonly string[] {
   const bay = [...(m === null ? [] : [fill(l.length, { m: figure(lang, m) })]), ...(facts["emission_free_only"] === true ? [l.emissionFree] : [])];
   const state = wordOf(l.state, str(facts["sensor_state"]));
   const at = instant(facts["sensor_read_at"]);
-  const read = state === null || at === null ? null : fill(l.sensorRead, { state, at: berlinWhen(lang, at, now) });
-  const sensor = facts["sensor"] === true ? [l.sensorUnpublished] : [];
-  return [...bay, ...(read === null ? sensor : [read])];
+  if (state !== null && at !== null) return [...bay, fill(l.sensorRead, { state, at: berlinWhen(lang, at, now) })];
+  return facts["sensor"] === true ? [...bay, l.sensorUnpublished] : bay;
 }
 
 /** The words after an entry's name, by its kind; none for a kind whose name says it all. */
 function factsOf(lang: Lang, kind: Kind, x: Obj, now: Date): readonly string[] {
   const w = wordsOf(lang);
-  const facts = isObj(x["facts"]) ? x["facts"] : {};
+  const facts = factsIn(x);
   const variant = str(x["variant"]);
   const some = (t: string | null): readonly string[] => (t === null ? [] : [t]);
   switch (kind) {
@@ -112,7 +123,10 @@ function ownName(x: Obj): string | null {
   return str(name.slice(0, -said.length).replace(/[\s:,;–-]+$/u, "")) ?? name;
 }
 
-/** How an entry is called: a loading bay by its street and its use, a border crossing with both its sides, else the publisher's name. */
+/** A road or route number, unless the name already carries it. */
+const refBeside = (name: string | null, ref: string | null): string | null => (ref !== null && name?.includes(ref) === true ? null : ref);
+
+/** How an entry is called: a loading bay by its street and its use, a border crossing with both its sides (or the one that is named), else the publisher's name. */
 function titleHtml(lang: Lang, kind: Kind, x: Obj): string {
   const name = ownName(x);
   const ref = str(x["ref"]);
@@ -120,16 +134,18 @@ function titleHtml(lang: Lang, kind: Kind, x: Obj): string {
     const use = wordsOf(lang).loading.use;
     return `${name === null ? "" : `${nameHtml(name)} · `}${esc(wordOf(use, str(x["variant"])) ?? use.other)}`;
   }
-  // a road or route number the name does not already carry
-  const numbered = (kind === "border_crossing" || kind === "motorway_detour") && ref !== null && name?.includes(ref) !== true ? ref : null;
-  const own = [numbered, name ?? (numbered === null ? ref : null)].filter((t) => t !== null).join(" ");
-  if (kind !== "border_crossing") return own === "" ? "" : nameHtml(own);
-  const facts = isObj(x["facts"]) ? x["facts"] : {};
+  const numbered = kind === "border_crossing" || kind === "motorway_detour" || name === null;
+  const own = strs([numbered ? refBeside(name, ref) : null, name]).join(" ");
+  const called = kind === "border_crossing" ? strs([own, farSide(factsIn(x))]).join(" – ") : own;
+  return called === "" ? "" : nameHtml(called);
+}
+
+/** The far side of a border crossing with its country; "" where none is named. */
+function farSide(facts: Obj): string {
   const far = str(facts["far_side"]);
   const country = str(facts["country"]);
-  const land = country === null ? "" : ` (${country})`;
-  const side = far === null ? "" : ` – ${far}${land}`;
-  return nameHtml(`${own}${side}`);
+  if (far === null) return "";
+  return country === null ? far : `${far} (${country})`;
 }
 
 function itemRow(lang: Lang, kind: Kind, x: Obj, now: Date, dated: string): string {
@@ -151,7 +167,7 @@ function headText(lang: Lang, near: Plural, bare: string, counted: Obj): string 
 /** What binds, or what the list is not, under a kind's rows. */
 function kindNotes(lang: Lang, kind: Kind, k: Obj): readonly string[] {
   const w = wordsOf(lang);
-  const variants = isObj(k["variants"]) ? k["variants"] : {};
+  const variants = objOf(k["variants"]) ?? {};
   switch (kind) {
     case "detour": return [w.planned];
     case "motorway_detour": return [w.standby, sentence(lang, w.motorwayDetour)];
@@ -170,13 +186,17 @@ const familiesOf = (rows: readonly Obj[]): ReadonlySet<string> => new Set(rows.m
 
 /** An entry of a kind this page has no rule for: its name, with the number of sections it stands for, and the publisher's own words. */
 function otherRow(lang: Lang, x: Obj, sections: number, dated: string): string {
-  const said = [str(x["name"]), str(x["ref"])].filter((t, i, all): t is string => t !== null && (i === 0 || all[0]?.includes(t) !== true)).join(" ");
+  const name = str(x["name"]);
+  const said = strs([name, refBeside(name, str(x["ref"]))]).join(" ");
   const own = str(x["detail"]);
   // a source's words that are only the date the list says are not said twice; another date is the source's own statement
   const day = statedDay(x);
   const dateAlone = day !== null && own === `Stand ${day.split("-").reverse().join(".")}`;
-  const detail = own === null || dateAlone ? "" : showsOriginal(lang) ? esc(own) : saidHtml(lang, "", x);
-  return `<li>${[said === "" ? "" : `${nameHtml(said)}${sections > 1 ? ` (${figure(lang, sections)}×)` : ""}`, detail].filter((t) => t !== "").join(" · ")}${dated}${whereHtml(lang, x)}</li>`.replace("<li> · ", "<li>");
+  const publisher = own !== null && showsOriginal(lang) ? esc(own) : saidHtml(lang, "", x);
+  const times = sections > 1 ? ` (${figure(lang, sections)}×)` : "";
+  const line = strs([said === "" ? "" : nameHtml(said) + times, dateAlone ? "" : publisher]).join(" · ") + dated + whereHtml(lang, x);
+  // an entry that is not named starts with its date or its way, not with the dot before them
+  return `<li>${line.replace(/^ · /u, "")}</li>`;
 }
 
 /**
@@ -185,10 +205,12 @@ function otherRow(lang: Lang, x: Obj, sections: number, dated: string): string {
  */
 const IN_SECTIONS: ReadonlySet<string> = new Set(["cycle_route"]);
 type Counted = { readonly x: Obj; readonly n: number };
+const wayOf = (x: Obj): number => num(x["distanceM"]) ?? Infinity;
+const dayOrNone = (x: Obj): string => statedDay(x) ?? "";
 /** Two sections as one row: the nearer, with the older of their publisher's dates, and none where one of them states none. */
 function mergedSection(a: Obj, b: Obj): Obj {
-  const near = (num(b["distanceM"]) ?? Infinity) < (num(a["distanceM"]) ?? Infinity) ? b : a;
-  const older = (statedDay(b) ?? "") < (statedDay(a) ?? "") ? b : a;
+  const near = wayOf(b) < wayOf(a) ? b : a;
+  const older = dayOrNone(b) < dayOrNone(a) ? b : a;
   // the date with the read it is judged by
   return { ...near, providerUpdatedAt: older["providerUpdatedAt"], facts: older["facts"], lastReadAt: older["lastReadAt"], publishedSeenAt: older["publishedSeenAt"] };
 }
@@ -250,6 +272,6 @@ function camerasHtml(lang: Lang, r: BlockRead, cameras: Obj, now: Date): string 
 export function roadContextHtml(lang: Lang, r: BlockRead | null | undefined, now: Date): string {
   if (r === undefined) return "";
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["kinds"])) return failedBlock(lang, "pcard-context", wordsOf(lang).title);
-  const cameras = isObj(r.data["cameras"]) ? r.data["cameras"] : {};
+  const cameras = objOf(r.data["cameras"]) ?? {};
   return objs(r.data["kinds"]).map((k) => kindHtml(lang, r, k, now)).join("") + camerasHtml(lang, r, cameras, now);
 }

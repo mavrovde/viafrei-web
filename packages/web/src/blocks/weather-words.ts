@@ -9,7 +9,7 @@ import type { Lang } from "../site/pages.js";
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY } from "./copy.js";
 import { showsOriginal } from "../i18n/original.js";
-import { isObj, str } from "../shared/json.js";
+import { anyText, nonBlank, objOf, str } from "../shared/json.js";
 import { moreFold } from "../shared/folds.js";
 
 type Obj = Readonly<Record<string, unknown>>;
@@ -33,16 +33,17 @@ const EVENT_WORDS: readonly (readonly [RegExp, Hazard])[] = [
 export function hazardWord(lang: Lang, hazard: unknown, event: unknown = null): string | null {
   const words = BLOCKS_COPY[lang].hazards;
   if (typeof hazard === "string" && Object.hasOwn(words, hazard)) return words[hazard as Hazard];
-  const name = str(event);
-  const of = name === null ? undefined : EVENT_WORDS.find(([re]) => re.test(name));
+  const name = anyText(event) ?? "";
+  const of = EVENT_WORDS.find(([re]) => re.test(name));
   return of === undefined ? null : words[of[1]];
 }
 
 /** The DWD's own English text of a warning, as it issued it; null when the answer has none, or not provably its own. */
 export function englishOf(w: Obj): { readonly headline: string; readonly description: string | null; readonly row: Obj } | null {
-  const e = isObj(w["english"]) && w["english"]["unaltered"] === true ? w["english"] : null;
-  const headline = e === null ? null : str(e["headline"]);
-  return e === null || headline === null ? null : { headline, description: str(e["description"]), row: e };
+  const e = objOf(w["english"]);
+  if (e?.["unaltered"] !== true) return null;
+  const headline = str(e["headline"]);
+  return headline === null ? null : { headline, description: str(e["description"]), row: e };
 }
 
 /**
@@ -64,7 +65,7 @@ export function eventHtml(lang: Lang, event: string | null): string {
 
 /** The DWD's German text of a warning behind a fold whose label says that it is German; "" without a text. */
 export function germanFoldHtml(lang: Lang, texts: readonly (string | null | undefined)[]): string {
-  const body = texts.flatMap((t) => (typeof t === "string" && t.trim() !== "" ? [`<p class="pcard__official" lang="de">${esc(t)}</p>`] : [])).join("");
+  const body = texts.flatMap((t) => nonBlank(t) ?? []).map((t) => `<p class="pcard__official" lang="de">${esc(t)}</p>`).join("");
   const label = `${BLOCKS_COPY[lang].mw.warnDetails}${showsOriginal(lang) ? "" : ` (${BLOCKS_COPY[lang].entries.inGerman})`}`;
   return body === "" ? "" : moreFold(esc(label), body);
 }
