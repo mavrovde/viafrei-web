@@ -4,7 +4,7 @@
  * page's wait was its queue, its calls or this process. This file holds, each red on a revert:
  *  - the page line's aggregates: the permit wait, the call up to the answer's head, the body's read, the permit held
  *    past the head, the calls, the joined reads and the stages of dependent reads (`lib/page-timing.ts`);
- *  - a permit goes back at the answer's head, before the body is read (`api/cache.ts` `read`);
+ *  - a permit goes back at the answer's head, before the body is read (`api/cache/call.ts`);
  *  - the stages of each page group, counted by the page line itself, for a person and for a verified crawler.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
