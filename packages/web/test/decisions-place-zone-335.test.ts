@@ -1,4 +1,5 @@
 /** The low-emission zone beside a place's cards: which sentence an answer gives, the zone's name, distance and date; then the named point and the quiet block. */
+import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { namedPointOf, quietHtml, zoneDistance, zoneHtml } from "../src/blocks/place-cards.js";
 import type { Lang } from "../src/site/pages.js";
@@ -115,7 +116,7 @@ describe("the curated entry's sentence", () => {
 
   it("in full on another language's page: the English description marked, the rest in the page's words; only of a green zone", () => {
     const html = block({ zoneCity: { ...WHOLE, zone: "The area inside the ring.", unconfirmedNote: "open: the tunnel" } }, { lang: "fr" });
-    expect(html).toContain('<span lang="en">The area inside the ring.</span>');
+    expect(all(html, 'span[lang="en"]').map(text)).toContain("The area inside the ring.");
     expect(html).not.toContain("open: the tunnel");
     const [whole] = said({ zoneCity: { ...WHOLE, zone: "The area inside the ring.", unconfirmedNote: "open: the tunnel" } }, { lang: "fr" });
     expect(whole).toMatch(/^Kassel: The area inside the ring\. .+ \(Stadt Kassel; .+[^.]\)$/u);
@@ -127,7 +128,7 @@ describe("the curated entry's sentence", () => {
     }
     const en = block({ zoneCity: { ...WHOLE, zone: "The area inside the ring.", unconfirmedNote: "open: the tunnel" } }, { lang: "en" });
     expect(words(en)).toContain("(Stadt Kassel; open: the tunnel)");
-    expect(en).not.toContain('<span lang="en">');
+    expect(all(en, 'span[lang="en"]')).toEqual([]);
   });
 });
 
@@ -167,7 +168,7 @@ describe("what is quiet around a place", () => {
   it("said only when the weather answer holds no warning, with its credit", () => {
     const quiet = quietHtml("de", answer({ warnings: [] }, ["dwd_warnings"]), NOON);
     expect(words(quiet)).toMatch(/Alles ruhig .*keine Unwetterwarnung .*Deutscher Wetterdienst|Alles ruhig .*keine Unwetterwarnung/u);
-    expect(quiet).toContain('class="credit');
+    expect(all(quiet, ".credit")).toHaveLength(1);
     expect([quietHtml("de", null, NOON), quietHtml("de", answer({ warnings: [{ level: 2, headline: "Sturm" }] }), NOON), quietHtml("de", answer({ warnings: [] }, [], { stale: true }), NOON)]).toEqual(["", "", ""]);
   });
 });

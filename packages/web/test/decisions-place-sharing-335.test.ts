@@ -1,4 +1,5 @@
 /** The shared bikes under a place's stops: which stations are listed, what each line states, and whose data it is. */
+import { all } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { sharingHtml } from "../src/blocks/place-sharing.js";
 import { answer, each, hours, NOON } from "./fixtures/motorway-decisions.js";
@@ -51,8 +52,8 @@ describe("the lines around the list", () => {
   ])("nothing at all: %s", (_, sharing) => expect(html(sharing)).toBe(""));
   it("nothing from an answer that is none", () => expect(sharingHtml("de", answer(null), NOON)).toBe(""));
   it("no empty list where no station has a bike", () => {
-    expect(html({ vehicles: near })).not.toContain("<ul");
-    expect(html({ stations: [station()] })).toContain("<ul");
+    expect(all(html({ vehicles: near }), "ul")).toEqual([]);
+    expect(all(html({ stations: [station()] }), "ul")).toHaveLength(1);
   });
 });
 

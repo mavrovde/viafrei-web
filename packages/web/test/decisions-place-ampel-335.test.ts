@@ -1,4 +1,5 @@
 /** The place's traffic light: which reasons it names, the colour they give, and the line it says with none. */
+import { all } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { firstReason, placeAmpelHtml } from "../src/blocks/place-cards.js";
 import type { BlockRead } from "../src/blocks/common.js";
@@ -101,9 +102,9 @@ describe("the light as a whole", () => {
   it("with no reason it says so, at the older answer's time, and gives no list", () => {
     const html = placeAmpelHtml("de", "Kassel", { ...roads("green"), meta: { ...roads("green").meta, generatedAt: hours(-1) } }, GREEN, NOON);
     expect(line(html)).toBe("Grün — Nach unseren Quellen (Stand 11:00) nichts gemeldet — keine Garantie für freie Fahrt.");
-    expect(html).not.toContain("<ol");
+    expect(all(html, "ol")).toEqual([]);
     expect(line(ampel(roads("green", [why("jam")])))).toBe("Grün");
-    expect(ampel(roads("green", [why("jam")]))).toContain("<ol");
+    expect(all(ampel(roads("green", [why("jam")])), "ol")).toHaveLength(1);
   });
   it("over a closure that has not begun it speaks of what is in force", () => {
     const later = report("closures", { kind: "closure", blocked: true, validity: { from: hours(5), until: null } }).s;
@@ -115,7 +116,7 @@ describe("the light as a whole", () => {
     expect(words(at(roads("green", [], fresh({ family: "autobahn", dataAsOf: hours(-2) }))))).toContain("Stand 10:00");
     expect(words(/<figure[\s\S]*<\/figure>/u.exec(at(roads("green")))?.[0] ?? "")).toContain("Stand 12:00");
     const unread = /<figure[\s\S]*<\/figure>/u.exec(at(null))?.[0] ?? "";
-    expect(unread).toContain("<svg");
+    expect(all(unread, "svg")).toHaveLength(1);
     expect(words(unread)).not.toContain("Stand");
   });
   it("its first reason, the roads' before the weather's, and what the weather's rests on", () => {

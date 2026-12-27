@@ -1,4 +1,5 @@
 /** The home's most affected motorways: which stand in the list, in what order, with which chips, and what the block says when it has no list. */
+import { all } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BlockRead } from "../src/blocks/common.js";
 import { countsOf, fetchMotorwayTopFromApi, motorwayTopForHome, motorwayTopRows, renderMotorwayTop, topChips, worstFirst } from "../src/blocks/motorway-top.js";
@@ -74,7 +75,7 @@ describe("the block", () => {
     expect(words(b.html)).toContain(said);
     // the way to every motorway stands in every state, a list in none of these
     expect(words(b.html)).toContain(LINK);
-    expect(b.html).not.toContain("<li>");
+    expect(all(b.html, "li")).toEqual([]);
   });
   describe("on a phone that shows three rows", () => {
     afterEach(() => {

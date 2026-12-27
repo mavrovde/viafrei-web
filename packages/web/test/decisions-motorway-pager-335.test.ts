@@ -1,4 +1,5 @@
 /** The pages of a motorway card's list: which rows are in view, which stand kept behind the line, what the line says and what it asks for. */
+import { first } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { cardHtml, listHtml } from "../src/blocks/motorway-card.js";
 import { cardListOf, cardOpenOf, cardRowsOf, cardStepHtml, foldAfter, pageCard, wholeListLink, type CardPaging } from "../src/blocks/motorway-card-pager.js";
@@ -95,8 +96,8 @@ describe("the line after a list", () => {
     expect(links(html)).toEqual(["Einträge 13–24 anzeigen -> ?jams=2"]);
     expect(links(foldAfter(exit, "jams", 16, 40))).toEqual(["Einträge 17–28 anzeigen -> ?jams=2"]);
     expect(html).toContain('data-loaded="12 weitere Einträge geladen"');
-    expect(html).toContain('class="pcard__more pager"');
-    expect(foldAfter(exit, "jams", 12, 40, 12, 5)).toContain('class="pcard__more pcard__more--rows pager"');
+    expect(first(html, ".pager")?.attrs.class).toBe("pcard__more pager");
+    expect(first(foldAfter(exit, "jams", 12, 40, 12, 5), ".pager")?.attrs.class).toBe("pcard__more pcard__more--rows pager");
   });
   it("a phone that shows fewer rows has its own words; one that shows as many has not", () => {
     const html = foldAfter(ROAD, "jams", 12, 40, 12, 5, "", 3);

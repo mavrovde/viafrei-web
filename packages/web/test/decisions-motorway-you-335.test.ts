@@ -1,4 +1,5 @@
 /** The visitor's place on a motorway page: which rows its radius keeps, how far each lies and on which side, and what the divider and the map say. */
+import { all } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import type { Around, AroundJunction } from "../src/features/motorway/around.js";
 import { aheadBehind, alongByRule, betweenOf, eventAlong, keptOf, pageYouOf, youListHtml, youMapLegendHtml, youMapSvg, type PageYou } from "../src/blocks/motorway-you.js";
@@ -94,7 +95,7 @@ describe("the list around the visitor", () => {
     expect(list({ dir }).slice(2)).toEqual(road);
   });
   it("nothing behind, nothing folded; no list at the visitor's place without a row there", () => {
-    expect(youListHtml("de", you({ dir: "pos" }), [row("a", 4_000)])).not.toContain("<details");
+    expect(all(youListHtml("de", you({ dir: "pos" }), [row("a", 4_000)]), "details")).toEqual([]);
     expect(youListHtml("de", you(), [])).not.toContain("herelist");
   });
   it("off the road every distance counts from the entry", () => {

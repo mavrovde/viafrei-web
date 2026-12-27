@@ -1,4 +1,5 @@
 /** The lorry block of a place's road card: what each publisher lists, what it leaves out, the networks near, and where each source is credited. */
+import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { placeLorry } from "../src/blocks/place-lorry.js";
 import type { Lang } from "../src/site/pages.js";
@@ -45,7 +46,7 @@ describe("a publisher's list", () => {
     ["none listed: all without a street", { groups: [{ count: 2, unnamed: 2 }], restrictions: [] }, `Einträge im Umkreis, alle ohne Straßenangabe: 2. ${NOT_CLEAR}`],
   ])("what it leaves out: %s", (_, o, tail) => expect(one(o)).toBe(tail));
   it("no empty list where none is listed", () => {
-    expect(block([network({ groups: [{ count: 2 }], restrictions: [] })]).html).not.toContain('<ul class="pcard__list"></ul>');
+    expect(all(block([network({ groups: [{ count: 2 }], restrictions: [] })]).html, "ul").filter((ul) => all(ul, "li").length === 0)).toEqual([]);
     expect(items({})).toContain("3,8 m");
   });
   it("one that covers the place and lists nothing says that this is no all-clear", () => {
@@ -97,8 +98,8 @@ describe("the networks near", () => {
     expect(words(block([network()]).html)).not.toContain("Verbindlich ist die Anlage");
   });
   it("the ordinance's short name stays a name where the page may be translated", () => {
-    expect(long([road()], "en").html).toContain('<span translate="no">LKWÜberlStVAusnV</span>');
-    expect(long([road()]).html).not.toContain('<span translate="no">LKWÜberlStVAusnV</span>');
+    const kept = (lang: Lang): string[] => all(long([road()], lang).html, 'span[translate="no"]').map(text).filter((x) => x === "LKWÜberlStVAusnV");
+    expect([kept("en"), kept("de")]).toEqual([["LKWÜberlStVAusnV"], []]);
   });
   it("Bremen's condition with the day its files were read", () => {
     const hb = (readDates: readonly unknown[], name = "hb"): string => words(block([network(), network({ network: name, readDates })]).html);
@@ -115,7 +116,7 @@ describe("whose data it is", () => {
     expect([[...x.inBlock], [...x.foot].sort()]).toEqual([["sevas"], ["bast_long", "gone", "he2", "hh"]]);
     expect(each(x.html, "footer").map((t) => t.slice(0, 15))).toEqual(["Daten: Mobidrom"]);
     expect(words(x.inBlockCredits)).toContain("Mobidrom");
-    expect(block([network()]).html).not.toContain("<footer");
+    expect(all(block([network()]).html, "footer")).toEqual([]);
   });
   it("the long roads' sources only where such a road is near", () => expect(block([network()], { longLorryRoads: [], longCreditedFamilies: ["bast_long"] }).foot).toEqual(["he"]));
 
@@ -139,5 +140,5 @@ it("nothing where no network covers the place, or the answer has no such part", 
   expect([block([]), block([network({ covered: false })]), placeLorry("de", answer({})), placeLorry("de", answer(null))]).toEqual([none, none, none, none]);
 });
 it("no word under the list where nothing asks for one", () => {
-  expect(block([network({ groups: [], restrictions: [] })]).html).not.toContain('class="pcard__note"');
+  expect(all(block([network({ groups: [], restrictions: [] })]).html, ".pcard__note")).toEqual([]);
 });
