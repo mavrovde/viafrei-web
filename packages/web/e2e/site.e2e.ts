@@ -271,7 +271,6 @@ describe("the SEO sweep, rendered (#1020)", () => {
 describe("links (#379, the #138 rule on the built site)", () => {
   it("every internal link and fragment on every page resolves", async () => {
     let checked = 0;
-    let markers = 0;
     // 2.6.19: an address that is not one of the pages read above is fetched ONCE and its answer kept for every link to it.
     // Each link fetched it twice (its body, then its status): 6 116 requests, the same addresses again and again (the
     // manifest 616 times, each place page 34), 98 % of the test's 81 s, past its 60 s limit on a loaded laptop.
@@ -287,11 +286,8 @@ describe("links (#379, the #138 rule on the built site)", () => {
       for (const m of body.matchAll(/href="(\/[^"]*|#[^"]*)"/g)) {
         const href = m[1]!;
         if (href.startsWith("/_a/") || href === "/favicon.svg") continue;
-        const [marked, frag] = href.startsWith("#") ? [page, href.slice(1)] : (href.split("#") as [string, string | undefined]);
-        // 2.4.4: a language-menu link carries the choice marker, which the shell answers with a 302 to the address
-        // without it (`i18n/lang-redirect.ts`); the link resolves when that address does
-        const path = marked.replace(/[?&]setlang=1$/, "");
-        if (path !== marked) markers++;
+        const [path, frag] = href.startsWith("#") ? [page, href.slice(1)] : (href.split("#") as [string, string | undefined]);
+        expect(path, `${page} → ${href}`).not.toContain("setlang");
         const read = path === page || html.has(path) ? null : await other(path);
         const target = path === page ? body : (html.get(path) ?? read!.body);
         if (read !== null) expect(read.status, `${page} → ${href}`).toBe(200);
@@ -300,9 +296,8 @@ describe("links (#379, the #138 rule on the built site)", () => {
       }
     }
     expect(checked).toBeGreaterThan(80);
-    expect(markers, "the language menus' links were read").toBeGreaterThan(80);
     const r = await fetch(`http://127.0.0.1:${PORT}/de/connect?setlang=1`, { redirect: "manual" });
-    expect([r.status, r.headers.get("location")]).toEqual([302, "/de/connect"]);
+    expect([r.status, r.headers.get("location")]).toEqual([301, "/de/connect"]);
   });
   it("Impressum and Datenschutz are one click from every page", () => {
     for (const [page, body] of html) {

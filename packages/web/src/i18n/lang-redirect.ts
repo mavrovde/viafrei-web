@@ -28,10 +28,14 @@
  * be triggered." Once a `vf_lang` cookie exists the automatic redirect never fires again — not to the browser's
  * language and not to the cookie's language either. Any choice in the menu counts, German included.
  *
- * The explicit choice: every link of the language menu carries the marker `?setlang=1` (`withPickMarker`). A GET
- * carrying it is answered with a 302 to the same address without the marker, and — when the request is same-origin —
- * with `Set-Cookie: vf_lang=<the page's language>`. Only the marker makes the cookie; nothing is stored because a
- * visitor merely arrived somewhere.
+ * The explicit choice (viafrei-web#48, #358): the menu's links are the clean addresses of the page's other languages,
+ * and the menu's script (`lang-choice.ts`) sends a POST to the address chosen beside the navigation. A same-origin POST
+ * to a page's address is answered 204 with `Set-Cookie: vf_lang=<the page's language>`; nothing else on the site posts
+ * to one. Nothing is stored because a visitor merely arrived somewhere, and the page itself never carries the cookie, so
+ * no copy of a page depends on it.
+ *
+ * Until 0.30 every link carried the marker `?setlang=1`. Such an address, known to search engines and open in old tabs,
+ * is a 301 to the same address without it; from one of our own pages it still keeps the choice.
  *
  * PRIVACY (data-steward note, `.claude/skills/data-sources/SKILL.md` § "The language choice cookie"): `vf_lang` holds
  * one of the site's language codes and nothing else — no identifier, no time, no place. It is set only when the
@@ -53,7 +57,7 @@ import { negotiate } from "./negotiate.js";
 
 /** The cookie the language menu's click sets. */
 const LANG_COOKIE = "vf_lang";
-/** The query marker every language-menu link carries. */
+/** The query marker the language menu's links carried until 0.30. */
 const PICK_PARAM = "setlang";
 /** One year, in seconds. */
 export const LANG_COOKIE_MAX_AGE_S = 365 * 24 * 60 * 60;
@@ -91,13 +95,6 @@ export function langOfPath(path: string): Lang | null {
   return pageAt(path)?.lang ?? null;
 }
 
-/** A language-menu link: the address with the marker added (before any fragment). */
-export function withPickMarker(href: string): string {
-  const hash = href.indexOf("#");
-  const [base, frag] = hash === -1 ? [href, ""] : [href.slice(0, hash), href.slice(hash)];
-  return `${base}${base.includes("?") ? "&" : "?"}${PICK_PARAM}=1${frag}`;
-}
-
 /** Whether the visitor chose a language in the menu before: a non-empty `vf_lang` cookie is present, whatever it names. */
 export function hasLangChoice(cookie: string | null): boolean {
   if (cookie === null) return false;
@@ -123,26 +120,44 @@ function sameOrigin(headers: Headers): boolean {
 
 export type LangDecision =
   | { readonly kind: "none"; readonly why: string }
+  | { readonly kind: "keep"; readonly cookie: Lang }
   | { readonly kind: "pick"; readonly location: string; readonly cookie: Lang | null }
   | { readonly kind: "redirect"; readonly location: string; readonly lang: Lang };
 
-/** What to do with one request: nothing, strip the menu's marker (and keep the choice), or send the visitor to their language. */
-export function decideLanguage(method: string, url: URL, headers: Headers): LangDecision {
-  if (method !== "GET") return { kind: "none", why: "not a GET" };
-  const path = url.pathname;
+/**
+ * Whether one of our own pages sent the request, said by the browser and never assumed: `Sec-Fetch-Site`, else (an old
+ * browser) a Referer on our host. A browser that says neither is not known to be on one of our pages.
+ */
+function fromOurPage(headers: Headers): boolean {
+  const fetchSite = headers.get("sec-fetch-site");
+  return fetchSite === null ? (headers.get("referer") ?? "") !== "" && sameOrigin(headers) : fetchSite === "same-origin";
+}
 
-  if (url.searchParams.has(PICK_PARAM)) {
-    const lang = langOfPath(path);
-    if (lang === null) return { kind: "none", why: "a marker on an address in no language" };
-    const params = new URLSearchParams(url.search);
-    params.delete(PICK_PARAM);
-    const query = params.toString();
-    // From a cross-site link the marker is dropped and nothing is stored: only the visitor's own click keeps a choice.
-    // An old browser sends no Sec-Fetch-Site, and our pages send no Referer, so both absent counts as our own page.
-    const fetchSite = headers.get("sec-fetch-site");
-    const ours = fetchSite === null ? headers.get("referer") === null || sameOrigin(headers) : fetchSite === "same-origin";
-    return { kind: "pick", location: `${path}${query === "" ? "" : `?${query}`}`, cookie: ours ? lang : null };
-  }
+/** An address with the menu's old marker: the same one without it, the choice kept only from a page of ours. */
+function withoutMarker(url: URL, headers: Headers): LangDecision {
+  const path = url.pathname;
+  const lang = langOfPath(path);
+  // the front door has no language of its own; any other path in no language is no page of the menu
+  if (lang === null && path !== "/") return { kind: "none", why: "a marker on an address in no language" };
+  const params = new URLSearchParams(url.search);
+  params.delete(PICK_PARAM);
+  const query = params.toString();
+  return { kind: "pick", location: `${path}${query === "" ? "" : `?${query}`}`, cookie: fromOurPage(headers) ? lang : null };
+}
+
+/** The language menu's own POST to the address chosen (`lang-choice.ts`). */
+function choiceOf(path: string, headers: Headers): LangDecision {
+  const lang = langOfPath(path);
+  if (lang === null || !fromOurPage(headers)) return { kind: "none", why: "no choice in the menu" };
+  return { kind: "keep", cookie: lang };
+}
+
+/** What to do with one request: nothing, keep the menu's choice, strip the menu's old marker, or send the visitor to their language. */
+export function decideLanguage(method: string, url: URL, headers: Headers): LangDecision {
+  const path = url.pathname;
+  if (method === "POST") return choiceOf(path, headers);
+  if ((method === "GET" || method === "HEAD") && url.searchParams.has(PICK_PARAM)) return withoutMarker(url, headers);
+  if (method !== "GET") return { kind: "none", why: "not a GET" };
 
   if (!mayRedirect(path)) return { kind: "none", why: "not a German page with a twin" };
   if (CRAWLER.test(headers.get("user-agent") ?? "")) return { kind: "none", why: "a robot" };
@@ -168,10 +183,14 @@ function langCookie(lang: Lang): string {
   return `${LANG_COOKIE}=${lang}; Path=/; Max-Age=${String(LANG_COOKIE_MAX_AGE_S)}; SameSite=Lax; Secure; HttpOnly`;
 }
 
-/** The response for a decision, or null when the page renders as it is. */
+/** The status of each answer: the marker's address is gone for good, the visitor's own language is only theirs. */
+const STATUS = { keep: 204, pick: 301, redirect: 302 } as const;
+
+/** The response for a decision, or null when the page renders as it is. None is kept by any cache: each is one visitor's. */
 export function languageResponse(d: LangDecision): Response | null {
   if (d.kind === "none") return null;
-  const headers = new Headers({ location: d.location, "cache-control": "private, no-store", vary: REDIRECT_VARY.join(", ") });
-  if (d.kind === "pick" && d.cookie !== null) headers.set("set-cookie", langCookie(d.cookie));
-  return new Response(null, { status: 302, headers });
+  const headers = new Headers({ "cache-control": "private, no-store", vary: REDIRECT_VARY.join(", ") });
+  if (d.kind !== "keep") headers.set("location", d.location);
+  if (d.kind !== "redirect" && d.cookie !== null) headers.set("set-cookie", langCookie(d.cookie));
+  return new Response(null, { status: STATUS[d.kind], headers });
 }

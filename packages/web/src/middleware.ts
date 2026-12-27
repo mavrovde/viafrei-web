@@ -157,8 +157,8 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   }
 
   // 2.4.4 (owner 2026-10-27, "redirect once"): a visitor entering on a German page is sent once to the same page in
-  // their language, and a click in the language menu keeps that choice in `vf_lang` (`i18n/lang-redirect.ts`, where
-  // the conditions, the cookie decision and the privacy reasoning are written down). Pure header logic, no I/O.
+  // their language, and a click in the language menu keeps that choice in `vf_lang` (its own small POST, #358;
+  // `i18n/lang-redirect.ts` holds the conditions, the cookie decision and the privacy reasoning). Header logic, no I/O.
   const switched = languageResponse(decideLanguage(context.request.method, context.url, context.request.headers));
   if (switched !== null) return securedRedirect(switched);
 

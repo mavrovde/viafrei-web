@@ -6,7 +6,6 @@
  * the per-language sitemaps list them; the Autobahn card on a place page links
  * to them and nothing is shown twice.
  */
-import { withPickMarker } from "../src/i18n/lang-redirect.js";
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -86,8 +85,7 @@ describe("a motorway page (#715)", () => {
       try {
         await page.goto(`${BASE}${path}`, { waitUntil: "load" });
         const hrefs = await page.locator("header a[hreflang]").evaluateAll((as) => as.map((a) => [a.getAttribute("hreflang") ?? "", a.getAttribute("href") ?? ""] as const));
-        // 2.4.4: each menu link carries the choice marker, which the shell strips with a 302 to the clean address
-        expect(new Map(hrefs)).toEqual(new Map(LIVE_LANGS.map((l) => [l, withPickMarker(want(l))])));
+        expect(new Map(hrefs)).toEqual(new Map(LIVE_LANGS.map((l) => [l, want(l)])));
         for (const [l, href] of hrefs) {
           const res = await page.goto(`${BASE}${href}`, { waitUntil: "load" });
           expect(res?.status(), `${l} ${href}`).toBe(200);

@@ -2,7 +2,7 @@
  * "Redirect once" (owner 2026-10-27, 2.4.4), against the BUILT shell in a real browser:
  *   - a Bulgarian browser that ENTERS on a German page (no Referer, a typed address) lands on the same page in
  *     Bulgarian, the query and the fragment kept;
- *   - a choice in the language menu is kept in `vf_lang` (first party, HttpOnly, a year) and the address is clean;
+ *   - a choice in the language menu is kept in `vf_lang` (first party, HttpOnly, a year), its link the clean address;
  *   - owner rule 2026-10-27: after ANY menu choice — German or Bulgarian — a re-entry on a German page stays German;
  *   - a click from one of our own pages to a German page is never redirected (Sec-Fetch-Site: same-origin);
  *   - at the HTTP level: the 302's headers, a robot, HEAD, and the German page's own Vary/Cache-Control.
@@ -10,13 +10,17 @@
  */
 import type { ChildProcess } from "node:child_process";
 import { request } from "node:http";
-import { chromium, type Browser, type BrowserContext } from "playwright";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
 
 const PORT = 8911;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
+/** The cookie the menu's own POST to `path` brings, which goes out beside the navigation: waited for in the browser's jar. */
+const kept = async (page: Page, path: string): Promise<void> => {
+  await expect.poll(async () => (await page.context().cookies()).map((c) => `${c.name}=${c.value}`), { timeout: 10_000 }).toEqual([`vf_lang=${path.split("/")[1] ?? ""}`]);
+};
 /** A person's browser: the headless default announces itself as HeadlessChrome, which the shell treats as a robot. */
 const CHROME = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
 let shell: ChildProcess;
@@ -62,7 +66,7 @@ describe("a Bulgarian browser entering on a German page (2.4.4)", () => {
       await page.goto(`${BASE}/de/connect`, { waitUntil: "load" });
       expect(path(page.url())).toBe("/bg/connect");
       await page.click(".site-head .langmenu__summary");
-      await Promise.all([page.waitForURL(`${BASE}/de/connect`), page.click('.site-head .langmenu__panel a[hreflang="de"]')]);
+      await Promise.all([page.waitForURL(`${BASE}/de/connect`), kept(page, "/de/connect"), page.click('.site-head .langmenu__panel a[hreflang="de"]')]);
       expect(path(page.url())).toBe("/de/connect");
       const cookies = await ctx.cookies();
       expect(cookies.map((c) => ({ name: c.name, value: c.value, httpOnly: c.httpOnly, path: c.path, sameSite: c.sameSite }))).toEqual([{ name: "vf_lang", value: "de", httpOnly: true, path: "/", sameSite: "Lax" }]);
@@ -86,7 +90,7 @@ describe("a Bulgarian browser entering on a German page (2.4.4)", () => {
       await page.goto(`${BASE}/de/business`, { waitUntil: "load" });
       expect(path(page.url())).toBe("/bg/business");
       await page.click(".site-head .langmenu__summary");
-      await Promise.all([page.waitForURL(`${BASE}/bg/business`), page.click('.site-head .langmenu__panel a[hreflang="bg"]')]);
+      await Promise.all([page.waitForURL(`${BASE}/bg/business`), kept(page, "/bg/business"), page.click('.site-head .langmenu__panel a[hreflang="bg"]')]);
       expect((await ctx.cookies()).map((c) => `${c.name}=${c.value}`)).toEqual(["vf_lang=bg"]);
       const again = await ctx.newPage();
       await again.goto(`${BASE}/de/business`, { waitUntil: "load" });
@@ -172,9 +176,9 @@ describe("the HTTP answers", () => {
     }
   });
 
-  it("the menu's marker from another site is stripped without storing anything", async () => {
+  it("the menu's old marker is stripped by a 301 without storing anything", async () => {
     const r = await get("/de/connect?setlang=1", { "user-agent": CHROME, "sec-fetch-site": "cross-site" });
-    expect(r.status).toBe(302);
+    expect(r.status).toBe(301);
     expect(r.headers.get("location")).toBe("/de/connect");
     expect(r.headers.get("set-cookie")).toBeNull();
   });
