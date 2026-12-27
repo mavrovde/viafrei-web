@@ -121,7 +121,7 @@ describe("fix: how near is the same place", () => {
 
 describe("state: the rungs, a choice, the way back", () => {
   it("the server's page starts as what it names", () => {
-    const start = (source: "ip" | "page" | "none" | "chosen" | "germany", key: string | null) => stateOf({ source, at: key, label: key && "Köln" }, "Köln", 25, false);
+    const start = (source: "ip" | "page" | "none" | "chosen" | "germany", key: string | null) => stateOf({ source, at: key, label: key && "Köln" }, "Köln", false);
     expect(start("ip", KOELN.at)).toMatchObject({ shown_: KOELN.at, source_: "ip", back_: { how: "ip" } });
     expect(start("page", KOELN.at)).toMatchObject({ source_: "manual", back_: { how: "manual" } });
     expect(start("chosen", KOELN.at)).toMatchObject({ source_: "manual" });
@@ -133,12 +133,16 @@ describe("state: the rungs, a choice, the way back", () => {
     expect([rungOf("prompt", null), rungOf("denied", { how: "manual" }), rungOf("prompt", { how: "browser" })]).toEqual(["server", "kept", "kept"]);
   });
 
-  it("a choice retires the position on its way; Germany goes back to the place shown, an IP guess as a guess", () => {
-    const s = stateOf({ source: "ip", at: KOELN.at, label: "Köln" }, "Köln", 25, false);
-    expect(newChoice({ ...s, locate_: 4 })).toEqual({ locate_: 5, found_: null });
-    expect(backAfter(s, undefined)).toEqual({ at: KOELN.at, how: "ip", label: "Köln" });
-    expect(backAfter({ ...s, source_: "saved" }, "browser")).toMatchObject({ how: "browser" });
-    expect(backAfter({ ...s, shown_: null }, undefined)).toBe(s.back_);
+  it("a choice retires the position and the cards on their way; Germany goes back to the place shown, an IP guess as a guess", () => {
+    const s = stateOf({ source: "ip", at: KOELN.at, label: "Köln" }, "Köln", false);
+    expect(newChoice({ ...s, locate_: 4, ask_: 7, going_: true })).toEqual({ locate_: 5, ask_: 8, going_: false, found_: null });
+    expect(backAfter(s, null)).toEqual({ at: KOELN.at, how: "ip", label: "Köln" });
+    expect(backAfter({ ...s, source_: "saved" }, { ...KOELN, how: "browser" })).toMatchObject({ how: "browser" });
+    expect(backAfter({ ...s, shown_: null }, null)).toBe(s.back_);
+    // while the cards are held it is the kept place the pill names; one forgotten or changed in another window is none
+    const held = { ...s, pending_: true };
+    expect(backAfter(held, { at: "ags:05314000", label: "Bonn", how: "manual", m: 1 })).toEqual({ at: "ags:05314000", label: "Bonn", how: "manual" });
+    for (const other of [null, { at: null, label: "", how: "germany", m: 1 } as const]) expect(backAfter(held, other)?.at).toBe(KOELN.at);
   });
 });
 

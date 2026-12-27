@@ -21,7 +21,7 @@ export const keyOf = (a: Element): string | null => {
  */
 export const pickedAs = (i: Island, href: string, at: string, kind: string | null = null): Picked => {
   const kept = recents(i).find((r) => r?.at === at && typeof r.k === "string");
-  return kept ? { k: kindOf(at, kept.k), ...(typeof kept.p === "string" ? { p: kept.p } : {}) } : (pageIn(href) ?? { k: kindOf(at, kind) });
+  return kept ? { k: kindOf(at, kept.k), p: kept.p } : (pageIn(href) ?? { k: kindOf(at, kind) });
 };
 /** #1158, #1186: THE target of a recent place: the page of its kind, else the pill's rule. A motorway page keeps it on its road. */
 const targetOf = (i: Island, r: Recent): string => (i.road_ ? null : pageOf(i.cfg_.lang, kindOf(r.at, r.k), r.p)) ?? linkOf(i, r.at, null);
@@ -41,7 +41,7 @@ export const showStar = (i: Island): void => {
 const element = (i: Island, tag: string, parent: Element, attrs: Readonly<Record<string, string>>, text = ""): HTMLElement => {
   const el = i.d_.createElement(tag);
   for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
-  if (text) el.textContent = text;
+  el.textContent = text;
   parent.appendChild(el);
   return el;
 };

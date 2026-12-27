@@ -4,9 +4,11 @@ import seconds from "../../../../test/unit-seconds.json" with { type: "json" };
 /** The modules held: every mutant of theirs is killed or named in `equivalent.json`, and a new one that lives is red. */
 const HELD: readonly RegExp[] = [
   /^packages\/web\/src\/api\/(?!cache\/lines\.ts$)/, // the lines are what the cache writes to the log
+  /^packages\/web\/src\/location\//,
+  /^packages\/web\/src\/news\//,
 ];
 /** Modules that decide too and are not held yet: said on every whole run, so that nobody takes its green for theirs. */
-export const NOT_HELD = "location/, shared/, news/, blocks/, features/ and lib/; of api/ only cache/lines.ts, which writes the log";
+export const NOT_HELD = "shared/, blocks/, features/ and lib/; of api/ only cache/lines.ts, which writes the log";
 
 export const inScope = (file: string): boolean => HELD.some((r) => r.test(file));
 

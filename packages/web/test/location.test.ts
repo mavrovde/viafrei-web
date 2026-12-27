@@ -88,7 +88,7 @@ describe("the GeoIP file (scripts/geoip-build.mjs → src/location/geoip.ts)", (
   });
 
   it("is skipped, never thrown, when the file is missing or not VFGEO1", () => {
-    expect(openGeoIp(undefined)).toBeNull();
+    expect(openGeoIp("")).toBeNull();
     expect(openGeoIp(join(dir, "nope.vfgeo"))).toBeNull();
     expect(openGeoIp(FIXTURE)).toBeNull();
   });
@@ -444,6 +444,8 @@ function fakeWindow(
       if (e.type === "vf:place") f.placed.push(e.init?.detail as unknown as { label: string | null; how: string });
       const source = e.init?.detail?.source;
       if (e.type === "vf:location" && source !== undefined) f.events.push(source);
+      // as a browser does: the island hears its own events
+      for (const fn of f.docListeners[e.type] ?? []) fn(e);
       return true;
     },
     addEventListener: (t: string, fn: (e: unknown) => void) => {
@@ -927,10 +929,12 @@ describe("another place chosen on a place page is that place's page (#863)", () 
     // a place chosen while the position's cards are on their way: the newer ask
     await click(f, "place-bar", option("/de/place/muenchen", "München"));
     expect(f.held.has("slug:muenchen")).toBe(true);
-    // the overtaken answer lands first: no repill to the IP place, no cards swapped, nothing kept
+    // the choice ended the locating: the pill says how the place still shown was found
+    expect(f.els["place-pill-how"]?.textContent).toBe("ungefähr");
+    // the overtaken answer lands first: no cards swapped, nothing kept
     f.held.get(cell)?.();
     await flush();
-    expect(f.els["place-pill-how"]?.textContent).toBe("Standort wird ermittelt …");
+    expect(f.els["place-pill-how"]?.textContent).toBe("ungefähr");
     expect(f.els["place-slot"]?.innerHTML).not.toContain(cell);
     expect(f.writes).toEqual([]);
     // the newer ask lands and is shown

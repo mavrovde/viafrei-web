@@ -15,6 +15,6 @@ export function clientIp(headers: { get(name: string): string | null }): string 
   const raw = headers.get("x-forwarded-for");
   if (raw === null) return null;
   const parts = raw.split(",").map((p) => p.trim());
-  if (parts.length === 0 || parts.length > 5 || parts.some((p) => isIP(p) === 0)) return null;
+  if (parts.length > 5 || parts.some((p) => isIP(p) === 0)) return null;
   return parts[0] ?? null;
 }
