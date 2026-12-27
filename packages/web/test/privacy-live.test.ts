@@ -15,13 +15,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { appSource } from "./app-source.js";
+import { PRIVACY } from "./privacy-notice.js";
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => appSource(rel) ?? readFileSync(new URL(rel, REPO), "utf8");
 
-const privacy = read("packages/web/src/components/LegalPrivacy.astro");
+const privacy = PRIVACY;
 const start = privacy.indexOf('<h3 id="live-abfragen">');
-const section = privacy.slice(start, privacy.indexOf("{", start));
+const section = privacy.slice(start, privacy.indexOf('<h3 id="fehlermeldungen">', start));
 
 /**
  * The tools that trigger a provider ask during a call. The old MCP server's tools/ held four at 2.6.59 (`deps.trains`,
@@ -54,7 +55,7 @@ describe("Datenschutz: live provider calls (F-22)", () => {
     expect(tools).toEqual(["find_cheapest_fuel", "find_fuel_station", "get_train_departures"]);
     const named = [...new Set([...section.matchAll(/<code>([a-z_]+)<\/code>/gu)].map((m) => m[1]))].sort();
     expect(named).toEqual([...tools, ...READ_ONLY_TOOLS].sort());
-    expect(section).toMatch(/^\s*Drei Werkzeuge des MCP-Endpunkts/mu);
+    expect(section.replace(/<h3[^>]*>[^<]*<\/h3>/u, "").replace(/<[^>]+>/gu, "")).toMatch(/^\s*Drei Werkzeuge des MCP-Endpunkts/u);
     // the read-only tool appears exactly once, in the sentence that says it asks no provider
     expect(section.match(/<code>check_station_facilities<\/code>/gu)?.length).toBe(1);
     expect(section).toContain("(<code>check_station_facilities</code>): Dieses Werkzeug löst keine Abfrage bei einem Anbieter aus, es antwortet aus den bei uns gespeicherten Angaben.");

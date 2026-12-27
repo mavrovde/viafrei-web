@@ -1,0 +1,41 @@
+{
+  "title": "Gebruiksvoorwaarden",
+  "asOf": "Geldig vanaf: {y}-{m}-{d} · versie {v}",
+  "binding": "Dit is een vertaling; de {link} is bindend.",
+  "bindingLink": "Duitse tekst",
+  "s1h": "1. Toepassing.",
+  "s1": "Deze voorwaarden gelden voor gegevens die ViaFrei ({name}, zie {imprint}) op viafrei.de en via het MCP-eindpunt mcp.viafrei.de beschikbaar stelt, voor zover een bron verlangt dat wij haar voorwaarden aan u doorgeven. U aanvaardt ze wanneer u de betreffende gegevens opvraagt door op de daarvoor bestemde knop te klikken of wanneer u de aanvaarding in uw AI-assistent bevestigt. Momenteel betreft dit alleen deel 2.",
+  "s2h": "2. Bezetting van vrachtwagenparkeerplaatsen (Stellplatz-Informationsdienst van Toll Collect GmbH).",
+  "s2a": "Gegevens waarvan de bronregel de Stellplatz-Informationsdienst (SID) van Toll Collect GmbH noemt, mag u kosteloos, ook commercieel, gebruiken, verveelvoudigen, doorgeven, wijzigen en met andere gegevens combineren.",
+  "s2link": "Daarnaast gelden de {link}.",
+  "tc": "gebruiksvoorwaarden van Toll Collect GmbH voor de Stellplatz-Informationsdienst, versie 1.0 van 10 april 2026",
+  "s2b": "De punten 6 en 7 daarvan beschrijven hoe de bezetting wordt bepaald en waar de nauwkeurigheid ervan ophoudt. U verbindt zich ertoe:",
+  "items": [
+    {
+      "label": "Doel:",
+      "text": "u gebruikt de gegevens alleen als hulpmiddel om bezette parkeerruimte te herkennen. Ze voorspellen niet betrouwbaar of exact of een plaats vrij is. Uw wettelijke plichten blijven onverlet, in het bijzonder de rijgeschiktheid en de rij- en rusttijden."
+    },
+    {
+      "label": "Geen identificatie:",
+      "text": "u verwerkt de gegevens niet om afzonderlijke voertuigen of personen te identificeren. Dat geldt ook in combinatie met andere gegevens en bij gebruik van kunstmatige intelligentie."
+    },
+    {
+      "label": "Bron:",
+      "text": "u vermeldt bij elk gebruik de bron: ‘{source}’."
+    },
+    {
+      "label": "Doorgifte:",
+      "text": "als u de gegevens in welke vorm ook aan derden doorgeeft, wijst u hen uitdrukkelijk op de voorwaarden en op de mogelijke onnauwkeurigheid volgens letter e. U verplicht de derden contractueel de voorwaarden van dit deel na te leven. De doorgifte mag geen aansprakelijkheid van Toll Collect GmbH jegens de derden doen ontstaan."
+    },
+    {
+      "label": "Opmerking:",
+      "text": "de gegevens kunnen onnauwkeurig, onvolledig of verouderd zijn en pretenderen niet volledig of te allen tijde juist te zijn. Toll Collect GmbH is niet uw contractpartij en geeft u geen enkele garantie."
+    },
+    {
+      "label": "Einde:",
+      "text": "als Toll Collect GmbH het gebruik beperkt of verbiedt, eindigt uw recht in dezelfde mate. Op ons verzoek wist u opgeslagen gegevens onverwijld en bevestigt u ons de wissing in tekstvorm."
+    }
+  ],
+  "s3h": "3. Toepasselijk recht.",
+  "s3": "Het Duitse recht is van toepassing. Dwingende consumentenbeschermingsregels van de staat waar u uw gewone verblijfplaats hebt, blijven onverlet."
+}

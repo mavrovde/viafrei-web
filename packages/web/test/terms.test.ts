@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { t } from "../src/i18n/index.js";
 import { pageMeta } from "../src/site/meta.js";
 import { LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
-import { SID_SOURCE_LINE, TERMS, TERMS_EFFECTIVE, TOLL_COLLECT_SID_TERMS, termsDate } from "../src/site/terms.js";
+import { SID_SOURCE_LINE, TERMS, TERMS_EFFECTIVE, TOLL_COLLECT_SID_TERMS, termsAsOf } from "../src/legal/terms.js";
 
 const src = (p: string): string => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
@@ -42,25 +42,26 @@ describe("#707: the terms page", () => {
       expect(x.s1, lang).toContain("{imprint}");
       expect(x.s1, lang).toContain("mcp.viafrei.de");
       expect(x.s2link, lang).toContain("{link}");
-      expect(x.items[2]?.[1], lang).toContain("{source}");
+      expect(x.items[2]?.text, lang).toContain("{source}");
       expect(x.s2a, lang).toContain("Stellplatz-Informationsdienst (SID)");
-      expect(x.asOf, lang).toContain("{date}");
+      expect([...x.asOf.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort(), lang).toEqual(["d", "m", "v", "y"]);
+      expect(termsAsOf(lang), lang).not.toContain("{");
       if (lang === "de") expect(x.binding).toBeNull();
       else {
         expect(x.binding, lang).toContain("{link}");
         expect(x.bindingLink, lang).not.toBe("");
       }
-      for (const s of [x.title, x.s1, x.s2a, x.s2b, x.s3, ...x.items.flat()]) expect(s, lang).not.toMatch(/\{(?!name\}|imprint\}|source\})\w+\}/);
+      for (const s of [x.title, x.s1, x.s2a, x.s2b, x.s3, ...x.items.flatMap((i) => [i.label, i.text])]) expect(s, lang).not.toMatch(/\{(?!name\}|imprint\}|source\})\w+\}/);
     }
   });
 
   it("the German text is § A.1 in its operative words", () => {
     const de = TERMS.de;
     expect(de.s1).toContain("durch Klick auf die dafür vorgesehene Schaltfläche abrufen oder die Zustimmung in Ihrem KI-Assistenten bestätigen");
-    expect(de.items[4]?.[1]).toContain("übernimmt Ihnen gegenüber keine Gewähr");
-    expect(de.items[4]?.[1]).not.toMatch(/keine Haftung/);
-    expect(de.items[3]?.[1]).toContain("Sie verpflichten die Dritten vertraglich");
-    expect(de.items[5]?.[1]).toContain("bestätigen uns die Löschung in Textform");
+    expect(de.items[4]?.text).toContain("übernimmt Ihnen gegenüber keine Gewähr");
+    expect(de.items[4]?.text).not.toMatch(/keine Haftung/);
+    expect(de.items[3]?.text).toContain("Sie verpflichten die Dritten vertraglich");
+    expect(de.items[5]?.text).toContain("bestätigen uns die Löschung in Textform");
     expect(de.s3).toContain("Es gilt deutsches Recht.");
     expect(SID_SOURCE_LINE).toBe("Lkw-Stellplätze: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek");
     expect(TOLL_COLLECT_SID_TERMS).toBe("https://company.toll-collect.de/static/media/dokumente/sid/agb-sid.pdf");
@@ -75,8 +76,8 @@ describe("#707: the terms page", () => {
 
   it("the effective day is one ISO constant, the 2.4.3 deploy day, no longer awaiting the cut", () => {
     expect(TERMS_EFFECTIVE).toBe("2026-10-27");
-    expect(src("src/site/terms.ts")).not.toMatch(/TODO-AT-CUT/);
-    expect(termsDate("de")).toMatch(/^\d{2}\.\d{2}\.\d{4}$/);
-    expect(termsDate("en")).toBe(TERMS_EFFECTIVE);
+    expect(src("src/legal/terms.ts")).not.toMatch(/TODO-AT-CUT/);
+    // the German text writes the day as German does, every other language the ISO day
+    for (const lang of LIVE_LANGS) expect(termsAsOf(lang), lang).toContain(lang === "de" ? "27.10.2026" : TERMS_EFFECTIVE);
   });
 });

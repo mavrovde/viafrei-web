@@ -17,7 +17,7 @@ import { withEntryLink } from "../../site/source-entry.js";
 import type { Box } from "../map/geometry.js";
 import { oneDecimal } from "../map/path.js";
 import { frameOf } from "../map/projection.js";
-import { landName } from "./land.js";
+import { landName } from "../../shared/lands.js";
 import { card, foot, link, methodP, roadFamilies } from "./parts.js";
 import type { StateReads } from "./read.js";
 import { STATE_MAP_DOTS_MAX } from "./rules.js";

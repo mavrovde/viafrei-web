@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
-import { SID_SOURCE_LINE } from "../src/site/terms.js";
+import { SID_SOURCE_LINE } from "../src/legal/terms.js";
 import { startShell } from "./server.js";
 
 const PORT = 8863;

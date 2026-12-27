@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Server-Logfiles"
+  },
+  {
+    "p": "Dieses Angebot besteht aus zwei Adressen: der Website viafrei.de (auch www.viafrei.de) und dem MCP-Endpunkt mcp.viafrei.de, über den KI-Assistenten unsere Werkzeuge abfragen. Für sie fallen unterschiedliche Protokolle an. Die frühere Statusseite und Betriebskonsole sind eingestellt (siehe <a href=\"#statusseite\">unten</a>)."
+  },
+  {
+    "h3": "Website viafrei.de"
+  },
+  {
+    "p": "Beim Aufruf von viafrei.de schreibt der ausliefernde Webserver (nginx) einen Eintrag in ein Zugriffsprotokoll. Erfasst werden:"
+  },
+  {
+    "ul": [
+      "die IP-Adresse des anfragenden Geräts,",
+      "Datum und Uhrzeit der Anfrage,",
+      "die Anfragezeile (Methode, angefragte Adresse, Protokollversion),",
+      "der HTTP-Statuscode und die übertragene Datenmenge in Bytes,",
+      "die zuvor besuchte Seite (Referrer), sofern der Browser sie sendet,",
+      "die Browserkennung (User-Agent),",
+      "vom Server abgeleitete Einordnungen der Anfrage: ob Cloudflare sie als geprüften Suchmaschinen- oder KI-Crawler gekennzeichnet hat, ob die IP-Adresse in den veröffentlichten Adressbereichen des Betreibers liegt, dessen Crawler die Browserkennung angibt, welcher Art die Browserkennung ist (Suchmaschine, Crawler, SEO-Werkzeug oder keine) und ob diese Adresslisten höchstens 14 Tage alt sind,",
+      "die Signale „Global Privacy Control“ (Sec-GPC) und „Do Not Track“ (DNT), sofern Ihr Browser sie sendet."
+    ]
+  },
+  {
+    "p": "<strong>Zweck:</strong> der technische Betrieb, die Stabilität und die Sicherheit des Angebots — insbesondere das Erkennen und Nachvollziehen von Störungen und missbräuchlichen Zugriffen — sowie die unter Punkt 4 beschriebene Besucherzählung."
+  },
+  {
+    "p": "<strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der sichere und störungsfreie Betrieb dieser Seite. Eine Zusammenführung dieser Daten mit anderen Datenquellen oder eine Auswertung zu Werbezwecken findet nicht statt."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Speicherdauer:</strong> Die Zugriffs- und Fehlerprotokolle werden jede Nacht um Mitternacht (deutsche Zeit) in eine neue Datei geschrieben, und jede Datei wird am siebten Tag danach automatisch gelöscht. War der Webserver zu diesem Zeitpunkt nicht in Betrieb, wird die Löschung beim nächsten Start nachgeholt; bei jeder Bereitstellung prüfen wir außerdem, dass kein Eintrag älter als sieben Tage und eine Stunde ist. Es gibt keine Sicherung und keine Archivierung dieser Protokolle; ältere Einträge existieren nirgends mehr."
+  }
+]

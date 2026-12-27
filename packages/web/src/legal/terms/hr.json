@@ -1,0 +1,41 @@
+{
+  "title": "Uvjeti korištenja",
+  "asOf": "Stanje: {y}-{m}-{d} · verzija {v}",
+  "binding": "Ovo je prijevod; obvezujući je {link}.",
+  "bindingLink": "njemački tekst",
+  "s1h": "1. Primjena.",
+  "s1": "Ovi uvjeti vrijede za podatke koje ViaFrei ({name}, vidi {imprint}) pruža na viafrei.de i putem MCP krajnje točke mcp.viafrei.de, ako izvor zahtijeva da vam prenesemo njegove uvjete. Prihvaćate ih kada dotične podatke dohvatite klikom na za to predviđen gumb ili kada prihvaćanje potvrdite u svom AI asistentu. Trenutačno se to odnosi samo na odjeljak 2.",
+  "s2h": "2. Popunjenost parkirališta za kamione (Stellplatz-Informationsdienst tvrtke Toll Collect GmbH).",
+  "s2a": "Podatke čiji redak izvora navodi Stellplatz-Informationsdienst (SID) tvrtke Toll Collect GmbH smijete besplatno, i u komercijalne svrhe, koristiti, umnožavati, prosljeđivati, mijenjati i povezivati s drugim podacima.",
+  "s2link": "Dodatno vrijede {link}.",
+  "tc": "uvjeti korištenja tvrtke Toll Collect GmbH za Stellplatz-Informationsdienst, verzija 1.0 od 10. travnja 2026.",
+  "s2b": "Njihove točke 6 i 7 opisuju kako se utvrđuje popunjenost i gdje završava njezina točnost. Obvezujete se:",
+  "items": [
+    {
+      "label": "Svrha:",
+      "text": "podatke koristite samo kao pomoć pri prepoznavanju zauzetog parkirnog prostora. Oni ne predviđaju pouzdano ili točno je li mjesto slobodno. Vaše zakonske obveze ostaju netaknute, osobito sposobnost za vožnju te vrijeme vožnje i odmora."
+    },
+    {
+      "label": "Bez identifikacije:",
+      "text": "podatke ne obrađujete kako biste identificirali pojedina vozila ili osobe. To vrijedi i u vezi s drugim podacima i pri korištenju umjetne inteligencije."
+    },
+    {
+      "label": "Izvor:",
+      "text": "pri svakoj upotrebi navodite izvor: „{source}”."
+    },
+    {
+      "label": "Prosljeđivanje:",
+      "text": "ako podatke u bilo kojem obliku prosljeđujete trećima, izričito ih upozoravate na uvjete i na moguću netočnost iz točke e. Treće ugovorno obvezujete na poštivanje uvjeta ovog odjeljka. Prosljeđivanje ne smije zasnovati odgovornost tvrtke Toll Collect GmbH prema trećima."
+    },
+    {
+      "label": "Napomena:",
+      "text": "podaci mogu biti netočni, nepotpuni ili zastarjeli i ne polažu pravo na potpunost ili točnost u svakom trenutku. Toll Collect GmbH nije vaš ugovorni partner i prema vama ne preuzima nikakvo jamstvo."
+    },
+    {
+      "label": "Prestanak:",
+      "text": "ako Toll Collect GmbH ograniči ili zabrani korištenje, vaše pravo prestaje u istom opsegu. Na naš zahtjev bez odgode brišete pohranjene podatke i potvrđujete nam brisanje u tekstualnom obliku."
+    }
+  ],
+  "s3h": "3. Mjerodavno pravo.",
+  "s3": "Primjenjuje se njemačko pravo. Prisilni propisi o zaštiti potrošača države u kojoj imate uobičajeno boravište ostaju netaknuti."
+}

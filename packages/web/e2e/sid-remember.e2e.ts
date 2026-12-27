@@ -21,7 +21,7 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { SID_ACCEPT, SID_STORE_KEY } from "../src/lib/sid.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import type { Lang } from "../src/site/pages.js";
-import { TERMS } from "../src/site/terms.js";
+import { TERMS } from "../src/legal/terms.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { SID_CREDIT, SID_SITES, type SidMode } from "./api-world-sid.js";
 import { startShell } from "./server.js";
@@ -174,7 +174,7 @@ describe("the acceptance is given once and remembered", () => {
         const where = `${kind} ${lang}`;
         // the licence notice beside the figures: the accepted terms (linked) and the terms' own purpose sentence
         expect(c.notice, where).toBe(true);
-        expect(c.noticeText, where).toContain(TERMS[lang].items[0]![1]);
+        expect(c.noticeText, where).toContain(TERMS[lang].items[0]!.text);
         expect(c.noticeText, where).toContain(BLOCKS_COPY[lang].sid.accepted.split("{terms}")[0]!.trim());
         expect(await page.locator(`${KINDS[kind].gate} .sid-figures > p.sid-notice a[href$='/terms#sid']`).isVisible(), where).toBe(true);
         expect(c, where).toMatchObject({ every: true, question: 0, button: false, figuresShown: true, forget: true, credit: SID_CREDIT.text, note: 1, termsLinks: 1 });

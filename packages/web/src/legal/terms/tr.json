@@ -1,0 +1,41 @@
+{
+  "title": "Kullanım koşulları",
+  "asOf": "Yürürlük: {y}-{m}-{d} · sürüm {v}",
+  "binding": "Bu bir çeviridir; yalnızca {link} bağlayıcıdır.",
+  "bindingLink": "Almanca metin",
+  "s1h": "1. Kapsam.",
+  "s1": "Bu koşullar, ViaFrei'nin ({name}, bkz. {imprint}) viafrei.de üzerinde ve mcp.viafrei.de MCP uç noktası aracılığıyla sunduğu veriler için, bir kaynağın koşullarını size iletmemizi gerektirdiği ölçüde geçerlidir. İlgili verileri bunun için öngörülen düğmeye tıklayarak aldığınızda veya onayı yapay zekâ asistanınızda teyit ettiğinizde bu koşulları kabul etmiş olursunuz. Şu anda bu yalnızca bölüm 2'yi kapsar.",
+  "s2h": "2. Tır park yerlerinin doluluğu (Toll Collect GmbH'nin Stellplatz-Informationsdienst hizmeti).",
+  "s2a": "Kaynak satırında Toll Collect GmbH'nin Stellplatz-Informationsdienst (SID) hizmetini anan verileri ücretsiz olarak, ticari amaçla da kullanabilir, çoğaltabilir, iletebilir, değiştirebilir ve başka verilerle birleştirebilirsiniz.",
+  "s2link": "Ayrıca {link} geçerlidir.",
+  "tc": "Toll Collect GmbH'nin Stellplatz-Informationsdienst için kullanım koşulları, sürüm 1.0, 10 Nisan 2026",
+  "s2b": "Bunların 6. ve 7. maddeleri doluluğun nasıl belirlendiğini ve doğruluğunun nerede bittiğini açıklar. Şunları taahhüt edersiniz:",
+  "items": [
+    {
+      "label": "Amaç:",
+      "text": "verileri yalnızca dolu park alanını fark etmek için bir yardımcı araç olarak kullanırsınız. Veriler bir yerin boş olup olmadığını güvenilir veya kesin biçimde öngörmez. Yasal yükümlülükleriniz, özellikle sürüş yeterliliği ile sürüş ve dinlenme süreleri saklıdır."
+    },
+    {
+      "label": "Kimlik tespiti yok:",
+      "text": "verileri tek tek araçların veya kişilerin kimliğini tespit etmek için işlemezsiniz. Bu, başka verilerle birlikte ve yapay zekâ kullanıldığında da geçerlidir."
+    },
+    {
+      "label": "Kaynak:",
+      "text": "her kullanımda kaynağı belirtirsiniz: “{source}”."
+    },
+    {
+      "label": "Aktarma:",
+      "text": "verileri herhangi bir biçimde üçüncü kişilere aktarırsanız, onları koşullar ve e bendindeki olası yanlışlık hakkında açıkça bilgilendirirsiniz. Üçüncü kişileri bu bölümün koşullarına uymakla sözleşmeyle yükümlü kılarsınız. Aktarma, Toll Collect GmbH'nin üçüncü kişilere karşı herhangi bir sorumluluğunu doğuramaz."
+    },
+    {
+      "label": "Uyarı:",
+      "text": "veriler hatalı, eksik veya güncel olmayabilir ve eksiksiz ya da her an doğru olma iddiası taşımaz. Toll Collect GmbH sözleşme tarafınız değildir ve size karşı hiçbir garanti vermez."
+    },
+    {
+      "label": "Sona erme:",
+      "text": "Toll Collect GmbH kullanımı kısıtlar veya yasaklarsa hakkınız aynı ölçüde sona erer. Talebimiz üzerine kaydedilmiş verileri gecikmeksizin siler ve silme işlemini bize metin biçiminde teyit edersiniz."
+    }
+  ],
+  "s3h": "3. Uygulanacak hukuk.",
+  "s3": "Alman hukuku uygulanır. Mutat meskeninizin bulunduğu devletin emredici tüketiciyi koruma hükümleri saklıdır."
+}

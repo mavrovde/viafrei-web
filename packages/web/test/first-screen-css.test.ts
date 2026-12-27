@@ -287,7 +287,7 @@ describe("a feature's cards in its page's first screen", () => {
       "facilities", "facts", "figures", "first", "head", "late", "lift-view", "lifts", "lines-here", "live-head", "nearby", "page", "parking-charging", "platforms", "read",
       "roads", "rules", "sections", "sources", "stop-map", "stop-rows", "stop-view", "stops", "travel-mode",
     ],
-    STATE_CARD_MODULES: ["alerts", "counts", "facts", "first", "land", "page", "parts", "rail", "rules", "situations", "stations", "traffic", "warnings", "week"],
+    STATE_CARD_MODULES: ["alerts", "counts", "facts", "first", "page", "parts", "rail", "rules", "situations", "stations", "traffic", "warnings", "week"],
   } as const;
   it.each(["STATION_CARD_MODULES", "STATE_CARD_MODULES"] as const)("%s are exactly these: one that comes, goes or moves is stated here", async (name) => {
     if (vite === undefined) throw new Error("vite did not start");

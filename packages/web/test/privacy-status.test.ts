@@ -8,11 +8,11 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { PRIVACY } from "./privacy-notice.js";
 
 const REPO = new URL("../../../", import.meta.url);
-const read = (rel: string): string => readFileSync(new URL(rel, REPO), "utf8");
 const flat = (s: string): string => s.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
-const src = read("packages/web/src/components/LegalPrivacy.astro");
+const src = PRIVACY;
 const sec = flat(src.slice(src.indexOf('<h3 id="statusseite">'), src.indexOf('<h3 id="live-abfragen">')));
 // viafrei-web#2: migrations 0104 and 0111 as the pinned viafrei-database release carries them — squashed into its baseline
 const baseline = readFileSync(new URL(`.pinned/database/db/baseline/${readdirSync(new URL(".pinned/database/db/baseline/", REPO)).find((f) => f.endsWith("_baseline.sql")) ?? "missing"}`, REPO), "utf8");
@@ -27,9 +27,7 @@ describe("the privacy notice on the retired status page and console (2.0.2, reti
   });
 
   it("names the two hosts nowhere else, so no other sentence calls them live", () => {
-    // the rendered markup only: the frontmatter's comment keeps the hosts' history
-    const markup = src.slice(src.indexOf("---", 3) + 3);
-    const outside = flat(markup.replace(markup.slice(markup.indexOf('<h3 id="statusseite">'), markup.indexOf('<h3 id="live-abfragen">')), ""));
+    const outside = flat(src.replace(src.slice(src.indexOf('<h3 id="statusseite">'), src.indexOf('<h3 id="live-abfragen">')), ""));
     expect(outside).not.toContain("status.viafrei.de");
     expect(outside).not.toContain("admin.viafrei.de");
     // section 3 counts two live addresses and points at the retired ones

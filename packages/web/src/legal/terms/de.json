@@ -1,0 +1,41 @@
+{
+  "title": "Nutzungsbedingungen",
+  "asOf": "Stand: {d}.{m}.{y} · Version {v}",
+  "binding": null,
+  "bindingLink": null,
+  "s1h": "1. Geltung.",
+  "s1": "Diese Bedingungen gelten für Daten, die ViaFrei ({name}, siehe {imprint}) auf viafrei.de und über den MCP-Endpunkt mcp.viafrei.de bereitstellt, soweit eine Quelle verlangt, dass wir ihre Bedingungen an Sie weitergeben. Sie stimmen ihnen zu, wenn Sie die betreffenden Daten durch Klick auf die dafür vorgesehene Schaltfläche abrufen oder die Zustimmung in Ihrem KI-Assistenten bestätigen. Derzeit betrifft das nur Abschnitt 2.",
+  "s2h": "2. Lkw-Stellplatzbelegung (Stellplatz-Informationsdienst der Toll Collect GmbH).",
+  "s2a": "Angaben, deren Quellenzeile den Stellplatz-Informationsdienst (SID) der Toll Collect GmbH nennt, dürfen Sie unentgeltlich, auch kommerziell, nutzen, vervielfältigen, weitergeben, verändern und mit anderen Daten verknüpfen.",
+  "s2link": "Ergänzend gelten die {link}.",
+  "tc": "Nutzungsbedingungen der Toll Collect GmbH für den Stellplatz-Informationsdienst, Version 1.0, Stand 10.04.2026",
+  "s2b": "Deren Ziffern 6 und 7 beschreiben, wie die Belegung ermittelt wird und wo ihre Genauigkeit endet. Sie verpflichten sich:",
+  "items": [
+    {
+      "label": "Zweck:",
+      "text": "Sie nutzen die Angaben nur als Hilfsmittel, um belegten Parkraum zu erkennen. Sie sagen nicht verlässlich oder genau voraus, ob ein Stellplatz frei ist. Ihre gesetzlichen Pflichten bleiben unberührt, insbesondere die Fahrtüchtigkeit und die Lenk- und Ruhezeiten."
+    },
+    {
+      "label": "Keine Identifizierung:",
+      "text": "Sie verarbeiten die Angaben nicht, um einzelne Fahrzeuge oder Personen zu identifizieren. Das gilt auch in Verbindung mit anderen Daten und beim Einsatz künstlicher Intelligenz."
+    },
+    {
+      "label": "Quelle:",
+      "text": "Sie geben bei jeder Verwendung die Quelle an: „{source}“."
+    },
+    {
+      "label": "Weitergabe:",
+      "text": "Wenn Sie die Angaben in welcher Form auch immer an Dritte weitergeben, weisen Sie diese ausdrücklich auf die Bedingungen und die mögliche Ungenauigkeit nach Buchstabe e hin. Sie verpflichten die Dritten vertraglich, die Bedingungen dieses Abschnitts einzuhalten. Die Weitergabe darf keine Haftung der Toll Collect GmbH gegenüber den Dritten begründen."
+    },
+    {
+      "label": "Hinweis:",
+      "text": "Die Angaben können ungenau, unvollständig oder veraltet sein und erheben keinen Anspruch auf Vollständigkeit oder jederzeitige Richtigkeit. Die Toll Collect GmbH ist nicht Ihr Vertragspartner und übernimmt Ihnen gegenüber keine Gewähr."
+    },
+    {
+      "label": "Ende:",
+      "text": "Beschränkt oder untersagt die Toll Collect GmbH die Nutzung, endet Ihr Recht im selben Umfang. Auf unsere Aufforderung löschen Sie gespeicherte Angaben unverzüglich und bestätigen uns die Löschung in Textform."
+    }
+  ],
+  "s3h": "3. Recht.",
+  "s3": "Es gilt deutsches Recht. Zwingende Verbraucherschutzvorschriften des Staates, in dem Sie Ihren gewöhnlichen Aufenthalt haben, bleiben unberührt."
+}

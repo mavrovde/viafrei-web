@@ -35,6 +35,7 @@ import { CLARITY_ORIGINS, contentSecurityPolicy } from "../src/security/csp.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../src/site/motorways.js";
 import { ANALYTICS_PAGES, LIVE_LANGS, measurementOf } from "../src/site/pages.js";
 import { appFacts, appSource } from "./app-source.js";
+import { noticeOf } from "./privacy-notice.js";
 
 const WEB = new URL("../", import.meta.url).pathname;
 const ROOT = join(WEB, "..", "..");
@@ -399,8 +400,9 @@ describe("the words (22 catalogues, the Datenschutz)", () => {
   });
   it("the Datenschutz subsection is rendered only with a tag and a Clarity id, and says the controllership, Microsoft's own purposes, the basis, the retention and the withdrawal (data-steward ruling C-1/C-2/C-11)", () => {
     expect(read("src/layouts/Legal.astro")).toContain("const clarity = analytics && Astro.locals.clarityId !== undefined;");
-    const priv = read("src/components/LegalPrivacy.astro");
-    const sec = /\{\s*clarity && \(\s*<section id="clarity">([\s\S]*?)<\/section>/.exec(priv)?.[1] ?? "";
+    expect(noticeOf({ clarity: false })).not.toContain('id="clarity"');
+    expect(noticeOf({ analytics: false })).not.toContain('id="clarity"');
+    const sec = /<section id="clarity">([\s\S]*?)<\/section>/.exec(noticeOf())?.[1] ?? "";
     const flat = sec.replace(/\s+/g, " ");
     // what a reader reads: the section without its tags (the emphasis is presentation; the words are the statement)
     const text = flat.replace(/<[^>]+>/g, "");

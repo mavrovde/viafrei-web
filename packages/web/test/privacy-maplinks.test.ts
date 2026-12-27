@@ -8,10 +8,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MAP_REL } from "@viafrei/design";
+import { PRIVACY } from "./privacy-notice.js";
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => readFileSync(new URL(rel, REPO), "utf8");
-const privacy = read("packages/web/src/components/LegalPrivacy.astro");
+const privacy = PRIVACY;
 
 const PARAGRAPH =
   "Bei Einträgen mit Ortsangabe zeigen wir Links, die die Stelle bei OpenStreetMap, bei Google Maps, bei Apple Karten oder in der Karten-App Ihres Geräts öffnen. Welcher dieser Links erscheint, leitet unser Server allein aus der Browserkennung (User-Agent) Ihrer Anfrage ab (Android, iPhone/iPad oder anderes Gerät); diese Einordnung wird nicht protokolliert und keiner Person zugeordnet. Vor einem Klick besteht keine Verbindung zu diesen Anbietern. Erst wenn Sie einen solchen Link anklicken, ruft Ihr Gerät den jeweiligen Anbieter auf und übermittelt ihm dabei die Koordinaten oder die Adresse des Eintrags sowie, wie bei jedem Seitenaufruf, Ihre IP-Adresse und Browserkennung; die Adresse unserer Seite wird dabei nicht mitgesendet. Für die weitere Verarbeitung ist der jeweilige Anbieter verantwortlich; es gilt dessen Datenschutzerklärung. Rechtsgrundlage für die Auswahl des Links ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist, Ihnen den Ort in der passenden Karten-App anzubieten.";

@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Besucherzählung ohne Cookies"
+  },
+  {
+    "p": "Damit wir wissen, wie viele Menschen diese Seite nutzen, werten wir das unter Punkt 3 beschriebene Zugriffsprotokoll auf unserem eigenen Server statistisch aus. Auf Ihrem Gerät wird dafür nichts gespeichert und nichts ausgelesen: kein Cookie, kein lokaler Speicher, kein Zählpixel, kein Skript. Verwendet werden nur die Angaben, die Ihr Browser beim Aufruf einer Seite ohnehin sendet."
+  },
+  {
+    "p": "<strong>So zählen wir:</strong> Damit ein Besucher an einem Tag nur einmal gezählt wird, bildet ein Programm aus der IP-Adresse (bei IPv6 nur aus deren ersten 64 Bit) und der Browserkennung einen kryptografischen Prüfwert (HMAC-SHA-256). Der Schlüssel dafür wird für jeden Kalendertag neu und zufällig erzeugt, nur im Arbeitsspeicher gehalten und nach der Auswertung des Tages verworfen; er wird nie gespeichert. Auch die Prüfwerte werden nicht gespeichert. Ohne den Schlüssel lässt sich aus einem Prüfwert weder die IP-Adresse zurückgewinnen noch ein Besuch an einem anderen Tag demselben Besucher zuordnen. Wer an zwei Tagen kommt, wird an beiden Tagen gezählt. Aufrufe mit demselben Prüfwert, zwischen denen höchstens 30 Minuten liegen, zählen wir als einen Besuch; ein Besuch endet spätestens mit dem Kalendertag."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Was gespeichert wird:</strong> ausschließlich Summen. Je Tag: die Zahl der Besucher und der Besuche; wie viele Besuche 1, 2, 3, 4–5, 6–10 oder mehr als 10 Seiten umfassten; die Zahl der Seitenaufrufe je Seite und Sprache (auf den Autobahnseiten je Autobahn); die Zahl der Besuche je Einstiegsseite, je verweisender Domain (etwa „google.com“, ohne Pfad und ohne Suchbegriffe; eine Domain, von der an einem Tag weniger als drei Besuche kamen, nur als „sonstige“) und je Suchmaschine; die Zahl der Seitenaufrufe je Geräteklasse (Desktop, Mobilgerät, Tablet oder „sonstige“, wenn keine dieser drei erkennbar ist). Je Stunde nur die Gesamtzahl der Besuche und der Seitenaufrufe. Keine dieser Summen wird nach einer anderen aufgeschlüsselt. Die Geräteklasse wird aus der Browserkennung abgeleitet; die Kennung selbst wird nicht gespeichert. Eine IP-Adresse, eine Zeile je Besucher oder je Besuch oder ein Nutzungsprofil gibt es in dieser Statistik nicht."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Automatische Abrufe:</strong> Aufrufe durch Suchmaschinen und andere automatische Programme werden herausgefiltert – Programme, die sich in ihrer Browserkennung als solche zu erkennen geben, und Abrufe, die an diesem Tag keine der zur Darstellung der Seite nötigen Dateien laden oder nach Häufigkeit und Muster einem automatischen Abruf entsprechen. Diese Einordnung geschieht nur während der Auswertung im Arbeitsspeicher; gespeichert wird nur die Zahl der so herausgefilterten Aufrufe je Tag. Dafür wird weder eine Adressliste geführt noch eine Adresse nachgeschlagen."
+  },
+  {
+    "p": "<strong>Zweck und Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist es zu wissen, wie viele Menschen dieses kostenlose Angebot erreicht und welche Seiten und Sprachen gebraucht werden, um es zu betreiben und zu verbessern. Eine Zählung nur mit Einwilligung würde die Nutzung nicht annähernd abbilden. Die Auswertung ist eine Weiterverarbeitung der unter Punkt 3 erhobenen Daten zu einem damit vereinbaren Zweck (Art. 6 Abs. 4 DSGVO). Eine Einwilligung nach § 25 TDDDG ist nicht erforderlich, weil weder Informationen auf Ihrem Gerät gespeichert noch von dort ausgelesen werden."
+  },
+  {
+    "p": "<strong>Speicherdauer:</strong> Die zugrunde liegenden Protokolle werden nach sieben Tagen gelöscht, wie unter Punkt 3 beschrieben. Die Tages- und Stundensummen lassen keinen Rückschluss auf einzelne Personen zu und werden unbefristet aufbewahrt."
+  },
+  {
+    "p": "<strong>Empfänger:</strong> keine. Die Auswertung läuft ausschließlich auf unserem Server in Deutschland, den unser Hoster (Punkt 2) in unserem Auftrag betreibt. Weder die Protokolle noch die Tagessummen werden an Dritte übermittelt; auch Google Analytics erhält aus dieser Zählung nichts."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Ihr Widerspruchsrecht (Art. 21 DSGVO)"
+      },
+      {
+        "p": "Sie können der Besucherzählung jederzeit widersprechen. Am einfachsten geht das automatisiert (Art. 21 Abs. 5 DSGVO): Sendet Ihr Browser das Signal „Global Privacy Control“ (Sec-GPC: 1) oder „Do Not Track“ (DNT: 1), werden Ihre Aufrufe nicht gezählt; sie gehen weder in die Besucherzahl noch in eine andere Tagessumme ein. Sie können auch formlos per E-Mail an die oben genannte Adresse widersprechen. Weil wir Ihre Aufrufe in der Statistik nicht wiedererkennen können (Art. 11 DSGVO), lässt sich ein Widerspruch technisch nur über eines dieser Signale umsetzen; darauf weisen wir Sie in unserer Antwort hin. Die Protokollierung nach Punkt 3 zum Schutz des Betriebs bleibt davon unberührt; diese Protokolle werden nach sieben Tagen gelöscht, wie dort beschrieben."
+      }
+    ]
+  }
+]

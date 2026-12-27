@@ -17,6 +17,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { noticeOf } from "./privacy-notice.js";
 import { ADDRESS_PENDING_NOTE, MissingIdentity, identityOrError, looksLikePlaceholder, readIdentity } from "../src/lib/identity.js";
 
 const ROOT = new URL("../../../", import.meta.url).pathname;
@@ -65,11 +66,17 @@ describe("readIdentity never hands a placeholder to a page (F-9)", () => {
 });
 
 describe("the legal components print the note, never the placeholder (F-9)", () => {
-  for (const f of ["LegalImpressum.astro", "LegalPrivacy.astro"]) {
-    it(`${f} branches on addressPending and prints ADDRESS_PENDING_NOTE`, () => {
-      const src = readFileSync(join(ROOT, "packages/web/src/components", f), "utf8");
-      expect(src).toMatch(/id\.addressPending \?/);
-      expect(src).toContain("{ADDRESS_PENDING_NOTE}");
-    });
-  }
+  it("LegalImpressum.astro branches on addressPending and prints ADDRESS_PENDING_NOTE", () => {
+    const src = readFileSync(join(ROOT, "packages/web/src/components/LegalImpressum.astro"), "utf8");
+    expect(src).toMatch(/id\.addressPending \?/);
+    expect(src).toContain("{ADDRESS_PENDING_NOTE}");
+  });
+  it("the privacy notice says the note while the address is pending, and the address once it is known", () => {
+    const address = { street: "Musterweg 7", city: "54321 Beispielstadt" };
+    const [pending, known] = [noticeOf({ id: { ...address, addressPending: true } }), noticeOf({ id: address })];
+    expect(pending).toContain(ADDRESS_PENDING_NOTE);
+    expect(pending).not.toContain(address.street);
+    expect(known).toContain(address.street);
+    expect(known).not.toContain(ADDRESS_PENDING_NOTE);
+  });
 });

@@ -1,0 +1,41 @@
+{
+  "title": "Felhasználási feltételek",
+  "asOf": "Hatályos: {y}-{m}-{d} · {v}. verzió",
+  "binding": "Ez fordítás; a {link} az irányadó.",
+  "bindingLink": "német szöveg",
+  "s1h": "1. Hatály.",
+  "s1": "E feltételek azokra az adatokra vonatkoznak, amelyeket a ViaFrei ({name}, lásd {imprint}) a viafrei.de oldalon és az mcp.viafrei.de MCP-végponton keresztül tesz elérhetővé, amennyiben egy forrás megköveteli, hogy a feltételeit továbbadjuk Önnek. Ön akkor fogadja el őket, amikor az érintett adatokat az erre szolgáló gombra kattintva lekéri, vagy az elfogadást a mesterségesintelligencia-asszisztensében megerősíti. Jelenleg ez csak a 2. szakaszt érinti.",
+  "s2h": "2. Kamionparkolók foglaltsága (a Toll Collect GmbH Stellplatz-Informationsdienst szolgáltatása).",
+  "s2a": "Azokat az adatokat, amelyek forrássora a Toll Collect GmbH Stellplatz-Informationsdienst (SID) szolgáltatását nevezi meg, ingyenesen, kereskedelmi célra is felhasználhatja, többszörözheti, továbbadhatja, módosíthatja és más adatokkal összekapcsolhatja.",
+  "s2link": "Ezen felül a {link} érvényesek.",
+  "tc": "Toll Collect GmbH Stellplatz-Informationsdienst szolgáltatásra vonatkozó felhasználási feltételei (1.0 verzió, 2026. április 10.)",
+  "s2b": "Ezek 6. és 7. pontja leírja, hogyan állapítják meg a foglaltságot, és hol ér véget a pontossága. Ön vállalja:",
+  "items": [
+    {
+      "label": "Cél:",
+      "text": "az adatokat kizárólag segédeszközként használja a foglalt parkolóhelyek felismerésére. Nem jelzik előre megbízhatóan vagy pontosan, hogy egy hely szabad-e. Törvényes kötelezettségei érintetlenek maradnak, különösen a vezetésre való alkalmasság, valamint a vezetési és pihenőidők."
+    },
+    {
+      "label": "Azonosítás tilalma:",
+      "text": "az adatokat nem dolgozza fel egyes járművek vagy személyek azonosítására. Ez más adatokkal összefüggésben és mesterséges intelligencia alkalmazásakor is érvényes."
+    },
+    {
+      "label": "Forrás:",
+      "text": "minden felhasználáskor megadja a forrást: „{source}”."
+    },
+    {
+      "label": "Továbbadás:",
+      "text": "ha az adatokat bármilyen formában harmadik félnek továbbadja, kifejezetten felhívja figyelmüket a feltételekre és az e) pont szerinti lehetséges pontatlanságra. A harmadik feleket szerződésben kötelezi e szakasz feltételeinek betartására. A továbbadás nem keletkeztethet felelősséget a Toll Collect GmbH számára a harmadik felekkel szemben."
+    },
+    {
+      "label": "Figyelmeztetés:",
+      "text": "az adatok pontatlanok, hiányosak vagy elavultak lehetnek, és nem tartanak igényt a teljességre vagy a mindenkori helyességre. A Toll Collect GmbH nem az Ön szerződő fele, és Önnel szemben semmilyen szavatosságot nem vállal."
+    },
+    {
+      "label": "Megszűnés:",
+      "text": "ha a Toll Collect GmbH korlátozza vagy megtiltja a felhasználást, az Ön joga ugyanilyen mértékben megszűnik. Felszólításunkra a tárolt adatokat haladéktalanul törli, és a törlést szöveges formában megerősíti nekünk."
+    }
+  ],
+  "s3h": "3. Irányadó jog.",
+  "s3": "A német jog az irányadó. Azon állam kógens fogyasztóvédelmi rendelkezései, amelyben Ön szokásos tartózkodási hellyel rendelkezik, érintetlenek maradnak."
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Terms of use",
+  "asOf": "As of: {y}-{m}-{d} · Version {v}",
+  "binding": "This is a convenience translation; the {link} is binding.",
+  "bindingLink": "German text",
+  "s1h": "1. Scope.",
+  "s1": "These terms apply to data that ViaFrei ({name}, see {imprint}) provides on viafrei.de and through the MCP endpoint mcp.viafrei.de, where a source requires us to pass its conditions on to you. You accept them when you request that data by clicking the button provided for it, or when you confirm acceptance in your AI assistant. Today this concerns section 2 only.",
+  "s2h": "2. Truck-parking occupancy (Toll Collect GmbH's Stellplatz-Informationsdienst).",
+  "s2a": "Figures whose source line names Toll Collect GmbH's Stellplatz-Informationsdienst (SID) may be used free of charge, including commercially. You may copy them, pass them on, modify them and combine them with other data.",
+  "s2link": "In addition, the {link} apply.",
+  "tc": "Toll Collect GmbH terms of use for the Stellplatz-Informationsdienst, version 1.0 of 10 April 2026",
+  "s2b": "Their sections 6 and 7 describe how occupancy is derived and where its accuracy ends. You agree to the following:",
+  "items": [
+    {
+      "label": "Purpose:",
+      "text": "you use the figures only as an aid to recognising occupied parking space. They do not reliably or exactly predict whether a space is free. Your legal duties are unaffected, in particular fitness to drive and driving and rest times."
+    },
+    {
+      "label": "No identification:",
+      "text": "you do not process the figures to identify individual vehicles or persons. This includes processing combined with other data or using artificial intelligence."
+    },
+    {
+      "label": "Source:",
+      "text": "you name the source on every use: “{source}”."
+    },
+    {
+      "label": "Passing on:",
+      "text": "if you pass the figures to third parties in any form, you expressly tell them about these conditions and about the possible inaccuracy described in (e). You bind them by contract to comply with this section. Passing the figures on must not create any liability of Toll Collect GmbH towards those third parties."
+    },
+    {
+      "label": "Notice:",
+      "text": "the figures may be inaccurate, incomplete or out of date and do not claim to be complete or correct at all times. Toll Collect GmbH is not your contracting party and gives you no warranty."
+    },
+    {
+      "label": "End:",
+      "text": "if Toll Collect GmbH restricts or forbids the use, your right ends to the same extent. At our request you delete stored figures without delay and confirm the deletion to us in text form."
+    }
+  ],
+  "s3h": "3. Law.",
+  "s3": "German law applies. Mandatory consumer-protection rules of the country where you are habitually resident remain unaffected."
+}

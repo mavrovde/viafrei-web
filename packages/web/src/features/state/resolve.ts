@@ -9,7 +9,7 @@ import type { ApiCache } from "../../api/cache.js";
 import type { Lang } from "../../site/pages.js";
 import { stateAddress, statePath } from "../../site/states.js";
 import { renderStateIndex } from "./index-page.js";
-import { LANDS, stateCodeOf } from "./land.js";
+import { LANDS, stateCodeOf } from "../../shared/lands.js";
 import { renderStatePage } from "./page.js";
 import { readStateParts, readStateRoads, readStateRow } from "./read.js";
 

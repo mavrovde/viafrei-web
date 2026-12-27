@@ -16,6 +16,7 @@
  * The words are `BLOCKS_COPY[lang].heads` (de and en as the specification writes them, the other 20 languages the same
  * content in bracket, dash and colon forms that need no case ending on a name).
  */
+import { showsOriginal } from "../i18n/original.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { typedJunction } from "./junction-name.js";
@@ -269,7 +270,7 @@ const GERMAN_NOUN: Readonly<Record<EnergyHeadKind, string>> = {
 
 /** Whether `name` already carries the kind's noun for a reader of `lang`: the page language's own noun, and on a German page also the data's German nouns. */
 export function carriesStationNoun(lang: Lang, kind: EnergyHeadKind, name: string): boolean {
-  if (lang === "de" && DATA_NOUNS[kind].test(name)) return true;
+  if (showsOriginal(lang) && DATA_NOUNS[kind].test(name)) return true;
   const w = BLOCKS_COPY[lang].heads[kind];
   const nouns = [w.named.replace("{name}", ""), w.noun].map((x) => x.trim().toLocaleLowerCase(lang));
   const text = name.toLocaleLowerCase(lang);
@@ -291,7 +292,7 @@ function ownNameOf(own: string | null, who: string | null, street: string | null
 function nameFor(lang: Lang, kind: EnergyHeadKind, name: string | null): string | null {
   if (!held(name)) return null;
   const whole = name.replace(/\s+/gu, " ").trim();
-  if (lang === "de") return whole;
+  if (showsOriginal(lang)) return whole;
   const noun = GERMAN_NOUN[kind];
   const bare = whole.replace(new RegExp(`[\\s-]*\\b(?:${noun})$`, "iu"), "").replace(new RegExp(`^(?:${noun})\\b[\\s-]*`, "iu"), "").trim();
   return bare === "" ? null : bare;

@@ -30,7 +30,7 @@ import type { NationalKeeper } from "../home/national-keeper.js";
 import { CLARITY_STOP_CLASS } from "../analytics/clarity.js";
 import { HOME_COPY, tt, type TileKey } from "../home/copy.js";
 import { metaOf, type NowMeta } from "../home/germany-now.js";
-import { berlinClock, berlinMoment, duration } from "../home/tiles/words.js";
+import { berlinClock, berlinMoment, duration, intl } from "../shared/moments.js";
 import { TAGS, berlinDayOf } from "../lib/dates.js";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -212,7 +212,6 @@ export function fuelBoardOf(envelope: unknown): FuelBoard | null {
 // ---------------------------------------------------------------------------
 
 const s = (x: string): string => esc(x);
-const intl = (lang: Lang, n: number): string => numberFormat(TAGS[lang], { maximumFractionDigits: 0 }).format(n);
 
 /** "2,139": the published digits kept, only the decimal mark the page's language writes (no rounding, no Number). */
 export function priceText(lang: Lang, price: string): string {
@@ -227,7 +226,10 @@ const unitOf = (lang: Lang, unit: string): string => {
 };
 
 /** A Land as the page's language names it: the answer's German or English name, else the site's own. */
-const landName = (lang: Lang, l: BoardLand): string => (lang === "de" ? l.name : lang === "en" ? l.nameEn : (landNameOf(lang, l.ags) ?? l.nameEn));
+function landName(lang: Lang, l: BoardLand): string {
+  const answered: Partial<Record<Lang, string>> = { de: l.name, en: l.nameEn };
+  return answered[lang] ?? landNameOf(lang, l.ags) ?? l.nameEn;
+}
 
 /** "Hauptstr. 12, 80331 Musterstadt": the parts the station's master data has. */
 function addressText(a: { readonly street: string | null; readonly houseNo: string | null; readonly postcode: string | null; readonly city: string | null }): string {

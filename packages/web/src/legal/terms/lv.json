@@ -1,0 +1,41 @@
+{
+  "title": "Lietošanas noteikumi",
+  "asOf": "Spēkā no: {y}-{m}-{d} · {v}. versija",
+  "binding": "Šis ir tulkojums; saistošs ir {link}.",
+  "bindingLink": "teksts vācu valodā",
+  "s1h": "1. Piemērošana.",
+  "s1": "Šie noteikumi attiecas uz datiem, ko ViaFrei ({name}, skatīt {imprint}) nodrošina vietnē viafrei.de un caur MCP galapunktu mcp.viafrei.de, ciktāl avots pieprasa, lai mēs tā noteikumus nodotu jums. Jūs tiem piekrītat, kad attiecīgos datus iegūstat, noklikšķinot uz šim nolūkam paredzētās pogas, vai apstiprināt piekrišanu savā mākslīgā intelekta asistentā. Pašlaik tas attiecas tikai uz 2. sadaļu.",
+  "s2h": "2. Kravas automašīnu stāvvietu noslodze (Toll Collect GmbH Stellplatz-Informationsdienst).",
+  "s2a": "Datus, kuru avota rindā minēts Toll Collect GmbH pakalpojums Stellplatz-Informationsdienst (SID), jūs drīkstat bez maksas, arī komerciāli, izmantot, pavairot, nodot tālāk, mainīt un saistīt ar citiem datiem.",
+  "s2link": "Papildus ir spēkā {link}.",
+  "tc": "Toll Collect GmbH lietošanas noteikumi pakalpojumam Stellplatz-Informationsdienst, 1.0 versija, 2026. gada 10. aprīlis",
+  "s2b": "To 6. un 7. punktā aprakstīts, kā tiek noteikta noslodze un kur beidzas tās precizitāte. Jūs apņematies:",
+  "items": [
+    {
+      "label": "Mērķis:",
+      "text": "datus izmantojat tikai kā palīglīdzekli aizņemtas stāvvietas atpazīšanai. Tie uzticami vai precīzi neparedz, vai vieta ir brīva. Jūsu likumiskie pienākumi paliek nemainīgi, jo īpaši spēja vadīt transportlīdzekli un transportlīdzekļa vadīšanas un atpūtas laiks."
+    },
+    {
+      "label": "Bez identifikācijas:",
+      "text": "jūs neapstrādājat datus, lai identificētu atsevišķus transportlīdzekļus vai personas. Tas attiecas arī uz saistīšanu ar citiem datiem un mākslīgā intelekta izmantošanu."
+    },
+    {
+      "label": "Avots:",
+      "text": "katrā izmantošanas reizē norādāt avotu: “{source}”."
+    },
+    {
+      "label": "Nodošana:",
+      "text": "ja jebkādā veidā nododat datus trešajām personām, jūs tās skaidri informējat par noteikumiem un iespējamo neprecizitāti saskaņā ar e) apakšpunktu. Jūs līgumiski uzliekat trešajām personām pienākumu ievērot šīs sadaļas noteikumus. Nodošana nedrīkst radīt Toll Collect GmbH atbildību pret trešajām personām."
+    },
+    {
+      "label": "Norāde:",
+      "text": "dati var būt neprecīzi, nepilnīgi vai novecojuši, un tie nepretendē uz pilnīgumu vai pareizību jebkurā brīdī. Toll Collect GmbH nav jūsu līgumslēdzēja puse un neuzņemas pret jums nekādu garantiju."
+    },
+    {
+      "label": "Beigas:",
+      "text": "ja Toll Collect GmbH ierobežo vai aizliedz izmantošanu, jūsu tiesības beidzas tādā pašā apmērā. Pēc mūsu pieprasījuma jūs nekavējoties dzēšat saglabātos datus un apstiprināt mums dzēšanu teksta formā."
+    }
+  ],
+  "s3h": "3. Piemērojamās tiesības.",
+  "s3": "Piemēro Vācijas tiesības. Tās valsts obligātās patērētāju aizsardzības normas, kurā ir jūsu pastāvīgā dzīvesvieta, paliek neskartas."
+}

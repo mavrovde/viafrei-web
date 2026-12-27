@@ -1,0 +1,13 @@
+[
+  {
+    "h2": "2. Hosting"
+  },
+  {
+    "id": "hetzner",
+    "p": "Diese Seite wird auf einem Server der Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, betrieben. Der Server steht in Deutschland (Rechenzentrum Falkenstein/Vogtland). Beim Betrieb des Servers verarbeitet der Anbieter die unter Punkt 3 genannten Daten in unserem Auftrag (Art. 28 DSGVO)."
+  },
+  {
+    "id": "contabo",
+    "p": "Bis zum Umzug auf diesen Server wurde die Seite auf einem virtuellen Server der Contabo GmbH betrieben, der in Deutschland steht (Rechenzentrum Nürnberg). Die dort aus dieser Zeit noch gespeicherten, unter Punkt 3 genannten Daten verarbeitet die Contabo GmbH weiterhin in unserem Auftrag."
+  }
+]

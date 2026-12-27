@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. Google Analytics — nur mit Ihrer Einwilligung"
+  },
+  {
+    "p": "Auf den Inhaltsseiten dieses Angebots (Start, Verbinden, Entwickler, Unternehmen, die Übersicht der Autobahnen und die Seite jeder Autobahn) können wir die Nutzung mit Google Analytics 4 messen. Der Dienst wird erst geladen, nachdem Sie im Hinweisfenster auf „Einverstanden“ geklickt haben. Bis dahin wird nichts von Google nachgeladen, es entsteht keine Verbindung zu Google und es wird kein Cookie von Google gesetzt (Google Consent Mode v2 im Basic-Modus). Lehnen Sie ab, bleibt es dabei — auch bei jedem späteren Aufruf, bis wir Sie frühestens nach sechs Monaten noch einmal fragen. Das Impressum, diese Erklärung, die Fehlerseite, die Ortsseiten, die Kraftstoffseite, die Übersicht der Bahnhöfe und die Seite jedes Bahnhofs enthalten keine Analyse."
+  },
+  {
+    "p": "<strong>Anbieter:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland („Google“). Google verarbeitet die Daten für uns als Auftragsverarbeiter; Grundlage sind die Auftragsverarbeitungsbedingungen (Art. 28 DSGVO), die Bestandteil der Nutzungsbedingungen von Google Analytics sind."
+  },
+  {
+    "p": "<strong>Verarbeitete Daten:</strong>"
+  },
+  {
+    "ul": [
+      "die IP-Adresse Ihres Geräts (nach Angaben von Google gekürzt und nicht gespeichert),",
+      "die aufgerufene Seite, Zeitpunkt und Dauer des Aufrufs,",
+      "auf den Autobahnseiten die Autobahn als Teil der Seitenadresse — beim Laden der Seite ohne gewählten Abschnitt, Richtung, Filter oder Umkreis und nie Ihr Ort oder der Weg, auf dem die Seite ihn bestimmt hat,",
+      "auf der Startseite die Seitenadresse ohne die gewählten Themen der Themenauswahl — weder beim Laden der Seite noch wenn Sie die Auswahl danach ändern, und auf den Ortsseiten, wo dieselbe Auswahl steht, wird nicht gemessen (siehe „Themenauswahl“),",
+      "die zuvor besuchte Seite (Referrer), sofern der Browser sie sendet,",
+      "Gerät, Betriebssystem, Browser, Bildschirmgröße und Spracheinstellung,",
+      "ein ungefährer Standort (Land und Region), aus der IP-Adresse abgeleitet,",
+      "auf der Startseite, auf welchem Weg die Seite Ihren Ort bestimmt hat (Browser, IP-Adresse, eigene Auswahl, gespeicherte Auswahl oder keiner) — nie der Ort selbst,",
+      "wenn Sie bei einer Karte weitere Einträge laden oder sie aktualisieren: welche Art von Karte, der wievielte Schritt, von Hand oder automatisch (Stichprobe) und ob sich der Inhalt geändert hat — nie, was die Karte zeigt, und nie Ihr Ort,",
+      "auf der Seite für Unternehmen, welchen der Knöpfe Sie anklicken (Pilotprojekt, Kontakt oder Live-Antwort) — nie die E-Mail-Adresse, und ob Sie danach eine Nachricht schreiben, erfährt die Seite nicht,",
+      "auf der Seite für Entwickler, dass Sie eine Konfiguration oder einen curl-Befehl kopiert haben und aus welchem Reiter — nie, was kopiert wurde,",
+      "eine pseudonyme Kennung, die Google nach Ihrer Einwilligung in den Cookies <code>_ga</code> und <code>_ga_&lt;Container-ID&gt;</code> auf Ihrem Gerät speichert."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Automatisch erfasste Ereignisse:</strong> Für unsere Property ist die „erweiterte Messung“ von Google Analytics eingeschaltet. Nach Ihrer Einwilligung erfasst Google Analytics deshalb neben den Seitenaufrufen, die die Seite selbst meldet, von sich aus die folgenden Ereignisse."
+  },
+  {
+    "ul": [
+      "<strong>Scrollen:</strong> dass Sie das Ende einer Seite (90 Prozent ihrer Höhe) erreicht haben, mit der bis dahin aktiven Zeit auf der Seite.",
+      "<strong>Suche:</strong> auf der Übersicht der Autobahnen den Begriff, den Sie in deren Suchfeld eingegeben haben; er steht nach dem Suchen als <code>q</code> in der Adresse, etwa <code>?q=7</code>. Keine andere gemessene Seite trägt einen der Adressparameter, an denen Google eine Suche erkennt (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>). Was Sie in das Suchfeld oben auf jeder Seite oder in das der Ortsleiste tippen, steht erst nach dem Absenden in einer Adresse, der der Ergebnisseite der Suche, und diese Seite misst Google Analytics nicht (siehe „Suche“); ein in der Ortsleiste gewählter Ort steht nie in einem Suchparameter und erreicht Google nicht.",
+      "<strong>Formulare:</strong> dass Sie beginnen, ein Formular zu benutzen, und dass Sie es absenden, mit dessen Kennung, Namen und Zieladresse und beim Absenden der Beschriftung der Schaltfläche — nie, was Sie darin eingetragen oder gewählt haben (zum Suchbegriff siehe „Suche“). Formulare gibt es auf den gemessenen Seiten nur sechs: die Suche oben auf jeder Seite und die Suche der Ortsleiste, deren Zieladresse die nicht gemessene Ergebnisseite der Suche ist, die Themenauswahl über den Karten der Startseite, deren gewählte Themen als <code>topics</code> in der Adresse stehen, die Suche der Autobahnübersicht, die Suche auf einer Autobahnseite, deren Begriff als <code>find</code> in der Adresse steht und damit nicht als Suche erkannt wird, und die Auswahl von Abschnitt, Richtung und Ebenen auf einer Autobahnseite.",
+      "<strong>Dateien:</strong> klicken Sie einen Link auf eine Datei, etwa eine ZIP-Datei, auf die die Quellenangabe eines Datenanbieters verweist, deren Adresse, Name und Endung und die Beschriftung des Links.",
+      "<strong>Videos:</strong> Unsere Seiten binden keine Videos ein; hierzu entsteht daher kein Ereignis."
+    ]
+  },
+  {
+    "p": "<strong>Zweck:</strong> Reichweitenmessung — wie viele Menschen die Seite aufrufen und welche Inhalte gefunden werden. Wir führen diese Daten mit keiner anderen Datenquelle zusammen, nutzen sie nicht für Werbung und ziehen keine Schlüsse auf einzelne Personen."
+  },
+  {
+    "p": "<strong>Rechtsgrundlage:</strong> Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO; für das Speichern und Auslesen von Informationen auf Ihrem Gerät § 25 Abs. 1 TDDDG."
+  },
+  {
+    "p": "<strong>Übermittlung in die USA:</strong> Google Ireland kann Daten an Google LLC in den USA übermitteln. Grundlage ist der Angemessenheitsbeschluss der Europäischen Kommission zum EU-U.S. Data Privacy Framework vom 10. Juli 2023; Google LLC ist unter diesem Rahmen zertifiziert. Ergänzend gelten die Standarddatenschutzklauseln der Kommission (Art. 46 Abs. 2 lit. c DSGVO), falls der Beschluss wegfallen sollte. Es lässt sich nicht ausschließen, dass US-Behörden auf diese Daten zugreifen."
+  },
+  {
+    "p": "<strong>Speicherdauer:</strong> Wie lange Google die Ereignis- und Nutzerdaten aufbewahrt, ist in den Einstellungen der Property festgelegt; Google Analytics 4 lässt dafür höchstens 14 Monate zu. Die genannten Cookies laufen spätestens nach zwei Jahren ab. Die aktuell eingestellte Aufbewahrungsdauer teilen wir Ihnen auf Anfrage an die oben genannte E-Mail-Adresse mit."
+  },
+  {
+    "p": "<strong>Widerruf:</strong> Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen — so einfach, wie Sie sie erteilt haben (Art. 7 Abs. 3 DSGVO):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> Das löscht die auf diesem Gerät gespeicherte Entscheidung und die Cookies <code>_ga</code> und <code>_ga_&lt;Container-ID&gt;</code>, die Google nach Ihrer Einwilligung gesetzt hatte. Beim nächsten Aufruf einer Inhaltsseite werden Sie wieder gefragt, und bis dahin wird nichts geladen.",
+      "Unabhängig davon können Sie das Browser-Add-on von Google zur Deaktivierung von Google Analytics installieren: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "Oder Sie löschen die Websitedaten dieser Seite in den Einstellungen Ihres Browsers."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "Ihre Entscheidung selbst speichern wir nicht bei uns: sie steht im <code>localStorage</code> Ihres Browsers (Schlüssel <code>viafrei.consent.analytics</code>), verlässt Ihr Gerät nicht und ist kein Cookie. Gespeichert werden nur die Entscheidung und der Tag, an dem Sie sie getroffen haben. Eine Einwilligung gilt zwölf Monate, eine Ablehnung sechs Monate (180 Tage); danach fragen wir Sie beim nächsten Aufruf einer Inhaltsseite erneut, nie früher, und bis Sie antworten, wird nichts geladen. Über den Link „Datenschutz-Einstellungen“ unten auf jeder Seite sehen Sie Ihre aktuelle Entscheidung und können sie jederzeit in beide Richtungen ändern; auf Seiten ohne Analyse wird dabei auch nach einer Einwilligung nichts geladen. § 25 TDDDG gilt für jedes Speichern von Informationen in Ihrer Endeinrichtung, nicht nur für Cookies; dieser eine Eintrag ist jedoch unbedingt erforderlich, um Ihre Entscheidung — insbesondere eine Ablehnung — überhaupt beachten zu können, und daher nach § 25 Abs. 2 Nr. 2 TDDDG einwilligungsfrei."
+  },
+  {
+    "p": "Weitere Informationen bei Google: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

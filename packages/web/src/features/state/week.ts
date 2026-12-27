@@ -10,7 +10,7 @@ import type { Lang } from "../../site/pages.js";
 import { entryHtml } from "../situation/entry.js";
 import type { Situation } from "../situation/situation.js";
 import { familiesOfSituation, sourcesOfSituation } from "../situation/sources.js";
-import { landName } from "./land.js";
+import { landName } from "../../shared/lands.js";
 import { failedP, foot, link, methodP, noneP, subhead } from "./parts.js";
 import { SHORT_TERM_PLANS, STATE_LIMITS } from "./rules.js";
 import { byRoad } from "./situations.js";

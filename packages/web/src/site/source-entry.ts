@@ -14,6 +14,7 @@
  * fact that is one text has no element of its own, and the credit's `<li lang="de">` already says what is German.
  */
 import { esc, textOf } from "@viafrei/design";
+import { ORIGINAL_LANG, showsOriginal } from "../i18n/original.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import { ADAPTER_LICENCE } from "./adapter-licence.js";
@@ -43,7 +44,7 @@ function conditionLines(lang: Lang, all: readonly SourceCondition[], printed: Re
       if (said !== undefined) return [linked(x, `<span lang="${lang}">${esc(said)}</span>`)];
       return x.url === null || x.kind === "share_alike" ? [] : [`<span lang="${lang}">${outside(x.url, c.termsLink)}</span>`];
     }
-    if (printed.has(x.text) || (x.lang !== null && x.lang !== "de" && x.lang !== beside) || (lang === "de" && x.lang === "en" && all.some((y) => y.lang === "de" && y.kind === x.kind))) return [];
+    if (printed.has(x.text) || (x.lang !== null && x.lang !== ORIGINAL_LANG && x.lang !== beside) || (showsOriginal(lang) && x.lang === "en" && all.some((y) => y.lang === ORIGINAL_LANG && y.kind === x.kind))) return [];
     return [linked(x, `<span${x.lang === null ? "" : ` lang="${esc(x.lang)}"`}>${esc(x.text)}</span>`)];
   });
   return [...new Set(out)];
@@ -54,7 +55,7 @@ export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
   const f = s.facts;
   if (f === null) return "";
   const c = LEGAL_COPY[lang];
-  const own = lang === "de" ? "" : ` lang="${lang}"`;
+  const own = showsOriginal(lang) ? "" : ` lang="${lang}"`;
   const said = (html: string): string => (own === "" ? html : `<span${own}>${html}</span>`);
   const row = (label: string, body: string, attrs = ""): string => `<dt${own}>${esc(label)}</dt><dd${attrs}>${body}</dd>`;
   const named = (label: string, v: string | null): string => (v === null ? "" : row(label, esc(v), ' translate="no"'));
@@ -80,7 +81,7 @@ export function sourceEntryHtml(lang: Lang, s: ListedSource): string {
   }
   const conditions = conditionLines(lang, f.conditions.filter((x) => !alike.includes(x)), new Set([s.credit.condition, ...f.notes.de, ...f.notes.en]));
   // the notes word for word: the German ones on every page, the API's English ones beside them on a page that is not German
-  const notes = [...f.notes.de.map((n) => ({ lang: "de", n })), ...(lang === "de" ? [] : f.notes.en.filter((n) => !f.notes.de.includes(n)).map((n) => ({ lang: "en", n })))];
+  const notes = [...f.notes.de.map((n) => ({ lang: ORIGINAL_LANG, n })), ...(showsOriginal(lang) ? [] : f.notes.en.filter((n) => !f.notes.de.includes(n)).map((n) => ({ lang: "en", n })))];
   const day = f.checked === null ? null : dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", day: "numeric", month: "long", year: "numeric" }).format(f.checked);
   const sameLink = f.termsUrl === null || f.termsUrl === s.credit.url || (f.licence.kind === "text" && f.termsUrl === f.licence.url);
   const rows = [

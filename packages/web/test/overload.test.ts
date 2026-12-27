@@ -22,6 +22,7 @@ import { withAgentClass } from "../src/lib/agent-class.js";
 import { NGINX_RANGE_CHECKED, requestAgentClass, VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
 import { formatLogLine, setLogSink } from "../src/lib/log.js";
 import { boundKey, maskLogText } from "../src/lib/log-mask.js";
+import { PRIVACY } from "./privacy-notice.js";
 
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (rel: string): string => readFileSync(join(REPO, rel), "utf8");
@@ -492,7 +493,7 @@ describe("one purpose, no record (P1, P5)", () => {
   it("no module outside src/overload reads the pass cookie's name", () => {
     // the site is the one runtime left: the retired digest and ingest packages are not in this repository
     const runtime = walk(join(REPO, "packages/web/src"));
-    const allowed = new Set([join(REPO, "packages/web/src/overload/pass.ts"), join(REPO, "packages/web/src/components/LegalPrivacy.astro")]);
+    const allowed = new Set([join(REPO, "packages/web/src/overload/pass.ts"), join(REPO, "packages/web/src/legal/privacy/overload.json")]);
     expect(readers(runtime).filter((f) => !allowed.has(f)).map((f) => f.slice(REPO.length))).toEqual([]);
   });
   // cross-repo(ops): the edge's configuration is the private ops repository's
@@ -556,9 +557,9 @@ describe("the copy and the Datenschutz text (P6, P12)", () => {
   });
 
   const flat = (s: string): string => s.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
-  const privacy = flat(read("packages/web/src/components/LegalPrivacy.astro"));
+  const privacy = flat(PRIVACY);
   it("the paragraph names the code's cookie and its 12 h, and that the crawler check is the edge's (#55)", () => {
-    expect(all(read("packages/web/src/components/LegalPrivacy.astro"), "h3#ueberlastschutz").map(textOf)).toEqual(["Schutz vor Überlastung"]);
+    expect(all(PRIVACY, "h3#ueberlastschutz").map(textOf)).toEqual(["Schutz vor Überlastung"]);
     expect(privacy).toContain(`setzt unser Server ein Cookie (${PASS_COOKIE}),`);
     const hours: Record<number, string> = { 12: "zwölf", 1: "eine", 24: "24" };
     expect(privacy).toContain(`höchstens ${hours[PASS_MAX_AGE_S / 3600]!} Stunden nach seiner Ausstellung anerkannt`);
@@ -573,7 +574,7 @@ describe("the copy and the Datenschutz text (P6, P12)", () => {
     expect(privacy).not.toContain("TTDSG");
     expect(privacy).toContain("Diese Seite setzt selbst kein Cookie außer den beiden unter „Sprachauswahl“ und „Schutz vor Überlastung“ beschriebenen");
     // in section 3, after the storage paragraph
-    const src = read("packages/web/src/components/LegalPrivacy.astro");
+    const src = PRIVACY;
     expect(src.indexOf('id="ueberlastschutz"')).toBeGreaterThan(src.indexOf('id="speicherdauer-website"'));
     expect(src.indexOf('id="ueberlastschutz"')).toBeLessThan(src.indexOf('<h2 id="besucherzaehlung">4.'));
     expect(src.indexOf('id="ueberlastschutz"')).toBeGreaterThan(src.indexOf("<h2>3. Server-Logfiles</h2>"));
@@ -593,7 +594,7 @@ describe("the copy and the Datenschutz text (P6, P12)", () => {
     // viafrei-web#224: a refusal writes its own line, and the text says so (it said no single request was logged)
     expect(privacy).toContain("Beantwortet die Prüfung einen Abruf mit der Zwischenseite, schreibt die Website-Anwendung dazu eine Zeile in ihr Containerprotokoll");
     expect(privacy).toContain("ebenfalls ohne IP-Adresse, Prüfwert und Browserkennung. Diese Zeilen können in die Tabelle der Fehlermeldungen (unten) eingehen und werden dort wie unter „Fehlermeldungen unserer Dienste“ beschrieben nach 30 Tagen gelöscht.");
-    expect(read("packages/web/src/components/LegalPrivacy.astro")).toContain(`„<a href="#fehlermeldungen">Fehlermeldungen unserer Dienste</a>“ beschrieben nach 30 Tagen gelöscht.`);
+    expect(PRIVACY).toContain(`„<a href="#fehlermeldungen">Fehlermeldungen unserer Dienste</a>“ beschrieben nach 30 Tagen gelöscht.`);
     expect(privacy).toContain("Ausgelieferte und ausgenommene Abrufe protokolliert die Prüfung nicht einzeln");
     expect(privacy).not.toContain("Andere Abrufe protokolliert");
     expect(privacy).not.toContain("Darüber hinaus protokolliert die Prüfung keinen einzelnen Abruf");

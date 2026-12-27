@@ -9,7 +9,7 @@ import { withEntryLink } from "../../site/source-entry.js";
 import { statePath } from "../../site/states.js";
 import { oneDecimal } from "../map/path.js";
 import { countsText, type KindCounts, landCountsOf, lampOf, roadsOf } from "./counts.js";
-import { landName, LANDS } from "./land.js";
+import { landName, LANDS } from "../../shared/lands.js";
 import { foot, link, methodP, roadFamilies } from "./parts.js";
 import { STATE_LIMITS } from "./rules.js";
 

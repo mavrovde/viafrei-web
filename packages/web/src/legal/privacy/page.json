@@ -1,0 +1,8 @@
+{
+  "title": "Datenschutzerklärung",
+  "withdraw": {
+    "label": "Einwilligung widerrufen",
+    "done": "Ihre gespeicherte Entscheidung ist gelöscht.",
+    "none": "Auf diesem Gerät war keine Entscheidung gespeichert."
+  }
+}

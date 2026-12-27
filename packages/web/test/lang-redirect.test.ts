@@ -20,6 +20,7 @@ import {
 } from "../src/i18n/lang-redirect.js";
 import { LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
 import { CSP_NO_SCRIPT, SECURITY_HEADERS, securedRedirect } from "../src/security/csp.js";
+import { PRIVACY } from "./privacy-notice.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p: string): string => readFileSync(join(ROOT, p), "utf8");
@@ -255,7 +256,7 @@ describe("wired once, in the middleware, before the page renders; the menu carri
 
 describe("the Datenschutz page names the cookie (German, so on every language's page)", () => {
   it("a 'Sprachauswahl' section names vf_lang, the click, the year, § 25 Abs. 2 Nr. 2 TDDDG; the no-tag § 5 no longer says 'keine Cookies'", () => {
-    const src = read("src/components/LegalPrivacy.astro").replace(/\s+/g, " ");
+    const src = PRIVACY.replace(/\s+/g, " ");
     // structure, not literal markup (#922 B2): the section's anchor, its heading word and the cookie's name
     expect(src).toMatch(/id="sprache"[^>]*>\s*Sprachauswahl/);
     expect(src).toMatch(/>\s*vf_lang\s*</);

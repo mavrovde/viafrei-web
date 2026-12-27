@@ -1,7 +1,7 @@
 /** The sixteen Länder by their official code (01 to 16, `STATES` in their order), by their slug and by name. */
 import { landNameOf } from "@viafrei/design";
-import type { Lang } from "../../site/pages.js";
-import { STATES, statePath } from "../../site/states.js";
+import type { Lang } from "../site/pages.js";
+import { STATES, statePath } from "../site/states.js";
 
 /** Every Land with its code. */
 export const LANDS: readonly { readonly code: string; readonly slug: string }[] = STATES.map((s, i) => ({ code: String(i + 1).padStart(2, "0"), slug: s.slug }));

@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "MCP-Endpunkt mcp.viafrei.de"
+  },
+  {
+    "p": "Für Anfragen an mcp.viafrei.de führt der vorgelagerte TLS-Proxy (Caddy) ein eigenes Zugriffsprotokoll. Je Anfrage wird eine Zeile (im JSON-Format) geschrieben. Sie enthält:"
+  },
+  {
+    "ul": [
+      "Datum und Uhrzeit der Anfrage,",
+      "die gekürzte IP-Adresse des anfragenden Geräts (bei IPv4 die ersten drei Blöcke, also /24; bei IPv6 die ersten 48 Bit, also /48), und zwar sowohl als Adresse der Verbindung (das ist die Adresse des Cloudflare-Servers, über den die Anfrage kam) als auch als ermittelte Client-Adresse,",
+      "den Quellport der Verbindung,",
+      "das Protokoll und die HTTP-Version,",
+      "die HTTP-Methode,",
+      "den angefragten Hostnamen,",
+      "den angefragten Pfad einschließlich seiner Abfrageparameter, mit Ausnahme des Sitzungsparameters <code>sessionId</code>,",
+      "die empfangene Datenmenge, die Größe der Antwort in Bytes, den HTTP-Statuscode und die Bearbeitungsdauer,",
+      "bei HTTPS die Parameter der verschlüsselten Verbindung zwischen Cloudflare und unserem Server (TLS-Protokollversion, Verschlüsselungsverfahren, angefragter Servername) — die verschlüsselte Verbindung Ihres Geräts endet bei Cloudflare, ihre Parameter erreichen uns nicht,",
+      "genau drei Kopfzeilen der Anfrage: die Kennung des anfragenden Programms (User-Agent), Accept und Content-Type."
+    ]
+  },
+  {
+    "p": "Alle übrigen Kopfzeilen der Anfrage und sämtliche Kopfzeilen der Antwort werden vollständig verworfen und nicht gespeichert — darunter Authorization, Cookie, Sitzungskennungen, der Referrer und Weiterleitungs-Kopfzeilen, die eine vollständige IP-Adresse enthalten könnten."
+  },
+  {
+    "p": "<strong>Speicherdauer:</strong> Das Protokoll wird täglich rotiert (und zusätzlich, sobald es 50 MB erreicht). Rotierte Dateien werden komprimiert und spätestens nach fünf Tagen gelöscht; ein Eintrag bleibt damit höchstens etwa sieben Tage erhalten. Es werden höchstens sieben rotierte Dateien vorgehalten. Rotation und Löschung finden statt, wenn die nächste Anfrage eintrifft; erhält der Endpunkt keine Anfragen, bleibt die alte Datei bis dahin bestehen."
+  },
+  {
+    "p": "Zusätzlich schreibt der MCP-Server selbst je Anfrage eine Protokollzeile. Sie enthält: den Zeitpunkt, den Zugangsweg (Streamable HTTP oder das ältere HTTP+SSE), die aufgerufene JSON-RPC-Methode, bei einem Werkzeugaufruf den Namen des Werkzeugs, den Statuscode, bei einer Antwort über HTTP+SSE die Angabe, ob sie eine Fehlermeldung war, bei einer Ablehnung wegen zu vieler Anfragen die Art des überschrittenen Limits, die Bearbeitungsdauer und die Zahl der Anfragen, die beim Eintreffen auf eine freie Datenbankverbindung warteten. Diese Anfragezeile enthält keine IP-Adresse, keine Sitzungskennung, keinen User-Agent und keine Werkzeugargumente."
+  },
+  {
+    "p": "Die Anfragezeilen landen im Containerprotokoll des MCP-Servers, zusammen mit dessen Betriebs- und Fehlermeldungen; diese können im Einzelfall eine abgefragte Haltestellennummer oder, wenn die Zustellung einer Beobachtungsmeldung fehlschlägt, eine Sitzungskennung enthalten. Das Containerprotokoll wird nicht nach Zeit, sondern nach Größe begrenzt: ein rotierender Puffer von höchstens fünf Dateien zu je 10 MB (zusammen also maximal rund 50 MB). Ist der Puffer voll, werden die ältesten Einträge automatisch überschrieben; wie viele Tage das umfasst, hängt allein vom Anfrageaufkommen ab. Beim Neuaufbau des Containers wird das Protokoll vollständig gelöscht; eine Sicherung oder Archivierung findet nicht statt. Ausgenommen sind allein die darin enthaltenen Warn- und Fehlermeldungen: Sie übernehmen wir zuvor bereinigt in unsere Datenbank, wie unter „<a href=\"#fehlermeldungen\">Fehlermeldungen unserer Dienste</a>“ beschrieben."
+  },
+  {
+    "p": "<strong>Zweck:</strong> der Betrieb und die Sicherheit des Dienstes sowie die Diagnose von Fehlern und Antwortzeiten."
+  },
+  {
+    "p": "<strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der sichere, störungsfreie und ausreichend schnelle Betrieb des MCP-Endpunkts. Eine Zusammenführung dieser Daten mit anderen Datenquellen findet nicht statt, ebenso wenig eine Profilbildung."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Nutzungsstatistik:</strong> Aus denselben Anfragen führt der MCP-Server außerdem eine Zählung in unserer Datenbank auf diesem Server. Sie enthält ausschließlich zusammengefasste Werte je Stunde: Zugangsweg, JSON-RPC-Methode, Werkzeugname und das verwendete Client-Programm, dazu die Zahl der Anfragen, der Fehler und der neu eröffneten Sitzungen sowie die Antwortzeiten als Summe und in groben Stufen. Als Client-Programm wird nur ein Name aus einer festen Liste bekannter Programme gespeichert (etwa „claude-ai“ oder „cursor“), und nur dann, wenn der Name, den das Programm beim Verbindungsaufbau selbst meldet, mit einem Eintrag dieser Liste übereinstimmt oder mit ihm beginnt; gespeichert wird dann der Listeneintrag, nie der gemeldete Name selbst. Jeder andere Name wird als „other“ gezählt, ein fehlender als „unknown“. Die Zählwerte enthalten keine IP-Adressen, keine Sitzungskennungen, keine Werkzeugargumente, keine Fragetexte, keine Ortsangaben und keine Browserkennung (User-Agent), und sie werden nicht mit anderen Daten zusammengeführt. Die Stundenwerte werden nach 90 Tagen zu Tageswerten zusammengefasst; die Tageswerte werden unbefristet aufbewahrt. ",
+      {
+        "when": "analytics",
+        "html": "Die Auswertung im Einzelnen ist nur uns zugänglich. Einmal täglich übermitteln wir von unserem Server aus die Tagessummen eines Kalendertags (nach koordinierter Weltzeit, UTC) an Google Analytics 4 (Google Ireland Limited, Punkt 5), um die Nutzung des MCP-Endpunkts dort neben den Zahlen der Website auszuwerten. Übermittelt werden ausschließlich Zahlen unter festen Namen: die Zahl der Anfragen, der neu eröffneten Sitzungen, der Werkzeugaufrufe, der Fehler (auch aufgeschlüsselt nach Werkzeug- und Serverfehlern) und der abgelehnten Anfragen, die Anfragen je Zugangsweg und getrennt nach gewöhnlichen Anfragen und automatisierten Abrufen durch Scanner, die Aufrufe je Werkzeug und die Anfragen je Client-Programm aus der genannten festen Liste; unsere eigenen Testabrufe werden nur getrennt davon als eine Zahl übermittelt. In den Standardberichten von Google Analytics bleiben diese Tagessummen ohne festes Ende erhalten; die unter Punkt 5 beschriebene Aufbewahrungsdauer der Property (höchstens 14 Monate) gilt nur für die Daten auf Ereignisebene in den explorativen Auswertungen. Die Übermittlung trägt eine feste, für jeden Tag gleiche Kennung des Übermittlungsvorgangs und keine IP-Adresse, keinen Standort, keine Sitzungskennung und keine sonstige Angabe zu einer Person; auf Ihrem Gerät wird dafür nichts gespeichert oder ausgelesen. Google erhält damit keine personenbezogenen Daten. Sollten die Tagessummen im Einzelfall doch einen Personenbezug haben, verarbeitet Google sie als unser Auftragsverarbeiter zu den unter Punkt 5 genannten Bedingungen, einschließlich der dort genannten Grundlage für eine Übermittlung in die USA. Aus der Besucherzählung der Website (Punkt 4) wird nichts übermittelt."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "Die Auswertung ist nur uns zugänglich und wird an niemanden weitergegeben."
+      },
+      " Zweck ist es zu erkennen, ob und wie der Dienst genutzt wird, welche Werkzeuge gebraucht werden und ob er ausreichend schnell antwortet. Soweit dabei überhaupt personenbezogene Daten verarbeitet werden, ist die Rechtsgrundlage Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse ist der bedarfsgerechte, störungsfreie und ausreichend schnelle Betrieb des MCP-Endpunkts."
+    ]
+  }
+]

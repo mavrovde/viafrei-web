@@ -20,6 +20,8 @@ import { MOTORWAY_REGISTER, motorwayPageAt, motorwayPath } from "../src/site/mot
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { appReference } from "./app-reference.js";
 import { appFacts, appSource, retiredAppFile } from "./app-source.js";
+import { all, text } from "@viafrei/design/testing";
+import { noticeOf, PRIVACY } from "./privacy-notice.js";
 const { MOTORWAY_REGISTER: INGEST_REGISTER } = await appReference(import.meta.url, "@viafrei/ingest");
 const { LAYER_IDS } = await appReference(import.meta.url, "@viafrei/digest");
 
@@ -420,10 +422,12 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
   });
 
   it("G5.10: the Datenschutz names the motorway pages' position exactly when the switch is on, and § 5's item holds in both states", () => {
-    const legal = readSrc("components", "LegalPrivacy.astro");
-    expect(legal).toContain("const motorwayAround = motorwayAroundOn();");
-    expect(legal).toMatch(/motorwayAround && \(\s*<p id="ort-autobahn">/);
-    expect(legal).toContain('{motorwayAround ? "Ihr Ort auf der Startseite und den Autobahnseiten" : "Ihr Ort auf der Startseite"}');
+    expect(readSrc("components", "LegalPrivacy.astro")).toContain("motorwayAround: motorwayAroundOn()");
+    const [legal, off] = [noticeOf(), noticeOf({ motorwayAround: false })];
+    const place = (html: string): string | undefined => all(html, "h3#ort").map(text)[0];
+    expect([place(legal), place(off)]).toEqual(["Ihr Ort auf der Startseite und den Autobahnseiten", "Ihr Ort auf der Startseite"]);
+    expect([all(legal, "p#ort-autobahn").length, all(off, "p#ort-autobahn").length]).toEqual([1, 0]);
+    expect(off).toContain("auf den Autobahnseiten die Autobahn als Teil der Seitenadresse");
     const flat = legal.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
     expect(flat).toContain(
       "auf den Autobahnseiten die Autobahn als Teil der Seitenadresse — beim Laden der Seite ohne gewählten Abschnitt, Richtung, Filter oder Umkreis und nie Ihr Ort oder der Weg, auf dem die Seite ihn bestimmt hat,",
@@ -435,7 +439,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
 
   // cross-repo(old-app): asserts TypeScript source text (a type, a `readonly`/`as const` declaration) that the released app image ships compiled, so it cannot be decided here (viafrei-web#2, docs/moved-from-viafrei.md)
   it.skip("G5.7 (2026-10-21, page changes and outbound clicks OFF since the owner-approved Admin API change): § 5 names every enhanced-measurement event the stream still sends, and no longer the two that are off, and the facts it states about our pages hold in the code", () => {
-    const legal = readSrc("components", "LegalPrivacy.astro");
+    const legal = PRIVACY;
     const flat = legal.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
     // The sentences, verbatim (data-sources G5.7: which one goes when the owner switches an event off).
     for (const s of [

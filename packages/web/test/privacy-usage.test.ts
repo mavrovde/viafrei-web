@@ -17,25 +17,22 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { appSource } from "./app-source.js";
 import { appReference } from "./app-reference.js";
+import { noticeOf, PRIVACY } from "./privacy-notice.js";
 const { offReason } = await appReference(import.meta.url, "ingest:cli/usage-analytics.js");
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => appSource(rel) ?? readFileSync(new URL(rel, REPO), "utf8");
 
-const privacy = read("packages/web/src/components/LegalPrivacy.astro");
+const privacy = PRIVACY;
 const start = privacy.indexOf('<p id="nutzungsstatistik">');
 const paragraph = privacy.slice(start, privacy.indexOf("</p>", start)).replace(/\s+/gu, " ");
 
-/** The paragraph's `analytics ? (…) : (…)` conditional, split into its two branches. */
+/** The paragraph as each render prints it, and the words the two renders share: those before and after what differs. */
 const flat = (s: string): string => s.replace(/<[^>]*>/gu, "").replace(/\s+/gu, " ").trim();
-const rawParagraph = privacy.slice(start, privacy.indexOf("</p>", start));
-const condAt = rawParagraph.indexOf("analytics ? (");
-const elseAt = rawParagraph.indexOf(") : (", condAt);
-const endAt = rawParagraph.indexOf("}", elseAt);
-const withTag = flat(rawParagraph.slice(condAt + "analytics ? (".length, elseAt));
-const withoutTag = flat(rawParagraph.slice(elseAt + ") : (".length, endAt).replace(/\)\s*$/u, ""));
-/** What every render shows: the paragraph with the conditional cut out. */
-const common = flat(rawParagraph.slice(0, rawParagraph.lastIndexOf("{", condAt)) + rawParagraph.slice(endAt + 1));
+const paragraphOf = (html: string): string => flat(html.slice(html.indexOf('<p id="nutzungsstatistik">'), html.indexOf("</p>", html.indexOf('<p id="nutzungsstatistik">'))));
+const [withTag, withoutTag] = [paragraphOf(noticeOf()), paragraphOf(noticeOf({ analytics: false, clarity: false }))];
+const NO_TAG = "Die Auswertung ist nur uns zugänglich und wird an niemanden weitergegeben.";
+const common = withoutTag.replace(NO_TAG, "");
 
 describe("the usage-ledger paragraph of the privacy notice (#532)", () => {
   it("exists, inside the MCP endpoint's section", () => {
@@ -77,14 +74,14 @@ describe("the recipient sentence, per render (#536, steward condition d)", () =>
     "verarbeitet Google sie als unser Auftragsverarbeiter zu den unter Punkt 5 genannten Bedingungen",
     "Aus der Besucherzählung der Website (Punkt 4) wird nichts übermittelt",
   ];
-  const NO_TAG = "Die Auswertung ist nur uns zugänglich und wird an niemanden weitergegeben.";
 
-  it("finds the conditional and both of its branches", () => {
-    expect(condAt, "no `analytics ? (` in the paragraph").toBeGreaterThan(0);
-    expect(elseAt).toBeGreaterThan(condAt);
-    expect(endAt).toBeGreaterThan(elseAt);
-    expect(withTag.length).toBeGreaterThan(200);
-    expect(withoutTag.length).toBeGreaterThan(20);
+  it("the two renders differ in that sentence alone", () => {
+    const [before = "", after = ""] = withoutTag.split(NO_TAG);
+    expect(before.length).toBeGreaterThan(200);
+    expect(after.length).toBeGreaterThan(200);
+    expect(withTag.startsWith(before)).toBe(true);
+    expect(withTag.endsWith(after)).toBe(true);
+    expect(withTag.length - before.length - after.length).toBeGreaterThan(200);
   });
 
   it("WITH a tag: the GA4 paragraph, and not the no-recipient sentence", () => {
@@ -93,7 +90,7 @@ describe("the recipient sentence, per render (#536, steward condition d)", () =>
   });
 
   it("WITHOUT a tag: the no-recipient sentence, and nothing of the GA4 paragraph", () => {
-    expect(withoutTag).toBe(NO_TAG);
+    expect(withoutTag).toContain(NO_TAG);
     for (const sentence of GA4) expect(withoutTag, sentence).not.toContain(sentence);
     expect(withoutTag).not.toMatch(/Google|übermittel/u);
   });

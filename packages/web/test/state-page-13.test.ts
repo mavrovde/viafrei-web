@@ -25,7 +25,7 @@ import type { StateReads } from "../src/features/state/read.js";
 import { STATE_LIMITS } from "../src/features/state/rules.js";
 import { longestJams } from "../src/features/state/situations.js";
 import { stationsBlock } from "../src/features/state/stations.js";
-import { landName, stateCodeOf } from "../src/features/state/land.js";
+import { landName, stateCodeOf } from "../src/shared/lands.js";
 import { trafficCard } from "../src/features/state/traffic.js";
 import { weekBlock } from "../src/features/state/week.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";

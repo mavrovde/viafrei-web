@@ -11,11 +11,12 @@ import { all, text as nodeText } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { appFacts, appSource } from "./app-source.js";
+import { PRIVACY } from "./privacy-notice.js";
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => appSource(rel) ?? readFileSync(new URL(rel, REPO), "utf8");
 const flat = (s: string): string => s.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
-const src = read("packages/web/src/components/LegalPrivacy.astro");
+const src = PRIVACY;
 const sec = flat(src.slice(src.indexOf('<h3 id="ort">'), src.indexOf("<h2>6. Kontaktaufnahme per E-Mail</h2>")));
 const island = read("packages/web/src/location/island.ts");
 
@@ -241,7 +242,7 @@ describe("the privacy notice on the place (#564)", () => {
     expect(read("packages/web/src/components/PlaceBar.astro")).toContain('"place.privacy.body"');
     // #1112: the button the text names is the bar's own
     expect(read("packages/web/src/components/PlaceBar.astro")).toContain('t(lang, "place.sheet.useLocation")');
-    expect(read("packages/web/src/components/LegalPrivacy.astro")).not.toMatch(/Ortsfenster|das Fenster sagt/);
+    expect(PRIVACY).not.toMatch(/Ortsfenster|das Fenster sagt/);
   });
 
   // #1112, owner sign-off 2026-11-02: the wording changes only "the window" for "the place bar" — same rule, same data,

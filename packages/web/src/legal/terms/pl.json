@@ -1,0 +1,41 @@
+{
+  "title": "Warunki korzystania",
+  "asOf": "Stan na: {y}-{m}-{d} · wersja {v}",
+  "binding": "To jest tłumaczenie; wiążący jest {link}.",
+  "bindingLink": "tekst niemiecki",
+  "s1h": "1. Zakres.",
+  "s1": "Niniejsze warunki dotyczą danych, które ViaFrei ({name}, zob. {imprint}) udostępnia na viafrei.de oraz przez punkt końcowy MCP mcp.viafrei.de, o ile źródło wymaga, abyśmy przekazali Ci jego warunki. Akceptujesz je, gdy pobierasz te dane, klikając przeznaczony do tego przycisk, lub gdy potwierdzasz zgodę w swoim asystencie AI. Obecnie dotyczy to wyłącznie sekcji 2.",
+  "s2h": "2. Zajętość parkingów dla ciężarówek (Stellplatz-Informationsdienst spółki Toll Collect GmbH).",
+  "s2a": "Dane, których wiersz źródła wymienia Stellplatz-Informationsdienst (SID) spółki Toll Collect GmbH, możesz bezpłatnie, także w celach komercyjnych, wykorzystywać, powielać, przekazywać, zmieniać i łączyć z innymi danymi.",
+  "s2link": "Dodatkowo obowiązują {link}.",
+  "tc": "warunki korzystania Toll Collect GmbH dla Stellplatz-Informationsdienst, wersja 1.0 z 10 kwietnia 2026 r.",
+  "s2b": "Ich punkty 6 i 7 opisują, jak ustalana jest zajętość i gdzie kończy się jej dokładność. Zobowiązujesz się:",
+  "items": [
+    {
+      "label": "Cel:",
+      "text": "wykorzystujesz dane wyłącznie jako pomoc w rozpoznawaniu zajętej przestrzeni parkingowej. Nie przewidują one wiarygodnie ani dokładnie, czy miejsce jest wolne. Twoje obowiązki ustawowe pozostają nienaruszone, w szczególności zdolność do prowadzenia pojazdu oraz czas jazdy i odpoczynku."
+    },
+    {
+      "label": "Brak identyfikacji:",
+      "text": "nie przetwarzasz danych w celu identyfikacji poszczególnych pojazdów lub osób. Dotyczy to także łączenia z innymi danymi i stosowania sztucznej inteligencji."
+    },
+    {
+      "label": "Źródło:",
+      "text": "przy każdym wykorzystaniu podajesz źródło: „{source}”."
+    },
+    {
+      "label": "Przekazywanie:",
+      "text": "jeśli przekazujesz dane osobom trzecim w jakiejkolwiek formie, wyraźnie informujesz je o warunkach i o możliwej niedokładności zgodnie z literą e. Zobowiązujesz umownie osoby trzecie do przestrzegania warunków niniejszej sekcji. Przekazanie nie może rodzić odpowiedzialności Toll Collect GmbH wobec osób trzecich."
+    },
+    {
+      "label": "Uwaga:",
+      "text": "dane mogą być niedokładne, niepełne lub nieaktualne i nie pretendują do kompletności ani poprawności w każdej chwili. Toll Collect GmbH nie jest Twoją stroną umowy i nie udziela Ci żadnej gwarancji."
+    },
+    {
+      "label": "Koniec:",
+      "text": "jeśli Toll Collect GmbH ograniczy lub zakaże korzystania, Twoje prawo wygasa w tym samym zakresie. Na nasze wezwanie niezwłocznie usuwasz zapisane dane i potwierdzasz nam usunięcie w formie tekstowej."
+    }
+  ],
+  "s3h": "3. Prawo właściwe.",
+  "s3": "Obowiązuje prawo niemieckie. Bezwzględnie obowiązujące przepisy o ochronie konsumentów państwa, w którym masz miejsce zwykłego pobytu, pozostają nienaruszone."
+}

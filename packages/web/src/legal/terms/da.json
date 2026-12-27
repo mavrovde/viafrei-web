@@ -1,0 +1,41 @@
+{
+  "title": "Brugsbetingelser",
+  "asOf": "Pr.: {y}-{m}-{d} · version {v}",
+  "binding": "Dette er en oversættelse; den {link} er bindende.",
+  "bindingLink": "tyske tekst",
+  "s1h": "1. Gyldighed.",
+  "s1": "Disse betingelser gælder for data, som ViaFrei ({name}, se {imprint}) stiller til rådighed på viafrei.de og via MCP-endepunktet mcp.viafrei.de, for så vidt en kilde kræver, at vi videregiver dens betingelser til dig. Du accepterer dem, når du henter de pågældende data ved at klikke på den knap, der er beregnet til det, eller når du bekræfter accepten i din AI-assistent. I øjeblikket gælder det kun afsnit 2.",
+  "s2h": "2. Belægning på lastbilparkeringer (Toll Collect GmbH's Stellplatz-Informationsdienst).",
+  "s2a": "Oplysninger, hvis kildelinje nævner Toll Collect GmbH's Stellplatz-Informationsdienst (SID), må du gratis, også kommercielt, bruge, kopiere, videregive, ændre og kombinere med andre data.",
+  "s2link": "Desuden gælder {link}.",
+  "tc": "Toll Collect GmbH's brugsbetingelser for Stellplatz-Informationsdienst, version 1.0 af 10. april 2026",
+  "s2b": "Deres punkt 6 og 7 beskriver, hvordan belægningen fastslås, og hvor dens nøjagtighed ophører. Du forpligter dig til:",
+  "items": [
+    {
+      "label": "Formål:",
+      "text": "du bruger kun oplysningerne som et hjælpemiddel til at genkende optaget parkeringsplads. De forudsiger ikke pålideligt eller præcist, om en plads er ledig. Dine lovmæssige pligter er uberørte, især køreevnen og køre- og hviletiderne."
+    },
+    {
+      "label": "Ingen identifikation:",
+      "text": "du behandler ikke oplysningerne for at identificere enkelte køretøjer eller personer. Det gælder også i forbindelse med andre data og ved brug af kunstig intelligens."
+    },
+    {
+      "label": "Kilde:",
+      "text": "du angiver kilden ved hver brug: »{source}«."
+    },
+    {
+      "label": "Videregivelse:",
+      "text": "hvis du videregiver oplysningerne til tredjemand i en hvilken som helst form, gør du dem udtrykkeligt opmærksom på betingelserne og på den mulige unøjagtighed efter litra e. Du forpligter kontraktligt tredjemand til at overholde betingelserne i dette afsnit. Videregivelsen må ikke skabe noget ansvar for Toll Collect GmbH over for tredjemand."
+    },
+    {
+      "label": "Bemærkning:",
+      "text": "oplysningerne kan være unøjagtige, ufuldstændige eller forældede og gør ikke krav på fuldstændighed eller korrekthed til enhver tid. Toll Collect GmbH er ikke din aftalepart og giver dig ingen garanti."
+    },
+    {
+      "label": "Ophør:",
+      "text": "hvis Toll Collect GmbH begrænser eller forbyder brugen, ophører din ret i samme omfang. På vores anmodning sletter du lagrede oplysninger straks og bekræfter sletningen over for os i tekstform."
+    }
+  ],
+  "s3h": "3. Lovvalg.",
+  "s3": "Tysk ret finder anvendelse. Ufravigelige forbrugerbeskyttelsesregler i den stat, hvor du har dit sædvanlige opholdssted, forbliver uberørte."
+}

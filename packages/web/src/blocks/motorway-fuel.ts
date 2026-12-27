@@ -14,7 +14,7 @@ import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { apiLangOf } from "../api/client.js";
 import { metaOf } from "../home/germany-now.js";
-import { duration } from "../home/tiles/words.js";
+import { duration } from "../shared/moments.js";
 import { isLang } from "../i18n/index.js";
 import { AGENT_CLASS_HEADER } from "../lib/agent-class.js";
 import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
