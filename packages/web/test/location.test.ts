@@ -566,15 +566,20 @@ const spend = async (f: Fake): Promise<number[]> => {
  */
 const DIRECT = (globalThis as { VF_ISLAND_DIRECT?: boolean }).VF_ISLAND_DIRECT === true;
 /** Runs the island directly on a run configuration (the settings-driven values changed by a test). */
+const startDirect = (f: Fake, c: IslandRunConfig): void => placeIsland(f.win as unknown as Window & typeof globalThis, c, askAgain, RETRY_WAITS_MS);
 const runDirect = async (f: Fake, c: IslandRunConfig): Promise<void> => {
-  placeIsland(f.win as unknown as Window & typeof globalThis, c, askAgain, RETRY_WAITS_MS);
+  startDirect(f, c);
   await flush();
 };
-const run = async (f: Fake, c: IslandConfig): Promise<void> => {
-  if (DIRECT) return runDirect(f, islandRunConfig(c));
+/** The island's synchronous first step: before the first paint, nothing answered yet. */
+const start = (f: Fake, c: IslandConfig): void => {
+  if (DIRECT) return startDirect(f, islandRunConfig(c));
   // The very text the page carries.
   // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped script is the point
   new Function("window", islandScript(c))(f.win);
+};
+const run = async (f: Fake, c: IslandConfig): Promise<void> => {
+  start(f, c);
   await flush();
 };
 
@@ -705,8 +710,7 @@ describe("the island, as shipped (src/location/island/ → the page's inline scr
 
   it("an IP page with a kept browser area is held until the permission is known", () => {
     const f = fakeWindow({ permission: "never", stored: { "viafrei.place": { at: "pt:52.52,13.4025", label: "Berlin", how: "browser" } } });
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped script is the point
-    new Function("window", islandScript(cfg({ source: "ip", at: "ags:05315000", label: "Köln" })))(f.win);
+    start(f, cfg({ source: "ip", at: "ags:05315000", label: "Köln" }));
     expect((f.els["place-slot"] as { attrs: Record<string, string> }).attrs["data-pending"]).toBe("");
   });
 
@@ -1164,8 +1168,7 @@ describe("the full label of a pick (v2.0.10)", () => {
   });
   it("the next visit shows the full label at once and asks for the pick's own key again", async () => {
     const f = fakeWindow({ permission: "denied", labels: { [pick]: "Dachsweg 12, Alsdorf" }, stored: { "viafrei.place": { at: pick, label: "Dachsweg 12, Alsdorf", how: "manual" } } });
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped script is the point
-    new Function("window", islandScript(cfg({ source: "ip", at: "ags:05315000", label: "Köln" })))(f.win);
+    start(f, cfg({ source: "ip", at: "ags:05315000", label: "Köln" }));
     expect(f.els["place-pill-label"]?.textContent).toBe("Dachsweg 12, Alsdorf");
     await flush();
     expect(lastAt(f)).toBe(pick);
@@ -1322,10 +1325,6 @@ describe("the island's `how` field (#564 fuel refresh), as shipped", () => {
  */
 describe("no visible jump from the IP guess to the remembered place, as shipped", () => {
   const ipServer = cfg({ source: "ip", at: "ags:05315000", label: "Köln" });
-  const start = (f: Fake, c: IslandConfig): void => {
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped script is the point
-    new Function("window", islandScript(c))(f.win);
-  };
   const slotOf = (f: Fake): El => f.els["place-slot"] as El;
   /** The pill as the server rendered it for the IP rung. */
   const rendered = (f: Fake): Fake => {
