@@ -223,6 +223,7 @@ describe("AC3: a failed or late API read serves the last good copy with its age,
   it("caps the caller's deadline at the site's two seconds", async () => {
     // the read's deadline is its own timer (`readDeadline`, viafrei-web#116), cleared once the read is done
     const spy = vi.spyOn(globalThis, "setTimeout");
+    const still = vi.spyOn(performance, "now").mockReturnValue(0); // time spent is rounded up: a slow machine would read 1 ms less
     try {
       const api = fakeApi(() => ({ status: 200, body: env1(1) }));
       const cache = createApiCache(base({ fetchImpl: api.fetchImpl }));
@@ -234,6 +235,7 @@ describe("AC3: a failed or late API read serves the last good copy with its age,
       expect(spy.mock.calls.map((c) => c[1])).toEqual([API_MAX_TIMEOUT_MS, 300, API_MAX_TIMEOUT_MS, API_MAX_TIMEOUT_MS]);
       expect(API_MAX_TIMEOUT_MS).toBe(2_000);
     } finally {
+      still.mockRestore();
       spy.mockRestore();
     }
   });
@@ -242,6 +244,7 @@ describe("AC3: a failed or late API read serves the last good copy with its age,
     // worst case: the 429 comes late (1.2 s of 2 s), the second attempt runs to its own deadline (the 550 ms left)
     let clock = 0;
     const spy = vi.spyOn(globalThis, "setTimeout");
+    const still = vi.spyOn(performance, "now").mockReturnValue(0); // time spent is rounded up: a slow machine would read 1 ms less
     try {
       const api = fakeApi((_c, n) => {
         clock += n === 1 ? 1_200 : 550;
@@ -256,6 +259,7 @@ describe("AC3: a failed or late API read serves the last good copy with its age,
       expect(api.calls).toHaveLength(2);
       expect(clock).toBeLessThanOrEqual(2_000);
     } finally {
+      still.mockRestore();
       spy.mockRestore();
     }
   });
