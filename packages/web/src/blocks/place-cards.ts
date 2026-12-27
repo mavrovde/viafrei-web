@@ -22,7 +22,7 @@ import { numberFormat } from "../lib/intl-formats.js";
 import { apiLangOf } from "../api/client.js";
 import { placeMapHtml, type PlaceMapMark } from "./place-map.js";
 import { note } from "../features/place/card.js";
-import { isAutobahnCardRow, roadAnchorsOf, roadRowsOf } from "../features/place/road-rows.js";
+import { roadAnchorsOf, roadRowsOf } from "../features/place/road-rows.js";
 import { warningsCount, warningsOf } from "../features/place/warnings.js";
 import { arr, isObj, num, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
@@ -65,10 +65,12 @@ type AmpelPart = { readonly lamp: Lamp; readonly reasons: readonly AmpelReason[]
 function roadsAmpel(lang: Lang, roads: BlockRead | null, now: Date): AmpelPart {
   const c = BLOCKS_COPY[lang].place;
   const mw = BLOCKS_COPY[lang].mw.ampel;
-  const data = lampedNow(roads?.data, now, roads === null ? now : readAt(roads));
-  const roadLamp = isObj(data) && isLamp(data["lamp"]) ? data["lamp"] : null;
-  if (roads === null || roadLamp === null) return { lamp: "amber", reasons: [{ html: `<li class="ampel__reason ampel__reason--yellow">${esc(c.ampel.sightRoads)}</li>`, text: c.ampel.sightRoads }] };
-  const rs = arr(isObj(data) ? data["lampReasons"] : null).filter((x): x is LampReason => isObj(x) && typeof x["reason"] === "string" && isLamp(x["lamp"]) && typeof x["count"] === "number" && x["count"] > 0);
+  const unread: AmpelPart = { lamp: "amber", reasons: [{ html: `<li class="ampel__reason ampel__reason--yellow">${esc(c.ampel.sightRoads)}</li>`, text: c.ampel.sightRoads }] };
+  if (roads === null) return unread;
+  const data = lampedNow(roads.data, now, readAt(roads));
+  if (!isObj(data) || !isLamp(data["lamp"])) return unread;
+  const roadLamp = data["lamp"];
+  const rs = arr(data["lampReasons"]).filter((x): x is LampReason => isObj(x) && typeof x["reason"] === "string" && isLamp(x["lamp"]) && typeof x["count"] === "number" && x["count"] > 0);
   // old reports are a reason of their own with their Stand, and never green
   const old = oldLampsOf(roads) ? fill(mw.sight.autobahnStale, { t: berlinWhen(lang, new Date(standOf(roads.meta, "autobahn")?.at ?? roads.meta.generatedAt), now) }) : null;
   const oldReason: readonly AmpelReason[] = old === null ? [] : [{ html: `<li class="ampel__reason ampel__reason--yellow ampel__reason--in-roads"><a href="#pcard-roads">${esc(old)}</a></li>`, text: old }];
@@ -92,10 +94,10 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPa
   const c = BLOCKS_COPY[lang].place;
   const mw = BLOCKS_COPY[lang].mw;
   const yellow = (text: string, linked: boolean): AmpelReason => ({ html: `<li class="ampel__reason ampel__reason--yellow${linked ? " ampel__reason--in-warnings" : ""}">${linked ? `<a href="#pcard-warnings">${esc(text)}</a>` : esc(text)}</li>`, text });
-  const wxLamp = isObj(weather?.data) && isLamp(weather.data["lamp"]) ? weather.data["lamp"] : null;
-  if (weather === null || wxLamp === null) return { lamp: "amber", reasons: [yellow(`${c.title.warnings}: ${c.error}`, false)] };
+  if (weather === null || !isObj(weather.data) || !isLamp(weather.data["lamp"])) return { lamp: "amber", reasons: [yellow(`${c.title.warnings}: ${c.error}`, false)] };
+  const wxLamp = weather.data["lamp"];
   const old = oldWarningsOf(weather);
-  const n = arr(isObj(weather.data) ? weather.data["warnings"] : null).length;
+  const n = arr(weather.data["warnings"]).length;
   const reasons: AmpelReason[] = [];
   const warned = weather.meta.attribution.filter((a) => isWarningsFamily(a.family));
   if (n > 0 && wxLamp !== "green") {
@@ -149,8 +151,8 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const reasons = [...r.reasons, ...x.reasons];
   const lamp = worse(worse("green", r.lamp), x.lamp);
   const w = LAMP_WORD[lamp];
-  const shown = [roads, weather].filter((x): x is BlockRead => x !== null);
-  const at = shown.length === 0 ? now : new Date(Math.min(...shown.map((x) => atOf(x).getTime())));
+  // said only where neither has a reason, so both were read
+  const at = new Date(Math.min(...[roads, weather].flatMap((x) => (x === null ? [] : [atOf(x).getTime()]))));
   const line =
     reasons.length === 0
       ? `<strong class="ampel__word">${esc(mw.lamp[w])}</strong> — ${esc(fill(greenText(lang, isObj(roads?.data) ? roads.data["situations"] : null, now), { t: berlinWhen(lang, at, now) }))}`
@@ -217,24 +219,24 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
   // no road row and not green: the Ampel's first reason is the sentence ("nothing reported" would contradict the lamp)
   const byReason = read && counted.length === 0 && lamp !== "green" && reason !== undefined;
   const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : byReason ? esc(reason) : esc(lacksSources(roads) ? BLOCKS_COPY[lang].gap.note : nothing);
-  const stand = read ? esc(fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(roads), now) })) : null;
-  // each item links to its row where a card lists it (the roads card's listed rows, the motorways card's Autobahn rows),
-  // else to the card that holds it: an anchor no listed row carries is never linked
+  const stand = read ? raw(esc(fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(roads), now) }))) : null;
+  // each item links to its row where a card lists it (the roads card's listed rows, the motorways card's Autobahn rows,
+  // which it lists all of these), else to the roads card: an anchor no listed row carries is never linked
   const anchors = roadAnchorsOf(rows);
   const split = roadRowsOf(roads, at);
   const shown = new Set([...(split?.listed ?? []), ...(split?.motorways ?? [])].map((x) => x.anchor));
   const items: TopItem[] = rows.map((s, i) => {
-    const id = shown.has(anchors[i]!) ? anchors[i]! : isAutobahnCardRow(s) ? "pcard-motorways" : "pcard-roads";
+    const id = shown.has(anchors[i]!) ? anchors[i]! : "pcard-roads";
     const card = cardOf(s);
     const section = [s.position?.junctionFrom, s.position?.junctionTo].filter((v): v is string => v !== null && v !== undefined && v.trim() !== "").join(" - ");
     const where = [s.road ? `<span translate="no">${esc(s.road)}</span>` : "", section === "" ? "" : sectionNameHtml(lang, section)].filter((x) => x !== "").join(" ");
     return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? esc(whatText(lang, s)) : where}</a>`), when: whenOfRow(lang, card, s, now) };
   });
-  const texts = rows.length > 0 || (read && lamp === "green") ? (roads?.meta.attribution ?? []).filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family))).map(creditTextOf) : [];
+  const texts = read && (rows.length > 0 || lamp === "green") ? roads.meta.attribution.filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family))).map(creditTextOf) : [];
   const warned = byReason ? credits : [];
   const lines = [...texts, ...warned].filter(alwaysShownText);
   const links: JumpLink[] = cards.map((x) => ({ target: `pcard-${x.id}`, label: raw(esc(x.title)), count: x.count }));
-  const now0 = String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand: stand === null ? null : raw(stand), id: "place-status" })) + String(topItems(items, raw(esc(h.top)))) + pageLinesHtml(lines);
+  const now0 = String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand, id: "place-status" })) + String(topItems(items, raw(esc(h.top)))) + pageLinesHtml(lines);
   return PAGE_FIRST_OPEN + (lines.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + pageSourcesHtml(lang, [...sourcesOfTexts(texts, "#pcard-roads-sources"), ...sourcesOfTexts(warned, "#pcard-warnings-sources")]) + String(jumpLinks(links, raw(esc(h.jumps)))) + PAGE_FIRST_CLOSE;
 }
 
@@ -277,9 +279,9 @@ function zoneEntryOf(data: Readonly<Record<string, unknown>>, plaque: Readonly<R
   const name = c === null ? null : str(c["name"]);
   if (c !== null && name !== null && (c["covered"] === true || c["excluded"] === true))
     return { name, plakette: str(c["plakette"]), covered: c["excluded"] !== true, zone: str(c["zone"]), excludedText: str(c["excludedText"]), unconfirmed: str(c["unconfirmed"]), unconfirmedNote: str(c["unconfirmedNote"]), source: str(c["source"]) };
-  const entry = plaque === null ? null : str(plaque["entry"]);
-  if (plaque === null || entry === null || plaque["from"] !== "curated_entry") return null;
-  return { name: entry, plakette: str(plaque["plakette"]), covered: plaque["covered"] === true, ...NO_TEXTS };
+  if (plaque === null || plaque["from"] !== "curated_entry") return null;
+  const entry = str(plaque["entry"]);
+  return entry === null ? null : { name: entry, plakette: str(plaque["plakette"]), covered: plaque["covered"] === true, ...NO_TEXTS };
 }
 
 /**
@@ -296,8 +298,7 @@ function wholeZoneSentence(lang: Lang, e: ZoneEntry): string | null {
   const z = BLOCKS_COPY[lang].place.zone;
   const zone = own ? esc(e.zone) : `<span lang="${apiLang}">${esc(e.zone)}</span>`;
   const rule = green ? z.plaque : e.excludedText;
-  const doubt = own ? e.unconfirmedNote : z.doubt.replace(/\.$/u, "");
-  const open = e.unconfirmedNote === null || doubt === null ? "" : `; ${esc(doubt)}`;
+  const open = e.unconfirmedNote === null ? "" : `; ${esc(own ? e.unconfirmedNote : z.doubt.replace(/\.$/u, ""))}`;
   return `${nameHtml(e.name)}: ${zone}${rule === null ? "" : ` ${esc(rule)}`} (${nameHtml(e.source)}${open})`;
 }
 
@@ -327,18 +328,23 @@ export function zoneDistance(lang: Lang, m: number): string {
   return `${numberFormat(TAGS[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(m / 1000)} km`;
 }
 
-/** The published boundary's verdict at the point, or the place's centre on a place's page (today's `boundaryHtml`), its plaque where no entry follows, and its data's date. */
+/** The published boundary's verdict at the point, or the place's centre on a place's page (today's `boundaryHtml`), its plaque where no entry follows, and its data's date; "" when the answer lacks the zone it speaks of. */
 function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zones: readonly Readonly<Record<string, unknown>>[], where: string, plaqueHere: boolean): string {
   const z = BLOCKS_COPY[lang].place.zone;
-  const rowOf = (key: unknown): Readonly<Record<string, unknown>> | undefined => zones.find((x) => x["key"] === key);
-  const named = (key: unknown): string => {
-    const row = rowOf(key);
-    return row === undefined ? "" : zoneNameOf(row);
-  };
+  // the sentence stands on the zone's row and the figure it names: without them it is left out, never said with a gap
+  const zone = zones.find((x) => x["key"] === (v["kind"] === "transfer" ? v["transfer"] : v["zone"]));
+  if (zone === undefined) return "";
   let verdict: string;
-  if (v["kind"] === "inside") verdict = fill(z.zoneIn, { where, zone: named(v["zone"]) });
-  else if (v["kind"] === "outside") verdict = fill(z.zoneOut, { where, zone: named(v["zone"]), d: zoneDistance(lang, num(v["distanceM"]) ?? 0) });
-  else verdict = fill(z.zoneReleased, { where, zone: str(rowOf(v["transfer"])?.["name"]) ?? "" });
+  if (v["kind"] === "inside") verdict = fill(z.zoneIn, { where, zone: zoneNameOf(zone) });
+  else if (v["kind"] === "outside") {
+    const m = num(v["distanceM"]);
+    if (m === null) return "";
+    verdict = fill(z.zoneOut, { where, zone: zoneNameOf(zone), d: zoneDistance(lang, m) });
+  } else {
+    const area = str(zone["name"]);
+    if (area === null) return "";
+    verdict = fill(z.zoneReleased, { where, zone: area });
+  }
   const plaque = plaqueHere && isObj(v["plaque"]) && v["plaque"]["from"] === "national_fact" ? ` ${z.zoneGreenFact}` : "";
   const dataDate = str(v["dataDate"]);
   const readAt = instant(v["boundaryReadAt"]);
