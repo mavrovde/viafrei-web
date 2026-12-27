@@ -14,10 +14,7 @@ const PARTS = ["station", "station-live", "place-cards"];
 const isLoading = (el: Element): boolean => el.classList.contains(LOADING);
 /** The loading parts of an object's page (a station's, #1188: and every page with the around block); another page's own loading blocks are its own scripts' business. */
 const loadingParts = (): readonly HTMLElement[] =>
-  document.getElementById("station") === null && document.getElementById("vf-around") === null ? [] : PARTS.flatMap((id) => {
-        const el = document.getElementById(id);
-        return el !== null && isLoading(el) ? [el] : [];
-      });
+  document.getElementById("station") === null && document.getElementById("vf-around") === null ? [] : PARTS.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null && isLoading(el));
 
 /** A block's two sentences: the error first (what a page without script says), the loading one second. */
 const sayLoading = (el: Element, loading: boolean): void => {

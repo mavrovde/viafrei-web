@@ -89,7 +89,7 @@ export const clearFailed = (a: Element): void => a.querySelector(`.${FAILED}`)?.
  */
 const summaryKey = (d: Element): string | null => d.querySelector("summary[aria-controls]")?.getAttribute("aria-controls") ?? null;
 const openFolds = (a: Element): readonly (string | number)[] =>
-  [...a.querySelectorAll("details")].flatMap((d, n) => (d.open && !d.classList.contains("pager") ? [summaryKey(d) ?? n] : []));
+  [...a.querySelectorAll("details")].map((d, n) => (d.open && !d.classList.contains("pager") ? (summaryKey(d) ?? n) : null)).filter((key) => key !== null);
 const reopen = (a: Element, open: readonly (string | number)[]): void => {
   const all = [...a.querySelectorAll("details")];
   for (const key of open) {

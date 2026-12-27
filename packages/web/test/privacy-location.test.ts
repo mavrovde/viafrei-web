@@ -11,6 +11,7 @@ import { all, text as nodeText } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { appFacts, appSource } from "./app-source.js";
+import { cellKey } from "../src/location/ladder.js";
 import { judge } from "../src/location/island/fix.js";
 import { aged } from "../src/location/island/kept.js";
 import { rungOf } from "../src/location/island/state.js";
@@ -365,7 +366,13 @@ describe("the privacy notice on the place (#564)", () => {
     const at = "pt:50.95,6.915";
     const fix = (north: number, acc: number) => ({ lat: 50.95 + north / 111_320, lon: 6.915, acc });
     const goes = (f: Parameters<typeof judge>[0], shown: string | null, kept: string | null) => judge(f, shown, kept).at_;
-    expect(goes(fix(399, 20), null, at)).toBe(at);
+    // 400 m is the same place (a millimetre less here: the degrees round), 401 m is not: a precise fix east of the point, where the next cell begins after 263 m
+    const east = (m: number) => ({ lat: 50.95, lon: 6.915 + m / (111_320 * Math.cos((50.95 * Math.PI) / 180)), acc: 20 });
+    const next = "pt:50.95,6.9225";
+    expect([400, 401].map((m) => cellKey(east(m).lat, east(m).lon))).toEqual([next, next]);
+    expect([399.999, 401].map((m) => goes(east(m), null, at))).toEqual([at, next]);
+    expect(judge(east(399.999), at, null)).toMatchObject({ at_: at, same_: true });
+    expect(judge(east(401), at, null)).toEqual({ at_: next, rough_: false });
     expect(goes(fix(1_100, 250), null, at)).toBe("pt:50.96,6.915");
     expect(goes(fix(1_100, 251), null, at)).toBeNull();
     expect(goes(fix(490, 250), null, at)).toBeNull();

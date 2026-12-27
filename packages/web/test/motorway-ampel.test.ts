@@ -130,7 +130,7 @@ describe("the swap script at load, run against a small fake page (#1113)", () =>
     whole.content = node("frag", [node("motorway-ampel")]);
     const els: Record<string, N> = { "ampel-slot": top, "ampel-whole": whole, "place-slot": node("place-slot", slotKids), "motorway-main": node("motorway-main") };
     const doc = { getElementById: (i: string) => els[i] ?? null, addEventListener: () => undefined };
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- the shipped text, run
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the shipped text, run
     new Function("document", ampelSwapScript())(doc);
     return { top };
   };

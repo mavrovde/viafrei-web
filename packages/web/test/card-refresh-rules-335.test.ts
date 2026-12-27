@@ -76,6 +76,7 @@ function page(answers: readonly Answer[]) {
   const listeners = new Map<string, ((e: unknown) => void)[]>();
   const attrs: Record<string, string> = { "data-card": CARD, "data-refresh": "60", "data-failed": "Stand {t}" };
   let line: Record<string, unknown> | null = null;
+  const inside = {};
   const card = {
     id: "pcard-fuel",
     className: "pcard",
@@ -87,6 +88,7 @@ function page(answers: readonly Answer[]) {
     removeAttribute: () => undefined,
     querySelector: (s: string) => (s === ".pcard__refreshfail" ? line : null),
     querySelectorAll: () => [],
+    contains: (x: unknown) => x === inside,
     insertBefore: (p: Record<string, unknown>) => {
       line = p;
       p.remove = () => (line = null);
@@ -96,7 +98,7 @@ function page(answers: readonly Answer[]) {
   const template = { content: { get firstElementChild() { return { id: served.id ?? card.id, className: "pcard", innerHTML: served.body }; } } };
   const document = {
     hidden: false,
-    activeElement: null,
+    activeElement: null as unknown,
     documentElement: { lang: "de" },
     body: { appendChild: () => undefined },
     addEventListener: (t: string, f: (e: unknown) => void) => listeners.set(t, [...(listeners.get(t) ?? []), f]),
@@ -142,6 +144,7 @@ function page(answers: readonly Answer[]) {
       }
       now = end;
     },
+    focusInside: (on: boolean) => void (document.activeElement = on ? inside : null),
     show: async (visible: boolean) => {
       document.hidden = !visible;
       for (const f of listeners.get("visibilitychange") ?? []) f({});
@@ -189,9 +192,22 @@ describe("the shipped script on one card", () => {
     expect([p.card.innerHTML, p.failed()]).toEqual(["neu", null]);
   });
 
-  it("a card its page no longer shows is not asked again by itself", async () => {
+  it("a card its page no longer shows is not asked again by itself, nor when the tab comes back", async () => {
     const p = page([{ status: 404 }]);
     await p.wait(3_600);
+    await p.show(false);
+    await p.wait(3_600);
+    await p.show(true);
     expect(times(p)).toEqual([60]);
+  });
+
+  it("a card with the keyboard's focus inside is neither asked nor replaced; it is one cadence after the focus left", async () => {
+    const p = page([{ status: 200, body: "neu" }]);
+    p.focusInside(true);
+    await p.wait(170);
+    expect([times(p), p.card.innerHTML]).toEqual([[], "alt"]);
+    p.focusInside(false);
+    await p.wait(10);
+    expect([times(p), p.card.innerHTML]).toEqual([[180], "neu"]);
   });
 });

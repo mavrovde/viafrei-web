@@ -7,7 +7,7 @@ import { Script, createContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { cardRefreshScript } from "../src/lib/card-refresh.js";
 
-type Pending = { url: string; resolve: (html: string) => void };
+type Pending = { url: string; resolve: (html: string) => void; reject: () => void };
 
 function page(): { change: (data: Record<string, string[]>) => void; fetches: Pending[]; card: { innerHTML: string }; search: () => string; settle: () => Promise<void> } {
   const listeners = new Map<string, ((e: unknown) => void)[]>();
@@ -55,8 +55,8 @@ function page(): { change: (data: Record<string, string[]>) => void; fetches: Pe
     },
   };
   const fetch = (url: string): Promise<unknown> =>
-    new Promise((res) => {
-      fetches.push({ url, resolve: (html) => res({ status: 200, headers: { get: () => null }, text: () => Promise.resolve(html) }) });
+    new Promise((res, rej) => {
+      fetches.push({ url, resolve: (html) => res({ status: 200, headers: { get: () => null }, text: () => Promise.resolve(html) }), reject: () => rej(new TypeError("Failed to fetch")) });
     });
   const ctx = createContext({
     document,
@@ -103,6 +103,18 @@ describe("a second filter change while the first fetch is in flight (#1081 revie
     expect(p.fetches).toHaveLength(2);
     expect(p.fetches[1]!.url).toContain("&ev_kw=ac");
     expect(p.fetches[1]!.url).not.toContain("hpc");
+    p.fetches[1]!.resolve("<p>ac</p>");
+    await p.settle();
+    expect(p.card.innerHTML).toBe("<p>ac</p>");
+  });
+
+  it("is fetched too when the first ask fails: the card ends on the second filter", async () => {
+    const p = page();
+    p.change({ ev_kw: ["hpc"] });
+    p.change({ ev_kw: ["ac"] });
+    p.fetches[0]!.reject();
+    await p.settle();
+    expect(p.fetches.map((f) => f.url.replace(/^.*&lang=de/u, ""))).toEqual(["&ev_kw=hpc", "&ev_kw=ac"]);
     p.fetches[1]!.resolve("<p>ac</p>");
     await p.settle();
     expect(p.card.innerHTML).toBe("<p>ac</p>");

@@ -69,12 +69,14 @@ export const boardCardOf = (card: string, pairs: readonly Pair[]): string => {
 /** The choices a link carries in its query; one that does not decode is dropped. */
 export const pairsOf = (href: string): readonly Pair[] => {
   const [, query = ""] = /^[^#?]*\?([^#]*)/.exec(href) ?? [];
-  return pairsIn(query).flatMap((p) => {
+  const pairs: Pair[] = [];
+  for (const p of pairsIn(query)) {
     const at = p.indexOf("=");
     const key = decoded(at < 0 ? p : p.slice(0, at));
     const value = decoded(at < 0 ? "" : p.slice(at + 1).replace(/\+/g, " "));
-    return key === null || value === null ? [] : [[key, value] as const];
-  });
+    if (key !== null && value !== null) pairs.push([key, value]);
+  }
+  return pairs;
 };
 /** Whether a link leads to this page's own board (a suggested name, a line of "Linien hier", the reset). */
 export const isOwnBoard = (href: string, path: string): boolean => {
