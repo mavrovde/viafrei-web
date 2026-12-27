@@ -1,5 +1,5 @@
 /**
- * The fuel board from viafrei-api (`blocks/fuel-board.ts`): the answer's shape is checked before anything of it is
+ * The fuel board from viafrei-api (`features/fuel-board/`): the answer's shape is checked before anything of it is
  * shown, no price stands without the Tankerkönig line and the MTS-K note, the BKG line keeps its prescribed links, a town
  * is linked only by the page the answer names, and the board is held only as the API's answer says (under no-store,
  * read on every view and never kept by the site).
@@ -8,7 +8,11 @@
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { cacheClassOf, createApiCache, NEVER_CACHED } from "../src/api/cache.js";
-import { FUEL_BOARD_PATH, FUEL_STALE_AFTER_S, fuelBoardFromApi, fuelBoardOf, priceText, renderFuelBoardTile } from "../src/blocks/fuel-board.js";
+import { fuelBoardOf } from "../src/features/fuel-board/answer.js";
+import { fuelBoardFromApi } from "../src/features/fuel-board/read.js";
+import { FUEL_BOARD_PATH, FUEL_STALE_AFTER_S } from "../src/features/fuel-board/rules.js";
+import { renderFuelBoardTile } from "../src/features/fuel-board/tile.js";
+import { priceText } from "../src/features/fuel-board/words.js";
 import { MTSK_NOTE, TANKERKOENIG_CREDIT } from "../src/blocks/place-fuel.js";
 import { SETTINGS } from "../src/lib/settings.js";
 import { API_BASE, createApiMock, type MockReply } from "./api-mock.js";

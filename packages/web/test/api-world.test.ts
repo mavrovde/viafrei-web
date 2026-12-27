@@ -13,7 +13,7 @@ import { WORLD_REQUESTS } from "../e2e/api-world.js";
 import { liveFamily } from "../e2e/api-world-facts.js";
 import { germanNote } from "../e2e/api-world-german.js";
 import { MOTORWAY_PROFILE_CARDS, setMotorwayScale } from "../e2e/api-world-motorway.js";
-import { FUEL_BOARD_PER_LAND } from "../src/blocks/fuel-board.js";
+import { FUEL_BOARD_PER_LAND } from "../src/features/fuel-board/rules.js";
 import { violationsOf, type Schema } from "./schema-violations.js";
 
 const spec = JSON.parse(readFileSync(new URL("./fixtures/api-openapi.json", import.meta.url), "utf8")) as {

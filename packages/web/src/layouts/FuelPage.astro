@@ -2,7 +2,7 @@
 /**
  * The fuel page (owner 2026-10-06, "Board to its own page"): the fuel tile
  * WITH the per-Land station board, written server-side from viafrei-api's
- * `GET /v1/fuel/board` (`blocks/fuel-board.ts`) — one read per render with the
+ * `GET /v1/fuel/board` (`features/fuel-board/`) — one read per render with the
  * tiles' deadline, and the shell's error tile when the API does not answer. The board was ~43 KB folded into every home page;
  * the home keeps the summary and links here.
  *
@@ -38,7 +38,7 @@ import PageHead from "../components/PageHead.astro";
 import { t } from "../i18n/index.js";
 import { readEnv } from "../lib/env.js";
 import { fuelHereFromApi } from "../blocks/place-fuel.js";
-import { fuelBoardFromApi } from "../blocks/fuel-board.js";
+import { fuelBoardFromApi } from "../features/fuel-board/read.js";
 import { siteApiCache } from "../home/from-api.js";
 import { nationalKeeperOf } from "../home/national-keeper.js";
 import { PANEL_DEADLINE_MS } from "../lib/fill.js";

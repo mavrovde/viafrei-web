@@ -10,7 +10,8 @@
  * change, named in its title.
  */
 import { describe, expect, it } from "vitest";
-import { FUEL_BOARD_PER_LAND, renderFuelBoardTile } from "../src/blocks/fuel-board.js";
+import { FUEL_BOARD_PER_LAND } from "../src/features/fuel-board/rules.js";
+import { renderFuelBoardTile } from "../src/features/fuel-board/tile.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { board, FIXTURE, reportOf } from "./fuel-board-report.js";
 import { appReference } from "./app-reference.js";
