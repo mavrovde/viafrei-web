@@ -105,6 +105,7 @@ export async function runPlaceHeapLoad(pages: number): Promise<PlaceHeapReport> 
     const sitemap = sitemapApiCache(API_BASE);
     await readIndexDays(sitemap);
     await readCatalogue(sitemap, "places");
+    await readCatalogue(sitemap, "states");
     await readMotorwayRoads(sitemap);
     await readExits(sitemap);
 

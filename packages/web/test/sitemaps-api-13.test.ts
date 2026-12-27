@@ -210,8 +210,8 @@ describe("the sitemap routes", () => {
   it("the index: the same de and en files robots.txt names, dated from the catalogue, no charging file", async () => {
     const r = await body(indexRoute(ctx("de")) as Promise<Response>);
     expect(r.status).toBe(200);
-    const days = { stations: "2026-12-01", roads: "2026-11-02", states: "2026-11-25" };
-    expect(r.text).toBe(sitemapIndexXml(indexFiles(days.stations, days.roads, days.states)));
+    const days = { stations: "2026-12-01", roads: "2026-11-02" };
+    expect(r.text).toBe(sitemapIndexXml(indexFiles(days.stations, days.roads)));
     expect(await readIndexDays(sitemapApiCache(API_BASE))).toEqual(days);
     const named = locs(r.text).map((u) => u.replace("https://viafrei.de", ""));
     expect(named.every((p) => ALL_SITEMAPS.includes(p as `/${string}`))).toBe(true);
@@ -219,10 +219,10 @@ describe("the sitemap routes", () => {
     expect(r.text).not.toMatch(FUEL);
   });
 
-  it("the index with no catalogue: the files' template days, as the digest's index when its lists do not answer", async () => {
+  it("the index with no catalogue: every file named, none with a day the lists would have given", async () => {
     respond = () => problem(503, "unavailable");
     const r = await body(indexRoute(ctx("de")) as Promise<Response>);
-    expect(r.text).toBe(sitemapIndexXml(indexFiles(null, null, null)));
+    expect(r.text).toBe(sitemapIndexXml(indexFiles()));
   });
 
   it("robots.txt is the same with the switch on: the de and en files, the parted kinds by their kind index alone", () => {

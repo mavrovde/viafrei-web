@@ -115,14 +115,14 @@ function plainEntry(lang: Lang, pathOf: (l: Lang) => string, day: string | null)
 
 export const urlset = (entries: readonly string[]): string => `${HEAD}${URLSET}${entries.join("")}</urlset>\n`;
 
-/** The place pages in one language, in the order given (the digest's: population descending). */
-export function placesLangXml(lang: Lang, slugs: readonly string[], day: string | null = lastmodOf("place", lang)): string {
-  return urlset(slugs.map((slug) => plainEntry(lang, (l) => placePath(l, slug), day)));
+/** The place pages in one language, in the order given (population descending). No lastmod: no list gives a day a page changed. */
+export function placesLangXml(lang: Lang, slugs: readonly string[]): string {
+  return urlset(slugs.map((slug) => plainEntry(lang, (l) => placePath(l, slug), null)));
 }
 
-/** The motorway pages in one language, natural order. */
-export function motorwaysLangXml(lang: Lang, roads: readonly string[], day: string | null = lastmodOf("motorway", lang)): string {
-  return urlset(roads.map((road) => urlEntry(lang, (l) => motorwayPath(l, road), day)));
+/** The motorway pages in one language, natural order. No lastmod: what is reported on a road moves by the minute, what it lastingly holds has no day. */
+export function motorwaysLangXml(lang: Lang, roads: readonly string[]): string {
+  return urlset(roads.map((road) => urlEntry(lang, (l) => motorwayPath(l, road), null)));
 }
 
 /**
@@ -135,11 +135,10 @@ export function exitsLangXml(lang: Lang, exits: readonly { readonly road: string
 
 /**
  * #1041: the station pages in one language, in the digest's order (by slug). A page's lastmod is the day its record
- * last changed (a closure or a rename moves it, a live figure does not); the station template's day only when the
- * record gives none, never the newer of the two (a template moved at a cut would stamp every station that day).
+ * last changed (a closure or a rename moves it, a live figure does not); a record without a day gives none.
  */
-export function stationsLangXml(lang: Lang, stations: readonly { readonly slug: string; readonly day: string | null }[], template: string | null = lastmodOf("stations", lang)): string {
-  return urlset(stations.map((st) => plainEntry(lang, (l) => stationPath(l, st.slug), st.day ?? template)));
+export function stationsLangXml(lang: Lang, stations: readonly { readonly slug: string; readonly day: string | null }[]): string {
+  return urlset(stations.map((st) => plainEntry(lang, (l) => stationPath(l, st.slug), st.day)));
 }
 
 /**
@@ -152,11 +151,10 @@ export function roadsLangXml(lang: Lang, roads: readonly { readonly id: string; 
 
 /**
  * #1074: the sixteen Land pages in one language, in AGS order (the digest's list). Sixteen entries: each carries its
- * alternates like the motorway file's. A Land's lastmod is the day of the listing it was last shown from — the
- * digest's, never the request's.
+ * alternates like the motorway file's. No lastmod: the list's day is the traffic's, today on every day.
  */
-export function statesLangXml(lang: Lang, states: readonly { readonly slug: string; readonly day: string | null }[]): string {
-  return urlset(states.map((st) => urlEntry(lang, (l) => statePath(l, st.slug), st.day)));
+export function statesLangXml(lang: Lang, states: readonly { readonly slug: string }[]): string {
+  return urlset(states.map((st) => urlEntry(lang, (l) => statePath(l, st.slug), null)));
 }
 
 /** A part file of a parted kind in one language: address and lastmod only (`plainEntry`), in the catalogue's order. */
@@ -174,26 +172,25 @@ export function sitemapIndexXml(files: readonly { readonly path: `/${string}`; r
 }
 
 /**
- * The files `/sitemap-index.xml` names, with their real lastmod; the exit files have none (`exitsLangXml`).
- * `stationsDay` (#1041): the newest day of the station list, else the station template's day.
+ * The files `/sitemap-index.xml` names, each with the newest lastmod of what it lists: the pages file from the map, the
+ * station and road files from their lists (`stationsDay`, `roadsDay`); a file whose entries carry none has none.
  */
-export function indexFiles(stationsDay: string | null = null, roadsDay: string | null = null, statesDay: string | null = null): readonly { readonly path: `/${string}`; readonly lastmod: string | null }[] {
+export function indexFiles(stationsDay: string | null = null, roadsDay: string | null = null): readonly { readonly path: `/${string}`; readonly lastmod: string | null }[] {
   const pagesDay = newestDay(PAGES.filter((p) => p.id !== "404").flatMap((p) => SITEMAP_LANGS.map((l) => lastmodOf(p.id, l))));
+  const dated = (pathOf: (l: Lang) => `/${string}`, lastmod: string | null) => SITEMAP_LANGS.map((l) => ({ path: pathOf(l), lastmod }));
   return [
     { path: PAGES_SITEMAP, lastmod: pagesDay },
-    ...SITEMAP_LANGS.map((l) => ({ path: placesSitemap(l), lastmod: lastmodOf("place", l) })),
-    ...SITEMAP_LANGS.map((l) => ({ path: motorwaysSitemap(l), lastmod: lastmodOf("motorway", l) })),
-    ...SITEMAP_LANGS.map((l) => ({ path: exitsSitemap(l), lastmod: null })),
-    ...SITEMAP_LANGS.map((l) => ({ path: stationsSitemap(l), lastmod: stationsDay ?? lastmodOf("stations", l) })),
-    // #1027: a road file's lastmod is the newest day of the road list (no template day: the page is the digest's)
-    ...SITEMAP_LANGS.map((l) => ({ path: roadsSitemap(l), lastmod: roadsDay })),
-    // #1074: a Land file's lastmod is the newest day of the Land list
-    ...SITEMAP_LANGS.map((l) => ({ path: statesSitemap(l), lastmod: statesDay })),
+    ...placeIndexFiles(),
+    ...dated(motorwaysSitemap, null),
+    ...dated(exitsSitemap, null),
+    ...dated(stationsSitemap, stationsDay),
+    ...dated(roadsSitemap, roadsDay),
+    ...dated(statesSitemap, null),
   ];
 }
 
 /** The place files `/sitemap-places.xml` names. */
-export const placeIndexFiles = (): readonly { readonly path: `/${string}`; readonly lastmod: string | null }[] => SITEMAP_LANGS.map((l) => ({ path: placesSitemap(l), lastmod: lastmodOf("place", l) }));
+export const placeIndexFiles = (): readonly { readonly path: `/${string}`; readonly lastmod: string | null }[] => SITEMAP_LANGS.map((l) => ({ path: placesSitemap(l), lastmod: null }));
 
 /** The sitemaps' max-age (`WEB_SITEMAP_MAX_AGE_S`). */
 export const SITEMAP_MAX_AGE_S = SETTINGS.sitemapMaxAgeS;

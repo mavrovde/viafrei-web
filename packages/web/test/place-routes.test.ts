@@ -17,7 +17,6 @@ import { CARDS_MIN_MS, placeFirstRender } from "../src/lib/place-first.js";
 import { PLACE_NAME_CHOICES, placesByName } from "../src/site/places.js";
 import { placesLangXml } from "../src/site/sitemaps.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
-import { lastmodOf } from "../src/site/lastmod.js";
 import { placeMeta } from "../src/site/meta.js";
 import { robotsTxt } from "../src/site/discovery.js";
 import { DEFAULT_PLACE_TIMEOUT_MS, DEFAULT_TILE_TIMEOUT_MS } from "../src/lib/env.js";
@@ -217,15 +216,13 @@ describe("the place pages", () => {
     expect(await resolvePlacePage("de", "koeln", api({ cards: 500, index: 500 }))).toEqual({ kind: "unavailable" });
     expect(await resolvePlacePage("de", "koeln", api({ cards: 503, index: 503 }))).toEqual({ kind: "unavailable" });
   });
-  it("are listed in their own sitemaps, one per language, address and lastmod only (alternates in the page's head, 2.4.2), and robots.txt names each (#715)", () => {
-    const locs = LIVE_LANGS.flatMap((l) => [...placesLangXml(l, ["koeln"], "2026-10-12").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
+  it("are listed in their own sitemaps, one per language, the address only (no list gives a day a place page changed, viafrei-web#358; alternates in the page's head, 2.4.2), and robots.txt names each (#715)", () => {
+    const locs = LIVE_LANGS.flatMap((l) => [...placesLangXml(l, ["koeln"]).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
     expect(locs).toEqual(LIVE_LANGS.map((l) => `https://viafrei.de/${l}/place/koeln`));
     expect(placesLangXml("en", ["koeln"])).not.toContain("hreflang");
     expect(robotsTxt()).toMatch(/^Sitemap: https:\/\/viafrei\.de\/sitemap-places\.xml$/m);
     // #49: robots.txt names the de and en place files alone
     for (const l of LIVE_LANGS) expect(robotsTxt().includes(`Sitemap: https://viafrei.de/sitemap-places-${l}.xml`), l).toBe(l === "de" || l === "en");
-    // the default lastmod is the place TEMPLATE's content day per language, never today's
-    for (const l of ["de", "en", "tr"] as const) expect(placesLangXml(l, ["koeln"])).toContain(`<loc>https://viafrei.de/${l}/place/koeln</loc><lastmod>${lastmodOf("place", l)!}</lastmod>`);
   });
 });
 

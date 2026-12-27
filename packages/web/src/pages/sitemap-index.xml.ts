@@ -16,5 +16,5 @@ export const GET: APIRoute = async () => {
   const env = readEnv();
   // viafrei-web#13: dates the files from the API's catalogue (the same cache as the files')
   const [d, parts] = await Promise.all([readIndexDays(sitemapApiCache(env.apiUrl), siteApiCache(env.apiUrl)), allPartFiles(env.apiUrl)]);
-  return new Response(sitemapIndexXml([...indexFiles(d.stations, d.roads, d.states), ...parts]), { headers: XML_HEADERS });
+  return new Response(sitemapIndexXml([...indexFiles(d.stations, d.roads), ...parts]), { headers: XML_HEADERS });
 };

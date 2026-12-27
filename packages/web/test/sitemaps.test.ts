@@ -2,7 +2,7 @@
  * THE SITEMAP RULE (#715, 2.1.13; #49; `src/site/sitemaps.ts`): the sitemaps are in de and en only (#49, owner
  * 2026-11-25) — the pages and motorway files with their alternates in every live language, the place, exit and
  * station files address and lastmod only (2.4.2) — the large lists split per language under an index without
- * changing the URL total of a language, large towns first, real lastmod on every entry, robots.txt naming every
+ * changing the URL total of a language, large towns first, an honest lastmod or none, robots.txt naming every
  * sitemap and no other, and the corpus crawlers still kept off the fuel pages.
  */
 import { describe, expect, it } from "vitest";
@@ -11,7 +11,7 @@ import { all, text as nodeText } from "@viafrei/design/testing";
 import { robotsTxt, CORPUS_CRAWLERS, CORPUS_DISALLOW } from "../src/site/discovery.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { LIVE_LANGS, PAGES, pathFor, type Lang } from "../src/site/pages.js";
-import { ALL_SITEMAPS, SITEMAP_LANGS, SITEMAP_PART_KINDS, partedSitemap, exitsSitemap, indexFiles, isSitemapLang, roadsLangXml, roadsSitemap, stationsSitemap, statesSitemap, motorwaysLangXml, motorwaysSitemap, placeIndexFiles, placesLangXml, placesSitemap, sitemapIndexXml } from "../src/site/sitemaps.js";
+import { ALL_SITEMAPS, SITEMAP_LANGS, SITEMAP_PART_KINDS, partedSitemap, exitsSitemap, indexFiles, isSitemapLang, roadsLangXml, statesLangXml, roadsSitemap, stationsSitemap, statesSitemap, motorwaysLangXml, motorwaysSitemap, placeIndexFiles, placesLangXml, placesSitemap, sitemapIndexXml } from "../src/site/sitemaps.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { GET as placesRoute } from "../src/pages/sitemap-places-[lang].xml.js";
 import { GET as motorwaysRoute } from "../src/pages/sitemap-motorways-[lang].xml.js";
@@ -58,29 +58,16 @@ describe("the sitemap rule", () => {
     expect(locs(placesLangXml("de", SLUGS))).toEqual(SLUGS.map((s) => `https://viafrei.de/de/place/${s}`));
     expect(locs(motorwaysLangXml("en", ROADS))).toEqual(ROADS.map((r) => `https://viafrei.de/en/autobahn/${r.toLowerCase()}`));
   });
-  it("lastmod is real on every entry: the content map's day, per language, and an index's the newest of its file", () => {
-    for (const l of SITEMAP_LANGS) {
-      expect(lastmodOf("motorway", l)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(lastmodOf("motorways", l)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      const p = placesLangXml(l, SLUGS);
-      expect(p.match(/<lastmod>/g)?.length).toBe(SLUGS.length);
-      expect(all(p, "lastmod").map(nodeText)).toContain(`${lastmodOf("place", l)!}`);
-      expect(all(motorwaysLangXml(l, ROADS), "lastmod").map(nodeText)).toContain(`${lastmodOf("motorway", l)!}`);
-    }
-    const files = indexFiles();
-    // #1027: a road file has no template day — its lastmod is the road list's newest day, absent when the list was not read
-    const isRoads = (f: { readonly path: string }): boolean => f.path.startsWith("/sitemap-roads-");
-    // #1074: a Land file likewise — its lastmod is the Land list's newest day, absent when the list was not read
-    const isStates = (f: { readonly path: string }): boolean => f.path.startsWith("/sitemap-states-");
-    // the exit files have none: the register gives no day (viafrei-web#358)
-    const isExits = (f: { readonly path: string }): boolean => f.path.startsWith("/sitemap-exits-");
-    expect(files.filter(isExits).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => null));
-    expect(files.filter((f) => !isRoads(f) && !isStates(f) && !isExits(f)).every((f) => f.lastmod !== null && /^\d{4}-\d{2}-\d{2}$/.test(f.lastmod))).toBe(true);
-    expect(files.filter(isRoads).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => null));
-    expect(files.filter(isStates).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => null));
-    expect(indexFiles(null, "2026-11-02").filter(isRoads).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => "2026-11-02"));
-    expect(indexFiles(null, null, "2026-11-03").filter(isStates).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => "2026-11-03"));
-    expect(indexFiles(null, null, "2026-11-03").filter(isRoads).map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => null));
+  it("lastmod is an honest day or none (viafrei-web#358): the pages file's from the content map, the stations' and roads' from their lists", () => {
+    // the API gives no day a place, a motorway, an exit or a Land page changed: a day made up would be today's on every day
+    for (const l of SITEMAP_LANGS) for (const xml of [placesLangXml(l, SLUGS), motorwaysLangXml(l, ROADS), statesLangXml(l, [{ slug: "bayern" }])]) expect(all(xml, "lastmod")).toEqual([]);
+    const files = indexFiles("2026-11-01", "2026-11-02");
+    const dayOf = (pathOf: (l: Lang) => string): (string | null | undefined)[] => SITEMAP_LANGS.map((l) => files.find((f) => f.path === pathOf(l))?.lastmod);
+    expect([placesSitemap, motorwaysSitemap, exitsSitemap, statesSitemap].flatMap((p) => dayOf(p))).toEqual(Array.from({ length: 4 * SITEMAP_LANGS.length }, () => null));
+    expect([...dayOf(stationsSitemap), ...dayOf(roadsSitemap)]).toEqual([...SITEMAP_LANGS.map(() => "2026-11-01"), ...SITEMAP_LANGS.map(() => "2026-11-02")]);
+    expect(placeIndexFiles().map((f) => f.lastmod)).toEqual(SITEMAP_LANGS.map(() => null));
+    // a list that was not read dates nothing
+    expect(indexFiles().slice(1).map((f) => f.lastmod)).toEqual(files.slice(1).map(() => null));
     const pageDays = PAGES.filter((p) => p.id !== "404").flatMap((p) => SITEMAP_LANGS.map((l) => lastmodOf(p.id, l)!)).sort();
     expect(files[0]).toEqual({ path: "/sitemap.xml", lastmod: pageDays.at(-1) });
   });
@@ -93,7 +80,7 @@ describe("the sitemap rule", () => {
   it("#49: robots.txt and every index declare de and en sitemaps only — 21 sitemaps since the fuel indexes (owner ruling 2026-12-21, supersedes #1167 S1), 19 with the charging and stop indexes, 15 before, 136 before #49", () => {
     const txt = robotsTxt();
     const lines = txt.split("\n").filter((l) => l.startsWith("Sitemap: ")).map((l) => l.slice("Sitemap: ".length));
-    const indexed = [...locs(sitemapIndexXml(indexFiles("2026-11-01", "2026-11-01", "2026-11-01"))), ...locs(sitemapIndexXml(placeIndexFiles()))];
+    const indexed = [...locs(sitemapIndexXml(indexFiles("2026-11-01", "2026-11-01"))), ...locs(sitemapIndexXml(placeIndexFiles()))];
     for (const u of [...lines, ...indexed]) {
       // the parted kinds are declared by their kind index alone; an index of the site never names a kind index (no nesting);
       // fuel is one of them since the owner ruling 2026-12-21 (supersedes #1167 S1)

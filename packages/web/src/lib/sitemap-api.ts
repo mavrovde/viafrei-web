@@ -8,8 +8,8 @@
  * - **What is listed**: the de and en files robots.txt names, nothing else (viafrei-web#49): the place, motorway, exit, station,
  *   road and Land files and the index. The charging, fuel and stop files (owner 2026-12-21) read their kinds one part
  *   at a time through their own cache (`sitemap-parts.ts`), never through this one.
- * - **The days**: a station's, road's and Land's the UTC day its record last changed (the digest's lists); the place and motorway
- *   files keep their template's day. A record without one (`lastModified: null`) gives the template's day or none.
+ * - **The days**: a station's and a road's the UTC day its record last changed. A record without one (`lastModified:
+ *   null`) gives none, and so do the place, motorway, exit and Land files, whose lists hold no day a page changed.
  * - **The site's own cache** (the owner's decision 12): one cache for these lists alone, so a page's reads never evict
  *   them and they never evict a page's. A list is asked at most every `CATALOGUE_RULE.freshMs` (hours), revalidated by
  *   its ETag, and kept for `maxStaleMs` while the API fails; its heap is bounded by `SITEMAP_API_BUDGET_BYTES`. The hours
@@ -120,7 +120,7 @@ export async function readCatalogue(cache: ApiCache, kind: SitemapCatalogueKind,
   return null;
 }
 
-/** The UTC day of an instant (the digest's station, road and Land lists: `toISOString().slice(0, 10)`). */
+/** The UTC day of an instant (the station and road lists' days). */
 const utcDay = (iso: string | null): string | null => (iso === null ? null : iso.slice(0, 10));
 
 /** The place file's slugs, in the catalogue's order (largest first); null for none (the digest's rule: no empty file). */
@@ -142,10 +142,10 @@ export function roadEntriesOf(rows: readonly CatalogueRow[]): readonly { readonl
 }
 
 /** The Land file's sixteen in their official order; null unless the catalogue gives exactly the sixteen. */
-export function stateEntriesOf(rows: readonly CatalogueRow[]): readonly { readonly slug: string; readonly day: string | null }[] | null {
+export function stateEntriesOf(rows: readonly CatalogueRow[]): readonly { readonly slug: string }[] | null {
   if (rows.length !== STATES.length || new Set(rows.map((r) => r.slug)).size !== STATES.length || rows.some((r) => !isStateSlug(r.slug))) return null;
   const order = new Map(STATES.map((s, i) => [s.slug, i]));
-  return [...rows].sort((a, b) => (order.get(a.slug) ?? 0) - (order.get(b.slug) ?? 0)).map((r) => ({ slug: r.slug, day: utcDay(r.lastModified) }));
+  return [...rows].sort((a, b) => (order.get(a.slug) ?? 0) - (order.get(b.slug) ?? 0)).map((r) => ({ slug: r.slug }));
 }
 
 /** The motorway file's roads from GET /v1/motorways (by road number, as the register lists them); null for none. */
@@ -160,13 +160,12 @@ export async function readMotorwayRoads(cache: ApiCache, timeoutMs: number = SIT
 export const newestOf = (xs: readonly { readonly day: string | null }[] | null): string | null =>
   xs === null ? null : (xs.map((x) => x.day).filter((d): d is string => d !== null).sort(codeUnitOrder).at(-1) ?? null);
 
-/** The kinds the index reads to date its files (the place and motorway files keep their template's day); `site`: the cache the station pages hold the stations in. */
-export async function readIndexDays(cache: ApiCache, site: ApiCache = cache): Promise<{ readonly stations: string | null; readonly roads: string | null; readonly states: string | null }> {
-  const [stations, roads, states] = await Promise.all([readCatalogue(site, "stations"), readCatalogue(cache, "roads"), readCatalogue(cache, "states")]);
+/** The days the index gives the station and road files; `site`: the cache the station pages hold the stations in. */
+export async function readIndexDays(cache: ApiCache, site: ApiCache = cache): Promise<{ readonly stations: string | null; readonly roads: string | null }> {
+  const [stations, roads] = await Promise.all([readCatalogue(site, "stations"), readCatalogue(cache, "roads")]);
   return {
     stations: stations === null ? null : newestOf(stationEntriesOf(stations)),
     roads: roads === null ? null : newestOf(roadEntriesOf(roads)),
-    states: states === null ? null : newestOf(stateEntriesOf(states)),
   };
 }
 

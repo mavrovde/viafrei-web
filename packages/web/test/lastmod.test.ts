@@ -6,9 +6,9 @@
  * current is the cut's question (`lastmod.ts --check-fresh`, run by the push
  * hook's `lastmod` leg on a version bump and by `ci-local.sh web --release`).
  * The rule itself is pinned against a map built from today's hashes: two
- * builds of unchanged content give the same dates; a change to one page moves
- * that page's rows alone; a catalogue string moves only the page (and
- * language) that prints it.
+ * builds of unchanged content give the same dates; a catalogue string moves
+ * only the page (and language) that prints it; a change of code moves nothing
+ * (viafrei-web#358).
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -19,7 +19,6 @@ import {
   checkFile,
   closure,
   contentFiles,
-  CHROME,
   diskReader,
   drift,
   ENTRY,
@@ -77,10 +76,9 @@ describe("the committed lastmod map: its shape, on every run (#934)", () => {
     for (const k of d.removed) expect(k, "a removed row is still <page>:<lang>").toMatch(/^[a-z]+:[a-z]{2}$/);
   });
 
-  it("the hashed pages are every page of the map but the 404 and the News page, and the place and motorway pages, in every language", () => {
+  it("the hashed pages are every page of the map but the 404 and the News page, in every language", () => {
     const keys = Object.keys(live);
-    // seven pages of the map, the motorway index (#715), the station catalogue (#1041), the examples page (#747), the terms of use (#707), the Land index (#1074), the road hub (GSC 2026-12-21), the place pages and the motorway pages
-    expect(keys).toHaveLength(15 * LIVE_LANGS.length);
+    expect(keys.sort()).toEqual(PAGES.filter((p) => p.id !== "404" && p.id !== "news").flatMap((p) => LIVE_LANGS.map((l) => `${p.id}:${l}`)).sort());
     expect(keys.some((k) => k.startsWith("news:") || k.startsWith("404:"))).toBe(false);
   });
 });
@@ -158,7 +156,7 @@ describe("the cut: --check-fresh is the release gate (#934 D2)", () => {
   });
 });
 
-describe("the content rule is unchanged (#934 A3)", () => {
+describe("the content rule (#934 A3, viafrei-web#358)", () => {
   it("two builds of unchanged content give identical hashes and identical dates", () => {
     expect(allHashes()).toEqual(live);
     const first = assignDates(base, allHashes(), "2026-11-01");
@@ -167,12 +165,27 @@ describe("the content rule is unchanged (#934 A3)", () => {
     expect(first).toEqual(base);
   });
 
-  it("a change to ONE page's own file moves that page's rows and no other", () => {
-    const read = editing("src/layouts/FuelPage.astro", (s) => s.replace("</Base>", "<p>planted</p></Base>"));
-    const after = allHashes(read);
-    expect(movedKeys(after).sort()).toEqual(LIVE_LANGS.map((l) => `fuel:${l}`).sort());
-    const next = assignDates(base, after, "2031-01-01");
-    for (const k of Object.keys(live)) expect(next.pages[k]![1], k).toBe(k.startsWith("fuel:") ? "2031-01-01" : base.pages[k]![1]);
+  it("a change of code moves no page: not its layout, not a block, not the API's reads, not the words of the live cards", () => {
+    const code = ["src/layouts/FuelPage.astro", "src/blocks/fuel-page.ts", "src/api/client.ts", "src/api/cache/create.ts", "src/shared/json.ts", "src/components/Header.astro", "src/lib/dates.ts", "src/blocks/copy/de.json", "src/home/copy/en.json"];
+    for (const rel of code) {
+      expect(diskReader(rel), rel).not.toBeNull();
+      const planted = rel.endsWith(".json") ? (t: string): string => t.replace("{", '{ "planted": "x",') : (t: string): string => `${t}\n<!-- planted -->`;
+      expect(movedKeys(allHashes(editing(rel, planted))), rel).toEqual([]);
+    }
+  });
+
+  it("a legal text of one language moves that language's page alone, the binding German one every language's", () => {
+    const planted = (t: string): string => t.replace("{", '{ "planted": "x",');
+    expect(movedKeys(allHashes(editing("src/legal/terms/uk.json", planted)))).toEqual(["terms:uk"]);
+    expect(movedKeys(allHashes(editing("src/legal/privacy/rights.json", planted))).sort()).toEqual(LIVE_LANGS.map((l) => `datenschutz:${l}`).sort());
+  });
+
+  it("a picture a page shows, and a tool it prints, move that page; the catalogue's release does not", () => {
+    const pages = (rel: string, edit: (t: string) => string): string[] => [...new Set(movedKeys(allHashes(editing(rel, edit))).map((k) => k.split(":")[0] ?? ""))].sort();
+    expect(pages("src/assets/connect/claude-1-add.webp", (t) => `${t}x`)).toEqual(["connect"]);
+    const catalogueWith = (o: object) => (t: string): string => JSON.stringify({ ...(JSON.parse(t) as object), ...o });
+    expect(pages("src/generated/catalogue.json", catalogueWith({ planted: 1 }))).toContain("developers");
+    expect(pages("src/generated/catalogue.json", catalogueWith({ release: { version: "99.0.0", date: "2099-01-01" } }))).toEqual([]);
   });
 
   it("a changed catalogue string moves only the page and language that print it", () => {
@@ -187,41 +200,10 @@ describe("the content rule is unchanged (#934 A3)", () => {
   it("META_KEYS are the keys meta.ts reads for each page", () => {
     const meta = readFileSync(join(WEB, "src", "site", "meta.ts"), "utf8");
     for (const [page, keys] of Object.entries(META_KEYS)) {
-      if (page === "place" || page === "motorway") continue;
       const arm = new RegExp(`case "${page}":\\s*return ([^;]+);`).exec(meta)?.[1] ?? "";
       const named = [...arm.matchAll(/t\(lang, "([\w.]+)"\)/g)].map((m) => m[1]);
       expect(named.sort(), page).toEqual([...keys].sort());
     }
-  });
-
-  it("the chrome every page shares is not any page's content: a header change moves nothing", () => {
-    const read = editing("src/components/Header.astro", (s) => `${s}\n<!-- planted -->`);
-    expect(allHashes(read)).toEqual(live);
-  });
-
-  it("the API's transport plumbing is no page's content: a change to the site cache or the pending operations moves nothing (#219 review)", () => {
-    for (const rel of ["src/api/cache.ts", "src/api/cache/create.ts", "src/api/cache/site-rules.ts", "src/api/pending-operations.ts"]) {
-      expect(diskReader(rel), rel).not.toBeNull();
-      expect(allHashes(editing(rel, (s) => `${s}\n// planted\n`)), rel).toEqual(live);
-    }
-  });
-
-  it("the small shared helpers are no page's content, each named by itself: a new shared file would count", () => {
-    for (const m of ["json", "html", "text", "geo", "attributes", "answers"]) {
-      const rel = `src/shared/${m}.ts`;
-      expect(diskReader(rel), rel).not.toBeNull();
-      expect(allHashes(editing(rel, (s) => `${s}\n// planted\n`)), rel).toEqual(live);
-    }
-    expect(CHROME.filter((c) => c.startsWith("src/shared") && c.endsWith("/"))).toEqual([]);
-  });
-
-  it("the API files that shape what a page shows stay hashed: a change to each moves the pages that read it", () => {
-    for (const rel of ["src/api/client.ts", "src/api/place-cards.ts", "src/api/trim.ts"]) {
-      const moved = movedKeys(allHashes(editing(rel, (s) => `${s}\n// planted\n`)));
-      expect(moved.length, rel).toBeGreaterThan(0);
-    }
-    // the place page reads the bundled cards
-    expect(movedKeys(allHashes(editing("src/api/place-cards.ts", (s) => `${s}\n// planted\n`)))).toContain("place:de");
   });
 
   it("a page's content files are its own closure, and they exist", () => {
@@ -233,8 +215,7 @@ describe("the content rule is unchanged (#934 A3)", () => {
     expect(closure(ENTRY.connect)).toContain("src/layouts/ConnectPage.astro");
     expect(pageHash("connect", "de")).toMatch(/^[0-9a-f]{64}$/);
     expect(pageHash("connect", "de")).not.toBe(pageHash("connect", "en"));
-    // `allHashes` hashes a page's files once and copies that state per language: byte for byte `pageHash`'s own hash
-    for (const k of ["connect:de", "connect:en", "fuel:tr", "place:de", "motorway:uk"] as const) {
+    for (const k of ["connect:de", "connect:en", "fuel:tr", "terms:uk"] as const) {
       const [page, lang] = k.split(":") as [Parameters<typeof pageHash>[0], Parameters<typeof pageHash>[1]];
       expect(live[k], k).toBe(pageHash(page, lang));
     }
@@ -258,14 +239,7 @@ describe("the content rule is unchanged (#934 A3)", () => {
     expect(() => contentFiles("impressum", diskReader, shared)).toThrow(/legal text of both/);
   });
 
-  it("a change to each legal text moves exactly its own page, in every language", () => {
-    for (const [page, file] of Object.entries(legalTextFiles())) {
-      const moved = movedKeys(allHashes(editing(file, (s) => `${s}\n<!-- planted -->\n`)));
-      expect(moved.sort(), file).toEqual(LIVE_LANGS.map((l) => `${page}:${l}`).sort());
-    }
-  });
-
-  it("each legal page hashes the layout and its own text, and no other legal text", () => {
+  it("each legal page reads the layout and its own text, and no other legal text", () => {
     const legal = legalTextFiles();
     for (const [page, own] of Object.entries(legal)) {
       const files = contentFiles(page as keyof typeof ENTRY);

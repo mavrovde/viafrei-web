@@ -26,8 +26,8 @@ import { stationMeta } from "../src/site/meta.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ORIGIN = "https://viafrei.de";
-/** A page's own reads, which the gate never holds: the Land's motorways, the station and its point, the road's conditions, junctions, crossings and map lines, an exit's ways. */
-const OWN = [/^\/v1\/states\/[^/]+\/road-conditions\?(?![^#]*kinds=)/u, /^\/v1\/stations\/[^/]+\/page/u, /^\/v1\/locations\/describe/u, /^\/v1\/motorways\?road=/u, /^\/v1\/motorways\/[^/]+\/conditions/u, /^\/v1\/map\/layers\/motorways(?:\?|$)/u, /^\/v1\/motorways\/[^/]+\/crossings/u, /^\/v1\/motorways\/[^/]+\/exits\//u, /^\/v1\/catalogue\//u, /^\/v1\/places\/[^/]+\/overview/u];
+/** A page's own reads, which the gate never holds: the Land's motorways, the station and its point, the road's conditions, junctions, crossings and map lines, an exit's ways, the list of the exits. */
+const OWN = [/^\/v1\/states\/[^/]+\/road-conditions\?(?![^#]*kinds=)/u, /^\/v1\/stations\/[^/]+\/page/u, /^\/v1\/locations\/describe/u, /^\/v1\/motorways\?(?:road|with_exits)=/u, /^\/v1\/motorways\/[^/]+\/conditions/u, /^\/v1\/map\/layers\/motorways(?:\?|$)/u, /^\/v1\/motorways\/[^/]+\/crossings/u, /^\/v1\/motorways\/[^/]+\/exits\//u, /^\/v1\/catalogue\//u, /^\/v1\/places\/[^/]+\/overview/u];
 let api: Awaited<ReturnType<typeof startApiMockServer>> | undefined;
 let gateServer: Server | undefined;
 let gateUrl = "";

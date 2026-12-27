@@ -158,7 +158,8 @@ describe("sitemaps and robots (#715)", () => {
       const xml = (await get(`/sitemap-motorways-${l}.xml`)).body;
       // the fixture's register: twelve roads, the A10 of #1051 (D3) and the A59 the recorded Köln answers name
       expect(xml.match(/<url>/g)?.length, l).toBe(14);
-      expect(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)?.length, l).toBe(14);
+      // no day is known on which a motorway's page changed (viafrei-web#358)
+      expect(all(xml, "lastmod"), l).toEqual([]);
       expect((await get(`/sitemap-places-${l}.xml`)).body.match(/<url>/g)?.length, l).toBe(places);
     }
     expect((await get("/sitemap-motorways-xx.xml")).status).toBe(404);

@@ -94,12 +94,13 @@ describe("the page's head", () => {
 
 describe("the sitemap's list", () => {
   it("sixteen entries, each with its alternates in every language and x-default", () => {
-    const xml = statesLangXml("fr", stateListOf(READ).map((e) => ({ slug: e.slug, day: "2026-11-03" })));
+    const xml = statesLangXml("fr", stateListOf(READ).map((e) => ({ slug: e.slug })));
     const urls = xml.split("<url>").slice(1);
     expect(urls).toHaveLength(16);
     urls.forEach((u, i) => {
       expect(u.match(/<loc>([^<]*)<\/loc>/)?.[1]).toBe(`https://viafrei.de/fr/state/${LAND_SLUGS[i]!}`);
-      expect(u.match(/<lastmod>([^<]*)<\/lastmod>/)?.[1]).toBe("2026-11-03");
+      // the list's day is the traffic's, today on every day: none (viafrei-web#358)
+      expect(u).not.toContain("lastmod");
       expect([...u.matchAll(/hreflang="/g)]).toHaveLength(LIVE_LANGS.length + 1);
       for (const l of LIVE_LANGS) expect(u).toContain(`hreflang="${l}" href="https://viafrei.de/${l}/state/${LAND_SLUGS[i]!}"`);
     });
