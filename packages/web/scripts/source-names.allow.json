@@ -25,7 +25,7 @@
   "src/components/Answer.astro": { "ids": ["tankerkoenig"], "why": "legal duty: the fuel price operation and its purpose note are bound to this one source by its terms" },
   "src/components/RoadSign.astro": { "ids": ["autobahn"], "why": "a sign, a road kind or a word of the page, not a source" },
   "src/home/germany-now.ts": { "ids": ["autobahn"], "why": "a sign, a road kind or a word of the page, not a source" },
-  "src/home/tiles-render.ts": { "ids": ["tankerkoenig"], "why": "legal duty: the fuel price operation and its purpose note are bound to this one source by its terms" },
+  "src/home/tiles/fuel.ts": { "ids": ["tankerkoenig"], "why": "legal duty: the fuel price operation and its purpose note are bound to this one source by its terms" },
   "src/layouts/ConnectPage.astro": { "ids": ["tankerkoenig"], "why": "legal duty: the fuel price operation and its purpose note are bound to this one source by its terms" },
   "src/features/motorway/cameras.ts": { "ids": ["hh_verkehrskameras"], "why": "the first camera list, used only while no camera names its source (AlongWebcam.sourceFamily is missing)" },
   "src/features/motorway/messages.ts": { "ids": ["bast_lcl"], "why": "the register that places a message at its junction told no message" },

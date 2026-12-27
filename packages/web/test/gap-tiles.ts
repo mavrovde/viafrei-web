@@ -1,6 +1,6 @@
 /** The home's reports and jams tiles with rows, with none and with an empty outcome, `missing` sources unanswered. */
 import { asGermanyNow, type NowTiles } from "../src/home/germany-now.js";
-import { renderTile as tileOf } from "../src/home/tiles-render.js";
+import { renderTile as tileOf } from "../src/home/tiles/render.js";
 import type { Lang } from "../src/site/pages.js";
 import { UNRECORDED } from "./api-mock.js";
 

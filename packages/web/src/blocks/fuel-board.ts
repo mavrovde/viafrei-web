@@ -30,7 +30,7 @@ import type { NationalKeeper } from "../home/national-keeper.js";
 import { CLARITY_STOP_CLASS } from "../analytics/clarity.js";
 import { HOME_COPY, tt, type TileKey } from "../home/copy.js";
 import { metaOf, type NowMeta } from "../home/germany-now.js";
-import { berlinClock, berlinMoment, duration } from "../home/tiles-render.js";
+import { berlinClock, berlinMoment, duration } from "../home/tiles/words.js";
 import { TAGS, berlinDayOf } from "../lib/dates.js";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { SETTINGS } from "../lib/settings.js";

@@ -14,7 +14,7 @@ import { chargingHead as chargingSearchHead } from "../../blocks/heads.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { whereaboutsOf } from "../../blocks/whereabouts.js";
 import type { Attribution } from "../../home/germany-now.js";
-import { momentText } from "../../home/tiles-render.js";
+import { momentText } from "../../home/tiles/words.js";
 import { creditsOfSeveral, oncePerText, withNotesOf } from "../../shared/credit-lines.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";

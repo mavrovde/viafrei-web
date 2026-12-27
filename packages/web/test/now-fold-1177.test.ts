@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { asGermanyNow, type NowTiles } from "../src/home/germany-now.js";
-import { renderTile, type RenderContext } from "../src/home/tiles-render.js";
+import type { RenderContext } from "../src/home/tiles/part.js";
+import { renderTile } from "../src/home/tiles/render.js";
 import { nowFolded, nowPanelFolds } from "../src/lib/now-fold.js";
 import { exampleOf } from "./api-mock.js";
 

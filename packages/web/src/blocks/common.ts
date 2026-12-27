@@ -8,7 +8,7 @@ import { alwaysShownText, esc, shortSource, textOf } from "@viafrei/design";
 import type { ApiCache, CachedAnswer, CachedReadOptions } from "../api/cache.js";
 import type { ApiGetPath, ApiParams } from "../api/client.js";
 import { metaOf, standOf, type Attribution, type NowMeta } from "../home/germany-now.js";
-import type { RenderContext } from "../home/tiles-render.js";
+import type { RenderContext } from "../home/tiles/part.js";
 import { dateTimeFormat, relativeTimeFormat } from "../lib/intl-formats.js";
 import { TAGS, berlinDayOf } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
@@ -244,7 +244,7 @@ export function oldWarningsReason(lang: Lang, at: Date | null, now: Date): strin
   return `${c.cards.kind.weather}: ${c.panels.state.stale}${at === null ? "" : ` · ${fill(c.page.stand, { t: berlinWhen(lang, at, now) })}`}`;
 }
 
-/** The context the home's credit lines are written in (`tiles-render.ts`), for a block's answer. */
+/** The context the home's credit lines are written in (`tiles/`), for a block's answer. */
 export const contextOf = (lang: Lang, r: BlockRead): RenderContext => ({ lang, meta: r.meta, heldS: Math.floor(r.heldMs / 1000) });
 
 const BLOCK = /<(p|div)\b[^>]*>[\s\S]*?<\/\1>/gu;
