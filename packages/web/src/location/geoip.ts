@@ -48,38 +48,26 @@ function v4num(ip: string): number {
   return ip.split(".").reduce((a, o) => a * 256 + Number(o), 0);
 }
 
-/** An IPv6 address → 16 bytes; a mapped IPv4 (`::ffff:a.b.c.d`) is returned as `{ v4 }` instead. */
+/** The first twelve bytes of an IPv6 address that stands for an IPv4 one (`::ffff:a.b.c.d`), in hex. */
+const MAPPED = `${"0".repeat(20)}ffff`;
+
+/** An IPv6 address → 16 bytes; one that stands for an IPv4 address is returned as `{ v4 }` instead. */
 export function parseIp(raw: string): { readonly v4: number } | { readonly v6: Buffer } | null {
-  const ip = raw.trim().replace(/^\[|\]$/g, "").replace(/%.*$/, "");
+  const ip = raw.replace(/^\[|\]$/g, "").replace(/%.*$/, "");
   if (isIPv4(ip)) return { v4: v4num(ip) };
   if (!isIPv6(ip)) return null;
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
-  if (mapped?.[1] !== undefined && isIPv4(mapped[1])) return { v4: v4num(mapped[1]) };
-  let s = ip;
-  let tail: number[] = [];
-  if (s.includes(".")) {
-    const at = s.lastIndexOf(":");
-    const q = s.slice(at + 1).split(".").map(Number);
-    tail = [((q[0] ?? 0) << 8) | (q[1] ?? 0), ((q[2] ?? 0) << 8) | (q[3] ?? 0)];
-    s = `${s.slice(0, at + 1)}0`;
-  }
-  const parts = s.split("::");
-  const h = parts[0] === undefined || parts[0] === "" ? [] : parts[0].split(":");
-  const r = parts.length < 2 || parts[1] === undefined || parts[1] === "" ? [] : parts[1].split(":");
-  const groups = parts.length < 2 ? h : [...h, ...Array<string>(8 - h.length - r.length).fill("0"), ...r];
-  let nums = groups.map((g) => parseInt(g, 16));
-  if (tail.length === 2) nums = [...nums.slice(0, 6), ...tail];
-  const b = Buffer.alloc(16);
-  nums.forEach((g, i) => b.writeUInt16BE(g & 0xffff, i * 2));
-  return { v6: b };
+  // the URL reader writes every spelling in one: groups of hex alone, and at most one "::" for the groups left out
+  const [left = [], right = []] = new URL(`http://[${ip}]`).hostname.slice(1, -1).split("::").map((half) => half.split(":").filter((g) => g !== ""));
+  const none = Array<string>(8 - left.length - right.length).fill("0");
+  const v6 = Buffer.from([...left, ...none, ...right].map((g) => g.padStart(4, "0")).join(""), "hex");
+  return v6.toString("hex", 0, 12) === MAPPED ? { v4: v6.readUInt32BE(12) } : { v6 };
 }
 
 /**
- * Open the file, or null when there is none or it is not a VFGEO1 file. Never
+ * Open the file, or null when there is none ("" names none) or it is not a VFGEO1 file. Never
  * throws: the IP rung is an improvement, not a dependency.
  */
-export function openGeoIp(path: string | undefined): GeoIp | null {
-  if (path === undefined || path.trim() === "") return null;
+export function openGeoIp(path: string): GeoIp | null {
   let fd: number;
   try {
     fd = openSync(path, "r");
@@ -102,8 +90,8 @@ export function openGeoIp(path: string | undefined): GeoIp | null {
       if (readSync(fd, buf, 0, len, at) !== len) throw new Error("short read");
       return buf;
     };
-    const point = (i: number): GeoHit | null => {
-      if (i >= np) return null;
+    /** A point past the file's end is a short read, which the lookup answers with nothing. */
+    const point = (i: number): GeoHit => {
       const b = read(ptAt + i * PT, PT);
       const country = b.toString("latin1", 0, 2);
       const lat = b.readInt16BE(2);
@@ -168,16 +156,14 @@ const inodeOf = (p: string): number => {
 };
 
 /** The process's one reader for `GEOIP_FILE`, opened on first use and re-opened when the file was replaced. */
-export function sharedGeoIp(path: string | undefined, now: () => number = Date.now): GeoIp | null {
-  const p = path ?? "";
+export function sharedGeoIp(path = "", now: () => number = Date.now): GeoIp | null {
   const t = now();
-  if (shared !== undefined && shared.path === p && t - shared.at < GEOIP_RECHECK_MS) return shared.geo;
-  const ino = p === "" ? -1 : inodeOf(p);
-  if (shared !== undefined && shared.path === p && shared.ino === ino) {
-    shared = { ...shared, at: t };
-    return shared.geo;
+  if (shared?.path === path && t - shared.at < GEOIP_RECHECK_MS) return shared.geo;
+  const ino = inodeOf(path);
+  if (shared?.ino === ino) shared = { ...shared, path, at: t };
+  else {
+    shared?.geo?.close();
+    shared = { path, geo: openGeoIp(path), ino, at: t };
   }
-  shared?.geo?.close();
-  shared = { path: p, geo: openGeoIp(p), ino, at: t };
   return shared.geo;
 }

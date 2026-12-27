@@ -32,20 +32,20 @@ import { esc } from "@viafrei/design";
  * `YYYY-MM-DD` → that day's 00:00 in Europe/Berlin as an RFC 3339 instant with
  * its offset. Of the two offsets Berlin uses, the one whose instant reads
  * 00:00 on that day in Berlin is the right one — on the two switch days too,
- * since both switches happen after midnight (02:00 and 03:00 local).
+ * since both switches happen after midnight (02:00 and 03:00 local). A day no calendar has (30 February) reads as
+ * another one there, and is refused.
  */
 export function berlinDay(day: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
   if (m === null) throw new Error(`not a day: ${day}`);
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const fmt = dateTimeFormat("en-GB", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const fmt = dateTimeFormat("en-GB", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" });
   for (const off of [1, 2]) {
     const parts = Object.fromEntries(fmt.formatToParts(new Date(Date.UTC(y, mo - 1, d) - off * 3_600_000)).map((p) => [p.type, p.value]));
-    if (`${parts["year"]}-${parts["month"]}-${parts["day"]}` === day && parts["hour"] === "00" && parts["minute"] === "00") return `${day}T00:00:00+0${off}:00`;
+    if (`${parts["year"]}-${parts["month"]}-${parts["day"]}` === day && parts["hour"] === "00") return `${day}T00:00:00+0${off}:00`;
   }
   throw new Error(`no Berlin midnight found for ${day}`);
 }
-
 
 /** The feed's own path for a language: the page's path with `.xml`. */
 export function feedPath(lang: Lang): string {

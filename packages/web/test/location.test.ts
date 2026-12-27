@@ -88,7 +88,7 @@ describe("the GeoIP file (scripts/geoip-build.mjs → src/location/geoip.ts)", (
   });
 
   it("is skipped, never thrown, when the file is missing or not VFGEO1", () => {
-    expect(openGeoIp(undefined)).toBeNull();
+    expect(openGeoIp("")).toBeNull();
     expect(openGeoIp(join(dir, "nope.vfgeo"))).toBeNull();
     expect(openGeoIp(FIXTURE)).toBeNull();
   });
