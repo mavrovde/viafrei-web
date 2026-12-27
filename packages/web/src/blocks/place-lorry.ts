@@ -7,7 +7,7 @@
  */
 import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { esc } from "@viafrei/design";
-import type { Attribution } from "../home/germany-now.js";
+import type { Attribution } from "../shared/answer-meta.js";
 import { creditLines } from "../shared/credit-lines.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { calendarDay, TAGS, berlinDayOf } from "../lib/dates.js";

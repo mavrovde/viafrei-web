@@ -3,7 +3,7 @@
  * road-wide counts are, which planned closures have begun, and how current the operator's reading is.
  */
 import { type BlockRead, readAt } from "../../blocks/common.js";
-import { MOTORWAY_STAND_FAMILY } from "../../home/germany-now.js";
+import { MOTORWAY_STAND_FAMILY } from "../../shared/answer-meta.js";
 import { arr, isObj } from "../../shared/json.js";
 import { closureIdle, lampedNow } from "../situation/lamp.js";
 import { phaseOf, rowNow } from "../situation/phase.js";

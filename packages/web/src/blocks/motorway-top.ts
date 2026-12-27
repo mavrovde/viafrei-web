@@ -16,7 +16,7 @@ import { pathFor, type Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { atOf, berlinWhen, contextOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
-import { MOTORWAY_STAND_FAMILY, standOf } from "../home/germany-now.js";
+import { MOTORWAY_STAND_FAMILY, standOf } from "../shared/answer-meta.js";
 import { phonePage } from "../lib/card-rows.js";
 import { isCount, isObj } from "../shared/json.js";
 

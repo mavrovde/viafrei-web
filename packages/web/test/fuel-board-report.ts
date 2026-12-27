@@ -5,7 +5,9 @@
  * `sampleStations`, its window the answer's `sampleFrom` to `sampleTo`, each grade's last seen price its `newestPriceAt`.
  */
 import { readFileSync } from "node:fs";
-import { FUEL_STALE_AFTER_S, fuelBoardOf, type FuelBoard } from "../src/blocks/fuel-board.js";
+import { fuelBoardOf } from "../src/features/fuel-board/answer.js";
+import { FUEL_STALE_AFTER_S } from "../src/features/fuel-board/rules.js";
+import type { FuelBoard } from "../src/features/fuel-board/types.js";
 import { appReference, type AppAny } from "./app-reference.js";
 const { fuelAttribution, FUEL_BOARD_PER_LAND: PLATFORM_PER_LAND, seen } = await appReference(import.meta.url, "@viafrei/digest");
 

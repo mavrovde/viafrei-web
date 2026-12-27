@@ -13,7 +13,7 @@
 import { isWarningsFamily } from "../site/summary-credit.js";
 import { alwaysShownText, esc, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, TOP_ITEMS_DESK, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { sourceCredit } from "../site/source-list.js";
-import type { Attribution } from "../home/germany-now.js";
+import type { Attribution } from "../shared/answer-meta.js";
 import { TAGS } from "../lib/dates.js";
 import { listFormat } from "../lib/intl-formats.js";
 import { motorwayExitPath } from "../site/motorways.js";

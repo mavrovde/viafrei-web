@@ -31,7 +31,7 @@ import type { GeoIp } from "../location/geoip.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
 import { isPlaceSlug } from "../site/places.js";
 import type { Lang } from "../site/pages.js";
-import { metaOf, type Attribution } from "../home/germany-now.js";
+import { metaOf, type Attribution } from "../shared/answer-meta.js";
 import type { RenderContext } from "../home/tiles/part.js";
 import { atOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";

@@ -2,7 +2,7 @@
 import { type BlockRead, contextOf } from "../../blocks/common.js";
 import { RAIL_INFRAGO } from "../../generated/rail-infrago.js";
 import { VG2500_CREDIT_DE } from "../../generated/vg2500.js";
-import type { Attribution } from "../../home/germany-now.js";
+import type { Attribution } from "../../shared/answer-meta.js";
 import { creditLines, oncePerFamily } from "../../shared/credit-lines.js";
 import { datedCredit } from "../../site/attribution-year.js";
 import type { Lang } from "../../site/pages.js";

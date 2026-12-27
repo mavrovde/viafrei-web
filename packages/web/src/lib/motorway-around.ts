@@ -26,7 +26,7 @@ import { aroundNoCourseHtml, renderMotorwayAround } from "../features/motorway/a
 import type { AroundHow } from "../features/motorway/around-words.js";
 import { aroundJunctionsOf, aroundOf } from "../features/motorway/around.js";
 import { readBlock, type BlockRead } from "../blocks/common.js";
-import { metaOf } from "../home/germany-now.js";
+import { metaOf } from "../shared/answer-meta.js";
 import { fetchMotorwayPageFromApi } from "../features/motorway/read.js";
 import { pageYouOf } from "../blocks/motorway-you.js";
 import { chargingAskOf } from "../blocks/motorway-pager.js";

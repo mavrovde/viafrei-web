@@ -13,7 +13,7 @@
  */
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
-import type { Attribution, NowMeta } from "../../home/germany-now.js";
+import type { Attribution, NowMeta } from "../../shared/answer-meta.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { creditLines, withoutUnowned } from "../../shared/credit-lines.js";
 import { isObj } from "../../shared/json.js";

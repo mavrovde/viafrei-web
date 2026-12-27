@@ -3,7 +3,7 @@ import { LAND_KEYS, landNameOf } from "@viafrei/design";
 import { whereaboutsOf } from "../../blocks/whereabouts.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { namesOsm, osmNoticeOf } from "./osm-notice.js";
-import type { Attribution } from "../../home/germany-now.js";
+import type { Attribution } from "../../shared/answer-meta.js";
 import { arr, int, isObj, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import type { StationFacts } from "./facts.js";

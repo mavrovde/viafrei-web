@@ -13,7 +13,7 @@ import { keyNotFound } from "../../api/pending-operations.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { gemeindeOf } from "../../blocks/place-fuel.js";
 import { LOCATION_PATH, whereaboutsOf, whereaboutsReadOf } from "../../blocks/whereabouts.js";
-import { metaOf } from "../../home/germany-now.js";
+import { metaOf } from "../../shared/answer-meta.js";
 import { noteLocationAsked } from "../../lib/page-timing.js";
 import type { Lang } from "../../site/pages.js";
 import type { PlaceCardReads } from "../place/reads.js";

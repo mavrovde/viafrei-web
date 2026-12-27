@@ -9,7 +9,7 @@ import { youMapLegendHtml, youMapSvg } from "../../blocks/motorway-you.js";
 import { oneDecimal as r1 } from "../map/path.js";
 import { frameOf } from "../map/projection.js";
 import { VG2500, VG2500_CREDIT_DE } from "../../generated/vg2500.js";
-import type { Attribution } from "../../home/germany-now.js";
+import type { Attribution } from "../../shared/answer-meta.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { creditLines, oncePerFamily, summaryCredit } from "../../shared/credit-lines.js";
 import { fillHtml } from "../../shared/html.js";

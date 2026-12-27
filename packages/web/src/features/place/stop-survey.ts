@@ -2,7 +2,7 @@
 import { esc } from "@viafrei/design";
 import { sourceNameOf } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, type Plural, pluralWith } from "../../blocks/copy.js";
-import type { Attribution } from "../../home/germany-now.js";
+import type { Attribution } from "../../shared/answer-meta.js";
 import { isKvbUnit, kvbUnitLabel } from "../../lib/kvb-units.js";
 import { isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";

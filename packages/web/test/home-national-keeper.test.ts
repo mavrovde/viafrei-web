@@ -7,7 +7,8 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_RULE, answerHoldMs, cacheClassOf, createApiCache, createApiLimiter, type ApiCache, type ApiLimiter } from "../src/api/cache.js";
-import { FUEL_BOARD_PATH, fuelBoardFromApi } from "../src/blocks/fuel-board.js";
+import { fuelBoardFromApi } from "../src/features/fuel-board/read.js";
+import { FUEL_BOARD_PATH } from "../src/features/fuel-board/rules.js";
 import { FIXTURE } from "./fuel-board-report.js";
 import type { ApiFetch } from "../src/api/client.js";
 import { NOW_NEEDS, fetchTilesFromApi } from "../src/home/from-api.js";

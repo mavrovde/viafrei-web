@@ -2,7 +2,7 @@
 import type { ApiCache } from "../../api/cache.js";
 import { apiLangOf } from "../../api/client.js";
 import { readBlock } from "../../blocks/common.js";
-import { metaOf } from "../../home/germany-now.js";
+import { metaOf } from "../../shared/answer-meta.js";
 import { withDeadline } from "../../lib/fill.js";
 import { isObj } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";

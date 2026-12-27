@@ -3,7 +3,7 @@ import type { ApiCache } from "../../api/cache.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { OSM_STATION_FAMILY, osmDecidedSlugsOf } from "../station/osm-notice.js";
 import { readStationIndex } from "../../blocks/station-index.js";
-import type { Attribution } from "../../home/germany-now.js";
+import type { Attribution } from "../../shared/answer-meta.js";
 import { isObj, objs, str } from "../../shared/json.js";
 import { isStationSlug } from "../../site/stations.js";
 

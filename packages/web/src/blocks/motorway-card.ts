@@ -11,7 +11,7 @@ import { berlinWhen, DWD_WARNINGS_FAMILY, instant, oldWarningsOf, type BlockRead
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { t } from "../i18n/index.js";
 import { packed } from "../lib/card-pack.js";
-import { standOf } from "../home/germany-now.js";
+import { standOf } from "../shared/answer-meta.js";
 
 /** The freshness sign's shape by state (today's `FRESH_ICONS`): a symbol of the page's sprite (`iconSprite`). */
 const FRESH_ICON = { live: "mwi-f-live", delayed: "mwi-f-delayed", stale: "mwi-f-stale", reference: "mwi-f-ref" } as const;

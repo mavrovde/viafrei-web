@@ -16,7 +16,7 @@ import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
 import { fetchMotorwayTopFromApi } from "../src/blocks/motorway-top.js";
 import { fetchStationTopFromApi } from "../src/features/station/top.js";
-import { fuelBoardFromApi } from "../src/blocks/fuel-board.js";
+import { fuelBoardFromApi } from "../src/features/fuel-board/read.js";
 import { fetchTilesFromApi } from "../src/home/from-api.js";
 
 const NOW = new Date("2026-12-22T09:00:00Z");

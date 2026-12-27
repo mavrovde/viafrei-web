@@ -6,7 +6,7 @@ import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { CITY_SLUG } from "../e2e/api-world-city.js";
 import { SID_CREDIT } from "../e2e/api-world-sid.js";
 import { VG2500_CREDIT_DE } from "../src/generated/vg2500.js";
-import { fuelBoardFromApi } from "../src/blocks/fuel-board.js";
+import { fuelBoardFromApi } from "../src/features/fuel-board/read.js";
 import { fetchMotorwayTopFromApi } from "../src/blocks/motorway-top.js";
 import { fetchStationTopFromApi } from "../src/features/station/top.js";
 import { fetchTilesFromApi } from "../src/home/from-api.js";

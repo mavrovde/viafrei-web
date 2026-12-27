@@ -2,7 +2,7 @@
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead, contextOf, sourcesFoot, staleSourcesHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { standOf as answerStand } from "../../home/germany-now.js";
+import { standOf as answerStand } from "../../shared/answer-meta.js";
 import { creditsOf, oncePerText } from "../../shared/credit-lines.js";
 import type { Lang } from "../../site/pages.js";
 import { SWEEP, TOWN_REGISTER } from "./rules.js";

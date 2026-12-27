@@ -4,7 +4,7 @@
  * the sign says "current" is judged by the source's own cadence (`meta.freshness[].stale`), not only by the site cache.
  */
 import { describe, expect, it } from "vitest";
-import { MOTORWAY_STAND_FAMILY, standOf, type NowMeta } from "../src/home/germany-now.js";
+import { MOTORWAY_STAND_FAMILY, standOf, type NowMeta } from "../src/shared/answer-meta.js";
 import { berlinWhen, type BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { freshHtml } from "../src/blocks/motorway-card.js";

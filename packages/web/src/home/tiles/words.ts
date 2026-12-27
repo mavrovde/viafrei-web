@@ -4,7 +4,7 @@ import { nameHtml } from "../../shared/html.js";
 import { duration } from "../../shared/moments.js";
 import type { Lang } from "../../site/pages.js";
 import { tt, type TileKey } from "../copy.js";
-import type { NowSeen } from "../germany-now.js";
+import type { NowSeen } from "../../shared/answer-meta.js";
 import { JUST_NOW_S } from "./rules.js";
 
 /** A share as the tiles print it: the number, a space, the per-cent sign. */

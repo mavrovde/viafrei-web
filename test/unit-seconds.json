@@ -177,6 +177,8 @@
   "packages/web/test/late-sheet.test.ts": 0.1,
   "packages/web/test/layout-rules.test.ts": 0.1,
   "packages/web/test/legacy-redirects.test.ts": 0.1,
+  "packages/web/test/legal-blocks.test.ts": 0.1,
+  "packages/web/test/legal-pins.test.ts": 7,
   "packages/web/test/legal-strings.test.ts": 0.2,
   "packages/web/test/licence-class.test.ts": 0.1,
   "packages/web/test/licence-files.test.ts": 0.1,

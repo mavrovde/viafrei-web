@@ -16,7 +16,7 @@ import { ROAD_WEATHER_HOURS } from "../src/features/place/road-forecast.js";
 import { readPlaceCards, type PlaceCardReads } from "../src/features/place/reads.js";
 import { sameParkingName } from "../src/lib/parking-names.js";
 import { coachParkingFactsOf, parkingTimesOf, streetParkingFactsOf } from "../src/lib/parking-context.js";
-import { metaOf } from "../src/home/germany-now.js";
+import { metaOf } from "../src/shared/answer-meta.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
 

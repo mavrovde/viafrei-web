@@ -1,17 +1,17 @@
 /**
  * The Datenschutzerklärung's "Nutzungsstatistik" paragraph (#532) is pinned to
  * the ledger it describes: the hourly window it names is the fold's constant,
- * and every field the ledger never stores is named as not stored. Read as text
- * (tests may read the register; the web runtime imports nothing from the
- * database-holding workspaces — check_web_boundary.sh).
+ * and every field the ledger never stores is named as not stored. The notice is
+ * read as it is printed (`privacy-notice.ts`), the ledger from the app's
+ * recorded facts.
  *
  * Its recipient sentence depends on the `analytics` flag (#536, the
  * data-steward's ruling of 2026-10-11, condition d): WITH a tag the daily
  * totals go to GA4 and the page must say so; WITHOUT one the export is off
  * (`offReason` in packages/ingest/src/cli/usage-analytics.ts) and the old
- * "an niemanden weitergegeben" is the true sentence. Both branches of the
- * conditional are sliced out of the source and pinned apart, so a sentence
- * moved into the wrong branch, or out of the conditional altogether, fails.
+ * "an niemanden weitergegeben" is the true sentence. Two notices are
+ * printed, with a tag and without one, and compared: a sentence shown by the
+ * wrong one, or by both, fails.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

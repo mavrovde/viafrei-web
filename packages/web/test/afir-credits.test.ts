@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { renderChargingPage } from "../src/features/charging/page.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { tt } from "../src/home/copy.js";
-import { metaOf } from "../src/home/germany-now.js";
+import { metaOf } from "../src/shared/answer-meta.js";
 import { snapshotOf } from "./api-mock.js";
 
 type Row = { family: string; domain: string; publisher: string; attribution: string; licence: string | null; licenceUrl: string | null; shareAlike: boolean; termsUrl: string | null; sourceUrl: string | null; dataAsOf: string | null; staleAfterS: number | null };

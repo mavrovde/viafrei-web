@@ -9,7 +9,7 @@
  */
 import { creditLine as creditFrame, esc, raw } from "@viafrei/design";
 import { tt } from "../home/copy.js";
-import type { Attribution, NowMeta } from "../home/germany-now.js";
+import type { Attribution, NowMeta } from "./answer-meta.js";
 import { t } from "../i18n/index.js";
 import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
 import { datedCredit } from "../site/attribution-year.js";

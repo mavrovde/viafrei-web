@@ -14,7 +14,7 @@ import type { ApiCache, CachedReadOptions } from "../../api/cache.js";
 import { atOf, berlinWhen, type BlockRead, contextOf, readBlock, sourcesFoot } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import type { BlockHtml } from "../../blocks/motorway-top.js";
-import { standOf as answerStand } from "../../home/germany-now.js";
+import { standOf as answerStand } from "../../shared/answer-meta.js";
 import { t } from "../../i18n/index.js";
 import { restRow, rowsFold } from "../../lib/card-rows.js";
 import { TAGS } from "../../lib/dates.js";

@@ -6,7 +6,7 @@
 import { type ApiCache, type ApiCacheOptions, createApiCache, siteApiLimiter } from "../../api/cache.js";
 import { type ApiGetPath, apiLangOf, type ApiParams } from "../../api/client.js";
 import type { BlockRead } from "../../blocks/common.js";
-import { type Attribution, metaOf } from "../../home/germany-now.js";
+import { type Attribution, metaOf } from "../../shared/answer-meta.js";
 import { withDeadline } from "../../lib/fill.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, nextCursorOf } from "../../lib/sitemap-api.js";
 import { isObj } from "../../shared/json.js";

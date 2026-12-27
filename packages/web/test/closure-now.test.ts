@@ -20,7 +20,7 @@ import { landCountsOf, roadsOf } from "../src/features/state/counts.js";
 import { stateFirstHtml } from "../src/features/state/first.js";
 import type { StateReads } from "../src/features/state/read.js";
 import { longClosures } from "../src/features/state/situations.js";
-import { metaOf } from "../src/home/germany-now.js";
+import { metaOf } from "../src/shared/answer-meta.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { exampleOf, snapshotOf } from "./api-mock.js";
 

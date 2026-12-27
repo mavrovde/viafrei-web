@@ -4,7 +4,8 @@ import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { tileCredits } from "../../shared/credit-lines.js";
 import type { Lang } from "../../site/pages.js";
 import { tt, type TileKey } from "../copy.js";
-import type { Attribution, NowSeen, Outcome, PartBase } from "../germany-now.js";
+import type { Outcome, PartBase } from "../germany-now.js";
+import type { Attribution, NowSeen } from "../../shared/answer-meta.js";
 import { judgePart, stateOf, unanswered, type RenderContext, type ShownPart } from "./part.js";
 import { ageWords } from "./words.js";
 

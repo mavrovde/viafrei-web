@@ -23,7 +23,7 @@ import { CHARGING_NEAR_PATH, CHARGING_SITE_PATH } from "../src/features/charging
 import { siteOf } from "../src/features/charging/site.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { metaOf } from "../src/home/germany-now.js";
+import { metaOf } from "../src/shared/answer-meta.js";
 import { isOwnSite } from "../src/features/place/charging.js";
 import { resolveChargingPageFromApi } from "../src/features/charging/resolve.js";
 import { expectFrames } from "./object-cards-check.js";

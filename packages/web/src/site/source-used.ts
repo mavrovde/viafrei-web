@@ -7,7 +7,7 @@ const used = new Set<string>();
 /** More families than the API could ever credit: the set stops growing here. */
 const MOST = 5000;
 
-/** Every answer's meta passes here (`home/germany-now.ts` `metaOf`). */
+/** Every answer's meta passes here (`shared/answer-meta.ts` `metaOf`). */
 export function noteUsed(attribution: readonly { readonly family: string }[]): void {
   for (const a of attribution) if (!used.has(a.family) && used.size < MOST) used.add(a.family);
 }
