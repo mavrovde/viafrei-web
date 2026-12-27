@@ -94,14 +94,14 @@ function exitAttrsOf(p: PageParts, exit: Junction): string {
 }
 
 /**
- * An exit page's robots: `index, follow` when the exit list names the page as its own address, as the exit sitemap
- * does, else `noindex, follow`. `unknown` when no list was read (the exit sitemap is a 503 then): no verdict, and the
- * page writes no mark.
+ * An exit page's robots: `index, follow` when the exit list has an address for it, its own or, for the further points of
+ * an interchange, another page's: that page is named by the canonical alone, for a `noindex` beside it would say two
+ * things of one page (viafrei-web#358). `noindex, follow` when the list has none. `unknown` when no list was read (the
+ * exit sitemap is a 503 then): no verdict, and the page writes no mark.
  */
-function exitRobots(road: string, exit: Junction, verdict: ExitVerdict): string {
+function exitRobots(verdict: ExitVerdict): string {
   if (verdict === "unknown") return "unknown";
-  const own = verdict !== "unlisted" && verdict.road === road && verdict.slug === junctionSlug(exit);
-  return own ? "index, follow" : "noindex, follow";
+  return verdict === "unlisted" ? "noindex, follow" : "index, follow";
 }
 
 /** The page's root tag: its search head, its robots and, on an exit page, its exit. */
@@ -109,7 +109,7 @@ export function pageRootTag(p: PageParts): string {
   const { exit } = p;
   // the search head is evergreen (owner 2026-12-22 09:58): what is reported now stays on the page, never in the head
   const { title, description } = motorwayPageHead(p.lang, p.road, exit, p.junctions);
-  const robots = exit === null ? "index, follow" : exitRobots(p.road, exit, p.view.verdict);
+  const robots = exit === null ? "index, follow" : exitRobots(p.view.verdict);
   const exitAttrs = exit === null ? "" : exitAttrsOf(p, exit);
   return `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${robots}"${exitAttrs} aria-labelledby="motorway-now-t">`;
 }

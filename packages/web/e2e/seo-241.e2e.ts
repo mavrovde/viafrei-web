@@ -101,7 +101,7 @@ describe("an exit page's head (#1025), German and English", () => {
       // seo-heads-spec 2026-12-22: the evergreen description leads with the road and the exit, and carries nothing of the read
       expect(description).toMatch(/^A7 [^:]+: /u);
       expect(description).not.toMatch(/Stand|\d{1,2}:\d{2}/);
-      // the exit rule indexes it (a live item there): no index directive; `noarchive` exactly when its around block
+      // the exit rule indexes it : no index directive; `noarchive` exactly when its around block
       // carries the fuel card (#1188, the MTS-K terms), and nothing else
       expect(robotsOf(r.body)).toEqual(exitRobots(true, r.body));
       expect(one(r.body, /<link rel="canonical" href="([^"]+)"/)).toBe(`${ORIGIN}${path}`);
@@ -138,15 +138,13 @@ describe("an exit page's head (#1025), German and English", () => {
       for (const t of targets) expect((await get(t)).status, t).toBe(200);
     });
   }
-  it("an exit with nothing reported and no open facility is noindex, follow — still a page, still linked", async () => {
+  it("every exit of a road is indexable, with something reported or nothing (viafrei-web#358)", async () => {
     const a61 = await get("/de/autobahn/a61");
     const exits = linksOf("/de/autobahn/a61", /<ol class="motorway__junctions motorway__strip"[^>]*>[\s\S]*?<\/ol>/.exec(a61.body)?.[0] ?? "").filter((p) => /\/exit-/.test(p));
     expect(exits.length).toBeGreaterThan(5);
     const bodies = await Promise.all(exits.slice(0, 12).map(async (p) => (await get(p)).body));
-    // the exit rule's verdict, with `noarchive` added exactly where the fuel card stands (#1188): at least one exit is
-    // noindex, and every exit carries one of the two verdicts and nothing else
-    expect(bodies.some((b) => robotsOf(b) === exitRobots(false, b))).toBe(true);
-    expect(bodies.every((b) => [exitRobots(true, b), exitRobots(false, b)].includes(robotsOf(b)))).toBe(true);
+    // `noarchive` stands exactly where the fuel card does (#1188), and nothing else
+    expect(bodies.map((b) => robotsOf(b))).toEqual(bodies.map((b) => exitRobots(true, b)));
   });
   it("a query on an exit page is a variant (noindex) with the bare exit page as its canonical; a trailing slash is a 301", async () => {
     const path = await liveExit("de");

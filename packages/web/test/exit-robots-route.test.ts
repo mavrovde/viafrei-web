@@ -3,8 +3,8 @@
  * (no exit list was ever read by this process: a fresh replica while the API is slow). Unknown was answered `noindex`,
  * which takes a good page out of an index; a crawler now gets the 503 with `Retry-After` the site gives it for any page
  * it could not read, and a person the page with no robots mark. The exit sitemap stands on the same list in each state.
- * SYNTHETIC: the recorded road with one junction of the A3 (as `verified-exit-read.test.ts`), which is an interchange
- * with the A8 in the register of the last case. Loopback only.
+ * SYNTHETIC: the recorded road with one junction of the A3 (as `verified-exit-read.test.ts`), an interchange
+ * with the A8 in one case. Loopback only.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
@@ -40,7 +40,7 @@ let saved: string | undefined;
 
 beforeAll(async () => {
   saved = process.env["VIAFREI_API_URL"];
-  api = await startApiMockServer({ offered: RELEASE_A, fields: "all", respond: { listMotorways: (u) => (u.searchParams.get("with_exits") === "true" ? register() : motorways({ A3: [PASSAU] })()) } });
+  api = await startApiMockServer({ offered: RELEASE_A, fields: "all", respond: { listMotorways: (u) => (u.searchParams.get("with_exits") === "true" ? register() : motorways({ A3: [PASSAU], A8: [PASSAU] })()) } });
   process.env["VIAFREI_API_URL"] = api.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
@@ -68,12 +68,12 @@ beforeEach(async () => {
   h.clearHeldSitemaps();
 });
 
-const get = async (ua: string, query = ""): Promise<{ readonly status: number; readonly retryAfter: string | null; readonly robots: readonly string[]; readonly html: string }> => {
+const get = async (ua: string, query = "", road = "a3"): Promise<{ readonly status: number; readonly retryAfter: string | null; readonly robots: readonly string[]; readonly html: string }> => {
   const mod = (await vite!.ssrLoadModule(FILE)) as { default: Parameters<AstroContainer["renderToResponse"]>[0] };
   const locals: App.Locals = { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" };
   const r = await container.renderToResponse(mod.default, {
-    params: { lang: "de", road: "a3", rest: EXIT },
-    request: new Request(`https://viafrei.de${PATH}${query}`, { headers: { "accept-language": "de", "user-agent": ua } }),
+    params: { lang: "de", road, rest: EXIT },
+    request: new Request(`https://viafrei.de/de/autobahn/${road}/${EXIT}${query}`, { headers: { "accept-language": "de", "user-agent": ua } }),
     locals,
   });
   const html = await r.text();
@@ -105,6 +105,21 @@ describe("an exit page's robots in the three states of the exit list", () => {
     const file = await exitsFile();
     expect(file.status).toBe(200);
     expect(await file.text()).not.toContain(`${PATH}<`);
+  }, 60_000);
+
+  it("the second page of an interchange names the first as its canonical and carries no noindex; the exit file lists the first alone", async () => {
+    const crossing = { ...PASSAU, kind: "interchange" };
+    register = motorways({ A3: [crossing], A8: [{ ...crossing, id: "58:1:900" }] });
+    const canonicals = (html: string): readonly string[] => all(html, 'link[rel="canonical"]').map((e) => String(e.attrs["href"]));
+    for (const road of ["a3", "a8"]) {
+      const p = await get(CRAWLER, "", road);
+      expect([p.status, noindex(p.robots), canonicals(p.html)], road).toEqual([200, false, [`https://viafrei.de${PATH}`]]);
+    }
+    // an address with a query is a variant of either and stays out
+    expect(noindex((await get(CRAWLER, "?r=5", "a8")).robots)).toBe(true);
+    const file = await (await exitsFile()).text();
+    expect(all(file, "loc")).toHaveLength(1);
+    expect(file).toContain(`${PATH}<`);
   }, 60_000);
 
   it("unknown: a crawler the 503 with Retry-After, a person the page with no noindex; the exit file is a 503 too", async () => {
