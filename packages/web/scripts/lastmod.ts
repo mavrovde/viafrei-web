@@ -73,7 +73,7 @@ export const ENTRY: Readonly<Record<Exclude<PageId, "404" | "news"> | "place" | 
   fuel: "src/pages/[lang]/fuel.astro",
   impressum: "src/pages/[lang]/impressum.astro",
   datenschutz: "src/pages/[lang]/datenschutz.astro",
-  // #707: the terms of use (the text is `src/site/terms.ts`, reached through the layout's imports)
+  // #707: the terms of use (the text is `src/legal/terms/`, reached through `site/legal-texts.ts`)
   terms: "src/pages/[lang]/terms.astro",
   // the road hub (GSC 2026-12-21)
   roads: "src/pages/[lang]/road.astro",

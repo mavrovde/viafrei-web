@@ -19,7 +19,7 @@ import { describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { SID_ACCEPT, SID_JS, SID_ROUTE, SID_STORE_JS, SID_STORE_KEY, sidFiguresHtml, sidGateHtml, sidNoteHtml, sidPurposeHtml, sidRoadGateHtml, sidScript } from "../src/lib/sid.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
-import { TERMS } from "../src/site/terms.js";
+import { TERMS } from "../src/legal/terms.js";
 import { PRIVACY } from "./privacy-notice.js";
 
 type Store = { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void };
@@ -482,7 +482,7 @@ describe("no figure without the licence notice (owner 2026-12-22)", () => {
     const href = lang === "de" ? "/terms#sid" : `/${lang}/terms#sid`;
     expect(text(first(notice[0]!, `a[href="${href}"]`)!)).toBe(BLOCKS_COPY[lang].sid.terms);
     // the purpose is section 2 a) as the terms page publishes it, label and text, not a second wording
-    const [label, purpose] = TERMS[lang].items[0]!;
+    const { label, text: purpose } = TERMS[lang].items[0]!;
     expect(label.trim()).not.toBe("");
     expect(purpose.trim()).not.toBe("");
     expect(text(first(notice[0]!, "strong")!)).toBe(label);

@@ -1,0 +1,41 @@
+{
+  "title": "Conditions d'utilisation",
+  "asOf": "En vigueur au : {y}-{m}-{d} · version {v}",
+  "binding": "Ceci est une traduction ; seul le {link} fait foi.",
+  "bindingLink": "texte allemand",
+  "s1h": "1. Champ d'application.",
+  "s1": "Les présentes conditions s'appliquent aux données que ViaFrei ({name}, voir {imprint}) met à disposition sur viafrei.de et via le point d'accès MCP mcp.viafrei.de, lorsqu'une source exige que nous vous transmettions ses conditions. Vous les acceptez lorsque vous consultez ces données en cliquant sur le bouton prévu à cet effet ou lorsque vous confirmez votre accord dans votre assistant d'IA. Actuellement, seule la section 2 est concernée.",
+  "s2h": "2. Occupation des parkings poids lourds (Stellplatz-Informationsdienst de Toll Collect GmbH).",
+  "s2a": "Les données dont la ligne de source mentionne le Stellplatz-Informationsdienst (SID) de Toll Collect GmbH peuvent être utilisées gratuitement, y compris à des fins commerciales ; vous pouvez les reproduire, les transmettre, les modifier et les combiner avec d'autres données.",
+  "s2link": "S'appliquent en outre les {link}.",
+  "tc": "conditions d'utilisation de Toll Collect GmbH pour le Stellplatz-Informationsdienst, version 1.0 du 10 avril 2026",
+  "s2b": "Leurs points 6 et 7 décrivent comment l'occupation est déterminée et où s'arrête sa précision. Vous vous engagez à ce qui suit :",
+  "items": [
+    {
+      "label": "Finalité :",
+      "text": "vous utilisez les données uniquement comme aide pour repérer les places de stationnement occupées. Elles ne prédisent pas de manière fiable ou exacte si une place est libre. Vos obligations légales restent inchangées, en particulier l'aptitude à la conduite et les temps de conduite et de repos."
+    },
+    {
+      "label": "Pas d'identification :",
+      "text": "vous ne traitez pas les données pour identifier des véhicules ou des personnes. Cela vaut aussi en combinaison avec d'autres données et lors de l'utilisation de l'intelligence artificielle."
+    },
+    {
+      "label": "Source :",
+      "text": "vous indiquez la source à chaque utilisation : « {source} »."
+    },
+    {
+      "label": "Transmission :",
+      "text": "si vous transmettez les données à des tiers sous quelque forme que ce soit, vous les informez expressément des présentes conditions et de l'inexactitude possible décrite au point e. Vous obligez contractuellement ces tiers à respecter les conditions de la présente section. La transmission ne doit créer aucune responsabilité de Toll Collect GmbH envers ces tiers."
+    },
+    {
+      "label": "Avertissement :",
+      "text": "les données peuvent être inexactes, incomplètes ou obsolètes et ne prétendent pas être complètes ou exactes à tout moment. Toll Collect GmbH n'est pas votre partenaire contractuel et ne vous donne aucune garantie."
+    },
+    {
+      "label": "Fin :",
+      "text": "si Toll Collect GmbH restreint ou interdit l'utilisation, votre droit prend fin dans la même mesure. À notre demande, vous supprimez sans délai les données enregistrées et nous confirmez la suppression sous forme de texte."
+    }
+  ],
+  "s3h": "3. Droit applicable.",
+  "s3": "Le droit allemand s'applique. Les dispositions impératives de protection des consommateurs de l'État dans lequel vous avez votre résidence habituelle restent applicables."
+}

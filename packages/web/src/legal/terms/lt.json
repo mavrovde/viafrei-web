@@ -1,0 +1,41 @@
+{
+  "title": "Naudojimo sąlygos",
+  "asOf": "Galioja nuo: {y}-{m}-{d} · {v} versija",
+  "binding": "Tai vertimas; privalomas yra {link}.",
+  "bindingLink": "tekstas vokiečių kalba",
+  "s1h": "1. Taikymo sritis.",
+  "s1": "Šios sąlygos taikomos duomenims, kuriuos ViaFrei ({name}, žr. {imprint}) teikia svetainėje viafrei.de ir per MCP galinį tašką mcp.viafrei.de, jei šaltinis reikalauja, kad jo sąlygas perduotume jums. Jūs su jomis sutinkate, kai atitinkamus duomenis gaunate spustelėdami tam skirtą mygtuką arba kai sutikimą patvirtinate savo dirbtinio intelekto asistente. Šiuo metu tai susiję tik su 2 skirsniu.",
+  "s2h": "2. Sunkvežimių stovėjimo aikštelių užimtumas (Toll Collect GmbH Stellplatz-Informationsdienst).",
+  "s2a": "Duomenis, kurių šaltinio eilutėje nurodyta Toll Collect GmbH paslauga Stellplatz-Informationsdienst (SID), galite nemokamai, taip pat komerciniais tikslais, naudoti, dauginti, perduoti, keisti ir sieti su kitais duomenimis.",
+  "s2link": "Papildomai taikomos {link}.",
+  "tc": "Toll Collect GmbH paslaugos Stellplatz-Informationsdienst naudojimo sąlygos, 1.0 versija, 2026 m. balandžio 10 d.",
+  "s2b": "Jų 6 ir 7 punktuose aprašyta, kaip nustatomas užimtumas ir kur baigiasi jo tikslumas. Jūs įsipareigojate:",
+  "items": [
+    {
+      "label": "Paskirtis:",
+      "text": "duomenis naudojate tik kaip pagalbinę priemonę užimtai stovėjimo vietai atpažinti. Jie patikimai ar tiksliai nenuspėja, ar vieta laisva. Jūsų teisinės pareigos lieka nepakitusios, ypač tinkamumas vairuoti ir vairavimo bei poilsio laikas."
+    },
+    {
+      "label": "Jokio identifikavimo:",
+      "text": "duomenų netvarkote siekdami identifikuoti atskiras transporto priemones ar asmenis. Tai taikoma ir siejant su kitais duomenimis bei naudojant dirbtinį intelektą."
+    },
+    {
+      "label": "Šaltinis:",
+      "text": "kiekvieną kartą naudodami nurodote šaltinį: „{source}“."
+    },
+    {
+      "label": "Perdavimas:",
+      "text": "jei duomenis bet kokia forma perduodate tretiesiems asmenims, aiškiai juos informuojate apie sąlygas ir apie galimą netikslumą pagal e punktą. Sutartimi įpareigojate trečiuosius asmenis laikytis šio skirsnio sąlygų. Perdavimas negali sukurti jokios Toll Collect GmbH atsakomybės tretiesiems asmenims."
+    },
+    {
+      "label": "Pastaba:",
+      "text": "duomenys gali būti netikslūs, neišsamūs arba pasenę ir nepretenduoja į išsamumą ar teisingumą bet kuriuo metu. Toll Collect GmbH nėra jūsų sutarties šalis ir jums neteikia jokios garantijos."
+    },
+    {
+      "label": "Pabaiga:",
+      "text": "jei Toll Collect GmbH apriboja arba uždraudžia naudojimą, jūsų teisė baigiasi tokia pačia apimtimi. Mūsų prašymu nedelsdami ištrinate saugomus duomenis ir patvirtinate mums ištrynimą raštu."
+    }
+  ],
+  "s3h": "3. Taikytina teisė.",
+  "s3": "Taikoma Vokietijos teisė. Imperatyviosios valstybės, kurioje yra jūsų įprastinė gyvenamoji vieta, vartotojų apsaugos nuostatos lieka nepakitusios."
+}

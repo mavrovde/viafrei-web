@@ -41,7 +41,7 @@ import { lorryReportRow } from "../features/place/parking-rows.js";
 import { PLACE_RINGS_M } from "../features/place/rules.js";
 import { cappedBody } from "./capped-body.js";
 import { SITE_ORIGIN } from "../site/endpoints.js";
-import { TERMS } from "../site/terms.js";
+import { TERMS } from "../legal/terms.js";
 import { isObj, objOf } from "../shared/json.js";
 
 /** The public route. */
@@ -160,7 +160,7 @@ export function sidNoteHtml(lang: Lang): string {
  * itself as the terms page publishes it (`TERMS[lang].items[0]`: its label and its text, no second wording).
  */
 export function sidPurposeHtml(lang: Lang): string {
-  const [label, purpose] = TERMS[lang].items[0] ?? ["", ""];
+  const { label, text: purpose } = TERMS[lang].items[0] ?? { label: "", text: "" };
   return `<p class="pcard__note sid-notice">${withTerms(lang, BLOCKS_COPY[lang].sid.accepted)} <strong>${esc(label)}</strong> ${esc(purpose)}</p>`;
 }
 

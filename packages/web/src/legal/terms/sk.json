@@ -1,0 +1,41 @@
+{
+  "title": "Podmienky používania",
+  "asOf": "Stav k: {y}-{m}-{d} · verzia {v}",
+  "binding": "Toto je preklad; záväzné je {link}.",
+  "bindingLink": "nemecké znenie",
+  "s1h": "1. Pôsobnosť.",
+  "s1": "Tieto podmienky platia pre údaje, ktoré ViaFrei ({name}, pozri {imprint}) poskytuje na viafrei.de a prostredníctvom koncového bodu MCP mcp.viafrei.de, ak zdroj vyžaduje, aby sme vám jeho podmienky odovzdali. Súhlasíte s nimi, keď si príslušné údaje vyžiadate kliknutím na na to určené tlačidlo alebo keď súhlas potvrdíte vo svojom asistentovi s umelou inteligenciou. V súčasnosti sa to týka iba oddielu 2.",
+  "s2h": "2. Obsadenosť parkovísk pre nákladné vozidlá (Stellplatz-Informationsdienst spoločnosti Toll Collect GmbH).",
+  "s2a": "Údaje, ktorých riadok so zdrojom uvádza Stellplatz-Informationsdienst (SID) spoločnosti Toll Collect GmbH, smiete bezplatne, aj komerčne, používať, rozmnožovať, odovzdávať, upravovať a prepájať s inými údajmi.",
+  "s2link": "Doplnkovo platia {link}.",
+  "tc": "podmienky používania spoločnosti Toll Collect GmbH pre Stellplatz-Informationsdienst, verzia 1.0 z 10. apríla 2026",
+  "s2b": "Ich body 6 a 7 opisujú, ako sa obsadenosť zisťuje a kde končí jej presnosť. Zaväzujete sa:",
+  "items": [
+    {
+      "label": "Účel:",
+      "text": "údaje používate iba ako pomôcku na rozpoznanie obsadeného parkovacieho priestoru. Spoľahlivo ani presne nepredpovedajú, či je miesto voľné. Vaše zákonné povinnosti zostávajú nedotknuté, najmä spôsobilosť viesť vozidlo a čas jazdy a odpočinku."
+    },
+    {
+      "label": "Žiadna identifikácia:",
+      "text": "údaje nespracúvate na identifikáciu jednotlivých vozidiel alebo osôb. To platí aj v spojení s inými údajmi a pri použití umelej inteligencie."
+    },
+    {
+      "label": "Zdroj:",
+      "text": "pri každom použití uvádzate zdroj: „{source}“."
+    },
+    {
+      "label": "Odovzdávanie:",
+      "text": "ak údaje v akejkoľvek forme odovzdávate tretím osobám, výslovne ich upozorníte na podmienky a na možnú nepresnosť podľa písmena e. Zmluvne zaviažete tretie osoby dodržiavať podmienky tohto oddielu. Odovzdanie nesmie založiť žiadnu zodpovednosť spoločnosti Toll Collect GmbH voči tretím osobám."
+    },
+    {
+      "label": "Upozornenie:",
+      "text": "údaje môžu byť nepresné, neúplné alebo zastarané a nenárokujú si úplnosť ani správnosť v každom okamihu. Spoločnosť Toll Collect GmbH nie je vašou zmluvnou stranou a voči vám nepreberá žiadnu záruku."
+    },
+    {
+      "label": "Ukončenie:",
+      "text": "ak spoločnosť Toll Collect GmbH obmedzí alebo zakáže používanie, vaše právo zaniká v rovnakom rozsahu. Na našu výzvu bezodkladne vymažete uložené údaje a výmaz nám potvrdíte v textovej forme."
+    }
+  ],
+  "s3h": "3. Rozhodné právo.",
+  "s3": "Platí nemecké právo. Kogentné predpisy na ochranu spotrebiteľa štátu, v ktorom máte obvyklý pobyt, zostávajú nedotknuté."
+}

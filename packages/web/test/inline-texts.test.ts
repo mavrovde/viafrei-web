@@ -18,7 +18,6 @@ const SRC = fileURLToPath(new URL("../src", import.meta.url));
 /** Files that are text by their nature, or data of names. */
 const TEXT_FILES: Readonly<Record<string, string>> = {
   "generated/": "written by a script",
-  "site/terms.ts": "the terms of use, a legal text with its own review",
   "components/Legal": "legal texts with their own review",
   "overload/copy.ts": "the busy page, sent before anything else is loaded",
   "site/discovery.ts": "files for machines, English and German by design",
@@ -157,7 +156,6 @@ const LANGUAGE_FACTS: Readonly<Record<string, readonly [times: number, why: stri
   "pages/[lang]/terms.astro": [1, "the German page has its own address"],
   "shared/credit-notes.ts": [1, "a licence note that exists in German and English"],
   "site/source-entry.ts": [5, "a source's own texts, each in the language it is written in"],
-  "site/terms.ts": [1, "the terms' own date"],
 };
 
 describe("original or translation is decided in one place", () => {
