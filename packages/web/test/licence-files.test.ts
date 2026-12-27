@@ -32,7 +32,7 @@ describe("the licence of this repository", () => {
   });
   it("NOTICE names every generated file that holds another publisher's data, with its credit line", () => {
     const notice = read("NOTICE");
-    for (const f of ["vg2500.ts", "vg2500-kreise.ts", "rail-infrago.ts", "motorway-ends.ts", "lcl-points.tsv", "live-examples.ts", "catalogue.json", "claude-4-answer.webp", "phone-claude-4.webp", "phone-claude-4b.webp"]) expect(notice).toContain(f);
+    for (const f of ["vg2500.ts", "vg2500-kreise.ts", "rail-infrago.ts", "motorway-ends.ts", "lcl-points.tsv", "live-examples/", "catalogue.json", "claude-4-answer.webp", "phone-claude-4.webp", "phone-claude-4b.webp"]) expect(notice).toContain(f);
     const credits = (JSON.parse(read("packages/web/src/generated/catalogue.json")) as { credits: { id: string; text: string }[] }).credits;
     for (const id of ["autobahn", "bast_lcl", "dbinfrago_streckennetz"]) expect(notice).toContain(credits.find((c) => c.id === id)!.text);
   });

@@ -3,10 +3,10 @@
  * family, the charging sites and points, the parking sites by kind, the station lifts and escalators by state and the
  * road situations by kind; with each family's freshness in `meta.freshness`. The site derives from it the parts the
  * main app's digest rendered as the charging, lorry, car-park and lifts tiles and the roads, charging and lorry facts,
- * in the shape `tiles-render.ts` renders (`NowTiles` parts), so no new operation is needed for them.
+ * in the shape `tiles/` renders (`NowTiles` parts), so no new operation is needed for them.
  *
  * What the derivation keeps from the digest, rule by rule:
- *  - a places tile counts per source and leads with one source, never a sum (`tiles-render.ts`); a source's figure is
+ *  - a places tile counts per source and leads with one source, never a sum (`tiles/`); a source's figure is
  *    its spaces (`SummaryCount.spaces` of a parking row; a source that states no capacity answers null, so its figure
  *    is its sites, under the sites' own unit, as the digest wrote a source without a capacity);
  *  - the lifts tile is one source, the largest (the digest read Deutsche Bahn's equipment list alone, the largest),

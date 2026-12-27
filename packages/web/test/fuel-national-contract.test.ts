@@ -7,7 +7,7 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { fuelNationalGradeOf, fuelNationalOf } from "../src/home/from-api.js";
-import { fuelNationalTile } from "../src/home/tiles-render.js";
+import { fuelNationalTile } from "../src/home/tiles/fuel.js";
 import { setLogSink } from "../src/lib/log.js";
 import { RELEASED, UNRECORDED } from "./api-mock.js";
 

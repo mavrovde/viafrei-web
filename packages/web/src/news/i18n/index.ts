@@ -1,10 +1,10 @@
 /**
  * The words of the News entries: one JSON file per language, `{ "<entry id>": { title, body, ask } }`. The credit
  * lines are never here: they render from the register, German and verbatim, by the entry's `credits` ids. Only types
- * come from `../entries.js`, so no module cycle forms.
+ * come from `../types.js`, so no module cycle forms.
  */
 import type { Lang } from "../../site/pages.js";
-import type { NewsText } from "../entries.js";
+import type { NewsText } from "../types.js";
 import de from "./de.json" with { type: "json" };
 import en from "./en.json" with { type: "json" };
 import ru from "./ru.json" with { type: "json" };

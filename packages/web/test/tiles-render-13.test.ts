@@ -1,5 +1,5 @@
 /**
- * The home's tile renderer (`src/home/tiles-render.ts`, viafrei-web#13), part by part, beyond the proposed example's own
+ * The home's tile renderer (`src/home/tiles/`, viafrei-web#13), part by part, beyond the proposed example's own
  * shapes (`home-tiles-13.test.ts`): the report places in German and in another language, the time words, the places,
  * lifts, station, punctuality and jams tiles in their edge states. Every part here is SYNTHETIC, built on the frame of
  * the proposed GET /v1/germany/now example (its meta and attribution lines).
@@ -7,7 +7,10 @@
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { asGermanyNow, type GermanyNow, type NowReport, type NowSeen, type NowTiles } from "../src/home/germany-now.js";
-import { aged, duration, momentText, renderTile, TILE_SOURCE_ROWS, type RenderContext } from "../src/home/tiles-render.js";
+import { aged, type RenderContext } from "../src/home/tiles/part.js";
+import { renderTile } from "../src/home/tiles/render.js";
+import { TILE_SOURCE_ROWS } from "../src/home/tiles/rules.js";
+import { duration, momentText } from "../src/home/tiles/words.js";
 import { junctionOf } from "../src/home/report-text.js";
 import { HOME_COPY, tt } from "../src/home/copy.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";

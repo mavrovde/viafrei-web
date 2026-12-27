@@ -1,6 +1,6 @@
 /**
  * The News page's "New" drafts (#588): when an integration ships, its credits
- * id appears in `catalogue.credits` with no entry in `src/news/entries.ts`.
+ * id appears in `catalogue.credits` with no entry in `src/news/facts/`.
  * `test/news.test.ts` then fails and names the id; this script prints the
  * draft a person turns into approved wording — one skeleton per top-level
  * bullet of the release's `### Added` section, with its issue, its bold lead
@@ -10,7 +10,7 @@
  *   npx tsx packages/web/scripts/news-draft.ts 1.9.16     (a named one)
  *
  * It writes nothing: the draft is printed, and only a person puts an entry in
- * `entries.ts` (the issue's "a human approves the wording").
+ * `src/news/facts/` (the issue's "a human approves the wording").
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -47,7 +47,7 @@ export function draftsFrom(block: ReleaseBlock): NewsDraft[] {
 }
 
 export function renderDrafts(drafts: readonly NewsDraft[], flagged: readonly string[]): string {
-  const lines = [`// ${flagged.length} credits id(s) with no news entry: ${flagged.join(", ") || "none"}`, "// Drafts from the CHANGELOG — a person writes the wording (every language, news/i18n/<lang>.json) before the entry goes in entries.ts.", ""];
+  const lines = [`// ${flagged.length} credits id(s) with no news entry: ${flagged.join(", ") || "none"}`, "// Drafts from the CHANGELOG — a person writes the wording (every language, news/i18n/<lang>.json) before the entry goes in news/facts/.", ""];
   for (const d of drafts) {
     lines.push(
       "{",

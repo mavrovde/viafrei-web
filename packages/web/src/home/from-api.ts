@@ -11,7 +11,7 @@
  * never kept): per grade the median and the cheapest with its station, the MTS-K note in the tile; no answer is the
  * tile's honest "not readable right now", never a kept figure. A tile of an answer that did not arrive is the home's kept last good one (`withKept`) and,
  * without one, the slot's error tile (no figure, no credit); a fact of a missing answer is the kept one or left out, as
- * on the digest path. Every other outcome is rendered by the part itself (`tiles-render.ts`).
+ * on the digest path. Every other outcome is rendered by the part itself (`tiles/`).
  *
  * The home's only source (the site reads no digest).
  */
@@ -24,7 +24,13 @@ import { isPlaceSlug } from "../site/places.js";
 import { logLine } from "../lib/log.js";
 import { readNow, type NowFacts, type NowRead, type NowTiles } from "./germany-now.js";
 import { readMotorwayReports, readNational, type MotorwaysRead, type NationalRead } from "./national.js";
-import { HOME_NEEDS, TRANSIT_ARRIVING, fuelNationalTile, fuelWithheldTile, rankedLands, renderFact, renderTile, type FuelNational, type FuelNationalGrade, type FuelNationalTown, type RenderContext, type Rendered } from "./tiles-render.js";
+import { renderFact } from "./tiles/facts.js";
+import type { Rendered } from "./tiles/frame.js";
+import { fuelNationalTile, fuelWithheldTile } from "./tiles/fuel.js";
+import type { FuelNational, FuelNationalGrade, FuelNationalTown } from "./tiles/fuel-national.js";
+import type { RenderContext } from "./tiles/part.js";
+import { rankedLands } from "./tiles/punctuality-lands.js";
+import { HOME_NEEDS, TRANSIT_ARRIVING, renderTile } from "./tiles/render.js";
 import { anyText, isInstant, isObj, nonBlank } from "../shared/json.js";
 
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;

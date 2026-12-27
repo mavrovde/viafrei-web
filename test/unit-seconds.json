@@ -155,6 +155,7 @@
   "packages/web/test/home-national-keeper.test.ts": 0.2,
   "packages/web/test/home-parity.test.ts": 11.5,
   "packages/web/test/home-tiles-13.test.ts": 0.1,
+  "packages/web/test/home-views-335.test.ts": 0.1,
   "packages/web/test/html-stream.test.ts": 0.7,
   "packages/web/test/i18n-parity.test.ts": 1,
   "packages/web/test/i18n-tool-count.test.ts": 0.1,

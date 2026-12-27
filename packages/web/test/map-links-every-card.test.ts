@@ -29,7 +29,7 @@ import { connectionsCard } from "../src/features/station/connections.js";
 import { nearbyCard } from "../src/features/station/nearby.js";
 import type { StationHeader } from "../src/features/station/sections.js";
 import { asGermanyNow, type NowReport } from "../src/home/germany-now.js";
-import { renderTile } from "../src/home/tiles-render.js";
+import { renderTile } from "../src/home/tiles/render.js";
 import { roadLorry } from "../e2e/api-world-place.js";
 import { attributionOf } from "../e2e/api-world-station.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock } from "./api-mock.js";
