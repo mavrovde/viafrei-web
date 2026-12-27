@@ -5,7 +5,7 @@
  * call that ends at the cache's ceiling (`WEB_API_MAX_TIMEOUT_MS`); unanswered, the read is null, the page has no
  * conditions (`renderMotorwayPage`: `unavailable`), and a client that is no person gets the 503 (`unavailableAnswer`),
  * which nothing held can replace on an exit page a crawler was never served. Since this change a verified crawler's
- * own read is asked again inside its budget (`api/cache.ts` `crawlerAgain`), so the page is the whole page, later.
+ * own read is asked again inside its budget (`api/cache/again.ts` `crawlerAgain`), so the page is the whole page, later.
  * Everyone else keeps today's answer: their budget is the two seconds the one call used.
  * No network: the contract mock answers, the first conditions call held until its deadline.
  */

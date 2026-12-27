@@ -109,6 +109,7 @@ export const CHROME: readonly string[] = [
   // hashed: `api/client.ts` (the language an answer is asked in), `api/place-cards.ts` (which cards answered) and
   // `api/trim.ts` (the fields the cache keeps of an answer), as each shapes what a page shows
   "src/api/cache.ts",
+  "src/api/cache/",
   "src/api/pending-operations.ts",
   // the small shared helpers, which say no words of their own: named one by one, because a shared part that does (a
   // credit line, a card's frame) is content

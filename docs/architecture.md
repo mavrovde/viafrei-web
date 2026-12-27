@@ -20,7 +20,7 @@ browser ──► the edge ──► the shell (this repository, port 8792)
 | the routes | `packages/web/src/pages/` | one file per route: the pages, the sitemaps, `robots.txt`, `llms.txt`, `/healthz`, and the same-origin `/fragment/*` routes the page's scripts fill late blocks from |
 | the copy | `packages/web/src/i18n/*.json` | every word on the site, one catalogue per language, held equal key for key |
 | the API client | `packages/web/src/api/client.ts` | the shell's one road to viafrei-api: only the operations of the pinned contract (`api/openapi.json`), each with a deadline; the site key stays inside it |
-| the API cache | `packages/web/src/api/cache.ts` | fresh copies from memory, ETag revalidation, a stale copy when the API is late, a heap budget, and a limiter on the reads in flight; per-visitor reads are never stored |
+| the API cache | `packages/web/src/api/cache.ts` (its one door), `packages/web/src/api/cache/` (one module per concern) | fresh copies from memory, ETag revalidation, a stale copy when the API is late, a heap budget, and a limiter on the reads in flight; per-visitor reads are never stored |
 | the blocks | `packages/web/src/blocks/`, `packages/web/src/lib/` | render each card or tile from the API's answer; a slow or failed read becomes that block's loading or error state, never a broken page |
 | the security headers | `packages/web/src/middleware.ts`, `packages/web/src/security/` | a Content-Security-Policy with a fresh nonce on every response |
 | the overload check | `packages/web/src/overload/` | only while viafrei-api reports itself saturated (`GET /v1/pressure`): verified crawlers pass, other clients get a fair share (record: `packages/web/PRIVACY-overload.md`) |
