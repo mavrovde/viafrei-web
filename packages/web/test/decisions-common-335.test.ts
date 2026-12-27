@@ -123,7 +123,7 @@ describe("old data is called old", () => {
   const age = (family: string, dataAsOf: string | null, stale: unknown = true): Row => ({ family, dataAsOf, stale });
   it("a line: since when, whose, and that nobody knows since when", () => {
     expect([words(staleNote("de", NOON, NOON)), words(staleNote("de", NOON, NOON, "Amt a")), words(staleNote("de", null, NOON))]).toEqual(["Stand 12:00, möglicherweise veraltet", "Amt a · Stand 12:00, möglicherweise veraltet", expect.stringContaining("veraltet") as string]);
-    expect(staleNote("de", null, NOON)).not.toContain("<time");
+    expect(each(staleNote("de", null, NOON), "time")).toEqual([]);
   });
   it("a kept copy, by its data's time, else by when it was written; a current one is not", () => {
     const old = (o: Row): string => words(staleHtml("de", { ...withMeta(o), stale: true }, NOON));

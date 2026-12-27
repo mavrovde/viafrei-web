@@ -27,7 +27,7 @@ describe("the measured streets", () => {
   it("one that lists all and holds none measures them and has no value now", () => {
     expect(parts(show(data({ states: [state({ counts: [] })] })))).toEqual(["Verkehrslage in der Nähe", "Eine Quelle misst die Straßen hier, meldet aber gerade zu keinem Abschnitt einen Wert.", "Stand 11:00"]);
   });
-  it("a list of no known state is no list", () => expect(show(data({ states: [state({ segments: [seg({ level: "new" })] })] }))).not.toContain("<ul"));
+  it("a list of no known state is no list", () => expect(each(show(data({ states: [state({ segments: [seg({ level: "new" })] })] })), "ul")).toEqual([]));
   it("a source of which nothing is shown is not credited", () => {
     const html = show(data({ states: [state(), state({ sourceFamily: "beta", measuredUtc: null })] }), ["alpha", "beta"]);
     expect(["alpha", "beta"].filter((f) => html.includes(`Amt ${f},`))).toEqual(["alpha"]);

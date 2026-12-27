@@ -63,7 +63,7 @@ describe("the lists", () => {
   });
   it("credits the sources by name, none without one", () => {
     expect([...page([st("A")], {}, ["beta", "alpha"]).matchAll(/Amt (\w+),/gu)].map((m) => m[1])).toEqual(["alpha", "beta"]);
-    expect(page([st("A")], {}, [])).not.toContain("<footer");
+    expect(each(page([st("A")], {}, []), "footer")).toEqual([]);
     expect(words(page([st("A")]))).toContain("Amt alpha,");
   });
 });
