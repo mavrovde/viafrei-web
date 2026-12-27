@@ -3,7 +3,8 @@ import { esc } from "@viafrei/design";
 import { tt } from "../copy.js";
 import type { NowTiles } from "../germany-now.js";
 import { framed, gapHtml, gapNote, isRendered, quietTile, section, type Rendered } from "./frame.js";
-import { stateOf, type RenderContext } from "./part.js";
+import { stateOf } from "./part.js";
+import type { RenderContext } from "../../shared/render-context.js";
 import { reportRow, rowNotes } from "./report-row.js";
 import { REPORT_ROWS } from "./rules.js";
 

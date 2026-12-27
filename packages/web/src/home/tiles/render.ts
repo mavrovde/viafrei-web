@@ -20,7 +20,7 @@ import { section, type Rendered } from "./frame.js";
 import { fuelWithheldTile } from "./fuel.js";
 import { jamsTile } from "./jams.js";
 import { liftsTile } from "./lifts.js";
-import type { RenderContext } from "./part.js";
+import type { RenderContext } from "../../shared/render-context.js";
 import { placesTile } from "./places.js";
 import { punctualityTile } from "./punctuality.js";
 import { reportsTile } from "./reports.js";

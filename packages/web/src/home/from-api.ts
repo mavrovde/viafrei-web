@@ -28,7 +28,7 @@ import { renderFact } from "./tiles/facts.js";
 import type { Rendered } from "./tiles/frame.js";
 import { fuelNationalTile, fuelWithheldTile } from "./tiles/fuel.js";
 import type { FuelNational, FuelNationalGrade, FuelNationalTown } from "./tiles/fuel-national.js";
-import type { RenderContext } from "./tiles/part.js";
+import type { RenderContext } from "../shared/render-context.js";
 import { rankedLands } from "./tiles/punctuality-lands.js";
 import { HOME_NEEDS, TRANSIT_ARRIVING, renderTile } from "./tiles/render.js";
 import { anyText, isInstant, isObj, nonBlank } from "../shared/json.js";

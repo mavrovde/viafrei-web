@@ -6,7 +6,8 @@ import { tt } from "../copy.js";
 import type { NowMainStation, NowTiles } from "../germany-now.js";
 import { rowWords, withheldWords } from "./area-words.js";
 import { framed, isRendered, quietTile, section, type Rendered } from "./frame.js";
-import { stateOf, type RenderContext } from "./part.js";
+import { stateOf } from "./part.js";
+import type { RenderContext } from "../../shared/render-context.js";
 import { nameLink, percent } from "./words.js";
 
 /** What the answer holds: no station the timetable knows, no trip observed at any, or rows to show. */

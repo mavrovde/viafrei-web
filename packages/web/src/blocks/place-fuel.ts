@@ -32,7 +32,7 @@ import { energyPath, isEnergySlug } from "../site/energy.js";
 import { isPlaceSlug } from "../site/places.js";
 import type { Lang } from "../site/pages.js";
 import { metaOf, type Attribution } from "../shared/answer-meta.js";
-import type { RenderContext } from "../home/tiles/part.js";
+import type { RenderContext } from "../shared/render-context.js";
 import { atOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";

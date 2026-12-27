@@ -20,7 +20,7 @@
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { metaOf } from "../shared/answer-meta.js";
-import type { RenderContext } from "../home/tiles/part.js";
+import type { RenderContext } from "../shared/render-context.js";
 import { t } from "../i18n/index.js";
 import { fuelAnswer } from "../lib/fuel-fragment.js";
 import { personAsks } from "../lib/fuel-refresh.js";

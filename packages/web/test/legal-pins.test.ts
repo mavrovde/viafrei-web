@@ -3,7 +3,8 @@
  * pages print, in every live language and under every setting that changes a text. A sentence that goes, comes or
  * changes turns the pin of its section red, and the message names the page, the setting and the section.
  *
- * What is pinned is what a reader gets: the words of a section, where its links lead, and the ids others link to.
+ * What is pinned is what a reader gets: the words of a section, where its links lead, the ids others link to, and the
+ * order of the sections.
  *
  * A legal text is changed on purpose, with the data steward's ruling. Then write the pins anew and commit them with the
  * change, so the reviewer sees which sections moved:
@@ -119,9 +120,13 @@ const pinned = (sections: Readonly<Record<string, string>>): Sections => Object.
 const NOTE = /<p class="legal__note"[^>]*>([\s\S]*?)<\/p>/u;
 const held = (): Pins => JSON.parse(readFileSync(PINS, "utf8")) as Pins;
 const RENEW = "a legal text changed: with the data steward's ruling, renew the pins as this file's head says";
-/** The sections that differ from their pins, by name; `gone` and `new` ones too. */
-const moved = (is: Sections, was: Sections | undefined): string[] =>
-  [...new Set([...Object.keys(is), ...Object.keys(was ?? {})])].flatMap((k) => (is[k] === was?.[k] ? [] : [`${k}: ${was?.[k] === undefined ? "new" : is[k] === undefined ? "gone" : "changed"}`]));
+/** The sections that differ from their pins, by name; `gone` and `new` ones too, and the same sections in another order. */
+const moved = (is: Sections, was: Sections | undefined): string[] => {
+  const [now, before] = [Object.keys(is), Object.keys(was ?? {})];
+  const differ = [...new Set([...now, ...before])].flatMap((k) => (is[k] === was?.[k] ? [] : [`${k}: ${was?.[k] === undefined ? "new" : is[k] === undefined ? "gone" : "changed"}`]));
+  const at = now.findIndex((k, i) => k !== before[i]);
+  return differ.length > 0 || at === -1 ? differ : [`${now[at] ?? ""}: stands where "${before[at] ?? ""}" stood`];
+};
 
 describe("the legal texts stand as they were ruled", () => {
   if (WRITE) {
@@ -160,6 +165,13 @@ describe("the legal texts stand as they were ruled", () => {
     // "Clarity without a tag" says what "no tag" says: Clarity runs only beside the tag
     expect(pins.datenschutz["Clarity without a tag"]).toEqual(pins.datenschutz["no tag"]);
     expect(distinct.size).toBe(Object.keys(SETTINGS).length - 1);
+  });
+
+  it("names a section that changed, came or went, and two that changed places", () => {
+    const was = { a: "1", b: "2", c: "3" };
+    expect(moved({ a: "1", b: "2", c: "3" }, was)).toEqual([]);
+    expect(moved({ a: "1", b: "9", d: "4" }, was)).toEqual(["b: changed", "d: new", "c: gone"]);
+    expect(moved({ a: "1", c: "3", b: "2" }, was)).toEqual(['c: stands where "b" stood']);
   });
 
   it("the reader sees a word, a link's address and an id, and no markup", () => {

@@ -1,17 +1,9 @@
 /** What a tile may show of its part of the answer: decided here, printed by `frame.ts`. */
 import type { RenderedState } from "@viafrei/design";
-import type { Lang } from "../../site/pages.js";
 import { isShownSource } from "../../site/source-list.js";
-import type { GermanyNow, Outcome, PartBase } from "../germany-now.js";
+import type { Outcome, PartBase } from "../germany-now.js";
 import type { Attribution, NowSeen } from "../../shared/answer-meta.js";
-
-/** What one render needs beyond the part: the answer's frame and the page. */
-export type RenderContext = {
-  readonly lang: Lang;
-  readonly meta: GermanyNow["meta"];
-  /** How long the site's cache has held the answer, in seconds; every age grows by it. */
-  readonly heldS: number;
-};
+import type { RenderContext } from "../../shared/render-context.js";
 
 /** The moment the page is read: the answer's own, plus the time the cache held it. */
 export const nowOf = (c: RenderContext): Date => new Date(Date.parse(c.meta.generatedAt) + c.heldS * 1000);

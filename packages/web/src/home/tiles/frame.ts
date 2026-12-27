@@ -6,7 +6,8 @@ import type { Lang } from "../../site/pages.js";
 import { tt, type TileKey } from "../copy.js";
 import type { Outcome, PartBase } from "../germany-now.js";
 import type { Attribution, NowSeen } from "../../shared/answer-meta.js";
-import { judgePart, stateOf, unanswered, type RenderContext, type ShownPart } from "./part.js";
+import { judgePart, stateOf, unanswered, type ShownPart } from "./part.js";
+import type { RenderContext } from "../../shared/render-context.js";
 import { ageWords } from "./words.js";
 
 const NOTE_KEY: Readonly<Record<Exclude<Outcome, "ok">, TileKey>> = { empty: "tile.emptyNote", unavailable: "tile.errorNote", timeout: "tile.timeoutNote", withheld: "tile.withheldNote" };
