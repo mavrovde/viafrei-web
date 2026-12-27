@@ -24,7 +24,7 @@ browser ──► the edge ──► the shell (this repository, port 8792)
 | the blocks | `packages/web/src/blocks/`, `packages/web/src/lib/` | render each card or tile from the API's answer; a slow or failed read becomes that block's loading or error state, never a broken page |
 | the security headers | `packages/web/src/middleware.ts`, `packages/web/src/security/` | a Content-Security-Policy with a fresh nonce on every response |
 | the overload check | `packages/web/src/overload/` | only while viafrei-api reports itself saturated (`GET /v1/pressure`): verified crawlers pass, other clients get a fair share (record: `packages/web/PRIVACY-overload.md`) |
-| the location choice | `packages/web/src/location/` | which place a visitor sees first: a remembered choice, the browser's position rounded on the device, or an approximate place looked up from the IP in a local file, never stored |
+| the location choice | `packages/web/src/location/` | which place a visitor sees first: a remembered choice, the browser's position rounded on the device, or an approximate place looked up from the IP in a local file, never stored; `island/` is what runs of it in the browser: small modules the build joins into one file |
 | the design | `packages/design` | the colour tokens, the brand stylesheet, the icons and the building blocks (cards, pills) the pages are made of |
 | the static pages | `packages/web/static/` | the one-sentence page the edge serves when the shell cannot answer, and the owner preview |
 

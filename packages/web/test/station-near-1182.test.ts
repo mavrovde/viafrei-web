@@ -31,6 +31,7 @@ import { t } from "../src/i18n/index.js";
 import { createApiCache } from "../src/api/cache.js";
 import type { ApiFetch } from "../src/api/client.js";
 import { API_BASE, createApiMock, problem } from "./api-mock.js";
+import { ISLAND_SOURCE } from "./island-source.js";
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => readFileSync(new URL(rel, REPO), "utf8");
@@ -151,7 +152,7 @@ describe("(c) nothing on this page asks the exact-position endpoint", () => {
     expect(code(read("packages/web/src/layouts/StationsPage.astro"))).toContain("const place = { ...headerPlaceFor(lang), spot: false as const };");
     expect(read("packages/web/src/layouts/StationsPage.astro")).toContain("place={place}");
     expect(read("packages/web/src/components/Header.astro")).toContain("...(place.spot === false ? { spot: false as const } : {})");
-    expect(read("packages/web/src/location/island.ts")).toContain("if (!fromBar || acc > SPOT_ACC || cfg.spot === false) return cells();");
+    expect(ISLAND_SOURCE).toContain("isExact(f) && c.spot !== false ? loadFound(i, r, f) : loadCell(");
   });
 
   it("the near script asks its own route alone, with the key in the body", () => {

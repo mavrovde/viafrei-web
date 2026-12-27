@@ -168,6 +168,7 @@
   "packages/web/test/inline-scripts.test.ts": 0.1,
   "packages/web/test/intl-formats-1072.test.ts": 0.2,
   "packages/web/test/island-file.test.ts": 0.1,
+  "packages/web/test/island-rules-335.test.ts": 0.1,
   "packages/web/test/lamp-css-n2.test.ts": 0.1,
   "packages/web/test/lane-1290.test.ts": 0.1,
   "packages/web/test/lang-agreement.test.ts": 0.1,

@@ -35,6 +35,7 @@ import { STATION_NEAR_M } from "../src/features/station/rules.js";
 import { CHALLENGE_MAX_BODY_BYTES, challengePage, POW_BATCH } from "../src/overload/challenge.js";
 import { freshAgesScript } from "../src/lib/motorway-filter.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
+import { ISLAND_SOURCE } from "./island-source.js";
 
 const KEYS = Object.keys(SETTING_SPECS) as SettingKey[];
 /** A valid value other than the default, within the range and the cross-checks. */
@@ -301,7 +302,7 @@ describe("the defaults reproduce today's values (no change unless a variable is 
     expect(cardPagerScript()).toMatch(/\)\(\{"reload":1200\}\);$/u);
     expect(freshAgesScript("de")).toMatch(/\)\(\{"lang":"de-DE","every":30000\}\);$/u);
     expect(challengePage("de", "c1.1.x.y", "n")).toContain('data-batch="128"');
-    const island = islandScript({ lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never, cell: { lat: 0, lon: 0 } });
+    const island = islandScript({ lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never });
     expect(island).toContain('"suggestMs":200,"geoPreciseMs":15000,"geoCoarseMs":7000,"geoMaxAgeMs":300000,"giveUpMs":20000,"rd":25,"rMin":1,"rMax":100');
     // the minified scripts read their configuration, never a number of their own
     expect(INLINE_SCRIPTS.refresh).toMatch(/^\(function\((\w+)\)\{/u);
@@ -338,7 +339,7 @@ describe("at boot", () => {
     expect([API_MAX_IN_FLIGHT, API_MAX_IN_FLIGHT_ENV, DEFAULT_TILE_TIMEOUT_MS, DEFAULT_PLACE_TIMEOUT_MS]).toEqual([4, "VIAFREI_API_MAX_IN_FLIGHT", 2_000, 2_000]);
     expect([SETTINGS.upstreamIdleMs, SETTINGS.keepAliveTimeoutMs, SETTINGS.headersTimeoutMs]).toEqual([UPSTREAM_IDLE_MS, KEEP_ALIVE_TIMEOUT_MS, HEADERS_TIMEOUT_MS]);
     // the browser's timers reach it through what the server renders
-    const island = islandScript({ lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never, cell: { lat: 0, lon: 0 } });
+    const island = islandScript({ lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never });
     expect(island).toContain(`"holdMs":${String(SETTINGS.islandHoldMs)},"settleMs":${String(SETTINGS.islandSettleMs)}`);
     expect([ISLAND_HOLD_MS, ISLAND_SETTLE_MS]).toEqual([8_000, 10_000]);
     // every island the server prints carries all three waits, whatever the page passes (the island has no default)
@@ -348,16 +349,15 @@ describe("at boot", () => {
       return JSON.parse(script.slice(from, script.indexOf("}, ", from) + 1)) as Record<string, unknown>;
     };
     for (const page of [
-      { lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never, cell: { lat: 0, lon: 0 } },
-      { lang: "en", server: { source: "page", at: "ags:05315000", label: "Köln" }, labels: {} as never, cell: { lat: 1, lon: 1 }, spot: false, around: { road: "A1", r: 5 } },
+      { lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never },
+      { lang: "en", server: { source: "page", at: "ags:05315000", label: "Köln" }, labels: {} as never, spot: false, around: { road: "A1", r: 5 } },
     ] as const) {
       const c = configOf(islandScript(page));
       expect([c["holdMs"], c["settleMs"], c["spotMs"]]).toEqual([SETTINGS.islandHoldMs, SETTINGS.islandSettleMs, SETTINGS.islandSpotMs]);
     }
     expect([SETTINGS.islandHoldMs, SETTINGS.islandSettleMs, SETTINGS.islandSpotMs]).toEqual([SETTING_SPECS.islandHoldMs.def, SETTING_SPECS.islandSettleMs.def, SETTING_SPECS.islandSpotMs.def]);
     // and the island's source keeps no number of its own for them
-    const islandSrc = readFileSync(join(import.meta.dirname, "..", "src", "location", "island.ts"), "utf8");
-    expect(islandSrc).not.toMatch(/cfg\.(?:holdMs|settleMs|spotMs)\s*\?\?/u);
+    expect(ISLAND_SOURCE).not.toMatch(/cfg_\.(?:holdMs|settleMs|spotMs)\s*\?\?/u);
     // no module keeps its own number for a setting: each reads SETTINGS (a named constant: its defining line)
     const src = join(import.meta.dirname, "..");
     for (const k of KEYS) {

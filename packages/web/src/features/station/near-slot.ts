@@ -7,7 +7,7 @@
  *    file, in memory; never asked for a crawler, `DNT: 1` or `Sec-GPC: 1`; only the cell goes on, to viafrei-api
  *    (`near.ts`: `/v1/location` and `/v1/stations` at the cell); DB-IP's CC BY 4.0 line stands under the block whenever the lookup ran.
  *  - L1 / L3, the browser's position and the remembered choice: what the location island wrote on a click in the
- *    place bar (the ~500 m cell rounded ON THE DEVICE, `location/island.ts`, or a pick), read by the shared near
+ *    place bar (the ~500 m cell rounded ON THE DEVICE, `location/island/`, or a pick), read by the shared near
  *    script (`lib/near-script.ts`), which writes nothing; "Ort vergessen" puts the server's block back.
  *  - No exact position: the page's island runs without the one-shot object lookup (`spot: false`), so nothing on
  *    this page asks `/fragment/spot`.

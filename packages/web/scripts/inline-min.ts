@@ -2,7 +2,7 @@
  * #1064: prints the page's inline scripts minified into
  * `src/generated/inline-scripts.json` (read by `src/lib/inline-scripts.ts`).
  * Each source becomes ONE function expression of its configuration — the
- * island `placeIsland(w, cfg)`, the motorway bar `function (C) { FILTER_JS }`,
+ * island `placeIsland(w, cfg)`, whose modules are joined first (`bundled`), the motorway bar `function (C) { FILTER_JS }`,
  * the freshness ages `function (C) { AGES_JS }` — and the page calls it with
  * its JSON, so no value is ever minified into the text.
  *
@@ -17,8 +17,8 @@
 import { ACTION_BAR_JS } from "../src/lib/action-bar.js";
 import { DESK_HEAT_JS } from "../src/features/desk/heat.js";
 import { DESK_JS } from "../src/features/desk/script.js";
-import { transformSync } from "esbuild";
-import { placeIsland } from "../src/location/island.js";
+import { fileURLToPath } from "node:url";
+import { buildSync, transformSync } from "esbuild";
 import { askAgain } from "../src/lib/fragment-retry.js";
 import { AGES_JS, FILTER_JS } from "../src/lib/motorway-filter.js";
 import { PAGER_JS } from "../src/lib/card-more.js";
@@ -38,10 +38,22 @@ import { lateReload } from "../src/lib/late-reload.js";
 import { openConnectHow } from "../src/lib/connect-how.js";
 import type { InlineScriptName } from "../src/lib/inline-scripts.js";
 
+/**
+ * A script written as modules (`entry`, whose export `name` runs it) as one function expression of `params`: esbuild
+ * joins the modules, and nothing outside them is reached. No name of the text is the page's.
+ */
+function bundled(entry: string, name: string, params: string): string {
+  const out = buildSync({ entryPoints: [fileURLToPath(new URL(`../src/${entry}`, import.meta.url))], bundle: true, minifySyntax: true, write: false, format: "esm", target: "es2020", charset: "utf8", legalComments: "none", logLevel: "silent" });
+  const text = out.outputFiles[0]?.text ?? "";
+  const modules = text.replace(/export \{\s*(\w+)\s*\};\s*$/, (_, exported: string) => (exported === name ? "" : _));
+  if (modules === text || /^\s*(?:import|export)\b/m.test(modules)) throw new Error(`inline-min: ${entry} does not join into one function of its export ${name}`);
+  return `(function (${params}) {\n${modules}\nreturn ${name}(${params});\n})`;
+}
+
 /** Each inline script's readable source, as one function expression. */
 export function inlineSources(): Readonly<Record<InlineScriptName, string>> {
   return {
-    island: `(${placeIsland.toString()})`,
+    island: bundled("location/island/run.ts", "placeIsland", "w, cfg, retry, waits"),
     retry: `(${askAgain.toString()})`,
     filter: `(function (C) {\n${FILTER_JS}\n})`,
     ages: `(function (C) {\n${AGES_JS}\n})`,
@@ -69,9 +81,15 @@ export function inlineSources(): Readonly<Record<InlineScriptName, string>> {
 /** The binding the source is assigned to while it is minified: a bare expression has no effect and would be dropped whole. */
 const HOLD = "__vfInline";
 
-/** One source minified: esbuild's whitespace, syntax and identifier minification; the binding, the trailing `;` and newline off. */
+/** The names of a script's own fields end in an underscore; no field that is stored, sent, printed or the browser's does. */
+const OWN_FIELD = /[A-Za-z]_$/;
+
+/**
+ * One source minified: esbuild's whitespace, syntax and identifier minification, and a script's own field names
+ * (`OWN_FIELD`) shortened with them; the binding, the trailing `;` and newline off.
+ */
 export function minifyInline(source: string): string {
-  const out = transformSync(`var ${HOLD}=${source};`, { minify: true, target: "es2020", loader: "js", charset: "utf8", legalComments: "none" }).code.trim();
+  const out = transformSync(`var ${HOLD}=${source};`, { minify: true, target: "es2020", loader: "js", charset: "utf8", legalComments: "none", mangleProps: OWN_FIELD }).code.trim();
   const head = `var ${HOLD}=`;
   if (!out.startsWith(head) || !out.endsWith(";")) throw new Error(`inline-min: the minifier printed an unexpected shape: ${out.slice(0, 60)}`);
   return out.slice(head.length, -1);

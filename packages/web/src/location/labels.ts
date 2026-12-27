@@ -4,7 +4,7 @@
  */
 import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
-import type { IslandLabels } from "./island.js";
+import type { IslandLabels } from "./island/config.js";
 
 export function islandLabels(lang: Lang): IslandLabels {
   return {

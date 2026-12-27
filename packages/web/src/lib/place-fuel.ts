@@ -126,7 +126,7 @@ export function placeFuelQuery(url: URL): { readonly slug: string; readonly lang
  *    (`lib/fill.ts`). A place page under load is often answered so (prod 2026-12-18, Alsdorf): the script had run on
  *    the placeholder, found no slot and was never told of the cards, so the card kept its no-script sentence and no
  *    price was ever asked;
- *  - `vf:loaded`: the location island's cards of a place chosen or found after the first render (`location/island.ts`).
+ *  - `vf:loaded`: the location island's cards of a place chosen or found after the first render (`location/island/`).
  */
 export const PLACE_FUEL_RESCAN_EVENTS = ["vf:swapped", "vf:filled", "vf:loaded"] as const;
 

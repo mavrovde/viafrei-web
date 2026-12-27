@@ -48,7 +48,7 @@ describe("#1064: the inline scripts ship minified, and the file is today's sourc
   });
 
   it("the page's three printers call the minified text with their configuration", () => {
-    expect(islandScript({ lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never, cell: { lat: 0, lon: 0 } }).startsWith(`(${INLINE_SCRIPTS.island})(window, {`)).toBe(true);
+    expect(islandScript({ lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never }).startsWith(`(${INLINE_SCRIPTS.island})(window, {`)).toBe(true);
     expect(motorwayFilterScript("de").startsWith(`(${INLINE_SCRIPTS.filter})({"lang":"de-DE"`)).toBe(true);
     expect(freshAgesScript("en").startsWith(`(${INLINE_SCRIPTS.ages})({"lang":"en`)).toBe(true);
     expect(freshAgesScript("en")).toMatch(/"every":\d+\}\);$/u);

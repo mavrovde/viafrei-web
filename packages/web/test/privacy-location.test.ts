@@ -11,6 +11,10 @@ import { all, text as nodeText } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { appFacts, appSource } from "./app-source.js";
+import { judge } from "../src/location/island/fix.js";
+import { aged } from "../src/location/island/kept.js";
+import { rungOf } from "../src/location/island/state.js";
+import { ISLAND_SOURCE } from "./island-source.js";
 import { PRIVACY } from "./privacy-notice.js";
 
 const REPO = new URL("../../../", import.meta.url);
@@ -18,7 +22,7 @@ const read = (rel: string): string => appSource(rel) ?? readFileSync(new URL(rel
 const flat = (s: string): string => s.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
 const src = PRIVACY;
 const sec = flat(src.slice(src.indexOf('<h3 id="ort">'), src.indexOf("<h2>6. Kontaktaufnahme per E-Mail</h2>")));
-const island = read("packages/web/src/location/island.ts");
+const island = ISLAND_SOURCE;
 
 describe("the privacy notice on the place (#564)", () => {
   it("is there, before section 6", () => {
@@ -33,16 +37,16 @@ describe("the privacy notice on the place (#564)", () => {
     }
     expect([...island.matchAll(/const [A-Z]+ = "(viafrei\.[a-z.]+)"/g)].map((m) => m[1]).sort()).toEqual(["viafrei.place", "viafrei.place.asked", "viafrei.place.recent"]);
     // v2.0.10: "asked" is only ever deleted, never written
-    expect(island).not.toMatch(/store\.set\(ASKED/);
-    expect(island).toContain("if (store.get(ASKED) !== null) store.del(ASKED);");
+    expect([...island.matchAll(/^.*\bASKED\b.*$/gm)].map((m) => m[0].trim())).toEqual(['const ASKED = "viafrei.place.asked";', "if (read(w, ASKED) !== null) write(w, ASKED);"]);
+    expect(island).toContain("if (value === undefined) w.localStorage.removeItem(key);");
   });
 
   it("says the area travels in the body — and the island's three requests are POSTs with a JSON body (#1171: the object lookup the third)", () => {
     expect(sec).toContain("Das Gebiet steht im Inhalt der Anfrage und nicht in deren Adresse");
     // one function asks, always by POST with a JSON body; the three requests go through it and nothing else asks
-    expect(island).toContain('const post = (url: string, body: string): Promise<any> => w.fetch(url, { method: "POST", headers: { accept: "text/html", "content-type": "application/json" }, body, credentials: "omit" });');
+    expect(island).toContain('i.w_.fetch(route, { method: "POST", headers: { accept: "text/html", "content-type": "application/json" }, body, credentials: "omit" });');
     expect((island.match(/\bfetch\(/g) ?? []).length).toBe(1);
-    expect((island.match(/\bpost\(/g) ?? []).length).toBe(3);
+    expect((island.match(/\bpost\(i, /g) ?? []).length).toBe(3);
   });
 
   describe("#1171: the one lookup with the precise position, said as the code does it", () => {
@@ -54,16 +58,17 @@ describe("the privacy notice on the place (#564)", () => {
     it("the cards still get the ~500 m area alone", () => {
       expect(sec).toContain("auf ein Gebiet von etwa 500 Metern; um die passenden Karten zu laden, wird an unseren Server nur ein solches gerundetes Gebiet übertragen.");
       // the cards' requests carry the cell key, never a coordinate
-      expect(island).toMatch(/JSON\.stringify\(\{ at, g, lang: cfg\.lang, how:/);
+      expect(island).toMatch(/JSON\.stringify\(\{\s+at: a\.at_,\s+g: a\.signed_,\s+lang,\s+how: a\.how_,/);
     });
 
     it("only after the click, only for a fix of at most 150 m — the island's bound and the digest's", () => {
       expect(sec).toContain("Eine Ausnahme gibt es, und nur unmittelbar nach Ihrem Klick auf „Meinen Standort verwenden“: Gibt Ihr Browser Ihren Standort auf höchstens 150 Meter genau an, sendet die Seite einmal die genaue Position mit dieser Genauigkeitsangabe im Inhalt der Anfrage, nicht in deren Adresse, an unseren Server");
       expect(island).toContain("const SPOT_ACC = 150;");
-      expect(island).toContain("if (!fromBar || acc > SPOT_ACC || cfg.spot === false) return cells();");
+      expect(island).toContain("isExact = (f: Fix): boolean => f.acc <= SPOT_ACC;");
+      expect(island).toContain("isExact(f) && c.spot !== false ? loadFound(i, r, f) : loadCell(");
       expect(rule).toContain("export const SPOT_MAX_ACC = Math.max(");
       // in the body: the one fetch with the position is a POST whose body carries it
-      expect(island).toMatch(/\bpost\("\/fragment\/spot", JSON\.stringify\(\{ lat, lon, acc, lang: cfg\.lang \}\)\)/);
+      expect(island).toContain('post(i, "/fragment/spot", JSON.stringify({ lat: f.lat, lon: f.lon, acc: f.acc, lang: i.cfg_.lang }))');
       expect(spot).toContain('body: JSON.stringify({ lat, lon, acc, lang: apiLangOf(lang) })');
     });
 
@@ -89,9 +94,9 @@ describe("the privacy notice on the place (#564)", () => {
 
     it("used for this lookup only, stored and logged nowhere, on the device neither — the cell is what is remembered", () => {
       expect(sec).toContain("Die genaue Position wird nur für diese eine Suche verwendet und danach verworfen; sie wird bei uns weder gespeichert noch protokolliert, die Anfrage selbst erscheint nicht im Zugriffsprotokoll nach Punkt 3, und auch auf Ihrem Gerät wird sie nicht gespeichert – gemerkt wird, wie bei jedem Klick auf „Meinen Standort verwenden“, nur das gerundete Gebiet, hier mit dem Namen der gefundenen Stelle.");
-      // the island remembers the cell key (`at = cellKey(lat, lon)`), never lat/lon
-      expect(island).toContain("remember(at, s.l, \"browser\");");
-      expect(island).toContain("let at = cellKey(lat, lon);");
+      // the island remembers the cell key, never lat/lon
+      expect(island).toContain('remember(i, at, s.name_, "browser");');
+      expect(island).toContain("const at = cellKey(f.lat, f.lon);");
       // the shell and the digest log by path or route template only, never the body (spot-route.test.ts, both packages, asserts the lines)
       expect(spot).not.toMatch(/logLine\(|console\./);
       expect((spot.match(/logFragmentFailure\(url,/g) ?? []).length).toBe(3);
@@ -265,47 +270,46 @@ describe("the privacy notice on the place (#564)", () => {
     expect(sec).toContain("Solange die Startseite einen so gemerkten Ort verwendet, steht unter der Ortsleiste „Ihr Browser merkt sich diesen Ort“ und daneben „Ort vergessen“, das ihn sofort löscht; dass dieser Hinweis gezeigt wurde, hält die Seite nirgends fest.");
     // #1153: in the header's place row, on every page
     expect(read("packages/web/src/components/PlaceBar.astro")).toContain('id="place-kept" hidden');
-    // #1224 folded the island's click wiring into its one `click(el, f)` helper (an el?.addEventListener("click", f))
-    expect(island).toContain('const click = (el: any, f: (e: any) => void): void => el?.addEventListener("click", f);');
-    expect(island).toContain('click($("place-kept-forget"), forget);');
+    expect(island).toContain('export const onClick = (el: Element | null, f: (e: Event) => void): void => el?.addEventListener("click", f);');
+    expect(island).toContain('onClick(byId(i, "place-kept-forget"), () => forgetAll(i));');
   });
 
   it("says storage arises only from a click in the place bar — and the island writes only in the bar's handlers (v2.0.10)", () => {
     expect(sec).toContain("Ihr Browser merkt sich einen Ort nur, wenn Sie ihn in der Ortsleiste der Seite selbst wählen");
     expect(sec).toContain("Ohne einen solchen Klick schreibt die Seite keinen Ort auf Ihr Gerät.");
     expect(sec).toContain("Ihre selbst getroffene Wahl unter viafrei.place und die zuletzt gewählten Orte unter viafrei.place.recent entstehen erst, wenn Sie in der Ortsleiste selbst einen Ort, „Meinen Standort verwenden“ oder „Ganz Deutschland“ wählen; die Ortsleiste sagt Ihnen vorher, dass Ihr Browser sich diese Wahl merkt. Sie sind unbedingt erforderlich, damit");
-    // the island: five writes of a choice, all through remember() and all behind a click — the pick (on the home, and
-    // since #863 on a place page, just before it navigates to the chosen place's page), "use my location" (fromBar),
-    // "Ganz Deutschland" (both of its controls, #1113) and the place radio going back from it (#1113); since #1153 the
-    // header's own pick on a page with no cards and a place page's "make this my place" button — seven, each a click;
-    // since #1158 a recent or popular chip clicked in the bar, just before it opens its own page — eight; since #1171
-    // "use my location" at an object, just before it opens the object's page (the click's cell, fromBar) — nine
-    expect((island.match(/remember\(/g) ?? []).length).toBe(9);
-    expect(island).toMatch(/if \(!fromBar \|\| acc > SPOT_ACC \|\| cfg\.spot === false\) return cells\(\);[\s\S]{0,300}remember\(at, s\.l, "browser"\);\n\s*onDone\(\);\n\s*go\(s\.h\);/u);
-    expect(island).toMatch(/if \(H\) \{\n      remember\(at, label, "manual", null, k\);/u);
-    expect(island).toMatch(/list\.contains\(a\)[^\n]*\{\n\s*supersede\(\);\n\s*remember\(at, name, "manual", null, k\);\n\s*go\(href\);/u);
-    // #1170: the same button, while the cards are the visitor's own position, adds that area to the recent places alone
-    expect(island).toMatch(/click\(mineBtn, \(\) => \{\n    const l = located\(\);\n    if \(l !== null\) \{[\s\S]{0,160}addRecent\(l, pillRaw\);[\s\S]{0,400}if \(!onPage \|\| SV\.at === null\) \{[\s\S]{0,60}remember\(SV\.at, /u);
-    // and one entry is ADDED to the recent list in one place, addRecent(), called by remember() and that click alone (the
-    // other two writes are the #706 month stamp and a chip's ×, which only keep or drop entries already there)
-    expect((island.match(/addRecent\(/g) ?? []).length).toBe(3);
-    expect((island.match(/store\.set\(RECENT,/g) ?? []).length).toBe(3);
+    // the island: nine writes of a choice, all through remember() and all behind a click: the pick (on the home, and
+    // since #863 on a place page, just before it navigates to the chosen place's page), "use my location", "Ganz
+    // Deutschland" and the place radio going back from it (#1113); since #1153 the header's own pick on a page with no
+    // cards and a place page's "make this my place" button; since #1158 a recent or popular chip clicked in the bar,
+    // just before it opens its own page; since #1171 "use my location" at an object, just before it opens its page
+    const callers = [...island.matchAll(/^.*\bremember(?:Germany)?\(i\b.*$/gm)].map((m) => m[0].trim());
+    expect(callers).toEqual([
+      'remember(i, at, label, "manual", picked);',
+      'remember(i, at, label, "manual", picked);',
+      'remember(i, at, i.name_ || label, "manual", withPage(i, at, picked));',
+      "rememberGermany(i);",
+      "else remember(i, b.at, b.label, b.how);",
+      'remember(i, at, name, "manual", pickedAs(i, pathNow(i), at));',
+      'remember(i, at, name, "manual", picked);',
+      'if (here !== null) remember(i, here, i.name_, "browser");',
+      'remember(i, at, s.name_, "browser");',
+    ]);
+    // what a position keeps is kept after a click alone
+    expect(island).toContain("if (ok && r.click_) {");
+    expect(island).toContain("if (!click_) return void takeSilently(i, r, f);");
+    // #1170: the ★ adds one's own area to the recent places alone; else one entry is added by remember()
+    expect([...island.matchAll(/\baddRecent\(i, /g)]).toHaveLength(2);
+    // one module touches the device's storage, and it writes the choice in three ways: a choice, "forget", the #706 month
+    expect(island.match(/localStorage/g)).toHaveLength(3);
+    expect(read("packages/web/src/location/island/memory.ts").match(/localStorage/g)).toHaveLength(3);
     expect(sec).toContain("darunter das über „Meinen Standort verwenden“ gefundene Gebiet, wenn Sie es mit „Als meinen Ort merken“ dazunehmen (seine Gebietskennung, nie Ihr Standort selbst)");
-    expect(island).toContain('remember(at, pillRaw || label, "manual", null, up);');
-    expect(island).toMatch(/const choose = \(at: string, label: string, href: string \| null = null, k: any = null\): void => \{\n    supersede\(\);\n    if \(onPage\) \{[\s\S]*?remember\(at, label, "manual", null, k\);\n      go\(pageOf\(at, href\)\);/u);
-    expect(island).toContain("if (ok && fromBar) {");
-    expect(island).toContain('remember(shown ?? at, pillRaw, "browser");');
-    expect(island).toContain('remember(null, "", "germany", back);');
-    expect(island).toContain("else remember(b.at, b.label, b.how);");
-    // remember() is the one place a choice is set (#1113); the other two are the #706 month stamps of what is kept
-    expect((island.match(/store\.set\(KEY,/g) ?? []).length).toBe(3);
     expect(island).not.toMatch(/remember\([^)]*"auto"\)/);
-    expect(island).toContain('if (saved !== null && saved.how === "germany") {');
   });
 
   it("says what a browser-found area does next visit and that blocking the location deletes it (steward L3)", () => {
     expect(sec).toContain("Das über „Meinen Standort verwenden“ gefundene Gebiet verwendet die Startseite beim nächsten Besuch, solange Ihr Browser keinen aktuellen Standort liefert; sperren Sie die Standortfreigabe für diese Seite in Ihrem Browser, löscht die Seite dieses Gebiet beim nächsten Besuch der Startseite, sofern Ihr Browser diese Sperre meldet; sonst löscht es „Ort vergessen“.");
-    expect(island).toContain('if (saved !== null && saved.how === "browser" && st === "denied") {');
+    expect(island).toContain('if (kept?.how === "browser" && allowed === "denied") {');
   });
 
   it("has no remember box", () => {
@@ -321,11 +325,13 @@ describe("the privacy notice on the place (#564)", () => {
     expect(sec).not.toContain("kein Ablaufdatum");
     expect(sec).toContain("höchstens aber zwölf Monate ohne Verwendung: Jeder Eintrag trägt den Monat, in dem er zuletzt verwendet wurde (ohne Tag und Uhrzeit), und beginnt die Startseite mit Ihrer Wahl, setzt sie diesen Monat auf den laufenden. Einen Eintrag, der zwölf Monate lang nicht verwendet wurde, löscht die Seite beim nächsten Besuch.");
     // #706: the period is the island's own rule
-    expect(island).toContain("const KEEP_MONTHS = 12;");
-    expect(island).toContain("if (expired(k)) store.del(KEY);");
-    expect(island).toContain("else if (unstamped(k)) store.set(KEY, { ...k, m: thisMonth });");
+    const now = 2026 * 12 + 9;
+    const entry = { at: "ags:05315000", m: now - 11 };
+    expect(aged(entry, now)).toBe(entry);
+    expect(aged({ ...entry, m: now - 12 }, now)).toBeUndefined();
+    expect(aged({ at: "ags:05315000" }, now)).toEqual({ at: "ags:05315000", m: now });
     expect(sec).toContain("Zwei Einträge, die frühere Versionen der Seite ohne einen solchen Klick angelegt haben — viafrei.place.asked und einen als „automatisch“ vermerkten Eintrag unter viafrei.place —, löscht die Seite beim nächsten Besuch.");
-    expect(island).toContain('if (store.get(KEY)?.how === "auto") store.del(KEY);');
+    expect(island).toContain('?.how === "auto") write(w, KEY);');
     // the old § 25 reason for "asked" and the automatic entry are gone with them
     expect(sec).not.toContain("Der Eintrag viafrei.place.asked ist unbedingt erforderlich");
     expect(sec).not.toContain("Einen automatischen Eintrag unter viafrei.place legt die Seite außerdem an");
@@ -344,26 +350,33 @@ describe("the privacy notice on the place (#564)", () => {
     expect(sec).toContain("Auf Ihrem Gerät wird das Gebiet nur gespeichert, wenn Sie es über „Meinen Standort verwenden“ selbst angefordert haben.");
     expect(sec).not.toContain("Bei Ihrem ersten Besuch der Startseite fragt die Seite einmal");
     // …and the island: the only automatic read is on "granted", and the sheet's button is the only other caller
-    expect(island).toContain('if (st === "granted" && (saved === null || saved.how !== "manual")) {');
-    expect(island).toContain("locate(settle, false, saved);");
-    expect(island).toContain("locate(() => undefined, true);");
-    expect((island.match(/locate\(/g) ?? []).length).toBe(2);
+    expect(rungOf("granted", null)).toBe("fix");
+    expect(rungOf("granted", { how: "browser" })).toBe("fix");
+    expect(rungOf("granted", { how: "manual" })).toBe("kept");
+    for (const state of ["prompt", "denied"]) for (const kept of [null, { how: "browser" }, { how: "manual" }, { how: "germany" }]) expect(rungOf(state, kept)).not.toBe("fix");
+    expect([...island.matchAll(/\blocate\(i, (\w+)/g)].map((m) => m[1]).sort()).toEqual(["false", "true"]);
+    expect(island).toContain('if (rung === "fix") return locate(i, false,');
     expect((island.match(/getCurrentPosition\(/g) ?? []).length).toBe(1);
   });
 
   it("says the 400 m rule for a remembered browser area — and the island applies it", () => {
     expect(sec).toContain("Haben Sie ein Gebiet über „Meinen Standort verwenden“ gemerkt (siehe „Gewählt“), kann statt des aktuellen Gebiets dieses gemerkte übertragen werden: wenn Ihr Standort höchstens 400 Meter davon entfernt liegt, wenn Ihr Browser ihn ungenauer als auf 250 Meter angibt oder er höchstens doppelt so weit davon entfernt liegt, wie Ihr Browser ihn ungenau angibt, oder wenn Ihr Browser keinen Standort liefert. Liegt Ihr Standort höchstens 400 Meter vom Gebiet der schon angezeigten Karten entfernt, wird nichts übertragen, außer ein gemerktes Gebiet ersetzt nach dieser Regel diese Karten. Ist kein Gebiet gemerkt und gibt Ihr Browser Ihren Standort ungenauer als auf 2 Kilometer an, wird er nicht verwendet und nichts übertragen.");
-    expect(island).toContain("const KEEP_M = 400;");
-    // the accuracy rule the sentence states (2026-10-13), and the numbers it names
-    expect(island).toContain("const TRUST_M = 250;");
-    expect(island).toContain("const COARSE_M = 2_000;");
-    expect(island).toContain("if (keep === null && acc > COARSE_M) return fallback();");
-    expect(island).toContain("if (near(shown, lat, lon) && (keep === null || keep.at === shown || acc <= TRUST_M)) {");
-    expect(island).toContain("else if (keep !== null && !(acc <= TRUST_M && dist(keep.at, lat, lon) > Math.max(KEEP_M, 2 * acc))) return fallback();");
-    expect(island).toContain("if (keep !== null && near(keep.at, lat, lon)) {\n            at = keep.at;");
-    const nearShown = island.slice(island.indexOf("if (near(shown, lat, lon) && ("), island.indexOf("if (keep !== null && near(keep.at"));
-    expect(nearShown).toContain("return;");
-    expect(nearShown).not.toContain("remember(");
+    // the numbers the sentence names, as the rule applies them: metres north of the kept area's point
+    const at = "pt:50.95,6.915";
+    const fix = (north: number, acc: number) => ({ lat: 50.95 + north / 111_320, lon: 6.915, acc });
+    const goes = (f: Parameters<typeof judge>[0], shown: string | null, kept: string | null) => judge(f, shown, kept).at_;
+    expect(goes(fix(399, 20), null, at)).toBe(at);
+    expect(goes(fix(1_100, 250), null, at)).toBe("pt:50.96,6.915");
+    expect(goes(fix(1_100, 251), null, at)).toBeNull();
+    expect(goes(fix(490, 250), null, at)).toBeNull();
+    expect(goes(fix(510, 250), null, at)).not.toBeNull();
+    // near the cards shown nothing is sent, unless the kept area takes their place
+    expect(judge(fix(399, 20), at, null).same_).toBe(true);
+    expect(judge(fix(399, 251), at, "pt:52.52,13.4025")).toMatchObject({ at_: null });
+    // nothing kept: a fix coarser than 2 km is not used
+    expect(goes(fix(5_000, 2_000), null, null)).not.toBeNull();
+    expect(goes(fix(5_000, 2_001), null, null)).toBeNull();
+    expect(island.slice(island.indexOf("const takeSilently"), island.indexOf("export const locate"))).not.toContain("remember(");
   });
 
   it("says how the server names a browser area — derived from the rounded cell, never a house number, not kept with you (v2.0.10)", () => {

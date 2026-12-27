@@ -2,7 +2,7 @@
  * #1088: the place headline — "Live für [📍 Kassel ▾] [🇩🇪 Ganz Deutschland]" — of the home, the place pages and the
  * motorway pages. Its markup is `components/PlaceHead.astro`; this module holds what the server decides about it
  * (`placeScopeOf`, `scopeHrefs`) and its small inline script (`PLACEHEAD_JS`), which only FOLLOWS the location island
- * (`location/island.ts`): the island announces every place it shows with `vf:place`, and this script sets which radio
+ * (`location/island/`): the island announces every place it shows with `vf:place`, and this script sets which radio
  * of the group "Bereich" is on, the source line, the IP guess's confirm row and the "aktualisiert für X" mark.
  *
  * Without JavaScript the two radios are links: the place's own address (a place page, or the home) and `?scope=de`,

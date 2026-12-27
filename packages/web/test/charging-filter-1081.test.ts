@@ -19,6 +19,7 @@ import { motorwayViewQuery, carriesMotorwayForm } from "../src/lib/motorway.js";
 import { stationLiveChoice } from "../src/features/station/choice.js";
 import { robotsTxt } from "../src/site/discovery.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
+import { ISLAND_SOURCE } from "./island-source.js";
 
 const q = (s: string): URLSearchParams => new URLSearchParams(s);
 const src = (...p: string[]): string => readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", ...p), "utf8");
@@ -34,7 +35,7 @@ describe("the keys the shell forwards (#1081 D3)", () => {
   it("#1081 phase 2: the browser scripts carry every key of the list — the refresh by construction, the island's literal held equal", () => {
     expect(CHARGING_FILTER_PAIR_SOURCE).toBe("^ev_(?:op|kw|plug|free|term)=[A-Za-z0-9%,._-]{1,200}$");
     expect(REFRESH_JS).toContain(`/${CHARGING_FILTER_PAIR_SOURCE}/.test(p)`);
-    expect(src("location", "island.ts")).toContain(`/${CHARGING_FILTER_PAIR_SOURCE}/.test(p)`);
+    expect(INLINE_SCRIPTS.island).toContain(`/${CHARGING_FILTER_PAIR_SOURCE}/`);
   });
 
   it("drops markup, a value of 300 characters, other keys, and stops at 16 values a key", () => {
@@ -73,7 +74,7 @@ describe("every surface forwards them (#1081 C7, D9)", () => {
   // charging read takes min_kw, connector, operator and access, not yet mapped): the island still sends the address
   it("the island's re-ask sends the filter in the body", () => {
     // the island reads the address and sends it in the body (#1081), as shipped
-    expect(INLINE_SCRIPTS.island).toContain(`/${CHARGING_FILTER_PAIR_SOURCE}/.test(`);
+    expect(ISLAND_SOURCE).toContain("charging_: i.charging_");
   });
 });
 

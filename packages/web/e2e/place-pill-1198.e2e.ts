@@ -2,7 +2,7 @@
  * #1198: a place the visitor chose and the browser keeps ("Düsseldorf") is what the header's pill names on every page
  * that runs the location island — never a name an answer gave its cards. On a motorway page the "around you" answer
  * names its stretch by the nearest junction's town, and the pill said "A5 · Butzbach" / "A7 · Homberg (Efze)" for a
- * remembered Alsdorf (owner 2026-11-06). The one rule is at the top of `setPill` in `location/island.ts`.
+ * remembered Alsdorf (owner 2026-11-06). The one rule is at the top of `setPill` in `location/island/pill.ts`.
  *
  * Also here: the first asks of a place's cards on a page load are never a 404 the island and the filler take as final
  * when the digest's read failed (`lib/fragment-route.ts`: only "no such place" is the 404) — the two 404s on
