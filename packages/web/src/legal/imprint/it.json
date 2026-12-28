@@ -1,0 +1,19 @@
+{
+  "title": "Note legali",
+  "binding": "Questa è una traduzione; fa fede il {link}.",
+  "bindingLink": "testo tedesco",
+  "offer": "Informazioni ai sensi del § 5 DDG (legge tedesca sui servizi digitali)",
+  "country": "Germania",
+  "contact": "Contatti",
+  "email": "E-mail",
+  "phone": "Telefono",
+  "vat": "Numero di identificazione IVA",
+  "vatLine": "Numero di identificazione IVA ai sensi del § 27a UStG (legge tedesca sull’IVA)",
+  "responsible": "Responsabile dei contenuti ai sensi del § 18, comma 2 MStV (trattato di Stato tedesco sui media)",
+  "disputes": "Risoluzione delle controversie dei consumatori",
+  "disputesText": "Non siamo disposti né tenuti a partecipare a procedure di risoluzione delle controversie dinanzi a un organismo di conciliazione per i consumatori.",
+  "privacy": "Protezione dei dati",
+  "privacyText": "Il modo in cui questo sito tratta i dati personali è descritto nell’{link}.",
+  "privacyLink": "informativa sulla privacy",
+  "addressPending": "L’indirizzo sarà aggiunto"
+}

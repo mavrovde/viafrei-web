@@ -1,0 +1,102 @@
+/**
+ * Every kind of page of the site, rendered whole (head and body) through Astro's container over the API's stand-in:
+ * loopback, no database, no provider. For tests that ask one thing of all of them (viafrei-web#358).
+ */
+import { fileURLToPath } from "node:url";
+import { getViteConfig } from "astro/config";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { createServer } from "vite";
+import { startApiStandIn } from "../e2e/api-stand-in.js";
+import { listMotorways } from "../e2e/api-world-motorway.js";
+import { SITE_ORIGIN } from "../src/site/endpoints.js";
+import { exitSlug } from "../src/site/slug.js";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+
+/**
+ * A page of one file: its address without the language, its route's parameters, and a query of the page's own.
+ * `away`: a query that is none of the page's own is no page there: it leads for good to the clean address.
+ */
+export type Case = { readonly file: string; readonly path: string; readonly params?: Readonly<Record<string, string>>; readonly own?: string; readonly legal?: true; readonly away?: true };
+const IN_LANG = "[lang]/";
+function exitSlugs(): readonly string[] {
+  const [road] = listMotorways(new URLSearchParams({ road: "A7", with_exits: "true" })) as readonly { readonly exits?: readonly { readonly number: string | null; readonly name: string }[] }[];
+  return (road?.exits ?? []).map((e) => exitSlug({ no: e.number, name: e.name }));
+}
+const STATION = { slug: "koeln-hbf" };
+/** An exit of the stand-in's A7 alone: the first is an interchange, whose one address is the A1's (`main-urls.test.ts`). */
+const EXIT = exitSlugs()[1] ?? "";
+export const CASES: readonly Case[] = [
+  { file: `${IN_LANG}index.astro`, path: "", own: "at=koeln&topics=fuel" },
+  { file: `${IN_LANG}connect.astro`, path: "/connect" },
+  { file: `${IN_LANG}developers.astro`, path: "/developers" },
+  { file: `${IN_LANG}business.astro`, path: "/business" },
+  { file: `${IN_LANG}examples.astro`, path: "/examples" },
+  { file: `${IN_LANG}news.astro`, path: "/news", own: "page=2" },
+  { file: `${IN_LANG}search.astro`, path: "/search", own: "q=koeln" },
+  { file: `${IN_LANG}fuel.astro`, path: "/fuel", own: "fuel=e10" },
+  { file: `${IN_LANG}states.astro`, path: "/states" },
+  { file: `${IN_LANG}station.astro`, path: "/station", own: "q=koeln" },
+  { file: `${IN_LANG}road.astro`, path: "/road", own: "q=b51" },
+  { file: `${IN_LANG}autobahn.astro`, path: "/autobahn", own: "q=7" },
+  { file: `${IN_LANG}place/[slug].astro`, path: "/place/koeln", params: { slug: "koeln" }, own: "parking=2&topics=fuel&ev_kw=150" },
+  { file: `${IN_LANG}state/[slug].astro`, path: "/state/nordrhein-westfalen", params: { slug: "nordrhein-westfalen" } },
+  { file: `${IN_LANG}station/[slug].astro`, path: "/station/koeln-hbf", params: STATION, own: "platform=4" },
+  { file: `${IN_LANG}station/[slug]/stop/[stop].astro`, path: "/station/koeln-hbf/stop/de-05315-12001", params: { ...STATION, stop: "de-05315-12001" } },
+  { file: `${IN_LANG}road/[...rest].astro`, path: "/road/b51", params: { rest: "b51" } },
+  { file: `${IN_LANG}autobahn/[road]/[...rest].astro`, path: "/autobahn/a7", params: { road: "a7" }, own: "find=kreuz", away: true },
+  { file: `${IN_LANG}autobahn/[road]/[...rest].astro`, path: `/autobahn/a7/${EXIT}`, params: { road: "a7", rest: EXIT }, own: "layers=events" },
+  { file: `${IN_LANG}charging/[slug].astro`, path: "/charging/tanke-koeln-ludwigstr-6-qwertzuiop", params: { slug: "tanke-koeln-ludwigstr-6-qwertzuiop" } },
+  { file: `${IN_LANG}fuel/[slug].astro`, path: "/fuel/aral-fulda-hauptstrasse-wcmsxofnfs", params: { slug: "aral-fulda-hauptstrasse-wcmsxofnfs" } },
+  // the German legal texts stand at the root, their translations under the language
+  ...["datenschutz", "impressum", "terms"].map((p) => ({ file: `${IN_LANG}${p}.astro`, path: `/${p}`, legal: true as const })),
+];
+/** Pages without a language before them: the front door in the browser's language, and the German legal texts. */
+export const ROOT_CASES = [
+  { file: "index.astro", path: "/", canonical: "/de" },
+  ...["datenschutz", "impressum", "terms"].map((p) => ({ file: `${p}.astro`, path: `/${p}`, canonical: `/${p}` })),
+];
+/** Answers that are no page: they carry a 404. */
+export const NO_PAGE = ["404.astro", `${IN_LANG}404.astro`];
+
+const ENV = { IMPRESSUM_NAME: "Page Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "probe@example.invalid", WEB_MCP_URL: "http://127.0.0.1:9/mcp" };
+type Component = Parameters<AstroContainer["renderToResponse"]>[0];
+
+export type SitePages = {
+  /** The answer of the page file `file` at `address` (a path, with its query). */
+  readonly answer: (file: string, address: string, params: Readonly<Record<string, string>>, lang: string) => Promise<Response>;
+  readonly close: () => Promise<void>;
+};
+
+export async function startSitePages(): Promise<SitePages> {
+  const api = await startApiStandIn();
+  const saved = new Map<string, string | undefined>();
+  for (const [k, v] of Object.entries({ ...ENV, VIAFREI_API_URL: api.url })) {
+    saved.set(k, process.env[k]);
+    process.env[k] = v;
+  }
+  const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
+  const vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
+  const container = await AstroContainer.create();
+  const svelte = (await vite.ssrLoadModule("@astrojs/svelte/server.js")) as { default: Parameters<AstroContainer["addServerRenderer"]>[0] extends { renderer: infer R } ? R : never };
+  container.addServerRenderer({ name: "@astrojs/svelte", renderer: svelte.default });
+  container.addClientRenderer({ name: "@astrojs/svelte", entrypoint: "@astrojs/svelte/client.js" });
+  return {
+    answer: async (file, address, params, lang) => {
+      const mod = (await vite.ssrLoadModule(`/src/pages/${file}`)) as { default: Component };
+      return container.renderToResponse(mod.default, {
+        params: { ...params },
+        request: new Request(`${SITE_ORIGIN}${address}`, { headers: { "accept-language": lang, "user-agent": "Mozilla/5.0" } }),
+        locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" } as unknown as App.Locals,
+      });
+    },
+    close: async () => {
+      await vite.close();
+      await api.close();
+      for (const [k, v] of saved) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    },
+  };
+}

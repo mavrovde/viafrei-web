@@ -1,0 +1,13 @@
+[
+  {
+    "h2": "2. Hosting"
+  },
+  {
+    "id": "hetzner",
+    "p": "This site runs on a server of Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany. The server is located in Germany (Falkenstein/Vogtland data centre). In operating the server, the provider processes the data named in section 3 on our behalf (Art. 28 GDPR)."
+  },
+  {
+    "id": "contabo",
+    "p": "Until the move to this server, the site ran on a virtual server of Contabo GmbH, which is located in Germany (Nuremberg data centre). Contabo GmbH continues to process on our behalf the data named in section 3 that is still stored there from that time."
+  }
+]

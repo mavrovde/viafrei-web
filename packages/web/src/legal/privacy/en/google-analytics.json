@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. Google Analytics — only with your consent"
+  },
+  {
+    "p": "On the content pages of this service (home, connect, developers, business, the overview of the motorways and the page of each motorway) we can measure usage with Google Analytics 4. The service is loaded only after you have clicked “Agree” in the notice. Until then nothing is loaded from Google, no connection to Google is made and no Google cookie is set (Google Consent Mode v2 in basic mode). If you decline, it stays that way — also on every later visit, until we ask you once more after six months at the earliest. The imprint, this notice, the error page, the place pages, the fuel page, the overview of the stations and the page of each station contain no analytics."
+  },
+  {
+    "p": "<strong>Provider:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland (“Google”). Google processes the data for us as a processor; the basis is the data processing terms (Art. 28 GDPR), which are part of the Google Analytics terms of service."
+  },
+  {
+    "p": "<strong>Data processed:</strong>"
+  },
+  {
+    "ul": [
+      "the IP address of your device (according to Google shortened and not stored),",
+      "the page called up, and the time and duration of the view,",
+      "on the motorway pages, the motorway as part of the page address — when the page loads, without the chosen stretch, direction, filter or radius, and never your place or the way in which the page determined it,",
+      "on the home page, the page address without the topics chosen in the topic choice — neither when the page loads nor when you change the choice afterwards, and the place pages, where the same choice stands, are not measured (see “Topic choice”),",
+      "the page visited before (referrer), if the browser sends it,",
+      "device, operating system, browser, screen size and language setting,",
+      "an approximate location (country and region), derived from the IP address,",
+      "on the home page, the way in which the page determined your place (browser, IP address, own choice, stored choice or none) — never the place itself,",
+      "when you load further entries of a card or refresh it: what kind of card, which step it was, by hand or automatically (sample) and whether the content changed — never what the card shows, and never your place,",
+      "on the business page, which of the buttons you click (pilot project, contact or live answer) — never the email address, and the page does not learn whether you then write a message,",
+      "on the developers page, that you copied a configuration or a curl command, and from which tab — never what was copied,",
+      "a pseudonymous identifier that Google stores on your device after your consent in the cookies <code>_ga</code> and <code>_ga_&lt;container ID&gt;</code>."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Events recorded automatically:</strong> “Enhanced measurement” of Google Analytics is switched on for our property. After your consent, Google Analytics therefore records the following events by itself, besides the page views the site itself reports."
+  },
+  {
+    "ul": [
+      "<strong>Scrolling:</strong> that you reached the end of a page (90 percent of its height), with the active time on the page up to then.",
+      "<strong>Search:</strong> on the overview of the motorways, the term you entered in its search field; after searching it stands as <code>q</code> in the address, for example <code>?q=7</code>. No other measured page carries one of the address parameters by which Google recognises a search (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>). What you type into the search field at the top of every page or into that of the place bar stands in an address only after you submit it, that of the search results page, and Google Analytics does not measure that page (see “Search”); a place chosen in the place bar never stands in a search parameter and does not reach Google.",
+      "<strong>Forms:</strong> that you begin to use a form and that you submit it, with its identifier, name and target address and, when submitting, the label of the button — never what you entered or chose in it (for the search term see “Search”). There are only six forms on the measured pages: the search at the top of every page and the search of the place bar, whose target address is the search results page, which is not measured; the topic choice above the cards of the home page, whose chosen topics stand as <code>topics</code> in the address; the search of the motorway overview; the search on a motorway page, whose term stands as <code>find</code> in the address and is thus not recognised as a search; and the choice of stretch, direction and layers on a motorway page.",
+      "<strong>Files:</strong> if you click a link to a file, for example a ZIP file that a data provider's source credit refers to, its address, name and extension and the label of the link.",
+      "<strong>Videos:</strong> our pages embed no videos; no event therefore arises for this."
+    ]
+  },
+  {
+    "p": "<strong>Purpose:</strong> measuring reach — how many people call up the site and which content is found. We do not combine this data with any other data source, do not use it for advertising and draw no conclusions about individual persons."
+  },
+  {
+    "p": "<strong>Legal basis:</strong> your consent under Art. 6(1)(a) GDPR; for storing and reading information on your device, § 25(1) TDDDG."
+  },
+  {
+    "p": "<strong>Transfer to the USA:</strong> Google Ireland can transfer data to Google LLC in the USA. The basis is the European Commission's adequacy decision on the EU-U.S. Data Privacy Framework of 10 July 2023; Google LLC is certified under this framework. In addition, the Commission's standard contractual clauses apply (Art. 46(2)(c) GDPR) should the decision cease to exist. It cannot be ruled out that US authorities access this data."
+  },
+  {
+    "p": "<strong>Retention:</strong> How long Google keeps the event and user data is set in the settings of the property; Google Analytics 4 allows at most 14 months for this. The cookies mentioned expire after two years at the latest. We will tell you the retention period currently set on request to the email address given above."
+  },
+  {
+    "p": "<strong>Withdrawal:</strong> You can withdraw your consent at any time with effect for the future — as easily as you gave it (Art. 7(3) GDPR):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> This deletes the decision stored on this device and the cookies <code>_ga</code> and <code>_ga_&lt;container ID&gt;</code> that Google had set after your consent. The next time you call up a content page you are asked again, and until then nothing is loaded.",
+      "Independently of this, you can install Google's browser add-on for deactivating Google Analytics: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "Or you delete this site's website data in your browser's settings."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "We do not store your decision itself with us: it stands in your browser's <code>localStorage</code> (key <code>viafrei.consent.analytics</code>), does not leave your device and is not a cookie. Only the decision and the day on which you made it are stored. Consent applies for twelve months, a refusal for six months (180 days); after that we ask you again the next time you call up a content page, never earlier, and until you answer nothing is loaded. Through the link “Privacy settings” at the bottom of every page you see your current decision and can change it at any time in either direction; on pages without analytics nothing is loaded even after consent. § 25 TDDDG applies to any storing of information in your terminal equipment, not only to cookies; this one entry, however, is strictly necessary in order to respect your decision — in particular a refusal — at all, and is therefore exempt from consent under § 25(2) no. 2 TDDDG."
+  },
+  {
+    "p": "Further information from Google: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "h2": "6. Contact by email"
+  },
+  {
+    "p": "If you write to us at the address given above, we process your information solely to deal with your enquiry (Art. 6(1)(f) GDPR, for contractual matters Art. 6(1)(b) GDPR). The messages are deleted as soon as the enquiry has been dealt with and no statutory retention periods stand in the way."
+  },
+  {
+    "h2": "7. Your rights"
+  },
+  {
+    "p": "You have the following rights towards us:"
+  },
+  {
+    "ul": [
+      "access to the data stored about you (Art. 15 GDPR),",
+      "rectification of inaccurate data (Art. 16 GDPR),",
+      "erasure (Art. 17 GDPR),",
+      "restriction of processing (Art. 18 GDPR),",
+      "data portability (Art. 20 GDPR),",
+      "objection to processing based on Art. 6(1)(f) GDPR (Art. 21 GDPR) — for the visitor count see the <a href=\"#widerspruch-besucherzaehlung\">note on objecting in section 4</a>."
+    ]
+  },
+  {
+    "p": "An informal message to the email address given above is sufficient to exercise them."
+  },
+  {
+    "h2": "8. Right to lodge a complaint with a supervisory authority"
+  },
+  {
+    "p": [
+      "Independently of this, you can lodge a complaint with a data protection supervisory authority under Art. 77 GDPR. The competent authority is ",
+      { "when": "authorityNamed", "html": "<span lang=\"de\">{authority}</span>" },
+      { "when": "authorityUnnamed", "html": "the data protection authority of the German federal state in which the controller is established" },
+      "; you can also contact the supervisory authority of your habitual residence."
+    ]
+  },
+  {
+    "h2": "9. Provider details"
+  },
+  {
+    "p": "The controller's name and address are also given in the <a href=\"{imprint}\">imprint</a>."
+  }
+]

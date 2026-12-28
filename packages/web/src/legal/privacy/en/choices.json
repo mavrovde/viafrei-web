@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Topic choice"
+  },
+  {
+    "p": "Above the cards of the home page and of every place page you can choose which topics are shown, for example “Roads” or “Fuel”. Your choice stands in the address of the page (<code>?topics=roads,fuel</code>) so that you can share it or keep it as a bookmark. With JavaScript switched on, the choice changes only the address in your browser, without reloading the page. It reaches our server when a page with this address is loaded — like any other address you call up (see “3. Server log files”). It does not reach Google even if you have consented to Google Analytics: only the home page is measured, never a place page; the site itself reports its page view without the part of the address after the question mark, “enhanced measurement” does not record a change of address without a reload for our property (see section 5), and for the form Google learns only the address of the page, not the topics chosen. The choice contains only the names of the topics chosen — no identifier, no place and no location. Only if you click “Remember this choice” does your browser also store the choice in <code>localStorage</code> (key <code>viafrei.topics</code>), so that it applies on your next visit; this entry does not leave your device, is not a cookie and is strictly necessary for this (§ 25(2) no. 2 TDDDG). It remains until you click “Forget it” or delete this site's website data in your browser. An older entry of the former choice “My day” (key <code>viafrei.board</code>) is deleted the next time the home page or a place page is called up."
+  },
+  {
+    "id": "sprache",
+    "h3": "Language choice"
+  },
+  {
+    "p": "If you open a German page of this service from outside — for example through a search engine, a link or a bookmark — we redirect you once to the same page in the language your browser reports as preferred in the “Accept-Language” header, if the page exists in that language; otherwise it stays German. Only this header is evaluated for this, and only at the moment of the request; nothing is stored in the process. If you choose a language yourself in the language menu, your browser reports this choice to our server, which sets a cookie (<code>vf_lang</code>) that contains only the code of the language chosen (for example <code>de</code>) — no identifier, no time, no place. Without JavaScript no cookie is set and the choice is not remembered. As long as the cookie exists, we never redirect you automatically again: your own choice takes precedence over your browser's language setting. It is set only by this click, is a cookie of this website (not third-party), cannot be read by scripts, is transmitted over HTTPS only and expires after one year; you can delete it at any time by deleting this site's website data in your browser, or overwrite it by choosing another language. It is strictly necessary for the setting you expressly requested (§ 25(2) no. 2 TDDDG) and therefore requires no consent; it is not logged and is passed on to no one. <strong>Legal basis:</strong> Art. 6(1)(f) GDPR; our legitimate interest is to show you the pages in the language you have chosen."
+  },
+  {
+    "id": "suche",
+    "h3": "Search"
+  },
+  {
+    "p": "What you type into the search field at the top of every page is transmitted to our server only to answer that one search, and is neither logged nor stored by our application nor passed on to Google Analytics, Microsoft Clarity or other third parties; the suggestions while you type are sent in the content of the request, not in the address. Only when you submit the search does the results page open, whose address contains the search term — it then stands, like every address called up, in the web server's access log (section 3) and is deleted with it. <strong>Legal basis:</strong> Art. 6(1)(f) GDPR; our legitimate interest is to show you the page you are looking for."
+  }
+]

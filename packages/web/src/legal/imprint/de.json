@@ -1,0 +1,19 @@
+{
+  "title": "Impressum",
+  "binding": null,
+  "bindingLink": null,
+  "offer": "Angaben gemäß § 5 DDG",
+  "country": "Deutschland",
+  "contact": "Kontakt",
+  "email": "E-Mail",
+  "phone": "Telefon",
+  "vat": "Umsatzsteuer-Identifikationsnummer",
+  "vatLine": "Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG",
+  "responsible": "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV",
+  "disputes": "Verbraucherstreitbeilegung",
+  "disputesText": "Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
+  "privacy": "Datenschutz",
+  "privacyText": "Wie diese Seite mit personenbezogenen Daten umgeht, steht in der {link}.",
+  "privacyLink": "Datenschutzerklärung",
+  "addressPending": "Anschrift wird ergänzt"
+}

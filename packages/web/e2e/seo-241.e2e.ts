@@ -5,7 +5,7 @@
  *     the breadcrumbs (visible and in the JSON-LD, the same steps), the junction as a Place with the LCL's credit;
  *   - a crawl from `/de` and `/en` to depth 3 that reaches the index, a motorway, its exit pages and a place page, and
  *     that NAMES a planted orphan (the judge can say no);
- *   - the exit sitemaps answering 503 while the digest's register has not completed a lap (never an empty urlset);
+ *   - the exit sitemaps answering 503 while the road register cannot be read (never an empty urlset);
  *   - on a phone (375×812) the national summary and the map above the fold on the index and a motorway page;
  *   - in a browser, the way along the motorway: an exit page's "next" link lands on the next exit's own page.
  */
@@ -101,7 +101,7 @@ describe("an exit page's head (#1025), German and English", () => {
       // seo-heads-spec 2026-12-22: the evergreen description leads with the road and the exit, and carries nothing of the read
       expect(description).toMatch(/^A7 [^:]+: /u);
       expect(description).not.toMatch(/Stand|\d{1,2}:\d{2}/);
-      // the exit rule indexes it : no index directive; `noarchive` exactly when its around block
+      // the exit rule indexes it: no index directive; `noarchive` exactly when its around block
       // carries the fuel card (#1188, the MTS-K terms), and nothing else
       expect(robotsOf(r.body)).toEqual(exitRobots(true, r.body));
       expect(one(r.body, /<link rel="canonical" href="([^"]+)"/)).toBe(`${ORIGIN}${path}`);

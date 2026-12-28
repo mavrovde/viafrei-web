@@ -1,0 +1,49 @@
+[
+  {
+    "id": "cloudflare",
+    "h3": "Delivery through Cloudflare"
+  },
+  {
+    "p": "We route all addresses of this service – the website viafrei.de and www.viafrei.de as well as the MCP endpoint mcp.viafrei.de – through the network of Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA (“Cloudflare”). Cloudflare stands as a reverse proxy and content delivery network between the requesting device and our server: your browser, or the program that queries our tools, connects to a Cloudflare data centre, as a rule one near it; the encrypted connection ends there, and Cloudflare forwards the request to our server over a new, likewise encrypted connection and returns our server's response. Our server accepts requests to these addresses from Cloudflare only; Cloudflare identifies itself to it with a certificate that our server alone recognises. Our email traffic does not run through Cloudflare. Cloudflare also operates the name servers (DNS) of our domain; when a name is resolved, Cloudflare as a rule learns only the address of the name server your device uses for this, not your own."
+  },
+  {
+    "p": "<strong>Processing on our behalf:</strong> Cloudflare processes the data on our behalf (Art. 28 GDPR). The basis is Cloudflare's Data Processing Addendum (version 6.4 of 3 April 2026), which is part of Cloudflare's self-serve terms, under which we use the service on the free plan; it covers requests to websites as well as to programming interfaces such as our MCP endpoint."
+  },
+  {
+    "p": "<strong>Data processed:</strong> Cloudflare receives every request to one of these addresses in full, that is"
+  },
+  {
+    "ul": [
+      "the IP address of the requesting device – for the website, that of your device; for the MCP endpoint, that of the program making the request: for an AI assistant that runs online, as a rule a server of its provider; for a program on your computer, your device,",
+      "the date and time of the request,",
+      "the address requested, including its parameters (for example selected topics or a submitted search term),",
+      "the headers of the request, including the browser identification (User-Agent), the page visited before (referrer), the language setting and the cookies of this website, and for the MCP endpoint also the session identifier and any further header the requesting program sends,",
+      "the content of the request, for example the text of the place search, a rounded area or the one-off exact position after “Use my location” (see “Your place on the home page”), and for the MCP endpoint the tool calls with their arguments, for example a place, a road or coordinates,",
+      "technical characteristics of the connection (for example the TLS version and cipher),",
+      "our server's response."
+    ]
+  },
+  {
+    "p": "To protect against automated access, Cloudflare uses this information to assess whether a request comes from a person or from a program. If Cloudflare considers a request suspicious, it can first show a check page instead of the page, on which a Cloudflare script examines technical characteristics of the browser in your browser; usually this happens without any action on your part. Cloudflare can cache unchanging files of our site (for example style sheets, scripts and images) in its data centres; they contain no information about you. Cloudflare does not cache responses of the MCP endpoint. The IP address that our servers log under section 3 is the address Cloudflare passes to us as that of the requesting device."
+  },
+  {
+    "id": "cloudflare-cookies",
+    "p": "<strong>Cookies:</strong> For its bot detection, Cloudflare can set the cookie <code>__cf_bm</code> under our domain. According to Cloudflare it contains encrypted information from which Cloudflare calculates whether a request is automated, and time information; it corresponds to no identifier in our application, and according to its own statement Cloudflare does not use it to track users from website to website. It expires after 30 minutes without activity. If you have passed a check page, Cloudflare additionally sets the cookie <code>cf_clearance</code>, which contains the proof of the passed check, so that you are not checked again on every page; we set its validity at Cloudflare and use the default of 30 minutes. We ourselves evaluate neither of these cookies. Storing and reading these cookies, and reading characteristics of your browser during a check, are strictly necessary for us to deliver the page you requested securely despite automated mass requests (§ 25(2) no. 2 of the German Telecommunications Digital Services Data Protection Act (TDDDG)) and therefore require no consent."
+  },
+  {
+    "p": "<strong>Purpose:</strong> the security of the service, protection against automated mass requests, attacks and overload, fast and reliable delivery of pages and responses, and the shielding of our server, which can be reached through Cloudflare only. <strong>Legal basis:</strong> Art. 6(1)(f) GDPR; our legitimate interest is to keep the website and the MCP endpoint reachable and fast for visitors and their programs, and to protect them against attacks and against programs that request them en masse and contrary to our rules (cf. recital 49 GDPR). For the cookies, § 25(2) no. 2 TDDDG applies in addition, as described above."
+  },
+  {
+    "p": "<strong>Retention:</strong> According to Cloudflare, the individual request logs (HTTP request logs) are not retained by default; we do not switch their retention on. Aggregated analytics and security events – information on requests that Cloudflare has checked or refused, which can contain the IP address, the address requested and the browser identification – are, according to Cloudflare, available to us on the free plan in its dashboard for at least 31 days; we view them only there and do not copy them to us. Cloudflare names no fixed period for this data; under the Data Processing Addendum, Cloudflare retains the data until it is no longer needed to provide the service, at most until the end of the contract. The cookies expire after the times stated above."
+  },
+  {
+    "p": "<strong>Transfer to third countries:</strong> Cloudflare, Inc. has its seat in the USA and operates data centres worldwide; processing in the USA or other third countries can therefore not be ruled out. The basis is the European Commission's adequacy decision on the EU-U.S. Data Privacy Framework of 10 July 2023 (Art. 45 GDPR); according to its own statement, Cloudflare, Inc. is certified under this framework. In addition, the Commission's standard contractual clauses agreed in the Data Processing Addendum apply (Art. 46(2)(c) GDPR) should the decision cease to exist. It cannot be ruled out that US authorities access this data."
+  },
+  {
+    "id": "cloudflare-widerspruch",
+    "p": "<strong>Objection:</strong> You can object to this processing at any time under Art. 21 GDPR on grounds relating to your particular situation, informally by email to the address given above. Because every request to each of our addresses is routed through Cloudflare, there is no way to our website or our tools that bypasses Cloudflare: every program that uses our tools also reaches them through mcp.viafrei.de and thus through Cloudflare. Without this processing we can provide you with neither the website nor our tools; you can avoid it only by not calling up our addresses. The data our answers are based on is open data; every answer names its source, from which you can obtain this data without us."
+  },
+  {
+    "p": "Further information from Cloudflare: <a href=\"https://www.cloudflare.com/privacypolicy/\" rel=\"noopener noreferrer\">cloudflare.com/privacypolicy</a>, the Data Processing Addendum: <a href=\"https://www.cloudflare.com/cloudflare-customer-dpa/\" rel=\"noopener noreferrer\">cloudflare.com/cloudflare-customer-dpa</a>, and Cloudflare's cookies: <a href=\"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/\" rel=\"noopener noreferrer\">developers.cloudflare.com</a>."
+  }
+]

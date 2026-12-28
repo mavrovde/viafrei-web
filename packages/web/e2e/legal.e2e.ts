@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, parse, text as nodeText } from "@viafrei/design/testing";
 import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { textLang } from "../src/i18n/original.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 
 const ID = { IMPRESSUM_NAME: "Legal Probe", IMPRESSUM_STREET: "Probeweg 2", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "legal@example.invalid" };
@@ -29,6 +30,8 @@ const AROUND = 8861;
 const shells: ChildProcess[] = [];
 let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 let browser: Browser;
+/** Where the German notice stands: its own page and those of the languages it is not translated into. */
+const GERMAN_NOTICE = LIVE_LANGS.filter((l) => textLang("datenschutz", l) === "de").map((l) => pathFor("datenschutz", l));
 const url = (port: number, path: string): string => `http://127.0.0.1:${port}${path}`;
 
 beforeAll(async () => {
@@ -56,9 +59,9 @@ describe("Datenschutz follows the tag", () => {
     expect(all(html, "vf-consent")).toHaveLength(0);
     expect(html).toContain("Legal Probe");
   });
-  it("#901 D11 (G5.13 (vii)): every language's Datenschutz says the motorway block may name and link the nearest junction, which the map service sees only on a click", async () => {
+  it("#901 D11 (G5.13 (vii)): the German notice, on every page that prints it, says the motorway block may name and link the nearest junction, which the map service sees only on a click", async () => {
     const SENTENCE = "Die Seite kann die nächste Anschlussstelle mit Namen, Nummer und Entfernung in Luftlinie nennen und sie auf einem Kartendienst (OpenStreetMap) verlinken; dieser erfährt nur den Punkt dieser Anschlussstelle, nie Ihr Gebiet, und erst, wenn Sie den Link anklicken.";
-    for (const p of LIVE_LANGS.map((l) => pathFor("datenschutz", l))) {
+    for (const p of GERMAN_NOTICE) {
       const html = (await (await fetch(url(AROUND, p))).text()).replace(/\s+/g, " ");
       expect(html, p).toContain(SENTENCE);
     }
@@ -67,10 +70,13 @@ describe("Datenschutz follows the tag", () => {
   });
 
   it("with a tag: the Google Analytics section in both languages, and no 'Kein Tracking'", async () => {
-    for (const p of ["/datenschutz", "/en/datenschutz"]) {
+    for (const [p, analytics, none] of [
+      ["/datenschutz", "5. Google Analytics — nur mit Ihrer Einwilligung", "5. Kein Tracking, keine Drittanbieter"],
+      ["/en/datenschutz", "5. Google Analytics — only with your consent", "5. No tracking, no third-party providers"],
+    ] as const) {
       const html = await (await fetch(url(TAG, p))).text();
-      expect(html, p).toContain("5. Google Analytics — nur mit Ihrer Einwilligung");
-      expect(html, p).not.toContain("5. Kein Tracking, keine Drittanbieter");
+      expect(html, p).toContain(analytics);
+      expect(html, p).not.toContain(none);
     }
   });
   it("G6 (#716): with a tag, every language's Datenschutz carries the steward's motorway sentences verbatim; the count's line names the motorway bucket in both variants", async () => {
@@ -82,7 +88,7 @@ describe("Datenschutz follows the tag", () => {
       // G5.7 (2026-10-21): five enhanced-measurement events ON, page changes and outbound clicks OFF
       "Für unsere Property ist die „erweiterte Messung“ von Google Analytics eingeschaltet.",
     ];
-    for (const lang of ["", "/en", "/ru", "/bg", "/uk", "/ro", "/tr"]) {
+    for (const lang of ["", "/ru", "/bg", "/uk", "/ro", "/tr"]) {
       const p = `${lang}/datenschutz`;
       const tagged = (await (await fetch(url(TAG, p))).text()).replace(/\s+/g, " ");
       for (const g of G6) expect(tagged, p).toContain(g);
@@ -92,7 +98,7 @@ describe("Datenschutz follows the tag", () => {
     }
   });
   it("#535: both variants render section 4, the cookieless visitor count, with its objection box as a separate section", async () => {
-    for (const [port, p] of [[NO_TAG, "/datenschutz"], [NO_TAG, "/en/datenschutz"], [TAG, "/datenschutz"], [TAG, "/tr/datenschutz"]] as const) {
+    for (const [port, p] of [[NO_TAG, "/datenschutz"], [NO_TAG, "/uk/datenschutz"], [TAG, "/datenschutz"], [TAG, "/tr/datenschutz"]] as const) {
       const html = await (await fetch(url(port, p))).text();
       const s4 = html.indexOf(">4. Besucherzählung ohne Cookies</h2>");
       const box = html.indexOf('<section class="legal__box" id="widerspruch-besucherzaehlung"');
@@ -113,7 +119,7 @@ describe("Datenschutz follows the tag", () => {
       "unser berechtigtes Interesse ist der sichere und störungsfreie Betrieb des Angebots.",
     ];
     for (const port of [NO_TAG, TAG]) {
-      for (const lang of ["", "/en", "/ru", "/bg", "/uk", "/ro", "/tr"]) {
+      for (const lang of ["", "/ru", "/bg", "/uk", "/ro", "/tr"]) {
         const p = `${lang}/datenschutz (port ${String(port)})`;
         const html = await (await fetch(url(port, `${lang}/datenschutz`))).text();
         expect(all(html, "h3[id=\"fehlermeldungen\"]").map(nodeText), p).toContain("Fehlermeldungen unserer Dienste");
@@ -128,7 +134,7 @@ describe("Datenschutz follows the tag", () => {
     }
   });
   it("F-22: every language's Datenschutz page names the live provider calls, in the binding German", async () => {
-    for (const lang of ["", "/en", "/ru", "/bg", "/uk", "/ro", "/tr"]) {
+    for (const lang of ["", "/ru", "/bg", "/uk", "/ro", "/tr"]) {
       const p = `${lang}/datenschutz`;
       const html = await (await fetch(url(NO_TAG, p))).text();
       expect(html, p).toContain('id="live-abfragen"');
@@ -186,12 +192,12 @@ describe("identity", () => {
       expect(body).not.toMatch(/<html|Impressum|Datenschutz/i);
     });
   }
-  for (const p of ["/impressum", "/datenschutz", "/en/impressum", "/en/datenschutz"]) {
-    it(`${p}: a PLACEHOLDER address renders "Anschrift wird ergänzt", never the placeholder (F-9)`, async () => {
+  for (const [p, note] of [["/impressum", "Anschrift wird ergänzt"], ["/datenschutz", "Anschrift wird ergänzt"], ["/en/impressum", "Address to be added"], ["/en/datenschutz", "Address to be added"]] as const) {
+    it(`${p}: a PLACEHOLDER address renders "${note}", never the placeholder (F-9)`, async () => {
       const r = await fetch(url(PENDING, p));
       expect(r.status).toBe(200);
       const html = await r.text();
-      expect(html).toContain("Anschrift wird ergänzt");
+      expect(html).toContain(note);
       expect(html).not.toMatch(/Straße folgt|PLZ Ort folgt|\[Stra/);
       expect(html).toContain("Legal Probe");
     });

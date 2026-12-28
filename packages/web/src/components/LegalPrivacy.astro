@@ -1,15 +1,18 @@
 ---
 /**
- * The privacy notice, German on every page: prints what `legal/privacy.ts` says, and puts the withdraw control where the
- * text has it. Which words there are, and why, stands there and in `legal/privacy/*.json`.
+ * The privacy notice in the language handed in, one it is written in: prints what `legal/privacy.ts` says, and puts the
+ * withdraw control where the text has it. Which words there are, and why, stands there and in `legal/privacy/*.json`.
  */
+import BindingNote from "./BindingNote.astro";
 import ConsentWithdraw from "./ConsentWithdraw.svelte";
 import { privacyHtml } from "../legal/privacy.js";
-import page from "../legal/privacy/page.json" with { type: "json" };
+import { privacyWords } from "../legal/privacy-words.js";
 import type { Identity } from "../lib/identity.js";
 import { motorwayAroundOn } from "../lib/motorway-around.js";
+import { pathFor, type Lang } from "../site/pages.js";
 
 interface Props {
+  lang: Lang;
   id: Identity;
   imprintHref: string;
   /** Whether a GOOGLE_TAG is configured for this render. */
@@ -17,14 +20,16 @@ interface Props {
   /** #717: whether Microsoft Clarity is configured (an id, switched on) beside the tag. */
   clarity?: boolean;
 }
-const { id, imprintHref, analytics, clarity = false } = Astro.props;
+const { lang, id, imprintHref, analytics, clarity = false } = Astro.props;
+const { page } = privacyWords(lang);
 // #890 (G5.10): the motorway pages determine a place exactly when this is true.
-const [text, afterWithdraw] = privacyHtml({ id, imprintHref, analytics, clarity, motorwayAround: motorwayAroundOn() });
+const [text, afterWithdraw] = privacyHtml({ lang, id, imprintHref, analytics, clarity, motorwayAround: motorwayAroundOn() });
 ---
 
-<article class="legal" lang="de">
+<article class="legal" lang={lang}>
   <h1>{page.title}</h1>
-  {/* #1182 AC 1: the page's H1 first in main; the binding note in the page's language stands under it (`Legal.astro`) */}
+  {/* #1182 AC 1: the page's H1 first in main; what is said of the binding text stands under it: by a translation here, on a page that shows the German text by `Legal.astro` */}
+  <BindingNote binding={page.binding} bindingLink={page.bindingLink} href={pathFor("datenschutz", "de")} />
   <slot name="note" />
   <Fragment set:html={text} />{afterWithdraw !== undefined && <ConsentWithdraw client:load {...page.withdraw} />}<Fragment set:html={afterWithdraw} />
 </article>

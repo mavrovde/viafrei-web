@@ -1,0 +1,19 @@
+---
+/**
+ * The first sentence of a translated legal text: that it is a translation, and where the binding German text stands.
+ * Nothing on the German page, whose words have no such sentence.
+ */
+import { around } from "../legal/around.js";
+
+interface Props {
+  /** The sentence, its `{link}` still open. */
+  binding: string | null | undefined;
+  bindingLink: string | null | undefined;
+  /** The German page. */
+  href: string;
+}
+const { binding, bindingLink, href } = Astro.props;
+const [before, after] = around(binding ?? "", "link");
+---
+
+{binding != null && <p class="legal__note">{before}<a href={href} hreflang="de">{bindingLink}</a>{after}</p>}

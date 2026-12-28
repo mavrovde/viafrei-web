@@ -213,8 +213,8 @@
         "limit": "Vi viser rettidighed pr. region, ikke pr. linje.",
         "q2": "Hvornår kører det næste tog fra Hannover Hovedbanegård, og er det forsinket?",
         "q3": "Bliver nogen tog på afgangstavlen på Köln Hovedbanegård aflyst i den næste time?",
-        "a2": "Ifølge køreplanen først {l1} til {d1} (planlagt {t1}, spor {p1}) med +{delay} min., ca. {exp}. Også {l2} til {d2} kl. {t2} er forsinket, +{delay2} min.",
-        "a3": "Ingen aflyses: {n} afgange frem til {last}; den største forsinkelse har {l1} til {d1} med +{delay} min."
+        "a2": "Ifølge køreplanen først {l1} til {d1} kl. {t1} fra spor {p1}, derefter {l2} til {d2} kl. {t2} fra spor {p2} – begge til tiden.",
+        "a3": "Én aflyses, {l0} til {d0} kl. {t0}: {n, plural, one {# afgang} other {# afgange}} frem til {last}; den største forsinkelse har {l1} til {d1} med +{delay} min."
       },
       "bus": {
         "title": "Med bus og sporvogn",
@@ -223,9 +223,9 @@
         "q2": "Hvornår kører den næste S-Bahn fra Frankfurt Hauptwache?",
         "a1": "{s1}, {km},{kmd} km væk; derefter {s2} og {s3}.",
         "limit": "Køreplanen for hvert bus- og sporvognsstoppested viser vi, så snart den er indlæst — indtil da stationer og situationen i din region.",
-        "a2": "Først {l1} til {d1} kl. {t1} fra spor {p1}, +{delay1} min., og {l2} til {d2} kl. {t2}, +{delay2} min.; større forsinkelser er ikke meldt.",
+        "a2": "Først {l1} til {d1} kl. {t1} fra spor {p1} og {l2} til {d2} kl. {t2} fra spor {p2} – begge til tiden.",
         "q3": "Kører der tog fra Leipzig Hovedbanegård med forsinkelse lige nu?",
-        "a3": "Ja, {late} af {total}, blandt dem: {l1} til {d1} med +{dl1} min. fra spor {p1} og {l2} til {d2} med +{dl2} min.; de øvrige {n} kommende afgange er til tiden."
+        "a3": "Nej: De næste afgange frem til {last} ({n}) er meldt til tiden, først {l1} til {d1} kl. {t1} fra spor {p1}."
       },
       "station": {
         "title": "På stationen",
@@ -235,15 +235,15 @@
         "limit": "Elevatorer og rulletrapper på Deutsche Bahns stationer; andre operatører endnu ikke.",
         "q2": "Er alle elevatorer på Erlangen station i drift?",
         "a2": "Ja: den ene meldte elevator på {station}, til spor {platforms}, er i drift.",
-        "q3": "Fra hvilket spor kører det næste ICE fra Nürnberg Hovedbanegård?",
-        "a3": "{train} til {dest} kl. {t} fra spor {p}, +{delay} min."
+        "q3": "Fra hvilket spor kører det næste ICE fra Hannover Hovedbanegård?",
+        "a3": "{train} til {dest} kl. {t} fra spor {p}, til tiden."
       },
       "driving": {
         "title": "I bil",
         "scene": "Før du kører: kø, spærringer, vejarbejde — og hvor brændstof er billigt lige nu.",
         "q1": "Er A8 mod München fri lige nu?",
-        "a1": "Nej: Mellem {a} og {b} mod München er der kø, omkring +{delay} min.",
-        "a1more": "På hele A8 er der desuden {closures} spærringer og {works} meldinger om vejarbejde.",
+        "a1": "Ja: Der er lige nu ikke meldt kø på hele A8, altså heller ikke mod München.",
+        "a1more": "På hele A8 er der desuden {closures, plural, one {# spærring} other {# spærringer}} og {works, plural, one {# melding} other {# meldinger}} om vejarbejde.",
         "limit": "Ingen ruteplanlægning: vi siger, hvad der sker på motorvejen, ikke hvilken vej du skal køre.",
         "q2": "Hvilke vejarbejder er der på A7 lige nu?",
         "a2": "Arbejdssteder: mindst {count}, fra {from} til {to}; én af dem løber til {until}.",
@@ -254,13 +254,13 @@
         "title": "I kø",
         "scene": "Kø på motorvejen og omkring byerne: hvor det står stille, hvor meget tid det koster — og om der spærres i nat.",
         "q1": "Hvor meget tid koster køen på A3 mellem Frankfurt og Würzburg lige nu?",
-        "a1": "Ingen kø mellem Frankfurt og Würzburg; på hele A3 er der {jams}, fx mellem {a} og {b} mod {dir}, +{delay} min.",
-        "a1more": "På A3 er der {closures} spærringer og {works} meldinger om vejarbejde.",
+        "a1": "Ingen: Der er lige nu ikke meldt kø på hele A3, altså heller ikke mellem Frankfurt og Würzburg.",
+        "a1more": "På A3 er der {closures, plural, one {# spærring} other {# spærringer}} og {works, plural, one {# melding} other {# meldinger}} om vejarbejde.",
         "limit": "I byerne ser vi bymotorvejene, og i Berlin, Köln og Hannover også byens egne trafikmeldinger – endnu ikke situationen i hver gade. Meldingerne for Hamborg og trafiksituationen for Köln er søgt hos udbyderne.",
         "q2": "Er der kø på motorvejsringen om Köln lige nu — A1, A3 eller A4?",
         "q3": "Er A7 ved Hamborg spærret i dag?",
-        "a3": "Nej: for i dag melder svaret ingen spærret strækning på A7, kun {n} begrænsninger.",
-        "a2": "Ja, på {road}: mellem {a} og {b} mod {dir} går trafikken langsomt, ca. +{delay} min.; på de motorveje, der blev spurgt om, er der meldt {n} køer."
+        "a3": "Der er meldt en spærring mellem tilslutningsanlæggene {a} og {b} (udvidelse til otte spor, ny {tunnel}); på hele A7 er der {n, plural, one {# spærring} other {# spærringer}}.",
+        "a2": "Nej: Der er lige nu ikke meldt kø på A1, A3 og A4, altså heller ikke på motorvejsringen om Köln."
       },
       "parking": {
         "title": "Parkering",
@@ -304,7 +304,7 @@
         "a1": "Overvågning oprettet: {road}, indtil {until}. ViaFrei melder sig i denne chat, så snart en spærring dér ophæves; {used} af 10 i brug.",
         "q2": "Sig til, når en fjerdedel eller flere af bus- og togafgangene i Köln er forsinket.",
         "a2": "Overvågning oprettet: region {ags} ({city}), melding fra {pct} % forsinkede afgange, indtil {until} – kun i denne chat.",
-        "q3": "Advar mig, når en uvejrsvarsel fra den tyske vejrtjeneste træder i kraft for Köln.",
+        "q3": "Advar mig, når et uvejrsvarsel fra den tyske vejrtjeneste træder i kraft for Berlin.",
         "a3": "Overvågning oprettet: vejret for {cell} ({city}), indtil {until} – ViaFrei melder sig her, så snart situationen ændrer sig."
       }
     },
@@ -354,7 +354,7 @@
       "parking": "Hvor er der et parkeringshus i Kölns centrum?",
       "charging": "Hvor kan jeg oplade min elbil i Leipzig?",
       "road": "Er A3 mod Frankfurt fri lige nu?",
-      "weather": "Er der en uvejrsvarsel for Dresden lige nu?"
+      "weather": "Er der et uvejrsvarsel for Dresden lige nu?"
     },
     "live": {
       "heading": "Svar, som de kom",
@@ -363,13 +363,13 @@
       "stadtbahn": {
         "title": "Rulletrapper på hovedbanegården",
         "q": "Hvilke rulletrapper på stationen {station} er ude af drift lige nu?",
-        "a": "{out} af {total} meldte anlæg er ude af drift, heraf {maint} under vedligeholdelse og {rebuild} under ombygning. Der tælles de anlæg, Deutsche Bahn melder for stationen; byernes trafikselskabers anlæg er ikke med.",
+        "a": "{out} af {total} meldte anlæg er ude af drift, heraf under ombygning: {rebuild}. Der tælles de anlæg, Deutsche Bahn melder for stationen; byernes trafikselskabers anlæg er ikke med.",
         "note": "Fra Deutsche Bahns data om elevatorer og rulletrapper – hvert anlæg med sin status og, hvor Bahn oplyser den, årsagen."
       },
       "bikes": {
         "title": "Delecykler ved stationen, live",
         "q": "Hvor finder jeg en ledig delecykel i nærheden af {station}?",
-        "a": "Station {dock} fra {operator}: {free} cykler ledige – og {docks} stationer inden for {radius} km, hver med sit eget antal.",
+        "a": "Station {dock} fra {operator}: {free, plural, one {# cykel ledig} other {# cykler ledige}} – og {docks, plural, one {# station} other {# stationer}} inden for {radius} km, hver med sit eget antal.",
         "note": "De ledige cykler kommer live fra cykeldelingssystemernes åbne data; ViaFrei nævner kun, hvad en station melder lige nu."
       },
       "lift": {
@@ -381,25 +381,25 @@
       "alert": {
         "title": "Driftsmeldinger for bus og tog",
         "q": "Er der driftsmeldinger for bus og tog i Niedersachsen lige nu?",
-        "a": "{count} meldinger gælder lige nu; desuden var {share} % af afgangene de seneste 30 minutter forsinket mindst én gang ({late} af {trips}).",
+        "a": "{count, plural, one {# melding} other {# meldinger}} gælder lige nu; desuden var {share} % af afgangene de seneste 30 minutter forsinket mindst én gang ({late} af {trips}).",
         "note": "Meldinger fra trafikselskaberne via DELFI, kun så længe de gælder. En melding uden stoppested knytter ViaFrei via trafiknettet til en delstat og siger samtidig, at den også kan berøre en nabodelstat."
       },
       "enbw": {
         "title": "Lynlader med live-belægning",
         "q": "Er der et ledigt ladepunkt ved {brand}-ladestationen {address} lige nu?",
-        "a": "{site}: op til {kw} kW, {euro},{cent} €/kWh; operatøren melder ingen status lige nu – altså „ukendt“, ikke „ledig“.",
+        "a": "{site}: op til {kw} kW, fra {euro},{cent} €/kWh ekskl. moms; den sidste status er fra {t} – for gammel til at sige „ledig“.",
         "note": "Placeringer og belægning melder operatøren selv; tidspunktet er dens seneste melding."
       },
       "ecomove": {
         "title": "Live-belægning via en dataindsamler",
         "q": "Er der et ledigt ladepunkt ved lynladeren {address} lige nu?",
-        "a": "{site}: op til {kw} kW, {euro},{cent} €/kWh; den sidste status er fra {t} – for gammel til at sige „ledig“.",
+        "a": "{site}: op til {kw} kW, {euro},{cent} €/kWh ekskl. moms; den sidste status er fra {t} – for gammel til at sige „ledig“.",
         "note": "Belægningen kommer her fra en tjeneste, der samler mange operatørers meldinger. Et punkt uden melding tæller aldrig som ledigt."
       },
       "ocpdb": {
         "title": "Live ledig eller optaget – midt i Köln",
         "q": "Er der et ledigt ladepunkt ved ladestanderen {address} lige nu?",
-        "a": "CCS og type 2 op til {kw} kW, {euro},{cent} €/kWh ekskl. moms; {free} af {total} ladepunkter er ledige.",
+        "a": "CCS og type 2 op til {kw} kW, fra {euro},{cent} €/kWh (moms ikke angivet); {free} af {total} ladepunkter er ledige.",
         "note": "Belægningen kommer live via Baden-Württembergs dataportal, som også viser ladestandere langt uden for delstaten."
       },
       "lsr": {
@@ -423,7 +423,7 @@
       "muenster": {
         "title": "Münsters parkeringshenvisning, live",
         "q": "Hvor mange pladser er ledige i {name} i Münster?",
-        "a": "{free} af {total} pladser ledige – plus {more} andre parkeringshuse i nærheden, hver med sin egen belægning.",
+        "a": "{free} af {total} pladser ledige – plus {more, plural, one {# andet parkeringshus} other {# andre parkeringshuse}} i nærheden, hver med sin egen belægning.",
         "note": "Belægningen kommer live fra Münster bys parkeringshenvisningssystem. Et parkeringshus, der intet melder, kalder ViaFrei aldrig „fuldt“."
       },
       "motorway": {
@@ -446,7 +446,7 @@
       },
       "saxony": {
         "title": "Vejarbejde på en delstatsvej",
-        "q": "Er der vejarbejde på S95 i Sachsen i denne uge?",
+        "q": "Er der vejarbejde på S172 i Sachsen i denne uge?",
         "a": "Ét arbejdssted ved {site}, fra {from} til {to}.",
         "note": "Sachsens vejmyndighed offentliggør sine langvarige arbejdssteder på ny hver tredje time. ViaFrei besvarer derudfra forbunds- og delstatsveje, pr. strækning og periode – uden live-forsinkelse."
       },
@@ -465,7 +465,7 @@
       "truckstop": {
         "title": "Sikret lastbilparkering ved A7",
         "q": "Er der en ledig lastbilplads ved {name} på A7 i nat?",
-        "a": "{free} lastbilpladser ledige, som operatøren melder dem.",
+        "a": "Ledige lastbilpladser: {free}, som operatøren melder dem.",
         "note": "Operatøren af disse sikrede lastbilparkeringer offentliggør de ledige pladser; ViaFrei viser dem ved siden af rastepladserne, som ikke melder belægning, og lægger aldrig de to sammen."
       },
       "parkride": {
@@ -483,7 +483,7 @@
       "region": {
         "title": "Punktlighed i en hel delstat",
         "q": "Kører busser og tog i Nordrhein-Westfalen til tiden lige nu?",
-        "a": "{share} % af de observerede afgange de seneste 30 minutter var forsinket mindst én gang ({late} af {trips}); desuden springer {skipped} afgange mindst ét stop over.",
+        "a": "{share} % af de observerede afgange de seneste 30 minutter var forsinket mindst én gang ({late} af {trips}); desuden springer {skipped, plural, one {# afgang} other {# afgange}} mindst ét stop over.",
         "note": "Nordrhein-Westfalen svarer som én region – samlet for hele delstaten. ViaFrei nævner summer pr. region, ikke pr. linje."
       },
       "tomorrow": {
@@ -495,13 +495,13 @@
       "closure": {
         "title": "En spærring forude",
         "q": "Er noget spærret på A7 ved Hamborg lige nu?",
-        "a": "Ja: Autobahn GmbH melder en spærring på strækningen mellem tilkørslerne {a} og {b}, hvor A7 udvides; meldingen nævner ingen slutdato.",
+        "a": "Ja: Autobahn GmbH melder en spærring på strækningen mellem tilkørslerne {a} og {b}, hvor A7 udvides. Denne byggefase slutter den {until} kl. {end}.",
         "note": "Spærringer og vejarbejder på motorvejene kommer fra Autobahn GmbH, med perioden for hver byggefase."
       },
       "weather": {
         "title": "Vejrtjek før bjergene",
-        "q": "Er der en vejrvarsel for {name} i dag?",
-        "a": "Ja: For {name} gælder to officielle DWD-varsler på niveau 2 – snefald og vedvarende regn.",
+        "q": "Er der et vejrvarsel for {name} i dag?",
+        "a": "Ja: For {name} gælder officielle DWD-varsler om stormstød (niveau 2 af 4) og om glatte veje (niveau 1).",
         "note": "Varslerne læses hvert 5. minut og gælder pr. område; en ny kan udsendes med kort varsel."
       },
       "fuelcity": {
@@ -509,7 +509,7 @@
         "q": "Hvor er blyfri 95 E10 billigst i Köln lige nu?"
       },
       "charger": {
-        "a": "Ved {site}: {free} ladepunkter ledige, {busy} optaget – status fra {t}, muligvis forældet.",
+        "a": "Ved {site}: ledige ladepunkter: {free}, optagne: {busy} – status fra {t}, muligvis forældet.",
         "title": "Live-status ved en ladestander",
         "q": "Er der et ledigt ladepunkt ved {address} lige nu?",
         "note": "Live-belægning nævner vi kun, hvor operatøren offentliggør den – her via e-clearing.net. Uden melding lyder svaret „ingen statusdata“, aldrig „ledig“."
@@ -523,7 +523,7 @@
       "train": {
         "title": "Rettidighed i regionaltrafikken",
         "q": "Kører det næste regionaltog fra {station} til {dest} til tiden?",
-        "a": "Nej: {line} kl. {planned} fra spor {platform} er aflyst; {n} af {all} regionaltog frem til {last} er til tiden.",
+        "a": "Ja: {line} kl. {planned} fra spor {platform}, til tiden – ligesom {n} af {all} regionaltog frem til {last}.",
         "note": "Giver Deutsche Bahns køreplansgrænseflade ingen realtid, nævner ViaFrei regional- og S-Bahn-tog fra DELFI SIRI ET – i deres egen blok, aldrig blandet ind i jernbanens linjer."
       },
       "fuelroad": {
@@ -537,13 +537,13 @@
       "carpark": {
         "title": "Parkeringshus med ledige pladser",
         "q": "Hvor mange pladser er ledige i parkeringshuset {name} i Köln?",
-        "a": "{free} af {total} pladser ledige – plus {more} andre parkeringshuse i nærheden, hver med sin egen belægning.",
+        "a": "{free} af {total} pladser ledige – plus {more, plural, one {# andet parkeringshus} other {# andre parkeringshuse}} i nærheden, hver med sin egen belægning.",
         "note": "Navn, placering og antal pladser fra Köln bys parkeringshustabel, belægningen fra byens live-datastrøm. Er den seneste melding for gammel, siger ViaFrei „senest meldt“ i stedet for „ledig“."
       },
       "lorry": {
         "title": "Lastbilparkering med ledige pladser",
         "q": "Hvor mange lastbilpladser er ledige ved {name} lige nu?",
-        "a": "{free} lastbilpladser ledige, som operatøren melder dem.",
+        "a": "Ledige lastbilpladser: {free}, som operatøren melder dem.",
         "note": "Ledige pladser nævner vi kun, hvor operatøren offentliggør dem – her hvert 15. minut. Forbliver en værdi den samme i seks timer, siger ViaFrei „senest meldt“ i stedet for „ledig“."
       }
     },

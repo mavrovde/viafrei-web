@@ -192,10 +192,12 @@ describe("3. the sitemaps list exactly the pages that answer 200 (#1020)", () =>
     }
     expect(alternatesByLoc.size).toBeGreaterThan(10 * SITEMAP_LANGS.length);
     for (const [loc, alts] of alternatesByLoc) {
-      // the page names itself under its OWN language (x-default alone is not a self-reference), and every live language once
+      // the page names itself under its OWN language (x-default alone is not a self-reference), and every language once
+      // that has the page: all of them, but of the privacy notice only German and English (viafrei-web#358)
+      const has = loc.endsWith("/datenschutz") ? ["de", "en"] : [...LIVE_LANGS];
       const own = /^https:\/\/viafrei\.de\/([a-z]{2})(?:\/|$)/.exec(loc)?.[1] ?? DEFAULT_LANG;
       expect(alts, `${loc} lists itself as ${own}`).toContain(`${own} ${loc}`);
-      expect(alts, loc).toHaveLength(LIVE_LANGS.length + 1);
+      expect(alts.map((a) => a.split(" ")[0]), loc).toEqual([...has, "x-default"]);
       expect(alts.filter((a) => a.startsWith("x-default "))).toHaveLength(1);
       // #49: an alternate in another language is a page in no sitemap (it answers, with the same set in its head);
       // every de, en and x-default alternate is listed and names this page back with the same set

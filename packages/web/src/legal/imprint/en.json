@@ -1,0 +1,19 @@
+{
+  "title": "Imprint",
+  "binding": "This is a convenience translation; the {link} is binding.",
+  "bindingLink": "German text",
+  "offer": "Information under § 5 DDG (German Digital Services Act)",
+  "country": "Germany",
+  "contact": "Contact",
+  "email": "Email",
+  "phone": "Telephone",
+  "vat": "VAT identification number",
+  "vatLine": "VAT identification number under § 27a UStG (German VAT Act)",
+  "responsible": "Responsible for the content under § 18(2) MStV (German Interstate Media Treaty)",
+  "disputes": "Consumer dispute resolution",
+  "disputesText": "We are neither willing nor obliged to take part in dispute resolution proceedings before a consumer conciliation body.",
+  "privacy": "Privacy",
+  "privacyText": "How this site handles personal data is described in the {link}.",
+  "privacyLink": "privacy notice",
+  "addressPending": "Address to be added"
+}

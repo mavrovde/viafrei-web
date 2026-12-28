@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Former status page and operations console (discontinued on 18 November 2026)"
+  },
+  {
+    "p": "Until 18 November 2026 we operated a status page at status.viafrei.de and an operations console at admin.viafrei.de; both were accessible to the operator only. Both addresses are switched off and their entries in the name service deleted. Cookies of the console (the operator's sign-in) are no longer set. Visitors to the website viafrei.de and the MCP endpoint were never recorded in the console: it stored no information from their requests, and we wrote no access log for requests to the status page."
+  },
+  {
+    "p": "The console's audit log is kept. For each entry it contains the time, the actor (the operator), the action, the function or setting concerned, the values before and after, the result, and the operator's IP address from which the request came; it concerns only actions of the operator (Art. 6(1)(f) GDPR: traceability of changes to operations, detection of misuse). It cannot be changed afterwards, with one exception: twelve months after an entry, its IP address is deleted automatically; the entry then remains without an IP address and can no longer be attributed to any person other than the operator. The address is still contained in our nightly backups until the respective backup is deleted in the regular rotation; we keep only the seven most recent backups. At the time of this notice the audit log contains no entries. Aggregated operating statistics (counts of requests and data sources without information on individual persons) are likewise kept."
+  }
+]

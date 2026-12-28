@@ -1,0 +1,19 @@
+{
+  "title": "Rekvizīti",
+  "binding": "Šis ir tulkojums; saistošs ir {link}.",
+  "bindingLink": "teksts vācu valodā",
+  "offer": "Informācija saskaņā ar § 5 DDG (Vācijas digitālo pakalpojumu likums)",
+  "country": "Vācija",
+  "contact": "Kontakti",
+  "email": "E-pasts",
+  "phone": "Tālrunis",
+  "vat": "PVN identifikācijas numurs",
+  "vatLine": "PVN identifikācijas numurs saskaņā ar § 27a UStG (Vācijas PVN likums)",
+  "responsible": "Atbildīgais par saturu saskaņā ar MStV § 18 2. daļu (Vācijas līgums par plašsaziņas līdzekļiem)",
+  "disputes": "Patērētāju strīdu izšķiršana",
+  "disputesText": "Mēs neesam gatavi un mums nav pienākuma piedalīties strīdu izšķiršanas procedūrās patērētāju samierināšanas iestādē.",
+  "privacy": "Datu aizsardzība",
+  "privacyText": "Kā šī vietne apstrādā personas datus, ir aprakstīts šeit: {link}.",
+  "privacyLink": "paziņojums par privātumu",
+  "addressPending": "Adrese tiks papildināta"
+}

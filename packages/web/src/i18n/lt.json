@@ -213,8 +213,8 @@
         "limit": "Punktualumą rodome pagal regioną, ne pagal liniją.",
         "q2": "Kada išvyksta kitas traukinys iš Hanoverio centrinės stoties ir ar jis vėluoja?",
         "q3": "Ar per artimiausią valandą atšauktas koks nors traukinys iš Kelno centrinės stoties išvykimų lentos?",
-        "a2": "Pagal tvarkaraštį pirmas — {l1} į {d1} (pagal tvarkaraštį {t1}, kelias {p1}), vėluoja +{delay} min, išvyks apie {exp}. {l2} į {d2} {t2} taip pat vėluoja, +{delay2} min.",
-        "a3": "Nė vienas neatšauktas: {n, plural, one {# išvykimas} few {# išvykimai} many {# išvykimo} other {# išvykimų}} iki {last}; labiausiai vėluoja {l1} į {d1}, +{delay} min."
+        "a2": "Pagal tvarkaraštį pirmas — {l1} į {d1} {t1} iš kelio {p1}, po jo — {l2} į {d2} {t2} iš kelio {p2}; abu laiku.",
+        "a3": "Vienas atšauktas — {l0} į {d0} {t0}: {n, plural, one {# išvykimas} few {# išvykimai} many {# išvykimo} other {# išvykimų}} iki {last}; labiausiai vėluoja {l1} į {d1}, +{delay} min."
       },
       "bus": {
         "title": "Autobusu ir tramvajumi",
@@ -223,44 +223,44 @@
         "q2": "Kada išvyksta kitas S-Bahn traukinys iš Frankfurto Hauptwache stotelės?",
         "a1": "{s1}, už {km},{kmd} km; toliau {s2} ir {s3}.",
         "limit": "Kiekvienos autobusų ir tramvajų stotelės tvarkaraštį rodysime, kai tik jis bus įkeltas — iki tol stotis ir padėtį jūsų regione.",
-        "a2": "Kitas — {l1} į {d1} {t1} iš kelio {p1}, +{delay1} min, ir {l2} į {d2} {t2}, +{delay2} min; didesnių vėlavimų nepranešta.",
+        "a2": "Kitas — {l1} į {d1} {t1} iš kelio {p1}, po jo — {l2} į {d2} {t2} iš kelio {p2}; abu laiku.",
         "q3": "Ar traukiniai iš Leipcigo centrinės stoties šiuo metu vėluoja?",
-        "a3": "Taip, {late} iš {total}, tarp jų: {l1} į {d1}, +{dl1} min, iš kelio {p1}, ir {l2} į {d2}, +{dl2} min; {n, plural, one {kitas # artimiausias išvykimas laiku} few {kiti # artimiausi išvykimai laiku} many {kiti # artimiausio išvykimo laiku} other {kiti # artimiausių išvykimų laiku}}."
+        "a3": "Ne: artimiausi išvykimai iki {last} ({n}) — laiku, pirmas — {l1} į {d1} {t1} iš kelio {p1}."
       },
       "station": {
         "title": "Stotyje",
         "scene": "Su vežimėliu, neįgaliojo vežimėliu ar bagažu: ar veikia liftas į peroną?",
         "q1": "Ar veikia liftas Kelno centrinėje stotyje?",
-        "a1": "{station}: veikia {working} iš {total} nurodytų liftų; vieno būsenos geležinkelis nepraneša.",
+        "a1": "{station}, veikiantys nurodyti liftai: {working} iš {total}; vieno būsenos geležinkelis nepraneša.",
         "limit": "Liftai ir eskalatoriai Deutsche Bahn stotyse; kitų operatorių kol kas ne.",
         "q2": "Ar veikia visi liftai Erlangeno stotyje?",
         "a2": "Taip: vienintelis nurodytas liftas stotyje {station}, į peroną {platforms}, veikia.",
-        "q3": "Iš kurio kelio išvyksta kitas ICE iš Niurnbergo centrinės stoties?",
-        "a3": "{train} į {dest} {t} iš kelio {p}, +{delay} min."
+        "q3": "Iš kurio kelio išvyksta kitas ICE iš Hanoverio centrinės stoties?",
+        "a3": "{train} į {dest} {t} iš kelio {p}, laiku."
       },
       "driving": {
         "title": "Kelyje",
         "scene": "Prieš išvykstant: spūstys, uždarymai, kelio darbai — ir kur degalai šiuo metu pigūs.",
         "q1": "Ar A8 Miuncheno kryptimi šiuo metu laisvas?",
-        "a1": "Ne: tarp {a} ir {b} Miuncheno kryptimi eismas stringa, apie +{delay} min.",
+        "a1": "Taip: visame A8 dabar nepranešta apie spūstis, taigi ir Miuncheno kryptimi jų nėra.",
         "a1more": "Visame A8 dar nurodyta: uždarymų {closures}, kelio darbų įrašų {works}.",
         "limit": "Jokio maršruto planavimo: sakome, kas vyksta greitkelyje, o ne kuriuo keliu jums važiuoti.",
         "q2": "Kokie kelio darbai šiuo metu vyksta A7?",
-        "a2": "Kelio darbų ruožai: mažiausiai {count}, nuo {from} iki {to}; viena tęsiasi iki {until}.",
+        "a2": "Kelio darbų ruožai: mažiausiai {count}, nuo {from} iki {to}; vienas tęsiasi iki {until}.",
         "q3": "Savaitgalį važiuoju A2 — kokių kelio darbų tikėtis?",
-        "a3": "Kelio darbų ruožai: mažiausiai {count}, nuo {from} iki {to}; viena tęsiasi iki {until}."
+        "a3": "Kelio darbų ruožai: mažiausiai {count}, nuo {from} iki {to}; vienas tęsiasi iki {until}."
       },
       "jam": {
         "title": "Spūstyje",
         "scene": "Spūstys greitkelyje ir aplink miestus: kur eismas stovi, kiek laiko tai kainuoja — ir ar šiąnakt bus uždarymas.",
         "q1": "Kiek laiko šiuo metu kainuoja spūstis A3 tarp Frankfurto ir Viurcburgo?",
-        "a1": "Tarp Frankfurto ir Viurcburgo spūsčių nėra; visame A3 spūsčių: {jams}, pvz., tarp {a} ir {b} kryptimi {dir}, +{delay} min.",
+        "a1": "Nė kiek: visame A3 dabar nepranešta apie spūstis, taigi ir tarp Frankfurto ir Viurcburgo jų nėra.",
         "a1more": "A3 nurodyta: uždarymų {closures}, kelio darbų įrašų {works}.",
         "limit": "Miestuose matome miesto greitkelius, o Berlyne, Kelne ir Hanoveryje — ir pačių miestų eismo pranešimus, bet kol kas ne padėtį kiekvienoje gatvėje. Hamburgo pranešimų ir Kelno eismo būklės paprašėme tiekėjų.",
         "q2": "Ar šiuo metu yra spūsčių Kelno greitkelių žiede — A1, A3 ar A4?",
         "q3": "Ar šiandien A7 Hamburge uždarytas?",
-        "a3": "Ne: šiandienai atsakyme uždarytų A7 ruožų nėra, tik apribojimų: {n}.",
-        "a2": "Taip, {road}: tarp {a} ir {b} kryptimi {dir} eismas lėtas, apie +{delay} min; klaustuose greitkeliuose pranešta spūsčių: {n}."
+        "a3": "Pranešta apie uždarymą tarp {a} ir {b} sankryžų (platinama iki aštuonių eismo juostų, naujas {tunnel}); visame A7 {n, plural, one {# uždarymas} few {# uždarymai} many {# uždarymo} other {# uždarymų}}.",
+        "a2": "Ne: A1, A3 ir A4 dabar nepranešta apie spūstis, taigi ir Kelno žiede jų nėra."
       },
       "parking": {
         "title": "Parkavimas",
@@ -304,7 +304,7 @@
         "a1": "Stebėjimas nustatytas: {road}, iki {until}. ViaFrei praneš šiame pokalbyje, kai tik ten uždarymas bus atšauktas; naudojama stebėjimų: {used} iš 10.",
         "q2": "Praneškite, kai Kelne vėluos ketvirtadalis ar daugiau autobusų ir traukinių reisų.",
         "a2": "Stebėjimas nustatytas: regionas {ags} ({city}), pranešimas nuo {pct} % vėluojančių reisų, iki {until} — tik šiame pokalbyje.",
-        "q3": "Įspėkite mane, kai Kelnui įsigalios Vokietijos orų tarnybos įspėjimas apie pavojingus orus.",
+        "q3": "Įspėkite mane, kai Berlynui įsigalios Vokietijos orų tarnybos įspėjimas apie pavojingus orus.",
         "a3": "Stebėjimas nustatytas: orai {cell} ({city}), iki {until} — ViaFrei praneš čia, kai tik padėtis pasikeis."
       }
     },
@@ -363,7 +363,7 @@
       "stadtbahn": {
         "title": "Eskalatoriai pagrindinėje stotyje",
         "q": "Kurie eskalatoriai stotyje {station} šiuo metu neveikia?",
-        "a": "Iš {total} pranešamų įrenginių {out} neveikia, iš jų {maint} remontuojami ir {rebuild} rekonstruojami. Skaičiuojami įrenginiai, apie kuriuos Deutsche Bahn praneša šioje stotyje; miesto transporto įmonių įrenginių čia nėra.",
+        "a": "Neveikiantys įrenginiai, apie kuriuos pranešama: {out} iš {total}, iš jų rekonstruojami: {rebuild}. Skaičiuojami įrenginiai, apie kuriuos Deutsche Bahn praneša šioje stotyje; miesto transporto įmonių įrenginių čia nėra.",
         "note": "Iš Deutsche Bahn liftų ir eskalatorių duomenų — kiekvienas įrenginys su savo būsena ir, kur Bahn ją nurodo, priežastimi."
       },
       "bikes": {
@@ -375,7 +375,7 @@
       "lift": {
         "title": "Liftai stotyje",
         "q": "Kurie liftai stotyje {station} šiuo metu neveikia?",
-        "a": "Nė vienas nepraneštas kaip neveikiantis: veikia {working} iš {total} liftų. Vienas liftas į peronus {platforms} nestebimas – jo būsena nežinoma.",
+        "a": "Nė vienas nepraneštas kaip neveikiantis; veikiantys liftai: {working} iš {total}. Vienas liftas į peronus {platforms} nestebimas – jo būsena nežinoma.",
         "note": "Deutsche Bahn stotims, nuskaitoma kas 20 minučių. Tai, ko naujausias pranešimas nemini, yra „nežinoma“ – niekada ne „veikia“."
       },
       "alert": {
@@ -387,19 +387,19 @@
       "enbw": {
         "title": "Greitojo įkrovimo stotelė su gyvu užimtumu",
         "q": "Ar šiuo metu laisvas įkrovimo taškas {brand} stotelėje adresu {address}?",
-        "a": "{site}: iki {kw} kW, {euro},{cent} €/kWh; operatorius dabar būsenos nepraneša — taigi „nežinoma“, ne „laisva“.",
+        "a": "{site}: iki {kw} kW, nuo {euro},{cent} €/kWh be PVM; paskutinė būsena iš {t} — per sena, kad sakytume „laisva“.",
         "note": "Operatorius pats skelbia savo stoteles ir užimtumą; laikas „duomenys“ yra jo naujausias pranešimas."
       },
       "ecomove": {
         "title": "Gyvas užimtumas per agregatorių",
         "q": "Ar šiuo metu laisvas įkrovimo taškas greitojo įkrovimo stotelėje adresu {address}?",
-        "a": "{site}: iki {kw} kW, {euro},{cent} €/kWh; paskutinė būsena iš {t} — per sena, kad sakytume „laisva“.",
+        "a": "{site}: iki {kw} kW, {euro},{cent} €/kWh be PVM; paskutinė būsena iš {t} — per sena, kad sakytume „laisva“.",
         "note": "Čia užimtumas gaunamas iš paslaugos, kuri renka daugelio operatorių pranešimus. Taškas be pranešimo niekada nelaikomas laisvu."
       },
       "ocpdb": {
         "title": "Gyvai laisva ar užimta, pačiame Kelne",
         "q": "Ar šiuo metu laisvas įkrovimo taškas stotelėje adresu {address}?",
-        "a": "CCS ir 2 tipo iki {kw} kW, {euro},{cent} €/kWh be PVM; laisvų įkrovimo taškų: {free} iš {total}.",
+        "a": "CCS ir 2 tipo iki {kw} kW, nuo {euro},{cent} €/kWh (mokestis nenurodytas); laisvų įkrovimo taškų: {free} iš {total}.",
         "note": "Užimtumas gaunamas gyvai per Badeno-Viurtembergo duomenų portalą, kuriame nurodytos ir toli už šios žemės ribų esančios stotelės."
       },
       "lsr": {
@@ -446,14 +446,14 @@
       },
       "saxony": {
         "title": "Kelio darbai regioniniame kelyje",
-        "q": "Ar šią savaitę S95 kelyje Saksonijoje vyksta kelio darbai?",
+        "q": "Ar šią savaitę S172 kelyje Saksonijoje vyksta kelio darbai?",
         "a": "Vienas kelio darbų ruožas ties {site}, nuo {from} iki {to}.",
         "note": "Saksonijos kelių institucija savo ilgalaikius kelio darbus perskelbia kas tris valandas. ViaFrei į juos atsako federaliniams ir regioniniams keliams, pagal ruožą ir laikotarpį – be gyvo vėlavimo."
       },
       "bwroad": {
         "title": "Kelio darbai regioniniame kelyje",
         "q": "Ar šią savaitę L1100 kelyje Badene-Viurtemberge planuojami kelio darbai?",
-        "a": "Kelio darbų ruožai: {count}, nuo {from} iki {to}; viena tęsiasi iki {until}.",
+        "a": "Kelio darbų ruožai: {count}, nuo {from} iki {to}; vienas tęsiasi iki {until}.",
         "note": "Badeno-Viurtembergo transporto ministerija savo kelio darbus (BEMaS) skelbia per MobiData BW. ViaFrei į juos atsako federaliniams ir regioniniams keliams, pagal ruožą ir laikotarpį – planuojami darbai kaip planuojami, be gyvo vėlavimo."
       },
       "kiel": {
@@ -483,25 +483,25 @@
       "region": {
         "title": "Punktualumas visoje federalinėje žemėje",
         "q": "Ar Šiaurės Reine-Vestfalijoje autobusai ir traukiniai šiuo metu važiuoja laiku?",
-        "a": "{share} % per 30 minučių stebėtų reisų bent kartą buvo pranešta kaip vėluojantys ({late} iš {trips}); be to, {skipped} reisų praleidžia bent vieną stotelę.",
+        "a": "{share} % per 30 minučių stebėtų reisų bent kartą buvo pranešta kaip vėluojantys ({late} iš {trips}); be to, {skipped, plural, one {# reisas praleidžia} few {# reisai praleidžia} many {# reiso praleidžia} other {# reisų praleidžia}} bent vieną stotelę.",
         "note": "Šiaurės Reinas-Vestfalija atsako kaip vienas regionas — sumuota visoje žemėje. ViaFrei pateikia sumas pagal regioną, o ne pagal liniją."
       },
       "tomorrow": {
         "title": "Kelio darbai rytojaus maršrute",
         "q": "Kokie kelio darbai rytoj planuojami A7?",
-        "a": "Kelio darbų ruožai: mažiausiai {count}, nuo {from} iki {to}; viena tęsiasi iki {until}.",
+        "a": "Kelio darbų ruožai: mažiausiai {count}, nuo {from} iki {to}; vienas tęsiasi iki {until}.",
         "note": "Planuojami kelio darbai iš Federalinio kelių tyrimų instituto ir Autobahn GmbH (jos 14 dienų sąrašas ir trumpu laiku planuojami darbai): ruožas ir laikotarpis, be gyvo vėlavimo — kas vyksta šiuo metu, ViaFrei atsako iš greitkelių pranešimų."
       },
       "closure": {
         "title": "Uždarymas priekyje",
         "q": "Ar šiuo metu A7 kas nors uždaryta netoli Hamburgo?",
-        "a": "Taip: Autobahn GmbH praneša apie uždarymą ruože tarp {a} ir {b} sankryžų, kur platinamas A7; pabaigos pranešime nėra.",
+        "a": "Taip: Autobahn GmbH praneša apie uždarymą ruože tarp {a} ir {b} sankryžų, kur platinamas A7. Šis statybų etapas baigiasi {until} {end}.",
         "note": "Greitkelių uždarymai ir kelio darbai gaunami iš Autobahn GmbH, su kiekvieno statybų etapo laikotarpiu."
       },
       "weather": {
         "title": "Orų patikra prieš kalnus",
         "q": "Ar šiandien yra įspėjimas dėl orų vietovei {name}?",
-        "a": "Taip: {name} galioja du oficialūs 2 lygio DWD įspėjimai — snygis ir ilgalaikis lietus.",
+        "a": "Taip: {name} galioja oficialūs DWD įspėjimai — dėl audringų vėjo gūsių (2 lygis iš 4) ir dėl plikledžio (1 lygis).",
         "note": "Įspėjimai nuskaitomi kas 5 minutes ir galioja pagal zonas; naujas gali būti paskelbtas netikėtai."
       },
       "fuelcity": {
@@ -523,7 +523,7 @@
       "train": {
         "title": "Regioniniai traukiniai: laiku ar ne",
         "q": "Ar kitas regioninis traukinys iš {station} į {dest} važiuoja laiku?",
-        "a": "Ne: {line} {planned} iš kelio {platform} atšauktas; {n} iš {all} regioninių traukinių iki {last} – laiku.",
+        "a": "Taip: {line} {planned} iš kelio {platform}, laiku — kaip ir {n} iš {all, plural, one {# regioninio traukinio} few {# regioninių traukinių} many {# regioninio traukinio} other {# regioninių traukinių}} iki {last}.",
         "note": "Kai Deutsche Bahn tvarkaraščių sąsaja neduoda gyvų laikų, ViaFrei prideda regioninius ir S-Bahn traukinius iš DELFI SIRI ET – atskirame bloke, niekada nesumaišytus su geležinkelio linijomis."
       },
       "fuelroad": {

@@ -1,0 +1,19 @@
+{
+  "title": "Aviso legal",
+  "binding": "Esta es una traducción; el {link} es el vinculante.",
+  "bindingLink": "texto alemán",
+  "offer": "Información conforme al § 5 DDG (ley alemana de servicios digitales)",
+  "country": "Alemania",
+  "contact": "Contacto",
+  "email": "Correo electrónico",
+  "phone": "Teléfono",
+  "vat": "Número de identificación a efectos del IVA",
+  "vatLine": "Número de identificación a efectos del IVA conforme al § 27a UStG (ley alemana del IVA)",
+  "responsible": "Responsable del contenido conforme al § 18, apdo. 2 MStV (tratado estatal alemán de medios)",
+  "disputes": "Resolución de litigios de consumo",
+  "disputesText": "No estamos dispuestos ni obligados a participar en procedimientos de resolución de litigios ante un organismo de conciliación de consumo.",
+  "privacy": "Protección de datos",
+  "privacyText": "Cómo trata este sitio los datos personales se describe en la {link}.",
+  "privacyLink": "declaración de privacidad",
+  "addressPending": "La dirección se añadirá"
+}

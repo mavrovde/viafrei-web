@@ -1,0 +1,11 @@
+{
+  "title": "Privacy notice",
+  "binding": "This is a convenience translation; the {link} is binding.",
+  "bindingLink": "German text",
+  "addressPending": "Address to be added",
+  "withdraw": {
+    "label": "Withdraw consent",
+    "done": "Your stored decision has been deleted.",
+    "none": "No decision was stored on this device."
+  }
+}

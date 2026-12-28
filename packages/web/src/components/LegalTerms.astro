@@ -5,6 +5,7 @@
  * MCP elicitation and the condition note link there. The operator's name is the imprint's (`readIdentity()`).
  */
 import { t } from "../i18n/index.js";
+import { around } from "../legal/around.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { SID_SOURCE_LINE, TERMS, TOLL_COLLECT_SID_TERMS, termsAsOf } from "../legal/terms.js";
 
@@ -14,11 +15,6 @@ interface Props {
 }
 const { lang, name } = Astro.props;
 const x = TERMS[lang];
-/** A template with one `{slot}` split around it, so the slot can be an element and the rest stays text. */
-const around = (s: string, slot: string): [string, string] => {
-  const i = s.indexOf(`{${slot}}`);
-  return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + slot.length + 2)];
-};
 const [s1a, s1rest] = around(x.s1.replace("{name}", () => name), "imprint");
 const [s2la, s2lb] = around(x.s2link, "link");
 const [ba, bb] = x.binding === null ? ["", ""] : around(x.binding, "link");

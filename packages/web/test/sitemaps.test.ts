@@ -31,12 +31,13 @@ describe("the sitemap rule", () => {
     expect([...SITEMAP_LANGS]).toEqual(["de", "en"]);
     for (const l of LIVE_LANGS) expect(isSitemapLang(l), l).toBe(l === "de" || l === "en");
   });
-  it("no language is left out of the alternates: every entry of the pages and motorway files carries every alternate and x-default", () => {
+  it("no language is left out of the alternates: every entry of the pages and motorway files carries every alternate and x-default, the privacy notice the two it is written in", () => {
     for (const xml of [sitemapXml(), ...SITEMAP_LANGS.map((l) => motorwaysLangXml(l, ROADS))]) {
       const urls = xml.split("<url>").slice(1);
       expect(urls.length).toBeGreaterThan(0);
       for (const u of urls) {
-        for (const l of LIVE_LANGS) expect(u).toContain(`hreflang="${l}"`);
+        const has = u.includes("/datenschutz</loc>") ? ["de", "en"] : LIVE_LANGS;
+        expect([...u.matchAll(/hreflang="([a-z]{2})"/gu)].map((m) => m[1])).toEqual([...has]);
         expect(u).toContain('hreflang="x-default"');
       }
     }

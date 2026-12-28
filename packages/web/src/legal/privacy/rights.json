@@ -28,7 +28,12 @@
     "h2": "8. Beschwerderecht bei der Aufsichtsbehörde"
   },
   {
-    "p": "Unabhängig davon können Sie sich nach Art. 77 DSGVO bei einer Datenschutz-Aufsichtsbehörde beschweren. Zuständig ist {authority}; Sie können sich auch an die Aufsichtsbehörde Ihres gewöhnlichen Aufenthaltsorts wenden."
+    "p": [
+      "Unabhängig davon können Sie sich nach Art. 77 DSGVO bei einer Datenschutz-Aufsichtsbehörde beschweren. Zuständig ist ",
+      { "when": "authorityNamed", "html": "{authority}" },
+      { "when": "authorityUnnamed", "html": "die Landesdatenschutzbehörde am Sitz des Verantwortlichen" },
+      "; Sie können sich auch an die Aufsichtsbehörde Ihres gewöhnlichen Aufenthaltsorts wenden."
+    ]
   },
   {
     "h2": "9. Anbieterangaben"

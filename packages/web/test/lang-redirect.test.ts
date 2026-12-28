@@ -266,7 +266,7 @@ describe("the Datenschutz page names the cookie (German, so on every language's 
     expect(src).toContain("Es wird nur durch diesen Klick gesetzt");
     expect(src).toContain("läuft nach einem Jahr ab");
     expect(src).toContain("§ 25 Abs. 2 Nr. 2 TDDDG) und erfordert daher keine Einwilligung");
-    expect(src).toContain("Solange es besteht, leiten wir Sie nie mehr automatisch weiter");
+    expect(src).toContain("Solange das Cookie besteht, leiten wir Sie nie mehr automatisch weiter");
     expect(src).not.toContain("Diese Seite setzt keine Cookies");
     // 2.4.4 review N5: before consent no cookie of GOOGLE's (or Microsoft's) is set — vf_lang may exist, so never "kein Cookie" bare
     expect(src).toContain("es entsteht keine Verbindung zu Google und es wird kein Cookie von Google gesetzt (Google Consent Mode v2 im Basic-Modus)");

@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Server log files"
+  },
+  {
+    "p": "This service consists of two addresses: the website viafrei.de (also www.viafrei.de) and the MCP endpoint mcp.viafrei.de, through which AI assistants query our tools. Different logs arise for them. The former status page and operations console have been discontinued (see <a href=\"#statusseite\">below</a>)."
+  },
+  {
+    "h3": "Website viafrei.de"
+  },
+  {
+    "p": "When viafrei.de is called up, the delivering web server (nginx) writes an entry to an access log. Recorded are:"
+  },
+  {
+    "ul": [
+      "the IP address of the requesting device,",
+      "the date and time of the request,",
+      "the request line (method, address requested, protocol version),",
+      "the HTTP status code and the amount of data transferred in bytes,",
+      "the page visited before (referrer), if the browser sends it,",
+      "the browser identification (User-Agent),",
+      "classifications of the request derived by the server: whether Cloudflare has marked it as a verified search engine or AI crawler, whether the IP address lies in the published address ranges of the operator whose crawler the browser identification names, of what kind the browser identification is (search engine, crawler, SEO tool or none), and whether these address lists are at most 14 days old,",
+      "the signals “Global Privacy Control” (Sec-GPC) and “Do Not Track” (DNT), if your browser sends them."
+    ]
+  },
+  {
+    "p": "<strong>Purpose:</strong> the technical operation, stability and security of the service — in particular detecting and tracing faults and abusive access — and the visitor count described in section 4."
+  },
+  {
+    "p": "<strong>Legal basis:</strong> Art. 6(1)(f) GDPR. Our legitimate interest is the secure and trouble-free operation of this site. This data is not combined with other data sources or evaluated for advertising purposes."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Retention:</strong> The access and error logs are written to a new file every night at midnight (German time), and each file is deleted automatically on the seventh day after that. If the web server was not running at that time, the deletion is made up for at the next start; at every deployment we also check that no entry is older than seven days and one hour. There is no backup and no archiving of these logs; older entries no longer exist anywhere."
+  }
+]

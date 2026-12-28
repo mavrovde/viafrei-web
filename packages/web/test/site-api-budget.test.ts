@@ -180,7 +180,7 @@ describe("the limiter", () => {
     let slow = 0;
     const hanging: ApiFetch = (_u, init) => new Promise((_r, reject) => { slow++; init.signal.addEventListener("abort", () => reject(new Error("aborted"))); });
     const lists = site(hanging, { limiter, background: true, maxTimeoutMs: 8_000 });
-    const held = ["stations", "roads", "places", "exits"].map((kind) => lists.get("/v1/catalogue/{kind}", { kind }, { timeoutMs: 1_500 }));
+    const held = ["stations", "roads", "places", "states"].map((kind) => lists.get("/v1/catalogue/{kind}", { kind }, { timeoutMs: 1_500 }));
     const m = mockOf();
     const pages = site(m.fetch, { limiter });
     const page = await resolveChargingPageFromApi("de", SLUG, { cache: pages, now: () => NOW });

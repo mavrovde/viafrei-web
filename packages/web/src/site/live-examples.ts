@@ -158,6 +158,9 @@
  * with its words in all 22 languages; each card's comment quotes that answer. The fuel cards are answered live here
  * (owner 2026-12-02), so they take no part. Spot checks on 2026-12-02 about 11:50 Europe/Berlin found the carpark,
  * lift and bike answers still in the same shape.
+ * 2026-12-28: every recorded card ASKED OF PRODUCTION again between 02:16 and 02:30 Europe/Berlin, one call per card with
+ * `language: "de"`; every Stand is the minute of the question. Night answers: few trips and trains, no jams. Another place
+ * for `lsr` (Meschede), `saxony` (the S172), `carpark` (An Farina) and `platform` (Köln Hbf); each card's comment says why.
  *
  * The WORDS are copy and live in the deck (`connectPage.live.*`), one per
  * language. The VALUES are figures read off one answer and are the same in
@@ -195,13 +198,13 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [...TRANSIT_CARDS, ...PARKI
 export const CONNECT_EXAMPLES: readonly LiveExample[] = LIVE_EXAMPLES.filter((e) => !isRetired(`card:${e.key}`));
 
 /**
- * When the Kiel card stops being true (data steward, #473; replaced 2.5.4, reworded 2026-11-30): the full closure the
- * answer lists runs "bis 19.12.2026, 00:00", so the card holds to that instant (+01:00), and it answers "yes" to a
- * "right now" question. After this instant the card must be asked of production
+ * When the Kiel card stops being true (data steward, #473; re-asked 2026-12-28): the full closure the answer lists is
+ * planned until 11.04.2027 (summer time, so +02:00; the answer gives a date, no hour, so the card holds to the start of
+ * that day), and it answers "yes" to a "right now" question. After this instant the card must be asked of production
  * again and replaced, or reworded — the test that reads it compares against the real clock on purpose. One
  * constant, and the example's own `to` value is pinned to it, so the two cannot drift apart.
  */
-export const KIEL_CARD_EXPIRES = new Date("2026-12-19T00:00:00+01:00");
+export const KIEL_CARD_EXPIRES = new Date("2027-04-11T00:00:00+02:00");
 
 /**
  * When the Berlin card stops being true (#474; reworded 2026-11-30): the full closure the answer lists near the
@@ -212,8 +215,15 @@ export const KIEL_CARD_EXPIRES = new Date("2026-12-19T00:00:00+01:00");
 export const CITYWORK_CARD_EXPIRES = new Date("2028-12-22T00:00:00+01:00");
 
 /**
- * The cards that describe a state with a stated end, and that end (#473, #474; the closure card left on 2026-12-14,
- * when its answer stopped naming an end). Past it a card would
+ * When the closure card stops being true (re-asked 2026-12-28): this construction phase of the A7 works between
+ * HH-Volkspark and HH-Othmarschen ends "18.10.27 um 00:00 Uhr" (summer time, so +02:00). The same rule as the Kiel
+ * card. Pinned to the example's `until` and `end`.
+ */
+export const CLOSURE_CARD_EXPIRES = new Date("2027-10-18T00:00:00+02:00");
+
+/**
+ * The cards that describe a state with a stated end, and that end (#473, #474; the closure card had none from
+ * 2026-12-14 to 2026-12-28, while its answer named no end). Past it a card would
  * answer a "right now" question with something that is over, so the connect page leaves it out — judged with
  * the REQUEST's clock (`connectExamples`), not at build time — until it is asked of production again and
  * replaced or reworded (then its constant moves).
@@ -221,6 +231,7 @@ export const CITYWORK_CARD_EXPIRES = new Date("2028-12-22T00:00:00+01:00");
 export const CARD_EXPIRES: Readonly<Partial<Record<LiveExample["key"], Date>>> = {
   kiel: KIEL_CARD_EXPIRES,
   citywork: CITYWORK_CARD_EXPIRES,
+  closure: CLOSURE_CARD_EXPIRES,
 };
 
 /** The cards the connect page renders at `now`: `CONNECT_EXAMPLES` without a card whose stated end has passed. */

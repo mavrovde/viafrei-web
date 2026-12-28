@@ -10,7 +10,7 @@ const ID: Identity = {
   name: "Erika Mustermann", street: "Musterweg 1", city: "12345 Musterstadt", addressPending: false, email: "kontakt@example.org",
   phone: "+49 30 000000", vatId: undefined, authority: "die Behörde", contactEmail: "kontakt@example.org",
 };
-const FACTS: PrivacyFacts = { id: ID, imprintHref: "/impressum", analytics: true, clarity: true, motorwayAround: true };
+const FACTS: PrivacyFacts = { lang: "de", id: ID, imprintHref: "/impressum", analytics: true, clarity: true, motorwayAround: true };
 
 export const noticeOf = (facts: Partial<Omit<PrivacyFacts, "id">> & { readonly id?: Partial<Identity> } = {}): string =>
   privacyHtml({ ...FACTS, ...facts, id: { ...ID, ...facts.id } }).join("{withdraw}");

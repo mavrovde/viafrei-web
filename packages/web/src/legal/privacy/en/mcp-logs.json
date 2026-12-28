@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "MCP endpoint mcp.viafrei.de"
+  },
+  {
+    "p": "For requests to mcp.viafrei.de, the upstream TLS proxy (Caddy) keeps an access log of its own. One line (in JSON format) is written per request. It contains:"
+  },
+  {
+    "ul": [
+      "the date and time of the request,",
+      "the shortened IP address of the requesting device (for IPv4 the first three blocks, i.e. /24; for IPv6 the first 48 bits, i.e. /48), both as the address of the connection (this is the address of the Cloudflare server through which the request came) and as the client address determined,",
+      "the source port of the connection,",
+      "the protocol and the HTTP version,",
+      "the HTTP method,",
+      "the host name requested,",
+      "the path requested including its query parameters, with the exception of the session parameter <code>sessionId</code>,",
+      "the amount of data received, the size of the response in bytes, the HTTP status code and the processing time,",
+      "for HTTPS, the parameters of the encrypted connection between Cloudflare and our server (TLS protocol version, cipher, server name requested) — your device's encrypted connection ends at Cloudflare, and its parameters do not reach us,",
+      "exactly three headers of the request: the identification of the requesting program (User-Agent), Accept and Content-Type."
+    ]
+  },
+  {
+    "p": "All other headers of the request and all headers of the response are discarded completely and not stored — including Authorization, Cookie, session identifiers, the referrer and forwarding headers that could contain a full IP address."
+  },
+  {
+    "p": "<strong>Retention:</strong> The log is rotated daily (and additionally as soon as it reaches 50 MB). Rotated files are compressed and deleted after five days at the latest; an entry is thus kept for at most about seven days. At most seven rotated files are kept. Rotation and deletion take place when the next request arrives; if the endpoint receives no requests, the old file remains until then."
+  },
+  {
+    "p": "In addition, the MCP server itself writes one log line per request. It contains: the time, the means of access (Streamable HTTP or the older HTTP+SSE), the JSON-RPC method called, for a tool call the name of the tool, the status code, for a response over HTTP+SSE whether it was an error message, for a refusal because of too many requests the kind of limit exceeded, the processing time and the number of requests that were waiting for a free database connection on arrival. This request line contains no IP address, no session identifier, no User-Agent and no tool arguments."
+  },
+  {
+    "p": "The request lines go into the MCP server's container log, together with its operating and error messages; in individual cases these can contain a stop number that was queried or, if the delivery of a watch notification fails, a session identifier. The container log is limited not by time but by size: a rotating buffer of at most five files of 10 MB each (so about 50 MB at most in total). When the buffer is full, the oldest entries are overwritten automatically; how many days this covers depends solely on the volume of requests. When the container is rebuilt, the log is deleted completely; there is no backup or archiving. The only exception is the warnings and error messages it contains: we copy these, cleaned beforehand, into our database, as described under “<a href=\"#fehlermeldungen\">Error messages of our services</a>”."
+  },
+  {
+    "p": "<strong>Purpose:</strong> the operation and security of the service and the diagnosis of errors and response times."
+  },
+  {
+    "p": "<strong>Legal basis:</strong> Art. 6(1)(f) GDPR. Our legitimate interest is the secure, trouble-free and sufficiently fast operation of the MCP endpoint. This data is not combined with other data sources, nor are profiles formed."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Usage statistics:</strong> From the same requests, the MCP server also keeps a count in our database on this server. It contains only aggregated values per hour: means of access, JSON-RPC method, tool name and the client program used, together with the number of requests, of errors and of newly opened sessions, and the response times as a sum and in coarse steps. As the client program, only a name from a fixed list of known programs is stored (for example “claude-ai” or “cursor”), and only if the name the program itself reports when connecting matches or begins with an entry of this list; what is then stored is the list entry, never the reported name itself. Any other name is counted as “other”, a missing one as “unknown”. The counts contain no IP addresses, no session identifiers, no tool arguments, no question texts, no locations and no browser identification (User-Agent), and they are not combined with other data. The hourly values are combined into daily values after 90 days; the daily values are kept indefinitely. ",
+      {
+        "when": "analytics",
+        "html": "The detailed evaluation is accessible to us only. Once a day we transmit from our server the daily totals of one calendar day (in Coordinated Universal Time, UTC) to Google Analytics 4 (Google Ireland Limited, section 5), in order to evaluate the use of the MCP endpoint there alongside the website's figures. Only numbers under fixed names are transmitted: the number of requests, of newly opened sessions, of tool calls, of errors (also broken down into tool and server errors) and of refused requests, the requests per means of access and separated into ordinary requests and automated requests by scanners, the calls per tool and the requests per client program from the fixed list mentioned; our own test requests are transmitted only separately from this, as one number. In the standard reports of Google Analytics these daily totals are kept without a fixed end; the retention period of the property described in section 5 (at most 14 months) applies only to the event-level data in the explorations. The transmission carries a fixed identifier of the transmission process that is the same for every day, and no IP address, no location, no session identifier and no other information about a person; nothing is stored on or read from your device for this. Google thus receives no personal data. Should the daily totals nevertheless relate to a person in an individual case, Google processes them as our processor on the terms named in section 5, including the basis named there for a transfer to the USA. Nothing is transmitted from the website's visitor count (section 4)."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "The evaluation is accessible to us only and is passed on to no one."
+      },
+      " The purpose is to see whether and how the service is used, which tools are needed and whether it answers fast enough. Insofar as personal data is processed in this at all, the legal basis is Art. 6(1)(f) GDPR; our legitimate interest is the needs-based, trouble-free and sufficiently fast operation of the MCP endpoint."
+    ]
+  }
+]

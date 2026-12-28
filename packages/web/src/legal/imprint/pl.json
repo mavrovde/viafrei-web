@@ -1,0 +1,19 @@
+{
+  "title": "Nota prawna",
+  "binding": "To jest tłumaczenie; wiążący jest {link}.",
+  "bindingLink": "tekst niemiecki",
+  "offer": "Informacje zgodnie z § 5 DDG (niemiecka ustawa o usługach cyfrowych)",
+  "country": "Niemcy",
+  "contact": "Kontakt",
+  "email": "E-mail",
+  "phone": "Telefon",
+  "vat": "Numer identyfikacyjny VAT",
+  "vatLine": "Numer identyfikacyjny VAT zgodnie z § 27a UStG (niemiecka ustawa o VAT)",
+  "responsible": "Odpowiedzialny za treść zgodnie z § 18 ust. 2 MStV (niemiecka umowa państwowa o mediach)",
+  "disputes": "Rozwiązywanie sporów konsumenckich",
+  "disputesText": "Nie jesteśmy gotowi ani zobowiązani do udziału w postępowaniach w sprawie rozwiązywania sporów przed konsumenckim organem polubownym.",
+  "privacy": "Ochrona danych",
+  "privacyText": "Jak ta strona obchodzi się z danymi osobowymi, opisuje {link}.",
+  "privacyLink": "informacja o ochronie prywatności",
+  "addressPending": "Adres zostanie uzupełniony"
+}
