@@ -41,7 +41,7 @@ const get = async (path: string): Promise<{ status: number; body: string; type: 
 /**
  * The families whose example is a junction and a stretch of the A7 that exist on production (read 2026-11-01, and
  * answering 200 there on 2026-11-03) but not in the digest fixture, whose A7 holds neither: here their address is
- * asserted to reach the motorway route, which answers a stretch it does not hold with a 301 to the road's own page.
+ * asserted to reach the motorway route, which answers a part it does not hold with a 404 that links the road's page.
  */
 const NOT_IN_FIXTURE: Readonly<Record<string, string>> = {
   "A stretch of a motorway": "nesselwang-to-kempten is a stretch of production's A7, not of the fixture's",
@@ -68,9 +68,9 @@ describe("#1077 (1) the served llms files: every family, an English and a German
           expect(lines[i], `${f.name} ${l}`).toContain(`${SITE_ORIGIN}${path}`);
           const r = await fetch(`${BASE}${path}`, { redirect: "manual" });
           if (f.name in NOT_IN_FIXTURE) {
-            // the route read the road and fell back to its page — never the index, never a 404 (`[...rest].astro`)
-            expect(r.status, `${f.name} ${l}: ${path}`).toBe(301);
-            expect(r.headers.get("location"), `${f.name} ${l}: ${path}`).toBe(path.split("/").slice(0, 4).join("/"));
+            // the route read the road, which has no such part: a 404 that leads to the road's own page (#358)
+            expect(r.status, `${f.name} ${l}: ${path}`).toBe(404);
+            expect(await r.text(), `${f.name} ${l}: ${path}`).toContain(`href="${path.split("/").slice(0, 4).join("/")}"`);
           } else expect(r.status, `${f.name} ${l}: ${path}`).toBe(200);
         }
       }
