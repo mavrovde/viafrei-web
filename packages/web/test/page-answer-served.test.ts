@@ -462,12 +462,13 @@ describe("a busy server", () => {
       const r = await fetch(`${origin}${path}`, { headers, redirect: "manual" });
       return { status: r.status, retryAfter: r.headers.get("retry-after"), html: await r.text() };
     };
+    const BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
     expect((await get(STATION, crawler)).status).toBe(200);
     apiWaitMs = 4000;
     // the API's word is asked again after a second
     await vi.waitFor(async () => expect((await get(PLACE, { "user-agent": "curl/8.0" })).status).toBe(503), { timeout: 5000, interval: 200 });
     for (const { page } of Object.values(KINDS)) {
-      const person = await get(page, { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36" });
+      const person = await get(page, { "user-agent": BROWSER });
       expect(person.status, page).toBe(503);
       // 4 s of waiting and half a second of calm, and what this machine's event loop adds
       expect(Number(person.retryAfter), page).toBeGreaterThanOrEqual(5);
@@ -477,7 +478,13 @@ describe("a busy server", () => {
     expect((await get(KINDS.fuel.page, crawler)).status, "fuel is held by nobody").toBe(503);
     expect((await get("/de/autobahn", { "user-agent": "curl/8.0" })).status).toBe(200);
     // a search would read the API: its page says so, for everybody; the box alone reads nothing
-    const search = await get("/de/search?q=K%C3%B6ln", { "user-agent": "Mozilla/5.0" });
+    const written = vi.spyOn(process.stderr, "write");
+    const search = await get("/de/search?q=K%C3%B6ln", { "user-agent": BROWSER });
+    const said = written.mock.calls.map(([l]) => String(l)).filter((l) => l.includes('"/:lang/search"')).map((l) => (JSON.parse(l) as { kind: string }).kind);
+    written.mockRestore();
+    // it does not ask for itself again, and no line says that it does
+    expect(first(search.html, 'meta[http-equiv="refresh"]')).toBeNull();
+    expect(said).toEqual(["page_busy", "route_5xx"]);
     expect([search.status, Number(search.retryAfter) >= 5, text(first(search.html, ".ss-none__say")!)]).toEqual([503, true, "Die Suche ist gerade nicht verfügbar. Bitte gleich noch einmal versuchen."]);
     expect((await get("/de/search", { "user-agent": "Mozilla/5.0" })).status).toBe(200);
   });

@@ -18,7 +18,9 @@ busy". The history of this file holds the earlier record.
   wait viafrei-api states itself (`GET /v1/pressure`). They hold no address,
   no User-Agent and no identifier. The answer is the same for everybody who
   asks at that moment: a 503 with the measured `Retry-After`; a person's is
-  a small page that asks for itself again.
+  a small page that asks for itself again. The search page is the exception:
+  everybody gets it whole, with the message that its results are not
+  available, and it does not reload.
 - **No cookie, no storage, no count.** Nothing is set or read on the device,
   no request is counted per client, and there is no block list and no
   profile.

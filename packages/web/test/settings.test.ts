@@ -101,7 +101,7 @@ describe("the ranges are plausible", () => {
   });
 
   it.each([
-    ["busyReadsInTurn", 1, 30], ["busyCalmMs", 50, 5_000], ["busyRetryAfterMinS", 1, 50], ["busyRetryAfterMaxS", 6, 600], ["fuelStationsRead", 3, 25],
+    ["busyReadsInTurn", 1, 20], ["busyCalmMs", 50, 5_000], ["busyRetryAfterMinS", 1, 50], ["busyRetryAfterMaxS", 6, 600], ["fuelStationsRead", 3, 25],
     // the whole list ends at 9 s at the latest, under the edge's 12 s proxy timeout with the reads after it
     ["motorwayWholeListBudgetMs", 2_000, 9_000],
     // the API's most for each read parameter (viafrei-api's contract): today's value is that most, a setting can only lower it

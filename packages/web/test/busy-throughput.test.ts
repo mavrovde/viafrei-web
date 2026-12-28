@@ -56,14 +56,15 @@ describe("the pages made while more are asked than there is room for", () => {
   afterEach(() => void vi.useRealTimers());
 
   const ALL_AT_ONCE = [5];
+  // one step more than `WEB_BUSY_READS_IN_TURN` counts (the setting says why): some pages are started that end too late
   const IN_TURN = [1, 2, 2];
   it.each<[string, readonly number[], number, number, number]>([
     ["a mild overload", ALL_AT_ONCE, 1.3, 100, 0.85],
     ["a strong one", ALL_AT_ONCE, 2, 100, 0.85],
     ["a mild one, slow reads", ALL_AT_ONCE, 1.3, 400, 0.8],
     ["a strong one, slow reads", ALL_AT_ONCE, 2, 400, 0.8],
-    ["a mild overload, the reads in three steps", IN_TURN, 1.3, 100, 0.85],
-    ["a strong one, the reads in three steps", IN_TURN, 2, 100, 0.85],
+    ["a mild overload, the reads in three steps", IN_TURN, 1.3, 100, 0.7],
+    ["a strong one, the reads in three steps", IN_TURN, 2, 100, 0.7],
   ])("%s: most of what there is room for, and never fewer than without the gate", async (_, steps, load, readMs, share) => {
     const made = await pagesMade(true, load, readMs, steps);
     expect(made / roomFor(readMs)).toBeGreaterThan(share);

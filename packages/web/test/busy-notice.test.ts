@@ -29,6 +29,14 @@ describe("the notice on a busy server", () => {
     for (const s of [de, en, read("PRIVACY-overload.md")]) expect(s).not.toMatch(/__Host-vf_pass|Zwischenseite|interim page is|Rechenaufgabe|arithmetic task/u);
   });
 
+  it("names the search as the one page everybody gets whole, and what a verified crawler gets", () => {
+    expect(de).toContain("Nur die Suchseite zeigen wir in diesem Fall vollständig, Menschen wie Programmen, mit der Meldung, dass die Ergebnisse gerade nicht verfügbar sind; sie ruft sich nicht von selbst erneut auf.");
+    expect(en).toContain("Only the search page is shown in full in this case, to people and programs alike, with the message that the results are not available at the moment; it does not request itself again.");
+    expect(de).toContain("Können wir eine Seite wegen fehlender Serverleistung nicht beginnen, antworten wir bestätigten Suchmaschinen und KI-Assistenten, soweit vorhanden, mit der Fassung der Seite, die zuletzt für einen solchen Abruf erstellt wurde. Wir erkennen sie nicht allein an ihrer Browserkennung,");
+    expect(en).toContain("If we cannot start a page because our servers lack the capacity, we answer verified search engines and AI assistants, where available, with the version of the page last made for such a request. We do not recognise them by their browser identification alone,");
+    expect(read("PRIVACY-overload.md").replace(/\s+/gu, " ")).toContain("The search page is the exception: everybody gets it whole, with the message that its results are not available, and it does not reload.");
+  });
+
   it("names the one cookie of the site that is left", () => {
     expect(de).toContain("Diese Seite setzt selbst kein Cookie außer dem unter „Sprachauswahl“ beschriebenen, das nur Ihre selbst gewählte Sprache enthält,");
     expect(en).toContain("sets no cookie other than the one described under “Language choice”, which contains only the language you chose yourself,");
