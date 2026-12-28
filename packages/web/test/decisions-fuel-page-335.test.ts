@@ -87,7 +87,7 @@ describe("what the page is made of", () => {
   const inBrowser = (): void => void vi.stubEnv("WEB_FRAGMENT_KEY", "7e57".repeat(16));
 
   it("no station, an older address, one that could not be read", async () => {
-    expect([(await ask({}, "Kein Slug!")).kind, (await ask({ fuel: "not-found" })).kind, (await ask({ fuel: fuelRead(one({ slug: "jet-koeln-ost" })) })).kind]).toEqual(["missing", "missing", "gone"]);
+    expect([(await ask({}, "Kein Slug!")).kind, (await ask({ fuel: "not-found" })).kind, (await ask({ fuel: fuelRead(one({ slug: "jet-koeln-ost" })) })).kind]).toEqual(["missing", "missing", "redirect"]);
     for (const fuel of ["error" as const, fuelRead({}), { ...fuelRead(one()), meta: null } as never]) expect((await ask({ fuel })).kind).toBe("unavailable");
     // an answer that names no page is the page asked for, and a kept copy is one too
     expect((await ask({ fuel: fuelRead(one({ slug: null })) })).kind).toBe("page");

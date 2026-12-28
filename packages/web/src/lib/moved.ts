@@ -1,4 +1,4 @@
-/** The 301 of an address that moved: an old one (`legacy-redirects.ts`), a stop whose page stands at another key. */
+/** The 301 of an address that moved: an old one (`legacy-redirects.ts`), a stop whose page stands at another key, a charging or fuel page whose slug changed. */
 import { SETTINGS } from "./settings.js";
 
 /** The 301's max-age (`WEB_LEGACY_REDIRECT_MAX_AGE_S`). */

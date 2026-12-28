@@ -28,7 +28,7 @@ declare namespace App {
     budgetEndsAt?: number;
     /** #1205 review B1: set by a render that read the visitor — the request's address, the GeoIP file, a near-IP or around block, the fuel board's withholding — so it is never held for a crawler (`lib/page-held.ts`). */
     perVisitor?: boolean;
-    /** Set by a page whose slug the API itself said names nothing (its 404 `not-found` or 410 `gone`): the page's own address, built from that slug; the copies held of it for a crawler are dropped (`lib/page-held.ts`). */
+    /** Set by a page whose slug the API itself said names nothing (its 404 `not-found` or 410 `gone`), or answered under another slug (a 301): the page's own address, built from that slug; the copies held of it for a crawler are dropped (`lib/page-held.ts`). */
     gonePath?: `/${string}` | undefined;
     /** Set by a page whose content may be shown for a time only: how long, in ms, the copy held of it for a crawler may be replayed (`lib/page-held.ts`). */
     copyMaxAgeMs?: number | undefined;

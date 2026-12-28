@@ -1,8 +1,8 @@
 /**
- * An older address the site no longer answers — a charging or fuel page (the ten-letter key published before the slugs were stored, or another
- * record of the site's place) that the API answers under another, current slug: the RENDERED route answers 410 Gone,
- * never a 301 and never a link to the current slug (owner: a page answers only at its current slug), so a crawler
- * drops it sooner than a 404. An unknown slug stays 404. The same for a stop view's old five-part key (the 0.11 site's
+ * An older address of a charging or fuel page (the ten-letter key published before the slugs were stored, another
+ * record of the site's place, or the slug before its operator was named) that the API answers under another, current
+ * slug: the RENDERED route answers 301 to it (owner 2026-12-28), so a search engine carries over what it knows. A site
+ * the API says is closed for good is 410 Gone, an unknown slug stays 404. 410 also for a stop view's old five-part key (the 0.11 site's
  * quay key) on a known station; a three-part key naming no stop of the walk stays 404, as on 0.11.7. Through Astro's container, on the API mock (loopback, no network).
  */
 import { fileURLToPath } from "node:url";
@@ -75,17 +75,14 @@ const render = async (file: string, kind: string, slug: string, stop?: string): 
   });
 };
 
-describe("an older address the API knows under another slug: 410, no redirect, no link", () => {
+describe("an older address the API knows under another slug: 301 to it, kept for a day at most", () => {
   for (const [file, kind] of [[CHARGING_FILE, "charging"], [FUEL_FILE, "fuel"]] as const) {
     it(kind, async () => {
       const r = await render(file, kind, OLD);
-      expect(r.status).toBe(410);
-      expect(r.headers.get("location")).toBeNull();
-      const html = await r.text();
-      const code = first(html, ".notfound__code");
-      expect(code === null ? null : text(code)).toBe("410");
-      expect(html).not.toContain(CURRENT);
-      expect(html).not.toContain(`energypage--${kind}`);
+      expect(r.status).toBe(301);
+      expect(r.headers.get("location")).toBe(`/de/${kind}/${CURRENT}`);
+      expect(r.headers.get("cache-control")).toBe("public, max-age=86400");
+      expect(await r.text()).toBe("");
     });
     it(`${kind}: an unknown slug is the 404 page, not the gone page`, async () => {
       // the route rewrites to /404 (the 404 page); the container holds no /404 route, so the rewrite is what it reports
@@ -115,6 +112,7 @@ describe("a stop view's old five-part key on a known station: 410, no redirect, 
 describe("what the API says is closed for good (its 410): 410 with the 404 page's words, no robots meta, no link to the page", () => {
   for (const [name, file, kind, stop] of [
     ["a charging site", CHARGING_FILE, "charging", undefined],
+    ["a fuel station", FUEL_FILE, "fuel", undefined],
     ["a station", STATION_FILE, "station", undefined],
     ["a stop page of it", STOP_FILE, "station", "de-05315-11212"],
   ] as const) {

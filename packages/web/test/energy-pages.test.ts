@@ -1,5 +1,5 @@
 /**
- * #1076: the fuel station and charging site pages in the shell — the address rule, the resolver (page / 404, never a 301 /
+ * #1076: the fuel station and charging site pages in the shell — the address rule, the resolver (page / 404 /
  * 503), the head read off the fragment, the person-gated prices (a crawler never asks a refresh), no energy sitemap
  * (#49 A: the charging part files retired; listed again with the fuel ones, owner ruling 2026-12-21, supersedes #1167 S1) and the robots rule (the fuel
  * pages off the corpus crawlers, the charging pages not). Every digest answer is a stub: no network, no live provider.

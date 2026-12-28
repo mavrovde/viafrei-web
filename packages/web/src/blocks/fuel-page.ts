@@ -8,7 +8,7 @@
  *
  * The reads:
  *   - `getFuelStation` by the page's slug (`getFuelStation.fuelId` takes it since the release-A contract), with
- *     `FuelStationData.slug`. Its 404 is the 404 page; another slug in the answer is the gone page (410), never a 301.
+ *     `FuelStationData.slug`. Its 404 is the 404 page; its 410 the gone page, another slug in the answer a 301 to it.
  *   - `describeLocation` at the station's point: the town (its place page), the Land, the nearest junction, each
  *     credited to the family the answer names for it, as the charging page reads them.
  * The page itself shows no price: the prices are a person's request (`fuelStationApiRoute`), behind the same gate.
@@ -203,28 +203,31 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
 type FuelStationRead =
   | { readonly kind: "ok"; readonly read: BlockRead; readonly station: FuelPageStation }
   | { readonly kind: "missing" }
-  /** The API answers the station under another slug: this address is an older one, gone for good. */
+  /** The API answers the station under another slug: this address is an older one of a station that is still there. */
+  | { readonly kind: "moved"; readonly slug: string }
+  /** The API says by a 410 that the station is closed for good. */
   | { readonly kind: "gone" }
   | { readonly kind: "failed" };
 
-/** The station by its page's slug: its 404 is no page; an answer under another slug is an older address, gone (only the current slug is a page). */
+/** The station by its page's slug: its 404 is no page; an answer under another slug is an older address, moved there; its 410 is gone. */
 async function readFuelStation(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number } = {}): Promise<FuelStationRead> {
   if (!isEnergySlug(slug)) return { kind: "missing" };
   const answer = await cache.get<unknown>(FUEL_STATION_API_PATH, { fuelId: slug }, { apiLang: apiLangOf(lang), first: true, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
-  if (answer.state === "not-found") return { kind: "missing" };
+  if (answer.state === "not-found") return { kind: answer.gone === true ? "gone" : "missing" };
   const read = blockReadOf(answer);
   const station = read === null ? null : fuelStationOf(read.data);
   if (read === null || station === null) return { kind: "failed" };
-  if (station.slug !== null && station.slug !== slug) return { kind: "gone" };
+  if (station.slug !== null && station.slug !== slug) return { kind: "moved", slug: station.slug };
   return { kind: "ok", read, station };
 }
 
-/** The fuel station's page from the API: the page, the 404 page, the gone page for an answer under another slug (410, never a 301) or a 503, with its around block (#1188). */
+/** The fuel station's page from the API: the page, the 404 page, a 301 for an answer under another slug (owner 2026-12-28), the gone page for the API's 410 or a 503, with its around block (#1188). */
 export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { readonly cache: ApiCache; readonly timeoutMs?: number }): Promise<EnergyPageAnswer> {
   const r = await readFuelStation(api.cache, lang, raw, api);
   if (r.kind === "missing") return { kind: "missing" };
   if (r.kind === "failed") return { kind: "unavailable" };
   if (r.kind === "gone") return { kind: "gone" };
+  if (r.kind === "moved") return { kind: "redirect", to: energyPath("fuel", lang, r.slug) };
   const at = pointOf(r.station);
   if (at === null) {
     const html = renderFuelPage(lang, raw, r.read, r.station, null, null);
@@ -292,7 +295,7 @@ export async function fuelStationApiRoute(req: Request, o: { readonly cache: Api
   if (!personsFragment(req)) return fuelAnswer(200, `<div class="${FUEL_PRICES_ROOT}"><p class="pcard__note">${esc(BLOCKS_COPY[lang].fuel.viewOnly)}</p></div>`);
   const r = await readFuelStation(o.cache, lang, slug, { timeoutMs: o.timeoutMs });
   // the prices of the page's own slug only: an older address is no station of its own
-  if (r.kind === "missing" || r.kind === "gone") return fuelAnswer(404, "");
+  if (r.kind === "missing" || r.kind === "gone" || r.kind === "moved") return fuelAnswer(404, "");
   if (r.kind !== "ok") return fuelAnswer(502, "");
   const html = renderFuelPrices(lang, r.read, r.station, o.now?.() ?? new Date());
   if (html === null) return fuelAnswer(502, "");

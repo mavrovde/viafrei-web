@@ -1,5 +1,5 @@
 ---
-/** `/<lang>/charging/<slug>` — one charging site's page (#1076): 404 for no such page, 410 for an older address the API knows under another slug (never a 301), 503 when the digest (or, behind the API) does not answer. */
+/** `/<lang>/charging/<slug>` — one charging site's page (#1076): 404 for no such page, 301 for an older address the API knows under another slug, 410 for one it says is closed for good, 503 when viafrei-api does not answer. */
 import EnergyPage from "../../../layouts/EnergyPage.astro";
 import GonePage from "../../../layouts/GonePage.astro";
 import { isLang } from "../../../i18n/index.js";
@@ -7,6 +7,7 @@ import { readEnv } from "../../../lib/env.js";
 import { unavailableAnswer } from "../../../lib/degraded.js";
 import { resolveChargingPageFromApi } from "../../../features/charging/resolve.js";
 import { siteApiCache } from "../../../home/from-api.js";
+import { moved } from "../../../lib/moved.js";
 import { withinBudget } from "../../../lib/page-budget.js";
 
 const lang = Astro.params["lang"] ?? "";
@@ -16,6 +17,7 @@ const env = readEnv();
 const a = await resolveChargingPageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: withinBudget({ timeoutMs: env.placeTimeoutMs }, Astro.locals.budgetEndsAt).timeoutMs });
 // the API itself said this address names nothing: its held page goes (`lib/page-held.ts`)
 if ("gonePath" in a) Astro.locals.gonePath = a.gonePath;
+if (a.kind === "redirect") return moved(a.to);
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 ---

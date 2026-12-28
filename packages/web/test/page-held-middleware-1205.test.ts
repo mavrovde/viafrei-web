@@ -94,7 +94,7 @@ describe("a page that is gone: the middleware forgets its held copy when the pag
     return Promise.resolve(new Response("<!doctype html><html><head></head><body><h1>gone</h1></body></html>", { status, headers: { "content-type": "text/html; charset=utf-8" } }));
   };
 
-  for (const status of [404, 410]) {
+  for (const status of [301, 404, 410]) {
     for (const who of ["crawler", "person"] as const) {
       it(`200, ${String(status)} to a ${who}, 503: the 503, not the old page; a ${String(status)} without the page's word keeps the copy`, async () => {
         await run("crawler", page("old-page"));
