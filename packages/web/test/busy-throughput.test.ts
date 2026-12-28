@@ -73,6 +73,46 @@ describe("the pages made while more are asked than there is room for", () => {
     expect(made).toBeGreaterThanOrEqual(await pagesMade(false, load, readMs, steps));
   }, 30_000);
 
+  /** `asks(t)` pages at every 100 ms `t`, their five reads of 100 ms at once: the times at which one was refused, and how many reads got no permit in time. */
+  async function rushes(asks: (t: number) => number, o: { readonly afterMs?: number; readonly alertMs?: number } = {}): Promise<{ readonly refusedAt: readonly number[]; readonly lateReads: number }> {
+    const limiter = createApiLimiter(PERMITS);
+    const limits = { pageMs: SETTINGS.pageBudgetMs, readsInTurn: SETTINGS.busyReadsInTurn, afterMs: o.afterMs ?? SETTINGS.busyAfterMs, alertMs: o.alertMs ?? SETTINGS.busyAlertMs, calmMs: SETTINGS.busyCalmMs, retryAfterMinS: 5, retryAfterMaxS: 60 };
+    const ask = createBusy({ limits, now: () => Date.now() });
+    const refusedAt: number[] = [];
+    let lateReads = 0;
+    const read = async (): Promise<void> => {
+      const release = await limiter.acquire("first", SETTINGS.pageBudgetMs);
+      if (release === null) lateReads++;
+      else setTimeout(release, 100);
+    };
+    for (let t = 0; t < 20_000; t += 100) {
+      for (let i = 0; i < asks(t); i++) {
+        const { waitMs, readMs } = limiter.load();
+        if (ask({ loopMs: 0, queueMs: waitMs, apiMs: 0, readMs }) !== null) refusedAt.push(t);
+        else for (let k = 0; k < READS; k++) void read();
+      }
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    await vi.advanceTimersByTimeAsync(SETTINGS.pageBudgetMs);
+    return { refusedAt, lateReads };
+  }
+
+  it("a moment's rush on a site with room refuses nobody, and every page of it is made (first night of 0.34.0)", async () => {
+    // a third of the room, and 36 pages more at once every five seconds
+    const asks = (t: number): number => (t % 5000 === 0 && t > 0 ? 37 : 1);
+    expect((await rushes(asks, { afterMs: 0 })).refusedAt.length).toBeGreaterThan(5);
+    expect(await rushes(asks)).toEqual({ refusedAt: [], lateReads: 0 });
+  });
+
+  it("a rush that lasted is over: a moment's rush 15 s later refuses nobody", async () => {
+    // ten pages every 100 ms for one and a half seconds, more than three times the room; then a rush of one moment
+    const asks = (t: number): number => (t >= 2000 && t < 3500 ? 10 : t === 18_000 ? 37 : 1);
+    const { refusedAt } = await rushes(asks);
+    expect(refusedAt.length).toBeGreaterThan(5);
+    expect(Math.max(...refusedAt)).toBeLessThan(6000);
+    expect(Math.max(...(await rushes(asks, { alertMs: 30_000 })).refusedAt)).toBeGreaterThanOrEqual(18_000);
+  });
+
   it("where there is room nearly every page is made", async () => {
     for (const steps of [ALL_AT_ONCE, IN_TURN]) expect(await pagesMade(true, 0.8, 100, steps)).toBeGreaterThan(0.98 * (await pagesMade(false, 0.8, 100, steps)));
   }, 30_000);

@@ -44,8 +44,8 @@ const otherOf = (k: SettingKey): string => {
   if (s.kind === "frac") return String(Math.round((s.def + (atHeadroom ? -0.01 : 0.01)) * 100) / 100);
   // the tile and place deadlines sit at the ceiling: one lower keeps them under it
   if (k === "tileTimeoutMs" || k === "placeTimeoutMs") return String(s.def - 1);
-  // the bundle's permits sit at the calls in flight: one fewer keeps them within it
-  if (k === "placeCardsBundlePermits") return String(s.def - 1);
+  // the bundle's permits sit at the calls in flight, the reading of the wait at half the time it has to last: one less keeps them within it
+  if (k === "placeCardsBundlePermits" || k === "pressureMinIntervalMs") return String(s.def - 1);
   // these sit at a bound of another setting: one lower keeps them within it (the whole list within a crawler's page,
   // the outer fuel ring within the API's 10 km for 25 rows, a cell within its margin)
   if (k === "motorwayWholeListBudgetMs" || k === "fuelOuterRadiusM" || k === "speedCellMillideg" || k === "lorryCellMillideg") return String(s.def - 1);
@@ -101,7 +101,7 @@ describe("the ranges are plausible", () => {
   });
 
   it.each([
-    ["busyReadsInTurn", 1, 20], ["busyCalmMs", 50, 5_000], ["busyRetryAfterMinS", 1, 50], ["busyRetryAfterMaxS", 6, 600], ["fuelStationsRead", 3, 25],
+    ["busyReadsInTurn", 1, 20], ["busyAfterMs", 50, 5_000], ["busyAlertMs", 5_000, 100_000], ["busyCalmMs", 50, 5_000], ["busyRetryAfterMinS", 1, 50], ["busyRetryAfterMaxS", 6, 600], ["fuelStationsRead", 3, 25],
     // the whole list ends at 9 s at the latest, under the edge's 12 s proxy timeout with the reads after it
     ["motorwayWholeListBudgetMs", 2_000, 9_000],
     // the API's most for each read parameter (viafrei-api's contract): today's value is that most, a setting can only lower it
@@ -118,6 +118,7 @@ describe("the ranges are plausible", () => {
     // the settings an edge would cross: moved with it, so only the range is judged here
     const clamp = (o: SettingKey, v: number): string => String(Math.min(SETTING_SPECS[o].max, Math.max(SETTING_SPECS[o].min, v)));
     const along: Partial<Record<SettingKey, (v: number) => Record<string, string>>> = {
+      busyAfterMs: (v) => env("pressureMinIntervalMs", clamp("pressureMinIntervalMs", Math.min(Math.floor(v / 2), SETTING_DEFAULTS.pressureMinIntervalMs))),
       motorwayWholeListBudgetMs: (v) => env("crawlerPageBudgetMs", clamp("crawlerPageBudgetMs", Math.max(v, SETTING_DEFAULTS.crawlerPageBudgetMs))),
       departuresStepPerStop: (v) => env("departuresStepSize", clamp("departuresStepSize", Math.min(v, SETTING_DEFAULTS.departuresStepSize))),
       searchDistrictAskLimit: (v) => env("searchDistrictSuggestLimit", clamp("searchDistrictSuggestLimit", Math.min(v, SETTING_DEFAULTS.searchDistrictSuggestLimit))),
@@ -296,6 +297,10 @@ describe("at boot", () => {
   it("readEnv refuses a bad setting, and takes the deadline floor and ceiling from the configured ones", () => {
     expect(() => readEnv(env("limiterMinStartMs", "soon"))).toThrow(/WEB_LIMITER_MIN_START_MS must be/u);
     expect(() => readEnv(env("busyCalmMs", "0"))).toThrow(/WEB_BUSY_CALM_MS must be/u);
+    // no page is refused on one reading of the API's wait, and the server stays alert longer than a wait has to last
+    expect(() => readEnv(env("pressureMinIntervalMs", "251"))).toThrow(/WEB_PRESSURE_MIN_INTERVAL_MS \(251\) must be at most half of WEB_BUSY_AFTER_MS \(500\)/u);
+    expect(() => readEnv({ ...env("busyAfterMs", "5000"), WEB_BUSY_ALERT_MS: "5000" })).toThrow(/WEB_BUSY_ALERT_MS \(5000\) must be above WEB_BUSY_AFTER_MS \(5000\)/u);
+    expect(() => readEnv({ ...env("busyAfterMs", "5000"), WEB_BUSY_ALERT_MS: "5001" })).not.toThrow();
     // a higher start floor raises the least deadline the tiles and places may be given
     expect(() => readEnv({ ...floorAt(500), WEB_PLACE_TIMEOUT_MS: "450" })).toThrow(/WEB_PLACE_TIMEOUT_MS \(450\) must be above WEB_LIMITER_MIN_START_MS \(500\)/u);
     expect(readEnv({ ...floorAt(500), WEB_PLACE_TIMEOUT_MS: "501" }).placeTimeoutMs).toBe(501);

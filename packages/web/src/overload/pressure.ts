@@ -2,8 +2,8 @@
  * How long a read asked of viafrei-api now would wait there, as the API measures it itself (`GET /v1/pressure`,
  * `data.expectedWaitMs`): a part of "is the server busy" (`busy.ts`).
  *
- * Asked lazily: at most once a second, coalesced, bounded by `PRESSURE_TIMEOUT_MS`. A reading younger than a second
- * is reused; an older one is asked again and the request waits for that (bounded) answer, so a quiet site never acts
+ * Asked lazily: at most every `PRESSURE_MIN_INTERVAL_MS`, coalesced, bounded by `PRESSURE_TIMEOUT_MS`. A reading younger
+ * than that is reused, and a page is refused only after two of them (`WEB_BUSY_AFTER_MS` is at least twice as long); an older one is asked again and the request waits for that (bounded) answer, so a quiet site never acts
  * on a minute-old wait. An API that does not answer, or does not say how long (one before that field), is no wait: a
  * broken signal refuses nobody, and the site's own queue, where the API's slowness arrives, is measured beside it.
  */
@@ -26,7 +26,7 @@ export const API_PRESSURE_PATH = "/v1/pressure" satisfies ApiGetPath;
 export function apiWaitMs(body: unknown): number {
   const data = isObj(body) ? body["data"] : null;
   const ms = isObj(data) ? data["expectedWaitMs"] : null;
-  return typeof ms === "number" && Number.isFinite(ms) && ms > 0 ? ms : 0;
+  return typeof ms === "number" && Number.isFinite(ms) ? Math.max(ms, 0) : 0;
 }
 
 export function createPressure(o: { readonly baseUrl: string; readonly fetchImpl?: PressureFetch; readonly now?: () => number }): Pressure {

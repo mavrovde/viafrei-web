@@ -9,7 +9,7 @@ import { CARD_RETRY_ROUTE } from "../src/lib/motorway-retry-href.js";
 import { type Busy, busyAnswer, createBusy, createLoopDelay, type Load, readsDatabase } from "../src/overload/busy.js";
 import { apiWaitMs, createPressure } from "../src/overload/pressure.js";
 
-const LIMITS = { pageMs: 1000, readsInTurn: 1, calmMs: 5000, retryAfterMinS: 2, retryAfterMaxS: 30 };
+const LIMITS = { pageMs: 1000, readsInTurn: 1, afterMs: 0, alertMs: 60_000, calmMs: 5000, retryAfterMinS: 2, retryAfterMaxS: 30 };
 const load = (o: Partial<Load> = {}): Load => ({ loopMs: 0, queueMs: 0, apiMs: 0, readMs: 50, ...o });
 /** A judge on a clock of its own: `at(ms, load)` moves the clock there and asks. */
 function judge() {
@@ -56,6 +56,37 @@ describe("whether the server is busy", () => {
     expect(ask(load({ queueMs: 166 }))).not.toBeNull();
     t = 5100;
     expect(ask(load({ queueMs: 166 }))).toBeNull();
+  });
+
+  it("refuses only once the wait has been too long for the whole time set, and one measurement that fits begins it anew", () => {
+    let t = 0;
+    const ask = createBusy({ limits: { ...LIMITS, afterMs: 500, alertMs: 1000 }, now: () => t });
+    const at = (ms: number, queueMs: number): boolean => ((t = ms), ask(load({ queueMs })) !== null);
+    expect([at(1000, 2000), at(1499, 2000), at(1500, 100), at(1501, 2000), at(2000, 2000)]).toEqual([false, false, false, false, false]);
+    expect([at(2001, 2000), at(2002, 100)]).toEqual([true, true]);
+  });
+
+  it("a measurement of long ago says nothing of now: after a quiet time the wait has to last anew", () => {
+    let t = 0;
+    const ask = createBusy({ limits: { ...LIMITS, afterMs: 500, alertMs: 10_000 }, now: () => t });
+    const at = (ms: number): boolean => ((t = ms), ask(load({ queueMs: 2000 })) !== null);
+    expect([at(20_000), at(30_001), at(30_501)]).toEqual([false, false, true]);
+    // it was busy, and nobody asked for longer than it stays alert
+    expect([at(40_502), at(41_002)]).toEqual([false, true]);
+    const seldom = createBusy({ limits: { ...LIMITS, afterMs: 500, alertMs: 10_000 }, now: () => t });
+    t = 50_000;
+    expect(seldom(load({ queueMs: 2000 }))).toBeNull();
+    t = 60_000;
+    expect(seldom(load({ queueMs: 2000 }))).not.toBeNull();
+  });
+
+  it("refuses at once for a time after it was busy, and waits again when that is over", () => {
+    let t = 0;
+    const ask = createBusy({ limits: { ...LIMITS, afterMs: 500, alertMs: 10_000, calmMs: 100 }, now: () => t });
+    const at = (ms: number, queueMs: number): boolean => ((t = ms), ask(load({ queueMs })) !== null);
+    expect([at(1000, 2000), at(1500, 2000), at(1600, 0), at(11_499, 2000)]).toEqual([false, true, false, true]);
+    // the last refusal counts: alert until 21 499
+    expect([at(11_600, 0), at(21_499, 2000), at(21_998, 2000), at(21_999, 2000)]).toEqual([false, false, false, true]);
   });
 
   it("tightens at once and loosens only when the wait stayed under half a page's time for the whole calm time", () => {
@@ -328,16 +359,28 @@ describe("the site's own queue", () => {
 describe("the API's own wait", () => {
   const says = (body: string, status = 200) => ({ status, text: () => Promise.resolve(body) });
 
-  it("is asked at most once a second, once for all who ask at the same time", async () => {
+  it("is asked at most every quarter of a second, once for all who ask at the same time", async () => {
     let t = 0;
     const asked: string[] = [];
     const p = createPressure({ baseUrl: "http://api", now: () => t, fetchImpl: (u) => (asked.push(u), Promise.resolve(says(`{"data":{"state":"saturated","expectedWaitMs":${String(asked.length * 100)}}}`))) });
     expect(await Promise.all([p.waitMs(), p.waitMs()])).toEqual([100, 100]);
-    t = 999;
+    t = 249;
     expect(await p.waitMs()).toBe(100);
-    t = 1000;
+    t = 250;
     expect(await p.waitMs()).toBe(200);
     expect(asked).toEqual(["http://api/v1/pressure", "http://api/v1/pressure"]);
+  });
+
+  it("leaves no deadline behind once the answer is there, or the API failed", async () => {
+    vi.useFakeTimers();
+    try {
+      for (const fetchImpl of [() => Promise.resolve(says('{"data":{"expectedWaitMs":5}}')), () => Promise.reject(new Error("down"))]) {
+        await createPressure({ baseUrl: "http://api", fetchImpl }).waitMs();
+        expect(vi.getTimerCount()).toBe(0);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("an API that does not answer, or does not say how long, refuses nobody", async () => {
