@@ -111,12 +111,12 @@ const cacheOf = (r: Respond = {}) => {
 };
 const fragmentOf = async (lang: Lang, r: Respond = {}): Promise<string> => {
   const a = await readChargingPage(cacheOf(r).cache, lang, SLUG, { now: () => NOW });
-  if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+  if (a.state !== "current") throw new Error(`no page: ${a.state}`);
   return a.html;
 };
 const pageOf = async (lang: Lang, r: Respond = {}) => {
   const a = await resolveChargingPageFromApi(lang, SLUG, { cache: cacheOf(r).cache, now: () => NOW });
-  if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+  if (a.state !== "current") throw new Error(`no page: ${a.state}`);
   return a;
 };
 
@@ -294,7 +294,7 @@ describe("the around block's cards against today's", () => {
     try {
       const { m, cache } = cacheOf();
       const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
-      if (a.kind !== "page" || a.area.kind !== "ok") throw new Error("no area");
+      if (a.state !== "current" || a.area.kind !== "ok") throw new Error("no area");
       expectFrames(m.calls, a.area.html);
     } finally {
       vi.unstubAllEnvs();
@@ -304,7 +304,7 @@ describe("the around block's cards against today's", () => {
   it("the bundled read asks the cards at the site's point with its Gemeinde's slug and name, and no neighbours or zone read of its own", async () => {
     const { m, cache } = cacheOf();
     const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
-    if (a.kind !== "page" || a.area.kind !== "ok") throw new Error("no area");
+    if (a.state !== "current" || a.area.kind !== "ok") throw new Error("no area");
     expect(m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => Object.fromEntries(c.url.searchParams))).toEqual([{ at: "50.93836,6.95513", place: "koeln", city: "Köln", lang: "de" }]);
     expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces" || c.operationId === "getDrivingRules")).toEqual([]);
   });

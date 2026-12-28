@@ -10,7 +10,7 @@ import StationsPage from "../../layouts/StationsPage.astro";
 import { isLang } from "../../i18n/index.js";
 import { readEnv } from "../../lib/env.js";
 import { withinBudget } from "../../lib/page-budget.js";
-import { unavailableAnswer } from "../../lib/degraded.js";
+import { untoldAnswer } from "../../lib/page-answer.js";
 import { resolveStationIndexFromApi } from "../../features/station/resolve-index.js";
 import { siteApiCache } from "../../home/from-api.js";
 import { withStationTop } from "../../features/station/top-search.js";
@@ -35,7 +35,7 @@ const [a, top, near] = await Promise.all([
 ]);
 // #1205 review B1: the near-IP panel (and its DB-IP credit) is about the visitor's address — never held for a crawler
 if (near !== null) Astro.locals.perVisitor = true;
-if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
+if (a.kind === "unavailable") return untoldAnswer(lang, Astro.request);
 const withTop = top === null || a.variant ? a.html : withStationTop(a.html, top);
 const html = near === null || a.variant ? withTop : withStationNear(withTop, stationNearSlotHtml(lang, near));
 ---

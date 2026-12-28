@@ -1,25 +1,17 @@
 ---
-/** `/<lang>/charging/<slug>` — one charging site's page (#1076): 404 for no such page, 301 for an older address the API knows under another slug, 410 for one it says is closed for good, 503 when viafrei-api does not answer. */
+/** `/<lang>/charging/<slug>` — one charging site's page (#1076), from viafrei-api (viafrei-web#13). The code of every other answer: `lib/page-answer.ts`. */
 import EnergyPage from "../../../layouts/EnergyPage.astro";
-import GonePage from "../../../layouts/GonePage.astro";
-import { isLang } from "../../../i18n/index.js";
-import { readEnv } from "../../../lib/env.js";
-import { unavailableAnswer } from "../../../lib/degraded.js";
 import { resolveChargingPageFromApi } from "../../../features/charging/resolve.js";
-import { siteApiCache } from "../../../home/from-api.js";
-import { moved } from "../../../lib/moved.js";
+import { readEnv } from "../../../lib/env.js";
+import { objectPage } from "../../../lib/page-answer.js";
 import { withinBudget } from "../../../lib/page-budget.js";
+import { siteApiCache } from "../../../home/from-api.js";
 
-const lang = Astro.params["lang"] ?? "";
-if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-// viafrei-web#13: writes the page from viafrei-api; #1310: inside the request's budget (a verified crawler's eight seconds)
-const a = await resolveChargingPageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: withinBudget({ timeoutMs: env.placeTimeoutMs }, Astro.locals.budgetEndsAt).timeoutMs });
-// the API itself said this address names nothing: its held page goes (`lib/page-held.ts`)
-if ("gonePath" in a) Astro.locals.gonePath = a.gonePath;
-if (a.kind === "redirect") return moved(a.to);
-if (a.kind === "missing") return Astro.rewrite("/404");
-if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
+// #1310: inside the request's budget (a verified crawler's eight seconds)
+const { timeoutMs } = withinBudget({ timeoutMs: env.placeTimeoutMs }, Astro.locals.budgetEndsAt);
+const a = await objectPage(Astro, "charging", (lang) => resolveChargingPageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs }));
+if (a instanceof Response) return a;
 ---
 
-{a.kind === "gone" ? <GonePage lang={lang} /> : <EnergyPage kind="charging" lang={lang} slug={a.slug} head={a.head} area={a.area} />}
+<EnergyPage kind="charging" lang={a.lang} slug={a.slug} head={a.head} area={a.area} />

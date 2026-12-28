@@ -1,7 +1,7 @@
 /**
  * #1310 A2/A3 (owner 2026-11-14: a verified search engine or AI assistant is never refused, through a web restart or a
  * digest roll too): the 5-byte 503s that reached Googlebot and Applebot on exit pages (2026-11-15 03:38:34Z) were the
- * shell's own empty-bodied 503 — `unavailableAnswer` for a client that is not a person, chunked as `0\r\n\r\n` at the
+ * shell's own empty-bodied 503 — `untoldAnswer` for a client that is not a person, chunked as `0\r\n\r\n` at the
  * landing — left when a fragment missed a PERSON's two seconds and nothing was held (`page-held.ts`). Pinned here:
  *  - a verified crawler's budget is eight seconds, everyone else's two (`page-budget.ts`), and its reads get what is
  *    left of it, never the person's per-read two seconds;

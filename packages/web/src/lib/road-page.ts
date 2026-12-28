@@ -7,6 +7,7 @@
  */
 import type { Lang } from "../site/pages.js";
 import { attributeOf, shownValue } from "../shared/attributes.js";
+import type { PageAnswer } from "./page-answer.js";
 
 /** The digest's bounds on a road page's head (`ROAD_TITLE_MAX`, `ROAD_DESCRIPTION_MAX`); anything longer is not the digest's. */
 export const ROAD_HEAD_TITLE_LIMIT = 100;
@@ -53,10 +54,5 @@ export function roadHeadOf(fragment: string, lang: Lang): RoadHead {
   return { html: `<section class="roadpage" id="roadpage"${kept}>${fragment.slice(root[0].length)}`, title, description, robots, road, lastmod, place };
 }
 
-export type RoadPageAnswer =
-  | { readonly kind: "unavailable" }
-  /** `gonePath`: this page's address, when the API itself said its road is none (`locals.gonePath`). */
-  | { readonly kind: "missing"; readonly gonePath?: `/${string}` }
-  | { readonly kind: "redirect"; readonly to: `/${string}` }
-  | { readonly kind: "page"; readonly id: string; readonly path: `/${string}`; readonly head: RoadHead; /** How long a copy of the page may be shown (`locals.copyMaxAgeMs`); absent without an end. */ readonly copyMaxAgeMs?: number };
+export type RoadPageAnswer = PageAnswer<{ readonly id: string; readonly head: RoadHead; /** How long a copy of the page may be shown (`locals.copyMaxAgeMs`); absent without an end. */ readonly copyMaxAgeMs?: number }>;
 

@@ -162,11 +162,17 @@
       "granted": "La sua scelta attuale: accettato il {date}."
     }
   },
+  "notReported": "Non più segnalato dal {date}. È mostrato l’ultimo stato noto.",
   "notFound": {
     "title": "Questa pagina non esiste",
     "text": "L’indirizzo non porta da nessuna parte. La pagina iniziale è a un clic di distanza.",
     "choiceTitle": "Più località hanno questo nome",
     "choiceText": "Quale intende?",
+    "near": "Intendeva questo luogo?",
+    "motorwayTitle": "Questa autostrada non esiste",
+    "motorwayText": "In Germania non esiste un’autostrada con questo numero.",
+    "exitTitle": "Questa uscita non esiste",
+    "exitText": "A questo indirizzo non c’è alcuna uscita né un tratto dell’autostrada. Continui da qui:",
     "back": "Alla pagina iniziale",
     "connect": "Colleghi il suo assistente",
     "developers": "Per sviluppatori",

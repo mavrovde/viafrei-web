@@ -110,14 +110,14 @@ describe("the roads sitemaps (#1027)", () => {
           const r = await get(base, `/sitemap-roads-${lang}.xml`);
           expect([r.status, r.retry, r.body], lang).toEqual([503, "300", ""]);
         }
-        // the page: a road with nothing on it is a noindex page; a digest that does not answer is, since #1205
-        // (lib/degraded.ts), a person's degraded 200 — noindex, no-store, reloading itself — and a crawler's 503
+        // the page: a road with nothing on it is a noindex page; an API that does not answer is a 503 with
+        // Retry-After (lib/page-answer.ts): a person's with the page that loads itself again, a crawler's bare
         const page = await get(base, roadPath("de", "b51"));
         if (state === "empty") {
           expect(page.status).toBe(200);
           expect(page.body).toMatch(/<meta name="robots" content="noindex, follow"/u);
         } else {
-          expect([page.status, page.retry, page.degraded, page.cache]).toEqual([200, null, "1", "no-store"]);
+          expect([page.status, page.retry, page.degraded, page.cache]).toEqual([503, "60", "1", "no-store"]);
           expect(page.body).toMatch(/<meta name="robots" content="noindex">/u);
           expect(page.body).toMatch(/<meta http-equiv="refresh" content="5;url=\/de\/road\/b51\?vf_wait=1">/u);
           expect(all(page.body, "section.roadpage")).toHaveLength(0);

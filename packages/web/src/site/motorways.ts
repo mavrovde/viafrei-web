@@ -10,10 +10,6 @@
  * motorway number IS is `@viafrei/ingest` platform/motorway.ts; the site may
  * import neither at runtime (`scripts/check_web_boundary.sh`), so
  * `test/motorway-routes.test.ts` pins both copies to theirs.
- *
- * There is no 404 on a motorway address (owner 2026-10-14): a spelling that
- * names a motorway (`A 3`, `a03`, `BAB3`) is a 301 to its page, a motorway
- * the register does not hold and anything else a 301 to the index.
  */
 import { pathFor, type Lang } from "./pages.js";
 import { ROUTE_WORDS } from "./slug.js";

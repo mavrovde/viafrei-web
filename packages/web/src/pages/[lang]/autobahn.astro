@@ -5,7 +5,7 @@ import { isLang } from "../../i18n/index.js";
 import { siteApiCache } from "../../home/from-api.js";
 import { readEnv } from "../../lib/env.js";
 import { withinBudget } from "../../lib/page-budget.js";
-import { unavailableAnswer } from "../../lib/degraded.js";
+import { untoldAnswer } from "../../lib/page-answer.js";
 import { resolveMotorwayIndex } from "../../lib/motorway-page.js";
 
 const lang = Astro.params["lang"] ?? "";
@@ -14,8 +14,7 @@ const env = readEnv();
 const o = withinBudget({ timeoutMs: env.placeTimeoutMs }, Astro.locals.budgetEndsAt);
 // the index from the API, a town or junction search too; no API configured: no index can be written (the 503 below)
 const a = env.apiUrl === undefined ? ({ kind: "unavailable" } as const) : await resolveMotorwayIndex(lang, new URL(Astro.request.url).searchParams, { cache: siteApiCache(env.apiUrl), timeoutMs: o.timeoutMs });
-if (a.kind === "redirect") return Astro.redirect(a.to, 301);
-if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
+if (a.kind === "unavailable") return untoldAnswer(lang, Astro.request);
 ---
 
 <MotorwaysPage lang={lang} html={a.html} variant={a.variant} />

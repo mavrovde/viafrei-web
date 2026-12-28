@@ -55,7 +55,7 @@ const pageUnder = async (query: string, board: (u: URL) => MockReply = () => ok(
   const m = createApiMock({ respond: { getStationPage: (u) => (decodeURIComponent(u.pathname.split("/")[3] ?? "") === EXAMPLE.stationId ? ok(pageOf()) : problem(404, "not-found")), listStationDepartures: board, listNearby: () => problem(503, "unavailable") } });
   mocks.push(m);
   const a = await resolveStationPageFromApi(lang, "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW }, new URLSearchParams(query));
-  if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+  if (a.state !== "current") throw new Error(`no page: ${a.state}`);
   const boards = m.calls.filter((c) => c.operationId === "listStationDepartures").map((c) => Object.fromEntries(c.url.searchParams));
   return { a, boards, card: one(a.html, "#pcard-station-board") };
 };

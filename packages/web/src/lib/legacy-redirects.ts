@@ -55,8 +55,10 @@ import { readBlock } from "../blocks/common.js";
 import { choiceJunctionsOf, choiceOf } from "./motorway-choice.js";
 import { motorwayViewQuery } from "./motorway.js";
 import { withDeadline } from "./fill.js";
-import { moved } from "./moved.js";
+import { codeOf } from "./page-answer.js";
 import { budgetFrom, budgetLeft, withinBudget } from "./page-budget.js";
+
+const moved = (to: string): Response => new Response(null, codeOf({ state: "moved", to: to as `/${string}` }));
 
 /** The rules, by the name each hit is counted under. */
 export const LEGACY_RULES = ["page-word", "motorway", "place-ort", "place-ags", "stretch-lcl"] as const;

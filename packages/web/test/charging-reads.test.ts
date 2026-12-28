@@ -73,7 +73,7 @@ describe("the API reads of one charging page", () => {
   it("a cold page asks three reads: the site, its whereabouts, its cards", async () => {
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW })).kind).toBe("page");
+    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW })).state).toBe("current");
     expect(counts(m)).toEqual({ getChargingSite: 1, describeLocation: 1, listPlaceCards: 1 });
   });
 
@@ -81,7 +81,7 @@ describe("the API reads of one charging page", () => {
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
     expect(LIVE_LANGS).toHaveLength(22);
-    for (const l of LIVE_LANGS) expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW })).kind, l).toBe("page");
+    for (const l of LIVE_LANGS) expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW })).state, l).toBe("current");
     expect(counts(m)).toEqual({ getChargingSite: 2, describeLocation: 2, listPlaceCards: 22 });
   });
 
@@ -117,7 +117,7 @@ describe("a refused read", () => {
     const m = mockOf({ listSpeedCameras: () => problem(429, "rate-limited"), listStopBoards: () => problem(429, "rate-limited") });
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
     const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
-    if (a.kind !== "page" || a.area.kind !== "ok") throw new Error(`no page with cards: ${a.kind}`);
+    if (a.state !== "current" || a.area.kind !== "ok") throw new Error(`no page with cards: ${a.state}`);
     const speed = first(a.area.html, "#pcard-speed");
     expect(speed).not.toBeNull();
     expect(text(speed!)).toContain(BLOCKS_COPY.de.place.error);
@@ -133,7 +133,7 @@ describe("a refused read", () => {
     const m = mockOf(Object.fromEntries(ids.map((k) => [k, fail])));
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
     const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
-    expect(a.kind).toBe("page");
+    expect(a.state).toBe("current");
   });
 
   it("the site's own read refused (429) with nothing held is asked again, and the page stands", async () => {
@@ -142,7 +142,7 @@ describe("a refused read", () => {
     const pauses: number[] = [];
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, sleep: (ms) => (pauses.push(ms), Promise.resolve()) });
     const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
-    expect(a.kind).toBe("page");
+    expect(a.state).toBe("current");
     expect(counts(m)["getChargingSite"]).toBe(2);
     expect(pauses).toEqual([250]);
   });
@@ -150,11 +150,11 @@ describe("a refused read", () => {
   it("refused at every attempt: asked 1 + ESSENTIAL_RETRIES times, then unavailable; any other failure is not asked again", async () => {
     const m = mockOf({ getChargingSite: () => problem(429, "rate-limited") });
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, sleep: () => Promise.resolve() });
-    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW })).kind).toBe("unavailable");
+    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW })).state).toBe("untold");
     expect(m.calls).toHaveLength(1 + ESSENTIAL_RETRIES);
     const m5 = mockOf({ getChargingSite: () => problem(503, "unavailable") });
     const c5 = createApiCache({ baseUrl: API_BASE, fetchImpl: m5.fetch, env: {}, sleep: () => Promise.resolve() });
-    expect((await resolveChargingPageFromApi("de", SLUG, { cache: c5, now: () => NOW })).kind).toBe("unavailable");
+    expect((await resolveChargingPageFromApi("de", SLUG, { cache: c5, now: () => NOW })).state).toBe("untold");
     expect(m5.calls).toHaveLength(1);
   });
 
@@ -167,7 +167,7 @@ describe("a refused read", () => {
     refuse = true;
     clock += 60_000;
     const before = counts(m)["getChargingSite"] ?? 0;
-    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW })).kind).toBe("page");
+    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW })).state).toBe("current");
     expect((counts(m)["getChargingSite"] ?? 0) - before).toBe(1);
   });
 });

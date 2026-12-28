@@ -63,7 +63,7 @@ describe("the live Steintor stop (/de/place/hannover), on the recorded Cologne p
     mocks.push(m);
     const now = new Date(snap("listStopBoards").meta.generatedAt);
     const a = await resolvePlacePageFromApi("de", "koeln", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => now });
-    if (a?.kind !== "page") throw new Error(`no place page: ${String(a?.kind)}`);
+    if (a?.state !== "current") throw new Error(`no place page: ${String(a?.state)}`);
     const card = first(a.place.html, "#pcard-stations");
     if (card === null) throw new Error("no stations card");
     expect(all(card, ".pcard__stop a").map((x) => x.attrs["href"])).toEqual([`/de/station/${SLUG}`]);

@@ -43,7 +43,7 @@ describe("the stretch, direction and layer pages from the API", () => {
   it("a canonical stretch with a direction: the conditions of that stretch and carriageway, a variant page at its own path", async () => {
     const { m, api } = setup();
     const a = await resolveMotorwayPage("de", "a3", "mittelort-to-kreuzfeld/towards-nordheim", new URLSearchParams(), api);
-    expect(a).toMatchObject({ kind: "page", road: "A3", variant: true, path: "/de/autobahn/a3/mittelort-to-kreuzfeld/towards-nordheim" });
+    expect(a).toMatchObject({ state: "current", road: "A3", variant: true, path: "/de/autobahn/a3/mittelort-to-kreuzfeld/towards-nordheim" });
     // every page of the stretch's conditions at the API's largest page (the recorded answer names a next page, which repeats it)
     const q = { from_exit: "58:1:2", to_exit: "58:1:3", direction: "north", limit: "100", lang: "de" };
     expect(condCalls(m)).toEqual([q, { ...q, cursor: "20" }]);
@@ -51,16 +51,16 @@ describe("the stretch, direction and layer pages from the API", () => {
 
   it("another spelling is a 301 to the canonical path, the form a 303, a segment naming nothing the road's page; the layers kept", async () => {
     const { api } = setup();
-    expect(await resolveMotorwayPage("de", "a3", "kreuzfeld-to-mittelort", new URLSearchParams("f=1&layer=parking"), api)).toEqual({ kind: "redirect", to: "/de/autobahn/a3/mittelort-to-kreuzfeld?f=1&layer=parking", status: 301 });
-    expect(await resolveMotorwayPage("de", "a3", undefined, new URLSearchParams("from=mittelort&to=nordheim&dir=neg"), api)).toEqual({ kind: "redirect", to: "/de/autobahn/a3/mittelort-to-nordheim/towards-suedstadt", status: 303 });
-    expect(await resolveMotorwayPage("de", "a3", "nowhere-to-elsewhere", new URLSearchParams(), api)).toEqual({ kind: "redirect", to: "/de/autobahn/a3", status: 301 });
+    expect(await resolveMotorwayPage("de", "a3", "kreuzfeld-to-mittelort", new URLSearchParams("f=1&layer=parking"), api)).toEqual({ state: "moved", to: "/de/autobahn/a3/mittelort-to-kreuzfeld?f=1&layer=parking" });
+    expect(await resolveMotorwayPage("de", "a3", undefined, new URLSearchParams("from=mittelort&to=nordheim&dir=neg"), api)).toEqual({ state: "chosen", to: "/de/autobahn/a3/mittelort-to-nordheim/towards-suedstadt" });
+    expect(await resolveMotorwayPage("de", "a3", "nowhere-to-elsewhere", new URLSearchParams(), api)).toEqual({ state: "unknown", near: [{ name: "A3", path: "/de/autobahn/a3" }] });
   });
 
   it("a layer choice leaves the other layers' cards out; the whole road is asked unfiltered", async () => {
     const { m, api } = setup();
     const a = await resolveMotorwayPage("de", "a3", undefined, new URLSearchParams("f=1&layer=parking"), api);
-    expect(a.kind).toBe("page");
-    if (a.kind !== "page") return;
+    expect(a.state).toBe("current");
+    if (a.state !== "current") return;
     expect(a.variant).toBe(true);
     // the road's own page (no stretch): one read of 0.12.8's size, the cards link the rest (web 0.12.11)
     expect(condCalls(m)).toEqual([{ limit: "20", lang: "de" }]);
@@ -280,7 +280,7 @@ describe("the stretch page's pager, search and filters from the API", () => {
     const open = setup({ getMotorwayConditions: slowPaged });
     const r = await resolveMotorwayPage("en", "a3", undefined, new URLSearchParams("closures=99"), { ...open.api, endsAt: Date.now() + 500 });
     expect(condCalls(open.m).map((q) => q["cursor"] ?? "")).toEqual(["", "1", "2"]);
-    expect(r.kind === "page" && r.html.includes(CUT_CARD_CLASS)).toBe(false);
+    expect(r.state === "current" && r.html.includes(CUT_CARD_CLASS)).toBe(false);
     // the bare page's one read under the same 500 ms: one read
     const bare = setup({ getMotorwayConditions: slowPaged });
     await resolveMotorwayPage("en", "a3", undefined, new URLSearchParams(""), { ...bare.api, endsAt: Date.now() + 500 });
@@ -339,7 +339,7 @@ describe("the stretch page's pager, search and filters from the API", () => {
         return cache.get(path as never, params as never, o);
       }) as ApiCache["get"],
     };
-    expect(await resolveMotorwayPage("de", "a3", "exit-2-mittelort", new URLSearchParams(""), { cache: spied, catalogue: cache, timeoutMs: 2_000 })).toMatchObject({ kind: "page" });
+    expect(await resolveMotorwayPage("de", "a3", "exit-2-mittelort", new URLSearchParams(""), { cache: spied, catalogue: cache, timeoutMs: 2_000 })).toMatchObject({ state: "current" });
     const laneOf = (path: string, limit?: unknown): boolean[] => lanes.filter(([p, l]) => p === path && (limit === undefined || l === limit)).map(([, , f]) => f);
     expect(laneOf("/v1/motorways/{road}/conditions", 1)).toEqual([true]);
     expect(laneOf("/v1/motorways/{road}/exits/{exitId}")).toEqual([true]);
@@ -349,12 +349,12 @@ describe("the stretch page's pager, search and filters from the API", () => {
   it("the pager, a search and the type filter on a stretch are its page; an unknown key is a 301 to it, the view kept", async () => {
     const { m, api } = setup({ getMotorwayConditions: paged });
     const a = await resolveMotorwayPage("de", "a3", "mittelort-to-kreuzfeld", new URLSearchParams("jams=2&find=Kreuzfeld&show=jams"), api);
-    expect(a).toMatchObject({ kind: "page", variant: true, path: "/de/autobahn/a3/mittelort-to-kreuzfeld" });
+    expect(a).toMatchObject({ state: "current", variant: true, path: "/de/autobahn/a3/mittelort-to-kreuzfeld" });
     // every page, whatever the pager asks (a card counts only what it lists, so the page lists all it reads)
     expect(condCalls(m).map((q) => q["cursor"] ?? "")).toEqual(["", "1", "2"]);
-    expect(await resolveMotorwayPage("de", "a3", "mittelort-to-kreuzfeld", new URLSearchParams("show=jams&junk=1"), api)).toEqual({ kind: "redirect", to: "/de/autobahn/a3/mittelort-to-kreuzfeld?show=jams", status: 301 });
+    expect(await resolveMotorwayPage("de", "a3", "mittelort-to-kreuzfeld", new URLSearchParams("show=jams&junk=1"), api)).toEqual({ state: "moved", to: "/de/autobahn/a3/mittelort-to-kreuzfeld?show=jams" });
     // an exit page with a query is still its junction's page, as a variant (0.11.7: noindex, the bare exit page its canonical)
-    expect(await resolveMotorwayPage("de", "a3", "exit-2-mittelort", new URLSearchParams("junk=1"), api)).toMatchObject({ kind: "page", variant: true, path: "/de/autobahn/a3/exit-2-mittelort" });
+    expect(await resolveMotorwayPage("de", "a3", "exit-2-mittelort", new URLSearchParams("junk=1"), api)).toMatchObject({ state: "current", variant: true, path: "/de/autobahn/a3/exit-2-mittelort" });
   });
 
   it("the charging filter asks listMotorwayCharging with its proposed parameters, values of no meaning dropped", async () => {
@@ -362,7 +362,7 @@ describe("the stretch page's pager, search and filters from the API", () => {
     expect(chargingAskOf(new URLSearchParams("ev_kw=zz"))).toEqual({});
     const { m, api } = setup({}, ["listMotorwayCharging.power_bands", "listMotorwayCharging.only_available"]);
     const a = await resolveMotorwayPage("de", "a3", undefined, new URLSearchParams("ev_kw=hpc&ev_free=1"), api);
-    expect(a.kind).toBe("page");
+    expect(a.state).toBe("current");
     const asked = m.calls.filter((c) => c.operationId === "listMotorwayCharging").map((c) => Object.fromEntries(c.url.searchParams));
     // the card's read carries the filter; beside it, under a choice, the road's unfiltered read is the bar's circle
     // (prod 0.11.7's bar offered what the whole road held), and no other charging read is made

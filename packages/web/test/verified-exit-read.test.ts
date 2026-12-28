@@ -3,7 +3,7 @@
  * about two seconds and a short queue wait after it began, with six of the crawler's eight seconds unused and no
  * refusal on its line. The path, pinned here on the route's own resolver: the page's own conditions read is ONE API
  * call that ends at the cache's ceiling (`WEB_API_MAX_TIMEOUT_MS`); unanswered, the read is null, the page has no
- * conditions (`renderMotorwayPage`: `unavailable`), and a client that is no person gets the 503 (`unavailableAnswer`),
+ * conditions (`renderMotorwayPage`: `untold`), and a client that is no person gets the 503 (`untoldAnswer`),
  * which nothing held can replace on an exit page a crawler was never served. Since this change a verified crawler's
  * own read is asked again inside its budget (`api/cache/again.ts` `crawlerAgain`), so the page is the whole page, later.
  * Everyone else keeps today's answer: their budget is the two seconds the one call used.
@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache, LIMITER_MIN_START_MS } from "../src/api/cache.js";
 import type { ApiFetch } from "../src/api/client.js";
 import { withAgentClass, type AgentClass } from "../src/lib/agent-class.js";
-import { unavailableAnswer } from "../src/lib/degraded.js";
+import { untoldAnswer } from "../src/lib/page-answer.js";
 import { setLogSink } from "../src/lib/log.js";
 import { resolveMotorwayPageStreamed } from "../src/lib/motorway-page.js";
 import { withinBudget } from "../src/lib/page-budget.js";
@@ -51,7 +51,7 @@ async function exitPage(cls: AgentClass | null, fetch: ApiFetch) {
     const endsAt = Date.now() + (cls === "search" ? CRAWLER_BUDGET : CEILING);
     const { timeoutMs } = withinBudget({ timeoutMs: CEILING }, endsAt);
     const a = await resolveMotorwayPageStreamed("de", "a3", EXIT, new URLSearchParams(), { cache, catalogue: cache, timeoutMs, endsAt });
-    return a.kind === "page" ? { kind: a.kind, head: a.head, late: await a.late } : { kind: a.kind };
+    return a.state === "current" ? { state: a.state, head: a.head, late: await a.late } : { state: a.state };
   });
 }
 
@@ -65,13 +65,13 @@ describe("a verified crawler's exit page whose conditions call got no answer (pr
     const api = apiMissingOnce();
     const t0 = Date.now();
     const a = await exitPage("search", api.fetch);
-    expect(a.kind).toBe("page");
+    expect(a.state).toBe("current");
     // later than one call's ceiling, inside the crawler's budget
     expect(Date.now() - t0).toBeGreaterThanOrEqual(CEILING - 20);
     expect(Date.now() - t0).toBeLessThan(CRAWLER_BUDGET);
     expect(api.conditionsCalls()).toBe(2);
     // the document is the page a crawler gets on a good day: its head and its cards from the conditions read
-    if (a.kind !== "page" || a.head === undefined || a.late === undefined) throw new Error("no page");
+    if (a.state !== "current" || a.head === undefined || a.late === undefined) throw new Error("no page");
     expect(a.head).toContain('id="road-status"');
     expect(a.late.html).toContain('id="exit-ways"');
     expect(lines.filter((l) => l["kind"] === "crawler_read_again").map((l) => [l["level"], l["key"]])).toEqual([[40, "/v1/motorways/road/conditions"]]);
@@ -80,12 +80,12 @@ describe("a verified crawler's exit page whose conditions call got no answer (pr
   it("everyone else keeps today's answer: the one call spent the budget, the page is unavailable (a person's waiting page, any other client's 503)", async () => {
     for (const cls of [null, "crawler"] as const) {
       const api = apiMissingOnce();
-      expect(await exitPage(cls, api.fetch), String(cls)).toEqual({ kind: "unavailable" });
+      expect(await exitPage(cls, api.fetch), String(cls)).toEqual({ state: "untold" });
       expect(api.conditionsCalls(), String(cls)).toBe(1);
     }
-    const person = unavailableAnswer("de", new Request("http://127.0.0.1/de/autobahn/a3/exit-115-passau-nord", { headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/131.0 Safari/537.36" } }));
-    expect([person.status, person.headers.get("x-robots-tag"), person.headers.get("x-vf-degraded")]).toEqual([200, "noindex", "1"]);
-    const bot = unavailableAnswer("de", new Request("http://127.0.0.1/de/autobahn/a3/exit-115-passau-nord", { headers: { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)", [VERIFIED_BOT_HEADER]: "1" } }));
+    const person = untoldAnswer("de", new Request("http://127.0.0.1/de/autobahn/a3/exit-115-passau-nord", { headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/131.0 Safari/537.36" } }));
+    expect([person.status, person.headers.get("x-robots-tag"), person.headers.get("x-vf-degraded")]).toEqual([503, "noindex", "1"]);
+    const bot = untoldAnswer("de", new Request("http://127.0.0.1/de/autobahn/a3/exit-115-passau-nord", { headers: { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)", [VERIFIED_BOT_HEADER]: "1" } }));
     expect([bot.status, bot.headers.get("retry-after") !== null, bot.headers.get("x-vf-degraded")]).toEqual([503, true, "1"]);
   }, 20_000);
 });

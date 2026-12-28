@@ -286,8 +286,9 @@ describe("the first render waits at most the tile deadline (review 2.3.6)", () =
     expect(page).not.toContain("8 s");
     const route = readFileSync(join(import.meta.dirname, "..", "src", "pages", "[lang]", "autobahn", "[road]", "[...rest].astro"), "utf8");
     expect(route).toMatch(/const \{ timeoutMs \} = withinBudget\(\{[^}]*timeoutMs: env\.placeTimeoutMs[^}]*\}, Astro\.locals\.budgetEndsAt\);/);
-    const read = /const a = [^;]*resolveMotorwayPageStreamed\([^;]*\);/.exec(route)?.[0] ?? "";
+    const read = /const api = [^;]*;/.exec(route)?.[0] ?? "";
     expect(read).toMatch(/catalogue: sitemapApiCache\(env\.apiUrl\), timeoutMs, /);
+    expect(route).toContain("resolveMotorwayPageStreamed(lang, road, rest, Astro.url.searchParams, api)");
     // review of #200: the conditions' later pages share the request's budget too
     expect(read).toContain("{ endsAt: Astro.locals.budgetEndsAt }");
   });

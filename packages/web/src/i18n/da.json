@@ -162,11 +162,17 @@
       "granted": "Dit nuværende valg: accepteret den {date}."
     }
   },
+  "notReported": "Ikke længere meldt siden {date}. Den seneste kendte status vises.",
   "notFound": {
     "title": "Denne side findes ikke",
     "text": "Adressen fører ingen steder hen. Forsiden er ét klik væk.",
     "choiceTitle": "Flere steder har dette navn",
     "choiceText": "Hvilket mener du?",
+    "near": "Mente du dette sted?",
+    "motorwayTitle": "Denne motorvej findes ikke",
+    "motorwayText": "Der er ingen motorvej med dette nummer i Tyskland.",
+    "exitTitle": "Denne frakørsel findes ikke",
+    "exitText": "Der er ingen frakørsel og ingen strækning af motorvejen på denne adresse. Fortsæt herfra:",
     "back": "Til forsiden",
     "connect": "Forbind din assistent",
     "developers": "For udviklere",

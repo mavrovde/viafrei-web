@@ -256,7 +256,7 @@ describe("the stages of dependent reads, by page group, as the page line counts 
   it("a station's page: a person's two stages, a verified crawler's three", async () => {
     const run = async (cache: ApiCache): Promise<void> => {
       const a = await resolveStationPageStreamed("de", "koeln-hbf", { cache, now: () => new Date("2026-12-10T10:00:00Z") });
-      if (a.kind === "page") await a.cards;
+      if (a.state === "current") await a.cards;
     };
     expect((await stagesOf(null, run)).stages).toBe(2);
     const crawler = await stagesOf("search", run);

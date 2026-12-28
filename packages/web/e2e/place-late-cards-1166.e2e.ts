@@ -4,8 +4,8 @@
  * addressed by its slug, with the cards as the late block — since 2026-12-22 the page loads itself again ONCE by its
  * script (`lib/late-reload.ts`: the server composes the whole page; the filler no longer fills a place page), under
  * this request's nonce, the page never kept, and without JavaScript a link asking for the page again. An unknown slug
- * stays the 404; a slug whose key does not arrive is, since #1205, a person's degraded 200 and a crawler's 503 with
- * Retry-After, both inside the ceiling. The API is a front on loopback over the API stand-in (`api-stand-in.ts`)
+ * stays the 404; a slug whose key does not arrive is a 503 with Retry-After: a person's with the page that loads
+ * itself again (#1205), a crawler's bare, both inside the ceiling. The API is a front on loopback over the API stand-in (`api-stand-in.ts`)
  * that holds the cards (and one slug's key) for longer than the ceiling. No wait above 2 s per request.
  */
 import type { ChildProcess } from "node:child_process";
@@ -224,12 +224,12 @@ describe("#1166: a place page with late cards, from the built shell", () => {
     }
   });
 
-  // #1205 (lib/degraded.ts): a key that does not arrive is a person's degraded 200 — noindex, no-store, reloading
-  // itself — and a crawler's 503 with Retry-After, each inside the ceiling
-  it("an unknown slug is still the 404, and a key that does not arrive a person's degraded 200 inside the ceiling", async () => {
+  // a key that does not arrive is a 503 with Retry-After (lib/page-answer.ts): a person's with the page that loads
+  // itself again (#1205), a crawler's bare, each inside the ceiling
+  it("an unknown slug is still the 404, and a key that does not arrive a person's 503 with the loading page inside the ceiling", async () => {
     expect((await get("/de/place/atlantis")).status).toBe(404);
     const r = await get("/de/place/stauhausen");
-    expect(r.status).toBe(200);
+    expect([r.status, r.headers.get("retry-after")]).toEqual([503, "60"]);
     expect(r.ms).toBeLessThan(CEILING_MS + TRANSPORT_MS);
     expect(r.headers.get("x-vf-degraded")).toBe("1");
     expect(r.headers.get("cache-control")).toBe("no-store");

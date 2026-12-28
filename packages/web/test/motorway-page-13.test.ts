@@ -629,22 +629,22 @@ describe("the exit page from the API", () => {
     expect(head.title).not.toContain(PAGE_HEAD_COPY.en.now.nothing);
   });
 
-  it("is not found for an exit the junctions do not hold, and unavailable when they cannot be read", async () => {
-    expect((await page("de", {}, "exit-999-nowhere")).r).toEqual({ kind: "not-found" });
+  it("is not found for an exit the junctions do not hold, and untold when they cannot be read", async () => {
+    expect((await page("de", {}, "exit-999-nowhere")).r).toEqual({ kind: "not-found", part: true });
     expect((await page("de", { respond: { listMotorways: () => problem(500, "internal") } }, "exit-115-passau-nord")).r).toEqual({ kind: "unavailable" });
   });
 });
 
 describe("the route's switch", () => {
-  it("reads the API for the bare road and its exits when their groups are on, and redirects an unknown exit", async () => {
+  it("reads the API for the bare road and its exits when their groups are on, and knows no page for an unknown exit: the road is offered", async () => {
     const { cache } = cacheOf();
     const a = await resolveMotorwayPage("de", "a3", undefined, new URLSearchParams(), { cache, catalogue: cache });
-    expect(a.kind === "page" && a.path).toBe("/de/autobahn/a3");
+    expect(a.state === "current" && a.path).toBe("/de/autobahn/a3");
     const { cache: c2 } = cacheOf();
     const b = await resolveMotorwayPage("de", "a3", "exit-999-nowhere", new URLSearchParams(), { cache: c2, catalogue: c2 });
-    expect(b).toEqual({ kind: "redirect", to: "/de/autobahn/a3" });
+    expect(b).toEqual({ state: "unknown", near: [{ name: "A3", path: "/de/autobahn/a3" }] });
     const { cache: c3 } = cacheOf({ respond: { getMotorwayConditions: () => problem(503, "unavailable") } });
-    expect(await resolveMotorwayPage("de", "a3", undefined, new URLSearchParams(), { cache: c3, catalogue: c3 })).toEqual({ kind: "unavailable" });
+    expect(await resolveMotorwayPage("de", "a3", undefined, new URLSearchParams(), { cache: c3, catalogue: c3 })).toEqual({ state: "untold" });
   });
 });
 
@@ -657,7 +657,7 @@ describe("the exit page's robots from the exit list", () => {
   const robotsOf = async (segment: string, register: () => MockReply): Promise<string | null> => {
     const { cache } = withRegister(register);
     const r = await resolveMotorwayPage("de", "a3", segment, new URLSearchParams(), { cache, catalogue: cache });
-    if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
+    if (r.state !== "current") throw new Error(`no page: ${r.state}`);
     return motorwayHeadOf("A3", r.html, "de").robots;
   };
 
@@ -678,7 +678,7 @@ describe("the exit page's robots from the exit list", () => {
   it("the road's own page stays indexable and asks the list nothing", async () => {
     const { cache, m } = withRegister(() => ok(motorways()));
     const r = await resolveMotorwayPage("de", "a3", undefined, new URLSearchParams(), { cache, catalogue: cache });
-    if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
+    if (r.state !== "current") throw new Error(`no page: ${r.state}`);
     expect(motorwayHeadOf("A3", r.html, "de").robots).toBe("index, follow");
     expect(m.calls.some((c) => c.url.searchParams.get("with_exits") === "true")).toBe(false);
   });
@@ -728,7 +728,7 @@ describe("an exit page's API reads", () => {
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl, env: {}, ...(o.limiter === undefined ? {} : { limiter: o.limiter }) });
     const { cache: catalogue } = cacheOf();
     const r = await resolveMotorwayPage("de", "a3", SEG, new URLSearchParams(), { cache, catalogue });
-    if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
+    if (r.state !== "current") throw new Error(`no page: ${r.state}`);
     return { m, r, paths: m.calls.map((c) => c.url.pathname) };
   };
 
@@ -785,15 +785,15 @@ describe("an exit page's API reads", () => {
     // the same on the streamed path the route takes (web 0.12.13 after #201): the cards are read beside the head
     asked.length = 0;
     const streamed = await resolveMotorwayPageStreamed("uk", "a3", undefined, new URLSearchParams("closures=99"), { cache, catalogue, timeoutMs: 300, endsAt: Date.now() + 500 });
-    if (streamed.kind === "page") await streamed.late;
-    expect(streamed.kind).toBe("page");
+    if (streamed.state === "current") await streamed.late;
+    expect(streamed.state).toBe("current");
     expect(asked.length).toBeGreaterThan(0);
     expect(asked[0]).toBeUndefined();
     expect(asked.every((ms) => ms === undefined || ms > 500)).toBe(true);
     // the bare page's one read keeps the page's per-read timeout, on both paths
     asked.length = 0;
     const bare = await resolveMotorwayPageStreamed("uk", "a3", undefined, new URLSearchParams(""), { cache, catalogue, timeoutMs: 300, endsAt: Date.now() + 500 });
-    if (bare.kind === "page") await bare.late;
+    if (bare.state === "current") await bare.late;
     expect(asked).toHaveLength(1);
     expect(asked[0]).toBeLessThanOrEqual(300);
     asked.length = 0;
@@ -817,7 +817,7 @@ describe("an exit page's API reads", () => {
     };
     const { cache: catalogue } = cacheOf();
     const r = await resolveMotorwayPage("de", "a3", SEG, new URLSearchParams(), { cache, catalogue });
-    expect(r.kind).toBe("page");
+    expect(r.state).toBe("current");
     const laneOf = (path: string, limit?: unknown): boolean[] => lanes.filter(([p, l]) => p === path && (limit === undefined || l === limit)).map(([, , f]) => f);
     expect(laneOf("/v1/motorways")).toEqual([true]);
     expect(laneOf("/v1/motorways/{road}/exits/{exitId}")).toEqual([true]);
@@ -888,7 +888,7 @@ describe("an exit page's API reads", () => {
     for (const release of held) release!();
     const { r } = await exit;
     await card;
-    expect(r.kind).toBe("page");
+    expect(r.state).toBe("current");
     expect(asked.slice(0, 2).sort()).toEqual(["/v1/motorways", "/v1/motorways/A3/conditions"]);
     expect(asked[2]).toBe("/v1/weather-risk");
   });

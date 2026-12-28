@@ -1,29 +1,21 @@
 ---
-/** `/<lang>/road/<id>` — one Bundes- or Landesstraße's page (#1027): 301 for another spelling of its id, 404 for no road page, 503 when the digest (or, behind the API) does not answer. */
+/** `/<lang>/road/<id>` — one Bundes- or Landesstraße's page (#1027). The code of every other answer: `lib/page-answer.ts`. */
 import RoadPage from "../../../layouts/RoadPage.astro";
-import { isLang } from "../../../i18n/index.js";
-import { readEnv } from "../../../lib/env.js";
-import { unavailableAnswer } from "../../../lib/degraded.js";
 import { resolveRoadPageFromApi } from "../../../blocks/road-page.js";
+import { readEnv } from "../../../lib/env.js";
+import { objectPage } from "../../../lib/page-answer.js";
+import { withinBudget } from "../../../lib/page-budget.js";
 import { siteApiCache } from "../../../home/from-api.js";
 import { sitemapApiCache } from "../../../lib/sitemap-api.js";
-import { withinBudget } from "../../../lib/page-budget.js";
 
-const lang = Astro.params["lang"] ?? "";
-if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-const rest = Astro.params["rest"] ?? "";
 // the page from viafrei-api's listRoadSituations, within the request's budget (#1166, #1310): a person's two seconds, a
 // verified crawler's own, so a crawler waits behind a full limiter instead of being refused at a person's deadline
 const { timeoutMs } = withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt);
-const a = await resolveRoadPageFromApi(lang, rest, siteApiCache(env.apiUrl), { timeoutMs, catalogue: sitemapApiCache(env.apiUrl) });
-// the API itself said this address names nothing: its held page goes (`lib/page-held.ts`)
-if ("gonePath" in a) Astro.locals.gonePath = a.gonePath;
-if (a.kind === "missing") return Astro.rewrite("/404");
-if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
-if (a.kind === "redirect") return Astro.redirect(a.to, 301);
+const a = await objectPage(Astro, "road", (lang) => resolveRoadPageFromApi(lang, Astro.params["rest"] ?? "", siteApiCache(env.apiUrl), { timeoutMs, catalogue: sitemapApiCache(env.apiUrl) }));
+if (a instanceof Response) return a;
 // the road's facts may be shown for a day only, in a held page too
 Astro.locals.copyMaxAgeMs = a.copyMaxAgeMs;
 ---
 
-<RoadPage lang={lang} id={a.id} head={a.head} />
+<RoadPage lang={a.lang} id={a.id} head={a.head} />

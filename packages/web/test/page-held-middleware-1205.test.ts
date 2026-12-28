@@ -87,26 +87,7 @@ describe("#1205 review N7: the middleware holds only a verified crawler's own re
   });
 });
 
-describe("a page that is gone: the middleware forgets its held copy when the page says so (`locals.gonePath`), whoever was told", () => {
-  /** The answer of a page that is not there; `said`: the page named its own address as gone. */
-  const notThere = (status: number, said: boolean) => (l: Locals) => (): Promise<Response> => {
-    if (said) l["gonePath"] = PATH;
-    return Promise.resolve(new Response("<!doctype html><html><head></head><body><h1>gone</h1></body></html>", { status, headers: { "content-type": "text/html; charset=utf-8" } }));
-  };
-
-  for (const status of [301, 404, 410]) {
-    for (const who of ["crawler", "person"] as const) {
-      it(`200, ${String(status)} to a ${who}, 503: the 503, not the old page; a ${String(status)} without the page's word keeps the copy`, async () => {
-        await run("crawler", page("old-page"));
-        expect((await run(who, notThere(status, false))).status).toBe(status);
-        expect(heldPages().pages).toBe(1);
-        expect((await run(who, notThere(status, true))).status).toBe(status);
-        expect(heldPages().pages).toBe(0);
-        expect((await run("crawler", unavailable)).status).toBe(503);
-      });
-    }
-  }
-
+describe("a page nobody can tell now", () => {
   it("200, 503, 503: a 503 keeps the copy, both are answered with it", async () => {
     await run("crawler", page("old-page"));
     for (let i = 0; i < 2; i++) {
@@ -151,7 +132,7 @@ describe("the API's refusals a page met: counted through the streamed body, on t
     }
   });
 
-  it("a page's 503 says where its time went: its one call to the API and how long it took, beside the page's own time", async () => {
+  it("a page's 503 says where its time went: its one call to the API and how long it took, beside the page's own time; a person's loading page is a figure of its own", async () => {
     const { setLogSink } = await import("../src/lib/log.js");
     const { createApiCache } = await import("../src/api/cache.js");
     const lines: string[] = [];
@@ -164,8 +145,10 @@ describe("the API's refusals a page met: counted through the streamed body, on t
     try {
       expect((await run("person", late)).status).toBe(503);
       expect((await run("person", unavailable)).status).toBe(503);
-      const failed = lines.map((l) => JSON.parse(l) as Record<string, number>).filter((l) => (l["kind"] as unknown) === "route_5xx");
-      expect(failed).toHaveLength(2);
+      expect((await run("crawler", unavailable)).status).toBe(503);
+      const failed = lines.map((l) => JSON.parse(l) as Record<string, number>).filter((l) => l["status"] === 503 && l["calls"] !== undefined);
+      // an error without the mark, the loading page, and the same state as anybody else gets it
+      expect(failed.map((l) => [l["kind"], l["level"]])).toEqual([["route_5xx", 50], ["page_loading", 40], ["route_5xx", 50]]);
       expect(failed[0]).toMatchObject({ calls: 1, joined: 0, queueMaxMs: expect.any(Number) as number });
       expect(failed[0]!["callMaxMs"]).toBeGreaterThanOrEqual(50);
       expect(failed[0]!["readWaitMs"]).toBeGreaterThanOrEqual(failed[0]!["callMaxMs"]! - 1);

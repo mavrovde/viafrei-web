@@ -162,11 +162,17 @@
       "granted": "Vaša trenutačna odluka: pristanak {date}."
     }
   },
+  "notReported": "Nije prijavljeno od {date} Prikazano je posljednje poznato stanje.",
   "notFound": {
     "title": "Ova stranica ne postoji",
     "text": "Adresa ne vodi nikamo. Početna stranica udaljena je jedan klik.",
     "choiceTitle": "Više mjesta nosi ovo ime",
     "choiceText": "Koje mislite?",
+    "near": "Jeste li mislili na ovo mjesto?",
+    "motorwayTitle": "Ova autocesta ne postoji",
+    "motorwayText": "U Njemačkoj nema autoceste s ovim brojem.",
+    "exitTitle": "Ovaj izlaz ne postoji",
+    "exitText": "Na ovoj adresi nema izlaza ni dionice autoceste. Nastavite odavde:",
     "back": "Na početnu stranicu",
     "connect": "Povežite svog asistenta",
     "developers": "Za programere",

@@ -1,0 +1,339 @@
+/**
+ * The answer of every kind of object page in every state (`lib/page-answer.ts`), through Astro itself: the built site
+ * behind its own node adapter, asked over loopback HTTP with the raw address on the wire, on the API mock. One row per
+ * kind of the registry: its page, an address that moved, one that ended, one nobody knows, one that is malformed, one
+ * with a slash at its end, and every way an API can say nothing about it. A verified crawler's held copy goes only with
+ * the API's own word that the address holds no page any more.
+ */
+import { execFile } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { createServer, get, type IncomingHttpHeaders, type RequestListener } from "node:http";
+import { createRequire } from "node:module";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { promisify } from "node:util";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { all, first, text } from "@viafrei/design/testing";
+import { DEGRADED_HEADER } from "../src/lib/degraded.js";
+import { OBJECT_KINDS, type ObjectKind } from "../src/lib/page-answer.js";
+import { CORPUS_CRAWLERS } from "../src/site/crawlers.js";
+import { robotsTxt } from "../src/site/discovery.js";
+import { VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
+import { startApiMockServer } from "./api-mock-server.js";
+import { exampleOf, problem, RELEASE_A, snapshotOf, type MockReply } from "./api-mock.js";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const SITE = "stromwerk-fulda-ladeweg";
+const MOVED = "neuwerk-fulda-ladeweg";
+const CHARGING = `/de/charging/${SITE}`;
+const PLACE = "/de/place/koeln";
+const ROAD = "/de/road/b51";
+const STATION = "/de/station/koeln-hbf";
+const STOP = `${STATION}/stop/de-05315-11212`;
+const EXIT = "/de/autobahn/a3/exit-115-passau-nord";
+
+type Ex = { data: Record<string, unknown>; meta: Record<string, unknown> };
+type Respond = Readonly<Record<string, (url: URL) => MockReply>>;
+/** An answer under `slug`, as the API gives it under any address it had; with `page`, the API's own word on the address (`meta.page`). */
+const under = (e: Ex | undefined, slug: string, page?: Record<string, unknown>) => (): MockReply => {
+  if (e === undefined) throw new Error("no recorded example");
+  return { status: 200, body: { ...e, data: { ...e.data, slug }, meta: { ...e.meta, ...(page === undefined ? {} : { page }) } } };
+};
+const recorded = (op: string) => snapshotOf<Ex>(op) ?? exampleOf<Ex>(op);
+/** SYNTHETIC: the recorded road with one junction of the A3. */
+const motorways = (): MockReply => {
+  const l = snapshotOf<{ data: Record<string, unknown>[] }>("listMotorways")!;
+  const passau = { id: "58:1:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 };
+  return { status: 200, body: { ...l, data: [{ ...l.data[0], road: "A3", name: "A3", exits: [passau] }] } };
+};
+/** The recorded reports of the A3; no other road has one. */
+const conditions = (url: URL): MockReply => {
+  const c = recorded("getMotorwayConditions")!;
+  return { status: 200, body: url.pathname.includes("/A3/") ? c : { ...c, data: { ...c.data, situations: [] } } };
+};
+/** The API where every page of the table stands. */
+const GOOD: Respond = { getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: motorways, getMotorwayConditions: conditions };
+
+/**
+ * One row per kind: its page's address; `op`, the read that decides it (absent: the road and Land numbers and names the
+ * site knows by itself, which no read can end); an address that moved with where to; one no page has; a malformed one.
+ */
+type Row = { readonly page: string; readonly op?: string; readonly moved: readonly (readonly [from: string, to: string])[]; readonly unknown: string; readonly malformed: string };
+const KINDS: Readonly<Record<ObjectKind, Row>> = {
+  station: { page: STATION, op: "getStationPage", moved: [["/de/station/K%C3%B6ln-Hbf", STATION]], unknown: "/de/station/nirgendwo-hbf", malformed: "/de/station/%2D" },
+  stop: { page: STOP, op: "getStationPage", moved: [["/de/station/Koeln-Hbf/stop/de-05315-11212", STOP]], unknown: `${STATION}/stop/de-05315-99999`, malformed: `${STATION}/stop/x` },
+  place: { page: PLACE, op: "getPlaceOverview", moved: [], unknown: "/de/place/nirgendwo", malformed: "/de/place/05315000-koeln" },
+  charging: { page: CHARGING, op: "getChargingSite", moved: [], unknown: "/de/charging/nobody-nowhere", malformed: "/de/charging/No%20Slug" },
+  fuel: { page: `/de/fuel/${SITE}`, op: "getFuelStation", moved: [], unknown: "/de/fuel/nobody-nowhere", malformed: "/de/fuel/No%20Slug" },
+  road: { page: ROAD, op: "listRoadSituations", moved: [["/de/road/B51", ROAD]], unknown: "/de/road/b9999", malformed: "/de/road/k12" },
+  motorway: { page: "/de/autobahn/a3", moved: [["/de/autobahn/A3", "/de/autobahn/a3"], ["/de/autobahn/bab3", "/de/autobahn/a3"]], unknown: "/de/autobahn/a999", malformed: "/de/autobahn/koeln" },
+  exit: { page: EXIT, moved: [["/de/autobahn/A3/exit-115-passau-nord", EXIT]], unknown: "/de/autobahn/a3/exit-999-nirgendwo", malformed: "/de/autobahn/a3/x/y/z" },
+  state: { page: "/de/state/nordrhein-westfalen", moved: [["/de/state/nw", "/de/state/nordrhein-westfalen"]], unknown: "/de/state/nirgendwo", malformed: "/de/state/x%20y" },
+};
+const rows = Object.entries(KINDS) as [ObjectKind, Row][];
+/** The kinds whose pages the API can rename, with the path under another slug. */
+const RENAMED = rows.filter(([k]) => ["station", "stop", "place", "charging", "fuel"].includes(k));
+
+const closing: (() => Promise<unknown>)[] = [];
+let origin = "";
+const saved = process.env["VIAFREI_API_URL"];
+
+/** The API every next request reads: a new origin, so nothing an earlier one answered is held for it (`siteApiCache`). */
+async function api(more: Respond = {}): Promise<void> {
+  const m = await startApiMockServer({ offered: RELEASE_A, fields: "all", respond: { ...GOOD, ...more } });
+  closing.push(m.close);
+  process.env["VIAFREI_API_URL"] = m.url;
+}
+/** An origin that answers every read alike, or never. */
+async function every(answer: RequestListener): Promise<void> {
+  const o = createServer(answer);
+  await new Promise<void>((ok) => o.listen(0, "127.0.0.1", ok));
+  closing.push(() => new Promise((ok) => (o.closeAllConnections(), o.close(ok))));
+  process.env["VIAFREI_API_URL"] = `http://127.0.0.1:${String((o.address() as AddressInfo).port)}`;
+}
+const says = (status: number, type: string, body: string): RequestListener => (_q, r) => void r.writeHead(status, { "content-type": type, connection: "close" }).end(body);
+const HTML = "text/html";
+const JSON_PROBLEM = "application/problem+json";
+/** Every way an API can say nothing about an address. */
+const SILENT: Readonly<Record<string, RequestListener>> = {
+  "no answer in time": () => undefined,
+  "a 500": says(500, JSON_PROBLEM, '{"type":"https://api.viafrei.de/problems/internal","status":500}'),
+  "a 503": says(503, JSON_PROBLEM, '{"type":"https://api.viafrei.de/problems/not-ready","status":503}'),
+  "a 404 that is not the API's": says(404, HTML, "<h1>error</h1>"),
+  "a 410 that is not the API's": says(410, HTML, "<h1>error</h1>"),
+  "an operation switched off": says(404, JSON_PROBLEM, '{"type":"https://api.viafrei.de/problems/feature-disabled","status":404}'),
+  "a body that cannot be read": says(200, "application/json", "<h1>half"),
+};
+const down = (): Promise<void> => every(SILENT["a 503"]!);
+
+/** One request with `path` as it is on the wire, a verified crawler's or a person's; the answer read to its end. */
+type Got = { readonly status: number; readonly degraded: boolean; readonly headers: IncomingHttpHeaders; readonly html: string };
+const fetched = (path: string, who: "crawler" | "person" = "crawler"): Promise<Got> =>
+  new Promise((ok, fail) => {
+    const u = new URL(origin);
+    const headers = who === "crawler" ? { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", [VERIFIED_BOT_HEADER]: "1" } : { "user-agent": "Mozilla/5.0", "accept-language": "de" };
+    get({ host: u.hostname, port: u.port, path, headers, agent: false }, (r) => {
+      const parts: Buffer[] = [];
+      r.on("data", (c: Buffer) => void parts.push(c));
+      r.on("end", () => ok({ status: r.statusCode ?? 0, degraded: r.headers[DEGRADED_HEADER.toLowerCase()] !== undefined, headers: r.headers, html: Buffer.concat(parts).toString("utf8") }));
+      r.on("error", fail);
+    }).on("error", fail);
+  });
+const ask = async (path: string, who: "crawler" | "person" = "crawler"): Promise<Pick<Got, "status" | "degraded">> => {
+  const { status, degraded } = await fetched(path, who);
+  return { status, degraded };
+};
+/** Whether the page's copy is held: with the API down, a verified crawler gets it, else the 503. */
+const held = async (path: string): Promise<boolean> => {
+  await down();
+  const a = await ask(path);
+  expect([200, 503], path).toContain(a.status);
+  expect(a.status === 503 || a.degraded, "a 200 of an API that is down is the copy").toBe(true);
+  return a.status === 200;
+};
+const hold = async (path: string): Promise<void> => {
+  await api();
+  expect(await ask(path), path).toEqual({ status: 200, degraded: false });
+  expect(await held(path), `${path} is held`).toBe(true);
+};
+
+beforeAll(async () => {
+  // the site as it is released: `astro build` into a directory of its own, then the entry's request handler
+  const out = mkdtempSync(join(tmpdir(), "vf-page-gone-"));
+  closing.push(() => Promise.resolve(rmSync(out, { recursive: true, force: true })));
+  const astro = join(dirname(createRequire(import.meta.url).resolve("astro/package.json")), "bin/astro.mjs");
+  // without the test run's own marks: Astro and Vite read them
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("VITEST") && k !== "NODE_ENV"));
+  await promisify(execFile)(process.execPath, [astro, "build", "--outDir", out], { cwd: ROOT, env: { ...env, ASTRO_TELEMETRY_DISABLED: "1" } });
+  vi.stubEnv("ASTRO_NODE_AUTOSTART", "disabled");
+  await api();
+  const { handler } = (await import(/* @vite-ignore */ pathToFileURL(join(out, "server/entry.mjs")).href)) as { handler: RequestListener };
+  const server = createServer(handler);
+  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
+  closing.push(() => new Promise((ok) => server.close(ok)));
+  origin = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`;
+}, 180_000);
+
+afterAll(async () => {
+  for (const close of closing.reverse()) await close();
+  vi.unstubAllEnvs();
+  if (saved === undefined) delete process.env["VIAFREI_API_URL"];
+  else process.env["VIAFREI_API_URL"] = saved;
+});
+
+const codeShown = (html: string): string | null => {
+  const e = first(html, ".notfound__code");
+  return e === null ? null : text(e);
+};
+
+describe("every kind of object page, in every state", () => {
+  it("each kind of the registry stands on its own row, each row at the address its registry entry names", () => {
+    expect(Object.keys(KINDS).sort()).toEqual(Object.keys(OBJECT_KINDS).sort());
+  });
+
+  it("current: 200 at its address; with a slash at its end the 301 to it, the query kept, one step and no longer than a day", async () => {
+    await api();
+    for (const [kind, { page }] of rows) {
+      expect(await ask(page, "person"), kind).toEqual({ status: 200, degraded: false });
+      // a road's own page knows its keys, and any other query is its bare address
+      for (const q of ["", kind === "motorway" ? "?find=Passau" : "?utm_source=x"]) {
+        const r = await fetched(`${page}/${q}`, "person");
+        expect([r.status, r.headers.location, r.headers["cache-control"], r.html], `${kind} ${q}`).toEqual([301, `${page}${q}`, "public, max-age=86400", ""]);
+      }
+    }
+  }, 120_000);
+
+  it("moved: 301 in one step, for another spelling and for a slug the API answers under another one, by its data or by its own word", async () => {
+    await api();
+    for (const [kind, { moved }] of rows) for (const [from, to] of moved) {
+      const r = await fetched(from, "person");
+      expect([r.status, r.headers.location, r.headers["cache-control"]], `${kind} ${from}`).toEqual([301, to, "public, max-age=86400"]);
+    }
+    for (const [kind, { page, op }] of RENAMED) {
+      await api({ [op!]: under(recorded(op!), MOVED, { state: "moved", slug: MOVED, lastReportedAt: null }) });
+      const r = await fetched(page, "person");
+      expect([r.status, r.headers.location], kind).toEqual([301, page.replace(SITE, MOVED).replace("koeln-hbf", MOVED).replace("/koeln", `/${MOVED}`)]);
+    }
+    await api({ getChargingSite: under(recorded("getChargingSite"), MOVED) });
+    expect((await fetched(CHARGING, "person")).headers.location).toBe(`/de/charging/${MOVED}`);
+  }, 120_000);
+
+  it("moved, told by the address alone (`data: null`, as a former address of a filling station is answered): the same 301 for every kind", async () => {
+    for (const [kind, { page, op }] of RENAMED) {
+      const e = recorded(op!)!;
+      await api({ [op!]: () => ({ status: 200, body: { ...e, data: null, meta: { ...e.meta, page: { state: "moved", slug: MOVED, lastReportedAt: null } } } }) });
+      const r = await fetched(page, "person");
+      expect([r.status, r.headers.location, r.html], kind).toEqual([301, page.replace(SITE, MOVED).replace("koeln-hbf", MOVED).replace("/koeln", `/${MOVED}`), ""]);
+    }
+  }, 120_000);
+
+  it("a former address of a filling station keeps the rules of a fuel page: closed to corpus crawlers, nothing of the station in its answer, never held; the page it leads to is kept out of every archive", async () => {
+    const e = recorded("getFuelStation")!;
+    const former = KINDS.fuel.page;
+    await api({ getFuelStation: (url) => (url.pathname.endsWith(`/${MOVED}`) ? under(e, MOVED)() : { status: 200, body: { data: null, meta: { ...e.meta, page: { state: "moved", slug: MOVED, lastReportedAt: null } } } }) });
+    const old = await fetched(former);
+    expect([old.status, old.headers.location, old.html]).toEqual([301, `/de/fuel/${MOVED}`, ""]);
+    const now = await fetched(`/de/fuel/${MOVED}`);
+    expect(now.status).toBe(200);
+    expect(all(now.html, 'meta[name="robots"]').map((m) => m.attrs["content"])).toEqual([expect.stringContaining("noarchive")]);
+    expect(now.html).not.toMatch(/"(?:price|priceSpecification|offers|makesOffer)"/u);
+    const txt = robotsTxt();
+    for (const c of CORPUS_CRAWLERS) {
+      const closed = txt.split(`User-agent: ${c}\n`)[1]!.split("\n\n")[0]!.split("\n").filter((l) => l.startsWith("Disallow: ")).map((l) => l.slice("Disallow: ".length));
+      expect(closed.some((d) => d !== "" && former.startsWith(d)), c).toBe(true);
+    }
+    await api({ getFuelStation: () => problem(410, "gone") });
+    const closed = await fetched(former);
+    expect(closed.status).toBe(410);
+    expect(closed.html).not.toMatch(new RegExp(`GasStation|${SITE}`, "u"));
+    await down();
+    expect((await ask(former)).status).toBe(503);
+  });
+
+  it("another spelling of a renamed station is one step to its page, and of an unknown one the 404 at once", async () => {
+    await api({ getStationPage: under(recorded("getStationPage"), MOVED, { state: "moved", slug: MOVED, lastReportedAt: null }) });
+    expect((await fetched("/de/station/Koeln-Hbf", "person")).headers.location).toBe(`/de/station/${MOVED}`);
+    await api({ getStationPage: () => problem(404, "not-found") });
+    expect(await ask("/de/station/Koeln-Hbf", "person")).toEqual({ status: 404, degraded: false });
+  });
+
+  it("ended: the API's 410 is the 410 page in the address's language, kept by nobody, not kept from an index by a mark", async () => {
+    for (const [kind, { page, op }] of rows) {
+      if (op === undefined) continue;
+      await api({ [op]: () => problem(410, "gone") });
+      const r = await fetched(page.replace("/de/", "/en/"), "person");
+      expect([r.status, r.headers["cache-control"], codeShown(r.html), first(r.html, "html")?.attrs["lang"]], kind).toEqual([410, "no-store", "410", "en"]);
+      expect(r.html, kind).not.toContain('name="robots"');
+    }
+  }, 120_000);
+
+  it("unknown and malformed: the 404 page; an unknown motorway or exit says so and leads on, never a redirect", async () => {
+    for (const [kind, row] of rows) {
+      // what the site cannot know by itself the API says
+      await api(row.op === undefined || kind === "stop" ? {} : { [row.op]: () => problem(404, "not-found") });
+      for (const address of [row.unknown, row.malformed]) {
+        const r = await fetched(address, "person");
+        expect([r.status, r.headers.location, r.headers["cache-control"], codeShown(r.html)], `${kind} ${address}`).toEqual([404, undefined, "no-store", "404"]);
+      }
+    }
+    await api();
+    const near = async (address: string): Promise<unknown> => {
+      const { html } = await fetched(address, "person");
+      return [text(first(html, "h1")!), all(html, ".notfound__choices a").map((a) => [a.attrs["href"], text(a)])];
+    };
+    expect(await near("/de/autobahn/a999")).toEqual(["Diese Autobahn gibt es nicht", [["/de/autobahn", "Alle Autobahnen"]]]);
+    expect(await near("/en/autobahn/a3/exit-999-nirgendwo")).toEqual(["This exit does not exist", [["/en/autobahn/a3", "A3"]]]);
+  }, 120_000);
+
+  for (const [what, answer] of Object.entries(SILENT)) {
+    it(`untold (${what}): the 503 with Retry-After, a person's with the page that asks again, never a 404 or a 410`, async () => {
+      await every(answer);
+      const got = await Promise.all(rows.map(async ([kind, { page }]) => [kind, await fetched(`${page}?a=1`, "person")] as const));
+      for (const [kind, r] of got) {
+        expect([r.status, r.headers["retry-after"], r.headers["cache-control"], r.headers["x-robots-tag"], r.degraded], kind).toEqual([503, "60", "no-store", "noindex", true]);
+        expect(first(r.html, 'meta[http-equiv="refresh"]')?.attrs["content"], kind).toContain("vf_wait=1");
+      }
+    }, 60_000);
+  }
+
+  it("not reported for less than the wait: the page with the last facts, saying since when; nothing of it while its source lists it", async () => {
+    const said = async (at: string | null): Promise<string | undefined> => {
+      await api({ getChargingSite: under(recorded("getChargingSite"), SITE, { state: "current", slug: SITE, lastReportedAt: at }) });
+      const r = await fetched(CHARGING, "person");
+      expect(r.status).toBe(200);
+      const p = first(r.html, "#last-reported");
+      return p === null ? undefined : text(p);
+    };
+    // the Berlin day
+    expect(await said("2026-12-13T23:30:00Z")).toBe("Nicht mehr gemeldet seit 14. Dezember 2026. Gezeigt wird der letzte bekannte Stand.");
+    expect(await said(null)).toBeUndefined();
+  });
+});
+
+describe("nobody can empty the held pages with a misspelt address", () => {
+  for (const good of [CHARGING, PLACE, ROAD, STATION, STOP]) {
+    it(`${good} with an encoded backslash, tab, line break or double encoding at its end: the good copy stays`, async () => {
+      await hold(good);
+      await api();
+      for (const end of ["%5C", "%09", "%0A", "%0D", "%255C", "%5C%5C", "/%5C", "%20"]) await ask(`${good}${end}`, "person");
+      expect(await held(good)).toBe(true);
+    }, 60_000);
+  }
+});
+
+describe("a copy held for a verified crawler", () => {
+  it("goes with the API's own word that the address holds no page any more, whoever was told", async () => {
+    for (const [kind, { page, op }] of rows) {
+      if (op === undefined || kind === "fuel") continue;
+      for (const [status, name] of [[410, "gone"], [404, "not-found"]] as const) {
+        await hold(page);
+        await api({ [op]: () => problem(status, name) });
+        expect((await ask(page, "person")).status, kind).toBe(status);
+        expect(await held(page), `${kind} ${name}`).toBe(false);
+      }
+    }
+    await hold(CHARGING);
+    await api({ getChargingSite: under(recorded("getChargingSite"), MOVED) });
+    expect((await ask(CHARGING, "person")).status).toBe(301);
+    expect(await held(CHARGING)).toBe(false);
+  }, 180_000);
+
+  it("stays through every answer that is no word on the page, and is what the crawler gets", async () => {
+    await hold(CHARGING);
+    for (const [what, answer] of Object.entries(SILENT)) {
+      await every(answer);
+      expect(await ask(CHARGING, "person"), what).toEqual({ status: 503, degraded: true });
+      expect(await ask(CHARGING), what).toEqual({ status: 200, degraded: true });
+    }
+  }, 120_000);
+
+  it("fuel is held by nobody: the crawler's 503 is the bare one", async () => {
+    await api();
+    await ask(KINDS.fuel.page);
+    await down();
+    const r = await fetched(KINDS.fuel.page);
+    expect([r.status, r.headers["retry-after"], r.html]).toEqual([503, "60", ""]);
+  });
+});

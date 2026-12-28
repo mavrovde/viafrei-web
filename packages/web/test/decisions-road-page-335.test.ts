@@ -34,7 +34,7 @@ async function read(rows: readonly unknown[], a: Asked = {}): Promise<{ readonly
     get: (path: string, params: Row, opt: Row) => (calls.push({ path, params, opt }), Promise.resolve(path === "/v1/roads/{road}/situations" ? { state: a.state ?? "fresh", ageMs: 3_600_000, envelope: { data: own.data, meta: { ...own.meta, ...a.meta } } } : mapOf(path))),
   } as unknown as ApiCache;
   const r = await readRoadPage(cache, a.lang ?? "de", a.id ?? "b51", a.o ?? { now: () => NOON });
-  return { kind: r.kind, html: r.kind === "ok" ? r.html : "", calls };
+  return { kind: r.state, html: r.state === "current" ? r.html : "", calls };
 }
 const page = async (rows: readonly unknown[], a?: Asked): Promise<string> => (await read(rows, a)).html;
 const attr = (html: string, name: string): string | undefined => first(html, "section")?.attrs[name];
@@ -244,8 +244,8 @@ describe("the page", () => {
 describe("how it is read", () => {
   it("no such road is not asked; an answer of another state or shape is a failure", async () => {
     const none = await read([], { id: "xx/l1" });
-    expect([none.kind, none.calls]).toEqual(["missing", []]);
-    expect([(await read([], { state: "error" })).kind, (await read([], { meta: { generatedAt: "bald" } })).kind, (await read([null])).kind, (await read([])).kind, (await read([], { state: "stale" })).kind]).toEqual(["failed", "failed", "failed", "ok", "ok"]);
+    expect([none.kind, none.calls]).toEqual(["unknown", []]);
+    expect([(await read([], { state: "error" })).kind, (await read([], { meta: { generatedAt: "bald" } })).kind, (await read([null])).kind, (await read([])).kind, (await read([], { state: "stale" })).kind]).toEqual(["untold", "untold", "untold", "current", "current"]);
   });
   it("the page's own reads, its reports and its lasting facts, are asked before any card's", async () => expect((await read([])).calls.map((c) => c.opt["first"] === true)).toEqual([true, true, false, false]));
   it("the Land only for a Land's road, all within the caller's deadline where one is given", async () => {
@@ -261,9 +261,11 @@ describe("how it is read", () => {
   it("an address that is none, and a page's own", async () => {
     const of = (id: string, own: Row) => resolveRoadPageFromApi("de", id, { get: (path: string) => Promise.resolve(path.startsWith("/v1/roads/") ? own : { state: "error" }) } as unknown as ApiCache);
     const good = { state: "fresh", ageMs: 0, envelope: { data: { ...ROAD, items: [] }, meta: answer(null).meta } };
-    expect([await of("xx/l1", good), await of("B51", good), await of("b51", { state: "error" })]).toEqual([{ kind: "missing" }, { kind: "redirect", to: "/de/road/b51" }, { kind: "unavailable" }]);
-    expect(await of("b51", good)).toMatchObject({ kind: "page", id: "b51", path: "/de/road/b51", head: { road: "B 51" } });
-    // only the API's own word that there is no such road takes the page's kept copy away
-    expect([await of("b51", { state: "not-found", said: true }), await of("b51", { state: "not-found" })]).toEqual([{ kind: "missing", gonePath: "/de/road/b51" }, { kind: "missing" }]);
+    expect([await of("xx/l1", good), await of("b51", { state: "error" })]).toEqual([{ state: "unknown" }, { state: "untold" }]);
+    for (const id of ["b51", "B51"]) expect(await of(id, good)).toMatchObject({ state: "current", id: "b51", path: "/de/road/b51", head: { road: "B 51" } });
+    // the answer names another page: the road is there, whatever its data says
+    expect(await of("b51", { state: "fresh", ageMs: 0, envelope: { data: null, meta: { ...good.envelope.meta, page: { state: "moved", slug: "nw/l249" } } } })).toEqual({ state: "moved", to: "/de/road/nw/l249" });
+    // only the API's own word says that there is no such road
+    expect([await of("b51", { state: "not-found", said: true }), await of("b51", { state: "not-found" })]).toEqual([{ state: "unknown" }, { state: "untold" }]);
   });
 });

@@ -209,7 +209,7 @@ describe("the head from the page's own reads is the whole page's", () => {
     open();
     expect(s).not.toBe("late");
     const whole = await statePageOf("de", "nordrhein-westfalen", { cache: cache() });
-    if (s === "late" || s.kind !== "page" || whole.kind !== "page") throw new Error(`no page: ${JSON.stringify(s)}, ${JSON.stringify(whole).slice(0, 200)} held ${held.join(" ")}`);
+    if (s === "late" || s.state !== "current" || whole.state !== "current") throw new Error(`no page: ${JSON.stringify(s)}, ${JSON.stringify(whole).slice(0, 200)} held ${held.join(" ")}`);
     expect([s.slug, s.code]).toEqual([whole.slug, whole.code]);
     expect(await s.html).toContain('id="statepage"');
   }, 30_000);
@@ -220,7 +220,7 @@ describe("the head from the page's own reads is the whole page's", () => {
     open();
     expect(s).not.toBe("late");
     const whole = await resolveStationPageFromApi("de", "koeln-hbf", { cache: cache() });
-    if (s === "late" || s.kind !== "page" || whole.kind !== "page") throw new Error(`no page: ${JSON.stringify(s)}, ${JSON.stringify(whole).slice(0, 200)} held ${held.join(" ")}`);
+    if (s === "late" || s.state !== "current" || whole.state !== "current") throw new Error(`no page: ${JSON.stringify(s)}, ${JSON.stringify(whole).slice(0, 200)} held ${held.join(" ")}`);
     expect(s.name).toBe(stationHeadOf(whole.html).name);
     expect(s.name).not.toBeNull();
     expect(s.facts).toEqual(whole.facts);
@@ -247,7 +247,7 @@ describe("the head from the page's own reads is the whole page's", () => {
         try {
           const params = new URLSearchParams(query);
           const whole = await resolveStationPageFromApi("de", "koeln-hbf", { cache: cache() }, params);
-          if (whole.kind !== "page") throw new Error(`no page: ${JSON.stringify(whole).slice(0, 200)}`);
+          if (whole.state !== "current") throw new Error(`no page: ${JSON.stringify(whole).slice(0, 200)}`);
           const archive = (whole.area.kind === "ok" && whole.area.html.includes('id="pcard-fuel"')) || whole.area.kind === "loading";
           const main = whole.variant || whole.loading.static ? (archive ? "noindex, follow, noarchive" : "noindex, follow") : archive ? "noarchive" : null;
           const sent = await (await route(PAGES[1].file, PAGES[1].params, `${PAGES[1].path}${query}`)).text();
@@ -271,7 +271,7 @@ describe("the head from the page's own reads is the whole page's", () => {
       expect(s).not.toBe("late");
       const c2 = cache();
       const whole = await resolveMotorwayPage("de", "a3", exit, new URLSearchParams(), { cache: c2, catalogue: c2 });
-      if (s === "late" || s.kind !== "page" || whole.kind !== "page") throw new Error(`no page: ${JSON.stringify(s)}, ${JSON.stringify(whole).slice(0, 200)} held ${held.join(" ")}`);
+      if (s === "late" || s.state !== "current" || whole.state !== "current") throw new Error(`no page: ${JSON.stringify(s)}, ${JSON.stringify(whole).slice(0, 200)} held ${held.join(" ")}`);
       const own = { ...motorwayHeadOf("a3", s.head, "de"), html: "" };
       expect(own).toEqual({ ...motorwayHeadOf("a3", whole.html, "de"), html: "" });
       expect(own.first).not.toBeNull();

@@ -48,8 +48,8 @@ describe("the fuel station page from the API", () => {
       ["describeLocation", "/v1/location"],
       ["listPlaceCards", "/v1/place-cards"],
     ]);
-    expect(a.kind).toBe("page");
-    if (a.kind !== "page") return;
+    expect(a.state).toBe("current");
+    if (a.state !== "current") return;
     expect(a.head.name).toBe("Belnan Namüningen");
     expect(a.head.street).toBe("Beispielweg 2");
     expect(a.head.postcode).toBe("12345");
@@ -75,8 +75,8 @@ describe("the fuel station page from the API", () => {
     const { reply, credit } = chargingAt((row, family) => [site(row, "near-a", 300, family), site(row, "far-b", 4_000, family), site(row, "odd-c", 200, "no_such_feed")]);
     const { m, cache } = api({ listChargingOptions: reply });
     const a = await resolveFuelPageFromApi("de", SLUG, { cache });
-    expect(a.kind).toBe("page");
-    if (a.kind !== "page") return;
+    expect(a.state).toBe("current");
+    if (a.state !== "current") return;
     expect(a.head.html).toMatch(/<h2>Ladestationen in der Nähe<\/h2><ul class="energypage__near"><li><a href="\/de\/charging\/near-a"[^>]*>Op near-a/u);
     expect(a.head.html).not.toContain("far-b");
     expect(a.head.html).not.toContain("odd-c");
@@ -85,7 +85,7 @@ describe("the fuel station page from the API", () => {
     // the sources: near-a's family credited, the excluded odd-c's family adding none, beside the page with no site nearby
     const bare = api({ listChargingOptions: chargingAt(() => []).reply });
     const b = await resolveFuelPageFromApi("de", SLUG, { cache: bare.cache });
-    if (b.kind !== "page") throw new Error("no bare page");
+    if (b.state !== "current") throw new Error("no bare page");
     expect(sourcesOf(b.head.html)).not.toContain(credit);
     expect(sourcesOf(a.head.html)).toContain(credit);
     expect(sourcesOf(a.head.html)).not.toContain("no_such_feed");
@@ -97,7 +97,7 @@ describe("the fuel station page from the API", () => {
     const a = await resolveFuelPageFromApi("de", SLUG, { cache: failed.cache });
     const bare = api({ listChargingOptions: chargingAt(() => []).reply });
     const b = await resolveFuelPageFromApi("de", SLUG, { cache: bare.cache });
-    if (a.kind !== "page" || b.kind !== "page") throw new Error("no page");
+    if (a.state !== "current" || b.state !== "current") throw new Error("no page");
     expect(a.head.html).not.toContain("energypage__near");
     expect(a.head.html).toContain(`data-station="${SLUG}"`);
     expect(sourcesOf(a.head.html)).toBe(sourcesOf(b.head.html));
@@ -107,7 +107,7 @@ describe("the fuel station page from the API", () => {
     const { m, cache } = api({ getFuelStation: () => station({ point: false }) });
     const a = await resolveFuelPageFromApi("de", SLUG, { cache });
     expect(m.calls.map((c) => c.operationId)).toEqual(["getFuelStation"]);
-    if (a.kind !== "page") throw new Error("no page");
+    if (a.state !== "current") throw new Error("no page");
     expect(a.area).toEqual({ kind: "none" });
     expect(a.head.name).toBe("Belnan Namüningen");
     expect(a.head.html).not.toContain("energypage__near");
@@ -118,7 +118,7 @@ describe("the fuel station page from the API", () => {
 
   it("the page asks the station, its place and the cards", async () => {
     const { m, cache } = api();
-    expect((await resolveFuelPageFromApi("de", SLUG, { cache })).kind).toBe("page");
+    expect((await resolveFuelPageFromApi("de", SLUG, { cache })).state).toBe("current");
     expect(m.calls.map((c) => c.operationId)).toEqual(["getFuelStation", "describeLocation", "listPlaceCards"]);
   });
 
@@ -130,7 +130,7 @@ describe("the fuel station page from the API", () => {
     };
     const cardsAsked = async (describeLocation: () => MockReply) => {
       const { m, cache } = api({ describeLocation });
-      expect((await resolveFuelPageFromApi("de", SLUG, { cache })).kind).toBe("page");
+      expect((await resolveFuelPageFromApi("de", SLUG, { cache })).state).toBe("current");
       return m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => Object.fromEntries(c.url.searchParams));
     };
     const known = await cardsAsked(inKoeln);
@@ -149,7 +149,7 @@ describe("the fuel station page from the API", () => {
     body.meta["attribution"] = [own, { ...own, family: "elsewhere", text: "Elsewhere, not this station's" }];
     const { cache } = api({ getFuelStation: () => other });
     const a = await resolveFuelPageFromApi("de", SLUG, { cache });
-    if (a.kind !== "page") throw new Error("no page");
+    if (a.state !== "current") throw new Error("no page");
     expect(sourcesOf(a.head.html)).toContain(TANKERKOENIG_CREDIT);
     expect(sourcesOf(a.head.html)).not.toContain("Elsewhere");
   });
@@ -163,23 +163,23 @@ describe("the fuel station page from the API", () => {
     const started = Date.now();
     const a = await resolveFuelPageFromApi("de", SLUG, { cache, timeoutMs: 300 });
     expect(Date.now() - started).toBeLessThan(5_000);
-    if (a.kind !== "page") throw new Error("no page");
+    if (a.state !== "current") throw new Error("no page");
     expect(a.head.html).not.toContain("energypage__near");
     expect(a.head.html).toContain(`data-station="${SLUG}"`);
   });
 
   it("another slug in the answer is a move to it; the API's 410 the gone page, its 404 the 404 page; a malformed slug asks nothing", async () => {
     const old = api({ getFuelStation: () => station({ slug: "belnan-neu-beispielweg-2" }) });
-    expect(await resolveFuelPageFromApi("de", SLUG, { cache: old.cache })).toEqual({ kind: "redirect", to: "/de/fuel/belnan-neu-beispielweg-2" });
-    expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => problem(410, "gone") }).cache })).toEqual({ kind: "gone" });
+    expect(await resolveFuelPageFromApi("de", SLUG, { cache: old.cache })).toEqual({ state: "moved", to: "/de/fuel/belnan-neu-beispielweg-2" });
+    expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => problem(410, "gone") }).cache })).toEqual({ state: "ended" });
     expect(old.m.calls.map((c) => c.operationId)).toEqual(["getFuelStation"]);
     // the price fragment answers the page's own slug only: an older address is no station of its own
     expect((await fuelStationApiRoute(frag(`station=${SLUG}&lang=de`), { cache: api({ getFuelStation: () => station({ slug: "belnan-neu-beispielweg-2" }) }).cache, timeoutMs: 2_000 })).status).toBe(404);
     // nor is one the API says is closed for good
     expect((await fuelStationApiRoute(frag(`station=${SLUG}&lang=de`), { cache: api({ getFuelStation: () => problem(410, "gone") }).cache, timeoutMs: 2_000 })).status).toBe(404);
-    expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => problem(404, "not-found") }).cache })).toEqual({ kind: "missing" });
+    expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => problem(404, "not-found") }).cache })).toEqual({ state: "unknown" });
     const none = api();
-    expect(await resolveFuelPageFromApi("de", "Not A Slug", { cache: none.cache })).toEqual({ kind: "missing" });
+    expect(await resolveFuelPageFromApi("de", "Not A Slug", { cache: none.cache })).toEqual({ state: "unknown" });
     expect(none.m.calls).toEqual([]);
   });
 });
@@ -216,7 +216,7 @@ describe("owner 2026-12-21: the fuel station page's cards", () => {
     try {
       const { m, cache } = api();
       const a = await resolveFuelPageFromApi("de", SLUG, { cache });
-      if (a.kind !== "page" || a.area.kind !== "ok") throw new Error(a.kind);
+      if (a.state !== "current" || a.area.kind !== "ok") throw new Error(a.state);
       expectFrames(m.calls, a.area.html);
       // the sites nearby are asked beside the whereabouts (2026-12-22: one stage, not after them)
       expect(m.calls.map((c) => c.operationId)).toEqual(["getFuelStation", "listChargingOptions", "describeLocation"]);

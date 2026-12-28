@@ -63,7 +63,7 @@ describe("a document render asks nothing (#981 C1)", () => {
     const { mock, cache } = alsdorf();
     for (const slug of ["alsdorf", "alsdorf", "alsdorf"]) {
       const a = await resolvePlacePage("de", slug, { ...withRefresh(m, cache), request: { method: "GET", headers: headers(FORGED), url: `https://viafrei.de/de/place/${slug}` } });
-      expect(a.kind).toBe("page");
+      expect(a.state).toBe("current");
     }
     expect(m.asked).toEqual([]);
     expect(mock.calls.some((c) => c.url.pathname.includes("refresh"))).toBe(false);
@@ -94,7 +94,7 @@ describe("a person still gets the prices, from the fuel card's own fragment (#98
     const m = mcp("refreshed");
     const page = await resolvePlacePage("de", "alsdorf", { ...withRefresh(m), request: { method: "GET", headers: headers(FORGED), url: "https://viafrei.de/de/place/alsdorf" } });
     expect(m.asked).toEqual([]);
-    const html = page.kind === "page" ? page.place.html : "";
+    const html = page.state === "current" ? page.place.html : "";
     expect(html).not.toContain("data-vf-fill");
     const p = alsdorf();
     const res = await placeFuelApiRoute(view(), { cache: p.cache, timeoutMs: 1_000, refreshUrl: API, refreshFetch: m.f });

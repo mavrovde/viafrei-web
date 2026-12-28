@@ -4,8 +4,8 @@
  *
  *   - the stored slug (`/de/station/koeln-hbf`) → the page;
  *   - another spelling of a slug (`Köln Hbf`, capitals) → 301 to the folded one;
- *   - a slug the API does not hold → the 404 page (a station is not a place an address can be guessed into);
- *   - the API not answering → 503, never a redirect that would tell an index the page has moved.
+ *   - a slug the API itself does not hold → unknown (a station is not a place an address can be guessed into), one it
+ *     says is closed for good → ended; anything else that is no answer → untold (`lib/page-answer.ts` has the codes).
  */
 import type { ApiCache } from "../../api/cache.js";
 import { apiLangFor } from "../../api/client.js";
@@ -18,6 +18,7 @@ import { metaOf } from "../../shared/answer-meta.js";
 import { withRefreshHooks } from "../../lib/card-hooks.js";
 import { chargingFilterForward } from "../../lib/charging-filter.js";
 import type { ObjectArea } from "../../lib/object-area.js";
+import { lastReportedOf, movedOf, type PageAnswer, toldBy } from "../../lib/page-answer.js";
 import { noteLocationAsked } from "../../lib/page-timing.js";
 import { cardsLater, cardsLaterArea } from "../../lib/place-cards-later.js";
 import type { Lang } from "../../site/pages.js";
@@ -33,18 +34,10 @@ import { renderStationSections } from "./page.js";
 import { readStationParts } from "./read.js";
 import { headerOf, pointOf, sectionsOf, stationFactsOf, stationOsmOf, type StationSections } from "./sections.js";
 
-type StationPageAnswer =
-  | { readonly kind: "unavailable" }
-  | { readonly kind: "missing"; readonly gonePath?: `/${string}` }
-  /** The API's 410: the station of this address has been closed for good (viafrei-api's own rule): 410, no redirect, no link. */
-  | { readonly kind: "gone"; readonly gonePath?: `/${string}` }
-  | { readonly kind: "redirect"; readonly to: `/${string}` }
-  | {
-      readonly kind: "page";
+type StationPageAnswer = PageAnswer<{
       readonly slug: string;
       /** The static page with its live part (#1042) — or, when that did not answer, the one-sentence error block. */
       readonly html: string;
-      readonly path: `/${string}`;
       /** #1044: StaDa's facts for the title and the structured data; null when the digest sent none. */
       readonly facts: StationFacts | null;
       /** A person's choice in the address (`platform`, `to`, `access`): noindex, the canonical the bare page. */
@@ -53,13 +46,10 @@ type StationPageAnswer =
       readonly area: ObjectArea;
       /** 2.4.6: a part is in its loading state (the page's script fills it in place); `static`: the static part is its frame. */
       readonly loading: { readonly any: boolean; readonly static: boolean };
-    };
-
-/** The API's answer that it holds no such station: the kind of page, and `gonePath`, this page's address, when the API said so itself (`said`). */
-export const noStation = (r: { readonly said?: true; readonly gone?: true }, path: `/${string}`) => ({ kind: r.gone === true ? ("gone" as const) : ("missing" as const), ...(r.said === true ? { gonePath: path } : {}) });
+    }>;
 
 /** The station page's parts that rest on its cards' reads, written after its head and H1 have left. */
-export type StationCards = Pick<Extract<StationPageAnswer, { kind: "page" }>, "html" | "facts" | "area" | "loading">;
+export type StationCards = Pick<Extract<StationPageAnswer, { state: "current" }>, "html" | "facts" | "area" | "loading">;
 
 /**
  * A station page whose status and head are known before its cards: from the page's own reads (`getStationPage` and
@@ -67,12 +57,8 @@ export type StationCards = Pick<Extract<StationPageAnswer, { kind: "page" }>, "h
  * answered. A neighbour's OpenStreetMap notice that cannot be shown (`withLinkedOsmNotice`) fails `cards`: after the
  * first byte that is the cards' error line, no longer the page's 503.
  */
-type StationStreamAnswer =
-  | Exclude<StationPageAnswer, { kind: "page" }>
-  | {
-      readonly kind: "page";
+type StationStreamAnswer = PageAnswer<{
       readonly slug: string;
-      readonly path: `/${string}`;
       readonly variant: boolean;
       /** The name the fragment's name line carries (`stationHeadOf`), null when it carries none. */
       readonly name: string | null;
@@ -80,7 +66,7 @@ type StationStreamAnswer =
       /** The station has a point, so its place cards are read (and may carry the fuel card). */
       readonly point: boolean;
       readonly cards: Promise<StationCards>;
-    };
+    }>;
 
 /** The OpenStreetMap notice of a linked neighbour could not be shown: the catalogue that tells it was not read. */
 export class StationNoticeUnread extends Error {}
@@ -93,16 +79,15 @@ export type StationApiPath = {
 
 /**
  * viafrei-web#13: the station page from the API, the same answers as the digest's:
- *   - another spelling of a slug → 301 to the folded one; no slug at all → the 404 page;
+ *   - another spelling of a slug is read under the folded one, so `objectPage`'s 301 is one step, renamed or not, and
+ *     never leads to a 404; no slug at all → the 404 page;
  *   - the board's choices in the address (`boardFilterOf`: side, mode, platform, to, line, time, issues, stepfree) are
  *     the board filters of `listStationDepartures`; a page under a choice is a variant (noindex, the bare page
  *     its canonical), as the digest's is;
  *   - `getStationPage` by the slug (`getStationPage.stationId` takes it), the page's essential read (it starts before
- *     any card read, and a refusal with nothing held is asked again): the API's 404 is the 404 page,
- *     its 410 the gone page (a station
- *     closed for longer than the API waits; closed for a shorter time it is the 404 still); any other
- *     failure (or an answer that names no station) a 503 — never a page that claims what it could not read;
- *   - the register's slug of the answer is another one (a renamed station) → 301 to its page;
+ *     any card read, and a refusal with nothing held is asked again); an answer that names no station is untold, never
+ *     a page that claims what it could not read;
+ *   - the answer stands under another slug (a renamed station) → moved to its page;
  *   - else the page: its cards from `getStationPage`, `listStationDepartures`, `listStationFacilities` and the
  *     reads at its point (`read.ts`), the place cards of its point (`placeCardsArea`). The point is
  *     described once, by the page's own answer (`whereaboutsReadOf`), or by a read of the page's own (`first`) when that
@@ -113,12 +98,12 @@ export type StationApiPath = {
  */
 export async function resolveStationPageFromApi(lang: Lang, raw: string, api: StationApiPath, params: URLSearchParams = new URLSearchParams()): Promise<StationPageAnswer> {
   const a = await resolveStationPageStreamed(lang, raw, api, params);
-  if (a.kind !== "page") return a;
+  if (a.state !== "current") return a;
   try {
     const c = await a.cards;
-    return { kind: "page", slug: a.slug, path: a.path, variant: a.variant, ...c };
+    return { state: "current", slug: a.slug, path: a.path, variant: a.variant, ...c };
   } catch (err) {
-    if (err instanceof StationNoticeUnread) return { kind: "unavailable" };
+    if (err instanceof StationNoticeUnread) return { state: "untold" };
     throw err;
   }
 }
@@ -172,22 +157,20 @@ async function stationCards(
  */
 export async function resolveStationPageStreamed(lang: Lang, raw: string, api: StationApiPath, params: URLSearchParams = new URLSearchParams()): Promise<StationStreamAnswer> {
   const a = stationAddress(raw);
-  if (a.kind === "none") return { kind: "missing" };
-  if (a.kind === "respell") return { kind: "redirect", to: stationPath(lang, a.slug) };
+  if (a.kind === "none") return { state: "unknown" };
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangFor("/v1/stations/{stationId}/page", lang), essential: true, ...t });
-  // the API takes the slug, so its 404 is the 404 page
-  if (r.state === "not-found") return noStation(r, stationPath(lang, a.slug));
-  if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
+  if (r.state !== "fresh" && r.state !== "stale") return toldBy(r);
   const e = r.envelope as { data?: unknown; meta?: unknown };
   const meta = metaOf(e.meta);
   const s = sectionsOf(e.data);
-  if (meta === null || s === null) return { kind: "unavailable" };
-  const h = headerOf(s);
-  if (h.slug !== null && h.slug !== a.slug) return { kind: "redirect", to: stationPath(lang, h.slug) };
+  const h = s === null ? null : headerOf(s);
+  const moved = movedOf(r, "station", lang, { slug: a.slug }, h?.slug);
+  if (moved !== null) return moved;
+  if (meta === null || s === null || h === null) return { state: "untold" };
   const page: BlockRead = { data: e.data, meta, heldMs: r.ageMs, stale: r.state === "stale" };
   // a station the OpenStreetMap match alone decided is shown only with its ODbL notice, so only with its credit
-  if (stationOsmOf(page) === "unshowable") return { kind: "unavailable" };
+  if (stationOsmOf(page) === "unshowable") return { state: "untold" };
   const p = pointOf(s);
   const filter = boardFilterOf(params);
   const now = api.now?.() ?? new Date();
@@ -213,5 +196,5 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   cards.catch(() => undefined);
   // the head's facts and name, as the fragment writes them (`renderStationSections`), from the page's own reads
   const located = await location;
-  return { kind: "page", slug: a.slug, path: stationPath(lang, a.slug), variant: [...params.keys()].length > 0, name: stationHeadOf(stationNameHtml(h.name)).name, facts: stationFactsOf(lang, s, located), point: at !== null, cards };
+  return { state: "current", ...lastReportedOf(r), slug: a.slug, path: stationPath(lang, a.slug), variant: [...params.keys()].length > 0, name: stationHeadOf(stationNameHtml(h.name)).name, facts: stationFactsOf(lang, s, located), point: at !== null, cards };
 }

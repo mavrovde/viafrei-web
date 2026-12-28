@@ -162,11 +162,17 @@
       "granted": "Uw huidige keuze: akkoord op {date}."
     }
   },
+  "notReported": "Niet meer gemeld sinds {date}. De laatst bekende stand wordt getoond.",
   "notFound": {
     "title": "Deze pagina bestaat niet",
     "text": "Dit adres leidt nergens heen. De startpagina is één klik verwijderd.",
     "choiceTitle": "Meerdere plaatsen hebben deze naam",
     "choiceText": "Welke bedoel je?",
+    "near": "Bedoelde u deze plaats?",
+    "motorwayTitle": "Deze snelweg bestaat niet",
+    "motorwayText": "In Duitsland is er geen snelweg met dit nummer.",
+    "exitTitle": "Deze afrit bestaat niet",
+    "exitText": "Op dit adres staat geen afrit en geen traject van de snelweg. Ga hier verder:",
     "back": "Naar de startpagina",
     "connect": "Verbind je assistent",
     "developers": "Voor ontwikkelaars",

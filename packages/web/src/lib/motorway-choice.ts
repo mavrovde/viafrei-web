@@ -3,7 +3,7 @@
  * `order` and `km`) as the main app's digest read it from its own register (`filterOf`, `filterPath`): the stretch and
  * the direction are PATH segments (`nesselwang-to-kempten`, `exit-138-nesselwang`, `towards-wuerzburg`), or the form's
  * fields (`from`, `to`: junction slugs; `dir`: pos/neg), answered with the stretch's own path. A segment that names no
- * junction of this road is ignored, never guessed; the whole road is no stretch.
+ * junction of this road is ignored, never guessed (`nothing`: none does); the whole road is no stretch.
  *
  * The API's stretch is `from_exit`/`to_exit` (exit ids) and its carriageway a compass `direction`: the sense "pos"
  * (towards the road's last junction) is the compass of the line from its first junction to its last, by the larger of
@@ -22,6 +22,8 @@ export type MotorwayChoice = {
   /** The stretch, as junction indexes in the road's order (lo ≤ hi); null: the whole road. */
   readonly stretch: { readonly lo: number; readonly hi: number } | null;
   readonly dir: Sense | null;
+  /** The address has segments and not one of them names anything on this road. */
+  readonly nothing?: true;
   /** The choice's path tail below the road's page: "" for none, `/a-to-b`, `/exit-…`, `/towards-…` after it. */
   readonly path: string;
   /** The API's query of the choice (`getMotorwayConditions`; `listMotorwayFuelOptions` takes its stretch alone). */
@@ -102,12 +104,14 @@ export function choiceOf(js: readonly ChoiceJunction[], q: ChoiceAsk): MotorwayC
     if (seg !== undefined) parts.push(seg);
   }
   if (dir !== null && ends !== null) parts.push(ends[dir]);
+  const nothing = dir === null && read === null && ((q.stretch ?? null) !== null || t !== null);
   const compass = dir === null ? null : compassOf(js, dir);
   const from = stretch === null ? undefined : js[stretch.lo]?.id;
   const to = stretch === null ? undefined : js[stretch.hi]?.id;
   return {
     stretch,
     dir,
+    ...(nothing ? { nothing } : {}),
     path: parts.map((p) => `/${p}`).join(""),
     query: { ...(from === undefined ? {} : { from_exit: from }), ...(to === undefined ? {} : { to_exit: to }), ...(compass === null ? {} : { direction: compass }) },
   };

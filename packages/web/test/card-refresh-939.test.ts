@@ -77,7 +77,7 @@ describe("#939, row #13: the card route re-reads viafrei-api", () => {
   it("a card the page no longer shows, an unknown place or station is a 404; a failed read a 502 — none kept", async () => {
     const { o } = api();
     for (const q of ["place=nirgendwo&card=stations&lang=de", "station=nirgendwo-hbf&card=board&lang=de"]) {
-      const m = createApiMock({ fields: "all", respond: { getPlaceOverview: () => problem(404, "not_found"), getStationPage: () => problem(404, "not_found") } });
+      const m = createApiMock({ fields: "all", respond: { getPlaceOverview: () => problem(404, "not-found"), getStationPage: () => problem(404, "not-found") } });
       const r = await cardRefreshRoute(req(q), { ...o, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) });
       expect([r.status, r.headers.get("cache-control")], q).toEqual([404, "no-store"]);
     }

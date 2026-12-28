@@ -342,7 +342,7 @@ describe("the Land page's map (viafrei-web#97)", () => {
   const page = async (respond: Readonly<Record<string, (url: URL) => MockReply>>): Promise<string> => {
     const { api } = mockApi({ getStateFacts: facts, ...respond });
     const a = await statePageOf("de", "nordrhein-westfalen", { cache: api.cache });
-    if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+    if (a.state !== "current") throw new Error(`no page: ${a.state}`);
     return a.html;
   };
 

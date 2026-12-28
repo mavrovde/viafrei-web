@@ -162,11 +162,17 @@
       "granted": "Şu anki seçiminiz: {date} tarihinde kabul edildi."
     }
   },
+  "notReported": "{date} tarihinden beri bildirilmiyor. Bilinen son durum gösteriliyor.",
   "notFound": {
     "title": "Bu sayfa yok",
     "text": "Bu adres hiçbir yere çıkmıyor. Başlangıç sayfası bir tık uzakta.",
     "choiceTitle": "Bu adı taşıyan birden fazla yer var",
     "choiceText": "Hangisini kastediyorsunuz?",
+    "near": "Bu yeri mi demek istediniz?",
+    "motorwayTitle": "Böyle bir otoyol yok",
+    "motorwayText": "Almanya’da bu numarayla bir otoyol yok.",
+    "exitTitle": "Böyle bir çıkış yok",
+    "exitText": "Bu adreste otoyolun bir çıkışı veya bölümü yok. Buradan devam edin:",
     "back": "Ana sayfaya",
     "connect": "Asistanınızı bağlayın",
     "developers": "Geliştiriciler için",

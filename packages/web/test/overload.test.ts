@@ -16,7 +16,8 @@ import { createPressure } from "../src/overload/pressure.js";
 import { createClientTrip, TRIP_LIMIT, TRIP_MAX_CLIENTS, TRIP_WINDOW_MS } from "../src/overload/trip.js";
 import { clientIp } from "../src/location/client-ip.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
-import { DEGRADED_HEADER, DEGRADED_REFRESH_MAX_S, DEGRADED_WAIT_PARAM, degradedPage, degradedRefreshS, notAPerson, unavailableAnswer } from "../src/lib/degraded.js";
+import { DEGRADED_HEADER, DEGRADED_REFRESH_MAX_S, DEGRADED_WAIT_PARAM, degradedPage, degradedRefreshS, notAPerson } from "../src/lib/degraded.js";
+import { untoldAnswer } from "../src/lib/page-answer.js";
 import { clearHeldSitemaps, sitemapAnswer } from "../src/lib/sitemap-held.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { NGINX_RANGE_CHECKED, requestAgentClass, VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
@@ -612,14 +613,14 @@ describe("the copy and the Datenschutz text (P6, P12)", () => {
   });
 });
 
-/** #1205 (owner 2026-11-11): a 503 budget of about 1 %; a person never gets a bare 503 from a database page. */
-describe("#1205: a refused, late or failed fragment is a person's degraded 200, never their 503", () => {
+/** #1205 (owner 2026-11-11): a 503 budget of about 1 %; a person never gets a bare 503 from a database page; since 2026-12-28 the code of their loading page is 503 too. */
+describe("#1205: a refused, late or failed fragment is a person's loading page, never their bare 503", () => {
   const req = (ua: string, extra: Record<string, string> = {}, path = "/en/station/hamburg-hbf"): Request =>
     new Request(`http://shell${path}`, { headers: { "user-agent": ua, ...extra } });
 
-  it("a person (no class) gets a 200 in their language: noindex, no-store, refreshing itself, marked degraded", async () => {
-    const res = withAgentClass(null, () => unavailableAnswer("en", req(BROWSER)));
-    expect(res.status).toBe(200);
+  it("a person (no class) gets the loading page in their language under a 503 with Retry-After: noindex, no-store, refreshing itself, marked degraded", async () => {
+    const res = withAgentClass(null, () => untoldAnswer("en", req(BROWSER)));
+    expect([res.status, res.headers.get("retry-after")]).toEqual([503, "60"]);
     expect(res.headers.get(DEGRADED_HEADER)).toBe("1");
     expect(res.headers.get("x-robots-tag")).toBe("noindex");
     expect(res.headers.get("cache-control")).toBe("no-store");
@@ -630,16 +631,16 @@ describe("#1205: a refused, late or failed fragment is a person's degraded 200, 
     expect(html).not.toMatch(/<script/);
   });
 
-  it("a crawler keeps the 503 with Retry-After (a loading sentence would be indexed in place of the page)", () => {
+  it("a crawler gets the bare 503 with Retry-After", () => {
     for (const cls of ["search", "crawler", "seo"] as const) {
-      const res = withAgentClass(cls, () => unavailableAnswer("de", req(BROWSER)));
+      const res = withAgentClass(cls, () => untoldAnswer("de", req(BROWSER)));
       expect(res.status, cls).toBe(503);
       expect(res.headers.get("retry-after")).toBe("60");
       expect(res.headers.get(DEGRADED_HEADER)).toBe("1");
     }
   });
 
-  it("#1205 review: a claimed crawler, a user-triggered AI fetcher or the edge's verified bot is not a person — the 503, never the loading 200", () => {
+  it("#1205 review: a claimed crawler, a user-triggered AI fetcher or the edge's verified bot is not a person — the bare 503, never the loading page", () => {
     const bots = [
       GOOGLEBOT,
       "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)",
@@ -647,11 +648,11 @@ describe("#1205: a refused, late or failed fragment is a person's degraded 200, 
       "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)",
     ];
     for (const ua of bots) {
-      const r = withAgentClass(null, () => unavailableAnswer("en", req(ua)));
-      expect(r.status, ua).toBe(503);
+      const r = withAgentClass(null, () => untoldAnswer("en", req(ua)));
+      expect([r.status, r.body], ua).toEqual([503, null]);
       expect(r.headers.get("retry-after"), ua).toBe("60");
     }
-    expect(withAgentClass(null, () => unavailableAnswer("en", req(BROWSER, { [VERIFIED_BOT_HEADER]: "1" }))).status).toBe(503);
+    expect(withAgentClass(null, () => untoldAnswer("en", req(BROWSER, { [VERIFIED_BOT_HEADER]: "1" }))).body).toBeNull();
     expect(withAgentClass(null, () => notAPerson(new Headers({ "user-agent": BROWSER })))).toBe(false);
   });
 
@@ -666,46 +667,6 @@ describe("#1205: a refused, late or failed fragment is a person's degraded 200, 
     expect(at("?r=a1&vf_wait=3")).toBe("40;url=/de/place/koeln?r=a1&amp;vf_wait=4");
     expect(at("?vf_wait=99")).toBe("60;url=/de/place/koeln?vf_wait=9");
     expect(at("?vf_wait=x")).toBe("5;url=/de/place/koeln?vf_wait=1");
-  });
-
-  /** Every page file's refusal goes through `unavailableAnswer`, and none answers a 503 of its own. */
-  const PAGES = [
-    "autobahn.astro", "autobahn/[road]/[...rest].astro", "charging/[slug].astro", "fuel/[slug].astro", "place/[slug].astro",
-    "road.astro", "road/[...rest].astro", "state/[slug].astro", "states.astro", "station.astro", "station/[slug].astro", "station/[slug]/stop/[stop].astro",
-  ];
-  const offences = (src: string): string[] => {
-    const out: string[] = [];
-    if (/status:\s*503/.test(src)) out.push("answers a 503 of its own");
-    if (/kind === "unavailable"/.test(src) && !/kind === "unavailable"\) return unavailableAnswer\(lang, Astro\.request\);/.test(src)) out.push("its unavailable branch is not unavailableAnswer");
-    if (!/from "[./]+lib\/degraded\.js"/.test(src)) out.push("does not import lib/degraded.js");
-    return out;
-  };
-
-  // a page that can be refused: one with an answer of kind "unavailable", or one that reads the API at all (the road
-  // hub refuses on a catalogue read that did not answer, `rows === null`, and has no such kind)
-  const canRefuse = (src: string): boolean => src.includes('"unavailable"') || src.includes("siteApiCache(");
-  it("one test per page kind: each of the twelve database pages answers its refusal through unavailableAnswer", () => {
-    const dir = join(REPO, "packages/web/src/pages/[lang]");
-    const found = walk(dir).filter((f) => f.endsWith(".astro") && canRefuse(readFileSync(f, "utf8"))).map((f) => f.slice(dir.length + 1)).sort();
-    expect(found, "the page list is the set of pages that can be unavailable").toEqual([...PAGES].sort());
-    for (const p of PAGES) expect(offences(read(`packages/web/src/pages/[lang]/${p}`)), p).toEqual([]);
-  });
-
-  it("mutant: the road hub answering its own 503, without lib/degraded.js, is still found and caught", () => {
-    const src = read("packages/web/src/pages/[lang]/road.astro");
-    const mutant = src
-      .replace("if (rows === null) return unavailableAnswer(lang, Astro.request);", "if (rows === null) return new Response(null, { status: 503 });")
-      .replace(/^import \{ unavailableAnswer \} from "[./]+lib\/degraded\.js";\n/mu, "");
-    expect(mutant).not.toContain("unavailableAnswer");
-    expect(canRefuse(mutant)).toBe(true);
-    expect(offences(mutant)).toEqual(["answers a 503 of its own", "does not import lib/degraded.js"]);
-  });
-
-  it("mutant: a page that answers its own 503 again is caught", () => {
-    const src = read("packages/web/src/pages/[lang]/station/[slug].astro");
-    const mutant = src.replace("return unavailableAnswer(lang, Astro.request);", 'return new Response(null, { status: 503, headers: { "retry-after": "60" } });');
-    expect(mutant).not.toBe(src);
-    expect(offences(mutant).length).toBeGreaterThan(0);
   });
 
   it("the middleware logs a degraded answer (page_degraded), so the refusal stays counted", () => {

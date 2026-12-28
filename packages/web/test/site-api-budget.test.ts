@@ -185,8 +185,8 @@ describe("the limiter", () => {
     const pages = site(m.fetch, { limiter });
     const page = await resolveChargingPageFromApi("de", SLUG, { cache: pages, now: () => NOW });
     expect(slow).toBe(1);
-    expect(page.kind).toBe("page");
-    if (page.kind !== "page" || page.area.kind !== "ok") throw new Error("no cards");
+    expect(page.state).toBe("current");
+    if (page.state !== "current" || page.area.kind !== "ok") throw new Error("no cards");
     expect(m.calls.length).toBe(3);
     expect(await Promise.all(held)).toEqual(held.map(() => ({ state: "error" })));
   });
@@ -239,7 +239,7 @@ describe("the limiter", () => {
     const ms = Date.now() - t0;
     expect(refused).toBe(0);
     expect(peak).toBe(4);
-    expect(pages.map((p) => p.kind)).toEqual(SLUGS.map(() => "page"));
+    expect(pages.map((p) => p.state)).toEqual(SLUGS.map(() => "current"));
     // the page's own read is never starved: each site read was asked once and answered, none failed by the limiter
     const sites = m.calls.filter((c) => c.operationId === "getChargingSite");
     expect(sites).toHaveLength(10);
@@ -442,7 +442,7 @@ describe("the limiter counts API permits: a bundled read holds the API's cards s
     const limiter = createApiLimiter(max);
     const cache = site(api, { limiter });
     const pages = await withApiProblems(() => Promise.all(SLUGS.map((s) => resolveChargingPageFromApi("de", s, { cache, now: () => NOW }))));
-    expect(pages.map((p) => p.kind)).toEqual(SLUGS.map(() => "page"));
+    expect(pages.map((p) => p.state)).toEqual(SLUGS.map(() => "current"));
     expect(m.calls.filter((c) => c.operationId === "listPlaceCards").length).toBeGreaterThan(0);
     expect(peak).toBeGreaterThanOrEqual(PLACE_CARDS_BUNDLE_PERMITS);
     expect(peak).toBeLessThanOrEqual(max);
@@ -563,7 +563,7 @@ describe("the trimmed answers", () => {
     for (const lang of ["de", "en"] as const) {
       const a = await resolveChargingPageFromApi(lang, SLUG, { cache: whole, now: () => NOW });
       const b = await resolveChargingPageFromApi(lang, SLUG, { cache: trimmed, now: () => NOW });
-      expect(a.kind).toBe("page");
+      expect(a.state).toBe("current");
       expect(JSON.stringify(b)).toBe(JSON.stringify(a));
     }
   });
@@ -574,8 +574,8 @@ describe("the trimmed answers", () => {
     const now = new Date(snap("listStateRoadConditions").meta.generatedAt);
     for (const lang of ["de", "en"] as const) {
       const page = async (c: typeof whole): Promise<unknown> => ({ page: await statePageOf(lang, "bayern", { cache: c, now: () => now }), index: await resolveStateIndex(lang, { cache: c, now: () => now }) });
-      const a = (await page(whole)) as { page: { kind: string; head?: unknown } };
-      expect(a.page.kind).toBe("page");
+      const a = (await page(whole)) as { page: { state: string; head?: unknown } };
+      expect(a.page.state).toBe("current");
       expect(JSON.stringify(await page(trimmed))).toBe(JSON.stringify(a));
     }
   });
@@ -588,8 +588,8 @@ describe("the trimmed answers", () => {
       const cache = site(m.fetch, { trim: trimSiteAnswer, oldSpaceBytes: PROD_OLD, name: "site" });
       const sweep = async (): Promise<void> => {
         for (const l of LIVE_LANGS) {
-          expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW })).kind, l).toBe("page");
-          expect((await resolveChargingPageFromApi(l, NEIGHBOUR, { cache, now: () => NOW })).kind, l).toBe("page");
+          expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW })).state, l).toBe("current");
+          expect((await resolveChargingPageFromApi(l, NEIGHBOUR, { cache, now: () => NOW })).state, l).toBe("current");
         }
       };
       await sweep();

@@ -103,7 +103,7 @@ describe("the motorway page and its block around a position", () => {
   it.each(["de", "en", "tr"] as const)("the sources of the page, %s: the summary line, in German too", async (lang) => {
     const cache = createApiCache({ baseUrl: api.url, fetchImpl: fetch, env: {}, rules: SITE_CACHE_RULES });
     const a = await resolveMotorwayPage(lang, "a7", undefined, new URLSearchParams(), { cache, catalogue: cache });
-    const html = a.kind === "page" ? a.html : "";
+    const html = a.state === "current" ? a.html : "";
     expect(all(first(html, "#mwk-weather")!, "li[id]").length).toBeGreaterThan(0);
     const foot = text(first(html, "#mw-sources")!);
     expect(foot).toContain(SUMMARY);

@@ -2,7 +2,7 @@
  * The motorway pages of #715 (2.1.13) against the BUILT shell and the REAL
  * digest (`api-stand-in.ts`): every language answers 200 with the information
  * first and the "ask your assistant" block after it; the language switcher
- * lands on the SAME motorway in every language; no motorway address is a 404;
+ * lands on the SAME motorway in every language; a number or an exit that does not exist is a 404 that leads on;
  * the per-language sitemaps list them; the Autobahn card on a place page links
  * to them and nothing is shown twice.
  */
@@ -97,7 +97,7 @@ describe("a motorway page (#715)", () => {
     }
   });
 
-  it("no motorway address is a 404: spellings and the other word are 301s to the page, the rest 301s to the index", async () => {
+  it("spellings and the other word are 301s to the page, an old address of no road a 301 to the index; a motorway or exit that does not exist is a 404 with the way on", async () => {
     const cases: [string, string][] = [
       ["/de/autobahn/A7", "/de/autobahn/a7"],
       ["/de/autobahn/a07", "/de/autobahn/a7"],
@@ -106,7 +106,6 @@ describe("a motorway page (#715)", () => {
       // #892: `autobahn` in every language; the old `motorway` word is a temporary one-hop 301 (#898)
       ["/de/motorway/a7", "/de/autobahn/a7"],
       ["/en/motorway/a3", "/en/autobahn/a3"],
-      ["/en/autobahn/a999", "/en/autobahn"],
       ["/en/motorway/koeln", "/en/autobahn"],
       ["/tr/motorway/b27", "/tr/autobahn"],
       ["/en/motorway", "/en/autobahn"],
@@ -116,6 +115,11 @@ describe("a motorway page (#715)", () => {
       const r = await get(from);
       expect([r.status, r.location], from).toEqual([301, to]);
       expect((await get(to)).status, to).toBe(200);
+    }
+    for (const [from, to] of [["/en/autobahn/a999", "/en/autobahn"], ["/en/autobahn/koeln", "/en/autobahn"], ["/en/autobahn/a7/exit-999-nowhere", "/en/autobahn/a7"]] as const) {
+      const r = await get(from);
+      expect([r.status, r.location], from).toEqual([404, null]);
+      expect(all(r.body, ".notfound__choices a").map((a) => a.attrs["href"]), from).toEqual([to]);
     }
   });
 

@@ -1,7 +1,7 @@
 /**
  * The reads of a charging page:
- *   - `getChargingSite` by the page's slug. The page stands or falls with it: its 404 is the 404 page, its 410
- *     the gone page, another slug in the answer a 301 to it, any other failure a 503.
+ *   - `getChargingSite` by the page's slug. The page stands or falls with it (`toldBy`); another slug in the answer is
+ *     a move to it.
  *   - `describeLocation` at the site's point, when the site's own answer does not carry it: the town, the Land, the
  *     nearest junction, each credited to the family the answer names for it.
  *   - `listChargingOptions` at the point, the charging card's own read (`chargingCardQuery`): its rows within
@@ -13,8 +13,9 @@ import type { BlockRead } from "../../blocks/common.js";
 import { gemeindeOf } from "../../blocks/place-fuel.js";
 import { LOCATION_PATH, whereaboutsOf, whereaboutsReadOf } from "../../blocks/whereabouts.js";
 import { metaOf } from "../../shared/answer-meta.js";
+import { lastReportedOf, movedOf, type PageAnswer, toldBy } from "../../lib/page-answer.js";
 import { noteLocationAsked } from "../../lib/page-timing.js";
-import { isEnergySlug } from "../../site/energy.js";
+import { energyPath } from "../../site/energy.js";
 import type { Lang } from "../../site/pages.js";
 import type { PlaceCardReads } from "../place/reads.js";
 import { areaLabelOf } from "./head.js";
@@ -23,10 +24,8 @@ import { renderChargingPage } from "./page.js";
 import { CHARGING_NEAR_PATH, CHARGING_SITE_PATH, chargingCardQuery } from "./rules.js";
 import { siteOf } from "./site.js";
 
-/** What the page's address resolves to: the page, the 404 page, the gone page, a move to the site's current slug, or a 503. */
-type ChargingResolved =
-  | {
-      readonly kind: "page";
+/** What the page's address resolves to. */
+type ChargingResolved = PageAnswer<{
       readonly html: string;
       readonly at: string | null;
       readonly label: string;
@@ -34,14 +33,7 @@ type ChargingResolved =
       readonly own: { readonly slug: string };
       /** The around block's cards, when the page read them itself (`cardsOf`): its sites nearby are their charging card. */
       readonly cards?: PlaceCardReads;
-    }
-  /** `said`, here and below: the API said by a problem of its own that the slug names no site (`ApiCache`). */
-  | { readonly kind: "missing"; readonly said?: true }
-  /** The API answers the site under another slug: this address is an older one of a site that is still there. */
-  | { readonly kind: "moved"; readonly slug: string }
-  /** The API says by a 410 that the site it named is closed: gone for good. */
-  | { readonly kind: "gone"; readonly said?: true }
-  | { readonly kind: "failed" };
+    }>;
 
 /** The around block's cards of the site's point, read once its Gemeinde is known (the bundled read), within `timeoutMs`. */
 type ChargingCardsOf = (at: string, place: { readonly label: string; readonly slug: string } | null, timeoutMs: number) => Promise<PlaceCardReads>;
@@ -69,15 +61,12 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   // the one read the page cannot stand without: a refusal (429) with nothing held is asked again (`essential`), so a
   // busy moment of the API's admission is a slower page, not a 503
   const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { apiLang, essential: true, ...t });
-  // the API takes the slug, so its 404 is the 404 page
-  if (answer.state === "not-found") {
-    const said = answer.said === true ? { said: true as const } : {};
-    return { kind: answer.gone === true ? "gone" : "missing", ...said };
-  }
+  if (answer.state !== "fresh" && answer.state !== "stale") return toldBy(answer);
   const site = blockOf(answer);
   const s = site === null ? null : siteOf(site.data);
-  if (site === null || s === null) return { kind: "failed" };
-  if (s.slug !== null && s.slug !== slug) return isEnergySlug(s.slug) ? { kind: "moved", slug: s.slug } : { kind: "failed" };
+  const moved = movedOf(answer, "charging", lang, { slug }, s?.slug);
+  if (moved !== null) return moved;
+  if (site === null || s === null) return { state: "untold" };
   const at = s.lat === null || s.lon === null ? null : `${s.lat.toFixed(5)},${s.lon.toFixed(5)}`;
   // the page's own whereabouts (its town, its Gemeinde): the site's answer carries them; one without them is asked for
   // them, started before any card read when calls queue
@@ -104,5 +93,5 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   const html = renderChargingPage(lang, { site, slug, location, near }, o.now?.() ?? new Date());
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);
   const place = location === null ? null : gemeindeOf(location.data, { nearest: true });
-  return html === null ? { kind: "failed" } : { kind: "page", html, at, label: areaLabelOf(s, town, slug), place, own: { slug }, ...(cards === undefined ? {} : { cards }) };
+  return html === null ? { state: "untold" } : { state: "current", ...lastReportedOf(answer), path: energyPath("charging", lang, slug), html, at, label: areaLabelOf(s, town, slug), place, own: { slug }, ...(cards === undefined ? {} : { cards }) };
 }

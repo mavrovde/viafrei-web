@@ -6,7 +6,7 @@
 import RoadIndexPage from "../../layouts/RoadIndexPage.astro";
 import { isLang } from "../../i18n/index.js";
 import { readEnv } from "../../lib/env.js";
-import { unavailableAnswer } from "../../lib/degraded.js";
+import { untoldAnswer } from "../../lib/page-answer.js";
 import { siteApiCache } from "../../home/from-api.js";
 import { withinBudget } from "../../lib/page-budget.js";
 import { readCatalogue } from "../../lib/sitemap-api.js";
@@ -18,7 +18,7 @@ const env = readEnv();
 const { timeoutMs } = withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt);
 const params = new URL(Astro.request.url).searchParams;
 const rows = await readCatalogue(siteApiCache(env.apiUrl), "roads", timeoutMs);
-if (rows === null) return unavailableAnswer(lang, Astro.request);
+if (rows === null) return untoldAnswer(lang, Astro.request);
 ---
 
 <RoadIndexPage lang={lang} ids={rows.map((r) => r.slug)} land={roadIndexLand(params)} variant={params.size > 0} />

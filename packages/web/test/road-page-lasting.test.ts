@@ -34,7 +34,7 @@ const page = async (respond: Readonly<Record<string, () => MockReply>> = {}, lis
   mocks.push(m);
   const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
   const a = await resolveRoadPageFromApi("de", "b51", cache, { now: () => new Date("2026-12-01T18:45:25Z"), ...(listed ? { catalogue: cache } : {}) });
-  if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+  if (a.state !== "current") throw new Error(`no page: ${a.state}`);
   return { m, head: a.head };
 };
 const QUIET = { listRoadSituations: () => ok("listRoadSituations", { items: [], more: false }) };
@@ -108,7 +108,7 @@ describe("what a road page waits for beside its reports", () => {
     const gate = new Promise<void>((resolve) => (give = resolve));
     const held = createApiCache({ baseUrl: API_BASE, fetchImpl: async (u, i) => (/facts|catalogue/u.test(u) ? gate.then(() => m.fetch(u, i)) : m.fetch(u, i)), env: {} });
     let html: string | null = null;
-    void withAgentClass(cls, () => resolveRoadPageFromApi("de", "b51", held, { now: () => new Date("2026-12-01T18:45:25Z"), catalogue: held, timeoutMs: 1900 })).then((a) => (html = a.kind === "page" ? a.head.html : a.kind));
+    void withAgentClass(cls, () => resolveRoadPageFromApi("de", "b51", held, { now: () => new Date("2026-12-01T18:45:25Z"), catalogue: held, timeoutMs: 1900 })).then((a) => (html = a.state === "current" ? a.head.html : a.state));
     return { answered: () => html, give };
   };
   const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -138,7 +138,7 @@ describe("when the facts are from", () => {
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => t });
     const load = async () => {
       const a = await resolveRoadPageFromApi("de", "b51", cache, { now: () => new Date(t) });
-      if (a.kind !== "page") throw new Error(a.kind);
+      if (a.state !== "current") throw new Error(a.state);
       return a;
     };
     const first = await load();
@@ -164,7 +164,7 @@ describe("when the facts are from", () => {
     const m = createApiMock({ respond: { getRoadFacts: () => problem(404, "not-found") } });
     mocks.push(m);
     const a = await resolveRoadPageFromApi("de", "b51", createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), { now: () => new Date(T0) });
-    if (a.kind !== "page") throw new Error(a.kind);
+    if (a.state !== "current") throw new Error(a.state);
     expect(a).not.toHaveProperty("copyMaxAgeMs");
     expect(all(a.head.html, "p.roadpage__note time")).toEqual([]);
   });

@@ -5,5 +5,5 @@ type Args = Parameters<typeof resolveStatePage>;
 
 export async function statePageOf(...args: Args) {
   const a = await resolveStatePage(...args);
-  return a.kind === "page" ? { ...a, html: await a.html } : a;
+  return a.state === "current" ? { ...a, html: await a.html } : a;
 }

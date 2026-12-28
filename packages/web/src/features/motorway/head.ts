@@ -26,7 +26,8 @@ export type MotorwayApiAnswer =
       readonly choicePath?: string;
     }
   | { readonly kind: "unavailable" }
-  | { readonly kind: "not-found" };
+  /** The register holds no such road; `part`: it holds the road, but no such exit or stretch of it. */
+  | { readonly kind: "not-found"; readonly part?: true };
 
 /** The road-wide counts, the zero ones left out ("6 Sperrungen, 6 Staus"), or null when all are zero. */
 export function countsText(lang: Lang, d: Conditions, now: Date): string | null {
@@ -43,7 +44,7 @@ export function exitOfSegment(junctions: readonly Junction[] | null, segment: st
   if (segment === undefined) return { exit: null };
   const exit = junctions?.find((j) => junctionSlug(j) === segment);
   if (exit !== undefined) return { exit };
-  return { answer: junctions === null ? { kind: "unavailable" } : { kind: "not-found" } };
+  return { answer: junctions === null ? { kind: "unavailable" } : { kind: "not-found", part: true } };
 }
 
 /**

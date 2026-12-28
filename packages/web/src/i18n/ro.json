@@ -162,11 +162,17 @@
       "granted": "Alegerea ta actuală: acord dat la {date}."
     }
   },
+  "notReported": "Neraportat din {date}. Se afișează ultima stare cunoscută.",
   "notFound": {
     "title": "Această pagină nu există",
     "text": "Adresa nu duce nicăieri. Pagina de start e la un clic distanță.",
     "choiceTitle": "Mai multe locuri poartă acest nume",
     "choiceText": "La care dintre ele vă referiți?",
+    "near": "Ați vrut să spuneți acest loc?",
+    "motorwayTitle": "Această autostradă nu există",
+    "motorwayText": "În Germania nu există nicio autostradă cu acest număr.",
+    "exitTitle": "Această ieșire nu există",
+    "exitText": "La această adresă nu există nicio ieșire și niciun tronson al autostrăzii. Continuați de aici:",
     "back": "La pagina de start",
     "connect": "Conectează-ți asistentul",
     "developers": "Pentru dezvoltatori",

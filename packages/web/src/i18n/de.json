@@ -162,11 +162,17 @@
       "granted": "Ihre aktuelle Entscheidung: eingewilligt am {date}."
     }
   },
+  "notReported": "Nicht mehr gemeldet seit {date}. Gezeigt wird der letzte bekannte Stand.",
   "notFound": {
     "title": "Diese Seite gibt es nicht",
     "text": "Die Adresse führt ins Leere. Der Startpunkt ist einen Klick entfernt.",
     "choiceTitle": "Mehrere Orte tragen diesen Namen",
     "choiceText": "Welchen meinen Sie?",
+    "near": "Meinten Sie diesen Ort?",
+    "motorwayTitle": "Diese Autobahn gibt es nicht",
+    "motorwayText": "Unter dieser Nummer gibt es in Deutschland keine Autobahn.",
+    "exitTitle": "Diese Anschlussstelle gibt es nicht",
+    "exitText": "Unter dieser Adresse steht keine Anschlussstelle und kein Abschnitt der Autobahn. Von hier geht es weiter:",
     "back": "Zur Startseite",
     "connect": "Mit Ihrem Assistenten verbinden",
     "developers": "Für Entwickler",
