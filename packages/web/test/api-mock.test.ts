@@ -74,7 +74,7 @@ describe("the mock answers the contract and nothing else", () => {
     // the contract holds every widening and every parameter the proposals asked for: the catalogue's kinds, with the
     // parted fuel and stops sitemaps' two, and the time the cards' caller waits (viafrei-api 2.22.0)
     expect(Object.keys(PROPOSED_CHANGES)).toEqual([]);
-    expect(PROPOSED_QUERY).toEqual({});
+    expect(PROPOSED_QUERY).toEqual({ listStopBoards: ["stop_key"] });
     const declared = (path: string, name: string) => {
       const op = RELEASED.paths[path]?.["get"] as { readonly parameters?: readonly { readonly name?: string; readonly schema?: Readonly<Record<string, unknown>> }[] } | undefined;
       return op?.parameters?.find((p) => p.name === name)?.schema;
@@ -200,8 +200,9 @@ describe("the site's client against the API's document", () => {
     for (const k of ["/v1/germany/now", "/v1/catalogue/{kind}"]) expect(PROPOSED.paths[k], k).toBeUndefined();
     // Plain data, never the site's page words, in what the API is asked to carry.
     for (const path of Object.keys(PROPOSED.paths)) expect(path, path).not.toMatch(/site|page|tile|board/u);
-    // the proposed field's own path: the schema before it is a released name (held above; StopBoard is the API's own)
-    expect(Object.keys(extra).filter((k) => /page|tile|board/iu.test(k.split(".").slice(1).join(".")))).toEqual([]);
+    // the proposed field's own path: the schema before it is a released name (held above; StopBoard is the API's own);
+    // `pageKeys` is the API's own name too, on its branch for viafrei-web#358
+    expect(Object.keys(extra).filter((k) => /page|tile|board/iu.test(k.split(".").slice(1).join(".")))).toEqual(["StopBoard.pageKeys"]);
     for (const [path, item] of Object.entries(PROPOSED.paths)) {
       const op = item?.["get"] as { "x-proposed"?: boolean; "x-source"?: string; "x-meaning"?: string };
       expect(op["x-proposed"], path).toBe(true);
@@ -227,8 +228,7 @@ describe("the site's client against the API's document", () => {
 
   it("gives a proposed field's example rows the API recorded, and adds only that field to them", () => {
     const withExample = Object.entries(PROPOSED_FIELDS).filter(([, f]) => f["x-example"] !== undefined);
-    // ChargingSite.terms, the one proposed field with an example, is the contract's now (an UNRECORDED field)
-    expect(withExample.map(([k]) => k).sort()).toEqual([]);
+    expect(withExample.map(([k]) => k).sort()).toEqual(["StopBoard.pageKeys"]);
     for (const [k, f] of [...withExample, ...Object.entries(UNRECORDED.fields)]) {
       const ex = f["x-example"];
       if (ex === undefined) continue;

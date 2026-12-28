@@ -5,7 +5,8 @@
  * (`/v1/stations/{id}/page` and `/v1/stop-boards`, `features/station/resolve-stop.ts` `resolveStationStop`). Indexable since the
  * owner's order of 2026-12-22 (it was `noindex, follow`, the rule of 2026-11-15): every stop page that answers 200 is listed in the stop
  * sitemaps (`/sitemap-stops-<lang>.xml`, `site/sitemaps.ts`); its address has no variant, so it carries no robots meta. 404 for a key naming no stop around the station, 410 for an old five-part address (the 0.11
- * site's, `OLD_STOP_KEY`) of a known station naming none and for a station the API says is gone, 301 for another spelling of the station.
+ * site's, `OLD_STOP_KEY`) of a known station naming none and for a station the API says is gone, 301 for another spelling of the station,
+ * for the key of a stop place that belongs to another stop (to that stop) and for the station's own (to the station's page).
  */
 import Base from "../../../../../layouts/Base.astro";
 import GonePage from "../../../../../layouts/GonePage.astro";
@@ -16,7 +17,8 @@ import { readEnv } from "../../../../../lib/env.js";
 import { withinBudget } from "../../../../../lib/page-budget.js";
 import { unavailableAnswer } from "../../../../../lib/degraded.js";
 import { siteApiCache } from "../../../../../home/from-api.js";
-import { resolveStationStop, stationStopPath } from "../../../../../features/station/resolve-stop.js";
+import { resolveStationStop } from "../../../../../features/station/resolve-stop.js";
+import { stationStopPath } from "../../../../../features/station/stops.js";
 import { LIVE_LANGS, type Lang } from "../../../../../site/pages.js";
 import { stopMeta } from "../../../../../site/meta.js";
 import stationPageCss from "../../../../../styles/station-page.css?raw";

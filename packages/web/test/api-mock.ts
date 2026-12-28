@@ -247,6 +247,13 @@ export const problem = (status: number, code: string, detail = code): MockReply 
   body: { type: `https://api.viafrei.de/problems/${code}`, title: code, status, detail, code, retryable: status === 429 || status >= 500 },
 });
 
+/** `listStopBoards` asked with `stop_key`: the one stop that holds the key (`pageKeys`) in place of the list, as the API answers it. */
+const keyedStop = (r: MockReply, key: string | null): MockReply => {
+  const body = r.body as { readonly data?: { readonly stops?: readonly { readonly pageKeys?: readonly string[] }[] } } | undefined;
+  if (key === null || body?.data?.stops === undefined) return r;
+  return { ...r, body: { ...body, data: { ...body.data, stops: body.data.stops.filter((s) => s.pageKeys?.includes(key) === true).slice(0, 1) } } };
+};
+
 /**
  * A mock API. `offered`: the proposed operations this API serves (none, as today's), and its proposed parameters as
  * `<operationId>.<name>`. `fields`: the proposed fields of
@@ -347,13 +354,14 @@ export function createApiMock(given: { readonly offered?: readonly string[]; rea
     // a proposed parameter: today's API refuses it as undeclared, which the page reads as its error state; not a breach
     const notYet = keys.filter((k) => op.proposedQuery.includes(k) && !(o.offered ?? []).includes(`${op.operationId}.${k}`));
     if (notYet.length > 0) return Promise.resolve({ status: 400, body: { type: "https://api.viafrei.de/problems/invalid-parameter", title: "Invalid parameter", status: 400, errors: notYet.map((n) => ({ parameter: `query.${n}`, code: "invalid" })) } });
+    const stopKey = op.operationId === "listStopBoards" ? url.searchParams.get("stop_key") : null;
     const own = o.respond?.[op.operationId];
-    if (own !== undefined) return Promise.resolve(own(url));
+    if (own !== undefined) return Promise.resolve(keyedStop(own(url), stopKey));
     if (op.operationId === "listPlaceCards") return bundleOf(url);
     if (op.proposed && !(o.offered ?? []).includes(op.operationId)) return Promise.resolve({ status: 404, body: { type: "about:blank", status: 404, title: "Not Found", detail: `no operation at ${url.pathname}` } });
     const recorded = snapshotOf<unknown>(op.operationId);
     const body = recorded === undefined ? Object.values(op.examples)[0] : o.fields === undefined ? recorded : withAddedFields(op.operationId, recorded, o.fields === "all" ? undefined : o.fields);
-    return Promise.resolve(body === undefined ? problem(500, "no_example") : { status: 200, body });
+    return Promise.resolve(body === undefined ? problem(500, "no_example") : keyedStop({ status: 200, body }, stopKey));
   };
   return {
     fetch: fetchImpl,

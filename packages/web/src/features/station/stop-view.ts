@@ -10,18 +10,15 @@ import { footOf } from "./card-parts.js";
 import { departuresOf } from "./departures.js";
 import { departuresTable } from "./departures-table.js";
 import { lineBadgesHtml, stopAlertsHtml, walkText } from "./stop-rows.js";
-import { headlineOf, nearbyStopsOf, stopFamilies, stopHref } from "./stops.js";
+import { headlineOf, type Stop, stopFamilies, stopHref } from "./stops.js";
 
 /**
  * A stop's own view (`/<lang>/station/<slug>/stop/<key>`, row #27 of the move off the digest; today's
  * `renderStationStop`): the way back to the station's "nearby" card, the stop's walk from the station, its lines, its
- * alerts and every departure the stop board lists in the window, the board's credits. Null when the key names no stop
- * of the station's walk (the page answers 404).
+ * alerts and every departure the stop board lists in the window, the board's credits. `stops` is the answer the stop `s`
+ * is of. It has no letter of the station's map: the read of one stop does not say where in the list it stands.
  */
-export function stopViewHtml(lang: Lang, station: { readonly slug: string; readonly name: string; readonly family: string | null }, stops: BlockRead, key: string, now: Date): { readonly html: string; readonly stop: string } | null {
-  const list = nearbyStopsOf(stops.data, { slug: station.slug, family: station.family });
-  const s = list?.find((x) => x.family !== null && x.family.replaceAll(":", "-") === key);
-  if (s === undefined) return null;
+export function stopViewHtml(lang: Lang, station: { readonly slug: string; readonly name: string }, stops: BlockRead, s: Stop, now: Date): string {
   const k = BLOCKS_COPY[lang].station.nearby;
   const back = `${stationPath(lang, station.slug)}#pcard-station-nearby`;
   const deps = departuresOf(s.raw);
@@ -32,14 +29,14 @@ export function stopViewHtml(lang: Lang, station: { readonly slug: string; reado
   const lead = fillHtml(k.stopLead, { d: esc(walkText(lang, s.metres)), name });
   const backText = fillHtml(k.back, { name });
   const foot = footOf(lang, stops, stopFamilies([s]));
-  const html =
+  return (
     `<section class="stlive stlive--stop" id="station-stop">` +
     `<p class="stlive__back"><a href="${esc(back)}" rel="up">← ${backText}</a></p>` +
-    `<p class="stpage__lead"><span class="stlive__letter" aria-hidden="true">${esc(s.letter)}</span> ${lead}</p>` +
+    `<p class="stpage__lead">${lead}</p>` +
     (s.lines.length === 0 ? "" : `<p class="stlive__stopmeta">${lineBadgesHtml(s)}</p>`) +
     alerts +
     board +
     (foot === "" ? "" : `<footer class="pcard__foot">${foot}</footer>`) +
-    `</section>`;
-  return { html, stop: s.name };
+    `</section>`
+  );
 }

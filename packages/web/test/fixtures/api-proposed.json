@@ -82,10 +82,73 @@
       },
       "description": "The publisher's own German description beside a translated one; null when description is the original or there is none.",
       "x-source": "the main app's digest, translation/attach.ts"
+    },
+    "StopBoard.pageKeys": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true,
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": "The keys of the stop places the stop holds, each its id with the colons folded: the stop's own first (its page under a station page), then those of the stop places folded into it, whose pages it answers for. A stop place around the position is in the keys of exactly one stop. Empty for a stop whose id names no stop place.",
+      "x-source": "viafrei-web#358; the main app's digest keyed a stop's page by the id of one platform",
+      "x-example": {
+        "operationId": "listStopBoards",
+        "rows": "data.stops",
+        "by": "id",
+        "values": {
+          "1:de:05315:11201": [
+            "de-05315-11201"
+          ],
+          "1:de:05315:11211:1:11": [
+            "de-05315-11211"
+          ],
+          "1:de:05315:11212:2": [
+            "de-05315-11212"
+          ],
+          "1:de:05315:11114:1:12": [
+            "de-05315-11114"
+          ],
+          "1:de:05315:11209:4:13": [
+            "de-05315-11209"
+          ],
+          "1:de:05315:11801": [
+            "de-05315-11801"
+          ],
+          "1:de:05315:11901_G": [
+            "de-05315-11901_G"
+          ],
+          "1:de:05315:11701": [
+            "de-05315-11701"
+          ]
+        },
+        "otherwise": [],
+        "summary": "SYNTHETIC, a proposed field has no real value yet: each recorded stop's own stop place, folded; every other stop none."
+      }
     }
   },
   "x-proposed-operations": {},
-  "x-proposed-parameters": {},
+  "x-proposed-parameters": {
+    "listStopBoards.stop_key": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true,
+      "schema": {
+        "type": "string",
+        "pattern": "^[a-z]{2}-[0-9]{5}-[A-Za-z0-9_.-]{1,60}$"
+      },
+      "description": "Answer the one stop within the radius that holds this page key (stops[].pageKeys) in place of the list, however far down the list it is; limit is then not used. An empty list when no stop there holds it."
+    }
+  },
   "x-api-fixes": {
     "getChargingSite.retiredSlug": {
       "description": "A charging site's retired slug, asked without its key, answers 404 (reported by the API lane 2026-12-02) until a viafrei-database grant lets the API read the slug history. Until then, once getChargingSite takes a slug, a retired slug gives the site's 404 page on the API path. The fix is the grant and the API answering the current slug (data.slug), which the site already follows with a 301.",

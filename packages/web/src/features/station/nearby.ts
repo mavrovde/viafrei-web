@@ -18,10 +18,10 @@ type Point = { readonly lat: number; readonly lon: number };
 type Half = { readonly html: string; readonly foot: string; readonly attention: boolean };
 
 /** The stops within the walk: their map, the lettered list and what stands under its alerts. */
-function stopsHalf(lang: Lang, slug: string | null, stops: BlockRead | null, ownFamily: string | null, now: Date, at: Point | null): Half {
+function stopsHalf(lang: Lang, slug: string | null, stops: BlockRead | null, ownCode: string | null, now: Date, at: Point | null): Half {
   const k = BLOCKS_COPY[lang].station.nearby;
   const d = distanceText(lang, STATION_NEARBY.stopsM);
-  const list = stops === null ? null : nearbyStopsOf(stops.data, { slug, family: ownFamily });
+  const list = stops === null ? null : nearbyStopsOf(stops.data, { slug, code: ownCode });
   if (stops === null || list === null) return { html: noteP(k.error), foot: "", attention: false };
   if (list.length === 0) return { html: leadP(fill(k.lead, { d })) + noteP(fill(k.none, { d })) + staleHtml(lang, stops, now), foot: "", attention: false };
   const map = at === null ? "" : nearbyMapSvg(lang, at, list.map((x) => ({ letter: x.letter, name: x.name, href: stopHref(lang, slug, x), point: x.point })), STATION_NEARBY.stopsM);
@@ -36,8 +36,8 @@ function stopsHalf(lang: Lang, slug: string | null, stops: BlockRead | null, own
  * (`listStopBoards`), each lettered, with its walk and its next departures (three shown; the link to its own view when
  * more leave); then the traffic around the station (`listRoadConditions`) in its two rings. Each half that failed says so.
  */
-export function nearbyCard(lang: Lang, h: StationHeader, stops: BlockRead | null, roads: BlockRead | null, ownFamily: string | null, now: Date, at: Point | null = null): string {
-  const near = stopsHalf(lang, h.slug, stops, ownFamily, now, at);
+export function nearbyCard(lang: Lang, h: StationHeader, stops: BlockRead | null, roads: BlockRead | null, ownCode: string | null, now: Date, at: Point | null = null): string {
+  const near = stopsHalf(lang, h.slug, stops, ownCode, now, at);
   const traffic = nearbyRoadsHtml(lang, roads, now, at);
   // the sign of the read it shows first: the stops' departures, else the roads around
   const signOf = stops ?? roads;

@@ -59,7 +59,7 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
     lifts: liftsCard(lang, reads.lifts, h.slug, now),
     alerts: alertsCard(lang, reads.page, s, now),
   };
-  const ownFamily = reads.board !== null && isObj(reads.board.data) && isObj(reads.board.data["station"]) ? str(reads.board.data["station"]["stopCode"]) : null;
+  const ownCode = reads.board !== null && isObj(reads.board.data) && isObj(reads.board.data["station"]) ? str(reads.board.data["station"]["stopCode"]) : null;
   // 2.4.6: none of the live part's reads (the departures, the arrivals, the lifts) answered inside the page's deadline —
   // the live part is its loading block, which the page's script fills in place by asking the page again
   const liveLoading = reads.liveLate === true && reads.board === null && (reads.arrivals ?? null) === null && reads.lifts === null;
@@ -71,7 +71,7 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
       live.lifts +
       cards.platforms +
       live.alerts +
-      (point ? nearbyCard(lang, h, reads.stops ?? null, reads.roads ?? null, ownFamily, now, pointOf(s)) : "") +
+      (point ? nearbyCard(lang, h, reads.stops ?? null, reads.roads ?? null, ownCode, now, pointOf(s)) : "") +
       (point ? parkingChargingCard(lang, reads.parking ?? null, reads.charging ?? null, now, ev, reads.chargingFiltered ?? null) : "") +
       `</section>`;
   const html =

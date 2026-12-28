@@ -118,7 +118,7 @@ describe("the station page of a station the match alone decided carries today's 
   });
 
   it("the resolver answers no page for a match without its credit, never one without the notice", async () => {
-    const m = createApiMock({ fields: ["StopBoard.slug"], respond: { getStationPage: () => ok(pageOf("uncredited")) } });
+    const m = createApiMock({ fields: ["StopBoard.slug", "StopBoard.pageKeys"], respond: { getStationPage: () => ok(pageOf("uncredited")) } });
     mocks.push(m);
     const a = await resolveStationPageFromApi("de", "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
     expect(a.kind).toBe("unavailable");
@@ -321,7 +321,7 @@ describe("a station page linking a neighbour the match alone decided carries tod
   })();
   const neighbours = [row("koeln-dom-hbf", "Köln Dom/Hbf", "05315000", null, "delfi_static"), OSM_ROW, ...ROWS];
   const resolve = async (cat: Env | null, p: Env = pageOf("none")) => {
-    const m = createApiMock({ fields: ["StopBoard.slug"], respond: { getStationPage: () => ok(p), listStations: () => ok(STATIONS), listCatalogue: () => (cat === null ? { status: 503, body: { type: "about:blank", title: "unavailable", status: 503 } } : ok(cat)) } });
+    const m = createApiMock({ fields: ["StopBoard.slug", "StopBoard.pageKeys"], respond: { getStationPage: () => ok(p), listStations: () => ok(STATIONS), listCatalogue: () => (cat === null ? { status: 503, body: { type: "about:blank", title: "unavailable", status: 503 } } : ok(cat)) } });
     mocks.push(m);
     return resolveStationPageFromApi("de", "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
   };

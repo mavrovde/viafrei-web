@@ -17,8 +17,12 @@ export const PENDING_GET_OPERATIONS = {} as const;
  * entry is the released operation's own entry (`src/generated/api-operations.ts`) with the proposed names added, so the
  * client may send them. Today's API refuses an undeclared parameter with 400, which a page reads as its error state.
  * `test/api-mock.test.ts` holds each added name to the proposals and fails once the released document declares it.
- * None is pending.
+ *
+ * `stop_key` of the stop boards (viafrei-web#358): the page of a stop asks for the one stop that holds its key. A
+ * release of the site with it waits for the API's: before that every stop page is the error state above.
  */
-export const PENDING_GET_PARAMETERS = {} as const;
+export const PENDING_GET_PARAMETERS = {
+  "/v1/stop-boards": { operationId: "listStopBoards", path: [], query: ["at", "radius_m", "limit", "per_stop", "from", "duration_min", "modes", "include", "lang", "stop_key"] },
+} as const;
 /** The proposed names of `PENDING_GET_PARAMETERS`, by operation id. */
-export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = {};
+export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = { listStopBoards: ["stop_key"] };

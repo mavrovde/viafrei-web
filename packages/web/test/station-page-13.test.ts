@@ -85,7 +85,7 @@ afterEach(() => {
   mocks = [];
 });
 const apiOf = (respond: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
-  const m = createApiMock({ fields: ["StopBoard.slug"], respond: { getStationPage: pageBy(() => pageOf()), listNearby: () => ok(nearby()), ...respond } });
+  const m = createApiMock({ fields: ["StopBoard.slug", "StopBoard.pageKeys"], respond: { getStationPage: pageBy(() => pageOf()), listNearby: () => ok(nearby()), ...respond } });
   mocks.push(m);
   return { m, api: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW } };
 };
@@ -326,7 +326,7 @@ describe("the arrivals, around the station and its connections (the main app's c
   };
 
   it("writes the departures and the arrivals as the main app's two tabs, the arrivals with their origins under From", async () => {
-    const m = createApiMock({ fields: ["StopBoard.slug", "Departure.origin"], respond: { getStationPage: pageBy(() => pageOf()), listNearby: () => ok(nearby()), listStationDepartures: arrivalsOf } });
+    const m = createApiMock({ fields: ["StopBoard.slug", "StopBoard.pageKeys", "Departure.origin"], respond: { getStationPage: pageBy(() => pageOf()), listNearby: () => ok(nearby()), listStationDepartures: arrivalsOf } });
     mocks.push(m);
     const a = await resolveStationPageFromApi("de", "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
     if (a.kind !== "page") throw new Error(a.kind);
