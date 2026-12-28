@@ -52,6 +52,8 @@ type PageWords = {
   /** A translation's sentence that names the German text as binding; `{link}` is the link to it, worded as `bindingLink`. */
   readonly binding?: string;
   readonly bindingLink?: string;
+  /** Said in the address's place while the operator's address is a placeholder. */
+  readonly addressPending: string;
   readonly withdraw: { readonly label: string; readonly done: string; readonly none: string };
 };
 const de = { choices, clarity, cloudflare, controller, crawlerCheck, errorReports, googleAnalytics, hosting, keptOnDevice, liveReads, mcpLogs, noTracking, overload, place, rights, statusPage, visitors, websiteLogs };

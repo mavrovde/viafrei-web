@@ -42,7 +42,6 @@ const KEPT: Readonly<Record<string, string>> = {
   "components/PlaceBlock.astro CC BY 4.0": "a licence's name",
   "layouts/ConnectPage.astro npmjs.com/package/viafrei": "an address",
   "lib/identity.ts die Landesdatenschutzbehörde": "stands in the German legal text until the deployment names the authority",
-  "lib/identity.ts Anschrift wird ergänzt": "stands in the German legal text until the deployment names the address",
   "site/examples.ts Platz der Deutschen Einheit 1": "an address",
 };
 const GERMAN = /(?:^|[^\p{L}])(?:und|der|die|das|den|dem|nicht|keine?|wird|werden|vom?|für|mit|bei|laut|gerade|nach|seit|noch|Quelle|Hinweis|Achtung|Stand)(?=[^\p{L}]|$)/u;

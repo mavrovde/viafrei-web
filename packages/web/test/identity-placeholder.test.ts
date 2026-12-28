@@ -16,7 +16,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { noticeOf } from "./privacy-notice.js";
-import { ADDRESS_PENDING_NOTE, MissingIdentity, identityOrError, looksLikePlaceholder, readIdentity } from "../src/lib/identity.js";
+import { privacyWords } from "../src/legal/privacy-words.js";
+import { MissingIdentity, identityOrError, looksLikePlaceholder, readIdentity } from "../src/lib/identity.js";
 
 const full = { IMPRESSUM_NAME: "Erika Mustermann", IMPRESSUM_STREET: "Musterstraße 1", IMPRESSUM_CITY: "12345 Musterstadt", IMPRESSUM_EMAIL: "e@example.invalid" };
 
@@ -42,7 +43,6 @@ describe("readIdentity never hands a placeholder to a page (F-9)", () => {
       expect(id.city).toBe("");
     }
     expect(readIdentity(full).addressPending).toBe(false);
-    expect(ADDRESS_PENDING_NOTE).toBe("Anschrift wird ergänzt");
   });
 
   for (const k of ["IMPRESSUM_NAME", "IMPRESSUM_EMAIL"]) {
@@ -66,10 +66,12 @@ describe("the legal components print the note, never the placeholder (F-9)", () 
   // the imprint page itself, in every language: `privacy-languages-358.test.ts`
   it("the privacy notice says the note while the address is pending, and the address once it is known", () => {
     const address = { street: "Musterweg 7", city: "54321 Beispielstadt" };
+    const note = privacyWords("de").page.addressPending;
+    expect(note).toBe("Anschrift wird ergänzt");
     const [pending, known] = [noticeOf({ id: { ...address, addressPending: true } }), noticeOf({ id: address })];
-    expect(pending).toContain(ADDRESS_PENDING_NOTE);
+    expect(pending).toContain(note);
     expect(pending).not.toContain(address.street);
     expect(known).toContain(address.street);
-    expect(known).not.toContain(ADDRESS_PENDING_NOTE);
+    expect(known).not.toContain(note);
   });
 });

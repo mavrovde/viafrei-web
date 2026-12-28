@@ -54,7 +54,7 @@
  *   `#ort-autobahn` and the heading that names the motorway pages are shown exactly when `motorwayAroundOn()` is true, so
  *   the notice and the switch cannot disagree.
  */
-import { ADDRESS_PENDING_NOTE, type Identity } from "../lib/identity.js";
+import { AUTHORITY_FALLBACK, type Identity } from "../lib/identity.js";
 import { blocksHtml, fillSlots, holds, type Conditions } from "./blocks.js";
 import { privacyWords, type PrivacySection } from "./privacy-words.js";
 import type { Lang } from "../site/pages.js";
@@ -99,6 +99,8 @@ export const privacyConditions = (f: PrivacyFacts): Conditions => ({
   addressKnown: !f.id.addressPending,
   addressPending: f.id.addressPending,
   phone: f.id.phone !== undefined,
+  authorityNamed: f.id.authority !== AUTHORITY_FALLBACK,
+  authorityUnnamed: f.id.authority === AUTHORITY_FALLBACK,
   analytics: f.analytics,
   noAnalytics: !f.analytics,
   clarity: f.analytics && f.clarity,
@@ -111,9 +113,9 @@ const WITHDRAW = "{withdraw}";
 
 /** The notice under its title, for these conditions: the HTML before the withdraw control and, where it is shown, after it. */
 export function privacyHtml(f: PrivacyFacts, conditions: Conditions = privacyConditions(f)): readonly string[] {
+  const { page, sections } = privacyWords(f.lang);
   const { name, street, city, email, phone = "", authority } = f.id;
-  const slots = { name, street, city, email, phone, authority, addressNote: ADDRESS_PENDING_NOTE, imprint: f.imprintHref };
+  const slots = { name, street, city, email, phone, authority, addressNote: page.addressPending, imprint: f.imprintHref };
   const shown = PRIVACY_SECTIONS.filter((s) => holds(conditions, s.when));
-  const { sections } = privacyWords(f.lang);
   return shown.map((s) => blocksHtml(conditions, sections[s.name])).join("").split(WITHDRAW).map((html) => fillSlots(html, slots));
 }

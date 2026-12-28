@@ -14,7 +14,7 @@ export type Identity = {
   readonly city: string;
   /**
    * True when the street or the city on the host is still a PLACEHOLDER
-   * (launch audit F-9): the pages then say `ADDRESS_PENDING_NOTE` in its place
+   * (launch audit F-9): the pages then say that it follows (their words' `addressPending`)
    * and never print the placeholder itself.
    */
   readonly addressPending: boolean;
@@ -29,11 +29,8 @@ export type Identity = {
 
 export const REQUIRED_IDENTITY = ["IMPRESSUM_NAME", "IMPRESSUM_STREET", "IMPRESSUM_CITY", "IMPRESSUM_EMAIL"] as const;
 
-/** the deploy `LANDING_AUTHORITY_FALLBACK`, verbatim. */
-const AUTHORITY_FALLBACK = "die Landesdatenschutzbehörde am Sitz des Verantwortlichen";
-
-/** What the legal pages print where a placeholder address would have been (F-9). German, like both pages. */
-export const ADDRESS_PENDING_NOTE = "Anschrift wird ergänzt";
+/** the deploy `LANDING_AUTHORITY_FALLBACK`, verbatim: no authority is named, and a translated notice says it in its own words. */
+export const AUTHORITY_FALLBACK = "die Landesdatenschutzbehörde am Sitz des Verantwortlichen";
 
 /**
  * Does this value look like a placeholder rather than a § 5 DDG fact (launch

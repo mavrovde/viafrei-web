@@ -192,7 +192,7 @@ describe("identity", () => {
       expect(body).not.toMatch(/<html|Impressum|Datenschutz/i);
     });
   }
-  for (const [p, note] of [["/impressum", "Anschrift wird ergänzt"], ["/datenschutz", "Anschrift wird ergänzt"], ["/en/impressum", "Address to be added"], ["/en/datenschutz", "Anschrift wird ergänzt"]] as const) {
+  for (const [p, note] of [["/impressum", "Anschrift wird ergänzt"], ["/datenschutz", "Anschrift wird ergänzt"], ["/en/impressum", "Address to be added"], ["/en/datenschutz", "Address to be added"]] as const) {
     it(`${p}: a PLACEHOLDER address renders "${note}", never the placeholder (F-9)`, async () => {
       const r = await fetch(url(PENDING, p));
       expect(r.status).toBe(200);

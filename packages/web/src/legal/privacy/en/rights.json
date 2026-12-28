@@ -25,10 +25,15 @@
     "p": "An informal message to the email address given above is sufficient to exercise them."
   },
   {
-    "h2": "8. Right to lodge a complaint with the supervisory authority"
+    "h2": "8. Right to lodge a complaint with a supervisory authority"
   },
   {
-    "p": "Independently of this, you can lodge a complaint with a data protection supervisory authority under Art. 77 GDPR. The competent authority is <span lang=\"de\">{authority}</span>; you can also contact the supervisory authority of your habitual residence."
+    "p": [
+      "Independently of this, you can lodge a complaint with a data protection supervisory authority under Art. 77 GDPR. The competent authority is ",
+      { "when": "authorityNamed", "html": "<span lang=\"de\">{authority}</span>" },
+      { "when": "authorityUnnamed", "html": "the data protection authority of the German federal state in which the controller is established" },
+      "; you can also contact the supervisory authority of your habitual residence."
+    ]
   },
   {
     "h2": "9. Provider details"

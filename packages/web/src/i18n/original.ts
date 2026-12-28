@@ -50,7 +50,11 @@ export function pageWords(lang: Lang, original: string, translation: Translated 
 /** A piece of what a page says in its title and its main part, and whether it stands there in German. */
 export type PagePart = { readonly text: string; readonly german: boolean };
 
-/** From this share of its text on, a page is a translation. The pages that are none have a quarter at most, the others over eight tenths. */
+/**
+ * From this share of its text on, a page is a translation. Measured over the API's stand-in, the pages that are none have a
+ * quarter at most, the others over eight tenths. On the live site an exit page is at 85 %, for the weather service's
+ * warnings are German, and on a stormy day it may fall below eight tenths. That changes nothing: `TEXT_IN` is written down.
+ */
 const TRANSLATED_FROM = 0.8;
 
 /**

@@ -7,6 +7,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { AUTHORITY_FALLBACK } from "../src/lib/identity.js";
 import { IMPRINT } from "../src/legal/imprint.js";
 import { TERMS } from "../src/legal/terms.js";
 import { privacyWords } from "../src/legal/privacy-words.js";
@@ -57,11 +58,23 @@ describe("the privacy notice in English", () => {
     }
   });
 
-  it("prints its own words, links the English imprint, and says German only of the authority and the note", () => {
+  it("prints its own words, links the English imprint, and says German only of an authority that has a name", () => {
     const html = noticeOf({ lang: "en", imprintHref: "/en/impressum" });
     expect(all(html, "h2").map(text)[0]).toBe("1. Controller");
     expect(all(html, 'a[href="/en/impressum"]').map(text)).toEqual(["imprint"]);
     expect(all(html, '[lang="de"]').map(text)).toEqual(["die Behörde"]);
+  });
+
+  it("says in English, and marks nothing German, while no authority is named and the address follows", () => {
+    const unnamed = { authority: AUTHORITY_FALLBACK, addressPending: true, street: "", city: "" };
+    const html = noticeOf({ lang: "en", id: unnamed });
+    expect(all(html, "p").map(text).join(" ")).toContain("The competent authority is the data protection authority of the German federal state in which the controller is established; you can also");
+    expect(all(html, "em").map(text)[0]).toBe(`${IMPRINT.en.addressPending}.`);
+    expect([html.includes(AUTHORITY_FALLBACK), all(html, '[lang="de"]')]).toEqual([false, []]);
+    // the German notice says the fallback's own words
+    const german = noticeOf({ id: unnamed });
+    expect(german).toContain(`Zuständig ist ${AUTHORITY_FALLBACK}; Sie können`);
+    expect(all(german, "em").map(text)[0]).toBe(`${IMPRINT.de.addressPending}.`);
   });
 
   it("is refused in a language it is not written in, never served with a gap", () => {
@@ -112,7 +125,8 @@ describe("the imprint", () => {
     expect(html.attrs["lang"]).toBe(lang);
     expect(all(html, `a[href="${pathFor("datenschutz", lang)}"]`).map(text)).toEqual([IMPRINT[lang].privacyLink]);
     expect(all(html, 'a[hreflang="de"]').map((e) => e.attrs["href"])).toEqual(lang === "de" ? [] : ["/impressum"]);
-  });
+    // the first page rendered compiles every module it needs
+  }, 120_000);
 
   it("says in the page's language that the address follows, in both places, and prints no line for a fact that is not there", async () => {
     const html = await imprint("uk", { IMPRESSUM_NAME: FACTS.IMPRESSUM_NAME, IMPRESSUM_EMAIL: FACTS.IMPRESSUM_EMAIL, IMPRESSUM_STREET: "[Straße folgt]", IMPRESSUM_CITY: "[Ort folgt]" });
@@ -120,5 +134,5 @@ describe("the imprint", () => {
     expect(text(html)).not.toMatch(/folgt|\[/u);
     expect(all(html, "h2").map(text)).not.toContain(IMPRINT.uk.vat);
     expect(all(html, "p").map(text).filter((p) => p.startsWith(IMPRINT.uk.phone))).toEqual([]);
-  });
+  }, 120_000);
 });
