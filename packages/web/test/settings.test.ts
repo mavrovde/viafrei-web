@@ -101,7 +101,7 @@ describe("the ranges are plausible", () => {
   });
 
   it.each([
-    ["busyCalmMs", 500, 50_000], ["busyRetryAfterMinS", 1, 50], ["busyRetryAfterMaxS", 6, 600], ["fuelStationsRead", 3, 25],
+    ["busyReadsInTurn", 1, 30], ["busyCalmMs", 50, 5_000], ["busyRetryAfterMinS", 1, 50], ["busyRetryAfterMaxS", 6, 600], ["fuelStationsRead", 3, 25],
     // the whole list ends at 9 s at the latest, under the edge's 12 s proxy timeout with the reads after it
     ["motorwayWholeListBudgetMs", 2_000, 9_000],
     // the API's most for each read parameter (viafrei-api's contract): today's value is that most, a setting can only lower it
@@ -135,11 +135,10 @@ describe("the ranges are plausible", () => {
 });
 
 describe("the cross-checks", () => {
-  it("a busy server's Retry-After: the least at most the most, and the time to stay calm within the most", () => {
-    const set = (min: number, max: number, calmMs: number) => () => readSettings({ ...env("busyRetryAfterMinS", String(min)), ...env("busyRetryAfterMaxS", String(max)), ...env("busyCalmMs", String(calmMs)) });
-    expect(set(30, 30, 30_000)()).toMatchObject({ busyRetryAfterMinS: 30, busyRetryAfterMaxS: 30, busyCalmMs: 30_000 });
-    expect(set(31, 30, 5_000)).toThrow(/^WEB_BUSY_RETRY_AFTER_MIN_S \(31\) must be at most WEB_BUSY_RETRY_AFTER_MAX_S \(30\)/u);
-    expect(set(5, 30, 30_001)).toThrow(/^WEB_BUSY_CALM_MS \(30001 ms\) must be at most WEB_BUSY_RETRY_AFTER_MAX_S \(30 s\)/u);
+  it("a busy server's Retry-After: the least at most the most", () => {
+    const set = (min: number, max: number) => () => readSettings({ ...env("busyRetryAfterMinS", String(min)), ...env("busyRetryAfterMaxS", String(max)) });
+    expect(set(6, 6)()).toMatchObject({ busyRetryAfterMinS: 6, busyRetryAfterMaxS: 6 });
+    expect(set(31, 30)).toThrow(/^WEB_BUSY_RETRY_AFTER_MIN_S \(31\) must be at most WEB_BUSY_RETRY_AFTER_MAX_S \(30\)/u);
   });
 
   it("every API read deadline above the limiter's start floor", () => {

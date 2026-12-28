@@ -7,11 +7,18 @@
  *  - the site's own queue for an API permit (`ApiLimiter.load`);
  *  - the API's own queue, as it says itself (`GET /v1/pressure`, `pressure.ts`).
  *
- * While that wait plus a read's own time fits a page's time (`WEB_PAGE_BUDGET_MS`), every page is made. Once it does not,
- * no page that reads the database is started: it would end in errors and take the room of those that are being made.
- * It tightens at once and loosens only when the wait has stayed under half of that time for `WEB_BUSY_CALM_MS`, so it
- * does not open and close with every read that ends. Slow is not busy: while nothing waits, a page is made however long
+ * A page waits that time more than once: its reads come after each other (the object, where it lies, its cards;
+ * `WEB_BUSY_READS_IN_TURN`), and those of its later steps stand in no queue yet. While all of it fits a page's time
+ * (`WEB_PAGE_BUDGET_MS`), every page is made. Once it does not, no page that reads the database is started: it would end
+ * in errors and take the room of those that are being made. It tightens at once and loosens only when the wait has stayed
+ * under half of that time for `WEB_BUSY_CALM_MS`: long enough not to open and close with every read that ends, short
+ * enough that the permits never stand idle under a lasting overload (`test/busy-throughput.test.ts` counts the pages). Slow is not busy: while nothing waits, a page is made however long
  * its reads take, and the copies held answer for those that fail.
+ *
+ * NOT refused, though they read the API: the fragments of a page that is open already (its around cards,
+ * `/fragment/place-cards`, and the parts asked in view) and the lists under a search box. Their page was started and is
+ * counted on; its script asks again three times in six seconds and then says for good that the part cannot be shown, so a
+ * refusal here would leave broken a page the server had room for. Their queued reads count as the wait they are.
  */
 import { isLang } from "../i18n/index.js";
 import { CARD_RETRY_ROUTE } from "../lib/motorway-retry-href.js";
@@ -28,7 +35,7 @@ const DB_FRAGMENTS: ReadonlySet<string> = new Set([CARD_RETRY_ROUTE]);
 /** The language of an address, however many slashes lead it. */
 const LANG_SEGMENT = /^\/+([a-z]{2})(?:\/|$)/;
 
-/** Whether a request makes a page of database reads. Everything else is cheap (static, held, a list) and always served. */
+/** Whether a request makes a page of database reads. Everything else is served: static, held, a list, a part of a page that is open (the header), or judged where it reads (the search, `features/search/page.ts`). */
 export function readsDatabase(method: string, path: string, route: string): boolean {
   if (method !== "GET" && method !== "HEAD") return false;
   return DB_PAGE.test(path) || DB_ROUTE.test(route) || DB_FRAGMENTS.has(path) || DB_FRAGMENTS.has(route);
@@ -47,12 +54,12 @@ export type Load = { readonly loopMs: number; readonly queueMs: number; readonly
 /** Why no page is started now: the wait a read would have, and when to come back. */
 export type Busy = { readonly expectedWaitMs: number; readonly retryAfterS: number };
 
-type Limits = { readonly pageMs: number; readonly calmMs: number; readonly retryAfterMinS: number; readonly retryAfterMaxS: number };
-const BUSY_LIMITS: Limits = { pageMs: SETTINGS.pageBudgetMs, calmMs: SETTINGS.busyCalmMs, retryAfterMinS: SETTINGS.busyRetryAfterMinS, retryAfterMaxS: SETTINGS.busyRetryAfterMaxS };
+type Limits = { readonly pageMs: number; readonly readsInTurn: number; readonly calmMs: number; readonly retryAfterMinS: number; readonly retryAfterMaxS: number };
+const BUSY_LIMITS: Limits = { pageMs: SETTINGS.pageBudgetMs, readsInTurn: SETTINGS.busyReadsInTurn, calmMs: SETTINGS.busyCalmMs, retryAfterMinS: SETTINGS.busyRetryAfterMinS, retryAfterMaxS: SETTINGS.busyRetryAfterMaxS };
 
 /** Judges one measurement after the other: null while there is room for a page. */
 export function createBusy(o: { readonly limits?: Limits; readonly now?: () => number } = {}): (load: Load) => Busy | null {
-  const { pageMs, calmMs, retryAfterMinS, retryAfterMaxS } = o.limits ?? BUSY_LIMITS;
+  const { pageMs, readsInTurn, calmMs, retryAfterMinS, retryAfterMaxS } = o.limits ?? BUSY_LIMITS;
   const now = o.now ?? (() => Date.now());
   let busy = false;
   // when the wait was last measured at half a page's time or more
@@ -60,10 +67,10 @@ export function createBusy(o: { readonly limits?: Limits; readonly now?: () => n
   return ({ loopMs, queueMs, apiMs, readMs }) => {
     const at = now();
     const expectedWaitMs = loopMs + queueMs + apiMs;
-    // a read counts for half a page's time at the most, so there is no closing without a wait that keeps it closed; and
+    // the reads count for half a page's time at the most, so there is no closing without a wait that keeps it closed; and
     // its time was measured with the API's wait in it: the longer of the two, never both
-    if (loopMs + queueMs + Math.max(apiMs, Math.min(readMs, pageMs / 2)) > pageMs) busy = true;
-    if (expectedWaitMs >= pageMs / 2) tightAt = at;
+    if (readsInTurn * (loopMs + queueMs) + Math.max(readsInTurn * apiMs, Math.min(readsInTurn * readMs, pageMs / 2)) > pageMs) busy = true;
+    if (readsInTurn * expectedWaitMs >= pageMs / 2) tightAt = at;
     const calmInMs = tightAt + calmMs - at;
     if (calmInMs <= 0) busy = false;
     if (!busy) return null;

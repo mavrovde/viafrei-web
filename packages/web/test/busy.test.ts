@@ -9,7 +9,7 @@ import { CARD_RETRY_ROUTE } from "../src/lib/motorway-retry-href.js";
 import { type Busy, busyAnswer, createBusy, createLoopDelay, type Load, readsDatabase } from "../src/overload/busy.js";
 import { apiWaitMs, createPressure } from "../src/overload/pressure.js";
 
-const LIMITS = { pageMs: 1000, calmMs: 5000, retryAfterMinS: 2, retryAfterMaxS: 30 };
+const LIMITS = { pageMs: 1000, readsInTurn: 1, calmMs: 5000, retryAfterMinS: 2, retryAfterMaxS: 30 };
 const load = (o: Partial<Load> = {}): Load => ({ loopMs: 0, queueMs: 0, apiMs: 0, readMs: 50, ...o });
 /** A judge on a clock of its own: `at(ms, load)` moves the clock there and asks. */
 function judge() {
@@ -32,6 +32,30 @@ describe("whether the server is busy", () => {
     ["and one ms of waiting more is too much", { queueMs: 501, readMs: 5000 }, true],
   ])("%s", (_, l, busy) => {
     expect(judge()(1, load(l)) !== null).toBe(busy);
+  });
+
+  it.each<[string, Partial<Load>, boolean]>([
+    ["fills a page's time to the last ms", { loopMs: 100, queueMs: 200, readMs: 33 }, false],
+    ["and one ms more in each read is too much", { loopMs: 101, queueMs: 200, readMs: 33 }, true],
+    ["the API's own wait counts for each read too", { apiMs: 334 }, true],
+    ["and is a part of the reads' time, not added to it", { apiMs: 333, readMs: 100 }, false],
+    ["three slow reads, with nothing that waits: slow is not busy", { readMs: 5000 }, false],
+    ["they count for half a page's time together", { queueMs: 166, readMs: 170 }, false],
+    ["and the wait beside them for the other half", { queueMs: 167, readMs: 170 }, true],
+  ])("a page's three reads wait one after the other: %s", (_, l, busy) => {
+    expect(createBusy({ limits: { ...LIMITS, readsInTurn: 3 }, now: () => 1 })(load(l)) !== null).toBe(busy);
+  });
+
+  it("is calm when what a page would wait is under half its time, every read of it counted", () => {
+    let t = 0;
+    const ask = createBusy({ limits: { ...LIMITS, readsInTurn: 3 }, now: () => t });
+    expect(ask(load({ queueMs: 900 }))).toEqual({ expectedWaitMs: 900, retryAfterS: 6 });
+    t = 100;
+    expect(ask(load({ queueMs: 167 }))).not.toBeNull();
+    t = 5099;
+    expect(ask(load({ queueMs: 166 }))).not.toBeNull();
+    t = 5100;
+    expect(ask(load({ queueMs: 166 }))).toBeNull();
   });
 
   it("tightens at once and loosens only when the wait stayed under half a page's time for the whole calm time", () => {

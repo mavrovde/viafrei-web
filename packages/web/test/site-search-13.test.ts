@@ -13,6 +13,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { searchApi } from "../src/features/search/api-search.js";
 import { type SearchAsk, SEARCHED_KINDS } from "../src/features/search/kinds.js";
 import { SEARCH_RESULTS_DEADLINE_MS } from "../src/features/search/limits.js";
+import { setLogSink } from "../src/lib/log.js";
 import { resolveSearchPage } from "../src/features/search/page.js";
 import { siteSearch } from "../src/features/search/search.js";
 import { namesStations } from "../src/features/search/stations.js";
@@ -191,6 +192,26 @@ describe("the site search from the API", () => {
     expect(tx(own.html, ".ss-partial")).toBe(t("de", "search.partial"));
     // a kind of the site's own asks the API nothing: finding none there is an answer
     expect((await answer("q=Qxzv&kind=news")).code).toBeUndefined();
+  });
+
+  it("busy: a search that would read the API reads nothing and says it is not available, with the measured time; the site's own kinds and the hint are answered as always", async () => {
+    const lines: Record<string, unknown>[] = [];
+    const unsink = setLogSink((l) => void lines.push(JSON.parse(l) as Record<string, unknown>));
+    try {
+      const { m, cache } = apiOf({});
+      const ask = (q: string) => resolveSearchPage("de", new URLSearchParams(q), { cache }, () => Promise.resolve({ expectedWaitMs: 4000, retryAfterS: 17 }));
+      for (const q of ["q=K%C3%B6ln", "q=K%C3%B6ln&kind=station"]) {
+        const r = await ask(q);
+        expect(tx(r.html, ".ss-none__say"), q).toBe(t("de", "search.unavailable"));
+        expect(r.code, q).toEqual({ status: 503, headers: expect.objectContaining({ "retry-after": "17", "cache-control": "no-store" }) });
+      }
+      expect(m.calls).toEqual([]);
+      expect(lines.filter((l) => l["kind"] === "page_busy")).toEqual([1, 2].map(() => expect.objectContaining({ level: 40, key: "/:lang/search", expectedWaitMs: 4000, retryAfterS: 17 })));
+      expect(JSON.stringify(lines)).not.toContain("ln");
+      for (const q of ["", "q=K", "q=Qxzv&kind=news"]) expect((await ask(q)).code, q).toBeUndefined();
+    } finally {
+      unsink();
+    }
   });
 
   it("some kinds out and none of the others found anything: nothing found, some results not shown, and a page (200)", async () => {

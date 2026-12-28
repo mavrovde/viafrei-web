@@ -452,12 +452,16 @@ describe("a busy server", () => {
     for (const { page } of Object.values(KINDS)) {
       const person = await get(page, { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36" });
       expect(person.status, page).toBe(503);
-      // 4 s of waiting and 5 of calm, and what this machine's event loop adds
-      expect(Number(person.retryAfter), page).toBeGreaterThanOrEqual(9);
+      // 4 s of waiting and half a second of calm, and what this machine's event loop adds
+      expect(Number(person.retryAfter), page).toBeGreaterThanOrEqual(5);
       expect(person.html, page).toContain(`http-equiv="refresh" content="${String(person.retryAfter)};`);
     }
     expect((await get(STATION, crawler)).status).toBe(200);
     expect((await get(KINDS.fuel.page, crawler)).status, "fuel is held by nobody").toBe(503);
     expect((await get("/de/autobahn", { "user-agent": "curl/8.0" })).status).toBe(200);
+    // a search would read the API: its page says so, for everybody; the box alone reads nothing
+    const search = await get("/de/search?q=K%C3%B6ln", { "user-agent": "Mozilla/5.0" });
+    expect([search.status, Number(search.retryAfter) >= 5, text(first(search.html, ".ss-none__say")!)]).toEqual([503, true, "Die Suche ist gerade nicht verfügbar. Bitte gleich noch einmal versuchen."]);
+    expect((await get("/de/search", { "user-agent": "Mozilla/5.0" })).status).toBe(200);
   });
 });

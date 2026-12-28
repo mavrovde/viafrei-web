@@ -56,12 +56,12 @@ describe("a busy server", () => {
     for (const who of [PERSON, CURL, { "user-agent": "SemrushBot/7" }, GOOGLE, {}]) {
       for (let i = 0; i < 6; i++) {
         const { r, rendered } = await ask(who);
-        // 4 s until the queue is empty, 5 s of calm after it
-        expect([r.status, r.headers.get("retry-after"), rendered, r.headers.get("set-cookie")], JSON.stringify(who)).toEqual([503, "9", false, null]);
+        // 4 s until the queue is empty, half a second of calm after it
+        expect([r.status, r.headers.get("retry-after"), rendered, r.headers.get("set-cookie")], JSON.stringify(who)).toEqual([503, "5", false, null]);
       }
     }
     expect(lines.filter((l) => l["kind"] === "page_busy")).toHaveLength(30);
-    expect(lines.find((l) => l["kind"] === "page_busy")).toMatchObject({ level: 40, key: "/:lang/place/:slug", expectedWaitMs: 4000, retryAfterS: 9 });
+    expect(lines.find((l) => l["kind"] === "page_busy")).toMatchObject({ level: 40, key: "/:lang/place/:slug", expectedWaitMs: 4000, retryAfterS: 5 });
     // no address, no user agent and no slug in what is written
     expect(JSON.stringify(lines)).not.toMatch(/198\.51|curl|Mozilla|koeln/u);
   });
@@ -69,7 +69,7 @@ describe("a busy server", () => {
   it("has a page for a person that asks again by itself, and the security headers of every page", async () => {
     waits(4000);
     const { r, body } = await ask(PERSON);
-    expect(body).toContain('http-equiv="refresh" content="9;url=/de/place/koeln?vf_wait=1"');
+    expect(body).toContain('http-equiv="refresh" content="5;url=/de/place/koeln?vf_wait=1"');
     expect(r.headers.get("content-security-policy")).not.toBeNull();
   });
 
@@ -86,9 +86,10 @@ describe("a busy server", () => {
     waits(4000);
     expect((await ask(PERSON)).r.status).toBe(503);
     expect((await ask(PERSON, "/de/news", "/[lang]/news")).r.status).toBe(200);
+    vi.setSystemTime(Date.now() + 999);
+    // the last word of the API is still that of a second ago
+    expect((await ask(PERSON)).r.status).toBe(503);
     waits(0);
-    expect((await ask(PERSON)).r.status, "calm for a second only").toBe(503);
-    vi.setSystemTime(Date.now() + 4000);
     expect((await ask(PERSON)).r.status).toBe(200);
   });
 

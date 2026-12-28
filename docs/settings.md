@@ -36,9 +36,7 @@ its range or the values do not fit together:
 
 
 Milliseconds, seconds and bytes are as each name says. Each range is a plausible one, about a tenth to ten times the
-default, narrower where a bound says so: the proof of work 10 to 20 bits, a pass at most a day and 6000 uses, a
-challenge at most an hour, the trip at most 100 in at most 10 minutes, the crawler verdicts at most 7 days (verified),
-a day (unverified) and an hour (unknown), the fuel card's read at most the 25 stations of the data ruling, the server's
+default, narrower where a bound says so: the fuel card's read at most the 25 stations of the data ruling, the server's
 timeouts below Node's 300 s request timeout. Where the API caps a read parameter, the setting's most is the API's
 most and, where today's value already is that most (`WEB_DEPARTURES_STEP_LIMIT`, `WEB_DEPARTURES_STEP_PER_STOP`,
 `WEB_SEARCH_DISTRICT_ASK_LIMIT`, `WEB_FUEL_STATIONS_READ`), the setting can only lower it. The table is `SETTING_SPECS`; `packages/web/test/settings.test.ts` keeps
@@ -47,7 +45,7 @@ it equal to this page.
 The browser's timers (`WEB_AUTO_RELOAD_*`, `WEB_SEARCH_DEBOUNCE_MS`, `WEB_SW_MAX_PAGES`, `WEB_STAR_MAX_PAGES`,
 `WEB_LIVE_MAP_REFRESH_MS`, `WEB_ISLAND_*`, `WEB_AROUND_DEFAULT_KM`, `WEB_AROUND_SLIDER_DEBOUNCE_MS`,
 the cards' `WEB_CARD_REFRESH_*` cadences (each card's `data-refresh`), backoff and event share, `WEB_PAGER_RELOAD_MS`,
-`WEB_AGES_REPAINT_MS`, `WEB_POW_BATCH` (the challenge's `data-batch`), and the fill's `WEB_FUEL_FILL_MIN_MS`, `_MAX_MS`,
+`WEB_AGES_REPAINT_MS`, and the fill's `WEB_FUEL_FILL_MIN_MS`, `_MAX_MS`,
 `_RETRY_MS`) are rendered by the server into the script or its configuration; the island keeps no default of its own.
 
 Not settings: the test scripts' gate thresholds (`packages/web/scripts/`: `budget.ts`, `latency.ts`,
@@ -176,7 +174,8 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_TRY_IT_MAX_BYTES` | 64000 | 6400–640000 | lib/try-it.ts `TRY_IT_MAX_BYTES` | The largest result the page prints; a bigger one is not shown rather than cut (a cut JSON is not a response). |
 | `WEB_PRESSURE_MIN_INTERVAL_MS` | 1000 | 100–10000 | overload/pressure.ts `PRESSURE_MIN_INTERVAL_MS` | The pressure reading is taken at most this often. |
 | `WEB_PRESSURE_TIMEOUT_MS` | 250 | 25–2500 | overload/pressure.ts `PRESSURE_TIMEOUT_MS` | The pressure reading's deadline. |
-| `WEB_BUSY_CALM_MS` | 5000 | 500–50000 | overload/busy.ts `createBusy` | How long the wait has to stay under half of WEB_PAGE_BUDGET_MS before pages are started again after the server was busy. At most WEB_BUSY_RETRY_AFTER_MAX_S. |
+| `WEB_BUSY_READS_IN_TURN` | 3 | 1–30 | overload/busy.ts `createBusy` | How many of a page's reads wait one after the other (an object, where it lies, its cards): a page waits this many times what one read waits, and is started only while that fits WEB_PAGE_BUDGET_MS. |
+| `WEB_BUSY_CALM_MS` | 500 | 50–5000 | overload/busy.ts `createBusy` | How long a page's wait has to stay under half of WEB_PAGE_BUDGET_MS before pages are started again after the server was busy. Longer, and the API permits stand idle under a lasting overload (`test/busy-throughput.test.ts`). |
 | `WEB_BUSY_RETRY_AFTER_MIN_S` | 5 | 1–50 | overload/busy.ts `createBusy` | The least a busy server's 503 says in Retry-After; the time said is the measured one between this and WEB_BUSY_RETRY_AFTER_MAX_S. |
 | `WEB_BUSY_RETRY_AFTER_MAX_S` | 60 | 6–600 | overload/busy.ts `createBusy` | The most a busy server's 503 says in Retry-After. |
 | `WEB_LOOP_SAMPLE_MS` | 100 | 10–1000 | overload/busy.ts `createLoopDelay` | How often the process looks how late its event loop runs. |

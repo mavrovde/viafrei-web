@@ -25,6 +25,7 @@ import type { Attribution } from "../shared/answer-meta.js";
 import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personsFragment, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
 import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
 import { energyHeadOf, type EnergyPageAnswer } from "../lib/energy-page.js";
+import { logLine } from "../lib/log.js";
 import { notReportedText } from "../lib/not-reported.js";
 import { lastReportedOf, movedOf, type PageAnswer, toldBy } from "../lib/page-answer.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
@@ -46,7 +47,7 @@ import { placeCardsArea } from "../features/place/set.js";
 import { readPlaceCardsBundle } from "../features/place/reads.js";
 import { cardsLater, cardsLaterArea } from "../lib/place-cards-later.js";
 import type { ObjectArea } from "../lib/object-area.js";
-import { addressText, distanceText, fuelFootHtml, gemeindeOf, GRADE_ORDER, isGrade, priceText, rulingLinesOf, type Grade, withTankerkoenigNotes } from "./place-fuel.js";
+import { addressText, distanceText, fuelFootHtml, gemeindeOf, GRADE_ORDER, isGrade, priceText, rulingLinesOf, rulingMissing, type Grade, withTankerkoenigNotes } from "./place-fuel.js";
 import { isObj, num, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 
@@ -221,7 +222,11 @@ async function readFuelStation(cache: ApiCache, lang: Lang, slug: string, o: { r
   const last = lastReportedOf(answer);
   if (last.lastReportedAt === undefined) return { state: "current", path, read, station };
   // reported no longer: its last facts without a price, a state or hours, and never without the ruling's line and note
-  return rulingLinesOf(read.meta) === null ? { state: "untold" } : { state: "current", ...last, path, read, station: { ...station, prices: [], closed: false, wholeDay: false } };
+  if (rulingLinesOf(read.meta) === null) {
+    logLine(50, { kind: "fuel_ruling_missing", key: "/:lang/fuel/:slug" }, `a fuel station reported no longer is not shown: the answer lacks ${rulingMissing(read.meta).join(" and ")}`);
+    return { state: "untold" };
+  }
+  return { state: "current", ...last, path, read, station: { ...station, prices: [], closed: false, wholeDay: false } };
 }
 
 /** The fuel station's page from the API, with its around block (#1188). */

@@ -10,6 +10,7 @@ import { createApiCache } from "../src/api/cache.js";
 import type { ApiFetch, ApiResponse } from "../src/api/client.js";
 import { fuelStationApiRoute, resolveFuelPageFromApi } from "../src/blocks/fuel-page.js";
 import { MTSK_NOTE, TANKERKOENIG_CREDIT, TANKERKOENIG_URL } from "../src/blocks/place-fuel.js";
+import { setLogSink } from "../src/lib/log.js";
 import { API_BASE, createApiMock, exampleOf, problem, type ApiMock, type MockReply } from "./api-mock.js";
 
 let mocks: ApiMock[] = [];
@@ -207,8 +208,24 @@ describe("a station its source reports no longer (data-steward ruling 2026-12-28
     expect(a.head.html).toContain(TANKERKOENIG_CREDIT);
   });
 
-  it("is never shown without that note", async () => {
-    expect(await resolveFuelPageFromApi("de", SLUG, { cache: gone({ ruling: false }).cache })).toEqual({ state: "untold" });
+  it.each<[string, boolean, boolean, string]>([
+    ["note", false, true, "lacks the MTS-K note"],
+    ["line", true, false, "lacks the Tankerkoenig line"],
+    ["line and note", false, false, "lacks the Tankerkoenig line and the MTS-K note"],
+  ])("is never shown without its %s, and one line says what is missing", async (_, note, line, words) => {
+    const lines: Record<string, unknown>[] = [];
+    const unsink = setLogSink((l) => void lines.push(JSON.parse(l) as Record<string, unknown>));
+    try {
+      const reply = station({ ruling: note, last: LAST });
+      if (!line) ((reply.body as Ex).meta["attribution"] as Record<string, unknown>[])[0]!["text"] = "Tankerkönig";
+      expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => reply }).cache })).toEqual({ state: "untold" });
+    } finally {
+      unsink();
+    }
+    const said = lines.filter((l) => l["kind"] === "fuel_ruling_missing");
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatchObject({ level: 50, key: "/:lang/fuel/:slug" });
+    expect(said[0]!["msg"]).toMatch(new RegExp(`${words}$`, "u"));
   });
 
   it("its fragment gives a person no price and asks no refresh, which a reported station's does", async () => {

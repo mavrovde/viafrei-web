@@ -139,12 +139,20 @@ export function fuelFootHtml(lang: Lang, ctx: RenderContext, tk: Attribution): s
 export const withTankerkoenigNotes = <M extends BlockRead["meta"]>(meta: M): M => (Object.keys(meta.notesByFamily).length > 0 ? meta : { ...meta, notesByFamily: { tankerkoenig: meta.notes } });
 
 /** Whether the answer carries the ruling's line, linked, and its note verbatim: else no price may be shown. */
-export function rulingLinesOf(meta: BlockRead["meta"]): Attribution | null {
+export const rulingLinesOf = (meta: BlockRead["meta"]): Attribution | null => (hasRulingNote(meta) ? rulingLineOf(meta) : null);
+
+/** What of the ruling an answer does not carry, for the log. */
+export const rulingMissing = (meta: BlockRead["meta"]): readonly string[] => [...(rulingLineOf(meta) === null ? ["the Tankerkoenig line"] : []), ...(hasRulingNote(meta) ? [] : ["the MTS-K note"])];
+
+function rulingLineOf(meta: BlockRead["meta"]): Attribution | null {
   const a = meta.attribution.find((x) => x.family === "tankerkoenig");
-  if (a?.text !== TANKERKOENIG_CREDIT || (a.sourceUrl ?? a.termsUrl) !== TANKERKOENIG_URL) return null;
+  return a?.text === TANKERKOENIG_CREDIT && (a.sourceUrl ?? a.termsUrl) === TANKERKOENIG_URL ? a : null;
+}
+
+function hasRulingNote(meta: BlockRead["meta"]): boolean {
   const own = meta.notesByFamily["tankerkoenig"];
   const notes = own === undefined ? [...meta.notes.condition, ...meta.notes.purpose] : [...own.condition, ...own.purpose];
-  return notes.includes(MTSK_NOTE) ? a : null;
+  return notes.includes(MTSK_NOTE);
 }
 
 /**
