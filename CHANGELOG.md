@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.34.0](https://github.com/mavrovde/viafrei-web/compare/v0.33.0...v0.34.0) (2026-12-28)
+
+
+### Added
+
+* **site:** the measured state of the server decides for everybody; a withdrawn filling station says since when ([#378](https://github.com/mavrovde/viafrei-web/issues/378)) ([72e236f](https://github.com/mavrovde/viafrei-web/commit/72e236f91c27a04c6445b93597f77c8882e0d73a)), closes [#358](https://github.com/mavrovde/viafrei-web/issues/358)
+
 ## [0.33.0](https://github.com/mavrovde/viafrei-web/compare/v0.32.1...v0.33.0) (2026-12-28)
 
 
