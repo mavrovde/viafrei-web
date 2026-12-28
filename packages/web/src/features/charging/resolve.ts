@@ -36,7 +36,7 @@ export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: C
     : undefined;
   const r = await readChargingPage(api.cache, lang, raw, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now }), ...(cardsOf === undefined ? {} : { cardsOf }) });
   if (r.kind === "missing" || r.kind === "gone") return { kind: r.kind, ...(r.said === true ? { gonePath: energyPath("charging", lang, raw) } : {}) };
-  if (r.kind === "moved") return { kind: "redirect", to: energyPath("charging", lang, r.slug) };
+  if (r.kind === "moved") return { kind: "redirect", to: energyPath("charging", lang, r.slug), gonePath: energyPath("charging", lang, raw) };
   if (r.kind === "failed") return { kind: "unavailable" };
   const area: ObjectArea = r.at === null ? { kind: "none" } : later ? await cardsLaterArea({ lang, kind: "charging", at: r.at, label: r.label, ...(r.own === undefined || r.own === null ? {} : { own: r.own.slug }) }, r.place ?? null) : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, ...(r.cards === undefined ? {} : { reads: r.cards }), timeoutMs: Math.max(1, endsAt - Date.now()), ...(api.now === undefined ? {} : { now: api.now() }) });
   return { kind: "page", slug: raw, path: energyPath("charging", lang, raw), head: energyHeadOf(r.html, "charging", raw), area };

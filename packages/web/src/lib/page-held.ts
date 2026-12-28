@@ -19,7 +19,7 @@
  *    `no-store` alone is NOT a refusal: every database page layout sends it for freshness (no cache may serve a
  *    closure that has ended), so refusing it would hold nothing; what makes a render one visitor's is named above;
  *  - it is not a whole 200 (a degraded answer, any other status, a HEAD).
- * A PAGE THAT IS GONE IS FORGOTTEN: when the API says itself that a page's slug names nothing, whoever asked, every copy
+ * A PAGE THAT IS GONE IS FORGOTTEN: when the API says itself that a page's slug names nothing, or that the page stands under another one, whoever asked, every copy
  * held of that page is dropped (`forgetGone`), so a later 503 never hands a crawler the old 200. Any other answer keeps
  * it: a 503, a timeout, a cut answer, a 404 of an address no page reads.
  * A COPY MAY HAVE AN END: a page whose content may be shown for a time only says for how long its copy may be replayed

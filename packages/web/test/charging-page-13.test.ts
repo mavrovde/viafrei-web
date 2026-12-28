@@ -4,7 +4,7 @@
  * around it, the place cards of its point. The answers are the RECORDED ones (TankE's Ludwigstr. 6 in Köln, its two
  * 22 kW points stale; the location read at the Dom, 400 m away; the twenty sites around it), with the proposed
  * fields a test adds said SYNTHETIC where they are set: the slugs, the address, the plugs, the Gemeinde's slug and
- * the junction's register number. Every outcome: the page, the 404 (once the API takes slugs; a 503 while proposed), the 404 for an answer under another slug, the 503, a site with a live state, one
+ * the junction's register number. Every outcome: the page, the 404 (once the API takes slugs; a 503 while proposed), the move for an answer under another slug, the 503, a site with a live state, one
  * whose operator publishes none, the parts around it failing; the words in all 22 languages; no fuel anywhere.
  */
 import { afterEach, describe, expect, it } from "vitest";
@@ -183,7 +183,7 @@ describe("a charging site's page from the API", () => {
     expect((await page("de", { getChargingSite: () => problem(410, "gone") })).a).toEqual({ kind: "gone", said: true });
     expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) })).a).toEqual({ kind: "moved", slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" });
     // a slug no page can have is never an address to send anyone to
-    expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "//evil.example/x" })) })).a.kind).not.toBe("moved");
+    expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "//evil.example/x" })) })).a).toEqual({ kind: "failed" });
     expect((await page("de", { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ kind: "failed" });
     expect((await page("de", { getChargingSite: () => ok({ data: {}, meta: snap("getChargingSite").meta }) })).a).toEqual({ kind: "failed" });
   });
@@ -200,7 +200,7 @@ describe("a charging site's page from the API", () => {
     expect((await run(SLUG, { getChargingSite: () => problem(410, "gone") })).a).toEqual({ kind: "gone", gonePath: `/de/charging/${SLUG}` });
     expect((await run(SLUG, { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ kind: "unavailable" });
     const moved = await run(SLUG, { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) });
-    expect(moved.a).toEqual({ kind: "redirect", to: "/de/charging/tanke-koeln-ludwigstrasse-6-qwertzuiop" });
+    expect(moved.a).toEqual({ kind: "redirect", to: "/de/charging/tanke-koeln-ludwigstrasse-6-qwertzuiop", gonePath: `/de/charging/${SLUG}` });
     // a move reads nothing past the site: no whereabouts, no cards
     expect(moved.m.calls.map((c) => c.operationId)).toEqual(["getChargingSite"]);
     const p = await run(SLUG);
