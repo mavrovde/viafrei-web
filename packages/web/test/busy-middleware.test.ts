@@ -50,9 +50,16 @@ async function ask(headers: Record<string, string>, path = "/de/place/koeln", ro
   return { r, rendered, body: await r.text() };
 }
 
+/** The API's wait is too long, and stays so for as long as it takes to be more than a moment's rush: the page asked at its start is made. */
+async function busy(): Promise<void> {
+  waits(4000);
+  expect((await ask(PERSON, "/de/place/berlin")).rendered).toBe(true);
+  vi.setSystemTime(Date.now() + 500);
+}
+
 describe("a busy server", () => {
   it("starts no page that reads the database, whoever asks and however often: 503 with the measured time, never a 429", async () => {
-    waits(4000);
+    await busy();
     for (const who of [PERSON, CURL, { "user-agent": "SemrushBot/7" }, GOOGLE, {}]) {
       for (let i = 0; i < 6; i++) {
         const { r, rendered } = await ask(who);
@@ -67,7 +74,7 @@ describe("a busy server", () => {
   });
 
   it("has a page for a person that asks again by itself, and the security headers of every page", async () => {
-    waits(4000);
+    await busy();
     const { r, body } = await ask(PERSON);
     expect(body).toContain('http-equiv="refresh" content="5;url=/de/place/koeln?vf_wait=1"');
     expect(r.headers.get("content-security-policy")).not.toBeNull();
@@ -75,7 +82,7 @@ describe("a busy server", () => {
 
   it("hands a verified crawler the copy it was last served; a client that only claims to be one gets none", async () => {
     expect((await ask(GOOGLE)).rendered).toBe(true);
-    waits(4000);
+    await busy();
     const { r, rendered, body } = await ask(GOOGLE);
     expect([r.status, rendered]).toEqual([200, false]);
     expect(body).toContain("Köln");
@@ -83,7 +90,7 @@ describe("a busy server", () => {
   });
 
   it("serves what is cheap as always, and every page again once it stayed calm", async () => {
-    waits(4000);
+    await busy();
     expect((await ask(PERSON)).r.status).toBe(503);
     expect((await ask(PERSON, "/de/news", "/[lang]/news")).r.status).toBe(200);
     vi.setSystemTime(Date.now() + 999);

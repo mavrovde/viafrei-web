@@ -73,6 +73,33 @@ describe("the pages made while more are asked than there is room for", () => {
     expect(made).toBeGreaterThanOrEqual(await pagesMade(false, load, readMs, steps));
   }, 30_000);
 
+  it("a moment's rush on a site with room refuses nobody, and every page of it is made (first night of 0.34.0)", async () => {
+    /** A page every 100 ms, a third of the room, and 36 more at once every five seconds: how many were refused, by the time a queue has to last. */
+    const refused = async (afterMs: number): Promise<number> => {
+      const limiter = createApiLimiter(PERMITS);
+      const ask = createBusy({ limits: { pageMs: SETTINGS.pageBudgetMs, readsInTurn: SETTINGS.busyReadsInTurn, afterMs, alertMs: SETTINGS.busyAlertMs, calmMs: SETTINGS.busyCalmMs, retryAfterMinS: 5, retryAfterMaxS: 60 }, now: () => Date.now() });
+      let no = 0;
+      const start = (): void => {
+        const { waitMs, readMs } = limiter.load();
+        if (ask({ loopMs: 0, queueMs: waitMs, apiMs: 0, readMs }) !== null) no++;
+        else
+          for (let i = 0; i < READS; i++)
+            void limiter.acquire("first", SETTINGS.pageBudgetMs).then((release) => {
+              expect(release).not.toBeNull();
+              setTimeout(() => release!(), 100);
+            });
+      };
+      for (let t = 0; t < 20_000; t += 100) {
+        for (let i = 0; i < (t % 5000 === 0 && t > 0 ? 37 : 1); i++) start();
+        await vi.advanceTimersByTimeAsync(100);
+      }
+      await vi.advanceTimersByTimeAsync(SETTINGS.pageBudgetMs);
+      return no;
+    };
+    expect(await refused(0)).toBeGreaterThan(5);
+    expect(await refused(SETTINGS.busyAfterMs)).toBe(0);
+  });
+
   it("where there is room nearly every page is made", async () => {
     for (const steps of [ALL_AT_ONCE, IN_TURN]) expect(await pagesMade(true, 0.8, 100, steps)).toBeGreaterThan(0.98 * (await pagesMade(false, 0.8, 100, steps)));
   }, 30_000);
