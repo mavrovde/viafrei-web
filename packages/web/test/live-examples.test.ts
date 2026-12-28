@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import register from "../src/generated/register.json" with { type: "json" };
 import { catalogue as deck, t, type MessageKey } from "../src/i18n/index.js";
-import { CARD_EXPIRES, CITYWORK_CARD_EXPIRES, CONNECT_EXAMPLES, connectExamples, KIEL_CARD_EXPIRES, LIVE_EXAMPLES, TODO_VALUE, isRecorded, namesOf, pendingValues } from "../src/site/live-examples.js";
+import { CARD_EXPIRES, CITYWORK_CARD_EXPIRES, CLOSURE_CARD_EXPIRES, CONNECT_EXAMPLES, connectExamples, KIEL_CARD_EXPIRES, LIVE_EXAMPLES, TODO_VALUE, isRecorded, namesOf, pendingValues } from "../src/site/live-examples.js";
 import { CARD_ORDER, DOMAINS, type LiveExample, type RecordedExample, type RecordedKey } from "../src/site/live-examples/types.js";
 import { LIVE_LANGS, PAGE_IDS } from "../src/site/pages.js";
 import { FUEL_ASKS, MOMENTS } from "../src/site/examples.js";
@@ -129,17 +129,17 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     }
     for (const k of ["enbw", "ecomove"] as const) {
       const e = LIVE_EXAMPLES.find((x) => x.key === k)!;
-      expect(e.values["asOf"], k).toMatch(/^14\.12\.2026, \d\d:\d\d$/);
+      expect(e.values["asOf"], k).toMatch(/^28\.12\.2026, \d\d:\d\d$/);
       const vars = { ...e.values, ...namesOf(e) };
       expect(t("de", `connectPage.live.${k}.a`, vars), k).toContain(`${e.values["euro"]},${e.values["cent"]} €/kWh`);
       expect(t("en", `connectPage.live.${k}.a`, vars), k).toContain(`€${e.values["euro"]}.${e.values["cent"]}/kWh`);
       // one or two sentences: the page-weight budget (owner)
       for (const lang of LIVE_LANGS) expect(t(lang, `connectPage.live.${k}.a`, vars).length, `${lang}: ${k}`).toBeLessThanOrEqual(140);
     }
-    // re-asked 2026-12-14: EnBW's answer carries no status at all ("unbekannt", never "frei") and JOLT's is from 11.12., too old to say "frei"
+    // re-asked 2026-12-28: the last status of EnBW's site is from 27.12. and JOLT's from 22.12., too old to say "frei"; both prices are net
     const vv = (k: string) => { const e = LIVE_EXAMPLES.find((x) => x.key === k)!; return { ...e.values, ...namesOf(e) }; };
-    expect(t("de", "connectPage.live.enbw.a", vv("enbw"))).toBe("EnBW: bis 300 kW, 0,70 €/kWh; einen Status meldet der Betreiber gerade nicht – also „unbekannt“, nicht „frei“.");
-    expect(t("de", "connectPage.live.ecomove.a", vv("ecomove"))).toBe("JOLT Energy: bis 350 kW, 0,833 €/kWh; der letzte Status stammt vom 11.12. – zu alt, um „frei“ zu sagen.");
+    expect(t("de", "connectPage.live.enbw.a", vv("enbw"))).toBe("EnBW: bis 300 kW, ab 0,571 €/kWh netto; der letzte Status stammt vom 27.12., 01:00 – zu alt, um „frei“ zu sagen.");
+    expect(t("de", "connectPage.live.ecomove.a", vv("ecomove"))).toBe("JOLT Energy: bis 350 kW, 0,70 €/kWh netto; der letzte Status stammt vom 22.12. – zu alt, um „frei“ zu sagen.");
   });
 
   it("show one card per feed that went live in v1.8.12, each crediting exactly what production answered (#481, #482, #484, #485)", () => {
@@ -150,15 +150,15 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     expect(credits["muenster"]).toEqual(["bkg_gvisys", "delfi_zhv", "muenster_pls", "osm"]);
     for (const k of ["ocpdb", "lsr", "hamburg", "muenster"] as const) {
       const e = LIVE_EXAMPLES.find((x) => x.key === k)!;
-      expect(e.values["asOf"], k).toMatch(/^14\.12\.2026, \d\d:\d\d$/);
+      expect(e.values["asOf"], k).toMatch(/^28\.12\.2026, \d\d:\d\d$/);
       // short cards: the page-weight budget (owner)
       for (const lang of LIVE_LANGS) expect(t(lang, `connectPage.live.${k}.a`, { ...e.values, ...namesOf(e) }).length, `${lang}: ${k}`).toBeLessThanOrEqual(170);
     }
     const vars = (k: string) => { const e = LIVE_EXAMPLES.find((x) => x.key === k)!; return { ...e.values, ...namesOf(e) }; };
-    expect(t("de", "connectPage.live.ocpdb.a", vars("ocpdb"))).toBe("CCS und Typ 2 bis 50 kW, 0,49 €/kWh netto; 2 von 2 Ladepunkten frei.");
-    expect(t("de", "connectPage.live.muenster.a", vars("muenster"))).toBe("3 von 288 Plätzen frei – dazu 18 weitere Parkhäuser in der Nähe, jedes mit seiner Belegung.");
+    expect(t("de", "connectPage.live.ocpdb.a", vars("ocpdb"))).toBe("CCS und Typ 2 bis 50 kW, ab 0,49 €/kWh (Steuer nicht angegeben); 2 von 2 Ladepunkten frei.");
+    expect(t("de", "connectPage.live.muenster.a", vars("muenster"))).toBe("237 von 300 Plätzen frei – dazu 11 weitere Parkhäuser in der Nähe, jedes mit seiner Belegung.");
     // the register has no live status, and says so in every language; its own Stand is quoted
-    for (const lang of LIVE_LANGS) expect(t(lang, "connectPage.live.lsr.a", vars("lsr")), lang).toContain("14.12.2026");
+    for (const lang of LIVE_LANGS) expect(t(lang, "connectPage.live.lsr.a", vars("lsr")), lang).toContain("08.12.2026");
     // CC BY 4.0 § 3(a)(1)(A)(iv): the publisher's no-warranty notice travels with every share of register data
     // (steward ruling on #482) — the tool's own clause in German and English, its meaning in each other language
     const NO_WARRANTY: Record<(typeof LIVE_LANGS)[number], string> = {
@@ -187,15 +187,15 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     expect(credits["parkride"]).toEqual(["bkg_gvisys", "mobilithek_park_nrw_pr", "osm", "vrr_park_ride"]);
     expect(credits["platform"]).toEqual(["db_stada", "db_timetables", "delfi_static"]);
     expect(credits["region"]).toEqual(["delfi_rt_tu"]);
-    expect(credits["tomorrow"]).toEqual(["autobahn", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"]);
-    expect(credits["closure"]).toEqual(["autobahn", "bast_lcl", "bkg_gvisys", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"]);
+    expect(credits["tomorrow"]).toEqual(["autobahn", "bast_lcl", "bkg_gvisys", "mobilithek_ald_14d", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"]);
+    expect(credits["closure"]).toEqual(["autobahn", "bast_lcl", "bkg_gvisys", "mobilithek_ald_14d", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"]);
     expect(credits["weather"]).toEqual(["bkg_gvisys", "dwd", "dwd_road"]);
     // owner 2026-12-02: a fuel card is answered live, so it carries the Tankerkönig line alone
     for (const k of ["fuelcity", "fuelroad", "fuelland"]) expect(credits[k], k).toEqual(["tankerkoenig"]);
     // production's own answers: nothing to re-check, every one re-asked on 2026-11-16 (2.6.19, #746)
     for (const k of ASKED_OF_PRODUCTION) {
       const e = LIVE_EXAMPLES.find((x) => x.key === k)!;
-      expect(e.values["asOf"], k).toMatch(/^14\.12\.2026, \d\d:\d\d$/);
+      expect(e.values["asOf"], k).toMatch(/^28\.12\.2026, \d\d:\d\d$/);
     }
     // the share-alike P+R line keeps its licence in the credit, never in the copy
     expect(catalogue.credits.find((c) => c.id === "mobilithek_park_nrw_pr")?.text).toContain("CC BY-SA");
@@ -330,7 +330,7 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     expect(credits["motorway"]).toEqual(["autobahn", "bast_lcl", "bkg_gvisys", "mobilithek_ald_14d", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"]);
     expect(LIVE_EXAMPLES.filter((e) => e.credits.includes("mobilithek_traffic_bw")).map((e) => e.key)).toEqual([]);
     expect(credits["landroad"]).toEqual(["mobilithek_roadworks_ald_th"]);
-    // 2.6.63: S95, a Staatsstraße of Sachsen; the B6 answer ran through three Länder without naming them.
+    // 2026-12-28: S172, a Staatsstraße of Sachsen (the S95's site has ended); the B6 answer ran through three Länder without naming them.
     expect(credits["saxony"]).toEqual(["mobilithek_roadworks_ald_sn", "mobilithek_sperrinfosys_sn"]);
     // #746: the B3 card, back — the two Lower Saxony lines the answer credited for its sites there
     // 2.6.63: L111, a Landesstraße of Niedersachsen (the B3 answer spanned Germany).
@@ -340,7 +340,7 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     // 2.6.19 (#746): the card credits the answer's whole Quelle line.
     expect(credits["kiel"]).toEqual(["bkg_gvisys", "kiel_baustellen", "sh_baustellen"]);
     // #474: the Berlin card, as production v1.8.10 answered it by place (2026-10-06T04:31:20Z).
-    expect(credits["citywork"]).toEqual(["berlin_planb", "mobilithek_traffic_berlin", "osm"]);
+    expect(credits["citywork"]).toEqual(["berlin_planb", "berlin_verkehrsdetektion", "mobilithek_nms_events", "mobilithek_traffic_berlin", "mobilithek_traffic_lms_berlin", "mobilithek_viz_berlin", "osm"]);
     const credit = (id: string) => catalogue.credits.find((c) => c.id === id);
     // The condition of use is the register's, German, under the one credit that owes it (#454).
     expect(credit("mobilithek_traffic_bw")?.condition).toMatch(/^Amtliche Meldungen des Verkehrswarndienstes .*RVWD.* ungekürzt und nur aktuell wiedergegeben\.$/);
@@ -443,11 +443,11 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
 
   it("say the BEMaS sites as production answered them, credited as the answer's Quelle line, in every language (#488, re-asked #746)", () => {
     const e = LIVE_EXAMPLES.find((x) => x.key === "bwroad")!;
-    // the L1100, a Landesstraße of Baden-Württemberg, asked for this week (re-asked 2026-12-14); its Quelle line names BEMaS and, as answered, the Thüringen register.
+    // the L1100, a Landesstraße of Baden-Württemberg, asked for this week (re-asked 2026-12-28); its Quelle line names BEMaS and, as answered, the Thüringen register.
     expect([...e.credits]).toEqual(["bemas_bw", "mobilithek_roadworks_ald_th"]);
     const a = (lang: (typeof LIVE_LANGS)[number]): string => t(lang, "connectPage.live.bwroad.a", { ...e.values, ...namesOf(e) });
-    expect(a("de")).toBe("Arbeitsstellen: 1, vom 14.12.2026 bis 20.12.2026; eine davon läuft bis 31.12.2029.");
-    expect(a("en")).toBe("Roadworks sites: 1, from 14.12.2026 to 20.12.2026; one of them runs until 31.12.2029.");
+    expect(a("de")).toBe("Arbeitsstellen: 1, vom 28.12.2026 bis 03.01.2027; eine davon läuft bis 31.12.2029.");
+    expect(a("en")).toBe("Roadworks sites: 1, from 28.12.2026 to 03.01.2027; one of them runs until 31.12.2029.");
     for (const lang of LIVE_LANGS) expect(a(lang).length, lang).toBeLessThanOrEqual(140);
     // The catalogue carries the steward's line (DL-DE BY 2.0, "bearbeitet") the card renders.
     expect(catalogue.credits.find((c) => c.id === "bemas_bw")?.text).toMatch(/Datenlizenz Deutschland – Namensnennung – Version 2\.0.*bearbeitet$/);
@@ -543,7 +543,7 @@ describe("the Kiel card: a summary that keeps every element of the message (#473
     const out: string[] = [];
     for (const lang of LIVE_LANGS) {
       const c = read(lang);
-      for (const el of ["Kiel", "19.12.2026"]) {
+      for (const el of ["Kiel", "11.04.2027"]) {
         if (!c.includes(el)) out.push(`${lang}: ${el}`);
       }
     }
@@ -551,14 +551,14 @@ describe("the Kiel card: a summary that keeps every element of the message (#473
   }
 
   it("names the city and the last day of the closure, in every language (2.6.63: the answer no longer names the street)", () => {
-    expect(kiel.values).toMatchObject({ to: "19.12.2026" });
+    expect(kiel.values).toMatchObject({ to: "11.04.2027" });
     expect(namesOf(kiel)).toEqual({ city: "Kiel" });
     expect(missing(card)).toEqual([]);
   });
 
   it("goes red when one language drops the date (mutant, run inline)", () => {
-    const dropped = (lang: Lang): string => (lang === "ro" ? card(lang).replace("19.12.2026", "") : card(lang));
-    expect(missing(dropped)).toEqual(["ro: 19.12.2026"]);
+    const dropped = (lang: Lang): string => (lang === "ro" ? card(lang).replace("11.04.2027", "") : card(lang));
+    expect(missing(dropped)).toEqual(["ro: 11.04.2027"]);
   });
 
   it("says, in every language, that it is a summary and the tool shows the message in full — and the note agrees", () => {
@@ -580,10 +580,10 @@ describe("the Kiel card: a summary that keeps every element of the message (#473
   });
 
   it("is withdrawn once the closure has ended: shown up to its stated last day, gone from that instant on", () => {
-    // The constant is the example's own last day (the register gives a date, no hour: the card holds to 23:59 that day,
-    // CET), so moving one without the other fails here first.
+    // The constant is the example's own last day (the answer gives a date, no hour: the card holds to the start of that
+    // day, CEST), so moving one without the other fails here first.
     const [d, m, y] = kiel.values["to"]!.split(".");
-    expect(KIEL_CARD_EXPIRES.getTime()).toBe(new Date(`${y}-${m}-${d}T00:00:00+01:00`).getTime());
+    expect(KIEL_CARD_EXPIRES.getTime()).toBe(new Date(`${y}-${m}-${d}T00:00:00+02:00`).getTime());
     expect(CARD_EXPIRES.kiel).toBe(KIEL_CARD_EXPIRES);
     expect(shownAt(KIEL_CARD_EXPIRES, -1)).toContain("kiel");
     expect(shownAt(KIEL_CARD_EXPIRES, 0)).not.toContain("kiel");
@@ -595,7 +595,7 @@ describe("the Berlin card: a city-street message found by place, confirmed on pr
 
   it("names the question production was asked, with the answer's own Stand", () => {
     expect(card.tool).toBe("check_road_status");
-    expect(card.values["asOf"]).toBe("14.12.2026, 11:31");
+    expect(card.values["asOf"]).toBe("28.12.2026, 02:18");
     // 2.6.63: the answer no longer names the street or its section ("Ort nicht angegeben"), so the card says only that a carriageway is fully closed.
     expect(card.names).toEqual({ city: "Schiffbauerdamm, Berlin" });
     expect(t("de", card.question, { ...card.values, ...namesOf(card) })).toBe("Schiffbauerdamm, Berlin: Ist gerade eine Straße voll gesperrt?");
@@ -613,19 +613,19 @@ describe("the Berlin card: a city-street message found by place, confirmed on pr
   });
 });
 
-describe("the closure card: an A7 closure near Hamburg, re-asked of production on 2026-12-14 (#746)", () => {
+describe("the closure card: an A7 closure near Hamburg, re-asked of production on 2026-12-28 (#746)", () => {
   const card = LIVE_EXAMPLES.find((e) => e.key === "closure")!;
 
   it("names the question production was asked, with the answer's own Stand", () => {
     expect(card.tool).toBe("check_road_status");
-    expect(card.credits).toEqual(["autobahn", "bast_lcl", "bkg_gvisys", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"]);
-    // re-asked 2026-12-14: the answer lists the Altonatunnel works between HH-Volkspark and HH-Othmarschen, no ramp, no Bahrenfeld and no end
-    expect(card.values).toEqual({ asOf: "14.12.2026, 11:39" });
+    expect(card.credits).toEqual(["autobahn", "bast_lcl", "bkg_gvisys", "mobilithek_ald_14d", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"]);
+    // re-asked 2026-12-28: the answer lists the Altonatunnel works between HH-Volkspark and HH-Othmarschen, no ramp, no Bahrenfeld, and the phase's end
+    expect(card.values).toEqual({ until: "18.10.2027", end: "00:00", asOf: "28.12.2026, 02:19" });
     expect(card.names).toEqual({ a: "HH-Volkspark", b: "HH-Othmarschen" });
     const vars = { ...card.values, ...namesOf(card) };
     expect(t("de", card.question, vars)).toBe("Ist auf der A7 bei Hamburg gerade etwas gesperrt?");
     expect(t("de", "connectPage.live.closure.a", vars)).toBe(
-      "Ja: die Autobahn GmbH meldet eine Sperrung auf dem Abschnitt zwischen den Anschlussstellen HH-Volkspark und HH-Othmarschen, wo die A7 ausgebaut wird; ein Ende nennt die Meldung nicht.",
+      "Ja: die Autobahn GmbH meldet eine Sperrung auf dem Abschnitt zwischen den Anschlussstellen HH-Volkspark und HH-Othmarschen, wo die A7 ausgebaut wird. Diese Bauphase endet am 18.10.2027 um 00:00 Uhr.",
     );
   });
 
@@ -633,7 +633,7 @@ describe("the closure card: an A7 closure near Hamburg, re-asked of production o
     const vars = { ...card.values, ...namesOf(card) };
     for (const lang of LIVE_LANGS) {
       const a = t(lang, "connectPage.live.closure.a", vars);
-      for (const el of ["HH-Volkspark", "HH-Othmarschen", "Autobahn GmbH"]) expect(a, `${lang}: ${el}`).toContain(el);
+      for (const el of ["HH-Volkspark", "HH-Othmarschen", "Autobahn GmbH", "18.10.2027", "00:00"]) expect(a, `${lang}: ${el}`).toContain(el);
       // the A1 card this replaced said "full closure" and "structural work"; the A7 answer says neither
       expect(t(lang, card.question, vars), lang).toContain("A7");
     }
@@ -644,11 +644,13 @@ describe("the closure card: an A7 closure near Hamburg, re-asked of production o
     expect(t("en", "connectPage.live.closure.a", vars)).not.toMatch(/full closure|structural/);
   });
 
-  it("states no end, so it carries no expiry and claims none in any language (the answer names none since 2026-12-14)", () => {
-    expect(CARD_EXPIRES.closure).toBeUndefined();
-    expect(card.values["until"]).toBeUndefined();
-    expect(shownAt(new Date("2027-10-31T05:00:00+01:00"), 0)).toContain("closure");
-    for (const lang of LIVE_LANGS) expect(t(lang, "connectPage.live.closure.a", { ...card.values, ...namesOf(card) }), lang).not.toMatch(/\d\d\.\d\d\.\d{4}/);
+  it("is withdrawn once this construction phase has ended: shown up to its stated end, gone from that instant on", () => {
+    const [d, m, y] = card.values["until"]!.split(".");
+    // "18.10.27 um 00:00 Uhr", summer time (CEST)
+    expect(CLOSURE_CARD_EXPIRES.getTime()).toBe(new Date(`${y}-${m}-${d}T${card.values["end"]}:00+02:00`).getTime());
+    expect(CARD_EXPIRES.closure).toBe(CLOSURE_CARD_EXPIRES);
+    expect(shownAt(CLOSURE_CARD_EXPIRES, -1)).toContain("closure");
+    expect(shownAt(CLOSURE_CARD_EXPIRES, 0)).not.toContain("closure");
   });
 });
 
@@ -715,11 +717,11 @@ describe("the v1.8.16 cards: the Stadtbahn lifts (#487) and the shared bikes (#4
     expect(e.tool).toBe("check_station_facilities");
     expect([...e.credits].sort()).toEqual(["db_fasta", "delfi_static"]);
     expect(namesOf(e)).toEqual({ station: "Frankfurt (Main) Hbf" });
-    // 11 of 42 out, among them 2 in Wartung and 4 im Umbau, as production counted them (re-asked 2026-12-14)
-    expect(e.values).toEqual({ out: "11", total: "42", maint: "2", rebuild: "4", asOf: "14.12.2026, 11:49" });
-    expect(Number(e.values["maint"]) + Number(e.values["rebuild"])).toBeLessThanOrEqual(Number(e.values["out"]));
+    // 6 of 42 out, among them 4 im Umbau, as production counted them (re-asked 2026-12-28)
+    expect(e.values).toEqual({ out: "6", total: "42", rebuild: "4", asOf: "28.12.2026, 02:19" });
+    expect(Number(e.values["rebuild"])).toBeLessThanOrEqual(Number(e.values["out"]));
     expect(answer(e, "de")).toBe(
-      "11 von 42 gemeldeten Anlagen sind außer Betrieb, darunter 2 in Wartung und 4 im Umbau. Gezählt sind die Anlagen, die die Bahn für den Bahnhof meldet; Anlagen städtischer Verkehrsbetriebe fehlen.",
+      "6 von 42 gemeldeten Anlagen sind außer Betrieb, darunter 4 im Umbau. Gezählt sind die Anlagen, die die Bahn für den Bahnhof meldet; Anlagen städtischer Verkehrsbetriebe fehlen.",
     );
     expect(marks(e)).toEqual([]);
   });
@@ -729,11 +731,11 @@ describe("the v1.8.16 cards: the Stadtbahn lifts (#487) and the shared bikes (#4
     expect(e.tool).toBe("find_sharing");
     expect([...e.credits].sort()).toEqual(["db_stada", "gbfs_donkey"]);
     expect(namesOf(e)).toEqual({ station: "Kiel Hbf", dock: "Hauptbahnhof", operator: "Donkey Republic" });
-    expect(e.values).toEqual({ free: "12", docks: "8", radius: "1", asOf: "14.12.2026, 11:50" });
+    expect(e.values).toEqual({ free: "22", docks: "8", radius: "1", asOf: "28.12.2026, 02:19" });
     expect(marks(e)).toEqual([]);
     for (const lang of LIVE_LANGS) for (const s of texts(e, lang)) expect(s, lang).not.toMatch(/K(ö|oe)ln|Cologne|Кельн|Кёльн|Кьолн/u);
     expect(answer(e, "de")).toBe(
-      "Station Hauptbahnhof von Donkey Republic: 12 Räder frei – und 8 Stationen im Umkreis von 1 km, jede mit ihrem Bestand.",
+      "Station Hauptbahnhof von Donkey Republic: 22 Räder frei – und 8 Stationen im Umkreis von 1 km, jede mit ihrem Bestand.",
     );
   });
 });
@@ -790,8 +792,7 @@ describe("the fuel reasons say why one asks, never a statistic (data-steward Ver
 describe("#473: an ended card is withdrawn by the clock, never left saying the past is now", () => {
   it("before any stated end every card is shown; past the last one only the cards without an end", () => {
     const ends = Object.values(CARD_EXPIRES).map((d) => d.getTime());
-    // kiel and citywork; the closure card states no end since its 2026-12-14 answer
-    expect(Object.keys(CARD_EXPIRES).sort()).toEqual(["citywork", "kiel"]);
+    expect(Object.keys(CARD_EXPIRES).sort()).toEqual(["citywork", "closure", "kiel"]);
     expect(connectExamples(new Date(Math.min(...ends) - 1)).map((e) => e.key)).toEqual(CONNECT_EXAMPLES.map((e) => e.key));
     const after = connectExamples(new Date(Math.max(...ends)));
     expect(after.map((e) => e.key)).toEqual(CONNECT_EXAMPLES.filter((e) => CARD_EXPIRES[e.key] === undefined).map((e) => e.key));
@@ -821,15 +822,15 @@ describe("2.6.19 (#746): a card claims nothing its answer does not say", () => {
     expect(deck("en")["day.moments.commute.a2"]).not.toMatch(/\bthen\b/);
   });
 
-  it("the Köln car park card is the Altstadt-Nord/Hbf's current report: 200 of 550 and 19 more car parks, credited as answered", () => {
+  it("the Köln car park card is An Farina's current report: 142 of 160 and 12 more car parks with a count, credited as answered", () => {
     const e = card("carpark");
-    expect(e.name).toBe("Altstadt-Nord/Hbf");
+    expect(e.name).toBe("An Farina");
     expect([...e.credits]).toEqual(["osm", "mobilithek_park_koeln_dyn", "mobilithek_park_koeln_static", "mobilithek_park_nrw_parken", "db_stada"]);
-    // 2.6.63: the answer carries a current Stand (12:04) for the row, so the card says "frei", as the Münster card does
-    expect(e.values).toEqual({ free: "200", total: "550", more: "19", asOf: "14.12.2026, 11:43" });
+    // 2.6.63: the answer carries a current Stand (02:15) for the row, so the card says "frei", as the Münster card does
+    expect(e.values).toEqual({ free: "142", total: "160", more: "12", asOf: "28.12.2026, 02:17" });
     const vars = { ...e.values, ...namesOf(e) };
-    expect(t("de", "connectPage.live.carpark.a", vars)).toBe("200 von 550 Plätzen frei – dazu 19 weitere Parkhäuser in der Nähe, jedes mit seiner Belegung.");
-    expect(t("en", "connectPage.live.carpark.a", vars)).toBe("200 of 550 spaces free, plus 19 more car parks nearby, each with its own count.");
+    expect(t("de", "connectPage.live.carpark.a", vars)).toBe("142 von 160 Plätzen frei – dazu 12 weitere Parkhäuser in der Nähe, jedes mit seiner Belegung.");
+    expect(t("en", "connectPage.live.carpark.a", vars)).toBe("142 of 160 spaces free, plus 12 more car parks nearby, each with its own count.");
   });
 
   it("the Essen P+R moment quotes the VRR block and says what its rows say: no occupancy data published", () => {

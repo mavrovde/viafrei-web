@@ -213,8 +213,8 @@
         "limit": "We show punctuality per region, not per line.",
         "q2": "When is the next train from Hanover Central Station, and is it late?",
         "q3": "Are any trains on the Cologne Central Station departure board cancelled in the next hour?",
-        "a2": "First by the timetable is {l1} to {d1} (due {t1}, platform {p1}), running +{delay} min, leaving around {exp}. {l2} to {d2} at {t2} is late too, +{delay2} min.",
-        "a3": "None is cancelled: {n} departures up to {last}; the biggest delay is {l1} to {d1}, +{delay} min."
+        "a2": "First by the timetable is the {l1} to {d1} at {t1} from platform {p1}, next the {l2} to {d2} at {t2} from platform {p2} — both on time.",
+        "a3": "One is cancelled, the {l0} to {d0} at {t0}: {n} departures up to {last}; the biggest delay is {l1} to {d1}, +{delay} min."
       },
       "bus": {
         "title": "By bus and tram",
@@ -223,9 +223,9 @@
         "q2": "When is the next S-Bahn from Frankfurt Hauptwache?",
         "a1": "{s1}, {km}.{kmd} km away; next come {s2} and {s3}.",
         "limit": "We will show the timetable of every bus and tram stop once it is loaded — until then, stations and the situation in your region.",
-        "a2": "Next are the {l1} to {d1} at {t1} from platform {p1}, +{delay1} min, and the {l2} to {d2} at {t2}, +{delay2} min; no bigger delays are reported.",
+        "a2": "Next are the {l1} to {d1} at {t1} from platform {p1} and the {l2} to {d2} at {t2} from platform {p2} — both on time.",
         "q3": "Are trains leaving Leipzig main station late right now?",
-        "a3": "Yes, {late} of {total}, among them: the {l1} to {d1}, +{dl1} min, from platform {p1}, and the {l2} to {d2}, +{dl2} min; the other {n} upcoming departures are on time."
+        "a3": "No: the next {n} departures up to {last} are reported on time, first the {l1} to {d1} at {t1} from platform {p1}."
       },
       "station": {
         "title": "At the station",
@@ -235,14 +235,14 @@
         "limit": "Lifts and escalators at Deutsche Bahn stations; other operators not yet.",
         "q2": "Are all lifts at Erlangen station in service?",
         "a2": "Yes: the one lift reported at {station}, to platform {platforms}, is in service.",
-        "q3": "Which platform does the next ICE from Nuremberg Central Station leave from?",
-        "a3": "The {train} to {dest} at {t} from platform {p}, +{delay} min."
+        "q3": "Which platform does the next ICE from Hanover Central Station leave from?",
+        "a3": "The {train} to {dest} at {t} from platform {p}, on time."
       },
       "driving": {
         "title": "On the road",
         "scene": "Before you set off: jams, closures, roadworks — and where fuel is cheap right now.",
         "q1": "Is the A8 towards Munich clear right now?",
-        "a1": "No: between {a} and {b} towards Munich traffic is jammed, about +{delay} min.",
+        "a1": "Yes: no jam is reported on the whole A8 right now, so none towards Munich either.",
         "a1more": "Across the whole A8, {closures} closures and {works} roadworks entries are listed as well.",
         "limit": "No route planning: we say what is happening on the motorway, not which way you should drive.",
         "q2": "Which roadworks are on the A7 right now?",
@@ -254,13 +254,13 @@
         "title": "Stuck in traffic",
         "scene": "Jams on the motorway and around the cities: where traffic stands, how much time it costs — and whether there is a closure tonight.",
         "q1": "How much time is the jam on the A3 between Frankfurt and Würzburg costing right now?",
-        "a1": "No jam between Frankfurt and Würzburg; {jams} on the whole A3, e.g. between {a} and {b} towards {dir}, +{delay} min.",
+        "a1": "None: no jam is reported on the whole A3 right now, so none between Frankfurt and Würzburg either.",
         "a1more": "Listed on the A3: {closures} closures and {works} roadworks entries.",
         "limit": "In cities we see the urban motorways, and in Berlin, Cologne and Hanover also the city's own traffic messages — not yet the situation on every street. Hamburg's messages and Cologne's traffic state have been requested from the providers.",
         "q2": "Is traffic backed up on the Cologne motorway ring right now — A1, A3 or A4?",
         "q3": "Is the A7 closed in Hamburg today?",
-        "a3": "No: for today the answer reports no closed section of the A7, only {n} restrictions.",
-        "a2": "Yes, on the {road}: between {a} and {b} towards {dir} traffic is slow, about +{delay} min; {n} jams are reported on the motorways asked about."
+        "a3": "A closure is reported between the {a} and {b} junctions (widening to eight lanes, new {tunnel}); along the whole A7 there are {n} closures.",
+        "a2": "No: no jam is reported on the A1, A3 or A4 right now, so none on the Cologne ring either."
       },
       "parking": {
         "title": "Parking",
@@ -304,7 +304,7 @@
         "a1": "Watch set: the {road}, until {until}. ViaFrei reports in this chat as soon as a closure there is lifted; {used} of 10 watches in use.",
         "q2": "Let me know when a quarter or more of the bus and train trips in Cologne are running late.",
         "a2": "Watch set: region {ags} ({city}), reporting from {pct} % of trips late, until {until} — in this chat only.",
-        "q3": "Warn me when a severe weather warning from the German Weather Service comes into force for Cologne.",
+        "q3": "Warn me when a severe weather warning from the German Weather Service comes into force for Berlin.",
         "a3": "Watch set: weather for {cell} ({city}), until {until} — ViaFrei reports here as soon as the situation changes."
       }
     },
@@ -363,7 +363,7 @@
       "stadtbahn": {
         "title": "Escalators at a main station",
         "q": "Which escalators at {station} station are out of service right now?",
-        "a": "{out} of {total} reported facilities are out of service, among them {maint} under maintenance and {rebuild} being rebuilt. Counted are the facilities Deutsche Bahn reports for this station; facilities of city transport operators are not included.",
+        "a": "{out} of {total} reported facilities are out of service, among them {rebuild} being rebuilt. Counted are the facilities Deutsche Bahn reports for this station; facilities of city transport operators are not included.",
         "note": "From Deutsche Bahn's data on lifts and escalators — each facility with its status and, where the Bahn gives one, the reason."
       },
       "bikes": {
@@ -387,19 +387,19 @@
       "enbw": {
         "title": "Fast charger with live occupancy",
         "q": "Is a charging point free at the {brand} station at {address} right now?",
-        "a": "{site}: up to {kw} kW, €{euro}.{cent}/kWh; the operator reports no status right now — so “unknown”, not “free”.",
+        "a": "{site}: up to {kw} kW, from €{euro}.{cent}/kWh before VAT; the last status dates from {t} — too old to say “free”.",
         "note": "The operator publishes its sites and occupancy itself; the “as of” time is its latest report."
       },
       "ecomove": {
         "title": "Live occupancy through an aggregator",
         "q": "Is a charging point free at the fast charger at {address} right now?",
-        "a": "{site}: up to {kw} kW, €{euro}.{cent}/kWh; the last status dates from {t} — too old to say “free”.",
+        "a": "{site}: up to {kw} kW, €{euro}.{cent}/kWh before VAT; the last status dates from {t} — too old to say “free”.",
         "note": "Here the occupancy comes from a service that gathers many operators' reports. A point without a report never counts as free."
       },
       "ocpdb": {
         "title": "Live free or busy, right in Cologne",
         "q": "Is a charging point free at the charger at {address} right now?",
-        "a": "CCS and Type 2 up to {kw} kW, €{euro}.{cent}/kWh before VAT; {free} of {total} charge points free.",
+        "a": "CCS and Type 2 up to {kw} kW, from €{euro}.{cent}/kWh (tax not stated); {free} of {total} charge points free.",
         "note": "Occupancy comes live through Baden-Württemberg's data portal, which also lists chargers far beyond that state."
       },
       "lsr": {
@@ -446,7 +446,7 @@
       },
       "saxony": {
         "title": "Roadworks on a state road",
-        "q": "Are there roadworks on the S95 in Saxony this week?",
+        "q": "Are there roadworks on the S172 in Saxony this week?",
         "a": "One roadworks site near {site}, from {from} to {to}.",
         "note": "Saxony's road authority republishes its long-term roadworks every three hours. ViaFrei answers them for federal and state roads, by section and period – no live delay."
       },
@@ -495,13 +495,13 @@
       "closure": {
         "title": "A closure ahead",
         "q": "Is anything closed on the A7 near Hamburg right now?",
-        "a": "Yes: Autobahn GmbH reports a closure on the section between the {a} and {b} junctions, where the A7 is being widened; the report names no end.",
+        "a": "Yes: Autobahn GmbH reports a closure on the section between the {a} and {b} junctions, where the A7 is being widened. This construction phase ends on {until} at {end}.",
         "note": "Closures and roadworks on the motorways come from Autobahn GmbH, with the period of each construction phase."
       },
       "weather": {
         "title": "A weather check before the mountains",
         "q": "Is there a weather warning for {name} today?",
-        "a": "Yes: two official DWD warnings of level 2 are in force for {name} — snowfall and persistent rain.",
+        "a": "Yes: official DWD warnings are in force for {name} — storm gusts (level 2 of 4) and icy surfaces (level 1).",
         "note": "Warnings are read every 5 minutes and apply per area; a new one can be issued at short notice."
       },
       "fuelcity": {
@@ -523,7 +523,7 @@
       "train": {
         "title": "Regional rail, on time or not",
         "q": "Is the next regional train from {station} to {dest} on time?",
-        "a": "No: {line} at {planned} from platform {platform} is cancelled; {n} of {all} regional trains up to {last} are on time.",
+        "a": "Yes: {line} at {planned} from platform {platform}, on time — like {n} of {all} regional trains up to {last}.",
         "note": "When the Deutsche Bahn timetable interface gives no live times, ViaFrei adds regional and S-Bahn trains from DELFI SIRI ET – in a block of their own, never mixed into the railway's lines."
       },
       "fuelroad": {
