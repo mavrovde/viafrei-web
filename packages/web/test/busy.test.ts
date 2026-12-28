@@ -183,16 +183,77 @@ describe("the site's own queue", () => {
     const l = createApiLimiter(4);
     reads(l, 4, 20);
     await vi.advanceTimersByTimeAsync(20);
-    reads(l, 6, 60_000);
+    reads(l, 6, 60_000, "first");
     await vi.advanceTimersByTimeAsync(3000);
     expect(l.load()).toEqual({ waitMs: 1500, readMs: 3000 });
   });
 
+  it("a card the API does not give in time makes no page look long: what waits with the cards is reckoned without it", async () => {
+    const l = createApiLimiter(4);
+    reads(l, 4, 20);
+    await vi.advanceTimersByTimeAsync(20);
+    // in flight, and once they have ended late
+    reads(l, 4, 3000);
+    await vi.advanceTimersByTimeAsync(2000);
+    reads(l, 2, 3000);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(l.load()).toEqual({ waitMs: 10, readMs: 20 });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(l.load()).toEqual({ waitMs: 0, readMs: 20 });
+  });
+
+  it("a card that took half a page's time still counts, one a moment longer is late", async () => {
+    for (const [ms, readMs] of [[1000, 1000], [1001, 0]] as const) {
+      const l = createApiLimiter(4);
+      reads(l, 1, ms);
+      await vi.advanceTimersByTimeAsync(ms);
+      expect(l.load().readMs, `${String(ms)} ms`).toBe(readMs);
+    }
+  });
+
+  it("the pages' own reads wait for the permits the late cards hold, at the time those hold them", async () => {
+    const l = createApiLimiter(4);
+    reads(l, 4, 20);
+    await vi.advanceTimersByTimeAsync(20);
+    reads(l, 4, 60_000);
+    // the four that ended are forgotten by then
+    await vi.advanceTimersByTimeAsync(12_000);
+    reads(l, 2, 20, "first");
+    reads(l, 40, 20);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(l.load()).toEqual({ waitMs: 6000, readMs: 0 });
+  });
+
+  it("late cards that have ended still tell how long the pages' own reads wait", async () => {
+    const l = createApiLimiter(4);
+    reads(l, 4, 3000);
+    await vi.advanceTimersByTimeAsync(3000);
+    reads(l, 4, 100);
+    reads(l, 2, 20, "first");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(l.load()).toEqual({ waitMs: 1500, readMs: 0 });
+  });
+
+  it("a background list is no page's read, neither a short one that ended nor a long one in flight", async () => {
+    const l = createApiLimiter(4);
+    reads(l, 1, 500, "background");
+    await vi.advanceTimersByTimeAsync(500);
+    expect(l.load()).toEqual({ waitMs: 0, readMs: 0 });
+    reads(l, 1, 60_000, "background");
+    await vi.advanceTimersByTimeAsync(4000);
+    reads(l, 3, 60_000);
+    await vi.advanceTimersByTimeAsync(100);
+    reads(l, 2, 20, "first");
+    await vi.advanceTimersByTimeAsync(0);
+    // two at the three cards' 100 ms over four permits
+    expect(l.load()).toEqual({ waitMs: 50, readMs: 0 });
+  });
+
   it("only the reads that ended lately tell the time", async () => {
     const l = createApiLimiter(1);
-    reads(l, 1, 5000);
+    reads(l, 1, 5000, "first");
     await vi.advanceTimersByTimeAsync(5000);
-    reads(l, 1, 10);
+    reads(l, 1, 10, "first");
     await vi.advanceTimersByTimeAsync(10);
     expect(l.load().readMs).toBe(2505);
     await vi.advanceTimersByTimeAsync(9989);
@@ -208,10 +269,10 @@ describe("the site's own queue", () => {
       const { waitMs, readMs } = l.load();
       return ask({ loopMs: 0, queueMs: waitMs, apiMs: 0, readMs }) !== null;
     };
-    reads(l, 4, 3000);
+    reads(l, 4, 3000, "first");
     await vi.advanceTimersByTimeAsync(2000);
     expect(busy(), "all permits taken, none waited for").toBe(false);
-    reads(l, 4, 3000);
+    reads(l, 4, 3000, "first");
     expect(busy(), "four wait behind them").toBe(true);
     const closed: boolean[] = [];
     for (let s = 0; s < 20; s++) {

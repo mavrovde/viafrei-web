@@ -3,6 +3,8 @@
  * (`createBusy`) at their defaults, on a clock of the test's own: a gate that closed too long would leave the permits
  * idle, one that closed too late would start pages that nobody gets. Review of 2026-12-28: 5 s of calm made a fifth
  * fewer pages than no gate at all at 1.3 times the load. A page is made when its five reads have ended within its time.
+ * And how many it gives while the API holds some card bundles for good: a page is given once its own read has ended (its
+ * late cards say so in their place), so the gate may close only for pages whose own read would wait too long.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApiLimiter } from "../src/api/cache.js";
@@ -74,4 +76,82 @@ describe("the pages made while more are asked than there is room for", () => {
   it("where there is room nearly every page is made", async () => {
     for (const steps of [ALL_AT_ONCE, IN_TURN]) expect(await pagesMade(true, 0.8, 100, steps)).toBeGreaterThan(0.98 * (await pagesMade(false, 0.8, 100, steps)));
   }, 30_000);
+});
+
+/**
+ * The pages given and the pages whole of those asked, `load` times what there is room for, for `SECONDS` seconds: each
+ * its own read, then a card bundle of `bundle` permits and one more card. `hang`: the share of the bundles the API never
+ * answers; such a one holds its permits until its page's time is over.
+ */
+async function pagesGiven(gated: boolean, o: { readonly permits: number; readonly bundle: number; readonly load: number; readonly hang: number }): Promise<{ asked: number; given: number; whole: number }> {
+  const READ_MS = 60;
+  let page: object = {};
+  const limiter = createApiLimiter(o.permits, { ownerOf: () => page });
+  const ask = createBusy({ now: () => Date.now() });
+  const n = { asked: 0, given: 0, whole: 0 };
+  const start = async (hangs: boolean): Promise<void> => {
+    n.asked++;
+    const { waitMs, readMs } = limiter.load();
+    if (ask({ loopMs: 0, queueMs: waitMs, apiMs: 0, readMs }) !== null && gated) return;
+    const me = {};
+    const endsAt = Date.now() + SETTINGS.pageBudgetMs;
+    const read = async (lane: "first" | "card", permits: number, ms: number): Promise<boolean> => {
+      page = me;
+      const release = await limiter.acquire(lane, endsAt - Date.now(), permits);
+      if (release === null) return false;
+      const left = endsAt - Date.now();
+      await new Promise((done) => setTimeout(done, Math.min(ms, left)));
+      release();
+      return ms <= left;
+    };
+    if (!(await read("first", 1, READ_MS))) return;
+    n.given++;
+    if ((await Promise.all([read("card", o.bundle, hangs ? Number.POSITIVE_INFINITY : READ_MS), read("card", 1, READ_MS)])).every(Boolean)) n.whole++;
+  };
+  let seed = 7;
+  const random = (): number => (seed = (seed * 48_271) % 2_147_483_647) / 2_147_483_647;
+  const every = ((o.bundle + 2) * READ_MS) / (o.load * o.permits);
+  let t = 0;
+  for (let next = 0; next < SECONDS * 1000; next += -Math.log(1 - random()) * every) {
+    await vi.advanceTimersByTimeAsync(Math.round(next) - t);
+    t = Math.round(next);
+    void start(random() < o.hang);
+  }
+  await vi.advanceTimersByTimeAsync(SETTINGS.pageBudgetMs + READ_MS);
+  return n;
+}
+
+describe("the pages given while the API holds some card bundles for good", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  // production's permits and bundle: before the late cards were left out, each of these closed the site to pages it had room for
+  it.each<[string, number, number]>([
+    ["a third of the load there is room for, one bundle in ten", 0.3, 0.1],
+    ["a third of the load, three bundles in ten", 0.3, 0.3],
+    ["two thirds of the load, one bundle in fifty", 0.7, 0.02],
+  ])("%s: every page is given, and none less whole than without the gate", async (_, load, hang) => {
+    const o = { permits: 15, bundle: 2, load, hang };
+    const n = await pagesGiven(true, o);
+    expect(n.given).toBe(n.asked);
+    expect(n.whole).toBe((await pagesGiven(false, o)).whole);
+  }, 30_000);
+
+  it("more than there is room for, one bundle in ten hanging: the gate still closes, and far more pages are whole than without it", async () => {
+    const o = { permits: 15, bundle: 2, load: 1.5, hang: 0.1 };
+    const n = await pagesGiven(true, o);
+    expect(n.given).toBeLessThan(n.asked);
+    expect(n.whole).toBeGreaterThan(3 * (await pagesGiven(false, o)).whole);
+  }, 30_000);
+
+  it("one bundle that takes every permit there is: the next page is started", async () => {
+    // four permits and a bundle of four, as the shell of `e2e/place-late-cards-1166.e2e.ts` runs
+    const limiter = createApiLimiter(4);
+    void limiter.acquire("card", 60_000, 4);
+    await vi.advanceTimersByTimeAsync(1500);
+    void limiter.acquire("card", 60_000, 4);
+    await vi.advanceTimersByTimeAsync(0);
+    const { waitMs, readMs } = limiter.load();
+    expect(createBusy()({ loopMs: 0, queueMs: waitMs, apiMs: 0, readMs })).toBeNull();
+  });
 });

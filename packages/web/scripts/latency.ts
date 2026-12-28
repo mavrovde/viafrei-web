@@ -16,7 +16,8 @@
  *      the API stand-in, p95 ≤ 300 ms; the same with the site search's answer
  *      hanging (one kind late), p95 still ≤ `SUGGEST_LATE_MAX_MS` and every
  *      answer a 200; and a cold /de/search?q= over an API whose answers
- *      hang answers 200 within the two-second ceiling.
+ *      hang says within the two-second ceiling that nobody can tell now what
+ *      it finds: its own page, a 503 with Retry-After (`features/search/page.ts`).
  * Exit 1 names the case over its bound; exit 2 is "could not check" (no
  * answer at all, or fewer samples than asked).
  *
@@ -47,11 +48,11 @@ export function p95(xs: readonly number[]): number {
   return s[Math.min(s.length - 1, Math.ceil(s.length * 0.95) - 1)]!;
 }
 
-async function timed(url: string, init?: RequestInit): Promise<{ ms: number; status: number; body: string }> {
+async function timed(url: string, init?: RequestInit): Promise<{ ms: number; status: number; retryAfter: number; body: string }> {
   const t0 = performance.now();
   const r = await fetch(url, init);
   const body = await r.text();
-  return { ms: performance.now() - t0, status: r.status, body };
+  return { ms: performance.now() - t0, status: r.status, retryAfter: Number(r.headers.get("retry-after")), body };
 }
 
 /** What a browser puts on a page's own same-origin fetch: the route reads an unsigned key for nobody else (`lib/fragment-ask.ts`, #299). */
@@ -135,8 +136,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const q5 = p95(slowSuggest.ms);
     lines.push(`  suggest, site search hanging: ${N} POSTs, p95 ${q5.toFixed(0)} ms (bound ${SUGGEST_LATE_MAX_MS}), ${slowSuggest.bad} not a 200`);
     if (q5 > SUGGEST_LATE_MAX_MS || slowSuggest.bad > 0) fail(`with the site search hanging the suggest p95 was ${q5.toFixed(0)} ms / ${slowSuggest.bad} not a 200`);
-    lines.push(`  search page, API hanging: HTTP ${cold.status} in ${cold.ms.toFixed(0)} ms (bound ${SEARCH_COLD_MAX_MS})`);
-    if (cold.status !== 200 || cold.ms > SEARCH_COLD_MAX_MS) fail(`the cold search page over a hanging API took ${cold.ms.toFixed(0)} ms / HTTP ${cold.status}`);
+    lines.push(`  search page, API hanging: HTTP ${cold.status} (Retry-After ${cold.retryAfter}) in ${cold.ms.toFixed(0)} ms (bound ${SEARCH_COLD_MAX_MS})`);
+    if (cold.status !== 503 || !(cold.retryAfter > 0) || !cold.body.includes("ss-none") || cold.ms > SEARCH_COLD_MAX_MS) fail(`the cold search page over a hanging API took ${cold.ms.toFixed(0)} ms / HTTP ${cold.status}`);
   } catch (e) {
     code = 2;
     lines.push(`✗ latency: could not check — ${(e as Error).message}`);

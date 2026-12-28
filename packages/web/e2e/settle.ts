@@ -36,3 +36,14 @@ export async function gotoSettled(page: Page, url: string, opts: { readonly time
     page.off("requestfailed", down);
   }
 }
+
+/**
+ * For `page.waitForFunction`: the late scripts' file has run (`lib/late-scripts.ts`; it replaces the page's queue
+ * `self.vfQ` with its runner). It is asked for after the first paint, so `goto` may return before it: what those scripts
+ * plan (a card's next refresh) starts only then, and a test that turned the page's clock before it turned it for nothing.
+ * A function, not a string: the page's CSP refuses eval.
+ */
+export const lateScriptsRan = (): boolean => {
+  const q = (self as unknown as { vfQ?: unknown }).vfQ;
+  return typeof q === "object" && q !== null && !Array.isArray(q);
+};

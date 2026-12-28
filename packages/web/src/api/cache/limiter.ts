@@ -42,12 +42,19 @@ export type ApiLimiter = {
 /**
  * A limiter that also says how long a page's read asked now would wait for its permits (`waitMs`): the permits the reads
  * in the queue ask, at the time a read holds one, over the permits there are; and that time itself (`readMs`). The
- * background lists wait behind the pages, so neither their place in the queue nor their long reads count.
+ * background lists wait behind the pages, so neither their place in the queue nor their long reads count. A card the API
+ * does not give in time holds its permits, but it keeps no page from being made: the pages' own reads start before every
+ * card (their queue alone waits at the time all reads take, the late cards' too), and what waits with the cards is
+ * reckoned at the time the reads take that are not late. So a few hanging cards close no site (run of 2026-12-28: one
+ * card bundle that hung made the next page a 503).
  */
 type MeasuredLimiter = ApiLimiter & { readonly load: () => { readonly waitMs: number; readonly readMs: number } };
 
 type Grant = (release: (() => void) | null) => void;
 type Waiter = Queued & { readonly grant: Grant; timer: ReturnType<typeof setTimeout> | null };
+
+/** A card read that takes longer is late (half of a page's time): the page stands without it and says so in the card's place. */
+const CARD_LATE_MS = SETTINGS.pageBudgetMs / 2;
 
 const mean = (ms: readonly number[]): number => (ms.length === 0 ? 0 : ms.reduce((a, b) => a + b, 0) / ms.length);
 
@@ -60,7 +67,7 @@ function createPermits(max: number, backgroundMax: number, returned: () => void)
   // when each grant in flight started (its release removes it)
   const started = new Set<{ readonly at: number; readonly lane: ApiLane }>();
   // how long the page reads that ended of late held theirs
-  let ended: { readonly at: number; readonly ms: number }[] = [];
+  let ended: { readonly at: number; readonly ms: number; readonly lane: ApiLane }[] = [];
   const endedLately = (now: number): typeof ended => (ended = ended.filter((r) => now - r.at < SETTINGS.limiterReadWindowMs));
   const heldBy = (owner: object): number => held.get(owner) ?? 0;
   const count = (lane: ApiLane, permits: number, owner: object): void => {
@@ -85,7 +92,7 @@ function createPermits(max: number, backgroundMax: number, returned: () => void)
         done = true;
         started.delete(grant);
         const now = performance.now();
-        if (lane !== "background") endedLately(now).push({ at: now, ms: now - grant.at });
+        if (lane !== "background") endedLately(now).push({ at: now, ms: now - grant.at, lane });
         count(lane, -permits, owner);
         returned();
       };
@@ -93,12 +100,14 @@ function createPermits(max: number, backgroundMax: number, returned: () => void)
     /**
      * A page read's time: the mean of those that ended lately, or of those in flight when they already take longer (an API
      * that stopped answering ends none). Of late only: a site that starts no page measures no new one, and would judge by
-     * the slow ones of its worst minute.
+     * the slow ones of its worst minute. `every`: with the late cards; else without them, nor a card in flight, which
+     * nobody can tell from a late one yet.
      */
-    readMs: (): number => {
+    readMs: (every: boolean): number => {
       const now = performance.now();
-      const ages = [...started].filter((g) => g.lane !== "background").map((g) => now - g.at);
-      return Math.max(mean(endedLately(now).map((r) => r.ms)), mean(ages));
+      const done = endedLately(now).filter((r) => every || r.lane === "first" || r.ms <= CARD_LATE_MS);
+      const ages = [...started].filter((g) => g.lane === "first" || (every && g.lane === "card")).map((g) => now - g.at);
+      return Math.max(mean(done.map((r) => r.ms)), mean(ages));
     },
     oldestHeldMs: (): number => {
       let oldest = Number.POSITIVE_INFINITY;
@@ -190,9 +199,10 @@ export function createApiLimiter(max: number, o: { readonly ownerOf?: () => obje
     },
     oldestHeldMs: permits.oldestHeldMs,
     load: () => {
-      const readMs = permits.readMs();
-      const queued = [...queues.first, ...queues.card].reduce((n, w) => n + w.permits, 0);
-      return { waitMs: (queued * readMs) / max, readMs };
+      const permitsOf = (q: readonly Waiter[]): number => q.reduce((n, w) => n + w.permits, 0);
+      const readMs = permits.readMs(false);
+      const own = permitsOf(queues.first);
+      return { waitMs: Math.max(own * permits.readMs(true), (own + permitsOf(queues.card)) * readMs) / max, readMs };
     },
   };
 }
