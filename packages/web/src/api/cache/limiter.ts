@@ -57,7 +57,7 @@ type Grant = (release: Release | null) => void;
 type Waiter = Queued & { readonly grant: Grant; timer: ReturnType<typeof setTimeout> | null };
 
 /** A card read that takes longer is late (half of a page's time): the page stands without it and says so in the card's place. */
-const CARD_LATE_MS = SETTINGS.pageBudgetMs / 2;
+const cardLateMs = (): number => SETTINGS.pageBudgetMs / 2;
 
 const mean = (ms: readonly number[]): number => (ms.length === 0 ? 0 : ms.reduce((a, b) => a + b, 0) / ms.length);
 
@@ -109,7 +109,7 @@ function createPermits(max: number, backgroundMax: number, returned: () => void)
      */
     readMs: (every: boolean): number => {
       const now = performance.now();
-      const done = endedLately(now).filter((r) => every || r.lane === "first" || (r.answered && r.ms <= CARD_LATE_MS));
+      const done = endedLately(now).filter((r) => every || r.lane === "first" || (r.answered && r.ms <= cardLateMs()));
       const ages = [...started].filter((g) => g.lane === "first" || (every && g.lane === "card")).map((g) => now - g.at);
       return Math.max(mean(done.map((r) => r.ms)), mean(ages));
     },

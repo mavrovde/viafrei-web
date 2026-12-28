@@ -39,7 +39,7 @@ export type NoPage =
   | { readonly state: "unknown"; readonly near?: readonly NearLink[] }
   | Untold;
 /** `retryAfterS`: when to ask again, when it is known (a busy server's measured time). */
-type Untold = { readonly state: "untold"; readonly retryAfterS?: number };
+type Untold = { readonly state: "untold"; readonly retryAfterS?: number | undefined };
 type PageState = { readonly state: "current" } | NoPage;
 /**
  * The page's one address, and since when its source no longer lists its object: for the time viafrei-api waits before it
@@ -100,7 +100,7 @@ export function lastReportedOf(a: Told): Pick<Current, "lastReportedAt"> {
  * server's), which the person's page waits too.
  */
 export function untoldAnswer(lang: Lang, request: Request, retryAfterS?: number): Response {
-  const { status, headers } = codeOf(retryAfterS === undefined ? { state: "untold" } : { state: "untold", retryAfterS });
+  const { status, headers } = codeOf({ state: "untold", retryAfterS });
   if (notAPerson(request.headers)) return new Response(null, { status, headers });
   return new Response(degradedPage(lang, new URL(request.url), retryAfterS), { status, headers: { ...headers, "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" } });
 }

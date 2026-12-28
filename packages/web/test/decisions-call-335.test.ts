@@ -34,11 +34,11 @@ describe("one call", () => {
     expect([await ends(300, {}), await ends(300, { callMs: 500 }), await ends(0, { timeoutMs: 100.5 })]).toEqual([1000, 800, 101]);
   });
 
-  it("does not start with too little left, and gives its permit back", async () => {
+  it("does not start with too little left, and gives its permit back as one without an answer", async () => {
     const t = caller({ waits: 1000 - LIMITER_LATE_START_MS });
     const r = t.c.read(ASK);
     await settle(1000);
-    expect([await r, t.c.calls(), t.held()]).toEqual([{ kind: "fail", limiter: true }, 0, 0]);
+    expect([await r, t.c.calls(), t.held(), t.answers]).toEqual([{ kind: "fail", limiter: true }, 0, 0, [false]]);
     const intime = caller({ waits: 999 - LIMITER_LATE_START_MS });
     void intime.c.read(ASK);
     await settle(960);
@@ -52,7 +52,7 @@ describe("one call", () => {
     await settle(50);
     stop.abort();
     await settle(50);
-    expect([await r, t.c.calls(), t.held()]).toEqual([{ kind: "fail" }, 0, 0]);
+    expect([await r, t.c.calls(), t.held(), t.answers]).toEqual([{ kind: "fail" }, 0, 0, [false]]);
     const sent = caller();
     const later = new AbortController();
     const s = sent.c.read({ ...ASK, stop: later.signal });
