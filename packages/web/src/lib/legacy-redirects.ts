@@ -162,12 +162,14 @@ export async function legacyAnswer(url: URL, o: LookupOptions, index: ApiCache, 
 /**
  * stretch-lcl: the path the old location codes' stretch has now, read against the road's junctions from viafrei-api
  * (`/v1/motorways?road=`, each junction's id ending in its code; `choiceOf`, the stretch page's own rule); null when
- * the API gives no junctions. A road that truly has none (`hasNoExits`) has its page alone.
+ * the API gives no junctions. A road that truly has none (`hasNoExits`; the API leaves
+ * the empty list out of its row) has its page alone.
  */
 async function stretchPathOf(api: ApiCache, lang: Lang, road: string, params: URLSearchParams, timeoutMs: number): Promise<`/${string}` | null> {
   const list = await readBlock(api, lang, "/v1/motorways", { road }, { timeoutMs });
-  const js = list === null ? null : choiceJunctionsOf(list.data, road);
-  if (js === null || (js.length === 0 && !(await hasNoExits(api, road, timeoutMs)))) return null;
+  if (list === null) return null;
+  const js = choiceJunctionsOf(list.data, road) ?? [];
+  if (js.length === 0 && !(await hasNoExits(api, road, timeoutMs))) return null;
   const c = choiceOf(js, { from: params.get("from"), to: params.get("to"), dir: params.get("dir") });
   return `${motorwayPath(lang, road)}${c.path}` as `/${string}`;
 }

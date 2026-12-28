@@ -43,11 +43,14 @@ const under = (e: Ex | undefined, slug: string, page?: Record<string, unknown>) 
   return { status: 200, body: { ...e, data: { ...e.data, slug }, meta: { ...e.meta, ...(page === undefined ? {} : { page }) } } };
 };
 const recorded = (op: string) => snapshotOf<Ex>(op) ?? exampleOf<Ex>(op);
-/** SYNTHETIC: the recorded register of two roads, the A3 with two junctions and the A320, which has none; `exitsOf`: as an answer gone wrong gives them. */
-const register = (exitsOf = (own: unknown): unknown => own) => (url: URL): MockReply => {
+/**
+ * SYNTHETIC: the recorded register of three roads, the A3 with two junctions, the A320 and the A640, which have none: the
+ * API leaves an empty `exits` out of the row (`omitempty`). `exitsOf`: as an answer gone wrong gives them; `rows`: the rows left of a road's own answer.
+ */
+const register = (exitsOf = (own: unknown): unknown => own, rows = (road: string): boolean => road !== "") => (url: URL): MockReply => {
   const l = snapshotOf<{ data: Record<string, unknown>[] }>("listMotorways")!;
   const passau = [["115", "AS Passau-Nord", 48.6], ["116", "AS Passau-Mitte", 48.57]].map(([no, name, lat], order) => ({ id: `58:1:${String(no)}`, number: no, name, kind: "junction", state: "09", lat, lon: 13.4, km: order * 4, order }));
-  return { status: 200, body: { ...l, data: [["A3", passau], ["A320", []]].filter(([road]) => [null, road].includes(url.searchParams.get("road"))).map(([road, exits]) => ({ ...l.data[0], road, name: road, exits: exitsOf(exits) })) } };
+  return { status: 200, body: { ...l, data: ([["A3", passau], ["A320", undefined], ["A640", undefined]] as const).filter(([road]) => url.searchParams.get("road") === null || (url.searchParams.get("road") === road && rows(road))).map(([road, exits]) => ({ ...l.data[0], road, name: road, exits: exitsOf(exits) })) } };
 };
 /** The recorded reports of the A3; no other road has one. */
 const conditions = (url: URL): MockReply => {
@@ -280,20 +283,34 @@ describe("every kind of object page, in every state", () => {
     expect(await near("/en/autobahn/a3/exit-999-nirgendwo")).toEqual(["This exit does not exist", [["/en/autobahn/a3", "A3"]]]);
   }, 120_000);
 
-  it("a motorway without a junction: its page stands, and an exit or a stretch of it is unknown while the register holds other roads' junctions, untold while it holds none", async () => {
-    const road = "/de/autobahn/a320";
-    const parts = [`${road}/exit-1-nirgendwo`, `${road}/eins-to-zwei`, `${road}/towards-zwei`];
-    await api();
-    expect(await ask(road, "person")).toEqual({ status: 200, degraded: false });
-    for (const part of parts) {
-      const r = await fetched(part, "person");
-      expect([r.status, all(r.html, ".notfound__choices a").map((a) => a.attrs["href"])], part).toEqual([404, [road]]);
+  it.each<[string, Respond]>([
+    ["its row without exits, as the API writes an empty list", {}],
+    ["its row with an empty list", { listMotorways: register((own) => own ?? []) }],
+    ["no row of its own", { listMotorways: register((own) => own, (road) => road === "A3") }],
+  ])("a motorway without a junction (%s): its page stands, an exit or a stretch of it is unknown, an old direction link or the form leads to its page", async (_, more) => {
+    await api(more);
+    for (const road of ["/de/autobahn/a320", "/de/autobahn/a640"]) {
+      expect(await ask(road, "person"), road).toEqual({ status: 200, degraded: false });
+      for (const part of [`${road}/exit-1-nirgendwo`, `${road}/eins-to-zwei`, `${road}/towards-zwei`]) {
+        const r = await fetched(part, "person");
+        expect([r.status, all(r.html, ".notfound__choices a").map((a) => a.attrs["href"])], part).toEqual([404, [road]]);
+      }
+      // a pre-#892 direction link has the road's page alone to lead to, under either word
+      for (const old of [`${road}?dir=pos`, `${road}?dir=neg`, `${road.replace("autobahn", "motorway")}?dir=pos`]) {
+        const r = await fetched(old, "person");
+        expect([r.status, r.headers.location], old).toEqual([301, road]);
+      }
+      const form = await fetched(`${road}?from=&to=&dir=pos`, "person");
+      expect([form.status, form.headers.location], road).toEqual([303, road]);
     }
-    // a pre-#892 direction link has the road's page alone to lead to
-    expect((await fetched("/de/motorway/a320?dir=pos", "person")).headers.location).toBe(road);
-    for (const wrong of [[], undefined]) {
-      await api({ listMotorways: register(() => wrong) });
-      for (const part of [...parts, EXIT, "/de/motorway/a320?dir=pos"]) expect((await fetched(part, "person")).status, part).toBe(503);
+  }, 60_000);
+
+  it("a motorway whose junctions nobody can tell: a register without one, or a read that failed, denies no part of it and leads nowhere", async () => {
+    const parts = ["/de/autobahn/a320/exit-1-nirgendwo", "/de/autobahn/a320/eins-to-zwei", EXIT, "/de/motorway/a320?dir=pos", "/de/autobahn/a640?dir=neg"];
+    const failed = (): MockReply => problem(503, "upstream-unavailable");
+    for (const listMotorways of [register(() => []), register(() => undefined), failed]) {
+      await api({ listMotorways });
+      for (const part of parts) expect((await fetched(part, "person")).status, part).toBe(503);
     }
   }, 60_000);
 

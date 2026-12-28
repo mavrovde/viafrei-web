@@ -140,10 +140,13 @@ function ownReads({ cache, lang, road, o, own }: Asked): { readonly list: Promis
   const cond = o.choice === undefined ? conditions(null) : chosen.then((c) => (c === null ? null : conditions(c)));
   return { list, exit, chosen, cond };
 }
-/** The choice read against the junctions of `list`; null where it does not hold the road or the choice names none of it. */
+/**
+ * The choice read against the junctions of `list`, null when it was not read. A list that names none of the road is no
+ * reason to have no choice (the A320 and the A640 have none, and the API leaves the empty list out): a part of the road is
+ * then decided by the whole register (`noExits`), everything else is the road's own.
+ */
 function choiceIn(list: BlockRead | null, road: string, ask: ChoiceAsk): MotorwayChoice | null {
-  const js = list === null ? null : choiceJunctionsOf(list.data, road);
-  return js === null ? null : choiceOf(js, ask);
+  return list === null ? null : choiceOf(choiceJunctionsOf(list.data, road) ?? [], ask);
 }
 
 type CardReads = Omit<MotorwayReads, "cond" | "list" | "exitWays" | "lines" | "crossings" | "chargingBar"> & { readonly chargingCircle: BlockRead | null };
@@ -235,7 +238,7 @@ export async function fetchMotorwayPageStreamed(
   if (list !== null && !list.stale && junctionsOf(list, road) === null && !MOTORWAY_REGISTER.includes(road) && arr(isObj(cond?.data) ? cond.data["situations"] : null).length === 0) return giveUp({ kind: "not-found" });
   // a part of a road without a single junction: there is none, once the whole register says that the road has none
   const part = o.segment ?? o.choice?.stretch ?? o.choice?.towards ?? null;
-  if (part !== null && list?.stale === false && junctionsOf(list, road)?.length === 0 && (await o.noExits?.()) === true) return giveUp({ kind: "not-found", part: true });
+  if (part !== null && list?.stale === false && (junctionsOf(list, road) ?? []).length === 0 && (await o.noExits?.()) === true) return giveUp({ kind: "not-found", part: true });
   // segments that name nothing of this road are no page, never the whole road in their place; an old copy of the register,
   // or one with no junction of the road, says nothing of them
   if (chosen?.nothing === true) return giveUp(list?.stale === true || (junctionsOf(list, road) ?? []).length === 0 ? { kind: "unavailable" } : { kind: "not-found", part: true });
