@@ -75,7 +75,7 @@ describe("what a road page shows whatever is reported (viafrei-web#358)", () => 
     expect(stations).toContain("Tankstelle Musterstraße");
     expect(stations).not.toMatch(/\d[.,]\d{2,3}\s*(?:€|EUR)/u);
     expect((await get(BASE, "/fragment/road-fuel?road=b51&lang=de", { ...person, "x-vf-agent-class": "search" })).body).toBe('<div class="road-fuel"></div>');
-    expect(ids((await get(BASE, roadPath("de", "nw/l249"))).body)).toEqual(["road-places", "road-messages"]);
+    expect(ids((await get(BASE, roadPath("de", "nw/l249"))).body)).toEqual(["road-map", "road-places", "road-messages"]);
   });
 });
 
