@@ -30,6 +30,8 @@ declare namespace App {
     perVisitor?: boolean;
     /** Set by a page whose slug the API itself said names nothing (its 404 `not-found` or 410 `gone`): the page's own address, built from that slug; the copies held of it for a crawler are dropped (`lib/page-held.ts`). */
     gonePath?: `/${string}` | undefined;
+    /** Set by a page whose content may be shown for a time only: how long, in ms, the copy held of it for a crawler may be replayed (`lib/page-held.ts`). */
+    copyMaxAgeMs?: number | undefined;
     /** The header's own location island (`Header.astro`), written right after the page's H1 by the first `PageHead` or `Hero` that takes it, else at the end of `<main>` (`lib/header-island.ts`). */
     headerIsland?: string | null;
     /** The whole sheet's address until a page head links it (`lib/header-island.ts`). */

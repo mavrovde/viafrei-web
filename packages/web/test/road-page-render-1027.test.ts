@@ -129,14 +129,14 @@ afterAll(async () => {
  * A hang here means a read queued for a permit or slept on a timer (a retry pause, a limiter wait): under held timers
  * it never ends, so the page's code waited where it must not, not that the machine was slow.
  */
-const render = async (file: string, params: Record<string, string>, url: string, lang: Lang): Promise<string> => {
+const render = async (file: string, params: Record<string, string>, url: string, lang: Lang, locals: Record<string, unknown> = {}): Promise<string> => {
   const mod = (await vite!.ssrLoadModule(file)) as { default: Parameters<AstroContainer["renderToString"]>[0] };
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date", "performance"] });
   try {
     return await container.renderToString(mod.default, {
       params,
       request: new Request(url, { headers: { "accept-language": lang, "user-agent": "Mozilla/5.0" } }),
-      locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" },
+      locals: Object.assign(locals, { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" }) as never,
     });
   } finally {
     vi.useRealTimers();
@@ -146,6 +146,16 @@ const amp = (s: string): string => s.replaceAll("&amp;", "&");
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 describe("#1027: a road page, rendered, in every language", () => {
+  it("a page with the road's facts says how long its held copy may be shown: a day at most; one without them says nothing", async () => {
+    const maxAge = async (id: string): Promise<unknown> => {
+      const locals: Record<string, unknown> = {};
+      await render(FILE, { lang: "de", rest: id }, `${SITE_ORIGIN}/de/road/${id}`, "de", locals);
+      return locals["copyMaxAgeMs"];
+    };
+    expect(await maxAge("b51")).toBeGreaterThan(0);
+    expect(await maxAge("b51")).toBeLessThanOrEqual(86_400_000);
+    expect(await maxAge("b52")).toBeUndefined();
+  });
   for (const lang of LIVE_LANGS) {
     it(`${lang}: the B 51 and the L 249 in NRW`, async () => {
       for (const [id, label] of [["b51", "B 51"], ["nw/l249", "L 249"]] as const) {

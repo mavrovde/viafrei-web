@@ -58,5 +58,5 @@ export type RoadPageAnswer =
   /** `gonePath`: this page's address, when the API itself said its road is none (`locals.gonePath`). */
   | { readonly kind: "missing"; readonly gonePath?: `/${string}` }
   | { readonly kind: "redirect"; readonly to: `/${string}` }
-  | { readonly kind: "page"; readonly id: string; readonly path: `/${string}`; readonly head: RoadHead };
+  | { readonly kind: "page"; readonly id: string; readonly path: `/${string}`; readonly head: RoadHead; /** How long a copy of the page may be shown (`locals.copyMaxAgeMs`); absent without an end. */ readonly copyMaxAgeMs?: number };
 

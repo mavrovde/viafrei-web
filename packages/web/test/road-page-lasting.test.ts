@@ -6,6 +6,7 @@
 import { all, text } from "@viafrei/design/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
+import { SITE_CACHE_RULES } from "../src/api/cache/site-rules.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { resolveRoadPageFromApi, ROAD_FACTS_READ_MS, roadIsIndexable } from "../src/blocks/road-page.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
@@ -122,6 +123,50 @@ describe("what a road page waits for beside its reports", () => {
     crawler.give();
     person.give();
     await vi.waitFor(() => expect(crawler.answered()).toContain('id="road-course"'), { timeout: 1000 });
+  });
+});
+
+describe("when the facts are from", () => {
+  const HOUR = 3_600_000;
+  const T0 = Date.parse("2026-12-01T10:00:00Z");
+  /** The page `ageMs` after its facts were read; the answer says it was written at `T0`, its sources' data are older. */
+  const aged = async (ageMs: number, generatedAt = new Date(T0).toISOString()) => {
+    let t = T0;
+    const ex = exampleOf<Ex>("getRoadFacts");
+    const m = createApiMock({ respond: { getRoadFacts: () => (t === T0 ? { status: 200, body: { ...ex, meta: { ...ex.meta, generatedAt } } } : problem(503, "unavailable")) } });
+    mocks.push(m);
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => t });
+    const load = async () => {
+      const a = await resolveRoadPageFromApi("de", "b51", cache, { now: () => new Date(t) });
+      if (a.kind !== "page") throw new Error(a.kind);
+      return a;
+    };
+    const first = await load();
+    t += ageMs;
+    const a = ageMs === 0 ? first : await load();
+    const times = all(a.head.html, "time").filter((x) => x.attrs["datetime"] === new Date(T0).toISOString());
+    return { copyMaxAgeMs: a.copyMaxAgeMs, said: times.map(text), marks: all(a.head.html, ".fresh--stale").map(text), html: a.head.html };
+  };
+  it("fresh: the time of the answer they were kept from, and no mark", async () => {
+    expect(await aged(0)).toMatchObject({ said: ["Stand 11:00"], marks: [], copyMaxAgeMs: 24 * HOUR });
+    expect(await aged(HOUR / 2)).toMatchObject({ said: ["Stand 11:00"], marks: [], copyMaxAgeMs: 23.5 * HOUR });
+  });
+  it("two hours old: the same time with the site's mark of old data, whatever a source's own data time is", async () => {
+    expect(await aged(2 * HOUR)).toMatchObject({ said: ["Stand 11:00, möglicherweise veraltet"], marks: ["Stand 11:00, möglicherweise veraltet"], copyMaxAgeMs: 22 * HOUR });
+  });
+  it("kept over midnight: the day with it", async () => {
+    expect((await aged(20 * HOUR)).said).toEqual([expect.stringMatching(/^Stand 1\. Dez\..* 11:00, möglicherweise veraltet$/u)]);
+  });
+  it("an answer whose time is no date is no answer: the page says it could not read the facts", async () => {
+    expect((await aged(0, "never")).html).toContain(`>${UNREAD}<`);
+  });
+  it("a page without the facts states no time of them, and its copy has no end", async () => {
+    const m = createApiMock({ respond: { getRoadFacts: () => problem(404, "not-found") } });
+    mocks.push(m);
+    const a = await resolveRoadPageFromApi("de", "b51", createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), { now: () => new Date(T0) });
+    if (a.kind !== "page") throw new Error(a.kind);
+    expect(a).not.toHaveProperty("copyMaxAgeMs");
+    expect(all(a.head.html, "p.roadpage__note time")).toEqual([]);
   });
 });
 

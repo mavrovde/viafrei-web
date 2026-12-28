@@ -31,7 +31,7 @@ import { creditsOf, creditsOfSeveral } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { roadHead, type HeadPair } from "./heads.js";
 import { mapLink } from "./map-app.js";
-import { roadFactsOf, roadFactsParts, type RoadFacts } from "./road-facts.js";
+import { roadFactsOf, roadFactsParts, roadFactsStandHtml, type RoadFacts } from "./road-facts.js";
 import { roadFuelSlot } from "./road-fuel.js";
 import { roadPlaceLink, roadPlaceOf, roadTowns, roadTownsHtml, type RoadPlace } from "./road-places.js";
 import { roadQueryOf } from "./road-query.js";
@@ -390,10 +390,10 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, { 
   const unread = known === "unread" ? `<p class="roadpage__note">${esc(c.facts.unread)}</p>` : "";
   const fuel = known === null ? "" : roadFuelSlot(lang, id);
   const first = roadFirstHtml(lang, m, gap, towns.length, lasting?.jumps ?? []);
-  return `<section class="roadpage" id="roadpage"${headAttrs(lang, m, indexable)}>${first}<p class="lead roadpage__intro">${lead}</p>${summaryHtml(lang, m, gap)}${roadMapHtml(lang, m, live)}${groups}${more}${roadTownsHtml(lang, m.road, towns)}${lasting?.html ?? ""}${unread}${fuel}${sources}</section>`;
+  return `<section class="roadpage" id="roadpage"${headAttrs(lang, m, indexable)}>${first}<p class="lead roadpage__intro">${lead}</p>${summaryHtml(lang, m, gap)}${roadMapHtml(lang, m, live)}${groups}${more}${roadTownsHtml(lang, m.road, towns)}${lasting?.html ?? ""}${facts === null ? "" : roadFactsStandHtml(lang, facts, m.at)}${unread}${fuel}${sources}</section>`;
 }
 
-type RoadRead = { readonly kind: "ok"; readonly html: string } | { readonly kind: "missing"; /** by the API's own problem (`ApiCache`) */ readonly said?: true } | { readonly kind: "failed" };
+type RoadRead = { readonly kind: "ok"; readonly html: string; readonly copyMaxAgeMs?: number } | { readonly kind: "missing"; /** by the API's own problem (`ApiCache`) */ readonly said?: true } | { readonly kind: "failed" };
 
 type RoadPageOptions = {
   readonly timeoutMs?: number;
@@ -446,7 +446,9 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: R
   // copy a verified crawler's later misses get (`lib/page-held.ts`)
   if (facts === null && !none) noteApiProblem(ROAD_FACTS_UNREAD);
   const indexable = roadIsIndexable(listed, none ? false : (facts?.permanent ?? null));
-  return { kind: "ok", html: renderRoadPage(lang, read, m, { id, indexable, facts: facts ?? (none ? null : "unread"), live }) };
+  // a page with the facts may be shown again only as long as the facts themselves
+  const copy = facts === null ? {} : { copyMaxAgeMs: Math.max(0, SETTINGS.roadFactsMaxStaleMs - facts.read.heldMs) };
+  return { kind: "ok", ...copy, html: renderRoadPage(lang, read, m, { id, indexable, facts: facts ?? (none ? null : "unread"), live }) };
 }
 
 /**
@@ -460,5 +462,5 @@ export async function resolveRoadPageFromApi(lang: Lang, raw: string, cache: Api
   const r = await readRoadPage(cache, lang, a.id, o);
   if (r.kind === "missing") return { kind: "missing", ...(r.said === true ? { gonePath: roadPath(lang, a.id) } : {}) };
   if (r.kind === "failed") return { kind: "unavailable" };
-  return { kind: "page", id: a.id, path: roadPath(lang, a.id), head: roadHeadOf(r.html, lang) };
+  return { kind: "page", id: a.id, path: roadPath(lang, a.id), head: roadHeadOf(r.html, lang), ...(r.copyMaxAgeMs === undefined ? {} : { copyMaxAgeMs: r.copyMaxAgeMs }) };
 }

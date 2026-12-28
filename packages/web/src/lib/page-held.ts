@@ -22,6 +22,8 @@
  * A PAGE THAT IS GONE IS FORGOTTEN: when the API says itself that a page's slug names nothing, whoever asked, every copy
  * held of that page is dropped (`forgetGone`), so a later 503 never hands a crawler the old 200. Any other answer keeps
  * it: a 503, a timeout, a cut answer, a 404 of an address no page reads.
+ * A COPY MAY HAVE AN END: a page whose content may be shown for a time only says for how long its copy may be replayed
+ * (`locals.copyMaxAgeMs`); past it the copy is forgotten. A page that says nothing has no such end.
  * FUEL IS NEVER HELD OR REPLAYED: the fuel pages carry the MTS-K prices (Tankerkönig), which may not be handed to a
  * corpus crawler from a store of ours, so `HELD_PAGE` does not name them at all.
  *
@@ -54,8 +56,8 @@ const withoutEndSlash = (path: string): string => path.replace(/\/+$/, "");
 const pageOfKey = (key: string): string => withoutEndSlash(key.includes("?") ? key.slice(0, key.indexOf("?")) : key.slice(0, key.lastIndexOf("|")));
 
 /** Keep `raw` (the body as rendered, before the middleware's nonce) for `key`, its `nonce` attribute removed. */
-function holdPage(key: string, raw: string, nonce: string, flags: HeldFlags): boolean {
-  return store.set(key, raw.split(` nonce="${nonce}"`).join(""), flags);
+function holdPage(key: string, raw: string, nonce: string, flags: HeldFlags, maxAgeMs?: number): boolean {
+  return store.set(key, raw.split(` nonce="${nonce}"`).join(""), flags, maxAgeMs);
 }
 
 /** The copy held for `key` (moved to the young end), or null. */
@@ -116,11 +118,13 @@ export function keepRendered(o: {
   readonly flags: Omit<HeldFlags, "cacheControl">;
   /** The render met an API refusal (`lib/api-problems.ts`): some card is its error, so it never replaces a fuller copy. */
   readonly apiRefused?: boolean;
+  /** How long the copy may be replayed, when the page says so (`locals.copyMaxAgeMs`). */
+  readonly maxAgeMs?: number | undefined;
 }): boolean {
   if (o.cls !== "search" || o.perVisitor || o.cookie || o.apiRefused === true) return false;
   if (o.method !== "GET" || o.status !== 200 || o.headers.get(DEGRADED_HEADER) !== null || !HELD_PAGE.test(o.url.pathname)) return false;
   if (answerIsPerClient(o.headers)) return false;
-  return holdPage(heldKey(o.url, o.mapPlatform), o.raw, o.nonce, { ...o.flags, cacheControl: o.headers.get("cache-control") });
+  return holdPage(heldKey(o.url, o.mapPlatform), o.raw, o.nonce, { ...o.flags, cacheControl: o.headers.get("cache-control") }, o.maxAgeMs);
 }
 
 /**

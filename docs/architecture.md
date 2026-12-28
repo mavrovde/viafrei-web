@@ -42,6 +42,13 @@ browser ──► the edge ──► the shell (this repository, port 8792)
 5. The page is sent, with every inline script carrying the nonce, and each block with its sources'
    attribution.
 
+### When a source is withdrawn
+
+The API stops answering with a source as soon as its register no longer allows it, but the site may still hold what it read
+before, in the API cache and in the page copies kept for verified crawlers (`packages/web/src/lib/page-held.ts`). Both are in
+the memory of the process alone: restart the site's processes (every replica) after the API has dropped the source, and both
+are empty.
+
 ## What stays outside
 
 - **The data.** The shell holds no database connection; `scripts/check_web_boundary.sh` refuses one,

@@ -18,8 +18,8 @@ import { MOTORWAY_NUMBER, motorwayExitPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { isSlug } from "../site/slug.js";
 import { statePath, STATES } from "../site/states.js";
-import { instant, type BlockRead } from "./common.js";
-import { BLOCKS_COPY } from "./copy.js";
+import { berlinWhen, instant, staleNote, type BlockRead } from "./common.js";
+import { BLOCKS_COPY, fill } from "./copy.js";
 import { objectsHtml, objectsOf, type Objects } from "./road-objects.js";
 import { roadPlaceOf, type RoadPlace } from "./road-places.js";
 
@@ -132,6 +132,16 @@ function partsOf(lang: Lang, road: string, f: RoadFacts): readonly Part[] {
 }
 
 const partHtml = (p: Part): string => `<h2 class="roadpage__group" id="${p.id}">${p.title}</h2>${p.html}`;
+
+/**
+ * When the facts are from: the time of the answer they were kept from, whatever the age of a source's own data; past
+ * its fresh time with the site's word for old data. The page's own time above is its reports'.
+ */
+export function roadFactsStandHtml(lang: Lang, f: RoadFacts, now: Date): string {
+  const at = new Date(f.read.meta.generatedAt);
+  if (f.read.stale) return staleNote(lang, at, now);
+  return `<p class="roadpage__note"><time datetime="${esc(at.toISOString())}">${esc(fill(BLOCKS_COPY[lang].road.stand, { t: berlinWhen(lang, at, now) }))}</time></p>`;
+}
 
 /** The facts as the page carries them. */
 type RoadFactsParts = {
