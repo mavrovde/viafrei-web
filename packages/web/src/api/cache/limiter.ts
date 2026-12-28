@@ -21,6 +21,9 @@ export const LIMITER_WIDE_BYPASS_MS = SETTINGS.limiterWideBypassMs;
  */
 export const BACKGROUND_MAX_IN_FLIGHT = SETTINGS.backgroundMaxInFlight;
 
+/** Gives a read's permits back, once; `answered`: whether the API answered it (a read without an answer says nothing of how long one takes). */
+export type Release = (answered?: boolean) => void;
+
 /**
  * The API permits one key may have in flight, shared by the caches that read with that key. A read takes the permits
  * the API's admission charges it (`permits`, default 1: the bundled cards take `PLACE_CARDS_BUNDLE_PERMITS`, the
@@ -32,7 +35,7 @@ export const BACKGROUND_MAX_IN_FLIGHT = SETTINGS.backgroundMaxInFlight;
  */
 export type ApiLimiter = {
   /** `signal`: when it aborts, a read still queued leaves the queue and is answered null, as at its deadline. */
-  readonly acquire: (lane: ApiLane, waitMs: number, permits?: number, signal?: AbortSignal) => Promise<(() => void) | null>;
+  readonly acquire: (lane: ApiLane, waitMs: number, permits?: number, signal?: AbortSignal) => Promise<Release | null>;
   /** `inFlight` and `background` count permits, `queued` reads. */
   readonly stats: () => { readonly max: number; readonly inFlight: number; readonly background: number; readonly queued: number };
   /** How long the oldest permit in flight has been held, ms; 0 with none (the refusal's diagnostic, `LIMITER_DIAGNOSTICS`). */
@@ -45,12 +48,12 @@ export type ApiLimiter = {
  * background lists wait behind the pages, so neither their place in the queue nor their long reads count. A card the API
  * does not give in time holds its permits, but it keeps no page from being made: the pages' own reads start before every
  * card (their queue alone waits at the time all reads take, the late cards' too), and what waits with the cards is
- * reckoned at the time the reads take that are not late. So a few hanging cards close no site (run of 2026-12-28: one
- * card bundle that hung made the next page a 503).
+ * reckoned at the time the cards take that the API answered, and not late. So a few hanging cards close no site (run of
+ * 2026-12-28: one card bundle that hung made the next page a 503).
  */
 type MeasuredLimiter = ApiLimiter & { readonly load: () => { readonly waitMs: number; readonly readMs: number } };
 
-type Grant = (release: (() => void) | null) => void;
+type Grant = (release: Release | null) => void;
 type Waiter = Queued & { readonly grant: Grant; timer: ReturnType<typeof setTimeout> | null };
 
 /** A card read that takes longer is late (half of a page's time): the page stands without it and says so in the card's place. */
@@ -67,7 +70,7 @@ function createPermits(max: number, backgroundMax: number, returned: () => void)
   // when each grant in flight started (its release removes it)
   const started = new Set<{ readonly at: number; readonly lane: ApiLane }>();
   // how long the page reads that ended of late held theirs
-  let ended: { readonly at: number; readonly ms: number; readonly lane: ApiLane }[] = [];
+  let ended: { readonly at: number; readonly ms: number; readonly lane: ApiLane; readonly answered: boolean }[] = [];
   const endedLately = (now: number): typeof ended => (ended = ended.filter((r) => now - r.at < SETTINGS.limiterReadWindowMs));
   const heldBy = (owner: object): number => held.get(owner) ?? 0;
   const count = (lane: ApiLane, permits: number, owner: object): void => {
@@ -82,17 +85,17 @@ function createPermits(max: number, backgroundMax: number, returned: () => void)
     now: (): Permits => ({ max, backgroundMax, inFlight, background }),
     heldBy,
     /** Takes a read's permits; the returned release gives them back, once, and tells `returned`. */
-    take: (lane: ApiLane, permits: number, owner: object): (() => void) => {
+    take: (lane: ApiLane, permits: number, owner: object): Release => {
       const grant = { at: performance.now(), lane };
       started.add(grant);
       count(lane, permits, owner);
       let done = false;
-      return () => {
+      return (answered = true) => {
         if (done) return;
         done = true;
         started.delete(grant);
         const now = performance.now();
-        if (lane !== "background") endedLately(now).push({ at: now, ms: now - grant.at, lane });
+        if (lane !== "background") endedLately(now).push({ at: now, ms: now - grant.at, lane, answered });
         count(lane, -permits, owner);
         returned();
       };
@@ -100,12 +103,13 @@ function createPermits(max: number, backgroundMax: number, returned: () => void)
     /**
      * A page read's time: the mean of those that ended lately, or of those in flight when they already take longer (an API
      * that stopped answering ends none). Of late only: a site that starts no page measures no new one, and would judge by
-     * the slow ones of its worst minute. `every`: with the late cards; else without them, nor a card in flight, which
+     * the slow ones of its worst minute. `every`: with all the cards; else without the late ones, those without an
+     * answer (one that waited long for its permit is cut off soon after it, and looks short), and those in flight, which
      * nobody can tell from a late one yet.
      */
     readMs: (every: boolean): number => {
       const now = performance.now();
-      const done = endedLately(now).filter((r) => every || r.lane === "first" || r.ms <= CARD_LATE_MS);
+      const done = endedLately(now).filter((r) => every || r.lane === "first" || (r.answered && r.ms <= CARD_LATE_MS));
       const ages = [...started].filter((g) => g.lane === "first" || (every && g.lane === "card")).map((g) => now - g.at);
       return Math.max(mean(done.map((r) => r.ms)), mean(ages));
     },
@@ -144,7 +148,7 @@ export function createApiLimiter(max: number, o: { readonly ownerOf?: () => obje
   const permits = createPermits(max, backgroundMax, pump);
 
   /** Queues a read until a permit, its deadline (`waitMs`) or its `signal`; the last two answer null. */
-  const queue = (lane: ApiLane, waitMs: number, n: number, owner: object, signal: AbortSignal | undefined): Promise<(() => void) | null> =>
+  const queue = (lane: ApiLane, waitMs: number, n: number, owner: object, signal: AbortSignal | undefined): Promise<Release | null> =>
     new Promise((resolve) => {
       const q = queues[lane];
       // out of the queue without a permit; the reads it held back may fit now. Nothing for a read started meanwhile

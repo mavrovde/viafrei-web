@@ -101,7 +101,7 @@ async function pagesGiven(gated: boolean, o: { readonly permits: number; readonl
       if (release === null) return false;
       const left = endsAt - Date.now();
       await new Promise((done) => setTimeout(done, Math.min(ms, left)));
-      release();
+      release(ms <= left);
       return ms <= left;
     };
     if (!(await read("first", 1, READ_MS))) return;
@@ -135,6 +135,19 @@ describe("the pages given while the API holds some card bundles for good", () =>
     const n = await pagesGiven(true, o);
     expect(n.given).toBe(n.asked);
     expect(n.whole).toBe((await pagesGiven(false, o)).whole);
+  }, 30_000);
+
+  // every permit is held by a hanging card again and again: its queued cards are cut off soon after they got one
+  it("two thirds of the load, one bundle in ten: more than four pages in five are given, most of them whole", async () => {
+    const n = await pagesGiven(true, { permits: 15, bundle: 2, load: 0.7, hang: 0.1 });
+    expect(n.given / n.asked).toBeGreaterThan(0.8);
+    expect(n.whole / n.given).toBeGreaterThan(0.85);
+  }, 30_000);
+
+  it("every bundle hangs, ten pages a second: every page is given", async () => {
+    // 10 pages a second of four permits for 60 ms each, over 15 permits
+    const n = await pagesGiven(true, { permits: 15, bundle: 2, load: (10 * 4 * 0.06) / 15, hang: 1 });
+    expect(n.given).toBe(n.asked);
   }, 30_000);
 
   it("more than there is room for, one bundle in ten hanging: the gate still closes, and far more pages are whole than without it", async () => {

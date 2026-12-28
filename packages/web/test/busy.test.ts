@@ -211,6 +211,16 @@ describe("the site's own queue", () => {
     }
   });
 
+  it("a card the API did not answer tells no time, however soon after its permit it was cut off; a page's own read does", async () => {
+    const l = createApiLimiter(4);
+    for (const lane of ["card", "first"] as const) {
+      const release = await l.acquire(lane, 2000);
+      await vi.advanceTimersByTimeAsync(800);
+      release!(false);
+      expect(l.load().readMs, lane).toBe(lane === "card" ? 0 : 800);
+    }
+  });
+
   it("the pages' own reads wait for the permits the late cards hold, at the time those hold them", async () => {
     const l = createApiLimiter(4);
     reads(l, 4, 20);

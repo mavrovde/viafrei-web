@@ -5,7 +5,7 @@ import type { ReadMark } from "../../lib/page-timing.js";
 import type { Env } from "../../lib/process-env.js";
 import { anyOf, isTooLate, permitWaitMs, withTold } from "./deadlines.js";
 import type { ApiLane } from "./limiter-queue.js";
-import type { ApiLimiter } from "./limiter.js";
+import type { ApiLimiter, Release } from "./limiter.js";
 import { holdHeaders, readOfStatus, saysJson, type Read } from "./outcome.js";
 import type { TellDeadline } from "./types.js";
 
@@ -88,7 +88,7 @@ export function createCaller(o: CallerOptions): { readonly read: (a: ReadAsk) =>
   };
 
   // the call of a read that holds its permit (`release`), begun at `t0`
-  const callApi = async (a: ReadAsk, t0: number, release: () => void): Promise<Read> => {
+  const callApi = async (a: ReadAsk, t0: number, release: Release): Promise<Read> => {
     const { stop, mark, tell } = a;
     calls++;
     const headers = apiHeaders(o.env);
@@ -130,7 +130,7 @@ export function createCaller(o: CallerOptions): { readonly read: (a: ReadAsk) =>
       if (headAt === undefined) mark.called(performance.now() - sentAt);
       if (open) bodiesOpen--;
       else if (headAt !== undefined) mark.heldOver(performance.now() - headAt);
-      release();
+      release(headAt !== undefined);
     }
   };
 
@@ -146,12 +146,12 @@ export function createCaller(o: CallerOptions): { readonly read: (a: ReadAsk) =>
       const release = await limiter.acquire(a.lane, waitMs, a.permits, anyOf(a.gone, a.stop));
       mark.queued(performance.now() - t0);
       if (a.stop?.aborted === true) {
-        release?.();
+        release?.(false);
         return { kind: "fail" };
       }
       if (release === null) return limiterRefusal(t0, waitMs);
       if (isTooLate(timeoutMs - (performance.now() - t0), tell)) {
-        release();
+        release(false);
         return limiterRefusal(t0, waitMs);
       }
       return callApi(a, t0, release);
