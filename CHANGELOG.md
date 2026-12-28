@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.32.0](https://github.com/mavrovde/viafrei-web/compare/v0.31.0...v0.32.0) (2026-12-28)
+
+
+### Added
+
+* **seo:** stop and road pages that last ([#371](https://github.com/mavrovde/viafrei-web/issues/371)) ([a057cb8](https://github.com/mavrovde/viafrei-web/commit/a057cb8dc489a6b4e20d1fffbfc007f977045b63))
+
 ## [0.31.0](https://github.com/mavrovde/viafrei-web/compare/v0.30.4...v0.31.0) (2026-12-28)
 
 

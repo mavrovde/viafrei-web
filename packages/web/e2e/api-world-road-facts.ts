@@ -18,7 +18,7 @@ const RICH: Json = {
   messages: { total: 128, firstSeen: "2026-03-27T10:00:00Z", lastSeen: "2026-11-29T10:00:00Z", kinds: [{ kind: "roadworks", total: 97 }, { kind: "closure", total: 31 }] },
   fuel: { total: 1, nearest: [object("fs-1", "Tankstelle Musterstraße", "Muster", "Köln", 60, "tankerkoenig")] },
   charging: { total: 9, nearest: [object("ch-1", "Parkplatz Mitte", "Musterstrom", "Köln", 40, "bnetza_lsr"), object("ch-2", null, "Musterstrom", "Münster", 90, "bnetza_lsr")] },
-  parking: { total: 1, nearest: [object("pk-1", "Musterplatz", null, null, 75, "osm_parking")] },
+  parking: { total: 1, nearest: [object("pk-1", "Musterplatz", null, null, 75, "osm")] },
 };
 const THIN: Json = {
   permanent: true, states: ["05"], towns: [], junctionCount: 0, firstJunction: null, lastJunction: null, motorwayJunctions: [],
