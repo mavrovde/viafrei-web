@@ -1192,6 +1192,7 @@
     "pageOf": "Pagina {page} van {pages}",
     "pager": "Resultaatpagina's",
     "none": "We vonden niets voor “{q}”.",
+    "unavailable": "Zoeken is op dit moment niet beschikbaar. Probeer het zo opnieuw.",
     "nearest": "Vergelijkbaar gespeld:",
     "motorwayIndex": "Alle snelwegen",
     "kind": {

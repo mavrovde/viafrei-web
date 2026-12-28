@@ -15,7 +15,7 @@ import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
 import { CHARGING_SITES_MAX, chargingGapHtml, longestGapOf } from "../src/blocks/motorway-charging-gap.js";
 import { jamHtml } from "../src/blocks/motorway-jam.js";
 import { strategiesHtml, strategiesOf } from "../src/blocks/motorway-strategies.js";
-import { measuredFamilies, measuredHtml, measuredOf } from "../src/blocks/motorway-measured.js";
+import { measuredHtml, measuredOf } from "../src/blocks/motorway-measured.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -64,6 +64,19 @@ describe("the measured traffic state", () => {
     expect(asked.filter((x) => x === "getMotorwayConditions")).toHaveLength(1);
   });
 
+  it("is credited to every source the answer names for it, and to no other: a lane reading's site register too", async () => {
+    const named = async (families: readonly string[]): Promise<readonly string[]> => {
+      const { html } = await pageOf("de", (e) => {
+        const row = e.meta.attribution.find((x) => x["family"] === "los_nrw")!;
+        e.meta.attribution = [...e.meta.attribution.filter((x) => !String(x["family"]).startsWith("los_nrw")), ...families.map((family) => ({ ...row, family, text: `Nennung ${family}.` }))];
+        e.data.motorway.measured!["laneSites"] = e.data.motorway.measured!["sites"];
+      });
+      return [...new Set(text(first(html, "#mw-sources")!).match(/Nennung \w+/gu) ?? [])];
+    };
+    expect(await named(["los_nrw_lanes", "los_nrw_lane_sites", "los_nrw_sites"])).toEqual(["Nennung los_nrw_lanes", "Nennung los_nrw_lane_sites", "Nennung los_nrw_sites"]);
+    expect(await named(["los_nrw"])).toEqual(["Nennung los_nrw"]);
+  });
+
   it("says nothing, and credits nothing, on a road nobody measured", async () => {
     const { html } = await pageOf("de", (e) => void (e.data.motorway.measured = null));
     expect(html).not.toContain("mw-measured");
@@ -74,8 +87,6 @@ describe("the measured traffic state", () => {
     const m = { sites: 1, standstill: 0, slow: 0, heavy: 0, free: 1, laneSites: 0, measuredAt: "2026-12-01T18:37:28Z", slowNear: [] };
     const of = (x: Json): ReturnType<typeof measuredOf> => measuredOf({ motorway: { measured: { ...m, ...x } } });
     expect(texts(measuredHtml("de", of({}), NOW), "p")).toEqual(["Verkehrslage an 1 Messstelle (NRW, Stand 19:37): 1 frei."]);
-    expect(measuredFamilies(of({}))).toEqual(["los_nrw", "los_nrw_sites"]);
-    expect(measuredFamilies(of({ laneSites: 1 }))).toEqual(["los_nrw_lanes", "los_nrw_lane_sites"]);
     for (const bad of [{ measuredAt: null }, { sites: 0 }, { free: null }, { standstill: "4" }]) expect(of(bad)).toBeNull();
     expect(measuredOf({ motorway: null })).toBeNull();
   });

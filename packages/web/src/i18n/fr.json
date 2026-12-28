@@ -1192,6 +1192,7 @@
     "pageOf": "Page {page} sur {pages}",
     "pager": "Pages de résultats",
     "none": "Rien trouvé pour « {q} ».",
+    "unavailable": "La recherche n’est pas disponible pour le moment. Réessayez dans un instant.",
     "nearest": "Orthographe proche :",
     "motorwayIndex": "Toutes les autoroutes",
     "kind": {

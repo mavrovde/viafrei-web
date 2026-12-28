@@ -171,13 +171,33 @@ describe("the site search from the API", () => {
     expect(await searchApi("de", "!!!", PAGE, { cache })).toBeNull();
   });
 
-  it("unavailable: the API down leaves every one of its kinds out and says some results are not shown", async () => {
+  it("unavailable: with every kind of the API out the page says the search is not available, never that nothing was found, and is a 503", async () => {
     const { a } = await search("de", "Köln", KINDS_DOWN(() => problem(503, "upstream-unavailable")));
     expect(a?.groups).toEqual([]);
     // the place list answers places, areas and points of interest at once (viafrei-web#90): all three are said missing
     expect(a?.partial).toEqual(["motorway", "road", "place", "station", "exit", "area", "poi"]);
-    const { html } = await page("de", "Köln", KINDS_DOWN(() => problem(503, "upstream-unavailable")));
-    expect(tx(html, ".ss-partial")).toBe(t("de", "search.partial"));
+    const down = KINDS_DOWN(() => problem(503, "upstream-unavailable"));
+    const answer = (q: string) => resolveSearchPage("de", new URLSearchParams(q), { cache: apiOf(down).cache });
+    // of "Qxzv" the site holds nothing itself; asked for one kind alone, and that one out, it is the same
+    for (const q of ["q=Qxzv", "q=Qxzv&kind=station"]) {
+      const none = await answer(q);
+      expect(tx(none.html, ".ss-none__say"), q).toBe(t("de", "search.unavailable"));
+      expect(first(none.html, ".ss-partial"), q).toBeNull();
+      expect(none.code, q).toEqual({ status: 503, headers: expect.objectContaining({ "retry-after": expect.stringMatching(/^[1-9]\d*$/u), "cache-control": "no-store" }) });
+    }
+    // a page or an article of the site's own found beside the kinds that are out is a page
+    const own = await answer("q=K%C3%B6ln");
+    expect(own.code).toBeUndefined();
+    expect(tx(own.html, ".ss-partial")).toBe(t("de", "search.partial"));
+    // a kind of the site's own asks the API nothing: finding none there is an answer
+    expect((await answer("q=Qxzv&kind=news")).code).toBeUndefined();
+  });
+
+  it("some kinds out and none of the others found anything: nothing found, some results not shown, and a page (200)", async () => {
+    const r = await resolveSearchPage("de", new URLSearchParams("q=Qxzv"), { cache: apiOf({ listPlaces: () => problem(500, "internal"), listPois: () => problem(500, "internal") }).cache });
+    expect(tx(r.html, ".ss-none__say")).toBe(t("de", "search.none", { q: "Qxzv" }));
+    expect(tx(r.html, ".ss-partial")).toBe(t("de", "search.partial"));
+    expect(r.code).toBeUndefined();
   });
 
   it("error: one kind failing is said missing, the others answer", async () => {
@@ -234,7 +254,7 @@ describe("the site search from the API", () => {
 describe("the search's words and the fuel rule", () => {
   it.each([...LANGS])("%s says every API kind, the partial line and the empty state in its own words", (lang: Lang) => {
     for (const k of SEARCHED_KINDS) expect(t(lang, `search.kind.${k}`).trim(), `${lang} ${k}`).not.toBe("");
-    for (const k of ["search.partial", "search.motorwayIndex", "search.hint"] as const) expect(t(lang, k).trim(), `${lang} ${k}`).not.toBe("");
+    for (const k of ["search.partial", "search.unavailable", "search.motorwayIndex", "search.hint"] as const) expect(t(lang, k).trim(), `${lang} ${k}`).not.toBe("");
     expect(t(lang, "search.none", { q: "Qxzv" })).toContain("Qxzv");
   });
 

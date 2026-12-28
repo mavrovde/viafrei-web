@@ -66,6 +66,15 @@ export function codeOf(s: PageState | { readonly state: "chosen"; readonly to: P
   }
 }
 
+/**
+ * Puts a code on a page that is rendered all the same: the search's when nothing of it can be told now. Without the
+ * degraded mark, which is the mark of the page that asks for itself again.
+ */
+export function answerWith(response: { status?: number; readonly headers: Headers }, code: ReturnType<typeof codeOf>): void {
+  response.status = code.status;
+  for (const [k, v] of Object.entries(code.headers)) if (k !== DEGRADED_HEADER) response.headers.set(k, v);
+}
+
 /** What an answer without data says of the address. */
 export function toldBy(a: Exclude<CachedAnswer<unknown>, { state: "fresh" | "stale" }>): { readonly state: "ended" | "unknown" | "untold" } {
   if (a.state !== "not-found" || a.said !== true) return { state: "untold" };

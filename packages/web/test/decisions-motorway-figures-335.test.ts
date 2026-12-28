@@ -62,9 +62,9 @@ describe("the measured traffic", () => {
   it("none from an answer without one", () => {
     for (const data of [null, {}, { motorway: null }, { motorway: { measured: null } }]) expect(measuredOf(data)).toBeNull();
   });
-  it("is credited to the sources that answered: the cross-sections', the lanes', or both", () => {
-    const [CROSS, LANES] = [["los_nrw", "los_nrw_sites"], ["los_nrw_lanes", "los_nrw_lane_sites"]] as const;
-    expect([measuredFamilies(of()), measuredFamilies(of({ laneSites: 9 })), measuredFamilies(of({ laneSites: 3 })), measuredFamilies(of({ laneSites: null })), measuredFamilies(null)]).toEqual([CROSS, LANES, [...CROSS, ...LANES], CROSS, []]);
+  it("may be credited to any source a reading comes from, and to none without a reading", () => {
+    const EVERY = ["los_nrw", "los_nrw_sites", "los_nrw_lanes", "los_nrw_lane_sites"];
+    expect([measuredFamilies(of()), measuredFamilies(of({ laneSites: 9 })), measuredFamilies(null)]).toEqual([EVERY, EVERY, []]);
   });
 });
 

@@ -1192,6 +1192,7 @@
     "pageOf": "Page {page} of {pages}",
     "pager": "Result pages",
     "none": "We found nothing for “{q}”.",
+    "unavailable": "The search is not available right now. Please try again in a moment.",
     "nearest": "Spelled alike:",
     "motorwayIndex": "All motorways",
     "kind": {

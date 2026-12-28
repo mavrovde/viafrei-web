@@ -1192,6 +1192,7 @@
     "pageOf": "{page}. oldal / {pages}",
     "pager": "Találati oldalak",
     "none": "„{q}” keresésre nem találtunk semmit.",
+    "unavailable": "A keresés most nem érhető el. Próbálja újra egy pillanat múlva.",
     "nearest": "Hasonló írásmód:",
     "motorwayIndex": "Minden autópálya",
     "kind": {

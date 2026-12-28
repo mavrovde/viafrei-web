@@ -27,15 +27,15 @@ export function measuredOf(data: unknown): Measured | null {
   return { sites, standstill, slow, heavy, free, laneSites: count(m["laneSites"]) ?? 0, at, near };
 }
 
+/** Every family a reading can come from: the cross-sections' and the lanes' values, and the registers of their sites. */
+const FAMILIES = ["los_nrw", "los_nrw_sites", "los_nrw_lanes", "los_nrw_lane_sites"] as const;
+
 /**
- * The families the reading is credited to, each only for what it answered (0.11.7, #941): the cross-section's when a
- * site was read by its cross-section, the lanes' when one was read by lane. The register that names the places is the
- * page's own credit (`usedAttributions`' `ends`).
+ * The families the reading may be credited to. Which of them it IS credited to the answer itself says: viafrei-api lists
+ * in `meta.attribution` only the families the reading's own sites came from, and `usedAttributions` prints no other. The
+ * register that names the places is the page's own credit (its `ends`).
  */
-export function measuredFamilies(m: Measured | null): readonly string[] {
-  if (m === null) return [];
-  return [...(m.sites > m.laneSites ? ["los_nrw", "los_nrw_sites"] : []), ...(m.laneSites > 0 ? ["los_nrw_lanes", "los_nrw_lane_sites"] : [])];
-}
+export const measuredFamilies = (m: Measured | null): readonly string[] => (m === null ? [] : FAMILIES);
 
 /** The line, or "" for no reading: the levels with a site, severest first; the free-flowing count always. */
 export function measuredHtml(lang: Lang, m: Measured | null, now: Date): string {

@@ -13,3 +13,12 @@ export const isSearchedKind = (k: Kind): k is SearchedKind => (SEARCHED_KINDS as
 export type SearchAsk = { readonly mode: "suggest" } | { readonly mode: "page"; readonly kind: Kind | null; readonly page: number };
 
 export const wants = (ask: SearchAsk, k: Kind): boolean => ask.mode === "suggest" || ask.kind === null || ask.kind === k;
+
+/**
+ * What an answer without a result leaves unsaid, by the kinds that did not answer: `"all"` when no kind of the API the
+ * ask wants answered, so nobody can say what the query finds; `"some"` when one of them did not; else `"none"`.
+ */
+export function missingIn(partial: readonly Kind[], ask: SearchAsk): "none" | "some" | "all" {
+  if (partial.length === 0) return "none";
+  return SEARCHED_KINDS.filter((k) => wants(ask, k)).every((k) => partial.includes(k)) ? "all" : "some";
+}
