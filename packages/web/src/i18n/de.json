@@ -214,7 +214,7 @@
         "q2": "Wann fährt der nächste Zug ab Hannover Hbf, und hat er Verspätung?",
         "q3": "Fallen an der Abfahrtstafel vom Kölner Hauptbahnhof in der nächsten Stunde Züge aus?",
         "a2": "Laut Plan zuerst {l1} nach {d1} um {t1} von Gleis {p1}, dann {l2} nach {d2} um {t2} von Gleis {p2} – beide pünktlich.",
-        "a3": "Einer fällt aus, {l0} nach {d0} um {t0}: {n} Abfahrten bis {last}; die größte Verspätung hat {l1} nach {d1} mit +{delay} Min."
+        "a3": "Einer fällt aus, {l0} nach {d0} um {t0}: {n, plural, one {# Abfahrt} other {# Abfahrten}} bis {last}; die größte Verspätung hat {l1} nach {d1} mit +{delay} Min."
       },
       "bus": {
         "title": "Mit Bus und Tram",
@@ -225,13 +225,13 @@
         "limit": "Den Fahrplan jeder Bus- und Tramhaltestelle zeigen wir, sobald er geladen ist — bis dahin Bahnhöfe und die Lage in Ihrer Region.",
         "a2": "Als Nächstes die {l1} nach {d1} um {t1} von Gleis {p1} und die {l2} nach {d2} um {t2} von Gleis {p2} – beide pünktlich.",
         "q3": "Fahren am Leipziger Hauptbahnhof gerade Züge mit Verspätung ab?",
-        "a3": "Nein: Die nächsten {n} Abfahrten bis {last} sind pünktlich gemeldet, zuerst die {l1} nach {d1} um {t1} von Gleis {p1}."
+        "a3": "Nein: Die nächsten Abfahrten bis {last} ({n}) sind pünktlich gemeldet, zuerst die {l1} nach {d1} um {t1} von Gleis {p1}."
       },
       "station": {
         "title": "Am Bahnhof",
         "scene": "Mit Kinderwagen, Rollstuhl oder Koffer: Geht der Aufzug zum Gleis?",
         "q1": "Funktioniert der Aufzug am Kölner Hauptbahnhof?",
-        "a1": "In {station} sind {working} von {total} gemeldeten Aufzügen in Betrieb; für einen meldet die Bahn keinen Status.",
+        "a1": "In {station} {working, plural, one {ist #} other {sind #}} von {total} gemeldeten Aufzügen in Betrieb; für einen meldet die Bahn keinen Status.",
         "limit": "Aufzüge und Fahrtreppen der Bahnhöfe der Deutschen Bahn; andere Betreiber noch nicht.",
         "q2": "Sind am Bahnhof Erlangen alle Aufzüge in Betrieb?",
         "a2": "Ja: Der eine gemeldete Aufzug in {station}, zu Gleis {platforms}, ist in Betrieb.",
@@ -243,7 +243,7 @@
         "scene": "Vor der Fahrt: Staus, Sperrungen, Baustellen — und wo der Sprit gerade günstig ist.",
         "q1": "Ist die A8 Richtung München gerade frei?",
         "a1": "Ja: Auf der ganzen A8 ist gerade kein Stau gemeldet, also auch nicht Richtung München.",
-        "a1more": "Auf der ganzen A8 sind außerdem {closures} Sperrungen und {works} Baustellen-Einträge gelistet.",
+        "a1more": "Auf der ganzen A8 außerdem gelistet: {closures, plural, one {# Sperrung} other {# Sperrungen}} und {works, plural, one {# Baustellen-Eintrag} other {# Baustellen-Einträge}}.",
         "limit": "Keine Routenberechnung: Wir sagen, was auf der Autobahn los ist, nicht welche Strecke Sie fahren sollen.",
         "q2": "Welche Baustellen gibt es gerade an der A7?",
         "a2": "Arbeitsstellen: mindestens {count}, vom {from} bis {to}; eine davon läuft bis {until}.",
@@ -255,11 +255,11 @@
         "scene": "Stau auf der Autobahn und rund um die Städte: wo es steht, wie viel Zeit es kostet — und ob heute Nacht gesperrt wird.",
         "q1": "Wie viel Zeit kostet der Stau auf der A3 zwischen Frankfurt und Würzburg gerade?",
         "a1": "Keine: Auf der ganzen A3 ist gerade kein Stau gemeldet, also auch nicht zwischen Frankfurt und Würzburg.",
-        "a1more": "Gelistet sind {closures} Sperrungen und {works} Baustellen-Einträge.",
+        "a1more": "Gelistet: {closures, plural, one {# Sperrung} other {# Sperrungen}} und {works, plural, one {# Baustellen-Eintrag} other {# Baustellen-Einträge}}.",
         "limit": "In der Stadt sehen wir die Stadtautobahnen und in Berlin, Köln und Hannover auch die Verkehrsmeldungen der Stadt – noch nicht die Lage auf jeder Straße. Die Meldungen für Hamburg und die Verkehrslage für Köln sind bei den Anbietern beantragt.",
         "q2": "Staut es sich in Köln gerade auf dem Autobahnring — A1, A3 oder A4?",
         "q3": "Ist die A7 in Hamburg heute gesperrt?",
-        "a3": "Gemeldet ist eine Sperrung zwischen den Anschlussstellen {a} und {b} (achtstreifiger Ausbau, Neubau {tunnel}); auf der ganzen A7 sind es {n} Sperrungen.",
+        "a3": "Gemeldet ist eine Sperrung zwischen den Anschlussstellen {a} und {b} (achtstreifiger Ausbau, Neubau {tunnel}); auf der ganzen A7 {n, plural, one {ist es # Sperrung} other {sind es # Sperrungen}}.",
         "a2": "Nein: Auf A1, A3 und A4 ist gerade kein Stau gemeldet, also auch keiner auf dem Kölner Ring."
       },
       "parking": {
@@ -363,13 +363,13 @@
       "stadtbahn": {
         "title": "Fahrtreppen im Hauptbahnhof",
         "q": "Welche Fahrtreppen sind am Bahnhof {station} gerade außer Betrieb?",
-        "a": "{out} von {total} gemeldeten Anlagen sind außer Betrieb, darunter {rebuild} im Umbau. Gezählt sind die Anlagen, die die Bahn für den Bahnhof meldet; Anlagen städtischer Verkehrsbetriebe fehlen.",
+        "a": "{out} von {total} gemeldeten Anlagen {out, plural, one {ist außer} other {sind außer}} Betrieb, davon im Umbau: {rebuild}. Gezählt sind die Anlagen, die die Bahn für den Bahnhof meldet; Anlagen städtischer Verkehrsbetriebe fehlen.",
         "note": "Aus den Daten der Bahn zu Aufzügen und Fahrtreppen – jede Anlage mit ihrem Status und, wo die Bahn sie nennt, dem Grund."
       },
       "bikes": {
         "title": "Leihräder am Bahnhof, live",
         "q": "Wo finde ich in der Nähe von {station} ein freies Leihrad?",
-        "a": "Station {dock} von {operator}: {free} Räder frei – und {docks} Stationen im Umkreis von {radius} km, jede mit ihrem Bestand.",
+        "a": "Station {dock} von {operator}: {free, plural, one {# Rad} other {# Räder}} frei – und {docks, plural, one {# Station} other {# Stationen}} im Umkreis von {radius} km, jede mit ihrem Bestand.",
         "note": "Die freien Räder kommen live aus den offenen Daten der Verleihsysteme; ViaFrei nennt nur, was eine Station gerade meldet."
       },
       "lift": {
@@ -381,7 +381,7 @@
       "alert": {
         "title": "Störungsmeldungen für Bus und Bahn",
         "q": "Gibt es gerade Störungsmeldungen für Bus und Bahn in Niedersachsen?",
-        "a": "{count} Meldungen gelten gerade; außerdem waren {share} % der Fahrten der letzten 30 Minuten mindestens einmal verspätet ({late} von {trips}).",
+        "a": "{count, plural, one {# Meldung gilt} other {# Meldungen gelten}} gerade; außerdem waren {share} % der Fahrten der letzten 30 Minuten mindestens einmal verspätet ({late} von {trips}).",
         "note": "Meldungen der Verkehrsverbünde über DELFI, nur solange sie gelten. Eine Meldung ohne Haltestelle ordnet ViaFrei über ihr Verkehrsnetz einem Land zu und sagt dazu, dass sie auch ein Nachbarland betreffen kann."
       },
       "enbw": {
@@ -423,7 +423,7 @@
       "muenster": {
         "title": "Münsters Parkleitsystem, live",
         "q": "Wie viele Plätze sind im {name} in Münster frei?",
-        "a": "{free} von {total} Plätzen frei – dazu {more} weitere Parkhäuser in der Nähe, jedes mit seiner Belegung.",
+        "a": "{free} von {total} Plätzen frei – dazu {more, plural, one {# weiteres Parkhaus} other {# weitere Parkhäuser}} in der Nähe, jedes mit seiner Belegung.",
         "note": "Die Belegung kommt live aus dem Parkleitsystem der Stadt Münster. Ein Parkhaus, das nichts meldet, heißt bei ViaFrei nie „voll“."
       },
       "motorway": {
@@ -465,7 +465,7 @@
       "truckstop": {
         "title": "Gesicherter Lkw-Parkplatz an der A7",
         "q": "Ist heute Nacht bei {name} an der A7 ein Lkw-Platz frei?",
-        "a": "{free} Lkw-Stellplätze frei, so wie der Betreiber sie meldet.",
+        "a": "Freie Lkw-Stellplätze: {free}, so wie der Betreiber sie meldet.",
         "note": "Der Betreiber dieser gesicherten Lkw-Parkplätze veröffentlicht die freien Plätze; ViaFrei zeigt sie neben den Rastanlagen, die keine Belegung melden, und rechnet beides nie zusammen."
       },
       "parkride": {
@@ -483,7 +483,7 @@
       "region": {
         "title": "Pünktlichkeit im Land",
         "q": "Fahren Busse und Bahnen in Nordrhein-Westfalen gerade pünktlich?",
-        "a": "{share} % der Fahrten der letzten 30 Minuten waren mindestens einmal verspätet ({late} von {trips}); außerdem lassen {skipped} Fahrten mindestens einen Halt aus.",
+        "a": "{share} % der Fahrten der letzten 30 Minuten waren mindestens einmal verspätet ({late} von {trips}); außerdem {skipped, plural, one {lässt # Fahrt} other {lassen # Fahrten}} mindestens einen Halt aus.",
         "note": "Nordrhein-Westfalen antwortet als eine Region – über das ganze Land zusammengefasst. ViaFrei nennt Summen je Region, nicht je Linie."
       },
       "tomorrow": {
@@ -509,7 +509,7 @@
         "q": "Wo ist Super E10 in Köln gerade am günstigsten?"
       },
       "charger": {
-        "a": "Im {site}: {free} Ladepunkte frei, {busy} belegt – der Status stammt vom {t}, möglicherweise veraltet.",
+        "a": "Im {site}: freie Ladepunkte: {free}, belegte: {busy} – der Status stammt vom {t}, möglicherweise veraltet.",
         "title": "Live-Status an der Ladesäule",
         "q": "Ist am {address} gerade ein Ladepunkt frei?",
         "note": "Live-Belegung nennen wir nur, wo der Betreiber sie veröffentlicht – hier über e-clearing.net. Ohne Meldung heißt es „keine Statusdaten“, nie „frei“."
@@ -537,13 +537,13 @@
       "carpark": {
         "title": "Parkhaus mit freien Plätzen",
         "q": "Wie viele Plätze sind im Parkhaus {name} in Köln frei?",
-        "a": "{free} von {total} Plätzen frei – dazu {more} weitere Parkhäuser in der Nähe, jedes mit seiner Belegung.",
+        "a": "{free} von {total} Plätzen frei – dazu {more, plural, one {# weiteres Parkhaus} other {# weitere Parkhäuser}} in der Nähe, jedes mit seiner Belegung.",
         "note": "Name, Lage und Platzzahl aus der Parkhaus-Tabelle der Stadt Köln, die Belegung aus ihrem Live-Feed. Ist die letzte Meldung zu alt, sagt ViaFrei „zuletzt gemeldet“ statt „frei“."
       },
       "lorry": {
         "title": "Lkw-Parken mit freien Plätzen",
         "q": "Wie viele Lkw-Stellplätze sind bei {name} gerade frei?",
-        "a": "{free} Lkw-Stellplätze frei, so wie der Betreiber sie meldet.",
+        "a": "Freie Lkw-Stellplätze: {free}, so wie der Betreiber sie meldet.",
         "note": "Freie Plätze nennen wir nur, wo der Betreiber sie veröffentlicht – hier alle 15 Minuten. Bleibt ein Wert sechs Stunden gleich, sagt ViaFrei „zuletzt gemeldet“ statt „frei“."
       }
     },

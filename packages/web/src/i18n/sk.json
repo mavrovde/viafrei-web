@@ -231,7 +231,7 @@
         "title": "Na stanici",
         "scene": "S kočíkom, vozíkom alebo kufrom: ide výťah na nástupište?",
         "q1": "Funguje výťah na hlavnej stanici v Kolíne nad Rýnom?",
-        "a1": "V stanici {station} je v prevádzke {working} z {total} hlásených výťahov; pri jednom železnica neuvádza stav.",
+        "a1": "V stanici {station} hlásené výťahy v prevádzke: {working} z {total}; pri jednom železnica neuvádza stav.",
         "limit": "Výťahy a eskalátory na staniciach Deutsche Bahn; iní prevádzkovatelia zatiaľ nie.",
         "q2": "Sú na stanici Erlangen všetky výťahy v prevádzke?",
         "a2": "Áno: jediný hlásený výťah v stanici {station}, ku koľaji {platforms}, je v prevádzke.",
@@ -246,9 +246,9 @@
         "a1more": "Na celej A8 sú navyše uvedené uzávierky ({closures}) a záznamy o prácach na ceste ({works}).",
         "limit": "Žiadne plánovanie trasy: hovoríme, čo sa deje na diaľnici, nie ktorou cestou máte ísť.",
         "q2": "Aké práce na ceste sú práve na A7?",
-        "a2": "Úseky s prácami: najmenej {count}, od {from} do {to}; jedno trvá do {until}.",
+        "a2": "Úseky s prácami: najmenej {count}, od {from} do {to}; jeden trvá do {until}.",
         "q3": "Cez víkend idem po A2 – s akými prácami na ceste mám rátať?",
-        "a3": "Úseky s prácami: najmenej {count}, od {from} do {to}; jedno trvá do {until}."
+        "a3": "Úseky s prácami: najmenej {count}, od {from} do {to}; jeden trvá do {until}."
       },
       "jam": {
         "title": "V kolóne",
@@ -266,7 +266,7 @@
         "title": "Parkovanie",
         "scene": "Nechať auto pri stanici – alebo si ako vodič kamióna naplánovať prestávku.",
         "q1": "Kde je parkovací dom blízko hlavnej stanice v Kolíne nad Rýnom?",
-        "a1": "{p1}: naposledy hlásených voľných {f1} z {t1} miest; {p2}: {f2} z {t2} – oba najviac 300 m odtiaľto.",
+        "a1": "{p1}: naposledy hlásené voľné miesta: {f1} z {t1}; {p2}: {f2} z {t2} – oba najviac 300 m odtiaľto.",
         "limit": "Voľné miesta len tam, kde ich prevádzkovateľ zverejňuje – inak počet miest, nie ako sú obsadené.",
         "q2": "Kde je na A9 parkovanie pre kamióny?",
         "a2": "Napríklad {p1}, {p2} a {p3}; údaje o obsadenosti tam nikto nezverejňuje.",
@@ -363,7 +363,7 @@
       "stadtbahn": {
         "title": "Eskalátory na hlavnej stanici",
         "q": "Ktoré eskalátory na stanici {station} sú práve mimo prevádzky?",
-        "a": "{out} z {total} hlásených zariadení je mimo prevádzky, z toho {rebuild} v prestavbe. Počítajú sa zariadenia, ktoré Deutsche Bahn pre stanicu hlási; zariadenia mestských dopravcov v tom nie sú.",
+        "a": "Hlásené zariadenia mimo prevádzky: {out} z {total}, z toho v prestavbe: {rebuild}. Počítajú sa zariadenia, ktoré Deutsche Bahn pre stanicu hlási; zariadenia mestských dopravcov v tom nie sú.",
         "note": "Z údajov Deutsche Bahn o výťahoch a eskalátoroch — každé zariadenie so svojím stavom a, ak ju Bahn uvádza, s príčinou."
       },
       "bikes": {
@@ -375,7 +375,7 @@
       "lift": {
         "title": "Výťahy na stanici",
         "q": "Ktoré výťahy na stanici {station} sú práve mimo prevádzky?",
-        "a": "Žiadny nie je hlásený mimo prevádzky: {working} z {total} výťahov v prevádzke. Jeden výťah ku koľaji {platforms} nie je monitorovaný – jeho stav je neznámy.",
+        "a": "Žiadny nie je hlásený mimo prevádzky; výťahy v prevádzke: {working} z {total}. Jeden výťah ku koľaji {platforms} nie je monitorovaný – jeho stav je neznámy.",
         "note": "Pre stanice Deutsche Bahn, načítané každých 20 minút. Čo posledné hlásenie neuvádza, je „neznáme“ – nikdy „v prevádzke“."
       },
       "alert": {
@@ -399,7 +399,7 @@
       "ocpdb": {
         "title": "Naživo voľné alebo obsadené – v centre Kolína nad Rýnom",
         "q": "Je na nabíjačke na adrese {address} práve voľný nabíjací bod?",
-        "a": "CCS a Typ 2 do {kw} kW, od {euro},{cent} €/kWh (daň neuvedená); {free} z {total} nabíjacích bodov je voľných.",
+        "a": "CCS a Typ 2 do {kw} kW, od {euro},{cent} €/kWh (daň neuvedená); voľné nabíjacie body: {free} z {total}.",
         "note": "Obsadenosť prichádza naživo cez dátový portál Bádenska-Württemberska, ktorý uvádza aj nabíjačky ďaleko za hranicami tejto krajiny."
       },
       "lsr": {
@@ -411,7 +411,7 @@
       "hamburg": {
         "title": "Parkovací dom v centre Hamburgu",
         "q": "Kde môžem zaparkovať blízko zastávky {stop} v Hamburgu?",
-        "a": "{park}: voľných {free} z {total} miest. Mesto Hamburg samo uvádza, že tieto dáta v reálnom čase sú neoverené.",
+        "a": "{park}: voľné miesta: {free} z {total}. Mesto Hamburg samo uvádza, že tieto dáta v reálnom čase sú neoverené.",
         "note": "Obsadenosť hamburských parkovacích domov prichádza naživo od mesta; ViaFrei vždy odovzdá aj jeho upozornenie, že dáta sú neoverené."
       },
       "hhworks": {
@@ -423,7 +423,7 @@
       "muenster": {
         "title": "Parkovací systém Münsteru, naživo",
         "q": "Koľko miest je voľných v parkovacom dome {name} v Münsteri?",
-        "a": "Voľných {free} z {total} miest – a ďalšie parkovacie domy v okolí ({more}), každý s vlastnou obsadenosťou.",
+        "a": "Voľné miesta: {free} z {total} – a ďalšie parkovacie domy v okolí ({more}), každý s vlastnou obsadenosťou.",
         "note": "Obsadenosť prichádza naživo z parkovacieho systému mesta Münster. Parkovací dom, ktorý nič nehlási, ViaFrei nikdy neoznačí za „plný“."
       },
       "motorway": {
@@ -453,7 +453,7 @@
       "bwroad": {
         "title": "Práce na ceste na krajinskej ceste",
         "q": "Sú tento týždeň plánované práce na ceste na L1100 v Bádensku-Württembersku?",
-        "a": "Úseky s prácami: {count}, od {from} do {to}; jedno trvá do {until}.",
+        "a": "Úseky s prácami: {count}, od {from} do {to}; jeden trvá do {until}.",
         "note": "Ministerstvo dopravy Bádenska-Württemberska zverejňuje svoje práce na ceste (BEMaS) cez MobiData BW. ViaFrei z nich odpovedá pre spolkové a krajinské cesty, podľa úseku a obdobia – plánované ako plánované, bez živého zdržania."
       },
       "kiel": {
@@ -483,13 +483,13 @@
       "region": {
         "title": "Presnosť v celej spolkovej krajine",
         "q": "Chodia autobusy a vlaky v Severnom Porýní-Vestfálsku práve načas?",
-        "a": "{share} % jázd za posledných 30 minút bolo aspoň raz nahlásených ako meškajúce ({late} zo {trips}); okrem toho {skipped} jázd vynecháva aspoň jednu zastávku.",
+        "a": "{share} % jázd za posledných 30 minút bolo aspoň raz nahlásených ako meškajúce ({late} zo {trips}); okrem toho {skipped, plural, one {# jazda vynecháva} few {# jazdy vynechávajú} other {# jázd vynecháva}} aspoň jednu zastávku.",
         "note": "Severné Porýnie-Vestfálsko odpovedá ako jeden región – súhrnne za celú spolkovú krajinu. ViaFrei uvádza súčty za región, nie za linku."
       },
       "tomorrow": {
         "title": "Práce na ceste na zajtrajšej trase",
         "q": "Aké práce na ceste sú zajtra plánované na A7?",
-        "a": "Úseky s prácami: najmenej {count}, od {from} do {to}; jedno trvá do {until}.",
+        "a": "Úseky s prácami: najmenej {count}, od {from} do {to}; jeden trvá do {until}.",
         "note": "Plánované práce na ceste od Spolkového ústavu pre výskum ciest a od Autobahn GmbH (jej zoznam na 14 dní a práce plánované s krátkym predstihom): úsek a obdobie, bez živého zdržania – čo sa deje práve teraz, odpovedá ViaFrei z diaľničných hlásení."
       },
       "closure": {
@@ -509,7 +509,7 @@
         "q": "Kde je v Kolíne nad Rýnom práve najlacnejší Super E10?"
       },
       "charger": {
-        "a": "{site}: {free} bodov voľných, {busy} obsadených – stav je z {t}, možno zastaraný.",
+        "a": "{site}: voľné body: {free}, obsadené: {busy} – stav je z {t}, možno zastaraný.",
         "title": "Živý stav na nabíjačke",
         "q": "Je na adrese {address} práve voľný nabíjací bod?",
         "note": "Živú obsadenosť uvádzame len tam, kde ju prevádzkovateľ zverejňuje – tu cez e-clearing.net. Bez hlásenia je odpoveď „žiadne údaje o stave“, nikdy „voľný“."
@@ -523,7 +523,7 @@
       "train": {
         "title": "Regionálne vlaky, načas alebo nie",
         "q": "Ide najbližší regionálny vlak zo stanice {station} smer {dest} načas?",
-        "a": "Áno: {line} o {planned} z koľaje {platform}, včas – ako {n} z {all} regionálnych vlakov do {last}.",
+        "a": "Áno: {line} o {planned} z koľaje {platform}, včas – ako {n} z {all, plural, one {# regionálneho vlaku} few {# regionálnych vlakov} other {# regionálnych vlakov}} do {last}.",
         "note": "Keď rozhranie cestovného poriadku Deutsche Bahn nedá živé časy, doplní ViaFrei regionálne vlaky a S-Bahn z DELFI SIRI ET – vo vlastnom bloku, nikdy nezmiešané s riadkami železnice."
       },
       "fuelroad": {
@@ -537,7 +537,7 @@
       "carpark": {
         "title": "Parkovací dom s voľnými miestami",
         "q": "Koľko miest je voľných v parkovacom dome {name} v Kolíne nad Rýnom?",
-        "a": "Voľných {free} z {total} miest – a ďalšie parkovacie domy v okolí ({more}), každý s vlastnou obsadenosťou.",
+        "a": "Voľné miesta: {free} z {total} – a ďalšie parkovacie domy v okolí ({more}), každý s vlastnou obsadenosťou.",
         "note": "Názov, poloha a počet miest pochádzajú z tabuľky parkovacích domov mesta Kolín nad Rýnom, obsadenosť z jeho živého kanála. Ak je posledné hlásenie príliš staré, ViaFrei povie „naposledy hlásené“ namiesto „voľné“."
       },
       "lorry": {

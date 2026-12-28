@@ -214,7 +214,7 @@
         "q2": "Quand part le prochain train de la gare centrale de Hanovre, et a-t-il du retard ?",
         "q3": "Des trains sont-ils supprimés au tableau des départs de la gare centrale de Cologne dans l’heure qui vient ?",
         "a2": "D’après l’horaire, d’abord le {l1} pour {d1} à {t1}, voie {p1}, puis le {l2} pour {d2} à {t2}, voie {p2} — tous deux à l’heure.",
-        "a3": "Un est supprimé, le {l0} pour {d0} à {t0} : {n} départs jusqu’à {last} ; le plus gros retard est celui du {l1} pour {d1}, +{delay} min."
+        "a3": "Un est supprimé, le {l0} pour {d0} à {t0} : {n, plural, one {# départ} other {# départs}} jusqu’à {last} ; le plus gros retard est celui du {l1} pour {d1}, +{delay} min."
       },
       "bus": {
         "title": "En bus et en tram",
@@ -225,7 +225,7 @@
         "limit": "Nous afficherons les horaires de chaque arrêt de bus et de tram dès qu’ils seront chargés — d’ici là, les gares et la situation dans votre région.",
         "a2": "Prochains départs : {l1} pour {d1} à {t1}, voie {p1}, et {l2} pour {d2} à {t2}, voie {p2} — tous deux à l’heure.",
         "q3": "Les trains au départ de la gare centrale de Leipzig ont-ils du retard en ce moment ?",
-        "a3": "Non : les {n} prochains départs jusqu’à {last} sont annoncés à l’heure, d’abord le {l1} pour {d1} à {t1}, voie {p1}."
+        "a3": "Non : les prochains départs jusqu’à {last} ({n}) sont annoncés à l’heure, d’abord le {l1} pour {d1} à {t1}, voie {p1}."
       },
       "station": {
         "title": "À la gare",
@@ -363,7 +363,7 @@
       "stadtbahn": {
         "title": "Escaliers mécaniques d’une gare centrale",
         "q": "Quels escaliers mécaniques de la gare {station} sont hors service en ce moment ?",
-        "a": "{out} installations déclarées sur {total} sont hors service, dont {rebuild} en travaux de reconstruction. Sont comptées les installations que la Deutsche Bahn déclare pour la gare ; celles des transports urbains n’en font pas partie.",
+        "a": "Installations déclarées hors service : {out} sur {total}, dont en travaux de reconstruction : {rebuild}. Sont comptées les installations que la Deutsche Bahn déclare pour la gare ; celles des transports urbains n’en font pas partie.",
         "note": "D’après les données de la Deutsche Bahn sur les ascenseurs et escaliers mécaniques — chaque installation avec son état et, quand la Bahn l’indique, le motif."
       },
       "bikes": {
@@ -399,7 +399,7 @@
       "ocpdb": {
         "title": "Libre ou occupé en direct, en plein Cologne",
         "q": "Un point de recharge est-il libre à la borne du {address} en ce moment ?",
-        "a": "CCS et Type 2 jusqu’à {kw} kW, à partir de {euro},{cent} €/kWh (taxe non précisée); {free} points de recharge libres sur {total}.",
+        "a": "CCS et Type 2 jusqu’à {kw} kW, à partir de {euro},{cent} €/kWh (taxe non précisée); points de recharge libres : {free} sur {total}.",
         "note": "L’occupation arrive en direct via le portail de données du Bade-Wurtemberg, qui recense aussi des bornes bien au-delà de ce Land."
       },
       "lsr": {
@@ -423,7 +423,7 @@
       "muenster": {
         "title": "Le jalonnement des parkings de Münster, en direct",
         "q": "Combien de places sont libres au parking {name} à Münster ?",
-        "a": "Places libres : {free} sur {total}, et {more} autres parkings à proximité, chacun avec son propre décompte.",
+        "a": "Places libres : {free} sur {total}, et {more, plural, one {# autre parking} other {# autres parkings}} à proximité, chacun avec son propre décompte.",
         "note": "L’occupation vient en direct du système de jalonnement des parkings de la ville de Münster. Un parking qui ne signale rien n’est jamais dit « complet » par ViaFrei."
       },
       "motorway": {
@@ -483,7 +483,7 @@
       "region": {
         "title": "Ponctualité dans tout un Land",
         "q": "Les bus et les trains de Rhénanie-du-Nord-Westphalie sont-ils à l’heure en ce moment ?",
-        "a": "{share} % des trajets des 30 dernières minutes ont été signalés en retard au moins une fois ({late} sur {trips}) ; en outre, {skipped} trajets sautent au moins un arrêt.",
+        "a": "{share} % des trajets des 30 dernières minutes ont été signalés en retard au moins une fois ({late} sur {trips}) ; en outre, {skipped, plural, one {# trajet saute} other {# trajets sautent}} au moins un arrêt.",
         "note": "La Rhénanie-du-Nord-Westphalie répond comme une seule région, cumulée sur tout le Land. ViaFrei donne des totaux par région, pas par ligne."
       },
       "tomorrow": {
@@ -509,7 +509,7 @@
         "q": "Où le Super E10 est-il le moins cher à Cologne en ce moment ?"
       },
       "charger": {
-        "a": "À {site} : {free} points libres, {busy} occupés — l’état date du {t}, peut-être périmé.",
+        "a": "À {site} : points libres : {free}, occupés : {busy} — l’état date du {t}, peut-être périmé.",
         "title": "État en direct à une borne",
         "q": "Un point de recharge est-il libre au {address} en ce moment ?",
         "note": "Nous ne donnons l’occupation en direct que là où l’opérateur la publie – ici via e-clearing.net. Sans signalement, la réponse est « pas de données d’état », jamais « libre »."
@@ -523,7 +523,7 @@
       "train": {
         "title": "Train régional, à l’heure ou pas",
         "q": "Le prochain train régional de {station} pour {dest} est-il à l’heure ?",
-        "a": "Oui : {line} à {planned}, voie {platform}, à l’heure — comme {n} trains régionaux sur {all} jusqu’à {last}.",
+        "a": "Oui : {line} à {planned}, voie {platform}, à l’heure — comme {n, plural, one {# train régional} other {# trains régionaux}} sur {all} jusqu’à {last}.",
         "note": "Quand l’interface horaires de la Deutsche Bahn ne donne pas d’heures en direct, ViaFrei ajoute les trains régionaux et S-Bahn issus de DELFI SIRI ET – dans un bloc à part, jamais mélangés aux lignes de la compagnie ferroviaire."
       },
       "fuelroad": {
@@ -537,7 +537,7 @@
       "carpark": {
         "title": "Un parking avec des places libres",
         "q": "Combien de places sont libres au parking {name} à Cologne ?",
-        "a": "Places libres : {free} sur {total}, et {more} autres parkings à proximité, chacun avec son propre décompte.",
+        "a": "Places libres : {free} sur {total}, et {more, plural, one {# autre parking} other {# autres parkings}} à proximité, chacun avec son propre décompte.",
         "note": "Le nom, l’emplacement et le nombre de places proviennent du tableau des parkings de la ville de Cologne, l’occupation de son flux en direct. Si le dernier signalement est trop ancien, ViaFrei dit « dernier signalement » au lieu de « libre »."
       },
       "lorry": {

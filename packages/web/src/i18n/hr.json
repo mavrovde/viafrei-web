@@ -231,7 +231,7 @@
         "title": "Na kolodvoru",
         "scene": "S dječjim kolicima, invalidskim kolicima ili prtljagom: radi li dizalo do perona?",
         "q1": "Radi li dizalo na glavnom kolodvoru u Kölnu?",
-        "a1": "Kolodvor {station}: u pogonu je {working} od {total} prijavljenih dizala; za jedno željeznica ne javlja stanje.",
+        "a1": "Kolodvor {station}, prijavljena dizala u pogonu: {working} od {total}; za jedno željeznica ne javlja stanje.",
         "limit": "Dizala i pokretne stepenice na kolodvorima Deutsche Bahna; drugi operateri još ne.",
         "q2": "Jesu li sva dizala na kolodvoru Erlangen u pogonu?",
         "a2": "Da: jedino prijavljeno dizalo na kolodvoru {station}, do kolosijeka {platforms}, u pogonu je.",
@@ -266,7 +266,7 @@
         "title": "Parkiranje",
         "scene": "Ostavite auto na kolodvoru — ili kao vozač kamiona isplanirajte pauzu.",
         "q1": "Gdje je garaža blizu glavnog kolodvora u Kölnu?",
-        "a1": "{p1}: posljednje javljeno slobodno {f1} od {t1} mjesta; {p2}: {f2} od {t2} — obje unutar 300 m.",
+        "a1": "{p1}: posljednje javljena slobodna mjesta: {f1} od {t1}; {p2}: {f2} od {t2} — obje unutar 300 m.",
         "limit": "Slobodna mjesta samo ondje gdje ih operater objavljuje — inače broj mjesta, a ne koliko su popunjena.",
         "q2": "Gdje na A9 ima parkirališta za kamione?",
         "a2": "Na primjer {p1}, {p2} i {p3}; podatke o popunjenosti ondje nitko ne objavljuje.",
@@ -363,7 +363,7 @@
       "stadtbahn": {
         "title": "Pokretne stepenice na glavnom kolodvoru",
         "q": "Koje pokretne stepenice na kolodvoru {station} trenutačno ne rade?",
-        "a": "{out} od {total} prijavljenih uređaja ne radi, među njima {rebuild} zbog pregradnje. Broje se uređaji koje Deutsche Bahn prijavljuje za kolodvor; uređaji gradskog prijevoza nisu uključeni.",
+        "a": "Prijavljeni uređaji izvan pogona: {out} od {total}, od toga zbog pregradnje: {rebuild}. Broje se uređaji koje Deutsche Bahn prijavljuje za kolodvor; uređaji gradskog prijevoza nisu uključeni.",
         "note": "Iz podataka Deutsche Bahna o liftovima i pokretnim stepenicama — svaki uređaj sa svojim stanjem i, gdje ga Bahn navodi, razlogom."
       },
       "bikes": {
@@ -375,13 +375,13 @@
       "lift": {
         "title": "Dizala na kolodvoru",
         "q": "Koja su dizala na kolodvoru {station} trenutačno izvan pogona?",
-        "a": "Nijedno nije prijavljeno kao izvan pogona: u pogonu je {working} od {total} dizala. Jedno dizalo do kolosijeka {platforms} nije nadzirano – stanje mu je nepoznato.",
+        "a": "Nijedno nije prijavljeno kao izvan pogona; dizala u pogonu: {working} od {total}. Jedno dizalo do kolosijeka {platforms} nije nadzirano – stanje mu je nepoznato.",
         "note": "Za kolodvore Deutsche Bahna, čita se svakih 20 minuta. Što posljednja obavijest ne spominje, to je „nepoznato“ – nikad „u pogonu“."
       },
       "alert": {
         "title": "Obavijesti o smetnjama za autobuse i vlakove",
         "q": "Postoje li trenutačno obavijesti o smetnjama za autobuse i vlakove u Donjoj Saskoj?",
-        "a": "Vrijedi {count, plural, one {# obavijest} few {# obavijesti} other {# obavijesti}}; osim toga, {share} % vožnji u posljednjih 30 minuta barem je jednom kasnilo ({late} od {trips}).",
+        "a": "{count, plural, one {Vrijedi # obavijest} few {Vrijede # obavijesti} other {Vrijedi # obavijesti}}; osim toga, {share} % vožnji u posljednjih 30 minuta barem je jednom kasnilo ({late} od {trips}).",
         "note": "Obavijesti prometnih udruženja preko DELFI-ja, samo dok vrijede. Obavijest bez stanice ViaFrei svrstava u saveznu zemlju prema njezinoj prometnoj mreži i kaže da se može odnositi i na susjednu saveznu zemlju."
       },
       "enbw": {
@@ -399,7 +399,7 @@
       "ocpdb": {
         "title": "Uživo slobodno ili zauzeto – usred Kölna",
         "q": "Je li na punionici {address} trenutačno slobodan priključak?",
-        "a": "CCS i Tip 2 do {kw} kW, od {euro},{cent} €/kWh (porez nije naveden); {free} od {total} priključaka je slobodno.",
+        "a": "CCS i Tip 2 do {kw} kW, od {euro},{cent} €/kWh (porez nije naveden); slobodni priključci: {free} od {total}.",
         "note": "Popunjenost dolazi uživo preko podatkovnog portala Baden-Württemberga, koji navodi i punionice daleko izvan te savezne zemlje."
       },
       "lsr": {
@@ -411,7 +411,7 @@
       "hamburg": {
         "title": "Garaža u središtu Hamburga",
         "q": "Gdje mogu parkirati blizu stanice {stop} u Hamburgu?",
-        "a": "{park}: slobodno {free} od {total} mjesta. Grad Hamburg sam kaže: „Ovi podaci u stvarnom vremenu su neprovjereni.“",
+        "a": "{park}: slobodna mjesta: {free} od {total}. Grad Hamburg sam kaže: „Ovi podaci u stvarnom vremenu su neprovjereni.“",
         "note": "Popunjenost hamburških garaža dolazi uživo od grada; ViaFrei uvijek prenosi njegovu napomenu da su podaci neprovjereni."
       },
       "hhworks": {
@@ -423,7 +423,7 @@
       "muenster": {
         "title": "Sustav za navođenje na parkiranje u Münsteru, uživo",
         "q": "Koliko je slobodnih mjesta u {name} u Münsteru?",
-        "a": "Slobodno {free} od {total} mjesta – a u blizini još garaža: {more}, svaka sa svojom popunjenošću.",
+        "a": "Slobodna mjesta: {free} od {total} – a u blizini još garaža: {more}, svaka sa svojom popunjenošću.",
         "note": "Popunjenost dolazi uživo iz sustava za navođenje na parkiranje grada Münstera. Garažu koja ništa ne javlja ViaFrei nikad ne naziva „punom“."
       },
       "motorway": {
@@ -483,7 +483,7 @@
       "region": {
         "title": "Točnost u cijeloj saveznoj državi",
         "q": "Voze li autobusi i vlakovi u Sjevernoj Rajni-Vestfaliji trenutačno na vrijeme?",
-        "a": "{share} % vožnji u posljednjih 30 minuta barem je jednom prijavljeno kao kašnjenje ({late} od {trips}); osim toga, {skipped} vožnji preskače barem jedno stajalište.",
+        "a": "{share} % vožnji u posljednjih 30 minuta barem je jednom prijavljeno kao kašnjenje ({late} od {trips}); osim toga, {skipped, plural, one {# vožnja preskače} few {# vožnje preskaču} other {# vožnji preskače}} barem jedno stajalište.",
         "note": "Sjeverna Rajna-Vestfalija odgovara kao jedna regija — zbrojeno za cijelu saveznu državu. ViaFrei daje zbrojeve po regiji, ne po liniji."
       },
       "tomorrow": {
@@ -509,7 +509,7 @@
         "q": "Gdje je Super E10 u Kölnu trenutačno najjeftiniji?"
       },
       "charger": {
-        "a": "{site}: {free} priključaka slobodno, {busy} zauzeto – stanje je od {t}, moguće zastarjelo.",
+        "a": "{site}: slobodni priključci: {free}, zauzeti: {busy} – stanje je od {t}, moguće zastarjelo.",
         "title": "Stanje uživo na punionici",
         "q": "Je li na adresi {address} trenutačno slobodan priključak?",
         "note": "Popunjenost uživo navodimo samo ondje gdje je operater objavljuje – ovdje preko e-clearing.net. Bez obavijesti odgovor je „nema podataka o stanju“, nikad „slobodno“."
@@ -523,7 +523,7 @@
       "train": {
         "title": "Regionalni vlakovi, na vrijeme ili ne",
         "q": "Vozi li sljedeći regionalni vlak od {station} do {dest} na vrijeme?",
-        "a": "Da: {line} u {planned} s kolosijeka {platform}, na vrijeme – kao i {n} od {all} regionalnih vlakova do {last}.",
+        "a": "Da: {line} u {planned} s kolosijeka {platform}, na vrijeme – kao i {n} od {all, plural, one {# regionalnog vlaka} few {# regionalna vlaka} other {# regionalnih vlakova}} do {last}.",
         "note": "Kad sučelje voznog reda Deutsche Bahna ne daje vremena uživo, ViaFrei dodaje regionalne i S-Bahn vlakove iz DELFI SIRI ET – u vlastitom bloku, nikad pomiješane s linijama željeznice."
       },
       "fuelroad": {
@@ -537,7 +537,7 @@
       "carpark": {
         "title": "Garaža sa slobodnim mjestima",
         "q": "Koliko je slobodnih mjesta u garaži {name} u Kölnu?",
-        "a": "Slobodno {free} od {total} mjesta – a u blizini još garaža: {more}, svaka sa svojom popunjenošću.",
+        "a": "Slobodna mjesta: {free} od {total} – a u blizini još garaža: {more}, svaka sa svojom popunjenošću.",
         "note": "Ime, lokacija i broj mjesta dolaze iz tablice garaža grada Kölna, popunjenost iz njegovog izvora uživo. Ako je posljednja obavijest prestara, ViaFrei kaže „posljednje javljeno“ umjesto „slobodno“."
       },
       "lorry": {

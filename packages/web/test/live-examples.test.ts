@@ -721,7 +721,7 @@ describe("the v1.8.16 cards: the Stadtbahn lifts (#487) and the shared bikes (#4
     expect(e.values).toEqual({ out: "6", total: "42", rebuild: "4", asOf: "28.12.2026, 02:19" });
     expect(Number(e.values["rebuild"])).toBeLessThanOrEqual(Number(e.values["out"]));
     expect(answer(e, "de")).toBe(
-      "6 von 42 gemeldeten Anlagen sind außer Betrieb, darunter 4 im Umbau. Gezählt sind die Anlagen, die die Bahn für den Bahnhof meldet; Anlagen städtischer Verkehrsbetriebe fehlen.",
+      "6 von 42 gemeldeten Anlagen sind außer Betrieb, davon im Umbau: 4. Gezählt sind die Anlagen, die die Bahn für den Bahnhof meldet; Anlagen städtischer Verkehrsbetriebe fehlen.",
     );
     expect(marks(e)).toEqual([]);
   });

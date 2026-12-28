@@ -231,7 +231,7 @@
         "title": "Stotyje",
         "scene": "Su vežimėliu, neįgaliojo vežimėliu ar bagažu: ar veikia liftas į peroną?",
         "q1": "Ar veikia liftas Kelno centrinėje stotyje?",
-        "a1": "{station}: veikia {working} iš {total} nurodytų liftų; vieno būsenos geležinkelis nepraneša.",
+        "a1": "{station}, veikiantys nurodyti liftai: {working} iš {total}; vieno būsenos geležinkelis nepraneša.",
         "limit": "Liftai ir eskalatoriai Deutsche Bahn stotyse; kitų operatorių kol kas ne.",
         "q2": "Ar veikia visi liftai Erlangeno stotyje?",
         "a2": "Taip: vienintelis nurodytas liftas stotyje {station}, į peroną {platforms}, veikia.",
@@ -246,9 +246,9 @@
         "a1more": "Visame A8 dar nurodyta: uždarymų {closures}, kelio darbų įrašų {works}.",
         "limit": "Jokio maršruto planavimo: sakome, kas vyksta greitkelyje, o ne kuriuo keliu jums važiuoti.",
         "q2": "Kokie kelio darbai šiuo metu vyksta A7?",
-        "a2": "Kelio darbų ruožai: mažiausiai {count}, nuo {from} iki {to}; viena tęsiasi iki {until}.",
+        "a2": "Kelio darbų ruožai: mažiausiai {count}, nuo {from} iki {to}; vienas tęsiasi iki {until}.",
         "q3": "Savaitgalį važiuoju A2 — kokių kelio darbų tikėtis?",
-        "a3": "Kelio darbų ruožai: mažiausiai {count}, nuo {from} iki {to}; viena tęsiasi iki {until}."
+        "a3": "Kelio darbų ruožai: mažiausiai {count}, nuo {from} iki {to}; vienas tęsiasi iki {until}."
       },
       "jam": {
         "title": "Spūstyje",
@@ -363,7 +363,7 @@
       "stadtbahn": {
         "title": "Eskalatoriai pagrindinėje stotyje",
         "q": "Kurie eskalatoriai stotyje {station} šiuo metu neveikia?",
-        "a": "Iš {total} pranešamų įrenginių {out} neveikia, iš jų {rebuild} rekonstruojami. Skaičiuojami įrenginiai, apie kuriuos Deutsche Bahn praneša šioje stotyje; miesto transporto įmonių įrenginių čia nėra.",
+        "a": "Neveikiantys įrenginiai, apie kuriuos pranešama: {out} iš {total}, iš jų rekonstruojami: {rebuild}. Skaičiuojami įrenginiai, apie kuriuos Deutsche Bahn praneša šioje stotyje; miesto transporto įmonių įrenginių čia nėra.",
         "note": "Iš Deutsche Bahn liftų ir eskalatorių duomenų — kiekvienas įrenginys su savo būsena ir, kur Bahn ją nurodo, priežastimi."
       },
       "bikes": {
@@ -375,7 +375,7 @@
       "lift": {
         "title": "Liftai stotyje",
         "q": "Kurie liftai stotyje {station} šiuo metu neveikia?",
-        "a": "Nė vienas nepraneštas kaip neveikiantis: veikia {working} iš {total} liftų. Vienas liftas į peronus {platforms} nestebimas – jo būsena nežinoma.",
+        "a": "Nė vienas nepraneštas kaip neveikiantis; veikiantys liftai: {working} iš {total}. Vienas liftas į peronus {platforms} nestebimas – jo būsena nežinoma.",
         "note": "Deutsche Bahn stotims, nuskaitoma kas 20 minučių. Tai, ko naujausias pranešimas nemini, yra „nežinoma“ – niekada ne „veikia“."
       },
       "alert": {
@@ -453,7 +453,7 @@
       "bwroad": {
         "title": "Kelio darbai regioniniame kelyje",
         "q": "Ar šią savaitę L1100 kelyje Badene-Viurtemberge planuojami kelio darbai?",
-        "a": "Kelio darbų ruožai: {count}, nuo {from} iki {to}; viena tęsiasi iki {until}.",
+        "a": "Kelio darbų ruožai: {count}, nuo {from} iki {to}; vienas tęsiasi iki {until}.",
         "note": "Badeno-Viurtembergo transporto ministerija savo kelio darbus (BEMaS) skelbia per MobiData BW. ViaFrei į juos atsako federaliniams ir regioniniams keliams, pagal ruožą ir laikotarpį – planuojami darbai kaip planuojami, be gyvo vėlavimo."
       },
       "kiel": {
@@ -483,13 +483,13 @@
       "region": {
         "title": "Punktualumas visoje federalinėje žemėje",
         "q": "Ar Šiaurės Reine-Vestfalijoje autobusai ir traukiniai šiuo metu važiuoja laiku?",
-        "a": "{share} % per 30 minučių stebėtų reisų bent kartą buvo pranešta kaip vėluojantys ({late} iš {trips}); be to, {skipped} reisų praleidžia bent vieną stotelę.",
+        "a": "{share} % per 30 minučių stebėtų reisų bent kartą buvo pranešta kaip vėluojantys ({late} iš {trips}); be to, {skipped, plural, one {# reisas praleidžia} few {# reisai praleidžia} many {# reiso praleidžia} other {# reisų praleidžia}} bent vieną stotelę.",
         "note": "Šiaurės Reinas-Vestfalija atsako kaip vienas regionas — sumuota visoje žemėje. ViaFrei pateikia sumas pagal regioną, o ne pagal liniją."
       },
       "tomorrow": {
         "title": "Kelio darbai rytojaus maršrute",
         "q": "Kokie kelio darbai rytoj planuojami A7?",
-        "a": "Kelio darbų ruožai: mažiausiai {count}, nuo {from} iki {to}; viena tęsiasi iki {until}.",
+        "a": "Kelio darbų ruožai: mažiausiai {count}, nuo {from} iki {to}; vienas tęsiasi iki {until}.",
         "note": "Planuojami kelio darbai iš Federalinio kelių tyrimų instituto ir Autobahn GmbH (jos 14 dienų sąrašas ir trumpu laiku planuojami darbai): ruožas ir laikotarpis, be gyvo vėlavimo — kas vyksta šiuo metu, ViaFrei atsako iš greitkelių pranešimų."
       },
       "closure": {
@@ -523,7 +523,7 @@
       "train": {
         "title": "Regioniniai traukiniai: laiku ar ne",
         "q": "Ar kitas regioninis traukinys iš {station} į {dest} važiuoja laiku?",
-        "a": "Taip: {line} {planned} iš kelio {platform}, laiku — kaip ir {n} iš {all} regioninių traukinių iki {last}.",
+        "a": "Taip: {line} {planned} iš kelio {platform}, laiku — kaip ir {n} iš {all, plural, one {# regioninio traukinio} few {# regioninių traukinių} many {# regioninio traukinio} other {# regioninių traukinių}} iki {last}.",
         "note": "Kai Deutsche Bahn tvarkaraščių sąsaja neduoda gyvų laikų, ViaFrei prideda regioninius ir S-Bahn traukinius iš DELFI SIRI ET – atskirame bloke, niekada nesumaišytus su geležinkelio linijomis."
       },
       "fuelroad": {

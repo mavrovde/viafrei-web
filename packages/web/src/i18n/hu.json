@@ -446,7 +446,7 @@
       },
       "saxony": {
         "title": "Útépítés egy tartományi úton",
-        "q": "Van ezen a héten útépítés a S172-on Szászországban?",
+        "q": "Van ezen a héten útépítés az S172-n Szászországban?",
         "a": "Egy útépítés itt: {site}, {from} és {to} között.",
         "note": "A szász útügyi és közlekedési hivatal háromóránként újra közzéteszi hosszabb idejű munkaterületeit. A ViaFrei ezekből a szövetségi és tartományi utakra válaszol, szakasz és időszak szerint – élő késés nélkül."
       },

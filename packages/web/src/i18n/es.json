@@ -363,7 +363,7 @@
       "stadtbahn": {
         "title": "Escaleras mecánicas en una estación central",
         "q": "¿Qué escaleras mecánicas de la estación {station} están fuera de servicio ahora mismo?",
-        "a": "{out} de {total} instalaciones notificadas están fuera de servicio, entre ellas {rebuild} en obras de reforma. Se cuentan las instalaciones que Deutsche Bahn notifica para la estación; las de los transportes urbanos no están incluidas.",
+        "a": "{out} de {total} instalaciones notificadas {out, plural, one {está fuera} other {están fuera}} de servicio, de ellas en obras de reforma: {rebuild}. Se cuentan las instalaciones que Deutsche Bahn notifica para la estación; las de los transportes urbanos no están incluidas.",
         "note": "De los datos de Deutsche Bahn sobre ascensores y escaleras mecánicas: cada instalación con su estado y, donde la Bahn lo indica, el motivo."
       },
       "bikes": {
@@ -423,7 +423,7 @@
       "muenster": {
         "title": "El guiado de aparcamientos de Münster, en directo",
         "q": "¿Cuántas plazas hay libres en {name} de Münster?",
-        "a": "Plazas libres: {free} de {total}, y {more} aparcamientos más cerca, cada uno con su propio recuento.",
+        "a": "Plazas libres: {free} de {total}, y {more, plural, one {# aparcamiento} other {# aparcamientos}} más cerca, cada uno con su propio recuento.",
         "note": "La ocupación llega en directo del sistema de guiado de aparcamientos de la ciudad de Münster. ViaFrei nunca llama «completo» a un aparcamiento que no informa de nada."
       },
       "motorway": {
@@ -483,7 +483,7 @@
       "region": {
         "title": "Puntualidad en todo un estado federado",
         "q": "¿Circulan ahora con puntualidad los autobuses y trenes de Renania del Norte-Westfalia?",
-        "a": "El {share} % de los trayectos de los últimos 30 minutos se notificó con retraso al menos una vez ({late} de {trips}); además, {skipped} trayectos omiten al menos una parada.",
+        "a": "El {share} % de los trayectos de los últimos 30 minutos se notificó con retraso al menos una vez ({late} de {trips}); además, {skipped, plural, one {# trayecto omite} other {# trayectos omiten}} al menos una parada.",
         "note": "Renania del Norte-Westfalia responde como una sola región, sumada en todo el estado. ViaFrei da totales por región, no por línea."
       },
       "tomorrow": {
@@ -509,7 +509,7 @@
         "q": "¿Dónde está más barata la Super E10 en Colonia ahora mismo?"
       },
       "charger": {
-        "a": "En {site}: {free} puntos libres, {busy} ocupados; el estado es del {t}, posiblemente desactualizado.",
+        "a": "En {site}: puntos libres: {free}, ocupados: {busy}; el estado es del {t}, posiblemente desactualizado.",
         "title": "Estado en directo en un cargador",
         "q": "¿Hay un punto de recarga libre ahora mismo en {address}?",
         "note": "Solo damos la ocupación en directo donde el operador la publica, aquí a través de e-clearing.net. Sin aviso, la respuesta es «sin datos de estado», nunca «libre»."
@@ -537,7 +537,7 @@
       "carpark": {
         "title": "Un aparcamiento con plazas libres",
         "q": "¿Cuántas plazas hay libres en el aparcamiento {name} de Colonia?",
-        "a": "Plazas libres: {free} de {total}, y {more} aparcamientos más cerca, cada uno con su propio recuento.",
+        "a": "Plazas libres: {free} de {total}, y {more, plural, one {# aparcamiento} other {# aparcamientos}} más cerca, cada uno con su propio recuento.",
         "note": "El nombre, la ubicación y el número de plazas proceden de la tabla de aparcamientos de la ciudad de Colonia, y la ocupación, de su canal en directo. Si el último aviso es demasiado antiguo, ViaFrei dice «último dato» en lugar de «libre»."
       },
       "lorry": {

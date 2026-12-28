@@ -214,7 +214,7 @@
         "q2": "When is the next train from Hanover Central Station, and is it late?",
         "q3": "Are any trains on the Cologne Central Station departure board cancelled in the next hour?",
         "a2": "First by the timetable is the {l1} to {d1} at {t1} from platform {p1}, next the {l2} to {d2} at {t2} from platform {p2} — both on time.",
-        "a3": "One is cancelled, the {l0} to {d0} at {t0}: {n} departures up to {last}; the biggest delay is {l1} to {d1}, +{delay} min."
+        "a3": "One is cancelled, the {l0} to {d0} at {t0}: {n, plural, one {# departure} other {# departures}} up to {last}; the biggest delay is {l1} to {d1}, +{delay} min."
       },
       "bus": {
         "title": "By bus and tram",
@@ -225,13 +225,13 @@
         "limit": "We will show the timetable of every bus and tram stop once it is loaded — until then, stations and the situation in your region.",
         "a2": "Next are the {l1} to {d1} at {t1} from platform {p1} and the {l2} to {d2} at {t2} from platform {p2} — both on time.",
         "q3": "Are trains leaving Leipzig main station late right now?",
-        "a3": "No: the next {n} departures up to {last} are reported on time, first the {l1} to {d1} at {t1} from platform {p1}."
+        "a3": "No: the next departures up to {last} ({n}) are reported on time, first the {l1} to {d1} at {t1} from platform {p1}."
       },
       "station": {
         "title": "At the station",
         "scene": "With a pram, a wheelchair or luggage: is the lift to the platform working?",
         "q1": "Is the lift at Cologne Central Station working?",
-        "a1": "At {station}, {working} of {total} reported lifts are in service; for one the railway reports no status.",
+        "a1": "At {station}, {working} of {total} reported lifts {working, plural, one {is in} other {are in}} service; for one the railway reports no status.",
         "limit": "Lifts and escalators at Deutsche Bahn stations; other operators not yet.",
         "q2": "Are all lifts at Erlangen station in service?",
         "a2": "Yes: the one lift reported at {station}, to platform {platforms}, is in service.",
@@ -243,7 +243,7 @@
         "scene": "Before you set off: jams, closures, roadworks — and where fuel is cheap right now.",
         "q1": "Is the A8 towards Munich clear right now?",
         "a1": "Yes: no jam is reported on the whole A8 right now, so none towards Munich either.",
-        "a1more": "Across the whole A8, {closures} closures and {works} roadworks entries are listed as well.",
+        "a1more": "Also listed across the whole A8: {closures, plural, one {# closure} other {# closures}} and {works, plural, one {# roadworks entry} other {# roadworks entries}}.",
         "limit": "No route planning: we say what is happening on the motorway, not which way you should drive.",
         "q2": "Which roadworks are on the A7 right now?",
         "a2": "Roadworks sites: at least {count}, from {from} to {to}; one of them runs until {until}.",
@@ -255,11 +255,11 @@
         "scene": "Jams on the motorway and around the cities: where traffic stands, how much time it costs — and whether there is a closure tonight.",
         "q1": "How much time is the jam on the A3 between Frankfurt and Würzburg costing right now?",
         "a1": "None: no jam is reported on the whole A3 right now, so none between Frankfurt and Würzburg either.",
-        "a1more": "Listed on the A3: {closures} closures and {works} roadworks entries.",
+        "a1more": "Listed on the A3: {closures, plural, one {# closure} other {# closures}} and {works, plural, one {# roadworks entry} other {# roadworks entries}}.",
         "limit": "In cities we see the urban motorways, and in Berlin, Cologne and Hanover also the city's own traffic messages — not yet the situation on every street. Hamburg's messages and Cologne's traffic state have been requested from the providers.",
         "q2": "Is traffic backed up on the Cologne motorway ring right now — A1, A3 or A4?",
         "q3": "Is the A7 closed in Hamburg today?",
-        "a3": "A closure is reported between the {a} and {b} junctions (widening to eight lanes, new {tunnel}); along the whole A7 there are {n} closures.",
+        "a3": "A closure is reported between the {a} and {b} junctions (widening to eight lanes, new {tunnel}); along the whole A7 {n, plural, one {there is # closure} other {there are # closures}}.",
         "a2": "No: no jam is reported on the A1, A3 or A4 right now, so none on the Cologne ring either."
       },
       "parking": {
@@ -363,13 +363,13 @@
       "stadtbahn": {
         "title": "Escalators at a main station",
         "q": "Which escalators at {station} station are out of service right now?",
-        "a": "{out} of {total} reported facilities are out of service, among them {rebuild} being rebuilt. Counted are the facilities Deutsche Bahn reports for this station; facilities of city transport operators are not included.",
+        "a": "{out} of {total} reported facilities {out, plural, one {is out} other {are out}} of service, of these being rebuilt: {rebuild}. Counted are the facilities Deutsche Bahn reports for this station; facilities of city transport operators are not included.",
         "note": "From Deutsche Bahn's data on lifts and escalators — each facility with its status and, where the Bahn gives one, the reason."
       },
       "bikes": {
         "title": "Shared bikes at the station, live",
         "q": "Where can I find a free hire bike near {station}?",
-        "a": "{dock} dock by {operator}: {free} bikes free, and {docks} docks within {radius} km, each with its own count.",
+        "a": "{dock} dock by {operator}: {free, plural, one {# bike} other {# bikes}} free, and {docks, plural, one {# dock} other {# docks}} within {radius} km, each with its own count.",
         "note": "Free bikes come live from the bike-share systems' open data; ViaFrei says only what a dock is reporting right now."
       },
       "lift": {
@@ -381,7 +381,7 @@
       "alert": {
         "title": "Bus and rail service alerts",
         "q": "Are there any bus and rail service alerts in Lower Saxony right now?",
-        "a": "{count} alerts are in force; also, {share} % of the trips in the last 30 minutes were late at least once ({late} of {trips}).",
+        "a": "{count, plural, one {# alert is} other {# alerts are}} in force; also, {share} % of the trips in the last 30 minutes were late at least once ({late} of {trips}).",
         "note": "Alerts from the transport associations via DELFI, only while they are in force. An alert that names no stop is placed in a Land by its network, and ViaFrei says that it may concern a neighbouring Land too."
       },
       "enbw": {
@@ -423,7 +423,7 @@
       "muenster": {
         "title": "Münster's parking guidance, live",
         "q": "How many spaces are free at {name} in Münster?",
-        "a": "{free} of {total} spaces free, plus {more} more car parks nearby, each with its own count.",
+        "a": "{free} of {total} spaces free, plus {more, plural, one {# more car park} other {# more car parks}} nearby, each with its own count.",
         "note": "Occupancy comes live from the City of Münster's parking guidance system. A car park that reports nothing is never called “full” by ViaFrei."
       },
       "motorway": {
@@ -465,7 +465,7 @@
       "truckstop": {
         "title": "Secure lorry parking on the A7",
         "q": "Is there a free lorry space at {name} on the A7 tonight?",
-        "a": "{free} lorry spaces free, as the operator reports them.",
+        "a": "Free lorry spaces: {free}, as the operator reports them.",
         "note": "The operator of these secure lorry parks publishes their free spaces; ViaFrei shows them beside the rest areas, which publish no occupancy, and never adds the two together."
       },
       "parkride": {
@@ -483,7 +483,7 @@
       "region": {
         "title": "Punctuality across a state",
         "q": "Are buses and trains in North Rhine-Westphalia running on time right now?",
-        "a": "{share} % of the trips in the last 30 minutes were reported late at least once ({late} of {trips}); also, {skipped} trips skip at least one stop.",
+        "a": "{share} % of the trips in the last 30 minutes were reported late at least once ({late} of {trips}); also, {skipped, plural, one {# trip skips} other {# trips skip}} at least one stop.",
         "note": "North Rhine-Westphalia answers as one region — summed over the whole state. ViaFrei gives totals per region, not per line."
       },
       "tomorrow": {
@@ -509,7 +509,7 @@
         "q": "Where is Super E10 cheapest in Cologne right now?"
       },
       "charger": {
-        "a": "At {site}: {free} charging points free, {busy} occupied — the status dates from {t}, possibly outdated.",
+        "a": "At {site}: charging points free: {free}, occupied: {busy} — the status dates from {t}, possibly outdated.",
         "title": "Live status at a charger",
         "q": "Is a charging point free at {address} right now?",
         "note": "We give live occupancy only where the operator publishes it – here through e-clearing.net. Without a report the answer is “no status data”, never “free”."
@@ -537,13 +537,13 @@
       "carpark": {
         "title": "A car park with free spaces",
         "q": "How many spaces are free in the {name} car park in Cologne?",
-        "a": "{free} of {total} spaces free, plus {more} more car parks nearby, each with its own count.",
+        "a": "{free} of {total} spaces free, plus {more, plural, one {# more car park} other {# more car parks}} nearby, each with its own count.",
         "note": "Name, location and number of spaces come from the City of Cologne's car-park table, occupancy from its live feed. If the latest report is too old, ViaFrei says “last reported” instead of “free”."
       },
       "lorry": {
         "title": "Lorry parking with free spaces",
         "q": "How many lorry spaces are free at {name} right now?",
-        "a": "{free} lorry spaces free, as the operator reports them.",
+        "a": "Free lorry spaces: {free}, as the operator reports them.",
         "note": "We give free spaces only where the operator publishes them – here every 15 minutes. If a value stays the same for six hours, ViaFrei says “last reported” instead of “free”."
       }
     },

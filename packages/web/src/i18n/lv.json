@@ -231,7 +231,7 @@
         "title": "Stacijā",
         "scene": "Ar bērnu ratiņiem, ratiņkrēslu vai bagāžu: vai lifts uz peronu darbojas?",
         "q1": "Vai lifts Ķelnes centrālajā stacijā darbojas?",
-        "a1": "{station}: darbojas {working} no {total} norādītajiem liftiem; par vienu dzelzceļš statusu neziņo.",
+        "a1": "{station}, norādītie lifti, kas darbojas: {working} no {total}; par vienu dzelzceļš statusu neziņo.",
         "limit": "Lifti un eskalatori Deutsche Bahn stacijās; citu operatoru pagaidām nav.",
         "q2": "Vai visi lifti Erlangenes stacijā darbojas?",
         "a2": "Jā: vienīgais norādītais lifts stacijā {station}, uz peronu {platforms}, darbojas.",
@@ -363,7 +363,7 @@
       "stadtbahn": {
         "title": "Eskalatori galvenajā stacijā",
         "q": "Kuri eskalatori stacijā {station} pašlaik nedarbojas?",
-        "a": "No {total} ziņotajām iekārtām {out} nedarbojas, tostarp {rebuild} pārbūvē. Tiek skaitītas iekārtas, par kurām Deutsche Bahn ziņo šai stacijai; pilsētas transporta uzņēmumu iekārtas nav iekļautas.",
+        "a": "Ziņotās iekārtas, kas nedarbojas: {out} no {total}, tostarp pārbūvē: {rebuild}. Tiek skaitītas iekārtas, par kurām Deutsche Bahn ziņo šai stacijai; pilsētas transporta uzņēmumu iekārtas nav iekļautas.",
         "note": "No Deutsche Bahn datiem par liftiem un eskalatoriem — katra iekārta ar savu statusu un, ja Bahn to norāda, cēloni."
       },
       "bikes": {
@@ -375,7 +375,7 @@
       "lift": {
         "title": "Lifti stacijā",
         "q": "Kuri lifti stacijā {station} pašlaik nedarbojas?",
-        "a": "Par nevienu nav ziņots, ka tas nedarbojas: darbojas {working} no {total} liftiem. Viens lifts uz peroniem {platforms} netiek uzraudzīts – tā statuss nav zināms.",
+        "a": "Par nevienu nav ziņots, ka tas nedarbojas; lifti, kas darbojas: {working} no {total}. Viens lifts uz peroniem {platforms} netiek uzraudzīts – tā statuss nav zināms.",
         "note": "Deutsche Bahn stacijām, nolasa ik pēc 20 minūtēm. Tas, ko jaunākais ziņojums nemin, ir „nezināms“ – nekad „darbojas“."
       },
       "alert": {
@@ -399,7 +399,7 @@
       "ocpdb": {
         "title": "Tiešsaistē brīvs vai aizņemts, pašā Ķelnē",
         "q": "Vai uzlādes stacijā adresē {address} pašlaik ir brīvs uzlādes punkts?",
-        "a": "CCS un 2. tipa līdz {kw} kW, no {euro},{cent} €/kWh (nodoklis nav norādīts); brīvi {free} no {total} uzlādes punktiem.",
+        "a": "CCS un 2. tipa līdz {kw} kW, no {euro},{cent} €/kWh (nodoklis nav norādīts); brīvi uzlādes punkti: {free} no {total}.",
         "note": "Noslogojums nāk tiešsaistē caur Bādenes-Virtembergas datu portālu, kurā norādītas arī stacijas tālu ārpus šīs zemes."
       },
       "lsr": {
@@ -483,7 +483,7 @@
       "region": {
         "title": "Precizitāte visā federālajā zemē",
         "q": "Vai autobusi un vilcieni Ziemeļreinā-Vestfālenē pašlaik kursē laikā?",
-        "a": "{share} % pēdējo 30 minūšu braucienu vismaz vienu reizi tika ziņots kā kavējošies ({late} no {trips}); turklāt {skipped} braucieni izlaiž vismaz vienu pieturu.",
+        "a": "{share} % pēdējo 30 minūšu braucienu vismaz vienu reizi tika ziņots kā kavējošies ({late} no {trips}); turklāt {skipped, plural, zero {# braucieni izlaiž} one {# brauciens izlaiž} other {# braucieni izlaiž}} vismaz vienu pieturu.",
         "note": "Ziemeļreina-Vestfālene atbild kā viens reģions — summēts visā zemē. ViaFrei sniedz kopsummas pa reģioniem, nevis pa līnijām."
       },
       "tomorrow": {
@@ -509,7 +509,7 @@
         "q": "Kur Ķelnē pašlaik ir lētākais Super E10?"
       },
       "charger": {
-        "a": "{site}: brīvi {free} punkti, aizņemti {busy} — statuss no {t}, iespējams novecojis.",
+        "a": "{site}: brīvi punkti: {free}, aizņemti: {busy} — statuss no {t}, iespējams novecojis.",
         "title": "Tiešsaistes statuss uzlādes stacijā",
         "q": "Vai adresē {address} pašlaik ir brīvs uzlādes punkts?",
         "note": "Tiešsaistes noslogojumu sniedzam tikai tur, kur operators to publicē – šeit caur e-clearing.net. Bez ziņojuma atbilde ir „nav statusa datu“, nekad „brīvs“."
@@ -523,7 +523,7 @@
       "train": {
         "title": "Reģionālie vilcieni: laikā vai ne",
         "q": "Vai nākamais reģionālais vilciens no {station} uz {dest} ir laikā?",
-        "a": "Jā: {line} {planned} no ceļa {platform}, laikā — tāpat kā {n} no {all} reģionālajiem vilcieniem līdz {last}.",
+        "a": "Jā: {line} {planned} no ceļa {platform}, laikā — tāpat kā {n} no {all, plural, zero {# reģionālajiem vilcieniem} one {# reģionālā vilciena} other {# reģionālajiem vilcieniem}} līdz {last}.",
         "note": "Kad Deutsche Bahn sarakstu saskarne nesniedz tiešsaistes laikus, ViaFrei pievieno reģionālos un S-Bahn vilcienus no DELFI SIRI ET – atsevišķā blokā, nekad nesajauktus ar dzelzceļa līnijām."
       },
       "fuelroad": {

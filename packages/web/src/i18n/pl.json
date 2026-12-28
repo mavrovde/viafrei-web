@@ -231,7 +231,7 @@
         "title": "Na dworcu",
         "scene": "Z wózkiem dziecięcym, na wózku inwalidzkim albo z walizką: czy winda na peron działa?",
         "q1": "Czy winda na dworcu głównym w Kolonii działa?",
-        "a1": "Na stacji {station} działa {working} z {total} zgłoszonych wind; dla jednej kolej nie podaje stanu.",
+        "a1": "Stacja {station}, działające zgłoszone windy: {working} z {total}; dla jednej kolej nie podaje stanu.",
         "limit": "Windy i schody ruchome na dworcach Deutsche Bahn; innych przewoźników jeszcze nie.",
         "q2": "Czy na dworcu w Erlangen działają wszystkie windy?",
         "a2": "Tak: jedyna zgłoszona winda na stacji {station}, na tor {platforms}, działa.",
@@ -254,19 +254,19 @@
         "title": "W korku",
         "scene": "Korki na autostradzie i wokół miast: gdzie stoi ruch, ile to kosztuje czasu — i czy dziś w nocy będzie zamknięcie.",
         "q1": "Ile czasu kosztuje teraz korek na A3 między Frankfurtem a Würzburgiem?",
-        "a1": "Wcale: na całej A3 nie zgłoszono teraz korka, więc także między Frankfurtem a Würzburgiem.",
+        "a1": "Ani trochę: na całej A3 nie zgłoszono teraz korka, więc także między Frankfurtem a Würzburgiem.",
         "a1more": "Na A3 wymieniono: zamknięcia ({closures}) i wpisy o robotach drogowych ({works}).",
         "limit": "W miastach widzimy autostrady miejskie, a w Berlinie, Kolonii i Hanowerze także miejskie komunikaty drogowe — jeszcze nie sytuację na każdej ulicy. O komunikaty dla Hamburga i stan ruchu w Kolonii wystąpiliśmy do dostawców.",
         "q2": "Czy na obwodnicy autostradowej Kolonii — A1, A3 lub A4 — jest teraz korek?",
         "q3": "Czy A7 w Hamburgu jest dziś zamknięta?",
-        "a3": "Zgłoszono zamknięcie między węzłami {a} i {b} (rozbudowa do ośmiu pasów, nowy {tunnel}); na całej A7 jest {n, plural, one {# zamknięcie} few {# zamknięcia} many {# zamknięć} other {# zamknięcia}}.",
+        "a3": "Zgłoszono zamknięcie między węzłami {a} i {b} (rozbudowa do ośmiu pasów, nowy {tunnel}); na całej A7 {n, plural, one {jest # zamknięcie} few {są # zamknięcia} many {jest # zamknięć} other {jest # zamknięcia}}.",
         "a2": "Nie: na A1, A3 i A4 nie zgłoszono teraz korka, więc także na kolońskim ringu."
       },
       "parking": {
         "title": "Parkowanie",
         "scene": "Zostaw auto przy dworcu — albo jako kierowca ciężarówki zaplanuj przerwę.",
         "q1": "Gdzie jest parking wielopoziomowy w pobliżu dworca głównego w Kolonii?",
-        "a1": "{p1}: ostatnio zgłoszono wolne {f1} z {t1} miejsc; {p2}: {f2} z {t2} — oba najwyżej 300 m stąd.",
+        "a1": "{p1}: ostatnio zgłoszone wolne miejsca: {f1} z {t1}; {p2}: {f2} z {t2} — oba najwyżej 300 m stąd.",
         "limit": "Wolne miejsca tylko tam, gdzie operator je publikuje — w innych przypadkach liczba miejsc, a nie ich zajętość.",
         "q2": "Gdzie na A9 są parkingi dla ciężarówek?",
         "a2": "Na przykład {p1}, {p2} i {p3}; danych o zajętości nikt tam nie publikuje.",
@@ -363,7 +363,7 @@
       "stadtbahn": {
         "title": "Schody ruchome na dworcu głównym",
         "q": "Które schody ruchome na dworcu {station} są teraz wyłączone z ruchu?",
-        "a": "{out} z {total} zgłoszonych urządzeń jest wyłączonych, w tym {rebuild} z powodu przebudowy. Liczone są urządzenia, które Deutsche Bahn zgłasza dla dworca; urządzeń miejskich przewoźników nie ma.",
+        "a": "Zgłoszone urządzenia wyłączone z ruchu: {out} z {total}, w tym z powodu przebudowy: {rebuild}. Liczone są urządzenia, które Deutsche Bahn zgłasza dla dworca; urządzeń miejskich przewoźników nie ma.",
         "note": "Z danych Deutsche Bahn o windach i schodach ruchomych — każde urządzenie ze swoim stanem i, tam gdzie Bahn ją podaje, przyczyną."
       },
       "bikes": {
@@ -375,13 +375,13 @@
       "lift": {
         "title": "Windy na dworcu",
         "q": "Które windy na dworcu {station} są teraz nieczynne?",
-        "a": "Żadna nie jest zgłoszona jako nieczynna: działa {working} z {total} wind. Jedna winda na tory {platforms} nie jest monitorowana – jej stan jest nieznany.",
+        "a": "Żadna nie jest zgłoszona jako nieczynna; działające windy: {working} z {total}. Jedna winda na tory {platforms} nie jest monitorowana – jej stan jest nieznany.",
         "note": "Dla dworców Deutsche Bahn, odczyt co 20 minut. Czego ostatni komunikat nie wymienia, to „nieznany” – nigdy „działa”."
       },
       "alert": {
         "title": "Komunikaty o utrudnieniach w autobusach i pociągach",
         "q": "Czy są teraz komunikaty o utrudnieniach w autobusach i pociągach w Dolnej Saksonii?",
-        "a": "Obowiązuje {count, plural, one {# komunikat} few {# komunikaty} many {# komunikatów} other {# komunikatu}}; ponadto {share}% kursów z ostatnich 30 minut było co najmniej raz opóźnionych ({late} z {trips}).",
+        "a": "{count, plural, one {Obowiązuje # komunikat} few {Obowiązują # komunikaty} many {Obowiązuje # komunikatów} other {Obowiązuje # komunikatu}}; ponadto {share}% kursów z ostatnich 30 minut było co najmniej raz opóźnionych ({late} z {trips}).",
         "note": "Komunikaty związków komunikacyjnych przez DELFI, tylko dopóki obowiązują. Komunikat bez przystanku ViaFrei przypisuje do kraju związkowego według sieci i dodaje, że może dotyczyć też sąsiedniego kraju."
       },
       "enbw": {
@@ -411,7 +411,7 @@
       "hamburg": {
         "title": "Parking w centrum Hamburga",
         "q": "Gdzie zaparkuję w pobliżu {stop} w Hamburgu?",
-        "a": "{park}: wolne {free} z {total} miejsc. Miasto Hamburg samo zaznacza: „Te dane w czasie rzeczywistym są niezweryfikowane”.",
+        "a": "{park}: wolne miejsca: {free} z {total}. Miasto Hamburg samo zaznacza: „Te dane w czasie rzeczywistym są niezweryfikowane”.",
         "note": "Zajętość parkingów w Hamburgu przychodzi na żywo od miasta; ViaFrei zawsze przekazuje jego uwagę o niezweryfikowanych danych."
       },
       "hhworks": {
@@ -423,7 +423,7 @@
       "muenster": {
         "title": "System naprowadzania na parkingi w Münsterze, na żywo",
         "q": "Ile miejsc jest wolnych na parkingu {name} w Münsterze?",
-        "a": "Wolne {free} z {total} miejsc – do tego w pobliżu kolejne parkingi ({more}), każdy z własną zajętością.",
+        "a": "Wolne miejsca: {free} z {total} – do tego w pobliżu kolejne parkingi ({more}), każdy z własną zajętością.",
         "note": "Zajętość przychodzi na żywo z systemu naprowadzania na parkingi miasta Münster. Parking, który nic nie zgłasza, nigdy nie jest u ViaFrei „pełny”."
       },
       "motorway": {
@@ -483,7 +483,7 @@
       "region": {
         "title": "Punktualność w całym kraju związkowym",
         "q": "Czy autobusy i pociągi w Nadrenii Północnej-Westfalii jeżdżą teraz punktualnie?",
-        "a": "{share}% kursów z ostatnich 30 minut zgłoszono co najmniej raz jako opóźnione ({late} z {trips}); ponadto {skipped} kursów pomija co najmniej jeden przystanek.",
+        "a": "{share}% kursów z ostatnich 30 minut zgłoszono co najmniej raz jako opóźnione ({late} z {trips}); ponadto {skipped, plural, one {# kurs pomija} few {# kursy pomijają} many {# kursów pomija} other {# kursu pomija}} co najmniej jeden przystanek.",
         "note": "Nadrenia Północna-Westfalia odpowiada jako jeden region — zsumowana dla całego kraju związkowego. ViaFrei podaje sumy na region, nie na linię."
       },
       "tomorrow": {
@@ -523,7 +523,7 @@
       "train": {
         "title": "Punktualność w ruchu regionalnym",
         "q": "Czy najbliższy pociąg regionalny ze stacji {station} do stacji {dest} jedzie punktualnie?",
-        "a": "Tak: {line} o {planned} z toru {platform}, punktualnie – jak {n} z {all} pociągów regionalnych do {last}.",
+        "a": "Tak: {line} o {planned} z toru {platform}, punktualnie – jak {n} z {all, plural, one {# pociągu regionalnego} few {# pociągów regionalnych} many {# pociągów regionalnych} other {# pociągu regionalnego}} do {last}.",
         "note": "Gdy interfejs rozkładów Deutsche Bahn nie podaje czasu rzeczywistego, ViaFrei dodaje pociągi regionalne i S-Bahn z DELFI SIRI ET – w osobnym bloku, nigdy nie mieszając ich z wierszami kolei."
       },
       "fuelroad": {
@@ -537,7 +537,7 @@
       "carpark": {
         "title": "Parking z wolnymi miejscami",
         "q": "Ile miejsc jest wolnych na parkingu {name} w Kolonii?",
-        "a": "Wolne {free} z {total} miejsc – do tego w pobliżu kolejne parkingi ({more}), każdy z własną zajętością.",
+        "a": "Wolne miejsca: {free} z {total} – do tego w pobliżu kolejne parkingi ({more}), każdy z własną zajętością.",
         "note": "Nazwa, położenie i liczba miejsc z tabeli parkingów miasta Kolonia, zajętość z jego kanału na żywo. Jeśli ostatni komunikat jest za stary, ViaFrei mówi „ostatnio zgłoszono” zamiast „wolne”."
       },
       "lorry": {

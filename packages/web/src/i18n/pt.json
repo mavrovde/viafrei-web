@@ -225,7 +225,7 @@
         "limit": "Mostraremos o horário de cada paragem de autocarro e de elétrico assim que estiver carregado — até lá, as estações e a situação na sua região.",
         "a2": "O próximo é o {l1} para {d1} às {t1} da linha {p1}, depois o {l2} para {d2} às {t2} da linha {p2}; ambos a horas.",
         "q3": "Há comboios a partir com atraso da estação central de Leipzig neste momento?",
-        "a3": "Não: as próximas {n} partidas até às {last} estão a horas; a primeira é o {l1} para {d1} às {t1} da linha {p1}."
+        "a3": "Não: as próximas partidas até às {last} ({n}) estão a horas; a primeira é o {l1} para {d1} às {t1} da linha {p1}."
       },
       "station": {
         "title": "Na estação",
@@ -363,7 +363,7 @@
       "stadtbahn": {
         "title": "Escadas rolantes numa estação central",
         "q": "Que escadas rolantes da estação {station} estão fora de serviço neste momento?",
-        "a": "{out} de {total} instalações comunicadas estão fora de serviço, entre elas {rebuild} em remodelação. Contam-se as instalações que a Deutsche Bahn comunica para a estação; as dos transportes urbanos não estão incluídas.",
+        "a": "{out} de {total} instalações comunicadas {out, plural, one {está fora} other {estão fora}} de serviço, das quais em remodelação: {rebuild}. Contam-se as instalações que a Deutsche Bahn comunica para a estação; as dos transportes urbanos não estão incluídas.",
         "note": "Dos dados da Deutsche Bahn sobre elevadores e escadas rolantes — cada instalação com o seu estado e, onde a Bahn o indica, o motivo."
       },
       "bikes": {
@@ -483,7 +483,7 @@
       "region": {
         "title": "Pontualidade em todo um estado federado",
         "q": "Os autocarros e comboios da Renânia do Norte-Vestefália estão pontuais neste momento?",
-        "a": "{share}% das viagens dos últimos 30 minutos foram comunicadas com atraso pelo menos uma vez ({late} de {trips}); além disso, {skipped} viagens omitem pelo menos uma paragem.",
+        "a": "{share}% das viagens dos últimos 30 minutos foram comunicadas com atraso pelo menos uma vez ({late} de {trips}); além disso, {skipped, plural, one {# viagem omite} other {# viagens omitem}} pelo menos uma paragem.",
         "note": "A Renânia do Norte-Vestefália responde como uma única região, somada em todo o estado. O ViaFrei dá totais por região, não por linha."
       },
       "tomorrow": {
@@ -509,7 +509,7 @@
         "q": "Onde está a Super E10 mais barata em Colónia neste momento?"
       },
       "charger": {
-        "a": "Em {site}: {free} pontos livres, {busy} ocupados — o estado data de {t}, possivelmente desatualizado.",
+        "a": "Em {site}: pontos livres: {free}, ocupados: {busy} — o estado data de {t}, possivelmente desatualizado.",
         "title": "Estado em direto num posto de carregamento",
         "q": "Há neste momento um ponto de carregamento livre em {address}?",
         "note": "Só indicamos a ocupação em direto onde o operador a publica – aqui através da e-clearing.net. Sem comunicação, a resposta é «sem dados de estado», nunca «livre»."
