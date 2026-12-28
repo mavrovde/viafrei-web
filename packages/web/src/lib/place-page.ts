@@ -1,8 +1,4 @@
-/**
- * What a place-page address resolves to (#564 § 5), decided before anything
- * renders — Astro lets only a PAGE answer with a redirect or a rewrite, so the
- * two page files call this and act on it.
- */
+/** What a place-page address resolves to (#564 § 5), decided before anything renders (`lib/page-answer.ts`). */
 import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath, placesByName } from "../site/places.js";
 import type { PlaceFragment } from "./place.js";
@@ -17,7 +13,8 @@ import { lateCardsHtml } from "./late-reload.js";
 import { LIMITER_PROBLEM, apiProblemsNow } from "./api-problems.js";
 import { notePageLate } from "./page-timing.js";
 import { t } from "../i18n/index.js";
-import type { ApiCache } from "../api/cache.js";
+import type { ApiCache, CachedAnswer } from "../api/cache.js";
+import { lastReportedOf, movedOf, type NoPage, type PageAnswer } from "./page-answer.js";
 import { SETTINGS } from "./settings.js";
 import { currentAgentClass } from "./agent-class.js";
 
@@ -25,23 +22,10 @@ import { currentAgentClass } from "./agent-class.js";
 export { cachedPlaceIndex, clearHeldPlaceIndex, warmPlaceIndex } from "./place-catalogue.js";
 
 /**
- * `gonePath`: this page's address, when the API itself said its slug names no place (`locals.gonePath`), whatever the
- * name lookup after it answers.
+ * #1166: when the cards were late or did not arrive, `place.html` is the placeholder the page's filler fetches
+ * (`placeFill`) and `place.label` the place index's name. Such a page is never kept (`PlacePage.astro`: no-store).
  */
-export type PlacePageAnswer = PlaceAnswerKind & { readonly gonePath?: `/${string}` };
-type PlaceAnswerKind =
-  | { readonly kind: "missing" }
-  /** The place could not be identified (the slug's key did not arrive in time): a 503, never a 404 that would tell an index the place is gone. */
-  | { readonly kind: "unavailable" }
-  /** `temporary`: a name-only match (#739), a 302, because a second place of that name may join the index later and a cached 301 would hide the choice for ever. */
-  | { readonly kind: "redirect"; readonly to: `/${string}`; readonly temporary?: true }
-  /** A name alone that several place pages carry (#739): the 404 page lists them, in the page's language. */
-  | { readonly kind: "choice"; readonly options: readonly { readonly name: string; readonly path: `/${string}` }[] }
-  /**
-   * #1166: when the cards were late or did not arrive, `place.html` is the placeholder the page's filler fetches
-   * (`placeFill`) and `place.label` the place index's name. Such a page is never kept (`PlacePage.astro`: no-store).
-   */
-  | { readonly kind: "page"; readonly place: PlaceFragment; readonly slug: string };
+export type PlacePageAnswer = PageAnswer<{ readonly place: PlaceFragment; readonly slug: string }>;
 
 /**
  * #1166 (owner 2026-10-26: no visitor waits above two seconds): the most a place page waits on the digest in all —
@@ -77,8 +61,8 @@ export async function resolvePlacePage(
   // the late cards' page waits for its name no longer than the reserve kept for it
   const nameWait = (): number => Math.max(1, Math.min(PLACE_INDEX_RESERVE_MS, left()));
   // #892: the address is the place's stored slug (`/de/place/koeln`); anything that is not one — a typed name
-  // ("Köln", "frankfurt") — is the name lookup of #739.
-  if (!isPlaceSlug(slug)) return byName(lang, slug, o.index, within());
+  // ("Köln", "frankfurt") — is no page; the 404 page offers the places of that name (#739).
+  if (!isPlaceSlug(slug)) return withNear(lang, slug, o.index, within());
   const at = `slug:${slug}`;
   // The slug never moves: its overview names the place (GET /v1/places/{slug}/overview, the API's 404 the 404 page).
   // Its cards get the page's deadline and no longer: late (or failed) they are the late block, and the page loads
@@ -90,15 +74,12 @@ export async function resolvePlacePage(
   const cardsMs = Math.min(o.deadlineMs ?? PLACE_PAGE_CARDS_MS, left() - PLACE_INDEX_RESERVE_MS);
   const r = await placeFirstRender(at, lang, { ...o, timeoutMs: within(), ...ask, deadlineMs: cardsMs, endsAt, deferFailed: true });
   if (r.kind === "deferred") return deferredPage(lang, slug, r.html, o, nameWait(), r.running);
-  // Only the API's own 404 is a 404 (#1224): anything else that is no place is not known to be none.
-  if (r.kind === "missing") {
-    const a = await byName(lang, slug, o.index, within());
-    return r.said === true ? { ...a, gonePath: placePath(lang, slug) } : a;
-  }
-  if (r.kind !== "place") return { kind: "unavailable" };
+  // Only the API's own word is one (#1224): anything else that is no place is not known to be none.
+  if (r.kind === "missing" && r.told !== undefined) return r.told.state === "unknown" ? withNear(lang, slug, o.index, within()) : r.told;
+  if (r.kind !== "place") return { state: "untold" };
   // #938 E1 without a script: a stop's departures steps the address asks for, opened in place (no address, no read)
   const html = await openDeparturesSteps(r.place.html, o.open, { cache: o.api, timeoutMs: within(), endsAt });
-  return { kind: "page", place: html === r.place.html ? r.place : { ...r.place, html }, slug };
+  return { state: "current", path: placePath(lang, slug), place: html === r.place.html ? r.place : { ...r.place, html }, slug };
 }
 
 /** What a place page's head is written from before its cards: the place's own read (its overview) alone. */
@@ -107,7 +88,7 @@ export type PlaceHead = { readonly label: string; readonly slug: string; readonl
 /**
  * A place page that streams: the head and the H1 from the place's own read (its overview, `GET /v1/places/{slug}/overview`,
  * the first read the cards make too — joined in the cache, never asked twice), the cards after, in the same answer.
- * Anything the overview does not decide alone — no slug, a 404 (the name lookup), a late or failed overview — is
+ * Anything the overview does not decide alone — no slug, a 404 (the places of that name), a late or failed overview — is
  * `resolvePlacePage`'s whole answer, as before. A late or failed card read is that resolver's own placeholder (the
  * filler fetches it); its rejection is the page body's to log and show (`streamedBlock`).
  */
@@ -115,30 +96,38 @@ export async function resolvePlacePageStreamed(
   lang: Lang,
   slug: string,
   o: Parameters<typeof resolvePlacePage>[2],
-): Promise<PlacePageAnswer | { readonly kind: "streamed"; readonly head: PlaceHead; readonly cards: Promise<PlaceFragment> }> {
-  if (!isPlaceSlug(slug)) return resolvePlacePage(lang, slug, o);
+): Promise<PageAnswer<{ readonly head: PlaceHead; readonly cards: Promise<PlaceFragment> }>> {
+  const whole = async (): Promise<PageAnswer<{ readonly head: PlaceHead; readonly cards: Promise<PlaceFragment> }>> => {
+    const a = await resolvePlacePage(lang, slug, o);
+    return a.state === "current" ? { state: "current", path: a.path, head: { label: a.place.label, slug, at: `slug:${slug}` }, cards: Promise.resolve(a.place) } : a;
+  };
+  if (!isPlaceSlug(slug)) return whole();
   const endsAt = Math.min(Date.now() + Math.max(PLACE_PAGE_BUDGET_MS, pageBudgetMs()), o.endsAt ?? Number.POSITIVE_INFINITY);
   // the place's own read gets what the cards would leave for it: their least wait and the name's reserve stay theirs
   const ownMs = Math.max(1, Math.min(o.timeoutMs, budgetLeft(endsAt) - CARDS_MIN_MS - PLACE_INDEX_RESERVE_MS));
-  const label = await overviewName(o.api, lang, slug, ownMs, true);
-  if (label === null) return resolvePlacePage(lang, slug, o);
+  const ov = await overviewOf(o.api, lang, slug, ownMs, true);
+  if (ov.state !== "fresh" && ov.state !== "stale") return whole();
+  const moved = movedOf(ov, "place", lang, { slug });
+  if (moved !== null) return moved;
+  const label = nameOf(ov);
+  if (label === null) return whole();
   const head: PlaceHead = { label, slug, at: `slug:${slug}` };
   const cards = resolvePlacePage(lang, slug, o).then((a) => {
-    if (a.kind !== "page") throw new Error(`the place's cards answered ${a.kind} after its overview named it`);
+    if (a.state !== "current") throw new Error(`the place's cards answered ${a.state} after its overview named it`);
     return a.place;
   });
   // its failure is the page body's to log and show (`streamedBlock`): marked handled until the body awaits it
   cards.catch(() => undefined);
-  return { kind: "streamed", head, cards };
+  return { state: "current", ...lastReportedOf(ov), path: placePath(lang, slug), head, cards };
 }
 
 async function deferredPage(lang: Lang, slug: string, placeholder: string, o: { readonly api: ApiCache; readonly index: ApiCache }, waitMs: number, running: boolean): Promise<PlacePageAnswer> {
   // #1279: the place's name, so a small town's late cards are its page with the placeholder, never a 503: its overview's
   // (the cards' own first read, joined in the cache — no second request) or the place index's (held from the process's
   // first request, `warmPlaceIndex`). A cold process never waits for the whole index: both get the reserve alone.
-  const name = await firstName([overviewName(o.api, lang, slug, waitMs), cachedPlaceIndex(o.index, waitMs).then((ix) => ix?.find((e) => e.slug === slug)?.name)]);
-  if (name === null) return { kind: "unavailable" };
-  return { kind: "page", place: placeholderPlace(lang, slug, name, placeholder, running), slug };
+  const name = await firstName([overviewOf(o.api, lang, slug, waitMs).then(nameOf), cachedPlaceIndex(o.index, waitMs).then((ix) => ix?.find((e) => e.slug === slug)?.name)]);
+  if (name === null) return { state: "untold" };
+  return { state: "current", path: placePath(lang, slug), place: placeholderPlace(lang, slug, name, placeholder, running), slug };
 }
 
 /**
@@ -165,10 +154,12 @@ function placeholderPlace(lang: Lang, slug: string, name: string, placeholder: s
   return { html, at: `slug:${slug}`, label: name, point: false, slug };
 }
 
-/** The place's name from its overview (`GET /v1/places/{slug}/overview`, the cards' own lookup); null when not in time. */
-async function overviewName(api: ApiCache, lang: Lang, slug: string, timeoutMs: number, first = false): Promise<string | null> {
-  // `first`: the page's own read, in the cache's first lane, as the cards' own lookup of it is (`slugCardsFromApi`)
-  const ov = await api.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), timeoutMs, ...(first ? { first: true } : {}) });
+/** The place's overview (`GET /v1/places/{slug}/overview`), the cards' own lookup. `first`: the page's own read, in the cache's first lane, as the cards' is (`slugCardsFromApi`). */
+const overviewOf = (api: ApiCache, lang: Lang, slug: string, timeoutMs: number, first = false): Promise<CachedAnswer<unknown>> =>
+  api.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), timeoutMs, ...(first ? { first: true } : {}) });
+
+/** The place's name from its overview; null when it names none. */
+function nameOf(ov: CachedAnswer<unknown>): string | null {
   if (ov.state !== "fresh" && ov.state !== "stale") return null;
   const d = ov.envelope.data;
   const place = typeof d === "object" && d !== null ? (d as { readonly place?: unknown }).place : undefined;
@@ -194,13 +185,13 @@ function firstName(names: readonly Promise<string | null | undefined>[]): Promis
   });
 }
 
-async function byName(lang: Lang, asked: string, cache: ApiCache, timeoutMs: number): Promise<PlacePageAnswer> {
+/**
+ * No place at the address, with the places its name may mean (#739), never the address itself. Without the index only a
+ * slug, which the API has denied by then, is known to be none: a typed name or an old key may name a place, untold.
+ */
+export async function withNear(lang: Lang, asked: string, cache: ApiCache, timeoutMs: number): Promise<Extract<NoPage, { state: "unknown" | "untold" }>> {
   const index = await cachedPlaceIndex(cache, timeoutMs);
-  if (index === null) return { kind: "unavailable" };
-  const found = placesByName(index, asked);
-  if (found.length === 0) return { kind: "missing" };
-  // The one match IS the address asked (a slug the digest no longer answers for): a 404, never a redirect to itself.
-  if (found.length === 1 && found[0]!.slug === asked) return { kind: "missing" };
-  if (found.length === 1) return { kind: "redirect", to: placePath(lang, found[0]!.slug), temporary: true };
-  return { kind: "choice", options: found.map((e) => ({ name: e.name, path: placePath(lang, e.slug) })) };
+  if (index === null && !isPlaceSlug(asked)) return { state: "untold" };
+  const found = placesByName(index ?? [], asked).filter((e) => e.slug !== asked);
+  return { state: "unknown", near: found.map((e) => ({ name: e.name, path: placePath(lang, e.slug) })) };
 }

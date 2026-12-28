@@ -1,7 +1,7 @@
 /**
  * The road hub when the roads catalogue does NOT answer, rendered (its own file: the site cache holds a catalogue
  * answer) through Astro's container over the API mock (`api-mock-server.ts`: loopback, no database, no network): the
- * page refuses through `unavailableAnswer` — a crawler a bodiless 503 with `retry-after`, a person the degraded page —
+ * page refuses through `untoldAnswer` — a crawler a bodiless 503 with `retry-after`, a person the degraded page —
  * and never an empty hub.
  */
 import { fileURLToPath } from "node:url";

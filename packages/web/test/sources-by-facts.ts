@@ -33,11 +33,11 @@ const stop = async (): Promise<void> => {
 const now = (): Date => NOW;
 const place = (slug: string): Render => async (cache) => {
   const a = await resolvePlacePageFromApi("de", slug, { cache, now });
-  return a?.kind === "page" ? a.place.html : "";
+  return a?.state === "current" ? a.place.html : "";
 };
 const motorway = (road: string): Render => async (cache) => {
   const a = await resolveMotorwayPage("de", road, undefined, new URLSearchParams(), { cache, catalogue: cache });
-  return a.kind === "page" ? a.html + (a.area?.kind === "ok" ? a.area.html : "") : "";
+  return a.state === "current" ? a.html + (a.area?.kind === "ok" ? a.area.html : "") : "";
 };
 const PAGES: Readonly<Record<string, Render>> = {
   "big city": place("koeln"),

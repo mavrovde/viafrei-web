@@ -162,11 +162,17 @@
       "granted": "Jūsų dabartinis pasirinkimas: sutikta {date}."
     }
   },
+  "notReported": "Paskutinį kartą pranešta: {date} Rodoma paskutinė žinoma būsena.",
   "notFound": {
     "title": "Šio puslapio nėra",
     "text": "Šis adresas niekur neveda. Pradžia — vienu paspaudimu.",
     "choiceTitle": "Šį pavadinimą turi kelios vietos",
     "choiceText": "Kurią turite omenyje?",
+    "near": "Ar turėjote omenyje šią vietą?",
+    "motorwayTitle": "Tokios automagistralės nėra",
+    "motorwayText": "Vokietijoje nėra automagistralės šiuo numeriu.",
+    "exitTitle": "Tokios nuovažos nėra",
+    "exitText": "Šiuo adresu nėra nei nuovažos, nei automagistralės ruožo. Tęskite iš čia:",
     "back": "Į pradžios puslapį",
     "connect": "Prijunkite savo asistentą",
     "developers": "Kūrėjams",

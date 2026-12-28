@@ -30,8 +30,8 @@ const setup = (respond: Readonly<Record<string, (url: URL) => MockReply>> = {}) 
 /** Every stop view the station page links (the map's letters and the list's names), as written. */
 async function linkedStops(lang: Lang, slug: string, api: ReturnType<typeof setup>): Promise<string[]> {
   const page = await resolveStationPageFromApi(lang, slug, api);
-  expect(page.kind, `${lang} ${slug}`).toBe("page");
-  if (page.kind !== "page") return [];
+  expect(page.state, `${lang} ${slug}`).toBe("current");
+  if (page.state !== "current") return [];
   const prefix = `/${lang}/station/${slug}/stop/`;
   return [...new Set(all(page.html, "a").flatMap((a) => (a.attrs["href"] ?? "").startsWith(prefix) ? [a.attrs["href"] as string] : []))];
 }
@@ -43,8 +43,8 @@ async function expectEveryLinkAnswers(lang: Lang, slug: string, api: ReturnType<
   const prefix = `/${lang}/station/${slug}/stop/`;
   for (const href of links) {
     const a = await resolveStationStop(lang, slug, href.slice(prefix.length), api);
-    expect(a.kind, href).toBe("page");
-    if (a.kind === "page") expect(a.path, href).toBe(href);
+    expect(a.state, href).toBe("current");
+    if (a.state === "current") expect(a.path, href).toBe(href);
   }
   return links;
 }
@@ -76,7 +76,7 @@ describe("every stop view the station page links answers 200", () => {
       expect(under).toEqual(expect.arrayContaining(["de-13075-6431", "de-08212-1003_G"]));
       expect(under).toHaveLength(4);
       const page = await resolveStationPageFromApi(lang, "koeln-hbf", api);
-      const list = page.kind === "page" ? page.html : "";
+      const list = page.state === "current" ? page.html : "";
       for (const name of ["Folded", "Umlaut", "Long", "None", "Absent"]) expect(list, name).toContain(name);
     }
   });

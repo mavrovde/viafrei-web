@@ -162,11 +162,17 @@
       "granted": "Jelenlegi döntése: elfogadva ekkor: {date}."
     }
   },
+  "notReported": "Utolsó jelentés: {date} Az utolsó ismert állapot látható.",
   "notFound": {
     "title": "Ez az oldal nem létezik",
     "text": "A cím sehová sem vezet. A kezdőlap egy kattintásra van.",
     "choiceTitle": "Több hely viseli ezt a nevet",
     "choiceText": "Melyikre gondol?",
+    "near": "Erre a helyre gondolt?",
+    "motorwayTitle": "Ez az autópálya nem létezik",
+    "motorwayText": "Németországban nincs ilyen számú autópálya.",
+    "exitTitle": "Ez a kijárat nem létezik",
+    "exitText": "Ezen a címen nincs sem kijárat, sem autópálya-szakasz. Innen folytathatja:",
     "back": "A kezdőlapra",
     "connect": "Asszisztense csatlakoztatása",
     "developers": "Fejlesztőknek",

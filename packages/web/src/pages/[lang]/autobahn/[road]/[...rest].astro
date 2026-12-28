@@ -2,34 +2,26 @@
 /**
  * `/<lang>/autobahn/<road>` — a motorway page (#715), and since #892 its stretches as paths below it:
  * `/<lang>/autobahn/a7/nesselwang-to-kempten[/towards-wuerzburg]`, `/<lang>/autobahn/a7/exit-138-nesselwang`.
- * No 404: a spelling is a 301 to the page, anything else a 301 to the index; the filter form is a 303 to its stretch;
- * a trailing slash is a 301 to the address without it (#1026).
+ * The filter form is a 303 to its stretch. The code of every other answer: `lib/page-answer.ts`.
  */
 import MotorwayPage from "../../../../layouts/MotorwayPage.astro";
-import { isLang } from "../../../../i18n/index.js";
+import { exitDecidedFor, resolveMotorwayPageStreamed } from "../../../../lib/motorway-page.js";
 import { readEnv } from "../../../../lib/env.js";
+import { objectPage } from "../../../../lib/page-answer.js";
+import { withinBudget } from "../../../../lib/page-budget.js";
 import { siteApiCache } from "../../../../home/from-api.js";
 import { sitemapApiCache } from "../../../../lib/sitemap-api.js";
-import { unavailableAnswer } from "../../../../lib/degraded.js";
-import { exitUndecidedFor, resolveMotorwayPageStreamed } from "../../../../lib/motorway-page.js";
-import { withinBudget } from "../../../../lib/page-budget.js";
 
-const lang = Astro.params["lang"] ?? "";
-if (!isLang(lang)) return Astro.rewrite("/404");
-// #1026: one address per page — a trailing slash is a 301 to the page without it (a duplicate for a crawler, and the
-// strip's exit links are relative to the page's own address, `exitHrefFrom`)
-if (Astro.url.pathname.endsWith("/")) return Astro.redirect(`${Astro.url.pathname.replace(/\/+$/, "")}${Astro.url.search}`, 301);
 const env = readEnv();
 // viafrei-web#13: the road page, its exit pages and every choice on it from the API; an exit page's robots read the exit
 // catalogue from the sitemaps' cache, the list the exit file serves (`exitVerdict`). #1166: the request's two-second
 // budget, shared with a legacy lookup before it, bounds the reads
 const { timeoutMs } = withinBudget({ timeoutMs: env.placeTimeoutMs }, Astro.locals.budgetEndsAt);
-// the status and the head from the road's own reads; its cards are read beside them and written after the lead
-const a = await resolveMotorwayPageStreamed(lang, Astro.params["road"] ?? "", Astro.params["rest"], Astro.url.searchParams, { cache: siteApiCache(env.apiUrl), catalogue: sitemapApiCache(env.apiUrl), timeoutMs, ...(Astro.locals.budgetEndsAt === undefined ? {} : { endsAt: Astro.locals.budgetEndsAt }) });
-if (a.kind === "redirect") return Astro.redirect(a.to, a.status ?? 301);
-if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
-// an exit page nobody can call listed or not yet: no page for a crawler to index or drop, the same 503
-if (exitUndecidedFor(a, Astro.request.headers)) return unavailableAnswer(lang, Astro.request);
+const { road = "", rest } = Astro.params;
+const api = { cache: siteApiCache(env.apiUrl), catalogue: sitemapApiCache(env.apiUrl), timeoutMs, ...(Astro.locals.budgetEndsAt === undefined ? {} : { endsAt: Astro.locals.budgetEndsAt }) };
+// the state and the head from the road's own reads; its cards are read beside them and written after the lead
+const a = await objectPage(Astro, (rest ?? "") === "" ? "motorway" : "exit", async (lang) => exitDecidedFor(await resolveMotorwayPageStreamed(lang, road, rest, Astro.url.searchParams, api), Astro.request.headers));
+if (a instanceof Response) return a;
 ---
 
-<MotorwayPage lang={lang} road={a.road} head={a.head} variant={a.variant} path={a.path} late={a.late} />
+<MotorwayPage lang={a.lang} road={a.road} head={a.head} variant={a.variant} path={a.path} late={a.late} />

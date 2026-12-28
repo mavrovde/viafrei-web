@@ -107,7 +107,7 @@ const counts = (m: ApiMock): Record<string, number> => {
 };
 const placePage = async (lang: Lang, r: Readonly<Record<string, (url: URL) => MockReply>> = {}, m = mockOf(r), cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES })) => {
   const a = await resolvePlacePageFromApi(lang, "koeln", { cache, now: () => NOW });
-  if (a?.kind !== "page") throw new Error(`no place page: ${String(a?.kind)}`);
+  if (a?.state !== "current") throw new Error(`no place page: ${String(a?.state)}`);
   return { m, html: a.place.html };
 };
 /** The cards of one point, from the bundle or from one read per card: the two ways `placeCardsArea` is given them. */
@@ -123,7 +123,7 @@ const chargingPage = async (lang: Lang, r: Readonly<Record<string, (url: URL) =>
   const m = mockOf(r);
   const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
   const a = await resolveChargingPageFromApi(lang, SLUG, { cache, now: () => NOW });
-  if (a.kind !== "page" || a.area.kind !== "ok") throw new Error(`no charging page with cards: ${a.kind}`);
+  if (a.state !== "current" || a.area.kind !== "ok") throw new Error(`no charging page with cards: ${a.state}`);
   return { m, page: a, html: a.area.html };
 };
 
@@ -161,7 +161,7 @@ describe("parity: the cards of a point render the same from the bundle and from 
       const m = mockOf({ listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()), listSpeedCameras: speedAt });
       const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
       const a = await resolveMotorwayPage(lang, "a3", "exit-115-passau-nord", new URLSearchParams(), { cache, catalogue: cache });
-      if (a.kind !== "page" || a.area?.kind !== "ok") throw new Error(`no exit page with cards: ${a.kind}`);
+      if (a.state !== "current" || a.area?.kind !== "ok") throw new Error(`no exit page with cards: ${a.state}`);
       return { m, html: a.html, area: a.area.html };
     };
     const bundled = await exitPage();
@@ -221,7 +221,7 @@ describe("the read count of a cold page", () => {
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
     const a = await resolvePlacePageFromApi("de", "koeln", { cache, index, now: () => NOW });
-    expect(a?.kind).toBe("page");
+    expect(a?.state).toBe("current");
     expect(counts(m)["listTransitDisruptions"]).toBeUndefined();
     expect(counts(m)["listSpeedCameras"]).toBeUndefined();
     // the page started the index's first read in the background, for the views after it
@@ -251,7 +251,7 @@ describe("a failed card is that card's error alone", () => {
   it("the charging card refused: the charging page's sites nearby and its card fail together, the page stands", async () => {
     const { page, html } = await chargingPage("de", { listChargingOptions: () => problem(503, "overloaded") });
     expect(text(first(html, "#pcard-charging")!)).toContain(BLOCKS_COPY.de.place.error);
-    expect(page.kind === "page" ? page.head.html : "").not.toContain("energypage__near");
+    expect(page.state === "current" ? page.head.html : "").not.toContain("energypage__near");
   });
 
   it("a bundle with a failed card is kept for its short max-age: at most one bundle read per max-age, the card answered by its last good answer", async () => {
@@ -327,7 +327,7 @@ describe("a failed card is that card's error alone", () => {
     // its one sentence is the cards' error), as when every single read failed — 0.11.7's area that did not answer
     const m = mockOf(r);
     const a = await resolveChargingPageFromApi("de", SLUG, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES }), now: () => NOW });
-    expect([a.kind, a.kind === "page" ? a.area.kind : null]).toEqual(["page", "loading"]);
+    expect([a.state, a.state === "current" ? a.area.kind : null]).toEqual(["current", "loading"]);
   });
 });
 

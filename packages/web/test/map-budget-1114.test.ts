@@ -58,7 +58,7 @@ beforeAll(async () => {
   const place = await slugCardsFromApi("de", "koeln", { cache: cache() });
   pages["Köln"] = place.kind === "place" ? place.place.html : "";
   const st = await resolveStationPageFromApi("de", "koeln-hbf", { cache: cache(), now: () => NOW });
-  pages["Köln Hbf"] = st.kind === "page" ? `${st.html}${st.area.kind === "none" ? "" : st.area.html}` : "";
+  pages["Köln Hbf"] = st.state === "current" ? `${st.html}${st.area.kind === "none" ? "" : st.area.html}` : "";
   console.log(`#1114 map budget (gzip bytes, max ${String(MAP_GZIP_MAX)}): ${Object.entries(pages).map(([k, v]) => `${k} ${String(heaviest(v))} (${String(mapFigures(v).length)} maps)`).join(", ")}`);
 }, 60_000);
 

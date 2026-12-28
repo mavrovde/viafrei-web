@@ -162,11 +162,17 @@
       "granted": "Vaša aktuálna voľba: súhlas dňa {date}."
     }
   },
+  "notReported": "Nehlásené od {date}. Zobrazený je posledný známy stav.",
   "notFound": {
     "title": "Táto stránka neexistuje",
     "text": "Adresa nikam nevedie. Úvodná stránka je na jedno kliknutie.",
     "choiceTitle": "Tento názov má viac miest",
     "choiceText": "Ktoré máte na mysli?",
+    "near": "Mysleli ste toto miesto?",
+    "motorwayTitle": "Táto diaľnica neexistuje",
+    "motorwayText": "V Nemecku nie je diaľnica s týmto číslom.",
+    "exitTitle": "Tento zjazd neexistuje",
+    "exitText": "Na tejto adrese nie je žiadny zjazd ani úsek diaľnice. Pokračujte odtiaľto:",
     "back": "Na úvodnú stránku",
     "connect": "Pripojiť k asistentovi",
     "developers": "Pre vývojárov",

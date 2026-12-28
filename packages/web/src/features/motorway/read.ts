@@ -13,6 +13,8 @@ import { type ChoiceAsk, choiceJunctionsOf, choiceOf, type MotorwayChoice } from
 import type { CardRetryKind } from "../../lib/motorway-retry-href.js";
 import { SETTINGS } from "../../lib/settings.js";
 import type { ExitVerdict } from "../../lib/exit-list.js";
+import { arr, isObj } from "../../shared/json.js";
+import { MOTORWAY_REGISTER } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
 import { OVERVIEW_MIN_POPULATION } from "../map/labels.js";
 import { banStatesOf } from "./ban.js";
@@ -35,6 +37,8 @@ type MotorwayPageOptions = {
   readonly segment?: string;
   /** What the exit list says of the exit (`exitVerdict`, read beside the page's reads), which its robots and its canonical follow; absent: unlisted. */
   readonly verdict?: ExitVerdict | Promise<ExitVerdict>;
+  /** Whether the road truly has no junction (`hasNoExits`), asked when its own read names none; absent: nobody can say. */
+  readonly noExits?: () => Promise<boolean>;
   readonly find?: string;
   /**
    * #15: a stretch, a direction or the form's fields, read against the API's junctions (`lib/motorway-choice.ts`) and asked
@@ -226,9 +230,15 @@ export async function fetchMotorwayPageStreamed(
     giveUp(null);
     throw err;
   });
-  // the register answered and holds no such road (an address like /autobahn/a999): no page, the index (today's 301),
-  // never the degraded page an unread source gets
-  if (list !== null && junctionsOf(list, road) === null && cond === null) return giveUp({ kind: "not-found" });
+  // the register answered now and holds no such road (an address like /autobahn/a999), and nothing is reported on one: no
+  // page. A road the site's own register holds is missing from a half-loaded one: nobody can say
+  if (list !== null && !list.stale && junctionsOf(list, road) === null && !MOTORWAY_REGISTER.includes(road) && arr(isObj(cond?.data) ? cond.data["situations"] : null).length === 0) return giveUp({ kind: "not-found" });
+  // a part of a road without a single junction: there is none, once the whole register says that the road has none
+  const part = o.segment ?? o.choice?.stretch ?? o.choice?.towards ?? null;
+  if (part !== null && list?.stale === false && junctionsOf(list, road)?.length === 0 && (await o.noExits?.()) === true) return giveUp({ kind: "not-found", part: true });
+  // segments that name nothing of this road are no page, never the whole road in their place; an old copy of the register,
+  // or one with no junction of the road, says nothing of them
+  if (chosen?.nothing === true) return giveUp(list?.stale === true || (junctionsOf(list, road) ?? []).length === 0 ? { kind: "unavailable" } : { kind: "not-found", part: true });
   const render = ({ chargingCircle, ...cards }: CardReads): MotorwayApiAnswer => {
     const page = renderMotorwayPage(lang, road, { ...cards, cond, list, exitWays, lines, crossings, chargingBar: { filter: o.chargingFilter ?? NO_CHARGING_FILTER, circle: chargingCircle } }, o.segment, nowOf(), {
       verdict,
@@ -245,7 +255,8 @@ export async function fetchMotorwayPageStreamed(
   // robots and exit, its first block and its lead are the whole page's (they rest on the conditions, the junctions, the
   // exit's ways and the map's lines)
   const head = render(NO_CARD_READS);
-  if (head.kind !== "page") return giveUp(head);
+  // an old copy of the register that lacks the exit says nothing of it
+  if (head.kind !== "page") return giveUp(head.kind === "not-found" && list?.stale === true ? { kind: "unavailable" } : head);
   const page = cardsP.then((cards) => {
     const whole = render(cards);
     // the status was the head's: the same own reads cannot write another one with the cards

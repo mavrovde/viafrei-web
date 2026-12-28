@@ -45,8 +45,8 @@ describe("#27: a stop around a station on viafrei-api", () => {
   it("a stop of the walk: the way back, the walk from the station, its lines, its alerts and every departure the board lists", async () => {
     const { m, api } = setup();
     const a = await resolveStationStop("de", "koeln-hbf", "de-05315-11212", api);
-    expect(a.kind).toBe("page");
-    if (a.kind !== "page") return;
+    expect(a.state).toBe("current");
+    if (a.state !== "current") return;
     expect([a.stop, a.station, a.path, a.back]).toEqual(["Köln Breslauer Platz/Hbf", "Köln Dom/Hbf", "/de/station/koeln-hbf/stop/de-05315-11212", "/de/station/koeln-hbf#pcard-station-nearby"]);
     expect(all(a.html, ".stlive__back a").map((x) => x.attrs["href"])).toEqual(["/de/station/koeln-hbf#pcard-station-nearby"]);
     expect(text(all(a.html, ".stpage__lead")[0]!)).toBe("250 m · 3 Min. zu Fuß vom Bahnhof Köln Dom/Hbf");
@@ -62,54 +62,53 @@ describe("#27: a stop around a station on viafrei-api", () => {
 
   it("another language: the copy is the language's, the publisher's German words are named, not quoted", async () => {
     const a = await resolveStationStop("en", "koeln-hbf", "de-05315-11114", setup().api);
-    expect(a.kind).toBe("page");
-    if (a.kind !== "page") return;
+    expect(a.state).toBe("current");
+    if (a.state !== "current") return;
     expect(text(all(a.html, ".stlive__back a")[0]!)).toBe("← Back to Köln Dom/Hbf");
     expect(all(a.html, ".pcard__official")).toHaveLength(0);
     expect(all(a.html, ".pcard__note")).toHaveLength(1);
   });
 
   it("404 for a key no stop of the walk holds; no read for a key of another shape", async () => {
-    expect(await resolve("de-05315-99999")).toEqual({ kind: "missing" });
+    expect(await resolve("de-05315-99999")).toEqual({ state: "unknown" });
     const { m, api } = setup();
-    for (const k of ["x", "de:05315:11212", "de-0531-1", `de-05315-${"a".repeat(61)}`]) expect((await resolveStationStop("de", "koeln-hbf", k, api)).kind, k).toBe("missing");
+    for (const k of ["x", "de:05315:11212", "de-0531-1", `de-05315-${"a".repeat(61)}`]) expect((await resolveStationStop("de", "koeln-hbf", k, api)).state, k).toBe("unknown");
     expect(m.calls).toEqual([]);
   });
 
-  it("410 for an old five-part address (the 0.11 site's quay key) of a known station; 404 for any other key it names no stop by, and for an unknown station", async () => {
-    // the 0.11 site linked DELFI quay ids folded, five parts: today's views are keyed by the stop place (three parts)
-    for (const k of ["de-05315-11212-1-1", "de-08317-33014-1-1", "de-05315-11201-2-A"]) expect((await resolveStationStop("de", "koeln-hbf", k, setup().api)).kind, k).toBe("gone");
+  it("404 for any key the station names no stop by (the 0.11 site's five-part quay keys too), and for an unknown station; 410 for a station closed for good", async () => {
+    for (const k of ["de-05315-11212-1-1", "de-08317-33014-1-1", "de-05315-11201-2-A"]) expect((await resolveStationStop("de", "koeln-hbf", k, setup().api)).state, k).toBe("unknown");
     // three parts (today's shape) naming no stop of the walk, four parts, an empty part, a part past its bound: 404
-    for (const k of ["de-05315-99999", "de-05315-11212-1", "de-02000-21060--210148", `de-05315-11212-1-${"a".repeat(21)}`]) expect((await resolveStationStop("de", "koeln-hbf", k, setup().api)).kind, k).toBe("missing");
+    for (const k of ["de-05315-99999", "de-05315-11212-1", "de-02000-21060--210148", `de-05315-11212-1-${"a".repeat(21)}`]) expect((await resolveStationStop("de", "koeln-hbf", k, setup().api)).state, k).toBe("unknown");
     // an unknown station: the API's 404, whatever the key's shape
     const m = createApiMock({ fields: "all", respond: { getStationPage: () => problem(404, "not-found") } });
     const unknown = { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 1000, now: () => NOW };
-    expect((await resolveStationStop("de", "nirgendwo-hbf", "de-08317-33014-1-1", unknown)).kind).toBe("missing");
+    expect((await resolveStationStop("de", "nirgendwo-hbf", "de-08317-33014-1-1", unknown)).state).toBe("unknown");
     // a station that is gone (the API's 410): each of its stop pages is, and nothing more is read
     const g = createApiMock({ fields: "all", respond: { getStationPage: () => problem(410, "gone") } });
     const closed = { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: g.fetch, env: {} }), timeoutMs: 1000, now: () => NOW };
-    for (const k of ["de-05315-11212", "de-05315-99999", "de-08317-33014-1-1"]) expect((await resolveStationStop("de", "koeln-hbf", k, closed)).kind, k).toBe("gone");
+    for (const k of ["de-05315-11212", "de-05315-99999", "de-08317-33014-1-1"]) expect((await resolveStationStop("de", "koeln-hbf", k, closed)).state, k).toBe("ended");
     expect(new Set(g.calls.map((c) => c.operationId))).toEqual(new Set(["getStationPage"]));
   });
 
   it("the station's own stop is a 301 to the station's page, by the API's word alone", async () => {
-    expect(await resolve("de-05315-11211")).toEqual({ kind: "redirect", to: "/de/station/koeln-hbf" });
+    expect(await resolve("de-05315-11211")).toEqual({ state: "moved", to: "/de/station/koeln-hbf" });
     // a stop that is another station's, or none's, has its page here
-    for (const slug of ["koeln-rathaus", null]) expect((await resolve("de-05315-11211", walkWith("de-05315-11211", { slug }))).kind, String(slug)).toBe("page");
+    for (const slug of ["koeln-rathaus", null]) expect((await resolve("de-05315-11211", walkWith("de-05315-11211", { slug }))).state, String(slug)).toBe("current");
   });
 
   it("the key of a stop place folded into another stop is a 301 to that stop's own page", async () => {
     const folded = walkWith("de-05315-11212", { pageKeys: ["de-05315-11212", "de-05315-11999"] });
-    expect(await resolve("de-05315-11999", folded)).toEqual({ kind: "redirect", to: "/de/station/koeln-hbf/stop/de-05315-11212" });
-    expect((await resolve("de-05315-11212", folded)).kind).toBe("page");
+    expect(await resolve("de-05315-11999", folded)).toEqual({ state: "moved", to: "/de/station/koeln-hbf/stop/de-05315-11212" });
+    expect((await resolve("de-05315-11212", folded)).state).toBe("current");
     // folded into the station's own stop: the station's page at once, not over a second address
-    expect(await resolve("de-05315-11999", walkWith("de-05315-11211", { pageKeys: ["de-05315-11211", "de-05315-11999"] }))).toEqual({ kind: "redirect", to: "/de/station/koeln-hbf" });
+    expect(await resolve("de-05315-11999", walkWith("de-05315-11211", { pageKeys: ["de-05315-11211", "de-05315-11999"] }))).toEqual({ state: "moved", to: "/de/station/koeln-hbf" });
   });
 
   it("a stop far down the station's list has its page: no card's length cuts it off", async () => {
     const far = Array.from({ length: 30 }, (_, i) => ({ ...withAddedFields("listStopBoards", snapshotOf<Boards>("listStopBoards")!).data.stops[2]!, name: `Halt ${String(i)}`, pageKeys: [`de-05315-${String(20_000 + i)}`] }));
     const a = await resolve("de-05315-20029", { listStopBoards: () => ({ status: 200, body: { ...snapshotOf<Boards>("listStopBoards")!, data: { stops: far } } }) });
-    expect(a).toMatchObject({ kind: "page", stop: "Halt 29", path: "/de/station/koeln-hbf/stop/de-05315-20029" });
+    expect(a).toMatchObject({ state: "current", stop: "Halt 29", path: "/de/station/koeln-hbf/stop/de-05315-20029" });
   });
 
   it("a read that failed, or an answer that is no list or leaves a field of the stop out says nothing about the address: the 503; a stop whose own key fits no address is a 404", async () => {
@@ -118,16 +117,16 @@ describe("#27: a stop around a station on viafrei-api", () => {
       ["404", { listStopBoards: () => problem(404, "not-found") }],
       ["no list", { listStopBoards: () => ({ status: 200, body: { ...snapshotOf<Boards>("listStopBoards")!, data: { stops: null } } }) }],
     ];
-    for (const [what, respond] of answers) for (const k of ["de-05315-11212", "de-05315-99999", "de-08317-33014-1-1"]) expect(await resolve(k, respond), `${what} ${k}`).toEqual({ kind: "unavailable" });
+    for (const [what, respond] of answers) for (const k of ["de-05315-11212", "de-05315-99999", "de-08317-33014-1-1"]) expect(await resolve(k, respond), `${what} ${k}`).toEqual({ state: "untold" });
     // a field the API left out is its mistake, one that would turn every stop page into a 404
     const faults = [{ name: null }, { distanceM: null }, { pageKeys: undefined }, { pageKeys: null }, { pageKeys: [] }, { pageKeys: [null, "de-05315-11212"] }];
-    for (const change of faults) expect(await resolveChanged(change), JSON.stringify(change)).toEqual({ kind: "unavailable" });
+    for (const change of faults) expect(await resolveChanged(change), JSON.stringify(change)).toEqual({ state: "untold" });
     // its own key is stated and can stand in no address: a 404, for a reload would never mend a 503 here
     const lines: Record<string, unknown>[] = [];
     const restore = setLogSink((l) => lines.push(JSON.parse(l) as Record<string, unknown>));
     const odd = await resolveChanged({ pageKeys: ["de:05315:11212", "de-05315-11212"] });
     restore();
-    expect(odd).toEqual({ kind: "missing" });
+    expect(odd).toEqual({ state: "unknown" });
     expect(lines.filter((l) => l["kind"] === "stop_without_page")).toEqual([expect.objectContaining({ level: 40, key: "de-<n>-<n>" })]);
   });
 
@@ -149,27 +148,25 @@ describe("#27: a stop around a station on viafrei-api", () => {
       },
     });
     expect(sent[0]).toBeGreaterThan(400);
-    expect(a.kind).toBe("page");
+    expect(a.state).toBe("current");
   });
 
-  it("only the API's own word on the station names the stop's address gone (`gonePath`), never a key no stop holds", async () => {
+  it("the station's own state is its stop pages': closed for good, or unknown", async () => {
     const with_ = (status: number, name: string) => ({ cache: createApiCache({ baseUrl: API_BASE, fetchImpl: createApiMock({ fields: "all", respond: { getStationPage: () => problem(status, name) } }).fetch, env: {} }), timeoutMs: 1000, now: () => NOW });
-    const gonePath = "/de/station/koeln-hbf/stop/de-05315-11212";
-    expect(await resolveStationStop("de", "koeln-hbf", "de-05315-11212", with_(410, "gone"))).toEqual({ kind: "gone", gonePath });
-    expect(await resolveStationStop("de", "koeln-hbf", "de-05315-11212", with_(404, "not-found"))).toEqual({ kind: "missing", gonePath });
-    expect(await resolveStationStop("de", "koeln-hbf", "de-05315-99999", setup().api)).toEqual({ kind: "missing" });
-    expect(await resolveStationStop("de", "koeln-hbf", "de-08317-33014-1-1", setup().api)).toEqual({ kind: "gone" });
+    expect(await resolveStationStop("de", "koeln-hbf", "de-05315-11212", with_(410, "gone"))).toEqual({ state: "ended" });
+    expect(await resolveStationStop("de", "koeln-hbf", "de-05315-11212", with_(404, "not-found"))).toEqual({ state: "unknown" });
+    expect(await resolveStationStop("de", "koeln-hbf", "de-05315-99999", setup().api)).toEqual({ state: "unknown" });
   });
 
-  it("another spelling of the station is a 301 to its stop under the canonical slug", async () => {
-    expect(await resolveStationStop("de", "Koeln-Hbf", "de-05315-11212", setup().api)).toEqual({ kind: "redirect", to: "/de/station/koeln-hbf/stop/de-05315-11212" });
+  it("another spelling of the station is its stop's page under the canonical slug (the 301)", async () => {
+    expect(await resolveStationStop("de", "Koeln-Hbf", "de-05315-11212", setup().api)).toMatchObject({ state: "current", path: "/de/station/koeln-hbf/stop/de-05315-11212" });
   });
 });
 
 describe("#22, #23, #27: the station pages name no digest", () => {
   it("the stop page, the station page and the index read the API's operations alone", () => {
     const stop = src("pages/[lang]/station/[slug]/stop/[stop].astro");
-    expect(stop).toContain("resolveStationStop(lang, Astro.params[\"slug\"] ?? \"\", Astro.params[\"stop\"] ?? \"\", { cache: siteApiCache(env.apiUrl)");
+    expect(stop).toContain("resolveStationStop(l, slug, key, { cache: siteApiCache(env.apiUrl)");
     const index = src("pages/[lang]/station.astro");
     expect(index).toContain("fetchStationTopFromApi(lang, cache, panel)");
     expect(index).toContain("stationNearIp(Astro.request.headers, lang, { ...panel, geoipFile: env.geoipFile })");

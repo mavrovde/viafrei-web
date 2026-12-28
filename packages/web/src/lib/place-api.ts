@@ -31,6 +31,7 @@ import { isPlaceSlug } from "../site/places.js";
 import { EMPTY_ASKS } from "./ask.js";
 import { withDeadline } from "./fill.js";
 import { personAsks, type AskingRequest } from "./fuel-refresh.js";
+import { toldBy } from "./page-answer.js";
 import type { PlaceFragment } from "./place.js";
 import { PLACE_ASKS_SSR_MS, readPlaceAsks, spliceAnswers } from "./place-asks.js";
 import { heldAgsOfSlug, slugOfAgs } from "./place-catalogue.js";
@@ -60,8 +61,8 @@ export type PlaceApiOptions = {
 
 type PlaceApiAnswer =
   | { readonly kind: "place"; readonly place: PlaceFragment }
-  /** `said`: the API said by a problem of its own that the slug names no place (`ApiCache`). */
-  | { readonly kind: "missing"; readonly said?: true }
+  /** The API holds no place of the slug; `told`: what that says of its page's address (`lib/page-answer.ts`). */
+  | { readonly kind: "missing"; readonly told?: ReturnType<typeof toldBy> }
   | { readonly kind: "far" }
   | { readonly kind: "failed" };
 
@@ -78,7 +79,7 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   // it; a process that does not hold the index yet renders the card without the lead
   const key = o.index === undefined ? undefined : heldAgsOfSlug(o.index, slug);
   const ov = await o.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), first: true, ...t0 });
-  if (ov.state === "not-found") return { kind: "missing", ...(ov.said === true ? { said: true } : {}) };
+  if (ov.state === "not-found") return { kind: "missing", told: toldBy(ov) };
   if (ov.state !== "fresh" && ov.state !== "stale") return { kind: "failed" };
   const named = namedPointOf(ov.envelope.data);
   if (named === null) return { kind: "failed" };

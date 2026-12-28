@@ -14,6 +14,7 @@ export const station = (id: string, o: Row = {}): Row => ({ id, slug: null, bran
 export const fuelRead = (data: unknown, meta: Row = {}): BlockRead => answer(data, [TK], { meta: { notes: NOTES, ...meta } });
 
 /** What the API says to a read: a whole read, or its state alone. */
+/** `not-found`: the API's own word that it holds none. */
 export type Said = BlockRead | "error" | "not-found";
 /** A cache that answers by path and keeps what it was asked. */
 export function cacheOf(says: (path: string, params: Row) => Said): { readonly cache: ApiCache; readonly asked: { readonly path: string; readonly params: Row; readonly opt: Row }[] } {
@@ -21,7 +22,7 @@ export function cacheOf(says: (path: string, params: Row) => Said): { readonly c
   const get = (path: string, params: Row, opt: Row): Promise<unknown> => {
     asked.push({ path, params, opt });
     const r = says(path, params);
-    return Promise.resolve(typeof r === "string" ? { state: r } : { state: r.stale ? "stale" : "fresh", ageMs: r.heldMs, envelope: { data: r.data, meta: r.meta, osmWithoutPrice: (r as unknown as Row)["osm"] } });
+    return Promise.resolve(typeof r === "string" ? { state: r, ...(r === "not-found" ? { said: true } : {}) } : { state: r.stale ? "stale" : "fresh", ageMs: r.heldMs, envelope: { data: r.data, meta: r.meta, osmWithoutPrice: (r as unknown as Row)["osm"] } });
   };
   return { cache: { get } as unknown as ApiCache, asked };
 }

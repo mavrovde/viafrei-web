@@ -78,7 +78,7 @@ const apiOf = (r: Respond = {}) => {
 const page = async (lang: Lang, r: Respond = {}) => {
   const { m, cache } = apiOf(r);
   const a = await readChargingPage(cache, lang, SLUG, { now: () => NOW });
-  return { m, a, html: a.kind === "page" ? a.html : "" };
+  return { m, a, html: a.state === "current" ? a.html : "" };
 };
 const tx = (n: string | El, sel: string): string | null => {
   const e = first(n, sel);
@@ -88,7 +88,7 @@ const tx = (n: string | El, sel: string): string | null => {
 describe("a charging site's page from the API", () => {
   it("asks the site by its slug, then its whereabouts and the sites around its point (the charging card's read)", async () => {
     const { m, a } = await page("de");
-    expect(a.kind).toBe("page");
+    expect(a.state).toBe("current");
     expect(m.calls.map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`)).toEqual([
       `/v1/charging-options/${SLUG}?lang=de`,
       "/v1/location?at=50.93836%2C6.95513&lang=de",
@@ -178,14 +178,14 @@ describe("a charging site's page from the API", () => {
 
   it("the 404, the gone page for the API's 410, the move of an answer under another slug and the 503", async () => {
     // getChargingSite.chargingId takes the slug (the contract since group 1): the API's 404 is the 404 page
-    expect((await page("de", { getChargingSite: () => problem(404, "not-found") })).a).toEqual({ kind: "missing", said: true });
+    expect((await page("de", { getChargingSite: () => problem(404, "not-found") })).a).toEqual({ state: "unknown" });
     // its 410: the site a former address named is closed
-    expect((await page("de", { getChargingSite: () => problem(410, "gone") })).a).toEqual({ kind: "gone", said: true });
-    expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) })).a).toEqual({ kind: "moved", slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" });
+    expect((await page("de", { getChargingSite: () => problem(410, "gone") })).a).toEqual({ state: "ended" });
+    expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) })).a).toEqual({ state: "moved", to: "/de/charging/tanke-koeln-ludwigstrasse-6-qwertzuiop" });
     // a slug no page can have is never an address to send anyone to
-    expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "//evil.example/x" })) })).a).toEqual({ kind: "failed" });
-    expect((await page("de", { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ kind: "failed" });
-    expect((await page("de", { getChargingSite: () => ok({ data: {}, meta: snap("getChargingSite").meta }) })).a).toEqual({ kind: "failed" });
+    expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "//evil.example/x" })) })).a).toEqual({ state: "untold" });
+    expect((await page("de", { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ state: "untold" });
+    expect((await page("de", { getChargingSite: () => ok({ data: {}, meta: snap("getChargingSite").meta }) })).a).toEqual({ state: "untold" });
   });
 
   it("the route's answers: nothing asked for a slug that cannot be a page; 404, 410, a move for an answer under another slug, 503 and the page with its around block", async () => {
@@ -194,18 +194,18 @@ describe("a charging site's page from the API", () => {
       return { m, a: await resolveChargingPageFromApi("de", raw, { cache, now: () => NOW }) };
     };
     const bad = await run("no slug");
-    expect(bad.a).toEqual({ kind: "missing" });
+    expect(bad.a).toEqual({ state: "unknown" });
     expect(bad.m.calls).toHaveLength(0);
-    expect((await run(SLUG, { getChargingSite: () => problem(404, "not-found") })).a).toEqual({ kind: "missing", gonePath: `/de/charging/${SLUG}` });
-    expect((await run(SLUG, { getChargingSite: () => problem(410, "gone") })).a).toEqual({ kind: "gone", gonePath: `/de/charging/${SLUG}` });
-    expect((await run(SLUG, { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ kind: "unavailable" });
+    expect((await run(SLUG, { getChargingSite: () => problem(404, "not-found") })).a).toEqual({ state: "unknown" });
+    expect((await run(SLUG, { getChargingSite: () => problem(410, "gone") })).a).toEqual({ state: "ended" });
+    expect((await run(SLUG, { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ state: "untold" });
     const moved = await run(SLUG, { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) });
-    expect(moved.a).toEqual({ kind: "redirect", to: "/de/charging/tanke-koeln-ludwigstrasse-6-qwertzuiop", gonePath: `/de/charging/${SLUG}` });
+    expect(moved.a).toEqual({ state: "moved", to: "/de/charging/tanke-koeln-ludwigstrasse-6-qwertzuiop" });
     // a move reads nothing past the site: no whereabouts, no cards
     expect(moved.m.calls.map((c) => c.operationId)).toEqual(["getChargingSite"]);
     const p = await run(SLUG);
-    expect(p.a.kind).toBe("page");
-    if (p.a.kind !== "page") return;
+    expect(p.a.state).toBe("current");
+    if (p.a.state !== "current") return;
     expect(p.a.head.name).toBe("TankE GmbH");
     expect(p.a.area.kind).not.toBe("none");
   });
@@ -215,7 +215,7 @@ describe("a charging site's page from the API", () => {
     const gemeinde = { name: "Köln", code: "05315000", inside: true, kreis: "Köln", bezirk: "Köln", sourceFamily: "bkg_gvisys", slug: "koeln" };
     const { m, cache } = apiOf({ describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde } }) });
     const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
-    if (a.kind !== "page" || a.area.kind !== "ok") throw new Error(`no area: ${a.kind}`);
+    if (a.state !== "current" || a.area.kind !== "ok") throw new Error(`no area: ${a.state}`);
     expect(all(a.area.html, "a.place__page").map((x) => x.attrs["href"])).toEqual(["/de/place/koeln"]);
     expect(m.calls.filter((c) => c.operationId === "describeLocation")).toHaveLength(1);
   });
@@ -252,8 +252,8 @@ describe("the switch, the words, the fuel rule", () => {
   it.each([...LANGS])("%s: the page names no fuel station and asks no fuel operation", async (lang) => {
     const { cache, m } = apiOf();
     const a = await resolveChargingPageFromApi(lang, SLUG, { cache, now: () => NOW });
-    expect(a.kind).toBe("page");
-    if (a.kind !== "page") return;
+    expect(a.state).toBe("current");
+    if (a.state !== "current") return;
     expect(a.head.html).not.toMatch(FUEL);
     expect(m.calls.some((c) => /fuel/u.test(c.url.pathname))).toBe(false);
   });
@@ -284,7 +284,7 @@ describe("a site answer that does not hold, and a status from yesterday", () => 
   it("an answer that is not a site, or names no id, family or point list, is no site: the read fails, never a page", async () => {
     for (const data of [[], { ...siteAnswer().data, id: "" }, { ...siteAnswer().data, chargePoints: null }]) expect(siteOf(data)).toBeNull();
     const { a } = await page("de", { getChargingSite: () => ok({ ...siteAnswer(), data: [] }) });
-    expect(a).toEqual({ kind: "failed" });
+    expect(a).toEqual({ state: "untold" });
     const site = { data: [], meta: { ...siteAnswer().meta, notesByFamily: {} }, heldMs: 0, stale: false } as unknown as Parameters<typeof renderChargingPage>[1]["site"];
     expect(renderChargingPage("de", { site, slug: SLUG, location: null, near: null }, NOW)).toBeNull();
   });

@@ -95,7 +95,7 @@ const resolve = async (lang: Lang, slug: string, respond: Readonly<Record<string
 };
 const page = async (lang: Lang, respond: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
   const { m, a } = await resolve(lang, "koeln-hbf", respond);
-  if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+  if (a.state !== "current") throw new Error(`no page: ${a.state}`);
   return { m, a };
 };
 const one = (html: string | ReturnType<typeof first>, sel: string) => {
@@ -179,23 +179,22 @@ describe("the station page from the API", () => {
 
   it("is the 404 for a slug no station carries, a 503 when the page's read fails, a 301 for another spelling or a renamed station", async () => {
     // getStationPage takes the slug (the contract at ecee25e5): its 404 is "no such station"
-    expect((await resolve("de", "nirgendwo-hbf")).a).toEqual({ kind: "missing", gonePath: "/de/station/nirgendwo-hbf" });
+    expect((await resolve("de", "nirgendwo-hbf")).a).toEqual({ state: "unknown" });
     // the API's 410: a station closed for good, gone; one closed for a shorter time is its 404, the 404 page
-    expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(410, "gone") })).a).toEqual({ kind: "gone", gonePath: "/de/station/koeln-hbf" });
-    expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(404, "not-found") })).a).toEqual({ kind: "missing", gonePath: "/de/station/koeln-hbf" });
-    // a 404 or a 410 that is no word of the API's own names no page as gone: a held copy of it would be dropped
-    expect((await resolve("de", "koeln-hbf", { getStationPage: () => ({ status: 404, body: "not found" }) })).a).toEqual({ kind: "missing" });
-    expect((await resolve("de", "koeln-hbf", { getStationPage: () => ({ status: 410, body: "gone" }) })).a).toEqual({ kind: "unavailable" });
-    expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(500, "internal") })).a).toEqual({ kind: "unavailable" });
-    expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(503, "unavailable") })).a).toEqual({ kind: "unavailable" });
+    expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(410, "gone") })).a).toEqual({ state: "ended" });
+    expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(404, "not-found") })).a).toEqual({ state: "unknown" });
+    // a 404 or a 410 that is no word of the API's own says nothing about the address
+    expect((await resolve("de", "koeln-hbf", { getStationPage: () => ({ status: 404, body: "not found" }) })).a).toEqual({ state: "untold" });
+    expect((await resolve("de", "koeln-hbf", { getStationPage: () => ({ status: 410, body: "gone" }) })).a).toEqual({ state: "untold" });
+    expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(500, "internal") })).a).toEqual({ state: "untold" });
+    expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(503, "unavailable") })).a).toEqual({ state: "untold" });
     // an answer that names no station is no page either
-    expect((await resolve("de", "koeln-hbf", { getStationPage: () => ok({ ...snap("getStationPage"), data: null }) })).a).toEqual({ kind: "unavailable" });
+    expect((await resolve("de", "koeln-hbf", { getStationPage: () => ok({ ...snap("getStationPage"), data: null }) })).a).toEqual({ state: "untold" });
     const spelled = await resolve("de", "Köln Hbf");
-    expect(spelled.a).toEqual({ kind: "redirect", to: "/de/station/koeln-hbf" });
-    expect(spelled.m.calls).toEqual([]);
-    expect((await resolve("de", "", {})).a).toEqual({ kind: "missing" });
+    expect(spelled.a).toMatchObject({ state: "current", path: "/de/station/koeln-hbf" });
+    expect((await resolve("de", "", {})).a).toEqual({ state: "unknown" });
     const renamed = pageBy(() => pageOf((s) => ((s.find((x) => x.id === "header")?.["header"] as Record<string, unknown>)["slug"] = "koeln-hauptbahnhof")));
-    expect((await resolve("en", "koeln-hbf", { getStationPage: renamed })).a).toEqual({ kind: "redirect", to: "/en/station/koeln-hauptbahnhof" });
+    expect((await resolve("en", "koeln-hbf", { getStationPage: renamed })).a).toEqual({ state: "moved", to: "/en/station/koeln-hauptbahnhof" });
   });
 
   it("stands when a part fails: each failed part says so in its card, the page and the others are written", async () => {
@@ -312,7 +311,7 @@ describe("the station page from the API", () => {
 
   it("answers every address from the API: the board's choices, the charging filter, the step-free view as the board's", () => {
     const src = readFileSync(new URL("../src/pages/[lang]/station/[slug].astro", import.meta.url), "utf8");
-    expect(src).toMatch(/const a = await resolveStationPageStreamed\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: withinBudget\(/u);
+    expect(src).toMatch(/\(lang\) => resolveStationPageStreamed\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs \}, params\)\);/u);
     expect(src).toMatch(/if \(params\.get\("access"\) === "1" && !params\.has\("stepfree"\)\) params\.set\("stepfree", "1"\);/u);
     expect(src).not.toMatch(/resolveStationPage\(/u);
   });
@@ -329,7 +328,7 @@ describe("the arrivals, around the station and its connections (the main app's c
     const m = createApiMock({ fields: ["StopBoard.slug", "StopBoard.pageKeys", "Departure.origin"], respond: { getStationPage: pageBy(() => pageOf()), listNearby: () => ok(nearby()), listStationDepartures: arrivalsOf } });
     mocks.push(m);
     const a = await resolveStationPageFromApi("de", "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
-    if (a.kind !== "page") throw new Error(a.kind);
+    if (a.state !== "current") throw new Error(a.state);
     const board = one(a.html, "#pcard-station-board");
     expect(one(board, ".stlive__tabs").attrs["hidden"]).toBe("");
     expect(all(board, ".stlive__tab").map((x) => [text(x), x.attrs["aria-selected"]])).toEqual([[W.live.boardTitle, "true"], [W.live.arrivalsTitle, "false"]]);

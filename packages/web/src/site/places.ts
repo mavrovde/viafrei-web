@@ -22,8 +22,8 @@ import { ROUTE_WORDS, isSlug, slugify } from "./slug.js";
  * rule over the index, no list of cities: the name is folded like a slug
  * (`slugify`), and a place matches when its slug IS that fold,
  * or, when none is, STARTS with it followed by a dash ("frankfurt" →
- * Frankfurt am Main and Frankfurt (Oder)). The caller redirects on exactly one
- * match and offers the choice on several, at most `PLACE_NAME_CHOICES`.
+ * Frankfurt am Main and Frankfurt (Oder)). The 404 page offers them, at most
+ * `PLACE_NAME_CHOICES`.
  */
 export function placesByName<T extends { readonly slug: string }>(index: readonly T[], asked: string): T[] {
   const fold = slugify(asked);

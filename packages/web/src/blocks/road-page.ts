@@ -25,6 +25,7 @@ import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { placePath } from "../site/places.js";
 import { ROAD_LAND_SLUGS, roadAddress, roadPath } from "../site/roads.js";
+import { movedOf, type PageAnswer, toldBy } from "../lib/page-answer.js";
 import { roadHeadOf, type RoadPageAnswer } from "../lib/road-page.js";
 import { berlinWhen, blockReadOf, contextOf, instant, lacksSources, type BlockRead } from "./common.js";
 import { creditsOf, creditsOfSeveral } from "../shared/credit-lines.js";
@@ -393,7 +394,7 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, { 
   return `<section class="roadpage" id="roadpage"${headAttrs(lang, m, indexable)}>${first}<p class="lead roadpage__intro">${lead}</p>${summaryHtml(lang, m, gap)}${roadMapHtml(lang, m, live)}${groups}${more}${roadTownsHtml(lang, m.road, towns)}${lasting?.html ?? ""}${facts === null ? "" : roadFactsStandHtml(lang, facts, m.at)}${unread}${fuel}${sources}</section>`;
 }
 
-type RoadRead = { readonly kind: "ok"; readonly html: string; readonly copyMaxAgeMs?: number } | { readonly kind: "missing"; /** by the API's own problem (`ApiCache`) */ readonly said?: true } | { readonly kind: "failed" };
+type RoadRead = PageAnswer<{ readonly html: string; readonly copyMaxAgeMs?: number }>;
 
 type RoadPageOptions = {
   readonly timeoutMs?: number;
@@ -415,10 +416,10 @@ export const roadIsIndexable = (listed: boolean | null, permanent: boolean | nul
  */
 const besideReports = <T>(p: Promise<T>, missed: T): Promise<T> => (currentAgentClass() === "search" ? p : withDeadline(p, ROAD_FACTS_READ_MS, missed));
 
-/** One road's page by its canonical id: its 404 is no road (the 404 page), any other failure unavailable. */
+/** One road's page by its canonical id; an answer under another id is a move to it. */
 export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: RoadPageOptions = {}): Promise<RoadRead> {
   const q = roadQueryOf(id);
-  if (q === null) return { kind: "missing" };
+  if (q === null) return { state: "unknown" };
   const road = { road: q.road, ...(q.state === null ? {} : { state: q.state }) };
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   // the page's own read (`first`): it starts before every card read when calls queue, as a station's, a place's or a
@@ -430,14 +431,15 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: R
   const liveP = readLiveMapWithin(cache, lang, LIVE_MAP_READ_MS, t);
   const listedP = o.catalogue === undefined ? null : besideReports(roadIsLasting(o.catalogue, id, o.timeoutMs), null);
   const answer = await answerP;
-  // the API's 404 is no such road (the 404 page); a road no reading names is a 200 with an empty list, its page
-  if (answer.state === "not-found") return { kind: "missing", ...(answer.said === true ? { said: true } : {}) };
-  if (answer.state !== "fresh" && answer.state !== "stale") return { kind: "failed" };
+  // a road no reading names is a 200 with an empty list, its page
+  if (answer.state !== "fresh" && answer.state !== "stale") return toldBy(answer);
+  const moved = movedOf(answer, "road", lang, { rest: id });
+  if (moved !== null) return moved;
   const meta = metaOf(answer.envelope.meta);
-  if (meta === null) return { kind: "failed" };
+  if (meta === null) return { state: "untold" };
   const read: BlockRead = { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
   const m = roadPageModel(read, o.now?.() ?? new Date(Date.parse(meta.generatedAt) + answer.ageMs));
-  if (m === null) return { kind: "failed" };
+  if (m === null) return { state: "untold" };
   const [live, listed, factsAnswer] = await Promise.all([liveP, listedP, factsP]);
   const facts = roadFactsOf(blockReadOf(factsAnswer));
   // the API's own 404: the road has no point in the location-code list and no stored message, so nothing lasting
@@ -448,19 +450,17 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: R
   const indexable = roadIsIndexable(listed, none ? false : (facts?.permanent ?? null));
   // a page with the facts may be shown again only as long as the facts themselves
   const copy = facts === null ? {} : { copyMaxAgeMs: Math.max(0, SETTINGS.roadFactsMaxStaleMs - facts.read.heldMs) };
-  return { kind: "ok", ...copy, html: renderRoadPage(lang, read, m, { id, indexable, facts: facts ?? (none ? null : "unread"), live }) };
+  return { state: "current", path: roadPath(lang, id), ...copy, html: renderRoadPage(lang, read, m, { id, indexable, facts: facts ?? (none ? null : "unread"), live }) };
 }
 
 /**
- * `raw`: the address after `road/` (`b51`, `nw/l249`, or another spelling of one): the canonical id → the page, another
- * spelling → 301, anything else or a road the API does not know → the 404 page, the API not answering → 503.
+ * `raw`: the address after `road/` (`b51`, `nw/l249`, or another spelling of one): the page under its own path (another
+ * spelling is `objectPage`'s 301 there), anything that names no road → unknown.
  */
 export async function resolveRoadPageFromApi(lang: Lang, raw: string, cache: ApiCache, o: RoadPageOptions = {}): Promise<RoadPageAnswer> {
   const a = roadAddress(raw);
-  if (a.kind === "none") return { kind: "missing" };
-  if (a.kind === "respell") return { kind: "redirect", to: roadPath(lang, a.id) };
+  if (a.kind === "none") return { state: "unknown" };
   const r = await readRoadPage(cache, lang, a.id, o);
-  if (r.kind === "missing") return { kind: "missing", ...(r.said === true ? { gonePath: roadPath(lang, a.id) } : {}) };
-  if (r.kind === "failed") return { kind: "unavailable" };
-  return { kind: "page", id: a.id, path: roadPath(lang, a.id), head: roadHeadOf(r.html, lang), ...(r.copyMaxAgeMs === undefined ? {} : { copyMaxAgeMs: r.copyMaxAgeMs }) };
+  if (r.state !== "current") return r;
+  return { state: "current", id: a.id, path: r.path, head: roadHeadOf(r.html, lang), ...(r.copyMaxAgeMs === undefined ? {} : { copyMaxAgeMs: r.copyMaxAgeMs }) };
 }

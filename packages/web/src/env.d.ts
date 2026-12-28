@@ -28,8 +28,11 @@ declare namespace App {
     budgetEndsAt?: number;
     /** #1205 review B1: set by a render that read the visitor — the request's address, the GeoIP file, a near-IP or around block, the fuel board's withholding — so it is never held for a crawler (`lib/page-held.ts`). */
     perVisitor?: boolean;
-    /** Set by a page whose slug the API itself said names nothing (its 404 `not-found` or 410 `gone`), or answered under another slug (a 301): the page's own address, built from that slug; the copies held of it for a crawler are dropped (`lib/page-held.ts`). */
-    gonePath?: `/${string}` | undefined;
+    /** Set by `objectPage` for an address without a page: what the 404 page (`pages/[lang]/404.astro`) says and its code. */
+    // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- an ambient file imports nothing: an import statement would make it a module
+    noPage?: import("./lib/page-answer.js").NoPageWords | undefined;
+    /** Set by `objectPage` for an object its source no longer lists: since when; said under the page's H1 (`PageHead.astro`). */
+    lastReportedAt?: string | undefined;
     /** Set by a page whose content may be shown for a time only: how long, in ms, the copy held of it for a crawler may be replayed (`lib/page-held.ts`). */
     copyMaxAgeMs?: number | undefined;
     /** The header's own location island (`Header.astro`), written right after the page's H1 by the first `PageHead` or `Hero` that takes it, else at the end of `<main>` (`lib/header-island.ts`). */

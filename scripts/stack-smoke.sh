@@ -33,10 +33,14 @@ VF_API_IMAGE="$(bash "$HERE/pins.sh" ref api)" && VF_DATABASE_IMAGE="$(bash "$HE
 export VF_API_IMAGE VF_DATABASE_IMAGE
 migrated="$(docker compose -f "$ROOT/docker-compose.yml" --project-directory "$ROOT" logs --no-log-prefix migrate 2>/dev/null | grep -E '^✓ [0-9]+ migration\(s\) applied; head = [0-9]+$' | head -1 || true)"
 [ -n "$migrated" ] && ok "the pinned database release migrated from empty: ${migrated#✓ }" || bad "the migrate service printed no head"
-for route in /de /en /de/autobahn; do
+for route in /de /en; do
   code="$(curl -s -o /dev/null -w '%{http_code}' -m 20 "http://127.0.0.1:$PORT$route")"
   [ "$code" = 200 ] && ok "$route 200" || bad "$route answered $code"
 done
+# The database is empty, so nobody can tell the motorways: the list is the loading page with its own code, never a 200 (#358).
+head="$(curl -s -o /dev/null -D - -m 20 "http://127.0.0.1:$PORT/de/autobahn" | tr -d '\r' | tr '[:upper:]' '[:lower:]')"
+grep -qE '^http/[0-9.]+ 503' <<<"$head" && grep -q '^x-vf-degraded: 1$' <<<"$head" && grep -qE '^retry-after: [0-9]+$' <<<"$head" \
+  && ok "/de/autobahn 503, the loading page of an empty register, with Retry-After" || bad "/de/autobahn is not the loading page: $(head -1 <<<"$head")"
 web="$(docker compose -f "$ROOT/docker-compose.yml" --project-directory "$ROOT" ps -q web)"
 [ -n "$web" ] || { echo "✗ stack smoke: no web container" >&2; exit 2; }
 n="$(docker logs "$web" 2>&1 | grep -c '"kind":"fragment_upstream"' || true)"

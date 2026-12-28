@@ -12,7 +12,7 @@ import { withAgentClass } from "../src/lib/agent-class.js";
 import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
 import { pageLateOf, pageTimingOf } from "../src/lib/page-timing.js";
 import { CRAWLER_PAGE_BUDGET_MS } from "../src/lib/page-budget.js";
-import { PLACE_PAGE_BUDGET_MS, PLACE_PAGE_CARDS_MS, cachedPlaceIndex, clearHeldPlaceIndex, resolvePlacePage, type PlacePageAnswer } from "../src/lib/place-page.js";
+import { PLACE_PAGE_BUDGET_MS, PLACE_PAGE_CARDS_MS, cachedPlaceIndex, clearHeldPlaceIndex, resolvePlacePage, withNear, type PlacePageAnswer } from "../src/lib/place-page.js";
 import { CARDS_MIN_MS, placeFirstRender } from "../src/lib/place-first.js";
 import { PLACE_NAME_CHOICES, placesByName } from "../src/site/places.js";
 import { placesLangXml } from "../src/site/sitemaps.js";
@@ -63,7 +63,7 @@ function mockApi(b: Behaviour = {}): { readonly mock: ApiMock; readonly cache: A
     const signal = (init as { signal?: AbortSignal } | undefined)?.signal;
     // a slug the catalogue does not hold: the API's own 404 for its overview
     const slug = /\/v1\/places\/([^/]+)\/overview/u.exec(new URL(String(url)).pathname)?.[1];
-    if (slug !== undefined && !PLACES.some(([s]) => s === decodeURIComponent(slug))) return Promise.resolve(new Response(JSON.stringify({ type: "about:blank", title: "Not Found", status: 404 }), { status: 404, headers: { "content-type": "application/problem+json" } }));
+    if (slug !== undefined && !PLACES.some(([s]) => s === decodeURIComponent(slug))) return Promise.resolve(new Response(JSON.stringify({ type: "https://api.viafrei.de/problems/not-found", title: "Not Found", status: 404 }), { status: 404, headers: { "content-type": "application/problem+json" } }));
     if (b.indexMs !== undefined && String(url).includes("/v1/catalogue/")) {
       const late = b.indexMs;
       return new Promise((resolve) => setTimeout(() => resolve(mock.fetch(url, init)), late));
@@ -194,8 +194,8 @@ describe("POST /fragment/place", () => {
 
 describe("the place pages", () => {
   it("render at their canonical address, the stored slug, in every language (#892)", async () => {
-    expect(await resolvePlacePage("de", "koeln", api())).toMatchObject({ kind: "page", slug: "koeln" });
-    expect(await resolvePlacePage("en", "koeln", api())).toMatchObject({ kind: "page", slug: "koeln", place: { at: "slug:koeln" } });
+    expect(await resolvePlacePage("de", "koeln", api())).toMatchObject({ state: "current", slug: "koeln" });
+    expect(await resolvePlacePage("en", "koeln", api())).toMatchObject({ state: "current", slug: "koeln", place: { at: "slug:koeln" } });
   });
   it("read the slug's overview by its slug, never an AGS from the address", async () => {
     const m = mockApi();
@@ -205,16 +205,16 @@ describe("the place pages", () => {
   });
   it("an address that is no slug at all (an AGS, a digit run) is no page", async () => {
     const m = mockApi();
-    expect(await resolvePlacePage("de", "05315000-koeln", { api: m.cache, index: m.cache, timeoutMs: 500 })).toEqual({ kind: "missing" });
+    expect(await resolvePlacePage("de", "05315000-koeln", { api: m.cache, index: m.cache, timeoutMs: 500 })).toEqual({ state: "unknown", near: [] });
     expect(m.mock.calls.some((c) => c.operationId === "getPlaceOverview")).toBe(false);
   });
   it("an unknown place (the API's own 404) is missing; an API that did not answer is never missing", async () => {
-    expect(await resolvePlacePage("de", "atlantis", api({ cards: 404 }))).toEqual({ kind: "missing" });
+    expect(await resolvePlacePage("de", "atlantis", api({ cards: 404 }))).toEqual({ state: "unknown", near: [] });
     // an overview that failed: the loading page, named from the catalogue
-    expect(await resolvePlacePage("de", "koeln", api({ cards: 500 }))).toMatchObject({ kind: "page", place: { label: "Köln" } });
+    expect(await resolvePlacePage("de", "koeln", api({ cards: 500 }))).toMatchObject({ state: "current", place: { label: "Köln" } });
     // neither the overview nor the catalogue: unavailable
-    expect(await resolvePlacePage("de", "koeln", api({ cards: 500, index: 500 }))).toEqual({ kind: "unavailable" });
-    expect(await resolvePlacePage("de", "koeln", api({ cards: 503, index: 503 }))).toEqual({ kind: "unavailable" });
+    expect(await resolvePlacePage("de", "koeln", api({ cards: 500, index: 500 }))).toEqual({ state: "untold" });
+    expect(await resolvePlacePage("de", "koeln", api({ cards: 503, index: 503 }))).toEqual({ state: "untold" });
   });
   it("are listed in their own sitemaps, one per language, the address only (no list gives a day a place page changed, viafrei-web#358; alternates in the page's head, 2.4.2), and robots.txt names each (#715)", () => {
     const locs = LIVE_LANGS.flatMap((l) => [...placesLangXml(l, ["koeln"]).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
@@ -228,8 +228,8 @@ describe("the place pages", () => {
 
 describe("a place page waits on a slow API inside its own two-second deadline, never past it (#709, #1166)", () => {
   it("a cold API inside the page's deadline is the page, not a 503", async () => {
-    expect(await resolvePlacePage("de", "koeln", api({ cards: { ms: 150 } }, 400))).toMatchObject({ kind: "page" });
-    expect(await resolvePlacePage("de", "koeln", api({ cards: { ms: 150 } }, 400))).not.toMatchObject({ kind: "missing" });
+    expect(await resolvePlacePage("de", "koeln", api({ cards: { ms: 150 } }, 400))).toMatchObject({ state: "current" });
+    expect(await resolvePlacePage("de", "koeln", api({ cards: { ms: 150 } }, 400))).not.toMatchObject({ state: "unknown" });
   });
   it("#1166: no page waits on the API above the two-second ceiling — the default page deadline is the tiles' 2 s, and a place page's whole budget is 2 s", () => {
     expect(DEFAULT_PLACE_TIMEOUT_MS).toBe(2_000);
@@ -257,27 +257,27 @@ describe("a place page asked by its name alone (#739)", () => {
   // the overview of a slug the API does not have answers its 404: the typed name goes to the catalogue
   const o = (b: Behaviour = {}) => api(b);
 
-  it("a stored slug is the page itself; a typed name (umlaut, capitals) redirects to it, in the asked language", async () => {
-    expect(await resolvePlacePage("de", "koeln", o())).toMatchObject({ kind: "page", slug: "koeln" });
-    expect(await resolvePlacePage("de", "köln", o())).toEqual({ kind: "redirect", to: "/de/place/koeln", temporary: true });
-    expect(await resolvePlacePage("en", "muenchen", o())).toMatchObject({ kind: "page", slug: "muenchen" });
-    expect(await resolvePlacePage("tr", "München", o())).toEqual({ kind: "redirect", to: "/tr/place/muenchen", temporary: true });
+  it("a stored slug is the page itself; a typed name (umlaut, capitals) is no address: the place it means is offered, in the asked language, never a redirect by a guess", async () => {
+    expect(await resolvePlacePage("de", "koeln", o())).toMatchObject({ state: "current", slug: "koeln" });
+    expect(await resolvePlacePage("de", "köln", o())).toEqual({ state: "unknown", near: [{ name: "Köln", path: "/de/place/koeln" }] });
+    expect(await resolvePlacePage("en", "muenchen", o())).toMatchObject({ state: "current", slug: "muenchen" });
+    expect(await resolvePlacePage("tr", "München", o())).toEqual({ state: "unknown", near: [{ name: "München", path: "/tr/place/muenchen" }] });
     // an exact name wins over the places it is a prefix of: "Frankfurt am Main" asked in full is one page
-    expect(await resolvePlacePage("de", "Frankfurt am Main", o())).toEqual({ kind: "redirect", to: "/de/place/frankfurt-am-main", temporary: true });
-    expect(await resolvePlacePage("de", "frankfurt-am-main", o())).toMatchObject({ kind: "page" });
+    expect(await resolvePlacePage("de", "Frankfurt am Main", o())).toEqual({ state: "unknown", near: [{ name: "Frankfurt am Main", path: "/de/place/frankfurt-am-main" }] });
+    expect(await resolvePlacePage("de", "frankfurt-am-main", o())).toMatchObject({ state: "current" });
   });
 
-  it("offers the choice when several places carry the name — Frankfurt (Main and Oder), Halle", async () => {
+  it("offers every place when several places carry the name — Frankfurt (Main and Oder), Halle", async () => {
     expect(await resolvePlacePage("de", "frankfurt", o())).toEqual({
-      kind: "choice",
-      options: [
+      state: "unknown",
+      near: [
         { name: "Frankfurt am Main", path: "/de/place/frankfurt-am-main" },
         { name: "Frankfurt (Oder)", path: "/de/place/frankfurt-oder" },
       ],
     });
     expect(await resolvePlacePage("en", "halle", o())).toEqual({
-      kind: "choice",
-      options: [
+      state: "unknown",
+      near: [
         { name: "Halle (Saale)", path: "/en/place/halle-saale" },
         { name: "Halle (Westf.)", path: "/en/place/halle-westf" },
       ],
@@ -285,17 +285,23 @@ describe("a place page asked by its name alone (#739)", () => {
   });
 
   it("is missing for a name no page carries and a prefix that is not a whole word", async () => {
-    expect(await resolvePlacePage("de", "atlantis", o())).toEqual({ kind: "missing" });
+    expect(await resolvePlacePage("de", "atlantis", o())).toEqual({ state: "unknown", near: [] });
     // "frank" is not a word of "frankfurt-…": no match, never a guess
-    expect(await resolvePlacePage("de", "frank", o())).toEqual({ kind: "missing" });
+    expect(await resolvePlacePage("de", "frank", o())).toEqual({ state: "unknown", near: [] });
     // a short generic first word stands for no place (PLACE_NAME_PREFIX_MIN)
     expect(placesByName([{ slug: "bad-toelz" }, { slug: "bad-kissingen" }], "bad")).toEqual([]);
   });
 
-  it("#1224: a catalogue that does not answer is unavailable — the degraded page — never a 404", async () => {
-    expect(await resolvePlacePage("de", "köln", o({ index: 500 }))).toEqual({ kind: "unavailable" });
-    expect(await resolvePlacePage("de", "köln", o({ index: 503 }))).toEqual({ kind: "unavailable" });
-    expect(await resolvePlacePage("de", "atlantis", o({ index: 503 }))).toEqual({ kind: "unavailable" });
+  it("without the catalogue the API's own word still denies a slug, with no suggestions; nothing denies a typed name or an old key", async () => {
+    for (const index of [500, 503] as const) {
+      expect(await resolvePlacePage("de", "atlantis", o({ index }))).toEqual({ state: "unknown", near: [] });
+      for (const name of ["köln", "05315000-koeln"]) expect(await resolvePlacePage("de", name, o({ index })), name).toEqual({ state: "untold" });
+    }
+  });
+
+  it("a slug the API denies is not offered as itself, though the catalogue still lists it", async () => {
+    const { index } = o();
+    expect(await withNear("de", "koeln", index, 500)).toEqual({ state: "unknown", near: [] });
   });
 
   it("caps the choice at PLACE_NAME_CHOICES", () => {
@@ -313,9 +319,9 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
   afterEach(() => vi.useRealTimers());
 
   /** Whether the answer is a page whose cards are the loading block: a person's late block, or a verified crawler's placeholder. */
-  const loading = (a: PlacePageAnswer | null): boolean => a?.kind === "page" && first(a.place.html, "div.place-fill.place-fill--loading") !== null;
+  const loading = (a: PlacePageAnswer | null): boolean => a?.state === "current" && first(a.place.html, "div.place-fill.place-fill--loading") !== null;
   /** The cards of a page that has them. */
-  const cardsOf = (a: PlacePageAnswer | null): number => (a?.kind === "page" ? all(a.place.html, "#place-cards article.pcard").length : 0);
+  const cardsOf = (a: PlacePageAnswer | null): number => (a?.state === "current" ? all(a.place.html, "#place-cards article.pcard").length : 0);
   /** Resolve the page under fake time; `null` when it had not answered after `ms`. */
   const within = async (p: Promise<PlacePageAnswer>, ms: number): Promise<PlacePageAnswer | null> => {
     let out: PlacePageAnswer | null = null;
@@ -327,8 +333,8 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
   it("cards later than the page's deadline: the page renders (200) with the cards loading, the catalogue's name and its own address", async () => {
     const a = await within(resolvePlacePage("de", "koeln", prod({ cards: "hang" })), PLACE_PAGE_CARDS_MS + 50);
     expect(a).not.toBeNull();
-    expect(a).toMatchObject({ kind: "page", slug: "koeln", place: { at: "slug:koeln", label: "Köln", point: false, slug: "koeln" } });
-    const page = a as Extract<PlacePageAnswer, { kind: "page" }>;
+    expect(a).toMatchObject({ state: "current", slug: "koeln", place: { at: "slug:koeln", label: "Köln", point: false, slug: "koeln" } });
+    const page = a as Extract<PlacePageAnswer, { state: "current" }>;
     // owner 2026-12-22: the late block the page's reload script reads (`lib/late-reload.ts`), never a placeholder the
     // filler fills: filled cards were not the page (no departures steps, topic bar, refresh, first block, icons)
     const late = first(page.place.html, "div#place-late.place-fill.place-fill--loading");
@@ -345,7 +351,7 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
 
   it("in every language the placeholder speaks the page's language and links the page's own address", async () => {
     const a = await within(resolvePlacePage("en", "muenchen", prod({ cards: "hang" })), PLACE_PAGE_CARDS_MS + 50);
-    const page = a as Extract<PlacePageAnswer, { kind: "page" }>;
+    const page = a as Extract<PlacePageAnswer, { state: "current" }>;
     expect(page.place.label).toBe("München");
     expect(page.place.html).toContain("The cards for this place are loading");
     const reload = first(page.place.html, "noscript p.place-fill__note a");
@@ -355,7 +361,7 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
 
   it("cards the API failed to give are the same loading page, at once", async () => {
     const a = await within(resolvePlacePage("de", "koeln", prod({ cards: 500 })), 20);
-    expect(a).toMatchObject({ kind: "page", place: { label: "Köln" } });
+    expect(a).toMatchObject({ state: "current", place: { label: "Köln" } });
     expect(loading(a)).toBe(true);
   });
 
@@ -364,7 +370,7 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
     const req = newApiProblems();
     const run = () => resolvePlacePage("de", "koeln", prod(b));
     const a = await within(inApiProblems(req, () => (cls === undefined ? run() : withAgentClass(cls, run))), ms);
-    const html = a?.kind === "page" ? a.place.html : "";
+    const html = a?.state === "current" ? a.place.html : "";
     return { late: first(html, "#place-late"), why: pageLateOf(req), html };
   };
 
@@ -407,7 +413,7 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
 
   it("the late block asks nothing of its own: the reload is the address again, its charging filter with it", async () => {
     const a = await within(resolvePlacePage("de", "koeln", { ...prod({ cards: "hang" }), ev: "ev_op=swm&ev_free=1" }), PLACE_PAGE_CARDS_MS + 50);
-    const html = (a as Extract<PlacePageAnswer, { kind: "page" }>).place.html;
+    const html = (a as Extract<PlacePageAnswer, { state: "current" }>).place.html;
     expect(first(html, "#place-late")).not.toBeNull();
     expect(all(html, "[data-vf-body]")).toEqual([]);
   });
@@ -415,7 +421,7 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
   it("cards that take 1,300 ms (late at the 1,200 ms the page waited before 2026-12-22) are in the page: composed by the server, whole", async () => {
     expect(PLACE_PAGE_CARDS_MS).toBeGreaterThanOrEqual(1_500);
     const a = await within(resolvePlacePage("de", "koeln", prod({ cards: { ms: 1_300 } })), 1_400);
-    expect(a).toMatchObject({ kind: "page", slug: "koeln" });
+    expect(a).toMatchObject({ state: "current", slug: "koeln" });
     expect(loading(a)).toBe(false);
     expect(cardsOf(a)).toBeGreaterThan(0);
   });
@@ -444,13 +450,13 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
 
   it("cards inside the deadline are the page as before: no placeholder, not deferred", async () => {
     const a = await within(resolvePlacePage("de", "koeln", prod()), 20);
-    expect(a).toMatchObject({ kind: "page", slug: "koeln" });
+    expect(a).toMatchObject({ state: "current", slug: "koeln" });
     expect(loading(a)).toBe(false);
-    expect((a as Extract<PlacePageAnswer, { kind: "page" }>).place.html).not.toContain("data-vf-fill");
+    expect((a as Extract<PlacePageAnswer, { state: "current" }>).place.html).not.toContain("data-vf-fill");
   });
 
   it("an unknown slug (the API's own 404) is still the 404", async () => {
-    expect(await within(resolvePlacePage("de", "atlantis", prod({ cards: 404 })), 20)).toEqual({ kind: "missing" });
+    expect(await within(resolvePlacePage("de", "atlantis", prod({ cards: 404 })), 20)).toEqual({ state: "unknown", near: [] });
   });
 
   it("a cold process never waits for the whole place index: late cards answer inside the reserve, and once the index arrives it names the next page at once", async () => {
@@ -464,14 +470,14 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
     });
     await vi.advanceTimersByTimeAsync(PLACE_PAGE_BUDGET_MS + 10);
     // no overview, no index yet: the 503 inside the budget, never a wait for the 3 s read
-    expect(first).toEqual({ kind: "unavailable" });
+    expect(first).toEqual({ state: "untold" });
     expect(tookMs).toBeGreaterThanOrEqual(0);
     expect(tookMs).toBeLessThanOrEqual(PLACE_PAGE_BUDGET_MS);
     // the read went on in the background; the process holds the index once it arrived
     await vi.advanceTimersByTimeAsync(3_000);
     expect((await cachedPlaceIndex(o.index, 1))?.some((e) => e.slug === "koeln")).toBe(true);
     const next = await within(resolvePlacePage("de", "koeln", o), PLACE_PAGE_CARDS_MS + 50);
-    expect(next).toMatchObject({ kind: "page", place: { label: "Köln" } });
+    expect(next).toMatchObject({ state: "current", place: { label: "Köln" } });
   });
 
   it("a held index answers at once while its next read is still out", async () => {
@@ -486,21 +492,21 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
 
   it("late cards and no name to title the page with: a 503 inside the budget, never a page named by a guess", async () => {
     const a = await within(resolvePlacePage("de", "koeln", prod({ cards: "hang", index: 500 })), PLACE_PAGE_BUDGET_MS + 10);
-    expect(a).toEqual({ kind: "unavailable" });
+    expect(a).toEqual({ state: "untold" });
   });
 
   it("#1310 A2: a verified crawler's late cards are its 200 page, never a 503; a person's two seconds give the loading page", async () => {
     const a = await within(withAgentClass("search", () => resolvePlacePage("de", "koeln", prod({ cards: { ms: 3_000 } }))), CRAWLER_PAGE_BUDGET_MS);
-    expect(a).toMatchObject({ kind: "page", slug: "koeln", place: { label: "Köln" } });
+    expect(a).toMatchObject({ state: "current", slug: "koeln", place: { label: "Köln" } });
     const p = await within(resolvePlacePage("de", "koeln", prod({ cards: { ms: 3_000 } })), PLACE_PAGE_BUDGET_MS + 10);
     expect(loading(p)).toBe(true);
-    expect(first((p as Extract<PlacePageAnswer, { kind: "page" }>).place.html, "#place-late")).not.toBeNull();
+    expect(first((p as Extract<PlacePageAnswer, { state: "current" }>).place.html, "#place-late")).not.toBeNull();
   });
 
   it("a verified crawler's late cards are the placeholder it had before: its path is as it was", async () => {
     const a = await within(withAgentClass("search", () => resolvePlacePage("de", "koeln", prod({ cards: "hang" }))), CRAWLER_PAGE_BUDGET_MS + 10);
     expect(loading(a)).toBe(true);
-    const html = (a as Extract<PlacePageAnswer, { kind: "page" }>).place.html;
+    const html = (a as Extract<PlacePageAnswer, { state: "current" }>).place.html;
     expect(first(html, "#place-late")).toBeNull();
     expect(first(html, "div.place-fill[data-vf-fill]")).not.toBeNull();
     expect(first(html, "noscript p.place-fill__note a")?.attrs["href"]).toBe("/de/place/koeln");
@@ -523,7 +529,7 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
   it("a request whose budget is partly spent (a legacy lookup before it) gives the page only what is left", async () => {
     const endsAt = Date.now() + 600;
     const a = await within(resolvePlacePage("de", "koeln", { ...prod({ cards: "hang" }), endsAt }), 600);
-    expect(a).toMatchObject({ kind: "page", place: { label: "Köln" } });
+    expect(a).toMatchObject({ state: "current", place: { label: "Köln" } });
     expect(loading(a)).toBe(true);
   });
 
@@ -531,7 +537,7 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
     for (const lang of LIVE_LANGS) {
       const a = await within(resolvePlacePage(lang, "koeln", prod({ cards: "hang" })), PLACE_PAGE_CARDS_MS + 50);
       expect(loading(a), lang).toBe(true);
-      const page = a as Extract<PlacePageAnswer, { kind: "page" }>;
+      const page = a as Extract<PlacePageAnswer, { state: "current" }>;
       // what PlacePage.astro puts in the head (pinned below as its source): the plain title, written before the cards
       const meta = placeMeta(page.place.label, lang);
       expect(meta.description, lang).toBe(placeMeta("Köln", lang).description);
@@ -546,11 +552,10 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
     expect(layout).toMatch(/dynamic=\{\{ \.\.\.meta, path: placePath\(lang, slug\), alternates, jsonLd: [^}]*\}\}/);
   });
 
-  it("a fuel, charging or motorway page IS its fragment (head, 301, 404 come from it): a late read is answered at the page deadline, now 2 s — a person's degraded 200, a crawler's 503 with Retry-After (#1205)", () => {
+  it("a fuel, charging or motorway page IS its fragment (head, 301, 404 come from it): a late read is answered at the page deadline, now 2 s — a 503 with Retry-After (`lib/page-answer.ts`)", () => {
     const src = (p: string): string => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
     for (const p of ["pages/[lang]/fuel/[slug].astro", "pages/[lang]/charging/[slug].astro", "pages/[lang]/autobahn/[road]/[...rest].astro", "pages/[lang]/autobahn.astro"]) {
       expect(src(p), p).toContain("timeoutMs: env.placeTimeoutMs");
-      expect(src(p), p).toContain('if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);');
     }
     // the legacy redirects and the motorway fragments are bounded by the same 2 s
     expect(src("middleware.ts")).toContain("timeoutMs: env.placeTimeoutMs");
@@ -562,7 +567,5 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
     expect(layout).toContain('Astro.response.headers.set("Cache-Control", "no-store");');
     // SOURCE text (an Astro template), read as such: the filler's script element, inline under the nonce
     expect(layout).toMatch(/<script is:inline set:html=\{fillScript\(\)\} \/>/);
-    const route = readFileSync(new URL("../src/pages/[lang]/place/[slug].astro", import.meta.url), "utf8");
-    expect(route).toContain('if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);');
   });
 });

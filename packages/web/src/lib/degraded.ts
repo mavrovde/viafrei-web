@@ -1,23 +1,20 @@
 /**
- * #1205 (owner 2026-11-11: about 1 % of 503s at most, people first, search engines and AI assistants never refused):
- * what a database page answers when the part it cannot do without — its fragment, its list — was refused, late or
- * failed (`kind: "unavailable"` of every page's resolver).
+ * #1205: what an address answers while nobody can tell its page (`untoldAnswer`, `lib/page-answer.ts`: the read it cannot
+ * do without was refused, late or failed). The code is 503 for everybody (owner 2026-12-28; a person's was 200 before):
  *
- *  - A PERSON gets a 200: a small page in their language saying the page is on its way, `no-store`, `noindex`, that
+ *  - A PERSON gets a small page in their language saying the page is on its way, `no-store`, `noindex`, that
  *    asks for itself again — after 5 s, then 10, 20, 40, and every 60 s from then on (`degradedRefreshS`, counted in
  *    the `vf_wait` query of the address it reloads), so a page that stays unavailable does not add load every 5 s.
- *    A `<meta refresh>`, no script, so no CSP nonce and nothing stored. A person was shown a bare 503 before.
- *  - A CLIENT THAT IS NOT A PERSON keeps the 503 with `Retry-After`: the one answer a search engine reads as "come back,
- *    keep what you indexed", where a 200 holding a loading sentence would be indexed in place of the page. Not a person
+ *    A `<meta refresh>`, no script, so no CSP nonce and nothing stored.
+ *  - A CLIENT THAT IS NOT A PERSON gets the bare 503: "come back, keep what you indexed". Not a person
  *    (#1205 review): nginx gave it a user-agent class, the edge marked it a verified bot, its User-Agent claims a listed
- *    crawler (`CRAWLER_FAMILIES`), or it names an AI assistant (`AI_ASSISTANTS` in `site/crawlers.ts`: an assistant fetching
- *    the page for a person reads the 503 and can say so; a loading sentence it would read as the page).
- *    Verified search engines and AI assistants are kept off this path by capacity (their own digest lane, #1205, #1290), not by a hollow 200, and a
+ *    crawler (`CRAWLER_FAMILIES`), or it names an AI assistant (`AI_ASSISTANTS` in `site/crawlers.ts`).
+ *    Verified search engines and AI assistants are kept off this path by capacity (#1205, #1290), and a
  *    verified crawler's 503 is then answered by the middleware with the copy a verified crawler was last served (`page-held.ts`, #1205
  *    review S3) — the 503 reaches it only when nothing is held, counted apart as `verified_refused`.
  *
- * Either way the answer carries `X-VF-Degraded: 1` and the middleware logs it (`page_degraded`), so the refusal stays
- * counted and visible (owner 2026-11-08: never hide a problem); a 503 is logged as `route_5xx` as before.
+ * Either way the answer carries `X-VF-Degraded: 1` and the middleware logs it: a person's as `page_loading`, a figure of
+ * its own beside the other server errors, anybody else's as `route_5xx` (owner 2026-11-08: never hide a problem).
  */
 import { t } from "../i18n/index.js";
 import { currentAgentClass } from "./agent-class.js";
@@ -68,18 +65,4 @@ export function degradedPage(lang: Lang, url: URL): string {
     `<body><main><h1>${esc(t(lang, "tile.loading"))}</h1><p>${esc(t(lang, "tile.loadingNote"))}</p>` +
     `<p><a href="/${lang}">ViaFrei</a></p></main></body></html>`
   );
-}
-
-/** The answer of a page whose fragment was refused, late or failed: a person's degraded 200, anyone else's 503. */
-/** The Retry-After of a page's 503 when the API answered nothing for it (`WEB_UNAVAILABLE_RETRY_AFTER_S`). */
-export const UNAVAILABLE_RETRY_AFTER_S = SETTINGS.unavailableRetryAfterS;
-
-export function unavailableAnswer(lang: Lang, request: Request, retryAfterS = UNAVAILABLE_RETRY_AFTER_S): Response {
-  if (notAPerson(request.headers)) {
-    return new Response(null, { status: 503, headers: { "retry-after": String(retryAfterS), "cache-control": "no-store", [DEGRADED_HEADER]: "1" } });
-  }
-  return new Response(degradedPage(lang, new URL(request.url)), {
-    status: 200,
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", [DEGRADED_HEADER]: "1" },
-  });
 }

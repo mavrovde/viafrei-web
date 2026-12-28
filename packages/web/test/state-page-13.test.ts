@@ -85,7 +85,7 @@ const apiOf = (respond: Respond = {}, fields: readonly string[] = FIELDS) => {
 const page = async (lang: Lang, respond: Respond = {}, fields?: readonly string[]) => {
   const { m, api } = apiOf(respond, fields);
   const a = await statePageOf(lang, NRW, api);
-  if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+  if (a.state !== "current") throw new Error(`no page: ${a.state}`);
   return { m, a, html: a.html };
 };
 const one = (html: string | ReturnType<typeof first>, sel: string) => {
@@ -235,16 +235,16 @@ describe("the Land page from the API", () => {
   });
 
   it("answers 404 for no Land, 301 for another spelling, both without a read, and 503 when the motorways read fails", async () => {
-    for (const [raw, kind, to] of [["nowhere", "missing", undefined], ["", "missing", undefined], ["NRW", "missing", undefined], ["nw", "redirect", "/de/state/nordrhein-westfalen"], ["Bayern", "redirect", "/de/state/bayern"], ["thuringen", "redirect", "/de/state/thueringen"]] as const) {
+    for (const [raw, state, to] of [["nowhere", "unknown", undefined], ["", "unknown", undefined], ["NRW", "unknown", undefined], ["nw", "moved", "/de/state/nordrhein-westfalen"], ["Bayern", "moved", "/de/state/bayern"], ["thuringen", "moved", "/de/state/thueringen"]] as const) {
       const { m, api } = apiOf();
       const a = await statePageOf("de", raw, api);
-      expect(a.kind, raw).toBe(kind);
+      expect(a.state, raw).toBe(state);
       if (to !== undefined) expect(a, raw).toMatchObject({ to });
       expect(m.calls, raw).toEqual([]);
     }
     for (const reply of [problem(500, "internal"), problem(503, "unavailable"), ok({ data: null })]) {
       const { api } = apiOf({ listStateRoadConditions: (u) => (u.searchParams.get("kinds") === "jam" ? ok(jamsOf()) : reply) });
-      expect((await statePageOf("de", NRW, api)).kind).toBe("unavailable");
+      expect((await statePageOf("de", NRW, api)).state).toBe("untold");
     }
   });
 
@@ -384,7 +384,7 @@ describe("the Land page from the API", () => {
     const m = createApiMock({ fields: FIELDS, respond: { listStateRoadConditions: roadsFor(FIELDS), getStateFacts: factsFor } });
     mocks.push(m);
     const a = await statePageOf("de", NRW, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, limiter }), now: () => NOW });
-    expect(a.kind).toBe("page");
+    expect(a.state).toBe("current");
     // the page's own read is asked first and synchronously, so the limiter's first acquire is its
     expect(Object.fromEntries(m.calls[0]!.url.searchParams)).not.toHaveProperty("kinds");
     expect(m.calls[0]!.url.pathname).toBe("/v1/states/05/road-conditions");
@@ -396,7 +396,7 @@ describe("the Land page from the API", () => {
   it("answers from the API", () => {
     const p = readFileSync(new URL("../src/pages/[lang]/state/[slug].astro", import.meta.url), "utf8");
     expect(p).toMatch(/const \{ timeoutMs \} = withinBudget\(\{ timeoutMs: env\.tileTimeoutMs \}, Astro\.locals\.budgetEndsAt\);/u);
-    expect(p).toMatch(/const a = await resolveStatePage\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs \}\);/u);
+    expect(p).toMatch(/\(lang\) => resolveStatePage\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs \}\)\);/u);
     const i = readFileSync(new URL("../src/pages/[lang]/states.astro", import.meta.url), "utf8");
     expect(i).toMatch(/const a = await resolveStateIndex\(lang, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\);/u);
   });

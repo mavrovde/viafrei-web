@@ -162,11 +162,17 @@
       "granted": "Twój obecny wybór: zgoda z dnia {date}."
     }
   },
+  "notReported": "Brak zgłoszeń od {date}. Pokazujemy ostatni znany stan.",
   "notFound": {
     "title": "Ta strona nie istnieje",
     "text": "Ten adres prowadzi donikąd. Strona startowa jest o jedno kliknięcie stąd.",
     "choiceTitle": "Kilka miejscowości nosi tę nazwę",
     "choiceText": "Którą masz na myśli?",
+    "near": "Czy chodziło o to miejsce?",
+    "motorwayTitle": "Ta autostrada nie istnieje",
+    "motorwayText": "W Niemczech nie ma autostrady o tym numerze.",
+    "exitTitle": "Ten zjazd nie istnieje",
+    "exitText": "Pod tym adresem nie ma zjazdu ani odcinka autostrady. Przejdź dalej stąd:",
     "back": "Do strony startowej",
     "connect": "Połącz ze swoim asystentem",
     "developers": "Dla programistów",

@@ -1,24 +1,17 @@
 ---
-/** `/<lang>/fuel/<slug>` — one fuel station's page (#1076): 404 for no such page, 301 for an older address the API knows under another slug, 410 for one it says is closed for good, 503 when viafrei-api does not answer. */
+/** `/<lang>/fuel/<slug>` — one fuel station's page (#1076), from viafrei-api. The code of every other answer: `lib/page-answer.ts`. */
 import EnergyPage from "../../../layouts/EnergyPage.astro";
-import GonePage from "../../../layouts/GonePage.astro";
-import { isLang } from "../../../i18n/index.js";
-import { readEnv } from "../../../lib/env.js";
-import { unavailableAnswer } from "../../../lib/degraded.js";
 import { resolveFuelPageFromApi } from "../../../blocks/fuel-page.js";
-import { siteApiCache } from "../../../home/from-api.js";
-import { moved } from "../../../lib/moved.js";
+import { readEnv } from "../../../lib/env.js";
+import { objectPage } from "../../../lib/page-answer.js";
 import { withinBudget } from "../../../lib/page-budget.js";
+import { siteApiCache } from "../../../home/from-api.js";
 
-const lang = Astro.params["lang"] ?? "";
-if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-// writes the page from viafrei-api (getFuelStation by the slug), within the request's budget (#1166, #1310)
+// getFuelStation by the slug, within the request's budget (#1166, #1310)
 const { timeoutMs } = withinBudget({ timeoutMs: env.placeTimeoutMs }, Astro.locals.budgetEndsAt);
-const a = await resolveFuelPageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs });
-if (a.kind === "redirect") return moved(a.to);
-if (a.kind === "missing") return Astro.rewrite("/404");
-if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
+const a = await objectPage(Astro, "fuel", (lang) => resolveFuelPageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs }));
+if (a instanceof Response) return a;
 ---
 
-{a.kind === "gone" ? <GonePage lang={lang} /> : <EnergyPage kind="fuel" lang={lang} slug={a.slug} head={a.head} area={a.area} />}
+<EnergyPage kind="fuel" lang={a.lang} slug={a.slug} head={a.head} area={a.area} />

@@ -74,7 +74,7 @@ const pageOf = async (lang: Lang, respond: Readonly<Record<string, () => MockRep
   const m = createApiMock({ fields: ["StopBoard.slug"], respond: { listNeighbouringPlaces: neighbours, getDrivingRules: zone, ...respond } });
   mocks.push(m);
   const a = await resolvePlacePageFromApi(lang, "koeln", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
-  if (a?.kind !== "page") throw new Error(`no page: ${String(a?.kind)}`);
+  if (a?.state !== "current") throw new Error(`no page: ${String(a?.state)}`);
   return { m, html: a.place.html };
 };
 const ZONE_BLOCK = /<aside class="place__rules"[\s\S]*?<\/aside>/u;
@@ -179,7 +179,7 @@ describe("the place page's cards against today's", () => {
     const m = createApiMock({ fields: ["StopBoard.slug"], respond: { listNeighbouringPlaces: unread, getDrivingRules: zone } });
     mocks.push(m);
     const a = await resolvePlacePageFromApi("de", "koeln", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
-    if (a?.kind !== "page") throw new Error("no page");
+    if (a?.state !== "current") throw new Error("no page");
     const n = BLOCKS_COPY.de.place.neighbours;
     const check = (h: string): void => {
       const card = NEIGHBOURS_CARD.exec(h)?.[0] ?? "";

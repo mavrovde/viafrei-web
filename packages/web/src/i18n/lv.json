@@ -162,11 +162,17 @@
       "granted": "Jūsu pašreizējā izvēle: piekrists {date}."
     }
   },
+  "notReported": "Pēdējoreiz ziņots: {date}. Rādīts pēdējais zināmais stāvoklis.",
   "notFound": {
     "title": "Šī lapa neeksistē",
     "text": "Šī adrese nekur neved. Sākums ir viena klikšķa attālumā.",
     "choiceTitle": "Šis nosaukums ir vairākām vietām",
     "choiceText": "Kuru jūs domājat?",
+    "near": "Vai domājāt šo vietu?",
+    "motorwayTitle": "Šāda autobāņa nav",
+    "motorwayText": "Vācijā nav autobāņa ar šo numuru.",
+    "exitTitle": "Šādas nobrauktuves nav",
+    "exitText": "Šajā adresē nav ne nobrauktuves, ne autobāņa posma. Turpiniet no šejienes:",
     "back": "Uz sākumlapu",
     "connect": "Pievienojiet savu asistentu",
     "developers": "Izstrādātājiem",

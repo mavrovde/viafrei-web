@@ -83,8 +83,8 @@ export function verifiedReplay(o: { readonly method: string; readonly url: URL; 
 }
 
 /**
- * The middleware's forget: `path` is the address a page built from a slug the API itself said names nothing
- * (`locals.gonePath`), so every copy held of it goes: each query, each map platform, with and without a slash at its
+ * `objectPage`'s forget (`lib/page-answer.ts`): `path` is the address of a kind's page, built from a well-formed slug that
+ * holds none (any more), so every copy held of it goes: each query, each map platform, with and without a slash at its
  * end. Never the request's address with the answer's status: Astro reads a path loosely (an encoded backslash is a
  * slash, an encoded tab nothing), so a 404 of a misspelt address can carry a living page's path, and anybody could
  * empty the store with it.

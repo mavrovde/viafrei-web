@@ -2,9 +2,10 @@ import { randomBytes } from "node:crypto";
 import { defineMiddleware } from "astro:middleware";
 import { logLine } from "./lib/log.js";
 import { apiProblemsOf, blockFailedIn, inApiProblems, newApiProblems } from "./lib/api-problems.js";
-import { DEGRADED_HEADER, notAPerson, UNAVAILABLE_RETRY_AFTER_S } from "./lib/degraded.js";
+import { DEGRADED_HEADER, notAPerson } from "./lib/degraded.js";
+import { codeOf, noPageAnswer, type NoPage } from "./lib/page-answer.js";
 import { readEnv } from "./lib/env.js";
-import { legacyDecision, legacyRedirect } from "./lib/legacy-redirects.js";
+import { legacyAnswer } from "./lib/legacy-redirects.js";
 import { sitemapApiCache } from "./lib/sitemap-api.js";
 import { budgetFrom } from "./lib/page-budget.js";
 import { routeTemplate } from "./lib/log-mask.js";
@@ -15,7 +16,7 @@ import { mapPlatformOfUserAgent } from "@viafrei/design";
 import { resolveMapApps } from "./blocks/map-app.js";
 import { varyWith } from "./lib/vary.js";
 import { currentAgentClass, withAgentClass } from "./lib/agent-class.js";
-import { countVerifiedRefused, forgetGone, keepRendered, verifiedReplay } from "./lib/page-held.js";
+import { countVerifiedRefused, keepRendered, verifiedReplay } from "./lib/page-held.js";
 import { warmExitList } from "./lib/exit-list.js";
 import { warmPlaceIndex } from "./lib/place-page.js";
 import { warmStationIndex } from "./blocks/station-index.js";
@@ -23,7 +24,7 @@ import { siteApiCache } from "./home/from-api.js";
 import { warmSitemaps } from "./lib/sitemap-warm.js";
 import { watchSourceList } from "./site/source-list.js";
 import { requestAgentClass } from "./overload/verified-class.js";
-import { REDIRECT_VARY, decideLanguage, languageResponse, mayRedirect } from "./i18n/lang-redirect.js";
+import { REDIRECT_VARY, decideLanguage, langOfPath, languageResponse, mayRedirect } from "./i18n/lang-redirect.js";
 import { overloadGate, PASS_ROUTE, passRoute } from "./overload/challenge.js";
 import { overloadDeps } from "./overload/index.js";
 import { passKeyFrom } from "./overload/pass.js";
@@ -148,12 +149,14 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   const interim = await overloadGate(context.request, context.url, nonce, overloadDeps(), currentAgentClass(), context.routePattern);
   if (interim !== null) return interim;
 
-  // TEMPORARY (#892, removed by #898): a pre-#892 address answers its one-hop 301 here and nowhere else.
-  if ((context.request.method === "GET" || context.request.method === "HEAD") && legacyDecision(context.url) !== null) {
+  // TEMPORARY (#892, removed by #898): a pre-#892 address answers its one-hop 301 here and nowhere else; one that leads
+  // nowhere, or whose page nobody can tell now, is answered below in the place of a route's page.
+  let old: NoPage | null = null;
+  if (context.request.method === "GET" || context.request.method === "HEAD") {
     const env = readEnv();
-    const legacy = await legacyRedirect(context.url, { timeoutMs: env.placeTimeoutMs }, context.locals.budgetEndsAt, sitemapApiCache(env.apiUrl));
+    old = await legacyAnswer(context.url, { timeoutMs: env.placeTimeoutMs }, sitemapApiCache(env.apiUrl), context.locals.budgetEndsAt);
     // 2.4.4 review N1: a redirect carries the security headers too (CSP, nosniff …), not only a page
-    if (legacy !== null) return securedRedirect(legacy);
+    if (old?.state === "moved") return securedRedirect(new Response(null, codeOf(old)));
   }
 
   // 2.4.4 (owner 2026-10-27, "redirect once"): a visitor entering on a German page is sent once to the same page in
@@ -172,7 +175,8 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // on this page's one line, written once the body is read (`lib/api-problems.ts`)
   const seen = newApiProblems();
   try {
-    response = await inApiProblems(seen, () => next());
+    // an old address stands under its language (`legacyDecision`)
+    response = await inApiProblems(seen, () => (old === null ? next() : noPageAnswer({ request: context.request, locals: context.locals, rewrite: next }, "place", langOfPath(context.url.pathname)!, old)));
   } catch (err) {
     logLine(50, { kind: "ssr_exception", key: routeTemplate(context.routePattern), status: 500, ms: Date.now() - t0, err }, "a page threw while it rendered");
     throw err;
@@ -205,7 +209,7 @@ const passesAsIs = (response: Response): boolean =>
  * The answer `main` gave a client that is no person when a block of the page failed (its whole render waited on every
  * read): the 503 a verified crawler's miss is replayed over (`verifiedReplay`), never a 200 carrying the block's error.
  */
-const blockFailedAnswer = (): Response => new Response(null, { status: 503, headers: { "retry-after": String(UNAVAILABLE_RETRY_AFTER_S), "cache-control": "no-store", [DEGRADED_HEADER]: "1" } });
+const blockFailedAnswer = (): Response => new Response(null, codeOf({ state: "untold" }));
 
 const answered = async (context: Parameters<Handler>[0], rendered: Response, a: Answering): Promise<Response> => {
   const { seen, t0 } = a;
@@ -214,9 +218,6 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
   // database page that could not be read now is answered with the last copy this process rendered (`lib/page-held.ts`),
   // a 200 marked degraded; only with nothing held does it keep its 503, counted apart (`verified_refused`)
   const cls = currentAgentClass();
-  // the page says that the API holds nothing under its slug (`locals.gonePath`): it is not replayed later. The locals
-  // are the request's own, kept through a page's rewrite to /404
-  if (context.locals.gonePath !== undefined) forgetGone(context.locals.gonePath);
   const replay = verifiedReplay({ method: context.request.method, url: context.url, mapPlatform: context.locals.mapPlatform, cls, response });
   if (replay.flags !== null) {
     response = replay.response;
@@ -242,12 +243,14 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
     // a server error says where its time went: a long call, a long wait for a permit or a joined read (another page's
     // call, its time on that page's line) is an answer that came too late; none of them, and no problem, is one the page
     // itself could not use
+    // (`page_loading`: a person's page that nobody could tell now and that asks again by itself, `lib/page-answer.ts`;
+    // a figure of its own beside the other server errors, owner 2026-12-28, at the level its 200 was logged at)
     if (final.status >= 500) {
+      const loading = final.headers.get(DEGRADED_HEADER) !== null && !notAPerson(context.request.headers);
       const { calls, joined, readWaitMs, queueMaxMs, callMaxMs } = pageTimingOf(seen);
-      logLine(50, { kind: "route_5xx", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, calls, joined, readWaitMs, queueMaxMs, callMaxMs, ...(problems === undefined ? {} : { problems }) }, "a page answered with a server error");
+      logLine(loading ? 40 : 50, { kind: loading ? "page_loading" : "route_5xx", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, calls, joined, readWaitMs, queueMaxMs, callMaxMs, ...(problems === undefined ? {} : { problems }) }, loading ? "a person got the page that asks again by itself" : "a page answered with a server error");
     }
-    // #1205: a person's page whose fragment was refused, late or failed is a degraded 200 (`lib/degraded.ts`), never a
-    // silent one: the same structured line, at warn, so the refusal stays counted. A page that answered while one of its
+    // #1205: a held copy replayed for a verified crawler is a degraded 200, never a silent one. A page that answered while one of its
     // API reads was refused (a card's error, or a stale copy served) writes it too, with the refusals by problem type.
     else if (final.headers.get(DEGRADED_HEADER) !== null || problems !== undefined) logLine(40, { kind: "page_degraded", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }) }, "a page was answered degraded: its fragment was refused, late or failed");
   };
@@ -261,7 +264,7 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
   const reader = response.body?.getReader();
   const piece: FirstPiece | undefined = reader === undefined ? undefined : { reader, first: await inApiProblems(seen, () => reader.read()) };
   // A block that failed before the first byte left (`lib/streamed-block.ts`): `main` read every block before it
-  // answered, and a client that is no person got its 503 (`unavailableAnswer`), replayed for a verified crawler. That
+  // answered, and a client that is no person got its 503 (`codeOf`), replayed for a verified crawler. That
   // answer stands: this render is dropped unsent. A person keeps the page with the block's degraded markup.
   if (!a.afterBlockFailure && piece !== undefined && blockFailedIn(seen) && notAPerson(context.request.headers)) {
     await piece.reader.cancel();

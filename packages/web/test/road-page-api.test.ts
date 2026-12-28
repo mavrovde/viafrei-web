@@ -69,8 +69,8 @@ describe("the road page from listRoadSituations", () => {
   it("writes the fragment contract: the head on the root, the first block, the groups, the places, every owed line", async () => {
     const { cache } = api();
     const a = await resolveRoadPageFromApi("de", "b51", cache, { now: () => NOW });
-    expect(a.kind).toBe("page");
-    if (a.kind !== "page") return;
+    expect(a.state).toBe("current");
+    if (a.state !== "current") return;
     expect(a.path).toBe("/de/road/b51");
     expect(a.head.road).toBe("B 51");
     // the evergreen head (seo-heads-spec 2026-12-22, owner 09:58): no Land for a Bundesstraße, no place from the items
@@ -87,7 +87,7 @@ describe("the road page from listRoadSituations", () => {
     expect(h).not.toMatch(/undefined|null|\{[a-z]+\}/u);
     // a translated page never prints the publisher's German words
     const en = await resolveRoadPageFromApi("en", "b51", cache, { now: () => NOW });
-    expect(en.kind === "page" && en.head.html.includes("Fahrbahnerneuerung")).toBe(false);
+    expect(en.state === "current" && en.head.html.includes("Fahrbahnerneuerung")).toBe(false);
   });
 
   it("the head is stable (owner 2026-12-22 09:58): nothing reported, roadworks only, an accident only or a closure give the identical title and description", async () => {
@@ -104,24 +104,24 @@ describe("the road page from listRoadSituations", () => {
       const heads: { title: string | null; description: string | null }[] = [];
       for (const respond of variants) {
         const a = await resolveRoadPageFromApi(lang, "b51", api(respond === undefined ? {} : { respond }).cache, { now: () => NOW });
-        if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+        if (a.state !== "current") throw new Error(`no page: ${a.state}`);
         heads.push({ title: a.head.title, description: a.head.description });
       }
       for (const h of heads) expect(h, lang).toEqual(heads[0]);
     }
   });
 
-  it("another spelling is a 301, no road the 404 page, a failure 503", async () => {
+  it("another spelling is the page under its own path (the 301), no road the 404 page, a failure 503", async () => {
     const { cache } = api();
-    expect(await resolveRoadPageFromApi("de", "B51", cache)).toEqual({ kind: "redirect", to: "/de/road/b51" });
-    expect(await resolveRoadPageFromApi("de", "k12", cache)).toEqual({ kind: "missing" });
-    // the API's own 404 names the road's page as gone (its held copy goes); any other 404 does not
+    expect(await resolveRoadPageFromApi("de", "B51", cache)).toMatchObject({ state: "current", path: "/de/road/b51" });
+    expect(await resolveRoadPageFromApi("de", "k12", cache)).toEqual({ state: "unknown" });
+    // the API's own 404 says that there is no such road; any other 404 says nothing about it
     const own = api({ respond: () => ({ status: 404, body: { type: "https://api.viafrei.de/problems/not-found", status: 404 } }) });
-    expect(await resolveRoadPageFromApi("de", "b51", own.cache)).toEqual({ kind: "missing", gonePath: "/de/road/b51" });
+    expect(await resolveRoadPageFromApi("de", "b51", own.cache)).toEqual({ state: "unknown" });
     const anybodys = api({ respond: () => ({ status: 404, body: { status: 404 } }) });
-    expect(await resolveRoadPageFromApi("de", "b51", anybodys.cache)).toEqual({ kind: "missing" });
+    expect(await resolveRoadPageFromApi("de", "b51", anybodys.cache)).toEqual({ state: "untold" });
     const down = api({ respond: () => ({ status: 503, body: { status: 503, code: "unavailable" } }) });
-    expect((await resolveRoadPageFromApi("de", "b51", down.cache)).kind).toBe("unavailable");
+    expect((await resolveRoadPageFromApi("de", "b51", down.cache)).state).toBe("untold");
   });
 
   // prod 2026-12-15: the API answers a road's key upper-cased (`B33A`, its RoadPageOf), and the page that read only a
@@ -141,14 +141,14 @@ describe("the road page from listRoadSituations", () => {
     ] as const) {
       const { cache } = api({ respond: answer(road, null) });
       const a = await resolveRoadPageFromApi("lv", id, cache, { now: () => NOW });
-      expect(a.kind).toBe("page");
-      if (a.kind === "page") expect(a.head.road).toBe(label);
+      expect(a.state).toBe("current");
+      if (a.state === "current") expect(a.head.road).toBe(label);
     }
     const { cache } = api({ respond: answer("L201B", "08") });
-    expect(await resolveRoadPageFromApi("fr", "BW/L201B", cache)).toEqual({ kind: "redirect", to: "/fr/road/bw/l201b" });
+    expect(await resolveRoadPageFromApi("fr", "BW/L201B", cache)).toMatchObject({ state: "current", path: "/fr/road/bw/l201b" });
     const a = await resolveRoadPageFromApi("fr", "bw/l201b", cache, { now: () => NOW });
-    expect(a.kind).toBe("page");
-    if (a.kind === "page") {
+    expect(a.state).toBe("current");
+    if (a.state === "current") {
       expect(a.head.road).toBe("L 201b");
       expect(a.head.title).toContain("L 201b");
     }

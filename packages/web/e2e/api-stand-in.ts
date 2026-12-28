@@ -294,8 +294,9 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
           const sited = spotted === null || o.sid?.place !== true || r.status !== 200 ? spotted : withSidAtPlace(spotted, url.pathname, url.searchParams, o.sid.mode);
           // `roads: "empty"`: the API holds no road — an empty catalogue, and every road's situations an empty list
           const body = sited === null || !roadRead || o.roads !== "empty" || typeof sited.data !== "object" || sited.data === null ? sited : { ...sited, data: { ...(sited.data as object), items: [], ...("total" in (sited.data as object) ? { total: 0 } : {}), ...("permanent" in (sited.data as object) ? { permanent: false } : {}) } };
+          // the API's own word that it holds no such record (its problem type): only that makes a page a 404
           if (body === null) {
-            res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 }));
+            res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "https://api.viafrei.de/problems/not-found", title: "not found", status: 404 }));
             return;
           }
           // the contract's examples credit with a stand-in licence address; the API serves its register's (`servedCredits`)

@@ -276,15 +276,10 @@ describe("conditions without the road's Autobahn GmbH reading (roadWide and moto
     }
   });
 
-  it("a verified crawler gets the page, never the 503: the address resolves to a page, and only an unavailable answer or an exit without a verdict is the 503", async () => {
+  it("a verified crawler gets the page, never the 503: the address resolves to a page", async () => {
     const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(unread()) } });
     const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, new URLSearchParams(), { cache, catalogue: cache });
-    expect(a.kind).toBe("page");
-    const route = readFileSync(new URL("../src/pages/[lang]/autobahn/[road]/[...rest].astro", import.meta.url), "utf8");
-    expect(route.match(/unavailableAnswer\(/gu)).toHaveLength(2);
-    expect(route).toContain('if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);');
-    // the other one is an exit page whose exit list nobody has read (`exit-robots-route.test.ts`)
-    expect(route).toContain("if (exitUndecidedFor(a, Astro.request.headers)) return unavailableAnswer(lang, Astro.request);");
+    expect(a.state).toBe("current");
   });
 });
 
@@ -638,8 +633,8 @@ describe("today's head, intro, closure row, sources and search on the API road p
     expect(plain(none)).toContain("Probeort-7");
     const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()) } });
     const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, new URLSearchParams("find=Probeort-1"), { cache, catalogue: cache });
-    expect(a.kind === "page" && a.variant).toBe(true);
-    expect(a.kind === "page" ? a.html : "").toContain("Treffer für „Probeort-1“");
+    expect(a.state === "current" && a.variant).toBe(true);
+    expect(a.state === "current" ? a.html : "").toContain("Treffer für „Probeort-1“");
   });
 
   it("search matcher: German folding, the number, the name, a prefix, a wrong kind and a word", () => {
@@ -727,11 +722,11 @@ describe("the road page's search address is never indexed", () => {
     for (const q of ["find=", "find=%20%20", "find=%3C%3E%22", "find=Probeort-1&find="]) {
       const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()) } });
       const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, new URLSearchParams(q), { cache, catalogue: cache });
-      expect(a.kind, q).toBe("page");
-      expect(a.kind === "page" && a.variant, q).toBe(true);
+      expect(a.state, q).toBe("current");
+      expect(a.state === "current" && a.variant, q).toBe(true);
     }
     const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()) } });
     const bare = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, new URLSearchParams(), { cache, catalogue: cache });
-    expect(bare.kind === "page" && bare.variant).toBe(false);
+    expect(bare.state === "current" && bare.variant).toBe(false);
   });
 });

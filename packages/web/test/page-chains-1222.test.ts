@@ -106,7 +106,7 @@ async function rendered(run: Render, o: { readonly told: boolean; readonly cls: 
 
 const station: Render = async (cache, lang) => {
   const a = await resolveStationPageStreamed(lang, STATION, { cache, now: () => NOW });
-  return a.kind === "page" ? { ...a, cards: await a.cards } : a;
+  return a.state === "current" ? { ...a, cards: await a.cards } : a;
 };
 const charging: Render = (cache, lang) => resolveChargingPageFromApi(lang, SITE, { cache, now: () => NOW });
 
@@ -123,7 +123,7 @@ describe.each(PAGES)("%s takes its point's description from its own answer", (_n
   describe.each(CLASSES)("read by %s", (_who, cls) => {
     it("asks no location, and every card read starts once the page's own answer is in: two stages", async () => {
       const got = await rendered(run, { told: true, cls });
-      expect(got.page).toMatchObject({ kind: "page" });
+      expect(got.page).toMatchObject({ state: "current" });
       expect(got.ops).not.toContain("describeLocation");
       expect(got.stages).toBe(2);
       expect(got.took).toBe(2 * ANSWER_MS);
@@ -133,7 +133,7 @@ describe.each(PAGES)("%s takes its point's description from its own answer", (_n
     it.each(LIVE_LANGS)("is the page that asked for it, unchanged (%s)", async (lang) => {
       const told = await rendered(run, { told: true, cls, lang });
       const asked = await rendered(run, { told: false, cls, lang });
-      expect(told.page).toMatchObject({ kind: "page" });
+      expect(told.page).toMatchObject({ state: "current" });
       expect(told.page).toEqual(asked.page);
       expect(JSON.stringify(told.page)).toContain("koeln");
       // one read fewer, no other read added, dropped or changed in number
@@ -142,7 +142,7 @@ describe.each(PAGES)("%s takes its point's description from its own answer", (_n
 
     it("an answer without it asks the location once, as before", async () => {
       const got = await rendered(run, { told: false, cls });
-      expect(got.page).toMatchObject({ kind: "page" });
+      expect(got.page).toMatchObject({ state: "current" });
       expect(got.ops.filter((x) => x === "describeLocation")).toHaveLength(1);
       // the crawler's bundle waits for it: a third stage
       expect(got.stages).toBe(cls === "search" ? 3 : 2);
@@ -164,7 +164,7 @@ describe.each(PAGES)("%s takes its point's description from its own answer", (_n
           s.meta["attribution"] = (s.meta["attribution"] as readonly { readonly family: string }[]).filter((a) => a.family !== FAMILY);
         },
       });
-      expect(uncredited.page).toMatchObject({ kind: "page" });
+      expect(uncredited.page).toMatchObject({ state: "current" });
       expect(uncredited.ops.filter((x) => x === "describeLocation")).toHaveLength(1);
       expect(uncredited.locationAsks).toBe(1);
       // the Gemeinde is named on both pages, so its credit stands
@@ -183,7 +183,7 @@ describe.each(PAGES)("%s takes its point's description from its own answer", (_n
       };
       const told = await rendered(run, { told: true, cls, point: nowhere() });
       const asked = await rendered(run, { told: false, cls, point: nowhere() });
-      expect(told.page).toMatchObject({ kind: "page" });
+      expect(told.page).toMatchObject({ state: "current" });
       expect(told.page).toEqual(asked.page);
       expect(told.ops).not.toContain("describeLocation");
     });
@@ -213,7 +213,7 @@ describe.each(PAGES)("%s takes its point's description from its own answer", (_n
           s.meta["notes"] = { condition: ["A made-up condition."], purpose: [] };
         },
       });
-      expect(got.page).toMatchObject({ kind: "page" });
+      expect(got.page).toMatchObject({ state: "current" });
       expect(got.ops.filter((x) => x === "describeLocation")).toHaveLength(1);
     });
   });

@@ -12,9 +12,10 @@ const HELD: readonly RegExp[] = [
   /^packages\/web\/src\/location\//,
   /^packages\/web\/src\/news\//,
   /^packages\/web\/src\/blocks\/[^/]+\.ts$/,
+  /^packages\/web\/src\/lib\/page-answer\.ts$/,
 ];
 /** Modules that decide too and are not held yet: said on every whole run, so that nobody takes its green for theirs. */
-export const NOT_HELD = "shared/, features/ and lib/; of api/ only cache/lines.ts, which writes the log";
+export const NOT_HELD = "shared/, features/ and lib/ but lib/page-answer.ts; of api/ only cache/lines.ts, which writes the log";
 
 export const inScope = (file: string): boolean => HELD.some((r) => r.test(file));
 

@@ -1,24 +1,19 @@
 ---
-/** `/<lang>/state/<slug>` — one Bundesland's page (#1074): 301 for another spelling of its slug, 404 for no Land, 503 when the digest does not answer. */
+/** `/<lang>/state/<slug>` — one Bundesland's page (#1074). The code of every other answer: `lib/page-answer.ts`. */
 import StatePage from "../../../layouts/StatePage.astro";
-import { isLang } from "../../../i18n/index.js";
-import { readEnv } from "../../../lib/env.js";
-import { unavailableAnswer } from "../../../lib/degraded.js";
 import { resolveStatePage } from "../../../features/state/resolve.js";
-import { siteApiCache } from "../../../home/from-api.js";
+import { readEnv } from "../../../lib/env.js";
+import { objectPage } from "../../../lib/page-answer.js";
 import { withinBudget } from "../../../lib/page-budget.js";
+import { siteApiCache } from "../../../home/from-api.js";
 
-const lang = Astro.params["lang"] ?? "";
-if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
 // viafrei-web#13: writes the page from viafrei-api, within the request's budget (#1166, #1310): a person's two seconds,
 // a verified crawler's own, so a crawler waits behind a full limiter instead of being refused at a person's deadline
 const { timeoutMs } = withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt);
-// the status and the head from the Land's own read; the cards are read beside it and written after the H1
-const a = await resolveStatePage(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs });
-if (a.kind === "missing") return Astro.rewrite("/404");
-if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
-if (a.kind === "redirect") return Astro.redirect(a.to, 301);
+// the state and the head from the Land's own read; the cards are read beside it and written after the H1
+const a = await objectPage(Astro, "state", (lang) => resolveStatePage(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs }));
+if (a instanceof Response) return a;
 ---
 
-<StatePage lang={lang} slug={a.slug} code={a.code} html={a.html} />
+<StatePage lang={a.lang} slug={a.slug} code={a.code} html={a.html} />

@@ -21,8 +21,8 @@ describe("#1184: a place page whose cards the API refused", () => {
     const t0 = Date.now();
     const a = await page(NAV);
     expect(Date.now() - t0).toBeLessThan(500);
-    expect(a.kind).toBe("page");
-    if (a.kind !== "page") return;
+    expect(a.state).toBe("current");
+    if (a.state !== "current") return;
     expect(a.place.label).toBe("Köln");
     // the late block (owner 2026-12-22: the page loads itself again once, `lib/late-reload.ts`), never the cards
     expect(a.place.html).toContain('id="place-late"');
@@ -48,6 +48,6 @@ describe("#1184 AC 4: search engines are never refused", () => {
     const t0 = Date.now();
     const a = await page({ "user-agent": ua });
     expect(Date.now() - t0).toBeLessThan(500);
-    expect(a.kind).toBe("page");
+    expect(a.state).toBe("current");
   });
 });

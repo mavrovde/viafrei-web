@@ -162,11 +162,17 @@
       "granted": "Su decisión actual: aceptado el {date}."
     }
   },
+  "notReported": "Sin notificar desde el {date}. Se muestra el último estado conocido.",
   "notFound": {
     "title": "Esta página no existe",
     "text": "Esta dirección no lleva a ninguna parte. La página de inicio está a un clic.",
     "choiceTitle": "Varios lugares comparten este nombre",
     "choiceText": "¿Cuál quiere decir?",
+    "near": "¿Se refería a este lugar?",
+    "motorwayTitle": "Esta autopista no existe",
+    "motorwayText": "En Alemania no hay ninguna autopista con este número.",
+    "exitTitle": "Esta salida no existe",
+    "exitText": "En esta dirección no hay ninguna salida ni ningún tramo de la autopista. Continúe desde aquí:",
     "back": "Ir a la página de inicio",
     "connect": "Conectar su asistente",
     "developers": "Para desarrolladores",

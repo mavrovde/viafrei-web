@@ -82,16 +82,16 @@ describe("what the page is made of", () => {
   async function ask(w: World = {}, slug = SLUG) {
     const { cache, asked } = cacheOf((path) => (path.includes("fuel-options") ? (w.fuel ?? fuelRead(one())) : path === "/v1/location" ? (w.where ?? located()) : path === "/v1/charging-options" ? (w.near ?? answer([siteNear(1)], ["alpha"])) : "error"));
     const a = await resolveFuelPageFromApi("de", slug, { cache, ...(w.timeoutMs === undefined ? {} : { timeoutMs: w.timeoutMs }) });
-    return { kind: a.kind, html: a.kind === "page" ? a.head.html : "", area: a.kind === "page" ? a.area : null, asked };
+    return { kind: a.state, html: a.state === "current" ? a.head.html : "", area: a.state === "current" ? a.area : null, asked };
   }
   const inBrowser = (): void => void vi.stubEnv("WEB_FRAGMENT_KEY", "7e57".repeat(16));
 
   it("no station, an older address, one that could not be read", async () => {
-    expect([(await ask({}, "Kein Slug!")).kind, (await ask({ fuel: "not-found" })).kind, (await ask({ fuel: fuelRead(one({ slug: "jet-koeln-ost" })) })).kind]).toEqual(["missing", "missing", "redirect"]);
-    for (const fuel of ["error" as const, fuelRead({}), { ...fuelRead(one()), meta: null } as never]) expect((await ask({ fuel })).kind).toBe("unavailable");
+    expect([(await ask({}, "Kein Slug!")).kind, (await ask({ fuel: "not-found" })).kind, (await ask({ fuel: fuelRead(one({ slug: "jet-koeln-ost" })) })).kind]).toEqual(["unknown", "unknown", "moved"]);
+    for (const fuel of ["error" as const, fuelRead({}), { ...fuelRead(one()), meta: null } as never]) expect((await ask({ fuel })).kind).toBe("untold");
     // an answer that names no page is the page asked for, and a kept copy is one too
-    expect((await ask({ fuel: fuelRead(one({ slug: null })) })).kind).toBe("page");
-    expect((await ask({ fuel: { ...fuelRead(one()), stale: true } })).kind).toBe("page");
+    expect((await ask({ fuel: fuelRead(one({ slug: null })) })).kind).toBe("current");
+    expect((await ask({ fuel: { ...fuelRead(one()), stale: true } })).kind).toBe("current");
   });
   it("the station's read goes first, and the page's time is every read's", async () => {
     inBrowser();
@@ -109,7 +109,7 @@ describe("what the page is made of", () => {
     // the nearest town will do for its cards
     expect(html).toContain("/de/place/koeln");
     const failed = await ask({ where: "error", near: "error" });
-    expect([failed.kind, each(failed.html, "ul", "energypage__near")]).toEqual(["page", []]);
+    expect([failed.kind, each(failed.html, "ul", "energypage__near")]).toEqual(["current", []]);
     expect(failed.area?.kind === "ok" ? failed.area.html : "").not.toContain("Köln");
   });
   it("without: the cards are read for the town in one answer, and the nearby sites come with them", async () => {
@@ -122,7 +122,7 @@ describe("what the page is made of", () => {
   it("without a whole point nothing around it is read", async () => {
     for (const location of [{ lat: 50.9 }, { lon: 6.9 }]) {
       const r = await ask({ fuel: fuelRead(one({ location })) });
-      expect([r.kind, r.asked.length, r.area]).toEqual(["page", 1, { kind: "none" }]);
+      expect([r.kind, r.asked.length, r.area]).toEqual(["current", 1, { kind: "none" }]);
     }
   });
 });

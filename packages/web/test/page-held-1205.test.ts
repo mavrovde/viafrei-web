@@ -95,8 +95,8 @@ describe("#1205 review S3: a verified crawler's miss is answered with the copy a
       }
       return out;
     };
-    const files = walk(dir).filter((f) => f.endsWith(".astro") && readFileSync(f, "utf8").includes('"unavailable"'));
-    expect(files.length).toBe(11);
+    const files = walk(dir).filter((f) => f.endsWith(".astro") && /\b(?:objectPage|untoldAnswer)\(/u.test(readFileSync(f, "utf8")));
+    expect(files.length).toBe(12);
     for (const f of files) {
       const route = `/de/${f.slice(dir.length + 1).replace(/\.astro$/, "").replace(/\[\.\.\.[a-z]+\]|\[[a-z]+\]/g, "x")}`;
       expect(HELD_PAGE.test(route), route).toBe(!route.startsWith("/de/fuel"));
@@ -323,7 +323,7 @@ describe("#1205 review S3: the count and the middleware's wiring", () => {
 
   it("the middleware replays before it logs and hands keepRendered the request's class and the render's perVisitor", () => {
     const src = read("packages/web/src/middleware.ts");
-    expect(src.indexOf("verifiedReplay({")).toBeLessThan(src.indexOf('kind: "route_5xx"'));
+    expect(src.indexOf("verifiedReplay({")).toBeLessThan(src.indexOf('"route_5xx"'));
     expect(src).toMatch(/keepRendered\(\{[^}]*\bcls, perVisitor: context\.locals\.perVisitor === true,/);
   });
 });

@@ -504,7 +504,7 @@ describe("the place page from the API", () => {
   it("names the place by its slug's overview and writes its cards and its Land", async () => {
     const { cache, m } = cacheOf({});
     const a = await resolvePlacePageFromApi("de", "koeln", { cache, now: () => NOW });
-    if (a?.kind !== "page") throw new Error(`no page: ${String(a?.kind)}`);
+    if (a?.state !== "current") throw new Error(`no page: ${String(a?.state)}`);
     expect(a.place.label).toBe("Köln");
     // the page's key is its slug's: no whereabouts read for a Gemeinde key (the fuel slot asks its point itself)
     expect(a.place.at).toBe("slug:koeln");
@@ -517,15 +517,15 @@ describe("the place page from the API", () => {
   it("is the 404 for a slug the API does not know, a 503 when the overview fails, and leaves a typed name to the digest", async () => {
     // getPlaceOverview takes the slug (the contract at ecee25e5): its 404 is "no such place"
     const nf = cacheOf({ respond: { getPlaceOverview: () => problem(404, "not_found") } });
-    expect(await resolvePlacePageFromApi("de", "nirgendwo", { cache: nf.cache })).toEqual({ kind: "missing" });
+    expect(await resolvePlacePageFromApi("de", "nirgendwo", { cache: nf.cache })).toEqual({ state: "unknown" });
     const down = cacheOf({ respond: { getPlaceOverview: () => problem(500, "internal") } });
-    expect(await resolvePlacePageFromApi("de", "koeln", { cache: down.cache })).toEqual({ kind: "unavailable" });
+    expect(await resolvePlacePageFromApi("de", "koeln", { cache: down.cache })).toEqual({ state: "untold" });
     // an overview without the place's point or name is not a page
     const overview = snapshotOf<{ data: { place: Record<string, unknown> } }>("getPlaceOverview");
     if (overview === undefined) throw new Error("no recorded getPlaceOverview");
     for (const place of [{ ...overview.data.place, location: null }, { ...overview.data.place, name: " " }]) {
       const odd = cacheOf({ respond: { getPlaceOverview: () => ok({ ...overview, data: { ...overview.data, place } }) } });
-      expect(await resolvePlacePageFromApi("de", "koeln", { cache: odd.cache })).toEqual({ kind: "unavailable" });
+      expect(await resolvePlacePageFromApi("de", "koeln", { cache: odd.cache })).toEqual({ state: "untold" });
     }
     const { cache, m } = cacheOf();
     expect(await resolvePlacePageFromApi("de", "Köln", { cache })).toBeNull();
@@ -539,7 +539,7 @@ describe("the exit page's place cards", () => {
     const exits = [{ id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 }];
     const { cache, m } = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }) } });
     const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache, catalogue: cache });
-    if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(`no area: ${r.kind}`);
+    if (r.state !== "current" || r.area?.kind !== "ok") throw new Error(`no area: ${r.state}`);
     expect(r.area.html).toMatch(AREA_SHAPE);
     expect(text(one(r.area.html, "#place-title"))).toBe("In der Nähe von A3 AS Passau-Nord");
     expect(all(r.area.html, "a.place__page")).toEqual([]);
@@ -561,7 +561,7 @@ describe("the exit page's place cards", () => {
     const gemeinde = { name: "Passau", code: "09262000", inside: true, kreis: "Passau", bezirk: "Niederbayern", sourceFamily: "bkg_gvisys", slug: "passau" };
     const { cache, m } = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde } }) } });
     const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache, catalogue: cache });
-    if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(`no area: ${r.kind}`);
+    if (r.state !== "current" || r.area?.kind !== "ok") throw new Error(`no area: ${r.state}`);
     expect(all(r.area.html, "#pcard-fuel .pcard__fuelslot")).toHaveLength(1);
     // the script's own pattern for the link, as shipped
     const link = /a\?\(a\.getAttribute\("href"\)\|\|""\)\.match\((\/.+?\/)\):null/u.exec(placeFuelScript())?.[1];
@@ -577,12 +577,12 @@ describe("the exit page's place cards", () => {
     // only the nearest Gemeinde (inside false): still linked, as the digest links a point's NEAREST Gemeinde
     const near = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: { ...gemeinde, inside: false } } }) } });
     const r1 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache: near.cache, catalogue: near.cache });
-    if (r1.kind !== "page" || r1.area?.kind !== "ok") throw new Error(`no area: ${r1.kind}`);
+    if (r1.state !== "current" || r1.area?.kind !== "ok") throw new Error(`no area: ${r1.state}`);
     expect(all(r1.area.html, "a.place__page").map((a) => a.attrs["href"])).toEqual(["/de/place/passau"]);
     // no Gemeinde (the point may lie outside Germany, or none near): no link, as the digest's point without an ags
     const none = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: null } }) } });
     const r2 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache: none.cache, catalogue: none.cache });
-    if (r2.kind !== "page" || r2.area?.kind !== "ok") throw new Error(`no area: ${r2.kind}`);
+    if (r2.state !== "current" || r2.area?.kind !== "ok") throw new Error(`no area: ${r2.state}`);
     expect(all(r2.area.html, "a.place__page")).toEqual([]);
   });
 
@@ -746,7 +746,7 @@ describe("owner 2026-12-21: the exit page's cards", () => {
     try {
       const { m, page } = exitOf();
       const r = await page();
-      if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(r.kind);
+      if (r.state !== "current" || r.area?.kind !== "ok") throw new Error(r.state);
       expectFrames(m.calls, r.area.html);
       expect(r.area.html).toContain('href="/de/place/passau"');
     } finally {

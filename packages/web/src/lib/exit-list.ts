@@ -60,11 +60,21 @@ export type ExitVerdict = ExitAddress | "unlisted" | "unknown";
 
 /**
  * The verdict on `<road>/<segment>`. "unknown" when no list answers within `timeoutMs` and the process holds none: the
- * exit file is a 503 then, and so is the page for a client that is no person (`exitUndecidedFor`).
+ * exit file is a 503 then, and so is the page for a client that is no person (`exitDecidedFor`).
  */
 export async function exitVerdict(cache: ApiCache, road: string, segment: string, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<ExitVerdict> {
   const list = await readExits(cache, timeoutMs);
   return list === null ? "unknown" : (list.register.canonicalOf(road, segment) ?? "unlisted");
+}
+
+/**
+ * Whether a motorway whose own read names no junction truly has none (the A320, the A640): the whole register is loaded,
+ * for it holds other roads', and has none of this one either. False when that register is empty or was not read now
+ * (`held`): nobody can say then.
+ */
+export async function hasNoExits(cache: ApiCache, road: string, timeoutMs?: number): Promise<boolean> {
+  const list = await readExits(cache, timeoutMs);
+  return list !== null && !list.held && !list.register.roads.has(road);
 }
 
 /** The pause between two tries of the exit list's warm-up, while the process holds none. */

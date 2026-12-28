@@ -70,7 +70,7 @@ describe("the world's town with the surroundings blocks", () => {
     else city.clock = at;
     const cache = createApiCache({ baseUrl: api.url, fetchImpl: fetch, env: {}, rules: SITE_CACHE_RULES });
     const page = await resolvePlacePageFromApi(lang, CITY_SLUG, { cache, now: () => new Date() });
-    if (page?.kind !== "page") throw new Error(`no page: ${String(page?.kind)}`);
+    if (page?.state !== "current") throw new Error(`no page: ${String(page?.state)}`);
     const html = page.place.html;
     for (const b of CITY_BLOCKS) {
       expect(first(html, `#pcard-${b.card} #${b.id}`), b.id).not.toBeNull();

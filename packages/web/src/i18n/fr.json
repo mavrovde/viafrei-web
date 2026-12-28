@@ -162,11 +162,17 @@
       "granted": "Votre choix actuel : accepté le {date}."
     }
   },
+  "notReported": "Plus signalé depuis le {date}. Le dernier état connu est affiché.",
   "notFound": {
     "title": "Cette page n’existe pas",
     "text": "Cette adresse ne mène nulle part. La page d’accueil est à un clic.",
     "choiceTitle": "Plusieurs lieux portent ce nom",
     "choiceText": "Lequel voulez-vous dire ?",
+    "near": "Vouliez-vous dire ce lieu ?",
+    "motorwayTitle": "Cette autoroute n’existe pas",
+    "motorwayText": "Il n’existe pas d’autoroute portant ce numéro en Allemagne.",
+    "exitTitle": "Cette sortie n’existe pas",
+    "exitText": "Il n’y a ni sortie ni tronçon de l’autoroute à cette adresse. Continuez ici :",
     "back": "Vers la page d’accueil",
     "connect": "Connecter votre assistant",
     "developers": "Pour les développeurs",

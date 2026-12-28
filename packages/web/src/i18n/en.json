@@ -162,11 +162,17 @@
       "granted": "Your current choice: agreed on {date}."
     }
   },
+  "notReported": "Not reported since {date}. Shown is the last known state.",
   "notFound": {
     "title": "This page does not exist",
     "text": "The address leads nowhere. The start is one click away.",
     "choiceTitle": "Several places share this name",
     "choiceText": "Which one do you mean?",
+    "near": "Did you mean this place?",
+    "motorwayTitle": "This motorway does not exist",
+    "motorwayText": "There is no motorway with this number in Germany.",
+    "exitTitle": "This exit does not exist",
+    "exitText": "There is no exit and no section of the motorway at this address. Continue from here:",
     "back": "To the start page",
     "connect": "Connect your assistant",
     "developers": "For developers",

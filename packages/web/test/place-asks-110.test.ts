@@ -247,7 +247,7 @@ describe("the place page from the API (#110)", () => {
   it("gives a person's view the cards' live answers under their questions", async () => {
     const { cache } = cacheOf(LIVE);
     const a = await resolvePlacePageFromApi("en", "koeln", { cache, now: () => NOW, request: page("GET", PERSON) });
-    if (a?.kind !== "page") throw new Error(`no page: ${String(a?.kind)}`);
+    if (a?.state !== "current") throw new Error(`no page: ${String(a?.state)}`);
     expect(all(a.place.html, ".qa-answer").map((e) => e.attrs["data-ask"]).sort()).toEqual(["chargingNear", "parking", "poi", "roadsNear", "weather"]);
   });
 
@@ -255,7 +255,7 @@ describe("the place page from the API (#110)", () => {
     for (const [method, headers] of [["GET", { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }], ["HEAD", PERSON]] as const) {
       const { cache, m } = cacheOf(LIVE);
       const a = await resolvePlacePageFromApi("en", "koeln", { cache, now: () => NOW, request: page(method, headers) });
-      if (a?.kind !== "page") throw new Error(`no page: ${String(a?.kind)}`);
+      if (a?.state !== "current") throw new Error(`no page: ${String(a?.state)}`);
       expect(all(a.place.html, ".qa-answer"), method).toEqual([]);
       expect(all(a.place.html, ".pcard__ask").length, method).toBeGreaterThan(0);
       expect(m.calls.some((c) => c.operationId === "listPois"), method).toBe(false);

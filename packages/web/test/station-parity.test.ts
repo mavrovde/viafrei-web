@@ -75,7 +75,7 @@ const page = async (lang: Lang, respond: Readonly<Record<string, (url: URL) => M
   const m = createApiMock({ fields: ["StopBoard.slug", "StopBoard.pageKeys"], respond: { getStationPage: () => ok(pageOf()), listNearby: () => ok(nearby()), ...respond } });
   mocks.push(m);
   const a = await resolveStationPageFromApi(lang, "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
-  if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+  if (a.state !== "current") throw new Error(`no page: ${a.state}`);
   return { m, a };
 };
 
@@ -460,7 +460,7 @@ describe("the sources: today's card", () => {
     const m = createApiMock({ respond: { getStationPage: () => problem(503, "unavailable") } });
     mocks.push(m);
     const a = await resolveStationPageFromApi("de", "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
-    expect(a.kind).not.toBe("page");
+    expect(a.state).not.toBe("current");
   });
 });
 
@@ -853,7 +853,7 @@ describe("licence: every family whose data the station page shows has its credit
       return { status: r.status, headers: r.headers, json: () => Promise.resolve(body) };
     };
     const a = await resolveStationPageFromApi("de", "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl, env: {} }), now: () => NOW });
-    if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+    if (a.state !== "current") throw new Error(`no page: ${a.state}`);
     if (a.area.kind !== "ok") throw new Error(`no area: ${a.area.kind}`);
     const html = a.html + a.area.html;
     const credits = new Map(answers.flatMap((x) => x.meta.attribution).map((c) => [c.family, c.text]));

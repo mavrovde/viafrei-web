@@ -51,7 +51,7 @@ const page = async (lang: Lang): Promise<string> => {
   const m = createApiMock({ fields: FIELDS, respond: { listStateRoadConditions: roads, getStateFacts: facts, getStateTimeline: timeline } });
   mocks.push(m);
   const a = await statePageOf(lang, NRW, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
-  if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+  if (a.state !== "current") throw new Error(`no page: ${a.state}`);
   return a.html;
 };
 const shape = (s: string): string => s.replace(/\d+(?:[.,]\d+)*/gu, "#").replace(/\s+/gu, " ").trim();

@@ -80,7 +80,7 @@ const run = async (respond: Readonly<Record<string, (url: URL) => MockReply>> = 
   const spy = spyLimiter(8);
   const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, limiter: spy.limiter, sleep: () => Promise.resolve() });
   const a = await resolveStationPageFromApi("de", "koeln-hbf", { cache, ...(o.clock === false ? {} : { now: () => NOW }), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
-  if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+  if (a.state !== "current") throw new Error(`no page: ${a.state}`);
   // the held station list is read when a stop links a station page, and kept for hours on prod
   const ops = m.calls.map((c) => c.operationId).filter((x) => x !== "listCatalogue");
   const count = (id: string): number => m.calls.filter((c) => c.operationId === id).length;

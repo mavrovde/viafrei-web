@@ -82,8 +82,8 @@ describe("the world's quiet A61", () => {
 
   it("the A61's page says all nine topics are quiet, as prod 0.11.7's did", async () => {
     const a = await resolveMotorwayPage("de", "a61", undefined, new URLSearchParams(), { cache: siteApiCache(api.url), catalogue: sitemapApiCache(api.url) });
-    expect(a.kind).toBe("page");
-    const html = a.kind === "page" ? a.html : "";
+    expect(a.state).toBe("current");
+    const html = a.state === "current" ? a.html : "";
     const quiet = html.slice(html.indexOf('id="mw-quiet"'));
     const chips = [...quiet.matchAll(/class="mwk-chip__t"[^>]*>([^<]*)</gu)].map((m) => m[1]);
     expect(chips).toEqual(["Sperrungen", "Staus", "Baustellen", "Geplante Sperrungen und Baustellen", "Umleitungen", "Polizei- und Landesmeldungen", "Städte an der Route", "Brücken", "Grenzübergänge"]);
@@ -91,7 +91,7 @@ describe("the world's quiet A61", () => {
 
   it("each card of the A61's grid and its reference block leads its head with its kind's icon, as 0.11.7's cardHtml did", async () => {
     const a = await resolveMotorwayPage("de", "a61", undefined, new URLSearchParams(), { cache: siteApiCache(api.url), catalogue: sitemapApiCache(api.url) });
-    const html = a.kind === "page" ? a.html : "";
+    const html = a.state === "current" ? a.html : "";
     const heads = [...html.matchAll(/<section class="pcard mwk[^"]*" id="mwk-([a-z]+)"[^>]*><header class="pcard__head mwk__head">([\s\S]*?)<h3 /gu)];
     expect(heads.length).toBeGreaterThan(0);
     for (const [, kind = "", lead = ""] of heads) {
@@ -102,7 +102,7 @@ describe("the world's quiet A61", () => {
 
   it("each quiet chip leads with its kind's icon, as 0.11.7's chipHtml wrote it, and the page's sprite draws it", async () => {
     const a = await resolveMotorwayPage("de", "a61", undefined, new URLSearchParams(), { cache: siteApiCache(api.url), catalogue: sitemapApiCache(api.url) });
-    const html = a.kind === "page" ? a.html : "";
+    const html = a.state === "current" ? a.html : "";
     const chips = [...html.matchAll(/<details class="mwk mwk-chip[^"]*" id="mwk-([a-z]+)"[^>]*><summary class="mwk-chip__s">([\s\S]*?)<span class="mwk-chip__t"/gu)];
     expect(chips.length).toBe(9);
     for (const [, kind = "", lead = ""] of chips) {

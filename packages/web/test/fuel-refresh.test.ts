@@ -410,13 +410,13 @@ describe("the first render (home IP rung, place page): bounded, then filled — 
   it("a place page's cards that arrive inside its deadline are the page, ask nothing, and carry no marker (#1065, #1166)", async () => {
     const m = mcp("refreshed", { settledAt: 1_760_270_000_000 });
     const a = await resolvePlacePage("de", "alsdorf", { ...o(m, places({ delayMs: 100 })), request: req("GET") });
-    expect(a.kind).toBe("page");
+    expect(a.state).toBe("current");
     expect(m.asked).toEqual([]);
-    expect(a.kind === "page" && a.place.html).not.toContain("data-vf-fill");
+    expect(a.state === "current" && a.place.html).not.toContain("data-vf-fill");
     const head = mcp("refreshed");
     const h = await resolvePlacePage("de", "alsdorf", { ...o(head), request: req("HEAD") });
     expect(head.asked).toEqual([]);
-    expect(h.kind === "page" && h.place.html).not.toContain("data-vf-fill");
+    expect(h.state === "current" && h.place.html).not.toContain("data-vf-fill");
   });
 
   // L2 (data-steward ruling 2026-10-15, #781): with the per-door ceilings gone a gate failure is no

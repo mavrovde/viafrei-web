@@ -227,7 +227,7 @@ describe("a source that did not answer: nothing is said to be absent", () => {
       const m = createApiMock({ respond: { getMotorwayConditions: () => ({ status: 200, body }) } });
       const api = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
       const r = await resolveMotorwayPage("de", "a7", undefined, new URLSearchParams(), { cache: api, catalogue: api });
-      return r.kind === "page" ? r.html : "";
+      return r.state === "current" ? r.html : "";
     };
     const whole = text(first(await page([]), "#motorway")!);
     const cut = text(first(await page(["x"]), "#motorway")!);

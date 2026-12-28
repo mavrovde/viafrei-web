@@ -2,42 +2,34 @@
 /**
  * The 404 in one language (#379 PR-06): one sentence, the way back, and the
  * three places most people were looking for. No analytics (GA rule 6), no
- * alternates (the missing address has no twin), status 404.
+ * alternates (the missing address has no twin), status 404; for an object's address that holds no page the code, the
+ * words and the links are `objectPage`'s (`lib/page-answer.ts`): a 410 for one closed for good.
  */
 import Base from "./Base.astro";
 import { t } from "../i18n/index.js";
+import type { NoPageWords } from "../lib/page-answer.js";
 import { pathFor, type Lang } from "../site/pages.js";
 
-interface Props {
-  lang: Lang;
-  /** #739: the place pages a name alone matched, when there are several; the page then asks which one. */
-  choices?: readonly { readonly name: string; readonly path: string }[];
-}
-const { lang, choices } = Astro.props;
-Astro.response.status = 404;
+type Props = { lang: Lang } & Partial<NoPageWords>;
+const { lang, code = { status: 404, headers: {} }, title = t(lang, "notFound.title"), text = t(lang, "notFound.text"), near = [] } = Astro.props;
+Astro.response.status = code.status;
+for (const [k, v] of Object.entries(code.headers)) Astro.response.headers.set(k, v);
 ---
 
 <Base lang={lang} page="404" withAlternates={false}>
   <section class="wrap notfound">
-    <p class="notfound__code" aria-hidden="true">404</p>
+    <p class="notfound__code" aria-hidden="true">{code.status}</p>
+    <h1>{title}</h1>
+    <p class="lead">{text}</p>
     {
-      choices !== undefined && choices.length > 0 ? (
-        <>
-          <h1>{t(lang, "notFound.choiceTitle")}</h1>
-          <p class="lead">{t(lang, "notFound.choiceText")}</p>
-          <ul class="notfound__choices">
-            {choices.map((c) => (
-              <li>
-                <a href={c.path} translate="no">{c.name}</a>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <>
-          <h1>{t(lang, "notFound.title")}</h1>
-          <p class="lead">{t(lang, "notFound.text")}</p>
-        </>
+      near.length > 0 && (
+        <ul class="notfound__choices">
+          {near.map((c) => (
+            <li>
+              <a href={c.path} translate="no">{c.name}</a>
+            </li>
+          ))}
+        </ul>
       )
     }
     <p><a class="btn btn--primary" href={pathFor("start", lang)}>{t(lang, "notFound.back")}</a></p>

@@ -162,11 +162,17 @@
       "granted": "Vaše aktuální volba: souhlas dne {date}."
     }
   },
+  "notReported": "Nehlášeno od {date}. Zobrazen je poslední známý stav.",
   "notFound": {
     "title": "Tato stránka neexistuje",
     "text": "Tato adresa nikam nevede. Úvodní stránka je jen jedno kliknutí odsud.",
     "choiceTitle": "Tento název nese více míst",
     "choiceText": "Které myslíte?",
+    "near": "Měli jste na mysli toto místo?",
+    "motorwayTitle": "Tato dálnice neexistuje",
+    "motorwayText": "V Německu není dálnice s tímto číslem.",
+    "exitTitle": "Tento sjezd neexistuje",
+    "exitText": "Na této adrese není žádný sjezd ani úsek dálnice. Pokračujte odtud:",
     "back": "Na úvodní stránku",
     "connect": "Připojit k vašemu asistentovi",
     "developers": "Pro vývojáře",
