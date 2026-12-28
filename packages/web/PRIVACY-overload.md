@@ -22,17 +22,25 @@ busy". The history of this file holds the earlier record.
 - **No cookie, no storage, no count.** Nothing is set or read on the device,
   no request is counted per client, and there is no block list and no
   profile.
-- **One line per page not started:** `page_busy`, level 40, with the route
-  template (never the slug), the expected wait and the `Retry-After`. No
-  address and no User-Agent is in it. Being level 40, it can reach
-  `error_events`, which are deleted after 30 days.
+- **Two lines per page not started:** `page_busy`, level 40, with the route
+  template (never the slug), the expected wait and the `Retry-After`; and the
+  request's own line (`page_loading`, `route_5xx` or `page_degraded`) with the
+  status code, the processing time and whether the short notice was shown. No
+  address and no User-Agent is in either. A line of level 40 or above can
+  reach `error_events`, which are deleted after 30 days.
 - **Who asks** (`src/overload/verified-class.ts`) is read from the
   User-Agent and the edge's proof of the address (`x-vf-verified-bot: 1`,
   set by Cloudflare, a client's copy removed) for the length of the request:
   a verified search engine or AI assistant gets the copy held for it instead
   of the 503, and a client that is no person gets no fuel price. The result
-  is neither stored nor logged. The web application makes no DNS query and
+  is not stored. Some operational lines (`verified_refused`,
+  `crawler_read_again`) show that a verified crawler was involved, not which
+  one, and hold no address and no User-Agent. The web application makes no DNS query and
   fetches no range file.
+- **The flood limit at the edge** is processing of its own, apart from the
+  busy answer: Cloudflare and the web server briefly count the requests per IP
+  address and refuse what goes beyond their limit, as protection against mass
+  requests. The website application takes no part in it and learns no count.
 - **The access log's derived fields** (data-steward ruling of 2026-12-17,
   for the edge's crawler verification in the edge configuration (ops)): each
   access-log line of the website also carries what the server derived about
@@ -47,8 +55,8 @@ busy". The history of this file holds the earlier record.
 ## Legal basis
 
 Art. 6(1)(f) GDPR: the service's availability to the people who use it. The
-measure needs no personal data beyond what every request carries, so nothing
-of a visitor stands against it.
+measure needs no personal data beyond what every request carries, so the
+visitor's interests do not outweigh it.
 
 ## Datenschutzerklärung
 

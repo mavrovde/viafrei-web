@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
+import { SETTING_SPECS } from "../src/lib/settings.js";
 import { noticeOf, PRIVACY } from "./privacy-notice.js";
 
 const WEB = join(import.meta.dirname, "..");
@@ -33,15 +34,27 @@ describe("the notice on a busy server", () => {
     expect(en).toContain("sets no cookie other than the one described under “Language choice”, which contains only the language you chose yourself,");
   });
 
-  it("says that verified crawlers are told by their address, which the application does not check, keep or log itself", () => {
+  it("says that a verified crawler is told by its name and its address, which the application does not check or keep itself, and what its log shows of one", () => {
     expect(de).toContain("sie fragt selbst keinen Namensdienst ab, ruft keine Adressbereiche ab und hält kein Prüfergebnis");
-    expect(de).toContain("Die Website-Anwendung speichert und protokolliert das Ergebnis nicht; der Webserver hält es nur in den abgeleiteten Angaben seines Zugriffsprotokolls fest (oben unter „Website viafrei.de“, Löschung nach sieben Tagen).");
+    expect(de).toContain("nicht allein an ihrer Browserkennung, sondern erst, wenn auch ihre IP-Adresse bestätigt ist.");
+    expect(en).toContain("not recognise them by their browser identification alone, but only once their IP address has been confirmed as well.");
+    expect(en).toContain("show that a verified crawler was affected, but not which one, and contain neither IP address nor browser identification; the web server");
+    expect(de).toContain("Die Website-Anwendung speichert das Ergebnis nicht. Einzelne ihrer Betriebsmeldungen lassen erkennen, dass ein bestätigter Crawler betroffen war, aber nicht welcher, und enthalten weder IP-Adresse noch Browserkennung; der Webserver hält es nur in den abgeleiteten Angaben seines Zugriffsprotokolls fest (oben unter „Website viafrei.de“, Löschung nach sieben Tagen).");
   });
 
-  it("says what the line of a page not started holds, as the code writes it", () => {
-    expect(de).toContain("die Vorlage der Seitenadresse (etwa die einer Ortsseite, ohne den Ort), die gemessene Wartezeit und die Zeit, nach der ein neuer Abruf sinnvoll ist – ohne IP-Adresse und ohne Browserkennung.");
+  it("says what the lines of a page not started hold, as the code writes them", () => {
+    expect(de).toContain("die Vorlage der Seitenadresse (etwa die einer Ortsseite, ohne den Ort), die gemessene Wartezeit, die Zeit, nach der ein neuer Abruf sinnvoll ist, den Statuscode, die Bearbeitungsdauer und ob der kurze Hinweis gezeigt wurde – ohne IP-Adresse und ohne Browserkennung.");
     expect(read("src/middleware.ts")).toContain('{ kind: "page_busy", key: routeTemplate(route), ...busy }');
     expect(read("PRIVACY-overload.md")).toContain("`page_busy`, level 40");
+  });
+
+  it("says how long the page waits at most, and that the edge's limit per address and the class of a client are apart from it", () => {
+    expect(de).toContain("nach kurzer Zeit, in der Regel spätestens nach einer Minute, von selbst erneut aufruft.");
+    expect(en).toContain("after a short time, as a rule within a minute.");
+    expect(SETTING_SPECS.busyRetryAfterMaxS.def).toBeLessThanOrEqual(60);
+    expect(de).toContain("Dafür zählen sie die Anfragen je IP-Adresse kurzzeitig; darüber hinausgehende Anfragen werden abgewiesen.");
+    expect(de).toContain("Programme erhalten keine Kraftstoffpreise und statt des Hinweises nur eine leere Antwort.");
+    expect(en).toContain("programs receive no fuel prices and, instead of the notice, only an empty response.");
   });
 
   it("is true of the code: nothing there reads an address, a cookie or a key, or writes a log", () => {

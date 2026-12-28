@@ -6,7 +6,11 @@
 import { describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { EXAMPLE_FUEL, exampleFuelRoute } from "../src/blocks/example-fuel.js";
 import { fuelStationApiRoute } from "../src/blocks/fuel-page.js";
+import { motorwayFuelApiRoute } from "../src/blocks/motorway-fuel.js";
+import { placeFuelApiRoute } from "../src/blocks/place-fuel.js";
+import { roadFuelRoute } from "../src/blocks/road-fuel.js";
 import { personsFragment } from "../src/lib/fuel-refresh.js";
 import { requestAgentClass, VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
 import { AI_ASSISTANTS, AUTOMATION_AGENTS, CORPUS_CRAWLERS, PACED_CRAWLERS, SEO_CRAWLERS } from "../src/site/crawlers.js";
@@ -50,7 +54,7 @@ describe("the class of a client, with no header of nginx", () => {
 });
 
 describe("the fuel prices (L3), with no header of nginx", () => {
-  const ask = (ua: string, more: Record<string, string> = {}): Request => new Request("http://shell/fragment/fuel-station?lang=de&station=musterbrand-mitte", { headers: { ...SCRIPT, "user-agent": ua, ...more } });
+  const ask = (ua: string, more: Record<string, string> = {}, of = "fuel-station?lang=de&station=musterbrand-mitte"): Request => new Request(`http://shell/fragment/${of}`, { headers: { ...SCRIPT, "user-agent": ua, ...more } });
   const OTHERS = [...CORPUS_CRAWLERS, ...SEO, ...AI_ASSISTANTS, ...ENGINES, ...AUTOMATIONS].map((t) => (AUTOMATIONS.includes(t) ? `${t}1.0` : named(t)));
 
   it("are a person's alone, and no other client's ask reads or refreshes anything", async () => {
@@ -68,5 +72,27 @@ describe("the fuel prices (L3), with no header of nginx", () => {
     // the same ask of a person is read
     await fuelStationApiRoute(ask(BROWSERS["a phone"]), { cache, timeoutMs: 2000 });
     expect(calls).toBeGreaterThan(0);
+  });
+
+  type Route = (req: Request, o: { cache: ReturnType<typeof createApiCache>; timeoutMs: number; refreshFetch: () => Promise<never> }) => Promise<Response>;
+  const VIEW_ONLY = BLOCKS_COPY.de.fuel.viewOnly;
+  it.each<[string, Route, string]>([
+    ["place-fuel?place=koeln&lang=de", placeFuelApiRoute, VIEW_ONLY],
+    ["motorway-fuel?road=A3&lang=de", motorwayFuelApiRoute, VIEW_ONLY],
+    ["road-fuel?road=b51&lang=de", roadFuelRoute, '<div class="road-fuel"></div>'],
+    [`example-fuel?ex=${Object.keys(EXAMPLE_FUEL)[0]!}&lang=de`, exampleFuelRoute, VIEW_ONLY],
+  ])("%s: the same for every other fragment with prices", async (of, route, refused) => {
+    let calls = 0;
+    const no = () => ((calls += 1), Promise.reject(new Error("nothing may be asked")));
+    const cache = createApiCache({ baseUrl: "http://api.test", env: {}, fetchImpl: no });
+    for (const ua of OTHERS) {
+      const r = await route(ask(ua, {}, of), { cache, timeoutMs: 100, refreshFetch: no });
+      const html = await r.text();
+      expect([r.status, html.includes(refused)], ua).toEqual([200, true]);
+      expect(html, ua).not.toMatch(/€|data-vf-refill|\d,\d{2}/u);
+    }
+    expect(calls).toBe(0);
+    await route(ask(BROWSERS["a phone"], {}, of), { cache, timeoutMs: 2000, refreshFetch: no });
+    expect(calls, "a person's ask is read").toBeGreaterThan(0);
   });
 });
