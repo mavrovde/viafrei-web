@@ -2137,7 +2137,19 @@
     "places": "Mjesta na cesti {road}",
     "sources": "Izvori",
     "title": "{road} {place}: trenutačne zatvorbe i radovi",
-    "titleNoPlace": "{road}: trenutačne zatvorbe i radovi"
+    "titleNoPlace": "{road}: trenutačne zatvorbe i radovi",
+    "facts": {
+      "course": "Trasa ceste {road}",
+      "through": "Prolazi kroz",
+      "junctions": "Križanja i čvorovi",
+      "motorways": "Čvorovi autocesta u blizini",
+      "fuel": "Benzinske postaje na cesti {road}",
+      "charging": "Punionice na cesti {road}",
+      "parking": "Parkirališta na cesti {road}",
+      "atLeast": "Poznato ih je najmanje {n}. Ovdje su najbliže cesti.",
+      "messages": "Dosadašnje obavijesti",
+      "stored": "Pohranjeno"
+    }
   },
   "mwIndex": {
     "townHits": "„{q}” na ovim autocestama",

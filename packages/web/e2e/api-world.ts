@@ -6,6 +6,7 @@
  * A keyed answer replaces the mock's `data` (and `meta.page` where the operation pages); the mock's `meta` stays, so
  * the answer keeps the contract's frame. `test/api-world.test.ts` holds every keyed answer to `api-openapi.json`.
  */
+import { roadFacts } from "./api-world-road-facts.js";
 import { readFileSync } from "node:fs";
 import { NOW } from "./fixture-world.js";
 import { exampleOf } from "../test/api-mock.js";
@@ -61,7 +62,7 @@ const STATION_ENTRIES = [
 const PLACE_ENTRIES = [...POPULAR_PLACES, { ags: "09564000", name: "Nürnberg" }].map((p) => entry(slugify(p.name), { name: p.name, municipalityCode: p.ags }));
 
 /** The road catalogue: the fixture's two road pages (`ROAD_ROWS`, #1027), each dated by its newest row's first sighting. */
-const ROAD_ENTRIES = [entry("b51", { lastModified: ago(3 * 1440 - 5) }), entry("nw/l249", { lastModified: ago(3 * 1440 - 5) })];
+const ROAD_ENTRIES = ["b51", "nw/l249"].map((slug) => ({ ...entry(slug, { lastModified: ago(3 * 1440 - 5) }), permanent: true }));
 
 /** The Land catalogue: the sixteen, in their official order. */
 const STATE_ENTRIES = STATES.map((s) => entry(s.slug));
@@ -412,6 +413,8 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   // #1027: every road answers its own situations, as the API does for any B, L or S road: the suites' road rows (prod
   // 0.11.7's browser fixture: the B 51 in Köln and Dortmund, one ended two days ago; the L 249 closed in Essen), in the
   // contract's shape, read on the request's clock; a road the rows do not name gets the B 51's, keyed to it
+  const lasting = roadFacts(path, q.get("state"));
+  if (lasting !== null) return { data: lasting, meta: { ...NO_NOTES, attribution: attributionOf(lasting) } };
   const rd = /^\/v1\/roads\/([^/]+)\/situations$/.exec(path);
   if (rd !== null) {
     const road = decodeURIComponent(rd[1]!);
@@ -490,6 +493,8 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
 export const WORLD_REQUESTS: readonly { readonly template: string; readonly url: string }[] = [
   ...Object.keys(CATALOGUES).map((k) => ({ template: "/v1/catalogue/{kind}", url: `/v1/catalogue/${k}?limit=50000` })),
   { template: "/v1/motorways", url: "/v1/motorways" },
+  { template: "/v1/roads/{road}/facts", url: "/v1/roads/B51/facts" },
+  { template: "/v1/roads/{road}/facts", url: "/v1/roads/L249/facts?state=05" },
   { template: "/v1/map/layers/motorways", url: "/v1/map/layers/motorways" },
   { template: "/v1/map/layers/rail-stations", url: "/v1/map/layers/rail-stations" },
   ...MOTORWAY_REGISTER.flatMap((r) => [

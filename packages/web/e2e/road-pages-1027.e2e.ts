@@ -1,6 +1,6 @@
 /**
  * The road pages of #1027 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP): the two examples llms.txt names answer
- * 200 in every language with the road's own title; the per-language roads sitemap lists exactly the indexable roads;
+ * 200 in every language with the road's own title; the per-language roads sitemap lists exactly the lasting roads;
  * another spelling is a 301 and a road with no page the 404 page; and the two states the shell answers 503 for — the
  * digest holding no road, and the digest not answering — are each a 503 with a Retry-After, never an empty urlset.
  */
@@ -59,6 +59,17 @@ describe("a road page (#1027)", () => {
     expect(await get(BASE, "/de/road/B51").then((r) => [r.status, r.location])).toEqual([301, "/de/road/b51"]);
     expect(await get(BASE, "/en/road/NW/L249").then((r) => [r.status, r.location])).toEqual([301, "/en/road/nw/l249"]);
     for (const p of ["/de/road/k12", "/de/road/xx/l249", "/en/road/l249"]) expect((await get(BASE, p)).status, p).toBe(404);
+  });
+});
+
+describe("what a road page shows whatever is reported (viafrei-web#358)", () => {
+  it("the B 51: its towns, course, motorway junctions, charging, parking, stations without a price and stored messages; the L 249 its messages alone", async () => {
+    const ids = (body: string): string[] => all(body, "section.roadpage h2").flatMap((h) => h.attrs["id"] ?? []).filter((id) => !/^road-(?:now|soon|ended)$/u.test(id));
+    const rich = (await get(BASE, roadPath("de", "b51"))).body;
+    expect(ids(rich)).toEqual(["road-places", "road-course", "road-motorways", "road-charging", "road-parking", "road-fuel", "road-messages"]);
+    expect(rich).toContain('href="/de/autobahn/a1/exit-77-muenster-sued"');
+    expect(rich).not.toMatch(/\d[.,]\d{2,3}\s*(?:€|EUR)/u);
+    expect(ids((await get(BASE, roadPath("de", "nw/l249"))).body)).toEqual(["road-places", "road-messages"]);
   });
 });
 

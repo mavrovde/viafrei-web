@@ -3601,6 +3601,10 @@
         "api_zones_at"
       ]
     },
+    "/v1/roads/{road}/facts": {
+      "p95Ms": 200,
+      "statements": []
+    },
     "/v1/roads/{road}/situations": {
       "p95Ms": 800,
       "statements": [

@@ -2081,7 +2081,19 @@
     "places": "Localidades na {road}",
     "sources": "Fontes",
     "title": "{road} {place}: cortes e obras agora",
-    "titleNoPlace": "{road}: cortes e obras agora"
+    "titleNoPlace": "{road}: cortes e obras agora",
+    "facts": {
+      "course": "Traçado da {road}",
+      "through": "Passa por",
+      "junctions": "Cruzamentos e nós",
+      "motorways": "Nós de autoestrada nas proximidades",
+      "fuel": "Postos de combustível na {road}",
+      "charging": "Postos de carregamento na {road}",
+      "parking": "Estacionamento na {road}",
+      "atLeast": "São conhecidos pelo menos {n}. Aqui estão os mais próximos da estrada.",
+      "messages": "Avisos até agora",
+      "stored": "Guardados"
+    }
   },
   "mwIndex": {
     "townHits": "“{q}” nestas autoestradas",

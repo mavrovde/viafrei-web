@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Bondswegen en deelstaatwegen: afsluitingen, werk – ViaFrei",
-    "description": "Alle bonds- en deelstaatwegen met afsluitingen en wegwerkzaamheden die gelden of in de laatste zeven dagen eindigden, per deelstaat – elk met een eigen pagina en kaart.",
-    "h1": "Wegen met afsluitingen en werkzaamheden",
-    "lead": "Bonds- en deelstaatwegen waar nu iets geldt of dat in de laatste zeven dagen eindigde.",
+    "description": "Alle bonds- en deelstaatwegen met een eigen pagina, per deelstaat: plaatsen, kruispunten, laden en parkeren, afsluitingen en werkzaamheden.",
+    "h1": "Bonds- en deelstaatwegen",
+    "lead": "Elke weg heeft een eigen pagina: het verloop, wat eraan ligt en wat er nu gemeld is.",
     "federal": "Bondswegen",
     "crumb": "Wegen",
-    "landLink": "Wegen met meldingen in {land}",
-    "landNone": "Er is nu op geen enkele deelstaatweg in {land} iets gemeld.",
+    "landLink": "Deelstaatwegen in {land}",
+    "landNone": "In {land} heeft nog geen deelstaatweg een eigen pagina.",
     "all": "Alle wegen"
   },
   "statePages": {

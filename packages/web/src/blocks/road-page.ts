@@ -1,10 +1,12 @@
 /**
- * One Bundes- or Landesstraße's page (#1027) from viafrei-api's `listRoadSituations` (proposed, `GET
- * /v1/roads/{road}/situations`), written in the main app's road page fragment contract (`renderRoadPage` in its digest),
- * so `roadHeadOf` and `RoadPage.astro` render it unchanged: the root carries the head (`data-title`,
+ * One Bundes- or Landesstraße's page (#1027) from viafrei-api's `listRoadSituations` (`GET
+ * /v1/roads/{road}/situations`) and what lies on it whatever is reported (`getRoadFacts`, `road-facts.ts`), written in
+ * the main app's road page fragment contract (`renderRoadPage` in its digest), so `roadHeadOf` and
+ * `RoadPage.astro` render it unchanged: the root carries the head (`data-title`,
  * `data-description`, `data-robots`, `data-road`, `data-lastmod`, `data-place`, `data-place-path`), then the first
  * block (the lamp, the counted sentence with its Stand, the items in force, a jump chip per section), the lead, the
- * summary, the groups (in force, announced, ended in the last seven days), the places along the road and the sources.
+ * summary, the groups (in force, announced, ended in the last seven days), the places along the road, its lasting facts
+ * and the sources. Facts not read now leave their parts out: the page still answers.
  *
  * The page's model is the main app's (`roadPageOf`): one publication read by two feeds is ONE item, credited to both,
  * the reading nearer to now kept; an item in force on a feed read within its cadence is "now", an ended one within
@@ -15,17 +17,19 @@
 import { pagedRows } from "../lib/card-rows.js";
 import { esc, jumpLinks, LAND_KEYS, landNameOf, PAGE_HEAD_COPY, raw, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
-import { roadIsListed } from "../lib/road-list.js";
+import { roadIsLasting } from "../lib/road-list.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
-import { isPlaceSlug, placePath } from "../site/places.js";
+import { placePath } from "../site/places.js";
 import { ROAD_LAND_SLUGS, roadAddress, roadPath } from "../site/roads.js";
 import { roadHeadOf, type RoadPageAnswer } from "../lib/road-page.js";
-import { berlinWhen, contextOf, instant, lacksSources, type BlockRead } from "./common.js";
-import { creditsOf } from "../shared/credit-lines.js";
+import { berlinWhen, blockReadOf, contextOf, instant, lacksSources, type BlockRead } from "./common.js";
+import { creditsOf, creditsOfSeveral } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { roadHead, type HeadPair } from "./heads.js";
 import { mapLink } from "./map-app.js";
+import { roadFactsOf, roadFactsParts, type RoadFacts } from "./road-facts.js";
+import { roadPlaceLink, roadPlaceOf, roadTowns, roadTownsHtml, type RoadPlace } from "./road-places.js";
 import { apiLangOf } from "../api/client.js";
 import { metaOf } from "../shared/answer-meta.js";
 import { liveMapHtml, type LiveMapReads } from "../features/live-map/figure.js";
@@ -37,6 +41,7 @@ import { isObj, num, str } from "../shared/json.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 
 const ROAD_SITUATIONS_PATH = "/v1/roads/{road}/situations" as const;
+const ROAD_FACTS_PATH = "/v1/roads/{road}/facts" as const;
 /** Rows a road page reads, newest first (the main app's page bound). */
 export const ROAD_SITUATIONS_READ = SETTINGS.roadSituationsRead;
 /** How long an ended item stays on the page (the main app's `ROAD_PAGE_RECENT_DAYS`). */
@@ -47,7 +52,6 @@ const KINDS: ReadonlySet<string> = new Set<RoadKind>(["closure", "accident", "ja
 type RoadGroup = "now" | "soon" | "ended";
 const RANK: Readonly<Record<RoadGroup, number>> = { now: 0, soon: 1, ended: 2 };
 
-type RoadPlace = { readonly ags: string; readonly name: string; readonly slug: string | null };
 type RoadItem = {
   readonly id: string;
   readonly group: RoadGroup;
@@ -73,7 +77,6 @@ type RoadPageModel = {
   readonly at: Date;
   readonly items: readonly RoadItem[];
   readonly more: boolean;
-  readonly indexable: boolean;
   readonly lastmod: Date | null;
   readonly mainPlace: RoadPlace | null;
   readonly places: readonly (RoadPlace & { readonly n: number })[];
@@ -125,14 +128,6 @@ function anchorOf(publicationId: string): string {
   return `r-${(h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0")).slice(0, 10)}`;
 }
 
-function placeOf(v: unknown): RoadPlace | null {
-  if (!isObj(v)) return null;
-  const ags = str(v["ags"]);
-  const name = str(v["name"]);
-  const slug = str(v["slug"]);
-  return ags === null || name === null ? null : { ags, name, slug: slug !== null && isPlaceSlug(slug) ? slug : null };
-}
-
 /** One row of the answer in its group: what it says of the event at `at`. */
 function itemOf(r: Readonly<Record<string, unknown>>, own: Pick<RoadItem, "id" | "group" | "families" | "firstSeen">): RoadItem {
   const said = str(r["kind"]) ?? "";
@@ -146,7 +141,7 @@ function itemOf(r: Readonly<Record<string, unknown>>, own: Pick<RoadItem, "id" |
     endedAt: own.group === "ended" ? instant(r["endedAt"]) : null,
     lat: num(r["lat"]),
     lon: num(r["lon"]),
-    place: placeOf(r["gemeinde"]),
+    place: roadPlaceOf(r["gemeinde"]),
     placeText: str(r["place"]),
     detailText: str(r["detail"]),
     detourVia: str(r["detourVia"]),
@@ -200,17 +195,12 @@ export function roadPageModel(read: BlockRead, at: Date): RoadPageModel | null {
     at,
     items,
     more: d["more"] === true,
-    // the API's rule of a listed road, for a page asked while no road list was read (`roadIsListed`); an ended item is one
-    // of the last seven days (`groupOf`)
-    indexable: items.some((i) => i.group !== "soon"),
     lastmod: stamps.length === 0 ? null : new Date(Math.max(...stamps)),
     mainPlace: main === null ? null : { ags: main.ags, name: main.name, slug: main.slug },
     places,
     counts: { closures, works, other: now.length - closures - works },
   };
 }
-
-const placeLink = (lang: Lang, p: RoadPlace): string => (p.slug === null ? nameHtml(p.name) : `<a href="${esc(placePath(lang, p.slug))}" translate="no">${esc(p.name)}</a>`);
 
 /** The sixteen Länder's ISO codes by key, for a Land's road's title. */
 const LAND_ISO: ReadonlyMap<string | null, string> = new Map(LAND_KEYS.map((key, i) => [key, String(ROAD_LAND_SLUGS[i]).toUpperCase()]));
@@ -251,7 +241,7 @@ function whenHtml(lang: Lang, i: RoadItem, now: Date): string {
 /** Where it is: its town, its point on the map, or that the publisher gave neither. */
 function whereHtml(lang: Lang, i: RoadItem): string {
   const c = BLOCKS_COPY[lang].road;
-  const town = i.place === null ? "" : fillHtml(c.near, { place: placeLink(lang, i.place) });
+  const town = i.place === null ? "" : fillHtml(c.near, { place: roadPlaceLink(lang, i.place) });
   const said = [town, mapLink(lang, i.lat, i.lon)].filter((x) => x !== "");
   return said.length === 0 ? esc(c.noPoint) : said.join(" · ");
 }
@@ -299,7 +289,7 @@ const GROUPS = ["now", "soon", "ended"] as const;
 const ofGroup = (m: RoadPageModel, g: RoadGroup): readonly RoadItem[] => m.items.filter((i) => i.group === g);
 
 /** #1182: the page opens like a motorway page — the lamp, the counted sentence with its Stand, the items in force and the jump chips. */
-function roadFirstHtml(lang: Lang, m: RoadPageModel, gap: boolean): string {
+function roadFirstHtml(lang: Lang, m: RoadPageModel, gap: boolean, towns: number, lasting: readonly JumpLink[]): string {
   const c = BLOCKS_COPY[lang].road;
   const h = PAGE_HEAD_COPY[lang];
   const lamp = roadLampOf(m.counts);
@@ -307,12 +297,13 @@ function roadFirstHtml(lang: Lang, m: RoadPageModel, gap: boolean): string {
   const items = ofGroup(m, "now").map((i): TopItem => ({
     severity: headKindOf(i),
     what: raw(esc(h.what[headKindOf(i)])),
-    where: raw(i.place === null ? `<a href="#${i.id}">${esc(m.road)}</a>` : placeLink(lang, i.place)),
+    where: raw(i.place === null ? `<a href="#${i.id}">${esc(m.road)}</a>` : roadPlaceLink(lang, i.place)),
     when: i.until === null ? null : raw(esc(fill(h.until, { t: berlinWhen(lang, i.until, m.at) }))),
   }));
   const jumps: readonly JumpLink[] = [
     ...GROUPS.map((g) => ({ target: `road-${g}`, label: raw(esc(c[g])), count: ofGroup(m, g).length })),
-    { target: "road-places", label: raw(esc(fill(c.places, { road: m.road }))), count: m.places.length },
+    { target: "road-places", label: raw(esc(fill(c.places, { road: m.road }))), count: towns },
+    ...lasting,
   ];
   return (
     PAGE_FIRST_OPEN +
@@ -359,25 +350,22 @@ function groupHtml(lang: Lang, m: RoadPageModel, g: RoadGroup, credit: (families
   return `<h2 class="roadpage__group" id="road-${g}">${esc(BLOCKS_COPY[lang].road[g])}</h2>${pagedRows(lang, rows, '<ul class="roadpage__list">')}`;
 }
 
-function placesHtml(lang: Lang, m: RoadPageModel): string {
-  if (m.places.length === 0) return "";
-  const towns = m.places.map((p) => `<li>${placeLink(lang, p)}</li>`).join("");
-  return `<h2 class="roadpage__group" id="road-places">${fillHtml(BLOCKS_COPY[lang].road.places, { road: nameHtml(m.road) })}</h2><ul class="roadpage__places">${towns}</ul>`;
-}
-
 /** What the page's head reads off the root. */
-function headAttrs(lang: Lang, m: RoadPageModel): string {
+function headAttrs(lang: Lang, m: RoadPageModel, indexable: boolean): string {
   const { title, description } = roadPageHead(lang, m);
   const main = m.mainPlace;
   return (
-    ` data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${m.indexable ? "index, follow" : "noindex, follow"}" data-road="${esc(m.road)}"` +
+    ` data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${indexable ? "index, follow" : "noindex, follow"}" data-road="${esc(m.road)}"` +
     (m.lastmod === null ? "" : ` data-lastmod="${day(m.lastmod)}"`) +
     (main?.slug == null ? "" : ` data-place="${esc(main.name)}" data-place-path="${esc(placePath(lang, main.slug))}"`)
   );
 }
 
+/** What the page shows beside its reports: whether it may be indexed, the road's facts, the live map's reads. */
+type RoadBeside = { readonly indexable: boolean; readonly facts?: RoadFacts | null; readonly live?: LiveMapReads | null };
+
 /** The page's fragment, its head on the root (the main app's `renderRoadPage` contract). */
-export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, live: LiveMapReads | null = null): string {
+export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, { indexable, facts = null, live = null }: RoadBeside): string {
   const c = BLOCKS_COPY[lang].road;
   const land = landNameOf(lang, m.land);
   const ctx = contextOf(lang, read);
@@ -388,11 +376,16 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, li
   const gap = lacksSources(read);
   const groups = GROUPS.map((g) => groupHtml(lang, m, g, credit)).join("");
   const more = m.more ? `<p class="roadpage__more">${esc(fill(c.more, { n: "…" }))}</p>` : "";
-  // every line the shown items owe, and the gazetteer's (any other family the answer names) once a town is shown
+  const lasting = facts === null ? null : roadFactsParts(lang, m.road, facts);
+  const towns = roadTowns(facts?.towns ?? [], m.places);
+  // every line the shown items owe, and the gazetteer's (any other family the answer names) once a town is shown; then
+  // the lines of the facts, less those that stand beside their own rows
   const shown = new Set(m.items.flatMap((i) => i.families));
   const owed = attribution.filter((a) => shown.has(a.family) || (m.places.length > 0 && a.domain !== "roads"));
-  const sources = owed.length === 0 ? "" : `<h2 class="roadpage__group">${esc(c.sources)}</h2><div class="roadpage__sources">${creditsOf(ctx, owed)}</div>`;
-  return `<section class="roadpage" id="roadpage"${headAttrs(lang, m)}>${roadFirstHtml(lang, m, gap)}<p class="lead roadpage__intro">${lead}</p>${summaryHtml(lang, m, gap)}${roadMapHtml(lang, m, live)}${groups}${more}${placesHtml(lang, m)}${sources}</section>`;
+  const all = [...owed, ...(lasting?.owed ?? [])];
+  const sources = all.length === 0 ? "" : `<h2 class="roadpage__group">${esc(c.sources)}</h2><div class="roadpage__sources">${creditsOfSeveral(lang, [read.meta, facts?.read.meta], all)}</div>`;
+  const first = roadFirstHtml(lang, m, gap, towns.length, lasting?.jumps ?? []);
+  return `<section class="roadpage" id="roadpage"${headAttrs(lang, m, indexable)}>${first}<p class="lead roadpage__intro">${lead}</p>${summaryHtml(lang, m, gap)}${roadMapHtml(lang, m, live)}${groups}${more}${roadTownsHtml(lang, m.road, towns)}${lasting?.html ?? ""}${sources}</section>`;
 }
 
 type RoadRead = { readonly kind: "ok"; readonly html: string } | { readonly kind: "missing"; /** by the API's own problem (`ApiCache`) */ readonly said?: true } | { readonly kind: "failed" };
@@ -400,23 +393,31 @@ type RoadRead = { readonly kind: "ok"; readonly html: string } | { readonly kind
 type RoadPageOptions = {
   readonly timeoutMs?: number;
   readonly now?: () => Date;
-  /** The sitemaps' cache (`sitemapApiCache`), whose road list says whether the page may be indexed, as it says what the road sitemap holds. */
+  /** The sitemaps' cache (`sitemapApiCache`), whose list of lasting roads is what the road sitemap holds. */
   readonly catalogue?: ApiCache;
 };
+
+/**
+ * Whether a road's page may be indexed: it is lasting by the road list (`listed`, what the sitemap holds) or by its own
+ * facts (`permanent`), whatever is reported on it now. Only a road one of the two says is not lasting, and neither says is,
+ * is kept out: with both unknown nothing is claimed, as a page taken out of the index for a missed read comes back late.
+ */
+export const roadIsIndexable = (listed: boolean | null, permanent: boolean | null): boolean => listed === true || permanent === true || (listed === null && permanent === null);
 
 /** One road's page by its canonical id: its 404 is no road (the 404 page), any other failure unavailable. */
 export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: RoadPageOptions = {}): Promise<RoadRead> {
   const q = roadQueryOf(id);
   if (q === null) return { kind: "missing" };
-  const params = { road: q.road, limit: ROAD_SITUATIONS_READ, ...(q.state === null ? {} : { state: q.state }) };
+  const road = { road: q.road, ...(q.state === null ? {} : { state: q.state }) };
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   // the page's own read (`first`): it starts before every card read when calls queue, as a station's, a place's or a
   // motorway's own does; in the card lane it waited behind other pages' cards and failed at its deadline (a 503)
-  const answerP = cache.get<unknown>(ROAD_SITUATIONS_PATH, params, { apiLang: apiLangOf(lang), first: true, ...t });
+  const answerP = cache.get<unknown>(ROAD_SITUATIONS_PATH, { ...road, limit: ROAD_SITUATIONS_READ }, { apiLang: apiLangOf(lang), first: true, ...t });
+  const factsP = cache.get<unknown>(ROAD_FACTS_PATH, road, { apiLang: apiLangOf(lang), first: true, ...t });
   // the live map's two reads, the index's, the Land's and the home's (kept and shared): asked after the road's own and
   // beside it, dropped past the map's budget, never waited for by a page whose road read failed
   const liveP = readLiveMapWithin(cache, lang, LIVE_MAP_READ_MS, t);
-  const listedP = o.catalogue === undefined ? null : roadIsListed(o.catalogue, id, o.timeoutMs);
+  const listedP = o.catalogue === undefined ? null : roadIsLasting(o.catalogue, id, o.timeoutMs);
   const answer = await answerP;
   // the API's 404 is no such road (the 404 page); a road no reading names is a 200 with an empty list, its page
   if (answer.state === "not-found") return { kind: "missing", ...(answer.said === true ? { said: true } : {}) };
@@ -426,8 +427,11 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: R
   const read: BlockRead = { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
   const m = roadPageModel(read, o.now?.() ?? new Date(Date.parse(meta.generatedAt) + answer.ageMs));
   if (m === null) return { kind: "failed" };
-  const [live, listed] = await Promise.all([liveP, listedP]);
-  return { kind: "ok", html: renderRoadPage(lang, read, { ...m, indexable: listed ?? m.indexable }, live) };
+  const [live, listed, factsAnswer] = await Promise.all([liveP, listedP, factsP]);
+  const facts = roadFactsOf(blockReadOf(factsAnswer));
+  // the API's own 404: the road has no point in the location-code list and no stored message, so nothing lasting
+  const permanent = "said" in factsAnswer ? false : (facts?.permanent ?? null);
+  return { kind: "ok", html: renderRoadPage(lang, read, m, { indexable: roadIsIndexable(listed, permanent), facts, live }) };
 }
 
 /**

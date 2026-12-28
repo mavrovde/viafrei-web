@@ -17,6 +17,7 @@ import { DEGRADED_HEADER } from "../src/lib/degraded.js";
 import { HeldStore, owned } from "../src/lib/held-store.js";
 import { HELD_PAGE, PAGE_HELD_ENTRY_MAX_BYTES, PAGE_HELD_MAX_BYTES, answerIsPerClient, clearHeldPages, countVerifiedRefused, forgetGone, heldPages, keepRendered, verifiedReplay } from "../src/lib/page-held.js";
 import { SITEMAP_HELD_ENTRY_MAX_BYTES, SITEMAP_HELD_MAX_BYTES, clearHeldSitemaps, heldSitemaps, sitemapAnswer } from "../src/lib/sitemap-held.js";
+import { notHeld, withoutNotHeld } from "../src/shared/not-held.js";
 
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (rel: string): string => readFileSync(join(REPO, rel), "utf8");
@@ -63,6 +64,21 @@ const replay = (path: string, cls: string | null, o: { method?: string; mapPlatf
 afterEach(() => {
   clearHeldPages();
   clearHeldSitemaps();
+});
+
+describe("a part marked as never held (the filling stations of a road page, viafrei-web#358)", () => {
+  it("is cut out of the copy, wherever it stands and however often; the rest is kept as rendered", async () => {
+    const body = (part: string): string => BODY("/de/road/b51").replace("</h1>", `</h1>${part}<p>rest</p>${part}`);
+    expect(keep("/de/road/b51", { raw: body(notHeld("<h2>Tankstellen</h2>")) })).toBe(true);
+    const held = await replay("/de/road/b51", "search").response.text();
+    expect(all(held, "h2")).toHaveLength(0);
+    expect(all(held, "p").map(textOf)).toContain("rest");
+    expect(held).not.toContain("not-held");
+  });
+  it("a mark without its end takes the rest with it, never less", () => {
+    expect(withoutNotHeld(`a${notHeld("b")}c<!--not-held-->d`)).toBe("ac");
+    expect(withoutNotHeld("a<!--/not-held-->b")).toBe("a<!--/not-held-->b");
+  });
 });
 
 describe("#1205 review S3: a verified crawler's miss is answered with the copy a verified crawler was served, per page family", () => {

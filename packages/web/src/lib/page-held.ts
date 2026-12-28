@@ -23,7 +23,8 @@
  * held of that page is dropped (`forgetGone`), so a later 503 never hands a crawler the old 200. Any other answer keeps
  * it: a 503, a timeout, a cut answer, a 404 of an address no page reads.
  * FUEL IS NEVER HELD OR REPLAYED: the fuel pages carry the MTS-K prices (Tankerkönig), which may not be handed to a
- * corpus crawler from a store of ours, so `HELD_PAGE` does not name them at all.
+ * corpus crawler from a store of ours, so `HELD_PAGE` does not name them at all. A road page names the filling stations
+ * at the road, without a price: that part is marked by its writer and cut out of the copy (`shared/not-held.ts`).
  *
  * The copy is keyed by the address and the map platform (`locals.mapPlatform`, the one per-request input of a database
  * page's links), with the render's CSP nonce removed (the replay gets its own). Bounded by `HeldStore` (gzip level 1,
@@ -34,6 +35,7 @@ import { DEGRADED_HEADER } from "./degraded.js";
 import { HeldStore } from "./held-store.js";
 import { logLine } from "./log.js";
 import { SETTINGS } from "./settings.js";
+import { withoutNotHeld } from "../shared/not-held.js";
 
 /** The page families held for a verified crawler: a place, a station (and its stop), a motorway, a road, a Land, a charging site, and their indexes — never fuel. */
 export const HELD_PAGE = /^\/[a-z]{2}\/(?:place|station|autobahn|road|state|states|charging)(?:\/|$)/;
@@ -55,7 +57,7 @@ const pageOfKey = (key: string): string => withoutEndSlash(key.includes("?") ? k
 
 /** Keep `raw` (the body as rendered, before the middleware's nonce) for `key`, its `nonce` attribute removed. */
 function holdPage(key: string, raw: string, nonce: string, flags: HeldFlags): boolean {
-  return store.set(key, raw.split(` nonce="${nonce}"`).join(""), flags);
+  return store.set(key, withoutNotHeld(raw).split(` nonce="${nonce}"`).join(""), flags);
 }
 
 /** The copy held for `key` (moved to the young end), or null. */

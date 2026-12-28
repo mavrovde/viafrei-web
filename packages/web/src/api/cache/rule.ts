@@ -60,9 +60,10 @@ export const DEFAULT_RULE: CacheRule = { freshMs: SETTINGS.apiDefaultFreshMs, ma
  * - the national fuel board (`/v1/fuel/board`) is no longer one (owner 2026-12-11, the data steward's FB8 amended the
  *   same day): it is held only as the API's answer says (`ANSWER_HELD`); under no-store it is read on every view, as
  *   since 2026-12-08;
- * - the fuel stations along a motorway (`/v1/motorways/{road}/fuel-options`), read for a person's view only: the same.
+ * - the fuel stations along a motorway (`/v1/motorways/{road}/fuel-options`), read for a person's view only: the same;
+ * - what lies on a Bundes- or Landesstraße (`/v1/roads/{road}/facts`): it lists filling stations, private, no-store.
  */
-export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/fuel/national", "/v1/motorways/{road}/fuel-options"]);
+export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/fuel/national", "/v1/motorways/{road}/fuel-options", "/v1/roads/{road}/facts"]);
 /**
  * Paths held only as long as the API's answer says (`CacheRule.holdByAnswer`), whatever the caller's rules say: the
  * fuel page's national board (`/v1/fuel/board`; owner 2026-12-11, the data steward's FB8 amended the same day). The

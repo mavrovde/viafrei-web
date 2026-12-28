@@ -10,7 +10,7 @@ import { fitDescription, fitTitle, pageMeta } from "../src/site/meta.js";
 import { trafficCard } from "../src/features/state/traffic.js";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
-import { first, text } from "@viafrei/design/testing";
+import { all, first, text } from "@viafrei/design/testing";
 
 const IDS = ["b96", "he/l3047", "b2", "by/s2", "he/l249", "k123", "a1", "b10"];
 const hrefs = (html: string): string[] => [...html.matchAll(/href="([^"]+)"/gu)].map((m) => m[1] ?? "");
@@ -26,10 +26,15 @@ describe("the road hub", () => {
     }
     expect(html).not.toContain("land-01");
   });
+  it("the first page of a group's roads is open, the rest folds: a group may hold hundreds", () => {
+    const html = roadIndexHtml("de", Array.from({ length: 12 }, (_, i) => `b${String(i + 1)}`), null);
+    expect(hrefs(html)).toHaveLength(12);
+    expect(all(html, "details a")).toHaveLength(7);
+  });
   it("?land= gives one Land's roads and the way back; a Land with none says so", () => {
     expect(hrefs(roadIndexHtml("en", IDS, "06"))).toEqual(["/en/road/he/l249", "/en/road/he/l3047", "/en/road"]);
     const none = roadIndexHtml("en", IDS, "01");
-    expect(none).toContain("Nothing is reported on any state road in Schleswig-Holstein right now.");
+    expect(none).toContain("No state road in Schleswig-Holstein has a page of its own yet.");
     expect(hrefs(none)).toEqual(["/en/road"]);
   });
   it("reads only a Land key from ?land=, and a road's Land from its prefix", () => {

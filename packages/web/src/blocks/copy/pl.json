@@ -2194,7 +2194,19 @@
     "places": "Miejscowości przy drodze {road}",
     "sources": "Źródła",
     "title": "{road} {place}: aktualne zamknięcia i roboty drogowe",
-    "titleNoPlace": "{road}: aktualne zamknięcia i roboty drogowe"
+    "titleNoPlace": "{road}: aktualne zamknięcia i roboty drogowe",
+    "facts": {
+      "course": "Przebieg drogi {road}",
+      "through": "Przebiega przez",
+      "junctions": "Skrzyżowania i węzły",
+      "motorways": "Węzły autostradowe w pobliżu",
+      "fuel": "Stacje paliw przy drodze {road}",
+      "charging": "Stacje ładowania przy drodze {road}",
+      "parking": "Parkingi przy drodze {road}",
+      "atLeast": "Znanych jest co najmniej {n}. Tu są położone najbliżej drogi.",
+      "messages": "Dotychczasowe komunikaty",
+      "stored": "Zapisane"
+    }
   },
   "mwIndex": {
     "townHits": "„{q}” na tych autostradach",

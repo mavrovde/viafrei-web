@@ -2080,7 +2080,19 @@
     "places": "Steder ved {road}",
     "sources": "Kilder",
     "title": "{road} {place}: aktuelle spærringer og vejarbejde",
-    "titleNoPlace": "{road}: aktuelle spærringer og vejarbejde"
+    "titleNoPlace": "{road}: aktuelle spærringer og vejarbejde",
+    "facts": {
+      "course": "Forløbet af {road}",
+      "through": "Går gennem",
+      "junctions": "Kryds og tilslutninger",
+      "motorways": "Motorvejstilslutninger i nærheden",
+      "fuel": "Tankstationer ved {road}",
+      "charging": "Ladestationer ved {road}",
+      "parking": "Parkeringspladser ved {road}",
+      "atLeast": "Mindst {n} er kendt. Her står de nærmeste ved vejen.",
+      "messages": "Meldinger indtil nu",
+      "stored": "Gemt"
+    }
   },
   "mwIndex": {
     "townHits": "“{q}” på disse motorveje",

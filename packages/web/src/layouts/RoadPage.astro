@@ -3,8 +3,8 @@
  * A road page (#1027): `/<lang>/road/b51` (a Bundesstraße) or `/<lang>/road/nw/l249` (a Landes- or Staatsstraße under
  * its Land) — the closures and roadworks on one road now, announced and ended within seven days, each with where,
  * when, a map link and its register line, written from viafrei-api (`blocks/road-page.ts`). The title, description and
- * robots are the rendered page's (`lib/road-page.ts` `roadHeadOf`); the robots follow the road page's rule (index while
- * something is in force or ended within seven days). Unmeasured, like a station page. `no-store`: the page carries a
+ * robots are the rendered page's (`lib/road-page.ts` `roadHeadOf`); a lasting road is always indexable
+ * (`blocks/road-page.ts` `roadIsIndexable`). Unmeasured, like a station page. `no-store`: the page carries a
  * per-request CSP nonce. The language switcher points at the SAME road in every language (the id is the same in all).
  */
 import Base from "./Base.astro";
@@ -39,7 +39,7 @@ const lifted = liftPlaceFirst(head.html);
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, roadPath(l, id)])) as Record<Lang, `/${string}`>;
 Astro.response.headers.set("Cache-Control", "no-store");
 const pageCss = roadPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
-// a page whose rule says noindex (nothing in force, nothing ended this week) is still a page a reader may open
+// a road that is not lasting (a report without a place alone) still has a page a reader may open
 const robots = head.robots === "noindex, follow" ? "noindex, follow" : undefined;
 // #1183 part 5: the live map cropped to the road's items, declared like every inline script (the middleware writes the nonce)
 const liveMap = hasLiveMap(lifted.html);

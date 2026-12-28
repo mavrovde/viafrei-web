@@ -2146,7 +2146,19 @@
     "places": "Obce na silnici {road}",
     "sources": "Zdroje",
     "title": "{road} {place}: aktuální uzavírky a stavby",
-    "titleNoPlace": "{road}: aktuální uzavírky a stavby"
+    "titleNoPlace": "{road}: aktuální uzavírky a stavby",
+    "facts": {
+      "course": "Průběh silnice {road}",
+      "through": "Prochází přes",
+      "junctions": "Křižovatky",
+      "motorways": "Dálniční křižovatky v okolí",
+      "fuel": "Čerpací stanice na silnici {road}",
+      "charging": "Nabíjecí stanice na silnici {road}",
+      "parking": "Parkoviště na silnici {road}",
+      "atLeast": "Známo je nejméně {n}. Zde jsou nejbližší k silnici.",
+      "messages": "Dosavadní hlášení",
+      "stored": "Uloženo"
+    }
   },
   "mwIndex": {
     "townHits": "„{q}“ na těchto dálnicích",

@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Forbunds- og delstatsveje: spærringer, vejarbejde – ViaFrei",
-    "description": "Alle forbunds- og delstatsveje med spærringer og vejarbejde i kraft eller afsluttet inden for de sidste syv dage, efter delstat – hver med egen side og kort.",
-    "h1": "Veje med spærringer og vejarbejde",
-    "lead": "Forbunds- og delstatsveje, hvor noget gælder nu eller sluttede inden for de sidste syv dage.",
+    "description": "Alle forbunds- og delstatsveje med egen side, efter delstat: steder, kryds, opladning og parkering ved vejen samt spærringer og vejarbejde.",
+    "h1": "Forbunds- og delstatsveje",
+    "lead": "Hver vej har sin egen side: forløbet, hvad der ligger ved den, og hvad der er meldt lige nu.",
     "federal": "Forbundsveje",
     "crumb": "Veje",
-    "landLink": "Veje med meldinger i {land}",
-    "landNone": "Lige nu er der ikke meldt noget på delstatsvejene i {land}.",
+    "landLink": "Delstatsveje i {land}",
+    "landNone": "Ingen delstatsvej i {land} har sin egen side endnu.",
     "all": "Alle veje"
   },
   "statePages": {

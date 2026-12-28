@@ -2080,7 +2080,19 @@
     "places": "Orte an der {road}",
     "sources": "Quellen",
     "title": "{road} {place}: Sperrung, Baustelle aktuell",
-    "titleNoPlace": "{road}: Sperrung, Baustelle aktuell"
+    "titleNoPlace": "{road}: Sperrung, Baustelle aktuell",
+    "facts": {
+      "course": "Verlauf der {road}",
+      "through": "Führt durch",
+      "junctions": "Kreuzungen und Anschlüsse",
+      "motorways": "Autobahnanschlüsse in der Nähe",
+      "fuel": "Tankstellen an der {road}",
+      "charging": "Ladestationen an der {road}",
+      "parking": "Parkplätze an der {road}",
+      "atLeast": "Mindestens {n} sind bekannt. Hier stehen die nächsten an der Straße.",
+      "messages": "Bisherige Meldungen",
+      "stored": "Gespeichert"
+    }
   },
   "mwIndex": {
     "townHits": "„{q}“ an diesen Autobahnen",

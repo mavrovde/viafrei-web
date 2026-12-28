@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Drumuri federale și de land: închideri, lucrări – ViaFrei",
-    "description": "Toate drumurile federale și de land cu închideri și lucrări în vigoare sau încheiate în ultimele șapte zile, pe landuri – fiecare cu pagina și harta sa.",
-    "h1": "Drumuri cu închideri și lucrări",
-    "lead": "Drumuri federale și de land pe care acum e ceva în vigoare sau s-a încheiat în ultimele șapte zile.",
+    "description": "Toate drumurile federale și de land cu pagină proprie, pe landuri: localități, intersecții, încărcare și parcare la drum, plus închideri și lucrări.",
+    "h1": "Drumuri federale și de land",
+    "lead": "Fiecare drum cu pagina sa: traseul, ce se află pe el și ce este anunțat acum.",
     "federal": "Drumuri federale",
     "crumb": "Drumuri",
-    "landLink": "Drumuri cu anunțuri în {land}",
-    "landNone": "Acum nu este anunțat nimic pe niciun drum de land din {land}.",
+    "landLink": "Drumuri de land în {land}",
+    "landNone": "Niciun drum de land din {land} nu are încă pagină proprie.",
     "all": "Toate drumurile"
   },
   "statePages": {

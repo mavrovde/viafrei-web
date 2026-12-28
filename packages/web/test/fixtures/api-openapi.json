@@ -355,6 +355,10 @@
             ],
             "type": "string"
           },
+          "positionApproximate": {
+            "description": "true when location is the point of a location code (TMC): the position is approximate. Absent otherwise. Additive.",
+            "type": "boolean"
+          },
           "sourceFamily": {
             "type": "string"
           },
@@ -627,6 +631,10 @@
           "placeTranslation": {
             "$ref": "#/components/schemas/MessageTranslation",
             "description": "The place in the language asked (lang): the connecting words translated, every name as published; absent when it holds names alone, lang is German or not asked, or the source may not be translated: show it as published."
+          },
+          "positionApproximate": {
+            "description": "true when location is the point of a location code (TMC): the position is approximate. Absent otherwise. Additive.",
+            "type": "boolean"
           },
           "sourceFamily": {
             "type": "string"
@@ -1300,6 +1308,10 @@
           "placeTranslation": {
             "$ref": "#/components/schemas/MessageTranslation",
             "description": "The place in the language asked (lang): the connecting words translated, every name as published; absent when it holds names alone, lang is German or not asked, or the source may not be translated: show it as published."
+          },
+          "positionApproximate": {
+            "description": "true when location is the point of a location code (TMC): the position is approximate. Absent otherwise. Additive.",
+            "type": "boolean"
           },
           "since": {
             "format": "date-time",
@@ -2299,6 +2311,10 @@
             ],
             "type": "string"
           },
+          "positionApproximate": {
+            "description": "true when location is the point of a location code (TMC): the position is approximate. Absent otherwise. Additive.",
+            "type": "boolean"
+          },
           "side": {
             "description": "null at the anchor.",
             "enum": [
@@ -2316,7 +2332,7 @@
             "description": "A closure, roadworks, jam or warning of the road operator: its situation as getMotorwayConditions states it; null for any other row, or when the situation is no longer held.",
             "properties": {
               "alsoFrom": {
-                "description": "The other source families that state this same situation, listed once: a city's roadworks a road administration publishes too. Name each beside sourceFamily; each one's attribution is in meta.attribution. Absent when one family states it.",
+                "description": "The other source families that state this same situation, listed once: a city's roadworks a road administration publishes too, or a motorway's works two planning lists hold. Name each beside sourceFamily; each one's attribution is in meta.attribution. Absent when one family states it.",
                 "items": {
                   "type": "string"
                 },
@@ -2656,6 +2672,10 @@
                   "null"
                 ]
               },
+              "positionApproximate": {
+                "description": "true when location is the point of a location code (TMC): the position is approximate. Absent otherwise. Additive.",
+                "type": "boolean"
+              },
               "precedence": {
                 "description": "Which source's row to keep when two of an answer state one event: the lowest number; equal numbers have no order. 1000 for a source without a rank of its own.",
                 "format": "int64",
@@ -2687,6 +2707,13 @@
                   "city"
                 ],
                 "type": "string"
+              },
+              "sections": {
+                "description": "The sections of a city's or a Land's own roadwork whose publisher states one work in several rows of the same words (a stretch each, or each direction of the road): the work is listed and counted once, and here is every row of it, this one's own among them, nearest first, with what differs between them. The situation itself is ONE of these rows, the gravest, then the nearest: its own validity, location, distanceM, place, lanes, lengthM and workFacts are that row's alone and not the whole work's, whose period, stretch and distance are read from the sections; its works names every section's parties. Two rows are one work when source, road, headline and description are the same (without a road, the place too), both are in force now or both are still to come, and they lie within roads.work_sections_m of one another. Present on the conditions near a position; absent for a work of one row.",
+                "items": {
+                  "$ref": "#/components/schemas/RoadSection"
+                },
+                "type": "array"
               },
               "severity": {
                 "description": "Effect on traffic, ordered info \u003c minor \u003c lane_closed \u003c major \u003c road_closed; other when it cannot be graded. Open enumeration.",
@@ -3793,6 +3820,10 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "permanent": {
+            "description": "A road's: whether its page holds something lasting, whatever happens on it: at least three named junctions of the location-code list in at least two Gemeinden (roads.lasting_junctions, roads.lasting_towns); or a message ever stored on it, of a source every key may read, that gives a place. false for a road whose messages give no place or are of a source kept to some keys: it is listed only for its situations. A sitemap lists the permanent ones alone, so that no address it lists drops out. The same for every key; listed on its own ground, such a road stays when its situations end. Absent for every other kind, and when no source may decide it.",
+            "type": "boolean"
           },
           "slug": {
             "description": "The record's slug (for a Land's road: \u003cland\u003e/\u003croad\u003e, nw/l249; for a junction: \u003cmotorway\u003e/\u003cjunction\u003e; for a stop: \u003cstation\u003e/\u003cstop key\u003e).",
@@ -8883,7 +8914,7 @@
         "additionalProperties": false,
         "properties": {
           "current": {
-            "description": "True when the price was reported inside fuel.price_fresh (30 minutes by default, the platform's price cache window). Ranking by price uses fuel.price_current (24 hours): an older price is the last known one, never ranked.",
+            "description": "True when the price was reported inside fuel.price_fresh (30 minutes by default, the platform's price cache window). Under sort=price these are ranked first, then the prices reported inside fuel.price_current (24 hours); an older price is the last known one, never ranked.",
             "type": "boolean"
           },
           "fuel": {
@@ -14867,6 +14898,10 @@
               "null"
             ]
           },
+          "positionApproximate": {
+            "description": "true when location is the point of a location code (TMC): the position is approximate. Absent otherwise. Additive.",
+            "type": "boolean"
+          },
           "sourceFamily": {
             "type": "string"
           },
@@ -17680,6 +17715,10 @@
           },
           "place": {
             "$ref": "#/components/schemas/NowPlace"
+          },
+          "positionApproximate": {
+            "description": "true when location is the point of a location code (TMC): the position is approximate. Absent otherwise. Additive.",
+            "type": "boolean"
           },
           "rank": {
             "description": "Its place in the ranking, 1 first.",
@@ -22379,6 +22418,359 @@
         ],
         "type": "object"
       },
+      "RoadFactsData": {
+        "additionalProperties": false,
+        "properties": {
+          "charging": {
+            "additionalProperties": false,
+            "description": "The public charging sites at the road, as fuel: those of the charging site list the site's charging pages are. null without the scope energy, and when the key may read no source of this kind: it is not known then, never 0.",
+            "properties": {
+              "nearest": {
+                "description": "The nearest to the road first, roads.lasting_nearest at most (5 by default).",
+                "items": {
+                  "$ref": "#/components/schemas/RoadFactsObject"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              "total": {
+                "description": "How many there are, of the sources the key may read.",
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total",
+              "nearest"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "firstJunction": {
+            "description": "The first named junction in road order; null when it has none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fuel": {
+            "additionalProperties": false,
+            "description": "The filling stations at the road, without prices: within roads.lasting_near_m (250 m by default) of a point the location-code list gives on it, or of the place of a stored message on it. What lies between two of those points is not found, so it is at least this many. null without the scope energy, and when the key may read no source of this kind: it is not known then, never 0.",
+            "properties": {
+              "nearest": {
+                "description": "The nearest to the road first, roads.lasting_nearest at most (5 by default).",
+                "items": {
+                  "$ref": "#/components/schemas/RoadFactsObject"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              "total": {
+                "description": "How many there are, of the sources the key may read.",
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total",
+              "nearest"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "junctionCount": {
+            "description": "How many named junctions the location-code list gives on it.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "lastJunction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "messages": {
+            "$ref": "#/components/schemas/RoadFactsMessages",
+            "description": "What the messages stored on the road sum up to (roadworks, closures, accidents), of the sources the key may read: open or ended, however long ago. listRoadSituations gives those in force or recently ended."
+          },
+          "motorwayJunctions": {
+            "description": "The motorway junctions within roads.lasting_motorway_m (800 m by default) of a point of the road, in road order.",
+            "items": {
+              "$ref": "#/components/schemas/RoadFactsMotorway"
+            },
+            "type": "array"
+          },
+          "parking": {
+            "additionalProperties": false,
+            "description": "The car parks at the road, as fuel: lorry parks, park and ride sites and car parks, no bicycle parking; one that two sources name alike at the same point of the road is counted once. null without the scope parking, and when the key may read no source of this kind.",
+            "properties": {
+              "nearest": {
+                "description": "The nearest to the road first, roads.lasting_nearest at most (5 by default).",
+                "items": {
+                  "$ref": "#/components/schemas/RoadFactsObject"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              "total": {
+                "description": "How many there are, of the sources the key may read.",
+                "format": "int64",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total",
+              "nearest"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "permanent": {
+            "description": "Whether the road's page holds something lasting, as the catalogue kind roads says it: the same for every key. null while that is not known (the first minute after a start), never false then, and when no source may decide it.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "road": {
+            "description": "The road's key, upper-cased.",
+            "examples": [
+              "B51"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "description": "The Land of an L or S road; null for a B road.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "states": {
+            "description": "The Länder it passes, by their two-digit keys, in road order.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "towns": {
+            "description": "The Gemeinden it passes, in road order: of each point the location-code list gives on the road, the Gemeinde whose centre is nearest; then, by name, those nearest the places of its stored messages (messages). A Gemeinde between two points, or one whose centre lies farther off than a neighbour's, is not named.",
+            "items": {
+              "$ref": "#/components/schemas/RoadSituationGemeinde"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "road",
+          "state",
+          "permanent",
+          "states",
+          "towns",
+          "junctionCount",
+          "firstJunction",
+          "lastJunction",
+          "motorwayJunctions",
+          "messages",
+          "fuel",
+          "charging",
+          "parking"
+        ],
+        "type": "object"
+      },
+      "RoadFactsEnvelope": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RoadFactsData"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "type": "object"
+      },
+      "RoadFactsMessageKind": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "description": "As listRoadSituations gives it. Open enumeration.",
+            "examples": [
+              "roadworks"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "total"
+        ],
+        "type": "object"
+      },
+      "RoadFactsMessages": {
+        "additionalProperties": false,
+        "properties": {
+          "firstSeen": {
+            "description": "When the first of them was first seen; null without one.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kinds": {
+            "description": "How many of each kind, the most frequent first.",
+            "items": {
+              "$ref": "#/components/schemas/RoadFactsMessageKind"
+            },
+            "type": "array"
+          },
+          "lastSeen": {
+            "description": "When one of them was last seen.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "description": "How many messages are stored, open or ended; 0 when none is.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "firstSeen",
+          "lastSeen",
+          "kinds"
+        ],
+        "type": "object"
+      },
+      "RoadFactsMotorway": {
+        "additionalProperties": false,
+        "properties": {
+          "motorway": {
+            "examples": [
+              "A1"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "examples": [
+              "Münster-Süd"
+            ],
+            "type": "string"
+          },
+          "number": {
+            "description": "The junction's number; null when the list gives none.",
+            "examples": [
+              "77"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "description": "Its exit page, as the exit pages of the catalogue are addressed: \u003cmotorway\u003e/\u003cjunction\u003e.",
+            "examples": [
+              "a1/exit-77-muenster-sued"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "motorway",
+          "number",
+          "name",
+          "slug"
+        ],
+        "type": "object"
+      },
+      "RoadFactsObject": {
+        "additionalProperties": false,
+        "properties": {
+          "distanceM": {
+            "description": "How far it lies from the nearest point known of the road, in metres, as the crow flies.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "description": "Its id, as the operations of its kind give it.",
+            "type": "string"
+          },
+          "lat": {
+            "format": "double",
+            "type": "number"
+          },
+          "lon": {
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operator": {
+            "description": "A filling station's brand, else the operator; null when none is stated.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "description": "The slug of its page on the site; null for a car park, one without a page, and a key without the scope site.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceFamily": {
+            "description": "Its credit in meta.attribution.",
+            "type": "string"
+          },
+          "town": {
+            "description": "The town of its address; null for a car park and when none is stated.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "operator",
+          "town",
+          "slug",
+          "lat",
+          "lon",
+          "distanceM",
+          "sourceFamily"
+        ],
+        "type": "object"
+      },
       "RoadForecastHour": {
         "additionalProperties": false,
         "properties": {
@@ -22924,11 +23316,108 @@
         ],
         "type": "object"
       },
+      "RoadSection": {
+        "additionalProperties": false,
+        "properties": {
+          "distanceM": {
+            "description": "Distance of the section from the asked position in metres.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "description": "The section's own id, as the situation's.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "As the situation's kind.",
+            "type": "string"
+          },
+          "lanes": {
+            "additionalProperties": false,
+            "description": "Closed and total lanes of the section; null when neither is published.",
+            "properties": {
+              "closed": {
+                "description": "Lanes closed; null when not published.",
+                "format": "int64",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "total": {
+                "description": "Lanes in total; null when not published.",
+                "format": "int64",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "closed",
+              "total"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "lengthM": {
+            "description": "The section's published length in metres; null when not published.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "location": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "place": {
+            "description": "The section's place, as the situation's place; null when not published.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "description": "As the situation's severity.",
+            "type": "string"
+          },
+          "validity": {
+            "$ref": "#/components/schemas/TimeWindow",
+            "description": "When the section is in force."
+          },
+          "workFacts": {
+            "$ref": "#/components/schemas/WorkFacts",
+            "description": "As the situation's workFacts; absent when none of it is published for the section."
+          },
+          "works": {
+            "description": "Who this section is done for or by, as the situation's works; absent when no party of it is answered.",
+            "items": {
+              "$ref": "#/components/schemas/WorksParty"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "severity",
+          "validity",
+          "location",
+          "distanceM",
+          "place",
+          "lanes",
+          "lengthM"
+        ],
+        "type": "object"
+      },
       "RoadSituation": {
         "additionalProperties": false,
         "properties": {
           "alsoFrom": {
-            "description": "The other source families that state this same situation, listed once: a city's roadworks a road administration publishes too. Name each beside sourceFamily; each one's attribution is in meta.attribution. Absent when one family states it.",
+            "description": "The other source families that state this same situation, listed once: a city's roadworks a road administration publishes too, or a motorway's works two planning lists hold. Name each beside sourceFamily; each one's attribution is in meta.attribution. Absent when one family states it.",
             "items": {
               "type": "string"
             },
@@ -23268,6 +23757,10 @@
               "null"
             ]
           },
+          "positionApproximate": {
+            "description": "true when location is the point of a location code (TMC): the position is approximate. Absent otherwise. Additive.",
+            "type": "boolean"
+          },
           "precedence": {
             "description": "Which source's row to keep when two of an answer state one event: the lowest number; equal numbers have no order. 1000 for a source without a rank of its own.",
             "format": "int64",
@@ -23299,6 +23792,13 @@
               "city"
             ],
             "type": "string"
+          },
+          "sections": {
+            "description": "The sections of a city's or a Land's own roadwork whose publisher states one work in several rows of the same words (a stretch each, or each direction of the road): the work is listed and counted once, and here is every row of it, this one's own among them, nearest first, with what differs between them. The situation itself is ONE of these rows, the gravest, then the nearest: its own validity, location, distanceM, place, lanes, lengthM and workFacts are that row's alone and not the whole work's, whose period, stretch and distance are read from the sections; its works names every section's parties. Two rows are one work when source, road, headline and description are the same (without a road, the place too), both are in force now or both are still to come, and they lie within roads.work_sections_m of one another. Present on the conditions near a position; absent for a work of one row.",
+            "items": {
+              "$ref": "#/components/schemas/RoadSection"
+            },
+            "type": "array"
           },
           "severity": {
             "description": "Effect on traffic, ordered info \u003c minor \u003c lane_closed \u003c major \u003c road_closed; other when it cannot be graded. Open enumeration.",
@@ -23430,6 +23930,37 @@
           "motorwayOperator",
           "plannedOnly",
           "state"
+        ],
+        "type": "object"
+      },
+      "RoadSituationGemeinde": {
+        "additionalProperties": false,
+        "properties": {
+          "ags": {
+            "description": "Its official key (AGS).",
+            "examples": [
+              "05515000"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "examples": [
+              "Münster"
+            ],
+            "type": "string"
+          },
+          "slug": {
+            "description": "Its place page's slug, as the platform links it: the slug stored for its key, else its name made a slug.",
+            "examples": [
+              "muenster"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "ags",
+          "name",
+          "slug"
         ],
         "type": "object"
       },
@@ -23582,6 +24113,10 @@
           "placeTranslation": {
             "$ref": "#/components/schemas/MessageTranslation",
             "description": "The place in the language asked (lang): the connecting words translated, every name as published; absent when it holds names alone, lang is German or not asked, or the source may not be translated: show it as published."
+          },
+          "positionApproximate": {
+            "description": "true when lat and lon are the point of a location code (TMC): the position is approximate. Absent otherwise. Additive.",
+            "type": "boolean"
           },
           "publicationId": {
             "description": "The publisher's id of the situation: one publication read by two sources is two readings, which a client folds by it.",
@@ -30120,7 +30655,7 @@
     },
     "/v1/catalogue/{kind}": {
       "get": {
-        "description": "Every reference record of a kind by its slug, with how many there are and when each one's data last changed: what a client lists, links or counts. stations: the station register's open stations that have a slug; places: the Gemeinden of at least min_population people (default 10,000) that have a slug, the largest up to the service's cap (3,000 by default), each with its municipality key; min_population=0 lists every Gemeinde that has a page, uncapped; charging: the charging sites of the charging site list, a site once; roads: the federal and Land roads with a situation in force, or one ended in the last seven days; states: the sixteen Länder; exits: the named junctions of the location-code list, read live, that have a parking facility (a rest area, lorry park, park and ride or car park of a permitted family whose licence is not share-alike; never a bicycle or sharing site), or a current closure or roadworks site: one placed at the junction in the road operator's closing reading of today or yesterday (Europe/Berlin), begun (never a jam, never a site announced for later); a motorway crossing or fork of several motorways is one junction, at its lowest-numbered motorway; its lastModified is the newest stated start of those sites; fuel: the open filling stations that have a page slug; stops: the stop pages under the station pages, each station's stop families of the bus, tram and U-Bahn within 400 m (eight a mode, the station's own left out, at most eight), as its page lists them, whose key the site answers. Items come in the order data.items states. Needs the scope site, and each kind its own scope: stations and stops transit, places places, charging and fuel energy, roads, states and exits roads (an exit's facilities count with the scope parking too).",
+        "description": "Every reference record of a kind by its slug, with how many there are and when each one's data last changed: what a client lists, links or counts. stations: the station register's open stations that have a slug; places: the Gemeinden of at least min_population people (default 10,000) that have a slug, the largest up to the service's cap (3,000 by default), each with its municipality key; min_population=0 lists every Gemeinde that has a page, uncapped; charging: the charging sites of the charging site list, a site once; roads: the federal and Land roads whose page holds something lasting (permanent), whatever happens on them, and those with a situation in force, or one ended in the last seven days; a permanent road's lastModified is its situations', null without one; while the lasting roads are not computed yet after a start the kind answers 503 not-ready with a Retry-After, never without them; states: the sixteen Länder; exits: the named junctions of the location-code list, read live, that have a parking facility (a rest area, lorry park, park and ride or car park of a permitted family whose licence is not share-alike; never a bicycle or sharing site), or a current closure or roadworks site: one placed at the junction in the road operator's closing reading of today or yesterday (Europe/Berlin), begun (never a jam, never a site announced for later); a motorway crossing or fork of several motorways is one junction, at its lowest-numbered motorway; its lastModified is the newest stated start of those sites; fuel: the open filling stations that have a page slug; stops: the stop pages under the station pages, each station's stop families of the bus, tram and U-Bahn within 400 m (eight a mode, the station's own left out, at most eight), as its page lists them, whose key the site answers. Items come in the order data.items states. Needs the scope site, and each kind its own scope: stations and stops transit, places places, charging and fuel energy, roads, states and exits roads (an exit's facilities count with the scope parking too).",
         "operationId": "listCatalogue",
         "parameters": [
           {
@@ -31131,7 +31666,7 @@
     },
     "/v1/charging-options/{chargingId}": {
       "get": {
-        "description": "One charging site by its id or its page's slug with its points, their plugs and their last reported availability, its address, the Gemeinde its town names and its nearest motorway junction (each null when none, or when the key may not read the gazetteer or the location code list), and, for a key with the scope site, its page's slug (the site's own page; null for any other key). distanceM is 0. A withdrawn site, or one of a source family the key may not read, is not found. Needs the scope energy.",
+        "description": "One charging site by its id or its page's slug with its points, their plugs and their last reported availability, its address, the Gemeinde its town names and its nearest motorway junction (each null when none, or when the key may not read the gazetteer or the location code list), and, for a key with the scope site, its page's slug (the site's own page; null for any other key). distanceM is 0. A page slug the site had before answers it too, with its present slug for a key with the scope site: the address asked is then a former one. A withdrawn site, or one of a source family the key may not read, is not found; a former page slug of a site closed for longer than the service waits, 14 days by default, answers 410 gone. Needs the scope energy.",
         "operationId": "getChargingSite",
         "parameters": [
           {
@@ -31417,6 +31952,24 @@
               }
             },
             "description": "No charging site with this id (not-found), or the operation is switched off on this instance (feature-disabled).",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "410": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The former page slug of a charging site that has been closed for longer than the service waits, 14 days by default (gone): the address names no page any more.",
             "headers": {
               "RateLimit": {
                 "$ref": "#/components/headers/RateLimit"
@@ -33089,12 +33642,12 @@
             }
           },
           {
-            "description": "distance (default, nearest first), price (every current price cheapest first, then the last known prices nearest first; needs fuel) or name (alphabetical, as German sorts it).",
+            "description": "distance (default, nearest first), price (the prices current is true for cheapest first, then those of the last 24 hours cheapest first, then the last known prices nearest first; needs fuel) or name (alphabetical, as German sorts it).",
             "explode": false,
             "in": "query",
             "name": "sort",
             "schema": {
-              "description": "distance (default, nearest first), price (every current price cheapest first, then the last known prices nearest first; needs fuel) or name (alphabetical, as German sorts it).",
+              "description": "distance (default, nearest first), price (the prices current is true for cheapest first, then those of the last 24 hours cheapest first, then the last known prices nearest first; needs fuel) or name (alphabetical, as German sorts it).",
               "enum": [
                 "distance",
                 "price",
@@ -37218,12 +37771,12 @@
             }
           },
           {
-            "description": "With long_lorry: the road whose network rows are asked for (is the road in the long-lorry network).",
+            "description": "With long_lorry: the road whose network rows are asked for (is the road in the long-lorry network). With lorry and without a position, only the cities' own files can answer: the networks of NRW, Frankfurt RheinMain and Bremen are published without road numbers, so an empty list is no all-clear; ask by position.",
             "explode": false,
             "in": "query",
             "name": "road",
             "schema": {
-              "description": "With long_lorry: the road whose network rows are asked for (is the road in the long-lorry network).",
+              "description": "With long_lorry: the road whose network rows are asked for (is the road in the long-lorry network). With lorry and without a position, only the cities' own files can answer: the networks of NRW, Frankfurt RheinMain and Bremen are published without road numbers, so an empty list is no all-clear; ask by position.",
               "examples": [
                 "A7"
               ],
@@ -41722,6 +42275,7 @@
                                 "lat": 50.840925,
                                 "lon": 12.273215
                               },
+                              "positionApproximate": true,
                               "junction": {
                                 "id": "58:1:1001",
                                 "number": "1",
@@ -41751,6 +42305,7 @@
                                 "lat": 50.840925,
                                 "lon": 12.273215
                               },
+                              "positionApproximate": true,
                               "junction": {
                                 "id": "58:1:1001",
                                 "number": "1",
@@ -41796,6 +42351,7 @@
                                 "lat": 50.840925,
                                 "lon": 12.273215
                               },
+                              "positionApproximate": true,
                               "junction": {
                                 "id": "58:1:1001",
                                 "number": "1",
@@ -43790,12 +44346,12 @@
             }
           },
           {
-            "description": "Only these kinds, comma-separated; other keeps the kinds that cannot be mapped. Default: every kind.",
+            "description": "Only these kinds, comma-separated; other keeps the kinds that cannot be mapped. Default: every kind. A work that closes its road is a closure; around a position and over a window ahead, roadworks alone keeps a city's works that close their road too, each under its own kind, closure. A city's events and notices that close no road are no roadworks: ask restriction or other for them.",
             "explode": false,
             "in": "query",
             "name": "kinds",
             "schema": {
-              "description": "Only these kinds, comma-separated; other keeps the kinds that cannot be mapped. Default: every kind.",
+              "description": "Only these kinds, comma-separated; other keeps the kinds that cannot be mapped. Default: every kind. A work that closes its road is a closure; around a position and over a window ahead, roadworks alone keeps a city's works that close their road too, each under its own kind, closure. A city's events and notices that close no road are no roadworks: ask restriction or other for them.",
               "items": {
                 "enum": [
                   "closure",
@@ -57217,12 +57773,12 @@
             }
           },
           {
-            "description": "Only these kinds, comma-separated; other keeps the kinds that cannot be mapped. Default: every kind.",
+            "description": "Only these kinds, comma-separated; other keeps the kinds that cannot be mapped. Default: every kind. A work that closes its road is a closure; around a position and over a window ahead, roadworks alone keeps a city's works that close their road too, each under its own kind, closure. A city's events and notices that close no road are no roadworks: ask restriction or other for them.",
             "explode": false,
             "in": "query",
             "name": "kinds",
             "schema": {
-              "description": "Only these kinds, comma-separated; other keeps the kinds that cannot be mapped. Default: every kind.",
+              "description": "Only these kinds, comma-separated; other keeps the kinds that cannot be mapped. Default: every kind. A work that closes its road is a closure; around a position and over a window ahead, roadworks alone keeps a city's works that close their road too, each under its own kind, closure. A city's events and notices that close no road are no roadworks: ask restriction or other for them.",
               "items": {
                 "enum": [
                   "closure",
@@ -58611,6 +59167,430 @@
         "x-required-scope": "roads"
       }
     },
+    "/v1/roads/{road}/facts": {
+      "get": {
+        "description": "The lasting facts of a federal road (or a Land's road in its Land), which change with the road network and not with the traffic: the Länder and the Gemeinden it passes, how many junctions it has and the first and the last of them, the motorway junctions near it, and the filling stations, charging sites and car parks at it, each kind with its total and the nearest few; and how many messages on it are stored. The road is known by its points in the national location-code list and by the places of the messages stored on it, so what is said to be at it lies near one of those; its length is not stated, for no source gives it. A road without either is a 404. Needs the scope roads; what lies at the road needs the scopes energy and parking too.",
+        "operationId": "getRoadFacts",
+        "parameters": [
+          {
+            "description": "The road: a Bundesstraße (B51, B96n), a Landesstraße (L249) or a Staatsstraße (S84), case-insensitive. A motorway or a Kreisstraße is a 400.",
+            "in": "path",
+            "name": "road",
+            "required": true,
+            "schema": {
+              "description": "The road: a Bundesstraße (B51, B96n), a Landesstraße (L249) or a Staatsstraße (S84), case-insensitive. A motorway or a Kreisstraße is a 400.",
+              "examples": [
+                "L249"
+              ],
+              "pattern": "^[BLSbls][1-9][0-9]{0,3}[A-Za-z]?$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The Land of an L or S road, by its two-digit key (01 to 16): required for an L or S road, refused for a B road (a 400).",
+            "explode": false,
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "description": "The Land of an L or S road, by its two-digit key (01 to 16): required for an L or S road, refused for a B road (a 400).",
+              "examples": [
+                "01"
+              ],
+              "pattern": "^(0[1-9]|1[0-6])$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The language of the answer's texts (de, en): the source notes, rules texts and notices. Default: the instance's language, German.",
+            "example": "en",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "enum": [
+                "de",
+                "en"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "example": {
+                    "summary": "What lies on a Bundesstraße, whatever happens on it",
+                    "value": {
+                      "data": {
+                        "road": "B101",
+                        "state": null,
+                        "permanent": true,
+                        "states": [
+                          "07",
+                          "10"
+                        ],
+                        "towns": [
+                          {
+                            "ags": "07000000",
+                            "name": "Gemeinde 07",
+                            "slug": "gemeinde-07"
+                          },
+                          {
+                            "ags": "10000000",
+                            "name": "Gemeinde 10",
+                            "slug": "gemeinde-10"
+                          }
+                        ],
+                        "junctionCount": 3,
+                        "firstJunction": "Nordkreuzung",
+                        "lastJunction": "Südkreuzung",
+                        "motorwayJunctions": [
+                          {
+                            "motorway": "A101",
+                            "number": "1",
+                            "name": "Sausneskamp",
+                            "slug": "a101/exit-1-sausneskamp"
+                          },
+                          {
+                            "motorway": "A101",
+                            "number": "2",
+                            "name": "Scheirlauckingen",
+                            "slug": "a101/exit-2-scheirlauckingen"
+                          },
+                          {
+                            "motorway": "A101",
+                            "number": "3",
+                            "name": "Gautminwerder",
+                            "slug": "a101/exit-3-gautminwerder"
+                          },
+                          {
+                            "motorway": "A102",
+                            "number": null,
+                            "name": "Gautminwerder",
+                            "slug": "a102/exit-gautminwerder"
+                          }
+                        ],
+                        "messages": {
+                          "total": 3,
+                          "firstSeen": "2026-03-27T22:00:00Z",
+                          "lastSeen": "2026-03-29T23:00:00Z",
+                          "kinds": [
+                            {
+                              "kind": "roadworks",
+                              "total": 2
+                            },
+                            {
+                              "kind": "accident",
+                              "total": 1
+                            }
+                          ]
+                        },
+                        "fuel": {
+                          "total": 1,
+                          "nearest": [
+                            {
+                              "id": "fs-a101",
+                              "name": "Autobahn Tankstelle",
+                              "operator": "Rastbrand",
+                              "town": "Autobahngemeinde",
+                              "slug": null,
+                              "lat": 50.840925,
+                              "lon": 12.270215,
+                              "distanceM": 196,
+                              "sourceFamily": "tankerkoenig_gamma"
+                            }
+                          ]
+                        },
+                        "charging": {
+                          "total": 0,
+                          "nearest": []
+                        },
+                        "parking": null
+                      },
+                      "meta": {
+                        "requestId": "example-request-0001",
+                        "generatedAt": "2026-03-30T00:00:00Z",
+                        "language": "en",
+                        "asOf": "2026-03-29T23:57:30Z",
+                        "freshness": [
+                          {
+                            "family": "bast_lcl",
+                            "dataAsOf": null,
+                            "ageS": null,
+                            "staleAfterS": 9007199254740991,
+                            "stale": false,
+                            "lastCheckedAt": null,
+                            "role": "reference"
+                          },
+                          {
+                            "family": "bkg_gvisys",
+                            "dataAsOf": null,
+                            "ageS": null,
+                            "staleAfterS": 9007199254740991,
+                            "stale": false,
+                            "lastCheckedAt": null,
+                            "role": "reference"
+                          },
+                          {
+                            "family": "roadworks_bayern",
+                            "dataAsOf": "2026-03-29T23:59:00Z",
+                            "ageS": 60,
+                            "staleAfterS": 2700,
+                            "stale": false,
+                            "lastCheckedAt": "2026-03-29T23:59:00Z",
+                            "role": "source"
+                          },
+                          {
+                            "family": "tankerkoenig_gamma",
+                            "dataAsOf": "2026-03-29T23:57:30Z",
+                            "ageS": 150,
+                            "staleAfterS": 900,
+                            "stale": false,
+                            "lastCheckedAt": "2026-03-29T23:57:30Z",
+                            "role": "source"
+                          }
+                        ],
+                        "attribution": [
+                          {
+                            "family": "bast_lcl",
+                            "domain": "roads",
+                            "publisher": "TMC Location Code List (LCL 22.0): Bundesanstalt für Straßenwesen (BASt), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), bearbeitet",
+                            "text": "TMC Location Code List (LCL 22.0): Bundesanstalt für Straßenwesen (BASt), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), bearbeitet",
+                            "licence": "CC BY 4.0",
+                            "licenceUrl": "https://licences.example/cc-by-4-0",
+                            "shareAlike": false,
+                            "shareAlikeOffer": null,
+                            "termsUrl": "https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahmen/LCL/location-code-list.html",
+                            "sourceUrl": "https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahmen/LCL/location-code-list.html"
+                          },
+                          {
+                            "family": "bkg_gvisys",
+                            "domain": "places",
+                            "publisher": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+                            "text": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+                            "licence": "dl-de/by-2-0",
+                            "licenceUrl": "https://licences.example/dl-de-by-2-0",
+                            "shareAlike": false,
+                            "shareAlikeOffer": null,
+                            "termsUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html",
+                            "sourceUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html"
+                          },
+                          {
+                            "family": "roadworks_bayern",
+                            "domain": "roads",
+                            "publisher": "roadworks_bayern",
+                            "text": "Synthetic data under the key roadworks_bayern, licence CC BY 4.0.",
+                            "licence": "CC BY 4.0",
+                            "licenceUrl": "https://licences.example/cc-by-4-0",
+                            "shareAlike": false,
+                            "shareAlikeOffer": null,
+                            "termsUrl": "https://roadworks-bayern.example/terms",
+                            "sourceUrl": "https://roadworks-bayern.example/terms"
+                          },
+                          {
+                            "family": "tankerkoenig_gamma",
+                            "domain": "energy",
+                            "publisher": "Zausklaum Datenwerk",
+                            "text": "Synthetic data from family gamma, licence CC BY 4.0.",
+                            "licence": "CC BY 4.0",
+                            "licenceUrl": "https://licences.example/cc-by-4-0",
+                            "shareAlike": false,
+                            "shareAlikeOffer": null,
+                            "termsUrl": "https://gamma.example/terms/tankerkoenig_gamma",
+                            "sourceUrl": "https://gamma.example/terms/tankerkoenig_gamma"
+                          }
+                        ],
+                        "notes": {
+                          "condition": [],
+                          "purpose": [
+                            "Nur zur Information von Verbraucherinnen und Verbrauchern (synthetisch)."
+                          ]
+                        },
+                        "notesByFamily": {
+                          "tankerkoenig_gamma": {
+                            "condition": [],
+                            "purpose": [
+                              "Nur zur Information von Verbraucherinnen und Verbrauchern (synthetisch)."
+                            ]
+                          }
+                        },
+                        "warnings": [
+                          {
+                            "code": "withheld",
+                            "detail": "A source family that could answer was withheld under the key's licence terms."
+                          }
+                        ]
+                      },
+                      "links": {
+                        "self": "https://api.viafrei.de/v1/roads/B101/facts"
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RoadFactsEnvelope"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "No key, or a key that is invalid, expired or revoked.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The key's plan lacks the operation's scope (scope-denied), or no source family that could answer is permitted to it (source-not-permitted, or terms-not-accepted when only the acceptance of terms is missing).",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The list of road points does not hold this road and no message on it is stored, or the feature operations are switched off.",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Refused by the key's rate (rate-limited), its quota (quota-exceeded) or the admission under load (overloaded; 503 when admission.shed_status says so).",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Retry-After": {
+                "description": "Whole seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Storage did not answer in time (deadline-exhausted) or is unavailable (upstream-unavailable), or the admission refused the request under load (overloaded, when admission.shed_status is 503); retryable, with Retry-After. While storage cannot answer, a stored answer of the same request read no longer than the stale allowance of its domain (cache.stale_if_error) ago is sent instead, as a 200 with the served_stale warning and its Age.",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Error",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerKey": []
+          },
+          {
+            "headerKey": []
+          }
+        ],
+        "summary": "What lies on a Bundesstraße or a Land's road, whatever happens on it",
+        "tags": [
+          "roads"
+        ],
+        "x-attribution": "Every answer lists in meta.attribution the location-code list the road's points are of, the gazetteer its towns are of, and each source of a filling station, charging site or car park at it: its publisher, licence, licence URL and the attribution text a client must show wherever it displays them.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -sS \"https://api.viafrei.de/v1/roads/B101/facts\" \\\n  -H \"Authorization: Bearer $VIAFREI_API_KEY\""
+          }
+        ],
+        "x-example-request": "/v1/roads/B101/facts",
+        "x-required-scope": "roads"
+      }
+    },
     "/v1/roads/{road}/situations": {
       "get": {
         "description": "Which closures and roadworks are on a federal road (or a Land's road in its Land) now, announced, or ended in the last 7 days, as the platform's road page reads them: every published reading of the road by the road-event sources of the road pages the key may read (all of them for a B road, the Land's own for an L or S road), newest first (open ones first, then by start), at most limit, more saying the read held more. One reading per source: a publication read by two sources is two readings, which a client folds by publicationId. Each with the platform's kind of its type, whether it closes the road, its windows, whether it is in force and its source fresh, the road page's group, its point, the publisher's own words, and the Gemeinde nearest it. A road no reading names is an empty list. Credited are the sources of the readings listed and the gazetteer when a Gemeinde is named. Needs the scope roads.",
@@ -58721,6 +59701,7 @@
                             "group": "soon",
                             "lat": 50.840925,
                             "lon": 12.273215,
+                            "positionApproximate": true,
                             "place": null,
                             "detail": null,
                             "detourVia": null,
@@ -58748,6 +59729,7 @@
                             "group": "now",
                             "lat": 50.840925,
                             "lon": 12.273215,
+                            "positionApproximate": true,
                             "place": null,
                             "detail": "Die Fahrbahn ist voll gesperrt.",
                             "detourVia": null,
@@ -58775,6 +59757,7 @@
                             "group": "ended",
                             "lat": 50.840925,
                             "lon": 12.273215,
+                            "positionApproximate": true,
                             "place": null,
                             "detail": null,
                             "detourVia": null,
@@ -60902,12 +61885,12 @@
             }
           },
           {
-            "description": "Only these kinds, comma-separated; other keeps the kinds that cannot be mapped. Default: every kind.",
+            "description": "Only these kinds, comma-separated; other keeps the kinds that cannot be mapped. Default: every kind. A work that closes its road is a closure; around a position and over a window ahead, roadworks alone keeps a city's works that close their road too, each under its own kind, closure. A city's events and notices that close no road are no roadworks: ask restriction or other for them.",
             "explode": false,
             "in": "query",
             "name": "kinds",
             "schema": {
-              "description": "Only these kinds, comma-separated; other keeps the kinds that cannot be mapped. Default: every kind.",
+              "description": "Only these kinds, comma-separated; other keeps the kinds that cannot be mapped. Default: every kind. A work that closes its road is a closure; around a position and over a window ahead, roadworks alone keeps a city's works that close their road too, each under its own kind, closure. A city's events and notices that close no road are no roadworks: ask restriction or other for them.",
               "items": {
                 "enum": [
                   "closure",
@@ -62698,7 +63681,7 @@
     },
     "/v1/stations": {
       "get": {
-        "description": "The stations whose name contains q, those that start with it first, then by name; or the stations within the radius of at, nearest first; or, with both, the stations named so within the radius, nearest first. Ties go by name, then id. area keeps any of these to one Land or Kreis. It answers a search field's suggestions as the user types (limit 8) as well as a full search. Needs the scope transit.",
+        "description": "The stations whose name contains q: those of that name first, then those that start with it, then the others, and of each those the loaded timetable has a departure or arrival for before those it has none for, then by name; the letters an operator puts before a name (S, U, S+U) and the spellings Hbf and Hauptbahnhof do not matter; or the stations within the radius of at, nearest first; or, with both, the stations named so within the radius, nearest first. Ties go by name, then id. area keeps any of these to one Land or Kreis. It answers a search field's suggestions as the user types (limit 8) as well as a full search. Needs the scope transit.",
         "operationId": "listStations",
         "parameters": [
           {
@@ -62936,6 +63919,22 @@
                     "value": {
                       "data": [
                         {
+                          "id": "1:de:01002:2",
+                          "name": "Schömpingbach Mitte",
+                          "location": {
+                            "lat": 48.366697,
+                            "lon": 7.522947
+                          },
+                          "stopCode": "de:01002:2",
+                          "eva": null,
+                          "evaNumbers": [],
+                          "districtCode": "01002",
+                          "modes": [],
+                          "distanceM": null,
+                          "sourceFamily": "delfi_static",
+                          "slug": null
+                        },
+                        {
                           "id": "1:de:01002:9001",
                           "name": "Schömpingbach Hbf",
                           "location": {
@@ -62949,22 +63948,6 @@
                             "8001002",
                             "8001003"
                           ],
-                          "districtCode": "01002",
-                          "modes": [],
-                          "distanceM": null,
-                          "sourceFamily": "delfi_static",
-                          "slug": null
-                        },
-                        {
-                          "id": "1:de:01002:2",
-                          "name": "Schömpingbach Mitte",
-                          "location": {
-                            "lat": 48.366697,
-                            "lon": 7.522947
-                          },
-                          "stopCode": "de:01002:2",
-                          "eva": null,
-                          "evaNumbers": [],
                           "districtCode": "01002",
                           "modes": [],
                           "distanceM": null,
@@ -64117,7 +65100,7 @@
     },
     "/v1/stations/{stationId}/page": {
       "get": {
-        "description": "A station's page as the platform's station page shows it, section by section: the register's record, the rail lamp, the step-free platforms now, the lifts, the platforms, the next departures, the service alerts and DB's facility flags. A stop listStations answers that DB's register does not hold is paged from its own name, point, departures, lifts and alerts, with no register number, slug or facility flags. An id that names neither answers 404 not-found. Needs the scope transit.",
+        "description": "A station's page as the platform's station page shows it, section by section: the register's record, the rail lamp, the step-free platforms now, the lifts, the platforms, the next departures, the service alerts and DB's facility flags. A stop listStations answers that DB's register does not hold is paged from its own name, point, departures, lifts and alerts, with no register number, slug or facility flags. An id that names neither answers 404 not-found; the page slug of a station closed for longer than the service waits, 14 days by default, answers 410 gone, one closed for a shorter time 404. Needs the scope transit.",
         "operationId": "getStationPage",
         "parameters": [
           {
@@ -64444,6 +65427,24 @@
               }
             },
             "description": "No station with this id (not-found), or the operation is switched off on this instance (feature-disabled).",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "410": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The page slug of a station that has been closed for longer than the service waits, 14 days by default (gone): the address names no page any more. A station open again answers its page.",
             "headers": {
               "RateLimit": {
                 "$ref": "#/components/headers/RateLimit"

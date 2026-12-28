@@ -3,9 +3,9 @@
  * (`GET /v1/catalogue/roads`), so that a road page is never `noindex` while the file lists it, nor indexable while it
  * does not.
  *
- * What a road page holds is its messages alone: the API knows no lasting fact of a Bundes- or Landesstraße (no towns
- * along it, no fuel, charging or parking), so its catalogue, a road with something in force or ended in the last seven
- * days, is still what decides. Once it lists a road for what lasts, the page and the file follow with no change here.
+ * The list holds the lasting roads alone (`permanent`: a course of junctions and towns, or a message ever stored that
+ * names a place), so no address of the file drops out when the traffic changes. A road the catalogue lists only while
+ * something is reported on it has a page, but is in neither. An answer without one lasting road is no list.
  */
 import type { ApiCache } from "../api/cache.js";
 import { readCatalogue, roadEntriesOf, SITEMAP_API_TIMEOUT_MS } from "./sitemap-api.js";
@@ -27,7 +27,7 @@ export async function readRoads(cache: ApiCache, timeoutMs: number = SITEMAP_API
 }
 
 /** Whether the list holds a road's page (`b51`, `nw/l249`); null while no list was read. */
-export async function roadIsListed(cache: ApiCache, id: string, timeoutMs?: number): Promise<boolean | null> {
+export async function roadIsLasting(cache: ApiCache, id: string, timeoutMs?: number): Promise<boolean | null> {
   const list = await readRoads(cache, timeoutMs);
   return list === null ? null : list.entries.some((e) => e.id === id);
 }

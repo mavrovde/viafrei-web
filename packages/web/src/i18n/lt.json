@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Federaliniai ir žemių keliai: uždarymai, darbai – ViaFrei",
-    "description": "Visi federaliniai ir žemių keliai su galiojančiais ar per paskutines septynias dienas pasibaigusiais uždarymais ir darbais, pagal žemes – kiekvienas su puslapiu ir žemėlapiu.",
-    "h1": "Keliai su uždarymais ir darbais",
-    "lead": "Federaliniai ir žemių keliai, kuriuose dabar kas nors galioja arba baigėsi per paskutines septynias dienas.",
+    "description": "Visi federaliniai ir žemių keliai su savo puslapiu, pagal žemes: vietovės, sankryžos, įkrovimas ir stovėjimas, uždarymai ir darbai.",
+    "h1": "Federaliniai ir žemių keliai",
+    "lead": "Kiekvienas kelias turi savo puslapį: trasa, kas prie jo yra ir kas dabar pranešama.",
     "federal": "Federaliniai keliai",
     "crumb": "Keliai",
-    "landLink": "Keliai su pranešimais: {land}",
-    "landNone": "Šiuo metu nė viename žemės kelyje nieko nepranešta: {land}.",
+    "landLink": "Žemių keliai: {land}",
+    "landNone": "Dar nė vienas žemės kelias neturi savo puslapio: {land}.",
     "all": "Visi keliai"
   },
   "statePages": {

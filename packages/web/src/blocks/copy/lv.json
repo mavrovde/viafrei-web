@@ -2137,7 +2137,19 @@
     "places": "Vietas pie ceļa {road}",
     "sources": "Avoti",
     "title": "{road} {place}: aktuālās slēgšanas un ceļa darbi",
-    "titleNoPlace": "{road}: aktuālās slēgšanas un ceļa darbi"
+    "titleNoPlace": "{road}: aktuālās slēgšanas un ceļa darbi",
+    "facts": {
+      "course": "Ceļa {road} maršruts",
+      "through": "Iet cauri",
+      "junctions": "Krustojumi un mezgli",
+      "motorways": "Automaģistrāļu mezgli tuvumā",
+      "fuel": "Degvielas uzpildes stacijas pie ceļa {road}",
+      "charging": "Uzlādes stacijas pie ceļa {road}",
+      "parking": "Stāvvietas pie ceļa {road}",
+      "atLeast": "Zināmas vismaz {n}. Šeit redzamas ceļam tuvākās.",
+      "messages": "Līdzšinējie ziņojumi",
+      "stored": "Saglabāts"
+    }
   },
   "mwIndex": {
     "townHits": "“{q}” uz šiem autobāņiem",

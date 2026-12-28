@@ -428,6 +428,8 @@ describe("AC6: the built-in classes", () => {
     "/v1/fuel/board": "answer",
     // the stations along a motorway with their prices: a person's view only, private, never kept
     "/v1/motorways/{road}/fuel-options": "never",
+    // it lists the filling stations at the road: private, no-store
+    "/v1/roads/{road}/facts": "never",
     "/v1/roads/{road}/situations": "shared",
     "/v1/map/layers/rail-delays": "shared",
     "/v1/place-cards": "shared",
@@ -507,7 +509,7 @@ describe("AC6: the built-in classes", () => {
   it("places every GET operation of the contract in a class", () => {
     expect(Object.keys(CLASSES).sort()).toEqual(Object.keys(API_GET_OPERATIONS).sort());
     for (const [p, c] of Object.entries(CLASSES) as [ApiGetPath, "shared" | "never" | "answer"][]) expect(cacheClassOf(p), p).toBe(c);
-    expect([...NEVER_CACHED].sort()).toEqual(["/v1/fuel/national", "/v1/key", "/v1/motorways/{road}/fuel-options", "/v1/pressure", "/v1/refreshes/{id}", "/v1/watch"]);
+    expect([...NEVER_CACHED].sort()).toEqual(["/v1/fuel/national", "/v1/key", "/v1/motorways/{road}/fuel-options", "/v1/pressure", "/v1/refreshes/{id}", "/v1/roads/{road}/facts", "/v1/watch"]);
   });
 
   it("never keeps a never path, even when the caller's rules say otherwise", async () => {

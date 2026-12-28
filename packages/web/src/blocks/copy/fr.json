@@ -2081,7 +2081,19 @@
     "places": "Localités sur la {road}",
     "sources": "Sources",
     "title": "{road} {place} : fermetures et travaux en cours",
-    "titleNoPlace": "{road} : fermetures et travaux en cours"
+    "titleNoPlace": "{road} : fermetures et travaux en cours",
+    "facts": {
+      "course": "Tracé de la {road}",
+      "through": "Traverse",
+      "junctions": "Carrefours et échangeurs",
+      "motorways": "Sorties d’autoroute à proximité",
+      "fuel": "Stations-service sur la {road}",
+      "charging": "Stations de recharge sur la {road}",
+      "parking": "Stationnement sur la {road}",
+      "atLeast": "Au moins {n} sont connus. Voici les plus proches de la route.",
+      "messages": "Avis jusqu’ici",
+      "stored": "Enregistrés"
+    }
   },
   "mwIndex": {
     "townHits": "« {q} » sur ces autoroutes",

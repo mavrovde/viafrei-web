@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Strade federali e regionali: chiusure, cantieri – ViaFrei",
-    "description": "Tutte le strade federali e regionali con chiusure e cantieri in vigore o terminati negli ultimi sette giorni, per Land – ciascuna con la sua pagina e la sua mappa.",
-    "h1": "Strade con chiusure e cantieri",
-    "lead": "Strade federali e regionali con qualcosa in vigore ora o terminato negli ultimi sette giorni.",
+    "description": "Tutte le strade federali e regionali con una pagina propria, per Land: località, incroci, ricarica e parcheggi sulla strada, chiusure e cantieri.",
+    "h1": "Strade federali e regionali",
+    "lead": "Ogni strada ha la sua pagina: il percorso, che cosa si trova lungo la strada e che cosa è segnalato ora.",
     "federal": "Strade federali",
     "crumb": "Strade",
-    "landLink": "Strade con segnalazioni in {land}",
-    "landNone": "Al momento non c’è nessuna segnalazione sulle strade regionali in {land}.",
+    "landLink": "Strade regionali in {land}",
+    "landNone": "Nessuna strada regionale in {land} ha ancora una pagina propria.",
     "all": "Tutte le strade"
   },
   "statePages": {

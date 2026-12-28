@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Federal and state roads: closures, roadworks – ViaFrei",
-    "description": "Every federal and state road with closures or roadworks in force or ended in the last seven days, by Land – each with its own page and map.",
-    "h1": "Roads with closures and roadworks",
-    "lead": "Federal and state roads with something in force now or ended in the last seven days.",
+    "description": "Every federal and state road with its own page, by Land: towns, junctions, charging and parking on the road, with closures and roadworks.",
+    "h1": "Federal and state roads",
+    "lead": "Every road with its own page: its course, what lies on it and what is reported now.",
     "federal": "Federal roads",
     "crumb": "Roads",
-    "landLink": "Roads with reports in {land}",
-    "landNone": "Nothing is reported on any state road in {land} right now.",
+    "landLink": "State roads in {land}",
+    "landNone": "No state road in {land} has a page of its own yet.",
     "all": "All roads"
   },
   "statePages": {

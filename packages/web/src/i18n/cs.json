@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Spolkové a zemské silnice: uzavírky, práce – ViaFrei",
-    "description": "Všechny spolkové a zemské silnice s uzavírkami a pracemi platnými nebo ukončenými za posledních sedm dní, podle spolkových zemí – každá s vlastní stránkou a mapou.",
-    "h1": "Silnice s uzavírkami a pracemi",
-    "lead": "Spolkové a zemské silnice, na kterých teď něco platí nebo to skončilo za posledních sedm dní.",
+    "description": "Všechny spolkové a zemské silnice s vlastní stránkou, podle spolkových zemí: obce, křižovatky, nabíjení a parkování, uzavírky a práce.",
+    "h1": "Spolkové a zemské silnice",
+    "lead": "Každá silnice má svou stránku: průběh, co u ní leží a co je právě hlášeno.",
     "federal": "Spolkové silnice",
     "crumb": "Silnice",
-    "landLink": "Silnice s hlášeními v {land}",
-    "landNone": "Na žádné zemské silnici v {land} teď není nic hlášeno.",
+    "landLink": "Zemské silnice: {land}",
+    "landNone": "Žádná zemská silnice zatím nemá vlastní stránku: {land}.",
     "all": "Všechny silnice"
   },
   "statePages": {

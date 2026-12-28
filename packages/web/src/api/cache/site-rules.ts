@@ -27,7 +27,7 @@ export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> 
   "/v1/stations": { freshMs: SETTINGS.stationsNearFreshMs, maxStaleMs: SETTINGS.stationsNearMaxStaleMs },
   // the station catalogue alone: register data, held as long as the sitemaps hold theirs, so
   // the station pages, the place cards and the stations' sitemap answer from one read (`warmStationIndex`)
-  // (the road catalogue lists the roads with a situation in force, a live list: the default times)
+  // (the road catalogue also lists the roads with a situation in force, a live part: the default times)
   "/v1/catalogue/{kind}": { freshMs: SETTINGS.catalogueFreshMs, maxStaleMs: SETTINGS.catalogueMaxStaleMs, only: { kind: "stations" } },
   "/v1/speed-cameras": { freshMs: SETTINGS.speedCamerasFreshMs, maxStaleMs: SETTINGS.speedCamerasMaxStaleMs },
   // the live blocks the place, station and motorway pages read most, each with its own fresh time from its data's

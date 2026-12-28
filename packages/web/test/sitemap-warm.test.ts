@@ -292,9 +292,9 @@ describe("the shared builder never answers an empty or missing list with a urlse
   });
 
   it("a list the API gives is the file, built and held for its address", async () => {
-    const rows: Readonly<Record<string, readonly { slug: string; lastModified: string | null }[]>> = {
+    const rows: Readonly<Record<string, readonly { slug: string; lastModified: string | null; readonly permanent?: true }[]>> = {
       places: [{ slug: "berlin", lastModified: null }],
-      roads: [{ slug: "b51", lastModified: "2026-11-01T08:00:00.000Z" }],
+      roads: [{ slug: "b51", lastModified: "2026-11-01T08:00:00.000Z", permanent: true }],
       states: STATES.map((st) => ({ slug: st.slug, lastModified: null })),
     };
     const page = (url: URL): Promise<Response> => {

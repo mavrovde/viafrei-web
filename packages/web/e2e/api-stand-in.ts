@@ -214,7 +214,7 @@ function withRecordedLicences(body: Envelope): Envelope {
   return { ...body, meta: { ...meta, ...("attribution" in meta ? { attribution: fix(meta["attribution"]) } : {}), ...("credits" in meta ? { credits: fix(meta["credits"]) } : {}) } };
 }
 
-const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
+const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/(?:situations|facts))$/u;
 
 export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp; readonly nowUnanswered?: readonly string[]; readonly equalData?: boolean; readonly fuelBoard?: "full"; readonly sid?: { mode: SidMode; readonly place?: boolean }; readonly city?: { mode: CityMode; clock?: number } } = {}): Promise<ApiStandIn> {
   // the world's size: production's heaviest motorway pages (#1061, #1064), or the e2e scale every other suite reads
@@ -293,7 +293,7 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
           const spotted = coloured === null || o.sid === undefined || r.status !== 200 || !SID_READ.test(url.pathname) ? coloured : withSid(coloured, url.searchParams, o.sid.mode);
           const sited = spotted === null || o.sid?.place !== true || r.status !== 200 ? spotted : withSidAtPlace(spotted, url.pathname, url.searchParams, o.sid.mode);
           // `roads: "empty"`: the API holds no road — an empty catalogue, and every road's situations an empty list
-          const body = sited === null || !roadRead || o.roads !== "empty" || typeof sited.data !== "object" || sited.data === null ? sited : { ...sited, data: { ...(sited.data as object), items: [], ...("total" in (sited.data as object) ? { total: 0 } : {}) } };
+          const body = sited === null || !roadRead || o.roads !== "empty" || typeof sited.data !== "object" || sited.data === null ? sited : { ...sited, data: { ...(sited.data as object), items: [], ...("total" in (sited.data as object) ? { total: 0 } : {}), ...("permanent" in (sited.data as object) ? { permanent: false } : {}) } };
           if (body === null) {
             res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 }));
             return;

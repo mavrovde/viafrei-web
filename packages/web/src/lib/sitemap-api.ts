@@ -68,7 +68,7 @@ export function sitemapApiCache(apiUrl: string): ApiCache {
 }
 
 /** One record of the catalogue as the API states it. */
-export type CatalogueRow = { readonly slug: string; readonly lastModified: string | null };
+export type CatalogueRow = { readonly slug: string; readonly lastModified: string | null; /** A road's: its page holds something lasting. */ readonly permanent?: true };
 
 /** An instant the API states (RFC 3339 with its zone), or null; anything else is no instant. */
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -87,7 +87,7 @@ export function cataloguePageOf(d: unknown, kind: string): { readonly total: num
     if (!isObj(it) || typeof it["slug"] !== "string" || it["slug"] === "") return null;
     const at = instantOf(it["lastModified"]);
     if (at === undefined) return null;
-    rows.push({ slug: it["slug"], lastModified: at === null ? null : at.toISOString() });
+    rows.push({ slug: it["slug"], lastModified: at === null ? null : at.toISOString(), ...(it["permanent"] === true ? { permanent: true } : {}) });
   }
   return { total: d["total"], rows };
 }
@@ -135,10 +135,11 @@ export function stationEntriesOf(rows: readonly CatalogueRow[]): readonly { read
   return rows.map((r) => ({ slug: r.slug, day: utcDay(r.lastModified) }));
 }
 
-/** The road file's entries; null when a record is no road page or none is listed. */
+/** The road file's entries: the lasting roads. Null when a record is no road page or none is lasting (the API has not computed them, or an older one does not say): the last list stands. */
 export function roadEntriesOf(rows: readonly CatalogueRow[]): readonly { readonly id: string; readonly day: string | null }[] | null {
-  if (rows.length === 0 || rows.some((r) => !isRoadId(r.slug))) return null;
-  return rows.map((r) => ({ id: r.slug, day: utcDay(r.lastModified) }));
+  const lasting = rows.filter((r) => r.permanent === true);
+  if (lasting.length === 0 || rows.some((r) => !isRoadId(r.slug))) return null;
+  return lasting.map((r) => ({ id: r.slug, day: utcDay(r.lastModified) }));
 }
 
 /** The Land file's sixteen in their official order; null unless the catalogue gives exactly the sixteen. */

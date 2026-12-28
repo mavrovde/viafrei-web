@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Routes fédérales et régionales : fermetures, travaux – ViaFrei",
-    "description": "Toutes les routes fédérales et régionales avec fermetures et travaux en vigueur ou terminés ces sept derniers jours, par Land – chacune avec sa page et sa carte.",
-    "h1": "Routes avec fermetures et travaux",
-    "lead": "Routes fédérales et régionales où quelque chose est en vigueur ou s’est terminé ces sept derniers jours.",
+    "description": "Toutes les routes fédérales et régionales avec leur page, par Land : localités, carrefours, recharge et stationnement, fermetures et travaux.",
+    "h1": "Routes fédérales et régionales",
+    "lead": "Chaque route a sa page : son tracé, ce qui s’y trouve et ce qui est signalé en ce moment.",
     "federal": "Routes fédérales",
     "crumb": "Routes",
-    "landLink": "Routes signalées en {land}",
-    "landNone": "Aucun signalement en ce moment sur les routes régionales de {land}.",
+    "landLink": "Routes régionales : {land}",
+    "landNone": "Aucune route régionale n’a encore sa page : {land}.",
     "all": "Toutes les routes"
   },
   "statePages": {

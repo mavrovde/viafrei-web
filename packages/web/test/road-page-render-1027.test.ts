@@ -19,7 +19,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { ROAD_AT, roadRow } from "./digest-support/road-service.test.support.js";
 import { startApiMockServer, type ApiMockServer } from "./api-mock-server.js";
-import type { MockReply } from "./api-mock.js";
+import { exampleOf, problem, type MockReply } from "./api-mock.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { appReference, type AppAny } from "./app-reference.js";
@@ -95,13 +95,16 @@ function situations(url: URL): MockReply {
   };
 }
 
+/** GET /v1/roads/{road}/facts: nothing lasting is known of the B 52 (the API's own 404); the others as the contract's example. */
+const facts = (url: URL): MockReply => (url.pathname.includes("/B52/") ? problem(404, "not-found") : { status: 200, body: exampleOf("getRoadFacts") });
+
 let api: ApiMockServer | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
 const saved = process.env["VIAFREI_API_URL"];
 
 beforeAll(async () => {
-  api = await startApiMockServer({ offered: ["listRoadSituations"], respond: { listRoadSituations: situations } });
+  api = await startApiMockServer({ offered: ["listRoadSituations"], respond: { listRoadSituations: situations, getRoadFacts: facts } });
   process.env["VIAFREI_API_URL"] = api.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
@@ -180,7 +183,7 @@ describe("#1027: a road page, rendered, in every language", () => {
     }, 20_000);
   }
 
-  it("a road with nothing in force and nothing ended this week is noindex, follow; the page still renders", async () => {
+  it("a road with nothing reported and nothing lasting is noindex, follow; the page still renders", async () => {
     const html = await render(FILE, { lang: "de", rest: "b52" }, `${SITE_ORIGIN}/de/road/b52`, "de");
     // which page answered, should it not be the road's: its title, its robots and whether it holds the road page at all
     const seen = `title ${JSON.stringify(all(html, "title").map(nodeText).join(""))}, robots ${JSON.stringify(all(html, 'meta[name="robots"]').map((e) => String(e.attrs.content)))}, road page ${String(all(html, "section.roadpage").length)}, ${String(html.length)} bytes`;

@@ -54,16 +54,16 @@ describe("the road asked", () => {
 describe("whether the page may be indexed", () => {
   /** The road list as the catalogue answers it. */
   const listOf = (...slugs: readonly string[]): ApiCache =>
-    ({ get: () => Promise.resolve(slugs.length === 0 ? { state: "error" } : { state: "fresh", ageMs: 0, envelope: { data: { kind: "roads", total: slugs.length, items: slugs.map((slug) => ({ slug, lastModified: null })) }, meta: {} } }) }) as unknown as ApiCache;
+    ({ get: () => Promise.resolve(slugs.length === 0 ? { state: "error" } : { state: "fresh", ageMs: 0, envelope: { data: { kind: "roads", total: slugs.length, items: slugs.map((slug) => ({ slug, lastModified: null, permanent: true })) }, meta: {} } }) }) as unknown as ApiCache;
   const robots = async (rows: readonly unknown[], catalogue?: ApiCache): Promise<string | undefined> => attr(await page(rows, { o: { now: () => NOON, ...(catalogue === undefined ? {} : { catalogue }) } }), "data-robots");
 
   it("as the road list says, which the road sitemap is written from: also with nothing reported now, and not with a report alone", async () => {
     clearHeldRoads();
     expect([await robots([], listOf("b51")), await robots([report()], listOf("b2", "nw/l51"))]).toEqual(["index, follow", "noindex, follow"]);
   });
-  it("with no list read, by the list's own rule over the page's reports", async () => {
+  it("with no list and no facts read, whatever is reported: nothing says that the road is not lasting", async () => {
     clearHeldRoads();
-    expect([await robots([report()], listOf()), await robots([], listOf()), await robots([report()]), await robots([report({ group: "soon" })])]).toEqual(["index, follow", "noindex, follow", "index, follow", "noindex, follow"]);
+    expect([await robots([report()], listOf()), await robots([], listOf()), await robots([report()]), await robots([report({ group: "soon" })])]).toEqual(["index, follow", "index, follow", "index, follow", "index, follow"]);
   });
 });
 
@@ -100,13 +100,6 @@ describe("the reports shown", () => {
   });
   it("none of a source the answer does not credit", () => expect(shown(report({ sourceFamily: "zz" }))).toEqual([]));
   it("the Land by its key", () => expect(["05", "16", "17", "5", null].map((state) => model([], { state })!.land)).toEqual(["05", "16", null, null, null]));
-
-  // issue #358 changes this rule: today's in one test
-  it("is for the search index with a report in force or ended within the seven days, not with announced ones alone", async () => {
-    const robots = async (...rows: readonly Row[]): Promise<string | undefined> => attr(await page(rows), "data-robots");
-    const soon = report({ publicationId: "s", group: "soon" });
-    expect([await robots(report(), soon), await robots(soon, ended(-1)), await robots(soon), await robots()]).toEqual(["index, follow", "index, follow", "noindex, follow", "noindex, follow"]);
-  });
 });
 
 describe("the head's facts", () => {
@@ -252,7 +245,7 @@ describe("how it is read", () => {
     expect([none.kind, none.calls]).toEqual(["missing", []]);
     expect([(await read([], { state: "error" })).kind, (await read([], { meta: { generatedAt: "bald" } })).kind, (await read([null])).kind, (await read([])).kind, (await read([], { state: "stale" })).kind]).toEqual(["failed", "failed", "failed", "ok", "ok"]);
   });
-  it("the page's own read is asked before any card's", async () => expect((await read([])).calls.map((c) => c.opt["first"] === true)).toEqual([true, false, false]));
+  it("the page's own reads, its reports and its lasting facts, are asked before any card's", async () => expect((await read([])).calls.map((c) => c.opt["first"] === true)).toEqual([true, true, false, false]));
   it("the Land only for a Land's road, all within the caller's deadline where one is given", async () => {
     const timed = (await read([], { id: "nw/l249", data: { road: "L249" }, o: { timeoutMs: 321 } })).calls;
     expect([timed[0]?.params, timed.map((c) => c.opt["timeoutMs"])]).toEqual([expect.objectContaining({ road: "L249", state: "05" }), timed.map(() => 321)]);
