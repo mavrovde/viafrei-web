@@ -22,6 +22,8 @@ if ("gonePath" in a) Astro.locals.gonePath = a.gonePath;
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);
+// the road's facts may be shown for a day only, in a held page too
+Astro.locals.copyMaxAgeMs = a.copyMaxAgeMs;
 ---
 
 <RoadPage lang={lang} id={a.id} head={a.head} />

@@ -2174,7 +2174,21 @@
     "places": "Vietovės prie kelio {road}",
     "sources": "Šaltiniai",
     "title": "{road} {place}: dabartiniai uždarymai ir kelio darbai",
-    "titleNoPlace": "{road}: dabartiniai uždarymai ir kelio darbai"
+    "titleNoPlace": "{road}: dabartiniai uždarymai ir kelio darbai",
+    "facts": {
+      "course": "Kelio {road} trasa",
+      "through": "Eina per",
+      "junctions": "Sankryžos",
+      "motorways": "Automagistralių sankryžos netoliese",
+      "fuel": "Degalinės prie kelio {road}",
+      "charging": "Įkrovimo stotelės prie kelio {road}",
+      "parking": "Stovėjimo aikštelės prie kelio {road}",
+      "atLeast": "Bent: {n}. Arčiausiai kelio:",
+      "messages": "Ankstesni pranešimai",
+      "stored": "Išsaugota",
+      "unread": "Šiuo metu nepavyko perskaityti, kas yra prie šio kelio.",
+      "fuelUnread": "Šiuo metu nepavyko perskaityti degalinių prie šio kelio."
+    }
   },
   "mwIndex": {
     "townHits": "„{q}“ prie šių greitkelių",

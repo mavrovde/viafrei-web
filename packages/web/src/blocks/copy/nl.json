@@ -2080,7 +2080,21 @@
     "places": "Plaatsen aan de {road}",
     "sources": "Bronnen",
     "title": "{road} {place}: afsluitingen en wegwerkzaamheden nu",
-    "titleNoPlace": "{road}: afsluitingen en wegwerkzaamheden nu"
+    "titleNoPlace": "{road}: afsluitingen en wegwerkzaamheden nu",
+    "facts": {
+      "course": "Verloop van de {road}",
+      "through": "Loopt door",
+      "junctions": "Kruispunten en aansluitingen",
+      "motorways": "Snelwegaansluitingen in de buurt",
+      "fuel": "Tankstations aan de {road}",
+      "charging": "Laadstations aan de {road}",
+      "parking": "Parkeerplaatsen aan de {road}",
+      "atLeast": "Minstens: {n}. Het dichtst bij de weg:",
+      "messages": "Meldingen tot nu toe",
+      "stored": "Opgeslagen",
+      "unread": "Wat er aan deze weg ligt, kon nu niet worden gelezen.",
+      "fuelUnread": "De tankstations aan deze weg konden nu niet worden gelezen."
+    }
   },
   "mwIndex": {
     "townHits": "‘{q}’ aan deze autosnelwegen",

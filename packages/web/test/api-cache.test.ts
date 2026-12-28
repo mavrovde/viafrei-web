@@ -428,6 +428,8 @@ describe("AC6: the built-in classes", () => {
     "/v1/fuel/board": "answer",
     // the stations along a motorway with their prices: a person's view only, private, never kept
     "/v1/motorways/{road}/fuel-options": "never",
+    // held without the filling stations it lists (`road-facts-kept.test.ts`)
+    "/v1/roads/{road}/facts": "shared",
     "/v1/roads/{road}/situations": "shared",
     "/v1/map/layers/rail-delays": "shared",
     "/v1/place-cards": "shared",

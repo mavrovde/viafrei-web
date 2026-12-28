@@ -15,8 +15,13 @@ export const BOARD_SHOWN = 10;
  */
 export const STATION_NEARBY = { stopsM: 400, modes: ["subway", "tram", "bus"], stops: 8, shown: 3, roadsInM: 300, roadsOutM: 600, roads: 20 } as const;
 
-/** How many departures a stop's own view lists (the API's `per_stop` ceiling) and the window it reads, minutes. */
-export const STOP_VIEW = { perStop: 15, durationMin: 60 } as const;
+/**
+ * How many departures a stop's own view lists (the API's `per_stop` ceiling), the window it reads, minutes, and how far
+ * from the station it looks: the walk, and a metre for the point's rounding. The API's stop catalogue measures the walk
+ * from the station's exact point; this read has the point of the page's answer, rounded there and again to five
+ * decimals, which moves it by less than a metre. Without that metre a stop listed at the end of the walk had no page.
+ */
+export const STOP_VIEW = { perStop: 15, durationMin: 60, radiusM: STATION_NEARBY.stopsM + 1 } as const;
 export const STATION_PARKING_CHARGING_M = 500;
 /**
  * How many parking sites the station page asks for in its ring (`WEB_STATION_PARKING_ROWS`, the API's most), so the

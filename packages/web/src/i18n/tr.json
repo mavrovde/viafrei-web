@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Federal ve eyalet yolları: kapanmalar, yol çalışmaları – ViaFrei",
-    "description": "Yürürlükte olan ya da son yedi günde biten kapanma ve yol çalışmaları olan tüm federal ve eyalet yolları, eyalete göre – her biri kendi sayfası ve haritasıyla.",
-    "h1": "Kapanma ve yol çalışması olan yollar",
-    "lead": "Şu anda bir şeyin geçerli olduğu ya da son yedi günde bittiği federal ve eyalet yolları.",
+    "description": "Kendi sayfası olan tüm federal ve eyalet yolları, eyalete göre: yerleşimler, kavşaklar, yol üzerinde şarj ve park, kapanmalar ve yol çalışmaları.",
+    "h1": "Federal ve eyalet yolları",
+    "lead": "Her yolun kendi sayfası var: güzergâhı, üzerinde neler olduğu ve şu anda ne bildirildiği.",
     "federal": "Federal yollar",
     "crumb": "Yollar",
-    "landLink": "{land} içinde bildirim olan yollar",
-    "landNone": "Şu anda {land} içinde hiçbir eyalet yolunda bildirim yok.",
+    "landLink": "Eyalet yolları: {land}",
+    "landNone": "Henüz hiçbir eyalet yolunun kendi sayfası yok: {land}.",
     "all": "Tüm yollar"
   },
   "statePages": {

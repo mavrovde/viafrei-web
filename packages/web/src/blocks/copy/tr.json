@@ -2080,7 +2080,21 @@
     "places": "{road} üzerindeki yerler",
     "sources": "Kaynaklar",
     "title": "{road} {place}: güncel kapanmalar ve yol çalışmaları",
-    "titleNoPlace": "{road}: güncel kapanmalar ve yol çalışmaları"
+    "titleNoPlace": "{road}: güncel kapanmalar ve yol çalışmaları",
+    "facts": {
+      "course": "{road} yolunun güzergâhı",
+      "through": "Geçtiği eyaletler",
+      "junctions": "Kavşaklar",
+      "motorways": "Yakındaki otoyol bağlantıları",
+      "fuel": "{road} üzerindeki akaryakıt istasyonları",
+      "charging": "{road} üzerindeki şarj istasyonları",
+      "parking": "{road} üzerindeki otoparklar",
+      "atLeast": "En az: {n}. Yola en yakın olanlar:",
+      "messages": "Bugüne kadarki bildirimler",
+      "stored": "Kayıtlı",
+      "unread": "Bu yolun üzerinde neler olduğu şu anda okunamadı.",
+      "fuelUnread": "Bu yol üzerindeki akaryakıt istasyonları şu anda okunamadı."
+    }
   },
   "mwIndex": {
     "townHits": "“{q}” bu otobanlarda",

@@ -1,13 +1,13 @@
 /**
  * The road hub (GSC 2026-12-21: road pages "URL is unknown" or "Discovered - currently not indexed", reached from the
- * sitemap alone): `/<lang>/road` lists every road page the road catalogue lists — the federal and Land roads with
- * something in force or ended in the last seven days, the very list the road sitemap reads (`readCatalogue`, kind
- * `roads`) — the Bundesstraßen first, then each Land's roads under its name, in the Länder's official order.
+ * sitemap alone): `/<lang>/road` lists every road page the road catalogue lists (`readCatalogue`, kind `roads`: the
+ * lasting roads, which the road sitemap holds, and those with something reported now) — the Bundesstraßen first, then each Land's roads under its name, in the Länder's official order.
  * `?land=<two-digit key>` is that Land's roads alone (a variant: `noindex, follow`, the bare hub its canonical), the
  * address a Land page links. Only ids that are road pages (`isRoadId`) are linked; a Land with none says so.
  */
 import { landNameOf } from "@viafrei/design";
 import { escQuoted } from "../shared/html.js";
+import { pagedRows } from "./card-rows.js";
 import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { ROAD_LAND_SLUGS, isRoadId, roadLabelOfId, roadPath } from "../site/roads.js";
@@ -32,7 +32,7 @@ const numberOf = (id: string): number => Number(/(\d+)/u.exec(id.split("/").at(-
 const byNumber = (a: string, b: string): number => numberOf(a) - numberOf(b) || a.localeCompare(b);
 
 const list = (lang: Lang, ids: readonly string[]): string =>
-  `<ul class="stpage-list stpage-list--cols">${ids.map((id) => `<li><a href="${escQuoted(roadPath(lang, id))}" translate="no">${escQuoted(roadLabelOfId(id))}</a></li>`).join("")}</ul>`;
+  pagedRows(lang, ids.map((id) => `<li><a href="${escQuoted(roadPath(lang, id))}" translate="no">${escQuoted(roadLabelOfId(id))}</a></li>`), '<ul class="stpage-list stpage-list--cols">');
 
 /** The hub's body from the catalogue's road ids: every group, or the one Land's (`land`). */
 export function roadIndexHtml(lang: Lang, ids: readonly string[], land: string | null): string {

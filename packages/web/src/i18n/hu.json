@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Szövetségi és tartományi utak: lezárások, útépítés – ViaFrei",
-    "description": "Minden szövetségi és tartományi út érvényes vagy az elmúlt hét napban véget ért lezárásokkal és útépítéssel, tartományonként – mindegyik saját oldallal és térképpel.",
-    "h1": "Utak lezárásokkal és útépítéssel",
-    "lead": "Szövetségi és tartományi utak, ahol most érvényes valami, vagy az elmúlt hét napban ért véget.",
+    "description": "Minden saját oldallal rendelkező szövetségi és tartományi út, tartományonként: települések, csomópontok, töltés, parkolás, lezárások és útépítés.",
+    "h1": "Szövetségi és tartományi utak",
+    "lead": "Minden útnak saját oldala van: a vonala, mi található mellette, és mit jelentenek most.",
     "federal": "Szövetségi utak",
     "crumb": "Utak",
-    "landLink": "Utak jelentésekkel: {land}",
-    "landNone": "Jelenleg egyetlen tartományi úton sincs jelentés: {land}.",
+    "landLink": "Tartományi utak: {land}",
+    "landNone": "Még egyetlen tartományi útnak sincs saját oldala: {land}.",
     "all": "Minden út"
   },
   "statePages": {

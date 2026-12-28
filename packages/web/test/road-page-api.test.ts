@@ -1,5 +1,5 @@
 /**
- * A road page from viafrei-api's proposed `listRoadSituations`: the main app's model (groups,
+ * A road page from viafrei-api's `listRoadSituations`: the main app's model (groups,
  * one item per publication credited to every feed that read it, the counts, the main place), its fragment contract
  * read by `roadHeadOf`, the 301 for another spelling, and today's API (the operation not served) a 503, never a 404.
  */
@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache, type ApiLane, type ApiLimiter } from "../src/api/cache.js";
 import { metaOf } from "../src/shared/answer-meta.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { groupOf, readRoadPage, resolveRoadPageFromApi, roadKeyOf, roadPageModel, roadQueryOf, ROAD_SITUATIONS_READ } from "../src/blocks/road-page.js";
+import { groupOf, readRoadPage, resolveRoadPageFromApi, roadKeyOf, roadPageModel, ROAD_SITUATIONS_READ } from "../src/blocks/road-page.js";
+import { roadQueryOf } from "../src/blocks/road-query.js";
 import { API_BASE, createApiMock, exampleOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 let mocks: ApiMock[] = [];
@@ -62,7 +63,6 @@ describe("the road page from listRoadSituations", () => {
     ]);
     expect(m.counts).toEqual({ closures: 1, works: 0, other: 0 });
     expect(m.mainPlace).toEqual({ ags: "05515000", name: "Münster", slug: "muenster" });
-    expect(m.indexable).toBe(true);
     expect(m.road).toBe("B 51");
   });
 
@@ -171,8 +171,10 @@ describe("the road page from listRoadSituations", () => {
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, limiter });
     await readRoadPage(cache, "de", "b51", { now: () => NOW });
     expect(m.calls[0]!.url.pathname).toBe("/v1/roads/B51/situations");
-    expect(lanes[0]).toBe("first");
-    expect(lanes.length).toBeGreaterThan(1);
-    expect(lanes.slice(1).every((l) => l === "card")).toBe(true);
+    // and its lasting facts with it: they are the page's own content, not a card's
+    expect(m.calls[1]!.url.pathname).toBe("/v1/roads/B51/facts");
+    expect(lanes.slice(0, 2)).toEqual(["first", "first"]);
+    expect(lanes.length).toBeGreaterThan(2);
+    expect(lanes.slice(2).every((l) => l === "card")).toBe(true);
   });
 });

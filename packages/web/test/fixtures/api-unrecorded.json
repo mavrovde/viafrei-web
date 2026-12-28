@@ -3274,6 +3274,42 @@
         },
         "otherwise": false
       }
+    },
+    "StopBoard.pageKeys": {
+      "description": "The keys of the stop places the stop holds, each its id with the colons folded: the stop's own first (its page under a station page), then those of the stop places folded into it, whose pages it answers for. A stop place around the position is in the keys of exactly one stop. Empty for a stop whose id names no stop place.",
+      "x-example": {
+        "operationId": "listStopBoards",
+        "rows": "data.stops",
+        "by": "id",
+        "values": {
+          "1:de:05315:11201": [
+            "de-05315-11201"
+          ],
+          "1:de:05315:11211:1:11": [
+            "de-05315-11211"
+          ],
+          "1:de:05315:11212:2": [
+            "de-05315-11212"
+          ],
+          "1:de:05315:11114:1:12": [
+            "de-05315-11114"
+          ],
+          "1:de:05315:11209:4:13": [
+            "de-05315-11209"
+          ],
+          "1:de:05315:11801": [
+            "de-05315-11801"
+          ],
+          "1:de:05315:11901_G": [
+            "de-05315-11901_G"
+          ],
+          "1:de:05315:11701": [
+            "de-05315-11701"
+          ]
+        },
+        "otherwise": [],
+        "summary": "SYNTHETIC, the recording is older than the field: each recorded stop's own stop place, folded; every other stop none."
+      }
     }
   },
   "keys": {

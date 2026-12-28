@@ -37,6 +37,9 @@ describe("which rule a read has", () => {
     const rules = { "/v1/stations": { ...RULE, keepStale: true }, "/v1/location": "never", "/v1/nearby": RULE } as const;
     expect((["/v1/stations", "/v1/location", "/v1/nearby", "/v1/watch"] as const).map((p) => shelfStaleMsOf(rules, p))).toEqual([1000, undefined, undefined, undefined]);
   });
+  it("an evicted copy of a road's facts still answers for its day", () => {
+    expect(shelfStaleMsOf(SITE_CACHE_RULES, "/v1/roads/{road}/facts")).toBe(86_400_000);
+  });
   it("refuses times that do not fit together, naming the path", () => {
     expect(() => checkRules({ "/v1/nearby": { freshMs: 2, maxStaleMs: 1 } }, RULE)).toThrow(/\/v1\/nearby/u);
     expect(() => checkRules({}, { freshMs: -1, maxStaleMs: 1 })).toThrow(/the default/u);

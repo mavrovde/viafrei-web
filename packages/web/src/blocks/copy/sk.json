@@ -2174,7 +2174,21 @@
     "places": "Obce na ceste {road}",
     "sources": "Zdroje",
     "title": "{road} {place}: aktuálne uzávierky a stavby",
-    "titleNoPlace": "{road}: aktuálne uzávierky a stavby"
+    "titleNoPlace": "{road}: aktuálne uzávierky a stavby",
+    "facts": {
+      "course": "Priebeh cesty {road}",
+      "through": "Prechádza cez",
+      "junctions": "Križovatky",
+      "motorways": "Diaľničné križovatky v okolí",
+      "fuel": "Čerpacie stanice na ceste {road}",
+      "charging": "Nabíjacie stanice na ceste {road}",
+      "parking": "Parkoviská na ceste {road}",
+      "atLeast": "Najmenej: {n}. Najbližšie k ceste:",
+      "messages": "Doterajšie hlásenia",
+      "stored": "Uložené",
+      "unread": "Čo leží pri tejto ceste, sa teraz nepodarilo načítať.",
+      "fuelUnread": "Čerpacie stanice pri tejto ceste sa teraz nepodarilo načítať."
+    }
   },
   "mwIndex": {
     "townHits": "„{q}“ na týchto diaľniciach",

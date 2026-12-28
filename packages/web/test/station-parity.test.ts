@@ -28,7 +28,7 @@ import { lineGroupsOf, linesHereHtml, servedOf } from "../src/features/station/l
 import { mapPoint, nearbyMapSvg } from "../src/features/station/stop-map.js";
 import { chargingFilterOf, connectorOf, operatorKeyOf, powerBandOf } from "../src/blocks/charging-filter-bar.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, UNRECORDED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, UNRECORDED, createApiMock, exampleOf, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
 import { siteCss } from "./site-css.js";
 
 type Outline = readonly { readonly id: string; readonly text: string; readonly h3: readonly string[] }[];
@@ -72,7 +72,7 @@ afterEach(() => {
   mocks = [];
 });
 const page = async (lang: Lang, respond: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
-  const m = createApiMock({ fields: ["StopBoard.slug"], respond: { getStationPage: () => ok(pageOf()), listNearby: () => ok(nearby()), ...respond } });
+  const m = createApiMock({ fields: ["StopBoard.slug", "StopBoard.pageKeys"], respond: { getStationPage: () => ok(pageOf()), listNearby: () => ok(nearby()), ...respond } });
   mocks.push(m);
   const a = await resolveStationPageFromApi(lang, "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
   if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
@@ -213,7 +213,7 @@ describe("the ported cards' reads", () => {
 // ---------------------------------------------------------------- the cards, rendered over SYNTHETIC rows
 
 const env = (id: string): BlockRead => {
-  const e = snap(id) as unknown as { data: unknown; meta: BlockRead["meta"] };
+  const e = withAddedFields(id, snap(id), ["StopBoard.pageKeys"]) as unknown as { data: unknown; meta: BlockRead["meta"] };
   return { data: e.data, meta: { ...e.meta, notesByFamily: {} }, heldMs: 0, stale: false };
 };
 const block = (id: string, data: unknown, stale = false): BlockRead => ({ ...env(id), data, stale });
@@ -227,13 +227,12 @@ const render = (lang: Lang, o: Partial<StationReads> = {}): string => {
   return r.html;
 };
 const dep = (min: number, line: string) => ({ ...(snap("listStopBoards").data as { stops: { departures: Record<string, unknown>[] }[] }).stops.flatMap((s) => s.departures)[0], line, destination: `Ziel ${line}`, plannedAt: new Date(NOW.getTime() + min * 60_000).toISOString(), expectedAt: null, delayMin: null, realtime: false });
-const stop = (stopId: string, name: string, distanceM: number, n: number, slug: string | null = null) => ({ id: `1:${stopId}`, stopId, name, slug, distanceM, location: { lat: 50.94, lon: 6.96 }, departures: Array.from({ length: n }, (_, i) => dep(i * 5 + 2, String(i + 1))) });
+const stop = (stopId: string, name: string, distanceM: number, n: number, slug: string | null = null) => ({ id: `1:${stopId}`, stopId, pageKeys: [stopId.split(":").slice(0, 3).join("-")], name, slug, distanceM, location: { lat: 50.94, lon: 6.96 }, departures: Array.from({ length: n }, (_, i) => dep(i * 5 + 2, String(i + 1))) });
 const STOPS = {
   stops: [
-    stop("de:05315:11201:1:1", "Köln Hbf", 50, 4), // the station's own family: left out
+    stop("de:05315:11201:1:1", "Köln Hbf", 50, 4), // the stop the station's own board reads: left out
     stop("de:05315:11213:1:1", "Breslauer Platz", 230, 4),
     stop("de:05315:11211:1:11", "Dom/Hbf", 75, 1),
-    stop("de:05315:11211:2:21", "Dom/Hbf", 90, 2), // the same family again: one stop
     stop("de:05315:11999:1:1", "Hansaring", 960, 2), // beyond the walk
     stop("de:05315:11300:1:1", "Bahnhof Deutz", 300, 0, "koeln-hbf"), // the station's own page: left out
   ],
@@ -246,7 +245,7 @@ describe("the stops nearby: today's card", () => {
   const S = BLOCKS_COPY.de.place.stations;
   const html = (o: Partial<StationReads> = {}): string => outer(render("de", { stops: block("listStopBoards", STOPS), roads: block("listRoadConditions", ROADS), ...o }), "pcard-station-nearby");
 
-  it("the stops within the walk that are not the station's own, nearest first, one per stop family, lettered, each with its walk, three departures and the link to all", () => {
+  it("the stops within the walk that are not the station's own, nearest first, lettered, each with its walk, three departures and the link to all", () => {
     const card = html();
     const check = (h: string): void => {
       expect(text(one(h, ".stpage__lead"))).toBe(fill(W.lead, { d: "400 m" }));
@@ -845,7 +844,7 @@ describe("licence: every family whose data the station page shows has its credit
 
   it("de: each rendered family's credit line stands on the page (the station's fragment and its area)", async () => {
     const answers: Answer[] = [];
-    const m = createApiMock({ fields: ["StopBoard.slug"], respond: { getStationPage: () => ok(pageOf()), listNearby: () => ok(nearby()), getDrivingRules: zone, describeLocation: location } });
+    const m = createApiMock({ fields: ["StopBoard.slug", "StopBoard.pageKeys"], respond: { getStationPage: () => ok(pageOf()), listNearby: () => ok(nearby()), getDrivingRules: zone, describeLocation: location } });
     mocks.push(m);
     const fetchImpl: typeof m.fetch = async (u, init) => {
       const r = await m.fetch(u, init);

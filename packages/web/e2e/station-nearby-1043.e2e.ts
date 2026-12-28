@@ -124,9 +124,11 @@ describe("#1043 (c) the stops around Köln Hbf", () => {
     }
   });
 
-  it("a key naming no stop around the station is a 404", async () => {
+  it("a key no stop around the station holds is a 404; the station's own stop is a 301 to the station's page", async () => {
     const page = await open("de", "/de/station/koeln-hbf/stop/de-05315-99999", 404);
     await page.context().close();
+    const own = await fetch(`${BASE}/de/station/koeln-hbf/stop/de-05315-11201`, { redirect: "manual" });
+    expect([own.status, own.headers.get("location")]).toEqual([301, "/de/station/koeln-hbf"]);
   });
 
   it("a station with no stop in the walk says so with its radius", async () => {

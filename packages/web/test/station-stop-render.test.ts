@@ -48,6 +48,14 @@ const render = async (lang: string, slug: string, stop: string): Promise<string>
 
 const canonical = (html: string): string | undefined => /<link rel="canonical" href="([^"]*)"/u.exec(html)?.[1];
 
+describe("a stop address that moved", () => {
+  it("is a 301 a browser forgets after a day, so a direction that changes back never holds it in a circle", async () => {
+    const mod = (await vite!.ssrLoadModule(STOP_FILE)) as { default: Parameters<AstroContainer["renderToResponse"]>[0] };
+    const r = await container.renderToResponse(mod.default, { params: { lang: "de", slug: "KOELN-HBF", stop: "de-05315-11212" }, request: new Request(`${SITE_ORIGIN}/de/station/KOELN-HBF/stop/de-05315-11212`), locals: { nonce: "n", mapPlatform: "other" } as never });
+    expect([r.status, r.headers.get("location"), r.headers.get("cache-control")]).toEqual([301, "/de/station/koeln-hbf/stop/de-05315-11212", "public, max-age=86400"]);
+  });
+});
+
 describe("the stop page is indexable (owner 2026-12-22)", () => {
   // every language the page exists in, not the sitemap languages alone: the head is right wherever a crawler arrives
   for (const lang of LIVE_LANGS) {

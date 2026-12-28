@@ -1,7 +1,7 @@
 /**
  * `/sitemap-roads-<lang>.xml` (#1027): the indexable Bundes- and Landesstraße pages in one language
- * (`site/sitemaps.ts`) — a road with something in force or ended within seven days, the road list the pages' robots read
- * too (`lib/road-list.ts`). The API not answering, or answering with no road, is a 503 — never an empty urlset, which
+ * (`site/sitemaps.ts`) — the lasting roads, the list the pages' robots read too (`lib/road-list.ts`). The API not
+ * answering, or answering with no lasting road, keeps the last file this process built, else is a 503 — never an empty urlset, which
  * would tell an index that every road page is gone.
  */
 import type { APIRoute } from "astro";

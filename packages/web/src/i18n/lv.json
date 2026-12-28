@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Federālie un zemju ceļi: slēgumi, remontdarbi – ViaFrei",
-    "description": "Visi federālie un zemju ceļi ar spēkā esošiem vai pēdējās septiņās dienās beigušies slēgumiem un remontdarbiem, pa zemēm – katrs ar savu lapu un karti.",
-    "h1": "Ceļi ar slēgumiem un remontdarbiem",
-    "lead": "Federālie un zemju ceļi, kur tagad kaut kas ir spēkā vai beidzās pēdējās septiņās dienās.",
+    "description": "Visi federālie un zemju ceļi ar savu lapu, pa zemēm: apdzīvotas vietas, krustojumi, uzlāde un stāvvietas, slēgumi un remontdarbi.",
+    "h1": "Federālie un zemju ceļi",
+    "lead": "Katram ceļam ir sava lapa: maršruts, kas pie tā atrodas un kas pašlaik ziņots.",
     "federal": "Federālie ceļi",
     "crumb": "Ceļi",
-    "landLink": "Ceļi ar ziņojumiem: {land}",
-    "landNone": "Pašlaik nevienā zemes ceļā nav nekā ziņota: {land}.",
+    "landLink": "Zemju ceļi: {land}",
+    "landNone": "Vēl nevienam zemes ceļam nav savas lapas: {land}.",
     "all": "Visi ceļi"
   },
   "statePages": {

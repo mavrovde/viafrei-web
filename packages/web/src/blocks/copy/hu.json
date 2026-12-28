@@ -2080,7 +2080,21 @@
     "places": "Települések a(z) {road} út mentén",
     "sources": "Források",
     "title": "{road} {place}: aktuális lezárások és útépítések",
-    "titleNoPlace": "{road}: aktuális lezárások és útépítések"
+    "titleNoPlace": "{road}: aktuális lezárások és útépítések",
+    "facts": {
+      "course": "A(z) {road} út vonala",
+      "through": "Áthalad ezeken",
+      "junctions": "Csomópontok",
+      "motorways": "Autópálya-csomópontok a közelben",
+      "fuel": "Benzinkutak a(z) {road} út mentén",
+      "charging": "Töltőállomások a(z) {road} út mentén",
+      "parking": "Parkolók a(z) {road} út mentén",
+      "atLeast": "Legalább: {n}. Az úthoz legközelebb:",
+      "messages": "Eddigi jelentések",
+      "stored": "Tárolva",
+      "unread": "Most nem sikerült beolvasni, mi található ennél az útnál.",
+      "fuelUnread": "Az ennél az útnál lévő benzinkutakat most nem sikerült beolvasni."
+    }
   },
   "mwIndex": {
     "townHits": "„{q}” ezeken az autópályákon",

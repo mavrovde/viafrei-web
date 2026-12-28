@@ -55,6 +55,18 @@ describe("#1205 review N7: the middleware holds only a verified crawler's own re
     expect(all(await miss.text(), "h1").map(textOf)).toEqual(["crawler-render"]);
   });
 
+  it("a page that says how long its copy may be shown (locals.copyMaxAgeMs) is not replayed past it", async () => {
+    const real = Date.now;
+    await run("crawler", page("for-a-day", (l) => (l["copyMaxAgeMs"] = 60_000)));
+    expect((await run("crawler", unavailable)).status).toBe(200);
+    try {
+      Date.now = () => real() + 61_000;
+      expect((await run("crawler", unavailable)).status).toBe(503);
+    } finally {
+      Date.now = real;
+    }
+  });
+
   it("a person's render is never held, without and with a cookie: the crawler's later miss stays the 503", async () => {
     expect((await run("person", page("person-render"))).status).toBe(200);
     expect((await run("person", page("person-render-cookie"), { cookie: true })).status).toBe(200);

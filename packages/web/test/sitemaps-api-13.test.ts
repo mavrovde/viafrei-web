@@ -15,7 +15,7 @@ import { createApiCache, DEFAULT_RULE, SITE_CACHE_RULES } from "../src/api/cache
 import { clearStationWarm, readStationIndex, warmStationIndex } from "../src/blocks/station-index.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearSitemapApiCache, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
 import { EXITS_WARM_PAUSE_MS, clearHeldExits, exitVerdict, warmExitList } from "../src/lib/exit-list.js";
-import { clearHeldRoads, roadIsListed } from "../src/lib/road-list.js";
+import { clearHeldRoads, roadIsLasting } from "../src/lib/road-list.js";
 import { clearHeldSitemaps } from "../src/lib/sitemap-held.js";
 import { ALL_SITEMAPS, indexFiles, sitemapIndexXml } from "../src/site/sitemaps.js";
 import { STATES } from "../src/site/states.js";
@@ -37,7 +37,7 @@ const locs = (xml: string): string[] => [...xml.matchAll(/<loc>([^<]+)<\/loc>/gu
 const ROWS: Readonly<Record<SitemapCatalogueKind, readonly CatalogueRow[]>> = {
   places: [{ slug: "berlin", lastModified: null }, { slug: "hamburg", lastModified: null }, { slug: "muenchen", lastModified: null }, { slug: "koeln", lastModified: "2026-12-01T10:00:00.000Z" }],
   stations: [{ slug: "aachen-hbf", lastModified: "2026-11-30T23:30:00.000Z" }, { slug: "koeln-hbf", lastModified: "2026-12-01T18:40:00.000Z" }],
-  roads: [{ slug: "b51", lastModified: "2026-11-01T08:00:00.000Z" }, { slug: "nw/l249", lastModified: "2026-11-02T08:00:00.000Z" }],
+  roads: [{ slug: "b51", lastModified: "2026-11-01T08:00:00.000Z", permanent: true }, { slug: "nw/l249", lastModified: "2026-11-02T08:00:00.000Z", permanent: true }],
   // the catalogue's Länder by slug; the file lists them by their code, as the digest's list does
   states: [...STATES].sort((a, b) => a.slug.localeCompare(b.slug)).map((s, i) => ({ slug: s.slug, lastModified: `2026-11-${String(10 + i).padStart(2, "0")}T12:00:00.000Z` })),
 };
@@ -310,7 +310,7 @@ describe("the sitemap routes", () => {
   it("the road pages and the road file read ONE list, held when the catalogue fails", async () => {
     const good = await body(roadsRoute(ctx("de")) as Promise<Response>);
     expect(locs(good.text)).toEqual(["https://viafrei.de/de/road/b51", "https://viafrei.de/de/road/nw/l249"]);
-    const asked = async (): Promise<readonly (boolean | null)[]> => Promise.all(["b51", "nw/l249", "b2"].map((id) => roadIsListed(sitemapApiCache(API_BASE), id)));
+    const asked = async (): Promise<readonly (boolean | null)[]> => Promise.all(["b51", "nw/l249", "b2"].map((id) => roadIsLasting(sitemapApiCache(API_BASE), id)));
     expect(await asked()).toEqual([true, true, false]);
     clearSitemapApiCache();
     respond = () => problem(503, "unavailable");
@@ -318,6 +318,23 @@ describe("the sitemap routes", () => {
     expect(await body(roadsRoute(ctx("de")) as Promise<Response>)).toEqual({ status: 200, text: good.text, degraded: "1" });
     clearHeldRoads();
     expect(await asked()).toEqual([null, null, null]);
+  });
+
+  it("the road file lists the lasting roads alone; an answer without one is no list and never an empty file", async () => {
+    const passing = { slug: "b2", lastModified: "2026-11-03T08:00:00.000Z" };
+    respond = catalogueReply({ ...ROWS, roads: [...ROWS.roads, passing, { ...passing, slug: "b3", permanent: false as unknown as true }] });
+    const good = await body(roadsRoute(ctx("de")) as Promise<Response>);
+    expect(locs(good.text)).toEqual(["https://viafrei.de/de/road/b51", "https://viafrei.de/de/road/nw/l249"]);
+    // the API is up and its catalogue answers, but no road is lasting yet: the last file stands, marked degraded
+    clearSitemapApiCache();
+    respond = catalogueReply({ ...ROWS, roads: [passing] });
+    expect(await body(roadsRoute(ctx("de")) as Promise<Response>)).toEqual({ status: 200, text: good.text, degraded: "1" });
+    // a process that never held one says so
+    clearSitemapApiCache();
+    clearHeldRoads();
+    clearHeldSitemaps();
+    expect(await roadIsLasting(sitemapApiCache(API_BASE), "b2")).toBeNull();
+    expect((await roadsRoute(ctx("de")) as Response).status).toBe(503);
   });
 
   it("cold start: the exit list is asked once from the first request, so the first exit page under its short deadline reads it", async () => {

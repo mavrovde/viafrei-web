@@ -2137,7 +2137,21 @@
     "places": "Localități pe drumul {road}",
     "sources": "Surse",
     "title": "{road} {place}: închideri și lucrări acum",
-    "titleNoPlace": "{road}: închideri și lucrări acum"
+    "titleNoPlace": "{road}: închideri și lucrări acum",
+    "facts": {
+      "course": "Traseul drumului {road}",
+      "through": "Trece prin",
+      "junctions": "Intersecții și noduri",
+      "motorways": "Ieșiri de autostradă în apropiere",
+      "fuel": "Benzinării pe drumul {road}",
+      "charging": "Stații de încărcare pe drumul {road}",
+      "parking": "Parcări pe drumul {road}",
+      "atLeast": "Cel puțin: {n}. Cel mai aproape de drum:",
+      "messages": "Anunțuri până acum",
+      "stored": "Salvate",
+      "unread": "Ce se află pe acest drum nu a putut fi citit acum.",
+      "fuelUnread": "Benzinăriile de pe acest drum nu au putut fi citite acum."
+    }
   },
   "mwIndex": {
     "townHits": "„{q}” pe aceste autostrăzi",

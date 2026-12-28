@@ -27,7 +27,7 @@ export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> 
   "/v1/stations": { freshMs: SETTINGS.stationsNearFreshMs, maxStaleMs: SETTINGS.stationsNearMaxStaleMs },
   // the station catalogue alone: register data, held as long as the sitemaps hold theirs, so
   // the station pages, the place cards and the stations' sitemap answer from one read (`warmStationIndex`)
-  // (the road catalogue lists the roads with a situation in force, a live list: the default times)
+  // (the road catalogue also lists the roads with a situation in force, a live part: the default times)
   "/v1/catalogue/{kind}": { freshMs: SETTINGS.catalogueFreshMs, maxStaleMs: SETTINGS.catalogueMaxStaleMs, only: { kind: "stations" } },
   "/v1/speed-cameras": { freshMs: SETTINGS.speedCamerasFreshMs, maxStaleMs: SETTINGS.speedCamerasMaxStaleMs },
   // the live blocks the place, station and motorway pages read most, each with its own fresh time from its data's
@@ -41,6 +41,9 @@ export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> 
   "/v1/motorways/{road}/exits/{exitId}": { ...DEFAULT_RULE, keepStale: true },
   // the sites along a road (OpenStreetMap's car parks, no live field): the list changes rarely
   "/v1/motorways/{road}/car-parks": { freshMs: SETTINGS.siteListsFreshMs, maxStaleMs: SETTINGS.siteListsMaxStaleMs },
+  // what lies on a Bundes- or Landesstraße, without its filling stations (`rule.ts` `keepable`): it changes with the
+  // road network, so an old copy answers while a new one is asked for
+  "/v1/roads/{road}/facts": { freshMs: SETTINGS.roadFactsFreshMs, maxStaleMs: SETTINGS.roadFactsMaxStaleMs, keepStale: true, askBehind: true },
   // the bundle: its own max-age up to `placeCardsFreshMs`; one with none (no-store, kept for a card that answered)
   // `placeCardsBareFreshMs`, the default's fresh time by default, as each card's single read had before
   "/v1/place-cards": { freshMs: SETTINGS.placeCardsFreshMs, maxStaleMs: SETTINGS.placeCardsMaxStaleMs, bareFreshMs: SETTINGS.placeCardsBareFreshMs, honourCacheControl: true, partsOf: answeredCards },

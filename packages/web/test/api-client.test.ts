@@ -55,9 +55,9 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
   // 2.26.0 because the files that check the API's queries are measured on that release. It ends with step 3 of
   // viafrei-api#581, which replaces those files: then the pin and the client name one version again, and this test
   // demands that.
-  it("is generated from release 2.29.0; the integration run's API is held at 2.26.0", () => {
+  it("is generated from the API's release 2.34.0 (the lasting facts of a road, a stop by its key); the integration run's API is held at 2.26.0", () => {
     const pin = /^api ghcr\.io\/mavrovde\/viafrei-api:(\d+\.\d+\.\d+)@sha256:[0-9a-f]{64}$/mu.exec(readFileSync(fileURLToPath(new URL("../../../images.pin", import.meta.url)), "utf8"));
-    expect(API_CONTRACT.version).toBe("2.29.0");
+    expect(API_CONTRACT.version).toBe("2.34.0");
     expect(pin?.[1], "images.pin has to name the API by version and digest").toBe("2.26.0");
   });
 

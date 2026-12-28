@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { all, text as textOf } from "@viafrei/design/testing";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEGRADED_HEADER } from "../src/lib/degraded.js";
 import { HeldStore, owned } from "../src/lib/held-store.js";
 import { HELD_PAGE, PAGE_HELD_ENTRY_MAX_BYTES, PAGE_HELD_MAX_BYTES, answerIsPerClient, clearHeldPages, countVerifiedRefused, forgetGone, heldPages, keepRendered, verifiedReplay } from "../src/lib/page-held.js";
@@ -41,7 +41,7 @@ const flags = { hasScript: true, hasForm: false, clarityPage: false, preloadShee
 /** What every database page layout sends: `no-store`, for freshness. */
 const ok = (more: Record<string, string> = {}): Headers => new Headers({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...more });
 const refused = (): Response => new Response(null, { status: 503, headers: { "retry-after": "60", [DEGRADED_HEADER]: "1" } });
-type KeepOpts = { cls?: string | null; perVisitor?: boolean; cookie?: boolean; status?: number; headers?: Headers; method?: string; mapPlatform?: string; raw?: string; apiRefused?: boolean };
+type KeepOpts = { cls?: string | null; perVisitor?: boolean; cookie?: boolean; status?: number; headers?: Headers; method?: string; mapPlatform?: string; raw?: string; apiRefused?: boolean; maxAgeMs?: number };
 const keep = (path: string, o: KeepOpts = {}): boolean =>
   keepRendered({
     method: o.method ?? "GET",
@@ -56,6 +56,7 @@ const keep = (path: string, o: KeepOpts = {}): boolean =>
     nonce: NONCE,
     flags,
     ...(o.apiRefused === undefined ? {} : { apiRefused: o.apiRefused }),
+    maxAgeMs: o.maxAgeMs,
   });
 const replay = (path: string, cls: string | null, o: { method?: string; mapPlatform?: string; response?: Response } = {}) =>
   verifiedReplay({ method: o.method ?? "GET", url: new URL(`http://shell${path}`), mapPlatform: o.mapPlatform ?? "other", cls, response: o.response ?? refused() });
@@ -223,6 +224,34 @@ describe("#1205 review S9: the bytes counted are the bytes held", () => {
     const s = heldSitemaps();
     expect(s.lists).toBe(50);
     expect(s.backingBytes).toBe(s.bytes);
+  });
+});
+
+describe("a copy with an end (viafrei-web#358)", () => {
+  const DAY = 86_400_000;
+  afterEach(() => vi.useRealTimers());
+  it("is replayed up to its age and forgotten past it; one without an end stays", () => {
+    vi.useFakeTimers({ now: 1_000_000 });
+    expect(keep("/de/road/b51", { maxAgeMs: DAY })).toBe(true);
+    expect(keep("/de/road/b52")).toBe(true);
+    vi.setSystemTime(1_000_000 + DAY);
+    expect(replay("/de/road/b51", "search").response.status).toBe(200);
+    vi.setSystemTime(1_000_001 + DAY);
+    expect(replay("/de/road/b51", "search").response.status).toBe(503);
+    expect(heldPages().pages).toBe(1);
+    vi.setSystemTime(1_000_000 + 100 * DAY);
+    expect(replay("/de/road/b52", "search").response.status).toBe(200);
+  });
+  it("a copy nobody asks for again goes with the next one kept, not before its time", () => {
+    vi.useFakeTimers({ now: 1_000_000 });
+    keep("/de/road/b51", { maxAgeMs: DAY });
+    vi.setSystemTime(1_000_000 + DAY);
+    keep("/de/road/b52");
+    expect(heldPages().pages).toBe(2);
+    vi.setSystemTime(1_000_001 + DAY);
+    keep("/de/road/b53");
+    expect(heldPages().pages).toBe(2);
+    expect(replay("/de/road/b51", "search").response.status).toBe(503);
   });
 });
 

@@ -2,8 +2,8 @@
  * The road pages (#1027): one page per Bundesstraße, `/<lang>/road/b51`, and one per Landes- or Staatsstraße under its
  * Land's ISO code, `/<lang>/road/nw/l249` — a Land's road number is not unique in Germany (an L 249 exists in more than
  * one Land), a Bundesstraße's is. English route words in every language, the language prefix the only language marker
- * (#892). A Kreisstraße has no page. Listed in `/sitemap-roads-<lang>.xml` while something on the road is in force or
- * ended within seven days (the digest's rule, `roadPageIndexable`).
+ * (#892). A Kreisstraße has no page. Listed in `/sitemap-roads-<lang>.xml` when the road holds something lasting
+ * (`lib/road-list.ts`), whatever is reported on it.
  *
  * The id grammar is stated here a second time because the shell reads no ingest package (A2): it is the digest's
  * `roadPageId` / `roadRefOfId` (`packages/ingest/src/domain/roads/road-ref.ts`), and `test/roads.test.ts` holds the two

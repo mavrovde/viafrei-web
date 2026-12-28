@@ -311,7 +311,7 @@ const streamed = (context: Parameters<Handler>[0], response: Response, piece: Fi
     if (late.length > 0) logLine(50, { kind: "csp_late_declaration", key: routeTemplate(context.routePattern), status: response.status, count: late.length }, `a page declared ${late.join(", ")} after its first byte left: the policy sent did not name it`);
     // #1205 review S3/B1: a verified crawler's own render of a held page family, whole and about no visitor, is kept for its
     // next miss, with what the whole render declared (a replay leaves in one piece)
-    keepRendered({ method: context.request.method, url: context.url, mapPlatform: context.locals.mapPlatform, cls, perVisitor: context.locals.perVisitor === true, status: response.status, headers: rendered, cookie: context.request.headers.has("cookie"), raw, nonce, flags: flagsNow(), apiRefused: apiProblemsOf(seen) !== undefined });
+    keepRendered({ method: context.request.method, url: context.url, mapPlatform: context.locals.mapPlatform, cls, perVisitor: context.locals.perVisitor === true, status: response.status, headers: rendered, cookie: context.request.headers.has("cookie"), raw, nonce, flags: flagsNow(), apiRefused: apiProblemsOf(seen) !== undefined, maxAgeMs: context.locals.copyMaxAgeMs });
   };
   if (piece?.first === undefined || piece.first.done) {
     ended(piece?.first?.value === undefined ? "" : new TextDecoder().decode(piece.first.value));

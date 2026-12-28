@@ -164,7 +164,7 @@ describe("the cross-checks", () => {
     }
   });
 
-  it.each(["searchSuggestDeadlineMs", "searchResultsDeadlineMs", "liveMapReadMs", "headerSuggestTimeoutMs", "essentialMinAttemptMs", "placeAsksSsrMs", "placeAsksFillMs", "tileTimeoutMs", "placeTimeoutMs", "sidDeadlineMs", "panelDeadlineMs", "motorwayWholeListBudgetMs", "cardsMinMs", "aroundMinMs"] as const)("%s is one of them: at the start floor it is refused, above it taken", (k) => {
+  it.each(["searchSuggestDeadlineMs", "searchResultsDeadlineMs", "liveMapReadMs", "roadFactsReadMs", "headerSuggestTimeoutMs", "essentialMinAttemptMs", "placeAsksSsrMs", "placeAsksFillMs", "tileTimeoutMs", "placeTimeoutMs", "sidDeadlineMs", "panelDeadlineMs", "motorwayWholeListBudgetMs", "cardsMinMs", "aroundMinMs"] as const)("%s is one of them: at the start floor it is refused, above it taken", (k) => {
     expect(READ_DEADLINES).toContain(k);
     const v = Math.max(SETTING_SPECS[k].min, SETTING_SPECS.limiterMinStartMs.min);
     expect(() => readSettings({ ...floorAt(v), ...env(k, String(v)) })).toThrow(new RegExp(`^${SETTING_SPECS[k].env} \\(${String(v)}\\) must be above WEB_LIMITER_MIN_START_MS \\(${String(v)}\\)`, "u"));
@@ -368,6 +368,14 @@ describe("at boot", () => {
       expect(text, `${k} in ${m[1]!}`).toMatch(new RegExp(`SETTINGS\\.${k}\\b|SETTING_SPECS\\.${k}\\b|readSetting\\("${k}"`, "u"));
       if (SETTING_SPECS[k].usedIn === `${m[1]!} \`${m[2]!}\`` && !/RULES?$/u.test(m[2]!) && !m[1]!.startsWith("server/")) expect(text, `${k} in ${m[1]!}`).toMatch(new RegExp(`const ${m[2]!}(?::[^=]+)? = SETTINGS\\.${k};`, "u"));
     }
+  });
+});
+
+describe("what lies on a road (viafrei-web#358)", () => {
+  it("is kept a day at most: the licence ruling covers no longer time", () => {
+    expect(SETTING_SPECS.roadFactsMaxStaleMs.max).toBe(24 * 3_600_000);
+    expect(readSettings(env("roadFactsMaxStaleMs", "86400000")).roadFactsMaxStaleMs).toBe(86_400_000);
+    expect(() => readSettings(env("roadFactsMaxStaleMs", "86400001"))).toThrow(/WEB_ROAD_FACTS_MAX_STALE_MS/u);
   });
 });
 

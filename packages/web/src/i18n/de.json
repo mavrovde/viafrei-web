@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Bundes- und Landesstraßen: Sperrungen, Baustellen – ViaFrei",
-    "description": "Alle Bundes- und Landesstraßen mit Sperrungen und Baustellen in Kraft oder in den letzten sieben Tagen beendet, nach Land – jede mit eigener Seite und Karte.",
-    "h1": "Straßen mit Sperrungen und Baustellen",
-    "lead": "Bundes- und Landesstraßen, auf denen gerade etwas gilt oder in den letzten sieben Tagen endete.",
+    "description": "Alle Bundes- und Landesstraßen mit eigener Seite, nach Land: Orte, Kreuzungen, Laden und Parken an der Straße, dazu Sperrungen und Baustellen.",
+    "h1": "Bundes- und Landesstraßen",
+    "lead": "Jede Straße mit eigener Seite: ihr Verlauf, was an ihr liegt und was gerade gemeldet ist.",
     "federal": "Bundesstraßen",
     "crumb": "Straßen",
-    "landLink": "Straßen mit Meldungen in {land}",
-    "landNone": "Gerade ist auf keiner Landesstraße in {land} etwas gemeldet.",
+    "landLink": "Landesstraßen in {land}",
+    "landNone": "In {land} hat noch keine Landesstraße eine eigene Seite.",
     "all": "Alle Straßen"
   },
   "statePages": {

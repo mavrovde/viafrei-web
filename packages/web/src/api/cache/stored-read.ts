@@ -11,7 +11,7 @@ import { copyAnswer, missedAnswer, partsAfter } from "./held-answer.js";
 import type { ApiLimiter } from "./limiter.js";
 import type { RouteOutcome } from "./lines.js";
 import { answerOfGone, type Read, type ReadOf } from "./outcome.js";
-import type { CacheRule } from "./rule.js";
+import { keepable, type CacheRule } from "./rule.js";
 import type { Entry, Store } from "./store.js";
 import type { CachedAnswer, TellDeadline } from "./types.js";
 
@@ -82,7 +82,8 @@ export function createStoredRead(o: StoredReads): (a: StoredAsk) => Promise<Cach
   // a new answer, kept as the rule says and handed on
   const keepAnswer = (a: StoredAsk, r: ReadOf<"ok">): CachedAnswer<unknown> => {
     const { key, path, rule } = a;
-    const { envelope, etag } = r;
+    const { etag } = r;
+    const envelope = keepable(path, r.envelope);
     const at = now();
     const after = partsAfter(rule, envelope, at, store.peek(key)?.parts);
     const copy = { envelope, etag, storedAt: at, path, ...(after === undefined ? {} : { parts: after.parts }) };

@@ -10268,6 +10268,10 @@
       }
     }
   },
+  "/v1/roads/{road}/facts": {
+    "statements": {},
+    "noStatements": "not mapped yet: the operation is newer than the mapped API version; its statements (api_road_facts_*) are listed and budgeted by the run of this generator at the API release that first has it"
+  },
   "/v1/roads/{road}/situations": {
     "statements": {
       "api_charging_slug_owner": {

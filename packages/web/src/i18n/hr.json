@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Savezne i zemaljske ceste: zatvaranja, radovi – ViaFrei",
-    "description": "Sve savezne i zemaljske ceste sa zatvaranjima i radovima na snazi ili završenima u posljednjih sedam dana, po saveznim zemljama – svaka sa svojom stranicom i kartom.",
-    "h1": "Ceste sa zatvaranjima i radovima",
-    "lead": "Savezne i zemaljske ceste na kojima sada nešto vrijedi ili je završilo u posljednjih sedam dana.",
+    "description": "Sve savezne i zemaljske ceste s vlastitom stranicom, po saveznim zemljama: mjesta, križanja, punjenje i parkiranje, zatvaranja i radovi.",
+    "h1": "Savezne i zemaljske ceste",
+    "lead": "Svaka cesta ima svoju stranicu: trasu, što se uz nju nalazi i što je sada prijavljeno.",
     "federal": "Savezne ceste",
     "crumb": "Ceste",
-    "landLink": "Ceste s obavijestima u {land}",
-    "landNone": "Trenutačno nema obavijesti ni na jednoj zemaljskoj cesti u {land}.",
+    "landLink": "Zemaljske ceste: {land}",
+    "landNone": "Nijedna zemaljska cesta još nema vlastitu stranicu: {land}.",
     "all": "Sve ceste"
   },
   "statePages": {

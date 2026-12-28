@@ -10,7 +10,8 @@
  */
 import { gunzipSync, gzipSync } from "node:zlib";
 
-type Entry<M> = { readonly gz: Buffer; readonly meta: M };
+/** `until`: the instant past which it is not handed out again (epoch ms). */
+type Entry<M> = { readonly gz: Buffer; readonly meta: M; readonly until: number };
 
 /** `gz` in an allocation of its own exact size, so its length is all the memory it holds. */
 export function owned(gz: Buffer): Buffer {
@@ -32,13 +33,16 @@ export class HeldStore<M> {
   /**
    * Keep `text` for `key` (replacing what was held); false when its compressed size is over the entry bound — and then
    * the copy already held for `key` STAYS (#1205 review): a new answer too large to keep is no reason to forget the
-   * last one that fit.
+   * last one that fit. `maxAgeMs`: how long it may be handed out (no limit without it). Every text past its own time is
+   * forgotten on the way, so one nobody asks for again is not kept either.
    */
-  set(key: string, text: string, meta: M): boolean {
+  set(key: string, text: string, meta: M, maxAgeMs = Number.POSITIVE_INFINITY): boolean {
+    const now = Date.now();
+    for (const [k, e] of [...this.held]) if (e.until < now) this.drop(k);
     const gz = owned(gzipSync(text, { level: 1 }));
     if (gz.length > this.entryMaxBytes) return false;
     this.drop(key);
-    this.held.set(key, { gz, meta });
+    this.held.set(key, { gz, meta, until: now + maxAgeMs });
     this.total += gz.buffer.byteLength;
     while (this.total > this.maxBytes || this.held.size > this.maxEntries) {
       const oldest = this.held.keys().next().value;
@@ -48,10 +52,14 @@ export class HeldStore<M> {
     return true;
   }
 
-  /** The text held for `key` (moved to the young end), or null. */
+  /** The text held for `key` (moved to the young end), or null; one past its time is forgotten. */
   get(key: string): { readonly text: string; readonly meta: M } | null {
     const e = this.held.get(key);
     if (e === undefined) return null;
+    if (e.until < Date.now()) {
+      this.drop(key);
+      return null;
+    }
     this.held.delete(key);
     this.held.set(key, e);
     return { text: gunzipSync(e.gz).toString("utf8"), meta: e.meta };

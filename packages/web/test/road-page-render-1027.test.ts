@@ -19,7 +19,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { ROAD_AT, roadRow } from "./digest-support/road-service.test.support.js";
 import { startApiMockServer, type ApiMockServer } from "./api-mock-server.js";
-import type { MockReply } from "./api-mock.js";
+import { exampleOf, problem, type MockReply } from "./api-mock.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { appReference, type AppAny } from "./app-reference.js";
@@ -95,13 +95,16 @@ function situations(url: URL): MockReply {
   };
 }
 
+/** GET /v1/roads/{road}/facts: nothing lasting is known of the B 52 (the API's own 404); the others as the contract's example. */
+const facts = (url: URL): MockReply => (url.pathname.includes("/B52/") ? problem(404, "not-found") : { status: 200, body: exampleOf("getRoadFacts") });
+
 let api: ApiMockServer | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
 const saved = process.env["VIAFREI_API_URL"];
 
 beforeAll(async () => {
-  api = await startApiMockServer({ offered: ["listRoadSituations"], respond: { listRoadSituations: situations } });
+  api = await startApiMockServer({ offered: ["listRoadSituations"], respond: { listRoadSituations: situations, getRoadFacts: facts } });
   process.env["VIAFREI_API_URL"] = api.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
@@ -126,14 +129,14 @@ afterAll(async () => {
  * A hang here means a read queued for a permit or slept on a timer (a retry pause, a limiter wait): under held timers
  * it never ends, so the page's code waited where it must not, not that the machine was slow.
  */
-const render = async (file: string, params: Record<string, string>, url: string, lang: Lang): Promise<string> => {
+const render = async (file: string, params: Record<string, string>, url: string, lang: Lang, locals: Record<string, unknown> = {}): Promise<string> => {
   const mod = (await vite!.ssrLoadModule(file)) as { default: Parameters<AstroContainer["renderToString"]>[0] };
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date", "performance"] });
   try {
     return await container.renderToString(mod.default, {
       params,
       request: new Request(url, { headers: { "accept-language": lang, "user-agent": "Mozilla/5.0" } }),
-      locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" },
+      locals: Object.assign(locals, { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" }) as never,
     });
   } finally {
     vi.useRealTimers();
@@ -143,6 +146,16 @@ const amp = (s: string): string => s.replaceAll("&amp;", "&");
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 describe("#1027: a road page, rendered, in every language", () => {
+  it("a page with the road's facts says how long its held copy may be shown: a day at most; one without them says nothing", async () => {
+    const maxAge = async (id: string): Promise<unknown> => {
+      const locals: Record<string, unknown> = {};
+      await render(FILE, { lang: "de", rest: id }, `${SITE_ORIGIN}/de/road/${id}`, "de", locals);
+      return locals["copyMaxAgeMs"];
+    };
+    expect(await maxAge("b51")).toBeGreaterThan(0);
+    expect(await maxAge("b51")).toBeLessThanOrEqual(86_400_000);
+    expect(await maxAge("b52")).toBeUndefined();
+  });
   for (const lang of LIVE_LANGS) {
     it(`${lang}: the B 51 and the L 249 in NRW`, async () => {
       for (const [id, label] of [["b51", "B 51"], ["nw/l249", "L 249"]] as const) {
@@ -180,7 +193,7 @@ describe("#1027: a road page, rendered, in every language", () => {
     }, 20_000);
   }
 
-  it("a road with nothing in force and nothing ended this week is noindex, follow; the page still renders", async () => {
+  it("a road with nothing reported and nothing lasting is noindex, follow; the page still renders", async () => {
     const html = await render(FILE, { lang: "de", rest: "b52" }, `${SITE_ORIGIN}/de/road/b52`, "de");
     // which page answered, should it not be the road's: its title, its robots and whether it holds the road page at all
     const seen = `title ${JSON.stringify(all(html, "title").map(nodeText).join(""))}, robots ${JSON.stringify(all(html, 'meta[name="robots"]').map((e) => String(e.attrs.content)))}, road page ${String(all(html, "section.roadpage").length)}, ${String(html.length)} bytes`;

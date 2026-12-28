@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Estradas federais e estaduais: cortes, obras – ViaFrei",
-    "description": "Todas as estradas federais e estaduais com cortes e obras em vigor ou terminados nos últimos sete dias, por estado federado – cada uma com a sua página e mapa.",
-    "h1": "Estradas com cortes e obras",
-    "lead": "Estradas federais e estaduais com algo em vigor agora ou terminado nos últimos sete dias.",
+    "description": "Todas as estradas federais e estaduais com página própria, por estado federado: localidades, cruzamentos, carregamento, cortes e obras.",
+    "h1": "Estradas federais e estaduais",
+    "lead": "Cada estrada tem a sua página: o traçado, o que fica junto dela e o que está avisado agora.",
     "federal": "Estradas federais",
     "crumb": "Estradas",
-    "landLink": "Estradas com avisos em {land}",
-    "landNone": "Neste momento não há avisos em nenhuma estrada estadual em {land}.",
+    "landLink": "Estradas estaduais em {land}",
+    "landNone": "Nenhuma estrada estadual em {land} tem ainda página própria.",
     "all": "Todas as estradas"
   },
   "statePages": {

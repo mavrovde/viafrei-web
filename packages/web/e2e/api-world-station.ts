@@ -401,6 +401,7 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
   if (!own && metresBetween(asked, KOELN) > WALK_REACH_M) return undefined;
   const radius = Number(q.get("radius_m") ?? "1000");
   const per = Number(q.get("per_stop") ?? "5");
+  const key = q.get("stop_key");
   const survey = (q.get("include") ?? "").split(",").includes("survey");
   const facilities = (q.get("include") ?? "").split(",").includes("facilities");
   // the window: from the asked instant (a step's cursor) for the asked minutes
@@ -410,13 +411,13 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
   // the station's own walk lists its trams whole (its trains are its own board's); any other read lists Köln Hbf's
   // whole plan, inside the asked window
   const plansOf = (s: NearStop): readonly Plan[] => (!own && s.id === HBF ? KOELN_BOARD : s.plans);
-  const placed = KOELN_NEARBY.map((s) => ({ s, m: own ? s.metres : metresBetween(asked, stopPoint(s)) })).filter((x) => x.m <= radius).sort((x, y) => x.m - y.m);
+  const placed = KOELN_NEARBY.map((s) => ({ s, m: own ? s.metres : metresBetween(asked, stopPoint(s)) })).filter((x) => x.m <= radius).filter(({ s }) => key === null || s.id.replaceAll(":", "-") === key).sort((x, y) => x.m - y.m);
   return {
     alertsTotal: placed.some(({ s }) => s.id === BRESLAUER) ? 1 : 0,
     location: own ? { lat: KOELN.lat, lon: KOELN.lon } : asked,
     window: { from: iso(inMin(from)), fromLocal: berlin(inMin(from)), until: iso(until), untilLocal: berlin(until) },
     stops: placed.map(({ s, m }) => ({
-      id: `1:${s.id}:1:1`, name: s.name, stopId: `${s.id}:1:1`, distanceM: m, slug: s.slug,
+      id: `1:${s.id}:1:1`, name: s.name, stopId: `${s.id}:1:1`, pageKeys: [s.id.replaceAll(":", "-")], distanceM: m, slug: s.slug,
       location: stopPoint(s),
       departures: plansOf(s).filter((x) => own || (x.aimed >= from && x.aimed <= from + duration)).sort((x, y) => x.aimed - y.aimed).slice(0, per).map((p) => departure(p)),
       lines: s.lines,
@@ -590,6 +591,7 @@ export const STATION_REQUESTS: readonly { readonly template: string; readonly ur
   { template: "/v1/stations/{stationId}/page", url: "/v1/stations/koeln-alt/page?departures=1" },
   { template: "/v1/stop-boards", url: `/v1/stop-boards?at=${String(KOELN.lat)},${String(KOELN.lon)}&radius_m=400&limit=7&per_stop=15` },
   { template: "/v1/stop-boards", url: "/v1/stop-boards?at=50.9413,6.9583&radius_m=5000" },
+  { template: "/v1/stop-boards", url: `/v1/stop-boards?at=${String(KOELN.lat)},${String(KOELN.lon)}&radius_m=401&per_stop=15&stop_key=de-05315-12001` },
 ];
 /** The station records' slugs, for the 404 of a station the register does not hold. */
 export const STATION_SLUGS: ReadonlySet<string> = new Set([...Object.keys(RECORDS), ...Object.keys(OLD_SLUGS)]);

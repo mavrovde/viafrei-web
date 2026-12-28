@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Spolkové a krajinské cesty: uzávery, práce – ViaFrei",
-    "description": "Všetky spolkové a krajinské cesty s uzávermi a prácami platnými alebo ukončenými za posledných sedem dní, podľa spolkových krajín – každá s vlastnou stránkou a mapou.",
-    "h1": "Cesty s uzávermi a prácami",
-    "lead": "Spolkové a krajinské cesty, na ktorých teraz niečo platí alebo to skončilo za posledných sedem dní.",
+    "description": "Všetky spolkové a krajinské cesty s vlastnou stránkou, podľa spolkových krajín: obce, križovatky, nabíjanie a parkovanie, uzávery a práce.",
+    "h1": "Spolkové a krajinské cesty",
+    "lead": "Každá cesta má svoju stránku: priebeh, čo pri nej leží a čo je práve hlásené.",
     "federal": "Spolkové cesty",
     "crumb": "Cesty",
-    "landLink": "Cesty s hláseniami: {land}",
-    "landNone": "Na žiadnej krajinskej ceste teraz nie je nič hlásené: {land}.",
+    "landLink": "Krajinské cesty: {land}",
+    "landNone": "Žiadna krajinská cesta zatiaľ nemá vlastnú stránku: {land}.",
     "all": "Všetky cesty"
   },
   "statePages": {

@@ -14,12 +14,20 @@ import { liveFamily } from "../e2e/api-world-facts.js";
 import { germanNote } from "../e2e/api-world-german.js";
 import { MOTORWAY_PROFILE_CARDS, setMotorwayScale } from "../e2e/api-world-motorway.js";
 import { FUEL_BOARD_PER_LAND } from "../src/features/fuel-board/rules.js";
+import { PROPOSED_FIELDS } from "./api-mock.js";
 import { violationsOf, type Schema } from "./schema-violations.js";
 
 const spec = JSON.parse(readFileSync(new URL("./fixtures/api-openapi.json", import.meta.url), "utf8")) as {
   readonly paths: Readonly<Record<string, { readonly get?: { readonly responses: Readonly<Record<string, { readonly content?: Readonly<Record<string, { readonly schema?: Schema }>> }>> } }>>;
   readonly components: { readonly schemas: Readonly<Record<string, Schema>> };
 };
+
+// a field the site proposes for a released schema, and the world answers already, has the proposal's own schema
+for (const [name, f] of Object.entries(PROPOSED_FIELDS)) {
+  const [schema = "", field = "", ...deeper] = name.split(".");
+  const properties = spec.components.schemas[schema]?.["properties"] as Record<string, Schema> | undefined;
+  if (deeper.length === 0 && properties !== undefined) properties[field] = (f as unknown as { readonly schema: Schema }).schema;
+}
 
 const violations = (v: unknown, schema: Schema, at = "$"): string[] => violationsOf(v, schema, spec.components.schemas, at);
 

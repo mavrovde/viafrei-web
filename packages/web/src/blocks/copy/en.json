@@ -2080,7 +2080,21 @@
     "places": "Places on the {road}",
     "sources": "Sources",
     "title": "{road} {place}: closures and roadworks now",
-    "titleNoPlace": "{road}: closures and roadworks now"
+    "titleNoPlace": "{road}: closures and roadworks now",
+    "facts": {
+      "course": "Course of the {road}",
+      "through": "Passes through",
+      "junctions": "Junctions",
+      "motorways": "Motorway junctions nearby",
+      "fuel": "Fuel stations on the {road}",
+      "charging": "Charging stations on the {road}",
+      "parking": "Parking on the {road}",
+      "atLeast": "At least: {n}. Nearest to the road:",
+      "messages": "Reports so far",
+      "stored": "Stored",
+      "unread": "What lies on this road could not be read just now.",
+      "fuelUnread": "The filling stations on this road could not be read just now."
+    }
   },
   "mwIndex": {
     "townHits": "“{q}” on these motorways",

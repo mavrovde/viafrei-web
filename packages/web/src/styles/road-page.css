@@ -8,9 +8,10 @@
 .roadpage__counts, .roadpage__none { font-weight: var(--weight-strong); }
 .roadpage__stand, .roadpage__when, .roadpage__note { color: var(--fg-muted); font-size: var(--fs-0); font-weight: normal; }
 .roadpage__group { font-size: var(--fs-1); margin: var(--s-3) 0 0; }
-.roadpage__list, .roadpage__places { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
+.roadpage__list, .roadpage__places, .roadpage__facts { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
 .roadpage__places { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
 .roadpage__item { display: grid; gap: var(--s-1); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); scroll-margin-top: var(--s-4); }
 .roadpage__item--ended { color: var(--fg-muted); }
 .roadpage__text { overflow-wrap: anywhere; }
-.roadpage__where a, .roadpage__places a { display: inline-block; min-height: var(--target); line-height: var(--target); }
+.roadpage .road-fuel { display: grid; gap: var(--s-2); }
+.roadpage__where a, .roadpage__places a, .roadpage__facts a { display: inline-block; min-height: var(--target); line-height: var(--target); }

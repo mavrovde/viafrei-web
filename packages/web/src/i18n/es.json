@@ -423,7 +423,7 @@
       "muenster": {
         "title": "El guiado de aparcamientos de Münster, en directo",
         "q": "¿Cuántas plazas hay libres en {name} de Münster?",
-        "a": "Plazas libres: {free} de {total}, y {more, plural, one {# aparcamiento} other {# aparcamientos}} más cerca, cada uno con su propio recuento.",
+        "a": "Plazas libres: {free} de {total}, y cerca hay {more, plural, one {# aparcamiento} other {# aparcamientos}} más, cada uno con su propio recuento.",
         "note": "La ocupación llega en directo del sistema de guiado de aparcamientos de la ciudad de Münster. ViaFrei nunca llama «completo» a un aparcamiento que no informa de nada."
       },
       "motorway": {
@@ -537,7 +537,7 @@
       "carpark": {
         "title": "Un aparcamiento con plazas libres",
         "q": "¿Cuántas plazas hay libres en el aparcamiento {name} de Colonia?",
-        "a": "Plazas libres: {free} de {total}, y {more, plural, one {# aparcamiento} other {# aparcamientos}} más cerca, cada uno con su propio recuento.",
+        "a": "Plazas libres: {free} de {total}, y cerca hay {more, plural, one {# aparcamiento} other {# aparcamientos}} más, cada uno con su propio recuento.",
         "note": "El nombre, la ubicación y el número de plazas proceden de la tabla de aparcamientos de la ciudad de Colonia, y la ocupación, de su canal en directo. Si el último aviso es demasiado antiguo, ViaFrei dice «último dato» en lugar de «libre»."
       },
       "lorry": {
@@ -1206,13 +1206,13 @@
   },
   "roadPages": {
     "title": "Carreteras federales y regionales: cortes, obras – ViaFrei",
-    "description": "Todas las carreteras federales y regionales con cortes y obras vigentes o terminadas en los últimos siete días, por estado federado – cada una con su página y mapa.",
-    "h1": "Carreteras con cortes y obras",
-    "lead": "Carreteras federales y regionales con algo vigente ahora o terminado en los últimos siete días.",
+    "description": "Todas las carreteras federales y regionales con página propia, por estado federado: lugares, cruces, recarga y aparcamiento, cortes y obras.",
+    "h1": "Carreteras federales y regionales",
+    "lead": "Cada carretera tiene su página: su recorrido, lo que hay en ella y lo que se avisa ahora.",
     "federal": "Carreteras federales",
     "crumb": "Carreteras",
-    "landLink": "Carreteras con avisos en {land}",
-    "landNone": "Ahora no hay ningún aviso en las carreteras regionales de {land}.",
+    "landLink": "Carreteras regionales en {land}",
+    "landNone": "Ninguna carretera regional de {land} tiene todavía página propia.",
     "all": "Todas las carreteras"
   },
   "statePages": {

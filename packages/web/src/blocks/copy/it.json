@@ -2081,7 +2081,21 @@
     "places": "Località sulla {road}",
     "sources": "Fonti",
     "title": "{road} {place}: chiusure e cantieri attuali",
-    "titleNoPlace": "{road}: chiusure e cantieri attuali"
+    "titleNoPlace": "{road}: chiusure e cantieri attuali",
+    "facts": {
+      "course": "Percorso della {road}",
+      "through": "Attraversa",
+      "junctions": "Incroci e svincoli",
+      "motorways": "Svincoli autostradali nelle vicinanze",
+      "fuel": "Distributori sulla {road}",
+      "charging": "Stazioni di ricarica sulla {road}",
+      "parking": "Parcheggi sulla {road}",
+      "atLeast": "Almeno: {n}. Più vicino alla strada:",
+      "messages": "Segnalazioni finora",
+      "stored": "Salvate",
+      "unread": "In questo momento non è stato possibile leggere che cosa si trova lungo questa strada.",
+      "fuelUnread": "In questo momento non è stato possibile leggere i distributori lungo questa strada."
+    }
   },
   "mwIndex": {
     "townHits": "«{q}» su queste autostrade",

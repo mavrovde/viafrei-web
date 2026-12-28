@@ -13,7 +13,7 @@ const ROUTES_LINE_ON = SETTINGS.apiCacheRoutesLine;
  * What one caller of a shared path was answered with, counted by the path's template on the cache's minute line
  * (`api_cache_routes`): `fresh`, a held copy inside its fresh time, no call; `joined`, a read already running for the
  * key, shared; `read`, a new answer; `revalidated`, the held copy confirmed (304); `stale`, the held copy past its fresh
- * time after a read that failed; `error`, nothing to answer with (a 4xx, or a failed read with no copy in its stale
+ * time after a read that failed, or while it is asked for anew (`CacheRule.askBehind`); `error`, nothing to answer with (a 4xx, or a failed read with no copy in its stale
  * time); `refused_cold` and `refused_stale`, of the failed reads, those the site's own limiter refused, with no copy to
  * answer and with one.
  */

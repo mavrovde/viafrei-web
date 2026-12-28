@@ -104,7 +104,7 @@ describe("the sources card", () => {
 });
 
 describe("the stops nearby", () => {
-  const stop = (alerts: NearbyStop["alerts"]): NearbyStop => ({ letter: "A", name: "Dom", family: null, metres: 90, point: null, raw: ["a", "b", "c", "d"].map((f) => ({ sourceFamily: f })), lines: [], alerts });
+  const stop = (alerts: NearbyStop["alerts"]): NearbyStop => ({ letter: "A", name: "Dom", key: null, metres: 90, point: null, raw: ["a", "b", "c", "d"].map((f) => ({ sourceFamily: f })), lines: [], alerts });
 
   it("are credited by the departures shown; with an alert, which names no source, by the whole answer", () => {
     expect(stopFamilies([stop([])], 3).filter((f) => f !== undefined)).toEqual(["a", "b", "c"]);

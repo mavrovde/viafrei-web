@@ -27,8 +27,8 @@
 import { createApiCache, siteApiLimiter, type ApiCache } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
-import { isStationSlug, stationPath } from "../site/stations.js";
-import { STOP_KEY } from "../features/station/stops.js";
+import { isStationSlug } from "../site/stations.js";
+import { stationStopPath, STOP_KEY } from "../features/station/stops.js";
 import { isLang } from "../i18n/index.js";
 import { readEnv } from "./env.js";
 import { SITEMAP_LANGS, SITEMAP_PART_KINDS, isSitemapLang, partLangXml, partSitemap, sitemapIndexXml, newestDay, type SitemapPartKind } from "../site/sitemaps.js";
@@ -75,15 +75,12 @@ async function readPartPage(cache: ApiCache, kind: SitemapPartKind, offset: numb
 /** How many parts `total` records make at `size` a part. */
 export const partCountOf = (total: number, size: number = SITEMAP_PART_MAX_URLS): number => Math.ceil(total / size);
 
-/** A stop page's address (`/<lang>/station/<slug>/stop/<key>`), as `stationStopPath` writes it. */
-const stopPath = (lang: Lang, slug: string, key: string): `/${string}` => `${stationPath(lang, slug)}/stop/${key}`;
-
 /** The page address of one record of `kind` in each language, or null when no page of the kind takes its slug. */
 export function partPathOf(kind: SitemapPartKind, slug: string): ((l: Lang) => string) | null {
   if (kind === "stops") {
     const [station, key, ...rest] = slug.split("/");
     if (station === undefined || key === undefined || rest.length > 0 || !isStationSlug(station) || !STOP_KEY.test(key)) return null;
-    return (l) => stopPath(l, station, key);
+    return (l) => stationStopPath(l, station, key);
   }
   return isEnergySlug(slug) ? (l) => energyPath(kind, l, slug) : null;
 }
