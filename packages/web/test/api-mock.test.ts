@@ -74,7 +74,7 @@ describe("the mock answers the contract and nothing else", () => {
     // the contract holds every widening and every parameter the proposals asked for: the catalogue's kinds, with the
     // parted fuel and stops sitemaps' two, and the time the cards' caller waits (viafrei-api 2.22.0)
     expect(Object.keys(PROPOSED_CHANGES)).toEqual([]);
-    expect(PROPOSED_QUERY).toEqual({ listStopBoards: ["stop_key"] });
+    expect(PROPOSED_QUERY).toEqual({});
     const declared = (path: string, name: string) => {
       const op = RELEASED.paths[path]?.["get"] as { readonly parameters?: readonly { readonly name?: string; readonly schema?: Readonly<Record<string, unknown>> }[] } | undefined;
       return op?.parameters?.find((p) => p.name === name)?.schema;
@@ -200,9 +200,8 @@ describe("the site's client against the API's document", () => {
     for (const k of ["/v1/germany/now", "/v1/catalogue/{kind}"]) expect(PROPOSED.paths[k], k).toBeUndefined();
     // Plain data, never the site's page words, in what the API is asked to carry.
     for (const path of Object.keys(PROPOSED.paths)) expect(path, path).not.toMatch(/site|page|tile|board/u);
-    // the proposed field's own path: the schema before it is a released name (held above; StopBoard is the API's own);
-    // `pageKeys` is the API's own name too, on its branch for viafrei-web#358
-    expect(Object.keys(extra).filter((k) => /page|tile|board/iu.test(k.split(".").slice(1).join(".")))).toEqual(["StopBoard.pageKeys"]);
+    // the proposed field's own path: the schema before it is a released name (held above)
+    expect(Object.keys(extra).filter((k) => /page|tile|board/iu.test(k.split(".").slice(1).join(".")))).toEqual([]);
     for (const [path, item] of Object.entries(PROPOSED.paths)) {
       const op = item?.["get"] as { "x-proposed"?: boolean; "x-source"?: string; "x-meaning"?: string };
       expect(op["x-proposed"], path).toBe(true);
@@ -228,7 +227,7 @@ describe("the site's client against the API's document", () => {
 
   it("gives a proposed field's example rows the API recorded, and adds only that field to them", () => {
     const withExample = Object.entries(PROPOSED_FIELDS).filter(([, f]) => f["x-example"] !== undefined);
-    expect(withExample.map(([k]) => k).sort()).toEqual(["StopBoard.pageKeys"]);
+    expect(withExample.map(([k]) => k).sort()).toEqual([]);
     for (const [k, f] of [...withExample, ...Object.entries(UNRECORDED.fields)]) {
       const ex = f["x-example"];
       if (ex === undefined) continue;
@@ -250,7 +249,7 @@ describe("the site's client against the API's document", () => {
   });
 
   it("adds a field the contract serves and the recording predates: declared by the contract, never proposed", () => {
-    expect(Object.keys(UNRECORDED.fields).sort()).toEqual(["AffectedStation.displayName", "AffectedStation.slug", "AreaPunctuality.slug", "BoardWindow.choices", "ChargingFamilySummary.register", "ChargingSite.bay", "ChargingSite.sourceEnded", "ChargingSite.terms", "Departure.origin", "FuelStation.address", "FuelStation.slug", "MotorwayRow.counts", "MotorwayRow.ends", "MotorwayRow.worstDelayS", "PlaceItem.slug", "Poi.id", "RoadSituation.eventKey", "RoadSituation.state", "RoadSituation.town", "StateConditionsData.roads", "Station.slug", "StopBoard.alerts", "StopBoard.lines", "StopBoard.slug", "SummaryCount.spaces"]);
+    expect(Object.keys(UNRECORDED.fields).sort()).toEqual(["AffectedStation.displayName", "AffectedStation.slug", "AreaPunctuality.slug", "BoardWindow.choices", "ChargingFamilySummary.register", "ChargingSite.bay", "ChargingSite.sourceEnded", "ChargingSite.terms", "Departure.origin", "FuelStation.address", "FuelStation.slug", "MotorwayRow.counts", "MotorwayRow.ends", "MotorwayRow.worstDelayS", "PlaceItem.slug", "Poi.id", "RoadSituation.eventKey", "RoadSituation.state", "RoadSituation.town", "StateConditionsData.roads", "Station.slug", "StopBoard.alerts", "StopBoard.lines", "StopBoard.pageKeys", "StopBoard.slug", "SummaryCount.spaces"]);
     const schemas = (RELEASED.components?.schemas ?? {}) as Readonly<Record<string, Schema>>;
     for (const k of Object.keys(UNRECORDED.fields)) {
       const [schema, field] = k.split(".");

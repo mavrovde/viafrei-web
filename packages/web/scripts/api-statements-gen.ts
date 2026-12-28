@@ -56,8 +56,6 @@ export const NO_STATEMENTS: Readonly<Record<string, string>> = {
   "/v1/pressure": "answers from the API's memory (its read slots), no SQL",
   "/v1/refreshes/{id}":
     "runs no named statement: its one read is the access store's unnamed query on live.refresh_requests (internal/adapters/accessstore/refresh.go), which the ops endpoint does not report",
-  "/v1/roads/{road}/facts":
-    "not mapped yet: the operation is newer than the mapped API version; its statements (api_road_facts_*) are listed and budgeted by the run of this generator at the API release that first has it",
 };
 
 /** The composite endpoint: the union of the operations it composes (cards.go) and the API's placePageStatements. */

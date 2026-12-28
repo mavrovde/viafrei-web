@@ -152,10 +152,6 @@ describe("#27: a stop around a station on viafrei-api", () => {
     expect(a.kind).toBe("page");
   });
 
-  it("an API that does not take the key yet refuses the read: the 503, never a 404 or a 410", async () => {
-    for (const k of ["de-05315-11212", "de-05315-99999", "de-08317-33014-1-1"]) expect(await resolveStationStop("de", "koeln-hbf", k, setup({}, []).api), k).toEqual({ kind: "unavailable" });
-  });
-
   it("only the API's own word on the station names the stop's address gone (`gonePath`), never a key no stop holds", async () => {
     const with_ = (status: number, name: string) => ({ cache: createApiCache({ baseUrl: API_BASE, fetchImpl: createApiMock({ fields: "all", respond: { getStationPage: () => problem(status, name) } }).fetch, env: {} }), timeoutMs: 1000, now: () => NOW });
     const gonePath = "/de/station/koeln-hbf/stop/de-05315-11212";

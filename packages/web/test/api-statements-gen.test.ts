@@ -28,7 +28,9 @@ describe("the committed budgets", () => {
     const read = fixture<Read>("read.json");
     for (const s of read.statements) {
       expect(Object.keys(s).filter((k) => k !== "from").sort()).toEqual(["calls", "execMs", "name", "queryId"]);
-      expect(s.queryId, s.name).toMatch(/^-?\d+$/u);
+      // a statement production has not run yet has no queryId, and no figures
+      if (s.queryId === null) expect([s.calls, s.execMs], s.name).toEqual([0, 0]);
+      else expect(s.queryId, s.name).toMatch(/^-?\d+$/u);
     }
     expect(Object.keys(read.window).sort()).toEqual(["from", "seconds", "to"]);
   });
