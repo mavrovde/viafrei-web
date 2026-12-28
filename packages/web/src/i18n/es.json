@@ -423,7 +423,7 @@
       "muenster": {
         "title": "El guiado de aparcamientos de Münster, en directo",
         "q": "¿Cuántas plazas hay libres en {name} de Münster?",
-        "a": "Plazas libres: {free} de {total}, y {more, plural, one {# aparcamiento} other {# aparcamientos}} más cerca, cada uno con su propio recuento.",
+        "a": "Plazas libres: {free} de {total}, y cerca hay {more, plural, one {# aparcamiento} other {# aparcamientos}} más, cada uno con su propio recuento.",
         "note": "La ocupación llega en directo del sistema de guiado de aparcamientos de la ciudad de Münster. ViaFrei nunca llama «completo» a un aparcamiento que no informa de nada."
       },
       "motorway": {
@@ -537,7 +537,7 @@
       "carpark": {
         "title": "Un aparcamiento con plazas libres",
         "q": "¿Cuántas plazas hay libres en el aparcamiento {name} de Colonia?",
-        "a": "Plazas libres: {free} de {total}, y {more, plural, one {# aparcamiento} other {# aparcamientos}} más cerca, cada uno con su propio recuento.",
+        "a": "Plazas libres: {free} de {total}, y cerca hay {more, plural, one {# aparcamiento} other {# aparcamientos}} más, cada uno con su propio recuento.",
         "note": "El nombre, la ubicación y el número de plazas proceden de la tabla de aparcamientos de la ciudad de Colonia, y la ocupación, de su canal en directo. Si el último aviso es demasiado antiguo, ViaFrei dice «último dato» en lugar de «libre»."
       },
       "lorry": {

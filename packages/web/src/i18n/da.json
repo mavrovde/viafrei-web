@@ -804,7 +804,7 @@
     "u2a": "Ja: {s1}, {a1}, {m} m væk, op til {kw1} kW, {free} af {total} punkter med status ledig; desuden {s2}, {a2}, op til {kw2} kW, uden live-status.",
     "u3t": "Turisme, hoteller og spillesteder",
     "u3": "En ankomstorientering til gæster på deres sprog: situationen på motorvejen, togafgange, parkering og opladning ved destinationen.",
-    "u3q": "Mit hotel ligger i Garmisch-Partenkirchen – skal gæsterne regne med en vejrvarsel i dag?",
+    "u3q": "Mit hotel ligger i Garmisch-Partenkirchen – skal gæsterne regne med et vejrvarsel i dag?",
     "u3a": "Nej: for {place} gælder ingen officiel varsel fra DWD, tjekket for nu og de næste {hours} timer – det er ingen afblæsning for resten af rejsen.",
     "u4t": "Navigations-, kort- og mobilitetsapps",
     "u4": "Ét MCP-endepunkt i stedet for mange separate integrationer med udbydere – og, planlagt som del af et samarbejde, den gemte historik for de kilder, hvis licens tillader analyse.",
