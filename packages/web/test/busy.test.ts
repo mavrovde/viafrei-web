@@ -371,6 +371,18 @@ describe("the API's own wait", () => {
     expect(asked).toEqual(["http://api/v1/pressure", "http://api/v1/pressure"]);
   });
 
+  it("leaves no deadline behind once the answer is there, or the API failed", async () => {
+    vi.useFakeTimers();
+    try {
+      for (const fetchImpl of [() => Promise.resolve(says('{"data":{"expectedWaitMs":5}}')), () => Promise.reject(new Error("down"))]) {
+        await createPressure({ baseUrl: "http://api", fetchImpl }).waitMs();
+        expect(vi.getTimerCount()).toBe(0);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("an API that does not answer, or does not say how long, refuses nobody", async () => {
     const of = (fetchImpl: () => Promise<ReturnType<typeof says>>): Promise<number> => createPressure({ baseUrl: "http://api", fetchImpl }).waitMs();
     expect(await of(() => Promise.reject(new Error("down")))).toBe(0);

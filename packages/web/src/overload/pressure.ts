@@ -26,7 +26,7 @@ export const API_PRESSURE_PATH = "/v1/pressure" satisfies ApiGetPath;
 export function apiWaitMs(body: unknown): number {
   const data = isObj(body) ? body["data"] : null;
   const ms = isObj(data) ? data["expectedWaitMs"] : null;
-  return typeof ms === "number" && Number.isFinite(ms) && ms > 0 ? ms : 0;
+  return typeof ms === "number" && Number.isFinite(ms) ? Math.max(ms, 0) : 0;
 }
 
 export function createPressure(o: { readonly baseUrl: string; readonly fetchImpl?: PressureFetch; readonly now?: () => number }): Pressure {
