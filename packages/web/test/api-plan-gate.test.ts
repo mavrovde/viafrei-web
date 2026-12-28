@@ -456,7 +456,7 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
       for (const b of budgetsOf) expect(typeof b === "number" && b > 0, p).toBe(true);
     }
     // the two that reach no named statement, by the map of viafrei-api 2.16.1
-    expect(Object.entries(file).filter(([, e]) => Object.keys(e.statements).length === 0).map(([p]) => p)).toEqual(["/v1/pressure", "/v1/refreshes/{id}"]);
+    expect(Object.entries(file).filter(([, e]) => Object.keys(e.statements).length === 0).map(([p]) => p)).toEqual(["/v1/pressure", "/v1/refreshes/{id}", "/v1/roads/{road}/facts"]);
     // the fuel board's own two statements (viafrei-api's fuel.go) are among its list
     expect(Object.keys(file["/v1/fuel/board"]!.statements)).toEqual(expect.arrayContaining(["api_fuel_board", "api_fuel_summary"]));
   });
