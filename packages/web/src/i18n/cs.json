@@ -1192,6 +1192,7 @@
     "pageOf": "Strana {page} z {pages}",
     "pager": "Stránky výsledků",
     "none": "Pro „{q}“ jsme nic nenašli.",
+    "unavailable": "Vyhledávání teď není dostupné. Zkuste to prosím za chvíli znovu.",
     "nearest": "Podobný zápis:",
     "motorwayIndex": "Všechny dálnice",
     "kind": {

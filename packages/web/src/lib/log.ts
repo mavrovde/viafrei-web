@@ -62,16 +62,10 @@ type LogFields = {
   readonly heap?: { readonly usedBytes: number; readonly limitBytes: number };
   /** An eviction line's evicted entries: how long they had been held, ms, on average. */
   readonly heldMs?: number;
-  /** An overload refusal's reason (`overload/challenge.ts`): a closed word, never free text. */
-  readonly reason?: RefusalReason;
-  /** An overload refusal's client class and claimed family (`refusalLabel`), never a User-Agent or an address. */
-  readonly agent?: string;
+  /** A page a busy server did not start (`page_busy`): the wait a read would have had, ms, and the time it was told to come back after, s. */
+  readonly expectedWaitMs?: number;
+  readonly retryAfterS?: number;
 };
-
-/** Why the overload gate refused a page: past its share with an address, or past the one share of every request without one. */
-export const REFUSAL_REASONS = ["over_share", "over_share_no_address"] as const;
-type RefusalReason = (typeof REFUSAL_REASONS)[number];
-const AGENT_LABEL = /^[a-z]{1,16}(?::[a-z0-9-]{1,32})?$/;
 
 /** The bounded key of a line, null without a key. */
 function keyOf(fields: LogFields): string | null {
@@ -95,14 +89,12 @@ export function formatLogLine(level: LogLevel, fields: LogFields, message: strin
   if (typeof fields.renderMs === "number") out["renderMs"] = fields.renderMs;
   if (typeof fields.reads === "number") out["reads"] = fields.reads;
   // where a page's read wait went (`lib/page-timing.ts`): numbers alone, each under its own name
-  for (const k of ["calls", "joined", "stages", "queueMs", "queueMaxMs", "callMs", "callMaxMs", "bodyMs", "bodyMaxMs", "heldOverMs", "heldOverMaxMs", "locationAsks"] as const) {
+  for (const k of ["calls", "joined", "stages", "queueMs", "queueMaxMs", "callMs", "callMaxMs", "bodyMs", "bodyMaxMs", "heldOverMs", "heldOverMaxMs", "locationAsks", "expectedWaitMs", "retryAfterS"] as const) {
     const v = fields[k];
     if (typeof v === "number") out[k] = v;
   }
   if (fields.late === "late" || fields.late === "refused" || fields.late === "failed") out["late"] = fields.late;
   if (fields.reload === 1) out["reload"] = 1;
-  if (fields.reason !== undefined && (REFUSAL_REASONS as readonly string[]).includes(fields.reason)) out["reason"] = fields.reason;
-  if (typeof fields.agent === "string" && AGENT_LABEL.test(fields.agent)) out["agent"] = fields.agent;
   if (fields.heap !== undefined) out["heap"] = { usedBytes: fields.heap.usedBytes, limitBytes: fields.heap.limitBytes };
   if (fields.routes !== undefined) out["routes"] = fields.routes;
   if (fields.problems !== undefined) {

@@ -7,8 +7,7 @@
  *    the `vf_wait` query of the address it reloads), so a page that stays unavailable does not add load every 5 s.
  *    A `<meta refresh>`, no script, so no CSP nonce and nothing stored.
  *  - A CLIENT THAT IS NOT A PERSON gets the bare 503: "come back, keep what you indexed". Not a person
- *    (#1205 review): nginx gave it a user-agent class, the edge marked it a verified bot, its User-Agent claims a listed
- *    crawler (`CRAWLER_FAMILIES`), or it names an AI assistant (`AI_ASSISTANTS` in `site/crawlers.ts`).
+ *    (#1205 review): any class of `requestAgentClass` (`overload/verified-class.ts`).
  *    Verified search engines and AI assistants are kept off this path by capacity (#1205, #1290), and a
  *    verified crawler's 503 is then answered by the middleware with the copy a verified crawler was last served (`page-held.ts`, #1205
  *    review S3) — the 503 reaches it only when nothing is held, counted apart as `verified_refused`.
@@ -18,8 +17,7 @@
  */
 import { t } from "../i18n/index.js";
 import { currentAgentClass } from "./agent-class.js";
-import { declaresAgent } from "../overload/crawler-claims.js";
-import { edgeVerified } from "../overload/verified-class.js";
+import { requestAgentClass } from "../overload/verified-class.js";
 import type { Lang } from "../site/pages.js";
 import { SETTINGS } from "./settings.js";
 import { esc } from "@viafrei/design";
@@ -47,21 +45,17 @@ export function degradedRefreshS(n: number): number {
   return Math.min(DEGRADED_REFRESH_S * 2 ** step(n), DEGRADED_REFRESH_MAX_S);
 }
 
-/** Whether this request is NOT a person's: a class from nginx, the edge's verified-bot marker, or a crawler or AI fetcher UA. */
-export function notAPerson(headers: Headers): boolean {
-  if (currentAgentClass() !== null || edgeVerified(headers)) return true;
-  return declaresAgent(headers.get("user-agent"));
-}
+/** Whether this request is NOT a person's: the class it runs under, or its headers' own. */
+export const notAPerson = (headers: Headers): boolean => (currentAgentClass() ?? requestAgentClass(headers)) !== null;
 
-
-/** The degraded page's HTML: one heading, one sentence, a link home; it reloads `url` with its wait counter raised. */
-export function degradedPage(lang: Lang, url: URL): string {
+/** The degraded page's HTML: one heading, one sentence, a link home; it reloads `url` with its wait counter raised, after `atLeastS` seconds at the earliest. */
+export function degradedPage(lang: Lang, url: URL, atLeastS = 0): string {
   const n = step(Number(url.searchParams.get(DEGRADED_WAIT_PARAM) ?? "0"));
   const next = new URL(url);
   next.searchParams.set(DEGRADED_WAIT_PARAM, String(n + 1));
   return (
     `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
-    `<meta name="robots" content="noindex"><meta http-equiv="refresh" content="${String(degradedRefreshS(n))};url=${esc(`${next.pathname}${next.search}`)}"><title>ViaFrei</title></head>` +
+    `<meta name="robots" content="noindex"><meta http-equiv="refresh" content="${String(Math.max(degradedRefreshS(n), atLeastS))};url=${esc(`${next.pathname}${next.search}`)}"><title>ViaFrei</title></head>` +
     `<body><main><h1>${esc(t(lang, "tile.loading"))}</h1><p>${esc(t(lang, "tile.loadingNote"))}</p>` +
     `<p><a href="/${lang}">ViaFrei</a></p></main></body></html>`
   );

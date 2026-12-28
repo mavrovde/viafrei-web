@@ -70,7 +70,7 @@ export async function exitVerdict(cache: ApiCache, road: string, segment: string
 /**
  * Whether a motorway whose own read names no junction truly has none (the A320, the A640): the whole register is loaded,
  * for it holds other roads', and has none of this one either. False when that register is empty or was not read now
- * (`held`): nobody can say then.
+ * (`held`: a list kept only by this process): nobody can say then.
  */
 export async function hasNoExits(cache: ApiCache, road: string, timeoutMs?: number): Promise<boolean> {
   const list = await readExits(cache, timeoutMs);

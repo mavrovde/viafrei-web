@@ -6,6 +6,7 @@
 import type { Lang } from "../../site/pages.js";
 import { oneCreditEach } from "./credits.js";
 import type { Group, Results } from "./hit.js";
+import { missingIn } from "./kinds.js";
 import { HEADER_SUGGEST_TIMEOUT_MS, SEARCH_SUGGEST_DEADLINE_MS } from "./limits.js";
 import { renderNone, renderResults } from "./print.js";
 import { siteSearch } from "./search.js";
@@ -25,9 +26,9 @@ export function withStationPoints(groups: readonly Group[]): readonly Group[] {
   return plain.includes(withPoints) ? plain : [...plain, withPoints];
 }
 
-/** The box's list. Never nothing (2.5.8): a kind that did not answer is left out and said, and so is an answer that found none. `r` null: nothing answered. */
+/** The box's list. Never nothing (2.5.8): a kind that did not answer is left out and said, and so is an answer that found none; when no kind answered, it says that instead. `r` null: a text that is no query. */
 export function headerHtml(lang: Lang, q: string, r: Results | null): string {
-  if (r === null || r.groups.length === 0) return renderNone(lang, q, r?.nearest ?? null, r === null || r.partial.length > 0);
+  if (r === null || r.groups.length === 0) return renderNone(lang, q, r?.nearest ?? null, missingIn(r?.partial ?? [], { mode: "suggest" }));
   return renderResults(lang, q, { ...r, groups: withStationPoints(r.groups), credits: oneCreditEach(r.credits) }, { mode: "suggest" });
 }
 

@@ -44,10 +44,13 @@ describe("#1153 the header's merged suggestions", () => {
     expect(kinds(html)).toEqual(["place", "station", "page"]);
     expect(hrefs(html)[0]).toBe("/de/place/koeln");
   });
-  it("nothing found is the empty state; a kind that did not answer, or no answer at all, is said in words (2.5.8)", () => {
+  it("nothing found is the empty state; a kind that did not answer is said in words (2.5.8), and with every kind out the search is", () => {
     const neither = headerHtml("de", "zz", null);
     expect(neither).toMatch(/^<div class="place-suggest site-results ss-none"/);
-    expect(neither).toContain(t("de", "search.partial"));
+    expect(neither).toContain(t("de", "search.none", { q: "zz" }));
+    const down = headerHtml("de", "zz", site([], "", ["motorway", "road", "place", "station", "exit", "area", "poi"]));
+    expect(down).toContain(t("de", "search.unavailable"));
+    for (const claim of [t("de", "search.none", { q: "zz" }), t("de", "search.partial")]) expect(down).not.toContain(claim);
     expect(headerHtml("de", "zz", site([]))).not.toContain(t("de", "search.partial"));
     expect(headerHtml("de", "zz", site([], "", ["place"]))).toContain(t("de", "search.partial"));
     const some = headerHtml("de", "A7", site([group("motorway", 3, [sug("/de/autobahn/a7", "A7", "x")])], "", ["place"]));

@@ -2,8 +2,7 @@
  * The place cards of an object page read in the BROWSER (owner 2026-12-21): a charging site's, a fuel station's, a
  * station's and a motorway exit's around block. An unlabelled fleet (a Safari user agent with no bot token, ~10k
  * charging pages an hour) had every server render read the card bundle (`listPlaceCards`) and held the site's API
- * permits; so only a VERIFIED search engine or AI assistant (`currentAgentClass() === "search"`, decided by the edge's
- * marker or nginx's range check, `overload/verified-class.ts`) still gets the cards in the document, as before.
+ * permits; so only a VERIFIED search engine or AI assistant (`currentAgentClass() === "search"`, `overload/verified-class.ts`) still gets the cards in the document, as before.
  * Everyone else's document carries the cards' frames (`placeCardFramesHtml`: each card's head and chip, no data, no
  * read), and the page's one script asks the cards whole from `GET /fragment/place-cards` when the block comes into
  * view, as the fuel card asks its prices (`lib/place-fuel.ts`):
@@ -40,7 +39,7 @@ import { isStationSlug } from "../site/stations.js";
 import type { ApiCache, TellDeadline } from "../api/cache.js";
 import { cardsCut, PLACE_CARDS_DEADLINE } from "../api/place-cards.js";
 import { withDeadline } from "./fill.js";
-import { AGENT_CLASS_HEADER, currentAgentClass } from "./agent-class.js";
+import { currentAgentClass } from "./agent-class.js";
 import { approvedAgentAsks, asksWithoutFetchMetadata, personAsks } from "./fuel-refresh.js";
 import { fuelAnswer } from "./fuel-fragment.js";
 import { areaError, type ObjectArea } from "./object-area.js";
@@ -206,15 +205,13 @@ export async function placeCardsLaterRoute(req: Request, cache: ApiCache, o: { r
   if (req.method !== "GET" && req.method !== "HEAD") return fuelAnswer(405, "");
   const a = cardsLaterAskOf(new URL(req.url));
   if (a === null) return fuelAnswer(404, "");
-  // as the fuel fragment asks (`fuelStationApiRoute`): no agent class the edge or nginx named, and a person's view
   const asking = { method: req.method, headers: req.headers, url: req.url };
-  const unclassed = (req.headers.get(AGENT_CLASS_HEADER) ?? "").trim() === "";
-  const person = unclassed && personAsks(asking, "fragment");
+  const person = personAsks(asking, "fragment");
   const signed = cardsLaterSigned(new URL(req.url), o.signing);
   // A browser that sends no `Sec-Fetch-*` header at all (Safari before 16.4, the web views of those iOS versions) is a
   // person's view only WITH the query a page signed: the signature is what a client that never loaded the page cannot
   // bring. Without it such a request keeps the sentence, as before (no 403, no line: it is any plain client's shape).
-  const unmarked = unclassed && !person && asksWithoutFetchMetadata(asking) && signed === "ok";
+  const unmarked = !person && asksWithoutFetchMetadata(asking) && signed === "ok";
   // a search engine's or an AI assistant's renderer that got the frames document (no layer proved it), and Lighthouse: the
   // cards, with the query the page signed, as a person's script gets them; without it the sentence, as before (no 403)
   const approved = !person && signed === "ok" && approvedAgentAsks(asking);

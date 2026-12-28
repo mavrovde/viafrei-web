@@ -197,8 +197,11 @@ describe("the stretch: ?from=<code>&to=<code>&dir=… → the stretch's path", (
     expect(legacyDecision(u("/de/autobahn/a7?dir=up"))).toBeNull();
   });
   it("a road that truly has no junction, the whole register loaded: its page", async () => {
-    const register = (): MockReply => { const r = a7(200)(); const b = r.body as { data: Record<string, unknown>[] }; b.data.push({ ...b.data[0], road: "A320", exits: [] }); return r; };
-    expect(await hop("/en/motorway/a320?dir=pos&f=1", "stretch-lcl", [], placeApi({ respond: { listMotorways: register } }).cache)).toBe("/en/autobahn/a320?f=1");
+    // as the API writes it (an empty list is left out), with the empty list, and with no row at all
+    for (const own of [[{ exits: undefined }], [{ exits: [] }], []]) for (const road of ["A320", "A640"]) {
+      const register = (): MockReply => { const r = a7(200)(); const b = r.body as { data: Record<string, unknown>[] }; b.data.push(...own.map((x) => ({ ...b.data[0], road, ...x }))); return r; };
+      expect(await hop(`/en/motorway/${road.toLowerCase()}?dir=pos&f=1`, "stretch-lcl", [], placeApi({ respond: { listMotorways: register } }).cache)).toBe(`/en/autobahn/${road.toLowerCase()}?f=1`);
+    }
   });
   it("junctions nobody can read, or a register that holds none of the road's, name no path: untold under either word, never a 301 kept for a day", async () => {
     const none = (exits: unknown): ApiCache => placeApi({ respond: { listMotorways: () => { const r = a7(200)(); (r.body as { data: Record<string, unknown>[] }).data[0]!["exits"] = exits; return r; } } }).cache;

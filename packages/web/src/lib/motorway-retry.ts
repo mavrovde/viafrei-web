@@ -10,10 +10,9 @@
  * Bounded so it cannot add load in a burst: at most `CARD_RETRY_WAITS_MS.length` asks a card a page view, each one
  * render of the page's own reads and the asked card's reads alone (`onlyCard`) through the same site API cache and so the
  * same limiter (`fetchMotorwayPageFromApi`), where the reads the page just made are held fresh; an ask the limiter
- * refuses again answers 502 at once. Only a person's script asks it (`personAsks(…, "fragment")`, no user-agent class
- * from the edge, as `/fragment/motorway-fuel`): any other request is answered 403 before any read. While the API is
- * saturated it is behind the same overload gate as the page (`overload/challenge.ts` `GATED_FRAGMENTS`), its asks
- * counted against the client's share. Only the road page and its exit pages carry it (`motorwayRetryHref`): a choice or a
+ * refuses again answers 502 at once. Only a person's script asks it (`personAsks(…, "fragment")`, as
+ * `/fragment/motorway-fuel`): any other request is answered 403 before any read. While the server is busy it is not
+ * started, as the page is not (`overload/busy.ts` `readsDatabase`). Only the road page and its exit pages carry it (`motorwayRetryHref`): a choice or a
  * position is written from other reads. The fragment is never indexed and `/fragment/` is disallowed in robots.txt.
  */
 import { isLang } from "../i18n/index.js";
@@ -66,7 +65,7 @@ type CardRetryOptions = { readonly cache: ApiCache; readonly timeoutMs: number; 
 /**
  * The card read again: 200 with its section, 502 while its read still fails (the card again carries `data-retry`) or
  * the page's own reads fail, 404 for a road, exit or card the page does not show, 400 for a malformed ask, 403 for an
- * ask that is not a person's script (`personAsks(…, "fragment")` and no user-agent class), before any read.
+ * ask that is not a person's script (`personAsks(…, "fragment")`), before any read.
  */
 export async function cardRetryRoute(request: Request, o: CardRetryOptions): Promise<Response> {
   const refuse = (status: number): Response => new Response("", { status, headers: CARD_RETRY_HEADERS });

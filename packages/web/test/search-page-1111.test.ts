@@ -13,6 +13,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { startApiMockServer } from "./api-mock-server.js";
 import { t } from "../src/i18n/index.js";
+import { SETTINGS } from "../src/lib/settings.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
 
@@ -70,6 +71,24 @@ describe("#1111 the search page, every language", () => {
       expect(all(bare, ".search-page__results *").length, lang).toBe(0);
     });
   }
+});
+
+describe("the search page while no kind of the API answers", () => {
+  it("is a 503 that says when to come back, with its search field and the reason in words", async () => {
+    const up = process.env["VIAFREI_API_URL"];
+    // nothing listens there: every read fails at once
+    process.env["VIAFREI_API_URL"] = "http://127.0.0.1:9";
+    try {
+      const mod = (await vite!.ssrLoadModule(SEARCH)) as { default: Parameters<AstroContainer["renderToResponse"]>[0] };
+      const r = await container.renderToResponse(mod.default, { params: { lang: "de" }, request: new Request(`${SITE_ORIGIN}/de/search?q=Qxzv`), locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" } });
+      expect([r.status, r.headers.get("retry-after"), r.headers.get("cache-control"), r.headers.get("x-vf-degraded")]).toEqual([503, String(SETTINGS.unavailableRetryAfterS), "no-store", null]);
+      const html = await r.text();
+      expect(all(html, ".ss-none__say").map(nodeText)).toEqual([t("de", "search.unavailable")]);
+      expect(all(html, "header input#place-hq").map((e) => e.attrs.value)).toEqual(["Qxzv"]);
+    } finally {
+      process.env["VIAFREI_API_URL"] = up;
+    }
+  });
 });
 
 describe("#1111 the header's box on a page of the map", () => {

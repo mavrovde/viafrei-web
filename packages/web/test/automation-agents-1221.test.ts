@@ -98,7 +98,8 @@ describe("#1221: a client that declares automation starts no provider request", 
   });
 
   it("the person check consults the list (one list, no second copy in the web package)", () => {
-    const src = readFileSync(join(SRC, "lib", "fuel-refresh.ts"), "utf8");
+    expect(readFileSync(join(SRC, "lib", "fuel-refresh.ts"), "utf8")).toContain("requestAgentClass(req.headers) === null");
+    const src = readFileSync(join(SRC, "overload", "verified-class.ts"), "utf8");
     expect(src).toContain("isAutomationAgent(ua)");
     expect(src).toContain('from "../site/crawlers.js"');
   });

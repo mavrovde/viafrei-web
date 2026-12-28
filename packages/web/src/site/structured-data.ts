@@ -27,7 +27,8 @@
  * page alone): a fuel station's own page `/{lang}/fuel/<slug>` carries a
  * `GasStation` node — its name, postal address and point, read off its page —
  * and NOTHING of its prices: no `offers`, no price, no fuel kind, no hours
- * (`energyJsonLd`; `test/energy-page-render-1167.test.ts`). The board page keeps
+ * (`energyJsonLd`; `test/energy-page-render-1167.test.ts`), and no graph while
+ * its source reports it no longer (data-steward ruling 2026-12-28, F5). The board page keeps
  * no graph at all (`NO_JSON_LD`). THIS PARAGRAPH IS THE RULING'S RECORD: the
  * owner gave it to the lead on 2026-12-21 and it shipped with viafrei-web#281;
  * #1167 S2 (data-steward ruling 2026-11-04) is recorded in the header of

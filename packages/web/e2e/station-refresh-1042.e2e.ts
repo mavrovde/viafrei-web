@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
+import { lateScriptsRan } from "./settle.js";
 
 const PORT = 8964;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
@@ -68,6 +69,7 @@ describe("#1042: the departures refresh in place, and only while the tab is visi
     await plantChangedBoard(page);
     await page.goto(`${BASE}${stationPath("de", "koeln-hbf")}`, { waitUntil: "domcontentloaded" });
     await page.locator(CARD).waitFor(WAIT);
+    await page.waitForFunction(lateScriptsRan, undefined, WAIT);
     const every = Number(await page.locator(CARD).getAttribute("data-refresh"));
     expect(every, "the board refreshes every minute").toBe(60);
     expect(await page.locator(`${CARD} .vf-planted`).count(), "the page's own board carries no planted row").toBe(0);

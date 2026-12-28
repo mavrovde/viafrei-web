@@ -1,19 +1,17 @@
 /**
- * #1141: the user-agent class nginx gave the request (the edge configuration `$vf_ua_class`, sent as `X-VF-Agent-Class`
- * by the edge shell proxy rules). nginx's map is the ONE list of who is a crawler; this module keeps none and decides
- * nothing about a user agent. It passes on one of nginx's three non-empty values (`search`, `crawler`, `seo`) and
- * nothing else: an absent, empty or unknown value is a person's request.
+ * The class of the client a request comes from, decided once by the middleware (`overload/verified-class.ts`
+ * `requestAgentClass`): null is a person.
  *
- * The class rides an AsyncLocalStorage scope that the middleware opens around the whole request — the render, the
+ * It rides an AsyncLocalStorage scope that the middleware opens around the whole request — the render, the
  * body the middleware reads back for its nonce, and every read on the way — so no page or endpoint has to thread it
  * through its options; the request's budget reads it (`lib/page-budget.ts`).
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 
-/** The header nginx sets and this shell forwards (lower-case, as Node and fetch spell it). */
+/** The header nginx sets while it stands in front; nothing depends on it (`requestAgentClass`). */
 export const AGENT_CLASS_HEADER = "x-vf-agent-class";
 
-/** nginx's non-empty `$vf_ua_class` values. */
+/** The classes of a client that is no person; nginx names the same. */
 export const AGENT_CLASSES = ["search", "crawler", "seo"] as const;
 export type AgentClass = (typeof AGENT_CLASSES)[number];
 

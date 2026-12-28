@@ -23,9 +23,10 @@ export function api() {
     });
   return { calls, fetchImpl };
 }
-/** A limiter that lets every read start after `waits`, and names what each asked. */
+/** A limiter that lets every read start after `waits`, and names what each asked and whether the API answered it (`answers`). */
 export function open(waits = 0) {
   const asked: { lane: ApiLane; waitMs: number; permits: number | undefined }[] = [];
+  const answers: (boolean | undefined)[] = [];
   let held = 0;
   const limiter: ApiLimiter = {
     acquire: async (lane, waitMs, permits) => {
@@ -33,14 +34,15 @@ export function open(waits = 0) {
       if (waits > 0) await new Promise((r) => setTimeout(r, waits));
       held++;
       let done = false;
-      return () => {
+      return (answered) => {
+        if (!done) answers.push(answered);
         if (!done) held--;
         done = true;
       };
     },
     stats: () => ({ max: 4, inFlight: held, background: 0, queued: 0 }),
   };
-  return { limiter, asked, held: () => held };
+  return { limiter, asked, answers, held: () => held };
 }
 /** A read that tells its deadline; an answer whose data is "cut" lacks a part for it. */
 export const TELL: TellDeadline = { param: "time_budget_ms", minMs: 300, maxMs: 1500, returnMs: 100, cut: (e) => e.data === "cut" };

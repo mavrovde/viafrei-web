@@ -43,11 +43,14 @@ const under = (e: Ex | undefined, slug: string, page?: Record<string, unknown>) 
   return { status: 200, body: { ...e, data: { ...e.data, slug }, meta: { ...e.meta, ...(page === undefined ? {} : { page }) } } };
 };
 const recorded = (op: string) => snapshotOf<Ex>(op) ?? exampleOf<Ex>(op);
-/** SYNTHETIC: the recorded register of two roads, the A3 with two junctions and the A320, which has none; `exitsOf`: as an answer gone wrong gives them. */
-const register = (exitsOf = (own: unknown): unknown => own) => (url: URL): MockReply => {
+/**
+ * SYNTHETIC: the recorded register of three roads, the A3 with two junctions, the A320 and the A640, which have none: the
+ * API leaves an empty `exits` out of the row (`omitempty`). `exitsOf`: as an answer gone wrong gives them; `rows`: the rows left of a road's own answer.
+ */
+const register = (exitsOf = (own: unknown): unknown => own, rows = (road: string): boolean => road !== "") => (url: URL): MockReply => {
   const l = snapshotOf<{ data: Record<string, unknown>[] }>("listMotorways")!;
   const passau = [["115", "AS Passau-Nord", 48.6], ["116", "AS Passau-Mitte", 48.57]].map(([no, name, lat], order) => ({ id: `58:1:${String(no)}`, number: no, name, kind: "junction", state: "09", lat, lon: 13.4, km: order * 4, order }));
-  return { status: 200, body: { ...l, data: [["A3", passau], ["A320", []]].filter(([road]) => [null, road].includes(url.searchParams.get("road"))).map(([road, exits]) => ({ ...l.data[0], road, name: road, exits: exitsOf(exits) })) } };
+  return { status: 200, body: { ...l, data: ([["A3", passau], ["A320", undefined], ["A640", undefined]] as const).filter(([road]) => url.searchParams.get("road") === null || (url.searchParams.get("road") === road && rows(road))).map(([road, exits]) => ({ ...l.data[0], road, name: road, exits: exitsOf(exits) })) } };
 };
 /** The recorded reports of the A3; no other road has one. */
 const conditions = (url: URL): MockReply => {
@@ -55,7 +58,9 @@ const conditions = (url: URL): MockReply => {
   return { status: 200, body: url.pathname.includes("/A3/") ? c : { ...c, data: { ...c.data, situations: [] } } };
 };
 /** The API where every page of the table stands. */
-const GOOD: Respond = { getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: register(), getMotorwayConditions: conditions, listCatalogue: catalogueOf([["koeln", "Köln", "05315000"], ["frankfurt-am-main", "Frankfurt am Main", "06412000"], ["frankfurt-oder", "Frankfurt (Oder)", "12053000"]]) };
+/** How long the API says a read would wait there, ms: the site asks its first origin for the life of the process. */
+let apiWaitMs = 0;
+const GOOD: Respond = { getPressure: () => ({ status: 200, body: { ...recorded("getPressure"), data: { state: "ok", expectedWaitMs: apiWaitMs } } }), getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: register(), getMotorwayConditions: conditions, listCatalogue: catalogueOf([["koeln", "Köln", "05315000"], ["frankfurt-am-main", "Frankfurt am Main", "06412000"], ["frankfurt-oder", "Frankfurt (Oder)", "12053000"]]) };
 
 /**
  * One row per kind: its page's address; `op`, the read that decides it (absent: the road and Land numbers and names the
@@ -157,6 +162,8 @@ beforeAll(async () => {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("VITEST") && k !== "NODE_ENV"));
   await promisify(execFile)(process.execPath, [astro, "build", "--outDir", out], { cwd: ROOT, env: { ...env, ASTRO_TELEMETRY_DISABLED: "1" } });
   vi.stubEnv("ASTRO_NODE_AUTOSTART", "disabled");
+  // permits enough that no read queues behind those an API left without an answer: a queue is a busy server, asked last
+  vi.stubEnv("VIAFREI_API_MAX_IN_FLIGHT", "40");
   await api();
   const { handler } = (await import(/* @vite-ignore */ pathToFileURL(join(out, "server/entry.mjs")).href)) as { handler: RequestListener };
   const server = createServer(handler);
@@ -276,20 +283,34 @@ describe("every kind of object page, in every state", () => {
     expect(await near("/en/autobahn/a3/exit-999-nirgendwo")).toEqual(["This exit does not exist", [["/en/autobahn/a3", "A3"]]]);
   }, 120_000);
 
-  it("a motorway without a junction: its page stands, and an exit or a stretch of it is unknown while the register holds other roads' junctions, untold while it holds none", async () => {
-    const road = "/de/autobahn/a320";
-    const parts = [`${road}/exit-1-nirgendwo`, `${road}/eins-to-zwei`, `${road}/towards-zwei`];
-    await api();
-    expect(await ask(road, "person")).toEqual({ status: 200, degraded: false });
-    for (const part of parts) {
-      const r = await fetched(part, "person");
-      expect([r.status, all(r.html, ".notfound__choices a").map((a) => a.attrs["href"])], part).toEqual([404, [road]]);
+  it.each<[string, Respond]>([
+    ["its row without exits, as the API writes an empty list", {}],
+    ["its row with an empty list", { listMotorways: register((own) => own ?? []) }],
+    ["no row of its own", { listMotorways: register((own) => own, (road) => road === "A3") }],
+  ])("a motorway without a junction (%s): its page stands, an exit or a stretch of it is unknown, an old direction link or the form leads to its page", async (_, more) => {
+    await api(more);
+    for (const road of ["/de/autobahn/a320", "/de/autobahn/a640"]) {
+      expect(await ask(road, "person"), road).toEqual({ status: 200, degraded: false });
+      for (const part of [`${road}/exit-1-nirgendwo`, `${road}/eins-to-zwei`, `${road}/towards-zwei`]) {
+        const r = await fetched(part, "person");
+        expect([r.status, all(r.html, ".notfound__choices a").map((a) => a.attrs["href"])], part).toEqual([404, [road]]);
+      }
+      // a pre-#892 direction link has the road's page alone to lead to, under either word
+      for (const old of [`${road}?dir=pos`, `${road}?dir=neg`, `${road.replace("autobahn", "motorway")}?dir=pos`]) {
+        const r = await fetched(old, "person");
+        expect([r.status, r.headers.location], old).toEqual([301, road]);
+      }
+      const form = await fetched(`${road}?from=&to=&dir=pos`, "person");
+      expect([form.status, form.headers.location], road).toEqual([303, road]);
     }
-    // a pre-#892 direction link has the road's page alone to lead to
-    expect((await fetched("/de/motorway/a320?dir=pos", "person")).headers.location).toBe(road);
-    for (const wrong of [[], undefined]) {
-      await api({ listMotorways: register(() => wrong) });
-      for (const part of [...parts, EXIT, "/de/motorway/a320?dir=pos"]) expect((await fetched(part, "person")).status, part).toBe(503);
+  }, 60_000);
+
+  it("a motorway whose junctions nobody can tell: a register without one, or a read that failed, denies no part of it and leads nowhere", async () => {
+    const parts = ["/de/autobahn/a320/exit-1-nirgendwo", "/de/autobahn/a320/eins-to-zwei", EXIT, "/de/motorway/a320?dir=pos", "/de/autobahn/a640?dir=neg"];
+    const failed = (): MockReply => problem(503, "upstream-unavailable");
+    for (const listMotorways of [register(() => []), register(() => undefined), failed]) {
+      await api({ listMotorways });
+      for (const part of parts) expect((await fetched(part, "person")).status, part).toBe(503);
     }
   }, 60_000);
 
@@ -329,7 +350,7 @@ describe("every kind of object page, in every state", () => {
   });
 
   it("not reported for less than the wait: the page with the last facts, saying since when; nothing of it while its source lists it", async () => {
-    for (const [kind, { page, op }] of RENAMED.filter(([k]) => k !== "fuel")) {
+    for (const [kind, { page, op }] of RENAMED) {
       const slug = page.split("/")[3]!;
       const said = async (at: string | null): Promise<string | undefined> => {
         await api({ [op!]: under(recorded(op!), slug, { state: "current", slug, lastReportedAt: at }) });
@@ -343,6 +364,37 @@ describe("every kind of object page, in every state", () => {
       expect(await said(null), kind).toBeUndefined();
     }
   }, 120_000);
+
+  it("a fuel station not reported: its name, address and point under the notice, with no price, state, hours, graph or script, and the source's line and note on the page", async () => {
+    const { page } = KINDS.fuel;
+    const e = recorded("getFuelStation");
+    const note = "Hinweis zu den Kraftstoffpreisdaten (MTS-K)";
+    const read = async (at: string | null): Promise<string> => {
+      await api({ getFuelStation: under(e, SITE, { state: "current", slug: SITE, lastReportedAt: at }) });
+      const r = await fetched(page, "person");
+      expect(r.status).toBe(200);
+      return r.html;
+    };
+    // the recorded station is open around the clock and has prices: while it is reported, its page says so
+    const before = await read(null);
+    for (const held of ["energypage__prices", "GasStation", "Rund um die Uhr", "/fragment/fuel-station"]) expect(before, held).toContain(held);
+    const html = await read("2026-12-13T23:30:00Z");
+    expect(html).not.toMatch(/class="energypage__prices|GasStation|ld\+json|Rund um die Uhr|\/fragment\/fuel-station|1,71|data-station=/u);
+    expect(text(first(html, "h1")!)).toContain("Beispiel-Tankstelle 1");
+    expect(html.indexOf('id="last-reported"')).toBeGreaterThan(html.indexOf("<h1"));
+    expect(html.indexOf('id="last-reported"')).toBeLessThan(html.indexOf('id="page-first"'));
+    expect(text(first(html, ".energypage__facts")!)).toContain("Beispielweg 1, 50000 Beispielstadt");
+    expect(first(html, 'meta[name="description"]')?.attrs["content"]).toContain("Nicht mehr gemeldet seit dem 14. Dezember 2026.");
+    expect(first(html, 'meta[name="robots"]')?.attrs["content"]).toBe("noarchive");
+    const sources = text(first(html, ".energypage__sources")!);
+    expect(sources).toContain("MTS-K, CC BY 4.0");
+    expect(sources.split(note)).toHaveLength(2);
+    // the prices' fragment for a person: no price, and no wait for one
+    const asked = await fetch(`${origin}/fragment/fuel-station?station=${SITE}&lang=de`, { headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-dest": "empty", "sec-fetch-mode": "cors" } });
+    const block = await asked.text();
+    expect([asked.status, block.includes("kein aktueller Preis")]).toEqual([200, true]);
+    expect(block).not.toMatch(/\d,\d{2}|data-vf-refill/u);
+  }, 60_000);
 });
 
 describe("nobody can empty the held pages with a misspelt address", () => {
@@ -398,5 +450,42 @@ describe("a copy held for a verified crawler", () => {
     await down();
     const r = await fetched(KINDS.fuel.page);
     expect([r.status, r.headers["retry-after"], r.html]).toEqual([503, "60", ""]);
+  });
+});
+
+// the last of this file: a busy site stays so for its calm time
+describe("a busy server", () => {
+  it("starts no object page for anybody and says when to come back; a verified crawler gets its held copy, and lists are served", async () => {
+    await api();
+    const crawler = { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", [VERIFIED_BOT_HEADER]: "1" };
+    const get = async (path: string, headers: Record<string, string>) => {
+      const r = await fetch(`${origin}${path}`, { headers, redirect: "manual" });
+      return { status: r.status, retryAfter: r.headers.get("retry-after"), html: await r.text() };
+    };
+    const BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
+    expect((await get(STATION, crawler)).status).toBe(200);
+    apiWaitMs = 4000;
+    // the API's word is asked again after a second
+    await vi.waitFor(async () => expect((await get(PLACE, { "user-agent": "curl/8.0" })).status).toBe(503), { timeout: 5000, interval: 200 });
+    for (const { page } of Object.values(KINDS)) {
+      const person = await get(page, { "user-agent": BROWSER });
+      expect(person.status, page).toBe(503);
+      // 4 s of waiting and half a second of calm, and what this machine's event loop adds
+      expect(Number(person.retryAfter), page).toBeGreaterThanOrEqual(5);
+      expect(person.html, page).toContain(`http-equiv="refresh" content="${String(person.retryAfter)};`);
+    }
+    expect((await get(STATION, crawler)).status).toBe(200);
+    expect((await get(KINDS.fuel.page, crawler)).status, "fuel is held by nobody").toBe(503);
+    expect((await get("/de/autobahn", { "user-agent": "curl/8.0" })).status).toBe(200);
+    // a search would read the API: its page says so, for everybody; the box alone reads nothing
+    const written = vi.spyOn(process.stderr, "write");
+    const search = await get("/de/search?q=K%C3%B6ln", { "user-agent": BROWSER });
+    const said = written.mock.calls.map(([l]) => String(l)).filter((l) => l.includes('"/:lang/search"')).map((l) => (JSON.parse(l) as { kind: string }).kind);
+    written.mockRestore();
+    // it does not ask for itself again, and no line says that it does
+    expect(first(search.html, 'meta[http-equiv="refresh"]')).toBeNull();
+    expect(said).toEqual(["page_busy", "route_5xx"]);
+    expect([search.status, Number(search.retryAfter) >= 5, text(first(search.html, ".ss-none__say")!)]).toEqual([503, true, "Die Suche ist gerade nicht verfügbar. Bitte gleich noch einmal versuchen."]);
+    expect((await get("/de/search", { "user-agent": "Mozilla/5.0" })).status).toBe(200);
   });
 });

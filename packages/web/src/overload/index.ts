@@ -1,30 +1,20 @@
-/**
- * #1184 phase 2: the overload challenge's one set of process-wide parts — the pressure reading, the pass book (since
- * #1205 keyed by `WEB_PASS_KEY`, the same in every replica), the per-client trip (#1205) — made on the first request that
- * needs them.
- */
+/** What this process measures of how busy the server is, asked before a page that reads the database is started. */
+import { siteApiLimiter } from "../api/cache.js";
 import { readEnv } from "../lib/env.js";
-import { clientIp } from "../location/client-ip.js";
-import type { OverloadDeps } from "./challenge.js";
-import { createPassBook, passKeyFrom } from "./pass.js";
+import { type Busy, createBusy, createLoopDelay } from "./busy.js";
 import { createPressure } from "./pressure.js";
-import { createClientTrip } from "./trip.js";
-import { processEnv } from "../lib/process-env.js";
 
-let deps: OverloadDeps | undefined;
-
-/** viafrei-api's pressure word (`VIAFREI_API_URL`), the site's one source. */
-function pressureOf(env: { readonly apiUrl: string }) {
-  return createPressure({ baseUrl: env.apiUrl });
+function createWatch(): () => Promise<Busy | null> {
+  const judge = createBusy();
+  const loop = createLoopDelay();
+  const api = createPressure({ baseUrl: readEnv().apiUrl });
+  return async () => {
+    const apiMs = await api.waitMs();
+    const { waitMs: queueMs, readMs } = siteApiLimiter().load();
+    return judge({ loopMs: loop.delayMs(), queueMs, apiMs, readMs });
+  };
 }
 
-/** The pass book's key: the replicas' shared one when the host set it (#1205). */
-function passBookDeps(): { key?: Buffer } {
-  const key = passKeyFrom(processEnv());
-  return key === undefined ? {} : { key };
-}
-
-export function overloadDeps(): OverloadDeps {
-  deps ??= { pressure: pressureOf(readEnv()), passes: createPassBook(passBookDeps()), clientIp, trip: createClientTrip() };
-  return deps;
-}
+let watch: (() => Promise<Busy | null>) | undefined;
+/** Why no page can be started now, null while there is room: the same answer for everybody who asks at this moment. */
+export const busyNow = (): Promise<Busy | null> => (watch ??= createWatch())();

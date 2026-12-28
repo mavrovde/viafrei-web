@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createApiCache, createApiLimiter, ENTRY_OVERHEAD_BYTES, HEAP_FACTOR } from "../src/api/cache.js";
+import type { ApiLimiter } from "../src/api/cache/limiter.js";
 import type { ApiEnvelope, ApiFetch, ApiGetPath, ApiResponse } from "../src/api/client.js";
 
 const BASE = "http://api.test";
@@ -84,5 +85,30 @@ describe("a read's permit is released once its body's bytes are in", () => {
       expect((await ok.get("/v1/weather-risk", { at: "1,1" }, {})).state).toBe("fresh");
       expect(limiter.stats().inFlight).toBe(0);
     }
+  });
+});
+
+describe("a read's release says whether the API answered", () => {
+  /** What each release of one read's permit said, the first of them. */
+  const told = async (fetchImpl: ApiFetch, timeoutMs = 1000): Promise<boolean | undefined> => {
+    const limiter = createApiLimiter(1);
+    const said: (boolean | undefined)[] = [];
+    const listening: ApiLimiter = {
+      ...limiter,
+      acquire: async (...a) => {
+        const release = await limiter.acquire(...a);
+        return release === null ? null : (answered) => (said.push(answered ?? true), release(answered));
+      },
+    };
+    await createApiCache({ baseUrl: BASE, fetchImpl, env: {}, limiter: listening }).get("/v1/weather-risk", { at: "1,1" }, { timeoutMs });
+    expect(limiter.stats().inFlight).toBe(0);
+    return said[0];
+  };
+
+  it("an answer, a refusal of the API's too: yes; none before the deadline, or no connection: no", async () => {
+    expect(await told(() => Promise.resolve(answer()))).toBe(true);
+    expect(await told(() => Promise.resolve({ ...answer(), status: 503 }))).toBe(true);
+    expect(await told((_, init) => new Promise((_ok, no) => void init.signal!.addEventListener("abort", () => no(new Error("aborted")))), 300)).toBe(false);
+    expect(await told(() => Promise.reject(new Error("ECONNREFUSED")))).toBe(false);
   });
 });

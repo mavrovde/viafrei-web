@@ -47,7 +47,7 @@
  *
  * Two-second rule: pure header logic, no I/O on the request path.
  */
-import { CRAWLER } from "../location/server.js";
+import { CRAWLER } from "../site/crawlers.js";
 import { DEFAULT_LANG, LIVE_LANGS, pageAt, pageById, pathFor, type Lang } from "../site/pages.js";
 import { PLACE_SEGMENT, isPlaceSlug, placePath } from "../site/places.js";
 import { STATION_SEGMENT, isStationSlug, stationPath } from "../site/stations.js";

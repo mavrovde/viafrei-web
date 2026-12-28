@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { CachedAnswer } from "../src/api/cache.js";
 import { t } from "../src/i18n/index.js";
 import { DEGRADED_HEADER } from "../src/lib/degraded.js";
-import { codeOf, lastReportedOf, movedOf, OBJECT_KINDS, objectPage, toldBy, type ObjectKind, type PageAnswer } from "../src/lib/page-answer.js";
+import { answerWith, codeOf, lastReportedOf, movedOf, OBJECT_KINDS, objectPage, toldBy, type ObjectKind, type PageAnswer } from "../src/lib/page-answer.js";
 import { clearHeldPages, heldPages, keepRendered } from "../src/lib/page-held.js";
 
 const SRC = fileURLToPath(new URL("../src/", import.meta.url));
@@ -59,6 +59,11 @@ describe("the state and its code", () => {
     expect(codeOf({ state: "ended" })).toEqual({ status: 410, headers: { "cache-control": "no-store" } });
     expect(codeOf({ state: "unknown" })).toEqual({ status: 404, headers: { "cache-control": "no-store" } });
     expect(codeOf({ state: "untold" })).toEqual({ status: 503, headers: { "retry-after": "60", "cache-control": "no-store", [DEGRADED_HEADER]: "1" } });
+  });
+  it("a page rendered all the same carries the code and its headers, without the mark of the page that asks for itself again", () => {
+    const response = { status: 200, headers: new Headers({ "content-type": "text/html" }) };
+    answerWith(response, codeOf({ state: "untold", retryAfterS: 7 }));
+    expect([response.status, Object.fromEntries(response.headers)]).toEqual([503, { "content-type": "text/html", "retry-after": "7", "cache-control": "no-store" }]);
   });
   it("ended and unknown are the API's own word alone", () => {
     const of = (a: unknown) => toldBy(a as Parameters<typeof toldBy>[0]).state;

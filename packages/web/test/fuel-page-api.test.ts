@@ -4,11 +4,13 @@
  * page itself, the prices for a person's view only and only under the Tankerkönig ruling's line and note.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { first } from "@viafrei/design/testing";
 import { expectFrames } from "./object-cards-check.js";
 import { createApiCache } from "../src/api/cache.js";
 import type { ApiFetch, ApiResponse } from "../src/api/client.js";
 import { fuelStationApiRoute, resolveFuelPageFromApi } from "../src/blocks/fuel-page.js";
 import { MTSK_NOTE, TANKERKOENIG_CREDIT, TANKERKOENIG_URL } from "../src/blocks/place-fuel.js";
+import { setLogSink } from "../src/lib/log.js";
 import { API_BASE, createApiMock, exampleOf, problem, type ApiMock, type MockReply } from "./api-mock.js";
 
 let mocks: ApiMock[] = [];
@@ -20,7 +22,7 @@ const SLUG = "belnan-namueningen-beispielweg-2";
 const NOW = new Date("2026-03-30T01:00:00Z");
 type Ex = { data: Record<string, unknown>; meta: Record<string, unknown> };
 /** The released example as the API answers it once it takes the slug: the page's slug, a street, the ruling's line and note. */
-function station(o: { slug?: string; ruling?: boolean; point?: boolean } = {}): MockReply {
+function station(o: { slug?: string; ruling?: boolean; point?: boolean; last?: string } = {}): MockReply {
   const ex = exampleOf<Ex>("getFuelStation");
   ex.data["slug"] = o.slug ?? SLUG;
   if (o.point === false) ex.data["location"] = null;
@@ -29,6 +31,7 @@ function station(o: { slug?: string; ruling?: boolean; point?: boolean } = {}): 
   const line = (ex.meta["attribution"] as Record<string, unknown>[])[0]!;
   ex.meta["attribution"] = [{ ...line, family: "tankerkoenig", text: TANKERKOENIG_CREDIT, sourceUrl: TANKERKOENIG_URL, termsUrl: TANKERKOENIG_URL }];
   ex.meta["notes"] = { condition: [], purpose: o.ruling === false ? [] : [MTSK_NOTE] };
+  if (o.last !== undefined) ex.meta["page"] = { state: "current", slug: o.slug ?? SLUG, lastReportedAt: o.last };
   return { status: 200, body: ex };
 }
 const api = (respond: Record<string, (url: URL) => MockReply> = {}) => {
@@ -56,6 +59,10 @@ describe("the fuel station page from the API", () => {
     expect(a.head.title).toMatch(/^Belnan Namüningen/u);
     expect(a.head.html).toContain(`data-station="${SLUG}"`);
     expect(a.head.html).not.toMatch(/1[.,]799|undefined|\{[a-z]+\}/u);
+    // a reported station: the lead speaks of its prices, their note stands with them and not here
+    expect(a).not.toHaveProperty("lastReportedAt");
+    expect(first(a.head.html, "p.lead")).not.toBeNull();
+    expect(a.head.html).not.toContain(MTSK_NOTE);
   });
 
   // a crawler's page reads its cards in one bundle: the near list is the bundle's charging card
@@ -181,6 +188,56 @@ describe("the fuel station page from the API", () => {
     const none = api();
     expect(await resolveFuelPageFromApi("de", "Not A Slug", { cache: none.cache })).toEqual({ state: "unknown" });
     expect(none.m.calls).toEqual([]);
+  });
+});
+
+describe("a station its source reports no longer (data-steward ruling 2026-12-28)", () => {
+  const LAST = "2026-03-20T10:00:00Z";
+  const gone = (o: { point?: boolean; ruling?: boolean } = {}) => api({ getFuelStation: () => station({ ...o, last: LAST }) });
+
+  it.each([["with its point", true], ["without one", false]])("the page %s says since when, and holds the source's line and note itself", async (_, point) => {
+    const a = await resolveFuelPageFromApi("de", SLUG, { cache: gone({ point }).cache });
+    if (a.state !== "current") throw new Error(a.state);
+    expect(a.lastReportedAt).toBe(LAST);
+    expect(a.area.kind).toBe(point ? "ok" : "none");
+    expect([a.head.name, a.head.street, a.head.postcode]).toEqual(["Belnan Namüningen", "Beispielweg 2", "12345"]);
+    expect(a.head.description).toBe("Belnan Namüningen Tankstelle, Beispielweg 2, 12345 Namüningen: Nicht mehr gemeldet seit dem 20. März 2026. Gezeigt wird der letzte bekannte Stand.");
+    expect(a.head.html).not.toMatch(/energypage__prices|Rund um die Uhr/u);
+    expect(first(a.head.html, "p.lead")).toBeNull();
+    expect(a.head.html.split(MTSK_NOTE)).toHaveLength(2);
+    expect(a.head.html).toContain(TANKERKOENIG_CREDIT);
+  });
+
+  it.each<[string, boolean, boolean, string]>([
+    ["note", false, true, "lacks the MTS-K note"],
+    ["line", true, false, "lacks the Tankerkoenig line"],
+    ["line and note", false, false, "lacks the Tankerkoenig line and the MTS-K note"],
+  ])("is never shown without its %s, and one line says what is missing", async (_, note, line, words) => {
+    const lines: Record<string, unknown>[] = [];
+    const unsink = setLogSink((l) => void lines.push(JSON.parse(l) as Record<string, unknown>));
+    try {
+      const reply = station({ ruling: note, last: LAST });
+      if (!line) ((reply.body as Ex).meta["attribution"] as Record<string, unknown>[])[0]!["text"] = "Tankerkönig";
+      expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => reply }).cache })).toEqual({ state: "untold" });
+    } finally {
+      unsink();
+    }
+    const said = lines.filter((l) => l["kind"] === "fuel_ruling_missing");
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatchObject({ level: 50, key: "/:lang/fuel/:slug" });
+    expect(said[0]!["msg"]).toMatch(new RegExp(`${words}$`, "u"));
+  });
+
+  it("its fragment gives a person no price and asks no refresh, which a reported station's does", async () => {
+    let refreshes = 0;
+    const refreshFetch = () => ((refreshes += 1), Promise.reject(new Error("no refresh here")));
+    const ask = async (cache: ReturnType<typeof api>["cache"]): Promise<string> => (await fuelStationApiRoute(frag(`station=${SLUG}&lang=de`), { cache, timeoutMs: 2_000, now: () => NOW, refreshUrl: { url: "http://refresh.test/", key: "k" }, refreshFetch })).text();
+    const html = await ask(gone().cache);
+    expect(html).toContain("kein aktueller Preis");
+    expect(html).not.toMatch(/\d,\d{3}|data-vf-refill/u);
+    expect(refreshes).toBe(0);
+    expect(await ask(api().cache)).toContain("1,799");
+    expect(refreshes).toBe(1);
   });
 });
 

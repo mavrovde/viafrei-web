@@ -37,7 +37,9 @@ export type NoPage =
   | { readonly state: "moved"; readonly to: Path }
   | { readonly state: "ended" }
   | { readonly state: "unknown"; readonly near?: readonly NearLink[] }
-  | { readonly state: "untold" };
+  | Untold;
+/** `retryAfterS`: when to ask again, when it is known (a busy server's measured time). */
+type Untold = { readonly state: "untold"; readonly retryAfterS?: number | undefined };
 type PageState = { readonly state: "current" } | NoPage;
 /**
  * The page's one address, and since when its source no longer lists its object: for the time viafrei-api waits before it
@@ -62,8 +64,17 @@ export function codeOf(s: PageState | { readonly state: "chosen"; readonly to: P
     case "unknown":
       return { status: 404, headers: { "cache-control": "no-store" } };
     case "untold":
-      return { status: 503, headers: { "retry-after": String(SETTINGS.unavailableRetryAfterS), "cache-control": "no-store", [DEGRADED_HEADER]: "1" } };
+      return { status: 503, headers: { "retry-after": String(s.retryAfterS ?? SETTINGS.unavailableRetryAfterS), "cache-control": "no-store", [DEGRADED_HEADER]: "1" } };
   }
+}
+
+/**
+ * Puts a code on a page that is rendered all the same: the search's when nothing of it can be told now. Without the
+ * degraded mark, which is the mark of the page that asks for itself again.
+ */
+export function answerWith(response: { status?: number; readonly headers: Headers }, code: ReturnType<typeof codeOf>): void {
+  response.status = code.status;
+  for (const [k, v] of Object.entries(code.headers)) if (k !== DEGRADED_HEADER) response.headers.set(k, v);
 }
 
 /** What an answer without data says of the address. */
@@ -85,12 +96,13 @@ export function lastReportedOf(a: Told): Pick<Current, "lastReportedAt"> {
 
 /**
  * A state nobody can tell, as an answer (#1205): a person gets a small page in their language that asks for itself again,
- * everybody else the bare 503; both with `Retry-After`, never kept.
+ * everybody else the bare 503; both with `Retry-After`, never kept. `retryAfterS`: a time known to be needed (a busy
+ * server's), which the person's page waits too.
  */
-export function untoldAnswer(lang: Lang, request: Request): Response {
-  const { status, headers } = codeOf({ state: "untold" });
+export function untoldAnswer(lang: Lang, request: Request, retryAfterS?: number): Response {
+  const { status, headers } = codeOf({ state: "untold", retryAfterS });
   if (notAPerson(request.headers)) return new Response(null, { status, headers });
-  return new Response(degradedPage(lang, new URL(request.url)), { status, headers: { ...headers, "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" } });
+  return new Response(degradedPage(lang, new URL(request.url), retryAfterS), { status, headers: { ...headers, "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex" } });
 }
 
 type Params = Readonly<Record<string, string | undefined>>;

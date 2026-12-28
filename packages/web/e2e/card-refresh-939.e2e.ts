@@ -16,6 +16,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
+import { lateScriptsRan } from "./settle.js";
 
 const PORT = 8904;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
@@ -115,6 +116,7 @@ describe("#939: a card refreshed in place", () => {
     await page.clock.install();
     const seen = cardRequests(page);
     await page.goto(`${BASE}/de/place/koeln`);
+    await page.waitForFunction(lateScriptsRan);
     const id = await firstCard(page, true);
     const every = Number(await page.locator(`#${id}`).getAttribute("data-refresh"));
     expect(every).toBeGreaterThan(0);

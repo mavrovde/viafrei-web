@@ -5,7 +5,7 @@ import { escQuoted } from "../../shared/html.js";
 import { type Lang, pathFor } from "../../site/pages.js";
 import { searchPath } from "../../site/search.js";
 import { type Group, type Hit, type Nearest, ranked, type Results } from "./hit.js";
-import { isSearchedKind, type Kind, type SearchAsk } from "./kinds.js";
+import { isSearchedKind, type Kind, type missingIn, type SearchAsk } from "./kinds.js";
 import { RESULTS_PER_PAGE } from "./limits.js";
 
 /** A station's point, which the location island takes; it is the server's, so it carries the server's signature and the island asks it as it is (`lib/fragment-ask.ts`). */
@@ -60,9 +60,12 @@ export function renderResults(lang: Lang, q: string, r: Results, ask: SearchAsk)
   return `<div class="place-suggest site-results">${groups.join("")}${r.partial.length === 0 ? "" : partialHtml(lang)}${all}${r.credits}</div>`;
 }
 
-/** The empty state: said in words, with the nearest names (each a search for it), the motorway index and, when a kind did not answer, that some are missing. */
-export function renderNone(lang: Lang, q: string, nearest: Nearest | null, partial = false): string {
+/**
+ * The empty state: said in words, with the nearest names (each a search for it), the motorway index and, when a kind did
+ * not answer (`missing: "some"`), that some are missing. `"all"`: no kind answered, so nothing is claimed of the query.
+ */
+export function renderNone(lang: Lang, q: string, nearest: Nearest | null, missing: ReturnType<typeof missingIn> = "none"): string {
   const near = nearest === null ? "" : `<p>${escQuoted(t(lang, "search.nearest"))}</p>${listHtml(lang, nearest.names.map((name) => ({ kind: "exit", name, where: [], href: searchHref(lang, name), score: 0 })))}`;
   const index = `<p><a href="${escQuoted(pathFor("motorways", lang))}">${escQuoted(t(lang, "search.motorwayIndex"))}</a></p>`;
-  return `<div class="place-suggest site-results ss-none"><p class="ss-none__say">${escQuoted(t(lang, "search.none", { q: q.trim() }))}</p>${near}${index}${nearest?.credits ?? ""}${partial ? partialHtml(lang) : ""}</div>`;
+  return `<div class="place-suggest site-results ss-none"><p class="ss-none__say">${escQuoted(missing === "all" ? t(lang, "search.unavailable") : t(lang, "search.none", { q: q.trim() }))}</p>${near}${index}${nearest?.credits ?? ""}${missing === "some" ? partialHtml(lang) : ""}</div>`;
 }

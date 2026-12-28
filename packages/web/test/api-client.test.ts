@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { getOperations, render, type OpenApi } from "../scripts/api-contract.js";
 import { API_CONTRACT, API_GET_OPERATIONS, API_KEY_ENV, RELEASED_GET_OPERATIONS, API_MAX_TIMEOUT_MS, apiHeaders, apiUrlOf, createApiClient, type ApiFetch, type ApiGetPath } from "../src/api/client.js";
 import { readEnv } from "../src/lib/env.js";
-import { API_PRESSURE_PATH, apiPressureWord, createPressure } from "../src/overload/pressure.js";
+import { API_PRESSURE_PATH } from "../src/overload/pressure.js";
 
 const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const walk = (dir: string, out: string[] = []): string[] => {
@@ -116,19 +116,4 @@ describe("the contract generator (scripts/api-contract.ts)", () => {
     expect(out).toContain('"/v1/meta": { operationId: "getMeta", path: [], query: [] },');
     expect(out).toContain("export type ApiGetPath = keyof typeof API_GET_OPERATIONS;");
   });
-});
-
-describe("the pressure word from viafrei-api (the web→API switch)", () => {
-  it("asks /v1/pressure and is saturated only on data.state saturated", async () => {
-    const urls: string[] = [];
-    const answer = (body: string) => createPressure({ baseUrl: "http://api", fetchImpl: (url) => (urls.push(url), Promise.resolve({ status: 200, text: () => Promise.resolve(body) })) });
-    expect(await answer(JSON.stringify({ data: { state: "saturated" } })).saturated()).toBe(true);
-    expect(urls).toEqual([`http://api${API_PRESSURE_PATH}`]);
-    expect(await answer(JSON.stringify({ data: { state: "ok" } })).saturated()).toBe(false);
-    expect(await answer("saturated").saturated()).toBe(false);
-    expect(await answer("{").saturated()).toBe(false);
-    expect(apiPressureWord({ data: null })).toBe(false);
-    expect(apiPressureWord("saturated")).toBe(false);
-  });
-
 });

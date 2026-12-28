@@ -1,15 +1,11 @@
 /**
- * Security review of 0.12.15: `/_vf/pass` (and `/fragment/sid`) read the whole body with `req.text()` before the size
+ * Security review of 0.12.15: `/fragment/sid` read the whole body with `req.text()` before the size
  * check — an unauthenticated memory DoS. The body is now read to its cap and no further (`lib/capped-body.ts`): a
  * declared length past the cap is refused before any read, a streamed body (whatever its header claims, or with none)
  * is cancelled at the first byte past the cap, and only a body within it is parsed.
  */
 import { describe, expect, it } from "vitest";
 import { cappedBody } from "../src/lib/capped-body.js";
-import { CHALLENGE_MAX_BODY_BYTES, passRoute, type OverloadDeps } from "../src/overload/challenge.js";
-import { createPassBook } from "../src/overload/pass.js";
-import { createClientTrip } from "../src/overload/trip.js";
-import { clientIp } from "../src/location/client-ip.js";
 import { SID_ROUTE, sidRoute } from "../src/lib/sid.js";
 import { SETTINGS } from "../src/lib/settings.js";
 import { createApiCache } from "../src/api/cache.js";
@@ -70,38 +66,6 @@ describe("a body read to its cap and no further", () => {
   it("a stream that fails is failed, not over", async () => {
     const body = new ReadableStream<Uint8Array>({ pull: (c) => c.error(new Error("reset")) });
     expect(await cappedBody(req(body), 512)).toEqual({ kind: "failed" });
-  });
-});
-
-const deps = (): OverloadDeps => ({
-  pressure: { saturated: () => Promise.resolve(true) },
-  passes: createPassBook(),
-  clientIp,
-  trip: createClientTrip(),
-});
-
-describe("/_vf/pass reads its body to the cap", () => {
-  const pass = (body: BodyInit, headers: Record<string, string> = {}): Promise<Response> => passRoute(req(body, { "sec-fetch-site": "same-origin", ...headers }), deps());
-
-  it("413 for a declared length past the cap, before any read", async () => {
-    const s = streamed(100_000);
-    expect((await pass(s.body, { "content-length": String(CHALLENGE_MAX_BODY_BYTES + 1) })).status).toBe(413);
-    expect(s.pulled()).toBe(0);
-  });
-
-  it("413 for a stream past the cap with a lying or no length, the stream cancelled", async () => {
-    for (const h of [{ "content-length": "2" }, {}]) {
-      const s = streamed(1_000_000);
-      expect((await pass(s.body, h)).status, JSON.stringify(h)).toBe(413);
-      expect(s.cancelled(), JSON.stringify(h)).toBe(true);
-    }
-  });
-
-  it("a body exactly at the cap is parsed (a wrong answer: 400, not 413)", async () => {
-    const at = JSON.stringify({ c: "x", n: "y".repeat(CHALLENGE_MAX_BODY_BYTES - 16) });
-    expect(enc.encode(at).byteLength).toBe(CHALLENGE_MAX_BODY_BYTES);
-    expect((await pass(at)).status).toBe(400);
-    expect((await pass(`${at} `)).status).toBe(413);
   });
 });
 

@@ -19,7 +19,7 @@ const SRC = fileURLToPath(new URL("../src", import.meta.url));
 const TEXT_FILES: Readonly<Record<string, string>> = {
   "generated/": "written by a script",
   "components/Legal": "legal texts with their own review",
-  "overload/copy.ts": "the busy page, sent before anything else is loaded",
+
   "site/discovery.ts": "files for machines, English and German by design",
   "site/not-covered.ts": "a list for machines, English",
   "blocks/motorway-ends.ts": "names of towns and junctions",

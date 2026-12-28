@@ -1192,6 +1192,7 @@
     "pageOf": "Stranica {page} od {pages}",
     "pager": "Stranice rezultata",
     "none": "Za „{q}“ nismo ništa pronašli.",
+    "unavailable": "Pretraga trenutačno nije dostupna. Pokušajte ponovno za koji trenutak.",
     "nearest": "Slično napisano:",
     "motorwayIndex": "Sve autoceste",
     "kind": {

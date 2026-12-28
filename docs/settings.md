@@ -36,9 +36,7 @@ its range or the values do not fit together:
 
 
 Milliseconds, seconds and bytes are as each name says. Each range is a plausible one, about a tenth to ten times the
-default, narrower where a bound says so: the proof of work 10 to 20 bits, a pass at most a day and 6000 uses, a
-challenge at most an hour, the trip at most 100 in at most 10 minutes, the crawler verdicts at most 7 days (verified),
-a day (unverified) and an hour (unknown), the fuel card's read at most the 25 stations of the data ruling, the server's
+default, narrower where a bound says so: the fuel card's read at most the 25 stations of the data ruling, the server's
 timeouts below Node's 300 s request timeout. Where the API caps a read parameter, the setting's most is the API's
 most and, where today's value already is that most (`WEB_DEPARTURES_STEP_LIMIT`, `WEB_DEPARTURES_STEP_PER_STOP`,
 `WEB_SEARCH_DISTRICT_ASK_LIMIT`, `WEB_FUEL_STATIONS_READ`), the setting can only lower it. The table is `SETTING_SPECS`; `packages/web/test/settings.test.ts` keeps
@@ -47,7 +45,7 @@ it equal to this page.
 The browser's timers (`WEB_AUTO_RELOAD_*`, `WEB_SEARCH_DEBOUNCE_MS`, `WEB_SW_MAX_PAGES`, `WEB_STAR_MAX_PAGES`,
 `WEB_LIVE_MAP_REFRESH_MS`, `WEB_ISLAND_*`, `WEB_AROUND_DEFAULT_KM`, `WEB_AROUND_SLIDER_DEBOUNCE_MS`,
 the cards' `WEB_CARD_REFRESH_*` cadences (each card's `data-refresh`), backoff and event share, `WEB_PAGER_RELOAD_MS`,
-`WEB_AGES_REPAINT_MS`, `WEB_POW_BATCH` (the challenge's `data-batch`), and the fill's `WEB_FUEL_FILL_MIN_MS`, `_MAX_MS`,
+`WEB_AGES_REPAINT_MS`, and the fill's `WEB_FUEL_FILL_MIN_MS`, `_MAX_MS`,
 `_RETRY_MS`) are rendered by the server into the script or its configuration; the island keeps no default of its own.
 
 Not settings: the test scripts' gate thresholds (`packages/web/scripts/`: `budget.ts`, `latency.ts`,
@@ -174,20 +172,15 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_GEOIP_RECHECK_MS` | 3600000 | 360000–36000000 | location/geoip.ts `GEOIP_RECHECK_MS` | How often the shared reader looks whether the monthly refresh replaced the file (a rename keeps the old inode open). |
 | `WEB_TRY_IT_MAX_AGE_MS` | 86400000 | 8640000–864000000 | lib/try-it.ts `TRY_IT_MAX_AGE_MS` | The page's own ceiling (#992 "no example answer older than 24 h"); the MCP side's is far shorter. |
 | `WEB_TRY_IT_MAX_BYTES` | 64000 | 6400–640000 | lib/try-it.ts `TRY_IT_MAX_BYTES` | The largest result the page prints; a bigger one is not shown rather than cut (a cut JSON is not a response). |
-| `WEB_TRIP_WINDOW_MS` | 10000 | 1000–600000 | overload/trip.ts `TRIP_WINDOW_MS` | How long one client's count runs. |
-| `WEB_TRIP_LIMIT` | 4 | 1–100 | overload/trip.ts `TRIP_LIMIT` | Requests one client may make in a trip window under pressure. |
-| `WEB_TRIP_MAX_CLIENTS` | 20000 | 2000–200000 | overload/trip.ts `TRIP_MAX_CLIENTS` | The most clients counted at once; past it the oldest count is dropped. |
-| `WEB_TRIP_FLUSH_MS` | 3600000 | 360000–36000000 | overload/trip.ts `TRIP_FLUSH_MS` | How often the counts are written: hourly aggregates only (#1184 P9). |
 | `WEB_PRESSURE_MIN_INTERVAL_MS` | 1000 | 100–10000 | overload/pressure.ts `PRESSURE_MIN_INTERVAL_MS` | The pressure reading is taken at most this often. |
 | `WEB_PRESSURE_TIMEOUT_MS` | 250 | 25–2500 | overload/pressure.ts `PRESSURE_TIMEOUT_MS` | The pressure reading's deadline. |
-| `WEB_PASS_MAX_AGE_S` | 43200 | 4320–86400 | overload/pass.ts `PASS_MAX_AGE_S` | P3: the most a pass is accepted after its signed issue time — twelve hours. |
-| `WEB_PASS_MAX_USES` | 600 | 60–6000 | overload/pass.ts `PASS_MAX_USES` | P5: how many pages one pass may carry while the overload lasts; a person reads far fewer in twelve hours. |
-| `WEB_CHALLENGE_TTL_S` | 600 | 60–3600 | overload/pass.ts `CHALLENGE_TTL_S` | How long a challenge may be solved after it was issued. |
-| `WEB_POW_BITS` | 12 | 10–20 | overload/pass.ts `POW_BITS` | The challenge's proof-of-work difficulty, bits. |
-| `WEB_PASS_MEMORY_MAX` | 50000 | 5000–500000 | overload/pass.ts `PASS_MEMORY_MAX` | Bounds of the two in-memory maps (P5, P9's bound). |
-| `WEB_CHALLENGE_RETRY_AFTER_S` | 60 | 6–600 | overload/challenge.ts `RETRY_AFTER_S` | The Retry-After of the overload gate's 503: a refusal without a client address (one share for every such request). |
-| `WEB_OVER_SHARE_RETRY_AFTER_S` | 10 | 1–600 | overload/challenge.ts `OVER_SHARE_RETRY_AFTER_S` | The Retry-After, seconds, of the 429 a client past its share is answered under pressure (owner 2026-12-17): its share comes back when its count's window ends, so it must be at least WEB_TRIP_WINDOW_MS in seconds (WEB_TRIP_WINDOW_MS / 1000, refused at start otherwise). A refusal without a client address keeps its 503 and WEB_CHALLENGE_RETRY_AFTER_S. |
-| `WEB_CHALLENGE_GUARD_S` | 30 | 3–300 | overload/challenge.ts `GUARD_S` | How long after the challenge's server second its reload guard still stops the page (#1205): the reload right after the answer, never a later visit. Handed to the script as `data-guard`. |
+| `WEB_BUSY_READS_IN_TURN` | 2 | 1–20 | overload/busy.ts `createBusy` | How many of a page's reads wait one after the other (an object, where it lies, its cards): a page waits this many times what one read waits, and is started only while that fits WEB_PAGE_BUDGET_MS. Some pages have three such steps, but at 3 a site with room refuses too many: with one slow read among many up to 5.6 % of the pages at 70 % load, at 2 3.0 %; and of 38,847 pages measured on production (2026-12-28) 0.64 % waited more than 330 ms for a permit, over the 0.5 % set as the limit for 3. |
+| `WEB_BUSY_CALM_MS` | 500 | 50–5000 | overload/busy.ts `createBusy` | How long a page's wait has to stay under half of WEB_PAGE_BUDGET_MS before pages are started again after the server was busy. Longer, and the API permits stand idle under a lasting overload (`test/busy-throughput.test.ts`). |
+| `WEB_BUSY_RETRY_AFTER_MIN_S` | 5 | 1–50 | overload/busy.ts `createBusy` | The least a busy server's 503 says in Retry-After; the time said is the measured one between this and WEB_BUSY_RETRY_AFTER_MAX_S. |
+| `WEB_BUSY_RETRY_AFTER_MAX_S` | 60 | 6–600 | overload/busy.ts `createBusy` | The most a busy server's 503 says in Retry-After. |
+| `WEB_LOOP_SAMPLE_MS` | 100 | 10–1000 | overload/busy.ts `createLoopDelay` | How often the process looks how late its event loop runs. |
+| `WEB_LOOP_SAMPLES` | 10 | 1–100 | overload/busy.ts `createLoopDelay` | The event loop's delay is the mean of this many last samples: one long render is no busy server. |
+| `WEB_LIMITER_READ_WINDOW_MS` | 10000 | 1000–100000 | api/cache/limiter.ts `createApiLimiter` | The page reads that ended in this time tell how long a read takes, and so how long the reads queued for an API permit wait. |
 | `WEB_API_BODIES_OPEN_MAX` | 22 | 2–220 | api/cache/create.ts `createApiCache` (read per cache), api/cache/call.ts `bodiesOpen` | A read's permit goes back the moment the API's answer has its head, before the body is read. This is the most answers of the process whose bodies are read so; one more keeps its permit until its body is read, so the bodies open at once are never more than the permits plus this. The default is the production permits (22): the largest answer measured, a card bundle of 548 kB (59 kB compressed), is at most 1.7 MB while it is read (59 kB compressed + 548 kB of bytes + a string of at most two bytes a character, 1,096 kB), so 22 of them at once are 37 MB, 16 % of the 238 MiB a 512 MiB old space leaves beside its stores (WEB_HEAP_HEADROOM_FRACTION 0.465) and under the 57.6 MiB a 96 MiB old space leaves; at the median body (81 kB, 0.25 MB read) 22 are 5.5 MB. |
 | `VIAFREI_API_MAX_IN_FLIGHT` | 4 | 1–40 | api/cache/limiter.ts `API_MAX_IN_FLIGHT` (default), `maxInFlightOf` | API permits in flight across the site's caches (a bundled card read holds WEB_PLACE_CARDS_BUNDLE_PERMITS, any other read 1): the site key's share of the API's admission. |
 | `WEB_PLACE_CARDS_BUNDLE_PERMITS` | 4 | 1–40 | features/place/reads.ts `PLACE_CARDS_BUNDLE_PERMITS` | The API permits one bundled card read (`listPlaceCards`) holds of the site key's VIAFREI_API_MAX_IN_FLIGHT; it must equal the API's effective `admission.cards_inflight` (when that is 0, half the key's per-key in-flight cap). The default 4 mirrors prod's per-key cap 8 with cards_inflight 0 (half of 8); the API's own default per-key cap, 4, would give 2. The API takes the permits one by one up to that number, so the site's count is a safe upper bound. At most VIAFREI_API_MAX_IN_FLIGHT; equal to it is valid but slow, so keep VIAFREI_API_MAX_IN_FLIGHT at least twice it. |
@@ -312,8 +305,6 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_AROUND_SLIDER_DEBOUNCE_MS` | 250 | 25–2500 | components/MotorwayPlace.astro `AROUND_SLIDER_MS` (its script's vars) | How long the radius control rests (a drag, a run of zoom steps) before the surroundings are asked once. |
 | `WEB_STATION_NEAR_M` | 25000 | 2500–50000 | features/station/rules.ts `STATION_NEAR_M` | The radius a station's neighbouring stations are read within (/v1/stations radius_m, the API's most 50 km), m; the page names it in km. |
 | `WEB_STATION_NEIGHBOURS` | 8 | 1–20 | features/station/rules.ts `STATION_NEIGHBOURS` | The most neighbouring stations a station page links, nearest first (GSC 2026-12-21: station pages were reached from the sitemap alone); the nearby read asks one more, the near fragment three times as many (the API's most 60). |
-| `WEB_POW_BATCH` | 128 | 16–1024 | overload/challenge.ts `POW_BATCH` (its script's argument) | Hashes the challenge page's proof of work computes per batch in the browser (the browser's own pace, not the difficulty). |
-| `WEB_CHALLENGE_MAX_BODY_BYTES` | 512 | 64–4096 | overload/challenge.ts `CHALLENGE_MAX_BODY_BYTES` | The largest body /_vf/pass reads (a solved challenge); a longer one is a 413. |
 | `WEB_AGES_REPAINT_MS` | 30000 | 3000–300000 | lib/motorway-filter.ts `AGES_REPAINT_MS` (its scripts' config) | How often a page repaints its freshness signs' relative ages ("vor 3 Min.") in the browser. |
 | `WEB_PAGER_RELOAD_MS` | 1200 | 120–12000 | lib/card-more.ts `PAGER_RELOAD_MS` (its script's config) | How long a fold whose card changed under it (a 409) says so before the page reloads. |
 

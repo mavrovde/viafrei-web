@@ -129,7 +129,7 @@ function maskQuotes(s: string): string {
 }
 
 /** T3 steps 0–8, in order, with no truncation. */
-export function maskLogText(input: string): string {
+function maskLogText(input: string): string {
   let s = shortenPaths(input);
   // 1. addresses — IPv6 first, so an IPv4-mapped one goes whole.
   s = s.replace(IPV6_CANDIDATE, (m) => (m.includes("::") || (m.match(/:/g)?.length ?? 0) >= 7 ? "<ip>" : m));

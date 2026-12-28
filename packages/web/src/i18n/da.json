@@ -1192,6 +1192,7 @@
     "pageOf": "Side {page} af {pages}",
     "pager": "Resultatsider",
     "none": "Vi fandt intet for „{q}“.",
+    "unavailable": "Søgningen er ikke tilgængelig lige nu. Prøv igen om lidt.",
     "nearest": "Stavet lignende:",
     "motorwayIndex": "Alle motorveje",
     "kind": {

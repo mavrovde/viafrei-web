@@ -1192,6 +1192,7 @@
     "pageOf": "Puslapis {page} iš {pages}",
     "pager": "Rezultatų puslapiai",
     "none": "Pagal „{q}“ nieko neradome.",
+    "unavailable": "Paieška šiuo metu neprieinama. Pabandykite dar kartą po akimirkos.",
     "nearest": "Panaši rašyba:",
     "motorwayIndex": "Visi greitkeliai",
     "kind": {

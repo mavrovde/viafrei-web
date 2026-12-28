@@ -1192,6 +1192,7 @@
     "pageOf": "Lapa {page} no {pages}",
     "pager": "Rezultātu lapas",
     "none": "Par „{q}“ neko neatradām.",
+    "unavailable": "Meklēšana pašlaik nav pieejama. Pēc brīža mēģiniet vēlreiz.",
     "nearest": "Līdzīga rakstība:",
     "motorwayIndex": "Visas automaģistrāles",
     "kind": {

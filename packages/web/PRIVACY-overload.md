@@ -1,86 +1,48 @@
-# The overload check: interest balancing
+# A busy server: what is processed
 
-Record under Art. 5(2) GDPR for the overload check of viafrei.de (phase 2
-of the overload work). Source: the data-steward ruling of 2026-11-04,
-"APPROVED WITH CONDITIONS P1–P12", and its amendment of 2026-11-13 for the
-per-client trip (conditions T1–T8). The ruling is a
-privacy and compliance assessment, not legal advice. The owner's
-Verzeichnis von Verarbeitungstätigkeiten (Art. 30) gains one entry,
-"Überlastschutz", that cites this file (P11).
+Record under Art. 5(2) GDPR for how viafrei.de answers while its servers
+are busy. It is a privacy and compliance assessment, not legal advice.
+
+Until 2026-12-28 this file recorded a check that counted database pages per
+client under overload and asked a client past its share for a proof of work
+(the data-steward ruling of 2026-11-04, conditions P1-P12, and its amendment
+of 2026-11-13, T1-T8). That check is gone, with its count, its cookie, its
+key and its interim page. The owner decided: "if the server is busy, it is
+busy". The history of this file holds the earlier record.
 
 ## What is processed
 
-Only while viafrei-api reports the site's source saturated
-(`GET /v1/pressure` answers `saturated`; until 2026-12 the retired digest
-service's person pool gave that signal), a request for a page that reads the database
-(`DB_PAGE` in `src/overload/challenge.ts`) is served:
-
-- to a verified search engine or AI assistant (class `search`,
-  `src/overload/verified-class.ts`), which is never counted;
-- to a browser holding a valid pass, which is not counted either;
-- to every other client within its share (`src/overload/trip.ts`):
-  at most 4 database pages per client in a window of 10 seconds.
-
-Only a client past its share gets the interim page. With N web replicas a
-client may be served about N times the share, because each process counts
-alone.
-
-- **The per-client count** runs only while the pool is saturated
-  (P2). The client is its address as the edge hands it on, an IPv6 address
-  by its /64. The address is reduced at once to an HMAC-SHA-256 under a
-  32-byte key the process draws at start. The key is never configured,
-  written or logged, so a hash links to nothing after a restart and across
-  replicas. The address itself is not kept. Each entry is the hash, the
-  window's start and a count. The count starts again with every window, so
-  no refusal outlives its 10 seconds (P10).
-
-- **The interim page** is a 429 Too Many Requests with `Retry-After`,
-  `no-store` and `X-Robots-Tag: noindex` (owner 2026-12-17; a 503 before):
-  the client is past its own share, and a 429 is no page view either. A
-  request with no client address has no share of its own and keeps the 503.
-  It is in the page's language, carries the Impressum and Datenschutz links,
-  and has no analytics and no consent bar (P6). Its script solves a
-  proof-of-work over a server-signed challenge, using `crypto.subtle` only.
-  It reads no device property and writes no storage (P4).
-- **The pass** is the cookie `__Host-vf_pass`, set as
-  `Secure; HttpOnly; SameSite=Lax; Path=/`. It is a browser-session cookie
-  with no Domain, Expires or Max-Age. Its value is a version, the issue
-  minute, a 128-bit random nonce and an HMAC-SHA-256 (P3), and nothing that
-  names a person. It is refused after 12 h. It is set only while the pool is
-  saturated (P2). Nothing but the check reads it: not the visitor count, GA,
-  Clarity, the MCP ledger or `error_events` (P1).
-- **What is held in memory** is the following, bounded, never persisted and
-  never logged (P5, P9):
-  - spent challenges, until they expire;
-  - a per-nonce page count, at most 600 pages per pass;
-  - the per-client counts, keyed by the hash only: at most 20 000 clients,
-    the oldest window first out, all of them forgotten by the first
-    request after the overload.
-- **The hourly sums** (P9): once an hour, one level-30 line
-  `overload_trip` per outcome (`served`, `exempt_verified`, `pass`,
-  `tripped`, `refused:<class[:family]>`) with a count. The class is
-  `person`, `crawler` or `seo`; the family comes only from our closed
-  crawler lists. No address, hash or User-Agent is in it. The lines reach
-  the web container's stderr. The collector keeps level 40 and up only, so
-  they never reach `error_events`.
-- **One line per refusal** (owner 2026-12-17, viafrei-web#224; it narrows
-  P5 to the requests that are served): each interim page the check answers
-  writes one level-40 line `overload_refused` with the route template (never
-  the slug), `status` 429 (`over_share`) or 503 (`over_share_no_address`), a `reason` and the class label as above. The reason set
-  is closed — exactly `over_share` and `over_share_no_address`; the logger
-  writes no other value — so it cannot carry data about a request. No address, hash
-  or User-Agent is in it. Being level 40, it can reach `error_events`.
-  A served or exempt request writes nothing. The access log shows an
-  interim page only by its status code, as before.
-- **Crawlers** are recognised by address, never by User-Agent alone (P7),
-  and since viafrei-web#55 only before the web application:
-  - Cloudflare marks a request from a crawler it lists as verified
-    (`x-vf-verified-bot: 1`, set by the edge, a client's copy removed);
-  - the edge's nginx checks a Google or Bing claim against those operators'
-    published ranges and sends the class;
-  - the web application reads that result from the request only. It makes
-    no DNS query, fetches no range file and holds no verdict (P8 holds
-    trivially: it has no resolver).
+- **Nothing about the client decides.** Whether a page that reads the
+  database is started depends on three measured waits (`src/overload/busy.ts`):
+  the delay of the process's event loop, its queue for viafrei-api, and the
+  wait viafrei-api states itself (`GET /v1/pressure`). They hold no address,
+  no User-Agent and no identifier. The answer is the same for everybody who
+  asks at that moment: a 503 with the measured `Retry-After`; a person's is
+  a small page that asks for itself again. The search page is the exception:
+  everybody gets it whole, with the message that its results are not
+  available, and it does not reload.
+- **No cookie, no storage, no count.** Nothing is set or read on the device,
+  no request is counted per client, and there is no block list and no
+  profile.
+- **Two lines per page not started:** `page_busy`, level 40, with the route
+  template (never the slug), the expected wait and the `Retry-After`; and the
+  request's own line (`page_loading`, `route_5xx` or `page_degraded`) with the
+  status code, the processing time and whether the short notice was shown. No
+  address and no User-Agent is in either. A line of level 40 or above can
+  reach `error_events`, which are deleted after 30 days.
+- **Who asks** (`src/overload/verified-class.ts`) is read from the
+  User-Agent and the edge's proof of the address (`x-vf-verified-bot: 1`,
+  set by Cloudflare, a client's copy removed) for the length of the request:
+  a verified search engine or AI assistant gets the copy held for it instead
+  of the 503, and a client that is no person gets no fuel price. The result
+  is not stored. Some operational lines (`verified_refused`,
+  `crawler_read_again`) show that a verified crawler was involved, not which
+  one, and hold no address and no User-Agent. The web application makes no DNS query and
+  fetches no range file.
+- **The flood limit at the edge** is processing of its own, apart from the
+  busy answer: Cloudflare and the web server briefly count the requests per IP
+  address and refuse what goes beyond their limit, as protection against mass
+  requests. The website application takes no part in it and learns no count.
 - **The access log's derived fields** (data-steward ruling of 2026-12-17,
   for the edge's crawler verification in the edge configuration (ops)): each
   access-log line of the website also carries what the server derived about
@@ -91,66 +53,15 @@ alone.
   days old. They add no purpose and no source: purpose, legal basis and the
   seven-day retention are the access log's (Datenschutzerklärung, section 3,
   "Website viafrei.de").
-- **No block list and no profile** are kept (P10).
 
-## Interest balancing (Art. 6 Abs. 1 lit. f)
+## Legal basis
 
-The ruling names the points of this balancing (P11). The owner's Art. 30
-entry restates them.
-
-1. *Legitimate interest:* the service's availability to the people who use
-   it.
-2. *Necessity:* the measured 503s. A distributed scraper's cold reads held
-   the person pool, and real visitors' cards missed the 2 s deadline.
-   Phase 1 bounds the cold reads. A client that will not run the page's
-   script, or will not spend the work per pass, is what still fills the pool.
-3. *Balancing:*
-   - The check is invisible and needs no interaction.
-   - It runs only under overload.
-   - Under overload only the client past its own share sees the interim
-     page; everyone else is served as always. Before the per-client count,
-     four parallel reads of one client put the page in front of every visitor.
-   - The count holds a keyed hash under a key that dies with the process,
-     for 10 seconds per window, in memory only.
-   - No third party is involved: the check is self-hosted and uses the
-     host's resolver.
-   - The pass lasts 12 h at most.
-   - There is no profile and no block list.
-   - Nothing is persisted or logged.
+Art. 6(1)(f) GDPR: the service's availability to the people who use it. The
+measure needs no personal data beyond what every request carries, so the
+visitor's interests do not outweigh it.
 
 ## Datenschutzerklärung
 
-Section 3, "Schutz vor Überlastung" (`#ueberlastschutz`), comes after
-`#speicherdauer-website`. Section 5 now names the two cookies. Both ship in
-the same change as the mechanism (P12), and both are pinned by
-`test/overload.test.ts`.
-
-The per-client count is described in the paragraph's first part and in
-the paragraph on the hourly sums (2026-11-13). Its figures are
-pinned to `TRIP_WINDOW_MS`, `TRIP_LIMIT` and `TRIP_MAX_CLIENTS` by the
-same test.
-
-### English rendering of the per-client sentences (the German text is binding)
-
-> Only during that time do we count how many such pages one connection
-> requests in a window of 10 seconds. To do so, our server derives a check
-> value (HMAC-SHA-256) from the request's IP address (for IPv6, its first
-> 64 bits) with a secret key. It draws the key anew at every start and
-> stores it nowhere. It does not keep the address itself for this. The
-> check value and the count are held in memory only, for at most 20 000
-> connections at a time. They are not stored or logged and are discarded
-> with the first request after the overload ends. A connection that
-> requests no more than 4 such pages in 10 seconds gets them as always. A
-> connection that requests more may first receive a short interim page.
-> With a valid cookie you get the pages without the interim page, and
-> your requests are not counted. Verified search engines and AI
-> assistants are not counted and never get the interim page.
->
-> For operations, the web application writes only totals to its container
-> log once an hour: how many of these pages were served and how many
-> interim pages were shown, split only by the kind of request (visitor,
-> crawler, SEO tool) and, where applicable, the crawler's name. These
-> totals contain no IP address, no check value and no browser identifier,
-> and they do not enter the error table. Beyond that the check logs no
-> single request; the website's access log shows an interim page, like
-> every answer, only by its status code.
+Section 3, "Schutz vor Überlastung" (`#ueberlastschutz`), says the same and
+ships in the same change; section 5 names the one cookie that is left (the
+language). Both are pinned by `test/busy-notice.test.ts`.

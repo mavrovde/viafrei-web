@@ -1192,6 +1192,7 @@
     "pageOf": "Pagina {page} din {pages}",
     "pager": "Paginile rezultatelor",
     "none": "Nu am găsit nimic pentru „{q}”.",
+    "unavailable": "Căutarea nu este disponibilă acum. Încercați din nou peste câteva momente.",
     "nearest": "Scris asemănător:",
     "motorwayIndex": "Toate autostrăzile",
     "kind": {

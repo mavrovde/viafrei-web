@@ -54,12 +54,9 @@
  * about the person, ever (data-steward ruling 2026-10-12, Datenschutz
  * `#ort-tanken`).
  */
-import { CRAWLER } from "../location/server.js";
-import { isAutomationAgent } from "../site/crawlers.js";
-import { claimsPriority } from "../overload/verified-class.js";
+import { claimsPriority, requestAgentClass } from "../overload/verified-class.js";
 import { logLine } from "./log.js";
 import { SETTINGS } from "./settings.js";
-import { AGENT_CLASS_HEADER } from "./agent-class.js";
 
 /**
  * How the island says it got the place (`how` in the POST body); `fill` is the
@@ -172,13 +169,12 @@ const isScriptFetch = (h: { get(n: string): string | null }): boolean =>
 export type AskingRequest = { readonly method: string; readonly headers: { get(n: string): string | null }; readonly url?: string };
 
 /**
- * A GET or a POST from a browser's agent: no crawler, no client that declares automation (#1221: Lightpanda,
- * HeadlessChrome, … never start a provider request) and no prefetch.
+ * A GET or a POST from a browser's agent: a client of no class (`requestAgentClass`: no crawler, no SEO tool, none that
+ * declares automation (#1221), none the edge marked as a bot) and no prefetch.
  */
 function browserAsks(req: AskingRequest): boolean {
   if (req.method !== "GET" && req.method !== "POST") return false;
-  const ua = req.headers.get("user-agent") ?? "";
-  return ua.trim() !== "" && !CRAWLER.test(ua) && !isAutomationAgent(ua) && !isPrefetch(req.headers);
+  return (req.headers.get("user-agent") ?? "").trim() !== "" && requestAgentClass(req.headers) === null && !isPrefetch(req.headers);
 }
 
 /**
@@ -199,9 +195,8 @@ export function personAsks(req: AskingRequest, kind: "document" | "fragment"): b
   return !isAutoReload(req.url);
 }
 
-/** A person's script asks for this fragment: `personAsks`, and nginx put the request in no agent class (#1141). */
-export const personsFragment = (req: Request): boolean =>
-  (req.headers.get(AGENT_CLASS_HEADER) ?? "").trim() === "" && personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment");
+/** A person's script asks for this fragment. */
+export const personsFragment = (req: Request): boolean => personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment");
 
 /** The fetch metadata headers a browser that knows them sends with every request. */
 const FETCH_METADATA = ["sec-fetch-site", "sec-fetch-mode", "sec-fetch-dest", "sec-fetch-user"] as const;

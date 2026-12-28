@@ -1192,6 +1192,7 @@
     "pageOf": "Pagina {page} di {pages}",
     "pager": "Pagine dei risultati",
     "none": "Non abbiamo trovato nulla per «{q}».",
+    "unavailable": "La ricerca non è disponibile in questo momento. Riprovi tra poco.",
     "nearest": "Scritto in modo simile:",
     "motorwayIndex": "Tutte le autostrade",
     "kind": {

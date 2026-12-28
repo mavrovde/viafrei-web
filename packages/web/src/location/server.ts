@@ -11,32 +11,13 @@
  * Germany-wide for it, and the place pages are what it indexes (§ 5).
  */
 import type { Lang } from "../site/pages.js";
-import { ROBOTS_CRAWLERS } from "../site/crawlers.js";
+import { CRAWLER } from "../site/crawlers.js";
 import type { PlaceFragment } from "../lib/place.js";
 import { placeFirstRender, type FirstRenderOptions } from "../lib/place-first.js";
 import { clientIp } from "./client-ip.js";
 import { sharedGeoIp, type GeoIp } from "./geoip.js";
 import { serverRung } from "./ladder.js";
 import { placeScopeOf } from "../lib/place-scope.js";
-
-/** The generic words a robot's user agent carries. */
-export const CRAWLER_WORDS = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|lighthouse|headless/i;
-
-/** The pattern for a token list: the generic words OR any token, escaped, case-insensitive (exported for the test's mutant). */
-export function crawlerPattern(tokens: readonly string[]): RegExp {
-  return new RegExp([CRAWLER_WORDS.source, ...tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))].join("|"), "i");
-}
-
-/**
- * A user agent that announces itself as a robot: the generic words, and every
- * token robots.txt names a group for (`ROBOTS_CRAWLERS`: the AI agents, the SEO tools, the paced crawlers) — read
- * from that one list, never typed again (#1065 steward C1 / PF3: the words
- * alone missed `meta-externalagent`, `omgili`, `GoogleOther` and
- * `Webzio-Extended`). Case-insensitive, matched anywhere in the string. Not a
- * security boundary — a courtesy to the index, and the person gate's first
- * question (`lib/fuel-refresh.ts` `personAsks`).
- */
-export const CRAWLER = crawlerPattern(ROBOTS_CRAWLERS);
 
 type HomePlace = {
   /** #1088: `chosen` — the address named a Gemeinde, a district or a postcode (`?at=`); `germany` — `?scope=de`. */

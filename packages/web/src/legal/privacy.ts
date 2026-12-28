@@ -27,9 +27,11 @@
  *   certificate from our own CA, mail stays DNS-only, so no name bypasses Cloudflare and the objection paragraph offers
  *   no bypass. "nicht zwischengespeichert" for mcp is true only while the zone's cache-bypass rule for that host holds.
  * - `website-logs`: the GPC/DNT fields, the purpose and the seven-day retention are the text of 2026-10-11 (#535).
- * - `overload` ("Schutz vor Überlastung"): the sentence on the per-refusal line is the owner-approved amendment of
- *   2026-12-17 (one line per interim page: the address template, a closed reason, the class; no address, hash or
- *   User-Agent), covered by the ruling of that day with the 30-day deletion of the error table it can reach.
+ * - `overload` ("Schutz vor Überlastung"): what the site does since the owner's decision of 2026-12-28 ("if the server is
+ *   busy, it is busy"): the measured state decides for everybody, nobody is counted for it, no cookie. The lines of a page that
+ *   was not started hold no address and no User-Agent; the 30-day deletion is the error table's they can reach. Wording of
+ *   the data-steward ruling 2026-12-28 (N1 to N5). WHEN THE WEB SERVER GOES: "und unser Webserver" goes, and in the same
+ *   change the sentences on its address ranges and its access log.
  * - `mcp-logs`: "Nutzungsstatistik" (#532, the MCP usage ledger) was signed on 2026-10-08; its recipient sentence for a
  *   render WITH a tag (the daily totals to GA4, #536) is the text of 2026-10-11. Without a tag the export is off
  *   (`offReason` in packages/ingest/src/cli/usage-analytics.ts needs GOOGLE_TAG), so "an niemanden weitergegeben" is true.

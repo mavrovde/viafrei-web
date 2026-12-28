@@ -1192,6 +1192,7 @@
     "pageOf": "Sayfa {page} / {pages}",
     "pager": "Sonuç sayfaları",
     "none": "“{q}” için bir şey bulamadık.",
+    "unavailable": "Arama şu anda kullanılamıyor. Lütfen birazdan yeniden deneyin.",
     "nearest": "Benzer yazılış:",
     "motorwayIndex": "Tüm otoyollar",
     "kind": {

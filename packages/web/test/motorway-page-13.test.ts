@@ -634,6 +634,9 @@ describe("the exit page from the API", () => {
   it("is not found for an exit the junctions do not hold, and untold when they cannot be read", async () => {
     expect((await page("de", {}, "exit-999-nowhere")).r).toEqual({ kind: "not-found", part: true });
     expect((await page("de", { respond: { listMotorways: () => problem(500, "internal") } }, "exit-115-passau-nord")).r).toEqual({ kind: "unavailable" });
+    // a choice of a road whose junctions were not read is no choice, and no error
+    const { cache } = cacheOf({ respond: { listMotorways: () => problem(500, "internal") } });
+    expect(await fetchMotorwayPageStreamed("de", "A3", cache, { timeoutMs: 2000, choice: { towards: "towards-zwei" } })).toEqual({ kind: "unavailable" });
   });
 
   it("no exit and no stretch of a road is denied by a fresh register that holds no junction of it, in either form, nor by an old copy", async () => {
@@ -663,6 +666,11 @@ describe("the exit page from the API", () => {
       const empty = (r: Record<string, unknown>) => ({ ...r, exits: [] });
       expect(await none(empty, true)).toEqual([{ kind: "not-found", part: true }, 1]);
       expect(await none(empty, false)).toEqual([{ kind: "unavailable" }, 1]);
+      // the API leaves an empty list out of the row; a register without the road's row is asked about it the same way
+      for (const other of [({ exits: _, ...r }: Record<string, unknown>) => r, (r: Record<string, unknown>) => ({ ...r, road: "A4" })]) {
+        expect(await none(other, true)).toEqual([{ kind: "not-found", part: true }, 1]);
+        expect(await none(other, false)).toEqual([{ kind: "unavailable" }, 1]);
+      }
       expect(await none(empty, true, true)).toEqual([{ kind: "unavailable" }, 0]);
       expect((await none((r) => r, true))[1]).toBe(0);
     }
@@ -670,6 +678,7 @@ describe("the exit page from the API", () => {
     for (const ask of [{}, { choice: { from: "eins", to: "zwei" } }]) {
       const noExits = vi.fn(() => Promise.resolve(true));
       expect(await of((r) => ({ ...r, exits: [] }), { ...ask, noExits })).toBe("stream");
+      expect(await of(({ exits: _, ...r }) => r, { ...ask, noExits })).toBe("stream");
       expect(noExits).not.toHaveBeenCalled();
     }
   });

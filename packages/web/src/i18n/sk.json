@@ -1192,6 +1192,7 @@
     "pageOf": "Strana {page} z {pages}",
     "pager": "Stránky výsledkov",
     "none": "Pre „{q}“ sme nič nenašli.",
+    "unavailable": "Vyhľadávanie teraz nie je dostupné. Skúste to o chvíľu znova.",
     "nearest": "Podobný zápis:",
     "motorwayIndex": "Všetky diaľnice",
     "kind": {
