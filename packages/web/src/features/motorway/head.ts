@@ -39,7 +39,7 @@ export function countsText(lang: Lang, d: Conditions, now: Date): string | null 
 
 type MotorwayWords = (typeof BLOCKS_COPY)[Lang]["mw"];
 
-/** The exit an exit page's segment names (null on the road's page), or the answer when the register has none of that name. A road without a single junction is a register half loaded, which says nothing of an exit. */
+/** The exit an exit page's segment names (null on the road's page), or the answer when the register has none of that name. No junction at all says nothing of an exit: the register may be half loaded (a road that truly has none is told before, `noExits`). */
 export function exitOfSegment(junctions: readonly Junction[] | null, segment: string | undefined): { readonly exit: Junction | null } | { readonly answer: MotorwayApiAnswer } {
   if (segment === undefined) return { exit: null };
   const exit = junctions?.find((j) => junctionSlug(j) === segment);

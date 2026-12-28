@@ -37,6 +37,8 @@ type MotorwayPageOptions = {
   readonly segment?: string;
   /** What the exit list says of the exit (`exitVerdict`, read beside the page's reads), which its robots and its canonical follow; absent: unlisted. */
   readonly verdict?: ExitVerdict | Promise<ExitVerdict>;
+  /** Whether the road truly has no junction (`hasNoExits`), asked when its own read names none; absent: nobody can say. */
+  readonly noExits?: () => Promise<boolean>;
   readonly find?: string;
   /**
    * #15: a stretch, a direction or the form's fields, read against the API's junctions (`lib/motorway-choice.ts`) and asked
@@ -231,6 +233,9 @@ export async function fetchMotorwayPageStreamed(
   // the register answered now and holds no such road (an address like /autobahn/a999), and nothing is reported on one: no
   // page. A road the site's own register holds is missing from a half-loaded one: nobody can say
   if (list !== null && !list.stale && junctionsOf(list, road) === null && !MOTORWAY_REGISTER.includes(road) && arr(isObj(cond?.data) ? cond.data["situations"] : null).length === 0) return giveUp({ kind: "not-found" });
+  // a part of a road without a single junction: there is none, once the whole register says that the road has none
+  const part = o.segment ?? o.choice?.stretch ?? o.choice?.towards ?? null;
+  if (part !== null && list?.stale === false && junctionsOf(list, road)?.length === 0 && (await o.noExits?.()) === true) return giveUp({ kind: "not-found", part: true });
   // segments that name nothing of this road are no page, never the whole road in their place; an old copy of the register,
   // or one with no junction of the road, says nothing of them
   if (chosen?.nothing === true) return giveUp(list?.stale === true || (junctionsOf(list, road) ?? []).length === 0 ? { kind: "unavailable" } : { kind: "not-found", part: true });

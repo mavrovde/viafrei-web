@@ -43,11 +43,11 @@ const under = (e: Ex | undefined, slug: string, page?: Record<string, unknown>) 
   return { status: 200, body: { ...e, data: { ...e.data, slug }, meta: { ...e.meta, ...(page === undefined ? {} : { page }) } } };
 };
 const recorded = (op: string) => snapshotOf<Ex>(op) ?? exampleOf<Ex>(op);
-/** SYNTHETIC: the recorded road with two junctions of the A3. */
-const motorways = (): MockReply => {
+/** SYNTHETIC: the recorded register of two roads, the A3 with two junctions and the A320, which has none; `exitsOf`: as an answer gone wrong gives them. */
+const register = (exitsOf = (own: unknown): unknown => own) => (url: URL): MockReply => {
   const l = snapshotOf<{ data: Record<string, unknown>[] }>("listMotorways")!;
   const passau = [["115", "AS Passau-Nord", 48.6], ["116", "AS Passau-Mitte", 48.57]].map(([no, name, lat], order) => ({ id: `58:1:${String(no)}`, number: no, name, kind: "junction", state: "09", lat, lon: 13.4, km: order * 4, order }));
-  return { status: 200, body: { ...l, data: [{ ...l.data[0], road: "A3", name: "A3", exits: passau }] } };
+  return { status: 200, body: { ...l, data: [["A3", passau], ["A320", []]].filter(([road]) => [null, road].includes(url.searchParams.get("road"))).map(([road, exits]) => ({ ...l.data[0], road, name: road, exits: exitsOf(exits) })) } };
 };
 /** The recorded reports of the A3; no other road has one. */
 const conditions = (url: URL): MockReply => {
@@ -55,7 +55,7 @@ const conditions = (url: URL): MockReply => {
   return { status: 200, body: url.pathname.includes("/A3/") ? c : { ...c, data: { ...c.data, situations: [] } } };
 };
 /** The API where every page of the table stands. */
-const GOOD: Respond = { getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: motorways, getMotorwayConditions: conditions, listCatalogue: catalogueOf([["koeln", "Köln", "05315000"], ["frankfurt-am-main", "Frankfurt am Main", "06412000"], ["frankfurt-oder", "Frankfurt (Oder)", "12053000"]]) };
+const GOOD: Respond = { getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: register(), getMotorwayConditions: conditions, listCatalogue: catalogueOf([["koeln", "Köln", "05315000"], ["frankfurt-am-main", "Frankfurt am Main", "06412000"], ["frankfurt-oder", "Frankfurt (Oder)", "12053000"]]) };
 
 /**
  * One row per kind: its page's address; `op`, the read that decides it (absent: the road and Land numbers and names the
@@ -275,6 +275,23 @@ describe("every kind of object page, in every state", () => {
     expect(await near("/de/autobahn/a999")).toEqual(["Diese Autobahn gibt es nicht", [["/de/autobahn", "Alle Autobahnen"]]]);
     expect(await near("/en/autobahn/a3/exit-999-nirgendwo")).toEqual(["This exit does not exist", [["/en/autobahn/a3", "A3"]]]);
   }, 120_000);
+
+  it("a motorway without a junction: its page stands, and an exit or a stretch of it is unknown while the register holds other roads' junctions, untold while it holds none", async () => {
+    const road = "/de/autobahn/a320";
+    const parts = [`${road}/exit-1-nirgendwo`, `${road}/eins-to-zwei`, `${road}/towards-zwei`];
+    await api();
+    expect(await ask(road, "person")).toEqual({ status: 200, degraded: false });
+    for (const part of parts) {
+      const r = await fetched(part, "person");
+      expect([r.status, all(r.html, ".notfound__choices a").map((a) => a.attrs["href"])], part).toEqual([404, [road]]);
+    }
+    // a pre-#892 direction link has the road's page alone to lead to
+    expect((await fetched("/de/motorway/a320?dir=pos", "person")).headers.location).toBe(road);
+    for (const wrong of [[], undefined]) {
+      await api({ listMotorways: register(() => wrong) });
+      for (const part of [...parts, EXIT, "/de/motorway/a320?dir=pos"]) expect((await fetched(part, "person")).status, part).toBe(503);
+    }
+  }, 60_000);
 
   for (const [what, answer] of Object.entries(SILENT)) {
     it(`untold (${what}): the 503 with Retry-After, a person's with the page that asks again, never a 404 or a 410`, async () => {

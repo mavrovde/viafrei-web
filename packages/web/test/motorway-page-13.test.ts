@@ -5,7 +5,7 @@
  * no fuel datum anywhere, the 22 languages' words, and one generated golden.
  */
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache, createApiLimiter, type ApiCache, type CachedReadOptions } from "../src/api/cache.js";
@@ -649,12 +649,28 @@ describe("the exit page from the API", () => {
       const a = await fetchMotorwayPageStreamed("de", "A3", { ...real, get }, { timeoutMs: 2000, ...o });
       return a.kind === "stream" ? a.kind : a;
     };
-    const asks = [{ segment: "exit-999-nowhere" }, { choice: { stretch: "eins-to-zwei" } }];
+    const asks = [{ segment: "exit-999-nowhere" }, { choice: { stretch: "eins-to-zwei" } }, { choice: { towards: "towards-zwei" } }];
     for (const ask of asks) {
       expect(await of((r) => r, ask)).toEqual({ kind: "not-found", part: true });
       expect(await of((r) => ({ ...r, exits: [] }), ask)).toEqual({ kind: "unavailable" });
       expect(await of(({ exits: _, ...r }) => r, ask)).toEqual({ kind: "unavailable" });
       expect(await of((r) => r, ask, true)).toEqual({ kind: "unavailable" });
+      // the whole register is asked only of a road whose own fresh read names no junction, and decides then
+      const none = (row: (r: Record<string, unknown>) => Record<string, unknown>, says: boolean, old = false) => {
+        const noExits = vi.fn(() => Promise.resolve(says));
+        return of(row, { ...ask, noExits }, old).then((a) => [a, noExits.mock.calls.length]);
+      };
+      const empty = (r: Record<string, unknown>) => ({ ...r, exits: [] });
+      expect(await none(empty, true)).toEqual([{ kind: "not-found", part: true }, 1]);
+      expect(await none(empty, false)).toEqual([{ kind: "unavailable" }, 1]);
+      expect(await none(empty, true, true)).toEqual([{ kind: "unavailable" }, 0]);
+      expect((await none((r) => r, true))[1]).toBe(0);
+    }
+    // the road's own page needs no junction, nor does a form's choice
+    for (const ask of [{}, { choice: { from: "eins", to: "zwei" } }]) {
+      const noExits = vi.fn(() => Promise.resolve(true));
+      expect(await of((r) => ({ ...r, exits: [] }), { ...ask, noExits })).toBe("stream");
+      expect(noExits).not.toHaveBeenCalled();
     }
   });
 });

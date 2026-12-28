@@ -31,6 +31,8 @@ export type ExitRegister = {
   readonly listed: readonly ExitAddress[];
   /** The address the page names as its canonical; null for a page the register does not hold. */
   readonly canonicalOf: (road: string, slug: string) => ExitAddress | null;
+  /** The motorways with an exit page. */
+  readonly roads: ReadonlySet<string>;
 };
 
 /** The location code at the end of a junction's id (`58:1:20000`), which settles two points of one motorway. */
@@ -89,5 +91,6 @@ export function exitRegisterOf(data: unknown): ExitRegister | null {
   return {
     listed: [...canonical].filter(([key, to]) => keyOf(to) === key).map(([, to]) => to),
     canonicalOf: (road, slug) => canonical.get(keyOf({ road, slug })) ?? null,
+    roads: new Set(points.map((p) => p.road)),
   };
 }

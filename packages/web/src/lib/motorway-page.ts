@@ -31,7 +31,9 @@ import { MOTORWAY_FILTER_KINDS } from "./motorway-filter.js";
 import { EXIT_SEGMENT, MOTORWAY_LAYERS, motorwayIndexChoice, motorwaySearchText, motorwayViewQuery } from "./motorway.js";
 import { segmentsAsk } from "./motorway-choice.js";
 import type { ObjectArea } from "./object-area.js";
-import { exitVerdict } from "./exit-list.js";
+import { exitVerdict, hasNoExits } from "./exit-list.js";
+import { withinBudget } from "./page-budget.js";
+import { SITEMAP_API_TIMEOUT_MS } from "./sitemap-api.js";
 import { notAPerson } from "./degraded.js";
 import type { PageAnswer } from "./page-answer.js";
 import { t } from "../i18n/index.js";
@@ -132,6 +134,9 @@ export function wholeListOf(open: CardPaging["open"], find: string | null): numb
   return open !== null || (find !== null && find !== "") ? MOTORWAY_PAGER_PAGES_MAX : 1;
 }
 
+/** `hasNoExits` for a page, within what is left of its request: asked after the road's own reads, mostly answered from memory. */
+const noExitsOf = (road: string, api: MotorwayApiPath) => (): Promise<boolean> => hasNoExits(api.catalogue, road, withinBudget({ timeoutMs: api.timeoutMs ?? SITEMAP_API_TIMEOUT_MS }, api.endsAt).timeoutMs);
+
 /** The bare road page or an exit page from the API, with the exit's place cards read at its junction's point. */
 async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath, find: string | null = null, open: CardPaging["open"] = null): Promise<MotorwayStreamAnswer> {
   const timeout = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
@@ -145,7 +150,7 @@ async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, ap
   const onExit = (e: { readonly name: string; readonly lat: number; readonly lon: number }): void => {
     areaP = exitArea(lang, `${e.lat.toFixed(5)},${e.lon.toFixed(5)}`, `${road} ${e.name}`, api, timeout);
   };
-  const r = await fetchMotorwayPageStreamed(lang, road, api.cache, { ...timeout, ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }), ...(exit === null ? {} : { onExit }), paging: { open }, pages: wholeListOf(open, find), ...(find === null || find === "" ? {} : { find }), ...(exit === null || verdict === undefined ? {} : { segment: exit, verdict }) });
+  const r = await fetchMotorwayPageStreamed(lang, road, api.cache, { ...timeout, noExits: noExitsOf(road, api), ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }), ...(exit === null ? {} : { onExit }), paging: { open }, pages: wholeListOf(open, find), ...(find === null || find === "" ? {} : { find }), ...(exit === null || verdict === undefined ? {} : { segment: exit, verdict }) });
   if (r.kind === "unavailable") return { state: "untold" };
   if (r.kind === "not-found") return r.part === true ? noPart(lang, road) : noRoad(lang);
   // the area asked when the junction list named the exit (`onExit`), the same junction the head names (`r.head.exit`)
@@ -182,6 +187,7 @@ async function apiChoicePage(lang: Lang, road: string, segments: readonly string
     ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }),
     ...(api.endsAt === undefined ? {} : { endsAt: api.endsAt }),
     choice,
+    noExits: noExitsOf(road, api),
     layers,
     ...(find === "" ? {} : { find }),
     // a paged page reads the whole list for a `?<card>=N` or a search, else one read; a stretch the whole list (no fold)

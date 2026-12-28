@@ -46,6 +46,7 @@ import { LIVE_LANGS, pathFor, type Lang, type PageId } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { withNear } from "./place-page.js";
 import { slugOfAgs } from "./place-catalogue.js";
+import { hasNoExits } from "./exit-list.js";
 import type { ApiCache } from "../api/cache.js";
 import { canonicalMotorway, MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import { logLine } from "./log.js";
@@ -161,12 +162,12 @@ export async function legacyAnswer(url: URL, o: LookupOptions, index: ApiCache, 
 /**
  * stretch-lcl: the path the old location codes' stretch has now, read against the road's junctions from viafrei-api
  * (`/v1/motorways?road=`, each junction's id ending in its code; `choiceOf`, the stretch page's own rule); null when
- * the API gives no junctions.
+ * the API gives no junctions. A road that truly has none (`hasNoExits`) has its page alone.
  */
 async function stretchPathOf(api: ApiCache, lang: Lang, road: string, params: URLSearchParams, timeoutMs: number): Promise<`/${string}` | null> {
   const list = await readBlock(api, lang, "/v1/motorways", { road }, { timeoutMs });
   const js = list === null ? null : choiceJunctionsOf(list.data, road);
-  if (js === null || js.length === 0) return null;
+  if (js === null || (js.length === 0 && !(await hasNoExits(api, road, timeoutMs)))) return null;
   const c = choiceOf(js, { from: params.get("from"), to: params.get("to"), dir: params.get("dir") });
   return `${motorwayPath(lang, road)}${c.path}` as `/${string}`;
 }

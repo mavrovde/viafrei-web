@@ -14,7 +14,7 @@ import type { APIContext } from "astro";
 import { createApiCache, DEFAULT_RULE, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { clearStationWarm, readStationIndex, warmStationIndex } from "../src/blocks/station-index.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearSitemapApiCache, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
-import { EXITS_WARM_PAUSE_MS, clearHeldExits, exitVerdict, warmExitList } from "../src/lib/exit-list.js";
+import { EXITS_WARM_PAUSE_MS, clearHeldExits, exitVerdict, hasNoExits, warmExitList } from "../src/lib/exit-list.js";
 import { clearHeldRoads, roadIsLasting } from "../src/lib/road-list.js";
 import { clearHeldSitemaps } from "../src/lib/sitemap-held.js";
 import { ALL_SITEMAPS, indexFiles, sitemapIndexXml } from "../src/site/sitemaps.js";
@@ -260,12 +260,17 @@ describe("the sitemap routes", () => {
     expect(good.status).toBe(200);
     expect(locs(good.text)).toEqual(["a1/exit-1-hamburg-horn", "a1/exit-2-hamburg-billstedt", "a7/exit-nesselwang"].map((x) => `https://viafrei.de/en/autobahn/${x}`));
     expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toEqual(HORN);
+    // a motorway has no exit when the register read now holds others' and none of its own
+    const none = (): Promise<boolean[]> => Promise.all(["A1", "A320"].map((road) => hasNoExits(sitemapApiCache(API_BASE), road)));
+    expect(await none()).toEqual([false, true]);
     // the cache's copy gone (its day over, or a new list refused) and the register failing
     clearSitemapApiCache();
     clearSiteApiCache();
     register = fail;
     const held = await body(exitsRoute(ctx("en")) as Promise<Response>);
     expect(held).toEqual({ status: 200, text: good.text, degraded: "1" });
+    // the held list says nothing of that
+    expect(await none()).toEqual([false, false]);
     const after = sitemapApiCache(API_BASE);
     expect(await exitVerdict(after, "a1", "exit-1-hamburg-horn")).toEqual(HORN);
     expect(await exitVerdict(after, "a7", "exit-nesselwang")).toEqual({ road: "A7", slug: "exit-nesselwang" });
