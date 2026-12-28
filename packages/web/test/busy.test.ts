@@ -359,14 +359,14 @@ describe("the site's own queue", () => {
 describe("the API's own wait", () => {
   const says = (body: string, status = 200) => ({ status, text: () => Promise.resolve(body) });
 
-  it("is asked at most once a second, once for all who ask at the same time", async () => {
+  it("is asked at most every quarter of a second, once for all who ask at the same time", async () => {
     let t = 0;
     const asked: string[] = [];
     const p = createPressure({ baseUrl: "http://api", now: () => t, fetchImpl: (u) => (asked.push(u), Promise.resolve(says(`{"data":{"state":"saturated","expectedWaitMs":${String(asked.length * 100)}}}`))) });
     expect(await Promise.all([p.waitMs(), p.waitMs()])).toEqual([100, 100]);
-    t = 999;
+    t = 249;
     expect(await p.waitMs()).toBe(100);
-    t = 1000;
+    t = 250;
     expect(await p.waitMs()).toBe(200);
     expect(asked).toEqual(["http://api/v1/pressure", "http://api/v1/pressure"]);
   });
