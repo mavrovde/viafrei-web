@@ -11,7 +11,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { chargingAskOf, MOTORWAY_PAGER_PAGES_MAX, MOTORWAY_WHOLE_LIST_BUDGET_MS, readConditionsPages, wholeListEndsAt } from "../src/blocks/motorway-pager.js";
 import { CUT_CARD_CLASS } from "../src/blocks/motorway-card-pager.js";
 import { commuteRoute } from "../src/lib/commute.js";
-import { legacyRedirect } from "../src/lib/legacy-redirects.js";
+import { legacyAnswer } from "../src/lib/legacy-redirects.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { API_BASE, createApiMock, exampleOf, problem, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -375,9 +375,8 @@ describe("the stretch page's pager, search and filters from the API", () => {
 describe("an old location-code stretch address (stretch-lcl)", () => {
   it("is a 301 to the stretch's path read against the API's junctions, the layers kept", async () => {
     const { cache } = setup();
-    const r = await legacyRedirect(new URL("http://site.test/de/autobahn/a3?from=2&to=4&dir=pos&f=1&layer=parking"), { timeoutMs: 2_000 }, Date.now() + 2_000, cache);
-    expect(r?.status).toBe(301);
-    expect(r?.headers.get("location")).toBe("/de/autobahn/a3/mittelort-to-nordheim/towards-nordheim?f=1&layer=parking");
+    const r = await legacyAnswer(new URL("http://site.test/de/autobahn/a3?from=2&to=4&dir=pos&f=1&layer=parking"), { timeoutMs: 2_000 }, cache);
+    expect(r).toEqual({ state: "moved", to: "/de/autobahn/a3/mittelort-to-nordheim/towards-nordheim?f=1&layer=parking" });
   });
 });
 

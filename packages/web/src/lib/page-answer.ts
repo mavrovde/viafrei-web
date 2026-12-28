@@ -33,7 +33,7 @@ type Path = `/${string}`;
 /** A link the 404 page offers: a place of the name asked for, the road of an exit, the list of the motorways. */
 type NearLink = { readonly name: string; readonly path: Path };
 
-type NoPage =
+export type NoPage =
   | { readonly state: "moved"; readonly to: Path }
   | { readonly state: "ended" }
   | { readonly state: "unknown"; readonly near?: readonly NearLink[] }
@@ -154,6 +154,15 @@ type Route = { readonly params: Params; readonly url: URL; readonly request: Req
 
 const pathOf = (to: string): string => to.split(/[?#]/u, 1)[0]!;
 
+/** The whole answer where an address has no page: the 301, the 503, or the 404 page with its words (also the middleware's, for an old address). */
+export function noPageAnswer(astro: Pick<Route, "request" | "locals" | "rewrite">, kind: ObjectKind, lang: Lang, a: Exclude<PageAnswer<unknown>, { state: "current" }>): Response | Promise<Response> {
+  if (a.state === "untold") return untoldAnswer(lang, astro.request);
+  if ("to" in a) return new Response(null, codeOf(a));
+  astro.locals.noPage = noPageWords(lang, OBJECT_KINDS[kind], a);
+  // not to "/404": Astro gives that one route the code 404 whatever its page says
+  return astro.rewrite(`/${lang}/404`);
+}
+
 /**
  * An object's page or the whole answer in its place: the route returns a `Response` as it is and renders anything else.
  * A page stands at one address: asked for under any other form of it (a slash at the end, an encoded letter) it is the
@@ -170,12 +179,9 @@ export async function objectPage<P>(astro: Route, kind: ObjectKind, resolve: (la
     }
     return new Response(null, codeOf({ state: "moved", to: `${a.path}${astro.url.search}` as Path }));
   }
-  if (a.state === "untold") return untoldAnswer(lang, astro.request);
+  // the address itself holds nothing any more. A form's choice says nothing of the address it was sent from (anybody can
+  // send one), nor does a 301 to the same path (a query left out)
   const own = OBJECT_KINDS[kind].path(lang, astro.params);
-  // the address itself holds nothing any more; a 301 to the same path (a query left out) says nothing against its copy
-  if (own !== null && !("to" in a && pathOf(a.to) === own)) forgetGone(own);
-  if ("to" in a) return new Response(null, codeOf(a));
-  astro.locals.noPage = noPageWords(lang, OBJECT_KINDS[kind], a);
-  // not to "/404": Astro gives that one route the code 404 whatever its page says
-  return astro.rewrite(`/${lang}/404`);
+  if (own !== null && a.state !== "untold" && a.state !== "chosen" && !(a.state === "moved" && pathOf(a.to) === own)) forgetGone(own);
+  return noPageAnswer(astro, kind, lang, a);
 }

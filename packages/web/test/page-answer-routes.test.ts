@@ -108,8 +108,10 @@ describe("objectPage", () => {
     expect([(slash.r as Response).status, (slash.r as Response).headers.get("location"), heldPages().pages]).toEqual([301, `${CHARGING}?a=1`, 1]);
     const bare = await ask("charging", `${CHARGING}?junk=1`, at, { state: "moved", to: CHARGING });
     expect([(bare.r as Response).status, heldPages().pages]).toEqual([301, 1]);
-    const form = await ask("charging", `${CHARGING}?from=a`, at, { state: "chosen", to: `${CHARGING}?b=1#c` });
-    expect([(form.r as Response).status, (form.r as Response).headers.get("location"), heldPages().pages]).toEqual([303, `${CHARGING}?b=1#c`, 1]);
+    for (const to of [`${CHARGING}?b=1#c`, "/de/charging/neuwerk-fulda"] as const) {
+      const form = await ask("charging", `${CHARGING}?from=a`, at, { state: "chosen", to });
+      expect([(form.r as Response).status, (form.r as Response).headers.get("location"), heldPages().pages]).toEqual([303, to, 1]);
+    }
   });
   it("a moved, an ended and an unknown address lose their copy; an untold one keeps it", async () => {
     const untold = await ask("charging", CHARGING, at, { state: "untold" });

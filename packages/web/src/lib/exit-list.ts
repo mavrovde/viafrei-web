@@ -60,7 +60,7 @@ export type ExitVerdict = ExitAddress | "unlisted" | "unknown";
 
 /**
  * The verdict on `<road>/<segment>`. "unknown" when no list answers within `timeoutMs` and the process holds none: the
- * exit file is a 503 then, and so is the page for a client that is no person (`exitUndecidedFor`).
+ * exit file is a 503 then, and so is the page for a client that is no person (`exitDecidedFor`).
  */
 export async function exitVerdict(cache: ApiCache, road: string, segment: string, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<ExitVerdict> {
   const list = await readExits(cache, timeoutMs);

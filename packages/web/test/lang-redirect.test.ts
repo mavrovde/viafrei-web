@@ -240,7 +240,7 @@ describe("a redirect carries the page's security headers (2.4.4 review N1)", () 
 
   it("the middleware returns both redirects through securedRedirect, never bare", () => {
     const mw = read("src/middleware.ts");
-    expect(mw).toContain("if (legacy !== null) return securedRedirect(legacy);");
+    expect(mw).toContain("if (old?.state === \"moved\") return securedRedirect(new Response(null, codeOf(old)));");
     expect(mw).toContain("if (switched !== null) return securedRedirect(switched);");
     expect(mw).not.toMatch(/return (?:legacy|switched);/);
   });
@@ -251,7 +251,7 @@ describe("wired once, in the middleware, before the page renders", () => {
     const mw = read("src/middleware.ts");
     const at = mw.indexOf("languageResponse(decideLanguage(context.request.method, context.url, context.request.headers))");
     expect(at).toBeGreaterThan(-1);
-    expect(at).toBeLessThan(mw.indexOf("inApiProblems(seen, () => next())"));
+    expect(at).toBeLessThan(mw.indexOf("inApiProblems(seen, () => (old === null ? next()"));
     expect(mw).toContain("mayRedirect(context.url.pathname)");
     expect(mw).toContain('headers.set("Cache-Control", "private, no-cache")');
   });

@@ -3,9 +3,9 @@ import { defineMiddleware } from "astro:middleware";
 import { logLine } from "./lib/log.js";
 import { apiProblemsOf, blockFailedIn, inApiProblems, newApiProblems } from "./lib/api-problems.js";
 import { DEGRADED_HEADER, notAPerson } from "./lib/degraded.js";
-import { codeOf } from "./lib/page-answer.js";
+import { codeOf, noPageAnswer, type NoPage } from "./lib/page-answer.js";
 import { readEnv } from "./lib/env.js";
-import { legacyDecision, legacyRedirect } from "./lib/legacy-redirects.js";
+import { legacyAnswer } from "./lib/legacy-redirects.js";
 import { sitemapApiCache } from "./lib/sitemap-api.js";
 import { budgetFrom } from "./lib/page-budget.js";
 import { routeTemplate } from "./lib/log-mask.js";
@@ -24,7 +24,7 @@ import { siteApiCache } from "./home/from-api.js";
 import { warmSitemaps } from "./lib/sitemap-warm.js";
 import { watchSourceList } from "./site/source-list.js";
 import { requestAgentClass } from "./overload/verified-class.js";
-import { REDIRECT_VARY, decideLanguage, languageResponse, mayRedirect } from "./i18n/lang-redirect.js";
+import { REDIRECT_VARY, decideLanguage, langOfPath, languageResponse, mayRedirect } from "./i18n/lang-redirect.js";
 import { overloadGate, PASS_ROUTE, passRoute } from "./overload/challenge.js";
 import { overloadDeps } from "./overload/index.js";
 import { passKeyFrom } from "./overload/pass.js";
@@ -149,12 +149,14 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   const interim = await overloadGate(context.request, context.url, nonce, overloadDeps(), currentAgentClass(), context.routePattern);
   if (interim !== null) return interim;
 
-  // TEMPORARY (#892, removed by #898): a pre-#892 address answers its one-hop 301 here and nowhere else.
-  if ((context.request.method === "GET" || context.request.method === "HEAD") && legacyDecision(context.url) !== null) {
+  // TEMPORARY (#892, removed by #898): a pre-#892 address answers its one-hop 301 here and nowhere else; one that leads
+  // nowhere, or whose page nobody can tell now, is answered below in the place of a route's page.
+  let old: NoPage | null = null;
+  if (context.request.method === "GET" || context.request.method === "HEAD") {
     const env = readEnv();
-    const legacy = await legacyRedirect(context.url, { timeoutMs: env.placeTimeoutMs }, context.locals.budgetEndsAt, sitemapApiCache(env.apiUrl));
+    old = await legacyAnswer(context.url, { timeoutMs: env.placeTimeoutMs }, sitemapApiCache(env.apiUrl), context.locals.budgetEndsAt);
     // 2.4.4 review N1: a redirect carries the security headers too (CSP, nosniff …), not only a page
-    if (legacy !== null) return securedRedirect(legacy);
+    if (old?.state === "moved") return securedRedirect(new Response(null, codeOf(old)));
   }
 
   // 2.4.4 (owner 2026-10-27, "redirect once"): a visitor entering on a German page is sent once to the same page in
@@ -173,7 +175,8 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // on this page's one line, written once the body is read (`lib/api-problems.ts`)
   const seen = newApiProblems();
   try {
-    response = await inApiProblems(seen, () => next());
+    // an old address stands under its language (`legacyDecision`)
+    response = await inApiProblems(seen, () => (old === null ? next() : noPageAnswer({ request: context.request, locals: context.locals, rewrite: next }, "place", langOfPath(context.url.pathname)!, old)));
   } catch (err) {
     logLine(50, { kind: "ssr_exception", key: routeTemplate(context.routePattern), status: 500, ms: Date.now() - t0, err }, "a page threw while it rendered");
     throw err;

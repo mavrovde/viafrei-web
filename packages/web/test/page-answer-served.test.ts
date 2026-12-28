@@ -23,6 +23,7 @@ import { robotsTxt } from "../src/site/discovery.js";
 import { VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
 import { startApiMockServer } from "./api-mock-server.js";
 import { exampleOf, problem, RELEASE_A, snapshotOf, type MockReply } from "./api-mock.js";
+import { catalogueOf } from "./place-api-fake.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SITE = "stromwerk-fulda-ladeweg";
@@ -42,11 +43,11 @@ const under = (e: Ex | undefined, slug: string, page?: Record<string, unknown>) 
   return { status: 200, body: { ...e, data: { ...e.data, slug }, meta: { ...e.meta, ...(page === undefined ? {} : { page }) } } };
 };
 const recorded = (op: string) => snapshotOf<Ex>(op) ?? exampleOf<Ex>(op);
-/** SYNTHETIC: the recorded road with one junction of the A3. */
+/** SYNTHETIC: the recorded road with two junctions of the A3. */
 const motorways = (): MockReply => {
   const l = snapshotOf<{ data: Record<string, unknown>[] }>("listMotorways")!;
-  const passau = { id: "58:1:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 };
-  return { status: 200, body: { ...l, data: [{ ...l.data[0], road: "A3", name: "A3", exits: [passau] }] } };
+  const passau = [["115", "AS Passau-Nord", 48.6], ["116", "AS Passau-Mitte", 48.57]].map(([no, name, lat], order) => ({ id: `58:1:${String(no)}`, number: no, name, kind: "junction", state: "09", lat, lon: 13.4, km: order * 4, order }));
+  return { status: 200, body: { ...l, data: [{ ...l.data[0], road: "A3", name: "A3", exits: passau }] } };
 };
 /** The recorded reports of the A3; no other road has one. */
 const conditions = (url: URL): MockReply => {
@@ -54,7 +55,7 @@ const conditions = (url: URL): MockReply => {
   return { status: 200, body: url.pathname.includes("/A3/") ? c : { ...c, data: { ...c.data, situations: [] } } };
 };
 /** The API where every page of the table stands. */
-const GOOD: Respond = { getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: motorways, getMotorwayConditions: conditions };
+const GOOD: Respond = { getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: motorways, getMotorwayConditions: conditions, listCatalogue: catalogueOf([["koeln", "Köln", "05315000"], ["frankfurt-am-main", "Frankfurt am Main", "06412000"], ["frankfurt-oder", "Frankfurt (Oder)", "12053000"]]) };
 
 /**
  * One row per kind: its page's address; `op`, the read that decides it (absent: the road and Land numbers and names the
@@ -64,7 +65,7 @@ type Row = { readonly page: string; readonly op?: string; readonly moved: readon
 const KINDS: Readonly<Record<ObjectKind, Row>> = {
   station: { page: STATION, op: "getStationPage", moved: [["/de/station/K%C3%B6ln-Hbf", STATION]], unknown: "/de/station/nirgendwo-hbf", malformed: "/de/station/%2D" },
   stop: { page: STOP, op: "getStationPage", moved: [["/de/station/Koeln-Hbf/stop/de-05315-11212", STOP]], unknown: `${STATION}/stop/de-05315-99999`, malformed: `${STATION}/stop/x` },
-  place: { page: PLACE, op: "getPlaceOverview", moved: [], unknown: "/de/place/nirgendwo", malformed: "/de/place/05315000-koeln" },
+  place: { page: PLACE, op: "getPlaceOverview", moved: [], unknown: "/de/place/nirgendwo", malformed: "/de/place/09999999-nirgendwo" },
   charging: { page: CHARGING, op: "getChargingSite", moved: [], unknown: "/de/charging/nobody-nowhere", malformed: "/de/charging/No%20Slug" },
   fuel: { page: `/de/fuel/${SITE}`, op: "getFuelStation", moved: [], unknown: "/de/fuel/nobody-nowhere", malformed: "/de/fuel/No%20Slug" },
   road: { page: ROAD, op: "listRoadSituations", moved: [["/de/road/B51", ROAD]], unknown: "/de/road/b9999", malformed: "/de/road/k12" },
@@ -72,6 +73,14 @@ const KINDS: Readonly<Record<ObjectKind, Row>> = {
   exit: { page: EXIT, moved: [["/de/autobahn/A3/exit-115-passau-nord", EXIT]], unknown: "/de/autobahn/a3/exit-999-nirgendwo", malformed: "/de/autobahn/a3/x/y/z" },
   state: { page: "/de/state/nordrhein-westfalen", moved: [["/de/state/nw", "/de/state/nordrhein-westfalen"]], unknown: "/de/state/nirgendwo", malformed: "/de/state/x%20y" },
 };
+/** The addresses of before #892 that only a read can lead on, with where to. */
+const OLD: readonly (readonly [from: string, to: string])[] = [
+  ["/de/ort/K%C3%B6ln", PLACE],
+  ["/de/ort/05315000-koeln", PLACE],
+  ["/de/place/05315000-koeln", PLACE],
+  ["/de/motorway/a3?from=115&to=115", EXIT],
+  ["/de/autobahn/a3?from=115&to=115", EXIT],
+];
 const rows = Object.entries(KINDS) as [ObjectKind, Row][];
 /** The kinds whose pages the API can rename, with the path under another slug. */
 const RENAMED = rows.filter(([k]) => ["station", "stop", "place", "charging", "fuel"].includes(k));
@@ -275,21 +284,48 @@ describe("every kind of object page, in every state", () => {
         expect([r.status, r.headers["retry-after"], r.headers["cache-control"], r.headers["x-robots-tag"], r.degraded], kind).toEqual([503, "60", "no-store", "noindex", true]);
         expect(first(r.html, 'meta[http-equiv="refresh"]')?.attrs["content"], kind).toContain("vf_wait=1");
       }
+      // an old address that needs a read says the same, at itself; one that needs none still leads on
+      for (const [from] of OLD) {
+        const r = await fetched(from, "person");
+        expect([r.status, r.headers.location, r.headers["cache-control"], r.headers["retry-after"]], from).toEqual([503, undefined, "no-store", "60"]);
+        expect(first(r.html, 'meta[http-equiv="refresh"]')?.attrs["content"], from).toContain(from.split("?")[0]);
+      }
+      for (const [from, to] of [["/de/ort/koeln", PLACE], ["/de/motorway/a3", "/de/autobahn/a3"], ["/de/motorway/a999", "/de/autobahn"]] as const) {
+        const r = await fetched(from, "person");
+        expect([r.status, r.headers.location], from).toEqual([301, to]);
+      }
     }, 60_000);
   }
 
-  it("not reported for less than the wait: the page with the last facts, saying since when; nothing of it while its source lists it", async () => {
-    const said = async (at: string | null): Promise<string | undefined> => {
-      await api({ getChargingSite: under(recorded("getChargingSite"), SITE, { state: "current", slug: SITE, lastReportedAt: at }) });
-      const r = await fetched(CHARGING, "person");
-      expect(r.status).toBe(200);
-      const p = first(r.html, "#last-reported");
-      return p === null ? undefined : text(p);
-    };
-    // the Berlin day
-    expect(await said("2026-12-13T23:30:00Z")).toBe("Nicht mehr gemeldet seit 14. Dezember 2026. Gezeigt wird der letzte bekannte Stand.");
-    expect(await said(null)).toBeUndefined();
+  it("an address of before #892: one 301 to its page; a name several places have, or none has, is told at that address, never by a 301 to a 404", async () => {
+    await api();
+    for (const [from, to] of OLD) {
+      const r = await fetched(from, "person");
+      expect([r.status, r.headers.location], from).toEqual([301, to]);
+    }
+    for (const [from, near] of [["/de/ort/Frankfurt", ["/de/place/frankfurt-am-main", "/de/place/frankfurt-oder"]], ["/de/ort/Nirgend%20Wo", []], ["/de/ort/09999999-x", []]] as const) {
+      const r = await fetched(from, "person");
+      expect([r.status, r.headers.location, r.headers["cache-control"], codeShown(r.html)], from).toEqual([404, undefined, "no-store", "404"]);
+      expect(all(r.html, ".notfound__choices a").map((a) => a.attrs["href"]), from).toEqual(near);
+      expect(r.headers["content-security-policy"], from).toBeDefined();
+    }
   });
+
+  it("not reported for less than the wait: the page with the last facts, saying since when; nothing of it while its source lists it", async () => {
+    for (const [kind, { page, op }] of RENAMED.filter(([k]) => k !== "fuel")) {
+      const slug = page.split("/")[3]!;
+      const said = async (at: string | null): Promise<string | undefined> => {
+        await api({ [op!]: under(recorded(op!), slug, { state: "current", slug, lastReportedAt: at }) });
+        const r = await fetched(page, "person");
+        expect(r.status, kind).toBe(200);
+        const p = first(r.html, "#last-reported");
+        return p === null ? undefined : text(p);
+      };
+      // the Berlin day
+      expect(await said("2026-12-13T23:30:00Z"), kind).toBe("Nicht mehr gemeldet seit dem 14. Dezember 2026. Gezeigt wird der letzte bekannte Stand.");
+      expect(await said(null), kind).toBeUndefined();
+    }
+  }, 120_000);
 });
 
 describe("nobody can empty the held pages with a misspelt address", () => {
@@ -304,6 +340,16 @@ describe("nobody can empty the held pages with a misspelt address", () => {
 });
 
 describe("a copy held for a verified crawler", () => {
+  it("of a motorway stays when anybody sends its form, whatever the fields name", async () => {
+    const road = KINDS.motorway.page;
+    for (const fields of ["?from=eins&to=zwei", "?dir=pos&from=&to=", "?dir=neg&from=&to="]) {
+      await hold(road);
+      await api();
+      expect((await ask(`${road}${fields}`, "person")).status, fields).toBe(303);
+      expect(await held(road), fields).toBe(true);
+    }
+  }, 60_000);
+
   it("goes with the API's own word that the address holds no page any more, whoever was told", async () => {
     for (const [kind, { page, op }] of rows) {
       if (op === undefined || kind === "fuel") continue;

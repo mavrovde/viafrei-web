@@ -525,12 +525,14 @@ describe("the motorway page from the API", () => {
     expect(two).toContain(fill(R.air, { v: "3" }));
   });
 
-  it("an exit of a motorway the exits answer does not hold is unreadable, never a 404", () => {
+  it("an exit of a motorway the exits answer does not hold, or holds without a single junction, is unreadable, never a 404", () => {
     const list = blockOf({ data: [{ road: "A1", exits: [] }], meta: conditions().meta });
     const reads: MotorwayReads = { cond: blockOf(conditions()), list, timeline: null, crossings: null, weather: null, roadWeather: null, places: null };
     expect(renderMotorwayPage("en", "A3", reads, "exit-1-beispiel", NOW).kind).toBe("unavailable");
-    const withA3 = blockOf({ data: [{ road: "A3", exits: [] }], meta: conditions().meta });
-    expect(renderMotorwayPage("en", "A3", { ...reads, list: withA3 }, "exit-1-beispiel", NOW).kind).toBe("not-found");
+    for (const row of [{ road: "A3", exits: [] }, { road: "A3" }]) {
+      const withA3 = blockOf({ data: [row], meta: conditions().meta });
+      expect(renderMotorwayPage("en", "A3", { ...reads, list: withA3 }, "exit-1-beispiel", NOW).kind).toBe("unavailable");
+    }
   });
 
   it("the released weather answers: each warning with its level, window, stretch and the DWD's words; each station's next hour under the run", () => {
@@ -632,6 +634,28 @@ describe("the exit page from the API", () => {
   it("is not found for an exit the junctions do not hold, and untold when they cannot be read", async () => {
     expect((await page("de", {}, "exit-999-nowhere")).r).toEqual({ kind: "not-found", part: true });
     expect((await page("de", { respond: { listMotorways: () => problem(500, "internal") } }, "exit-115-passau-nord")).r).toEqual({ kind: "unavailable" });
+  });
+
+  it("no exit and no stretch of a road is denied by a fresh register that holds no junction of it, in either form, nor by an old copy", async () => {
+    const of = async (row: (r: Record<string, unknown>) => Record<string, unknown>, o: Parameters<typeof fetchMotorwayPageStreamed>[3], old = false) => {
+      const list = motorways() as { data: Record<string, unknown>[] };
+      const m = createApiMock({ respond: { listMotorways: () => ok({ ...list, data: list.data.map(row) }), getMotorwayConditions: () => ok(conditions()) } });
+      mocks.push(m);
+      const real = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+      const get = (async (path: string, params: Record<string, unknown> | undefined, opt: CachedReadOptions = {}) => {
+        const r = await real.get(path as never, params as never, opt);
+        return old && path === "/v1/motorways" ? { ...r, state: "stale" } : r;
+      }) as ApiCache["get"];
+      const a = await fetchMotorwayPageStreamed("de", "A3", { ...real, get }, { timeoutMs: 2000, ...o });
+      return a.kind === "stream" ? a.kind : a;
+    };
+    const asks = [{ segment: "exit-999-nowhere" }, { choice: { stretch: "eins-to-zwei" } }];
+    for (const ask of asks) {
+      expect(await of((r) => r, ask)).toEqual({ kind: "not-found", part: true });
+      expect(await of((r) => ({ ...r, exits: [] }), ask)).toEqual({ kind: "unavailable" });
+      expect(await of(({ exits: _, ...r }) => r, ask)).toEqual({ kind: "unavailable" });
+      expect(await of((r) => r, ask, true)).toEqual({ kind: "unavailable" });
+    }
   });
 });
 

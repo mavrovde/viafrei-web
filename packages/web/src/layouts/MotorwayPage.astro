@@ -76,7 +76,7 @@ const path = ownPath ?? bare;
 const tail = path.slice(bare.length);
 // #1025: an exit page is the bare `exit-<no>-<name>` segment with no query; its robots are the page head's
 // verdict (indexable when the road's register names the exit), `noindex` when it carries none; `unknown` (no
-// exit list read yet) writes no mark, and only a person's page gets here with it (`exitUndecidedFor`). Every other variant stays noindex.
+// exit list read yet) writes no mark, and only a person's page gets here with it (`exitDecidedFor`). Every other variant stays noindex.
 const exitPage = EXIT_SEGMENT.test(tail.replace(/^\//, "")) && [...Astro.url.searchParams.keys()].length === 0 && head.exit !== null;
 // #1188: the junction's block (its place cards, which carry the fuel card whenever its read answers) keeps the page out
 // of every archive, as on a station page — decided before the cards are read, so every junction page with the block

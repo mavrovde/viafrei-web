@@ -162,7 +162,7 @@
       "granted": "Ihre aktuelle Entscheidung: eingewilligt am {date}."
     }
   },
-  "notReported": "Nicht mehr gemeldet seit {date}. Gezeigt wird der letzte bekannte Stand.",
+  "notReported": "Nicht mehr gemeldet seit dem {date}. Gezeigt wird der letzte bekannte Stand.",
   "notFound": {
     "title": "Diese Seite gibt es nicht",
     "text": "Die Adresse führt ins Leere. Der Startpunkt ist einen Klick entfernt.",

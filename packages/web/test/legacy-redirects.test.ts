@@ -5,14 +5,14 @@
  * Every pre-#892 address answers ONE 301 to the exact new address — never a
  * chain, never a loop — each hit is counted by its rule's name alone (no
  * address, no query value, no client), and a lookup the place catalogue (or,
- * for a stretch, the API's junctions) cannot answer passes the request on rather than guessing.
+ * for a stretch, the API's junctions) cannot answer is untold: no guess, no 404.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { clearHeldPlaceIndex } from "../src/lib/place-page.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LEGACY_FIXED, LEGACY_RULES, legacyDecision, legacyRedirect } from "../src/lib/legacy-redirects.js";
+import { LEGACY_FIXED, LEGACY_RULES, legacyAnswer, legacyDecision } from "../src/lib/legacy-redirects.js";
 import { setLogSink } from "../src/lib/log.js";
 import { catalogueOf, placeApi } from "./place-api-fake.js";
 import { LIVE_LANGS, PAGES, pageAt, pathFor } from "../src/site/pages.js";
@@ -61,16 +61,23 @@ beforeEach(() => {
 });
 afterEach(() => restore());
 
-/** The 301's target, asserting the status and that exactly one hit was counted under `rule`. */
+/** What an address answers when it is no 301: nothing is counted. */
+async function told(path: string, cache: ApiCache = index().cache): Promise<unknown> {
+  const before = hits();
+  const r = await legacyAnswer(u(path), opts(), cache);
+  expect(hits(), path).toBe(before);
+  return r;
+}
+const hits = (): number => lines.filter((l) => l.includes('"legacy_redirect"')).length;
+
+/** The 301's target, asserting that exactly one hit was counted under `rule`. */
 async function hop(path: string, rule: (typeof LEGACY_RULES)[number], asked: string[] = [], cache: ApiCache = index().cache): Promise<string> {
   const before = lines.length;
-  const r = await legacyRedirect(u(path), opts(asked), undefined, cache);
-  expect(r, path).not.toBeNull();
-  expect(r!.status, path).toBe(301);
+  const r = await legacyAnswer(u(path), opts(asked), cache);
   const counted = lines.slice(before).map((l) => JSON.parse(l) as Record<string, unknown>);
   expect(counted, path).toHaveLength(1);
   expect(counted[0]).toMatchObject({ level: 30, kind: "legacy_redirect", key: rule, status: 301 });
-  return r!.headers.get("location") ?? "";
+  return r?.state === "moved" ? r.to : `${String(r?.state)}, no 301`;
 }
 
 /** Whether a target is itself a legacy address — a chain (pure: nothing asked). */
@@ -109,6 +116,15 @@ describe("the motorway word: /<lang>/motorway/* → /<lang>/autobahn/*", () => {
     expect(await hop("/en/motorway/a7?f=1&layer=events", "motorway")).toBe("/en/autobahn/a7?f=1&layer=events");
     expect(await hop("/en/motorway/koeln", "motorway")).toBe("/en/autobahn");
   });
+  it("a part of the road is taken along as it is, unknown or not, whatever the query", async () => {
+    expect(await hop("/en/motorway/a7/nesselwang-to-kempten/towards-wuerzburg", "motorway")).toBe("/en/autobahn/a7/nesselwang-to-kempten/towards-wuerzburg");
+    expect(await hop("/en/motorway/a7/nowhere?dir=pos", "motorway")).toBe("/en/autobahn/a7/nowhere?dir=pos");
+    expect(legacyDecision(u("/en/autobahn/a7/nesselwang-to-kempten?dir=pos"))).toBeNull();
+  });
+  it("a number no motorway has goes to the list too, never by a 301 to a 404; under the new word it is the route's", async () => {
+    for (const p of ["/en/motorway/a999", "/en/motorway/a999?from=1&to=2", "/en/motorway/a999?dir=pos", "/en/motorway/a999/x-to-y"]) expect(await hop(p, "motorway"), p).toBe("/en/autobahn");
+    for (const p of ["/en/autobahn/a999?from=1&to=2", "/en/autobahn/koeln?dir=pos"]) expect(await told(p), p).toBeNull();
+  });
   it("the new address is no legacy address", () => {
     for (const p of ["/de/autobahn/a7", "/en/autobahn/a7/nesselwang-to-kempten/towards-wuerzburg", "/en/autobahn"]) expect(legacyDecision(u(p)), p).toBeNull();
   });
@@ -119,19 +135,17 @@ describe("the place pages: /de/ort/* and the AGS addresses → /<lang>/place/<st
     expect(await hop("/de/ort/koeln", "place-ort")).toBe("/de/place/koeln");
     expect(await hop("/en/ort/muenchen", "place-ort")).toBe("/en/place/muenchen");
   });
-  it("a TYPED name (review 2.3.4) is resolved to its page's slug in the same one hop; several or none, the page route's lookup", async () => {
+  it("a TYPED name (review 2.3.4) is resolved to its page's slug in the same one hop; several or none are told at the old address, with those there are", async () => {
     const to = await hop("/de/ort/K%C3%B6ln", "place-ort");
     expect(to).toBe("/de/place/koeln");
     expect(isLegacy(to)).toBe(false);
     expect(await hop("/en/ort/Frankfurt%20am%20Main", "place-ort")).toBe("/en/place/frankfurt-am-main");
-    // a name two pages carry: the page route offers the choice (a 200 page, not a second redirect)
-    expect(await hop("/de/ort/Frankfurt", "place-ort")).toBe("/de/place/Frankfurt");
-    // a catalogue that does not answer: the same fallback, still one counted 301
-    const hits = (): number => lines.filter((l) => l.includes('"legacy_redirect"')).length;
-    const before = hits();
-    const r = await legacyRedirect(u("/de/ort/K%C3%B6ln"), opts(), undefined, index(500).cache);
-    expect([r?.status, r?.headers.get("location")]).toEqual([301, "/de/place/K%C3%B6ln"]);
-    expect(hits()).toBe(before + 1);
+    // an encoded slug is the slug
+    expect(await hop("/de/ort/%6Boeln", "place-ort", [], index(500).cache)).toBe("/de/place/koeln");
+    expect(await told("/en/ort/Frankfurt")).toEqual({ state: "unknown", near: [{ name: "Frankfurt am Main", path: "/en/place/frankfurt-am-main" }, { name: "Frankfurt (Oder)", path: "/en/place/frankfurt-oder" }] });
+    expect(await told("/de/ort/Nirgend%20Wo")).toEqual({ state: "unknown", near: [] });
+    // a catalogue that does not answer names no place and denies none
+    expect(await told("/de/ort/K%C3%B6ln", index(500).cache)).toEqual({ state: "untold" });
   });
   it("an AGS address, with or without its old name, finds the STORED slug in the place catalogue — one hop, the namesake's qualifier included", async () => {
     const asked: string[] = [];
@@ -148,13 +162,14 @@ describe("the place pages: /de/ort/* and the AGS addresses → /<lang>/place/<st
       expect(isPlaceSlug(to.split("/").at(-1)!)).toBe(true);
     }
   });
-  it("a Gemeinde the catalogue does not list, or a catalogue that does not answer, passes the request on — nothing counted", async () => {
-    for (const st of [undefined, 500, 503] as const) {
-      const before = lines.filter((l) => l.includes("legacy_redirect")).length;
-      expect(await legacyRedirect(u("/de/ort/09999999-x"), opts(), undefined, index(st).cache)).toBeNull();
-      if (st !== undefined) expect(await legacyRedirect(u("/de/ort/05315000-koeln"), opts(), undefined, index(st).cache)).toBeNull();
-      expect(lines.filter((l) => l.includes("legacy_redirect")).length).toBe(before);
+  it("a Gemeinde the catalogue does not list is unknown; a catalogue that does not answer denies none", async () => {
+    for (const word of ["ort", "place"]) {
+      expect(await told(`/de/${word}/09999999-x`)).toEqual({ state: "unknown" });
+      for (const st of [500, 503]) expect(await told(`/de/${word}/05315000-koeln`, index(st).cache)).toEqual({ state: "untold" });
     }
+  });
+  it("a path below a name, and a language the site has not, are no legacy address", () => {
+    for (const p of ["/de/ort/koeln/altstadt", "/xx/ort/koeln", "/xx/motorway/a7"]) expect(legacyDecision(u(p)), p).toBeNull();
   });
   it("a new place address is no legacy address", () => {
     for (const p of ["/de/place/koeln", "/en/place/frankfurt-am-main", "/de/place/neustadt-an-der-weinstrasse", "/de/place/K%C3%B6ln"]) expect(legacyDecision(u(p)), p).toBeNull();
@@ -169,25 +184,21 @@ describe("the stretch: ?from=<code>&to=<code>&dir=… → the stretch's path", (
     expect(await hop("/de/autobahn/a7?from=1&to=2", "stretch-lcl")).toBe("/de/autobahn/a7");
     expect(isLegacy("/de/autobahn/a7/nesselwang-to-kempten/towards-wuerzburg")).toBe(false);
   });
-  it("the form's junction slugs are not legacy (the page answers its 303); an API that does not answer passes on", async () => {
+  it("the form's junction slugs are not legacy (the page answers its 303)", () => {
     expect(legacyDecision(u("/de/autobahn/a7?from=nesselwang&to=kempten&dir=pos"))).toBeNull();
     // the form always sends both ends, blank or not: a form submission is never a legacy direction link
-    expect(legacyDecision(u("/de/autobahn/a7?from=&to=&dir=pos"))).toBeNull();
-    expect(await legacyRedirect(u("/de/autobahn/a7?from=20010&to=20040"), opts(), undefined, apiOf(500))).toBeNull();
+    for (const ends of ["from=&to=", "from=", "to="]) expect(legacyDecision(u(`/de/autobahn/a7?${ends}&dir=pos`)), ends).toBeNull();
+    // one code is enough for an old stretch
+    for (const end of ["from=20010", "to=20040"]) expect(legacyDecision(u(`/de/autobahn/a7?${end}`)), end).toMatchObject({ rule: "stretch-lcl", road: "A7" });
   });
   it("review 2.3.4: a bare ?dir= is a pre-#892 direction link — one counted 301 from either word, never two hops", async () => {
     expect(await hop("/de/autobahn/a7?dir=pos", "stretch-lcl")).toBe("/de/autobahn/a7/towards-wuerzburg");
     expect(await hop("/en/motorway/a7?dir=pos&f=1&layer=events", "stretch-lcl")).toBe("/en/autobahn/a7/towards-wuerzburg?f=1&layer=events");
     expect(legacyDecision(u("/de/autobahn/a7?dir=up"))).toBeNull();
   });
-  it("review 2.3.4: a /motorway/ address the API cannot answer still leaves the old word in one hop, counted as `motorway`", async () => {
-    for (const api of [apiOf(500), undefined]) {
-      const before = lines.length;
-      const r = await legacyRedirect(u("/en/motorway/a7?from=20010&to=20040"), opts(), undefined, api);
-      expect([r?.status, r?.headers.get("location")]).toEqual([301, "/en/autobahn/a7?from=20010&to=20040"]);
-      const counted = lines.slice(before).map((l) => JSON.parse(l) as Record<string, unknown>).filter((c) => c["kind"] === "legacy_redirect");
-      expect(counted.map((c) => c["key"])).toEqual(["motorway"]);
-    }
+  it("junctions nobody can read, or a register that holds none of the road's, name no path: untold under either word, never a 301 kept for a day", async () => {
+    const none = (exits: unknown): ApiCache => placeApi({ respond: { listMotorways: () => { const r = a7(200)(); (r.body as { data: Record<string, unknown>[] }).data[0]!["exits"] = exits; return r; } } }).cache;
+    for (const api of [apiOf(500), none([]), none(undefined)]) for (const p of ["/en/motorway/a7?from=20010&to=20040", "/de/autobahn/a7?from=20010&to=20040", "/de/autobahn/a7?dir=pos"]) expect(await told(p, api), p).toEqual({ state: "untold" });
   });
 });
 
@@ -245,15 +256,15 @@ describe("#1166: the lookup and the page after it share the request's two second
   for (const [rule, path] of [["place-ags", "/de/ort/05315000-koeln"], ["place-ort", "/de/ort/K%C3%B6ln"], ["stretch-lcl", "/de/autobahn/a7?from=20010&to=20040"]] as const) {
     it(`${rule}: a lookup gets only what is left of the request's budget, not a fresh 2 s`, async () => {
       vi.useFakeTimers();
-      let done = false;
-      void legacyRedirect(u(path), { timeoutMs: 2_000 }, Date.now() + 300, createApiCache({ baseUrl: API_BASE, fetchImpl: hang as never, env: {} })).then(() => (done = true));
+      let answer: unknown;
+      void legacyAnswer(u(path), { timeoutMs: 2_000 }, createApiCache({ baseUrl: API_BASE, fetchImpl: hang as never, env: {} }), Date.now() + 300).then((a) => (answer = a));
       await vi.advanceTimersByTimeAsync(300);
-      expect(done).toBe(true);
+      expect(answer).toEqual({ state: "untold" });
     });
   }
   it("the middleware opens the budget first and hands the lookup that one, and the place route reads under it too", () => {
     const mw = readFileSync(join(SRC, "middleware.ts"), "utf8");
-    expect(mw).toMatch(/context\.locals\.budgetEndsAt = budgetFrom\(Date\.now\(\), currentAgentClass\(\)\);[\s\S]*legacyRedirect\(context\.url, \{[^}]*\}, context\.locals\.budgetEndsAt[,)]/);
+    expect(mw).toMatch(/context\.locals\.budgetEndsAt = budgetFrom\(Date\.now\(\), currentAgentClass\(\)\);[\s\S]*legacyAnswer\(context\.url, \{[^}]*\}, sitemapApiCache\(env\.apiUrl\), context\.locals\.budgetEndsAt\)/);
     const place = readFileSync(join(SRC, "pages", "[lang]", "place", "[slug].astro"), "utf8");
     expect(place).toContain("endsAt: Astro.locals.budgetEndsAt");
   });

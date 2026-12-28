@@ -231,8 +231,9 @@ export async function fetchMotorwayPageStreamed(
   // the register answered now and holds no such road (an address like /autobahn/a999), and nothing is reported on one: no
   // page. A road the site's own register holds is missing from a half-loaded one: nobody can say
   if (list !== null && !list.stale && junctionsOf(list, road) === null && !MOTORWAY_REGISTER.includes(road) && arr(isObj(cond?.data) ? cond.data["situations"] : null).length === 0) return giveUp({ kind: "not-found" });
-  // segments that name nothing of this road are no page, never the whole road in their place
-  if (chosen?.nothing === true) return giveUp(list?.stale === true ? { kind: "unavailable" } : { kind: "not-found", part: true });
+  // segments that name nothing of this road are no page, never the whole road in their place; an old copy of the register,
+  // or one with no junction of the road, says nothing of them
+  if (chosen?.nothing === true) return giveUp(list?.stale === true || (junctionsOf(list, road) ?? []).length === 0 ? { kind: "unavailable" } : { kind: "not-found", part: true });
   const render = ({ chargingCircle, ...cards }: CardReads): MotorwayApiAnswer => {
     const page = renderMotorwayPage(lang, road, { ...cards, cond, list, exitWays, lines, crossings, chargingBar: { filter: o.chargingFilter ?? NO_CHARGING_FILTER, circle: chargingCircle } }, o.segment, nowOf(), {
       verdict,

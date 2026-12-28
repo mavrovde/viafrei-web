@@ -12,7 +12,7 @@ import { withAgentClass } from "../src/lib/agent-class.js";
 import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
 import { pageLateOf, pageTimingOf } from "../src/lib/page-timing.js";
 import { CRAWLER_PAGE_BUDGET_MS } from "../src/lib/page-budget.js";
-import { PLACE_PAGE_BUDGET_MS, PLACE_PAGE_CARDS_MS, cachedPlaceIndex, clearHeldPlaceIndex, resolvePlacePage, type PlacePageAnswer } from "../src/lib/place-page.js";
+import { PLACE_PAGE_BUDGET_MS, PLACE_PAGE_CARDS_MS, cachedPlaceIndex, clearHeldPlaceIndex, resolvePlacePage, withNear, type PlacePageAnswer } from "../src/lib/place-page.js";
 import { CARDS_MIN_MS, placeFirstRender } from "../src/lib/place-first.js";
 import { PLACE_NAME_CHOICES, placesByName } from "../src/site/places.js";
 import { placesLangXml } from "../src/site/sitemaps.js";
@@ -292,8 +292,16 @@ describe("a place page asked by its name alone (#739)", () => {
     expect(placesByName([{ slug: "bad-toelz" }, { slug: "bad-kissingen" }], "bad")).toEqual([]);
   });
 
-  it("a catalogue that does not answer takes the suggestions away, never the state: no such address is a 404 either way", async () => {
-    for (const index of [500, 503] as const) for (const name of ["köln", "atlantis"]) expect(await resolvePlacePage("de", name, o({ index }))).toEqual({ state: "unknown", near: [] });
+  it("without the catalogue the API's own word still denies a slug, with no suggestions; nothing denies a typed name or an old key", async () => {
+    for (const index of [500, 503] as const) {
+      expect(await resolvePlacePage("de", "atlantis", o({ index }))).toEqual({ state: "unknown", near: [] });
+      for (const name of ["köln", "05315000-koeln"]) expect(await resolvePlacePage("de", name, o({ index })), name).toEqual({ state: "untold" });
+    }
+  });
+
+  it("a slug the API denies is not offered as itself, though the catalogue still lists it", async () => {
+    const { index } = o();
+    expect(await withNear("de", "koeln", index, 500)).toEqual({ state: "unknown", near: [] });
   });
 
   it("caps the choice at PLACE_NAME_CHOICES", () => {

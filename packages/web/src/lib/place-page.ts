@@ -14,7 +14,7 @@ import { LIMITER_PROBLEM, apiProblemsNow } from "./api-problems.js";
 import { notePageLate } from "./page-timing.js";
 import { t } from "../i18n/index.js";
 import type { ApiCache, CachedAnswer } from "../api/cache.js";
-import { lastReportedOf, movedOf, type PageAnswer } from "./page-answer.js";
+import { lastReportedOf, movedOf, type NoPage, type PageAnswer } from "./page-answer.js";
 import { SETTINGS } from "./settings.js";
 import { currentAgentClass } from "./agent-class.js";
 
@@ -185,8 +185,13 @@ function firstName(names: readonly Promise<string | null | undefined>[]): Promis
   });
 }
 
-/** No place at the address, with the places its name may mean (#739): none when the index did not answer in time, and never the address itself. */
-async function withNear(lang: Lang, asked: string, cache: ApiCache, timeoutMs: number): Promise<PlacePageAnswer> {
-  const found = placesByName((await cachedPlaceIndex(cache, timeoutMs)) ?? [], asked).filter((e) => e.slug !== asked);
+/**
+ * No place at the address, with the places its name may mean (#739), never the address itself. Without the index only a
+ * slug, which the API has denied by then, is known to be none: a typed name or an old key may name a place, untold.
+ */
+export async function withNear(lang: Lang, asked: string, cache: ApiCache, timeoutMs: number): Promise<Extract<NoPage, { state: "unknown" | "untold" }>> {
+  const index = await cachedPlaceIndex(cache, timeoutMs);
+  if (index === null && !isPlaceSlug(asked)) return { state: "untold" };
+  const found = placesByName(index ?? [], asked).filter((e) => e.slug !== asked);
   return { state: "unknown", near: found.map((e) => ({ name: e.name, path: placePath(lang, e.slug) })) };
 }
