@@ -80,8 +80,8 @@ export function roadFactsOf(read: BlockRead | null): RoadFacts | null {
   };
 }
 
-/** One part of the page: its head, its jump and what stands under it. */
-type Part = { readonly id: string; readonly title: string; readonly count: number | null; readonly html: string };
+/** One part of the page: its head, its jump and what stands under it. `count`: how many it lists, null where that is not known; none, no jump. */
+type Part = { readonly id: string; readonly title: string; readonly count?: number | null; readonly html: string };
 
 const landLink = (lang: Lang, key: string): string => `<a href="${esc(statePath(lang, STATES[Number(key) - 1]?.slug ?? ""))}" translate="no">${esc(landName(lang, key))}</a>`;
 
@@ -122,11 +122,11 @@ function partsOf(lang: Lang, road: string, f: RoadFacts): readonly Part[] {
   const c = copy.road.facts;
   const at = (title: string): string => fillHtml(title, { road: nameHtml(road) });
   const parts: readonly Part[] = [
-    { id: "road-course", title: at(c.course), count: null, html: courseHtml(lang, f) },
+    { id: "road-course", title: at(c.course), html: courseHtml(lang, f) },
     { id: "road-motorways", title: esc(c.motorways), count: f.motorways.length, html: f.motorways.length === 0 ? "" : pagedRows(lang, f.motorways.map((j) => junctionHtml(lang, j)), '<ul class="roadpage__facts">') },
     { id: "road-charging", title: at(c.charging), count: f.charging.total, html: objectsHtml(lang, read, f.charging, copy.mw.map.charging, "charging") },
     { id: "road-parking", title: at(c.parking), count: f.parking.total, html: objectsHtml(lang, read, f.parking, copy.place.parking.kind.other, null) },
-    { id: "road-messages", title: esc(c.messages), count: null, html: messagesHtml(lang, f.messages) },
+    { id: "road-messages", title: esc(c.messages), html: messagesHtml(lang, f.messages) },
   ];
   return parts.filter((p) => p.html !== "");
 }
@@ -136,17 +136,17 @@ const partHtml = (p: Part): string => `<h2 class="roadpage__group" id="${p.id}">
 /** The facts as the page carries them. */
 type RoadFactsParts = {
   readonly html: string;
-  /** The jumps to those that hold a number of rows. */
+  /** The jumps to those that list something, with how many where that is known. */
   readonly jumps: readonly JumpLink[];
   /** The sources the page's list has to name: those of the answer that do not stand beside their own rows. */
   readonly owed: readonly Attribution[];
 };
 export function roadFactsParts(lang: Lang, road: string, f: RoadFacts): RoadFactsParts {
   const parts = partsOf(lang, road, f);
-  const beside = new Set([...f.charging.nearest, ...f.parking.nearest].map((x) => x.family));
+  const beside = new Set([...f.charging.credits, ...f.parking.credits].map((a) => a.family));
   return {
     html: parts.map(partHtml).join(""),
-    jumps: parts.flatMap((p) => (p.count === null ? [] : [{ target: p.id, label: raw(p.title), count: p.count }])),
+    jumps: parts.flatMap((p) => (p.count === undefined ? [] : [{ target: p.id, label: raw(p.title), count: p.count }])),
     owed: f.read.meta.attribution.filter((a) => !beside.has(a.family)),
   };
 }

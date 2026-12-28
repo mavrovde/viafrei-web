@@ -24,6 +24,14 @@ export function withoutFuel(e: ApiEnvelope<unknown>): ApiEnvelope<unknown> {
   if (!isObj(data)) return { data: null, meta: picked(meta, META) };
   const rows = new Set([data["charging"], data["parking"]].flatMap((v) => objs(rowOf(v)["nearest"])).map((x) => x["sourceFamily"]));
   const attribution = objs(meta["attribution"]).filter((a) => a["domain"] !== ENERGY || rows.has(a["family"]));
+  // a kind's count is over all its sources: with one left out that may be among them, only a count of the rows listed stays
+  const leftOut = attribution.length < objs(meta["attribution"]).length;
+  const counted = Object.fromEntries(
+    (["charging", "parking"] as const).flatMap((k) => {
+      const v = data[k];
+      return leftOut && isObj(v) && Number(v["total"]) > objs(v["nearest"]).length ? [[k, { ...v, total: null }]] : [];
+    }),
+  );
   const kept = new Set(attribution.map((a) => a["family"]));
   const byFamily = Object.entries(rowOf(meta["notesByFamily"]));
   // a note only a source left out states goes with it; one no source is named for stays
@@ -33,7 +41,7 @@ export function withoutFuel(e: ApiEnvelope<unknown>): ApiEnvelope<unknown> {
     return strs(rowOf(meta["notes"])[kind]).filter((n) => stays.has(n) || !goes.has(n));
   };
   return {
-    data: picked(data, DATA),
+    data: { ...picked(data, DATA), ...counted },
     meta: {
       ...picked(meta, META),
       asOf: null,

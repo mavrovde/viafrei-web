@@ -15,12 +15,13 @@ import { exampleOf } from "./api-mock.js";
 type Json = Record<string, unknown>;
 const one = (html: string, selector: string): El => all(html, selector)[0]!;
 type Ex = { data: Json; meta: Json };
-const credit = (family: string, name: string): Json => ({ family, domain: "roads", publisher: name, text: name, licence: "CC BY 4.0", licenceUrl: "https://licences.example/cc-by-4-0", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: `https://${family}.example/` });
+const credit = (family: string, name: string, domain = "roads"): Json => ({ family, domain, publisher: name, text: name, licence: "CC BY 4.0", licenceUrl: "https://licences.example/cc-by-4-0", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: `https://${family}.example/` });
 const object = (o: Json = {}): Json => ({ id: "x-1", name: "Rathaus", operator: "Stadtwerke", town: "Musterstadt", slug: "rathaus-musterstadt", lat: 50.94, lon: 6.95, distanceM: 40, sourceFamily: "charge_a", ...o });
 const EMPTY: Json = { road: "B51", state: null, permanent: true, states: [], towns: [], junctionCount: 0, firstJunction: null, lastJunction: null, motorwayJunctions: [], messages: { total: 0, firstSeen: null, lastSeen: null, kinds: [] }, fuel: null, charging: null, parking: null };
-const read = (data: Json): BlockRead => {
+const LISTS = [credit("list_a", "Straßenliste"), credit("charge_a", "Ladeliste"), credit("park_a", "Parkliste"), credit("fuel_a", "Tankliste")];
+const read = (data: Json, attribution: readonly Json[] = LISTS): BlockRead => {
   const ex = exampleOf<Ex>("getRoadFacts");
-  return { data: { ...EMPTY, ...data }, meta: metaOf({ ...ex.meta, attribution: [credit("list_a", "Straßenliste"), credit("charge_a", "Ladeliste"), credit("park_a", "Parkliste"), credit("fuel_a", "Tankliste")], notes: { condition: [], purpose: [] }, notesByFamily: { fuel_a: { condition: [], purpose: ["Nur für Verbraucher."] } } })!, heldMs: 0, stale: false };
+  return { data: { ...EMPTY, ...data }, meta: metaOf({ ...ex.meta, attribution, notes: { condition: [], purpose: [] }, notesByFamily: { fuel_a: { condition: [], purpose: ["Nur für Verbraucher."] } } })!, heldMs: 0, stale: false };
 };
 const partsOf = (data: Json, lang: (typeof LIVE_LANGS)[number] = "de") => {
   return roadFactsParts(lang, "B 51", roadFactsOf(read(data))!);
@@ -39,7 +40,7 @@ describe("the facts of an answer", () => {
   it("the contract's example is read whole", () => {
     const ex = exampleOf<Ex>("getRoadFacts");
     const f = roadFactsOf({ data: ex.data, meta: metaOf(ex.meta)!, heldMs: 0, stale: false })!;
-    expect(f).toMatchObject({ permanent: true, lands: ["07", "10"], junctions: { total: 3, first: "Nordkreuzung", last: "Südkreuzung" }, charging: { total: 0, nearest: [] }, parking: { total: 0, nearest: [] }, messages: { total: 3, first: new Date("2026-03-27T22:00:00Z"), last: new Date("2026-03-29T23:00:00Z") } });
+    expect(f).toMatchObject({ permanent: true, lands: ["07", "10"], junctions: { total: 3, first: "Nordkreuzung", last: "Südkreuzung" }, charging: { total: 0, nearest: [] }, parking: { total: null, nearest: [] }, messages: { total: 3, first: new Date("2026-03-27T22:00:00Z"), last: new Date("2026-03-29T23:00:00Z") } });
     expect(f.towns.map((t) => t.slug)).toEqual(["gemeinde-07", "gemeinde-10"]);
     expect(roadFactsOf(read({ towns: [{ ags: "1" }, { ags: "2", name: "Ort" }] }))!.towns).toEqual([{ ags: "2", name: "Ort", slug: null }]);
     expect(f.motorways.map((j) => j.page)).toEqual(["exit-1-sausneskamp", "exit-2-scheirlauckingen", "exit-3-gautminwerder", "exit-gautminwerder"]);
@@ -105,6 +106,34 @@ describe("the road page's lasting parts", () => {
     // a car park has no page of its own: its name is no link, whatever slug is stated
     expect(all(html, "li a").some((a) => (a.attrs["href"] ?? "").startsWith("/"))).toBe(false);
     expect(rowsOf(partsOf({ parking: { total: 1, nearest: [object({ sourceFamily: "park_a", name: null, operator: null, town: null })] } }).html)).toEqual(["Parkplatz · Karte"]);
+  });
+
+  describe("a count stands only beside every source that may be in it", () => {
+    const facts = (kind: "charging" | "parking", total: number | null, family: string, ...more: readonly Json[]) => {
+      const p = roadFactsParts("de", "B 51", roadFactsOf(read({ [kind]: { total, nearest: [object({ sourceFamily: family })] } }, [credit("list_a", "Straßenliste"), ...more]))!);
+      return { note: all(p.html, "p.roadpage__note").map(text), line: text(one(p.html, "footer.roadpage__src")), count: p.jumps[0]!.count, owed: p.owed.map((a) => a.family) };
+    };
+    const charge = [credit("charge_a", "Ladeliste", "energy"), credit("charge_b", "Zweite Ladeliste", "energy")] as const;
+    const park = [credit("park_a", "Parkliste", "parking"), credit("park_b", "Zweite Parkliste", "parking")] as const;
+    it("charging: with another source of such objects in the answer the count is left out, in the note and in the jump", () => {
+      expect(facts("charging", 9, "charge_a", charge[0])).toMatchObject({ note: ["Mindestens: 9. Der Straße am nächsten:"], count: 9 });
+      for (const other of [charge[1], park[0]]) expect(facts("charging", 9, "charge_a", charge[0], other), String(other["family"])).toMatchObject({ note: [], count: null, owed: ["list_a", other["family"]] });
+      expect(facts("charging", 9, "charge_a", ...charge).line).not.toContain("Zweite");
+      // the rows are all there is: each one's source is credited
+      expect(facts("charging", 1, "charge_a", ...charge)).toMatchObject({ note: [], count: 1 });
+      expect(facts("charging", null, "charge_a", charge[0])).toMatchObject({ note: [], count: null });
+    });
+    it("car parks: every parking source is credited beside the count; one of energy that may be counted too leaves it out, and is not credited here", () => {
+      const both = facts("parking", 9, "park_a", ...park);
+      expect(both).toMatchObject({ note: ["Mindestens: 9. Der Straße am nächsten:"], count: 9, owed: ["list_a"] });
+      expect(both.line).toContain("Zweite Parkliste");
+      const fuel = facts("parking", 9, "park_a", ...park, credit("fuel_a", "Tankliste", "energy"));
+      expect(fuel).toMatchObject({ note: [], count: null, owed: ["list_a", "fuel_a"] });
+      expect(fuel.line).not.toContain("Tankliste");
+    });
+    it("a kind without a row credits nothing beside it: its sources stay in the page's own list", () => {
+      expect(roadFactsParts("de", "B 51", roadFactsOf(read({ parking: { total: 0, nearest: [] } }, [...park]))!).owed.map((a) => a.family)).toEqual(["park_a", "park_b"]);
+    });
   });
 
   it("filling stations are no part of the page's facts, whatever an answer holds of them", () => {

@@ -56,6 +56,14 @@ describe("GET /fragment/road-fuel", () => {
     expect(a.cache.stats().entries).toBe(0);
     expect([...a.m.calls[0]!.url.searchParams.keys()]).not.toContain("state");
   });
+  it("the count is left out while another source of such objects is in the answer: it may be counted, and is not credited here", async () => {
+    const ex = exampleOf<Ex>("getRoadFacts");
+    const other = { ...(ex.meta["attribution"] as Json[])[0], family: "charge_a", domain: "energy", text: "Ladeliste" };
+    const body = { ...ex, data: { ...ex.data, fuel: { total: 7, nearest: [STATION] } }, meta: { ...ex.meta, attribution: [...(ex.meta["attribution"] as Json[]), other] } };
+    const { html } = await ask("road=b51&lang=de", PERSON, { status: 200, body });
+    expect(html).toContain("Tankstelle Mitte");
+    expect(html).not.toMatch(/Mindestens|Ladeliste/u);
+  });
   it("a Land's road is asked in its Land", async () => {
     const { m } = await ask("road=nw%2Fl249&lang=de");
     expect([m.calls[0]!.url.pathname, m.calls[0]!.url.searchParams.get("state")]).toEqual(["/v1/roads/L249/facts", "05"]);

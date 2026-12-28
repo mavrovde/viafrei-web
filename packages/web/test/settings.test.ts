@@ -371,6 +371,14 @@ describe("at boot", () => {
   });
 });
 
+describe("what lies on a road (viafrei-web#358)", () => {
+  it("is kept a day at most: the licence ruling covers no longer time", () => {
+    expect(SETTING_SPECS.roadFactsMaxStaleMs.max).toBe(24 * 3_600_000);
+    expect(readSettings(env("roadFactsMaxStaleMs", "86400000")).roadFactsMaxStaleMs).toBe(86_400_000);
+    expect(() => readSettings(env("roadFactsMaxStaleMs", "86400001"))).toThrow(/WEB_ROAD_FACTS_MAX_STALE_MS/u);
+  });
+});
+
 describe("docs/settings.md", () => {
   it("lists every setting with its default and range, and nothing else", () => {
     const doc = readFileSync(join(import.meta.dirname, "../../../docs/settings.md"), "utf8");

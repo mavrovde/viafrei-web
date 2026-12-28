@@ -46,6 +46,18 @@ describe("the answer without its filling stations", () => {
     expect(meta["notes"]).toEqual({ condition: ["loose"], purpose: ["both", "of charge"] });
     expect(Object.keys(meta["notesByFamily"] as Json)).toEqual(["charge"]);
   });
+  it("with a source left out, a count over more than the rows listed goes too: that source may be in it", () => {
+    const row = (sourceFamily: string): Json => ({ sourceFamily });
+    const totals = (fuel: readonly Json[]): unknown[] => {
+      const data = { charging: { total: 9, nearest: [row("charge")] }, parking: { total: 1, nearest: [row("park")] } };
+      const kept = cut({ data, meta: { attribution: [{ family: "charge", domain: "energy" }, { family: "park", domain: "parking" }, ...fuel] } });
+      expect((kept.data["charging"] as Json)["nearest"]).toEqual([row("charge")]);
+      expect(JSON.stringify(kept)).not.toContain("fuel");
+      return [(kept.data["charging"] as Json)["total"], (kept.data["parking"] as Json)["total"]];
+    };
+    expect(totals([])).toEqual([9, 1]);
+    expect(totals([{ family: "fuel", domain: "energy" }])).toEqual([null, 1]);
+  });
   it("a field nobody has read yet is not kept; no such answer has no data, and a missing meta nothing in it", () => {
     expect(cut({ data: { road: "B51", hydrogen: 1 }, meta: { related: [] } }).data).toEqual({ road: "B51" });
     expect(cut({ data: "x", meta: { language: "de", asOf: "y" } })).toStrictEqual({ data: null, meta: { language: "de" } });
