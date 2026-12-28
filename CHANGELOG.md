@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.34.1](https://github.com/mavrovde/viafrei-web/compare/v0.34.0...v0.34.1) (2026-12-28)
+
+
+### Fixed
+
+* **overload:** a queue of a moment refuses nobody ([#380](https://github.com/mavrovde/viafrei-web/issues/380)) ([00dffac](https://github.com/mavrovde/viafrei-web/commit/00dffac2a9915b8a883914aa59c4d7658613647b))
+
 ## [0.34.0](https://github.com/mavrovde/viafrei-web/compare/v0.33.0...v0.34.0) (2026-12-28)
 
 
