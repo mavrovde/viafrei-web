@@ -11,6 +11,10 @@
  *     `FuelStationData.slug`; another slug in the answer is a move to it, no answer what the API said (`toldBy`).
  *   - `describeLocation` at the station's point: the town (its place page), the Land, the nearest junction, each
  *     credited to the family the answer names for it, as the charging page reads them.
+ * A station its source reports no longer (`meta.page.lastReportedAt`, data-steward ruling 2026-12-28, F3 to F7): name,
+ * brand, address, point and what is nearby stay; no price, opening state or hours, no price slot, no graph and no
+ * refresh; the Tankerkönig line and the MTS-K note, else the price block's, stand on the page itself.
+ *
  * The page itself shows no price: the prices are a person's request (`fuelStationApiRoute`), behind the same gate.
  */
 import { esc, landNameOf } from "@viafrei/design";
@@ -21,7 +25,8 @@ import type { Attribution } from "../shared/answer-meta.js";
 import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personsFragment, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
 import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
 import { energyHeadOf, type EnergyPageAnswer } from "../lib/energy-page.js";
-import { movedOf, type PageAnswer, toldBy } from "../lib/page-answer.js";
+import { notReportedText } from "../lib/not-reported.js";
+import { lastReportedOf, movedOf, type PageAnswer, toldBy } from "../lib/page-answer.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
 import { motorwayExitPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
@@ -41,7 +46,7 @@ import { placeCardsArea } from "../features/place/set.js";
 import { readPlaceCardsBundle } from "../features/place/reads.js";
 import { cardsLater, cardsLaterArea } from "../lib/place-cards-later.js";
 import type { ObjectArea } from "../lib/object-area.js";
-import { addressText, distanceText, fuelFootHtml, gemeindeOf, GRADE_ORDER, isGrade, priceText, rulingLinesOf, type Grade } from "./place-fuel.js";
+import { addressText, distanceText, fuelFootHtml, gemeindeOf, GRADE_ORDER, isGrade, priceText, rulingLinesOf, type Grade, withTankerkoenigNotes } from "./place-fuel.js";
 import { isObj, num, str } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 
@@ -156,15 +161,16 @@ const dataAttr = (name: string, v: string | null): string => (v === null ? "" : 
  * The page's fragment: the head on the root, the prices slot, the charging sites nearby (`near`, the charging card's
  * rows within `ENERGY_NEAR_M`: each a link to its page, only those whose feed's line the answer carries, each line in
  * the sources), the lead, the facts and the sources. Production's fuel page names them (0.11.7, #1167 S3).
+ * `lastReportedAt`: the station is reported no longer, so no slot and no lead that speaks of prices.
  */
-export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: FuelPageStation, location: BlockRead | null, nearRead: BlockRead | null = null): string {
+export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: FuelPageStation, location: BlockRead | null, nearRead: BlockRead | null = null, lastReportedAt?: string): string {
   const e = BLOCKS_COPY[lang].energy;
   const w = location === null ? { town: null, land: null, exit: null } : whereaboutsOf(location.data);
   // the search head (`heads.ts`): the name, the street and the record's own town (never the whereabouts', a read that
   // can fail); around the clock from the record only
-  const { title, description } = fuelHead(lang, { who: s.name, own: null, street: s.street, postcode: s.postcode, town: s.city }, s.wholeDay);
+  const { title, description } = fuelHead(lang, { who: s.name, own: null, street: s.street, postcode: s.postcode, town: s.city }, s.wholeDay, lastReportedAt === undefined ? null : notReportedText(lang, lastReportedAt));
   const { facts, used } = factsOf(lang, s, w);
-  const slot =
+  const slot = lastReportedAt !== undefined ? "" :
     `<div class="energypage__prices" data-station="${esc(slug)}"><h2>${esc(e.prices)}</h2>` +
     `<p class="energypage__pricesjs">${esc(e.noScript)}</p>` +
     `<p class="energypage__pricesloading" hidden>${esc(e.loading)}</p>` +
@@ -172,8 +178,8 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
     `<div class="energypage__pricesout"></div></div>`;
   const near = nearNamed(nearRead);
   const nearList = near.length === 0 ? "" : `<h2>${esc(e.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => nearItem(lang, n.site)).join("")}</ul>`;
-  // the station's answer notes its prices, and those stand in the slot under a credit of their own
-  const named = { ...station.meta, notes: { condition: [], purpose: [] }, notesByFamily: {} };
+  // the station's answer notes its prices, and those stand in the slot under a credit of their own; without a slot, here
+  const named = lastReportedAt !== undefined ? withTankerkoenigNotes(station.meta) : { ...station.meta, notes: { condition: [], purpose: [] }, notesByFamily: {} };
   const credits = creditsOfSeveral(lang, [named, location?.meta, nearRead?.meta], pageLines(s, station, location, used, near));
   const head =
     ` data-kind="fuel" data-slug="${esc(slug)}"` +
@@ -193,7 +199,7 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
     (first.length === 0 ? "" : `<div class="pagefirst" id="page-first"><p class="energypage__first">${first.join(" · ")}</p></div><!--/page-first-->`) +
     slot +
     nearList +
-    `<p class="lead">${esc(e.fuelLead)}</p>` +
+    (lastReportedAt === undefined ? `<p class="lead">${esc(e.fuelLead)}</p>` : "") +
     `<ul class="energypage__facts">${facts.join("")}</ul>` +
     `<p class="energypage__all"><a href="${esc(pathFor("fuel", lang))}">${esc(e.allFuel)}</a></p>` +
     `<h2>${esc(e.sources)}</h2><div class="energypage__sources">${sourcesFoot(lang, credits)}</div>` +
@@ -211,17 +217,22 @@ async function readFuelStation(cache: ApiCache, lang: Lang, slug: string, o: { r
   const moved = movedOf(answer, "fuel", lang, { slug }, station?.slug);
   if (moved !== null) return moved;
   if (read === null || station === null) return { state: "untold" };
-  return { state: "current", path: energyPath("fuel", lang, slug), read, station };
+  const path = energyPath("fuel", lang, slug);
+  const last = lastReportedOf(answer);
+  if (last.lastReportedAt === undefined) return { state: "current", path, read, station };
+  // reported no longer: its last facts without a price, a state or hours, and never without the ruling's line and note
+  return rulingLinesOf(read.meta) === null ? { state: "untold" } : { state: "current", ...last, path, read, station: { ...station, prices: [], closed: false, wholeDay: false } };
 }
 
 /** The fuel station's page from the API, with its around block (#1188). */
 export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { readonly cache: ApiCache; readonly timeoutMs?: number }): Promise<EnergyPageAnswer> {
   const r = await readFuelStation(api.cache, lang, raw, api);
   if (r.state !== "current") return r;
+  const last = r.lastReportedAt === undefined ? {} : { lastReportedAt: r.lastReportedAt };
   const at = pointOf(r.station);
   if (at === null) {
-    const html = renderFuelPage(lang, raw, r.read, r.station, null, null);
-    return { state: "current", slug: raw, path: r.path, head: energyHeadOf(html, "fuel", raw), area: { kind: "none" } };
+    const html = renderFuelPage(lang, raw, r.read, r.station, null, null, r.lastReportedAt);
+    return { state: "current", ...last, slug: raw, path: r.path, head: energyHeadOf(html, "fuel", raw), area: { kind: "none" } };
   }
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   // owner 2026-12-21: anyone but a verified crawler gets the cards in the browser (`lib/place-cards-later.ts`): no bundle here
@@ -239,9 +250,9 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
   // card's place and the zone's entry), so it is read after them
   const reads = later ? null : await readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(place === null ? {} : { placeId: place.slug, town: place.label }) });
   const nearRead = reads === null ? nearBeside : nearOf(reads.charging);
-  const html = renderFuelPage(lang, raw, r.read, r.station, location, nearRead);
+  const html = renderFuelPage(lang, raw, r.read, r.station, location, nearRead, r.lastReportedAt);
   const area: ObjectArea = reads === null ? await cardsLaterArea({ lang, kind: "fuel", at, label }, place) : await placeCardsArea(api.cache, lang, at, label, { place, ...t, reads });
-  return { state: "current", slug: raw, path: r.path, head: energyHeadOf(html, "fuel", raw), area };
+  return { state: "current", ...last, slug: raw, path: r.path, head: energyHeadOf(html, "fuel", raw), area };
 }
 
 /** The station's point as the API's `at` asks it, or null when the station has none. */
@@ -288,6 +299,8 @@ export async function fuelStationApiRoute(req: Request, o: { readonly cache: Api
   if (r.state !== "current") return fuelAnswer(r.state === "untold" ? 502 : 404, "");
   const html = renderFuelPrices(lang, r.read, r.station, o.now?.() ?? new Date());
   if (html === null) return fuelAnswer(502, "");
+  // a station reported no longer has no price to ask for: a page still open from before says so
+  if (r.lastReportedAt !== undefined) return fuelAnswer(200, html);
   // #712: a person's view asks the site door about the station's point; a refresh still pending in the queue is
   // wrapped to be re-read (`data-vf-refill`) until it settles
   const { lat, lon } = r.station;

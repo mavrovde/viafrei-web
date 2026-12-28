@@ -12,6 +12,9 @@
  * view (`lib/fuel-station.ts`). A charging site's page carries no fuel data (S3: the charging page names no
  * fuel station — no brand, street, slug or Tankerkönig credit) and no script of its own.
  *
+ * A fuel station its source reports no longer (`locals.lastReportedAt`, data-steward ruling 2026-12-28, F5) carries no
+ * graph: data for machines cannot say the notice, so it would name the station as one that is there.
+ *
  * #1188: under the object, "In der Nähe" — THE around block of every object page (`components/AroundBlock.astro`, the
  * station page's), the place cards of the object's cell with the object itself left out (`lib/object-area.ts`). Its
  * fuel card is the deferred frame (no price, no station name, no credit), filled for a person by the place pages' own
@@ -50,6 +53,7 @@ const { kind, lang, slug, head, area = { kind: "none" } } = Astro.props;
 const name = head.name ?? slug.replace(/-[a-z]{10}$/, "");
 const path = energyPath(kind, lang, slug);
 const title = head.title ?? `${name} – ViaFrei`;
+const graph = kind !== "fuel" || Astro.locals.lastReportedAt === undefined;
 const board = kind === "fuel" ? t(lang, "fuelPage.title") : null;
 const meta = { title: fitTitle(title), description: fitDescription(head.description ?? title) };
 const h1 = head.h1 ?? title.replace(/\s[—–]\sViaFrei$/u, "");
@@ -73,7 +77,7 @@ if (refills) Astro.locals.hasScript = true;
   lang={lang}
   page={kind === "fuel" ? "fuel" : "start"}
   {...(archive ? { robots: "noarchive" as const } : {})}
-  dynamic={{ ...meta, path, alternates, jsonLd: energyJsonLd(kind, lang, name, meta.title, meta.description, path, { street: head.street, postcode: head.postcode, city: head.city, lat: head.lat, lon: head.lon }, board) }}
+  dynamic={{ ...meta, path, alternates, ...(graph ? { jsonLd: energyJsonLd(kind, lang, name, meta.title, meta.description, path, { street: head.street, postcode: head.postcode, city: head.city, lat: head.lat, lon: head.lon }, board) } : {}) }}
 >
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={energyCrumbs(kind, lang, name, path, board)} namesFrom={kind === "fuel" ? 2 : 1} />

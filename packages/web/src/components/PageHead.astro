@@ -10,8 +10,7 @@
  */
 import { takeHeaderIsland, takeSheet } from "../lib/header-island.js";
 import SheetLink from "./SheetLink.astro";
-import { t } from "../i18n/index.js";
-import { berlinDayOf, calendarDay } from "../lib/dates.js";
+import { notReportedText } from "../lib/not-reported.js";
 import type { Lang } from "../site/pages.js";
 
 interface Props {
@@ -48,7 +47,7 @@ const sheet = linkSheet ? takeSheet(Astro.locals) : null;
 
 <Fragment set:html={open} />
   {h1Translate ? <h1 id={h1Id}>{h1}</h1> : <h1 id={h1Id} translate="no">{h1}</h1>}
-  {last !== undefined && <p class="lead" id="last-reported">{t(lang, "notReported", { date: calendarDay(berlinDayOf(new Date(last)), lang) })}</p>}
+  {last !== undefined && <p class="lead" id="last-reported">{notReportedText(lang, last)}</p>}
   {first !== null && <div class="pagefirst" id="page-first" set:html={first} />}
   <slot />
   {island !== null && <script is:inline set:html={island} />}

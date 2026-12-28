@@ -132,10 +132,11 @@ export const priceText = (lang: Lang, eur: number): string => numberFormat(TAGS[
  * it German, whatever the language of the answer.
  */
 export function fuelFootHtml(lang: Lang, ctx: RenderContext, tk: Attribution): string {
-  const { notesByFamily, notes } = ctx.meta;
-  const meta = { ...ctx.meta, notesByFamily: Object.keys(notesByFamily).length > 0 ? notesByFamily : { tankerkoenig: notes } };
-  return `<footer class="pcard__foot">${sourcesFoot(lang, creditsOf({ ...ctx, meta }, [tk]))}</footer>`;
+  return `<footer class="pcard__foot">${sourcesFoot(lang, creditsOf({ ...ctx, meta: withTankerkoenigNotes(ctx.meta) }, [tk]))}</footer>`;
 }
+
+/** An answer whose notes name no family, with them beside the Tankerkönig line. */
+export const withTankerkoenigNotes = <M extends BlockRead["meta"]>(meta: M): M => (Object.keys(meta.notesByFamily).length > 0 ? meta : { ...meta, notesByFamily: { tankerkoenig: meta.notes } });
 
 /** Whether the answer carries the ruling's line, linked, and its note verbatim: else no price may be shown. */
 export function rulingLinesOf(meta: BlockRead["meta"]): Attribution | null {

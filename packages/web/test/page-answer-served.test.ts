@@ -333,7 +333,7 @@ describe("every kind of object page, in every state", () => {
   });
 
   it("not reported for less than the wait: the page with the last facts, saying since when; nothing of it while its source lists it", async () => {
-    for (const [kind, { page, op }] of RENAMED.filter(([k]) => k !== "fuel")) {
+    for (const [kind, { page, op }] of RENAMED) {
       const slug = page.split("/")[3]!;
       const said = async (at: string | null): Promise<string | undefined> => {
         await api({ [op!]: under(recorded(op!), slug, { state: "current", slug, lastReportedAt: at }) });
@@ -347,6 +347,37 @@ describe("every kind of object page, in every state", () => {
       expect(await said(null), kind).toBeUndefined();
     }
   }, 120_000);
+
+  it("a fuel station not reported: its name, address and point under the notice, with no price, state, hours, graph or script, and the source's line and note on the page", async () => {
+    const { page } = KINDS.fuel;
+    const e = recorded("getFuelStation");
+    const note = "Hinweis zu den Kraftstoffpreisdaten (MTS-K)";
+    const read = async (at: string | null): Promise<string> => {
+      await api({ getFuelStation: under(e, SITE, { state: "current", slug: SITE, lastReportedAt: at }) });
+      const r = await fetched(page, "person");
+      expect(r.status).toBe(200);
+      return r.html;
+    };
+    // the recorded station is open around the clock and has prices: while it is reported, its page says so
+    const before = await read(null);
+    for (const held of ["energypage__prices", "GasStation", "Rund um die Uhr", "/fragment/fuel-station"]) expect(before, held).toContain(held);
+    const html = await read("2026-12-13T23:30:00Z");
+    expect(html).not.toMatch(/class="energypage__prices|GasStation|ld\+json|Rund um die Uhr|\/fragment\/fuel-station|1,71|data-station=/u);
+    expect(text(first(html, "h1")!)).toContain("Beispiel-Tankstelle 1");
+    expect(html.indexOf('id="last-reported"')).toBeGreaterThan(html.indexOf("<h1"));
+    expect(html.indexOf('id="last-reported"')).toBeLessThan(html.indexOf('id="page-first"'));
+    expect(text(first(html, ".energypage__facts")!)).toContain("Beispielweg 1, 50000 Beispielstadt");
+    expect(first(html, 'meta[name="description"]')?.attrs["content"]).toContain("Nicht mehr gemeldet seit dem 14. Dezember 2026.");
+    expect(first(html, 'meta[name="robots"]')?.attrs["content"]).toBe("noarchive");
+    const sources = text(first(html, ".energypage__sources")!);
+    expect(sources).toContain("MTS-K, CC BY 4.0");
+    expect(sources.split(note)).toHaveLength(2);
+    // the prices' fragment for a person: no price, and no wait for one
+    const asked = await fetch(`${origin}/fragment/fuel-station?station=${SITE}&lang=de`, { headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-dest": "empty", "sec-fetch-mode": "cors" } });
+    const block = await asked.text();
+    expect([asked.status, block.includes("kein aktueller Preis")]).toEqual([200, true]);
+    expect(block).not.toMatch(/\d,\d{2}|data-vf-refill/u);
+  }, 60_000);
 });
 
 describe("nobody can empty the held pages with a misspelt address", () => {
