@@ -69,6 +69,8 @@ export type EnergyPageAnswer =
   | { readonly kind: "unavailable" }
   /** `gonePath`, here and below: this page's address, when the API itself said its slug names nothing (`locals.gonePath`). */
   | { readonly kind: "missing"; readonly gonePath?: `/${string}` }
-  /** An older address the API knows under another slug, or a site it says is closed for good: 410, no redirect, no link. */
+  /** An older address of a site that is still there (owner 2026-12-28): 301 to the page the API answers it under. */
+  | { readonly kind: "redirect"; readonly to: `/${string}` }
+  /** A site the API says is closed for good: 410, no redirect, no link. */
   | { readonly kind: "gone"; readonly gonePath?: `/${string}` }
   | { readonly kind: "page"; readonly slug: string; readonly path: `/${string}`; readonly head: EnergyHead; readonly area: ObjectArea };

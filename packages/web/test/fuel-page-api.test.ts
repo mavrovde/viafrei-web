@@ -168,9 +168,10 @@ describe("the fuel station page from the API", () => {
     expect(a.head.html).toContain(`data-station="${SLUG}"`);
   });
 
-  it("another slug in the answer is the gone page (410), never a 301; the API's 404 the 404 page; a malformed slug asks nothing", async () => {
+  it("another slug in the answer is a move to it; the API's 410 the gone page, its 404 the 404 page; a malformed slug asks nothing", async () => {
     const old = api({ getFuelStation: () => station({ slug: "belnan-neu-beispielweg-2" }) });
-    expect(await resolveFuelPageFromApi("de", SLUG, { cache: old.cache })).toEqual({ kind: "gone" });
+    expect(await resolveFuelPageFromApi("de", SLUG, { cache: old.cache })).toEqual({ kind: "redirect", to: "/de/fuel/belnan-neu-beispielweg-2" });
+    expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => problem(410, "gone") }).cache })).toEqual({ kind: "gone" });
     expect(old.m.calls.map((c) => c.operationId)).toEqual(["getFuelStation"]);
     // the price fragment answers the page's own slug only: an older address is no station of its own
     expect((await fuelStationApiRoute(frag(`station=${SLUG}&lang=de`), { cache: api({ getFuelStation: () => station({ slug: "belnan-neu-beispielweg-2" }) }).cache, timeoutMs: 2_000 })).status).toBe(404);

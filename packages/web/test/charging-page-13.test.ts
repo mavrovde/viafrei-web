@@ -176,17 +176,19 @@ describe("a charging site's page from the API", () => {
     expect(first(html, ".energypage__near")).toBeNull();
   });
 
-  it("the 404, the gone page for an answer under another slug (410, never a 301) and the 503", async () => {
+  it("the 404, the gone page for the API's 410, the move of an answer under another slug and the 503", async () => {
     // getChargingSite.chargingId takes the slug (the contract since group 1): the API's 404 is the 404 page
     expect((await page("de", { getChargingSite: () => problem(404, "not-found") })).a).toEqual({ kind: "missing", said: true });
     // its 410: the site a former address named is closed
     expect((await page("de", { getChargingSite: () => problem(410, "gone") })).a).toEqual({ kind: "gone", said: true });
-    expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) })).a).toEqual({ kind: "gone" });
+    expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) })).a).toEqual({ kind: "moved", slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" });
+    // a slug no page can have is never an address to send anyone to
+    expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "//evil.example/x" })) })).a.kind).not.toBe("moved");
     expect((await page("de", { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ kind: "failed" });
     expect((await page("de", { getChargingSite: () => ok({ data: {}, meta: snap("getChargingSite").meta }) })).a).toEqual({ kind: "failed" });
   });
 
-  it("the route's answers: nothing asked for a slug that cannot be a page; 404, 410 for an answer under another slug (never a 301), 503 and the page with its around block", async () => {
+  it("the route's answers: nothing asked for a slug that cannot be a page; 404, 410, a move for an answer under another slug, 503 and the page with its around block", async () => {
     const run = async (raw: string, r: Respond = {}) => {
       const { m, cache } = apiOf(r);
       return { m, a: await resolveChargingPageFromApi("de", raw, { cache, now: () => NOW }) };
@@ -198,8 +200,8 @@ describe("a charging site's page from the API", () => {
     expect((await run(SLUG, { getChargingSite: () => problem(410, "gone") })).a).toEqual({ kind: "gone", gonePath: `/de/charging/${SLUG}` });
     expect((await run(SLUG, { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ kind: "unavailable" });
     const moved = await run(SLUG, { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) });
-    expect(moved.a).toEqual({ kind: "gone" });
-    // gone reads nothing past the site: no whereabouts, no cards
+    expect(moved.a).toEqual({ kind: "redirect", to: "/de/charging/tanke-koeln-ludwigstrasse-6-qwertzuiop" });
+    // a move reads nothing past the site: no whereabouts, no cards
     expect(moved.m.calls.map((c) => c.operationId)).toEqual(["getChargingSite"]);
     const p = await run(SLUG);
     expect(p.a.kind).toBe("page");
