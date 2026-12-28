@@ -4,13 +4,17 @@
  * the road is not lasting.
  */
 import { all, text } from "@viafrei/design/testing";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
-import { resolveRoadPageFromApi, roadIsIndexable } from "../src/blocks/road-page.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { resolveRoadPageFromApi, ROAD_FACTS_READ_MS, roadIsIndexable } from "../src/blocks/road-page.js";
+import { withAgentClass } from "../src/lib/agent-class.js";
+import { apiProblemsOf, inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
 import { clearHeldRoads } from "../src/lib/road-list.js";
 import { API_BASE, createApiMock, exampleOf, problem, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Json = Record<string, unknown>;
+const UNREAD = BLOCKS_COPY.de.road.facts.unread;
 type Ex = { data: Json; meta: Json };
 const ok = (operation: string, data: Json): MockReply => {
   const ex = exampleOf<Ex>(operation);
@@ -43,20 +47,20 @@ describe("a road page's lasting content", () => {
     expect([call.url.pathname, call.url.search]).toEqual(["/v1/roads/B51/facts", "?lang=de"]);
   });
 
-  it("stands with nothing reported: the towns, the course, the junctions, the stations, the stored messages and every line", async () => {
+  it("stands with nothing reported: the towns, the course, the junctions, the stored messages and every line", async () => {
     const { head } = await page(QUIET);
-    expect(ids(head.html)).toEqual(expect.arrayContaining(["road-places", "road-course", "road-motorways", "road-fuel", "road-messages"]));
+    expect(ids(head.html)).toEqual(expect.arrayContaining(["road-places", "road-course", "road-motorways", "road-messages"]));
     expect(all(head.html, "ul.roadpage__places li").map(text)).toEqual(["Gemeinde 07", "Gemeinde 10"]);
     expect(head.robots).toBe("index, follow");
     const sources = text(all(head.html, ".roadpage__sources")[0]!);
-    // the lists the facts are read from; the stations' line stands beside the stations alone
+    // the lists the facts are read from, and no fuel source: the page names no filling station
     expect(sources).toContain("Location Code List");
     expect(sources).toContain("Verwaltungseinheiten");
     expect(sources).not.toContain("family gamma");
-    // every jump of the first block has its target, also in a copy without the stations
+    expect(head.html).not.toMatch(/Autobahn Tankstelle|Rastbrand|tankerkoenig|\/fuel\//u);
+    // every jump of the first block has its target
     const targets = all(head.html, "#page-first a").map((a) => a.attrs["href"] ?? "").filter((h) => h.startsWith("#"));
     expect(targets).toContain("#road-motorways");
-    expect(targets).not.toContain("#road-fuel");
     for (const t of targets) expect(head.html, t).toContain(`id="${t.slice(1)}"`);
   });
 
@@ -66,13 +70,58 @@ describe("a road page's lasting content", () => {
     expect(all(head.html, "ul.roadpage__places li").map(text).filter((x) => x === "Münster")).toHaveLength(1);
   });
 
-  it.each([["503", () => problem(503, "unavailable")], ["404", () => problem(404, "not-found")], ["no facts", () => ok("getRoadFacts", { towns: null })]] as const)("facts not read (%s): the page still answers with its reports and their source", async (_, reply) => {
-    const { head } = await page({ getRoadFacts: reply });
+  it.each([["503", () => problem(503, "unavailable")], ["a 404 that may be anybody's", () => ({ status: 404, body: { status: 404 } })], ["no facts", () => ok("getRoadFacts", { towns: null })]] as const)("facts not read (%s): the page answers with its reports, says so in one sentence and counts it", async (_, reply) => {
+    const count = newApiProblems();
+    const { head } = await inApiProblems(count, () => page({ getRoadFacts: reply }));
+    expect(head.html.split(UNREAD)).toHaveLength(3); // the page's sentence, and the hidden one of the stations' slot
+    expect(apiProblemsOf(count)).toMatchObject({ road_facts_unread: 1 });
     expect(ids(head.html)).toContain("road-now");
     expect(ids(head.html)).toContain("road-places");
     expect(ids(head.html)).not.toContain("road-course");
     expect(text(all(head.html, ".roadpage__sources")[0]!)).toContain("Straßen.NRW");
     expect(head.html).not.toMatch(/undefined|null/u);
+  });
+});
+
+describe("what a road page waits for beside its reports", () => {
+  it("the API's own 404 is an answer: no sentence, no count, no slot for the stations", async () => {
+    const count = newApiProblems();
+    const { head } = await inApiProblems(count, () => page({ getRoadFacts: () => problem(404, "not-found") }));
+    expect(head.html).not.toContain(UNREAD);
+    expect(head.html).not.toContain("roadpage__fuel");
+    expect(apiProblemsOf(count)).toBeUndefined();
+  });
+  it("facts read: nothing is counted, and the slot names the road for the person's script", async () => {
+    const count = newApiProblems();
+    const { head } = await inApiProblems(count, () => page());
+    expect(apiProblemsOf(count)).toBeUndefined();
+    expect(all(head.html, ".roadpage__fuel").map((x) => x.attrs["data-road"])).toEqual(["b51"]);
+    expect(head.html.split(UNREAD)).toHaveLength(2);
+  });
+
+  /** A road page whose facts and road list never come, for a request of the class: when it answered, and with what. */
+  const slow = (cls: "search" | null): { readonly answered: () => string | null; readonly give: () => void } => {
+    const m = createApiMock({ respond: { listCatalogue: () => catalogue([entry("b51", { permanent: true })]) } });
+    mocks.push(m);
+    let give = (): void => undefined;
+    const gate = new Promise<void>((resolve) => (give = resolve));
+    const held = createApiCache({ baseUrl: API_BASE, fetchImpl: async (u, i) => (/facts|catalogue/u.test(u) ? gate.then(() => m.fetch(u, i)) : m.fetch(u, i)), env: {} });
+    let html: string | null = null;
+    void withAgentClass(cls, () => resolveRoadPageFromApi("de", "b51", held, { now: () => new Date("2026-12-01T18:45:25Z"), catalogue: held, timeoutMs: 1900 })).then((a) => (html = a.kind === "page" ? a.head.html : a.kind));
+    return { answered: () => html, give };
+  };
+  const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+  it("a person's page waits its setting and answers without them; a verified crawler's waits for them", async () => {
+    expect(ROAD_FACTS_READ_MS).toBe(600);
+    const [person, crawler] = [slow(null), slow("search")];
+    await wait(450);
+    expect([person.answered(), crawler.answered()]).toEqual([null, null]);
+    await vi.waitFor(() => expect(person.answered()).not.toBeNull(), { timeout: 1000 });
+    expect(person.answered()).toContain(UNREAD);
+    expect(crawler.answered()).toBeNull();
+    crawler.give();
+    person.give();
+    await vi.waitFor(() => expect(crawler.answered()).toContain('id="road-course"'), { timeout: 1000 });
   });
 });
 

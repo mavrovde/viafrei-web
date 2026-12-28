@@ -2090,9 +2090,10 @@
       "fuel": "Distributori sulla {road}",
       "charging": "Stazioni di ricarica sulla {road}",
       "parking": "Parcheggi sulla {road}",
-      "atLeast": "Ne sono noti almeno {n}. Qui ci sono i più vicini alla strada.",
+      "atLeast": "Almeno: {n}. Più vicino alla strada:",
       "messages": "Segnalazioni finora",
-      "stored": "Salvate"
+      "stored": "Salvate",
+      "unread": "In questo momento non è stato possibile leggere che cosa si trova lungo questa strada."
     }
   },
   "mwIndex": {

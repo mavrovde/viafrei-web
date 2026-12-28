@@ -2089,9 +2089,10 @@
       "fuel": "Tankstellen an der {road}",
       "charging": "Ladestationen an der {road}",
       "parking": "Parkplätze an der {road}",
-      "atLeast": "Mindestens {n} sind bekannt. Hier stehen die nächsten an der Straße.",
+      "atLeast": "Mindestens: {n}. Der Straße am nächsten:",
       "messages": "Bisherige Meldungen",
-      "stored": "Gespeichert"
+      "stored": "Gespeichert",
+      "unread": "Was an dieser Straße liegt, konnte gerade nicht gelesen werden."
     }
   },
   "mwIndex": {

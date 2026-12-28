@@ -2090,9 +2090,10 @@
       "fuel": "Postos de combustível na {road}",
       "charging": "Postos de carregamento na {road}",
       "parking": "Estacionamento na {road}",
-      "atLeast": "São conhecidos pelo menos {n}. Aqui estão os mais próximos da estrada.",
+      "atLeast": "Pelo menos: {n}. Mais perto da estrada:",
       "messages": "Avisos até agora",
-      "stored": "Guardados"
+      "stored": "Guardados",
+      "unread": "Neste momento não foi possível ler o que fica junto desta estrada."
     }
   },
   "mwIndex": {

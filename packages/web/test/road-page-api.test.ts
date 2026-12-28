@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache, type ApiLane, type ApiLimiter } from "../src/api/cache.js";
 import { metaOf } from "../src/shared/answer-meta.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { groupOf, readRoadPage, resolveRoadPageFromApi, roadKeyOf, roadPageModel, roadQueryOf, ROAD_SITUATIONS_READ } from "../src/blocks/road-page.js";
+import { groupOf, readRoadPage, resolveRoadPageFromApi, roadKeyOf, roadPageModel, ROAD_SITUATIONS_READ } from "../src/blocks/road-page.js";
+import { roadQueryOf } from "../src/blocks/road-query.js";
 import { API_BASE, createApiMock, exampleOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 let mocks: ApiMock[] = [];

@@ -63,12 +63,18 @@ describe("a road page (#1027)", () => {
 });
 
 describe("what a road page shows whatever is reported (viafrei-web#358)", () => {
-  it("the B 51: its towns, course, motorway junctions, charging, parking, stations without a price and stored messages; the L 249 its messages alone", async () => {
+  it("the B 51: its towns, course, motorway junctions, charging, parking and stored messages, no filling station; the L 249 its messages alone", async () => {
     const ids = (body: string): string[] => all(body, "section.roadpage h2").flatMap((h) => h.attrs["id"] ?? []).filter((id) => !/^road-(?:now|soon|ended)$/u.test(id));
     const rich = (await get(BASE, roadPath("de", "b51"))).body;
-    expect(ids(rich)).toEqual(["road-places", "road-course", "road-motorways", "road-charging", "road-parking", "road-fuel", "road-messages"]);
+    expect(ids(rich)).toEqual(["road-places", "road-course", "road-motorways", "road-charging", "road-parking", "road-messages"]);
     expect(rich).toContain('href="/de/autobahn/a1/exit-77-muenster-sued"');
-    expect(rich).not.toMatch(/\d[.,]\d{2,3}\s*(?:€|EUR)/u);
+    // the stations are a person's fragment: no name, no link, no credit in the page; the fragment has them without a price
+    expect(rich).not.toMatch(/Tankstelle Musterstraße|\/de\/fuel\/|tankerkoenig/iu);
+    const person = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+    const stations = (await get(BASE, "/fragment/road-fuel?road=b51&lang=de", person)).body;
+    expect(stations).toContain("Tankstelle Musterstraße");
+    expect(stations).not.toMatch(/\d[.,]\d{2,3}\s*(?:€|EUR)/u);
+    expect((await get(BASE, "/fragment/road-fuel?road=b51&lang=de", { ...person, "x-vf-agent-class": "search" })).body).toBe('<div class="road-fuel"></div>');
     expect(ids((await get(BASE, roadPath("de", "nw/l249"))).body)).toEqual(["road-places", "road-messages"]);
   });
 });

@@ -2090,9 +2090,10 @@
       "fuel": "Gasolineras en la {road}",
       "charging": "Estaciones de recarga en la {road}",
       "parking": "Aparcamientos en la {road}",
-      "atLeast": "Se conocen al menos {n}. Aquí están los más cercanos a la carretera.",
+      "atLeast": "Como mínimo: {n}. Lo más cercano a la carretera:",
       "messages": "Avisos hasta ahora",
-      "stored": "Guardados"
+      "stored": "Guardados",
+      "unread": "Ahora no se ha podido leer lo que hay en esta carretera."
     }
   },
   "mwIndex": {

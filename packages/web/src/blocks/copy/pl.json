@@ -2203,9 +2203,10 @@
       "fuel": "Stacje paliw przy drodze {road}",
       "charging": "Stacje ładowania przy drodze {road}",
       "parking": "Parkingi przy drodze {road}",
-      "atLeast": "Znanych jest co najmniej {n}. Tu są położone najbliżej drogi.",
+      "atLeast": "Co najmniej: {n}. Najbliżej drogi:",
       "messages": "Dotychczasowe komunikaty",
-      "stored": "Zapisane"
+      "stored": "Zapisane",
+      "unread": "Nie udało się teraz odczytać, co znajduje się przy tej drodze."
     }
   },
   "mwIndex": {

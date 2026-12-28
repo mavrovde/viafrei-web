@@ -13,5 +13,5 @@
 .roadpage__item { display: grid; gap: var(--s-1); padding: var(--s-2) 0; border-bottom: 1px solid var(--line); scroll-margin-top: var(--s-4); }
 .roadpage__item--ended { color: var(--fg-muted); }
 .roadpage__text { overflow-wrap: anywhere; }
-.roadpage > [data-nosnippet] { display: grid; gap: var(--s-2); }
+.roadpage .road-fuel { display: grid; gap: var(--s-2); }
 .roadpage__where a, .roadpage__places a, .roadpage__facts a { display: inline-block; min-height: var(--target); line-height: var(--target); }

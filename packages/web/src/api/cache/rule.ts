@@ -1,6 +1,7 @@
 /** How long the answers of a path are kept, and which paths are never kept: the rules and the choice among them. */
 import type { ApiEnvelope, ApiGetPath } from "../client.js";
 import { SETTINGS } from "../../lib/settings.js";
+import { withoutFuel } from "../road-facts-kept.js";
 
 /** How long a copy is served without asking (`freshMs`), and how old the last good copy may be when the API fails. */
 export type CacheRule = {
@@ -44,6 +45,11 @@ export type CacheRule = {
    * a read that fails answers it as stale, as if it had never been evicted. With a shelf of 0 bytes it has no effect.
    */
   readonly keepStale?: true;
+  /**
+   * A copy past its fresh time, within its stale time, answers at once and is asked for anew behind the page's back, one
+   * ask at a time and as no request of its own. For facts that change in weeks: no view waits for their renewal.
+   */
+  readonly askBehind?: true;
 };
 /** A path whose answers are never kept: per visitor, or consent-gated. */
 export type CachePolicy = CacheRule | "never";
@@ -60,10 +66,17 @@ export const DEFAULT_RULE: CacheRule = { freshMs: SETTINGS.apiDefaultFreshMs, ma
  * - the national fuel board (`/v1/fuel/board`) is no longer one (owner 2026-12-11, the data steward's FB8 amended the
  *   same day): it is held only as the API's answer says (`ANSWER_HELD`); under no-store it is read on every view, as
  *   since 2026-12-08;
- * - the fuel stations along a motorway (`/v1/motorways/{road}/fuel-options`), read for a person's view only: the same;
- * - what lies on a Bundes- or Landesstraße (`/v1/roads/{road}/facts`): it lists filling stations, private, no-store.
+ * - the fuel stations along a motorway (`/v1/motorways/{road}/fuel-options`), read for a person's view only: the same.
  */
-export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/fuel/national", "/v1/motorways/{road}/fuel-options", "/v1/roads/{road}/facts"]);
+export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/fuel/national", "/v1/motorways/{road}/fuel-options"]);
+/**
+ * Paths whose answer is cut on arrival, before anything holds or shares it, whatever the caller's rules say: what lies
+ * on a Bundes- or Landesstraße lists filling stations, which are never stored; the rest is kept (`road-facts-kept.ts`).
+ * A read of a visitor's own (`visitor`) is never held and has the answer whole.
+ */
+const CUT: Readonly<Partial<Record<ApiGetPath, (envelope: ApiEnvelope<unknown>) => ApiEnvelope<unknown>>>> = { "/v1/roads/{road}/facts": withoutFuel };
+/** What may be held of a path's answer. */
+export const keepable = (path: ApiGetPath, envelope: ApiEnvelope<unknown>): ApiEnvelope<unknown> => CUT[path]?.(envelope) ?? envelope;
 /**
  * Paths held only as long as the API's answer says (`CacheRule.holdByAnswer`), whatever the caller's rules say: the
  * fuel page's national board (`/v1/fuel/board`; owner 2026-12-11, the data steward's FB8 amended the same day). The

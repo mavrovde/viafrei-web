@@ -2089,9 +2089,10 @@
       "fuel": "Benzinkutak a(z) {road} út mentén",
       "charging": "Töltőállomások a(z) {road} út mentén",
       "parking": "Parkolók a(z) {road} út mentén",
-      "atLeast": "Legalább {n} ismert. Itt az úthoz legközelebbiek láthatók.",
+      "atLeast": "Legalább: {n}. Az úthoz legközelebb:",
       "messages": "Eddigi jelentések",
-      "stored": "Tárolva"
+      "stored": "Tárolva",
+      "unread": "Most nem sikerült beolvasni, mi található ennél az útnál."
     }
   },
   "mwIndex": {

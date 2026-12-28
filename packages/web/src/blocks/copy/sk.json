@@ -2183,9 +2183,10 @@
       "fuel": "Čerpacie stanice na ceste {road}",
       "charging": "Nabíjacie stanice na ceste {road}",
       "parking": "Parkoviská na ceste {road}",
-      "atLeast": "Známych je najmenej {n}. Tu sú najbližšie k ceste.",
+      "atLeast": "Najmenej: {n}. Najbližšie k ceste:",
       "messages": "Doterajšie hlásenia",
-      "stored": "Uložené"
+      "stored": "Uložené",
+      "unread": "Čo leží pri tejto ceste, sa teraz nepodarilo načítať."
     }
   },
   "mwIndex": {

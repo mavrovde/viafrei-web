@@ -164,7 +164,7 @@ describe("the cross-checks", () => {
     }
   });
 
-  it.each(["searchSuggestDeadlineMs", "searchResultsDeadlineMs", "liveMapReadMs", "headerSuggestTimeoutMs", "essentialMinAttemptMs", "placeAsksSsrMs", "placeAsksFillMs", "tileTimeoutMs", "placeTimeoutMs", "sidDeadlineMs", "panelDeadlineMs", "motorwayWholeListBudgetMs", "cardsMinMs", "aroundMinMs"] as const)("%s is one of them: at the start floor it is refused, above it taken", (k) => {
+  it.each(["searchSuggestDeadlineMs", "searchResultsDeadlineMs", "liveMapReadMs", "roadFactsReadMs", "headerSuggestTimeoutMs", "essentialMinAttemptMs", "placeAsksSsrMs", "placeAsksFillMs", "tileTimeoutMs", "placeTimeoutMs", "sidDeadlineMs", "panelDeadlineMs", "motorwayWholeListBudgetMs", "cardsMinMs", "aroundMinMs"] as const)("%s is one of them: at the start floor it is refused, above it taken", (k) => {
     expect(READ_DEADLINES).toContain(k);
     const v = Math.max(SETTING_SPECS[k].min, SETTING_SPECS.limiterMinStartMs.min);
     expect(() => readSettings({ ...floorAt(v), ...env(k, String(v)) })).toThrow(new RegExp(`^${SETTING_SPECS[k].env} \\(${String(v)}\\) must be above WEB_LIMITER_MIN_START_MS \\(${String(v)}\\)`, "u"));

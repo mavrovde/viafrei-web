@@ -22,6 +22,7 @@ import { liftPlaceFirst } from "../lib/place-head.js";
 import roadPageCss from "../styles/road-page.css?raw";
 import { hasLiveMap } from "../features/live-map/figure.js";
 import { liveMapScript } from "../features/live-map/script.js";
+import { ROAD_FUEL_SLOT, roadFuelScript } from "../lib/road-fuel.js";
 
 interface Props {
   lang: Lang;
@@ -43,7 +44,9 @@ const pageCss = roadPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " "
 const robots = head.robots === "noindex, follow" ? "noindex, follow" : undefined;
 // #1183 part 5: the live map cropped to the road's items, declared like every inline script (the middleware writes the nonce)
 const liveMap = hasLiveMap(lifted.html);
-if (liveMap) Astro.locals.hasScript = true;
+// the filling stations at the road: a person's script asks for them (`lib/road-fuel.ts`), the page holds none
+const fuel = lifted.html.includes(`class="${ROAD_FUEL_SLOT}"`);
+if (liveMap || fuel) Astro.locals.hasScript = true;
 ---
 
 <Base lang={lang} page="motorways" robots={robots} dynamic={{ ...meta, path, alternates, jsonLd: roadJsonLd(lang, road, meta.title, path) }} firstScreen="road">
@@ -52,5 +55,6 @@ if (liveMap) Astro.locals.hasScript = true;
   <PageHead h1={h1} first={lifted.first} sheet={false} />
   <div class="wrap" set:html={lifted.html} />
   {liveMap && <script is:inline set:html={liveMapScript(lang)} />}
+  {fuel && <script is:inline set:html={roadFuelScript()} />}
   <NextStep lang={lang} roads={nextRoads(lang, head.html)} about={head.place === null ? { kind: "place", place: road } : { kind: "place", place: head.place.name }} />
 </Base>

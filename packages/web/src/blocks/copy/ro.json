@@ -2146,9 +2146,10 @@
       "fuel": "Benzinării pe drumul {road}",
       "charging": "Stații de încărcare pe drumul {road}",
       "parking": "Parcări pe drumul {road}",
-      "atLeast": "Se cunosc cel puțin {n}. Aici apar cele mai apropiate de drum.",
+      "atLeast": "Cel puțin: {n}. Cel mai aproape de drum:",
       "messages": "Anunțuri până acum",
-      "stored": "Salvate"
+      "stored": "Salvate",
+      "unread": "Ce se află pe acest drum nu a putut fi citit acum."
     }
   },
   "mwIndex": {

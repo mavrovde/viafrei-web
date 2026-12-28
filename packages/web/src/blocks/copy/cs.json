@@ -2155,9 +2155,10 @@
       "fuel": "Čerpací stanice na silnici {road}",
       "charging": "Nabíjecí stanice na silnici {road}",
       "parking": "Parkoviště na silnici {road}",
-      "atLeast": "Známo je nejméně {n}. Zde jsou nejbližší k silnici.",
+      "atLeast": "Nejméně: {n}. Nejblíže silnici:",
       "messages": "Dosavadní hlášení",
-      "stored": "Uloženo"
+      "stored": "Uloženo",
+      "unread": "Co leží u této silnice, se teď nepodařilo načíst."
     }
   },
   "mwIndex": {

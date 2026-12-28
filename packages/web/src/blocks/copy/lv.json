@@ -2146,9 +2146,10 @@
       "fuel": "Degvielas uzpildes stacijas pie ceļa {road}",
       "charging": "Uzlādes stacijas pie ceļa {road}",
       "parking": "Stāvvietas pie ceļa {road}",
-      "atLeast": "Zināmas vismaz {n}. Šeit redzamas ceļam tuvākās.",
+      "atLeast": "Vismaz: {n}. Vistuvāk ceļam:",
       "messages": "Līdzšinējie ziņojumi",
-      "stored": "Saglabāts"
+      "stored": "Saglabāts",
+      "unread": "Pašlaik neizdevās nolasīt, kas atrodas pie šī ceļa."
     }
   },
   "mwIndex": {

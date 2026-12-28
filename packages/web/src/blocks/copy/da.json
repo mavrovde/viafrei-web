@@ -2089,9 +2089,10 @@
       "fuel": "Tankstationer ved {road}",
       "charging": "Ladestationer ved {road}",
       "parking": "Parkeringspladser ved {road}",
-      "atLeast": "Mindst {n} er kendt. Her står de nærmeste ved vejen.",
+      "atLeast": "Mindst: {n}. Nærmest vejen:",
       "messages": "Meldinger indtil nu",
-      "stored": "Gemt"
+      "stored": "Gemt",
+      "unread": "Det kunne ikke læses lige nu, hvad der ligger ved denne vej."
     }
   },
   "mwIndex": {

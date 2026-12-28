@@ -17,10 +17,9 @@ export const STATION_NEARBY = { stopsM: 400, modes: ["subway", "tram", "bus"], s
 
 /**
  * How many departures a stop's own view lists (the API's `per_stop` ceiling), the window it reads, minutes, and how far
- * from the station it looks: the walk and the metre the station's point is rounded by, so that a stop the API's
- * catalogue lists at the very end of the walk is found.
+ * from the station it looks: the walk, which is the reach the API's stop catalogue is made with, so both hold one set.
  */
-export const STOP_VIEW = { perStop: 15, durationMin: 60, radiusM: STATION_NEARBY.stopsM + 1 } as const;
+export const STOP_VIEW = { perStop: 15, durationMin: 60, radiusM: STATION_NEARBY.stopsM } as const;
 export const STATION_PARKING_CHARGING_M = 500;
 /**
  * How many parking sites the station page asks for in its ring (`WEB_STATION_PARKING_ROWS`, the API's most), so the

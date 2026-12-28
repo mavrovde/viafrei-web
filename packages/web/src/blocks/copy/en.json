@@ -2089,9 +2089,10 @@
       "fuel": "Fuel stations on the {road}",
       "charging": "Charging stations on the {road}",
       "parking": "Parking on the {road}",
-      "atLeast": "At least {n} are known. The nearest to the road are listed here.",
+      "atLeast": "At least: {n}. Nearest to the road:",
       "messages": "Reports so far",
-      "stored": "Stored"
+      "stored": "Stored",
+      "unread": "What lies on this road could not be read just now."
     }
   },
   "mwIndex": {

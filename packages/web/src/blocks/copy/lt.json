@@ -2183,9 +2183,10 @@
       "fuel": "Degalinės prie kelio {road}",
       "charging": "Įkrovimo stotelės prie kelio {road}",
       "parking": "Stovėjimo aikštelės prie kelio {road}",
-      "atLeast": "Žinoma bent {n}. Čia rodomos arčiausiai kelio esančios.",
+      "atLeast": "Bent: {n}. Arčiausiai kelio:",
       "messages": "Ankstesni pranešimai",
-      "stored": "Išsaugota"
+      "stored": "Išsaugota",
+      "unread": "Šiuo metu nepavyko perskaityti, kas yra prie šio kelio."
     }
   },
   "mwIndex": {

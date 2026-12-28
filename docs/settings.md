@@ -134,6 +134,7 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_SITEMAP_PART_MAX_BYTES` | 52428800 | 5242880–52428800 | lib/sitemap-parts.ts `SITEMAP_PART_MAX_BYTES` | The most bytes one part file may have uncompressed (the protocol's 50 MB at most); a part over it is no file (the held body, else the 503). |
 | `WEB_SITEMAP_PARTS_STORE_BYTES` | 4194304 | 524288–41943040 | lib/sitemap-parts.ts `SITEMAP_PARTS_STORE_BYTES` | The heap the part files' own catalogue cache may hold; a page larger than it is served and not kept, and it never evicts the other sitemaps' lists. |
 | `WEB_SITEMAP_HELD_ENTRY_MAX_BYTES` | 1048576 | 131072–10485760 | lib/sitemap-held.ts `SITEMAP_HELD_ENTRY_MAX_BYTES` | One held sitemap body, gzip, at most. |
+| `WEB_SITEMAP_WARM_RETRY_MS` | 2000 | 200–20000 | lib/sitemap-warm.ts `SITEMAP_WARM_RETRY_MS` | The pause before the boot warm-up tries the sitemap files again that had no list to be built from (an API that has just started says not-ready), until WEB_SITEMAP_WARM_READY_MS has passed. |
 | `WEB_SITEMAP_WARM_READY_MS` | 30000 | 3000–120000 | lib/sitemap-warm.ts `SITEMAP_WARM_READY_MS` | The longest a fresh process answers `/healthz` 503 while it builds the de and en sitemap files from the API's lists (the boot warm-up); past it the process is ready anyway and logs `sitemap_warm_timeout`. |
 | `WEB_PAGE_BUDGET_MS` | 2000 | 200–20000 | lib/page-budget.ts `PAGE_BUDGET_MS` | A person's page budget. |
 | `WEB_CRAWLER_PAGE_BUDGET_MS` | 8000 | 800–80000 | lib/page-budget.ts `CRAWLER_PAGE_BUDGET_MS` | A verified crawler's page budget. |
@@ -202,6 +203,9 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_SOURCES_LEAST` | 50 | 5–500 | site/source-list.ts `SOURCES_LEAST` | An answer with fewer sources than this is refused as no list of ours: the last good list stays. |
 | `WEB_NEWS_PAGE_LIMIT` | 100 | 10–1000 | blocks/news-traffic.ts `NEWS_PAGE_LIMIT` | Closures asked per page of the news read. |
 | `WEB_NEWS_MAX_PAGES` | 3 | 1–30 | blocks/news-traffic.ts `NEWS_MAX_PAGES` | Pages of the news read at most. |
+| `WEB_ROAD_FACTS_FRESH_MS` | 3600000 | 360000–36000000 | api/cache/site-rules.ts `SITE_CACHE_RULES` | What lies on a Bundes- or Landesstraße, without its filling stations (they are never kept): served without asking for this long; past it the old copy answers while a new one is asked for. |
+| `WEB_ROAD_FACTS_MAX_STALE_MS` | 86400000 | 8640000–864000000 | api/cache/site-rules.ts `SITE_CACHE_RULES` | What lies on a Bundes- or Landesstraße: the oldest copy a page shows. |
+| `WEB_ROAD_FACTS_READ_MS` | 600 | 60–6000 | blocks/road-page.ts `ROAD_FACTS_READ_MS` | How long a person's road page waits for the road's facts and the road list when the site holds neither; the read runs on for the next view. A verified crawler's page waits through its own budget. |
 | `WEB_ROAD_SITUATIONS_READ` | 200 | 20–200 | blocks/road-page.ts `ROAD_SITUATIONS_READ` | Rows a road page reads (listRoadSituations limit), newest first: 200, the API's most, so the page lists every reading it holds (2026-12-15; 40 before). |
 | `WEB_MOTORWAY_INDEX_SUMMARY_ROADS` | 6 | 1–30 | blocks/motorway-index.ts `SUMMARY_ROADS_MAX` | Motorways the index's summary names per line, the rest as +N (the main app's SUMMARY_ROADS_MAX). |
 | `WEB_MOTORWAY_INDEX_DESCRIPTION_MAX` | 158 | 80–300 | blocks/motorway-index.ts `INDEX_DESCRIPTION_MAX` | The longest description the index's summary writes (the main app's SEO_DESCRIPTION_MAX); a longer one leaves the catalogue's. |
@@ -269,7 +273,7 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_SITEMAP_EXITS_RETRY_AFTER_S` | 180 | 20–1800 | lib/sitemap-files.ts `EXITS_RETRY_AFTER_S` | Retry-After of the exits' sitemap file's 503 (its list is the longest read, asked again sooner). |
 | `WEB_SITEMAP_MAX_AGE_S` | 3600 | 360–36000 | site/sitemaps.ts `SITEMAP_MAX_AGE_S` | max-age of the sitemaps (the index and every file, Cache-Control public). |
 | `WEB_DISCOVERY_MAX_AGE_S` | 3600 | 360–36000 | site/discovery.ts `DISCOVERY_MAX_AGE_S` | max-age of the discovery files (robots.txt, llms.txt, the JSON cards, the news feed, the web manifest, the IndexNow key): how soon a changed robots.txt reaches the edge and the crawlers. |
-| `WEB_LEGACY_REDIRECT_MAX_AGE_S` | 86400 | 8640–604800 | lib/legacy-redirects.ts `LEGACY_REDIRECT_MAX_AGE_S` | max-age of an old address's 301 to its new page. |
+| `WEB_LEGACY_REDIRECT_MAX_AGE_S` | 86400 | 8640–604800 | lib/moved.ts `LEGACY_REDIRECT_MAX_AGE_S` | max-age of the 301 of an old address, or of a stop's address that moved, to its page. |
 | `WEB_LIVE_MAP_OVERLAY_MAX_AGE_S` | 600 | 60–3600 | features/live-map/rules.ts `OVERLAY_MAX_AGE_S` | max-age of a live map's overlay for a picked area (Cache-Control private): the browser reuses it this long. |
 | `WEB_MAP_LAYER_MAX_AGE_S` | 86400 | 8640–604800 | features/live-map/rules.ts `MAP_LAYER_MAX_AGE_S` | max-age of a map's base layer (an SVG of reference geometry, Cache-Control public). |
 | `WEB_DEPARTURES_STEP_SIZE` | 8 | 1–15 | lib/card-more.ts `DEPARTURES_STEP_SIZE` | Departures one step of a stop's fold shows; at most WEB_DEPARTURES_STEP_PER_STOP, which each step reads. |

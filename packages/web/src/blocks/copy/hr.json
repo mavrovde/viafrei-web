@@ -2146,9 +2146,10 @@
       "fuel": "Benzinske postaje na cesti {road}",
       "charging": "Punionice na cesti {road}",
       "parking": "Parkirališta na cesti {road}",
-      "atLeast": "Poznato ih je najmanje {n}. Ovdje su najbliže cesti.",
+      "atLeast": "Najmanje: {n}. Najbliže cesti:",
       "messages": "Dosadašnje obavijesti",
-      "stored": "Pohranjeno"
+      "stored": "Pohranjeno",
+      "unread": "Trenutačno nije bilo moguće pročitati što se nalazi uz ovu cestu."
     }
   },
   "mwIndex": {

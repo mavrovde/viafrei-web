@@ -61,7 +61,7 @@ const NO_PARTED = (kind: string, lang: string): Promise<{ files: number; held: n
 const kinds = (): string[] => lines.map((l) => (JSON.parse(l) as { kind: string }).kind);
 /** Lets the warm-up's chain of awaited builds run to its end. */
 const settle = async (): Promise<void> => {
-  for (let i = 0; i < 50; i++) await Promise.resolve();
+  for (let i = 0; i < 300; i++) await Promise.resolve();
 };
 /** A build that answers each file when the test lets it. */
 function gatedBuild(status = 200): { readonly build: SitemapBuild; readonly calls: string[]; readonly release: () => void } {
@@ -119,11 +119,41 @@ describe("the warm-up gate", () => {
     expect(g.calls).toHaveLength(SITEMAP_FILE_KINDS.length * SITEMAP_LANGS.length);
   });
 
-  it("is ready when every file was tried even if none was built (the API refusing: a 503 each), logged at warn", async () => {
-    const g = gatedBuild(503);
-    warmSitemaps(API, { preload: NO_PRELOAD, buildParted: () => Promise.resolve({ files: 1, held: 0 }), build: g.build });
-    g.release();
+  it("a file without a list (an API that has just started: a 503) is tried again after a pause, the others are not; ready once it is built", async () => {
+    let t = 0;
+    const calls: string[] = [];
+    const pauses: number[] = [];
+    let roadsReady = false;
+    let resume = (): void => undefined;
+    const build: SitemapBuild = (kind, lang) => (calls.push(`${kind}-${lang}`), Promise.resolve(new Response(null, { status: kind === "roads" && !roadsReady ? 503 : 200 })));
+    const buildParted = (kind: string, lang: string) => (calls.push(`${kind}-${lang}`), Promise.resolve({ files: 2, held: kind === "stops" && !roadsReady ? 1 : 2 }));
+    warmSitemaps(API, { preload: NO_PRELOAD, build, buildParted, now: () => t, readyMs: 30_000, retryMs: 2000, sleep: (ms) => (pauses.push(ms), new Promise((r) => (resume = r))) });
     await settle();
+    const first = calls.splice(0);
+    expect(first).toHaveLength(new Set(first).size);
+    expect([warmReady(), pauses]).toEqual([false, [2000]]);
+    t = 2000;
+    resume();
+    await settle();
+    expect(calls.splice(0)).toEqual(["roads-de", "roads-en", "stops-de", "stops-en"]);
+    expect(warmReady()).toBe(false);
+    roadsReady = true;
+    resume();
+    await settle();
+    expect(calls).toEqual(["roads-de", "roads-en", "stops-de", "stops-en"]);
+    expect(warmReady()).toBe(true);
+    const done = lines.map((l) => JSON.parse(l) as { kind: string; level: number; count?: number }).filter((l) => l.kind === "sitemap_warm");
+    expect(done).toEqual([expect.objectContaining({ level: 30, count: 12 + 2 * 6 })]);
+  });
+
+  it("no try starts that the time to be ready would cut: the process is ready with what was built (the API refusing: a 503 each), logged at warn", async () => {
+    const g = gatedBuild(503);
+    let t = 0;
+    const sleep = (ms: number): Promise<void> => ((t += ms), Promise.resolve());
+    warmSitemaps(API, { preload: NO_PRELOAD, buildParted: () => Promise.resolve({ files: 1, held: 0 }), build: g.build, now: () => t, readyMs: 5000, retryMs: 2000, sleep });
+    g.release();
+    for (let i = 0; i < 5; i++) await settle();
+    expect([t, g.calls.length]).toEqual([4000, 3 * SITEMAP_FILE_KINDS.length * SITEMAP_LANGS.length]);
     expect(warmReady()).toBe(true);
     const done = lines.map((l) => JSON.parse(l) as { kind: string; level: number; count?: number }).find((l) => l.kind === "sitemap_warm");
     expect(done).toMatchObject({ level: 40, count: 0 });
@@ -200,14 +230,19 @@ describe("/healthz is the readiness", () => {
   });
 
   it("the first probe starts the warm-up itself", async () => {
+    let t = 0;
+    const real = Date.now;
+    Date.now = () => t; // the warm-up keeps the clock it started with
     const first = await call();
+    Date.now = real;
     expect(first.status).toBe(503);
     expect(warmReady()).toBe(false);
-    // the test API answers: every file is tried, and the next probe is ready
-    await vi.waitFor(() => {
-      expect(warmReady()).toBe(true);
-    }, { timeout: 10_000 });
+    // no API answers here, so its files are tried again until its time is up; a probe after that is ready
+    t = SITEMAP_WARM_READY_MS;
     expect((await call()).status).toBe(200);
+    expect(warmReady()).toBe(true);
+    // and no further try starts
+    await vi.waitFor(() => expect(kinds()).toContain("sitemap_warm"), { timeout: 10_000 });
   });
 });
 

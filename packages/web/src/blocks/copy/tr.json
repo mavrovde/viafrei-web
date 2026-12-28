@@ -2089,9 +2089,10 @@
       "fuel": "{road} üzerindeki akaryakıt istasyonları",
       "charging": "{road} üzerindeki şarj istasyonları",
       "parking": "{road} üzerindeki otoparklar",
-      "atLeast": "En az {n} tanesi biliniyor. Burada yola en yakın olanlar yer alıyor.",
+      "atLeast": "En az: {n}. Yola en yakın olanlar:",
       "messages": "Bugüne kadarki bildirimler",
-      "stored": "Kayıtlı"
+      "stored": "Kayıtlı",
+      "unread": "Bu yolun üzerinde neler olduğu şu anda okunamadı."
     }
   },
   "mwIndex": {

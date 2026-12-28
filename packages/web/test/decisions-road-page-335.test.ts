@@ -2,7 +2,9 @@
 import { all, first, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import type { ApiCache } from "../src/api/cache.js";
-import { readRoadPage, resolveRoadPageFromApi, roadKeyOf, roadPageHead, roadPageModel, roadQueryOf } from "../src/blocks/road-page.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { readRoadPage, resolveRoadPageFromApi, roadKeyOf, roadPageHead, roadPageModel } from "../src/blocks/road-page.js";
+import { roadQueryOf } from "../src/blocks/road-query.js";
 import { clearHeldRoads } from "../src/lib/road-list.js";
 import type { Lang } from "../src/site/pages.js";
 import { answer, credit, each, hours, links, NOON, words } from "./fixtures/motorway-decisions.js";
@@ -184,7 +186,7 @@ describe("the page", () => {
   it("nothing counted while a source has not answered: that, not that there is none", async () => {
     const summary = async (rows: readonly Row[], a?: Asked): Promise<unknown[]> => {
       const html = await page(rows, a);
-      const notes = each(html, "p", 'class="roadpage__(?:counts|note|none)"');
+      const notes = each(html, "p", 'class="roadpage__(?:counts|note|none)"').filter((x) => x !== BLOCKS_COPY.de.road.facts.unread);
       return [head(html).includes(GAP), head(html).includes(NONE), notes, parts(html, ".roadpage__stand")];
     };
     expect(await summary([])).toEqual([false, true, [`${NONE} Stand 12:00`], ["Stand 12:00"]]);

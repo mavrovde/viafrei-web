@@ -1,7 +1,7 @@
 /**
  * What lies on a Bundes- or Landesstraße (`getRoadFacts`, viafrei-web#358), as the road page shows it: every part the
- * answer holds and no other, each linked where the site has a page, each object under its source's line, the filling
- * stations marked as never held and without a price.
+ * answer holds and no other, each linked where the site has a page, each object under its source's line. The filling
+ * stations are no part of it (`road-fuel.test.ts`).
  */
 import { all, text, type El } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
@@ -9,7 +9,6 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { roadFactsOf, roadFactsParts } from "../src/blocks/road-facts.js";
 import { roadPlaceOf, roadTowns, roadTownsHtml } from "../src/blocks/road-places.js";
 import { metaOf } from "../src/shared/answer-meta.js";
-import { withoutNotHeld } from "../src/shared/not-held.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { exampleOf } from "./api-mock.js";
 
@@ -40,7 +39,7 @@ describe("the facts of an answer", () => {
   it("the contract's example is read whole", () => {
     const ex = exampleOf<Ex>("getRoadFacts");
     const f = roadFactsOf({ data: ex.data, meta: metaOf(ex.meta)!, heldMs: 0, stale: false })!;
-    expect(f).toMatchObject({ permanent: true, lands: ["07", "10"], junctions: { total: 3, first: "Nordkreuzung", last: "Südkreuzung" }, charging: { total: 0, nearest: [] }, parking: { total: 0, nearest: [] }, fuel: { total: 1 }, messages: { total: 3, first: new Date("2026-03-27T22:00:00Z"), last: new Date("2026-03-29T23:00:00Z") } });
+    expect(f).toMatchObject({ permanent: true, lands: ["07", "10"], junctions: { total: 3, first: "Nordkreuzung", last: "Südkreuzung" }, charging: { total: 0, nearest: [] }, parking: { total: 0, nearest: [] }, messages: { total: 3, first: new Date("2026-03-27T22:00:00Z"), last: new Date("2026-03-29T23:00:00Z") } });
     expect(f.towns.map((t) => t.slug)).toEqual(["gemeinde-07", "gemeinde-10"]);
     expect(roadFactsOf(read({ towns: [{ ags: "1" }, { ags: "2", name: "Ort" }] }))!.towns).toEqual([{ ags: "2", name: "Ort", slug: null }]);
     expect(f.motorways.map((j) => j.page)).toEqual(["exit-1-sausneskamp", "exit-2-scheirlauckingen", "exit-3-gautminwerder", "exit-gautminwerder"]);
@@ -90,7 +89,7 @@ describe("the road page's lasting parts", () => {
     expect(rowsOf(p.html)).toEqual(["Rathaus · Stadtwerke · Musterstadt · Karte", "Stadtwerke · Musterstadt · Karte", "Ladestation · Karte", "Rathaus · Karte", "Rathaus · Musterstadt · Karte"]);
     const own = all(p.html, "li a").filter((a) => (a.attrs["href"] ?? "").startsWith("/"));
     expect(own.map((a) => [a.attrs["href"], all(a, '[translate="no"]').length, text(a)])).toEqual([["/de/charging/rathaus-musterstadt", 1, "Rathaus"], ["/de/charging/rathaus-musterstadt", 1, "Stadtwerke"], ["/de/charging/rathaus-musterstadt", 0, "Ladestation"]]);
-    expect(text(one(p.html, "p.roadpage__note"))).toBe("Mindestens 9 sind bekannt. Hier stehen die nächsten an der Straße.");
+    expect(text(one(p.html, "p.roadpage__note"))).toBe("Mindestens: 9. Der Straße am nächsten:");
     const line = text(one(p.html, "footer.roadpage__src"));
     expect(line).toContain("Ladeliste");
     expect(line).not.toContain("Parkliste");
@@ -108,19 +107,9 @@ describe("the road page's lasting parts", () => {
     expect(rowsOf(partsOf({ parking: { total: 1, nearest: [object({ sourceFamily: "park_a", name: null, operator: null, town: null })] } }).html)).toEqual(["Parkplatz · Karte"]);
   });
 
-  it("filling stations: no price, no jump, their note and line beside them, and no copy the site holds carries them", () => {
-    const p = partsOf({ parking: { total: 1, nearest: [object({ sourceFamily: "park_a" })] }, fuel: { total: 1, nearest: [object({ sourceFamily: "fuel_a", name: null, operator: null, slug: "tank-1", price: 1.799, e5: 1.899 })] } });
-    expect(heads(p.html)).toEqual(["road-parking: Parkplätze an der B 51", "road-fuel: Tankstellen an der B 51"]);
-    expect(p.html).toContain('<a href="/de/fuel/tank-1">Tankstelle</a>');
-    expect(p.html).not.toMatch(/1[.,][78]99/u);
-    expect(all(p.html, "[data-nosnippet] h2").map(text)).toEqual(["Tankstellen an der B 51"]);
-    expect(p.html).toContain("Nur für Verbraucher.");
-    expect(p.jumps.map((j) => j.target)).toEqual(["road-parking"]);
-    expect(p.owed.map((a) => a.family)).toEqual(["list_a", "charge_a"]);
-    const held = withoutNotHeld(p.html);
-    expect(heads(held)).toEqual(["road-parking: Parkplätze an der B 51"]);
-    expect(held).not.toMatch(/Tank|tank-1|fuel|Verbraucher/u);
-    expect(held).toContain("Parkliste");
+  it("filling stations are no part of the page's facts, whatever an answer holds of them", () => {
+    const p = partsOf({ fuel: { total: 1, nearest: [object({ sourceFamily: "fuel_a", name: "Tank 1", slug: "tank-1" })] } });
+    expect([p.html, p.jumps]).toEqual(["", []]);
   });
 
   it("the stored messages: how many, from when to when, and of which kinds, equal words added up", () => {
@@ -131,13 +120,14 @@ describe("the road page's lasting parts", () => {
     expect(messages({ firstSeen: "2026-03-27T10:00:00Z", lastSeen: "2026-03-27T12:00:00Z" })).toEqual(["Gespeichert: 7 (27. März 2026)"]);
     expect(messages({})).toEqual(["Gespeichert: 7"]);
     expect(messages({ total: 0 })).toEqual([]);
+    expect(partsOf({ messages: { total: 1, kinds: [] } }).jumps).toEqual([]);
     expect(heads(partsOf({ messages: { total: 1, kinds: [] } }).html)).toEqual(["road-messages: Bisherige Meldungen"]);
   });
 
   it.each(LIVE_LANGS)("%s: every part in the page's language, no placeholder left", (lang) => {
     const near = (family: string): Json => ({ total: 9, nearest: [object({ sourceFamily: family })] });
-    const html = partsOf({ states: ["05"], junctionCount: 1, motorwayJunctions: [{ motorway: "A1", number: null, name: "X", slug: null }], charging: near("charge_a"), parking: near("park_a"), fuel: near("fuel_a"), messages: { total: 2, kinds: [] } }, lang).html;
-    expect(all(html, "h2").map((h) => h.attrs["id"])).toEqual(["road-course", "road-motorways", "road-charging", "road-parking", "road-fuel", "road-messages"]);
+    const html = partsOf({ states: ["05"], junctionCount: 1, motorwayJunctions: [{ motorway: "A1", number: null, name: "X", slug: null }], charging: near("charge_a"), parking: near("park_a"), messages: { total: 2, kinds: [] } }, lang).html;
+    expect(all(html, "h2").map((h) => h.attrs["id"])).toEqual(["road-course", "road-motorways", "road-charging", "road-parking", "road-messages"]);
     expect(html).not.toMatch(/undefined|null|\{[a-z]+\}/u);
   });
 });

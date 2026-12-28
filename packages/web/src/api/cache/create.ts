@@ -2,6 +2,7 @@
 import { API_MAX_TIMEOUT_MS, apiUrlOf, type ApiGetPath, type ApiLang, type ApiParams } from "../client.js";
 import { OLD_SPACE_BYTES } from "../../lib/heap-budget.js";
 import { readBegins, type ReadMark } from "../../lib/page-timing.js";
+import { outsideRequests } from "../../lib/outside-requests.js";
 import { processEnv } from "../../lib/process-env.js";
 import { readSetting } from "../../lib/settings.js";
 import { crawlerAgain } from "./again.js";
@@ -124,6 +125,20 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     return await flights.wait(flight, a.giveUp, () => missed(a));
   };
 
+  // a copy past its fresh time that answers all the same (`CacheRule.askBehind`), and the ask that renews it: no
+  // request's own, so it has no crawler's longer wait and counts on no page's line
+  const behind = (a: SharedAsk, running: Running | undefined): Answer | null => {
+    const held = a.rule.askBehind === true ? store.held(a.key) : undefined;
+    if (held === undefined || isFresh(held, now()) || now() - held.storedAt > a.rule.maxStaleMs) return null;
+    if (running === undefined)
+      outsideRequests(() => {
+        const mark = readBegins();
+        void start({ ...a, opt: {}, timeoutMs: maxTimeoutMs, callMs: maxTimeoutMs, began: now(), mark, giveUp: undefined }).finally(mark);
+      });
+    count(a.path, "stale");
+    return copyAnswer("stale", held, a.rule, now());
+  };
+
   const get = (path: ApiGetPath, params: unknown, opt: CachedReadOptions, rejoin: boolean, mark: ReadMark): Promise<Answer> => {
     const began = now();
     const url = apiUrlOf(o.baseUrl, path, params as ApiParams<ApiGetPath> | undefined, opt.apiLang);
@@ -139,6 +154,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     // this caller's own give-up: its option's signal and, for a long wait, its client gone; never the shared read's
     const shared: SharedAsk = { ...ask, key, rule, slot, giveUp: anyOf(givenUpBy(timeoutMs, callMs), opt.signal) };
     const running = flights.of(slot);
+    const old = behind(shared, running);
+    if (old !== null) return Promise.resolve(old);
     return running === undefined ? start(shared) : join(shared, running, rejoin);
   };
 

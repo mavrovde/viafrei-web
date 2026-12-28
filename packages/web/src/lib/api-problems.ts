@@ -34,6 +34,12 @@ export const LIMITER_STALE = "limiter_stale";
 export const BLOCK_FAILED = "block_failed";
 
 /**
+ * A road page written without what lies on the road, as the facts could not be read (`blocks/road-page.ts`): it says so,
+ * and is never the copy held for a verified crawler, as any page with a count.
+ */
+export const ROAD_FACTS_UNREAD = "road_facts_unread";
+
+/**
  * What the limiter held when it failed a read, beside its `limiter` count (the most of each over the request's
  * failed reads): `limiter_no_time`, the failed reads that came with no wait left (refused at once, never queued: the
  * page's deadline was spent before them); `limiter_in_flight` and `limiter_queued`, the permits in flight and the reads
@@ -45,8 +51,8 @@ export const LIMITER_DIAGNOSTICS = ["limiter_no_time", "limiter_in_flight", "lim
 type LimiterDiagnostic = (typeof LIMITER_DIAGNOSTICS)[number];
 
 /** The key of one count: `"429 overloaded"`, `"503 other"`, `limiter`, or one of the limiter's diagnostics. */
-type ApiProblemKey = `${(typeof API_PROBLEM_STATUSES)[number]} ${ApiProblemType}` | typeof LIMITER_PROBLEM | typeof LIMITER_COLD | typeof LIMITER_STALE | typeof BLOCK_FAILED | LimiterDiagnostic;
-const KEYS: ReadonlySet<string> = new Set<string>([LIMITER_PROBLEM, LIMITER_COLD, LIMITER_STALE, BLOCK_FAILED, ...LIMITER_DIAGNOSTICS, ...API_PROBLEM_STATUSES.flatMap((s) => API_PROBLEM_TYPES.map((t) => `${String(s)} ${t}`))]);
+type ApiProblemKey = `${(typeof API_PROBLEM_STATUSES)[number]} ${ApiProblemType}` | typeof LIMITER_PROBLEM | typeof LIMITER_COLD | typeof LIMITER_STALE | typeof BLOCK_FAILED | typeof ROAD_FACTS_UNREAD | LimiterDiagnostic;
+const KEYS: ReadonlySet<string> = new Set<string>([LIMITER_PROBLEM, LIMITER_COLD, LIMITER_STALE, BLOCK_FAILED, ROAD_FACTS_UNREAD, ...LIMITER_DIAGNOSTICS, ...API_PROBLEM_STATUSES.flatMap((s) => API_PROBLEM_TYPES.map((t) => `${String(s)} ${t}`))]);
 /** A key the log line may carry: one of the fixed vocabulary, nothing the API's body chose. */
 export const isApiProblemKey = (k: string): k is ApiProblemKey => KEYS.has(k);
 

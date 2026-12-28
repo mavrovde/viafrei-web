@@ -44,7 +44,7 @@ describe("#27: a stop around a station on viafrei-api", () => {
     // two reads: the page, and the one stop with the whole window; the metre past the walk is the point's rounding
     expect(m.calls.map((c) => c.operationId)).toEqual(["getStationPage", "listStopBoards"]);
     const boards = Object.fromEntries(m.calls[1]!.url.searchParams);
-    expect(boards).toEqual({ at: boards["at"], radius_m: "401", per_stop: "15", duration_min: "60", modes: "subway,tram,bus", stop_key: "de-05315-11212", lang: boards["lang"] });
+    expect(boards).toEqual({ at: boards["at"], radius_m: "400", per_stop: "15", duration_min: "60", modes: "subway,tram,bus", stop_key: "de-05315-11212", lang: boards["lang"] });
   });
 
   it("another language: the copy is the language's, the publisher's German words are named, not quoted", async () => {
@@ -99,14 +99,15 @@ describe("#27: a stop around a station on viafrei-api", () => {
     expect(a).toMatchObject({ kind: "page", stop: "Halt 29", path: "/de/station/koeln-hbf/stop/de-05315-20029" });
   });
 
-  it("a read that failed, or an answer that is no list or leaves the stop unnamed, says nothing about the address: the 503 for every key", async () => {
+  it("a read that failed, or an answer that is no list says nothing about the address: the 503 for every key; a stop no page can show is a 404", async () => {
     const answers: readonly (readonly [string, Respond])[] = [
       ["503", { listStopBoards: () => problem(503, "upstream-unavailable") }],
       ["404", { listStopBoards: () => problem(404, "not-found") }],
       ["no list", { listStopBoards: () => ({ status: 200, body: { ...snapshotOf<Boards>("listStopBoards")!, data: { stops: null } } }) }],
     ];
     for (const [what, respond] of answers) for (const k of ["de-05315-11212", "de-05315-99999", "de-08317-33014-1-1"]) expect(await resolve(k, respond), `${what} ${k}`).toEqual({ kind: "unavailable" });
-    for (const change of [{ name: null }, { distanceM: null }, { pageKeys: ["de:05315:11212", "de-05315-11212"] }]) expect(await resolve("de-05315-11212", walkWith("de-05315-11212", change)), JSON.stringify(change)).toEqual({ kind: "unavailable" });
+    // read well, but its stop can have no page: a 404, for a reload would never mend a 503 here
+    for (const change of [{ name: null }, { distanceM: null }, { pageKeys: ["de:05315:11212", "de-05315-11212"] }]) expect(await resolve("de-05315-11212", walkWith("de-05315-11212", change)), JSON.stringify(change)).toEqual({ kind: "missing" });
   });
 
   it("an API that does not take the key yet refuses the read: the 503, never a 404 or a 410", async () => {

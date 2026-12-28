@@ -16,6 +16,7 @@ import { isLang } from "../../../../../i18n/index.js";
 import { readEnv } from "../../../../../lib/env.js";
 import { withinBudget } from "../../../../../lib/page-budget.js";
 import { unavailableAnswer } from "../../../../../lib/degraded.js";
+import { moved } from "../../../../../lib/moved.js";
 import { siteApiCache } from "../../../../../home/from-api.js";
 import { resolveStationStop } from "../../../../../features/station/resolve-stop.js";
 import { stationStopPath } from "../../../../../features/station/stops.js";
@@ -31,7 +32,7 @@ const a = await resolveStationStop(lang, Astro.params["slug"] ?? "", Astro.param
 if ("gonePath" in a) Astro.locals.gonePath = a.gonePath;
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
-if (a.kind === "redirect") return Astro.redirect(a.to, 301);
+if (a.kind === "redirect") return moved(a.to);
 // an old five-part stop address of a known station naming no stop of its walk, or a gone station: the gone page (410, no-store, no
 // robots meta), with no redirect and no link
 const p = a.kind === "page" ? a : null;
