@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.32.1](https://github.com/mavrovde/viafrei-web/compare/v0.32.0...v0.32.1) (2026-12-28)
+
+
+### Fixed
+
+* **energy:** an older address of a charging or fuel page leads to the current one ([#373](https://github.com/mavrovde/viafrei-web/issues/373)) ([5da9020](https://github.com/mavrovde/viafrei-web/commit/5da90201809fdf4bfbed6bce593db467e021d21a)), closes [#358](https://github.com/mavrovde/viafrei-web/issues/358)
+
 ## [0.32.0](https://github.com/mavrovde/viafrei-web/compare/v0.31.0...v0.32.0) (2026-12-28)
 
 
