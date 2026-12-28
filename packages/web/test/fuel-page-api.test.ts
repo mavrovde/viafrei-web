@@ -175,6 +175,8 @@ describe("the fuel station page from the API", () => {
     expect(old.m.calls.map((c) => c.operationId)).toEqual(["getFuelStation"]);
     // the price fragment answers the page's own slug only: an older address is no station of its own
     expect((await fuelStationApiRoute(frag(`station=${SLUG}&lang=de`), { cache: api({ getFuelStation: () => station({ slug: "belnan-neu-beispielweg-2" }) }).cache, timeoutMs: 2_000 })).status).toBe(404);
+    // nor is one the API says is closed for good
+    expect((await fuelStationApiRoute(frag(`station=${SLUG}&lang=de`), { cache: api({ getFuelStation: () => problem(410, "gone") }).cache, timeoutMs: 2_000 })).status).toBe(404);
     expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => problem(404, "not-found") }).cache })).toEqual({ kind: "missing" });
     const none = api();
     expect(await resolveFuelPageFromApi("de", "Not A Slug", { cache: none.cache })).toEqual({ kind: "missing" });
