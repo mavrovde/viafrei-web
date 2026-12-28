@@ -25,9 +25,8 @@ import { warmSitemaps } from "./lib/sitemap-warm.js";
 import { watchSourceList } from "./site/source-list.js";
 import { requestAgentClass } from "./overload/verified-class.js";
 import { REDIRECT_VARY, decideLanguage, langOfPath, languageResponse, mayRedirect } from "./i18n/lang-redirect.js";
-import { overloadGate, PASS_ROUTE, passRoute } from "./overload/challenge.js";
-import { overloadDeps } from "./overload/index.js";
-import { passKeyFrom } from "./overload/pass.js";
+import { busyAnswer, readsDatabase } from "./overload/busy.js";
+import { busyNow } from "./overload/index.js";
 import { stagingOf, withStagingRobots } from "./lib/staging.js";
 import { rewrittenStream } from "./lib/html-stream.js";
 import { isBrowserReload, pageLateOf, pageTimingOf } from "./lib/page-timing.js";
@@ -81,28 +80,10 @@ const STAGING = ((): boolean => {
 const CLARITY = STAGING ? undefined : CLARITY_ID;
 
 /**
- * #1205 review: the overload pass key (`WEB_PASS_KEY`), checked ONCE when this module loads, like Clarity's. The
- * adapter loads this module with the FIRST REQUEST, not at process start — on a host that is the readiness or health
- * probe's `/healthz` — so a malformed key ends the process on that request with one line naming the variable and never
- * its value: `/healthz` gets no answer, the container restarts, the pod never becomes ready and the deploy's health
- * block goes red, instead of every page answering a 500 from `overloadDeps()`. Until that first request the process
- * is up but has not checked the key.
- */
-((): void => {
-  try {
-    passKeyFrom(processEnv());
-  } catch (err) {
-    logLine(60, { kind: "config_refused", key: "web_pass_key" }, err instanceof Error ? err.message : "the overload pass key is refused");
-    process.exit(78);
-  }
-})();
-
-/**
- * #1141: the whole request runs with nginx's user-agent class (`X-VF-Agent-Class`, the edge configuration
- * `$vf_ua_class`), so every read it makes knows the class (`lib/agent-class.ts` `currentAgentClass`, the request's
- * budget, `lib/page-budget.ts`). The scope covers the render AND the body read below, so a fragment
- * fetched late in a streamed render is still inside it. #1205: a claimed crawler's class is first checked against its
- * address (`overload/verified-class.ts`) — a verified one gets a crawler's longer budget, an unproven claim never does.
+ * The whole request runs under the class of its client (`requestAgentClass`), so every read it makes knows it
+ * (`lib/agent-class.ts` `currentAgentClass`, the request's budget, `lib/page-budget.ts`). The scope covers the render
+ * AND the body read below, so a fragment fetched late in a streamed render is still inside it. A verified crawler gets a
+ * crawler's longer budget, an unproven claim never does (#1205).
  */
 export const onRequest = defineMiddleware(async (context, next) => {
   const env = readEnv();
@@ -116,9 +97,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   watchSourceList(env.apiUrl);
   // the sitemaps built before the process is ready (`warmSitemaps`; `/healthz` answers 503 until then)
   warmSitemaps(env.apiUrl);
-  // #1205: a claimed crawler's class is checked against its address (`overload/verified-class.ts`): a verified one
-  // gets a verified crawler's budget, an unverified claim of it does not. The request's signal rides the scope with the
-  // class: a verified crawler's queued read leaves the queue when its client is gone (`api/cache.ts`)
+  // the request's signal rides the scope with the class: a verified crawler's queued read leaves the queue when its client
+  // is gone (`api/cache.ts`)
   const cls = requestAgentClass(context.request.headers);
   return withAgentClass(cls, async (): Promise<Response> => {
     const response = await handle(context, next);
@@ -140,14 +120,6 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   context.locals.nonce = nonce;
   context.locals.googleTag = googleTag;
   context.locals.clarityId = CLARITY;
-
-  // #1184 phase 2: while viafrei-api says it is saturated, a database page is refused only to a client past its
-  // share (#1205, `overload/trip.ts`) that holds no pass; a verified search engine or AI assistant never is, and
-  // nothing of it runs otherwise (`overload/challenge.ts`).
-  if (context.url.pathname === PASS_ROUTE) return passRoute(context.request, overloadDeps());
-  // the router's resolved pattern too: an address it normalises to a gated page or fragment is gated as that page
-  const interim = await overloadGate(context.request, context.url, nonce, overloadDeps(), currentAgentClass(), context.routePattern);
-  if (interim !== null) return interim;
 
   // TEMPORARY (#892, removed by #898): a pre-#892 address answers its one-hop 301 here and nowhere else; one that leads
   // nowhere, or whose page nobody can tell now, is answered below in the place of a route's page.
@@ -174,9 +146,14 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // the render AND the read of its body (Astro streams: a layout's frontmatter runs while the body is read), and carried
   // on this page's one line, written once the body is read (`lib/api-problems.ts`)
   const seen = newApiProblems();
+  // while the server is busy no page that reads the database is started, whoever asks (`overload/busy.ts`); what is
+  // cheap is served above and below as always, and a verified crawler gets the copy held for it (`answered`)
+  const route = context.routePattern;
+  const busy = old === null && readsDatabase(context.request.method, context.url.pathname, route) ? await busyNow() : null;
+  if (busy !== null) logLine(40, { kind: "page_busy", key: routeTemplate(route), ...busy }, "a page was not started: the server is busy");
   try {
     // an old address stands under its language (`legacyDecision`)
-    response = await inApiProblems(seen, () => (old === null ? next() : noPageAnswer({ request: context.request, locals: context.locals, rewrite: next }, "place", langOfPath(context.url.pathname)!, old)));
+    response = busy !== null ? busyAnswer(context.request, route, busy.retryAfterS) : await inApiProblems(seen, () => (old === null ? next() : noPageAnswer({ request: context.request, locals: context.locals, rewrite: next }, "place", langOfPath(context.url.pathname)!, old)));
   } catch (err) {
     logLine(50, { kind: "ssr_exception", key: routeTemplate(context.routePattern), status: 500, ms: Date.now() - t0, err }, "a page threw while it rendered");
     throw err;

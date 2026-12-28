@@ -41,7 +41,7 @@ When a new recording settles a `pin-skew` case, un-skip it and remove its row.
 | `packages/web/test/motorway-716.test.ts` | cross-repo | 3 | TypeScript source text of the retired digest (G5.7, G5.8); production's compose (G5.1) — the private deployment's configuration |
 | `packages/web/test/motorway-around.test.ts` | cross-repo | 1 | TypeScript source text of the retired digest |
 | `packages/web/test/news.test.ts` | cross-repo | 2 | the main application's CHANGELOG (private) |
-| `packages/web/test/overload.test.ts` | cross-repo | 7 | the edge's rate zones, the host's pass key, the crawler ranges' generator — the private deployment's configuration |
+| `packages/web/test/overload.test.ts` | cross-repo | 3 | the deploy's resolver, the edge's list of range-checked claims, the crawler ranges' generator — the private deployment's configuration |
 | `packages/web/test/pages-content.test.ts` | cross-repo | 2 | the MCP server's golden prompts and catalogue |
 | `packages/web/test/place-ampel-filter-1085.test.ts` | cross-repo | 1 | TypeScript source text of the retired digest |
 | `packages/web/test/place-fuel-1065.test.ts` | cross-repo | 1 | the edge's answers on the route — the private deployment's configuration |

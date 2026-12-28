@@ -39,8 +39,17 @@ export type ApiLimiter = {
   readonly oldestHeldMs?: () => number;
 };
 
+/**
+ * A limiter that also says how long a page's read asked now would wait for its permits (`waitMs`): the permits the reads
+ * in the queue ask, at the time a read holds one, over the permits there are; and that time itself (`readMs`). The
+ * background lists wait behind the pages, so neither their place in the queue nor their long reads count.
+ */
+type MeasuredLimiter = ApiLimiter & { readonly load: () => { readonly waitMs: number; readonly readMs: number } };
+
 type Grant = (release: (() => void) | null) => void;
 type Waiter = Queued & { readonly grant: Grant; timer: ReturnType<typeof setTimeout> | null };
+
+const mean = (ms: readonly number[]): number => (ms.length === 0 ? 0 : ms.reduce((a, b) => a + b, 0) / ms.length);
 
 /** The permits taken: by lane, by the page each card read is charged to, and since when. */
 function createPermits(max: number, backgroundMax: number, returned: () => void) {
@@ -49,7 +58,10 @@ function createPermits(max: number, backgroundMax: number, returned: () => void)
   // the card permits each page holds in flight
   const held = new Map<object, number>();
   // when each grant in flight started (its release removes it)
-  const started = new Set<{ readonly at: number }>();
+  const started = new Set<{ readonly at: number; readonly lane: ApiLane }>();
+  // how long the page reads that ended of late held theirs
+  let ended: { readonly at: number; readonly ms: number }[] = [];
+  const endedLately = (now: number): typeof ended => (ended = ended.filter((r) => now - r.at < SETTINGS.limiterReadWindowMs));
   const heldBy = (owner: object): number => held.get(owner) ?? 0;
   const count = (lane: ApiLane, permits: number, owner: object): void => {
     inFlight += permits;
@@ -64,7 +76,7 @@ function createPermits(max: number, backgroundMax: number, returned: () => void)
     heldBy,
     /** Takes a read's permits; the returned release gives them back, once, and tells `returned`. */
     take: (lane: ApiLane, permits: number, owner: object): (() => void) => {
-      const grant = { at: performance.now() };
+      const grant = { at: performance.now(), lane };
       started.add(grant);
       count(lane, permits, owner);
       let done = false;
@@ -72,9 +84,21 @@ function createPermits(max: number, backgroundMax: number, returned: () => void)
         if (done) return;
         done = true;
         started.delete(grant);
+        const now = performance.now();
+        if (lane !== "background") endedLately(now).push({ at: now, ms: now - grant.at });
         count(lane, -permits, owner);
         returned();
       };
+    },
+    /**
+     * A page read's time: the mean of those that ended lately, or of those in flight when they already take longer (an API
+     * that stopped answering ends none). Of late only: a site that starts no page measures no new one, and would judge by
+     * the slow ones of its worst minute.
+     */
+    readMs: (): number => {
+      const now = performance.now();
+      const ages = [...started].filter((g) => g.lane !== "background").map((g) => now - g.at);
+      return Math.max(mean(endedLately(now).map((r) => r.ms)), mean(ages));
     },
     oldestHeldMs: (): number => {
       let oldest = Number.POSITIVE_INFINITY;
@@ -89,7 +113,7 @@ function createPermits(max: number, backgroundMax: number, returned: () => void)
  * the background lists, which hold at most `BACKGROUND_MAX_IN_FLIGHT` permits (and never all `max`) at once; a card read
  * is charged to the page `ownerOf` names (the request the read runs for), and a wide read is passed for `wideBypassMs`.
  */
-export function createApiLimiter(max: number, o: { readonly ownerOf?: () => object | undefined; readonly wideBypassMs?: number } = {}): ApiLimiter {
+export function createApiLimiter(max: number, o: { readonly ownerOf?: () => object | undefined; readonly wideBypassMs?: number } = {}): MeasuredLimiter {
   if (!(Number.isInteger(max) && max > 0)) throw new Error("api limiter: the calls in flight must be a positive integer");
   const backgroundMax = Math.max(1, Math.min(BACKGROUND_MAX_IN_FLIGHT, max - 1));
   const ownerOf = o.ownerOf ?? apiRequestNow;
@@ -165,6 +189,11 @@ export function createApiLimiter(max: number, o: { readonly ownerOf?: () => obje
       return { max, inFlight, background, queued: queues.first.length + queues.card.length + queues.background.length };
     },
     oldestHeldMs: permits.oldestHeldMs,
+    load: () => {
+      const readMs = permits.readMs();
+      const queued = [...queues.first, ...queues.card].reduce((n, w) => n + w.permits, 0);
+      return { waitMs: (queued * readMs) / max, readMs };
+    },
   };
 }
 
@@ -173,9 +202,9 @@ export function maxInFlightOf(env: Env): number {
   return readSetting("apiMaxInFlight", env);
 }
 
-let siteLimiter: ApiLimiter | null = null;
+let siteLimiter: MeasuredLimiter | null = null;
 /** The one limiter of the site's key, for the life of the process: the site's, the search's and the sitemaps' caches. */
-export function siteApiLimiter(env: Env = processEnv()): ApiLimiter {
+export function siteApiLimiter(env: Env = processEnv()): MeasuredLimiter {
   siteLimiter ??= createApiLimiter(maxInFlightOf(env));
   return siteLimiter;
 }

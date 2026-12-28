@@ -15,8 +15,7 @@
  * A person's lookup only (#1171 C3, data-steward 2026-11-04): any coordinate answers a station's name, street and page,
  * so a sweep over a grid would rebuild the list of every station's page the #1076 ruling forbids. Before the body is
  * read, the request must be what `personAsks(req, "fragment")` calls a person's (same-origin, `Sec-Fetch-Dest:
- * empty`, a fetch mode, no crawler user agent, no prefetch) and carry no user-agent class from nginx (`X-VF-Agent-Class`,
- * #1141) — the gate of the fuel station fragment. Anything else is 204, and the API is never asked.
+ * empty`, a fetch mode, a client of no class, no prefetch) — the gate of the fuel station fragment. Anything else is 204, and the API is never asked.
  */
 import { isLang } from "../i18n/index.js";
 import { apiHeaders, apiLangOf } from "../api/client.js";
@@ -48,7 +47,7 @@ const none = (status = 204): Response => emptyAnswer(status, HEADERS);
 
 export async function spotRoute(req: Request, o: SpotOptions): Promise<Response> {
   if (req.method !== "POST") return emptyAnswer(405, { ...HEADERS, allow: "POST" });
-  // C3: a person's fetch from this origin's page, and no class nginx gave a robot
+  // C3: a person's fetch from this origin's page, and of no robot's class
   if (!personsFragment(req)) return none();
   const b = await bodyOf(req);
   const lang = typeof b?.["lang"] === "string" && isLang(b["lang"]) ? b["lang"] : null;

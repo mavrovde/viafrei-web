@@ -163,7 +163,7 @@ describe("#1185 V10: the numbers the text says are the code's constants", () => 
 
 describe("the no-tag sentence (T3)", () => {
   it("says no THIRD-PARTY analytics, and names the own count", () => {
-    expect(text).toContain("Diese Seite setzt selbst kein Cookie außer den beiden unter „Sprachauswahl“ und „Schutz vor Überlastung“ beschriebenen, die nur Ihre selbst gewählte Sprache bzw. den Nachweis der bestandenen Prüfung enthalten, und verwendet keine Analyse-, Tracking- oder Werbedienste Dritter. Die eigene Besucherzählung nach Punkt 4 kommt ohne Cookies aus und verlässt unseren Server nicht.");
+    expect(text).toContain("Diese Seite setzt selbst kein Cookie außer dem unter „Sprachauswahl“ beschriebenen, das nur Ihre selbst gewählte Sprache enthält, und verwendet keine Analyse-, Tracking- oder Werbedienste Dritter. Die eigene Besucherzählung nach Punkt 4 kommt ohne Cookies aus und verlässt unseren Server nicht.");
   });
 });
 

@@ -66,7 +66,6 @@ setting  env:IMPRESSUM_PHONE
 setting  env:IMPRESSUM_VAT_ID
 setting  env:IMPRESSUM_AUTHORITY
 setting  env:CONTACT_EMAIL
-setting  env:WEB_PASS_KEY
 setting  env:WEB_FRAGMENT_KEY
 setting  env:WEB_FRAGMENT_PREVIOUS_KEY
 setting  env:HOME

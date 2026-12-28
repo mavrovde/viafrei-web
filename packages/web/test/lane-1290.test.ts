@@ -17,7 +17,7 @@
 import { describe, expect, it } from "vitest";
 import { AGENT_CLASS_HEADER, withAgentClass } from "../src/lib/agent-class.js";
 import { notAPerson } from "../src/lib/degraded.js";
-import { declaresAgent, isAiAssistant } from "../src/overload/crawler-claims.js";
+import { isAiAssistant } from "../src/overload/crawler-claims.js";
 import { requestAgentClass, VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
 import { AI_ASSISTANTS, CORPUS_CRAWLERS } from "../src/site/crawlers.js";
 
@@ -146,10 +146,9 @@ describe("#1290 (owner 2026-11-12): the search engines and AI assistants share o
 });
 
 describe("#1290: a declared agent never reads on the person lane, a person never on a crawler lane", () => {
-  it("nginx's map really gives these no class (the case this closes), and each declares an agent", () => {
+  it("nginx's map really gives these no class (the case this closes)", () => {
     const nginxCrawler = /bot|crawl|spider|externalagent|scrap|slurp/i;
     for (const ua of DECLARED_UNCLASSED) {
-      expect(declaresAgent(ua), ua).toBe(true);
       // ChatGPT-User's own UA carries "+https://openai.com/bot", so nginx does class that one; the rest it does not
       if (!ua.includes("openai.com/bot")) expect(nginxCrawler.test(ua), ua).toBe(false);
     }
@@ -173,8 +172,6 @@ describe("#1290: a declared agent never reads on the person lane, a person never
       expect(await cls({ "user-agent": BROWSER, ...h }), JSON.stringify(h)).toBeNull();
     }
     expect(await cls({})).toBeNull();
-    expect(declaresAgent(BROWSER)).toBe(false);
-    expect(declaresAgent(null)).toBe(false);
   });
 
   it("the degraded answer and the lane read the same list: whatever the lane sends as a crawler is not a person there", async () => {

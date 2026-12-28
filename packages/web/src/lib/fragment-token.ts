@@ -29,7 +29,7 @@ export const FRAGMENT_TOKEN_SKEW_S = SETTINGS.fragmentTokenSkewS;
 
 export const FRAGMENT_KEY_ENV = "WEB_FRAGMENT_KEY";
 export const FRAGMENT_PREVIOUS_KEY_ENV = "WEB_FRAGMENT_PREVIOUS_KEY";
-/** A key's one shape, the overload pass key's (`overload/pass.ts`): 32 bytes as hex. */
+/** A key's one shape: 32 bytes as hex. */
 export const FRAGMENT_KEY_HEX = /^[0-9a-fA-F]{64}$/;
 /** The query parameters a signed fragment query carries beside its own: the expiry and the signature. */
 export const FRAGMENT_EXPIRES_PARAM = "x";

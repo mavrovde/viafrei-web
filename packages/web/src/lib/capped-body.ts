@@ -1,6 +1,6 @@
 /**
  * A request's body read up to a cap of BYTES and no further (review N3 of the location island; the security review of
- * 0.12.15 for `/_vf/pass` and `/fragment/sid`): `req.text()` buffers the whole upload before any check, so an
+ * 0.12.15 for `/fragment/sid`): `req.text()` buffers the whole upload before any check, so an
  * unauthenticated client could make the process hold any size it sends. A declared `content-length` above the cap is
  * refused before any read; otherwise the stream is read, its bytes counted, and cancelled at the first byte past the
  * cap, whatever the header claimed. Only a body within the cap is decoded, for its caller to parse.

@@ -44,8 +44,8 @@ export async function cardsFragment(base: string, html: string): Promise<string 
 }
 
 /**
- * The edge's markers of a verified crawler: nginx's `search` class and the edge's verified-bot mark
- * (`overload/verified-class.ts` `requestAgentClass`). The class alone, on an agent nginx does not range-check, reads on
- * the crawler lane, which gets the frames as any unverified crawler does.
+ * What the edge sends with a verified crawler: its verified-bot mark, and nginx's class while it stands in front
+ * (`overload/verified-class.ts` `requestAgentClass`). An engine's or assistant's name without the mark is a claim, which
+ * gets the frames as any unverified crawler does.
  */
 export const VERIFIED_CRAWLER = { "x-vf-agent-class": "search", "x-vf-verified-bot": "1" } as const;

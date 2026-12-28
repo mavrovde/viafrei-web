@@ -1,7 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { challengePolicy } from "../src/overload/challenge.js";
 import { CSP_NO_SCRIPT, GTAG_ORIGIN, SECURITY_HEADERS, contentSecurityPolicy, newNonce, noScriptPolicy, securedRedirect, withNonce } from "../src/security/csp.js";
 
 /**
@@ -69,7 +68,7 @@ describe("contentSecurityPolicy (src/security/csp.ts)", () => {
 
   // The DAST scan reads these from the running container once per release (pre-release.yml); a pull request reads them here.
   it("every policy the site can send refuses framing, a foreign base and every source it does not name", () => {
-    const policies: Record<string, string> = { redirect: CSP_NO_SCRIPT, challenge: challengePolicy(nonce) };
+    const policies: Record<string, string> = { redirect: CSP_NO_SCRIPT };
     for (const tag of [undefined, "G-0"]) {
       for (const script of [false, true]) policies[`page, tag ${String(tag)}, script ${String(script)}`] = contentSecurityPolicy(nonce, tag, script);
     }

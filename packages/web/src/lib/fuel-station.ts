@@ -7,7 +7,7 @@
  *  - (a) its path is under `/fragment/`, `Disallow`ed in EVERY robots.txt group (`FRAGMENT_DISALLOW`);
  *  - (b) every answer carries `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet` and
  *    `Cache-Control: private, no-store` (`FUEL_FRAGMENT_HEADERS`);
- *  - (c) the D4 gate (`personAsks(req, "fragment")`) AND no user-agent class from nginx (`X-VF-Agent-Class`, #1141):
+ *  - (c) the D4 gate (`personAsks(req, "fragment")`: a client of no class, `overload/verified-class.ts`):
  *    otherwise the answer is the sentence and no data, nothing is read and NO refresh is ever
  *    asked — a crawler never spends a Tankerkönig request (`test/fuel-station.test.ts`);
  *  - (f) HTML only, the site's own render of viafrei-api's answer (`blocks/fuel-page.ts`);

@@ -1,59 +1,38 @@
 /**
- * #1205 (owner 2026-11-11: search engines and AI assistants first; a VERIFIED crawler gets the real page, never the
- * challenge, a cold-read refusal or a 503): the user-agent class this shell hands the digest is decided by the
- * crawler's ADDRESS, not by nginx's reading of its user agent alone.
+ * Who asks, worked out by the site itself: a search engine or an AI assistant whose address is proved (`search`), an
+ * SEO tool (`seo`), any other client that is no person (`crawler`), or a person (null). No header of a server in front
+ * is needed for it but the edge's proof of an address, which no client can send itself.
  *
- * nginx's `search` class believes Google's and Bing's claims only from their published ranges, but takes every other
- * search engine's claim (Applebot, DuckDuckBot, YandexBot, SeznamBot) at its word, and puts the AI crawlers (GPTBot,
- * OAI-SearchBot, PerplexityBot, CCBot …) in the generic `crawler` class with every scraper that says "bot". So the
- * digest's search lane (its own pool and gate) could be filled by anyone claiming SeznamBot, and a verified AI crawler
- * queued behind the whole unverified crawl.
+ *  - `search`, THE LANE OF THE SEARCH ENGINES AND AI ASSISTANTS (owner 2026-11-12, #1290: "AI assistants must have the
+ *    same priority as Google and Bing bots"), and nobody else's: the engines of `ENGINE_FAMILIES` and the assistants of
+ *    `AI_ASSISTANTS` (`site/crawlers.ts`). Training and corpus crawlers (CCBot, Bytespider, meta-externalagent …) are
+ *    never on it, however verified. A user agent is a claim; the proof is the edge's marker: Cloudflare sets
+ *    `x-vf-verified-bot: 1` when `cf.client.bot` is true and strips the header from every other request, zone-wide.
+ *    Only the exact value "1" counts. A claim nobody proved is a `crawler`.
+ *  - `seo`: the SEO tools and the paced crawlers (`SEO_CRAWLERS`, `PACED_CRAWLERS`) by their own word, even when the
+ *    edge vouches for them: Cloudflare's list of verified bots holds them too.
+ *  - `crawler`: whoever names a robot (`CRAWLER`) or an automation
+ *    (`isAutomationAgent`), and any other client the edge marked as a verified bot. Never a person's request, so it gets
+ *    no fuel price and starts no request to a provider (`lib/fuel-refresh.ts` `personAsks`).
  *
- * #1290 (owner 2026-11-12: "AI assistants must have the same priority as Google and Bing bots"; the same day, all three
- * of Anthropic's agents): the `search` class is THE LANE OF THE SEARCH ENGINES AND AI ASSISTANTS, and nobody else's.
- * Who may be on it: a search engine (nginx's `search` class, or a claim of the families in `ENGINE_FAMILIES`) or an AI
- * assistant (`AI_ASSISTANTS` of `site/crawlers.ts`, the one list nginx reads too: the user-triggered fetchers, the AI
- * search indexers, Anthropic's ClaudeBot and, owner 2026-11-14 ("Add Amazon bot to the priority also"), Amazon's
- * Amazonbot and, owner decision 2026-11-14 (#1306), OpenAI's GPTBot). Every other crawler — the training and corpus
- * crawlers (CCBot, Bytespider, meta-externalagent …),
- * however verified — reads on the crawler lane.
+ * viafrei-web#55 (owner decision 5): the site checks no address of its own: no range list, no name server, no verdict.
  *
- * The rule (#1205 review): this shell returns `search` ONLY for one of those whose address was verified —
- *  - by the edge: Cloudflare sets `x-vf-verified-bot: 1` when `cf.client.bot` is true and strips the header from every
- *    other request, zone-wide; nginx forwards it as its own `$vf_verified` ("1" or empty). Only the exact value "1"
- *    counts. This is how the crawlers the origin cannot verify itself (Anthropic, Meta, Mistral …) are known.
- *    Cloudflare's list of verified bots also holds the SEO tools (Ahrefs, Semrush …): a request nginx classed `seo`
- *    keeps `seo` even when the edge vouches for it (#1205 review S2) — an SEO tool is verified only to be paced in its
- *    own bucket;
- *  - or by nginx's own range check of a Google or Bing claim (`NGINX_RANGE_CHECKED`).
- * viafrei-web#55 (owner decision 5): the shell checks no address of its own any more — no range list, no name server,
- * no verdict held; a claim neither layer proved reads on the crawler lane.
- * The two layers agree: nginx holds Google's and Bing's published ranges and OpenAI's and Perplexity's (the same lists
- * `CRAWLER_FAMILIES` reads, written by the crawler ranges generator), so an assistant of those operators from their
- * ranges is never refused by a rate rule there, marker or not (the edge configuration `$vf_range_net`). Anthropic and
- * Meta publish no ranges: their assistants are proved by the edge's marker alone, at both layers. Amazon's are proved by
- * the marker alone.
- * What reaches this shell of nginx's range proof (checked 2026-12-17): only its class. Its `search` class is
- * range-checked for Google's and Bing's claims alone (`$vf_ua_verify`, `$vf_forged`); OpenAI's and Perplexity's
- * agents are classed `crawler` (their names say "bot") or none (Perplexity-User), from their ranges or not, and the
- * range bit `$vf_range_net` is not forwarded. So an OpenAI or Perplexity agent is on the search lane here only with the
- * edge's marker. `NGINX_RANGE_CHECKED` must not name them: nginx's `search` for a User-Agent that also names an
- * unchecked engine ("Applebot … PerplexityBot") comes from anywhere, and would lift a spoof onto the lane. For the
- * shell to see the range proof, the edge must forward it, e.g. as this marker for `$vf_verified` OR `$vf_range_net`.
- * An unverified claim of a search engine or an AI assistant is a spoof and reads on the crawler lane. A request that
- * claims none of them costs no lookup (P7) and keeps nginx's class; one nginx gave NO class whose User-Agent still
- * declares an agent (`declaresAgent`: a listed crawler's claim nginx's map does not name — facebookexternalhit,
- * BingPreview — or an AI assistant) is `crawler`, never a person's: the person pool is for the requests nobody
- * declared to be an agent, and so is an edge-verified bot of no class.
+ * While nginx stands in front, its own class (`X-VF-Agent-Class`) is read as well and can only ADD to this: a class for a
+ * client the site takes for a person, or the proof of a Google or Bing address by their published ranges
+ * (`NGINX_RANGE_CHECKED`). Without the header everything above stands as it is (`test/agent-class-own.test.ts`).
  */
 import { AGENT_CLASS_HEADER, agentClassOf, type AgentClass } from "../lib/agent-class.js";
-import { claimedFamily, declaresAgent, isAiAssistant } from "./crawler-claims.js";
+import { CRAWLER, isAutomationAgent, PACED_CRAWLERS, SEO_CRAWLERS, tokenPattern } from "../site/crawlers.js";
+import { claimedFamily, isAiAssistant } from "./crawler-claims.js";
+
+/** The headers of a request, as far as they are read here. */
+type Asking = { get(name: string): string | null };
 
 /** The edge's verified-bot marker (Cloudflare `cf.client.bot`, forwarded by nginx as `$vf_verified`). */
 export const VERIFIED_BOT_HEADER = "x-vf-verified-bot";
 
 /** The edge vouched for this client: the header is exactly "1". */
-export const edgeVerified = (headers: Headers): boolean => headers.get(VERIFIED_BOT_HEADER) === "1";
+const edgeVerified = (headers: Asking): boolean => headers.get(VERIFIED_BOT_HEADER) === "1";
 
 /**
  * The claims nginx itself checks against the operators' published ranges (the edge configuration `$vf_ua_verify`, the
@@ -64,7 +43,7 @@ export const edgeVerified = (headers: Headers): boolean => headers.get(VERIFIED_
 export const NGINX_RANGE_CHECKED = /googlebot|google-inspectiontool|googleother|bingbot/i;
 
 /** #1290: the `CRAWLER_FAMILIES` that are search engines — every crawler of these operators shares their priority. */
-const ENGINE_FAMILIES: ReadonlySet<string> = new Set(["google", "bing", "yandex", "apple", "duckduckgo"]);
+const ENGINE_FAMILIES: ReadonlySet<string> = new Set(["google", "bing", "seznam", "yandex", "apple", "duckduckgo"]);
 
 /** Whether this request claims the priority of the search engines and AI assistants (a claim, not yet a proof). */
 export function claimsPriority(nginx: AgentClass | null, ua: string | null): boolean {
@@ -72,20 +51,14 @@ export function claimsPriority(nginx: AgentClass | null, ua: string | null): boo
   return nginx === "search" || (fam !== null && ENGINE_FAMILIES.has(fam.name)) || isAiAssistant(ua);
 }
 
-/** The class this request's digest reads run under: `search` only for a verified search engine or AI assistant. */
-export function requestAgentClass(headers: Headers): AgentClass | null {
+const SEO_TOOL = tokenPattern([...SEO_CRAWLERS, ...PACED_CRAWLERS]);
+const isAgent = (ua: string): boolean => CRAWLER.test(ua) || isAutomationAgent(ua);
+
+/** The class of a request, null for a person's. */
+export function requestAgentClass(headers: Asking): AgentClass | null {
   const nginx = agentClassOf(headers.get(AGENT_CLASS_HEADER));
-  // S2: an SEO tool stays in its own class however verified it is
-  if (nginx === "seo") return "seo";
-  const ua = headers.get("user-agent");
-  // #1290: a crawler that is neither a search engine nor an AI assistant (a training crawler, edge-verified or not) is
-  // never on the priority lane; it keeps nginx's class, and a declared or edge-verified agent nginx did not class is a
-  // crawler — never a person's request, so it can never take a slot of the digest's person pool. No lookup (P7).
-  if (!claimsPriority(nginx, ua)) return nginx ?? (declaresAgent(ua) || edgeVerified(headers) ? "crawler" : null);
-  if (edgeVerified(headers)) return "search";
-  // nginx's `search` for Google's and Bing's claims IS an address check (their published ranges, `$vf_forged`)
-  if (nginx === "search" && ua !== null && NGINX_RANGE_CHECKED.test(ua)) return "search";
-  // anything else claiming the lane — Google's or Bing's claim nginx did not range-check, or another engine's or
-  // assistant's without the edge's marker — is a claim nobody proved: it reads on the crawler lane
-  return "crawler";
+  const ua = headers.get("user-agent") ?? "";
+  if (SEO_TOOL.test(ua)) return "seo";
+  if (claimsPriority(nginx, ua)) return edgeVerified(headers) || (nginx === "search" && NGINX_RANGE_CHECKED.test(ua)) ? "search" : "crawler";
+  return nginx ?? (isAgent(ua) || edgeVerified(headers) ? "crawler" : null);
 }

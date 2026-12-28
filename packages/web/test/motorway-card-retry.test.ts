@@ -238,7 +238,7 @@ describe("the fragment route", () => {
       ["a navigation, not a fetch", { ...PERSON, "sec-fetch-dest": "document", "sec-fetch-mode": "navigate" }],
       ["from another site", { ...PERSON, "sec-fetch-site": "cross-site" }],
       ["a prefetch", { ...PERSON, "sec-purpose": "prefetch" }],
-      ["a user-agent class from the edge", { ...PERSON, "x-vf-agent-class": "bot" }],
+      ["a user-agent class from the edge", { ...PERSON, "x-vf-agent-class": "crawler" }],
       ["a HEAD", PERSON, "HEAD"],
     ];
     for (const [name, h, method] of cases) {

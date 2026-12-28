@@ -1,6 +1,6 @@
 /**
  * The crawler tokens (#531, 2.1.17), in a module of their own with no
- * imports so the person gate (`location/server.ts` `CRAWLER`, read by
+ * imports so the person gate (`CRAWLER`, read by
  * `lib/fuel-refresh.ts` `personAsks`) and robots.txt (`site/discovery.ts`)
  * read ONE list (#1065, steward condition C1 / PF3).
  */
@@ -242,6 +242,26 @@ export const PACED_CRAWLERS = ["meta-webindexer"] as const;
  * refused by the fuel gates too. `barkrowler` and `meta-webindexer` carry none of the generic words.
  */
 export const ROBOTS_CRAWLERS: readonly string[] = [...AI_CRAWLERS, ...SEO_CRAWLERS, ...PACED_CRAWLERS];
+
+/** The generic words a robot's user agent carries. "CUBOT" is a phone brand: its owner is a person. */
+export const CRAWLER_WORDS = /(?<!cu)bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|lighthouse|headless/i;
+
+/** A pattern that finds any of these tokens in a user agent, whatever its case. */
+export const tokenPattern = (tokens: readonly string[]): RegExp => new RegExp(tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "i");
+
+/** The pattern for a token list: the generic words OR any token (exported for the test's mutant). */
+export const crawlerPattern = (tokens: readonly string[]): RegExp => new RegExp([CRAWLER_WORDS.source, tokenPattern(tokens).source].join("|"), "i");
+
+/**
+ * A user agent that announces itself as a robot: the generic words, and every
+ * token robots.txt names a group for (`ROBOTS_CRAWLERS`: the AI agents, the SEO tools, the paced crawlers) — read
+ * from that one list, never typed again (#1065 steward C1 / PF3: the words
+ * alone missed `meta-externalagent`, `omgili`, `GoogleOther` and
+ * `Webzio-Extended`). Case-insensitive, matched anywhere in the string. Not a
+ * security boundary — a courtesy to the index, and a part of the site's one reading of who asks
+ * (`overload/verified-class.ts` `requestAgentClass`).
+ */
+export const CRAWLER = crawlerPattern(ROBOTS_CRAWLERS);
 
 /**
  * #1182 (data-steward ruling 2026-11-08, B3) and #1221: the clients that say by their own user agent that they are

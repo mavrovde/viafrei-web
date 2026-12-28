@@ -55,7 +55,9 @@ const conditions = (url: URL): MockReply => {
   return { status: 200, body: url.pathname.includes("/A3/") ? c : { ...c, data: { ...c.data, situations: [] } } };
 };
 /** The API where every page of the table stands. */
-const GOOD: Respond = { getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: register(), getMotorwayConditions: conditions, listCatalogue: catalogueOf([["koeln", "Köln", "05315000"], ["frankfurt-am-main", "Frankfurt am Main", "06412000"], ["frankfurt-oder", "Frankfurt (Oder)", "12053000"]]) };
+/** How long the API says a read would wait there, ms: the site asks its first origin for the life of the process. */
+let apiWaitMs = 0;
+const GOOD: Respond = { getPressure: () => ({ status: 200, body: { ...recorded("getPressure"), data: { state: "ok", expectedWaitMs: apiWaitMs } } }), getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: register(), getMotorwayConditions: conditions, listCatalogue: catalogueOf([["koeln", "Köln", "05315000"], ["frankfurt-am-main", "Frankfurt am Main", "06412000"], ["frankfurt-oder", "Frankfurt (Oder)", "12053000"]]) };
 
 /**
  * One row per kind: its page's address; `op`, the read that decides it (absent: the road and Land numbers and names the
@@ -157,6 +159,8 @@ beforeAll(async () => {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("VITEST") && k !== "NODE_ENV"));
   await promisify(execFile)(process.execPath, [astro, "build", "--outDir", out], { cwd: ROOT, env: { ...env, ASTRO_TELEMETRY_DISABLED: "1" } });
   vi.stubEnv("ASTRO_NODE_AUTOSTART", "disabled");
+  // permits enough that no read queues behind those an API left without an answer: a queue is a busy server, asked last
+  vi.stubEnv("VIAFREI_API_MAX_IN_FLIGHT", "40");
   await api();
   const { handler } = (await import(/* @vite-ignore */ pathToFileURL(join(out, "server/entry.mjs")).href)) as { handler: RequestListener };
   const server = createServer(handler);
@@ -398,5 +402,31 @@ describe("a copy held for a verified crawler", () => {
     await down();
     const r = await fetched(KINDS.fuel.page);
     expect([r.status, r.headers["retry-after"], r.html]).toEqual([503, "60", ""]);
+  });
+});
+
+// the last of this file: a busy site stays so for its calm time
+describe("a busy server", () => {
+  it("starts no object page for anybody and says when to come back; a verified crawler gets its held copy, and lists are served", async () => {
+    await api();
+    const crawler = { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", [VERIFIED_BOT_HEADER]: "1" };
+    const get = async (path: string, headers: Record<string, string>) => {
+      const r = await fetch(`${origin}${path}`, { headers, redirect: "manual" });
+      return { status: r.status, retryAfter: r.headers.get("retry-after"), html: await r.text() };
+    };
+    expect((await get(STATION, crawler)).status).toBe(200);
+    apiWaitMs = 4000;
+    // the API's word is asked again after a second
+    await vi.waitFor(async () => expect((await get(PLACE, { "user-agent": "curl/8.0" })).status).toBe(503), { timeout: 5000, interval: 200 });
+    for (const { page } of Object.values(KINDS)) {
+      const person = await get(page, { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36" });
+      expect(person.status, page).toBe(503);
+      // 4 s of waiting and 5 of calm, and what this machine's event loop adds
+      expect(Number(person.retryAfter), page).toBeGreaterThanOrEqual(9);
+      expect(person.html, page).toContain(`http-equiv="refresh" content="${String(person.retryAfter)};`);
+    }
+    expect((await get(STATION, crawler)).status).toBe(200);
+    expect((await get(KINDS.fuel.page, crawler)).status, "fuel is held by nobody").toBe(503);
+    expect((await get("/de/autobahn", { "user-agent": "curl/8.0" })).status).toBe(200);
   });
 });
