@@ -191,7 +191,8 @@ describe("per-page title and social card (F-20, F-22)", () => {
         if (l !== "en") expect(plain(body), "the English tagline").not.toContain(t("en", "meta.tagline"));
         if (p.id === "start") expect(plain(/<h1[^>]*>([^<]*)<\/h1>/.exec(body)?.[1])).toBe(t(l, "meta.tagline"));
         expect(attr(body, "name", "twitter:card")).toBe("summary_large_image");
-        expect(attr(body, "property", "og:url")).toBe(p.id === "404" ? undefined : esc(`${SITE_ORIGIN}${path}`));
+        // a copy of the German page names the German page, as its canonical does (#358)
+        expect(attr(body, "property", "og:url")).toBe(p.id === "404" ? undefined : esc(`${SITE_ORIGIN}${pathFor(p.id, isCopy(p.id, l) ? DEFAULT_LANG : l)}`));
       });
     }
   }
