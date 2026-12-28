@@ -7,6 +7,7 @@ import { all, text } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
 import { SITE_CACHE_RULES } from "../src/api/cache/site-rules.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { roadFuelRoute, roadFuelSlot } from "../src/blocks/road-fuel.js";
 import { FUEL_FRAGMENT_HEADERS } from "../src/lib/fuel-fragment.js";
 import { ROAD_FUEL_PATH, roadFuelScript } from "../src/lib/road-fuel.js";
@@ -124,7 +125,8 @@ describe("the page's slot and script", () => {
   it.each(LIVE_LANGS)("%s: the slot names the road alone, its sentence hidden", (lang) => {
     const html = roadFuelSlot(lang, "nw/l249");
     expect(all(html, ".roadpage__fuel").map((x) => x.attrs["data-road"])).toEqual(["nw/l249"]);
-    expect(all(html, ".roadpage__fuelfailed").every((x) => "hidden" in x.attrs)).toBe(true);
+    expect(all(html, ".roadpage__fuelfailed").map((x) => ["hidden" in x.attrs, text(x)])).toEqual([[true, BLOCKS_COPY[lang].road.facts.fuelUnread]]);
+    expect(BLOCKS_COPY[lang].road.facts.fuelUnread).not.toBe(BLOCKS_COPY[lang].road.facts.unread);
     expect(html).not.toMatch(/undefined|\/fuel\//u);
   });
   it("asks for the slot's road shortly before it is in view, once, and fills the slot", async () => {

@@ -2186,7 +2186,8 @@
       "atLeast": "Najmenej: {n}. Najbližšie k ceste:",
       "messages": "Doterajšie hlásenia",
       "stored": "Uložené",
-      "unread": "Čo leží pri tejto ceste, sa teraz nepodarilo načítať."
+      "unread": "Čo leží pri tejto ceste, sa teraz nepodarilo načítať.",
+      "fuelUnread": "Čerpacie stanice pri tejto ceste sa teraz nepodarilo načítať."
     }
   },
   "mwIndex": {

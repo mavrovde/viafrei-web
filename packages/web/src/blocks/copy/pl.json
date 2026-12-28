@@ -2206,7 +2206,8 @@
       "atLeast": "Co najmniej: {n}. Najbliżej drogi:",
       "messages": "Dotychczasowe komunikaty",
       "stored": "Zapisane",
-      "unread": "Nie udało się teraz odczytać, co znajduje się przy tej drodze."
+      "unread": "Nie udało się teraz odczytać, co znajduje się przy tej drodze.",
+      "fuelUnread": "Nie udało się teraz odczytać stacji paliw przy tej drodze."
     }
   },
   "mwIndex": {

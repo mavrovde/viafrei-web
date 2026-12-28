@@ -19,6 +19,11 @@ const pageKeyOf = (x: Row): string | null => {
   const own = str(arr(x["pageKeys"])[0]);
   return own !== null && STOP_KEY.test(own) ? own : null;
 };
+/** Whether a board states a page key, but one of no shape an address can have (`STOP_KEY`); a board without the field states none. */
+export function hasOddPageKey(x: Row): boolean {
+  const own = str(arr(x["pageKeys"])[0]);
+  return own !== null && !STOP_KEY.test(own);
+}
 /** A stop's address under a station (`/<lang>/station/<slug>/stop/<key>`). */
 export const stationStopPath = (lang: Lang, slug: string, key: string): `/${string}` => `${stationPath(lang, slug)}/stop/${key}`;
 

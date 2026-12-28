@@ -2186,7 +2186,8 @@
       "atLeast": "Bent: {n}. Arčiausiai kelio:",
       "messages": "Ankstesni pranešimai",
       "stored": "Išsaugota",
-      "unread": "Šiuo metu nepavyko perskaityti, kas yra prie šio kelio."
+      "unread": "Šiuo metu nepavyko perskaityti, kas yra prie šio kelio.",
+      "fuelUnread": "Šiuo metu nepavyko perskaityti degalinių prie šio kelio."
     }
   },
   "mwIndex": {

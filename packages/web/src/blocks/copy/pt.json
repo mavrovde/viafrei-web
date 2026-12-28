@@ -2093,7 +2093,8 @@
       "atLeast": "Pelo menos: {n}. Mais perto da estrada:",
       "messages": "Avisos até agora",
       "stored": "Guardados",
-      "unread": "Neste momento não foi possível ler o que fica junto desta estrada."
+      "unread": "Neste momento não foi possível ler o que fica junto desta estrada.",
+      "fuelUnread": "Neste momento não foi possível ler os postos de abastecimento junto desta estrada."
     }
   },
   "mwIndex": {

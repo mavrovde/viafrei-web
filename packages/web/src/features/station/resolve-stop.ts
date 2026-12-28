@@ -8,7 +8,7 @@ import { noStation, type StationApiPath } from "./resolve.js";
 import { STATION_NEARBY, STOP_VIEW } from "./rules.js";
 import { headerOf, pointOf, sectionsOf } from "./sections.js";
 import { stopViewHtml } from "./stop-view.js";
-import { boardsOf, isStation, stationStopPath, STOP_KEY, stopOf } from "./stops.js";
+import { boardsOf, hasOddPageKey, isStation, stationStopPath, STOP_KEY, stopOf } from "./stops.js";
 
 /** #1043 (c): a stop around a station on its own address — its view, its names and its addresses. */
 type StationStopAnswer =
@@ -37,7 +37,9 @@ const OLD_STOP_KEY = /^[a-z]{2}-\d{5}-[A-Za-z0-9_.]{1,40}-[A-Za-z0-9_.]{1,20}-[A
  * its stop catalogue leaves it out by, so no address of the sitemaps redirects.
  *
  * A key no stop holds is the 404, an old five-part one (`OLD_STOP_KEY`) the 410, as is every stop of a station that is
- * gone, and a stop without a name or a page key of a valid shape is a 404 with a line in the log. A read that failed or answered in another shape says nothing about the address: the 503, never a 404 or a 410.
+ * gone. A stop whose own page key has no valid shape is a 404 with a line in the log. A read that failed or answered in
+ * another shape, a stop without its name, its distance or its keys too, says nothing about the address: the 503, never
+ * a 404 or a 410.
  */
 export async function resolveStationStop(lang: Lang, raw: string, key: string, api: StationApiPath): Promise<StationStopAnswer> {
   const a = stationAddress(raw);
@@ -61,11 +63,13 @@ export async function resolveStationStop(lang: Lang, raw: string, key: string, a
   if (board === undefined) return { kind: OLD_STOP_KEY.test(key) ? "gone" : "missing" };
   if (isStation(board, a.slug)) return { kind: "redirect", to: stationPath(lang, a.slug) };
   const stop = stopOf(board);
-  // it is there, but without a name, a distance or a page key of a valid shape: no page can show it, and no reload mends that
-  if (stop === null || stop.key === null) {
-    logLine(40, { kind: "stop_without_page", key }, "a stop the API holds has no name, no distance or no page key of a valid shape: its address is a 404");
+  // its own key can stand in no address, so no page is ever at it: no reload mends that
+  if (hasOddPageKey(board)) {
+    logLine(40, { kind: "stop_without_page", key }, "a stop the API holds has a page key of no valid shape: its address is a 404");
     return { kind: "missing" };
   }
+  // a name, a distance or the keys are missing: a fault of the answer, which says nothing about the address
+  if (stop === null || stop.key === null) return { kind: "unavailable" };
   if (stop.key !== key) return { kind: "redirect", to: stationStopPath(lang, a.slug, stop.key) };
   const html = stopViewHtml(lang, { slug: a.slug, name: h.name }, stops, stop, api.now?.() ?? new Date());
   return { kind: "page", slug: a.slug, html, path: stationStopPath(lang, a.slug, key), back: `${stationPath(lang, a.slug)}#pcard-station-nearby`, stop: stop.name, station: h.name, town: h.city };

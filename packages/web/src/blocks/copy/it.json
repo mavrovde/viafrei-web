@@ -2093,7 +2093,8 @@
       "atLeast": "Almeno: {n}. Più vicino alla strada:",
       "messages": "Segnalazioni finora",
       "stored": "Salvate",
-      "unread": "In questo momento non è stato possibile leggere che cosa si trova lungo questa strada."
+      "unread": "In questo momento non è stato possibile leggere che cosa si trova lungo questa strada.",
+      "fuelUnread": "In questo momento non è stato possibile leggere i distributori lungo questa strada."
     }
   },
   "mwIndex": {

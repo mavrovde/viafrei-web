@@ -186,7 +186,7 @@ describe("the page", () => {
   it("nothing counted while a source has not answered: that, not that there is none", async () => {
     const summary = async (rows: readonly Row[], a?: Asked): Promise<unknown[]> => {
       const html = await page(rows, a);
-      const notes = each(html, "p", 'class="roadpage__(?:counts|note|none)"').filter((x) => x !== BLOCKS_COPY.de.road.facts.unread);
+      const notes = each(html, "p", 'class="roadpage__(?:counts|note|none)"').filter((x) => ![BLOCKS_COPY.de.road.facts.unread, BLOCKS_COPY.de.road.facts.fuelUnread].includes(x));
       return [head(html).includes(GAP), head(html).includes(NONE), notes, parts(html, ".roadpage__stand")];
     };
     expect(await summary([])).toEqual([false, true, [`${NONE} Stand 12:00`], ["Stand 12:00"]]);

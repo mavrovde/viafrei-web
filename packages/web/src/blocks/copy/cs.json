@@ -2158,7 +2158,8 @@
       "atLeast": "Nejméně: {n}. Nejblíže silnici:",
       "messages": "Dosavadní hlášení",
       "stored": "Uloženo",
-      "unread": "Co leží u této silnice, se teď nepodařilo načíst."
+      "unread": "Co leží u této silnice, se teď nepodařilo načíst.",
+      "fuelUnread": "Čerpací stanice u této silnice se teď nepodařilo načíst."
     }
   },
   "mwIndex": {

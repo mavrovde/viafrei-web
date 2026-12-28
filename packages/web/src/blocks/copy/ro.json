@@ -2149,7 +2149,8 @@
       "atLeast": "Cel puțin: {n}. Cel mai aproape de drum:",
       "messages": "Anunțuri până acum",
       "stored": "Salvate",
-      "unread": "Ce se află pe acest drum nu a putut fi citit acum."
+      "unread": "Ce se află pe acest drum nu a putut fi citit acum.",
+      "fuelUnread": "Benzinăriile de pe acest drum nu au putut fi citite acum."
     }
   },
   "mwIndex": {

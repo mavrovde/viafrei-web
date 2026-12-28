@@ -2093,7 +2093,8 @@
       "atLeast": "Au moins : {n}. Au plus près de la route :",
       "messages": "Avis jusqu’ici",
       "stored": "Enregistrés",
-      "unread": "Ce qui se trouve sur cette route n’a pas pu être lu pour le moment."
+      "unread": "Ce qui se trouve sur cette route n’a pas pu être lu pour le moment.",
+      "fuelUnread": "Les stations-service sur cette route n’ont pas pu être lues pour le moment."
     }
   },
   "mwIndex": {

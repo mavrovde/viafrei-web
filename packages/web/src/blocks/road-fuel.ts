@@ -16,7 +16,7 @@ import { roadQueryOf } from "./road-query.js";
 
 /** The slot of a road's page: nothing to read in it, and the sentence for a person whose answer failed, hidden. */
 export const roadFuelSlot = (lang: Lang, id: string): string =>
-  `<div class="${ROAD_FUEL_SLOT}" data-road="${esc(id)}"><div class="${ROAD_FUEL_SLOT}out"></div><p class="${ROAD_FUEL_SLOT}failed roadpage__note" hidden>${esc(BLOCKS_COPY[lang].road.facts.unread)}</p></div>`;
+  `<div class="${ROAD_FUEL_SLOT}" data-road="${esc(id)}"><div class="${ROAD_FUEL_SLOT}out"></div><p class="${ROAD_FUEL_SLOT}failed roadpage__note" hidden>${esc(BLOCKS_COPY[lang].road.facts.fuelUnread)}</p></div>`;
 
 const block = (html: string): Response => fuelAnswer(200, `<div class="${ROAD_FUEL_ROOT}">${html}</div>`);
 

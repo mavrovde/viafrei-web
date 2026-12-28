@@ -8,7 +8,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
+import type { ApiFetch } from "../src/api/client.js";
 import { resolveStationStop } from "../src/features/station/resolve-stop.js";
+import { setLogSink } from "../src/lib/log.js";
 import { API_BASE, createApiMock, problem, RELEASE_A, snapshotOf, withAddedFields, type MockReply } from "./api-mock.js";
 
 const NOW = new Date("2026-12-01T18:45:00Z");
@@ -26,6 +28,17 @@ const walkWith = (key: string, change: Record<string, unknown>): Respond => ({
     return { status: 200, body: { ...b, data: { ...b.data, stops: b.data.stops.map((s) => ((s["pageKeys"] as string[])[0] === key ? { ...s, ...change } : s)) } } };
   },
 });
+/** The stop `de-05315-11212` asked for by its key, its answer changed after the API found it. */
+const resolveChanged = (change: Record<string, unknown>) => {
+  const { m } = setup();
+  const fetchImpl: ApiFetch = async (url, init) => {
+    const r = await m.fetch(url, init);
+    if (!url.includes("/v1/stop-boards")) return r;
+    const b = (await r.json()) as Boards;
+    return { status: r.status, headers: r.headers, json: () => Promise.resolve({ ...b, data: { ...b.data, stops: b.data.stops.map((s) => ({ ...s, ...change })) } }) };
+  };
+  return resolveStationStop("de", "koeln-hbf", "de-05315-11212", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl, env: {} }), timeoutMs: 1000, now: () => NOW });
+};
 const src = (rel: string): string => readFileSync(new URL(`../src/${rel}`, import.meta.url), "utf8");
 
 describe("#27: a stop around a station on viafrei-api", () => {
@@ -41,10 +54,10 @@ describe("#27: a stop around a station on viafrei-api", () => {
     expect(all(a.html, ".stlive__stopalerts li")).toHaveLength(1);
     expect(all(a.html, "tr.pcard__dep").length).toBeGreaterThan(0);
     expect(all(a.html, ".pcard__foot")).toHaveLength(1);
-    // two reads: the page, and the one stop with the whole window; the metre past the walk is the point's rounding
+    // two reads: the page, and the one stop with the whole window; the walk of 400 m and a metre, for the point sent is a rounded one
     expect(m.calls.map((c) => c.operationId)).toEqual(["getStationPage", "listStopBoards"]);
     const boards = Object.fromEntries(m.calls[1]!.url.searchParams);
-    expect(boards).toEqual({ at: boards["at"], radius_m: "400", per_stop: "15", duration_min: "60", modes: "subway,tram,bus", stop_key: "de-05315-11212", lang: boards["lang"] });
+    expect(boards).toEqual({ at: boards["at"], radius_m: "401", per_stop: "15", duration_min: "60", modes: "subway,tram,bus", stop_key: "de-05315-11212", lang: boards["lang"] });
   });
 
   it("another language: the copy is the language's, the publisher's German words are named, not quoted", async () => {
@@ -99,15 +112,44 @@ describe("#27: a stop around a station on viafrei-api", () => {
     expect(a).toMatchObject({ kind: "page", stop: "Halt 29", path: "/de/station/koeln-hbf/stop/de-05315-20029" });
   });
 
-  it("a read that failed, or an answer that is no list says nothing about the address: the 503 for every key; a stop no page can show is a 404", async () => {
+  it("a read that failed, or an answer that is no list or leaves a field of the stop out says nothing about the address: the 503; a stop whose own key fits no address is a 404", async () => {
     const answers: readonly (readonly [string, Respond])[] = [
       ["503", { listStopBoards: () => problem(503, "upstream-unavailable") }],
       ["404", { listStopBoards: () => problem(404, "not-found") }],
       ["no list", { listStopBoards: () => ({ status: 200, body: { ...snapshotOf<Boards>("listStopBoards")!, data: { stops: null } } }) }],
     ];
     for (const [what, respond] of answers) for (const k of ["de-05315-11212", "de-05315-99999", "de-08317-33014-1-1"]) expect(await resolve(k, respond), `${what} ${k}`).toEqual({ kind: "unavailable" });
-    // read well, but its stop can have no page: a 404, for a reload would never mend a 503 here
-    for (const change of [{ name: null }, { distanceM: null }, { pageKeys: ["de:05315:11212", "de-05315-11212"] }]) expect(await resolve("de-05315-11212", walkWith("de-05315-11212", change)), JSON.stringify(change)).toEqual({ kind: "missing" });
+    // a field the API left out is its mistake, one that would turn every stop page into a 404
+    const faults = [{ name: null }, { distanceM: null }, { pageKeys: undefined }, { pageKeys: null }, { pageKeys: [] }, { pageKeys: [null, "de-05315-11212"] }];
+    for (const change of faults) expect(await resolveChanged(change), JSON.stringify(change)).toEqual({ kind: "unavailable" });
+    // its own key is stated and can stand in no address: a 404, for a reload would never mend a 503 here
+    const lines: Record<string, unknown>[] = [];
+    const restore = setLogSink((l) => lines.push(JSON.parse(l) as Record<string, unknown>));
+    const odd = await resolveChanged({ pageKeys: ["de:05315:11212", "de-05315-11212"] });
+    restore();
+    expect(odd).toEqual({ kind: "missing" });
+    expect(lines.filter((l) => l["kind"] === "stop_without_page")).toEqual([expect.objectContaining({ level: 40, key: "de-<n>-<n>" })]);
+  });
+
+  it("a stop listed at the very end of the walk has its page, though the point sent is rounded away from it", async () => {
+    const M = 111_195; // metres of a degree of latitude, on the API's sphere
+    const exact = { lat: 50.9418044, lon: 6.9576 };
+    const stop = exact.lat + 399.9 / M;
+    const page = snapshotOf<{ readonly data: { readonly sections: readonly Record<string, unknown>[] } }>("getStationPage")!;
+    // the page's answer carries the point to six decimals
+    const sections = page.data.sections.map((s) => (s["id"] === "parking_charging" ? { ...s, facilities: { flags: [], location: { lat: 50.941804, lon: 6.9576 } } } : s));
+    const sent: number[] = [];
+    const a = await resolve("de-05315-11212", {
+      getStationPage: () => ({ status: 200, body: { ...page, data: { ...page.data, sections } } }),
+      listStopBoards: (url) => {
+        const metres = (stop - Number(url.searchParams.get("at")!.split(",")[0])) * M;
+        sent.push(metres);
+        const found = walkWith("de-05315-11212", { distanceM: Math.round(metres) })["listStopBoards"]!(url);
+        return metres <= Number(url.searchParams.get("radius_m")) ? found : { status: 200, body: { ...(found.body as object), data: { stops: [] } } };
+      },
+    });
+    expect(sent[0]).toBeGreaterThan(400);
+    expect(a.kind).toBe("page");
   });
 
   it("an API that does not take the key yet refuses the read: the 503, never a 404 or a 410", async () => {

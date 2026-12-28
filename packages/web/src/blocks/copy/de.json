@@ -2092,7 +2092,8 @@
       "atLeast": "Mindestens: {n}. Der Straße am nächsten:",
       "messages": "Bisherige Meldungen",
       "stored": "Gespeichert",
-      "unread": "Was an dieser Straße liegt, konnte gerade nicht gelesen werden."
+      "unread": "Was an dieser Straße liegt, konnte gerade nicht gelesen werden.",
+      "fuelUnread": "Die Tankstellen an dieser Straße konnten gerade nicht gelesen werden."
     }
   },
   "mwIndex": {

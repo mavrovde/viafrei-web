@@ -2149,7 +2149,8 @@
       "atLeast": "Vismaz: {n}. Vistuvāk ceļam:",
       "messages": "Līdzšinējie ziņojumi",
       "stored": "Saglabāts",
-      "unread": "Pašlaik neizdevās nolasīt, kas atrodas pie šī ceļa."
+      "unread": "Pašlaik neizdevās nolasīt, kas atrodas pie šī ceļa.",
+      "fuelUnread": "Pašlaik neizdevās nolasīt degvielas uzpildes stacijas pie šī ceļa."
     }
   },
   "mwIndex": {

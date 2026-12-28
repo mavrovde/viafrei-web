@@ -591,7 +591,7 @@ export const STATION_REQUESTS: readonly { readonly template: string; readonly ur
   { template: "/v1/stations/{stationId}/page", url: "/v1/stations/koeln-alt/page?departures=1" },
   { template: "/v1/stop-boards", url: `/v1/stop-boards?at=${String(KOELN.lat)},${String(KOELN.lon)}&radius_m=400&limit=7&per_stop=15` },
   { template: "/v1/stop-boards", url: "/v1/stop-boards?at=50.9413,6.9583&radius_m=5000" },
-  { template: "/v1/stop-boards", url: `/v1/stop-boards?at=${String(KOELN.lat)},${String(KOELN.lon)}&radius_m=400&per_stop=15&stop_key=de-05315-12001` },
+  { template: "/v1/stop-boards", url: `/v1/stop-boards?at=${String(KOELN.lat)},${String(KOELN.lon)}&radius_m=401&per_stop=15&stop_key=de-05315-12001` },
 ];
 /** The station records' slugs, for the 404 of a station the register does not hold. */
 export const STATION_SLUGS: ReadonlySet<string> = new Set([...Object.keys(RECORDS), ...Object.keys(OLD_SLUGS)]);

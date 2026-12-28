@@ -2093,7 +2093,8 @@
       "atLeast": "Como mínimo: {n}. Lo más cercano a la carretera:",
       "messages": "Avisos hasta ahora",
       "stored": "Guardados",
-      "unread": "Ahora no se ha podido leer lo que hay en esta carretera."
+      "unread": "Ahora no se ha podido leer lo que hay en esta carretera.",
+      "fuelUnread": "Ahora no se han podido leer las gasolineras de esta carretera."
     }
   },
   "mwIndex": {

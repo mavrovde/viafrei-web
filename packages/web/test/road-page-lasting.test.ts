@@ -73,7 +73,7 @@ describe("a road page's lasting content", () => {
   it.each([["503", () => problem(503, "unavailable")], ["a 404 that may be anybody's", () => ({ status: 404, body: { status: 404 } })], ["no facts", () => ok("getRoadFacts", { towns: null })]] as const)("facts not read (%s): the page answers with its reports, says so in one sentence and counts it", async (_, reply) => {
     const count = newApiProblems();
     const { head } = await inApiProblems(count, () => page({ getRoadFacts: reply }));
-    expect(head.html.split(UNREAD)).toHaveLength(3); // the page's sentence, and the hidden one of the stations' slot
+    expect(head.html.split(UNREAD)).toHaveLength(2);
     expect(apiProblemsOf(count)).toMatchObject({ road_facts_unread: 1 });
     expect(ids(head.html)).toContain("road-now");
     expect(ids(head.html)).toContain("road-places");
@@ -96,7 +96,7 @@ describe("what a road page waits for beside its reports", () => {
     const { head } = await inApiProblems(count, () => page());
     expect(apiProblemsOf(count)).toBeUndefined();
     expect(all(head.html, ".roadpage__fuel").map((x) => x.attrs["data-road"])).toEqual(["b51"]);
-    expect(head.html.split(UNREAD)).toHaveLength(2);
+    expect(head.html).not.toContain(UNREAD);
   });
 
   /** A road page whose facts and road list never come, for a request of the class: when it answered, and with what. */

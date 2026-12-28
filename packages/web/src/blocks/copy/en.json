@@ -2092,7 +2092,8 @@
       "atLeast": "At least: {n}. Nearest to the road:",
       "messages": "Reports so far",
       "stored": "Stored",
-      "unread": "What lies on this road could not be read just now."
+      "unread": "What lies on this road could not be read just now.",
+      "fuelUnread": "The filling stations on this road could not be read just now."
     }
   },
   "mwIndex": {

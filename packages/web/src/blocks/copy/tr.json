@@ -2092,7 +2092,8 @@
       "atLeast": "En az: {n}. Yola en yakın olanlar:",
       "messages": "Bugüne kadarki bildirimler",
       "stored": "Kayıtlı",
-      "unread": "Bu yolun üzerinde neler olduğu şu anda okunamadı."
+      "unread": "Bu yolun üzerinde neler olduğu şu anda okunamadı.",
+      "fuelUnread": "Bu yol üzerindeki akaryakıt istasyonları şu anda okunamadı."
     }
   },
   "mwIndex": {

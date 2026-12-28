@@ -2149,7 +2149,8 @@
       "atLeast": "Najmanje: {n}. Najbliže cesti:",
       "messages": "Dosadašnje obavijesti",
       "stored": "Pohranjeno",
-      "unread": "Trenutačno nije bilo moguće pročitati što se nalazi uz ovu cestu."
+      "unread": "Trenutačno nije bilo moguće pročitati što se nalazi uz ovu cestu.",
+      "fuelUnread": "Benzinske postaje uz ovu cestu trenutačno nije bilo moguće pročitati."
     }
   },
   "mwIndex": {

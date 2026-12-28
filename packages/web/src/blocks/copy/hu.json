@@ -2092,7 +2092,8 @@
       "atLeast": "Legalább: {n}. Az úthoz legközelebb:",
       "messages": "Eddigi jelentések",
       "stored": "Tárolva",
-      "unread": "Most nem sikerült beolvasni, mi található ennél az útnál."
+      "unread": "Most nem sikerült beolvasni, mi található ennél az útnál.",
+      "fuelUnread": "Az ennél az útnál lévő benzinkutakat most nem sikerült beolvasni."
     }
   },
   "mwIndex": {
