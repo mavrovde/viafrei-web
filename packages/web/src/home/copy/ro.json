@@ -83,7 +83,6 @@
     "fuel.board.landCount": "{n} cu preț din ultimele {w}",
     "fuel.board.none": "Niciun preț din ultimele {w}",
     "fuel.asked": "Prețurile carburanților apar aici imediat ce cineva întreabă despre un loc și rămân {w}.",
-    "fuel.board.seen": "preț de la {t}",
     "fuel.board.note": "În fiecare land, până la {k} benzinării: întâi cele cu preț din ultimele {w}, cea mai ieftină la {grade} prima, apoi ultimele prețuri cunoscute mai vechi, cele mai noi primele – fiecare cu ziua și ora. Landul este dedus din cea mai apropiată comună din registrul BKG și poate fi inexact la granițe. Este un eșantion din benzinăriile pe care le observăm, nu toate din Germania.",
     "fuel.board.unplaced": "{n} benzinării cu preț din ultimele {w} nu pot fi atribuite unui land (registrul comunelor nu este încărcat).",
     "fact.roads": "anunțuri pe autostrăzile Germaniei",

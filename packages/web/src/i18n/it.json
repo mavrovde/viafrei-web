@@ -319,12 +319,12 @@
       "whyLabel": "Perché chiedere",
       "goerlitz": {
         "q": "Dove costa meno il gasolio a Görlitz in questo momento?",
-        "why": "I prezzi cambiano più volte al giorno e variano anche tra pochi distributori della stessa città: ViaFrei indica il più economico con il suo prezzo e l’ora in cui il distributore l’ha comunicato.",
-        "a": "{euro},{cent} €/l presso {station}, {address} — comunicato alle {reported}."
+        "why": "I prezzi cambiano più volte al giorno e variano anche tra pochi distributori della stessa città: ViaFrei indica il più economico con il suo prezzo e l’ora in cui l’abbiamo controllato l’ultima volta.",
+        "a": "{euro},{cent} €/l presso {station}, {address}"
       },
       "muenchen": {
         "q": "Dove costa meno la benzina E10 a Monaco di Baviera in questo momento?",
-        "why": "Non tutti i distributori comunicano un nuovo prezzo ogni ora: ViaFrei indica per ogni prezzo l’ora in cui il distributore l’ha comunicato, così vede quanto è vecchio."
+        "why": "Non controlliamo ogni distributore ogni minuto: ViaFrei indica per ogni prezzo quando l’abbiamo controllato l’ultima volta, così vede quanto è recente."
       },
       "leipzig": {
         "q": "Dove costa meno la benzina E5 a Lipsia in questo momento?",

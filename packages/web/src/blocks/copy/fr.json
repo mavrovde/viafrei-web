@@ -49,6 +49,12 @@
     "credits": "Données : {list}",
     "creditsMore": "Sources et licences"
   },
+  "refreshed": {
+    "ago": "actualisé {t}",
+    "now": "actualisé à l’instant",
+    "on": "actualisé {t}",
+    "older": "Les prix plus anciens peuvent avoir changé depuis."
+  },
   "entries": {
     "where": {
       "between": "entre {a} et {b}",
@@ -392,7 +398,6 @@
       "disclosure": "Jusqu’à {n} stations-service sur ce tronçon – sur les aires de service et près des sorties : d’abord celles dont nous connaissons un prix, réparties régulièrement le long du tronçon, puis les autres dans l’ordre de la route. Chaque prix porte son heure ; un prix de plus de {w} est le dernier connu et porte son jour et son heure. Pas forcément toutes les stations, ni forcément les moins chères.",
       "serviceArea": "à l’aire de service {name}",
       "nearJunction": "près de {junction}",
-      "priceAt": "prix de {t}",
       "closed": "fermée",
       "none": "Nous ne connaissons aucune station-service sur ce tronçon.",
       "refused": "Les prix ne sont affichés qu’à une personne qui consulte cette page."
@@ -876,7 +881,6 @@
   },
   "fuel": {
     "nearest": "Les stations-service les plus proches dans un rayon de {d}",
-    "seen": "prix de {t}",
     "caption": "Prix en {u}",
     "noGrade": "pas de prix pour ce carburant",
     "cheapestMark": {
@@ -2267,8 +2271,8 @@
       "noun": "Station-service",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adresse, derniers prix des carburants signalés avec leur heure et alentours.",
-      "offerShort": "derniers prix des carburants signalés avec leur heure.",
+      "offer": "adresse, derniers prix connus des carburants avec leur heure et alentours.",
+      "offerShort": "derniers prix connus des carburants avec leur heure.",
       "aroundClock": "Ouverte 24 h/24."
     }
   },

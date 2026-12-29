@@ -144,9 +144,11 @@ describe("the live fuel example: one bounded read of listFuelOptions per person'
     expect(names(html)).toContain("Beispielweg 9, 50000 Beispielstadt");
   });
 
-  it("says plainly when no price of the grade is current: the last known one, with the time it was reported", async () => {
+  it("no price of the grade is current: the last known one, with the time it was refreshed, and that it may have changed", async () => {
     const { html } = await call(() => ok(body([DIESEL[2]!])));
-    expect(html).toContain(BLOCKS_COPY.de.fuel.noPrice);
+    expect(html).toMatch(/<time class="refreshed" datetime="[^"]+" title="[^"]+" aria-live="off">aktualisiert am [^<]+<\/time>\. /u);
+    expect(html).toContain(BLOCKS_COPY.de.refreshed.older);
+    expect(html).not.toContain(BLOCKS_COPY.de.fuel.noPrice);
     expect(html).toContain("1,619");
     expect(html).not.toContain("fragt gerade neu ab");
   });

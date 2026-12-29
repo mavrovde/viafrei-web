@@ -32,7 +32,8 @@ import { isPlaceSlug } from "../site/places.js";
 import type { Lang } from "../site/pages.js";
 import { metaOf, type Attribution } from "../shared/answer-meta.js";
 import type { RenderContext } from "../shared/render-context.js";
-import { atOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
+import { olderPricesText, refreshedHtml, refreshedOn } from "../shared/refreshed.js";
+import { atOf, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -192,8 +193,8 @@ export const addressText = (a: Address): string => [[a.street, a.number].filter(
 /** One station's head and its price table (the main app's `fuelStationsHtml`). */
 function stationHtml(lang: Lang, s: FuelStation, grades: readonly Grade[], cheapest: ReadonlySet<string>, compared: number, now: Date): string {
   const c = BLOCKS_COPY[lang].fuel;
-  const seen = (iso: string): string => esc(fill(c.seen, { t: berlinWhen(lang, new Date(iso), now) }));
-  const once = new Set(s.prices.map((p) => berlinWhen(lang, new Date(p.reportedAt), now))).size <= 1;
+  const seen = (iso: string): string => refreshedHtml(lang, new Date(iso), now);
+  const once = new Set(s.prices.map((p) => refreshedOn(lang, new Date(p.reportedAt), now))).size <= 1;
   const badge = `<span class="fuelst__brand"${s.brand === null ? "" : ' translate="no"'}>${esc(s.brand ?? c.independent)}</span>`;
   const own = s.name === null || s.name.toLowerCase() === (s.brand ?? "").toLowerCase() ? "" : ` <strong>${nameHtml(s.name)}</strong>`;
   const who = s.slug === null ? `${badge}${own}` : `<a class="fuelst__page" href="${esc(energyPath("fuel", lang, s.slug))}">${badge}${own}</a>`;
@@ -269,7 +270,8 @@ export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, n
         `</p>`;
   const items = order.stations.map((s) => `<li>${stationHtml(lang, s, order.grades, shown.cheapest, shown.compared, now)}</li>`).join("");
   const list = `<ul class="pcard__list">${items}</ul>`;
-  const notes = [...(shown.cheapest.size > 0 ? [c.note] : []), ...(f.read.stale ? [c.stale] : [])].map((n) => `<p class="pcard__note">${esc(n)}</p>`).join("");
+  const older = olderPricesText(lang, shown.stations.flatMap((s) => (s.openingState === "closed" ? [] : s.prices)));
+  const notes = [...(shown.cheapest.size > 0 ? [c.note] : []), ...(older === null ? [] : [older]), ...(f.read.stale ? [c.stale] : [])].map((n) => `<p class="pcard__note">${esc(n)}</p>`).join("");
   const osm = osmHtml(lang, ctx, f.read);
   return (
     ROOT +

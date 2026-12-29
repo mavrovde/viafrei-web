@@ -1,7 +1,7 @@
 /**
  * The fuel page's tile from viafrei-api (`GET /v1/fuel/board`) is today's tile: the pinned
  * digest's own renderer (`renderFuelBoard`, `presentation/tiles.ts` `fuelTile(…, "board")`) over the same answer, put
- * into the digest's report as its reads would have (`fuel-board-report.ts`), renders the same HTML, byte for byte, in
+ * into the digest's report as its reads would have (`fuel-board-report.ts`), renders the same HTML, byte for byte but for the words of a price's time, in
  * every live language and in every state the tile has. The one difference allowed is how an apostrophe is written: the
  * digest's escaper writes `&#39;`, the site's the character, the same text in HTML.
  *
@@ -10,6 +10,7 @@
  * change, named in its title.
  */
 import { describe, expect, it } from "vitest";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { FUEL_BOARD_PER_LAND } from "../src/features/fuel-board/rules.js";
 import { renderFuelBoardTile } from "../src/features/fuel-board/tile.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -24,11 +25,21 @@ const variant = (change: (e: Envelope) => void): Envelope => {
   return e;
 };
 
+/** What a price's time is said in: the digest's words ("Preis von 11:55"), the site's own time since (`shared/refreshed.ts`). */
+const SEEN = /(<span class="fuel(?:-board)?__seen">)[\s\S]*?<\/span>/gu;
+const untimed = (html: string | null | undefined): string | undefined => html?.replace(SEEN, "$1</span>");
+
 const same = (e: unknown, lang: Lang): void => {
   const b = board(e);
   const digest = renderFuelBoard(reportOf(b), lang);
   expect(digest, "the digest renders the tile").not.toBeNull();
-  expect(renderFuelBoardTile(lang, b)).toBe(digest?.replaceAll("&#39;", "'"));
+  const tile = renderFuelBoardTile(lang, b);
+  const older = BLOCKS_COPY[lang].refreshed.older;
+  expect(untimed(tile?.replace(`<p class="tile__sub">${older}</p>`, ""))).toBe(untimed(digest?.replaceAll("&#39;", "'")));
+  // the time itself: one element per time the digest told, and the sentence once where a listed station is older
+  expect(tile?.match(/<time class="refreshed"/gu)?.length ?? 0).toBe(digest?.match(SEEN)?.length ?? 0);
+  const listed = tile?.includes('class="fuel-board"') === true && b.lands.some((l) => l.stations.some((s) => !s.current));
+  expect(tile?.split(older).length).toBe(listed ? 2 : 1);
 };
 
 const OLD = "2026-11-29T08:00:00Z";

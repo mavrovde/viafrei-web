@@ -1,7 +1,8 @@
-/** The board itself: every Land with its count and its cheapest stations, each price with the time it was seen. */
+/** The board itself: every Land with its count and its cheapest stations, each price with the time it was refreshed. */
 import { esc } from "@viafrei/design";
 import { tt } from "../../home/copy.js";
-import { berlinClock, duration, intl } from "../../shared/moments.js";
+import { duration, intl } from "../../shared/moments.js";
+import { olderPricesText, refreshedHtml } from "../../shared/refreshed.js";
 import type { Lang } from "../../site/pages.js";
 import { BOARD_GRADES, FUEL_BOARD_PER_LAND } from "./rules.js";
 import { newestSeen, seenOf, type Shown } from "./seen.js";
@@ -26,7 +27,7 @@ function stationRow(lang: Lang, st: BoardStation, now: Date): string {
     const p = st.prices[g.code];
     return p === null ? [] : [priceHtml(lang, g, p)];
   }).join(" ");
-  const when = `<span class="fuel-board__seen">${esc(tt(lang, "fuel.board.seen", { t: berlinClock(lang, seen.at, now) }))}</span>`;
+  const when = `<span class="fuel-board__seen">${refreshedHtml(lang, seen.at, now)}</span>`;
   return (
     `<li class="fuel-board__station${seen.stale || !st.current ? " fuel-board__station--older" : ""}">` +
     stationHtml(lang, st, "fuel-board__where") +
@@ -50,10 +51,12 @@ export function boardHtml(lang: Lang, b: FuelBoard, now: Date): string {
   // each count names the window it was taken over: none is called current
   const window = duration(lang, b.heldSeconds);
   const unplaced = b.unplacedCount === 0 ? "" : `<p class="tile__sub fuel-board__unplaced">${esc(tt(lang, "fuel.board.unplaced", { n: intl(lang, b.unplacedCount), w: window }))}</p>`;
+  const older = olderPricesText(lang, b.lands.flatMap((l) => l.stations));
   return (
     `<div class="fuel-board">` +
     `<p class="fuel-board__summary">${esc(tt(lang, "fuel.board.summary", { n: intl(lang, held), l: withPrice, w: window }))}</p>` +
     `<ul class="fuel-board__lands">${b.lands.map((l) => landRow(lang, l, window, now)).join("")}</ul>` +
+    (older === null ? "" : `<p class="tile__sub">${esc(older)}</p>`) +
     unplaced +
     `<p class="tile__sub fuel-board__note">${esc(tt(lang, "fuel.board.note", { k: FUEL_BOARD_PER_LAND, grade: gradeOf(lang, "e10"), w: duration(lang, b.windowSeconds) }))}</p>` +
     `</div>`

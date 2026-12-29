@@ -6,12 +6,15 @@
  * включите в браузере скрипты.") with no price asked — nothing on the page was there to hear the event. The browser
  * half (`e2e/place-fuel-kept-place.e2e.ts`) runs the island in Chromium.
  */
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all } from "@viafrei/design/testing";
+import { freshAgesScript } from "../src/lib/motorway-filter.js";
 import { placeFuelScript } from "../src/lib/place-fuel.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -48,5 +51,20 @@ describe("every place block carries the fuel script, the island's cards included
   it("a block with cards still carries it once", async () => {
     const html = await render({ source: "ip", place: { html: '<section class="place" id="place-cards"></section>', at: "ags:05334002", label: "Alsdorf", point: false, slug: "alsdorf" }, deferred: null });
     expect(html.split(placeFuelScript()).length - 1).toBe(1);
+  });
+
+  it("and the page's clock once, for the times of the prices it asks for", async () => {
+    expect((await render({ source: "none", place: null, deferred: null })).split(freshAgesScript("ru")).length - 1).toBe(1);
+  });
+
+  it("whatever prints a script that loads prices prints the clock before it", () => {
+    const src = join(ROOT, "src");
+    const loads = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".astro")).flatMap((f) => {
+      const text = readFileSync(join(src, f), "utf8");
+      const at = text.search(/set:html=\{(?:placeFuelScript|fuelStationScript|exampleFuelScript)\(\)\}/u);
+      return at < 0 ? [] : [[f, text.slice(0, at).includes("<Ages lang={lang} />")]];
+    });
+    expect(loads.length).toBeGreaterThanOrEqual(5);
+    expect(loads.filter(([, clock]) => clock !== true)).toEqual([]);
   });
 });

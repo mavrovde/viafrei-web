@@ -32,6 +32,7 @@ import { allNone, esc } from "@viafrei/design";
 import { listFormat, numberFormat, pluralRules } from "./intl-formats.js";
 import { SETTINGS } from "./settings.js";
 import { unescapeAttr } from "../shared/attributes.js";
+import { refreshedWords, type RefreshedWords } from "../shared/refreshed.js";
 
 /** How often the freshness signs' ages are repainted in the browser (`WEB_AGES_REPAINT_MS`), in both scripts' configuration. */
 const AGES_REPAINT_MS = SETTINGS.agesRepaintMs;
@@ -217,37 +218,74 @@ export function motorwayFilterHtml(lang: Lang, cards: readonly FilterCard[], sho
 }
 
 /**
- * #986: each freshness sign's relative age ("vor 3 Min."), from its <time datetime>, in the page's language (`C.lang`),
- * recomputed every 30 s and after a swap — the fragment is cached, so the server never writes an age that would go
- * stale in it. ONE text, carried by the road page's bar script and by {@link freshAgesScript} (the overview, review S3).
+ * The page's one clock (its source says how it tells). ONE text, carried by the road page's bar script and by
+ * {@link freshAgesScript} (`components/Ages.astro`, every other page with a time to count on).
  */
-export const AGES_JS = `// #986: each freshness sign's relative age ("vor 3 Min."), from its <time datetime>, in the page's language, recomputed
-// every 30 s and after a swap — the fragment is cached, so the server never writes an age that would go stale in it.
-function ages() {
-  var now = Date.now(), rtf = typeof Intl === "object" && Intl.RelativeTimeFormat ? new Intl.RelativeTimeFormat(C.lang, { numeric: "auto", style: "short" }) : null;
-  if (!rtf) return;
-  Array.prototype.forEach.call(document.querySelectorAll(".fresh__t"), function (t) {
-    var at = Date.parse(t.getAttribute("datetime") || ""), out = t.nextElementSibling;
-    if (!out || !out.classList.contains("fresh__age") || !isFinite(at)) return;
-    var s = Math.max(0, Math.round((now - at) / 1000)), txt;
-    if (s < 60) txt = rtf.format(-s, "second"); else if (s < 3600) txt = rtf.format(-Math.floor(s / 60), "minute"); else if (s < 86400) txt = rtf.format(-Math.floor(s / 3600), "hour"); else txt = rtf.format(-Math.floor(s / 86400), "day");
-    txt = " (" + txt + ")";
-    if (out.textContent !== txt) out.textContent = txt;
-  });
-}
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ages); else ages();
-setInterval(ages, C.every);
-// After the island's own writes in the same task, before the next paint (a microtask): a later task let the new
-// block paint with no age first (2.6.60 cut).
-["vf:main", "vf:loaded"].forEach(function (ev) { document.addEventListener(ev, function () { Promise.resolve().then(ages); }); });`;
+export const AGES_JS = `// The page's one clock, for every time that is counted on in the browser. The fragments and pages are kept, so the
+// server never writes an age that would go stale in them; it writes the time, and the age is told from its datetime:
+// #986: beside each freshness sign's time ("vor 3 Min."), and in place of a time of our own check ("aktualisiert vor
+// 12 Minuten", \`shared/refreshed.ts\`). One timer, asleep while the tab is hidden; a script that puts times in calls vfAges.
+if (!window.vfAges) window.vfAges = (function () {
+  var W = C.refreshed, timer = 0, told = new WeakMap(), can = typeof Intl === "object" && Intl.RelativeTimeFormat && Intl.RelativeTimeFormat.supportedLocalesOf(C.lang).length > 0;
+  if (!can) return function () {};
+  var near = new Intl.RelativeTimeFormat(C.lang, { numeric: "auto", style: "short" }), ago = new Intl.RelativeTimeFormat(C.lang);
+  var clock = new Intl.DateTimeFormat(C.lang, { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  var days = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" });
+  function dayOf(t) { return Date.parse(days.format(t)) / 86400000; }
+  function put(text, t) { return text.replace("{t}", function () { return t; }); }
+  // A time of our own check: seconds under a minute, minutes under an hour, then today or yesterday by Berlin's
+  // calendar; older, the server's own words (null). A clock behind the server's makes a time to come: just now.
+  function words(at, now) {
+    var s = Math.floor((now - at) / 1000);
+    if (s < 1) return W.now;
+    if (s < 60) return put(W.ago, ago.format(-s, "second"));
+    if (s < 3600) return put(W.ago, ago.format(-Math.floor(s / 60), "minute"));
+    var d = dayOf(now) - dayOf(at), t = clock.format(at), D = W.eleven && t.slice(0, 2) === "11" ? W.eleven : W;
+    return d === 0 ? put(D.today, t) : d === 1 ? put(D.yesterday, t) : null;
+  }
+  // Tells every age and answers when the next one changes: the next second or minute of the youngest, C.every at most.
+  function tell() {
+    var now = Date.now(), next = C.every;
+    Array.prototype.forEach.call(document.querySelectorAll(".fresh__t"), function (t) {
+      var at = Date.parse(t.getAttribute("datetime") || ""), out = t.nextElementSibling;
+      if (!out || !out.classList.contains("fresh__age") || !isFinite(at)) return;
+      var s = Math.max(0, Math.round((now - at) / 1000)), txt;
+      if (s < 60) txt = near.format(-s, "second"); else if (s < 3600) txt = near.format(-Math.floor(s / 60), "minute"); else if (s < 86400) txt = near.format(-Math.floor(s / 3600), "hour"); else txt = near.format(-Math.floor(s / 86400), "day");
+      txt = " (" + txt + ")";
+      if (out.textContent !== txt) out.textContent = txt;
+    });
+    if (W) Array.prototype.forEach.call(document.querySelectorAll("time.refreshed"), function (t) {
+      var at = Date.parse(t.getAttribute("datetime") || "");
+      if (!isFinite(at)) return;
+      var was = told.get(t), age = now - at;
+      if (!was) told.set(t, was = { own: t.textContent, txt: null });
+      if (age < 3600000) { var step = age < 60000 ? 1000 : 60000; next = Math.min(next, age < 0 ? 1000 : step - age % step); }
+      var txt = words(at, now);
+      if (was.txt === txt) return;
+      was.txt = txt;
+      t.textContent = txt === null ? was.own : txt;
+      // the exact date and time, which the title gives to a pointer alone
+      if (txt !== null) { var exact = document.createElement("span"); exact.className = "visually-hidden"; exact.textContent = " (" + t.title + ")"; t.appendChild(exact); }
+    });
+    return next;
+  }
+  function tick() { clearTimeout(timer); if (document.hidden !== true) timer = setTimeout(tick, tell()); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tick);
+  document.addEventListener("visibilitychange", tick);
+  // After the island's own writes in the same task, before the next paint (a microtask): a later task let the new
+  // block paint with no age first (2.6.60 cut).
+  ["vf:main", "vf:loaded"].forEach(function (ev) { document.addEventListener(ev, function () { Promise.resolve().then(tick); }); });
+  tick();
+  return tick;
+})();`;
 
-/**
- * The relative-age filler alone (review S3 of 2.3.23): the motorway overview shows a freshness sign with an empty
- * `.fresh__age` and has no filter bar, so it ships this — an inline script under the page's nonce like the road page's.
- */
+/** The clock's configuration: the page's language, the longest wait between two looks, the words of a time of our own check. */
+const agesConfig = (lang: Lang): { readonly lang: string; readonly every: number; readonly refreshed: RefreshedWords } => ({ lang: TAGS[lang], every: AGES_REPAINT_MS, refreshed: refreshedWords(lang) });
+
+/** The clock alone, for a page without the filter bar (review S3 of 2.3.23): an inline script under the page's nonce like the road page's. */
 export function freshAgesScript(lang: Lang): string {
   // #1064: AGES_JS as the build minified it (`src/generated/inline-scripts.json`), its configuration the one argument
-  return `(${INLINE_SCRIPTS.ages})(${JSON.stringify({ lang: TAGS[lang], every: AGES_REPAINT_MS })});`;
+  return `(${INLINE_SCRIPTS.ages})(${JSON.stringify(agesConfig(lang)).replace(/</g, "\\u003c")});`;
 }
 
 /**
@@ -258,7 +296,7 @@ export function freshAgesScript(lang: Lang): string {
  */
 export function motorwayFilterScript(lang: Lang): string {
   const c = filterCopy(lang);
-  const cfg = { lang: TAGS[lang], every: AGES_REPAINT_MS, kinds: MOTORWAY_FILTER_KINDS, map: MOTORWAY_FILTER_MAP, anchors: MOTORWAY_ANCHOR_KIND, store: MOTORWAY_FILTER_STORE, c };
+  const cfg = { ...agesConfig(lang), kinds: MOTORWAY_FILTER_KINDS, map: MOTORWAY_FILTER_MAP, anchors: MOTORWAY_ANCHOR_KIND, store: MOTORWAY_FILTER_STORE, c };
   // #1064: FILTER_JS as the build minified it (`src/generated/inline-scripts.json`), its configuration the one argument
   return `(${INLINE_SCRIPTS.filter})(${JSON.stringify(cfg).replace(/</g, "\\u003c")});`;
 }

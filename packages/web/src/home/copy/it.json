@@ -83,7 +83,6 @@
     "fuel.board.landCount": "con un prezzo delle ultime {w}: {n}",
     "fuel.board.none": "Nessun prezzo delle ultime {w}",
     "fuel.asked": "I prezzi dei carburanti compaiono qui non appena qualcuno chiede di un luogo, e restano visibili per {w}.",
-    "fuel.board.seen": "prezzo delle {t}",
     "fuel.board.note": "Fino a {k} distributori per Land: prima quelli con un prezzo delle ultime {w}, con la {grade} più economica in testa, poi gli ultimi prezzi noti più vecchi, dal più recente – ciascuno con giorno e ora. Il Land è ricavato dal comune più vicino del BKG e ai confini tra Länder può non essere esatto. Un campione dei distributori che osserviamo, non tutti quelli della Germania.",
     "fuel.board.unplaced": "Distributori con un prezzo delle ultime {w} che non si possono assegnare a un Land (registro dei comuni non caricato): {n}.",
     "fact.roads": "segnalazioni sulle autostrade tedesche",

@@ -22,6 +22,7 @@
  * loading, which may bring it) keeps the page out of every archive, as on a station page. A block not ready inside the
  * deadline is its loading state, filled in place by the refresh script (`lib/card-refresh/fill.ts`).
  */
+import Ages from "../components/Ages.astro";
 import { iconSprite } from "../lib/motorway-icons.js";
 import Base from "./Base.astro";
 import Crumbs from "../components/Crumbs.astro";
@@ -84,6 +85,7 @@ if (refills) Astro.locals.hasScript = true;
   <PageHead h1={h1} h1Translate={false} first={lifted.first} />
   <div class="wrap" set:html={lifted.html} />
   <AroundBlock lang={lang} area={area} path={path} topics={topicsOf(Astro.url.searchParams)} />
+  {script && <Ages lang={lang} />}
   {script && <script is:inline set:html={fuelStationScript()} />}
   {refills && <script is:inline set:html={cardRefreshScript()} />}
   {sprite !== "" && <Fragment set:html={sprite} />}

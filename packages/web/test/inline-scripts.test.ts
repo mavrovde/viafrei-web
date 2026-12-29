@@ -39,7 +39,7 @@ describe("#1064: the inline scripts ship minified, and the file is today's sourc
     const keep: Readonly<Record<string, readonly string[]>> = {
       island: ["viafrei.place", "vf:pos", "/fragment/motorway-around"],
       filter: [".mwf__save", "vf:main", "#mw-cards > .mwk, #mw-quiet > .mwk, #mw-ref > .mwk", "localStorage"],
-      ages: [".fresh__t", "vf:loaded"],
+      ages: [".fresh__t", "time.refreshed", "vf:loaded", "vfAges", "visibilitychange"],
       pager: ["data-more", ".pcard__morebody", "vf-pager-live", "aria-live", "data-refreshed", "data-loaded"],
       // #1188: the slot's id arrives as `C.slot` (`topicsScript`), so only its property is the script's
       topics: ["tpf", ".slot", "tpf-alerts", "tpf-nothing", "popstate", "pushState", "pcard--attention", "localStorage"],
@@ -51,11 +51,11 @@ describe("#1064: the inline scripts ship minified, and the file is today's sourc
     expect(islandScript({ lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never }).startsWith(`(${INLINE_SCRIPTS.island})(window, {`)).toBe(true);
     expect(motorwayFilterScript("de").startsWith(`(${INLINE_SCRIPTS.filter})({"lang":"de-DE"`)).toBe(true);
     expect(freshAgesScript("en").startsWith(`(${INLINE_SCRIPTS.ages})({"lang":"en`)).toBe(true);
-    expect(freshAgesScript("en")).toMatch(/"every":\d+\}\);$/u);
+    expect(freshAgesScript("en")).toMatch(/"every":\d+,"refreshed":\{"ago":"refreshed \{t\}",[^{}]*\{t\}"[^{}]*\{t\}"\}\}\);$/u);
   });
 
   it("a source that changed is a different file (the drift test can say no)", () => {
     const src = inlineSources();
-    expect(minifyInline(src.ages.replace("C.every", "31000"))).not.toBe(INLINE_SCRIPTS.ages);
+    expect(minifyInline(src.ages.replace("next = C.every", "next = 31000"))).not.toBe(INLINE_SCRIPTS.ages);
   });
 });

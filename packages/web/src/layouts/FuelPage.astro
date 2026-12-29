@@ -34,6 +34,7 @@
  * not-available line.
  */
 import Base from "./Base.astro";
+import Ages from "../components/Ages.astro";
 import PageHead from "../components/PageHead.astro";
 import { t } from "../i18n/index.js";
 import { readEnv } from "../lib/env.js";
@@ -62,7 +63,7 @@ const [board, here] = await Promise.all([
   fuelHereFromApi(Astro.request.headers, lang, { cache: siteApiCache(env.apiUrl), timeoutMs: Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS), geoipFile: env.geoipFile }),
 ]);
 const fuelScript = PLACE_FUEL_FRAGMENT_ON && here !== null;
-if (fuelScript) Astro.locals.hasScript = true;
+if (fuelScript || board !== null) Astro.locals.hasScript = true;
 Astro.response.headers.set("Cache-Control", "private, no-store");
 Astro.response.headers.set("Vary", "Accept-Language, X-Forwarded-For");
 ---
@@ -83,5 +84,6 @@ Astro.response.headers.set("Vary", "Accept-Language, X-Forwarded-For");
 
   {/* no board read (the API down, late or answering none): the fuel tile's error state stands in its place, as 0.11.7's did (review N5); a withheld board is the not-available line alone */}
   <Fragment set:html={fuelBoardSectionHtml(lang, board !== null ? board.html : withheld ? null : errorTile("fuel", lang))} />
+  {(fuelScript || board !== null) && <Ages lang={lang} />}
   {fuelScript && <script is:inline set:html={placeFuelScript()} />}
 </Base>

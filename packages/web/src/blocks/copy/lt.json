@@ -57,6 +57,12 @@
     "credits": "Duomenys: {list}",
     "creditsMore": "Šaltiniai ir licencijos"
   },
+  "refreshed": {
+    "ago": "atnaujinta {t}",
+    "now": "atnaujinta ką tik",
+    "on": "atnaujinta {t}",
+    "older": "Senesnės kainos nuo to laiko galėjo pasikeisti."
+  },
   "entries": {
     "where": {
       "between": "tarp {a} ir {b}",
@@ -416,7 +422,6 @@
       "disclosure": "Iki {n} degalinių šioje atkarpoje – poilsio aikštelėse ir prie sankryžų: pirmiausia tos, kurių kainą turime, tolygiai paskirstytos atkarpoje, tada kitos kelio tvarka. Kiekviena kaina nurodyta su laiku; senesnė nei {w} yra paskutinė žinoma ir nurodyta su diena ir laiku. Nebūtinai visos degalinės ir nebūtinai pigiausios.",
       "serviceArea": "poilsio aikštelėje {name}",
       "nearJunction": "netoli {junction}",
-      "priceAt": "kaina iš {t}",
       "closed": "uždaryta",
       "none": "Šioje atkarpoje degalinių nežinome.",
       "refused": "Kainos rodomos tik žmogui, kuris peržiūri šį puslapį."
@@ -921,7 +926,6 @@
   },
   "fuel": {
     "nearest": "Artimiausios degalinės {d} spinduliu",
-    "seen": "kaina iš {t}",
     "caption": "Kainos, {u}",
     "noGrade": "šios rūšies kainos nėra",
     "cheapestMark": {
@@ -2362,8 +2366,8 @@
       "noun": "Degalinė",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adresas, paskutinės praneštos degalų kainos su laiku ir apylinkės.",
-      "offerShort": "paskutinės praneštos degalų kainos su laiku.",
+      "offer": "adresas, paskutinės žinomos degalų kainos su laiku ir apylinkės.",
+      "offerShort": "paskutinės žinomos degalų kainos su laiku.",
       "aroundClock": "Atidaryta visą parą."
     }
   },

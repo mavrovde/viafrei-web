@@ -49,6 +49,12 @@
     "credits": "Adatok: {list}",
     "creditsMore": "Források és licencek"
   },
+  "refreshed": {
+    "ago": "frissítve {t}",
+    "now": "frissítve épp most",
+    "on": "frissítve {t}",
+    "older": "A régebbi árak azóta megváltozhattak."
+  },
   "entries": {
     "where": {
       "between": "{a} és {b} között",
@@ -392,7 +398,6 @@
       "disclosure": "Legfeljebb {n} benzinkút ezen a szakaszon – a pihenőhelyeken és a csomópontok közelében: először azok, amelyeknek az árát ismerjük, egyenletesen elosztva a szakasz mentén, utána a többi útsorrendben. Minden ár hordozza az idejét; a(z) {w} időtartamnál régebbi ár az utolsó ismert, és napot és időpontot visel. Nem feltétlenül minden kút, és nem feltétlenül a legolcsóbb.",
       "serviceArea": "{name} pihenőhely",
       "nearJunction": "{junction} közelében",
-      "priceAt": "ár ideje: {t}",
       "closed": "zárva",
       "none": "Ezen a szakaszon nem ismerünk benzinkutat.",
       "refused": "Az árakat csak az oldalt megtekintő személy látja."
@@ -876,7 +881,6 @@
   },
   "fuel": {
     "nearest": "A legközelebbi benzinkutak {d} körzetben",
-    "seen": "ár ideje: {t}",
     "caption": "Árak: {u}",
     "noGrade": "ehhez a fajtához nincs ár",
     "cheapestMark": {
@@ -2266,8 +2270,8 @@
       "noun": "Benzinkút",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "cím, a legutóbb bejelentett üzemanyagárak időponttal és a környék.",
-      "offerShort": "a legutóbb bejelentett üzemanyagárak időponttal.",
+      "offer": "cím, a legutóbb ismert üzemanyagárak időponttal és a környék.",
+      "offerShort": "a legutóbb ismert üzemanyagárak időponttal.",
       "aroundClock": "Éjjel-nappal nyitva."
     }
   },

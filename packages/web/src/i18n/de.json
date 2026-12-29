@@ -319,12 +319,12 @@
       "whyLabel": "Warum fragen",
       "goerlitz": {
         "q": "Wo tanke ich in Görlitz gerade Diesel am günstigsten?",
-        "why": "Preise ändern sich mehrmals am Tag und unterscheiden sich schon zwischen wenigen Tankstellen einer Stadt: ViaFrei nennt die günstigste mit ihrem Preis und der Uhrzeit, zu der sie ihn gemeldet hat.",
-        "a": "{euro},{cent} €/l bei {station}, {address} – gemeldet um {reported}."
+        "why": "Preise ändern sich mehrmals am Tag und unterscheiden sich schon zwischen wenigen Tankstellen einer Stadt: ViaFrei nennt die günstigste mit ihrem Preis und der Uhrzeit, zu der wir ihn zuletzt geprüft haben.",
+        "a": "{euro},{cent} €/l bei {station}, {address}"
       },
       "muenchen": {
         "q": "Wo ist Super E10 in München gerade am günstigsten?",
-        "why": "Nicht jede Tankstelle meldet jede Stunde einen neuen Preis: ViaFrei nennt zu jedem Preis die Uhrzeit, zu der die Tankstelle ihn gemeldet hat, so sehen Sie, wie alt er ist."
+        "why": "Wir prüfen nicht jede Tankstelle jede Minute: ViaFrei nennt zu jedem Preis, wann wir ihn zuletzt geprüft haben, so sehen Sie, wie aktuell er ist."
       },
       "leipzig": {
         "q": "Wo gibt es in Leipzig gerade das günstigste Super E5?",

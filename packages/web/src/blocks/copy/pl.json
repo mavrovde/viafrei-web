@@ -57,6 +57,12 @@
     "credits": "Dane: {list}",
     "creditsMore": "Źródła i licencje"
   },
+  "refreshed": {
+    "ago": "zaktualizowano {t}",
+    "now": "zaktualizowano przed chwilą",
+    "on": "zaktualizowano {t}",
+    "older": "Starsze ceny mogły się od tego czasu zmienić."
+  },
   "entries": {
     "where": {
       "between": "między {a} a {b}",
@@ -416,7 +422,6 @@
       "disclosure": "Do {n} stacji paliw na tym odcinku – na MOP-ach i w pobliżu węzłów: najpierw te, dla których mamy cenę, rozłożone równomiernie wzdłuż odcinka, potem pozostałe w kolejności trasy. Każda cena ma swoją godzinę; cena starsza niż {w} to ostatnia znana i ma podany dzień i godzinę. Niekoniecznie wszystkie stacje i niekoniecznie najtańsze.",
       "serviceArea": "na MOP-ie {name}",
       "nearJunction": "w pobliżu: {junction}",
-      "priceAt": "cena z {t}",
       "closed": "zamknięta",
       "none": "Nie znamy żadnej stacji paliw na tym odcinku.",
       "refused": "Ceny są pokazywane tylko osobie, która przegląda tę stronę."
@@ -926,7 +931,6 @@
   },
   "fuel": {
     "nearest": "Najbliższe stacje paliw w promieniu {d}",
-    "seen": "cena z {t}",
     "caption": "Ceny w {u}",
     "noGrade": "brak ceny dla tego rodzaju",
     "cheapestMark": {
@@ -2382,8 +2386,8 @@
       "noun": "Stacja paliw",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adres, ostatnio zgłoszone ceny paliw z godziną i okolica.",
-      "offerShort": "ostatnio zgłoszone ceny paliw z godziną.",
+      "offer": "adres, ostatnio znane ceny paliw z godziną i okolica.",
+      "offerShort": "ostatnio znane ceny paliw z godziną.",
       "aroundClock": "Czynna całą dobę."
     }
   },

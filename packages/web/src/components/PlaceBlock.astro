@@ -10,6 +10,7 @@
  * #1153: the pill, the search, "use my location", the chips and "Ort vergessen" are the header's (`PlaceBar.astro`,
  * `lib/header-place.ts` `blockHeaderPlace`); this block keeps the cards, the topic filter and the island that swaps them.
  */
+import Ages from "./Ages.astro";
 import { t } from "../i18n/index.js";
 import freshnessCss from "../styles/freshness.css?raw";
 import GermanyNote from "./GermanyNote.astro";
@@ -105,6 +106,7 @@ const freshCss = freshnessCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, "
       )
     }
   </div>
+  {fuelScript && <Ages lang={lang} />}
   {fuelScript && <script is:inline set:html={placeFuelScript()} />}<script is:inline set:html={script} />{showTopicsFilter ? <script is:inline set:html={topicsScript(lang)} /> : <script is:inline set:html={retiredBoardCleanupScript()} />}
   {/* #1061: the card pager when the first render's cards carry a fold; a place the island swaps in later keeps each fold's no-script link */}
   {/* #938 E1: and on a place page when they carry a stop's departures fold (the home keeps its seven scripts; there the fold links the place page) */}

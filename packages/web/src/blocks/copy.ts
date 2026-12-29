@@ -51,6 +51,8 @@ type BlocksCopy = {
   /** A stop's next departures behind a fold (#938 E1, the main app's `ENTRIES_COPY` departures and pager words). */
   readonly pager: typeof de.pager;
   readonly sources: typeof de.sources;
+  /** The time of our own last check (`shared/refreshed.ts`): `ago` before a relative time or a day's word, `on` before a date, `older` under a list with older prices. */
+  readonly refreshed: typeof de.refreshed;
   readonly entries: typeof de.entries;
   /** What an official weather warning is of (`WeatherWarning.hazard`; "other" has no word). */
   readonly hazards: typeof de.hazards;

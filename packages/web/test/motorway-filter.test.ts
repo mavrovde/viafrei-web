@@ -230,7 +230,7 @@ describe("the layer links carry r without a click (middle button, new tab)", () 
       getElementById: () => null,
       addEventListener: (ev: string, f: (e: unknown) => void) => void handlers.set(ev, [...(handlers.get(ev) ?? []), f]),
     };
-    new Script(motorwayFilterScript("de")).runInNewContext({ document, window: { location: { href: address } }, URL, setTimeout: (f: () => void) => f(), setInterval: () => 0 });
+    new Script(motorwayFilterScript("de")).runInNewContext({ document, window: { location: { href: address } }, URL, setTimeout: (f: () => void, ms: number) => (ms === 0 ? f() : 0), clearTimeout: () => undefined });
     const fire = (ev: string): void => (handlers.get(ev) ?? []).forEach((f) => f({}));
     return { links, handlers, fire };
   };
@@ -266,7 +266,7 @@ describe("#986: the freshness signs' relative age, kept current by the page's is
     const age = { classList: { contains: (c: string) => c === "fresh__age" }, textContent: "" };
     const time = { getAttribute: (k: string) => (k === "datetime" ? datetime : null), nextElementSibling: age };
     const handlers = new Map<string, (() => void)[]>();
-    const ticks: (() => void)[] = [];
+    let next: (() => void) | null = null;
     const document = {
       readyState,
       querySelectorAll: (sel: string) => (sel === ".fresh__t" ? [time] : []),
@@ -274,8 +274,8 @@ describe("#986: the freshness signs' relative age, kept current by the page's is
       addEventListener: (ev: string, f: () => void) => void handlers.set(ev, [...(handlers.get(ev) ?? []), f]),
     };
     const FakeDate = { now: () => clock, parse: (s: string) => Date.parse(s) };
-    new Script(motorwayFilterScript(lang)).runInNewContext({ document, window: { location: { href: "http://x/de/autobahn/a7" } }, URL, Intl, Date: FakeDate, setTimeout: (f: () => void) => f(), setInterval: (f: () => void, ms: number) => (ms === 30_000 ? ticks.push(f) : 0) });
-    return { age, tick: (ms: number) => ((clock += ms), ticks.forEach((f) => f())), fire: (ev: string) => (handlers.get(ev) ?? []).forEach((f) => f()) };
+    new Script(motorwayFilterScript(lang)).runInNewContext({ document, window: { location: { href: "http://x/de/autobahn/a7" } }, URL, Intl, Date: FakeDate, setTimeout: (f: () => void, ms: number) => (ms === 0 ? f() : ms === 30_000 ? (next = f) : 0), clearTimeout: () => void (next = null) });
+    return { age, tick: (ms: number) => ((clock += ms), next?.()), fire: (ev: string) => (handlers.get(ev) ?? []).forEach((f) => f()) };
   };
   // the page's own locale tag, as the script carries it (`C.lang`), never a second mapping here
   const tagOf = (lang: "de" | "en"): string => /"lang":"([^"]+)"/.exec(motorwayFilterScript(lang))![1]!;
@@ -292,9 +292,10 @@ describe("#986: the freshness signs' relative age, kept current by the page's is
     const f = run("de", "complete", new Date(T0 + 3_600_000).toISOString());
     expect(f.age.textContent).toBe(rtf("de", -0, "second"));
   });
-  it("still parsing: written at DOMContentLoaded; an unreadable datetime is left empty", () => {
+  it("still parsing: what stands is written at once, the rest at DOMContentLoaded; an unreadable datetime is left empty", () => {
     const r = run("de", "loading", new Date(T0).toISOString());
-    expect(r.age.textContent).toBe("");
+    expect(r.age.textContent).toBe(rtf("de", -3, "minute"));
+    r.age.textContent = "";
     r.fire("DOMContentLoaded");
     expect(r.age.textContent).toBe(rtf("de", -3, "minute"));
     expect(run("de", "complete", "nonsense").age.textContent).toBe("");

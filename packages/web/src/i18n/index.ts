@@ -38,7 +38,7 @@ import lt from "./lt.json" with { type: "json" };
 import lv from "./lv.json" with { type: "json" };
 import el from "./el.json" with { type: "json" };
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
-import { TAGS } from "../lib/dates.js";
+import { TAGS, atEleven } from "../lib/dates.js";
 import { isObj } from "../shared/json.js";
 
 type Leaves<T, P extends string = ""> = T extends string
@@ -95,12 +95,11 @@ export const MESSAGE_KEYS: readonly string[] = Object.keys(FLAT.de);
 export function t(lang: Lang, key: MessageKey, vars?: Readonly<Record<string, string | number>>): string {
   const raw = FLAT[lang][key];
   if (raw === undefined) throw new Error(`i18n: no '${key}' in ${lang}.json`);
-  const out = plurals(lang, key, raw, vars).replace(/\{(\w+)\}/g, (_, name: string) => {
+  return atEleven(plurals(lang, key, raw, vars).replace(/\{(\w+)\}/g, (_, name: string) => {
     const v = vars?.[name];
     if (v === undefined) throw new Error(`i18n: '${key}' needs {${name}} and none was given`);
     return String(v);
-  });
-  return out;
+  }));
 }
 
 const PLURAL_RULES = new Map<Lang, Intl.PluralRules>();

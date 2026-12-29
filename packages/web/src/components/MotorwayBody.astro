@@ -59,6 +59,9 @@ const filterBar = late === null ? "" : motorwayFilterHtml(lang, filterCardsOf(ht
 // the icons' sprite, unless the body already carries one: the symbols the filter bar and the cards use
 // (and the freshness signs of the around block's cards)
 const sprite = html.includes('class="mwi-sprite"') ? "" : iconSprite(`${filterBar}${html}${aroundHtml ?? ""}${aroundArea?.kind === "ok" ? aroundArea.html : ""}`);
+const bar = filterBar !== "" || carriesMotorwayForm(html);
+// the bar's script carries the page's clock
+if (bar) Astro.locals.agesScript = true;
 // 2.4.4 review B2: the charging block's filter sends itself on change (its Apply is in <noscript>); this page carries no
 // refresh script, so the rule rides alone — also when the around block may bring a charging card after the first render.
 const evSubmit = needsChargingSubmit({ refresh: false, html, swaps: around !== null });
@@ -71,7 +74,7 @@ const evSubmit = needsChargingSubmit({ refresh: false, html, swaps: around !== n
 {around !== null && <MotorwayPlace lang={lang} road={road} radiusKm={around.radiusKm} server={aroundServer!} html={aroundHtml} usedGeoIp={around.ip.usedGeoIp} stretch={chosenStretch} layers={around.layers} />}
 {sprite !== "" && <Fragment set:html={sprite} />}
 {filterBar !== "" && <Fragment set:html={filterBar} />}
-{(filterBar !== "" || carriesMotorwayForm(html)) && <script is:inline set:html={motorwayFilterScript(lang)} />}
+{bar && <script is:inline set:html={motorwayFilterScript(lang)} />}
 {late === null ? <LateError lang={lang} /> : <div class="wrap motorway-page" id="motorway-main" set:html={keepChoicesInChargingForm(html, Astro.url.searchParams)} />}
 {aroundArea !== undefined && <AroundBlock lang={lang} area={aroundArea} path={path} topics={topicsOf(Astro.url.searchParams)} slot="exit-around-slot" sid={false} />}
 {refills && <script is:inline set:html={cardRefreshScript()} />}

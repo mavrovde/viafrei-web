@@ -175,7 +175,7 @@ describe("a fuel station", () => {
     const [who, street, town] = [named("X", a!)!, named("S", st!), named("C", c!)];
     const f = (offer: string, clock: boolean, postcode: boolean, address: "all" | "street" | "none"): string =>
       `${some(`${who} Tankstelle`, address !== "none" && street, address === "all" && (some(postcode && "12345", town).join(" ") || null)).join(", ")}: ${offer}${clock ? " Rund um die Uhr geöffnet." : ""}`;
-    const [long, short] = ["Adresse, zuletzt gemeldete Spritpreise mit Uhrzeit und die Umgebung.", "Zuletzt gemeldete Spritpreise mit Uhrzeit."];
+    const [long, short] = ["Adresse, zuletzt bekannte Spritpreise mit Uhrzeit und die Umgebung.", "Zuletzt bekannte Spritpreise mit Uhrzeit."];
     const bare = [some(`${who} Tankstelle`, town).join(", "), `${who} Tankstelle`, some("Tankstelle", town).join(", "), "Tankstelle"];
     return {
       head: fuelHead("de", { who, own: null, street, postcode: "12345", town }, true),
@@ -184,7 +184,7 @@ describe("a fuel station", () => {
     };
   }, [[[4, 0, 0], 0, 0], [[4, 0, 40], 1, 1], [[4, 0, 90], 2, 3], [[8, 40, 8], 3, null], [[4, 100, 8], 4, null], [[4, 100, 90], 5, null], [[52, 100, 8], 6, null], [[52, 100, 90], 7, null], [[4, 40, 40], null, 2], [[4, 40, 90], null, 4], [[16, 100, 0], null, 5], [[4, 8, 90], null, 6]]);
   it("open around the clock only when it is; a blank street is none", () => {
-    expect(fuelHead("de", { ...nobody, who: "Aral", street: " " }, false)).toEqual({ title: `Aral Tankstelle${BRAND}`, description: "Aral Tankstelle: Adresse, zuletzt gemeldete Spritpreise mit Uhrzeit und die Umgebung." });
+    expect(fuelHead("de", { ...nobody, who: "Aral", street: " " }, false)).toEqual({ title: `Aral Tankstelle${BRAND}`, description: "Aral Tankstelle: Adresse, zuletzt bekannte Spritpreise mit Uhrzeit und die Umgebung." });
   });
   const title = (lang: "de" | "en", o: Partial<EnergySubject>): string => fuelHead(lang, { ...nobody, ...o }, false).title.replace(BRAND, "");
   it("the noun once: a German one gives way on another language's page, one inside a name stays", () => {

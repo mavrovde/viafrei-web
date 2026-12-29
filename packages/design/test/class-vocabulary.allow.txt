@@ -658,6 +658,7 @@ fuelst__brand
 fuelst__page
 fuelst__where
 fuelst__seen
+refreshed
 fuelst__price
 fuelst__best
 fuelst__cheapest

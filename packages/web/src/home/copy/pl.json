@@ -83,7 +83,6 @@
     "fuel.board.landCount": "z ceną z ostatnich {w}: {n}",
     "fuel.board.none": "Brak ceny z ostatnich {w}",
     "fuel.asked": "Ceny paliw pojawiają się tu, gdy ktoś zapyta o jakieś miejsce, i zostają przez {w}.",
-    "fuel.board.seen": "cena z {t}",
     "fuel.board.note": "Do {k} stacji w każdym kraju związkowym: najpierw te z ceną z ostatnich {w}, najtańsze {grade} najpierw, potem ostatnio znane starsze ceny, najnowsze najpierw – każda z dniem i godziną. Kraj ustalany jest według najbliższej gminy z rejestru BKG i przy granicach krajów nie zawsze jest dokładny. Wybór stacji, które obserwujemy — nie wszystkie w Niemczech.",
     "fuel.board.unplaced": "Stacji z ceną z ostatnich {w}, których nie da się przypisać do kraju związkowego (rejestr gmin nie wczytany): {n}.",
     "fact.roads": "komunikatów na autostradach w Niemczech",

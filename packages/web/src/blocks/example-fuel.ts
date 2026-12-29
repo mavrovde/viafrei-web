@@ -24,8 +24,9 @@ import { t } from "../i18n/index.js";
 import { fuelAnswer } from "../lib/fuel-fragment.js";
 import { personAsks } from "../lib/fuel-refresh.js";
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
+import { olderPricesText, refreshedHtml } from "../shared/refreshed.js";
 import { berlinWhen, contextOf, type BlockRead } from "./common.js";
-import { BLOCKS_COPY, fill } from "./copy.js";
+import { BLOCKS_COPY } from "./copy.js";
 import { addressText, distanceText, fuelFootHtml, priceText, rulingLinesOf, stationOf, type FuelStation } from "./place-fuel.js";
 import { apiLangOf } from "../api/client.js";
 
@@ -73,7 +74,7 @@ type Pick = { readonly s: FuelStation; readonly eur: number; readonly reportedAt
 
 /**
  * The station the answer names, as `find_cheapest_fuel` does: the cheapest CURRENT price of the grade at a station not
- * closed; when no price of the grade is current, the lowest of the last known ones, said to be no current price.
+ * closed; when no price of the grade is current, the lowest of the last known ones, said to be older by its time.
  */
 export function pickOf(stations: readonly FuelStation[], grade: ExampleFuelGrade): Pick | null {
   const all = stations.flatMap((s): Pick[] => (s.openingState === "closed" ? [] : s.prices.filter((p) => p.fuel === grade).map((p) => ({ s, eur: p.priceEur, reportedAt: p.reportedAt, current: p.current }))));
@@ -114,10 +115,8 @@ export function renderExampleFuel(lang: Lang, key: ExampleFuelKey, r: BlockRead 
     const station = pick.s.brand ?? pick.s.name ?? "";
     // the address the answer carries (`FuelStation.address`), else how far the station is: never a made-up place
     const address = pick.s.address === null ? distanceText(lang, pick.s.distanceM) : addressText(pick.s.address);
-    const reported = berlinWhen(lang, new Date(pick.reportedAt), at);
-    sentence = pick.current
-      ? withNames((h) => t(lang, "day.fuelAsks.goerlitz.a", { euro, cent, reported, ...h }), { station, address })
-      : `${esc(c.noPrice)}: ${esc(price + " " + c.unit)} · <span translate="no">${esc(station)}</span>, <span translate="no">${esc(address)}</span> · ${esc(fill(c.seen, { t: reported }))}`;
+    const older = olderPricesText(lang, [pick]);
+    sentence = `${withNames((h) => t(lang, "day.fuelAsks.goerlitz.a", { euro, cent, ...h }), { station, address })} · ${refreshedHtml(lang, new Date(pick.reportedAt), now)}${older === null ? "" : `. ${esc(older)}`}`;
   }
   return `${ROOT}${when}<p class="qa-answer__text">${sentence}</p>${fuelFootHtml(lang, contextOf(lang, r), tk)}</div>`;
 }
@@ -178,7 +177,7 @@ export function exampleFuelScript(): string {
     `const one=s=>{const o=s.querySelector(".fuelex-out"),j=s.querySelector(".fuelex-js"),w=s.querySelector(".fuelex-wait"),f=s.querySelector(".fuelex-failed"),ex=s.getAttribute("data-ex")||"",lang=s.getAttribute("data-lang")||"";` +
     `if(!o||!/^[a-z]{1,16}$/.test(ex)||!/^[a-z]{2}$/.test(lang))return;` +
     `const go=async()=>{await shown();if(j)j.hidden=true;if(w)w.hidden=false;try{const r=await fetch(${JSON.stringify(EXAMPLE_FUEL_PATH)}+"?"+new URLSearchParams({ex,lang}).toString(),{credentials:"same-origin",headers:{accept:"text/html"}});const t=await r.text();` +
-    `if(!r.ok||!t.startsWith('<div class="${EXAMPLE_FUEL_ROOT}">')||/<(?:script|style|iframe|img|svg|object|embed)\\b|javascript:|[\\s/]on[a-z]+\\s*=/i.test(t))throw new Error("shape");o.innerHTML=t}catch(x){if(f)f.hidden=false}finally{if(w)w.hidden=true}};` +
+    `if(!r.ok||!t.startsWith('<div class="${EXAMPLE_FUEL_ROOT}">')||/<(?:script|style|iframe|img|svg|object|embed)\\b|javascript:|[\\s/]on[a-z]+\\s*=/i.test(t))throw new Error("shape");o.innerHTML=t;if(typeof vfAges==="function")vfAges();}catch(x){if(f)f.hidden=false}finally{if(w)w.hidden=true}};` +
     `if(typeof IntersectionObserver!=="function"){go();return}const v=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){v.disconnect();go()}});v.observe(s)};` +
     `const seen=new WeakSet();const all=()=>{for(const s of document.querySelectorAll(".fuelex-slot")){if(seen.has(s))continue;seen.add(s);one(s)}};` +
     `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",all,{once:true});else all()})();`

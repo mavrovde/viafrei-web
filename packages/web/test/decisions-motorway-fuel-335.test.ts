@@ -3,6 +3,7 @@ import { wellFormed } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import type { ApiCache } from "../src/api/cache.js";
 import { fuelAskAnchorOf, MOTORWAY_FUEL_MAX, motorwayFuelApiRoute, motorwayFuelStationOf, noCurrentPrice } from "../src/blocks/motorway-fuel.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { MTSK_NOTE, TANKERKOENIG_CREDIT, TANKERKOENIG_URL } from "../src/blocks/place-fuel.js";
 import { FUEL_FILL_MIN_MS } from "../src/lib/fuel-refresh.js";
 import type { ChoiceJunction, MotorwayChoice } from "../src/lib/motorway-choice.js";
@@ -50,7 +51,7 @@ const A7 = "road=A7&lang=de";
 const list = async (...stations: readonly Row[]): Promise<string[]> => each((await ask(A7, { fuel: { stations } })).html, "li");
 
 describe("a station of the layer", () => {
-  const PRICE = "Preise in €/l Super E5 1,799 Preis von 11:00";
+  const PRICE = "Preise in €/l Super E5 1,799 aktualisiert am 27. Dezember, 11:00 Uhr";
   it.each<[string, Row, string]>([
     ["its brand", {}, `Aral ${PRICE}`],
     ["without a brand it is an independent one", { brand: null, name: "Tank Ost" }, `Freie Tankstelle Tank Ost ${PRICE}`],
@@ -65,8 +66,18 @@ describe("a station of the layer", () => {
     ["closed by its hours: no price", { openingState: "closed" }, "Aral geschlossen"],
     ["closed as it reported itself", { reportedClosed: true }, "Aral geschlossen"],
     ["no price known", { prices: [] }, "Aral kein aktueller Preis"],
-    ["its prices in one order, whatever the answer's", { prices: [price("diesel", 1.599), price("e5", 1.799, { reportedAt: hours(-13) })] }, "Aral Preise in €/l Super E5 1,799 Preis von gestern, 23:00 Diesel 1,599 Preis von 11:00"],
+    ["its prices in one order, whatever the answer's", { prices: [price("diesel", 1.599), price("e5", 1.799, { reportedAt: hours(-13) })] }, "Aral Preise in €/l Super E5 1,799 aktualisiert am 26. Dezember, 23:00 Uhr Diesel 1,599 aktualisiert am 27. Dezember, 11:00 Uhr"],
   ])("%s", async (_, o, said) => expect(await list(station(o))).toEqual([said]));
+
+  it("older prices may have changed: said once under the list, for a shown price that is not said to be current", async () => {
+    const older = BLOCKS_COPY.de.refreshed.older;
+    const said = async (...stations: readonly Row[]): Promise<number> => (await ask(A7, { fuel: { stations } })).html.split(older).length - 1;
+    const old = (o: Row = {}): Row => station({ prices: [price("e5", 1.799, { current: false })], ...o });
+    expect(await said(station())).toBe(0);
+    expect([await said(old()), await said(station(), old(), old()), await said(station({ prices: [price("e5", 1.799, { current: "yes" })] }))]).toEqual([1, 1, 1]);
+    // the prices of a closed station are not shown, so nothing is said of them
+    expect(await said(old({ openingState: "closed" }))).toBe(0);
+  });
 
   it("leads to its page when it has one; a slug that is none leads nowhere", async () => {
     const to = async (slug: unknown): Promise<string[]> => links((await ask(A7, { fuel: { stations: [station({ slug })] } })).html).filter((x) => x.startsWith("Aral"));
@@ -101,9 +112,9 @@ describe("the layer", () => {
     ["the source's own line missing", { uncredited: true }],
     ["an answer that says nothing of itself", { meta: null }],
   ])("no price at all: %s", async (_, w) => expect(await ask(A7, w)).toMatchObject({ status: 502, html: "" }));
-  it("a price's time is told against the answer's own, not the server's clock", async () => {
-    const stations = [station({ prices: [price("e5", 1.799, { reportedAt: hours(-481) })] })];
-    expect(words((await ask(A7, { fuel: { stations }, writtenAt: hours(-480) })).html)).toContain("Preis von 11:00");
+  it("a price's date names no year where it is the answer's own, whatever the server's clock", async () => {
+    const stations = [station({ prices: [price("e5", 1.799, { reportedAt: hours(-8_761) })] })];
+    expect(words((await ask(A7, { fuel: { stations }, writtenAt: hours(-8_760) })).html)).toContain("aktualisiert am 27. Dezember, 11:00 Uhr");
   });
   it("a kept copy is shown", async () => expect((await ask(A7, { old: true })).status).toBe(200));
   it("no road or language of ours: nothing; not a person's view: a sentence and no read", async () => {

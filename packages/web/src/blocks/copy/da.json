@@ -49,6 +49,12 @@
     "credits": "Data: {list}",
     "creditsMore": "Kilder og licenser"
   },
+  "refreshed": {
+    "ago": "opdateret {t}",
+    "now": "opdateret lige nu",
+    "on": "opdateret den {t}",
+    "older": "Ældre priser kan have ændret sig siden."
+  },
   "entries": {
     "where": {
       "between": "mellem {a} og {b}",
@@ -392,7 +398,6 @@
       "disclosure": "Op til {n} tankstationer på denne strækning – på rastepladserne og nær tilslutningsanlæggene: først dem, vi har en pris for, jævnt fordelt over strækningen, derefter de øvrige i rækkefølge langs vejen. Hver pris vises med sit klokkeslæt; en pris, der er ældre end {w}, er den senest kendte og vises med dag og klokkeslæt. Ikke nødvendigvis alle stationer og ikke nødvendigvis de billigste.",
       "serviceArea": "på rastepladsen {name}",
       "nearJunction": "nær {junction}",
-      "priceAt": "pris fra {t}",
       "closed": "lukket",
       "none": "På denne strækning kender vi ingen tankstation.",
       "refused": "Priserne vises kun for en person, der ser denne side."
@@ -876,7 +881,6 @@
   },
   "fuel": {
     "nearest": "De nærmeste tankstationer inden for {d}",
-    "seen": "pris fra {t}",
     "caption": "Priser i {u}",
     "noGrade": "ingen pris for denne type",
     "cheapestMark": {
@@ -2266,8 +2270,8 @@
       "noun": "Tankstation",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adresse, senest meldte brændstofpriser med tidspunkt og omgivelserne.",
-      "offerShort": "senest meldte brændstofpriser med tidspunkt.",
+      "offer": "adresse, senest kendte brændstofpriser med tidspunkt og omgivelserne.",
+      "offerShort": "senest kendte brændstofpriser med tidspunkt.",
       "aroundClock": "Åben døgnet rundt."
     }
   },

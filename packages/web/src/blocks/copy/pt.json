@@ -49,6 +49,12 @@
     "credits": "Dados: {list}",
     "creditsMore": "Fontes e licenças"
   },
+  "refreshed": {
+    "ago": "atualizado {t}",
+    "now": "atualizado agora mesmo",
+    "on": "atualizado em {t}",
+    "older": "Os preços mais antigos podem ter mudado entretanto."
+  },
   "entries": {
     "where": {
       "between": "entre {a} e {b}",
@@ -392,7 +398,6 @@
       "disclosure": "Até {n} postos de combustível neste troço – nas áreas de serviço e perto dos nós: primeiro aqueles para os quais temos preço, distribuídos de forma uniforme ao longo do troço, depois os restantes pela ordem do traçado. Cada preço tem a sua hora; um com mais de {w} é o último conhecido e tem dia e hora. Não necessariamente todos os postos, nem necessariamente os mais baratos.",
       "serviceArea": "na área de serviço {name}",
       "nearJunction": "perto de {junction}",
-      "priceAt": "preço das {t}",
       "closed": "fechado",
       "none": "Não conhecemos nenhum posto de combustível neste troço.",
       "refused": "Os preços só são mostrados a uma pessoa que está a ver esta página."
@@ -876,7 +881,6 @@
   },
   "fuel": {
     "nearest": "Os postos de combustível mais próximos num raio de {d}",
-    "seen": "preço das {t}",
     "caption": "Preços em {u}",
     "noGrade": "sem preço para este tipo",
     "cheapestMark": {
@@ -2267,8 +2271,8 @@
       "noun": "Posto de combustível",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "morada, últimos preços de combustível comunicados com a hora e arredores.",
-      "offerShort": "últimos preços de combustível comunicados com a hora.",
+      "offer": "morada, últimos preços conhecidos de combustível com a hora e arredores.",
+      "offerShort": "últimos preços conhecidos de combustível com a hora.",
       "aroundClock": "Aberto 24 horas."
     }
   },

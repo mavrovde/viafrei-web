@@ -319,12 +319,12 @@
       "whyLabel": "Pourquoi demander",
       "goerlitz": {
         "q": "Où le gazole est-il le moins cher à Görlitz en ce moment ?",
-        "why": "Les prix changent plusieurs fois par jour et varient même entre quelques stations d’une même ville : ViaFrei indique la moins chère avec son prix et l’heure à laquelle la station l’a signalé.",
-        "a": "{euro},{cent} € le litre chez {station}, {address} — signalé à {reported}."
+        "why": "Les prix changent plusieurs fois par jour et varient même entre quelques stations d’une même ville : ViaFrei indique la moins chère avec son prix et l’heure à laquelle nous l’avons vérifié pour la dernière fois.",
+        "a": "{euro},{cent} € le litre chez {station}, {address}"
       },
       "muenchen": {
         "q": "Où le sans-plomb E10 est-il le moins cher à Munich en ce moment ?",
-        "why": "Toutes les stations ne signalent pas un nouveau prix chaque heure : ViaFrei indique pour chaque prix l’heure à laquelle la station l’a signalé, pour que vous voyiez son âge."
+        "why": "Nous ne vérifions pas chaque station chaque minute : ViaFrei indique pour chaque prix quand nous l’avons vérifié pour la dernière fois, pour que vous voyiez s’il est récent."
       },
       "leipzig": {
         "q": "Où le sans-plomb E5 est-il le moins cher à Leipzig en ce moment ?",

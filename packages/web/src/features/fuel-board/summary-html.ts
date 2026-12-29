@@ -1,7 +1,7 @@
 /** The summary printed: cheapest and median per grade, the medians' sample and its window, then the qualifier. */
 import { esc } from "@viafrei/design";
 import { HOME_COPY, tt } from "../../home/copy.js";
-import { berlinClock } from "../../shared/moments.js";
+import { refreshedHtml } from "../../shared/refreshed.js";
 import type { Lang } from "../../site/pages.js";
 import { isQuiet } from "./seen.js";
 import type { SummaryView } from "./summary.js";
@@ -21,10 +21,10 @@ function medianHtml(lang: Lang, g: SummaryGrade): string {
   return ` <span class="fuel__median">${esc(tt(lang, "fuel.medianOf", { p: HOLE })).replace(HOLE, () => price)}</span>`;
 }
 
-/** Where the cheapest price is, and when it was seen. */
+/** Where the cheapest price is, and when it was refreshed. */
 function cheapestHtml(lang: Lang, c: SummaryCheapest, now: Date): string {
   const station = stationHtml(lang, { ...c, name: c.stationName }, "fuel__station");
-  const when = `<span class="fuel__seen">${esc(tt(lang, "fuel.board.seen", { t: berlinClock(lang, new Date(Date.parse(c.observedAt)), now) }))}</span>`;
+  const when = `<span class="fuel__seen">${refreshedHtml(lang, new Date(Date.parse(c.observedAt)), now)}</span>`;
   return `<p class="fuel__where">${station}${station === "" ? "" : " · "}${when}</p>`;
 }
 

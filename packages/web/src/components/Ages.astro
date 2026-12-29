@@ -1,0 +1,19 @@
+---
+/**
+ * The page's one clock (`AGES_JS`): the ages of its freshness signs and of the times we last checked a value. Printed
+ * once per page, by the first part that carries such a time or loads one later; a motorway page's filter bar brings
+ * its own copy and says so (`Astro.locals.agesScript`).
+ */
+import { freshAgesScript } from "../lib/motorway-filter.js";
+import type { Lang } from "../site/pages.js";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const first = Astro.locals.agesScript !== true;
+Astro.locals.agesScript = true;
+Astro.locals.hasScript = true;
+---
+
+{first && <script is:inline set:html={freshAgesScript(lang)} />}

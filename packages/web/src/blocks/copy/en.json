@@ -49,6 +49,12 @@
     "credits": "Data: {list}",
     "creditsMore": "Sources and licences"
   },
+  "refreshed": {
+    "ago": "refreshed {t}",
+    "now": "refreshed just now",
+    "on": "refreshed on {t}",
+    "older": "Older prices may have changed since then."
+  },
   "entries": {
     "where": {
       "between": "between {a} and {b}",
@@ -392,7 +398,6 @@
       "disclosure": "Up to {n} filling stations on this stretch – at the service areas and near the junctions: first those we hold a price for, spread evenly along the stretch, then the others in road order. Every price carries its time; one older than {w} is the last one known and carries its day and time. Not necessarily every station, and not necessarily the cheapest.",
       "serviceArea": "at the {name} service area",
       "nearJunction": "near {junction}",
-      "priceAt": "price from {t}",
       "closed": "closed",
       "none": "We know no filling station on this stretch.",
       "refused": "The prices are shown only to a person viewing this page."
@@ -876,7 +881,6 @@
   },
   "fuel": {
     "nearest": "The nearest filling stations within {d}",
-    "seen": "price from {t}",
     "caption": "Prices in {u}",
     "noGrade": "no price for this grade",
     "cheapestMark": {
@@ -2266,8 +2270,8 @@
       "noun": "Fuel station",
       "titleTown": "{named} {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "address, last reported fuel prices with their time and what is nearby.",
-      "offerShort": "last reported fuel prices with their time.",
+      "offer": "address, last known fuel prices with their time and what is nearby.",
+      "offerShort": "last known fuel prices with their time.",
       "aroundClock": "Open around the clock."
     }
   },

@@ -319,12 +319,12 @@
       "whyLabel": "Neden sormalı",
       "goerlitz": {
         "q": "Görlitz'de şu anda en ucuz dizel nerede?",
-        "why": "Fiyatlar günde birkaç kez değişir ve aynı şehirdeki birkaç istasyon arasında bile farklıdır: ViaFrei en ucuzunu fiyatı ve istasyonun onu bildirdiği saatle birlikte söyler.",
-        "a": "{station}, {address} — litresi {euro},{cent} €, {reported} saatinde bildirildi."
+        "why": "Fiyatlar günde birkaç kez değişir ve aynı şehirdeki birkaç istasyon arasında bile farklıdır: ViaFrei en ucuzunu fiyatı ve onu son kontrol ettiğimiz saatle birlikte söyler.",
+        "a": "{station}, {address} — litresi {euro},{cent} €"
       },
       "muenchen": {
         "q": "Münih'te şu anda en ucuz E10 benzin nerede?",
-        "why": "Her istasyon her saat yeni fiyat bildirmez: ViaFrei her fiyatın yanında istasyonun onu bildirdiği saati verir, böylece fiyatın ne kadar eski olduğunu görürsünüz."
+        "why": "Her istasyonu her dakika kontrol etmiyoruz: ViaFrei her fiyatın yanında onu en son ne zaman kontrol ettiğimizi verir, böylece fiyatın ne kadar güncel olduğunu görürsünüz."
       },
       "leipzig": {
         "q": "Leipzig'de şu anda en ucuz E5 benzin nerede?",

@@ -1,6 +1,7 @@
 /** A place's fuel card: which stations and prices stand and in what order, what is called the cheapest, when no price may be shown, and what is asked for it. */
 import { describe, expect, it } from "vitest";
 import { addressText, distanceText, FUEL_CARD_NEAREST, FUEL_NONE, FUEL_STATIONS_READ, fuelFootHtml, fuelHereFromApi, fuelNoteHtml, gemeindeOf, gemeindeOfPoint, MTSK_NOTE, placeFuelApiRoute, placeFuelError, placePointOf, priceText, readPlaceFuel, renderPlaceFuel, rulingLinesOf, stationOf, TANKERKOENIG_CREDIT, TANKERKOENIG_URL } from "../src/blocks/place-fuel.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { contextOf } from "../src/blocks/common.js";
 import { FUEL_FILL_MIN_MS } from "../src/lib/fuel-refresh.js";
 import type { GeoIp } from "../src/location/geoip.js";
@@ -69,6 +70,11 @@ describe("the card", () => {
     expect(card([station("A")], { meta: { notes: { condition: [], purpose: [] } } })).toBe(placeFuelError("de"));
     expect(renderPlaceFuel("de", { read: fuelRead({}), radiusM: 5_000 }, null, NOON)).toBe(placeFuelError("de"));
   });
+  it("older prices may have changed: said once, for a shown price, never for a closed station's", () => {
+    const said = (...stations: readonly Row[]): number => card(stations).split(BLOCKS_COPY.de.refreshed.older).length - 1;
+    const old = (id: string, o: Row = {}): Row => station(id, { prices: [price("e5", 1.799, { current: false })], ...o });
+    expect([said(station("A")), said(old("A")), said(station("A"), old("B"), old("C")), said(station("A"), old("B", { openingState: "closed" }))]).toEqual([0, 1, 1, 0]);
+  });
   it("the nearest three, then those holding a grade's lowest price, by distance", () => {
     const far = (n: number, o: Row = {}): Row => station(`S${String(n)}`, { distanceM: n * 100, ...o });
     const cheap = { prices: [price("e10", 1.5)] };
@@ -118,13 +124,13 @@ describe("the card", () => {
 describe("a station of the card", () => {
   const PRICES = "Preise in €/l Super E5 1,799 1,799 €/l";
   it.each<[string, Row, string]>([
-    ["its brand", {}, `Aral 1,0 km Preis von 11:00 ${PRICES}`],
-    ["none: an independent one, by its name", { brand: null, name: "Ost" }, `Freie Tankstelle Ost 1,0 km Preis von 11:00 ${PRICES}`],
-    ["a name that is the brand is said once", { name: "ARAL" }, `Aral 1,0 km Preis von 11:00 ${PRICES}`],
+    ["its brand", {}, `Aral 1,0 km aktualisiert am 27. Dezember, 11:00 Uhr ${PRICES}`],
+    ["none: an independent one, by its name", { brand: null, name: "Ost" }, `Freie Tankstelle Ost 1,0 km aktualisiert am 27. Dezember, 11:00 Uhr ${PRICES}`],
+    ["a name that is the brand is said once", { name: "ARAL" }, `Aral 1,0 km aktualisiert am 27. Dezember, 11:00 Uhr ${PRICES}`],
     ["closed: no price", { openingState: "closed" }, "Aral 1,0 km geschlossen"],
     ["none known", { prices: [] }, "Aral 1,0 km kein aktueller Preis"],
-    ["prices of one time: said once", { prices: [price("e5", 1.799), price("e10", 1.7)] }, "Aral 1,0 km Preis von 11:00 Preise in €/l Super E5 Super E10 1,799 1,799 €/l 1,700 1,700 €/l"],
-    ["of two times: each its own", { prices: [price("e5", 1.799), price("e10", 1.7, { reportedAt: hours(-2) })] }, "Aral 1,0 km Preise in €/l Super E5 Super E10 1,799 1,799 €/l Preis von 11:00 1,700 1,700 €/l Preis von 10:00"],
+    ["prices of one time: said once", { prices: [price("e5", 1.799), price("e10", 1.7)] }, "Aral 1,0 km aktualisiert am 27. Dezember, 11:00 Uhr Preise in €/l Super E5 Super E10 1,799 1,799 €/l 1,700 1,700 €/l"],
+    ["of two times: each its own", { prices: [price("e5", 1.799), price("e10", 1.7, { reportedAt: hours(-2) })] }, "Aral 1,0 km Preise in €/l Super E5 Super E10 1,799 1,799 €/l aktualisiert am 27. Dezember, 11:00 Uhr 1,700 1,700 €/l aktualisiert am 27. Dezember, 10:00 Uhr"],
   ])("%s", (_, o, text) => expect(line(o)).toBe(text));
   it("its address, with a search on the map; without one no map", () => {
     const html = card([station("Aral", { address: { street: "Weg", number: "1", place: "Köln" } })]);
@@ -265,7 +271,7 @@ describe("the fragment", () => {
   it("without a clock given, the times are told against the answer's own", async () => {
     const { cache } = cacheOf((path) => (path.endsWith("fuel-options") ? fuelRead(KEPT) : PLACE));
     const r = await placeFuelApiRoute(new Request("http://site.test/fragment/place-fuel?place=koeln&lang=de", { headers: PERSON }), { cache, timeoutMs: 1 });
-    expect(words(await r.text())).toContain("Preis von 11:00");
+    expect(words(await r.text())).toContain("aktualisiert am 27. Dezember, 11:00 Uhr");
   });
   it("the grade chosen comes first", async () => {
     expect([names((await ask("&grade=e10")).html), names((await ask("")).html)]).toEqual([["B", "A"], ["A", "B"]]);

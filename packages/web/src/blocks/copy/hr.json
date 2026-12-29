@@ -53,6 +53,12 @@
     "credits": "Podaci: {list}",
     "creditsMore": "Izvori i licencije"
   },
+  "refreshed": {
+    "ago": "ažurirano {t}",
+    "now": "ažurirano upravo sada",
+    "on": "ažurirano {t}",
+    "older": "Starije cijene mogle su se u međuvremenu promijeniti."
+  },
   "entries": {
     "where": {
       "between": "između {a} i {b}",
@@ -404,7 +410,6 @@
       "disclosure": "Do {n} benzinskih postaja na ovoj dionici – na odmorištima i blizu čvorova: prvo one za koje imamo cijenu, ravnomjerno raspoređene po dionici, zatim ostale redom uz cestu. Svaka cijena nosi svoje vrijeme; cijena starija od {w} posljednja je poznata i nosi dan i vrijeme. Ne nužno sve postaje i ne nužno najjeftinije.",
       "serviceArea": "na odmorištu {name}",
       "nearJunction": "blizu: {junction}",
-      "priceAt": "cijena od {t}",
       "closed": "zatvoreno",
       "none": "Na ovoj dionici ne znamo nijednu benzinsku postaju.",
       "refused": "Cijene se prikazuju samo osobi koja pregledava ovu stranicu."
@@ -901,7 +906,6 @@
   },
   "fuel": {
     "nearest": "Najbliže benzinske postaje u krugu od {d}",
-    "seen": "cijena od {t}",
     "caption": "Cijene u {u}",
     "noGrade": "nema cijene za ovu vrstu",
     "cheapestMark": {
@@ -2324,8 +2328,8 @@
       "noun": "Benzinska postaja",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adresa, zadnje prijavljene cijene goriva s vremenom i okolica.",
-      "offerShort": "zadnje prijavljene cijene goriva s vremenom.",
+      "offer": "adresa, zadnje poznate cijene goriva s vremenom i okolica.",
+      "offerShort": "zadnje poznate cijene goriva s vremenom.",
       "aroundClock": "Otvoreno 0–24."
     }
   },

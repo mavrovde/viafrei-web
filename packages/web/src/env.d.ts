@@ -16,6 +16,8 @@ declare namespace App {
     hasScript?: boolean;
     /** Set by the first live fuel example of a page (`FuelLive.astro`): the slots' one script is printed once. */
     fuelexScript?: boolean;
+    /** Set by the first part of a page that prints the page's clock (`Ages.astro`, the motorway pages' filter bar): it is printed once. */
+    agesScript?: boolean;
     /** Set by a page that carries a GET form to this origin (the motorway filter, #716): the CSP then says `form-action 'self'`. */
     hasForm?: boolean;
     /** The road-sign kinds already drawn on this page: a later sign of the same kind is a `<use>` of the first (`RoadSign.astro`). */

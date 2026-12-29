@@ -57,6 +57,12 @@
     "credits": "Údaje: {list}",
     "creditsMore": "Zdroje a licencie"
   },
+  "refreshed": {
+    "ago": "aktualizované {t}",
+    "now": "aktualizované práve teraz",
+    "on": "aktualizované {t}",
+    "older": "Staršie ceny sa odvtedy mohli zmeniť."
+  },
   "entries": {
     "where": {
       "between": "medzi {a} a {b}",
@@ -416,7 +422,6 @@
       "disclosure": "Až {n} čerpacích staníc na tomto úseku – na odpočívadlách a pri križovatkách: najprv tie, pre ktoré máme cenu, rovnomerne rozložené po úseku, potom ostatné v poradí na trase. Každá cena má svoj čas; cena staršia ako {w} je posledná známa a má uvedený deň a čas. Nie nutne všetky stanice a nie nutne najlacnejšie.",
       "serviceArea": "na odpočívadle {name}",
       "nearJunction": "pri križovatke {junction}",
-      "priceAt": "cena z {t}",
       "closed": "zatvorené",
       "none": "Na tomto úseku nepoznáme žiadnu čerpaciu stanicu.",
       "refused": "Ceny sa zobrazujú len človeku, ktorý si túto stránku prezerá."
@@ -921,7 +926,6 @@
   },
   "fuel": {
     "nearest": "Najbližšie čerpacie stanice do {d}",
-    "seen": "cena z {t}",
     "caption": "Ceny v {u}",
     "noGrade": "pre tento druh žiadna cena",
     "cheapestMark": {
@@ -2362,8 +2366,8 @@
       "noun": "Čerpacia stanica",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adresa, naposledy hlásené ceny pohonných látok s časom a okolie.",
-      "offerShort": "naposledy hlásené ceny pohonných látok s časom.",
+      "offer": "adresa, posledné známe ceny pohonných látok s časom a okolie.",
+      "offerShort": "posledné známe ceny pohonných látok s časom.",
       "aroundClock": "Otvorené nonstop."
     }
   },

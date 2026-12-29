@@ -319,12 +319,12 @@
       "whyLabel": "Kodėl verta klausti",
       "goerlitz": {
         "q": "Kur Gerlice šiuo metu pigiausias dyzelinas?",
-        "why": "Kainos keičiasi kelis kartus per dieną ir skiriasi net tarp kelių degalinių viename mieste: ViaFrei nurodo pigiausią su kaina ir laiku, kada degalinė ją pranešė.",
-        "a": "{euro},{cent} €/l degalinėje {station}, {address} — pranešta {reported}."
+        "why": "Kainos keičiasi kelis kartus per dieną ir skiriasi net tarp kelių degalinių viename mieste: ViaFrei nurodo pigiausią su kaina ir laiku, kada ją paskutinį kartą patikrinome.",
+        "a": "{euro},{cent} €/l degalinėje {station}, {address}"
       },
       "muenchen": {
         "q": "Kur Miunchene šiuo metu pigiausias benzinas E10?",
-        "why": "Ne kiekviena degalinė kas valandą praneša naują kainą: ViaFrei prie kiekvienos kainos nurodo laiką, kada degalinė ją pranešė, todėl matote, kokia ji sena."
+        "why": "Ne kiekvieną degalinę tikriname kas minutę: ViaFrei prie kiekvienos kainos nurodo, kada ją paskutinį kartą patikrinome, todėl matote, kokia ji nauja."
       },
       "leipzig": {
         "q": "Kur Leipcige šiuo metu pigiausias benzinas E5?",

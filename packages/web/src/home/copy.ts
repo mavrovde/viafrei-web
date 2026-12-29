@@ -33,6 +33,7 @@ import sr from "./copy/sr.json" with { type: "json" };
 import lt from "./copy/lt.json" with { type: "json" };
 import lv from "./copy/lv.json" with { type: "json" };
 import el from "./copy/el.json" with { type: "json" };
+import { atEleven } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 
 export type TileKey = keyof typeof de.tiles;
@@ -57,9 +58,9 @@ export const HOME_COPY: Readonly<Record<Lang, HomeCopy>> = Object.freeze({ de, e
  * unfilled is an error in every language (the digest let German and English print it; a public "vor {d}" helps no one).
  */
 export function tt(lang: Lang, key: TileKey, vars: Readonly<Record<string, string | number>> = {}): string {
-  return HOME_COPY[lang].tiles[key].replace(/\{(\w+)\}/g, (_whole, name: string) => {
+  return atEleven(HOME_COPY[lang].tiles[key].replace(/\{(\w+)\}/g, (_whole, name: string) => {
     const v = vars[name];
     if (v === undefined) throw new Error(`home copy: '${key}' needs {${name}} and none was given`);
     return String(v);
-  });
+  }));
 }
