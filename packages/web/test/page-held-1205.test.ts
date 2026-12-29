@@ -150,6 +150,14 @@ describe("#1205 review B1: only a verified crawler's own render that read no vis
     const head = replay("/de/place/koeln", "search", { method: "HEAD" });
     expect(head.response.status).toBe(200);
     expect(head.response.body).toBeNull();
+    // a form that was sent is answered as it was answered: its copy would say it had been taken
+    const post = refused();
+    expect(replay("/de/place/koeln", "search", { method: "POST", response: post })).toEqual({ response: post, flags: null });
+  });
+
+  it("a copy of a page that named no Cache-Control is replayed with no-store", () => {
+    expect(keep("/de/place/koeln", { headers: new Headers({ "content-type": "text/html; charset=utf-8" }) })).toBe(true);
+    expect(replay("/de/place/koeln", "search").response.headers.get("cache-control")).toBe("no-store");
   });
 
   it("only a whole render for a request without a cookie is kept", () => {
@@ -189,6 +197,7 @@ describe("#1205 review S7: an answer that says it is one client's is never held"
     ["Vary: Cookie", { vary: "Accept-Language, Cookie" }],
     ["Vary: *", { vary: "*" }],
     ["Vary: X-Forwarded-For (the home, the fuel page)", { vary: "Accept-Language, X-Forwarded-For" }],
+    ["Vary: User-Agent", { vary: "Accept-Language, User-Agent" }],
     ["Cache-Control: private", { "cache-control": "private, no-cache" }],
     ["Cache-Control: private, no-store", { "cache-control": "private, no-store" }],
   ];
