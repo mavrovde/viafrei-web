@@ -61,6 +61,10 @@ describe("the lists", () => {
     expect(links(html).filter((x) => x.includes("?land=")).map((x) => x.split("?")[1])).toEqual(["land=01", "land=05"]);
     expect(links(html).filter((x) => x.includes("?land=05"))[0]).toContain("4 ");
   });
+  it("a group without a key bears the Land its stations state when all state the same, else a dash", () => {
+    const heads = (...lands: (string | null)[]): string[] => each(page(lands.map((land, i) => st(`Ort ${"abc"[i] ?? ""}`, { municipalityCode: null, land }))), "h3");
+    expect([heads("Anderswo"), heads("Anderswo", "Anderswo"), heads("Anderswo", "Nirgends"), heads("Anderswo", "Anderswo", "Nirgends"), heads("Anderswo", null), heads(null, "Anderswo"), heads(null, null)]).toEqual([["Anderswo"], ["Anderswo"], ["–"], ["–"], ["–"], ["–"], ["–"]]);
+  });
   it("every station is linked here or in the list of its Land, whatever key it states", () => {
     const rows = [null, "", "99000000", "00000000", "17", "05315000", "16051000"].map((municipalityCode, i) => st(`Ort ${"abcdefg"[i] ?? ""}`, { municipalityCode, category: 7 }));
     const html = page(rows);

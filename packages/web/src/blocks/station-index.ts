@@ -119,7 +119,8 @@ export function renderStationIndex(lang: Lang, r: BlockRead, query: IndexQuery):
         const listed = isLandKey(key);
         const largest = listed ? rs.filter((x) => x.category !== null && x.category <= STATION_INDEX_LARGEST_MAX_CATEGORY).sort(bySize) : [...rs].sort(byName);
         // a group without a key may hold stations of several Länder: named only when they agree
-        const name = landName(key, rs.every((x) => x.land === rs[0]?.land) ? (rs[0]?.land ?? null) : null);
+        const [land = null, other] = new Set(rs.map((x) => x.land));
+        const name = landName(key, other === undefined ? land : null);
         const all = !listed ? "" : ` <a class="stpage-land__all" href="${escQuoted(index)}?land=${escQuoted(key)}">${escQuoted(fill(c.allIn, { land: name }))} (${escQuoted(fill(c.count, { n: rs.length }))})</a>`;
         return `<section class="stpage-land"><h3>${escQuoted(name)}</h3>${largest.length === 0 ? "" : `<ul class="stpage-list">${largest.map(link).join("")}</ul>`}<p>${all}</p></section>`;
       });
