@@ -1938,6 +1938,7 @@
     "since": "sinds {t}",
     "motorways": "Snelwegen met meldingen",
     "method": "Toewijzing: elke melding telt in de deelstaat waar het dichtstbijzijnde gemeentecentrum ligt (hooguit {km} km); bij een deelstaatgrens kan dat de buurdeelstaat zijn. Alleen de meldingen van Autobahn GmbH worden geteld. Een melding waarvan het traject in een andere deelstaat reikt, telt één keer in elke deelstaat die het raakt.",
+    "placesFrom": "Plaatsen met {n} inwoners of meer",
     "cities": "De grootste steden",
     "fuel": "Brandstofprijzen",
     "stand": "Bijgewerkt per {t}",

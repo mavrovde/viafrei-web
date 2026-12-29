@@ -3,12 +3,12 @@ import { esc, PAGE_HEAD_COPY, raw, statusLamp, type StatusLamp } from "@viafrei/
 import { type BlockRead, lampOn } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { pagedRows } from "../../lib/card-rows.js";
-import { t } from "../../i18n/index.js";
 import { TAGS } from "../../lib/dates.js";
 import { numberFormat } from "../../lib/intl-formats.js";
 import type { PlaceIndexEntry } from "../../lib/place-catalogue.js";
 import { nameHtml } from "../../shared/html.js";
 import { anyText, arr, isObj, num, objs, str } from "../../shared/json.js";
+import { PLACE_SITEMAP_MIN_POPULATION } from "../../site/discovery.js";
 import type { Lang } from "../../site/pages.js";
 import { isPlaceSlug, placePath } from "../../site/places.js";
 import { countsOf, countsText, type KindCounts, lampOf } from "./counts.js";
@@ -45,11 +45,11 @@ export function citiesCard(lang: Lang, r: BlockRead | null): string {
   return card("cities", t.cities, rows + (lamped ? methodP(t.citiesNote) : "") + foot(lang, r, new Set(lamped ? [TOWN_REGISTER, SWEEP] : [TOWN_REGISTER])));
 }
 
-/** Every place of the Land with a page of its own, by name, linked: a click from here to each. No card without the list or its register's credit. */
+/** The places of the Land the sitemaps list, by name, linked: a click from here to each. The heading says from which size on. No card without the list or its register's credit. */
 export function placesCard(lang: Lang, code: string, places: readonly PlaceIndexEntry[] | null | undefined, facts: BlockRead | null): string {
   if (places == null || places.length === 0 || facts === null) return "";
   const rows = pagedRows(lang, places.map((p) => `<li>${link(placePath(lang, p.slug), p.name)}</li>`), '<ul class="statepage__cities">');
-  return card("places", `${t(lang, "search.kind.place")}: ${landName(lang, code)}`, rows + foot(lang, facts, new Set([TOWN_REGISTER])));
+  return card("places", `${fill(BLOCKS_COPY[lang].state.placesFrom, { n: numberFormat(TAGS[lang]).format(PLACE_SITEMAP_MIN_POPULATION) })}: ${landName(lang, code)}`, rows + foot(lang, facts, new Set([TOWN_REGISTER])));
 }
 
 /** The two registers of the facts; where the answer credits another in their place, every line of it. */

@@ -1939,6 +1939,7 @@
     "since": "dal {t}",
     "motorways": "Autostrade con segnalazioni",
     "method": "Attribuzione: ogni segnalazione conta nel Land in cui si trova il centro comunale più vicino (al massimo a {km} km); vicino a un confine di Land può essere il Land confinante. Si contano solo le segnalazioni di Autobahn GmbH. Una segnalazione il cui tratto raggiunge un altro Land conta una volta in ogni Land che tocca.",
+    "placesFrom": "Località con almeno {n} abitanti",
     "cities": "Le città più grandi",
     "fuel": "Prezzi dei carburanti",
     "stand": "Aggiornato al {t}",

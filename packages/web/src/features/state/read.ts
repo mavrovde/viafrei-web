@@ -35,7 +35,7 @@ export type StateReads = {
   readonly timeline?: BlockRead | null;
   /** The live map's reads, when they answered within the page's budget for its map (`LIVE_MAP_READ_MS`). */
   readonly live?: LiveMapReads | null;
-  /** The Land's places with a page of their own (`placesOfLand`, the place sitemap's list). */
+  /** The Land's places of the place sitemap's size and more (`placesOfLand`). */
   readonly places?: readonly PlaceIndexEntry[] | null;
 };
 

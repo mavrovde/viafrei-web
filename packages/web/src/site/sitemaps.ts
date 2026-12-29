@@ -2,8 +2,9 @@
  * THE SITEMAP RULE (#715, 2.1.13; #49), in one place:
  *
  *   - The sitemaps are in EVERY live language (viafrei-web#358; de and en alone from #49 until then): `SITEMAP_LANGS`.
- *     A file lists exactly the pages that name themselves as their canonical; a page that is a copy of the German one
- *     (`i18n/original.ts`) is in none.
+ *     A file lists only pages that name themselves as their canonical; a page that is a copy of the German one
+ *     (`i18n/original.ts`) is in none. Each kind lists all of its pages that may be indexed, but for the places: every
+ *     Gemeinde has a page, the file holds those of `PLACE_SITEMAP_MIN_POPULATION` people or more, as the Land pages do.
  *   - An entry is its address and lastmod, nothing more. A page's other languages (hreflang) are named in ONE place, its
  *     own head (`Base.astro`); `test/sitemaps.test.ts` holds each file to it.
  *   - The languages of a list differ in the address's prefix alone, so a list is written once, in German, and kept once;

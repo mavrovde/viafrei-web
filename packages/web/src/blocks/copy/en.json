@@ -1938,6 +1938,7 @@
     "since": "since {t}",
     "motorways": "Motorways with reports",
     "method": "How an item is placed: in the Land of the nearest Gemeinde centre (within {km} km); near a Land border that can be the neighbouring Land. Only the Autobahn GmbH's reports are counted. A jam or roadworks whose stretch reaches into another Land is counted once in each Land it touches.",
+    "placesFrom": "Places with {n} or more inhabitants",
     "cities": "The largest towns",
     "fuel": "Fuel prices",
     "stand": "As of {t}",

@@ -1995,6 +1995,7 @@
     "since": "od {t}",
     "motorways": "Autoceste s prijavama",
     "method": "Dodjela: svaka prijava broji se u saveznoj zemlji u kojoj je najbliže središte općine (najviše {km} km); blizu granice savezne zemlje to može biti susjedna zemlja. Broje se samo prijave Autobahn GmbH. Obavijest čija dionica seže u drugu saveznu zemlju broji se jednom u svakoj zemlji koju dodiruje.",
+    "placesFrom": "Mjesta s {n} ili više stanovnika",
     "cities": "Najveći gradovi",
     "fuel": "Cijene goriva",
     "stand": "Stanje {t}",

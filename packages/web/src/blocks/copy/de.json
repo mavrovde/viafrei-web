@@ -1938,6 +1938,7 @@
     "since": "seit {t}",
     "motorways": "Autobahnen mit Meldungen",
     "method": "Zuordnung: Jede Meldung zählt in dem Land, in dem der nächste Gemeindemittelpunkt liegt (höchstens {km} km); nahe einer Landesgrenze kann das das Nachbarland sein. Gezählt werden nur die Meldungen der Autobahn GmbH. Eine Meldung, deren Abschnitt in ein weiteres Land reicht, zählt in jedem berührten Land einmal.",
+    "placesFrom": "Orte ab {n} Einwohnern",
     "cities": "Die größten Städte",
     "fuel": "Kraftstoffpreise",
     "stand": "Stand {t}",

@@ -1939,6 +1939,7 @@
     "since": "desde {t}",
     "motorways": "Autopistas con avisos",
     "method": "Asignación: cada aviso cuenta en el Land donde está el centro municipal más cercano (como máximo a {km} km); cerca de una frontera de Land puede ser el Land vecino. Solo se cuentan los avisos de Autobahn GmbH. Un aviso cuyo tramo llega a otro estado federado se cuenta una vez en cada estado que toca.",
+    "placesFrom": "Localidades de {n} habitantes o más",
     "cities": "Las ciudades más grandes",
     "fuel": "Precios del combustible",
     "stand": "Situación a {t}",

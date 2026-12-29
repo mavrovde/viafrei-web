@@ -2052,6 +2052,7 @@
     "since": "od {t}",
     "motorways": "Autostrady ze zgłoszeniami",
     "method": "Przypisanie: każde zgłoszenie liczy się w kraju związkowym, w którym leży najbliższy środek gminy (najwyżej {km} km); przy granicy kraju związkowego może to być kraj sąsiedni. Liczone są tylko zgłoszenia Autobahn GmbH. Komunikat, którego odcinek sięga do innego kraju związkowego, liczy się raz w każdym kraju, którego dotyczy.",
+    "placesFrom": "Miejscowości od {n} mieszkańców",
     "cities": "Największe miasta",
     "fuel": "Ceny paliw",
     "stand": "Stan na {t}",

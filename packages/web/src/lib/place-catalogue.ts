@@ -54,7 +54,7 @@ async function readPlaceIndex(cache: ApiCache, timeoutMs: number = SITEMAP_API_T
 }
 
 /**
- * The places of a Land the sitemaps list, by name (viafrei-web#358). The very list the place sitemap reads, held in the same
+ * The places of a Land the sitemaps list, those of `PLACE_SITEMAP_MIN_POPULATION` people or more, by name (viafrei-web#358). The very list the place sitemap reads, held in the same
  * cache: a Land page asks the API for it only where no sitemap has yet. Null when it did not arrive.
  */
 export async function placesOfLand(cache: ApiCache, code: string, timeoutMs?: number): Promise<readonly PlaceIndexEntry[] | null> {

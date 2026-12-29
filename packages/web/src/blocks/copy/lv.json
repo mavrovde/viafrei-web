@@ -1995,6 +1995,7 @@
     "since": "kopš {t}",
     "motorways": "Automaģistrāles ar ziņojumiem",
     "method": "Piešķiršana: katrs ziņojums tiek skaitīts tajā federālajā zemē, kurā atrodas tuvākais pašvaldības centrs (ne tālāk par {km} km); pie zemes robežas tā var būt kaimiņu zeme. Tiek skaitīti tikai Autobahn GmbH ziņojumi. Ziņojums, kura posms sniedzas citā federālajā zemē, tiek skaitīts vienreiz katrā skartajā zemē.",
+    "placesFrom": "Vietas ar {n} un vairāk iedzīvotājiem",
     "cities": "Lielākās pilsētas",
     "fuel": "Degvielas cenas",
     "stand": "Stāvoklis {t}",

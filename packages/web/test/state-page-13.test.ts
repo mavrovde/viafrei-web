@@ -123,11 +123,11 @@ const render = (lang: Lang, o: Partial<StateReads> = {}): string => {
 const first3 = (html: string) => liftPlaceFirst(html).first ?? "";
 
 describe("the Land page from the API", () => {
-  it("lists every place of the Land with a page of its own, linked by name; no card without the list or its credit (viafrei-web#358)", () => {
+  it("lists the places of the Land the sitemaps list, linked by name, and says from which size on; no card without the list or its credit (viafrei-web#358)", () => {
     const places = ["Aachen", "Bad Münstereifel", "Köln", "Zülpich", "Wesel", "Xanten"].map((name, i) => ({ name, slug: `ort-${String(i)}`, ags: `0531${String(i)}000` }));
     const facts = { ...exampleOf<Env>("getStateFacts"), stale: false } as unknown as BlockRead;
     const html = placesCard("de", "05", places, facts);
-    expect(text(first(html, "h2")!)).toBe("Orte: Nordrhein-Westfalen");
+    expect(text(first(html, "h2")!)).toBe("Orte ab 10.000 Einwohnern: Nordrhein-Westfalen");
     expect(all(html, "li a").map((e) => [text(e), e.attrs["href"]])).toEqual(places.map((p) => [p.name, `/de/place/${p.slug}`]));
     expect([placesCard("de", "05", null, facts), placesCard("de", "05", [], facts), placesCard("de", "05", places, null)]).toEqual(["", "", ""]);
   });
