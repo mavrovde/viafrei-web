@@ -46,6 +46,9 @@ export function stationLiveChoice(params: URLSearchParams): string {
 /** The longest search the catalogue takes (the digest's `maxlength`). */
 export const STATION_SEARCH_MAX = 60;
 
+/** A Land's two-digit key, the only one `?land=` takes. */
+export const isLandKey = (key: string): boolean => /^(0[1-9]|1[0-6])$/u.test(key);
+
 /**
  * The catalogue's choice (`q`: a search, `land`: one Land's two-digit key) — only these, each by its own shape. Empty:
  * the bare catalogue, the only one kept.
@@ -60,6 +63,6 @@ export function stationIndexChoice(params: URLSearchParams): string {
     .slice(0, STATION_SEARCH_MAX);
   if (q !== "") out.push(`q=${encodeURIComponent(q)}`);
   const land = params.get("land");
-  if (land !== null && /^(0[1-9]|1[0-6])$/.test(land)) out.push(`land=${land}`);
+  if (land !== null && isLandKey(land)) out.push(`land=${land}`);
   return out.join("&");
 }

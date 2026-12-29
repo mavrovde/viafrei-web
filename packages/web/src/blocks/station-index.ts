@@ -1,7 +1,8 @@
 /**
  * The station catalogue (`/<lang>/station`) from viafrei-api (viafrei-web#13), today's `renderStationIndex` in the
  * site: the lead with the count, the search, then a search's hits, one Land's full list, or the largest stations
- * (DB categories 1 to 3) of each Land with the link to its full list and count; the register's credits; the ODbL
+ * (DB categories 1 to 3) of each Land with the link to its full list and count (a group whose key no address takes, the
+ * stations without one too, stands there whole: every station is reached by plain links); the register's credits; the ODbL
  * notice once when a station it lists exists only because of the OpenStreetMap match.
  *
  * It reads GET /v1/catalogue/stations, every page (`readHeldCatalogue`): each entry's `name`, `town`, `category`,
@@ -13,7 +14,7 @@ import { landNameOf } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 // today's escaping, the apostrophe included, so the catalogue is byte for byte today's
 import { escQuoted } from "../shared/html.js";
-import { STATION_SEARCH_MAX } from "../features/station/choice.js";
+import { isLandKey, STATION_SEARCH_MAX } from "../features/station/choice.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
 import { contextOf, sourcesFoot, type BlockRead } from "./common.js";
@@ -115,9 +116,11 @@ export function renderStationIndex(lang: Lang, r: BlockRead, query: IndexQuery):
     const sections = [...byLand.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([key, rs]) => {
-        const largest = rs.filter((x) => x.category !== null && x.category <= STATION_INDEX_LARGEST_MAX_CATEGORY).sort(bySize);
-        const name = landName(key, rs[0]?.land ?? null);
-        const all = key === "" ? "" : ` <a class="stpage-land__all" href="${escQuoted(index)}?land=${escQuoted(key)}">${escQuoted(fill(c.allIn, { land: name }))} (${escQuoted(fill(c.count, { n: rs.length }))})</a>`;
+        const listed = isLandKey(key);
+        const largest = listed ? rs.filter((x) => x.category !== null && x.category <= STATION_INDEX_LARGEST_MAX_CATEGORY).sort(bySize) : [...rs].sort(byName);
+        // a group without a key may hold stations of several Länder: named only when they agree
+        const name = landName(key, rs.every((x) => x.land === rs[0]?.land) ? (rs[0]?.land ?? null) : null);
+        const all = !listed ? "" : ` <a class="stpage-land__all" href="${escQuoted(index)}?land=${escQuoted(key)}">${escQuoted(fill(c.allIn, { land: name }))} (${escQuoted(fill(c.count, { n: rs.length }))})</a>`;
         return `<section class="stpage-land"><h3>${escQuoted(name)}</h3>${largest.length === 0 ? "" : `<ul class="stpage-list">${largest.map(link).join("")}</ul>`}<p>${all}</p></section>`;
       });
     body = `<h2>${escQuoted(c.largest)}</h2>${sections.join("")}`;

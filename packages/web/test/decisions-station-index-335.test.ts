@@ -53,13 +53,21 @@ describe("the lists", () => {
     expect([each(page([st("X", { municipalityCode: "99", land: "Anderswo" })], { land: "99" }), "h2"), each(page([], { land: "99" }), "h2")]).toEqual([[expect.stringContaining("Anderswo") as string], [expect.stringContaining("–") as string]]);
   });
   it("all: each Land by its key, its large stations by size, and the way to all of them", () => {
-    const html = page([st("Nah", { category: 3 }), st("Klein", { category: 4 }), st("Groß", { category: 1 }), st("Offen", { category: null }), st("Kiel", { municipalityCode: "01002000", category: 5 }), st("Fern", { municipalityCode: null, land: null, category: 2 })]);
+    const html = page([st("Nah", { category: 3 }), st("Klein", { category: 4 }), st("Groß", { category: 1 }), st("Offen", { category: null }), st("Kiel", { municipalityCode: "01002000", category: 5 }), st("Fern", { municipalityCode: null, land: null, category: 2 }), st("Dorf", { municipalityCode: null, land: null, category: 6 })]);
     expect(each(html, "h3")).toEqual(["–", "Schleswig-Holstein", "Nordrhein-Westfalen"]);
-    expect(names(html)).toEqual(["Fern", "Groß", "Nah"]);
+    expect(names(html)).toEqual(["Dorf", "Fern", "Groß", "Nah"]);
     expect(html.split("<ul").length - 1).toBe(2);
-    // stations of no known Land have no list of their own
+    // a group no address takes a key of has no list of its own: it stands here whole
     expect(links(html).filter((x) => x.includes("?land=")).map((x) => x.split("?")[1])).toEqual(["land=01", "land=05"]);
     expect(links(html).filter((x) => x.includes("?land=05"))[0]).toContain("4 ");
+  });
+  it("every station is linked here or in the list of its Land, whatever key it states", () => {
+    const rows = [null, "", "99000000", "00000000", "17", "05315000", "16051000"].map((municipalityCode, i) => st(`Ort ${"abcdefg"[i] ?? ""}`, { municipalityCode, category: 7 }));
+    const html = page(rows);
+    const lists = links(html).flatMap((x) => /land=(\d\d)/u.exec(x)?.[1] ?? []);
+    expect(lists).toEqual(["05", "16"]);
+    const linked = [html, ...lists.map((land) => page(rows, { land }))].flatMap(names);
+    expect([...linked].sort()).toEqual(rows.map((r) => r["name"]).sort());
   });
   it("credits the sources by name, none without one", () => {
     expect([...page([st("A")], {}, ["beta", "alpha"]).matchAll(/Amt (\w+),/gu)].map((m) => m[1])).toEqual(["alpha", "beta"]);
