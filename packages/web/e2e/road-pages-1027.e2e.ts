@@ -63,7 +63,7 @@ describe("a road page (#1027)", () => {
 });
 
 describe("what a road page shows whatever is reported (viafrei-web#358)", () => {
-  it("the B 51: its towns, course, motorway junctions, charging, parking and stored messages, no filling station; the L 249 its messages alone", async () => {
+  it("the B 51: its towns, course, motorway junctions, charging, parking and stored messages, no filling station in the page; the L 249: its map, its towns and its messages", async () => {
     const ids = (body: string): string[] => all(body, "section.roadpage h2").flatMap((h) => h.attrs["id"] ?? []).filter((id) => !/^road-(?:now|soon|ended)$/u.test(id));
     const rich = (await get(BASE, roadPath("de", "b51"))).body;
     expect(ids(rich)).toEqual(["road-map", "road-places", "road-course", "road-motorways", "road-charging", "road-parking", "road-messages"]);
