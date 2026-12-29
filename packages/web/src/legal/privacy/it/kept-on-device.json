@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Occupazione dei parcheggi per camion: la Sua accettazione ricordata"
+  },
+  {
+    "p": "La pagina mostra l’occupazione dei parcheggi per camion (Toll Collect, SID) solo quando accetta con «Mostra occupazione» la sezione 2 delle condizioni d’uso. Solo con questo clic il Suo browser salva l’accettazione nel <code>localStorage</code> (chiave <code>viafrei.sid.terms</code>): l’identificativo della versione che ha accettato e il momento. Così la pagina non Glielo chiede di nuovo alla visita successiva e carica l’occupazione da sé. La voce non è un cookie e non viene trasmessa da sé; al caricamento dell’occupazione la pagina invia al nostro server solo l’identificativo della versione, come al clic stesso; il momento non lascia il Suo dispositivo. La voce rimane finché non sceglie «Dimentica la mia accettazione» accanto ai numeri o non cancella i dati di questo sito nel Suo browser; se vale una nuova versione della sezione 2, non conta più e la pagina chiede di nuovo. Senza questo clic non viene salvato nulla, e senza un’accettazione salvata la pagina non carica alcuna occupazione da sé. <strong>Base giuridica:</strong> § 25, comma 2, n. 2 TDDDG (da Lei espressamente richiesto) e art. 6, paragrafo 1, lettera b), del GDPR."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Pagine ricordate, il Suo tragitto e la visualizzazione offline"
+  },
+  {
+    "p": "Solo quando preme il pulsante «Salva questa pagina» su una pagina di autostrada, di luogo, di stazione o di Land, il Suo browser salva, sotto la chiave <code>viafrei.star</code> nella sua memoria locale (localStorage): il percorso e il nome della pagina, per un’autostrada il suo numero, quando ha visto la pagina l’ultima volta, quante volte, e gli identificativi e le lunghezze delle prime segnalazioni di quella visita — solo ciò che la pagina stessa mostra, al massimo dodici pagine. Da ciò la pagina mostra alla visita successiva che cosa è nuovo, revocato o diventato più lungo. Se rimuove l’ultima pagina ricordata, la chiave viene cancellata. Se ha ricordato un’autostrada, la pagina iniziale ne chiede la situazione al nostro server; a tal fine vanno al nostro server, nel contenuto della richiesta, solo il numero dell’autostrada e la lingua, a nessun altro, e nulla di ciò viene salvato. Sempre solo dopo aver ricordato una pagina, il Suo browser installa un service worker che deposita al massimo 20 pagine pubbliche aperte di recente nella cache <code>vf-pages-1</code> del Suo dispositivo, affinché restino leggibili senza connessione con l’orario dei loro dati — mai una pagina con prezzi dei carburanti, mai una pagina personale o privata e mai una parte di pagina caricata in seguito. Nulla di tutto ciò lascia il Suo dispositivo; lo cancella con i dati dei siti del Suo browser. <strong>Base giuridica:</strong> § 25, comma 2, n. 2 TDDDG (da Lei espressamente richiesto) e art. 6, paragrafo 1, lettera b), del GDPR."
+  }
+]

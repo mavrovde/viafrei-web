@@ -1,7 +1,7 @@
 /**
  * The translated legal texts against the binding German ones (viafrei-web#358). A translation says what the German text
- * says: the privacy notice in English has the same blocks under the same conditions, the same slots, links, names of what
- * is stored and figures, text by text; the imprint has every line in every language and prints the same facts.
+ * says: the privacy notice has in every language the same blocks under the same conditions, the same slots, links, names
+ * of what is stored and figures, text by text; the imprint has every line in every language and prints the same facts.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -29,7 +29,9 @@ function textsOf(x: Json, way = ""): readonly (readonly [string, string])[] {
 const read = (f: string): readonly (readonly [string, string])[] => textsOf(JSON.parse(readFileSync(`${DIR}${f}`, "utf8")) as Json);
 
 /** The translation's own words for what is the same thing: a page of ours or a source's in the language, a cookie's placeholder. */
-const SAME = (s: string): string => s.replace(/\/en\/(?=autobahn|place|station)/gu, "/de/").replace("en-us/privacystatement", "de-de/privacystatement").replace(/&lt;container ID&gt;/gu, "&lt;Container-ID&gt;");
+const SAME = (s: string): string => s.replace(/\/[a-z]{2}\/(?=autobahn|place|station)/gu, "/de/").replace(/com\/[a-z-]+\/privacystatement/gu, "com/de-de/privacystatement").replace(/&lt;container ID&gt;/gu, "&lt;Container-ID&gt;");
+/** German writes one day with a figure for the month; a translation names the month. */
+const DAY = (s: string): string => s.replace(/18\.11\./gu, "18 ");
 const found = (s: string, re: RegExp): readonly string[] => [...s.matchAll(re)].map((m) => m[1] ?? m[0]).sort();
 /** What a translation may not change: the slots, the links and ids, the names of what is stored, and the figures. */
 const kept = (s: string) => ({
@@ -39,47 +41,61 @@ const kept = (s: string) => ({
   figures: found(s.replace(/<[^>]*>/gu, " "), /\d+/gu),
 });
 
-describe("the privacy notice in English", () => {
+const TRANSLATED: readonly Lang[] = LIVE_LANGS.filter((l) => l !== "de");
+/** German words that no other language of the site has. */
+const GERMAN = /DSGVO|(?<!\p{L})(?:und|nicht|oder|wird|eine)(?!\p{L})/u;
+
+/** The body whose price data the notice names, by its German name beside the translation: in the section on a place and in the one on reads at a request. */
+const FUEL_BODY = Array.from({ length: 2 }, () => "Markttransparenzstelle für Kraftstoffe");
+
+describe.each(TRANSLATED)("the privacy notice in %s", (lang) => {
   it("has the German files, each with the same texts under the same ids and conditions", () => {
-    expect(files(`${DIR}en`)).toEqual(files(DIR));
+    expect(files(`${DIR}${lang}`)).toEqual(files(DIR));
     // the page's own file alone says more: that it is a translation
-    for (const f of files(DIR)) expect(read(`en/${f}`).map(([way]) => way).filter((w) => !w.includes("/binding")), f).toEqual(read(f).map(([way]) => way));
+    for (const f of files(DIR)) expect(read(`${lang}/${f}`).map(([way]) => way).filter((w) => !w.includes("/binding")), f).toEqual(read(f).map(([way]) => way));
   });
 
-  it.each(files(DIR))("%s: every text keeps the slots, links, stored names and figures of the German one, and is translated", (f) => {
-    const english = new Map(read(`en/${f}`));
-    for (const [way, german] of read(f)) {
-      const en = english.get(way) ?? "";
-      // the one day written with a month's name in English and a figure in German
-      expect(kept(SAME(en).replace(/18 November/gu, "18.11.")), `${f} ${way}`).toEqual(kept(german.replace(/18\. November/gu, "18.11.")));
-      // a heading may be the same words in both
-      if (/^\S+(?: \S+){3}/u.test(german)) expect(en, `${f} ${way}`).not.toBe(german);
-      expect(en, `${f} ${way}`).not.toMatch(/\b(?:DSGVO|und|der|die|nicht|werden)\b/u);
+  it("every text keeps the slots, links, stored names and figures of the German one, and is translated", () => {
+    for (const f of files(DIR)) {
+      const translated = new Map(read(`${lang}/${f}`));
+      for (const [way, german] of read(f)) {
+        const said = translated.get(way) ?? "";
+        expect(kept(SAME(said)), `${f} ${way}`).toEqual(kept(DAY(german)));
+        // a heading may be the same words in both
+        if (/^\S+(?: \S+){3}/u.test(german)) expect(said, `${f} ${way}`).not.toBe(german);
+        expect(said, `${f} ${way}`).not.toMatch(GERMAN);
+      }
     }
   });
 
-  it("prints its own words, links the English imprint, and says German only of an authority that has a name", () => {
-    const html = noticeOf({ lang: "en", imprintHref: "/en/impressum" });
-    expect(all(html, "h2").map(text)[0]).toBe("1. Controller");
-    expect(all(html, 'a[href="/en/impressum"]').map(text)).toEqual(["imprint"]);
-    expect(all(html, '[lang="de"]').map(text)).toEqual(["die Behörde"]);
+  it("names the German text as binding in the words of the imprint and the terms, and prints it at its top", () => {
+    const { page } = privacyWords(lang);
+    expect([page.binding, page.bindingLink, page.addressPending]).toEqual([TERMS[lang].binding, TERMS[lang].bindingLink, IMPRINT[lang].addressPending]);
   });
 
-  it("says in English, and marks nothing German, while no authority is named and the address follows", () => {
-    const unnamed = { authority: AUTHORITY_FALLBACK, addressPending: true, street: "", city: "" };
-    const html = noticeOf({ lang: "en", id: unnamed });
-    expect(all(html, "p").map(text).join(" ")).toContain("The competent authority is the data protection authority of the German federal state in which the controller is established; you can also");
-    expect(all(html, "em").map(text)[0]).toBe(`${IMPRINT.en.addressPending}.`);
-    expect([html.includes(AUTHORITY_FALLBACK), all(html, '[lang="de"]')]).toEqual([false, []]);
-    // the German notice says the fallback's own words
-    const german = noticeOf({ id: unnamed });
+  it("links the imprint in its language, and marks as German the names of German bodies alone: the source of the fuel prices, once in each section that names it, and an authority that has a name", () => {
+    const html = noticeOf({ lang, imprintHref: pathFor("impressum", lang) });
+    expect(all(html, `a[href="${pathFor("impressum", lang)}"]`)).toHaveLength(1);
+    expect(all(html, '[lang="de"]').map(text)).toEqual([...FUEL_BODY, "die Behörde"]);
+  });
+
+  it("marks no authority as German while none is named and the address follows", () => {
+    const html = noticeOf({ lang, id: { authority: AUTHORITY_FALLBACK, addressPending: true, street: "", city: "" } });
+    expect(all(html, "em").map(text)[0]).toBe(`${IMPRINT[lang].addressPending}.`);
+    expect([html.includes(AUTHORITY_FALLBACK), all(html, '[lang="de"]').map(text)]).toEqual([false, FUEL_BODY]);
+  });
+});
+
+describe("the binding German notice", () => {
+  it("says the fallback's own words while no authority is named", () => {
+    const german = noticeOf({ id: { authority: AUTHORITY_FALLBACK, addressPending: true, street: "", city: "" } });
     expect(german).toContain(`Zuständig ist ${AUTHORITY_FALLBACK}; Sie können`);
     expect(all(german, "em").map(text)[0]).toBe(`${IMPRINT.de.addressPending}.`);
+    expect(privacyWords("de").page.binding).toBeUndefined();
   });
-
-  it("is refused in a language it is not written in, never served with a gap", () => {
-    expect(() => privacyWords("uk")).toThrow(/no privacy notice in uk/u);
-    expect(() => noticeOf({ lang: "el" })).toThrow(/no privacy notice in el/u);
+  it("is one file for each section, and there is no notice in a language the site does not have", () => {
+    const dirs = readdirSync(DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+    expect(dirs).toEqual([...TRANSLATED].sort());
   });
 });
 

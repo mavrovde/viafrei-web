@@ -1,0 +1,43 @@
+[
+  {
+    "id": "clarity",
+    "section": [
+      {
+        "h3": "Microsoft Clarity — ar to pašu piekrišanu"
+      },
+      {
+        "p": "Sākumlapā, lapās “Pieslēgt”, “Izstrādātājiem” un “Uzņēmumiem” un automaģistrāļu pārskatā ar to pašu piekrišanu izmantojam Microsoft Clarity; atsevišķu automaģistrāļu lapās Clarity nedarbojas, lai gan tur izmantojam Google Analytics. Clarity tiek ielādēts tikai pēc tam, kad paziņojuma logā noklikšķināt uz “Piekrītu”; līdz tam savienojums ar Microsoft nerodas un Microsoft sīkdatne netiek iestatīta. Ja atsakāties, tā arī paliek."
+      },
+      {
+        "p": "<strong>Nodrošinātājs un atbildība:</strong> Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Īrija, un Microsoft Corporation, One Microsoft Way, Redmond, WA 98052, ASV (“Microsoft”). Atšķirībā no Google saistībā ar Google Analytics Microsoft saistībā ar Clarity <em>nav</em> mūsu apstrādātājs: saskaņā ar Microsoft Clarity lietošanas noteikumiem mēs un Microsoft par datiem atbildam katrs patstāvīgi. Par Clarity iekļaušanu mūsu lapās un par datu vākšanu un nosūtīšanu Microsoft atbildam mēs; par visu, ko Microsoft pēc tam dara ar datiem, atbild Microsoft. Savas tiesības (7. punkts) varat īstenot pie mums un pie Microsoft."
+      },
+      {
+        "p": "<strong>Kas tiek vākts:</strong> kā jūs izmantojat lapu — peles kustības, klikšķi, pieskārieni un ritināšana un redzamās lapas uzbūve —, no kā Clarity veido sesiju ierakstus un siltumkartes; turklāt lapas adrese ar tās parametriem (piemēram, izvēlētās sākumlapas tēmas — nekad jūsu vieta un nekad jūsu ierakstītais meklēšanas vārds), noklikšķinot uz saites, tās mērķis (izņēmumi nākamajā rindkopā), lapas nosaukums, lapa, no kuras atnācāt, ja jūsu pārlūks to nodod (no mūsu pašu lapām tas to nenodod), ierīce, operētājsistēma, pārlūks, ekrāna izmērs un jūsu IP adrese, no kuras Microsoft nosaka valsti, kā arī pseidonimizēts identifikators sīkdatnēs <code>_clck</code> (viens gads) un <code>_clsk</code> (viena diena). Turklāt Microsoft var iestatīt un nolasīt savas sīkdatnes domēnos <code>clarity.ms</code> un <code>bing.com</code> (piemēram, <code>MUID</code> un <code>CLID</code>)."
+      },
+      {
+        "p": "<strong>Kas paliek apslēpts:</strong> visi lapas teksti un viss, ko ierakstāt, ir maskēts un netiek nosūtīts Microsoft — arī parādītās vietas, cenas un tiešraides vērtības; attēli un saišu mērķi ierakstā neparādās. Pati lapa visu savu saturu atzīmē maskēšanai, un projekts pie Microsoft ir iestatīts uz stingru maskēšanu. Ja noklikšķināt apgabalā, kura saturs ir atkarīgs no jūsu vietas (sākumlapā parādītā vieta un tās kartītes), vai uz degvielas datiem, lapa pirms klikšķa aptur Clarity uz atlikušo šī skatījuma daļu; tā Microsoft nesasniedz neviena saite, kas nosauc jūsu vietu vai degvielas uzpildes staciju."
+      },
+      {
+        "p": "<strong>Mūsu nolūks:</strong> saprast, kā lapas tiek izmantotas un kur tās iestrēgst (piemēram, atkārtoti vai nesekmīgi klikšķi), lai tās uzlabotu. Šos datus neapvienojam ne ar vienu citu datu avotu, neizmantojam reklāmai, neveidojam profilus un neizdarām secinājumus par atsevišķām personām."
+      },
+      {
+        "p": "<strong>Microsoft nolūki:</strong> Microsoft šos datus vāc un saņem arī, lai sniegtu Microsoft Advertising. Saskaņā ar Clarity lietošanas noteikumiem Microsoft drīkst personas datus atbilstoši savam paziņojumam par konfidencialitāti izmantot saviem nolūkiem, tostarp savu produktu un pakalpojumu uzlabošanai un lietotāju profilu veidošanai, kā arī reklāmai, bet datus, kas nav personas dati, — arī pētniecībai un mākslīgā intelekta modeļu apmācībai. Ar jūsu piekrišanu paziņojam Clarity, ka piekrītat glabāšanai analīzei un nepiekrītat glabāšanai reklāmai (piekrišanas signāls ar <code>ad_Storage</code> “denied”); kā Microsoft šo signālu ņem vērā saviem nolūkiem, nosaka Microsoft. Jūsu piekrišana aptver šo nosūtīšanu Microsoft; bez tās Clarity netiek ielādēts."
+      },
+      {
+        "p": "<strong>Juridiskais pamats:</strong> jūsu piekrišana saskaņā ar VDAR 6. panta 1. punkta a) apakšpunktu; informācijas glabāšanai un nolasīšanai jūsu ierīcē — TDDDG 25. panta 1. punkts."
+      },
+      {
+        "p": "<strong>Nosūtīšana uz ASV:</strong> Microsoft apstrādā datus arī ASV. Pēc paša Microsoft norādēm tas piedalās EU-U.S. Data Privacy Framework, uz kuru attiecas Eiropas Komisijas 2023. gada 10. jūlija lēmums par aizsardzības līmeņa pietiekamību (VDAR 45. pants)."
+      },
+      {
+        "p": "<strong>Glabāšanas ilgums:</strong> Clarity sesiju ieraksti mums ir pieejami 30 dienas pēc ierakstīšanas; kā iecienītie atzīmētie ieraksti, Microsoft nejauši atlasīta ierakstu izlase un siltumkartes — līdz deviņiem mēnešiem. Cik ilgi Microsoft glabā datus saviem nolūkiem, nosaka Microsoft paziņojums par konfidencialitāti. Sīkdatnes beidzas pēc iepriekš norādītajiem termiņiem."
+      },
+      {
+        "p": "<strong>Atsaukšana:</strong> iepriekš minētā atsaukšana attiecas arī uz Clarity: tā izdzēš jūsu saglabāto lēmumu un šīs vietnes sīkdatnes <code>_clck</code> un <code>_clsk</code>; pēc tam Clarity vairs netiek ielādēts, līdz atkal piekrītat. Pašā šajā lapā Clarity nekad nedarbojas. Microsoft sīkdatnes domēnos <code>clarity.ms</code> un <code>bing.com</code> mēs izdzēst nevaram; to varat izdarīt sava pārlūka iestatījumos. Apstrādes likumību līdz atsaukšanai tas neietekmē."
+      },
+      {
+        "p": "Papildu informācija no Microsoft: <a href=\"https://privacy.microsoft.com/lv-lv/privacystatement\" rel=\"noopener noreferrer\">privacy.microsoft.com/lv-lv/privacystatement</a> un Clarity lietošanas noteikumi: <a href=\"https://clarity.microsoft.com/terms\" rel=\"noopener noreferrer\">clarity.microsoft.com/terms</a>."
+      }
+    ]
+  }
+]

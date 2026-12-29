@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Contacto por e-mail"
+  },
+  {
+    "p": "Se nos escrever para o endereço acima indicado, tratamos os seus dados exclusivamente para dar seguimento ao seu pedido (art. 6.º, n.º 1, alínea f), do RGPD; em assuntos contratuais, art. 6.º, n.º 1, alínea b), do RGPD). As mensagens são apagadas logo que o pedido esteja resolvido e não se oponham prazos legais de conservação."
+  },
+  {
+    "h2": "7. Os seus direitos"
+  },
+  {
+    "p": "Perante nós tem direito a:"
+  },
+  {
+    "ul": [
+      "acesso aos dados guardados sobre a sua pessoa (art. 15.º do RGPD),",
+      "retificação de dados inexatos (art. 16.º do RGPD),",
+      "apagamento (art. 17.º do RGPD),",
+      "limitação do tratamento (art. 18.º do RGPD),",
+      "portabilidade dos dados (art. 20.º do RGPD),",
+      "oposição a um tratamento baseado no art. 6.º, n.º 1, alínea f), do RGPD (art. 21.º do RGPD) — quanto à contagem de visitantes, ver a <a href=\"#widerspruch-besucherzaehlung\">nota sobre a oposição no ponto 4</a>."
+    ]
+  },
+  {
+    "p": "Para os exercer basta uma mensagem sem formalidades para o endereço de e-mail acima indicado."
+  },
+  {
+    "h2": "8. Direito de apresentar reclamação a uma autoridade de controlo"
+  },
+  {
+    "p": [
+      "Independentemente disso, pode apresentar reclamação a uma autoridade de controlo da proteção de dados nos termos do art. 77.º do RGPD. A autoridade competente é ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "a autoridade de proteção de dados do estado federado alemão em que está estabelecido o responsável pelo tratamento"
+      },
+      "; pode também dirigir-se à autoridade de controlo da sua residência habitual."
+    ]
+  },
+  {
+    "h2": "9. Dados do fornecedor"
+  },
+  {
+    "p": "O nome e o endereço do responsável pelo tratamento constam também da <a href=\"{imprint}\">informação legal</a>."
+  }
+]

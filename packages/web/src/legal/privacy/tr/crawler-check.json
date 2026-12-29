@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Arama motoru tarayıcılarının denetlenmesi"
+  },
+  {
+    "p": "Bir istek kendini Google veya Microsoft Bing tarayıcısı olarak tanıtır ve onların yayımladığı bir adres aralığından gelirse, IP adresinin gerçekten işletmeciye ait olup olmadığını DNS üzerinden denetleriz (ters ve ileri ad çözümleme). Bunun için IP adresi, barındırma sağlayıcımız Hetzner Online GmbH’nin (veri işleyen, bkz. madde 2) çözümleyicileri üzerinden DNS sorgusu olarak adres sahibinin ad sunucularına (Google LLC veya Microsoft Corporation, duruma göre ABD’de) gönderilir. IP adresini ve sonucu (doğrulandı/doğrulanmadı) yalnızca çalışma belleğinde, en fazla 24 saat (teknik üst sınır 7 gün) saklarız, günlük dosyalarında değil."
+  },
+  {
+    "p": "<strong>Amaç:</strong> kendini haksız yere arama motoru olarak tanıtan isteklere karşı koruma ve kapasitenin adil dağıtımı. <strong>Hukuki dayanak:</strong> GDPR m. 6(1)(f)."
+  }
+]

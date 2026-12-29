@@ -9,6 +9,7 @@ import { createServer } from "vite";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { listMotorways } from "../e2e/api-world-motorway.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
+import type { Lang, PageId } from "../src/site/pages.js";
 import { exitSlug } from "../src/site/slug.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -65,6 +66,8 @@ type Component = Parameters<AstroContainer["renderToResponse"]>[0];
 export type SitePages = {
   /** The answer of the page file `file` at `address` (a path, with its query). */
   readonly answer: (file: string, address: string, params: Readonly<Record<string, string>>, lang: string) => Promise<Response>;
+  /** The list of `i18n/original.ts` as these pages read it: a test may plant a page without a translation. */
+  readonly textIn: () => Promise<Partial<Record<PageId, readonly Lang[]>>>;
   readonly close: () => Promise<void>;
 };
 
@@ -90,6 +93,7 @@ export async function startSitePages(): Promise<SitePages> {
         locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" } as unknown as App.Locals,
       });
     },
+    textIn: async () => ((await vite.ssrLoadModule("/src/i18n/original.ts")) as { TEXT_IN: Partial<Record<PageId, readonly Lang[]>> }).TEXT_IN,
     close: async () => {
       await vite.close();
       await api.close();

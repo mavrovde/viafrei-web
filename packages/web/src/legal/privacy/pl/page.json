@@ -1,0 +1,11 @@
+{
+  "title": "Polityka prywatności",
+  "binding": "To jest tłumaczenie; wiążący jest {link}.",
+  "bindingLink": "tekst niemiecki",
+  "addressPending": "Adres zostanie uzupełniony",
+  "withdraw": {
+    "label": "Wycofaj zgodę",
+    "done": "Państwa zapisana decyzja została usunięta.",
+    "none": "Na tym urządzeniu nie zapisano żadnej decyzji."
+  }
+}

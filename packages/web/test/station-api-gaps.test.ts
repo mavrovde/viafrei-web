@@ -219,7 +219,10 @@ describe("the catalogue at /<lang>/station is today's", () => {
     setStationSlugs(todaysRows(ROWS));
     const mine = renderStationIndex(lang, read(catalogue(ROWS)), q) ?? "";
     const today = todaysIndex(lang, todaysRows(ROWS), q) as string;
-    expect(body(mine)).toBe(body(today));
+    // today's page counts the stations without a municipality key and links none of them: here they stand in their group
+    const whole = `<section class="stpage-land"><h3>–</h3><ul class="stpage-list"><li><a href="/${lang}/station/irgendwo" translate="no">Irgendwo</a></li></ul>`;
+    if (q.q === "" && q.land === null) expect(body(mine)).toContain(whole);
+    expect(body(mine).replace(whole, whole.replace(/<ul.*<\/ul>/u, ""))).toBe(body(today));
     expect(mine).not.toContain("data-osm-stations");
   });
 

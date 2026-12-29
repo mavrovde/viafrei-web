@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Szervernaplófájlok"
+  },
+  {
+    "p": "Ez a szolgáltatás két címből áll: a viafrei.de (és www.viafrei.de) webhelyből és az mcp.viafrei.de MCP-hozzáférési pontból, amelyen keresztül az MI-asszisztensek az eszközeinkhez fordulnak. Ezekhez különböző naplók keletkeznek. A korábbi állapotoldalt és kezelőkonzolt megszüntettük (lásd <a href=\"#statusseite\">lent</a>)."
+  },
+  {
+    "h3": "viafrei.de webhely"
+  },
+  {
+    "p": "A viafrei.de megnyitásakor a kiszolgáló webszerver (nginx) bejegyzést ír egy hozzáférési naplóba. A következőket rögzíti:"
+  },
+  {
+    "ul": [
+      "a kérő eszköz IP-címe,",
+      "a kérés dátuma és időpontja,",
+      "a kérés sora (metódus, kért cím, protokollverzió),",
+      "a HTTP-állapotkód és az átvitt adatmennyiség bájtban,",
+      "a korábban meglátogatott oldal (referrer), ha a böngésző elküldi,",
+      "a böngészőazonosító (User-Agent),",
+      "a kérés szerver által levezetett besorolásai: megjelölte-e a Cloudflare egy kereső vagy a mesterséges intelligencia ellenőrzött robotjaként, benne van-e az IP-cím annak az üzemeltetőnek a közzétett címtartományaiban, amelynek robotját a böngészőazonosító megnevezi, milyen fajta a böngészőazonosító (kereső, robot, SEO-eszköz vagy egyik sem), és legfeljebb 14 naposak-e ezek a címlisták,",
+      "a „Global Privacy Control” (Sec-GPC) és a „Do Not Track” (DNT) jel, ha a böngészője elküldi őket."
+    ]
+  },
+  {
+    "p": "<strong>Cél:</strong> a szolgáltatás műszaki üzemeltetése, stabilitása és biztonsága — különösen a zavarok és visszaélések felismerése és tisztázása —, valamint a 4. pontban leírt látogatószámlálás."
+  },
+  {
+    "p": "<strong>Jogalap:</strong> a GDPR 6. cikk (1) bekezdés f) pontja. Jogos érdekünk e webhely biztonságos és zavartalan üzemeltetése. Ezeket az adatokat nem kapcsoljuk össze más adatforrásokkal, és nem értékeljük ki reklámcélokra."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Tárolási idő:</strong> a hozzáférési és hibanaplókat minden éjjel éjfélkor (német idő szerint) új fájlba írjuk, és minden fájl az azt követő hetedik napon automatikusan törlődik. Ha a webszerver ebben az időpontban nem futott, a törlést a következő indításkor pótoljuk; minden üzembe helyezéskor azt is ellenőrizzük, hogy egyetlen bejegyzés sem régebbi hét napnál és egy óránál. E naplókról nem készül biztonsági mentés és archiválás; régebbi bejegyzések már sehol sincsenek."
+  }
+]

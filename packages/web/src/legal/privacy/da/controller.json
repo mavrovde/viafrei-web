@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Dataansvarlig"
+  },
+  {
+    "p": "Dataansvarlig i henhold til databeskyttelsesforordningen (GDPR) er:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Tyskland<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Tyskland<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefon: {phone}"
+  },
+  {
+    "p": "Der er ikke udpeget en databeskyttelsesrådgiver; betingelserne i artikel 37 i GDPR og § 38 i den tyske forbundslov om databeskyttelse (BDSG) er ikke opfyldt."
+  }
+]

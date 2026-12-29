@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Serverens logfiler"
+  },
+  {
+    "p": "Denne tjeneste består af to adresser: webstedet viafrei.de (også www.viafrei.de) og MCP-adgangspunktet mcp.viafrei.de, som AI-assistenter bruger til at forespørge vores værktøjer. Til dem opstår der forskellige logs. Den tidligere statusside og driftskonsol er nedlagt (se <a href=\"#statusseite\">nedenfor</a>)."
+  },
+  {
+    "h3": "Webstedet viafrei.de"
+  },
+  {
+    "p": "Når viafrei.de åbnes, skriver den webserver, der leverer webstedet (nginx), en post i en adgangslog. Der registreres:"
+  },
+  {
+    "ul": [
+      "den forespørgende enheds IP-adresse,",
+      "dato og klokkeslæt for forespørgslen,",
+      "forespørgselslinjen (metode, efterspurgt adresse, protokolversion),",
+      "HTTP-statuskoden og den overførte datamængde i byte,",
+      "den tidligere besøgte side (referrer), hvis browseren sender den,",
+      "browseridentifikationen (User-Agent),",
+      "indplaceringer af forespørgslen, som serveren har udledt: om Cloudflare har markeret den som verificeret søgemaskine- eller AI-crawler, om IP-adressen ligger i de offentliggjorte adresseområder for den operatør, hvis crawler browseridentifikationen nævner, hvilken slags browseridentifikationen er (søgemaskine, crawler, SEO-værktøj eller ingen), og om disse adresselister er højst 14 dage gamle,",
+      "signalerne “Global Privacy Control” (Sec-GPC) og “Do Not Track” (DNT), hvis din browser sender dem."
+    ]
+  },
+  {
+    "p": "<strong>Formål:</strong> tjenestens tekniske drift, stabilitet og sikkerhed — især at opdage og opklare fejl og misbrug — samt den besøgstælling, der er beskrevet under punkt 4."
+  },
+  {
+    "p": "<strong>Retsgrundlag:</strong> artikel 6, stk. 1, litra f), i GDPR. Vores legitime interesse er en sikker og fejlfri drift af dette websted. Disse data sammenføres ikke med andre datakilder og analyseres ikke til reklameformål."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Opbevaringsperiode:</strong> Adgangs- og fejlloggene skrives hver nat ved midnat (tysk tid) i en ny fil, og hver fil slettes automatisk på den syvende dag derefter. Var webserveren ikke i drift på det tidspunkt, indhentes sletningen ved næste start; ved hver udrulning kontrollerer vi desuden, at ingen post er ældre end syv dage og en time. Der er ingen sikkerhedskopiering og ingen arkivering af disse logs; ældre poster findes ingen steder længere."
+  }
+]

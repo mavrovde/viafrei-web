@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Seleção de temas"
+  },
+  {
+    "p": "Acima dos cartões da página inicial e de cada página de local pode escolher que temas são apresentados, por exemplo «Estradas» ou «Combustível». A sua seleção consta do endereço da página (<code>?topics=roads,fuel</code>), para que a possa partilhar ou guardar como marcador. Com o JavaScript ativado, a seleção altera apenas o endereço no seu navegador, sem recarregar a página. Chega ao nosso servidor quando é carregada uma página com esse endereço — como qualquer outro endereço que abra (ver «3. Ficheiros de registo do servidor»). Não chega à Google, mesmo que tenha consentido no Google Analytics: só é medida a página inicial, nunca uma página de local; a própria página comunica a sua visualização sem a parte do endereço a seguir ao ponto de interrogação, a «medição otimizada» não regista para a nossa propriedade uma alteração do endereço sem recarregamento (ver ponto 5) e, no caso do formulário, a Google fica a conhecer apenas o endereço da página, não os temas escolhidos. A seleção contém apenas os nomes dos temas escolhidos — nenhum identificador, nenhum local e nenhuma localização. Só se clicar em «Memorizar esta escolha» é que o seu navegador guarda também a seleção no <code>localStorage</code> (chave <code>viafrei.topics</code>), para que se aplique na próxima visita; esta entrada não sai do seu dispositivo, não é um cookie e é estritamente necessária para esse efeito (§ 25, n.º 2, ponto 2 TDDDG). Mantém-se até clicar em «Esquecer» ou apagar os dados deste sítio no seu navegador. Uma entrada mais antiga da anterior seleção «O meu dia» (chave <code>viafrei.board</code>) é apagada na próxima abertura da página inicial ou de uma página de local."
+  },
+  {
+    "id": "sprache",
+    "h3": "Seleção do idioma"
+  },
+  {
+    "p": "Se abrir uma página alemã deste serviço a partir do exterior — por exemplo, através de um motor de busca, de uma ligação ou de um marcador —, reencaminhamo-lo uma vez para a mesma página no idioma que o seu navegador indica como preferido no cabeçalho «Accept-Language», desde que a página exista nesse idioma; caso contrário, permanece em alemão. Para isso é avaliado apenas este cabeçalho, e só no momento do pedido; nada é guardado. Se escolher o próprio um idioma no menu de idiomas, o seu navegador comunica essa escolha ao nosso servidor, que coloca um cookie (<code>vf_lang</code>) que contém apenas o código do idioma escolhido (por exemplo, <code>de</code>) — nenhum identificador, nenhuma hora, nenhum local. Sem JavaScript não é colocado nenhum cookie e a escolha não é memorizada. Enquanto o cookie existir, não voltamos a reencaminhá-lo automaticamente: a sua própria escolha prevalece sobre a definição de idioma do seu navegador. Só é colocado por este clique, é um cookie deste sítio (não de terceiros), não pode ser lido por scripts, só é transmitido por HTTPS e expira ao fim de um ano; pode apagá-lo em qualquer altura apagando os dados deste sítio no seu navegador, ou substituí-lo escolhendo outro idioma. É estritamente necessário para a definição que pediu expressamente (§ 25, n.º 2, ponto 2 TDDDG) e, por isso, não exige consentimento; não é registado nem comunicado a ninguém. <strong>Fundamento jurídico:</strong> art. 6.º, n.º 1, alínea f), do RGPD; o nosso interesse legítimo é mostrar-lhe as páginas no idioma que escolheu."
+  },
+  {
+    "id": "suche",
+    "h3": "Pesquisa"
+  },
+  {
+    "p": "O que escreve no campo de pesquisa no topo de cada página é transmitido ao nosso servidor apenas para responder a essa pesquisa e não é registado nem guardado pela nossa aplicação, nem comunicado ao Google Analytics, ao Microsoft Clarity ou a outros terceiros; as sugestões durante a escrita são enviadas no conteúdo do pedido, não no endereço. Só quando envia a pesquisa se abre a página de resultados, cujo endereço contém o termo pesquisado — consta então, como qualquer endereço aberto, do registo de acessos do servidor web (ponto 3) e é apagado com ele. <strong>Fundamento jurídico:</strong> art. 6.º, n.º 1, alínea f), do RGPD; o nosso interesse legítimo é mostrar-lhe a página procurada."
+  }
+]

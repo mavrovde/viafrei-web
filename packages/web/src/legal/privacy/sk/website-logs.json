@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Súbory protokolov servera"
+  },
+  {
+    "p": "Táto služba sa skladá z dvoch adries: webu viafrei.de (aj www.viafrei.de) a prístupového bodu MCP mcp.viafrei.de, cez ktorý sa asistenti AI dopytujú našich nástrojov. Vznikajú k nim rôzne protokoly. Bývalá stavová stránka a prevádzková konzola sú zrušené (pozri <a href=\"#statusseite\">nižšie</a>)."
+  },
+  {
+    "h3": "Web viafrei.de"
+  },
+  {
+    "p": "Pri otvorení viafrei.de zapíše doručujúci webový server (nginx) záznam do prístupového protokolu. Zaznamenáva sa:"
+  },
+  {
+    "ul": [
+      "IP adresa dopytujúceho sa zariadenia,",
+      "dátum a čas požiadavky,",
+      "riadok požiadavky (metóda, požadovaná adresa, verzia protokolu),",
+      "stavový kód HTTP a prenesené množstvo údajov v bajtoch,",
+      "predtým navštívená stránka (referrer), ak ju prehliadač posiela,",
+      "identifikácia prehliadača (User-Agent),",
+      "zaradenia požiadavky odvodené serverom: či ju Cloudflare označil ako overeného robota vyhľadávača alebo AI, či IP adresa leží vo zverejnených rozsahoch adries prevádzkovateľa, ktorého robota identifikácia prehliadača uvádza, akého druhu je identifikácia prehliadača (vyhľadávač, robot, nástroj SEO alebo žiadny) a či sú tieto zoznamy adries najviac 14 dní staré,",
+      "signály „Global Privacy Control“ (Sec-GPC) a „Do Not Track“ (DNT), ak ich váš prehliadač posiela."
+    ]
+  },
+  {
+    "p": "<strong>Účel:</strong> technická prevádzka, stabilita a bezpečnosť služby — najmä odhaľovanie a objasňovanie porúch a zneužitia — a počítanie návštevníkov opísané v bode 4."
+  },
+  {
+    "p": "<strong>Právny základ:</strong> čl. 6 ods. 1 písm. f) GDPR. Naším oprávneným záujmom je bezpečná a bezporuchová prevádzka tohto webu. Tieto údaje sa nespájajú s inými zdrojmi údajov ani nevyhodnocujú na reklamné účely."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Doba uchovávania:</strong> prístupové a chybové protokoly sa každú noc o polnoci (nemeckého času) zapisujú do nového súboru a každý súbor sa siedmy deň potom automaticky vymaže. Ak webový server v tej chvíli nebol v prevádzke, vymazanie sa dobehne pri nasledujúcom spustení; pri každom nasadení navyše kontrolujeme, že žiadny záznam nie je starší ako sedem dní a jedna hodina. Záloha ani archivácia týchto protokolov neexistuje; staršie záznamy už nikde nie sú."
+  }
+]

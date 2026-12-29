@@ -1937,6 +1937,7 @@
     "since": "siden {t}",
     "motorways": "Motorveje med meldinger",
     "method": "Placering: hver melding tæller i den delstat, hvor det nærmeste kommunecentrum ligger (højst {km} km); nær en delstatsgrænse kan det være nabodelstaten. Kun Autobahn GmbH's meldinger tælles. En melding, hvis strækning når ind i en anden delstat, tælles én gang i hver delstat, den berører.",
+    "placesFrom": "Steder med {n} indbyggere eller flere",
     "cities": "De største byer",
     "fuel": "Brændstofpriser",
     "stand": "Status {t}",

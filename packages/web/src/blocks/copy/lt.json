@@ -2031,6 +2031,7 @@
     "since": "nuo {t}",
     "motorways": "Greitkeliai su pranešimais",
     "method": "Priskyrimas: kiekvienas pranešimas skaičiuojamas toje žemėje, kurioje yra artimiausias savivaldybės centras (ne toliau kaip {km} km); prie žemės sienos tai gali būti kaimyninė žemė. Skaičiuojami tik Autobahn GmbH pranešimai. Pranešimas, kurio ruožas siekia kitą federalinę žemę, skaičiuojamas po kartą kiekvienoje paliestoje žemėje.",
+    "placesFrom": "Vietovės, turinčios {n} ir daugiau gyventojų",
     "cities": "Didžiausi miestai",
     "fuel": "Degalų kainos",
     "stand": "Būklė {t}",

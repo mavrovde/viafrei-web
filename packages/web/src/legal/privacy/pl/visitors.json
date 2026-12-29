@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Liczenie odwiedzających bez plików cookie"
+  },
+  {
+    "p": "Aby wiedzieć, ile osób korzysta z tej witryny, analizujemy statystycznie dziennik dostępu opisany w punkcie 3 na naszym własnym serwerze. Na Państwa urządzeniu nic nie jest w tym celu zapisywane ani odczytywane: żaden plik cookie, żadna pamięć lokalna, żaden piksel zliczający, żaden skrypt. Używane są tylko dane, które Państwa przeglądarka i tak wysyła przy otwarciu strony."
+  },
+  {
+    "p": "<strong>Tak liczymy:</strong> aby odwiedzający był w danym dniu liczony tylko raz, program tworzy z adresu IP (przy IPv6 tylko z jego pierwszych 64 bitów) i identyfikacji przeglądarki kryptograficzną wartość kontrolną (HMAC-SHA-256). Klucz do tego jest dla każdego dnia kalendarzowego tworzony na nowo i losowo, trzymany tylko w pamięci operacyjnej i odrzucany po analizie dnia; nigdy nie jest zapisywany. Wartości kontrolne także nie są zapisywane. Bez klucza z wartości kontrolnej nie da się ani odzyskać adresu IP, ani przypisać wizyty w innym dniu temu samemu odwiedzającemu. Kto przychodzi w dwóch dniach, jest liczony w obu. Żądania o tej samej wartości kontrolnej, między którymi mija najwyżej 30 minut, liczymy jako jedną wizytę; wizyta kończy się najpóźniej wraz z dniem kalendarzowym."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Co jest zapisywane:</strong> wyłącznie sumy. Na dzień: liczba odwiedzających i wizyt; ile wizyt obejmowało 1, 2, 3, 4–5, 6–10 lub więcej niż 10 stron; liczba wyświetleń na stronę i język (na stronach autostrad na autostradę); liczba wizyt na stronę wejścia, na domenę pochodzenia (na przykład „google.com”, bez ścieżki i bez haseł wyszukiwania; domena, z której w danym dniu przyszło mniej niż trzy wizyty, tylko jako „pozostałe”) i na wyszukiwarkę; liczba wyświetleń na klasę urządzenia (komputer, urządzenie mobilne, tablet lub „pozostałe”, jeśli żadnego z tych trzech nie da się rozpoznać). Na godzinę tylko łączna liczba wizyt i wyświetleń. Żadna z tych sum nie jest dzielona według innej. Klasa urządzenia jest ustalana z identyfikacji przeglądarki; sama identyfikacja nie jest zapisywana. W tej statystyce nie ma adresu IP, wiersza na odwiedzającego lub na wizytę ani profilu korzystania."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Żądania automatyczne:</strong> żądania wyszukiwarek i innych programów automatycznych są odfiltrowywane – programów, które w swojej identyfikacji przeglądarki przedstawiają się jako takie, oraz żądania, które w danym dniu nie wczytują żadnego z plików potrzebnych do wyświetlenia strony lub które częstością i wzorcem odpowiadają żądaniu automatycznemu. To przyporządkowanie odbywa się tylko podczas analizy w pamięci operacyjnej; zapisywana jest jedynie liczba żądań tak odfiltrowanych na dzień. Nie prowadzi się w tym celu listy adresów ani nie wyszukuje żadnego adresu."
+  },
+  {
+    "p": "<strong>Cel i podstawa prawna:</strong> art. 6 ust. 1 lit. f) RODO. Naszym prawnie uzasadnionym interesem jest wiedzieć, do ilu osób dociera ten bezpłatny serwis oraz jakie strony i języki są potrzebne, aby go prowadzić i ulepszać. Liczenie tylko za zgodą nie oddawałoby korzystania nawet w przybliżeniu. Analiza jest dalszym przetwarzaniem danych zebranych zgodnie z punktem 3 w celu z tym zgodnym (art. 6 ust. 4 RODO). Zgoda na podstawie § 25 TDDDG nie jest wymagana, ponieważ na Państwa urządzeniu nie są zapisywane informacje ani nie są z niego odczytywane."
+  },
+  {
+    "p": "<strong>Okres przechowywania:</strong> dzienniki będące podstawą są usuwane po siedmiu dniach, jak opisano w punkcie 3. Sumy dzienne i godzinowe nie pozwalają na wnioski o poszczególnych osobach i są przechowywane bezterminowo."
+  },
+  {
+    "p": "<strong>Odbiorcy:</strong> brak. Analiza odbywa się wyłącznie na naszym serwerze w Niemczech, który prowadzi na nasze zlecenie nasz dostawca hostingu (punkt 2). Ani dzienniki, ani sumy dzienne nie są przekazywane podmiotom trzecim; także Google Analytics nic z tego liczenia nie otrzymuje."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Państwa prawo do sprzeciwu (art. 21 RODO)"
+      },
+      {
+        "p": "Mogą Państwo w każdej chwili wnieść sprzeciw wobec liczenia odwiedzających. Najprościej odbywa się to w sposób zautomatyzowany (art. 21 ust. 5 RODO): jeśli Państwa przeglądarka wysyła sygnał „Global Privacy Control” (Sec-GPC: 1) lub „Do Not Track” (DNT: 1), Państwa żądania nie są liczone; nie wchodzą ani do liczby odwiedzających, ani do innej sumy dziennej. Można też wnieść sprzeciw bez zachowania formy e-mailem na podany wyżej adres. Ponieważ w statystyce nie możemy rozpoznać Państwa żądań (art. 11 RODO), sprzeciw da się technicznie zrealizować tylko przez jeden z tych sygnałów; wskażemy to Państwu w naszej odpowiedzi. Rejestrowanie w dziennikach zgodnie z punktem 3 dla ochrony działania serwisu pozostaje bez zmian; dzienniki te są usuwane po siedmiu dniach, jak tam opisano."
+      }
+    ]
+  }
+]

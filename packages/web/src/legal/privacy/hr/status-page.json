@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Nekadašnja stranica stanja i upravljačka konzola (ukinute 18. studenoga 2026.)"
+  },
+  {
+    "p": "Do 18. studenoga 2026. na status.viafrei.de vodili smo stranicu stanja, a na admin.viafrei.de upravljačku konzolu; obje su bile dostupne samo operateru. Obje su adrese isključene, a njihovi zapisi u usluzi naziva izbrisani. Kolačići konzole (prijava operatera) više se ne postavljaju. Posjetitelji web-mjesta viafrei.de i MCP pristupne točke nikad nisu bili bilježeni u konzoli: ona nije spremala podatke iz njihovih zahtjeva, a za otvaranje stranice stanja nismo pisali zapisnik pristupa."
+  },
+  {
+    "p": "Sačuvan ostaje revizijski zapisnik konzole. Za svaki zapis sadrži vrijeme, osobu koja je djelovala (operatera), radnju, zahvaćenu funkciju ili postavku, vrijednosti prije i poslije, rezultat i IP adresu operatera s koje je zahtjev došao; odnosi se samo na radnje operatera (čl. 6. st. 1. točka (f) GDPR-a: sljedivost promjena u radu, prepoznavanje zlouporabe). Naknadno se ne može mijenjati, uz jednu iznimku: dvanaest mjeseci nakon zapisa njegova se IP adresa automatski briše; zapis zatim ostaje sačuvan bez IP adrese i više se ne može pripisati nijednoj osobi osim operateru. U našim noćnim sigurnosnim kopijama adresa je još sadržana dok se dotična kopija u redovitoj izmjeni ne izbriše; čuvamo samo sedam najnovijih kopija. U vrijeme ove izjave revizijski zapisnik ne sadrži zapise. Sačuvane ostaju i sažete statistike rada (vrijednosti brojenja o zahtjevima i izvorima podataka bez podataka o pojedinim osobama)."
+  }
+]

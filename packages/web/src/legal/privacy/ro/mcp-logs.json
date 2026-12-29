@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "Punctul de acces MCP mcp.viafrei.de"
+  },
+  {
+    "p": "Pentru cererile către mcp.viafrei.de, proxy-ul TLS din amonte (Caddy) ține propriul jurnal de acces. Pentru fiecare cerere se scrie un rând (în format JSON). El conține:"
+  },
+  {
+    "ul": [
+      "data și ora cererii,",
+      "adresa IP scurtată a dispozitivului care face cererea (la IPv4 primele trei blocuri, adică /24; la IPv6 primii 48 de biți, adică /48), atât ca adresă a conexiunii (aceasta este adresa serverului Cloudflare prin care a venit cererea), cât și ca adresă de client determinată,",
+      "portul sursă al conexiunii,",
+      "protocolul și versiunea HTTP,",
+      "metoda HTTP,",
+      "numele de gazdă solicitat,",
+      "calea solicitată, inclusiv parametrii ei de interogare, cu excepția parametrului de sesiune <code>sessionId</code>,",
+      "cantitatea de date primită, mărimea răspunsului în octeți, codul de stare HTTP și durata prelucrării,",
+      "la HTTPS, parametrii conexiunii criptate dintre Cloudflare și serverul nostru (versiunea protocolului TLS, metoda de criptare, numele de server solicitat) — conexiunea criptată a dispozitivului dumneavoastră se încheie la Cloudflare, parametrii ei nu ajung la noi,",
+      "exact trei antete ale cererii: identificarea programului care face cererea (User-Agent), Accept și Content-Type."
+    ]
+  },
+  {
+    "p": "Toate celelalte antete ale cererii și toate antetele răspunsului sunt eliminate complet și nu se salvează — inclusiv Authorization, Cookie, identificatorii de sesiune, referrerul și antetele de redirecționare care ar putea conține o adresă IP completă."
+  },
+  {
+    "p": "<strong>Durata păstrării:</strong> jurnalul este rotit zilnic (și, în plus, de îndată ce atinge 50 MB). Fișierele rotite sunt comprimate și șterse cel târziu după cinci zile; astfel, o înregistrare se păstrează cel mult aproximativ șapte zile. Se păstrează cel mult șapte fișiere rotite. Rotirea și ștergerea au loc când sosește următoarea cerere; dacă punctul de acces nu primește cereri, fișierul vechi rămâne până atunci."
+  },
+  {
+    "p": "În plus, serverul MCP însuși scrie câte un rând de jurnal pentru fiecare cerere. El conține: momentul, calea de acces (Streamable HTTP sau mai vechiul HTTP+SSE), metoda JSON-RPC apelată, la un apel de instrument numele instrumentului, codul de stare, la un răspuns prin HTTP+SSE indicația dacă a fost un mesaj de eroare, la o respingere din cauza prea multor cereri tipul limitei depășite, durata prelucrării și numărul cererilor care, la sosire, așteptau o conexiune liberă la baza de date. Acest rând de cerere nu conține nicio adresă IP, niciun identificator de sesiune, niciun User-Agent și niciun argument de instrument."
+  },
+  {
+    "p": "Rândurile de cerere ajung în jurnalul containerului serverului MCP, împreună cu mesajele sale de funcționare și de eroare; acestea pot conține în cazuri individuale un număr de stație interogat sau, dacă livrarea unei notificări de urmărire eșuează, un identificator de sesiune. Jurnalul containerului nu este limitat în timp, ci ca mărime: o memorie tampon rotativă de cel mult cinci fișiere a câte 10 MB (în total, așadar, maximum aproximativ 50 MB). Când memoria tampon este plină, cele mai vechi înregistrări sunt suprascrise automat; câte zile cuprinde aceasta depinde numai de volumul cererilor. La reconstruirea containerului, jurnalul este șters complet; nu are loc nicio copiere de siguranță sau arhivare. Fac excepție numai avertismentele și mesajele de eroare conținute în el: pe acestea le preluăm, curățate în prealabil, în baza noastră de date, așa cum este descris la „<a href=\"#fehlermeldungen\">Mesajele de eroare ale serviciilor noastre</a>”."
+  },
+  {
+    "p": "<strong>Scop:</strong> funcționarea și securitatea serviciului, precum și diagnosticarea erorilor și a timpilor de răspuns."
+  },
+  {
+    "p": "<strong>Temei juridic:</strong> art. 6 alin. (1) lit. (f) GDPR. Interesul nostru legitim este funcționarea sigură, fără defecțiuni și suficient de rapidă a punctului de acces MCP. Aceste date nu sunt combinate cu alte surse de date și nici nu se creează profiluri."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Statistica utilizării:</strong> din aceleași cereri, serverul MCP ține în plus o numărătoare în baza noastră de date de pe acest server. Ea conține exclusiv valori agregate pe oră: calea de acces, metoda JSON-RPC, numele instrumentului și programul client folosit, împreună cu numărul cererilor, al erorilor și al sesiunilor nou deschise, precum și timpii de răspuns ca sumă și în trepte aproximative. Ca program client se salvează numai un nume dintr-o listă fixă de programe cunoscute (de exemplu „claude-ai” sau „cursor”) și numai dacă numele pe care programul însuși îl comunică la stabilirea conexiunii coincide cu o intrare din această listă sau începe cu ea; se salvează atunci intrarea din listă, niciodată numele comunicat. Orice alt nume este numărat ca „other”, unul lipsă ca „unknown”. Valorile numărate nu conțin adrese IP, identificatori de sesiune, argumente ale instrumentelor, texte ale întrebărilor, indicații de loc și nicio identificare a browserului (User-Agent) și nu sunt combinate cu alte date. Valorile orare sunt reunite în valori zilnice după 90 de zile; valorile zilnice se păstrează pe durată nelimitată. ",
+      {
+        "when": "analytics",
+        "html": "Analiza detaliată ne este accesibilă numai nouă. O dată pe zi transmitem de pe serverul nostru totalurile zilnice ale unei zile calendaristice (după timpul universal coordonat, UTC) către Google Analytics 4 (Google Ireland Limited, punctul 5), pentru a evalua acolo utilizarea punctului de acces MCP alături de cifrele site-ului. Se transmit exclusiv numere sub nume fixe: numărul cererilor, al sesiunilor nou deschise, al apelurilor de instrumente, al erorilor (defalcat și pe erori ale instrumentelor și ale serverului) și al cererilor respinse, cererile pe cale de acces și separate în cereri obișnuite și accesări automatizate ale scannerelor, apelurile pe instrument și cererile pe program client din lista fixă menționată; propriile noastre cereri de test sunt transmise numai separat de acestea, ca un singur număr. În rapoartele standard Google Analytics aceste totaluri zilnice se păstrează fără un sfârșit fix; durata de păstrare a proprietății descrisă la punctul 5 (cel mult 14 luni) este valabilă numai pentru datele la nivel de eveniment din analizele exploratorii. Transmiterea poartă un identificator fix al procesului de transmitere, același pentru fiecare zi, și nicio adresă IP, nicio locație, niciun identificator de sesiune și nicio altă informație despre o persoană; pe dispozitivul dumneavoastră nu se salvează și nu se citește nimic în acest scop. Astfel, Google nu primește date cu caracter personal. Dacă totalurile zilnice ar avea totuși, într-un caz individual, legătură cu o persoană, Google le prelucrează ca persoană împuternicită de noi, în condițiile menționate la punctul 5, inclusiv baza menționată acolo pentru un transfer în SUA. Din numărătoarea vizitatorilor site-ului (punctul 4) nu se transmite nimic."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "Analiza ne este accesibilă numai nouă și nu este comunicată nimănui."
+      },
+      " Scopul este să știm dacă și cum este folosit serviciul, ce instrumente sunt necesare și dacă răspunde suficient de repede. În măsura în care se prelucrează în acest context date cu caracter personal, temeiul juridic este art. 6 alin. (1) lit. (f) GDPR; interesul nostru legitim este funcționarea punctului de acces MCP potrivit nevoilor, fără defecțiuni și suficient de rapid."
+    ]
+  }
+]

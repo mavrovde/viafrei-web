@@ -1,12 +1,12 @@
 /**
  * #1000 (2.3.23), the owner's journey in a real browser against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
- * (`api-stand-in.ts`): from a motorway to the motorway it crosses, to a town along it, to a neighbouring town, and
+ * (`api-stand-in.ts`): from a motorway to the motorway it crosses, to that motorway whole, to a town along it, to a neighbouring town, and
  * back to a motorway — each step one click, each showing its live state with its Stand, and the state a link carries
  * the state its target shows. Then a crawl of three hops from a motorway page and a place page: no link lands on a
  * missing or empty page, and no page is a dead end.
  *
  * The fixture's world: the A7 meets the A1 at its first junction, where the A1's one
- * closure lies (a red lamp); Köln lies along the A1 and the A3, its neighbour Leverkusen along the A3, the A1 and the
+ * closure lies (a red lamp); no town lies near that junction, so its page has no list of towns (viafrei-web#358); Köln lies along the A1 and the A3, its neighbour Leverkusen along the A3, the A1 and the
  * A59, Essen along none.
  */
 import type { ChildProcess } from "node:child_process";
@@ -75,7 +75,7 @@ async function deskOpen(page: Page, sel: string): Promise<void> {
 }
 
 describe("#1000: the owner's journey, one click a step, each target agreeing with the link that led there", () => {
-  it("A7 → the A1 at the crossing (red) → Köln along the A1 → Leverkusen next door → the A3 at Leverkusen's exit", async () => {
+  it("A7 → the A1 at the crossing (red) → the whole A1 → Köln along it → Leverkusen next door → the A3 at Leverkusen's exit", async () => {
     const page = await browser.newPage();
     try {
       // 1. the A7: its crossings card names the A1 at the AD, with the A1's own lamp there — red, the A1 is closed there
@@ -89,6 +89,11 @@ describe("#1000: the owner's journey, one click a step, each target agreeing wit
       // 2. one click: the A1 centred on that junction — its own Ampel lit the same colour, with its Stand
       await Promise.all([page.waitForURL(/\/de\/autobahn\/a1\/.+/), cross.locator(`a[href^="${motorwayPath("de", "A1")}/"]`).first().click()]);
       expect(await litAmpel(page)).toBe(crossLamp);
+      expect(await hasStand(page)).toBe(true);
+
+      // no town of the A1 is near this junction: its page has no list of them, and leads to the road's, which has
+      expect(await page.locator("#mwk-cities").count()).toBe(0);
+      await Promise.all([page.waitForURL(new RegExp(`${motorwayPath("de", "A1")}$`)), page.locator(`nav.motorway__exitnav a[href="${motorwayPath("de", "A1")}"]`).first().click()]);
       expect(await hasStand(page)).toBe(true);
 
       // 3. one click: Köln, a town along the A1 — the cities card carries Köln's state, and Köln's page shows the same

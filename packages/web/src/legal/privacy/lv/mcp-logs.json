@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "MCP piekļuves punkts mcp.viafrei.de"
+  },
+  {
+    "p": "Par pieprasījumiem mcp.viafrei.de priekšā esošais TLS starpniekserveris (Caddy) uztur savu piekļuves žurnālu. Par katru pieprasījumu tiek ierakstīta viena rinda (JSON formātā). Tajā ir:"
+  },
+  {
+    "ul": [
+      "pieprasījuma datums un laiks,",
+      "saīsinātā pieprasījumu sūtošās ierīces IP adrese (IPv4 gadījumā pirmie trīs bloki, tas ir, /24; IPv6 gadījumā pirmie 48 biti, tas ir, /48), gan kā savienojuma adrese (tā ir Cloudflare servera adrese, caur kuru atnāca pieprasījums), gan kā noteiktā klienta adrese,",
+      "savienojuma avota ports,",
+      "protokols un HTTP versija,",
+      "HTTP metode,",
+      "pieprasītais resursdatora nosaukums,",
+      "pieprasītais ceļš ar tā vaicājuma parametriem, izņemot sesijas parametru <code>sessionId</code>,",
+      "saņemtais datu apjoms, atbildes lielums baitos, HTTP statusa kods un apstrādes ilgums,",
+      "HTTPS gadījumā šifrētā savienojuma starp Cloudflare un mūsu serveri parametri (TLS protokola versija, šifrēšanas metode, pieprasītais servera nosaukums) — jūsu ierīces šifrētais savienojums beidzas pie Cloudflare, tā parametri mūs nesasniedz,",
+      "tieši trīs pieprasījuma galvenes: pieprasījumu sūtošās programmas identifikācija (User-Agent), Accept un Content-Type."
+    ]
+  },
+  {
+    "p": "Visas pārējās pieprasījuma galvenes un visas atbildes galvenes tiek pilnībā atmestas un netiek saglabātas — tostarp Authorization, Cookie, sesiju identifikatori, referrer un pārsūtīšanas galvenes, kurās varētu būt pilna IP adrese."
+  },
+  {
+    "p": "<strong>Glabāšanas ilgums:</strong> žurnāls tiek rotēts katru dienu (un papildus, tiklīdz tas sasniedz 50 MB). Rotētās datnes tiek saspiestas un dzēstas ne vēlāk kā pēc piecām dienām; tā ieraksts saglabājas ne ilgāk kā aptuveni septiņas dienas. Tiek glabātas ne vairāk kā septiņas rotētas datnes. Rotēšana un dzēšana notiek, kad pienāk nākamais pieprasījums; ja piekļuves punkts pieprasījumus nesaņem, vecā datne līdz tam paliek."
+  },
+  {
+    "p": "Turklāt pats MCP serveris par katru pieprasījumu ieraksta žurnāla rindu. Tajā ir: laiks, piekļuves veids (Streamable HTTP vai vecākais HTTP+SSE), izsauktā JSON-RPC metode, rīka izsaukuma gadījumā rīka nosaukums, statusa kods, atbildes caur HTTP+SSE gadījumā norāde, vai tas bija kļūdas ziņojums, noraidījuma pārāk daudzu pieprasījumu dēļ gadījumā pārsniegtā ierobežojuma veids, apstrādes ilgums un to pieprasījumu skaits, kas saņemšanas brīdī gaidīja brīvu datubāzes savienojumu. Šajā pieprasījuma rindā nav IP adreses, sesijas identifikatora, User-Agent un rīku argumentu."
+  },
+  {
+    "p": "Pieprasījumu rindas nonāk MCP servera konteinera žurnālā kopā ar tā darbības un kļūdu ziņojumiem; tie atsevišķā gadījumā var saturēt jautātu pieturas numuru vai, ja neizdodas piegādāt novērošanas paziņojumu, sesijas identifikatoru. Konteinera žurnāls ir ierobežots nevis laikā, bet lielumā: rotējošs buferis no ne vairāk kā piecām datnēm pa 10 MB (kopā tātad ne vairāk kā aptuveni 50 MB). Kad buferis ir pilns, vecākie ieraksti tiek automātiski pārrakstīti; cik dienu tas aptver, ir atkarīgs tikai no pieprasījumu skaita. Konteineru veidojot no jauna, žurnāls tiek pilnībā dzēsts; rezerves kopēšana vai arhivēšana nenotiek. Izņēmums ir tikai tajā esošie brīdinājumi un kļūdu ziņojumi: tos, iepriekš attīrītus, pārņemam savā datubāzē, kā aprakstīts sadaļā “<a href=\"#fehlermeldungen\">Mūsu dienestu kļūdu ziņojumi</a>”."
+  },
+  {
+    "p": "<strong>Nolūks:</strong> pakalpojuma darbība un drošība, kā arī kļūdu un atbildes laiku diagnostika."
+  },
+  {
+    "p": "<strong>Juridiskais pamats:</strong> VDAR 6. panta 1. punkta f) apakšpunkts. Mūsu leģitīmās intereses ir droša, netraucēta un pietiekami ātra MCP piekļuves punkta darbība. Šie dati netiek apvienoti ar citiem datu avotiem, un nenotiek arī profilēšana."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Lietojuma statistika:</strong> no tiem pašiem pieprasījumiem MCP serveris turklāt uztur skaitīšanu mūsu datubāzē šajā serverī. Tajā ir tikai apkopotas vērtības par katru stundu: piekļuves veids, JSON-RPC metode, rīka nosaukums un izmantotā klienta programma, kā arī pieprasījumu, kļūdu un no jauna atvērto sesiju skaits un atbildes laiki kā summa un rupjās pakāpēs. Kā klienta programma tiek saglabāts tikai nosaukums no nemainīga pazīstamu programmu saraksta (piemēram, “claude-ai” vai “cursor”), un tikai tad, ja nosaukums, ko programma savienojoties pati norāda, sakrīt ar šā saraksta ierakstu vai sākas ar to; tad tiek saglabāts saraksta ieraksts, nekad pats norādītais nosaukums. Jebkurš cits nosaukums tiek skaitīts kā “other”, trūkstošs — kā “unknown”. Skaitīšanas vērtībās nav IP adrešu, sesiju identifikatoru, rīku argumentu, jautājumu tekstu, vietas datu un pārlūka identifikācijas (User-Agent), un tās netiek apvienotas ar citiem datiem. Stundas vērtības pēc 90 dienām tiek apvienotas dienas vērtībās; dienas vērtības tiek glabātas neierobežoti. ",
+      {
+        "when": "analytics",
+        "html": "Sīkāks vērtējums ir pieejams tikai mums. Reizi dienā no mūsu servera vienas kalendārās dienas (pēc universālā koordinētā laika, UTC) dienas summas nosūtām Google Analytics 4 (Google Ireland Limited, 5. punkts), lai tur MCP piekļuves punkta lietojumu varētu vērtēt līdzās vietnes skaitļiem. Tiek nosūtīti tikai skaitļi ar nemainīgiem nosaukumiem: pieprasījumu, no jauna atvērto sesiju, rīku izsaukumu, kļūdu (arī sadalītu rīku un servera kļūdās) un noraidīto pieprasījumu skaits, pieprasījumi pēc piekļuves veida un atsevišķi parastie pieprasījumi un skeneru automatizētie izsaukumi, izsaukumi pēc rīka un pieprasījumi pēc minētā nemainīgā saraksta klienta programmas; mūsu pašu izmēģinājuma izsaukumi tiek nosūtīti tikai atsevišķi no tā kā viens vienīgs skaitlis. Google Analytics standarta pārskatos šīs dienas summas paliek bez noteiktām beigām; 5. punktā aprakstītais īpašuma glabāšanas ilgums (ne vairāk kā 14 mēneši) attiecas tikai uz notikumu līmeņa datiem izpētēs. Nosūtījumam ir nemainīgs, katrai dienai vienāds nosūtīšanas procesa identifikators un nav IP adreses, atrašanās vietas, sesijas identifikatora un citu datu par personu; jūsu ierīcē šim nolūkam nekas netiek saglabāts vai nolasīts. Tādējādi Google nesaņem personas datus. Ja dienas summas atsevišķā gadījumā tomēr attiektos uz personu, Google tās apstrādā kā mūsu apstrādātājs ar 5. punktā minētajiem noteikumiem, ieskaitot tur norādīto pamatu nosūtīšanai uz ASV. No vietnes apmeklētāju skaitīšanas (4. punkts) nekas netiek nosūtīts."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "Vērtējums ir pieejams tikai mums un nevienam netiek nodots."
+      },
+      " Nolūks ir saprast, vai un kā pakalpojums tiek izmantots, kuri rīki ir vajadzīgi un vai tas atbild pietiekami ātri. Ciktāl tajā tiek apstrādāti personas dati, juridiskais pamats ir VDAR 6. panta 1. punkta f) apakšpunkts; mūsu leģitīmās intereses ir vajadzībām atbilstoša, netraucēta un pietiekami ātra MCP piekļuves punkta darbība."
+    ]
+  }
+]

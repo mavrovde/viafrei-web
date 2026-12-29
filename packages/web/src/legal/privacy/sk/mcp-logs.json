@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "Prístupový bod MCP mcp.viafrei.de"
+  },
+  {
+    "p": "Pre požiadavky na mcp.viafrei.de vedie predradená TLS proxy (Caddy) vlastný prístupový protokol. Na každú požiadavku sa zapíše jeden riadok (vo formáte JSON). Obsahuje:"
+  },
+  {
+    "ul": [
+      "dátum a čas požiadavky,",
+      "skrátenú IP adresu dopytujúceho sa zariadenia (pri IPv4 prvé tri bloky, teda /24; pri IPv6 prvých 48 bitov, teda /48), a to tak ako adresu spojenia (to je adresa servera Cloudflare, cez ktorý požiadavka prišla), ako aj ako zistenú adresu klienta,",
+      "zdrojový port spojenia,",
+      "protokol a verziu HTTP,",
+      "metódu HTTP,",
+      "požadovaný názov hostiteľa,",
+      "požadovanú cestu s jej parametrami dopytu, s výnimkou parametra relácie <code>sessionId</code>,",
+      "prijaté množstvo údajov, veľkosť odpovede v bajtoch, stavový kód HTTP a čas spracovania,",
+      "pri HTTPS parametre šifrovaného spojenia medzi Cloudflare a naším serverom (verziu protokolu TLS, metódu šifrovania, požadovaný názov servera) — šifrované spojenie vášho zariadenia sa končí u Cloudflare, jeho parametre sa k nám nedostanú,",
+      "presne tri hlavičky požiadavky: identifikáciu dopytujúceho sa programu (User-Agent), Accept a Content-Type."
+    ]
+  },
+  {
+    "p": "Všetky ostatné hlavičky požiadavky a všetky hlavičky odpovede sa úplne zahadzujú a neukladajú — medzi nimi Authorization, Cookie, identifikátory relácií, referrer a hlavičky presmerovania, ktoré by mohli obsahovať úplnú IP adresu."
+  },
+  {
+    "p": "<strong>Doba uchovávania:</strong> protokol sa denne rotuje (a navyše hneď, ako dosiahne 50 MB). Rotované súbory sa komprimujú a najneskôr po piatich dňoch vymazávajú; záznam tak zostáva zachovaný najviac asi sedem dní. Uchováva sa najviac sedem rotovaných súborov. Rotácia a vymazanie prebehnú, keď príde ďalšia požiadavka; ak prístupový bod nedostáva požiadavky, zostane starý súbor dovtedy ležať."
+  },
+  {
+    "p": "Okrem toho zapisuje server MCP sám na každú požiadavku riadok protokolu. Obsahuje: čas, cestu prístupu (Streamable HTTP alebo staršie HTTP+SSE), volanú metódu JSON-RPC, pri volaní nástroja názov nástroja, stavový kód, pri odpovedi cez HTTP+SSE údaj, či išlo o chybové hlásenie, pri odmietnutí pre príliš veľa požiadaviek druh prekročeného limitu, čas spracovania a počet požiadaviek, ktoré pri príchode čakali na voľné spojenie s databázou. Tento riadok požiadavky neobsahuje IP adresu, identifikátor relácie, User-Agent ani argumenty nástrojov."
+  },
+  {
+    "p": "Riadky požiadaviek končia v protokole kontajnera servera MCP, spolu s jeho prevádzkovými a chybovými hláseniami; tie môžu v jednotlivých prípadoch obsahovať dopytované číslo zastávky alebo, ak sa nepodarí doručiť oznámenie o sledovaní, identifikátor relácie. Protokol kontajnera nie je obmedzený časovo, ale veľkosťou: rotujúca vyrovnávacia pamäť (buffer) z najviac piatich súborov po 10 MB (spolu teda maximálne asi 50 MB). Ak je plná, najstaršie záznamy sa automaticky prepíšu; koľko dní to zahŕňa, závisí len od množstva požiadaviek. Pri novom zostavení kontajnera sa protokol úplne vymaže; záloha ani archivácia neprebieha. Výnimkou sú len varovania a chybové hlásenia v ňom obsiahnuté: tie vopred vyčistené preberáme do našej databázy, ako je opísané v časti „<a href=\"#fehlermeldungen\">Chybové hlásenia našich služieb</a>“."
+  },
+  {
+    "p": "<strong>Účel:</strong> prevádzka a bezpečnosť služby a diagnostika chýb a časov odozvy."
+  },
+  {
+    "p": "<strong>Právny základ:</strong> čl. 6 ods. 1 písm. f) GDPR. Naším oprávneným záujmom je bezpečná, bezporuchová a dostatočne rýchla prevádzka prístupového bodu MCP. Tieto údaje sa nespájajú s inými zdrojmi údajov, neprebieha ani profilovanie."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Štatistika používania:</strong> z rovnakých požiadaviek vedie server MCP navyše počítanie v našej databáze na tomto serveri. Obsahuje výhradne súhrnné hodnoty za hodinu: cestu prístupu, metódu JSON-RPC, názov nástroja a použitý klientsky program, k tomu počet požiadaviek, chýb a novootvorených relácií a časy odozvy ako súčet a v hrubých stupňoch. Ako klientsky program sa ukladá len názov z pevného zoznamu známych programov (napríklad „claude-ai“ alebo „cursor“), a len ak sa názov, ktorý program pri spojení sám uvedie, zhoduje so záznamom tohto zoznamu alebo ním začína; uloží sa potom záznam zoznamu, nikdy samotný uvedený názov. Každý iný názov sa počíta ako „other“, chýbajúci ako „unknown“. Hodnoty počítania neobsahujú IP adresy, identifikátory relácií, argumenty nástrojov, texty otázok, údaje o mieste ani identifikáciu prehliadača (User-Agent) a nespájajú sa s inými údajmi. Hodinové hodnoty sa po 90 dňoch zhŕňajú do denných; denné hodnoty sa uchovávajú bez časového obmedzenia. ",
+      {
+        "when": "analytics",
+        "html": "Podrobná analýza je prístupná len nám. Raz denne odovzdávame z nášho servera denné súčty jedného kalendárneho dňa (podľa koordinovaného svetového času, UTC) do Google Analytics 4 (Google Ireland Limited, bod 5), aby sme tam posúdili používanie prístupového bodu MCP popri číslach webu. Odovzdávajú sa výhradne čísla pod pevnými názvami: počet požiadaviek, novootvorených relácií, volaní nástrojov, chýb (aj rozdelených na chyby nástrojov a servera) a odmietnutých požiadaviek, požiadavky podľa cesty prístupu a oddelene bežné požiadavky a automatizované volania skenerov, volania podľa nástroja a požiadavky podľa klientskeho programu z uvedeného pevného zoznamu; naše vlastné skúšobné volania sa odovzdávajú len oddelene od toho ako jediné číslo. V štandardných prehľadoch Google Analytics zostávajú tieto denné súčty zachované bez pevného konca; doba uchovávania služby opísaná v bode 5 (najviac 14 mesiacov) platí len pre údaje na úrovni udalostí v prieskumoch. Odovzdanie nesie pevný, každý deň rovnaký identifikátor procesu odovzdania a žiadnu IP adresu, žiadnu polohu, žiadny identifikátor relácie ani iný údaj o osobe; vo vašom zariadení sa na to nič neukladá ani nečíta. Google tak nedostáva žiadne osobné údaje. Ak by sa denné súčty v jednotlivom prípade predsa týkali osoby, spracúva ich Google ako náš sprostredkovateľ za podmienok uvedených v bode 5, vrátane tam uvedeného základu pre prenos do USA. Z počítania návštevníkov webu (bod 4) sa neodovzdáva nič."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "Analýza je prístupná len nám a nikomu sa neposkytuje."
+      },
+      " Účelom je zistiť, či a ako sa služba používa, ktoré nástroje sú potrebné a či odpovedá dostatočne rýchlo. Ak sa pritom spracúvajú osobné údaje, je právnym základom čl. 6 ods. 1 písm. f) GDPR; naším oprávneným záujmom je prevádzka prístupového bodu MCP zodpovedajúca potrebe, bezporuchová a dostatočne rýchla."
+    ]
+  }
+]

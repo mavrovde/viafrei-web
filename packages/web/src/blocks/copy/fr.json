@@ -1938,6 +1938,7 @@
     "since": "depuis {t}",
     "motorways": "Autoroutes avec signalements",
     "method": "Attribution : chaque signalement compte dans le Land où se trouve le centre de commune le plus proche (à {km} km au plus) ; près d’une frontière de Land, il peut s’agir du Land voisin. Seuls les signalements d’Autobahn GmbH sont comptés. Un message dont le tronçon atteint un autre Land compte une fois dans chaque Land qu'il touche.",
+    "placesFrom": "Localités de {n} habitants et plus",
     "cities": "Les plus grandes villes",
     "fuel": "Prix des carburants",
     "stand": "État au {t}",

@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Voditelj obrade"
+  },
+  {
+    "p": "Voditelj obrade u smislu Opće uredbe o zaštiti podataka (GDPR) jest:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Njemačka<br>E-pošta: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Njemačka<br>E-pošta: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefon: {phone}"
+  },
+  {
+    "p": "Službenik za zaštitu podataka nije imenovan; uvjeti iz čl. 37. GDPR-a odnosno § 38 njemačkog saveznog zakona o zaštiti podataka (BDSG) nisu ispunjeni."
+  }
+]

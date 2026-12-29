@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Temų pasirinkimas"
+  },
+  {
+    "p": "Virš pradžios puslapio ir kiekvieno vietos puslapio kortelių galite pasirinkti, kurias temas rodyti, pavyzdžiui, „Keliai“ arba „Degalai“. Jūsų pasirinkimas yra puslapio adrese (<code>?topics=roads,fuel</code>), todėl galite juo dalytis arba išsaugoti kaip žymę. Įjungus „JavaScript“, pasirinkimas pakeičia tik adresą jūsų naršyklėje, puslapis iš naujo neįkeliamas. Mūsų serverį jis pasiekia, kai įkeliamas puslapis su šiuo adresu — kaip ir bet kuris kitas jūsų atveriamas adresas (žr. „3. Serverio žurnalų failai“). „Google“ jis nepasiekia ir tada, kai esate sutikę su „Google Analytics“: matuojamas tik pradžios puslapis, niekada vietos puslapis; pats puslapis praneša apie savo peržiūrą be adreso dalies po klaustuko, adreso pakeitimo be naujo įkėlimo „patobulintas įvertinimas“ mūsų nuosavybei neregistruoja (žr. 5 punktą), o formos atveju „Google“ sužino tik puslapio adresą, bet ne pasirinktas temas. Pasirinkime yra tik pasirinktų temų pavadinimai — jokio identifikatoriaus, jokios vietos ir jokios buvimo vietos. Tik jei spustelėsite „Įsiminti pasirinkimą“, jūsų naršyklė pasirinkimą papildomai išsaugos <code>localStorage</code> (raktas <code>viafrei.topics</code>), kad jis galiotų kito apsilankymo metu; šis įrašas nepalieka jūsų įrenginio, nėra slapukas ir tam yra būtinas (TDDDG 25 straipsnio 2 dalies 2 punktas). Jis lieka, kol spustelėsite „Nebeįsiminti“ arba savo naršyklėje ištrinsite šios svetainės duomenis. Senesnis ankstesnio pasirinkimo „Mano diena“ įrašas (raktas <code>viafrei.board</code>) ištrinamas kitą kartą atvėrus pradžios puslapį arba vietos puslapį."
+  },
+  {
+    "id": "sprache",
+    "h3": "Kalbos pasirinkimas"
+  },
+  {
+    "p": "Jei šios paslaugos vokišką puslapį atveriate iš išorės — pavyzdžiui, per paieškos sistemą, nuorodą ar žymę —, vieną kartą nukreipiame jus į tą patį puslapį kalba, kurią jūsų naršyklė antraštėje „Accept-Language“ nurodo kaip pageidaujamą, jei puslapis ta kalba yra; kitaip jis lieka vokiškas. Tam skaitoma tik ši antraštė ir tik užklausos akimirką; nieko neišsaugoma. Jei kalbą kalbų meniu pasirenkate patys, jūsų naršyklė šį pasirinkimą praneša mūsų serveriui, kuris įrašo slapuką (<code>vf_lang</code>), kuriame yra tik pasirinktos kalbos kodas (pavyzdžiui, <code>de</code>) — jokio identifikatoriaus, jokio laiko, jokios vietos. Be „JavaScript“ slapukas neįrašomas ir pasirinkimas neįsimenamas. Kol šis slapukas yra, automatiškai jūsų daugiau niekada nenukreipiame: jūsų pačių pasirinkimas svarbesnis už naršyklės kalbos nuostatą. Jis įrašomas tik šiuo spustelėjimu, yra šios svetainės (ne trečiųjų šalių) slapukas, scenarijai jo negali perskaityti, jis perduodamas tik per HTTPS ir baigia galioti po metų; bet kada galite jį ištrinti savo naršyklėje ištrynę šios svetainės duomenis arba perrašyti pasirinkę kitą kalbą. Jis būtinas nuostatai, kurios aiškiai paprašėte (TDDDG 25 straipsnio 2 dalies 2 punktas), todėl sutikimo nereikia; jis neįrašomas į žurnalus ir niekam neperduodamas. <strong>Teisinis pagrindas:</strong> BDAR 6 straipsnio 1 dalies f punktas; mūsų teisėtas interesas — rodyti jums puslapius jūsų pasirinkta kalba."
+  },
+  {
+    "id": "suche",
+    "h3": "Paieška"
+  },
+  {
+    "p": "Tai, ką įrašote į paieškos lauką kiekvieno puslapio viršuje, mūsų serveriui perduodama tik tam, kad būtų atsakyta į šią vieną paiešką, ir mūsų programa to neįrašo į žurnalus, nesaugo ir neperduoda „Google Analytics“, „Microsoft Clarity“ ar kitoms trečiosioms šalims; pasiūlymai rašant siunčiami užklausos turinyje, ne adrese. Tik išsiuntus paiešką atveriamas rezultatų puslapis, kurio adrese yra paieškos žodis — tada jis, kaip kiekvienas atvertas adresas, yra žiniatinklio serverio prieigos žurnale (3 punktas) ir kartu su juo ištrinamas. <strong>Teisinis pagrindas:</strong> BDAR 6 straipsnio 1 dalies f punktas; mūsų teisėtas interesas — parodyti jums ieškomą puslapį."
+  }
+]

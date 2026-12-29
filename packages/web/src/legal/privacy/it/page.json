@@ -1,0 +1,11 @@
+{
+  "title": "Informativa sulla privacy",
+  "binding": "Questa è una traduzione; fa fede il {link}.",
+  "bindingLink": "testo tedesco",
+  "addressPending": "L’indirizzo sarà aggiunto",
+  "withdraw": {
+    "label": "Revoca il consenso",
+    "done": "La Sua decisione salvata è stata cancellata.",
+    "none": "Su questo dispositivo non era salvata alcuna decisione."
+  }
+}

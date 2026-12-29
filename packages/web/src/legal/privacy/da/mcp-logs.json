@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "MCP-adgangspunktet mcp.viafrei.de"
+  },
+  {
+    "p": "For forespørgsler til mcp.viafrei.de fører den foranstillede TLS-proxy (Caddy) en egen adgangslog. For hver forespørgsel skrives én linje (i JSON-format). Den indeholder:"
+  },
+  {
+    "ul": [
+      "dato og klokkeslæt for forespørgslen,",
+      "den forespørgende enheds forkortede IP-adresse (ved IPv4 de første tre blokke, altså /24; ved IPv6 de første 48 bit, altså /48), både som forbindelsens adresse (det er adressen på den Cloudflare-server, som forespørgslen kom igennem) og som konstateret klientadresse,",
+      "forbindelsens kildeport,",
+      "protokollen og HTTP-versionen,",
+      "HTTP-metoden,",
+      "det efterspurgte værtsnavn,",
+      "den efterspurgte sti med dens forespørgselsparametre, med undtagelse af sessionsparameteren <code>sessionId</code>,",
+      "den modtagne datamængde, svarets størrelse i byte, HTTP-statuskoden og behandlingstiden,",
+      "ved HTTPS parametrene for den krypterede forbindelse mellem Cloudflare og vores server (TLS-protokolversion, krypteringsmetode, efterspurgt servernavn) — din enheds krypterede forbindelse slutter hos Cloudflare, dens parametre når os ikke,",
+      "præcis tre headere fra forespørgslen: det forespørgende programs identifikation (User-Agent), Accept og Content-Type."
+    ]
+  },
+  {
+    "p": "Alle øvrige headere i forespørgslen og alle headere i svaret kasseres fuldstændigt og gemmes ikke — heriblandt Authorization, Cookie, sessionskendetegn, referreren og videresendelsesheadere, som kunne indeholde en fuld IP-adresse."
+  },
+  {
+    "p": "<strong>Opbevaringsperiode:</strong> Loggen roteres dagligt (og desuden, så snart den når 50 MB). Roterede filer komprimeres og slettes senest efter fem dage; en post bevares dermed højst i cirka syv dage. Der opbevares højst syv roterede filer. Rotationen og sletningen sker, når den næste forespørgsel kommer ind; får adgangspunktet ingen forespørgsler, bliver den gamle fil liggende indtil da."
+  },
+  {
+    "p": "Desuden skriver MCP-serveren selv en loglinje pr. forespørgsel. Den indeholder: tidspunktet, adgangsvejen (Streamable HTTP eller det ældre HTTP+SSE), den kaldte JSON-RPC-metode, ved et værktøjskald værktøjets navn, statuskoden, ved et svar via HTTP+SSE oplysningen om, hvorvidt det var en fejlmeddelelse, ved en afvisning på grund af for mange forespørgsler arten af den overskredne grænse, behandlingstiden og antallet af forespørgsler, der ved ankomsten ventede på en ledig databaseforbindelse. Denne forespørgselslinje indeholder ingen IP-adresse, intet sessionskendetegn, ingen User-Agent og ingen værktøjsargumenter."
+  },
+  {
+    "p": "Forespørgselslinjerne ender i MCP-serverens containerlog sammen med dens drifts- og fejlmeddelelser; disse kan i enkelte tilfælde indeholde et efterspurgt stoppestedsnummer eller, hvis leveringen af en overvågningsbesked mislykkes, et sessionskendetegn. Containerloggen er ikke begrænset i tid, men i størrelse: en roterende buffer på højst fem filer à 10 MB (i alt altså maksimalt cirka 50 MB). Er bufferen fuld, overskrives de ældste poster automatisk; hvor mange dage det omfatter, afhænger alene af mængden af forespørgsler. Når containeren bygges på ny, slettes loggen fuldstændigt; der sker ingen sikkerhedskopiering eller arkivering. Undtaget er kun de advarsler og fejlmeddelelser, den indeholder: Dem overfører vi, renset på forhånd, til vores database som beskrevet under “<a href=\"#fehlermeldungen\">Fejlmeddelelser fra vores tjenester</a>”."
+  },
+  {
+    "p": "<strong>Formål:</strong> tjenestens drift og sikkerhed samt diagnosticering af fejl og svartider."
+  },
+  {
+    "p": "<strong>Retsgrundlag:</strong> artikel 6, stk. 1, litra f), i GDPR. Vores legitime interesse er en sikker, fejlfri og tilstrækkelig hurtig drift af MCP-adgangspunktet. Disse data sammenføres ikke med andre datakilder, og der foretages heller ingen profilering."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Brugsstatistik:</strong> Ud fra de samme forespørgsler fører MCP-serveren desuden en optælling i vores database på denne server. Den indeholder udelukkende sammenfattede værdier pr. time: adgangsvej, JSON-RPC-metode, værktøjsnavn og det anvendte klientprogram, hertil antallet af forespørgsler, fejl og nyåbnede sessioner samt svartiderne som sum og i grove trin. Som klientprogram gemmes kun et navn fra en fast liste over kendte programmer (for eksempel “claude-ai” eller “cursor”), og kun hvis det navn, som programmet selv oplyser ved forbindelsen, svarer til en post på denne liste eller begynder med den; så gemmes listens post, aldrig selve det oplyste navn. Ethvert andet navn tælles som “other”, et manglende som “unknown”. Tælleværdierne indeholder ingen IP-adresser, ingen sessionskendetegn, ingen værktøjsargumenter, ingen spørgsmålstekster, ingen stedoplysninger og ingen browseridentifikation (User-Agent), og de sammenføres ikke med andre data. Timeværdierne samles efter 90 dage til dagsværdier; dagsværdierne opbevares på ubestemt tid. ",
+      {
+        "when": "analytics",
+        "html": "Den detaljerede analyse er kun tilgængelig for os. Én gang om dagen overfører vi fra vores server en kalenderdags dagstotaler (efter koordineret verdenstid, UTC) til Google Analytics 4 (Google Ireland Limited, punkt 5) for dér at vurdere brugen af MCP-adgangspunktet ved siden af webstedets tal. Der overføres udelukkende tal under faste navne: antallet af forespørgsler, nyåbnede sessioner, værktøjskald, fejl (også opdelt i værktøjs- og serverfejl) og afviste forespørgsler, forespørgslerne pr. adgangsvej og adskilt i almindelige forespørgsler og automatiserede kald fra scannere, kaldene pr. værktøj og forespørgslerne pr. klientprogram fra den nævnte faste liste; vores egne testforespørgsler overføres kun særskilt herfra som ét enkelt tal. I Google Analytics’ standardrapporter bevares disse dagstotaler uden fast slutdato; den opbevaringsperiode for propertyen, der er beskrevet i punkt 5 (højst 14 måneder), gælder kun for dataene på hændelsesniveau i de udforskende analyser. Overførslen bærer et fast kendetegn for overførselsprocessen, der er ens for hver dag, og ingen IP-adresse, ingen placering, intet sessionskendetegn og ingen anden oplysning om en person; på din enhed gemmes eller aflæses intet til dette. Google modtager dermed ingen personoplysninger. Skulle dagstotalerne i et enkelt tilfælde alligevel vedrøre en person, behandler Google dem som vores databehandler på de betingelser, der er nævnt i punkt 5, herunder det dér nævnte grundlag for en overførsel til USA. Fra webstedets besøgstælling (punkt 4) overføres intet."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "Analysen er kun tilgængelig for os og videregives ikke til nogen."
+      },
+      " Formålet er at se, om og hvordan tjenesten bruges, hvilke værktøjer der er behov for, og om den svarer hurtigt nok. For så vidt der derved behandles personoplysninger, er retsgrundlaget artikel 6, stk. 1, litra f), i GDPR; vores legitime interesse er en behovstilpasset, fejlfri og tilstrækkelig hurtig drift af MCP-adgangspunktet."
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Kamionparkolók foglaltsága: az Ön megjegyzett elfogadása"
+  },
+  {
+    "p": "A kamionparkolók foglaltságát (Toll Collect, SID) az oldal csak akkor mutatja meg, ha a „Foglaltság megjelenítése” gombbal elfogadja a felhasználási feltételek 2. szakaszát. Csak ezzel a kattintással menti a böngészője az elfogadást a <code>localStorage</code> tárba (kulcs: <code>viafrei.sid.terms</code>): az elfogadott változat megjelölését és az időpontot. Így az oldal a következő látogatáskor nem kérdezi meg újra, és maga betölti a foglaltságot. A bejegyzés nem süti, és nem továbbítódik magától; a foglaltság betöltésekor az oldal csak a változat megjelölését küldi el a saját szerverünknek, ahogyan magánál a kattintásnál is; az időpont nem hagyja el az eszközét. A bejegyzés addig marad meg, amíg a számok mellett az „Elfogadásom elfelejtése” lehetőséget nem választja, vagy a böngészőjében nem törli e webhely adatait; ha a 2. szakasz új változata érvényes, többé nem számít, és az oldal újra kérdez. E kattintás nélkül semmi sem tárolódik, elmentett elfogadás nélkül pedig az oldal nem tölt be magától foglaltságot. <strong>Jogalap:</strong> a TDDDG 25. § (2) bekezdés 2. pontja (Ön kifejezetten kérte) és a GDPR 6. cikk (1) bekezdés b) pontja."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Megjegyzett oldalak, az Ön útvonala és a kapcsolat nélküli nézet"
+  },
+  {
+    "p": "Csak ha egy autópálya, hely, pályaudvar vagy szövetségi tartomány oldalán megnyomja az „Oldal megjegyzése” gombot, menti a böngészője a <code>viafrei.star</code> kulcs alatt a helyi tárjába (localStorage): az oldal elérési útját és nevét, autópályánál a számát, mikor látta utoljára az oldalt, hányszor, valamint e látogatás első közleményeinek azonosítóit és hosszait — csak azt, amit maga az oldal mutat, legfeljebb tizenkét oldalt. Ebből az oldal a következő látogatáskor megmutatja, mi új, mi szűnt meg, és mi lett hosszabb. Ha eltávolítja az utolsó megjegyzett oldalt, a kulcs törlődik. Ha megjegyzett egy autópályát, a kezdőlap a saját szerverünktől kérdezi le az állapotát; ehhez a kérés tartalmában csak az autópálya száma és a nyelv megy a szerverünkhöz, senki máshoz, és ebből semmit sem tárolunk. Szintén csak a megjegyzés után telepít a böngészője egy service workert, amely a legutóbb megnyitott legfeljebb 20 nyilvános oldalt az eszköze <code>vf-pages-1</code> gyorsítótárába teszi, hogy kapcsolat nélkül is olvashatók maradjanak az adataik időpontjával — soha olyan oldalt, amelyen üzemanyagárak vannak, soha személyes vagy magánoldalt, és soha egy oldal utólag betöltött részét. Mindebből semmi sem hagyja el az eszközét; a böngészője webhelyadataival együtt törölheti. <strong>Jogalap:</strong> a TDDDG 25. § (2) bekezdés 2. pontja (Ön kifejezetten kérte) és a GDPR 6. cikk (1) bekezdés b) pontja."
+  }
+]

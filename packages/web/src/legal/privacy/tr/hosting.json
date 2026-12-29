@@ -1,0 +1,13 @@
+[
+  {
+    "h2": "2. Barındırma"
+  },
+  {
+    "id": "hetzner",
+    "p": "Bu web sitesi Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Almanya şirketinin bir sunucusunda çalışır. Sunucu Almanya’dadır (Falkenstein/Vogtland veri merkezi). Sunucunun işletilmesinde sağlayıcı, madde 3’te belirtilen verileri bizim adımıza işler (GDPR m. 28)."
+  },
+  {
+    "id": "contabo",
+    "p": "Bu sunucuya taşınana kadar web sitesi Contabo GmbH’nin Almanya’da bulunan (Nürnberg veri merkezi) bir sanal sunucusunda çalışıyordu. Madde 3’te belirtilen ve o dönemden orada hâlâ saklanan verileri Contabo GmbH bizim adımıza işlemeyi sürdürür."
+  }
+]

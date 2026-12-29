@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Meklētājprogrammu robotu pārbaude"
+  },
+  {
+    "p": "Ja pieprasījums uzdodas par Google vai Microsoft Bing robotu un nāk no to publicēta adrešu diapazona, ar DNS palīdzību pārbaudām, vai IP adrese tiešām pieder operatoram (apgrieztā un tiešā vārda noskaidrošana). Šim nolūkam IP adrese kā DNS vaicājums caur mūsu mitināšanas nodrošinātāja Hetzner Online GmbH (apstrādātājs, sk. 2. punktu) vārdu noskaidrošanas serveriem tiek nosūtīta adreses turētāja (Google LLC vai Microsoft Corporation, iespējams, ASV) vārdu serveriem. IP adresi un rezultātu (apstiprināts/nav apstiprināts) glabājam tikai darba atmiņā, ne ilgāk kā 24 stundas (tehniskā augšējā robeža 7 dienas), nevis žurnālu datnēs."
+  },
+  {
+    "p": "<strong>Nolūks:</strong> aizsardzība pret pieprasījumiem, kas nepatiesi uzdodas par meklētājprogrammu, un taisnīga jaudas sadale. <strong>Juridiskais pamats:</strong> VDAR 6. panta 1. punkta f) apakšpunkts."
+  }
+]

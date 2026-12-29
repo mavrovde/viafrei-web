@@ -1,0 +1,49 @@
+[
+  {
+    "id": "cloudflare",
+    "h3": "Kiszolgálás a Cloudflare-en keresztül"
+  },
+  {
+    "p": "E szolgáltatás minden címét – a viafrei.de és a www.viafrei.de webhelyet, valamint az mcp.viafrei.de MCP-hozzáférési pontot – a Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA („Cloudflare”) hálózatán keresztül vezetjük. A Cloudflare fordított proxyként és tartalomszolgáltató hálózatként áll a kérő eszköz és a szerverünk között: a böngészője, illetve az eszközeinkhez forduló program a Cloudflare egyik adatközpontjával kapcsolódik össze, rendszerint egy közelivel; ott végződik a titkosított kapcsolat, a Cloudflare pedig a kérést új, szintén titkosított kapcsolaton továbbítja a szerverünknek, és visszaadja annak válaszát. A szerverünk az ezekre a címekre érkező kéréseket csak a Cloudflare-től fogadja el; a Cloudflare eközben olyan tanúsítvánnyal igazolja magát, amelyet csak a mi szerverünk ismer el. Az e-mail-forgalmunk nem a Cloudflare-en keresztül megy. A Cloudflare emellett a tartományunk névszervereit (DNS) is üzemelteti; névfeloldáskor a Cloudflare rendszerint csak annak a névszervernek a címét tudja meg, amelyet az eszköze ehhez használ, nem az Önét."
+  },
+  {
+    "p": "<strong>Megbízásunkból végzett adatfeldolgozás:</strong> a Cloudflare az adatokat a megbízásunkból dolgozza fel (a GDPR 28. cikke). Az alap a Cloudflare Data Processing Addenduma (2026. április 3-i, 6.4-es verzió), a Cloudflare önkiszolgáló felhasználási feltételeinek része, amelyek alapján a szolgáltatást az ingyenes csomagban használjuk; a webhelyekhez intézett kérésekre éppúgy kiterjed, mint a programozási felületekhez, így az MCP-hozzáférési pontunkhoz intézettekre."
+  },
+  {
+    "p": "<strong>Kezelt adatok:</strong> a Cloudflare minden, e címek egyikéhez intézett kérést teljes egészében megkap, azaz"
+  },
+  {
+    "ul": [
+      "a kérő eszköz IP-címét – a webhelynél az Ön eszközéét; az MCP-hozzáférési pontnál a kérő programét: hálózaton futó MI-asszisztensnél rendszerint szolgáltatója egyik szerveréét, a számítógépén futó programnál az Ön eszközéét,",
+      "a kérés dátumát és időpontját,",
+      "a megnyitott címet a paramétereivel (például kiválasztott témák vagy elküldött keresőszó),",
+      "a kérés fejléceit, köztük a böngészőazonosítót (User-Agent), a korábban meglátogatott oldalt (referrer), a nyelvi beállítást és e webhely sütijeit, az MCP-hozzáférési pontnál a munkamenet-azonosítót és minden más fejlécet is, amelyet a kérő program küld,",
+      "a kérés tartalmát, például a helykeresés szövegét, egy kerekített területet vagy „A helyzetem használata” után egyszer a pontos helyzetet (lásd „Az Ön helye a kezdőlapon”), az MCP-hozzáférési pontnál az eszközhívásokat az argumentumaikkal, például egy helyet, utat vagy koordinátákat,",
+      "a kapcsolat műszaki jellemzőit (például a TLS-verziót és a titkosítási eljárást),",
+      "a szerverünk válaszát."
+    ]
+  },
+  {
+    "p": "Az automatizált hozzáférések elleni védelemhez a Cloudflare ezek alapján az adatok alapján értékeli, hogy a kérés embertől vagy programtól származik-e. Ha a Cloudflare egy kérést gyanúsnak tart, az oldal helyett először egy ellenőrző oldalt mutathat, amelyen a Cloudflare egyik szkriptje a böngészőjében a böngésző műszaki jellemzőit vizsgálja; ez többnyire az Ön közreműködése nélkül történik. Webhelyünk változatlan fájljait (például stíluslapokat, szkripteket és képeket) a Cloudflare az adatközpontjaiban gyorsítótárazhatja; ezek nem tartalmaznak Önre vonatkozó adatot. Az MCP-hozzáférési pont válaszait a Cloudflare nem gyorsítótárazza. Az az IP-cím, amelyet szervereink a 3. pont szerint rögzítenek, az a cím, amelyet a Cloudflare a kérő eszközéként továbbít nekünk."
+  },
+  {
+    "id": "cloudflare-cookies",
+    "p": "<strong>Sütik:</strong> a botok felismeréséhez a Cloudflare a tartományunk alatt elhelyezheti a <code>__cf_bm</code> sütit. Ez a Cloudflare szerint titkosított adatokat tartalmaz, amelyekből a Cloudflare kiszámítja, hogy a kérés automatizált-e, valamint időadatokat; alkalmazásunk egyetlen azonosítójának sem felel meg, és a Cloudflare saját közlése szerint nem követi vele a felhasználókat webhelyről webhelyre. 30 perc tétlenség után lejár. Ha átjutott egy ellenőrző oldalon, a Cloudflare a <code>cf_clearance</code> sütit is elhelyezi, amely a sikeres ellenőrzés igazolását tartalmazza, hogy ne ellenőrizzék minden oldalon újra; érvényességét mi állítjuk be a Cloudflare-nél, az alapértelmezett 30 percet használjuk. Mi magunk e sütik egyikét sem értékeljük ki. E sütik tárolása és olvasása, valamint a böngészője jellemzőinek olvasása egy ellenőrzéskor feltétlenül szükséges ahhoz, hogy az automatizált tömeges kérések ellenére biztonságosan kiszolgálhassuk az Ön által megnyitott oldalt (TDDDG 25. § (2) bekezdés 2. pont), ezért nem igényel hozzájárulást."
+  },
+  {
+    "p": "<strong>Cél:</strong> a szolgáltatás biztonsága, védelem az automatizált tömeges kérésekkel, támadásokkal és túlterheléssel szemben, valamint az oldalak és válaszok gyors és megbízható kiszolgálása és a csak a Cloudflare-en keresztül elérhető szerverünk elrejtése. <strong>Jogalap:</strong> a GDPR 6. cikk (1) bekezdés f) pontja; jogos érdekünk, hogy a webhelyet és az MCP-hozzáférési pontot a látogatók és programjaik számára elérhetően és gyorsan tartsuk, és megvédjük a támadásoktól és az olyan programoktól, amelyek tömegesen és szabályaink ellenére hívják (vö. a GDPR (49) preambulumbekezdése). A sütikre a fent leírtak szerint a TDDDG 25. § (2) bekezdés 2. pontja is vonatkozik."
+  },
+  {
+    "p": "<strong>Tárolási idő:</strong> a Cloudflare szerint az egyes kérések naplói (HTTP request logs) alapértelmezés szerint nem tárolódnak; a tárolásukat nem kapcsoljuk be. Az összesített kiértékeléseket és a biztonsági eseményeket – olyan kérések adatait, amelyeket a Cloudflare ellenőrzött vagy elutasított, és amelyek tartalmazhatják az IP-címet, a megnyitott címet és a böngészőazonosítót – a Cloudflare az ingyenes csomagban saját közlése szerint legalább 31 napig bocsátja rendelkezésünkre a kezelőfelületén; csak ott nézzük meg, és nem vesszük át magunkhoz. Ezekre az adatokra a Cloudflare nem ad meg rögzített határidőt; a Data Processing Addendum szerint a Cloudflare addig tárolja az adatokat, amíg a szolgáltatás nyújtásához szükségesek, legkésőbb a szerződés végéig. A sütik a fent megadott határidők után lejárnak."
+  },
+  {
+    "p": "<strong>Továbbítás harmadik országokba:</strong> a Cloudflare, Inc. székhelye az USA-ban van, és világszerte működtet adatközpontokat; ezért az USA-ban vagy más harmadik országokban végzett adatkezelés nem zárható ki. Az alap az Európai Bizottság 2023. július 10-i megfelelőségi határozata az EU-U.S. Data Privacy Frameworkről (a GDPR 45. cikke); a Cloudflare, Inc. saját közlése szerint e keretrendszerben tanúsított. Kiegészítőleg a Data Processing Addendumban kikötött bizottsági általános adatvédelmi kikötések (a GDPR 46. cikk (2) bekezdés c) pontja) érvényesek, ha a határozat megszűnne. Nem zárható ki, hogy az USA hatóságai hozzáférnek ezekhez az adatokhoz."
+  },
+  {
+    "id": "cloudflare-widerspruch",
+    "p": "<strong>Tiltakozás:</strong> ez ellen az adatkezelés ellen a GDPR 21. cikke szerint, a saját helyzetével kapcsolatos okokból bármikor tiltakozhat, kötetlen formában, e-mailben a fenti címen. Mivel minden címünkhöz intézett minden kérés a Cloudflare-en keresztül megy, a webhelyünkhöz vagy az eszközeinkhez nincs a Cloudflare-t megkerülő út: az eszközeinket használó minden program is az mcp.viafrei.de címen, tehát a Cloudflare-en keresztül éri el őket. Ezen adatkezelés nélkül sem a webhelyet, sem az eszközeinket nem tudjuk Önnek nyújtani; csak úgy kerülheti el, ha nem nyitja meg a címeinket. A válaszaink alapjául szolgáló adatok nyílt adatok; minden válasz megnevezi a forrását, amelytől ezeket az adatokat nélkülünk is megkaphatja."
+  },
+  {
+    "p": "További információ a Cloudflare-től: <a href=\"https://www.cloudflare.com/privacypolicy/\" rel=\"noopener noreferrer\">cloudflare.com/privacypolicy</a>, a Data Processing Addendum: <a href=\"https://www.cloudflare.com/cloudflare-customer-dpa/\" rel=\"noopener noreferrer\">cloudflare.com/cloudflare-customer-dpa</a>, és a Cloudflare sütijei: <a href=\"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/\" rel=\"noopener noreferrer\">developers.cloudflare.com</a>."
+  }
+]

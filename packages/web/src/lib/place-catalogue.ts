@@ -9,6 +9,8 @@ import type { ApiCache } from "../api/cache.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, CATALOGUE_PATH, SITEMAP_API_TIMEOUT_MS, nextCursorOf, sitemapApiCache } from "./sitemap-api.js";
 import { withDeadline } from "./fill.js";
 import { SETTINGS } from "./settings.js";
+import { PLACE_SITEMAP_MIN_POPULATION } from "../site/discovery.js";
+import { isPlaceSlug } from "../site/places.js";
 import { isObj } from "../shared/json.js";
 
 /** One place page of the catalogue: its slug, its name and its Gemeinde key. */
@@ -32,12 +34,12 @@ function entriesOf(d: unknown): { readonly total: number; readonly rows: readonl
 }
 
 /** Every place page, following the catalogue's cursor; null when a page did not arrive or the pages do not add up. */
-async function readPlaceIndex(cache: ApiCache, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<readonly PlaceIndexEntry[] | null> {
+async function readPlaceIndex(cache: ApiCache, timeoutMs: number = SITEMAP_API_TIMEOUT_MS, minPopulation: number = PLACE_INDEX_MIN_POPULATION): Promise<readonly PlaceIndexEntry[] | null> {
   const rows: PlaceIndexEntry[] = [];
   let cursor: string | undefined;
   let total: number | null = null;
   for (let page = 0; page < CATALOGUE_MAX_PAGES; page++) {
-    const params = { kind: "places", limit: CATALOGUE_PAGE_LIMIT, min_population: PLACE_INDEX_MIN_POPULATION, ...(cursor === undefined ? {} : { cursor }) };
+    const params = { kind: "places", limit: CATALOGUE_PAGE_LIMIT, min_population: minPopulation, ...(cursor === undefined ? {} : { cursor }) };
     const a = await cache.get<unknown, typeof CATALOGUE_PATH>(CATALOGUE_PATH, params, { timeoutMs });
     if (a.state !== "fresh" && a.state !== "stale") return null;
     const got = entriesOf(a.envelope.data);
@@ -49,6 +51,15 @@ async function readPlaceIndex(cache: ApiCache, timeoutMs: number = SITEMAP_API_T
     cursor = next;
   }
   return null;
+}
+
+/**
+ * The places of a Land the sitemaps list, those of `PLACE_SITEMAP_MIN_POPULATION` people or more, by name (viafrei-web#358). The very list the place sitemap reads, held in the same
+ * cache: a Land page asks the API for it only where no sitemap has yet. Null when it did not arrive.
+ */
+export async function placesOfLand(cache: ApiCache, code: string, timeoutMs?: number): Promise<readonly PlaceIndexEntry[] | null> {
+  const listed = await readPlaceIndex(cache, timeoutMs, PLACE_SITEMAP_MIN_POPULATION);
+  return listed === null ? null : listed.filter((e) => e.ags?.startsWith(code) === true && isPlaceSlug(e.slug)).sort((a, b) => a.name.localeCompare(b.name, "de"));
 }
 
 /** The page slug of a Gemeinde key (`ags:05315000` or `05315000`); undefined when the list did not arrive, null for none. */

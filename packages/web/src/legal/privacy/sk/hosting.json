@@ -1,0 +1,13 @@
+[
+  {
+    "h2": "2. Hosting"
+  },
+  {
+    "id": "hetzner",
+    "p": "Tento web beží na serveri spoločnosti Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Nemecko. Server stojí v Nemecku (dátové centrum Falkenstein/Vogtland). Pri prevádzke servera spracúva poskytovateľ údaje uvedené v bode 3 v našom mene (čl. 28 GDPR)."
+  },
+  {
+    "id": "contabo",
+    "p": "Do presťahovania na tento server bežal web na virtuálnom serveri spoločnosti Contabo GmbH, ktorý stojí v Nemecku (dátové centrum Norimberg). Údaje uvedené v bode 3, ktoré sú tam z tohto obdobia ešte uložené, spracúva Contabo GmbH naďalej v našom mene."
+  }
+]

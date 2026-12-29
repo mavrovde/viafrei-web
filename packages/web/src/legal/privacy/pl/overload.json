@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Ochrona przed przeciążeniem"
+  },
+  {
+    "p": "Jeśli moc naszych serwerów przez chwilę nie wystarcza, by na czas wczytać stronę z danymi z naszej bazy danych, nie zaczynamy tej strony. Zamiast niej otrzymują Państwo krótką informację, która po krótkim czasie, z reguły najpóźniej po minucie, sama ponownie otwiera stronę. Tylko stronę wyszukiwania pokazujemy w takim przypadku w całości, zarówno ludziom, jak i programom, z komunikatem, że wyniki są w tej chwili niedostępne; sama nie otwiera się ponownie. Decyduje o tym wyłącznie zmierzony stan naszych serwerów; w danej chwili obowiązuje jednakowo dla wszystkich żądań. Nie liczymy w tym celu, ile stron otwiera dane łącze, nie oceniamy Państwa adresu IP, nie ustawiamy pliku cookie i nic nie zapisujemy na Państwa urządzeniu."
+  },
+  {
+    "p": "Niezależnie od tego Cloudflare i nasz serwer WWW ograniczają dla ochrony przed masowymi żądaniami, ile żądań może w krótkim czasie nadejść z jednego adresu IP. W tym celu krótkotrwale liczą żądania na adres IP; żądania ponad tę liczbę są odrzucane. Czy żądanie pochodzi od człowieka, czy od programu, aplikacja witryny ustala na czas żądania z identyfikacji przeglądarki, technicznych nagłówków i oznaczenia Cloudflare: programy nie otrzymują cen paliw, a zamiast informacji tylko pustą odpowiedź."
+  },
+  {
+    "p": "Jeśli z braku mocy serwerów nie możemy zacząć strony, odpowiadamy potwierdzonym wyszukiwarkom i asystentom AI, o ile jest dostępna, ostatnio utworzoną dla takiego żądania wersją strony. Rozpoznajemy je nie tylko po identyfikacji przeglądarki, lecz dopiero wtedy, gdy potwierdzony jest także ich adres IP. To sprawdzenie odbywa się przed aplikacją witryny: Cloudflare (wyżej w części „<a href=\"#cloudflare\">Dostarczanie przez Cloudflare</a>”) oznacza żądania robotów, które uważa za potwierdzone, a nasz serwer WWW porównuje adres IP żądania, które podaje się za robota Google lub Bing, z zakresami adresów publikowanymi przez tych operatorów. Aplikacja witryny czyta tylko ten wynik, dołączany do żądania; sama nie odpytuje usługi nazw, nie pobiera zakresów adresów i nie przechowuje wyniku sprawdzenia. Aplikacja witryny nie zapisuje wyniku. Niektóre z jej komunikatów roboczych pozwalają rozpoznać, że sprawa dotyczyła potwierdzonego robota, ale nie którego, i nie zawierają ani adresu IP, ani identyfikacji przeglądarki; serwer WWW odnotowuje go tylko w ustalonych danych swojego dziennika dostępu (wyżej w części „Witryna viafrei.de”, usunięcie po siedmiu dniach)."
+  },
+  {
+    "p": "Jeśli nie zaczniemy strony, aplikacja witryny zapisuje o tym wiersze w swoim dzienniku kontenera: wzór adresu strony (na przykład strony miejsca, bez miejsca), zmierzony czas oczekiwania, czas, po którym ponowne żądanie ma sens, kod stanu, czas przetwarzania i czy pokazano krótką informację – bez adresu IP i bez identyfikacji przeglądarki. Wiersze te mogą trafić do tabeli komunikatów o błędach (niżej) i są tam, jak opisano w części „<a href=\"#fehlermeldungen\">Komunikaty o błędach naszych usług</a>”, usuwane po 30 dniach. W dzienniku dostępu witryny (wyżej) odpowiedź pojawia się jak każda inna tylko ze swoim kodem stanu."
+  },
+  {
+    "p": "<strong>Cel:</strong> dostępność i bezpieczeństwo tego serwisu. <strong>Podstawa prawna:</strong> art. 6 ust. 1 lit. f) RODO; naszym prawnie uzasadnionym interesem jest utrzymanie dostępności stron dla odwiedzających także wtedy, gdy zautomatyzowane żądania przeciążają serwer (por. motyw 49 RODO)."
+  },
+  {
+    "p": "Poprzedzający serwer pośredniczący TLS (Caddy) nie prowadzi dla domeny viafrei.de dziennika dostępu. Powstają tam tylko komunikaty robocze usługi (na przykład błędy przy nawiązywaniu połączenia); trafiają one do dziennika systemd serwera i podlegają jego ograniczeniu wielkości i czasu."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "Przy wpisach z podanym miejscem pokazujemy odnośniki, które otwierają to miejsce w OpenStreetMap, w Google Maps, w Apple Maps lub w aplikacji map Państwa urządzenia. Który z tych odnośników się pojawia, nasz serwer ustala wyłącznie z identyfikacji przeglądarki (User-Agent) w Państwa żądaniu (Android, iPhone/iPad lub inne urządzenie); to przyporządkowanie nie jest rejestrowane w dziennikach ani przypisywane żadnej osobie. Przed kliknięciem nie ma połączenia z tymi dostawcami. Dopiero gdy klikną Państwo taki odnośnik, Państwa urządzenie łączy się z danym dostawcą i przekazuje mu współrzędne lub adres wpisu oraz, jak przy każdym otwarciu strony, Państwa adres IP i identyfikację przeglądarki; adres naszej strony nie jest przy tym przesyłany. Za dalsze przetwarzanie odpowiada dany dostawca; obowiązuje jego polityka prywatności. Podstawą prawną wyboru odnośnika jest art. 6 ust. 1 lit. f) RODO; naszym prawnie uzasadnionym interesem jest zaproponowanie Państwu miejsca w odpowiedniej aplikacji map."
+  }
+]

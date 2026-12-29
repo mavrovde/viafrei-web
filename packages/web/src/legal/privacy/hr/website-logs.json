@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Datoteke zapisnika poslužitelja"
+  },
+  {
+    "p": "Ova se usluga sastoji od dvije adrese: web-mjesta viafrei.de (i www.viafrei.de) i MCP pristupne točke mcp.viafrei.de, preko koje AI asistenti postavljaju upite našim alatima. Za njih nastaju različiti zapisnici. Nekadašnja stranica stanja i upravljačka konzola ukinute su (vidi <a href=\"#statusseite\">dolje</a>)."
+  },
+  {
+    "h3": "Web-mjesto viafrei.de"
+  },
+  {
+    "p": "Pri otvaranju viafrei.de web-poslužitelj koji isporučuje web-mjesto (nginx) upisuje zapis u zapisnik pristupa. Bilježe se:"
+  },
+  {
+    "ul": [
+      "IP adresa uređaja koji šalje zahtjev,",
+      "datum i vrijeme zahtjeva,",
+      "redak zahtjeva (metoda, tražena adresa, verzija protokola),",
+      "HTTP statusni kod i prenesena količina podataka u bajtovima,",
+      "prethodno posjećena stranica (referrer), ako je preglednik šalje,",
+      "identifikacija preglednika (User-Agent),",
+      "razvrstavanja zahtjeva koja izvodi poslužitelj: je li ga Cloudflare označio kao provjereni alat za indeksiranje tražilice ili umjetne inteligencije, nalazi li se IP adresa u objavljenim rasponima adresa operatera čiji alat za indeksiranje navodi identifikacija preglednika, koje je vrste identifikacija preglednika (tražilica, alat za indeksiranje, SEO alat ili nijedna) i jesu li ti popisi adresa stari najviše 14 dana,",
+      "signali „Global Privacy Control” (Sec-GPC) i „Do Not Track” (DNT), ako ih vaš preglednik šalje."
+    ]
+  },
+  {
+    "p": "<strong>Svrha:</strong> tehnički rad, stabilnost i sigurnost usluge — osobito prepoznavanje i razjašnjavanje smetnji i zlouporaba — te brojenje posjetitelja opisano u točki 4."
+  },
+  {
+    "p": "<strong>Pravna osnova:</strong> čl. 6. st. 1. točka (f) GDPR-a. Naš je legitimni interes siguran i nesmetan rad ovog web-mjesta. Ti se podaci ne spajaju s drugim izvorima podataka niti se analiziraju u svrhe oglašavanja."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Trajanje pohrane:</strong> zapisnici pristupa i pogrešaka svake se noći u ponoć (po njemačkom vremenu) zapisuju u novu datoteku, a svaka se datoteka sedmi dan nakon toga automatski briše. Ako web-poslužitelj u tom trenutku nije radio, brisanje se nadoknađuje pri sljedećem pokretanju; pri svakom puštanju u rad uz to provjeravamo da nijedan zapis nije stariji od sedam dana i jednog sata. Nema sigurnosne kopije ni arhiviranja tih zapisnika; starijih zapisa više nigdje nema."
+  }
+]

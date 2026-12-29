@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. Google Analytics — csak az Ön hozzájárulásával"
+  },
+  {
+    "p": "E szolgáltatás tartalmi oldalain (kezdőlap, csatlakozás, fejlesztők, vállalatok, az autópályák áttekintője és minden autópálya oldala) a használatot a Google Analytics 4 segítségével mérhetjük. A szolgáltatás csak azután töltődik be, hogy a tájékoztató ablakban az „Elfogadom” gombra kattintott. Addig semmi sem töltődik be a Google-tól, nem jön létre kapcsolat a Google-lal, és nem kerül elhelyezésre Google-süti (Google Consent Mode v2 alapmódban). Ha elutasítja, ez így is marad — minden későbbi látogatáskor is, amíg legkorábban hat hónap múlva újra meg nem kérdezzük. Az impresszum, ez a nyilatkozat, a hibaoldal, a helyoldalak, az üzemanyagoldal, a pályaudvarok áttekintője és minden pályaudvar oldala semmilyen elemzést nem tartalmaz."
+  },
+  {
+    "p": "<strong>Szolgáltató:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Írország („Google”). A Google az adatokat adatfeldolgozóként dolgozza fel számunkra; az alap az adatfeldolgozási feltételek (a GDPR 28. cikke), a Google Analytics felhasználási feltételeinek része."
+  },
+  {
+    "p": "<strong>Kezelt adatok:</strong>"
+  },
+  {
+    "ul": [
+      "az eszköze IP-címe (a Google szerint rövidítve, és nem tárolják),",
+      "a megnyitott oldal, a megtekintés időpontja és időtartama,",
+      "az autópálya-oldalakon az autópálya az oldal címének részeként — az oldal betöltésekor a kiválasztott szakasz, irány, szűrő vagy sugár nélkül, és soha az Ön helye vagy az, hogyan állapította meg azt az oldal,",
+      "a kezdőlapon az oldal címe a témaválasztásban kiválasztott témák nélkül — sem az oldal betöltésekor, sem amikor utána módosítja a választást, a helyoldalakon pedig, ahol ugyanez a választás áll, nem mérünk (lásd „Témaválasztás”),",
+      "a korábban meglátogatott oldal (referrer), ha a böngésző elküldi,",
+      "eszköz, operációs rendszer, böngésző, képernyőméret és nyelvi beállítás,",
+      "hozzávetőleges tartózkodási hely (ország és régió), az IP-címből levezetve,",
+      "a kezdőlapon, hogy az oldal milyen úton állapította meg az Ön helyét (böngésző, IP-cím, saját választás, elmentett választás vagy sehogyan) — soha maga a hely,",
+      "ha egy kártyánál további bejegyzéseket tölt be vagy frissíti azt: milyen fajta kártya, hányadik lépés, kézzel vagy automatikusan (minta), és hogy változott-e a tartalom — soha az, mit mutat a kártya, és soha az Ön helye,",
+      "a vállalatok oldalán, hogy melyik gombra kattint (kísérleti projekt, kapcsolat vagy élő válasz) — soha az e-mail-cím, azt pedig, hogy utána ír-e üzenetet, az oldal nem tudja meg,",
+      "a fejlesztők oldalán, hogy kimásolt egy konfigurációt vagy a curl parancsot, és melyik lapfülről — soha az, mit másolt ki,",
+      "egy álnevesített azonosító, amelyet a Google a hozzájárulása után a <code>_ga</code> és a <code>_ga_&lt;Container-ID&gt;</code> sütiben az eszközén tárol."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Automatikusan rögzített események:</strong> a tulajdonunknál a Google Analytics „továbbfejlesztett mérése” be van kapcsolva. A hozzájárulása után a Google Analytics ezért a maga az oldal által jelentett oldalmegtekintések mellett önállóan rögzíti a következő eseményeket."
+  },
+  {
+    "ul": [
+      "<strong>Görgetés:</strong> hogy elérte egy oldal végét (magasságának 90 százalékát), az oldalon addig eltöltött aktív idővel.",
+      "<strong>Keresés:</strong> az autópályák áttekintőjében az a szó, amelyet a keresőmezőjébe beírt; a keresés után <code>q</code> néven áll a címben, például <code>?q=7</code>. Egyetlen más mért oldalon sincs meg egyik sem azon címparaméterek közül, amelyekről a Google a keresést felismeri (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>). Amit az oldalak tetején lévő keresőmezőbe vagy a helysáv mezőjébe beír, csak elküldés után áll egy címben, mégpedig a találati oldaléban, és ezt az oldalt a Google Analytics nem méri (lásd „Keresés”); a helysávban választott hely soha nem áll keresési paraméterben, és nem jut el a Google-hoz.",
+      "<strong>Űrlapok:</strong> hogy elkezd használni egy űrlapot, és hogy elküldi, az azonosítójával, nevével és célcímével, elküldéskor a gomb feliratával — soha az, amit beleírt vagy benne kiválasztott (a keresőszóról lásd „Keresés”). A mért oldalakon csak hat űrlap van: az oldalak tetején lévő keresés és a helysáv keresése, amelyek célcíme a nem mért találati oldal, a kezdőlap kártyái fölötti témaválasztás, amelynek kiválasztott témái <code>topics</code> néven állnak a címben, az autópályák áttekintőjének keresése, az autópálya-oldal keresése, amelynek szava <code>find</code> néven áll a címben, ezért nem ismerik fel keresésként, és a szakasz, az irány és a rétegek választása az autópálya-oldalon.",
+      "<strong>Fájlok:</strong> ha egy fájlra mutató hivatkozásra kattint, például egy ZIP-fájlra, amelyre egy adatszolgáltató forrásmegjelölése mutat, annak címe, neve és kiterjesztése, valamint a hivatkozás felirata.",
+      "<strong>Videók:</strong> oldalaink nem ágyaznak be videókat; ezért ilyen esemény nem keletkezik."
+    ]
+  },
+  {
+    "p": "<strong>Cél:</strong> elérésmérés — hányan nyitják meg a webhelyet, és mely tartalmakat találják meg. Ezeket az adatokat semmilyen más adatforrással nem kapcsoljuk össze, nem használjuk reklámra, és nem vonunk le következtetéseket egyes személyekről."
+  },
+  {
+    "p": "<strong>Jogalap:</strong> az Ön hozzájárulása a GDPR 6. cikk (1) bekezdés a) pontja szerint; az eszközén lévő információk tárolására és olvasására a TDDDG 25. § (1) bekezdése."
+  },
+  {
+    "p": "<strong>Továbbítás az USA-ba:</strong> a Google Ireland adatokat továbbíthat az USA-beli Google LLC-nek. Az alap az Európai Bizottság 2023. július 10-i megfelelőségi határozata az EU-U.S. Data Privacy Frameworkről; a Google LLC e keretrendszerben tanúsított. Kiegészítőleg a Bizottság általános adatvédelmi kikötései (a GDPR 46. cikk (2) bekezdés c) pontja) érvényesek, ha a határozat megszűnne. Nem zárható ki, hogy az USA hatóságai hozzáférnek ezekhez az adatokhoz."
+  },
+  {
+    "p": "<strong>Tárolási idő:</strong> hogy a Google meddig tárolja az esemény- és felhasználói adatokat, a tulajdon beállításaiban van rögzítve; a Google Analytics 4 ehhez legfeljebb 14 hónapot enged meg. Az említett sütik legkésőbb két év után lejárnak. A jelenleg beállított tárolási időt a fenti e-mail-címre küldött kérésre közöljük Önnel."
+  },
+  {
+    "p": "<strong>Visszavonás:</strong> a hozzájárulását bármikor, a jövőre nézve visszavonhatja — ugyanolyan egyszerűen, ahogyan megadta (a GDPR 7. cikk (3) bekezdése):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> Ez törli az ezen az eszközön elmentett döntést, valamint a <code>_ga</code> és a <code>_ga_&lt;Container-ID&gt;</code> sütit, amelyet a Google a hozzájárulása után helyezett el. Egy tartalmi oldal következő megnyitásakor újra megkérdezzük, és addig semmi sem töltődik be.",
+      "Ettől függetlenül telepítheti a Google böngészőbővítményét a Google Analytics kikapcsolására: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "Vagy törölje e webhely adatait a böngészője beállításaiban."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "Magát a döntését nem tároljuk nálunk: a böngészője <code>localStorage</code> tárában áll (kulcs: <code>viafrei.consent.analytics</code>), nem hagyja el az eszközét, és nem süti. Csak a döntés és meghozatalának napja tárolódik. A hozzájárulás tizenkét hónapig, az elutasítás hat hónapig (180 napig) érvényes; ezután egy tartalmi oldal következő megnyitásakor újra megkérdezzük, soha nem korábban, és amíg nem válaszol, semmi sem töltődik be. Az oldalak legalján lévő „Adatvédelmi beállítások” hivatkozáson láthatja a jelenlegi döntését, és bármikor mindkét irányban módosíthatja; az elemzés nélküli oldalakon ilyenkor hozzájárulás után sem töltődik be semmi. A TDDDG 25. §-a az Ön végberendezésében tárolt minden információra vonatkozik, nem csak a sütikre; ez az egy bejegyzés azonban feltétlenül szükséges ahhoz, hogy a döntését — különösen az elutasítást — egyáltalán figyelembe lehessen venni, ezért a TDDDG 25. § (2) bekezdés 2. pontja szerint nem igényel hozzájárulást."
+  },
+  {
+    "p": "További információ a Google-tól: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

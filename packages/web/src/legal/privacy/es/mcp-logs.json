@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "Punto de acceso MCP mcp.viafrei.de"
+  },
+  {
+    "p": "Para las solicitudes a mcp.viafrei.de, el proxy TLS antepuesto (Caddy) lleva un registro de acceso propio. Por cada solicitud se escribe una línea (en formato JSON). Contiene:"
+  },
+  {
+    "ul": [
+      "la fecha y la hora de la solicitud,",
+      "la dirección IP abreviada del dispositivo que hace la solicitud (en IPv4 los tres primeros bloques, es decir, /24; en IPv6 los primeros 48 bits, es decir, /48), tanto como dirección de la conexión (es la dirección del servidor de Cloudflare por el que llegó la solicitud) como en forma de dirección de cliente determinada,",
+      "el puerto de origen de la conexión,",
+      "el protocolo y la versión de HTTP,",
+      "el método HTTP,",
+      "el nombre de host solicitado,",
+      "la ruta solicitada, incluidos sus parámetros de consulta, con excepción del parámetro de sesión <code>sessionId</code>,",
+      "la cantidad de datos recibida, el tamaño de la respuesta en bytes, el código de estado HTTP y la duración del procesamiento,",
+      "en HTTPS, los parámetros de la conexión cifrada entre Cloudflare y nuestro servidor (versión del protocolo TLS, procedimiento de cifrado, nombre de servidor solicitado) — la conexión cifrada de su dispositivo termina en Cloudflare, sus parámetros no nos llegan,",
+      "exactamente tres cabeceras de la solicitud: la identificación del programa que hace la solicitud (User-Agent), Accept y Content-Type."
+    ]
+  },
+  {
+    "p": "Todas las demás cabeceras de la solicitud y todas las cabeceras de la respuesta se desechan por completo y no se guardan — entre ellas Authorization, Cookie, identificadores de sesión, el referente y las cabeceras de reenvío que podrían contener una dirección IP completa."
+  },
+  {
+    "p": "<strong>Plazo de conservación:</strong> el registro se rota a diario (y además en cuanto alcanza 50 MB). Los archivos rotados se comprimen y se eliminan a más tardar a los cinco días; una entrada se conserva así como máximo unos siete días. Se mantienen como máximo siete archivos rotados. La rotación y la eliminación tienen lugar cuando llega la siguiente solicitud; si el punto de acceso no recibe solicitudes, el archivo antiguo permanece hasta entonces."
+  },
+  {
+    "p": "Además, el propio servidor MCP escribe una línea de registro por solicitud. Contiene: el momento, la vía de acceso (Streamable HTTP o el más antiguo HTTP+SSE), el método JSON-RPC llamado, en una llamada a herramienta el nombre de la herramienta, el código de estado, en una respuesta por HTTP+SSE la indicación de si era un mensaje de error, en un rechazo por demasiadas solicitudes el tipo de límite superado, la duración del procesamiento y el número de solicitudes que a su llegada esperaban una conexión libre a la base de datos. Esta línea de solicitud no contiene ninguna dirección IP, ningún identificador de sesión, ningún User-Agent y ningún argumento de herramienta."
+  },
+  {
+    "p": "Las líneas de solicitud van al registro de contenedor del servidor MCP, junto con sus mensajes de funcionamiento y de error; estos pueden contener en casos concretos un número de parada consultado o, si falla la entrega de un aviso de observación, un identificador de sesión. El registro de contenedor no se limita por tiempo, sino por tamaño: un búfer rotatorio de como máximo cinco archivos de 10 MB cada uno (en total, por tanto, unos 50 MB como máximo). Si el búfer está lleno, las entradas más antiguas se sobrescriben automáticamente; cuántos días abarca esto depende únicamente del volumen de solicitudes. Al reconstruir el contenedor, el registro se elimina por completo; no hay copia de seguridad ni archivo. La única excepción son los mensajes de advertencia y de error que contiene: los incorporamos, depurados previamente, a nuestra base de datos, como se describe en «<a href=\"#fehlermeldungen\">Mensajes de error de nuestros servicios</a>»."
+  },
+  {
+    "p": "<strong>Finalidad:</strong> el funcionamiento y la seguridad del servicio, así como el diagnóstico de errores y tiempos de respuesta."
+  },
+  {
+    "p": "<strong>Base jurídica:</strong> art. 6, apartado 1, letra f), del RGPD. Nuestro interés legítimo es el funcionamiento seguro, sin averías y suficientemente rápido del punto de acceso MCP. Estos datos no se combinan con otras fuentes de datos ni se elaboran perfiles."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Estadística de uso:</strong> a partir de las mismas solicitudes, el servidor MCP lleva además un recuento en nuestra base de datos en este servidor. Contiene exclusivamente valores agregados por hora: vía de acceso, método JSON-RPC, nombre de la herramienta y el programa cliente utilizado, junto con el número de solicitudes, de errores y de sesiones recién abiertas, y los tiempos de respuesta como suma y en niveles aproximados. Como programa cliente solo se guarda un nombre de una lista fija de programas conocidos (por ejemplo, «claude-ai» o «cursor»), y solo si el nombre que el propio programa comunica al establecer la conexión coincide con una entrada de esta lista o comienza por ella; se guarda entonces la entrada de la lista, nunca el nombre comunicado. Cualquier otro nombre se cuenta como «other», y uno ausente como «unknown». Los valores de recuento no contienen direcciones IP, identificadores de sesión, argumentos de herramientas, textos de preguntas, datos de lugar ni identificación del navegador (User-Agent), y no se combinan con otros datos. Los valores por hora se agrupan en valores diarios a los 90 días; los valores diarios se conservan por tiempo indefinido. ",
+      {
+        "when": "analytics",
+        "html": "El análisis detallado solo es accesible para nosotros. Una vez al día transmitimos desde nuestro servidor los totales diarios de un día natural (según el tiempo universal coordinado, UTC) a Google Analytics 4 (Google Ireland Limited, punto 5), para analizar allí el uso del punto de acceso MCP junto a las cifras del sitio web. Se transmiten exclusivamente números bajo nombres fijos: el número de solicitudes, de sesiones recién abiertas, de llamadas a herramientas, de errores (también desglosados en errores de herramienta y de servidor) y de solicitudes rechazadas, las solicitudes por vía de acceso y separadas en solicitudes ordinarias y consultas automatizadas de escáneres, las llamadas por herramienta y las solicitudes por programa cliente de la lista fija mencionada; nuestras propias consultas de prueba se transmiten solo aparte, como un único número. En los informes estándar de Google Analytics, estos totales diarios se conservan sin un final fijo; el plazo de conservación de la propiedad descrito en el punto 5 (como máximo 14 meses) rige solo para los datos a nivel de evento en las exploraciones. La transmisión lleva un identificador fijo del proceso de transmisión, igual para cada día, y ninguna dirección IP, ninguna ubicación, ningún identificador de sesión ni ningún otro dato sobre una persona; para ello no se guarda ni se lee nada en su dispositivo. Google no recibe así ningún dato personal. Si, no obstante, los totales diarios guardaran en un caso concreto relación con una persona, Google los trata como encargado del tratamiento nuestro en las condiciones mencionadas en el punto 5, incluida la base allí mencionada para una transferencia a EE. UU. Del recuento de visitantes del sitio web (punto 4) no se transmite nada."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "El análisis solo es accesible para nosotros y no se comunica a nadie."
+      },
+      " La finalidad es saber si el servicio se utiliza y cómo, qué herramientas se necesitan y si responde con suficiente rapidez. En la medida en que se traten datos personales, la base jurídica es el art. 6, apartado 1, letra f), del RGPD; nuestro interés legítimo es el funcionamiento del punto de acceso MCP adecuado a las necesidades, sin averías y suficientemente rápido."
+    ]
+  }
+]

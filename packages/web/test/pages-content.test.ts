@@ -19,8 +19,9 @@ import { CONNECT_PROMPTS, GRADED_PROMPT_LANGS } from "../src/site/connect-prompt
 import { PUBLIC_REPOS } from "../src/site/structured-data.js";
 import { NOT_COVERED } from "../src/site/not-covered.js";
 import { MissingIdentity, REQUIRED_IDENTITY, identityOrError, readIdentity } from "../src/lib/identity.js";
+import { isCopy } from "../src/i18n/original.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
-import { LIVE_LANGS, PAGES } from "../src/site/pages.js";
+import { LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
 import { siteCss } from "./site-css.js";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -205,13 +206,11 @@ describe("claims (#144), in every live language", () => {
 });
 
 describe("sitemap (#380)", () => {
-  it("lists every page but the 404 in de and en (#49), with alternates in every reviewed language", () => {
+  it("lists every page but the 404 in every language it is written in", () => {
     const xml = sitemapXml();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(locs).toHaveLength((PAGES.length - 1) * 2);
-    for (const l of LIVE_LANGS) expect(xml).toContain(`hreflang="${l}"`);
+    expect(locs).toEqual(PAGES.filter((p) => p.id !== "404").flatMap((p) => LIVE_LANGS.filter((l) => !isCopy(p.id, l)).map((l) => `https://viafrei.de${pathFor(p.id, l)}`)));
     expect(xml).not.toMatch(/\/404/);
-    expect(xml).toContain('hreflang="x-default"');
     // one catalogue per live language, and no stray one
     expect(readdirSync(join(WEB, "src", "i18n")).filter((f) => f.endsWith(".json")).sort()).toEqual([...LIVE_LANGS].map((l) => `${l}.json`).sort());
   });

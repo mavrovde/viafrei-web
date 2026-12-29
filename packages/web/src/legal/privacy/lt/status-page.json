@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Buvęs būsenos puslapis ir valdymo konsolė (nutraukti 2026 m. lapkričio 18 d.)"
+  },
+  {
+    "p": "Iki 2026 m. lapkričio 18 d. adresu status.viafrei.de eksploatavome būsenos puslapį, o adresu admin.viafrei.de — valdymo konsolę; abu buvo prieinami tik operatoriui. Abu adresai išjungti, o jų įrašai vardų tarnyboje ištrinti. Konsolės slapukai (operatoriaus prisijungimas) nebeįrašomi. Svetainės viafrei.de ir MCP prieigos taško lankytojai konsolėje niekada nebuvo registruojami: ji nesaugojo duomenų iš jų užklausų, o apie būsenos puslapio atvėrimą prieigos žurnalo nerašėme."
+  },
+  {
+    "p": "Išlieka konsolės audito žurnalas. Kiekvienam įrašui jame yra laikas, veikęs asmuo (operatorius), veiksmas, paliesta funkcija ar nuostata, reikšmės prieš ir po, rezultatas ir operatoriaus IP adresas, iš kurio atėjo užklausa; jis susijęs tik su operatoriaus veiksmais (BDAR 6 straipsnio 1 dalies f punktas: veikimo pakeitimų atsekamumas, piktnaudžiavimo atpažinimas). Vėliau jo pakeisti negalima, su viena išimtimi: praėjus dvylikai mėnesių nuo įrašo jo IP adresas automatiškai ištrinamas; įrašas paskui išlieka be IP adreso ir nebegali būti priskirtas jokiam asmeniui, išskyrus operatorių. Mūsų naktinėse atsarginėse kopijose adresas dar yra, kol atitinkama kopija ištrinama įprasto keitimo metu; laikome tik septynias naujausias kopijas. Šio pranešimo metu audito žurnale įrašų nėra. Išlieka ir suvestinė veikimo statistika (užklausų ir duomenų šaltinių skaičiavimo reikšmės be duomenų apie atskirus asmenis)."
+  }
+]

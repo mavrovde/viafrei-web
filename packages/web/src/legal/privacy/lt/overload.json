@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Apsauga nuo perkrovos"
+  },
+  {
+    "p": "Jei mūsų serverių pajėgumo akimirkai nepakanka laiku įkelti puslapio su duomenimis iš mūsų duomenų bazės, šio puslapio nepradedame. Vietoj jo gaunate trumpą pranešimą, kuris po trumpo laiko, paprastai ne vėliau kaip po minutės, pats atveria puslapį iš naujo. Tik paieškos puslapį tokiu atveju rodome visą, ir žmonėms, ir programoms, su pranešimu, kad rezultatų šiuo metu nėra; jis pats iš naujo neatsiveria. Apie tai sprendžia tik išmatuota mūsų serverių būklė; tą akimirką ji galioja vienodai visoms užklausoms. Tam neskaičiuojame, kiek puslapių atveria vienas ryšys, nevertiname jūsų IP adreso, neįrašome slapuko ir nieko nesaugome jūsų įrenginyje."
+  },
+  {
+    "p": "Nepriklausomai nuo to „Cloudflare“ ir mūsų žiniatinklio serveris, saugodamiesi nuo masinių užklausų, riboja, kiek užklausų per trumpą laiką gali ateiti iš vieno IP adreso. Tam jie trumpai skaičiuoja užklausas pagal IP adresą; šią ribą viršijančios užklausos atmetamos. Ar užklausa ateina iš žmogaus, ar iš programos, svetainės programa užklausos trukmei nustato iš naršyklės identifikacijos, techninių antraščių ir „Cloudflare“ žymos: programos degalų kainų negauna, o vietoj pranešimo gauna tik tuščią atsakymą."
+  },
+  {
+    "p": "Jei dėl serverio pajėgumo trūkumo puslapio pradėti negalime, patvirtintoms paieškos sistemoms ir DI asistentams atsakome, jei ji yra, paskutine tokiai užklausai sukurta puslapio versija. Atpažįstame juos ne vien pagal naršyklės identifikaciją, o tik tada, kai patvirtintas ir jų IP adresas. Šis tikrinimas vyksta prieš svetainės programą: „Cloudflare“ (pirmiau skyriuje „<a href=\"#cloudflare\">Pateikimas per „Cloudflare“</a>“) pažymi robotų, kuriuos laiko patvirtintais, užklausas, o mūsų žiniatinklio serveris užklausos, prisistatančios „Google“ ar „Bing“ robotu, IP adresą lygina su adresų ruožais, kuriuos šie operatoriai skelbia. Svetainės programa skaito tik šį su užklausa perduodamą rezultatą; pati ji neklausia vardų tarnybos, negauna adresų ruožų ir nelaiko tikrinimo rezultato. Svetainės programa rezultato nesaugo. Kai kurie jos veikimo pranešimai leidžia suprasti, kad paliestas patvirtintas robotas, bet ne kuris, ir juose nėra nei IP adreso, nei naršyklės identifikacijos; žiniatinklio serveris jį pažymi tik išvestiniuose savo prieigos žurnalo duomenyse (pirmiau skyriuje „Svetainė viafrei.de“, ištrinama po septynių dienų)."
+  },
+  {
+    "p": "Jei puslapio nepradedame, svetainės programa apie tai įrašo eilutes į savo konteinerio žurnalą: puslapio adreso šabloną (pavyzdžiui, vietos puslapio, be vietos), išmatuotą laukimo laiką, laiką, po kurio nauja užklausa turi prasmę, būsenos kodą, apdorojimo trukmę ir ar buvo parodytas trumpas pranešimas – be IP adreso ir be naršyklės identifikacijos. Šios eilutės gali patekti į klaidų pranešimų lentelę (toliau) ir ten, kaip aprašyta skyriuje „<a href=\"#fehlermeldungen\">Mūsų tarnybų klaidų pranešimai</a>“, ištrinamos po 30 dienų. Svetainės prieigos žurnale (pirmiau) atsakymas, kaip ir kiekvienas kitas, pasirodo tik su savo būsenos kodu."
+  },
+  {
+    "p": "<strong>Tikslas:</strong> šios paslaugos prieinamumas ir saugumas. <strong>Teisinis pagrindas:</strong> BDAR 6 straipsnio 1 dalies f punktas; mūsų teisėtas interesas — išlaikyti puslapius pasiekiamus lankytojams ir tada, kai automatizuotos užklausos perkrauna serverį (plg. BDAR 49 konstatuojamąją dalį)."
+  },
+  {
+    "p": "Priekyje esantis TLS tarpinis serveris (Caddy) domenui viafrei.de prieigos žurnalo neveda. Ten atsiranda tik tarnybos veikimo pranešimai (pavyzdžiui, klaidos užmezgant ryšį); jie patenka į serverio „systemd“ žurnalą ir jiems taikomas jo dydžio ir laiko ribojimas."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "Prie įrašų su vietos duomenimis rodome nuorodas, kurios vietą atveria „OpenStreetMap“, „Google Maps“, „Apple Maps“ arba jūsų įrenginio žemėlapių programoje. Kuri iš šių nuorodų pasirodo, mūsų serveris nustato tik iš jūsų užklausos naršyklės identifikacijos (User-Agent) („Android“, „iPhone“/„iPad“ arba kitas įrenginys); šis priskyrimas neįrašomas į žurnalus ir nesusiejamas su jokiu asmeniu. Prieš spustelėjimą ryšio su šiais teikėjais nėra. Tik kai spustelite tokią nuorodą, jūsų įrenginys kreipiasi į atitinkamą teikėją ir jam perduoda įrašo koordinates ar adresą, taip pat, kaip ir atveriant bet kurį puslapį, jūsų IP adresą ir naršyklės identifikaciją; mūsų puslapio adresas nesiunčiamas. Už tolesnį tvarkymą atsako atitinkamas teikėjas; galioja jo privatumo pareiškimas. Nuorodos parinkimo teisinis pagrindas yra BDAR 6 straipsnio 1 dalies f punktas; mūsų teisėtas interesas — pasiūlyti jums vietą tinkamoje žemėlapių programoje."
+  }
+]

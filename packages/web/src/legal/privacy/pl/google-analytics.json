@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. Google Analytics — tylko za Państwa zgodą"
+  },
+  {
+    "p": "Na stronach z treścią tego serwisu (strona główna, połącz, programiści, firmy, przegląd autostrad i strona każdej autostrady) możemy mierzyć korzystanie za pomocą Google Analytics 4. Usługa jest wczytywana dopiero po kliknięciu przez Państwa „Zgadzam się” w oknie informacyjnym. Do tego czasu nic nie jest wczytywane z Google, nie powstaje żadne połączenie z Google i nie jest ustawiany żaden plik cookie Google (Google Consent Mode v2 w trybie podstawowym). Jeśli Państwo odmówią, tak pozostaje — także przy każdej późniejszej wizycie, dopóki najwcześniej po sześciu miesiącach nie zapytamy ponownie. Nota prawna, niniejsza polityka, strona błędu, strony miejsc, strona paliw, przegląd stacji i strona każdej stacji nie zawierają żadnej analizy."
+  },
+  {
+    "p": "<strong>Dostawca:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlandia („Google”). Google przetwarza dane dla nas jako podmiot przetwarzający; podstawą są warunki przetwarzania danych (art. 28 RODO), które są częścią warunków korzystania z Google Analytics."
+  },
+  {
+    "p": "<strong>Przetwarzane dane:</strong>"
+  },
+  {
+    "ul": [
+      "adres IP Państwa urządzenia (według Google skrócony i niezapisywany),",
+      "otwarta strona, moment i czas trwania wyświetlenia,",
+      "na stronach autostrad autostrada jako część adresu strony — przy wczytywaniu strony bez wybranego odcinka, kierunku, filtra lub promienia i nigdy Państwa miejsce ani sposób, w jaki strona je ustaliła,",
+      "na stronie głównej adres strony bez tematów wybranych w wyborze tematów — ani przy wczytywaniu strony, ani gdy później zmienią Państwo wybór, a na stronach miejsc, gdzie znajduje się ten sam wybór, nie prowadzi się pomiaru (zob. „Wybór tematów”),",
+      "poprzednio odwiedzona strona (referrer), o ile przeglądarka ją przesyła,",
+      "urządzenie, system operacyjny, przeglądarka, rozmiar ekranu i ustawienie języka,",
+      "przybliżona lokalizacja (kraj i region), ustalona z adresu IP,",
+      "na stronie głównej, jaką drogą strona ustaliła Państwa miejsce (przeglądarka, adres IP, własny wybór, zapisany wybór lub żadna) — nigdy samo miejsce,",
+      "gdy wczytują Państwo kolejne wpisy karty lub ją odświeżają: jaki rodzaj karty, który z kolei krok, ręcznie czy automatycznie (próba) i czy treść się zmieniła — nigdy, co pokazuje karta, i nigdy Państwa miejsce,",
+      "na stronie dla firm, który z przycisków Państwo klikają (projekt pilotażowy, kontakt lub odpowiedź na żywo) — nigdy adres e-mail, a czy potem napiszą Państwo wiadomość, strona się nie dowiaduje,",
+      "na stronie dla programistów, że skopiowali Państwo konfigurację lub polecenie curl i z której karty — nigdy, co zostało skopiowane,",
+      "pseudonimowy identyfikator, który Google po Państwa zgodzie zapisuje w plikach cookie <code>_ga</code> i <code>_ga_&lt;Container-ID&gt;</code> na Państwa urządzeniu."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Automatycznie rejestrowane zdarzenia:</strong> dla naszej usługi włączony jest „pomiar zaawansowany” Google Analytics. Po Państwa zgodzie Google Analytics rejestruje więc oprócz wyświetleń stron, które zgłasza sama strona, samodzielnie następujące zdarzenia."
+  },
+  {
+    "ul": [
+      "<strong>Przewijanie:</strong> że dotarli Państwo do końca strony (90 procent jej wysokości), wraz z dotychczasowym czasem aktywności na stronie.",
+      "<strong>Wyszukiwanie:</strong> w przeglądzie autostrad hasło wpisane w jego polu wyszukiwania; po wyszukaniu znajduje się ono jako <code>q</code> w adresie, na przykład <code>?q=7</code>. Żadna inna mierzona strona nie ma parametru adresu, po którym Google rozpoznaje wyszukiwanie (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>). To, co wpisują Państwo w polu wyszukiwania u góry każdej strony lub w polu paska miejsca, trafia do adresu dopiero po wysłaniu, do adresu strony wyników wyszukiwania, a tej strony Google Analytics nie mierzy (zob. „Wyszukiwanie”); miejsce wybrane w pasku miejsca nigdy nie znajduje się w parametrze wyszukiwania i nie trafia do Google.",
+      "<strong>Formularze:</strong> że zaczynają Państwo używać formularza i że go wysyłają, wraz z jego identyfikatorem, nazwą i adresem docelowym, a przy wysłaniu z napisem na przycisku — nigdy, co w nim wpisano lub wybrano (o haśle wyszukiwania zob. „Wyszukiwanie”). Na mierzonych stronach jest tylko sześć formularzy: wyszukiwanie u góry każdej strony i wyszukiwanie paska miejsca, których adresem docelowym jest niemierzona strona wyników wyszukiwania, wybór tematów nad kartami strony głównej, którego wybrane tematy znajdują się jako <code>topics</code> w adresie, wyszukiwanie w przeglądzie autostrad, wyszukiwanie na stronie autostrady, którego hasło znajduje się jako <code>find</code> w adresie i dlatego nie jest rozpoznawane jako wyszukiwanie, oraz wybór odcinka, kierunku i warstw na stronie autostrady.",
+      "<strong>Pliki:</strong> jeśli klikną Państwo odnośnik do pliku, na przykład do pliku ZIP, do którego odsyła podanie źródła dostawcy danych, jego adres, nazwa i rozszerzenie oraz tekst odnośnika.",
+      "<strong>Filmy:</strong> nasze strony nie zawierają osadzonych filmów; nie powstaje więc żadne takie zdarzenie."
+    ]
+  },
+  {
+    "p": "<strong>Cel:</strong> pomiar zasięgu — ile osób otwiera witrynę i jakie treści są znajdowane. Nie łączymy tych danych z żadnym innym źródłem danych, nie używamy ich do reklamy i nie wyciągamy wniosków o poszczególnych osobach."
+  },
+  {
+    "p": "<strong>Podstawa prawna:</strong> Państwa zgoda na podstawie art. 6 ust. 1 lit. a) RODO; w odniesieniu do zapisywania i odczytywania informacji na Państwa urządzeniu § 25 ust. 1 TDDDG."
+  },
+  {
+    "p": "<strong>Przekazywanie do USA:</strong> Google Ireland może przekazywać dane do Google LLC w USA. Podstawą jest decyzja Komisji Europejskiej stwierdzająca odpowiedni stopień ochrony w ramach EU-U.S. Data Privacy Framework z 10 lipca 2023 r.; Google LLC posiada certyfikat w tych ramach. Uzupełniająco obowiązują standardowe klauzule ochrony danych Komisji (art. 46 ust. 2 lit. c) RODO), na wypadek gdyby decyzja przestała obowiązywać. Nie można wykluczyć, że organy USA uzyskają dostęp do tych danych."
+  },
+  {
+    "p": "<strong>Okres przechowywania:</strong> jak długo Google przechowuje dane o zdarzeniach i użytkownikach, określają ustawienia usługi; Google Analytics 4 pozwala na najwyżej 14 miesięcy. Wymienione pliki cookie wygasają najpóźniej po dwóch latach. Aktualnie ustawiony okres przechowywania podajemy na zapytanie wysłane na podany wyżej adres e-mail."
+  },
+  {
+    "p": "<strong>Wycofanie:</strong> mogą Państwo w każdej chwili wycofać zgodę ze skutkiem na przyszłość — równie łatwo, jak jej udzielili (art. 7 ust. 3 RODO):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> Usuwa to decyzję zapisaną na tym urządzeniu oraz pliki cookie <code>_ga</code> i <code>_ga_&lt;Container-ID&gt;</code>, które Google ustawiło po Państwa zgodzie. Przy następnym otwarciu strony z treścią zostaną Państwo zapytani ponownie, a do tego czasu nic nie jest wczytywane.",
+      "Niezależnie od tego można zainstalować dodatek Google do przeglądarki, który wyłącza Google Analytics: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "Można też usunąć dane tej witryny w ustawieniach przeglądarki."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "Samej Państwa decyzji nie zapisujemy u siebie: znajduje się w <code>localStorage</code> Państwa przeglądarki (klucz <code>viafrei.consent.analytics</code>), nie opuszcza Państwa urządzenia i nie jest plikiem cookie. Zapisywane są tylko decyzja i dzień, w którym ją podjęto. Zgoda obowiązuje dwanaście miesięcy, odmowa sześć miesięcy (180 dni); potem pytamy ponownie przy następnym otwarciu strony z treścią, nigdy wcześniej, a dopóki Państwo nie odpowiedzą, nic nie jest wczytywane. Przez odnośnik „Ustawienia prywatności” u dołu każdej strony widzą Państwo swoją obecną decyzję i mogą ją w każdej chwili zmienić w obu kierunkach; na stronach bez analizy także po zgodzie nic nie jest wczytywane. § 25 TDDDG dotyczy każdego zapisywania informacji w Państwa urządzeniu końcowym, nie tylko plików cookie; ten jeden wpis jest jednak bezwzględnie konieczny, by w ogóle móc uszanować Państwa decyzję — zwłaszcza odmowę —, i dlatego zgodnie z § 25 ust. 2 pkt 2 TDDDG nie wymaga zgody."
+  },
+  {
+    "p": "Dalsze informacje Google: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

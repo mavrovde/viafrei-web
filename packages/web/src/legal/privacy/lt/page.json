@@ -1,0 +1,11 @@
+{
+  "title": "Privatumo pranešimas",
+  "binding": "Tai vertimas; teisinę galią turi tik {link}.",
+  "bindingLink": "tekstas vokiečių kalba",
+  "addressPending": "Adresas bus papildytas",
+  "withdraw": {
+    "label": "Atšaukti sutikimą",
+    "done": "Jūsų išsaugotas sprendimas ištrintas.",
+    "none": "Šiame įrenginyje nebuvo išsaugota jokio sprendimo."
+  }
+}

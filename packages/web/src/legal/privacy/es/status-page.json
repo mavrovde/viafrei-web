@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Antigua página de estado y consola de operación (retiradas el 18 de noviembre de 2026)"
+  },
+  {
+    "p": "Hasta el 18 de noviembre de 2026 manteníamos en status.viafrei.de una página de estado y en admin.viafrei.de una consola de operación; ambas solo eran accesibles para el operador. Ambas direcciones están desconectadas y sus entradas en el servicio de nombres, eliminadas. Las cookies de la consola (inicio de sesión del operador) ya no se colocan. Los visitantes del sitio web viafrei.de y del punto de acceso MCP nunca se registraron en la consola: no guardó ningún dato de sus solicitudes, y para la apertura de la página de estado no escribimos ningún registro de acceso."
+  },
+  {
+    "p": "Se conserva el registro de auditoría de la consola. Contiene por cada entrada el momento, quién actuó (el operador), la acción, la función o el ajuste afectado, los valores antes y después, el resultado y la dirección IP del operador de la que procedía la solicitud; se refiere solo a actos del operador (art. 6, apartado 1, letra f), del RGPD: trazabilidad de los cambios en el funcionamiento, detección de abusos). No puede modificarse posteriormente, con una excepción: doce meses después de una entrada, su dirección IP se elimina automáticamente; la entrada se conserva después sin dirección IP y ya no puede atribuirse a ninguna persona distinta del operador. En nuestras copias de seguridad nocturnas la dirección sigue figurando hasta que la copia correspondiente se elimina en la rotación habitual; solo conservamos las siete copias más recientes. En el momento de esta declaración, el registro de auditoría no contiene ninguna entrada. También se conservan estadísticas de funcionamiento agregadas (recuentos de solicitudes y fuentes de datos sin información sobre personas concretas)."
+  }
+]

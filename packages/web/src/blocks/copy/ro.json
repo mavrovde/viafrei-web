@@ -1994,6 +1994,7 @@
     "since": "din {t}",
     "motorways": "Autostrăzi cu semnalări",
     "method": "Atribuire: fiecare semnalare contează în landul în care se află cel mai apropiat centru de comună (cel mult {km} km); lângă o graniță de land poate fi landul vecin. Se numără doar semnalările Autobahn GmbH. Un anunț al cărui tronson ajunge într-un alt land se numără o dată în fiecare land pe care îl atinge.",
+    "placesFrom": "Localități cu cel puțin {n} de locuitori",
     "cities": "Cele mai mari orașe",
     "fuel": "Prețurile carburanților",
     "stand": "Situația la {t}",

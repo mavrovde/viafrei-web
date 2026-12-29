@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Onderwerpkeuze"
+  },
+  {
+    "p": "Boven de kaarten van de startpagina en van elke plaatspagina kun je kiezen welke onderwerpen worden getoond, bijvoorbeeld “Wegen” of “Tanken”. Je keuze staat in het adres van de pagina (<code>?topics=roads,fuel</code>), zodat je die kunt delen of als bladwijzer kunt bewaren. Met JavaScript ingeschakeld verandert de keuze alleen het adres in je browser, zonder de pagina opnieuw te laden. Ze bereikt onze server wanneer een pagina met dit adres wordt geladen — zoals elk ander adres dat je opent (zie “3. Serverlogbestanden”). Google bereikt ze ook dan niet wanneer je met Google Analytics hebt ingestemd: alleen de startpagina wordt gemeten, nooit een plaatspagina; de pagina zelf meldt haar weergave zonder het deel van het adres na het vraagteken, een wijziging van het adres zonder opnieuw laden legt de “verbeterde meting” voor onze property niet vast (zie punt 5), en bij het formulier komt Google alleen het adres van de pagina te weten, niet de gekozen onderwerpen. De keuze bevat alleen de namen van de gekozen onderwerpen — geen kenmerk, geen plaats en geen locatie. Alleen als je op “Deze keuze onthouden” klikt, slaat je browser de keuze ook op in de <code>localStorage</code> (sleutel <code>viafrei.topics</code>), zodat ze bij het volgende bezoek geldt; deze vermelding verlaat je apparaat niet, is geen cookie en is daarvoor strikt noodzakelijk (§ 25 lid 2 nr. 2 TDDDG). Ze blijft staan tot je op “Niet meer onthouden” klikt of de websitegegevens van deze site in je browser verwijdert. Een oudere vermelding van de vroegere keuze “Mijn dag” (sleutel <code>viafrei.board</code>) wordt verwijderd wanneer de startpagina of een plaatspagina de volgende keer wordt geopend."
+  },
+  {
+    "id": "sprache",
+    "h3": "Taalkeuze"
+  },
+  {
+    "p": "Als je een Duitse pagina van deze dienst van buitenaf opent — bijvoorbeeld via een zoekmachine, een link of een bladwijzer —, sturen we je één keer door naar dezelfde pagina in de taal die je browser in de header “Accept-Language” als voorkeur meldt, voor zover de pagina in die taal bestaat; anders blijft ze Duits. Daarvoor wordt alleen deze header gelezen, en alleen op het moment van het verzoek; er wordt daarbij niets opgeslagen. Kies je zelf een taal in het taalmenu, dan meldt je browser deze keuze aan onze server, die een cookie (<code>vf_lang</code>) plaatst dat alleen de code van de gekozen taal bevat (bijvoorbeeld <code>de</code>) — geen kenmerk, geen tijdstip, geen plaats. Zonder JavaScript wordt geen cookie geplaatst en wordt de keuze niet onthouden. Zolang het cookie bestaat, sturen we je nooit meer automatisch door: je eigen keuze gaat voor op de taalinstelling van je browser. Het wordt alleen door deze klik geplaatst, is een cookie van deze website (niet van derden), is niet leesbaar voor scripts, wordt alleen via HTTPS verzonden en vervalt na een jaar; je kunt het op elk moment verwijderen door de websitegegevens van deze site in je browser te verwijderen, of het overschrijven door een andere taal te kiezen. Het is strikt noodzakelijk voor de instelling die je uitdrukkelijk hebt gevraagd (§ 25 lid 2 nr. 2 TDDDG) en vereist daarom geen toestemming; het wordt niet gelogd en aan niemand doorgegeven. <strong>Rechtsgrond:</strong> art. 6, lid 1, onder f), AVG; ons gerechtvaardigd belang is je de pagina’s te tonen in de taal die je hebt gekozen."
+  },
+  {
+    "id": "suche",
+    "h3": "Zoeken"
+  },
+  {
+    "p": "Wat je in het zoekveld boven aan elke pagina typt, wordt alleen aan onze server verzonden om die ene zoekopdracht te beantwoorden en wordt door onze toepassing niet gelogd en niet opgeslagen, en ook niet doorgegeven aan Google Analytics, Microsoft Clarity of andere derden; de suggesties tijdens het typen worden in de inhoud van het verzoek verzonden, niet in het adres. Pas wanneer je de zoekopdracht verstuurt, opent de resultatenpagina, waarvan het adres de zoekterm bevat — het staat dan, zoals elk geopend adres, in het toegangslogboek van de webserver (punt 3) en wordt daarmee verwijderd. <strong>Rechtsgrond:</strong> art. 6, lid 1, onder f), AVG; ons gerechtvaardigd belang is je de gezochte pagina te tonen."
+  }
+]

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "cloudflare",
+    "h3": "Pateikimas per „Cloudflare“"
+  },
+  {
+    "p": "Visus šios paslaugos adresus – svetainę viafrei.de ir www.viafrei.de bei MCP prieigos tašką mcp.viafrei.de – vedame per Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, JAV („Cloudflare“) tinklą. „Cloudflare“ kaip atvirkštinis tarpinis serveris ir turinio pateikimo tinklas yra tarp užklausą siunčiančio įrenginio ir mūsų serverio: jūsų naršyklė arba programa, kuri kreipiasi į mūsų įrankius, jungiasi su „Cloudflare“ duomenų centru, paprastai su netoliese esančiu; ten baigiasi šifruotas ryšys, o „Cloudflare“ užklausą nauju, taip pat šifruotu ryšiu perduoda mūsų serveriui ir grąžina jo atsakymą. Mūsų serveris užklausas šiais adresais priima tik iš „Cloudflare“; „Cloudflare“ patvirtina save sertifikatu, kurį pripažįsta tik mūsų serveris. Mūsų el. pašto srautas per „Cloudflare“ neina. Be to, „Cloudflare“ eksploatuoja mūsų domeno vardų serverius (DNS); nustatant vardą „Cloudflare“ paprastai sužino tik vardų serverio, kuriuo tam naudojasi jūsų įrenginys, adresą, o ne jūsų paties."
+  },
+  {
+    "p": "<strong>Tvarkymas mūsų pavedimu:</strong> „Cloudflare“ duomenis tvarko mūsų pavedimu (BDAR 28 straipsnis). Pagrindas — „Cloudflare“ Data Processing Addendum (2026 m. balandžio 3 d. 6.4 versija), „Cloudflare“ savitarnos naudojimo sąlygų dalis, pagal kurias paslauga naudojamės nemokamu planu; jis apima užklausas ir svetainėms, ir programavimo sąsajoms, tokioms kaip mūsų MCP prieigos taškas."
+  },
+  {
+    "p": "<strong>Tvarkomi duomenys:</strong> „Cloudflare“ kiekvieną užklausą vienu iš šių adresų gauna visą, tai yra"
+  },
+  {
+    "ul": [
+      "užklausą siunčiančio įrenginio IP adresą – svetainės atveju jūsų įrenginio; MCP prieigos taško atveju užklausą siunčiančios programos: tinkle veikiančio DI asistento atveju paprastai jo teikėjo serverio, programos jūsų kompiuteryje atveju jūsų įrenginio,",
+      "užklausos datą ir laiką,",
+      "atvertą adresą su jo parametrais (pavyzdžiui, pasirinktos temos arba išsiųstas paieškos žodis),",
+      "užklausos antraštes, tarp jų naršyklės identifikaciją (User-Agent), anksčiau aplankytą puslapį (referrer), kalbos nuostatą ir šios svetainės slapukus, o MCP prieigos taško atveju ir seanso identifikatorių bei kiekvieną kitą antraštę, kurią siunčia užklausą teikianti programa,",
+      "užklausos turinį, pavyzdžiui, vietos paieškos tekstą, suapvalintą sritį arba vieną kartą tikslią padėtį po „Naudoti mano vietą“ (žr. „Jūsų vieta pradžios puslapyje“), o MCP prieigos taško atveju įrankių iškvietimus su jų argumentais, pavyzdžiui, vieta, keliu ar koordinatėmis,",
+      "ryšio technines savybes (pavyzdžiui, TLS versiją ir šifravimo metodą),",
+      "mūsų serverio atsakymą."
+    ]
+  },
+  {
+    "p": "Kad apsisaugotų nuo automatizuotų kreipimųsi, „Cloudflare“ pagal šiuos duomenis vertina, ar užklausa ateina iš žmogaus, ar iš programos. Jei „Cloudflare“ užklausą laiko įtartina, vietoj puslapio ji pirmiausia gali parodyti patikros puslapį, kuriame „Cloudflare“ scenarijus jūsų naršyklėje tikrina technines naršyklės savybes; dažniausiai tai vyksta be jūsų veiksmų. Nekintamus mūsų svetainės failus (pavyzdžiui, stilių aprašus, scenarijus ir paveikslėlius) „Cloudflare“ gali laikinai saugoti savo duomenų centruose; juose nėra duomenų apie jus. MCP prieigos taško atsakymų „Cloudflare“ laikinai nesaugo. IP adresas, kurį mūsų serveriai registruoja pagal 3 punktą, yra adresas, kurį „Cloudflare“ mums perduoda kaip užklausą siunčiančio įrenginio."
+  },
+  {
+    "id": "cloudflare-cookies",
+    "p": "<strong>Slapukai:</strong> robotams atpažinti „Cloudflare“ mūsų domene gali įrašyti slapuką <code>__cf_bm</code>. „Cloudflare“ teigimu, jame yra šifruotų duomenų, iš kurių „Cloudflare“ apskaičiuoja, ar užklausa automatizuota, ir laiko duomenų; jis neatitinka jokio identifikatoriaus mūsų programoje, o „Cloudflare“, pačios teigimu, juo neseka naudotojų iš svetainės į svetainę. Jis baigia galioti po 30 minučių be veiklos. Jei perėjote patikros puslapį, „Cloudflare“ dar įrašo slapuką <code>cf_clearance</code>, kuriame yra įrodymas apie sėkmingą patikrą, kad kiekviename puslapyje nebūtumėte tikrinami iš naujo; jo galiojimą „Cloudflare“ nustatome mes, naudojame numatytąją 30 minučių reikšmę. Mes patys nė vieno iš šių slapukų nevertiname. Šių slapukų saugojimas ir skaitymas bei jūsų naršyklės savybių skaitymas patikros metu yra būtini, kad nepaisant automatizuotų masinių užklausų galėtume jums saugiai pateikti jūsų atveriamą puslapį (TDDDG 25 straipsnio 2 dalies 2 punktas), todėl sutikimo nereikia."
+  },
+  {
+    "p": "<strong>Tikslas:</strong> paslaugos saugumas, apsauga nuo automatizuotų masinių užklausų, atakų ir perkrovos, taip pat greitas ir patikimas puslapių ir atsakymų pateikimas bei mūsų serverio, pasiekiamo tik per „Cloudflare“, pridengimas. <strong>Teisinis pagrindas:</strong> BDAR 6 straipsnio 1 dalies f punktas; mūsų teisėtas interesas — išlaikyti svetainę ir MCP prieigos tašką pasiekiamus ir greitus lankytojams bei jų programoms ir apsaugoti juos nuo atakų ir programų, kurios juos kviečia masiškai ir prieš mūsų taisykles (plg. BDAR 49 konstatuojamąją dalį). Slapukams papildomai galioja TDDDG 25 straipsnio 2 dalies 2 punktas, kaip aprašyta pirmiau."
+  },
+  {
+    "p": "<strong>Saugojimo laikas:</strong> „Cloudflare“ teigimu, atskiri užklausų žurnalai (HTTP request logs) pagal numatytąją nuostatą nesaugomi; jų saugojimo neįjungiame. Suvestines ir saugumo įvykius – duomenis apie užklausas, kurias „Cloudflare“ patikrino arba atmetė ir kuriuose gali būti IP adresas, atvertas adresas ir naršyklės identifikacija – „Cloudflare“, pačios teigimu, nemokamu planu mums pateikia mažiausiai 31 dieną savo valdymo skydelyje; peržiūrime juos tik ten ir neperkeliame pas save. Tvirto termino šiems duomenims „Cloudflare“ nenurodo; pagal Data Processing Addendum „Cloudflare“ duomenis saugo tol, kol jų reikia paslaugai teikti, ilgiausiai iki sutarties pabaigos. Slapukai baigia galioti po pirmiau nurodytų terminų."
+  },
+  {
+    "p": "<strong>Perdavimas į trečiąsias valstybes:</strong> Cloudflare, Inc. buveinė yra JAV, o duomenų centrus ji eksploatuoja visame pasaulyje; todėl tvarkymas JAV ar kitose trečiosiose valstybėse neatmestinas. Pagrindas — 2023 m. liepos 10 d. Europos Komisijos sprendimas dėl tinkamumo dėl „EU-U.S. Data Privacy Framework“ (BDAR 45 straipsnis); Cloudflare, Inc., pačios teigimu, pagal šią sistemą yra sertifikuota. Papildomai galioja Data Processing Addendum sutartos Komisijos standartinės duomenų apsaugos sąlygos (BDAR 46 straipsnio 2 dalies c punktas), jei sprendimas netektų galios. Negalima atmesti, kad JAV institucijos gaus prieigą prie šių duomenų."
+  },
+  {
+    "id": "cloudflare-widerspruch",
+    "p": "<strong>Nesutikimas:</strong> su šiuo tvarkymu pagal BDAR 21 straipsnį dėl su jūsų konkrečiu atveju susijusių priežasčių galite bet kada nesutikti, laisva forma el. paštu pirmiau nurodytu adresu. Kadangi kiekviena užklausa kiekvienu mūsų adresu vedama per „Cloudflare“, kelio į mūsų svetainę ar mūsų įrankius aplenkiant „Cloudflare“ nėra: ir kiekviena programa, naudojanti mūsų įrankius, juos pasiekia per mcp.viafrei.de, taigi per „Cloudflare“. Be šio tvarkymo negalime jums teikti nei svetainės, nei savo įrankių; jo išvengti galite tik neatverdami mūsų adresų. Duomenys, kuriais grindžiami mūsų atsakymai, yra atvirieji duomenys; kiekviename atsakyme nurodytas jo šaltinis, iš kurio šiuos duomenis galite gauti ir be mūsų."
+  },
+  {
+    "p": "Daugiau „Cloudflare“ informacijos: <a href=\"https://www.cloudflare.com/privacypolicy/\" rel=\"noopener noreferrer\">cloudflare.com/privacypolicy</a>, Data Processing Addendum: <a href=\"https://www.cloudflare.com/cloudflare-customer-dpa/\" rel=\"noopener noreferrer\">cloudflare.com/cloudflare-customer-dpa</a>, ir „Cloudflare“ slapukai: <a href=\"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/\" rel=\"noopener noreferrer\">developers.cloudflare.com</a>."
+  }
+]

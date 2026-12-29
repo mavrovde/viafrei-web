@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Obsadenosť parkovacích miest pre nákladné vozidlá: váš zapamätaný súhlas"
+  },
+  {
+    "p": "Obsadenosť parkovacích miest pre nákladné vozidlá (Toll Collect, SID) ukáže stránka až vtedy, keď pomocou „Zobraziť obsadenosť“ prijmete oddiel 2 podmienok používania. Až týmto kliknutím uloží váš prehliadač prijatie do <code>localStorage</code> (kľúč <code>viafrei.sid.terms</code>): označenie verzie, ktorú ste prijali, a čas. Stránka sa vás tak pri nasledujúcej návšteve neopýta znova a obsadenosť načíta sama. Záznam nie je cookie a sám od seba sa neprenáša; pri načítaní obsadenosti posiela stránka nášmu vlastnému serveru len označenie verzie, rovnako ako pri samotnom kliknutí; čas vaše zariadenie neopúšťa. Záznam zostáva, kým vedľa čísel nezvolíte „Zabudnúť môj súhlas“ alebo vo svojom prehliadači nevymažete údaje tohto webu; ak platí nová verzia oddielu 2, už sa nepočíta a stránka sa pýta znova. Bez tohto kliknutia sa nič neukladá a bez uloženého prijatia stránka sama žiadnu obsadenosť nenačíta. <strong>Právny základ:</strong> § 25 ods. 2 č. 2 TDDDG (výslovne požadované vami) a čl. 6 ods. 1 písm. b) GDPR."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Zapamätané stránky, vaša trasa a zobrazenie offline"
+  },
+  {
+    "p": "Až keď na stránke diaľnice, miesta, stanice alebo spolkovej krajiny stlačíte tlačidlo „Uložiť stránku“, uloží váš prehliadač pod kľúčom <code>viafrei.star</code> do svojej miestnej pamäte (localStorage): cestu a názov stránky, pri diaľnici jej číslo, kedy ste stránku naposledy videli, koľkokrát, a identifikátory a dĺžky prvých hlásení z tej návštevy — len to, čo ukazuje sama stránka, najviac dvanásť stránok. Z toho stránka pri nasledujúcej návšteve ukáže, čo je nové, zrušené alebo sa predĺžilo. Ak odstránite poslednú zapamätanú stránku, kľúč sa vymaže. Ak máte zapamätanú diaľnicu, pýta sa úvodná stránka nášho vlastného servera na jej situáciu; na to ide v obsahu požiadavky len číslo diaľnice a jazyk na náš server, nikomu inému, a nič z toho sa neukladá. Takisto až po zapamätaní si váš prehliadač nainštaluje service worker, ktorý do medzipamäte <code>vf-pages-1</code> vášho zariadenia uloží najviac 20 naposledy otvorených verejných stránok, aby zostali bez pripojenia čitateľné s časom svojich údajov — nikdy stránku s cenami palív, nikdy osobnú alebo súkromnú stránku a nikdy dodatočne načítanú časť stránky. Nič z toho neopúšťa vaše zariadenie; vymažete to s údajmi webov svojho prehliadača. <strong>Právny základ:</strong> § 25 ods. 2 č. 2 TDDDG (výslovne požadované vami) a čl. 6 ods. 1 písm. b) GDPR."
+  }
+]

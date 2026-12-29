@@ -346,9 +346,6 @@
     "s3": "Spørg: „Er A8 mod München fri lige nu?“",
     "draft": "Udkast — disse trin er endnu ikke afprøvet i alle assistenter."
   },
-  "legal": {
-    "bindingNote": "Denne side er en lovpligtig oplysning efter tysk ret. Kun den tyske tekst nedenfor er bindende."
-  },
   "connectPage": {
     "moreExamples": "Flere eksempler",
     "title": "Forbind ViaFrei med din assistent",

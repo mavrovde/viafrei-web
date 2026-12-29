@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Serverlogbestanden"
+  },
+  {
+    "p": "Deze dienst bestaat uit twee adressen: de website viafrei.de (ook www.viafrei.de) en het MCP-toegangspunt mcp.viafrei.de, waarlangs AI-assistenten onze tools bevragen. Daarvoor ontstaan verschillende logboeken. De vroegere statuspagina en beheerconsole zijn stopgezet (zie <a href=\"#statusseite\">hieronder</a>)."
+  },
+  {
+    "h3": "Website viafrei.de"
+  },
+  {
+    "p": "Bij het openen van viafrei.de schrijft de leverende webserver (nginx) een vermelding in een toegangslogboek. Vastgelegd worden:"
+  },
+  {
+    "ul": [
+      "het IP-adres van het vragende apparaat,",
+      "de datum en het tijdstip van het verzoek,",
+      "de verzoekregel (methode, gevraagd adres, protocolversie),",
+      "de HTTP-statuscode en de verzonden hoeveelheid gegevens in bytes,",
+      "de eerder bezochte pagina (referrer), voor zover de browser die verzendt,",
+      "de browseridentificatie (User-Agent),",
+      "door de server afgeleide indelingen van het verzoek: of Cloudflare het als geverifieerde zoekmachine- of AI-crawler heeft gemarkeerd, of het IP-adres in de gepubliceerde adresbereiken ligt van de exploitant wiens crawler de browseridentificatie noemt, van welk soort de browseridentificatie is (zoekmachine, crawler, SEO-tool of geen) en of deze adressenlijsten hoogstens 14 dagen oud zijn,",
+      "de signalen “Global Privacy Control” (Sec-GPC) en “Do Not Track” (DNT), voor zover je browser ze verzendt."
+    ]
+  },
+  {
+    "p": "<strong>Doel:</strong> de technische werking, de stabiliteit en de veiligheid van de dienst — met name het herkennen en achterhalen van storingen en misbruik — en de onder punt 4 beschreven bezoekerstelling."
+  },
+  {
+    "p": "<strong>Rechtsgrond:</strong> art. 6, lid 1, onder f), AVG. Ons gerechtvaardigd belang is de veilige en storingsvrije werking van deze site. Deze gegevens worden niet met andere gegevensbronnen gecombineerd en niet voor reclamedoeleinden geanalyseerd."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Bewaartermijn:</strong> de toegangs- en foutlogboeken worden elke nacht om middernacht (Duitse tijd) in een nieuw bestand geschreven, en elk bestand wordt op de zevende dag daarna automatisch verwijderd. Was de webserver op dat moment niet in bedrijf, dan wordt de verwijdering bij de volgende start ingehaald; bij elke uitrol controleren we bovendien dat geen vermelding ouder is dan zeven dagen en een uur. Er is geen back-up en geen archivering van deze logboeken; oudere vermeldingen bestaan nergens meer."
+  }
+]

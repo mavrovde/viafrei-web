@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Duomenų valdytojas"
+  },
+  {
+    "p": "Duomenų valdytojas pagal Bendrąjį duomenų apsaugos reglamentą (BDAR) yra:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Vokietija<br>El. paštas: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Vokietija<br>El. paštas: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefonas: {phone}"
+  },
+  {
+    "p": "Duomenų apsaugos pareigūnas nepaskirtas; BDAR 37 straipsnio ir Vokietijos federalinio duomenų apsaugos įstatymo (BDSG) 38 straipsnio sąlygos netenkinamos."
+  }
+]

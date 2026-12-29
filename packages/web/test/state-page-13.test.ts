@@ -11,12 +11,12 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { PAGE_HEAD_COPY } from "@viafrei/design";
-import { createApiCache, type ApiLane, type ApiLimiter } from "../src/api/cache.js";
+import { createApiCache, type ApiCache, type ApiLane, type ApiLimiter } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { stateHead } from "../src/blocks/heads.js";
 import { lampOf } from "../src/features/state/counts.js";
-import { citiesCard, factsCard } from "../src/features/state/facts.js";
+import { citiesCard, factsCard, placesCard } from "../src/features/state/facts.js";
 import { stateFirstHtml } from "../src/features/state/first.js";
 import { mapRoads } from "../src/features/state/map.js";
 import { renderStatePage } from "../src/features/state/page.js";
@@ -28,6 +28,8 @@ import { stationsBlock } from "../src/features/state/stations.js";
 import { landName, stateCodeOf } from "../src/shared/lands.js";
 import { trafficCard } from "../src/features/state/traffic.js";
 import { weekBlock } from "../src/features/state/week.js";
+import { placesOfLand } from "../src/lib/place-catalogue.js";
+import { readCatalogue } from "../src/lib/sitemap-api.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
 import { resolveStateIndex } from "../src/features/state/resolve.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
@@ -121,6 +123,22 @@ const render = (lang: Lang, o: Partial<StateReads> = {}): string => {
 const first3 = (html: string) => liftPlaceFirst(html).first ?? "";
 
 describe("the Land page from the API", () => {
+  it("lists the places of the Land the sitemaps list, linked by name, and says from which size on; no card without the list or its credit (viafrei-web#358)", () => {
+    const places = ["Aachen", "Bad Münstereifel", "Köln", "Zülpich", "Wesel", "Xanten"].map((name, i) => ({ name, slug: `ort-${String(i)}`, ags: `0531${String(i)}000` }));
+    const facts = { ...exampleOf<Env>("getStateFacts"), stale: false } as unknown as BlockRead;
+    const html = placesCard("de", "05", places, facts);
+    expect(text(first(html, "h2")!)).toBe("Orte ab 10.000 Einwohnern: Nordrhein-Westfalen");
+    expect(all(html, "li a").map((e) => [text(e), e.attrs["href"]])).toEqual(places.map((p) => [p.name, `/de/place/${p.slug}`]));
+    expect([placesCard("de", "05", null, facts), placesCard("de", "05", [], facts), placesCard("de", "05", places, null)]).toEqual(["", "", ""]);
+  });
+  it("the Land's places are the place sitemap's list, by name, asked with it and never twice", async () => {
+    const asked: string[] = [];
+    const items = [["Köln", "05315000"], ["München", "09162000"], ["Aachen", "05334002"], ["Ohne", null]].map(([name, municipalityCode]) => ({ slug: `s-${String(name).toLowerCase().replace("ö", "oe").replace("ü", "ue")}`, name, municipalityCode, lastModified: null }));
+    const cache = { get: (_: string, q: unknown) => (asked.push(JSON.stringify(q)), Promise.resolve({ state: "fresh", envelope: { data: { kind: "places", total: 4, items }, meta: {} } })) } as unknown as ApiCache;
+    expect((await placesOfLand(cache, "05"))?.map((p) => p.name)).toEqual(["Aachen", "Köln"]);
+    await readCatalogue(cache, "places");
+    expect(new Set(asked).size).toBe(1);
+  });
   it("writes the head and the first block in the main app's contract, from the Land's motorways", async () => {
     const { a, m, html } = await page("de");
     expect(a.slug).toBe(NRW);
@@ -396,7 +414,7 @@ describe("the Land page from the API", () => {
   it("answers from the API", () => {
     const p = readFileSync(new URL("../src/pages/[lang]/state/[slug].astro", import.meta.url), "utf8");
     expect(p).toMatch(/const \{ timeoutMs \} = withinBudget\(\{ timeoutMs: env\.tileTimeoutMs \}, Astro\.locals\.budgetEndsAt\);/u);
-    expect(p).toMatch(/\(lang\) => resolveStatePage\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs \}\)\);/u);
+    expect(p).toMatch(/\(lang\) => resolveStatePage\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), index: sitemapApiCache\(env\.apiUrl\), timeoutMs \}\)\);/u);
     const i = readFileSync(new URL("../src/pages/[lang]/states.astro", import.meta.url), "utf8");
     expect(i).toMatch(/const a = await resolveStateIndex\(lang, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\);/u);
   });

@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Susisiekimas el. paštu"
+  },
+  {
+    "p": "Jei mums rašote pirmiau nurodytu adresu, jūsų duomenis tvarkome tik jūsų užklausai nagrinėti (BDAR 6 straipsnio 1 dalies f punktas, sutartiniais klausimais BDAR 6 straipsnio 1 dalies b punktas). Pranešimai ištrinami, kai tik užklausa išspręsta ir tam netrukdo teisės aktuose nustatyti saugojimo terminai."
+  },
+  {
+    "h2": "7. Jūsų teisės"
+  },
+  {
+    "p": "Mūsų atžvilgiu turite teisę:"
+  },
+  {
+    "ul": [
+      "susipažinti su apie jūsų asmenį saugomais duomenimis (BDAR 15 straipsnis),",
+      "reikalauti ištaisyti netikslius duomenis (BDAR 16 straipsnis),",
+      "reikalauti ištrinti duomenis (BDAR 17 straipsnis),",
+      "apriboti duomenų tvarkymą (BDAR 18 straipsnis),",
+      "į duomenų perkeliamumą (BDAR 20 straipsnis),",
+      "nesutikti su duomenų tvarkymu, grindžiamu BDAR 6 straipsnio 1 dalies f punktu (BDAR 21 straipsnis) — dėl lankytojų skaičiavimo žr. <a href=\"#widerspruch-besucherzaehlung\">pastabą apie nesutikimą 4 punkte</a>."
+    ]
+  },
+  {
+    "p": "Joms pasinaudoti pakanka laisvos formos pranešimo pirmiau nurodytu el. pašto adresu."
+  },
+  {
+    "h2": "8. Teisė pateikti skundą priežiūros institucijai"
+  },
+  {
+    "p": [
+      "Nepriklausomai nuo to pagal BDAR 77 straipsnį galite pateikti skundą duomenų apsaugos priežiūros institucijai. Kompetentinga yra ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "Vokietijos federalinės žemės, kurioje yra duomenų valdytojo buveinė, duomenų apsaugos institucija"
+      },
+      "; taip pat galite kreiptis į savo nuolatinės gyvenamosios vietos priežiūros instituciją."
+    ]
+  },
+  {
+    "h2": "9. Teikėjo duomenys"
+  },
+  {
+    "p": "Duomenų valdytojo vardas, pavardė ir adresas nurodyti ir <a href=\"{imprint}\">rekvizituose</a>."
+  }
+]

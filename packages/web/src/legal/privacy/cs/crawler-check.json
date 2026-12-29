@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Ověřování robotů vyhledávačů"
+  },
+  {
+    "p": "Pokud se požadavek vydává za robota společnosti Google nebo Microsoft Bing a přichází z rozsahu adres, který zveřejnily, ověřujeme přes DNS, zda IP adresa skutečně patří provozovateli (zpětný a přímý překlad jména). K tomu se IP adresa posílá jako dotaz DNS přes resolvery našeho poskytovatele hostingu Hetzner Online GmbH (zpracovatel, viz bod 2) jmenným serverům držitele adresy (Google LLC nebo Microsoft Corporation, případně v USA). IP adresu a výsledek (potvrzeno/nepotvrzeno) ukládáme výhradně v pracovní paměti, nejdéle 24 hodin (technická horní mez 7 dní), ne v souborech protokolů."
+  },
+  {
+    "p": "<strong>Účel:</strong> ochrana před požadavky, které se neprávem vydávají za vyhledávač, a spravedlivé rozdělení kapacity. <strong>Právní základ:</strong> čl. 6 odst. 1 písm. f) GDPR."
+  }
+]

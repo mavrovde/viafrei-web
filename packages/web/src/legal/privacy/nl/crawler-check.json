@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Controle van crawlers van zoekmachines"
+  },
+  {
+    "p": "Doet een verzoek zich voor als crawler van Google of Microsoft Bing en komt het uit een door hen gepubliceerd adresbereik, dan controleren we via DNS of het IP-adres werkelijk van de exploitant is (omgekeerde en voorwaartse omzetting van de naam). Daarvoor wordt het IP-adres als DNS-verzoek via de resolvers van onze hostingaanbieder Hetzner Online GmbH (verwerker, zie punt 2) gericht aan de naamservers van de houder van het adres (Google LLC of Microsoft Corporation, eventueel in de VS). Het IP-adres en het resultaat (bevestigd/niet bevestigd) slaan we uitsluitend in het werkgeheugen op, hoogstens 24 uur (technische bovengrens 7 dagen), niet in logbestanden."
+  },
+  {
+    "p": "<strong>Doel:</strong> bescherming tegen verzoeken die zich ten onrechte als zoekmachine voordoen, en een eerlijke verdeling van de capaciteit. <strong>Rechtsgrond:</strong> art. 6, lid 1, onder f), AVG."
+  }
+]

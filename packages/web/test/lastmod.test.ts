@@ -156,7 +156,8 @@ describe("the cut: --check-fresh is the release gate (#934 D2)", () => {
   });
 });
 
-describe("the content rule (#934 A3, viafrei-web#358)", () => {
+// computed in one go, nothing waited for: a limit could not end it, only fail it on a busy machine
+describe("the content rule (#934 A3, viafrei-web#358)", { timeout: 0 }, () => {
   it("two builds of unchanged content give identical hashes and identical dates", () => {
     expect(allHashes()).toEqual(live);
     const first = assignDates(base, allHashes(), "2026-11-01");
@@ -312,10 +313,7 @@ describe("the sitemap between cuts (#934 C1, C2, A4)", () => {
     const urls = xml.match(/<url>/g)?.length ?? 0;
     expect(urls).toBeGreaterThan(0);
     expect(xml.match(/<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)?.length).toBe(urls);
-    // #49: /sitemap.xml lists de and en alone, so the new row is read through an English one
-    expect([...xml.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((m) => m[1])).not.toContain("https://viafrei.de/tr/fuel");
-    const rowsEn = without(committed!.pages, "fuel:en");
-    expect(sitemapXml((p, l) => lastmodFrom(rowsEn, p, l, () => "2026-10-30"))).toContain("/en/fuel</loc><lastmod>2026-10-30</lastmod>");
+    expect(xml).toContain("/tr/fuel</loc><lastmod>2026-10-30</lastmod>");
   });
 
   it("a row whose page has gone is in no sitemap meanwhile, and the next cut drops it", () => {

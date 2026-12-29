@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "Punkt dostępu MCP mcp.viafrei.de"
+  },
+  {
+    "p": "Dla żądań do mcp.viafrei.de poprzedzający serwer pośredniczący TLS (Caddy) prowadzi własny dziennik dostępu. Na każde żądanie zapisywany jest jeden wiersz (w formacie JSON). Zawiera on:"
+  },
+  {
+    "ul": [
+      "datę i godzinę żądania,",
+      "skrócony adres IP urządzenia wysyłającego żądanie (przy IPv4 pierwsze trzy bloki, czyli /24; przy IPv6 pierwsze 48 bitów, czyli /48), i to zarówno jako adres połączenia (jest to adres serwera Cloudflare, przez który przyszło żądanie), jak i jako ustalony adres klienta,",
+      "port źródłowy połączenia,",
+      "protokół i wersję HTTP,",
+      "metodę HTTP,",
+      "żądaną nazwę hosta,",
+      "żądaną ścieżkę wraz z parametrami zapytania, z wyjątkiem parametru sesji <code>sessionId</code>,",
+      "odebraną ilość danych, wielkość odpowiedzi w bajtach, kod stanu HTTP i czas przetwarzania,",
+      "przy HTTPS parametry szyfrowanego połączenia między Cloudflare a naszym serwerem (wersję protokołu TLS, metodę szyfrowania, żądaną nazwę serwera) — szyfrowane połączenie Państwa urządzenia kończy się w Cloudflare, jego parametry do nas nie docierają,",
+      "dokładnie trzy nagłówki żądania: identyfikację programu wysyłającego żądanie (User-Agent), Accept i Content-Type."
+    ]
+  },
+  {
+    "p": "Wszystkie pozostałe nagłówki żądania i wszystkie nagłówki odpowiedzi są całkowicie odrzucane i niezapisywane — w tym Authorization, Cookie, identyfikatory sesji, referrer i nagłówki przekazywania, które mogłyby zawierać pełny adres IP."
+  },
+  {
+    "p": "<strong>Okres przechowywania:</strong> dziennik jest codziennie rotowany (a ponadto gdy tylko osiągnie 50 MB). Rotowane pliki są kompresowane i usuwane najpóźniej po pięciu dniach; wpis zostaje więc zachowany najwyżej około siedmiu dni. Przechowywanych jest najwyżej siedem rotowanych plików. Rotacja i usuwanie następują, gdy wpływa następne żądanie; jeśli punkt dostępu nie otrzymuje żądań, stary plik pozostaje do tego czasu."
+  },
+  {
+    "p": "Ponadto sam serwer MCP zapisuje na każde żądanie wiersz dziennika. Zawiera on: moment, drogę dostępu (Streamable HTTP lub starsze HTTP+SSE), wywołaną metodę JSON-RPC, przy wywołaniu narzędzia nazwę narzędzia, kod stanu, przy odpowiedzi przez HTTP+SSE informację, czy był to komunikat o błędzie, przy odrzuceniu z powodu zbyt wielu żądań rodzaj przekroczonego limitu, czas przetwarzania i liczbę żądań, które w chwili wpływu czekały na wolne połączenie z bazą danych. Ten wiersz żądania nie zawiera adresu IP, identyfikatora sesji, User-Agent ani argumentów narzędzi."
+  },
+  {
+    "p": "Wiersze żądań trafiają do dziennika kontenera serwera MCP wraz z jego komunikatami roboczymi i komunikatami o błędach; mogą one w pojedynczych przypadkach zawierać numer przystanku, o który pytano, lub, gdy nie powiedzie się doręczenie powiadomienia o obserwacji, identyfikator sesji. Dziennik kontenera nie jest ograniczony czasem, lecz wielkością: to rotacyjny bufor najwyżej pięciu plików po 10 MB (razem więc maksymalnie około 50 MB). Gdy bufor jest pełny, najstarsze wpisy są automatycznie nadpisywane; ile dni to obejmuje, zależy wyłącznie od liczby żądań. Przy ponownej budowie kontenera dziennik jest całkowicie usuwany; nie odbywa się tworzenie kopii zapasowej ani archiwizacja. Wyjątkiem są tylko zawarte w nim ostrzeżenia i komunikaty o błędach: te przenosimy, uprzednio oczyszczone, do naszej bazy danych, jak opisano w części „<a href=\"#fehlermeldungen\">Komunikaty o błędach naszych usług</a>”."
+  },
+  {
+    "p": "<strong>Cel:</strong> działanie i bezpieczeństwo serwisu oraz diagnozowanie błędów i czasów odpowiedzi."
+  },
+  {
+    "p": "<strong>Podstawa prawna:</strong> art. 6 ust. 1 lit. f) RODO. Naszym prawnie uzasadnionym interesem jest bezpieczne, bezawaryjne i dostatecznie szybkie działanie punktu dostępu MCP. Danych tych nie łączymy z innymi źródłami danych, nie odbywa się też profilowanie."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Statystyka korzystania:</strong> z tych samych żądań serwer MCP prowadzi ponadto licznik w naszej bazie danych na tym serwerze. Zawiera on wyłącznie zbiorcze wartości godzinowe: drogę dostępu, metodę JSON-RPC, nazwę narzędzia i użyty program kliencki, a do tego liczbę żądań, błędów i nowo otwartych sesji oraz czasy odpowiedzi jako sumę i w zgrubnych przedziałach. Jako program kliencki zapisywana jest tylko nazwa ze stałej listy znanych programów (na przykład „claude-ai” lub „cursor”) i tylko wtedy, gdy nazwa, którą program sam podaje przy łączeniu, zgadza się z pozycją tej listy lub od niej się zaczyna; zapisywana jest wtedy pozycja listy, nigdy sama podana nazwa. Każda inna nazwa jest liczona jako „other”, brakująca jako „unknown”. Wartości liczników nie zawierają adresów IP, identyfikatorów sesji, argumentów narzędzi, treści pytań, informacji o miejscu ani identyfikacji przeglądarki (User-Agent) i nie są łączone z innymi danymi. Wartości godzinowe są po 90 dniach łączone w wartości dzienne; wartości dzienne są przechowywane bezterminowo. ",
+      {
+        "when": "analytics",
+        "html": "Szczegółowa analiza jest dostępna tylko dla nas. Raz dziennie przekazujemy z naszego serwera sumy dzienne jednego dnia kalendarzowego (według uniwersalnego czasu koordynowanego, UTC) do Google Analytics 4 (Google Ireland Limited, punkt 5), aby tam oceniać korzystanie z punktu dostępu MCP obok liczb witryny. Przekazywane są wyłącznie liczby pod stałymi nazwami: liczba żądań, nowo otwartych sesji, wywołań narzędzi, błędów (także w podziale na błędy narzędzi i serwera) i odrzuconych żądań, żądania według drogi dostępu oraz z podziałem na zwykłe żądania i zautomatyzowane wywołania skanerów, wywołania według narzędzia i żądania według programu klienckiego ze wspomnianej stałej listy; nasze własne wywołania testowe przekazywane są tylko osobno jako jedna liczba. W standardowych raportach Google Analytics te sumy dzienne pozostają bez stałego końca; opisany w punkcie 5 okres przechowywania usługi (najwyżej 14 miesięcy) dotyczy tylko danych na poziomie zdarzeń w eksploracjach. Przekazanie nosi stały, jednakowy każdego dnia identyfikator procesu przekazywania i nie zawiera adresu IP, lokalizacji, identyfikatora sesji ani innej informacji o osobie; na Państwa urządzeniu nic nie jest w tym celu zapisywane ani odczytywane. Google nie otrzymuje więc danych osobowych. Gdyby sumy dzienne w pojedynczym przypadku jednak dotyczyły osoby, Google przetwarza je jako nasz podmiot przetwarzający na warunkach wymienionych w punkcie 5, łącznie z podaną tam podstawą przekazania do USA. Z licznika odwiedzających witryny (punkt 4) nic nie jest przekazywane."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "Analiza jest dostępna tylko dla nas i nie jest nikomu przekazywana."
+      },
+      " Celem jest rozpoznanie, czy i jak serwis jest używany, które narzędzia są potrzebne i czy odpowiada dostatecznie szybko. O ile przetwarzane są przy tym dane osobowe, podstawą prawną jest art. 6 ust. 1 lit. f) RODO; naszym prawnie uzasadnionym interesem jest dostosowane do potrzeb, bezawaryjne i dostatecznie szybkie działanie punktu dostępu MCP."
+    ]
+  }
+]

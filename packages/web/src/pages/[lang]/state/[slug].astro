@@ -5,6 +5,7 @@ import { resolveStatePage } from "../../../features/state/resolve.js";
 import { readEnv } from "../../../lib/env.js";
 import { objectPage } from "../../../lib/page-answer.js";
 import { withinBudget } from "../../../lib/page-budget.js";
+import { sitemapApiCache } from "../../../lib/sitemap-api.js";
 import { siteApiCache } from "../../../home/from-api.js";
 
 const env = readEnv();
@@ -12,7 +13,7 @@ const env = readEnv();
 // a verified crawler's own, so a crawler waits behind a full limiter instead of being refused at a person's deadline
 const { timeoutMs } = withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt);
 // the state and the head from the Land's own read; the cards are read beside it and written after the H1
-const a = await objectPage(Astro, "state", (lang) => resolveStatePage(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs }));
+const a = await objectPage(Astro, "state", (lang) => resolveStatePage(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), index: sitemapApiCache(env.apiUrl), timeoutMs }));
 if (a instanceof Response) return a;
 ---
 

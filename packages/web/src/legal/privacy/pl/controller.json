@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Administrator"
+  },
+  {
+    "p": "Administratorem w rozumieniu ogólnego rozporządzenia o ochronie danych (RODO) jest:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Niemcy<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Niemcy<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefon: {phone}"
+  },
+  {
+    "p": "Nie wyznaczono inspektora ochrony danych; przesłanki art. 37 RODO oraz § 38 niemieckiej federalnej ustawy o ochronie danych (BDSG) nie są spełnione."
+  }
+]

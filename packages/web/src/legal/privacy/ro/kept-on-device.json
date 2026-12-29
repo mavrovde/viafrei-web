@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Gradul de ocupare a parcărilor pentru camioane: acceptarea dumneavoastră reținută"
+  },
+  {
+    "p": "Pagina arată gradul de ocupare a parcărilor pentru camioane (Toll Collect, SID) abia când acceptați prin „Afișează gradul de ocupare” secțiunea 2 a condițiilor de utilizare. Abia cu acest clic browserul dumneavoastră salvează acceptarea în <code>localStorage</code> (cheia <code>viafrei.sid.terms</code>): identificatorul versiunii pe care ați acceptat-o și momentul. Astfel, pagina nu vă mai întreabă la următoarea vizită și încarcă singură gradul de ocupare. Înregistrarea nu este un cookie și nu este transmisă de la sine; la încărcarea gradului de ocupare, pagina trimite propriului nostru server numai identificatorul versiunii, ca la clicul însuși; momentul nu părăsește dispozitivul dumneavoastră. Înregistrarea rămâne până când alegeți „Uită acceptarea mea” de lângă cifre sau ștergeți datele acestui site din browser; dacă este valabilă o versiune nouă a secțiunii 2, ea nu mai contează și pagina întreabă din nou. Fără acest clic nu se salvează nimic, iar fără o acceptare salvată pagina nu încarcă singură niciun grad de ocupare. <strong>Temei juridic:</strong> § 25 alin. 2 nr. 2 TDDDG (solicitat în mod expres de dumneavoastră) și art. 6 alin. (1) lit. (b) GDPR."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Pagini reținute, traseul dumneavoastră și vizualizarea offline"
+  },
+  {
+    "p": "Abia când apăsați butonul „Salvează pagina” pe o pagină de autostradă, de localitate, de gară sau de land, browserul dumneavoastră salvează, sub cheia <code>viafrei.star</code> în memoria sa locală (localStorage): calea și numele paginii, la o autostradă numărul ei, când ați văzut ultima dată pagina, de câte ori, precum și identificatorii și lungimile primelor anunțuri de la acea vizită — numai ce arată pagina însăși, cel mult douăsprezece pagini. Din acestea pagina arată la următoarea vizită ce este nou, ce a fost ridicat sau ce s-a lungit. Dacă renunțați la ultima pagină reținută, cheia este ștearsă. Dacă ați reținut o autostradă, pagina de start întreabă propriul nostru server despre situația ei; pentru aceasta ajung la serverul nostru, în conținutul cererii, numai numărul autostrăzii și limba, la nimeni altcineva, și nimic din acestea nu se salvează. Tot abia după reținere, browserul dumneavoastră instalează un service worker care depune cel mult 20 de pagini publice deschise recent în memoria cache <code>vf-pages-1</code> a dispozitivului dumneavoastră, ca să rămână lizibile fără conexiune, cu ora datelor lor — niciodată o pagină cu prețuri de carburant, niciodată o pagină personală sau privată și niciodată o parte de pagină încărcată ulterior. Nimic din toate acestea nu părăsește dispozitivul dumneavoastră; le ștergeți odată cu datele site-urilor din browser. <strong>Temei juridic:</strong> § 25 alin. 2 nr. 2 TDDDG (solicitat în mod expres de dumneavoastră) și art. 6 alin. (1) lit. (b) GDPR."
+  }
+]

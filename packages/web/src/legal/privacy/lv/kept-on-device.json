@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Kravas automobiļu stāvvietu noslodze: jūsu iegaumētā noteikumu pieņemšana"
+  },
+  {
+    "p": "Kravas automobiļu stāvvietu noslodzi (Toll Collect, SID) lapa parāda tikai tad, kad ar “Rādīt noslodzi” pieņemat lietošanas noteikumu 2. iedaļu. Tikai ar šo klikšķi jūsu pārlūks pieņemšanu saglabā <code>localStorage</code> (atslēga <code>viafrei.sid.terms</code>): pieņemtās versijas apzīmējumu un laiku. Tā lapa nākamajā apmeklējumā jums nejautā no jauna un noslodzi ielādē pati. Ieraksts nav sīkdatne un pats par sevi netiek pārsūtīts; ielādējot noslodzi, lapa mūsu pašu serverim sūta tikai versijas apzīmējumu, tāpat kā pašā klikšķī; laiks neatstāj jūsu ierīci. Ieraksts paliek, līdz blakus skaitļiem izvēlaties “Aizmirst manu piekrišanu” vai savā pārlūkā izdzēšat šīs vietnes datus; ja ir spēkā jauna 2. iedaļas versija, tas vairs netiek ņemts vērā un lapa jautā no jauna. Bez šā klikšķa nekas netiek saglabāts, un bez saglabātas pieņemšanas lapa pati noslodzi neielādē. <strong>Juridiskais pamats:</strong> TDDDG 25. panta 2. punkta 2. apakšpunkts (jūs to skaidri pieprasījāt) un VDAR 6. panta 1. punkta b) apakšpunkts."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Iegaumētās lapas, jūsu maršruts un skats bez savienojuma"
+  },
+  {
+    "p": "Tikai tad, kad automaģistrāles, vietas, stacijas vai federālās zemes lapā nospiežat pogu “Saglabāt lapu”, jūsu pārlūks ar atslēgu <code>viafrei.star</code> savā lokālajā krātuvē (localStorage) saglabā: lapas ceļu un nosaukumu, automaģistrāles gadījumā tās numuru, kad pēdējoreiz redzējāt lapu, cik reižu, kā arī šā apmeklējuma pirmo ziņojumu identifikatorus un garumus — tikai to, ko rāda pati lapa, ne vairāk kā divpadsmit lapas. No tā lapa nākamajā apmeklējumā parāda, kas ir jauns, atcelts vai kļuvis garāks. Ja noņemat pēdējo iegaumēto lapu, atslēga tiek dzēsta. Ja esat iegaumējis automaģistrāli, sākumlapa mūsu pašu serverim jautā par tās stāvokli; šim nolūkam pieprasījuma saturā mūsu serverim tiek sūtīts tikai automaģistrāles numurs un valoda, nevienam citam, un nekas no tā netiek saglabāts. Tāpat tikai pēc iegaumēšanas jūsu pārlūks uzstāda service worker, kas ne vairāk kā 20 pēdējās atvērtās publiskās lapas ievieto jūsu ierīces kešatmiņā <code>vf-pages-1</code>, lai tās bez savienojuma paliktu lasāmas ar savu datu laiku — nekad lapu ar degvielas cenām, nekad personisku vai privātu lapu un nekad vēlāk ielādētu lapas daļu. Nekas no tā neatstāj jūsu ierīci; to izdzēšat kopā ar sava pārlūka vietņu datiem. <strong>Juridiskais pamats:</strong> TDDDG 25. panta 2. punkta 2. apakšpunkts (jūs to skaidri pieprasījāt) un VDAR 6. panta 1. punkta b) apakšpunkts."
+  }
+]

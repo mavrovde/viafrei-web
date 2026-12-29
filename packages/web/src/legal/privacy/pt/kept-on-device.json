@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Ocupação de lugares para camiões: a sua aceitação memorizada"
+  },
+  {
+    "p": "A página só mostra a ocupação dos lugares para camiões (Toll Collect, SID) quando aceita com «Mostrar ocupação» a secção 2 das condições de utilização. Só com este clique é que o seu navegador guarda a aceitação no <code>localStorage</code> (chave <code>viafrei.sid.terms</code>): o identificador da versão que aceitou e o momento. Assim, a página não volta a perguntar-lhe na próxima visita e carrega a ocupação por si própria. A entrada não é um cookie e não é transmitida por si própria; ao carregar a ocupação, a página envia ao nosso próprio servidor apenas o identificador da versão, tal como no próprio clique; o momento não sai do seu dispositivo. A entrada mantém-se até escolher «Esquecer a minha aceitação» ao lado dos números ou apagar os dados deste sítio no seu navegador; se vigorar uma nova versão da secção 2, deixa de contar e a página volta a perguntar. Sem este clique nada é guardado, e sem uma aceitação guardada a página não carrega nenhuma ocupação por si própria. <strong>Fundamento jurídico:</strong> § 25, n.º 2, ponto 2 TDDDG (expressamente pedido por si) e art. 6.º, n.º 1, alínea b), do RGPD."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Páginas memorizadas, o seu trajeto e a vista offline"
+  },
+  {
+    "p": "Só quando prime o botão «Guardar esta página» numa página de autoestrada, de local, de estação ou de estado federado é que o seu navegador guarda, sob a chave <code>viafrei.star</code> no seu armazenamento local (localStorage): o caminho e o nome da página, no caso de uma autoestrada o seu número, quando viu a página pela última vez, quantas vezes, e os identificadores e extensões das primeiras ocorrências dessa visita — apenas o que a própria página mostra, no máximo doze páginas. A partir daí, a página mostra na próxima visita o que é novo, foi levantado ou ficou mais longo. Se retirar a última página memorizada, a chave é apagada. Se memorizou uma autoestrada, a página inicial pergunta ao nosso próprio servidor pela sua situação; para isso vão para o nosso servidor, no conteúdo do pedido, apenas o número da autoestrada e o idioma, a mais ninguém, e nada disso é guardado. Também só depois de memorizar uma página é que o seu navegador instala um service worker que deposita no máximo 20 páginas públicas abertas recentemente na cache <code>vf-pages-1</code> do seu dispositivo, para que continuem legíveis sem ligação, com a hora dos seus dados — nunca uma página com preços de combustíveis, nunca uma página pessoal ou privada e nunca uma parte de página carregada posteriormente. Nada disto sai do seu dispositivo; apaga-o com os dados de sítios do seu navegador. <strong>Fundamento jurídico:</strong> § 25, n.º 2, ponto 2 TDDDG (expressamente pedido por si) e art. 6.º, n.º 1, alínea b), do RGPD."
+  }
+]

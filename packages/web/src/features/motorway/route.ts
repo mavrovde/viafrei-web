@@ -61,7 +61,8 @@ export const junctionSlug = (j: Pick<Junction, "number" | "name">): string => ex
 
 /**
  * An exit page's way along the motorway (today's `exitNavHtml`): the previous and the next junction in road order,
- * each linked to its own page, and the whole motorway.
+ * each linked to its own page and with its distance along the road, where the register states both kilometres, and the
+ * whole motorway.
  */
 export function exitNavHtml(lang: Lang, road: string, junctions: readonly Junction[], exit: Junction): string {
   const c = BLOCKS_COPY[lang].mw.exitSeo;
@@ -70,7 +71,10 @@ export function exitNavHtml(lang: Lang, road: string, junctions: readonly Juncti
   const slot = (tpl: string, html: string): string => esc(fill(tpl, { junction: "\u0000", road: "\u0001" })).replace("\u0000", () => html).replace("\u0001", () => `<span translate="no">${esc(road)}</span>`);
   const step = (k: number, tpl: string): string | null => {
     const y = at < 0 ? undefined : ordered[k];
-    return y === undefined || y.name.trim() === "" ? null : `<li>${slot(tpl, junctionLinkHtml(lang, wholeJunction(y), motorwayExitPath(lang, road, junctionSlug(y))))}</li>`;
+    if (y === undefined || y.name.trim() === "") return null;
+    const m = exit.km == null || y.km == null ? 0 : Math.abs(exit.km - y.km) * 1000;
+    const far = m === 0 ? "" : ` · ${esc(distanceText(lang, m))}`;
+    return `<li>${slot(tpl, junctionLinkHtml(lang, wholeJunction(y), motorwayExitPath(lang, road, junctionSlug(y))))}${far}</li>`;
   };
   const items = [step(at - 1, c.prev), step(at + 1, c.next), `<li><a href="${esc(motorwayPath(lang, road))}">${slot(c.whole, "")}</a></li>`].filter((y): y is string => y !== null);
   return `<nav class="motorway__exitnav" aria-label="${esc(fill(c.nav, { road }))}"><ul>${items.join("")}</ul></nav>`;

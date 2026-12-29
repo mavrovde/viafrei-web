@@ -2031,6 +2031,7 @@
     "since": "od {t}",
     "motorways": "Diaľnice s hláseniami",
     "method": "Priradenie: každé hlásenie sa počíta v krajine, kde leží najbližší stred obce (najviac {km} km); pri hranici krajiny to môže byť susedná krajina. Počítajú sa len hlásenia Autobahn GmbH. Hlásenie, ktorého úsek zasahuje do ďalšej spolkovej krajiny, sa počíta raz v každej dotknutej krajine.",
+    "placesFrom": "Miesta od {n} obyvateľov",
     "cities": "Najväčšie mestá",
     "fuel": "Ceny palív",
     "stand": "Stav k {t}",

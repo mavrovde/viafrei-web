@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Choix des thèmes"
+  },
+  {
+    "p": "Au-dessus des cartes de la page d’accueil et de chaque page de lieu, vous pouvez choisir les thèmes affichés, par exemple « Routes » ou « Carburant ». Votre choix figure dans l’adresse de la page (<code>?topics=roads,fuel</code>), afin que vous puissiez la partager ou la conserver comme signet. Lorsque JavaScript est activé, le choix ne modifie que l’adresse dans votre navigateur, sans recharger la page. Il parvient à notre serveur lorsqu’une page portant cette adresse est chargée — comme toute autre adresse que vous consultez (voir « 3. Fichiers journaux du serveur »). Il ne parvient pas à Google, même si vous avez consenti à Google Analytics : seule la page d’accueil est mesurée, jamais une page de lieu ; la page signale elle-même sa consultation sans la partie de l’adresse qui suit le point d’interrogation, les « mesures améliorées » n’enregistrent pas pour notre propriété une modification de l’adresse sans rechargement (voir point 5), et, pour le formulaire, Google n’apprend que l’adresse de la page, pas les thèmes choisis. Le choix ne contient que les noms des thèmes choisis — aucun identifiant, aucun lieu et aucune position. Ce n’est que si vous cliquez sur « Mémoriser ce choix » que votre navigateur enregistre en outre le choix dans le <code>localStorage</code> (clé <code>viafrei.topics</code>), afin qu’il s’applique à votre prochaine visite ; cette entrée ne quitte pas votre appareil, n’est pas un cookie et est strictement nécessaire à cette fin (§ 25, al. 2, n° 2 TDDDG). Elle reste jusqu’à ce que vous cliquiez sur « Ne plus mémoriser » ou que vous supprimiez les données de ce site dans votre navigateur. Une ancienne entrée du choix antérieur « Ma journée » (clé <code>viafrei.board</code>) est supprimée lors de la prochaine consultation de la page d’accueil ou d’une page de lieu."
+  },
+  {
+    "id": "sprache",
+    "h3": "Choix de la langue"
+  },
+  {
+    "p": "Si vous ouvrez une page allemande de ce service depuis l’extérieur — par exemple par un moteur de recherche, un lien ou un signet —, nous vous redirigeons une fois vers la même page dans la langue que votre navigateur indique comme préférée dans l’en-tête « Accept-Language », si la page existe dans cette langue ; sinon elle reste en allemand. Seul cet en-tête est évalué à cette fin, et uniquement au moment de la requête ; rien n’est enregistré. Si vous choisissez vous-même une langue dans le menu des langues, votre navigateur signale ce choix à notre serveur, qui dépose un cookie (<code>vf_lang</code>) contenant uniquement le code de la langue choisie (par exemple <code>de</code>) — aucun identifiant, aucune date ni heure, aucun lieu. Sans JavaScript, aucun cookie n’est déposé et le choix n’est pas mémorisé. Tant que le cookie existe, nous ne vous redirigeons plus jamais automatiquement : votre propre choix prime sur le réglage de langue de votre navigateur. Il n’est déposé que par ce clic, est un cookie de ce site (pas d’un fournisseur tiers), n’est pas lisible par des scripts, n’est transmis que par HTTPS et expire au bout d’un an ; vous pouvez le supprimer à tout moment en supprimant les données de ce site dans votre navigateur, ou le remplacer en choisissant une autre langue. Il est strictement nécessaire au réglage que vous avez expressément demandé (§ 25, al. 2, n° 2 TDDDG) et ne requiert donc pas de consentement ; il n’est pas journalisé et n’est communiqué à personne. <strong>Base juridique :</strong> art. 6, paragraphe 1, point f), du RGPD ; notre intérêt légitime est de vous montrer les pages dans la langue que vous avez choisie."
+  },
+  {
+    "id": "suche",
+    "h3": "Recherche"
+  },
+  {
+    "p": "Ce que vous saisissez dans le champ de recherche en haut de chaque page n’est transmis à notre serveur que pour répondre à cette seule recherche et n’est ni journalisé ni enregistré par notre application, ni communiqué à Google Analytics, à Microsoft Clarity ou à d’autres tiers ; les suggestions pendant la saisie sont envoyées dans le contenu de la requête, pas dans l’adresse. Ce n’est que lorsque vous envoyez la recherche que s’ouvre la page de résultats, dont l’adresse contient le terme recherché — elle figure alors, comme toute adresse consultée, dans le journal d’accès du serveur web (point 3) et est supprimée avec lui. <strong>Base juridique :</strong> art. 6, paragraphe 1, point f), du RGPD ; notre intérêt légitime est de vous montrer la page recherchée."
+  }
+]

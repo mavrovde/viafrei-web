@@ -204,8 +204,9 @@ export type CardJump = { readonly id: string; readonly title: string; readonly c
  * the cards shown. Built from the reads the cards already hold; a block resting on an `ALWAYS_SHOWN` source keeps its
  * register line beside it and stands in a `data-nosnippet` box (FS11d), so the head reads no "now" from it.
  * `credits`: the register lines of the warnings card that `reason` rests on, shown when it is the sentence.
+ * `towns`: the line of the nearest neighbours (`nearTownsHtml`), before the chips.
  */
-export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undefined, roads: BlockRead | null, cards: readonly CardJump[], now: Date, at: Point | null = null, credits: readonly string[] = []): string {
+export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undefined, roads: BlockRead | null, cards: readonly CardJump[], now: Date, at: Point | null = null, credits: readonly string[] = [], towns = ""): string {
   const h = PAGE_HEAD_COPY[lang];
   const w = BLOCKS_COPY[lang].counts;
   const read = roads !== null && isObj(roads.data) && Array.isArray(roads.data["situations"]);
@@ -238,7 +239,7 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
   const lines = [...texts, ...warned].filter(alwaysShownText);
   const links: JumpLink[] = cards.map((x) => ({ target: `pcard-${x.id}`, label: raw(esc(x.title)), count: x.count }));
   const now0 = String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand, id: "place-status" })) + String(topItems(items, raw(esc(h.top)))) + pageLinesHtml(lines);
-  return PAGE_FIRST_OPEN + (lines.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + pageSourcesHtml(lang, [...sourcesOfTexts(texts, "#pcard-roads-sources"), ...sourcesOfTexts(warned, "#pcard-warnings-sources")]) + String(jumpLinks(links, raw(esc(h.jumps)))) + PAGE_FIRST_CLOSE;
+  return PAGE_FIRST_OPEN + (lines.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + pageSourcesHtml(lang, [...sourcesOfTexts(texts, "#pcard-roads-sources"), ...sourcesOfTexts(warned, "#pcard-warnings-sources")]) + towns + String(jumpLinks(links, raw(esc(h.jumps)))) + PAGE_FIRST_CLOSE;
 }
 
 // ---------------------------------------------------------------- the cards

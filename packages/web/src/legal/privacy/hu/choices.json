@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Témaválasztás"
+  },
+  {
+    "p": "A kezdőlap és minden helyoldal kártyái fölött kiválaszthatja, mely témák jelenjenek meg, például „Utak” vagy „Üzemanyag”. A választása az oldal címében áll (<code>?topics=roads,fuel</code>), így megoszthatja vagy könyvjelzőként elmentheti. Bekapcsolt JavaScript mellett a választás csak a böngészőjében lévő címet módosítja, az oldal nem töltődik be újra. A szerverünkhöz akkor jut el, amikor egy ilyen című oldal betöltődik — mint minden más cím, amelyet megnyit (lásd „3. Szervernaplófájlok”). A Google-hoz akkor sem jut el, ha hozzájárult a Google Analyticshez: csak a kezdőlapot mérjük, helyoldalt soha; maga az oldal a megnyitását a cím kérdőjel utáni része nélkül jelenti, az újratöltés nélküli címváltozást a „továbbfejlesztett mérés” a tulajdonunknál nem rögzíti (lásd az 5. pontot), az űrlapnál pedig a Google csak az oldal címét tudja meg, a kiválasztott témákat nem. A választás csak a kiválasztott témák nevét tartalmazza — nincs benne azonosító, hely és tartózkodási hely. Csak ha a „Választás megjegyzése” gombra kattint, menti a böngészője a választást a <code>localStorage</code> tárba is (kulcs: <code>viafrei.topics</code>), hogy a következő látogatáskor is érvényes legyen; ez a bejegyzés nem hagyja el az eszközét, nem süti, és ehhez feltétlenül szükséges (TDDDG 25. § (2) bekezdés 2. pont). Addig marad meg, amíg a „Ne jegyezze meg” gombra nem kattint, vagy a böngészőjében nem törli e webhely adatait. A korábbi „Az én napom” választás régebbi bejegyzése (kulcs: <code>viafrei.board</code>) a kezdőlap vagy egy helyoldal következő megnyitásakor törlődik."
+  },
+  {
+    "id": "sprache",
+    "h3": "Nyelvválasztás"
+  },
+  {
+    "p": "Ha e szolgáltatás egy német oldalát kívülről nyitja meg — például keresőből, hivatkozásról vagy könyvjelzőből —, egyszer átirányítjuk ugyanarra az oldalra azon a nyelven, amelyet a böngészője az „Accept-Language” fejlécben kívánt nyelvként megad, ha az oldal létezik ezen a nyelven; egyébként német marad. Ehhez csak ezt a fejlécet olvassuk, és csak a kérés pillanatában; eközben semmit sem tárolunk. Ha a nyelvi menüben maga választ nyelvet, a böngészője ezt a választást közli a szerverünkkel, amely egy sütit (<code>vf_lang</code>) helyez el, amely csak a választott nyelv kódját tartalmazza (például <code>de</code>) — nincs benne azonosító, időpont és hely. JavaScript nélkül nem kerül elhelyezésre süti, és a választást nem jegyezzük meg. Amíg ez a süti létezik, soha többé nem irányítjuk át automatikusan: a saját választása megelőzi a böngészője nyelvi beállítását. Csak ezzel a kattintással kerül elhelyezésre, e webhely sütije (nem harmadik feleké), szkriptek nem olvashatják, csak HTTPS-en keresztül továbbítódik, és egy év után lejár; bármikor törölheti, ha a böngészőjében törli e webhely adatait, vagy felülírhatja másik nyelv választásával. Az Ön által kifejezetten kért beállításhoz feltétlenül szükséges (TDDDG 25. § (2) bekezdés 2. pont), ezért nem igényel hozzájárulást; nem naplózzuk, és senkinek nem adjuk tovább. <strong>Jogalap:</strong> a GDPR 6. cikk (1) bekezdés f) pontja; jogos érdekünk, hogy az oldalakat az Ön által választott nyelven jelenítsük meg."
+  },
+  {
+    "id": "suche",
+    "h3": "Keresés"
+  },
+  {
+    "p": "Amit az oldalak tetején lévő keresőmezőbe beír, azt csak ennek az egy keresésnek a megválaszolásához továbbítjuk a szerverünkre, alkalmazásunk nem naplózza, nem tárolja, és nem adja tovább a Google Analyticsnek, a Microsoft Claritynek vagy más harmadik félnek; a beírás közbeni javaslatok a kérés tartalmában, nem a címben mennek el. Csak amikor elküldi a keresést, nyílik meg a találati oldal, amelynek címe tartalmazza a keresőszót — ez ekkor, mint minden megnyitott cím, a webszerver hozzáférési naplójában áll (3. pont), és azzal együtt törlődik. <strong>Jogalap:</strong> a GDPR 6. cikk (1) bekezdés f) pontja; jogos érdekünk, hogy megmutassuk Önnek a keresett oldalt."
+  }
+]

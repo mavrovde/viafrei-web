@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "Point d’accès MCP mcp.viafrei.de"
+  },
+  {
+    "p": "Pour les requêtes adressées à mcp.viafrei.de, le proxy TLS placé en amont (Caddy) tient son propre journal d’accès. Une ligne (au format JSON) est écrite par requête. Elle contient :"
+  },
+  {
+    "ul": [
+      "la date et l’heure de la requête,",
+      "l’adresse IP abrégée de l’appareil à l’origine de la requête (pour IPv4 les trois premiers blocs, soit /24 ; pour IPv6 les 48 premiers bits, soit /48), et ce aussi bien comme adresse de la connexion (c’est l’adresse du serveur de Cloudflare par lequel la requête est arrivée) que comme adresse de client déterminée,",
+      "le port source de la connexion,",
+      "le protocole et la version HTTP,",
+      "la méthode HTTP,",
+      "le nom d’hôte demandé,",
+      "le chemin demandé, y compris ses paramètres de requête, à l’exception du paramètre de session <code>sessionId</code>,",
+      "la quantité de données reçue, la taille de la réponse en octets, le code d’état HTTP et la durée du traitement,",
+      "pour HTTPS, les paramètres de la connexion chiffrée entre Cloudflare et notre serveur (version du protocole TLS, procédé de chiffrement, nom de serveur demandé) — la connexion chiffrée de votre appareil prend fin chez Cloudflare, ses paramètres ne nous parviennent pas,",
+      "exactement trois en-têtes de la requête : l’identification du programme à l’origine de la requête (User-Agent), Accept et Content-Type."
+    ]
+  },
+  {
+    "p": "Tous les autres en-têtes de la requête et tous les en-têtes de la réponse sont entièrement écartés et ne sont pas enregistrés — dont Authorization, Cookie, les identifiants de session, le référent et les en-têtes de transfert qui pourraient contenir une adresse IP complète."
+  },
+  {
+    "p": "<strong>Durée de conservation :</strong> le journal fait l’objet d’une rotation quotidienne (et en outre dès qu’il atteint 50 Mo). Les fichiers issus de la rotation sont compressés et supprimés au plus tard après cinq jours ; une entrée est donc conservée au plus environ sept jours. Sept fichiers issus de la rotation au plus sont conservés. La rotation et la suppression ont lieu à l’arrivée de la requête suivante ; si le point d’accès ne reçoit aucune requête, l’ancien fichier subsiste jusque-là."
+  },
+  {
+    "p": "En outre, le serveur MCP lui-même écrit une ligne de journal par requête. Elle contient : le moment, la voie d’accès (Streamable HTTP ou l’ancien HTTP+SSE), la méthode JSON-RPC appelée, pour un appel d’outil le nom de l’outil, le code d’état, pour une réponse par HTTP+SSE l’indication s’il s’agissait d’un message d’erreur, pour un refus en raison d’un trop grand nombre de requêtes le type de limite dépassée, la durée du traitement et le nombre de requêtes qui attendaient à l’arrivée une connexion libre à la base de données. Cette ligne de requête ne contient ni adresse IP, ni identifiant de session, ni User-Agent, ni arguments d’outils."
+  },
+  {
+    "p": "Les lignes de requête aboutissent dans le journal de conteneur du serveur MCP, avec ses messages de fonctionnement et d’erreur ; ceux-ci peuvent dans certains cas contenir un numéro d’arrêt demandé ou, si la remise d’une notification de surveillance échoue, un identifiant de session. Le journal de conteneur n’est pas limité dans le temps, mais en taille : un tampon tournant de cinq fichiers au plus de 10 Mo chacun (soit au total environ 50 Mo au maximum). Lorsque le tampon est plein, les entrées les plus anciennes sont écrasées automatiquement ; le nombre de jours que cela couvre dépend uniquement du volume de requêtes. Lors de la reconstruction du conteneur, le journal est entièrement supprimé ; il n’y a ni sauvegarde ni archivage. Seuls font exception les avertissements et messages d’erreur qu’il contient : nous les reprenons, nettoyés au préalable, dans notre base de données, comme décrit sous « <a href=\"#fehlermeldungen\">Messages d’erreur de nos services</a> »."
+  },
+  {
+    "p": "<strong>Finalité :</strong> l’exploitation et la sécurité du service ainsi que le diagnostic des erreurs et des temps de réponse."
+  },
+  {
+    "p": "<strong>Base juridique :</strong> art. 6, paragraphe 1, point f), du RGPD. Notre intérêt légitime est le fonctionnement sûr, sans incident et suffisamment rapide du point d’accès MCP. Ces données ne sont pas regroupées avec d’autres sources de données et ne donnent pas lieu non plus à un profilage."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Statistiques d’utilisation :</strong> à partir des mêmes requêtes, le serveur MCP tient en outre un comptage dans notre base de données sur ce serveur. Il contient exclusivement des valeurs agrégées par heure : voie d’accès, méthode JSON-RPC, nom de l’outil et programme client utilisé, avec le nombre de requêtes, d’erreurs et de sessions nouvellement ouvertes ainsi que les temps de réponse sous forme de somme et par paliers grossiers. Comme programme client, seul est enregistré un nom tiré d’une liste fixe de programmes connus (par exemple « claude-ai » ou « cursor »), et uniquement si le nom que le programme signale lui-même lors de l’établissement de la connexion correspond à une entrée de cette liste ou commence par elle ; c’est alors l’entrée de la liste qui est enregistrée, jamais le nom signalé lui-même. Tout autre nom est compté comme « other », un nom manquant comme « unknown ». Les valeurs de comptage ne contiennent ni adresses IP, ni identifiants de session, ni arguments d’outils, ni textes de questions, ni indications de lieu, ni identification du navigateur (User-Agent), et elles ne sont pas regroupées avec d’autres données. Les valeurs horaires sont regroupées en valeurs journalières après 90 jours ; les valeurs journalières sont conservées sans limite de durée. ",
+      {
+        "when": "analytics",
+        "html": "L’exploitation détaillée n’est accessible qu’à nous. Une fois par jour, nous transmettons depuis notre serveur les totaux journaliers d’un jour civil (selon le temps universel coordonné, UTC) à Google Analytics 4 (Google Ireland Limited, point 5), afin d’y évaluer l’utilisation du point d’accès MCP à côté des chiffres du site. Seuls sont transmis des nombres sous des noms fixes : le nombre de requêtes, de sessions nouvellement ouvertes, d’appels d’outils, d’erreurs (également ventilées en erreurs d’outils et erreurs de serveur) et de requêtes refusées, les requêtes par voie d’accès et séparées en requêtes ordinaires et requêtes automatisées de scanners, les appels par outil et les requêtes par programme client de la liste fixe mentionnée ; nos propres requêtes de test ne sont transmises que séparément, sous la forme d’un seul nombre. Dans les rapports standard de Google Analytics, ces totaux journaliers sont conservés sans fin déterminée ; la durée de conservation de la propriété décrite au point 5 (14 mois au plus) ne vaut que pour les données au niveau des événements dans les explorations. La transmission porte un identifiant fixe du processus de transmission, le même pour chaque jour, et aucune adresse IP, aucune position, aucun identifiant de session ni aucune autre information sur une personne ; rien n’est enregistré ni lu sur votre appareil à cet effet. Google ne reçoit ainsi aucune donnée à caractère personnel. Si les totaux journaliers devaient néanmoins, dans un cas particulier, se rapporter à une personne, Google les traite en tant que notre sous-traitant aux conditions mentionnées au point 5, y compris la base qui y est mentionnée pour un transfert vers les États-Unis. Rien n’est transmis à partir du comptage des visiteurs du site (point 4)."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "L’exploitation n’est accessible qu’à nous et n’est communiquée à personne."
+      },
+      " La finalité est de savoir si et comment le service est utilisé, quels outils sont nécessaires et s’il répond suffisamment vite. Dans la mesure où des données à caractère personnel sont traitées à cette occasion, la base juridique est l’art. 6, paragraphe 1, point f), du RGPD ; notre intérêt légitime est le fonctionnement du point d’accès MCP adapté aux besoins, sans incident et suffisamment rapide."
+    ]
+  }
+]

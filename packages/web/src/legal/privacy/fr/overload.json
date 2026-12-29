@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Protection contre la surcharge"
+  },
+  {
+    "p": "Si, pendant un instant, la capacité de nos serveurs ne suffit pas à charger à temps une page avec des données de notre base de données, nous ne commençons pas cette page. Vous recevez à la place un bref avis qui redemande la page de lui-même après un court délai, en règle générale au plus tard après une minute. Seule la page de recherche est alors affichée en entier, aux personnes comme aux programmes, avec le message que les résultats ne sont pas disponibles pour le moment ; elle ne se redemande pas d’elle-même. Seul l’état mesuré de nos serveurs en décide ; il vaut à cet instant de la même manière pour toutes les consultations. Pour cela, nous ne comptons pas combien de pages une connexion consulte, n’exploitons pas votre adresse IP, ne déposons aucun cookie et n’enregistrons rien sur votre appareil."
+  },
+  {
+    "p": "Indépendamment de cela, Cloudflare et notre serveur web limitent, pour la protection contre les consultations massives, le nombre de requêtes qui peuvent provenir d’une adresse IP en peu de temps. Pour cela, ils comptent brièvement les requêtes par adresse IP ; les requêtes excédentaires sont refusées. L’application du site déduit, pour la durée de la requête, de l’identification du navigateur, d’en-têtes techniques et du marquage de Cloudflare si une requête provient d’une personne ou d’un programme : les programmes ne reçoivent pas de prix de carburants et, au lieu de l’avis, seulement une réponse vide."
+  },
+  {
+    "p": "Si nous ne pouvons pas commencer une page faute de capacité des serveurs, nous répondons aux moteurs de recherche et assistants IA confirmés, dans la mesure où elle existe, par la version de la page créée en dernier pour une telle consultation. Nous ne les reconnaissons pas à leur seule identification de navigateur, mais seulement lorsque leur adresse IP est également confirmée. Cette vérification a lieu avant l’application du site : Cloudflare (ci-dessus sous « <a href=\"#cloudflare\">Diffusion par Cloudflare</a> ») marque les requêtes de robots que Cloudflare tient pour confirmés, et notre serveur web compare l’adresse IP d’une requête qui se présente comme un robot de Google ou de Bing avec les plages d’adresses que ces exploitants publient. L’application du site ne lit que ce résultat, joint à la requête ; elle n’interroge elle-même aucun service de noms, ne récupère aucune plage d’adresses et ne garde aucun résultat de vérification. L’application du site n’enregistre pas le résultat. Certains de ses messages de fonctionnement font apparaître qu’un robot confirmé était concerné, mais pas lequel, et ne contiennent ni adresse IP ni identification du navigateur ; le serveur web ne le consigne que dans les indications déduites de son journal d’accès (ci-dessus sous « Site viafrei.de », suppression après sept jours)."
+  },
+  {
+    "p": "Si nous ne commençons pas une page, l’application du site écrit à ce sujet des lignes dans son journal de conteneur : le modèle de l’adresse de la page (par exemple celui d’une page de lieu, sans le lieu), le temps d’attente mesuré, le délai après lequel une nouvelle consultation est utile, le code d’état, la durée du traitement et si le bref avis a été affiché – sans adresse IP et sans identification du navigateur. Ces lignes peuvent entrer dans la table des messages d’erreur (ci-dessous) et y sont supprimées après 30 jours, comme décrit sous « <a href=\"#fehlermeldungen\">Messages d’erreur de nos services</a> ». Dans le journal d’accès du site (ci-dessus), la réponse n’apparaît, comme toute autre, qu’avec son code d’état."
+  },
+  {
+    "p": "<strong>Finalité :</strong> la disponibilité et la sécurité de ce service. <strong>Base juridique :</strong> art. 6, paragraphe 1, point f), du RGPD ; notre intérêt légitime est de maintenir les pages accessibles aux visiteurs même lorsque des consultations automatisées surchargent le serveur (cf. considérant 49 du RGPD)."
+  },
+  {
+    "p": "Le proxy TLS placé en amont du serveur (Caddy) ne tient pas de journal d’accès pour le domaine viafrei.de. Il n’y apparaît que des messages de fonctionnement du service (par exemple des erreurs lors de l’établissement de la connexion) ; ils entrent dans le journal systemd du serveur et sont soumis à ses limites de taille et de durée."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "Pour les entrées comportant un lieu, nous affichons des liens qui ouvrent l’endroit dans OpenStreetMap, dans Google Maps, dans Apple Plans ou dans l’application de cartes de votre appareil. Notre serveur déduit uniquement de l’identification du navigateur (User-Agent) de votre requête lequel de ces liens apparaît (Android, iPhone/iPad ou autre appareil) ; ce classement n’est pas journalisé et n’est attribué à aucune personne. Avant un clic, il n’existe aucune connexion à ces fournisseurs. Ce n’est que lorsque vous cliquez sur un tel lien que votre appareil appelle le fournisseur concerné et lui transmet les coordonnées ou l’adresse de l’entrée ainsi que, comme lors de toute consultation de page, votre adresse IP et l’identification du navigateur ; l’adresse de notre page n’est pas envoyée. Le fournisseur concerné est responsable de la suite du traitement ; sa déclaration de confidentialité s’applique. La base juridique du choix du lien est l’art. 6, paragraphe 1, point f), du RGPD ; notre intérêt légitime est de vous proposer le lieu dans l’application de cartes adaptée."
+  }
+]

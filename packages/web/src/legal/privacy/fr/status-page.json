@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Ancienne page d’état et console d’exploitation (arrêtées le 18 novembre 2026)"
+  },
+  {
+    "p": "Jusqu’au 18 novembre 2026, nous exploitions une page d’état sous status.viafrei.de et une console d’exploitation sous admin.viafrei.de ; toutes deux n’étaient accessibles qu’à l’exploitant. Les deux adresses sont désactivées et leurs entrées dans le service de noms supprimées. Les cookies de la console (connexion de l’exploitant) ne sont plus déposés. Les visiteurs du site viafrei.de et du point d’accès MCP n’ont jamais été enregistrés dans la console : elle n’a enregistré aucune information issue de leurs consultations, et nous n’avons pas écrit de journal d’accès pour la consultation de la page d’état."
+  },
+  {
+    "p": "Le journal d’audit de la console est conservé. Il contient pour chaque entrée le moment, l’auteur (l’exploitant), l’action, la fonction ou le réglage concerné, les valeurs avant et après, le résultat et l’adresse IP de l’exploitant d’où provenait la requête ; il ne concerne que des actions de l’exploitant (art. 6, paragraphe 1, point f), du RGPD : traçabilité des modifications de l’exploitation, détection des abus). Il ne peut pas être modifié après coup, à une exception près : douze mois après une entrée, son adresse IP est supprimée automatiquement ; l’entrée reste ensuite conservée sans adresse IP et ne peut plus être attribuée à aucune personne autre que l’exploitant. L’adresse est encore contenue dans nos sauvegardes nocturnes jusqu’à ce que la sauvegarde concernée soit supprimée dans la rotation régulière ; nous ne conservons que les sept sauvegardes les plus récentes. Au moment de la présente déclaration, le journal d’audit ne contient aucune entrée. De même, des statistiques d’exploitation agrégées (valeurs de comptage relatives aux consultations et aux sources de données, sans informations sur des personnes en particulier) sont conservées."
+  }
+]

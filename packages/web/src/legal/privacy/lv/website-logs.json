@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Servera žurnālu datnes"
+  },
+  {
+    "p": "Šis pakalpojums sastāv no divām adresēm: vietnes viafrei.de (un www.viafrei.de) un MCP piekļuves punkta mcp.viafrei.de, caur kuru MI asistenti vēršas pie mūsu rīkiem. Tiem rodas dažādi žurnāli. Agrākā stāvokļa lapa un vadības konsole ir slēgtas (sk. <a href=\"#statusseite\">turpmāk</a>)."
+  },
+  {
+    "h3": "Vietne viafrei.de"
+  },
+  {
+    "p": "Atverot viafrei.de, piegādājošais tīmekļa serveris (nginx) ieraksta ierakstu piekļuves žurnālā. Tiek reģistrēts:"
+  },
+  {
+    "ul": [
+      "pieprasījumu sūtošās ierīces IP adrese,",
+      "pieprasījuma datums un laiks,",
+      "pieprasījuma rinda (metode, pieprasītā adrese, protokola versija),",
+      "HTTP statusa kods un pārsūtītais datu apjoms baitos,",
+      "iepriekš apmeklētā lapa (referrer), ja pārlūks to sūta,",
+      "pārlūka identifikācija (User-Agent),",
+      "servera noteikti pieprasījuma iedalījumi: vai Cloudflare to atzīmējis kā pārbaudītu meklētājprogrammas vai mākslīgā intelekta robotu, vai IP adrese ir tā operatora publicētajos adrešu diapazonos, kura robotu nosauc pārlūka identifikācija, kāda veida ir pārlūka identifikācija (meklētājprogramma, robots, SEO rīks vai neviens) un vai šie adrešu saraksti nav vecāki par 14 dienām,",
+      "signāli “Global Privacy Control” (Sec-GPC) un “Do Not Track” (DNT), ja jūsu pārlūks tos sūta."
+    ]
+  },
+  {
+    "p": "<strong>Nolūks:</strong> pakalpojuma tehniskā darbība, stabilitāte un drošība — jo īpaši traucējumu un ļaunprātīgas izmantošanas atpazīšana un noskaidrošana — un 4. punktā aprakstītā apmeklētāju skaitīšana."
+  },
+  {
+    "p": "<strong>Juridiskais pamats:</strong> VDAR 6. panta 1. punkta f) apakšpunkts. Mūsu leģitīmās intereses ir droša un netraucēta šīs vietnes darbība. Šie dati netiek apvienoti ar citiem datu avotiem un netiek vērtēti reklāmas nolūkos."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Glabāšanas ilgums:</strong> piekļuves un kļūdu žurnāli katru nakti pusnaktī (pēc Vācijas laika) tiek rakstīti jaunā datnē, un katra datne septītajā dienā pēc tam tiek automātiski dzēsta. Ja tīmekļa serveris šajā brīdī nedarbojās, dzēšana tiek paveikta nākamajā startēšanā; turklāt katrā ieviešanā pārbaudām, vai neviens ieraksts nav vecāks par septiņām dienām un vienu stundu. Šiem žurnāliem netiek veidotas rezerves kopijas un arhīvs; vecāku ierakstu vairs nekur nav."
+  }
+]

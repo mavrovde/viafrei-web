@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Kontrol af søgemaskinecrawlere"
+  },
+  {
+    "p": "Udgiver en forespørgsel sig for at være en crawler fra Google eller Microsoft Bing, og kommer den fra et adresseområde, som disse har offentliggjort, kontrollerer vi via DNS, om IP-adressen virkelig tilhører operatøren (omvendt og direkte navneopslag). Til dette rettes IP-adressen som DNS-forespørgsel via resolverne hos vores hostingudbyder Hetzner Online GmbH (databehandler, se punkt 2) til navneserverne hos adressens indehaver (Google LLC eller Microsoft Corporation, eventuelt i USA). IP-adressen og resultatet (bekræftet/ikke bekræftet) gemmer vi udelukkende i arbejdshukommelsen, højst 24 timer (teknisk øvre grænse 7 dage), ikke i logfiler."
+  },
+  {
+    "p": "<strong>Formål:</strong> beskyttelse mod forespørgsler, der fejlagtigt udgiver sig for at være en søgemaskine, og retfærdig fordeling af kapaciteten. <strong>Retsgrundlag:</strong> artikel 6, stk. 1, litra f), i GDPR."
+  }
+]

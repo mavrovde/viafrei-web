@@ -68,8 +68,8 @@ const ROAD_ENTRIES = ["b51", "nw/l249"].map((slug) => ({ ...entry(slug, { lastMo
 const STATE_ENTRIES = STATES.map((s) => entry(s.slug));
 
 /** The charging, fuel and stop pages the parted sitemaps list (viafrei-api 2.19.0's kinds `charging`, `fuel`, `stops`): the page slugs only. */
-const CHARGING_ENTRIES = [entry(AUTOHOF_CHARGING_SLUG, { lastModified: "2026-12-01T00:00:00.000Z" }), entry("rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", { lastModified: "2026-12-02T00:00:00.000Z" })];
-const FUEL_ENTRIES = [entry(AUTOHOF_FUEL_SLUG, { lastModified: "2026-12-01T17:20:00.000Z" })];
+const CHARGING_ENTRIES = [entry(AUTOHOF_CHARGING_SLUG, { lastModified: "2026-12-01T00:00:00.000Z" }), entry("rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", { lastModified: "2026-12-02T00:00:00.000Z" }), entry("tanke-koeln-ludwigstr-6-qwertzuiop")];
+const FUEL_ENTRIES = [entry(AUTOHOF_FUEL_SLUG, { lastModified: "2026-12-01T17:20:00.000Z" }), entry("aral-fulda-hauptstrasse-wcmsxofnfs")];
 /** Two stops of Köln Hbf's walk the station world serves (`api-world-station.ts`): each listed page answers 200. */
 const STOP_ENTRIES = [entry("koeln-hbf/de-05315-12001", { lastModified: "2026-11-30T23:30:00.000Z" }), entry("koeln-hbf/de-05315-11111")];
 

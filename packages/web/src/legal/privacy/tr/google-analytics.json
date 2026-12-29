@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. Google Analytics — yalnızca rızanızla"
+  },
+  {
+    "p": "Bu hizmetin içerik sayfalarında (ana sayfa, bağlan, geliştiriciler, şirketler, otoyol genel bakışı ve her otoyolun sayfası) kullanımı Google Analytics 4 ile ölçebiliriz. Hizmet ancak bilgi penceresinde “Kabul ediyorum”a tıkladıktan sonra yüklenir. O zamana kadar Google’dan hiçbir şey yüklenmez, Google’a bağlantı kurulmaz ve Google çerezi yerleştirilmez (temel modda Google Consent Mode v2). Reddederseniz öyle kalır — en erken altı ay sonra size yeniden sorana kadar sonraki her ziyarette de. Künye, bu bildirim, hata sayfası, yer sayfaları, yakıt sayfası, istasyon genel bakışı ve her istasyonun sayfası hiçbir analiz içermez."
+  },
+  {
+    "p": "<strong>Sağlayıcı:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, İrlanda (“Google”). Google verileri bizim için veri işleyen olarak işler; dayanak, Google Analytics kullanım koşullarının parçası olan veri işleme koşullarıdır (GDPR m. 28)."
+  },
+  {
+    "p": "<strong>İşlenen veriler:</strong>"
+  },
+  {
+    "ul": [
+      "cihazınızın IP adresi (Google’a göre kısaltılır ve saklanmaz),",
+      "açılan sayfa, görüntülemenin zamanı ve süresi,",
+      "otoyol sayfalarında sayfa adresinin parçası olarak otoyol — sayfa yüklenirken seçilen kesim, yön, filtre veya yarıçap olmadan ve asla yeriniz veya sayfanın onu nasıl belirlediği,",
+      "ana sayfada konu seçiminde seçilen konular olmadan sayfa adresi — ne sayfa yüklenirken ne de sonra seçimi değiştirdiğinizde; aynı seçimin bulunduğu yer sayfalarında ölçüm yapılmaz (bkz. “Konu seçimi”),",
+      "tarayıcı gönderiyorsa önceden ziyaret edilen sayfa (referrer),",
+      "cihaz, işletim sistemi, tarayıcı, ekran boyutu ve dil ayarı,",
+      "IP adresinden çıkarılan yaklaşık konum (ülke ve bölge),",
+      "ana sayfada sayfanın yerinizi hangi yolla belirlediği (tarayıcı, IP adresi, kendi seçiminiz, kaydedilmiş seçim veya hiçbiri) — asla yerin kendisi,",
+      "bir kartta daha fazla kayıt yüklediğinizde veya kartı yenilediğinizde: hangi tür kart, kaçıncı adım, elle mi otomatik mi (örneklem) ve içeriğin değişip değişmediği — asla kartın ne gösterdiği ve asla yeriniz,",
+      "şirketler sayfasında hangi düğmeye tıkladığınız (pilot proje, iletişim veya canlı yanıt) — asla e-posta adresi; sonrasında bir ileti yazıp yazmadığınızı sayfa öğrenmez,",
+      "geliştiriciler sayfasında bir yapılandırmayı veya curl komutunu kopyaladığınız ve hangi sekmeden kopyaladığınız — asla neyin kopyalandığı,",
+      "Google’ın rızanızdan sonra cihazınızda <code>_ga</code> ve <code>_ga_&lt;Container-ID&gt;</code> çerezlerinde sakladığı takma adlı bir kimlik."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Otomatik kaydedilen olaylar:</strong> mülkümüz için Google Analytics’in “gelişmiş ölçüm”ü açıktır. Bu nedenle rızanızdan sonra Google Analytics, sayfanın kendisinin bildirdiği sayfa görüntülemelerinin yanında şu olayları kendiliğinden kaydeder."
+  },
+  {
+    "ul": [
+      "<strong>Kaydırma:</strong> bir sayfanın sonuna (yüksekliğinin yüzde 90’ına) ulaştığınız, o ana kadarki sayfadaki etkin süreyle birlikte.",
+      "<strong>Arama:</strong> otoyol genel bakışında arama alanına yazdığınız sözcük; aramadan sonra adreste <code>q</code> olarak yer alır, örneğin <code>?q=7</code>. Ölçülen başka hiçbir sayfada Google’ın aramayı tanıdığı adres parametrelerinden biri (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>) yoktur. Her sayfanın üstündeki arama alanına veya yer çubuğundaki alana yazdıklarınız ancak gönderdikten sonra bir adreste, yani arama sonuçları sayfasının adresinde yer alır ve bu sayfayı Google Analytics ölçmez (bkz. “Arama”); yer çubuğunda seçilen bir yer asla bir arama parametresinde bulunmaz ve Google’a ulaşmaz.",
+      "<strong>Formlar:</strong> bir formu kullanmaya başladığınız ve gönderdiğiniz, formun kimliği, adı ve hedef adresiyle, gönderirken düğmenin yazısıyla birlikte — asla ona ne yazdığınız veya onda ne seçtiğiniz (arama sözcüğü için bkz. “Arama”). Ölçülen sayfalarda yalnızca altı form vardır: hedef adresi ölçülmeyen arama sonuçları sayfası olan her sayfanın üstündeki arama ve yer çubuğunun araması, seçilen konuları adreste <code>topics</code> olarak yer alan ana sayfa kartlarının üstündeki konu seçimi, otoyol genel bakışının araması, sözcüğü adreste <code>find</code> olarak yer aldığı için arama olarak tanınmayan otoyol sayfasındaki arama ve otoyol sayfasındaki kesim, yön ve katman seçimi.",
+      "<strong>Dosyalar:</strong> bir dosyaya giden bağlantıya tıklarsanız, örneğin bir veri sağlayıcısının kaynak bilgisinin gösterdiği bir ZIP dosyasına, dosyanın adresi, adı ve uzantısı ile bağlantının yazısı.",
+      "<strong>Videolar:</strong> sayfalarımızda gömülü video yoktur; bu nedenle böyle bir olay oluşmaz."
+    ]
+  },
+  {
+    "p": "<strong>Amaç:</strong> erişim ölçümü — web sitesini kaç kişinin açtığı ve hangi içeriklerin bulunduğu. Bu verileri başka hiçbir veri kaynağıyla birleştirmeyiz, reklam için kullanmayız ve tek tek kişiler hakkında sonuç çıkarmayız."
+  },
+  {
+    "p": "<strong>Hukuki dayanak:</strong> GDPR m. 6(1)(a) uyarınca rızanız; cihazınızda bilgilerin saklanması ve okunması için § 25 f. 1 TDDDG."
+  },
+  {
+    "p": "<strong>ABD’ye aktarım:</strong> Google Ireland verileri ABD’deki Google LLC’ye aktarabilir. Dayanak, Avrupa Komisyonu’nun EU-U.S. Data Privacy Framework’e ilişkin 10 Temmuz 2023 tarihli yeterlilik kararıdır; Google LLC bu çerçeve kapsamında sertifikalıdır. Kararın ortadan kalkması hâlinde ek olarak Komisyon standart veri koruma hükümleri (GDPR m. 46(2)(c)) geçerlidir. ABD makamlarının bu verilere erişmesi dışlanamaz."
+  },
+  {
+    "p": "<strong>Saklama süresi:</strong> Google’ın olay ve kullanıcı verilerini ne kadar sakladığı mülkün ayarlarında belirlenir; Google Analytics 4 bunun için en fazla 14 aya izin verir. Belirtilen çerezler en geç iki yıl sonra sona erer. Şu anda ayarlı saklama süresini yukarıdaki e-posta adresine yapacağınız başvuru üzerine size bildiririz."
+  },
+  {
+    "p": "<strong>Geri çekme:</strong> rızanızı istediğiniz zaman geleceğe etkili olarak geri çekebilirsiniz — verdiğiniz kadar kolayca (GDPR m. 7(3)):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> Bu, bu cihazda kaydedilmiş kararı ve Google’ın rızanızdan sonra yerleştirdiği <code>_ga</code> ve <code>_ga_&lt;Container-ID&gt;</code> çerezlerini siler. Bir içerik sayfasını bir sonraki açışınızda size yeniden sorulur, o zamana kadar hiçbir şey yüklenmez.",
+      "Bundan bağımsız olarak Google’ın Google Analytics’i devre dışı bırakan tarayıcı eklentisini kurabilirsiniz: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "Ya da tarayıcınızın ayarlarında bu web sitesinin verilerini silin."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "Kararınızın kendisini biz saklamayız: tarayıcınızın <code>localStorage</code> alanında (anahtar <code>viafrei.consent.analytics</code>) durur, cihazınızdan çıkmaz ve çerez değildir. Yalnızca karar ve onu verdiğiniz gün saklanır. Rıza on iki ay, ret altı ay (180 gün) geçerlidir; bundan sonra bir içerik sayfasını bir sonraki açışınızda size yeniden sorarız, asla daha önce değil, ve siz yanıtlamadıkça hiçbir şey yüklenmez. Her sayfanın en altındaki “Gizlilik ayarları” bağlantısından geçerli kararınızı görür ve istediğiniz zaman her iki yönde değiştirebilirsiniz; analiz içermeyen sayfalarda bu sırada rızadan sonra da hiçbir şey yüklenmez. § 25 TDDDG yalnızca çerezler için değil, uç donanımınızda bilgilerin her saklanması için geçerlidir; ancak bu tek kayıt, kararınıza — özellikle bir redde — uyulabilmesi için zorunludur ve bu nedenle § 25 f. 2 no. 2 TDDDG uyarınca rıza gerektirmez."
+  },
+  {
+    "p": "Google’dan ek bilgi: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

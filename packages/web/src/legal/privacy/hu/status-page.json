@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Korábbi állapotoldal és kezelőkonzol (2026. november 18-án megszüntetve)"
+  },
+  {
+    "p": "2026. november 18-ig a status.viafrei.de címen állapotoldalt, az admin.viafrei.de címen kezelőkonzolt működtettünk; mindkettő csak az üzemeltető számára volt elérhető. Mindkét címet kikapcsoltuk, bejegyzéseiket a névszolgáltatásból töröltük. A konzol sütijeit (az üzemeltető bejelentkezése) már nem helyezzük el. A viafrei.de webhely és az MCP-hozzáférési pont látogatóit a konzol soha nem rögzítette: nem tárolt adatokat a kéréseikből, az állapotoldal megnyitásáról pedig nem írtunk hozzáférési naplót."
+  },
+  {
+    "p": "Megmarad a konzol ellenőrzési naplója. Ez bejegyzésenként az időpontot, az eljáró személyt (az üzemeltetőt), a műveletet, az érintett funkciót vagy beállítást, az előtte és utána érvényes értékeket, az eredményt és az üzemeltető azon IP-címét tartalmazza, amelyről a kérés érkezett; csak az üzemeltető műveleteire vonatkozik (a GDPR 6. cikk (1) bekezdés f) pontja: az üzemeltetés változásainak nyomon követhetősége, visszaélések felismerése). Utólag nem módosítható, egy kivétellel: tizenkét hónappal a bejegyzés után annak IP-címe automatikusan törlődik; a bejegyzés ezután IP-cím nélkül marad meg, és az üzemeltetőn kívül egyetlen személyhez sem rendelhető többé. Az éjszakai biztonsági mentéseinkben a cím még benne van, amíg az adott mentés a rendes váltásban nem törlődik; csak a hét legújabb mentést őrizzük meg. E nyilatkozat idején az ellenőrzési napló nem tartalmaz bejegyzést. Megmaradnak az összesített üzemi statisztikák is (kérések és adatforrások számlálási értékei, egyes személyekre vonatkozó adatok nélkül)."
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Zajętość miejsc parkingowych dla ciężarówek: Państwa zapamiętana akceptacja"
+  },
+  {
+    "p": "Zajętość miejsc parkingowych dla ciężarówek (Toll Collect, SID) strona pokazuje dopiero, gdy przez „Pokaż zajętość” zaakceptują Państwo część 2 warunków korzystania. Dopiero tym kliknięciem przeglądarka zapisuje akceptację w <code>localStorage</code> (klucz <code>viafrei.sid.terms</code>): oznaczenie zaakceptowanej wersji i moment. Dzięki temu strona nie pyta ponownie przy następnej wizycie i sama wczytuje zajętość. Wpis nie jest plikiem cookie i nie jest sam z siebie przesyłany; przy wczytywaniu zajętości strona wysyła do naszego własnego serwera tylko oznaczenie wersji, tak jak przy samym kliknięciu; moment nie opuszcza Państwa urządzenia. Wpis pozostaje, dopóki obok liczb nie wybiorą Państwo „Zapomnij moją akceptację” lub nie usuną w przeglądarce danych tej witryny; gdy obowiązuje nowa wersja części 2, wpis przestaje się liczyć i strona pyta ponownie. Bez tego kliknięcia nic nie jest zapisywane, a bez zapisanej akceptacji strona sama nie wczytuje żadnej zajętości. <strong>Podstawa prawna:</strong> § 25 ust. 2 pkt 2 TDDDG (wyraźnie przez Państwa zażądane) oraz art. 6 ust. 1 lit. b) RODO."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Zapamiętane strony, Państwa trasa i widok offline"
+  },
+  {
+    "p": "Dopiero gdy na stronie autostrady, miejsca, stacji lub kraju związkowego nacisną Państwo przycisk „Zapamiętaj stronę”, przeglądarka zapisuje pod kluczem <code>viafrei.star</code> w swojej pamięci lokalnej (localStorage): ścieżkę i nazwę strony, przy autostradzie jej numer, kiedy ostatnio widzieli Państwo stronę, ile razy, a także identyfikatory i długości pierwszych zgłoszeń z tej wizyty — tylko to, co pokazuje sama strona, najwyżej dwanaście stron. Na tej podstawie strona pokazuje przy następnej wizycie, co jest nowe, odwołane lub się wydłużyło. Gdy usuną Państwo ostatnią zapamiętaną stronę, klucz jest kasowany. Jeśli zapamiętali Państwo autostradę, strona główna pyta nasz własny serwer o jej sytuację; w tym celu do naszego serwera trafiają w treści żądania tylko numer autostrady i język, do nikogo innego, i nic z tego nie jest zapisywane. Również dopiero po zapamiętaniu przeglądarka instaluje service worker, który odkłada najwyżej 20 ostatnio otwartych publicznych stron w pamięci podręcznej <code>vf-pages-1</code> Państwa urządzenia, aby bez połączenia pozostały czytelne z podaniem stanu danych — nigdy strony z cenami paliw, nigdy strony osobistej lub prywatnej i nigdy doczytanej części strony. Nic z tego nie opuszcza Państwa urządzenia; usuwają to Państwo wraz z danymi witryn w przeglądarce. <strong>Podstawa prawna:</strong> § 25 ust. 2 pkt 2 TDDDG (wyraźnie przez Państwa zażądane) oraz art. 6 ust. 1 lit. b) RODO."
+  }
+]

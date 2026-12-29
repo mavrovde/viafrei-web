@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Serverio žurnalų failai"
+  },
+  {
+    "p": "Ši paslauga susideda iš dviejų adresų: svetainės viafrei.de (ir www.viafrei.de) ir MCP prieigos taško mcp.viafrei.de, per kurį DI asistentai kreipiasi į mūsų įrankius. Jiems atsiranda skirtingi žurnalai. Buvęs būsenos puslapis ir valdymo konsolė nutraukti (žr. <a href=\"#statusseite\">toliau</a>)."
+  },
+  {
+    "h3": "Svetainė viafrei.de"
+  },
+  {
+    "p": "Atvėrus viafrei.de pateikiantis žiniatinklio serveris (nginx) įrašo įrašą į prieigos žurnalą. Registruojama:"
+  },
+  {
+    "ul": [
+      "užklausą siunčiančio įrenginio IP adresas,",
+      "užklausos data ir laikas,",
+      "užklausos eilutė (metodas, prašomas adresas, protokolo versija),",
+      "HTTP būsenos kodas ir perduotas duomenų kiekis baitais,",
+      "anksčiau aplankytas puslapis (referrer), jei naršyklė jį siunčia,",
+      "naršyklės identifikacija (User-Agent),",
+      "serverio nustatyti užklausos priskyrimai: ar „Cloudflare“ ją pažymėjo kaip patikrintą paieškos sistemos ar dirbtinio intelekto robotą, ar IP adresas yra paskelbtuose operatoriaus, kurio robotą nurodo naršyklės identifikacija, adresų ruožuose, kokios rūšies yra naršyklės identifikacija (paieškos sistema, robotas, SEO įrankis ar jokia) ir ar šie adresų sąrašai ne senesni kaip 14 dienų,",
+      "signalai „Global Privacy Control“ (Sec-GPC) ir „Do Not Track“ (DNT), jei jūsų naršyklė juos siunčia."
+    ]
+  },
+  {
+    "p": "<strong>Tikslas:</strong> techninis paslaugos veikimas, stabilumas ir saugumas — ypač sutrikimų ir piktnaudžiavimo atpažinimas ir išsiaiškinimas — ir 4 punkte aprašytas lankytojų skaičiavimas."
+  },
+  {
+    "p": "<strong>Teisinis pagrindas:</strong> BDAR 6 straipsnio 1 dalies f punktas. Mūsų teisėtas interesas — saugus ir nesutrikęs šios svetainės veikimas. Šie duomenys nejungiami su kitais duomenų šaltiniais ir neanalizuojami reklamos tikslais."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Saugojimo laikas:</strong> prieigos ir klaidų žurnalai kiekvieną naktį vidurnaktį (Vokietijos laiku) rašomi į naują failą, o kiekvienas failas septintą dieną po to automatiškai ištrinamas. Jei žiniatinklio serveris tuo metu neveikė, ištrynimas atliekamas kito paleidimo metu; be to, kiekvieno įdiegimo metu patikriname, ar nė vienas įrašas nėra senesnis nei septynios dienos ir viena valanda. Šių žurnalų atsarginės kopijos nedaromos ir jie nearchyvuojami; senesnių įrašų niekur nebėra."
+  }
+]

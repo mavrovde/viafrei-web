@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Besøgstælling uden cookies"
+  },
+  {
+    "p": "For at vide, hvor mange mennesker der bruger dette websted, analyserer vi den adgangslog, der er beskrevet under punkt 3, statistisk på vores egen server. På din enhed gemmes og aflæses intet til dette: ingen cookie, intet lokalt lager, ingen tællepixel, intet script. Der bruges kun de oplysninger, som din browser alligevel sender, når en side åbnes."
+  },
+  {
+    "p": "<strong>Sådan tæller vi:</strong> For at en besøgende kun tælles én gang på en dag, danner et program af IP-adressen (ved IPv6 kun af dens første 64 bit) og browseridentifikationen en kryptografisk kontrolværdi (HMAC-SHA-256). Nøglen til det dannes på ny og tilfældigt for hver kalenderdag, holdes kun i arbejdshukommelsen og kasseres efter dagens analyse; den gemmes aldrig. Heller ikke kontrolværdierne gemmes. Uden nøglen kan man ud fra en kontrolværdi hverken genskabe IP-adressen eller knytte et besøg på en anden dag til den samme besøgende. Den, der kommer på to dage, tælles på begge dage. Forespørgsler med samme kontrolværdi, som ligger højst 30 minutter fra hinanden, tæller vi som ét besøg; et besøg slutter senest med kalenderdagen."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Hvad der gemmes:</strong> udelukkende totaler. Pr. dag: antallet af besøgende og besøg; hvor mange besøg der omfattede 1, 2, 3, 4–5, 6–10 eller flere end 10 sider; antallet af sidevisninger pr. side og sprog (på motorvejssiderne pr. motorvej); antallet af besøg pr. indgangsside, pr. henvisende domæne (for eksempel “google.com”, uden sti og uden søgeord; et domæne, hvorfra der på en dag kom færre end tre besøg, kun som “øvrige”) og pr. søgemaskine; antallet af sidevisninger pr. enhedsklasse (desktop, mobilenhed, tablet eller “øvrige”, hvis ingen af disse tre kan genkendes). Pr. time kun det samlede antal besøg og sidevisninger. Ingen af disse totaler opdeles efter en anden. Enhedsklassen udledes af browseridentifikationen; selve identifikationen gemmes ikke. En IP-adresse, en linje pr. besøgende eller pr. besøg eller en brugsprofil findes ikke i denne statistik."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Automatiske forespørgsler:</strong> Forespørgsler fra søgemaskiner og andre automatiske programmer filtreres fra – programmer, der giver sig til kende som sådanne i deres browseridentifikation, og forespørgsler, som den dag ikke indlæser nogen af de filer, der er nødvendige for at vise siden, eller som efter hyppighed og mønster svarer til en automatisk forespørgsel. Denne indplacering sker kun under analysen i arbejdshukommelsen; der gemmes kun antallet af forespørgsler, der er filtreret fra på denne måde, pr. dag. Der føres ingen adresseliste til det, og ingen adresse slås op."
+  },
+  {
+    "p": "<strong>Formål og retsgrundlag:</strong> artikel 6, stk. 1, litra f), i GDPR. Vores legitime interesse er at vide, hvor mange mennesker denne gratis tjeneste når, og hvilke sider og sprog der er behov for, for at drive og forbedre den. En tælling kun med samtykke ville ikke engang tilnærmelsesvis afspejle brugen. Analysen er en viderebehandling af de data, der er indsamlet efter punkt 3, til et formål, der er foreneligt hermed (artikel 6, stk. 4, i GDPR). Et samtykke efter § 25 TDDDG er ikke nødvendigt, fordi der hverken gemmes oplysninger på din enhed eller aflæses oplysninger fra den."
+  },
+  {
+    "p": "<strong>Opbevaringsperiode:</strong> De underliggende logs slettes efter syv dage som beskrevet under punkt 3. Dags- og timetotalerne tillader ingen slutninger om enkelte personer og opbevares på ubestemt tid."
+  },
+  {
+    "p": "<strong>Modtagere:</strong> ingen. Analysen kører udelukkende på vores server i Tyskland, som vores hostingudbyder (punkt 2) driver på vores vegne. Hverken loggene eller dagstotalerne videregives til tredjeparter; heller ikke Google Analytics modtager noget fra denne tælling."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Din ret til indsigelse (artikel 21 i GDPR)"
+      },
+      {
+        "p": "Du kan når som helst gøre indsigelse mod besøgstællingen. Lettest sker det automatiseret (artikel 21, stk. 5, i GDPR): Sender din browser signalet “Global Privacy Control” (Sec-GPC: 1) eller “Do Not Track” (DNT: 1), tælles dine forespørgsler ikke; de indgår hverken i antallet af besøgende eller i en anden dagstotal. Du kan også gøre indsigelse uden formkrav pr. e-mail til den adresse, der er nævnt ovenfor. Da vi ikke kan genkende dine forespørgsler i statistikken (artikel 11 i GDPR), kan en indsigelse teknisk kun gennemføres via et af disse signaler; det gør vi dig opmærksom på i vores svar. Logningen efter punkt 3 til beskyttelse af driften berøres ikke heraf; disse logs slettes efter syv dage som beskrevet dér."
+      }
+    ]
+  }
+]

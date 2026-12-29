@@ -346,9 +346,6 @@
     "s3": "Întreabă: „E liberă acum A8 spre München?”",
     "draft": "Ciornă — acești pași nu sunt încă verificați în fiecare asistent."
   },
-  "legal": {
-    "bindingNote": "Aceasta este o informație juridică conform dreptului german. Doar textul german de mai jos este obligatoriu."
-  },
   "connectPage": {
     "moreExamples": "Mai multe exemple",
     "title": "Conectează ViaFrei la asistentul tău",

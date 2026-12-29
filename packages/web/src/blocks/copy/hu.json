@@ -1937,6 +1937,7 @@
     "since": "{t} óta",
     "motorways": "Autópályák bejelentésekkel",
     "method": "Hozzárendelés: minden bejelentés abba a tartományba számít, ahol a legközelebbi településközpont van (legfeljebb {km} km); tartományhatár közelében ez a szomszédos tartomány is lehet. Csak az Autobahn GmbH bejelentéseit számoljuk. Az a bejelentés, amelynek szakasza egy másik tartományba is átnyúlik, minden érintett tartományban egyszer számít.",
+    "placesFrom": "Legalább {n} lakosú települések",
     "cities": "A legnagyobb városok",
     "fuel": "Üzemanyagárak",
     "stand": "Állapot: {t}",

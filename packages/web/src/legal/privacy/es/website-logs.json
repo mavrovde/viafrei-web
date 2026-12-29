@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Archivos de registro del servidor"
+  },
+  {
+    "p": "Este servicio consta de dos direcciones: el sitio web viafrei.de (también www.viafrei.de) y el punto de acceso MCP mcp.viafrei.de, a través del cual los asistentes de IA consultan nuestras herramientas. En ellas se producen registros distintos. La antigua página de estado y la consola de operación están retiradas (véase <a href=\"#statusseite\">abajo</a>)."
+  },
+  {
+    "h3": "Sitio web viafrei.de"
+  },
+  {
+    "p": "Al abrir viafrei.de, el servidor web que entrega el sitio (nginx) escribe una entrada en un registro de acceso. Se registran:"
+  },
+  {
+    "ul": [
+      "la dirección IP del dispositivo que hace la solicitud,",
+      "la fecha y la hora de la solicitud,",
+      "la línea de solicitud (método, dirección solicitada, versión del protocolo),",
+      "el código de estado HTTP y la cantidad de datos transferida en bytes,",
+      "la página visitada antes (referente), si el navegador la envía,",
+      "la identificación del navegador (User-Agent),",
+      "clasificaciones de la solicitud deducidas por el servidor: si Cloudflare la ha marcado como rastreador verificado de un buscador o de una IA, si la dirección IP está en los rangos de direcciones publicados del operador cuyo rastreador indica la identificación del navegador, de qué tipo es la identificación del navegador (buscador, rastreador, herramienta SEO o ninguna) y si estas listas de direcciones tienen como máximo 14 días,",
+      "las señales «Global Privacy Control» (Sec-GPC) y «Do Not Track» (DNT), si su navegador las envía."
+    ]
+  },
+  {
+    "p": "<strong>Finalidad:</strong> el funcionamiento técnico, la estabilidad y la seguridad del servicio — en particular, detectar y rastrear averías y accesos abusivos —, así como el recuento de visitantes descrito en el punto 4."
+  },
+  {
+    "p": "<strong>Base jurídica:</strong> art. 6, apartado 1, letra f), del RGPD. Nuestro interés legítimo es el funcionamiento seguro y sin averías de este sitio. Estos datos no se combinan con otras fuentes de datos ni se analizan con fines publicitarios."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Plazo de conservación:</strong> los registros de acceso y de errores se escriben cada noche a medianoche (hora alemana) en un archivo nuevo, y cada archivo se elimina automáticamente el séptimo día después. Si el servidor web no estaba en funcionamiento en ese momento, la eliminación se recupera en el siguiente arranque; en cada despliegue comprobamos además que ninguna entrada tenga más de siete días y una hora. No hay copia de seguridad ni archivo de estos registros; las entradas más antiguas ya no existen en ninguna parte."
+  }
+]

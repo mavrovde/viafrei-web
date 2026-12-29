@@ -1,0 +1,13 @@
+[
+  {
+    "h2": "2. Hosting"
+  },
+  {
+    "id": "hetzner",
+    "p": "Ovo web-mjesto radi na poslužitelju tvrtke Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Njemačka. Poslužitelj se nalazi u Njemačkoj (podatkovni centar Falkenstein/Vogtland). Pri radu poslužitelja pružatelj u naše ime obrađuje podatke navedene u točki 3 (čl. 28. GDPR-a)."
+  },
+  {
+    "id": "contabo",
+    "p": "Do preseljenja na ovaj poslužitelj web-mjesto je radilo na virtualnom poslužitelju tvrtke Contabo GmbH, koji se nalazi u Njemačkoj (podatkovni centar Nürnberg). Podatke navedene u točki 3 koji su ondje iz tog vremena još spremljeni Contabo GmbH i dalje obrađuje u naše ime."
+  }
+]

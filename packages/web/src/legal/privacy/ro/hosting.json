@@ -1,0 +1,13 @@
+[
+  {
+    "h2": "2. Găzduire"
+  },
+  {
+    "id": "hetzner",
+    "p": "Acest site este operat pe un server al Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germania. Serverul se află în Germania (centrul de date Falkenstein/Vogtland). La operarea serverului, furnizorul prelucrează în numele nostru datele menționate la punctul 3 (art. 28 GDPR)."
+  },
+  {
+    "id": "contabo",
+    "p": "Până la mutarea pe acest server, site-ul a fost operat pe un server virtual al Contabo GmbH, care se află în Germania (centrul de date Nürnberg). Datele menționate la punctul 3, încă salvate acolo din acea perioadă, sunt prelucrate în continuare de Contabo GmbH în numele nostru."
+  }
+]

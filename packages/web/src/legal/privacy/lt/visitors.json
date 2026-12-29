@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Lankytojų skaičiavimas be slapukų"
+  },
+  {
+    "p": "Kad žinotume, kiek žmonių naudojasi šia svetaine, 3 punkte aprašytą prieigos žurnalą statistiškai analizuojame savo pačių serveryje. Jūsų įrenginyje tam nieko nesaugoma ir neskaitoma: jokio slapuko, jokios vietinės saugyklos, jokio skaičiavimo taško, jokio scenarijaus. Naudojami tik duomenys, kuriuos jūsų naršyklė atverdama puslapį ir taip siunčia."
+  },
+  {
+    "p": "<strong>Taip skaičiuojame:</strong> kad lankytojas per vieną dieną būtų suskaičiuotas tik kartą, programa iš IP adreso (IPv6 atveju tik iš jo pirmųjų 64 bitų) ir naršyklės identifikacijos sudaro kriptografinę kontrolinę reikšmę (HMAC-SHA-256). Raktas tam kiekvienai kalendorinei dienai sukuriamas iš naujo ir atsitiktinai, laikomas tik darbinėje atmintyje ir po dienos analizės atmetamas; jis niekada nesaugomas. Kontrolinės reikšmės taip pat nesaugomos. Be rakto iš kontrolinės reikšmės negalima nei atkurti IP adreso, nei kitos dienos apsilankymo priskirti tam pačiam lankytojui. Kas ateina dvi dienas, skaičiuojamas abi. Užklausas su ta pačia kontroline reikšme, tarp kurių ne daugiau kaip 30 minučių, skaičiuojame kaip vieną apsilankymą; apsilankymas baigiasi ne vėliau kaip su kalendorine diena."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Kas saugoma:</strong> tik sumos. Per dieną: lankytojų ir apsilankymų skaičius; kiek apsilankymų apėmė 1, 2, 3, 4–5, 6–10 arba daugiau kaip 10 puslapių; peržiūrų skaičius pagal puslapį ir kalbą (autostradų puslapiuose pagal autostradą); apsilankymų skaičius pagal pradinį puslapį, pagal kilmės domeną (pavyzdžiui, „google.com“, be kelio ir be paieškos žodžių; domenas, iš kurio per vieną dieną atėjo mažiau nei trys apsilankymai, tik kaip „kiti“) ir pagal paieškos sistemą; peržiūrų skaičius pagal įrenginio klasę (kompiuteris, mobilusis įrenginys, planšetė arba „kiti“, jei nė vieno iš trijų negalima atpažinti). Per valandą tik bendras apsilankymų ir peržiūrų skaičius. Nė viena iš šių sumų neskaidoma pagal kitą. Įrenginio klasė nustatoma iš naršyklės identifikacijos; pati identifikacija nesaugoma. IP adreso, eilutės kiekvienam lankytojui ar apsilankymui ar naudojimo profilio šioje statistikoje nėra."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Automatinės užklausos:</strong> paieškos sistemų ir kitų automatinių programų užklausos atrenkamos – programų, kurios savo naršyklės identifikacijoje tokiomis prisistato, ir užklausų, kurios tą dieną neįkelia nė vieno iš puslapiui rodyti reikalingų failų arba pagal dažnumą ir šabloną atitinka automatinę užklausą. Šis priskyrimas vyksta tik analizės metu darbinėje atmintyje; saugomas tik taip atrinktų užklausų skaičius per dieną. Tam nevedamas adresų sąrašas ir neieškoma nė vieno adreso."
+  },
+  {
+    "p": "<strong>Tikslas ir teisinis pagrindas:</strong> BDAR 6 straipsnio 1 dalies f punktas. Mūsų teisėtas interesas — žinoti, kiek žmonių pasiekia ši nemokama paslauga ir kurių puslapių bei kalbų reikia, kad galėtume ją eksploatuoti ir gerinti. Skaičiavimas tik su sutikimu naudojimo neatspindėtų nė apytiksliai. Analizė yra tolesnis pagal 3 punktą surinktų duomenų tvarkymas su tuo suderinamu tikslu (BDAR 6 straipsnio 4 dalis). Sutikimo pagal TDDDG 25 straipsnį nereikia, nes jūsų įrenginyje informacija nesaugoma ir iš jo neskaitoma."
+  },
+  {
+    "p": "<strong>Saugojimo laikas:</strong> žurnalai, kuriais remiamasi, ištrinami po septynių dienų, kaip aprašyta 3 punkte. Dienos ir valandų sumos neleidžia daryti išvadų apie atskirus asmenis ir saugomos neribotai."
+  },
+  {
+    "p": "<strong>Gavėjai:</strong> nėra. Analizė atliekama tik mūsų serveryje Vokietijoje, kurį mūsų prieglobos teikėjas (2 punktas) eksploatuoja mūsų pavedimu. Nei žurnalai, nei dienos sumos trečiosioms šalims neperduodami; „Google Analytics“ iš šio skaičiavimo taip pat nieko negauna."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Jūsų teisė nesutikti (BDAR 21 straipsnis)"
+      },
+      {
+        "p": "Su lankytojų skaičiavimu galite bet kada nesutikti. Paprasčiausia tai padaryti automatizuotai (BDAR 21 straipsnio 5 dalis): jei jūsų naršyklė siunčia signalą „Global Privacy Control“ (Sec-GPC: 1) arba „Do Not Track“ (DNT: 1), jūsų užklausos neskaičiuojamos; jos nepatenka nei į lankytojų skaičių, nei į kitą dienos sumą. Nesutikti galite ir laisva forma el. paštu pirmiau nurodytu adresu. Kadangi jūsų užklausų statistikoje atpažinti negalime (BDAR 11 straipsnis), nesutikimą techniškai galima įgyvendinti tik vienu iš šių signalų; savo atsakyme jums tai nurodysime. Registravimui žurnaluose pagal 3 punktą veikimo apsaugai tai įtakos neturi; anie žurnalai ištrinami po septynių dienų, kaip ten aprašyta."
+      }
+    ]
+  }
+]

@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "MCP-toegangspunt mcp.viafrei.de"
+  },
+  {
+    "p": "Voor verzoeken aan mcp.viafrei.de houdt de voorgeschakelde TLS-proxy (Caddy) een eigen toegangslogboek bij. Per verzoek wordt één regel (in JSON-formaat) geschreven. Die bevat:"
+  },
+  {
+    "ul": [
+      "de datum en het tijdstip van het verzoek,",
+      "het ingekorte IP-adres van het vragende apparaat (bij IPv4 de eerste drie blokken, dus /24; bij IPv6 de eerste 48 bits, dus /48), en wel zowel als adres van de verbinding (dat is het adres van de Cloudflare-server waarlangs het verzoek kwam) als als vastgesteld clientadres,",
+      "de bronpoort van de verbinding,",
+      "het protocol en de HTTP-versie,",
+      "de HTTP-methode,",
+      "de gevraagde hostnaam,",
+      "het gevraagde pad met de queryparameters ervan, met uitzondering van de sessieparameter <code>sessionId</code>,",
+      "de ontvangen hoeveelheid gegevens, de grootte van het antwoord in bytes, de HTTP-statuscode en de verwerkingsduur,",
+      "bij HTTPS de parameters van de versleutelde verbinding tussen Cloudflare en onze server (TLS-protocolversie, versleutelingsmethode, gevraagde servernaam) — de versleutelde verbinding van je apparaat eindigt bij Cloudflare, de parameters ervan bereiken ons niet,",
+      "precies drie headers van het verzoek: de identificatie van het vragende programma (User-Agent), Accept en Content-Type."
+    ]
+  },
+  {
+    "p": "Alle overige headers van het verzoek en alle headers van het antwoord worden volledig verwijderd en niet opgeslagen — waaronder Authorization, Cookie, sessiekenmerken, de referrer en doorstuurheaders die een volledig IP-adres zouden kunnen bevatten."
+  },
+  {
+    "p": "<strong>Bewaartermijn:</strong> het logboek wordt dagelijks geroteerd (en bovendien zodra het 50 MB bereikt). Geroteerde bestanden worden gecomprimeerd en uiterlijk na vijf dagen verwijderd; een vermelding blijft daarmee hoogstens ongeveer zeven dagen behouden. Er worden hoogstens zeven geroteerde bestanden bewaard. Rotatie en verwijdering vinden plaats wanneer het volgende verzoek binnenkomt; krijgt het toegangspunt geen verzoeken, dan blijft het oude bestand tot dan bestaan."
+  },
+  {
+    "p": "Daarnaast schrijft de MCP-server zelf per verzoek een logregel. Die bevat: het tijdstip, de toegangsweg (Streamable HTTP of het oudere HTTP+SSE), de aangeroepen JSON-RPC-methode, bij een toolaanroep de naam van de tool, de statuscode, bij een antwoord via HTTP+SSE de vermelding of het een foutmelding was, bij een weigering wegens te veel verzoeken het soort overschreden limiet, de verwerkingsduur en het aantal verzoeken dat bij binnenkomst op een vrije databaseverbinding wachtte. Deze verzoekregel bevat geen IP-adres, geen sessiekenmerk, geen User-Agent en geen argumenten van tools."
+  },
+  {
+    "p": "De verzoekregels komen in het containerlogboek van de MCP-server terecht, samen met de bedrijfs- en foutmeldingen ervan; die kunnen in een enkel geval een opgevraagd haltenummer bevatten of, wanneer de bezorging van een volgmelding mislukt, een sessiekenmerk. Het containerlogboek wordt niet in tijd maar in grootte begrensd: een roterende buffer van hoogstens vijf bestanden van elk 10 MB (samen dus maximaal ongeveer 50 MB). Is de buffer vol, dan worden de oudste vermeldingen automatisch overschreven; hoeveel dagen dat omvat, hangt alleen af van het aantal verzoeken. Bij het opnieuw opbouwen van de container wordt het logboek volledig verwijderd; er vindt geen back-up of archivering plaats. Alleen de waarschuwingen en foutmeldingen erin zijn uitgezonderd: die nemen we, vooraf opgeschoond, over in onze database, zoals beschreven onder “<a href=\"#fehlermeldungen\">Foutmeldingen van onze diensten</a>”."
+  },
+  {
+    "p": "<strong>Doel:</strong> de werking en de veiligheid van de dienst en de diagnose van fouten en antwoordtijden."
+  },
+  {
+    "p": "<strong>Rechtsgrond:</strong> art. 6, lid 1, onder f), AVG. Ons gerechtvaardigd belang is de veilige, storingsvrije en voldoende snelle werking van het MCP-toegangspunt. Deze gegevens worden niet met andere gegevensbronnen gecombineerd, en er vindt evenmin profilering plaats."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Gebruiksstatistiek:</strong> uit dezelfde verzoeken houdt de MCP-server bovendien een telling bij in onze database op deze server. Die bevat uitsluitend samengevatte waarden per uur: toegangsweg, JSON-RPC-methode, toolnaam en het gebruikte clientprogramma, met het aantal verzoeken, fouten en nieuw geopende sessies en de antwoordtijden als som en in grove stappen. Als clientprogramma wordt alleen een naam uit een vaste lijst van bekende programma’s opgeslagen (bijvoorbeeld “claude-ai” of “cursor”), en alleen wanneer de naam die het programma bij het verbinden zelf meldt, met een vermelding van deze lijst overeenkomt of ermee begint; opgeslagen wordt dan de vermelding uit de lijst, nooit de gemelde naam zelf. Elke andere naam wordt als “other” geteld, een ontbrekende als “unknown”. De telwaarden bevatten geen IP-adressen, geen sessiekenmerken, geen argumenten van tools, geen vraagteksten, geen plaatsgegevens en geen browseridentificatie (User-Agent), en ze worden niet met andere gegevens gecombineerd. De uurwaarden worden na 90 dagen samengevat tot dagwaarden; de dagwaarden worden voor onbepaalde tijd bewaard. ",
+      {
+        "when": "analytics",
+        "html": "De gedetailleerde analyse is alleen voor ons toegankelijk. Eén keer per dag geven we vanaf onze server de dagtotalen van een kalenderdag (volgens gecoördineerde wereldtijd, UTC) door aan Google Analytics 4 (Google Ireland Limited, punt 5), om het gebruik van het MCP-toegangspunt daar naast de cijfers van de website te beoordelen. Doorgegeven worden uitsluitend getallen onder vaste namen: het aantal verzoeken, nieuw geopende sessies, toolaanroepen, fouten (ook uitgesplitst in tool- en serverfouten) en geweigerde verzoeken, de verzoeken per toegangsweg en gescheiden naar gewone verzoeken en geautomatiseerde opvragingen door scanners, de aanroepen per tool en de verzoeken per clientprogramma uit de genoemde vaste lijst; onze eigen testopvragingen worden alleen apart daarvan als één getal doorgegeven. In de standaardrapporten van Google Analytics blijven deze dagtotalen zonder vast einde bewaard; de onder punt 5 beschreven bewaartermijn van de property (hoogstens 14 maanden) geldt alleen voor de gegevens op gebeurtenisniveau in de verkennende analyses. De doorgifte draagt een vast, voor elke dag gelijk kenmerk van het doorgifteproces en geen IP-adres, geen locatie, geen sessiekenmerk en geen ander gegeven over een persoon; op je apparaat wordt daarvoor niets opgeslagen of uitgelezen. Google krijgt daarmee geen persoonsgegevens. Mochten de dagtotalen in een enkel geval toch op een persoon betrekking hebben, dan verwerkt Google ze als onze verwerker onder de in punt 5 genoemde voorwaarden, met inbegrip van de daar genoemde basis voor een doorgifte naar de VS. Uit de bezoekerstelling van de website (punt 4) wordt niets doorgegeven."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "De analyse is alleen voor ons toegankelijk en wordt aan niemand doorgegeven."
+      },
+      " Het doel is te zien of en hoe de dienst wordt gebruikt, welke tools nodig zijn en of hij snel genoeg antwoordt. Voor zover daarbij persoonsgegevens worden verwerkt, is de rechtsgrond art. 6, lid 1, onder f), AVG; ons gerechtvaardigd belang is de op de behoefte afgestemde, storingsvrije en voldoende snelle werking van het MCP-toegangspunt."
+    ]
+  }
+]

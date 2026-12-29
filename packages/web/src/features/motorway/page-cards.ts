@@ -4,6 +4,7 @@ import { NO_CHARGING_FILTER } from "../../blocks/charging-filter-bar.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { pageCard } from "../../blocks/motorway-card-pager.js";
 import { layoutCardsHtml } from "../../blocks/motorway-card.js";
+import { distanceText } from "../../blocks/place-fuel.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { alongCards } from "./along.js";
@@ -14,6 +15,7 @@ import type { SwitchedBlock } from "./detours.js";
 import { fuelCard } from "./fuel.js";
 import { cardRetryOf, type MotorwayPageView, type PageParts } from "./page-parts.js";
 import { parkingCard } from "./parking.js";
+import { EXIT_REACH_M, type NearCards } from "./near-exit.js";
 import { switchedOf } from "./reports.js";
 import { speedCard } from "./speed.js";
 import { roadWeatherCard, weatherCard } from "./weather.js";
@@ -42,14 +44,21 @@ function chargingCardOf(p: PageParts): string {
   return chargingCard(p.lang, p.charging, p.now, you, bar, cardRetryOf(p, "charging"), wholeRoad ? (p.junctions ?? []) : null);
 }
 
-/** The operator's switched strategies are the whole road's: a stretch, a direction or a position cannot tell whether one is in it. */
+/** The operator's switched strategies are the whole road's: an exit, a stretch, a direction or a position cannot tell whether one is in it. */
 function pageStrategiesOf(p: PageParts): SwitchedBlock | null {
-  const wholeRoad = p.view.you === null && p.stretch === null && (p.view.chosen === null || p.view.chosen.dir === null);
+  const wholeRoad = p.view.you === null && p.exit === null && p.stretch === null && (p.view.chosen === null || p.view.chosen.dir === null);
   return wholeRoad && !p.cond.stale ? switchedOf(p.lang, p.cond, p.now) : null;
 }
 
 /** Whether the page shows a card: a layer the address left out (`f=1` without it) leaves its cards out. */
 export const showsCard = (view: MotorwayPageView, card: keyof typeof LAYER_OF_CARD): boolean => view.layers === null || view.layers.has(LAYER_OF_CARD[card]);
+
+/** A card of an exit page: under its head that its rows are "within 25 km", where each of them is; none without a row (`near-exit.ts`). */
+function nearCard(lang: Lang, near: NearCards, card: string): string {
+  const holds = near[/ id="mwk-([a-z]+)"/u.exec(card)?.[1] ?? ""];
+  if (holds === undefined) return card;
+  return holds === "none" ? "" : card.replace("</header>", () => `</header><p class="motorway__note">${esc(fill(BLOCKS_COPY[lang].place.ring, { d: distanceText(lang, EXIT_REACH_M) }))}</p>`);
+}
 
 /** The page's cards, each with its first rows and its pager's fold (#1061); `live`: the reports' cards. */
 export function pageCardsOf(p: PageParts, live: readonly string[]): readonly string[] {
@@ -66,7 +75,7 @@ export function pageCardsOf(p: PageParts, live: readonly string[]): readonly str
     citiesCard(lang, road, reads.places, now),
     speedCard(lang, reads.speed ?? null, now),
   ];
-  const all = [
+  const cards = [
     ...when("live", () => live),
     ...when("crossings", () => [crossingsCard(lang, road, p.crossings, now, p.stretch !== null, p.junctions)]),
     ...when("messages", () => by.messages),
@@ -75,6 +84,7 @@ export function pageCardsOf(p: PageParts, live: readonly string[]): readonly str
     ...when("roadWeather", () => [roadWeatherCard(lang, reads.roadWeather, now)]),
     ...(p.noCourse ? [] : coursed()),
   ];
+  const all = p.exit === null ? cards : cards.map((x) => nearCard(lang, p.near, x));
   // a page with no steps (a stretch, a position: the around block's) holds every row and folds those after the first
   // page in place
   const { paging } = view;

@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Adatkezelő"
+  },
+  {
+    "p": "Az általános adatvédelmi rendelet (GDPR) értelmében vett adatkezelő:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Németország<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Németország<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefon: {phone}"
+  },
+  {
+    "p": "Adatvédelmi tisztviselőt nem jelöltünk ki; a GDPR 37. cikkének, illetve a német szövetségi adatvédelmi törvény (BDSG) 38. §-ának feltételei nem állnak fenn."
+  }
+]

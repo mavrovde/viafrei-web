@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Kontakt e-mailowy"
+  },
+  {
+    "p": "Jeśli piszą Państwo do nas na podany wyżej adres, przetwarzamy Państwa dane wyłącznie w celu rozpatrzenia Państwa sprawy (art. 6 ust. 1 lit. f) RODO, przy sprawach umownych art. 6 ust. 1 lit. b) RODO). Wiadomości są usuwane, gdy tylko sprawa zostanie załatwiona i nie stoją temu na przeszkodzie ustawowe terminy przechowywania."
+  },
+  {
+    "h2": "7. Państwa prawa"
+  },
+  {
+    "p": "Wobec nas mają Państwo prawo do:"
+  },
+  {
+    "ul": [
+      "dostępu do danych zapisanych o Państwa osobie (art. 15 RODO),",
+      "sprostowania nieprawidłowych danych (art. 16 RODO),",
+      "usunięcia danych (art. 17 RODO),",
+      "ograniczenia przetwarzania (art. 18 RODO),",
+      "przenoszenia danych (art. 20 RODO),",
+      "sprzeciwu wobec przetwarzania na podstawie art. 6 ust. 1 lit. f) RODO (art. 21 RODO) — w sprawie liczenia odwiedzających zob. <a href=\"#widerspruch-besucherzaehlung\">informację o sprzeciwie w punkcie 4</a>."
+    ]
+  },
+  {
+    "p": "Do ich wykonania wystarczy wiadomość bez zachowania formy na podany wyżej adres e-mail."
+  },
+  {
+    "h2": "8. Prawo do wniesienia skargi do organu nadzorczego"
+  },
+  {
+    "p": [
+      "Niezależnie od tego mogą Państwo na podstawie art. 77 RODO wnieść skargę do organu nadzorczego do spraw ochrony danych. Właściwy jest ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "organ ochrony danych niemieckiego kraju związkowego, w którym ma siedzibę administrator"
+      },
+      "; mogą Państwo zwrócić się także do organu nadzorczego swojego miejsca zwykłego pobytu."
+    ]
+  },
+  {
+    "h2": "9. Dane dostawcy"
+  },
+  {
+    "p": "Nazwisko i adres administratora znajdują się także w <a href=\"{imprint}\">nocie prawnej</a>."
+  }
+]

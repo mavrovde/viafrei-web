@@ -1,0 +1,9 @@
+[
+  {
+    "id": "fehlermeldungen",
+    "h3": "Hizmetlerimizin hata iletileri"
+  },
+  {
+    "p": "Hizmetlerimizin yeniden başlatılmasından veya güncellenmesinden sonra da arızaları aydınlatabilmemiz için sunucumuzdaki bir program her beş dakikada bir ve her güncellemeden önce hizmetlerimizin – MCP sunucusunun, web sitesi uygulamasının, kartları oluşturan hizmetin, veritabanının ve veri alımının – uyarılarını ve hata iletilerini kapsayıcı günlüklerinden bu sunucudaki veritabanımızın bir tablosuna aktarır. Web sitesini sunan web sunucusunun günlükleri (yukarıda “viafrei.de web sitesi” altında) buna dâhil değildir. Her ileti için yalnızca şunlar saklanır: hizmet, sabit bir kod olarak hata türü, etkilenen işlev (örneğin bir aracın adı veya sayfa türü, asla açılan adresin tamamı), HTTP durum kodu, işlem süresi, iletinin 300 karaktere kısaltılmış metni ve 2 KB’ye kısaltılmış bir teknik rapor ile saat başına zaman ve sayı. Saklamadan önce metinden IP adreslerini, oturum kimliklerini, erişim anahtarlarını ve diğer kimlikleri, koordinatları ve alan kimliklerini, iki veya daha fazla ondalık basamaklı sayıları, beş veya daha fazla rakamlı dizileri, istek parametrelerini ve tırnak içindeki her şeyi çıkarırız. Araçların bağımsız değişkenleri, arama metinleri, sorulan yerler veya alanlar, tarayıcı kimlikleri (User-Agent), çerezler ve istek içerikleri saklanmaz. Kayıtları yalnızca işletmeci, doğrudan veritabanında ve yalnızca okuma yetkisiyle okur; kimseye aktarılmaz, gece yedeğine alınmaz ve 30 gün sonra otomatik olarak silinir; her devreye almada daha eski bir kayıt bulunmadığını denetleriz. <strong>Amaç:</strong> arızaları tanımak, aydınlatmak ve gidermek. <strong>Hukuki dayanak:</strong> kayıtlar bu temizlemeden sonra hâlâ kişisel veri içeriyorsa GDPR m. 6(1)(f); meşru menfaatimiz hizmetin güvenli ve arızasız işletilmesidir."
+  }
+]

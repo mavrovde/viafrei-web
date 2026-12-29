@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Provjera alata za indeksiranje tražilica"
+  },
+  {
+    "p": "Ako se zahtjev predstavlja kao Googleov ili Microsoft Bingov alat za indeksiranje i dolazi iz raspona adresa koji su oni objavili, putem DNS-a provjeravamo pripada li IP adresa doista operateru (obrnuto i izravno razlučivanje naziva). Za to se IP adresa kao DNS upit preko razlučivača našeg pružatelja hostinga Hetzner Online GmbH (izvršitelj obrade, vidi točku 2) upućuje poslužiteljima naziva nositelja adrese (Google LLC odnosno Microsoft Corporation, eventualno u SAD-u). IP adresu i rezultat (potvrđeno/nije potvrđeno) spremamo isključivo u radnu memoriju, najdulje 24 sata (tehnička gornja granica 7 dana), ne u datoteke zapisnika."
+  },
+  {
+    "p": "<strong>Svrha:</strong> zaštita od zahtjeva koji se neistinito predstavljaju kao tražilica i pravedna raspodjela kapaciteta. <strong>Pravna osnova:</strong> čl. 6. st. 1. točka (f) GDPR-a."
+  }
+]

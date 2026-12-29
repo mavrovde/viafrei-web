@@ -1,6 +1,6 @@
 /**
  * The boot warm-up of the sitemaps (`lib/sitemap-warm.ts`) and the readiness it gates (`/healthz`): a fresh process
- * is not ready until every de and en file that reads the API's lists was tried, or its bounded time is up (then ready
+ * is not ready until every file that reads the API's lists was tried, or its bounded time is up (then ready
  * anyway, logged once); and a verified crawler's read of a background list reads in the first lane (`storedLane`),
  * not behind every card read.
  */
@@ -16,7 +16,7 @@ import { pageKey, preloadPages, type PreloadResult } from "../src/lib/page-prelo
 import { boundKey } from "../src/lib/log-mask.js";
 import { SETTING_SPECS, readSettings } from "../src/lib/settings.js";
 import { SITEMAP_FILE_KINDS, sitemapFile, sitemapFileKey, type SitemapFileKind } from "../src/lib/sitemap-files.js";
-import { clearHeldSitemaps, heldSitemaps } from "../src/lib/sitemap-held.js";
+import { clearHeldSitemaps, heldSitemaps, sitemapOutdated } from "../src/lib/sitemap-held.js";
 import { clearHeldExits } from "../src/lib/exit-list.js";
 import { clearHeldRoads } from "../src/lib/road-list.js";
 import { clearSitemapApiCache } from "../src/lib/sitemap-api.js";
@@ -28,8 +28,7 @@ import { GET as exitsRoute } from "../src/pages/sitemap-exits-[lang].xml.js";
 import { GET as stationsRoute } from "../src/pages/sitemap-stations-[lang].xml.js";
 import { GET as roadsRoute } from "../src/pages/sitemap-roads-[lang].xml.js";
 import { GET as statesRoute } from "../src/pages/sitemap-states-[lang].xml.js";
-import { SITEMAP_PART_KINDS, SITEMAP_LANGS } from "../src/site/sitemaps.js";
-import type { Lang } from "../src/site/pages.js";
+import { SITEMAP_PART_KINDS } from "../src/site/sitemaps.js";
 import { STATES } from "../src/site/states.js";
 
 const API = "http://127.0.0.1:9";
@@ -54,8 +53,8 @@ afterEach(() => {
 const NO_PRELOAD = (): Promise<PreloadResult> => Promise.resolve({ loaded: 0, failed: 0, failures: [] });
 /** The parted kinds' builds, answered at once (their own tests are `sitemaps-parts.test.ts`). */
 const PARTED: string[] = [];
-const NO_PARTED = (kind: string, lang: string): Promise<{ files: number; held: number }> => {
-  PARTED.push(`${kind}-${lang}`);
+const NO_PARTED = (kind: string): Promise<{ files: number; held: number }> => {
+  PARTED.push(kind);
   return Promise.resolve({ files: 2, held: 2 });
 };
 const kinds = (): string[] => lines.map((l) => (JSON.parse(l) as { kind: string }).kind);
@@ -70,8 +69,8 @@ function gatedBuild(status = 200): { readonly build: SitemapBuild; readonly call
   const gate = new Promise<void>((r) => {
     open = r;
   });
-  const build: SitemapBuild = async (kind, lang) => {
-    calls.push(`${kind}-${lang}`);
+  const build: SitemapBuild = async (kind) => {
+    calls.push(kind);
     await gate;
     return new Response(null, { status });
   };
@@ -91,21 +90,21 @@ describe("the warm-up gate", () => {
     g.release();
     await settle();
     expect(warmReady()).toBe(true);
-    // every API-read language file, one after the other, each language of a kind after its first
-    expect(g.calls).toEqual(SITEMAP_FILE_KINDS.flatMap((k) => SITEMAP_LANGS.map((l) => `${k}-${l}`)));
+    // every API-read file, one after the other, once for all languages
+    expect(g.calls).toEqual([...SITEMAP_FILE_KINDS]);
     const done = lines.map((l) => JSON.parse(l) as { kind: string; level: number; count?: number; key?: string }).find((l) => l.kind === "sitemap_warm");
-    // then each served parted kind (charging, fuel since the owner ruling 2026-12-21, stops) in de and en: its index and every part, two files each here
-    expect(PARTED.slice(-6)).toEqual(SITEMAP_PART_KINDS.flatMap((k) => SITEMAP_LANGS.map((l) => `${k}-${l}`)));
-    expect(done).toMatchObject({ level: 30, count: 12 + 2 * 6, key: "sitemaps" });
+    // then each served parted kind (charging, fuel since the owner ruling 2026-12-21, stops): its index and every part, two files each here
+    expect(PARTED.slice(-3)).toEqual([...SITEMAP_PART_KINDS]);
+    expect(done).toMatchObject({ level: 30, count: 6 + 2 * 3, key: "sitemaps" });
   });
 
   it("a parted build that throws is logged with its kind index, and counted as a file not built", async () => {
     // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- the parted build's non-Error branch is a case under test
-    warmSitemaps(API, { preload: NO_PRELOAD, build: () => Promise.resolve(new Response("", { status: 200 })), buildParted: (kind, lang) => (kind === "charging" && lang === "en" ? Promise.reject(new Error("boom")) : kind === "stops" ? Promise.reject("not an error") : NO_PARTED(kind, lang)) });
+    warmSitemaps(API, { preload: NO_PRELOAD, build: () => Promise.resolve(new Response("", { status: 200 })), buildParted: (kind) => (kind === "charging" ? Promise.reject(new Error("boom")) : kind === "stops" ? Promise.reject("not an error") : NO_PARTED(kind)) });
     await vi.waitFor(() => expect(warmReady()).toBe(true));
     const parsed = lines.map((l) => JSON.parse(l) as { kind: string; level: number; count?: number; key?: string; msg?: string });
-    expect(parsed.filter((l) => l.kind === "sitemap_warm_failed").map((l) => l.key)).toEqual(["sitemap-charging-en", "sitemap-stops-de", "sitemap-stops-en"]);
-    expect(parsed.find((l) => l.kind === "sitemap_warm")).toMatchObject({ level: 40, count: 12 + 2 * 3 }); // charging de, fuel de and en built
+    expect(parsed.filter((l) => l.kind === "sitemap_warm_failed").map((l) => l.key)).toEqual(["sitemap-charging", "sitemap-stops"]);
+    expect(parsed.find((l) => l.kind === "sitemap_warm")).toMatchObject({ level: 40, count: 6 + 2 }); // the six lists and the fuel files
   });
 
   it("starts once per API origin", async () => {
@@ -116,7 +115,7 @@ describe("the warm-up gate", () => {
     expect(g.calls).toHaveLength(1);
     g.release();
     await settle();
-    expect(g.calls).toHaveLength(SITEMAP_FILE_KINDS.length * SITEMAP_LANGS.length);
+    expect(g.calls).toHaveLength(SITEMAP_FILE_KINDS.length);
   });
 
   it("a file without a list (an API that has just started: a 503) is tried again after a pause, the others are not; ready once it is built", async () => {
@@ -125,8 +124,8 @@ describe("the warm-up gate", () => {
     const pauses: number[] = [];
     let roadsReady = false;
     let resume = (): void => undefined;
-    const build: SitemapBuild = (kind, lang) => (calls.push(`${kind}-${lang}`), Promise.resolve(new Response(null, { status: kind === "roads" && !roadsReady ? 503 : 200 })));
-    const buildParted = (kind: string, lang: string) => (calls.push(`${kind}-${lang}`), Promise.resolve({ files: 2, held: kind === "stops" && !roadsReady ? 1 : 2 }));
+    const build: SitemapBuild = (kind) => (calls.push(kind), Promise.resolve(new Response(null, { status: kind === "roads" && !roadsReady ? 503 : 200 })));
+    const buildParted = (kind: string) => (calls.push(kind), Promise.resolve({ files: 2, held: kind === "stops" && !roadsReady ? 1 : 2 }));
     warmSitemaps(API, { preload: NO_PRELOAD, build, buildParted, now: () => t, readyMs: 30_000, retryMs: 2000, sleep: (ms) => (pauses.push(ms), new Promise((r) => (resume = r))) });
     await settle();
     const first = calls.splice(0);
@@ -135,15 +134,15 @@ describe("the warm-up gate", () => {
     t = 2000;
     resume();
     await settle();
-    expect(calls.splice(0)).toEqual(["roads-de", "roads-en", "stops-de", "stops-en"]);
+    expect(calls.splice(0)).toEqual(["roads", "stops"]);
     expect(warmReady()).toBe(false);
     roadsReady = true;
     resume();
     await settle();
-    expect(calls).toEqual(["roads-de", "roads-en", "stops-de", "stops-en"]);
+    expect(calls).toEqual(["roads", "stops"]);
     expect(warmReady()).toBe(true);
     const done = lines.map((l) => JSON.parse(l) as { kind: string; level: number; count?: number }).filter((l) => l.kind === "sitemap_warm");
-    expect(done).toEqual([expect.objectContaining({ level: 30, count: 12 + 2 * 6 })]);
+    expect(done).toEqual([expect.objectContaining({ level: 30, count: 6 + 2 * 3 })]);
   });
 
   it("no try starts that the time to be ready would cut: the process is ready with what was built (the API refusing: a 503 each), logged at warn", async () => {
@@ -153,7 +152,7 @@ describe("the warm-up gate", () => {
     warmSitemaps(API, { preload: NO_PRELOAD, buildParted: () => Promise.resolve({ files: 1, held: 0 }), build: g.build, now: () => t, readyMs: 5000, retryMs: 2000, sleep });
     g.release();
     for (let i = 0; i < 5; i++) await settle();
-    expect([t, g.calls.length]).toEqual([4000, 3 * SITEMAP_FILE_KINDS.length * SITEMAP_LANGS.length]);
+    expect([t, g.calls.length]).toEqual([4000, 3 * SITEMAP_FILE_KINDS.length]);
     expect(warmReady()).toBe(true);
     const done = lines.map((l) => JSON.parse(l) as { kind: string; level: number; count?: number }).find((l) => l.kind === "sitemap_warm");
     expect(done).toMatchObject({ level: 40, count: 0 });
@@ -161,18 +160,18 @@ describe("the warm-up gate", () => {
 
   it("a build that throws is logged with its file, and the others are still built", async () => {
     const calls: string[] = [];
-    const build: SitemapBuild = (kind: SitemapFileKind, lang: Lang) => {
-      calls.push(`${kind}-${lang}`);
-      if (kind === "roads" && lang === "de") return Promise.reject(new Error("boom"));
-      if (kind === "states" && lang === "en") return Promise.reject(new Error(""));
+    const build: SitemapBuild = (kind: SitemapFileKind) => {
+      calls.push(kind);
+      if (kind === "roads") return Promise.reject(new Error("boom"));
+      if (kind === "states") return Promise.reject(new Error(""));
       return Promise.resolve(new Response("x"));
     };
     warmSitemaps(API, { preload: NO_PRELOAD, buildParted: NO_PARTED, build });
     await settle();
-    expect(calls).toHaveLength(12);
+    expect(calls).toHaveLength(6);
     expect(warmReady()).toBe(true);
     const failed = lines.map((l) => JSON.parse(l) as { kind: string; key?: string }).filter((l) => l.kind === "sitemap_warm_failed");
-    expect(failed.map((f) => f.key)).toEqual(["sitemap-roads-de", "sitemap-states-en"]);
+    expect(failed.map((f) => f.key)).toEqual(["sitemap-roads", "sitemap-states"]);
     expect(kinds()).toContain("sitemap_warm");
   });
 
@@ -181,7 +180,7 @@ describe("the warm-up gate", () => {
     const build: SitemapBuild = () => Promise.reject("not an error");
     warmSitemaps(API, { preload: NO_PRELOAD, buildParted: NO_PARTED, build });
     await settle();
-    expect(lines.filter((l) => l.includes("sitemap_warm_failed"))).toHaveLength(12);
+    expect(lines.filter((l) => l.includes("sitemap_warm_failed"))).toHaveLength(6);
   });
 
   it("past its time the process is ready anyway, and says so once", async () => {
@@ -256,8 +255,9 @@ describe("the shared builder holds the body the warm-up built", () => {
       const built = await sitemapFile("motorways", "de", "http://127.0.0.1:1");
       expect(built.status).toBe(200);
       expect(heldSitemaps().lists).toBe(1);
-      expect(sitemapFileKey("motorways", "de")).toBe("sitemap-motorways-de");
+      expect(sitemapFileKey("motorways")).toBe("sitemap-motorways");
       up = false;
+      sitemapOutdated();
       clearSitemapApiCache();
       clearSiteApiCache();
       const later = await sitemapFile("motorways", "de", "http://127.0.0.1:1");
@@ -361,12 +361,12 @@ describe("the shared builder never answers an empty or missing list with a urlse
     ["stations", stationsRoute],
     ["roads", roadsRoute],
     ["states", statesRoute],
-  ] as const)("the %s route has no file for a language that is no sitemap language", async (_kind, route) => {
-    for (const lang of ["fr", "xx", undefined]) {
+  ] as const)("the %s route has no file for what is no language of the site", async (_kind, route) => {
+    for (const lang of ["xx", undefined]) {
       const r = await Promise.resolve(route({ params: { lang } } as unknown as APIContext));
       expect(r.status).toBe(404);
     }
-    // a sitemap language reads its list through the shared builder: none given and none held, the 503
+    // a language of the site reads its list through the shared builder: none given and none held, the 503
     const de = await withApi(() => Promise.reject(new Error("down")), () => Promise.resolve(route({ params: { lang: "de" } } as unknown as APIContext)));
     expect(de.status).toBe(503);
   });

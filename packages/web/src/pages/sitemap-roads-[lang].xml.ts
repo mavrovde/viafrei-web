@@ -5,16 +5,6 @@
  * would tell an index that every road page is gone.
  */
 import type { APIRoute } from "astro";
-import { isLang } from "../i18n/index.js";
-import { readEnv } from "../lib/env.js";
-import { sitemapFile } from "../lib/sitemap-files.js";
-import { isSitemapLang } from "../site/sitemaps.js";
+import { langRoute } from "../lib/sitemap-files.js";
 
-export const GET: APIRoute = ({ params }) => {
-  const lang = params["lang"] ?? "";
-  // #49: a language other than de and en has no sitemap (`SITEMAP_LANGS`)
-  if (!isLang(lang) || !isSitemapLang(lang)) return new Response(null, { status: 404 });
-  // viafrei-web#13: the file from the API's list; the list not answering serves the last body this process built
-  // (a 200, logged), else the 503 (`lib/sitemap-files.ts`, which the boot warm-up builds with too)
-  return sitemapFile("roads", lang, readEnv().apiUrl);
-};
+export const GET: APIRoute = langRoute("roads");

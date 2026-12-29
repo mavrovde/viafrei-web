@@ -1937,6 +1937,7 @@
     "since": "{t} itibarıyla",
     "motorways": "Bildirim olan otoyollar",
     "method": "Atama: her bildirim, en yakın belediye merkezinin bulunduğu eyalette sayılır (en fazla {km} km); eyalet sınırına yakın yerlerde bu komşu eyalet olabilir. Yalnızca Autobahn GmbH bildirimleri sayılır. Kesimi başka bir eyalete uzanan bir bildirim, dokunduğu her eyalette bir kez sayılır.",
+    "placesFrom": "Nüfusu {n} ve üzeri olan yerler",
     "cities": "En büyük şehirler",
     "fuel": "Akaryakıt fiyatları",
     "stand": "Durum {t}",

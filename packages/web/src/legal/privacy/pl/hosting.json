@@ -1,0 +1,13 @@
+[
+  {
+    "h2": "2. Hosting"
+  },
+  {
+    "id": "hetzner",
+    "p": "Witryna działa na serwerze Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Niemcy. Serwer stoi w Niemczech (centrum danych Falkenstein/Vogtland). Prowadząc serwer, dostawca przetwarza dane wymienione w punkcie 3 na nasze zlecenie (art. 28 RODO)."
+  },
+  {
+    "id": "contabo",
+    "p": "Do przeniesienia na ten serwer witryna działała na serwerze wirtualnym Contabo GmbH, który stoi w Niemczech (centrum danych Norymberga). Zapisane tam jeszcze z tego czasu dane wymienione w punkcie 3 Contabo GmbH nadal przetwarza na nasze zlecenie."
+  }
+]

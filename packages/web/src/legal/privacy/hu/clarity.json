@@ -1,0 +1,43 @@
+[
+  {
+    "id": "clarity",
+    "section": [
+      {
+        "h3": "Microsoft Clarity — ugyanazzal a hozzájárulással"
+      },
+      {
+        "p": "A kezdőlapon, a „Csatlakozás”, a „Fejlesztők” és a „Vállalatok” oldalon, valamint az autópályák áttekintőjében ugyanazzal a hozzájárulással a Microsoft Clarityt használjuk; az egyes autópályák oldalain a Clarity nem fut, bár ott használjuk a Google Analyticset. A Clarity csak azután töltődik be, hogy a tájékoztató ablakban az „Elfogadom” gombra kattintott; addig nem jön létre kapcsolat a Microsofttal, és nem kerül elhelyezésre Microsoft-süti. Ha elutasítja, ez így is marad."
+      },
+      {
+        "p": "<strong>Szolgáltató és felelősség:</strong> Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Írország, és Microsoft Corporation, One Microsoft Way, Redmond, WA 98052, USA („Microsoft”). A Google Analytics esetében eljáró Google-tól eltérően a Microsoft a Claritynél <em>nem</em> az adatfeldolgozónk: a Microsoft Clarity felhasználási feltételei szerint mi és a Microsoft külön-külön, önállóan felelünk az adatokért. A Clarity oldalainkba építéséért, valamint az adatok gyűjtéséért és a Microsofthoz továbbításáért mi felelünk; mindazért, amit a Microsoft ezután az adatokkal tesz, a Microsoft felel. Jogait (7. pont) nálunk és a Microsoftnál is gyakorolhatja."
+      },
+      {
+        "p": "<strong>Mit gyűjtünk:</strong> hogyan használja az oldalt — egérmozgások, kattintások, érintések és görgetés, valamint a látott oldal felépítése —, amiből a Clarity munkamenet-felvételeket és hőtérképeket készít; továbbá az oldal címét a paramétereivel (például a kezdőlap kiválasztott témáit — soha az Ön helyét, és soha a beírt keresőszót), hivatkozásra kattintáskor annak célját (a kivételeket lásd a következő bekezdésben), az oldal címfeliratát, azt az oldalt, ahonnan érkezett, ha a böngészője továbbítja (a saját oldalainkról nem továbbítja), az eszközt, az operációs rendszert, a böngészőt, a képernyőméretet és az IP-címét, amelyből a Microsoft az országot levezeti, valamint egy álnevesített azonosítót a <code>_clck</code> (egy év) és a <code>_clsk</code> (egy nap) sütiben. A Microsoft emellett saját sütiket helyezhet el és olvashat a <code>clarity.ms</code> és a <code>bing.com</code> tartományon (például <code>MUID</code> és <code>CLID</code>)."
+      },
+      {
+        "p": "<strong>Mi marad rejtve:</strong> az oldal minden szövege és minden, amit beír, el van maszkolva, és nem kerül a Microsofthoz — a megjelenített helyek, árak és élő értékek sem; képek és hivatkozások céljai nem jelennek meg a felvételen. Maga az oldal jelöli meg maszkolásra a teljes tartalmát, a projekt pedig a Microsoftnál szigorú maszkolásra van állítva. Ha olyan területre kattint, amelynek tartalma az Ön helyétől függ (a kezdőlapon a megjelenített hely és kártyái), vagy üzemanyag-adatra, az oldal a kattintás előtt e megtekintés hátralévő részére leállítja a Clarityt; így a Microsofthoz nem jut el olyan hivatkozás, amely az Ön helyét vagy egy benzinkutat megnevez."
+      },
+      {
+        "p": "<strong>A mi célunk:</strong> megérteni, hogyan használják az oldalakat, és hol akadnak el (például ismételt vagy eredménytelen kattintások), hogy javíthassunk rajtuk. Ezeket az adatokat semmilyen más adatforrással nem kapcsoljuk össze, nem használjuk reklámra, nem készítünk profilokat, és nem vonunk le következtetéseket egyes személyekről."
+      },
+      {
+        "p": "<strong>A Microsoft céljai:</strong> a Microsoft ezeket az adatokat a Microsoft Advertising nyújtásához is gyűjti és kapja. A Clarity felhasználási feltételei szerint a Microsoft a személyes adatokat az adatvédelmi nyilatkozatának megfelelően saját céljaira, többek között termékei és szolgáltatásai javítására és felhasználói profilok készítésére, valamint reklámra, a nem személyes adatokat pedig kutatásra és mesterségesintelligencia-modellek tanítására is felhasználhatja. Az Ön hozzájárulásával azt közöljük a Clarityvel, hogy az elemzési célú tárolásba beleegyezik, a reklámcélú tárolásba pedig nem (hozzájárulási jel <code>ad_Storage</code> „denied” értékkel); hogy a Microsoft ezt a jelet saját céljainál hogyan veszi figyelembe, a Microsoft határozza meg. A hozzájárulása kiterjed erre a Microsofthoz történő továbbításra; nélküle a Clarity nem töltődik be."
+      },
+      {
+        "p": "<strong>Jogalap:</strong> az Ön hozzájárulása a GDPR 6. cikk (1) bekezdés a) pontja szerint; az eszközén lévő információk tárolására és olvasására a TDDDG 25. § (1) bekezdése."
+      },
+      {
+        "p": "<strong>Továbbítás az USA-ba:</strong> a Microsoft az adatokat az USA-ban is kezeli. A Microsoft saját közlése szerint részt vesz az EU-U.S. Data Privacy Frameworkben, amelyre az Európai Bizottság 2023. július 10-i megfelelőségi határozata vonatkozik (a GDPR 45. cikke)."
+      },
+      {
+        "p": "<strong>Tárolási idő:</strong> a Clarityben a munkamenet-felvételek a rögzítés után 30 napig állnak rendelkezésünkre; a kedvencként megjelölt felvételek, a Microsoft által véletlenszerűen kiválasztott felvételminta és a hőtérképek legfeljebb kilenc hónapig. Hogy a Microsoft meddig tárolja az adatokat saját céljaira, a Microsoft adatvédelmi nyilatkozata szabályozza. A sütik a fent megadott határidők után lejárnak."
+      },
+      {
+        "p": "<strong>Visszavonás:</strong> a fenti visszavonás a Clarityre is vonatkozik: törli az elmentett döntését és e webhely <code>_clck</code> és <code>_clsk</code> sütijét; ezután a Clarity nem töltődik be, amíg újra hozzá nem járul. Magán ezen az oldalon a Clarity soha nem fut. A Microsoft <code>clarity.ms</code> és <code>bing.com</code> alatti sütijeit mi nem tudjuk törölni; ezt a böngészője beállításaiban teheti meg. A visszavonásig végzett adatkezelés jogszerűségét ez nem érinti."
+      },
+      {
+        "p": "További információ a Microsofttól: <a href=\"https://privacy.microsoft.com/hu-hu/privacystatement\" rel=\"noopener noreferrer\">privacy.microsoft.com/hu-hu/privacystatement</a> és a Clarity felhasználási feltételei: <a href=\"https://clarity.microsoft.com/terms\" rel=\"noopener noreferrer\">clarity.microsoft.com/terms</a>."
+      }
+    ]
+  }
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Aizsardzība pret pārslodzi"
+  },
+  {
+    "p": "Ja mūsu serveru jaudas uz mirkli nepietiek, lai laikus ielādētu lapu ar datiem no mūsu datubāzes, mēs šo lapu nesākam. Tās vietā saņemat īsu paziņojumu, kas lapu pēc īsa laika, parasti ne vēlāk kā pēc minūtes, pats atver no jauna. Tikai meklēšanas lapu šādā gadījumā rādām pilnībā, gan cilvēkiem, gan programmām, ar ziņojumu, ka rezultāti pašlaik nav pieejami; tā pati no jauna neatveras. Par to izlemj tikai mūsu serveru izmērītais stāvoklis; tajā brīdī tas visiem pieprasījumiem ir vienāds. Šim nolūkam neskaitām, cik lapu atver viens pieslēgums, nevērtējam jūsu IP adresi, neiestatām sīkdatni un neko nesaglabājam jūsu ierīcē."
+  },
+  {
+    "p": "Neatkarīgi no tā Cloudflare un mūsu tīmekļa serveris aizsardzībai pret masveida pieprasījumiem ierobežo, cik pieprasījumu īsā laikā drīkst nākt no vienas IP adreses. Šim nolūkam tie īslaicīgi skaita pieprasījumus no katras IP adreses; pieprasījumi virs tā tiek noraidīti. Vai pieprasījums nāk no cilvēka vai no programmas, vietnes lietotne uz pieprasījuma laiku nosaka no pārlūka identifikācijas, tehniskajām galvenēm un Cloudflare atzīmes: programmas degvielas cenas nesaņem, un paziņojuma vietā tās saņem tikai tukšu atbildi."
+  },
+  {
+    "p": "Ja lapu servera jaudas trūkuma dēļ nevaram sākt, apstiprinātām meklētājprogrammām un MI asistentiem atbildam, ja tāda ir, ar pēdējo šādam pieprasījumam izveidoto lapas versiju. Tos atpazīstam ne tikai pēc pārlūka identifikācijas, bet tikai tad, kad ir apstiprināta arī to IP adrese. Šī pārbaude notiek pirms vietnes lietotnes: Cloudflare (iepriekš sadaļā “<a href=\"#cloudflare\">Piegāde caur Cloudflare</a>”) atzīmē to robotu pieprasījumus, kurus uzskata par apstiprinātiem, un mūsu tīmekļa serveris tāda pieprasījuma IP adresi, kas uzdodas par Google vai Bing robotu, salīdzina ar adrešu diapazoniem, ko šie operatori publicē. Vietnes lietotne lasa tikai šo kopā ar pieprasījumu nodoto rezultātu; pati tā nejautā vārdu dienestam, nesaņem adrešu diapazonus un neglabā pārbaudes rezultātu. Vietnes lietotne rezultātu nesaglabā. Daži tās darbības ziņojumi ļauj saprast, ka ir skarts apstiprināts robots, bet ne kurš, un nesatur ne IP adresi, ne pārlūka identifikāciju; tīmekļa serveris to atzīmē tikai sava piekļuves žurnāla atvasinātajos datos (iepriekš sadaļā “Vietne viafrei.de”, dzēšana pēc septiņām dienām)."
+  },
+  {
+    "p": "Ja lapu nesākam, vietnes lietotne par to ieraksta rindas sava konteinera žurnālā: lapas adreses paraugu (piemēram, vietas lapas, bez vietas), izmērīto gaidīšanas laiku, laiku, pēc kura jaunam pieprasījumam ir jēga, statusa kodu, apstrādes ilgumu un to, vai tika parādīts īsais paziņojums – bez IP adreses un bez pārlūka identifikācijas. Šīs rindas var nonākt kļūdu ziņojumu tabulā (turpmāk) un tur, kā aprakstīts sadaļā “<a href=\"#fehlermeldungen\">Mūsu dienestu kļūdu ziņojumi</a>”, pēc 30 dienām tiek dzēstas. Vietnes piekļuves žurnālā (iepriekš) atbilde, tāpat kā jebkura cita, parādās tikai ar savu statusa kodu."
+  },
+  {
+    "p": "<strong>Nolūks:</strong> šā pakalpojuma pieejamība un drošība. <strong>Juridiskais pamats:</strong> VDAR 6. panta 1. punkta f) apakšpunkts; mūsu leģitīmās intereses ir uzturēt lapas apmeklētājiem sasniedzamas arī tad, kad automatizēti pieprasījumi pārslogo serveri (sal. ar VDAR 49. apsvērumu)."
+  },
+  {
+    "p": "Priekšā esošais TLS starpniekserveris (Caddy) domēnam viafrei.de piekļuves žurnālu neuztur. Tur rodas tikai dienesta darbības ziņojumi (piemēram, kļūdas, veidojot savienojumu); tie nonāk servera systemd žurnālā un uz tiem attiecas tā lieluma un laika ierobežojums."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "Pie ierakstiem ar vietas datiem rādām saites, kas vietu atver OpenStreetMap, Google Maps, Apple Maps vai jūsu ierīces karšu lietotnē. Kura no šīm saitēm parādās, mūsu serveris nosaka tikai no jūsu pieprasījuma pārlūka identifikācijas (User-Agent) (Android, iPhone/iPad vai cita ierīce); šis iedalījums netiek ierakstīts žurnālos un netiek saistīts ne ar vienu personu. Pirms klikšķa savienojuma ar šiem nodrošinātājiem nav. Tikai tad, kad noklikšķināt uz šādas saites, jūsu ierīce vēršas pie attiecīgā nodrošinātāja un nosūta tam ieraksta koordinātas vai adresi, kā arī, tāpat kā atverot jebkuru lapu, jūsu IP adresi un pārlūka identifikāciju; mūsu lapas adrese netiek sūtīta. Par turpmāko apstrādi atbild attiecīgais nodrošinātājs; ir spēkā tā paziņojums par konfidencialitāti. Saites izvēles juridiskais pamats ir VDAR 6. panta 1. punkta f) apakšpunkts; mūsu leģitīmās intereses ir piedāvāt jums vietu piemērotajā karšu lietotnē."
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Popunjenost parkirališta za kamione: vaše zapamćeno prihvaćanje"
+  },
+  {
+    "p": "Popunjenost parkirališta za kamione (Toll Collect, SID) stranica prikazuje tek kada s „Prikaži popunjenost” prihvatite odjeljak 2 uvjeta upotrebe. Tek tim klikom vaš preglednik sprema prihvaćanje u <code>localStorage</code> (ključ <code>viafrei.sid.terms</code>): oznaku verzije koju ste prihvatili i vrijeme. Tako vas stranica pri sljedećem posjetu ne pita ponovno i popunjenost učitava sama. Zapis nije kolačić i ne prenosi se sam od sebe; pri učitavanju popunjenosti stranica našem vlastitom poslužitelju šalje samo oznaku verzije, kao i pri samom kliku; vrijeme ne napušta vaš uređaj. Zapis ostaje dok pokraj brojeva ne odaberete „Zaboravi moje prihvaćanje” ili u svojem pregledniku ne izbrišete podatke ovog web-mjesta; ako vrijedi nova verzija odjeljka 2, više se ne računa i stranica pita ponovno. Bez tog klika ništa se ne sprema, a bez spremljenog prihvaćanja stranica sama ne učitava popunjenost. <strong>Pravna osnova:</strong> § 25 st. 2 br. 2 TDDDG (izričito ste to zatražili) i čl. 6. st. 1. točka (b) GDPR-a."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Zapamćene stranice, vaša ruta i izvanmrežni prikaz"
+  },
+  {
+    "p": "Tek kada na stranici autoceste, mjesta, kolodvora ili savezne zemlje pritisnete gumb „Spremi stranicu”, vaš preglednik pod ključem <code>viafrei.star</code> u svoju lokalnu pohranu (localStorage) sprema: putanju i naziv stranice, kod autoceste njezin broj, kada ste stranicu posljednji put vidjeli, koliko puta, te identifikatore i duljine prvih obavijesti tog posjeta — samo ono što prikazuje sama stranica, najviše dvanaest stranica. Iz toga stranica pri sljedećem posjetu prikazuje što je novo, ukinuto ili se produljilo. Ako uklonite posljednju zapamćenu stranicu, ključ se briše. Ako ste zapamtili autocestu, početna stranica pita naš vlastiti poslužitelj za njezino stanje; za to u sadržaju zahtjeva idu samo broj autoceste i jezik našem poslužitelju, nikome drugome, i ništa se od toga ne sprema. Također tek nakon pamćenja vaš preglednik postavlja service worker koji najviše 20 posljednje otvorenih javnih stranica stavlja u predmemoriju <code>vf-pages-1</code> vašeg uređaja, kako bi bez veze ostale čitljive s vremenom svojih podataka — nikad stranicu s cijenama goriva, nikad osobnu ili privatnu stranicu i nikad naknadno učitani dio stranice. Ništa od svega toga ne napušta vaš uređaj; brišete to s podacima web-mjesta svojeg preglednika. <strong>Pravna osnova:</strong> § 25 st. 2 br. 2 TDDDG (izričito ste to zatražili) i čl. 6. st. 1. točka (b) GDPR-a."
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "title": "Privatlivserklæring",
+  "binding": "Dette er en oversættelse; den {link} er bindende.",
+  "bindingLink": "tyske tekst",
+  "addressPending": "Adressen tilføjes",
+  "withdraw": {
+    "label": "Træk samtykke tilbage",
+    "done": "Din gemte beslutning er slettet.",
+    "none": "Der var ingen beslutning gemt på denne enhed."
+  }
+}

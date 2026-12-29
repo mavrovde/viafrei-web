@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. Google Analytics — tikai ar jūsu piekrišanu"
+  },
+  {
+    "p": "Šā pakalpojuma satura lapās (sākumlapa, pieslēgšana, izstrādātājiem, uzņēmumiem, automaģistrāļu pārskats un katras automaģistrāles lapa) lietojumu varam mērīt ar Google Analytics 4. Pakalpojums tiek ielādēts tikai pēc tam, kad paziņojuma logā noklikšķināt uz “Piekrītu”. Līdz tam no Google nekas netiek ielādēts, savienojums ar Google nerodas un Google sīkdatne netiek iestatīta (Google Consent Mode v2 pamatrežīmā). Ja atsakāties, tā arī paliek — arī katrā vēlākā apmeklējumā, līdz ne agrāk kā pēc sešiem mēnešiem jums atkal jautājam. Rekvizīti, šis paziņojums, kļūdas lapa, vietu lapas, degvielas lapa, staciju pārskats un katras stacijas lapa nesatur nekādu analīzi."
+  },
+  {
+    "p": "<strong>Nodrošinātājs:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Īrija (“Google”). Google apstrādā datus mūsu labā kā apstrādātājs; pamats ir datu apstrādes noteikumi (VDAR 28. pants), Google Analytics lietošanas noteikumu daļa."
+  },
+  {
+    "p": "<strong>Apstrādātie dati:</strong>"
+  },
+  {
+    "ul": [
+      "jūsu ierīces IP adrese (pēc Google norādēm saīsināta un netiek saglabāta),",
+      "atvērtā lapa, skatījuma laiks un ilgums,",
+      "automaģistrāļu lapās automaģistrāle kā lapas adreses daļa — ielādējot lapu, bez izvēlētā posma, virziena, filtra vai rādiusa un nekad jūsu vieta vai tas, kā lapa to noteikusi,",
+      "sākumlapā lapas adrese bez tematu izvēlē izvēlētajām tēmām — ne ielādējot lapu, ne tad, kad pēc tam maināt izvēli, bet vietu lapās, kur ir tāda pati izvēle, mērījumu nav (sk. “Tematu izvēle”),",
+      "iepriekš apmeklētā lapa (referrer), ja pārlūks to sūta,",
+      "ierīce, operētājsistēma, pārlūks, ekrāna izmērs un valodas iestatījums,",
+      "aptuvenā atrašanās vieta (valsts un reģions), noteikta no IP adreses,",
+      "sākumlapā, kādā veidā lapa noteikusi jūsu vietu (pārlūks, IP adrese, jūsu izvēle, saglabāta izvēle vai nekādā) — nekad pati vieta,",
+      "kad kartītē ielādējat vairāk ierakstu vai to atsvaidzināt: kāda veida kartīte, kurš solis pēc kārtas, ar roku vai automātiski (izlase) un vai saturs ir mainījies — nekad tas, ko kartīte rāda, un nekad jūsu vieta,",
+      "uzņēmumu lapā, uz kuras no pogām noklikšķināt (izmēģinājuma projekts, saziņa vai tiešraides atbilde) — nekad e-pasta adrese, un, vai pēc tam rakstāt ziņojumu, lapa neuzzina,",
+      "izstrādātāju lapā, ka esat nokopējis konfigurāciju vai curl komandu un no kuras cilnes — nekad tas, kas nokopēts,",
+      "pseidonimizēts identifikators, ko Google pēc jūsu piekrišanas saglabā jūsu ierīcē sīkdatnēs <code>_ga</code> un <code>_ga_&lt;Container-ID&gt;</code>."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Automātiski reģistrēti notikumi:</strong> mūsu īpašumam ir ieslēgta Google Analytics “uzlabotā novērtēšana”. Tāpēc pēc jūsu piekrišanas Google Analytics līdztekus lapu skatījumiem, par kuriem ziņo pati lapa, patstāvīgi reģistrē šādus notikumus."
+  },
+  {
+    "ul": [
+      "<strong>Ritināšana:</strong> ka esat sasniedzis lapas beigas (90 procentus tās augstuma), ar līdz tam pavadīto aktīvo laiku lapā.",
+      "<strong>Meklēšana:</strong> automaģistrāļu pārskatā vārds, ko ierakstījāt tā meklēšanas laukā; pēc meklēšanas tas kā <code>q</code> ir adresē, piemēram, <code>?q=7</code>. Nevienā citā mērītajā lapā nav neviena no adreses parametriem, pēc kuriem Google atpazīst meklēšanu (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>). Tas, ko ierakstāt meklēšanas laukā katras lapas augšā vai vietas joslā, adresē parādās tikai pēc nosūtīšanas, proti, meklēšanas rezultātu lapas adresē, un šo lapu Google Analytics nemēra (sk. “Meklēšana”); vietas joslā izvēlēta vieta nekad nav meklēšanas parametrā un Google nesasniedz.",
+      "<strong>Veidlapas:</strong> ka sākat izmantot veidlapu un ka to nosūtāt, ar tās identifikatoru, nosaukumu un mērķa adresi, nosūtot — ar pogas uzrakstu — nekad tas, ko tajā ierakstījāt vai izvēlējāties (par meklēšanas vārdu sk. “Meklēšana”). Mērītajās lapās ir tikai sešas veidlapas: meklēšana katras lapas augšā un vietas joslas meklēšana, kuru mērķa adrese ir nemērītā meklēšanas rezultātu lapa, tematu izvēle virs sākumlapas kartītēm, kuras izvēlētās tēmas adresē ir kā <code>topics</code>, automaģistrāļu pārskata meklēšana, automaģistrāles lapas meklēšana, kuras vārds adresē ir kā <code>find</code> un tāpēc netiek atpazīts kā meklēšana, un posma, virziena un slāņu izvēle automaģistrāles lapā.",
+      "<strong>Datnes:</strong> ja noklikšķināt uz saites uz datni, piemēram, uz ZIP datni, uz kuru norāda datu sniedzēja avota norāde, tās adrese, nosaukums un paplašinājums, kā arī saites uzraksts.",
+      "<strong>Video:</strong> mūsu lapās nav iegultu video; tāpēc šāds notikums nerodas."
+    ]
+  },
+  {
+    "p": "<strong>Nolūks:</strong> sasniedzamības mērīšana — cik cilvēku atver vietni un kurš saturs tiek atrasts. Šos datus neapvienojam ne ar vienu citu datu avotu, neizmantojam reklāmai un neizdarām secinājumus par atsevišķām personām."
+  },
+  {
+    "p": "<strong>Juridiskais pamats:</strong> jūsu piekrišana saskaņā ar VDAR 6. panta 1. punkta a) apakšpunktu; informācijas glabāšanai un nolasīšanai jūsu ierīcē — TDDDG 25. panta 1. punkts."
+  },
+  {
+    "p": "<strong>Nosūtīšana uz ASV:</strong> Google Ireland var nosūtīt datus Google LLC ASV. Pamats ir Eiropas Komisijas 2023. gada 10. jūlija lēmums par aizsardzības līmeņa pietiekamību attiecībā uz EU-U.S. Data Privacy Framework; Google LLC ir sertificēts saskaņā ar šo regulējumu. Papildus ir spēkā Komisijas standarta datu aizsardzības klauzulas (VDAR 46. panta 2. punkta c) apakšpunkts), ja lēmums zaudētu spēku. Nevar izslēgt, ka ASV iestādes piekļūst šiem datiem."
+  },
+  {
+    "p": "<strong>Glabāšanas ilgums:</strong> cik ilgi Google glabā notikumu un lietotāju datus, ir noteikts īpašuma iestatījumos; Google Analytics 4 šim nolūkam pieļauj ne vairāk kā 14 mēnešus. Minētās sīkdatnes beidzas ne vēlāk kā pēc diviem gadiem. Pašlaik iestatīto glabāšanas ilgumu paziņosim pēc pieprasījuma uz iepriekš norādīto e-pasta adresi."
+  },
+  {
+    "p": "<strong>Atsaukšana:</strong> savu piekrišanu varat jebkurā laikā atsaukt attiecībā uz nākotni — tikpat viegli, kā to devāt (VDAR 7. panta 3. punkts):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> Tas izdzēš šajā ierīcē saglabāto lēmumu un sīkdatnes <code>_ga</code> un <code>_ga_&lt;Container-ID&gt;</code>, ko Google iestatīja pēc jūsu piekrišanas. Nākamreiz atverot satura lapu, jums jautās no jauna, un līdz tam nekas netiek ielādēts.",
+      "Neatkarīgi no tā varat instalēt Google pārlūka papildinājumu, kas izslēdz Google Analytics: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "Vai izdzēsiet šīs vietnes datus sava pārlūka iestatījumos."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "Pašu jūsu lēmumu pie sevis neglabājam: tas ir jūsu pārlūka <code>localStorage</code> (atslēga <code>viafrei.consent.analytics</code>), neatstāj jūsu ierīci un nav sīkdatne. Tiek glabāts tikai lēmums un diena, kad to pieņēmāt. Piekrišana ir spēkā divpadsmit mēnešus, atteikums — sešus mēnešus (180 dienas); pēc tam jums atkal jautājam, nākamreiz atverot satura lapu, nekad agrāk, un, kamēr neatbildat, nekas netiek ielādēts. Ar saiti “Privātuma iestatījumi” katras lapas pašā apakšā redzat savu pašreizējo lēmumu un varat to jebkurā laikā mainīt abos virzienos; lapās bez analīzes arī pēc piekrišanas nekas netiek ielādēts. TDDDG 25. pants attiecas uz jebkuru informācijas glabāšanu jūsu galiekārtā, ne tikai uz sīkdatnēm; tomēr šis viens ieraksts ir absolūti nepieciešams, lai jūsu lēmumu — jo īpaši atteikumu — vispār varētu ievērot, un tāpēc saskaņā ar TDDDG 25. panta 2. punkta 2. apakšpunktu tam nav vajadzīga piekrišana."
+  },
+  {
+    "p": "Papildu informācija no Google: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

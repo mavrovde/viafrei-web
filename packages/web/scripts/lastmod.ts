@@ -49,7 +49,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { globSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { berlinDayOf } from "../src/lib/dates.js";
@@ -121,6 +121,10 @@ function imports(text: string): string[] {
   return out;
 }
 
+/** The JSON files a source file takes in by a pattern (`import.meta.glob`): words kept as a file per section and language. */
+const globbed = (rel: string, text: string): readonly string[] =>
+  [...text.matchAll(/import\.meta\.glob(?:<\w+>)?\(\s*["'](\.{1,2}\/[^"']+\.json)["']/g)].flatMap((m) => globSync(normalize(join(dirname(rel), m[1]!)), { cwd: WEB_ROOT }));
+
 /** The candidates a specifier may name: a `.js` import is the `.ts` source. */
 function candidates(fromRel: string, spec: string): string[] {
   const base = normalize(join(dirname(fromRel), spec));
@@ -170,6 +174,7 @@ export function closure(entry: string, read: Reader = diskReader): string[] {
       if (hit === undefined) throw new Error(`lastmod: ${rel} imports ${spec}, which resolves to no file`);
       stack.push(hit);
     }
+    stack.push(...globbed(rel, text));
   }
   return [...seen].sort(codeUnitOrder);
 }

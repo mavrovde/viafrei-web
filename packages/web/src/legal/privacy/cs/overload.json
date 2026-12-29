@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Ochrana před přetížením"
+  },
+  {
+    "p": "Pokud kapacita našich serverů na okamžik nestačí k tomu, aby se stránka s daty z naší databáze načetla včas, tuto stránku nezačneme. Místo ní dostanete krátké upozornění, které stránku po krátké době, zpravidla nejpozději po minutě, samo znovu otevře. Jen stránku hledání v tomto případě zobrazíme celou, lidem stejně jako programům, se sdělením, že výsledky nejsou momentálně dostupné; ta se sama znovu neotevře. Rozhoduje o tom jen změřený stav našich serverů; v daném okamžiku platí pro všechny požadavky stejně. Nepočítáme k tomu, kolik stránek jedno připojení otevírá, neposuzujeme k tomu vaši IP adresu, nenastavujeme cookie a nic neukládáme ve vašem zařízení."
+  },
+  {
+    "p": "Nezávisle na tom Cloudflare a náš webový server na ochranu před hromadnými požadavky omezují, kolik požadavků smí v krátké době přijít z jedné IP adresy. K tomu krátkodobě počítají požadavky na IP adresu; požadavky nad tento počet se odmítají. Zda požadavek pochází od člověka, nebo od programu, odvozuje aplikace webu po dobu požadavku z identifikace prohlížeče, technických hlaviček a označení Cloudflare: programy nedostávají ceny pohonných hmot a místo upozornění jen prázdnou odpověď."
+  },
+  {
+    "p": "Nemůžeme-li stránku pro nedostatek kapacity serverů začít, odpovíme potvrzeným vyhledávačům a asistentům AI, pokud existuje, naposledy vytvořenou verzí stránky pro takový požadavek. Nepoznáváme je jen podle identifikace prohlížeče, ale teprve tehdy, když je potvrzena i jejich IP adresa. Tato kontrola probíhá před aplikací webu: Cloudflare (výše v části „<a href=\"#cloudflare\">Doručování přes Cloudflare</a>“) označuje požadavky robotů, které považuje za potvrzené, a náš webový server porovnává IP adresu požadavku, který se vydává za robota Google nebo Bing, s rozsahy adres, které tito provozovatelé zveřejňují. Aplikace webu čte jen tento výsledek, který se předává s požadavkem; sama se neptá žádné jmenné služby, nestahuje rozsahy adres a neuchovává žádný výsledek kontroly. Aplikace webu výsledek neukládá. Některá její provozní hlášení dávají poznat, že šlo o potvrzeného robota, ale ne kterého, a neobsahují IP adresu ani identifikaci prohlížeče; webový server ho zaznamenává jen v odvozených údajích svého přístupového protokolu (výše v části „Web viafrei.de“, smazání po sedmi dnech)."
+  },
+  {
+    "p": "Nezačneme-li stránku, zapíše o tom aplikace webu řádky do svého protokolu kontejneru: vzor adresy stránky (například stránky místa, bez místa), změřenou dobu čekání, dobu, po které má nový požadavek smysl, stavový kód, dobu zpracování a zda bylo zobrazeno krátké upozornění – bez IP adresy a bez identifikace prohlížeče. Tyto řádky se mohou dostat do tabulky chybových hlášení (níže) a tam se, jak je popsáno v části „<a href=\"#fehlermeldungen\">Chybová hlášení našich služeb</a>“, po 30 dnech mažou. V přístupovém protokolu webu (výše) se odpověď objeví jako každá jiná jen se svým stavovým kódem."
+  },
+  {
+    "p": "<strong>Účel:</strong> dostupnost a bezpečnost této služby. <strong>Právní základ:</strong> čl. 6 odst. 1 písm. f) GDPR; naším oprávněným zájmem je udržet stránky pro návštěvníky dostupné i tehdy, když automatizované požadavky server přetěžují (srov. bod 49 odůvodnění GDPR)."
+  },
+  {
+    "p": "Předřazená TLS proxy serveru (Caddy) nevede pro doménu viafrei.de přístupový protokol. Vznikají tam jen provozní hlášení služby (například chyby při navazování spojení); ukládají se do žurnálu systemd serveru a podléhají jeho omezení velikosti a času."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "U záznamů s údajem o místě zobrazujeme odkazy, které místo otevřou v OpenStreetMap, v Google Maps, v Apple Maps nebo v mapové aplikaci vašeho zařízení. Který z těchto odkazů se objeví, odvozuje náš server jen z identifikace prohlížeče (User-Agent) vašeho požadavku (Android, iPhone/iPad nebo jiné zařízení); toto zařazení se neprotokoluje a nepřiřazuje žádné osobě. Před kliknutím žádné spojení s těmito poskytovateli není. Teprve když na takový odkaz kliknete, osloví vaše zařízení příslušného poskytovatele a předá mu souřadnice nebo adresu záznamu a, jako při každém otevření stránky, vaši IP adresu a identifikaci prohlížeče; adresa naší stránky se přitom neposílá. Za další zpracování odpovídá příslušný poskytovatel; platí jeho prohlášení o ochraně osobních údajů. Právním základem pro výběr odkazu je čl. 6 odst. 1 písm. f) GDPR; naším oprávněným zájmem je nabídnout vám místo ve vhodné mapové aplikaci."
+  }
+]

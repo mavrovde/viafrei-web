@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "MCP-hozzáférési pont: mcp.viafrei.de"
+  },
+  {
+    "p": "Az mcp.viafrei.de címhez intézett kérésekről az előtte álló TLS-proxy (Caddy) saját hozzáférési naplót vezet. Kérésenként egy sort ír (JSON formátumban). Ez tartalmazza:"
+  },
+  {
+    "ul": [
+      "a kérés dátumát és időpontját,",
+      "a kérő eszköz rövidített IP-címét (IPv4 esetén az első három blokkot, tehát /24; IPv6 esetén az első 48 bitet, tehát /48), mind a kapcsolat címeként (ez annak a Cloudflare-szervernek a címe, amelyen keresztül a kérés érkezett), mind megállapított kliens-címként,",
+      "a kapcsolat forrásportját,",
+      "a protokollt és a HTTP-verziót,",
+      "a HTTP-metódust,",
+      "a kért gazdagépnevet,",
+      "a kért útvonalat a lekérdezési paramétereivel, a <code>sessionId</code> munkamenet-paraméter kivételével,",
+      "a fogadott adatmennyiséget, a válasz méretét bájtban, a HTTP-állapotkódot és a feldolgozás időtartamát,",
+      "HTTPS esetén a Cloudflare és a szerverünk közötti titkosított kapcsolat paramétereit (a TLS protokollverzióját, a titkosítási eljárást, a kért szervernevet) — az Ön eszközének titkosított kapcsolata a Cloudflare-nél végződik, annak paraméterei nem jutnak el hozzánk,",
+      "pontosan három kérésfejlécet: a kérő program azonosítását (User-Agent), az Accept és a Content-Type fejlécet."
+    ]
+  },
+  {
+    "p": "Minden más kérésfejlécet és minden válaszfejlécet teljes egészében elvetünk, és nem tárolunk — köztük az Authorization, a Cookie, a munkamenet-azonosítók, a referrer és az olyan továbbítási fejlécek, amelyek teljes IP-címet tartalmazhatnának."
+  },
+  {
+    "p": "<strong>Tárolási idő:</strong> a naplót naponta forgatjuk (és ezen felül, amint eléri az 50 MB-ot). Az elforgatott fájlokat tömörítjük, és legkésőbb öt nap után töröljük; egy bejegyzés így legfeljebb körülbelül hét napig marad meg. Legfeljebb hét elforgatott fájlt őrzünk. A forgatás és a törlés a következő kérés beérkezésekor történik; ha a hozzáférési pont nem kap kérést, a régi fájl addig megmarad."
+  },
+  {
+    "p": "Emellett maga az MCP-szerver is ír kérésenként egy naplósort. Ez tartalmazza: az időpontot, a hozzáférés útját (Streamable HTTP vagy a régebbi HTTP+SSE), a hívott JSON-RPC-metódust, eszközhívásnál az eszköz nevét, az állapotkódot, HTTP+SSE-n adott válasznál azt, hogy hibaüzenet volt-e, túl sok kérés miatti elutasításnál a túllépett korlát fajtáját, a feldolgozás időtartamát és azoknak a kéréseknek a számát, amelyek a beérkezéskor szabad adatbázis-kapcsolatra vártak. Ez a kéréssor nem tartalmaz IP-címet, munkamenet-azonosítót, User-Agentet és eszközargumentumokat."
+  },
+  {
+    "p": "A kéréssorok az MCP-szerver konténernaplójába kerülnek, az üzemi és hibaüzeneteivel együtt; ezek egyes esetekben tartalmazhatnak lekérdezett megállószámot, vagy ha egy figyelési értesítés kézbesítése sikertelen, munkamenet-azonosítót. A konténernapló nem időben, hanem méretben korlátozott: legfeljebb öt, egyenként 10 MB-os fájlból álló forgó puffer (összesen tehát legfeljebb körülbelül 50 MB). Ha a puffer megtelt, a legrégebbi bejegyzések automatikusan felülíródnak; hogy ez hány napot fog át, csak a kérések számától függ. A konténer újraépítésekor a napló teljesen törlődik; biztonsági mentés és archiválás nem történik. Kivételt csak a benne lévő figyelmeztetések és hibaüzenetek képeznek: ezeket előzőleg megtisztítva átvesszük az adatbázisunkba, ahogyan a „<a href=\"#fehlermeldungen\">Szolgáltatásaink hibaüzenetei</a>” alatt le van írva."
+  },
+  {
+    "p": "<strong>Cél:</strong> a szolgáltatás üzemeltetése és biztonsága, valamint a hibák és válaszidők diagnosztikája."
+  },
+  {
+    "p": "<strong>Jogalap:</strong> a GDPR 6. cikk (1) bekezdés f) pontja. Jogos érdekünk az MCP-hozzáférési pont biztonságos, zavartalan és kellően gyors üzemeltetése. Ezeket az adatokat nem kapcsoljuk össze más adatforrásokkal, és profilalkotás sem történik."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Használati statisztika:</strong> ugyanezekből a kérésekből az MCP-szerver számlálást is vezet az ezen a szerveren lévő adatbázisunkban. Ez kizárólag óránként összesített értékeket tartalmaz: a hozzáférés útját, a JSON-RPC-metódust, az eszköz nevét és a használt kliensprogramot, továbbá a kérések, hibák és újonnan nyitott munkamenetek számát, valamint a válaszidőket összegként és durva fokozatokban. Kliensprogramként csak egy ismert programokat tartalmazó rögzített lista neve (például „claude-ai” vagy „cursor”) tárolódik, és az is csak akkor, ha a program által a csatlakozáskor saját magáról megadott név megegyezik e lista egy bejegyzésével, vagy azzal kezdődik; ekkor a lista bejegyzése tárolódik, soha maga a megadott név. Minden más név „other”, a hiányzó „unknown” néven számít. A számlálási értékek nem tartalmaznak IP-címeket, munkamenet-azonosítókat, eszközargumentumokat, kérdésszövegeket, helyadatokat és böngészőazonosítót (User-Agent), és nem kapcsoljuk össze őket más adatokkal. Az óránkénti értékeket 90 nap után napi értékekké vonjuk össze; a napi értékeket korlátlan ideig tároljuk. ",
+      {
+        "when": "analytics",
+        "html": "A részletes kiértékeléshez csak mi férünk hozzá. Naponta egyszer egy naptári nap (az egyezményes koordinált világidő, UTC szerint) napi összegeit a szerverünkről továbbítjuk a Google Analytics 4-nek (Google Ireland Limited, 5. pont), hogy ott az MCP-hozzáférési pont használatát a webhely számai mellett értékelhessük. Kizárólag rögzített nevek alatti számokat továbbítunk: a kérések, az újonnan nyitott munkamenetek, az eszközhívások, a hibák (eszköz- és szerverhibákra bontva is) és az elutasított kérések számát, a kéréseket a hozzáférés útja szerint, valamint szokásos kérésekre és szkennerek automatizált hívásaira bontva, a hívásokat eszközönként és a kéréseket az említett rögzített lista kliensprogramjai szerint; a saját próbahívásainkat ettől elkülönítve, egyetlen számként továbbítjuk. A Google Analytics szabványos jelentéseiben ezek a napi összegek rögzített vég nélkül megmaradnak; a tulajdon 5. pontban leírt tárolási ideje (legfeljebb 14 hónap) csak a feltárások eseményszintű adataira vonatkozik. A továbbítás a továbbítási művelet minden nap azonos, rögzített azonosítóját viszi, és nem visz IP-címet, tartózkodási helyet, munkamenet-azonosítót és személyre vonatkozó más adatot; ehhez az eszközén semmi sem tárolódik, és semmit sem olvasunk ki. A Google így nem kap személyes adatot. Ha a napi összegek egyes esetben mégis személyre vonatkoznának, a Google adatfeldolgozónkként kezeli őket az 5. pontban megnevezett feltételekkel, beleértve az USA-ba történő továbbítás ott megadott alapját. A webhely látogatószámlálásából (4. pont) semmit sem továbbítunk."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "A kiértékeléshez csak mi férünk hozzá, és senkinek nem adjuk tovább."
+      },
+      " A cél annak felismerése, hogy használják-e a szolgáltatást és hogyan, mely eszközökre van szükség, és elég gyorsan válaszol-e. Amennyiben eközben személyes adatokat kezelünk, a jogalap a GDPR 6. cikk (1) bekezdés f) pontja; jogos érdekünk az MCP-hozzáférési pont igényekhez igazodó, zavartalan és kellően gyors üzemeltetése."
+    ]
+  }
+]

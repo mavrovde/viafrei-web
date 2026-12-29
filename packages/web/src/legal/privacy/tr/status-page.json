@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Eski durum sayfası ve yönetim konsolu (18 Kasım 2026’da kapatıldı)"
+  },
+  {
+    "p": "18 Kasım 2026’ya kadar status.viafrei.de adresinde bir durum sayfası ve admin.viafrei.de adresinde bir yönetim konsolu işlettik; ikisine de yalnızca işletmeci erişebiliyordu. Her iki adres kapatıldı ve ad hizmetindeki kayıtları silindi. Konsolun çerezleri (işletmecinin oturum açması) artık yerleştirilmez. viafrei.de web sitesinin ve MCP erişim noktasının ziyaretçileri konsolda hiçbir zaman kaydedilmedi: konsol onların isteklerinden veri saklamadı ve durum sayfasının açılması için erişim günlüğü yazmadık."
+  },
+  {
+    "p": "Konsolun denetim günlüğü korunmaktadır. Her kayıt için zamanı, işlemi yapanı (işletmeciyi), işlemi, etkilenen işlevi veya ayarı, önceki ve sonraki değerleri, sonucu ve isteğin geldiği işletmecinin IP adresini içerir; yalnızca işletmecinin işlemleriyle ilgilidir (GDPR m. 6(1)(f): işletimdeki değişikliklerin izlenebilirliği, kötüye kullanımın tanınması). Sonradan değiştirilemez, bir istisnayla: bir kayıttan on iki ay sonra IP adresi otomatik olarak silinir; kayıt bundan sonra IP adresi olmadan korunur ve işletmeci dışında hiçbir kişiyle artık ilişkilendirilemez. Gece yedeklerimizde adres, ilgili yedek olağan değişimle silinene kadar hâlâ bulunur; yalnızca en yeni yedi yedeği tutarız. Bu bildirimin tarihinde denetim günlüğü kayıt içermez. Özet işletim istatistikleri de (tek tek kişilere ilişkin bilgi içermeyen istek ve veri kaynağı sayım değerleri) korunmaktadır."
+  }
+]

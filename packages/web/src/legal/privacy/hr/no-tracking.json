@@ -1,0 +1,8 @@
+[
+  {
+    "h2": "5. Bez praćenja, bez trećih pružatelja"
+  },
+  {
+    "p": "Ovo web-mjesto samo ne postavlja nijedan kolačić osim onoga opisanog pod „Odabir jezika”, koji sadrži samo jezik koji ste sami odabrali, i ne upotrebljava usluge analize, praćenja ili oglašavanja trećih strana. Naše vlastito brojenje posjetitelja prema točki 4 ne treba kolačiće i ne napušta naš poslužitelj. Sigurnosni kolačići koje Cloudflare može postaviti radi zaštite od automatiziranih pristupa opisani su u točki 2 („<a href=\"#cloudflare-cookies\">Isporuka putem Cloudflarea</a>”). Sav sadržaj (tekst, slike, stilski listovi) isporučuje se s vlastitog poslužitelja preko Cloudflarea; ne učitava se sadržaj trećih strana — nikakvi fontovi, nikakve skripte, nikakve ugrađene karte. Pri otvaranju ove stranice stoga ne nastaje veza s drugim pružateljem osim Cloudflarea."
+  }
+]

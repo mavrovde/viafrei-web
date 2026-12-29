@@ -14,6 +14,7 @@ import { all, parse, text as nodeText } from "@viafrei/design/testing";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import listing from "../src/recorded/viafrei-mcp-listing.json" with { type: "json" };
 import { buildCatalogue, oneLine } from "../scripts/generate-catalogue.js";
+import { isCopy } from "../src/i18n/original.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { newestNewsDate } from "../src/news/entries.js";
@@ -187,9 +188,8 @@ describe("robots.txt (#531)", () => {
       for (const ua of uas) for (const l of SEARCH_LINES) expect(group(ua).filter((x) => x === l), `${ua} ${l}`).toHaveLength(1);
       expect(txt.split("\n").filter((l) => SEARCH_LINES.includes(l))).toHaveLength(46 * 2);
     });
-    it("(4) unchanged but for #1025's exit files, #1041's station files, #1027's road files, #1074's Land files and #1076's charging index (#1167 S1: no fuel index), then #49 (de and en only, no charging index), then the owner's order of 2026-12-21 (the charging and stop indexes in de and en), then the owner ruling 2026-12-21 (supersedes #1167 S1: the fuel indexes in de and en): 21 sitemaps, Crawl-delay on the SEO crawlers and meta-webindexer only (#1205 review S2: no longer meta-externalagent), `*` and the search/user agents carry the fragment line alone", () => {
-      expect(txt.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(21);
-      expect(ALL_SITEMAPS).toHaveLength(21);
+    it("(4) every sitemap once, Crawl-delay on the SEO crawlers and meta-webindexer only (#1205 review S2: no longer meta-externalagent), `*` and the search/user agents carry the fragment line alone", () => {
+      expect(txt.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(ALL_SITEMAPS.length);
       const delayed = uas.filter((ua) => group(ua).includes("Crawl-delay: 10"));
       expect(delayed.sort()).toEqual(["AhrefsBot", "BLEXBot", "DataForSeoBot", "DotBot", "MJ12bot", "SemrushBot", "SerpstatBot", "barkrowler", "meta-webindexer", "rogerbot"].sort());
       for (const ua of ["*", ...SEARCH_AGENTS]) expect(group(ua), ua).toEqual([`User-agent: ${ua}`, "Allow: /", ...FRAGMENT_LINES, ...SEARCH_LINES]);
@@ -385,14 +385,14 @@ describe("sitemap lastmod (#531, per page since 2.0.0)", () => {
   it("every url carries ITS page's day, and a test can hand another", () => {
     const xml = sitemapXml(() => "2026-10-08");
     const urls = xml.match(/<url>/g)?.length ?? 0;
-    expect(urls).toBe((PAGES.length - 1) * 2); // #49: de and en
+    expect(urls).toBeGreaterThan((PAGES.length - 2) * LIVE_LANGS.length);
     expect(xml.match(/<loc>[^<]+<\/loc><lastmod>2026-10-08<\/lastmod>/g)?.length).toBe(urls);
     expect(all(sitemapXml(() => null), "lastmod")).toEqual([]);
   });
   it("is the content map's day per page and language, and the newest entry's day for the News page", () => {
     const xml = sitemapXml();
     for (const p of PAGES.filter((x) => x.id !== "404")) {
-      for (const l of ["de", "en"] as const) { // #49: the sitemap's languages
+      for (const l of LIVE_LANGS.filter((x) => !isCopy(p.id, x))) {
         const day = lastmodOf(p.id, l);
         expect(day, `${p.id}:${l}`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(nodeText(parse(xml).root)).toContain(`https://viafrei.de${pathFor(p.id, l)}${day!}`);

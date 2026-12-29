@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Recuento de visitantes sin cookies"
+  },
+  {
+    "p": "Para saber cuántas personas utilizan este sitio, analizamos estadísticamente en nuestro propio servidor el registro de acceso descrito en el punto 3. Para ello no se guarda ni se lee nada en su dispositivo: ninguna cookie, ningún almacenamiento local, ningún píxel de recuento, ningún script. Solo se utilizan los datos que su navegador envía de todos modos al abrir una página."
+  },
+  {
+    "p": "<strong>Así contamos:</strong> para que un visitante se cuente solo una vez al día, un programa forma a partir de la dirección IP (en IPv6 solo de sus primeros 64 bits) y de la identificación del navegador un valor de comprobación criptográfico (HMAC-SHA-256). La clave para ello se genera de nuevo y al azar para cada día natural, se mantiene solo en la memoria de trabajo y se desecha tras el análisis del día; nunca se guarda. Tampoco se guardan los valores de comprobación. Sin la clave, a partir de un valor de comprobación no se puede recuperar la dirección IP ni atribuir una visita de otro día al mismo visitante. Quien viene dos días se cuenta los dos días. Las solicitudes con el mismo valor de comprobación separadas entre sí por un máximo de 30 minutos las contamos como una visita; una visita termina a más tardar con el día natural."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Qué se guarda:</strong> exclusivamente totales. Por día: el número de visitantes y de visitas; cuántas visitas abarcaron 1, 2, 3, 4–5, 6–10 o más de 10 páginas; el número de páginas vistas por página e idioma (en las páginas de autopista, por autopista); el número de visitas por página de entrada, por dominio de procedencia (por ejemplo, «google.com», sin ruta y sin términos de búsqueda; un dominio del que en un día llegaron menos de tres visitas, solo como «otros») y por buscador; el número de páginas vistas por clase de dispositivo (ordenador, dispositivo móvil, tableta u «otros» si no se reconoce ninguna de estas tres). Por hora, solo el número total de visitas y de páginas vistas. Ninguno de estos totales se desglosa por otro. La clase de dispositivo se deduce de la identificación del navegador; la identificación misma no se guarda. En esta estadística no hay ninguna dirección IP, ninguna línea por visitante o por visita ni ningún perfil de uso."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Solicitudes automáticas:</strong> las solicitudes de buscadores y otros programas automáticos se filtran – programas que se dan a conocer como tales en su identificación de navegador, y solicitudes que ese día no cargan ninguno de los archivos necesarios para mostrar la página o que por su frecuencia y patrón corresponden a una solicitud automática. Esta clasificación solo tiene lugar durante el análisis, en la memoria de trabajo; solo se guarda el número de solicitudes así filtradas por día. Para ello no se lleva ninguna lista de direcciones ni se consulta ninguna dirección."
+  },
+  {
+    "p": "<strong>Finalidad y base jurídica:</strong> art. 6, apartado 1, letra f), del RGPD. Nuestro interés legítimo es saber a cuántas personas llega este servicio gratuito y qué páginas e idiomas se necesitan, para mantenerlo y mejorarlo. Un recuento solo con consentimiento no reflejaría el uso ni siquiera aproximadamente. El análisis es un tratamiento ulterior de los datos recogidos según el punto 3 para un fin compatible con aquel (art. 6, apartado 4, del RGPD). No se requiere un consentimiento según el § 25 TDDDG, porque no se guarda información en su dispositivo ni se lee de él."
+  },
+  {
+    "p": "<strong>Plazo de conservación:</strong> los registros en los que se basa se eliminan a los siete días, como se describe en el punto 3. Los totales diarios y por hora no permiten sacar conclusiones sobre personas concretas y se conservan por tiempo indefinido."
+  },
+  {
+    "p": "<strong>Destinatarios:</strong> ninguno. El análisis se realiza exclusivamente en nuestro servidor en Alemania, que nuestro proveedor de alojamiento (punto 2) gestiona por cuenta nuestra. Ni los registros ni los totales diarios se transmiten a terceros; tampoco Google Analytics recibe nada de este recuento."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Su derecho de oposición (art. 21 del RGPD)"
+      },
+      {
+        "p": "Puede oponerse en cualquier momento al recuento de visitantes. Lo más sencillo es hacerlo por medios automatizados (art. 21, apartado 5, del RGPD): si su navegador envía la señal «Global Privacy Control» (Sec-GPC: 1) o «Do Not Track» (DNT: 1), sus solicitudes no se cuentan; no entran ni en el número de visitantes ni en ningún otro total diario. También puede oponerse sin formalidades por correo electrónico a la dirección indicada arriba. Como no podemos reconocer sus solicitudes en la estadística (art. 11 del RGPD), una oposición solo puede aplicarse técnicamente mediante una de estas señales; se lo indicaremos en nuestra respuesta. El registro según el punto 3 para la protección del funcionamiento no se ve afectado; esos registros se eliminan a los siete días, como se describe allí."
+      }
+    ]
+  }
+]

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "cloudflare",
+    "h3": "Doručování přes Cloudflare"
+  },
+  {
+    "p": "Všechny adresy této služby – web viafrei.de a www.viafrei.de i přístupový bod MCP mcp.viafrei.de – vedeme přes síť společnosti Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA („Cloudflare“). Cloudflare stojí jako reverzní proxy a síť pro doručování obsahu mezi dotazujícím se zařízením a naším serverem: váš prohlížeč nebo program, který se dotazuje našich nástrojů, se spojí s datovým centrem Cloudflare, zpravidla s některým poblízku; tam šifrované spojení končí a Cloudflare předá požadavek novým, rovněž šifrovaným spojením našemu serveru a vrátí jeho odpověď. Náš server přijímá požadavky na tyto adresy jen od Cloudflare; Cloudflare se vůči němu prokazuje certifikátem, který uznává jen náš server. Náš e-mailový provoz přes Cloudflare neprochází. Cloudflare dále provozuje jmenné servery (DNS) naší domény; při překladu jména se Cloudflare zpravidla dozví jen adresu jmenného serveru, který k tomu vaše zařízení používá, ne vaši vlastní."
+  },
+  {
+    "p": "<strong>Zpracování naším jménem:</strong> Cloudflare zpracovává údaje pro nás (čl. 28 GDPR). Základem je Data Processing Addendum společnosti Cloudflare (verze 6.4 z 3. dubna 2026), které je součástí samoobslužných podmínek použití Cloudflare, podle nichž službu používáme v bezplatném tarifu; zahrnuje požadavky na weby stejně jako na programová rozhraní, jako je náš přístupový bod MCP."
+  },
+  {
+    "p": "<strong>Zpracovávané údaje:</strong> Cloudflare dostává každý požadavek na některou z těchto adres v plném rozsahu, tedy"
+  },
+  {
+    "ul": [
+      "IP adresu dotazujícího se zařízení – u webu vašeho zařízení; u přístupového bodu MCP programu, který požadavek posílá: u asistenta AI, který běží na síti, zpravidla serveru jeho poskytovatele, u programu na vašem počítači vašeho zařízení,",
+      "datum a čas požadavku,",
+      "otevřenou adresu s jejími parametry (například vybraná témata nebo odeslaný hledaný výraz),",
+      "hlavičky požadavku, mezi nimi identifikaci prohlížeče (User-Agent), dříve navštívenou stránku (referrer), nastavení jazyka a cookies tohoto webu, u přístupového bodu MCP také identifikátor relace a každou další hlavičku, kterou dotazující se program posílá,",
+      "obsah požadavku, například text hledání místa, zaokrouhlenou oblast nebo jednorázově přesnou polohu po „Použít moji polohu“ (viz „Vaše místo na úvodní stránce“), a u přístupového bodu MCP volání nástrojů s jejich argumenty, například místo, silnici nebo souřadnice,",
+      "technické znaky spojení (například verzi TLS a metodu šifrování),",
+      "odpověď našeho serveru."
+    ]
+  },
+  {
+    "p": "Na ochranu před automatizovanými přístupy Cloudflare podle těchto údajů posuzuje, zda požadavek pochází od člověka, nebo od programu. Považuje-li Cloudflare požadavek za podezřelý, může místo stránky nejprve zobrazit kontrolní stránku, na níž skript Cloudflare zkoumá ve vašem prohlížeči jeho technické znaky; většinou se to děje bez vašeho přičinění. Neměnné soubory našeho webu (například styly, skripty a obrázky) může Cloudflare dočasně ukládat ve svých datových centrech; neobsahují žádné údaje o vás. Odpovědi přístupového bodu MCP Cloudflare dočasně neukládá. IP adresa, kterou naše servery protokolují podle bodu 3, je adresa, kterou nám Cloudflare předává jako adresu dotazujícího se zařízení."
+  },
+  {
+    "id": "cloudflare-cookies",
+    "p": "<strong>Cookies:</strong> pro rozpoznávání botů může Cloudflare pod naší doménou nastavit cookie <code>__cf_bm</code>. Podle Cloudflare obsahuje zašifrované údaje, z nichž Cloudflare počítá, zda je požadavek automatizovaný, a časové údaje; neodpovídá žádnému identifikátoru v naší aplikaci a Cloudflare pomocí ní podle vlastních údajů nesleduje uživatele od webu k webu. Vyprší po 30 minutách bez aktivity. Pokud jste prošli kontrolní stránkou, nastaví Cloudflare navíc cookie <code>cf_clearance</code>, která obsahuje doklad o úspěšné kontrole, abyste nebyli na každé stránce kontrolováni znovu; její platnost nastavujeme u Cloudflare my, používáme výchozí hodnotu 30 minut. My sami žádnou z těchto cookies nevyhodnocujeme. Ukládání a čtení těchto cookies a čtení znaků vašeho prohlížeče při kontrole je nezbytně nutné, abychom vám mohli stránku, kterou otevíráte, navzdory automatizovaným hromadným požadavkům bezpečně doručit (§ 25 odst. 2 č. 2 TDDDG), a proto nevyžaduje souhlas."
+  },
+  {
+    "p": "<strong>Účel:</strong> bezpečnost služby, ochrana před automatizovanými hromadnými požadavky, útoky a přetížením, rychlé a spolehlivé doručování stránek a odpovědí a zaštítění našeho serveru, který je dosažitelný jen přes Cloudflare. <strong>Právní základ:</strong> čl. 6 odst. 1 písm. f) GDPR; naším oprávněným zájmem je udržet web a přístupový bod MCP pro návštěvníky a jejich programy dostupné a rychlé a chránit je před útoky a před programy, které je volají hromadně a proti našim pravidlům (srov. bod 49 odůvodnění GDPR). Pro cookies platí navíc § 25 odst. 2 č. 2 TDDDG, jak je popsáno výše."
+  },
+  {
+    "p": "<strong>Doba uchovávání:</strong> podle Cloudflare se jednotlivé protokoly požadavků (HTTP request logs) ve výchozím nastavení neuchovávají; jejich uchovávání nezapínáme. Souhrnné analýzy a bezpečnostní události – údaje o požadavcích, které Cloudflare zkontroloval nebo odmítl a které mohou obsahovat IP adresu, otevřenou adresu a identifikaci prohlížeče – nám Cloudflare v bezplatném tarifu podle vlastních údajů zpřístupňuje nejméně 31 dní ve svém přehledu; prohlížíme si je jen tam a nepřebíráme je k sobě. Pevnou lhůtu pro tyto údaje Cloudflare neuvádí; podle Data Processing Addendum uchovává Cloudflare údaje, dokud jsou potřebné k poskytování služby, nejdéle do konce smlouvy. Cookies vyprší po výše uvedených dobách."
+  },
+  {
+    "p": "<strong>Předávání do třetích zemí:</strong> Cloudflare, Inc. sídlí v USA a provozuje datová centra po celém světě; zpracování v USA nebo v jiných třetích zemích proto není vyloučeno. Základem je rozhodnutí Evropské komise o odpovídající ochraně k EU-U.S. Data Privacy Framework z 10. července 2023 (čl. 45 GDPR); Cloudflare, Inc. je podle vlastních údajů v tomto rámci certifikována. Doplňkově platí standardní doložky o ochraně údajů Komise sjednané v Data Processing Addendum (čl. 46 odst. 2 písm. c) GDPR), kdyby rozhodnutí přestalo platit. Nelze vyloučit, že k těmto údajům získají přístup úřady USA."
+  },
+  {
+    "id": "cloudflare-widerspruch",
+    "p": "<strong>Námitka:</strong> proti tomuto zpracování můžete kdykoli podle čl. 21 GDPR z důvodů týkajících se vaší konkrétní situace vznést námitku, neformálně e-mailem na výše uvedenou adresu. Protože každý požadavek na každou z našich adres vede přes Cloudflare, neexistuje cesta na náš web ani k našim nástrojům, která by Cloudflare obešla: i každý program, který používá naše nástroje, se k nim dostává přes mcp.viafrei.de, a tedy přes Cloudflare. Bez tohoto zpracování vám nemůžeme poskytnout ani web, ani naše nástroje; vyhnout se mu můžete jen tak, že naše adresy neotevřete. Údaje, na nichž naše odpovědi stojí, jsou otevřená data; každá odpověď uvádí svůj zdroj, u kterého tato data získáte i bez nás."
+  },
+  {
+    "p": "Další informace společnosti Cloudflare: <a href=\"https://www.cloudflare.com/privacypolicy/\" rel=\"noopener noreferrer\">cloudflare.com/privacypolicy</a>, Data Processing Addendum: <a href=\"https://www.cloudflare.com/cloudflare-customer-dpa/\" rel=\"noopener noreferrer\">cloudflare.com/cloudflare-customer-dpa</a> a cookies Cloudflare: <a href=\"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/\" rel=\"noopener noreferrer\">developers.cloudflare.com</a>."
+  }
+]

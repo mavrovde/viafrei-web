@@ -2003,6 +2003,7 @@
     "since": "od {t}",
     "motorways": "Dálnice s hlášeními",
     "method": "Přiřazení: každé hlášení se počítá v zemi, kde leží nejbližší střed obce (nejvýše {km} km); u hranice země to může být sousední země. Počítají se jen hlášení Autobahn GmbH. Hlášení, jehož úsek zasahuje do další spolkové země, se počítá jednou v každé dotčené zemi.",
+    "placesFrom": "Místa od {n} obyvatel",
     "cities": "Největší města",
     "fuel": "Ceny paliv",
     "stand": "Stav k {t}",

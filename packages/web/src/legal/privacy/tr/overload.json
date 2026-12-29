@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Aşırı yüklenmeye karşı koruma"
+  },
+  {
+    "p": "Sunucularımızın kapasitesi bir an için veritabanımızdan veri içeren bir sayfayı zamanında yüklemeye yetmezse, o sayfayı başlatmayız. Bunun yerine sayfayı kısa süre sonra, kural olarak en geç bir dakika içinde kendiliğinden yeniden açan kısa bir bilgi alırsınız. Bu durumda yalnızca arama sayfasını, sonuçların şu anda kullanılamadığını belirten bir iletiyle, insanlara da programlara da tam olarak gösteririz; o kendiliğinden yeniden açılmaz. Buna yalnızca sunucularımızın ölçülen durumu karar verir; o anda bu, tüm istekler için eşit geçerlidir. Bunun için bir bağlantının kaç sayfa açtığını saymaz, IP adresinizi değerlendirmez, çerez yerleştirmez ve cihazınızda hiçbir şey saklamayız."
+  },
+  {
+    "p": "Bundan bağımsız olarak Cloudflare ve web sunucumuz, toplu isteklere karşı koruma için kısa sürede bir IP adresinden kaç isteğin gelebileceğini sınırlar. Bunun için kısa süreliğine IP adresi başına istekleri sayarlar; bunun üzerindeki istekler reddedilir. Bir isteğin insandan mı programdan mı geldiğini web sitesi uygulaması isteğin süresi boyunca tarayıcı kimliğinden, teknik başlıklardan ve Cloudflare’in bir işaretinden çıkarır: programlar yakıt fiyatı almaz ve bilgi yerine yalnızca boş bir yanıt alır."
+  },
+  {
+    "p": "Sunucu kapasitesi yetmediği için bir sayfayı başlatamazsak, doğrulanmış arama motorlarına ve yapay zekâ asistanlarına, varsa, böyle bir istek için en son oluşturulan sayfa sürümüyle yanıt veririz. Onları yalnızca tarayıcı kimliklerinden değil, ancak IP adresleri de doğrulandığında tanırız. Bu denetim web sitesi uygulamasından önce yapılır: Cloudflare (yukarıda “<a href=\"#cloudflare\">Cloudflare üzerinden sunum</a>” altında) doğrulanmış saydığı tarayıcı programların isteklerini işaretler, web sunucumuz da kendini Google veya Bing tarayıcısı olarak tanıtan bir isteğin IP adresini bu işletmecilerin yayımladığı adres aralıklarıyla karşılaştırır. Web sitesi uygulaması yalnızca istekle birlikte verilen bu sonucu okur; kendisi hiçbir ad hizmetine sormaz, adres aralıklarını almaz ve denetim sonucu tutmaz. Web sitesi uygulaması sonucu saklamaz. Bazı işletim iletileri doğrulanmış bir tarayıcının etkilendiğini belli eder, ancak hangisi olduğunu belli etmez ve ne IP adresi ne de tarayıcı kimliği içerir; web sunucusu onu yalnızca erişim günlüğünün türetilmiş bilgilerinde kaydeder (yukarıda “viafrei.de web sitesi” altında, yedi gün sonra silinir)."
+  },
+  {
+    "p": "Bir sayfayı başlatmazsak web sitesi uygulaması bununla ilgili kapsayıcı günlüğüne satırlar yazar: sayfa adresinin kalıbı (örneğin bir yer sayfasınınki, yer olmadan), ölçülen bekleme süresi, yeni bir isteğin ne kadar süre sonra anlamlı olduğu, durum kodu, işlem süresi ve kısa bilginin gösterilip gösterilmediği – IP adresi ve tarayıcı kimliği olmadan. Bu satırlar hata iletileri tablosuna (aşağıda) girebilir ve orada, “<a href=\"#fehlermeldungen\">Hizmetlerimizin hata iletileri</a>” altında anlatıldığı gibi, 30 gün sonra silinir. Web sitesinin erişim günlüğünde (yukarıda) yanıt, diğer her yanıt gibi yalnızca durum koduyla görünür."
+  },
+  {
+    "p": "<strong>Amaç:</strong> bu hizmetin erişilebilirliği ve güvenliği. <strong>Hukuki dayanak:</strong> GDPR m. 6(1)(f); meşru menfaatimiz, otomatik istekler sunucuyu aşırı yüklediğinde de sayfaları ziyaretçiler için erişilebilir tutmaktır (krş. GDPR gerekçe 49)."
+  },
+  {
+    "p": "Önündeki TLS vekil sunucusu (Caddy) viafrei.de alan adı için erişim günlüğü tutmaz. Orada yalnızca hizmetin işletim iletileri (örneğin bağlantı kurulurken oluşan hatalar) oluşur; bunlar sunucunun systemd günlüğüne girer ve onun boyut ve zaman sınırına tabidir."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "Yer bilgisi olan kayıtlarda, yeri OpenStreetMap’te, Google Maps’te, Apple Maps’te veya cihazınızın harita uygulamasında açan bağlantılar gösteririz. Bu bağlantılardan hangisinin göründüğünü sunucumuz yalnızca isteğinizin tarayıcı kimliğinden (User-Agent) çıkarır (Android, iPhone/iPad veya başka bir cihaz); bu eşleştirme günlüğe yazılmaz ve hiçbir kişiyle ilişkilendirilmez. Tıklamadan önce bu sağlayıcılara bağlantı yoktur. Ancak böyle bir bağlantıya tıkladığınızda cihazınız ilgili sağlayıcıyı açar ve ona kaydın koordinatlarını veya adresini ve her sayfa açılışında olduğu gibi IP adresinizi ve tarayıcı kimliğini iletir; sayfamızın adresi bu sırada gönderilmez. Sonraki işlemeden ilgili sağlayıcı sorumludur; onun gizlilik bildirimi geçerlidir. Bağlantının seçimi için hukuki dayanak GDPR m. 6(1)(f)’dir; meşru menfaatimiz yeri size uygun harita uygulamasında sunmaktır."
+  }
+]

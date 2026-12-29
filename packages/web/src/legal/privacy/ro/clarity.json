@@ -1,0 +1,43 @@
+[
+  {
+    "id": "clarity",
+    "section": [
+      {
+        "h3": "Microsoft Clarity — cu același consimțământ"
+      },
+      {
+        "p": "Pe pagina de start, pe paginile „Conectare”, „Dezvoltatori” și „Companii” și pe prezentarea generală a autostrăzilor folosim Microsoft Clarity cu același consimțământ; pe paginile autostrăzilor individuale Clarity nu rulează, chiar dacă acolo folosim Google Analytics. Clarity este încărcat numai după ce ați făcut clic pe „Sunt de acord” în fereastra de informare; până atunci nu se stabilește nicio conexiune cu Microsoft și nu se setează niciun cookie Microsoft. Dacă refuzați, rămâne așa."
+      },
+      {
+        "p": "<strong>Furnizor și responsabilitate:</strong> Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Irlanda, și Microsoft Corporation, One Microsoft Way, Redmond, WA 98052, SUA („Microsoft”). Spre deosebire de Google în cazul Google Analytics, Microsoft <em>nu</em> este, în cazul Clarity, persoana împuternicită de noi: potrivit condițiilor de utilizare Microsoft Clarity, noi și Microsoft suntem fiecare responsabili în mod independent pentru date. Pentru integrarea Clarity în paginile noastre și pentru colectarea și transmiterea datelor către Microsoft suntem responsabili noi; pentru tot ceea ce face Microsoft ulterior cu datele este responsabilă Microsoft. Vă puteți exercita drepturile (punctul 7) față de noi și față de Microsoft."
+      },
+      {
+        "p": "<strong>Ce se colectează:</strong> modul în care folosiți pagina — mișcări ale mouse-ului, clicuri, atingeri și derulare, precum și structura paginii pe care o vedeți —, din care Clarity creează înregistrări ale sesiunilor și hărți termice; în plus, adresa paginii cu parametrii ei (de exemplu temele alese pe pagina de start — niciodată locul dumneavoastră și niciodată un termen de căutare introdus de dumneavoastră), la un clic pe un link, destinația acestuia (excepții în paragraful următor), titlul paginii, pagina de pe care ați venit, în măsura în care browserul o transmite (de pe propriile noastre pagini nu o transmite), dispozitivul, sistemul de operare, browserul, dimensiunea ecranului și adresa dumneavoastră IP, din care Microsoft deduce țara, precum și un identificator pseudonim în cookie-urile <code>_clck</code> (un an) și <code>_clsk</code> (o zi). Microsoft poate, de asemenea, să seteze și să citească propriile cookie-uri pe domeniile <code>clarity.ms</code> și <code>bing.com</code> (de exemplu <code>MUID</code> și <code>CLID</code>)."
+      },
+      {
+        "p": "<strong>Ce rămâne ascuns:</strong> toate textele paginii și tot ce introduceți sunt mascate și nu sunt transmise către Microsoft — nici locurile, prețurile și valorile în timp real afișate; imaginile și destinațiile linkurilor nu apar în înregistrare. Pagina însăși își marchează întregul conținut pentru mascare, iar proiectul este setat la Microsoft pe mascare strictă. Dacă faceți clic într-o zonă al cărei conținut depinde de locul dumneavoastră (pe pagina de start, locul afișat și cardurile sale) sau pe o informație despre carburant, pagina oprește Clarity înainte de clic pentru restul acestei vizualizări; astfel, la Microsoft nu ajunge niciun link care numește locul dumneavoastră sau o benzinărie."
+      },
+      {
+        "p": "<strong>Scopul nostru:</strong> să înțelegem cum sunt folosite paginile și unde creează dificultăți (de exemplu clicuri repetate sau fără efect), pentru a le îmbunătăți. Nu combinăm aceste date cu nicio altă sursă de date, nu le folosim pentru publicitate, nu creăm profiluri și nu tragem concluzii despre persoane individuale."
+      },
+      {
+        "p": "<strong>Scopurile Microsoft:</strong> Microsoft colectează și primește aceste date și pentru a furniza Microsoft Advertising. Potrivit condițiilor de utilizare Clarity, Microsoft poate folosi datele cu caracter personal, conform declarației sale de confidențialitate, în scopuri proprii, inclusiv pentru îmbunătățirea produselor și serviciilor sale și pentru crearea de profiluri ale utilizatorilor, și în scopuri publicitare, iar datele fără caracter personal și pentru cercetare și pentru antrenarea modelelor de IA. Cu acordul dumneavoastră comunicăm către Clarity că sunteți de acord cu stocarea pentru analiză și nu sunteți de acord cu stocarea pentru publicitate (semnal de consimțământ cu <code>ad_Storage</code> „denied”); modul în care Microsoft respectă acest semnal în propriile scopuri este stabilit de Microsoft. Consimțământul dumneavoastră cuprinde această transmitere către Microsoft; fără el, Clarity nu este încărcat."
+      },
+      {
+        "p": "<strong>Temei juridic:</strong> consimțământul dumneavoastră conform art. 6 alin. (1) lit. (a) GDPR; pentru stocarea și citirea de informații pe dispozitivul dumneavoastră, § 25 alin. 1 TDDDG."
+      },
+      {
+        "p": "<strong>Transfer în SUA:</strong> Microsoft prelucrează datele și în SUA. Potrivit propriilor declarații, Microsoft participă la EU-U.S. Data Privacy Framework, pentru care este valabilă decizia Comisiei Europene privind caracterul adecvat al nivelului de protecție din 10 iulie 2023 (art. 45 GDPR)."
+      },
+      {
+        "p": "<strong>Durata păstrării:</strong> în Clarity, înregistrările sesiunilor ne stau la dispoziție 30 de zile după înregistrare; înregistrările marcate ca favorite, un eșantion de înregistrări ales aleatoriu de Microsoft și hărțile termice, până la nouă luni. Cât timp păstrează Microsoft datele în propriile scopuri este stabilit în declarația de confidențialitate a Microsoft. Cookie-urile expiră după perioadele indicate mai sus."
+      },
+      {
+        "p": "<strong>Retragere:</strong> retragerea de mai sus este valabilă și pentru Clarity: ea șterge decizia dumneavoastră salvată și cookie-urile <code>_clck</code> și <code>_clsk</code> ale acestui site; după aceea, Clarity nu mai este încărcat până când vă dați din nou consimțământul. Pe această pagină Clarity nu rulează niciodată. Cookie-urile Microsoft de pe <code>clarity.ms</code> și <code>bing.com</code> nu le putem șterge noi; puteți face acest lucru în setările browserului dumneavoastră. Legalitatea prelucrării efectuate până la retragere nu este afectată."
+      },
+      {
+        "p": "Informații suplimentare de la Microsoft: <a href=\"https://privacy.microsoft.com/ro-ro/privacystatement\" rel=\"noopener noreferrer\">privacy.microsoft.com/ro-ro/privacystatement</a> și condițiile de utilizare Clarity: <a href=\"https://clarity.microsoft.com/terms\" rel=\"noopener noreferrer\">clarity.microsoft.com/terms</a>."
+      }
+    ]
+  }
+]

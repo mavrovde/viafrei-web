@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Verificarea crawlerelor motoarelor de căutare"
+  },
+  {
+    "p": "Dacă o cerere se prezintă drept crawler al Google sau Microsoft Bing și provine dintr-un interval de adrese publicat de aceștia, verificăm prin DNS dacă adresa IP aparține într-adevăr operatorului (rezolvarea inversă și directă a numelui). Pentru aceasta, adresa IP este trimisă ca interogare DNS, prin serverele de rezolvare ale furnizorului nostru de găzduire Hetzner Online GmbH (persoană împuternicită de operator, a se vedea punctul 2), către serverele de nume ale titularului adresei (Google LLC, respectiv Microsoft Corporation, eventual în SUA). Adresa IP și rezultatul (confirmat/neconfirmat) le salvăm exclusiv în memoria de lucru, cel mult 24 de ore (limită tehnică maximă 7 zile), nu în fișiere jurnal."
+  },
+  {
+    "p": "<strong>Scop:</strong> protecția împotriva cererilor care se prezintă în mod fals drept motor de căutare și distribuirea echitabilă a capacității. <strong>Temei juridic:</strong> art. 6 alin. (1) lit. (f) GDPR."
+  }
+]

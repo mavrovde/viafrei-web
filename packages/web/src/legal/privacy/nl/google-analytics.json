@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. Google Analytics — alleen met je toestemming"
+  },
+  {
+    "p": "Op de inhoudspagina’s van deze dienst (start, verbinden, ontwikkelaars, bedrijven, het overzicht van de snelwegen en de pagina van elke snelweg) kunnen we het gebruik meten met Google Analytics 4. De dienst wordt pas geladen nadat je in het meldingsvenster op “Akkoord” hebt geklikt. Tot dan wordt niets van Google geladen, ontstaat er geen verbinding met Google en wordt er geen cookie van Google geplaatst (Google Consent Mode v2 in de basismodus). Weiger je, dan blijft het daarbij — ook bij elk later bezoek, tot we het je op zijn vroegst na zes maanden nog eens vragen. Het colofon, deze verklaring, de foutpagina, de plaatspagina’s, de brandstofpagina, het overzicht van de stations en de pagina van elk station bevatten geen analyse."
+  },
+  {
+    "p": "<strong>Aanbieder:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ierland (“Google”). Google verwerkt de gegevens voor ons als verwerker; de basis zijn de voorwaarden voor gegevensverwerking (art. 28 AVG), die deel uitmaken van de gebruiksvoorwaarden van Google Analytics."
+  },
+  {
+    "p": "<strong>Verwerkte gegevens:</strong>"
+  },
+  {
+    "ul": [
+      "het IP-adres van je apparaat (volgens Google ingekort en niet opgeslagen),",
+      "de geopende pagina, het tijdstip en de duur van de weergave,",
+      "op de snelwegpagina’s de snelweg als deel van het pagina-adres — bij het laden van de pagina zonder gekozen traject, richting, filter of straal, en nooit je plaats of de manier waarop de pagina die heeft bepaald,",
+      "op de startpagina het pagina-adres zonder de gekozen onderwerpen van de onderwerpkeuze — niet bij het laden van de pagina en ook niet wanneer je de keuze daarna wijzigt, en op de plaatspagina’s, waar dezelfde keuze staat, wordt niet gemeten (zie “Onderwerpkeuze”),",
+      "de eerder bezochte pagina (referrer), voor zover de browser die verzendt,",
+      "apparaat, besturingssysteem, browser, schermgrootte en taalinstelling,",
+      "een locatie bij benadering (land en regio), afgeleid uit het IP-adres,",
+      "op de startpagina, op welke manier de pagina je plaats heeft bepaald (browser, IP-adres, eigen keuze, opgeslagen keuze of geen) — nooit de plaats zelf,",
+      "wanneer je bij een kaart meer vermeldingen laadt of haar ververst: welk soort kaart, de hoeveelste stap, handmatig of automatisch (steekproef) en of de inhoud is veranderd — nooit wat de kaart toont, en nooit je plaats,",
+      "op de pagina voor bedrijven, op welke van de knoppen je klikt (proefproject, contact of live-antwoord) — nooit het e-mailadres, en of je daarna een bericht schrijft, komt de pagina niet te weten,",
+      "op de pagina voor ontwikkelaars, dat je een configuratie of een curl-opdracht hebt gekopieerd en uit welk tabblad — nooit wat er is gekopieerd,",
+      "een pseudoniem kenmerk dat Google na je toestemming in de cookies <code>_ga</code> en <code>_ga_&lt;Container-ID&gt;</code> op je apparaat opslaat."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Automatisch vastgelegde gebeurtenissen:</strong> voor onze property is de “verbeterde meting” van Google Analytics ingeschakeld. Na je toestemming legt Google Analytics daarom naast de paginaweergaven die de pagina zelf meldt, uit zichzelf de volgende gebeurtenissen vast."
+  },
+  {
+    "ul": [
+      "<strong>Scrollen:</strong> dat je het einde van een pagina (90 procent van de hoogte) hebt bereikt, met de tot dan actieve tijd op de pagina.",
+      "<strong>Zoeken:</strong> op het overzicht van de snelwegen de term die je in het zoekveld ervan hebt ingevoerd; die staat na het zoeken als <code>q</code> in het adres, bijvoorbeeld <code>?q=7</code>. Geen andere gemeten pagina heeft een van de adresparameters waaraan Google een zoekopdracht herkent (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>). Wat je in het zoekveld boven aan elke pagina of in dat van de plaatsbalk typt, staat pas na het versturen in een adres, dat van de resultatenpagina van de zoekopdracht, en die pagina meet Google Analytics niet (zie “Zoeken”); een in de plaatsbalk gekozen plaats staat nooit in een zoekparameter en bereikt Google niet.",
+      "<strong>Formulieren:</strong> dat je een formulier begint te gebruiken en dat je het verstuurt, met het kenmerk, de naam en het doeladres ervan en bij het versturen het opschrift van de knop — nooit wat je erin hebt ingevoerd of gekozen (zie voor de zoekterm “Zoeken”). Op de gemeten pagina’s zijn er maar zes formulieren: het zoekveld boven aan elke pagina en het zoekveld van de plaatsbalk, waarvan het doeladres de niet-gemeten resultatenpagina van de zoekopdracht is, de onderwerpkeuze boven de kaarten van de startpagina, waarvan de gekozen onderwerpen als <code>topics</code> in het adres staan, het zoekveld van het snelwegoverzicht, het zoekveld op een snelwegpagina, waarvan de term als <code>find</code> in het adres staat en dus niet als zoekopdracht wordt herkend, en de keuze van traject, richting en lagen op een snelwegpagina.",
+      "<strong>Bestanden:</strong> klik je op een link naar een bestand, bijvoorbeeld een ZIP-bestand waarnaar de bronvermelding van een gegevensaanbieder verwijst, dan het adres, de naam en de extensie ervan en het opschrift van de link.",
+      "<strong>Video’s:</strong> onze pagina’s bevatten geen video’s; hiervoor ontstaat dus geen gebeurtenis."
+    ]
+  },
+  {
+    "p": "<strong>Doel:</strong> bereikmeting — hoeveel mensen de site openen en welke inhoud wordt gevonden. We combineren deze gegevens met geen enkele andere gegevensbron, gebruiken ze niet voor reclame en trekken geen conclusies over afzonderlijke personen."
+  },
+  {
+    "p": "<strong>Rechtsgrond:</strong> je toestemming op grond van art. 6, lid 1, onder a), AVG; voor het opslaan en uitlezen van informatie op je apparaat § 25 lid 1 TDDDG."
+  },
+  {
+    "p": "<strong>Doorgifte naar de VS:</strong> Google Ireland kan gegevens doorgeven aan Google LLC in de VS. De basis is het adequaatheidsbesluit van de Europese Commissie over het EU-U.S. Data Privacy Framework van 10 juli 2023; Google LLC is onder dit kader gecertificeerd. Aanvullend gelden de standaardbepalingen inzake gegevensbescherming van de Commissie (art. 46, lid 2, onder c), AVG), voor het geval dat het besluit zou wegvallen. Het valt niet uit te sluiten dat Amerikaanse autoriteiten toegang tot deze gegevens krijgen."
+  },
+  {
+    "p": "<strong>Bewaartermijn:</strong> hoelang Google de gebeurtenis- en gebruikersgegevens bewaart, is vastgelegd in de instellingen van de property; Google Analytics 4 staat daarvoor hoogstens 14 maanden toe. De genoemde cookies vervallen uiterlijk na twee jaar. De op dit moment ingestelde bewaartermijn delen we je op verzoek aan het hierboven genoemde e-mailadres mee."
+  },
+  {
+    "p": "<strong>Intrekking:</strong> je kunt je toestemming op elk moment met werking voor de toekomst intrekken — even eenvoudig als je haar hebt gegeven (art. 7, lid 3, AVG):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> Dat verwijdert de op dit apparaat opgeslagen beslissing en de cookies <code>_ga</code> en <code>_ga_&lt;Container-ID&gt;</code> die Google na je toestemming had geplaatst. Wanneer je de volgende keer een inhoudspagina opent, wordt het je opnieuw gevraagd, en tot dan wordt niets geladen.",
+      "Los daarvan kun je de browser-add-on van Google installeren om Google Analytics uit te schakelen: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "Of je verwijdert de websitegegevens van deze site in de instellingen van je browser."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "Je beslissing zelf slaan we niet bij ons op: ze staat in de <code>localStorage</code> van je browser (sleutel <code>viafrei.consent.analytics</code>), verlaat je apparaat niet en is geen cookie. Alleen de beslissing en de dag waarop je haar hebt genomen, worden opgeslagen. Een toestemming geldt twaalf maanden, een weigering zes maanden (180 dagen); daarna vragen we het je opnieuw wanneer je weer een inhoudspagina opent, nooit eerder, en tot je antwoordt, wordt niets geladen. Via de link “Privacy-instellingen” onder aan elke pagina zie je je huidige beslissing en kun je haar op elk moment in beide richtingen wijzigen; op pagina’s zonder analyse wordt daarbij ook na een toestemming niets geladen. § 25 TDDDG geldt voor elke opslag van informatie in je eindapparatuur, niet alleen voor cookies; deze ene vermelding is echter strikt noodzakelijk om je beslissing — met name een weigering — überhaupt te kunnen respecteren, en is daarom volgens § 25 lid 2 nr. 2 TDDDG vrijgesteld van toestemming."
+  },
+  {
+    "p": "Meer informatie bij Google: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

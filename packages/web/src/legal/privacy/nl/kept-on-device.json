@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Bezetting van vrachtwagenparkeerplaatsen: je onthouden aanvaarding"
+  },
+  {
+    "p": "De bezetting van de vrachtwagenparkeerplaatsen (Toll Collect, SID) toont de pagina pas wanneer je met “Bezetting tonen” afdeling 2 van de gebruiksvoorwaarden aanvaardt. Pas met deze klik slaat je browser de aanvaarding op in de <code>localStorage</code> (sleutel <code>viafrei.sid.terms</code>): het kenmerk van de versie die je hebt aanvaard, en het tijdstip. Zo vraagt de pagina het je bij het volgende bezoek niet opnieuw en laadt ze de bezetting vanzelf. De vermelding is geen cookie en wordt niet vanzelf verzonden; bij het laden van de bezetting stuurt de pagina alleen het kenmerk van de versie naar onze eigen server, zoals bij de klik zelf; het tijdstip verlaat je apparaat niet. De vermelding blijft staan tot je naast de cijfers “Mijn aanvaarding vergeten” kiest of de websitegegevens van deze site in je browser verwijdert; geldt afdeling 2 in een nieuwe versie, dan telt ze niet meer en vraagt de pagina het opnieuw. Zonder deze klik wordt niets opgeslagen, en zonder opgeslagen aanvaarding laadt de pagina geen bezetting vanzelf. <strong>Rechtsgrond:</strong> § 25 lid 2 nr. 2 TDDDG (uitdrukkelijk door jou gevraagd) en art. 6, lid 1, onder b), AVG."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Bewaarde pagina’s, je route en de offlineweergave"
+  },
+  {
+    "p": "Pas wanneer je op een snelweg-, plaats-, stations- of deelstaatpagina op de knop “Pagina bewaren” drukt, slaat je browser onder de sleutel <code>viafrei.star</code> in zijn lokale opslag (localStorage) op: het pad en de naam van de pagina, bij een snelweg het nummer ervan, wanneer je de pagina voor het laatst hebt gezien, hoe vaak, en de kenmerken en lengten van de eerste meldingen van dat bezoek — alleen wat de pagina zelf toont, hoogstens twaalf pagina’s. Daaruit toont de pagina bij het volgende bezoek wat nieuw, opgeheven of langer geworden is. Verwijder je de laatste bewaarde pagina, dan wordt de sleutel gewist. Heb je een snelweg bewaard, dan vraagt de startpagina onze eigen server naar de situatie daar; daarbij gaan alleen het snelwegnummer en de taal in de inhoud van het verzoek naar onze server, naar niemand anders, en niets daarvan wordt opgeslagen. Eveneens pas na het bewaren richt je browser een service worker in die hoogstens 20 laatst geopende openbare pagina’s in de cache <code>vf-pages-1</code> van je apparaat zet, zodat ze zonder verbinding met hun peiltijd leesbaar blijven — nooit een pagina met brandstofprijzen, nooit een persoonlijke of privépagina en nooit een later bijgeladen deel van een pagina. Dit alles verlaat je apparaat niet; je verwijdert het met de websitegegevens van je browser. <strong>Rechtsgrond:</strong> § 25 lid 2 nr. 2 TDDDG (uitdrukkelijk door jou gevraagd) en art. 6, lid 1, onder b), AVG."
+  }
+]

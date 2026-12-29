@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Beskyttelse mod overbelastning"
+  },
+  {
+    "p": "Rækker vores servers kapacitet et øjeblik ikke til at indlæse en side med data fra vores database i tide, begynder vi ikke på siden. Du får i stedet en kort meddelelse, som af sig selv åbner siden igen efter kort tid, som regel senest efter et minut. Kun søgesiden viser vi i dette tilfælde fuldt ud, for mennesker såvel som for programmer, med beskeden om, at resultaterne ikke er tilgængelige i øjeblikket; den åbner ikke sig selv igen. Det afgøres alene af vores servers målte tilstand; den gælder i det øjeblik ens for alle forespørgsler. Vi tæller til dette ikke, hvor mange sider en forbindelse åbner, vurderer ikke din IP-adresse til det, sætter ingen cookie og gemmer intet på din enhed."
+  },
+  {
+    "p": "Uafhængigt af dette begrænser Cloudflare og vores webserver til beskyttelse mod masseforespørgsler, hvor mange forespørgsler der kan komme fra én IP-adresse på kort tid. Til det tæller de forespørgslerne pr. IP-adresse i en kort periode; forespørgsler derudover afvises. Om en forespørgsel kommer fra et menneske eller et program, udleder webstedets applikation, så længe forespørgslen varer, af browseridentifikationen, tekniske headere og Cloudflares markering: Programmer får ingen brændstofpriser og i stedet for meddelelsen kun et tomt svar."
+  },
+  {
+    "p": "Kan vi ikke begynde på en side på grund af manglende serverkapacitet, svarer vi bekræftede søgemaskiner og AI-assistenter, hvis den findes, med den udgave af siden, der senest blev lavet til en sådan forespørgsel. Vi genkender dem ikke alene på deres browseridentifikation, men først når også deres IP-adresse er bekræftet. Denne kontrol sker før webstedets applikation: Cloudflare (ovenfor under “<a href=\"#cloudflare\">Levering via Cloudflare</a>”) markerer forespørgsler fra crawlere, som Cloudflare anser for bekræftede, og vores webserver sammenligner IP-adressen på en forespørgsel, der udgiver sig for at være en crawler fra Google eller Bing, med de adresseområder, som disse operatører offentliggør. Webstedets applikation læser kun dette resultat, som følger med forespørgslen; den spørger ikke selv nogen navnetjeneste, henter ingen adresseområder og gemmer intet kontrolresultat. Webstedets applikation gemmer ikke resultatet. Enkelte af dens driftsmeddelelser viser, at en bekræftet crawler var berørt, men ikke hvilken, og indeholder hverken IP-adresse eller browseridentifikation; webserveren noterer det kun i de afledte oplysninger i sin adgangslog (ovenfor under “Webstedet viafrei.de”, sletning efter syv dage)."
+  },
+  {
+    "p": "Begynder vi ikke på en side, skriver webstedets applikation linjer om det i sin containerlog: mønsteret for sidens adresse (for eksempel en stedsides, uden stedet), den målte ventetid, den tid, hvorefter en ny forespørgsel giver mening, statuskoden, behandlingstiden og om den korte meddelelse blev vist – uden IP-adresse og uden browseridentifikation. Disse linjer kan komme i tabellen over fejlmeddelelser (nedenfor) og slettes der efter 30 dage som beskrevet under “<a href=\"#fehlermeldungen\">Fejlmeddelelser fra vores tjenester</a>”. I webstedets adgangslog (ovenfor) fremgår svaret som ethvert andet kun med sin statuskode."
+  },
+  {
+    "p": "<strong>Formål:</strong> denne tjenestes tilgængelighed og sikkerhed. <strong>Retsgrundlag:</strong> artikel 6, stk. 1, litra f), i GDPR; vores legitime interesse er at holde siderne tilgængelige for besøgende, også når automatiserede forespørgsler overbelaster serveren (jf. betragtning 49 i GDPR)."
+  },
+  {
+    "p": "Serverens foranstillede TLS-proxy (Caddy) fører ingen adgangslog for domænet viafrei.de. Der opstår dér kun driftsmeddelelser fra tjenesten (for eksempel fejl ved oprettelsen af forbindelsen); de går ind i serverens systemd-journal og er underlagt dens begrænsning i størrelse og tid."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "Ved poster med stedangivelse viser vi links, der åbner stedet i OpenStreetMap, i Google Maps, i Apple Kort eller i din enheds kortapp. Hvilket af disse links der vises, udleder vores server alene af browseridentifikationen (User-Agent) i din forespørgsel (Android, iPhone/iPad eller en anden enhed); denne indplacering logges ikke og knyttes ikke til nogen person. Før et klik er der ingen forbindelse til disse udbydere. Først når du klikker på et sådant link, kontakter din enhed den pågældende udbyder og overfører postens koordinater eller adresse samt, som ved enhver sidevisning, din IP-adresse og browseridentifikation; adressen på vores side sendes ikke med. For den videre behandling er den pågældende udbyder ansvarlig; dennes privatlivserklæring gælder. Retsgrundlaget for valget af linket er artikel 6, stk. 1, litra f), i GDPR; vores legitime interesse er at tilbyde dig stedet i den passende kortapp."
+  }
+]

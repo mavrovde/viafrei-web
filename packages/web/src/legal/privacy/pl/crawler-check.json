@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Sprawdzanie robotów wyszukiwarek"
+  },
+  {
+    "p": "Jeśli żądanie podaje się za robota Google lub Microsoft Bing i pochodzi z opublikowanego przez nich zakresu adresów, sprawdzamy przez DNS, czy adres IP rzeczywiście należy do operatora (odwrotne i zwykłe rozwiązanie nazwy). W tym celu adres IP jest kierowany jako zapytanie DNS przez resolwery naszego dostawcy hostingu Hetzner Online GmbH (podmiot przetwarzający, zob. punkt 2) do serwerów nazw posiadacza adresu (Google LLC lub Microsoft Corporation, ewentualnie w USA). Adres IP i wynik (potwierdzony/niepotwierdzony) przechowujemy wyłącznie w pamięci operacyjnej, najwyżej 24 godziny (techniczna górna granica 7 dni), a nie w plikach dziennika."
+  },
+  {
+    "p": "<strong>Cel:</strong> ochrona przed żądaniami, które niezgodnie z prawdą podają się za wyszukiwarkę, i sprawiedliwy podział mocy. <strong>Podstawa prawna:</strong> art. 6 ust. 1 lit. f) RODO."
+  }
+]

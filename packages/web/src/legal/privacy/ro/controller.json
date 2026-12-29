@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Operatorul"
+  },
+  {
+    "p": "Operatorul în sensul Regulamentului general privind protecția datelor (GDPR) este:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Germania<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Germania<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefon: {phone}"
+  },
+  {
+    "p": "Nu este desemnat un responsabil cu protecția datelor; condițiile art. 37 GDPR, respectiv ale § 38 din Legea federală germană privind protecția datelor (BDSG) nu sunt îndeplinite."
+  }
+]

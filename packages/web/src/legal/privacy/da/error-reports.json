@@ -1,0 +1,9 @@
+[
+  {
+    "id": "fehlermeldungen",
+    "h3": "Fejlmeddelelser fra vores tjenester"
+  },
+  {
+    "p": "For at vi også kan opklare fejl efter en genstart eller en opdatering af vores tjenester, overfører et program på vores server hvert femte minut og før hver opdatering advarslerne og fejlmeddelelserne fra vores tjenester – MCP-serveren, webstedets applikation, den tjeneste, der laver kortene, databasen og datahentningerne – fra deres containerlogs til en tabel i vores database på denne server. Loggene fra den webserver, der leverer webstedet (ovenfor under “Webstedet viafrei.de”), hører ikke med. For hver meddelelse gemmes kun: tjenesten, fejltypen som fast kode, den berørte funktion (for eksempel navnet på et værktøj eller en sides type, aldrig den fulde åbnede adresse), HTTP-statuskoden, behandlingstiden, en meddelelsestekst forkortet til 300 tegn og en teknisk rapport forkortet til 2 KB samt pr. time tidspunktet og antallet. Før lagringen fjerner vi fra teksten IP-adresser, sessionskendetegn, adgangsnøgler og andre kendetegn, koordinater og områdekendetegn, tal med to eller flere decimaler, cifferfølger på fem eller flere cifre, forespørgselsparametre og alt, hvad der står i anførselstegn. Værktøjsargumenter, søgetekster, steder eller områder, der blev spurgt til, browseridentifikationer (User-Agent), cookies og forespørgslers indhold gemmes ikke. Posterne læses kun af operatøren, direkte i databasen og med ren læseadgang; de videregives ikke til nogen, optages ikke i den natlige sikkerhedskopi og slettes automatisk efter 30 dage; ved hver udrulning kontrollerer vi, at der ikke findes ældre poster. <strong>Formål:</strong> at opdage, opklare og afhjælpe fejl. <strong>Retsgrundlag:</strong> for så vidt posterne efter denne rensning stadig indeholder personoplysninger, artikel 6, stk. 1, litra f), i GDPR; vores legitime interesse er en sikker og fejlfri drift af tjenesten."
+  }
+]

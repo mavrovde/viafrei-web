@@ -2,7 +2,7 @@
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
-import { citiesCard, elsewhereCard, factsCard, fuelCard } from "./facts.js";
+import { citiesCard, elsewhereCard, factsCard, fuelCard, placesCard } from "./facts.js";
 import { stateFirstHtml } from "./first.js";
 import { landName } from "../../shared/lands.js";
 import { mapCard } from "./map.js";
@@ -23,5 +23,6 @@ export const renderStatePage = (lang: Lang, code: string, reads: StateReads, now
   elsewhereCard(lang) +
   fuelCard(lang) +
   citiesCard(lang, reads.facts) +
+  placesCard(lang, code, reads.places, reads.facts) +
   factsCard(lang, code, reads.facts) +
   `</section>`;

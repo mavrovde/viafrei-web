@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Proteção contra sobrecarga"
+  },
+  {
+    "p": "Se por um instante a capacidade dos nossos servidores não chegar para carregar a tempo uma página com dados da nossa base de dados, não iniciamos essa página. Em vez disso, recebe um breve aviso que volta a abrir a página por si próprio pouco depois, em regra o mais tardar após um minuto. Só a página de pesquisa é, neste caso, mostrada por inteiro, tanto a pessoas como a programas, com a mensagem de que os resultados não estão disponíveis neste momento; não volta a abrir-se por si própria. Decide unicamente o estado medido dos nossos servidores; nesse instante, vale de igual modo para todos os pedidos. Para isso não contamos quantas páginas uma ligação abre, não avaliamos o seu endereço IP, não colocamos nenhum cookie e não guardamos nada no seu dispositivo."
+  },
+  {
+    "p": "Independentemente disso, a Cloudflare e o nosso servidor web limitam, para proteção contra acessos em massa, quantos pedidos podem vir de um endereço IP em pouco tempo. Para isso contam brevemente os pedidos por endereço IP; os pedidos que excedam esse número são recusados. A aplicação do sítio deduz, durante o pedido, da identificação do navegador, de cabeçalhos técnicos e da marca da Cloudflare se um pedido provém de uma pessoa ou de um programa: os programas não recebem preços de combustíveis e, em vez do aviso, apenas uma resposta vazia."
+  },
+  {
+    "p": "Se não pudermos iniciar uma página por falta de capacidade dos servidores, respondemos a motores de busca e assistentes de IA confirmados, na medida em que exista, com a versão da página criada em último lugar para um pedido desse tipo. Não os reconhecemos apenas pela sua identificação de navegador, mas só quando também o seu endereço IP está confirmado. Esta verificação ocorre antes da aplicação do sítio: a Cloudflare (acima, em «<a href=\"#cloudflare\">Entrega através da Cloudflare</a>») marca pedidos de rastreadores que a Cloudflare tem por confirmados, e o nosso servidor web compara o endereço IP de um pedido que se apresenta como rastreador da Google ou do Bing com os intervalos de endereços que esses operadores publicam. A aplicação do sítio lê apenas este resultado, que acompanha o pedido; ela própria não consulta nenhum serviço de nomes, não obtém intervalos de endereços e não mantém nenhum resultado de verificação. A aplicação do sítio não guarda o resultado. Algumas das suas mensagens de funcionamento permitem perceber que foi afetado um rastreador confirmado, mas não qual, e não contêm nem endereço IP nem identificação do navegador; o servidor web regista-o apenas nos dados deduzidos do seu registo de acessos (acima, em «Sítio viafrei.de», apagamento após sete dias)."
+  },
+  {
+    "p": "Se não iniciarmos uma página, a aplicação do sítio escreve a esse respeito linhas no seu registo de contentor: o modelo do endereço da página (por exemplo, o de uma página de local, sem o local), o tempo de espera medido, o tempo após o qual um novo pedido faz sentido, o código de estado, a duração do processamento e se foi mostrado o breve aviso – sem endereço IP e sem identificação do navegador. Estas linhas podem entrar na tabela das mensagens de erro (abaixo) e são aí apagadas após 30 dias, como descrito em «<a href=\"#fehlermeldungen\">Mensagens de erro dos nossos serviços</a>». No registo de acessos do sítio (acima), a resposta aparece, como qualquer outra, apenas com o seu código de estado."
+  },
+  {
+    "p": "<strong>Finalidade:</strong> a disponibilidade e a segurança deste serviço. <strong>Fundamento jurídico:</strong> art. 6.º, n.º 1, alínea f), do RGPD; o nosso interesse legítimo é manter as páginas acessíveis aos visitantes mesmo quando pedidos automatizados sobrecarregam o servidor (cf. considerando 49 do RGPD)."
+  },
+  {
+    "p": "O proxy TLS a montante do servidor (Caddy) não mantém nenhum registo de acessos para o domínio viafrei.de. Aí surgem apenas mensagens de funcionamento do serviço (por exemplo, erros ao estabelecer a ligação); entram no diário systemd do servidor e estão sujeitas aos seus limites de tamanho e de tempo."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "Nas entradas com indicação de local mostramos ligações que abrem o ponto no OpenStreetMap, no Google Maps, no Apple Maps ou na aplicação de mapas do seu dispositivo. Qual destas ligações aparece é deduzido pelo nosso servidor unicamente da identificação do navegador (User-Agent) do seu pedido (Android, iPhone/iPad ou outro dispositivo); esta classificação não é registada nem atribuída a nenhuma pessoa. Antes de um clique não existe nenhuma ligação a estes fornecedores. Só quando clica numa ligação destas é que o seu dispositivo contacta o respetivo fornecedor e lhe transmite as coordenadas ou a morada da entrada, bem como, como em qualquer abertura de página, o seu endereço IP e a identificação do navegador; o endereço da nossa página não é enviado. Pelo tratamento posterior é responsável o respetivo fornecedor; aplica-se a sua declaração de privacidade. O fundamento jurídico para a escolha da ligação é o art. 6.º, n.º 1, alínea f), do RGPD; o nosso interesse legítimo é oferecer-lhe o local na aplicação de mapas adequada."
+  }
+]

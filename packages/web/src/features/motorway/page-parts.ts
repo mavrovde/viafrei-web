@@ -12,6 +12,7 @@ import type { ExitVerdict } from "../../lib/exit-list.js";
 import type { Lang } from "../../site/pages.js";
 import type { MotorwayChargingBar } from "./charging.js";
 import type { Conditions } from "./conditions.js";
+import type { NearCards } from "./near-exit.js";
 import type { PlacedReport } from "./junctions.js";
 import { stretchReadsOf, youReadsOf } from "./layer-rows.js";
 import { type Junction, stretchIdsOf } from "./route.js";
@@ -50,6 +51,8 @@ export type PageParts = {
   readonly now: Date;
   readonly view: MotorwayPageView;
   readonly reads: MotorwayReads;
+  /** On an exit page: what the cards of the road's lists hold (`near-exit.ts`). */
+  readonly near: NearCards;
   readonly d: Conditions;
   readonly cond: BlockRead;
   /** The answer is a kept one past its life. */

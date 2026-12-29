@@ -1,0 +1,11 @@
+{
+  "title": "Privacyverklaring",
+  "binding": "Dit is een vertaling; de {link} is bindend.",
+  "bindingLink": "Duitse tekst",
+  "addressPending": "Adres wordt aangevuld",
+  "withdraw": {
+    "label": "Toestemming intrekken",
+    "done": "Je opgeslagen beslissing is verwijderd.",
+    "none": "Op dit apparaat was geen beslissing opgeslagen."
+  }
+}

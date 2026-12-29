@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Kamyon park yerlerinin doluluğu: hatırlanan kabulünüz"
+  },
+  {
+    "p": "Kamyon park yerlerinin doluluğunu (Toll Collect, SID) sayfa ancak “Doluluğu göster” ile kullanım koşullarının 2. bölümünü kabul ettiğinizde gösterir. Tarayıcınız kabulü ancak bu tıklamayla <code>localStorage</code> içinde (anahtar <code>viafrei.sid.terms</code>) saklar: kabul ettiğiniz sürümün adını ve zamanı. Böylece sayfa sonraki ziyarette size yeniden sormaz ve doluluğu kendisi yükler. Kayıt çerez değildir ve kendiliğinden iletilmez; doluluk yüklenirken sayfa, tıklamanın kendisinde olduğu gibi, kendi sunucumuza yalnızca sürümün adını gönderir; zaman cihazınızdan çıkmaz. Kayıt, sayıların yanında “Kabulümü unut”u seçene veya tarayıcınızda bu web sitesinin verilerini silene kadar kalır; 2. bölümün yeni bir sürümü geçerliyse artık sayılmaz ve sayfa yeniden sorar. Bu tıklama olmadan hiçbir şey saklanmaz ve kaydedilmiş kabul olmadan sayfa kendiliğinden doluluk yüklemez. <strong>Hukuki dayanak:</strong> § 25 f. 2 no. 2 TDDDG (açıkça siz istediniz) ve GDPR m. 6(1)(b)."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Hatırlanan sayfalar, güzergâhınız ve çevrimdışı görünüm"
+  },
+  {
+    "p": "Ancak bir otoyol, yer, istasyon veya eyalet sayfasında “Sayfayı kaydet” düğmesine bastığınızda tarayıcınız yerel depolama alanında (localStorage) <code>viafrei.star</code> anahtarı altında şunları saklar: sayfanın yolunu ve adını, otoyolda numarasını, sayfayı en son ne zaman ve kaç kez gördüğünüzü ve o ziyaretin ilk bildirimlerinin kimliklerini ve uzunluklarını — yalnızca sayfanın kendisinin gösterdiklerini, en fazla on iki sayfa. Sayfa buradan sonraki ziyarette neyin yeni olduğunu, kaldırıldığını veya uzadığını gösterir. Hatırlanan son sayfayı kaldırırsanız anahtar silinir. Bir otoyolu kaydettiyseniz ana sayfa onun durumunu kendi sunucumuza sorar; bunun için isteğin içeriğinde sunucumuza yalnızca otoyol numarası ve dil gider, başka kimseye gitmez ve bunlardan hiçbiri saklanmaz. Yine ancak kaydettikten sonra tarayıcınız, en son açılan en fazla 20 herkese açık sayfayı cihazınızın <code>vf-pages-1</code> ön belleğine koyan bir service worker kurar; böylece bunlar bağlantı olmadan verilerinin saatiyle okunabilir kalır — asla yakıt fiyatları olan bir sayfa, asla kişisel veya özel bir sayfa ve asla bir sayfanın sonradan yüklenen bölümü. Bunların hiçbiri cihazınızdan çıkmaz; tarayıcınızın web sitesi verileriyle silersiniz. <strong>Hukuki dayanak:</strong> § 25 f. 2 no. 2 TDDDG (açıkça siz istediniz) ve GDPR m. 6(1)(b)."
+  }
+]

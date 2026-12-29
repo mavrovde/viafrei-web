@@ -1,16 +1,18 @@
 /**
  * The language sitemap files that read viafrei-api's lists (viafrei-web#13), built in one place so that the routes
  * (`pages/sitemap-<kind>-[lang].xml.ts`) and the boot warm-up (`sitemap-warm.ts`) build the same body the same way:
- * the list read through the sitemaps' own cache (`sitemap-api.ts`), the file written (`site/sitemaps.ts`), and the
- * answer kept as the last good body for its address, else the held one, else the 503 (`sitemap-held.ts`).
+ * the list read through the sitemaps' own cache (`sitemap-api.ts`), the file written once for all languages
+ * (`site/sitemaps.ts`) and kept, else the last one kept, else the 503 (`sitemap-held.ts`).
  */
 import { siteApiCache } from "../home/from-api.js";
-import type { Lang } from "../site/pages.js";
+import { isLang } from "../i18n/index.js";
+import { DEFAULT_LANG, type Lang } from "../site/pages.js";
+import { readEnv } from "./env.js";
 import { readExits } from "./exit-list.js";
 import { readRoads } from "./road-list.js";
 import { placeSlugsOf, readCatalogue, readMotorwayRoads, sitemapApiCache, stateEntriesOf, stationEntriesOf } from "./sitemap-api.js";
 import { exitsLangXml, motorwaysLangXml, placesLangXml, roadsLangXml, stationsLangXml, statesLangXml } from "../site/sitemaps.js";
-import { sitemapAnswer, SITEMAP_RETRY_AFTER_S } from "./sitemap-held.js";
+import { sitemapInLang, SITEMAP_RETRY_AFTER_S, type SitemapWritten } from "./sitemap-held.js";
 import { SETTINGS } from "./settings.js";
 
 /** The exits' file's Retry-After: its list is the longest read, asked again sooner. */
@@ -20,49 +22,57 @@ const EXITS_RETRY_AFTER_S = SETTINGS.sitemapExitsRetryAfterS;
 export const SITEMAP_FILE_KINDS = ["places", "motorways", "exits", "stations", "roads", "states"] as const;
 export type SitemapFileKind = (typeof SITEMAP_FILE_KINDS)[number];
 
-/** The held body's key of a file: its address without the slash and the extension. */
-export const sitemapFileKey = (kind: SitemapFileKind, lang: Lang): string => `sitemap-${kind}-${lang}`;
+/** The kept file's key of a kind: one for all languages (`site/sitemaps.ts` `urlsetIn`). */
+export const sitemapFileKey = (kind: SitemapFileKind): string => `sitemap-${kind}`;
+
+/** Each kind's file, written in German from the list read now; null without a list. */
+const WRITTEN: Readonly<Record<SitemapFileKind, (apiUrl: string) => Promise<SitemapWritten | null>>> = {
+  // the API's catalogue (places of 10 000 people or more, the largest first)
+  places: async (apiUrl) => {
+    const rows = await readCatalogue(sitemapApiCache(apiUrl), "places");
+    const slugs = rows === null ? null : placeSlugsOf(rows);
+    return slugs === null ? null : { xml: placesLangXml(DEFAULT_LANG, slugs) };
+  },
+  // the API's motorway catalogue (GET /v1/motorways)
+  motorways: async (apiUrl) => {
+    const roads = await readMotorwayRoads(sitemapApiCache(apiUrl));
+    return roads === null ? null : { xml: motorwaysLangXml(DEFAULT_LANG, roads) };
+  },
+  // the exit list the exit pages' robots read (`readExits`): a held list is answered as held (degraded)
+  exits: async (apiUrl) => {
+    const list = await readExits(sitemapApiCache(apiUrl));
+    return list === null ? null : { xml: exitsLangXml(DEFAULT_LANG, list.register.listed), degraded: list.held };
+  },
+  // from the site's cache, where the station pages hold the same list (`warmStationIndex`): read once per process
+  stations: async (apiUrl) => {
+    const rows = await readCatalogue(siteApiCache(apiUrl), "stations");
+    const list = rows === null ? null : stationEntriesOf(rows);
+    return list === null ? null : { xml: stationsLangXml(DEFAULT_LANG, list) };
+  },
+  // the road list the road pages' robots read (`readRoads`): a held list is answered as held (degraded)
+  roads: async (apiUrl) => {
+    const list = await readRoads(sitemapApiCache(apiUrl));
+    return list === null ? null : { xml: roadsLangXml(DEFAULT_LANG, list.entries), degraded: list.held };
+  },
+  states: async (apiUrl) => {
+    const rows = await readCatalogue(sitemapApiCache(apiUrl), "states");
+    const list = rows === null ? null : stateEntriesOf(rows);
+    return list === null ? null : { xml: statesLangXml(DEFAULT_LANG, list) };
+  },
+};
 
 /**
- * The answer for `/sitemap-<kind>-<lang>.xml`: the file built from the list read now (and kept), else the last body
- * this process built for it (a 200 marked degraded), else the 503 with `Retry-After`. Never an empty or shorter
- * urlset. `lang` is a sitemap language (the route checks it).
+ * The answer for `/sitemap-<kind>-<lang>.xml`: the file kept for all languages while it is fresh, else written from the
+ * list read now (and kept), else the last one this process wrote (a 200 marked degraded), else the 503 with
+ * `Retry-After`. Never an empty or shorter urlset.
  */
-export async function sitemapFile(kind: SitemapFileKind, lang: Lang, apiUrl: string): Promise<Response> {
-  const cache = sitemapApiCache(apiUrl);
-  const key = sitemapFileKey(kind, lang);
-  switch (kind) {
-    case "places": {
-      // the API's catalogue (places of 10 000 people or more, the largest first)
-      const rows = await readCatalogue(cache, "places");
-      const slugs = rows === null ? null : placeSlugsOf(rows);
-      return sitemapAnswer(key, slugs === null ? null : placesLangXml(lang, slugs), SITEMAP_RETRY_AFTER_S);
-    }
-    case "motorways": {
-      // the API's motorway catalogue (GET /v1/motorways)
-      const roads = await readMotorwayRoads(cache);
-      return sitemapAnswer(key, roads === null ? null : motorwaysLangXml(lang, roads), SITEMAP_RETRY_AFTER_S);
-    }
-    case "exits": {
-      // the exit list the exit pages' robots read (`readExits`): a held list is answered as held (degraded)
-      const list = await readExits(cache);
-      return sitemapAnswer(key, list === null ? null : exitsLangXml(lang, list.register.listed), EXITS_RETRY_AFTER_S, list !== null && list.held);
-    }
-    case "stations": {
-      // from the site's cache, where the station pages hold the same list (`warmStationIndex`): read once per process
-      const rows = await readCatalogue(siteApiCache(apiUrl), "stations");
-      const list = rows === null ? null : stationEntriesOf(rows);
-      return sitemapAnswer(key, list === null ? null : stationsLangXml(lang, list), SITEMAP_RETRY_AFTER_S);
-    }
-    case "roads": {
-      // the road list the road pages' robots read (`readRoads`): a held list is answered as held (degraded)
-      const list = await readRoads(cache);
-      return sitemapAnswer(key, list === null ? null : roadsLangXml(lang, list.entries), SITEMAP_RETRY_AFTER_S, list !== null && list.held);
-    }
-    case "states": {
-      const rows = await readCatalogue(cache, "states");
-      const list = rows === null ? null : stateEntriesOf(rows);
-      return sitemapAnswer(key, list === null ? null : statesLangXml(lang, list), SITEMAP_RETRY_AFTER_S);
-    }
-  }
-}
+export const sitemapFile = (kind: SitemapFileKind, lang: Lang, apiUrl: string): Promise<Response> =>
+  sitemapInLang(sitemapFileKey(kind), lang, () => WRITTEN[kind](apiUrl), kind === "exits" ? EXITS_RETRY_AFTER_S : SITEMAP_RETRY_AFTER_S);
+
+/** The GET of `/sitemap-<kind>-[lang].xml`: a 404 before the API is asked for what is no language of the site. */
+export const langRoute =
+  (kind: SitemapFileKind) =>
+  async ({ params }: { readonly params: Readonly<Record<string, string | undefined>> }): Promise<Response> => {
+    const lang = params["lang"] ?? "";
+    return isLang(lang) ? sitemapFile(kind, lang, readEnv().apiUrl) : new Response(null, { status: 404 });
+  };

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "A keresőrobotok ellenőrzése"
+  },
+  {
+    "p": "Ha egy kérés a Google vagy a Microsoft Bing robotjának adja ki magát, és az általuk közzétett címtartományból érkezik, DNS-en keresztül ellenőrizzük, hogy az IP-cím valóban az üzemeltetőhöz tartozik-e (fordított és előre irányuló névfeloldás). Ehhez az IP-cím DNS-lekérdezésként a tárhelyszolgáltatónk, a Hetzner Online GmbH (adatfeldolgozó, lásd a 2. pontot) névfeloldóin keresztül a cím birtokosának (Google LLC, illetve Microsoft Corporation, adott esetben az USA-ban) névszervereihez kerül. Az IP-címet és az eredményt (igazolt/nem igazolt) kizárólag a munkamemóriában tároljuk, legfeljebb 24 óráig (műszaki felső határ 7 nap), nem naplófájlokban."
+  },
+  {
+    "p": "<strong>Cél:</strong> védelem a magukat valótlanul keresőnek kiadó kérésekkel szemben és a kapacitás méltányos elosztása. <strong>Jogalap:</strong> a GDPR 6. cikk (1) bekezdés f) pontja."
+  }
+]

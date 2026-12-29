@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Pārzinis"
+  },
+  {
+    "p": "Pārzinis Vispārīgās datu aizsardzības regulas (VDAR) izpratnē ir:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Vācija<br>E-pasts: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Vācija<br>E-pasts: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Tālrunis: {phone}"
+  },
+  {
+    "p": "Datu aizsardzības speciālists nav iecelts; VDAR 37. panta un Vācijas Federālā datu aizsardzības likuma (BDSG) 38. panta nosacījumi nav izpildīti."
+  }
+]

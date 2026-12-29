@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Sunkvežimių stovėjimo aikštelių užimtumas: jūsų įsimintas sutikimas su sąlygomis"
+  },
+  {
+    "p": "Sunkvežimių stovėjimo aikštelių užimtumą (Toll Collect, SID) puslapis rodo tik tada, kai mygtuku „Rodyti užimtumą“ priimate naudojimo sąlygų 2 skirsnį. Tik šiuo spustelėjimu jūsų naršyklė sutikimą išsaugo <code>localStorage</code> (raktas <code>viafrei.sid.terms</code>): versijos, kurią priėmėte, žymenį ir laiką. Taip kito apsilankymo metu puslapis jūsų neklausia iš naujo ir užimtumą įkelia pats. Įrašas nėra slapukas ir pats savaime neperduodamas; įkeldamas užimtumą puslapis mūsų pačių serveriui siunčia tik versijos žymenį, kaip ir pačiu spustelėjimu; laikas nepalieka jūsų įrenginio. Įrašas lieka, kol šalia skaičių pasirinksite „Pamiršti mano sutikimą“ arba savo naršyklėje ištrinsite šios svetainės duomenis; jei galioja nauja 2 skirsnio versija, jis nebeskaičiuojamas ir puslapis klausia iš naujo. Be šio spustelėjimo nieko nesaugoma, o be išsaugoto sutikimo puslapis pats užimtumo neįkelia. <strong>Teisinis pagrindas:</strong> TDDDG 25 straipsnio 2 dalies 2 punktas (aiškiai jūsų prašyta) ir BDAR 6 straipsnio 1 dalies b punktas."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Įsiminti puslapiai, jūsų maršrutas ir rodinys be ryšio"
+  },
+  {
+    "p": "Tik kai autostrados, vietos, stoties ar federalinės žemės puslapyje paspaudžiate mygtuką „Įsiminti puslapį“, jūsų naršyklė su raktu <code>viafrei.star</code> savo vietinėje saugykloje (localStorage) išsaugo: puslapio kelią ir pavadinimą, autostrados atveju jos numerį, kada paskutinį kartą matėte puslapį, kiek kartų, taip pat to apsilankymo pirmųjų pranešimų identifikatorius ir ilgius — tik tai, ką rodo pats puslapis, ne daugiau kaip dvylika puslapių. Iš to kito apsilankymo metu puslapis parodo, kas nauja, panaikinta ar pailgėjo. Jei pašalinate paskutinį įsimintą puslapį, raktas ištrinamas. Jei įsiminėte autostradą, pradžios puslapis jos būklės klausia mūsų pačių serverio; tam užklausos turinyje mūsų serveriui siunčiami tik autostrados numeris ir kalba, niekam kitam, ir nieko iš to nesaugoma. Taip pat tik įsiminus jūsų naršyklė įdiegia „service worker“, kuris ne daugiau kaip 20 paskutinių atvertų viešų puslapių įdeda į jūsų įrenginio podėlį <code>vf-pages-1</code>, kad be ryšio juos būtų galima skaityti su jų duomenų laiku — niekada puslapio su degalų kainomis, niekada asmeninio ar privataus puslapio ir niekada vėliau įkeltos puslapio dalies. Niekas iš to nepalieka jūsų įrenginio; tai ištrinate kartu su savo naršyklės svetainių duomenimis. <strong>Teisinis pagrindas:</strong> TDDDG 25 straipsnio 2 dalies 2 punktas (aiškiai jūsų prašyta) ir BDAR 6 straipsnio 1 dalies b punktas."
+  }
+]

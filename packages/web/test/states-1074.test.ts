@@ -1,14 +1,11 @@
 /**
  * #1074: the Land pages in the shell — the table is the ingest's (held equal, slug, ISO code and English name, in AGS
  * order), another spelling of a Land is a 301 to its slug and costs no fetch, anything else the 404 page, a digest that
- * does not answer a 503; the head names the Land in every language; the sitemap's list is refused whole unless it is exactly the sixteen; each Land file entry carries
- * its alternates; and the page's own graph carries no fuel and no figure (data-steward MF1). Every fetch is a stub.
+ * does not answer a 503; the head names the Land in every language; the sitemap's list is refused whole unless it is exactly the sixteen; and the page's own graph carries no fuel and no figure (data-steward MF1). Every fetch is a stub.
  *
  * Mutants (2026-11-03, each alone, this file run, restored, `cmp` clean):
  * *  - `fetchStateList` taking a long list (`out.length !== 16 ||` removed: seventeen lines, one Land twice) → "the list is refused whole" red;
  *  - a respelling fetched as the page (`a.kind === "respell"` branch removed) → "another spelling is a 301" red;
- *  - the Land files without alternates (`urlEntry` → `plainEntry` in `statesLangXml`) → "sixteen entries, each with its
- *    alternates" red;
  *  - a Land's English name altered in `site/states.ts` → "the table is the ingest's" red.
  */
 import { describe, expect, it } from "vitest";
@@ -93,7 +90,7 @@ describe("the page's head", () => {
 });
 
 describe("the sitemap's list", () => {
-  it("sixteen entries, each with its alternates in every language and x-default", () => {
+  it("sixteen entries, the address alone", () => {
     const xml = statesLangXml("fr", stateListOf(READ).map((e) => ({ slug: e.slug })));
     const urls = xml.split("<url>").slice(1);
     expect(urls).toHaveLength(16);
@@ -101,8 +98,8 @@ describe("the sitemap's list", () => {
       expect(u.match(/<loc>([^<]*)<\/loc>/)?.[1]).toBe(`https://viafrei.de/fr/state/${LAND_SLUGS[i]!}`);
       // the list's day is the traffic's, today on every day: none (viafrei-web#358)
       expect(u).not.toContain("lastmod");
-      expect([...u.matchAll(/hreflang="/g)]).toHaveLength(LIVE_LANGS.length + 1);
-      for (const l of LIVE_LANGS) expect(u).toContain(`hreflang="${l}" href="https://viafrei.de/${l}/state/${LAND_SLUGS[i]!}"`);
+      // a page's languages stand in its head alone
+      expect(u).not.toContain("hreflang");
     });
   });
 });

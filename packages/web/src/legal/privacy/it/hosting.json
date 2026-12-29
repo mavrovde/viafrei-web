@@ -1,0 +1,13 @@
+[
+  {
+    "h2": "2. Hosting"
+  },
+  {
+    "id": "hetzner",
+    "p": "Questo sito è gestito su un server di Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germania. Il server si trova in Germania (centro dati Falkenstein/Vogtland). Nella gestione del server il fornitore tratta per nostro conto i dati indicati al punto 3 (art. 28 del GDPR)."
+  },
+  {
+    "id": "contabo",
+    "p": "Fino al trasferimento su questo server il sito era gestito su un server virtuale di Contabo GmbH, che si trova in Germania (centro dati di Norimberga). Contabo GmbH continua a trattare per nostro conto i dati indicati al punto 3 ivi ancora salvati da quel periodo."
+  }
+]

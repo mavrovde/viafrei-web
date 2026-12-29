@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Conteggio dei visitatori senza cookie"
+  },
+  {
+    "p": "Per sapere quante persone usano questo sito, analizziamo statisticamente sul nostro server il log di accesso descritto al punto 3. A tal fine sul Suo dispositivo non viene salvato né letto nulla: nessun cookie, nessuna memoria locale, nessun pixel di conteggio, nessuno script. Vengono usati solo i dati che il Suo browser invia comunque all’apertura di una pagina."
+  },
+  {
+    "p": "<strong>Così contiamo:</strong> affinché un visitatore venga contato una sola volta al giorno, un programma forma dall’indirizzo IP (per IPv6 solo dai suoi primi 64 bit) e dall’identificazione del browser un valore di controllo crittografico (HMAC-SHA-256). La chiave necessaria viene generata di nuovo e in modo casuale per ogni giorno di calendario, tenuta solo nella memoria di lavoro e scartata dopo l’analisi del giorno; non viene mai salvata. Nemmeno i valori di controllo vengono salvati. Senza la chiave, da un valore di controllo non si può né risalire all’indirizzo IP né attribuire una visita di un altro giorno allo stesso visitatore. Chi viene in due giorni viene contato in entrambi i giorni. Le richieste con lo stesso valore di controllo distanti tra loro al massimo 30 minuti le contiamo come una visita; una visita termina al più tardi con il giorno di calendario."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Che cosa viene salvato:</strong> esclusivamente totali. Per giorno: il numero dei visitatori e delle visite; quante visite comprendevano 1, 2, 3, 4–5, 6–10 o più di 10 pagine; il numero delle visualizzazioni per pagina e lingua (sulle pagine delle autostrade, per autostrada); il numero delle visite per pagina di ingresso, per dominio di provenienza (ad esempio «google.com», senza percorso e senza termini di ricerca; un dominio da cui in un giorno sono giunte meno di tre visite, solo come «altri») e per motore di ricerca; il numero delle visualizzazioni per classe di dispositivo (desktop, dispositivo mobile, tablet o «altri» se nessuna di queste tre è riconoscibile). Per ora solo il numero totale delle visite e delle visualizzazioni. Nessuno di questi totali viene suddiviso secondo un altro. La classe di dispositivo viene ricavata dall’identificazione del browser; l’identificazione stessa non viene salvata. In questa statistica non esistono un indirizzo IP, una riga per visitatore o per visita né un profilo di utilizzo."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Richieste automatiche:</strong> le richieste di motori di ricerca e altri programmi automatici vengono filtrate – programmi che si fanno riconoscere come tali nella loro identificazione del browser, e richieste che in quel giorno non caricano nessuno dei file necessari a visualizzare la pagina o che per frequenza e schema corrispondono a una richiesta automatica. Questa classificazione avviene solo durante l’analisi, nella memoria di lavoro; viene salvato solo il numero delle richieste così filtrate per giorno. A tal fine non viene tenuto un elenco di indirizzi né viene cercato alcun indirizzo."
+  },
+  {
+    "p": "<strong>Finalità e base giuridica:</strong> art. 6, paragrafo 1, lettera f), del GDPR. Il nostro legittimo interesse è sapere quante persone raggiunge questo servizio gratuito e quali pagine e lingue servono, per gestirlo e migliorarlo. Un conteggio solo con consenso non rispecchierebbe l’utilizzo nemmeno approssimativamente. L’analisi è un ulteriore trattamento dei dati raccolti secondo il punto 3 per una finalità con essa compatibile (art. 6, paragrafo 4, del GDPR). Un consenso ai sensi del § 25 TDDDG non è necessario, perché non vengono né salvate informazioni sul Suo dispositivo né lette da esso."
+  },
+  {
+    "p": "<strong>Periodo di conservazione:</strong> i log su cui si basa vengono cancellati dopo sette giorni, come descritto al punto 3. I totali giornalieri e orari non consentono alcuna conclusione su singole persone e sono conservati a tempo indeterminato."
+  },
+  {
+    "p": "<strong>Destinatari:</strong> nessuno. L’analisi avviene esclusivamente sul nostro server in Germania, che il nostro fornitore di hosting (punto 2) gestisce per nostro conto. Né i log né i totali giornalieri vengono trasmessi a terzi; anche Google Analytics non riceve nulla da questo conteggio."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Il Suo diritto di opposizione (art. 21 del GDPR)"
+      },
+      {
+        "p": "Può opporsi in qualsiasi momento al conteggio dei visitatori. Il modo più semplice è farlo con mezzi automatizzati (art. 21, paragrafo 5, del GDPR): se il Suo browser invia il segnale «Global Privacy Control» (Sec-GPC: 1) o «Do Not Track» (DNT: 1), le Sue richieste non vengono contate; non entrano né nel numero dei visitatori né in un altro totale giornaliero. Può anche opporsi senza formalità via e-mail all’indirizzo sopra indicato. Poiché nella statistica non possiamo riconoscere le Sue richieste (art. 11 del GDPR), un’opposizione può essere attuata tecnicamente solo tramite uno di questi segnali; glielo faremo presente nella nostra risposta. La registrazione nei log secondo il punto 3 a protezione del funzionamento resta impregiudicata; quei log vengono cancellati dopo sette giorni, come lì descritto."
+      }
+    ]
+  }
+]

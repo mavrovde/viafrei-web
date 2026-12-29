@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. Google Analytics — numai cu consimțământul dumneavoastră"
+  },
+  {
+    "p": "Pe paginile de conținut ale acestui serviciu (start, conectare, dezvoltatori, companii, prezentarea generală a autostrăzilor și pagina fiecărei autostrăzi) putem măsura utilizarea cu Google Analytics 4. Serviciul este încărcat numai după ce ați făcut clic pe „Sunt de acord” în fereastra de informare. Până atunci nu se încarcă nimic de la Google, nu se stabilește nicio conexiune cu Google și nu se setează niciun cookie Google (Google Consent Mode v2 în modul de bază). Dacă refuzați, rămâne așa — și la fiecare vizită ulterioară, până când vă întrebăm din nou, cel mai devreme după șase luni. Datele legale, prezenta declarație, pagina de eroare, paginile de localitate, pagina carburanților, prezentarea generală a gărilor și pagina fiecărei gări nu conțin nicio analiză."
+  },
+  {
+    "p": "<strong>Furnizor:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlanda („Google”). Google prelucrează datele pentru noi ca persoană împuternicită de operator; baza o constituie condițiile de prelucrare a datelor (art. 28 GDPR), care fac parte din condițiile de utilizare Google Analytics."
+  },
+  {
+    "p": "<strong>Date prelucrate:</strong>"
+  },
+  {
+    "ul": [
+      "adresa IP a dispozitivului dumneavoastră (potrivit Google, scurtată și nesalvată),",
+      "pagina deschisă, momentul și durata vizualizării,",
+      "pe paginile de autostradă, autostrada ca parte a adresei paginii — la încărcarea paginii, fără tronsonul, sensul, filtrul sau raza alese, și niciodată locul dumneavoastră sau modul în care pagina l-a determinat,",
+      "pe pagina de start, adresa paginii fără temele alese la alegerea temelor — nici la încărcarea paginii, nici când modificați ulterior alegerea, iar pe paginile de localitate, unde se află aceeași alegere, nu se măsoară (a se vedea „Alegerea temelor”),",
+      "pagina vizitată anterior (referrer), dacă browserul o trimite,",
+      "dispozitivul, sistemul de operare, browserul, dimensiunea ecranului și setarea de limbă,",
+      "o locație aproximativă (țară și regiune), dedusă din adresa IP,",
+      "pe pagina de start, pe ce cale a determinat pagina locul dumneavoastră (browser, adresă IP, alegere proprie, alegere salvată sau niciuna) — niciodată locul însuși,",
+      "când încărcați alte intrări ale unui card sau îl actualizați: ce fel de card, al câtelea pas, manual sau automat (eșantion) și dacă s-a schimbat conținutul — niciodată ce arată cardul și niciodată locul dumneavoastră,",
+      "pe pagina pentru companii, pe care dintre butoane faceți clic (proiect-pilot, contact sau răspuns în timp real) — niciodată adresa de e-mail, iar pagina nu află dacă scrieți apoi un mesaj,",
+      "pe pagina pentru dezvoltatori, că ați copiat o configurație sau o comandă curl și din ce filă — niciodată ce s-a copiat,",
+      "un identificator pseudonim pe care Google îl salvează pe dispozitivul dumneavoastră, după consimțământul dumneavoastră, în cookie-urile <code>_ga</code> și <code>_ga_&lt;Container-ID&gt;</code>."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Evenimente înregistrate automat:</strong> pentru proprietatea noastră este activată „măsurarea îmbunătățită” a Google Analytics. De aceea, după consimțământul dumneavoastră, Google Analytics înregistrează de la sine, pe lângă vizualizările de pagină pe care le raportează pagina însăși, următoarele evenimente."
+  },
+  {
+    "ul": [
+      "<strong>Derulare:</strong> faptul că ați ajuns la sfârșitul unei pagini (90 la sută din înălțimea ei), cu timpul activ pe pagină până atunci.",
+      "<strong>Căutare:</strong> pe prezentarea generală a autostrăzilor, termenul pe care l-ați introdus în câmpul ei de căutare; după căutare, el se află ca <code>q</code> în adresă, de exemplu <code>?q=7</code>. Nicio altă pagină măsurată nu are vreunul dintre parametrii de adresă după care Google recunoaște o căutare (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>). Ceea ce tastați în câmpul de căutare din partea de sus a fiecărei pagini sau în cel al barei locului se află într-o adresă abia după trimitere, cea a paginii de rezultate a căutării, iar Google Analytics nu măsoară această pagină (a se vedea „Căutare”); un loc ales în bara locului nu se află niciodată într-un parametru de căutare și nu ajunge la Google.",
+      "<strong>Formulare:</strong> faptul că începeți să folosiți un formular și că îl trimiteți, cu identificatorul, numele și adresa sa de destinație și, la trimitere, eticheta butonului — niciodată ce ați introdus sau ales în el (pentru termenul de căutare a se vedea „Căutare”). Pe paginile măsurate există numai șase formulare: căutarea din partea de sus a fiecărei pagini și căutarea din bara locului, a căror adresă de destinație este pagina de rezultate a căutării, care nu este măsurată; alegerea temelor deasupra cardurilor de pe pagina de start, ale cărei teme alese se află ca <code>topics</code> în adresă; căutarea din prezentarea generală a autostrăzilor; căutarea de pe o pagină de autostradă, al cărei termen se află ca <code>find</code> în adresă și astfel nu este recunoscut drept căutare; și alegerea tronsonului, a sensului și a straturilor pe o pagină de autostradă.",
+      "<strong>Fișiere:</strong> dacă faceți clic pe un link către un fișier, de exemplu un fișier ZIP la care trimite indicarea sursei unui furnizor de date, adresa, numele și extensia acestuia și eticheta linkului.",
+      "<strong>Videoclipuri:</strong> paginile noastre nu încorporează videoclipuri; de aceea nu apare niciun eveniment de acest fel."
+    ]
+  },
+  {
+    "p": "<strong>Scop:</strong> măsurarea audienței — câți oameni deschid site-ul și ce conținuturi sunt găsite. Nu combinăm aceste date cu nicio altă sursă de date, nu le folosim pentru publicitate și nu tragem concluzii despre persoane individuale."
+  },
+  {
+    "p": "<strong>Temei juridic:</strong> consimțământul dumneavoastră conform art. 6 alin. (1) lit. (a) GDPR; pentru stocarea și citirea de informații pe dispozitivul dumneavoastră, § 25 alin. 1 TDDDG."
+  },
+  {
+    "p": "<strong>Transfer în SUA:</strong> Google Ireland poate transfera date către Google LLC în SUA. Baza este decizia Comisiei Europene privind caracterul adecvat al nivelului de protecție referitoare la EU-U.S. Data Privacy Framework din 10 iulie 2023; Google LLC este certificată în acest cadru. În completare se aplică clauzele standard de protecție a datelor ale Comisiei (art. 46 alin. (2) lit. (c) GDPR), în cazul în care decizia ar înceta să existe. Nu se poate exclude ca autorități din SUA să acceseze aceste date."
+  },
+  {
+    "p": "<strong>Durata păstrării:</strong> cât timp păstrează Google datele despre evenimente și utilizatori este stabilit în setările proprietății; Google Analytics 4 permite în acest scop cel mult 14 luni. Cookie-urile menționate expiră cel târziu după doi ani. Durata de păstrare setată în prezent v-o comunicăm la cerere trimisă la adresa de e-mail indicată mai sus."
+  },
+  {
+    "p": "<strong>Retragere:</strong> vă puteți retrage oricând consimțământul cu efect pentru viitor — la fel de simplu cum l-ați acordat (art. 7 alin. (3) GDPR):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> Aceasta șterge decizia salvată pe acest dispozitiv și cookie-urile <code>_ga</code> și <code>_ga_&lt;Container-ID&gt;</code> pe care Google le setase după consimțământul dumneavoastră. La următoarea deschidere a unei pagini de conținut veți fi întrebat din nou, iar până atunci nu se încarcă nimic.",
+      "Independent de aceasta, puteți instala extensia de browser de la Google pentru dezactivarea Google Analytics: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "Sau ștergeți datele acestui site în setările browserului dumneavoastră."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "Decizia dumneavoastră în sine nu o salvăm la noi: ea se află în <code>localStorage</code> al browserului dumneavoastră (cheia <code>viafrei.consent.analytics</code>), nu părăsește dispozitivul dumneavoastră și nu este un cookie. Se salvează numai decizia și ziua în care ați luat-o. Un consimțământ este valabil douăsprezece luni, un refuz șase luni (180 de zile); după aceea vă întrebăm din nou la următoarea deschidere a unei pagini de conținut, niciodată mai devreme, iar până când răspundeți nu se încarcă nimic. Prin linkul „Setări de confidențialitate” din partea de jos a fiecărei pagini vedeți decizia actuală și o puteți modifica oricând în ambele direcții; pe paginile fără analiză nu se încarcă nimic nici după un consimțământ. § 25 TDDDG se aplică oricărei stocări de informații în echipamentul dumneavoastră terminal, nu numai cookie-urilor; această unică înregistrare este însă strict necesară pentru a putea respecta decizia dumneavoastră — în special un refuz — și de aceea nu necesită consimțământ potrivit § 25 alin. 2 nr. 2 TDDDG."
+  },
+  {
+    "p": "Informații suplimentare de la Google: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

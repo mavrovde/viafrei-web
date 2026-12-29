@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Responsável pelo tratamento"
+  },
+  {
+    "p": "O responsável pelo tratamento na aceção do Regulamento Geral sobre a Proteção de Dados (RGPD) é:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Alemanha<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Alemanha<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefone: {phone}"
+  },
+  {
+    "p": "Não foi designado um encarregado da proteção de dados; não se verificam os requisitos do art. 37.º do RGPD nem do § 38 da Lei federal alemã de proteção de dados (BDSG)."
+  }
+]

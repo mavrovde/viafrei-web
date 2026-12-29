@@ -44,6 +44,20 @@ type LorryNetworks = {
   readonly families: ReadonlySet<string>;
 };
 
+/**
+ * The networks with the figures of the rows they list, for a page that lists a part of them (an exit's, `near-exit.ts`):
+ * their restrictions, by kind; a network without a row is left out, but for one whose list is not whole, which says so. How
+ * many sections and routes a priority stretch joins its row does not say, so no figure of them stands.
+ */
+export const countedByRows = (blocks: unknown): readonly Row[] =>
+  objs(blocks).flatMap((b) => {
+    const items = objs(b["items"]);
+    if (items.length + objs(b["stretches"]).length + (num(b["itemsLeftOut"]) ?? 0) + (num(b["sectionsLeftOut"]) ?? 0) === 0) return [];
+    const kinds = new Map<string, number>();
+    for (const x of items) kinds.set(nonBlank(x["kind"]) ?? "other", (kinds.get(nonBlank(x["kind"]) ?? "other") ?? 0) + 1);
+    return [{ ...b, restrictions: items.length, kinds: [...kinds].map(([kind, count]) => ({ kind, count })).sort((x, y) => y.count - x.count) }];
+  });
+
 /** The networks' blocks; `order`: each junction's place in the route. A row whose start junction the route does not hold is unplaced. */
 export function lorryNetworksOf(blocks: readonly Row[], order: ReadonlyMap<string, number>): LorryNetworks {
   const count = (b: Row, key: string): number => num(b[key]) ?? 0;

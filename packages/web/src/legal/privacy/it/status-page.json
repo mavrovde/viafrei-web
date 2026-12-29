@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Precedente pagina di stato e console operativa (dismesse il 18 novembre 2026)"
+  },
+  {
+    "p": "Fino al 18 novembre 2026 gestivamo all’indirizzo status.viafrei.de una pagina di stato e all’indirizzo admin.viafrei.de una console operativa; entrambe erano accessibili solo al gestore. Entrambi gli indirizzi sono disattivati e le loro voci nel servizio dei nomi cancellate. I cookie della console (accesso del gestore) non vengono più impostati. I visitatori del sito viafrei.de e del punto di accesso MCP non sono mai stati rilevati nella console: essa non ha salvato alcuna informazione dalle loro richieste, e per l’apertura della pagina di stato non abbiamo scritto alcun log di accesso."
+  },
+  {
+    "p": "Resta conservato il registro di controllo della console. Esso contiene per ogni voce il momento, chi ha agito (il gestore), l’azione, la funzione o l’impostazione interessata, i valori prima e dopo, il risultato e l’indirizzo IP del gestore da cui proveniva la richiesta; riguarda solo azioni del gestore (art. 6, paragrafo 1, lettera f), del GDPR: tracciabilità delle modifiche al funzionamento, individuazione di abusi). Non può essere modificato a posteriori, con un’eccezione: dodici mesi dopo una voce il suo indirizzo IP viene cancellato automaticamente; la voce resta poi conservata senza indirizzo IP e non può più essere attribuita ad alcuna persona diversa dal gestore. Nei nostri backup notturni l’indirizzo è ancora contenuto finché il relativo backup non viene cancellato nella normale rotazione; conserviamo solo i sette backup più recenti. Al momento della presente informativa il registro di controllo non contiene alcuna voce. Restano parimenti conservate statistiche operative aggregate (conteggi relativi a richieste e fonti di dati senza informazioni su singole persone)."
+  }
+]

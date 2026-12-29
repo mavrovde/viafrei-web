@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Protección contra la sobrecarga"
+  },
+  {
+    "p": "Si por un instante la capacidad de nuestros servidores no basta para cargar a tiempo una página con datos de nuestra base de datos, no iniciamos esa página. En su lugar recibe un breve aviso que vuelve a solicitar la página por sí solo al poco tiempo, por regla general a más tardar al cabo de un minuto. Solo la página de búsqueda la mostramos entera en este caso, tanto a personas como a programas, con el mensaje de que los resultados no están disponibles en este momento; no se vuelve a solicitar por sí sola. Sobre ello decide únicamente el estado medido de nuestros servidores; en ese instante vale por igual para todas las solicitudes. Para ello no contamos cuántas páginas abre una conexión, no evaluamos su dirección IP, no colocamos ninguna cookie y no guardamos nada en su dispositivo."
+  },
+  {
+    "p": "Con independencia de ello, Cloudflare y nuestro servidor web limitan, para la protección contra consultas masivas, cuántas solicitudes pueden llegar en poco tiempo desde una dirección IP. Para ello cuentan brevemente las solicitudes por dirección IP; las solicitudes que excedan de ese límite se rechazan. La aplicación del sitio web deduce, mientras dura la solicitud, de la identificación del navegador, de cabeceras técnicas y de la marca de Cloudflare si una solicitud procede de una persona o de un programa: los programas no reciben precios de combustible y, en lugar del aviso, solo una respuesta vacía."
+  },
+  {
+    "p": "Si no podemos iniciar una página por falta de capacidad de los servidores, respondemos a los buscadores y asistentes de IA confirmados, en la medida en que exista, con la versión de la página creada por última vez para una consulta de ese tipo. No los reconocemos solo por su identificación de navegador, sino únicamente cuando también está confirmada su dirección IP. Esta comprobación tiene lugar antes de la aplicación del sitio web: Cloudflare (arriba, en «<a href=\"#cloudflare\">Entrega a través de Cloudflare</a>») marca las solicitudes de rastreadores que Cloudflare tiene por confirmados, y nuestro servidor web compara la dirección IP de una solicitud que se presenta como rastreador de Google o de Bing con los rangos de direcciones que publican esos operadores. La aplicación del sitio web solo lee este resultado, que se adjunta a la solicitud; ella misma no consulta ningún servicio de nombres, no recupera rangos de direcciones y no mantiene ningún resultado de comprobación. La aplicación del sitio web no guarda el resultado. Algunos de sus mensajes de funcionamiento permiten ver que se vio afectado un rastreador confirmado, pero no cuál, y no contienen ni dirección IP ni identificación del navegador; el servidor web lo hace constar solo en los datos deducidos de su registro de acceso (arriba, en «Sitio web viafrei.de», eliminación a los siete días)."
+  },
+  {
+    "p": "Si no iniciamos una página, la aplicación del sitio web escribe al respecto líneas en su registro de contenedor: la plantilla de la dirección de la página (por ejemplo, la de una página de lugar, sin el lugar), el tiempo de espera medido, el tiempo tras el cual tiene sentido una nueva solicitud, el código de estado, la duración del procesamiento y si se mostró el breve aviso – sin dirección IP y sin identificación del navegador. Estas líneas pueden pasar a la tabla de mensajes de error (abajo) y se eliminan allí a los 30 días, como se describe en «<a href=\"#fehlermeldungen\">Mensajes de error de nuestros servicios</a>». En el registro de acceso del sitio web (arriba), la respuesta aparece, como cualquier otra, solo con su código de estado."
+  },
+  {
+    "p": "<strong>Finalidad:</strong> la disponibilidad y la seguridad de este servicio. <strong>Base jurídica:</strong> art. 6, apartado 1, letra f), del RGPD; nuestro interés legítimo es mantener las páginas accesibles para los visitantes también cuando consultas automatizadas sobrecargan el servidor (véase el considerando 49 del RGPD)."
+  },
+  {
+    "p": "El proxy TLS antepuesto del servidor (Caddy) no lleva ningún registro de acceso para el dominio viafrei.de. Allí solo se producen mensajes de funcionamiento del servicio (por ejemplo, errores al establecer la conexión); pasan al diario systemd del servidor y están sujetos a sus límites de tamaño y tiempo."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "En las entradas con indicación de lugar mostramos enlaces que abren el punto en OpenStreetMap, en Google Maps, en Mapas de Apple o en la aplicación de mapas de su dispositivo. Cuál de estos enlaces aparece lo deduce nuestro servidor únicamente de la identificación del navegador (User-Agent) de su solicitud (Android, iPhone/iPad u otro dispositivo); esta clasificación no se registra ni se asigna a ninguna persona. Antes de un clic no existe ninguna conexión con estos proveedores. Solo cuando hace clic en un enlace de este tipo, su dispositivo llama al proveedor correspondiente y le transmite las coordenadas o la dirección de la entrada, así como, igual que en cualquier visita a una página, su dirección IP y la identificación del navegador; la dirección de nuestra página no se envía. Del tratamiento posterior es responsable el proveedor correspondiente; rige su declaración de privacidad. La base jurídica de la selección del enlace es el art. 6, apartado 1, letra f), del RGPD; nuestro interés legítimo es ofrecerle el lugar en la aplicación de mapas adecuada."
+  }
+]

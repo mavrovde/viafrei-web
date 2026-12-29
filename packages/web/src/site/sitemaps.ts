@@ -1,13 +1,14 @@
 /**
  * THE SITEMAP RULE (#715, 2.1.13; #49), in one place:
  *
- *   - The sitemaps are in the SITEMAP LANGUAGES only (#49, owner 2026-11-25: "there must be only en and de, anything
- *     else must be pruned"): `SITEMAP_LANGS`, de and en. robots.txt and every index name the de and en files alone, a
- *     per-language file of another language answers 404, and a `<loc>` is a de or en address. The pages themselves
- *     are untouched: every language still answers, with its own head (robots, canonical, hreflang). An entry of the
- *     pages, motorway and Land files carries its hreflang alternates in EVERY live language and x-default, as the
- *     page's head does; the place, exit, station and road files list address and lastmod only, each page's
- *     alternates being in its own head (2.4.2, see `plainEntry`). `test/sitemaps.test.ts` holds each file to it.
+ *   - The sitemaps are in EVERY live language (viafrei-web#358; de and en alone from #49 until then): `SITEMAP_LANGS`.
+ *     A file lists only pages that name themselves as their canonical; a page that is a copy of the German one
+ *     (`i18n/original.ts`) is in none. Each kind lists all of its pages that may be indexed, but for the places: every
+ *     Gemeinde has a page, the file holds those of `PLACE_SITEMAP_MIN_POPULATION` people or more, as the Land pages do.
+ *   - An entry is its address and lastmod, nothing more. A page's other languages (hreflang) are named in ONE place, its
+ *     own head (`Base.astro`); `test/sitemaps.test.ts` holds each file to it.
+ *   - The languages of a list differ in the address's prefix alone, so a list is written once, in German, and kept once;
+ *     `urlsetIn` gives it in the language asked for (`lib/sitemap-held.ts`).
  *   - The large lists are split PER LANGUAGE: `/sitemap-places-<lang>.xml`
  *     (every Gemeinde of 10 000 people or more, the digest's place index),
  *     `/sitemap-motorways-<lang>.xml` (every motorway of the register) and,
@@ -15,19 +16,18 @@
  *     names itself as its canonical, `features/motorway/exit-register.ts`) and, since #1041,
  *     `/sitemap-stations-<lang>.xml` (every DB station's page) and, since #1027,
  *     `/sitemap-roads-<lang>.xml` (the indexable Bundes- and Landesstraße pages) and, since #1074,
- *     `/sitemap-states-<lang>.xml` (the sixteen Land pages, with their alternates).
+ *     `/sitemap-states-<lang>.xml` (the sixteen Land pages).
  *   - THE PARTED FILES (owner 2026-12-21, which supersedes #49 A's retirement of the charging sitemaps): every charging site page, every fuel station
  *     page and, since the owner's order of 2026-12-22 (which reverses the 2026-11-15 "only stops with departures"
  *     rule: every stop, no filter), every stop page around a station (`/<lang>/station/<slug>/stop/<key>`,
- *     indexable since the same order) that answers 200, in de
- *     and en. Each kind is ALWAYS a sitemap index of its own, `/sitemap-<kind>-<lang>.xml`, naming numbered urlset
+ *     indexable since the same order) that answers 200. Each kind is ALWAYS a sitemap index of its own, `/sitemap-<kind>-<lang>.xml`, naming numbered urlset
  *     parts `/sitemap-<kind>-<lang>-<n>.xml` (n from 1), each one catalogue page of at most `SITEMAP_PART_MAX_URLS`
  *     addresses and `SITEMAP_PART_MAX_BYTES` bytes (`lib/sitemap-parts.ts`): a stable shape whatever the count, so a
  *     declared address never turns from a urlset into an index. robots.txt names the kind indexes; `/sitemap-index.xml`
  *     names their PARTS directly, never a kind index, since an index may not nest another (the protocol; the
  *     submission tool refuses it). A part's address carries no "index". Entries are address and lastmod only
- *     (`plainEntry`), as in every file that lists pages by the thousand; each page's alternates are in its head.
- *     The fuel station pages are listed the same way, in de and en (owner ruling 2026-12-21, supersedes #1167 S1): the
+ *     (`urlEntry`).
+ *     The fuel station pages are listed the same way (owner ruling 2026-12-21, supersedes #1167 S1): the
  *     files name each page's address and lastmod alone, never a price or other station data.
  *   - `/sitemap-index.xml` names every sitemap; `/sitemap-places.xml` (the
  *     address search engines already hold since #564) is an index of the place
@@ -54,10 +54,8 @@ import { statePath } from "./states.js";
 import { codeUnitOrder } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
 
-/** #49: the languages a sitemap lists — de and en; every other language's sitemap is retired. */
-export const SITEMAP_LANGS: readonly Lang[] = ["de", "en"];
-/** True when `lang` has sitemaps (`SITEMAP_LANGS`): a per-language sitemap route of any other language answers 404. */
-export const isSitemapLang = (lang: Lang): boolean => SITEMAP_LANGS.includes(lang);
+/** The languages a sitemap lists: every live one (viafrei-web#358). */
+export const SITEMAP_LANGS: readonly Lang[] = LIVE_LANGS;
 
 export const SITEMAP_INDEX = "/sitemap-index.xml";
 export const PAGES_SITEMAP = "/sitemap.xml";
@@ -76,7 +74,7 @@ export const statesSitemap = (lang: Lang): `/${string}` => `/sitemap-states-${la
 /** A kind whose files would be parted: an index of numbered urlset parts (owner 2026-12-21). */
 export type SitemapPartKind = "charging" | "fuel" | "stops";
 /**
- * The parted kinds the site serves, in de and en. `fuel` since the owner ruling 2026-12-21 (supersedes #1167 S1, which
+ * The parted kinds the site serves. `fuel` since the owner ruling 2026-12-21 (supersedes #1167 S1, which
  * held the fuel station pages out of every list): its files name the pages' addresses and lastmod alone, and
  * `test/no-fuel-list-1167.test.ts` guards that no price or other station data enters them. `stops` since the owner's
  * order of 2026-12-22: every stop the catalogue lists, with no departure filter.
@@ -87,37 +85,30 @@ export const partedSitemap = (kind: SitemapPartKind, lang: Lang): `/${string}` =
 /** Part `n` (from 1) of a parted kind in one language (`/sitemap-<kind>-<lang>-<n>.xml`): a urlset. */
 export const partSitemap = (kind: SitemapPartKind, lang: Lang, n: number): `/${string}` => `/sitemap-${kind}-${lang}-${String(n)}.xml`;
 
-/** Every sitemap the site serves, the index first; robots.txt names each. #49: the de and en files only, and the parted kinds' indexes. */
+/** Every sitemap the site serves, the index first; robots.txt names each: every language's files, and the parted kinds' indexes. */
 export const ALL_SITEMAPS: readonly `/${string}`[] = [SITEMAP_INDEX, PAGES_SITEMAP, PLACES_INDEX, ...SITEMAP_LANGS.map(placesSitemap), ...SITEMAP_LANGS.map(motorwaysSitemap), ...SITEMAP_LANGS.map(exitsSitemap), ...SITEMAP_LANGS.map(stationsSitemap), ...SITEMAP_LANGS.map(roadsSitemap), ...SITEMAP_LANGS.map(statesSitemap), ...SITEMAP_PART_KINDS.flatMap((k) => SITEMAP_LANGS.map((l) => partedSitemap(k, l)))];
 
 const HEAD = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-const URLSET = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`;
-
-/** One `<url>`: its loc in `lang`, its lastmod, and the alternates of every live language. */
-function urlEntry(lang: Lang, pathOf: (l: Lang) => string, day: string | null): string {
-  const alts = LIVE_LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE_ORIGIN}${pathOf(l)}"/>`)
-    .concat(`<xhtml:link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}${pathOf(DEFAULT_LANG)}"/>`)
-    .join("");
-  return `<url><loc>${SITE_ORIGIN}${pathOf(lang)}</loc>${day === null ? "" : `<lastmod>${day}</lastmod>`}${alts}</url>`;
-}
+const URLSET = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;
 
 /**
- * An entry of a sitemap that lists pages by the thousand — places, exits, stations — is its address and lastmod
- * only (2.4.2 evidence). With 23 hreflang links an entry, the station file was 12.3 MB in one language and 95 % of
- * it alternates; building it twice at once took the shell past its 192 MiB limit and the kernel killed it
- * (oom_kills 2026-10-26 16:51 UTC, while the search consoles read the 91 sitemaps). Each of these pages declares
- * the same reciprocal set in its own `<head>` (`Base.astro`, held by the seo sweep), which search engines read as
- * the same statement; the small files (pages, motorways) keep the alternates.
+ * One `<url>`: its address in `lang` and its lastmod. The other languages of a page stand in its own head and nowhere
+ * else (viafrei-web#358): with 23 hreflang links an entry they were 95 % of a file (2.4.2).
  */
-function plainEntry(lang: Lang, pathOf: (l: Lang) => string, day: string | null): string {
+export function urlEntry(lang: Lang, pathOf: (l: Lang) => string, day: string | null): string {
   return `<url><loc>${SITE_ORIGIN}${pathOf(lang)}</loc>${day === null ? "" : `<lastmod>${day}</lastmod>`}</url>`;
 }
 
 export const urlset = (entries: readonly string[]): string => `${HEAD}${URLSET}${entries.join("")}</urlset>\n`;
 
+/** What a page address starts with in `lang`, in a file. */
+const locIn = (lang: Lang): string => `<loc>${SITE_ORIGIN}/${lang}/`;
+/** A list's file written in German, in `lang`: every address of the lists has its language as the first part of its path. */
+export const urlsetIn = (lang: Lang, german: string): string => (lang === DEFAULT_LANG ? german : german.replaceAll(locIn(DEFAULT_LANG), locIn(lang)));
+
 /** The place pages in one language, in the order given (population descending). No lastmod: no list gives a day a page changed. */
 export function placesLangXml(lang: Lang, slugs: readonly string[]): string {
-  return urlset(slugs.map((slug) => plainEntry(lang, (l) => placePath(l, slug), null)));
+  return urlset(slugs.map((slug) => urlEntry(lang, (l) => placePath(l, slug), null)));
 }
 
 /** The motorway pages in one language, natural order. No lastmod: what is reported on a road moves by the minute, what it lastingly holds has no day. */
@@ -130,7 +121,7 @@ export function motorwaysLangXml(lang: Lang, roads: readonly string[]): string {
  * day a closure began nor the template's is a day the page's lasting content changed.
  */
 export function exitsLangXml(lang: Lang, exits: readonly { readonly road: string; readonly slug: string }[]): string {
-  return urlset(exits.map((e) => plainEntry(lang, (l) => motorwayExitPath(l, e.road, e.slug), null)));
+  return urlset(exits.map((e) => urlEntry(lang, (l) => motorwayExitPath(l, e.road, e.slug), null)));
 }
 
 /**
@@ -138,7 +129,7 @@ export function exitsLangXml(lang: Lang, exits: readonly { readonly road: string
  * last changed (a closure or a rename moves it, a live figure does not); a record without a day gives none.
  */
 export function stationsLangXml(lang: Lang, stations: readonly { readonly slug: string; readonly day: string | null }[]): string {
-  return urlset(stations.map((st) => plainEntry(lang, (l) => stationPath(l, st.slug), st.day)));
+  return urlset(stations.map((st) => urlEntry(lang, (l) => stationPath(l, st.slug), st.day)));
 }
 
 /**
@@ -146,20 +137,19 @@ export function stationsLangXml(lang: Lang, stations: readonly { readonly slug: 
  * on it last appeared or ended — the digest's, never the request's.
  */
 export function roadsLangXml(lang: Lang, roads: readonly { readonly id: string; readonly day: string | null }[]): string {
-  return urlset(roads.map((r) => plainEntry(lang, (l) => roadPath(l, r.id), r.day)));
+  return urlset(roads.map((r) => urlEntry(lang, (l) => roadPath(l, r.id), r.day)));
 }
 
 /**
- * #1074: the sixteen Land pages in one language, in AGS order (the digest's list). Sixteen entries: each carries its
- * alternates like the motorway file's. No lastmod: the list's day is the traffic's, today on every day.
+ * #1074: the sixteen Land pages in one language, in AGS order (the digest's list). No lastmod: the list's day is the traffic's, today on every day.
  */
 export function statesLangXml(lang: Lang, states: readonly { readonly slug: string }[]): string {
   return urlset(states.map((st) => urlEntry(lang, (l) => statePath(l, st.slug), null)));
 }
 
-/** A part file of a parted kind in one language: address and lastmod only (`plainEntry`), in the catalogue's order. */
+/** A part file of a parted kind in one language: address and lastmod only (`urlEntry`), in the catalogue's order. */
 export function partLangXml(lang: Lang, entries: readonly { readonly pathOf: (l: Lang) => string; readonly day: string | null }[]): string {
-  return urlset(entries.map((e) => plainEntry(lang, e.pathOf, e.day)));
+  return urlset(entries.map((e) => urlEntry(lang, e.pathOf, e.day)));
 }
 
 /** The newest of some days, or null when none is known. */

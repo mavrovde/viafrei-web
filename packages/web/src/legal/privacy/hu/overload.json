@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Túlterhelés elleni védelem"
+  },
+  {
+    "p": "Ha szervereink kapacitása egy pillanatra nem elég ahhoz, hogy egy, az adatbázisunkból származó adatokat tartalmazó oldalt időben betöltsünk, nem kezdjük el azt az oldalt. Helyette rövid tájékoztatást kap, amely az oldalt rövid idő múlva, rendszerint legkésőbb egy perc után magától újra megnyitja. Csak a keresőoldalt jelenítjük meg ilyenkor teljes egészében, embereknek és programoknak egyaránt, azzal az üzenettel, hogy a találatok jelenleg nem érhetők el; ez nem nyílik meg újra magától. Erről kizárólag szervereink mért állapota dönt; az abban a pillanatban minden kérésre egyformán érvényes. Ehhez nem számoljuk, hány oldalt nyit meg egy csatlakozás, nem értékeljük az IP-címét, nem helyezünk el sütit, és semmit sem tárolunk az eszközén."
+  },
+  {
+    "p": "Ettől függetlenül a Cloudflare és a webszerverünk a tömeges kérések elleni védelemhez korlátozza, hány kérés érkezhet rövid idő alatt egy IP-címről. Ehhez rövid ideig számolják a kéréseket IP-címenként; az ezt meghaladó kéréseket elutasítják. Hogy egy kérés embertől vagy programtól származik-e, a webhely alkalmazása a kérés idejére a böngészőazonosítóból, műszaki fejlécekből és a Cloudflare egy jelöléséből vezeti le: a programok nem kapnak üzemanyagárakat, a tájékoztatás helyett pedig csak üres választ."
+  },
+  {
+    "p": "Ha egy oldalt szerverkapacitás hiányában nem tudunk elkezdeni, az igazolt keresőknek és MI-asszisztenseknek, ha van ilyen, az oldalnak egy ilyen kéréshez legutóbb készített változatával válaszolunk. Nem csak a böngészőazonosítójukról ismerjük fel őket, hanem csak akkor, ha az IP-címük is igazolt. Ez az ellenőrzés a webhely alkalmazása előtt történik: a Cloudflare (fent a „<a href=\"#cloudflare\">Kiszolgálás a Cloudflare-en keresztül</a>” alatt) megjelöli az általa igazoltnak tartott robotok kéréseit, a webszerverünk pedig összeveti a magát a Google vagy a Bing robotjának kiadó kérés IP-címét azokkal a címtartományokkal, amelyeket ezek az üzemeltetők közzétesznek. A webhely alkalmazása csak ezt a kéréssel együtt átadott eredményt olvassa; maga nem kérdez névszolgáltatást, nem kér le címtartományokat, és nem tart meg ellenőrzési eredményt. A webhely alkalmazása az eredményt nem tárolja. Egyes üzemi üzenetei felismerhetővé teszik, hogy igazolt robot volt érintett, de azt nem, hogy melyik, és nem tartalmaznak sem IP-címet, sem böngészőazonosítót; a webszerver csak a hozzáférési naplója levezetett adataiban rögzíti (fent a „viafrei.de webhely” alatt, törlés hét nap után)."
+  },
+  {
+    "p": "Ha nem kezdünk el egy oldalt, a webhely alkalmazása erről sorokat ír a konténernaplójába: az oldalcím mintáját (például egy helyoldalét, a hely nélkül), a mért várakozási időt, azt az időt, amely után egy újabb kérésnek értelme van, az állapotkódot, a feldolgozás időtartamát és azt, hogy megjelent-e a rövid tájékoztatás – IP-cím és böngészőazonosító nélkül. Ezek a sorok bekerülhetnek a hibaüzenetek táblájába (lent), és ott, ahogyan a „<a href=\"#fehlermeldungen\">Szolgáltatásaink hibaüzenetei</a>” alatt le van írva, 30 nap után törlődnek. A webhely hozzáférési naplójában (fent) a válasz, mint minden más, csak az állapotkódjával jelenik meg."
+  },
+  {
+    "p": "<strong>Cél:</strong> e szolgáltatás rendelkezésre állása és biztonsága. <strong>Jogalap:</strong> a GDPR 6. cikk (1) bekezdés f) pontja; jogos érdekünk, hogy az oldalakat a látogatók számára akkor is elérhetően tartsuk, amikor automatizált kérések túlterhelik a szervert (vö. a GDPR (49) preambulumbekezdése)."
+  },
+  {
+    "p": "Az előtte álló TLS-proxy (Caddy) a viafrei.de tartományhoz nem vezet hozzáférési naplót. Ott csak a szolgáltatás üzemi üzenetei keletkeznek (például kapcsolatfelvételi hibák); ezek a szerver systemd-naplójába kerülnek, és annak méret- és időkorlátja vonatkozik rájuk."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "Helyadatot tartalmazó bejegyzéseknél olyan hivatkozásokat mutatunk, amelyek a helyet az OpenStreetMapben, a Google Mapsben, az Apple Mapsben vagy az eszköze térképalkalmazásában nyitják meg. Hogy e hivatkozások közül melyik jelenik meg, a szerverünk csak a kérése böngészőazonosítójából (User-Agent) vezeti le (Android, iPhone/iPad vagy más eszköz); ezt a besorolást nem naplózzuk, és egyetlen személyhez sem rendeljük. A kattintás előtt nincs kapcsolat ezekkel a szolgáltatókkal. Csak amikor egy ilyen hivatkozásra kattint, hívja meg az eszköze az adott szolgáltatót, és továbbítja neki a bejegyzés koordinátáit vagy címét, valamint, mint minden oldalmegnyitáskor, az IP-címét és a böngészőazonosítót; oldalunk címét eközben nem küldi el. A további adatkezelésért az adott szolgáltató felel; az ő adatvédelmi nyilatkozata érvényes. A hivatkozás kiválasztásának jogalapja a GDPR 6. cikk (1) bekezdés f) pontja; jogos érdekünk, hogy a helyet a megfelelő térképalkalmazásban kínáljuk fel Önnek."
+  }
+]
