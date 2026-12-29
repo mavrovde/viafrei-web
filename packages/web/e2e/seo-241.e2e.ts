@@ -179,7 +179,7 @@ describe("the exit sitemaps (#1025)", () => {
     const early = await startApiStandIn({ exits: "down" });
     const s = await startShell(PORT + 1, { VIAFREI_API_URL: early.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
     try {
-      for (const l of ["de", "en"]) {
+      for (const l of SITEMAP_LANGS) {
         const r = await fetch(`http://127.0.0.1:${String(PORT + 1)}/sitemap-exits-${l}.xml`);
         expect([r.status, r.headers.get("retry-after"), await r.text()], l).toEqual([503, "180", ""]);
       }

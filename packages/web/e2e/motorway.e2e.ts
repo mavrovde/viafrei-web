@@ -152,13 +152,11 @@ describe("sitemaps and robots (#715)", () => {
       expect(r.headers.get("content-type"), s).toContain("application/xml");
       expect(robots, s).toContain(`Sitemap: https://viafrei.de${s}\n`);
     }
-    // #49: de and en only — another language's file answers 404
-    for (const l of LIVE_LANGS.filter((x) => x !== "de" && x !== "en")) expect((await get(`/sitemap-motorways-${l}.xml`)).status, l).toBe(404);
     // prod 0.11.7's digest wrote its own fixture's two place pages; the site lists the API's place catalogue, so the
     // file holds exactly the catalogue the stand-in answers (its popular places and Nürnberg)
     const places = ((await (await fetch(`${api.url}/v1/catalogue/places?limit=50000`)).json()) as { data: { total: number } }).data.total;
     expect(places).toBeGreaterThan(2);
-    for (const l of ["de", "en"] as const) {
+    for (const l of LIVE_LANGS) {
       const xml = (await get(`/sitemap-motorways-${l}.xml`)).body;
       // the fixture's register: twelve roads, the A10 of #1051 (D3) and the A59 the recorded Köln answers name
       expect(xml.match(/<url>/g)?.length, l).toBe(14);
