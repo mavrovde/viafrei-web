@@ -1,7 +1,8 @@
 /**
  * The fuel station pages in the sitemaps: owner ruling 2026-12-21 (supersedes #1167 S1, data-steward 2026-11-04, which
  * kept every `/<lang>/fuel/<slug>` out of every list). The fuel files list the PAGES alone: each one's address and
- * lastmod, in de and en only, never a price or any other station data the catalogue might carry. What stays of #1167:
+ * the day it last changed, never a price or any other station data the catalogue might carry; every language lists the
+ * same stations as the German file, none left out (viafrei-web#358). What stays of #1167:
  * `llms*.txt` names no fuel station URL, and the corpus crawlers stay off `/<lang>/fuel` in robots.txt.
  *
  * Every sitemap route FILE under `src/pages` is driven here — in every live language and, for a part file, its first
@@ -98,6 +99,17 @@ describe("owner ruling 2026-12-21 (supersedes #1167 S1): the fuel station pages 
     // the parts list every planted page, each once per language
     expect([...new Set(listed)].sort()).toEqual(SITEMAP_LANGS.flatMap((l) => PLANTED.map((s) => `/${l}/fuel/${s}`)).sort());
     expect(asked.filter((p) => p === "/v1/catalogue/fuel").length).toBeGreaterThan(0);
+  });
+
+  it("every language lists the stations the German file lists, each once and none left out: an address and a day, nothing else", async () => {
+    const { GET } = (await import(join(PAGES_DIR, "sitemap-fuel-[file].xml.ts"))) as Route;
+    const listOf = async (l: string): Promise<string[]> => {
+      const xml = await (await GET({ params: { file: `${l}-1` }, request: new Request("https://viafrei.de/") } as unknown as APIContext)).text();
+      return [...xml.matchAll(/<url>(.*?)<\/url>/gsu)].map((u) => (u[1] ?? "").replace(/\s+/gu, "").replace(`<loc>https://viafrei.de/${l}/`, "<loc>"));
+    };
+    const german = await listOf("de");
+    expect(german).toEqual(PLANTED.map((s) => `<loc>fuel/${s}</loc><lastmod>2026-12-01</lastmod>`));
+    for (const l of SITEMAP_LANGS) expect(await listOf(l), l).toEqual(german);
   });
 
   it("robots.txt names the fuel index in every language and keeps the corpus crawlers off every fuel page; llms*.txt names no fuel station URL", () => {

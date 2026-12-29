@@ -45,6 +45,9 @@ const TRANSLATED: readonly Lang[] = LIVE_LANGS.filter((l) => l !== "de");
 /** German words that no other language of the site has. */
 const GERMAN = /DSGVO|(?<!\p{L})(?:und|nicht|oder|wird|eine)(?!\p{L})/u;
 
+/** The body whose price data the notice names, by its German name beside the translation: in the section on a place and in the one on reads at a request. */
+const FUEL_BODY = Array.from({ length: 2 }, () => "Markttransparenzstelle für Kraftstoffe");
+
 describe.each(TRANSLATED)("the privacy notice in %s", (lang) => {
   it("has the German files, each with the same texts under the same ids and conditions", () => {
     expect(files(`${DIR}${lang}`)).toEqual(files(DIR));
@@ -70,16 +73,16 @@ describe.each(TRANSLATED)("the privacy notice in %s", (lang) => {
     expect([page.binding, page.bindingLink, page.addressPending]).toEqual([TERMS[lang].binding, TERMS[lang].bindingLink, IMPRINT[lang].addressPending]);
   });
 
-  it("links the imprint in its language, and says German only of an authority that has a name", () => {
+  it("links the imprint in its language, and marks as German the names of German bodies alone: the source of the fuel prices, once in each section that names it, and an authority that has a name", () => {
     const html = noticeOf({ lang, imprintHref: pathFor("impressum", lang) });
     expect(all(html, `a[href="${pathFor("impressum", lang)}"]`)).toHaveLength(1);
-    expect(all(html, '[lang="de"]').map(text)).toEqual(["die Behörde"]);
+    expect(all(html, '[lang="de"]').map(text)).toEqual([...FUEL_BODY, "die Behörde"]);
   });
 
-  it("marks nothing German while no authority is named and the address follows", () => {
+  it("marks no authority as German while none is named and the address follows", () => {
     const html = noticeOf({ lang, id: { authority: AUTHORITY_FALLBACK, addressPending: true, street: "", city: "" } });
     expect(all(html, "em").map(text)[0]).toBe(`${IMPRINT[lang].addressPending}.`);
-    expect([html.includes(AUTHORITY_FALLBACK), all(html, '[lang="de"]')]).toEqual([false, []]);
+    expect([html.includes(AUTHORITY_FALLBACK), all(html, '[lang="de"]').map(text)]).toEqual([false, FUEL_BODY]);
   });
 });
 

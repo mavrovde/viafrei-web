@@ -29,7 +29,7 @@
   },
   {
     "id": "ga-ereignisse",
-    "p": "<strong>Automaticky zaznamenávané udalosti:</strong> pre našu službu je zapnuté „rozšírené meranie“ Google Analytics. Po vašom súhlase preto Google Analytics popri zobrazeniach stránok, ktoré hlási stránka sama, zaznamenáva samo tieto udalosti."
+    "p": "<strong>Automaticky zaznamenávané udalosti:</strong> pre naše vlastníctvo (property) je zapnuté „rozšírené meranie“ Google Analytics. Po vašom súhlase preto Google Analytics popri zobrazeniach stránok, ktoré hlási stránka sama, zaznamenáva samo tieto udalosti."
   },
   {
     "ul": [
@@ -50,7 +50,7 @@
     "p": "<strong>Prenos do USA:</strong> Google Ireland môže prenášať údaje spoločnosti Google LLC v USA. Základom je rozhodnutie Európskej komisie o primeranosti k EU-U.S. Data Privacy Framework z 10. júla 2023; Google LLC je v tomto rámci certifikovaná. Doplnkovo platia štandardné doložky o ochrane údajov Komisie (čl. 46 ods. 2 písm. c) GDPR), keby rozhodnutie prestalo platiť. Nemožno vylúčiť, že k týmto údajom získajú prístup úrady USA."
   },
   {
-    "p": "<strong>Doba uchovávania:</strong> ako dlho Google uchováva údaje o udalostiach a používateľoch, je určené v nastaveniach služby; Google Analytics 4 na to dovoľuje najviac 14 mesiacov. Uvedené cookies vypršia najneskôr po dvoch rokoch. Aktuálne nastavenú dobu uchovávania vám oznámime na dopyt zaslaný na vyššie uvedenú e-mailovú adresu."
+    "p": "<strong>Doba uchovávania:</strong> ako dlho Google uchováva údaje o udalostiach a používateľoch, je určené v nastaveniach tohto vlastníctva; Google Analytics 4 na to dovoľuje najviac 14 mesiacov. Uvedené cookies vypršia najneskôr po dvoch rokoch. Aktuálne nastavenú dobu uchovávania vám oznámime na dopyt zaslaný na vyššie uvedenú e-mailovú adresu."
   },
   {
     "p": "<strong>Odvolanie:</strong> svoj súhlas môžete kedykoľvek s účinkom do budúcnosti odvolať — rovnako jednoducho, ako ste ho udelili (čl. 7 ods. 3 GDPR):"
