@@ -39,7 +39,7 @@ The route words are the same in every language; only the language token changes.
 - **Truck-parking occupancy** of Toll Collect's Stellplatz-Informationsdienst appears only after the reader accepts the
   terms of use, section 2. The browser remembers that acceptance, and "forget my acceptance" takes it back
   (`packages/web/src/lib/sid.ts`).
-- **Power classes of a charger:** AC up to 22 kW, HPC from 150 kW, DC between
-  (`packages/web/src/features/charging/power.ts`).
+- **Power classes of a charger:** AC up to 22 kW, HPC from 150 kW, DC between. A site with Type 2 plugs only is AC up to
+  43.5 kW (`packages/web/src/features/charging/power.ts`).
 - **Maps.** The line of a motorway comes from the BASt's location code list, the outlines from the BKG. Below a radius of
   25 km the borders of the finer BKG set are drawn too. OpenStreetMap's streets are context under the marks.

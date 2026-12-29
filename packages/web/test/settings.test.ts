@@ -367,14 +367,16 @@ describe("what lies on a road (viafrei-web#358)", () => {
 });
 
 describe("docs/settings.md", () => {
-  it("lists every setting with its default and range, and nothing else", () => {
+  it("lists every setting with its default, range and description, and nothing else", () => {
     const doc = readFileSync(join(import.meta.dirname, "../../../docs/settings.md"), "utf8");
     const rows = doc.split("\n").filter((l) => /^\| `[A-Z_]+` \|/u.test(l));
     expect(rows).toHaveLength(KEYS.length);
     for (const k of KEYS) {
       const s = SETTING_SPECS[k];
       const range = `${String(s.min)}–${String(s.max)}`;
-      expect(rows.some((r) => r.startsWith(`| \`${s.env}\` | ${String(s.def)} | ${range} |`)), s.env).toBe(true);
+      const row = rows.find((r) => r.startsWith(`| \`${s.env}\` | ${String(s.def)} | ${range} |`));
+      expect(row, s.env).toBeDefined();
+      expect(row?.split(/(?<!\\)\|/u)[5]?.trim(), s.env).toBe(s.doc.replaceAll("|", "\\|"));
     }
   });
 });

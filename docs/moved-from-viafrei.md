@@ -57,7 +57,7 @@ When a new recording settles a `pin-skew` case, un-skip it and remove its row.
 
 ## What the retired app still answers
 
-No test, gate, script or CI job here reads the retired main application (`viafrei-app`) any more
+No test, gate, script or CI job here reads the retired main application any more
 (viafrei-web#53). Where a test held the site equal to the earlier renderer, it now reads that
 renderer's recorded answers:
 
