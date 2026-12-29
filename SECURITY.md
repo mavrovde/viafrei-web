@@ -38,11 +38,11 @@ can be reported here; we pass it on.
 
 ## Automated checks
 
-To save CI minutes, no workflow has a schedule, a pull request
+To save CI minutes, only Mutation has a schedule (once a night), a pull request
 that changes prose only (`*.md`, `docs/`) skips every job but the one that decides so, and on
 `main` only the merge commit of a release pull request runs the full set (the release gate reads
-its jobs); its unit shards are spared when the pull request passed on the same tree. The browser,
-DAST and mutation checks run once per release, on the release branch, and count for the tag of
+its jobs); its unit shards are spared when the pull request passed on the same tree. The browser
+and DAST checks and the mutants of the catalogues run once per release, on the release branch, and count for the tag of
 exactly that tree. Everything is run locally before the one push.
 
 | Check | Workflow | Runs on |
@@ -50,6 +50,7 @@ exactly that tree. Everything is run locally before the one push.
 | type checking, linting, shell syntax, actionlint | CI (Lint) | every pull request, a release's merge commit |
 | unit tests, with coverage | CI | every pull request, a release's merge commit |
 | contrast, boundary, static pages, the pins | CI (Site gates) | every pull request, a release's merge commit |
+| the mutants of the modules that decide what is shown | Mutation | every pull request, for the modules it changes; every night, all of them |
 | the i18n mutation proof, every catalogue | Pre-release (Catalogue parity mutants) | every release, before the tag is made; a dispatch on a branch |
 | the browser suite, page weight, Lighthouse, latency, visual | Pre-release | every release, before the tag is made; a dispatch on a branch |
 | OWASP ZAP (DAST) | Pre-release | every release, before the tag is made; a dispatch on a branch |
@@ -82,13 +83,11 @@ equal to that range.
 
 ### What a public CI log can carry
 
-Some tests run against the private reference image pinned as `digest`, extracted into `.pinned/`
-(never committed). That is private compiled code, and some tests assert on its source text: a FAILING assertion of
-that kind prints the text it compared, into a CI log that anyone can read on this public
-repository. Coverage is limited to `packages/**` and leaves `.pinned/` out, and the uploaded
-artifacts (coverage, visual baselines, the ZAP report) are kept one to seven days. A failing source-text
-assertion is still printed in full; read such a failure, and fix it, without quoting the code
-it shows.
+Anyone can read the logs and the artifacts of this repository's workflows. No test reads private code:
+what the site is held to from the retired main application is recorded in
+`packages/web/test/fixtures/`, with its SQL and internal notes as hashes only
+([docs/moved-from-viafrei.md](docs/moved-from-viafrei.md#what-the-retired-app-still-answers)). The
+uploaded artifacts (coverage, visual baselines, the ZAP report) are kept one to seven days.
 
 ### Images bumped by hand
 

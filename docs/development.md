@@ -4,15 +4,12 @@
 
 - Node 26 (`package.json` `engines`).
 - Docker, for the image, the local stack and the browser tests.
-- A registry login that can read the private reference image pinned as `digest` in `images.pin`:
-  some tests still import its compiled packages (`npm run pinned`). Without it, `npm run pinned`
-  fails and those tests cannot run.
 
 ## First run
 
 ```bash
 npm ci
-npm run pinned        # extracts the pinned reference image into .pinned/ (never committed)
+npm run pinned        # exports the pinned database release's migrations into .pinned/ (never committed)
 npm run typecheck
 npm run lint
 npm test
@@ -48,7 +45,7 @@ npm test
 | a colour | edit `packages/design/tokens.css` and its `@contrast` pairs; run `npm run gates` |
 | the fallback or preview page | run `bash scripts/check_static_pages.sh` |
 | how a page looks | compare the screenshots in the container: `bash scripts/visual-container.sh` (and `--update` to re-record an intended change) |
-| a recorded API answer (`packages/web/test/fixtures/api-snapshots/`) | never by hand: `npx tsx packages/web/scripts/api-snapshots-record.ts read <dir outside the repository>` (needs `VIAFREI_API_KEY`; GET only, paced, capped), then `write <dir>` for the whole corpus or `write <dir> <operationId,…>` for named answers; the ruling on recorded rows is `scripts/api-snapshots-rules.ts`. When the read has to run somewhere else (a one-off job inside the production network), that job's request list must equal `REQUESTS` of the recorder, request for request; a test holds `RECORDED.json` to it |
+| a recorded API answer (`packages/web/test/fixtures/api-snapshots/`) | never by hand: `npx tsx packages/web/scripts/api-snapshots-record.ts read <dir outside the repository>` (needs `VIAFREI_API_KEY`; GET only, paced, capped), then `write <dir>` for the whole corpus or `write <dir> <operationId,…>` for named answers; the ruling on recorded rows is `packages/web/scripts/api-snapshots-rules.ts`. When the read has to run somewhere else (a one-off job inside the production network), that job's request list must equal `REQUESTS` of the recorder, request for request; a test holds `RECORDED.json` to it |
 | an inline script | `npm run web:inline` regenerates its minified copy (`packages/web/src/generated/inline-scripts.json`); `npm test` fails while it is stale |
 
 The page dates of the sitemaps (`packages/web/src/generated/lastmod.json`) are regenerated only at
@@ -62,13 +59,13 @@ a release; leave that file out of ordinary changes (see [RELEASING](RELEASING.md
 2. Put its title and its question into the language files (`place.title`, `place.ask.q`).
 3. Register it: its name in `names.ts`, where it stands in the topic filter, and the card in `register.ts`, where it
    stands on the page. The usage events are a browser's script and know the name alone, so the names are a file of their
-   own; `test/place-card-contract.test.ts` fails while one of the two is missing.
+   own; `packages/web/test/place-card-contract.test.ts` fails while one of the two is missing.
 
 Everything else follows: the page, its frames, its jump links, its map, the reads made for it, its refresh in place, its
 further rows without a script, the topic filter and the usage events. A card whose own code throws shows its error and is
 logged (`place_card_failed`); the others stand.
 
-One recorded file grows with the card on purpose: `test/__golden__/place-cards-13.tsv`, the texts of all cards. Write it
+One recorded file grows with the card on purpose: `packages/web/test/__golden__/place-cards-13.tsv`, the texts of all cards. Write it
 anew with `npx vitest run packages/web/test/place-cards-13.test.ts -u` and read the difference: only the new card's lines.
 
 A read no card asks for yet is one key of `PlaceCardReads` and one row of `SOURCES` in `reads.ts`, which says how it is

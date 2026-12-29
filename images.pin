@@ -7,8 +7,8 @@
 #             database (scripts/stack.sh, the compose `migrate` service), which the
 #             pinned viafrei-api reads. Schema head 437.
 #   api       the viafrei-api release the integration run starts. The site's client is generated from a
-#             newer one, the contract of 2.29.0 (packages/web/src/generated/api-operations.ts), so that run does not
-#             exercise what 2.27 to 2.29 added; the unit tests' mock does, from the 2.29.0 contract. The
+#             newer one (packages/web/src/generated/api-operations.ts names it), so that run does not
+#             exercise what was added since 2.26; the unit tests' mock does, from the client's contract. The
 #             pin stays while the checks of the API's queries are measured on it, until step 3 of
 #             viafrei-api#581 replaces them; packages/web/test/api-client.test.ts holds both versions.
 #             The digest is the one the release page names.
