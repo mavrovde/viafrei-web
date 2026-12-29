@@ -17,7 +17,7 @@ export async function wholePage(page: Page): Promise<void> {
   await page.waitForFunction(() => document.querySelector(".vf-hold") === null && [...document.styleSheets].some((s) => s.href !== null), undefined, { timeout: 10_000 });
 }
 
-/** Document heights in px, as served (run 51078956715; the home and the phone figures run 51091686238). The news page keeps the old cap: it stands in one screen. */
+/** Document heights in px, as served (run 51078956715; the home and the phone figures run 51091686238; en home+place at 1440 px run 52540926175, whose prices say when they were refreshed). The news page keeps the old cap: it stands in one screen. */
 export const PAGE_HEIGHTS = {
   "de road": { 1440: 9518, 1280: 10382, 1024: 13207 },
   "en road": { 1440: 9562, 1280: 10272, 1024: 13136 },
@@ -28,7 +28,7 @@ export const PAGE_HEIGHTS = {
   "de home": { 1440: 6705, 1280: 6960, 1024: 8946 },
   "en home": { 1440: 6661, 1280: 6817, 1024: 8581 },
   "de home+place": { 1440: 11222, 1280: 12089, 1024: 13976 },
-  "en home+place": { 1440: 11018, 1280: 11935, 1024: 13693 },
+  "en home+place": { 1440: 11588, 1280: 11935, 1024: 13693 },
   "de connect": { 1440: 5756, 1280: 5991, 1024: 6603 },
   "en connect": { 1440: 5680, 1280: 5944, 1024: 6596 },
 } as const satisfies Readonly<Record<string, Readonly<Record<1440 | 1280 | 1024, number>>>>;
