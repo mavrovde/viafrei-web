@@ -83,7 +83,6 @@
     "fuel.board.landCount": "avec un prix des dernières {w} : {n}",
     "fuel.board.none": "Aucun prix des dernières {w}",
     "fuel.asked": "Les prix des carburants apparaissent ici dès que quelqu’un pose une question sur un lieu, et ils restent affichés {w}.",
-    "fuel.board.seen": "prix de {t}",
     "fuel.board.note": "Jusqu’à {k} stations par Land : d’abord celles avec un prix des dernières {w}, la moins chère en {grade} en premier, puis les derniers prix connus plus anciens, les plus récents d’abord – chacun avec son jour et son heure. Le Land est déduit de la commune du BKG la plus proche et peut être erroné près d’une frontière entre Länder. Un échantillon des stations que nous observons, pas toutes les stations d’Allemagne.",
     "fuel.board.unplaced": "Stations avec un prix des dernières {w} qui n’ont pas pu être rattachées à un Land (registre des communes non chargé) : {n}.",
     "fact.roads": "signalements sur les autoroutes d’Allemagne",

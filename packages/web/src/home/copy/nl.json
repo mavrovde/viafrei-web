@@ -83,7 +83,6 @@
     "fuel.board.landCount": "met een prijs uit de laatste {w}: {n}",
     "fuel.board.none": "Geen prijs uit de laatste {w}",
     "fuel.asked": "Brandstofprijzen verschijnen hier zodra iemand naar een plaats vraagt, en blijven {w} staan.",
-    "fuel.board.seen": "prijs van {t}",
     "fuel.board.note": "Per deelstaat tot {k} tankstations: eerst die met een prijs uit de laatste {w}, de goedkoopste {grade} eerst, daarna laatst bekende oudere prijzen, nieuwste eerst – elk met dag en tijd. De deelstaat is afgeleid van de dichtstbijzijnde gemeente van het BKG en klopt aan een deelstaatgrens niet altijd. Een steekproef van de stations die we waarnemen, niet elk station in Duitsland.",
     "fuel.board.unplaced": "Tankstations met een prijs uit de laatste {w} die niet aan een deelstaat konden worden toegewezen (gemeenteregister niet geladen): {n}.",
     "fact.roads": "meldingen op de Duitse snelwegen",

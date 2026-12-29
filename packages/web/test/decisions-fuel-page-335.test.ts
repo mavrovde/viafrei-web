@@ -149,7 +149,7 @@ describe("the price block", () => {
   const table = (html: string): string => words(html.slice(0, Math.max(html.indexOf("<footer"), 0) || undefined));
 
   it("a line for each grade it sells, in the pump's order; closed or without one it says so", async () => {
-    expect(table((await ask({ fuel: fuelRead(one({ prices: [price("diesel", 1.6), price("e5", 1.799)] })) })).html)).toBe("Preise in €/l Super E5 1,799 Preis von 11:00 Diesel 1,600 Preis von 11:00");
+    expect(table((await ask({ fuel: fuelRead(one({ prices: [price("diesel", 1.6), price("e5", 1.799)] })) })).html)).toBe("Preise in €/l Super E5 1,799 aktualisiert am 27. Dezember, 11:00 Uhr Diesel 1,600 aktualisiert am 27. Dezember, 11:00 Uhr");
     expect(table((await ask({ fuel: fuelRead(one({ prices: [] })) })).html)).toBe("kein aktueller Preis");
     expect(words((await ask({ fuel: fuelRead(one({ openingState: "closed" })) })).html)).toBe("geschlossen");
   });
@@ -194,10 +194,10 @@ describe("an example's answer", () => {
     return each(html, "p", "qa-answer__text")[0] ?? "";
   };
   it("names the station by its brand, else its name, and where it is", () => {
-    expect(said({ address: { street: "Weg", place: "München" } })).toBe("1,659 €/l bei Aral, Weg, München – gemeldet um 11:00.");
-    expect(said({ brand: null, name: "Ost" })).toBe("1,659 €/l bei Ost, 1,0 km – gemeldet um 11:00.");
-    expect(said({ brand: null })).toBe("1,659 €/l bei, 1,0 km – gemeldet um 11:00.");
-    expect(said(e10(1.659, { current: false }))).toBe("kein aktueller Preis: 1,659 €/l · Aral, 1,0 km · Preis von 11:00");
+    expect(said({ address: { street: "Weg", place: "München" } })).toBe("1,659 €/l bei Aral, Weg, München · aktualisiert am 27. Dezember, 11:00 Uhr");
+    expect(said({ brand: null, name: "Ost" })).toBe("1,659 €/l bei Ost, 1,0 km · aktualisiert am 27. Dezember, 11:00 Uhr");
+    expect(said({ brand: null })).toBe("1,659 €/l bei, 1,0 km · aktualisiert am 27. Dezember, 11:00 Uhr");
+    expect(said(e10(1.659, { current: false }))).toBe("1,659 €/l bei Aral, 1,0 km · aktualisiert am 27. Dezember, 11:00 Uhr. Ältere Preise können sich seitdem geändert haben.");
   });
   it("only the API's own new answer", async () => {
     const read = (s: Said) => readExampleFuel(cacheOf(() => s).cache, "de", "muenchen");

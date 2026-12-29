@@ -49,6 +49,11 @@
     "credits": "Gegevens: {list}",
     "creditsMore": "Bronnen en licenties"
   },
+  "refreshed": {
+    "ago": "bijgewerkt {t}",
+    "on": "bijgewerkt op {t}",
+    "older": "Oudere prijzen kunnen sindsdien zijn gewijzigd."
+  },
   "entries": {
     "where": {
       "between": "tussen {a} en {b}",
@@ -392,7 +397,6 @@
       "disclosure": "Tot {n} tankstations op dit traject – op de verzorgingsplaatsen en bij de aansluitingen: eerst die waarvoor we een prijs hebben, gelijkmatig over het traject verdeeld, daarna de overige in volgorde langs de weg. Elke prijs staat met zijn tijdstip; een prijs ouder dan {w} is de laatst bekende en staat met dag en tijd. Niet noodzakelijk elk station, en niet noodzakelijk de goedkoopste.",
       "serviceArea": "op verzorgingsplaats {name}",
       "nearJunction": "bij {junction}",
-      "priceAt": "prijs van {t}",
       "closed": "gesloten",
       "none": "Op dit traject kennen we geen tankstation.",
       "refused": "De prijzen worden alleen getoond aan een persoon die deze pagina bekijkt."
@@ -876,7 +880,6 @@
   },
   "fuel": {
     "nearest": "De dichtstbijzijnde tankstations binnen {d}",
-    "seen": "prijs van {t}",
     "caption": "Prijzen in {u}",
     "noGrade": "geen prijs voor deze soort",
     "cheapestMark": {

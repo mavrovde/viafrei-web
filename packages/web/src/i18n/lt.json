@@ -320,7 +320,7 @@
       "goerlitz": {
         "q": "Kur Gerlice šiuo metu pigiausias dyzelinas?",
         "why": "Kainos keičiasi kelis kartus per dieną ir skiriasi net tarp kelių degalinių viename mieste: ViaFrei nurodo pigiausią su kaina ir laiku, kada degalinė ją pranešė.",
-        "a": "{euro},{cent} €/l degalinėje {station}, {address} — pranešta {reported}."
+        "a": "{euro},{cent} €/l degalinėje {station}, {address}"
       },
       "muenchen": {
         "q": "Kur Miunchene šiuo metu pigiausias benzinas E10?",

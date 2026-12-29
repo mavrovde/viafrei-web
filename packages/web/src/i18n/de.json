@@ -320,7 +320,7 @@
       "goerlitz": {
         "q": "Wo tanke ich in Görlitz gerade Diesel am günstigsten?",
         "why": "Preise ändern sich mehrmals am Tag und unterscheiden sich schon zwischen wenigen Tankstellen einer Stadt: ViaFrei nennt die günstigste mit ihrem Preis und der Uhrzeit, zu der sie ihn gemeldet hat.",
-        "a": "{euro},{cent} €/l bei {station}, {address} – gemeldet um {reported}."
+        "a": "{euro},{cent} €/l bei {station}, {address}"
       },
       "muenchen": {
         "q": "Wo ist Super E10 in München gerade am günstigsten?",

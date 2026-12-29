@@ -53,6 +53,11 @@
     "credits": "Date: {list}",
     "creditsMore": "Surse și licențe"
   },
+  "refreshed": {
+    "ago": "actualizat {t}",
+    "on": "actualizat pe {t}",
+    "older": "Prețurile mai vechi s-ar fi putut schimba între timp."
+  },
   "entries": {
     "where": {
       "between": "între {a} și {b}",
@@ -404,7 +409,6 @@
       "disclosure": "Până la {n} benzinării pe această porțiune – la zonele de servicii și lângă noduri: întâi cele pentru care avem un preț, distribuite uniform pe porțiune, apoi celelalte în ordinea traseului. Fiecare preț are ora lui; unul mai vechi de {w} este ultimul cunoscut și are ziua și ora lui. Nu neapărat toate benzinăriile și nu neapărat cele mai ieftine.",
       "serviceArea": "la zona de servicii {name}",
       "nearJunction": "lângă {junction}",
-      "priceAt": "preț de la {t}",
       "closed": "închis",
       "none": "Pe această porțiune nu cunoaștem nicio benzinărie.",
       "refused": "Prețurile sunt afișate doar unei persoane care vizualizează această pagină."
@@ -901,7 +905,6 @@
   },
   "fuel": {
     "nearest": "Cele mai apropiate benzinării pe o rază de {d}",
-    "seen": "preț de la {t}",
     "caption": "Prețuri în {u}",
     "noGrade": "niciun preț pentru acest tip",
     "cheapestMark": {

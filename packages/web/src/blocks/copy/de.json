@@ -49,6 +49,11 @@
     "credits": "Daten: {list}",
     "creditsMore": "Quellen und Lizenzen"
   },
+  "refreshed": {
+    "ago": "aktualisiert {t}",
+    "on": "aktualisiert am {t}",
+    "older": "Ältere Preise können sich seitdem geändert haben."
+  },
   "entries": {
     "where": {
       "between": "zwischen {a} und {b}",
@@ -392,7 +397,6 @@
       "disclosure": "Bis zu {n} Tankstellen an diesem Abschnitt – an den Rastanlagen und nahe den Anschlussstellen: zuerst die, für die uns ein Preis vorliegt, gleichmäßig über den Abschnitt verteilt, danach die übrigen in der Reihenfolge der Strecke. Jeder Preis steht mit seiner Uhrzeit; einer, der älter als {w} ist, ist der zuletzt bekannte und steht mit Tag und Uhrzeit. Nicht unbedingt alle Tankstellen und nicht unbedingt die günstigsten.",
       "serviceArea": "an der Rastanlage {name}",
       "nearJunction": "nahe {junction}",
-      "priceAt": "Preis von {t}",
       "closed": "geschlossen",
       "none": "An diesem Abschnitt kennen wir keine Tankstelle.",
       "refused": "Die Preise werden nur einer Person gezeigt, die diese Seite ansieht."
@@ -876,7 +880,6 @@
   },
   "fuel": {
     "nearest": "Die nächsten Tankstellen im Umkreis von {d}",
-    "seen": "Preis von {t}",
     "caption": "Preise in {u}",
     "noGrade": "kein Preis für diese Sorte",
     "cheapestMark": {

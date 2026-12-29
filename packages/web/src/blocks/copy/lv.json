@@ -53,6 +53,11 @@
     "credits": "Dati: {list}",
     "creditsMore": "Avoti un licences"
   },
+  "refreshed": {
+    "ago": "atjaunināts {t}",
+    "on": "atjaunināts {t}",
+    "older": "Vecākās cenas kopš tā laika var būt mainījušās."
+  },
   "entries": {
     "where": {
       "between": "starp {a} un {b}",
@@ -404,7 +409,6 @@
       "disclosure": "Līdz {n} degvielas uzpildes stacijām šajā posmā – atpūtas vietās un pie mezgliem: vispirms tās, kurām mums ir cena, vienmērīgi izvietotas pa posmu, tad pārējās ceļa secībā. Katrai cenai ir laiks; cena, kas vecāka par {w}, ir pēdējā zināmā un ir ar dienu un laiku. Ne obligāti visas stacijas un ne obligāti lētākās.",
       "serviceArea": "atpūtas vietā {name}",
       "nearJunction": "pie {junction}",
-      "priceAt": "cena no {t}",
       "closed": "slēgts",
       "none": "Šajā posmā mēs nezinām nevienu degvielas uzpildes staciju.",
       "refused": "Cenas tiek rādītas tikai personai, kas skatās šo lapu."
@@ -901,7 +905,6 @@
   },
   "fuel": {
     "nearest": "Tuvākās degvielas uzpildes stacijas {d} rādiusā",
-    "seen": "cena no {t}",
     "caption": "Cenas, {u}",
     "noGrade": "šim veidam nav cenas",
     "cheapestMark": {

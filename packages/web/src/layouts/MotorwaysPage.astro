@@ -16,7 +16,7 @@ import RoadLinks from "../components/RoadLinks.astro";
 import { t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import freshnessCss from "../styles/freshness.css?raw";
-import { freshAgesScript } from "../lib/motorway-filter.js";
+import Ages from "../components/Ages.astro";
 import { motorwayIndexHeadOf } from "../lib/motorway-head.js";
 import { MOTORWAY_NEAR_SLOT, motorwayNearScript } from "../lib/motorway-near.js";
 import { motorwayAroundOn } from "../lib/motorway-around.js";
@@ -70,7 +70,7 @@ const pageCss = freshnessCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " 
   {sprite !== "" && <Fragment set:html={sprite} />}
   <div class="wrap motorway-page" set:html={html} />
   {/* review S3: the sign's relative age beside its absolute time, filled like the road page's (the request's nonce) */}
-  {hasAges && <script is:inline set:html={freshAgesScript(lang)} />}
+  {hasAges && <Ages lang={lang} />}
   {liveMap && <script is:inline set:html={liveMapScript(lang)} />}
   <RoadLinks lang={lang} />
 </Base>

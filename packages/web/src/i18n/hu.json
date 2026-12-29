@@ -320,7 +320,7 @@
       "goerlitz": {
         "q": "Hol a legolcsóbb most a dízel Görlitzben?",
         "why": "Az árak naponta többször változnak, és egy városon belül néhány kút között is eltérnek: a ViaFrei megnevezi a legolcsóbbat az árával és azzal az időponttal, amikor a kút jelentette.",
-        "a": "{euro},{cent} € literenként: {station}, {address} — jelentve: {reported}."
+        "a": "{euro},{cent} € literenként: {station}, {address}"
       },
       "muenchen": {
         "q": "Hol a legolcsóbb most az E10 benzin Münchenben?",

@@ -320,7 +320,7 @@
       "goerlitz": {
         "q": "Hvor tanker jeg billigst diesel i Görlitz lige nu?",
         "why": "Priserne ændrer sig flere gange om dagen og varierer selv mellem få tankstationer i samme by: ViaFrei nævner den billigste med prisen og klokkeslættet, hvor stationen meldte den.",
-        "a": "{euro},{cent} €/l hos {station}, {address} – meldt kl. {reported}."
+        "a": "{euro},{cent} €/l hos {station}, {address}"
       },
       "muenchen": {
         "q": "Hvor er blyfri 95 E10 billigst i München lige nu?",

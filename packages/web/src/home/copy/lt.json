@@ -83,7 +83,6 @@
     "fuel.board.landCount": "su paskutinių {w} kaina: {n}",
     "fuel.board.none": "Paskutinių {w} kainos nėra",
     "fuel.asked": "Degalų kainos čia atsiranda, kai kas nors paklausia apie vietą, ir lieka {w}.",
-    "fuel.board.seen": "kaina iš {t}",
     "fuel.board.note": "Iki {k} degalinių kiekvienoje žemėje: pirmiausia tos, kurių kaina iš paskutinių {w}, pigiausias {grade} pirmas, tada paskutinės žinomos senesnės kainos, naujausios pirmos – kiekviena su diena ir laiku. Žemė nustatoma pagal artimiausią BKG savivaldybę ir prie žemių ribos gali būti netiksli. Tai mūsų stebimų degalinių imtis, o ne visos Vokietijos degalinės.",
     "fuel.board.unplaced": "Degalinių su paskutinių {w} kaina, kurių nepavyko priskirti žemei (savivaldybių registras neįkeltas): {n}.",
     "fact.roads": "pranešimai Vokietijos greitkeliuose",

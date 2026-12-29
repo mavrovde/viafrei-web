@@ -9,7 +9,7 @@ import type { StationLate } from "../features/station/late.js";
 import { cardRefreshScript } from "../lib/card-refresh.js";
 import { cardPagerScript } from "../lib/card-more.js";
 import { chargingSubmitScript } from "../lib/charging-filter.js";
-import { freshAgesScript } from "../lib/motorway-filter.js";
+import Ages from "./Ages.astro";
 
 interface Props {
   lang: Lang;
@@ -24,5 +24,5 @@ const late = read.ok ? read.value : null;
 {/* 2026-12-15: the board's rows past its read load behind the pager's fold */}
 {late?.fold && <script is:inline set:html={cardPagerScript()} />}
 {late?.evSubmit && <script is:inline set:html={chargingSubmitScript()} />}
-{late?.hasAges && <script is:inline set:html={freshAgesScript(lang)} />}
+{late?.hasAges && <Ages lang={lang} />}
 {late !== null && late.sprite !== "" && <Fragment set:html={late.sprite} />}

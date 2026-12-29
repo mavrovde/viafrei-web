@@ -9,6 +9,7 @@
  * fuel prices (asked by the object's Gemeinde, whose page the fragment links; on a fuel page without its own station),
  * the SID click; the in-place refresh is the page's one script. Without JavaScript the cards and the GET form still work.
  */
+import Ages from "./Ages.astro";
 import type { Lang } from "../site/pages.js";
 import type { ObjectArea } from "../lib/object-area.js";
 import { applyTopics, PLACE_SLOT, topicBarHtml, topicCardsOf, topicSumHtml, topicsScript, type PlaceCardId } from "../lib/topic-filter.js";
@@ -55,6 +56,7 @@ const laterScript = area.kind === "ok" && html.includes("data-vf-cards=");
         </div>
         <Fragment set:html={topicSumHtml(lang, cards, topics)} />
       </div>
+      {fuelScript && <Ages lang={lang} />}
       {fuelScript && <script is:inline set:html={placeFuelScript()} />}
       {laterScript && <script is:inline set:html={placeCardsLaterScript()} />}
       <script is:inline set:html={topicsScript(lang, slot)} />

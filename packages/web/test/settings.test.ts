@@ -282,7 +282,7 @@ describe("the defaults reproduce today's values (no change unless a variable is 
   it("the browser's values reach it through what the server renders, today's numbers at the defaults", () => {
     expect(cardRefreshScript()).toMatch(/\)\(\{"backoff":3,"sample":0\.1\}\);$/u);
     expect(cardPagerScript()).toMatch(/\)\(\{"reload":1200\}\);$/u);
-    expect(freshAgesScript("de")).toMatch(/\)\(\{"lang":"de-DE","every":30000\}\);$/u);
+    expect(freshAgesScript("de")).toMatch(/\)\(\{"lang":"de-DE","every":30000,"refreshed":\{.+\}\}\);$/u);
     const island = islandScript({ lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never });
     expect(island).toContain('"suggestMs":200,"geoPreciseMs":15000,"geoCoarseMs":7000,"geoMaxAgeMs":300000,"giveUpMs":20000,"rd":25,"rMin":1,"rMax":100');
     // the minified scripts read their configuration, never a number of their own

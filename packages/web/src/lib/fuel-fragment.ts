@@ -33,6 +33,7 @@ export function fuelAskOf(v: string | null): string | null {
  * name the caller binds) — `shown()` — resolved while the page is visible
  * (and, with `prerender`, not prerendering), so nothing is asked from a hidden
  * or speculative page —
+ * and tells the page's clock of the times in it (`AGES_JS`), before they are painted —
  * and `again(…)`, the #712 re-read of an answer the route wrapped
  * (`data-vf-refill`), while it is still the one shown, at the clamped delay —
  * and never while a person has a pager fold of it open (#1061 review B7: the
@@ -46,7 +47,7 @@ export function fuelLoaderJs(o: { readonly path: string; readonly root: string; 
   const visible = `document.hidden!==true&&document.prerendering!==true`;
   const events = ["visibilitychange", "prerenderingchange"];
   return (
-    `const load=async(n,h)=>{${o.params}if(n>0){p.set("polls",String(n));p.set("head",String(h||0))}const r=await fetch(${scriptLiteral(o.path)}+"?"+p.toString(),{credentials:"same-origin",headers:{accept:"text/html"}});const t=await r.text();if(!r.ok||!/^<div class="${o.root}[" ]/.test(t)||/<script/i.test(t))throw new Error("fuel");o.innerHTML=t;const e=o.firstElementChild,d=e?Number(e.getAttribute("data-vf-refill")):0,c=e?Number(e.getAttribute("data-vf-polls")):0,k=e?Number(e.getAttribute("data-vf-head")):0;if(d>0&&c>0)again(e,c,k,d)};` +
+    `const load=async(n,h)=>{${o.params}if(n>0){p.set("polls",String(n));p.set("head",String(h||0))}const r=await fetch(${scriptLiteral(o.path)}+"?"+p.toString(),{credentials:"same-origin",headers:{accept:"text/html"}});const t=await r.text();if(!r.ok||!/^<div class="${o.root}[" ]/.test(t)||/<script/i.test(t))throw new Error("fuel");o.innerHTML=t;if(typeof vfAges==="function")vfAges();const e=o.firstElementChild,d=e?Number(e.getAttribute("data-vf-refill")):0,c=e?Number(e.getAttribute("data-vf-polls")):0,k=e?Number(e.getAttribute("data-vf-head")):0;if(d>0&&c>0)again(e,c,k,d)};` +
     `const shown=()=>${visible}?Promise.resolve():new Promise(r=>{const v=()=>{if(${visible}){${events.map((e) => `document.removeEventListener("${e}",v);`).join("")}r()}};${events.map((e) => `document.addEventListener("${e}",v)`).join(";")}});` +
     `const again=(e,c,k,d)=>{setTimeout(async()=>{await shown();if(!o.isConnected||o.firstElementChild!==e)return;if(o.querySelector(".pager[open]")){again(e,c,k,d);return}try{await load(c,k)}catch(x){again(e,c,k,${String(FUEL_FILL_RETRY_MS)})}},Math.min(Math.max(d,${String(FUEL_FILL_MIN_MS)}),${String(FUEL_FILL_MAX_MS)}))};`
   );

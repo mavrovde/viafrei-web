@@ -83,7 +83,6 @@
     "fuel.board.landCount": "s cijenom iz posljednjih {w}: {n}",
     "fuel.board.none": "Nema cijene iz posljednjih {w}",
     "fuel.asked": "Cijene goriva pojavljuju se ovdje čim netko pita za neko mjesto i ostaju {w}.",
-    "fuel.board.seen": "cijena od {t}",
     "fuel.board.note": "Do {k} postaja po saveznoj zemlji: prvo one s cijenom iz posljednjih {w}, najjeftiniji {grade} prvi, zatim posljednje poznate starije cijene, najnovije prve – svaka s danom i vremenom. Savezna zemlja izvodi se iz najbliže općine BKG-a i na granicama ne mora biti točna. Uzorak postaja koje pratimo, a ne sve postaje u Njemačkoj.",
     "fuel.board.unplaced": "Postaje s cijenom iz posljednjih {w} koje se ne mogu svrstati ni u jednu saveznu zemlju (registar općina nije učitan): {n}.",
     "fact.roads": "obavijesti na njemačkim autocestama",

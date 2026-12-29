@@ -320,7 +320,7 @@
       "goerlitz": {
         "q": "Where is diesel cheapest in Görlitz right now?",
         "why": "Prices change several times a day and differ even between a few stations in one town: ViaFrei names the cheapest with its price and the time the station reported it.",
-        "a": "€{euro}.{cent} per litre at {station}, {address} — reported at {reported}."
+        "a": "€{euro}.{cent} per litre at {station}, {address}"
       },
       "muenchen": {
         "q": "Where is E10 petrol cheapest in Munich right now?",

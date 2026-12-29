@@ -83,7 +83,6 @@
     "fuel.board.landCount": "con un precio de las últimas {w}: {n}",
     "fuel.board.none": "Ningún precio de las últimas {w}",
     "fuel.asked": "Los precios del combustible aparecen aquí en cuanto alguien pregunta por un lugar, y se mantienen {w}.",
-    "fuel.board.seen": "precio de {t}",
     "fuel.board.note": "Hasta {k} estaciones por estado federado: primero las que tienen un precio de las últimas {w}, la más barata en {grade} primero, después los últimos precios conocidos más antiguos, los más recientes primero, cada uno con su día y su hora. El estado se deduce del municipio del BKG más cercano y puede no ser exacto junto a una frontera entre estados. Una muestra de las estaciones que observamos, no todas las de Alemania.",
     "fuel.board.unplaced": "Estaciones con un precio de las últimas {w} que no se han podido asignar a un estado (registro de municipios no cargado): {n}.",
     "fact.roads": "avisos en las autopistas de Alemania",

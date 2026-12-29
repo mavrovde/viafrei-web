@@ -83,7 +83,6 @@
     "fuel.board.landCount": "ar pēdējo {w} cenu: {n}",
     "fuel.board.none": "Pēdējo {w} cenas nav",
     "fuel.asked": "Degvielas cenas šeit parādās, kad kāds pajautā par vietu, un paliek {w}.",
-    "fuel.board.seen": "cena no {t}",
     "fuel.board.note": "Līdz {k} stacijām katrā zemē: vispirms tās, kurām ir pēdējo {w} cena, lētākais {grade} pirmais, tad pēdējās zināmās vecākās cenas, jaunākās pirmās – katra ar dienu un laiku. Zemi nosaka pēc tuvākās BKG pašvaldības, un pie zemju robežas tā var būt neprecīza. Tā ir mūsu novēroto staciju izlase, nevis visas Vācijas stacijas.",
     "fuel.board.unplaced": "Stacijas ar pēdējo {w} cenu, kuras nevarēja piesaistīt zemei (pašvaldību reģistrs nav ielādēts): {n}.",
     "fact.roads": "ziņojumi uz Vācijas autobāniem",

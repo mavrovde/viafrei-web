@@ -224,22 +224,18 @@ describe("#1065: a person's view shows the prices with no click", () => {
 });
 
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-/** Each language's price-time words ("Preis von {t}", "prix de {t}", "{t} fiyatı" …), read from the digest's own packs. */
+/** A price's own time, as every fuel card and the board print it (`shared/refreshed.ts`): the same element in every language. */
+const PRICE_TIME = /<time class="refreshed"/;
 // viafrei-web#53: the strings of the retired digest, recorded from its catalogues (test/fixtures/app-facts.json)
 const L10N = (lang: string): string => appSource(L10N_PACKS[lang] ?? `packages/digest/src/presentation/l10n/${lang}.ts`)!;
-const priceTimeWords = (lang: string): string => {
-  const m = /"fuel\.board\.seen":\s*"([^"]+)"/.exec(L10N(lang));
-  if (m === null) throw new Error(`no fuel.board.seen in ${lang}.js`);
-  return m[1]!;
-};
 const stationCountWords = (lang: string): string => {
   const m = /"fuel\.sample":\s*"([^"]+)"/.exec(L10N(lang));
   if (m === null) throw new Error(`no fuel.sample in ${lang}.js`);
   return m[1]!;
 };
 /**
- * A template's words with its `{n}`/`{t}` as a number, for a case-blind search of the page — at the start of a text
- * node or after a separator, as the fuel card and tile print it ("· Preis von 11:55", ">312 Tankstellen"), so a
+ * A template's words with its `{n}` as a number, for a case-blind search of the page — at the start of a text
+ * node or after a separator, as the fuel card and tile print it (">312 Tankstellen"), so a
  * sentence of another card that merely contains the word ("Вне станций: 2 велосипеда", shared bikes) is not one.
  */
 const templateRe = (tpl: string, slot: string): RegExp => new RegExp(`(?:^|>|·)\\s*${tpl.split(slot).map((w) => escapeRe(w)).join("\\d[\\d\\s.,:]*")}`, "i");
@@ -260,7 +256,7 @@ describe("#1065 steward C3: no place page, in any live language, carries a fuel 
     expect(body).toMatch(PRICE);
     expect(body).toMatch(STATION);
     expect(body).toMatch(FIGURE);
-    expect(body).toMatch(templateRe(priceTimeWords("de"), "{t}"));
+    expect(body).toMatch(PRICE_TIME);
   });
 
   for (const lang of LIVE_LANGS) {
@@ -279,7 +275,7 @@ describe("#1065 steward C3: no place page, in any live language, carries a fuel 
         expect(html, lang).not.toMatch(PRICE);
         expect(html, lang).not.toMatch(FIGURE);
         expect(html, lang).not.toMatch(STATION);
-        expect(html, `${lang}: the price-time words`).not.toMatch(templateRe(priceTimeWords(lang), "{t}"));
+        expect(html, `${lang}: a price's time`).not.toMatch(PRICE_TIME);
         expect(html, `${lang}: a fuel station count`).not.toMatch(templateRe(stationCountWords(lang), "{n}"));
         const head = headParts(html);
         expect(head.length, `${lang}: the head was read`).toBeGreaterThan(3);

@@ -320,7 +320,7 @@
       "goerlitz": {
         "q": "Gdje je dizel u Görlitzu trenutačno najjeftiniji?",
         "why": "Cijene se mijenjaju nekoliko puta dnevno i razlikuju se čak i među nekoliko postaja u istom gradu: ViaFrei navodi najjeftiniju s cijenom i vremenom kad ju je postaja javila.",
-        "a": "{euro},{cent} €/l na postaji {station}, {address} — javljeno u {reported}."
+        "a": "{euro},{cent} €/l na postaji {station}, {address}"
       },
       "muenchen": {
         "q": "Gdje je benzin E10 u Münchenu trenutačno najjeftiniji?",

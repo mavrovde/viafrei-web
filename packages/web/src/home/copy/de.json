@@ -83,7 +83,6 @@
     "fuel.board.landCount": "{n} mit Preis aus den letzten {w}",
     "fuel.board.none": "Kein Preis aus den letzten {w}",
     "fuel.asked": "Kraftstoffpreise erscheinen hier, sobald jemand nach einem Ort fragt, und bleiben {w} lang stehen.",
-    "fuel.board.seen": "Preis von {t}",
     "fuel.board.note": "Je Land bis zu {k} Tankstellen: zuerst die mit einem Preis aus den letzten {w}, günstigstes {grade} zuerst, danach zuletzt bekannte ältere Preise, neueste zuerst – jeder mit Tag und Uhrzeit. Das Land ist aus der nächstgelegenen Gemeinde des BKG abgeleitet und an Landesgrenzen nicht immer exakt. Eine Auswahl der Tankstellen, die wir beobachten — nicht alle in Deutschland.",
     "fuel.board.unplaced": "{n} Tankstellen mit Preis aus den letzten {w} lassen sich keinem Land zuordnen (Gemeindeverzeichnis nicht geladen).",
     "fact.roads": "Meldungen auf Deutschlands Autobahnen",

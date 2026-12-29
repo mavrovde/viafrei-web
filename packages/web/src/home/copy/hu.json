@@ -83,7 +83,6 @@
     "fuel.board.landCount": "Az utolsó {w} árával: {n}",
     "fuel.board.none": "Nincs ár az utolsó {w} időszakból",
     "fuel.asked": "Az üzemanyagárak akkor jelennek meg itt, ha valaki egy helyről kérdez, és {w} időtartamig maradnak.",
-    "fuel.board.seen": "ár: {t}",
     "fuel.board.note": "Tartományonként legfeljebb {k} kút: először azok, amelyeknek ára az utolsó {w} időszakból van, elöl a legolcsóbb {grade}, utána az utolsó ismert régebbi árak, a legújabbal kezdve – mindegyik nappal és időponttal. A tartományt a legközelebbi BKG-település alapján vezetjük le, és tartományhatáron tévedhet. Az általunk megfigyelt kutak mintája, nem minden németországi kút.",
     "fuel.board.unplaced": "Az utolsó {w} árával rendelkező kutak közül ennyit nem lehetett tartományhoz rendelni: {n} (a településjegyzék nincs betöltve).",
     "fact.roads": "bejelentés Németország autópályáin",

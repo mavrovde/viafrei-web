@@ -118,13 +118,13 @@ describe("the card", () => {
 describe("a station of the card", () => {
   const PRICES = "Preise in €/l Super E5 1,799 1,799 €/l";
   it.each<[string, Row, string]>([
-    ["its brand", {}, `Aral 1,0 km Preis von 11:00 ${PRICES}`],
-    ["none: an independent one, by its name", { brand: null, name: "Ost" }, `Freie Tankstelle Ost 1,0 km Preis von 11:00 ${PRICES}`],
-    ["a name that is the brand is said once", { name: "ARAL" }, `Aral 1,0 km Preis von 11:00 ${PRICES}`],
+    ["its brand", {}, `Aral 1,0 km aktualisiert am 27. Dezember, 11:00 Uhr ${PRICES}`],
+    ["none: an independent one, by its name", { brand: null, name: "Ost" }, `Freie Tankstelle Ost 1,0 km aktualisiert am 27. Dezember, 11:00 Uhr ${PRICES}`],
+    ["a name that is the brand is said once", { name: "ARAL" }, `Aral 1,0 km aktualisiert am 27. Dezember, 11:00 Uhr ${PRICES}`],
     ["closed: no price", { openingState: "closed" }, "Aral 1,0 km geschlossen"],
     ["none known", { prices: [] }, "Aral 1,0 km kein aktueller Preis"],
-    ["prices of one time: said once", { prices: [price("e5", 1.799), price("e10", 1.7)] }, "Aral 1,0 km Preis von 11:00 Preise in €/l Super E5 Super E10 1,799 1,799 €/l 1,700 1,700 €/l"],
-    ["of two times: each its own", { prices: [price("e5", 1.799), price("e10", 1.7, { reportedAt: hours(-2) })] }, "Aral 1,0 km Preise in €/l Super E5 Super E10 1,799 1,799 €/l Preis von 11:00 1,700 1,700 €/l Preis von 10:00"],
+    ["prices of one time: said once", { prices: [price("e5", 1.799), price("e10", 1.7)] }, "Aral 1,0 km aktualisiert am 27. Dezember, 11:00 Uhr Preise in €/l Super E5 Super E10 1,799 1,799 €/l 1,700 1,700 €/l"],
+    ["of two times: each its own", { prices: [price("e5", 1.799), price("e10", 1.7, { reportedAt: hours(-2) })] }, "Aral 1,0 km Preise in €/l Super E5 Super E10 1,799 1,799 €/l aktualisiert am 27. Dezember, 11:00 Uhr 1,700 1,700 €/l aktualisiert am 27. Dezember, 10:00 Uhr"],
   ])("%s", (_, o, text) => expect(line(o)).toBe(text));
   it("its address, with a search on the map; without one no map", () => {
     const html = card([station("Aral", { address: { street: "Weg", number: "1", place: "Köln" } })]);
@@ -265,7 +265,7 @@ describe("the fragment", () => {
   it("without a clock given, the times are told against the answer's own", async () => {
     const { cache } = cacheOf((path) => (path.endsWith("fuel-options") ? fuelRead(KEPT) : PLACE));
     const r = await placeFuelApiRoute(new Request("http://site.test/fragment/place-fuel?place=koeln&lang=de", { headers: PERSON }), { cache, timeoutMs: 1 });
-    expect(words(await r.text())).toContain("Preis von 11:00");
+    expect(words(await r.text())).toContain("aktualisiert am 27. Dezember, 11:00 Uhr");
   });
   it("the grade chosen comes first", async () => {
     expect([names((await ask("&grade=e10")).html), names((await ask("")).html)]).toEqual([["B", "A"], ["A", "B"]]);

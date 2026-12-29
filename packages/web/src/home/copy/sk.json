@@ -83,7 +83,6 @@
     "fuel.board.landCount": "s cenou za posledných {w}: {n}",
     "fuel.board.none": "Žiadna cena za posledných {w}",
     "fuel.asked": "Ceny palív sa tu objavia, len čo sa niekto opýta na nejaké miesto, a zostanú tu {w}.",
-    "fuel.board.seen": "cena z {t}",
     "fuel.board.note": "Až {k} čerpacích staníc v každej krajine: najprv tie s cenou za posledných {w}, najlacnejší {grade} prvý, potom naposledy známe staršie ceny, najnovšie prvé – každá s dňom a časom. Krajina je odvodená z najbližšej obce podľa BKG a na hraniciach krajín nemusí byť presná. Vzorka staníc, ktoré sledujeme, nie všetky stanice v Nemecku.",
     "fuel.board.unplaced": "Čerpacie stanice s cenou za posledných {w}, ktoré sa nedali priradiť krajine (register obcí nie je načítaný): {n}.",
     "fact.roads": "hlásení na diaľniciach v Nemecku",

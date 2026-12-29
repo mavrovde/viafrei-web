@@ -49,6 +49,11 @@
     "credits": "Datos: {list}",
     "creditsMore": "Fuentes y licencias"
   },
+  "refreshed": {
+    "ago": "actualizado {t}",
+    "on": "actualizado {t}",
+    "older": "Los precios más antiguos pueden haber cambiado desde entonces."
+  },
   "entries": {
     "where": {
       "between": "entre {a} y {b}",
@@ -392,7 +397,6 @@
       "disclosure": "Hasta {n} gasolineras en este tramo, en las áreas de servicio y cerca de las salidas: primero aquellas de las que tenemos precio, repartidas de forma uniforme a lo largo del tramo, después las demás por orden de la vía. Cada precio lleva su hora; uno con más de {w} es el último conocido y lleva su día y su hora. No necesariamente todas las estaciones, ni necesariamente las más baratas.",
       "serviceArea": "en el área de servicio {name}",
       "nearJunction": "cerca de {junction}",
-      "priceAt": "precio de {t}",
       "closed": "cerrada",
       "none": "No conocemos ninguna gasolinera en este tramo.",
       "refused": "Los precios solo se muestran a una persona que consulta esta página."
@@ -876,7 +880,6 @@
   },
   "fuel": {
     "nearest": "Las gasolineras más cercanas en un radio de {d}",
-    "seen": "precio de {t}",
     "caption": "Precios en {u}",
     "noGrade": "sin precio para este tipo",
     "cheapestMark": {

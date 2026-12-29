@@ -23,7 +23,8 @@ import { SETTINGS } from "../lib/settings.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
 import { MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinWhenDay, contextOf, readBlock, type BlockRead } from "./common.js";
+import { olderPricesText, refreshedHtml } from "../shared/refreshed.js";
+import { atOf, contextOf, readBlock, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { addressText, fuelFootHtml, fuelNoteHtml, GRADE_ORDER, isGrade, priceText, rulingLinesOf, type Grade } from "./place-fuel.js";
 import { isObj, num, str } from "../shared/json.js";
@@ -46,13 +47,13 @@ type MotorwayFuelStation = {
   readonly serviceArea: string | null;
   /** Closed now: by its published hours (`openingState`), or as it reported itself with a held price (`reportedClosed`). */
   readonly closed: boolean;
-  readonly prices: readonly { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: Date }[];
+  readonly prices: readonly { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: Date; readonly current: boolean }[];
 };
 
 /** One station of a `listMotorwayFuelOptions` answer; null for another shape (the whole answer is then refused). */
 export function motorwayFuelStationOf(v: unknown): MotorwayFuelStation | null {
   if (!isObj(v) || typeof v["id"] !== "string" || !Array.isArray(v["prices"])) return null;
-  const prices = v["prices"].map((p) => (isObj(p) && isGrade(p["fuel"]) && num(p["priceEur"]) !== null && typeof p["reportedAt"] === "string" && !Number.isNaN(Date.parse(p["reportedAt"])) ? { fuel: p["fuel"], priceEur: p["priceEur"] as number, reportedAt: new Date(p["reportedAt"]) } : null));
+  const prices = v["prices"].map((p) => (isObj(p) && isGrade(p["fuel"]) && num(p["priceEur"]) !== null && typeof p["reportedAt"] === "string" && !Number.isNaN(Date.parse(p["reportedAt"])) ? { fuel: p["fuel"], priceEur: p["priceEur"] as number, reportedAt: new Date(p["reportedAt"]), current: p["current"] === true } : null));
   if (prices.includes(null)) return null;
   const a = isObj(v["address"]) ? v["address"] : null;
   const address = a === null ? "" : addressText({ street: str(a["street"]), number: str(a["number"]), postcode: str(a["postcode"]), place: str(a["place"]) });
@@ -86,7 +87,7 @@ function stationRow(lang: Lang, s: MotorwayFuelStation, now: Date): string {
   if (s.prices.length === 0) return head + `<span class="pcard__fuelstate">${esc(f.noPrice)}</span>`;
   const rows = GRADE_ORDER.flatMap((g) => {
     const p = s.prices.find((x) => x.fuel === g);
-    return p === undefined ? [] : [`<tr><th scope="row">${esc(f.grades[g])}</th><td><span class="fuelst__price num">${esc(priceText(lang, p.priceEur))}</span> <span class="fuelst__seen">${esc(fill(c.priceAt, { t: berlinWhenDay(lang, p.reportedAt, now) }))}</span></td></tr>`];
+    return p === undefined ? [] : [`<tr><th scope="row">${esc(f.grades[g])}</th><td><span class="fuelst__price num">${esc(priceText(lang, p.priceEur))}</span> <span class="fuelst__seen">${refreshedHtml(lang, p.reportedAt, now)}</span></td></tr>`];
   });
   return head + `<div class="fuelst__wrap"><table class="fuelst"><caption>${esc(fill(f.caption, { u: f.unit }))}</caption><tbody>${rows.join("")}</tbody></table></div>`;
 }
@@ -104,10 +105,12 @@ function renderMotorwayFuelFromApi(lang: Lang, road: string, read: BlockRead, no
   const stations = (all as MotorwayFuelStation[]).slice(0, MOTORWAY_FUEL_MAX);
   if (stations.length === 0) return `${ROOT}${head}<p class="motorway__none">${esc(c.none)}</p></div>`;
   const windowS = num(d["windowSeconds"]);
+  const older = olderPricesText(lang, stations.flatMap((s) => (s.closed ? [] : s.prices)));
   return (
     `${ROOT}${head}` +
     (windowS === null ? "" : `<p class="motorway__note">${esc(fill(c.disclosure, { n: String(MOTORWAY_FUEL_MAX), w: duration(lang, windowS) }))}</p>`) +
     `<ul class="motorway__list">${stations.map((s) => `<li>${stationRow(lang, s, now)}</li>`).join("")}</ul>` +
+    (older === null ? "" : `<p class="motorway__note">${esc(older)}</p>`) +
     fuelFootHtml(lang, contextOf(lang, read), tk) +
     `</div>`
   );
@@ -181,8 +184,7 @@ export async function motorwayFuelApiRoute(req: Request, o: MotorwayFuelApiOptio
     const meta = metaOf(answer.envelope.meta);
     if (meta === null) return null;
     const block: BlockRead = { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
-    // each price's time is told against the answer's own instant (as every block's, `atOf`): today's a clock time,
-    // yesterday's by its word, an older one with its day (0.11.7's `berlinWhenDay`)
+    // a price's date names its year against the answer's own instant (as every block's, `atOf`)
     return { data: answer.envelope.data, html: renderMotorwayFuelFromApi(lang, road, block, o.now?.() ?? atOf(block)) };
   };
   const first = await read();

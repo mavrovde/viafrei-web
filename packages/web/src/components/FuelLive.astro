@@ -10,6 +10,7 @@
  * answer's first paragraph: the answer's words are the slot's sentence. The slots' script is printed once per page,
  * by the first slot, and wires every slot of the page once it is parsed.
  */
+import Ages from "./Ages.astro";
 import { t } from "../i18n/index.js";
 import { connectNoteHtml } from "../lib/connect-note.js";
 import { exampleFuelScript, exampleFuelSlot, type ExampleFuelKey } from "../blocks/example-fuel.js";
@@ -41,4 +42,5 @@ Astro.locals.fuelexScript = true;
   <Fragment set:html={exampleFuelSlot(lang, ex)} />
 )}
 {note && <Fragment set:html={connectNoteHtml(lang, source)} />}
+{script && <Ages lang={lang} />}
 {script && <script is:inline set:html={exampleFuelScript()} />}

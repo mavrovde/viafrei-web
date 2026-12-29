@@ -83,7 +83,6 @@
     "fuel.board.landCount": "med en pris fra de seneste {w}: {n}",
     "fuel.board.none": "Ingen pris fra de seneste {w}",
     "fuel.asked": "Brændstofpriser vises her, så snart nogen spørger om et sted, og de bliver stående i {w}.",
-    "fuel.board.seen": "pris fra {t}",
     "fuel.board.note": "Op til {k} tankstationer pr. delstat: først dem med en pris fra de seneste {w}, billigste {grade} først, derefter senest kendte ældre priser, nyeste først – hver med dag og klokkeslæt. Delstaten er udledt af den nærmeste kommune i BKG’s register og kan være forkert ved en delstatsgrænse. En stikprøve af de stationer, vi observerer, ikke hver station i Tyskland.",
     "fuel.board.unplaced": "Tankstationer med en pris fra de seneste {w}, der ikke kunne placeres i en delstat (kommuneregister ikke indlæst): {n}.",
     "fact.roads": "meldinger på Tysklands motorveje",

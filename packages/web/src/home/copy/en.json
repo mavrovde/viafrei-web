@@ -83,7 +83,6 @@
     "fuel.board.landCount": "{n} with a price from the last {w}",
     "fuel.board.none": "No price from the last {w}",
     "fuel.asked": "Fuel prices appear here once someone asks about a place, and they stay for {w}.",
-    "fuel.board.seen": "price of {t}",
     "fuel.board.note": "Up to {k} stations per state: first those with a price from the last {w}, cheapest {grade} first, then last known older prices, newest first – each with its day and time. The state is derived from the nearest BKG municipality and may be off at a state border. A sample of the stations we observe, not every station in Germany.",
     "fuel.board.unplaced": "{n} stations with a price from the last {w} could not be placed in a state (municipality register not loaded).",
     "fact.roads": "reports on Germany's motorways",

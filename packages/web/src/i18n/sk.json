@@ -320,7 +320,7 @@
       "goerlitz": {
         "q": "Kde je v Görlitzi práve najlacnejšia nafta?",
         "why": "Ceny sa menia niekoľkokrát denne a líšia sa aj medzi pár čerpacími stanicami v jednom meste: ViaFrei uvedie najlacnejšiu s cenou a časom, keď ju stanica nahlásila.",
-        "a": "{euro},{cent} €/l: {station}, {address} – nahlásené o {reported}."
+        "a": "{euro},{cent} €/l: {station}, {address}"
       },
       "muenchen": {
         "q": "Kde je v Mníchove práve najlacnejší benzín E10?",

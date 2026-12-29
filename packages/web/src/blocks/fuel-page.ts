@@ -35,7 +35,8 @@ import { placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
 import { isLang } from "../i18n/index.js";
-import { berlinWhen, blockReadOf, contextOf, sourcesFoot, type BlockRead } from "./common.js";
+import { olderPricesText, refreshedHtml } from "../shared/refreshed.js";
+import { blockReadOf, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { creditsOfSeveral } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { fuelHead } from "./heads.js";
@@ -58,7 +59,7 @@ const FUEL_PRICES_ROOT = "fuel-station";
 
 const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;
 
-type FuelPagePrice = { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: Date };
+type FuelPagePrice = { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: Date; readonly current: boolean };
 type FuelPageStation = {
   readonly id: string;
   readonly slug: string | null;
@@ -84,7 +85,7 @@ export function fuelStationOf(data: unknown): FuelPageStation | null {
   if (name === null) return null;
   const prices = data["prices"].flatMap((p): FuelPagePrice[] => {
     if (!isObj(p) || !isGrade(p["fuel"]) || num(p["priceEur"]) === null || typeof p["reportedAt"] !== "string" || Number.isNaN(Date.parse(p["reportedAt"]))) return [];
-    return [{ fuel: p["fuel"], priceEur: p["priceEur"] as number, reportedAt: new Date(p["reportedAt"]) }];
+    return [{ fuel: p["fuel"], priceEur: p["priceEur"] as number, reportedAt: new Date(p["reportedAt"]), current: p["current"] === true }];
   });
   const slug = str(data["slug"]);
   const street = [str(a["street"]), str(a["number"])].filter((x) => x !== null).join(" ");
@@ -271,7 +272,7 @@ async function nearReadOf(cache: ApiCache, lang: Lang, at: string, t: ReadTimeou
   return nearOf(card);
 }
 
-/** The price block (the main app's `renderFuelPrices`): one row per grade, its price and when it was reported, and the ruling's line with its note. */
+/** The price block (the main app's `renderFuelPrices`): one row per grade, its price and when it was refreshed, and the ruling's line with its note. */
 function renderFuelPrices(lang: Lang, read: BlockRead, s: FuelPageStation, now: Date): string | null {
   const tk = rulingLinesOf(read.meta);
   if (tk === null) return null;
@@ -282,10 +283,11 @@ function renderFuelPrices(lang: Lang, read: BlockRead, s: FuelPageStation, now: 
     const p = s.prices.find((x) => x.fuel === g);
     if (p === undefined) return [];
     const text = priceText(lang, p.priceEur);
-    return [`<tr><th scope="row">${esc(c.grades[g])}</th><td><span class="fuelst__price num">${esc(text)}</span> <span class="fuelst__seen">${esc(fill(c.seen, { t: berlinWhen(lang, p.reportedAt, now) }))}</span></td></tr>`];
+    return [`<tr><th scope="row">${esc(c.grades[g])}</th><td><span class="fuelst__price num">${esc(text)}</span> <span class="fuelst__seen">${refreshedHtml(lang, p.reportedAt, now)}</span></td></tr>`];
   });
   const table = rows.length === 0 ? `<p class="pcard__fuelstate">${esc(c.noPrice)}</p>` : `<table class="fuelst"><caption>${esc(fill(c.caption, { u: c.unit }))}</caption><tbody>${rows.join("")}</tbody></table>`;
-  return `${root}${table}${fuelFootHtml(lang, contextOf(lang, read), tk)}</div>`;
+  const older = olderPricesText(lang, s.prices);
+  return `${root}${table}${older === null ? "" : `<p class="pcard__note">${esc(older)}</p>`}${fuelFootHtml(lang, contextOf(lang, read), tk)}</div>`;
 }
 
 /**

@@ -49,6 +49,11 @@
     "credits": "Dati: {list}",
     "creditsMore": "Fonti e licenze"
   },
+  "refreshed": {
+    "ago": "aggiornato {t}",
+    "on": "aggiornato in data {t}",
+    "older": "I prezzi meno recenti potrebbero essere cambiati nel frattempo."
+  },
   "entries": {
     "where": {
       "between": "tra {a} e {b}",
@@ -392,7 +397,6 @@
       "disclosure": "Fino a {n} distributori su questo tratto – nelle aree di servizio e vicino agli svincoli: prima quelli di cui abbiamo un prezzo, distribuiti in modo uniforme lungo il tratto, poi gli altri nell’ordine del tracciato. Ogni prezzo riporta il suo orario; uno più vecchio di {w} è l’ultimo noto e riporta giorno e ora. Non necessariamente tutti i distributori, e non necessariamente i più economici.",
       "serviceArea": "nell’area di servizio {name}",
       "nearJunction": "vicino a {junction}",
-      "priceAt": "prezzo delle {t}",
       "closed": "chiuso",
       "none": "Su questo tratto non conosciamo alcun distributore.",
       "refused": "I prezzi sono mostrati solo a una persona che visualizza questa pagina."
@@ -876,7 +880,6 @@
   },
   "fuel": {
     "nearest": "I distributori più vicini entro {d}",
-    "seen": "prezzo delle {t}",
     "caption": "Prezzi in {u}",
     "noGrade": "nessun prezzo per questo carburante",
     "cheapestMark": {

@@ -320,7 +320,7 @@
       "goerlitz": {
         "q": "¿Dónde está más barato el diésel en Görlitz ahora mismo?",
         "why": "Los precios cambian varias veces al día y difieren incluso entre unas pocas estaciones de una misma ciudad: ViaFrei indica la más barata con su precio y la hora en que la estación lo notificó.",
-        "a": "{euro},{cent} € por litro en {station}, {address}, notificado a las {reported}."
+        "a": "{euro},{cent} € por litro en {station}, {address}"
       },
       "muenchen": {
         "q": "¿Dónde está más barata la gasolina E10 en Múnich ahora mismo?",

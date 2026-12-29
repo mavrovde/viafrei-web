@@ -295,10 +295,8 @@ describe("the fuel fragment (M16–M22)", () => {
     // (M21) the Tankerkönig line and the MTS-K note verbatim, with the priced rows
     expect(person.body).toContain("tankerkoenig.de");
     expect(person.body).toContain("Hinweis zu den Kraftstoffpreisdaten (MTS-K)");
-    // (M18) each price with its own time. The mock keeps the example's price age (about 15 h before the read), so before
-    // 15:20 Berlin the price is yesterday's, and the page says so by its word ("Preis von gestern, 22:41"): both are the
-    // page right, the clock hour of the run must not decide the test.
-    expect(text(person.body)).toMatch(/Preis von (gestern, )?\d{2}:\d{2}/);
+    // (M18) each price with its own time, the date in it: the page's clock tells its age from there
+    expect(text(person.body)).toMatch(/aktualisiert am \d{1,2}\. \p{L}+(?: \d{4})?, \d{2}:\d{2} Uhr/u);
     // a POST is refused (Astro's origin check answers 403 first; the route's own ALL is 405) and carries no station
     const post = await fetch(`${BASE}${MOTORWAY_FUEL_PATH}?road=A7&lang=de`, { method: "POST" });
     expect([403, 405]).toContain(post.status);

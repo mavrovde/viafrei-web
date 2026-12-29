@@ -320,7 +320,7 @@
       "goerlitz": {
         "q": "Kur Gerlicā pašlaik ir vislētākā dīzeļdegviela?",
         "why": "Cenas mainās vairākas reizes dienā un atšķiras pat starp dažām stacijām vienā pilsētā: ViaFrei nosauc lētāko ar cenu un laiku, kad stacija to ziņoja.",
-        "a": "{euro},{cent} €/l stacijā {station}, {address} — ziņots {reported}."
+        "a": "{euro},{cent} €/l stacijā {station}, {address}"
       },
       "muenchen": {
         "q": "Kur Minhenē pašlaik ir vislētākais benzīns E10?",

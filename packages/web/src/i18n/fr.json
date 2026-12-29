@@ -320,7 +320,7 @@
       "goerlitz": {
         "q": "Où le gazole est-il le moins cher à Görlitz en ce moment ?",
         "why": "Les prix changent plusieurs fois par jour et varient même entre quelques stations d’une même ville : ViaFrei indique la moins chère avec son prix et l’heure à laquelle la station l’a signalé.",
-        "a": "{euro},{cent} € le litre chez {station}, {address} — signalé à {reported}."
+        "a": "{euro},{cent} € le litre chez {station}, {address}"
       },
       "muenchen": {
         "q": "Où le sans-plomb E10 est-il le moins cher à Munich en ce moment ?",
