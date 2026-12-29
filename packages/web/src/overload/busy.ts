@@ -67,7 +67,7 @@ const BUSY_LIMITS: Limits = { pageMs: SETTINGS.pageBudgetMs, readsInTurn: SETTIN
 /** Judges one measurement after the other: null while there is room for a page. */
 export function createBusy(o: { readonly limits?: Limits; readonly now?: () => number } = {}): (load: Load) => Busy | null {
   const { pageMs, readsInTurn, afterMs, alertMs, retryAfterMinS, retryAfterMaxS } = o.limits ?? BUSY_LIMITS;
-  const now = o.now ?? (() => Date.now());
+  const now = o.now ?? (() => performance.now());
   const page = createLatch({ pageMs, afterMs, alertMs, forgetMs: alertMs });
   const cards = createLatch({ pageMs, afterMs, alertMs: 0, forgetMs: alertMs });
   return ({ loopMs, ownMs, cardsMs, readMs }) => {

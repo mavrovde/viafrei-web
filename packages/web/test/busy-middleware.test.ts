@@ -17,13 +17,14 @@ const GOOGLE = { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://
 const CURL = { "user-agent": "curl/8.0" };
 const START = Date.parse("2026-12-28T12:00:00Z");
 
-let at = START;
+let passedMs = 0;
 let lines: Record<string, unknown>[] = [];
 let unsink = (): void => undefined;
 beforeEach(() => {
   // every case begins long after the one before: the process's one judge has forgotten it
-  at += 600_000;
-  vi.useFakeTimers({ toFake: ["Date"], now: at });
+  passedMs += 600_000;
+  vi.useFakeTimers({ toFake: ["Date", "performance"], now: START });
+  vi.advanceTimersByTime(passedMs);
   lines = [];
   unsink = setLogSink((l) => void lines.push(JSON.parse(l) as Record<string, unknown>));
   clearHeldPages();
@@ -38,7 +39,7 @@ afterEach(() => {
 /** How long a page's own read waits for a permit from now on, a second later. */
 const waits = (ms: number): void => {
   vi.spyOn(siteApiLimiter(), "load").mockReturnValue({ ownMs: ms, cardsMs: ms, readMs: 50 });
-  vi.setSystemTime(Date.now() + 1000);
+  vi.advanceTimersByTime(1000);
 };
 
 async function ask(headers: Record<string, string>, path = "/de/place/koeln", route = "/[lang]/place/[slug]"): Promise<{ readonly r: Response; readonly rendered: boolean; readonly body: string }> {
@@ -54,7 +55,7 @@ async function ask(headers: Record<string, string>, path = "/de/place/koeln", ro
 async function busy(): Promise<void> {
   waits(7000);
   expect((await ask(PERSON, "/de/place/berlin")).rendered).toBe(true);
-  vi.setSystemTime(Date.now() + 500);
+  vi.advanceTimersByTime(500);
 }
 
 describe("a busy server", () => {
