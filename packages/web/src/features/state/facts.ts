@@ -3,8 +3,10 @@ import { esc, PAGE_HEAD_COPY, raw, statusLamp, type StatusLamp } from "@viafrei/
 import { type BlockRead, lampOn } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { pagedRows } from "../../lib/card-rows.js";
+import { t } from "../../i18n/index.js";
 import { TAGS } from "../../lib/dates.js";
 import { numberFormat } from "../../lib/intl-formats.js";
+import type { PlaceIndexEntry } from "../../lib/place-catalogue.js";
 import { nameHtml } from "../../shared/html.js";
 import { anyText, arr, isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
@@ -41,6 +43,13 @@ export function citiesCard(lang: Lang, r: BlockRead | null): string {
   const lamped = towns.some((c) => c.lamp !== null);
   const rows = pagedRows(lang, towns.map((c) => townHtml(lang, c)), '<ul class="statepage__cities">');
   return card("cities", t.cities, rows + (lamped ? methodP(t.citiesNote) : "") + foot(lang, r, new Set(lamped ? [TOWN_REGISTER, SWEEP] : [TOWN_REGISTER])));
+}
+
+/** Every place of the Land with a page of its own, by name, linked: a click from here to each. No card without the list or its register's credit. */
+export function placesCard(lang: Lang, code: string, places: readonly PlaceIndexEntry[] | null | undefined, facts: BlockRead | null): string {
+  if (places == null || places.length === 0 || facts === null) return "";
+  const rows = pagedRows(lang, places.map((p) => `<li>${link(placePath(lang, p.slug), p.name)}</li>`), '<ul class="statepage__cities">');
+  return card("places", `${t(lang, "search.kind.place")}: ${landName(lang, code)}`, rows + foot(lang, facts, new Set([TOWN_REGISTER])));
 }
 
 /** The two registers of the facts; where the answer credits another in their place, every line of it. */

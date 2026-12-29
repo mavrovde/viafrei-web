@@ -14,8 +14,8 @@ import { LANDS, stateCodeOf } from "../../shared/lands.js";
 import { renderStatePage } from "./page.js";
 import { readStateParts, readStateRoads, readStateRow } from "./read.js";
 
-/** The site cache, the read deadline, the clock. */
-type StateApi = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
+/** The site cache, the cache of the sitemaps' lists, the read deadline, the clock. */
+type StateApi = { readonly cache: ApiCache; readonly index?: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
 
 /** `html`: the whole page once the card reads answered. */
 type StateAnswer = PageAnswer<{ readonly slug: string; readonly code: string; readonly html: Promise<string> }>;
@@ -36,7 +36,7 @@ export async function resolveStatePage(lang: Lang, raw: string, api: StateApi): 
   const t = timeoutOf(api);
   // the page's own read asks first, so it holds its permit before the card reads queue for theirs
   const roadsP = readStateRoads(api.cache, lang, code, t);
-  const parts = readStateParts(api.cache, lang, code, t);
+  const parts = readStateParts(api.cache, lang, code, t, api.index);
   const roads = await roadsP;
   if (roads === null) return { state: "untold" };
   const html = parts.then((p) => renderStatePage(lang, code, { roads, ...p }, api.now?.() ?? new Date()));

@@ -8,7 +8,7 @@ import type { Lang } from "../../site/pages.js";
 import { SWEEP, TOWN_REGISTER } from "./rules.js";
 import { reportsOf } from "./situations.js";
 
-type StateCardId = "rail" | "weather" | "elsewhere" | "cities" | "facts" | "map";
+type StateCardId = "rail" | "weather" | "elsewhere" | "cities" | "places" | "facts" | "map";
 /** A card `state-<id>` under its title. */
 export const card = (id: StateCardId, title: string, body: string): string => `<section class="statepage__card" id="state-${id}"><h2>${esc(title)}</h2>${body}</section>`;
 export const subhead = (text: string): string => `<h3>${esc(text)}</h3>`;

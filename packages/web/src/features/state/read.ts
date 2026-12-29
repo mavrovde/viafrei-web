@@ -7,6 +7,7 @@ import { type BlockRead, readBlock } from "../../blocks/common.js";
 import type { LiveMapReads } from "../live-map/figure.js";
 import { readLiveMapWithin } from "../live-map/read.js";
 import { LIVE_MAP_READ_MS } from "../live-map/rules.js";
+import { type PlaceIndexEntry, placesOfLand } from "../../lib/place-catalogue.js";
 import type { Lang } from "../../site/pages.js";
 import { AFFECTED_PATH } from "../station/top.js";
 import { STATE_LIMITS } from "./rules.js";
@@ -34,15 +35,17 @@ export type StateReads = {
   readonly timeline?: BlockRead | null;
   /** The live map's reads, when they answered within the page's budget for its map (`LIVE_MAP_READ_MS`). */
   readonly live?: LiveMapReads | null;
+  /** The Land's places with a page of their own (`placesOfLand`, the place sitemap's list). */
+  readonly places?: readonly PlaceIndexEntry[] | null;
 };
 
 type Timeout = { readonly timeoutMs?: number };
 const CONDITIONS = "/v1/states/{state}/road-conditions" as const;
 const motorwaysOf = (code: string, more: Readonly<Record<string, string | number>> = {}) => ({ state: code, road_class: "motorway", limit: STATE_LIMITS.situations, ...more });
 
-/** The page's reads but the first, in parallel. */
-export async function readStateParts(cache: ApiCache, lang: Lang, code: string, o: Timeout = {}): Promise<Omit<StateReads, "roads">> {
-  const [jams, national, alerts, weather, facts, week, stations, long, timeline, motorways, live] = await Promise.all([
+/** The page's reads but the first, in parallel; `index`: the cache that holds the sitemaps' lists. */
+export async function readStateParts(cache: ApiCache, lang: Lang, code: string, o: Timeout = {}, index?: ApiCache): Promise<Omit<StateReads, "roads">> {
+  const [jams, national, alerts, weather, facts, week, stations, long, timeline, motorways, live, places] = await Promise.all([
     readBlock(cache, lang, CONDITIONS, motorwaysOf(code, { kinds: "jam" }), o),
     readBlock(cache, lang, "/v1/germany", {}, o),
     readBlock(cache, lang, "/v1/states/{state}/service-alerts", { state: code, limit: STATE_LIMITS.alerts }, o),
@@ -54,8 +57,9 @@ export async function readStateParts(cache: ApiCache, lang: Lang, code: string, 
     readBlock(cache, lang, "/v1/states/{state}/timeline", { state: code }, o),
     readBlock(cache, lang, "/v1/motorways", undefined, o),
     readLiveMapWithin(cache, lang, LIVE_MAP_READ_MS, o),
+    index === undefined ? null : placesOfLand(index, code, o.timeoutMs),
   ]);
-  return { jams, national, alerts, weather, facts, week, stations, long, timeline, motorways, live };
+  return { jams, national, alerts, weather, facts, week, stations, long, timeline, motorways, live, places };
 }
 
 /**
