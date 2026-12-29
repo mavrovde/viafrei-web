@@ -1,0 +1,49 @@
+[
+  {
+    "id": "cloudflare",
+    "h3": "Piegāde caur Cloudflare"
+  },
+  {
+    "p": "Visas šā pakalpojuma adreses – vietni viafrei.de un www.viafrei.de, kā arī MCP piekļuves punktu mcp.viafrei.de – vadām caur Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, ASV (“Cloudflare”) tīklu. Cloudflare kā apgrieztais starpniekserveris un satura piegādes tīkls atrodas starp pieprasījumu sūtošo ierīci un mūsu serveri: jūsu pārlūks vai programma, kas vēršas pie mūsu rīkiem, savienojas ar Cloudflare datu centru, parasti ar kādu tuvumā; tur beidzas šifrētais savienojums, un Cloudflare pieprasījumu pa jaunu, arī šifrētu savienojumu nodod mūsu serverim un atgriež tā atbildi. Mūsu serveris pieprasījumus šīm adresēm pieņem tikai no Cloudflare; Cloudflare sevi apliecina ar sertifikātu, ko atzīst tikai mūsu serveris. Mūsu e-pasta plūsma nenotiek caur Cloudflare. Turklāt Cloudflare uztur mūsu domēna vārdu serverus (DNS); noskaidrojot vārdu, Cloudflare parasti uzzina tikai tā vārdu servera adresi, kuru šim nolūkam izmanto jūsu ierīce, nevis jūsu pašu."
+  },
+  {
+    "p": "<strong>Apstrāde mūsu uzdevumā:</strong> Cloudflare apstrādā datus mūsu uzdevumā (VDAR 28. pants). Pamats ir Cloudflare Data Processing Addendum (2026. gada 3. aprīļa versija 6.4), Cloudflare pašapkalpošanās lietošanas noteikumu daļa, saskaņā ar kuriem pakalpojumu izmantojam bezmaksas plānā; tas aptver pieprasījumus gan vietnēm, gan programmēšanas saskarnēm, piemēram, mūsu MCP piekļuves punktam."
+  },
+  {
+    "p": "<strong>Apstrādātie dati:</strong> Cloudflare katru pieprasījumu kādai no šīm adresēm saņem pilnībā, tas ir,"
+  },
+  {
+    "ul": [
+      "pieprasījumu sūtošās ierīces IP adresi – vietnes gadījumā jūsu ierīces; MCP piekļuves punkta gadījumā pieprasījumu sūtošās programmas: tīklā strādājoša MI asistenta gadījumā parasti tā nodrošinātāja servera, jūsu datorā esošas programmas gadījumā jūsu ierīces,",
+      "pieprasījuma datumu un laiku,",
+      "atvērto adresi ar tās parametriem (piemēram, izvēlētās tēmas vai nosūtīts meklēšanas vārds),",
+      "pieprasījuma galvenes, tostarp pārlūka identifikāciju (User-Agent), iepriekš apmeklēto lapu (referrer), valodas iestatījumu un šīs vietnes sīkdatnes, MCP piekļuves punkta gadījumā arī sesijas identifikatoru un jebkuru citu galveni, ko sūta pieprasošā programma,",
+      "pieprasījuma saturu, piemēram, vietas meklēšanas tekstu, noapaļotu apgabalu vai vienu reizi precīzu atrašanās punktu pēc “Izmantot manu atrašanās vietu” (sk. “Jūsu vieta sākumlapā”), MCP piekļuves punkta gadījumā rīku izsaukumus ar to argumentiem, piemēram, vietu, ceļu vai koordinātām,",
+      "savienojuma tehniskās pazīmes (piemēram, TLS versiju un šifrēšanas metodi),",
+      "mūsu servera atbildi."
+    ]
+  },
+  {
+    "p": "Lai aizsargātos pret automatizētu piekļuvi, Cloudflare pēc šiem datiem novērtē, vai pieprasījums nāk no cilvēka vai no programmas. Ja Cloudflare pieprasījumu uzskata par aizdomīgu, lapas vietā tas vispirms var parādīt pārbaudes lapu, kurā Cloudflare skripts jūsu pārlūkā pārbauda pārlūka tehniskās pazīmes; parasti tas notiek bez jūsu līdzdalības. Mūsu vietnes nemainīgās datnes (piemēram, stila lapas, skriptus un attēlus) Cloudflare var īslaicīgi glabāt savos datu centros; tajās nav datu par jums. MCP piekļuves punkta atbildes Cloudflare īslaicīgi neglabā. IP adrese, ko mūsu serveri reģistrē saskaņā ar 3. punktu, ir adrese, ko Cloudflare mums nodod kā pieprasījumu sūtošās ierīces adresi."
+  },
+  {
+    "id": "cloudflare-cookies",
+    "p": "<strong>Sīkdatnes:</strong> robotu atpazīšanai Cloudflare mūsu domēnā var iestatīt sīkdatni <code>__cf_bm</code>. Pēc Cloudflare norādēm tajā ir šifrēti dati, no kuriem Cloudflare aprēķina, vai pieprasījums ir automatizēts, kā arī laika dati; tā neatbilst nevienam identifikatoram mūsu lietotnē, un Cloudflare pēc paša norādēm ar to neizseko lietotājus no vietnes uz vietni. Tā beidzas pēc 30 minūtēm bez darbības. Ja esat izgājis pārbaudes lapu, Cloudflare papildus iestata sīkdatni <code>cf_clearance</code>, kurā ir pierādījums par izturēto pārbaudi, lai jūs katrā lapā nepārbaudītu no jauna; tās derīgumu pie Cloudflare iestatām mēs, izmantojam noklusējuma vērtību 30 minūtes. Mēs paši nevienu no šīm sīkdatnēm nevērtējam. Šo sīkdatņu glabāšana un nolasīšana, kā arī jūsu pārlūka pazīmju nolasīšana pārbaudes laikā ir absolūti nepieciešama, lai mēs, neraugoties uz automatizētiem masveida pieprasījumiem, varētu jums droši piegādāt atvērto lapu (TDDDG 25. panta 2. punkta 2. apakšpunkts), un tāpēc tai nav vajadzīga piekrišana."
+  },
+  {
+    "p": "<strong>Nolūks:</strong> pakalpojuma drošība, aizsardzība pret automatizētiem masveida pieprasījumiem, uzbrukumiem un pārslodzi, kā arī ātra un uzticama lapu un atbilžu piegāde un mūsu servera, kas ir sasniedzams tikai caur Cloudflare, aizsegšana. <strong>Juridiskais pamats:</strong> VDAR 6. panta 1. punkta f) apakšpunkts; mūsu leģitīmās intereses ir uzturēt vietni un MCP piekļuves punktu apmeklētājiem un viņu programmām sasniedzamu un ātru un aizsargāt to pret uzbrukumiem un programmām, kas to izsauc masveidā un pretēji mūsu noteikumiem (sal. ar VDAR 49. apsvērumu). Sīkdatnēm papildus ir piemērojams TDDDG 25. panta 2. punkta 2. apakšpunkts, kā aprakstīts iepriekš."
+  },
+  {
+    "p": "<strong>Glabāšanas ilgums:</strong> pēc Cloudflare norādēm atsevišķu pieprasījumu žurnāli (HTTP request logs) pēc noklusējuma netiek glabāti; to glabāšanu neieslēdzam. Apkopotus vērtējumus un drošības notikumus – datus par pieprasījumiem, kurus Cloudflare ir pārbaudījis vai noraidījis un kuros var būt IP adrese, atvērtā adrese un pārlūka identifikācija – Cloudflare bezmaksas plānā pēc paša norādēm mums dara pieejamus vismaz 31 dienu savā vadības panelī; skatām tos tikai tur un nepārņemam pie sevis. Noteiktu termiņu šiem datiem Cloudflare nenorāda; saskaņā ar Data Processing Addendum Cloudflare datus glabā, kamēr tie vajadzīgi pakalpojuma sniegšanai, ilgākais līdz līguma beigām. Sīkdatnes beidzas pēc iepriekš norādītajiem termiņiem."
+  },
+  {
+    "p": "<strong>Nosūtīšana uz trešām valstīm:</strong> Cloudflare, Inc. atrodas ASV un uztur datu centrus visā pasaulē; tāpēc apstrāde ASV vai citās trešās valstīs nav izslēgta. Pamats ir Eiropas Komisijas 2023. gada 10. jūlija lēmums par aizsardzības līmeņa pietiekamību attiecībā uz EU-U.S. Data Privacy Framework (VDAR 45. pants); Cloudflare, Inc. pēc paša norādēm ir sertificēts saskaņā ar šo regulējumu. Papildus ir spēkā Data Processing Addendum nolīgtās Komisijas standarta datu aizsardzības klauzulas (VDAR 46. panta 2. punkta c) apakšpunkts), ja lēmums zaudētu spēku. Nevar izslēgt, ka ASV iestādes piekļūst šiem datiem."
+  },
+  {
+    "id": "cloudflare-widerspruch",
+    "p": "<strong>Iebildumi:</strong> pret šo apstrādi saskaņā ar VDAR 21. pantu, pamatojoties uz iemesliem saistībā ar jūsu īpašo situāciju, varat jebkurā laikā iebilst brīvā formā pa e-pastu uz iepriekš norādīto adresi. Tā kā katrs pieprasījums katrai no mūsu adresēm notiek caur Cloudflare, ceļa uz mūsu vietni vai mūsu rīkiem, apejot Cloudflare, nav: arī katra programma, kas izmanto mūsu rīkus, tos sasniedz caur mcp.viafrei.de un tātad caur Cloudflare. Bez šīs apstrādes mēs jums nevaram sniegt ne vietni, ne mūsu rīkus; no tās varat izvairīties, tikai neatverot mūsu adreses. Dati, uz kuriem balstās mūsu atbildes, ir atvērtie dati; katra atbilde norāda savu avotu, no kura šos datus varat saņemt arī bez mums."
+  },
+  {
+    "p": "Papildu informācija no Cloudflare: <a href=\"https://www.cloudflare.com/privacypolicy/\" rel=\"noopener noreferrer\">cloudflare.com/privacypolicy</a>, Data Processing Addendum: <a href=\"https://www.cloudflare.com/cloudflare-customer-dpa/\" rel=\"noopener noreferrer\">cloudflare.com/cloudflare-customer-dpa</a>, un Cloudflare sīkdatnes: <a href=\"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/\" rel=\"noopener noreferrer\">developers.cloudflare.com</a>."
+  }
+]

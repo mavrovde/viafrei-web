@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Comptage des visiteurs sans cookies"
+  },
+  {
+    "p": "Afin de savoir combien de personnes utilisent ce site, nous exploitons statistiquement sur notre propre serveur le journal d’accès décrit au point 3. Rien n’est enregistré ni lu sur votre appareil à cet effet : pas de cookie, pas de stockage local, pas de pixel de comptage, pas de script. Seules sont utilisées les informations que votre navigateur envoie de toute façon lors de la consultation d’une page."
+  },
+  {
+    "p": "<strong>Comment nous comptons :</strong> afin qu’un visiteur ne soit compté qu’une fois par jour, un programme forme à partir de l’adresse IP (pour IPv6, uniquement de ses 64 premiers bits) et de l’identification du navigateur une valeur de contrôle cryptographique (HMAC-SHA-256). La clé nécessaire est générée à nouveau et de manière aléatoire pour chaque jour civil, gardée uniquement en mémoire vive et écartée après l’exploitation du jour ; elle n’est jamais enregistrée. Les valeurs de contrôle ne sont pas enregistrées non plus. Sans la clé, une valeur de contrôle ne permet ni de retrouver l’adresse IP ni d’attribuer une visite d’un autre jour au même visiteur. Qui vient deux jours est compté les deux jours. Les consultations ayant la même valeur de contrôle et séparées de 30 minutes au plus sont comptées comme une visite ; une visite se termine au plus tard avec le jour civil."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Ce qui est enregistré :</strong> exclusivement des totaux. Par jour : le nombre de visiteurs et de visites ; combien de visites comprenaient 1, 2, 3, 4–5, 6–10 ou plus de 10 pages ; le nombre de consultations par page et par langue (sur les pages d’autoroute, par autoroute) ; le nombre de visites par page d’entrée, par domaine référent (par exemple « google.com », sans chemin et sans termes de recherche ; un domaine d’où proviennent moins de trois visites en un jour, seulement comme « autres ») et par moteur de recherche ; le nombre de consultations par classe d’appareil (ordinateur, appareil mobile, tablette, ou « autres » si aucune de ces trois n’est reconnaissable). Par heure, uniquement le nombre total de visites et de consultations. Aucun de ces totaux n’est ventilé selon un autre. La classe d’appareil est déduite de l’identification du navigateur ; l’identification elle-même n’est pas enregistrée. Il n’y a dans ces statistiques ni adresse IP, ni ligne par visiteur ou par visite, ni profil d’utilisation."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Consultations automatiques :</strong> les consultations par des moteurs de recherche et autres programmes automatiques sont filtrées – les programmes qui se font connaître comme tels dans leur identification de navigateur, et les consultations qui, ce jour-là, ne chargent aucun des fichiers nécessaires à l’affichage de la page ou qui correspondent, par leur fréquence et leur schéma, à une consultation automatique. Ce classement n’a lieu que pendant l’exploitation, en mémoire vive ; seul est enregistré le nombre de consultations ainsi filtrées par jour. À cet effet, aucune liste d’adresses n’est tenue et aucune adresse n’est recherchée."
+  },
+  {
+    "p": "<strong>Finalité et base juridique :</strong> art. 6, paragraphe 1, point f), du RGPD. Notre intérêt légitime est de savoir combien de personnes ce service gratuit atteint et quelles pages et langues sont nécessaires, afin de l’exploiter et de l’améliorer. Un comptage uniquement avec consentement ne refléterait pas l’utilisation, même approximativement. L’exploitation est un traitement ultérieur des données collectées selon le point 3 à une finalité compatible avec celle-ci (art. 6, paragraphe 4, du RGPD). Un consentement selon le § 25 TDDDG n’est pas requis, car aucune information n’est enregistrée sur votre appareil ni lue à partir de celui-ci."
+  },
+  {
+    "p": "<strong>Durée de conservation :</strong> les journaux sous-jacents sont supprimés après sept jours, comme décrit au point 3. Les totaux journaliers et horaires ne permettent aucune conclusion sur des personnes en particulier et sont conservés sans limite de durée."
+  },
+  {
+    "p": "<strong>Destinataires :</strong> aucun. L’exploitation a lieu exclusivement sur notre serveur en Allemagne, que notre hébergeur (point 2) exploite pour notre compte. Ni les journaux ni les totaux journaliers ne sont transmis à des tiers ; Google Analytics ne reçoit rien non plus de ce comptage."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Votre droit d’opposition (art. 21 du RGPD)"
+      },
+      {
+        "p": "Vous pouvez vous opposer à tout moment au comptage des visiteurs. Le plus simple est de le faire de manière automatisée (art. 21, paragraphe 5, du RGPD) : si votre navigateur envoie le signal « Global Privacy Control » (Sec-GPC: 1) ou « Do Not Track » (DNT: 1), vos consultations ne sont pas comptées ; elles n’entrent ni dans le nombre de visiteurs ni dans un autre total journalier. Vous pouvez aussi vous opposer sans formalité par e-mail à l’adresse indiquée ci-dessus. Comme nous ne pouvons pas reconnaître vos consultations dans les statistiques (art. 11 du RGPD), une opposition ne peut techniquement être mise en œuvre que par l’un de ces signaux ; nous vous le signalons dans notre réponse. La journalisation selon le point 3 pour la protection de l’exploitation n’en est pas affectée ; ces journaux sont supprimés après sept jours, comme décrit à cet endroit."
+      }
+    ]
+  }
+]

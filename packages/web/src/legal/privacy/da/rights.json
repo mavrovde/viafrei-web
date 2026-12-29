@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Kontakt pr. e-mail"
+  },
+  {
+    "p": "Skriver du til os på den adresse, der er nævnt ovenfor, behandler vi udelukkende dine data for at behandle din henvendelse (artikel 6, stk. 1, litra f), i GDPR, ved kontraktlige anliggender artikel 6, stk. 1, litra b), i GDPR). Beskederne slettes, så snart henvendelsen er afsluttet, og ingen lovbestemte opbevaringsfrister er til hinder for det."
+  },
+  {
+    "h2": "7. Dine rettigheder"
+  },
+  {
+    "p": "Over for os har du ret til:"
+  },
+  {
+    "ul": [
+      "indsigt i de data, der er gemt om dig (artikel 15 i GDPR),",
+      "berigtigelse af urigtige data (artikel 16 i GDPR),",
+      "sletning (artikel 17 i GDPR),",
+      "begrænsning af behandling (artikel 18 i GDPR),",
+      "dataportabilitet (artikel 20 i GDPR),",
+      "indsigelse mod en behandling på grundlag af artikel 6, stk. 1, litra f), i GDPR (artikel 21 i GDPR) — om besøgstællingen se <a href=\"#widerspruch-besucherzaehlung\">oplysningen om indsigelse under punkt 4</a>."
+    ]
+  },
+  {
+    "p": "For at udøve dem er en besked uden formkrav til den e-mailadresse, der er nævnt ovenfor, nok."
+  },
+  {
+    "h2": "8. Ret til at indgive klage til en tilsynsmyndighed"
+  },
+  {
+    "p": [
+      "Uafhængigt af dette kan du indgive klage til en tilsynsmyndighed for databeskyttelse efter artikel 77 i GDPR. Kompetent er ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "databeskyttelsesmyndigheden i den tyske delstat, hvor den dataansvarlige har hjemsted"
+      },
+      "; du kan også henvende dig til tilsynsmyndigheden på dit sædvanlige opholdssted."
+    ]
+  },
+  {
+    "h2": "9. Oplysninger om udbyderen"
+  },
+  {
+    "p": "Den dataansvarliges navn og adresse findes også i <a href=\"{imprint}\">kolofonen</a>."
+  }
+]

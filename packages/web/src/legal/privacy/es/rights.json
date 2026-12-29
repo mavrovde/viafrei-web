@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Contacto por correo electrónico"
+  },
+  {
+    "p": "Si nos escribe a la dirección indicada arriba, tratamos sus datos exclusivamente para atender su consulta (art. 6, apartado 1, letra f), del RGPD; en asuntos contractuales, art. 6, apartado 1, letra b), del RGPD). Los mensajes se eliminan en cuanto la consulta está resuelta y no se oponen plazos legales de conservación."
+  },
+  {
+    "h2": "7. Sus derechos"
+  },
+  {
+    "p": "Frente a nosotros tiene derecho a:"
+  },
+  {
+    "ul": [
+      "el acceso a los datos guardados sobre su persona (art. 15 del RGPD),",
+      "la rectificación de datos inexactos (art. 16 del RGPD),",
+      "la supresión (art. 17 del RGPD),",
+      "la limitación del tratamiento (art. 18 del RGPD),",
+      "la portabilidad de los datos (art. 20 del RGPD),",
+      "la oposición a un tratamiento basado en el art. 6, apartado 1, letra f), del RGPD (art. 21 del RGPD) — sobre el recuento de visitantes, véase la <a href=\"#widerspruch-besucherzaehlung\">nota sobre la oposición en el punto 4</a>."
+    ]
+  },
+  {
+    "p": "Para ejercerlos basta un mensaje sin formalidades a la dirección de correo electrónico indicada arriba."
+  },
+  {
+    "h2": "8. Derecho a presentar una reclamación ante una autoridad de control"
+  },
+  {
+    "p": [
+      "Con independencia de ello, puede presentar una reclamación ante una autoridad de control de protección de datos conforme al art. 77 del RGPD. La autoridad competente es ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "la autoridad de protección de datos del estado federado alemán en el que está establecido el responsable del tratamiento"
+      },
+      "; también puede dirigirse a la autoridad de control de su residencia habitual."
+    ]
+  },
+  {
+    "h2": "9. Datos del proveedor"
+  },
+  {
+    "p": "El nombre y la dirección del responsable del tratamiento figuran también en el <a href=\"{imprint}\">aviso legal</a>."
+  }
+]

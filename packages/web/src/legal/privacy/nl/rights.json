@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Contact per e-mail"
+  },
+  {
+    "p": "Schrijf je ons op het hierboven genoemde adres, dan verwerken we je gegevens uitsluitend om je vraag te behandelen (art. 6, lid 1, onder f), AVG, bij contractuele aangelegenheden art. 6, lid 1, onder b), AVG). De berichten worden verwijderd zodra de vraag is afgehandeld en geen wettelijke bewaartermijnen zich daartegen verzetten."
+  },
+  {
+    "h2": "7. Je rechten"
+  },
+  {
+    "p": "Je hebt tegenover ons recht op:"
+  },
+  {
+    "ul": [
+      "inzage in de over jou opgeslagen gegevens (art. 15 AVG),",
+      "rectificatie van onjuiste gegevens (art. 16 AVG),",
+      "gegevenswissing (art. 17 AVG),",
+      "beperking van de verwerking (art. 18 AVG),",
+      "overdraagbaarheid van gegevens (art. 20 AVG),",
+      "bezwaar tegen een verwerking op grond van art. 6, lid 1, onder f), AVG (art. 21 AVG) — zie voor de bezoekerstelling de <a href=\"#widerspruch-besucherzaehlung\">aanwijzing over bezwaar onder punt 4</a>."
+    ]
+  },
+  {
+    "p": "Om ze uit te oefenen volstaat een vormvrij bericht aan het hierboven genoemde e-mailadres."
+  },
+  {
+    "h2": "8. Recht om een klacht in te dienen bij een toezichthoudende autoriteit"
+  },
+  {
+    "p": [
+      "Los daarvan kun je op grond van art. 77 AVG een klacht indienen bij een toezichthoudende autoriteit voor gegevensbescherming. Bevoegd is ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "de gegevensbeschermingsautoriteit van de Duitse deelstaat waar de verwerkingsverantwoordelijke is gevestigd"
+      },
+      "; je kunt je ook wenden tot de toezichthoudende autoriteit van je gewone verblijfplaats."
+    ]
+  },
+  {
+    "h2": "9. Gegevens van de aanbieder"
+  },
+  {
+    "p": "Naam en adres van de verwerkingsverantwoordelijke staan ook in het <a href=\"{imprint}\">colofon</a>."
+  }
+]

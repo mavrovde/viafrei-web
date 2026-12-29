@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Zaštita od preopterećenja"
+  },
+  {
+    "p": "Ako kapacitet naših poslužitelja na trenutak nije dovoljan da se stranica s podacima iz naše baze podataka učita na vrijeme, tu stranicu ne započinjemo. Umjesto toga dobivate kratku obavijest koja stranicu nakon kratkog vremena, u pravilu najkasnije nakon minute, sama ponovno otvara. Samo stranicu pretraživanja u tom slučaju prikazujemo cijelu, ljudima jednako kao i programima, s porukom da rezultati trenutačno nisu dostupni; ona se ne otvara sama ponovno. O tome odlučuje samo izmjereno stanje naših poslužitelja; ono u tom trenutku vrijedi jednako za sve zahtjeve. Za to ne brojimo koliko stranica jedan priključak otvara, ne ocjenjujemo vašu IP adresu, ne postavljamo kolačić i ništa ne spremamo na vaš uređaj."
+  },
+  {
+    "p": "Neovisno o tome Cloudflare i naš web-poslužitelj radi zaštite od masovnih zahtjeva ograničavaju koliko zahtjeva u kratkom vremenu smije doći s jedne IP adrese. Za to kratkotrajno broje zahtjeve po IP adresi; zahtjevi iznad toga odbijaju se. Dolazi li zahtjev od čovjeka ili od programa, aplikacija web-mjesta za trajanje zahtjeva izvodi iz identifikacije preglednika, tehničkih zaglavlja i Cloudflareove oznake: programi ne dobivaju cijene goriva, a umjesto obavijesti samo prazan odgovor."
+  },
+  {
+    "p": "Ako stranicu zbog nedostatka kapaciteta poslužitelja ne možemo započeti, potvrđenim tražilicama i AI asistentima odgovaramo, ako postoji, verzijom stranice koja je posljednja izrađena za takav zahtjev. Ne prepoznajemo ih samo po identifikaciji preglednika, nego tek kada je potvrđena i njihova IP adresa. Ta se provjera provodi prije aplikacije web-mjesta: Cloudflare (gore pod „<a href=\"#cloudflare\">Isporuka putem Cloudflarea</a>”) označava zahtjeve alata za indeksiranje koje smatra potvrđenima, a naš web-poslužitelj uspoređuje IP adresu zahtjeva koji se predstavlja kao Googleov ili Bingov alat za indeksiranje s rasponima adresa koje ti operateri objavljuju. Aplikacija web-mjesta čita samo taj rezultat, koji se šalje uz zahtjev; sama ne pita nijednu uslugu naziva, ne dohvaća raspone adresa i ne čuva rezultat provjere. Aplikacija web-mjesta rezultat ne sprema. Pojedine njezine radne poruke daju prepoznati da je zahvaćen potvrđen alat za indeksiranje, ali ne i koji, i ne sadrže ni IP adresu ni identifikaciju preglednika; web-poslužitelj bilježi ga samo u izvedenim podacima svojeg zapisnika pristupa (gore pod „Web-mjesto viafrei.de”, brisanje nakon sedam dana)."
+  },
+  {
+    "p": "Ako stranicu ne započnemo, aplikacija web-mjesta o tome zapisuje retke u svoj zapisnik kontejnera: obrazac adrese stranice (na primjer stranice mjesta, bez mjesta), izmjereno vrijeme čekanja, vrijeme nakon kojeg ponovni zahtjev ima smisla, statusni kod, trajanje obrade i je li prikazana kratka obavijest – bez IP adrese i bez identifikacije preglednika. Ti retci mogu ući u tablicu poruka o pogreškama (dolje) i ondje se, kako je opisano pod „<a href=\"#fehlermeldungen\">Poruke o pogreškama naših usluga</a>”, brišu nakon 30 dana. U zapisniku pristupa web-mjesta (gore) odgovor se pojavljuje kao svaki drugi samo sa svojim statusnim kodom."
+  },
+  {
+    "p": "<strong>Svrha:</strong> dostupnost i sigurnost ove usluge. <strong>Pravna osnova:</strong> čl. 6. st. 1. točka (f) GDPR-a; naš je legitimni interes održati stranice dostupnima posjetiteljima i onda kada automatizirani zahtjevi preopterećuju poslužitelj (usp. uvodnu izjavu 49 GDPR-a)."
+  },
+  {
+    "p": "Prethodni TLS posrednički poslužitelj (Caddy) za domenu viafrei.de ne vodi zapisnik pristupa. Ondje nastaju samo radne poruke usluge (na primjer pogreške pri uspostavi veze); one ulaze u dnevnik systemd poslužitelja i podliježu njegovu ograničenju veličine i vremena."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "Kod unosa s podatkom o mjestu prikazujemo poveznice koje mjesto otvaraju u OpenStreetMapu, u Google Mapsu, u Apple Mapsu ili u aplikaciji za karte vašeg uređaja. Koja se od tih poveznica pojavljuje, naš poslužitelj izvodi samo iz identifikacije preglednika (User-Agent) vašeg zahtjeva (Android, iPhone/iPad ili drugi uređaj); to se razvrstavanje ne bilježi u zapisnike i ne pripisuje nijednoj osobi. Prije klika ne postoji veza s tim pružateljima. Tek kada kliknete takvu poveznicu, vaš uređaj poziva dotičnog pružatelja i pritom mu prenosi koordinate ili adresu unosa te, kao pri svakom otvaranju stranice, vašu IP adresu i identifikaciju preglednika; adresa naše stranice pritom se ne šalje. Za daljnju obradu odgovoran je dotični pružatelj; vrijedi njegova izjava o privatnosti. Pravna osnova za odabir poveznice jest čl. 6. st. 1. točka (f) GDPR-a; naš je legitimni interes ponuditi vam mjesto u odgovarajućoj aplikaciji za karte."
+  }
+]

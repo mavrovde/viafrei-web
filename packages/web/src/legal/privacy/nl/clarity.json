@@ -1,0 +1,43 @@
+[
+  {
+    "id": "clarity",
+    "section": [
+      {
+        "h3": "Microsoft Clarity — met dezelfde toestemming"
+      },
+      {
+        "p": "Op de startpagina, de pagina’s “Verbinden”, “Ontwikkelaars” en “Bedrijven” en het overzicht van de snelwegen gebruiken we met dezelfde toestemming Microsoft Clarity; op de pagina’s van de afzonderlijke snelwegen draait Clarity niet, ook al gebruiken we daar Google Analytics. Clarity wordt pas geladen nadat je in het meldingsvenster op “Akkoord” hebt geklikt; tot dan ontstaat er geen verbinding met Microsoft en wordt er geen cookie van Microsoft geplaatst. Weiger je, dan blijft het daarbij."
+      },
+      {
+        "p": "<strong>Aanbieder en verantwoordelijkheid:</strong> Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Ierland, en Microsoft Corporation, One Microsoft Way, Redmond, WA 98052, VS (“Microsoft”). Anders dan Google bij Google Analytics is Microsoft bij Clarity <em>niet</em> onze verwerker: volgens de gebruiksvoorwaarden van Microsoft Clarity zijn wij en Microsoft elk zelfstandig verantwoordelijk voor de gegevens. Voor het opnemen van Clarity in onze pagina’s en voor het verzamelen en doorgeven van de gegevens aan Microsoft zijn wij verantwoordelijk; voor alles wat Microsoft daarna met de gegevens doet, is Microsoft verantwoordelijk. Je rechten (punt 7) kun je bij ons en bij Microsoft uitoefenen."
+      },
+      {
+        "p": "<strong>Wat wordt verzameld:</strong> hoe je de pagina gebruikt — muisbewegingen, klikken, tikken en scrollen en de opbouw van de pagina die je ziet —, waaruit Clarity sessie-opnamen en heatmaps maakt; daarnaast het adres van de pagina met de parameters ervan (bijvoorbeeld de gekozen onderwerpen van de startpagina — nooit je plaats en nooit een zoekterm die je hebt ingevoerd), bij een klik op een link het doel ervan (uitzonderingen in de volgende alinea), de titel van de pagina, de pagina waar je vandaan kwam, voor zover je browser die doorgeeft (van onze eigen pagina’s geeft hij die niet door), apparaat, besturingssysteem, browser, schermgrootte en je IP-adres, waaruit Microsoft het land afleidt, en een pseudoniem kenmerk in de cookies <code>_clck</code> (een jaar) en <code>_clsk</code> (een dag). Microsoft kan bovendien eigen cookies plaatsen en lezen op de domeinen <code>clarity.ms</code> en <code>bing.com</code> (bijvoorbeeld <code>MUID</code> en <code>CLID</code>)."
+      },
+      {
+        "p": "<strong>Wat verborgen blijft:</strong> alle teksten van de pagina en alles wat je invoert, zijn gemaskeerd en worden niet naar Microsoft verzonden — ook de getoonde plaatsen, prijzen en livewaarden niet; afbeeldingen en linkdoelen verschijnen niet in de opname. De pagina zelf markeert haar hele inhoud om te worden gemaskeerd, en het project is bij Microsoft ingesteld op strikte maskering. Klik je in een gebied waarvan de inhoud van je plaats afhangt (op de startpagina de getoonde plaats en de kaarten ervan) of op brandstofinformatie, dan beëindigt de pagina Clarity vóór de klik voor de rest van deze paginaweergave; zo bereikt geen link die je plaats of een tankstation noemt Microsoft."
+      },
+      {
+        "p": "<strong>Ons doel:</strong> begrijpen hoe de pagina’s worden gebruikt en waar ze haperen (bijvoorbeeld herhaalde of vruchteloze klikken), om ze te verbeteren. We combineren deze gegevens met geen enkele andere gegevensbron, gebruiken ze niet voor reclame, maken geen profielen en trekken geen conclusies over afzonderlijke personen."
+      },
+      {
+        "p": "<strong>Doelen van Microsoft:</strong> Microsoft verzamelt en ontvangt deze gegevens ook om Microsoft Advertising aan te bieden. Volgens de gebruiksvoorwaarden van Clarity mag Microsoft de persoonsgegevens overeenkomstig zijn privacyverklaring voor eigen doelen gebruiken, waaronder de verbetering van zijn producten en diensten en het maken van gebruikersprofielen, ook voor reclame, en niet-persoonsgebonden gegevens ook voor onderzoek en voor het trainen van AI-modellen. Met je instemming delen we Clarity mee dat je instemt met opslag voor analyse en niet met opslag voor reclame (toestemmingssignaal met <code>ad_Storage</code> “denied”); hoe Microsoft dit signaal bij zijn eigen doelen in acht neemt, bepaalt Microsoft. Je toestemming omvat deze doorgifte aan Microsoft; zonder toestemming wordt Clarity niet geladen."
+      },
+      {
+        "p": "<strong>Rechtsgrond:</strong> je toestemming op grond van art. 6, lid 1, onder a), AVG; voor het opslaan en uitlezen van informatie op je apparaat § 25 lid 1 TDDDG."
+      },
+      {
+        "p": "<strong>Doorgifte naar de VS:</strong> Microsoft verwerkt de gegevens ook in de VS. Microsoft neemt naar eigen zeggen deel aan het EU-U.S. Data Privacy Framework, waarvoor het adequaatheidsbesluit van de Europese Commissie van 10 juli 2023 geldt (art. 45 AVG)."
+      },
+      {
+        "p": "<strong>Bewaartermijn:</strong> in Clarity zijn sessie-opnamen tot 30 dagen na de opname voor ons beschikbaar; als favoriet gemarkeerde opnamen, een door Microsoft willekeurig gekozen steekproef van opnamen en de heatmaps tot negen maanden. Hoelang Microsoft de gegevens voor zijn eigen doelen bewaart, volgt uit de privacyverklaring van Microsoft. De cookies vervallen na de hierboven genoemde termijnen."
+      },
+      {
+        "p": "<strong>Intrekking:</strong> de intrekking hierboven geldt ook voor Clarity: ze verwijdert je opgeslagen beslissing en de cookies <code>_clck</code> en <code>_clsk</code> van deze website; daarna wordt Clarity niet meer geladen tot je opnieuw toestemt. Op deze pagina zelf draait Clarity nooit. De cookies van Microsoft op <code>clarity.ms</code> en <code>bing.com</code> kunnen wij niet verwijderen; dat kun je doen in de instellingen van je browser. De rechtmatigheid van de verwerking tot aan de intrekking blijft onverlet."
+      },
+      {
+        "p": "Meer informatie bij Microsoft: <a href=\"https://privacy.microsoft.com/nl-nl/privacystatement\" rel=\"noopener noreferrer\">privacy.microsoft.com/nl-nl/privacystatement</a> en de gebruiksvoorwaarden van Clarity: <a href=\"https://clarity.microsoft.com/terms\" rel=\"noopener noreferrer\">clarity.microsoft.com/terms</a>."
+      }
+    ]
+  }
+]

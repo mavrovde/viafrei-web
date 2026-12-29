@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Veri sorumlusu"
+  },
+  {
+    "p": "Genel Veri Koruma Tüzüğü (GDPR) anlamında veri sorumlusu:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Almanya<br>E-posta: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Almanya<br>E-posta: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefon: {phone}"
+  },
+  {
+    "p": "Veri koruma görevlisi atanmamıştır; GDPR m. 37 veya Alman Federal Veri Koruma Yasası (BDSG) § 38 koşulları oluşmamıştır."
+  }
+]

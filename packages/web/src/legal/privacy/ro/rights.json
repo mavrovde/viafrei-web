@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Contactarea prin e-mail"
+  },
+  {
+    "p": "Dacă ne scrieți la adresa indicată mai sus, prelucrăm datele dumneavoastră exclusiv pentru a trata solicitarea dumneavoastră (art. 6 alin. (1) lit. (f) GDPR, la chestiuni contractuale art. 6 alin. (1) lit. (b) GDPR). Mesajele sunt șterse de îndată ce solicitarea este rezolvată și nu se opun termene legale de păstrare."
+  },
+  {
+    "h2": "7. Drepturile dumneavoastră"
+  },
+  {
+    "p": "Față de noi aveți dreptul la:"
+  },
+  {
+    "ul": [
+      "acces la datele salvate despre persoana dumneavoastră (art. 15 GDPR),",
+      "rectificarea datelor inexacte (art. 16 GDPR),",
+      "ștergere (art. 17 GDPR),",
+      "restricționarea prelucrării (art. 18 GDPR),",
+      "portabilitatea datelor (art. 20 GDPR),",
+      "opoziție față de o prelucrare întemeiată pe art. 6 alin. (1) lit. (f) GDPR (art. 21 GDPR) — pentru numărătoarea vizitatorilor a se vedea <a href=\"#widerspruch-besucherzaehlung\">indicația privind opoziția de la punctul 4</a>."
+    ]
+  },
+  {
+    "p": "Pentru exercitarea lor este suficient un mesaj fără formalități la adresa de e-mail indicată mai sus."
+  },
+  {
+    "h2": "8. Dreptul de a depune o plângere la o autoritate de supraveghere"
+  },
+  {
+    "p": [
+      "Independent de aceasta, puteți depune o plângere la o autoritate de supraveghere a protecției datelor în temeiul art. 77 GDPR. Autoritatea competentă este ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "autoritatea pentru protecția datelor a landului german în care își are sediul operatorul"
+      },
+      "; vă puteți adresa și autorității de supraveghere de la reședința dumneavoastră obișnuită."
+    ]
+  },
+  {
+    "h2": "9. Date despre furnizor"
+  },
+  {
+    "p": "Numele și adresa operatorului se găsesc și în <a href=\"{imprint}\">datele legale</a>."
+  }
+]

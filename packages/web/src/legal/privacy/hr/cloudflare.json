@@ -1,0 +1,49 @@
+[
+  {
+    "id": "cloudflare",
+    "h3": "Isporuka putem Cloudflarea"
+  },
+  {
+    "p": "Sve adrese ove usluge – web-mjesto viafrei.de i www.viafrei.de te MCP pristupnu točku mcp.viafrei.de – vodimo preko mreže tvrtke Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, SAD („Cloudflare”). Cloudflare stoji kao obrnuti posrednički poslužitelj i mreža za isporuku sadržaja između uređaja koji šalje zahtjev i našeg poslužitelja: vaš preglednik, ili program koji postavlja upite našim alatima, spaja se s Cloudflareovim podatkovnim centrom, u pravilu s nekim u blizini; ondje završava šifrirana veza, a Cloudflare zahtjev novom, također šifriranom vezom prosljeđuje našem poslužitelju i vraća njegov odgovor. Naš poslužitelj zahtjeve za te adrese prima samo od Cloudflarea; Cloudflare mu se pritom identificira certifikatom koji priznaje samo naš poslužitelj. Naš promet e-pošte ne ide preko Cloudflarea. Cloudflare uz to vodi poslužitelje naziva (DNS) naše domene; pri razlučivanju naziva Cloudflare u pravilu saznaje samo adresu poslužitelja naziva kojim se vaš uređaj za to služi, a ne vašu vlastitu."
+  },
+  {
+    "p": "<strong>Obrada u naše ime:</strong> Cloudflare podatke obrađuje u naše ime (čl. 28. GDPR-a). Osnova je Cloudflareov Data Processing Addendum (verzija 6.4 od 3. travnja 2026.), sastavni dio Cloudflareovih samoposlužnih uvjeta upotrebe, prema kojima se uslugom koristimo u besplatnoj tarifi; obuhvaća zahtjeve prema web-mjestima jednako kao i prema programskim sučeljima poput naše MCP pristupne točke."
+  },
+  {
+    "p": "<strong>Obrađeni podaci:</strong> Cloudflare svaki zahtjev za jednu od tih adresa prima u cijelosti, to jest"
+  },
+  {
+    "ul": [
+      "IP adresu uređaja koji šalje zahtjev – kod web-mjesta vašeg uređaja; kod MCP pristupne točke programa koji postavlja zahtjev: kod AI asistenta koji radi na mreži u pravilu poslužitelja njegova pružatelja, kod programa na vašem računalu vašeg uređaja,",
+      "datum i vrijeme zahtjeva,",
+      "otvorenu adresu s njezinim parametrima (na primjer odabrane teme ili poslani traženi pojam),",
+      "zaglavlja zahtjeva, među njima identifikaciju preglednika (User-Agent), prethodno posjećenu stranicu (referrer), postavku jezika i kolačiće ovog web-mjesta, a kod MCP pristupne točke i identifikator sesije i svako drugo zaglavlje koje šalje program koji postavlja zahtjev,",
+      "sadržaj zahtjeva, na primjer tekst pretraživanja mjesta, zaokruženo područje ili jednokratno točan položaj nakon „Koristi moju lokaciju” (vidi „Vaše mjesto na početnoj stranici”), a kod MCP pristupne točke pozive alata s njihovim argumentima, na primjer mjesto, cestu ili koordinate,",
+      "tehnička obilježja veze (na primjer verziju TLS-a i metodu šifriranja),",
+      "odgovor našeg poslužitelja."
+    ]
+  },
+  {
+    "p": "Radi zaštite od automatiziranih pristupa Cloudflare na temelju tih podataka procjenjuje dolazi li zahtjev od čovjeka ili od programa. Ako Cloudflare zahtjev smatra sumnjivim, umjesto stranice može najprije prikazati stranicu za provjeru, na kojoj Cloudflareova skripta u vašem pregledniku ispituje tehnička obilježja preglednika; to se većinom događa bez vašeg sudjelovanja. Nepromjenjive datoteke našeg web-mjesta (na primjer stilske listove, skripte i slike) Cloudflare može privremeno pohraniti u svojim podatkovnim centrima; one ne sadrže podatke o vama. Odgovore MCP pristupne točke Cloudflare ne pohranjuje privremeno. IP adresa koju naši poslužitelji bilježe prema točki 3 jest adresa koju nam Cloudflare prosljeđuje kao adresu uređaja koji šalje zahtjev."
+  },
+  {
+    "id": "cloudflare-cookies",
+    "p": "<strong>Kolačići:</strong> za prepoznavanje botova Cloudflare pod našom domenom može postaviti kolačić <code>__cf_bm</code>. Prema Cloudflareu on sadrži šifrirane podatke iz kojih Cloudflare izračunava je li zahtjev automatiziran, te vremenske podatke; ne odgovara nijednom identifikatoru u našoj aplikaciji, a Cloudflare njime prema vlastitim navodima ne prati korisnike od web-mjesta do web-mjesta. Istječe nakon 30 minuta bez aktivnosti. Ako ste prošli stranicu za provjeru, Cloudflare dodatno postavlja kolačić <code>cf_clearance</code>, koji sadrži dokaz o položenoj provjeri, kako vas se ne bi na svakoj stranici ponovno provjeravalo; njegovu valjanost postavljamo mi kod Cloudflarea, upotrebljavamo zadanu vrijednost od 30 minuta. Mi sami ne analiziramo nijedan od tih kolačića. Pohrana i čitanje tih kolačića te čitanje obilježja vašeg preglednika pri provjeri nužni su kako bismo vam stranicu koju otvarate unatoč automatiziranim masovnim zahtjevima mogli sigurno isporučiti (§ 25 st. 2 br. 2 TDDDG) i stoga ne zahtijevaju privolu."
+  },
+  {
+    "p": "<strong>Svrha:</strong> sigurnost usluge, zaštita od automatiziranih masovnih zahtjeva, napada i preopterećenja te brza i pouzdana isporuka stranica i odgovora i zaklanjanje našeg poslužitelja, koji je dostupan samo preko Cloudflarea. <strong>Pravna osnova:</strong> čl. 6. st. 1. točka (f) GDPR-a; naš je legitimni interes održati web-mjesto i MCP pristupnu točku dostupnima i brzima za posjetitelje i njihove programe te ih zaštititi od napada i od programa koji ih pozivaju masovno i protivno našim pravilima (usp. uvodnu izjavu 49 GDPR-a). Za kolačiće dodatno vrijedi § 25 st. 2 br. 2 TDDDG, kako je gore opisano."
+  },
+  {
+    "p": "<strong>Trajanje pohrane:</strong> prema Cloudflareu pojedini se zapisnici zahtjeva (HTTP request logs) prema zadanim postavkama ne čuvaju; njihovo čuvanje ne uključujemo. Sažete analize i sigurnosne događaje – podatke o zahtjevima koje je Cloudflare provjerio ili odbio i koji mogu sadržavati IP adresu, otvorenu adresu i identifikaciju preglednika – Cloudflare nam u besplatnoj tarifi prema vlastitim navodima stavlja na raspolaganje najmanje 31 dan na svojoj nadzornoj ploči; pregledavamo ih samo ondje i ne preuzimamo ih k sebi. Fiksni rok za te podatke Cloudflare ne navodi; prema Data Processing Addendumu Cloudflare podatke čuva dok su potrebni za pružanje usluge, najduže do kraja ugovora. Kolačići istječu nakon gore navedenih rokova."
+  },
+  {
+    "p": "<strong>Prijenos u treće zemlje:</strong> Cloudflare, Inc. ima sjedište u SAD-u i vodi podatkovne centre u cijelom svijetu; obrada u SAD-u ili u drugim trećim zemljama stoga nije isključena. Osnova je odluka Europske komisije o primjerenosti za EU-U.S. Data Privacy Framework od 10. srpnja 2023. (čl. 45. GDPR-a); Cloudflare, Inc. prema vlastitim je navodima certificiran u tom okviru. Dopunski vrijede standardne klauzule Komisije o zaštiti podataka dogovorene u Data Processing Addendumu (čl. 46. st. 2. točka (c) GDPR-a), ako bi odluka prestala vrijediti. Ne može se isključiti da tijela SAD-a pristupe tim podacima."
+  },
+  {
+    "id": "cloudflare-widerspruch",
+    "p": "<strong>Prigovor:</strong> protiv te obrade možete u svakom trenutku na temelju čl. 21. GDPR-a, iz razloga povezanih s vašom posebnom situacijom, uložiti prigovor, neformalno e-poštom na gore navedenu adresu. Budući da se svaki zahtjev za svaku od naših adresa vodi preko Cloudflarea, ne postoji put do našeg web-mjesta ili do naših alata mimo Cloudflarea: i svaki program koji upotrebljava naše alate dolazi do njih preko mcp.viafrei.de, a time i preko Cloudflarea. Bez te obrade ne možemo vam pružiti ni web-mjesto ni naše alate; izbjeći je možete samo tako da ne otvarate naše adrese. Podaci na kojima se temelje naši odgovori otvoreni su podaci; svaki odgovor navodi svoj izvor, od kojeg te podatke možete dobiti i bez nas."
+  },
+  {
+    "p": "Više informacija od Cloudflarea: <a href=\"https://www.cloudflare.com/privacypolicy/\" rel=\"noopener noreferrer\">cloudflare.com/privacypolicy</a>, Data Processing Addendum: <a href=\"https://www.cloudflare.com/cloudflare-customer-dpa/\" rel=\"noopener noreferrer\">cloudflare.com/cloudflare-customer-dpa</a>, i Cloudflareovi kolačići: <a href=\"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/\" rel=\"noopener noreferrer\">developers.cloudflare.com</a>."
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Prise de contact par e-mail"
+  },
+  {
+    "p": "Si vous nous écrivez à l’adresse indiquée ci-dessus, nous traitons vos informations exclusivement pour traiter votre demande (art. 6, paragraphe 1, point f), du RGPD ; pour les questions contractuelles, art. 6, paragraphe 1, point b), du RGPD). Les messages sont supprimés dès que la demande est réglée et qu’aucun délai légal de conservation ne s’y oppose."
+  },
+  {
+    "h2": "7. Vos droits"
+  },
+  {
+    "p": "Vous disposez à notre égard des droits suivants :"
+  },
+  {
+    "ul": [
+      "accès aux données enregistrées vous concernant (art. 15 du RGPD),",
+      "rectification des données inexactes (art. 16 du RGPD),",
+      "effacement (art. 17 du RGPD),",
+      "limitation du traitement (art. 18 du RGPD),",
+      "portabilité des données (art. 20 du RGPD),",
+      "opposition à un traitement fondé sur l’art. 6, paragraphe 1, point f), du RGPD (art. 21 du RGPD) — pour le comptage des visiteurs, voir l’<a href=\"#widerspruch-besucherzaehlung\">indication sur l’opposition au point 4</a>."
+    ]
+  },
+  {
+    "p": "Pour les exercer, un message sans formalité à l’adresse e-mail indiquée ci-dessus suffit."
+  },
+  {
+    "h2": "8. Droit d’introduire une réclamation auprès d’une autorité de contrôle"
+  },
+  {
+    "p": [
+      "Indépendamment de cela, vous pouvez introduire une réclamation auprès d’une autorité de contrôle de la protection des données conformément à l’art. 77 du RGPD. L’autorité compétente est ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "l’autorité de protection des données du Land allemand où est établi le responsable du traitement"
+      },
+      "; vous pouvez également vous adresser à l’autorité de contrôle de votre résidence habituelle."
+    ]
+  },
+  {
+    "h2": "9. Indications sur le fournisseur"
+  },
+  {
+    "p": "Le nom et l’adresse du responsable du traitement figurent également dans les <a href=\"{imprint}\">mentions légales</a>."
+  }
+]

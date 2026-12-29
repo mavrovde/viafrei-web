@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Počítání návštěvníků bez cookies"
+  },
+  {
+    "p": "Abychom věděli, kolik lidí tento web používá, vyhodnocujeme přístupový protokol popsaný v bodě 3 statisticky na našem vlastním serveru. Ve vašem zařízení se k tomu nic neukládá ani nečte: žádná cookie, žádná místní paměť, žádný počítací pixel, žádný skript. Používají se jen údaje, které váš prohlížeč při otevření stránky posílá tak jako tak."
+  },
+  {
+    "p": "<strong>Takto počítáme:</strong> aby byl návštěvník za jeden den počítán jen jednou, tvoří program z IP adresy (u IPv6 jen z jejích prvních 64 bitů) a identifikace prohlížeče kryptografickou kontrolní hodnotu (HMAC-SHA-256). Klíč k tomu se pro každý kalendářní den vytváří nově a náhodně, drží se jen v pracovní paměti a po vyhodnocení dne se zahodí; nikdy se neukládá. Neukládají se ani kontrolní hodnoty. Bez klíče nelze z kontrolní hodnoty ani získat zpět IP adresu, ani přiřadit návštěvu z jiného dne stejnému návštěvníkovi. Kdo přijde ve dvou dnech, počítá se v obou dnech. Požadavky se stejnou kontrolní hodnotou, mezi nimiž uplyne nejvýše 30 minut, počítáme jako jednu návštěvu; návštěva končí nejpozději s kalendářním dnem."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Co se ukládá:</strong> výhradně součty. Za den: počet návštěvníků a návštěv; kolik návštěv zahrnovalo 1, 2, 3, 4–5, 6–10 nebo více než 10 stránek; počet zobrazení podle stránky a jazyka (na stránkách dálnic podle dálnice); počet návštěv podle vstupní stránky, podle domény původu (například „google.com“, bez cesty a bez hledaných výrazů; doména, ze které v jednom dni přišly méně než tři návštěvy, jen jako „ostatní“) a podle vyhledávače; počet zobrazení podle třídy zařízení (počítač, mobilní zařízení, tablet nebo „ostatní“, nelze-li žádné z těchto tří rozpoznat). Za hodinu jen celkový počet návštěv a zobrazení. Žádný z těchto součtů se nečlení podle jiného. Třída zařízení se odvozuje z identifikace prohlížeče; samotná identifikace se neukládá. IP adresa, řádek na návštěvníka nebo na návštěvu ani profil používání v této statistice nejsou."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Automatické požadavky:</strong> požadavky vyhledávačů a jiných automatických programů se odfiltrují – programů, které se tak ve své identifikaci prohlížeče označují, a požadavků, které v daný den nenačtou žádný ze souborů potřebných k zobrazení stránky nebo které četností a vzorem odpovídají automatickému požadavku. Toto zařazení probíhá jen během vyhodnocení v pracovní paměti; ukládá se jen počet takto odfiltrovaných požadavků za den. Nevede se k tomu seznam adres a žádná adresa se nevyhledává."
+  },
+  {
+    "p": "<strong>Účel a právní základ:</strong> čl. 6 odst. 1 písm. f) GDPR. Naším oprávněným zájmem je vědět, kolik lidí tato bezplatná služba zasáhne a které stránky a jazyky jsou potřeba, abychom ji mohli provozovat a zlepšovat. Počítání jen se souhlasem by používání nezobrazilo ani přibližně. Vyhodnocení je dalším zpracováním údajů shromážděných podle bodu 3 pro účel, který je s tím slučitelný (čl. 6 odst. 4 GDPR). Souhlas podle § 25 TDDDG není potřeba, protože se ve vašem zařízení neukládají ani z něj nečtou žádné informace."
+  },
+  {
+    "p": "<strong>Doba uchovávání:</strong> protokoly, z nichž se vychází, se po sedmi dnech mažou, jak je popsáno v bodě 3. Denní a hodinové součty neumožňují závěry o jednotlivých osobách a uchovávají se bez časového omezení."
+  },
+  {
+    "p": "<strong>Příjemci:</strong> žádní. Vyhodnocení běží výhradně na našem serveru v Německu, který naším jménem provozuje náš poskytovatel hostingu (bod 2). Protokoly ani denní součty se nepředávají třetím stranám; z tohoto počítání nic nedostává ani Google Analytics."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Vaše právo vznést námitku (čl. 21 GDPR)"
+      },
+      {
+        "p": "Proti počítání návštěvníků můžete kdykoli vznést námitku. Nejjednodušší je to automatizovaně (čl. 21 odst. 5 GDPR): posílá-li váš prohlížeč signál „Global Privacy Control“ (Sec-GPC: 1) nebo „Do Not Track“ (DNT: 1), vaše požadavky se nepočítají; nezahrnou se ani do počtu návštěvníků, ani do jiného denního součtu. Námitku můžete vznést i neformálně e-mailem na výše uvedenou adresu. Protože vaše požadavky ve statistice nedokážeme rozpoznat (čl. 11 GDPR), lze námitku technicky provést jen jedním z těchto signálů; upozorníme vás na to ve své odpovědi. Protokolování podle bodu 3 na ochranu provozu tím zůstává nedotčeno; tyto protokoly se po sedmi dnech mažou, jak je tam popsáno."
+      }
+    ]
+  }
+]

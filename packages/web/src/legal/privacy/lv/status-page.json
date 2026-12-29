@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Agrākā stāvokļa lapa un vadības konsole (slēgtas 2026. gada 18. novembrī)"
+  },
+  {
+    "p": "Līdz 2026. gada 18. novembrim adresē status.viafrei.de uzturējām stāvokļa lapu un adresē admin.viafrei.de — vadības konsoli; abas bija pieejamas tikai uzturētājam. Abas adreses ir izslēgtas, un to ieraksti vārdu dienestā dzēsti. Konsoles sīkdatnes (uzturētāja pieteikšanās) vairs netiek iestatītas. Vietnes viafrei.de un MCP piekļuves punkta apmeklētāji konsolē nekad nav reģistrēti: tā nesaglabāja datus no viņu pieprasījumiem, un par stāvokļa lapas atvēršanu piekļuves žurnālu nerakstījām."
+  },
+  {
+    "p": "Saglabāts paliek konsoles audita žurnāls. Par katru ierakstu tajā ir laiks, rīkojusies persona (uzturētājs), darbība, skartā funkcija vai iestatījums, vērtības pirms un pēc, rezultāts un uzturētāja IP adrese, no kuras nāca pieprasījums; tas attiecas tikai uz uzturētāja darbībām (VDAR 6. panta 1. punkta f) apakšpunkts: darbības izmaiņu izsekojamība, ļaunprātīgas izmantošanas atpazīšana). Vēlāk to mainīt nevar, ar vienu izņēmumu: divpadsmit mēnešus pēc ieraksta tā IP adrese tiek automātiski dzēsta; pēc tam ieraksts saglabājas bez IP adreses un vairs nav attiecināms ne uz vienu personu, izņemot uzturētāju. Mūsu nakts rezerves kopijās adrese vēl ir, līdz attiecīgā kopija kārtējā maiņā tiek dzēsta; glabājam tikai septiņas jaunākās kopijas. Šā paziņojuma brīdī audita žurnālā ierakstu nav. Saglabāta paliek arī apkopotā darbības statistika (pieprasījumu un datu avotu skaitīšanas vērtības bez datiem par atsevišķām personām)."
+  }
+]

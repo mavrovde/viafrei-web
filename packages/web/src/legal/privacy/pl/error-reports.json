@@ -1,0 +1,9 @@
+[
+  {
+    "id": "fehlermeldungen",
+    "h3": "Komunikaty o błędach naszych usług"
+  },
+  {
+    "p": "Aby móc wyjaśniać awarie także po ponownym uruchomieniu lub aktualizacji naszych usług, program na naszym serwerze co pięć minut i przed każdą aktualizacją przenosi ostrzeżenia i komunikaty o błędach naszych usług – serwera MCP, aplikacji witryny, usługi tworzącej karty, bazy danych i pobierania danych – z ich dzienników kontenerów do tabeli naszej bazy danych na tym serwerze. Dzienniki serwera WWW, który dostarcza witrynę (wyżej w części „Witryna viafrei.de”), nie są nimi objęte. Dla każdego komunikatu zapisywane są tylko: usługa, rodzaj błędu jako stały kod, funkcja, której dotyczy (na przykład nazwa narzędzia lub rodzaj strony, nigdy pełny otwierany adres), kod stanu HTTP, czas przetwarzania, skrócony do 300 znaków tekst komunikatu i skrócony do 2 KB raport techniczny oraz, dla każdej godziny, moment i liczba. Przed zapisaniem usuwamy z tekstu adresy IP, identyfikatory sesji, klucze dostępu i inne identyfikatory, współrzędne i identyfikatory obszarów, liczby z dwoma lub więcej miejscami po przecinku, ciągi od pięciu cyfr, parametry żądań oraz wszystko, co stoi w cudzysłowie. Argumenty narzędzi, teksty wyszukiwania, miejsca lub obszary, o które pytano, identyfikacje przeglądarek (User-Agent), pliki cookie i treści żądań nie są zapisywane. Wpisy czyta tylko operator, bezpośrednio w bazie danych i wyłącznie w trybie odczytu; nie są nikomu przekazywane, nie są włączane do nocnej kopii zapasowej i są automatycznie usuwane po 30 dniach; przy każdym wdrożeniu sprawdzamy, czy nie istnieje starszy wpis. <strong>Cel:</strong> wykrywanie, wyjaśnianie i usuwanie awarii. <strong>Podstawa prawna:</strong> o ile po tym oczyszczeniu wpisy zawierają jeszcze dane osobowe, art. 6 ust. 1 lit. f) RODO; naszym prawnie uzasadnionym interesem jest bezpieczne i bezawaryjne działanie serwisu."
+  }
+]

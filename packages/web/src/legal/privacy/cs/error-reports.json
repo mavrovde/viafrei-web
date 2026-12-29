@@ -1,0 +1,9 @@
+[
+  {
+    "id": "fehlermeldungen",
+    "h3": "Chybová hlášení našich služeb"
+  },
+  {
+    "p": "Abychom mohli objasnit poruchy i po restartu nebo aktualizaci našich služeb, přebírá program na našem serveru každých pět minut a před každou aktualizací varování a chybová hlášení našich služeb – serveru MCP, aplikace webu, služby, která vytváří karty, databáze a stahování dat – z jejich protokolů kontejnerů do tabulky naší databáze na tomto serveru. Protokoly webového serveru, který web doručuje (výše v části „Web viafrei.de“), k nim nepatří. Ke každému hlášení se ukládají jen: služba, druh chyby jako pevný kód, dotčená funkce (například název nástroje nebo druh stránky, nikdy úplná otevřená adresa), stavový kód HTTP, doba zpracování, text hlášení zkrácený na 300 znaků a technická zpráva zkrácená na 2 KB a za každou hodinu čas a počet. Před uložením z textu odstraníme IP adresy, identifikátory relací, přístupové klíče a jiné identifikátory, souřadnice a identifikátory oblastí, čísla se dvěma nebo více desetinnými místy, řady od pěti číslic, parametry požadavků a vše, co je v uvozovkách. Argumenty nástrojů, hledané texty, místa nebo oblasti, na které se někdo ptal, identifikace prohlížečů (User-Agent), cookies a obsahy požadavků se neukládají. Záznamy čte jen provozovatel, přímo v databázi a s právem pouze ke čtení; nikomu se nepředávají, nezahrnují se do noční zálohy a po 30 dnech se automaticky mažou; při každém nasazení kontrolujeme, že neexistuje starší záznam. <strong>Účel:</strong> poznat, objasnit a odstranit poruchy. <strong>Právní základ:</strong> pokud záznamy po tomto vyčištění ještě obsahují osobní údaje, čl. 6 odst. 1 písm. f) GDPR; naším oprávněným zájmem je bezpečný a bezporuchový provoz služby."
+  }
+]

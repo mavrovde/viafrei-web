@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Fichiers journaux du serveur"
+  },
+  {
+    "p": "Ce service se compose de deux adresses : le site viafrei.de (également www.viafrei.de) et le point d’accès MCP mcp.viafrei.de, par lequel les assistants IA interrogent nos outils. Des journaux différents en résultent. L’ancienne page d’état et la console d’exploitation sont arrêtées (voir <a href=\"#statusseite\">ci-dessous</a>)."
+  },
+  {
+    "h3": "Site viafrei.de"
+  },
+  {
+    "p": "Lors de la consultation de viafrei.de, le serveur web qui diffuse le site (nginx) écrit une entrée dans un journal d’accès. Sont enregistrés :"
+  },
+  {
+    "ul": [
+      "l’adresse IP de l’appareil à l’origine de la requête,",
+      "la date et l’heure de la requête,",
+      "la ligne de requête (méthode, adresse demandée, version du protocole),",
+      "le code d’état HTTP et la quantité de données transférée en octets,",
+      "la page consultée auparavant (référent), si le navigateur l’envoie,",
+      "l’identification du navigateur (User-Agent),",
+      "des classements de la requête déduits par le serveur : si Cloudflare l’a marquée comme robot vérifié d’un moteur de recherche ou d’une IA, si l’adresse IP se trouve dans les plages d’adresses publiées de l’exploitant dont l’identification du navigateur indique le robot, de quel type est l’identification du navigateur (moteur de recherche, robot, outil SEO ou aucun) et si ces listes d’adresses datent de 14 jours au plus,",
+      "les signaux « Global Privacy Control » (Sec-GPC) et « Do Not Track » (DNT), si votre navigateur les envoie."
+    ]
+  },
+  {
+    "p": "<strong>Finalité :</strong> l’exploitation technique, la stabilité et la sécurité du service — en particulier la détection et le suivi des incidents et des accès abusifs — ainsi que le comptage des visiteurs décrit au point 4."
+  },
+  {
+    "p": "<strong>Base juridique :</strong> art. 6, paragraphe 1, point f), du RGPD. Notre intérêt légitime est le fonctionnement sûr et sans incident de ce site. Ces données ne sont pas regroupées avec d’autres sources de données ni exploitées à des fins publicitaires."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Durée de conservation :</strong> les journaux d’accès et d’erreurs sont écrits chaque nuit à minuit (heure allemande) dans un nouveau fichier, et chaque fichier est supprimé automatiquement le septième jour suivant. Si le serveur web n’était pas en service à ce moment, la suppression est rattrapée au prochain démarrage ; à chaque déploiement, nous vérifions en outre qu’aucune entrée ne date de plus de sept jours et une heure. Il n’y a ni sauvegarde ni archivage de ces journaux ; les entrées plus anciennes n’existent plus nulle part."
+  }
+]

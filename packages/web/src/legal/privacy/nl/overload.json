@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Bescherming tegen overbelasting"
+  },
+  {
+    "p": "Is de capaciteit van onze servers een ogenblik niet toereikend om een pagina met gegevens uit onze database op tijd te laden, dan beginnen we die pagina niet. Je krijgt in plaats daarvan een korte melding die de pagina na korte tijd, in de regel uiterlijk na een minuut, vanzelf opnieuw opent. Alleen de zoekpagina tonen we in dat geval volledig, aan mensen net als aan programma’s, met de melding dat de resultaten op dit moment niet beschikbaar zijn; ze opent zichzelf niet opnieuw. Daarover beslist alleen de gemeten toestand van onze servers; die geldt op dat ogenblik voor alle opvragingen gelijk. We tellen daarvoor niet hoeveel pagina’s een aansluiting opvraagt, beoordelen je IP-adres daarvoor niet, plaatsen geen cookie en slaan niets op je apparaat op."
+  },
+  {
+    "p": "Los daarvan begrenzen Cloudflare en onze webserver ter bescherming tegen massale opvragingen hoeveel verzoeken in korte tijd van één IP-adres mogen komen. Daarvoor tellen ze de verzoeken per IP-adres kortstondig; verzoeken daarboven worden geweigerd. Of een verzoek van een mens of een programma komt, leidt de websitetoepassing voor de duur van het verzoek af uit de browseridentificatie, technische headers en de markering van Cloudflare: programma’s krijgen geen brandstofprijzen en in plaats van de melding alleen een leeg antwoord."
+  },
+  {
+    "p": "Kunnen we een pagina wegens gebrek aan servercapaciteit niet beginnen, dan antwoorden we bevestigde zoekmachines en AI-assistenten, voor zover aanwezig, met de versie van de pagina die het laatst voor zo’n opvraging is gemaakt. We herkennen ze niet alleen aan hun browseridentificatie, maar pas wanneer ook hun IP-adres is bevestigd. Deze controle vindt vóór de websitetoepassing plaats: Cloudflare (hierboven onder “<a href=\"#cloudflare\">Levering via Cloudflare</a>”) markeert verzoeken van crawlers die Cloudflare als bevestigd beschouwt, en onze webserver vergelijkt het IP-adres van een verzoek dat zich als crawler van Google of Bing voordoet, met de adresbereiken die deze exploitanten publiceren. De websitetoepassing leest alleen dit resultaat, dat met het verzoek wordt meegegeven; ze bevraagt zelf geen naamdienst, haalt geen adresbereiken op en bewaart geen controleresultaat. De websitetoepassing slaat het resultaat niet op. Sommige van haar bedrijfsmeldingen laten zien dat een bevestigde crawler was getroffen, maar niet welke, en bevatten noch IP-adres noch browseridentificatie; de webserver legt het alleen vast in de afgeleide gegevens van zijn toegangslogboek (hierboven onder “Website viafrei.de”, verwijdering na zeven dagen)."
+  },
+  {
+    "p": "Beginnen we een pagina niet, dan schrijft de websitetoepassing daarover regels in haar containerlogboek: het sjabloon van het pagina-adres (bijvoorbeeld dat van een plaatspagina, zonder de plaats), de gemeten wachttijd, de tijd waarna een nieuwe opvraging zinvol is, de statuscode, de verwerkingsduur en of de korte melding is getoond – zonder IP-adres en zonder browseridentificatie. Deze regels kunnen in de tabel van foutmeldingen (hieronder) terechtkomen en worden daar, zoals beschreven onder “<a href=\"#fehlermeldungen\">Foutmeldingen van onze diensten</a>”, na 30 dagen verwijderd. In het toegangslogboek van de website (hierboven) verschijnt het antwoord zoals elk ander alleen met zijn statuscode."
+  },
+  {
+    "p": "<strong>Doel:</strong> de beschikbaarheid en de veiligheid van deze dienst. <strong>Rechtsgrond:</strong> art. 6, lid 1, onder f), AVG; ons gerechtvaardigd belang is de pagina’s voor bezoekers ook dan bereikbaar te houden wanneer geautomatiseerde opvragingen de server overbelasten (vgl. overweging 49 AVG)."
+  },
+  {
+    "p": "De voorgeschakelde TLS-proxy van de server (Caddy) houdt voor het domein viafrei.de geen toegangslogboek bij. Daar ontstaan alleen bedrijfsmeldingen van de dienst (bijvoorbeeld fouten bij het opbouwen van de verbinding); ze komen in het systemd-journaal van de server terecht en vallen onder de begrenzing daarvan in grootte en tijd."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "Bij vermeldingen met een plaatsaanduiding tonen we links die de plek openen in OpenStreetMap, in Google Maps, in Apple Kaarten of in de kaartenapp van je apparaat. Welke van deze links verschijnt, leidt onze server alleen af uit de browseridentificatie (User-Agent) van je verzoek (Android, iPhone/iPad of een ander apparaat); deze indeling wordt niet gelogd en aan geen persoon toegewezen. Vóór een klik bestaat er geen verbinding met deze aanbieders. Pas wanneer je op zo’n link klikt, roept je apparaat de betreffende aanbieder op en geeft het daarbij de coördinaten of het adres van de vermelding door en, zoals bij elke paginaweergave, je IP-adres en browseridentificatie; het adres van onze pagina wordt daarbij niet meegestuurd. Voor de verdere verwerking is de betreffende aanbieder verantwoordelijk; zijn privacyverklaring geldt. De rechtsgrond voor de keuze van de link is art. 6, lid 1, onder f), AVG; ons gerechtvaardigd belang is je de plek in de passende kaartenapp aan te bieden."
+  }
+]

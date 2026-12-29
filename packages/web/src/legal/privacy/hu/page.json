@@ -1,0 +1,11 @@
+{
+  "title": "Adatvédelmi nyilatkozat",
+  "binding": "Ez fordítás; a {link} az irányadó.",
+  "bindingLink": "német szöveg",
+  "addressPending": "A cím később kerül kiegészítésre",
+  "withdraw": {
+    "label": "Hozzájárulás visszavonása",
+    "done": "Az elmentett döntését töröltük.",
+    "none": "Ezen az eszközön nem volt elmentett döntés."
+  }
+}

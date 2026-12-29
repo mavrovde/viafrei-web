@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Prevádzkovateľ"
+  },
+  {
+    "p": "Prevádzkovateľom v zmysle všeobecného nariadenia o ochrane údajov (GDPR) je:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Nemecko<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Nemecko<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefón: {phone}"
+  },
+  {
+    "p": "Zodpovedná osoba nie je určená; podmienky čl. 37 GDPR ani § 38 nemeckého spolkového zákona o ochrane údajov (BDSG) nie sú splnené."
+  }
+]

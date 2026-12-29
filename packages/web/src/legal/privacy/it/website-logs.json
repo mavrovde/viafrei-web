@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. File di log del server"
+  },
+  {
+    "p": "Questo servizio è composto da due indirizzi: il sito viafrei.de (anche www.viafrei.de) e il punto di accesso MCP mcp.viafrei.de, tramite il quale gli assistenti IA interrogano i nostri strumenti. Per essi si producono log diversi. La precedente pagina di stato e la console operativa sono dismesse (si veda <a href=\"#statusseite\">sotto</a>)."
+  },
+  {
+    "h3": "Sito viafrei.de"
+  },
+  {
+    "p": "All’apertura di viafrei.de il server web che distribuisce il sito (nginx) scrive una voce in un log di accesso. Vengono rilevati:"
+  },
+  {
+    "ul": [
+      "l’indirizzo IP del dispositivo richiedente,",
+      "la data e l’ora della richiesta,",
+      "la riga di richiesta (metodo, indirizzo richiesto, versione del protocollo),",
+      "il codice di stato HTTP e la quantità di dati trasferita in byte,",
+      "la pagina visitata in precedenza (referrer), se il browser la invia,",
+      "l’identificazione del browser (User-Agent),",
+      "classificazioni della richiesta ricavate dal server: se Cloudflare l’ha contrassegnata come crawler verificato di un motore di ricerca o di un’IA, se l’indirizzo IP si trova negli intervalli di indirizzi pubblicati del gestore il cui crawler è indicato dall’identificazione del browser, di che tipo è l’identificazione del browser (motore di ricerca, crawler, strumento SEO o nessuno) e se questi elenchi di indirizzi hanno al massimo 14 giorni,",
+      "i segnali «Global Privacy Control» (Sec-GPC) e «Do Not Track» (DNT), se il Suo browser li invia."
+    ]
+  },
+  {
+    "p": "<strong>Finalità:</strong> il funzionamento tecnico, la stabilità e la sicurezza del servizio — in particolare l’individuazione e la ricostruzione di guasti e accessi abusivi — nonché il conteggio dei visitatori descritto al punto 4."
+  },
+  {
+    "p": "<strong>Base giuridica:</strong> art. 6, paragrafo 1, lettera f), del GDPR. Il nostro legittimo interesse è il funzionamento sicuro e senza guasti di questo sito. Questi dati non vengono combinati con altre fonti di dati né analizzati a fini pubblicitari."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Periodo di conservazione:</strong> i log di accesso e di errore vengono scritti ogni notte a mezzanotte (ora tedesca) in un nuovo file, e ogni file viene cancellato automaticamente il settimo giorno successivo. Se in quel momento il server web non era in funzione, la cancellazione viene recuperata al successivo avvio; a ogni distribuzione verifichiamo inoltre che nessuna voce sia più vecchia di sette giorni e un’ora. Non esistono backup né archiviazione di questi log; le voci più vecchie non esistono più da nessuna parte."
+  }
+]

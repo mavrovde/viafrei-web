@@ -1,0 +1,11 @@
+{
+  "title": "Paziņojums par konfidencialitāti",
+  "binding": "Šis ir tulkojums; saistošs ir {link}.",
+  "bindingLink": "teksts vācu valodā",
+  "addressPending": "Adrese tiks papildināta",
+  "withdraw": {
+    "label": "Atsaukt piekrišanu",
+    "done": "Jūsu saglabātais lēmums ir izdzēsts.",
+    "none": "Šajā ierīcē nebija saglabāts neviens lēmums."
+  }
+}

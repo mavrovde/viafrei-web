@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Výber tém"
+  },
+  {
+    "p": "Nad kartami úvodnej stránky a každej stránky miesta si môžete vybrať, ktoré témy sa zobrazujú, napríklad „Cesty“ alebo „Palivo“. Váš výber je v adrese stránky (<code>?topics=roads,fuel</code>), aby ste ho mohli zdieľať alebo si ho uložiť ako záložku. So zapnutým JavaScriptom mení výber len adresu vo vašom prehliadači, bez toho, aby sa stránka znova načítala. Na náš server sa dostane, keď sa načítava stránka s touto adresou — ako každá iná adresa, ktorú otvoríte (pozri „3. Súbory protokolov servera“). Ku Google sa nedostane ani vtedy, keď ste súhlasili s Google Analytics: meria sa len úvodná stránka, nikdy stránka miesta; stránka sama hlási svoje zobrazenie bez časti adresy za otáznikom, zmenu adresy bez nového načítania „rozšírené meranie“ pri našej službe nezaznamenáva (pozri bod 5) a pri formulári sa Google dozvie len adresu stránky, nie vybrané témy. Výber obsahuje len názvy vybraných tém — žiadny identifikátor, žiadne miesto a žiadnu polohu. Len keď kliknete na „Zapamätať výber“, uloží váš prehliadač výber navyše do <code>localStorage</code> (kľúč <code>viafrei.topics</code>), aby platil pri nasledujúcej návšteve; tento záznam neopúšťa vaše zariadenie, nie je to cookie a je na to nevyhnutne potrebný (§ 25 ods. 2 č. 2 TDDDG). Zostáva, kým nekliknete na „Nepamätať“ alebo vo svojom prehliadači nevymažete údaje tohto webu. Starší záznam predchádzajúceho výberu „Môj deň“ (kľúč <code>viafrei.board</code>) sa vymaže pri nasledujúcom otvorení úvodnej stránky alebo stránky miesta."
+  },
+  {
+    "id": "sprache",
+    "h3": "Voľba jazyka"
+  },
+  {
+    "p": "Keď otvoríte nemeckú stránku tejto služby zvonka — napríklad cez vyhľadávač, odkaz alebo záložku —, presmerujeme vás raz na tú istú stránku v jazyku, ktorý váš prehliadač uvádza v hlavičke „Accept-Language“ ako preferovaný, ak v ňom stránka existuje; inak zostane nemecká. Na to sa číta len táto hlavička a len v okamihu požiadavky; nič sa pritom neukladá. Ak si jazyk zvolíte sami v ponuke jazykov, oznámi váš prehliadač túto voľbu nášmu serveru, ktorý nastaví cookie (<code>vf_lang</code>), ktorá obsahuje len kód zvoleného jazyka (napríklad <code>de</code>) — žiadny identifikátor, žiadny čas, žiadne miesto. Bez JavaScriptu sa cookie nenastaví a voľba sa nezapamätá. Kým cookie existuje, už vás nikdy automaticky nepresmerujeme: vaša vlastná voľba má prednosť pred nastavením jazyka vášho prehliadača. Nastavuje sa len týmto kliknutím, je to cookie tohto webu (nie tretích strán), nie je čitateľná pre skripty, prenáša sa len cez HTTPS a vyprší po roku; môžete ju kedykoľvek vymazať tým, že vo svojom prehliadači vymažete údaje tohto webu, alebo ju prepísať voľbou iného jazyka. Je nevyhnutne potrebná pre nastavenie, o ktoré ste výslovne požiadali (§ 25 ods. 2 č. 2 TDDDG), a preto nevyžaduje súhlas; neprotokoluje sa a nikomu sa neposkytuje. <strong>Právny základ:</strong> čl. 6 ods. 1 písm. f) GDPR; naším oprávneným záujmom je zobrazovať vám stránky v jazyku, ktorý ste si zvolili."
+  },
+  {
+    "id": "suche",
+    "h3": "Vyhľadávanie"
+  },
+  {
+    "p": "To, čo píšete do vyhľadávacieho poľa hore na každej stránke, sa na náš server prenáša len preto, aby odpovedal na toto jedno hľadanie, a naša aplikácia to neprotokoluje, neukladá ani neposkytuje Google Analytics, Microsoft Clarity alebo iným tretím stranám; návrhy počas písania sa posielajú v obsahu požiadavky, nie v adrese. Až keď hľadanie odošlete, otvorí sa stránka výsledkov, ktorej adresa obsahuje hľadaný výraz — je potom ako každá otvorená adresa v prístupovom protokole webového servera (bod 3) a vymaže sa s ním. <strong>Právny základ:</strong> čl. 6 ods. 1 písm. f) GDPR; naším oprávneným záujmom je zobraziť vám hľadanú stránku."
+  }
+]

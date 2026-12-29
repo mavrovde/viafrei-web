@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Látogatószámlálás sütik nélkül"
+  },
+  {
+    "p": "Hogy tudjuk, hányan használják ezt a webhelyet, a 3. pontban leírt hozzáférési naplót a saját szerverünkön statisztikailag kiértékeljük. Az eszközén ehhez semmi sem tárolódik, és semmit sem olvasunk ki: nincs süti, nincs helyi tár, nincs számláló képpont, nincs szkript. Csak azokat az adatokat használjuk, amelyeket a böngészője egy oldal megnyitásakor egyébként is elküld."
+  },
+  {
+    "p": "<strong>Így számolunk:</strong> hogy egy látogató egy napon csak egyszer számítson, egy program az IP-címből (IPv6 esetén csak annak első 64 bitjéből) és a böngészőazonosítóból kriptográfiai ellenőrző értéket (HMAC-SHA-256) képez. Az ehhez szükséges kulcs minden naptári napra újonnan és véletlenszerűen készül, csak a munkamemóriában van, és a nap kiértékelése után elvetjük; soha nem tároljuk. Az ellenőrző értékeket sem tároljuk. A kulcs nélkül egy ellenőrző értékből sem az IP-cím nem állítható vissza, sem egy másik nap látogatása nem rendelhető ugyanahhoz a látogatóhoz. Aki két napon jön, mindkét napon számít. Az azonos ellenőrző értékű kéréseket, amelyek között legfeljebb 30 perc telik el, egy látogatásnak számoljuk; egy látogatás legkésőbb a naptári nappal véget ér."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Mit tárolunk:</strong> kizárólag összegeket. Naponta: a látogatók és látogatások számát; hány látogatás fogott át 1, 2, 3, 4–5, 6–10 vagy több mint 10 oldalt; a megtekintések számát oldalanként és nyelvenként (az autópálya-oldalakon autópályánként); a látogatások számát belépő oldal, származási tartomány (például „google.com”, útvonal és keresőszavak nélkül; az a tartomány, amelyről egy napon háromnál kevesebb látogatás érkezett, csak „egyéb” néven) és kereső szerint; a megtekintések számát eszközosztály szerint (számítógép, mobileszköz, táblagép vagy „egyéb”, ha a három közül egyik sem ismerhető fel). Óránként csak a látogatások és megtekintések teljes számát. Ezen összegek egyikét sem bontjuk egy másik szerint. Az eszközosztályt a böngészőazonosítóból vezetjük le; maga az azonosító nem tárolódik. IP-cím, látogatónkénti vagy látogatásonkénti sor vagy használati profil ebben a statisztikában nincs."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Automatikus kérések:</strong> a keresők és más automatikus programok kéréseit kiválogatjuk – azokat a programokat, amelyek a böngészőazonosítójukban ilyennek vallják magukat, és azokat a kéréseket, amelyek azon a napon az oldal megjelenítéséhez szükséges fájlok egyikét sem töltik be, vagy gyakoriságuk és mintázatuk szerint automatikus kérésnek felelnek meg. Ez a besorolás csak a kiértékelés közben, a munkamemóriában történik; csak az így kiválogatott kérések napi száma tárolódik. Ehhez nem vezetünk címlistát, és egyetlen címet sem keresünk ki."
+  },
+  {
+    "p": "<strong>Cél és jogalap:</strong> a GDPR 6. cikk (1) bekezdés f) pontja. Jogos érdekünk tudni, hány embert ér el ez az ingyenes szolgáltatás, és mely oldalakra és nyelvekre van szükség, hogy üzemeltethessük és javíthassuk. A csak hozzájárulással végzett számlálás a használatot megközelítőleg sem tükrözné. A kiértékelés a 3. pont szerint gyűjtött adatok további kezelése azzal összeegyeztethető célból (a GDPR 6. cikk (4) bekezdése). A TDDDG 25. §-a szerinti hozzájárulás nem szükséges, mert az eszközén nem tárolunk információt, és nem olvasunk ki róla."
+  },
+  {
+    "p": "<strong>Tárolási idő:</strong> az alapul szolgáló naplókat a 3. pontban leírtak szerint hét nap után töröljük. A napi és óránkénti összegek nem engednek következtetést egyes személyekre, és korlátlan ideig tároljuk őket."
+  },
+  {
+    "p": "<strong>Címzettek:</strong> nincsenek. A kiértékelés kizárólag a németországi szerverünkön történik, amelyet a tárhelyszolgáltatónk (2. pont) a megbízásunkból üzemeltet. Sem a naplókat, sem a napi összegeket nem adjuk tovább harmadik félnek; a Google Analytics sem kap semmit ebből a számlálásból."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Az Ön tiltakozási joga (a GDPR 21. cikke)"
+      },
+      {
+        "p": "A látogatószámlálás ellen bármikor tiltakozhat. A legegyszerűbb automatizáltan (a GDPR 21. cikk (5) bekezdése): ha a böngészője a „Global Privacy Control” (Sec-GPC: 1) vagy a „Do Not Track” (DNT: 1) jelet küldi, a kéréseit nem számoljuk; sem a látogatók számába, sem más napi összegbe nem kerülnek be. Kötetlen formában, e-mailben is tiltakozhat a fenti címen. Mivel a kéréseit a statisztikában nem tudjuk felismerni (a GDPR 11. cikke), a tiltakozás műszakilag csak e jelek egyikével hajtható végre; erre a válaszunkban felhívjuk a figyelmét. Az üzemeltetés védelmére szolgáló, 3. pont szerinti naplózást ez nem érinti; azokat a naplókat az ott leírtak szerint hét nap után töröljük."
+      }
+    ]
+  }
+]

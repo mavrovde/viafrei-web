@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Protezione dal sovraccarico"
+  },
+  {
+    "p": "Se per un momento la capacità dei nostri server non basta a caricare in tempo una pagina con dati del nostro database, non iniziamo quella pagina. Riceve invece un breve avviso che richiama da sé la pagina dopo poco tempo, di norma al più tardi dopo un minuto. Solo la pagina di ricerca in questo caso viene mostrata per intero, alle persone come ai programmi, con il messaggio che i risultati al momento non sono disponibili; essa non si richiama da sé. Decide soltanto lo stato misurato dei nostri server; in quel momento vale allo stesso modo per tutte le richieste. A tal fine non contiamo quante pagine apre una connessione, non valutiamo il Suo indirizzo IP, non impostiamo alcun cookie e non salviamo nulla sul Suo dispositivo."
+  },
+  {
+    "p": "Indipendentemente da ciò, Cloudflare e il nostro server web limitano, per la protezione dagli accessi di massa, quante richieste possono arrivare in breve tempo da un indirizzo IP. A tal fine contano per breve tempo le richieste per indirizzo IP; le richieste ulteriori vengono respinte. L’applicazione del sito ricava, per la durata della richiesta, dall’identificazione del browser, da intestazioni tecniche e dal contrassegno di Cloudflare se una richiesta provenga da una persona o da un programma: i programmi non ricevono prezzi dei carburanti e, al posto dell’avviso, solo una risposta vuota."
+  },
+  {
+    "p": "Se non possiamo iniziare una pagina per mancanza di capacità dei server, rispondiamo ai motori di ricerca e agli assistenti IA confermati, se disponibile, con la versione della pagina creata per ultima per una richiesta di questo tipo. Non li riconosciamo solo dalla loro identificazione del browser, ma solo quando è confermato anche il loro indirizzo IP. Questa verifica avviene prima dell’applicazione del sito: Cloudflare (sopra, in «<a href=\"#cloudflare\">Distribuzione tramite Cloudflare</a>») contrassegna le richieste dei crawler che Cloudflare considera confermati, e il nostro server web confronta l’indirizzo IP di una richiesta che si presenta come crawler di Google o di Bing con gli intervalli di indirizzi che questi gestori pubblicano. L’applicazione del sito legge solo questo risultato, allegato alla richiesta; essa stessa non interroga alcun servizio dei nomi, non recupera intervalli di indirizzi e non tiene alcun risultato di verifica. L’applicazione del sito non salva il risultato. Alcuni dei suoi messaggi di funzionamento lasciano capire che è stato interessato un crawler confermato, ma non quale, e non contengono né indirizzo IP né identificazione del browser; il server web lo annota solo nei dati derivati del suo log di accesso (sopra, in «Sito viafrei.de», cancellazione dopo sette giorni)."
+  },
+  {
+    "p": "Se non iniziamo una pagina, l’applicazione del sito scrive al riguardo delle righe nel suo log di container: il modello dell’indirizzo della pagina (ad esempio quello di una pagina di luogo, senza il luogo), il tempo di attesa misurato, il tempo dopo il quale una nuova richiesta ha senso, il codice di stato, la durata dell’elaborazione e se è stato mostrato il breve avviso – senza indirizzo IP e senza identificazione del browser. Queste righe possono entrare nella tabella dei messaggi di errore (sotto) e vi vengono cancellate dopo 30 giorni, come descritto in «<a href=\"#fehlermeldungen\">Messaggi di errore dei nostri servizi</a>». Nel log di accesso del sito (sopra) la risposta compare, come ogni altra, solo con il suo codice di stato."
+  },
+  {
+    "p": "<strong>Finalità:</strong> la disponibilità e la sicurezza di questo servizio. <strong>Base giuridica:</strong> art. 6, paragrafo 1, lettera f), del GDPR; il nostro legittimo interesse è mantenere le pagine raggiungibili per i visitatori anche quando richieste automatizzate sovraccaricano il server (cfr. considerando 49 del GDPR)."
+  },
+  {
+    "p": "Il proxy TLS a monte del server (Caddy) non tiene alcun log di accesso per il dominio viafrei.de. Vi si producono solo messaggi di funzionamento del servizio (ad esempio errori nello stabilire la connessione); essi confluiscono nel journal systemd del server e sono soggetti ai suoi limiti di dimensione e di tempo."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "Per le voci con indicazione di luogo mostriamo link che aprono il punto in OpenStreetMap, in Google Maps, in Mappe di Apple o nell’app di mappe del Suo dispositivo. Quale di questi link compaia lo ricava il nostro server esclusivamente dall’identificazione del browser (User-Agent) della Sua richiesta (Android, iPhone/iPad o altro dispositivo); questa classificazione non viene registrata nei log e non viene attribuita ad alcuna persona. Prima di un clic non esiste alcuna connessione con questi fornitori. Solo quando fa clic su un tale link il Suo dispositivo contatta il relativo fornitore e gli trasmette le coordinate o l’indirizzo della voce nonché, come a ogni apertura di pagina, il Suo indirizzo IP e l’identificazione del browser; l’indirizzo della nostra pagina non viene inviato. Dell’ulteriore trattamento risponde il relativo fornitore; vale la sua informativa sulla privacy. La base giuridica per la scelta del link è l’art. 6, paragrafo 1, lettera f), del GDPR; il nostro legittimo interesse è offrirLe il luogo nell’app di mappe adatta."
+  }
+]

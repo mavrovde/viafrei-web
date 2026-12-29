@@ -1,0 +1,9 @@
+[
+  {
+    "id": "fehlermeldungen",
+    "h3": "Poruke o pogreškama naših usluga"
+  },
+  {
+    "p": "Kako bismo smetnje mogli razjasniti i nakon ponovnog pokretanja ili ažuriranja naših usluga, program na našem poslužitelju svakih pet minuta i prije svakog ažuriranja preuzima upozorenja i poruke o pogreškama naših usluga – MCP poslužitelja, aplikacije web-mjesta, usluge koja izrađuje kartice, baze podataka i dohvaćanja podataka – iz njihovih zapisnika kontejnera u tablicu naše baze podataka na ovom poslužitelju. Zapisnici web-poslužitelja koji isporučuje web-mjesto (gore pod „Web-mjesto viafrei.de”) ne pripadaju tome. Za svaku poruku spremaju se samo: usluga, vrsta pogreške kao čvrsta šifra, zahvaćena funkcija (na primjer naziv alata ili vrsta stranice, nikad cijela otvorena adresa), HTTP statusni kod, trajanje obrade, tekst poruke skraćen na 300 znakova i tehničko izvješće skraćeno na 2 KB te po satu vrijeme i broj. Prije spremanja iz teksta uklanjamo IP adrese, identifikatore sesija, pristupne ključeve i druge identifikatore, koordinate i identifikatore područja, brojeve s dvije ili više decimala, nizove od pet ili više znamenki, parametre zahtjeva i sve što je u navodnicima. Argumenti alata, tekstovi pretraživanja, mjesta ili područja o kojima se pitalo, identifikacije preglednika (User-Agent), kolačići i sadržaji zahtjeva ne spremaju se. Zapise čita samo operater, izravno u bazi podataka i samo s pravom čitanja; nikome se ne prosljeđuju, ne uključuju se u noćnu sigurnosnu kopiju i automatski se brišu nakon 30 dana; pri svakom puštanju u rad provjeravamo da ne postoji stariji zapis. <strong>Svrha:</strong> prepoznati, razjasniti i otkloniti smetnje. <strong>Pravna osnova:</strong> ako zapisi nakon tog čišćenja još sadrže osobne podatke, čl. 6. st. 1. točka (f) GDPR-a; naš je legitimni interes siguran i nesmetan rad usluge."
+  }
+]

@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "mcp.viafrei.de MCP erişim noktası"
+  },
+  {
+    "p": "mcp.viafrei.de adresine yapılan istekler için önündeki TLS vekil sunucusu (Caddy) kendi erişim günlüğünü tutar. Her istek için bir satır (JSON biçiminde) yazılır. Şunları içerir:"
+  },
+  {
+    "ul": [
+      "isteğin tarihi ve saati,",
+      "istek yapan cihazın kısaltılmış IP adresi (IPv4’te ilk üç blok, yani /24; IPv6’da ilk 48 bit, yani /48), hem bağlantının adresi olarak (bu, isteğin üzerinden geldiği Cloudflare sunucusunun adresidir) hem de belirlenen istemci adresi olarak,",
+      "bağlantının kaynak bağlantı noktası,",
+      "protokol ve HTTP sürümü,",
+      "HTTP yöntemi,",
+      "istenen ana bilgisayar adı,",
+      "oturum parametresi <code>sessionId</code> dışında sorgu parametreleriyle birlikte istenen yol,",
+      "alınan veri miktarı, yanıtın bayt cinsinden boyutu, HTTP durum kodu ve işlem süresi,",
+      "HTTPS’te Cloudflare ile sunucumuz arasındaki şifreli bağlantının parametreleri (TLS protokol sürümü, şifreleme yöntemi, istenen sunucu adı) — cihazınızın şifreli bağlantısı Cloudflare’de sona erer, parametreleri bize ulaşmaz,",
+      "tam olarak üç istek başlığı: istek yapan programın kimliği (User-Agent), Accept ve Content-Type."
+    ]
+  },
+  {
+    "p": "Diğer tüm istek başlıkları ve tüm yanıt başlıkları tamamen atılır ve saklanmaz — bunların arasında Authorization, Cookie, oturum kimlikleri, referrer ve tam bir IP adresi içerebilecek iletme başlıkları vardır."
+  },
+  {
+    "p": "<strong>Saklama süresi:</strong> günlük her gün (ayrıca 50 MB’ye ulaşır ulaşmaz) döndürülür. Döndürülen dosyalar sıkıştırılır ve en geç beş gün sonra silinir; böylece bir kayıt en fazla yaklaşık yedi gün korunur. En fazla yedi döndürülmüş dosya tutulur. Döndürme ve silme bir sonraki istek geldiğinde yapılır; erişim noktası istek almazsa eski dosya o zamana kadar kalır."
+  },
+  {
+    "p": "Bunun yanında MCP sunucusunun kendisi her istek için bir günlük satırı yazar. Şunları içerir: zaman, erişim yolu (Streamable HTTP veya daha eski HTTP+SSE), çağrılan JSON-RPC yöntemi, araç çağrısında aracın adı, durum kodu, HTTP+SSE üzerinden yanıtta bunun bir hata iletisi olup olmadığı, çok fazla istek nedeniyle retlerde aşılan sınırın türü, işlem süresi ve geldiğinde boş bir veritabanı bağlantısı bekleyen isteklerin sayısı. Bu istek satırı IP adresi, oturum kimliği, User-Agent veya araçların bağımsız değişkenlerini içermez."
+  },
+  {
+    "p": "İstek satırları MCP sunucusunun kapsayıcı günlüğüne, onun işletim ve hata iletileriyle birlikte düşer; bunlar tek tek durumlarda sorulan bir durak numarasını veya bir izleme bildiriminin iletimi başarısız olursa bir oturum kimliğini içerebilir. Kapsayıcı günlüğü zamanla değil boyutla sınırlıdır: her biri 10 MB olan en fazla beş dosyalık dönen bir arabellek (toplamda en fazla yaklaşık 50 MB). Arabellek dolduğunda en eski kayıtların üzerine otomatik olarak yazılır; bunun kaç günü kapsadığı yalnızca isteklerin sayısına bağlıdır. Kapsayıcı yeniden oluşturulduğunda günlük tamamen silinir; yedekleme veya arşivleme yapılmaz. Bunun dışında kalan yalnızca içindeki uyarı ve hata iletileridir: bunları önceden temizleyerek “<a href=\"#fehlermeldungen\">Hizmetlerimizin hata iletileri</a>” altında anlatıldığı gibi veritabanımıza aktarırız."
+  },
+  {
+    "p": "<strong>Amaç:</strong> hizmetin işletilmesi ve güvenliği ile hataların ve yanıt sürelerinin teşhisi."
+  },
+  {
+    "p": "<strong>Hukuki dayanak:</strong> GDPR m. 6(1)(f). Meşru menfaatimiz, MCP erişim noktasının güvenli, arızasız ve yeterince hızlı işletilmesidir. Bu veriler başka veri kaynaklarıyla birleştirilmez, profil çıkarma da yapılmaz."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Kullanım istatistiği:</strong> MCP sunucusu aynı isteklerden ayrıca bu sunucudaki veritabanımızda bir sayım tutar. Bu sayım yalnızca saat başına özet değerler içerir: erişim yolu, JSON-RPC yöntemi, aracın adı ve kullanılan istemci programı, bunların yanında isteklerin, hataların ve yeni açılan oturumların sayısı ile toplam olarak ve kaba kademeler hâlinde yanıt süreleri. İstemci programı olarak yalnızca bilinen programların sabit bir listesindeki ad (örneğin “claude-ai” veya “cursor”) saklanır, o da ancak programın bağlanırken kendisinin bildirdiği ad bu listedeki bir girişle aynıysa veya onunla başlıyorsa; o zaman listedeki giriş saklanır, asla bildirilen adın kendisi değil. Başka her ad “other”, eksik olan “unknown” olarak sayılır. Sayım değerleri IP adresi, oturum kimliği, araçların bağımsız değişkenleri, soru metinleri, yer bilgileri veya tarayıcı kimliği (User-Agent) içermez ve başka verilerle birleştirilmez. Saatlik değerler 90 gün sonra günlük değerlerde toplanır; günlük değerler süresiz saklanır. ",
+      {
+        "when": "analytics",
+        "html": "Ayrıntılı değerlendirmeye yalnızca biz erişebiliriz. Günde bir kez, bir takvim gününün (eşgüdümlü evrensel zamana, UTC’ye göre) günlük toplamlarını sunucumuzdan Google Analytics 4’e (Google Ireland Limited, madde 5) iletiriz; böylece MCP erişim noktasının kullanımını orada web sitesinin sayılarının yanında değerlendirebiliriz. Yalnızca sabit adlar altında sayılar iletilir: isteklerin, yeni açılan oturumların, araç çağrılarının, hataların (araç ve sunucu hatalarına ayrılmış olarak da) ve reddedilen isteklerin sayısı, erişim yoluna göre ve olağan istekler ile tarayıcı programların otomatik çağrıları olarak ayrılmış istekler, araç başına çağrılar ve belirtilen sabit listedeki istemci programı başına istekler; kendi deneme çağrılarımız yalnızca bundan ayrı olarak tek bir sayı hâlinde iletilir. Google Analytics’in standart raporlarında bu günlük toplamlar kesin bir son olmadan kalır; mülkün madde 5’te anlatılan saklama süresi (en fazla 14 ay) yalnızca keşiflerdeki olay düzeyindeki veriler için geçerlidir. İletim, her gün için aynı olan sabit bir iletim işlemi kimliği taşır ve IP adresi, konum, oturum kimliği veya bir kişiye ilişkin başka bilgi taşımaz; bunun için cihazınızda hiçbir şey saklanmaz veya okunmaz. Böylece Google kişisel veri almaz. Günlük toplamlar tek bir durumda yine de bir kişiyle ilgili olursa, Google bunları veri işleyenimiz olarak madde 5’te belirtilen koşullarla, orada belirtilen ABD’ye aktarım dayanağı dâhil, işler. Web sitesinin ziyaretçi sayımından (madde 4) hiçbir şey iletilmez."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "Değerlendirmeye yalnızca biz erişebiliriz ve kimseye aktarılmaz."
+      },
+      " Amaç, hizmetin kullanılıp kullanılmadığını ve nasıl kullanıldığını, hangi araçlara ihtiyaç duyulduğunu ve yeterince hızlı yanıt verip vermediğini anlamaktır. Bu sırada kişisel veriler işlenirse hukuki dayanak GDPR m. 6(1)(f)’dir; meşru menfaatimiz MCP erişim noktasının ihtiyaca uygun, arızasız ve yeterince hızlı işletilmesidir."
+    ]
+  }
+]

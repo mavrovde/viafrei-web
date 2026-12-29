@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Tematu izvēle"
+  },
+  {
+    "p": "Virs sākumlapas un katras vietas lapas kartītēm varat izvēlēties, kuras tēmas rādīt, piemēram, “Ceļi” vai “Degviela”. Jūsu izvēle ir lapas adresē (<code>?topics=roads,fuel</code>), lai jūs varētu ar to dalīties vai saglabāt to kā grāmatzīmi. Ar ieslēgtu JavaScript izvēle maina tikai adresi jūsu pārlūkā, lapa netiek ielādēta no jauna. Mūsu serveri tā sasniedz, kad tiek ielādēta lapa ar šādu adresi — tāpat kā jebkura cita adrese, ko atverat (sk. “3. Servera žurnālu datnes”). Google tā nesasniedz arī tad, ja esat piekritis Google Analytics: tiek mērīta tikai sākumlapa, nekad vietas lapa; pati lapa ziņo par savu skatījumu bez adreses daļas aiz jautājuma zīmes, adreses maiņu bez jaunas ielādes “uzlabotā mērīšana” mūsu īpašumam nereģistrē (sk. 5. punktu), bet veidlapas gadījumā Google uzzina tikai lapas adresi, ne izvēlētās tēmas. Izvēle satur tikai izvēlēto tēmu nosaukumus — ne identifikatoru, ne vietu, ne atrašanās vietu. Tikai tad, ja noklikšķināt uz “Atcerēties izvēli”, jūsu pārlūks izvēli papildus saglabā <code>localStorage</code> (atslēga <code>viafrei.topics</code>), lai tā būtu spēkā nākamajā apmeklējumā; šis ieraksts neatstāj jūsu ierīci, nav sīkdatne un šim nolūkam ir absolūti nepieciešams (TDDDG 25. panta 2. punkta 2. apakšpunkts). Tas paliek, līdz noklikšķināt uz “Neatcerēties” vai savā pārlūkā izdzēšat šīs vietnes datus. Vecāks ieraksts no agrākās izvēles “Mana diena” (atslēga <code>viafrei.board</code>) tiek dzēsts, nākamreiz atverot sākumlapu vai vietas lapu."
+  },
+  {
+    "id": "sprache",
+    "h3": "Valodas izvēle"
+  },
+  {
+    "p": "Ja šā pakalpojuma vācu lapu atverat no ārpuses — piemēram, no meklētājprogrammas, saites vai grāmatzīmes —, mēs jūs vienu reizi novirzām uz to pašu lapu valodā, kuru jūsu pārlūks galvenē “Accept-Language” norāda kā vēlamo, ja lapa šajā valodā pastāv; citādi tā paliek vācu valodā. Šim nolūkam tiek lasīta tikai šī galvene un tikai pieprasījuma brīdī; nekas netiek saglabāts. Ja valodu izvēlaties paši valodu izvēlnē, jūsu pārlūks šo izvēli paziņo mūsu serverim, kas iestata sīkdatni (<code>vf_lang</code>), kurā ir tikai izvēlētās valodas kods (piemēram, <code>de</code>) — ne identifikatora, ne laika, ne vietas. Bez JavaScript sīkdatne netiek iestatīta un izvēle netiek iegaumēta. Kamēr šī sīkdatne pastāv, mēs jūs vairs nekad automātiski nenovirzām: jūsu pašu izvēle ir svarīgāka par pārlūka valodas iestatījumu. Tā tiek iestatīta tikai ar šo klikšķi, ir šīs vietnes (nevis trešo personu) sīkdatne, skripti to nevar nolasīt, tā tiek pārsūtīta tikai ar HTTPS un beidzas pēc gada; varat to jebkurā laikā izdzēst, savā pārlūkā izdzēšot šīs vietnes datus, vai pārrakstīt, izvēloties citu valodu. Tā ir absolūti nepieciešama iestatījumam, ko esat skaidri pieprasījis (TDDDG 25. panta 2. punkta 2. apakšpunkts), un tāpēc tai nav vajadzīga piekrišana; tā netiek ierakstīta žurnālos un nevienam netiek nodota. <strong>Juridiskais pamats:</strong> VDAR 6. panta 1. punkta f) apakšpunkts; mūsu leģitīmās intereses ir rādīt jums lapas jūsu izvēlētajā valodā."
+  },
+  {
+    "id": "suche",
+    "h3": "Meklēšana"
+  },
+  {
+    "p": "Tas, ko ierakstāt meklēšanas laukā katras lapas augšā, tiek nosūtīts mūsu serverim tikai, lai atbildētu uz šo vienu meklējumu, un mūsu lietotne to neieraksta žurnālos, nesaglabā un nenodod Google Analytics, Microsoft Clarity vai citām trešajām personām; ieteikumi rakstīšanas laikā tiek sūtīti pieprasījuma saturā, nevis adresē. Tikai tad, kad nosūtāt meklējumu, tiek atvērta rezultātu lapa, kuras adresē ir meklētais vārds — tad tā, tāpat kā jebkura atvērta adrese, ir tīmekļa servera piekļuves žurnālā (3. punkts) un tiek dzēsta kopā ar to. <strong>Juridiskais pamats:</strong> VDAR 6. panta 1. punkta f) apakšpunkts; mūsu leģitīmās intereses ir parādīt jums meklēto lapu."
+  }
+]

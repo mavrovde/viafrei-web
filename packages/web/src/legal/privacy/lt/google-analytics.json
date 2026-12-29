@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. „Google Analytics“ — tik su jūsų sutikimu"
+  },
+  {
+    "p": "Šios paslaugos turinio puslapiuose (pradžios, prijungimo, kūrėjų, įmonių, autostradų apžvalgos ir kiekvienos autostrados puslapyje) naudojimą galime matuoti su „Google Analytics 4“. Paslauga įkeliama tik jums pranešimo lange spustelėjus „Sutinku“. Iki tol iš „Google“ nieko neįkeliama, ryšys su „Google“ neatsiranda ir „Google“ slapukas neįrašomas (Google Consent Mode v2 pagrindiniu režimu). Jei atsisakote, taip ir lieka — ir kiekvieno vėlesnio apsilankymo metu, kol ne anksčiau kaip po šešių mėnesių vėl jūsų paklausime. Rekvizituose, šiame pranešime, klaidos puslapyje, vietų puslapiuose, degalų puslapyje, stočių apžvalgoje ir kiekvienos stoties puslapyje jokios analizės nėra."
+  },
+  {
+    "p": "<strong>Teikėjas:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Airija („Google“). „Google“ duomenis mums tvarko kaip duomenų tvarkytojas; pagrindas — duomenų tvarkymo sąlygos (BDAR 28 straipsnis), „Google Analytics“ naudojimo sąlygų dalis."
+  },
+  {
+    "p": "<strong>Tvarkomi duomenys:</strong>"
+  },
+  {
+    "ul": [
+      "jūsų įrenginio IP adresas („Google“ teigimu, sutrumpintas ir nesaugomas),",
+      "atvertas puslapis, peržiūros laikas ir trukmė,",
+      "autostradų puslapiuose autostrada kaip puslapio adreso dalis — įkeliant puslapį be pasirinktos atkarpos, krypties, filtro ar spindulio ir niekada jūsų vieta ar tai, kaip puslapis ją nustatė,",
+      "pradžios puslapyje puslapio adresas be temų pasirinkime pasirinktų temų — nei įkeliant puslapį, nei kai po to pasirinkimą pakeičiate, o vietų puslapiuose, kur yra tas pats pasirinkimas, nematuojama (žr. „Temų pasirinkimas“),",
+      "anksčiau aplankytas puslapis (referrer), jei naršyklė jį siunčia,",
+      "įrenginys, operacinė sistema, naršyklė, ekrano dydis ir kalbos nuostata,",
+      "apytikslė buvimo vieta (šalis ir regionas), nustatyta iš IP adreso,",
+      "pradžios puslapyje, kokiu būdu puslapis nustatė jūsų vietą (naršyklė, IP adresas, jūsų pasirinkimas, išsaugotas pasirinkimas arba jokiu) — niekada pati vieta,",
+      "kai kortelėje įkeliate daugiau įrašų arba ją atnaujinate: kokios rūšies kortelė, kelintas žingsnis, rankiniu būdu ar automatiškai (imtis) ir ar turinys pasikeitė — niekada tai, ką kortelė rodo, ir niekada jūsų vieta,",
+      "įmonių puslapyje, kurį iš mygtukų spustelite (bandomasis projektas, susisiekimas arba tiesioginis atsakymas) — niekada el. pašto adresas, o ar po to rašote pranešimą, puslapis nesužino,",
+      "kūrėjų puslapyje, kad nukopijavote konfigūraciją arba „curl“ komandą ir iš kurios kortelės skirtuko — niekada tai, kas buvo nukopijuota,",
+      "pseudoniminis identifikatorius, kurį „Google“ po jūsų sutikimo saugo jūsų įrenginyje slapukuose <code>_ga</code> ir <code>_ga_&lt;Container-ID&gt;</code>."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Automatiškai registruojami įvykiai:</strong> mūsų nuosavybei įjungtas „Google Analytics“ „patobulintas matavimas“. Todėl jums sutikus „Google Analytics“, be puslapio peržiūrų, apie kurias praneša pats puslapis, savarankiškai registruoja šiuos įvykius."
+  },
+  {
+    "ul": [
+      "<strong>Slinkimas:</strong> kad pasiekėte puslapio pabaigą (90 procentų jo aukščio), su iki tol praėjusiu aktyviu laiku puslapyje.",
+      "<strong>Paieška:</strong> autostradų apžvalgoje žodis, kurį įrašėte į jos paieškos lauką; po paieškos jis kaip <code>q</code> yra adrese, pavyzdžiui, <code>?q=7</code>. Jokiame kitame matuojamame puslapyje nėra nė vieno iš adreso parametrų, pagal kuriuos „Google“ atpažįsta paiešką (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>). Tai, ką įrašote į paieškos lauką kiekvieno puslapio viršuje arba vietos juostoje, adrese atsiranda tik išsiuntus, būtent paieškos rezultatų puslapio adrese, o šio puslapio „Google Analytics“ nematuoja (žr. „Paieška“); vietos juostoje pasirinkta vieta niekada nėra paieškos parametre ir „Google“ nepasiekia.",
+      "<strong>Formos:</strong> kad pradedate naudotis forma ir kad ją išsiunčiate, su jos identifikatoriumi, pavadinimu ir tikslo adresu, o išsiunčiant — su mygtuko užrašu — niekada tai, ką į ją įrašėte ar joje pasirinkote (apie paieškos žodį žr. „Paieška“). Matuojamuose puslapiuose yra tik šešios formos: paieška kiekvieno puslapio viršuje ir vietos juostos paieška, kurių tikslo adresas yra nematuojamas paieškos rezultatų puslapis, temų pasirinkimas virš pradžios puslapio kortelių, kurio pasirinktos temos adrese yra kaip <code>topics</code>, autostradų apžvalgos paieška, autostrados puslapio paieška, kurios žodis adrese yra kaip <code>find</code> ir todėl neatpažįstamas kaip paieška, ir atkarpos, krypties bei sluoksnių pasirinkimas autostrados puslapyje.",
+      "<strong>Failai:</strong> jei spustelite nuorodą į failą, pavyzdžiui, į ZIP failą, į kurį rodo duomenų teikėjo šaltinio nuoroda, jo adresas, pavadinimas ir plėtinys bei nuorodos užrašas.",
+      "<strong>Vaizdo įrašai:</strong> mūsų puslapiuose nėra įterptų vaizdo įrašų; todėl toks įvykis neatsiranda."
+    ]
+  },
+  {
+    "p": "<strong>Tikslas:</strong> aprėpties matavimas — kiek žmonių atveria svetainę ir kuris turinys randamas. Šių duomenų nejungiame su jokiu kitu duomenų šaltiniu, nenaudojame reklamai ir nedarome išvadų apie atskirus asmenis."
+  },
+  {
+    "p": "<strong>Teisinis pagrindas:</strong> jūsų sutikimas pagal BDAR 6 straipsnio 1 dalies a punktą; informacijos saugojimui ir skaitymui jūsų įrenginyje — TDDDG 25 straipsnio 1 dalis."
+  },
+  {
+    "p": "<strong>Perdavimas į JAV:</strong> „Google Ireland“ duomenis gali perduoti Google LLC JAV. Pagrindas — 2023 m. liepos 10 d. Europos Komisijos sprendimas dėl tinkamumo dėl „EU-U.S. Data Privacy Framework“; Google LLC pagal šią sistemą yra sertifikuota. Papildomai galioja Komisijos standartinės duomenų apsaugos sąlygos (BDAR 46 straipsnio 2 dalies c punktas), jei sprendimas netektų galios. Negalima atmesti, kad JAV institucijos gaus prieigą prie šių duomenų."
+  },
+  {
+    "p": "<strong>Saugojimo laikas:</strong> kiek laiko „Google“ saugo įvykių ir naudotojų duomenis, nustatyta nuosavybės nustatymuose; „Google Analytics 4“ tam leidžia ne daugiau kaip 14 mėnesių. Minėti slapukai baigia galioti ne vėliau kaip po dvejų metų. Šiuo metu nustatytą saugojimo laiką jums pranešime gavę užklausą pirmiau nurodytu el. pašto adresu."
+  },
+  {
+    "p": "<strong>Atšaukimas:</strong> savo sutikimą galite bet kada atšaukti ateičiai — taip pat paprastai, kaip jį davėte (BDAR 7 straipsnio 3 dalis):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> Tai ištrina šiame įrenginyje išsaugotą sprendimą ir slapukus <code>_ga</code> ir <code>_ga_&lt;Container-ID&gt;</code>, kuriuos „Google“ įrašė po jūsų sutikimo. Kitą kartą atvėrus turinio puslapį jūsų bus paklausta iš naujo, o iki tol nieko neįkeliama.",
+      "Nepriklausomai nuo to galite įdiegti „Google“ naršyklės papildinį, išjungiantį „Google Analytics“: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "Arba ištrinkite šios svetainės duomenis savo naršyklės nustatymuose."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "Paties jūsų sprendimo pas save nesaugome: jis yra jūsų naršyklės <code>localStorage</code> (raktas <code>viafrei.consent.analytics</code>), nepalieka jūsų įrenginio ir nėra slapukas. Saugomas tik sprendimas ir diena, kurią jį priėmėte. Sutikimas galioja dvylika mėnesių, atsisakymas — šešis mėnesius (180 dienų); po to vėl jūsų paklausime kitą kartą atvėrus turinio puslapį, niekada anksčiau, ir kol neatsakysite, nieko neįkeliama. Per nuorodą „Privatumo nustatymai“ kiekvieno puslapio pačioje apačioje matote savo dabartinį sprendimą ir galite jį bet kada pakeisti į abi puses; puslapiuose be analizės ir davus sutikimą nieko neįkeliama. TDDDG 25 straipsnis galioja kiekvienam informacijos saugojimui jūsų galiniame įrenginyje, ne tik slapukams; tačiau šis vienas įrašas būtinas, kad jūsų sprendimo — ypač atsisakymo — apskritai būtų galima laikytis, todėl pagal TDDDG 25 straipsnio 2 dalies 2 punktą jam sutikimo nereikia."
+  },
+  {
+    "p": "Daugiau „Google“ informacijos: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

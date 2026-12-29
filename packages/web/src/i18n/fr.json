@@ -346,9 +346,6 @@
     "s3": "Demandez : « L’A8 en direction de Munich est-elle dégagée en ce moment ? »",
     "draft": "Brouillon — ces étapes ne sont pas encore vérifiées dans chaque assistant."
   },
-  "legal": {
-    "bindingNote": "Cette page est une mention légale relevant du droit allemand. Seul le texte allemand ci-dessous fait foi."
-  },
   "connectPage": {
     "moreExamples": "Plus d'exemples",
     "title": "Connecter ViaFrei à votre assistant",

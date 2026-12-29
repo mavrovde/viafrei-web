@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Wybór tematów"
+  },
+  {
+    "p": "Nad kartami strony głównej i każdej strony miejsca można wybrać, które tematy są pokazywane, na przykład „Drogi” albo „Paliwo”. Państwa wybór znajduje się w adresie strony (<code>?topics=roads,fuel</code>), dzięki czemu można go udostępnić lub zachować jako zakładkę. Przy włączonym JavaScripcie wybór zmienia tylko adres w Państwa przeglądarce, bez ponownego wczytywania strony. Do naszego serwera trafia wtedy, gdy wczytywana jest strona o tym adresie — jak każdy inny otwierany adres (zob. „3. Pliki dziennika serwera”). Do Google nie trafia nawet wtedy, gdy wyrazili Państwo zgodę na Google Analytics: mierzona jest tylko strona główna, nigdy strona miejsca; sama strona zgłasza swoje wyświetlenie bez części adresu po znaku zapytania, zmiany adresu bez ponownego wczytania „pomiar zaawansowany” dla naszej usługi nie rejestruje (zob. punkt 5), a przy formularzu Google poznaje tylko adres strony, nie wybrane tematy. Wybór zawiera tylko nazwy wybranych tematów — żadnego identyfikatora, żadnego miejsca i żadnej lokalizacji. Tylko po kliknięciu „Zapamiętaj wybór” Państwa przeglądarka zapisuje wybór dodatkowo w <code>localStorage</code> (klucz <code>viafrei.topics</code>), aby obowiązywał przy następnej wizycie; wpis ten nie opuszcza Państwa urządzenia, nie jest plikiem cookie i jest do tego bezwzględnie konieczny (§ 25 ust. 2 pkt 2 TDDDG). Pozostaje do chwili, gdy klikną Państwo „Nie pamiętaj” lub usuną w przeglądarce dane tej witryny. Starszy wpis wcześniejszego wyboru „Mój dzień” (klucz <code>viafrei.board</code>) jest usuwany przy następnym otwarciu strony głównej lub strony miejsca."
+  },
+  {
+    "id": "sprache",
+    "h3": "Wybór języka"
+  },
+  {
+    "p": "Gdy otwierają Państwo niemiecką stronę tego serwisu z zewnątrz — na przykład przez wyszukiwarkę, odnośnik lub zakładkę —, przekierowujemy Państwa jeden raz na tę samą stronę w języku, który Państwa przeglądarka podaje w nagłówku „Accept-Language” jako preferowany, o ile strona istnieje w tym języku; w przeciwnym razie pozostaje niemiecka. W tym celu odczytywany jest tylko ten nagłówek i tylko w chwili żądania; nic nie jest przy tym zapisywane. Jeśli sami wybiorą Państwo język w menu języków, przeglądarka przekazuje ten wybór naszemu serwerowi, który ustawia plik cookie (<code>vf_lang</code>) zawierający tylko kod wybranego języka (na przykład <code>de</code>) — żadnego identyfikatora, żadnej godziny, żadnego miejsca. Bez JavaScriptu plik cookie nie jest ustawiany, a wybór nie jest zapamiętywany. Dopóki plik cookie istnieje, nigdy więcej nie przekierowujemy Państwa automatycznie: własny wybór ma pierwszeństwo przed ustawieniem języka przeglądarki. Jest ustawiany tylko przez to kliknięcie, jest plikiem cookie tej witryny (a nie podmiotów trzecich), nie może być odczytany przez skrypty, jest przesyłany tylko przez HTTPS i wygasa po roku; można go w każdej chwili usunąć, usuwając w przeglądarce dane tej witryny, albo nadpisać, wybierając inny język. Jest bezwzględnie konieczny dla ustawienia, którego wyraźnie Państwo zażądali (§ 25 ust. 2 pkt 2 TDDDG), i dlatego nie wymaga zgody; nie jest rejestrowany w dziennikach ani nikomu przekazywany. <strong>Podstawa prawna:</strong> art. 6 ust. 1 lit. f) RODO; naszym prawnie uzasadnionym interesem jest pokazywanie Państwu stron w wybranym języku."
+  },
+  {
+    "id": "suche",
+    "h3": "Wyszukiwanie"
+  },
+  {
+    "p": "To, co wpisują Państwo w polu wyszukiwania u góry każdej strony, jest przesyłane do naszego serwera tylko po to, by odpowiedzieć na to jedno wyszukiwanie, i nie jest przez naszą aplikację ani rejestrowane, ani zapisywane, ani przekazywane Google Analytics, Microsoft Clarity czy innym podmiotom trzecim; podpowiedzi podczas pisania są wysyłane w treści żądania, nie w adresie. Dopiero po wysłaniu wyszukiwania otwiera się strona wyników, której adres zawiera szukane hasło — znajduje się on wtedy, jak każdy otwarty adres, w dzienniku dostępu serwera WWW (punkt 3) i jest wraz z nim usuwany. <strong>Podstawa prawna:</strong> art. 6 ust. 1 lit. f) RODO; naszym prawnie uzasadnionym interesem jest pokazanie Państwu szukanej strony."
+  }
+]

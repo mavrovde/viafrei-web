@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Apmeklētāju skaitīšana bez sīkdatnēm"
+  },
+  {
+    "p": "Lai zinātu, cik cilvēku izmanto šo vietni, 3. punktā aprakstīto piekļuves žurnālu statistiski vērtējam mūsu pašu serverī. Jūsu ierīcē šim nolūkam nekas netiek saglabāts vai nolasīts: ne sīkdatne, ne lokālā krātuve, ne skaitīšanas pikselis, ne skripts. Tiek izmantoti tikai dati, ko jūsu pārlūks, atverot lapu, jau tāpat sūta."
+  },
+  {
+    "p": "<strong>Tā mēs skaitām:</strong> lai apmeklētājs vienā dienā tiktu skaitīts tikai vienu reizi, programma no IP adreses (IPv6 gadījumā tikai no tās pirmajiem 64 bitiem) un pārlūka identifikācijas izveido kriptogrāfisku kontrolvērtību (HMAC-SHA-256). Atslēga tam katrai kalendārajai dienai tiek izveidota no jauna un nejauši, atrodas tikai darba atmiņā un pēc dienas vērtēšanas tiek atmesta; tā nekad netiek saglabāta. Arī kontrolvērtības netiek saglabātas. Bez atslēgas no kontrolvērtības nevar ne atgūt IP adresi, ne citas dienas apmeklējumu attiecināt uz to pašu apmeklētāju. Kas atnāk divās dienās, tiek skaitīts abās. Pieprasījumus ar vienādu kontrolvērtību, starp kuriem ir ne vairāk kā 30 minūtes, skaitām kā vienu apmeklējumu; apmeklējums beidzas ne vēlāk kā līdz ar kalendāro dienu."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Kas tiek saglabāts:</strong> tikai summas. Par dienu: apmeklētāju un apmeklējumu skaits; cik apmeklējumu aptvēra 1, 2, 3, 4–5, 6–10 vai vairāk nekā 10 lapas; skatījumu skaits pēc lapas un valodas (automaģistrāļu lapās pēc automaģistrāles); apmeklējumu skaits pēc ieejas lapas, pēc izcelsmes domēna (piemēram, “google.com”, bez ceļa un bez meklēšanas vārdiem; domēns, no kura vienā dienā nāca mazāk nekā trīs apmeklējumi, tikai kā “citi”) un pēc meklētājprogrammas; skatījumu skaits pēc ierīces klases (dators, mobilā ierīce, planšetdators vai “citi”, ja nevienu no trim nevar atpazīt). Par stundu tikai kopējais apmeklējumu un skatījumu skaits. Neviena no šīm summām netiek sadalīta pēc citas. Ierīces klase tiek noteikta no pārlūka identifikācijas; pati identifikācija netiek saglabāta. IP adreses, rindas par katru apmeklētāju vai apmeklējumu vai lietojuma profila šajā statistikā nav."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Automātiskie pieprasījumi:</strong> meklētājprogrammu un citu automātisko programmu pieprasījumi tiek atsijāti – programmu, kas savā pārlūka identifikācijā par tādām uzdodas, un pieprasījumu, kas tajā dienā neielādē nevienu no lapas parādīšanai vajadzīgajām datnēm vai pēc biežuma un parauga atbilst automātiskam pieprasījumam. Šis iedalījums notiek tikai vērtēšanas laikā darba atmiņā; tiek saglabāts tikai šādi atsijāto pieprasījumu skaits par dienu. Šim nolūkam netiek uzturēts adrešu saraksts un netiek meklēta neviena adrese."
+  },
+  {
+    "p": "<strong>Nolūks un juridiskais pamats:</strong> VDAR 6. panta 1. punkta f) apakšpunkts. Mūsu leģitīmās intereses ir zināt, cik cilvēku šis bezmaksas pakalpojums sasniedz un kuras lapas un valodas ir vajadzīgas, lai to uzturētu un uzlabotu. Skaitīšana tikai ar piekrišanu lietojumu neatspoguļotu pat aptuveni. Vērtēšana ir saskaņā ar 3. punktu vākto datu turpmāka apstrāde ar to saderīgam nolūkam (VDAR 6. panta 4. punkts). Piekrišana saskaņā ar TDDDG 25. pantu nav vajadzīga, jo jūsu ierīcē informācija netiek saglabāta un no tās netiek nolasīta."
+  },
+  {
+    "p": "<strong>Glabāšanas ilgums:</strong> pamatā esošie žurnāli tiek dzēsti pēc septiņām dienām, kā aprakstīts 3. punktā. Dienas un stundas summas neļauj izdarīt secinājumus par atsevišķām personām un tiek glabātas neierobežoti."
+  },
+  {
+    "p": "<strong>Saņēmēji:</strong> nav. Vērtēšana notiek tikai mūsu serverī Vācijā, ko mūsu mitināšanas nodrošinātājs (2. punkts) uztur mūsu uzdevumā. Ne žurnāli, ne dienas summas netiek nodotas trešajām personām; arī Google Analytics no šīs skaitīšanas neko nesaņem."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Jūsu tiesības iebilst (VDAR 21. pants)"
+      },
+      {
+        "p": "Pret apmeklētāju skaitīšanu varat jebkurā laikā iebilst. Visvienkāršāk to izdarīt automatizēti (VDAR 21. panta 5. punkts): ja jūsu pārlūks sūta signālu “Global Privacy Control” (Sec-GPC: 1) vai “Do Not Track” (DNT: 1), jūsu pieprasījumi netiek skaitīti; tie neietilpst ne apmeklētāju skaitā, ne citā dienas summā. Iebilst varat arī brīvā formā pa e-pastu uz iepriekš norādīto adresi. Tā kā jūsu pieprasījumus statistikā nevaram atpazīt (VDAR 11. pants), iebildumus tehniski var īstenot tikai ar vienu no šiem signāliem; uz to norādīsim savā atbildē. Ierakstīšanu žurnālos saskaņā ar 3. punktu darbības aizsardzībai tas neietekmē; tie žurnāli tiek dzēsti pēc septiņām dienām, kā tur aprakstīts."
+      }
+    ]
+  }
+]

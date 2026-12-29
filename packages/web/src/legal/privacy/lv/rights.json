@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Saziņa pa e-pastu"
+  },
+  {
+    "p": "Ja rakstāt mums uz iepriekš norādīto adresi, jūsu datus apstrādājam tikai jūsu pieprasījuma izskatīšanai (VDAR 6. panta 1. punkta f) apakšpunkts, līguma jautājumos VDAR 6. panta 1. punkta b) apakšpunkts). Ziņojumi tiek dzēsti, tiklīdz pieprasījums ir atrisināts un to nekavē likumā noteikti glabāšanas termiņi."
+  },
+  {
+    "h2": "7. Jūsu tiesības"
+  },
+  {
+    "p": "Attiecībā pret mums jums ir tiesības uz:"
+  },
+  {
+    "ul": [
+      "piekļuvi par jūsu personu glabātajiem datiem (VDAR 15. pants),",
+      "neprecīzu datu labošanu (VDAR 16. pants),",
+      "dzēšanu (VDAR 17. pants),",
+      "apstrādes ierobežošanu (VDAR 18. pants),",
+      "datu pārnesamību (VDAR 20. pants),",
+      "iebildumiem pret apstrādi, kuras pamatā ir VDAR 6. panta 1. punkta f) apakšpunkts (VDAR 21. pants) — par apmeklētāju skaitīšanu sk. <a href=\"#widerspruch-besucherzaehlung\">norādi par iebildumiem 4. punktā</a>."
+    ]
+  },
+  {
+    "p": "To īstenošanai pietiek ar brīvas formas ziņojumu uz iepriekš norādīto e-pasta adresi."
+  },
+  {
+    "h2": "8. Tiesības iesniegt sūdzību uzraudzības iestādē"
+  },
+  {
+    "p": [
+      "Neatkarīgi no tā saskaņā ar VDAR 77. pantu varat iesniegt sūdzību datu aizsardzības uzraudzības iestādē. Kompetentā iestāde ir ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "tās Vācijas federālās zemes datu aizsardzības iestāde, kurā atrodas pārzinis"
+      },
+      "; varat vērsties arī savas pastāvīgās dzīvesvietas uzraudzības iestādē."
+    ]
+  },
+  {
+    "h2": "9. Ziņas par nodrošinātāju"
+  },
+  {
+    "p": "Pārziņa vārds un adrese ir norādīti arī <a href=\"{imprint}\">rekvizītos</a>."
+  }
+]

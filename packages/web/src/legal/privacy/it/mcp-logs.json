@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "Punto di accesso MCP mcp.viafrei.de"
+  },
+  {
+    "p": "Per le richieste a mcp.viafrei.de il proxy TLS a monte (Caddy) tiene un proprio log di accesso. Per ogni richiesta viene scritta una riga (in formato JSON). Essa contiene:"
+  },
+  {
+    "ul": [
+      "la data e l’ora della richiesta,",
+      "l’indirizzo IP abbreviato del dispositivo richiedente (per IPv4 i primi tre blocchi, cioè /24; per IPv6 i primi 48 bit, cioè /48), sia come indirizzo della connessione (è l’indirizzo del server di Cloudflare attraverso il quale è arrivata la richiesta) sia come indirizzo client determinato,",
+      "la porta di origine della connessione,",
+      "il protocollo e la versione HTTP,",
+      "il metodo HTTP,",
+      "il nome host richiesto,",
+      "il percorso richiesto compresi i suoi parametri di query, ad eccezione del parametro di sessione <code>sessionId</code>,",
+      "la quantità di dati ricevuta, la dimensione della risposta in byte, il codice di stato HTTP e la durata dell’elaborazione,",
+      "per HTTPS, i parametri della connessione cifrata tra Cloudflare e il nostro server (versione del protocollo TLS, metodo di cifratura, nome del server richiesto) — la connessione cifrata del Suo dispositivo termina presso Cloudflare, i suoi parametri non ci raggiungono,",
+      "esattamente tre intestazioni della richiesta: l’identificazione del programma richiedente (User-Agent), Accept e Content-Type."
+    ]
+  },
+  {
+    "p": "Tutte le altre intestazioni della richiesta e tutte le intestazioni della risposta vengono completamente scartate e non salvate — tra cui Authorization, Cookie, identificativi di sessione, il referrer e le intestazioni di inoltro che potrebbero contenere un indirizzo IP completo."
+  },
+  {
+    "p": "<strong>Periodo di conservazione:</strong> il log viene ruotato ogni giorno (e inoltre non appena raggiunge 50 MB). I file ruotati vengono compressi e cancellati al più tardi dopo cinque giorni; una voce resta quindi conservata al massimo per circa sette giorni. Si tengono al massimo sette file ruotati. La rotazione e la cancellazione avvengono all’arrivo della richiesta successiva; se il punto di accesso non riceve richieste, il vecchio file resta fino ad allora."
+  },
+  {
+    "p": "Inoltre il server MCP stesso scrive una riga di log per ogni richiesta. Essa contiene: il momento, la via di accesso (Streamable HTTP o il più vecchio HTTP+SSE), il metodo JSON-RPC chiamato, per una chiamata a uno strumento il nome dello strumento, il codice di stato, per una risposta tramite HTTP+SSE l’indicazione se era un messaggio di errore, per un rifiuto dovuto a troppe richieste il tipo di limite superato, la durata dell’elaborazione e il numero di richieste che all’arrivo attendevano una connessione libera al database. Questa riga di richiesta non contiene alcun indirizzo IP, alcun identificativo di sessione, alcuno User-Agent e alcun argomento degli strumenti."
+  },
+  {
+    "p": "Le righe di richiesta finiscono nel log di container del server MCP, insieme ai suoi messaggi di funzionamento e di errore; questi possono contenere in singoli casi un numero di fermata richiesto o, se la consegna di una notifica di osservazione non riesce, un identificativo di sessione. Il log di container non è limitato nel tempo, ma nella dimensione: un buffer rotante di al massimo cinque file da 10 MB ciascuno (in totale quindi al massimo circa 50 MB). Se il buffer è pieno, le voci più vecchie vengono sovrascritte automaticamente; quanti giorni ciò comprenda dipende solo dal volume delle richieste. Alla ricostruzione del container il log viene cancellato completamente; non si effettuano backup né archiviazione. Fanno eccezione solo gli avvisi e i messaggi di errore in esso contenuti: li trasferiamo, previa ripulitura, nel nostro database, come descritto in «<a href=\"#fehlermeldungen\">Messaggi di errore dei nostri servizi</a>»."
+  },
+  {
+    "p": "<strong>Finalità:</strong> il funzionamento e la sicurezza del servizio nonché la diagnosi di errori e tempi di risposta."
+  },
+  {
+    "p": "<strong>Base giuridica:</strong> art. 6, paragrafo 1, lettera f), del GDPR. Il nostro legittimo interesse è il funzionamento sicuro, senza guasti e sufficientemente veloce del punto di accesso MCP. Questi dati non vengono combinati con altre fonti di dati, né si effettua una profilazione."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Statistica di utilizzo:</strong> dalle stesse richieste il server MCP tiene inoltre un conteggio nel nostro database su questo server. Esso contiene esclusivamente valori aggregati per ora: via di accesso, metodo JSON-RPC, nome dello strumento e programma client utilizzato, con il numero delle richieste, degli errori e delle sessioni appena aperte nonché i tempi di risposta come somma e in fasce approssimative. Come programma client viene salvato solo un nome di un elenco fisso di programmi noti (ad esempio «claude-ai» o «cursor»), e solo se il nome che il programma stesso comunica al momento della connessione coincide con una voce di questo elenco o inizia con essa; viene allora salvata la voce dell’elenco, mai il nome comunicato. Ogni altro nome viene contato come «other», uno mancante come «unknown». I valori di conteggio non contengono indirizzi IP, identificativi di sessione, argomenti degli strumenti, testi delle domande, indicazioni di luogo né identificazione del browser (User-Agent), e non vengono combinati con altri dati. I valori orari vengono riuniti in valori giornalieri dopo 90 giorni; i valori giornalieri sono conservati a tempo indeterminato. ",
+      {
+        "when": "analytics",
+        "html": "L’analisi dettagliata è accessibile solo a noi. Una volta al giorno trasmettiamo dal nostro server i totali giornalieri di un giorno di calendario (secondo il tempo coordinato universale, UTC) a Google Analytics 4 (Google Ireland Limited, punto 5), per valutare lì l’utilizzo del punto di accesso MCP accanto ai numeri del sito. Vengono trasmessi esclusivamente numeri sotto nomi fissi: il numero delle richieste, delle sessioni appena aperte, delle chiamate agli strumenti, degli errori (anche suddivisi in errori degli strumenti e del server) e delle richieste rifiutate, le richieste per via di accesso e separate in richieste ordinarie e accessi automatizzati di scanner, le chiamate per strumento e le richieste per programma client dell’elenco fisso menzionato; le nostre richieste di prova vengono trasmesse solo separatamente, come un unico numero. Nei rapporti standard di Google Analytics questi totali giornalieri restano conservati senza una fine fissa; il periodo di conservazione della proprietà descritto al punto 5 (al massimo 14 mesi) vale solo per i dati a livello di evento nelle esplorazioni. La trasmissione porta un identificativo fisso del processo di trasmissione, uguale per ogni giorno, e nessun indirizzo IP, nessuna posizione, nessun identificativo di sessione e nessun’altra informazione su una persona; a tal fine sul Suo dispositivo non viene salvato né letto nulla. Google non riceve quindi alcun dato personale. Qualora i totali giornalieri avessero comunque, in un singolo caso, un riferimento a una persona, Google li tratta come nostro responsabile del trattamento alle condizioni indicate al punto 5, compresa la base ivi indicata per un trasferimento negli USA. Dal conteggio dei visitatori del sito (punto 4) non viene trasmesso nulla."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "L’analisi è accessibile solo a noi e non viene comunicata a nessuno."
+      },
+      " La finalità è capire se e come il servizio viene utilizzato, quali strumenti servono e se risponde con sufficiente rapidità. Nella misura in cui vengano trattati dati personali, la base giuridica è l’art. 6, paragrafo 1, lettera f), del GDPR; il nostro legittimo interesse è il funzionamento del punto di accesso MCP adeguato alle esigenze, senza guasti e sufficientemente veloce."
+    ]
+  }
+]

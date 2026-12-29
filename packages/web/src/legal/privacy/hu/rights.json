@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Kapcsolatfelvétel e-mailben"
+  },
+  {
+    "p": "Ha a fenti címre ír nekünk, adatait kizárólag a megkeresése intézéséhez kezeljük (a GDPR 6. cikk (1) bekezdés f) pontja, szerződéses kérdésekben a GDPR 6. cikk (1) bekezdés b) pontja). Az üzeneteket töröljük, amint a megkeresést elintéztük, és jogszabályi megőrzési határidő nem áll ennek útjában."
+  },
+  {
+    "h2": "7. Az Ön jogai"
+  },
+  {
+    "p": "Velünk szemben a következő jogok illetik meg:"
+  },
+  {
+    "ul": [
+      "hozzáférés a személyéről tárolt adatokhoz (a GDPR 15. cikke),",
+      "a pontatlan adatok helyesbítése (a GDPR 16. cikke),",
+      "törlés (a GDPR 17. cikke),",
+      "az adatkezelés korlátozása (a GDPR 18. cikke),",
+      "adathordozhatóság (a GDPR 20. cikke),",
+      "tiltakozás a GDPR 6. cikk (1) bekezdés f) pontján alapuló adatkezelés ellen (a GDPR 21. cikke) — a látogatószámlálásról lásd a <a href=\"#widerspruch-besucherzaehlung\">tiltakozásról szóló tájékoztatást a 4. pontban</a>."
+    ]
+  },
+  {
+    "p": "Gyakorlásukhoz elég egy kötetlen formájú üzenet a fenti e-mail-címre."
+  },
+  {
+    "h2": "8. A felügyeleti hatóságnál történő panasztétel joga"
+  },
+  {
+    "p": [
+      "Ettől függetlenül a GDPR 77. cikke szerint panaszt tehet egy adatvédelmi felügyeleti hatóságnál. Az illetékes hatóság: ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "annak a német szövetségi tartománynak az adatvédelmi hatósága, ahol az adatkezelő székhelye van"
+      },
+      "; a szokásos tartózkodási helye szerinti felügyeleti hatósághoz is fordulhat."
+    ]
+  },
+  {
+    "h2": "9. Szolgáltatói adatok"
+  },
+  {
+    "p": "Az adatkezelő neve és címe az <a href=\"{imprint}\">impresszumban</a> is megtalálható."
+  }
+]

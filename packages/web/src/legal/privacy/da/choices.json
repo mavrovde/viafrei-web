@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Valg af emner"
+  },
+  {
+    "p": "Over kortene på startsiden og på hver stedside kan du vælge, hvilke emner der vises, for eksempel “Veje” eller “Brændstof”. Dit valg står i sidens adresse (<code>?topics=roads,fuel</code>), så du kan dele det eller gemme det som bogmærke. Med JavaScript slået til ændrer valget kun adressen i din browser uden at genindlæse siden. Det når vores server, når en side med denne adresse indlæses — som enhver anden adresse, du åbner (se “3. Serverens logfiler”). Google når det heller ikke, når du har givet samtykke til Google Analytics: Kun startsiden måles, aldrig en stedside; siden selv melder sin visning uden den del af adressen, der står efter spørgsmålstegnet, en ændring af adressen uden genindlæsning registrerer den “forbedrede måling” ikke for vores property (se punkt 5), og ved formularen får Google kun sidens adresse at vide, ikke de valgte emner. Valget indeholder kun navnene på de valgte emner — intet kendetegn, intet sted og ingen placering. Kun hvis du klikker på “Husk dette valg”, gemmer din browser desuden valget i <code>localStorage</code> (nøglen <code>viafrei.topics</code>), så det gælder ved næste besøg; denne post forlader ikke din enhed, er ikke en cookie og er strengt nødvendig til dette formål (§ 25, stk. 2, nr. 2 TDDDG). Den bliver stående, indtil du klikker på “Glem det” eller sletter dette websteds data i din browser. En ældre post fra det tidligere valg “Min dag” (nøglen <code>viafrei.board</code>) slettes, næste gang startsiden eller en stedside åbnes."
+  },
+  {
+    "id": "sprache",
+    "h3": "Valg af sprog"
+  },
+  {
+    "p": "Hvis du åbner en tysk side i denne tjeneste udefra — for eksempel via en søgemaskine, et link eller et bogmærke —, sender vi dig én gang videre til den samme side på det sprog, som din browser angiver som foretrukket i headeren “Accept-Language”, hvis siden findes på det sprog; ellers forbliver den tysk. Til dette læses kun denne header, og kun i det øjeblik, forespørgslen sker; intet gemmes. Vælger du selv et sprog i sprogmenuen, melder din browser dette valg til vores server, som sætter en cookie (<code>vf_lang</code>), der kun indeholder koden for det valgte sprog (for eksempel <code>de</code>) — intet kendetegn, intet tidspunkt, intet sted. Uden JavaScript sættes ingen cookie, og valget huskes ikke. Så længe cookien findes, sender vi dig aldrig mere automatisk videre: Dit eget valg går forud for din browsers sprogindstilling. Den sættes kun ved dette klik, er en cookie fra dette websted (ikke fra tredjeparter), kan ikke læses af scripts, overføres kun via HTTPS og udløber efter et år; du kan når som helst slette den ved at slette dette websteds data i din browser eller overskrive den ved at vælge et andet sprog. Den er strengt nødvendig for den indstilling, du udtrykkeligt har bedt om (§ 25, stk. 2, nr. 2 TDDDG), og kræver derfor intet samtykke; den logges ikke og videregives ikke til nogen. <strong>Retsgrundlag:</strong> artikel 6, stk. 1, litra f), i GDPR; vores legitime interesse er at vise dig siderne på det sprog, du har valgt."
+  },
+  {
+    "id": "suche",
+    "h3": "Søgning"
+  },
+  {
+    "p": "Det, du skriver i søgefeltet øverst på hver side, sendes kun til vores server for at besvare netop denne søgning og bliver hverken logget eller gemt af vores applikation og heller ikke videregivet til Google Analytics, Microsoft Clarity eller andre tredjeparter; forslagene, mens du skriver, sendes i forespørgslens indhold, ikke i adressen. Først når du sender søgningen, åbnes resultatsiden, hvis adresse indeholder søgeordet — den står da, som enhver åbnet adresse, i webserverens adgangslog (punkt 3) og slettes sammen med den. <strong>Retsgrundlag:</strong> artikel 6, stk. 1, litra f), i GDPR; vores legitime interesse er at vise dig den søgte side."
+  }
+]

@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Pliki dziennika serwera"
+  },
+  {
+    "p": "Serwis składa się z dwóch adresów: witryny viafrei.de (także www.viafrei.de) i punktu dostępu MCP mcp.viafrei.de, przez który asystenci AI odpytują nasze narzędzia. Powstają dla nich różne dzienniki. Dawna strona stanu i konsola operacyjna są wyłączone (zob. <a href=\"#statusseite\">niżej</a>)."
+  },
+  {
+    "h3": "Witryna viafrei.de"
+  },
+  {
+    "p": "Przy otwarciu viafrei.de serwer WWW, który dostarcza witrynę (nginx), zapisuje wpis w dzienniku dostępu. Rejestrowane są:"
+  },
+  {
+    "ul": [
+      "adres IP urządzenia wysyłającego żądanie,",
+      "data i godzina żądania,",
+      "wiersz żądania (metoda, żądany adres, wersja protokołu),",
+      "kod stanu HTTP i przesłana ilość danych w bajtach,",
+      "poprzednio odwiedzona strona (referrer), o ile przeglądarka ją przesyła,",
+      "identyfikacja przeglądarki (User-Agent),",
+      "ustalone przez serwer przyporządkowania żądania: czy Cloudflare oznaczyło je jako zweryfikowanego robota wyszukiwarki lub AI, czy adres IP leży w opublikowanych zakresach adresów operatora, którego robota wskazuje identyfikacja przeglądarki, jakiego rodzaju jest identyfikacja przeglądarki (wyszukiwarka, robot, narzędzie SEO lub żaden) i czy te listy adresów mają najwyżej 14 dni,",
+      "sygnały „Global Privacy Control” (Sec-GPC) i „Do Not Track” (DNT), o ile Państwa przeglądarka je wysyła."
+    ]
+  },
+  {
+    "p": "<strong>Cel:</strong> techniczne działanie, stabilność i bezpieczeństwo serwisu — zwłaszcza wykrywanie i wyjaśnianie awarii i nadużyć — oraz opisane w punkcie 4 liczenie odwiedzających."
+  },
+  {
+    "p": "<strong>Podstawa prawna:</strong> art. 6 ust. 1 lit. f) RODO. Naszym prawnie uzasadnionym interesem jest bezpieczne i bezawaryjne działanie tej witryny. Danych tych nie łączymy z innymi źródłami danych ani nie analizujemy w celach reklamowych."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Okres przechowywania:</strong> dzienniki dostępu i błędów są co noc o północy (czasu niemieckiego) zapisywane w nowym pliku, a każdy plik jest automatycznie usuwany siódmego dnia potem. Jeśli serwer WWW w tym momencie nie działał, usunięcie jest nadrabiane przy następnym uruchomieniu; przy każdym wdrożeniu sprawdzamy ponadto, czy żaden wpis nie jest starszy niż siedem dni i jedna godzina. Nie ma kopii zapasowej ani archiwizacji tych dzienników; starszych wpisów nigdzie już nie ma."
+  }
+]

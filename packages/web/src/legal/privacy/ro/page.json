@@ -1,0 +1,11 @@
+{
+  "title": "Declarație privind protecția datelor",
+  "binding": "Aceasta este o traducere; numai {link} are valoare juridică.",
+  "bindingLink": "textul german",
+  "addressPending": "Adresa va fi completată",
+  "withdraw": {
+    "label": "Retrageți consimțământul",
+    "done": "Decizia dumneavoastră salvată a fost ștearsă.",
+    "none": "Pe acest dispozitiv nu era salvată nicio decizie."
+  }
+}

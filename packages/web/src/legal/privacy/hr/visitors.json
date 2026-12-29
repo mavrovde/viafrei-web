@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Brojenje posjetitelja bez kolačića"
+  },
+  {
+    "p": "Kako bismo znali koliko ljudi upotrebljava ovo web-mjesto, zapisnik pristupa opisan u točki 3 statistički analiziramo na našem vlastitom poslužitelju. Na vašem se uređaju za to ništa ne sprema niti čita: nikakav kolačić, nikakva lokalna pohrana, nikakav piksel za brojenje, nikakva skripta. Upotrebljavaju se samo podaci koje vaš preglednik pri otvaranju stranice ionako šalje."
+  },
+  {
+    "p": "<strong>Ovako brojimo:</strong> kako bi se posjetitelj u jednom danu brojio samo jednom, program iz IP adrese (kod IPv6 samo iz njezina prva 64 bita) i identifikacije preglednika tvori kriptografsku kontrolnu vrijednost (HMAC-SHA-256). Ključ za to izrađuje se za svaki kalendarski dan iznova i nasumično, drži se samo u radnoj memoriji i odbacuje nakon analize dana; nikad se ne sprema. Ne spremaju se ni kontrolne vrijednosti. Bez ključa se iz kontrolne vrijednosti ne može ni povratiti IP adresa ni posjet drugog dana pripisati istom posjetitelju. Tko dođe dva dana, broji se oba dana. Zahtjeve s istom kontrolnom vrijednošću između kojih je najviše 30 minuta brojimo kao jedan posjet; posjet završava najkasnije s kalendarskim danom."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Što se sprema:</strong> isključivo zbrojevi. Po danu: broj posjetitelja i posjeta; koliko je posjeta obuhvatilo 1, 2, 3, 4–5, 6–10 ili više od 10 stranica; broj prikaza po stranici i jeziku (na stranicama autocesta po autocesti); broj posjeta po ulaznoj stranici, po domeni podrijetla (na primjer „google.com”, bez putanje i bez traženih pojmova; domena s koje je u jednom danu došlo manje od tri posjeta samo kao „ostale”) i po tražilici; broj prikaza po razredu uređaja (računalo, mobilni uređaj, tablet ili „ostale” ako se nijedan od ta tri ne može prepoznati). Po satu samo ukupan broj posjeta i prikaza. Nijedan se od tih zbrojeva ne raščlanjuje prema drugome. Razred uređaja izvodi se iz identifikacije preglednika; sama identifikacija ne sprema se. IP adresa, redak po posjetitelju ili po posjetu ili profil upotrebe u toj statistici ne postoje."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Automatski zahtjevi:</strong> zahtjevi tražilica i drugih automatskih programa izdvajaju se – programa koji se u svojoj identifikaciji preglednika takvima predstavljaju i zahtjeva koji toga dana ne učitaju nijednu od datoteka potrebnih za prikaz stranice ili koji po učestalosti i obrascu odgovaraju automatskom zahtjevu. To se razvrstavanje provodi samo tijekom analize u radnoj memoriji; sprema se samo broj tako izdvojenih zahtjeva po danu. Za to se ne vodi popis adresa i ne traži se nijedna adresa."
+  },
+  {
+    "p": "<strong>Svrha i pravna osnova:</strong> čl. 6. st. 1. točka (f) GDPR-a. Naš je legitimni interes znati koliko ljudi ova besplatna usluga doseže i koje su stranice i jezici potrebni, kako bismo je vodili i poboljšavali. Brojenje samo uz privolu ne bi ni približno odražavalo upotrebu. Analiza je daljnja obrada podataka prikupljenih prema točki 3 u svrhu koja je s time u skladu (čl. 6. st. 4. GDPR-a). Privola prema § 25 TDDDG nije potrebna jer se na vaš uređaj ne spremaju niti se s njega čitaju informacije."
+  },
+  {
+    "p": "<strong>Trajanje pohrane:</strong> zapisnici na kojima se temelji brišu se nakon sedam dana, kako je opisano u točki 3. Dnevni i satni zbrojevi ne omogućuju zaključke o pojedinim osobama i čuvaju se neograničeno."
+  },
+  {
+    "p": "<strong>Primatelji:</strong> nema ih. Analiza se provodi isključivo na našem poslužitelju u Njemačkoj, koji naš pružatelj hostinga (točka 2) vodi u naše ime. Ni zapisnici ni dnevni zbrojevi ne prosljeđuju se trećim stranama; ni Google Analytics iz tog brojenja ne dobiva ništa."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Vaše pravo na prigovor (čl. 21. GDPR-a)"
+      },
+      {
+        "p": "Protiv brojenja posjetitelja možete u svakom trenutku uložiti prigovor. Najjednostavnije je to automatizirano (čl. 21. st. 5. GDPR-a): ako vaš preglednik šalje signal „Global Privacy Control” (Sec-GPC: 1) ili „Do Not Track” (DNT: 1), vaši se zahtjevi ne broje; ne ulaze ni u broj posjetitelja ni u drugi dnevni zbroj. Prigovor možete uložiti i neformalno e-poštom na gore navedenu adresu. Budući da vaše zahtjeve u statistici ne možemo prepoznati (čl. 11. GDPR-a), prigovor se tehnički može provesti samo jednim od tih signala; na to vas upućujemo u svojem odgovoru. Bilježenje u zapisnike prema točki 3 radi zaštite rada time ostaje nepromijenjeno; ti se zapisnici brišu nakon sedam dana, kako je ondje opisano."
+      }
+    ]
+  }
+]

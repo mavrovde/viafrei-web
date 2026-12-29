@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Titolare del trattamento"
+  },
+  {
+    "p": "Il titolare del trattamento ai sensi del regolamento generale sulla protezione dei dati (GDPR) è:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Germania<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Germania<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefono: {phone}"
+  },
+  {
+    "p": "Non è stato designato un responsabile della protezione dei dati; non ricorrono i presupposti dell’art. 37 del GDPR né del § 38 della legge federale tedesca sulla protezione dei dati (BDSG)."
+  }
+]

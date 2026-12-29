@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Vérification des robots des moteurs de recherche"
+  },
+  {
+    "p": "Si une requête se présente comme un robot de Google ou de Microsoft Bing et provient d’une plage d’adresses publiée par ceux-ci, nous vérifions par DNS si l’adresse IP appartient réellement à l’exploitant (résolution inverse et directe du nom). À cet effet, l’adresse IP est envoyée sous forme de requête DNS, par les résolveurs de notre hébergeur Hetzner Online GmbH (sous-traitant, voir point 2), aux serveurs de noms du titulaire de l’adresse (Google LLC ou Microsoft Corporation, le cas échéant aux États-Unis). Nous n’enregistrons l’adresse IP et le résultat (confirmé/non confirmé) qu’en mémoire vive, pendant 24 heures au plus (limite technique supérieure de 7 jours), et non dans des fichiers journaux."
+  },
+  {
+    "p": "<strong>Finalité :</strong> protection contre les requêtes qui se font faussement passer pour un moteur de recherche, et répartition équitable de la capacité. <strong>Base juridique :</strong> art. 6, paragraphe 1, point f), du RGPD."
+  }
+]

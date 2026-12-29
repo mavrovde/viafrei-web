@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. Google Analytics — solo con su consentimiento"
+  },
+  {
+    "p": "En las páginas de contenido de este servicio (inicio, conectar, desarrolladores, empresas, el resumen de las autopistas y la página de cada autopista) podemos medir el uso con Google Analytics 4. El servicio solo se carga después de que haya hecho clic en «Aceptar» en la ventana de aviso. Hasta entonces no se carga nada de Google, no se establece ninguna conexión con Google y no se coloca ninguna cookie de Google (Google Consent Mode v2 en modo básico). Si lo rechaza, así queda — también en cada visita posterior, hasta que le volvamos a preguntar, como muy pronto, después de seis meses. El aviso legal, esta declaración, la página de error, las páginas de lugar, la página de combustibles, el resumen de las estaciones y la página de cada estación no contienen ningún análisis."
+  },
+  {
+    "p": "<strong>Proveedor:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlanda («Google»). Google trata los datos para nosotros como encargado del tratamiento; la base son las condiciones del encargo del tratamiento (art. 28 del RGPD), que forman parte de las condiciones de uso de Google Analytics."
+  },
+  {
+    "p": "<strong>Datos tratados:</strong>"
+  },
+  {
+    "ul": [
+      "la dirección IP de su dispositivo (según Google, abreviada y no guardada),",
+      "la página abierta, el momento y la duración de la visita,",
+      "en las páginas de autopista, la autopista como parte de la dirección de la página — al cargar la página, sin el tramo, sentido, filtro o radio elegidos, y nunca su lugar ni la forma en que la página lo determinó,",
+      "en la página de inicio, la dirección de la página sin los temas elegidos en la selección de temas — ni al cargar la página ni cuando cambia después la selección; y en las páginas de lugar, donde figura la misma selección, no se mide (véase «Selección de temas»),",
+      "la página visitada antes (referente), si el navegador la envía,",
+      "el dispositivo, el sistema operativo, el navegador, el tamaño de la pantalla y el ajuste de idioma,",
+      "una ubicación aproximada (país y región), deducida de la dirección IP,",
+      "en la página de inicio, por qué vía determinó la página su lugar (navegador, dirección IP, elección propia, elección guardada o ninguna) — nunca el lugar mismo,",
+      "cuando carga más entradas de una tarjeta o la actualiza: qué tipo de tarjeta, qué paso fue, a mano o automáticamente (muestra) y si el contenido cambió — nunca lo que muestra la tarjeta, y nunca su lugar,",
+      "en la página para empresas, en cuál de los botones hace clic (proyecto piloto, contacto o respuesta en directo) — nunca la dirección de correo electrónico, y la página no se entera de si después escribe un mensaje,",
+      "en la página para desarrolladores, que ha copiado una configuración o un comando curl y de qué pestaña — nunca lo que se copió,",
+      "un identificador seudónimo que Google guarda en su dispositivo, tras su consentimiento, en las cookies <code>_ga</code> y <code>_ga_&lt;Container-ID&gt;</code>."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Eventos registrados automáticamente:</strong> para nuestra propiedad está activada la «medición mejorada» de Google Analytics. Por eso, tras su consentimiento, Google Analytics registra por sí mismo, además de las visitas a páginas que comunica la propia página, los siguientes eventos."
+  },
+  {
+    "ul": [
+      "<strong>Desplazamiento:</strong> que ha llegado al final de una página (90 por ciento de su altura), con el tiempo activo en la página hasta entonces.",
+      "<strong>Búsqueda:</strong> en el resumen de las autopistas, el término que ha introducido en su campo de búsqueda; tras la búsqueda figura como <code>q</code> en la dirección, por ejemplo <code>?q=7</code>. Ninguna otra página medida lleva uno de los parámetros de dirección por los que Google reconoce una búsqueda (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>). Lo que escribe en el campo de búsqueda situado arriba en cada página o en el de la barra de lugar no figura en una dirección hasta después del envío, la de la página de resultados de la búsqueda, y Google Analytics no mide esa página (véase «Búsqueda»); un lugar elegido en la barra de lugar nunca figura en un parámetro de búsqueda y no llega a Google.",
+      "<strong>Formularios:</strong> que empieza a utilizar un formulario y que lo envía, con su identificador, su nombre y su dirección de destino y, al enviarlo, el rótulo del botón — nunca lo que ha introducido o elegido en él (sobre el término de búsqueda, véase «Búsqueda»). En las páginas medidas solo hay seis formularios: la búsqueda situada arriba en cada página y la búsqueda de la barra de lugar, cuya dirección de destino es la página de resultados de la búsqueda, que no se mide; la selección de temas encima de las tarjetas de la página de inicio, cuyos temas elegidos figuran como <code>topics</code> en la dirección; la búsqueda del resumen de las autopistas; la búsqueda en una página de autopista, cuyo término figura como <code>find</code> en la dirección y, por tanto, no se reconoce como búsqueda; y la selección de tramo, sentido y capas en una página de autopista.",
+      "<strong>Archivos:</strong> si hace clic en un enlace a un archivo, por ejemplo un archivo ZIP al que remite la indicación de la fuente de un proveedor de datos, su dirección, nombre y extensión y el rótulo del enlace.",
+      "<strong>Vídeos:</strong> nuestras páginas no incorporan vídeos; por tanto, no se produce ningún evento al respecto."
+    ]
+  },
+  {
+    "p": "<strong>Finalidad:</strong> medición del alcance — cuántas personas abren el sitio y qué contenidos se encuentran. No combinamos estos datos con ninguna otra fuente de datos, no los utilizamos para publicidad y no extraemos conclusiones sobre personas concretas."
+  },
+  {
+    "p": "<strong>Base jurídica:</strong> su consentimiento conforme al art. 6, apartado 1, letra a), del RGPD; para el almacenamiento y la lectura de información en su dispositivo, § 25, ap. 1 TDDDG."
+  },
+  {
+    "p": "<strong>Transferencia a EE. UU.:</strong> Google Ireland puede transferir datos a Google LLC en EE. UU. La base es la decisión de adecuación de la Comisión Europea sobre el EU-U.S. Data Privacy Framework de 10 de julio de 2023; Google LLC está certificada bajo este marco. De forma complementaria se aplican las cláusulas tipo de protección de datos de la Comisión (art. 46, apartado 2, letra c), del RGPD), en caso de que la decisión dejara de existir. No puede excluirse que autoridades estadounidenses accedan a estos datos."
+  },
+  {
+    "p": "<strong>Plazo de conservación:</strong> el tiempo durante el que Google conserva los datos de eventos y de usuarios está fijado en los ajustes de la propiedad; Google Analytics 4 permite para ello como máximo 14 meses. Las cookies mencionadas caducan a más tardar a los dos años. Le comunicamos el plazo de conservación ajustado actualmente si lo solicita a la dirección de correo electrónico indicada arriba."
+  },
+  {
+    "p": "<strong>Retirada:</strong> puede retirar su consentimiento en cualquier momento con efectos para el futuro — con la misma facilidad con que lo dio (art. 7, apartado 3, del RGPD):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> Esto elimina la decisión guardada en este dispositivo y las cookies <code>_ga</code> y <code>_ga_&lt;Container-ID&gt;</code> que Google había colocado tras su consentimiento. La próxima vez que abra una página de contenido se le volverá a preguntar, y hasta entonces no se carga nada.",
+      "Con independencia de ello, puede instalar el complemento de navegador de Google para desactivar Google Analytics: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "O borre los datos de este sitio web en los ajustes de su navegador."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "Su decisión misma no la guardamos nosotros: está en el <code>localStorage</code> de su navegador (clave <code>viafrei.consent.analytics</code>), no sale de su dispositivo y no es una cookie. Solo se guardan la decisión y el día en que la tomó. Un consentimiento vale doce meses, un rechazo seis meses (180 días); después le preguntamos de nuevo la próxima vez que abra una página de contenido, nunca antes, y hasta que responda no se carga nada. Mediante el enlace «Ajustes de privacidad» situado abajo en cada página ve su decisión actual y puede cambiarla en cualquier momento en ambos sentidos; en las páginas sin análisis no se carga nada, tampoco después de un consentimiento. El § 25 TDDDG se aplica a todo almacenamiento de información en su equipo terminal, no solo a las cookies; no obstante, esta única entrada es estrictamente necesaria para poder respetar su decisión — en particular un rechazo — y, por tanto, está exenta de consentimiento según el § 25, ap. 2, n.º 2 TDDDG."
+  },
+  {
+    "p": "Más información de Google: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

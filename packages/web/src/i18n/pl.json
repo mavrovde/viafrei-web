@@ -346,9 +346,6 @@
     "s3": "Zapytaj: „Czy A8 w kierunku Monachium jest teraz przejezdna?”",
     "draft": "Wersja robocza — tych kroków nie sprawdzono jeszcze w każdym asystencie."
   },
-  "legal": {
-    "bindingNote": "Ta strona jest informacją prawną zgodnie z prawem niemieckim. Jedyną wiążącą wersją jest poniższy tekst niemiecki."
-  },
   "connectPage": {
     "moreExamples": "Więcej przykładów",
     "title": "Połącz ViaFrei ze swoim asystentem",

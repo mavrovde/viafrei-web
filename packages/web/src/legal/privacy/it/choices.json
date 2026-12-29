@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Scelta dei temi"
+  },
+  {
+    "p": "Sopra le schede della pagina iniziale e di ogni pagina di luogo può scegliere quali temi visualizzare, ad esempio «Strade» o «Carburante». La Sua scelta figura nell’indirizzo della pagina (<code>?topics=roads,fuel</code>), affinché possa condividerla o conservarla come segnalibro. Con JavaScript attivo la scelta cambia solo l’indirizzo nel Suo browser, senza ricaricare la pagina. Raggiunge il nostro server quando viene caricata una pagina con questo indirizzo — come ogni altro indirizzo che apre (si veda «3. File di log del server»). Non raggiunge Google nemmeno se ha acconsentito a Google Analytics: viene misurata solo la pagina iniziale, mai una pagina di luogo; la pagina stessa segnala la propria visualizzazione senza la parte dell’indirizzo dopo il punto interrogativo, la «misurazione avanzata» non rileva per la nostra proprietà una modifica dell’indirizzo senza ricaricamento (si veda il punto 5) e, per il modulo, Google apprende solo l’indirizzo della pagina, non i temi scelti. La scelta contiene solo i nomi dei temi scelti — nessun identificativo, nessun luogo e nessuna posizione. Solo se fa clic su «Ricorda questa scelta» il Suo browser salva inoltre la scelta nel <code>localStorage</code> (chiave <code>viafrei.topics</code>), affinché valga alla visita successiva; questa voce non lascia il Suo dispositivo, non è un cookie ed è strettamente necessaria a tal fine (§ 25, comma 2, n. 2 TDDDG). Rimane finché non fa clic su «Non ricordare più» o non cancella i dati di questo sito nel Suo browser. Una voce più vecchia della precedente scelta «La mia giornata» (chiave <code>viafrei.board</code>) viene cancellata alla successiva apertura della pagina iniziale o di una pagina di luogo."
+  },
+  {
+    "id": "sprache",
+    "h3": "Scelta della lingua"
+  },
+  {
+    "p": "Se apre una pagina tedesca di questo servizio dall’esterno — ad esempio tramite un motore di ricerca, un link o un segnalibro —, La reindirizziamo una volta alla stessa pagina nella lingua che il Suo browser indica come preferita nell’intestazione «Accept-Language», se la pagina esiste in quella lingua; altrimenti resta in tedesco. A tal fine viene valutata solo questa intestazione, e solo al momento della richiesta; non viene salvato nulla. Se sceglie Lei stesso una lingua nel menu delle lingue, il Suo browser comunica questa scelta al nostro server, che imposta un cookie (<code>vf_lang</code>) contenente solo il codice della lingua scelta (ad esempio <code>de</code>) — nessun identificativo, nessun orario, nessun luogo. Senza JavaScript non viene impostato alcun cookie e la scelta non viene ricordata. Finché il cookie esiste, non La reindirizziamo più automaticamente: la Sua scelta ha la precedenza sull’impostazione della lingua del Suo browser. Viene impostato solo con questo clic, è un cookie di questo sito (non di terzi), non è leggibile da script, viene trasmesso solo tramite HTTPS e scade dopo un anno; può cancellarlo in qualsiasi momento cancellando i dati di questo sito nel Suo browser, oppure sovrascriverlo scegliendo un’altra lingua. È strettamente necessario per l’impostazione da Lei espressamente richiesta (§ 25, comma 2, n. 2 TDDDG) e non richiede quindi alcun consenso; non viene registrato nei log e non viene comunicato a nessuno. <strong>Base giuridica:</strong> art. 6, paragrafo 1, lettera f), del GDPR; il nostro legittimo interesse è mostrarLe le pagine nella lingua che ha scelto."
+  },
+  {
+    "id": "suche",
+    "h3": "Ricerca"
+  },
+  {
+    "p": "Ciò che digita nel campo di ricerca in alto in ogni pagina viene trasmesso al nostro server solo per rispondere a quella singola ricerca e non viene né registrato nei log né salvato dalla nostra applicazione, né comunicato a Google Analytics, Microsoft Clarity o altri terzi; i suggerimenti durante la digitazione vengono inviati nel contenuto della richiesta, non nell’indirizzo. Solo quando invia la ricerca si apre la pagina dei risultati, il cui indirizzo contiene il termine cercato — figura allora, come ogni indirizzo aperto, nel log di accesso del server web (punto 3) e viene cancellato con esso. <strong>Base giuridica:</strong> art. 6, paragrafo 1, lettera f), del GDPR; il nostro legittimo interesse è mostrarLe la pagina cercata."
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Kontakt e-mailem"
+  },
+  {
+    "p": "Napíšete-li nám na výše uvedenou adresu, zpracováváme vaše údaje výhradně k vyřízení vaší záležitosti (čl. 6 odst. 1 písm. f) GDPR, u smluvních záležitostí čl. 6 odst. 1 písm. b) GDPR). Zprávy se smažou, jakmile je záležitost vyřízena a nebrání tomu zákonné lhůty uchovávání."
+  },
+  {
+    "h2": "7. Vaše práva"
+  },
+  {
+    "p": "Vůči nám máte právo na:"
+  },
+  {
+    "ul": [
+      "přístup k údajům uloženým o vaší osobě (čl. 15 GDPR),",
+      "opravu nepřesných údajů (čl. 16 GDPR),",
+      "výmaz (čl. 17 GDPR),",
+      "omezení zpracování (čl. 18 GDPR),",
+      "přenositelnost údajů (čl. 20 GDPR),",
+      "námitku proti zpracování na základě čl. 6 odst. 1 písm. f) GDPR (čl. 21 GDPR) — k počítání návštěvníků viz <a href=\"#widerspruch-besucherzaehlung\">upozornění k námitce v bodě 4</a>."
+    ]
+  },
+  {
+    "p": "K jejich uplatnění stačí neformální zpráva na výše uvedenou e-mailovou adresu."
+  },
+  {
+    "h2": "8. Právo podat stížnost u dozorového úřadu"
+  },
+  {
+    "p": [
+      "Nezávisle na tom můžete podle čl. 77 GDPR podat stížnost u dozorového úřadu pro ochranu osobních údajů. Příslušný je ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "úřad pro ochranu osobních údajů německé spolkové země, v níž sídlí správce"
+      },
+      "; můžete se obrátit i na dozorový úřad místa svého obvyklého bydliště."
+    ]
+  },
+  {
+    "h2": "9. Údaje o poskytovateli"
+  },
+  {
+    "p": "Jméno a adresu správce najdete také v <a href=\"{imprint}\">tiráži</a>."
+  }
+]

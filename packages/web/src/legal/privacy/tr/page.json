@@ -1,0 +1,11 @@
+{
+  "title": "Gizlilik bildirimi",
+  "binding": "Bu bir çeviridir; yalnızca {link} bağlayıcıdır.",
+  "bindingLink": "Almanca metin",
+  "addressPending": "Adres eklenecek",
+  "withdraw": {
+    "label": "Rızayı geri çek",
+    "done": "Kaydedilmiş kararınız silindi.",
+    "none": "Bu cihazda kaydedilmiş bir karar yoktu."
+  }
+}

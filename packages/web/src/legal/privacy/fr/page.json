@@ -1,0 +1,11 @@
+{
+  "title": "Déclaration de confidentialité",
+  "binding": "Ceci est une traduction ; seul le {link} fait foi.",
+  "bindingLink": "texte allemand",
+  "addressPending": "Adresse à compléter",
+  "withdraw": {
+    "label": "Retirer le consentement",
+    "done": "Votre décision enregistrée a été supprimée.",
+    "none": "Aucune décision n’était enregistrée sur cet appareil."
+  }
+}

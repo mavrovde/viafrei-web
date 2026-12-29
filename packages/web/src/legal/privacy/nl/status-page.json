@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Vroegere statuspagina en beheerconsole (stopgezet op 18 november 2026)"
+  },
+  {
+    "p": "Tot 18 november 2026 hadden we op status.viafrei.de een statuspagina en op admin.viafrei.de een beheerconsole; beide waren alleen toegankelijk voor de exploitant. Beide adressen zijn uitgeschakeld en hun vermeldingen in de naamdienst verwijderd. Cookies van de console (aanmelding van de exploitant) worden niet meer geplaatst. Bezoekers van de website viafrei.de en van het MCP-toegangspunt zijn in de console nooit vastgelegd: ze heeft geen gegevens uit hun opvragingen opgeslagen, en voor het openen van de statuspagina hebben we geen toegangslogboek geschreven."
+  },
+  {
+    "p": "Het controlelogboek van de console blijft bewaard. Het bevat per vermelding het tijdstip, de handelende persoon (de exploitant), de actie, de betrokken functie of instelling, de waarden ervoor en erna, het resultaat en het IP-adres van de exploitant waarvan het verzoek kwam; het betreft alleen handelingen van de exploitant (art. 6, lid 1, onder f), AVG: herleidbaarheid van wijzigingen in het beheer, herkennen van misbruik). Het kan achteraf niet worden gewijzigd, met één uitzondering: twaalf maanden na een vermelding wordt het IP-adres ervan automatisch verwijderd; de vermelding blijft daarna zonder IP-adres bewaard en kan aan niemand anders dan de exploitant meer worden toegewezen. In onze nachtelijke back-ups staat het adres nog tot de betreffende back-up in de gewone wisseling wordt verwijderd; we bewaren alleen de zeven meest recente back-ups. Op het moment van deze verklaring bevat het controlelogboek geen vermeldingen. Ook samengevoegde bedrijfsstatistieken (telwaarden over opvragingen en gegevensbronnen zonder gegevens over afzonderlijke personen) blijven bewaard."
+  }
+]

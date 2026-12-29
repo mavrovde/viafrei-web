@@ -1,0 +1,43 @@
+[
+  {
+    "id": "clarity",
+    "section": [
+      {
+        "h3": "Microsoft Clarity — com o mesmo consentimento"
+      },
+      {
+        "p": "Na página inicial, nas páginas «Ligar», «Programadores» e «Empresas» e na vista geral das autoestradas utilizamos o Microsoft Clarity com o mesmo consentimento; nas páginas de cada autoestrada o Clarity não funciona, mesmo que aí utilizemos o Google Analytics. O Clarity só é carregado depois de ter clicado em «Concordo» na janela de aviso; até lá não se estabelece nenhuma ligação à Microsoft nem é colocado nenhum cookie da Microsoft. Se recusar, assim fica."
+      },
+      {
+        "p": "<strong>Fornecedor e responsabilidade:</strong> Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Irlanda, e Microsoft Corporation, One Microsoft Way, Redmond, WA 98052, EUA («Microsoft»). Ao contrário da Google no Google Analytics, a Microsoft <em>não</em> é, no caso do Clarity, nossa subcontratante: segundo as condições de utilização do Microsoft Clarity, nós e a Microsoft somos cada um autonomamente responsáveis pelos dados. Somos responsáveis pela integração do Clarity nas nossas páginas e pela recolha e transmissão dos dados à Microsoft; por tudo o que a Microsoft faz depois com os dados, a responsável é a Microsoft. Pode exercer os seus direitos (ponto 7) junto de nós e junto da Microsoft."
+      },
+      {
+        "p": "<strong>O que é recolhido:</strong> a forma como utiliza a página — movimentos do rato, cliques, toques e deslocamento e a estrutura da página que vê —, a partir da qual o Clarity cria gravações de sessão e mapas de calor; além disso, o endereço da página com os seus parâmetros (por exemplo, os temas escolhidos da página inicial — nunca o seu local e nunca um termo de pesquisa que tenha introduzido), num clique numa ligação, o seu destino (exceções no parágrafo seguinte), o título da página, a página de onde veio, na medida em que o seu navegador a transmita (das nossas próprias páginas não a transmite), dispositivo, sistema operativo, navegador, tamanho do ecrã e o seu endereço IP, do qual a Microsoft deduz o país, bem como um identificador pseudónimo nos cookies <code>_clck</code> (um ano) e <code>_clsk</code> (um dia). A Microsoft pode ainda colocar e ler cookies próprios nos domínios <code>clarity.ms</code> e <code>bing.com</code> (por exemplo, <code>MUID</code> e <code>CLID</code>)."
+      },
+      {
+        "p": "<strong>O que fica oculto:</strong> todos os textos da página e tudo o que introduz são mascarados e não são transmitidos à Microsoft — nem sequer os locais, preços e valores em direto apresentados; as imagens e os destinos das ligações não aparecem na gravação. A própria página marca todo o seu conteúdo para ser mascarado, e o projeto está configurado na Microsoft com mascaramento rigoroso. Se clicar numa área cujo conteúdo depende do seu local (na página inicial, o local apresentado e os seus cartões) ou numa indicação de combustível, a página termina o Clarity antes do clique para o resto desta visualização; assim, nenhuma ligação que nomeie o seu local ou um posto de abastecimento chega à Microsoft."
+      },
+      {
+        "p": "<strong>A nossa finalidade:</strong> compreender como as páginas são utilizadas e onde causam dificuldades (por exemplo, cliques repetidos ou sem efeito), para as melhorar. Não combinamos estes dados com nenhuma outra fonte de dados, não os utilizamos para publicidade, não criamos perfis e não tiramos conclusões sobre pessoas concretas."
+      },
+      {
+        "p": "<strong>Finalidades da Microsoft:</strong> a Microsoft recolhe e recebe estes dados também para prestar o Microsoft Advertising. Segundo as condições de utilização do Clarity, a Microsoft pode utilizar os dados pessoais, de acordo com a sua declaração de privacidade, para finalidades próprias, entre as quais a melhoria dos seus produtos e serviços e a criação de perfis de utilizadores, também para publicidade, e os dados não pessoais também para investigação e para o treino de modelos de IA. Com a sua concordância comunicamos ao Clarity que consente no armazenamento para análise e não consente no armazenamento para publicidade (sinal de consentimento com <code>ad_Storage</code> «denied»); a forma como a Microsoft respeita este sinal nas suas próprias finalidades é determinada pela Microsoft. O seu consentimento abrange esta transmissão à Microsoft; sem ele, o Clarity não é carregado."
+      },
+      {
+        "p": "<strong>Fundamento jurídico:</strong> o seu consentimento nos termos do art. 6.º, n.º 1, alínea a), do RGPD; para o armazenamento e a leitura de informações no seu dispositivo, § 25, n.º 1 TDDDG."
+      },
+      {
+        "p": "<strong>Transferência para os EUA:</strong> a Microsoft trata os dados também nos EUA. Segundo a própria, a Microsoft participa no EU-U.S. Data Privacy Framework, para o qual vigora a decisão de adequação da Comissão Europeia de 10 de julho de 2023 (art. 45.º do RGPD)."
+      },
+      {
+        "p": "<strong>Prazo de conservação:</strong> no Clarity, as gravações de sessão estão à nossa disposição durante 30 dias após a gravação; as gravações marcadas como favoritas, uma amostra de gravações escolhida aleatoriamente pela Microsoft e os mapas de calor, até nove meses. O tempo durante o qual a Microsoft conserva os dados para as suas próprias finalidades rege-se pela declaração de privacidade da Microsoft. Os cookies expiram após os prazos acima indicados."
+      },
+      {
+        "p": "<strong>Retirada:</strong> a retirada acima vale também para o Clarity: apaga a sua decisão guardada e os cookies <code>_clck</code> e <code>_clsk</code> deste sítio; depois disso, o Clarity deixa de ser carregado até voltar a consentir. Nesta própria página o Clarity nunca funciona. Não podemos apagar os cookies da Microsoft em <code>clarity.ms</code> e <code>bing.com</code>; pode fazê-lo nas definições do seu navegador. A licitude do tratamento efetuado até à retirada não é afetada."
+      },
+      {
+        "p": "Mais informações da Microsoft: <a href=\"https://privacy.microsoft.com/pt-pt/privacystatement\" rel=\"noopener noreferrer\">privacy.microsoft.com/pt-pt/privacystatement</a> e as condições de utilização do Clarity: <a href=\"https://clarity.microsoft.com/terms\" rel=\"noopener noreferrer\">clarity.microsoft.com/terms</a>."
+      }
+    ]
+  }
+]

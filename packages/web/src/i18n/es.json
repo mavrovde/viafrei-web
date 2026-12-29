@@ -346,9 +346,6 @@
     "s3": "Pregunte: «¿Está despejada ahora mismo la A8 en dirección a Múnich?»",
     "draft": "Borrador: estos pasos aún no se han comprobado en todos los asistentes."
   },
-  "legal": {
-    "bindingNote": "Esta página es un aviso legal conforme al derecho alemán. Solo el texto en alemán que figura a continuación es la versión vinculante."
-  },
   "connectPage": {
     "moreExamples": "Más ejemplos",
     "title": "Conecte ViaFrei a su asistente",

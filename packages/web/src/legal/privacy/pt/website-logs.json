@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Ficheiros de registo do servidor"
+  },
+  {
+    "p": "Este serviço é composto por dois endereços: o sítio viafrei.de (também www.viafrei.de) e o ponto de acesso MCP mcp.viafrei.de, através do qual os assistentes de IA consultam as nossas ferramentas. Neles são produzidos registos diferentes. A antiga página de estado e a consola de operação foram descontinuadas (ver <a href=\"#statusseite\">abaixo</a>)."
+  },
+  {
+    "h3": "Sítio viafrei.de"
+  },
+  {
+    "p": "Ao abrir viafrei.de, o servidor web que entrega o sítio (nginx) escreve uma entrada num registo de acessos. São registados:"
+  },
+  {
+    "ul": [
+      "o endereço IP do dispositivo que faz o pedido,",
+      "a data e a hora do pedido,",
+      "a linha de pedido (método, endereço solicitado, versão do protocolo),",
+      "o código de estado HTTP e a quantidade de dados transferida em bytes,",
+      "a página visitada anteriormente (referenciador), se o navegador a enviar,",
+      "a identificação do navegador (User-Agent),",
+      "classificações do pedido deduzidas pelo servidor: se a Cloudflare o marcou como rastreador verificado de um motor de busca ou de IA, se o endereço IP está nos intervalos de endereços publicados do operador cujo rastreador a identificação do navegador indica, de que tipo é a identificação do navegador (motor de busca, rastreador, ferramenta de SEO ou nenhum) e se estas listas de endereços têm no máximo 14 dias,",
+      "os sinais «Global Privacy Control» (Sec-GPC) e «Do Not Track» (DNT), se o seu navegador os enviar."
+    ]
+  },
+  {
+    "p": "<strong>Finalidade:</strong> o funcionamento técnico, a estabilidade e a segurança do serviço — em especial, detetar e reconstituir falhas e acessos abusivos — bem como a contagem de visitantes descrita no ponto 4."
+  },
+  {
+    "p": "<strong>Fundamento jurídico:</strong> art. 6.º, n.º 1, alínea f), do RGPD. O nosso interesse legítimo é o funcionamento seguro e sem falhas deste sítio. Estes dados não são combinados com outras fontes de dados nem analisados para fins publicitários."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Prazo de conservação:</strong> os registos de acessos e de erros são escritos todas as noites à meia-noite (hora alemã) num novo ficheiro, e cada ficheiro é apagado automaticamente no sétimo dia depois disso. Se o servidor web não estava em funcionamento nesse momento, o apagamento é recuperado no arranque seguinte; em cada disponibilização verificamos ainda que nenhuma entrada tem mais de sete dias e uma hora. Não há cópia de segurança nem arquivamento destes registos; as entradas mais antigas já não existem em lado nenhum."
+  }
+]

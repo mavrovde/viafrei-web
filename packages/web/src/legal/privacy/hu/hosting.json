@@ -1,0 +1,13 @@
+[
+  {
+    "h2": "2. Tárhely"
+  },
+  {
+    "id": "hetzner",
+    "p": "Ez a webhely a Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Németország egyik szerverén fut. A szerver Németországban áll (Falkenstein/Vogtland adatközpont). A szerver üzemeltetése során a szolgáltató a 3. pontban megnevezett adatokat a megbízásunkból dolgozza fel (a GDPR 28. cikke)."
+  },
+  {
+    "id": "contabo",
+    "p": "Az erre a szerverre költözésig a webhely a Contabo GmbH egyik virtuális szerverén futott, amely Németországban áll (Nürnberg adatközpont). A 3. pontban megnevezett adatokat, amelyek ott abból az időből még tárolva vannak, a Contabo GmbH továbbra is a megbízásunkból dolgozza fel."
+  }
+]

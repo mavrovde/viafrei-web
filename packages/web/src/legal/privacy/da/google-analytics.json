@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. Google Analytics — kun med dit samtykke"
+  },
+  {
+    "p": "På denne tjenestes indholdssider (start, tilslut, udviklere, virksomheder, motorvejsoversigten og siden for hver motorvej) kan vi måle brugen med Google Analytics 4. Tjenesten indlæses først, når du har klikket på “Accepter” i meddelelsesvinduet. Indtil da indlæses intet fra Google, der opstår ingen forbindelse til Google, og der sættes ingen cookie fra Google (Google Consent Mode v2 i grundtilstand). Afviser du, forbliver det sådan — også ved hvert senere besøg, indtil vi spørger dig igen, tidligst efter seks måneder. Kolofonen, denne erklæring, fejlsiden, stedsiderne, brændstofsiden, stationsoversigten og siden for hver station indeholder ingen analyse."
+  },
+  {
+    "p": "<strong>Udbyder:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland (“Google”). Google behandler dataene for os som databehandler; grundlaget er databehandlingsvilkårene (artikel 28 i GDPR), som er en del af brugsbetingelserne for Google Analytics."
+  },
+  {
+    "p": "<strong>Behandlede data:</strong>"
+  },
+  {
+    "ul": [
+      "din enheds IP-adresse (ifølge Google forkortet og ikke gemt),",
+      "den åbnede side, visningens tidspunkt og varighed,",
+      "på motorvejssiderne motorvejen som en del af sidens adresse — når siden indlæses, uden den valgte strækning, retning, filter eller radius, og aldrig dit sted eller den måde, siden fandt det på,",
+      "på startsiden sidens adresse uden de valgte emner i valget af emner — hverken når siden indlæses, eller når du derefter ændrer valget, og på stedsiderne, hvor det samme valg står, måles der ikke (se “Valg af emner”),",
+      "den tidligere besøgte side (referrer), hvis browseren sender den,",
+      "enhed, operativsystem, browser, skærmstørrelse og sprogindstilling,",
+      "en omtrentlig placering (land og region), udledt af IP-adressen,",
+      "på startsiden, ad hvilken vej siden fandt dit sted (browser, IP-adresse, eget valg, gemt valg eller ingen) — aldrig selve stedet,",
+      "når du indlæser flere poster på et kort eller opdaterer det: hvilken slags kort, hvilket trin i rækken, manuelt eller automatisk (stikprøve), og om indholdet ændrede sig — aldrig hvad kortet viser, og aldrig dit sted,",
+      "på siden for virksomheder, hvilken af knapperne du klikker på (pilotprojekt, kontakt eller livesvar) — aldrig e-mailadressen, og om du derefter skriver en besked, får siden ikke at vide,",
+      "på siden for udviklere, at du har kopieret en konfiguration eller en curl-kommando, og fra hvilken fane — aldrig hvad der blev kopieret,",
+      "et pseudonymt kendetegn, som Google efter dit samtykke gemmer i cookierne <code>_ga</code> og <code>_ga_&lt;Container-ID&gt;</code> på din enhed."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Automatisk registrerede hændelser:</strong> For vores property er Google Analytics’ “forbedrede måling” slået til. Efter dit samtykke registrerer Google Analytics derfor ud over de sidevisninger, som siden selv melder, af sig selv følgende hændelser."
+  },
+  {
+    "ul": [
+      "<strong>Rulning:</strong> at du har nået slutningen af en side (90 procent af dens højde), med den aktive tid på siden indtil da.",
+      "<strong>Søgning:</strong> på motorvejsoversigten det ord, du har indtastet i dens søgefelt; efter søgningen står det som <code>q</code> i adressen, for eksempel <code>?q=7</code>. Ingen anden målt side har en af de adresseparametre, som Google genkender en søgning på (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>). Det, du skriver i søgefeltet øverst på hver side eller i stedlinjens søgefelt, står først efter afsendelsen i en adresse, nemlig søgeresultatsidens, og den side måler Google Analytics ikke (se “Søgning”); et sted valgt i stedlinjen står aldrig i en søgeparameter og når ikke Google.",
+      "<strong>Formularer:</strong> at du begynder at bruge en formular, og at du sender den, med dens kendetegn, navn og måladresse og ved afsendelsen knappens tekst — aldrig hvad du har indtastet eller valgt i den (om søgeordet se “Søgning”). På de målte sider findes kun seks formularer: søgningen øverst på hver side og stedlinjens søgning, hvis måladresse er søgeresultatsiden, som ikke måles, valget af emner over startsidens kort, hvis valgte emner står som <code>topics</code> i adressen, motorvejsoversigtens søgning, søgningen på en motorvejsside, hvis ord står som <code>find</code> i adressen og dermed ikke genkendes som søgning, og valget af strækning, retning og lag på en motorvejsside.",
+      "<strong>Filer:</strong> klikker du på et link til en fil, for eksempel en ZIP-fil, som en dataudbyders kildeangivelse henviser til, dens adresse, navn og filtype og linkets tekst.",
+      "<strong>Videoer:</strong> Vores sider har ingen indlejrede videoer; der opstår derfor ingen hændelse om det."
+    ]
+  },
+  {
+    "p": "<strong>Formål:</strong> måling af rækkevidde — hvor mange mennesker der åbner webstedet, og hvilket indhold der findes. Vi sammenfører ikke disse data med nogen anden datakilde, bruger dem ikke til reklame og drager ingen slutninger om enkelte personer."
+  },
+  {
+    "p": "<strong>Retsgrundlag:</strong> dit samtykke efter artikel 6, stk. 1, litra a), i GDPR; for lagring og aflæsning af oplysninger på din enhed § 25, stk. 1 TDDDG."
+  },
+  {
+    "p": "<strong>Overførsel til USA:</strong> Google Ireland kan overføre data til Google LLC i USA. Grundlaget er Europa-Kommissionens afgørelse om tilstrækkeligheden af beskyttelsesniveauet vedrørende EU-U.S. Data Privacy Framework af 10. juli 2023; Google LLC er certificeret under denne ramme. Supplerende gælder Kommissionens standardbestemmelser om databeskyttelse (artikel 46, stk. 2, litra c), i GDPR), hvis afgørelsen skulle bortfalde. Det kan ikke udelukkes, at amerikanske myndigheder får adgang til disse data."
+  },
+  {
+    "p": "<strong>Opbevaringsperiode:</strong> Hvor længe Google opbevarer hændelses- og brugerdataene, er fastlagt i propertyens indstillinger; Google Analytics 4 tillader højst 14 måneder til dette. De nævnte cookies udløber senest efter to år. Den aktuelt indstillede opbevaringsperiode oplyser vi dig på forespørgsel til den e-mailadresse, der er nævnt ovenfor."
+  },
+  {
+    "p": "<strong>Tilbagetrækning:</strong> Du kan når som helst trække dit samtykke tilbage med virkning for fremtiden — lige så let, som du gav det (artikel 7, stk. 3, i GDPR):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> Det sletter den beslutning, der er gemt på denne enhed, og cookierne <code>_ga</code> og <code>_ga_&lt;Container-ID&gt;</code>, som Google havde sat efter dit samtykke. Næste gang du åbner en indholdsside, bliver du spurgt igen, og indtil da indlæses intet.",
+      "Uafhængigt af dette kan du installere Googles browsertilføjelse til at slå Google Analytics fra: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "Eller du sletter dette websteds data i din browsers indstillinger."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "Selve din beslutning gemmer vi ikke hos os: Den ligger i din browsers <code>localStorage</code> (nøglen <code>viafrei.consent.analytics</code>), forlader ikke din enhed og er ikke en cookie. Kun beslutningen og den dag, du traf den, gemmes. Et samtykke gælder i tolv måneder, en afvisning i seks måneder (180 dage); derefter spørger vi dig igen, næste gang du åbner en indholdsside, aldrig før, og indtil du svarer, indlæses intet. Via linket “Privatlivsindstillinger” nederst på hver side ser du din aktuelle beslutning og kan når som helst ændre den i begge retninger; på sider uden analyse indlæses intet, heller ikke efter et samtykke. § 25 TDDDG gælder for enhver lagring af oplysninger i dit terminaludstyr, ikke kun for cookies; denne ene post er dog strengt nødvendig, for at din beslutning — især en afvisning — overhovedet kan respekteres, og kræver derfor efter § 25, stk. 2, nr. 2 TDDDG intet samtykke."
+  },
+  {
+    "p": "Flere oplysninger fra Google: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

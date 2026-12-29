@@ -1,0 +1,13 @@
+[
+  {
+    "h2": "2. Hosting"
+  },
+  {
+    "id": "hetzner",
+    "p": "Deze site draait op een server van Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Duitsland. De server staat in Duitsland (datacenter Falkenstein/Vogtland). Bij het beheer van de server verwerkt de aanbieder de onder punt 3 genoemde gegevens in onze opdracht (art. 28 AVG)."
+  },
+  {
+    "id": "contabo",
+    "p": "Tot de verhuizing naar deze server draaide de site op een virtuele server van Contabo GmbH, die in Duitsland staat (datacenter Neurenberg). De daar uit die tijd nog opgeslagen, onder punt 3 genoemde gegevens verwerkt Contabo GmbH nog steeds in onze opdracht."
+  }
+]

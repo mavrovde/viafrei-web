@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Numărătoarea vizitatorilor fără cookie-uri"
+  },
+  {
+    "p": "Pentru a ști câți oameni folosesc acest site, analizăm statistic pe propriul nostru server jurnalul de acces descris la punctul 3. Pe dispozitivul dumneavoastră nu se salvează și nu se citește nimic pentru aceasta: niciun cookie, nicio memorie locală, niciun pixel de numărare, niciun script. Se folosesc numai informațiile pe care browserul dumneavoastră le trimite oricum la deschiderea unei pagini."
+  },
+  {
+    "p": "<strong>Cum numărăm:</strong> pentru ca un vizitator să fie numărat o singură dată pe zi, un program formează din adresa IP (la IPv6 numai din primii ei 64 de biți) și din identificarea browserului o valoare de control criptografică (HMAC-SHA-256). Cheia pentru aceasta este generată din nou și aleatoriu pentru fiecare zi calendaristică, păstrată numai în memoria de lucru și eliminată după analiza zilei; nu este salvată niciodată. Nici valorile de control nu se salvează. Fără cheie, dintr-o valoare de control nu se poate nici recupera adresa IP, nici atribui o vizită din altă zi aceluiași vizitator. Cine vine în două zile este numărat în ambele zile. Cererile cu aceeași valoare de control între care trec cel mult 30 de minute le numărăm ca o singură vizită; o vizită se încheie cel târziu odată cu ziua calendaristică."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Ce se salvează:</strong> exclusiv totaluri. Pe zi: numărul vizitatorilor și al vizitelor; câte vizite au cuprins 1, 2, 3, 4–5, 6–10 sau mai mult de 10 pagini; numărul vizualizărilor pe pagină și limbă (pe paginile de autostradă, pe autostradă); numărul vizitelor pe pagină de intrare, pe domeniu de proveniență (de exemplu „google.com”, fără cale și fără termeni de căutare; un domeniu de pe care au venit într-o zi mai puțin de trei vizite, numai ca „altele”) și pe motor de căutare; numărul vizualizărilor pe clasă de dispozitiv (desktop, dispozitiv mobil, tabletă sau „altele”, dacă niciuna dintre acestea trei nu poate fi recunoscută). Pe oră, numai numărul total al vizitelor și al vizualizărilor. Niciunul dintre aceste totaluri nu este defalcat după altul. Clasa dispozitivului este dedusă din identificarea browserului; identificarea însăși nu se salvează. În această statistică nu există nicio adresă IP, niciun rând pe vizitator sau pe vizită și niciun profil de utilizare."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Accesări automate:</strong> cererile motoarelor de căutare și ale altor programe automate sunt filtrate – programe care se fac recunoscute ca atare în identificarea browserului și cereri care în acea zi nu încarcă niciunul dintre fișierele necesare pentru afișarea paginii sau care, după frecvență și tipar, corespund unei accesări automate. Această clasificare are loc numai în timpul analizei, în memoria de lucru; se salvează numai numărul cererilor astfel filtrate pe zi. Pentru aceasta nu se ține nicio listă de adrese și nu se caută nicio adresă."
+  },
+  {
+    "p": "<strong>Scop și temei juridic:</strong> art. 6 alin. (1) lit. (f) GDPR. Interesul nostru legitim este să știm la câți oameni ajunge acest serviciu gratuit și ce pagini și limbi sunt necesare, pentru a-l opera și îmbunătăți. O numărătoare numai cu consimțământ nu ar reflecta utilizarea nici măcar aproximativ. Analiza este o prelucrare ulterioară a datelor colectate conform punctului 3 într-un scop compatibil cu acesta (art. 6 alin. (4) GDPR). Un consimțământ conform § 25 TDDDG nu este necesar, deoarece nu se stochează informații pe dispozitivul dumneavoastră și nici nu se citesc de pe acesta."
+  },
+  {
+    "p": "<strong>Durata păstrării:</strong> jurnalele care stau la bază sunt șterse după șapte zile, așa cum este descris la punctul 3. Totalurile zilnice și orare nu permit concluzii despre persoane individuale și se păstrează pe durată nelimitată."
+  },
+  {
+    "p": "<strong>Destinatari:</strong> niciunul. Analiza rulează exclusiv pe serverul nostru din Germania, pe care furnizorul nostru de găzduire (punctul 2) îl operează în numele nostru. Nici jurnalele, nici totalurile zilnice nu sunt transmise terților; nici Google Analytics nu primește nimic din această numărătoare."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Dreptul dumneavoastră la opoziție (art. 21 GDPR)"
+      },
+      {
+        "p": "Vă puteți opune oricând numărătorii vizitatorilor. Cel mai simplu este prin mijloace automate (art. 21 alin. (5) GDPR): dacă browserul dumneavoastră trimite semnalul „Global Privacy Control” (Sec-GPC: 1) sau „Do Not Track” (DNT: 1), cererile dumneavoastră nu sunt numărate; ele nu intră nici în numărul vizitatorilor, nici în alt total zilnic. Vă puteți opune și fără formalități, prin e-mail la adresa indicată mai sus. Deoarece nu putem recunoaște cererile dumneavoastră în statistică (art. 11 GDPR), o opoziție poate fi pusă tehnic în aplicare numai prin unul dintre aceste semnale; vă atragem atenția asupra acestui lucru în răspunsul nostru. Înregistrarea în jurnale conform punctului 3 pentru protecția funcționării nu este afectată; acele jurnale sunt șterse după șapte zile, așa cum este descris acolo."
+      }
+    ]
+  }
+]

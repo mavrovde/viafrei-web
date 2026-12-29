@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "MCP pristupna točka mcp.viafrei.de"
+  },
+  {
+    "p": "Za zahtjeve prema mcp.viafrei.de prethodni TLS posrednički poslužitelj (Caddy) vodi vlastiti zapisnik pristupa. Za svaki zahtjev zapisuje se jedan redak (u JSON formatu). On sadrži:"
+  },
+  {
+    "ul": [
+      "datum i vrijeme zahtjeva,",
+      "skraćenu IP adresu uređaja koji šalje zahtjev (kod IPv4 prva tri bloka, dakle /24; kod IPv6 prvih 48 bitova, dakle /48), i to kao adresu veze (to je adresa Cloudflareova poslužitelja preko kojeg je zahtjev stigao) i kao utvrđenu adresu klijenta,",
+      "izvorišni port veze,",
+      "protokol i HTTP verziju,",
+      "HTTP metodu,",
+      "traženi naziv hosta,",
+      "traženu putanju s njezinim parametrima upita, uz iznimku parametra sesije <code>sessionId</code>,",
+      "primljenu količinu podataka, veličinu odgovora u bajtovima, HTTP statusni kod i trajanje obrade,",
+      "kod HTTPS-a parametre šifrirane veze između Cloudflarea i našeg poslužitelja (verziju TLS protokola, metodu šifriranja, traženi naziv poslužitelja) — šifrirana veza vašeg uređaja završava kod Cloudflarea, njezini parametri ne dolaze do nas,",
+      "točno tri zaglavlja zahtjeva: identifikaciju programa koji postavlja zahtjev (User-Agent), Accept i Content-Type."
+    ]
+  },
+  {
+    "p": "Sva ostala zaglavlja zahtjeva i sva zaglavlja odgovora potpuno se odbacuju i ne spremaju — među njima Authorization, Cookie, identifikatori sesija, referrer i zaglavlja za prosljeđivanje koja bi mogla sadržavati cijelu IP adresu."
+  },
+  {
+    "p": "<strong>Trajanje pohrane:</strong> zapisnik se svakodnevno rotira (i dodatno čim dosegne 50 MB). Rotirane datoteke komprimiraju se i brišu najkasnije nakon pet dana; zapis tako ostaje sačuvan najviše oko sedam dana. Čuva se najviše sedam rotiranih datoteka. Rotacija i brisanje provode se kada stigne sljedeći zahtjev; ako pristupna točka ne prima zahtjeve, stara datoteka ostaje do tada."
+  },
+  {
+    "p": "Uz to sam MCP poslužitelj za svaki zahtjev zapisuje redak zapisnika. On sadrži: vrijeme, način pristupa (Streamable HTTP ili stariji HTTP+SSE), pozvanu JSON-RPC metodu, kod poziva alata naziv alata, statusni kod, kod odgovora putem HTTP+SSE podatak je li to bila poruka o pogrešci, kod odbijanja zbog previše zahtjeva vrstu prekoračenog ograničenja, trajanje obrade i broj zahtjeva koji su pri pristizanju čekali na slobodnu vezu s bazom podataka. Taj redak zahtjeva ne sadrži IP adresu, identifikator sesije, User-Agent ni argumente alata."
+  },
+  {
+    "p": "Retci zahtjeva završavaju u zapisniku kontejnera MCP poslužitelja, zajedno s njegovim radnim porukama i porukama o pogreškama; one u pojedinom slučaju mogu sadržavati traženi broj stajališta ili, ako dostava obavijesti o praćenju ne uspije, identifikator sesije. Zapisnik kontejnera nije ograničen vremenom, nego veličinom: rotirajući međuspremnik od najviše pet datoteka po 10 MB (ukupno dakle najviše oko 50 MB). Kada je međuspremnik pun, najstariji se zapisi automatski prepisuju; koliko dana to obuhvaća, ovisi samo o broju zahtjeva. Pri ponovnoj izgradnji kontejnera zapisnik se potpuno briše; ne provodi se izrada sigurnosne kopije ni arhiviranje. Izuzeta su samo upozorenja i poruke o pogreškama u njemu: njih, prethodno očišćene, preuzimamo u našu bazu podataka, kako je opisano pod „<a href=\"#fehlermeldungen\">Poruke o pogreškama naših usluga</a>”."
+  },
+  {
+    "p": "<strong>Svrha:</strong> rad i sigurnost usluge te dijagnostika pogrešaka i vremena odgovora."
+  },
+  {
+    "p": "<strong>Pravna osnova:</strong> čl. 6. st. 1. točka (f) GDPR-a. Naš je legitimni interes siguran, nesmetan i dovoljno brz rad MCP pristupne točke. Ti se podaci ne spajaju s drugim izvorima podataka, a ne provodi se ni izrada profila."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Statistika upotrebe:</strong> iz istih zahtjeva MCP poslužitelj uz to vodi brojenje u našoj bazi podataka na ovom poslužitelju. Ono sadrži isključivo sažete vrijednosti po satu: način pristupa, JSON-RPC metodu, naziv alata i upotrijebljeni klijentski program, uz to broj zahtjeva, pogrešaka i novootvorenih sesija te vremena odgovora kao zbroj i u grubim stupnjevima. Kao klijentski program sprema se samo naziv s čvrstog popisa poznatih programa (na primjer „claude-ai” ili „cursor”), i to samo ako se naziv koji program pri povezivanju sam navede podudara s unosom tog popisa ili njime počinje; tada se sprema unos s popisa, nikad sam navedeni naziv. Svaki drugi naziv broji se kao „other”, a nedostajući kao „unknown”. Vrijednosti brojenja ne sadrže IP adrese, identifikatore sesija, argumente alata, tekstove pitanja, podatke o mjestu ni identifikaciju preglednika (User-Agent) i ne spajaju se s drugim podacima. Satne se vrijednosti nakon 90 dana sažimaju u dnevne; dnevne se vrijednosti čuvaju neograničeno. ",
+      {
+        "when": "analytics",
+        "html": "Detaljna analiza dostupna je samo nama. Jednom dnevno s našeg poslužitelja dnevne zbrojeve jednog kalendarskog dana (prema koordiniranom svjetskom vremenu, UTC) prosljeđujemo Google Analyticsu 4 (Google Ireland Limited, točka 5), kako bismo ondje procijenili upotrebu MCP pristupne točke uz brojeve web-mjesta. Prosljeđuju se isključivo brojevi pod čvrstim nazivima: broj zahtjeva, novootvorenih sesija, poziva alata, pogrešaka (i raščlanjenih na pogreške alata i poslužitelja) i odbijenih zahtjeva, zahtjevi po načinu pristupa i odvojeno na uobičajene zahtjeve i automatizirane pozive skenera, pozivi po alatu i zahtjevi po klijentskom programu s navedenog čvrstog popisa; naši vlastiti probni pozivi prosljeđuju se samo odvojeno od toga kao jedan jedini broj. U standardnim izvješćima Google Analyticsa ti dnevni zbrojevi ostaju bez čvrstog kraja; trajanje pohrane entiteta opisano u točki 5 (najviše 14 mjeseci) vrijedi samo za podatke na razini događaja u istraživanjima. Prosljeđivanje nosi čvrst identifikator postupka prosljeđivanja, jednak za svaki dan, i nikakvu IP adresu, nikakvu lokaciju, nikakav identifikator sesije i nikakav drugi podatak o osobi; na vašem se uređaju za to ništa ne sprema niti čita. Google tako ne dobiva osobne podatke. Ako bi se dnevni zbrojevi u pojedinom slučaju ipak odnosili na osobu, Google ih obrađuje kao naš izvršitelj obrade pod uvjetima navedenima u točki 5, uključujući ondje navedenu osnovu za prijenos u SAD. Iz brojenja posjetitelja web-mjesta (točka 4) ne prosljeđuje se ništa."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "Analiza je dostupna samo nama i nikome se ne prosljeđuje."
+      },
+      " Svrha je prepoznati upotrebljava li se usluga i kako, koji su alati potrebni i odgovara li dovoljno brzo. Ako se pritom obrađuju osobni podaci, pravna je osnova čl. 6. st. 1. točka (f) GDPR-a; naš je legitimni interes rad MCP pristupne točke prilagođen potrebama, nesmetan i dovoljno brz."
+    ]
+  }
+]

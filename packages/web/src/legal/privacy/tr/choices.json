@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Konu seçimi"
+  },
+  {
+    "p": "Ana sayfanın ve her yer sayfasının kartlarının üstünde hangi konuların gösterileceğini seçebilirsiniz, örneğin “Yollar” veya “Yakıt”. Seçiminiz sayfanın adresinde yer alır (<code>?topics=roads,fuel</code>); böylece onu paylaşabilir veya yer imi olarak kaydedebilirsiniz. JavaScript açıkken seçim yalnızca tarayıcınızdaki adresi değiştirir, sayfa yeniden yüklenmez. Seçim sunucumuza, bu adrese sahip bir sayfa yüklendiğinde ulaşır — açtığınız her adres gibi (bkz. “3. Sunucu günlük dosyaları”). Google Analytics’e rıza vermiş olsanız bile Google’a ulaşmaz: yalnızca ana sayfa ölçülür, bir yer sayfası asla ölçülmez; sayfanın kendisi görüntülenmesini adresin soru işaretinden sonraki bölümü olmadan bildirir, yeniden yükleme olmadan yapılan bir adres değişikliğini “gelişmiş ölçüm” mülkümüz için kaydetmez (bkz. madde 5), formda ise Google yalnızca sayfanın adresini öğrenir, seçilen konuları öğrenmez. Seçim yalnızca seçilen konuların adlarını içerir — kimlik, yer veya konum içermez. Yalnızca “Seçimi hatırla”ya tıklarsanız tarayıcınız seçimi ayrıca <code>localStorage</code> içinde (anahtar <code>viafrei.topics</code>) saklar; böylece sonraki ziyarette geçerli olur; bu kayıt cihazınızdan çıkmaz, çerez değildir ve bunun için zorunludur (§ 25 f. 2 no. 2 TDDDG). “Unut”a tıklayana veya tarayıcınızda bu web sitesinin verilerini silene kadar kalır. Önceki “Günüm” seçiminin eski bir kaydı (anahtar <code>viafrei.board</code>), ana sayfa veya bir yer sayfası bir sonraki açılışta silinir."
+  },
+  {
+    "id": "sprache",
+    "h3": "Dil seçimi"
+  },
+  {
+    "p": "Bu hizmetin Almanca bir sayfasını dışarıdan — örneğin bir arama motoru, bir bağlantı veya bir yer imi üzerinden — açarsanız, sayfa o dilde mevcutsa sizi bir kez aynı sayfanın, tarayıcınızın “Accept-Language” başlığında tercih ettiği dildeki sürümüne yönlendiririz; aksi hâlde sayfa Almanca kalır. Bunun için yalnızca bu başlık ve yalnızca istek anında okunur; bu sırada hiçbir şey saklanmaz. Dil menüsünde bir dili kendiniz seçerseniz, tarayıcınız bu seçimi sunucumuza bildirir; sunucumuz yalnızca seçilen dilin kodunu (örneğin <code>de</code>) içeren bir çerez (<code>vf_lang</code>) yerleştirir — kimlik, saat veya yer içermez. JavaScript olmadan çerez yerleştirilmez ve seçim hatırlanmaz. Bu çerez var olduğu sürece sizi bir daha asla otomatik olarak yönlendirmeyiz: kendi seçiminiz tarayıcınızın dil ayarından önce gelir. Yalnızca bu tıklamayla yerleştirilir, bu web sitesinin (üçüncü tarafların değil) çerezidir, betikler tarafından okunamaz, yalnızca HTTPS üzerinden iletilir ve bir yıl sonra sona erer; tarayıcınızda bu web sitesinin verilerini silerek onu istediğiniz zaman silebilir veya başka bir dil seçerek üzerine yazabilirsiniz. Açıkça istediğiniz ayar için zorunludur (§ 25 f. 2 no. 2 TDDDG) ve bu nedenle rıza gerektirmez; günlüğe yazılmaz ve kimseye aktarılmaz. <strong>Hukuki dayanak:</strong> GDPR m. 6(1)(f); meşru menfaatimiz, sayfaları size seçtiğiniz dilde göstermektir."
+  },
+  {
+    "id": "suche",
+    "h3": "Arama"
+  },
+  {
+    "p": "Her sayfanın üstündeki arama alanına yazdıklarınız sunucumuza yalnızca bu tek aramayı yanıtlamak için iletilir ve uygulamamız tarafından günlüğe yazılmaz, saklanmaz, Google Analytics’e, Microsoft Clarity’ye veya başka üçüncü taraflara aktarılmaz; yazarken gelen öneriler adreste değil, isteğin içeriğinde gönderilir. Ancak aramayı gönderdiğinizde, adresi arama sözcüğünü içeren sonuç sayfası açılır — o zaman bu adres, açılan her adres gibi, web sunucusunun erişim günlüğünde yer alır (madde 3) ve onunla birlikte silinir. <strong>Hukuki dayanak:</strong> GDPR m. 6(1)(f); meşru menfaatimiz, aradığınız sayfayı size göstermektir."
+  }
+]

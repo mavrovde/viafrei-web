@@ -1,0 +1,43 @@
+[
+  {
+    "id": "clarity",
+    "section": [
+      {
+        "h3": "Microsoft Clarity — aynı rızayla"
+      },
+      {
+        "p": "Ana sayfada, “Bağlan”, “Geliştiriciler” ve “Şirketler” sayfalarında ve otoyol genel bakışında aynı rızayla Microsoft Clarity kullanıyoruz; tek tek otoyolların sayfalarında Google Analytics kullansak da Clarity çalışmaz. Clarity ancak bilgi penceresinde “Kabul ediyorum”a tıkladıktan sonra yüklenir; o zamana kadar Microsoft’a bağlantı kurulmaz ve Microsoft çerezi yerleştirilmez. Reddederseniz öyle kalır."
+      },
+      {
+        "p": "<strong>Sağlayıcı ve sorumluluk:</strong> Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, İrlanda, ve Microsoft Corporation, One Microsoft Way, Redmond, WA 98052, ABD (“Microsoft”). Google Analytics’te Google’dan farklı olarak Microsoft, Clarity’de veri işleyenimiz <em>değildir</em>: Microsoft Clarity kullanım koşullarına göre biz ve Microsoft veriler için ayrı ayrı kendimiz sorumluyuz. Clarity’nin sayfalarımıza eklenmesinden ve verilerin toplanıp Microsoft’a iletilmesinden biz sorumluyuz; Microsoft’un bundan sonra verilerle yaptığı her şeyden Microsoft sorumludur. Haklarınızı (madde 7) bize ve Microsoft’a karşı kullanabilirsiniz."
+      },
+      {
+        "p": "<strong>Toplananlar:</strong> sayfayı nasıl kullandığınız — fare hareketleri, tıklamalar, dokunmalar ve kaydırma ile gördüğünüz sayfanın yapısı —; Clarity bunlardan oturum kayıtları ve ısı haritaları oluşturur; ayrıca sayfanın parametreleriyle birlikte adresi (örneğin ana sayfanın seçilen konuları — asla yeriniz ve asla yazdığınız arama sözcüğü), bir bağlantıya tıklandığında hedefi (istisnalar sonraki paragrafta), sayfa başlığı, tarayıcınız iletiyorsa geldiğiniz sayfa (kendi sayfalarımızdan bunu iletmez), cihaz, işletim sistemi, tarayıcı, ekran boyutu ve Microsoft’un ülkeyi çıkardığı IP adresiniz ile <code>_clck</code> (bir yıl) ve <code>_clsk</code> (bir gün) çerezlerindeki takma adlı bir kimlik. Microsoft bunun yanında <code>clarity.ms</code> ve <code>bing.com</code> alan adlarında kendi çerezlerini yerleştirebilir ve okuyabilir (örneğin <code>MUID</code> ve <code>CLID</code>)."
+      },
+      {
+        "p": "<strong>Gizli kalanlar:</strong> sayfadaki tüm metinler ve yazdığınız her şey maskelenir ve Microsoft’a iletilmez — gösterilen yerler, fiyatlar ve canlı değerler de; görseller ve bağlantı hedefleri kayıtta görünmez. Sayfanın kendisi tüm içeriğini maskeleme için işaretler ve proje Microsoft’ta katı maskelemeye ayarlanmıştır. İçeriği yerinize bağlı olan bir alana (ana sayfada gösterilen yer ve kartları) veya bir yakıt bilgisine tıklarsanız, sayfa tıklamadan önce bu görüntülemenin kalanı için Clarity’yi sonlandırır; böylece Microsoft’a yerinizi veya bir akaryakıt istasyonunu belirten hiçbir bağlantı ulaşmaz."
+      },
+      {
+        "p": "<strong>Amacımız:</strong> sayfaların nasıl kullanıldığını ve nerede takıldığını (örneğin yinelenen veya sonuçsuz tıklamalar) anlayıp onları iyileştirmek. Bu verileri başka hiçbir veri kaynağıyla birleştirmeyiz, reklam için kullanmayız, profil oluşturmayız ve tek tek kişiler hakkında sonuç çıkarmayız."
+      },
+      {
+        "p": "<strong>Microsoft’un amaçları:</strong> Microsoft bu verileri Microsoft Advertising’i sunmak için de toplar ve alır. Clarity kullanım koşullarına göre Microsoft kişisel verileri kendi gizlilik bildirimine uygun olarak kendi amaçları için, bu arada ürün ve hizmetlerini iyileştirmek ve kullanıcı profilleri oluşturmak için ve reklam için, kişisel olmayan verileri ise ayrıca araştırma ve yapay zekâ modellerini eğitmek için kullanabilir. Rızanızla Clarity’ye analiz için saklamayı kabul ettiğinizi ve reklam için saklamayı kabul etmediğinizi bildiririz (<code>ad_Storage</code> “denied” içeren rıza sinyali); Microsoft’un bu sinyali kendi amaçlarında nasıl dikkate aldığını Microsoft belirler. Rızanız Microsoft’a bu aktarımı kapsar; rıza olmadan Clarity yüklenmez."
+      },
+      {
+        "p": "<strong>Hukuki dayanak:</strong> GDPR m. 6(1)(a) uyarınca rızanız; cihazınızda bilgilerin saklanması ve okunması için § 25 f. 1 TDDDG."
+      },
+      {
+        "p": "<strong>ABD’ye aktarım:</strong> Microsoft verileri ABD’de de işler. Kendi beyanına göre Microsoft, Avrupa Komisyonu’nun 10 Temmuz 2023 tarihli yeterlilik kararının geçerli olduğu EU-U.S. Data Privacy Framework’e katılmaktadır (GDPR m. 45)."
+      },
+      {
+        "p": "<strong>Saklama süresi:</strong> Clarity’de oturum kayıtları kayıttan sonra 30 gün bize açıktır; favori olarak işaretlenen kayıtlar, Microsoft’un rastgele seçtiği bir kayıt örneği ve ısı haritaları dokuz aya kadar. Microsoft’un verileri kendi amaçları için ne kadar sakladığını Microsoft’un gizlilik bildirimi düzenler. Çerezler yukarıda belirtilen sürelerden sonra sona erer."
+      },
+      {
+        "p": "<strong>Geri çekme:</strong> yukarıdaki geri çekme Clarity için de geçerlidir: kaydedilmiş kararınızı ve bu web sitesinin <code>_clck</code> ve <code>_clsk</code> çerezlerini siler; bundan sonra siz yeniden rıza verene kadar Clarity artık yüklenmez. Bu sayfanın kendisinde Clarity hiç çalışmaz. Microsoft’un <code>clarity.ms</code> ve <code>bing.com</code> üzerindeki çerezlerini biz silemeyiz; bunu tarayıcınızın ayarlarında yapabilirsiniz. Geri çekmeye kadar yapılan işlemenin hukuka uygunluğu etkilenmez."
+      },
+      {
+        "p": "Microsoft’tan ek bilgi: <a href=\"https://privacy.microsoft.com/tr-tr/privacystatement\" rel=\"noopener noreferrer\">privacy.microsoft.com/tr-tr/privacystatement</a> ve Clarity kullanım koşulları: <a href=\"https://clarity.microsoft.com/terms\" rel=\"noopener noreferrer\">clarity.microsoft.com/terms</a>."
+      }
+    ]
+  }
+]

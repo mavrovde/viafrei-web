@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Selección de temas"
+  },
+  {
+    "p": "Encima de las tarjetas de la página de inicio y de cada página de lugar puede elegir qué temas se muestran, por ejemplo «Carreteras» o «Combustible». Su selección figura en la dirección de la página (<code>?topics=roads,fuel</code>) para que pueda compartirla o guardarla como marcador. Con JavaScript activado, la selección solo cambia la dirección en su navegador, sin volver a cargar la página. Llega a nuestro servidor cuando se carga una página con esta dirección — como cualquier otra dirección que usted abra (véase «3. Archivos de registro del servidor»). No llega a Google aunque haya dado su consentimiento a Google Analytics: solo se mide la página de inicio, nunca una página de lugar; la propia página comunica su visita sin la parte de la dirección que sigue al signo de interrogación, la «medición mejorada» no registra para nuestra propiedad un cambio de dirección sin recarga (véase el punto 5), y en el caso del formulario Google solo conoce la dirección de la página, no los temas elegidos. La selección contiene únicamente los nombres de los temas elegidos — ningún identificador, ningún lugar y ninguna ubicación. Solo si hace clic en «Recordar esta selección», su navegador guarda además la selección en el <code>localStorage</code> (clave <code>viafrei.topics</code>) para que se aplique en su próxima visita; esta entrada no sale de su dispositivo, no es una cookie y es estrictamente necesaria para ello (§ 25, ap. 2, n.º 2 TDDDG). Permanece hasta que haga clic en «No recordar» o borre los datos de este sitio web en su navegador. Una entrada más antigua de la anterior selección «Mi día» (clave <code>viafrei.board</code>) se elimina la próxima vez que se abra la página de inicio o una página de lugar."
+  },
+  {
+    "id": "sprache",
+    "h3": "Selección de idioma"
+  },
+  {
+    "p": "Si abre una página alemana de este servicio desde fuera — por ejemplo, a través de un buscador, un enlace o un marcador —, le redirigimos una vez a la misma página en el idioma que su navegador indica como preferido en la cabecera «Accept-Language», siempre que la página exista en ese idioma; de lo contrario, permanece en alemán. Para ello solo se evalúa esta cabecera, y solo en el momento de la solicitud; no se guarda nada. Si usted mismo elige un idioma en el menú de idiomas, su navegador comunica esta elección a nuestro servidor, y este coloca una cookie (<code>vf_lang</code>) que contiene únicamente el código del idioma elegido (por ejemplo, <code>de</code>) — ningún identificador, ninguna hora, ningún lugar. Sin JavaScript no se coloca ninguna cookie y la elección no se recuerda. Mientras exista la cookie, no volveremos a redirigirle automáticamente: su propia elección tiene prioridad sobre el ajuste de idioma de su navegador. Solo se coloca mediante este clic, es una cookie de este sitio web (no de terceros), no puede ser leída por scripts, solo se transmite por HTTPS y caduca al cabo de un año; puede borrarla en cualquier momento borrando los datos de este sitio web en su navegador, o sobrescribirla eligiendo otro idioma. Es estrictamente necesaria para el ajuste que usted ha solicitado expresamente (§ 25, ap. 2, n.º 2 TDDDG) y, por tanto, no requiere consentimiento; no se registra ni se comunica a nadie. <strong>Base jurídica:</strong> art. 6, apartado 1, letra f), del RGPD; nuestro interés legítimo es mostrarle las páginas en el idioma que ha elegido."
+  },
+  {
+    "id": "suche",
+    "h3": "Búsqueda"
+  },
+  {
+    "p": "Lo que escribe en el campo de búsqueda situado en la parte superior de cada página se transmite a nuestro servidor solo para responder a esa búsqueda concreta, y nuestra aplicación ni lo registra ni lo guarda, ni se comunica a Google Analytics, a Microsoft Clarity ni a otros terceros; las sugerencias mientras escribe se envían en el contenido de la solicitud, no en la dirección. Solo cuando envía la búsqueda se abre la página de resultados, cuya dirección contiene el término buscado — figura entonces, como toda dirección abierta, en el registro de acceso del servidor web (punto 3) y se elimina con él. <strong>Base jurídica:</strong> art. 6, apartado 1, letra f), del RGPD; nuestro interés legítimo es mostrarle la página buscada."
+  }
+]

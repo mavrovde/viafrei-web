@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Tidligere statusside og driftskonsol (nedlagt den 18. november 2026)"
+  },
+  {
+    "p": "Indtil den 18. november 2026 drev vi på status.viafrei.de en statusside og på admin.viafrei.de en driftskonsol; begge var kun tilgængelige for operatøren. Begge adresser er slået fra, og deres poster i navnetjenesten er slettet. Konsollens cookies (operatørens login) sættes ikke længere. Besøgende på webstedet viafrei.de og på MCP-adgangspunktet blev aldrig registreret i konsollen: Den har ikke gemt nogen oplysninger fra deres forespørgsler, og for åbningen af statussiden har vi ikke skrevet nogen adgangslog."
+  },
+  {
+    "p": "Konsollens revisionslog bevares. Den indeholder for hver post tidspunktet, den handlende (operatøren), handlingen, den berørte funktion eller indstilling, værdierne før og efter, resultatet og den IP-adresse hos operatøren, som forespørgslen kom fra; den vedrører kun operatørens handlinger (artikel 6, stk. 1, litra f), i GDPR: sporbarhed af ændringer i driften, opdagelse af misbrug). Den kan ikke ændres efterfølgende, med én undtagelse: Tolv måneder efter en post slettes dens IP-adresse automatisk; posten bevares derefter uden IP-adresse og kan ikke længere knyttes til andre end operatøren. I vores natlige sikkerhedskopier findes adressen stadig, indtil den pågældende sikkerhedskopi slettes i den normale rotation; vi opbevarer kun de syv nyeste sikkerhedskopier. På tidspunktet for denne erklæring indeholder revisionsloggen ingen poster. Ligeledes bevares sammenfattede driftsstatistikker (tælleværdier om forespørgsler og datakilder uden oplysninger om enkelte personer)."
+  }
+]

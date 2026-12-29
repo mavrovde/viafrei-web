@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Fișierele jurnal ale serverului"
+  },
+  {
+    "p": "Acest serviciu este format din două adrese: site-ul viafrei.de (și www.viafrei.de) și punctul de acces MCP mcp.viafrei.de, prin care asistenții IA interoghează instrumentele noastre. Pentru ele rezultă jurnale diferite. Fosta pagină de stare și consola de operare sunt închise (a se vedea <a href=\"#statusseite\">mai jos</a>)."
+  },
+  {
+    "h3": "Site-ul viafrei.de"
+  },
+  {
+    "p": "La deschiderea viafrei.de, serverul web care livrează site-ul (nginx) scrie o înregistrare într-un jurnal de acces. Se înregistrează:"
+  },
+  {
+    "ul": [
+      "adresa IP a dispozitivului care face cererea,",
+      "data și ora cererii,",
+      "rândul cererii (metoda, adresa solicitată, versiunea protocolului),",
+      "codul de stare HTTP și cantitatea de date transferată în octeți,",
+      "pagina vizitată anterior (referrer), dacă browserul o trimite,",
+      "identificarea browserului (User-Agent),",
+      "clasificări ale cererii deduse de server: dacă Cloudflare a marcat-o drept crawler verificat al unui motor de căutare sau al unei IA, dacă adresa IP se află în intervalele de adrese publicate ale operatorului al cărui crawler îl indică identificarea browserului, de ce tip este identificarea browserului (motor de căutare, crawler, instrument SEO sau niciunul) și dacă aceste liste de adrese au cel mult 14 zile,",
+      "semnalele „Global Privacy Control” (Sec-GPC) și „Do Not Track” (DNT), dacă browserul dumneavoastră le trimite."
+    ]
+  },
+  {
+    "p": "<strong>Scop:</strong> funcționarea tehnică, stabilitatea și securitatea serviciului — în special detectarea și reconstituirea defecțiunilor și a acceselor abuzive —, precum și numărătoarea vizitatorilor descrisă la punctul 4."
+  },
+  {
+    "p": "<strong>Temei juridic:</strong> art. 6 alin. (1) lit. (f) GDPR. Interesul nostru legitim este funcționarea sigură și fără defecțiuni a acestui site. Aceste date nu sunt combinate cu alte surse de date și nu sunt analizate în scopuri publicitare."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Durata păstrării:</strong> jurnalele de acces și de erori sunt scrise în fiecare noapte la miezul nopții (ora Germaniei) într-un fișier nou, iar fiecare fișier este șters automat în a șaptea zi după aceea. Dacă în acel moment serverul web nu era în funcțiune, ștergerea se recuperează la următoarea pornire; la fiecare punere în funcțiune verificăm în plus că nicio înregistrare nu este mai veche de șapte zile și o oră. Nu există copii de siguranță și nici arhivare a acestor jurnale; înregistrările mai vechi nu mai există nicăieri."
+  }
+]

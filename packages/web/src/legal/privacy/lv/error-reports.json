@@ -1,0 +1,9 @@
+[
+  {
+    "id": "fehlermeldungen",
+    "h3": "Mūsu dienestu kļūdu ziņojumi"
+  },
+  {
+    "p": "Lai traucējumus varētu noskaidrot arī pēc mūsu dienestu restartēšanas vai atjaunināšanas, programma mūsu serverī ik pēc piecām minūtēm un pirms katras atjaunināšanas pārņem mūsu dienestu – MCP servera, vietnes lietotnes, kartītes veidojošā dienesta, datubāzes un datu saņemšanas – brīdinājumus un kļūdu ziņojumus no to konteineru žurnāliem mūsu datubāzes tabulā šajā serverī. Vietni piegādājošā tīmekļa servera žurnāli (iepriekš sadaļā “Vietne viafrei.de”) pie tiem nepieder. Par katru ziņojumu tiek saglabāts tikai: dienests, kļūdas veids kā nemainīgs kods, skartā funkcija (piemēram, rīka nosaukums vai lapas veids, nekad visa atvērtā adrese), HTTP statusa kods, apstrādes ilgums, līdz 300 rakstzīmēm saīsināts ziņojuma teksts un līdz 2 KB saīsināts tehniskais pārskats, kā arī par katru stundu laiks un skaits. Pirms saglabāšanas no teksta izņemam IP adreses, sesiju identifikatorus, piekļuves atslēgas un citus identifikatorus, koordinātas un apgabalu identifikatorus, skaitļus ar diviem vai vairākiem cipariem aiz komata, piecu vai vairāk ciparu virknes, pieprasījumu parametrus un visu, kas ir pēdiņās. Rīku argumenti, meklēšanas teksti, vietas vai apgabali, par kuriem jautāts, pārlūku identifikācijas (User-Agent), sīkdatnes un pieprasījumu saturs netiek saglabāti. Ierakstus lasa tikai uzturētājs, tieši datubāzē un tikai ar lasīšanas tiesībām; tie nevienam netiek nodoti, netiek iekļauti nakts rezerves kopijā un pēc 30 dienām tiek automātiski dzēsti; katrā ieviešanā pārbaudām, vai nav vecāka ieraksta. <strong>Nolūks:</strong> atpazīt, noskaidrot un novērst traucējumus. <strong>Juridiskais pamats:</strong> ciktāl ieraksti pēc šīs attīrīšanas vēl satur personas datus, VDAR 6. panta 1. punkta f) apakšpunkts; mūsu leģitīmās intereses ir droša un netraucēta pakalpojuma darbība."
+  }
+]

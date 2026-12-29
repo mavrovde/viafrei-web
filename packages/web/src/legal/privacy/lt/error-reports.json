@@ -1,0 +1,9 @@
+[
+  {
+    "id": "fehlermeldungen",
+    "h3": "Mūsų tarnybų klaidų pranešimai"
+  },
+  {
+    "p": "Kad sutrikimus galėtume išsiaiškinti ir iš naujo paleidę ar atnaujinę savo tarnybas, programa mūsų serveryje kas penkias minutes ir prieš kiekvieną atnaujinimą perkelia mūsų tarnybų – MCP serverio, svetainės programos, korteles kuriančios tarnybos, duomenų bazės ir duomenų gavimo – įspėjimus ir klaidų pranešimus iš jų konteinerių žurnalų į mūsų duomenų bazės lentelę šiame serveryje. Svetainę pateikiančio žiniatinklio serverio žurnalai (pirmiau skyriuje „Svetainė viafrei.de“) tam nepriklauso. Kiekvienam pranešimui saugoma tik: tarnyba, klaidos rūšis kaip pastovus kodas, paliesta funkcija (pavyzdžiui, įrankio pavadinimas ar puslapio rūšis, niekada visas atvertas adresas), HTTP būsenos kodas, apdorojimo trukmė, iki 300 ženklų sutrumpintas pranešimo tekstas ir iki 2 KB sutrumpinta techninė ataskaita, taip pat kiekvienai valandai laikas ir skaičius. Prieš išsaugodami iš teksto pašaliname IP adresus, seansų identifikatorius, prieigos raktus ir kitus identifikatorius, koordinates ir sričių identifikatorius, skaičius su dviem ar daugiau dešimtainių ženklų, penkių ar daugiau skaitmenų sekas, užklausų parametrus ir viską, kas yra kabutėse. Įrankių argumentai, paieškos tekstai, vietos ar sritys, apie kurias klausta, naršyklių identifikacijos (User-Agent), slapukai ir užklausų turinys nesaugomi. Įrašus skaito tik operatorius, tiesiogiai duomenų bazėje ir tik skaitymo teise; jie niekam neperduodami, neįtraukiami į naktinę atsarginę kopiją ir po 30 dienų automatiškai ištrinami; kiekvieno įdiegimo metu patikriname, ar nėra senesnio įrašo. <strong>Tikslas:</strong> atpažinti, išsiaiškinti ir pašalinti sutrikimus. <strong>Teisinis pagrindas:</strong> jei po šio išvalymo įrašuose dar yra asmens duomenų, BDAR 6 straipsnio 1 dalies f punktas; mūsų teisėtas interesas — saugus ir nesutrikęs paslaugos veikimas."
+  }
+]

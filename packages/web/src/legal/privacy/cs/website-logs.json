@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Soubory protokolů serveru"
+  },
+  {
+    "p": "Tato služba se skládá ze dvou adres: webu viafrei.de (i www.viafrei.de) a přístupového bodu MCP mcp.viafrei.de, přes který se asistenti AI dotazují našich nástrojů. Vznikají k nim různé protokoly. Dřívější stavová stránka a provozní konzole jsou zrušeny (viz <a href=\"#statusseite\">níže</a>)."
+  },
+  {
+    "h3": "Web viafrei.de"
+  },
+  {
+    "p": "Při otevření viafrei.de zapíše doručující webový server (nginx) záznam do přístupového protokolu. Zaznamenává se:"
+  },
+  {
+    "ul": [
+      "IP adresa dotazujícího se zařízení,",
+      "datum a čas požadavku,",
+      "řádek požadavku (metoda, požadovaná adresa, verze protokolu),",
+      "stavový kód HTTP a přenesené množství dat v bajtech,",
+      "dříve navštívená stránka (referrer), pokud ji prohlížeč posílá,",
+      "identifikace prohlížeče (User-Agent),",
+      "zařazení požadavku odvozená serverem: zda ho Cloudflare označil jako ověřeného robota vyhledávače nebo AI, zda IP adresa leží ve zveřejněných rozsazích adres provozovatele, jehož robota identifikace prohlížeče uvádí, jakého druhu je identifikace prohlížeče (vyhledávač, robot, nástroj SEO nebo žádný) a zda jsou tyto seznamy adres nejvýše 14 dní staré,",
+      "signály „Global Privacy Control“ (Sec-GPC) a „Do Not Track“ (DNT), pokud je váš prohlížeč posílá."
+    ]
+  },
+  {
+    "p": "<strong>Účel:</strong> technický provoz, stabilita a bezpečnost služby — zejména odhalování a objasňování poruch a zneužití — a počítání návštěvníků popsané v bodě 4."
+  },
+  {
+    "p": "<strong>Právní základ:</strong> čl. 6 odst. 1 písm. f) GDPR. Naším oprávněným zájmem je bezpečný a bezporuchový provoz tohoto webu. Tyto údaje se nespojují s jinými zdroji dat ani nevyhodnocují k reklamním účelům."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Doba uchovávání:</strong> přístupové a chybové protokoly se každou noc o půlnoci (německého času) zapisují do nového souboru a každý soubor se sedmý den poté automaticky smaže. Nebyl-li webový server v tu chvíli v provozu, smazání se dožene při příštím spuštění; při každém nasazení navíc kontrolujeme, že žádný záznam není starší než sedm dní a jedna hodina. Záloha ani archivace těchto protokolů neexistuje; starší záznamy už nikde nejsou."
+  }
+]

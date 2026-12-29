@@ -1,0 +1,11 @@
+{
+  "title": "Declaração de privacidade",
+  "binding": "Esta é uma tradução; vinculativo é o {link}.",
+  "bindingLink": "texto em alemão",
+  "addressPending": "O endereço será acrescentado",
+  "withdraw": {
+    "label": "Retirar o consentimento",
+    "done": "A sua decisão guardada foi apagada.",
+    "none": "Neste dispositivo não estava guardada nenhuma decisão."
+  }
+}

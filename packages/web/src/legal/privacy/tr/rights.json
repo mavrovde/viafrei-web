@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. E-postayla iletişim"
+  },
+  {
+    "p": "Bize yukarıdaki adrese yazarsanız bilgilerinizi yalnızca başvurunuzu ele almak için işleriz (GDPR m. 6(1)(f), sözleşmeyle ilgili sorularda GDPR m. 6(1)(b)). Başvuru sonuçlanır sonuçlanmaz ve yasal saklama süreleri engel olmadığı takdirde iletiler silinir."
+  },
+  {
+    "h2": "7. Haklarınız"
+  },
+  {
+    "p": "Bize karşı şu haklara sahipsiniz:"
+  },
+  {
+    "ul": [
+      "kişiliğinizle ilgili saklanan verilere erişim (GDPR m. 15),",
+      "yanlış verilerin düzeltilmesi (GDPR m. 16),",
+      "silme (GDPR m. 17),",
+      "işlemenin kısıtlanması (GDPR m. 18),",
+      "veri taşınabilirliği (GDPR m. 20),",
+      "GDPR m. 6(1)(f) temelinde yapılan işlemeye itiraz (GDPR m. 21) — ziyaretçi sayımı için bkz. <a href=\"#widerspruch-besucherzaehlung\">madde 4’teki itiraz bilgisi</a>."
+    ]
+  },
+  {
+    "p": "Bunları kullanmak için yukarıdaki e-posta adresine şekle bağlı olmayan bir ileti yeterlidir."
+  },
+  {
+    "h2": "8. Denetim makamına şikâyet hakkı"
+  },
+  {
+    "p": [
+      "Bundan bağımsız olarak GDPR m. 77 uyarınca bir veri koruma denetim makamına şikâyette bulunabilirsiniz. Yetkili makam: ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "veri sorumlusunun merkezinin bulunduğu Alman eyaletinin veri koruma makamı"
+      },
+      "; mutat meskeninizin bulunduğu yerin denetim makamına da başvurabilirsiniz."
+    ]
+  },
+  {
+    "h2": "9. Sağlayıcı bilgileri"
+  },
+  {
+    "p": "Veri sorumlusunun adı ve adresi <a href=\"{imprint}\">künyede</a> de yer alır."
+  }
+]

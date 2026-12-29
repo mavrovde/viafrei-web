@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Ocupación de plazas para camiones: su aceptación recordada"
+  },
+  {
+    "p": "La página solo muestra la ocupación de las plazas para camiones (Toll Collect, SID) cuando usted acepta con «Mostrar ocupación» la sección 2 de las condiciones de uso. Solo con este clic guarda su navegador la aceptación en el <code>localStorage</code> (clave <code>viafrei.sid.terms</code>): el identificador de la versión que ha aceptado y el momento. Así, la página no le vuelve a preguntar en su próxima visita y carga la ocupación por sí sola. La entrada no es una cookie y no se transmite por sí sola; al cargar la ocupación, la página envía a nuestro propio servidor solo el identificador de la versión, como en el propio clic; el momento no sale de su dispositivo. La entrada permanece hasta que elija «Olvidar mi aceptación» junto a las cifras o borre los datos de este sitio web en su navegador; si rige una nueva versión de la sección 2, ya no cuenta y la página vuelve a preguntar. Sin este clic no se guarda nada, y sin una aceptación guardada la página no carga ninguna ocupación por sí sola. <strong>Base jurídica:</strong> § 25, ap. 2, n.º 2 TDDDG (solicitado expresamente por usted) y art. 6, apartado 1, letra b), del RGPD."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Páginas recordadas, su trayecto y la vista sin conexión"
+  },
+  {
+    "p": "Solo cuando pulsa el botón «Guardar esta página» en una página de autopista, de lugar, de estación o de estado federado, su navegador guarda, bajo la clave <code>viafrei.star</code> en su almacenamiento local (localStorage): la ruta y el nombre de la página, en el caso de una autopista su número, cuándo vio la página por última vez, cuántas veces, y los identificadores y longitudes de los primeros avisos de esa visita — solo lo que muestra la propia página, como máximo doce páginas. A partir de ello, la página muestra en la próxima visita qué es nuevo, qué se ha levantado o qué se ha alargado. Si quita la última página recordada, la clave se elimina. Si ha recordado una autopista, la página de inicio pregunta a nuestro propio servidor por su situación; para ello solo van a nuestro servidor, en el contenido de la solicitud, el número de la autopista y el idioma, a nadie más, y nada de ello se guarda. También solo después de recordar una página, su navegador instala un service worker que deposita como máximo 20 páginas públicas abiertas recientemente en la caché <code>vf-pages-1</code> de su dispositivo, para que sigan siendo legibles sin conexión, con la hora de sus datos — nunca una página con precios de combustible, nunca una página personal o privada y nunca una parte de una página cargada después. Nada de esto sale de su dispositivo; usted lo borra con los datos de sitios web de su navegador. <strong>Base jurídica:</strong> § 25, ap. 2, n.º 2 TDDDG (solicitado expresamente por usted) y art. 6, apartado 1, letra b), del RGPD."
+  }
+]

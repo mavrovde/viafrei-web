@@ -1,6 +1,6 @@
 ---
 /**
- * The privacy notice in the language handed in, one it is written in: prints what `legal/privacy.ts` says, and puts the
+ * The privacy notice in the language handed in: prints what `legal/privacy.ts` says, and puts the
  * withdraw control where the text has it. Which words there are, and why, stands there and in `legal/privacy/*.json`.
  */
 import BindingNote from "./BindingNote.astro";
@@ -28,8 +28,7 @@ const [text, afterWithdraw] = privacyHtml({ lang, id, imprintHref, analytics, cl
 
 <article class="legal" lang={lang}>
   <h1>{page.title}</h1>
-  {/* #1182 AC 1: the page's H1 first in main; what is said of the binding text stands under it: by a translation here, on a page that shows the German text by `Legal.astro` */}
+  {/* #1182 AC 1: the page's H1 first in main; a translation names the binding text under it */}
   <BindingNote binding={page.binding} bindingLink={page.bindingLink} href={pathFor("datenschutz", "de")} />
-  <slot name="note" />
   <Fragment set:html={text} />{afterWithdraw !== undefined && <ConsentWithdraw client:load {...page.withdraw} />}<Fragment set:html={afterWithdraw} />
 </article>

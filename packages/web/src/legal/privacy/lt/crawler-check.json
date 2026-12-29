@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Paieškos sistemų robotų tikrinimas"
+  },
+  {
+    "p": "Jei užklausa prisistato kaip „Google“ arba „Microsoft Bing“ robotas ir ateina iš jų paskelbto adresų ruožo, per DNS patikriname, ar IP adresas tikrai priklauso operatoriui (atvirkštinis ir tiesioginis vardo nustatymas). Tam IP adresas kaip DNS užklausa per mūsų prieglobos teikėjo Hetzner Online GmbH (duomenų tvarkytojas, žr. 2 punktą) vardų nustatymo serverius siunčiamas adreso turėtojo (Google LLC arba Microsoft Corporation, galbūt JAV) vardų serveriams. IP adresą ir rezultatą (patvirtinta/nepatvirtinta) saugome tik darbinėje atmintyje, ne ilgiau kaip 24 valandas (techninė viršutinė riba 7 dienos), ne žurnalų failuose."
+  },
+  {
+    "p": "<strong>Tikslas:</strong> apsauga nuo užklausų, neteisingai prisistatančių paieškos sistema, ir teisingas pajėgumo paskirstymas. <strong>Teisinis pagrindas:</strong> BDAR 6 straipsnio 1 dalies f punktas."
+  }
+]

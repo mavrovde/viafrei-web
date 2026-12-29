@@ -15,8 +15,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, parse, text as nodeText } from "@viafrei/design/testing";
 import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
-import { textLang } from "../src/i18n/original.js";
-import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
+import { privacyWords, type PrivacySection } from "../src/legal/privacy-words.js";
+import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
 
 const ID = { IMPRESSUM_NAME: "Legal Probe", IMPRESSUM_STREET: "Probeweg 2", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "legal@example.invalid" };
 const NO_TAG = 8797;
@@ -30,8 +30,18 @@ const AROUND = 8861;
 const shells: ChildProcess[] = [];
 let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 let browser: Browser;
-/** Where the German notice stands: its own page and those of the languages it is not translated into. */
-const GERMAN_NOTICE = LIVE_LANGS.filter((l) => textLang("datenschutz", l) === "de").map((l) => pathFor("datenschutz", l));
+/**
+ * The notice in every language. The German wording is binding and is asked for word by word; that each translation says the
+ * same, text by text, is `test/privacy-languages-358.test.ts`'s. Here: every language's page carries the same sections.
+ */
+const NOTICES = LIVE_LANGS.map((l) => [l, pathFor("datenschutz", l)] as const);
+/** The heading a section of the notice opens with, in `lang`. */
+function headingOf(lang: Lang, section: PrivacySection): string {
+  const heading = /"h[23]":"([^"]*)"/u.exec(JSON.stringify(privacyWords(lang).sections[section]))?.[1];
+  if (heading === undefined) throw new Error(`${section} has no heading in ${lang}`);
+  return heading;
+}
+const headings = (html: string): readonly string[] => ["h2", "h3"].flatMap((h) => all(html, h).map(nodeText));
 const url = (port: number, path: string): string => `http://127.0.0.1:${port}${path}`;
 
 beforeAll(async () => {
@@ -59,27 +69,24 @@ describe("Datenschutz follows the tag", () => {
     expect(all(html, "vf-consent")).toHaveLength(0);
     expect(html).toContain("Legal Probe");
   });
-  it("#901 D11 (G5.13 (vii)): the German notice, on every page that prints it, says the motorway block may name and link the nearest junction, which the map service sees only on a click", async () => {
+  it("#901 D11 (G5.13 (vii)): the notice says the motorway block may name and link the nearest junction, which the map service sees only on a click", async () => {
     const SENTENCE = "Die Seite kann die nächste Anschlussstelle mit Namen, Nummer und Entfernung in Luftlinie nennen und sie auf einem Kartendienst (OpenStreetMap) verlinken; dieser erfährt nur den Punkt dieser Anschlussstelle, nie Ihr Gebiet, und erst, wenn Sie den Link anklicken.";
-    for (const p of GERMAN_NOTICE) {
-      const html = (await (await fetch(url(AROUND, p))).text()).replace(/\s+/g, " ");
-      expect(html, p).toContain(SENTENCE);
-    }
-    // switch off: the paragraph, and with it the sentence, is not there
+    expect((await (await fetch(url(AROUND, "/datenschutz"))).text()).replace(/\s+/g, " ")).toContain(SENTENCE);
+    // the paragraph is there exactly with the switch on, in every language
+    for (const [, p] of NOTICES) for (const port of [AROUND, NO_TAG]) expect((await (await fetch(url(port, p))).text()).includes('id="ort-autobahn"'), `${p} (port ${String(port)})`).toBe(port === AROUND);
     expect((await (await fetch(url(NO_TAG, "/datenschutz"))).text()).replace(/\s+/g, " ")).not.toContain("nächste Anschlussstelle mit Namen, Nummer");
   });
 
-  it("with a tag: the Google Analytics section in both languages, and no 'Kein Tracking'", async () => {
-    for (const [p, analytics, none] of [
-      ["/datenschutz", "5. Google Analytics — nur mit Ihrer Einwilligung", "5. Kein Tracking, keine Drittanbieter"],
-      ["/en/datenschutz", "5. Google Analytics — only with your consent", "5. No tracking, no third-party providers"],
-    ] as const) {
-      const html = await (await fetch(url(TAG, p))).text();
-      expect(html, p).toContain(analytics);
-      expect(html, p).not.toContain(none);
+  it("with a tag: the Google Analytics section in every language, and not the one that says there is no tracking; without a tag the other way round", async () => {
+    for (const [lang, p] of NOTICES) {
+      const [analytics, none] = [headingOf(lang, "googleAnalytics"), headingOf(lang, "noTracking")];
+      for (const port of [TAG, NO_TAG]) {
+        const said = headings(await (await fetch(url(port, p))).text());
+        expect([said.includes(analytics), said.includes(none)], `${p} (port ${String(port)})`).toEqual([port === TAG, port === NO_TAG]);
+      }
     }
   });
-  it("G6 (#716): with a tag, every language's Datenschutz carries the steward's motorway sentences verbatim; the count's line names the motorway bucket in both variants", async () => {
+  it("G6 (#716): with a tag, the Datenschutz carries the steward's motorway sentences verbatim; the count's line names the motorway bucket in both variants", async () => {
     const G6 = [
       "Auf den Inhaltsseiten dieses Angebots (Start, Verbinden, Entwickler, Unternehmen, die Übersicht der Autobahnen und die Seite jeder Autobahn) können wir die Nutzung mit Google Analytics 4 messen.",
       "Das Impressum, diese Erklärung, die Fehlerseite, die Ortsseiten, die Kraftstoffseite, die Übersicht der Bahnhöfe und die Seite jedes Bahnhofs enthalten keine Analyse.",
@@ -88,17 +95,15 @@ describe("Datenschutz follows the tag", () => {
       // G5.7 (2026-10-21): five enhanced-measurement events ON, page changes and outbound clicks OFF
       "Für unsere Property ist die „erweiterte Messung“ von Google Analytics eingeschaltet.",
     ];
-    for (const lang of ["", "/ru", "/bg", "/uk", "/ro", "/tr"]) {
-      const p = `${lang}/datenschutz`;
-      const tagged = (await (await fetch(url(TAG, p))).text()).replace(/\s+/g, " ");
-      for (const g of G6) expect(tagged, p).toContain(g);
-      const untagged = (await (await fetch(url(NO_TAG, p))).text()).replace(/\s+/g, " ");
-      for (const g of G6) expect(untagged, p).not.toContain(g);
-      for (const h of [tagged, untagged]) expect(h, p).toContain("Seitenaufrufe je Seite und Sprache (auf den Autobahnseiten je Autobahn); die Zahl der Besuche je"); // #1185 V3: the visits follow it
-    }
+    const p = "/datenschutz";
+    const tagged = (await (await fetch(url(TAG, p))).text()).replace(/\s+/g, " ");
+    for (const g of G6) expect(tagged).toContain(g);
+    const untagged = (await (await fetch(url(NO_TAG, p))).text()).replace(/\s+/g, " ");
+    for (const g of G6) expect(untagged).not.toContain(g);
+    for (const h of [tagged, untagged]) expect(h).toContain("Seitenaufrufe je Seite und Sprache (auf den Autobahnseiten je Autobahn); die Zahl der Besuche je"); // #1185 V3: the visits follow it
   });
   it("#535: both variants render section 4, the cookieless visitor count, with its objection box as a separate section", async () => {
-    for (const [port, p] of [[NO_TAG, "/datenschutz"], [NO_TAG, "/uk/datenschutz"], [TAG, "/datenschutz"], [TAG, "/tr/datenschutz"]] as const) {
+    for (const [port, p] of [[NO_TAG, "/datenschutz"], [TAG, "/datenschutz"]] as const) {
       const html = await (await fetch(url(port, p))).text();
       const s4 = html.indexOf(">4. Besucherzählung ohne Cookies</h2>");
       const box = html.indexOf('<section class="legal__box" id="widerspruch-besucherzaehlung"');
@@ -109,8 +114,15 @@ describe("Datenschutz follows the tag", () => {
       // #591: the wording of the rotation (a new file each Berlin midnight, deleted on the seventh day)
       expect(html, p).toContain("Datei wird am siebten Tag danach automatisch gelöscht");
     }
+    for (const [lang, p] of NOTICES) {
+      for (const port of [NO_TAG, TAG]) {
+        const html = await (await fetch(url(port, p))).text();
+        expect(headings(html), `${p} on ${String(port)}`).toContain(headingOf(lang, "visitors"));
+        expect(all(html, 'section[id="widerspruch-besucherzaehlung"]'), `${p} on ${String(port)}`).toHaveLength(1);
+      }
+    }
   });
-  it("#741 T12: every language's Datenschutz, in both variants, carries the error-message section and the amended MCP sentence, verbatim", async () => {
+  it("#741 T12: the Datenschutz, in both variants, carries the error-message section and the amended MCP sentence, verbatim; every language the section in its place", async () => {
     const T12A = "Ausgenommen sind allein die darin enthaltenen Warn- und Fehlermeldungen: Sie übernehmen wir zuvor bereinigt in unsere Datenbank, wie unter";
     const T12B = [
       "Damit wir Störungen auch nach einem Neustart oder einer Aktualisierung unserer Dienste noch nachvollziehen können, übernimmt ein Programm auf unserem Server alle fünf Minuten und vor jeder Aktualisierung",
@@ -119,23 +131,23 @@ describe("Datenschutz follows the tag", () => {
       "unser berechtigtes Interesse ist der sichere und störungsfreie Betrieb des Angebots.",
     ];
     for (const port of [NO_TAG, TAG]) {
-      for (const lang of ["", "/ru", "/bg", "/uk", "/ro", "/tr"]) {
-        const p = `${lang}/datenschutz (port ${String(port)})`;
-        const html = await (await fetch(url(port, `${lang}/datenschutz`))).text();
-        expect(all(html, "h3[id=\"fehlermeldungen\"]").map(nodeText), p).toContain("Fehlermeldungen unserer Dienste");
-        expect(html, p).toContain(T12A);
-        expect(nodeText(parse(html).root), p).toContain("„Fehlermeldungen unserer Dienste“ beschrieben.");
-        expect(all(html, "a[href=\"#fehlermeldungen\"]").map(nodeText), p).toContain("Fehlermeldungen unserer Dienste");
-        for (const t of T12B) expect(html, p).toContain(t);
+      const german = await (await fetch(url(port, "/datenschutz"))).text();
+      for (const t of [T12A, ...T12B]) expect(german, String(port)).toContain(t);
+      expect(nodeText(parse(german).root), String(port)).toContain("„Fehlermeldungen unserer Dienste“ beschrieben.");
+      for (const [lang, path] of NOTICES) {
+        const p = `${path} (port ${String(port)})`;
+        const html = await (await fetch(url(port, path))).text();
+        const heading = headingOf(lang, "errorReports");
+        expect(all(html, "h3[id=\"fehlermeldungen\"]").map(nodeText), p).toEqual([heading]);
+        expect(new Set(all(html, "a[href=\"#fehlermeldungen\"]").map(nodeText)), p).toEqual(new Set([heading]));
         // At the end of section 3: after the live provider calls, before section 4.
         expect(html.indexOf('id="live-abfragen"'), p).toBeLessThan(html.indexOf('id="fehlermeldungen"'));
         expect(html.indexOf('id="fehlermeldungen"'), p).toBeLessThan(html.indexOf('id="besucherzaehlung"'));
       }
     }
   });
-  it("F-22: every language's Datenschutz page names the live provider calls, in the binding German", async () => {
-    for (const lang of ["", "/ru", "/bg", "/uk", "/ro", "/tr"]) {
-      const p = `${lang}/datenschutz`;
+  it("F-22: every language's Datenschutz page names the live provider calls", async () => {
+    for (const [, p] of NOTICES) {
       const html = await (await fetch(url(NO_TAG, p))).text();
       expect(html, p).toContain('id="live-abfragen"');
       expect(html, p).toContain("creativecommons.tankerkoenig.de");

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Fosta pagină de stare și consola de operare (închise la 18 noiembrie 2026)"
+  },
+  {
+    "p": "Până la 18 noiembrie 2026 am operat la status.viafrei.de o pagină de stare și la admin.viafrei.de o consolă de operare; ambele erau accesibile numai administratorului serviciului. Ambele adrese sunt dezactivate, iar înregistrările lor din serviciul de nume sunt șterse. Cookie-urile consolei (autentificarea administratorului) nu mai sunt setate. Vizitatorii site-ului viafrei.de și ai punctului de acces MCP nu au fost niciodată înregistrați în consolă: ea nu a salvat nicio informație din cererile lor, iar pentru deschiderea paginii de stare nu am scris niciun jurnal de acces."
+  },
+  {
+    "p": "Se păstrează jurnalul de audit al consolei. El conține pentru fiecare înregistrare momentul, cine a acționat (administratorul), acțiunea, funcția sau setarea vizată, valorile dinainte și de după, rezultatul și adresa IP a administratorului de la care a venit cererea; el privește numai acțiuni ale administratorului (art. 6 alin. (1) lit. (f) GDPR: trasabilitatea modificărilor în operare, detectarea abuzurilor). Nu poate fi modificat ulterior, cu o excepție: la douăsprezece luni după o înregistrare, adresa ei IP este ștearsă automat; înregistrarea rămâne apoi păstrată fără adresă IP și nu mai poate fi atribuită niciunei alte persoane decât administratorului. În copiile noastre de siguranță de noapte adresa mai este conținută până când copia respectivă este ștearsă în rotația obișnuită; păstrăm numai cele mai recente șapte copii. La momentul prezentei declarații, jurnalul de audit nu conține nicio înregistrare. Se păstrează, de asemenea, statistici de operare agregate (valori numărate despre cereri și surse de date, fără informații despre persoane individuale)."
+  }
+]

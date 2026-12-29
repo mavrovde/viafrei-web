@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. Google Analytics — samo uz vašu privolu"
+  },
+  {
+    "p": "Na stranicama sa sadržajem ove usluge (početna, povezivanje, programeri, tvrtke, pregled autocesta i stranica svake autoceste) možemo mjeriti upotrebu pomoću Google Analyticsa 4. Usluga se učitava tek nakon što u obavijesnom prozoru kliknete „Slažem se”. Do tada se ništa ne učitava od Googlea, ne nastaje veza s Googleom i ne postavlja se Googleov kolačić (Google Consent Mode v2 u osnovnom načinu). Ako odbijete, tako i ostaje — i pri svakom kasnijem posjetu, dok vas najranije nakon šest mjeseci ponovno ne pitamo. Impresum, ova izjava, stranica pogreške, stranice mjesta, stranica goriva, pregled kolodvora i stranica svakog kolodvora ne sadrže nikakvu analizu."
+  },
+  {
+    "p": "<strong>Pružatelj:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irska („Google”). Google podatke za nas obrađuje kao izvršitelj obrade; osnova su uvjeti obrade podataka (čl. 28. GDPR-a), sastavni dio uvjeta upotrebe Google Analyticsa."
+  },
+  {
+    "p": "<strong>Obrađeni podaci:</strong>"
+  },
+  {
+    "ul": [
+      "IP adresa vašeg uređaja (prema Googleu skraćena i ne sprema se),",
+      "otvorena stranica, vrijeme i trajanje prikaza,",
+      "na stranicama autocesta autocesta kao dio adrese stranice — pri učitavanju stranice bez odabranog odsječka, smjera, filtra ili polumjera, i nikad vaše mjesto ili način na koji ga je stranica utvrdila,",
+      "na početnoj stranici adresa stranice bez tema odabranih u odabiru tema — ni pri učitavanju stranice ni kada nakon toga promijenite odabir, a na stranicama mjesta, gdje se nalazi isti odabir, ne mjeri se (vidi „Odabir tema”),",
+      "prethodno posjećena stranica (referrer), ako je preglednik šalje,",
+      "uređaj, operacijski sustav, preglednik, veličina zaslona i postavka jezika,",
+      "približna lokacija (zemlja i regija), izvedena iz IP adrese,",
+      "na početnoj stranici, kojim je putem stranica utvrdila vaše mjesto (preglednik, IP adresa, vlastiti odabir, spremljeni odabir ili nijednim) — nikad samo mjesto,",
+      "kada kod kartice učitate daljnje unose ili je osvježite: koja vrsta kartice, koji korak po redu, ručno ili automatski (uzorak) i je li se sadržaj promijenio — nikad što kartica prikazuje i nikad vaše mjesto,",
+      "na stranici za tvrtke, na koji od gumba kliknete (pilot-projekt, kontakt ili odgovor uživo) — nikad adresa e-pošte, a pišete li potom poruku, stranica ne saznaje,",
+      "na stranici za programere, da ste kopirali konfiguraciju ili naredbu curl i s koje kartice sučelja — nikad što je kopirano,",
+      "pseudonimni identifikator koji Google nakon vaše privole sprema na vaš uređaj u kolačiće <code>_ga</code> i <code>_ga_&lt;Container-ID&gt;</code>."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Automatski bilježeni događaji:</strong> za naš entitet uključeno je „poboljšano mjerenje” Google Analyticsa. Nakon vaše privole Google Analytics stoga uz prikaze stranica koje javlja sama stranica samostalno bilježi sljedeće događaje."
+  },
+  {
+    "ul": [
+      "<strong>Pomicanje:</strong> da ste stigli do kraja stranice (90 posto njezine visine), s dotadašnjim aktivnim vremenom na stranici.",
+      "<strong>Pretraživanje:</strong> u pregledu autocesta pojam koji ste upisali u njegovo polje za pretraživanje; nakon pretraživanja nalazi se kao <code>q</code> u adresi, na primjer <code>?q=7</code>. Nijedna druga mjerena stranica nema nijedan od parametara adrese po kojima Google prepoznaje pretraživanje (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>). Ono što upisujete u polje za pretraživanje na vrhu svake stranice ili u ono na traci mjesta nalazi se tek nakon slanja u adresi, i to stranice rezultata pretraživanja, a tu stranicu Google Analytics ne mjeri (vidi „Pretraživanje”); mjesto odabrano na traci mjesta nikad nije u parametru pretraživanja i ne dolazi do Googlea.",
+      "<strong>Obrasci:</strong> da počinjete upotrebljavati obrazac i da ga šaljete, s njegovim identifikatorom, nazivom i ciljnom adresom, a pri slanju s natpisom gumba — nikad što ste u njega upisali ili u njemu odabrali (o traženom pojmu vidi „Pretraživanje”). Na mjerenim stranicama postoji samo šest obrazaca: pretraživanje na vrhu svake stranice i pretraživanje na traci mjesta, čija je ciljna adresa stranica rezultata pretraživanja, koja se ne mjeri, odabir tema iznad kartica početne stranice, čije se odabrane teme nalaze kao <code>topics</code> u adresi, pretraživanje pregleda autocesta, pretraživanje na stranici autoceste, čiji se pojam nalazi kao <code>find</code> u adresi i stoga se ne prepoznaje kao pretraživanje, te odabir odsječka, smjera i slojeva na stranici autoceste.",
+      "<strong>Datoteke:</strong> ako kliknete poveznicu na datoteku, na primjer na ZIP datoteku na koju upućuje navod izvora pružatelja podataka, njezina adresa, naziv i nastavak te natpis poveznice.",
+      "<strong>Videozapisi:</strong> naše stranice nemaju ugrađenih videozapisa; stoga takav događaj ne nastaje."
+    ]
+  },
+  {
+    "p": "<strong>Svrha:</strong> mjerenje dosega — koliko ljudi otvara web-mjesto i koji se sadržaji pronalaze. Te podatke ne spajamo ni s jednim drugim izvorom podataka, ne upotrebljavamo ih za oglašavanje i ne donosimo zaključke o pojedinim osobama."
+  },
+  {
+    "p": "<strong>Pravna osnova:</strong> vaša privola prema čl. 6. st. 1. točki (a) GDPR-a; za pohranu i čitanje informacija na vašem uređaju § 25 st. 1 TDDDG."
+  },
+  {
+    "p": "<strong>Prijenos u SAD:</strong> Google Ireland može podatke prenijeti društvu Google LLC u SAD-u. Osnova je odluka Europske komisije o primjerenosti za EU-U.S. Data Privacy Framework od 10. srpnja 2023.; Google LLC certificiran je u tom okviru. Dopunski vrijede standardne klauzule Komisije o zaštiti podataka (čl. 46. st. 2. točka (c) GDPR-a), ako bi odluka prestala vrijediti. Ne može se isključiti da tijela SAD-a pristupe tim podacima."
+  },
+  {
+    "p": "<strong>Trajanje pohrane:</strong> koliko dugo Google čuva podatke o događajima i korisnicima, određeno je u postavkama entiteta; Google Analytics 4 za to dopušta najviše 14 mjeseci. Navedeni kolačići istječu najkasnije nakon dvije godine. Trenutačno postavljeno trajanje pohrane priopćujemo vam na upit poslan na gore navedenu adresu e-pošte."
+  },
+  {
+    "p": "<strong>Povlačenje:</strong> svoju privolu možete u svakom trenutku povući s učinkom za budućnost — jednako jednostavno kao što ste je dali (čl. 7. st. 3. GDPR-a):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> Time se briše odluka spremljena na ovom uređaju i kolačići <code>_ga</code> i <code>_ga_&lt;Container-ID&gt;</code>, koje je Google postavio nakon vaše privole. Pri sljedećem otvaranju stranice sa sadržajem ponovno ćemo vas pitati, a do tada se ništa ne učitava.",
+      "Neovisno o tome možete instalirati Googleov dodatak za preglednik za isključivanje Google Analyticsa: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "Ili izbrišite podatke ovog web-mjesta u postavkama svojeg preglednika."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "Samu vašu odluku ne spremamo kod sebe: nalazi se u <code>localStorage</code> vašeg preglednika (ključ <code>viafrei.consent.analytics</code>), ne napušta vaš uređaj i nije kolačić. Spremaju se samo odluka i dan kada ste je donijeli. Privola vrijedi dvanaest mjeseci, odbijanje šest mjeseci (180 dana); nakon toga ponovno vas pitamo pri sljedećem otvaranju stranice sa sadržajem, nikad prije, a dok ne odgovorite, ništa se ne učitava. Putem poveznice „Postavke privatnosti” na dnu svake stranice vidite svoju trenutačnu odluku i možete je u svakom trenutku promijeniti u oba smjera; na stranicama bez analize pritom se ni nakon privole ništa ne učitava. § 25 TDDDG vrijedi za svaku pohranu informacija u vašoj terminalnoj opremi, ne samo za kolačiće; ovaj jedan zapis ipak je nužan kako bi se vaša odluka — osobito odbijanje — uopće mogla poštovati i stoga prema § 25 st. 2 br. 2 TDDDG ne zahtijeva privolu."
+  },
+  {
+    "p": "Više informacija od Googlea: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

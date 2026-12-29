@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Kontakt e-poštom"
+  },
+  {
+    "p": "Ako nam pišete na gore navedenu adresu, vaše podatke obrađujemo isključivo radi rješavanja vašeg upita (čl. 6. st. 1. točka (f) GDPR-a, kod ugovornih pitanja čl. 6. st. 1. točka (b) GDPR-a). Poruke se brišu čim je upit riješen i ne protive se zakonski rokovi čuvanja."
+  },
+  {
+    "h2": "7. Vaša prava"
+  },
+  {
+    "p": "Prema nama imate pravo na:"
+  },
+  {
+    "ul": [
+      "pristup podacima spremljenima o vašoj osobi (čl. 15. GDPR-a),",
+      "ispravak netočnih podataka (čl. 16. GDPR-a),",
+      "brisanje (čl. 17. GDPR-a),",
+      "ograničenje obrade (čl. 18. GDPR-a),",
+      "prenosivost podataka (čl. 20. GDPR-a),",
+      "prigovor na obradu na temelju čl. 6. st. 1. točke (f) GDPR-a (čl. 21. GDPR-a) — za brojenje posjetitelja vidi <a href=\"#widerspruch-besucherzaehlung\">napomenu o prigovoru pod točkom 4</a>."
+    ]
+  },
+  {
+    "p": "Za njihovo ostvarivanje dovoljna je neformalna poruka na gore navedenu adresu e-pošte."
+  },
+  {
+    "h2": "8. Pravo na pritužbu nadzornom tijelu"
+  },
+  {
+    "p": [
+      "Neovisno o tome prema čl. 77. GDPR-a možete podnijeti pritužbu nadzornom tijelu za zaštitu podataka. Nadležno je ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "tijelo za zaštitu podataka njemačke savezne zemlje u kojoj voditelj obrade ima sjedište"
+      },
+      "; možete se obratiti i nadzornom tijelu svojeg uobičajenog boravišta."
+    ]
+  },
+  {
+    "h2": "9. Podaci o pružatelju"
+  },
+  {
+    "p": "Ime i adresa voditelja obrade nalaze se i u <a href=\"{imprint}\">impresumu</a>."
+  }
+]

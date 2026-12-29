@@ -1,0 +1,43 @@
+[
+  {
+    "id": "clarity",
+    "section": [
+      {
+        "h3": "Microsoft Clarity — s rovnakým súhlasom"
+      },
+      {
+        "p": "Na úvodnej stránke, na stránkach „Pripojiť“, „Vývojári“ a „Firmy“ a v prehľade diaľnic používame s rovnakým súhlasom Microsoft Clarity; na stránkach jednotlivých diaľnic Clarity nebeží, aj keď tam používame Google Analytics. Clarity sa načíta až potom, čo v informačnom okne kliknete na „Súhlasím“; dovtedy nevzniká žiadne spojenie so spoločnosťou Microsoft a nenastavuje sa žiadna cookie spoločnosti Microsoft. Ak odmietnete, zostane to tak."
+      },
+      {
+        "p": "<strong>Poskytovateľ a zodpovednosť:</strong> Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Írsko, a Microsoft Corporation, One Microsoft Way, Redmond, WA 98052, USA („Microsoft“). Na rozdiel od Google pri Google Analytics <em>nie je</em> Microsoft pri Clarity naším sprostredkovateľom: podľa podmienok používania Microsoft Clarity sme my aj Microsoft za údaje zodpovední každý samostatne. Za začlenenie Clarity do našich stránok a za získavanie a poskytovanie údajov spoločnosti Microsoft zodpovedáme my; za všetko, čo Microsoft s údajmi robí potom, zodpovedá Microsoft. Svoje práva (bod 7) si môžete uplatniť u nás aj u spoločnosti Microsoft."
+      },
+      {
+        "p": "<strong>Čo sa získava:</strong> ako stránku používate — pohyby myši, kliknutia, ťuknutia a posúvanie a stavba stránky, ktorú vidíte —, z čoho Clarity vytvára záznamy relácií a teplotné mapy; ďalej adresa stránky s jej parametrami (napríklad vybrané témy úvodnej stránky — nikdy vaše miesto a nikdy vami zadaný hľadaný výraz), pri kliknutí na odkaz jeho cieľ (výnimky v ďalšom odseku), názov stránky, stránka, z ktorej ste prišli, ak ju váš prehliadač odovzdáva (z našich vlastných stránok ju neodovzdáva), zariadenie, operačný systém, prehliadač, veľkosť obrazovky a vaša IP adresa, z ktorej Microsoft odvodzuje krajinu, ako aj pseudonymný identifikátor v cookies <code>_clck</code> (jeden rok) a <code>_clsk</code> (jeden deň). Microsoft môže navyše nastavovať a čítať vlastné cookies na doménach <code>clarity.ms</code> a <code>bing.com</code> (napríklad <code>MUID</code> a <code>CLID</code>)."
+      },
+      {
+        "p": "<strong>Čo zostáva skryté:</strong> všetky texty stránky a všetko, čo zadáte, sú zamaskované a spoločnosti Microsoft sa neprenášajú — ani zobrazené miesta, ceny a živé hodnoty; obrázky a ciele odkazov sa v zázname neobjavia. Stránka sama označuje celý svoj obsah na zamaskovanie a projekt je u spoločnosti Microsoft nastavený na prísne maskovanie. Ak kliknete do oblasti, ktorej obsah závisí od vášho miesta (na úvodnej stránke zobrazené miesto a jeho karty), alebo na údaj o palive, ukončí stránka Clarity pred kliknutím na zvyšok tohto zobrazenia; tak sa k spoločnosti Microsoft nedostane žiadny odkaz, ktorý menuje vaše miesto alebo čerpaciu stanicu."
+      },
+      {
+        "p": "<strong>Náš účel:</strong> pochopiť, ako sa stránky používajú a kde viaznu (napríklad opakované alebo márne kliknutia), aby sme ich zlepšili. Tieto údaje nespájame so žiadnym iným zdrojom údajov, nepoužívame ich na reklamu, nevytvárame profily a nevyvodzujeme závery o jednotlivých osobách."
+      },
+      {
+        "p": "<strong>Účely spoločnosti Microsoft:</strong> Microsoft tieto údaje získava a dostáva aj preto, aby poskytoval Microsoft Advertising. Podľa podmienok používania Clarity smie Microsoft používať osobné údaje v súlade so svojím vyhlásením o ochrane osobných údajov na vlastné účely, okrem iného na zlepšovanie svojich produktov a služieb a na vytváranie profilov používateľov, aj na reklamu, a neosobné údaje aj na výskum a na trénovanie modelov AI. S vaším súhlasom oznamujeme Clarity, že súhlasíte s ukladaním na analýzu a nesúhlasíte s ukladaním na reklamu (signál súhlasu s <code>ad_Storage</code> „denied“); ako Microsoft tento signál zohľadňuje pri svojich vlastných účeloch, určuje Microsoft. Váš súhlas zahŕňa toto poskytnutie spoločnosti Microsoft; bez neho sa Clarity nenačíta."
+      },
+      {
+        "p": "<strong>Právny základ:</strong> váš súhlas podľa čl. 6 ods. 1 písm. a) GDPR; na ukladanie a čítanie informácií vo vašom zariadení § 25 ods. 1 TDDDG."
+      },
+      {
+        "p": "<strong>Prenos do USA:</strong> Microsoft spracúva údaje aj v USA. Microsoft sa podľa vlastných údajov zúčastňuje na EU-U.S. Data Privacy Framework, pre ktorý platí rozhodnutie Európskej komisie o primeranosti z 10. júla 2023 (čl. 45 GDPR)."
+      },
+      {
+        "p": "<strong>Doba uchovávania:</strong> v Clarity máme záznamy relácií k dispozícii 30 dní po zázname; záznamy označené ako obľúbené, vzorka záznamov náhodne vybraná spoločnosťou Microsoft a teplotné mapy až deväť mesiacov. Ako dlho Microsoft uchováva údaje na svoje vlastné účely, určuje vyhlásenie o ochrane osobných údajov spoločnosti Microsoft. Cookies vypršia po vyššie uvedených lehotách."
+      },
+      {
+        "p": "<strong>Odvolanie:</strong> odvolanie uvedené vyššie platí aj pre Clarity: vymaže vaše uložené rozhodnutie a cookies <code>_clck</code> a <code>_clsk</code> tohto webu; potom sa Clarity už nenačítava, kým znova nedáte súhlas. Na tejto samotnej stránke Clarity nikdy nebeží. Cookies spoločnosti Microsoft na <code>clarity.ms</code> a <code>bing.com</code> vymazať nemôžeme; môžete to urobiť v nastaveniach svojho prehliadača. Zákonnosť spracúvania do odvolania zostáva nedotknutá."
+      },
+      {
+        "p": "Ďalšie informácie spoločnosti Microsoft: <a href=\"https://privacy.microsoft.com/sk-sk/privacystatement\" rel=\"noopener noreferrer\">privacy.microsoft.com/sk-sk/privacystatement</a> a podmienky používania Clarity: <a href=\"https://clarity.microsoft.com/terms\" rel=\"noopener noreferrer\">clarity.microsoft.com/terms</a>."
+      }
+    ]
+  }
+]

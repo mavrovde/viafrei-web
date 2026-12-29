@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Çerezsiz ziyaretçi sayımı"
+  },
+  {
+    "p": "Bu web sitesini kaç kişinin kullandığını bilmek için madde 3’te anlatılan erişim günlüğünü kendi sunucumuzda istatistiksel olarak değerlendiririz. Bunun için cihazınızda hiçbir şey saklanmaz veya okunmaz: çerez, yerel depolama, sayım pikseli veya betik yok. Yalnızca tarayıcınızın bir sayfa açılırken zaten gönderdiği bilgiler kullanılır."
+  },
+  {
+    "p": "<strong>Nasıl sayıyoruz:</strong> bir ziyaretçinin bir günde yalnızca bir kez sayılması için bir program IP adresinden (IPv6’da yalnızca ilk 64 bitinden) ve tarayıcı kimliğinden kriptografik bir özet değeri (HMAC-SHA-256) oluşturur. Bunun anahtarı her takvim günü için yeniden ve rastgele üretilir, yalnızca çalışma belleğinde tutulur ve günün değerlendirilmesinden sonra atılır; asla saklanmaz. Özet değerleri de saklanmaz. Anahtar olmadan bir özet değerinden ne IP adresi geri elde edilebilir ne de başka bir günün ziyareti aynı ziyaretçiyle ilişkilendirilebilir. İki günde gelen, iki günde de sayılır. Aralarında en fazla 30 dakika bulunan aynı özet değerli istekleri tek ziyaret sayarız; bir ziyaret en geç takvim günüyle birlikte biter."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Saklananlar:</strong> yalnızca toplamlar. Gün başına: ziyaretçi ve ziyaret sayısı; kaç ziyaretin 1, 2, 3, 4–5, 6–10 veya 10’dan fazla sayfa kapsadığı; sayfa ve dile göre görüntüleme sayısı (otoyol sayfalarında otoyola göre); giriş sayfasına, geldiği alan adına (örneğin “google.com”, yol ve arama sözcükleri olmadan; bir günde üçten az ziyaretin geldiği alan adı yalnızca “diğer” olarak) ve arama motoruna göre ziyaret sayısı; cihaz sınıfına göre görüntüleme sayısı (bilgisayar, mobil cihaz, tablet veya üçünden hiçbiri tanınamıyorsa “diğer”). Saat başına yalnızca toplam ziyaret ve görüntüleme sayısı. Bu toplamların hiçbiri bir başkasına göre ayrıştırılmaz. Cihaz sınıfı tarayıcı kimliğinden çıkarılır; kimliğin kendisi saklanmaz. Bu istatistikte IP adresi, ziyaretçi veya ziyaret başına satır ya da kullanım profili yoktur."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Otomatik istekler:</strong> arama motorlarının ve diğer otomatik programların istekleri ayıklanır – tarayıcı kimliğinde kendini böyle tanıtan programlar ve o gün sayfanın gösterilmesi için gereken dosyalardan hiçbirini yüklemeyen veya sıklığı ve örüntüsü otomatik bir isteğe uyan istekler. Bu eşleştirme yalnızca değerlendirme sırasında çalışma belleğinde yapılır; yalnızca gün başına böyle ayıklanan isteklerin sayısı saklanır. Bunun için adres listesi tutulmaz ve hiçbir adres aranmaz."
+  },
+  {
+    "p": "<strong>Amaç ve hukuki dayanak:</strong> GDPR m. 6(1)(f). Meşru menfaatimiz, bu ücretsiz hizmetin kaç kişiye ulaştığını ve hangi sayfalara ve dillere ihtiyaç duyulduğunu bilmek, böylece onu işletmek ve iyileştirmektir. Yalnızca rızayla yapılan bir sayım kullanımı yaklaşık olarak bile yansıtmazdı. Değerlendirme, madde 3’e göre toplanan verilerin bununla bağdaşan bir amaçla daha ileri işlenmesidir (GDPR m. 6(4)). Cihazınızda bilgi saklanmadığı ve cihazınızdan bilgi okunmadığı için § 25 TDDDG uyarınca rıza gerekmez."
+  },
+  {
+    "p": "<strong>Saklama süresi:</strong> dayandığı günlükler madde 3’te anlatıldığı gibi yedi gün sonra silinir. Günlük ve saatlik toplamlar tek tek kişiler hakkında sonuç çıkarmaya elvermez ve süresiz saklanır."
+  },
+  {
+    "p": "<strong>Alıcılar:</strong> yok. Değerlendirme yalnızca barındırma sağlayıcımızın (madde 2) bizim adımıza işlettiği Almanya’daki sunucumuzda yapılır. Ne günlükler ne de günlük toplamlar üçüncü taraflara aktarılır; Google Analytics de bu sayımdan hiçbir şey almaz."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "İtiraz hakkınız (GDPR m. 21)"
+      },
+      {
+        "p": "Ziyaretçi sayımına istediğiniz zaman itiraz edebilirsiniz. En kolayı otomatik yoldur (GDPR m. 21(5)): tarayıcınız “Global Privacy Control” (Sec-GPC: 1) veya “Do Not Track” (DNT: 1) sinyalini gönderirse istekleriniz sayılmaz; ne ziyaretçi sayısına ne de başka bir günlük toplama girer. Yukarıdaki adrese e-postayla şekle bağlı olmadan da itiraz edebilirsiniz. İstekleriniz istatistikte tarafımızca tanınamadığı için (GDPR m. 11) bir itiraz teknik olarak yalnızca bu sinyallerden biriyle uygulanabilir; yanıtımızda sizi buna yönlendiririz. İşletimi korumak için madde 3’e göre günlüğe kaydetme bundan etkilenmez; o günlükler orada anlatıldığı gibi yedi gün sonra silinir."
+      }
+    ]
+  }
+]

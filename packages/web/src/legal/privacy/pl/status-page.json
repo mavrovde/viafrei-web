@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Dawna strona stanu i konsola operacyjna (wyłączone 18 listopada 2026 r.)"
+  },
+  {
+    "p": "Do 18 listopada 2026 r. prowadziliśmy pod adresem status.viafrei.de stronę stanu, a pod adresem admin.viafrei.de konsolę operacyjną; obie były dostępne tylko dla operatora. Oba adresy są wyłączone, a ich wpisy w usłudze nazw usunięte. Pliki cookie konsoli (logowanie operatora) nie są już ustawiane. Odwiedzający witrynę viafrei.de i punkt dostępu MCP nigdy nie byli rejestrowani w konsoli: nie zapisywała ona żadnych danych z ich żądań, a dla otwarć strony stanu nie prowadziliśmy dziennika dostępu."
+  },
+  {
+    "p": "Zachowany pozostaje dziennik audytu konsoli. Zawiera on dla każdego wpisu moment, osobę działającą (operatora), czynność, funkcję lub ustawienie, których dotyczyła, wartości przed i po, wynik oraz adres IP operatora, z którego przyszło żądanie; dotyczy tylko działań operatora (art. 6 ust. 1 lit. f) RODO: możliwość prześledzenia zmian w działaniu serwisu, wykrywanie nadużyć). Nie można go zmienić później, z jednym wyjątkiem: dwanaście miesięcy po wpisie jego adres IP jest automatycznie usuwany; wpis pozostaje potem zachowany bez adresu IP i nie można go już przypisać nikomu poza operatorem. W naszych nocnych kopiach zapasowych adres jest jeszcze zawarty, dopóki dana kopia nie zostanie usunięta w zwykłej wymianie; przechowujemy tylko siedem najnowszych kopii. W chwili sporządzenia niniejszej polityki dziennik audytu nie zawiera wpisów. Zachowane pozostają również zbiorcze statystyki działania (wartości liczników dotyczące żądań i źródeł danych bez informacji o poszczególnych osobach)."
+  }
+]

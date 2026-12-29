@@ -97,9 +97,19 @@ describe("a page in another language: a copy of the German one, or a translation
     for (const l of LIVE_LANGS) expect([l, /^[a-z]{2}$/u.test(l), names.of(l) !== undefined]).toEqual([l, true, true]);
   });
 
-  it("the only copies are the privacy notice's, in the twenty languages it is not written in", () => {
-    const copies = PAGES.flatMap((p) => LIVE_LANGS.filter((l) => isCopy(p.id, l)).map((l) => `${p.id} ${l}`));
-    expect(copies).toEqual(OTHERS.filter((l) => l !== "en").map((l) => `datenschutz ${l}`));
+  it("every page is written in all languages today; one that is not names the German page, and its translations leave it out", async () => {
+    expect(PAGES.flatMap((p) => LIVE_LANGS.filter((l) => isCopy(p.id, l)).map((l) => `${p.id} ${l}`))).toEqual([]);
+    const c = CASES.find((x) => x.path === "/examples");
+    if (c === undefined) throw new Error("no page to plant a missing translation on");
+    const textIn = await site.textIn();
+    textIn.examples = ["de", "en"];
+    try {
+      const at = (l: Lang): string => `${SITE_ORIGIN}${pathOf(c, l)}`;
+      expect(headOf(await rendered(c, "fr"))).toEqual({ canonical: [at("de")], card: [at("de")], alternates: {}, menu: LIVE_LANGS.length });
+      expect(headOf(await rendered(c, "en"))).toEqual({ canonical: [at("en")], card: [at("en")], alternates: { de: at("de"), en: at("en"), "x-default": at("de") }, menu: LIVE_LANGS.length });
+    } finally {
+      delete textIn.examples;
+    }
   });
 
   it("the page sitemap lists every page in every language, but no copy", () => {

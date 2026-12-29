@@ -346,9 +346,6 @@
     "s3": "Ask: “Is the A8 towards Munich clear right now?”",
     "draft": "Draft — these steps are not yet verified in every assistant."
   },
-  "legal": {
-    "bindingNote": "This page is a legal notice under German law. The German text below is the only binding version."
-  },
   "connectPage": {
     "moreExamples": "More examples",
     "title": "Connect ViaFrei to your assistant",

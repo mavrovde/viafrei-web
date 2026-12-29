@@ -1,0 +1,11 @@
+{
+  "title": "Izjava o privatnosti",
+  "binding": "Ovo je prijevod; obvezujući je {link}.",
+  "bindingLink": "njemački tekst",
+  "addressPending": "Adresa će biti dopunjena",
+  "withdraw": {
+    "label": "Povuci privolu",
+    "done": "Vaša spremljena odluka izbrisana je.",
+    "none": "Na ovom uređaju nije bila spremljena nikakva odluka."
+  }
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "id": "besucherzaehlung",
+    "h2": "4. Bezoekerstelling zonder cookies"
+  },
+  {
+    "p": "Om te weten hoeveel mensen deze site gebruiken, analyseren we het onder punt 3 beschreven toegangslogboek statistisch op onze eigen server. Op je apparaat wordt daarvoor niets opgeslagen en niets uitgelezen: geen cookie, geen lokale opslag, geen telpixel, geen script. Gebruikt worden alleen de gegevens die je browser bij het openen van een pagina toch al verzendt."
+  },
+  {
+    "p": "<strong>Zo tellen we:</strong> om een bezoeker op een dag maar één keer te tellen, vormt een programma uit het IP-adres (bij IPv6 alleen uit de eerste 64 bits ervan) en de browseridentificatie een cryptografische controlewaarde (HMAC-SHA-256). De sleutel daarvoor wordt voor elke kalenderdag nieuw en willekeurig gemaakt, alleen in het werkgeheugen gehouden en na de analyse van de dag verwijderd; hij wordt nooit opgeslagen. Ook de controlewaarden worden niet opgeslagen. Zonder de sleutel kan uit een controlewaarde noch het IP-adres worden teruggewonnen noch een bezoek op een andere dag aan dezelfde bezoeker worden toegewezen. Wie op twee dagen komt, wordt op beide dagen geteld. Opvragingen met dezelfde controlewaarde waartussen hoogstens 30 minuten liggen, tellen we als één bezoek; een bezoek eindigt uiterlijk met de kalenderdag."
+  },
+  {
+    "id": "was-gespeichert-wird",
+    "p": "<strong>Wat wordt opgeslagen:</strong> uitsluitend totalen. Per dag: het aantal bezoekers en bezoeken; hoeveel bezoeken 1, 2, 3, 4–5, 6–10 of meer dan 10 pagina’s omvatten; het aantal paginaweergaven per pagina en taal (op de snelwegpagina’s per snelweg); het aantal bezoeken per beginpagina, per verwijzend domein (bijvoorbeeld “google.com”, zonder pad en zonder zoektermen; een domein waarvan op een dag minder dan drie bezoeken kwamen, alleen als “overige”) en per zoekmachine; het aantal paginaweergaven per apparaatklasse (desktop, mobiel apparaat, tablet of “overige” wanneer geen van deze drie herkenbaar is). Per uur alleen het totale aantal bezoeken en paginaweergaven. Geen van deze totalen wordt naar een ander uitgesplitst. De apparaatklasse wordt afgeleid uit de browseridentificatie; de identificatie zelf wordt niet opgeslagen. Een IP-adres, een regel per bezoeker of per bezoek of een gebruiksprofiel bestaat in deze statistiek niet."
+  },
+  {
+    "id": "automatische-abrufe",
+    "p": "<strong>Automatische opvragingen:</strong> opvragingen door zoekmachines en andere automatische programma’s worden eruit gefilterd – programma’s die zich in hun browseridentificatie als zodanig te kennen geven, en opvragingen die op die dag geen van de bestanden laden die nodig zijn om de pagina weer te geven, of die naar frequentie en patroon met een automatische opvraging overeenkomen. Deze indeling gebeurt alleen tijdens de analyse in het werkgeheugen; opgeslagen wordt alleen het aantal zo uitgefilterde opvragingen per dag. Daarvoor wordt geen adressenlijst bijgehouden en geen adres opgezocht."
+  },
+  {
+    "p": "<strong>Doel en rechtsgrond:</strong> art. 6, lid 1, onder f), AVG. Ons gerechtvaardigd belang is te weten hoeveel mensen deze gratis dienst bereikt en welke pagina’s en talen nodig zijn, om hem te beheren en te verbeteren. Een telling alleen met toestemming zou het gebruik bij lange na niet weergeven. De analyse is een verdere verwerking van de volgens punt 3 verzamelde gegevens voor een daarmee verenigbaar doel (art. 6, lid 4, AVG). Een toestemming volgens § 25 TDDDG is niet vereist, omdat er geen informatie op je apparaat wordt opgeslagen en er ook geen van wordt uitgelezen."
+  },
+  {
+    "p": "<strong>Bewaartermijn:</strong> de onderliggende logboeken worden na zeven dagen verwijderd, zoals beschreven onder punt 3. De dag- en uurtotalen laten geen conclusies over afzonderlijke personen toe en worden voor onbepaalde tijd bewaard."
+  },
+  {
+    "p": "<strong>Ontvangers:</strong> geen. De analyse loopt uitsluitend op onze server in Duitsland, die onze hostingaanbieder (punt 2) in onze opdracht beheert. Noch de logboeken noch de dagtotalen worden aan derden doorgegeven; ook Google Analytics krijgt uit deze telling niets."
+  },
+  {
+    "id": "widerspruch-besucherzaehlung",
+    "box": [
+      {
+        "id": "widerspruch-besucherzaehlung-h",
+        "h3": "Je recht van bezwaar (art. 21 AVG)"
+      },
+      {
+        "p": "Je kunt op elk moment bezwaar maken tegen de bezoekerstelling. Het eenvoudigst gaat dat geautomatiseerd (art. 21, lid 5, AVG): stuurt je browser het signaal “Global Privacy Control” (Sec-GPC: 1) of “Do Not Track” (DNT: 1), dan worden je opvragingen niet geteld; ze komen niet in het aantal bezoekers en ook niet in een ander dagtotaal terecht. Je kunt ook vormvrij per e-mail aan het hierboven genoemde adres bezwaar maken. Omdat we je opvragingen in de statistiek niet kunnen herkennen (art. 11 AVG), kan een bezwaar technisch alleen via een van deze signalen worden uitgevoerd; daar wijzen we je in ons antwoord op. Het loggen volgens punt 3 ter bescherming van de werking blijft daardoor onverlet; die logboeken worden na zeven dagen verwijderd, zoals daar beschreven."
+      }
+    ]
+  }
+]

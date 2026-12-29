@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Správce"
+  },
+  {
+    "p": "Správcem ve smyslu obecného nařízení o ochraně osobních údajů (GDPR) je:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Německo<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Německo<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefon: {phone}"
+  },
+  {
+    "p": "Pověřenec pro ochranu osobních údajů není jmenován; podmínky čl. 37 GDPR ani § 38 německého spolkového zákona o ochraně údajů (BDSG) nejsou splněny."
+  }
+]

@@ -1,0 +1,36 @@
+[
+  {
+    "h2": "3. Sunucu günlük dosyaları"
+  },
+  {
+    "p": "Bu hizmet iki adresten oluşur: viafrei.de (ve www.viafrei.de) web sitesi ve yapay zekâ asistanlarının araçlarımıza istek gönderdiği mcp.viafrei.de MCP erişim noktası. Bunlar için farklı günlükler oluşur. Eski durum sayfası ve yönetim konsolu kapatılmıştır (bkz. <a href=\"#statusseite\">aşağıda</a>)."
+  },
+  {
+    "h3": "viafrei.de web sitesi"
+  },
+  {
+    "p": "viafrei.de açıldığında sunan web sunucusu (nginx) erişim günlüğüne bir kayıt yazar. Kaydedilenler:"
+  },
+  {
+    "ul": [
+      "istek yapan cihazın IP adresi,",
+      "isteğin tarihi ve saati,",
+      "istek satırı (yöntem, istenen adres, protokol sürümü),",
+      "HTTP durum kodu ve bayt cinsinden iletilen veri miktarı,",
+      "tarayıcı gönderiyorsa önceden ziyaret edilen sayfa (referrer),",
+      "tarayıcı kimliği (User-Agent),",
+      "isteğin sunucu tarafından çıkarılan sınıflandırmaları: Cloudflare’in onu bir arama motorunun veya yapay zekânın denetlenmiş tarayıcısı olarak işaretleyip işaretlemediği, IP adresinin tarayıcı kimliğinin adını verdiği tarayıcı programın işletmecisinin yayımladığı adres aralıklarında bulunup bulunmadığı, tarayıcı kimliğinin hangi türden olduğu (arama motoru, tarayıcı program, SEO aracı veya hiçbiri) ve bu adres listelerinin en fazla 14 günlük olup olmadığı,",
+      "tarayıcınız gönderiyorsa “Global Privacy Control” (Sec-GPC) ve “Do Not Track” (DNT) sinyalleri."
+    ]
+  },
+  {
+    "p": "<strong>Amaç:</strong> hizmetin teknik işletimi, kararlılığı ve güvenliği — özellikle arızaların ve kötüye kullanımın tanınması ve aydınlatılması — ve madde 4’te anlatılan ziyaretçi sayımı."
+  },
+  {
+    "p": "<strong>Hukuki dayanak:</strong> GDPR m. 6(1)(f). Meşru menfaatimiz bu web sitesinin güvenli ve arızasız işletilmesidir. Bu veriler başka veri kaynaklarıyla birleştirilmez ve reklam amacıyla değerlendirilmez."
+  },
+  {
+    "id": "speicherdauer-website",
+    "p": "<strong>Saklama süresi:</strong> erişim ve hata günlükleri her gece gece yarısı (Almanya saatiyle) yeni bir dosyaya yazılır ve her dosya bundan sonraki yedinci günde otomatik olarak silinir. Web sunucusu o anda çalışmıyorduysa silme bir sonraki başlatmada tamamlanır; ayrıca her devreye almada hiçbir kaydın yedi gün ve bir saatten eski olmadığını denetleriz. Bu günlüklerin yedeği alınmaz ve arşivlenmez; daha eski kayıtlar artık hiçbir yerde yoktur."
+  }
+]

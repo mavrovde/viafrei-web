@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ueberlastschutz",
+    "h3": "Protecția împotriva suprasolicitării"
+  },
+  {
+    "p": "Dacă, pentru o clipă, capacitatea serverelor noastre nu este suficientă pentru a încărca la timp o pagină cu date din baza noastră de date, nu începem acea pagină. Primiți în schimb un scurt aviz care redeschide singur pagina după puțin timp, de regulă cel târziu după un minut. Numai pagina de căutare o afișăm în acest caz integral, atât oamenilor, cât și programelor, cu mesajul că rezultatele nu sunt disponibile momentan; ea nu se redeschide singură. Decide numai starea măsurată a serverelor noastre; în acea clipă ea este valabilă la fel pentru toate cererile. Pentru aceasta nu numărăm câte pagini deschide o conexiune, nu evaluăm adresa dumneavoastră IP, nu setăm niciun cookie și nu salvăm nimic pe dispozitivul dumneavoastră."
+  },
+  {
+    "p": "Independent de aceasta, Cloudflare și serverul nostru web limitează, pentru protecția împotriva accesărilor în masă, câte cereri pot veni în scurt timp de la o adresă IP. Pentru aceasta ele numără pentru scurt timp cererile pe adresă IP; cererile care depășesc această limită sunt respinse. Dacă o cerere provine de la un om sau de la un program deduce aplicația site-ului, pe durata cererii, din identificarea browserului, din antete tehnice și din marcajul Cloudflare: programele nu primesc prețuri ale carburanților și, în locul avizului, numai un răspuns gol."
+  },
+  {
+    "p": "Dacă nu putem începe o pagină din lipsa capacității serverelor, răspundem motoarelor de căutare și asistenților IA confirmați, în măsura în care există, cu versiunea paginii creată ultima dată pentru o astfel de cerere. Nu îi recunoaștem numai după identificarea browserului, ci abia când este confirmată și adresa lor IP. Această verificare are loc înaintea aplicației site-ului: Cloudflare (mai sus, la „<a href=\"#cloudflare\">Livrarea prin Cloudflare</a>”) marchează cererile crawlerelor pe care Cloudflare le consideră confirmate, iar serverul nostru web compară adresa IP a unei cereri care se prezintă drept crawler al Google sau Bing cu intervalele de adrese pe care le publică acești operatori. Aplicația site-ului citește numai acest rezultat, transmis odată cu cererea; ea însăși nu interoghează niciun serviciu de nume, nu preia intervale de adrese și nu păstrează niciun rezultat al verificării. Aplicația site-ului nu salvează rezultatul. Unele dintre mesajele sale de funcționare arată că a fost afectat un crawler confirmat, dar nu care, și nu conțin nici adresă IP, nici identificarea browserului; serverul web îl consemnează numai în informațiile deduse din jurnalul său de acces (mai sus, la „Site-ul viafrei.de”, ștergere după șapte zile)."
+  },
+  {
+    "p": "Dacă nu începem o pagină, aplicația site-ului scrie despre aceasta rânduri în jurnalul containerului său: șablonul adresei paginii (de exemplu cel al unei pagini de localitate, fără localitate), timpul de așteptare măsurat, timpul după care o nouă cerere are sens, codul de stare, durata prelucrării și dacă a fost afișat scurtul aviz – fără adresă IP și fără identificarea browserului. Aceste rânduri pot intra în tabelul mesajelor de eroare (mai jos) și sunt șterse acolo după 30 de zile, așa cum este descris la „<a href=\"#fehlermeldungen\">Mesajele de eroare ale serviciilor noastre</a>”. În jurnalul de acces al site-ului (mai sus), răspunsul apare, ca oricare altul, numai cu codul său de stare."
+  },
+  {
+    "p": "<strong>Scop:</strong> disponibilitatea și securitatea acestui serviciu. <strong>Temei juridic:</strong> art. 6 alin. (1) lit. (f) GDPR; interesul nostru legitim este să menținem paginile accesibile vizitatorilor și atunci când accesările automatizate suprasolicită serverul (cf. considerentul 49 GDPR)."
+  },
+  {
+    "p": "Proxy-ul TLS din amonte al serverului (Caddy) nu ține niciun jurnal de acces pentru domeniul viafrei.de. Acolo apar numai mesaje de funcționare ale serviciului (de exemplu erori la stabilirea conexiunii); ele intră în jurnalul systemd al serverului și sunt supuse limitelor acestuia de mărime și de timp."
+  },
+  {
+    "id": "kartenlinks",
+    "p": "La intrările cu indicație de loc afișăm linkuri care deschid punctul în OpenStreetMap, în Google Maps, în Apple Maps sau în aplicația de hărți a dispozitivului dumneavoastră. Care dintre aceste linkuri apare deduce serverul nostru numai din identificarea browserului (User-Agent) din cererea dumneavoastră (Android, iPhone/iPad sau alt dispozitiv); această clasificare nu este înregistrată în jurnale și nu este atribuită niciunei persoane. Înainte de un clic nu există nicio conexiune cu acești furnizori. Abia când faceți clic pe un astfel de link, dispozitivul dumneavoastră apelează furnizorul respectiv și îi transmite coordonatele sau adresa intrării, precum și, ca la orice deschidere de pagină, adresa dumneavoastră IP și identificarea browserului; adresa paginii noastre nu este trimisă. Pentru prelucrarea ulterioară este responsabil furnizorul respectiv; se aplică declarația sa de confidențialitate. Temeiul juridic pentru alegerea linkului este art. 6 alin. (1) lit. (f) GDPR; interesul nostru legitim este să vă oferim locul în aplicația de hărți potrivită."
+  }
+]

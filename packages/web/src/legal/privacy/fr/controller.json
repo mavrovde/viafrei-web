@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Responsable du traitement"
+  },
+  {
+    "p": "Le responsable du traitement au sens du règlement général sur la protection des données (RGPD) est :"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Allemagne<br>E-mail : <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Allemagne<br>E-mail : <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Téléphone : {phone}"
+  },
+  {
+    "p": "Aucun délégué à la protection des données n’est désigné ; les conditions de l’art. 37 du RGPD et du § 38 de la loi fédérale allemande sur la protection des données (BDSG) ne sont pas remplies."
+  }
+]

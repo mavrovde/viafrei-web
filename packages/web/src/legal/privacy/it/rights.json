@@ -1,0 +1,50 @@
+[
+  {
+    "h2": "6. Contatto via e-mail"
+  },
+  {
+    "p": "Se ci scrive all’indirizzo sopra indicato, trattiamo i Suoi dati esclusivamente per gestire la Sua richiesta (art. 6, paragrafo 1, lettera f), del GDPR; per questioni contrattuali art. 6, paragrafo 1, lettera b), del GDPR). I messaggi vengono cancellati non appena la richiesta è evasa e non vi ostano termini di conservazione previsti dalla legge."
+  },
+  {
+    "h2": "7. I Suoi diritti"
+  },
+  {
+    "p": "Nei nostri confronti ha il diritto a:"
+  },
+  {
+    "ul": [
+      "accesso ai dati salvati sulla Sua persona (art. 15 del GDPR),",
+      "rettifica dei dati inesatti (art. 16 del GDPR),",
+      "cancellazione (art. 17 del GDPR),",
+      "limitazione di trattamento (art. 18 del GDPR),",
+      "portabilità dei dati (art. 20 del GDPR),",
+      "opposizione a un trattamento basato sull’art. 6, paragrafo 1, lettera f), del GDPR (art. 21 del GDPR) — per il conteggio dei visitatori si veda la <a href=\"#widerspruch-besucherzaehlung\">nota sull’opposizione al punto 4</a>."
+    ]
+  },
+  {
+    "p": "Per esercitarli basta un messaggio senza formalità all’indirizzo e-mail sopra indicato."
+  },
+  {
+    "h2": "8. Diritto di proporre reclamo a un’autorità di controllo"
+  },
+  {
+    "p": [
+      "Indipendentemente da ciò può proporre reclamo a un’autorità di controllo per la protezione dei dati ai sensi dell’art. 77 del GDPR. L’autorità competente è ",
+      {
+        "when": "authorityNamed",
+        "html": "<span lang=\"de\">{authority}</span>"
+      },
+      {
+        "when": "authorityUnnamed",
+        "html": "l’autorità per la protezione dei dati del Land tedesco in cui è stabilito il titolare del trattamento"
+      },
+      "; può rivolgersi anche all’autorità di controllo della Sua residenza abituale."
+    ]
+  },
+  {
+    "h2": "9. Dati del fornitore"
+  },
+  {
+    "p": "Il nome e l’indirizzo del titolare del trattamento figurano anche nelle <a href=\"{imprint}\">note legali</a>."
+  }
+]

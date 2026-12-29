@@ -1,0 +1,11 @@
+{
+  "title": "Prohlášení o ochraně osobních údajů",
+  "binding": "Toto je překlad; závazné je {link}.",
+  "bindingLink": "německé znění",
+  "addressPending": "Adresa bude doplněna",
+  "withdraw": {
+    "label": "Odvolat souhlas",
+    "done": "Vaše uložené rozhodnutí bylo smazáno.",
+    "none": "V tomto zařízení nebylo uloženo žádné rozhodnutí."
+  }
+}

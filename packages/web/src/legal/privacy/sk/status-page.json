@@ -1,0 +1,12 @@
+[
+  {
+    "id": "statusseite",
+    "h3": "Bývalá stavová stránka a prevádzková konzola (zrušené 18. novembra 2026)"
+  },
+  {
+    "p": "Do 18. novembra 2026 sme na status.viafrei.de prevádzkovali stavovú stránku a na admin.viafrei.de prevádzkovú konzolu; obe boli prístupné len prevádzkovateľovi. Obe adresy sú vypnuté a ich záznamy v mennej službe vymazané. Cookies konzoly (prihlásenie prevádzkovateľa) sa už nenastavujú. Návštevníci webu viafrei.de a prístupového bodu MCP neboli v konzole nikdy zaznamenaní: neukladala žiadne údaje z ich požiadaviek a pre otváranie stavovej stránky sme nepísali prístupový protokol."
+  },
+  {
+    "p": "Zachovaný zostáva audítorský protokol konzoly. Obsahuje pri každom zázname čas, konajúceho (prevádzkovateľa), úkon, dotknutú funkciu alebo nastavenie, hodnoty predtým a potom, výsledok a IP adresu prevádzkovateľa, z ktorej požiadavka prišla; týka sa len úkonov prevádzkovateľa (čl. 6 ods. 1 písm. f) GDPR: dohľadateľnosť zmien prevádzky, odhaľovanie zneužitia). Dodatočne ho nemožno meniť, s jednou výnimkou: dvanásť mesiacov po zázname sa jeho IP adresa automaticky vymaže; záznam potom zostáva zachovaný bez IP adresy a nemožno ho už priradiť žiadnej osobe okrem prevádzkovateľa. V našich nočných zálohách je adresa ešte obsiahnutá, kým sa príslušná záloha v bežnom striedaní nevymaže; uchovávame len sedem najnovších záloh. V čase tohto vyhlásenia neobsahuje audítorský protokol žiadne záznamy. Zachované zostávajú takisto súhrnné prevádzkové štatistiky (hodnoty počítania o požiadavkách a zdrojoch údajov bez údajov o jednotlivých osobách)."
+  }
+]

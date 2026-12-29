@@ -75,9 +75,10 @@ export const isTranslated = (parts: readonly PagePart[]): boolean => translatedS
  * The pages whose text we do not have in every language, with those we have it in. Written down and not measured at the
  * request: the head leaves before the text is there, and what a page names as its original must not change with the
  * reports of the hour. `test/canonical-lang-358.test.ts` renders every kind of page in every language and holds this
- * list to `isTranslated`.
+ * list to `isTranslated`. Empty since the privacy notice is written in every language; a page that comes before its
+ * translations stands here until they are there.
  */
-const TEXT_IN: Partial<Record<PageId, readonly Lang[]>> = { datenschutz: ["de", "en"] };
+export const TEXT_IN: Partial<Record<PageId, readonly Lang[]>> = {};
 
 /** Whether the page in `lang` prints the German text because there is no translation of it. */
 export const isCopy = (page: PageId, lang: Lang): boolean => TEXT_IN[page]?.includes(lang) === false;

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Verificação de rastreadores de motores de busca"
+  },
+  {
+    "p": "Se um pedido se apresentar como rastreador da Google ou do Microsoft Bing e provier de um intervalo de endereços por estes publicado, verificamos por DNS se o endereço IP pertence realmente ao operador (resolução inversa e direta do nome). Para isso, o endereço IP é enviado como consulta DNS, através dos servidores de resolução do nosso fornecedor de alojamento Hetzner Online GmbH (subcontratante, ver ponto 2), aos servidores de nomes do titular do endereço (Google LLC ou Microsoft Corporation, eventualmente nos EUA). O endereço IP e o resultado (confirmado/não confirmado) são guardados exclusivamente na memória de trabalho, no máximo durante 24 horas (limite técnico máximo de 7 dias), não em ficheiros de registo."
+  },
+  {
+    "p": "<strong>Finalidade:</strong> proteção contra pedidos que se fazem passar falsamente por um motor de busca e distribuição justa da capacidade. <strong>Fundamento jurídico:</strong> art. 6.º, n.º 1, alínea f), do RGPD."
+  }
+]

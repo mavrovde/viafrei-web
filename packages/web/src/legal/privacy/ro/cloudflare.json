@@ -1,0 +1,49 @@
+[
+  {
+    "id": "cloudflare",
+    "h3": "Livrarea prin Cloudflare"
+  },
+  {
+    "p": "Toate adresele acestui serviciu – site-ul viafrei.de și www.viafrei.de, precum și punctul de acces MCP mcp.viafrei.de – sunt direcționate prin rețeaua Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, SUA („Cloudflare”). Cloudflare se află, ca reverse proxy și rețea de livrare a conținutului, între dispozitivul care face cererea și serverul nostru: browserul dumneavoastră sau programul care interoghează instrumentele noastre se conectează la un centru de date Cloudflare, de regulă unul din apropiere; acolo se încheie conexiunea criptată, iar Cloudflare transmite cererea către serverul nostru printr-o conexiune nouă, de asemenea criptată, și trimite înapoi răspunsul acestuia. Serverul nostru acceptă cereri la aceste adrese numai de la Cloudflare; Cloudflare se identifică față de el cu un certificat pe care îl recunoaște numai serverul nostru. Corespondența noastră prin e-mail nu trece prin Cloudflare. Cloudflare operează, de asemenea, serverele de nume (DNS) ale domeniului nostru; la rezolvarea unui nume, Cloudflare află de regulă numai adresa serverului de nume pe care îl folosește dispozitivul dumneavoastră în acest scop, nu propria dumneavoastră adresă."
+  },
+  {
+    "p": "<strong>Prelucrare în numele nostru:</strong> Cloudflare prelucrează datele în numele nostru (art. 28 GDPR). Baza este Data Processing Addendum al Cloudflare (versiunea 6.4 din 3 aprilie 2026), care face parte din condițiile de utilizare self-service ale Cloudflare, în baza cărora folosim serviciul în tariful gratuit; acesta acoperă atât cererile către site-uri web, cât și cele către interfețe de programare, precum punctul nostru de acces MCP."
+  },
+  {
+    "p": "<strong>Date prelucrate:</strong> Cloudflare primește integral fiecare cerere către una dintre aceste adrese, adică"
+  },
+  {
+    "ul": [
+      "adresa IP a dispozitivului care face cererea – la site, cea a dispozitivului dumneavoastră; la punctul de acces MCP, cea a programului care face cererea: în cazul unui asistent IA care rulează online, de regulă un server al furnizorului său, în cazul unui program de pe calculatorul dumneavoastră, dispozitivul dumneavoastră,",
+      "data și ora cererii,",
+      "adresa deschisă, inclusiv parametrii ei (de exemplu teme alese sau un termen de căutare trimis),",
+      "antetele cererii, inclusiv identificarea browserului (User-Agent), pagina vizitată anterior (referrer), setarea de limbă și cookie-urile acestui site, iar la punctul de acces MCP și identificatorul sesiunii și orice alt antet trimis de programul care face cererea,",
+      "conținutul cererii, de exemplu textul căutării unui loc, o zonă rotunjită sau poziția exactă trimisă o singură dată după „Folosește locația mea” (a se vedea „Locul dumneavoastră pe pagina de start”), iar la punctul de acces MCP apelurile instrumentelor cu argumentele lor, de exemplu un loc, un drum sau coordonate,",
+      "caracteristicile tehnice ale conexiunii (de exemplu versiunea TLS și metoda de criptare),",
+      "răspunsul serverului nostru."
+    ]
+  },
+  {
+    "p": "Pentru protecția împotriva acceselor automatizate, Cloudflare evaluează pe baza acestor informații dacă o cerere provine de la un om sau de la un program. Dacă Cloudflare consideră o cerere suspectă, poate afișa mai întâi, în locul paginii, o pagină de verificare pe care un script Cloudflare examinează în browserul dumneavoastră caracteristici tehnice ale browserului; de cele mai multe ori aceasta se întâmplă fără intervenția dumneavoastră. Fișierele invariabile ale site-ului nostru (de exemplu foi de stil, scripturi și imagini) pot fi stocate temporar de Cloudflare în centrele sale de date; ele nu conțin informații despre dumneavoastră. Cloudflare nu stochează temporar răspunsurile punctului de acces MCP. Adresa IP pe care serverele noastre o înregistrează conform punctului 3 este adresa pe care Cloudflare ne-o transmite ca fiind cea a dispozitivului care face cererea."
+  },
+  {
+    "id": "cloudflare-cookies",
+    "p": "<strong>Cookie-uri:</strong> pentru detectarea boților, Cloudflare poate seta sub domeniul nostru cookie-ul <code>__cf_bm</code>. Potrivit Cloudflare, acesta conține informații criptate din care Cloudflare calculează dacă o cerere este automatizată, precum și indicații de timp; el nu corespunde niciunui identificator din aplicația noastră, iar Cloudflare, potrivit propriilor declarații, nu urmărește cu ajutorul lui utilizatorii de la un site la altul. Expiră după 30 de minute fără activitate. Dacă ați trecut de o pagină de verificare, Cloudflare setează în plus cookie-ul <code>cf_clearance</code>, care conține dovada verificării trecute, ca să nu fiți verificat din nou la fiecare pagină; valabilitatea lui o stabilim noi la Cloudflare și folosim valoarea implicită de 30 de minute. Noi înșine nu evaluăm niciunul dintre aceste cookie-uri. Stocarea și citirea acestor cookie-uri și citirea unor caracteristici ale browserului dumneavoastră la o verificare sunt strict necesare pentru a vă putea livra în siguranță pagina deschisă de dumneavoastră în pofida accesărilor automatizate în masă (§ 25 alin. 2 nr. 2 TDDDG) și de aceea nu necesită consimțământ."
+  },
+  {
+    "p": "<strong>Scop:</strong> securitatea serviciului, protecția împotriva accesărilor automatizate în masă, a atacurilor și a suprasolicitării, livrarea rapidă și fiabilă a paginilor și a răspunsurilor, precum și protejarea serverului nostru, care poate fi accesat numai prin Cloudflare. <strong>Temei juridic:</strong> art. 6 alin. (1) lit. (f) GDPR; interesul nostru legitim este să menținem site-ul și punctul de acces MCP accesibile și rapide pentru vizitatori și programele lor și să le protejăm împotriva atacurilor și a programelor care le accesează în masă și contrar regulilor noastre (cf. considerentul 49 GDPR). Pentru cookie-uri se aplică în plus § 25 alin. 2 nr. 2 TDDDG, așa cum este descris mai sus."
+  },
+  {
+    "p": "<strong>Durata păstrării:</strong> potrivit Cloudflare, jurnalele individuale ale cererilor (HTTP request logs) nu sunt păstrate în mod implicit; noi nu activăm păstrarea lor. Analizele agregate și evenimentele de securitate – informații despre cereri pe care Cloudflare le-a verificat sau refuzat și care pot conține adresa IP, adresa deschisă și identificarea browserului – ne sunt puse la dispoziție de Cloudflare în tariful gratuit, potrivit propriilor declarații, cel puțin 31 de zile în panoul său; le consultăm numai acolo și nu le preluăm la noi. Cloudflare nu indică un termen fix pentru aceste date; potrivit Data Processing Addendum, Cloudflare păstrează datele până când nu mai sunt necesare pentru furnizarea serviciului, cel mult până la sfârșitul contractului. Cookie-urile expiră după perioadele indicate mai sus."
+  },
+  {
+    "p": "<strong>Transfer către țări terțe:</strong> Cloudflare, Inc. are sediul în SUA și operează centre de date în întreaga lume; de aceea nu este exclusă o prelucrare în SUA sau în alte țări terțe. Baza este decizia Comisiei Europene privind caracterul adecvat al nivelului de protecție referitoare la EU-U.S. Data Privacy Framework din 10 iulie 2023 (art. 45 GDPR); potrivit propriilor declarații, Cloudflare, Inc. este certificată în acest cadru. În completare se aplică clauzele standard de protecție a datelor ale Comisiei convenite în Data Processing Addendum (art. 46 alin. (2) lit. (c) GDPR), în cazul în care decizia ar înceta să existe. Nu se poate exclude ca autorități din SUA să acceseze aceste date."
+  },
+  {
+    "id": "cloudflare-widerspruch",
+    "p": "<strong>Opoziție:</strong> vă puteți opune oricând acestei prelucrări în temeiul art. 21 GDPR, din motive legate de situația particulară în care vă aflați, fără formalități, prin e-mail la adresa indicată mai sus. Deoarece fiecare cerere către oricare dintre adresele noastre este direcționată prin Cloudflare, nu există nicio cale către site-ul nostru sau către instrumentele noastre care să ocolească Cloudflare: și orice program care folosește instrumentele noastre ajunge la ele prin mcp.viafrei.de și, astfel, prin Cloudflare. Fără această prelucrare nu vă putem pune la dispoziție nici site-ul, nici instrumentele noastre; o puteți evita numai nedeschizând adresele noastre. Datele pe care se bazează răspunsurile noastre sunt date deschise; fiecare răspuns își numește sursa, de la care puteți obține aceste date fără noi."
+  },
+  {
+    "p": "Informații suplimentare de la Cloudflare: <a href=\"https://www.cloudflare.com/privacypolicy/\" rel=\"noopener noreferrer\">cloudflare.com/privacypolicy</a>, Data Processing Addendum: <a href=\"https://www.cloudflare.com/cloudflare-customer-dpa/\" rel=\"noopener noreferrer\">cloudflare.com/cloudflare-customer-dpa</a> și cookie-urile Cloudflare: <a href=\"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/\" rel=\"noopener noreferrer\">developers.cloudflare.com</a>."
+  }
+]

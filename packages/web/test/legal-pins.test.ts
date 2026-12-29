@@ -18,7 +18,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { textLang } from "../src/i18n/original.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
 import { startApiMockServer } from "./api-mock-server.js";
 
@@ -28,8 +27,8 @@ const WRITE = process.env["VF_LEGAL_WRITE"] === "1";
 
 /** Section by section: its name (the id or the words of its heading) and the checksum of what it prints. */
 type Sections = Readonly<Record<string, string>>;
-/** `datenschutz` the German notice, `privacy` its English translation, each by setting; the others by language. */
-type Pins = { readonly datenschutz: Readonly<Record<string, Sections>>; readonly privacy: Readonly<Record<string, Sections>>; readonly impressum: Readonly<Record<string, Sections>>; readonly note: Sections; readonly terms: Readonly<Record<string, Sections>> };
+/** `datenschutz` the binding German notice by setting; the others by language: `privacy` its translations, a section's pin over all settings. */
+type Pins = { readonly datenschutz: Readonly<Record<string, Sections>>; readonly privacy: Readonly<Record<string, Sections>>; readonly impressum: Readonly<Record<string, Sections>>; readonly terms: Readonly<Record<string, Sections>> };
 
 const IDENTITY = { IMPRESSUM_NAME: "Erika Mustermann", IMPRESSUM_STREET: "Musterweg 1", IMPRESSUM_CITY: "12345 Musterstadt", IMPRESSUM_EMAIL: "kontakt@example.org" };
 type Setting = { readonly env: Readonly<Record<string, string>>; readonly googleTag?: string; readonly clarityId?: string };
@@ -119,7 +118,13 @@ function sectionsOf(html: string): Readonly<Record<string, string>> {
 const pin = (text: string): string => createHash("sha256").update(text).digest("hex").slice(0, 16);
 const pinned = (sections: Readonly<Record<string, string>>): Sections => Object.fromEntries(Object.entries(sections).map(([k, v]) => [k, pin(v)]));
 
-const NOTE = /<p class="legal__note"[^>]*>([\s\S]*?)<\/p>/u;
+const TRANSLATED: readonly Lang[] = LIVE_LANGS.filter((l) => l !== "de");
+/** A translation of the notice: each section with what it says under every setting, one after the other. */
+async function translated(lang: Lang): Promise<Sections> {
+  const said: Record<string, string> = {};
+  for (const [name, s] of Object.entries(SETTINGS)) for (const [k, v] of Object.entries(sectionsOf(await article("datenschutz", lang, s)))) said[k] = `${said[k] ?? ""}\n[${name}]\n${v}`;
+  return pinned(said);
+}
 const held = (): Pins => JSON.parse(readFileSync(PINS, "utf8")) as Pins;
 const RENEW = "a legal text changed: with the data steward's ruling, renew the pins as this file's head says";
 /** The sections that differ from their pins, by name; `gone` and `new` ones too, and the same sections in another order. */
@@ -137,28 +142,24 @@ describe("the legal texts stand as they were ruled", () => {
       const notice: Record<string, Sections> = {};
       const privacy: Record<string, Sections> = {};
       const impressum: Record<string, Sections> = {};
-      const note: Record<string, string> = {};
       const terms: Record<string, Sections> = {};
-      for (const [name, s] of Object.entries(SETTINGS)) {
-        notice[name] = pinned(sectionsOf(await article("datenschutz", "de", s)));
-        privacy[name] = pinned(sectionsOf((await article("datenschutz", "en", s)).replace(NOTE, "")));
-      }
+      for (const [name, s] of Object.entries(SETTINGS)) notice[name] = pinned(sectionsOf(await article("datenschutz", "de", s)));
+      for (const lang of TRANSLATED) privacy[lang] = await translated(lang);
       for (const lang of LIVE_LANGS) {
-        note[lang] = pin(readable(NOTE.exec(await article("datenschutz", lang, SETTINGS["no tag"]!))?.[1] ?? ""));
         terms[lang] = pinned(sectionsOf(await article("terms", lang, SETTINGS["no tag"]!)));
         impressum[lang] = pinned(sectionsOf(await article("impressum", lang, SETTINGS["a phone and an authority"]!)));
       }
-      writeFileSync(PINS, `${JSON.stringify({ datenschutz: notice, privacy, note, impressum, terms } satisfies Pins, null, 2)}\n`);
+      writeFileSync(PINS, `${JSON.stringify({ datenschutz: notice, privacy, impressum, terms } satisfies Pins, null, 2)}\n`);
     }, 120_000);
     return;
   }
 
-  it.each(Object.keys(SETTINGS))("the privacy notice in every language: %s", async (name) => {
-    for (const lang of LIVE_LANGS) {
-      const html = await article("datenschutz", lang, SETTINGS[name]!);
-      expect(moved(pinned(sectionsOf(html.replace(NOTE, ""))), textLang("datenschutz", lang) === "en" ? held().privacy[name] : held().datenschutz[name]), `/${lang} datenschutz, ${name}: ${RENEW}`).toEqual([]);
-      expect(pin(readable(NOTE.exec(html)?.[1] ?? "")), `/${lang} datenschutz, the note on the binding text: ${RENEW}`).toBe(held().note[lang]);
-    }
+  it.each(Object.keys(SETTINGS))("the binding privacy notice: %s", async (name) => {
+    expect(moved(pinned(sectionsOf(await article("datenschutz", "de", SETTINGS[name]!))), held().datenschutz[name]), `datenschutz, ${name}: ${RENEW}`).toEqual([]);
+  }, 60_000);
+
+  it.each(TRANSLATED)("the privacy notice under every setting: %s", async (lang) => {
+    expect(moved(await translated(lang), held().privacy[lang]), `/${lang} datenschutz: ${RENEW}`).toEqual([]);
   }, 60_000);
 
   it.each(LIVE_LANGS)("the terms of use: %s", async (lang) => {
@@ -171,8 +172,8 @@ describe("the legal texts stand as they were ruled", () => {
 
   it("pins no language, setting or section that is not there, and each setting changes the notice", () => {
     const pins = held();
-    expect([Object.keys(pins.datenschutz), Object.keys(pins.privacy)]).toEqual([Object.keys(SETTINGS), Object.keys(SETTINGS)]);
-    expect([Object.keys(pins.note), Object.keys(pins.impressum), Object.keys(pins.terms)]).toEqual([[...LIVE_LANGS], [...LIVE_LANGS], [...LIVE_LANGS]]);
+    expect([Object.keys(pins.datenschutz), Object.keys(pins.privacy)]).toEqual([Object.keys(SETTINGS), [...TRANSLATED]]);
+    expect([Object.keys(pins.impressum), Object.keys(pins.terms)]).toEqual([[...LIVE_LANGS], [...LIVE_LANGS]]);
     const distinct = new Set(Object.values(pins.datenschutz).map((s) => JSON.stringify(s)));
     // "Clarity without a tag" says what "no tag" says: Clarity runs only beside the tag
     expect(pins.datenschutz["Clarity without a tag"]).toEqual(pins.datenschutz["no tag"]);

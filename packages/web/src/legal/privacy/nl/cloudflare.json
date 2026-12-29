@@ -1,0 +1,49 @@
+[
+  {
+    "id": "cloudflare",
+    "h3": "Levering via Cloudflare"
+  },
+  {
+    "p": "Alle adressen van deze dienst – de website viafrei.de en www.viafrei.de en het MCP-toegangspunt mcp.viafrei.de – leiden we via het netwerk van Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, VS (“Cloudflare”). Cloudflare staat als reverse proxy en contentdistributienetwerk tussen het vragende apparaat en onze server: je browser, of het programma dat onze tools bevraagt, maakt verbinding met een datacenter van Cloudflare, in de regel een in de buurt; daar eindigt de versleutelde verbinding, en Cloudflare stuurt het verzoek via een nieuwe, eveneens versleutelde verbinding door naar onze server en het antwoord ervan terug. Onze server neemt verzoeken aan deze adressen alleen van Cloudflare aan; Cloudflare identificeert zich daarbij met een certificaat dat alleen onze server erkent. Ons e-mailverkeer loopt niet via Cloudflare. Cloudflare beheert daarnaast de naamservers (DNS) van ons domein; bij een naamomzetting komt Cloudflare in de regel alleen het adres te weten van de naamserver die je apparaat daarvoor gebruikt, niet je eigen adres."
+  },
+  {
+    "p": "<strong>Verwerking in onze opdracht:</strong> Cloudflare verwerkt de gegevens in onze opdracht (art. 28 AVG). De basis is het Data Processing Addendum van Cloudflare (versie 6.4 van 3 april 2026), dat deel uitmaakt van de selfservice-gebruiksvoorwaarden van Cloudflare, waaronder we de dienst in het gratis tarief gebruiken; het omvat verzoeken aan websites evenals aan programmeerinterfaces zoals ons MCP-toegangspunt."
+  },
+  {
+    "p": "<strong>Verwerkte gegevens:</strong> Cloudflare ontvangt elk verzoek aan een van deze adressen volledig, dat wil zeggen"
+  },
+  {
+    "ul": [
+      "het IP-adres van het vragende apparaat – bij de website dat van je apparaat; bij het MCP-toegangspunt dat van het programma dat het verzoek doet: bij een AI-assistent die online draait in de regel een server van de aanbieder ervan, bij een programma op je computer je apparaat,",
+      "de datum en het tijdstip van het verzoek,",
+      "het opgevraagde adres met de parameters ervan (bijvoorbeeld gekozen onderwerpen of een verstuurde zoekterm),",
+      "de headers van het verzoek, waaronder de browseridentificatie (User-Agent), de eerder bezochte pagina (referrer), de taalinstelling en de cookies van deze website, en bij het MCP-toegangspunt ook het sessiekenmerk en elke andere header die het vragende programma meestuurt,",
+      "de inhoud van het verzoek, bijvoorbeeld de tekst van de plaatszoekopdracht, een afgerond gebied of de eenmalige exacte positie na “Mijn locatie gebruiken” (zie “Je plaats op de startpagina”), en bij het MCP-toegangspunt de aanroepen van tools met hun argumenten, bijvoorbeeld een plaats, een weg of coördinaten,",
+      "technische kenmerken van de verbinding (bijvoorbeeld TLS-versie en versleutelingsmethode),",
+      "het antwoord van onze server."
+    ]
+  },
+  {
+    "p": "Ter bescherming tegen geautomatiseerde toegang beoordeelt Cloudflare aan de hand van deze gegevens of een verzoek van een mens of van een programma komt. Vindt Cloudflare een verzoek verdacht, dan kan het in plaats van de pagina eerst een controlepagina tonen, waarop een script van Cloudflare in je browser technische kenmerken van de browser onderzoekt; meestal gebeurt dat zonder dat je iets hoeft te doen. Onveranderlijke bestanden van onze site (bijvoorbeeld stijlbladen, scripts en afbeeldingen) kan Cloudflare in zijn datacenters tijdelijk opslaan; ze bevatten geen gegevens over jou. Antwoorden van het MCP-toegangspunt slaat Cloudflare niet tijdelijk op. Het IP-adres dat onze servers volgens punt 3 loggen, is het adres dat Cloudflare ons als dat van het vragende apparaat doorgeeft."
+  },
+  {
+    "id": "cloudflare-cookies",
+    "p": "<strong>Cookies:</strong> voor zijn botdetectie kan Cloudflare onder ons domein het cookie <code>__cf_bm</code> plaatsen. Het bevat volgens Cloudflare versleutelde gegevens waaruit Cloudflare berekent of een verzoek geautomatiseerd is, en tijdgegevens; het komt met geen enkel kenmerk in onze toepassing overeen, en Cloudflare volgt er naar eigen zeggen geen gebruikers mee van website naar website. Het vervalt na 30 minuten zonder activiteit. Heb je een controlepagina doorstaan, dan plaatst Cloudflare ook het cookie <code>cf_clearance</code>, dat het bewijs van de doorstane controle bevat, zodat je niet bij elke pagina opnieuw wordt gecontroleerd; de geldigheid ervan stellen wij bij Cloudflare in, we gebruiken de standaardwaarde van 30 minuten. Wijzelf analyseren geen van deze cookies. Het opslaan en uitlezen van deze cookies en het uitlezen van kenmerken van je browser bij een controle zijn strikt noodzakelijk om je de door jou geopende pagina ondanks geautomatiseerde massale opvragingen veilig te kunnen leveren (§ 25 lid 2 nr. 2 TDDDG), en vereisen daarom geen toestemming."
+  },
+  {
+    "p": "<strong>Doel:</strong> de veiligheid van de dienst, de bescherming tegen geautomatiseerde massale opvragingen, aanvallen en overbelasting, een snelle en betrouwbare levering van de pagina’s en antwoorden, en de afscherming van onze server, die alleen via Cloudflare bereikbaar is. <strong>Rechtsgrond:</strong> art. 6, lid 1, onder f), AVG; ons gerechtvaardigd belang is de website en het MCP-toegangspunt voor bezoekers en hun programma’s bereikbaar en snel te houden en ze te beschermen tegen aanvallen en tegen programma’s die ze massaal en in strijd met onze regels opvragen (vgl. overweging 49 AVG). Voor de cookies geldt daarnaast § 25 lid 2 nr. 2 TDDDG, zoals hierboven beschreven."
+  },
+  {
+    "p": "<strong>Bewaartermijn:</strong> volgens Cloudflare worden de afzonderlijke logboeken van verzoeken (HTTP request logs) standaard niet bewaard; we schakelen het bewaren ervan niet in. Samengevatte analyses en beveiligingsgebeurtenissen – gegevens over verzoeken die Cloudflare heeft gecontroleerd of geweigerd en die het IP-adres, het opgevraagde adres en de browseridentificatie kunnen bevatten – stelt Cloudflare ons in het gratis tarief naar eigen zeggen ten minste 31 dagen in zijn dashboard beschikbaar; we bekijken ze alleen daar en nemen ze niet naar ons over. Een vaste termijn voor deze gegevens noemt Cloudflare niet; volgens het Data Processing Addendum bewaart Cloudflare de gegevens tot ze niet meer nodig zijn voor het leveren van de dienst, uiterlijk tot het einde van de overeenkomst. De cookies vervallen na de hierboven genoemde termijnen."
+  },
+  {
+    "p": "<strong>Doorgifte naar derde landen:</strong> Cloudflare, Inc. is gevestigd in de VS en beheert wereldwijd datacenters; een verwerking in de VS of in andere derde landen is daarom niet uitgesloten. De basis is het adequaatheidsbesluit van de Europese Commissie over het EU-U.S. Data Privacy Framework van 10 juli 2023 (art. 45 AVG); Cloudflare, Inc. is naar eigen zeggen onder dit kader gecertificeerd. Aanvullend gelden de in het Data Processing Addendum overeengekomen standaardbepalingen inzake gegevensbescherming van de Commissie (art. 46, lid 2, onder c), AVG), voor het geval dat het besluit zou wegvallen. Het valt niet uit te sluiten dat Amerikaanse autoriteiten toegang tot deze gegevens krijgen."
+  },
+  {
+    "id": "cloudflare-widerspruch",
+    "p": "<strong>Bezwaar:</strong> je kunt op grond van art. 21 AVG op elk moment bezwaar maken tegen deze verwerking om redenen die verband houden met je specifieke situatie, vormvrij per e-mail aan het hierboven genoemde adres. Omdat elk verzoek aan elk van onze adressen via Cloudflare wordt geleid, bestaat er geen weg naar onze website of naar onze tools die Cloudflare omzeilt: ook elk programma dat onze tools gebruikt, bereikt ze via mcp.viafrei.de en dus via Cloudflare. Zonder deze verwerking kunnen we je noch de website noch onze tools aanbieden; vermijden kun je haar alleen door onze adressen niet te openen. De gegevens waarop onze antwoorden berusten, zijn open data; elk antwoord noemt zijn bron, waar je deze gegevens zonder ons kunt opvragen."
+  },
+  {
+    "p": "Meer informatie bij Cloudflare: <a href=\"https://www.cloudflare.com/privacypolicy/\" rel=\"noopener noreferrer\">cloudflare.com/privacypolicy</a>, het Data Processing Addendum: <a href=\"https://www.cloudflare.com/cloudflare-customer-dpa/\" rel=\"noopener noreferrer\">cloudflare.com/cloudflare-customer-dpa</a>, en de cookies van Cloudflare: <a href=\"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/\" rel=\"noopener noreferrer\">developers.cloudflare.com</a>."
+  }
+]

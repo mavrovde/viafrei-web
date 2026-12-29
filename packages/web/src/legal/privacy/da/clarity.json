@@ -1,0 +1,43 @@
+[
+  {
+    "id": "clarity",
+    "section": [
+      {
+        "h3": "Microsoft Clarity — med samme samtykke"
+      },
+      {
+        "p": "På startsiden, siderne “Tilslut”, “Udviklere” og “Virksomheder” og motorvejsoversigten bruger vi med samme samtykke Microsoft Clarity; på siderne for de enkelte motorveje kører Clarity ikke, selv om vi bruger Google Analytics der. Clarity indlæses først, når du har klikket på “Accepter” i meddelelsesvinduet; indtil da opstår der ingen forbindelse til Microsoft, og der sættes ingen cookie fra Microsoft. Afviser du, forbliver det sådan."
+      },
+      {
+        "p": "<strong>Udbyder og ansvar:</strong> Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Irland, og Microsoft Corporation, One Microsoft Way, Redmond, WA 98052, USA (“Microsoft”). I modsætning til Google ved Google Analytics er Microsoft ved Clarity <em>ikke</em> vores databehandler: Efter brugsbetingelserne for Microsoft Clarity er vi og Microsoft hver for sig selvstændigt ansvarlige for dataene. For indbygningen af Clarity i vores sider og for indsamlingen og videregivelsen af dataene til Microsoft er vi ansvarlige; for alt, hvad Microsoft derefter gør med dataene, er Microsoft ansvarlig. Du kan gøre dine rettigheder (punkt 7) gældende over for os og over for Microsoft."
+      },
+      {
+        "p": "<strong>Hvad der indsamles:</strong> hvordan du bruger siden — musebevægelser, klik, tryk og rulning og opbygningen af den side, du ser —, hvoraf Clarity laver sessionsoptagelser og varmekort; derudover sidens adresse med dens parametre (for eksempel startsidens valgte emner — aldrig dit sted og aldrig et søgeord, du har indtastet), ved klik på et link dets mål (undtagelser i næste afsnit), sidens titel, den side, du kom fra, for så vidt din browser oplyser den (fra vores egne sider oplyser den den ikke), enhed, operativsystem, browser, skærmstørrelse og din IP-adresse, hvorfra Microsoft udleder landet, samt et pseudonymt kendetegn i cookierne <code>_clck</code> (et år) og <code>_clsk</code> (en dag). Microsoft kan desuden sætte og læse egne cookies på domænerne <code>clarity.ms</code> og <code>bing.com</code> (for eksempel <code>MUID</code> og <code>CLID</code>)."
+      },
+      {
+        "p": "<strong>Hvad der forbliver skjult:</strong> Alle sidens tekster og alt, hvad du indtaster, er maskeret og overføres ikke til Microsoft — heller ikke de viste steder, priser og livetal; billeder og links’ mål vises ikke i optagelsen. Siden selv markerer hele sit indhold til maskering, og projektet er hos Microsoft indstillet til streng maskering. Klikker du i et område, hvis indhold afhænger af dit sted (på startsiden det viste sted og dets kort), eller på en oplysning om brændstof, afslutter siden Clarity før klikket for resten af denne sidevisning; dermed når intet link, der nævner dit sted eller en tankstation, Microsoft."
+      },
+      {
+        "p": "<strong>Vores formål:</strong> at forstå, hvordan siderne bruges, og hvor de driller (for eksempel gentagne klik eller klik uden virkning), for at forbedre dem. Vi sammenfører ikke disse data med nogen anden datakilde, bruger dem ikke til reklame, danner ingen profiler og drager ingen slutninger om enkelte personer."
+      },
+      {
+        "p": "<strong>Microsofts formål:</strong> Microsoft indsamler og modtager også disse data for at levere Microsoft Advertising. Efter brugsbetingelserne for Clarity må Microsoft bruge personoplysningerne i overensstemmelse med sin privatlivserklæring til egne formål, herunder forbedring af sine produkter og tjenester og dannelse af brugerprofiler, også til reklame, og ikke-personhenførbare data også til forskning og til træning af AI-modeller. Med din accept meddeler vi Clarity, at du samtykker til lagring til analyse og ikke samtykker til lagring til reklame (samtykkesignal med <code>ad_Storage</code> “denied”); hvordan Microsoft tager hensyn til dette signal ved sine egne formål, bestemmer Microsoft. Dit samtykke omfatter denne videregivelse til Microsoft; uden det indlæses Clarity ikke."
+      },
+      {
+        "p": "<strong>Retsgrundlag:</strong> dit samtykke efter artikel 6, stk. 1, litra a), i GDPR; for lagring og aflæsning af oplysninger på din enhed § 25, stk. 1 TDDDG."
+      },
+      {
+        "p": "<strong>Overførsel til USA:</strong> Microsoft behandler også dataene i USA. Microsoft deltager efter egne oplysninger i EU-U.S. Data Privacy Framework, som Europa-Kommissionens afgørelse om tilstrækkeligheden af beskyttelsesniveauet af 10. juli 2023 gælder for (artikel 45 i GDPR)."
+      },
+      {
+        "p": "<strong>Opbevaringsperiode:</strong> I Clarity er sessionsoptagelser tilgængelige for os i 30 dage efter optagelsen; optagelser markeret som favoritter, en stikprøve af optagelser tilfældigt udvalgt af Microsoft og varmekortene i op til ni måneder. Hvor længe Microsoft opbevarer dataene til sine egne formål, fremgår af Microsofts privatlivserklæring. Cookierne udløber efter de frister, der er nævnt ovenfor."
+      },
+      {
+        "p": "<strong>Tilbagetrækning:</strong> Tilbagetrækningen ovenfor gælder også for Clarity: Den sletter din gemte beslutning og dette websteds cookies <code>_clck</code> og <code>_clsk</code>; derefter indlæses Clarity ikke mere, før du giver samtykke igen. På selve denne side kører Clarity aldrig. Cookies fra Microsoft på <code>clarity.ms</code> og <code>bing.com</code> kan vi ikke slette; det kan du gøre i din browsers indstillinger. Lovligheden af behandlingen indtil tilbagetrækningen berøres ikke."
+      },
+      {
+        "p": "Flere oplysninger fra Microsoft: <a href=\"https://privacy.microsoft.com/da-dk/privacystatement\" rel=\"noopener noreferrer\">privacy.microsoft.com/da-dk/privacystatement</a> og brugsbetingelserne for Clarity: <a href=\"https://clarity.microsoft.com/terms\" rel=\"noopener noreferrer\">clarity.microsoft.com/terms</a>."
+      }
+    ]
+  }
+]

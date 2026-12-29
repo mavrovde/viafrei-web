@@ -1,0 +1,72 @@
+[
+  {
+    "h2": "5. Google Analytics — len s vaším súhlasom"
+  },
+  {
+    "p": "Na obsahových stránkach tejto služby (úvod, pripojiť, vývojári, firmy, prehľad diaľnic a stránka každej diaľnice) môžeme merať používanie pomocou Google Analytics 4. Služba sa načíta až potom, čo v informačnom okne kliknete na „Súhlasím“. Dovtedy sa nič od Google nenačítava, nevzniká žiadne spojenie s Google a nenastavuje sa žiadna cookie Google (Google Consent Mode v2 v základnom režime). Ak odmietnete, zostane to tak — aj pri každej neskoršej návšteve, kým sa vás najskôr po šiestich mesiacoch neopýtame znova. Tiráž, toto vyhlásenie, chybová stránka, stránky miest, stránka palív, prehľad staníc a stránka každej stanice neobsahujú žiadnu analýzu."
+  },
+  {
+    "p": "<strong>Poskytovateľ:</strong> Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Írsko („Google“). Google spracúva údaje pre nás ako sprostredkovateľ; základom sú podmienky spracúvania údajov (čl. 28 GDPR), ktoré sú súčasťou podmienok používania Google Analytics."
+  },
+  {
+    "p": "<strong>Spracúvané údaje:</strong>"
+  },
+  {
+    "ul": [
+      "IP adresa vášho zariadenia (podľa Google skrátená a neukladaná),",
+      "otvorená stránka, čas a trvanie zobrazenia,",
+      "na stránkach diaľnic diaľnica ako časť adresy stránky — pri načítaní stránky bez zvoleného úseku, smeru, filtra alebo okruhu a nikdy vaše miesto ani spôsob, akým ho stránka zistila,",
+      "na úvodnej stránke adresa stránky bez tém vybraných vo výbere tém — ani pri načítaní stránky, ani keď výber potom zmeníte, a na stránkach miest, kde je rovnaký výber, sa nemeria (pozri „Výber tém“),",
+      "predtým navštívená stránka (referrer), ak ju prehliadač posiela,",
+      "zariadenie, operačný systém, prehliadač, veľkosť obrazovky a nastavenie jazyka,",
+      "približná poloha (krajina a región), odvodená z IP adresy,",
+      "na úvodnej stránke, akým spôsobom stránka zistila vaše miesto (prehliadač, IP adresa, vlastná voľba, uložená voľba alebo žiadny) — nikdy samotné miesto,",
+      "keď pri karte načítate ďalšie záznamy alebo ju aktualizujete: aký druh karty, koľký krok, ručne alebo automaticky (vzorka) a či sa obsah zmenil — nikdy, čo karta ukazuje, a nikdy vaše miesto,",
+      "na stránke pre firmy, na ktoré z tlačidiel kliknete (pilotný projekt, kontakt alebo živá odpoveď) — nikdy e-mailová adresa, a či potom napíšete správu, sa stránka nedozvie,",
+      "na stránke pre vývojárov, že ste skopírovali konfiguráciu alebo príkaz curl a z ktorej karty — nikdy, čo bolo skopírované,",
+      "pseudonymný identifikátor, ktorý Google po vašom súhlase ukladá vo vašom zariadení v cookies <code>_ga</code> a <code>_ga_&lt;Container-ID&gt;</code>."
+    ]
+  },
+  {
+    "id": "ga-ereignisse",
+    "p": "<strong>Automaticky zaznamenávané udalosti:</strong> pre našu službu je zapnuté „rozšírené meranie“ Google Analytics. Po vašom súhlase preto Google Analytics popri zobrazeniach stránok, ktoré hlási stránka sama, zaznamenáva samo tieto udalosti."
+  },
+  {
+    "ul": [
+      "<strong>Posúvanie:</strong> že ste dosiahli koniec stránky (90 percent jej výšky), s dovtedajším aktívnym časom na stránke.",
+      "<strong>Vyhľadávanie:</strong> v prehľade diaľnic výraz, ktorý ste zadali do jeho vyhľadávacieho poľa; po hľadaní je ako <code>q</code> v adrese, napríklad <code>?q=7</code>. Žiadna iná meraná stránka nemá žiadny z parametrov adresy, podľa ktorých Google rozpozná vyhľadávanie (<code>q</code>, <code>s</code>, <code>search</code>, <code>query</code>, <code>keyword</code>). To, čo píšete do vyhľadávacieho poľa hore na každej stránke alebo do poľa lišty miesta, je v adrese až po odoslaní, v adrese stránky výsledkov hľadania, a túto stránku Google Analytics nemeria (pozri „Vyhľadávanie“); miesto zvolené v lište miesta nie je nikdy vo vyhľadávacom parametri a ku Google sa nedostane.",
+      "<strong>Formuláre:</strong> že začnete používať formulár a že ho odošlete, s jeho identifikátorom, názvom a cieľovou adresou a pri odoslaní s popisom tlačidla — nikdy, čo ste doň zadali alebo v ňom zvolili (k hľadanému výrazu pozri „Vyhľadávanie“). Na meraných stránkach je len šesť formulárov: vyhľadávanie hore na každej stránke a vyhľadávanie lišty miesta, ktorých cieľovou adresou je nemeraná stránka výsledkov hľadania, výber tém nad kartami úvodnej stránky, ktorého vybrané témy sú ako <code>topics</code> v adrese, vyhľadávanie prehľadu diaľnic, vyhľadávanie na stránke diaľnice, ktorého výraz je ako <code>find</code> v adrese, a preto sa ako vyhľadávanie nerozpozná, a voľba úseku, smeru a vrstiev na stránke diaľnice.",
+      "<strong>Súbory:</strong> ak kliknete na odkaz na súbor, napríklad na súbor ZIP, na ktorý odkazuje uvedenie zdroja poskytovateľa údajov, jeho adresa, názov a prípona a popis odkazu.",
+      "<strong>Videá:</strong> naše stránky nevkladajú videá; žiadna taká udalosť preto nevzniká."
+    ]
+  },
+  {
+    "p": "<strong>Účel:</strong> meranie dosahu — koľko ľudí web otvára a aký obsah nachádzajú. Tieto údaje nespájame so žiadnym iným zdrojom údajov, nepoužívame ich na reklamu a nevyvodzujeme závery o jednotlivých osobách."
+  },
+  {
+    "p": "<strong>Právny základ:</strong> váš súhlas podľa čl. 6 ods. 1 písm. a) GDPR; na ukladanie a čítanie informácií vo vašom zariadení § 25 ods. 1 TDDDG."
+  },
+  {
+    "p": "<strong>Prenos do USA:</strong> Google Ireland môže prenášať údaje spoločnosti Google LLC v USA. Základom je rozhodnutie Európskej komisie o primeranosti k EU-U.S. Data Privacy Framework z 10. júla 2023; Google LLC je v tomto rámci certifikovaná. Doplnkovo platia štandardné doložky o ochrane údajov Komisie (čl. 46 ods. 2 písm. c) GDPR), keby rozhodnutie prestalo platiť. Nemožno vylúčiť, že k týmto údajom získajú prístup úrady USA."
+  },
+  {
+    "p": "<strong>Doba uchovávania:</strong> ako dlho Google uchováva údaje o udalostiach a používateľoch, je určené v nastaveniach služby; Google Analytics 4 na to dovoľuje najviac 14 mesiacov. Uvedené cookies vypršia najneskôr po dvoch rokoch. Aktuálne nastavenú dobu uchovávania vám oznámime na dopyt zaslaný na vyššie uvedenú e-mailovú adresu."
+  },
+  {
+    "p": "<strong>Odvolanie:</strong> svoj súhlas môžete kedykoľvek s účinkom do budúcnosti odvolať — rovnako jednoducho, ako ste ho udelili (čl. 7 ods. 3 GDPR):"
+  },
+  {
+    "ul": [
+      "{withdraw} <br> Tým sa vymaže rozhodnutie uložené v tomto zariadení a cookies <code>_ga</code> a <code>_ga_&lt;Container-ID&gt;</code>, ktoré Google nastavil po vašom súhlase. Pri nasledujúcom otvorení obsahovej stránky sa vás opýtame znova a dovtedy sa nič nenačíta.",
+      "Nezávisle od toho si môžete nainštalovať doplnok prehliadača od Google na vypnutie Google Analytics: <a href=\"https://tools.google.com/dlpage/gaoptout\" rel=\"noopener noreferrer\">tools.google.com/dlpage/gaoptout</a>.",
+      "Alebo vymažte údaje tohto webu v nastaveniach svojho prehliadača."
+    ]
+  },
+  {
+    "id": "datenschutz-einstellungen",
+    "p": "Vaše rozhodnutie samotné u nás neukladáme: je v <code>localStorage</code> vášho prehliadača (kľúč <code>viafrei.consent.analytics</code>), neopúšťa vaše zariadenie a nie je to cookie. Ukladá sa len rozhodnutie a deň, keď ste ho urobili. Súhlas platí dvanásť mesiacov, odmietnutie šesť mesiacov (180 dní); potom sa vás pri nasledujúcom otvorení obsahovej stránky opýtame znova, nikdy skôr, a kým neodpoviete, nič sa nenačíta. Cez odkaz „Nastavenia súkromia“ dole na každej stránke vidíte svoje aktuálne rozhodnutie a môžete ho kedykoľvek zmeniť oboma smermi; na stránkach bez analýzy sa pritom ani po súhlase nič nenačíta. § 25 TDDDG platí pre každé ukladanie informácií vo vašom koncovom zariadení, nielen pre cookies; tento jediný záznam je však nevyhnutne potrebný, aby bolo vôbec možné vaše rozhodnutie — najmä odmietnutie — rešpektovať, a preto podľa § 25 ods. 2 č. 2 TDDDG súhlas nevyžaduje."
+  },
+  {
+    "p": "Ďalšie informácie spoločnosti Google: <a href=\"https://policies.google.com/privacy\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>."
+  }
+]

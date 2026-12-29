@@ -1,0 +1,13 @@
+[
+  {
+    "h2": "2. Hébergement"
+  },
+  {
+    "id": "hetzner",
+    "p": "Ce site est exploité sur un serveur de Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Allemagne. Le serveur se trouve en Allemagne (centre de données de Falkenstein/Vogtland). Lors de l’exploitation du serveur, le fournisseur traite pour notre compte les données mentionnées au point 3 (art. 28 du RGPD)."
+  },
+  {
+    "id": "contabo",
+    "p": "Jusqu’au transfert sur ce serveur, le site était exploité sur un serveur virtuel de Contabo GmbH, qui se trouve en Allemagne (centre de données de Nuremberg). Contabo GmbH continue de traiter pour notre compte les données mentionnées au point 3 qui y sont encore enregistrées depuis cette période."
+  }
+]

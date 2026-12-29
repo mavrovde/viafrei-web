@@ -1,0 +1,43 @@
+[
+  {
+    "id": "clarity",
+    "section": [
+      {
+        "h3": "Microsoft Clarity — uz istu privolu"
+      },
+      {
+        "p": "Na početnoj stranici, stranicama „Povezivanje”, „Programeri” i „Tvrtke” i u pregledu autocesta uz istu privolu upotrebljavamo Microsoft Clarity; na stranicama pojedinih autocesta Clarity ne radi, iako ondje upotrebljavamo Google Analytics. Clarity se učitava tek nakon što u obavijesnom prozoru kliknete „Slažem se”; do tada ne nastaje veza s Microsoftom i ne postavlja se Microsoftov kolačić. Ako odbijete, tako i ostaje."
+      },
+      {
+        "p": "<strong>Pružatelj i odgovornost:</strong> Microsoft Ireland Operations Limited, One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, Irska, i Microsoft Corporation, One Microsoft Way, Redmond, WA 98052, SAD („Microsoft”). Za razliku od Googlea kod Google Analyticsa, Microsoft kod Clarityja <em>nije</em> naš izvršitelj obrade: prema uvjetima upotrebe Microsoft Clarityja mi i Microsoft samostalno smo odgovorni za podatke. Za ugradnju Clarityja u naše stranice i za prikupljanje i prosljeđivanje podataka Microsoftu odgovorni smo mi; za sve što Microsoft potom radi s podacima odgovoran je Microsoft. Svoja prava (točka 7) možete ostvariti kod nas i kod Microsofta."
+      },
+      {
+        "p": "<strong>Što se prikuplja:</strong> kako upotrebljavate stranicu — pokreti miša, klikovi, dodiri i pomicanje te građa stranice koju vidite —, od čega Clarity izrađuje snimke sesija i toplinske karte; zatim adresa stranice s njezinim parametrima (na primjer odabrane teme početne stranice — nikad vaše mjesto i nikad traženi pojam koji ste upisali), pri kliku na poveznicu njezin cilj (iznimke u sljedećem odlomku), naslov stranice, stranica s koje ste došli, ako je vaš preglednik prosljeđuje (s naših vlastitih stranica ne prosljeđuje je), uređaj, operacijski sustav, preglednik, veličina zaslona i vaša IP adresa, iz koje Microsoft izvodi zemlju, te pseudonimni identifikator u kolačićima <code>_clck</code> (godina dana) i <code>_clsk</code> (jedan dan). Microsoft uz to može postavljati i čitati vlastite kolačiće na domenama <code>clarity.ms</code> i <code>bing.com</code> (na primjer <code>MUID</code> i <code>CLID</code>)."
+      },
+      {
+        "p": "<strong>Što ostaje skriveno:</strong> svi tekstovi stranice i sve što upišete maskirani su i ne prenose se Microsoftu — ni prikazana mjesta, cijene i vrijednosti uživo; slike i ciljevi poveznica ne pojavljuju se u snimci. Sama stranica označava sav svoj sadržaj za maskiranje, a projekt je kod Microsofta postavljen na strogo maskiranje. Ako kliknete u području čiji sadržaj ovisi o vašem mjestu (na početnoj stranici prikazano mjesto i njegove kartice) ili na podatak o gorivu, stranica prije klika zaustavlja Clarity za ostatak tog prikaza; tako do Microsofta ne dolazi nijedna poveznica koja navodi vaše mjesto ili benzinsku postaju."
+      },
+      {
+        "p": "<strong>Naša svrha:</strong> razumjeti kako se stranice upotrebljavaju i gdje zapinju (na primjer ponovljeni ili uzaludni klikovi), kako bismo ih poboljšali. Te podatke ne spajamo ni s jednim drugim izvorom podataka, ne upotrebljavamo ih za oglašavanje, ne izrađujemo profile i ne donosimo zaključke o pojedinim osobama."
+      },
+      {
+        "p": "<strong>Microsoftove svrhe:</strong> Microsoft te podatke prikuplja i prima i radi pružanja usluge Microsoft Advertising. Prema uvjetima upotrebe Clarityja Microsoft smije osobne podatke u skladu sa svojom izjavom o privatnosti upotrebljavati u vlastite svrhe, među ostalim za poboljšanje svojih proizvoda i usluga i za izradu korisničkih profila, i za oglašavanje, a neosobne podatke i za istraživanje i za treniranje modela umjetne inteligencije. Uz vaš pristanak Clarityju priopćujemo da pristajete na pohranu za analizu i da ne pristajete na pohranu za oglašavanje (signal privole s <code>ad_Storage</code> „denied”); kako Microsoft taj signal uvažava u vlastitim svrhama, određuje Microsoft. Vaša privola obuhvaća to prosljeđivanje Microsoftu; bez nje se Clarity ne učitava."
+      },
+      {
+        "p": "<strong>Pravna osnova:</strong> vaša privola prema čl. 6. st. 1. točki (a) GDPR-a; za pohranu i čitanje informacija na vašem uređaju § 25 st. 1 TDDDG."
+      },
+      {
+        "p": "<strong>Prijenos u SAD:</strong> Microsoft podatke obrađuje i u SAD-u. Prema vlastitim navodima Microsoft sudjeluje u EU-U.S. Data Privacy Frameworku, za koji vrijedi odluka Europske komisije o primjerenosti od 10. srpnja 2023. (čl. 45. GDPR-a)."
+      },
+      {
+        "p": "<strong>Trajanje pohrane:</strong> u Clarityju su nam snimke sesija dostupne 30 dana nakon snimanja; snimke označene kao omiljene, uzorak snimaka koji je Microsoft nasumično odabrao i toplinske karte do devet mjeseci. Koliko dugo Microsoft čuva podatke za vlastite svrhe, propisuje Microsoftova izjava o privatnosti. Kolačići istječu nakon gore navedenih rokova."
+      },
+      {
+        "p": "<strong>Povlačenje:</strong> gornje povlačenje vrijedi i za Clarity: briše vašu spremljenu odluku i kolačiće <code>_clck</code> i <code>_clsk</code> ovog web-mjesta; nakon toga Clarity se više ne učitava dok ponovno ne date privolu. Na ovoj samoj stranici Clarity nikad ne radi. Microsoftove kolačiće na <code>clarity.ms</code> i <code>bing.com</code> ne možemo izbrisati; to možete učiniti u postavkama svojeg preglednika. Zakonitost obrade do povlačenja ostaje nepromijenjena."
+      },
+      {
+        "p": "Više informacija od Microsofta: <a href=\"https://privacy.microsoft.com/hr-hr/privacystatement\" rel=\"noopener noreferrer\">privacy.microsoft.com/hr-hr/privacystatement</a> i uvjeti upotrebe Clarityja: <a href=\"https://clarity.microsoft.com/terms\" rel=\"noopener noreferrer\">clarity.microsoft.com/terms</a>."
+      }
+    ]
+  }
+]

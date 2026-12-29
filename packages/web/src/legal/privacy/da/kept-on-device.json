@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lkw-zustimmung",
+    "h3": "Belægning på lastbilpladser: din huskede accept"
+  },
+  {
+    "p": "Belægningen på lastbilpladserne (Toll Collect, SID) viser siden først, når du med “Vis belægning” accepterer afsnit 2 i brugsbetingelserne. Først med dette klik gemmer din browser accepten i <code>localStorage</code> (nøglen <code>viafrei.sid.terms</code>): kendetegnet for den version, du har accepteret, og tidspunktet. Så spørger siden dig ikke igen ved næste besøg og indlæser belægningen af sig selv. Posten er ikke en cookie og overføres ikke af sig selv; når belægningen indlæses, sender siden kun versionens kendetegn til vores egen server, som ved selve klikket; tidspunktet forlader ikke din enhed. Posten bliver stående, indtil du vælger “Glem min accept” ved siden af tallene eller sletter dette websteds data i din browser; gælder en ny version af afsnit 2, tæller den ikke mere, og siden spørger igen. Uden dette klik gemmes intet, og uden en gemt accept indlæser siden ingen belægning af sig selv. <strong>Retsgrundlag:</strong> § 25, stk. 2, nr. 2 TDDDG (udtrykkeligt ønsket af dig) og artikel 6, stk. 1, litra b), i GDPR."
+  },
+  {
+    "id": "gemerkt",
+    "h3": "Gemte sider, din strækning og offlinevisningen"
+  },
+  {
+    "p": "Først når du på en motorvejs-, sted-, stations- eller delstatsside trykker på knappen “Gem siden”, gemmer din browser under nøglen <code>viafrei.star</code> i sit lokale lager (localStorage): sidens sti og navn, ved en motorvej dens nummer, hvornår du sidst så siden, hvor mange gange, samt kendetegn og længder for de første meldinger ved det besøg — kun hvad siden selv viser, højst tolv sider. Ud fra det viser siden ved næste besøg, hvad der er nyt, ophævet eller blevet længere. Fjerner du den sidste gemte side, slettes nøglen. Har du gemt en motorvej, spørger startsiden vores egen server om dens situation; dertil går kun motorvejsnummeret og sproget i forespørgslens indhold til vores server, til ingen anden, og intet af det gemmes. Ligeledes først efter at du har gemt en side, installerer din browser en service worker, som lægger højst 20 senest åbnede offentlige sider i din enheds cache <code>vf-pages-1</code>, så de kan læses uden forbindelse med deres datatidspunkt — aldrig en side med brændstofpriser, aldrig en personlig eller privat side og aldrig en sidedel, der er indlæst senere. Intet af dette forlader din enhed; du sletter det sammen med din browsers webstedsdata. <strong>Retsgrundlag:</strong> § 25, stk. 2, nr. 2 TDDDG (udtrykkeligt ønsket af dig) og artikel 6, stk. 1, litra b), i GDPR."
+  }
+]

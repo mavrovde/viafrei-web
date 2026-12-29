@@ -1,0 +1,13 @@
+[
+  {
+    "h2": "2. Hosting"
+  },
+  {
+    "id": "hetzner",
+    "p": "Dette websted drives på en server hos Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Tyskland. Serveren står i Tyskland (datacenter Falkenstein/Vogtland). Ved driften af serveren behandler udbyderen de data, der er nævnt under punkt 3, på vores vegne (artikel 28 i GDPR)."
+  },
+  {
+    "id": "contabo",
+    "p": "Indtil flytningen til denne server blev webstedet drevet på en virtuel server hos Contabo GmbH, som står i Tyskland (datacenter Nürnberg). De data nævnt under punkt 3, der stadig er gemt der fra den tid, behandler Contabo GmbH fortsat på vores vegne."
+  }
+]

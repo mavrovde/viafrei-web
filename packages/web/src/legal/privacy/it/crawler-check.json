@@ -1,0 +1,12 @@
+[
+  {
+    "id": "crawler-pruefung",
+    "h3": "Verifica dei crawler dei motori di ricerca"
+  },
+  {
+    "p": "Se una richiesta si presenta come crawler di Google o di Microsoft Bing e proviene da un intervallo di indirizzi da questi pubblicato, verifichiamo tramite DNS se l’indirizzo IP appartiene realmente al gestore (risoluzione inversa e diretta del nome). A tal fine l’indirizzo IP viene inviato come richiesta DNS, tramite i resolver del nostro fornitore di hosting Hetzner Online GmbH (responsabile del trattamento, si veda il punto 2), ai server dei nomi del titolare dell’indirizzo (Google LLC o Microsoft Corporation, eventualmente negli USA). L’indirizzo IP e il risultato (confermato/non confermato) li salviamo esclusivamente nella memoria di lavoro, al massimo per 24 ore (limite tecnico massimo 7 giorni), non in file di log."
+  },
+  {
+    "p": "<strong>Finalità:</strong> protezione da richieste che si spacciano falsamente per un motore di ricerca ed equa ripartizione della capacità. <strong>Base giuridica:</strong> art. 6, paragrafo 1, lettera f), del GDPR."
+  }
+]

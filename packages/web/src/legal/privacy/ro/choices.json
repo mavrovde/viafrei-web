@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Alegerea temelor"
+  },
+  {
+    "p": "Deasupra cardurilor de pe pagina de start și de pe fiecare pagină de localitate puteți alege ce teme sunt afișate, de exemplu „Drumuri” sau „Carburant”. Alegerea dumneavoastră se află în adresa paginii (<code>?topics=roads,fuel</code>), ca să o puteți distribui sau păstra ca semn de carte. Cu JavaScript activat, alegerea modifică numai adresa din browserul dumneavoastră, fără a reîncărca pagina. Ea ajunge la serverul nostru atunci când se încarcă o pagină cu această adresă — ca orice altă adresă pe care o deschideți (a se vedea „3. Fișierele jurnal ale serverului”). La Google nu ajunge nici dacă v-ați dat consimțământul pentru Google Analytics: este măsurată numai pagina de start, niciodată o pagină de localitate; pagina însăși își raportează vizualizarea fără partea adresei de după semnul întrebării, „măsurarea îmbunătățită” nu înregistrează pentru proprietatea noastră o modificare a adresei fără reîncărcare (a se vedea punctul 5), iar în cazul formularului Google află numai adresa paginii, nu și temele alese. Alegerea conține numai numele temelor alese — niciun identificator, niciun loc și nicio locație. Numai dacă faceți clic pe „Ține minte alegerea”, browserul dumneavoastră salvează alegerea și în <code>localStorage</code> (cheia <code>viafrei.topics</code>), ca să fie valabilă la următoarea vizită; această înregistrare nu părăsește dispozitivul dumneavoastră, nu este un cookie și este strict necesară în acest scop (§ 25 alin. 2 nr. 2 TDDDG). Ea rămâne până când faceți clic pe „Uită” sau ștergeți datele acestui site din browserul dumneavoastră. O înregistrare mai veche a alegerii anterioare „Ziua mea” (cheia <code>viafrei.board</code>) este ștearsă la următoarea deschidere a paginii de start sau a unei pagini de localitate."
+  },
+  {
+    "id": "sprache",
+    "h3": "Alegerea limbii"
+  },
+  {
+    "p": "Dacă deschideți o pagină în limba germană a acestui serviciu din exterior — de exemplu printr-un motor de căutare, un link sau un semn de carte —, vă redirecționăm o singură dată către aceeași pagină în limba pe care browserul dumneavoastră o indică drept preferată în antetul „Accept-Language”, dacă pagina există în acea limbă; altfel rămâne în germană. În acest scop se evaluează numai acest antet și numai în momentul cererii; nu se salvează nimic. Dacă alegeți dumneavoastră o limbă în meniul de limbi, browserul comunică această alegere serverului nostru, care setează un cookie (<code>vf_lang</code>) ce conține numai codul limbii alese (de exemplu <code>de</code>) — niciun identificator, nicio oră, niciun loc. Fără JavaScript nu se setează niciun cookie și alegerea nu este reținută. Cât timp există cookie-ul, nu vă mai redirecționăm niciodată automat: propria alegere are prioritate față de setarea de limbă a browserului. El este setat numai prin acest clic, este un cookie al acestui site (nu al unui terț), nu poate fi citit de scripturi, este transmis numai prin HTTPS și expiră după un an; îl puteți șterge oricând ștergând datele acestui site din browser sau îl puteți suprascrie alegând altă limbă. Este strict necesar pentru setarea pe care ați solicitat-o în mod expres (§ 25 alin. 2 nr. 2 TDDDG) și de aceea nu necesită consimțământ; nu este înregistrat în jurnale și nu este comunicat nimănui. <strong>Temei juridic:</strong> art. 6 alin. (1) lit. (f) GDPR; interesul nostru legitim este să vă arătăm paginile în limba pe care ați ales-o."
+  },
+  {
+    "id": "suche",
+    "h3": "Căutare"
+  },
+  {
+    "p": "Ceea ce introduceți în câmpul de căutare din partea de sus a fiecărei pagini este transmis serverului nostru numai pentru a răspunde la acea căutare și nu este nici înregistrat în jurnale, nici salvat de aplicația noastră, nici comunicat către Google Analytics, Microsoft Clarity sau alți terți; sugestiile din timpul tastării sunt trimise în conținutul cererii, nu în adresă. Abia când trimiteți căutarea se deschide pagina de rezultate, a cărei adresă conține termenul căutat — ea se află atunci, ca orice adresă deschisă, în jurnalul de acces al serverului web (punctul 3) și este ștearsă odată cu acesta. <strong>Temei juridic:</strong> art. 6 alin. (1) lit. (f) GDPR; interesul nostru legitim este să vă arătăm pagina căutată."
+  }
+]

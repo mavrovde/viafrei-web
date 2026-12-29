@@ -1,0 +1,23 @@
+[
+  {
+    "h2": "1. Verwerkingsverantwoordelijke"
+  },
+  {
+    "p": "Verwerkingsverantwoordelijke in de zin van de Algemene verordening gegevensbescherming (AVG) is:"
+  },
+  {
+    "when": "addressPending",
+    "p": "{name}<br><em>{addressNote}.</em><br>Duitsland<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "addressKnown",
+    "p": "{name}<br>{street}<br>{city}<br>Duitsland<br>E-mail: <a href=\"mailto:{email}\">{email}</a>"
+  },
+  {
+    "when": "phone",
+    "p": "Telefoon: {phone}"
+  },
+  {
+    "p": "Er is geen functionaris voor gegevensbescherming aangewezen; aan de voorwaarden van art. 37 AVG en van § 38 van de Duitse federale wet gegevensbescherming (BDSG) is niet voldaan."
+  }
+]

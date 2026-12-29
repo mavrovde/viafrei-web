@@ -1,0 +1,23 @@
+[
+  {
+    "id": "themen",
+    "h3": "Odabir tema"
+  },
+  {
+    "p": "Iznad kartica početne stranice i svake stranice mjesta možete odabrati koje se teme prikazuju, na primjer „Ceste” ili „Gorivo”. Vaš odabir nalazi se u adresi stranice (<code>?topics=roads,fuel</code>), tako da ga možete podijeliti ili sačuvati kao knjižnu oznaku. S uključenim JavaScriptom odabir mijenja samo adresu u vašem pregledniku, bez ponovnog učitavanja stranice. Do našeg poslužitelja dolazi kada se učitava stranica s tom adresom — kao svaka druga adresa koju otvorite (vidi „3. Datoteke zapisnika poslužitelja”). Do Googlea ne dolazi ni kada ste pristali na Google Analytics: mjeri se samo početna stranica, nikad stranica mjesta; sama stranica javlja svoj prikaz bez dijela adrese iza upitnika, promjenu adrese bez ponovnog učitavanja „poboljšano mjerenje” za naš entitet ne bilježi (vidi točku 5), a kod obrasca Google saznaje samo adresu stranice, ne i odabrane teme. Odabir sadrži samo nazive odabranih tema — nikakav identifikator, nikakvo mjesto i nikakvu lokaciju. Samo ako kliknete „Zapamti odabir”, vaš preglednik odabir dodatno sprema u <code>localStorage</code> (ključ <code>viafrei.topics</code>), kako bi vrijedio pri sljedećem posjetu; taj zapis ne napušta vaš uređaj, nije kolačić i za to je nužan (§ 25 st. 2 br. 2 TDDDG). Ostaje dok ne kliknete „Zaboravi” ili u svojem pregledniku ne izbrišete podatke ovog web-mjesta. Stariji zapis prijašnjeg odabira „Moj dan” (ključ <code>viafrei.board</code>) briše se pri sljedećem otvaranju početne stranice ili stranice mjesta."
+  },
+  {
+    "id": "sprache",
+    "h3": "Odabir jezika"
+  },
+  {
+    "p": "Ako njemačku stranicu ove usluge otvorite izvana — na primjer preko tražilice, poveznice ili knjižne oznake —, jednom vas preusmjeravamo na istu stranicu na jeziku koji vaš preglednik u zaglavlju „Accept-Language” navodi kao željeni, ako stranica na tom jeziku postoji; inače ostaje njemačka. Za to se čita samo to zaglavlje, i to samo u trenutku zahtjeva; pritom se ništa ne sprema. Ako jezik odaberete sami u izborniku jezika, vaš preglednik taj odabir javlja našem poslužitelju, koji postavlja kolačić (<code>vf_lang</code>) koji sadrži samo oznaku odabranog jezika (na primjer <code>de</code>) — nikakav identifikator, nikakvo vrijeme, nikakvo mjesto. Bez JavaScripta kolačić se ne postavlja i odabir se ne pamti. Dok kolačić postoji, više vas nikad automatski ne preusmjeravamo: vaš vlastiti odabir ima prednost pred postavkom jezika vašeg preglednika. Postavlja se samo tim klikom, kolačić je ovog web-mjesta (ne trećih strana), skripte ga ne mogu čitati, prenosi se samo putem HTTPS-a i istječe nakon godinu dana; možete ga u svakom trenutku izbrisati tako da u svojem pregledniku izbrišete podatke ovog web-mjesta ili ga prepisati odabirom drugog jezika. Nužan je za postavku koju ste izričito zatražili (§ 25 st. 2 br. 2 TDDDG) i stoga ne zahtijeva privolu; ne bilježi se u zapisnike i nikome se ne prosljeđuje. <strong>Pravna osnova:</strong> čl. 6. st. 1. točka (f) GDPR-a; naš je legitimni interes prikazati vam stranice na jeziku koji ste odabrali."
+  },
+  {
+    "id": "suche",
+    "h3": "Pretraživanje"
+  },
+  {
+    "p": "Ono što upisujete u polje za pretraživanje na vrhu svake stranice prenosi se našem poslužitelju samo radi odgovora na to jedno pretraživanje i naša ga aplikacija ne bilježi u zapisnike, ne sprema i ne prosljeđuje Google Analyticsu, Microsoft Clarityju ili drugim trećim stranama; prijedlozi tijekom upisivanja šalju se u sadržaju zahtjeva, ne u adresi. Tek kada pošaljete pretraživanje, otvara se stranica rezultata, čija adresa sadrži traženi pojam — ona se tada, kao svaka otvorena adresa, nalazi u zapisniku pristupa web-poslužitelja (točka 3) i s njim se briše. <strong>Pravna osnova:</strong> čl. 6. st. 1. točka (f) GDPR-a; naš je legitimni interes prikazati vam traženu stranicu."
+  }
+]

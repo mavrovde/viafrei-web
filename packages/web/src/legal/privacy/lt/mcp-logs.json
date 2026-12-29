@@ -1,0 +1,55 @@
+[
+  {
+    "h3": "MCP prieigos taškas mcp.viafrei.de"
+  },
+  {
+    "p": "Užklausoms į mcp.viafrei.de priekyje esantis TLS tarpinis serveris (Caddy) veda savo prieigos žurnalą. Kiekvienai užklausai įrašoma viena eilutė (JSON formatu). Joje yra:"
+  },
+  {
+    "ul": [
+      "užklausos data ir laikas,",
+      "sutrumpintas užklausą siunčiančio įrenginio IP adresas (IPv4 atveju pirmieji trys blokai, tai yra /24; IPv6 atveju pirmieji 48 bitai, tai yra /48), ir kaip ryšio adresas (tai „Cloudflare“ serverio, per kurį atėjo užklausa, adresas), ir kaip nustatytas kliento adresas,",
+      "ryšio šaltinio prievadas,",
+      "protokolas ir HTTP versija,",
+      "HTTP metodas,",
+      "prašomas pagrindinio kompiuterio vardas,",
+      "prašomas kelias su jo užklausos parametrais, išskyrus seanso parametrą <code>sessionId</code>,",
+      "gautas duomenų kiekis, atsakymo dydis baitais, HTTP būsenos kodas ir apdorojimo trukmė,",
+      "HTTPS atveju šifruoto ryšio tarp „Cloudflare“ ir mūsų serverio parametrai (TLS protokolo versija, šifravimo metodas, prašomas serverio vardas) — jūsų įrenginio šifruotas ryšys baigiasi „Cloudflare“, jo parametrai mūsų nepasiekia,",
+      "lygiai trys užklausos antraštės: užklausą siunčiančios programos identifikacija (User-Agent), Accept ir Content-Type."
+    ]
+  },
+  {
+    "p": "Visos kitos užklausos antraštės ir visos atsakymo antraštės visiškai atmetamos ir nesaugomos — tarp jų Authorization, Cookie, seansų identifikatoriai, referrer ir persiuntimo antraštės, kuriose galėtų būti visas IP adresas."
+  },
+  {
+    "p": "<strong>Saugojimo laikas:</strong> žurnalas kasdien rotuojamas (ir papildomai, kai pasiekia 50 MB). Rotuoti failai suglaudinami ir ištrinami ne vėliau kaip po penkių dienų; taip įrašas išlieka ne ilgiau kaip maždaug septynias dienas. Laikoma ne daugiau kaip septyni rotuoti failai. Rotacija ir ištrynimas vyksta gavus kitą užklausą; jei prieigos taškas užklausų negauna, senas failas iki tol lieka."
+  },
+  {
+    "p": "Be to, pats MCP serveris kiekvienai užklausai įrašo žurnalo eilutę. Joje yra: laikas, prieigos būdas (Streamable HTTP arba senesnis HTTP+SSE), iškviestas JSON-RPC metodas, įrankio iškvietimo atveju įrankio pavadinimas, būsenos kodas, atsakymo per HTTP+SSE atveju duomuo, ar tai buvo klaidos pranešimas, atmetimo dėl per daug užklausų atveju viršyto ribojimo rūšis, apdorojimo trukmė ir užklausų, kurios gavimo metu laukė laisvo duomenų bazės ryšio, skaičius. Šioje užklausos eilutėje nėra IP adreso, seanso identifikatoriaus, User-Agent ir įrankių argumentų."
+  },
+  {
+    "p": "Užklausų eilutės patenka į MCP serverio konteinerio žurnalą kartu su jo veikimo ir klaidų pranešimais; atskirais atvejais juose gali būti klausta stotelės numerio arba, jei nepavyksta pristatyti stebėjimo pranešimo, seanso identifikatorius. Konteinerio žurnalas ribojamas ne laiku, o dydžiu: rotuojantis ne daugiau kaip penkių failų po 10 MB buferis (iš viso, taigi, ne daugiau kaip maždaug 50 MB). Kai buferis pilnas, seniausi įrašai automatiškai perrašomi; kiek dienų jis apima, priklauso tik nuo užklausų skaičiaus. Iš naujo sukuriant konteinerį žurnalas visiškai ištrinamas; atsarginė kopija nedaroma ir nearchyvuojama. Išimtis yra tik jame esantys įspėjimai ir klaidų pranešimai: juos, prieš tai išvalytus, perkeliame į savo duomenų bazę, kaip aprašyta skyriuje „<a href=\"#fehlermeldungen\">Mūsų tarnybų klaidų pranešimai</a>“."
+  },
+  {
+    "p": "<strong>Tikslas:</strong> paslaugos veikimas ir saugumas bei klaidų ir atsakymo laikų diagnostika."
+  },
+  {
+    "p": "<strong>Teisinis pagrindas:</strong> BDAR 6 straipsnio 1 dalies f punktas. Mūsų teisėtas interesas — saugus, nesutrikęs ir pakankamai greitas MCP prieigos taško veikimas. Šie duomenys nejungiami su kitais duomenų šaltiniais, profiliavimas taip pat neatliekamas."
+  },
+  {
+    "id": "nutzungsstatistik",
+    "p": [
+      "<strong>Naudojimo statistika:</strong> iš tų pačių užklausų MCP serveris dar veda skaičiavimą mūsų duomenų bazėje šiame serveryje. Jame yra tik suvestinės kiekvienos valandos reikšmės: prieigos būdas, JSON-RPC metodas, įrankio pavadinimas ir naudojama kliento programa, taip pat užklausų, klaidų ir naujai atvertų seansų skaičius ir atsakymo laikai kaip suma ir stambiomis pakopomis. Kaip kliento programa saugomas tik pavadinimas iš pastovaus žinomų programų sąrašo (pavyzdžiui, „claude-ai“ arba „cursor“), ir tik jei pavadinimas, kurį programa pati nurodo prisijungdama, sutampa su šio sąrašo įrašu arba juo prasideda; tada saugomas sąrašo įrašas, niekada pats nurodytas pavadinimas. Bet kuris kitas pavadinimas skaičiuojamas kaip „other“, trūkstamas — kaip „unknown“. Skaičiavimo reikšmėse nėra IP adresų, seansų identifikatorių, įrankių argumentų, klausimų tekstų, vietos duomenų ir naršyklės identifikacijos (User-Agent), ir jos nejungiamos su kitais duomenimis. Valandinės reikšmės po 90 dienų sujungiamos į dienos reikšmes; dienos reikšmės saugomos neribotai. ",
+      {
+        "when": "analytics",
+        "html": "Išsami analizė prieinama tik mums. Kartą per dieną vienos kalendorinės dienos (pagal suderintąjį pasaulinį laiką, UTC) dienos sumas iš mūsų serverio perduodame į „Google Analytics 4“ (Google Ireland Limited, 5 punktas), kad ten galėtume vertinti MCP prieigos taško naudojimą šalia svetainės skaičių. Perduodami tik skaičiai pastoviais pavadinimais: užklausų, naujai atvertų seansų, įrankių iškvietimų, klaidų (taip pat išskaidytų į įrankių ir serverio klaidas) ir atmestų užklausų skaičius, užklausos pagal prieigos būdą ir atskirai įprastos užklausos bei automatizuoti skenerių iškvietimai, iškvietimai pagal įrankį ir užklausos pagal minėto pastovaus sąrašo kliento programą; mūsų pačių bandomieji iškvietimai perduodami tik atskirai nuo to kaip vienas vienintelis skaičius. Standartinėse „Google Analytics“ ataskaitose šios dienos sumos lieka be tvirtos pabaigos; 5 punkte aprašytas nuosavybės saugojimo laikas (ne daugiau kaip 14 mėnesių) galioja tik įvykių lygmens duomenims tyrimuose. Perdavimas turi pastovų, kiekvienai dienai vienodą perdavimo proceso identifikatorių ir jokio IP adreso, jokios buvimo vietos, jokio seanso identifikatoriaus ir jokių kitų duomenų apie asmenį; jūsų įrenginyje tam nieko nesaugoma ir neskaitoma. Taigi „Google“ negauna asmens duomenų. Jei dienos sumos atskiru atveju vis dėlto būtų susijusios su asmeniu, „Google“ jas tvarko kaip mūsų duomenų tvarkytojas 5 punkte nurodytomis sąlygomis, įskaitant ten nurodytą perdavimo į JAV pagrindą. Iš svetainės lankytojų skaičiavimo (4 punktas) nieko neperduodama."
+      },
+      {
+        "when": "noAnalytics",
+        "html": "Analizė prieinama tik mums ir niekam neperduodama."
+      },
+      " Tikslas — suprasti, ar ir kaip paslauga naudojama, kurių įrankių reikia ir ar ji atsako pakankamai greitai. Jei tam tvarkomi asmens duomenys, teisinis pagrindas yra BDAR 6 straipsnio 1 dalies f punktas; mūsų teisėtas interesas — poreikius atitinkantis, nesutrikęs ir pakankamai greitas MCP prieigos taško veikimas."
+    ]
+  }
+]

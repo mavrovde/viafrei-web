@@ -1,7 +1,7 @@
 /**
  * The Art. 13 DSGVO privacy notice: which sections it has, in which order, and when a section or a sentence is shown. The
- * words are `privacy/*.json`, a file per section, printed by `blocks.ts`. The German text is binding; the English page
- * prints a translation of it (`privacy-words.ts`), every other language the German text itself.
+ * words are `privacy/*.json`, a file per section, printed by `blocks.ts`. The German text is binding; every other language
+ * prints a translation of it (`privacy-words.ts`), which says so at its top.
  *
  * The words are the data steward's and ship with the mechanism they describe: a word is changed when the site does
  * something else, and only there. Where each section comes from, and what keeps it true:
@@ -84,7 +84,7 @@ const PRIVACY_SECTIONS: readonly { readonly when?: string; readonly name: Privac
 ];
 
 export type PrivacyFacts = {
-  /** The language of the words: one the notice is written in. */
+  /** The language of the words. */
   readonly lang: Lang;
   readonly id: Identity;
   readonly imprintHref: string;

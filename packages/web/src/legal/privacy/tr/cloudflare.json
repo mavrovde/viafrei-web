@@ -1,0 +1,49 @@
+[
+  {
+    "id": "cloudflare",
+    "h3": "Cloudflare üzerinden sunum"
+  },
+  {
+    "p": "Bu hizmetin tüm adreslerini – viafrei.de ve www.viafrei.de web sitesi ile mcp.viafrei.de MCP erişim noktasını – Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, ABD (“Cloudflare”) ağı üzerinden yürütüyoruz. Cloudflare, istek yapan cihaz ile sunucumuz arasında ters vekil sunucu ve içerik dağıtım ağı olarak durur: tarayıcınız veya araçlarımıza istek gönderen program, kural olarak yakındaki bir Cloudflare veri merkezine bağlanır; şifreli bağlantı orada sona erer ve Cloudflare isteği yeni, yine şifreli bir bağlantı üzerinden sunucumuza iletir ve yanıtını geri verir. Sunucumuz bu adreslere gelen istekleri yalnızca Cloudflare’den kabul eder; Cloudflare bu sırada kendini yalnızca sunucumuzun tanıdığı bir sertifikayla doğrular. E-posta trafiğimiz Cloudflare üzerinden geçmez. Cloudflare ayrıca alan adımızın ad sunucularını (DNS) işletir; ad çözümlemede Cloudflare kural olarak yalnızca cihazınızın bunun için kullandığı ad sunucusunun adresini öğrenir, sizinkini değil."
+  },
+  {
+    "p": "<strong>Adımıza işleme:</strong> Cloudflare verileri bizim adımıza işler (GDPR m. 28). Dayanak, hizmeti ücretsiz tarifede kullandığımız Cloudflare self servis kullanım koşullarının parçası olan Cloudflare Data Processing Addendum’dur (3 Nisan 2026 tarihli 6.4 sürümü); web sitelerine yapılan istekler kadar MCP erişim noktamız gibi programlama arayüzlerine yapılan istekleri de kapsar."
+  },
+  {
+    "p": "<strong>İşlenen veriler:</strong> Cloudflare bu adreslerden birine yapılan her isteği tam olarak alır, yani"
+  },
+  {
+    "ul": [
+      "istek yapan cihazın IP adresini – web sitesinde sizin cihazınızın; MCP erişim noktasında istek yapan programın: ağda çalışan bir yapay zekâ asistanında kural olarak sağlayıcısının bir sunucusunun, bilgisayarınızdaki bir programda sizin cihazınızın,",
+      "isteğin tarihini ve saatini,",
+      "açılan adresi parametreleriyle birlikte (örneğin seçilen konular veya gönderilen bir arama sözcüğü),",
+      "isteğin başlıklarını, bunların arasında tarayıcı kimliğini (User-Agent), önceden ziyaret edilen sayfayı (referrer), dil ayarını ve bu web sitesinin çerezlerini, MCP erişim noktasında ayrıca oturum kimliğini ve istek yapan programın gönderdiği diğer her başlığı,",
+      "isteğin içeriğini, örneğin yer aramasının metnini, yuvarlanmış bir alanı veya “Konumumu kullan”dan sonra bir kez kesin konumu (bkz. “Ana sayfada yeriniz”), MCP erişim noktasında ise araç çağrılarını bağımsız değişkenleriyle, örneğin bir yer, bir yol veya koordinatlar,",
+      "bağlantının teknik özelliklerini (örneğin TLS sürümü ve şifreleme yöntemi),",
+      "sunucumuzun yanıtını."
+    ]
+  },
+  {
+    "p": "Otomatik erişimlere karşı korunmak için Cloudflare bu verilere dayanarak bir isteğin insandan mı programdan mı geldiğini değerlendirir. Cloudflare bir isteği şüpheli bulursa, sayfa yerine önce, Cloudflare’in bir betiğinin tarayıcınızda tarayıcının teknik özelliklerini incelediği bir denetim sayfası gösterebilir; bu çoğunlukla siz bir şey yapmadan gerçekleşir. Web sitemizin değişmeyen dosyalarını (örneğin stil dosyaları, betikler ve görseller) Cloudflare veri merkezlerinde ara belleğe alabilir; bunlar sizinle ilgili veri içermez. MCP erişim noktasının yanıtlarını Cloudflare ara belleğe almaz. Sunucularımızın madde 3 uyarınca kaydettiği IP adresi, Cloudflare’in bize istek yapan cihazın adresi olarak ilettiği adrestir."
+  },
+  {
+    "id": "cloudflare-cookies",
+    "p": "<strong>Çerezler:</strong> botları tanımak için Cloudflare alan adımız altında <code>__cf_bm</code> çerezini yerleştirebilir. Cloudflare’e göre bu çerez, Cloudflare’in bir isteğin otomatik olup olmadığını hesapladığı şifreli verileri ve zaman bilgilerini içerir; uygulamamızdaki hiçbir kimliğe karşılık gelmez ve Cloudflare kendi beyanına göre bununla kullanıcıları web sitesinden web sitesine izlemez. Etkinlik olmadan 30 dakika sonra sona erer. Bir denetim sayfasını geçtiyseniz, Cloudflare ayrıca her sayfada yeniden denetlenmemeniz için geçilen denetimin kanıtını içeren <code>cf_clearance</code> çerezini yerleştirir; geçerlilik süresini Cloudflare’de biz ayarlarız, varsayılan 30 dakikayı kullanıyoruz. Biz kendimiz bu çerezlerin hiçbirini değerlendirmeyiz. Bu çerezlerin saklanması ve okunması ile denetimde tarayıcınızın özelliklerinin okunması, otomatik toplu isteklere rağmen açtığınız sayfayı size güvenle sunabilmemiz için zorunludur (§ 25 f. 2 no. 2 TDDDG) ve bu nedenle rıza gerektirmez."
+  },
+  {
+    "p": "<strong>Amaç:</strong> hizmetin güvenliği, otomatik toplu isteklere, saldırılara ve aşırı yüklenmeye karşı koruma, sayfaların ve yanıtların hızlı ve güvenilir sunulması ve yalnızca Cloudflare üzerinden erişilebilen sunucumuzun korunması. <strong>Hukuki dayanak:</strong> GDPR m. 6(1)(f); meşru menfaatimiz, web sitesini ve MCP erişim noktasını ziyaretçiler ve programları için erişilebilir ve hızlı tutmak ve saldırılara ve onları toplu olarak ve kurallarımıza aykırı biçimde çağıran programlara karşı korumaktır (krş. GDPR gerekçe 49). Çerezler için yukarıda açıklandığı gibi ek olarak § 25 f. 2 no. 2 TDDDG geçerlidir."
+  },
+  {
+    "p": "<strong>Saklama süresi:</strong> Cloudflare’e göre tek tek istek günlükleri (HTTP request logs) varsayılan olarak saklanmaz; saklanmalarını açmıyoruz. Özet değerlendirmeleri ve güvenlik olaylarını – Cloudflare’in denetlediği veya reddettiği ve IP adresini, açılan adresi ve tarayıcı kimliğini içerebilen isteklere ilişkin bilgileri – Cloudflare ücretsiz tarifede kendi beyanına göre en az 31 gün boyunca kontrol panelinde bize sunar; bunları yalnızca orada inceler ve kendimize aktarmayız. Bu veriler için Cloudflare kesin bir süre belirtmez; Data Processing Addendum’a göre Cloudflare verileri hizmetin sunulması için gerekli olduğu sürece, en geç sözleşmenin sonuna kadar saklar. Çerezler yukarıda belirtilen sürelerden sonra sona erer."
+  },
+  {
+    "p": "<strong>Üçüncü ülkelere aktarım:</strong> Cloudflare, Inc.’in merkezi ABD’dedir ve dünya çapında veri merkezleri işletir; bu nedenle ABD’de veya başka üçüncü ülkelerde işleme dışlanamaz. Dayanak, Avrupa Komisyonu’nun EU-U.S. Data Privacy Framework’e ilişkin 10 Temmuz 2023 tarihli yeterlilik kararıdır (GDPR m. 45); Cloudflare, Inc. kendi beyanına göre bu çerçeve kapsamında sertifikalıdır. Kararın ortadan kalkması hâlinde ek olarak Data Processing Addendum’da kararlaştırılan Komisyon standart veri koruma hükümleri (GDPR m. 46(2)(c)) geçerlidir. ABD makamlarının bu verilere erişmesi dışlanamaz."
+  },
+  {
+    "id": "cloudflare-widerspruch",
+    "p": "<strong>İtiraz:</strong> bu işlemeye GDPR m. 21 uyarınca, özel durumunuzdan doğan nedenlerle, istediğiniz zaman, şekle bağlı olmadan yukarıdaki adrese e-postayla itiraz edebilirsiniz. Adreslerimizin her birine yapılan her istek Cloudflare üzerinden yürütüldüğü için web sitemize veya araçlarımıza Cloudflare’i atlayan bir yol yoktur: araçlarımızı kullanan her program da onlara mcp.viafrei.de üzerinden, dolayısıyla Cloudflare üzerinden ulaşır. Bu işleme olmadan size ne web sitesini ne de araçlarımızı sunabiliriz; ondan ancak adreslerimizi açmayarak kaçınabilirsiniz. Yanıtlarımızın dayandığı veriler açık verilerdir; her yanıt, bu verileri bizsiz de alabileceğiniz kaynağını belirtir."
+  },
+  {
+    "p": "Cloudflare’den ek bilgi: <a href=\"https://www.cloudflare.com/privacypolicy/\" rel=\"noopener noreferrer\">cloudflare.com/privacypolicy</a>, Data Processing Addendum: <a href=\"https://www.cloudflare.com/cloudflare-customer-dpa/\" rel=\"noopener noreferrer\">cloudflare.com/cloudflare-customer-dpa</a>, ve Cloudflare çerezleri: <a href=\"https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/\" rel=\"noopener noreferrer\">developers.cloudflare.com</a>."
+  }
+]
