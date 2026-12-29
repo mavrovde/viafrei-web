@@ -8,8 +8,8 @@ This repository holds two things:
 Changes reach `main` through a pull request with green checks. `main` is squash-merged and linear.
 
 A pull request from a fork cannot read the repository's secrets, `GHCR_READ_TOKEN` among them, so
-its `Lint`, `Unit tests`, `Site gates`, `Web` and `Stack` jobs fail on the pull of the private
-reference image pinned as `digest` (each says `GHCR_READ_TOKEN must be set`). That is not a fault in the change: a
+its `Stack` job fails (it says `GHCR_READ_TOKEN must be set`): it checks every pin of `images.pin`,
+and the `carry` pin is a private image. That is not a fault in the change: a
 maintainer re-runs it by pushing the same commits to a branch of this repository and opening the
 pull request from there.
 
@@ -30,6 +30,7 @@ and setting (`packages/web/test/legal-pins.test.ts`). After a change that was ru
 npm ci
 npm run pinned
 npm run typecheck && npm run lint && npm test
+node scripts/check-docs.mjs   # every link, file and script the documents name exists
 npm run gates && bash scripts/check_static_pages.sh && bash scripts/web-i18n-mutation.sh
 bash scripts/check_lastmod_commits.sh && bash scripts/changes.test.sh
 bash scripts/pins.sh lint && bash scripts/pins.test.sh
@@ -55,6 +56,8 @@ runs them on a branch.
 
 ## Rules the gates hold
 
+- **The documents name what exists** (`scripts/check-docs.mjs`): links, headings, files, npm scripts, and public
+  projects alone. It runs in CI's first job, so also for a change of prose.
 - **The shell reads no database** (`scripts/check_web_boundary.sh`). Live content comes from
   viafrei-api, read on the server (`packages/web/src/api/client.ts`).
 - **No test reaches the network** (`test/offline-guard.ts`, the unit suite's setup file). Loopback

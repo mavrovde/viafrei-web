@@ -113,15 +113,7 @@ A version tag is never reused, moved or deleted:
   `test:` or `chore:` fix alone (re-recorded visual baselines, say) releases nothing, so the patch
   is cut by the next commit of a type that releases (see Version rules), or by a commit whose body
   carries release-please's `Release-As: X.Y.Z` footer. The stopped tag stays as it is, with its
-  draft and no image; the new patch is the release (0.15.0 stopped in `Web visual` on the privacy
-  page's baselines, and 0.15.1 carried their re-recording; 0.15.4 stopped in the browser jobs on
-  the home's 768 baselines and on a stand-in world that answered 404 for towns its Land page links,
-  and 0.15.5 carries both fixes; 0.16.2 stopped in the browser jobs on the home's script count, one
-  higher with the place block's fuel script of #258, and 0.16.3 carries the count; 0.17.0 stopped
-  in the browser jobs on the same count, one higher with the desktop heat strip's mover of #267, and
-  0.17.1 carries the count; 0.17.1 stopped
-  in `Web visual` on the home 1 px short at 375 and 768, the same script standing between the band's
-  and the ask column and so breaking the phone's line above "Loslegen", and 0.17.2 puts it inside the ask column).
+  draft and no image; the new patch is the release.
 
 Rollback is the deployment's: it deploys the previous image digest. This repository never
 re-tags an older image as `latest`.
@@ -141,7 +133,7 @@ Everything is verified locally before the single push, and nothing is pushed to 
 
 Lighthouse sometimes returns a run without a performance score (`NO_NAVSTART`: its trace lacks the start of
 the navigation). That is a fault of the tool, on changing pages. Of eight release runs read on 2026-12-22, six
-had it, 1 to 5 times among at least 35 audits, and one of them failed for it. `scripts/lighthouse.ts` repeats an
+had it, 1 to 5 times among at least 35 audits, and one of them failed for it. `packages/web/scripts/lighthouse.ts` repeats an
 incomplete audit, twice a page at the most; a third on one page ends the `Web judged (Lighthouse)` job with "could not check".
 Then run that one job again. The number of audits a page is not lowered.
 
@@ -257,15 +249,13 @@ gh workflow run pre-release.yml --ref <that branch>   # last: a later commit nee
 `images.pin` is the one file naming the released images this repository depends on, each by
 version tag AND digest:
 
-- `digest`: a private reference image whose compiled packages some tests still import
-  (`scripts/pinned-app.sh`); the site reads nothing from it at run time.
 - `carry`: an earlier image whose hashed site asset files the release build keeps serving for
   14 days (`scripts/carry-previous.sh`).
 - `database`: the viafrei-database image that migrates the stack's throwaway database.
-- `api`: the viafrei-api release the site's API client targets. `packages/web/src/generated/api-operations.ts`
-  is generated from that release's `openapi.json` asset (`api/openapi.json` at its tag) with
-  `npx tsx packages/web/scripts/api-contract.ts <openapi.json> X.Y.Z`; a bump of the pin regenerates it in the
-  same commit (`test/api-client.test.ts` holds the two versions equal).
+- `api`: the viafrei-api release the stack runs. The site's client, `packages/web/src/generated/api-operations.ts`,
+  is generated from the contract of a release with
+  `npx tsx packages/web/scripts/api-contract.ts <openapi.json> X.Y.Z` (the file is the release's asset) and may be
+  newer than the pin; `packages/web/test/api-client.test.ts` holds both versions, and `images.pin` says why they differ.
 
 To bump one: replace the line with the new `X.Y.Z@sha256:<digest>` (read with
 `docker buildx imagetools inspect ghcr.io/mavrovde/<image>:X.Y.Z`), then run

@@ -10,6 +10,16 @@ every page, in every language, rendered on the server from the answers of
 [viafrei-api](https://github.com/mavrovde/viafrei-api) ([api.viafrei.de](https://api.viafrei.de)).
 The site reads no database and no other data service.
 
+## Quick start
+
+[docs/development.md](docs/development.md) explains the set-up; [CONTRIBUTING.md](CONTRIBUTING.md)
+lists every check.
+
+1. Run `npm ci && npm run pinned`.
+2. Run `npm run typecheck`, `npm run lint` and `npm test`.
+3. Run `bash scripts/stack-smoke.sh` to try the shell against the pinned releases
+   (`bash scripts/stack.sh down` removes the stack).
+
 ## Documentation
 
 - [docs/architecture.md](docs/architecture.md): how the site is built and how a page is put together.
@@ -25,18 +35,20 @@ ViaFrei is a group of repositories, each with its own area. The public ones:
 
 | project | area |
 |---|---|
-| **viafrei-web** (this one) | the UI: the viafrei.de site shell, the design system and the UI gates |
+| **viafrei-web** (this one) | the website: its pages, its design system and the checks of both |
 | [viafrei-api](https://github.com/mavrovde/viafrei-api) | the HTTP API every client reads: this site and the MCP server |
 | [viafrei-mcp](https://github.com/mavrovde/viafrei-mcp) | the MCP server for AI assistants; it reads viafrei-api |
+| [viafrei-translator](https://github.com/mavrovde/viafrei-translator) | the translation of German messages; viafrei-api asks it, this site never does |
 | [viafrei-database](https://github.com/mavrovde/viafrei-database) | the schema, shipped as a signed image with its TypeScript migrator |
+| [viafrei-status](https://github.com/mavrovde/viafrei-status) | the page of status.viafrei.de |
 
 Data collection and operations (hosting, the edge, deploys, backups) live in private repositories.
 A change that crosses an area is an issue in the project that owns it.
 
 ## What this project owns
 
-- **The site shell** (`packages/web`): Astro SSR with Svelte islands.
-  - every page of the page map, in every language: place pages, the News page, sitemaps,
+- **The site shell** (`packages/web`): pages rendered on the server with Astro.
+  - every page of the page map, in every language (`LIVE_LANGS` in `packages/web/src/site/pages.ts` lists them): place pages, the News page, sitemaps,
     robots.txt and the AI-reader files (`llms.txt`, `llms-full.txt`);
   - the server-side viafrei-api client and its cache (`packages/web/src/api/`);
   - consent and analytics, the CSP middleware and the location choice.
@@ -115,19 +127,9 @@ Released images only, each pinned by version and digest in [`images.pin`](images
 
 | key | used for |
 |---|---|
-| `api` | the viafrei-api release the site's API client is generated from (`api/openapi.json` at its tag) and the local stack runs |
+| `api` | the viafrei-api release the local stack runs. The site's client may be generated from a newer one, which `packages/web/src/generated/api-operations.ts` names |
 | `database` | the viafrei-database release that migrates the local stack's throwaway database, and whose schema the privacy tests read (`npm run pinned`) |
 | `carry` | the earlier image whose hashed site asset files a release build keeps serving for 14 days |
-
-## Quick start
-
-[docs/development.md](docs/development.md) explains the set-up; [CONTRIBUTING.md](CONTRIBUTING.md)
-lists every check.
-
-1. Run `npm ci && npm run pinned`.
-2. Run `npm run typecheck`, `npm run lint` and `npm test`.
-3. Run `bash scripts/stack-smoke.sh` to try the shell against the pinned releases
-   (`bash scripts/stack.sh down` removes the stack).
 
 ## Data and attribution
 

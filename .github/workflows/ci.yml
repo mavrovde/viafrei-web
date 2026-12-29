@@ -49,7 +49,14 @@ jobs:
           persist-credentials: false
           fetch-depth: 0 # both ends of the diff
           filter: blob:none # names only; the screenshots alone are 250 MB
-          sparse-checkout: scripts
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /package.json
+            *.md
+      # Here, because a pull request that changes prose alone runs no other job of this workflow.
+      - name: The documents name what exists (links, headings, files, npm scripts)
+        run: node scripts/check-docs.mjs
       # scripts/changes.sh: `false` only when every changed file is prose (and no test reads it);
       # anything it cannot read is `true`. A dispatch always runs everything.
       - name: Does the change touch more than prose?

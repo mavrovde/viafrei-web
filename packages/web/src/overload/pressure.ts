@@ -3,7 +3,8 @@
  * `data.expectedWaitMs`): a part of "is the server busy" (`busy.ts`).
  *
  * Asked lazily: at most every `PRESSURE_MIN_INTERVAL_MS`, coalesced, bounded by `PRESSURE_TIMEOUT_MS`. A reading younger
- * than that is reused, and a page is refused only after two of them (`WEB_BUSY_AFTER_MS` is at least twice as long); an older one is asked again and the request waits for that (bounded) answer, so a quiet site never acts
+ * than that is reused, and a page is refused only after two of them (`WEB_BUSY_AFTER_MS` is at least twice as long), except
+ * while the server is still alert (`WEB_BUSY_ALERT_MS`); an older one is asked again and the request waits for that (bounded) answer, so a quiet site never acts
  * on a minute-old wait. An API that does not answer, or does not say how long (one before that field), is no wait: a
  * broken signal refuses nobody, and the site's own queue, where the API's slowness arrives, is measured beside it.
  */

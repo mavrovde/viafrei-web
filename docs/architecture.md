@@ -15,7 +15,7 @@ browser ──► the edge ──► the shell (this repository, port 8792)
 
 | part | where | what it does |
 |---|---|---|
-| the shell | `packages/web` | an [Astro](https://astro.build) server application on Node, with [Svelte](https://svelte.dev) islands for the consent controls; the other in-page scripts are small inline scripts |
+| the shell | `packages/web` | an [Astro](https://astro.build) server application on Node. The scripts in the page are small and written for it; one control, the withdrawal of consent on the privacy page, is a [Svelte](https://svelte.dev) island |
 | the page map | `packages/web/src/site/pages.ts` | the one list of pages, their path in each language and their place in the navigation |
 | the routes | `packages/web/src/pages/` | one file per route: the pages, the sitemaps, `robots.txt`, `llms.txt`, `/healthz`, and the same-origin `/fragment/*` routes the page's scripts fill late blocks from |
 | the copy | `packages/web/src/i18n/*.json` | every word on the site, one catalogue per language, held equal key for key |

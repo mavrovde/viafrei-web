@@ -5,10 +5,10 @@
 - [ ] One logical change; Conventional Commit messages (release-please writes the CHANGELOG from them).
 - [ ] No key, token, hostname, IP, internal name or real usage figure in the diff, a fixture, a
       screenshot or a log line.
-- [ ] Every page, string and route is in all seven languages (the parity sweep), and a new route is
+- [ ] Every page, string and route is in every language (the parity sweep), and a new route is
       in `scripts/site-pages.txt` (`npm run web:site-map`).
-- [ ] The site reads no database (`scripts/check_web_boundary.sh`); a new digest fragment needs a
-      released viafrei-app first, pinned in `images.pin`.
+- [ ] The site reads viafrei-api alone (`scripts/check_web_boundary.sh`, `scripts/check_backends.ts`); a new
+      operation needs a released viafrei-api first.
 - [ ] A visual change: Linux baselines re-recorded in the Playwright container and looked at, image by image.
 
 ## Evidence
