@@ -23,6 +23,7 @@ lists every check.
 ## Documentation
 
 - [docs/architecture.md](docs/architecture.md): how the site is built and how a page is put together.
+- [docs/pages.md](docs/pages.md): which pages there are, their addresses and the rules they keep.
 - [docs/development.md](docs/development.md): running it, testing it and changing it.
 - [docs/settings.md](docs/settings.md): every operational setting (limits, timeouts, caps), its default and its check.
 - [CONTRIBUTING.md](CONTRIBUTING.md): the command list and the rules the checks hold.
