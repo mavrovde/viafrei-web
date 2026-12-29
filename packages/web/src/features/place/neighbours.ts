@@ -63,7 +63,7 @@ export function nearTownsHtml(lang: Lang, r: BlockRead | null): string {
     .sort((a, b) => a.m - b.m)
     .slice(0, FIRST_TOWNS);
   if (near.length === 0) return "";
-  return `<p class="pagefirst__towns">${esc(BLOCKS_COPY[lang].place.title.neighbours)}: ${near.map(({ t, m }) => `${townHtml(lang, t)} ${esc(distanceText(lang, m))}`).join(", ")}</p>`;
+  return `<p>${esc(BLOCKS_COPY[lang].place.title.neighbours)}: ${near.map(({ t, m }) => `${townHtml(lang, t)} ${esc(distanceText(lang, m))}`).join(", ")}</p>`;
 }
 
 /** The neighbouring towns, each with its motorways and its lamp there (`listNeighbouringPlaces`). */
