@@ -223,6 +223,7 @@
           "other": "{n} węzła lub skrzyżowania autostrad"
         }
       },
+      "nearestAt": "najbliższy wpis z podanym miejscem: w odległości {d}",
       "listsHead": "Zamknięcia, korki i roboty drogowe na {road}",
       "noneHere": "brak",
       "landFrom": "od tego miejsca {land}",

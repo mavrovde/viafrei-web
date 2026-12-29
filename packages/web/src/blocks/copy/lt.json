@@ -223,6 +223,7 @@
           "other": "{n} sankryžų"
         }
       },
+      "nearestAt": "artimiausias įrašas su nurodyta vieta: už {d}",
       "listsHead": "Uždarymai, spūstys ir kelio darbai greitkelyje {road}",
       "noneHere": "nėra",
       "landFrom": "nuo čia {land}",

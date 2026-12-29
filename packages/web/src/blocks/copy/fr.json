@@ -205,6 +205,7 @@
           "other": "{n} sorties et échangeurs"
         }
       },
+      "nearestAt": "l’entrée localisée la plus proche : à {d}",
       "listsHead": "Fermetures, bouchons et travaux sur l’{road}",
       "noneHere": "aucun",
       "landFrom": "à partir d’ici {land}",

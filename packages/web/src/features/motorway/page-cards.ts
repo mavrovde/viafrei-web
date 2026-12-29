@@ -15,7 +15,7 @@ import type { SwitchedBlock } from "./detours.js";
 import { fuelCard } from "./fuel.js";
 import { cardRetryOf, type MotorwayPageView, type PageParts } from "./page-parts.js";
 import { parkingCard } from "./parking.js";
-import { EXIT_REACH_M, NEAR_CARDS } from "./near-exit.js";
+import { EXIT_REACH_M, type NearCards } from "./near-exit.js";
 import { switchedOf } from "./reports.js";
 import { speedCard } from "./speed.js";
 import { roadWeatherCard, weatherCard } from "./weather.js";
@@ -44,19 +44,22 @@ function chargingCardOf(p: PageParts): string {
   return chargingCard(p.lang, p.charging, p.now, you, bar, cardRetryOf(p, "charging"), wholeRoad ? (p.junctions ?? []) : null);
 }
 
-/** The operator's switched strategies are the whole road's: a stretch, a direction or a position cannot tell whether one is in it. */
+/** The operator's switched strategies are the whole road's: an exit, a stretch, a direction or a position cannot tell whether one is in it. */
 function pageStrategiesOf(p: PageParts): SwitchedBlock | null {
-  const wholeRoad = p.view.you === null && p.stretch === null && (p.view.chosen === null || p.view.chosen.dir === null);
+  const wholeRoad = p.view.you === null && p.exit === null && p.stretch === null && (p.view.chosen === null || p.view.chosen.dir === null);
   return wholeRoad && !p.cond.stale ? switchedOf(p.lang, p.cond, p.now) : null;
 }
 
 /** Whether the page shows a card: a layer the address left out (`f=1` without it) leaves its cards out. */
 export const showsCard = (view: MotorwayPageView, card: keyof typeof LAYER_OF_CARD): boolean => view.layers === null || view.layers.has(LAYER_OF_CARD[card]);
 
-/** A card of an exit page whose rows are the ones near the exit says so under its head ("within 25 km"). */
-function reachNoted(lang: Lang, card: string): string {
-  if (!NEAR_CARDS.some((kind) => card.includes(`id="mwk-${kind}"`))) return card;
-  return card.replace("</header>", () => `</header><p class="motorway__note">${esc(fill(BLOCKS_COPY[lang].place.ring, { d: distanceText(lang, EXIT_REACH_M) }))}</p>`);
+/** A card of an exit page says under its head what is true of its rows: "within 25 km", or how far the nearest lies (`near-exit.ts`). */
+function reachNoted(lang: Lang, near: NearCards, card: string): string {
+  const reach = near[/ id="mwk-([a-z]+)"/u.exec(card)?.[1] ?? ""];
+  if (reach === undefined) return card;
+  const c = BLOCKS_COPY[lang];
+  const said = reach.beyondM === null ? fill(c.place.ring, { d: distanceText(lang, EXIT_REACH_M) }) : fill(c.mw.page.nearestAt, { d: distanceText(lang, reach.beyondM) });
+  return card.replace("</header>", () => `</header><p class="motorway__note">${esc(said)}</p>`);
 }
 
 /** The page's cards, each with its first rows and its pager's fold (#1061); `live`: the reports' cards. */
@@ -83,7 +86,7 @@ export function pageCardsOf(p: PageParts, live: readonly string[]): readonly str
     ...when("roadWeather", () => [roadWeatherCard(lang, reads.roadWeather, now)]),
     ...(p.noCourse ? [] : coursed()),
   ];
-  const all = p.exit === null ? cards : cards.map((x) => reachNoted(lang, x));
+  const all = p.exit === null ? cards : cards.map((x) => reachNoted(lang, p.near, x));
   // a page with no steps (a stretch, a position: the around block's) holds every row and folds those after the first
   // page in place
   const { paging } = view;

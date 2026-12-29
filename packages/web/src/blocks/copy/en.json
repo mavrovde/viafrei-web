@@ -205,6 +205,7 @@
           "other": "{n} junctions and interchanges"
         }
       },
+      "nearestAt": "the nearest entry with a stated place: {d} away",
       "listsHead": "Closures, jams and roadworks on the {road}",
       "noneHere": "none",
       "landFrom": "from here {land}",

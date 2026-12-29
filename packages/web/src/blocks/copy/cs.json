@@ -214,6 +214,7 @@
           "other": "{n} křižovatek"
         }
       },
+      "nearestAt": "nejbližší záznam s uvedeným místem: ve vzdálenosti {d}",
       "listsHead": "Uzavírky, kolony a práce na silnici na {road}",
       "noneHere": "žádné",
       "landFrom": "odsud {land}",

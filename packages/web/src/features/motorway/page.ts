@@ -178,7 +178,7 @@ export function renderMotorwayPage(lang: Lang, road: string, read: MotorwayReads
   if ("answer" in found) return found.answer;
   const exit = found.exit;
   // the lists that hold the whole road's rows: near the exit on its page
-  const reads = exit === null || junctions === null ? read : nearExitReads(read, exit, junctions);
+  const { reads, near } = exit === null || junctions === null ? { reads: read, near: {} } : nearExitReads(read, exit, junctions);
   const stretch = pageStretchOf(reads, road, exit, view);
   // an exit page's cards and map list the junction's own rows; its head and Ampel keep the road's read
   const rows = exit === null || junctions === null ? d : stretchConditionsOf(d, junctions, exit.id, now);
@@ -189,6 +189,7 @@ export function renderMotorwayPage(lang: Lang, road: string, read: MotorwayReads
     now,
     view,
     reads,
+    near,
     d,
     cond,
     kept: cond0.stale,

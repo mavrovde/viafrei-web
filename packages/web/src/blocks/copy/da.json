@@ -205,6 +205,7 @@
           "other": "{n} tilslutningsanlæg og motorvejskryds"
         }
       },
+      "nearestAt": "den nærmeste post med stedsangivelse: {d} væk",
       "listsHead": "Spærringer, køer og vejarbejde på {road}",
       "noneHere": "ingen",
       "landFrom": "herfra {land}",

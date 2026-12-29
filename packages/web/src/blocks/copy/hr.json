@@ -214,6 +214,7 @@
           "other": "{n} čvorova i križanja"
         }
       },
+      "nearestAt": "najbliži unos s navedenim mjestom: na udaljenosti od {d}",
       "listsHead": "Zatvaranja, zastoji i radovi na cesti na autocesti {road}",
       "noneHere": "nema",
       "landFrom": "odavde {land}",
