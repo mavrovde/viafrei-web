@@ -2,6 +2,18 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.35.0](https://github.com/mavrovde/viafrei-web/compare/v0.34.1...v0.35.0) (2026-12-29)
+
+
+### Added
+
+* **busy:** a page is refused only when it could really not be answered; true texts on what is kept ([#384](https://github.com/mavrovde/viafrei-web/issues/384)) ([42e4b3b](https://github.com/mavrovde/viafrei-web/commit/42e4b3bb010b3f315423f8e5f7aa7647222cf44c))
+
+
+### Documentation
+
+* the site as it is today, one text per setting, a check of links ([#382](https://github.com/mavrovde/viafrei-web/issues/382)) ([197e63a](https://github.com/mavrovde/viafrei-web/commit/197e63aa22a09278deaf37a71da07ec3a1e30169))
+
 ## [0.34.1](https://github.com/mavrovde/viafrei-web/compare/v0.34.0...v0.34.1) (2026-12-28)
 
 
