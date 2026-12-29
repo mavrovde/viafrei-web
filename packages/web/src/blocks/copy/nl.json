@@ -205,7 +205,6 @@
           "other": "{n} aansluitingen en knooppunten"
         }
       },
-      "nearestAt": "de dichtstbijzijnde vermelding met plaatsaanduiding: op {d} afstand",
       "listsHead": "Afsluitingen, files en wegwerkzaamheden op de {road}",
       "noneHere": "geen",
       "landFrom": "vanaf hier {land}",

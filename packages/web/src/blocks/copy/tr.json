@@ -205,7 +205,6 @@
           "other": "{n} kavşak"
         }
       },
-      "nearestAt": "yeri belirtilen en yakın kayıt: {d} uzaklıkta",
       "listsHead": "{road} otoyolunda kapanmalar, sıkışıklık ve yol çalışmaları",
       "noneHere": "yok",
       "landFrom": "buradan itibaren {land}",

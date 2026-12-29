@@ -205,7 +205,6 @@
           "other": "{n} csomópont"
         }
       },
-      "nearestAt": "a legközelebbi, helymegjelöléssel ellátott bejegyzés: {d} távolságra",
       "listsHead": "Lezárások, dugók és útépítések – {road}",
       "noneHere": "nincs",
       "landFrom": "innen {land}",

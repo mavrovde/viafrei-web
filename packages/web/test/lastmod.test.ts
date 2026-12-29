@@ -156,7 +156,8 @@ describe("the cut: --check-fresh is the release gate (#934 D2)", () => {
   });
 });
 
-describe("the content rule (#934 A3, viafrei-web#358)", () => {
+// computed in one go, nothing waited for: a limit could not end it, only fail it on a busy machine
+describe("the content rule (#934 A3, viafrei-web#358)", { timeout: 0 }, () => {
   it("two builds of unchanged content give identical hashes and identical dates", () => {
     expect(allHashes()).toEqual(live);
     const first = assignDates(base, allHashes(), "2026-11-01");

@@ -53,13 +53,11 @@ function pageStrategiesOf(p: PageParts): SwitchedBlock | null {
 /** Whether the page shows a card: a layer the address left out (`f=1` without it) leaves its cards out. */
 export const showsCard = (view: MotorwayPageView, card: keyof typeof LAYER_OF_CARD): boolean => view.layers === null || view.layers.has(LAYER_OF_CARD[card]);
 
-/** A card of an exit page says under its head what is true of its rows: "within 25 km", or how far the nearest lies (`near-exit.ts`). */
-function reachNoted(lang: Lang, near: NearCards, card: string): string {
-  const reach = near[/ id="mwk-([a-z]+)"/u.exec(card)?.[1] ?? ""];
-  if (reach === undefined) return card;
-  const c = BLOCKS_COPY[lang];
-  const said = reach.beyondM === null ? fill(c.place.ring, { d: distanceText(lang, EXIT_REACH_M) }) : fill(c.mw.page.nearestAt, { d: distanceText(lang, reach.beyondM) });
-  return card.replace("</header>", () => `</header><p class="motorway__note">${esc(said)}</p>`);
+/** A card of an exit page: under its head that its rows are "within 25 km", where each of them is; none without a row (`near-exit.ts`). */
+function nearCard(lang: Lang, near: NearCards, card: string): string {
+  const holds = near[/ id="mwk-([a-z]+)"/u.exec(card)?.[1] ?? ""];
+  if (holds === undefined) return card;
+  return holds === "none" ? "" : card.replace("</header>", () => `</header><p class="motorway__note">${esc(fill(BLOCKS_COPY[lang].place.ring, { d: distanceText(lang, EXIT_REACH_M) }))}</p>`);
 }
 
 /** The page's cards, each with its first rows and its pager's fold (#1061); `live`: the reports' cards. */
@@ -86,7 +84,7 @@ export function pageCardsOf(p: PageParts, live: readonly string[]): readonly str
     ...when("roadWeather", () => [roadWeatherCard(lang, reads.roadWeather, now)]),
     ...(p.noCourse ? [] : coursed()),
   ];
-  const all = p.exit === null ? cards : cards.map((x) => reachNoted(lang, p.near, x));
+  const all = p.exit === null ? cards : cards.map((x) => nearCard(lang, p.near, x));
   // a page with no steps (a stretch, a position: the around block's) holds every row and folds those after the first
   // page in place
   const { paging } = view;

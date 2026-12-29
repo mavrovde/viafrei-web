@@ -223,7 +223,6 @@
           "other": "{n} križovatiek a diaľničných uzlov"
         }
       },
-      "nearestAt": "najbližší záznam s uvedeným miestom: vo vzdialenosti {d}",
       "listsHead": "Uzávierky, kolóny a práce na ceste na diaľnici {road}",
       "noneHere": "žiadne",
       "landFrom": "odtiaľto {land}",

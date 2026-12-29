@@ -214,7 +214,6 @@
           "other": "{n} noduri rutiere"
         }
       },
-      "nearestAt": "cea mai apropiată intrare cu loc indicat: la {d}",
       "listsHead": "Închideri, ambuteiaje și lucrări pe {road}",
       "noneHere": "niciuna",
       "landFrom": "de aici {land}",

@@ -51,7 +51,7 @@ export type PageParts = {
   readonly now: Date;
   readonly view: MotorwayPageView;
   readonly reads: MotorwayReads;
-  /** On an exit page: what the cards of the road's lists say of their rows (`near-exit.ts`). */
+  /** On an exit page: what the cards of the road's lists hold (`near-exit.ts`). */
   readonly near: NearCards;
   readonly d: Conditions;
   readonly cond: BlockRead;

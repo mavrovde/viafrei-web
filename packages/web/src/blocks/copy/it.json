@@ -205,7 +205,6 @@
           "other": "{n} svincoli e interconnessioni"
         }
       },
-      "nearestAt": "la voce più vicina con luogo indicato: a {d}",
       "listsHead": "Chiusure, code e lavori sulla {road}",
       "noneHere": "nessuna",
       "landFrom": "da qui {land}",

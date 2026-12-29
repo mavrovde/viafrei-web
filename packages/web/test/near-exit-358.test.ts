@@ -1,7 +1,8 @@
 /**
  * An exit page's part of the motorway's lists (viafrei-web#358; `features/motorway/near-exit.ts`): the rows within the
- * reach, the nearest first; never an empty list where the road has rows; a row that says no place stays. What a card says
- * of its rows is true of each of them, and no figure on it is the whole road's: held for every cut card, on the page.
+ * reach, the nearest first, and those that say no place; a card with neither is left out. What a card says of its rows is
+ * true of each of them, no figure on it reads as the exit's that is the whole road's, and a list cut short says so: held
+ * for every cut card, on the page.
  */
 import { all, first, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
@@ -11,7 +12,7 @@ import { EXIT_REACH_M, nearExitReads } from "../src/features/motorway/near-exit.
 import { renderMotorwayPage } from "../src/features/motorway/page.js";
 import type { MotorwayReads } from "../src/features/motorway/page-parts.js";
 import { junctionSlug, type Junction } from "../src/features/motorway/route.js";
-import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
+import type { Lang } from "../src/site/pages.js";
 import { snapshotOf } from "./api-mock.js";
 
 /** A road due north, an exit every tenth of a degree (11.1 km). */
@@ -31,9 +32,9 @@ describe("the rows near an exit", () => {
     // 0.1 degrees of latitude: 11,119.5 m
     expect([near([at(50.5), at(50.41)], 11_120), near([at(50.5), at(50.41)], 11_119)]).toEqual([["50.41", "50.5"], ["50.41"]]);
   });
-  it("are the nearest one alone where none is within the reach, and none where the road has none", () => {
-    expect(near([at(52), at(51), at(53)])).toEqual(["51"]);
-    expect([near([]), cutTowns(null).reads.places?.data]).toEqual([[], null]);
+  it("are none where none is within the reach: the nearest one given need not be the nearest one", () => {
+    expect([near([at(52), at(51), at(53)]), near([])]).toEqual([[], []]);
+    expect([cutTowns([at(51)]).near, cutTowns([]).near, cutTowns(null).near]).toEqual([{ cities: "none" }, { cities: "none" }, {}]);
   });
   it("a row that says no place stays, after the others", () => {
     expect(near([{ name: "nowhere" }, at(50.4), "HE", at(52)])).toEqual(["50.4", "nowhere", undefined]);
@@ -49,12 +50,12 @@ describe("the rows near an exit", () => {
     const blocks = [{ stretches: [stretch("through", 4, 9), stretch("beside", 5, 9), stretch("far", 8, 9)] }];
     const cut = nearExitReads({ ...NONE, along: read({ lorryNetwork: { blocks } }) }, EXIT, JUNCTIONS);
     expect(names((cut.reads.along?.data as { lorryNetwork: { blocks: { stretches: unknown }[] } }).lorryNetwork.blocks[0]?.stretches)).toEqual(["through", "beside"]);
-    expect(cut.near["lorry"]).toEqual({ beyondM: null });
+    expect(cut.near["lorry"]).toBe("within");
   });
-  it("the lists of one card are judged together: a list with nothing near is empty beside one that has a row", () => {
+  it("a card holds rows when one of its lists does", () => {
     const cut = (osm: unknown) => nearExitReads({ ...NONE, speed: read({ official: [at(51)], osm }) }, EXIT, JUNCTIONS);
-    expect(cut([at(50.4)]).reads.speed?.data).toEqual({ official: [], osm: [at(50.4)] });
-    expect(cut([at(52)])).toMatchObject({ reads: { speed: { data: { official: [at(51)], osm: [] } } }, near: { speed: { beyondM: expect.closeTo(66_717, 0) as number } } });
+    expect(cut([at(50.4)])).toMatchObject({ reads: { speed: { data: { official: [], osm: [at(50.4)] } } }, near: { speed: "within" } });
+    expect(cut([at(52)]).near).toEqual({ speed: "none" });
   });
 });
 
@@ -77,15 +78,15 @@ describe("the reads of an exit page", () => {
   };
   const cut = nearExitReads(reads, EXIT, JUNCTIONS).reads;
 
-  it("every list of a card is cut, and no figure of the whole road stands beside it", () => {
+  it("every list of a card is cut, no figure of the whole road stands beside it, and what says that a list is not whole stays", () => {
     expect(cut.places?.data).toEqual([NEAR]);
     expect(cut.roadWeather?.data).toEqual({ runAt: "x", stale: true, stations: [NEAR] });
-    expect(cut.speed?.data).toEqual({ road: "A1", official: [NEAR], osm: [NEAR] });
+    expect(cut.speed?.data).toEqual({ road: "A1", official: [NEAR], officialTotal: 5, officialGiven: 2, osm: [NEAR], osmTotal: 1, osmGiven: 1 });
     const kept = { ...NEAR, kind: "hgv_ban" };
     expect(cut.along?.data).toEqual({
-      messages: { items: [NEAR], detours: [FAR], policeSight: [{ land: "06" }] },
+      messages: { items: [NEAR], detours: [], policeSight: [{ land: "06" }], truncated: true },
       detours: { outcome: "timeout" },
-      lorryNetwork: { blocks: [{ publisher: "P", items: [kept, kept], restrictions: 2, kinds: [{ kind: "hgv_ban", count: 2 }] }] },
+      lorryNetwork: { blocks: [{ publisher: "P", items: [kept, kept], restrictions: 2, kinds: [{ kind: "hgv_ban", count: 2 }], itemsLeftOut: 5, sectionsLeftOut: 6 }] },
       bridges: { items: [FAR], total: 9 },
     });
   });
@@ -101,11 +102,11 @@ describe("the reads of an exit page", () => {
 /** Each cut card with one list of it filled, as its answer holds it. */
 const FILLED: Readonly<Record<string, (rows: readonly object[]) => Partial<MotorwayReads>>> = {
   cities: (rows) => ({ places: read(rows.map((r, i) => ({ ...r, id: String(i), class: "small", motorways: [] }))) }),
-  messages: (rows) => ({ along: read({ messages: { items: rows.map((r) => ({ ...r, kind: "other", sourceFamily: "alpha" })), toldByLand: 4711, truncated: true } }) }),
+  messages: (rows) => ({ along: read({ messages: { items: rows.map((r) => ({ ...r, kind: "other", sourceFamily: "alpha" })), toldByLand: 4711 } }) }),
   detours: (rows) => ({ along: read({ detours: { standing: rows.map((r) => ({ ...r, uNumber: "U 1" })), total: 4711 } }) }),
-  lorry: (rows) => ({ along: read({ lorryNetwork: { blocks: [{ publisher: "P", items: rows.map((r) => ({ ...r, kind: "hgv_ban", junctionFrom: { id: "j4", name: "Ort 4" } })), restrictions: 4711, kinds: [{ kind: "height", count: 4711 }], prioritySegments: 4711, priorityRoutes: 4711, itemsLeftOut: 4711, sectionsLeftOut: 4711, unplaced: 4711 }] } }) }),
+  lorry: (rows) => ({ along: read({ lorryNetwork: { blocks: [{ publisher: "P", items: rows.map((r) => ({ ...r, kind: "hgv_ban", junctionFrom: { id: "j4", name: "Ort 4" } })), restrictions: 4711, kinds: [{ kind: "height", count: 4711 }], prioritySegments: 4711, priorityRoutes: 4711, unplaced: 4711 }] } }) }),
   roadweather: (rows) => ({ roadWeather: read({ stations: rows.map((r) => ({ ...r, junction: null, hours: [{ validAt: "2026-12-29T11:00:00Z", roadCondition: null, surfaceTempC: 1, airTempC: null }] })), total: 4711 }) }),
-  speed: (rows) => ({ speed: read({ official: rows.map((r) => ({ ...r, sourceFamily: "alpha" })), officialTotal: 4711, osm: [] }) }),
+  speed: (rows) => ({ speed: read({ official: rows.map((r) => ({ ...r, sourceFamily: "alpha" })), osm: [] }) }),
 };
 const FAILED: Readonly<Record<string, Partial<MotorwayReads>>> = {
   cities: { places: null },
@@ -129,8 +130,7 @@ function cardOf(lang: Lang, kind: string, more: Partial<MotorwayReads>) {
 function saidOf(lang: Lang, kind: string, more: Partial<MotorwayReads>): string | null {
   const card = cardOf(lang, kind, more);
   const c = BLOCKS_COPY[lang];
-  const starts = [c.place.ring, c.mw.page.nearestAt].map((x) => x.split("{d}")[0] ?? "").filter((x) => x !== "");
-  return card === null ? null : (all(card, "p.motorway__note").map(text).find((x) => starts.some((s) => x.startsWith(s))) ?? null);
+  return card === null ? null : (all(card, "p.motorway__note").map(text).find((x) => x === fill(c.place.ring, { d: "25 km" })) ?? null);
 }
 
 describe.each(Object.keys(FILLED))("the card %s on an exit's page", (kind) => {
@@ -138,8 +138,8 @@ describe.each(Object.keys(FILLED))("the card %s on an exit's page", (kind) => {
   it("says the reach when each of its rows is within it", () => {
     expect(saidOf("de", kind, filled([at(50.42), at(50.95)]))).toBe("im Umkreis von 25 km");
   });
-  it("says how far the nearest row is when none is within the reach", () => {
-    expect(saidOf("de", kind, filled([at(51.4), at(52)]))).toBe("der nächste Eintrag mit Ortsangabe: 111 km entfernt");
+  it("is left out where no row is within the reach, and where the road has none", () => {
+    expect([cardOf("de", kind, filled([at(51.4), at(52)])), cardOf("de", kind, filled([]))]).toEqual([null, null]);
   });
   it("says nothing of the reach over a row that says no place", () => {
     const rows = [at(50.42), { name: "nowhere" }];
@@ -147,15 +147,22 @@ describe.each(Object.keys(FILLED))("the card %s on an exit's page", (kind) => {
     const more = kind === "lorry" ? { along: read({ lorryNetwork: { blocks: [{ publisher: "P", items: rows }] } }) } : filled(rows);
     expect([cardOf("de", kind, more) === null, saidOf("de", kind, more)]).toEqual([false, null]);
   });
-  it("says nothing over no row, nor over a read that failed", () => {
-    expect([saidOf("de", kind, filled([])), saidOf("de", kind, FAILED[kind]!)]).toEqual([null, null]);
+  it("says of a read that failed what it says on the motorway's page, and nothing of the reach", () => {
+    const says = cardOf("de", kind, FAILED[kind]!);
+    expect([says !== null, saidOf("de", kind, FAILED[kind]!)]).toEqual([["cities", "messages", "lorry"].includes(kind), null]);
   });
   it("shows no figure of the whole road", () => {
     expect(text(cardOf("de", kind, filled([at(50.42), at(50.95)]))!)).not.toMatch(/4[.\s]?711/u);
   });
 });
 
-it("both sentences are written in every language, with the distance", () => {
-  for (const l of LIVE_LANGS) for (const s of [BLOCKS_COPY[l].place.ring, BLOCKS_COPY[l].mw.page.nearestAt]) expect(fill(s, { d: "7 km" }), l).toContain("7 km");
-  expect(new Set(LIVE_LANGS.map((l) => BLOCKS_COPY[l].mw.page.nearestAt)).size).toBe(LIVE_LANGS.length);
+/** The answers that hold a part of the road's rows and say so, each with the words its card says it in. */
+const CUT_SHORT: Readonly<Record<string, { readonly more: Partial<MotorwayReads>; readonly says: string }>> = {
+  messages: { more: { along: read({ messages: { items: [{ ...at(50.42), kind: "other" }, { ...at(52), kind: "other" }], truncated: true } }) }, says: "die Liste ist unvollständig" },
+  lorry: { more: { along: read({ lorryNetwork: { blocks: [{ publisher: "P", items: [{ ...at(50.42), kind: "hgv_ban" }] }, { publisher: "Q", items: [{ ...at(52), kind: "hgv_ban" }], itemsLeftOut: 12 }] } }) }, says: "Q: Die Liste zeigt die ersten Einträge entlang der Autobahn; nicht aufgeführt: weitere Beschränkungen: 12." },
+  speed: { more: { speed: read({ official: [at(50.42), at(52), at(53)], officialTotal: 10, osm: [] }) }, says: "Die Quelle liefert 3 Standorte auf einmal; 7 weitere an dieser Autobahn sind nicht aufgeführt." },
+};
+it.each(Object.keys(CUT_SHORT))("the card %s says on an exit's page that its source's list is not whole", (kind) => {
+  const { more, says } = CUT_SHORT[kind]!;
+  expect([text(cardOf("de", kind, more)!).includes(says), saidOf("de", kind, more)]).toEqual([true, "im Umkreis von 25 km"]);
 });

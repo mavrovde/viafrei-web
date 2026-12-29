@@ -214,7 +214,6 @@
           "other": "{n} mezgli un krustojumi"
         }
       },
-      "nearestAt": "tuvākais ieraksts ar norādītu vietu: {d} attālumā",
       "listsHead": "Slēgti posmi, sastrēgumi un ceļa darbi uz {road}",
       "noneHere": "nav",
       "landFrom": "no šejienes {land}",

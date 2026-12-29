@@ -205,7 +205,6 @@
           "other": "{n} salidas y enlaces"
         }
       },
-      "nearestAt": "la entrada más cercana con lugar indicado: a {d}",
       "listsHead": "Cierres, atascos y obras en la {road}",
       "noneHere": "ninguno",
       "landFrom": "desde aquí {land}",

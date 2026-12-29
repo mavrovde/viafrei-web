@@ -41,8 +41,9 @@ export function speedListsOf(r: BlockRead | null, now: Date): { readonly officia
   const [given, mapped] = [objs(r.data["official"]), objs(r.data["osm"])];
   const rows = speedRowsOn(given, now);
   if (rows.length === 0 && mapped.length === 0) return null;
-  const more = (total: unknown, n: number): number => Math.max(0, (num(total) ?? n) - n);
-  return { official: { rows, more: more(r.data["officialTotal"], given.length), given: given.length }, mapped: { rows: mapped, more: more(r.data["osmTotal"], mapped.length), given: mapped.length } };
+  // an exit page's list is a part of the one given, which says beside it how many that were (`near-exit.ts`)
+  const listOf = (shown: readonly Row[], all: number, total: unknown, of: unknown): SpeedList => ({ rows: shown, more: Math.max(0, (num(total) ?? 0) - (num(of) ?? all)), given: num(of) ?? all });
+  return { official: listOf(rows, given.length, r.data["officialTotal"], r.data["officialGiven"]), mapped: listOf(mapped, mapped.length, r.data["osmTotal"], r.data["osmGiven"]) };
 }
 /** The dates the rows state their data is of, each once, the oldest first. */
 export const dataDatesOf = (rows: readonly Row[]): readonly string[] => [...new Set(rows.flatMap((x) => nonBlank(x["dataAsOf"]) ?? []))].sort((a, b) => Number(a > b) - Number(a < b));

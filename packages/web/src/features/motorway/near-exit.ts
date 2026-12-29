@@ -5,18 +5,18 @@
  * motorway's own page lists every row.
  *
  * What holds for every such card, whatever its answer:
- *   - its lists are judged together: the rows within the reach, or, where there is none, the one nearest row, so that the
- *     page never says there is none on the road; a row that says no place stays, for nobody can tell that it is far;
- *   - it says of itself what is true of its rows (`Reach`): that they are within the reach only when each of them is; of a
- *     nearest row beyond it, how far that is; else nothing;
- *   - a figure of the whole road is none of the exit's: the numbers beside a cut list, and the word that it was cut short,
- *     are left out, and a card counts the rows it holds.
+ *   - it holds the rows within the reach, and those that say no place, for nobody can tell that they are far; a card with
+ *     neither is left out: the motorway's page, which this one links, has it. An answer may hold only a part of the road's
+ *     rows, so nothing is said of rows it does not hold, not even which is the nearest;
+ *   - it says "within the reach" only when each of its rows is;
+ *   - a figure of the whole road that would read as the exit's own is left out, and a card counts the rows it holds. That a
+ *     source's list is cut short, and by how much, stays: the rows near the exit may be among those left out.
  */
 import { pointOf } from "../../blocks/osm-near.js";
 import { SETTINGS } from "../../lib/settings.js";
 import { metresBetween } from "../../shared/geo.js";
 import { isObj, nonBlank, objOf } from "../../shared/json.js";
-import type { Row } from "./along-parts.js";
+import { failed, type Row } from "./along-parts.js";
 import { countedByRows } from "./lorry.js";
 import type { MotorwayReads } from "./page-parts.js";
 import type { Junction } from "./route.js";
@@ -37,10 +37,8 @@ const NEAR_CARDS: Readonly<Record<string, readonly ListAt[]>> = {
   speed: [{ way: ["speed", "data", "*"] }],
 };
 
-/** What is true of the rows a card holds: each is within the reach (null), or the one that says its place is the nearest, so far away. */
-export type Reach = { readonly beyondM: number | null };
-/** By the kind of a card; a card that is not here says nothing of where its rows lie. */
-export type NearCards = Readonly<Record<string, Reach | undefined>>;
+/** What a card holds, by its kind: rows that are all within the reach, or none; a card that is not here says nothing of where its rows lie. */
+export type NearCards = Readonly<Record<string, "within" | "none" | undefined>>;
 
 /** The two ends of a row that runs between junctions, by the names the answers give them. */
 const ENDS = [["fromJunction", "toJunction"], ["junctionFrom", "junctionTo"]] as const;
@@ -70,38 +68,49 @@ function changed(data: unknown, way: readonly string[], of: (x: unknown) => unkn
   return isObj(data) && data[key] != null ? { ...data, [key]: changed(data[key], rest, of) } : data;
 }
 
-/** An object that holds a cut list, without the figures of the whole road: its numbers, and that its list was cut short. */
-const withoutFigures = (x: unknown): unknown => (isObj(x) ? Object.fromEntries(Object.entries(x).filter(([k, v]) => typeof v !== "number" && k !== "truncated")) : x);
-
-/** One card's lists cut together, and what is true of the rows they keep (null: nothing to say). */
-function cutCard(reads: MotorwayReads, lists: readonly ListAt[], metres: (x: Row, extent: boolean) => number | null, reachM: number): { readonly reads: MotorwayReads; readonly reach: Reach | null } {
-  const far = new Map<unknown, number | null>();
-  const each = (r: unknown, l: ListAt, of: (list: readonly unknown[]) => unknown): unknown => changed(r, l.way, (x) => (Array.isArray(x) ? of(x) : x));
-  for (const l of lists) each(reads, l, (list) => list.forEach((x) => far.set(x, isObj(x) ? metres(x, l.extent === true) : null)));
-  const placed = [...far].flatMap(([x, m]) => (m === null ? [] : [{ x, m }])).sort((a, b) => a.m - b.m);
-  const nearest = placed[0];
-  const beyond = nearest !== undefined && nearest.m > reachM ? nearest : null;
-  const stays = new Set(beyond === null ? placed.filter((p) => p.m <= reachM).map((p) => p.x) : [beyond.x]);
-  const at = (x: unknown): number => far.get(x) ?? Number.MAX_VALUE;
-  let cut: unknown = reads;
-  for (const l of lists) {
-    cut = each(cut, l, (list) => list.filter((x) => far.get(x) === null || stays.has(x)).sort((x, y) => at(x) - at(y)));
-    // the towns' list is the answer itself: nothing holds it
-    if (l.way.length > 2) cut = changed(cut, l.way.slice(0, -1), withoutFigures);
-  }
-  const reach = beyond !== null ? { beyondM: beyond.m } : nearest !== undefined && placed.length === far.size ? { beyondM: null } : null;
-  return { reads: cut as MotorwayReads, reach };
+/**
+ * An object that holds a list to be cut, without the figures of the whole road. What says that its list is not whole stays:
+ * how many rows are left out, and the total beside a list (`<list>Total`), with how many the answer gave (`<list>Given`).
+ */
+function withoutFigures(x: unknown): unknown {
+  if (!isObj(x)) return x;
+  const stays = Object.entries(x).filter(([k, v]) => typeof v !== "number" || /(?:Total|LeftOut)$/u.test(k));
+  const given = stays.flatMap(([k, v]) => (Array.isArray(v) && typeof x[`${k}Total`] === "number" ? [[`${k}Given`, v.length] as const] : []));
+  return Object.fromEntries([...stays, ...given]);
 }
 
-/** The reads of an exit page: as read, but for the road's lists, which are cut to the exit's reach; `near`: what each cut card says of its rows. */
+/** One card's lists cut together, and what it holds then; null for a read that failed, and for rows of which one says no place. */
+function cutCard(reads: unknown, lists: readonly ListAt[], metres: (x: Row, extent: boolean) => number | null, reachM: number): { readonly reads: unknown; readonly holds: "within" | "none" | null } {
+  const far = new Map<unknown, number | null>();
+  let read = false;
+  let cut = reads;
+  for (const l of lists) {
+    const [holder, key] = [l.way.slice(0, -1), l.way.slice(-1)];
+    cut = changed(cut, holder, (h) => {
+      // the towns' list is the answer itself: nothing of it stands beside
+      const kept = l.way.length > 2 ? withoutFigures(h) : h;
+      if (isObj(h) && failed(h)) return kept;
+      return changed(kept, key, (list) => {
+        if (!Array.isArray(list)) return list;
+        read = true;
+        const rows = list.map((x: unknown) => ({ x, m: isObj(x) ? metres(x, l.extent === true) : null })).filter((r) => r.m === null || r.m <= reachM);
+        for (const r of rows) far.set(r.x, r.m);
+        return rows.sort((a, b) => (a.m ?? Number.MAX_VALUE) - (b.m ?? Number.MAX_VALUE)).map((r) => r.x);
+      });
+    });
+  }
+  return { reads: cut, holds: !read ? null : far.size === 0 ? "none" : [...far.values()].includes(null) ? null : "within" };
+}
+
+/** The reads of an exit page: as read, but for the road's lists, which are cut to the exit's reach; `near`: what each cut card holds. */
 export function nearExitReads(read: MotorwayReads, exit: Junction, junctions: readonly Junction[], reachM: number = EXIT_REACH_M): { readonly reads: MotorwayReads; readonly near: NearCards } {
   const byId = new Map(junctions.map((j) => [j.id, j]));
-  const near: Record<string, Reach> = {};
-  let reads = read;
+  const near: Record<string, "within" | "none"> = {};
+  let reads: unknown = read;
   for (const [card, lists] of Object.entries(NEAR_CARDS)) {
     const c = cutCard(reads, lists, (x, extent) => metresOf(x, exit, byId, extent), reachM);
     reads = c.reads;
-    if (c.reach !== null) near[card] = c.reach;
+    if (c.holds !== null) near[card] = c.holds;
   }
   return { reads: changed(reads, LORRY, countedByRows) as MotorwayReads, near };
 }

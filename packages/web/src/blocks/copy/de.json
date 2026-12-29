@@ -205,7 +205,6 @@
           "other": "{n} Anschlussstellen, Kreuze und Dreiecke"
         }
       },
-      "nearestAt": "der nächste Eintrag mit Ortsangabe: {d} entfernt",
       "listsHead": "Sperrungen, Staus und Baustellen auf der {road}",
       "noneHere": "keine",
       "landFrom": "ab hier {land}",

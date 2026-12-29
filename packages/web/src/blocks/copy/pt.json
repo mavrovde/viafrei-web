@@ -205,7 +205,6 @@
           "other": "{n} nós"
         }
       },
-      "nearestAt": "a entrada mais próxima com local indicado: a {d}",
       "listsHead": "Cortes, filas e obras na {road}",
       "noneHere": "nenhum",
       "landFrom": "a partir daqui {land}",
