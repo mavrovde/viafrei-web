@@ -1,6 +1,6 @@
 /** Numbers, spans and Berlin moments as every part of the site writes them, in the page's language. */
 import { tt } from "../home/copy.js";
-import { TAGS, berlinDayOf } from "../lib/dates.js";
+import { TAGS, berlinDayOf, dayInSentence } from "../lib/dates.js";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import type { Lang } from "../site/pages.js";
 
@@ -41,5 +41,5 @@ export function momentText(lang: Lang, d: Date, ref: Date): string {
   if (delta === -1) return tt(lang, "moment.yesterday", { t: time });
   if (delta === 1) return tt(lang, "moment.tomorrow", { t: time });
   if (delta >= -6 && delta <= 6) return tt(lang, "moment.weekday", { w: dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", weekday: "long" }).format(d), t: time });
-  return tt(lang, "moment.date", { d: dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", day: "numeric", month: "long", year: "numeric" }).format(d), t: time });
+  return tt(lang, "moment.date", { d: dayInSentence(d, lang, true), t: time });
 }

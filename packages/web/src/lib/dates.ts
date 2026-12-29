@@ -22,12 +22,15 @@ export const TAGS: Readonly<Record<Lang, string>> = ALL_TAGS;
 /** An instant's Europe/Berlin calendar day, `YYYY-MM-DD`: never the UTC day. */
 export const berlinDayOf = (at: Date): string => dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
 
+/** Ukrainian "at" before eleven: "об 11:23", every other hour "о 09:15"; no other language of the site writes " о 11:". */
+export const atEleven = (text: string): string => text.replace(/ о (?=11:\d\d)/u, " об ");
+
 export function berlinTime(at: Date, lang: Lang): string {
   return dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false }).format(at);
 }
 
 export function berlinDateTime(at: Date, lang: Lang): string {
-  return dateTimeFormat(TAGS[lang], {
+  return atEleven(dateTimeFormat(TAGS[lang], {
     timeZone: "Europe/Berlin",
     day: "numeric",
     month: "long",
@@ -35,8 +38,19 @@ export function berlinDateTime(at: Date, lang: Lang): string {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-  }).format(at);
+  }).format(at));
 }
+
+/**
+ * The languages that decline the month in a date ("19. новембра", "19. novembrī") while Intl knows only its dictionary
+ * form ("новембар", "novembris"): there a date inside a sentence is written in figures, "19. 11.", which is right in
+ * every case. The other languages' month stays as it is, or Intl declines it ("19 ноября", "19. listopadu").
+ */
+const MONTH_IN_FIGURES: ReadonlySet<Lang> = new Set(["sr", "lv"]);
+
+/** A Berlin day as it stands inside a sentence, before its time: "19 November", with its year when asked. */
+export const dayInSentence = (at: Date, lang: Lang, withYear: boolean): string =>
+  dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", day: "numeric", ...(MONTH_IN_FIGURES.has(lang) ? { month: "numeric" } : { month: "long" }), ...(withYear ? { year: "numeric" } : {}) }).format(at);
 
 /**
  * A publication as its source states it, in the page's language: a date alone as that day, a time with its zone as the

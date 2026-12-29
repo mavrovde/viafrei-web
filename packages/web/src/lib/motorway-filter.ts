@@ -240,8 +240,8 @@ if (!window.vfAges) window.vfAges = (function () {
     if (s < 1) return W.now;
     if (s < 60) return put(W.ago, ago.format(-s, "second"));
     if (s < 3600) return put(W.ago, ago.format(-Math.floor(s / 60), "minute"));
-    var d = dayOf(now) - dayOf(at);
-    return d === 0 ? put(W.today, clock.format(at)) : d === 1 ? put(W.yesterday, clock.format(at)) : null;
+    var d = dayOf(now) - dayOf(at), t = clock.format(at), D = W.eleven && t.slice(0, 2) === "11" ? W.eleven : W;
+    return d === 0 ? put(D.today, t) : d === 1 ? put(D.yesterday, t) : null;
   }
   // Tells every age and answers when the next one changes: the next second or minute of the youngest, C.every at most.
   function tell() {

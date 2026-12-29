@@ -51,6 +51,7 @@
   },
   "refreshed": {
     "ago": "bijgewerkt {t}",
+    "now": "zojuist bijgewerkt",
     "on": "bijgewerkt op {t}",
     "older": "Oudere prijzen kunnen sindsdien zijn gewijzigd."
   },

@@ -319,12 +319,12 @@
       "whyLabel": "De ce să întrebați",
       "goerlitz": {
         "q": "Unde este acum cea mai ieftină motorină în Görlitz?",
-        "why": "Prețurile se schimbă de mai multe ori pe zi și diferă chiar între câteva benzinării din același oraș: ViaFrei o numește pe cea mai ieftină, cu prețul ei și ora la care benzinăria l-a raportat.",
+        "why": "Prețurile se schimbă de mai multe ori pe zi și diferă chiar între câteva benzinării din același oraș: ViaFrei o numește pe cea mai ieftină, cu prețul ei și ora la care l-am verificat ultima dată.",
         "a": "{euro},{cent} €/l la {station}, {address}"
       },
       "muenchen": {
         "q": "Unde este acum cea mai ieftină benzină E10 în München?",
-        "why": "Nu fiecare benzinărie raportează un preț nou în fiecare oră: ViaFrei indică la fiecare preț ora la care benzinăria l-a raportat, ca să vedeți cât de vechi este."
+        "why": "Nu verificăm fiecare benzinărie în fiecare minut: ViaFrei indică la fiecare preț când l-am verificat ultima dată, ca să vedeți cât de recent este."
       },
       "leipzig": {
         "q": "Unde este acum cea mai ieftină benzină E5 în Leipzig?",

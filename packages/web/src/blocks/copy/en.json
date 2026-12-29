@@ -51,6 +51,7 @@
   },
   "refreshed": {
     "ago": "refreshed {t}",
+    "now": "refreshed just now",
     "on": "refreshed on {t}",
     "older": "Older prices may have changed since then."
   },

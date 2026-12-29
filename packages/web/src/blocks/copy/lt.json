@@ -59,6 +59,7 @@
   },
   "refreshed": {
     "ago": "atnaujinta {t}",
+    "now": "atnaujinta ką tik",
     "on": "atnaujinta {t}",
     "older": "Senesnės kainos nuo to laiko galėjo pasikeisti."
   },

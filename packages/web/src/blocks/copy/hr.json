@@ -55,6 +55,7 @@
   },
   "refreshed": {
     "ago": "ažurirano {t}",
+    "now": "ažurirano upravo sada",
     "on": "ažurirano {t}",
     "older": "Starije cijene mogle su se u međuvremenu promijeniti."
   },

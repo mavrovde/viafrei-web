@@ -7,14 +7,12 @@
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { tt } from "../home/copy.js";
-import { TAGS, berlinDateTime, berlinDayOf, berlinTime } from "../lib/dates.js";
-import { dateTimeFormat } from "../lib/intl-formats.js";
+import { berlinDateTime, berlinDayOf, berlinTime, dayInSentence } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 
 /** "refreshed on 19 November at 11:23" in Berlin, with the year when it is not `now`'s. */
 export function refreshedOn(lang: Lang, at: Date, now: Date): string {
-  const year = berlinDayOf(at).slice(0, 4) === berlinDayOf(now).slice(0, 4) ? {} : { year: "numeric" as const };
-  const day = dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", day: "numeric", month: "long", ...year }).format(at);
+  const day = dayInSentence(at, lang, berlinDayOf(at).slice(0, 4) !== berlinDayOf(now).slice(0, 4));
   return fill(BLOCKS_COPY[lang].refreshed.on, { t: tt(lang, "moment.date", { d: day, t: berlinTime(at, lang) }) });
 }
 
@@ -29,10 +27,18 @@ export const refreshedHtml = (lang: Lang, at: Date, now: Date): string =>
 /** That older prices may have changed: said once under a list that holds one, never on each. */
 export const olderPricesText = (lang: Lang, prices: readonly { readonly current: boolean }[]): string | null => (prices.every((p) => p.current) ? null : BLOCKS_COPY[lang].refreshed.older);
 
-/** The clock's words, each with its time left open: "refreshed {t}", "refreshed just now", "refreshed today at {t}". */
-export type RefreshedWords = { readonly ago: string; readonly now: string; readonly today: string; readonly yesterday: string };
+/**
+ * The clock's words, each with its time left open: "refreshed {t}", "refreshed just now", "refreshed today at {t}";
+ * `eleven`, today's and yesterday's before eleven o'clock where the language says them otherwise ("об 11:23").
+ */
+type DayWords = { readonly today: string; readonly yesterday: string };
+export type RefreshedWords = DayWords & { readonly ago: string; readonly now: string; readonly eleven?: DayWords };
 export function refreshedWords(lang: Lang): RefreshedWords {
-  const { ago } = BLOCKS_COPY[lang].refreshed;
-  const said = (t: string): string => fill(ago, { t });
-  return { ago, now: said(tt(lang, "tile.justNow")), today: said(tt(lang, "moment.today", { t: "{t}" })), yesterday: said(tt(lang, "moment.yesterday", { t: "{t}" })) };
+  const { ago, now } = BLOCKS_COPY[lang].refreshed;
+  const at = (hour: string): DayWords => {
+    const open = (key: "moment.today" | "moment.yesterday"): string => fill(ago, { t: tt(lang, key, { t: `${hour}:00` }).replace(`${hour}:00`, "{t}") });
+    return { today: open("moment.today"), yesterday: open("moment.yesterday") };
+  };
+  const [any, eleven] = [at("10"), at("11")];
+  return { ago, now, ...any, ...(eleven.today === any.today ? {} : { eleven }) };
 }

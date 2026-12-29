@@ -59,6 +59,7 @@
   },
   "refreshed": {
     "ago": "aktualizované {t}",
+    "now": "aktualizované práve teraz",
     "on": "aktualizované {t}",
     "older": "Staršie ceny sa odvtedy mohli zmeniť."
   },

@@ -319,12 +319,12 @@
       "whyLabel": "Hvorfor spørge",
       "goerlitz": {
         "q": "Hvor tanker jeg billigst diesel i Görlitz lige nu?",
-        "why": "Priserne ændrer sig flere gange om dagen og varierer selv mellem få tankstationer i samme by: ViaFrei nævner den billigste med prisen og klokkeslættet, hvor stationen meldte den.",
+        "why": "Priserne ændrer sig flere gange om dagen og varierer selv mellem få tankstationer i samme by: ViaFrei nævner den billigste med prisen og klokkeslættet, hvor vi sidst tjekkede den.",
         "a": "{euro},{cent} €/l hos {station}, {address}"
       },
       "muenchen": {
         "q": "Hvor er blyfri 95 E10 billigst i München lige nu?",
-        "why": "Ikke alle tankstationer melder en ny pris hver time: ViaFrei angiver ved hver pris, hvornår stationen meldte den, så du kan se, hvor gammel den er."
+        "why": "Vi tjekker ikke alle tankstationer hvert minut: ViaFrei angiver ved hver pris, hvornår vi sidst tjekkede den, så du kan se, hvor aktuel den er."
       },
       "leipzig": {
         "q": "Hvor er blyfri 95 E5 billigst i Leipzig lige nu?",

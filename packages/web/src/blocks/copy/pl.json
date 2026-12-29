@@ -59,6 +59,7 @@
   },
   "refreshed": {
     "ago": "zaktualizowano {t}",
+    "now": "zaktualizowano przed chwilą",
     "on": "zaktualizowano {t}",
     "older": "Starsze ceny mogły się od tego czasu zmienić."
   },

@@ -6,7 +6,8 @@
 import { createContext, Script } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { freshAgesScript } from "../src/lib/motorway-filter.js";
-import { olderPricesText, refreshedHtml, refreshedOn } from "../src/shared/refreshed.js";
+import { dayInSentence } from "../src/lib/dates.js";
+import { olderPricesText, refreshedHtml, refreshedOn, refreshedWords } from "../src/shared/refreshed.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 
 const NOW = "2026-12-29T12:33:00Z"; // 13:33 in Berlin
@@ -105,6 +106,31 @@ describe("the clock's words by age", () => {
       refreshedOn(l, new Date("2026-11-19T10:23:00Z"), now), refreshedOn(l, new Date("2025-11-19T10:23:00Z"), now),
     ].join("\t"));
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("./__golden__/refreshed.tsv");
+  });
+});
+
+describe("the words around the time, language by language", () => {
+  const now = new Date(NOW);
+  const at = (l: Lang, iso: string): string => refreshedOn(l, new Date(iso), now);
+  it("a language that declines its months, which Intl does not, writes the date in figures; the others in words", () => {
+    expect(at("sr", "2026-11-19T10:23:00Z")).toBe("ажурирано 19. 11. у 11:23");
+    expect(at("sr", "2025-05-02T10:23:00Z")).toBe("ажурирано 2. 5. 2025. у 12:23");
+    expect(at("lv", "2026-11-19T10:23:00Z")).toBe("atjaunināta 19.11. plkst. 11:23");
+    expect(at("lv", "2025-05-02T10:23:00Z")).toBe("atjaunināta 2.05.2025. plkst. 12:23");
+    // Where a date's month is the dictionary's own form, the language does not decline it, or the date is in figures.
+    const month = (l: Lang, o: Intl.DateTimeFormatOptions): string | undefined => new Intl.DateTimeFormat(l === "sr" ? "sr-Cyrl-RS" : l, { ...o, month: "long", timeZone: "UTC" }).formatToParts(new Date("2026-11-19T12:00:00Z")).find((p) => p.type === "month")?.value;
+    const same = LIVE_LANGS.filter((l) => month(l, {}) === month(l, { day: "numeric" }));
+    expect(same.filter((l) => !/\p{L}/u.test(dayInSentence(new Date("2026-11-19T10:23:00Z"), l, false))).sort()).toEqual(["lv", "sr"]);
+    expect(same.filter((l) => /\p{L}/u.test(dayInSentence(new Date("2026-11-19T10:23:00Z"), l, false))).sort()).toEqual(["bg", "da", "de", "el", "en", "es", "fr", "hu", "it", "nl", "pt", "ro", "tr"]);
+  });
+  it("Ukrainian says об before eleven and о before every other hour, the server's words and the clock's", () => {
+    expect([at("uk", "2026-11-19T10:23:00Z"), at("uk", "2026-11-19T09:23:00Z"), at("uk", "2026-11-19T00:11:00Z")]).toEqual(["оновлено 19 листопада об 11:23", "оновлено 19 листопада о 10:23", "оновлено 19 листопада о 01:11"]);
+    expect([said("2026-12-29T10:23:00Z", NOW, "uk"), said("2026-12-28T10:00:00Z", NOW, "uk"), said("2026-12-29T09:59:00Z", NOW, "uk"), said("2026-12-28T11:11:00Z", NOW, "uk")]).toEqual(["оновлено сьогодні об 11:23", "оновлено учора об 11:00", "оновлено сьогодні о 10:59", "оновлено учора о 12:11"]);
+    expect(refreshedHtml("uk", new Date("2026-11-19T10:23:00Z"), now)).toMatch(/title="19 листопада 2026 (?:р\. )?об 11:23"/u);
+    expect(LIVE_LANGS.filter((l) => refreshedWords(l).eleven !== undefined)).toEqual(["uk"]);
+  });
+  it("just now in Dutch stands before the verb; the Latvian price is feminine", () => {
+    expect([said(NOW, NOW, "nl"), said(NOW, NOW, "lv")]).toEqual(["zojuist bijgewerkt", "atjaunināta tikko"]);
   });
 });
 

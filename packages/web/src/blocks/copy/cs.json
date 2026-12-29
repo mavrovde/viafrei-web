@@ -55,6 +55,7 @@
   },
   "refreshed": {
     "ago": "aktualizováno {t}",
+    "now": "aktualizováno právě teď",
     "on": "aktualizováno {t}",
     "older": "Starší ceny se od té doby mohly změnit."
   },

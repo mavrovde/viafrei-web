@@ -51,6 +51,7 @@
   },
   "refreshed": {
     "ago": "güncelleme: {t}",
+    "now": "güncelleme: az önce",
     "on": "güncelleme: {t}",
     "older": "Daha eski fiyatlar o zamandan beri değişmiş olabilir."
   },

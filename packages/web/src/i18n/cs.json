@@ -319,12 +319,12 @@
       "whyLabel": "Proč se ptát",
       "goerlitz": {
         "q": "Kde je teď ve Zhořelci nejlevnější nafta?",
-        "why": "Ceny se mění několikrát denně a liší se i mezi pár čerpacími stanicemi v jednom městě: ViaFrei uvede nejlevnější s cenou a časem, kdy ji stanice nahlásila.",
+        "why": "Ceny se mění několikrát denně a liší se i mezi pár čerpacími stanicemi v jednom městě: ViaFrei uvede nejlevnější s cenou a časem, kdy jsme ji naposledy ověřili.",
         "a": "{euro},{cent} €/l u stanice {station}, {address}"
       },
       "muenchen": {
         "q": "Kde je teď v Mnichově nejlevnější benzin E10?",
-        "why": "Ne každá čerpací stanice hlásí novou cenu každou hodinu: ViaFrei u každé ceny uvádí čas, kdy ji stanice nahlásila, takže vidíte, jak je stará."
+        "why": "Neověřujeme každou čerpací stanici každou minutu: ViaFrei u každé ceny uvádí, kdy jsme ji naposledy ověřili, takže vidíte, jak je aktuální."
       },
       "leipzig": {
         "q": "Kde je teď v Lipsku nejlevnější benzin E5?",

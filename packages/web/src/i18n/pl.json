@@ -319,12 +319,12 @@
       "whyLabel": "Po co pytać",
       "goerlitz": {
         "q": "Gdzie w Görlitz jest teraz najtańszy diesel?",
-        "why": "Ceny zmieniają się kilka razy dziennie i różnią się nawet między kilkoma stacjami w jednym mieście: ViaFrei podaje najtańszą z ceną i godziną, o której stacja ją zgłosiła.",
+        "why": "Ceny zmieniają się kilka razy dziennie i różnią się nawet między kilkoma stacjami w jednym mieście: ViaFrei podaje najtańszą z ceną i godziną, o której ostatnio ją sprawdziliśmy.",
         "a": "{euro},{cent} €/l na stacji {station}, {address}"
       },
       "muenchen": {
         "q": "Gdzie w Monachium jest teraz najtańsza benzyna E10?",
-        "why": "Nie każda stacja zgłasza nową cenę co godzinę: ViaFrei przy każdej cenie podaje godzinę, o której stacja ją zgłosiła, więc widać, jak jest stara."
+        "why": "Nie sprawdzamy każdej stacji co minutę: ViaFrei przy każdej cenie podaje, kiedy ostatnio ją sprawdziliśmy, więc widać, jak jest aktualna."
       },
       "leipzig": {
         "q": "Gdzie w Lipsku jest teraz najtańsza benzyna E5?",

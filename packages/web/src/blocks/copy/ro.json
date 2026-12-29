@@ -55,6 +55,7 @@
   },
   "refreshed": {
     "ago": "actualizat {t}",
+    "now": "actualizat chiar acum",
     "on": "actualizat pe {t}",
     "older": "Prețurile mai vechi s-ar fi putut schimba între timp."
   },

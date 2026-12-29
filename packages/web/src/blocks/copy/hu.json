@@ -51,6 +51,7 @@
   },
   "refreshed": {
     "ago": "frissítve {t}",
+    "now": "frissítve épp most",
     "on": "frissítve {t}",
     "older": "A régebbi árak azóta megváltozhattak."
   },

@@ -319,12 +319,12 @@
       "whyLabel": "Porquê perguntar",
       "goerlitz": {
         "q": "Onde está o gasóleo mais barato em Görlitz neste momento?",
-        "why": "Os preços mudam várias vezes por dia e variam até entre poucos postos da mesma cidade: o ViaFrei indica o mais barato com o seu preço e a hora a que o posto o comunicou.",
+        "why": "Os preços mudam várias vezes por dia e variam até entre poucos postos da mesma cidade: o ViaFrei indica o mais barato com o seu preço e a hora a que o verificámos pela última vez.",
         "a": "{euro},{cent} €/l em {station}, {address}"
       },
       "muenchen": {
         "q": "Onde está a gasolina E10 mais barata em Munique neste momento?",
-        "why": "Nem todos os postos comunicam um novo preço a cada hora: o ViaFrei indica em cada preço a hora a que o posto o comunicou, para que veja a sua idade."
+        "why": "Não verificamos todos os postos a cada minuto: o ViaFrei indica em cada preço quando o verificámos pela última vez, para que veja se é recente."
       },
       "leipzig": {
         "q": "Onde está a gasolina E5 mais barata em Leipzig neste momento?",

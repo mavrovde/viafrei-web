@@ -12,7 +12,7 @@ import { ageHtml, blockHtml, clockOf, credits, failedBlock, headHtml, joined, ty
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { sourceFreshHtml } from "../../blocks/motorway-card.js";
 import { t } from "../../i18n/index.js";
-import { TAGS } from "../../lib/dates.js";
+import { TAGS, atEleven } from "../../lib/dates.js";
 import { numberFormat } from "../../lib/intl-formats.js";
 import { nameHtml } from "../../shared/html.js";
 import { isObj, num, objs, str } from "../../shared/json.js";
@@ -40,7 +40,7 @@ function stateText(lang: Lang, x: Obj): string {
   if (delay === null || expected === null) return s.timetable;
   if (delay === 0) return s.onTime;
   if (delay < 0) return fill(s.early, { m: numberFormat(TAGS[lang]).format(-delay) });
-  return fill(BLOCKS_COPY[lang].place.city.coaches.delayed, { n: numberFormat(TAGS[lang]).format(delay), t: clockOf(lang, expected) });
+  return atEleven(fill(BLOCKS_COPY[lang].place.city.coaches.delayed, { n: numberFormat(TAGS[lang]).format(delay), t: clockOf(lang, expected) }));
 }
 
 function departureRow(lang: Lang, x: Obj, planned: Date, now: Date): string {

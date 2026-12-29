@@ -51,6 +51,7 @@
   },
   "refreshed": {
     "ago": "aktualisiert {t}",
+    "now": "aktualisiert gerade eben",
     "on": "aktualisiert am {t}",
     "older": "Ältere Preise können sich seitdem geändert haben."
   },

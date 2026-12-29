@@ -15,7 +15,7 @@
     "moment.yesterday": "vakar {t}",
     "moment.tomorrow": "rīt {t}",
     "moment.weekday": "{w} {t}",
-    "moment.date": "{d} {t}",
+    "moment.date": "{d} plkst. {t}",
     "digest.heading": "Desmit lietas, kuras vērts zināt tagad",
     "digest.since": "kopš {t}",
     "kind.closure": "Slēgšana",

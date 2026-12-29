@@ -54,8 +54,9 @@
     "creditsMore": "Avoti un licences"
   },
   "refreshed": {
-    "ago": "atjaunināts {t}",
-    "on": "atjaunināts {t}",
+    "ago": "atjaunināta {t}",
+    "now": "atjaunināta tikko",
+    "on": "atjaunināta {t}",
     "older": "Vecākās cenas kopš tā laika var būt mainījušās."
   },
   "entries": {
