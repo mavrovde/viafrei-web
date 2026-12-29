@@ -1,8 +1,7 @@
 /**
- * THE SITEMAP RULE (#715, 2.1.13; #49; `src/site/sitemaps.ts`): the sitemaps are in de and en only (#49, owner
- * 2026-11-25) — the pages and motorway files with their alternates in every live language, the place, exit and
- * station files address and lastmod only (2.4.2) — the large lists split per language under an index without
- * changing the URL total of a language, large towns first, an honest lastmod or none, robots.txt naming every
+ * THE SITEMAP RULE (#715, 2.1.13; viafrei-web#358; `src/site/sitemaps.ts`): the sitemaps are in every language, address
+ * and lastmod only, the large lists split per language under an index without changing the URL total of a language,
+ * large towns first, an honest lastmod or none, robots.txt naming every
  * sitemap and no other, and the corpus crawlers still kept off the fuel pages.
  */
 import { describe, expect, it } from "vitest";
@@ -11,7 +10,9 @@ import { all, text as nodeText } from "@viafrei/design/testing";
 import { robotsTxt, CORPUS_CRAWLERS, CORPUS_DISALLOW } from "../src/site/discovery.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { LIVE_LANGS, PAGES, pathFor, type Lang } from "../src/site/pages.js";
-import { ALL_SITEMAPS, SITEMAP_LANGS, SITEMAP_PART_KINDS, partedSitemap, exitsSitemap, indexFiles, isSitemapLang, roadsLangXml, statesLangXml, roadsSitemap, stationsSitemap, statesSitemap, motorwaysLangXml, motorwaysSitemap, placeIndexFiles, placesLangXml, placesSitemap, sitemapIndexXml } from "../src/site/sitemaps.js";
+import { ALL_SITEMAPS, SITEMAP_LANGS, exitsLangXml, exitsSitemap, indexFiles, partLangXml, roadsLangXml, stationsLangXml, urlsetIn, statesLangXml, roadsSitemap, stationsSitemap, statesSitemap, motorwaysLangXml, motorwaysSitemap, placeIndexFiles, placesLangXml, placesSitemap, sitemapIndexXml } from "../src/site/sitemaps.js";
+import { isCopy } from "../src/i18n/original.js";
+import { partEntriesOf } from "../src/lib/sitemap-parts.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { GET as placesRoute } from "../src/pages/sitemap-places-[lang].xml.js";
 import { GET as motorwaysRoute } from "../src/pages/sitemap-motorways-[lang].xml.js";
@@ -23,37 +24,34 @@ import { GET as statesRoute } from "../src/pages/sitemap-states-[lang].xml.js";
 const locs = (xml: string): string[] => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
 const SLUGS = ["berlin", "hamburg", "muenchen", "koeln"];
 const ROADS = ["A1", "A2", "A7", "A10", "A100"];
-/** The language of a site address: its first path segment, or de for a German legal page without one. */
-const langOfLoc = (u: string): string => /^https:\/\/viafrei\.de\/([a-z]{2})(?:[/?#]|$)/.exec(u)?.[1] ?? "de";
-
 describe("the sitemap rule", () => {
-  it("#49: the sitemap languages are de and en, nothing else", () => {
-    expect([...SITEMAP_LANGS]).toEqual(["de", "en"]);
-    for (const l of LIVE_LANGS) expect(isSitemapLang(l), l).toBe(l === "de" || l === "en");
+  it("the sitemap languages are the live ones, all of them", () => {
+    expect([...SITEMAP_LANGS]).toEqual([...LIVE_LANGS]);
   });
-  it("no language is left out of the alternates: every entry of the pages and motorway files carries every alternate and x-default, the privacy notice the two it is written in", () => {
-    for (const xml of [sitemapXml(), ...SITEMAP_LANGS.map((l) => motorwaysLangXml(l, ROADS))]) {
-      const urls = xml.split("<url>").slice(1);
-      expect(urls.length).toBeGreaterThan(0);
-      for (const u of urls) {
-        const has = u.includes("/datenschutz</loc>") ? ["de", "en"] : LIVE_LANGS;
-        expect([...u.matchAll(/hreflang="([a-z]{2})"/gu)].map((m) => m[1])).toEqual([...has]);
-        expect(u).toContain('hreflang="x-default"');
-      }
-    }
+  it("no file names a page's other languages: hreflang stands in the head of the page and nowhere else", () => {
+    const states = [{ slug: "bayern" }];
+    for (const xml of [sitemapXml(), ...LIVE_LANGS.flatMap((l) => [motorwaysLangXml(l, ROADS), placesLangXml(l, SLUGS), statesLangXml(l, states)])]) expect(xml).not.toMatch(/hreflang|xhtml/u);
   });
-  it("the split changes no URL of a language: one file per sitemap language holds its URLs; /sitemap.xml is the map in de and en", () => {
+  it("a list written once in German is, in another language, the file that language's own addresses make", () => {
+    const day = "2026-11-01";
+    const written: readonly ((l: Lang) => string)[] = [
+      (l) => placesLangXml(l, [...SLUGS, "de"]),
+      (l) => motorwaysLangXml(l, ROADS),
+      (l) => exitsLangXml(l, [{ road: "A1", slug: "exit-1-hamburg-horn" }]),
+      (l) => stationsLangXml(l, [{ slug: "de-haan", day }]),
+      (l) => roadsLangXml(l, [{ id: "b51", day }, { id: "nw/l249", day: null }]),
+      (l) => statesLangXml(l, [{ slug: "bayern" }]),
+      ...(["charging", "fuel", "stops"] as const).map((kind) => (l: Lang) => partLangXml(l, partEntriesOf(kind, [{ slug: kind === "stops" ? "koeln-hbf/de-05315-11201" : "aral-de-koeln", lastModified: null }]))),
+    ];
+    for (const of of written) for (const l of LIVE_LANGS) expect(urlsetIn(l, of("de"))).toBe(of(l));
+  });
+  it("the split changes no URL of a language: one file per sitemap language holds its URLs; /sitemap.xml is the map", () => {
     const places = SITEMAP_LANGS.flatMap((l) => locs(placesLangXml(l, SLUGS)));
     expect(places).toHaveLength(SLUGS.length * SITEMAP_LANGS.length);
     expect(new Set(places).size).toBe(places.length);
     for (const l of SITEMAP_LANGS) for (const u of locs(motorwaysLangXml(l, ROADS))) expect(u.startsWith(`https://viafrei.de${pathFor("motorways", l)}/`), u).toBe(true);
     expect(SITEMAP_LANGS.flatMap((l) => locs(motorwaysLangXml(l, ROADS)))).toHaveLength(ROADS.length * SITEMAP_LANGS.length);
-    expect(locs(sitemapXml())).toHaveLength((PAGES.length - 1) * SITEMAP_LANGS.length);
-  });
-  it("#49: every <loc> of /sitemap.xml is a de or an en address", () => {
-    const found = locs(sitemapXml());
-    for (const u of found) expect(["de", "en"], u).toContain(langOfLoc(u));
-    expect(found.filter((u) => langOfLoc(u) === "en")).toHaveLength(PAGES.length - 1);
+    expect(locs(sitemapXml())).toHaveLength(PAGES.filter((p) => p.id !== "404").flatMap((p) => LIVE_LANGS.filter((l) => !isCopy(p.id, l))).length);
   });
   it("large towns first and motorways in natural order: the order handed in is the order listed", () => {
     expect(locs(placesLangXml("de", SLUGS))).toEqual(SLUGS.map((s) => `https://viafrei.de/de/place/${s}`));
@@ -72,40 +70,28 @@ describe("the sitemap rule", () => {
     const pageDays = PAGES.filter((p) => p.id !== "404").flatMap((p) => SITEMAP_LANGS.map((l) => lastmodOf(p.id, l)!)).sort();
     expect(files[0]).toEqual({ path: "/sitemap.xml", lastmod: pageDays.at(-1) });
   });
-  it("the index names the pages file and every de and en file; /sitemap-places.xml names the two place files", () => {
+  it("the index names the pages file and every language's file; /sitemap-places.xml names the place files", () => {
     const idx = sitemapIndexXml(indexFiles());
     expect(all(idx, "sitemapindex").length).toBeGreaterThan(0);
     expect(locs(idx)).toEqual(["/sitemap.xml", ...SITEMAP_LANGS.map(placesSitemap), ...SITEMAP_LANGS.map(motorwaysSitemap), ...SITEMAP_LANGS.map(exitsSitemap), ...SITEMAP_LANGS.map(stationsSitemap), ...SITEMAP_LANGS.map(roadsSitemap), ...SITEMAP_LANGS.map(statesSitemap)].map((p) => `https://viafrei.de${p}`));
     expect(locs(sitemapIndexXml(placeIndexFiles()))).toEqual(SITEMAP_LANGS.map((l) => `https://viafrei.de${placesSitemap(l)}`));
   });
-  it("#49: robots.txt and every index declare de and en sitemaps only — 21 sitemaps since the fuel indexes (owner ruling 2026-12-21, supersedes #1167 S1), 19 with the charging and stop indexes, 15 before, 136 before #49", () => {
-    const txt = robotsTxt();
-    const lines = txt.split("\n").filter((l) => l.startsWith("Sitemap: ")).map((l) => l.slice("Sitemap: ".length));
+  it("robots.txt names nine files a language and three of the whole site, the parted kinds by their index alone", () => {
+    const lines = robotsTxt().split("\n").filter((l) => l.startsWith("Sitemap: "));
+    expect(lines).toHaveLength(3 + 9 * LIVE_LANGS.length);
+    expect(lines.filter((l) => /-\d+\.xml$/u.test(l))).toEqual([]);
+    // an index of the site never names a kind index (no nesting)
     const indexed = [...locs(sitemapIndexXml(indexFiles("2026-11-01", "2026-11-01"))), ...locs(sitemapIndexXml(placeIndexFiles()))];
-    for (const u of [...lines, ...indexed]) {
-      // the parted kinds are declared by their kind index alone; an index of the site never names a kind index (no nesting);
-      // fuel is one of them since the owner ruling 2026-12-21 (supersedes #1167 S1)
-      if (/charging|fuel|stops/.test(u)) expect(SITEMAP_PART_KINDS.flatMap((k) => SITEMAP_LANGS.map((l) => `https://viafrei.de${partedSitemap(k, l)}`)), u).toContain(u);
-      const per = /-([a-z]{2})(?:-\d+)?\.xml$/.exec(u);
-      if (per !== null) expect(["de", "en"], u).toContain(per[1]);
-    }
-    for (const l of LIVE_LANGS.filter((x) => !isSitemapLang(x))) expect(txt, l).not.toMatch(new RegExp(`-${l}(?:-\\d+)?\\.xml$`, "m"));
-    expect(lines).toHaveLength(3 + 9 * SITEMAP_LANGS.length);
-    expect(lines).toHaveLength(21);
+    expect(indexed.filter((u) => /charging|fuel|stops/u.test(u))).toEqual([]);
   });
-  it("#49: a per-language sitemap of any other language answers 404, before the digest is asked", async () => {
-    const ctx = (lang: string): APIContext => ({ params: { lang } }) as unknown as APIContext;
-    for (const route of [placesRoute, motorwaysRoute, exitsRoute, stationsRoute, roadsRoute, statesRoute]) {
-      for (const l of LIVE_LANGS.filter((x): x is Lang => !isSitemapLang(x))) expect(((await route(ctx(l))) as Response).status, l).toBe(404);
-      expect(((await route(ctx("xx"))) as Response).status).toBe(404);
-    }
+  it("a sitemap of what is no language of the site answers 404, before the API is asked", async () => {
+    const ctx = (lang?: string): APIContext => ({ params: { lang } }) as unknown as APIContext;
+    for (const route of [placesRoute, motorwaysRoute, exitsRoute, stationsRoute, roadsRoute, statesRoute]) for (const l of ["xx", undefined]) expect(((await route(ctx(l))) as Response).status).toBe(404);
   });
   it("robots.txt names every sitemap, and the corpus crawlers are kept off the fuel pages — not off the place pages (#1065) or the motorway pages", () => {
     const txt = robotsTxt();
     for (const s of ALL_SITEMAPS) expect(txt).toMatch(new RegExp(`^Sitemap: https://viafrei\\.de${s.replace(/\./g, "\\.")}$`, "m"));
-    expect(ALL_SITEMAPS).toHaveLength(21);
-    // #1065: robots.txt is the source of truth of the sitemap list: 47 lines, 69 since #1025's 22 exit files, 91 since #1041's 22 station files, 113 since #1027's 22 road files, 135 since #1074's 22 Land files, 137 since #1076's two station indexes, 136 since #1167 dropped the fuel index (S1), 15 since #49 (de and en only, no charging index), 19 since the owner's order of 2026-12-21 (the charging and stop indexes in de and en), 21 since the owner ruling 2026-12-21 (supersedes #1167 S1: the fuel indexes in de and en)
-    expect(txt.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(21);
+    expect(txt.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(ALL_SITEMAPS.length);
     for (const l of LIVE_LANGS) {
       expect(CORPUS_DISALLOW).toContain(pathFor("fuel", l));
       expect(CORPUS_DISALLOW.some((d) => `/${l}/place/koeln`.startsWith(d)), l).toBe(false);

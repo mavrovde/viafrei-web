@@ -221,8 +221,7 @@ describe("the place pages", () => {
     expect(locs).toEqual(LIVE_LANGS.map((l) => `https://viafrei.de/${l}/place/koeln`));
     expect(placesLangXml("en", ["koeln"])).not.toContain("hreflang");
     expect(robotsTxt()).toMatch(/^Sitemap: https:\/\/viafrei\.de\/sitemap-places\.xml$/m);
-    // #49: robots.txt names the de and en place files alone
-    for (const l of LIVE_LANGS) expect(robotsTxt().includes(`Sitemap: https://viafrei.de/sitemap-places-${l}.xml`), l).toBe(l === "de" || l === "en");
+    for (const l of LIVE_LANGS) expect(robotsTxt().includes(`Sitemap: https://viafrei.de/sitemap-places-${l}.xml`), l).toBe(true);
   });
 });
 

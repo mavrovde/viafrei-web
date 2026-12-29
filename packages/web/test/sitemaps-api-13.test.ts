@@ -4,7 +4,7 @@
  * index, and the recorded GET /v1/motorways for the motorway file. For the same input rows the API's path writes the
  * same files, byte for byte, as the digest's lists do. Every outcome: a list (several pages too), an empty one, a stale
  * one (the API failing, the site's cache holding it), one the API does not give (the held body, else the 503), one
- * that is malformed or does not add up; robots.txt and the index name the same de and en files (the parted charging, fuel and stop files are `sitemaps-parts.test.ts`'s);
+ * that is malformed or does not add up; robots.txt and the index name the same files (the parted charging, fuel and stop files are `sitemaps-parts.test.ts`'s);
  * no fuel operation is asked and no Tankerkönig datum is written.
  */
 import { clearSiteApiCache } from "../src/home/from-api.js";
@@ -16,7 +16,8 @@ import { clearStationWarm, readStationIndex, warmStationIndex } from "../src/blo
 import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearSitemapApiCache, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
 import { EXITS_WARM_PAUSE_MS, clearHeldExits, exitVerdict, hasNoExits, warmExitList } from "../src/lib/exit-list.js";
 import { clearHeldRoads, roadIsLasting } from "../src/lib/road-list.js";
-import { clearHeldSitemaps } from "../src/lib/sitemap-held.js";
+import { clearHeldSitemaps, heldSitemaps, sitemapOutdated } from "../src/lib/sitemap-held.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
 import { ALL_SITEMAPS, indexFiles, sitemapIndexXml } from "../src/site/sitemaps.js";
 import { STATES } from "../src/site/states.js";
 import { robotsBody } from "../src/pages/robots.txt.js";
@@ -207,7 +208,7 @@ describe("the sitemap routes", () => {
   };
 
 
-  it("the index: the same de and en files robots.txt names, dated from the catalogue, no charging file", async () => {
+  it("the index: the same files robots.txt names, dated from the catalogue, no charging file", async () => {
     const r = await body(indexRoute(ctx("de")) as Promise<Response>);
     expect(r.status).toBe(200);
     const days = { stations: "2026-12-01", roads: "2026-11-02" };
@@ -225,10 +226,10 @@ describe("the sitemap routes", () => {
     expect(r.text).toBe(sitemapIndexXml(indexFiles()));
   });
 
-  it("robots.txt is the same with the switch on: the de and en files, the parted kinds by their kind index alone", () => {
+  it("robots.txt is the same with the switch on: every file, the parted kinds by their kind index alone", () => {
     const on = robotsBody({ VIAFREI_API_URL: API_BASE });
     expect(on).toBe(robotsBody({}));
-    expect(on.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(21); // the fuel indexes since the owner ruling 2026-12-21 (supersedes #1167 S1)
+    expect(on.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(ALL_SITEMAPS.length);
     expect(on).not.toMatch(/Sitemap: .*(?:energy|-\d+\.xml$)/mu);
   });
 
@@ -242,6 +243,7 @@ describe("the sitemap routes", () => {
     respond = catalogueReply(ROWS);
     const good = await body(stationsRoute(ctx("en")) as Promise<Response>);
     expect(good.status).toBe(200);
+    sitemapOutdated();
     clearSitemapApiCache();
     clearSiteApiCache();
     respond = () => problem(503, "unavailable");
@@ -264,6 +266,7 @@ describe("the sitemap routes", () => {
     const none = (): Promise<boolean[]> => Promise.all(["A1", "A320"].map((road) => hasNoExits(sitemapApiCache(API_BASE), road)));
     expect(await none()).toEqual([false, true]);
     // the cache's copy gone (its day over, or a new list refused) and the register failing
+    sitemapOutdated();
     clearSitemapApiCache();
     clearSiteApiCache();
     register = fail;
@@ -318,11 +321,25 @@ describe("the sitemap routes", () => {
     const asked = async (): Promise<readonly (boolean | null)[]> => Promise.all(["b51", "nw/l249", "b2"].map((id) => roadIsLasting(sitemapApiCache(API_BASE), id)));
     expect(await asked()).toEqual([true, true, false]);
     clearSitemapApiCache();
+    sitemapOutdated();
     respond = () => problem(503, "unavailable");
     expect(await asked()).toEqual([true, true, false]);
     expect(await body(roadsRoute(ctx("de")) as Promise<Response>)).toEqual({ status: 200, text: good.text, degraded: "1" });
     clearHeldRoads();
     expect(await asked()).toEqual([null, null, null]);
+  });
+
+  it("another list a page has read is another file at once, the exits' and the roads': no page says one thing and its file another", async () => {
+    const road = async (): Promise<readonly string[]> => locs((await body(roadsRoute(ctx("de")) as Promise<Response>)).text);
+    const exit = async (): Promise<number> => locs((await body(exitsRoute(ctx("de")) as Promise<Response>)).text).length;
+    expect([(await road()).length, await exit()]).toEqual([2, 3]);
+    clearSitemapApiCache();
+    respond = catalogueReply({ ...ROWS, roads: [ROWS.roads[0]!, { slug: "b2", lastModified: null, permanent: true }] });
+    register = registerReply(REGISTER.slice(1));
+    // the files are still fresh, but a page reads the lists anew
+    expect(await roadIsLasting(sitemapApiCache(API_BASE), "b2")).toBe(true);
+    expect(await exitVerdict(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe("unlisted");
+    expect([await road(), await exit()]).toEqual([["https://viafrei.de/de/road/b51", "https://viafrei.de/de/road/b2"], 1]);
   });
 
   it("the road file lists the lasting roads alone; an answer without one is no list and never an empty file", async () => {
@@ -332,6 +349,7 @@ describe("the sitemap routes", () => {
     expect(locs(good.text)).toEqual(["https://viafrei.de/de/road/b51", "https://viafrei.de/de/road/nw/l249"]);
     // the API is up and its catalogue answers, but no road is lasting yet: the last file stands, marked degraded
     clearSitemapApiCache();
+    sitemapOutdated();
     respond = catalogueReply({ ...ROWS, roads: [passing] });
     expect(await body(roadsRoute(ctx("de")) as Promise<Response>)).toEqual({ status: 200, text: good.text, degraded: "1" });
     // a process that never held one says so
@@ -419,8 +437,38 @@ describe("the sitemap routes", () => {
     expect(asks("stations")).toBe(before[0]);
   });
 
-  it("another language answers 404 before the API is asked", async () => {
-    for (const r of [placesRoute, motorwaysRoute, exitsRoute, stationsRoute, roadsRoute, statesRoute]) expect(((await r(ctx("fr"))) as Response).status).toBe(404);
+  it("what is no language of the site answers 404 before the API is asked", async () => {
+    for (const r of [placesRoute, motorwaysRoute, exitsRoute, stationsRoute, roadsRoute, statesRoute]) expect(((await r(ctx("xx"))) as Response).status).toBe(404);
     expect(m.calls).toEqual([]);
+  });
+
+  it("the 22 languages cost one read and one kept file a list: the first writes it, nobody asks the API again while it is fresh", async () => {
+    const routes = { places: placesRoute, motorways: motorwaysRoute, exits: exitsRoute, stations: stationsRoute, roads: roadsRoute, states: statesRoute };
+    for (const [kind, route] of Object.entries(routes)) {
+      // two rounds of every language, and the languages of a round all at once
+      for (const round of [1, 2]) for (const r of await Promise.all(LIVE_LANGS.map((l) => body(route(ctx(l)) as Promise<Response>)))) expect([r.status, r.degraded], `${kind}, round ${String(round)}`).toEqual([200, null]);
+      // not even when the lists' own cache has let go of the list
+      clearSitemapApiCache();
+      clearSiteApiCache();
+    }
+    // places, the motorways, their junctions, stations, roads, the Länder
+    expect(m.calls).toHaveLength(6);
+    expect(heldSitemaps().lists).toBe(6);
+  });
+
+  it("a file is written anew from the API's list after its time, and served from the kept one until then", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const asked = async (): Promise<readonly string[]> => locs((await body(placesRoute(ctx("fr")) as Promise<Response>)).text);
+      const first = await asked();
+      respond = catalogueReply({ ...ROWS, places: [...ROWS.places, { slug: "bonn", lastModified: null }] });
+      vi.advanceTimersByTime(CATALOGUE_RULE.freshMs - 1);
+      expect(await asked()).toEqual(first);
+      vi.advanceTimersByTime(1);
+      clearSitemapApiCache();
+      expect(await asked()).toEqual([...first, "https://viafrei.de/fr/place/bonn"]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

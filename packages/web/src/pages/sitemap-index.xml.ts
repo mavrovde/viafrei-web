@@ -1,7 +1,7 @@
 /**
  * `/sitemap-index.xml` (#715, 2.1.13): every sitemap of the site with its real lastmod (`site/sitemaps.ts`). Since
  * #1041 the station files' lastmod is the newest day of the station list, read with the sitemaps' deadline.
- * Since #49 it names the indexable languages' files only (de, en: `SITEMAP_LANGS` in `site/sitemaps.ts`). Since the owner's
+ * It names every language's files (`SITEMAP_LANGS` in `site/sitemaps.ts`). Since the owner's
  * order of 2026-12-21 it names every PART of the charging, fuel and stop files directly (`lib/sitemap-parts.ts`), never
  * their kind indexes: an index may not nest another. A kind whose total this process never read is left out until it is.
  */

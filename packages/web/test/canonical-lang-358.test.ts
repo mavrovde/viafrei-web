@@ -1,15 +1,17 @@
 /**
- * Copy or translation, page by page (viafrei-web#358): every kind of page is rendered whole in every language over the
- * API's stand-in, and what it says decides what its head must say. A page whose text is still German names the German
- * page as its original and no alternate; a translated page names itself, the other translations and German, and each of
- * them names it back.
+ * Copy or translation, page by page (viafrei-web#358): every kind of page (`CASES`, held by `canonical-query-358.test.ts` to
+ * be every page file) is rendered whole in every language over the API's stand-in, and what it says decides what its head
+ * must say. A page whose text is still German names the German page as its original and no alternate; a translated page
+ * names itself, the other translations and German, and each of them names it back: all of them answer 200 and may be
+ * indexed. The sitemaps list exactly the pages that name themselves.
  */
-import { all, first, parse, type El, type Node } from "@viafrei/design/testing";
+import { all, first, parse, text, type El, type Node } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isCopy, isTranslated, translatedShare, type PagePart } from "../src/i18n/original.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
-import { LIVE_LANGS, PAGES, type Lang } from "../src/site/pages.js";
+import { LIVE_LANGS, PAGES, pathFor, type Lang } from "../src/site/pages.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
+import { sitemapFiles } from "./sitemap-files.js";
 import { CASES, startSitePages, type SitePages } from "./site-pages.js";
 
 const OTHERS: readonly Lang[] = LIVE_LANGS.filter((l) => l !== "de");
@@ -23,8 +25,8 @@ function saidOf(html: string, lang: Lang): readonly Said[] {
   const out: Said[] = [];
   const walk = (n: Node, within: string): void => {
     if (!("tag" in n)) {
-      const text = n.text.replace(/\s+/gu, " ").trim();
-      if (text !== "") out.push({ text, lang: within });
+      const words = n.text.replace(/\s+/gu, " ").trim();
+      if (words !== "") out.push({ text: words, lang: within });
       return;
     }
     if (SILENT.has(n.tag) || asItIs(n)) return;
@@ -46,8 +48,11 @@ const headOf = (html: string): Head => ({
 });
 
 let site: SitePages;
+/** Every page address the sitemaps list, over the same stand-in. */
+let listed: ReadonlySet<string>;
 beforeAll(async () => {
   site = await startSitePages();
+  listed = new Set((await sitemapFiles()).filter((f) => !f.index).flatMap((f) => f.names));
 }, 180_000);
 afterAll(() => site.close());
 
@@ -80,24 +85,31 @@ describe("a page in another language: a copy of the German one, or a translation
       const names = at(copy ? "de" : l);
       expect(headOf(html(l)), l).toEqual({ canonical: [names], card: [names], alternates: copy ? {} : alternates, menu: LIVE_LANGS.length });
       // no language is kept out of the index: a copy says where the original stands, and that is all
-      expect(all(html(l), 'meta[name="robots"]').map((e) => e.attrs["content"]).filter((x) => c.path !== "/search" && /noindex/u.test(String(x))), l).toEqual([]);
+      const closed = all(html(l), 'meta[name="robots"]').some((e) => /noindex/u.test(String(e.attrs["content"])));
+      expect(closed, l).toBe(c.path === "/search");
+      expect(listed.has(at(l)), `${at(l)} in a sitemap`).toBe(!copy && !closed);
     }
   }, 240_000);
+
+  it("the languages have valid codes", () => {
+    // ISO 639-1 as hreflang takes it: a code the runtime's language data knows by a name of its own
+    const names = new Intl.DisplayNames(["en"], { type: "language", fallback: "none" });
+    for (const l of LIVE_LANGS) expect([l, /^[a-z]{2}$/u.test(l), names.of(l) !== undefined]).toEqual([l, true, true]);
+  });
 
   it("the only copies are the privacy notice's, in the twenty languages it is not written in", () => {
     const copies = PAGES.flatMap((p) => LIVE_LANGS.filter((l) => isCopy(p.id, l)).map((l) => `${p.id} ${l}`));
     expect(copies).toEqual(OTHERS.filter((l) => l !== "en").map((l) => `datenschutz ${l}`));
   });
 
-  it("the page sitemap lists no copy, neither as an address nor as an alternate, and still every page in de and en", () => {
-    const urls = sitemapXml().split("<url>").slice(1).map((u) => ({ loc: /<loc>([^<]+)<\/loc>/u.exec(u)?.[1], languages: [...u.matchAll(/hreflang="([^"]+)"/gu)].map((m) => m[1]) }));
-    expect(urls).toHaveLength((PAGES.length - 1) * 2);
-    for (const u of urls) expect(u.languages, u.loc).toEqual([...(u.loc?.endsWith("/datenschutz") === true ? ["de", "en"] : LIVE_LANGS), "x-default"]);
+  it("the page sitemap lists every page in every language, but no copy", () => {
+    const listed = all(sitemapXml(), "loc").map((e) => text(e));
+    expect(listed).toEqual(PAGES.filter((p) => p.id !== "404").flatMap((p) => LIVE_LANGS.filter((l) => !isCopy(p.id, l)).map((l) => `${SITE_ORIGIN}${pathFor(p.id, l)}`)));
   });
 });
 
 describe("the share that is translated", () => {
-  const part = (text: string, german = false): PagePart => ({ text, german });
+  const part = (words: string, german = false): PagePart => ({ text: words, german });
   it("is counted by the length of the text, spaces once", () => {
     expect(translatedShare([part("abc"), part("d", true)])).toBe(0.75);
     expect(translatedShare([part("a \n  b"), part("cde", true)])).toBe(0.5);

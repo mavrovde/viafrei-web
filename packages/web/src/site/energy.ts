@@ -15,7 +15,7 @@
  * pages; the sitemap addresses answer 404.
  *
  * THE FUEL SITEMAPS (owner ruling 2026-12-21, supersedes #1167 S1, which kept every fuel station page out of every
- * list): `/sitemap-fuel-<lang>.xml` and its parts name each fuel station page's address and lastmod, in de and en
+ * list): `/sitemap-fuel-<lang>.xml` and its parts name each fuel station page's address and lastmod, in every language
  * only, never a price or other station data (`site/sitemaps.ts`). `llms*.txt` still names no `/<lang>/fuel/<slug>`
  * URL, and the corpus crawlers stay off `/<lang>/fuel` in robots.txt.
  */

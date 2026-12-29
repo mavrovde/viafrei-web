@@ -65,47 +65,42 @@ function paramsOf(file: string): Record<string, string>[] {
   return file.includes("[part]") ? langs.flatMap((p) => ["1", "2"].map((part) => ({ ...p, part }))) : langs;
 }
 
-describe("owner ruling 2026-12-21 (supersedes #1167 S1): the fuel station pages are listed, in de and en, by address alone", () => {
+describe("owner ruling 2026-12-21 (supersedes #1167 S1): the fuel station pages are listed by address alone", () => {
   const files = readdirSync(PAGES_DIR).filter((f) => /^sitemap.*\.xml\.ts$/u.test(f));
 
-  it("reads the sitemap route files (a sweep of nothing would agree with anything); one is the fuel route, declared in de and en", () => {
+  it("reads the sitemap route files (a sweep of nothing would agree with anything); one is the fuel route, declared in every language", () => {
     expect(files.length).toBeGreaterThanOrEqual(12); // eleven with the charging and stop files, twelve with the fuel file (owner ruling 2026-12-21)
     expect(files.filter((f) => f.includes("fuel"))).toEqual(["sitemap-fuel-[file].xml.ts"]);
     expect(ALL_SITEMAPS.filter((p) => p.includes("fuel"))).toEqual(SITEMAP_LANGS.map((l) => `/sitemap-fuel-${l}.xml`));
   });
 
-  it("every sitemap every route file serves, in every language: fuel pages only in the de/en fuel parts, addresses and lastmod alone", async () => {
-    const bodies: [string, string, number][] = [];
+  it("every sitemap every route file serves, in every language: fuel pages only in the fuel parts, addresses and lastmod alone", async () => {
+    const bodies: [string, string][] = [];
     for (const f of files) {
       const mod = (await import(join(PAGES_DIR, f))) as Route;
       for (const params of paramsOf(f)) {
         const res = await mod.GET({ params, request: new Request("https://viafrei.de/") } as unknown as APIContext);
-        bodies.push([`${f} ${JSON.stringify(params)}`, await res.text(), res.status]);
+        bodies.push([`${f} ${JSON.stringify(params)}`, await res.text()]);
       }
     }
     // the sweep served every route file
     expect(bodies.length).toBeGreaterThanOrEqual(files.length);
     const listed: string[] = [];
-    for (const [where, body, status] of bodies) {
+    for (const [where, body] of bodies) {
       for (const d of STATION_DATA) expect(body.includes(d), `${where} carries ${d}`).toBe(false);
       expect(body, where).not.toMatch(/<(?:price|image|news|video)[\s:>]/u);
-      const fuelPart = /^sitemap-fuel-\[file\]\.xml\.ts \{"file":"(de|en)-\d+"\}$/u.exec(where);
+      const fuelPart = /^sitemap-fuel-\[file\]\.xml\.ts \{"file":"([a-z]{2})-\d+"\}$/u.exec(where);
       const pages = [...body.matchAll(FUEL_URL)];
       if (fuelPart === null) expect(pages.map((p) => p[0]), where).toEqual([]);
       else for (const p of pages) expect(p[1], where).toBe(fuelPart[1]);
       listed.push(...pages.map((p) => p[0]));
-      // a fuel file of another language is a 404, as for every parted kind
-      const lang = /^sitemap-fuel-\[file\]\.xml\.ts \{"file":"([a-z]{2})/u.exec(where)?.[1];
-      if (lang !== undefined && !(SITEMAP_LANGS as readonly string[]).includes(lang)) expect(status, where).toBe(404);
-      // a fuel sitemap named anywhere is a de or en one
-      for (const s of body.matchAll(/sitemap-fuel-([a-z]{2})/gu)) expect(SITEMAP_LANGS as readonly string[], where).toContain(s[1]);
     }
-    // the de and en parts list every planted page, each once per language
+    // the parts list every planted page, each once per language
     expect([...new Set(listed)].sort()).toEqual(SITEMAP_LANGS.flatMap((l) => PLANTED.map((s) => `/${l}/fuel/${s}`)).sort());
     expect(asked.filter((p) => p === "/v1/catalogue/fuel").length).toBeGreaterThan(0);
   });
 
-  it("robots.txt names the fuel index in de and en and keeps the corpus crawlers off every fuel page; llms*.txt names no fuel station URL", () => {
+  it("robots.txt names the fuel index in every language and keeps the corpus crawlers off every fuel page; llms*.txt names no fuel station URL", () => {
     const robots = robotsTxt();
     expect(robots.match(/^Sitemap: .*fuel.*$/gmu)).toEqual(SITEMAP_LANGS.map((l) => `Sitemap: https://viafrei.de/sitemap-fuel-${l}.xml`));
     for (const l of LIVE_LANGS) expect(CORPUS_DISALLOW, l).toContain(`/${l}/fuel`);

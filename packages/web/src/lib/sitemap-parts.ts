@@ -1,7 +1,7 @@
 /**
  * The parted sitemaps (owner 2026-12-21): every charging site page, every fuel station page (owner ruling 2026-12-21,
  * supersedes #1167 S1) and every stop page around a station that answers 200 (owner 2026-12-22, which reverses the
- * 2026-11-15 rule of listing only stops with a departure: no such filter), in de and en, from viafrei-api's
+ * 2026-11-15 rule of listing only stops with a departure: no such filter), in every language, from viafrei-api's
  * GET /v1/catalogue/{kind} (kinds `charging`, `fuel`, `stops`). The shape is `site/sitemaps.ts`'s rule: `/sitemap-<kind>-<lang>.xml` is always an index of the numbered
  * urlset parts `/sitemap-<kind>-<lang>-<n>.xml`, and `/sitemap-index.xml` names the parts, never the kind index.
  *
@@ -25,15 +25,15 @@
  *   this process built for it (the warm-up builds every part at boot), else name it without a lastmod.
  */
 import { createApiCache, siteApiLimiter, type ApiCache } from "../api/cache.js";
-import type { Lang } from "../site/pages.js";
+import { DEFAULT_LANG, type Lang } from "../site/pages.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
 import { isStationSlug } from "../site/stations.js";
 import { stationStopPath, STOP_KEY } from "../features/station/stops.js";
 import { isLang } from "../i18n/index.js";
 import { readEnv } from "./env.js";
-import { SITEMAP_LANGS, SITEMAP_PART_KINDS, isSitemapLang, partLangXml, partSitemap, sitemapIndexXml, newestDay, type SitemapPartKind } from "../site/sitemaps.js";
+import { SITEMAP_LANGS, SITEMAP_PART_KINDS, partLangXml, partSitemap, sitemapIndexXml, newestDay, type SitemapPartKind } from "../site/sitemaps.js";
 import { CATALOGUE_PATH, CATALOGUE_RULE, SITEMAP_API_TIMEOUT_MS, cataloguePageOf, type CatalogueRow } from "./sitemap-api.js";
-import { sitemapAnswer, SITEMAP_RETRY_AFTER_S } from "./sitemap-held.js";
+import { sitemapAnswer, sitemapInLang, SITEMAP_RETRY_AFTER_S, type SitemapWritten } from "./sitemap-held.js";
 import { SETTINGS } from "./settings.js";
 
 /** The most addresses one part lists (the protocol's 50,000 at most). */
@@ -93,7 +93,7 @@ export function partEntriesOf(kind: SitemapPartKind, rows: readonly CatalogueRow
   });
 }
 
-/** The newest day of each part this process built (`<kind>-<n>`: the same in both languages), and each kind's last total. */
+/** The newest day of each part this process built (`<kind>-<n>`: the same in every language), and each kind's last total. */
 const partDays = new Map<string, string | null>();
 const lastTotals = new Map<SitemapPartKind, number>();
 
@@ -102,9 +102,9 @@ export function forgetPartsCacheForTest(): void {
   shared = null;
 }
 
-/** The held body's key of a kind index, and of one of its parts. */
+/** The held body's key of a kind index in a language, and of a part, kept once for all languages. */
 const partedKey = (kind: SitemapPartKind, lang: Lang): string => `sitemap-${kind}-${lang}`;
-const partKey = (kind: SitemapPartKind, lang: Lang, n: number): string => `sitemap-${kind}-${lang}-${String(n)}`;
+const partKey = (kind: SitemapPartKind, n: number): string => `sitemap-${kind}-${String(n)}`;
 
 /**
  * The catalogue's total of `kind` (a page of one record), remembered as its last total; else the last total this
@@ -139,9 +139,22 @@ export async function sitemapPartedIndex(kind: SitemapPartKind, lang: Lang, apiU
   return sitemapAnswer(partedKey(kind, lang), xml, SITEMAP_RETRY_AFTER_S);
 }
 
+/** Part `n` of `kind` written in German from its catalogue page read now; null when the page gives no file. */
+async function partWritten(cache: ApiCache, kind: SitemapPartKind, n: number, size: number): Promise<SitemapWritten | null> {
+  const page = await readPartPage(cache, kind, (n - 1) * size, size);
+  if (page === null) return null;
+  if (page.total > 0) lastTotals.set(kind, page.total);
+  const entries = partEntriesOf(kind, page.rows);
+  const xml = partLangXml(DEFAULT_LANG, entries);
+  if (entries.length === 0 || Buffer.byteLength(xml, "utf8") > SITEMAP_PART_MAX_BYTES) return null;
+  partDays.set(`${kind}-${String(n)}`, newestDay(entries.map((e) => e.day)));
+  return { xml };
+}
+
 /**
- * The answer for `/sitemap-<kind>-<lang>-<n>.xml`: the part built from its catalogue page read now (and kept), else
- * the last body this process built for it (degraded), else the 503; a 404 for a part past the last one.
+ * The answer for `/sitemap-<kind>-<lang>-<n>.xml`: the part kept for all languages while it is fresh, else written from
+ * its catalogue page read now, else the last one this process wrote (degraded), else the 503; a 404 for a part past the
+ * last one.
  */
 export async function sitemapPart(kind: SitemapPartKind, lang: Lang, n: number, apiUrl: string, size: number = SITEMAP_PART_MAX_URLS): Promise<Response> {
   const cache = sitemapPartsCache(apiUrl);
@@ -150,33 +163,22 @@ export async function sitemapPart(kind: SitemapPartKind, lang: Lang, n: number, 
   // API is asked, so no client makes the site ask the API, or fill its caches, with offsets past the list. With no
   // total known yet, the total is read first from the one-record page (one key for every part number); with none given,
   // no part can be told in range: the held body (only ever built for a part in range) else the 503, the offset unasked.
-  let known = lastTotals.get(kind);
-  if (known === undefined) {
-    const total = await readPartTotal(cache, kind);
-    if (total === null) return sitemapAnswer(partKey(kind, lang, n), null, SITEMAP_RETRY_AFTER_S);
-    known = total;
-  }
-  if (known !== undefined && n > partCountOf(known, size)) return new Response(null, { status: 404 });
-  const page = await readPartPage(cache, kind, (n - 1) * size, size);
-  if (page !== null && page.total > 0 && n > partCountOf(page.total, size)) return new Response(null, { status: 404 });
-  const entries = page === null ? [] : partEntriesOf(kind, page.rows);
-  let xml = entries.length === 0 ? null : partLangXml(lang, entries);
-  if (xml !== null && Buffer.byteLength(xml, "utf8") > SITEMAP_PART_MAX_BYTES) xml = null;
-  if (xml !== null && page !== null) {
-    lastTotals.set(kind, page.total);
-    partDays.set(`${kind}-${String(n)}`, newestDay(entries.map((e) => e.day)));
-  }
-  return sitemapAnswer(partKey(kind, lang, n), xml, SITEMAP_RETRY_AFTER_S);
+  const past = (): boolean => n > partCountOf(lastTotals.get(kind) ?? Number.POSITIVE_INFINITY, size);
+  const known = lastTotals.has(kind) || (await readPartTotal(cache, kind)) !== null;
+  if (past()) return new Response(null, { status: 404 });
+  const answer = await sitemapInLang(partKey(kind, n), lang, () => (known ? partWritten(cache, kind, n, size) : Promise.resolve(null)), SITEMAP_RETRY_AFTER_S);
+  // the list read just now may have become shorter
+  return past() ? new Response(null, { status: 404 }) : answer;
 }
 
-/** The boot warm-up of one parted kind in one language: its index, then every part its total gives. */
-export async function warmParted(kind: SitemapPartKind, lang: Lang, apiUrl: string, size: number = SITEMAP_PART_MAX_URLS): Promise<{ readonly files: number; readonly held: number }> {
+/** The boot warm-up of one parted kind: its index, then every part its total gives, each part for all languages. */
+export async function warmParted(kind: SitemapPartKind, apiUrl: string, size: number = SITEMAP_PART_MAX_URLS): Promise<{ readonly files: number; readonly held: number }> {
   let files = 1;
-  let held = (await sitemapPartedIndex(kind, lang, apiUrl, size)).status === 200 ? 1 : 0;
+  let held = (await sitemapPartedIndex(kind, DEFAULT_LANG, apiUrl, size)).status === 200 ? 1 : 0;
   const total = lastTotals.get(kind) ?? 0;
   for (let n = 1; n <= partCountOf(total, size); n++) {
     files += 1;
-    if ((await sitemapPart(kind, lang, n, apiUrl, size)).status === 200) held += 1;
+    if ((await sitemapPart(kind, DEFAULT_LANG, n, apiUrl, size)).status === 200) held += 1;
   }
   return { files, held };
 }
@@ -199,12 +201,12 @@ export function clearSitemapParts(): void {
 
 /**
  * The GET of `/sitemap-<kind>-[file].xml`: the kind index for `<lang>`, part n for `<lang>-<n>`; a 404 before the API
- * is asked for a language other than de and en (`SITEMAP_LANGS`) or a file name in neither shape.
+ * is asked for what is no language of the site or a file name in neither shape.
  */
 export function partedRoute(kind: SitemapPartKind): (ctx: { readonly params: Readonly<Record<string, string | undefined>> }) => Promise<Response> {
   return async ({ params }) => {
     const f = partFileOf(params["file"] ?? "");
-    if (f === null || !isLang(f.lang) || !isSitemapLang(f.lang)) return new Response(null, { status: 404 });
+    if (f === null || !isLang(f.lang)) return new Response(null, { status: 404 });
     const apiUrl = readEnv().apiUrl;
     return f.n === 0 ? sitemapPartedIndex(kind, f.lang, apiUrl) : sitemapPart(kind, f.lang, f.n, apiUrl);
   };

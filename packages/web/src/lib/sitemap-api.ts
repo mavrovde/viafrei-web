@@ -5,7 +5,7 @@
  *
  * - **The exits** and the last good road list have modules of their own, which the pages read too (`exit-list.ts`,
  *   `road-list.ts`).
- * - **What is listed**: the de and en files robots.txt names, nothing else (viafrei-web#49): the place, motorway, exit, station,
+ * - **What is listed**: the files robots.txt names, nothing else: the place, motorway, exit, station,
  *   road and Land files and the index. The charging, fuel and stop files (owner 2026-12-21) read their kinds one part
  *   at a time through their own cache (`sitemap-parts.ts`), never through this one.
  * - **The days**: a station's and a road's the UTC day its record last changed. A record without one (`lastModified:
@@ -98,7 +98,7 @@ export const nextCursorOf = (p: unknown): string | null => (isObj(p) && p["hasMo
 /**
  * Every record of `kind`, following the catalogue's cursor; null when a page is not given, is not the kind asked, holds
  * a record without a slug or with a lastModified that is no instant, or when the pages do not add up to the stated
- * total. The language is not part of the answer (slugs and instants): one read serves both sitemap languages.
+ * total. The language is not part of the answer (slugs and instants): one read serves every language.
  */
 export async function readCatalogue(cache: ApiCache, kind: SitemapCatalogueKind, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<readonly CatalogueRow[] | null> {
   const rows: CatalogueRow[] = [];

@@ -10,6 +10,7 @@ import type { ApiCache } from "../api/cache.js";
 import { type ExitAddress, type ExitRegister, exitRegisterOf } from "../features/motorway/exit-register.js";
 import { SETTINGS } from "./settings.js";
 import { MOTORWAYS_PATH, SITEMAP_API_TIMEOUT_MS, sitemapApiCache } from "./sitemap-api.js";
+import { sitemapOutdated } from "./sitemap-held.js";
 
 const REGISTER_PARAMS = { with_exits: true } as const;
 
@@ -43,6 +44,8 @@ export async function readExits(cache: ApiCache, timeoutMs: number = SITEMAP_API
   const a = await cache.get<unknown, typeof MOTORWAYS_PATH>(MOTORWAYS_PATH, REGISTER_PARAMS, { apiLang: "de", timeoutMs });
   const register = a.state === "fresh" || a.state === "stale" ? registerOf(a.envelope.data) : null;
   if (register !== null) {
+    // the exit file and the pages say one thing: another list is another file
+    if (register !== heldExits) sitemapOutdated("sitemap-exits");
     heldExits = register;
     return { register, held: false };
   }

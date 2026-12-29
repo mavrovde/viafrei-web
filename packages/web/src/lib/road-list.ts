@@ -9,6 +9,7 @@
  */
 import type { ApiCache } from "../api/cache.js";
 import { readCatalogue, roadEntriesOf, SITEMAP_API_TIMEOUT_MS } from "./sitemap-api.js";
+import { sitemapOutdated } from "./sitemap-held.js";
 
 type RoadEntries = NonNullable<ReturnType<typeof roadEntriesOf>>;
 /** The road list, `held` when the catalogue gave none now and this is the last one this process read whole. */
@@ -17,11 +18,16 @@ type RoadList = { readonly entries: RoadEntries; readonly held: boolean };
 /** The last road list this process read whole. */
 let heldRoads: RoadEntries | null = null;
 
+/** Whether two lists name the same roads in the same order. */
+const sameRoads = (a: RoadEntries, b: RoadEntries): boolean => a.length === b.length && a.every((e, i) => e.id === b[i]?.id);
+
 /** The catalogue's road list, else the last one this process read; null when it never read one. */
 export async function readRoads(cache: ApiCache, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<RoadList | null> {
   const rows = await readCatalogue(cache, "roads", timeoutMs);
   const entries = rows === null ? null : roadEntriesOf(rows);
   if (entries === null) return heldRoads === null ? null : { entries: heldRoads, held: true };
+  // the road file and the pages say one thing: another list is another file
+  if (heldRoads === null || !sameRoads(heldRoads, entries)) sitemapOutdated("sitemap-roads");
   heldRoads = entries;
   return { entries, held: false };
 }

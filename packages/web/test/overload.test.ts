@@ -138,27 +138,27 @@ describe("#1205: a sitemap the digest did not answer serves its last list, never
     clearHeldSitemaps();
   });
 
-  it("every sitemap route answers through sitemapAnswer and none answers its own 503", () => {
+  it("every sitemap route answers through the held store and none answers its own 503", () => {
     const dir = join(REPO, "packages/web/src/pages");
     const files = readdirSync(dir).filter((f) => /^sitemap-\w+-\[lang\]\.xml\.ts$/.test(f));
     expect(files.length).toBe(6);
-    // each route answers through the shared builder (the one the boot warm-up builds with), which answers through sitemapAnswer
+    // each route answers through the shared builder (the one the boot warm-up builds with), which answers through sitemapInLang
     for (const f of files) {
       const src = readFileSync(join(dir, f), "utf8");
       const kind = /^sitemap-(\w+)-/.exec(f)?.[1] ?? "";
-      expect(src, f).toContain(`return sitemapFile("${kind}", lang,`);
+      expect(src, f).toContain(`export const GET: APIRoute = langRoute("${kind}");`);
       expect(src, f).not.toMatch(/status:\s*503/);
     }
     const builder = readFileSync(join(REPO, "packages/web/src/lib/sitemap-files.ts"), "utf8");
-    expect(builder.match(/return sitemapAnswer\(/g)?.length).toBe(6);
+    expect(builder.match(/ sitemapInLang\(/g)?.length).toBe(1);
     expect(builder).not.toMatch(/status:\s*503/);
     // the parted kinds (owner 2026-12-21; #49 A had retired the charging parts): one `[file]` route each, answering
-    // through `partedRoute`, whose index and part answers go through sitemapAnswer
+    // through `partedRoute`, whose index answers go through sitemapAnswer and whose parts through sitemapInLang
     const parted = readdirSync(dir).filter((f) => /^sitemap-\w+-\[file\]\.xml\.ts$/.test(f));
     expect(parted.sort()).toEqual(["sitemap-charging-[file].xml.ts", "sitemap-fuel-[file].xml.ts", "sitemap-stops-[file].xml.ts"]);
     for (const f of parted) expect(readFileSync(join(dir, f), "utf8"), f).toMatch(/export const GET: APIRoute = partedRoute\("\w+"\);/);
     const parts = readFileSync(join(REPO, "packages/web/src/lib/sitemap-parts.ts"), "utf8");
-    expect(parts.match(/return sitemapAnswer\(/g)?.length).toBeGreaterThanOrEqual(2);
+    expect([parts.match(/return sitemapAnswer\(/g)?.length, parts.match(/ sitemapInLang\(/g)?.length]).toEqual([1, 1]);
     expect(parts).not.toMatch(/status:\s*503/);
   });
 });

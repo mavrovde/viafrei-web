@@ -41,10 +41,10 @@ describe("the exit sitemaps (#1025)", () => {
     expect(all(exitsLangXml("de", exits), "lastmod")).toEqual([]);
     expect(locs(exitsLangXml("de", []))).toEqual([]);
   });
-  it("the index names the de and en exit files (#49), without a day; the station files with the station list's newest", () => {
+  it("the index names every language's exit file, without a day; the station files with the station list's newest", () => {
     const files = indexFiles("2000-01-02");
-    expect(files.filter((f) => f.path.startsWith("/sitemap-exits-"))).toEqual(["de", "en"].map((l) => ({ path: exitsSitemap(l as Lang), lastmod: null })));
-    for (const l of ["de", "en"] as const) expect(files.find((f) => f.path === stationsSitemap(l))?.lastmod, l).toBe("2000-01-02");
+    expect(files.filter((f) => f.path.startsWith("/sitemap-exits-"))).toEqual(LIVE_LANGS.map((l) => ({ path: exitsSitemap(l), lastmod: null })));
+    for (const l of LIVE_LANGS) expect(files.find((f) => f.path === stationsSitemap(l))?.lastmod, l).toBe("2000-01-02");
     expect(newestDay(["2026-10-01", null, "2026-10-03"])).toBe("2026-10-03");
   });
 });

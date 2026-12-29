@@ -118,7 +118,7 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_SEARCH_HELD_FRESH_MS` | 3600000 | 360000–36000000 | features/search/limits.ts `SEARCH_HELD_RULE` | The search's held lists: asked at most this often. |
 | `WEB_SEARCH_HELD_MAX_STALE_MS` | 86400000 | 8640000–864000000 | features/search/limits.ts `SEARCH_HELD_RULE` | The search's held lists: the last good list kept this long. |
 | `WEB_SITEMAP_API_TIMEOUT_MS` | 8000 | 800–80000 | lib/sitemap-api.ts `SITEMAP_API_TIMEOUT_MS` | The deadline of one list the sitemaps read: the lists are long, and no person waits for them. |
-| `WEB_CATALOGUE_FRESH_MS` | 10800000 | 1080000–108000000 | lib/sitemap-api.ts `CATALOGUE_RULE` | The sitemaps' catalogues: asked at most this often. |
+| `WEB_CATALOGUE_FRESH_MS` | 10800000 | 1080000–108000000 | lib/sitemap-api.ts `CATALOGUE_RULE`, lib/sitemap-held.ts `writtenNow` | The sitemaps' catalogues: asked at most this often; and how long a written file is served, in every language, before it is written anew. |
 | `WEB_CATALOGUE_MAX_STALE_MS` | 86400000 | 8640000–864000000 | lib/sitemap-api.ts `CATALOGUE_RULE` | The sitemaps' catalogues: the last good list kept this long. |
 | `WEB_CATALOGUE_PAGE_LIMIT` | 50000 | 5000–500000 | lib/sitemap-api.ts `CATALOGUE_PAGE_LIMIT` | The most the API gives in one page, and the most pages followed (a cursor that never ends is no list). |
 | `WEB_CATALOGUE_MAX_PAGES` | 20 | 2–200 | lib/sitemap-api.ts `CATALOGUE_MAX_PAGES` | The most catalogue pages one list reads. |
@@ -126,14 +126,14 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_SITEMAP_PLACES_INDEX_TIMEOUT_MS` | 8000 | 800–80000 | pages/sitemap-places.xml.ts `INDEX_TIMEOUT_MS` | The deadline of the places' index, which lists every town and takes longer than one tile. |
 | `WEB_PAGE_HELD_MAX_BYTES` | 8388608 | 1048576–83886080 | lib/page-held.ts `PAGE_HELD_MAX_BYTES` | Held crawler pages, gzip, in all. |
 | `WEB_PAGE_HELD_ENTRY_MAX_BYTES` | 1048576 | 131072–10485760 | lib/page-held.ts `PAGE_HELD_ENTRY_MAX_BYTES` | One held crawler page, gzip, at most. |
-| `WEB_SITEMAP_HELD_MAX` | 2000 | 200–20000 | lib/sitemap-held.ts `SITEMAP_HELD_MAX` | Bound of the held bodies: every sitemap address of every language and part, with room to spare. |
+| `WEB_SITEMAP_HELD_MAX` | 2000 | 200–20000 | lib/sitemap-held.ts `SITEMAP_HELD_MAX` | Bound of the held bodies: every list and part once, and every kind index in every language, with room to spare. |
 | `WEB_SITEMAP_HELD_MAX_BYTES` | 12582912 | 1310720–41943040 | lib/sitemap-held.ts `SITEMAP_HELD_MAX_BYTES` | Held sitemap bodies, gzip, in all. |
 | `WEB_SITEMAP_PART_MAX_URLS` | 20000 | 2000–50000 | lib/sitemap-parts.ts `SITEMAP_PART_MAX_URLS` | The most addresses one part file of the charging, fuel and stops sitemaps lists (the protocol's 50,000 at most); one part is one catalogue page read, so it also bounds that read's heap. |
 | `WEB_SITEMAP_PART_MAX_BYTES` | 52428800 | 5242880–52428800 | lib/sitemap-parts.ts `SITEMAP_PART_MAX_BYTES` | The most bytes one part file may have uncompressed (the protocol's 50 MB at most); a part over it is no file (the held body, else the 503). |
 | `WEB_SITEMAP_PARTS_STORE_BYTES` | 4194304 | 524288–41943040 | lib/sitemap-parts.ts `SITEMAP_PARTS_STORE_BYTES` | The heap the part files' own catalogue cache may hold; a page larger than it is served and not kept, and it never evicts the other sitemaps' lists. |
 | `WEB_SITEMAP_HELD_ENTRY_MAX_BYTES` | 1048576 | 131072–10485760 | lib/sitemap-held.ts `SITEMAP_HELD_ENTRY_MAX_BYTES` | One held sitemap body, gzip, at most. |
 | `WEB_SITEMAP_WARM_RETRY_MS` | 2000 | 200–20000 | lib/sitemap-warm.ts `SITEMAP_WARM_RETRY_MS` | The pause before the boot warm-up tries the sitemap files again that had no list to be built from (an API that has just started says not-ready), until WEB_SITEMAP_WARM_READY_MS has passed. |
-| `WEB_SITEMAP_WARM_READY_MS` | 30000 | 3000–120000 | lib/sitemap-warm.ts `SITEMAP_WARM_READY_MS` | The longest a fresh process answers `/healthz` 503 while it builds the de and en sitemap files from the API's lists (the boot warm-up); past it the process is ready anyway and logs `sitemap_warm_timeout`. |
+| `WEB_SITEMAP_WARM_READY_MS` | 30000 | 3000–120000 | lib/sitemap-warm.ts `SITEMAP_WARM_READY_MS` | The longest a fresh process answers `/healthz` 503 while it writes the sitemap files from the API's lists, once for all languages (the boot warm-up); past it the process is ready anyway and logs `sitemap_warm_timeout`. |
 | `WEB_PAGE_BUDGET_MS` | 2000 | 200–20000 | lib/page-budget.ts `PAGE_BUDGET_MS` | A person's page budget. |
 | `WEB_CRAWLER_PAGE_BUDGET_MS` | 8000 | 800–80000 | lib/page-budget.ts `CRAWLER_PAGE_BUDGET_MS` | A verified crawler's page budget. |
 | `WEB_PLACE_PAGE_BUDGET_MS` | 2000 | 200–20000 | lib/place-page.ts `PLACE_PAGE_BUDGET_MS` | A place page's budget. |
