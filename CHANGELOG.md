@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.36.0](https://github.com/mavrovde/viafrei-web/compare/v0.35.0...v0.36.0) (2026-12-29)
+
+
+### Added
+
+* **fuel:** every price says when it was refreshed; three crawlers by name ([#385](https://github.com/mavrovde/viafrei-web/issues/385)) ([3a05d56](https://github.com/mavrovde/viafrei-web/commit/3a05d56dae8a36175ddb806f0048acca96cea124))
+
 ## [0.35.0](https://github.com/mavrovde/viafrei-web/compare/v0.34.1...v0.35.0) (2026-12-29)
 
 
