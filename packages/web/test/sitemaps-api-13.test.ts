@@ -16,7 +16,8 @@ import { clearStationWarm, readStationIndex, warmStationIndex } from "../src/blo
 import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearSitemapApiCache, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
 import { EXITS_WARM_PAUSE_MS, clearHeldExits, exitVerdict, hasNoExits, warmExitList } from "../src/lib/exit-list.js";
 import { clearHeldRoads, roadIsLasting } from "../src/lib/road-list.js";
-import { clearHeldSitemaps, heldSitemaps, sitemapOutdated } from "../src/lib/sitemap-held.js";
+import { setLogSink } from "../src/lib/log.js";
+import { clearHeldSitemaps, heldSitemaps, sitemapInLang, sitemapOutdated, type SitemapWritten } from "../src/lib/sitemap-held.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { ALL_SITEMAPS, indexFiles, sitemapIndexXml } from "../src/site/sitemaps.js";
 import { STATES } from "../src/site/states.js";
@@ -209,6 +210,8 @@ describe("the sitemap routes", () => {
 
 
   it("the index: the same files robots.txt names, dated from the catalogue, no charging file", async () => {
+    // the catalogue answers that it holds none of the parted kinds: that is an answer, and the index has no part of them
+    respond = catalogueReply({ ...ROWS, charging: [], fuel: [], stops: [] });
     const r = await body(indexRoute(ctx("de")) as Promise<Response>);
     expect(r.status).toBe(200);
     const days = { stations: "2026-12-01", roads: "2026-11-02" };
@@ -220,10 +223,59 @@ describe("the sitemap routes", () => {
     expect(r.text).not.toMatch(FUEL);
   });
 
-  it("the index with no catalogue: every file named, none with a day the lists would have given", async () => {
-    respond = () => problem(503, "unavailable");
+  it("the index without the days of the lists: every file named, none with a day the lists would have given", async () => {
+    const parts = catalogueReply({ charging: [], fuel: [], stops: [] });
+    respond = (u) => (/\/(?:charging|fuel|stops)$/u.test(u.pathname) ? parts(u) : problem(503, "unavailable"));
     const r = await body(indexRoute(ctx("de")) as Promise<Response>);
     expect(r.text).toBe(sitemapIndexXml(indexFiles()));
+  });
+
+  it("a file whose writer fails is the last one kept, else the 503, and the log says it: never a 500 (viafrei-web#358)", async () => {
+    const lines: string[] = [];
+    const back = setLogSink((l) => lines.push(l));
+    try {
+      const fails = (): Promise<never> => Promise.reject(new Error("no slug"));
+      const none = await body(sitemapInLang("sitemap-x", "fr", fails, 300));
+      expect(none.status).toBe(503);
+      expect((await body(sitemapInLang("sitemap-x", "de", () => Promise.resolve({ xml: "<a/>" }), 300))).degraded).toBeNull();
+      sitemapOutdated("sitemap-x");
+      expect(await body(sitemapInLang("sitemap-x", "de", fails, 300))).toEqual({ status: 200, text: "<a/>", degraded: "1" });
+      expect(lines.filter((l) => l.includes("sitemap_write_failed") && l.includes("no slug") && l.includes("sitemap-x"))).toHaveLength(2);
+    } finally {
+      back();
+    }
+  });
+
+  it("a kept or held file is the answer for the time its crawler is told to wait, then the list is asked for again (viafrei-web#358)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      let asked = 0;
+      let gives: SitemapWritten | null = { xml: "<a/>" };
+      const get = () => body(sitemapInLang("sitemap-y", "de", () => (asked++, Promise.resolve(gives)), 300));
+      const later = (s: number): void => void vi.setSystemTime(Date.now() + s * 1000);
+      await get();
+      for (const [answer, text] of [[null, "<a/>"], [{ xml: "<b/>", degraded: true }, "<b/>"]] as const) {
+        gives = answer;
+        sitemapOutdated("sitemap-y");
+        const before = asked;
+        for (let i = 0; i < 44; i++) expect(await get()).toEqual({ status: 200, text, degraded: "1" });
+        later(299);
+        await get();
+        expect(asked - before).toBe(1);
+        later(1);
+        await get();
+        expect(asked - before).toBe(2);
+      }
+      // a list read now ends it at once, and is fresh for the catalogue's own time
+      gives = { xml: "<c/>" };
+      later(300);
+      expect(await get()).toEqual({ status: 200, text: "<c/>", degraded: null });
+      later(301);
+      expect(await get()).toEqual({ status: 200, text: "<c/>", degraded: null });
+      expect(asked).toBe(6);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("robots.txt is the same with the switch on: every file, the parted kinds by their kind index alone", () => {

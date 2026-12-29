@@ -108,12 +108,12 @@ const partKey = (kind: SitemapPartKind, n: number): string => `sitemap-${kind}-$
 
 /**
  * The catalogue's total of `kind` (a page of one record), remembered as its last total; else the last total this
- * process read; null when it never read one.
+ * process read; 0 when the catalogue says it holds none and never held any; null when no total was ever read.
  */
 async function readPartTotal(cache: ApiCache, kind: SitemapPartKind): Promise<number | null> {
   const page = await readPartPage(cache, kind, 0, 1);
   if (page !== null && page.total > 0) lastTotals.set(kind, page.total);
-  return lastTotals.get(kind) ?? null;
+  return lastTotals.get(kind) ?? page?.total ?? null;
 }
 
 /** The parts of `kind` in `lang` an index names, each dated by the last body built for it. */
@@ -121,11 +121,12 @@ function partFiles(kind: SitemapPartKind, lang: Lang, total: number, size: numbe
   return Array.from({ length: partCountOf(total, size) }, (_, i) => ({ path: partSitemap(kind, lang, i + 1), lastmod: partDays.get(`${kind}-${String(i + 1)}`) ?? null }));
 }
 
-/** Every part of every parted kind in the sitemap languages, for `/sitemap-index.xml`: a kind never read is left out. */
-export async function allPartFiles(apiUrl: string, size: number = SITEMAP_PART_MAX_URLS): Promise<readonly { readonly path: `/${string}`; readonly lastmod: string | null }[]> {
+/** Every part of every parted kind in the sitemap languages, for `/sitemap-index.xml`; null while a kind's total was never read: an index without a kind would say that its pages are gone. */
+export async function allPartFiles(apiUrl: string, size: number = SITEMAP_PART_MAX_URLS): Promise<readonly { readonly path: `/${string}`; readonly lastmod: string | null }[] | null> {
   const cache = sitemapPartsCache(apiUrl);
   const totals = await Promise.all(SITEMAP_PART_KINDS.map(async (k) => [k, await readPartTotal(cache, k)] as const));
-  return totals.flatMap(([k, total]) => (total === null ? [] : SITEMAP_LANGS.flatMap((l) => partFiles(k, l, total, size))));
+  const files = totals.map(([k, total]) => (total === null ? null : SITEMAP_LANGS.flatMap((l) => partFiles(k, l, total, size))));
+  return files.includes(null) ? null : files.flatMap((f) => f ?? []);
 }
 
 /**
@@ -164,7 +165,7 @@ export async function sitemapPart(kind: SitemapPartKind, lang: Lang, n: number, 
   // total known yet, the total is read first from the one-record page (one key for every part number); with none given,
   // no part can be told in range: the held body (only ever built for a part in range) else the 503, the offset unasked.
   const past = (): boolean => n > partCountOf(lastTotals.get(kind) ?? Number.POSITIVE_INFINITY, size);
-  const known = lastTotals.has(kind) || (await readPartTotal(cache, kind)) !== null;
+  const known = lastTotals.has(kind) || ((await readPartTotal(cache, kind)) ?? 0) > 0;
   if (past()) return new Response(null, { status: 404 });
   const answer = await sitemapInLang(partKey(kind, n), lang, () => (known ? partWritten(cache, kind, n, size) : Promise.resolve(null)), SITEMAP_RETRY_AFTER_S);
   // the list read just now may have become shorter

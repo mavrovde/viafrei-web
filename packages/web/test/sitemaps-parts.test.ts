@@ -181,15 +181,25 @@ describe("parts and kind indexes from the catalogue", () => {
     expect(named.filter((u) => /charging|fuel|stops/u.test(u)).every((u) => /-[a-z]{2}-[1-9]\d*\.xml$/u.test(u))).toBe(true);
   });
 
-  it("the site's index with no catalogue leaves out the kinds it never read; once read, they stay named", async () => {
-    respond = () => problem(503, "unavailable");
-    expect(locs((await text(indexRoute(ctx("de")) as Promise<Response>)).text).filter((u) => /charging|fuel|stops/u.test(u))).toEqual([]);
-    respond = catalogueReply(ROWS);
-    expect((await text(indexRoute(ctx("de")) as Promise<Response>)).text).toContain("sitemap-stops-en-1.xml");
+  it("the site's index is never a shorter one: the 503 while a kind's total was never read, then the last totals", async () => {
+    const index = () => text(indexRoute(ctx("de")) as Promise<Response>);
+    const whole = catalogueReply(ROWS);
+    // one kind alone that never answered is enough
+    for (const kind of SITEMAP_PART_KINDS) {
+      respond = (u) => (u.pathname.endsWith(`/${kind}`) ? problem(503, "unavailable") : whole(u));
+      expect(await index(), kind).toMatchObject({ status: 503, retry: "300" });
+      clearSitemapParts();
+    }
+    respond = whole;
+    const good = await index();
+    expect(good.text).toContain("sitemap-stops-en-1.xml");
     clearSitemapApiCache();
     clearSiteApiCache();
     respond = () => problem(503, "unavailable");
-    expect((await text(indexRoute(ctx("de")) as Promise<Response>)).text).toContain("sitemap-stops-en-1.xml");
+    expect(locs((await index()).text)).toEqual(locs(good.text));
+    // a process that lost its totals, but not its files, answers with the last index
+    clearSitemapParts();
+    expect(await index()).toMatchObject({ status: 200, text: expect.stringContaining("sitemap-stops-en-1.xml") as string, degraded: "1" });
   });
 });
 

@@ -8,7 +8,9 @@
  * A list's file is kept ONCE for all languages, in German (viafrei-web#358): its languages differ in the prefix of the
  * addresses alone (`urlsetIn`). It is written again from the API's list at most every `WEB_CATALOGUE_FRESH_MS`, by the
  * first request after that; until then no request asks the API or writes it anew. 22 languages so cost one read, one
- * writing and one kept body.
+ * writing and one kept body. A file that could not be written from a list read now (a held list, none, or a writer that
+ * failed) leaves the kept file the answer for the time a crawler is told to wait (`Retry-After`): then the API is asked
+ * again. With no file kept there is nothing to answer with, and each request asks it.
  *
  * #1205 review S8: bounded in BYTES, gzip-compressed, by the same store as the held pages (`held-store.ts`). Urlsets of
  * slugs compress at level 1 to roughly a tenth, so `SITEMAP_HELD_MAX_BYTES` (12 MiB since the charging, fuel and stop parts of 2026-12-21, some
@@ -20,6 +22,7 @@ import { DEGRADED_HEADER } from "./degraded.js";
 import { HeldStore } from "./held-store.js";
 import type { Lang } from "../site/pages.js";
 import { urlsetIn, XML_HEADERS } from "../site/sitemaps.js";
+import { logLine } from "./log.js";
 import { SETTINGS } from "./settings.js";
 import { emptyAnswer } from "../shared/answers.js";
 
@@ -57,23 +60,29 @@ export function sitemapAnswer(key: string, xml: string | null, retryAfterS = SIT
 /** A list's file written in German; `degraded` when the list is one held from before. */
 export type SitemapWritten = { readonly xml: string; readonly degraded?: boolean };
 
-/** Until when each list's file is served without asking for its list again (epoch ms). */
-const freshUntil = new Map<string, number>();
+/** Until when each list's kept file is served without asking for its list again (epoch ms), and whether it is one from before. */
+const freshUntil = new Map<string, { readonly at: number; readonly degraded: boolean }>();
 /** The files being written now: whoever asks meanwhile gets the same one. */
 const writing = new Map<string, Promise<SitemapWritten | null>>();
 
-async function writtenNow(key: string, write: () => Promise<SitemapWritten | null>): Promise<SitemapWritten | null> {
-  const w = await write();
+/** Writes the file; a writer that fails gives no file, and the log says so: a crawler gets the kept one or the 503, never a 500. */
+async function writtenNow(key: string, write: () => Promise<SitemapWritten | null>, retryAfterS: number): Promise<SitemapWritten | null> {
+  const w = await write().catch((err: unknown) => {
+    logLine(50, { kind: "sitemap_write_failed", key }, err instanceof Error ? err.message : "a sitemap file failed to be written");
+    return null;
+  });
   if (w !== null) store.set(key, w.xml, null);
-  if (w !== null && w.degraded !== true) freshUntil.set(key, Date.now() + SETTINGS.catalogueFreshMs);
+  const degraded = w === null || w.degraded === true;
+  freshUntil.set(key, { at: Date.now() + (degraded ? retryAfterS * 1000 : SETTINGS.catalogueFreshMs), degraded });
   return w;
 }
 
 /** The list's file `key` in `lang`: the kept one while it is fresh, else written now, else the last one kept (degraded), else the 503. */
 export async function sitemapInLang(key: string, lang: Lang, write: () => Promise<SitemapWritten | null>, retryAfterS: number): Promise<Response> {
-  const fresh = (freshUntil.get(key) ?? 0) > Date.now() ? store.get(key) : null;
-  if (fresh !== null) return answered(urlsetIn(lang, fresh.text), false);
-  const now = writing.get(key) ?? writtenNow(key, write).finally(() => writing.delete(key));
+  const until = freshUntil.get(key);
+  const fresh = until !== undefined && until.at > Date.now() ? store.get(key) : null;
+  if (until !== undefined && fresh !== null) return answered(urlsetIn(lang, fresh.text), until.degraded);
+  const now = writing.get(key) ?? writtenNow(key, write, retryAfterS).finally(() => writing.delete(key));
   writing.set(key, now);
   const w = await now;
   if (w !== null) return answered(urlsetIn(lang, w.xml), w.degraded === true);
