@@ -199,14 +199,14 @@ describe("the site search from the API", () => {
     const unsink = setLogSink((l) => void lines.push(JSON.parse(l) as Record<string, unknown>));
     try {
       const { m, cache } = apiOf({});
-      const ask = (q: string) => resolveSearchPage("de", new URLSearchParams(q), { cache }, () => Promise.resolve({ expectedWaitMs: 4000, retryAfterS: 17 }));
+      const ask = (q: string) => resolveSearchPage("de", new URLSearchParams(q), { cache }, () => ({ busyBy: "page", expectedWaitMs: 4000, retryAfterS: 17 }));
       for (const q of ["q=K%C3%B6ln", "q=K%C3%B6ln&kind=station"]) {
         const r = await ask(q);
         expect(tx(r.html, ".ss-none__say"), q).toBe(t("de", "search.unavailable"));
         expect(r.code, q).toEqual({ status: 503, headers: expect.objectContaining({ "retry-after": "17", "cache-control": "no-store" }) });
       }
       expect(m.calls).toEqual([]);
-      expect(lines.filter((l) => l["kind"] === "page_busy")).toEqual([1, 2].map(() => expect.objectContaining({ level: 40, key: "/:lang/search", expectedWaitMs: 4000, retryAfterS: 17 })));
+      expect(lines.filter((l) => l["kind"] === "page_busy")).toEqual([1, 2].map(() => expect.objectContaining({ level: 40, key: "/:lang/search", busyBy: "page", expectedWaitMs: 4000, retryAfterS: 17 })));
       expect(JSON.stringify(lines)).not.toContain("ln");
       for (const q of ["", "q=K", "q=Qxzv&kind=news"]) expect((await ask(q)).code, q).toBeUndefined();
     } finally {

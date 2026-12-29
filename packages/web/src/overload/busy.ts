@@ -1,23 +1,26 @@
 /**
  * "If the server is busy, it is busy" (owner 2026-12-28): whether there is room for one more page now, told by the
- * measured state of this process and of viafrei-api alone. Nobody is counted: no address, no share, no class of client.
+ * measured state of this process alone. Nobody is counted: no address, no share, no class of client.
  *
- * How long a read asked now would wait is the sum of three measured waits:
- *  - the event loop's delay: how late this process runs what is due (`createLoopDelay`);
- *  - the site's own queue for an API permit (`ApiLimiter.load`);
- *  - the API's own queue, as it says itself (`GET /v1/pressure`, `pressure.ts`).
+ * Two waits are measured: how late this process runs what is due (`createLoopDelay`), and how long a read asked now
+ * would wait for an API permit (`ApiLimiter.load`): a page's own read, behind the other pages' own reads, and a card,
+ * behind every card too. There is no room for a page when one of these does not fit its time (`WEB_PAGE_BUDGET_MS`):
+ *  - `page`: its own reads, which come after each other (`WEB_BUSY_READS_IN_TURN`): the page could not be answered;
+ *  - `cards`: one card: every page would be started and none of them would get its cards.
+ * Pages whose cards wait are made: a queue of cards is not in the way of a page's own reads. On the morning of
+ * 2026-12-29 it was taken to be, and 234 of 40,003 requests were refused while half to four fifths of the permits were in
+ * use. What viafrei-api says of its own queue (`GET /v1/pressure`) was a third wait then and is not asked any more: it
+ * named up to 2.6 s while the pages' own reads waited 0.06 s there (p90). An API that is slow or full holds the site's
+ * permits longer, and so is measured here; while nothing waits here, each page finds out by its own reads, which end
+ * with its time, and is the same 503 (`lib/page-answer.ts`, `untold`).
  *
- * A page waits that time more than once: its reads come after each other (the object, where it lies, its cards;
- * `WEB_BUSY_READS_IN_TURN`), and those of its later steps stand in no queue yet. While all of it fits a page's time
- * (`WEB_PAGE_BUDGET_MS`), every page is made. Once it does not, no page that reads the database is started: it would end
- * in errors and take the room of those that are being made. It tightens when that has lasted `WEB_BUSY_AFTER_MS`: a queue of
- * a moment is not a busy server (the first night of 0.34.0: 28 closings in 14 minutes, nearly all for a fraction of a second, refused 1 % of
- * the pages, while those started in the same seconds took 0.9 s in the median). For `WEB_BUSY_ALERT_MS` after the server was
- * busy it tightens at once: under a lasting overload the wait swings around the limit, and waiting each time anew would start pages
- * that nobody gets. It loosens only when the wait has stayed
- * under half of that time for `WEB_BUSY_CALM_MS`: long enough not to open and close with every read that ends, short
- * enough that the permits never stand idle under a lasting overload (`test/busy-throughput.test.ts` counts the pages). Slow is not busy: while nothing waits, a page is made however long
- * its reads take, and the copies held answer for those that fail.
+ * Once there is no room, no page that reads the database is started: it would end in errors and take the room of those
+ * that are being made. That holds only when it has lasted `WEB_BUSY_AFTER_MS`: a queue of a moment is not a busy server.
+ * For `WEB_BUSY_ALERT_MS` after a page's own reads were too late, they close at once: under a lasting overload their wait
+ * swings around the limit, and waiting each time anew would start pages that nobody gets. It opens as soon as the wait
+ * is under half of a page's time, so nobody is refused at a short wait because it was a long one just before.
+ * `test/busy-throughput.test.ts` counts the pages, in the peaks of that morning and under a lasting overload. Slow is not
+ * busy: while nothing waits, a page is made however long its reads take, and the copies held answer for those that fail.
  *
  * NOT refused, though they read the API: the fragments of a page that is open already (its around cards,
  * `/fragment/place-cards`, and the parts asked in view) and the lists under a search box. Their page was started and is
@@ -53,48 +56,58 @@ export function busyAnswer(request: Request, route: string, retryAfterS: number)
   return untoldAnswer(isLang(lang) ? lang : DEFAULT_LANG, request, retryAfterS);
 }
 
-/** The waits measured now, and how long one read takes, ms. */
-export type Load = { readonly loopMs: number; readonly queueMs: number; readonly apiMs: number; readonly readMs: number };
-/** Why no page is started now: the wait a read would have, and when to come back. */
-export type Busy = { readonly expectedWaitMs: number; readonly retryAfterS: number };
+/** The waits measured now (the event loop's, a page's own read's and a card's for a permit), and how long one read takes, ms. */
+export type Load = { readonly loopMs: number; readonly ownMs: number; readonly cardsMs: number; readonly readMs: number };
+/** Why no page is started now: what did not fit a page's time (last), the wait behind all that is asked now, and when to come back. */
+export type Busy = { readonly busyBy: "page" | "cards"; readonly expectedWaitMs: number; readonly retryAfterS: number };
 
-type Limits = { readonly pageMs: number; readonly readsInTurn: number; readonly afterMs: number; readonly alertMs: number; readonly calmMs: number; readonly retryAfterMinS: number; readonly retryAfterMaxS: number };
-const BUSY_LIMITS: Limits = { pageMs: SETTINGS.pageBudgetMs, readsInTurn: SETTINGS.busyReadsInTurn, afterMs: SETTINGS.busyAfterMs, alertMs: SETTINGS.busyAlertMs, calmMs: SETTINGS.busyCalmMs, retryAfterMinS: SETTINGS.busyRetryAfterMinS, retryAfterMaxS: SETTINGS.busyRetryAfterMaxS };
+type Limits = { readonly pageMs: number; readonly readsInTurn: number; readonly afterMs: number; readonly alertMs: number; readonly retryAfterMinS: number; readonly retryAfterMaxS: number };
+const BUSY_LIMITS: Limits = { pageMs: SETTINGS.pageBudgetMs, readsInTurn: SETTINGS.busyReadsInTurn, afterMs: SETTINGS.busyAfterMs, alertMs: SETTINGS.busyAlertMs, retryAfterMinS: SETTINGS.busyRetryAfterMinS, retryAfterMaxS: SETTINGS.busyRetryAfterMaxS };
 
 /** Judges one measurement after the other: null while there is room for a page. */
 export function createBusy(o: { readonly limits?: Limits; readonly now?: () => number } = {}): (load: Load) => Busy | null {
-  const { pageMs, readsInTurn, afterMs, alertMs, calmMs, retryAfterMinS, retryAfterMaxS } = o.limits ?? BUSY_LIMITS;
+  const { pageMs, readsInTurn, afterMs, alertMs, retryAfterMinS, retryAfterMaxS } = o.limits ?? BUSY_LIMITS;
   const now = o.now ?? (() => Date.now());
-  let busy = false;
-  // since when every measurement said that a page's time is not enough; null while the last one said it is, or is long ago
+  const page = createLatch({ pageMs, afterMs, alertMs, forgetMs: alertMs });
+  const cards = createLatch({ pageMs, afterMs, alertMs: 0, forgetMs: alertMs });
+  return ({ loopMs, ownMs, cardsMs, readMs }) => {
+    const at = now();
+    const expectedWaitMs = loopMs + cardsMs;
+    // both are told every measurement
+    const pageIsLate = page(at, readsInTurn * (loopMs + ownMs), readsInTurn * readMs);
+    const cardsAreLate = cards(at, expectedWaitMs, readMs);
+    if (!pageIsLate && !cardsAreLate) return null;
+    // the queue has to empty first: before that the answer would be the same
+    const s = Math.ceil(expectedWaitMs / 1000);
+    return { busyBy: pageIsLate ? "page" : "cards", expectedWaitMs: Math.round(expectedWaitMs), retryAfterS: Math.min(Math.max(s, retryAfterMinS), retryAfterMaxS) };
+  };
+}
+
+/**
+ * Whether one wait, with the reads after it, is too long for a page's time: closed when every measurement of `afterMs`
+ * said so, or at once within `alertMs` after it was closed; open again when the wait is under half of that time.
+ * After `forgetMs` without a measurement it knows nothing.
+ */
+function createLatch(o: { readonly pageMs: number; readonly afterMs: number; readonly alertMs: number; readonly forgetMs: number }): (at: number, waitMs: number, readsMs: number) => boolean {
+  let closed = false;
+  // since when every measurement was too long; null while the last one was not, or is long ago
   let overSince: number | null = null;
   let measuredAt = 0;
-  // until when a wait that is too long closes at once: the server was busy a short time ago
   let alertUntil = 0;
-  // when the wait was last measured at half a page's time or more
-  let tightAt = 0;
-  return ({ loopMs, queueMs, apiMs, readMs }) => {
-    const at = now();
-    const expectedWaitMs = loopMs + queueMs + apiMs;
-    if (at - measuredAt > alertMs) {
-      busy = false;
+  return (at, waitMs, readsMs) => {
+    if (at - measuredAt > o.forgetMs) {
+      closed = false;
       overSince = null;
     }
     measuredAt = at;
-    // the reads count for half a page's time at the most, so there is no closing without a wait that keeps it closed; and
-    // its time was measured with the API's wait in it: the longer of the two, never both
-    if (readsInTurn * (loopMs + queueMs) + Math.max(readsInTurn * apiMs, Math.min(readsInTurn * readMs, pageMs / 2)) > pageMs) {
+    // the reads count for half a page's time at the most: there is no closing without a wait that keeps it closed
+    if (waitMs + Math.min(readsMs, o.pageMs / 2) > o.pageMs) {
       overSince ??= at;
-      if (at - overSince >= afterMs || at < alertUntil) busy = true;
+      if (at - overSince >= o.afterMs || at < alertUntil) closed = true;
     } else overSince = null;
-    if (readsInTurn * expectedWaitMs >= pageMs / 2) tightAt = at;
-    const calmInMs = tightAt + calmMs - at;
-    if (calmInMs <= 0) busy = false;
-    if (!busy) return null;
-    alertUntil = at + alertMs;
-    // the queue has to empty first, and then stay so: before that the answer would be the same
-    const s = Math.ceil((expectedWaitMs + calmInMs) / 1000);
-    return { expectedWaitMs: Math.round(expectedWaitMs), retryAfterS: Math.min(Math.max(s, retryAfterMinS), retryAfterMaxS) };
+    if (waitMs < o.pageMs / 2) closed = false;
+    if (closed) alertUntil = at + o.alertMs;
+    return closed;
   };
 }
 

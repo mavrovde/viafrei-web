@@ -58,9 +58,7 @@ const conditions = (url: URL): MockReply => {
   return { status: 200, body: url.pathname.includes("/A3/") ? c : { ...c, data: { ...c.data, situations: [] } } };
 };
 /** The API where every page of the table stands. */
-/** How long the API says a read would wait there, ms: the site asks its first origin for the life of the process. */
-let apiWaitMs = 0;
-const GOOD: Respond = { getPressure: () => ({ status: 200, body: { ...recorded("getPressure"), data: { state: "ok", expectedWaitMs: apiWaitMs } } }), getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: register(), getMotorwayConditions: conditions, listCatalogue: catalogueOf([["koeln", "Köln", "05315000"], ["frankfurt-am-main", "Frankfurt am Main", "06412000"], ["frankfurt-oder", "Frankfurt (Oder)", "12053000"]]) };
+const GOOD: Respond = { getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: register(), getMotorwayConditions: conditions, listCatalogue: catalogueOf([["koeln", "Köln", "05315000"], ["frankfurt-am-main", "Frankfurt am Main", "06412000"], ["frankfurt-oder", "Frankfurt (Oder)", "12053000"]]) };
 
 /**
  * One row per kind: its page's address; `op`, the read that decides it (absent: the road and Land numbers and names the
@@ -114,6 +112,7 @@ const JSON_PROBLEM = "application/problem+json";
 const SILENT: Readonly<Record<string, RequestListener>> = {
   "no answer in time": () => undefined,
   "a 500": says(500, JSON_PROBLEM, '{"type":"https://api.viafrei.de/problems/internal","status":500}'),
+  "a 429": says(429, JSON_PROBLEM, '{"type":"https://api.viafrei.de/problems/too-many-requests","status":429}'),
   "a 503": says(503, JSON_PROBLEM, '{"type":"https://api.viafrei.de/problems/not-ready","status":503}'),
   "a 404 that is not the API's": says(404, HTML, "<h1>error</h1>"),
   "a 410 that is not the API's": says(410, HTML, "<h1>error</h1>"),
@@ -192,7 +191,10 @@ describe("every kind of object page, in every state", () => {
   it("current: 200 at its address; with a slash at its end the 301 to it, the query kept, one step and no longer than a day", async () => {
     await api();
     for (const [kind, { page }] of rows) {
-      expect(await ask(page, "person"), kind).toEqual({ status: 200, degraded: false });
+      const { status, degraded, html } = await fetched(page, "person");
+      expect({ status, degraded }, kind).toEqual({ status: 200, degraded: false });
+      // a held copy of an earlier day is dated where this element begins (`lib/page-held.ts`)
+      expect(all(html, "main").map((m) => m.attrs), kind).toEqual([{ id: "main" }]);
       // a road's own page knows its keys, and any other query is its bare address
       for (const q of ["", kind === "motorway" ? "?find=Passau" : "?utm_source=x"]) {
         const r = await fetched(`${page}/${q}`, "person");
@@ -317,7 +319,13 @@ describe("every kind of object page, in every state", () => {
   for (const [what, answer] of Object.entries(SILENT)) {
     it(`untold (${what}): the 503 with Retry-After, a person's with the page that asks again, never a 404 or a 410`, async () => {
       await every(answer);
+      const written = vi.spyOn(process.stderr, "write");
+      const began = performance.now();
       const got = await Promise.all(rows.map(async ([kind, { page }]) => [kind, await fetched(`${page}?a=1`, "person")] as const));
+      // an API that is overloaded while nothing waits here: each page's own reads end with its two seconds and tell it
+      expect(performance.now() - began).toBeLessThan(4000);
+      expect(written.mock.calls.filter(([l]) => String(l).includes('"page_busy"'))).toEqual([]);
+      written.mockRestore();
       for (const [kind, r] of got) {
         expect([r.status, r.headers["retry-after"], r.headers["cache-control"], r.headers["x-robots-tag"], r.degraded], kind).toEqual([503, "60", "no-store", "noindex", true]);
         expect(first(r.html, 'meta[http-equiv="refresh"]')?.attrs["content"], kind).toContain("vf_wait=1");
@@ -453,9 +461,9 @@ describe("a copy held for a verified crawler", () => {
   });
 });
 
-// the last of this file: a busy site stays so for its calm time
+// the last of this file: a site that was busy closes at once for a while
 describe("a busy server", () => {
-  it("starts no object page for anybody and says when to come back; a verified crawler gets its held copy, and lists are served", async () => {
+  it("starts no object page for anybody and says when to come back; a verified crawler gets its held copy, and a page without a read is served", async () => {
     await api();
     const crawler = { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", [VERIFIED_BOT_HEADER]: "1" };
     const get = async (path: string, headers: Record<string, string>) => {
@@ -464,19 +472,31 @@ describe("a busy server", () => {
     };
     const BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
     expect((await get(STATION, crawler)).status).toBe(200);
-    apiWaitMs = 4000;
-    // the API's word is asked again after a second
-    await vi.waitFor(async () => expect((await get(PLACE, { "user-agent": "curl/8.0" })).status).toBe(503), { timeout: 5000, interval: 200 });
+    // an API that stopped answering, and more pages at once than there are permits: their own reads wait
+    await every(SILENT["no answer in time"]!);
+    const rush: ReturnType<typeof get>[] = [];
+    // in groups: a listening socket takes about a hundred new connections at one moment
+    for (let i = 0; i < 160; i++) {
+      if (i % 40 === 0) await new Promise((ok) => setTimeout(ok, 20));
+      rush.push(get(`/de/charging/nobody-${String(i)}`, { "user-agent": "curl/8.0" }));
+    }
+    // before a second is over none of those has run out of its time: a 503 now is the gate's
+    const noise = vi.spyOn(process.stderr, "write");
+    await vi.waitFor(async () => {
+      rush.push(get(PLACE, { "user-agent": "curl/8.0" }));
+      await new Promise((ok) => setTimeout(ok, 50));
+      expect(noise.mock.calls.some(([l]) => String(l).includes('"busyBy":"page"'))).toBe(true);
+    }, { timeout: 5000, interval: 50 });
+    noise.mockRestore();
     for (const { page } of Object.values(KINDS)) {
       const person = await get(page, { "user-agent": BROWSER });
       expect(person.status, page).toBe(503);
-      // 4 s of waiting and half a second of calm, and what this machine's event loop adds
       expect(Number(person.retryAfter), page).toBeGreaterThanOrEqual(5);
       expect(person.html, page).toContain(`http-equiv="refresh" content="${String(person.retryAfter)};`);
     }
     expect((await get(STATION, crawler)).status).toBe(200);
     expect((await get(KINDS.fuel.page, crawler)).status, "fuel is held by nobody").toBe(503);
-    expect((await get("/de/autobahn", { "user-agent": "curl/8.0" })).status).toBe(200);
+    expect((await get("/de/connect", { "user-agent": "curl/8.0" })).status).toBe(200);
     // a search would read the API: its page says so, for everybody; the box alone reads nothing
     const written = vi.spyOn(process.stderr, "write");
     const search = await get("/de/search?q=K%C3%B6ln", { "user-agent": BROWSER });
@@ -487,5 +507,6 @@ describe("a busy server", () => {
     expect(said).toEqual(["page_busy", "route_5xx"]);
     expect([search.status, Number(search.retryAfter) >= 5, text(first(search.html, ".ss-none__say")!)]).toEqual([503, true, "Die Suche ist gerade nicht verfügbar. Bitte gleich noch einmal versuchen."]);
     expect((await get("/de/search", { "user-agent": "Mozilla/5.0" })).status).toBe(200);
+    expect(new Set((await Promise.all(rush)).map((r) => r.status))).toEqual(new Set([503]));
   });
 });

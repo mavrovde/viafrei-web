@@ -67,7 +67,7 @@ describe("the notice on a busy server", () => {
 
   it("is true of the code: nothing there reads an address, a cookie or a key, or writes a log", () => {
     const dir = join(WEB, "src/overload");
-    expect(readdirSync(dir).sort()).toEqual(["busy.ts", "crawler-claims.ts", "index.ts", "pressure.ts", "verified-class.ts"]);
+    expect(readdirSync(dir).sort()).toEqual(["busy.ts", "crawler-claims.ts", "index.ts", "verified-class.ts"]);
     for (const f of readdirSync(dir)) expect(readFileSync(join(dir, f), "utf8"), f).not.toMatch(/clientIp|x-forwarded-for|cookie|createHmac|logLine|console\./iu);
     for (const f of readdirSync(join(WEB, "src"), { recursive: true, encoding: "utf8" }).filter((x) => x.endsWith(".ts"))) expect(read(join("src", f)), f).not.toMatch(/vf_pass|WEB_PASS_KEY|over_share|status: 429/u);
   });

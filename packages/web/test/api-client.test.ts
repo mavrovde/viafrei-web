@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { getOperations, render, type OpenApi } from "../scripts/api-contract.js";
 import { API_CONTRACT, API_GET_OPERATIONS, API_KEY_ENV, RELEASED_GET_OPERATIONS, API_MAX_TIMEOUT_MS, apiHeaders, apiUrlOf, createApiClient, type ApiFetch, type ApiGetPath } from "../src/api/client.js";
 import { readEnv } from "../src/lib/env.js";
-import { API_PRESSURE_PATH } from "../src/overload/pressure.js";
 
 const SRC = fileURLToPath(new URL("../src/", import.meta.url));
 const walk = (dir: string, out: string[] = []): string[] => {
@@ -48,7 +47,7 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
     const copy = readFileSync(fileURLToPath(new URL("./fixtures/api-openapi.json", import.meta.url)));
     expect(API_CONTRACT.contractSha256).toBe(createHash("sha256").update(copy).digest("hex"));
     expect(RELEASED_GET_OPERATIONS).toEqual(getOperations(JSON.parse(copy.toString("utf8")) as OpenApi));
-    expect(API_GET_OPERATIONS[API_PRESSURE_PATH].operationId).toBe("getPressure");
+    expect(API_GET_OPERATIONS["/v1/pressure"].operationId).toBe("getPressure");
   });
 
   // The client speaks the contract production runs. The pin (images.pin `api`, the API of the integration run) stays at

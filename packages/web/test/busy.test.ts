@@ -7,10 +7,9 @@ import { first, text } from "@viafrei/design/testing";
 import { createApiLimiter } from "../src/api/cache.js";
 import { CARD_RETRY_ROUTE } from "../src/lib/motorway-retry-href.js";
 import { type Busy, busyAnswer, createBusy, createLoopDelay, type Load, readsDatabase } from "../src/overload/busy.js";
-import { apiWaitMs, createPressure } from "../src/overload/pressure.js";
 
-const LIMITS = { pageMs: 1000, readsInTurn: 1, afterMs: 0, alertMs: 60_000, calmMs: 5000, retryAfterMinS: 2, retryAfterMaxS: 30 };
-const load = (o: Partial<Load> = {}): Load => ({ loopMs: 0, queueMs: 0, apiMs: 0, readMs: 50, ...o });
+const LIMITS = { pageMs: 1000, readsInTurn: 1, afterMs: 0, alertMs: 60_000, retryAfterMinS: 2, retryAfterMaxS: 30 };
+const load = (o: Partial<Load> = {}): Load => ({ loopMs: 0, ownMs: 0, cardsMs: Math.max(o.ownMs ?? 0, o.cardsMs ?? 0), readMs: 50, ...o });
 /** A judge on a clock of its own: `at(ms, load)` moves the clock there and asks. */
 function judge() {
   let t = 0;
@@ -21,100 +20,121 @@ function judge() {
 describe("whether the server is busy", () => {
   it.each<[string, Partial<Load>, boolean]>([
     ["nothing waits", {}, false],
-    ["the wait and a read fill a page's time to the last ms", { queueMs: 950 }, false],
-    ["one ms more", { queueMs: 951 }, true],
+    ["the wait and a read fill a page's time to the last ms", { ownMs: 950 }, false],
+    ["one ms more", { ownMs: 951 }, true],
     ["the event loop alone", { loopMs: 951 }, true],
-    ["the API alone", { apiMs: 1001 }, true],
-    ["the API's wait is a part of the time its reads take, not added to it", { apiMs: 600, readMs: 700 }, false],
-    ["three waits, each short, that are long together", { loopMs: 350, queueMs: 350, apiMs: 350 }, true],
+    ["the two waits, each short, that are long together", { loopMs: 480, ownMs: 480 }, true],
     ["reads that take longer than a page has, with nothing that waits: slow is not busy", { readMs: 5000 }, false],
-    ["such reads count for half a page's time", { queueMs: 500, readMs: 5000 }, false],
-    ["and one ms of waiting more is too much", { queueMs: 501, readMs: 5000 }, true],
+    ["such reads count for half a page's time", { ownMs: 500, readMs: 5000 }, false],
+    ["and one ms of waiting more is too much", { ownMs: 501, readMs: 5000 }, true],
   ])("%s", (_, l, busy) => {
     expect(judge()(1, load(l)) !== null).toBe(busy);
   });
 
   it.each<[string, Partial<Load>, boolean]>([
-    ["fills a page's time to the last ms", { loopMs: 100, queueMs: 200, readMs: 33 }, false],
-    ["and one ms more in each read is too much", { loopMs: 101, queueMs: 200, readMs: 33 }, true],
-    ["the API's own wait counts for each read too", { apiMs: 334 }, true],
-    ["and is a part of the reads' time, not added to it", { apiMs: 333, readMs: 100 }, false],
+    ["fills a page's time to the last ms", { loopMs: 100, ownMs: 200, readMs: 33 }, false],
+    ["and one ms more in each read is too much", { loopMs: 101, ownMs: 200, readMs: 33 }, true],
     ["three slow reads, with nothing that waits: slow is not busy", { readMs: 5000 }, false],
-    ["they count for half a page's time together", { queueMs: 166, readMs: 170 }, false],
-    ["and the wait beside them for the other half", { queueMs: 167, readMs: 170 }, true],
+    ["they count for half a page's time together", { ownMs: 166, readMs: 170 }, false],
+    ["and the wait beside them for the other half", { ownMs: 167, readMs: 170 }, true],
   ])("a page's three reads wait one after the other: %s", (_, l, busy) => {
     expect(createBusy({ limits: { ...LIMITS, readsInTurn: 3 }, now: () => 1 })(load(l)) !== null).toBe(busy);
   });
 
-  it("is calm when what a page would wait is under half its time, every read of it counted", () => {
+  it("a queue of cards refuses a page only when not even one card would come in a page's time, and says that it was the cards", () => {
+    const three = { ...LIMITS, readsInTurn: 3 };
+    // three times this wait is more than a page has, but no page's own read waits it
+    expect(createBusy({ limits: three, now: () => 1 })(load({ cardsMs: 950 }))).toBeNull();
+    expect(createBusy({ limits: three, now: () => 1 })(load({ cardsMs: 951 }))).toEqual({ busyBy: "cards", expectedWaitMs: 951, retryAfterS: 2 });
+    // a card's read counts for half a page's time at the most too
+    expect(createBusy({ limits: three, now: () => 1 })(load({ cardsMs: 500, readMs: 5000 }))).toBeNull();
+    expect(createBusy({ limits: three, now: () => 1 })(load({ cardsMs: 501, readMs: 5000 }))?.busyBy).toBe("cards");
+    // both: the page itself is the worse of the two
+    expect(createBusy({ limits: three, now: () => 1 })(load({ ownMs: 900, cardsMs: 951 }))?.busyBy).toBe("page");
+  });
+
+  it("stays closed while a card would wait half a page's time", () => {
+    const at = judge();
+    expect(at(1, load({ cardsMs: 2000 }))).not.toBeNull();
+    expect(at(4000, load({ cardsMs: 500 }))).not.toBeNull();
+    expect(at(4001, load({ cardsMs: 499 }))).toBeNull();
+  });
+
+  it("opens when what a page would wait is under half its time, every read of it counted", () => {
     let t = 0;
     const ask = createBusy({ limits: { ...LIMITS, readsInTurn: 3 }, now: () => t });
-    expect(ask(load({ queueMs: 900 }))).toEqual({ expectedWaitMs: 900, retryAfterS: 6 });
+    expect(ask(load({ ownMs: 900 }))).toEqual({ busyBy: "page", expectedWaitMs: 900, retryAfterS: 2 });
     t = 100;
-    expect(ask(load({ queueMs: 167 }))).not.toBeNull();
-    t = 5099;
-    expect(ask(load({ queueMs: 166 }))).not.toBeNull();
-    t = 5100;
-    expect(ask(load({ queueMs: 166 }))).toBeNull();
+    expect(ask(load({ ownMs: 167 }))).not.toBeNull();
+    t = 101;
+    expect(ask(load({ ownMs: 166 }))).toBeNull();
   });
 
   it("refuses only once the wait has been too long for the whole time set, and one measurement that fits begins it anew", () => {
     let t = 0;
     const ask = createBusy({ limits: { ...LIMITS, afterMs: 500, alertMs: 1000 }, now: () => t });
-    const at = (ms: number, queueMs: number): boolean => ((t = ms), ask(load({ queueMs })) !== null);
+    const at = (ms: number, ownMs: number): boolean => ((t = ms), ask(load({ ownMs })) !== null);
     expect([at(1000, 2000), at(1499, 2000), at(1500, 100), at(1501, 2000), at(2000, 2000)]).toEqual([false, false, false, false, false]);
-    expect([at(2001, 2000), at(2002, 100)]).toEqual([true, true]);
+    expect([at(2001, 2000), at(2002, 600), at(2003, 100)]).toEqual([true, true, false]);
   });
 
   it("a measurement of long ago says nothing of now: after a quiet time the wait has to last anew", () => {
     let t = 0;
     const ask = createBusy({ limits: { ...LIMITS, afterMs: 500, alertMs: 10_000 }, now: () => t });
-    const at = (ms: number): boolean => ((t = ms), ask(load({ queueMs: 2000 })) !== null);
+    const at = (ms: number): boolean => ((t = ms), ask(load({ ownMs: 2000 })) !== null);
     expect([at(20_000), at(30_001), at(30_501)]).toEqual([false, false, true]);
     // it was busy, and nobody asked for longer than it stays alert
     expect([at(40_502), at(41_002)]).toEqual([false, true]);
     const seldom = createBusy({ limits: { ...LIMITS, afterMs: 500, alertMs: 10_000 }, now: () => t });
     t = 50_000;
-    expect(seldom(load({ queueMs: 2000 }))).toBeNull();
+    expect(seldom(load({ ownMs: 2000 }))).toBeNull();
     t = 60_000;
-    expect(seldom(load({ queueMs: 2000 }))).not.toBeNull();
+    expect(seldom(load({ ownMs: 2000 }))).not.toBeNull();
   });
 
   it("refuses at once for a time after it was busy, and waits again when that is over", () => {
     let t = 0;
-    const ask = createBusy({ limits: { ...LIMITS, afterMs: 500, alertMs: 10_000, calmMs: 100 }, now: () => t });
-    const at = (ms: number, queueMs: number): boolean => ((t = ms), ask(load({ queueMs })) !== null);
+    const ask = createBusy({ limits: { ...LIMITS, afterMs: 500, alertMs: 10_000 }, now: () => t });
+    const at = (ms: number, ownMs: number): boolean => ((t = ms), ask(load({ ownMs })) !== null);
     expect([at(1000, 2000), at(1500, 2000), at(1600, 0), at(11_499, 2000)]).toEqual([false, true, false, true]);
     // the last refusal counts: alert until 21 499
     expect([at(11_600, 0), at(21_499, 2000), at(21_998, 2000), at(21_999, 2000)]).toEqual([false, false, false, true]);
   });
 
-  it("tightens at once and loosens only when the wait stayed under half a page's time for the whole calm time", () => {
+  it("opens at the first wait under half a page's time, not at one that would only just fit", () => {
     const at = judge();
     expect(at(0, load())).toBeNull();
-    expect(at(1000, load({ queueMs: 2000 }))).not.toBeNull();
-    // room for a page again, but not calm: half a page's time is 500 ms
-    expect(at(4000, load({ loopMs: 100, queueMs: 200, apiMs: 200 }))).not.toBeNull();
-    // under half from here on, however slow the reads: calm at 4000 + 5000
-    expect(at(4001, load({ queueMs: 499, readMs: 5000 }))).not.toBeNull();
-    expect(at(8999, load({ readMs: 5000 }))).not.toBeNull();
-    expect(at(9000, load())).toBeNull();
+    expect(at(1000, load({ ownMs: 2000 }))).not.toBeNull();
+    // room for a page again, but only just: half a page's time is 500 ms
+    expect(at(4000, load({ loopMs: 100, ownMs: 400 }))).not.toBeNull();
+    // under half, however slow the reads
+    expect(at(4001, load({ ownMs: 499, readMs: 5000 }))).toBeNull();
     // open again: a wait that is long but fits is no reason to close
-    expect(at(9001, load({ queueMs: 900 }))).toBeNull();
+    expect(at(4002, load({ ownMs: 900 }))).toBeNull();
   });
 
   it("is open to the first who asks after a quiet time: nothing was measured in between, and nothing waits now", () => {
     const at = judge();
-    at(0, load({ apiMs: 5000 }));
+    at(0, load({ ownMs: 5000 }));
     expect(at(60_000, load())).toBeNull();
   });
 
-  it("says the expected wait, and when to come back: the queue's time and the calm after it, within the two bounds", () => {
+  it("says the expected wait, and when to come back: the queue's time, within the two bounds", () => {
     const at = judge();
-    expect(at(0, load({ loopMs: 100.4, queueMs: 3000, apiMs: 900 }))).toEqual({ expectedWaitMs: 4000, retryAfterS: 10 });
-    expect(at(1, load({ queueMs: 90_000 }))).toEqual({ expectedWaitMs: 90_000, retryAfterS: 30 });
-    // calm since 1 ms: 0.9 s are left of it, and nobody is told less than the lower bound
-    expect(at(4101, load())).toEqual({ expectedWaitMs: 0, retryAfterS: 2 });
+    expect(at(0, load({ loopMs: 100.4, ownMs: 3900 }))).toEqual({ busyBy: "page", expectedWaitMs: 4000, retryAfterS: 5 });
+    expect(at(1, load({ ownMs: 90_000 }))).toEqual({ busyBy: "page", expectedWaitMs: 90_000, retryAfterS: 30 });
+    // nobody is told less than the lower bound
+    expect(at(2, load({ ownMs: 600 }))).toEqual({ busyBy: "page", expectedWaitMs: 600, retryAfterS: 2 });
+  });
+
+  it("only a page's own reads close at once after it was busy: a card's wait has to last each time", () => {
+    let t = 0;
+    const ask = createBusy({ limits: { ...LIMITS, afterMs: 500, alertMs: 10_000 }, now: () => t });
+    const at = (ms: number, l: Partial<Load>): Busy["busyBy"] | null => ((t = ms), ask(load(l))?.busyBy ?? null);
+    expect([at(1000, { cardsMs: 2000 }), at(1500, { cardsMs: 2000 }), at(1600, {})]).toEqual([null, "cards", null]);
+    expect([at(1700, { cardsMs: 2000 }), at(2199, { cardsMs: 2000 }), at(2200, { cardsMs: 2000 })]).toEqual([null, null, "cards"]);
+    // closed for the cards alone is no reason to close at once for a page's own reads
+    expect([at(2300, {}), at(2400, { ownMs: 2000 }), at(2900, { ownMs: 2000 })]).toEqual([null, null, "page"]);
   });
 });
 
@@ -182,19 +202,19 @@ describe("the site's own queue", () => {
   };
 
   it("nothing asked yet: no wait, no time known", () => {
-    expect(createApiLimiter(4).load()).toEqual({ waitMs: 0, readMs: 0 });
+    expect(createApiLimiter(4).load()).toEqual({ ownMs: 0, cardsMs: 0, readMs: 0 });
   });
 
   it("is the permits asked by the reads that wait, at the time a read takes, over the permits there are", async () => {
     const l = createApiLimiter(4);
     reads(l, 4, 100);
     await vi.advanceTimersByTimeAsync(100);
-    expect(l.load()).toEqual({ waitMs: 0, readMs: 100 });
+    expect(l.load()).toEqual({ ownMs: 0, cardsMs: 0, readMs: 100 });
     reads(l, 4, 100);
     reads(l, 6, 100);
     reads(l, 1, 100, "first", 2);
     await vi.advanceTimersByTimeAsync(0);
-    expect(l.load()).toEqual({ waitMs: 200, readMs: 100 });
+    expect(l.load()).toEqual({ ownMs: 50, cardsMs: 200, readMs: 100 });
   });
 
   it("the background's lists neither count as waiting nor make a page's read look long", async () => {
@@ -206,7 +226,7 @@ describe("the site's own queue", () => {
     for (const ms of [3000, 1000]) {
       await vi.advanceTimersByTimeAsync(ms);
       expect(l.stats().queued).toBeGreaterThan(0);
-      expect(l.load()).toEqual({ waitMs: 0, readMs: 100 });
+      expect(l.load()).toEqual({ ownMs: 0, cardsMs: 0, readMs: 100 });
     }
   });
 
@@ -216,7 +236,19 @@ describe("the site's own queue", () => {
     await vi.advanceTimersByTimeAsync(20);
     reads(l, 6, 60_000, "first");
     await vi.advanceTimersByTimeAsync(3000);
-    expect(l.load()).toEqual({ waitMs: 1500, readMs: 3000 });
+    expect(l.load()).toEqual({ ownMs: 1500, cardsMs: 1500, readMs: 3000 });
+  });
+
+  it("a page's own read waits behind the pages' own reads alone, a card behind those and every card", async () => {
+    const l = createApiLimiter(4);
+    reads(l, 4, 100);
+    await vi.advanceTimersByTimeAsync(100);
+    reads(l, 44, 100);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(l.load()).toEqual({ ownMs: 0, cardsMs: 1000, readMs: 100 });
+    reads(l, 4, 100, "first");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(l.load()).toEqual({ ownMs: 100, cardsMs: 1100, readMs: 100 });
   });
 
   it("a card the API does not give in time makes no page look long: what waits with the cards is reckoned without it", async () => {
@@ -228,9 +260,9 @@ describe("the site's own queue", () => {
     await vi.advanceTimersByTimeAsync(2000);
     reads(l, 2, 3000);
     await vi.advanceTimersByTimeAsync(0);
-    expect(l.load()).toEqual({ waitMs: 10, readMs: 20 });
+    expect(l.load()).toEqual({ ownMs: 0, cardsMs: 10, readMs: 20 });
     await vi.advanceTimersByTimeAsync(1000);
-    expect(l.load()).toEqual({ waitMs: 0, readMs: 20 });
+    expect(l.load()).toEqual({ ownMs: 0, cardsMs: 0, readMs: 20 });
   });
 
   it("a card that took half a page's time still counts, one a moment longer is late", async () => {
@@ -262,7 +294,7 @@ describe("the site's own queue", () => {
     reads(l, 2, 20, "first");
     reads(l, 40, 20);
     await vi.advanceTimersByTimeAsync(0);
-    expect(l.load()).toEqual({ waitMs: 6000, readMs: 0 });
+    expect(l.load()).toEqual({ ownMs: 6000, cardsMs: 6000, readMs: 0 });
   });
 
   it("late cards that have ended still tell how long the pages' own reads wait", async () => {
@@ -272,14 +304,14 @@ describe("the site's own queue", () => {
     reads(l, 4, 100);
     reads(l, 2, 20, "first");
     await vi.advanceTimersByTimeAsync(0);
-    expect(l.load()).toEqual({ waitMs: 1500, readMs: 0 });
+    expect(l.load()).toEqual({ ownMs: 1500, cardsMs: 1500, readMs: 0 });
   });
 
   it("a background list is no page's read, neither a short one that ended nor a long one in flight", async () => {
     const l = createApiLimiter(4);
     reads(l, 1, 500, "background");
     await vi.advanceTimersByTimeAsync(500);
-    expect(l.load()).toEqual({ waitMs: 0, readMs: 0 });
+    expect(l.load()).toEqual({ ownMs: 0, cardsMs: 0, readMs: 0 });
     reads(l, 1, 60_000, "background");
     await vi.advanceTimersByTimeAsync(4000);
     reads(l, 3, 60_000);
@@ -287,7 +319,7 @@ describe("the site's own queue", () => {
     reads(l, 2, 20, "first");
     await vi.advanceTimersByTimeAsync(0);
     // two at the three cards' 100 ms over four permits
-    expect(l.load()).toEqual({ waitMs: 50, readMs: 0 });
+    expect(l.load()).toEqual({ ownMs: 50, cardsMs: 50, readMs: 0 });
   });
 
   it("only the reads that ended lately tell the time", async () => {
@@ -306,10 +338,7 @@ describe("the site's own queue", () => {
   it("an API that hangs: pages are refused only while reads wait for a permit, and made again after it", async () => {
     const l = createApiLimiter(4);
     const ask = createBusy({ limits: LIMITS, now: () => Date.now() });
-    const busy = (): boolean => {
-      const { waitMs, readMs } = l.load();
-      return ask({ loopMs: 0, queueMs: waitMs, apiMs: 0, readMs }) !== null;
-    };
+    const busy = (): boolean => ask({ loopMs: 0, ...l.load() }) !== null;
     reads(l, 4, 3000, "first");
     await vi.advanceTimersByTimeAsync(2000);
     expect(busy(), "all permits taken, none waited for").toBe(false);
@@ -320,8 +349,8 @@ describe("the site's own queue", () => {
       await vi.advanceTimersByTimeAsync(1000);
       closed.push(busy());
     }
-    // the four got their permits a second later: no wait since then, and calm five seconds after the last one seen
-    expect(closed.lastIndexOf(true)).toBe(3);
+    // the four got their permits a second later: no wait since then
+    expect(closed).not.toContain(true);
   });
 
   it("a burst: pages are refused while the queue is long, whoever asks, and made again once it is short; none waits past its time", async () => {
@@ -331,8 +360,7 @@ describe("the site's own queue", () => {
     const made: boolean[] = [];
     // a page is four reads of 50 ms: 20 pages a second are the most four permits can make
     const page = (): void => {
-      const { waitMs, readMs } = l.load();
-      const ok = ask({ loopMs: 0, queueMs: waitMs, apiMs: 0, readMs }) === null;
+      const ok = ask({ loopMs: 0, ...l.load() }) === null;
       made.push(ok);
       if (!ok) return;
       const began = Date.now();
@@ -353,46 +381,6 @@ describe("the site's own queue", () => {
     expect(Math.max(...worst), "a page that was started had its reads within its time").toBeLessThanOrEqual(LIMITS.pageMs + 100);
     for (let s = 0; s < 6; s++) await second(10);
     expect(await second(10), "the burst is over").toBe(10);
-  });
-});
-
-describe("the API's own wait", () => {
-  const says = (body: string, status = 200) => ({ status, text: () => Promise.resolve(body) });
-
-  it("is asked at most every quarter of a second, once for all who ask at the same time", async () => {
-    let t = 0;
-    const asked: string[] = [];
-    const p = createPressure({ baseUrl: "http://api", now: () => t, fetchImpl: (u) => (asked.push(u), Promise.resolve(says(`{"data":{"state":"saturated","expectedWaitMs":${String(asked.length * 100)}}}`))) });
-    expect(await Promise.all([p.waitMs(), p.waitMs()])).toEqual([100, 100]);
-    t = 249;
-    expect(await p.waitMs()).toBe(100);
-    t = 250;
-    expect(await p.waitMs()).toBe(200);
-    expect(asked).toEqual(["http://api/v1/pressure", "http://api/v1/pressure"]);
-  });
-
-  it("leaves no deadline behind once the answer is there, or the API failed", async () => {
-    vi.useFakeTimers();
-    try {
-      for (const fetchImpl of [() => Promise.resolve(says('{"data":{"expectedWaitMs":5}}')), () => Promise.reject(new Error("down"))]) {
-        await createPressure({ baseUrl: "http://api", fetchImpl }).waitMs();
-        expect(vi.getTimerCount()).toBe(0);
-      }
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("an API that does not answer, or does not say how long, refuses nobody", async () => {
-    const of = (fetchImpl: () => Promise<ReturnType<typeof says>>): Promise<number> => createPressure({ baseUrl: "http://api", fetchImpl }).waitMs();
-    expect(await of(() => Promise.reject(new Error("down")))).toBe(0);
-    expect(await of(() => Promise.resolve(says('{"data":{"expectedWaitMs":900}}', 500)))).toBe(0);
-    expect(await of(() => Promise.resolve(says("saturated")))).toBe(0);
-    // an API before the field: its word alone is no time
-    expect(await of(() => Promise.resolve(says('{"data":{"state":"saturated"}}')))).toBe(0);
-    for (const ms of [-1, "900", null, Number.NaN, Number.POSITIVE_INFINITY]) expect(apiWaitMs({ data: { expectedWaitMs: ms } }), String(ms)).toBe(0);
-    for (const body of [null, [], { data: null }, {}]) expect(apiWaitMs(body)).toBe(0);
-    expect(apiWaitMs({ data: { expectedWaitMs: 1 } })).toBe(1);
   });
 });
 

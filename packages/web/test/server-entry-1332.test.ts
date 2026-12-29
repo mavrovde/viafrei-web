@@ -120,7 +120,7 @@ describe("#1332: the shell's server entry", () => {
     const exit = vi.spyOn(process, "exit").mockImplementation((() => undefined) as never);
     const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
     try {
-      for (const bad of [{ WEB_BUSY_CALM_MS: "40" }, { WEB_HEADERS_TIMEOUT_MS: "100000" }, { VIAFREI_API_URL: "not a url" }]) {
+      for (const bad of [{ WEB_BUSY_AFTER_MS: "40" }, { WEB_HEADERS_TIMEOUT_MS: "100000" }, { VIAFREI_API_URL: "not a url" }]) {
         vi.resetModules();
         adapter.mode = "standalone";
         delete process.env["ASTRO_NODE_AUTOSTART"];

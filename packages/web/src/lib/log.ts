@@ -62,7 +62,8 @@ type LogFields = {
   readonly heap?: { readonly usedBytes: number; readonly limitBytes: number };
   /** An eviction line's evicted entries: how long they had been held, ms, on average. */
   readonly heldMs?: number;
-  /** A page a busy server did not start (`page_busy`): the wait a read would have had, ms, and the time it was told to come back after, s. */
+  /** A page a busy server did not start (`page_busy`): whose wait did not fit a page's time (its own reads' or its cards'), the wait measured, ms, and the time it was told to come back after, s. */
+  readonly busyBy?: "page" | "cards";
   readonly expectedWaitMs?: number;
   readonly retryAfterS?: number;
 };
@@ -93,6 +94,7 @@ export function formatLogLine(level: LogLevel, fields: LogFields, message: strin
     const v = fields[k];
     if (typeof v === "number") out[k] = v;
   }
+  if (fields.busyBy === "page" || fields.busyBy === "cards") out["busyBy"] = fields.busyBy;
   if (fields.late === "late" || fields.late === "refused" || fields.late === "failed") out["late"] = fields.late;
   if (fields.reload === 1) out["reload"] = 1;
   if (fields.heap !== undefined) out["heap"] = { usedBytes: fields.heap.usedBytes, limitBytes: fields.heap.limitBytes };
