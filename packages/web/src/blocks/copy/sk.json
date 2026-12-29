@@ -2366,8 +2366,8 @@
       "noun": "Čerpacia stanica",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adresa, naposledy hlásené ceny pohonných látok s časom a okolie.",
-      "offerShort": "naposledy hlásené ceny pohonných látok s časom.",
+      "offer": "adresa, posledné známe ceny pohonných látok s časom našej poslednej kontroly a okolie.",
+      "offerShort": "posledné známe ceny pohonných látok s časom našej poslednej kontroly.",
       "aroundClock": "Otvorené nonstop."
     }
   },

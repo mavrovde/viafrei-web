@@ -2328,8 +2328,8 @@
       "noun": "Benzinska postaja",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adresa, zadnje prijavljene cijene goriva s vremenom i okolica.",
-      "offerShort": "zadnje prijavljene cijene goriva s vremenom.",
+      "offer": "adresa, zadnje poznate cijene goriva s vremenom naše zadnje provjere i okolica.",
+      "offerShort": "zadnje poznate cijene goriva s vremenom naše zadnje provjere.",
       "aroundClock": "Otvoreno 0–24."
     }
   },

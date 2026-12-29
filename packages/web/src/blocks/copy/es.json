@@ -2271,8 +2271,8 @@
       "noun": "Gasolinera",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "dirección, últimos precios de combustible notificados con su hora y alrededores.",
-      "offerShort": "últimos precios de combustible notificados con su hora.",
+      "offer": "dirección, últimos precios de combustible conocidos con la hora de nuestra última comprobación y alrededores.",
+      "offerShort": "últimos precios de combustible conocidos con la hora de nuestra última comprobación.",
       "aroundClock": "Abierta las 24 horas."
     }
   },

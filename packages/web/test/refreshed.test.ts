@@ -6,6 +6,7 @@
 import { createContext, Script } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { freshAgesScript } from "../src/lib/motorway-filter.js";
+import { t } from "../src/i18n/index.js";
 import { dayInSentence } from "../src/lib/dates.js";
 import { olderPricesText, refreshedHtml, refreshedOn, refreshedWords } from "../src/shared/refreshed.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -128,6 +129,11 @@ describe("the words around the time, language by language", () => {
     expect([said("2026-12-29T10:23:00Z", NOW, "uk"), said("2026-12-28T10:00:00Z", NOW, "uk"), said("2026-12-29T09:59:00Z", NOW, "uk"), said("2026-12-28T11:11:00Z", NOW, "uk")]).toEqual(["оновлено сьогодні об 11:23", "оновлено учора об 11:00", "оновлено сьогодні о 10:59", "оновлено учора о 12:11"]);
     expect(refreshedHtml("uk", new Date("2026-11-19T10:23:00Z"), now)).toMatch(/title="19 листопада 2026 (?:р\. )?об 11:23"/u);
     expect(LIVE_LANGS.filter((l) => refreshedWords(l).eleven !== undefined)).toEqual(["uk"]);
+  });
+  it("and in every text of the page's catalogue, at the head of a sentence too", () => {
+    const trains = (t1: string, t2: string): string => t("uk", "connectPage.askAnswers.train", { t1, t2, l1: "RE 1", l2: "RE 2", d1: "A", d2: "B", p1: "1", p2: "2" });
+    expect(trains("11:05", "11:23")).toBe("Об 11:05 — RE 1 до A з колії 1, об 11:23 — RE 2 до B з колії 2; обидва вчасно.");
+    expect(trains("10:11", "12:11")).toBe("О 10:11 — RE 1 до A з колії 1, о 12:11 — RE 2 до B з колії 2; обидва вчасно.");
   });
   it("just now in Dutch stands before the verb; the Latvian price is feminine", () => {
     expect([said(NOW, NOW, "nl"), said(NOW, NOW, "lv")]).toEqual(["zojuist bijgewerkt", "atjaunināta tikko"]);

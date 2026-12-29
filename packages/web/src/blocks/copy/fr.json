@@ -2271,8 +2271,8 @@
       "noun": "Station-service",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adresse, derniers prix des carburants signalés avec leur heure et alentours.",
-      "offerShort": "derniers prix des carburants signalés avec leur heure.",
+      "offer": "adresse, derniers prix connus des carburants avec l’heure de notre dernière vérification et alentours.",
+      "offerShort": "derniers prix connus des carburants avec l’heure de notre dernière vérification.",
       "aroundClock": "Ouverte 24 h/24."
     }
   },

@@ -23,7 +23,7 @@ export const TAGS: Readonly<Record<Lang, string>> = ALL_TAGS;
 export const berlinDayOf = (at: Date): string => dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
 
 /** Ukrainian "at" before eleven: "об 11:23", every other hour "о 09:15"; no other language of the site writes " о 11:". */
-export const atEleven = (text: string): string => text.replace(/ о (?=11:\d\d)/u, " об ");
+export const atEleven = (text: string): string => text.replace(/(?<=^| )([оО]) (?=11:\d\d)/gu, "$1б ");
 
 export function berlinTime(at: Date, lang: Lang): string {
   return dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false }).format(at);

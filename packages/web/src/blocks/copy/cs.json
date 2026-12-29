@@ -2337,8 +2337,8 @@
       "noun": "Čerpací stanice",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adresa, naposledy hlášené ceny pohonných hmot s časem a okolí.",
-      "offerShort": "naposledy hlášené ceny pohonných hmot s časem.",
+      "offer": "adresa, poslední známé ceny pohonných hmot s časem naší poslední kontroly a okolí.",
+      "offerShort": "poslední známé ceny pohonných hmot s časem naší poslední kontroly.",
       "aroundClock": "Otevřeno nonstop."
     }
   },

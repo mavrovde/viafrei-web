@@ -2270,8 +2270,8 @@
       "noun": "Fuel station",
       "titleTown": "{named} {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "address, last reported fuel prices with their time and what is nearby.",
-      "offerShort": "last reported fuel prices with their time.",
+      "offer": "address, last known fuel prices with the time of our last check and what is nearby.",
+      "offerShort": "last known fuel prices with the time of our last check.",
       "aroundClock": "Open around the clock."
     }
   },

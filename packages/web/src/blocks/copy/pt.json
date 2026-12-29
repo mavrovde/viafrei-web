@@ -2271,8 +2271,8 @@
       "noun": "Posto de combustível",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "morada, últimos preços de combustível comunicados com a hora e arredores.",
-      "offerShort": "últimos preços de combustível comunicados com a hora.",
+      "offer": "morada, últimos preços de combustível conhecidos com a hora da nossa última verificação e arredores.",
+      "offerShort": "últimos preços de combustível conhecidos com a hora da nossa última verificação.",
       "aroundClock": "Aberto 24 horas."
     }
   },

@@ -2270,8 +2270,8 @@
       "noun": "Tankstation",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adres, laatst gemelde brandstofprijzen met tijd en de omgeving.",
-      "offerShort": "laatst gemelde brandstofprijzen met tijd.",
+      "offer": "adres, laatst bekende brandstofprijzen met de tijd van onze laatste controle en de omgeving.",
+      "offerShort": "laatst bekende brandstofprijzen met de tijd van onze laatste controle.",
       "aroundClock": "Dag en nacht open."
     }
   },

@@ -2328,8 +2328,8 @@
       "noun": "Degvielas uzpildes stacija",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adrese, pēdējās ziņotās degvielas cenas ar laiku un apkārtne.",
-      "offerShort": "pēdējās ziņotās degvielas cenas ar laiku.",
+      "offer": "adrese, pēdējās zināmās degvielas cenas ar mūsu pēdējās pārbaudes laiku un apkārtne.",
+      "offerShort": "pēdējās zināmās degvielas cenas ar mūsu pēdējās pārbaudes laiku.",
       "aroundClock": "Atvērta visu diennakti."
     }
   },

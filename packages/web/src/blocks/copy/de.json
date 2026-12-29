@@ -2270,8 +2270,8 @@
       "noun": "Tankstelle",
       "titleTown": "{named} {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "Adresse, zuletzt gemeldete Spritpreise mit Uhrzeit und die Umgebung.",
-      "offerShort": "Zuletzt gemeldete Spritpreise mit Uhrzeit.",
+      "offer": "Adresse, zuletzt bekannte Spritpreise mit Zeit unserer letzten Prüfung und die Umgebung.",
+      "offerShort": "Zuletzt bekannte Spritpreise mit Zeit unserer letzten Prüfung.",
       "aroundClock": "Rund um die Uhr geöffnet."
     }
   },
