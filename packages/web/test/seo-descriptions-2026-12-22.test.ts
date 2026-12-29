@@ -188,11 +188,11 @@ describe("1. a charging site's and a fuel station's head fits, whole sentences, 
     const aral = AUDIT_FUEL[0] as EnergySubject;
     expect(fuelHead("de", aral, true)).toEqual({
       title: "ARAL Tankstelle Walldorf, Heidelberger Str. 2 – ViaFrei",
-      description: "ARAL Tankstelle, Heidelberger Str. 2, 69190 Walldorf: Zuletzt bekannte Spritpreise mit Zeit unserer letzten Prüfung. Rund um die Uhr geöffnet.",
+      description: "ARAL Tankstelle, Heidelberger Str. 2, 69190 Walldorf: Adresse, zuletzt bekannte Spritpreise mit Uhrzeit und die Umgebung. Rund um die Uhr geöffnet.",
     });
     expect(fuelHead("en", aral, false)).toEqual({
       title: "ARAL fuel station Walldorf, Heidelberger Str. 2 – ViaFrei",
-      description: "ARAL fuel station, Heidelberger Str. 2, 69190 Walldorf: address, last known fuel prices with the time of our last check and what is nearby.",
+      description: "ARAL fuel station, Heidelberger Str. 2, 69190 Walldorf: address, last known fuel prices with their time and what is nearby.",
     });
     // a row naming no one: the noun stands, never an internal id
     expect(chargingHead("de", { who: null, own: null, street: null, postcode: null, town: "Köln" }, FACTS("de")[0] as ChargingFacts).title).toMatch(/^Ladestation/u);

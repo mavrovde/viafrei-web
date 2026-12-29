@@ -2270,8 +2270,8 @@
       "noun": "Benzinkút",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "cím, a legutóbb ismert üzemanyagárak az utolsó ellenőrzésünk időpontjával és a környék.",
-      "offerShort": "a legutóbb ismert üzemanyagárak az utolsó ellenőrzésünk időpontjával.",
+      "offer": "cím, a legutóbb ismert üzemanyagárak időponttal és a környék.",
+      "offerShort": "a legutóbb ismert üzemanyagárak időponttal.",
       "aroundClock": "Éjjel-nappal nyitva."
     }
   },

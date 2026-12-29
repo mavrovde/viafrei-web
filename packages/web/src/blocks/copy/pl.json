@@ -2386,8 +2386,8 @@
       "noun": "Stacja paliw",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adres, ostatnio znane ceny paliw z godziną naszego ostatniego sprawdzenia i okolica.",
-      "offerShort": "ostatnio znane ceny paliw z godziną naszego ostatniego sprawdzenia.",
+      "offer": "adres, ostatnio znane ceny paliw z godziną i okolica.",
+      "offerShort": "ostatnio znane ceny paliw z godziną.",
       "aroundClock": "Czynna całą dobę."
     }
   },

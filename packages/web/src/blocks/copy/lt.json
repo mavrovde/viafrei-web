@@ -2366,8 +2366,8 @@
       "noun": "Degalinė",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adresas, paskutinės žinomos degalų kainos su mūsų paskutinio patikrinimo laiku ir apylinkės.",
-      "offerShort": "paskutinės žinomos degalų kainos su mūsų paskutinio patikrinimo laiku.",
+      "offer": "adresas, paskutinės žinomos degalų kainos su laiku ir apylinkės.",
+      "offerShort": "paskutinės žinomos degalų kainos su laiku.",
       "aroundClock": "Atidaryta visą parą."
     }
   },

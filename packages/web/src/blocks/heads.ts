@@ -378,8 +378,8 @@ export function chargingHead(lang: Lang, subject: EnergySubject, facts: Charging
 
 /**
  * A fuel station's head (spec "fuel station"): "ARAL Tankstelle Walldorf, Heidelberger Straße 2" and "ARAL
- * Tankstelle, Heidelberger Straße 2, 69190 Walldorf: Adresse, zuletzt bekannte Spritpreise mit Zeit
- * unserer letzten Prüfung und die Umgebung." Never a price value; no motorway junction promised (the page names the nearest
+ * Tankstelle, Heidelberger Straße 2, 69190 Walldorf: Adresse, zuletzt bekannte Spritpreise mit Uhrzeit und die
+ * Umgebung. Rund um die Uhr geöffnet." Never a price value; no motorway junction promised (the page names the nearest
  * at any distance). `aroundTheClock`: only when the record says so, never open or closed now.
  * `notReported`: the sentence of a station its source reports no longer, in place of the prices and hours it has none of.
  */

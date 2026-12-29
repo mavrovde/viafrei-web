@@ -2271,8 +2271,8 @@
       "noun": "Distributore",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "indirizzo, ultimi prezzi noti dei carburanti con l’ora del nostro ultimo controllo e dintorni.",
-      "offerShort": "ultimi prezzi noti dei carburanti con l’ora del nostro ultimo controllo.",
+      "offer": "indirizzo, ultimi prezzi noti dei carburanti con l’ora e dintorni.",
+      "offerShort": "ultimi prezzi noti dei carburanti con l’ora.",
       "aroundClock": "Aperto 24 ore su 24."
     }
   },

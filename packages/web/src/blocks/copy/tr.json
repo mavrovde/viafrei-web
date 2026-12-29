@@ -2270,8 +2270,8 @@
       "noun": "Akaryakıt istasyonu",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adres, son kontrol saatimizle birlikte son bilinen akaryakıt fiyatları ve çevre.",
-      "offerShort": "son kontrol saatimizle birlikte son bilinen akaryakıt fiyatları.",
+      "offer": "adres, saatiyle en son bilinen akaryakıt fiyatları ve çevre.",
+      "offerShort": "saatiyle en son bilinen akaryakıt fiyatları.",
       "aroundClock": "24 saat açık."
     }
   },

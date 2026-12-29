@@ -2328,8 +2328,8 @@
       "noun": "Benzinărie",
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
-      "offer": "adresa, ultimele prețuri cunoscute ale carburanților cu ora ultimei noastre verificări și împrejurimile.",
-      "offerShort": "ultimele prețuri cunoscute ale carburanților cu ora ultimei noastre verificări.",
+      "offer": "adresa, ultimele prețuri cunoscute ale carburanților cu ora și împrejurimile.",
+      "offerShort": "ultimele prețuri cunoscute ale carburanților cu ora.",
       "aroundClock": "Deschisă non-stop."
     }
   },
