@@ -13,7 +13,7 @@
 /* a card's ↻ is a pointer target of its own: WCAG 2.5.8's 24 px, its glyph centred (it stands right above the card's fold summary) */
 .pcard__refresh { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; }
 /* the freshness line leaves the ↻ its place: with its age ("vor 3 Min.") it filled a phone's card, and the ↻ stood alone on the next line */
-.pcard__head:has(> .pcard__refresh) > .fresh { max-width: calc(100% - 24px - var(--s-2)); }
+.pcard__head:where(:has(> .pcard__refresh)) > .fresh { max-width: calc(100% - 24px - var(--s-2)); }
 .pcard__title { margin: 0; font-size: var(--fs-3); }
 .pcard__badge { padding: 0 var(--s-2); border-radius: var(--r-pill); background: var(--error-bg); color: var(--error); font-size: var(--fs-0); font-weight: var(--weight-strong); }
 .pcard__lead, .pcard__note, .pcard__ask { margin: 0; }

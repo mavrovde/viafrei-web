@@ -1,6 +1,7 @@
 /** A place's fuel card: which stations and prices stand and in what order, what is called the cheapest, when no price may be shown, and what is asked for it. */
 import { describe, expect, it } from "vitest";
 import { addressText, distanceText, FUEL_CARD_NEAREST, FUEL_NONE, FUEL_STATIONS_READ, fuelFootHtml, fuelHereFromApi, fuelNoteHtml, gemeindeOf, gemeindeOfPoint, MTSK_NOTE, placeFuelApiRoute, placeFuelError, placePointOf, priceText, readPlaceFuel, renderPlaceFuel, rulingLinesOf, stationOf, TANKERKOENIG_CREDIT, TANKERKOENIG_URL } from "../src/blocks/place-fuel.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { contextOf } from "../src/blocks/common.js";
 import { FUEL_FILL_MIN_MS } from "../src/lib/fuel-refresh.js";
 import type { GeoIp } from "../src/location/geoip.js";
@@ -68,6 +69,11 @@ describe("the card", () => {
     expect(card([station("A"), null])).toBe(placeFuelError("de"));
     expect(card([station("A")], { meta: { notes: { condition: [], purpose: [] } } })).toBe(placeFuelError("de"));
     expect(renderPlaceFuel("de", { read: fuelRead({}), radiusM: 5_000 }, null, NOON)).toBe(placeFuelError("de"));
+  });
+  it("older prices may have changed: said once, for a shown price, never for a closed station's", () => {
+    const said = (...stations: readonly Row[]): number => card(stations).split(BLOCKS_COPY.de.refreshed.older).length - 1;
+    const old = (id: string, o: Row = {}): Row => station(id, { prices: [price("e5", 1.799, { current: false })], ...o });
+    expect([said(station("A")), said(old("A")), said(station("A"), old("B"), old("C")), said(station("A"), old("B", { openingState: "closed" }))]).toEqual([0, 1, 1, 0]);
   });
   it("the nearest three, then those holding a grade's lowest price, by distance", () => {
     const far = (n: number, o: Row = {}): Row => station(`S${String(n)}`, { distanceM: n * 100, ...o });

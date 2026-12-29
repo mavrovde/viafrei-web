@@ -1,5 +1,6 @@
 /** A fuel station's own page, its price block, and the example cards: what each says of a station, what is read for it, and when no price stands. */
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { fuelStationApiRoute, fuelStationOf, renderFuelPage, resolveFuelPageFromApi } from "../src/blocks/fuel-page.js";
 import { exampleFuelRoute, pickOf, readExampleFuel, renderExampleFuel } from "../src/blocks/example-fuel.js";
 import { stationOf, type FuelStation } from "../src/blocks/place-fuel.js";
@@ -152,6 +153,10 @@ describe("the price block", () => {
     expect(table((await ask({ fuel: fuelRead(one({ prices: [price("diesel", 1.6), price("e5", 1.799)] })) })).html)).toBe("Preise in €/l Super E5 1,799 aktualisiert am 27. Dezember, 11:00 Uhr Diesel 1,600 aktualisiert am 27. Dezember, 11:00 Uhr");
     expect(table((await ask({ fuel: fuelRead(one({ prices: [] })) })).html)).toBe("kein aktueller Preis");
     expect(words((await ask({ fuel: fuelRead(one({ openingState: "closed" })) })).html)).toBe("geschlossen");
+  });
+  it("an older price may have changed: said once under the table", async () => {
+    const said = async (...current: readonly boolean[]): Promise<number> => (await ask({ fuel: fuelRead(one({ prices: current.map((c, i) => price((["e5", "e10"] as const)[i], 1.7, { current: c })) })) })).html.split(BLOCKS_COPY.de.refreshed.older).length - 1;
+    expect([await said(true), await said(false), await said(false, false)]).toEqual([0, 1, 1]);
   });
   it("what is not asked right, not there or not readable says so by its status", async () => {
     // whoever asks: an address that is none has no answer

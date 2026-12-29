@@ -3,6 +3,7 @@ import { wellFormed } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import type { ApiCache } from "../src/api/cache.js";
 import { fuelAskAnchorOf, MOTORWAY_FUEL_MAX, motorwayFuelApiRoute, motorwayFuelStationOf, noCurrentPrice } from "../src/blocks/motorway-fuel.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { MTSK_NOTE, TANKERKOENIG_CREDIT, TANKERKOENIG_URL } from "../src/blocks/place-fuel.js";
 import { FUEL_FILL_MIN_MS } from "../src/lib/fuel-refresh.js";
 import type { ChoiceJunction, MotorwayChoice } from "../src/lib/motorway-choice.js";
@@ -67,6 +68,16 @@ describe("a station of the layer", () => {
     ["no price known", { prices: [] }, "Aral kein aktueller Preis"],
     ["its prices in one order, whatever the answer's", { prices: [price("diesel", 1.599), price("e5", 1.799, { reportedAt: hours(-13) })] }, "Aral Preise in €/l Super E5 1,799 aktualisiert am 26. Dezember, 23:00 Uhr Diesel 1,599 aktualisiert am 27. Dezember, 11:00 Uhr"],
   ])("%s", async (_, o, said) => expect(await list(station(o))).toEqual([said]));
+
+  it("older prices may have changed: said once under the list, for a shown price that is not said to be current", async () => {
+    const older = BLOCKS_COPY.de.refreshed.older;
+    const said = async (...stations: readonly Row[]): Promise<number> => (await ask(A7, { fuel: { stations } })).html.split(older).length - 1;
+    const old = (o: Row = {}): Row => station({ prices: [price("e5", 1.799, { current: false })], ...o });
+    expect(await said(station())).toBe(0);
+    expect([await said(old()), await said(station(), old(), old()), await said(station({ prices: [price("e5", 1.799, { current: "yes" })] }))]).toEqual([1, 1, 1]);
+    // the prices of a closed station are not shown, so nothing is said of them
+    expect(await said(old({ openingState: "closed" }))).toBe(0);
+  });
 
   it("leads to its page when it has one; a slug that is none leads nowhere", async () => {
     const to = async (slug: unknown): Promise<string[]> => links((await ask(A7, { fuel: { stations: [station({ slug })] } })).html).filter((x) => x.startsWith("Aral"));
