@@ -135,7 +135,7 @@
     },
     "business": {
       "title": "For business",
-      "text": "Real-time reports and daily figures, fleet and site questions, a clear licence position. Talk to us before you build.",
+      "text": "Real-time reports, fleet and site questions, a clear licence position. Talk to us before you build.",
       "cta": "Get in touch"
     },
     "show": "Who ViaFrei is for"
@@ -817,7 +817,7 @@
     "u4q": "Which roadworks are planned on the A3 in the coming days?",
     "u4a": "From {from} to {to}, {n} works are planned on the A3, among them {a} – {b}: 1 of 4 lanes closed, {speed} km/h, until {until}.",
     "u5t": "Insurers and mobility research",
-    "u5": "The readings of the last days and the daily figures from the sources whose licence permits it: what was the situation on a stretch? Such queries are planned as part of a cooperation; what is in force right now, such as a Land's official warnings, the public service already answers today.",
+    "u5": "The readings of the last days from the sources whose licence permits it: what was the situation on a stretch? Such queries are planned as part of a cooperation; what is in force right now, such as a Land's official warnings, the public service already answers today.",
     "u5q": "Which closures are in force on the A8 right now?",
     "u5a": "{n} closures on the A8 until {to}, among them {a} – {b} towards Munich and at the {c} junction onto the A81.",
     "u6t": "Municipalities and federal states",
@@ -847,7 +847,7 @@
     "caseShow": "See what it shows right now",
     "howHeading": "How it works",
     "how1": "Public bodies and operators publish open data: traffic, timetables, charging, parking, weather warnings.",
-    "how2": "We collect it around the clock, merge it into one picture of Germany and name the time and the source. Single readings are kept for 1 to 28 days, depending on their kind, daily figures longer.",
+    "how2": "We collect it around the clock, merge it into one picture of Germany and name the time and the source. Single readings stay in our database for 1 to 28 days, depending on their kind.",
     "how3": "Your systems and your assistants ask one endpoint and get an answer that names its source.",
     "howData": "Open data",
     "howYou": "Your assistant or system",
@@ -884,7 +884,7 @@
     "coopPilotTitle": "Pilot project",
     "coopPilot": "A few weeks on your own question: your API key, higher limits and a direct line to us.",
     "coopDataTitle": "Data partnership",
-    "coopData": "Exports of the daily figures, for the sources whose licence permits it, and your own watches and channels.",
+    "coopData": "Exports for the sources whose licence permits it, and your own watches and channels.",
     "coopPublisherTitle": "Publisher",
     "coopPublisher": "You publish mobility data: we bring it to every AI assistant, credited to you, and build new tools on it together."
   },

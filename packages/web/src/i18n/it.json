@@ -135,7 +135,7 @@
     },
     "business": {
       "title": "Per le aziende",
-      "text": "Segnalazioni in tempo reale e valori giornalieri, domande su flotte e sedi, una posizione chiara sulle licenze. Ne parli con noi prima di sviluppare.",
+      "text": "Segnalazioni in tempo reale, domande su flotte e sedi, una posizione chiara sulle licenze. Ne parli con noi prima di sviluppare.",
       "cta": "Ci contatti"
     },
     "show": "Per chi è ViaFrei"
@@ -817,7 +817,7 @@
     "u4q": "Quali lavori sono previsti sull’A3 nei prossimi giorni?",
     "u4a": "Dal {from} al {to} sull’A3 sono previsti cantieri: {n}, tra cui {a} – {b}: una corsia su quattro chiusa, {speed} km/h, fino al {until}.",
     "u5t": "Assicurazioni e ricerca sulla mobilità",
-    "u5": "Le misurazioni degli ultimi giorni e i valori giornalieri delle fonti la cui licenza lo consente: qual era la situazione su un tratto? Queste consultazioni sono previste nell’ambito di una collaborazione; a ciò che è in vigore in questo momento, come le allerte ufficiali di un Land, il servizio pubblico risponde già oggi.",
+    "u5": "Le misurazioni degli ultimi giorni dalle fonti la cui licenza lo consente: qual era la situazione su un tratto? Queste consultazioni sono previste nell’ambito di una collaborazione; a ciò che è in vigore in questo momento, come le allerte ufficiali di un Land, il servizio pubblico risponde già oggi.",
     "u5q": "Quali chiusure sono in vigore sull’A8 in questo momento?",
     "u5a": "Chiusure sull’A8 fino al {to}: {n}, tra cui {a} – {b} in direzione Monaco di Baviera e allo svincolo {c} verso l’A81.",
     "u6t": "Comuni e Länder",
@@ -847,7 +847,7 @@
     "caseShow": "Vedere cosa mostra adesso",
     "howHeading": "Come funziona",
     "how1": "Enti pubblici e gestori pubblicano dati aperti: traffico, orari, ricarica, parcheggi, allerte meteo.",
-    "how2": "Li raccogliamo giorno e notte, li uniamo in un'immagine della Germania e indichiamo ora e fonte. Le singole rilevazioni restano da 1 a 28 giorni secondo il tipo, i valori giornalieri più a lungo.",
+    "how2": "Li raccogliamo giorno e notte, li uniamo in un'immagine della Germania e indichiamo ora e fonte. Le singole rilevazioni restano nella nostra banca dati da 1 a 28 giorni secondo il tipo.",
     "how3": "I vostri sistemi e i vostri assistenti interrogano un unico punto di accesso e ricevono una risposta che cita la fonte.",
     "howData": "Dati aperti",
     "howYou": "Il vostro assistente o sistema",
@@ -884,7 +884,7 @@
     "coopPilotTitle": "Progetto pilota",
     "coopPilot": "Alcune settimane sulla vostra domanda: la vostra chiave API, limiti più alti e una linea diretta con noi.",
     "coopDataTitle": "Partenariato sui dati",
-    "coopData": "Esportazioni dei valori giornalieri, per le fonti la cui licenza lo consente, e vostri monitoraggi e canali.",
+    "coopData": "Esportazioni per le fonti la cui licenza lo consente, e vostri monitoraggi e canali.",
     "coopPublisherTitle": "Editore di dati",
     "coopPublisher": "Pubblicate dati di mobilità: li portiamo a ogni assistente di IA, citandovi come fonte, e costruiamo insieme nuovi strumenti."
   },

@@ -135,7 +135,7 @@
     },
     "business": {
       "title": "Verslui",
-      "text": "Realaus laiko pranešimai ir dienos reikšmės, automobilių parko ir objektų klausimai, aiški licencijų padėtis. Pasikalbėkite su mumis prieš kurdami.",
+      "text": "Realaus laiko pranešimai, automobilių parko ir objektų klausimai, aiški licencijų padėtis. Pasikalbėkite su mumis prieš kurdami.",
       "cta": "Susisiekite"
     },
     "show": "Kam skirtas ViaFrei"
@@ -817,7 +817,7 @@
     "u4q": "Kokie kelio darbai artimiausiomis dienomis planuojami A3?",
     "u4a": "Nuo {from} iki {to} A3 planuojama {n, plural, one {# kelio darbų vieta} few {# kelio darbų vietos} many {# kelio darbų vietos} other {# kelio darbų vietų}}, tarp jų {a} – {b}: uždaryta 1 iš 4 eismo juostų, {speed} km/h, iki {until}.",
     "u5t": "Draudikai ir judumo tyrimai",
-    "u5": "Šaltinių, kurių licencija tai leidžia, pastarųjų dienų rodmenys ir dienos reikšmės: kokia buvo padėtis ruože? Tokios užklausos planuojamos kaip bendradarbiavimo dalis; į tai, kas galioja šiuo metu, pavyzdžiui, oficialius žemės įspėjimus, viešoji paslauga atsako jau šiandien.",
+    "u5": "Šaltinių, kurių licencija tai leidžia, pastarųjų dienų rodmenys: kokia buvo padėtis ruože? Tokios užklausos planuojamos kaip bendradarbiavimo dalis; į tai, kas galioja šiuo metu, pavyzdžiui, oficialius žemės įspėjimus, viešoji paslauga atsako jau šiandien.",
     "u5q": "Kokie uždarymai šiuo metu galioja A8?",
     "u5a": "A8 iki {to}: {n, plural, one {# uždarymas} few {# uždarymai} many {# uždarymo} other {# uždarymų}}, tarp jų {a} – {b} Miuncheno kryptimi ir {c} sankryžoje į A81.",
     "u6t": "Savivaldybės ir federalinės žemės",
@@ -847,7 +847,7 @@
     "caseShow": "Pamatyti, ką rodo dabar",
     "howHeading": "Kaip tai veikia",
     "how1": "Institucijos ir operatoriai skelbia atviruosius duomenis: eismą, tvarkaraščius, įkrovimą, stovėjimą, orų įspėjimus.",
-    "how2": "Renkame juos visą parą, sujungiame į vieną Vokietijos vaizdą ir nurodome laiką bei šaltinį. Atskirus matavimus pagal rūšį saugome nuo 1 iki 28 dienų, dienos reikšmes – ilgiau.",
+    "how2": "Renkame juos visą parą, sujungiame į vieną Vokietijos vaizdą ir nurodome laiką bei šaltinį. Atskiri matavimai pagal rūšį lieka mūsų duomenų bazėje nuo 1 iki 28 dienų.",
     "how3": "Jūsų sistemos ir asistentai klausia vieno prieigos taško ir gauna atsakymą, kuris nurodo savo šaltinį.",
     "howData": "Atvirieji duomenys",
     "howYou": "Jūsų asistentas ar sistema",
@@ -884,7 +884,7 @@
     "coopPilotTitle": "Bandomasis projektas",
     "coopPilot": "Kelios savaitės prie jūsų pačių klausimo: savas API raktas, aukštesnės ribos ir tiesioginė linija su mumis.",
     "coopDataTitle": "Duomenų partnerystė",
-    "coopData": "Dienos reikšmių eksportai tiems šaltiniams, kurių licencija tai leidžia, ir jūsų pačių stebėjimai bei kanalai.",
+    "coopData": "Eksportai tiems šaltiniams, kurių licencija tai leidžia, ir jūsų pačių stebėjimai bei kanalai.",
     "coopPublisherTitle": "Duomenų leidėjas",
     "coopPublisher": "Skelbiate judumo duomenis: mes juos pristatome kiekvienam DI asistentui, nurodydami jus kaip šaltinį, ir kartu kuriame naujus įrankius."
   },

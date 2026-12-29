@@ -135,7 +135,7 @@
     },
     "business": {
       "title": "Pre firmy",
-      "text": "Hlásenia v reálnom čase a denné hodnoty, otázky o flotilách a lokalitách, jasná licenčná situácia. Ozvite sa skôr, ako začnete stavať.",
+      "text": "Hlásenia v reálnom čase, otázky o flotilách a lokalitách, jasná licenčná situácia. Ozvite sa skôr, ako začnete stavať.",
       "cta": "Kontaktovať nás"
     },
     "show": "Pre koho je ViaFrei"
@@ -817,7 +817,7 @@
     "u4q": "Aké práce na ceste sú plánované na A3 v najbližších dňoch?",
     "u4a": "Od {from} do {to} je na A3 plánovaných prác: {n}, okrem iného {a} – {b}: uzavretý 1 zo 4 pruhov, {speed} km/h, do {until}.",
     "u5t": "Poisťovne a výskum mobility",
-    "u5": "Namerané hodnoty z posledných dní a denné hodnoty zo zdrojov, ktorých licencia to povoľuje: aká bola situácia na úseku? Takéto dotazy sú plánované ako súčasť spolupráce; na to, čo platí práve teraz, napríklad na oficiálne výstrahy spolkovej krajiny, verejná služba odpovedá už dnes.",
+    "u5": "Namerané hodnoty z posledných dní zo zdrojov, ktorých licencia to povoľuje: aká bola situácia na úseku? Takéto dotazy sú plánované ako súčasť spolupráce; na to, čo platí práve teraz, napríklad na oficiálne výstrahy spolkovej krajiny, verejná služba odpovedá už dnes.",
     "u5q": "Aké uzávierky práve platia na A8?",
     "u5a": "{n, plural, one {# uzávierka} few {# uzávierky} many {# uzávierky} other {# uzávierok}} na A8 do {to}, okrem iného {a} – {b} smerom na Mníchov a na križovatke {c} smerom na A81.",
     "u6t": "Obce a spolkové krajiny",
@@ -847,7 +847,7 @@
     "caseShow": "Ukázať, čo práve zobrazuje",
     "howHeading": "Ako to funguje",
     "how1": "Úrady a prevádzkovatelia zverejňujú otvorené údaje: doprava, cestovné poriadky, nabíjanie, parkovanie, výstrahy pred počasím.",
-    "how2": "Zbierame ich nepretržite, spájame do jedného obrazu Nemecka a uvádzame čas a zdroj. Jednotlivé merania uchovávame podľa druhu 1 až 28 dní, denné hodnoty dlhšie.",
+    "how2": "Zbierame ich nepretržite, spájame do jedného obrazu Nemecka a uvádzame čas a zdroj. Jednotlivé merania zostávajú v našej databáze podľa druhu 1 až 28 dní.",
     "how3": "Vaše systémy a asistenti sa pýtajú jedného koncového bodu a dostanú odpoveď, ktorá uvádza svoj zdroj.",
     "howData": "Otvorené údaje",
     "howYou": "Váš asistent alebo systém",
@@ -884,7 +884,7 @@
     "coopPilotTitle": "Pilotný projekt",
     "coopPilot": "Niekoľko týždňov nad vašou vlastnou otázkou: vlastný kľúč API, vyššie limity a priama linka k nám.",
     "coopDataTitle": "Dátové partnerstvo",
-    "coopData": "Exporty denných hodnôt, pre zdroje, ktorých licencia to dovoľuje, a vlastné sledovania a kanály.",
+    "coopData": "Exporty pre zdroje, ktorých licencia to dovoľuje, a vlastné sledovania a kanály.",
     "coopPublisherTitle": "Vydavateľ údajov",
     "coopPublisher": "Zverejňujete údaje o mobilite: prinesieme ich ku každému asistentovi AI, s vami ako zdrojom, a spoločne na nich postavíme nové nástroje."
   },

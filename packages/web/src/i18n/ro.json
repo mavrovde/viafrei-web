@@ -135,7 +135,7 @@
     },
     "business": {
       "title": "Pentru companii",
-      "text": "Anunțuri în timp real și valori zilnice, întrebări despre flote și locații, o poziție clară privind licențele. Vorbește cu noi înainte să construiești.",
+      "text": "Anunțuri în timp real, întrebări despre flote și locații, o poziție clară privind licențele. Vorbește cu noi înainte să construiești.",
       "cta": "Contactează-ne"
     },
     "show": "Pentru cine este ViaFrei"
@@ -817,7 +817,7 @@
     "u4q": "Ce lucrări sunt planificate pe A3 în zilele următoare?",
     "u4a": "Între {from} și {to} sunt planificate pe A3 {n} lucrări, printre ele {a} – {b}: 1 din 4 benzi închisă, {speed} km/h, până la {until}.",
     "u5t": "Asigurători și cercetare în mobilitate",
-    "u5": "Măsurătorile din ultimele zile și valorile zilnice din sursele a căror licență o permite: care era situația pe un tronson? Astfel de interogări sunt planificate ca parte a unei colaborări; la ceea ce este în vigoare chiar acum, de exemplu avertizările oficiale ale unui land, serviciul public răspunde deja azi.",
+    "u5": "Măsurătorile din ultimele zile din sursele a căror licență o permite: care era situația pe un tronson? Astfel de interogări sunt planificate ca parte a unei colaborări; la ceea ce este în vigoare chiar acum, de exemplu avertizările oficiale ale unui land, serviciul public răspunde deja azi.",
     "u5q": "Ce închideri sunt în vigoare acum pe A8?",
     "u5a": "{n} închideri pe A8 până la {to}, printre ele {a} – {b} spre München și la nodul {c} spre A81.",
     "u6t": "Municipalități și landuri",
@@ -847,7 +847,7 @@
     "caseShow": "Vedeți ce arată acum",
     "howHeading": "Cum funcționează",
     "how1": "Autoritățile și operatorii publică date deschise: trafic, orare, încărcare, parcare, avertizări meteo.",
-    "how2": "Le colectăm zi și noapte, le reunim într-o imagine a Germaniei și indicăm ora și sursa. Citirile individuale se păstrează între 1 și 28 de zile, după tip, iar valorile zilnice mai mult.",
+    "how2": "Le colectăm zi și noapte, le reunim într-o imagine a Germaniei și indicăm ora și sursa. Citirile individuale rămân în baza noastră de date între 1 și 28 de zile, după tip.",
     "how3": "Sistemele și asistenții dumneavoastră întreabă un singur punct de acces și primesc un răspuns care își numește sursa.",
     "howData": "Date deschise",
     "howYou": "Asistentul sau sistemul dumneavoastră",
@@ -884,7 +884,7 @@
     "coopPilotTitle": "Proiect pilot",
     "coopPilot": "Câteva săptămâni pe propria dumneavoastră întrebare: cheie API proprie, limite mai mari și o linie directă cu noi.",
     "coopDataTitle": "Parteneriat de date",
-    "coopData": "Exporturi ale valorilor zilnice, pentru sursele a căror licență o permite, și propriile monitorizări și canale.",
+    "coopData": "Exporturi pentru sursele a căror licență o permite, și propriile monitorizări și canale.",
     "coopPublisherTitle": "Editor de date",
     "coopPublisher": "Publicați date de mobilitate: le ducem la fiecare asistent IA, cu dumneavoastră ca sursă, și construim împreună instrumente noi pe ele."
   },

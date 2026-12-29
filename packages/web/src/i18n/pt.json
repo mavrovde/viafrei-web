@@ -135,7 +135,7 @@
     },
     "business": {
       "title": "Para empresas",
-      "text": "Ocorrências em tempo real e valores diários, questões de frotas e de localização, uma posição clara sobre licenças. Fale connosco antes de desenvolver.",
+      "text": "Ocorrências em tempo real, questões de frotas e de localização, uma posição clara sobre licenças. Fale connosco antes de desenvolver.",
       "cta": "Contacte-nos"
     },
     "show": "Para quem é o ViaFrei"
@@ -817,7 +817,7 @@
     "u4q": "Que obras estão previstas na A3 nos próximos dias?",
     "u4a": "De {from} a {to} estão previstas na A3 zonas de obras: {n}, entre elas {a} – {b}: uma de quatro vias fechada, {speed} km/h, até {until}.",
     "u5t": "Seguradoras e investigação em mobilidade",
-    "u5": "As medições dos últimos dias e os valores diários das fontes cuja licença o permite: qual era a situação num troço? Estas consultas estão previstas no âmbito de uma colaboração; ao que está em vigor neste momento, como os avisos oficiais de um Land, o serviço público já responde hoje.",
+    "u5": "As medições dos últimos dias das fontes cuja licença o permite: qual era a situação num troço? Estas consultas estão previstas no âmbito de uma colaboração; ao que está em vigor neste momento, como os avisos oficiais de um Land, o serviço público já responde hoje.",
     "u5q": "Que cortes estão em vigor na A8 neste momento?",
     "u5a": "Cortes na A8 até {to}: {n}, entre eles {a} – {b} em direção a Munique e no nó {c} para a A81.",
     "u6t": "Municípios e estados federados",
@@ -847,7 +847,7 @@
     "caseShow": "Ver o que mostra agora",
     "howHeading": "Como funciona",
     "how1": "Entidades públicas e operadores publicam dados abertos: trânsito, horários, carregamento, estacionamento, avisos meteorológicos.",
-    "how2": "Recolhemo-los dia e noite, juntamo-los numa imagem da Alemanha e indicamos a hora e a fonte. As leituras individuais são guardadas de 1 a 28 dias, conforme o tipo, e os valores diários durante mais tempo.",
+    "how2": "Recolhemo-los dia e noite, juntamo-los numa imagem da Alemanha e indicamos a hora e a fonte. As leituras individuais ficam na nossa base de dados de 1 a 28 dias, conforme o tipo.",
     "how3": "Os seus sistemas e assistentes consultam um único ponto de acesso e recebem uma resposta que indica a fonte.",
     "howData": "Dados abertos",
     "howYou": "O seu assistente ou sistema",
@@ -884,7 +884,7 @@
     "coopPilotTitle": "Projeto-piloto",
     "coopPilot": "Algumas semanas sobre a sua própria pergunta: a sua chave de API, limites mais altos e uma linha direta connosco.",
     "coopDataTitle": "Parceria de dados",
-    "coopData": "Exportações dos valores diários, para as fontes cuja licença o permite, e as suas próprias vigilâncias e canais.",
+    "coopData": "Exportações para as fontes cuja licença o permite, e as suas próprias vigilâncias e canais.",
     "coopPublisherTitle": "Editor de dados",
     "coopPublisher": "Publica dados de mobilidade: levamo-los a cada assistente de IA, com o seu nome como fonte, e criamos juntos novas ferramentas."
   },

@@ -135,7 +135,7 @@
     },
     "business": {
       "title": "Dla firm",
-      "text": "Komunikaty w czasie rzeczywistym i wartości dzienne, pytania o flotę i lokalizacje, jasna sytuacja licencyjna. Porozmawiaj z nami, zanim zaczniesz budować.",
+      "text": "Komunikaty w czasie rzeczywistym, pytania o flotę i lokalizacje, jasna sytuacja licencyjna. Porozmawiaj z nami, zanim zaczniesz budować.",
       "cta": "Skontaktuj się"
     },
     "show": "Dla kogo jest ViaFrei"
@@ -817,7 +817,7 @@
     "u4q": "Jakie roboty drogowe obowiązują w najbliższych dniach na A3?",
     "u4a": "Od {from} do {to} na A3 planowane jest {n, plural, one {# miejsce robót} few {# miejsca robót} many {# miejsc robót} other {# miejsca robót}}, m.in. {a} – {b}: zamknięty 1 z 4 pasów, {speed} km/h, do {until}.",
     "u5t": "Ubezpieczyciele i badania mobilności",
-    "u5": "Pomiary z ostatnich dni i wartości dzienne ze źródeł, których licencja na to pozwala: jaka była sytuacja na odcinku? Takie zapytania są planowane w ramach współpracy; na to, co obowiązuje w tej chwili, na przykład na oficjalne ostrzeżenia danego landu, publiczna usługa odpowiada już dziś.",
+    "u5": "Pomiary z ostatnich dni ze źródeł, których licencja na to pozwala: jaka była sytuacja na odcinku? Takie zapytania są planowane w ramach współpracy; na to, co obowiązuje w tej chwili, na przykład na oficjalne ostrzeżenia danego landu, publiczna usługa odpowiada już dziś.",
     "u5q": "Jakie zamknięcia obowiązują teraz na A8?",
     "u5a": "{n, plural, one {# zamknięcie} few {# zamknięcia} many {# zamknięć} other {# zamknięcia}} na A8 do {to}, m.in. {a} – {b} w kierunku Monachium i na węźle {c} w stronę A81.",
     "u6t": "Gminy i kraje związkowe",
@@ -847,7 +847,7 @@
     "caseShow": "Zobacz, co pokazuje teraz",
     "howHeading": "Jak to działa",
     "how1": "Urzędy i operatorzy publikują otwarte dane: ruch, rozkłady jazdy, ładowanie, parkowanie, ostrzeżenia pogodowe.",
-    "how2": "Zbieramy je przez całą dobę, łączymy w jeden obraz Niemiec i podajemy czas i źródło. Pojedyncze odczyty przechowujemy zależnie od rodzaju od 1 do 28 dni, wartości dzienne dłużej.",
+    "how2": "Zbieramy je przez całą dobę, łączymy w jeden obraz Niemiec i podajemy czas i źródło. Pojedyncze odczyty pozostają w naszej bazie danych od 1 do 28 dni, zależnie od rodzaju.",
     "how3": "Wasze systemy i asystenci pytają jeden punkt dostępu i dostają odpowiedź, która podaje swoje źródło.",
     "howData": "Otwarte dane",
     "howYou": "Wasz asystent lub system",
@@ -884,7 +884,7 @@
     "coopPilotTitle": "Projekt pilotażowy",
     "coopPilot": "Kilka tygodni nad Waszym własnym pytaniem: własny klucz API, wyższe limity i bezpośredni kontakt z nami.",
     "coopDataTitle": "Partnerstwo danych",
-    "coopData": "Eksporty wartości dziennych, dla źródeł, których licencja na to pozwala, oraz własne obserwacje i kanały.",
+    "coopData": "Eksporty dla źródeł, których licencja na to pozwala, oraz własne obserwacje i kanały.",
     "coopPublisherTitle": "Wydawca danych",
     "coopPublisher": "Publikujecie dane o mobilności: dostarczamy je do każdego asystenta AI, z Wami jako źródłem, i razem budujemy na nich nowe narzędzia."
   },

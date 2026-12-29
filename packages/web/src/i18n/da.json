@@ -135,7 +135,7 @@
     },
     "business": {
       "title": "For virksomheder",
-      "text": "Realtidsmeldinger og dagsværdier, spørgsmål om flåder og lokationer, en klar licensposition. Tal med os, før du bygger.",
+      "text": "Realtidsmeldinger, spørgsmål om flåder og lokationer, en klar licensposition. Tal med os, før du bygger.",
       "cta": "Kontakt os"
     },
     "show": "Hvem ViaFrei er til"
@@ -817,7 +817,7 @@
     "u4q": "Hvilke vejarbejder er planlagt på A3 de kommende dage?",
     "u4a": "Fra {from} til {to} er der planlagt {n} arbejdssteder på A3, bl.a. {a} – {b}: 1 af 4 spor spærret, {speed} km/t, indtil {until}.",
     "u5t": "Forsikringsselskaber og mobilitetsforskning",
-    "u5": "De seneste dages måleværdier og dagsværdierne fra de kilder, hvis licens tillader det: hvordan var situationen på en strækning? Sådanne forespørgsler er planlagt som del af et samarbejde; hvad der gælder lige nu, for eksempel en delstats officielle varsler, besvarer den offentlige tjeneste allerede i dag.",
+    "u5": "De seneste dages måleværdier fra de kilder, hvis licens tillader det: hvordan var situationen på en strækning? Sådanne forespørgsler er planlagt som del af et samarbejde; hvad der gælder lige nu, for eksempel en delstats officielle varsler, besvarer den offentlige tjeneste allerede i dag.",
     "u5q": "Hvilke spærringer gælder på A8 lige nu?",
     "u5a": "{n} spærringer på A8 frem til {to}, bl.a. {a} – {b} mod München og ved tilslutningen {c} til A81.",
     "u6t": "Kommuner og delstater",
@@ -847,7 +847,7 @@
     "caseShow": "Se hvad det viser nu",
     "howHeading": "Sådan virker det",
     "how1": "Myndigheder og operatører offentliggør åbne data: trafik, køreplaner, opladning, parkering, vejrvarsler.",
-    "how2": "Vi indsamler dem døgnet rundt, samler dem til ét billede af Tyskland og angiver tid og kilde. De enkelte målinger gemmes i 1 til 28 dage alt efter art, dagsværdier længere.",
+    "how2": "Vi indsamler dem døgnet rundt, samler dem til ét billede af Tyskland og angiver tid og kilde. De enkelte målinger bliver i vores database i 1 til 28 dage alt efter art.",
     "how3": "Jeres systemer og assistenter spørger ét endepunkt og får et svar, der nævner sin kilde.",
     "howData": "Åbne data",
     "howYou": "Jeres assistent eller system",
@@ -884,7 +884,7 @@
     "coopPilotTitle": "Pilotforløb",
     "coopPilot": "Et par uger med jeres eget spørgsmål: egen API-nøgle, højere grænser og en direkte linje til os.",
     "coopDataTitle": "Datapartnerskab",
-    "coopData": "Eksporter af dagsværdierne, for de kilder hvis licens tillader det, og jeres egne overvågninger og kanaler.",
+    "coopData": "Eksporter for de kilder hvis licens tillader det, og jeres egne overvågninger og kanaler.",
     "coopPublisherTitle": "Udgiver",
     "coopPublisher": "I udgiver mobilitetsdata: vi bringer dem til alle AI-assistenter, med jer som kilde, og bygger nye værktøjer på dem sammen."
   },

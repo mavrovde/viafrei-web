@@ -135,7 +135,7 @@
     },
     "business": {
       "title": "Für Unternehmen",
-      "text": "Echtzeitmeldungen und Tageswerte, Flotten- und Standortfragen, klare Lizenzlage. Sprechen Sie mit uns, bevor Sie bauen.",
+      "text": "Echtzeitmeldungen, Flotten- und Standortfragen, klare Lizenzlage. Sprechen Sie mit uns, bevor Sie bauen.",
       "cta": "Kontakt aufnehmen"
     },
     "show": "Für wen ViaFrei ist"
@@ -817,7 +817,7 @@
     "u4q": "Welche Baustellen gelten in den nächsten Tagen auf der A3?",
     "u4a": "Vom {from} bis {to} sind auf der A3 {n} Arbeitsstellen geplant, darunter {a} – {b}: 1 von 4 Fahrstreifen gesperrt, Tempo {speed}, bis {until}.",
     "u5t": "Versicherungen und Mobilitätsforschung",
-    "u5": "Die Messwerte der letzten Tage und die Tageswerte jener Quellen, deren Lizenz es erlaubt: Wie war die Lage auf einem Abschnitt? Solche Abfragen sind als Teil einer Zusammenarbeit in Planung; was gerade gilt, etwa die amtlichen Warnungen eines Landes, beantwortet der öffentliche Dienst schon heute.",
+    "u5": "Die Messwerte der letzten Tage aus jenen Quellen, deren Lizenz es erlaubt: Wie war die Lage auf einem Abschnitt? Solche Abfragen sind als Teil einer Zusammenarbeit in Planung; was gerade gilt, etwa die amtlichen Warnungen eines Landes, beantwortet der öffentliche Dienst schon heute.",
     "u5q": "Welche Sperrungen gelten gerade auf der A8?",
     "u5a": "{n} Sperrungen auf der A8 bis {to}, darunter {a} – {b} Richtung München und am Anschluss {c} zur A81.",
     "u6t": "Kommunen und Länder",
@@ -847,7 +847,7 @@
     "caseShow": "Ansehen, was es gerade zeigt",
     "howHeading": "So funktioniert es",
     "how1": "Behörden und Betreiber veröffentlichen offene Daten: Verkehr, Fahrpläne, Ladesäulen, Parken, Unwetterwarnungen.",
-    "how2": "Wir sammeln sie rund um die Uhr, führen sie zu einem Bild von Deutschland zusammen und nennen Zeit und Quelle. Einzelne Messwerte bewahren wir je nach Art 1 bis 28 Tage, Tageswerte länger.",
+    "how2": "Wir sammeln sie rund um die Uhr, führen sie zu einem Bild von Deutschland zusammen und nennen Zeit und Quelle. Einzelne Messwerte bleiben je nach Art 1 bis 28 Tage in unserer Datenbank.",
     "how3": "Ihre Systeme und Ihre Assistenten fragen einen Endpunkt und erhalten eine Antwort, die ihre Quelle nennt.",
     "howData": "Offene Daten",
     "howYou": "Ihr Assistent oder System",
@@ -884,7 +884,7 @@
     "coopPilotTitle": "Pilotprojekt",
     "coopPilot": "Einige Wochen an Ihrer eigenen Frage: eigener API-Schlüssel, höhere Grenzen und ein direkter Draht zu uns.",
     "coopDataTitle": "Datenpartnerschaft",
-    "coopData": "Exporte der Tageswerte – für die Quellen, deren Lizenz es erlaubt – und eigene Beobachtungen und Kanäle.",
+    "coopData": "Exporte für die Quellen, deren Lizenz es erlaubt, und eigene Beobachtungen und Kanäle.",
     "coopPublisherTitle": "Herausgeber",
     "coopPublisher": "Sie veröffentlichen Mobilitätsdaten: Wir bringen sie zu jedem KI-Assistenten, mit Ihrem Namen als Quelle, und bauen gemeinsam neue Werkzeuge darauf."
   },

@@ -135,7 +135,7 @@
     },
     "business": {
       "title": "Za tvrtke",
-      "text": "Obavijesti u stvarnom vremenu i dnevne vrijednosti, pitanja o voznom parku i lokacijama, jasan licencni položaj. Javite nam se prije nego što počnete graditi.",
+      "text": "Obavijesti u stvarnom vremenu, pitanja o voznom parku i lokacijama, jasan licencni položaj. Javite nam se prije nego što počnete graditi.",
       "cta": "Stupite u kontakt"
     },
     "show": "Za koga je ViaFrei"
@@ -813,11 +813,11 @@
     "u3q": "Moj hotel je u Garmisch-Partenkirchenu – trebaju li gosti danas očekivati upozorenje na vremenske uvjete?",
     "u3a": "Ne: za {place} ne vrijedi službeno upozorenje DWD-a, provjereno za sada i sljedećih {hours} sati – što ne znači da je opasnost prošla za ostatak puta.",
     "u4t": "Aplikacije za navigaciju, karte i mobilnost",
-    "u4": "Jedna MCP krajnja točka umjesto mnogo zasebnih integracija pružatelja – i, planirano kao dio suradnje, dnevne vrijednosti izvora čija licenca dopušta analizu.",
+    "u4": "Jedna MCP krajnja točka umjesto mnogo zasebnih integracija pružatelja – i, planirane kao dio suradnje, dnevne vrijednosti izvora čija licenca dopušta analizu.",
     "u4q": "Koji su radovi na cesti planirani na A3 sljedećih dana?",
     "u4a": "Od {from} do {to} na A3 {n, plural, one {planirano je # radilište} few {planirana su # radilišta} other {planirano je # radilišta}}, među njima {a} – {b}: zatvorena 1 od 4 trake, {speed} km/h, do {until}.",
     "u5t": "Osiguravatelji i istraživanje mobilnosti",
-    "u5": "Mjerenja posljednjih dana i dnevne vrijednosti onih izvora čija to licenca dopušta: kakvo je bilo stanje na dionici? Takvi upiti planirani su kao dio suradnje; na ono što vrijedi upravo sada, primjerice službena upozorenja neke savezne zemlje, javna usluga odgovara već danas.",
+    "u5": "Mjerenja posljednjih dana iz onih izvora čija to licenca dopušta: kakvo je bilo stanje na dionici? Takvi upiti planirani su kao dio suradnje; na ono što vrijedi upravo sada, primjerice službena upozorenja neke savezne zemlje, javna usluga odgovara već danas.",
     "u5q": "Koja zatvaranja trenutačno vrijede na A8?",
     "u5a": "Zatvaranja na A8 do {to}: {n}, među njima {a} – {b} prema Münchenu i kod čvora {c} prema A81.",
     "u6t": "Općine i savezne zemlje",
@@ -847,7 +847,7 @@
     "caseShow": "Pogledajte što sada prikazuje",
     "howHeading": "Kako to radi",
     "how1": "Javna tijela i operateri objavljuju otvorene podatke: promet, vozne redove, punjenje, parkiranje, upozorenja o vremenu.",
-    "how2": "Prikupljamo ih danonoćno, spajamo u jednu sliku Njemačke i navodimo vrijeme i izvor. Pojedinačna očitanja čuvamo od 1 do 28 dana, ovisno o vrsti, a dnevne vrijednosti dulje.",
+    "how2": "Prikupljamo ih danonoćno, spajamo u jednu sliku Njemačke i navodimo vrijeme i izvor. Pojedinačna očitanja ostaju u našoj bazi podataka od 1 do 28 dana, ovisno o vrsti.",
     "how3": "Vaši sustavi i asistenti pitaju jednu krajnju točku i dobivaju odgovor koji navodi svoj izvor.",
     "howData": "Otvoreni podaci",
     "howYou": "Vaš asistent ili sustav",
@@ -884,7 +884,7 @@
     "coopPilotTitle": "Pilot-projekt",
     "coopPilot": "Nekoliko tjedana na vašem vlastitom pitanju: vlastiti API ključ, viša ograničenja i izravna veza s nama.",
     "coopDataTitle": "Podatkovno partnerstvo",
-    "coopData": "Izvozi dnevnih vrijednosti, za izvore čija licenca to dopušta, te vlastita praćenja i kanali.",
+    "coopData": "Izvozi za izvore čija licenca to dopušta, te vlastita praćenja i kanali.",
     "coopPublisherTitle": "Izdavač podataka",
     "coopPublisher": "Objavljujete podatke o mobilnosti: donosimo ih svakom AI asistentu, s vama kao izvorom, i zajedno gradimo nove alate na njima."
   },

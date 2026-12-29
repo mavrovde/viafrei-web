@@ -135,7 +135,7 @@
     },
     "business": {
       "title": "İşletmeler için",
-      "text": "Canlı bildirimler ve günlük değerler, filo ve tesis soruları, net bir lisans tutumu. Geliştirmeye başlamadan önce bizimle konuşun.",
+      "text": "Canlı bildirimler, filo ve tesis soruları, net bir lisans tutumu. Geliştirmeye başlamadan önce bizimle konuşun.",
       "cta": "İletişime geçin"
     },
     "show": "ViaFrei kimin için"
@@ -817,7 +817,7 @@
     "u4q": "Önümüzdeki günlerde A3'te hangi yol çalışmaları planlı?",
     "u4a": "{from} ile {to} arasında A3'te {n} çalışma planlı, bunlardan biri {a} – {b}: 4 şeritten 1'i kapalı, {speed} km/s, {until} tarihine kadar.",
     "u5t": "Sigortacılar ve mobilite araştırması",
-    "u5": "Lisansı buna izin veren kaynakların son günlere ait ölçümleri ve günlük değerleri: bir kesimdeki durum neydi? Bu tür sorgular bir iş birliğinin parçası olarak planlanmaktadır; şu anda geçerli olanları, örneğin bir eyaletin resmî uyarılarını açık hizmet bugün zaten yanıtlıyor.",
+    "u5": "Lisansı buna izin veren kaynakların son günlere ait ölçümleri: bir kesimdeki durum neydi? Bu tür sorgular bir iş birliğinin parçası olarak planlanmaktadır; şu anda geçerli olanları, örneğin bir eyaletin resmî uyarılarını açık hizmet bugün zaten yanıtlıyor.",
     "u5q": "A8'de şu anda hangi kapanmalar geçerli?",
     "u5a": "A8'de {to} tarihine kadar {n} kapanış var; bunlardan biri {a} – {b} Münih yönünde, biri de A81'e bağlantıdaki {c} kavşağında.",
     "u6t": "Belediyeler ve eyaletler",
@@ -847,7 +847,7 @@
     "caseShow": "Şu anda ne gösterdiğini görün",
     "howHeading": "Nasıl çalışır",
     "how1": "Kurumlar ve işletmeciler açık veri yayımlar: trafik, tarifeler, şarj, otopark, hava uyarıları.",
-    "how2": "Bunları gece gündüz toplar, Almanya'nın tek bir resminde birleştirir, zamanını ve kaynağını belirtiriz. Tek tek ölçümleri türüne göre 1 ila 28 gün, günlük değerleri daha uzun saklarız.",
+    "how2": "Bunları gece gündüz toplar, Almanya'nın tek bir resminde birleştirir, zamanını ve kaynağını belirtiriz. Tek tek ölçümler türüne göre 1 ila 28 gün veritabanımızda kalır.",
     "how3": "Sistemleriniz ve asistanlarınız tek bir uç noktaya sorar ve kaynağını belirten bir yanıt alır.",
     "howData": "Açık veri",
     "howYou": "Asistanınız veya sisteminiz",
@@ -884,7 +884,7 @@
     "coopPilotTitle": "Pilot proje",
     "coopPilot": "Kendi sorunuz üzerinde birkaç hafta: kendi API anahtarınız, daha yüksek sınırlar ve bize doğrudan bir hat.",
     "coopDataTitle": "Veri ortaklığı",
-    "coopData": "Lisansı izin veren kaynaklar için günlük değerlerin dışa aktarımları ve kendi izlemeleriniz ile kanallarınız.",
+    "coopData": "Lisansı izin veren kaynaklar için dışa aktarımlar ve kendi izlemeleriniz ile kanallarınız.",
     "coopPublisherTitle": "Veri yayıncısı",
     "coopPublisher": "Hareketlilik verisi yayımlıyorsunuz: biz onu her yapay zekâ asistanına, sizi kaynak olarak belirterek ulaştırır ve üzerine birlikte yeni araçlar kurarız."
   },
