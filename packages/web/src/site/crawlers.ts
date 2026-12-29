@@ -119,7 +119,7 @@ export const AI_ASSISTANTS = [
 /**
  * The bots the EDGE serves on the verified lane beside `AI_ASSISTANTS`: other search engines, the link-preview fetchers
  * and Google's Vertex fetcher, set on prod by the owner on 2026-11-21 and carried into the edge's nginx maps, as in the
- * main app. A rate-limit list only: robots.txt does not read it (every one of them is allowed there already, by `*` or
+ * main app; the thirteenth of that day, YouBot, stands in `AI_ASSISTANTS`. A rate-limit list only: robots.txt does not read it (every one of them is allowed there already, by `*` or
  * by its own group), and neither does the app's verification, which keeps `AI_ASSISTANTS`. Lower-case, as nginx writes
  * them; the edge configuration's own tests hold both nginx maps to the union of the two lists.
  */
@@ -136,6 +136,8 @@ export const EDGE_PRIORITY_BOTS = [
   "discordbot",
   "whatsapp",
   "telegrambot",
+  // an AI search indexer whose operator publishes no address ranges, approved on 2026-12-08: the edge's marker is its proof
+  "exasearchbot",
 ] as const;
 /**
  * #1077: the day the operators' own crawler pages were last read against these lists, each page named:

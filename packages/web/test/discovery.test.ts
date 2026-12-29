@@ -70,6 +70,9 @@ describe("robots.txt (#531)", () => {
   });
   it("EDGE_PRIORITY_BOTS (owner 2026-11-21) is a lane, not a permission: robots.txt allows each as before, and the fuel board stays closed to the corpus crawler among them", () => {
     expect(new Set(EDGE_PRIORITY_BOTS).size).toBe(EDGE_PRIORITY_BOTS.length);
+    // every agent the edge approves beside the assistants, by name: one that is missing here would be known to the edge alone
+    expect([...EDGE_PRIORITY_BOTS].sort()).toEqual(["applebot", "discordbot", "duckduckbot", "exasearchbot", "facebookexternalhit", "google-cloudvertexbot", "linkedinbot", "qwantbot", "slackbot", "telegrambot", "twitterbot", "whatsapp", "yandexbot"]);
+    expect(AI_ASSISTANTS as readonly string[], "the thirteenth of 2026-11-21").toContain("YouBot");
     const assistants = AI_ASSISTANTS.map((x) => x.toLowerCase());
     for (const bot of EDGE_PRIORITY_BOTS) {
       expect(bot, "lower-case, as nginx writes it").toBe(bot.toLowerCase());
