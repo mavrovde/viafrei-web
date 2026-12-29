@@ -13,9 +13,9 @@ busy". The history of this file holds the earlier record.
 ## What is processed
 
 - **Nothing about the client decides.** Whether a page that reads the
-  database is started depends on three measured waits (`src/overload/busy.ts`):
-  the delay of the process's event loop, its queue for viafrei-api, and the
-  wait viafrei-api states itself (`GET /v1/pressure`). They hold no address,
+  database is started depends on two measured waits (`src/overload/busy.ts`):
+  the delay of the process's event loop and its queue for viafrei-api, once
+  for a page's own reads and once for its cards. They hold no address,
   no User-Agent and no identifier. The answer is the same for everybody who
   asks at that moment: a 503 with the measured `Retry-After`; a person's is
   a small page that asks for itself again. The search page is the exception:
@@ -25,7 +25,8 @@ busy". The history of this file holds the earlier record.
   no request is counted per client, and there is no block list and no
   profile.
 - **Two lines per page not started:** `page_busy`, level 40, with the route
-  template (never the slug), the expected wait and the `Retry-After`; and the
+  template (never the slug), the measured wait, whose wait it was (`page` or
+  `cards`) and the `Retry-After`; and the
   request's own line (`page_loading`, `route_5xx` or `page_degraded`) with the
   status code, the processing time and whether the short notice was shown. No
   address and no User-Agent is in either. A line of level 40 or above can

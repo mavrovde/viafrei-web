@@ -24,6 +24,8 @@
  * it: a 503, a timeout, a cut answer, a 404 of an address no page reads.
  * A COPY MAY HAVE AN END: a page whose content may be shown for a time only says for how long its copy may be replayed
  * (`locals.copyMaxAgeMs`); past it the copy is forgotten. A page that says nothing has no such end.
+ * A COPY OF AN EARLIER DAY SAYS SO: the page's own times name no day when it is today's ("14:05"), and a day later that
+ * would be read as today. Such a copy begins its main part with the day and time it was rendered.
  * FUEL IS NEVER HELD OR REPLAYED: the fuel pages carry the MTS-K prices (Tankerkönig), which may not be handed to a
  * corpus crawler from a store of ours, so `HELD_PAGE` does not name them at all.
  *
@@ -32,6 +34,8 @@
  * `PAGE_HELD_MAX_BYTES` in all, `PAGE_HELD_ENTRY_MAX_BYTES` each, the least recently used dropped first; the web
  * container's memory is 192 MiB, its old space 96 MB), lost on a restart, never written anywhere.
  */
+import { isLang, t } from "../i18n/index.js";
+import { berlinDateTime, berlinDayOf } from "./dates.js";
 import { DEGRADED_HEADER } from "./degraded.js";
 import { HeldStore } from "./held-store.js";
 import { logLine } from "./log.js";
@@ -45,7 +49,7 @@ export const PAGE_HELD_ENTRY_MAX_BYTES = SETTINGS.pageHeldEntryMaxBytes;
 /** What the replay needs besides the body: the page's own declarations, which pick its CSP. */
 type HeldFlags = { readonly hasScript: boolean; readonly hasForm: boolean; readonly clarityPage: boolean; readonly preloadSheet: string | null; readonly cacheControl: string | null };
 
-const store = new HeldStore<HeldFlags>(PAGE_HELD_MAX_BYTES, PAGE_HELD_ENTRY_MAX_BYTES);
+const store = new HeldStore<{ readonly flags: HeldFlags; readonly renderedAt: Date }>(PAGE_HELD_MAX_BYTES, PAGE_HELD_ENTRY_MAX_BYTES);
 let refused = 0;
 
 /** The key of a page's copy: its address (path and query) and the map platform its links were written for. */
@@ -57,13 +61,21 @@ const pageOfKey = (key: string): string => withoutEndSlash(key.includes("?") ? k
 
 /** Keep `raw` (the body as rendered, before the middleware's nonce) for `key`, its `nonce` attribute removed. */
 function holdPage(key: string, raw: string, nonce: string, flags: HeldFlags, maxAgeMs?: number): boolean {
-  return store.set(key, raw.split(` nonce="${nonce}"`).join(""), flags, maxAgeMs);
+  return store.set(key, raw.split(` nonce="${nonce}"`).join(""), { flags, renderedAt: new Date() }, maxAgeMs);
 }
 
 /** The copy held for `key` (moved to the young end), or null. */
-function heldPage(key: string): { readonly raw: string; readonly flags: HeldFlags } | null {
+function heldPage(key: string): { readonly raw: string; readonly flags: HeldFlags; readonly renderedAt: Date } | null {
   const e = store.get(key);
-  return e === null ? null : { raw: e.text, flags: e.meta };
+  return e === null ? null : { raw: e.text, ...e.meta };
+}
+
+const MAIN = '<main id="main">';
+/** A copy as it is replayed `now`: one of an earlier Berlin day names its day and time first in its main part. */
+function datedCopy(path: string, raw: string, renderedAt: Date, now: Date): string {
+  const lang = path.slice(1, 3);
+  if (!isLang(lang) || berlinDayOf(renderedAt) === berlinDayOf(now)) return raw;
+  return raw.replace(MAIN, () => `${MAIN}<p class="wrap muted"><time datetime="${renderedAt.toISOString()}">${t(lang, "ask.asOf", { time: berlinDateTime(renderedAt, lang) })}</time></p>`);
 }
 
 const isGet = (method: string): boolean => method === "GET" || method === "HEAD";
@@ -79,7 +91,7 @@ export function verifiedReplay(o: { readonly method: string; readonly url: URL; 
   const copy = heldPage(heldKey(o.url, o.mapPlatform));
   if (copy === null) return { response: o.response, flags: null };
   const headers = { "content-type": "text/html; charset=utf-8", "cache-control": copy.flags.cacheControl ?? "no-store", [DEGRADED_HEADER]: "1" };
-  return { response: new Response(o.method === "HEAD" ? null : copy.raw, { status: 200, headers }), flags: copy.flags };
+  return { response: new Response(o.method === "HEAD" ? null : datedCopy(o.url.pathname, copy.raw, copy.renderedAt, new Date()), { status: 200, headers }), flags: copy.flags };
 }
 
 /**

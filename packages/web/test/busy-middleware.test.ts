@@ -1,9 +1,10 @@
 /**
- * The real `onRequest` while viafrei-api says how long a read would wait: a page that reads the database is not started,
+ * The real `onRequest` while the site's queue for an API permit is long: a page that reads the database is not started,
  * for a person, a scraper and a crawler alike; a verified crawler gets the copy held for it; everything cheap is served.
  * The API is a stub (`fetch`) and the clock a fake one; nothing leaves the test.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { siteApiLimiter } from "../src/api/cache.js";
 import { setLogSink } from "../src/lib/log.js";
 import { clearHeldPages } from "../src/lib/page-held.js";
 import { VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
@@ -16,29 +17,29 @@ const GOOGLE = { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://
 const CURL = { "user-agent": "curl/8.0" };
 const START = Date.parse("2026-12-28T12:00:00Z");
 
-let apiWaitMs = 0;
-let at = START;
+let passedMs = 0;
 let lines: Record<string, unknown>[] = [];
 let unsink = (): void => undefined;
 beforeEach(() => {
-  // every case begins long after the one before: the process's one judge is calm again
-  at += 600_000;
-  vi.useFakeTimers({ toFake: ["Date"], now: at });
-  apiWaitMs = 0;
+  // every case begins long after the one before: the process's one judge has forgotten it
+  passedMs += 600_000;
+  vi.useFakeTimers({ toFake: ["Date", "performance"], now: START });
+  vi.advanceTimersByTime(passedMs);
   lines = [];
   unsink = setLogSink((l) => void lines.push(JSON.parse(l) as Record<string, unknown>));
   clearHeldPages();
-  vi.stubGlobal("fetch", (url: string) => Promise.resolve(new Response(JSON.stringify(url.endsWith("/v1/pressure") ? { data: { state: "ok", expectedWaitMs: apiWaitMs } } : { data: [] }), { status: 200, headers: { "content-type": "application/json" } })));
+  vi.stubGlobal("fetch", () => Promise.resolve(new Response(JSON.stringify({ data: [] }), { status: 200, headers: { "content-type": "application/json" } })));
 });
 afterEach(() => {
   unsink();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
-/** The API's wait from now on, told at the next look (a second later). */
+/** How long a page's own read waits for a permit from now on, a second later. */
 const waits = (ms: number): void => {
-  apiWaitMs = ms;
-  vi.setSystemTime(Date.now() + 1000);
+  vi.spyOn(siteApiLimiter(), "load").mockReturnValue({ ownMs: ms, cardsMs: ms, readMs: 50 });
+  vi.advanceTimersByTime(1000);
 };
 
 async function ask(headers: Record<string, string>, path = "/de/place/koeln", route = "/[lang]/place/[slug]"): Promise<{ readonly r: Response; readonly rendered: boolean; readonly body: string }> {
@@ -50,11 +51,11 @@ async function ask(headers: Record<string, string>, path = "/de/place/koeln", ro
   return { r, rendered, body: await r.text() };
 }
 
-/** The API's wait is too long, and stays so for as long as it takes to be more than a moment's rush: the page asked at its start is made. */
+/** The wait is too long, and stays so for as long as it takes to be more than a moment's rush: the page asked at its start is made. */
 async function busy(): Promise<void> {
-  waits(4000);
+  waits(7000);
   expect((await ask(PERSON, "/de/place/berlin")).rendered).toBe(true);
-  vi.setSystemTime(Date.now() + 500);
+  vi.advanceTimersByTime(500);
 }
 
 describe("a busy server", () => {
@@ -63,12 +64,11 @@ describe("a busy server", () => {
     for (const who of [PERSON, CURL, { "user-agent": "SemrushBot/7" }, GOOGLE, {}]) {
       for (let i = 0; i < 6; i++) {
         const { r, rendered } = await ask(who);
-        // 4 s until the queue is empty, half a second of calm after it
-        expect([r.status, r.headers.get("retry-after"), rendered, r.headers.get("set-cookie")], JSON.stringify(who)).toEqual([503, "5", false, null]);
+        expect([r.status, r.headers.get("retry-after"), rendered, r.headers.get("set-cookie")], JSON.stringify(who)).toEqual([503, "7", false, null]);
       }
     }
     expect(lines.filter((l) => l["kind"] === "page_busy")).toHaveLength(30);
-    expect(lines.find((l) => l["kind"] === "page_busy")).toMatchObject({ level: 40, key: "/:lang/place/:slug", expectedWaitMs: 4000, retryAfterS: 5 });
+    expect(lines.find((l) => l["kind"] === "page_busy")).toMatchObject({ level: 40, key: "/:lang/place/:slug", busyBy: "page", expectedWaitMs: 7000, retryAfterS: 7 });
     // no address, no user agent and no slug in what is written
     expect(JSON.stringify(lines)).not.toMatch(/198\.51|curl|Mozilla|koeln/u);
   });
@@ -76,7 +76,7 @@ describe("a busy server", () => {
   it("has a page for a person that asks again by itself, and the security headers of every page", async () => {
     await busy();
     const { r, body } = await ask(PERSON);
-    expect(body).toContain('http-equiv="refresh" content="5;url=/de/place/koeln?vf_wait=1"');
+    expect(body).toContain('http-equiv="refresh" content="7;url=/de/place/koeln?vf_wait=1"');
     expect(r.headers.get("content-security-policy")).not.toBeNull();
   });
 
@@ -89,14 +89,14 @@ describe("a busy server", () => {
     expect((await ask({ "user-agent": GOOGLE["user-agent"] })).r.status).toBe(503);
   });
 
-  it("serves what is cheap as always, and every page again once it stayed calm", async () => {
+  it("serves what is cheap as always, and every page again as soon as the wait is short", async () => {
     await busy();
     expect((await ask(PERSON)).r.status).toBe(503);
     expect((await ask(PERSON, "/de/news", "/[lang]/news")).r.status).toBe(200);
-    vi.setSystemTime(Date.now() + 999);
-    // the last word of the API is still that of a second ago
+    // twice this wait is half a page's time: a page's own reads come one after the other
+    waits(500);
     expect((await ask(PERSON)).r.status).toBe(503);
-    waits(0);
+    waits(499);
     expect((await ask(PERSON)).r.status).toBe(200);
   });
 

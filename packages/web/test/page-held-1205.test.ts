@@ -150,6 +150,14 @@ describe("#1205 review B1: only a verified crawler's own render that read no vis
     const head = replay("/de/place/koeln", "search", { method: "HEAD" });
     expect(head.response.status).toBe(200);
     expect(head.response.body).toBeNull();
+    // a form that was sent is answered as it was answered: its copy would say it had been taken
+    const post = refused();
+    expect(replay("/de/place/koeln", "search", { method: "POST", response: post })).toEqual({ response: post, flags: null });
+  });
+
+  it("a copy of a page that named no Cache-Control is replayed with no-store", () => {
+    expect(keep("/de/place/koeln", { headers: new Headers({ "content-type": "text/html; charset=utf-8" }) })).toBe(true);
+    expect(replay("/de/place/koeln", "search").response.headers.get("cache-control")).toBe("no-store");
   });
 
   it("only a whole render for a request without a cookie is kept", () => {
@@ -189,6 +197,7 @@ describe("#1205 review S7: an answer that says it is one client's is never held"
     ["Vary: Cookie", { vary: "Accept-Language, Cookie" }],
     ["Vary: *", { vary: "*" }],
     ["Vary: X-Forwarded-For (the home, the fuel page)", { vary: "Accept-Language, X-Forwarded-For" }],
+    ["Vary: User-Agent", { vary: "Accept-Language, User-Agent" }],
     ["Cache-Control: private", { "cache-control": "private, no-cache" }],
     ["Cache-Control: private, no-store", { "cache-control": "private, no-store" }],
   ];
@@ -241,6 +250,24 @@ describe("a copy with an end (viafrei-web#358)", () => {
     expect(heldPages().pages).toBe(1);
     vi.setSystemTime(1_000_000 + 100 * DAY);
     expect(replay("/de/road/b52", "search").response.status).toBe(200);
+  });
+  it("replayed on another Berlin day it begins with its day and time, in its language; on its own day it is as it was rendered", async () => {
+    // 28 December, 23:30 in Berlin; in UTC the day goes on for an hour and a half
+    vi.useFakeTimers({ now: Date.parse("2026-12-28T22:30:00Z") });
+    const raw = '<!doctype html><html><body><header>x</header><main id="main"><h1>K\u00f6ln</h1><p>Stand 23:30</p></main></body></html>';
+    for (const p of ["/de/place/koeln", "/en/place/koeln"]) expect(keep(p, { raw })).toBe(true);
+    const main = async (p: string): Promise<string[]> => all(await replay(p, "search").response.text(), "main p").map(textOf);
+    vi.setSystemTime(Date.parse("2026-12-28T22:59:59Z"));
+    expect(await replay("/de/place/koeln", "search").response.text()).toBe(raw);
+    vi.setSystemTime(Date.parse("2026-12-28T23:00:00Z"));
+    expect(await main("/de/place/koeln")).toEqual(["Datenstand 28. Dezember 2026 um 23:30 Uhr", "Stand 23:30"]);
+    expect(await main("/en/place/koeln")).toEqual(["Data as of 28 December 2026 at 23:30", "Stand 23:30"]);
+    const times = all(await replay("/de/place/koeln", "search").response.text(), "main time");
+    expect(times.map((x) => x.attrs["datetime"])).toEqual(["2026-12-28T22:30:00.000Z"]);
+    // an address in no language of the site has no sentence to say it in
+    keep("/xx/place/koeln", { raw });
+    vi.setSystemTime(Date.parse("2026-12-30T12:00:00Z"));
+    expect(await replay("/xx/place/koeln", "search").response.text()).toBe(raw);
   });
   it("a copy nobody asks for again goes with the next one kept, not before its time", () => {
     vi.useFakeTimers({ now: 1_000_000 });

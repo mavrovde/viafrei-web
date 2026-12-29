@@ -149,7 +149,7 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // while the server is busy no page that reads the database is started, whoever asks (`overload/busy.ts`); what is
   // cheap is served above and below as always, and a verified crawler gets the copy held for it (`answered`)
   const route = context.routePattern;
-  const busy = old === null && readsDatabase(context.request.method, context.url.pathname, route) ? await busyNow() : null;
+  const busy = old === null && readsDatabase(context.request.method, context.url.pathname, route) ? busyNow() : null;
   if (busy !== null) logLine(40, { kind: "page_busy", key: routeTemplate(route), ...busy }, "a page was not started: the server is busy");
   try {
     // an old address stands under its language (`legacyDecision`)

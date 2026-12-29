@@ -33,8 +33,8 @@ const shells: ChildProcess[] = [];
 
 beforeAll(async () => {
   const api = await startApiStandIn({ refreshAuth: BEARER });
-  // every API answer 500 ms late (the owner's limit for one): the place's reads, one after the other, miss the page's wait
-  const slow = await startApiStandIn({ refreshAuth: BEARER, delayMs: 500 });
+  // every API answer 800 ms late: the place's reads, one after the other, miss the 1.5 s a page waits for its cards
+  const slow = await startApiStandIn({ refreshAuth: BEARER, delayMs: 800 });
   apis.push(api, slow);
   shells.push(await startShell(PORT, { VIAFREI_API_URL: api.url, VIAFREI_API_KEY: API.key, WEB_TILE_TIMEOUT_MS: "2000" }));
   shells.push(await startShell(SLOW_PORT, { VIAFREI_API_URL: slow.url, VIAFREI_API_KEY: API.key, WEB_TILE_TIMEOUT_MS: "2000" }));

@@ -28,11 +28,11 @@ export function pageAskOf(params: URLSearchParams): SearchAsk {
 
 type SearchPage = { readonly q: string; readonly html: string; readonly code?: ReturnType<typeof codeOf> };
 
-export async function resolveSearchPage(lang: Lang, params: URLSearchParams, api: SearchApi, busyNow: () => Promise<Busy | null> = () => Promise.resolve(null)): Promise<SearchPage> {
+export async function resolveSearchPage(lang: Lang, params: URLSearchParams, api: SearchApi, busyNow: () => Busy | null = () => null): Promise<SearchPage> {
   const q = (params.get("q") ?? "").trim().slice(0, SEARCH_MAX * 2);
   if (q === "") return { q, html: "" };
   const ask = pageAskOf(params);
-  const busy = isSearchQuery(q) && SEARCHED_KINDS.some((k) => wants(ask, k)) ? await busyNow() : null;
+  const busy = isSearchQuery(q) && SEARCHED_KINDS.some((k) => wants(ask, k)) ? busyNow() : null;
   if (busy !== null) {
     logLine(40, { kind: "page_busy", key: "/:lang/search", ...busy }, "a search was not started: the server is busy");
     return { q, html: renderNone(lang, q, null, "all"), code: codeOf({ state: "untold", retryAfterS: busy.retryAfterS }) };

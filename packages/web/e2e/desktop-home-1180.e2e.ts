@@ -374,7 +374,7 @@ describe("the dashboard's ask box (#1180)", () => {
     it(`${name}: under the sticky map from 1024 px, the connect page with the subject; at 375 back at the page's end`, async () => {
       const { ctx, page } = await open(path, DESKS[0]);
       expect(await page.locator(`${map} > #desk-ask`).count(), "the box in the map's column").toBe(1);
-      expect(await page.locator("#desk-ask").isVisible()).toBe(true);
+      await expect.poll(() => page.locator("#desk-ask").isVisible(), { timeout: 1_500 }).toBe(true); // put there by a script after the load
       expect(await page.locator("#desk-ask a.askbox__go").getAttribute("href")).toContain(query);
       await page.setViewportSize({ width: 375, height: 800 });
       await expect.poll(() => page.locator(`${map} > #desk-ask`).count(), { timeout: 1_500 }).toBe(0);

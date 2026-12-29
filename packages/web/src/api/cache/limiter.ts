@@ -43,15 +43,16 @@ export type ApiLimiter = {
 };
 
 /**
- * A limiter that also says how long a page's read asked now would wait for its permits (`waitMs`): the permits the reads
- * in the queue ask, at the time a read holds one, over the permits there are; and that time itself (`readMs`). The
- * background lists wait behind the pages, so neither their place in the queue nor their long reads count. A card the API
+ * A limiter that also says how long a page's read asked now would wait for its permits: the permits the reads ahead of it
+ * ask, at the time a read holds one, over the permits there are; and that time itself (`readMs`). `ownMs`: a page's own
+ * read, which starts before every card, so only the pages' own reads are ahead of it. `cardsMs`: a card, behind both.
+ * The background lists wait behind the pages, so neither their place in the queue nor their long reads count. A card the API
  * does not give in time holds its permits, but it keeps no page from being made: the pages' own reads start before every
  * card (their queue alone waits at the time all reads take, the late cards' too), and what waits with the cards is
  * reckoned at the time the cards take that the API answered, and not late. So a few hanging cards close no site (run of
  * 2026-12-28: one card bundle that hung made the next page a 503).
  */
-type MeasuredLimiter = ApiLimiter & { readonly load: () => { readonly waitMs: number; readonly readMs: number } };
+type MeasuredLimiter = ApiLimiter & { readonly load: () => { readonly ownMs: number; readonly cardsMs: number; readonly readMs: number } };
 
 type Grant = (release: Release | null) => void;
 type Waiter = Queued & { readonly grant: Grant; timer: ReturnType<typeof setTimeout> | null };
@@ -206,7 +207,8 @@ export function createApiLimiter(max: number, o: { readonly ownerOf?: () => obje
       const permitsOf = (q: readonly Waiter[]): number => q.reduce((n, w) => n + w.permits, 0);
       const readMs = permits.readMs(false);
       const own = permitsOf(queues.first);
-      return { waitMs: Math.max(own * permits.readMs(true), (own + permitsOf(queues.card)) * readMs) / max, readMs };
+      const ownMs = (own * permits.readMs(true)) / max;
+      return { ownMs, cardsMs: Math.max(ownMs, ((own + permitsOf(queues.card)) * readMs) / max), readMs };
     },
   };
 }

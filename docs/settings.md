@@ -31,8 +31,8 @@ its range or the values do not fit together:
 - `WEB_DEPARTURES_STEP_SIZE` is at most `WEB_DEPARTURES_STEP_PER_STOP`, `WEB_SEARCH_DISTRICT_SUGGEST_LIMIT` at most
   `WEB_SEARCH_DISTRICT_ASK_LIMIT`, and both browser position timeouts below `WEB_ISLAND_LOCATE_GIVE_UP_MS`.
 
-`WEB_FUEL_REFRESH_BG_MS` and `WEB_PRESSURE_TIMEOUT_MS` are not in the deadline check: both bound a direct request
-(the island's fuel refresh POST, the pressure reading), not a read queued at the limiter.
+`WEB_FUEL_REFRESH_BG_MS` is not in the deadline check: it bounds a direct request (the island's fuel refresh POST),
+not a read queued at the limiter.
 
 
 Milliseconds, seconds and bytes are as each name says. Each range is a plausible one, about a tenth to ten times the
@@ -172,12 +172,9 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_GEOIP_RECHECK_MS` | 3600000 | 360000–36000000 | location/geoip.ts `GEOIP_RECHECK_MS` | How often the shared reader looks whether the monthly refresh replaced the file (a rename keeps the old inode open). |
 | `WEB_TRY_IT_MAX_AGE_MS` | 86400000 | 8640000–864000000 | lib/try-it.ts `TRY_IT_MAX_AGE_MS` | The page's own ceiling: no example answer older than 24 h; the MCP side's is far shorter. |
 | `WEB_TRY_IT_MAX_BYTES` | 64000 | 6400–640000 | lib/try-it.ts `TRY_IT_MAX_BYTES` | The largest result the page prints; a bigger one is not shown rather than cut (a cut JSON is not a response). |
-| `WEB_PRESSURE_MIN_INTERVAL_MS` | 250 | 25–2500 | overload/pressure.ts `PRESSURE_MIN_INTERVAL_MS` | The pressure reading is taken at most this often; at most half of WEB_BUSY_AFTER_MS, so that no page is refused on one reading alone, except while the server is still alert (WEB_BUSY_ALERT_MS). |
-| `WEB_PRESSURE_TIMEOUT_MS` | 250 | 25–2500 | overload/pressure.ts `PRESSURE_TIMEOUT_MS` | The pressure reading's deadline. |
-| `WEB_BUSY_READS_IN_TURN` | 2 | 1–20 | overload/busy.ts `createBusy` | How many of a page's reads wait one after the other (an object, where it lies, its cards): a page waits this many times what one read waits, and is started only while that fits WEB_PAGE_BUDGET_MS. Some pages have three such steps, but at 3 a site with room refuses too many: with one slow read among many up to 5.6 % of the pages at 70 % load, at 2 3.0 %; and of 38,847 pages measured on production (2026-12-28) 0.64 % waited more than 330 ms for a permit, over the 0.5 % set as the limit for 3. |
-| `WEB_BUSY_AFTER_MS` | 500 | 50–5000 | overload/busy.ts `createBusy` | How long every measurement has to say that WEB_PAGE_BUDGET_MS is not enough for a page before pages are refused: a queue of a moment is not a busy server. Longer, and a lasting overload starts pages that nobody gets (`packages/web/test/busy-throughput.test.ts`). |
-| `WEB_BUSY_ALERT_MS` | 10000 | 5000–100000 | overload/busy.ts `createBusy` | How long after the server was busy a wait that is too long refuses pages at once, without WEB_BUSY_AFTER_MS: under a lasting overload the wait swings around the limit. Longer, and each rush keeps the next one refused at once; shorter than 5 s, and a lasting overload starts pages that nobody gets (`packages/web/test/busy-throughput.test.ts`). |
-| `WEB_BUSY_CALM_MS` | 500 | 50–5000 | overload/busy.ts `createBusy` | How long a page's wait has to stay under half of WEB_PAGE_BUDGET_MS before pages are started again after the server was busy. Longer, and the API permits stand idle under a lasting overload (`packages/web/test/busy-throughput.test.ts`). |
+| `WEB_BUSY_READS_IN_TURN` | 2 | 1–20 | overload/busy.ts `createBusy` | How many of a page's own reads wait one after the other (an object, where it lies): a page waits this many times what one read waits, and is started only while that fits WEB_PAGE_BUDGET_MS. Some pages have three such steps, but at 3 a site with room refuses too many: with one slow read among many up to 5.6 % of the pages at 70 % load, at 2 3.0 %; and of 38,847 pages measured on production (2026-12-28) 0.64 % waited more than 330 ms for a permit, over the 0.5 % set as the limit for 3. |
+| `WEB_BUSY_AFTER_MS` | 500 | 50–5000 | overload/busy.ts `createBusy` | How long every measurement has to say that WEB_PAGE_BUDGET_MS is not enough for a page's own reads, or for a card, before pages are refused: a queue of a moment is not a busy server. Longer, and a lasting overload starts pages that nobody gets (`packages/web/test/busy-throughput.test.ts`). |
+| `WEB_BUSY_ALERT_MS` | 10000 | 5000–100000 | overload/busy.ts `createBusy` | How long after a page's own reads were too late such a wait refuses pages at once, without WEB_BUSY_AFTER_MS: under a lasting overload the wait swings around the limit. A card's wait has to last each time. Longer, and each rush keeps the next one refused at once; shorter than 5 s, and a lasting overload starts pages that nobody gets (`packages/web/test/busy-throughput.test.ts`). |
 | `WEB_BUSY_RETRY_AFTER_MIN_S` | 5 | 1–50 | overload/busy.ts `createBusy` | The least a busy server's 503 says in Retry-After; the time said is the measured one between this and WEB_BUSY_RETRY_AFTER_MAX_S. |
 | `WEB_BUSY_RETRY_AFTER_MAX_S` | 60 | 6–600 | overload/busy.ts `createBusy` | The most a busy server's 503 says in Retry-After. |
 | `WEB_LOOP_SAMPLE_MS` | 100 | 10–1000 | overload/busy.ts `createLoopDelay` | How often the process looks how late its event loop runs. |
