@@ -30,7 +30,7 @@ and setting (`packages/web/test/legal-pins.test.ts`). After a change that was ru
 npm ci
 npm run pinned
 npm run typecheck && npm run lint && npm test
-node scripts/check-docs.mjs   # every link, file and script the documents name exists
+git ls-files | node scripts/check-docs.mjs   # every link, file and script the documents name exists
 npm run gates && bash scripts/check_static_pages.sh && bash scripts/web-i18n-mutation.sh
 bash scripts/check_lastmod_commits.sh && bash scripts/changes.test.sh
 bash scripts/pins.sh lint && bash scripts/pins.test.sh
