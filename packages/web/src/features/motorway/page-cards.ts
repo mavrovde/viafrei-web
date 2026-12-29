@@ -4,6 +4,7 @@ import { NO_CHARGING_FILTER } from "../../blocks/charging-filter-bar.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { pageCard } from "../../blocks/motorway-card-pager.js";
 import { layoutCardsHtml } from "../../blocks/motorway-card.js";
+import { distanceText } from "../../blocks/place-fuel.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { alongCards } from "./along.js";
@@ -14,6 +15,7 @@ import type { SwitchedBlock } from "./detours.js";
 import { fuelCard } from "./fuel.js";
 import { cardRetryOf, type MotorwayPageView, type PageParts } from "./page-parts.js";
 import { parkingCard } from "./parking.js";
+import { EXIT_REACH_M, NEAR_CARDS } from "./near-exit.js";
 import { switchedOf } from "./reports.js";
 import { speedCard } from "./speed.js";
 import { roadWeatherCard, weatherCard } from "./weather.js";
@@ -51,6 +53,12 @@ function pageStrategiesOf(p: PageParts): SwitchedBlock | null {
 /** Whether the page shows a card: a layer the address left out (`f=1` without it) leaves its cards out. */
 export const showsCard = (view: MotorwayPageView, card: keyof typeof LAYER_OF_CARD): boolean => view.layers === null || view.layers.has(LAYER_OF_CARD[card]);
 
+/** A card of an exit page whose rows are the ones near the exit says so under its head ("within 25 km"). */
+function reachNoted(lang: Lang, card: string): string {
+  if (!NEAR_CARDS.some((kind) => card.includes(`id="mwk-${kind}"`))) return card;
+  return card.replace("</header>", () => `</header><p class="motorway__note">${esc(fill(BLOCKS_COPY[lang].place.ring, { d: distanceText(lang, EXIT_REACH_M) }))}</p>`);
+}
+
 /** The page's cards, each with its first rows and its pager's fold (#1061); `live`: the reports' cards. */
 export function pageCardsOf(p: PageParts, live: readonly string[]): readonly string[] {
   const { lang, road, now, reads, view } = p;
@@ -66,7 +74,7 @@ export function pageCardsOf(p: PageParts, live: readonly string[]): readonly str
     citiesCard(lang, road, reads.places, now),
     speedCard(lang, reads.speed ?? null, now),
   ];
-  const all = [
+  const cards = [
     ...when("live", () => live),
     ...when("crossings", () => [crossingsCard(lang, road, p.crossings, now, p.stretch !== null, p.junctions)]),
     ...when("messages", () => by.messages),
@@ -75,6 +83,7 @@ export function pageCardsOf(p: PageParts, live: readonly string[]): readonly str
     ...when("roadWeather", () => [roadWeatherCard(lang, reads.roadWeather, now)]),
     ...(p.noCourse ? [] : coursed()),
   ];
+  const all = p.exit === null ? cards : cards.map((x) => reachNoted(lang, x));
   // a page with no steps (a stretch, a position: the around block's) holds every row and folds those after the first
   // page in place
   const { paging } = view;

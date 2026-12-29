@@ -16,7 +16,7 @@ import { motorwayPageHead } from "../src/features/motorway/head.js";
 import type { MotorwayReads } from "../src/features/motorway/page-parts.js";
 import { renderMotorwayPage } from "../src/features/motorway/page.js";
 import { fetchMotorwayPageFromApi, fetchMotorwayPageStreamed } from "../src/features/motorway/read.js";
-import { junctionSlug, routeHtml } from "../src/features/motorway/route.js";
+import { exitNavHtml, junctionSlug, routeHtml } from "../src/features/motorway/route.js";
 import { timelineHtml } from "../src/features/motorway/timeline.js";
 import { roadWeatherCard, weatherCard } from "../src/features/motorway/weather.js";
 import { notesByFamilyOf } from "../e2e/api-world.js";
@@ -613,9 +613,24 @@ describe("the exit page from the API", () => {
     // the exit named as searched, its evergreen head (seo-heads-spec 2026-12-22): its Land and its neighbours in road order
     expect(head.title).toBe("A3 Ausfahrt Passau-Nord: Sperrung, Stau, Baustelle aktuell");
     expect(head.description).toBe(motorwayPageHead("de", "A3", EXITS[1] as never, EXITS as never).description);
-    expect(head.intro).toMatch(/^Bei AS Passau-Nord auf der A3 jetzt gemeldet: /u);
+    // its lead: what lastingly names it, then what is reported now
+    expect(head.intro).toMatch(/^A3 Ausfahrt Passau-Nord .* Bei AS Passau-Nord auf der A3 jetzt gemeldet: /u);
     expect(liftAmpel(head.html).ampel).toContain(fill(BLOCKS_COPY.de.mw.ampel.scope.choice, { road: "A3" }));
     expect(head.html).not.toContain('id="mw-tl"');
+  });
+
+  it("its lead counts what is reported at the exit, not on the whole road, and its way along the road says how far the next exits are", async () => {
+    const { r } = await page("de", {}, junctionSlug(EXITS[1] ?? { number: null, name: "" }));
+    const html = htmlOf(r);
+    const road = text(first(html, "#road-status")!);
+    const lead = motorwayHeadOf("A3", html, "de").intro ?? "";
+    const counted = (s: string): number => [...s.matchAll(/(\d+) (?:Sperrung|Stau|Warnmeldung|Baustelle)/gu)].reduce((n, m) => n + Number(m[1]), 0);
+    expect(counted(road)).toBeGreaterThan(counted(lead));
+    const cards = ["closures", "jams", "warnings", "roadworks"].flatMap((kind) => all(html, `#mwk-${kind} data.mwk__n`));
+    expect(counted(lead)).toBe(cards.reduce((n, d) => n + Number(d.attrs["value"]), 0));
+    const [before, exit, after] = [{ id: "a", km: 10 }, { id: "b", km: 13.2 }, { id: "c", km: null }].map((j, order) => ({ number: null, name: `Ort ${j.id}`, kind: "junction", state: null, lat: 50, lon: 9, order, ...j }));
+    const way = exitNavHtml("de", "A3", [before!, exit!, after!], exit!);
+    expect(all(way, "li").map((li) => text(li))).toEqual(["Vorherige: AS Ort a · 3,2 km", "Nächste: AS Ort c", "Die ganze A3"]);
   });
 
   it("an exit with nothing reported says so in its intro", async () => {
@@ -624,7 +639,7 @@ describe("the exit page from the API", () => {
     const q = await page("en", { respond: { getMotorwayConditions: () => ok(quiet) } }, "exit-115-passau-nord");
     const head = motorwayHeadOf("A3", htmlOf(q.r), "en");
     const [before, after] = BLOCKS_COPY.en.mw.exitSeo.introQuiet.replace("{junction}", "AS Passau-Nord").replace("{road}", "A3").split("{stand}");
-    expect((head.intro ?? "").startsWith(before ?? "?")).toBe(true);
+    expect((head.intro ?? "").startsWith(`${head.description ?? "?"} ${before ?? "?"}`)).toBe(true);
     expect((head.intro ?? "").endsWith(after ?? "?")).toBe(true);
     // the quiet exit keeps its search title; the intro says it is quiet
     expect(head.title).toBe("A3 exit Passau-Nord: closures, jams, roadworks now – ViaFrei");

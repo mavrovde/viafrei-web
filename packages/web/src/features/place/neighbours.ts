@@ -43,6 +43,29 @@ function roadsOf(t: Readonly<Record<string, unknown>>): string[] | null {
     .filter((x): x is string => x !== null && /^A\d{1,3}$/u.test(x));
 }
 
+/** How many neighbouring towns a place page names in its first block (`WEB_PLACE_FIRST_TOWNS`). */
+const FIRST_TOWNS = SETTINGS.placeFirstTowns;
+
+/** A neighbour's name, linked to its page where it has one. */
+function townHtml(lang: Lang, t: Readonly<Record<string, unknown>>): string {
+  const name = str(t["name"]) ?? "";
+  const slug = str(t["slug"]);
+  return slug !== null && isPlaceSlug(slug) ? `<a href="${esc(placePath(lang, slug))}" translate="no">${esc(name)}</a>` : nameHtml(name);
+}
+
+/**
+ * The line of a place page's first block that says where the place lies (viafrei-web#358): its nearest neighbours, linked,
+ * each with its distance. Nothing without one: the card below says why.
+ */
+export function nearTownsHtml(lang: Lang, r: BlockRead | null): string {
+  const near = (r !== null && Array.isArray(r.data) ? r.data.filter(isObj) : [])
+    .flatMap((t) => (num(t["distanceM"]) === null ? [] : [{ t, m: num(t["distanceM"]) ?? 0 }]))
+    .sort((a, b) => a.m - b.m)
+    .slice(0, FIRST_TOWNS);
+  if (near.length === 0) return "";
+  return `<p class="pagefirst__towns">${esc(BLOCKS_COPY[lang].place.title.neighbours)}: ${near.map(({ t, m }) => `${townHtml(lang, t)} ${esc(distanceText(lang, m))}`).join(", ")}</p>`;
+}
+
 /** The neighbouring towns, each with its motorways and its lamp there (`listNeighbouringPlaces`). */
 function neighboursCard(lang: Lang, r: BlockRead | null, now: Date, fold = false): CardView {
   const c = BLOCKS_COPY[lang].place;
@@ -52,9 +75,6 @@ function neighboursCard(lang: Lang, r: BlockRead | null, now: Date, fold = false
   const d = ring(lang, 60_000);
   if (rows.length === 0) return { state: "none", body: lead(fill(n.none, { d })) + staleHtml(lang, r, now), credits: footOf(lang, r, rows) };
   const items = rows.map((t) => {
-    const name = str(t["name"]) ?? "";
-    const slug = str(t["slug"]);
-    const town = slug !== null && isPlaceSlug(slug) ? `<a href="${esc(placePath(lang, slug))}" translate="no">${esc(name)}</a>` : nameHtml(name);
     const pop = num(t["population"]);
     const size = pop === null ? "" : pop >= 100_000 ? n.big : pop >= 20_000 ? n.mid : "";
     const clsName = pop !== null && pop >= 100_000 ? "mwcity__cls mwcity__cls--big" : "mwcity__cls";
@@ -62,7 +82,7 @@ function neighboursCard(lang: Lang, r: BlockRead | null, now: Date, fold = false
     const dist = num(t["distanceM"]);
     const lamp = lampOn(r, isLamp(t["lamp"]) ? t["lamp"] : null);
     const loc = isObj(t["location"]) ? t["location"] : {};
-    return `<li>${town}${cls}${dist === null ? "" : ` · ${esc(distanceText(lang, dist))}`}${mapPart(lang, num(loc["lat"]), num(loc["lon"]))}${neighbourState(lang, roadsOf(t), lamp, pop)}</li>`;
+    return `<li>${townHtml(lang, t)}${cls}${dist === null ? "" : ` · ${esc(distanceText(lang, dist))}`}${mapPart(lang, num(loc["lat"]), num(loc["lon"]))}${neighbourState(lang, roadsOf(t), lamp, pop)}</li>`;
   });
   // a state not read is said apart, never shown as "no motorway" (today's `neighboursPiece` and its `stateRead`)
   const notes = rows.every((t) => roadsOf(t) !== null) ? n.note : n.stateUnread;
