@@ -471,10 +471,10 @@ describe("the motorway page from the API", () => {
 
   it("the hours' levels: none, one, two or three, more; a day without a jam says it was quiet", () => {
     const h = (hour: number, jams: number) => ({ hour, observed: true, reached: true, jams, items: jams === 0 ? [] : [{ headline: "Stau", subtitle: null }] });
-    const html = timelineHtml("en", { hours: [h(0, 0), h(1, 1), h(2, 3), h(3, 4)] });
+    const html = timelineHtml("en", { hours: [h(0, 0), h(1, 1), h(2, 3), h(3, 4)] }, { gap: false });
     expect(all(html, ".timeline__bar").map((e) => (e.attrs["class"] ?? "").split(" ")[1])).toEqual(["timeline__bar--l0", "timeline__bar--l1", "timeline__bar--l2", "timeline__bar--l3"]);
     expect(first(html, ".timeline__quiet")).toBeNull();
-    const quiet = timelineHtml("en", { hours: [h(0, 0), h(1, 0)] });
+    const quiet = timelineHtml("en", { hours: [h(0, 0), h(1, 0)] }, { gap: false });
     expect(text(first(quiet, ".timeline__quiet") ?? { text: "" })).toBe(BLOCKS_COPY.en.mw.timeline.timelineQuiet);
   });
 
@@ -498,7 +498,7 @@ describe("the motorway page from the API", () => {
 
   it("the hours of the day: an hour said twice (the clock turned back) is marked so", () => {
     const h = (hour: number) => ({ hour, observed: true, reached: true, jams: 1, items: [{ headline: "Stau", subtitle: null }] });
-    const html = timelineHtml("en", { hours: [h(1), h(2), h(2), h(3)] });
+    const html = timelineHtml("en", { hours: [h(1), h(2), h(2), h(3)] }, { gap: false });
     expect(html).toContain(">02<");
     expect(html).toContain(">02b<");
   });
@@ -580,7 +580,7 @@ describe("the motorway page from the API", () => {
     expect(weatherCard("de", blockOf({ data: { road: "A3", warnings: [] }, meta: conditions().meta }), NOW)).toContain(BLOCKS_COPY.de.mw.weather.none);
     expect(citiesCard("de", "A3", empty, NOW)).toContain(fill(BLOCKS_COPY.de.mw.cities.none, { road: "A3" }));
     expect(roadWeatherCard("de", blockOf({ data: { road: "A3", runAt: null, stale: false, available: true, stations: [] }, meta: conditions().meta }), NOW)).toBe("");
-    expect(timelineHtml("de", { hours: [{ hour: 0, observed: false, reached: true, jams: 0, items: [] }] })).toBe("");
+    expect(timelineHtml("de", { hours: [{ hour: 0, observed: false, reached: true, jams: 0, items: [] }] }, { gap: false })).toBe("");
     expect(crossingsCard("de", "A3", null, NOW)).toBe("");
     // a released read that failed says so in its card, as today's towns card does
     expect(citiesCard("de", "A3", null, NOW)).toContain(BLOCKS_COPY.de.mw.cities.unread);

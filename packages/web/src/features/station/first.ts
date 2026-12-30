@@ -5,7 +5,7 @@
  */
 import { alwaysShownText, esc, type JumpLink, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, type PageSource, pageSourcesHtml, raw, sourcesOfHtml, type StatusLamp, statusLamp, statusLine, textOf, type TopItem, topItems } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { type Reports, reportsText } from "../../blocks/quiet.js";
+import { isQuiet, type Reports, reportsText } from "../../blocks/quiet.js";
 import { arr, int, isObj, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { type BoardFilter, boardHref, NO_FILTER } from "./board-filter.js";
@@ -103,7 +103,7 @@ function statusHtml(lang: Lang, x: StationFirstInput, a: Row): string {
   const alerts = (x.alerts ?? 0) === 0 ? null : link(`#${anchor("alerts")}`, fill(c.alert, { n: x.alerts ?? 0 }));
   const roads = reportsText(lang, x.roads);
   const near = roads === null ? null : link(`#${anchor("nearby")}`, `${BLOCKS_COPY[lang].state.roads}: ${roads}`);
-  if (parts.length === 0 && out === 0) parts.push(alerts ?? (x.gap ? esc(BLOCKS_COPY[lang].gap.note) : (near ?? esc(c.green))));
+  if (parts.length === 0 && out === 0) parts.push(alerts ?? (isQuiet(lang, { gap: x.gap }) ? (near ?? esc(c.green)) : esc(BLOCKS_COPY[lang].gap.note)));
   if (out > 0) parts.push(`<a class="railampel__why" href="#${anchor("lifts")}">${esc(fill(BLOCKS_COPY[lang].stationTop.lifts, { n: out }))}</a>`);
   return String(statusLine({ lamp, lampWord: raw(esc(lampWord(lang, lamp))), sentence: raw(parts.join(" · ")), stand: raw(esc(x.stand)), id: "station-status" }));
 }

@@ -548,7 +548,7 @@ describe("the head of the live part: today's chips, the modes served and the lin
       const sf = s.find((x) => x.id === "step_free_now");
       if (sf !== undefined) sf["stepFreeNow"] = { platforms: [{ name: "Gleis 1", tracks: ["1"], lift: "ok" }], blocked: [], steplessAccess: "yes" };
     };
-    const chips = chipsOf(sectionsOf(pageOf(sec).data) ?? {}, null, null);
+    const chips = chipsOf({ ...pageOf(sec), heldMs: 0, stale: false } as unknown as BlockRead, sectionsOf(pageOf(sec).data) ?? {}, null, null);
     expect(chips.stepFree).toEqual({ now: 1, of: 2 });
     const html = chipsHtml("de", chips);
     const check = (h: string): void => {
@@ -557,7 +557,7 @@ describe("the head of the live part: today's chips, the modes served and the lin
       expect(text(chip)).toBe(`♿${fill(k.chipStepFree, { n: 1, total: 2 })}`);
     };
     turnsRed(check, html, html.replace("stlive__chip stlive__chip--warn", "stlive__chip"));
-    expect(chipsOf(sectionsOf(pageOf().data) ?? {}, null, null).stepFree).toBeNull();
+    expect(chipsOf({ ...pageOf(), heldMs: 0, stale: false } as unknown as BlockRead, sectionsOf(pageOf().data) ?? {}, null, null).stepFree).toBeNull();
   });
 
   it("the modes served: the station's own records' modes, and the U-Bahn, tram and bus of its interchange, each a badge", () => {

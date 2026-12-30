@@ -8,6 +8,8 @@ import type { Lang } from "../../site/pages.js";
 import { SWEEP, TOWN_REGISTER } from "./rules.js";
 import { reportsOf } from "./situations.js";
 
+/** What a block does not know, said where it is asked. */
+export const honestP = (text: string): string => `<p class="statepage__honest">${esc(text)}</p>`;
 type StateCardId = "rail" | "weather" | "elsewhere" | "cities" | "places" | "facts" | "map";
 /** A card `state-<id>` under its title. */
 export const card = (id: StateCardId, title: string, body: string): string => `<section class="statepage__card" id="state-${id}"><h2>${esc(title)}</h2>${body}</section>`;

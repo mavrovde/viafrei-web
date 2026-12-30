@@ -12,7 +12,7 @@ import type { Lang } from "../site/pages.js";
 import { atOf, instant, berlinWhen, contextOf, oldWarningsOf, oldWarningsReason, staleHtml, oldLampsOf, type BlockRead, readAt } from "./common.js";
 import { creditLines, withoutUnowned } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, closedOnce, fill, plural } from "./copy.js";
-import { gapIn, saidOr } from "./quiet.js";
+import { gapIn, isQuiet, saidOr } from "./quiet.js";
 import { whatText } from "../features/situation/headline.js";
 import { closureIdle, greenText, lampedNow } from "../features/situation/lamp.js";
 import { rowNow } from "../features/situation/phase.js";
@@ -441,7 +441,8 @@ export function quietHtml(lang: Lang, r: BlockRead | null, now: Date, roads: Blo
   if (r === null || warningsOf(lang, r, now) !== "quiet") return "";
   const c = BLOCKS_COPY[lang].place;
   // "all quiet" speaks for the roads too: every answer there, and no report in either
-  const calm = !gapIn(r, roads) && isObj(roads?.data) && Array.isArray(roads.data["situations"]) && roads.data["situations"].length === 0;
+  const listed = isObj(roads?.data) && Array.isArray(roads.data["situations"]) ? roads.data["situations"].length : null;
+  const calm = listed === 0 && isQuiet(lang, { gap: gapIn(r, roads) });
   return (
     `<div class="place__clear">${calm ? `<p class="place__clearlead"><span aria-hidden="true">✓</span> <strong>${esc(c.clearLead)}</strong></p>` : ""}` +
     `<ul class="place__clearlist"><li><span class="pcard__icon" aria-hidden="true">⛈</span> <strong>${esc(c.title.warnings)}</strong> — ${esc(c.warnings.clear)}</li></ul>${staleHtml(lang, r, now)}` +

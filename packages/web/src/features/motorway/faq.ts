@@ -2,6 +2,7 @@
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
+import { isQuiet } from "../../blocks/quiet.js";
 import { junctionLinkHtml, wholeJunction } from "../../blocks/junction-name.js";
 import type { RoadJunction } from "../../blocks/motorway-first.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
@@ -37,8 +38,7 @@ export function faqHtml(lang: Lang, road: string, counts: RoadCounts, junctions:
     const dt = `<dt>${esc(fill(x.q, { road }))}</dt>`;
     // the messages of the police and the Länder count where the operator reports none
     const count = x.count === 0 ? heard.reports[x.card] : x.count;
-    if (count === 0 && heard.gap) return `${dt}<dd>${esc(BLOCKS_COPY[lang].gap.note)}</dd>`;
-    if (count === 0) return `${dt}<dd>${fillHtml(x.no, { road: nameHtml(road) }, { stand })}</dd>`;
+    if (count === 0) return `${dt}<dd>${isQuiet(lang, heard) ? fillHtml(x.no, { road: nameHtml(road) }, { stand }) : esc(BLOCKS_COPY[lang].gap.note)}</dd>`;
     const at = junctionsOf(junctions ?? [], reports, x.card)
       .slice(0, FAQ_JUNCTIONS_MAX)
       .map((j) => junctionLinkHtml(lang, wholeJunction(j), exitHref(lang, road, j)));

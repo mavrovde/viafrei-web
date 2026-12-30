@@ -8,7 +8,7 @@ import { placePath } from "../../site/places.js";
 import { tt } from "../copy.js";
 import type { NowArea, NowTiles } from "../germany-now.js";
 import { rowWords, withheldWords } from "./area-words.js";
-import { framed, isRendered, pill, quietTile, sourceUrlsOf, stateNote, type Rendered } from "./frame.js";
+import { framed, gapNote, isRendered, pill, quietTile, sourceUrlsOf, stateNote, type Rendered } from "./frame.js";
 import { nowOf, stateOf, type ShownPart } from "./part.js";
 import type { RenderContext } from "../../shared/render-context.js";
 import { barScale, rankedLands, silentLands, withheldLands } from "./punctuality-lands.js";
@@ -107,7 +107,7 @@ export function punctualityTile(c: RenderContext, part: NowTiles["punctuality"])
   const b = f.part.figures;
   const ranked = rankedLands(b.lands);
   const lead = ranked[0];
-  if (lead === undefined) return quietTile("punctuality", c, title, "empty", f.seen);
+  if (lead === undefined) return quietTile("punctuality", c, title, "empty", f.seen, gapNote(c.lang, f.part));
   const state = stateOf("ok", f.seen.stale);
   const places = f.credits.filter((a) => a.domain === "places");
   const delfi = tileCredits(c, f.credits.filter((a) => a.domain !== "places"));

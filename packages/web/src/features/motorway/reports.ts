@@ -2,6 +2,7 @@
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead, instant, lacksSources } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { isQuiet, NO_REPORTS, reportsText, saidOr } from "../../blocks/quiet.js";
 import { mapPart } from "../../blocks/map-app.js";
 import { CUT_CARD_CLASS, wholeListLink } from "../../blocks/motorway-card-pager.js";
 import { cardHtml, freshHtml, listHtml } from "../../blocks/motorway-card.js";
@@ -52,7 +53,7 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
       // a source did not answer: no kind is said to have none, and the first card says why
       else if (gap && kind === "closures") out.push(cardHtml(lang, kind, c.cards.kind[kind], null, fresh, `<p class="motorway__none">${esc(BLOCKS_COPY[lang].gap.note)}</p>`));
       // the messages' card lists one: it is not said here that there is none
-      else if (!gap && kind !== "warnings" && heard.reports[kind] === 0) out.push(cardHtml(lang, kind, c.cards.kind[kind], 0, fresh, `<p class="motorway__none">${esc(c.page.noneHere)}</p>`));
+      else if (kind !== "warnings" && isQuiet(lang, { gap, others: reportsText(lang, { ...NO_REPORTS, [kind]: heard.reports[kind] }) })) out.push(cardHtml(lang, kind, c.cards.kind[kind], 0, fresh, `<p class="motorway__none">${esc(c.page.noneHere)}</p>`));
       continue;
     }
     const items = rows.map(({ s, anchor }) => {
@@ -107,7 +108,7 @@ function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string
   const body =
     headNote +
     (rows.length === 0
-      ? `<p class="pcard__note">${esc(lacksSources(r) ? BLOCKS_COPY[lang].gap.note : fill(c.none, { d: days, t }))}</p>`
+      ? `<p class="pcard__note">${esc(saidOr(lang, { gap: lacksSources(r) }, fill(c.none, { d: days, t })))}</p>`
       : `<p class="pcard__note">${esc(fill(c.intro, { t }))}</p>${listHtml(
           rows.map((x, i) => plannedRow(lang, x, i, r, now)),
         )}`);

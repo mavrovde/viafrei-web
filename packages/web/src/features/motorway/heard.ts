@@ -35,7 +35,7 @@ export function heardOf(p: Pick<PageParts, "reads" | "exit" | "cond" | "view" | 
   // a page of chosen layers did not ask for the cards it leaves out
   const asked = view.layers === null;
   const part = partOf(reads.along ?? null, "messages");
-  const messages = objs(part?.["items"]).filter((m) => rowNow(timed(m), now) !== "over");
+  const messages = objs(part?.["items"]).filter((m) => rowNow(timed(m), now) === "in_force");
   const warnings = warningsOf(reads.weather?.data)?.length ?? 0;
   const told = familiesOf(messages, ["sourceFamily", "creditedFamilies"]);
   return {

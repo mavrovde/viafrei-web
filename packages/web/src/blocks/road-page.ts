@@ -30,6 +30,7 @@ import { roadHeadOf, type RoadPageAnswer } from "../lib/road-page.js";
 import { berlinWhen, blockReadOf, contextOf, instant, lacksSources, type BlockRead } from "./common.js";
 import { creditsOf, creditsOfSeveral } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { isQuiet } from "./quiet.js";
 import { roadHead, type HeadPair } from "./heads.js";
 import { mapLink } from "./map-app.js";
 import { roadFactsOf, roadFactsParts, roadFactsStandHtml, roadLeadHtml, type RoadFacts } from "./road-facts.js";
@@ -269,13 +270,11 @@ function itemHtml(lang: Lang, i: RoadItem, now: Date, sources: string): string {
   );
 }
 
-const noneHtml = (lang: Lang, road: string): string => fillHtml(BLOCKS_COPY[lang].road.none, { road: nameHtml(road) });
-
 /** The counted sentence; with nothing counted that nothing is reported, or that a source has not answered. */
 function sentenceOf(lang: Lang, m: RoadPageModel, gap: boolean): string {
   const counts = roadPageCounts(lang, m.counts);
   if (counts !== "") return `${nameHtml(m.road)}: ${esc(counts)}`;
-  return gap ? esc(BLOCKS_COPY[lang].gap.note) : noneHtml(lang, m.road);
+  return isQuiet(lang, { gap }) ? fillHtml(BLOCKS_COPY[lang].road.none, { road: nameHtml(m.road) }) : esc(BLOCKS_COPY[lang].gap.note);
 }
 
 /** What an item in force is in the first block. */

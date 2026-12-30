@@ -1,5 +1,6 @@
 /** The roads on the map with their states (`/v1/map/motorway-states`), and the hours of today it offers. */
 import { BLOCKS_COPY, plural } from "../../blocks/copy.js";
+import { isQuiet } from "../../blocks/quiet.js";
 import { int, isNum, isObj, objs } from "../../shared/json.js";
 import { compareMotorways } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
@@ -19,7 +20,7 @@ function countsOf(v: unknown): Counts | null {
 /** "A2 · 6 Sperrungen · 3 Staus · 0 Baustellen", warnings only when there are some; the road alone without counts. */
 function roadLabel(lang: Lang, road: string, c: Counts | null, free: boolean): string {
   if (c === null) return road;
-  if (c.closures + c.jams + c.warnings + c.roadworks === 0) return free ? `${road} · ${BLOCKS_COPY[lang].lmap.nothing}` : road;
+  if (c.closures + c.jams + c.warnings + c.roadworks === 0) return isQuiet(lang, { gap: !free }) ? `${road} · ${BLOCKS_COPY[lang].lmap.nothing}` : road;
   const words = BLOCKS_COPY[lang].counts;
   const said = (["closures", "jams", "warnings", "roadworks"] as const).filter((k) => k !== "warnings" || c.warnings > 0);
   return [road, ...said.map((k) => plural(lang, words[k], c[k]))].join(" · ");

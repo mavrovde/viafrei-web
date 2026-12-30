@@ -4,7 +4,7 @@ import { atOf, berlinWhen, type BlockRead, lacksSources } from "../../blocks/com
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
 import { freshHtml } from "../../blocks/motorway-card.js";
 import { measuredHtml, measuredOf } from "../../blocks/motorway-measured.js";
-import { isQuiet } from "../../blocks/quiet.js";
+import { gapIn, isQuiet, NO_REPORTS, reportsText } from "../../blocks/quiet.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../../shared/answer-meta.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
@@ -156,6 +156,6 @@ export function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
     // a source that did not answer is said, and nothing here then says that there is no closure
     (gap ? `<p class="motorway__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "") +
     // the measured state of the whole road, under the counts (0.11.7's place for it), a quiet road's too
-    (exit === null ? measuredHtml(lang, measuredOf(cond.data), now) + timelineHtml(lang, timeline?.data, undefined, w.jams + heard.reports.jams > 0) : "")
+    (exit === null ? measuredHtml(lang, measuredOf(cond.data), now) + timelineHtml(lang, timeline?.data, { gap: gap || gapIn(timeline), others: reportsText(lang, { ...NO_REPORTS, jams: w.jams + heard.reports.jams }) }) : "")
   );
 }

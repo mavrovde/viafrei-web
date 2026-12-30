@@ -429,8 +429,8 @@ describe("the index of the sixteen from the API", () => {
     const rows = all(a.html, ".stateindex__row");
     expect(rows.length).toBe(16);
     expect(text(at(rows, 4))).toBe("Nordrhein-Westfalen · Rot · Vollsperrungen: 71, Staus: 3, Warnungen: 1, Baustellen: 531");
-    // every other Land: the example gives its roads 'otherwise' (none), the recorded lamp
-    expect(text(at(rows, 8))).toBe(`Bayern · Rot · ${BLOCKS_COPY.de.state.indexNothing}`);
+    // every other Land: the example gives its roads 'otherwise' (none); the recorded lamp is red, and its reason is said
+    expect(text(at(rows, 8))).toBe("Bayern · Rot · Vollsperrung · 21 ×");
     expect(one(at(rows, 4), "a").attrs["href"]).toBe("/de/state/nordrhein-westfalen");
     expect(a.html).not.toMatch(/data-title|data-description|data-robots|data-path/u);
     // the page's sources: the map's (the BKG's VG2500), then the rows' (Autobahn GmbH)

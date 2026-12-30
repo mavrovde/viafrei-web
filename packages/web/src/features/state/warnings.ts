@@ -1,7 +1,8 @@
 /** The DWD warnings in force in a Land: as read, which of them the page's first block names, and their card. */
 import { esc } from "@viafrei/design";
-import { type BlockRead, oldWarningsOf, staleHtml } from "../../blocks/common.js";
+import { type BlockRead, lacksSources, oldWarningsOf, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { isQuiet } from "../../blocks/quiet.js";
 import { eventHtml } from "../../blocks/weather-words.js";
 import { pagedRows } from "../../lib/card-rows.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
@@ -31,7 +32,7 @@ export const topWarnings = (warnings: readonly Warning[]): readonly Warning[] =>
 /** The number beside the weather's jump: none while the answer is missing, or lists nothing because its warnings are old. */
 export function warningCount(r: BlockRead | null, warnings: readonly Warning[] | null): number | null {
   if (r === null || warnings === null) return null;
-  return warnings.length === 0 && oldWarningsOf(r) !== null ? null : warnings.length;
+  return warnings.length === 0 && (oldWarningsOf(r) !== null || lacksSources(r)) ? null : warnings.length;
 }
 
 function warningHtml(lang: Lang, x: Warning): string {
@@ -48,7 +49,7 @@ export function weatherCard(lang: Lang, code: string, r: BlockRead | null, now: 
   const old = oldWarningsOf(r) === null ? "" : failedP(t.weatherStale);
   // a kept copy past its life lists nothing; warnings the API itself calls old stand under the sentence that says so
   if (r.stale) return card("weather", t.weather, old + staleHtml(lang, r, now));
-  const none = old === "" ? noneP(fillHtml(t.weatherNone, { land: nameHtml(landName(lang, code)) })) : "";
+  const none = old === "" ? noneP(isQuiet(lang, { gap: lacksSources(r) }) ? fillHtml(t.weatherNone, { land: nameHtml(landName(lang, code)) }) : esc(BLOCKS_COPY[lang].gap.note)) : "";
   const list = rows.length === 0 ? none : pagedRows(lang, highestFirst(rows).map((x) => warningHtml(lang, x)), '<ul class="statepage__warnings">');
   return card("weather", t.weather, old + list + foot(lang, r, null));
 }

@@ -15,9 +15,12 @@ import type { MotorwayReads } from "../src/features/motorway/page-parts.js";
 import { renderMotorwayPage } from "../src/features/motorway/page.js";
 import { type Junction, junctionSlug } from "../src/features/motorway/route.js";
 import { roadsSummary } from "../src/features/place/roads.js";
+import { chipsHtml, type StationChips } from "../src/features/station/chips.js";
 import { stationFirstHtml } from "../src/features/station/first.js";
 import { stateFirstHtml } from "../src/features/state/first.js";
+import { renderStateIndex } from "../src/features/state/index-page.js";
 import type { StateReads } from "../src/features/state/read.js";
+import { LANDS } from "../src/shared/lands.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
 const NOW = new Date("2026-12-29T10:00:00Z");
@@ -32,9 +35,11 @@ const way = (direction: string, name: string, situations: readonly unknown[] = [
 const ways = (o: Record<string, unknown> = {}): unknown => ({ live: "live", aroundM: 10_000, nextWithinM: 50_000, ways: [way("pos", "Nord"), way("neg", "Süd")], ...o });
 const along = (items: readonly unknown[] = [], o: Record<string, unknown> = {}): unknown => ({ messages: { outcome: items.length === 0 ? "empty" : "ok", items, policeSight: [], toldByLand: 0, truncated: false, ...o } });
 const jam = (lat: number, o: Record<string, unknown> = {}) => ({ kind: "jam", sourceFamily: POLICE.family, creditedFamilies: [], title: "Stau", since: "2026-12-29T09:00:00Z", until: null, location: { lat, lon: 9 }, headline: "Stau", description: null, position: null, directionText: null, validity: { from: "2026-12-29T09:00:00Z", until: null }, ...o });
+/** Today's hours of a road without a jam; `o` changes the last one. */
+const hours = (o: Record<string, unknown> = {}): unknown => ({ hours: [0, 1, 2].map((hour) => ({ hour, observed: true, reached: true, jams: 0, items: [], ...(hour === 2 ? o : {}) })) });
 const QUIET: MotorwayReads = {
   cond: read(conditions()), exitLamp: read(conditions()), list: read([{ road: "A7", exits: JUNCTIONS }]), exitWays: read(ways()), along: read(along(), {}, [POLICE]), weather: read({ warnings: [] }),
-  timeline: null, crossings: null, roadWeather: null, places: null,
+  timeline: read(hours()), crossings: null, roadWeather: null, places: null,
 };
 const page = (o: Partial<MotorwayReads>, exit: Junction | null = EXIT): string => {
   const r = renderMotorwayPage("de", "A7", { ...QUIET, ...o }, exit === null ? undefined : junctionSlug(exit), NOW);
@@ -119,6 +124,23 @@ describe("a motorway's page", () => {
     const html = page({ cond: read(conditions({ lamp: "amber", lampReasons: [{ reason: "warning", lamp: "amber", count: 2 }] })) }, null);
     expect(status(html)).toBe("Warnmeldung · 2 ×");
   });
+  it.each<readonly [string, Partial<MotorwayReads>]>([
+    ...REPORTS_MISSING,
+    ["today's hours are an old answer", { timeline: read(hours(), { stale: true }) }],
+    ["today's hours lack a source", { timeline: read(hours(), { meta: { ...META, warnings: [{ code: "partial", detail: "The entries of these sources may be missing: x" }] } as unknown as BlockRead["meta"] }) }],
+    ["an hour of today that nobody observed", { timeline: read(hours({ observed: false })) }],
+    ["a jam another source reports", { along: read(along([jam(50.12)]), {}, [POLICE]) }],
+  ])("today's strip, %s: not said to be without a jam", (_, o) => {
+    expect(first(page({}, null), "#mw-tl .timeline__quiet")).not.toBeNull();
+    const html = page(o, null);
+    expect(first(html, "#mw-tl")).not.toBeNull();
+    expect(first(html, ".timeline__quiet")).toBeNull();
+  });
+  it("works between two phases are listed and not counted as in force, as on a Land's page", () => {
+    const phased = (state: string, from: string): BlockRead => read(along([jam(50.12, { kind: "roadworks", since: "2026-12-01T00:00:00Z", until: "2027-03-01T00:00:00Z", wordsPhase: { from, until: null, state } })]), {}, [POLICE]);
+    expect(status(page({ along: phased("not_begun", "2027-01-10T00:00:00Z") }, null))).toBe(PAGE_HEAD_COPY.de.nothing);
+    expect(status(page({ along: phased("in_force", "2026-12-20T00:00:00Z") }, null))).toBe("1 Baustelle");
+  });
   it("a weather warning it lists is said", () => {
     const weather = read({ warnings: [{ warning: { headline: "Sturm", level: 1, validity: {} }, stretch: null }] });
     expect(status(page({ weather }, null))).toBe(`${C.mw.cards.kind.weather}: 1`);
@@ -138,6 +160,28 @@ describe("a Land's page", () => {
     ["a missing source", land({ roadStatus: { missingSources: ["autobahn"] } }), NOTE],
     ["its jams did not come", land({}, null), NOTE],
   ])("%s", (_, said, wanted) => expect(said).toBe(wanted));
+});
+
+describe("the index of the Länder", () => {
+  const t = C.state;
+  const index = (data: Record<string, unknown>, o: Partial<BlockRead> = {}): { readonly row: string; readonly note: boolean } => {
+    const quiet = { lamp: "green", lampReasons: [], roads: [{ road: "A7", ...nothing }], situations: [] };
+    const html = renderStateIndex("de", LANDS.map((_, i) => read({ ...quiet, ...(i === 0 ? data : {}) }, i === 0 ? o : {})))!;
+    return { row: text(first(html, ".stateindex__counts") ?? { text: "" }), note: html.includes(NOTE) };
+  };
+  it.each([
+    ["truly quiet", index({}), { row: t.indexNothing, note: false }],
+    ["a lamp with a reason", index({ lamp: "amber", lampReasons: [{ reason: "warning", lamp: "amber", count: 2 }] }), { row: "Warnmeldung · 2 ×", note: false }],
+    ["another source's report", index({ situations: [jam(50)] }), { row: "1 Stau", note: false }],
+    // the first row says nothing then: the one shown is the next Land's
+    ["a missing source", index({ roadStatus: { missingSources: ["x"] } }), { row: t.indexNothing, note: true }],
+  ])("%s", (_, said, wanted) => expect(said).toEqual(wanted));
+  it("a Land whose answer lacks a source has no word after its lamp", () => {
+    const rows = LANDS.map(() => read({ lamp: "green", lampReasons: [], roads: [{ road: "A7", ...nothing }], situations: [], roadStatus: { missingSources: ["x"] } }));
+    const html = renderStateIndex("de", rows)!;
+    expect(first(html, ".stateindex__counts")).toBeNull();
+    expect(html.split(NOTE)).toHaveLength(2);
+  });
 });
 
 describe("a town's page", () => {
@@ -169,6 +213,17 @@ describe("a station's page", () => {
     ["a missing source", { gap: true }, NOTE],
     ["a lamp with a reason", { ampel: { lamp: "yellow", reasons: [{ kind: "platform", n: 3 }], lines: [] } }, "Gleiswechsel: 3"],
   ])("%s", (_, o, wanted) => expect(said(o)).toBe(wanted));
+});
+
+describe("a station's chips", () => {
+  const live = C.station.live;
+  const chips = (o: Partial<StationChips>): string => chipsHtml("de", { alertsGap: false, liftsGap: false, alerts: 0, liftsOut: 0, cancelled: null, stepFree: null, liveAt: null, ...o });
+  it("none is said of messages and lifts only where no source is missing", () => {
+    expect([chips({}).includes(live.chipNoAlerts), chips({}).includes(live.chipLiftsOk)]).toEqual([true, true]);
+    expect([chips({ alertsGap: true }).includes(live.chipNoAlerts), chips({ alertsGap: true }).includes(live.chipLiftsOk)]).toEqual([false, true]);
+    expect(chips({ alertsGap: true, liftsGap: true })).toBe("");
+    expect(text(first(chips({ alertsGap: true, alerts: 2 }), "li")!)).toContain("2");
+  });
 });
 
 describe("the map's roads", () => {

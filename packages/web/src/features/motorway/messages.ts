@@ -6,6 +6,7 @@
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
+import { gapIn, saidOr } from "../../blocks/quiet.js";
 import { cardHtml, freshHtml } from "../../blocks/motorway-card.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { creditsFor } from "../../shared/answer-credits.js";
@@ -130,7 +131,7 @@ export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now:
   // the translation's note under the list when a row shows one (ours, automatic, the German binding, the models' credit)
   const translated = translatedNoteHtml(lang, items.map((x) => ({ description: nonBlank(x["detail"]), descriptionTranslation: nonBlank(x["detail"]) === null ? null : translationOf(x["detailTranslation"]) })));
   const body = [
-    items.length === 0 ? `<p class="pcard__note">${esc(fill(m.none, { road }))}</p>` : `<ul class="pcard__list motorway__list">${items.map((x, k) => messageRow(lang, road, r, x, k, now)).join("")}</ul>`,
+    items.length === 0 ? `<p class="pcard__note">${esc(saidOr(lang, { gap: gapIn(r) }, fill(m.none, { road })))}</p>` : `<ul class="pcard__list motorway__list">${items.map((x, k) => messageRow(lang, road, r, x, k, now)).join("")}</ul>`,
     !showsOriginal(lang) && items.length > 0 ? noteHtml(m.wordingGerman) : "",
     translated === null ? "" : `<p class="motorway__note">${translated}</p>`,
     told > 0 ? noteHtml(fill(m.toldByLand, { n: told })) : "",
@@ -138,5 +139,5 @@ export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now:
     coverage,
     creditsFor(lang, r, familiesOf(items, ["sourceFamily", "creditedFamilies"])),
   ];
-  return cardHtml(lang, "messages", c.cards.kind.messages, items.length, freshHtml(lang, r, now), body.join(""));
+  return cardHtml(lang, "messages", c.cards.kind.messages, items.length === 0 && gapIn(r) ? null : items.length, freshHtml(lang, r, now), body.join(""));
 }

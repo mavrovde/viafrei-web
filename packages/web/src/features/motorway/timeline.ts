@@ -1,6 +1,7 @@
 /** Today's hours: how many jams each hour saw. */
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { isQuiet, type Known } from "../../blocks/quiet.js";
 import { sectionNameHtml } from "../../blocks/junction-name.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { nameHtml } from "../../shared/html.js";
@@ -54,8 +55,11 @@ function timelineHour(lang: Lang, c: (typeof BLOCKS_COPY)[Lang]["mw"]["timeline"
   };
 }
 
-/** Today's strip (the main app's `timelineHtml`), its ids from `id`: nothing when no hour was observed. */
-export function timelineHtml(lang: Lang, v: unknown, id = "mw-tl", jammed = false): string {
+/**
+ * Today's strip (the main app's `timelineHtml`), its ids from `id`: nothing when no hour was observed. `known`: what the
+ * page knows beside it, before it may say that there was no jam today; an hour nobody observed is a gap of its own.
+ */
+export function timelineHtml(lang: Lang, v: unknown, known: Known, id = "mw-tl"): string {
   const c = BLOCKS_COPY[lang].mw.timeline;
   const hours = isObj(v) ? (arr(v["hours"]) as readonly TimelineHour[]) : [];
   if (!hours.some((h) => h.reached && h.observed)) return "";
@@ -72,6 +76,7 @@ export function timelineHtml(lang: Lang, v: unknown, id = "mw-tl", jammed = fals
     if (one.panel !== null) panels.push(one.panel);
     if (h.reached && h.observed) peak = Math.max(peak, h.jams);
   }
-  const quiet = peak === 0 && !jammed ? `<p class="timeline__quiet">${esc(c.timelineQuiet)}</p>` : "";
+  const unseen = hours.some((h) => h.reached && !h.observed);
+  const quiet = peak === 0 && isQuiet(lang, { ...known, gap: known.gap || unseen }) ? `<p class="timeline__quiet">${esc(c.timelineQuiet)}</p>` : "";
   return `<section class="timeline" id="${id}" aria-labelledby="${id}-h"><h3 class="timeline__head" id="${id}-h">${esc(c.timelineHead)}</h3><ol class="timeline__bars">${bars.join("")}</ol>${quiet}${panels.join("")}</section>`;
 }
