@@ -70,7 +70,21 @@ describe("the heading of a charging site's and of a fuel station's page", () => 
     // an own name that says it is the object, never the noun twice
     expect(chargingHeading("de", { ...who, own: "Ladepark Rathaus" }, facts())).toEqual({ object: "Ladepark Rathaus", name: "Ladepark Rathaus", where: "TankE GmbH, Köln" });
     // a town the own name says already is not said again
-    expect(chargingHeading("de", { ...who, own: "Supercharger Köln-Süd" }, facts()).where).toBe("Supercharger Köln-Süd");
+    for (const own of ["Supercharger Köln-Süd", "SUPERCHARGER KÖLN-SÜD"]) expect(chargingHeading("de", { ...who, own }, facts()).where).toBe(own);
+    // nor one the operator's name holds
+    expect(chargingHeading("de", { ...who, who: "Stadtwerke Köln" }, facts()).where).toBe("Ludwigstr. 6");
+  });
+
+  it("holds as much as two lines of a phone do, and no character more", () => {
+    // 26 characters large and 28 small are the most; with one more of either the street gives way
+    const name = `Tankstelle ${"N".repeat(15)}`;
+    const at = (more: number) => fuelHeading("de", { ...who, who: name, town: "Köln", street: "S".repeat(22 + more) }).where;
+    expect([name.length, at(0), at(1)]).toEqual([26, `Köln, ${"S".repeat(22)}`, "Köln"]);
+  });
+
+  it("its parts without the blanks around them", () => {
+    expect(chargingHeading("de", { ...who, town: " Köln ", street: "Ludwigstr. 6 " }, facts()).where).toBe("Köln, Ludwigstr. 6");
+    expect(leftOut({ object: "TankE Ladestation", name: "TankE", where: null }, [" TankE ", "EnBW"])).toEqual(["EnBW"]);
   });
 
   it("a name it has no room for is said before the address", () => {

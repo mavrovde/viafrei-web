@@ -37,6 +37,10 @@ describe("the facts of an answer", () => {
   it("permanent as stated, unknown for anything but a yes or a no", () => {
     expect([true, false, null, "yes"].map((permanent) => roadFactsOf(read({ permanent }))!.permanent)).toEqual([true, false, null, null]);
   });
+  it("the Länder it runs through are a road's of several, never one Land's own road's", () => {
+    const states = exampleOf<Ex>("getRoadFacts").data["states"];
+    expect([null, "05"].map((state) => roadFactsOf(read({ state, states }))!.lands)).toEqual([["07", "10"], []]);
+  });
   it("the contract's example is read whole", () => {
     const ex = exampleOf<Ex>("getRoadFacts");
     const f = roadFactsOf({ data: ex.data, meta: metaOf(ex.meta)!, heldMs: 0, stale: false })!;

@@ -47,6 +47,17 @@ describe("the lamp and its sentence", () => {
   ])("%s", (_, rows, asked, o, sentence) => expect(status(first(read(rows, o), asked))).toBe(`${sentence} · Stand 12:00`));
 });
 
+describe("what a report without a road and a stretch is about", () => {
+  const named = (place: unknown): string => linked(first(read([row("roadworks", { road: null, position: null, place, title: null })])))[0]!.replace(/ -> .*$/u, "");
+  it("the street its publisher names, up to a length; else its kind", () => {
+    const long = "S".repeat(80);
+    expect([named("Domstraße"), named(long)]).toEqual(["Domstraße", long]);
+    const kind = named(null);
+    expect(kind).not.toBe("");
+    expect([named(" "), named(`${long}S`)]).toEqual([kind, kind]);
+  });
+});
+
 describe("the rows it lists", () => {
   const at = (junctionFrom: string | null, junctionTo: string | null = null): Row => ({ position: { junctionFrom, junctionTo } });
   it.each<[string, Row, string]>([

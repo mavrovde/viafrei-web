@@ -108,6 +108,20 @@ describe("objectPage", () => {
     expect(r).toEqual({ state: "current", path: CHARGING, lang: "de", lastReportedAt: "2026-12-14T03:00:00Z" });
     expect([locals.lastReportedAt, heldPages().pages]).toEqual(["2026-12-14T03:00:00Z", 1]);
   });
+  it("whoever is no person gets the whole page or none: a body that did not come is a 503 for them, a person keeps the page", async () => {
+    const BOT = "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)";
+    const body = (whole: () => Promise<unknown>, ua?: string) => ask("charging", CHARGING, at, { state: "current", path: CHARGING, whole: whole() }, ua);
+    const broken = (): Promise<never> => {
+      const p = Promise.reject(new Error("cards"));
+      p.catch(() => undefined);
+      return p;
+    };
+    const { r } = await body(broken, BOT);
+    expect([r instanceof Response, (r as Response).status, await (r as Response).text(), heldPages().pages]).toEqual([true, 503, "", 1]);
+    for (const [whole, ua] of [[() => Promise.resolve(), BOT], [broken, undefined], [() => Promise.resolve(), undefined]] as const) expect((await body(whole, ua)).r).toMatchObject({ state: "current", lang: "de" });
+    // a page without a body to wait for is whole
+    expect((await ask("charging", CHARGING, at, { state: "current", path: CHARGING }, BOT)).r).toMatchObject({ state: "current" });
+  });
   it("another form of the address is the 301 to it and drops no copy, a filter's choice is the 303", async () => {
     const slash = await ask("charging", `${CHARGING}/?a=1`, at, { state: "current", path: CHARGING });
     expect([(slash.r as Response).status, (slash.r as Response).headers.get("location"), heldPages().pages]).toEqual([301, `${CHARGING}?a=1`, 1]);

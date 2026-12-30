@@ -33,6 +33,18 @@ const first = (o: Partial<First> = {}): string => motorwayFirstHtml("de", { road
 const items = (...placed: PlacedReport[]): string[] => each(first({ placed }), "li", "topitems__row");
 const at = (from: string | null, to: string | null = null) => ({ position: { junctionFrom: from, junctionTo: to } });
 
+describe("where a report is", () => {
+  it.each<[string, Readonly<Record<string, unknown>>, string]>([
+    ["between two junctions, their marks and blanks left out", at("AS Nord ", " AS Süd"), "Nord – Süd"],
+    ["at one junction", at("AS Nord", "AS Nord "), "Nord"],
+    ["at no junction, in a town", { ...at(null), town: { name: "Fulda" } }, "Fulda"],
+    ["at neither", { ...at(null), town: null }, "A7"],
+  ])("%s", (_, o, where) => {
+    const html = first({ placed: [report("jams", o)] });
+    expect(links(html).filter((x) => x.endsWith("#mwk-jams"))).toEqual([`${where} -> #mwk-jams`]);
+  });
+});
+
 describe("since or until when a report holds", () => {
   const phase = (from: string | null, until: string | null, state = "in_force") => ({ wordsPhase: { from, until, state } });
   const span = (from: number, until: number | null) => ({ validity: { from: hours(from), until: until === null ? null : hours(until) } });

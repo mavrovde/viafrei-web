@@ -354,7 +354,9 @@ export type EnergyHeading = { readonly object: string; readonly name: string | n
 /** How many characters of the heading's two sizes a line of a phone (375 px) holds, and how many of its two lines the words may fill, the rest lost at line ends. */
 const HEADING_LINE = { object: 27, where: 38 } as const;
 const HEADING_LINES = 1.7;
-const headingFits = (h: EnergyHeading): boolean => h.object.length / HEADING_LINE.object + (h.where?.length ?? 0) / HEADING_LINE.where <= HEADING_LINES;
+/** The same in whole numbers, a character of the one size counted by the line of the other. */
+const HEADING_ROOM = Math.floor(HEADING_LINES * HEADING_LINE.object * HEADING_LINE.where);
+const headingFits = (h: EnergyHeading): boolean => h.object.length * HEADING_LINE.where + (h.where?.length ?? 0) * HEADING_LINE.object <= HEADING_ROOM;
 
 /**
  * The heading of a charging site's and of a fuel station's page: who runs it with the noun, the town, the site's own name
@@ -363,7 +365,7 @@ const headingFits = (h: EnergyHeading): boolean => h.object.length / HEADING_LIN
  */
 function energyHeading(lang: Lang, kind: EnergyHeadKind, subject: EnergySubject, w: Noun): EnergyHeading {
   const who = nameFor(lang, kind, subject.who);
-  const own = kind === "fuel" ? null : ownNameOf(subject.own, subject.who, subject.street);
+  const own = ownNameOf(subject.own, subject.who, subject.street);
   const spots = [own, subject.street].filter(held);
   const town = holdsTown(who, subject.town) ? null : subject.town;
   const where = (parts: readonly (string | null)[]): string | null => parts.filter(held).map((x) => x.trim()).join(", ") || null;
@@ -384,7 +386,7 @@ function energyHeading(lang: Lang, kind: EnergyHeadKind, subject: EnergySubject,
 }
 /** The names of a site its heading had no room for: the page says each before the address. */
 export const leftOut = (h: EnergyHeading, names: readonly (string | null)[]): readonly string[] =>
-  names.filter(held).filter((n) => !`${h.object} ${h.where ?? ""}`.includes(n.trim()));
+  names.filter(held).filter((n) => ![h.object, h.where].some((said) => said?.includes(n.trim())));
 /** A charging site's heading. */
 export const chargingHeading = (lang: Lang, subject: EnergySubject, facts: ChargingFacts): EnergyHeading => energyHeading(lang, "charging", subject, chargingNoun(lang, sizeOf(facts)));
 /** A fuel station's heading. */

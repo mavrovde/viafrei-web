@@ -49,7 +49,9 @@ describe("the page", () => {
     expect(lead(page())).toBe("Adresse: Weg 1, 50667 Köln.");
     const bare = page({ address: null });
     expect([lead(bare), bare.includes("page-first")]).toEqual(["", false]);
-    expect(lead(page({ address: null, aroundTheClock: true }))).toBe("Rund um die Uhr geöffnet.");
+    // no address, no way there to look up
+    const open = page({ address: null, aroundTheClock: true });
+    expect([lead(open), each(open, "p", "energypage__first")]).toEqual(["Rund um die Uhr geöffnet.", []]);
   });
   it("where it lies, each fact with its source's line and no other", () => {
     const html = page({}, located());

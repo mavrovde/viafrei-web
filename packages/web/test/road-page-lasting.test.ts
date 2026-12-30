@@ -53,6 +53,8 @@ describe("a road page's lasting content", () => {
     expect(ids(head.html)).toEqual(expect.arrayContaining(["road-places", "road-course", "road-motorways", "road-messages"]));
     expect(all(head.html, "ul.roadpage__places li").map(text)).toEqual(["Gemeinde 07", "Gemeinde 10"]);
     expect(head.robots).toBe("index, follow");
+    // what the facts say of it leads the page, in the first block
+    expect(all(head.html, "#page-first p.pagelead").map(text).join("")).not.toBe("");
     const sources = text(all(head.html, ".roadpage__sources")[0]!);
     // the lists the facts are read from, and no fuel source: the page names no filling station
     expect(sources).toContain("Location Code List");

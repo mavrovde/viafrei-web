@@ -1,11 +1,12 @@
 /** Where an object lies, as the lead of its page says it: its town or the nearest one, its Land, the nearest junction (viafrei-web#358). */
 import { esc } from "@viafrei/design";
 import { fillHtml, nameHtml } from "../shared/html.js";
-import { landName, landPath } from "../shared/lands.js";
+import { landName, LANDS } from "../shared/lands.js";
 import { motorwayExitPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
+import { statePath } from "../site/states.js";
 import { BLOCKS_COPY } from "./copy.js";
 import { listSentence } from "./lead.js";
 import { distanceText } from "./place-fuel.js";
@@ -16,9 +17,8 @@ export const named = (href: string, name: string): string => `<a href="${esc(hre
 
 /** The town with its page and the Land; `land`: the Land's key where the object's own record states it. */
 export function whereSentence(lang: Lang, w: Whereabouts, land: string | null = w.land?.code ?? null): string {
-  const page = land === null ? null : landPath(lang, land);
   const town = w.town === null ? [] : [w.town.slug === null ? nameHtml(w.town.name) : named(placePath(lang, w.town.slug), w.town.name)];
-  const list = [...town, ...(land === null || page === null ? [] : [named(page, landName(lang, land))])];
+  const list = [...town, ...LANDS.filter((l) => l.code === land).map((l) => named(statePath(lang, l.slug), landName(lang, l.code)))];
   const c = BLOCKS_COPY[lang].lead;
   return list.length === 0 ? "" : fillHtml(w.town === null || w.town.inside ? c.town : c.nearTown, { list: list.join(", ") });
 }

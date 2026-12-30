@@ -195,6 +195,12 @@ describe("the page", () => {
     expect(await summary([works])).toEqual([false, false, []]);
     expect(await summary([works], LACKING)).toEqual([false, false, [GAP]]);
   });
+  it("the first block: a report that states no start, or no end, says neither in its place", async () => {
+    const when = async (o: Row): Promise<string> => parts(await page([report(o)]), "#page-first .topitems__row").join("");
+    expect(await when({ start: null })).toBe("Baustelle B 51");
+    expect(await when({ start: null, end: hours(3) })).toBe("Baustelle B 51 · bis 15:00");
+    expect(await when({})).toBe("Baustelle B 51 · seit 25. Dez., 12:00");
+  });
   it("the first block: each in force by what it is, its town or its own row, since when and until when", async () => {
     const html = await page([closure, works, accident, ended(-1)]);
     const id = (i: number): string => all(html, "li.roadpage__item")[i]!.attrs["id"]!;
