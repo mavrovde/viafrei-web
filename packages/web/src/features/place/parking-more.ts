@@ -22,8 +22,9 @@ const endHtml = (text: string): string => `<p class="pcard__note pager__end">${e
 
 /**
  * The sites after the first `from`, then the share-alike database's rows after the first `ride`, in the block that credits
- * them: the answer states no page of its own, so the API's longest list is asked and cut here. Every row stands in one
- * step; a row of the database that is a listed site is left out, as on the card.
+ * them: the API's longest list is asked and cut here, then the list after it, where the answer names one and all of this
+ * one lay near enough to stand here. Every row stands in one step; a row of the database that is a listed site is left
+ * out, as on the card.
  */
 function sitesStep(lang: Lang, ask: ParkingAsk, r: BlockRead & { readonly data: readonly unknown[] }, now: Date): string {
   const c = BLOCKS_COPY[lang];
@@ -34,7 +35,9 @@ function sitesStep(lang: Lang, ask: ParkingAsk, r: BlockRead & { readonly data: 
   const next = { ...ask, from: ask.from + rows.length, ride: ask.ride + ride.length };
   const { items, nearSource } = siteItems(lang, CARD, r, rows, now);
   const n = own.length + apartFrom(all, own).length;
-  const end = r.data.length < SITES_MOST ? endHtml(fill(c.pager.listEnd, { n })) : note(fill(c.place.parking.nearest, { n }));
+  const after = own.length + all.length < r.data.length ? undefined : r.meta.nextCursor;
+  // the number of all is known of a list that came in one answer alone
+  const end = after !== undefined ? parkingFold(lang, { ...ask, from: 0, ride: 0, after }, null) : ask.after !== null ? endHtml(c.place.parking.end) : r.data.length < SITES_MOST ? endHtml(fill(c.pager.listEnd, { n })) : note(fill(c.place.parking.nearest, { n }));
   return (
     listOf(items) + nearSource + (rows.length === 0 ? "" : sitesCredits(lang, r, rows, now)) +
     rideHtml(lang, r, apartFrom(ride, own), now, listOf) +
@@ -61,7 +64,7 @@ const INCLUDE = "nearest_charging,forecast";
 /** One step's rows; null when the read failed. */
 export async function parkingStep(ask: ParkingAsk & { readonly lang: Lang }, o: { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date }): Promise<string | null> {
   const limit = ask.list === "sites" ? SITES_MOST : PLACE_LIMITS.parking;
-  const r = await readBlock(o.cache, ask.lang, "/v1/parking-options", { at: atText(ask.at), radius_m: PLACE_RINGS_M.parking, limit, ...(ask.list === "sites" ? { include: INCLUDE } : {}), ...(ask.after === null ? {} : { osm_cursor: ask.after }) }, { timeoutMs: o.timeoutMs });
+  const r = await readBlock(o.cache, ask.lang, "/v1/parking-options", { at: atText(ask.at), radius_m: PLACE_RINGS_M.parking, limit, ...(ask.list === "sites" ? { include: INCLUDE } : {}), ...(ask.after === null ? {} : { [ask.list === "sites" ? "cursor" : "osm_cursor"]: ask.after }) }, { timeoutMs: o.timeoutMs });
   if (r === null || !Array.isArray(r.data)) return null;
   const now = o.now?.() ?? new Date();
   return ask.list === "sites" ? sitesStep(ask.lang, ask, { ...r, data: r.data }, now) : mappedStep(ask.lang, ask, r, now);

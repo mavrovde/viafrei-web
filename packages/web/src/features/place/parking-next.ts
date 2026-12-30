@@ -13,11 +13,11 @@ import { atText, type Point, pointOf } from "./cells.js";
 /** The card's name, in its anchor and in the address of a step. */
 export const CARD = "parking";
 const LISTS = ["sites", "mapped"] as const;
-/** `from`: how many rows of the answer stand before it; `ride`: of the sites, how many of the share-alike database's, whose block comes after them; `after`: the cursor of the page of OpenStreetMap's car parks it goes on in, null for the first. */
+/** `from`: how many rows of the answer stand before it; `ride`: of the sites, how many of the share-alike database's, whose block comes after them; `after`: the cursor of the page of the list it goes on in, null for the first. */
 export type ParkingAsk = { readonly list: (typeof LISTS)[number]; readonly at: Point; readonly from: number; readonly ride: number; readonly after: string | null };
 
 const POINT = /^-?\d{1,2}(?:\.\d{1,14})?,-?\d{1,3}(?:\.\d{1,14})?$/u;
-/** A cursor as the API gives and takes it (`osm_cursor`). */
+/** A cursor as the API gives and takes it (`cursor`, `osm_cursor`). */
 const CURSOR = /^\d{1,4}$/u;
 const COUNT = /^\d{1,3}$/u;
 
@@ -36,6 +36,6 @@ export function parkingAskOf(params: URLSearchParams): (ParkingAsk & { readonly 
   const list = LISTS.find((l) => l === v("list"));
   const point = POINT.test(at) ? pointOf(at) : null;
   if (v("card") !== CARD || list === undefined || !isLang(lang) || point === null || !COUNT.test(from) || !COUNT.test(ride)) return null;
-  if (after !== null && (list !== "mapped" || !CURSOR.test(after))) return null;
+  if (after !== null && !CURSOR.test(after)) return null;
   return { lang, list, at: point, from: Number(from), ride: Number(ride), after };
 }

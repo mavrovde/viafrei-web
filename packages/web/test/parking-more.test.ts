@@ -104,6 +104,15 @@ describe("the publishers' sites and the share-alike park-and-ride rows", () => {
     expect(html).toContain(c.place.parking.nearest.replace("{n}", "100"));
     expect(next(html)).toBeNull();
   });
+  it("goes on after the API's longest list by its cursor, as the first question was asked, and ends without a number", async () => {
+    const paged = (sites: readonly Row[], page: Row): Said => answer(sites, [credit("stadt")], { meta: { page } });
+    const full = await step({ list: "sites", from: 90 }, paged(rows(100, site), { limit: 100, hasMore: true, nextCursor: "100" }));
+    expect(next(full.html)).toMatchObject({ list: "sites", from: 0, ride: 0, after: "100" });
+    expect(full.asked[0]?.params).not.toHaveProperty("cursor");
+    const last = await step(next(full.html)!, paged(rows(3, site), { limit: 100, hasMore: false, nextCursor: null }));
+    expect([names(last.html, "Platz"), next(last.html), last.asked[0]?.params["cursor"], last.asked[0]?.params["osm_cursor"]]).toEqual([["Platz 1", "Platz 2", "Platz 3"], null, "100", undefined]);
+    expect(last.html).toContain(c.place.parking.end);
+  });
   it("without a script the line leads to the rows on the town's own page, elsewhere to that page", () => {
     const at = (slug: { readonly slug?: string; readonly pageSlug?: string }) => {
       const parking = says(rows(20, site), []) as unknown as BlockRead;
@@ -116,7 +125,7 @@ describe("the publishers' sites and the share-alike park-and-ride rows", () => {
 
 describe("a request that is none", () => {
   const ask = (o: Record<string, string>) => parkingAskOf(new URLSearchParams({ card: "parking", list: "mapped", lang: "de", at: "50.87,6.16", from: "5", ...o }));
-  it.each([{ card: "fuel" }, { list: "all" }, { lang: "xx" }, { at: "50" }, { from: "-1" }, { from: "1000" }, { after: "a b" }, { after: "" }, { list: "sites", after: "20" }, { after: "c2" }, { after: "12345" }, { ride: "x" }])("%j", (o) => {
+  it.each([{ card: "fuel" }, { list: "all" }, { lang: "xx" }, { at: "50" }, { from: "-1" }, { from: "1000" }, { after: "a b" }, { after: "" }, { after: "c2" }, { after: "12345" }, { ride: "x" }])("%j", (o) => {
     expect(ask({})).not.toBeNull();
     expect(ask(o as Record<string, string>)).toBeNull();
   });

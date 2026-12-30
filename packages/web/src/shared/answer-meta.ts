@@ -38,6 +38,8 @@ export type NowMeta = {
   readonly freshness?: readonly FreshnessEntry[];
   /** meta.around (the parking answer's): what lies around the asked point beside the list, as the API sends it; absent when an answer carries none. */
   readonly around?: Readonly<Record<string, unknown>>;
+  /** meta.page.nextCursor: where the list goes on; absent on its last page. */
+  readonly nextCursor?: string;
   /** meta.related (the crossings answer's, Release B): the motorways related to the road that it does not cross; absent when an answer carries none. */
   readonly related?: readonly unknown[];
 };
@@ -121,6 +123,7 @@ export function metaOf(meta: unknown): NowMeta | null {
     ...(Array.isArray(meta["statements"]) ? { statements: meta["statements"].filter(isStatement) } : {}),
     ...(Array.isArray(meta["freshness"]) ? { freshness: meta["freshness"].filter(isObj).flatMap(freshnessOf) } : {}),
     ...(isObj(meta["around"]) ? { around: meta["around"] } : {}),
+    ...(isObj(meta["page"]) && meta["page"]["hasMore"] === true && typeof meta["page"]["nextCursor"] === "string" ? { nextCursor: meta["page"]["nextCursor"] } : {}),
     ...(Array.isArray(meta["related"]) ? { related: meta["related"] as readonly unknown[] } : {}),
   };
 }
