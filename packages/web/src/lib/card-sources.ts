@@ -161,9 +161,8 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
     unbox();
     if (tag === "details" && scope.fold?.depth === 1) {
       write(lineOf(scope));
-      const past = { ...scope, sources: new CardSources() };
-      delete past.fold;
-      scopes[scopes.length - 1] = past;
+      // closed, its depth is 0 from here on: no later fold is taken for it
+      scopes[scopes.length - 1] = { ...scope, sources: new CardSources() };
     }
     if (ends) {
       write(lineOf(scope));
