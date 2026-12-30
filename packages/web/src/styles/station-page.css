@@ -141,3 +141,6 @@
 .station-near-slot { margin: var(--s-3) 0; }
 .station-near { display: flex; flex-direction: column; gap: var(--s-2); }
 .station-near .stpage__list a { display: inline-block; min-height: var(--target); padding-block: calc((var(--target) - 1lh) / 2); }
+/* a row with one link in its text: the link's height lies in the row's padding, so a row of two lines keeps its lines together */
+.station-near .stpage__list li:has(> a:only-of-type) { padding-block: calc((var(--target) - 1lh) / 2); }
+.station-near .stpage__list li > a:only-of-type { margin-block: calc((1lh - var(--target)) / 2); }

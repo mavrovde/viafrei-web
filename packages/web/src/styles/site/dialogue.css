@@ -66,6 +66,7 @@
 .connect-note__summary::-webkit-details-marker { display: none; }
 .connect-note__icon { display: inline-block; flex: none; vertical-align: -0.2em; margin-right: var(--s-1); color: var(--accent); }
 .connect-note__text { font-weight: 600; }
+.connect-note__lead { white-space: nowrap; }
 .connect-note__link { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.14em; white-space: nowrap; }
 .connect-note[open] > .connect-note__summary .connect-note__link { text-decoration-style: dotted; }
 .connect-note__body { display: grid; gap: var(--s-2); margin-top: var(--s-1); padding: var(--s-2) var(--s-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); }

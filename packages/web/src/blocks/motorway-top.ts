@@ -94,7 +94,7 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   if (r.stale || s.stale) return note(fill(c.stale, { t: stand }), "stale");
   // prod 0.11.7's motorway foot (the digest's `motorwayFootHtml`): the "Daten:" line, the lines that stay in view
   // (`mustShow`: a condition, a note) in view, the rest under "Quellen und Lizenzen" (FS-2026-11-06 FS9 (c))
-  const foot = `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
+  const foot = `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)), "", true)}</footer>`;
   const top = rows.filter(troubled).sort(worstFirst).slice(0, MOTORWAY_TOP_MAX);
   if (top.length === 0) return { html: `${open}<p class="motorway__none">${esc(saidOr(lang, { gap: lacksSources(r) }, fill(c.none, { t: stand })))}</p>${all}${foot}</section>`, state: "empty" };
   const lis = top.map((x) => {

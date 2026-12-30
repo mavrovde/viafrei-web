@@ -80,6 +80,8 @@ const DEPARTURE_BOARD_MARKUP =
   `<tbody class="pcard__rest is-shown amchips nbchips"><tr class="pcard__dep pcard__dep--cancelled"><td class="pcard__when"><ins><del><td class="pcard__lc"><span class="pcard__badge--own pcard__badge--dark"><svg class="pcard__badgebg">` +
   `<td class="pcard__to"><span class="pcard__sevline"><span class="pcard__sev"><span class="pcard__dest"><td class="pcard__pf"><td class="pcard__st">` +
   `<span class="pcard__state pcard__state--late pcard__state--strong pcard__state--cancelled pcard__state--timetable pcard__state--noforecast">`;
+/** The sentence on the licence of our own figures, under a card's credits (`shared/credit-lines.ts`). */
+const OWN_LICENCE_MARKUP = `<p class="tile__licence">`;
 /** What a station's first cards take from shared functions: the refresh link, a source line, what a fold holds, the lamp of a status that is not green. */
 const STATION_SHARED_MARKUP = `<a class="pcard__refresh"><p class="sources__line"><li class="statusline--amber statusline--red statusline--unknown"><div class="pcard__morebody">`;
 
@@ -161,7 +163,7 @@ const SHELL_FIRST_SCREEN_SOURCES = [baseAstro, headerAstro, languageListAstro, p
 const FIRST_SCREEN_SOURCES_OF = {
   home: [...SHELL_FIRST_SCREEN_SOURCES, heroAstro, homeAstro, STATION_TOP_MARKUP, BLOCK_MARKUP],
   news: [...SHELL_FIRST_SCREEN_SOURCES, newsAstro, newsTrafficAstro],
-  state: [...SHELL_FIRST_SCREEN_SOURCES, stateAstro, lateFirstAstro, stateCardsAstro, ...Object.values(STATE_CARD_MODULES), STATION_TOP_MARKUP],
+  state: [...SHELL_FIRST_SCREEN_SOURCES, stateAstro, lateFirstAstro, stateCardsAstro, ...Object.values(STATE_CARD_MODULES), STATION_TOP_MARKUP, OWN_LICENCE_MARKUP],
   road: [...SHELL_FIRST_SCREEN_SOURCES, roadAstro, nextStepAstro, roadFirstTs],
   // the place page's late block (`PlaceLate.astro`) carries the "Weiter" row and the place cards' motorway rows
   // and its first block's top items can name a motorway by its shield (`lib/place-head.ts`)
@@ -173,7 +175,7 @@ const FIRST_SCREEN_SOURCES_OF = {
    * and the star (the first block's source names are the shell's). Without them a row stood 17 px high until the sheet came, then 56 px,
    * and the page below moved (CLS 0.10 phone, 0.13 desktop on a slow line).
    */
-  station: [...SHELL_FIRST_SCREEN_SOURCES, stationAstro, lateFirstAstro, stationMainAstro, stationAreaAstro, ...Object.values(STATION_CARD_MODULES), DEPARTURE_ROW_MARKUP, DEPARTURE_BOARD_MARKUP, STATION_SHARED_MARKUP, starAstro],
+  station: [...SHELL_FIRST_SCREEN_SOURCES, stationAstro, lateFirstAstro, stationMainAstro, stationAreaAstro, ...Object.values(STATION_CARD_MODULES), DEPARTURE_ROW_MARKUP, DEPARTURE_BOARD_MARKUP, STATION_SHARED_MARKUP, OWN_LICENCE_MARKUP, starAstro],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
 export type FirstScreenType = keyof typeof FIRST_SCREEN_SOURCES_OF;
