@@ -10,9 +10,8 @@ import { all, text as nodeText } from "@viafrei/design/testing";
 import { robotsTxt, CORPUS_CRAWLERS, CORPUS_DISALLOW } from "../src/site/discovery.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { LIVE_LANGS, PAGES, pathFor, type Lang } from "../src/site/pages.js";
-import { ALL_SITEMAPS, SITEMAP_LANGS, exitsLangXml, exitsSitemap, indexFiles, partLangXml, roadsLangXml, stationsLangXml, urlsetIn, statesLangXml, roadsSitemap, stationsSitemap, statesSitemap, motorwaysLangXml, motorwaysSitemap, placeIndexFiles, placesLangXml, placesSitemap, sitemapIndexXml } from "../src/site/sitemaps.js";
+import { ALL_SITEMAPS, SITEMAP_LANGS, exitsLangXml, exitsSitemap, indexFiles, roadsLangXml, stationsLangXml, urlsetIn, statesLangXml, roadsSitemap, stationsSitemap, statesSitemap, motorwaysLangXml, motorwaysSitemap, placeIndexFiles, placesLangXml, placesSitemap, sitemapIndexXml } from "../src/site/sitemaps.js";
 import { isCopy } from "../src/i18n/original.js";
-import { partEntriesOf } from "../src/lib/sitemap-parts.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { GET as placesRoute } from "../src/pages/sitemap-places-[lang].xml.js";
 import { GET as motorwaysRoute } from "../src/pages/sitemap-motorways-[lang].xml.js";
@@ -41,7 +40,6 @@ describe("the sitemap rule", () => {
       (l) => stationsLangXml(l, [{ slug: "de-haan", day }]),
       (l) => roadsLangXml(l, [{ id: "b51", day }, { id: "nw/l249", day: null }]),
       (l) => statesLangXml(l, [{ slug: "bayern" }]),
-      ...(["charging", "fuel", "stops"] as const).map((kind) => (l: Lang) => partLangXml(l, partEntriesOf(kind, [{ slug: kind === "stops" ? "koeln-hbf/de-05315-11201" : "aral-de-koeln", lastModified: null }]))),
     ];
     for (const of of written) for (const l of LIVE_LANGS) expect(urlsetIn(l, of("de"))).toBe(of(l));
   });
@@ -76,13 +74,8 @@ describe("the sitemap rule", () => {
     expect(locs(idx)).toEqual(["/sitemap.xml", ...SITEMAP_LANGS.map(placesSitemap), ...SITEMAP_LANGS.map(motorwaysSitemap), ...SITEMAP_LANGS.map(exitsSitemap), ...SITEMAP_LANGS.map(stationsSitemap), ...SITEMAP_LANGS.map(roadsSitemap), ...SITEMAP_LANGS.map(statesSitemap)].map((p) => `https://viafrei.de${p}`));
     expect(locs(sitemapIndexXml(placeIndexFiles()))).toEqual(SITEMAP_LANGS.map((l) => `https://viafrei.de${placesSitemap(l)}`));
   });
-  it("robots.txt names nine files a language and three of the whole site, the parted kinds by their index alone", () => {
-    const lines = robotsTxt().split("\n").filter((l) => l.startsWith("Sitemap: "));
-    expect(lines).toHaveLength(3 + 9 * LIVE_LANGS.length);
-    expect(lines.filter((l) => /-\d+\.xml$/u.test(l))).toEqual([]);
-    // an index of the site never names a kind index (no nesting)
-    const indexed = [...locs(sitemapIndexXml(indexFiles("2026-11-01", "2026-11-01"))), ...locs(sitemapIndexXml(placeIndexFiles()))];
-    expect(indexed.filter((u) => /charging|fuel|stops/u.test(u))).toEqual([]);
+  it("robots.txt names six files a language and three of the whole site", () => {
+    expect(robotsTxt().split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(3 + 6 * LIVE_LANGS.length);
   });
   it("a sitemap of what is no language of the site answers 404, before the API is asked", async () => {
     const ctx = (lang?: string): APIContext => ({ params: { lang } }) as unknown as APIContext;

@@ -16,7 +16,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEGRADED_HEADER } from "../src/lib/degraded.js";
 import { HeldStore, owned } from "../src/lib/held-store.js";
 import { HELD_PAGE, PAGE_HELD_ENTRY_MAX_BYTES, PAGE_HELD_MAX_BYTES, answerIsPerClient, clearHeldPages, countVerifiedRefused, forgetGone, heldPages, keepRendered, verifiedReplay } from "../src/lib/page-held.js";
-import { SITEMAP_HELD_ENTRY_MAX_BYTES, SITEMAP_HELD_MAX_BYTES, clearHeldSitemaps, heldSitemaps, sitemapAnswer } from "../src/lib/sitemap-held.js";
+import { SITEMAP_HELD_ENTRY_MAX_BYTES, SITEMAP_HELD_MAX_BYTES, clearHeldSitemaps, heldSitemaps, sitemapInLang, sitemapOutdated } from "../src/lib/sitemap-held.js";
+
+/** A list's file asked for anew: `xml` written now, or null for a list not given. */
+const keptAnswer = (key: string, xml: string | null, retryAfterS = 300): Promise<Response> => {
+  sitemapOutdated(key);
+  return sitemapInLang(key, "de", () => Promise.resolve(xml === null ? null : { xml }), retryAfterS);
+};
 
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (rel: string): string => readFileSync(join(REPO, rel), "utf8");
@@ -223,13 +229,13 @@ describe("#1205 review S9: the bytes counted are the bytes held", () => {
     expect(own.equals(gz)).toBe(true);
   });
 
-  it("after many small pages the count equals what their allocations hold, pages and sitemaps alike", () => {
+  it("after many small pages the count equals what their allocations hold, pages and sitemaps alike", async () => {
     for (let i = 0; i < 200; i++) keep(`/de/place/p${String(i)}`);
     const p = heldPages();
     expect(p.pages).toBe(200);
     expect(p.backingBytes).toBe(p.bytes);
     expect(p.bytes).toBeLessThan(200 * 1024);
-    for (let i = 0; i < 50; i++) sitemapAnswer(`sitemap-${String(i)}`, `<urlset><url><loc>https://viafrei.de/${String(i)}</loc></url></urlset>`);
+    for (let i = 0; i < 50; i++) await keptAnswer(`sitemap-${String(i)}`, `<urlset><url><loc>https://viafrei.de/${String(i)}</loc></url></urlset>`);
     const s = heldSitemaps();
     expect(s.lists).toBe(50);
     expect(s.backingBytes).toBe(s.bytes);
@@ -323,20 +329,20 @@ describe("#1205 review S3/S8: the bounds", () => {
     };
     const big = urls(0);
     expect(big.length).toBeGreaterThanOrEqual(2_000_000);
-    sitemapAnswer("sitemap-places-de-0", big);
+    await keptAnswer("sitemap-places-de-0", big);
     const one = heldSitemaps();
     expect(one.lists).toBe(1);
     expect(one.bytes, "held compressed").toBeLessThan(big.length / 2);
     expect(one.bytes).toBeLessThanOrEqual(SITEMAP_HELD_ENTRY_MAX_BYTES);
-    const back = sitemapAnswer("sitemap-places-de-0", null);
+    const back = await keptAnswer("sitemap-places-de-0", null);
     expect(back.headers.get(DEGRADED_HEADER)).toBe("1");
     expect(await back.text()).toBe(big);
-    for (let i = 1; i < 48; i++) sitemapAnswer(`sitemap-places-de-${String(i)}`, urls(i));
+    for (let i = 1; i < 48; i++) await keptAnswer(`sitemap-places-de-${String(i)}`, urls(i));
     const many = heldSitemaps();
     expect(many.bytes).toBeLessThanOrEqual(SITEMAP_HELD_MAX_BYTES);
     expect(many.lists).toBeLessThan(48);
-    expect(sitemapAnswer("sitemap-places-de-0", null).status, "the oldest went first").toBe(503);
-    expect(sitemapAnswer("sitemap-places-de-47", null).status).toBe(200);
+    expect((await keptAnswer("sitemap-places-de-0", null)).status, "the oldest went first").toBe(503);
+    expect((await keptAnswer("sitemap-places-de-47", null)).status).toBe(200);
   });
 });
 
@@ -357,9 +363,9 @@ describe("#1205 review S3: the count and the middleware's wiring", () => {
 
 describe("#1205 review S3: a sitemap a verified crawler asks for is its last list whenever one was built", () => {
   it("held → the list, marked degraded; nothing held → the 503 the middleware counts for a verified crawler", async () => {
-    expect(sitemapAnswer("sitemap-stations-de", null, 300).status).toBe(503);
-    sitemapAnswer("sitemap-stations-de", "<urlset/>");
-    const held = sitemapAnswer("sitemap-stations-de", null, 300);
+    expect((await keptAnswer("sitemap-stations-de", null, 300)).status).toBe(503);
+    await keptAnswer("sitemap-stations-de", "<urlset/>");
+    const held = await keptAnswer("sitemap-stations-de", null, 300);
     expect(held.status).toBe(200);
     expect(held.headers.get(DEGRADED_HEADER)).toBe("1");
     expect(await held.text()).toBe("<urlset/>");

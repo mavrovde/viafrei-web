@@ -67,7 +67,7 @@ const ROAD_ENTRIES = ["b51", "nw/l249"].map((slug) => ({ ...entry(slug, { lastMo
 /** The Land catalogue: the sixteen, in their official order. */
 const STATE_ENTRIES = STATES.map((s) => entry(s.slug));
 
-/** The charging, fuel and stop pages the parted sitemaps list (viafrei-api 2.19.0's kinds `charging`, `fuel`, `stops`): the page slugs only. */
+/** The catalogue's charging, fuel and stop pages (no sitemap lists them): the page slugs only. */
 const CHARGING_ENTRIES = [entry(AUTOHOF_CHARGING_SLUG, { lastModified: "2026-12-01T00:00:00.000Z" }), entry("rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", { lastModified: "2026-12-02T00:00:00.000Z" }), entry("tanke-koeln-ludwigstr-6-qwertzuiop")];
 const FUEL_ENTRIES = [entry(AUTOHOF_FUEL_SLUG, { lastModified: "2026-12-01T17:20:00.000Z" }), entry("aral-fulda-hauptstrasse-wcmsxofnfs")];
 /** Two stops of Köln Hbf's walk the station world serves (`api-world-station.ts`): each listed page answers 200. */
@@ -85,17 +85,9 @@ const CATALOGUES: Readonly<Record<string, readonly ReturnType<typeof entry>[]>> 
 
 /** GET /v1/catalogue/{kind}: the kind's whole list on one page (the fixture's lists are far below any limit), the cursor ended. */
 function catalogue(kind: string, q: URLSearchParams): WorldAnswer | undefined {
-  const all = CATALOGUES[kind];
-  if (all === undefined) return undefined;
+  const items = CATALOGUES[kind];
+  if (items === undefined) return undefined;
   const limit = Number(q.get("limit") ?? "50000");
-  // the parted sitemaps' kinds are read a page at a time, from the offset cursor, as the API serves them (`total` stays the whole list's)
-  if (kind === "charging" || kind === "fuel" || kind === "stops") {
-    const at = Number(q.get("cursor") ?? "0");
-    const items = all.slice(at, at + limit);
-    const more = at + items.length < all.length;
-    return { data: { kind, total: all.length, items, odblOffer: null }, page: { limit, hasMore: more, nextCursor: more ? String(at + items.length) : null } };
-  }
-  const items = all;
   // the list credits the families its entries name, as the API's catalogue does (the search drops an uncredited hit)
   const sources = [...new Set(items.flatMap((e) => (e.sourceFamily === null ? [] : [e.sourceFamily])))];
   return { data: { kind, total: items.length, items, odblOffer: null }, page: { limit, hasMore: false, nextCursor: null }, ...(sources.length === 0 ? {} : { meta: { attribution: attributionOf({ sources }) } }) };

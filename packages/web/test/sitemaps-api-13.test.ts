@@ -4,7 +4,7 @@
  * index, and the recorded GET /v1/motorways for the motorway file. For the same input rows the API's path writes the
  * same files, byte for byte, as the digest's lists do. Every outcome: a list (several pages too), an empty one, a stale
  * one (the API failing, the site's cache holding it), one the API does not give (the held body, else the 503), one
- * that is malformed or does not add up; robots.txt and the index name the same files (the parted charging, fuel and stop files are `sitemaps-parts.test.ts`'s);
+ * that is malformed or does not add up; robots.txt and the index name the same files;
  * no fuel operation is asked and no Tankerkönig datum is written.
  */
 import { clearSiteApiCache } from "../src/home/from-api.js";
@@ -209,9 +209,8 @@ describe("the sitemap routes", () => {
   };
 
 
-  it("the index: the same files robots.txt names, dated from the catalogue, no charging file", async () => {
-    // the catalogue answers that it holds none of the parted kinds: that is an answer, and the index has no part of them
-    respond = catalogueReply({ ...ROWS, charging: [], fuel: [], stops: [] });
+  it("the index: the same files robots.txt names, dated from the catalogue", async () => {
+    respond = catalogueReply(ROWS);
     const r = await body(indexRoute(ctx("de")) as Promise<Response>);
     expect(r.status).toBe(200);
     const days = { stations: "2026-12-01", roads: "2026-11-02" };
@@ -219,13 +218,11 @@ describe("the sitemap routes", () => {
     expect(await readIndexDays(sitemapApiCache(API_BASE))).toEqual(days);
     const named = locs(r.text).map((u) => u.replace("https://viafrei.de", ""));
     expect(named.every((p) => ALL_SITEMAPS.includes(p as `/${string}`))).toBe(true);
-    expect(named.some((p) => /charging|energy|fuel/u.test(p))).toBe(false);
     expect(r.text).not.toMatch(FUEL);
   });
 
   it("the index without the days of the lists: every file named, none with a day the lists would have given", async () => {
-    const parts = catalogueReply({ charging: [], fuel: [], stops: [] });
-    respond = (u) => (/\/(?:charging|fuel|stops)$/u.test(u.pathname) ? parts(u) : problem(503, "unavailable"));
+    respond = () => problem(503, "unavailable");
     const r = await body(indexRoute(ctx("de")) as Promise<Response>);
     expect(r.text).toBe(sitemapIndexXml(indexFiles()));
   });
@@ -278,11 +275,10 @@ describe("the sitemap routes", () => {
     }
   });
 
-  it("robots.txt is the same with the switch on: every file, the parted kinds by their kind index alone", () => {
+  it("robots.txt is the same with the switch on: every file", () => {
     const on = robotsBody({ VIAFREI_API_URL: API_BASE });
     expect(on).toBe(robotsBody({}));
     expect(on.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(ALL_SITEMAPS.length);
-    expect(on).not.toMatch(/Sitemap: .*(?:energy|-\d+\.xml$)/mu);
   });
 
   it("the API failing: the last file this process built (degraded), else the 503 with its Retry-After", async () => {

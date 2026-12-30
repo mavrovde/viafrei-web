@@ -1,6 +1,5 @@
 /**
- * The stop page is indexable (owner 2026-12-22: every stop page that answers 200 is listed in the stop sitemaps), shown
- * on the RENDERED page in the sitemap languages, through Astro's container over the API mock (`api-mock-server.ts`:
+ * The stop page may be indexed (owner 2026-12-22), shown on the RENDERED page in every language, through Astro's container over the API mock (`api-mock-server.ts`:
  * loopback, no database, no network): a stop of Köln Hbf's walk renders with its head and carries no robots meta, so
  * nothing tells a crawler not to index it, and its canonical is its own address.
  */

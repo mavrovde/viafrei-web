@@ -9,15 +9,8 @@
  * The shell reads no ingest package (A2), so the address rule is stated here a second time; `test/energy-pages.test.ts`
  * holds it equal to the ingest's.
  *
- * NO ENERGY SITEMAP (#49 A): the charging pages' part files (`/sitemap-charging.xml` and
- * `/sitemap-charging-<lang>-<part>.xml`, #1076) are retired — about 1.84 million URLs across 22 languages took most of a
- * search engine's crawl for discovery. The pages answer 200 and stay linked from their place, station and motorway
- * pages; the sitemap addresses answer 404.
- *
- * THE FUEL SITEMAPS (owner ruling 2026-12-21, supersedes #1167 S1, which kept every fuel station page out of every
- * list): `/sitemap-fuel-<lang>.xml` and its parts name each fuel station page's address and lastmod, in every language
- * only, never a price or other station data (`site/sitemaps.ts`). `llms*.txt` still names no `/<lang>/fuel/<slug>`
- * URL, and the corpus crawlers stay off `/<lang>/fuel` in robots.txt.
+ * No sitemap names these pages (`site/sitemaps.ts`): they answer 200. Place pages link the charging sites near them, not every
+ * one; hardly any plain link leads to a filling station. `llms*.txt` names no `/<lang>/fuel/<slug>`, and the corpus crawlers stay off `/<lang>/fuel` in robots.txt.
  */
 import type { Lang } from "./pages.js";
 import { ROUTE_WORDS, hasInternalId, isSlug } from "./slug.js";

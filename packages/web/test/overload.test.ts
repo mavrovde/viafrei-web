@@ -10,9 +10,15 @@ import { first } from "@viafrei/design/testing";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { DEGRADED_HEADER, DEGRADED_REFRESH_MAX_S, DEGRADED_WAIT_PARAM, degradedPage, degradedRefreshS, notAPerson } from "../src/lib/degraded.js";
 import { untoldAnswer } from "../src/lib/page-answer.js";
-import { clearHeldSitemaps, sitemapAnswer } from "../src/lib/sitemap-held.js";
+import { clearHeldSitemaps, sitemapInLang, sitemapOutdated } from "../src/lib/sitemap-held.js";
 import { claimedFamily, CRAWLER_FAMILIES } from "../src/overload/crawler-claims.js";
 import { NGINX_RANGE_CHECKED, requestAgentClass, VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
+
+/** A list's file asked for anew: `xml` written now, or null for a list not given. */
+const keptAnswer = (key: string, xml: string | null, retryAfterS = 300): Promise<Response> => {
+  sitemapOutdated(key);
+  return sitemapInLang(key, "de", () => Promise.resolve(xml === null ? null : { xml }), retryAfterS);
+};
 
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const read = (rel: string): string => readFileSync(join(REPO, rel), "utf8");
@@ -123,16 +129,16 @@ describe("#1205: a refused, late or failed fragment is a person's loading page, 
 describe("#1205: a sitemap the digest did not answer serves its last list, never an empty one", () => {
   it("built → held → served degraded on a miss; nothing held → the 503 with Retry-After", async () => {
     clearHeldSitemaps();
-    expect(sitemapAnswer("sitemap-places-de", null, 300).status).toBe(503);
+    expect((await keptAnswer("sitemap-places-de", null, 300)).status).toBe(503);
     const xml = '<?xml version="1.0"?><urlset><url><loc>https://viafrei.de/de/ort/koeln</loc></url></urlset>';
-    const fresh = sitemapAnswer("sitemap-places-de", xml);
+    const fresh = await keptAnswer("sitemap-places-de", xml);
     expect(fresh.status).toBe(200);
     expect(fresh.headers.get(DEGRADED_HEADER)).toBeNull();
-    const held = sitemapAnswer("sitemap-places-de", null);
+    const held = await keptAnswer("sitemap-places-de", null);
     expect(held.status).toBe(200);
     expect(held.headers.get(DEGRADED_HEADER)).toBe("1");
     expect(await held.text()).toBe(xml);
-    const other = sitemapAnswer("sitemap-places-en", null, 120);
+    const other = await keptAnswer("sitemap-places-en", null, 120);
     expect(other.status, "a list held for another address is not served").toBe(503);
     expect(other.headers.get("retry-after")).toBe("120");
     clearHeldSitemaps();
@@ -152,14 +158,6 @@ describe("#1205: a sitemap the digest did not answer serves its last list, never
     const builder = readFileSync(join(REPO, "packages/web/src/lib/sitemap-files.ts"), "utf8");
     expect(builder.match(/ sitemapInLang\(/g)?.length).toBe(1);
     expect(builder).not.toMatch(/status:\s*503/);
-    // the parted kinds (owner 2026-12-21; #49 A had retired the charging parts): one `[file]` route each, answering
-    // through `partedRoute`, whose index answers go through sitemapAnswer and whose parts through sitemapInLang
-    const parted = readdirSync(dir).filter((f) => /^sitemap-\w+-\[file\]\.xml\.ts$/.test(f));
-    expect(parted.sort()).toEqual(["sitemap-charging-[file].xml.ts", "sitemap-fuel-[file].xml.ts", "sitemap-stops-[file].xml.ts"]);
-    for (const f of parted) expect(readFileSync(join(dir, f), "utf8"), f).toMatch(/export const GET: APIRoute = partedRoute\("\w+"\);/);
-    const parts = readFileSync(join(REPO, "packages/web/src/lib/sitemap-parts.ts"), "utf8");
-    expect([parts.match(/return sitemapAnswer\(/g)?.length, parts.match(/ sitemapInLang\(/g)?.length]).toEqual([1, 1]);
-    expect(parts).not.toMatch(/status:\s*503/);
   });
 });
 
