@@ -38,19 +38,21 @@ export type PieceRewrite = { readonly before: (piece: string) => string; readonl
 
 /**
  * One page's rewriter: each element-complete piece through `before`, the connect notes (a whole document keeps its first
- * alone; a body that is no document, a part of a page, has none), the credits (`page-credits.ts`), `after`.
+ * alone; a body that is no document, a part of a page, has none), the credits (`page-credits.ts`), `after`. `end`: what
+ * is left, then `closing`, the end tags of a page whose render broke off, the credits it still held before its body's.
  */
-export function pageRewriter(rewrite: PieceRewrite): { push(text: string): string; end(): string } {
+const BODY_END = "</body>";
+export function pageRewriter(rewrite: PieceRewrite): { push(text: string): string; end(closing?: string): string } {
   let pending = "";
   let notes: ((piece: string) => string) | null = null;
-  let credits: (piece: string) => string = (piece) => piece;
+  let credits = pageCreditsRewriter(false);
   const out = (piece: string): string => {
     if (piece === "") return "";
     if (notes === null) {
       notes = connectNoteRewriter(isDocument(piece));
       credits = pageCreditsRewriter(isDocument(piece));
     }
-    return rewrite.after(credits(notes(rewrite.before(piece))));
+    return rewrite.after(credits.piece(notes(rewrite.before(piece))));
   };
   return {
     push(text: string): string {
@@ -62,10 +64,14 @@ export function pageRewriter(rewrite: PieceRewrite): { push(text: string): strin
       pending = pending.slice(cut);
       return out(piece);
     },
-    end(): string {
+    end(closing = ""): string {
       const piece = pending;
       pending = "";
-      return out(piece);
+      const last = out(piece);
+      // the credits still held stand at the foot of the body: the page showed their data
+      const foot = closing.indexOf(BODY_END);
+      const at = foot < 0 ? closing.length : foot;
+      return last + closing.slice(0, at) + rewrite.after(credits.rest()) + closing.slice(at);
     },
   };
 }
@@ -174,6 +180,13 @@ export function closingTags(html: string): string {
   return lead + tags;
 }
 
+/** What left of a page of which `written` had been rendered: the rewrites take elements out, so its open ones are not the render's. */
+function sentOf(written: string, rewrite: PieceRewrite): string {
+  const page = pageRewriter({ ...rewrite, after: (piece) => piece });
+  const sent = page.push(written);
+  return sent + page.end();
+}
+
 /**
  * `body` rewritten piece by piece (`pageRewriter`), every read of it in the scope it was created in (the request's
  * agent class and its count of API refusals ride AsyncLocalStorage; the adapter pulls the stream outside them).
@@ -208,7 +221,7 @@ export function rewrittenStream(reader: ReadableStreamDefaultReader<Uint8Array>,
           // the render failed after the first byte: the status is sent, so the page ends where it stopped, its open
           // elements closed (`closingTags`), and the failure is the caller's to log (`onFail`) — the connection is not cut
           const written = raw.join("");
-          const tail = page.end() + closingTags(written);
+          const tail = page.end(closingTags(sentOf(written, rewrite)));
           if (tail !== "") controller.enqueue(encoder.encode(tail));
           settled = true;
           hooks.onFail(err, written);

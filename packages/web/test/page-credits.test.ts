@@ -1,8 +1,8 @@
 /** The credits of a page once, at its foot, by the licence of each (data-steward 2026-12-30; viafrei-web#358). */
-import { all, first, text } from "@viafrei/design/testing";
+import { all, first, text, wellFormed } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sourcesFoot } from "../src/blocks/common.js";
-import { pageRewriter } from "../src/lib/html-stream.js";
+import { pageRewriter, rewrittenStream } from "../src/lib/html-stream.js";
 import { pageCreditsSlot } from "../src/lib/page-credits.js";
 import { type Attribution, metaOf, type NowMeta } from "../src/shared/answer-meta.js";
 import { creditsOf } from "../src/shared/credit-lines.js";
@@ -67,6 +67,47 @@ describe("the credits of a page", () => {
     const part = card("a", [TOWN, OSM]);
     expect(leaves(part)).toBe(part);
     expect(leaves(DOC("<p>x</p>"))).toBe("<!doctype html><html><body><main><p>x</p></main></body></html>");
+  });
+  describe("of a page whose render broke off", () => {
+    /** What leaves of the page when its render fails after `written`, sent in pieces of `step`. */
+    const cut = async (written: string, step = written.length): Promise<string> => {
+      const enc = new TextEncoder();
+      const parts = Array.from({ length: Math.ceil(written.length / step) }, (_, i) => written.slice(i * step, (i + 1) * step));
+      const body = new ReadableStream<Uint8Array>({
+        pull(c) {
+          const next = parts.shift();
+          if (next === undefined) c.error(new Error("render failed"));
+          else c.enqueue(enc.encode(next));
+        },
+      }, { highWaterMark: 0 });
+      const out = rewrittenStream(body.getReader(), undefined, { before: (x) => x, after: (x) => x }, { onEnd: () => expect.fail("ended"), onFail: () => undefined, onAbort: () => undefined });
+      return new Response(out).text();
+    };
+    const doc = DOC(`${card("a", [TOWN, OSM])}<div class="open"><p>x</p></div>`);
+    const upTo = (mark: string, more = 0): string => doc.slice(0, doc.indexOf(mark) + more);
+    it("each line of the data it showed stands in the list before the body's end, and the blocks' links find it", async () => {
+      for (const written of [upTo("<!--page-credits"), upTo("<p>x</p>", 4), upTo('<div class="open"', 9)]) {
+        for (const step of [written.length, 7]) {
+          const html = await cut(written, step);
+          expect(wellFormed(html), html).toEqual([]);
+          expect(html.endsWith("</div></details></div></body></html>"), html).toBe(true);
+          expect(all(html, "#page-sources p.credit").map((e) => text(e))).toEqual(expect.arrayContaining([expect.stringContaining(TOWN.text)]));
+          expect(text(first(html, ".pagesources summary")!)).toBe("Quellen und Lizenzen");
+        }
+      }
+    });
+    it("cut anywhere in the block, no line that came is lost and nothing hangs", async () => {
+      const line = doc.indexOf("</p>", doc.lastIndexOf(TOWN.text)) + 4;
+      const fold = doc.indexOf('<details class="sources"');
+      for (let i = fold; i <= doc.indexOf("</section>"); i++) {
+        const html = await cut(doc.slice(0, i));
+        if (i >= line) expect(html, String(i)).toContain(TOWN.text);
+      }
+    });
+    it("one that had its list has it once", async () => {
+      const html = await cut(doc.slice(0, doc.indexOf("</main>")));
+      expect(all(html, "#page-sources")).toHaveLength(1);
+    });
   });
   it("knows a licence by its name, and no other", () => {
     expect(["CC BY 4.0", "dl-de/by-2-0", "CC BY-SA"].every(oncePerPage)).toBe(true);

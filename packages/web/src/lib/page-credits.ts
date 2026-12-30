@@ -69,18 +69,30 @@ class CreditList {
   }
 }
 
-/** `CREDIT_FORMS` over a document that arrives in pieces, each holding every element it starts whole. `document` false: a part loaded into a page. */
-export function pageCreditsRewriter(document: boolean): (piece: string) => string {
-  if (!document) return (html) => html;
+type PageCredits = {
+  /** The next piece of the document, rewritten. */
+  readonly piece: (html: string) => string;
+  /** The list of a document that ended before the place for it came (its render broke off): the folds have left without their lines. */
+  readonly rest: () => string;
+};
+/** `CREDIT_FORMS` over a document that arrives in pieces, each holding every element it starts whole; the last one may break off inside one. `document` false: a part loaded into a page. */
+export function pageCreditsRewriter(document: boolean): PageCredits {
+  if (!document) return { piece: (html) => html, rest: () => "" };
   const list = new CreditList();
   const whole = new Set<string>();
   let any = false;
+  let placed = false;
+  /** What the page calls such a list: the last fold's own words, for a page that broke off before its list's. */
+  let called = "";
+  const listHtml = (label: string): string => (!any ? "" : `<div class="wrap pagesources"><details class="sources"><summary>${label}</summary><div class="pagesources__list" id="${PAGE_CREDITS_ID}">${list.html()}</div></details></div>`);
   /** The lines in view: an ODbL one that the page has said whole is short from then on. */
   const inView = (html: string): string => {
     let out = "";
     let from = 0;
     for (let at = html.indexOf(LINE); at >= 0; at = html.indexOf(LINE, from)) {
-      const end = html.indexOf(P_END, at) + P_END.length;
+      const close = html.indexOf(P_END, at);
+      if (close < 0) break;
+      const end = close + P_END.length;
       const line = html.slice(at, end);
       const said = whole.has(line);
       whole.add(line);
@@ -89,26 +101,32 @@ export function pageCreditsRewriter(document: boolean): (piece: string) => strin
     }
     return out + html.slice(from);
   };
-  return (html) => {
+  const piece = (html: string): string => {
     let out = "";
     let from = 0;
     for (let fold = html.indexOf(FOLD); fold >= 0; fold = html.indexOf(FOLD, from)) {
-      const end = html.indexOf(FOLD_END, fold);
+      const close = html.indexOf(FOLD_END, fold);
+      // broken off inside the fold: it holds the lines that came
+      const end = close < 0 ? html.length : close;
       const names = html.lastIndexOf(NAMES, fold);
       const at = names < from ? fold : names;
       const summary = html.indexOf("</summary>", fold);
+      if (summary < 0) break;
       any = true;
+      called = html.slice(fold + FOLD.length, summary);
       const open = names < from ? fold : html.indexOf(">", names) + 1;
-      const said = names < from ? html.slice(fold + FOLD.length, summary) : (/ data-overview="([^"]*)"/u.exec(html.slice(names, open))?.[1] ?? html.slice(open, html.indexOf(P_END, open)));
+      const said = names < from ? called : (/ data-overview="([^"]*)"/u.exec(html.slice(names, open))?.[1] ?? html.slice(open, html.indexOf(P_END, open)));
       const view = names < from ? "" : html.slice(html.indexOf(P_END, open) + P_END.length, fold);
       list.add(html.slice(summary, end), view);
       out += `${inView(html.slice(from, at))}<p class="sources__line">${link(said)}</p>${inView(view)}`;
-      from = end + FOLD_END.length;
+      from = Math.min(html.length, end + FOLD_END.length);
     }
     out += inView(html.slice(from));
     // a function: a credit's own "$&" is text
-    return out.replace(SLOT, (_, label: string) =>
-      !any ? "" : `<div class="wrap pagesources"><details class="sources"><summary>${label}</summary><div class="pagesources__list" id="${PAGE_CREDITS_ID}">${list.html()}</div></details></div>`,
-    );
+    return out.replace(SLOT, (_, label: string) => {
+      placed = true;
+      return listHtml(label);
+    });
   };
+  return { piece, rest: () => (placed ? "" : listHtml(called)) };
 }
