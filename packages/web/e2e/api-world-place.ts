@@ -11,6 +11,20 @@ import { nearbyMotorwaysAt } from "./api-world-motorway.js";
 /** The OSM extract the fixture's needs were read from. */
 const OSM_FAMILY = "osm";
 
+/** What two of the places state besides (viafrei-api's coming facts of a place, SYNTHETIC): they lie farther than a station's page reads, whose picture is a golden. */
+const FACTS: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+  "Rewe City": {
+    brand: "REWE", operator: "REWE Markt GmbH", openingState: "unknown", openUntil: null, opensAt: null, phone: "0221 5550100;0221 5550101", website: "https://markt.example/koeln;https://liefern.example", wheelchair: "yes",
+    openingHours: { alwaysOpen: false, times: [{ weekdays: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], publicHolidays: false, from: "07:00", to: "22:00" }], publicHolidays: "closed", exceptions: [], text: "Mo-Sa 07:00-22:00; PH off" },
+    fee: null, maxStay: null, capacityTotal: null, capacityDisabled: null, cuisine: null, maxHeight: null, payment: { accepted: ["cash", "girocard", "contactless", "apple_pay"], refused: ["fuel_cards"] }, moreFacts: { organic: "yes", self_service: "limited", internet_access: "wlan", hgv: "no" }, factsStatedOn: "2026-05-04",
+  },
+  "St. Marien-Hospital": {
+    brand: null, operator: "Hospitalvereinigung St. Marien", openingState: "open", openUntil: null, opensAt: null, phone: "+49 (0)221 5550200", website: "https://klinik.example", wheelchair: "designated",
+    openingHours: { alwaysOpen: true, times: null, publicHolidays: "stated", exceptions: [], text: "24/7" },
+    fee: { charged: null, text: null, hours: null, condition: "no; yes @ (Mo-Fr 08:00-18:00)" }, maxStay: null, capacityTotal: null, capacityDisabled: null, cuisine: null, maxHeight: null, payment: null, moreFacts: { speciality: "general;surgery", emergency: "yes", level: "0;1" }, factsStatedOn: "2015-03-01",
+  },
+};
+
 type Poi = { readonly need: string; readonly kind: string | null; readonly name: string | null; readonly metres: number | null; readonly street: string | null; readonly no: string | null };
 const poi = (need: string, kind: string | null, name: string | null, metres: number | null, street: string | null = null, no: string | null = null): Poi => ({ need, kind, name, metres, street, no });
 /** The old fixture's `POI_ROWS`: food, lodging and car service with nothing near. */
@@ -40,6 +54,7 @@ function needBlock(need: string): Record<string, unknown> {
       location: { lat: Number((50.943 - (p.metres ?? 0) / 160_000).toFixed(6)), lon: Number((6.9583 + (p.metres ?? 0) / 120_000).toFixed(6)) },
       distanceM: p.metres,
       sourceFamily: OSM_FAMILY,
+      ...FACTS[p.name ?? ""],
     }));
   return { need, radiusM: NEED_RADIUS_M, widened: false, places: places.slice(0, 5), total: places.length };
 }

@@ -29,6 +29,15 @@ for (const [name, f] of Object.entries(PROPOSED_FIELDS)) {
   if (deeper.length === 0 && properties !== undefined) properties[field] = (f as unknown as { readonly schema: Schema }).schema;
 }
 
+// a fact of a place the coming contract alone states, and the world answers already, has that contract's schema; absent it is no violation
+const NEXT = (JSON.parse(readFileSync(new URL("./fixtures/api-next-schemas.json", import.meta.url), "utf8")) as { readonly schemas: Readonly<Record<string, Schema>> }).schemas;
+const schemas = spec.components.schemas as Record<string, Schema>;
+for (const [name, s] of Object.entries(NEXT)) {
+  const held = schemas[name]?.["properties"] as Record<string, Schema> | undefined;
+  if (held === undefined) schemas[name] = s;
+  else for (const [field, x] of Object.entries((s["properties"] ?? {}) as Readonly<Record<string, Schema>>)) held[field] ??= x;
+}
+
 const violations = (v: unknown, schema: Schema, at = "$"): string[] => violationsOf(v, schema, spec.components.schemas, at);
 
 let api: ApiStandIn;

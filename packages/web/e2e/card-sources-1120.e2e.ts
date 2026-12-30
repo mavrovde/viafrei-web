@@ -155,6 +155,25 @@ describe("the line of sources on Köln's place page", () => {
     await ctx.close();
   }, 60_000);
 
+  it("the facts of a place stand behind one tap, named after it for a screen reader, and widen nothing on a phone", async () => {
+    const ctx = await browser.newContext({ viewport: PHONE });
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}${PAGE}`, { waitUntil: "networkidle" });
+    await unfold(page);
+    const folds = page.locator("details.pfold");
+    expect(await folds.count()).toBeGreaterThanOrEqual(2);
+    const names = await folds.locator("> summary").allTextContents();
+    expect(names).toEqual(expect.arrayContaining(["Alle Angaben: Rewe City", "Alle Angaben: St. Marien-Hospital"]));
+    expect(new Set(names).size, "no two folds of one name").toBe(names.length);
+    await page.$$eval("details.pfold", (ds) => ds.forEach((d) => d.setAttribute("open", "")));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    expect((await measure(page)).filter((x) => x.rows > 2 || x.narrower > 1), "the cards that hold them keep their line").toEqual([]);
+    const r = await new AxeBuilder({ page }).include("details.pfold").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((x) => x.target.join(" ")).join(", ")}`)).toEqual([]);
+    expect(r.passes.map((p) => p.id)).toContain("summary-name");
+    await ctx.close();
+  }, 60_000);
+
   it("printed, every credit is visible without opening a line", async () => {
     const ctx = await browser.newContext({ viewport: DESKTOP });
     const page = await ctx.newPage();
