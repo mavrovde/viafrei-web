@@ -24,7 +24,7 @@ import { ALONG_OF_CARDS, ALONG_OF_HEAD, fetchMotorwayPageFromApi, fetchMotorwayP
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, exampleOf, opById, snapshotOf } from "./api-mock.js";
+import { API_BASE, createApiMock, exampleOf, opById, problem, snapshotOf } from "./api-mock.js";
 
 type Envelope = { data: Record<string, unknown>; meta: BlockRead["meta"] };
 const NOW = new Date("2026-03-30T08:00:00Z");
@@ -102,7 +102,8 @@ describe("the messages card (listMotorwayAlong messages)", () => {
     for (const outcome of ["unavailable", "timeout"]) expect(messagesCard("de", "A101", along("messages", { messages: { outcome, items: [], detours: [], policeSight: [], toldByLand: 0, truncated: false } }), NOW)).toContain(BLOCKS_COPY.de.mw.messages.error);
     expect(messagesCard("de", "A101", along("messages", { messages: { outcome: "withheld" } }), NOW)).toBe("");
     expect(messagesCard("de", "A101", along("messages", { messages: null }), NOW)).toBe("");
-    expect(messagesCard("de", "A101", null, NOW)).toBe("");
+    expect(messagesCard("de", "A101", undefined, NOW)).toBe("");
+    expect(messagesCard("de", "A101", null, NOW)).toContain(BLOCKS_COPY.de.mw.messages.error);
     expect(messagesCard("de", "A101", blockOf({ data: [], meta: along("messages").meta }), NOW)).toBe("");
   });
 
@@ -123,7 +124,7 @@ describe("the bridges, detours and border crossings cards", () => {
     const none = bridgesCard("en", along("messages", { bridges: { outcome: "empty", items: [] } }), NOW);
     expect(none).toContain(BLOCKS_COPY.en.mw.bridges.coverage);
     expect(first(none, "ul")).toBeNull();
-    expect(bridgesCard("en", along("messages", { bridges: { outcome: "timeout" } }), NOW)).toBe("");
+    expect(bridgesCard("en", along("messages", { bridges: { outcome: "timeout" } }), NOW)).toContain(BLOCKS_COPY.en.mw.cards.unread);
   });
 
   it("detours: the Land's signed detours, the standing ones (every one, its ends linked), Hamburg's nearby, the notes", () => {
@@ -177,6 +178,11 @@ describe("the bridges, detours and border crossings cards", () => {
     expect(figure(detoursCard("de", own, told([]), NOW))).toBe("0");
     expect(figure(detoursCard("de", own, null, NOW))).toBeNull();
     expect(figure(detoursCard("de", own, told([], true), NOW))).toBeNull();
+    // of two answers one row came: it is listed, that the other did not come is said, and one row is no figure of all
+    const half = detoursCard("de", null, told([{ via: "U 12", sourceFamily: "police_x" }]), NOW);
+    expect([half.includes("U 12"), half.includes(BLOCKS_COPY.de.mw.cards.unread), figure(half)]).toEqual([true, true, null]);
+    const other = detoursCard("de", along("context", { messages: null }), null, NOW);
+    expect([other.includes('<li>'), other.includes(BLOCKS_COPY.de.mw.cards.unread), figure(other)]).toEqual([true, true, null]);
   });
 
   it("border crossings: listed with their distance, a ferry so named; a border Land with none keeps the note; elsewhere no card", () => {
@@ -363,6 +369,52 @@ describe("the head and the along answer", () => {
     expect(whole.html).toContain('id="mwk-borders"');
     const status = (html: string): string | undefined => /id="road-status">[\s\S]*?<\/p>/u.exec(html)?.[0];
     expect(status(whole.html)).toBe(status(a.head.html));
+  });
+});
+
+describe("a part of the along answer that was asked and did not come is said on the page", () => {
+  const RESTS = ["bridges", "borders", "cameras", "lorry", "detours"];
+  const conditions = snapshotOf<Envelope>("getMotorwayConditions")!;
+  const pageOf = async (lang: Lang, fails: (needs: string) => boolean, segment?: string): Promise<string> => {
+    const example = exampleOf<Envelope>("listMotorwayAlong", "messages");
+    const messages = { ...(example.data["messages"] as Record<string, unknown>), detours: [{ via: "U 12", sourceFamily: "police_x", location: null }] };
+    const m = createApiMock({
+      respond: {
+        listMotorways: () => ({ status: 200, body: { data: [{ road: "A3", name: "A3", exits: [J1, J2] }], meta: conditions.meta } }),
+        listMotorwayAlong: (url) => (fails(url.searchParams.get("needs") ?? "") ? problem(503, "unavailable") : { status: 200, body: { ...example, data: { ...exampleOf<Envelope>("listMotorwayAlong", "context").data, messages } } }),
+      },
+    });
+    const r = await fetchMotorwayPageFromApi(lang, "A3", createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), segment === undefined ? {} : { segment, verdict: { road: "A3", slug: segment } }, () => NOW);
+    if (r.kind !== "page") throw new Error(r.kind);
+    return r.html;
+  };
+  const said = (html: string, kind: string, words: string): boolean => all(html, `#mwk-${kind} p.motorway__error`).some((p) => text(p) === words);
+
+  it.each([undefined, "exit-1-sausneskamp"])("the cards' parts: each of the five cards says so, and the detours the messages sign are listed (%s)", async (segment) => {
+    for (const lang of ["de", "ru"] as const) {
+      const html = await pageOf(lang, (needs) => needs !== ALONG_OF_HEAD, segment);
+      const { cards, lorry } = BLOCKS_COPY[lang].mw;
+      for (const kind of RESTS) expect(said(html, kind, kind === "lorry" ? lorry.error : cards.unread), `${lang} ${kind}`).toBe(true);
+      expect(text(first(html, "#mwk-detours")!), lang).toContain("U 12");
+      expect(first(html, "#mwk-detours data.mwk__n"), lang).toBeNull();
+      expect(first(html, "#mwk-messages"), lang).not.toBeNull();
+      expect(said(html, "messages", BLOCKS_COPY[lang].mw.messages.error), lang).toBe(false);
+    }
+  });
+  it("the messages: their card says so, the others stand as they came", async () => {
+    const html = await pageOf("de", (needs) => needs === ALONG_OF_HEAD);
+    expect(said(html, "messages", BLOCKS_COPY.de.mw.messages.error)).toBe(true);
+    expect(said(html, "borders", BLOCKS_COPY.de.mw.cards.unread)).toBe(false);
+    expect(first(html, "#mwk-borders li")).not.toBeNull();
+    // its list may lack a detour the messages sign
+    expect(said(html, "detours", BLOCKS_COPY.de.mw.cards.unread)).toBe(true);
+    expect(first(html, "#mwk-detours data.mwk__n")).toBeNull();
+  });
+  it("both: all six say so; none did not come: nobody does", async () => {
+    const none = await pageOf("de", () => true);
+    for (const kind of [...RESTS, "messages"]) expect(all(none, `#mwk-${kind} p.motorway__error`), kind).toHaveLength(1);
+    const every = await pageOf("de", () => false);
+    for (const kind of [...RESTS, "messages"]) expect(all(every, `#mwk-${kind} p.motorway__error`), kind).toHaveLength(0);
   });
 });
 

@@ -59,6 +59,13 @@ describe("the rows near an exit", () => {
   });
 });
 
+it("a card whose one list came without a row near the exit, while its other did not come, is not left out as empty", () => {
+  const far = read({ messages: { items: [], detours: [at(52)] } });
+  expect(nearExitReads({ ...NONE, messages: far, along: null }, EXIT, JUNCTIONS).near["detours"]).toBeUndefined();
+  expect(nearExitReads({ ...NONE, messages: far, along: read({ detours: { outcome: "timeout" } }) }, EXIT, JUNCTIONS).near["detours"]).toBeUndefined();
+  expect(nearExitReads({ ...NONE, messages: far, along: read({ detours: { standing: [] } }) }, EXIT, JUNCTIONS).near["detours"]).toBe("none");
+});
+
 describe("the reads of an exit page", () => {
   const FAR = at(50.95);
   const NEAR = at(50.42);

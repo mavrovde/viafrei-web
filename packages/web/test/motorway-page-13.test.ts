@@ -581,8 +581,8 @@ describe("the motorway page from the API", () => {
     expect(citiesCard("de", "A3", empty, NOW)).toContain(fill(BLOCKS_COPY.de.mw.cities.none, { road: "A3" }));
     expect(roadWeatherCard("de", blockOf({ data: { road: "A3", runAt: null, stale: false, available: true, stations: [] }, meta: conditions().meta }), NOW)).toBe("");
     expect(timelineHtml("de", { hours: [{ hour: 0, observed: false, reached: true, jams: 0, items: [] }] }, { gap: false })).toBe("");
-    expect(crossingsCard("de", "A3", null, NOW)).toBe("");
-    // a released read that failed says so in its card, as today's towns card does
+    // a read that failed says so in its card
+    expect(crossingsCard("de", "A3", null, NOW)).toContain(BLOCKS_COPY.de.mw.cards.unread);
     expect(citiesCard("de", "A3", null, NOW)).toContain(BLOCKS_COPY.de.mw.cities.unread);
   });
 

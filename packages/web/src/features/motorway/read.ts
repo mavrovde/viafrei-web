@@ -165,7 +165,7 @@ const ALONG = "/v1/motorways/{road}/along";
 export const ALONG_OF_HEAD = "messages";
 export const ALONG_OF_CARDS = "bridges,borders,detours,lorry_network,webcams";
 type CardReads = Omit<MotorwayReads, "cond" | "list" | "exitWays" | "exitLamp" | "lines" | "crossings" | "messages" | "weather" | "chargingBar"> & { readonly chargingCircle: BlockRead | null };
-const NO_CARD_READS: CardReads = { along: null, timeline: null, roadWeather: null, places: null, towns: null, parking: null, carParks: null, charging: null, speed: null, ban: null, chargingCircle: null };
+const NO_CARD_READS: CardReads = { timeline: null, roadWeather: null, places: null, towns: null, parking: null, carParks: null, charging: null, speed: null, ban: null, chargingCircle: null };
 
 /**
  * The cards' reads, started beside the page's own (as main's one `Promise.all` did), never after them: each gets the
@@ -205,7 +205,8 @@ async function cardReads({ cache, lang, road, o, wait }: Asked, list: Promise<Bl
     // under a choice the bar still offers what the whole road holds: its unfiltered read beside the card's own
     when(every && isChargingFiltered(o.chargingFilter ?? NO_CHARGING_FILTER), () => readBlock(cache, lang, "/v1/motorways/{road}/charging", at, c)),
   ]);
-  return { along, timeline, roadWeather, places, towns, parking, carParks, charging, speed, ban, chargingCircle };
+  // a card asked again did not ask for what lies along the road
+  return { ...(every ? { along } : {}), timeline, roadWeather, places, towns, parking, carParks, charging, speed, ban, chargingCircle };
 }
 
 /** The page of its reads. `unavailable` when the conditions cannot be read; `not-found` when `segment` names no exit of the road's junctions. */
@@ -253,7 +254,7 @@ export async function fetchMotorwayPageStreamed(
   // or one with no junction of the road, says nothing of them
   if (chosen?.nothing === true) return giveUp(list?.stale === true || (junctionsOf(list, road) ?? []).length === 0 ? { kind: "unavailable" } : { kind: "not-found", part: true });
   const render = ({ chargingCircle, ...cards }: CardReads): MotorwayApiAnswer => {
-    const page = renderMotorwayPage(lang, road, { ...cards, cond, list, exitWays, exitLamp, lines, crossings, messages, weather, chargingBar: { filter: o.chargingFilter ?? NO_CHARGING_FILTER, circle: chargingCircle } }, o.segment, nowOf(), {
+    const page = renderMotorwayPage(lang, road, { ...cards, cond, list, exitWays, exitLamp, lines, crossings, ...(heads ? { messages } : {}), weather, chargingBar: { filter: o.chargingFilter ?? NO_CHARGING_FILTER, circle: chargingCircle } }, o.segment, nowOf(), {
       verdict,
       find: o.find ?? "",
       layers: o.layers ?? null,

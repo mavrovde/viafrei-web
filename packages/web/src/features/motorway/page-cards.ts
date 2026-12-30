@@ -1,6 +1,5 @@
 /** The cards of a motorway page in their order, each with its first rows and its pager's fold. */
 import { esc } from "@viafrei/design";
-import type { BlockRead } from "../../blocks/common.js";
 import { NO_CHARGING_FILTER } from "../../blocks/charging-filter-bar.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { pageCard } from "../../blocks/motorway-card-pager.js";
@@ -9,6 +8,7 @@ import { distanceText } from "../../blocks/place-fuel.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { alongCards } from "./along.js";
+import type { Asked } from "./along-parts.js";
 import { chargingCard } from "./charging.js";
 import { citiesCard } from "./cities.js";
 import { crossingsCard } from "./crossings.js";
@@ -65,7 +65,8 @@ function nearCard(lang: Lang, near: NearCards, card: string): string {
 export function pageCardsOf(p: PageParts, live: readonly string[]): readonly string[] {
   const { lang, road, now, reads, view } = p;
   const order = new Map((p.junctions ?? []).map((j, k) => [j.id, k]));
-  const held = (r: BlockRead | null | undefined): BlockRead | null => (p.cond.stale ? null : (r ?? null));
+  // beside old conditions no card of the along answers stands, as if they had not been asked
+  const held = (r: Asked): Asked => (p.cond.stale ? undefined : r);
   const by = alongCards(lang, road, held(reads.messages), held(reads.along), order, now, pageStrategiesOf(p));
   const when = (card: keyof typeof LAYER_OF_CARD, cards: () => readonly string[]): readonly string[] => (showsCard(view, card) ? cards() : []);
   // the cards placed along the road's course; the cards of no layer stay

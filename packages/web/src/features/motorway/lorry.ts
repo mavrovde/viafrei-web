@@ -12,7 +12,7 @@ import { fillHtml, nameHtml } from "../../shared/html.js";
 import { nonBlank, num, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { footnoteHtml } from "../situation/entry.js";
-import { type AlongJunction, failed, familiesOf, junctionOf, mapOf, partOf, placedWhere, type Row, withheld } from "./along-parts.js";
+import { type AlongJunction, type Asked, familiesOf, junctionOf, mapOf, partCard, placedWhere, type Row } from "./along-parts.js";
 import { listMore } from "./layer-rows.js";
 
 /** What one network holds on the road. */
@@ -112,17 +112,9 @@ function rowHtml(lang: Lang, r: LorryRow): string {
   return `<li><div class="entry">${line("where", placedWhere(lang, r.from, r.to))}${line("when", esc(hours))}${line("what", what)}${line("src", `${src}${mapOf(lang, r.location)}`)}</div></li>`;
 }
 
-/**
- * The lorry networks' card: per publisher its restrictions by kind, its priority sections and what the list leaves
- * out; then the restrictions and priority stretches in the road's order, the unplaced ones counted; the note, the credits
- * and the ODbL offer. No card when no network holds a row here.
- */
-export function lorryCard(lang: Lang, r: BlockRead | null, order: ReadonlyMap<string, number>, now: Date): string {
-  const p = partOf(r, "lorryNetwork");
-  if (r === null || p === null || withheld(p)) return "";
+function lorryHtml(lang: Lang, r: BlockRead, p: Row, order: ReadonlyMap<string, number>, now: Date): string {
   const c = BLOCKS_COPY[lang].mw;
   const l = c.lorry;
-  if (failed(p)) return cardHtml(lang, "lorry", c.cards.kind.lorry, null, freshHtml(lang, r, now), `<p class="motorway__error">${esc(l.error)}</p>`);
   const blocks = objs(p["blocks"]);
   if (blocks.length === 0) return "";
   const v = lorryNetworksOf(blocks, order);
@@ -130,3 +122,10 @@ export function lorryCard(lang: Lang, r: BlockRead | null, order: ReadonlyMap<st
   const foot = `${footnoteHtml(lang, v.unplaced)}<footer class="motorway__foot"><p class="motorway__note">${esc(l.note)}</p>${creditsFor(lang, r, v.families)}${lorryOfferHtml(lang, v.databases)}</footer>`;
   return cardHtml(lang, "lorry", c.cards.kind.lorry, null, freshHtml(lang, r, now), body, { foot });
 }
+
+/**
+ * The lorry networks' card: per publisher its restrictions by kind, its priority sections and what the list leaves
+ * out; then the restrictions and priority stretches in the road's order, the unplaced ones counted; the note, the credits
+ * and the ODbL offer. No card when no network holds a row here.
+ */
+export const lorryCard = (lang: Lang, r: Asked, order: ReadonlyMap<string, number>, now: Date): string => partCard(lang, "lorry", r, "lorryNetwork", (a, p) => lorryHtml(lang, a, p, order, now), `<p class="motorway__error">${esc(BLOCKS_COPY[lang].mw.lorry.error)}</p>`);

@@ -3,6 +3,7 @@ import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { junctionNameHtml } from "../../blocks/junction-name.js";
 import { mapPart } from "../../blocks/map-app.js";
+import { unreadCard } from "../../blocks/motorway-card.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";
 import { pointOf } from "../../blocks/osm-near.js";
 import { nameHtml } from "../../shared/html.js";
@@ -74,6 +75,25 @@ export function partOf(r: BlockRead | null, key: string): Row | null {
 export const failed = (p: Row): boolean => p["outcome"] === "unavailable" || p["outcome"] === "timeout";
 
 export const withheld = (p: Row): boolean => p["outcome"] === "withheld";
+
+/** An answer as the page has it: null where it was asked and did not come, undefined where it was not asked. */
+export type Asked = BlockRead | null | undefined;
+
+/** Whether a part was asked and did not come: its whole answer, or the part of it. */
+export function unread(r: Asked, key: string): boolean {
+  const p = partOf(r ?? null, key);
+  return r === null || (p !== null && failed(p));
+}
+
+/**
+ * THE one rule for the card of a part: asked and not come, it says so, in the kind's own words (`line`) or in those of all;
+ * not asked, not in the answer or withheld from the key, there is no card; else the card the part gives.
+ */
+export function partCard(lang: Lang, kind: Parameters<typeof unreadCard>[1], r: Asked, key: string, card: (r: BlockRead, p: Row) => string, line?: string): string {
+  if (unread(r, key)) return unreadCard(lang, kind, line);
+  const p = partOf(r ?? null, key);
+  return r === null || r === undefined || p === null || withheld(p) ? "" : card(r, p);
+}
 
 export const familiesOf = (rows: readonly Row[], keys: readonly string[] = ["sourceFamily"]): Set<string> =>
   new Set(rows.flatMap((x) => keys.flatMap((k) => (Array.isArray(x[k]) ? (x[k] as unknown[]) : [x[k]]))).filter((f): f is string => typeof f === "string"));
