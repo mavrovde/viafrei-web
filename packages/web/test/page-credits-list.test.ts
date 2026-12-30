@@ -59,7 +59,8 @@ describe("a fold's lines", () => {
   });
   it("an item of the register is a line like the others", () => {
     const html = leaves(names("x") + fold('<ul><li class="credit__item" id="q">Amt Muster, CC BY 4.0</li></ul>') + SLOT);
-    expect(html).toContain('id="page-sources"><p class="credit" lang="de">Amt Muster, CC BY 4.0</p></div>');
+    expect(all(html, '#page-sources p.credit[lang="de"]').map(text)).toEqual(["Amt Muster, CC BY 4.0"]);
+    expect(all(html, "li")).toHaveLength(0);
   });
   it("what else a fold holds is a line of its own", () => {
     // once, whatever line stands before it

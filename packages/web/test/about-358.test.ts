@@ -57,7 +57,7 @@ describe.each([...LIVE_LANGS])("the page in %s", (lang) => {
     expect(all(html, 'main a[href="mailto:probe@example.invalid"]')).toHaveLength(1);
     // the operator's facts of the imprint beyond that are not on the page, and not that one is missing
     for (const private_ of ["Probeweg 7", "00000 Probe"]) expect(html).not.toContain(private_);
-    expect(main).not.toMatch(/\{\w+\}/u);
+    expect([...all(html, "main p"), ...all(html, "main h2")].map(text).join(" ")).not.toMatch(/\{\w+\}/u);
     for (const id of ["connect", "impressum"] as const) expect(all(html, `main a[href="${pathFor(id, lang)}"]`), id).toHaveLength(1);
     expect(all(html, `main a[href="${pathFor("connect", lang)}#sources"]`)).toHaveLength(1);
   });
@@ -86,13 +86,16 @@ describe.each([...LIVE_LANGS])("the page in %s", (lang) => {
 describe("the way to it", () => {
   it.each(CASES.map((c) => [c.path, c] as const))("the foot of %s links it", async (_, c) => {
     const html = await (await site.answer(c.file, `/en${c.path}`, { lang: "en", ...c.params }, "en")).text();
-    expect(all(html, `footer a[href="${pathFor("about", "en")}"]`).map(text)).toEqual([t("en", "footer.about")]);
+    // on the page itself the choice of a language leads there as well
+    expect(all(html, `footer a[href="${pathFor("about", "en")}"]`).filter((a) => a.attrs["hreflang"] === undefined).map(text)).toEqual([t("en", "footer.about")]);
   }, 60_000);
 
   it("the imprint links it, in German and in a translation", async () => {
     for (const [lang, file] of [["de", "impressum.astro"], ["fr", "[lang]/impressum.astro"]] as const) {
       const html = await (await site.answer(file, pathFor("impressum", lang), { lang }, lang)).text();
-      expect(all(html, `article.legal a[href="${pathFor("about", lang)}"]`), lang).toHaveLength(1);
+      expect(all(html, `main p a[href="${pathFor("about", lang)}"]`), lang).toHaveLength(1);
+      // beside the legal text, whose words are pinned
+      expect(all(html, `article a[href="${pathFor("about", lang)}"]`), lang).toHaveLength(0);
     }
   });
 

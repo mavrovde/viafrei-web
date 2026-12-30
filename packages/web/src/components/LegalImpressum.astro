@@ -47,5 +47,6 @@ const [beforeLink, afterLink] = around(x.privacyText, "link");
   <p>{x.disputesText}</p>
   <h2>{x.privacy}</h2>
   <p>{beforeLink}<a href={pathFor("datenschutz", lang)}>{x.privacyLink}</a>{afterLink}</p>
-  <p><a href={pathFor("about", lang)}>{t(lang, "footer.about")}</a></p>
 </article>
+<!-- beside the legal text, no part of it -->
+<p><a href={pathFor("about", lang)}>{t(lang, "footer.about")}</a></p>
