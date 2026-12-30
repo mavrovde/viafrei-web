@@ -219,9 +219,9 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
 
 /**
  * The set's frame when its cards are read in the browser (`lib/place-cards-later.ts`): the heading and the page link a
- * render of the cards carries, then each card of the order with its head (icon, title, the place and radius chip) and
- * no data — the error sentence a page without script keeps, and the loading one the page's script shows while it asks
- * the cards (`ask`, the fragment's address, on the section). Nothing is read for it; a place's own cards (`placeOnly`: the
+ * render of the cards carries, once for all of them the sentence a page without script keeps and the loading and error ones
+ * the page's script shows while it asks the cards (`ask`, the fragment's address, on the section), then each card of the
+ * order with its head alone (icon, title, the place and radius chip), no data. Nothing is read for it; a place's own cards (`placeOnly`: the
  * neighbouring towns) are none of an object's area.
  */
 export function placeCardFramesHtml(lang: Lang, ask: string, o: { readonly label: string; readonly pageSlug?: string }, register: readonly PlaceCard[] = placeCards()): string {
@@ -232,9 +232,9 @@ export function placeCardFramesHtml(lang: Lang, ask: string, o: { readonly label
   const later = `<p class="pcard__note pcard__laterjs">${esc(c.laterNoScript)}</p><p class="pcard__note pcard__laterloading" hidden>${esc(t(lang, "tile.loading"))}</p><p class="pcard__note pcard__latererror" hidden>${esc(t(lang, "tile.errorNote"))}</p>`;
   const body = register
     .filter((card) => card.placeOnly !== true)
-    .map((card) => cardHtml(lang, titled(lang, card), { state: "rows", body: later, credits: "" }, placeChipHtml(lang, card, o.label, chipHref), null))
+    .map((card) => cardHtml(lang, titled(lang, card), { state: "rows", body: "", credits: "" }, placeChipHtml(lang, card, o.label, chipHref), null))
     .join("");
-  return `<section class="place place--later" id="place-cards" aria-labelledby="place-title" data-vf-cards="${esc(ask)}"><h2 class="place__title" id="place-title">${heading}</h2>${share}<div class="place__cards">${body}</div></section>`;
+  return `<section class="place place--later" id="place-cards" aria-labelledby="place-title" data-vf-cards="${esc(ask)}"><h2 class="place__title" id="place-title">${heading}</h2>${share}${later}<div class="place__cards">${body}</div></section>`;
 }
 
 /**

@@ -92,7 +92,7 @@ describe("the frames", () => {
       expect(s, lang).not.toBe(t(lang, "tile.errorNote"));
     }
   });
-  it("every card's head and chip, the place link, no data and no read; the no-script sentence, the loading and error ones hidden", async () => {
+  it("every card's head and chip, the place link, no data and no read; once for all the no-script sentence, the loading and error ones hidden", async () => {
     const nowMs = Date.UTC(2026, 11, 22, 9, 0, 0);
     const area = await cardsLaterArea(ASK, { label: "Köln", slug: "koeln" }, { keys: KEYS, nowMs });
     if (area.kind !== "ok") throw new Error(area.kind);
@@ -110,7 +110,8 @@ describe("the frames", () => {
     expect(h).toContain(`pcard__laterjs">${BLOCKS_COPY.de.place.laterNoScript}</p>`);
     expect(h).toContain('pcard__laterloading" hidden');
     expect(h).toContain('pcard__latererror" hidden');
-    expect(h.match(/class="pcard__note pcard__laterjs"/gu)?.length).toBe(PLACE_CARD_ORDER.length - 1);
+    expect(h.match(/class="pcard__note pcard__laterjs"/gu)?.length).toBe(1);
+    expect(h.indexOf("pcard__laterjs")).toBeLessThan(h.indexOf("<article"));
     // no data: no freshness sign, no credit line, no fuel slot asked before the cards
     expect(h).not.toMatch(/class="fresh |credit|pcard__fuelslot|pcard__ask/u);
   });

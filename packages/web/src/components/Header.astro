@@ -44,8 +44,8 @@ interface Props {
   scripts?: boolean;
   /**
    * The page IS the home, which holds the blocks the anchors name (`HOME_ANCHORS`); absent: `page === "start"`. A place
-   * page is a "start" page without them (2.4.5 review: its "#day"/"#tools" linked nothing) — its anchors go to the home;
-   * "#start" stays in-page on every "start" page, because the place page carries its own Start block.
+   * page is a "start" page without them (2.4.5 review: its "#day"/"#tools" linked nothing) — its anchors go to the home,
+   * its button to the page of the steps to connect.
    */
   onHome?: boolean;
 }
@@ -109,7 +109,7 @@ const keptCheck = 'try{if(localStorage.getItem("viafrei.place"))document.getElem
       </div>
     </details>
     <nav class="site-nav" aria-label={t(lang, "a11y.mainNav")}>
-      {HOME_ANCHORS.map((a) => <a href={onHome || (a === "start" && page === "start") ? `#${a}` : `${home}#${a}`}>{anchorLabel[a]}</a>)}
+      {HOME_ANCHORS.map((a) => <a href={onHome ? `#${a}` : `${home}#${a}`}>{anchorLabel[a]}</a>)}
     </nav>
     <a class="btn btn--primary btn--sm site-head__cta" href={connect} aria-describedby="site-head-cta-desc"><span class="site-head__cta-long">{t(lang, "nav.cta")}</span><span class="site-head__cta-short">{t(lang, "nav.ctaShort")}</span></a><span id="site-head-cta-desc" hidden>{ctaLabel}</span>
     <LanguageList lang={lang} page={page} variant="menu" hrefs={hrefs} />
@@ -121,5 +121,5 @@ const keptCheck = 'try{if(localStorage.getItem("viafrei.place"))document.getElem
   {scripts && <script is:inline set:html={actionBarScript() + connectHowScript() + langChoiceScript()} />}
 </header>
 <div class="actionbar">
-  <a class="btn btn--primary" href={page === "start" ? "#start" : connect}><span class="cta-long">{t(lang, "hero.primary")}</span><span class="cta-short">{t(lang, "nav.cta")}</span></a>
+  <a class="btn btn--primary" href={onHome ? "#start" : connect}><span class="cta-long">{t(lang, "hero.primary")}</span><span class="cta-short">{t(lang, "nav.cta")}</span></a>
 </div>

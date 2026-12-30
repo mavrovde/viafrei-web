@@ -110,10 +110,11 @@ describe("every in-page link has its target on the page (2.4.5 review S1, #1088 
     const homeHrefs = all(home, "a").map((a) => a.attrs.href);
     expect(homeHrefs).toContain("#day");
     expect(homeHrefs).toContain("#tools");
-    // the place page keeps "#start" in-page (its own Start block) and sends the home-only anchors home
+    expect(homeHrefs).toContain("#start");
+    // the place page sends them home; the steps to connect stand on the home and on /connect (viafrei-web#358)
     const placeHrefs = all(place, "a").map((a) => a.attrs.href);
-    expect(placeHrefs).toContain("#start");
-    expect(placeHrefs).not.toContain("#day");
+    for (const a of ["#day", "#start"]) expect(placeHrefs).not.toContain(a);
+    expect(placeHrefs).toContain("/de/connect");
   });
 
   // the motorway page's around mode (`?scope=`, `?at=`, the island's swap) was the digest's: the API's road page

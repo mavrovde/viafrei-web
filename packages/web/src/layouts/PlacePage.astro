@@ -16,7 +16,6 @@ import PlaceLate from "../components/PlaceLate.astro";
 import LateFirst from "../components/LateFirst.astro";
 import RoadLinks from "../components/RoadLinks.astro";
 import AskBox from "../components/AskBox.astro";
-import Start from "../components/Start.astro";
 import { fillScript } from "../lib/fill.js";
 import { lateReloadScript } from "../lib/late-reload.js";
 import type { PlaceFragment } from "../lib/place.js";
@@ -90,7 +89,6 @@ const meta = placeMeta(label, lang);
   </div>
   {/* #1180: the desktop's collapse and the row ↔ marker pairing (nothing below 1024 px) */}
   <script is:inline set:html={deskScript(placeDesk(lang))} />
-  <Start lang={lang} source="place" />
   {/* #564 render-then-fill: a panel that missed the first render's deadline is fetched in the background */}
   <script is:inline set:html={fillScript()} />
   {/* owner 2026-12-22: cards that missed the page's wait: the page loads itself again once, never filled (`lib/late-reload.ts`) */}

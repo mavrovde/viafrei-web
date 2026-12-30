@@ -194,10 +194,10 @@ describe("#1084: the place cards of the station's position", () => {
           expect(await page.locator(FRAMES).count()).toBe(0);
         } else {
           // the waits spent (`RETRY_WAITS_MS`): the error sentence stands in the frames, no card's datum
-          await page.waitForSelector(`${FRAMES} #pcard-stations .pcard__latererror:not([hidden])`, { timeout: 25_000 });
+          await page.waitForSelector(`${FRAMES} .pcard__latererror:not([hidden])`, { timeout: 25_000 });
           expect(await page.locator(`${FRAMES} .pcard__laterjs:not([hidden])`).count()).toBe(0);
           expect(await page.locator(`${FRAMES} .pcard__laterloading:not([hidden])`).count()).toBe(0);
-          expect((await page.locator(`${FRAMES} #pcard-stations .pcard__latererror`).textContent())?.trim()).toBe("Diese Quelle antwortet gerade nicht. Wir zeigen lieber nichts als eine alte Zahl als neue.");
+          expect((await page.locator(`${FRAMES} .pcard__latererror`).textContent())?.trim()).toBe("Diese Quelle antwortet gerade nicht. Wir zeigen lieber nichts als eine alte Zahl als neue.");
           expect(await page.locator(`${FRAMES} li`).count()).toBe(0);
         }
         expect(await page.locator("#pcard-station-board").count()).toBe(1);
@@ -209,12 +209,12 @@ describe("#1084: the place cards of the station's position", () => {
     });
   }
 
-  // a person without script keeps the frames: each card says that it needs JavaScript (nothing was asked, so no source
+  // a person without script keeps the frames: one sentence says that the cards need JavaScript (nothing was asked, so no source
   // failed), no card's datum; the station's own cards render
   it("a person without script: the area's frames say that the cards need JavaScript, never the error sentence; the station's own cards render", async () => {
     const { ctx, page } = await open({ base: PROXIED, js: false });
     expect(await page.locator(FRAMES).count()).toBe(1);
-    expect((await page.locator(`${FRAMES} #pcard-stations .pcard__laterjs:visible`).textContent())?.trim()).toBe("Das Laden dieser Karten braucht JavaScript auf dieser Seite.");
+    expect((await page.locator(`${FRAMES} .pcard__laterjs:visible`).textContent())?.trim()).toBe("Das Laden dieser Karten braucht JavaScript auf dieser Seite.");
     expect(await page.locator(`${FRAMES} .pcard__latererror:visible`).count()).toBe(0);
     expect(await page.locator(`${FRAMES} .pcard__laterloading:visible`).count()).toBe(0);
     expect(await page.locator(`${FRAMES} li`).count()).toBe(0);
