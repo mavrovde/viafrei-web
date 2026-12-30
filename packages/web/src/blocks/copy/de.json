@@ -57,7 +57,15 @@
       "permit_needed": "keine Erlaubnis",
       "signs_decide": "es gilt die Beschilderung vor Ort",
       "not_for_navigation": "nicht zur Navigation",
-      "consumer_only": "nur zur Verbraucherinformation"
+      "consumer_only": "nur zur Verbraucherinformation",
+      "read_time": "Zeit unseres Abrufs, nicht der Messung",
+      "zone_unknown": "keine Umweltzone bekannt, Plakette kann trotzdem nötig sein; es gilt die Beschilderung"
+    },
+    "about": {
+      "works": "Kurzzeitbaustellen",
+      "heavy": "Schwertransporte",
+      "lorry": "Lkw-Angaben",
+      "data": "Angaben"
     }
   },
   "refreshed": {

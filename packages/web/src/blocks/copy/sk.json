@@ -60,12 +60,20 @@
       "unverified": "neoverené namerané hodnoty",
       "uncertain": "údaje môžu byť nepresné, neúplné alebo zastarané",
       "no_warranty": "bez záruky",
-      "may_change": "plánované krátkodobo, často menené",
+      "may_change": "plánované v krátkom predstihu, často menené",
       "no_permit": "nenahrádza povolenie ani kontrolu trasy",
       "permit_needed": "nie je to povolenie",
       "signs_decide": "platí značenie na mieste",
       "not_for_navigation": "nie je určené na navigáciu",
-      "consumer_only": "len na informovanie spotrebiteľov"
+      "consumer_only": "len na informovanie spotrebiteľov",
+      "read_time": "čas nášho načítania, nie merania",
+      "zone_unknown": "nízkoemisnú zónu tu nepoznáme, plaketa môže byť napriek tomu potrebná; platí značenie"
+    },
+    "about": {
+      "works": "Krátkodobé stavebné práce",
+      "heavy": "Ťažká preprava",
+      "lorry": "Údaje pre nákladné vozidlá",
+      "data": "Údaje"
     }
   },
   "refreshed": {

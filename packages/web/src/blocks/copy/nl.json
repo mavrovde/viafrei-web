@@ -57,7 +57,15 @@
       "permit_needed": "geen vergunning",
       "signs_decide": "de borden ter plaatse gelden",
       "not_for_navigation": "niet voor navigatie",
-      "consumer_only": "alleen voor consumenteninformatie"
+      "consumer_only": "alleen voor consumenteninformatie",
+      "read_time": "tijd van onze uitlezing, niet van de meting",
+      "zone_unknown": "geen milieuzone bij ons bekend, een sticker kan toch nodig zijn; de borden gelden"
+    },
+    "about": {
+      "works": "Kortdurende wegwerkzaamheden",
+      "heavy": "Zwaar transport",
+      "lorry": "Gegevens voor vrachtwagens",
+      "data": "Gegevens"
     }
   },
   "refreshed": {

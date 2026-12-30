@@ -4,20 +4,23 @@
  * is an `<article>` or an element of a class of `CARDS`, whatever stands in it; outside of one, the innermost section,
  * figure caption or aside is what the credits belong to, and at last the page. A part loaded into a page has its own.
  *
- * A publisher's own notice (the BKG's) stands in view once on a page: at the first card served with its data, or, when no
- * card served has any but the page loads cards later, on the page's own line. A part loaded into a page holds it inside alone.
+ * The page's own line comes last and names in view only what no line above it does (`pageCreditsOf`). A publisher's own notice
+ * (the BKG's) stands in view once on a page: at the first card with its data that is neither folded nor replaced later (a
+ * card that refreshes, a box marked `data-swapped`), else on the page's own line, also when only cards loaded later may
+ * hold its data. A part loaded into a page holds it inside alone, so that putting it in place takes no notice away.
  *
  * It reads a document that arrives in pieces, each holding every element it starts whole (`lib/html-stream.ts`), and holds
  * nothing back but the opening tags of a box that may turn out to hold credits alone, which leaves with them.
  */
+import { textOf } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { isLang } from "../i18n/index.js";
-import { registerCreditHtml } from "../shared/credit-lines.js";
+import { notesLine, registerCreditHtml } from "../shared/credit-lines.js";
 import { inViewOf } from "../shared/licence-class.js";
 import { BUILT_CREDITS, licenceNameOf } from "../site/source-list.js";
-import { CardSources, CREDIT_OPENS, noticeOnce, OVERVIEW_OPENS, SOURCES_LINE } from "./sources-line.js";
+import { CardSources, CREDIT_OPENS, MARKED_OPENS, noticeIn, pagePlaceOf, PageView, SOURCES_LINE } from "./sources-line.js";
 
-const CREDITS = [...CREDIT_OPENS, ...OVERVIEW_OPENS];
+const CREDITS = [...CREDIT_OPENS, ...MARKED_OPENS];
 /** The elements this rewrite reads whole: a piece of a page never ends inside one. */
 export const CREDIT_FORMS = [...CREDITS, SOURCES_LINE] as const;
 
@@ -32,7 +35,17 @@ const RAW: ReadonlyMap<string, string> = new Map([["script", "</script"], ["styl
 const TAG = /<(?:(!--)|(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>)/gu;
 
 /** `html`: what stands in it so far, so that a note the card says is not said twice. */
-type Scope = { readonly tag: string; readonly card: boolean; depth: number; html: string; readonly sources: CardSources };
+type Scope = {
+  readonly tag: string;
+  readonly card: boolean;
+  /** Refreshed in its place. */
+  readonly replaced: boolean;
+  depth: number;
+  html: string;
+  readonly sources: CardSources;
+  /** It holds the page's own list of its sources. */
+  list: boolean;
+};
 type Box = { readonly tag: string; html: string; credited: boolean };
 
 type CardSourcesRewriter = {
@@ -46,10 +59,13 @@ type CardSourcesRewriter = {
 const LOADS = /\/fragment\/(?!suggest|station-suggest|search|island)[a-z]/u;
 /** The register's line whose publisher's own notice (the places' and Länder's) a card loaded later may owe. */
 const OWED = BUILT_CREDITS.find((c) => inViewOf(licenceNameOf(c), c.text).form === "notice");
+const REPLACED = /\sdata-card="/u;
+const SWAPPED = /\sdata-swapped(?=[\s=]|$)/u;
+const OPEN = /\sopen(?=[\s=]|$)/u;
 
 /** `whole`: a page; false: a part loaded into one. */
 export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
-  const noticed = whole ? new Set<string>() : null;
+  const view = whole ? new PageView() : null;
   let loads = false;
   let tail = "";
   const listen = (s: string): void => {
@@ -57,14 +73,27 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
     loads = LOADS.test(tail + s);
     tail = (tail + s).slice(-40);
   };
-  const lineOf = (scope: Scope, page = false): string => {
-    if (page && loads && noticed?.size === 0 && OWED !== undefined) scope.sources.add(registerCreditHtml(OWED, lang));
-    return noticeOnce(scope.sources.html(lang, scope.html), noticed);
+  /** The folds the reader is in, each open or not, and how deep in a box a script fills anew. */
+  const folds: boolean[] = [];
+  let swapped = 0;
+  /** The page's own line takes the notices the lines above held back, and the gazetteer's where a card loaded later may hold its data. */
+  const settle = (sources: CardSources, page: PageView): void => {
+    const owed = OWED === undefined ? "" : registerCreditHtml(OWED, lang);
+    const words = noticeIn(textOf(owed));
+    if (loads && words !== null) page.owed.add(words);
+    for (const x of page.owed)
+      if (!page.notices.has(x)) sources.add(x === words ? owed : notesLine(lang, [x], "de"));
+  };
+  const lineOf = (scope: Scope): string => {
+    const own = scope === scopes[0];
+    if (own && view !== null) settle(scope.sources, view);
+    const counts = own || (!folds.includes(false) && !scopes.some((x) => x.replaced));
+    return scope.sources.html(lang, { said: scope.html, page: view, counts, lasts: own || (counts && swapped === 0), last: own || scope.list });
   };
   // a whole page says its language, the credits of a part theirs
   let lang: Lang = "de";
   let raw = "";
-  const scopes: Scope[] = [{ tag: "main", card: false, depth: 0, html: "", sources: new CardSources() }];
+  const scopes: Scope[] = [{ tag: "main", card: false, replaced: false, depth: 0, html: "", sources: new CardSources(), list: false }];
   const boxes: Box[] = [];
   let out = "";
   const top = (): Scope => scopes.at(-1)!;
@@ -91,15 +120,21 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
       const said = / lang="([a-z]{2})[-"]/u.exec(attrs)?.[1] ?? "";
       if (isLang(said)) lang = said;
     }
+    if (tag === "details") folds.push(OPEN.test(attrs));
+    if (tag === "div" && (swapped > 0 || SWAPPED.test(attrs))) swapped++;
     const scope = top();
     if (tag === scope.tag) scope.depth++;
     const card = tag === "article" || CARDS.test(attrs);
     if (!scope.card && (card || BLOCKS.has(tag))) {
       unbox();
       write(whole);
-      scopes.push({ tag, card, depth: 1, html: "", sources: new CardSources() });
+      scopes.push({ tag, card, replaced: REPLACED.test(attrs), depth: 1, html: "", sources: new CardSources(), list: false });
     } else if (BOXES.has(tag)) boxes.push({ tag, html: whole, credited: false });
     else text(whole);
+  };
+  const left = (tag: string): void => {
+    if (tag === "details") folds.pop();
+    if (tag === "div" && swapped > 0) swapped--;
   };
   const closed = (tag: string, whole: string): void => {
     const scope = top();
@@ -107,11 +142,12 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
     const box = boxes.at(-1);
     if (!ends && box?.credited === true && box.tag === tag) {
       boxes.pop();
+      left(tag);
       return;
     }
     unbox();
     if (ends) {
-      write(lineOf(scope, scopes.length === 1));
+      write(lineOf(scope));
       // the page's own, past its end, has nothing left to say
       if (scopes.length > 1) scopes.pop();
       else scopes[0] = { ...scope, depth: 0, html: "", sources: new CardSources() };
@@ -119,6 +155,7 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
       if (top().tag === tag && scopes.length >= 1 && top() !== scope) top().depth--;
     }
     write(whole);
+    left(tag);
   };
   const piece = (html: string): string => {
     out = "";
@@ -145,15 +182,24 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
       const tag = name.toLowerCase();
       const credit = close === "" && (tag === "p" || tag === "li") ? CREDITS.find((x) => html.startsWith(x.open, from) && /["\s]/u.test(html.charAt(from + x.open.length))) : undefined;
       if (credit !== undefined) {
-        const at = html.indexOf(credit.close, from);
-        const end = at < 0 ? html.length : at + credit.close.length;
-        top().sources.add(html.slice(from, end));
+        const stop = html.indexOf(credit.close, from);
+        const end = stop < 0 ? html.length : stop + credit.close.length;
+        const at = pagePlaceOf(html.slice(from, from + credit.open.length));
+        // a part's own stand where they were written: it is put into a page that has its line
+        const holder = at === "end" && view !== null ? scopes[0]! : top();
+        if (at === "here") holder.list = true;
+        holder.sources.add(html.slice(from, end));
         for (const b of boxes) b.credited = true;
         from = end;
       } else if (html.startsWith(SOURCES_LINE.open, from)) {
         const at = html.indexOf(SOURCES_LINE.close, from);
         const end = at < 0 ? html.length : at + SOURCES_LINE.close.length;
-        text(noticeOnce(html.slice(from, end), noticed));
+        const line = html.slice(from, end);
+        for (const credit of line.split("</p>")) {
+          const words = noticeIn(textOf(credit));
+          if (words !== null) view?.owed.add(words);
+        }
+        text(line);
         from = end;
       } else {
         from += whole.length;

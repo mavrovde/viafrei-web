@@ -1,6 +1,7 @@
 /**
- * Every note the sources' register holds (read 2026-12-30, German and English) against the data steward's table of kinds:
- * the kind is read from the note's own words, so a new wording is caught here and stands whole in view until it is ruled on.
+ * The notes the sources' register held on 2026-12-30, copied here in German and English, against the data steward's table of
+ * kinds. The copy does not follow the register: a note that is new there, or reworded, is not caught by this test. What
+ * keeps it safe is the rule itself, held below: a statement of no known kind leaves its note whole in view.
  */
 import { describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
@@ -12,6 +13,7 @@ import { LIVE_LANGS } from "../src/site/pages.js";
 const NOTES: readonly (readonly [readonly Caution[], string, ...string[]])[] = [
   [["unverified"], "Die Daten der Glättemeldeanlagen stellen ungeprüfte Punktmessungen dar und spiegeln nicht die Verhältnisse auf einem Straßenabschnitt wider. Es besteht kein Anspruch auf regelmäßige und vollständige Datenlieferungen.", "The road-weather station data are unverified point measurements and do not reflect conditions on a road section; there is no entitlement to regular and complete deliveries."],
   [["unverified"], "Freie Plätze der Hamburger Parkhäuser: „Diese Echtzeitdaten sind ungeprüft.“ (Freie und Hansestadt Hamburg)", "Free spaces of the Hamburg car parks: the publisher states „Diese Echtzeitdaten sind ungeprüft.“ — these real-time figures are unverified."],
+  [["unverified"], "The road-weather station data are unverified point measurements and do not reflect conditions on a road section; there is no entitlement to regular and complete deliveries. Binding original: „Die Daten der Glättemeldeanlagen stellen ungeprüfte Punktmessungen dar und spiegeln nicht die Verhältnisse auf einem Straßenabschnitt wider. Es besteht kein Anspruch auf regelmäßige und vollständige Datenlieferungen.“"],
   [["uncertain", "no_warranty"], "Lkw-Stellplatzbelegung: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Die Angaben können ungenau, unvollständig oder veraltet sein; keine Gewähr. Es gelten die Nutzungsbedingungen, Abschnitt 2: https://viafrei.de/terms#sid", "Truck-parking occupancy: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's terms of use, section 2, apply: https://viafrei.de/en/terms#sid"],
   [["uncertain"], "Die bereitgestellten Daten dienen ausschließlich als Hilfsmittel zur Identifizierung belegten Parkraums und ermöglichen keine verlässliche oder exakte Vorhersage über tatsächlich verfügbare Stellplätze oder Parkstände."],
   [["uncertain"], "Freie Plätze Dortmund: „Bei Störungen können die tatsächlichen Belegungszahlen abweichen! Bitte beachten Sie daher den aktuellen Zeitstempel der Daten.“ (Stadt Dortmund)", "Free spaces in Dortmund: the publisher states „Bei Störungen können die tatsächlichen Belegungszahlen abweichen!“ — during a fault of the guidance system the real figures may differ; mind the time of each reading."],
@@ -22,6 +24,8 @@ const NOTES: readonly (readonly [readonly Caution[], string, ...string[]])[] = [
   [["signs_decide", "not_for_navigation"], "Höhen und Gewichte der VMZ Bremen stehen hier so, wie sie veröffentlicht sind (gelesen am 28.12.2026). Verbindlich ist allein die Beschilderung vor Ort; die Daten sind nicht für die Routenführung bestimmt. Fehlt eine Angabe, heißt das nicht, dass keine Beschränkung besteht.", "VMZ Bremen's heights and weights are shown as published (read on 28 December 2026). Only the signs on site are binding; the data is not for route guidance. A missing entry does not mean there is no restriction."],
   [["signs_decide"], "Lkw-Verbote stehen hier als Information, nicht als Rechtsberatung: wen und wann ein Verbot bindet, sagt allein die Beschilderung vor Ort.", "Lorry bans are shown here as information, not legal advice: only the signs on site say whom and when a ban binds."],
   [["consumer_only"], "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt."],
+  [["read_time"], "Verkehrslage laut Stadt Köln. Die Stadt nennt keine Messzeit: Die Uhrzeit ist die unseres letzten Abrufs, bei dem sich ein Wert geändert hatte.", "Traffic state according to the City of Köln. The city gives no time of measurement: the time shown is that of our last read in which a value had changed."],
+  [["zone_unknown"], "Achtung: Für St. Ingbert liegt uns keine Umweltzonen-Grenze vor. Daraus folgt NICHT, dass Sie dort ohne Plakette fahren dürfen — es kann dort eine Umweltzone geben; maßgeblich ist die Beschilderung (Zeichen 270.1), die vollständige Liste der Zonen führt das Umweltbundesamt.", "Caution: we hold no low-emission-zone boundary for St. Ingbert. That does NOT mean you may drive there without a plaque — there may be a zone; the signs (sign 270.1) decide, and the Umweltbundesamt keeps the complete list of zones."],
   // the legal frame alone
   [[], "Amtliche Meldungen des Verkehrswarndienstes der Landesmeldestelle Baden-Württemberg, veröffentlicht auf Grundlage der Rahmenrichtlinie für den Verkehrswarndienst (RVWD); Nutzungsbedingung ist die RVWD. Der Meldungstext wird ungekürzt und nur aktuell wiedergegeben.", "Official traffic-warning-service (Verkehrswarndienst) messages of the Landesmeldestelle Baden-Württemberg, published under the Rahmenrichtlinie für den Verkehrswarndienst (RVWD); the condition of use is the RVWD. The message text is shown unabridged and only while current."],
   [[], "Für die Richtigkeit und Vollständigkeit der Angaben sind die angeschlossenen, jeweils zuständigen Verkehrsbehörden verantwortlich.", "The connected traffic authorities responsible in each case are responsible for the accuracy and completeness of the information (our translation of the publisher's condition of use)."],
@@ -44,10 +48,18 @@ describe("the kinds of a note", () => {
     expect(ownNotesHtml("de", [{ html: "Ohne Gewähr.", german: "Ohne Gewähr." }])).toBe('<p class="credit credit--note" data-lang="de"><span class="credit__note" lang="de">Ohne Gewähr.</span></p>');
   });
   it("a wording nobody ruled on has none, and a credit is no caution", () => {
-    // the city's time is its own case: the steward rules on it when the site shows it
-    for (const x of ["Alle Zeiten vorläufig.", "Verkehrslage laut Stadt Köln. Die Stadt nennt keine Messzeit: Die Uhrzeit ist die unseres letzten Abrufs, bei dem sich ein Wert geändert hatte."]) expect(cautionsOf(x), x).toBeNull();
+    expect(cautionsOf("Alle Zeiten vorläufig.")).toBeNull();
     expect(isNoticeNote("© GeoBasis-DE / BKG 2021 (Daten modifiziert)")).toBe(true);
     expect(isNoticeNote("Daten: © Stadt")).toBe(false);
+  });
+  it("a second warning behind a known one, or a known one reworded, leaves the note without a kind", () => {
+    for (const x of [
+      "Die Stadt Muster stellt die Daten ohne jede Gewähr bereit. Die Zeiten sind Schätzungen und dürfen nicht zur Fahrtplanung verwendet werden.",
+      "The city provides the data without any warranty; the times are estimates and must not be used to plan a journey.",
+      "Geplante Arbeitsstellen kürzerer Dauer werden kurzfristig geplant und oft geändert; eine Genehmigung für Schwertransporte ist weiter nötig.",
+    ]) expect(cautionsOf(x), x).toBeNull();
+    // every note of the table with one more sentence nobody ruled on
+    for (const [, ...texts] of NOTES) for (const x of texts) expect(cautionsOf(`${x} Alle Zeiten sind vorläufig.`), x).toBeNull();
   });
   it("a note the site says in its own words keeps the kinds of the original", () => {
     for (const lang of LIVE_LANGS) for (const [kinds, , en] of NOTES) if (en !== undefined) {
@@ -61,6 +73,8 @@ describe("the kinds of a note", () => {
       const { caution } = BLOCKS_COPY[lang].sources;
       expect(Object.keys(caution).sort(), lang).toEqual([...CAUTIONS].sort());
       expect(new Set(Object.values(caution)).size, lang).toBe(CAUTIONS.length);
+      const { about } = BLOCKS_COPY[lang].sources;
+      expect(new Set(Object.values(about)).size, lang).toBe(4);
     }
   });
 });

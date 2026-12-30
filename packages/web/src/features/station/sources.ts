@@ -4,6 +4,7 @@ import { type BlockRead, contextOf } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import type { Attribution } from "../../shared/answer-meta.js";
 import { berlinDayOf, calendarDay } from "../../lib/dates.js";
+import { pageCreditsOf } from "../../lib/sources-line.js";
 import { creditsOf } from "../../shared/credit-lines.js";
 import { arr } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
@@ -53,5 +54,5 @@ export function sourcesCard(lang: Lang, reads: readonly (BlockRead | null | unde
   });
   const page = reads[0];
   const notice = osm === null || page === null || page === undefined ? "" : osmStationNoticeHtml(lang, page.meta, osm);
-  return staticCard("sources", c.sources.title, `<p class="stpage__lead">${esc(c.sources.lead)}</p>${lines.join("")}${notice}`);
+  return staticCard("sources", c.sources.title, `<p class="stpage__lead">${esc(c.sources.lead)}</p>${pageCreditsOf(lines.join("") + notice, "here")}`);
 }

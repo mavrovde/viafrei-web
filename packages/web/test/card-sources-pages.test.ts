@@ -8,7 +8,7 @@
  * every answer passes (`lib/html-stream.ts`), so that both sides can be held against each other.
  */
 import { shortSource, textOf } from "@viafrei/design";
-import { all, type El, first, text } from "@viafrei/design/testing";
+import { all, type El, first, parse, text } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { pageRewriter } from "../src/lib/html-stream.js";
@@ -59,6 +59,7 @@ const TALLER: Readonly<Record<string, number>> = {
   "a name + not_for_navigation + uncertain": 3,
   "may_change + no_permit": 3,
   "a name + may_change + no_permit": 4,
+  "DWDG § 7 + a name + may_change + no_permit": 4,
   "BKG + DWDG § 7 + may_change + no_permit": 4,
   "GeoNutzV § 3 + a name + may_change + no_permit": 5,
   "DWDG § 7 + GeoNutzV § 3 + a name + may_change + no_permit": 6,
@@ -70,7 +71,7 @@ function tooHigh(lang: Lang, card: string | El): string {
   const view = line === null ? "" : words(first(line, ".sources__view"));
   // the words after a name: each separated from it, or from the word before
   const copy = BLOCKS_COPY[lang].sources.caution;
-  const cut = [...CAUTIONS.map((k) => copy[k]), "Daten verändert"].reduce((v, w) => v.replaceAll(new RegExp(`(?:, |; |^)${w.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}`, "gu"), ` · ${w}`), view);
+  const cut = [...CAUTIONS.map((k) => copy[k]), "Daten verändert"].reduce((v, w) => v.replaceAll(new RegExp(`(?:, |; |: |^)${w.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}`, "gu"), ` · ${w}`), view);
   const parts = cut.split(" · ").filter((x) => x !== "");
   const chars = [line === null ? "" : words(first(line, "summary")), view].join(" · ").length;
   const rows = Math.ceil(chars / PHONE_CHARS) + notes.reduce((n, x) => n + Math.ceil(x.length / PHONE_CHARS), 0);
@@ -96,7 +97,11 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
       const raw = await (await site.answer(c.file, `/${lang}${c.path}`, { lang, ...c.params }, lang, { asRendered: true })).text();
       const html = rewritten(raw);
       const at = `/${lang}${c.path}`;
-      const lines = all(html, ".sources__line");
+      const { root } = parse(html);
+      const lines = all(root, ".sources__line");
+      const shown = shownLines(root);
+      // the page's own: its last, and the lists of its sources
+      const own = new Set([...all(root, "#station-sources, #sources").flatMap((x) => all(x, ".sources__line")), ...(html.includes("</footer></main>") ? lines.slice(-1) : [])]);
       // no credit outside a line
       const listed = lines.flatMap((l) => all(l, ".sources__list").flatMap((x) => all(x, "p")));
       const outside = html.replace(/<footer class="sources__line"[\s\S]*?<\/footer>/gu, "");
@@ -134,7 +139,9 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
         const x = tooHigh(lang, box);
         if (x !== "") high.push(`${at}: ${x}`);
       }
-      for (const line of lines) {
+      for (const [i, line] of lines.entries()) {
+        const above = own.has(line) ? lines.slice(0, i).filter((l) => shown.has(l)).map((l) => words(first(l, ".sources__view"))) : [];
+        if (own.has(line)) expect(namesOf(words(first(line, ".sources__view"))).filter((x) => above.flatMap(namesOf).includes(x)), `${at}: named above`).toEqual([]);
         const fold = first(line, "details")!;
         expect("open" in fold.attrs, at).toBe(false);
         // the control that opens it holds its label, which says when notes stand in it, and at most a number, no link
@@ -149,16 +156,25 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
         for (const k of CAUTIONS) expect(view.split(copy.caution[k]).length, `${at}: ${view}`).toBeLessThanOrEqual(2);
         // what must be named is, unless the line gives a number in its place
         const counted = /\(\d+\)$/u.test(words(first(line, "summary")!));
+        const said = [view, ...above].join(" · ");
         for (const s of sources) {
           const { form } = inViewOf(null, s);
-          if (form === "labelled" || form === "holders" || form === "prescribed") expect(view, `${at}: ${s}`).toContain(shortSource(s).replace(/-Mitwirkende$/u, "").split(" (")[0]);
-          else if (form === "changed" && !counted) expect(view, `${at}: ${s}`).toContain(shortSource(s));
+          if (form === "labelled" || form === "holders" || form === "prescribed") expect(said, `${at}: ${s}`).toContain(shortSource(s).replace(/-Mitwirkende$/u, "").split(" (")[0]);
+          else if (form === "changed" && !counted) expect(said, `${at}: ${s}`).toContain(shortSource(s));
         }
       }
     }
     expect(high).toEqual([]);
   }, 60_000);
 });
+
+/** The lines whose names count as shown: nobody has to open a fold for them, and no refresh of a card replaces them. */
+function shownLines(root: El): ReadonlySet<El> {
+  const hidden = new Set([...all(root, "details").filter((d) => !("open" in d.attrs)), ...all(root, "[data-card]")].flatMap((x) => all(x, ".sources__line")));
+  return new Set(all(root, ".sources__line").filter((l) => !hidden.has(l)));
+}
+/** The names in view of a line, without the words after them. */
+const namesOf = (view: string): readonly string[] => view.split(" · ").map((x) => x.split(", ")[0]!).filter((x) => x !== "" && !x.includes(":"));
 
 /** Each element that holds a line or a note beside one of its own: a card, a figure, the page. */
 function boxesOf(html: string): readonly string[] {

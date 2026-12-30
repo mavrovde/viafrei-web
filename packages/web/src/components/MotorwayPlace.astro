@@ -106,7 +106,7 @@ const labels = {
       <p class="mwr__status" id="mwr-status" aria-live="polite" hidden></p>
     </fieldset>
     <GermanyNote lang={lang} place={motorwayHeaderPlace(lang, { road, server, html, path: Astro.url.pathname })} />
-    <div class="place-slot mwa-slot" id="place-slot">{shown && <Fragment set:html={html} />}</div>
+    <div class="place-slot mwa-slot" id="place-slot" data-swapped>{shown && <Fragment set:html={html} />}</div>
     {
       usedGeoIp && (
         <p class="placebar__credit">

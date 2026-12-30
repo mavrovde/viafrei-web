@@ -57,7 +57,15 @@
       "permit_needed": "nem engedély",
       "signs_decide": "a helyszíni jelzések érvényesek",
       "not_for_navigation": "nem navigációra",
-      "consumer_only": "kizárólag fogyasztói tájékoztatásra"
+      "consumer_only": "kizárólag fogyasztói tájékoztatásra",
+      "read_time": "a mi lekérdezésünk ideje, nem a mérésé",
+      "zone_unknown": "nem tudunk környezetvédelmi övezetről, matrica ettől még kellhet; a jelzések érvényesek"
+    },
+    "about": {
+      "works": "Rövid ideig tartó útmunkák",
+      "heavy": "Nehéz szállítmányok",
+      "lorry": "Tehergépkocsi-adatok",
+      "data": "Adatok"
     }
   },
   "refreshed": {

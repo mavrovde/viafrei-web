@@ -8,7 +8,7 @@ import { all, first, text, wellFormed } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { cardSourcesRewriter } from "../src/lib/card-sources.js";
 import { pageRewriter } from "../src/lib/html-stream.js";
-import { creditsIn, namesSource, overviewOf, sourcesLineHtml, withoutCredits } from "../src/lib/sources-line.js";
+import { creditsIn, namesSource, overviewOf, pageCreditsOf, sourcesLineHtml, withoutCredits } from "../src/lib/sources-line.js";
 import { type Attribution, metaOf, type NowMeta } from "../src/shared/answer-meta.js";
 import { creditsOf, registerCreditHtml } from "../src/shared/credit-lines.js";
 import { countable, inViewOf } from "../src/shared/licence-class.js";
@@ -25,6 +25,7 @@ const COAST = source("Land Küste", "GeoNutzV", "Baustellen: © Land Küste 2026
 const DWD = source("dwd", "CC BY 4.0", "Quelle: Deutscher Wetterdienst, CC BY 4.0");
 const NEW = source("Kreis Neu", "Musterlizenz 1.0", "Daten: Kreis Neu, 2026");
 const NOTED = source("Amt Hinweis", "dl-de/by-2-0");
+const ROADWORKS = "Geplante Arbeitsstellen kürzerer Dauer werden kurzfristig geplant und oft geändert; sie ersetzen weder eine Genehmigung für Großraum- und Schwertransporte noch die Wegkontrolle vor Fahrtantritt.";
 type Notes = Readonly<Record<string, readonly string[]>>;
 const metaWith = (list: readonly Attribution[], notes: Notes = {}, loose: readonly string[] = []): NowMeta =>
   metaOf({ requestId: "r", generatedAt: "2026-12-30T00:00:00Z", language: "de", asOf: null, attribution: list, notes: { condition: [...loose, ...Object.values(notes).flat()], purpose: [] }, notesByFamily: Object.fromEntries(Object.entries(notes).map(([f, condition]) => [f, { condition, purpose: [] }])), warnings: [] }) ?? expect.fail("no meta");
@@ -74,7 +75,6 @@ describe("what stands in view beside the line", () => {
     expect(inView(card(overviewOf(credits([LAND])) + credits([LAND])))).toBe("© Land Muster 2026, Daten verändert");
   });
 
-  const ROADWORKS = "Geplante Arbeitsstellen kürzerer Dauer werden kurzfristig geplant und oft geändert; sie ersetzen weder eine Genehmigung für Großraum- und Schwertransporte noch die Wegkontrolle vor Fahrtantritt.";
   const notes = (html: string): readonly string[] => all(html, ".sources__note").map((x) => text(x));
 
   it("a note stands inside, whole and once, and the few words of its kind after the name it concerns", () => {
@@ -107,13 +107,30 @@ describe("what stands in view beside the line", () => {
     expect([notes(framed), inView(framed)]).toEqual([[], ""]);
     expect(inside(framed).join(" ")).toContain(legal);
   });
-  it("a note no source carries is said without a name, and a note that is a credit as it is", () => {
-    expect(inView(card(credits([OSM, TOWN], {}, ["Ohne Gewähr."])))).toBe("© OpenStreetMap (ODbL) · ohne Gewähr");
+  it("the words of a note no source carries follow its publisher, else a word for its data; a note that is a credit stands as it is", () => {
+    expect(inView(card(credits([OSM, TOWN], {}, ["Ohne Gewähr."])))).toBe("© OpenStreetMap (ODbL) · Angaben: ohne Gewähr");
+    // the publisher it names: a source of the card, or one of the register
+    expect(inView(card(credits([OSM, TOWN], {}, ["Stadt Muster stellt die Daten ohne jede Gewähr bereit."])))).toBe("© OpenStreetMap (ODbL) · Stadt Muster, ohne Gewähr");
+    expect(inView(card(credits([OSM, TOWN], {}, ["Die Kölner Verkehrs-Betriebe AG stellt die Daten ohne jede Gewähr bereit."])))).toMatch(/^© OpenStreetMap \(ODbL\) · Kölner Verkehrs-Betriebe AG[^·]*, ohne Gewähr$/u);
+    expect(inView(card(credits([OSM, DWD], {}, ["Planned short-duration roadworks are planned at short notice and often changed; they replace neither a permit for oversize and heavy transports nor the route check before setting off."])))).toBe("© OpenStreetMap (ODbL) · Quelle: Deutscher Wetterdienst · Kurzzeitbaustellen: kurzfristig geplant, oft geändert; ersetzt weder Genehmigung noch Streckenkontrolle");
     // an answer with one source: its name
     expect(inView(card(credits([TOWN], {}, ["Ohne Gewähr."])))).toBe("Stadt Muster, ohne Gewähr");
     // a note the card prints itself is not said in other words beside the line
     expect(inView(card(`<p>Ohne Gewähr.</p>${credits([OSM], { [OSM.family]: ["Ohne Gewähr."] })}`))).toBe("© OpenStreetMap (ODbL)");
     expect(inView(card(credits([DWD], { dwd: ["© GeoBasis-DE / BKG 2021 (Daten modifiziert)"] })))).toBe("Quelle: Deutscher Wetterdienst · © GeoBasis-DE / BKG 2021 (Daten modifiziert)");
+  });
+
+  it("a publisher under two licences is named once, as the one that asks for more names it", () => {
+    const road = (licence: string, line: string): Attribution => source(licence, licence, line);
+    const twice = [road("open data (Autobahn GmbH)", "Staus: Die Autobahn GmbH des Bundes, open data"), road("GeoNutzV", "Baustellen: © Die Autobahn GmbH des Bundes 2026 — GeoNutzV, Daten verändert")];
+    const noted = { [twice[0]!.family]: ["Ohne Gewähr."] };
+    expect(inView(card(credits(twice, noted)))).toBe("© Die Autobahn GmbH des Bundes 2026, ohne Gewähr; Daten verändert");
+  });
+  it("words the card says at its data itself are not said on the line", () => {
+    const note = "Für Muster liegt uns keine Umweltzonen-Grenze vor.";
+    expect(inView(card(credits([OSM, TOWN], {}, [note])))).toMatch(/· Angaben: keine Umweltzone bekannt/u);
+    const html = card(`<p data-said="zone_unknown">Keine Umweltzone bekannt.</p>${credits([OSM, TOWN], {}, [note])}`);
+    expect([inView(html), inside(html).join(" ").includes(note)]).toEqual(["© OpenStreetMap (ODbL)", true]);
   });
 
   it("the licence of our own figures and an offer of a database stand inside", () => {
@@ -168,11 +185,71 @@ describe("the credits of a card", () => {
     const loaded = part.piece(`<article>1${credits([OSM, BKG])}</article>`) + part.rest();
     expect([inView(loaded), inside(loaded).length]).toEqual(["© OpenStreetMap (ODbL)", 2]);
   });
+  const NOTICE = "© BKG (2026) dl-de/by-2-0";
+  it("a card that is refreshed, a closed fold or a box a script fills does not hold the notice: the next card does, else the page's own line", () => {
+    const own = `<article id="x" data-card="/fragment/x">1${credits([OSM, BKG])}</article>`;
+    const folded = `<details><summary>mehr</summary><article id="y">2${credits([BKG])}</article></details>`;
+    const slot = `<div id="s" data-swapped><div><article id="z">3${credits([BKG])}</article></div></div>`;
+    for (const hidden of [own, folded, slot]) {
+      const alone = page(`${hidden}<p>Ende</p>`);
+      expect(all(alone, "article .sources__notice"), hidden).toHaveLength(0);
+      expect(all(alone, ".sources__notice").map((x) => text(x)), hidden).toEqual([NOTICE]);
+      expect(alone, "on the page's last line").toMatch(/<p>Ende<\/p><footer class="sources__line">.*<\/footer><\/main>/u);
+      const next = page(`${hidden}<article id="n">4${credits([BKG])}</article>`);
+      expect([all(next, "#n .sources__notice").length, all(next, ".sources__notice").length], hidden).toEqual([1, 1]);
+    }
+    // an open fold hides nothing
+    expect(all(page(folded.replace("<details>", "<details open>")), "#y .sources__notice")).toHaveLength(1);
+    // a figure a script fills holds it inside its finished line alone
+    expect(inView(page(`<figure>${sourcesLineHtml("de", credits([BKG]))}</figure>`))).toBe(NOTICE);
+  });
+  it("a refreshed card is the page's own, byte for byte, while its data is the same: nothing says it changed", () => {
+    const html = `<article class="pcard" data-card="/fragment/x"><p>1</p>${credits([OSM, BKG, LAND])}</article>`;
+    const part = cardSourcesRewriter(false);
+    const loaded = part.piece(html) + part.rest();
+    expect(page(html)).toContain(loaded);
+    expect(page(`<article>0${credits([OSM])}</article>${html}`)).toContain(loaded);
+  });
+  describe("the page's own line", () => {
+    const LANDS = Array.from({ length: 12 }, (_, i) => source(`Land ${String.fromCharCode(65 + i)}`, "GeoNutzV", `Baustellen: © Land ${String.fromCharCode(65 + i)} 2026 — GeoNutzV, Daten verändert`));
+    const BASES = Array.from({ length: 10 }, (_, i) => source(`Verbund ${String.fromCharCode(65 + i)}`, "ODbL 1.0", `Halte: Verbund ${String.fromCharCode(65 + i)}, ODbL 1.0`));
+    const own = (html: string): string => text(all(html, ".sources__line").at(-1)!);
+    const views = (html: string): readonly string[] => all(html, ".sources__view").map((x) => text(x));
+    const end = (list: readonly Attribution[], notes: Notes = {}, loose: readonly string[] = []): string => `<section id="road"><h1>A7</h1><footer>${pageCreditsOf(credits(list, notes, loose), "end")}</footer><p>Fragen</p></section>`;
+    it("names no publisher a card above names, however many there are, and holds them all", () => {
+      const cards = [...LANDS, ...BASES].map((a) => `<article>1${credits([a], { [a.family]: ["Ohne Gewähr."] })}</article>`).join("");
+      const html = page(cards + end([...LANDS, ...BASES], Object.fromEntries([...LANDS, ...BASES].map((a) => [a.family, ["Ohne Gewähr."]]))));
+      expect(own(html).split("Baustellen: ")).toHaveLength(13);
+      const line = all(html, ".sources__line").at(-1)!;
+      expect([text(first(line, "summary")!), all(line, ".sources__view").length]).toEqual(["Quellen, Lizenzen und Hinweise", 0]);
+      const names = views(html).flatMap((v) => v.split(" · ").map((x) => x.split(", ")[0]));
+      expect(names).toHaveLength(22);
+      expect(new Set(names).size).toBe(22);
+      expect(html, "the last thing on the page").toMatch(/<p>Fragen<\/p><\/section><footer class="sources__line">.*<\/footer><\/main>/u);
+    });
+    it("names what stands above in a closed fold, in a card that is replaced, or nowhere", () => {
+      const html = page(`<article>1${credits([LANDS[0]!])}</article><details><summary>x</summary><article>2${credits([LANDS[1]!])}</article></details><article data-card="/x">3${credits([BASES[0]!])}</article>${end([LANDS[0]!, LANDS[1]!, BASES[0]!, BASES[1]!])}`);
+      expect(views(html).at(-1)).toBe("Verbund A (ODbL) · Verbund B (ODbL) · © Land B 2026, Daten verändert");
+    });
+    it("gives a number for a source a card above counts, and no words where no name stands", () => {
+      const html = page(`<article>1${overviewOf(credits(LANDS))}</article><article>2${credits([NOTED, OSM], {}, [ROADWORKS])}</article>${end([...LANDS, NOTED, OSM], {}, [ROADWORKS])}`);
+      const line = all(html, ".sources__line").at(-1)!;
+      expect([text(first(line, "summary")!), all(line, ".sources__view").length]).toEqual(["Quellen, Lizenzen und Hinweise (14)", 0]);
+    });
+    it("a list of the page's sources in a section of its own keeps to the same rule, and a part has its line where it was written", () => {
+      const list = (html: string): string => `<section class="pcard" id="list"><h2>Quellen</h2>${pageCreditsOf(html, "here")}</section>`;
+      const html = page(`<article>1${credits([OSM])}</article>${list(credits([OSM, LAND]))}`);
+      expect(views(html)).toEqual(["© OpenStreetMap (ODbL)", "© Land Muster 2026, Daten verändert"]);
+      const part = cardSourcesRewriter(false);
+      const loaded = part.piece(end([OSM])) + part.rest();
+      expect([all(loaded, "#road .sources__line").length, all(loaded, ".sources__line").length]).toEqual([1, 1]);
+    });
+  });
   it("the pieces a page arrives in make no difference", () => {
-    const doc = `<!doctype html><html lang="fr"><body><main><section class="pcard" id="a"><p>x</p><footer>${credits([OSM, LAND], { osm: ["Ohne Gewähr."] })}</footer></section><aside>${overviewOf(credits([TOWN, DWD]))}</aside><script>fetch("/fragment/place")</script></main></body></html>`;
+    const doc = `<!doctype html><html lang="fr"><body><main><div data-swapped><details><article>0${credits([BKG, LAND])}</article></details><footer>${pageCreditsOf(credits([OSM, LAND, COAST]), "end")}</footer></div><section class="pcard" id="a"><p>x</p><footer>${credits([OSM, LAND], { osm: ["Ohne Gewähr."] })}</footer></section><aside>${overviewOf(credits([TOWN, DWD]))}</aside><script>fetch("/fragment/place")</script></main></body></html>`;
     const whole = pageRewriter({ before: (x) => x, after: (x) => x });
     const one = whole.push(doc) + whole.end();
-    expect(all(one, ".sources__line")).toHaveLength(3);
+    expect(all(one, ".sources__line")).toHaveLength(4);
     for (const step of [1, 7, 64, 999]) {
       const r = pageRewriter({ before: (x) => x, after: (x) => x });
       let out = "";

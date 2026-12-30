@@ -61,7 +61,15 @@
       "permit_needed": "nije dozvola",
       "signs_decide": "vrijede znakovi na licu mjesta",
       "not_for_navigation": "nije za navigaciju",
-      "consumer_only": "samo za informiranje potrošača"
+      "consumer_only": "samo za informiranje potrošača",
+      "read_time": "vrijeme našeg dohvata, a ne mjerenja",
+      "zone_unknown": "nije nam poznata ekološka zona, naljepnica ipak može biti potrebna; vrijede znakovi"
+    },
+    "about": {
+      "works": "Kratkotrajni radovi",
+      "heavy": "Teški prijevoz",
+      "lorry": "Podaci za kamione",
+      "data": "Podaci"
     }
   },
   "refreshed": {

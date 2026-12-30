@@ -65,7 +65,15 @@
       "permit_needed": "to nie jest zezwolenie",
       "signs_decide": "obowiązuje oznakowanie na miejscu",
       "not_for_navigation": "nie do nawigacji",
-      "consumer_only": "wyłącznie do informacji konsumentów"
+      "consumer_only": "wyłącznie do informacji konsumentów",
+      "read_time": "czas naszego odczytu, nie pomiaru",
+      "zone_unknown": "nie znamy tu strefy ekologicznej, plakietka może być mimo to potrzebna; obowiązuje oznakowanie"
+    },
+    "about": {
+      "works": "Krótkotrwałe roboty drogowe",
+      "heavy": "Transport ciężki",
+      "lorry": "Dane dla ciężarówek",
+      "data": "Dane"
     }
   },
   "refreshed": {

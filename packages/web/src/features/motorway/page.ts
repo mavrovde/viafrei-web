@@ -4,7 +4,7 @@
  * `data-canonical`), the first screen (`#page-first`), the lead, the traffic light (`#motorway-ampel`), what is reported now, the
  * map, the lists (`#mw-cards`), the route, the rules, the sources, the road's questions and the assistant block.
  */
-import { overviewOf } from "../../lib/sources-line.js";
+import { pageCreditsOf } from "../../lib/sources-line.js";
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
@@ -62,7 +62,7 @@ function pageCreditsHtml(p: PageParts, ways: string): string {
   const ends = (exit === null && MOTORWAY_ENDS[p.road] !== undefined) || (!cond.stale && measured !== null && measured.near.length > 0);
   const used = usedAttributions({ cond, placed: p.placed, stated: measuredFamilies(measured), list: reads.list, route: (p.junctions ?? []).length > 0, reads: shown, ends });
   // a note without a source of its own stands here for the conditions' answer; each other answer's stands in its card
-  return overviewOf(creditsOfSeveral(p.lang, [cond.meta, ...[reads.list, ...shown].map((r) => r?.meta)], used, { looseOf: "first" }));
+  return pageCreditsOf(creditsOfSeveral(p.lang, [cond.meta, ...[reads.list, ...shown].map((r) => r?.meta)], used, { looseOf: "first" }), "end");
 }
 
 /**

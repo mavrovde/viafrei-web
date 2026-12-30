@@ -57,7 +57,15 @@
       "permit_needed": "izin değildir",
       "signs_decide": "yerindeki işaretler geçerlidir",
       "not_for_navigation": "navigasyon için değildir",
-      "consumer_only": "yalnızca tüketici bilgisi içindir"
+      "consumer_only": "yalnızca tüketici bilgisi içindir",
+      "read_time": "ölçümün değil, bizim okumamızın saati",
+      "zone_unknown": "bildiğimiz bir düşük emisyon bölgesi yok, yine de etiket gerekebilir; işaretler geçerlidir"
+    },
+    "about": {
+      "works": "Kısa süreli yol çalışmaları",
+      "heavy": "Ağır nakliyat",
+      "lorry": "Kamyon bilgileri",
+      "data": "Bilgiler"
     }
   },
   "refreshed": {

@@ -13,7 +13,7 @@ import { addedCredits } from "../site/source-list.js";
 import { shownCredits } from "../site/attribution-year.js";
 import { EMBEDDED_TILES, type PageTiles } from "../lib/tiles.js";
 import type { Lang } from "../site/pages.js";
-import { overviewOf } from "../lib/sources-line.js";
+import { overviewOf, pageCreditsOf } from "../lib/sources-line.js";
 import { registerCreditHtml } from "../shared/credit-lines.js";
 
 interface Props {
@@ -31,8 +31,8 @@ const shown = answered.map((r) => (r !== null && r.fetched === "ok" ? r.html : "
 // A line naming the year of retrieval is matched and printed DATED, as the tiles print it (#804, 2.2.6).
 // The lines the API lists beyond the register's copy stand here by the same rule (`site/source-list.ts`).
 const further = addedCredits().map((c) => ({ attribution: c.text, url: c.url, licence: c.licence }));
-const credits = overviewOf(shownCredits([...Object.values(register.sources), ...further], shown, new Date())
-  .map((l) => registerCreditHtml({ id: "", text: l.attribution, url: l.url, licence: l.licence, condition: null, altered: null, verbatim: false, parts: null }, lang)).join(""));
+const credits = pageCreditsOf(overviewOf(shownCredits([...Object.values(register.sources), ...further], shown, new Date())
+  .map((l) => registerCreditHtml({ id: "", text: l.attribution, url: l.url, licence: l.licence, condition: null, altered: null, verbatim: false, parts: null }, lang)).join("")), "here");
 ---
 
 <section class="block" id="sources" aria-labelledby="sources-heading">

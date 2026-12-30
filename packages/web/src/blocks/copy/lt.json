@@ -65,7 +65,15 @@
       "permit_needed": "tai ne leidimas",
       "signs_decide": "galioja ženklai vietoje",
       "not_for_navigation": "netinka navigacijai",
-      "consumer_only": "tik vartotojų informavimui"
+      "consumer_only": "tik vartotojų informavimui",
+      "read_time": "mūsų nuskaitymo, o ne matavimo laikas",
+      "zone_unknown": "mažos taršos zona mums nežinoma, ženklelio vis tiek gali reikėti; galioja kelio ženklai"
+    },
+    "about": {
+      "works": "Trumpalaikiai kelio darbai",
+      "heavy": "Sunkiasvoriai vežimai",
+      "lorry": "Duomenys sunkvežimiams",
+      "data": "Duomenys"
     }
   },
   "refreshed": {

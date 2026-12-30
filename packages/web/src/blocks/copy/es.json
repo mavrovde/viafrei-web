@@ -57,7 +57,15 @@
       "permit_needed": "no es un permiso",
       "signs_decide": "vale la señalización del lugar",
       "not_for_navigation": "no apto para la navegación",
-      "consumer_only": "solo para información al consumidor"
+      "consumer_only": "solo para información al consumidor",
+      "read_time": "hora de nuestra consulta, no de la medición",
+      "zone_unknown": "no nos consta ninguna zona de bajas emisiones, aun así puede hacer falta la etiqueta; vale la señalización"
+    },
+    "about": {
+      "works": "Obras de corta duración",
+      "heavy": "Transportes pesados",
+      "lorry": "Datos para camiones",
+      "data": "Datos"
     }
   },
   "refreshed": {

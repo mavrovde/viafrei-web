@@ -425,7 +425,7 @@ describe("the sources: today's card", () => {
       expect(all(h, ".stpage__stand").length).toBeGreaterThan(0);
       expect(text(one(h, ".pcard"))).not.toMatch(/Tankerk/u);
     };
-    turnsRed(check, html, html.replace(/<p class="credit[ "][\s\S]*?<\/p>/u, ""));
+    turnsRed(check, html, html.replace(/<p data-page="here" class="credit[ "][\s\S]*?<\/p>/u, ""));
   });
 
   it("the Stand is the Europe/Berlin day: late in the UTC evening it is already the next day", () => {
@@ -869,7 +869,7 @@ describe("licence: every family whose data the station page shows has its credit
       for (const [f, v] of shownFamilies) expect(text, `${f} shows "${v}" without its credit`).toContain(plainText(credits.get(f) ?? f));
     };
     // mutants: the town's credit, the zone's and the lifts' taken off the page
-    const without = (h: string, f: string): string => h.replaceAll(/<p(?: data-overview)? class="credit[ "][\s\S]*?<\/p>/gu, (p) => (plainText(p).includes(plainText(credits.get(f) ?? "\u0000")) ? "" : p));
+    const without = (h: string, f: string): string => h.replaceAll(/<p(?: data-(?:page="[a-z]+"|overview))* class="credit[ "][\s\S]*?<\/p>/gu, (p) => (plainText(p).includes(plainText(credits.get(f) ?? "\u0000")) ? "" : p));
     turnsRed(check, html, without(html, "bkg_gvisys"));
     turnsRed(check, html, without(html, "uba_umweltzonen"));
     turnsRed(check, html, without(html, "kvb_aufzugsstoerung"));

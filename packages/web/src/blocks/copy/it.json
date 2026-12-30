@@ -57,7 +57,15 @@
       "permit_needed": "non è un permesso",
       "signs_decide": "vale la segnaletica sul posto",
       "not_for_navigation": "non per la navigazione",
-      "consumer_only": "solo per l’informazione dei consumatori"
+      "consumer_only": "solo per l’informazione dei consumatori",
+      "read_time": "ora della nostra lettura, non della misurazione",
+      "zone_unknown": "nessuna zona a basse emissioni a noi nota, un bollino può comunque essere necessario; vale la segnaletica"
+    },
+    "about": {
+      "works": "Cantieri di breve durata",
+      "heavy": "Trasporti pesanti",
+      "lorry": "Dati per i camion",
+      "data": "Dati"
     }
   },
   "refreshed": {

@@ -232,7 +232,7 @@ describe("C-4: no click in a marked region reaches the tag", () => {
     // #1153: the header's place row (its search, its chips, the remembered place), on every page
     expect(read("src/components/PlaceBar.astro")).toMatch(/^<div class="site-place vf-noclarity" id="place-bar">/m);
     // the motorway page: the place bar, whose section holds the around block's slot
-    expect(read("src/components/MotorwayPlace.astro")).toMatch(/<section class="placebar placebar--motorway vf-noclarity" id="place"[^>]*>[\s\S]*<div class="place-slot mwa-slot" id="place-slot">[\s\S]*<\/section>/);
+    expect(read("src/components/MotorwayPlace.astro")).toMatch(/<section class="placebar placebar--motorway vf-noclarity" id="place"[^>]*>[\s\S]*<div class="place-slot mwa-slot" id="place-slot" data-swapped>[\s\S]*<\/section>/);
     // the home's fuel tile (#717 review, finding 2): its station names and towns link place pages (commit 15d4bf5a4)
     // and its rows name MTS-K addresses, so the digest marks the tile's ROOT with the shell's own token, and the
     // shell's two shape checks still accept it (else the home would show the fuel tile as an error tile)

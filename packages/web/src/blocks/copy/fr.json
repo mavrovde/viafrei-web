@@ -57,7 +57,15 @@
       "permit_needed": "ne vaut pas autorisation",
       "signs_decide": "la signalisation sur place fait foi",
       "not_for_navigation": "ne convient pas à la navigation",
-      "consumer_only": "information du consommateur uniquement"
+      "consumer_only": "information du consommateur uniquement",
+      "read_time": "heure de notre lecture, non de la mesure",
+      "zone_unknown": "aucune zone à faibles émissions connue de nous, une vignette peut quand même être nécessaire ; la signalisation fait foi"
+    },
+    "about": {
+      "works": "Chantiers de courte durée",
+      "heavy": "Transports lourds",
+      "lorry": "Données pour les poids lourds",
+      "data": "Données"
     }
   },
   "refreshed": {

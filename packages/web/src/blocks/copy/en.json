@@ -57,7 +57,15 @@
       "permit_needed": "not a permit",
       "signs_decide": "the signs on site apply",
       "not_for_navigation": "not for navigation",
-      "consumer_only": "for consumer information only"
+      "consumer_only": "for consumer information only",
+      "read_time": "time of our read, not of measurement",
+      "zone_unknown": "no zone known to us, a sticker may still be needed; the signs apply"
+    },
+    "about": {
+      "works": "Short-duration roadworks",
+      "heavy": "Heavy transport",
+      "lorry": "Lorry information",
+      "data": "Information"
     }
   },
   "refreshed": {

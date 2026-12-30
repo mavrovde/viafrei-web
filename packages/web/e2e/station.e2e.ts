@@ -55,16 +55,17 @@ type Part = Parameters<typeof all>[0];
 const wordsOf = (e: Parameters<typeof nodeText>[0]): string => nodeText(e).replace(/\s+/gu, " ").trim();
 /**
  * What a card fails to say of its sources: its one line of them holding a credit, each name beside it one of a credit in
- * the line, and none missing that a licence wants seen.
+ * the line, and none missing that a licence wants seen. `above`: what the page's lines have in view, for its own list of
+ * its sources, which names only what no line above it does.
  */
-const uncredited = (card: Part): readonly string[] => {
+const uncredited = (card: Part, above = ""): readonly string[] => {
   const lines = all(card, "footer.sources__line");
   const credits = lines.flatMap((l) => all(l, "p.credit")).map(wordsOf).filter((x) => x !== "");
   if (lines.length !== 1 || credits.length === 0) return [`${String(lines.length)} lines of sources, ${String(credits.length)} credits`];
   const names = all(lines[0]!, '.sources__view span[translate="no"]').map(wordsOf);
   const known = credits.map((x) => x.replaceAll("-Mitwirkende", ""));
   const strange = names.filter((n) => n !== "Daten verändert" && !known.some((x) => x.includes(n.replace(/^Quelle: |^© | \([^()]*\)$/gu, "").split(", © ")[0]!)));
-  const missing = credits.filter((x) => ["labelled", "holders", "prescribed", "cautioned"].includes(inViewOf(null, x).form) && !names.some((n) => n.includes(shortSource(x).replace("-Mitwirkende", "").split(" (")[0]!)));
+  const missing = credits.filter((x) => ["labelled", "holders", "prescribed", "cautioned"].includes(inViewOf(null, x).form) && ![...names, above].some((n) => n.includes(shortSource(x).replace("-Mitwirkende", "").split(" (")[0]!)));
   return [...strange.map((x) => `a name of no credit: ${x}`), ...missing.map((x) => `not named: ${x}`)];
 };
 
@@ -82,7 +83,8 @@ describe("a station page (#1041)", () => {
       // the static cards and, since #1042, the live ones (an article each; the live platforms card stands in for the static one)
       const cards = [...all(r.body, "section.stpage__card"), ...all(r.body, "article.stpage__card")];
       expect(cards.length).toBeGreaterThan(2);
-      for (const card of cards) expect(uncredited(card), card.attrs.id ?? "").toEqual([]);
+      const inView = all(r.body, ".sources__view").map(wordsOf).join(" · ");
+      for (const card of cards) expect(uncredited(card, card.attrs.id === "station-sources" ? inView : ""), card.attrs.id ?? "").toEqual([]);
       expect(r.body).toContain("Bahnhofsdaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet");
       const ld = /<script type="application\/ld\+json"[^>]*>([^<]+)<\/script>/.exec(r.body)?.[1];
       const graph = (JSON.parse(ld!) as { "@graph": { "@type": string }[] })["@graph"];

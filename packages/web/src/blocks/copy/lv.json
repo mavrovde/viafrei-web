@@ -61,7 +61,15 @@
       "permit_needed": "nav atļauja",
       "signs_decide": "spēkā ir zīmes uz vietas",
       "not_for_navigation": "nav paredzēts navigācijai",
-      "consumer_only": "tikai patērētāju informēšanai"
+      "consumer_only": "tikai patērētāju informēšanai",
+      "read_time": "mūsu nolasījuma, nevis mērījuma laiks",
+      "zone_unknown": "zemu emisiju zona mums nav zināma, uzlīme tomēr var būt vajadzīga; spēkā ir ceļa zīmes"
+    },
+    "about": {
+      "works": "Īslaicīgi ceļa darbi",
+      "heavy": "Smagie pārvadājumi",
+      "lorry": "Dati kravas automobiļiem",
+      "data": "Dati"
     }
   },
   "refreshed": {
