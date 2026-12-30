@@ -30,15 +30,16 @@ export const CREDIT_FORMS = [
   { open: LINE, close: P_END },
 ] as const;
 
-const hrefs = (html: string): readonly string[] => [...html.matchAll(/ href="([^"]*)"/gu)].map((m) => m[1] ?? "");
+/** The addresses of a line's first two links: its source and the text of its licence. */
+const TWO_LINKS = / href="([^"]*)"[\s\S]*? href="([^"]*)"/u;
 const link = (words: string): string => `<a href="#${PAGE_CREDITS_ID}">${words}</a>`;
 
 /** The short form of an ODbL line that stood whole on the page before: whose data, linked, and the licence, linked. One with a condition of use stays whole. */
 function shortLine(line: string): string {
-  const [source, licence] = hrefs(line);
+  const links = TWO_LINKS.exec(line);
   const body = textOf(/<a [^>]*>([\s\S]*?)<\/a>/u.exec(line)?.[1] ?? "");
-  if (source === undefined || licence === undefined || !ODBL.test(body) || line.includes("credit__note")) return line;
-  return shortCredit(esc(shortSource(body)), source, licence, ODBL_NAME);
+  if (links === null || !ODBL.test(body) || line.includes("credit__note")) return line;
+  return shortCredit(esc(shortSource(body)), links[1] ?? "", links[2] ?? "", ODBL_NAME);
 }
 
 const BLOCK = /<(p|div|li)\b[^>]*>[\s\S]*?<\/\1>/gu;
@@ -68,6 +69,18 @@ class CreditList {
   }
 }
 
+/** What `indexOf` answers of a text that is not there. */
+const NONE = -1;
+
+/** What stands before a fold, from `from` on: where its block's names begin, what they say, and the lines in view between them and the fold. A fold without names is said by its own words, `called`. */
+function beforeFold(html: string, from: number, fold: number, called: string): { readonly at: number; readonly said: string; readonly view: string } {
+  const at = html.lastIndexOf(NAMES, fold);
+  if (at < from) return { at: fold, said: called, view: "" };
+  const open = html.indexOf(">", at) + 1;
+  const end = html.indexOf(P_END, open);
+  return { at, said: / data-overview="([^"]*)"/u.exec(html.slice(at, open))?.[1] ?? html.slice(open, end), view: html.slice(end + P_END.length, fold) };
+}
+
 type PageCredits = {
   /** The next piece of the document, rewritten. */
   readonly piece: (html: string) => string;
@@ -88,9 +101,9 @@ export function pageCreditsRewriter(document: boolean): PageCredits {
   const inView = (html: string): string => {
     let out = "";
     let from = 0;
-    for (let at = html.indexOf(LINE); at >= 0; at = html.indexOf(LINE, from)) {
+    for (let at = html.indexOf(LINE); at !== NONE; at = html.indexOf(LINE, from)) {
       const close = html.indexOf(P_END, at);
-      if (close < 0) break;
+      if (close === NONE) break;
       const end = close + P_END.length;
       const line = html.slice(at, end);
       const said = whole.has(line);
@@ -103,19 +116,15 @@ export function pageCreditsRewriter(document: boolean): PageCredits {
   const piece = (html: string): string => {
     let out = "";
     let from = 0;
-    for (let fold = html.indexOf(FOLD); fold >= 0; fold = html.indexOf(FOLD, from)) {
+    for (let fold = html.indexOf(FOLD); fold !== NONE; fold = html.indexOf(FOLD, from)) {
       const close = html.indexOf(FOLD_END, fold);
       // broken off inside the fold: it holds the lines that came
-      const end = close < 0 ? html.length : close;
-      const names = html.lastIndexOf(NAMES, fold);
-      const at = names < from ? fold : names;
+      const end = close === NONE ? html.length : close;
       const summary = html.indexOf("</summary>", fold);
-      if (summary < 0) break;
+      if (summary === NONE) break;
       any = true;
       called = html.slice(fold + FOLD.length, summary);
-      const open = names < from ? fold : html.indexOf(">", names) + 1;
-      const said = names < from ? called : (/ data-overview="([^"]*)"/u.exec(html.slice(names, open))?.[1] ?? html.slice(open, html.indexOf(P_END, open)));
-      const view = names < from ? "" : html.slice(html.indexOf(P_END, open) + P_END.length, fold);
+      const { at, said, view } = beforeFold(html, from, fold, called);
       list.add(html.slice(summary, end), view);
       out += `${inView(html.slice(from, at))}<p class="sources__line">${link(said)}</p>${inView(view)}`;
       from = Math.min(html.length, end + FOLD_END.length);
