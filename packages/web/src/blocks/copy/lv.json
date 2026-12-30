@@ -1115,10 +1115,10 @@
       "capStatic": "{n} vietas kravas automašīnām (pastāvīga ietilpība, nav aktuāla vērtība)",
       "pctShare": "aizņemts {p}",
       "around": "{d} rādiusā: {n}, arī privātās un tikai noteiktām grupām",
-      "reserved": "Ne visiem: {k} no {n}",
-      "nearest": "Parādītas tuvākās {n}, šajā rādiusā ir vēl citas.",
+      "nearest": "Parādītas tuvākās {n}, šajā rādiusā var būt vēl citas.",
       "notListed": "Pie mezgliem, šeit nav uzskaitīts: {n}",
-      "next": "Rādīt vēl autostāvvietas"
+      "next": "Rādīt vēl autostāvvietas",
+      "end": "Saraksta beigas"
     },
     "stations": {
       "here": "šī stacija",
@@ -1834,8 +1834,8 @@
         "no": "Nav piekļuves bez pakāpieniem"
       },
       "none": "Šai stacijai aprīkojums nav publicēts.",
-      "absent": "Pēc DB datiem nav: {list}",
-      "phone": "Dienesta tālrunis",
+      "absent": "Pēc Deutsche Bahn datiem pašā stacijā nav: {list}",
+      "phone": "Klientu apkalpošanas tālrunis",
       "desks": {
         "information_desk": "DB informācija",
         "local_service": "Stacijas personāls",
@@ -2409,15 +2409,11 @@
       "hours": "Darba laiks",
       "price": "Cena",
       "maxStay": "Ilgākā stāvēšana",
-      "maxHeight": "Lielākais augstums",
       "spaces": "Vietas",
       "bays": "Vietas cilvēkiem ar invaliditāti",
-      "phone": "Tālrunis",
-      "website": "Tīmekļvietne",
       "updated": "Ziņu datums",
       "read": "Pēdējoreiz nolasījām",
-      "note": "Piezīme",
-      "wheelchair": "Ratiņkrēsls"
+      "note": "Piezīme"
     },
     "always": "atvērts visu diennakti",
     "until": "atvērts līdz {t}",
@@ -2464,11 +2460,6 @@
         "motorhome": "kemperiem",
         "bicycle": "velosipēdiem"
       }
-    },
-    "wheelchair": {
-      "yes": "pieejams",
-      "partial": "daļēji pieejams",
-      "no": "nav pieejams"
     }
   }
 }

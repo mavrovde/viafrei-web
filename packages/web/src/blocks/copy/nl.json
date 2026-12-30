@@ -1085,10 +1085,10 @@
       "capStatic": "{n} vrachtwagenplaatsen (vaste capaciteit, geen actuele waarde)",
       "pctShare": "{p} bezet",
       "around": "Binnen {d}: {n}, ook privéterreinen en die alleen voor bepaalde groepen",
-      "reserved": "Niet voor iedereen: {k} van {n}",
-      "nearest": "De dichtstbijzijnde {n} worden getoond, binnen deze straal zijn er meer.",
+      "nearest": "De dichtstbijzijnde {n} worden getoond, binnen deze straal kunnen er meer zijn.",
       "notListed": "Bij de aansluitingen, hier niet vermeld: {n}",
-      "next": "Meer parkeerplaatsen tonen"
+      "next": "Meer parkeerplaatsen tonen",
+      "end": "Einde van de lijst"
     },
     "stations": {
       "here": "dit station",
@@ -1777,7 +1777,7 @@
         "no": "Geen drempelvrije toegang"
       },
       "none": "Voor dit station zijn geen voorzieningen gepubliceerd.",
-      "absent": "Volgens DB niet aanwezig: {list}",
+      "absent": "Volgens Deutsche Bahn niet in het station zelf: {list}",
       "phone": "Servicetelefoon",
       "desks": {
         "information_desk": "DB-informatie",
@@ -2351,15 +2351,11 @@
       "hours": "Openingstijden",
       "price": "Prijs",
       "maxStay": "Maximale parkeerduur",
-      "maxHeight": "Maximale hoogte",
       "spaces": "Plaatsen",
       "bays": "Gehandicaptenparkeerplaatsen",
-      "phone": "Telefoon",
-      "website": "Website",
       "updated": "Gegevens van",
       "read": "Laatst door ons gelezen",
-      "note": "Opmerking",
-      "wheelchair": "Rolstoel"
+      "note": "Opmerking"
     },
     "always": "dag en nacht open",
     "until": "open tot {t}",
@@ -2406,11 +2402,6 @@
         "motorhome": "campers",
         "bicycle": "fietsen"
       }
-    },
-    "wheelchair": {
-      "yes": "toegankelijk",
-      "partial": "gedeeltelijk toegankelijk",
-      "no": "niet toegankelijk"
     }
   }
 }

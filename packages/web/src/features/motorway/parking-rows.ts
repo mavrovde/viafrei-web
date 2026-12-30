@@ -13,7 +13,7 @@ import { isObj, nonBlank, num, objOf } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { factsOf } from "../facts/facts.js";
 import { factsHtml, nowHtml, ruleHtml } from "../facts/html.js";
-import { isReserved, ruleOf } from "../facts/rule.js";
+import { ruleOf } from "../facts/rule.js";
 import { siteFacts } from "../place/parking-rows.js";
 import type { Row } from "./along-parts.js";
 import { atJunctionHtml, CARD_FIRST, type LayerJunction, listMore, nearestJunction } from "./layer-rows.js";
@@ -89,11 +89,10 @@ function osmParkingRow(lang: Lang, o: Row, now: Date): string {
   return `<li>${own === null ? esc(BLOCKS_COPY[lang].place.parking.kind.car_park) : nameHtml(own)}${rule === "" ? "" : ` · ${rule}`}${addr} · ${atJunctionHtml(lang, objOf(o["junction"]) as LayerJunction | null)}${distance}${mapPart(lang, at?.lat, at?.lon)}${nowHtml(lang, facts, now)}${factsHtml(lang, facts, now)}</li>`;
 }
 
-/** What the list's number does not say: how many of its car parks are not for everyone, and how many the answer leaves out at its junctions. */
-function countsHtml(lang: Lang, r: BlockRead, rows: readonly Row[]): string {
-  const p = BLOCKS_COPY[lang].place.parking;
-  const [k, left] = [rows.filter((o) => isReserved(ruleOf(o), "car")).length, num(objOf(r.data)?.["notListed"]) ?? 0];
-  return [...(k === 0 ? [] : [fill(p.reserved, { k, n: rows.length })]), ...(left <= 0 ? [] : [fill(p.notListed, { n: left })])].map((t) => `<p class="motorway__note">${esc(t)}</p>`).join("");
+/** How many of OpenStreetMap's car parks the answer leaves out at its junctions; "" for none. */
+function leftOutHtml(lang: Lang, r: BlockRead): string {
+  const n = num(objOf(r.data)?.["notListed"]) ?? 0;
+  return n <= 0 ? "" : `<p class="motorway__note">${esc(fill(BLOCKS_COPY[lang].place.parking.notListed, { n }))}</p>`;
 }
 
 /** OpenStreetMap's car parks at the junctions (today's M12 block): its own list, its cap, its line and the ODbL offer; "" for none, their head and the sentence where they did not come. */
@@ -102,6 +101,6 @@ export function osmParkingHtml(lang: Lang, carParks: BlockRead | null, rows: rea
   return askedHtml(carParks, block(unreadLine(lang)), (r) => {
     if (rows.length === 0) return "";
     const credits = creditsFor(lang, r, new Set(r.meta.attribution.map((a) => a.family)));
-    return block(listMore(lang, rows.map((o) => osmParkingRow(lang, o, now)), CARD_FIRST, "pcard__list") + countsHtml(lang, r, rows) + credits + offerHtml(lang));
+    return block(listMore(lang, rows.map((o) => osmParkingRow(lang, o, now)), CARD_FIRST, "pcard__list") + leftOutHtml(lang, r) + credits + offerHtml(lang));
   });
 }

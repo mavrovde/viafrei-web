@@ -1085,10 +1085,10 @@
       "capStatic": "{n} kamionhely (állandó kapacitás, nem élő adat)",
       "pctShare": "{p} foglalt",
       "around": "{d} körzetben: {n}, a magán- és a csak bizonyos csoportoknak fenntartott parkolókkal együtt",
-      "reserved": "Nem mindenkinek: {k} / {n}",
-      "nearest": "A legközelebbi {n} látható, a körzetben több is van.",
+      "nearest": "A legközelebbi {n} látható, a körzetben több is lehet.",
       "notListed": "A csomópontok közelében, itt nem szerepel: {n}",
-      "next": "További parkolók megjelenítése"
+      "next": "További parkolók megjelenítése",
+      "end": "A lista vége"
     },
     "stations": {
       "here": "ez az állomás",
@@ -1777,8 +1777,8 @@
         "no": "Nincs lépcsőmentes megközelítés"
       },
       "none": "Ehhez a pályaudvarhoz nincs közzétett felszereltség.",
-      "absent": "A DB szerint nincs: {list}",
-      "phone": "Szolgálati telefon",
+      "absent": "A Deutsche Bahn szerint magán az állomáson nincs: {list}",
+      "phone": "Ügyfélszolgálati telefon",
       "desks": {
         "information_desk": "DB információ",
         "local_service": "Állomási személyzet",
@@ -2351,15 +2351,11 @@
       "hours": "Nyitvatartás",
       "price": "Ár",
       "maxStay": "Leghosszabb parkolás",
-      "maxHeight": "Legnagyobb magasság",
       "spaces": "Férőhelyek",
       "bays": "Mozgáskorlátozottak helyei",
-      "phone": "Telefon",
-      "website": "Webhely",
       "updated": "Az adatok kelte",
       "read": "Utoljára beolvastuk",
-      "note": "Megjegyzés",
-      "wheelchair": "Kerekesszék"
+      "note": "Megjegyzés"
     },
     "always": "éjjel-nappal nyitva",
     "until": "nyitva eddig: {t}",
@@ -2393,7 +2389,7 @@
         "employees": "dolgozók",
         "disabled": "mozgáskorlátozott-parkolókártyával rendelkezők",
         "delivery": "áruszállítók",
-        "emergency_services": "mentőszolgálatok (tűzoltóság, rendőrség)"
+        "emergency_services": "készenléti szolgálatok (tűzoltóság, rendőrség)"
       },
       "vehicles": {
         "car": "személyautók",
@@ -2406,11 +2402,6 @@
         "motorhome": "lakóautók",
         "bicycle": "kerékpárok"
       }
-    },
-    "wheelchair": {
-      "yes": "akadálymentes",
-      "partial": "részben akadálymentes",
-      "no": "nem akadálymentes"
     }
   }
 }

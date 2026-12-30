@@ -25,15 +25,17 @@ function servicesOf(lang: Lang, facilities: Row, now: Date): readonly string[] {
   const sub = (html: string): string => (html === "" ? "" : ` <span class="pcard__sub">${html}</span>`);
   const phone = str(facilities["servicePhone"]);
   const help = str(facilities["mobilityService"]);
-  const staff = objs(facilities["staff"]).flatMap((s) => {
+  const staffed = objs(facilities["staff"]);
+  const isHelp = (s: Row): boolean => s["service"] === "mobility_service";
+  const staff = staffed.flatMap((s) => {
     const desk = str(s["service"]);
     if (desk === null || !Object.hasOwn(desks, desk)) return [];
     const point = str(s["meetingPoint"]);
-    const said = [s["onSite"] === true ? esc(c.staff.onSite) : s["onSite"] === false ? esc(c.staff.comes) : "", point === null ? "" : `${esc(c.staff.meeting)}: ${saidHtml(lang, point)}`];
+    const said = [help !== null && isHelp(s) ? saidHtml(lang, help) : "", s["onSite"] === true ? esc(c.staff.onSite) : s["onSite"] === false ? esc(c.staff.comes) : "", point === null ? "" : `${esc(c.staff.meeting)}: ${saidHtml(lang, point)}`];
     const f = placeFactsOf(s, now);
     return [line(desks[desk] ?? "", `${sub(said.filter((t) => t !== "").join(" · "))}${nowHtml(lang, f, now)}${factsHtml(lang, f, now)}`)];
   });
-  return [...(phone === null ? [] : [line(c.phone, sub(phoneHtml(phone)))]), ...(help === null ? [] : [line(c.desks.mobility_service, sub(saidHtml(lang, help)))]), ...staff];
+  return [...(phone === null ? [] : [line(c.phone, sub(phoneHtml(phone)))]), ...(help === null || staffed.some(isHelp) ? [] : [line(c.desks.mobility_service, sub(saidHtml(lang, help)))]), ...staff];
 }
 
 /** The facilities DB's register states (`parking_charging.facilities`), with the stepless access word first; none for a stop it does not hold. */

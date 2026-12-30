@@ -1086,10 +1086,10 @@
       "capStatic": "{n} plazas para camiones (capacidad fija, no es un dato en tiempo real)",
       "pctShare": "ocupado al {p}",
       "around": "En un radio de {d}: {n}, incluidos los privados y los reservados a ciertos grupos",
-      "reserved": "No para todos: {k} de {n}",
-      "nearest": "Se muestran los {n} más cercanos, hay más en este radio.",
+      "nearest": "Se muestran los {n} más cercanos, puede haber más en este radio.",
       "notListed": "Cerca de los enlaces, sin mostrar aquí: {n}",
-      "next": "Mostrar más aparcamientos"
+      "next": "Mostrar más aparcamientos",
+      "end": "Fin de la lista"
     },
     "stations": {
       "here": "esta estación",
@@ -1778,7 +1778,7 @@
         "no": "Sin acceso sin escalones"
       },
       "none": "No hay servicios publicados para esta estación.",
-      "absent": "Según DB no hay: {list}",
+      "absent": "Según Deutsche Bahn, no hay en la propia estación: {list}",
       "phone": "Teléfono de servicio",
       "desks": {
         "information_desk": "Información de DB",
@@ -2352,15 +2352,11 @@
       "hours": "Horario",
       "price": "Precio",
       "maxStay": "Estancia máxima",
-      "maxHeight": "Altura máxima",
       "spaces": "Plazas",
       "bays": "Plazas para personas con discapacidad",
-      "phone": "Teléfono",
-      "website": "Sitio web",
       "updated": "Datos del",
       "read": "Última lectura nuestra",
-      "note": "Nota",
-      "wheelchair": "Silla de ruedas"
+      "note": "Nota"
     },
     "always": "abierto las 24 horas",
     "until": "abierto hasta {t}",
@@ -2407,11 +2403,6 @@
         "motorhome": "autocaravanas",
         "bicycle": "bicicletas"
       }
-    },
-    "wheelchair": {
-      "yes": "accesible",
-      "partial": "parcialmente accesible",
-      "no": "no accesible"
     }
   }
 }

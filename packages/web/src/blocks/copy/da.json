@@ -1085,10 +1085,10 @@
       "capStatic": "{n} lastbilpladser (fast kapacitet, ikke en aktuel værdi)",
       "pctShare": "{p} optaget",
       "around": "Inden for {d}: {n}, også private og dem kun for bestemte grupper",
-      "reserved": "Ikke for alle: {k} af {n}",
-      "nearest": "De nærmeste {n} vises, der er flere inden for denne radius.",
+      "nearest": "De nærmeste {n} vises, der kan være flere inden for denne radius.",
       "notListed": "Nær tilslutningerne, ikke nævnt her: {n}",
-      "next": "Vis flere parkeringspladser"
+      "next": "Vis flere parkeringspladser",
+      "end": "Slut på listen"
     },
     "stations": {
       "here": "denne station",
@@ -1777,7 +1777,7 @@
         "no": "Ingen trinfri adgang"
       },
       "none": "Der er ikke offentliggjort faciliteter for denne station.",
-      "absent": "Findes ikke ifølge DB: {list}",
+      "absent": "Findes ifølge Deutsche Bahn ikke på selve stationen: {list}",
       "phone": "Servicetelefon",
       "desks": {
         "information_desk": "DB Information",
@@ -2351,15 +2351,11 @@
       "hours": "Åbningstider",
       "price": "Pris",
       "maxStay": "Længste parkering",
-      "maxHeight": "Største højde",
       "spaces": "Pladser",
       "bays": "Handicappladser",
-      "phone": "Telefon",
-      "website": "Websted",
       "updated": "Oplysninger fra",
       "read": "Sidst læst af os",
-      "note": "Bemærkning",
-      "wheelchair": "Kørestol"
+      "note": "Bemærkning"
     },
     "always": "døgnåbent",
     "until": "åbent til {t}",
@@ -2406,11 +2402,6 @@
         "motorhome": "autocampere",
         "bicycle": "cykler"
       }
-    },
-    "wheelchair": {
-      "yes": "tilgængelig",
-      "partial": "delvist tilgængelig",
-      "no": "ikke tilgængelig"
     }
   }
 }

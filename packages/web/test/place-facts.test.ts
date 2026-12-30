@@ -2,7 +2,7 @@
  * The facts of a place (`features/facts`): who may use it beside its name, what holds now, and the rest behind one tap —
  * from today's API, which has none of them, and from the coming one, whose every nullable member may be null. SYNTHETIC rows.
  */
-import { all as elements, first, text as textIn } from "@viafrei/design/testing";
+import { first, text as textIn } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { stationOf } from "../src/blocks/place-fuel.js";
 import { motorwayFuelStationOf } from "../src/blocks/motorway-fuel.js";
@@ -18,34 +18,12 @@ import { parkingRow } from "../src/features/place/parking-rows.js";
 import { facilitiesHtml } from "../src/features/station/facilities.js";
 import { factsOf as stationFacts } from "../src/features/station/sections.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { AT, FACILITIES, FUEL, HOURS, JUNCTION_PARK, MAPPED, SITE, STAFF } from "./fixtures/next-facts.js";
 
 const NOW = new Date("2026-12-30T12:00:00Z");
 type Row = Record<string, unknown>;
 const text = (html: string): string => html.replace(/<[^>]+>/gu, " ").replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
 
-const HOURS = {
-  alwaysOpen: false,
-  times: [
-    { weekdays: ["monday", "tuesday", "wednesday", "thursday", "friday"], publicHolidays: false, from: "06:00", to: "20:00" },
-    { weekdays: ["saturday"], publicHolidays: true, from: "08:00", to: "18:00" },
-  ],
-  publicHolidays: "stated",
-  exceptions: [{ from: "2026-12-31T11:00:00Z", to: "2027-01-01T23:00:00Z", open: false, text: "Silvester zu" }],
-  text: "Mo-Fr 06:00-20:00",
-};
-const AT = { lat: 50.87, lon: 6.16 };
-const SITE: Row = {
-  id: "s1", kind: "garage", name: "Parkhaus Mitte", distanceM: 300, location: AT, sourceFamily: "parken_dd", termsRequired: false, alsoSourceFamilies: [], amenities: { present: [], absent: [] },
-  operator: "Stadtwerke", road: "B 57", capacityTruck: 4, capacityTotal: 120, capacityDisabled: 3, nearbyAmenities: [], occupancy: { state: "free", free: 20, total: 120, observedAt: "2026-12-30T11:58:00Z" },
-  openingState: "open", openUntil: "2026-12-30T19:00:00Z", opensAt: null, openingHours: HOURS, fee: { charged: true, text: "1 Euro je Stunde", hours: null }, maxStay: { minutes: 120, unlimited: false, text: null },
-  note: "Einfahrt hinten", address: { street: "Bahnhofstraße", number: "37", postcode: "52477", place: "Alsdorf" }, addressText: null, factsUpdatedAt: "2026-05-04T10:00:00Z", factsReadAt: "2026-12-30T04:00:00Z",
-};
-const MAPPED: Row = { id: "way/1", name: "Kaufland", distanceM: 930, location: AT, operator: "Kaufland", street: "Bahnhofstraße", houseNo: "37", zip: "52477", town: "Alsdorf", whoMayPark: ["customers"], forVehicles: ["car"], ruleStatedBy: ["access"] };
-const JUNCTION_PARK: Row = { id: "way/2", name: "Am Kreuz", distanceM: 400, location: AT, junction: { id: "1", number: "5", name: "Aachen" }, street: "Ring", houseNumber: "2", extractDate: "2026-12-29", whoMayPark: ["permit"], forVehicles: ["lorry"], ruleStatedBy: ["name"] };
-const FUEL: Row = {
-  id: "f1", name: "Tanke", brand: "Marke", distanceM: 100, location: AT, prices: [], sourceFamily: "tankerkoenig", slug: null, address: { street: "Ring", number: "1", postcode: "52477", place: "Alsdorf" },
-  openingState: "open", openUntil: "2026-12-30T21:00:00Z", opensAt: null, openingHours: HOURS, openingHoursAsOf: "2026-12-30T04:00:00Z", openingObservedAt: null,
-};
 /** The members of the row the answer of the API before has not. */
 const NEW = ["whoMayPark", "forVehicles", "ruleStatedBy", "openingState", "openUntil", "opensAt", "openingHours", "fee", "maxStay", "note", "address", "addressText", "capacityTotal", "capacityDisabled", "factsUpdatedAt", "factsReadAt"];
 const before = (x: Row): Row => Object.fromEntries(Object.entries(x).filter(([k]) => !NEW.includes(k)));
@@ -143,12 +121,11 @@ describe("every fact behind one tap", () => {
     expect(all({ openingHours: { ...HOURS, publicHolidays: "later value", exceptions: [{ from: null, to: null, open: null, text: "bei Schnee zu" }] } })).toMatch(/public holidays not stated bei Schnee zu$/u);
     expect(all({ openingHours: { alwaysOpen: null, times: [], publicHolidays: "not_stated", exceptions: [], text: null } })).toBe("");
   });
-  it("links a telephone and a website, and no address that is none", () => {
-    const html = factsHtml("de", factsOf({ phone: "+49 (0)2404 123-0", website: "https://www.parken.example/alsdorf", wheelchair: "partial", maxHeightM: 2.1 }, NOW), NOW);
-    expect(elements(html, "a").map((a) => [a.attrs["href"], a.attrs["rel"], textIn(a)])).toEqual([["tel:+4924041230", undefined, "+49 (0)2404 123-0"], ["https://www.parken.example/alsdorf", "nofollow noopener noreferrer", "parken.example"]]);
-    expect(text(html)).toContain(`${BLOCKS_COPY.de.facts.label.wheelchair} ${BLOCKS_COPY.de.facts.wheelchair.partial}`);
-    expect(text(html)).toContain("2,10 m");
-    expect(factsHtml("de", factsOf({ website: "javascript:alert(1)" }, NOW), NOW)).toBe("");
+  it("says the address as its publisher writes it too, where that says more than its parts", () => {
+    const parts = { street: "Ring", number: "2", postcode: "52477", place: "Alsdorf" };
+    expect(all({ address: parts, addressText: "ring 2 / 52477 Alsdorf" })).toBe("All details Address Ring 2, 52477 Alsdorf");
+    expect(all({ address: parts, addressText: "Zufahrt über den Markt" })).toBe("All details Address Ring 2, 52477 Alsdorf · Zufahrt über den Markt");
+    expect(all({ address: null, addressText: "am Markt" })).toBe("All details Address am Markt");
   });
   it("puts the hours of the same days together", () => {
     const t = (weekdays: string[], from: string, to: string) => ({ days: weekdays, holidays: false, from, to });
@@ -161,8 +138,6 @@ describe("every fact behind one tap", () => {
 
 const READ = (data: unknown): BlockRead => ({ data, meta: { attribution: [], notes: { condition: [], purpose: [] }, notesByFamily: {}, freshness: [], warnings: [] } as unknown as BlockRead["meta"], heldMs: 0, stale: false });
 const section = (facilities: Row) => ({ header: { id: "header", header: { name: "Alsdorf", stationNo: "1" } }, parking_charging: { id: "parking_charging", facilities } }) as never;
-const STAFF: Row = { service: "mobility_service", onSite: true, meetingPoint: "Haupteingang", openingState: "open", openUntil: "2026-12-30T17:00:00Z", opensAt: null, openingHours: HOURS };
-const FACILITIES: Row = { flags: ["parking", "wifi"], location: AT, facilities: [{ facility: "parking", present: true }, { facility: "wifi", present: true }, { facility: "taxiRank", present: false }], servicePhone: "030 5550100", mobilityService: "Anmeldung nötig", staff: [STAFF] };
 const card = (facilities: Row, lang: "de" | "en" = "de"): string => text(facilitiesHtml(lang, READ({}), section(facilities), NOW));
 
 /** Each kind of row: how the page writes it, what stays of it whatever is null, and the members the contract allows to be null. */
@@ -200,7 +175,7 @@ describe("a car park's rule", () => {
 describe("the list's next page", () => {
   const params = (html: string): URLSearchParams => new URLSearchParams((/data-more="([^"]+)"/u.exec(html)?.[1] ?? "").replace(/&amp;/gu, "&").replace(/^[^?]*\?/u, ""));
   it("carries what the next step needs, and is read back as it was written", () => {
-    const ask = { list: "mapped", at: AT, from: 5, after: "c2" } as const;
+    const ask = { list: "mapped", at: AT, from: 5, ride: 0, after: "2" } as const;
     expect(parkingAskOf(params(parkingFold("de", ask, null)))).toMatchObject({ ...ask, lang: "de" });
   });
 });
@@ -217,9 +192,11 @@ describe("the station's facilities", () => {
     const said = card(FACILITIES);
     expect(said).toContain("Parkplätze");
     expect(said).toContain("WLAN");
-    expect(said).toContain("Laut DB nicht vorhanden: Taxistand");
+    expect(said).toContain("Laut Deutscher Bahn nicht im Bahnhof: Taxistand");
     expect(said).toContain("Servicetelefon 030 5550100");
-    expect(said).toContain("Hilfe beim Ein- und Aussteigen Personal am Bahnhof · Treffpunkt: „Haupteingang“ Offen bis 18:00");
+    expect(said).toContain("Hilfe beim Ein- und Aussteigen „Anmeldung nötig“ · Personal am Bahnhof · Treffpunkt: „Haupteingang“ Offen bis 18:00");
+    expect(said.split("Hilfe beim Ein- und Aussteigen")).toHaveLength(2);
+    expect(card({ ...FACILITIES, staff: [] })).toContain("Hilfe beim Ein- und Aussteigen „Anmeldung nötig“");
     expect(stationFacts("en", section(FACILITIES)).amenities).toEqual([BLOCKS_COPY.en.station.facilities.flags.parking, BLOCKS_COPY.en.station.facilities.flags.wifi]);
   });
   it("leaves out a facility and a service of a later release, and reads the answer before", () => {

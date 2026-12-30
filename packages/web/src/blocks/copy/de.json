@@ -1085,10 +1085,10 @@
       "capStatic": "{n} Lkw-Plätze (feste Kapazität, kein Live-Wert)",
       "pctShare": "zu {p} belegt",
       "around": "Im Umkreis von {d}: {n}, auch private und solche nur für bestimmte Gruppen",
-      "reserved": "Nicht für alle: {k} von {n}",
-      "nearest": "Gezeigt sind die nächsten {n}, im Umkreis gibt es mehr.",
+      "nearest": "Gezeigt sind die nächsten {n}, im Umkreis kann es mehr geben.",
       "notListed": "Nahe den Anschlussstellen, hier nicht aufgeführt: {n}",
-      "next": "Weitere Parkplätze anzeigen"
+      "next": "Weitere Parkplätze anzeigen",
+      "end": "Ende der Liste"
     },
     "stations": {
       "here": "dieser Bahnhof",
@@ -1777,7 +1777,7 @@
         "no": "Kein stufenfreier Zugang"
       },
       "none": "Für diesen Bahnhof ist keine Ausstattung veröffentlicht.",
-      "absent": "Laut DB nicht vorhanden: {list}",
+      "absent": "Laut Deutscher Bahn nicht im Bahnhof: {list}",
       "phone": "Servicetelefon",
       "desks": {
         "information_desk": "DB Information",
@@ -2351,15 +2351,11 @@
       "hours": "Öffnungszeiten",
       "price": "Preis",
       "maxStay": "Höchstparkdauer",
-      "maxHeight": "Höchste Einfahrtshöhe",
       "spaces": "Plätze",
       "bays": "Behindertenstellplätze",
-      "phone": "Telefon",
-      "website": "Website",
       "updated": "Stand der Angaben",
       "read": "Von uns zuletzt gelesen",
-      "note": "Hinweis",
-      "wheelchair": "Rollstuhl"
+      "note": "Hinweis"
     },
     "always": "rund um die Uhr geöffnet",
     "until": "offen bis {t}",
@@ -2406,11 +2402,6 @@
         "motorhome": "Wohnmobile",
         "bicycle": "Fahrräder"
       }
-    },
-    "wheelchair": {
-      "yes": "zugänglich",
-      "partial": "teilweise zugänglich",
-      "no": "nicht zugänglich"
     }
   }
 }

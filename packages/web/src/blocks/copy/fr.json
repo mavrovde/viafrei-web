@@ -1086,10 +1086,10 @@
       "capStatic": "{n} places poids lourds (capacité fixe, pas une valeur en direct)",
       "pctShare": "occupé à {p}",
       "around": "Dans un rayon de {d} : {n}, y compris les parkings privés ou réservés à certains groupes",
-      "reserved": "Pas pour tous : {k} sur {n}",
-      "nearest": "Les {n} plus proches sont affichés, il y en a d’autres dans ce rayon.",
+      "nearest": "Les {n} plus proches sont affichés, il peut y en avoir d’autres dans ce rayon.",
       "notListed": "Près des échangeurs, non listés ici : {n}",
-      "next": "Afficher d’autres parkings"
+      "next": "Afficher d’autres parkings",
+      "end": "Fin de la liste"
     },
     "stations": {
       "here": "cette gare",
@@ -1778,7 +1778,7 @@
         "no": "Pas d’accès sans marche"
       },
       "none": "Aucun équipement n’est publié pour cette gare.",
-      "absent": "Non disponible selon la DB : {list}",
+      "absent": "Absent de la gare elle-même, selon la Deutsche Bahn : {list}",
       "phone": "Téléphone du service",
       "desks": {
         "information_desk": "Point d’information DB",
@@ -2352,15 +2352,11 @@
       "hours": "Horaires",
       "price": "Prix",
       "maxStay": "Durée maximale",
-      "maxHeight": "Hauteur maximale",
       "spaces": "Places",
       "bays": "Places pour personnes handicapées",
-      "phone": "Téléphone",
-      "website": "Site web",
       "updated": "Informations du",
       "read": "Dernière lecture par nos soins",
-      "note": "Remarque",
-      "wheelchair": "Fauteuil roulant"
+      "note": "Remarque"
     },
     "always": "ouvert 24 h/24",
     "until": "ouvert jusqu’à {t}",
@@ -2407,11 +2403,6 @@
         "motorhome": "camping-cars",
         "bicycle": "vélos"
       }
-    },
-    "wheelchair": {
-      "yes": "accessible",
-      "partial": "partiellement accessible",
-      "no": "non accessible"
     }
   }
 }

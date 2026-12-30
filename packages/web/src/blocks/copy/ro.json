@@ -1115,10 +1115,10 @@
       "capStatic": "{n} locuri pentru camioane (capacitate fixă, nu o valoare în timp real)",
       "pctShare": "ocupat {p}",
       "around": "Pe o rază de {d}: {n}, inclusiv private și doar pentru anumite grupuri",
-      "reserved": "Nu pentru toți: {k} din {n}",
-      "nearest": "Sunt afișate cele mai apropiate {n}, pe această rază mai sunt și altele.",
+      "nearest": "Sunt afișate cele mai apropiate {n}, pe această rază pot fi și altele.",
       "notListed": "Lângă noduri, neenumerate aici: {n}",
-      "next": "Afișează mai multe parcări"
+      "next": "Afișează mai multe parcări",
+      "end": "Sfârșitul listei"
     },
     "stations": {
       "here": "această gară",
@@ -1834,7 +1834,7 @@
         "no": "Fără acces fără trepte"
       },
       "none": "Pentru această gară nu sunt publicate dotări.",
-      "absent": "Conform DB lipsesc: {list}",
+      "absent": "Conform Deutsche Bahn, nu există chiar în gară: {list}",
       "phone": "Telefon de serviciu",
       "desks": {
         "information_desk": "Biroul de informații DB",
@@ -2409,15 +2409,11 @@
       "hours": "Program",
       "price": "Preț",
       "maxStay": "Durata maximă",
-      "maxHeight": "Înălțimea maximă",
       "spaces": "Locuri",
       "bays": "Locuri pentru persoane cu dizabilități",
-      "phone": "Telefon",
-      "website": "Site web",
       "updated": "Date valabile la",
       "read": "Citit ultima dată de noi",
-      "note": "Observație",
-      "wheelchair": "Scaun cu rotile"
+      "note": "Observație"
     },
     "always": "deschis non-stop",
     "until": "deschis până la {t}",
@@ -2464,11 +2460,6 @@
         "motorhome": "autorulote",
         "bicycle": "biciclete"
       }
-    },
-    "wheelchair": {
-      "yes": "accesibil",
-      "partial": "parțial accesibil",
-      "no": "inaccesibil"
     }
   }
 }

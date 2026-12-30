@@ -1145,10 +1145,10 @@
       "capStatic": "{n} miejsc dla ciężarówek (stała pojemność, nie wartość bieżąca)",
       "pctShare": "zajęte w {p}",
       "around": "W promieniu {d}: {n}, także prywatne i tylko dla określonych grup",
-      "reserved": "Nie dla wszystkich: {k} z {n}",
-      "nearest": "Pokazano najbliższe {n}, w tym promieniu jest ich więcej.",
+      "nearest": "Pokazano najbliższe {n}, w tym promieniu może być ich więcej.",
       "notListed": "W pobliżu węzłów, niewymienione tutaj: {n}",
-      "next": "Pokaż więcej parkingów"
+      "next": "Pokaż więcej parkingów",
+      "end": "Koniec listy"
     },
     "stations": {
       "here": "ten dworzec",
@@ -1891,8 +1891,8 @@
         "no": "Brak dostępu bez stopni"
       },
       "none": "Dla tego dworca nie opublikowano wyposażenia.",
-      "absent": "Według DB brak: {list}",
-      "phone": "Telefon serwisowy",
+      "absent": "Według Deutsche Bahn na samym dworcu brak: {list}",
+      "phone": "Telefon obsługi klienta",
       "desks": {
         "information_desk": "Informacja DB",
         "local_service": "Personel na dworcu",
@@ -2467,15 +2467,11 @@
       "hours": "Godziny otwarcia",
       "price": "Cena",
       "maxStay": "Najdłuższy postój",
-      "maxHeight": "Największa wysokość",
       "spaces": "Miejsca",
       "bays": "Miejsca dla osób z niepełnosprawnościami",
-      "phone": "Telefon",
-      "website": "Strona internetowa",
       "updated": "Informacje z dnia",
       "read": "Ostatnio odczytane przez nas",
-      "note": "Uwaga",
-      "wheelchair": "Wózek inwalidzki"
+      "note": "Uwaga"
     },
     "always": "otwarte całą dobę",
     "until": "otwarte do {t}",
@@ -2522,11 +2518,6 @@
         "motorhome": "kamperów",
         "bicycle": "rowerów"
       }
-    },
-    "wheelchair": {
-      "yes": "dostępne",
-      "partial": "częściowo dostępne",
-      "no": "niedostępne"
     }
   }
 }

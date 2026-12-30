@@ -1085,10 +1085,10 @@
       "capStatic": "{n} lorry spaces (fixed capacity, not a live figure)",
       "pctShare": "{p} occupied",
       "around": "Within {d}: {n}, including private ones and those for certain groups only",
-      "reserved": "Not for everyone: {k} of {n}",
-      "nearest": "The nearest {n} are shown, there are more in this radius.",
+      "nearest": "The nearest {n} are shown, there may be more in this radius.",
       "notListed": "Near the junctions, not listed here: {n}",
-      "next": "Show more car parks"
+      "next": "Show more car parks",
+      "end": "End of the list"
     },
     "stations": {
       "here": "this station",
@@ -1777,7 +1777,7 @@
         "no": "No step-free access"
       },
       "none": "No facilities are published for this station.",
-      "absent": "Not available, according to Deutsche Bahn: {list}",
+      "absent": "Not at the station itself, according to Deutsche Bahn: {list}",
       "phone": "Service telephone",
       "desks": {
         "information_desk": "DB information desk",
@@ -2351,15 +2351,11 @@
       "hours": "Opening hours",
       "price": "Price",
       "maxStay": "Longest stay",
-      "maxHeight": "Greatest height",
       "spaces": "Spaces",
       "bays": "Spaces for disabled people",
-      "phone": "Phone",
-      "website": "Website",
       "updated": "Details as of",
       "read": "Last read by us",
-      "note": "Note",
-      "wheelchair": "Wheelchair"
+      "note": "Note"
     },
     "always": "open around the clock",
     "until": "open until {t}",
@@ -2406,11 +2402,6 @@
         "motorhome": "motorhomes",
         "bicycle": "bicycles"
       }
-    },
-    "wheelchair": {
-      "yes": "accessible",
-      "partial": "partly accessible",
-      "no": "not accessible"
     }
   }
 }

@@ -24,8 +24,6 @@ type Hours = {
 type Fee = { readonly charged: boolean | null; readonly text: string | null; readonly hours: string | null };
 type Stay = { readonly unlimited: boolean; readonly minutes: number | null; readonly text: string | null };
 
-type Wheelchair = "yes" | "partial" | "no";
-
 export type PlaceFacts = {
   readonly rule: Rule;
   /** Open or closed now; null where the hours do not say it. */
@@ -33,15 +31,11 @@ export type PlaceFacts = {
   readonly hours: Stated<Hours>;
   readonly fee: Stated<Fee>;
   readonly maxStay: Stated<Stay>;
-  readonly maxHeightM: Stated<number>;
   readonly spaces: Stated<number>;
   /** Bays for disabled people; 0 is stated as none. */
   readonly bays: Stated<number>;
   readonly address: Stated<string>;
   readonly operator: Stated<string>;
-  readonly phone: Stated<string>;
-  readonly website: Stated<string>;
-  readonly wheelchair: Stated<Wheelchair>;
   readonly note: Stated<string>;
   /** When the source last changed the statement; `read`, when we last read it. */
   readonly updated: Date | null;
@@ -78,7 +72,6 @@ function stayOf(v: unknown): Stay | null {
   const stay = { unlimited: v["unlimited"] === true, minutes: minutes !== null && minutes > 0 ? minutes : null, text: str(v["text"]) };
   return stay.unlimited || stay.minutes !== null || stay.text !== null ? stay : null;
 }
-const wheelchairOf = (v: unknown): Wheelchair | null => (v === "yes" || v === "partial" || v === "no" ? v : null);
 const positive = (v: unknown): number | null => {
   const n = num(v);
   return n !== null && n > 0 ? n : null;
@@ -89,13 +82,15 @@ function addressText(street: unknown, no: unknown, zip: unknown, town: unknown):
   const join = (parts: readonly unknown[], by: string): string => parts.flatMap((p) => str(p) ?? []).join(by);
   return str([str(street) === null ? "" : join([street, no], " "), join([zip, town], " ")].filter((t) => t !== "").join(", "));
 }
-/** The address in its parts (`address`, or beside the row's other fields), else as its publisher writes it. */
+const plain = (t: string): string => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+/** The address in its parts (`address`, or beside the row's other fields), and as its publisher writes it where that says anything else. */
 function addressOf(x: Row): Stated<string> {
   const names = ["address", "addressText", "street", "zip", "town"];
   if (names.every((k) => x[k] === undefined)) return undefined;
   const a = objOf(x["address"]);
   const parts = a === null ? addressText(x["street"], x["houseNo"] ?? x["houseNumber"], x["zip"], x["town"]) : addressText(a["street"], a["number"], a["postcode"], a["place"]);
-  return parts ?? str(x["addressText"]);
+  const said = str(x["addressText"]);
+  return parts === null || said === null ? (parts ?? said) : plain(parts).includes(plain(said)) ? parts : `${parts} · ${said}`;
 }
 
 /** Open or closed at `now`: a change the answer named and that has passed since leaves nothing known. */
@@ -118,14 +113,10 @@ export function factsOf(x: Row, now: Date): PlaceFacts {
     hours: field(x, "openingHours", hoursOf),
     fee: field(x, "fee", feeOf),
     maxStay: field(x, "maxStay", stayOf),
-    maxHeightM: field(x, "maxHeightM", positive),
     spaces: field(x, "capacityTotal", positive),
     bays: field(x, "capacityDisabled", count),
     address: addressOf(x),
     operator: field(x, "operator", str),
-    phone: field(x, "phone", str),
-    website: field(x, "website", str),
-    wheelchair: field(x, "wheelchair", wheelchairOf),
     note: field(x, "note", str),
     updated: instant(x["factsUpdatedAt"]),
     read: instant(x["factsReadAt"]),

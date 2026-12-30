@@ -9,7 +9,7 @@ import { type CardContext, type CardView, cardWords, failedView, note, placeCard
 import { baysHtml } from "./parking-bays.js";
 import { parkingFold } from "./parking-next.js";
 import { isInFirstRing, type MappedParking, mappedParkingHtml, mappedParkingOf } from "./parking-osm.js";
-import { rideHtml, splitSites } from "./parking-ride.js";
+import { isRide, rideHtml, splitSites } from "./parking-ride.js";
 import { isWithheld, noSites, siteMarks, type Sites, sitesCredits, sitesHtml } from "./parking-rows.js";
 import { streetParkingHtml } from "./parking-street.js";
 import { ageOf } from "./parts.js";
@@ -32,8 +32,12 @@ function parkingCard({ parking: r, nearby, bays, at: point }: Pick<PlaceCardRead
   const { sites, ride, mapped } = parkingOf(r, nearby);
   const all = sites?.rows ?? [];
   const rows = firstOf(sites)?.rows ?? [];
-  const [at, page] = [point ?? null, slug ?? pageSlug ?? null];
-  const blocks = rideHtml(lang, r, ride, now) + (mapped === null ? "" : mappedParkingHtml(lang, mapped, [...all, ...ride], at, now, page)) + streetParkingHtml(lang, r);
+  // on the town's own page a link to the card would lead back to itself: its line leads to the rows
+  const [at, page] = [point ?? null, (slug ?? null) === null ? (pageSlug ?? null) : null];
+  // the answer holds the nearest of them alone: when it is full there may be more, of the one database or the other
+  const answered = objs(r.data);
+  const further = at !== null && (all.length > rows.length || answered.length >= PLACE_LIMITS.parking) ? parkingFold(lang, { list: "sites", at, from: rows.length, ride: answered.filter(isRide).length, after: null }, page) : "";
+  const blocks = rideHtml(lang, r, ride, now) + (sites === null ? further : "") + (mapped === null ? "" : mappedParkingHtml(lang, mapped, [...all, ...ride], at, now, page)) + streetParkingHtml(lang, r);
   const near = baysHtml(lang, bays, now, slug);
   // that the bays did not come takes nothing from the answer that there is no parking
   if (sites === null && blocks === "" && (near === "" || bays === null)) {
@@ -42,8 +46,6 @@ function parkingCard({ parking: r, nearby, bays, at: point }: Pick<PlaceCardRead
   }
   // a reading its publisher's terms withhold: the row stands without it, and the line says where it is published
   const under = rows.some(isWithheld) ? note(BLOCKS_COPY[lang].place.parking.noLive) : "";
-  // the answer holds the nearest of them alone: when it is full there may be more
-  const further = at !== null && (all.length > rows.length || objs(r.data).length >= PLACE_LIMITS.parking) ? parkingFold(lang, { list: "sites", at, from: rows.length, after: null }, page) : "";
   const main = sites === null ? "" : sitesHtml(lang, "parking", r, { ...sites, rows }, now, fold, further + under);
   return { state: "rows", body: main + blocks + near + staleHtml(lang, r, now), credits: sitesCredits(lang, r, rows, now) };
 }

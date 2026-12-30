@@ -1124,10 +1124,10 @@
       "capStatic": "{n} míst pro nákladní vozy (stálá kapacita, ne aktuální hodnota)",
       "pctShare": "obsazeno na {p}",
       "around": "V okruhu {d}: {n}, včetně soukromých a jen pro určité skupiny",
-      "reserved": "Ne pro všechny: {k} z {n}",
-      "nearest": "Zobrazeno je nejbližších {n}, v okruhu jsou i další.",
+      "nearest": "Zobrazeno je nejbližších {n}, v okruhu mohou být i další.",
       "notListed": "Poblíž sjezdů, zde neuvedeno: {n}",
-      "next": "Zobrazit další parkoviště"
+      "next": "Zobrazit další parkoviště",
+      "end": "Konec seznamu"
     },
     "stations": {
       "here": "toto nádraží",
@@ -1843,8 +1843,8 @@
         "no": "Bez bezbariérového přístupu"
       },
       "none": "Pro toto nádraží není zveřejněno vybavení.",
-      "absent": "Podle DB není k dispozici: {list}",
-      "phone": "Servisní telefon",
+      "absent": "Podle Deutsche Bahn není přímo na nádraží: {list}",
+      "phone": "Zákaznický telefon",
       "desks": {
         "information_desk": "Informace DB",
         "local_service": "Personál na nádraží",
@@ -2418,15 +2418,11 @@
       "hours": "Otevírací doba",
       "price": "Cena",
       "maxStay": "Nejdelší stání",
-      "maxHeight": "Největší výška",
       "spaces": "Místa",
       "bays": "Místa pro osoby s postižením",
-      "phone": "Telefon",
-      "website": "Web",
       "updated": "Údaje ke dni",
       "read": "Naposledy načteno námi",
-      "note": "Poznámka",
-      "wheelchair": "Vozík"
+      "note": "Poznámka"
     },
     "always": "otevřeno nepřetržitě",
     "until": "otevřeno do {t}",
@@ -2473,11 +2469,6 @@
         "motorhome": "obytná auta",
         "bicycle": "jízdní kola"
       }
-    },
-    "wheelchair": {
-      "yes": "přístupné",
-      "partial": "částečně přístupné",
-      "no": "nepřístupné"
     }
   }
 }

@@ -1115,10 +1115,10 @@
       "capStatic": "{n} mjesta za kamione (stalni kapacitet, nije trenutačna vrijednost)",
       "pctShare": "popunjeno {p}",
       "around": "U krugu od {d}: {n}, uključujući privatna i samo za određene skupine",
-      "reserved": "Nije za sve: {k} od {n}",
-      "nearest": "Prikazano je najbližih {n}, u tom krugu ima ih još.",
+      "nearest": "Prikazano je najbližih {n}, u tom krugu može ih biti još.",
       "notListed": "Blizu čvorova, ovdje nije navedeno: {n}",
-      "next": "Prikaži još parkirališta"
+      "next": "Prikaži još parkirališta",
+      "end": "Kraj popisa"
     },
     "stations": {
       "here": "ovaj kolodvor",
@@ -1834,8 +1834,8 @@
         "no": "Nema pristupa bez stuba"
       },
       "none": "Za ovaj kolodvor nije objavljena oprema.",
-      "absent": "Prema DB-u nema: {list}",
-      "phone": "Servisni telefon",
+      "absent": "Prema Deutsche Bahnu na samom kolodvoru nema: {list}",
+      "phone": "Telefon službe za korisnike",
       "desks": {
         "information_desk": "DB informacije",
         "local_service": "Osoblje na kolodvoru",
@@ -2409,15 +2409,11 @@
       "hours": "Radno vrijeme",
       "price": "Cijena",
       "maxStay": "Najdulje parkiranje",
-      "maxHeight": "Najveća visina",
       "spaces": "Mjesta",
       "bays": "Mjesta za osobe s invaliditetom",
-      "phone": "Telefon",
-      "website": "Web-stranica",
       "updated": "Podaci od",
       "read": "Zadnje čitanje kod nas",
-      "note": "Napomena",
-      "wheelchair": "Invalidska kolica"
+      "note": "Napomena"
     },
     "always": "otvoreno 0–24",
     "until": "otvoreno do {t}",
@@ -2447,7 +2443,7 @@
         "visitors": "posjetitelje",
         "customers": "kupce",
         "permit": "vlasnike parkirne dozvole",
-        "residents": "stanare",
+        "residents": "stanovnike",
         "employees": "zaposlenike",
         "disabled": "vlasnike parkirne karte za osobe s invaliditetom",
         "delivery": "dostavu",
@@ -2464,11 +2460,6 @@
         "motorhome": "kampere",
         "bicycle": "bicikle"
       }
-    },
-    "wheelchair": {
-      "yes": "pristupačno",
-      "partial": "djelomično pristupačno",
-      "no": "nije pristupačno"
     }
   }
 }

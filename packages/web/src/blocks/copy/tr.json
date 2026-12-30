@@ -1085,10 +1085,10 @@
       "capStatic": "{n} kamyon yeri (sabit kapasite, canlı değer değil)",
       "pctShare": "{p} dolu",
       "around": "{d} çevresinde: {n}, özel ve yalnızca belirli gruplar için olanlar dahil",
-      "reserved": "Herkes için değil: {k}/{n}",
-      "nearest": "En yakın {n} tanesi gösteriliyor, bu çevrede daha fazlası var.",
+      "nearest": "En yakın {n} tanesi gösteriliyor, bu çevrede daha fazlası olabilir.",
       "notListed": "Kavşakların yakınında, burada listelenmeyen: {n}",
-      "next": "Diğer otoparkları göster"
+      "next": "Diğer otoparkları göster",
+      "end": "Listenin sonu"
     },
     "stations": {
       "here": "bu istasyon",
@@ -1777,7 +1777,7 @@
         "no": "Basamaksız erişim yok"
       },
       "none": "Bu istasyon için olanak bilgisi yayımlanmamış.",
-      "absent": "DB'ye göre yok: {list}",
+      "absent": "Deutsche Bahn’a göre istasyonun kendisinde yok: {list}",
       "phone": "Hizmet telefonu",
       "desks": {
         "information_desk": "DB danışma",
@@ -2351,15 +2351,11 @@
       "hours": "Çalışma saatleri",
       "price": "Ücret",
       "maxStay": "En uzun park süresi",
-      "maxHeight": "En fazla yükseklik",
       "spaces": "Park yerleri",
       "bays": "Engelli park yerleri",
-      "phone": "Telefon",
-      "website": "Web sitesi",
       "updated": "Bilgilerin tarihi",
       "read": "Son okumamız",
-      "note": "Not",
-      "wheelchair": "Tekerlekli sandalye"
+      "note": "Not"
     },
     "always": "24 saat açık",
     "until": "açık, kapanış {t}",
@@ -2406,11 +2402,6 @@
         "motorhome": "motokaravanlar",
         "bicycle": "bisikletler"
       }
-    },
-    "wheelchair": {
-      "yes": "erişilebilir",
-      "partial": "kısmen erişilebilir",
-      "no": "erişilemez"
     }
   }
 }

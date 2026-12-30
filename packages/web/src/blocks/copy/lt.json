@@ -1140,10 +1140,10 @@
       "capStatic": "{n} vietų sunkvežimiams (pastovus talpumas, ne esama reikšmė)",
       "pctShare": "užimta {p}",
       "around": "{d} spinduliu: {n}, įskaitant privačias ir skirtas tik tam tikroms grupėms",
-      "reserved": "Ne visiems: {k} iš {n}",
-      "nearest": "Rodomos artimiausios {n}, šiuo spinduliu jų yra daugiau.",
+      "nearest": "Rodomos artimiausios {n}, šiuo spinduliu jų gali būti daugiau.",
       "notListed": "Prie sankryžų, čia neišvardyta: {n}",
-      "next": "Rodyti daugiau stovėjimo aikštelių"
+      "next": "Rodyti daugiau stovėjimo aikštelių",
+      "end": "Sąrašo pabaiga"
     },
     "stations": {
       "here": "ši stotis",
@@ -1871,7 +1871,7 @@
         "no": "Nėra prieigos be laiptelių"
       },
       "none": "Šiai stočiai įranga neskelbiama.",
-      "absent": "DB duomenimis nėra: {list}",
+      "absent": "„Deutsche Bahn“ duomenimis, pačioje stotyje nėra: {list}",
       "phone": "Paslaugų telefonas",
       "desks": {
         "information_desk": "DB informacija",
@@ -2447,15 +2447,11 @@
       "hours": "Darbo laikas",
       "price": "Kaina",
       "maxStay": "Ilgiausia stovėjimo trukmė",
-      "maxHeight": "Didžiausias aukštis",
       "spaces": "Vietos",
       "bays": "Vietos žmonėms su negalia",
-      "phone": "Telefonas",
-      "website": "Svetainė",
       "updated": "Duomenų data",
       "read": "Paskutinį kartą nuskaitėme",
-      "note": "Pastaba",
-      "wheelchair": "Neįgaliojo vežimėlis"
+      "note": "Pastaba"
     },
     "always": "atidaryta visą parą",
     "until": "atidaryta iki {t}",
@@ -2502,11 +2498,6 @@
         "motorhome": "kemperiams",
         "bicycle": "dviračiams"
       }
-    },
-    "wheelchair": {
-      "yes": "pritaikyta",
-      "partial": "iš dalies pritaikyta",
-      "no": "nepritaikyta"
     }
   }
 }

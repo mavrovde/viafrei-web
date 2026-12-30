@@ -102,6 +102,6 @@ export function mappedParkingHtml(lang: Lang, m: MappedParking, listed: readonly
   const around = m.total === null ? "" : note(fill(c.place.parking.around, { d: distanceText(lang, PLACE_RINGS_M.parking), n: m.total }));
   const first = firstPage(shown);
   const items = first.rows.map((x) => mappedItem(lang, x, at, now));
-  const more = at === null || (first.whole && !m.more) ? "" : parkingFold(lang, { list: "mapped", at, from: items.length, after: null }, page);
+  const more = at === null || (first.whole && !m.more) ? "" : parkingFold(lang, { list: "mapped", at, from: items.length, ride: 0, after: null }, page);
   return `<div class="pcard__osm">${note(c.mw.parking.osm)}${around}${list(items, "osm")}${more}${creditsFor(lang, m.from, new Set(["osm"]))}${offerHtml(lang)}</div>`;
 }

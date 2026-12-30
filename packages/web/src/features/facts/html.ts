@@ -103,11 +103,6 @@ export function phoneHtml(phone: string): string {
   const digits = phone.replace(/\(0\)|[^\d+]/gu, "");
   return digits === "" ? esc(phone) : `<a href="tel:${digits}" translate="no">${esc(phone)}</a>`;
 }
-/** A website by its host; null for an address that is none. */
-function websiteHtml(address: string): string | null {
-  const url = URL.canParse(address) ? new URL(address) : null;
-  return url === null || !/^https?:$/u.test(url.protocol) ? null : `<a href="${esc(url.href)}" rel="nofollow noopener noreferrer" translate="no">${esc(url.host.replace(/^www\./u, ""))}</a>`;
-}
 
 /** A fact as the fold lists it: `html` null, its source does not state it; undefined, the answer does not have it. */
 type Line = { readonly label: string; readonly html: string | null | undefined };
@@ -120,19 +115,15 @@ const shown = <T>(v: T | null | undefined, html: (v: T) => string | null): strin
 export function factsHtml(lang: Lang, f: PlaceFacts, now: Date): string {
   const c = BLOCKS_COPY[lang];
   const { label } = c.facts;
-  const nf = (n: number, digits = 0): string => esc(numberFormat(TAGS[lang], { minimumFractionDigits: digits, maximumFractionDigits: 2 }).format(n));
+  const nf = (n: number): string => esc(numberFormat(TAGS[lang]).format(n));
   const facts: readonly Line[] = [
     { label: label.hours, html: shown(f.hours, () => hoursHtml(lang, f, now)) },
     { label: label.price, html: shown(f.fee, () => feeHtml(lang, f)) },
     { label: label.maxStay, html: shown(f.maxStay, () => stayHtml(lang, f)) },
-    { label: label.maxHeight, html: shown(f.maxHeightM, (m) => `${nf(m, 2)} m`) },
     { label: label.spaces, html: shown(f.spaces, nf) },
     { label: label.bays, html: shown(f.bays, (n) => (n === 0 ? esc(c.facts.none) : nf(n))) },
     { label: c.mw.ask.address, html: shown(f.address, nameHtml) },
     { label: c.place.chargingFilter.operator, html: shown(f.operator, nameHtml) },
-    { label: label.phone, html: shown(f.phone, phoneHtml) },
-    { label: label.website, html: shown(f.website, websiteHtml) },
-    { label: label.wheelchair, html: shown(f.wheelchair, (w) => esc(c.facts.wheelchair[w])) },
     { label: label.note, html: shown(f.note, (t) => saidHtml(lang, t)) },
   ];
   if (facts.every((x) => (x.html ?? null) === null)) return "";
