@@ -2053,18 +2053,12 @@
     "unavailable": "Satiksmes ziņojumus tikko neizdevās nolasīt."
   },
   "energy": {
-    "chargingLead": "Uzlādes stacija ar katru uzlādes punktu: savienotājs, jauda un statuss, ciktāl operators to publicē.",
-    "address": "Adrese",
-    "operator": "Operators",
     "points": "Uzlādes punkti",
     "plug": "Savienotājs",
     "power": "Jauda",
     "state": "Statuss",
     "free": "brīvs",
     "noLive": "Šis operators nepublicē statusu reāllaikā: nav zināms, vai uzlādes punkts ir brīvs.",
-    "town": "Apdzīvota vieta",
-    "land": "Federālā zeme",
-    "exit": "Tuvākais mezgls",
     "nearCharging": "Uzlādes stacijas tuvumā",
     "sources": "Avoti",
     "occupied": "aizņemts",
@@ -2072,7 +2066,6 @@
     "staleOnly": "statuss no {t} — var būt novecojis",
     "type2": "2. tips",
     "stand": "dati uz: {t}",
-    "fuelLead": "Degvielas uzpildes stacija ar adresi, pēdējām paziņotajām cenām un to, kas ir tuvumā.",
     "prices": "Degvielas cenas",
     "loading": "Ielādē cenas …",
     "failed": "Cenas pašlaik nevar iegūt.",
@@ -2268,6 +2261,10 @@
     "charging": {
       "named": "Uzlādes stacija {name}",
       "noun": "Uzlādes stacija",
+      "fastNamed": "Ātrās uzlādes stacija {name}",
+      "fastNoun": "Ātrās uzlādes stacija",
+      "parkNamed": "Uzlādes parks {name}",
+      "parkNoun": "Uzlādes parks",
       "descNamed": "Uzlādes stacija {name}",
       "descNoun": "Uzlādes stacija",
       "titleTown": "{named}, {town}, {spot}",
@@ -2367,6 +2364,8 @@
     "works": "Ceļa darbi pa autobāņiem: {list}.",
     "cities": "Lielākās pilsētas: {list}.",
     "landsBeside": "Kaimiņu federālās zemes: {list}.",
-    "townsBeside": "Kaimiņu apdzīvotās vietas: {list}."
+    "townsBeside": "Kaimiņu apdzīvotās vietas: {list}.",
+    "plugs": "Savienotāji: {list}.",
+    "junction": "Tuvākais mezgls: {list}."
   }
 }

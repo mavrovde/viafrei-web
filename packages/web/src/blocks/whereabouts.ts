@@ -7,14 +7,14 @@ import type { BlockRead } from "./common.js";
 export const LOCATION_PATH = "/v1/location" as const;
 
 /** Where the site lies, as `describeLocation` names it: the town with its page, the Land, the nearest junction. */
-export type Whereabouts = { readonly town: { readonly name: string; readonly slug: string | null; readonly family: string | null } | null; readonly land: { readonly code: string; readonly family: string | null } | null; readonly exit: { readonly road: string; readonly number: string | null; readonly name: string; readonly metres: number; readonly family: string | null } | null };
+export type Whereabouts = { readonly town: { readonly name: string; readonly slug: string | null; readonly family: string | null; /** Whether the point lies in it; else it is the nearest. */ readonly inside: boolean } | null; readonly land: { readonly code: string; readonly family: string | null } | null; readonly exit: { readonly road: string; readonly number: string | null; readonly name: string; readonly metres: number; readonly family: string | null } | null };
 
 type Obj = Readonly<Record<string, unknown>>;
 function townOf(g: Obj | null): Whereabouts["town"] {
   const name = str(g?.["name"]);
   if (name === null) return null;
   const slug = str(g?.["slug"]);
-  return { name, slug: slug !== null && isPlaceSlug(slug) ? slug : null, family: str(g?.["sourceFamily"]) };
+  return { name, slug: slug !== null && isPlaceSlug(slug) ? slug : null, family: str(g?.["sourceFamily"]), inside: g?.["inside"] === true };
 }
 function landOf(st: Obj | null): Whereabouts["land"] {
   const code = str(st?.["code"]);

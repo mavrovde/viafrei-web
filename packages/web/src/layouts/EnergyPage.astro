@@ -82,7 +82,7 @@ if (refills) Astro.locals.hasScript = true;
 >
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={energyCrumbs(kind, lang, name, path, board)} namesFrom={kind === "fuel" ? 2 : 1} />
-  <PageHead h1={h1} h1Name={h1} first={lifted.first} />
+  <PageHead h1={h1} h1Name={head.h1Name ?? ""} h1Where={head.h1Where ?? ""} first={lifted.first} />
   <div class="wrap" set:html={lifted.html} />
   <AroundBlock lang={lang} area={area} path={path} topics={topicsOf(Astro.url.searchParams)} />
   {script && <Ages lang={lang} />}

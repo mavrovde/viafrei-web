@@ -9,19 +9,15 @@ import { junctionLinkHtml, typedJunction, wholeJunction } from "../../blocks/jun
 import { leadHtml, listSentence } from "../../blocks/lead.js";
 import { whenOfRow } from "../../blocks/motorway-first.js";
 import { distanceText } from "../../blocks/place-fuel.js";
+import { named, whereSentence } from "../../blocks/where-lead.js";
 import { whereaboutsOf } from "../../blocks/whereabouts.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { objOf, objs, str } from "../../shared/json.js";
-import { landName, landPath } from "../../shared/lands.js";
 import { motorwayExitPath, motorwayPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
-import { placePath } from "../../site/places.js";
 import { aheadText, exitWaysOf } from "./exit-ways.js";
 import type { PlacedReport } from "./junctions.js";
 import { type Junction, junctionSlug, junctionsBeside } from "./route.js";
-
-/** A link whose words are a name. */
-const named = (href: string, name: string): string => `<a href="${esc(href)}" translate="no">${esc(name)}</a>`;
 
 const WHAT = { closures: "closure", jams: "jam", warnings: "disruption", roadworks: "roadworks" } as const;
 /** What a kind of report without a card of its own is called in the first block. */
@@ -65,16 +61,11 @@ export function exitLeadHtml(lang: Lang, road: string, exit: Junction, junctions
   const kinds: Readonly<Record<string, string>> = c.kinds;
   const kind = kinds[exit.kind];
   const w = whereaboutsOf(objOf(r?.data)?.["whereabouts"]);
-  const inside = objOf(objOf(objOf(r?.data)?.["whereabouts"])?.["gemeinde"])?.["inside"] === true;
-  const land = exit.state ?? w.land?.code ?? null;
-  const page = land === null ? null : landPath(lang, land);
-  const town = w.town === null ? [] : [w.town.slug === null ? nameHtml(w.town.name) : named(placePath(lang, w.town.slug), w.town.name)];
-  const where = [...town, ...(land === null || page === null ? [] : [named(page, landName(lang, land))])];
   const joined = joinedRoads(r);
   return leadHtml([
     kind === undefined ? "" : fillHtml(kind, { name: nameHtml(typedJunction(exit.name)?.name ?? exit.name), road: named(motorwayPath(lang, road), road) }),
     joined.length < 2 ? "" : listSentence(lang, "joins", joined.map((x) => named(motorwayPath(lang, x), x))),
     listSentence(lang, "exits", besideHtml(lang, road, junctions, exit)),
-    where.length === 0 ? "" : fillHtml(w.town === null || inside ? c.town : c.nearTown, { list: where.join(", ") }),
+    whereSentence(lang, w, exit.state ?? w.land?.code ?? null),
   ]);
 }

@@ -1,6 +1,7 @@
 /** The charging sites near a site: which rows of the charging card's answer they are, and their list items. */
 import { esc } from "@viafrei/design";
 import { type BlockRead, withRows } from "../../blocks/common.js";
+import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { arr, isObj, num, str } from "../../shared/json.js";
 import { energyPath } from "../../site/energy.js";
@@ -51,9 +52,13 @@ export function nearShown(near: BlockRead | null, own: Site): readonly NearSite[
   return near === null ? [] : nearSitesOf(near.data, own).filter((n) => credited.has(n.family)).slice(0, ENERGY_ALTERNATIVES_SHOWN);
 }
 
-export const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;
+const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;
+
+/** The sites nearby as a page of a charging site or of a fuel station lists them, nearest first; "" for none. */
+export const nearHtml = (lang: Lang, near: readonly NearSite[]): string =>
+  near.length === 0 ? "" : `<h2>${esc(BLOCKS_COPY[lang].energy.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => nearItem(lang, n)).join("")}</ul>`;
 
 /** A nearby site's list item: its page link and its distance. */
-export function nearItem(lang: Lang, n: NearSite): string {
+function nearItem(lang: Lang, n: NearSite): string {
   return `<li>${link(energyPath("charging", lang, n.slug), n.label)} <span class="energypage__dist">${esc(distanceText(lang, n.metres))}</span></li>`;
 }

@@ -2110,18 +2110,12 @@
     "unavailable": "Nie udało się teraz odczytać komunikatów drogowych."
   },
   "energy": {
-    "chargingLead": "Stacja ładowania z każdym punktem ładowania: wtyczka, moc i status, o ile operator go publikuje.",
-    "address": "Adres",
-    "operator": "Operator",
     "points": "Punkty ładowania",
     "plug": "Wtyczka",
     "power": "Moc",
     "state": "Status",
     "free": "wolny",
     "noLive": "Ten operator nie publikuje statusu na żywo: nie wiadomo, czy punkt ładowania jest wolny.",
-    "town": "Miejscowość",
-    "land": "Kraj związkowy",
-    "exit": "Najbliższy węzeł",
     "nearCharging": "Stacje ładowania w pobliżu",
     "sources": "Źródła",
     "occupied": "zajęty",
@@ -2129,7 +2123,6 @@
     "staleOnly": "stan z {t} — może nieaktualny",
     "type2": "Typ 2",
     "stand": "stan {t}",
-    "fuelLead": "Stacja paliw z adresem, ostatnio zgłoszonymi cenami i tym, co jest w pobliżu.",
     "prices": "Ceny paliw",
     "loading": "Ładowanie cen …",
     "failed": "Cen nie można teraz pobrać.",
@@ -2326,6 +2319,10 @@
     "charging": {
       "named": "Stacja ładowania {name}",
       "noun": "Stacja ładowania",
+      "fastNamed": "Stacja szybkiego ładowania {name}",
+      "fastNoun": "Stacja szybkiego ładowania",
+      "parkNamed": "Hub ładowania {name}",
+      "parkNoun": "Hub ładowania",
       "descNamed": "Stacja ładowania {name}",
       "descNoun": "Stacja ładowania",
       "titleTown": "{named}, {town}, {spot}",
@@ -2425,6 +2422,8 @@
     "works": "Roboty drogowe według autostrad: {list}.",
     "cities": "Największe miasta: {list}.",
     "landsBeside": "Sąsiednie kraje związkowe: {list}.",
-    "townsBeside": "Sąsiednie miejscowości: {list}."
+    "townsBeside": "Sąsiednie miejscowości: {list}.",
+    "plugs": "Wtyczki: {list}.",
+    "junction": "Najbliższy węzeł: {list}."
   }
 }

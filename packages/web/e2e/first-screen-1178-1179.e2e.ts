@@ -64,9 +64,11 @@ describe("#1178 the first viewport", () => {
     expect(m.statusEnd).toBeLessThanOrEqual(PHONE.height);
     await ctx.close();
   });
-  it("a fuel station: the heading, its address and map; no price in the served page", async () => {
+  it("a fuel station: the heading in at most two lines, its lead and map; no price in the served page", async () => {
     const path = `/de/fuel/${AUTOHOF_FUEL_SLUG}`;
     const { ctx, page } = await open(path);
+    const lines = await page.locator("main h1").evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+    expect(lines).toBeLessThanOrEqual(2);
     const m = { h1Top: Math.round((await page.locator("main h1").boundingBox())!.y), firstEnd: await end(page, ".energypage__first") };
     measured["fuel"] = m;
     expect(m.firstEnd).toBeLessThanOrEqual(PHONE.height);

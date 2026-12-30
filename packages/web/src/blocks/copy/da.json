@@ -1996,18 +1996,12 @@
     "unavailable": "Trafikmeldingerne kunne ikke læses lige nu."
   },
   "energy": {
-    "chargingLead": "Ladestationen med hvert ladepunkt: stik, effekt og status, i det omfang operatøren offentliggør den.",
-    "address": "Adresse",
-    "operator": "Operatør",
     "points": "Ladepunkter",
     "plug": "Stik",
     "power": "Effekt",
     "state": "Status",
     "free": "ledig",
     "noLive": "Denne operatør offentliggør ingen live-status: om et ladepunkt er ledigt, er ukendt.",
-    "town": "By",
-    "land": "Delstat",
-    "exit": "Nærmeste frakørsel",
     "nearCharging": "Ladestationer i nærheden",
     "sources": "Kilder",
     "occupied": "optaget",
@@ -2015,7 +2009,6 @@
     "staleOnly": "status fra {t} — måske forældet",
     "type2": "Type 2",
     "stand": "pr. {t}",
-    "fuelLead": "Tankstationen med adresse, de senest meldte priser og det, der er i nærheden.",
     "prices": "Brændstofpriser",
     "loading": "Priserne indlæses …",
     "failed": "Priserne kan ikke hentes lige nu.",
@@ -2210,6 +2203,10 @@
     "charging": {
       "named": "Ladestation {name}",
       "noun": "Ladestation",
+      "fastNamed": "Lynladestation {name}",
+      "fastNoun": "Lynladestation",
+      "parkNamed": "Ladepark {name}",
+      "parkNoun": "Ladepark",
       "descNamed": "Ladestation {name}",
       "descNoun": "Ladestation",
       "titleTown": "{named}, {town}, {spot}",
@@ -2309,6 +2306,8 @@
     "works": "Vejarbejder pr. motorvej: {list}.",
     "cities": "Største byer: {list}.",
     "landsBeside": "Tilgrænsende delstater: {list}.",
-    "townsBeside": "Nabobyer: {list}."
+    "townsBeside": "Nabobyer: {list}.",
+    "plugs": "Stik: {list}.",
+    "junction": "Nærmeste frakørsel: {list}."
   }
 }

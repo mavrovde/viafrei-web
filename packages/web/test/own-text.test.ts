@@ -8,6 +8,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { listMotorways } from "../e2e/api-world-motorway.js";
+import { AUTOHOF_FUEL_SLUG } from "../e2e/energy-autohof.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { headingOf, headingParts } from "../src/site/meta.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -28,6 +29,8 @@ const KINDS: Readonly<Record<string, Kind>> = {
   state: { file: "state/[slug].astro", subjects: of("state", ["nordrhein-westfalen", "bayern", "hessen"]), equalMax: 98, sharedMax: 3_400, ownMin: 90 },
   station: { file: "station/[slug].astro", subjects: of("station", ["koeln-hbf", "bonn-hbf", "aachen-hbf"]), equalMax: 97, sharedMax: 19_300, ownMin: 800 },
   road: { file: "road/[...rest].astro", subjects: of("road", ["b51", "b9", "b1"], "rest"), equalMax: 98, sharedMax: 1_800, ownMin: 40 },
+  charging: { file: "charging/[slug].astro", subjects: of("charging", ["rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", "tanke-cologne-caecilienstr-yzbmbnvyvh", "enbw-mobility-ag-co-kg-koeln-max-planck-str-mkvswbnuzp"]), equalMax: 98, sharedMax: 30_000, ownMin: 90 },
+  fuel: { file: "fuel/[slug].astro", subjects: of("fuel", [AUTOHOF_FUEL_SLUG, "aral-fulda-hauptstrasse-wcmsxofnfs"]), equalMax: 98, sharedMax: 30_000, ownMin: 90 },
 };
 
 /** The words a reader sees in the page's body: without scripts, templates and the sources' credit lines, which are each source's own. */
@@ -82,6 +85,14 @@ describe.each(Object.entries(KINDS))("the pages of a %s", (name, kind) => {
     for (const { path, html } of pages.get(name) ?? []) {
       const h1 = text(all(html, "main h1")[0] ?? { text: "" }).trim();
       const title = text(all(html, "head title")[0] ?? { text: "" });
+      if (name === "charging" || name === "fuel") {
+        // the object, then where it is: the names of the title, each said (`EnergyHeading`)
+        const words = headingOf(title).split(/[\s,]+/u);
+        const lead = text(first(html, "p.pagelead")!);
+        expect(words.filter((w) => !`${h1} ${lead}`.includes(w)), `${path}: ${h1} | ${title}`).toEqual([]);
+        expect(h1, path).toMatch(name === "fuel" ? /Tankstelle|Rastanlage/u : /[Ll]ade(?:station|park)/u);
+        continue;
+      }
       if (name === "state") continue; // its heading is a line of its own words (`state.title`)
       expect(headingOf(title).startsWith(headingParts(h1).object.replace(/:$/u, "")) || h1.startsWith(headingOf(title)), `${path}: ${h1} | ${title}`).toBe(true);
       expect(h1, path).toMatch(/: \S/u);

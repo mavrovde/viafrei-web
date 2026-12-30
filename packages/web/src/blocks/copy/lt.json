@@ -2090,18 +2090,12 @@
     "unavailable": "Eismo pranešimų ką tik nepavyko nuskaityti."
   },
   "energy": {
-    "chargingLead": "Įkrovimo stotelė su kiekvienu įkrovimo tašku: jungtis, galia ir būsena, kiek ją skelbia operatorius.",
-    "address": "Adresas",
-    "operator": "Operatorius",
     "points": "Įkrovimo taškai",
     "plug": "Jungtis",
     "power": "Galia",
     "state": "Būsena",
     "free": "laisvas",
     "noLive": "Šis operatorius neskelbia būsenos realiuoju laiku: ar įkrovimo taškas laisvas, nežinoma.",
-    "town": "Vietovė",
-    "land": "Federacinė žemė",
-    "exit": "Artimiausia sankryža",
     "nearCharging": "Įkrovimo stotelės netoliese",
     "sources": "Šaltiniai",
     "occupied": "užimta",
@@ -2109,7 +2103,6 @@
     "staleOnly": "būsena iš {t} — gali būti pasenusi",
     "type2": "2 tipas",
     "stand": "duomenys: {t}",
-    "fuelLead": "Degalinė su adresu, paskutinėmis praneštomis kainomis ir tuo, kas yra netoliese.",
     "prices": "Degalų kainos",
     "loading": "Kainos įkeliamos …",
     "failed": "Kainų šiuo metu gauti nepavyksta.",
@@ -2306,6 +2299,10 @@
     "charging": {
       "named": "Įkrovimo stotelė {name}",
       "noun": "Įkrovimo stotelė",
+      "fastNamed": "Greitojo įkrovimo stotelė {name}",
+      "fastNoun": "Greitojo įkrovimo stotelė",
+      "parkNamed": "Įkrovimo parkas {name}",
+      "parkNoun": "Įkrovimo parkas",
       "descNamed": "Įkrovimo stotelė {name}",
       "descNoun": "Įkrovimo stotelė",
       "titleTown": "{named}, {town}, {spot}",
@@ -2405,6 +2402,8 @@
     "works": "Kelio darbai pagal greitkelius: {list}.",
     "cities": "Didžiausi miestai: {list}.",
     "landsBeside": "Gretimos federalinės žemės: {list}.",
-    "townsBeside": "Gretimos vietovės: {list}."
+    "townsBeside": "Gretimos vietovės: {list}.",
+    "plugs": "Jungtys: {list}.",
+    "junction": "Artimiausia sankryža: {list}."
   }
 }

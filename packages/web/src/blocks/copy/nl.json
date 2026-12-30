@@ -1996,18 +1996,12 @@
     "unavailable": "De verkeersmeldingen konden nu niet worden gelezen."
   },
   "energy": {
-    "chargingLead": "Het laadstation met elk laadpunt: stekker, vermogen en status, voor zover de exploitant die publiceert.",
-    "address": "Adres",
-    "operator": "Exploitant",
     "points": "Laadpunten",
     "plug": "Stekker",
     "power": "Vermogen",
     "state": "Status",
     "free": "vrij",
     "noLive": "Deze exploitant publiceert geen live status: of een laadpunt vrij is, is onbekend.",
-    "town": "Plaats",
-    "land": "Deelstaat",
-    "exit": "Dichtstbijzijnde aansluiting",
     "nearCharging": "Laadstations in de buurt",
     "sources": "Bronnen",
     "occupied": "bezet",
@@ -2015,7 +2009,6 @@
     "staleOnly": "status van {t} — mogelijk verouderd",
     "type2": "Type 2",
     "stand": "stand {t}",
-    "fuelLead": "Het tankstation met adres, de laatst gemelde prijzen en wat er in de buurt is.",
     "prices": "Brandstofprijzen",
     "loading": "Prijzen worden geladen …",
     "failed": "De prijzen zijn nu niet op te halen.",
@@ -2210,6 +2203,10 @@
     "charging": {
       "named": "Laadstation {name}",
       "noun": "Laadstation",
+      "fastNamed": "Snellaadstation {name}",
+      "fastNoun": "Snellaadstation",
+      "parkNamed": "Laadplein {name}",
+      "parkNoun": "Laadplein",
       "descNamed": "Laadstation {name}",
       "descNoun": "Laadstation",
       "titleTown": "{named}, {town}, {spot}",
@@ -2309,6 +2306,8 @@
     "works": "Wegwerkzaamheden per snelweg: {list}.",
     "cities": "Grootste steden: {list}.",
     "landsBeside": "Aangrenzende deelstaten: {list}.",
-    "townsBeside": "Naburige plaatsen: {list}."
+    "townsBeside": "Naburige plaatsen: {list}.",
+    "plugs": "Stekkers: {list}.",
+    "junction": "Dichtstbijzijnde aansluiting: {list}."
   }
 }

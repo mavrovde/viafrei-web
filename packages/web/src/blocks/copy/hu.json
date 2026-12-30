@@ -1996,18 +1996,12 @@
     "unavailable": "A forgalmi bejelentéseket most nem sikerült beolvasni."
   },
   "energy": {
-    "chargingLead": "A töltőállomás minden töltőponttal: csatlakozó, teljesítmény és állapot, amennyiben az üzemeltető közzéteszi.",
-    "address": "Cím",
-    "operator": "Üzemeltető",
     "points": "Töltőpontok",
     "plug": "Csatlakozó",
     "power": "Teljesítmény",
     "state": "Állapot",
     "free": "szabad",
     "noLive": "Ez az üzemeltető nem tesz közzé élő állapotot: nem ismert, hogy egy töltőpont szabad-e.",
-    "town": "Település",
-    "land": "Szövetségi tartomány",
-    "exit": "Legközelebbi csomópont",
     "nearCharging": "Töltőállomások a közelben",
     "sources": "Források",
     "occupied": "foglalt",
@@ -2015,7 +2009,6 @@
     "staleOnly": "állapot ideje: {t} — esetleg elavult",
     "type2": "2-es típus",
     "stand": "állapot: {t}",
-    "fuelLead": "A benzinkút a címével, a legutóbb jelentett árakkal és azzal, ami a közelben van.",
     "prices": "Üzemanyagárak",
     "loading": "Árak betöltése …",
     "failed": "Az árak most nem kérhetők le.",
@@ -2210,6 +2203,10 @@
     "charging": {
       "named": "{name} töltőállomás",
       "noun": "Töltőállomás",
+      "fastNamed": "{name} gyorstöltő állomás",
+      "fastNoun": "Gyorstöltő állomás",
+      "parkNamed": "{name} töltőpark",
+      "parkNoun": "Töltőpark",
       "descNamed": "{name} töltőállomás",
       "descNoun": "Töltőállomás",
       "titleTown": "{named}, {town}, {spot}",
@@ -2309,6 +2306,8 @@
     "works": "Útépítések autópályánként: {list}.",
     "cities": "Legnagyobb városok: {list}.",
     "landsBeside": "Szomszédos tartományok: {list}.",
-    "townsBeside": "Szomszédos települések: {list}."
+    "townsBeside": "Szomszédos települések: {list}.",
+    "plugs": "Csatlakozók: {list}.",
+    "junction": "Legközelebbi csomópont: {list}."
   }
 }

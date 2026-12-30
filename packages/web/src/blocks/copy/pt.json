@@ -1997,18 +1997,12 @@
     "unavailable": "Não foi possível ler as ocorrências de trânsito neste momento."
   },
   "energy": {
-    "chargingLead": "O posto de carregamento com cada ponto de carregamento: ficha, potência e estado, na medida em que o operador o publica.",
-    "address": "Morada",
-    "operator": "Operador",
     "points": "Pontos de carregamento",
     "plug": "Ficha",
     "power": "Potência",
     "state": "Estado",
     "free": "livre",
     "noLive": "Este operador não publica estado em tempo real: não se sabe se um ponto de carregamento está livre.",
-    "town": "Localidade",
-    "land": "Estado federado",
-    "exit": "Nó mais próximo",
     "nearCharging": "Postos de carregamento próximos",
     "sources": "Fontes",
     "occupied": "ocupado",
@@ -2016,7 +2010,6 @@
     "staleOnly": "estado das {t} — possivelmente desatualizado",
     "type2": "Tipo 2",
     "stand": "dados das {t}",
-    "fuelLead": "O posto de combustível com a morada, os últimos preços comunicados e o que há nas proximidades.",
     "prices": "Preços dos combustíveis",
     "loading": "A carregar preços …",
     "failed": "Os preços não podem ser obtidos agora.",
@@ -2211,6 +2204,10 @@
     "charging": {
       "named": "Posto de carregamento {name}",
       "noun": "Posto de carregamento",
+      "fastNamed": "Posto de carregamento rápido {name}",
+      "fastNoun": "Posto de carregamento rápido",
+      "parkNamed": "Hub de carregamento {name}",
+      "parkNoun": "Hub de carregamento",
       "descNamed": "Posto de carregamento {name}",
       "descNoun": "Posto de carregamento",
       "titleTown": "{named}, {town}, {spot}",
@@ -2310,6 +2307,8 @@
     "works": "Obras por autoestrada: {list}.",
     "cities": "Maiores cidades: {list}.",
     "landsBeside": "Estados federados vizinhos: {list}.",
-    "townsBeside": "Localidades vizinhas: {list}."
+    "townsBeside": "Localidades vizinhas: {list}.",
+    "plugs": "Fichas: {list}.",
+    "junction": "Nó mais próximo: {list}."
   }
 }

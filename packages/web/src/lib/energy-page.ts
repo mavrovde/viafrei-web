@@ -19,8 +19,11 @@ const ENERGY_PAGE_SHAPE = /^<section class="energypage energypage--(fuel|chargin
 export type EnergyHead = {
   /** The fragment without the head attributes. */
   readonly html: string;
-  /** #1178: the short heading the fragment names; else the title's. */
+  /** The heading the fragment names (`blocks/heads.ts` `EnergyHeading`), its object; else the title's. */
   readonly h1: string | null;
+  /** The part of `h1` that is a proper name, and where the object is. */
+  readonly h1Name: string | null;
+  readonly h1Where: string | null;
   readonly title: string | null;
   readonly description: string | null;
   readonly name: string | null;
@@ -43,10 +46,10 @@ const coord = (v: string | null, limit: number): number | null => {
 /** The head off a page's fragment, and the fragment without it. A fragment about another page (kind or slug) yields no head. */
 export function energyHeadOf(fragment: string, kind: EnergyKind, slug: string): EnergyHead {
   const root = ENERGY_PAGE_SHAPE.exec(fragment);
-  const none = { html: fragment, h1: null, title: null, description: null, name: null, lastmod: null, street: null, postcode: null, city: null, lat: null, lon: null };
+  const none = { html: fragment, h1: null, h1Name: null, h1Where: null, title: null, description: null, name: null, lastmod: null, street: null, postcode: null, city: null, lat: null, lon: null };
   if (root === null) return none;
   const attrs = root[2] ?? "";
-  const kept = attrs.replace(/ data-(?:kind|slug|h1|title|description|name|robots|lastmod|street|postcode|city|lat|lon)="[^"]*"/g, "");
+  const kept = attrs.replace(/ data-(?:kind|slug|h1|h1-name|h1-where|title|description|name|robots|lastmod|street|postcode|city|lat|lon)="[^"]*"/g, "");
   const html = `<section class="energypage energypage--${root[1] ?? kind}" id="energypage"${kept}>${fragment.slice(root[0].length)}`;
   if (root[1] !== kind || attributeOf(attrs, "data-kind") !== kind || attributeOf(attrs, "data-slug") !== slug) return { ...none, html };
   const name = shownValue(attributeOf(attrs, "data-name"), 100);
@@ -54,6 +57,8 @@ export function energyHeadOf(fragment: string, kind: EnergyKind, slug: string): 
   return {
     html,
     h1: shownValue(attributeOf(attrs, "data-h1"), 120),
+    h1Name: shownValue(attributeOf(attrs, "data-h1-name"), 120),
+    h1Where: shownValue(attributeOf(attrs, "data-h1-where"), 200),
     name,
     title: shownValue(attributeOf(attrs, "data-title"), ENERGY_HEAD_TITLE_LIMIT),
     description: shownValue(attributeOf(attrs, "data-description"), ENERGY_HEAD_DESCRIPTION_LIMIT),

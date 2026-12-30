@@ -25,7 +25,7 @@ export function listHtml(lang: Lang, items: readonly string[]): string {
   return list;
 }
 
-type ListSentence = "town" | "exits" | "joins" | "address" | "lines" | "tracks" | "motorways" | "stations" | "towns" | "lands" | "closures" | "jams" | "works" | "cities" | "landsBeside" | "townsBeside";
+type ListSentence = "town" | "junction" | "plugs" | "exits" | "joins" | "address" | "lines" | "tracks" | "motorways" | "stations" | "towns" | "lands" | "closures" | "jams" | "works" | "cities" | "landsBeside" | "townsBeside";
 /** A sentence of the lead that names a list; "" for an empty one. */
 export const listSentence = (lang: Lang, key: ListSentence, items: readonly string[]): string => (items.length === 0 ? "" : fillHtml(BLOCKS_COPY[lang].lead[key], { list: listHtml(lang, items) }));
 

@@ -60,10 +60,10 @@ describe("a point's prices", () => {
     expect(plain(pricesLine("de", [point()], false, NOW))).toContain("Preisstand nicht angegeben");
   });
   it.each(LIVE_LANGS)("%s: a fee the answer only says to exist is said to exist, on a card and on the site's page", (lang) => {
-    const site = (furtherFee: unknown, o: Raw = {}): string[] => ["one", "all"].map((p) => {
+    const site = (furtherFee: unknown, o: Raw = {}): string[] => {
       const s = siteOf({ id: "s1", sourceFamily: "alpha", chargePoints: [{ furtherFee, prices: raw(o), connectors: [] }] })!;
-      return plain(chargingBlockHtml(lang, s, NOW, "", null, p as "one" | "all"));
-    });
+      return [plain(chargingBlockHtml(lang, s, NOW, "")), plain(pricesLine(lang, s.points, true, NOW))];
+    };
     const { further } = BLOCKS_COPY[lang].place.charging.prices;
     for (const html of site(true)) expect(html).toContain(`, ${further}`);
     // an amount that cannot be read is no fee that is named

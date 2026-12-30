@@ -184,7 +184,9 @@ describe("1. a charging site's and a fuel station's head fits, whole sentences, 
     expect(chargingHead("de", avu, { kw: "22 kW", fast: false, plugs: [], points: true }).description).toContain(": Laden mit bis zu 22 kW. Mit Adresse");
     expect(chargingHead("de", avu, { kw: null, fast: false, plugs: [], points: true }).description).toContain(": Standort und Angaben zur Ladestation auf einen Blick.");
     // the town is left out of the title when the operator's name holds it
-    expect(chargingHead("de", { who: "Stadtwerke Bochum", own: null, street: "Ostring 28", postcode: "44787", town: "Bochum" }, { kw: "150 kW", fast: true, plugs: ["CCS2", type2("de")], points: true }).title).toBe("Stadtwerke Bochum Ladestation, Ostring 28 – ViaFrei");
+    expect(chargingHead("de", { who: "Stadtwerke Bochum", own: null, street: "Ostring 28", postcode: "44787", town: "Bochum" }, { kw: "150 kW", fast: true, plugs: ["CCS2", type2("de")], points: true }).title).toBe("Stadtwerke Bochum Schnellladestation, Ostring 28 – ViaFrei");
+    // the plain noun where the longer one would cost the street or the town
+    expect(chargingHead("de", { who: "Stadtwerke Bochum", own: null, street: "Neue Ostringstr. 28", postcode: "45525", town: "Hattingen" }, { kw: "150 kW", fast: true, plugs: [], points: true }).title).toBe("Stadtwerke Bochum Ladestation Hattingen, Neue Ostringstr. 28");
     const aral = AUDIT_FUEL[0] as EnergySubject;
     expect(fuelHead("de", aral, true)).toEqual({
       title: "ARAL Tankstelle Walldorf, Heidelberger Str. 2 – ViaFrei",

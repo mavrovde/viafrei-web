@@ -20,6 +20,8 @@ export type Site = {
   readonly postcode: string | null;
   readonly city: string | null;
   readonly points: readonly Point[];
+  /** `ChargingSite.terms.open247`: open around the clock, as the register states its hours; false where nothing says so. */
+  readonly wholeDay: boolean;
   readonly family: string;
   /** `ChargingSite.bay`: the on-street bay sensors beside the charger, when any report. */
   readonly bay: BayTally | null;
@@ -76,7 +78,7 @@ export function siteOf(data: unknown): Site | null {
     const types = arr(p["connectors"]).flatMap((c) => (isObj(c) && typeof c["type"] === "string" ? [c["type"]] : []));
     return { state: stateOf(av?.["state"]), at: at === null || Number.isNaN(Date.parse(at)) ? null : new Date(at), maxKw: num(p["maxPowerKw"]), plugs: connectorsOf(types), published: av !== null, prices: pricesOf(p["prices"], p["furtherFee"]) };
   });
-  return { id, slug: str(data["slug"]), name: str(data["name"]), operator: str(data["operator"]), lat: num(loc["lat"]), lon: num(loc["lon"]), street: str(a["street"]), number: str(a["number"]), postcode: str(a["postcode"]), city: str(a["city"]), points, family, bay: bayOf(data["bay"]), ended: endedOf(data["sourceEnded"]), published: str(data["sourceVersion"]) };
+  return { id, slug: str(data["slug"]), name: str(data["name"]), operator: str(data["operator"]), lat: num(loc["lat"]), lon: num(loc["lon"]), street: str(a["street"]), number: str(a["number"]), postcode: str(a["postcode"]), city: str(a["city"]), points, wholeDay: isObj(data["terms"]) && data["terms"]["open247"] === true, family, bay: bayOf(data["bay"]), ended: endedOf(data["sourceEnded"]), published: str(data["sourceVersion"]) };
 }
 
 export function tallyOf(points: readonly Point[]): Tally {

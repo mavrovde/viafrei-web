@@ -2053,18 +2053,12 @@
     "unavailable": "Prometne obavijesti trenutačno se nisu mogle pročitati."
   },
   "energy": {
-    "chargingLead": "Punionica sa svakim mjestom punjenja: utikač, snaga i stanje, koliko ga operator objavljuje.",
-    "address": "Adresa",
-    "operator": "Operator",
     "points": "Mjesta punjenja",
     "plug": "Utikač",
     "power": "Snaga",
     "state": "Stanje",
     "free": "slobodno",
     "noLive": "Ovaj operator ne objavljuje stanje u stvarnom vremenu: nije poznato je li mjesto punjenja slobodno.",
-    "town": "Mjesto",
-    "land": "Savezna zemlja",
-    "exit": "Najbliži čvor",
     "nearCharging": "Punionice u blizini",
     "sources": "Izvori",
     "occupied": "zauzeto",
@@ -2072,7 +2066,6 @@
     "staleOnly": "stanje od {t} — možda zastarjelo",
     "type2": "Tip 2",
     "stand": "stanje {t}",
-    "fuelLead": "Benzinska postaja s adresom, posljednjim prijavljenim cijenama i onim što je u blizini.",
     "prices": "Cijene goriva",
     "loading": "Učitavanje cijena …",
     "failed": "Cijene se trenutačno ne mogu dohvatiti.",
@@ -2268,6 +2261,10 @@
     "charging": {
       "named": "Punionica {name}",
       "noun": "Punionica",
+      "fastNamed": "Brza punionica {name}",
+      "fastNoun": "Brza punionica",
+      "parkNamed": "Hub za punjenje {name}",
+      "parkNoun": "Hub za punjenje",
       "descNamed": "Punionica {name}",
       "descNoun": "Punionica",
       "titleTown": "{named}, {town}, {spot}",
@@ -2367,6 +2364,8 @@
     "works": "Radovi po autocestama: {list}.",
     "cities": "Najveći gradovi: {list}.",
     "landsBeside": "Susjedne savezne pokrajine: {list}.",
-    "townsBeside": "Susjedna mjesta: {list}."
+    "townsBeside": "Susjedna mjesta: {list}.",
+    "plugs": "Utikači: {list}.",
+    "junction": "Najbliži čvor: {list}."
   }
 }

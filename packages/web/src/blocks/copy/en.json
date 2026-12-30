@@ -1996,18 +1996,12 @@
     "unavailable": "The traffic reports could not be read just now."
   },
   "energy": {
-    "chargingLead": "The charging station with every charge point: plug, power and status, as far as the operator publishes it.",
-    "address": "Address",
-    "operator": "Operator",
     "points": "Charge points",
     "plug": "Plug",
     "power": "Power",
     "state": "Status",
     "free": "free",
     "noLive": "This operator publishes no live status: whether a charge point is free is unknown.",
-    "town": "Town",
-    "land": "Federal state",
-    "exit": "Nearest junction",
     "nearCharging": "Charging stations nearby",
     "sources": "Sources",
     "occupied": "occupied",
@@ -2015,7 +2009,6 @@
     "staleOnly": "status from {t} — possibly out of date",
     "type2": "Type 2",
     "stand": "as of {t}",
-    "fuelLead": "The fuel station with its address, its last reported prices and what is nearby.",
     "prices": "Fuel prices",
     "loading": "Loading prices …",
     "failed": "The prices cannot be fetched right now.",
@@ -2210,6 +2203,10 @@
     "charging": {
       "named": "{name} charging station",
       "noun": "Charging station",
+      "fastNamed": "{name} fast charging station",
+      "fastNoun": "Fast charging station",
+      "parkNamed": "{name} charging hub",
+      "parkNoun": "Charging hub",
       "descNamed": "{name} charging station",
       "descNoun": "Charging station",
       "titleTown": "{named} {town}, {spot}",
@@ -2309,6 +2306,8 @@
     "works": "Roadworks by motorway: {list}.",
     "cities": "Largest towns: {list}.",
     "landsBeside": "Neighbouring federal states: {list}.",
-    "townsBeside": "Neighbouring towns: {list}."
+    "townsBeside": "Neighbouring towns: {list}.",
+    "plugs": "Plugs: {list}.",
+    "junction": "Nearest junction: {list}."
   }
 }

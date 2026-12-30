@@ -2053,18 +2053,12 @@
     "unavailable": "Mesajele de trafic nu au putut fi citite acum."
   },
   "energy": {
-    "chargingLead": "Stația de încărcare cu fiecare punct de încărcare: conector, putere și stare, în măsura în care operatorul o publică.",
-    "address": "Adresă",
-    "operator": "Operator",
     "points": "Puncte de încărcare",
     "plug": "Conector",
     "power": "Putere",
     "state": "Stare",
     "free": "liber",
     "noLive": "Acest operator nu publică starea în timp real: nu se știe dacă un punct de încărcare este liber.",
-    "town": "Localitate",
-    "land": "Land federal",
-    "exit": "Cea mai apropiată ieșire",
     "nearCharging": "Stații de încărcare în apropiere",
     "sources": "Surse",
     "occupied": "ocupat",
@@ -2072,7 +2066,6 @@
     "staleOnly": "stare de la {t} — posibil depășită",
     "type2": "Tip 2",
     "stand": "la {t}",
-    "fuelLead": "Benzinăria cu adresa, ultimele prețuri raportate și ce se află în apropiere.",
     "prices": "Prețuri carburanți",
     "loading": "Se încarcă prețurile …",
     "failed": "Prețurile nu pot fi obținute acum.",
@@ -2268,6 +2261,10 @@
     "charging": {
       "named": "Stația de încărcare {name}",
       "noun": "Stație de încărcare",
+      "fastNamed": "Stația de încărcare rapidă {name}",
+      "fastNoun": "Stație de încărcare rapidă",
+      "parkNamed": "Hubul de încărcare {name}",
+      "parkNoun": "Hub de încărcare",
       "descNamed": "Stația de încărcare {name}",
       "descNoun": "Stație de încărcare",
       "titleTown": "{named}, {town}, {spot}",
@@ -2367,6 +2364,8 @@
     "works": "Șantiere pe autostrăzi: {list}.",
     "cities": "Cele mai mari orașe: {list}.",
     "landsBeside": "Landuri vecine: {list}.",
-    "townsBeside": "Localități vecine: {list}."
+    "townsBeside": "Localități vecine: {list}.",
+    "plugs": "Conectori: {list}.",
+    "junction": "Cea mai apropiată ieșire: {list}."
   }
 }

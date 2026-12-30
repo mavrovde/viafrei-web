@@ -119,12 +119,13 @@ describe("where a point lies", () => {
   const TOWN = { name: " Kassel ", slug: "kassel", sourceFamily: "bkg" };
   const EXIT = { road: "A7", number: "77", name: "Kassel-Nord", distanceM: 900, sourceFamily: "bast" };
   it("its town, its Land and its junction, each only where it is whole", () => {
-    expect(whereaboutsOf({ gemeinde: TOWN, state: { code: "06", sourceFamily: "bkg" }, junction: EXIT })).toEqual({ town: { name: "Kassel", slug: "kassel", family: "bkg" }, land: { code: "06", family: "bkg" }, exit: { road: "A7", number: "77", name: "Kassel-Nord", metres: 900, family: "bast" } });
+    expect(whereaboutsOf({ gemeinde: TOWN, state: { code: "06", sourceFamily: "bkg" }, junction: EXIT })).toEqual({ town: { name: "Kassel", slug: "kassel", family: "bkg", inside: false }, land: { code: "06", family: "bkg" }, exit: { road: "A7", number: "77", name: "Kassel-Nord", metres: 900, family: "bast" } });
     expect([null, {}, { gemeinde: { slug: "kassel" }, state: { code: "17" }, junction: { ...EXIT, road: "B7" } }].map(whereaboutsOf)).toEqual(Array.from({ length: 3 }, () => ({ town: null, land: null, exit: null })));
+    expect(whereaboutsOf({ gemeinde: { ...TOWN, inside: true } }).town?.inside).toBe(true);
     for (const lost of ["road", "name", "distanceM"]) expect(whereaboutsOf({ junction: { ...EXIT, [lost]: null } }).exit, lost).toBeNull();
   });
   it("a town whose page the site cannot address has no page", () => {
-    expect([whereaboutsOf({ gemeinde: { name: "Kassel", slug: "Kassel/Mitte" } }).town, whereaboutsOf({ gemeinde: { name: "Kassel" } }).town]).toEqual([{ name: "Kassel", slug: null, family: null }, { name: "Kassel", slug: null, family: null }]);
+    expect([whereaboutsOf({ gemeinde: { name: "Kassel", slug: "Kassel/Mitte" } }).town, whereaboutsOf({ gemeinde: { name: "Kassel" } }).town]).toEqual([{ name: "Kassel", slug: null, family: null, inside: false }, { name: "Kassel", slug: null, family: null, inside: false }]);
   });
 
   const W = { gemeinde: TOWN, state: { code: "06" }, junction: EXIT };

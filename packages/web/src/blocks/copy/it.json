@@ -1997,18 +1997,12 @@
     "unavailable": "Al momento non è stato possibile leggere le segnalazioni sul traffico."
   },
   "energy": {
-    "chargingLead": "La stazione di ricarica con ogni punto di ricarica: presa, potenza e stato, per quanto l’operatore lo pubblica.",
-    "address": "Indirizzo",
-    "operator": "Gestore",
     "points": "Punti di ricarica",
     "plug": "Presa",
     "power": "Potenza",
     "state": "Stato",
     "free": "libero",
     "noLive": "Questo gestore non pubblica uno stato in tempo reale: non si sa se un punto di ricarica è libero.",
-    "town": "Località",
-    "land": "Land",
-    "exit": "Svincolo più vicino",
     "nearCharging": "Stazioni di ricarica nelle vicinanze",
     "sources": "Fonti",
     "occupied": "occupato",
@@ -2016,7 +2010,6 @@
     "staleOnly": "stato delle {t} — forse non aggiornato",
     "type2": "Tipo 2",
     "stand": "aggiornato alle {t}",
-    "fuelLead": "Il distributore con il suo indirizzo, gli ultimi prezzi segnalati e ciò che c’è nelle vicinanze.",
     "prices": "Prezzi dei carburanti",
     "loading": "Caricamento prezzi …",
     "failed": "I prezzi non sono disponibili al momento.",
@@ -2211,6 +2204,10 @@
     "charging": {
       "named": "Stazione di ricarica {name}",
       "noun": "Stazione di ricarica",
+      "fastNamed": "Stazione di ricarica rapida {name}",
+      "fastNoun": "Stazione di ricarica rapida",
+      "parkNamed": "Hub di ricarica {name}",
+      "parkNoun": "Hub di ricarica",
       "descNamed": "Stazione di ricarica {name}",
       "descNoun": "Stazione di ricarica",
       "titleTown": "{named}, {town}, {spot}",
@@ -2310,6 +2307,8 @@
     "works": "Cantieri per autostrada: {list}.",
     "cities": "Città più grandi: {list}.",
     "landsBeside": "Länder confinanti: {list}.",
-    "townsBeside": "Località vicine: {list}."
+    "townsBeside": "Località vicine: {list}.",
+    "plugs": "Prese: {list}.",
+    "junction": "Svincolo più vicino: {list}."
   }
 }

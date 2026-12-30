@@ -1996,18 +1996,12 @@
     "unavailable": "Die Verkehrsmeldungen konnten gerade nicht gelesen werden."
   },
   "energy": {
-    "chargingLead": "Die Ladestation mit jedem Ladepunkt: Stecker, Leistung und Status, soweit der Betreiber ihn veröffentlicht.",
-    "address": "Adresse",
-    "operator": "Betreiber",
     "points": "Ladepunkte",
     "plug": "Stecker",
     "power": "Leistung",
     "state": "Status",
     "free": "frei",
     "noLive": "Dieser Betreiber veröffentlicht keinen Live-Status: Ob ein Ladepunkt frei ist, ist unbekannt.",
-    "town": "Ort",
-    "land": "Bundesland",
-    "exit": "Nächste Anschlussstelle",
     "nearCharging": "Ladestationen in der Nähe",
     "sources": "Quellen",
     "occupied": "belegt",
@@ -2015,7 +2009,6 @@
     "staleOnly": "Status von {t} — möglicherweise veraltet",
     "type2": "Typ 2",
     "stand": "Stand {t}",
-    "fuelLead": "Die Tankstelle mit Adresse, ihren zuletzt gemeldeten Preisen und dem, was in der Nähe ist.",
     "prices": "Kraftstoffpreise",
     "loading": "Preise werden geladen …",
     "failed": "Die Preise sind gerade nicht abrufbar.",
@@ -2210,6 +2203,10 @@
     "charging": {
       "named": "{name} Ladestation",
       "noun": "Ladestation",
+      "fastNamed": "{name} Schnellladestation",
+      "fastNoun": "Schnellladestation",
+      "parkNamed": "{name} Ladepark",
+      "parkNoun": "Ladepark",
       "descNamed": "{name} Ladestation",
       "descNoun": "Ladestation",
       "titleTown": "{named} {town}, {spot}",
@@ -2309,6 +2306,8 @@
     "works": "Baustellen je Autobahn: {list}.",
     "cities": "Größte Städte: {list}.",
     "landsBeside": "Angrenzende Bundesländer: {list}.",
-    "townsBeside": "Nachbarorte: {list}."
+    "townsBeside": "Nachbarorte: {list}.",
+    "plugs": "Stecker: {list}.",
+    "junction": "Nächste Anschlussstelle: {list}."
   }
 }

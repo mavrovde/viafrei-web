@@ -32,35 +32,35 @@ describe("what the answer says of the station", () => {
   });
 });
 
-const TOWN = { name: "Köln", slug: "koeln", sourceFamily: "town" };
+const TOWN = { name: "Köln", slug: "koeln", inside: true, sourceFamily: "town" };
 const WHERE = { gemeinde: TOWN, state: { code: "05", sourceFamily: "land" }, junction: { road: "A4", number: "12", name: "Köln-Ost", distanceM: 2_000, sourceFamily: "exit" } };
 const located = (o: Row = {}) => answer({ ...WHERE, ...o }, ["town", "land", "exit", "anders"]);
 const siteNear = (n: number, o: Row = {}): Row => ({ id: `c${String(n)}`, slug: `laden-${String(n)}`, operator: `Lader ${String(n)}`, distanceM: n * 100, sourceFamily: "alpha", ...o });
 
 describe("the page", () => {
   const page = (o: Row = {}, where: Said | null = null, near: ReturnType<typeof answer> | null = null): string => renderFuelPage("de", SLUG, answer(one(o), [TK, "anders"], { meta: { notes: NOTES } }), fuelStationOf(one(o))!, where === null ? null : (where as ReturnType<typeof answer>), near);
-  const facts = (html: string): string[] => each(html, "li").slice(0, 5);
+  const lead = (html: string): string => each(html, "p", "lead pagelead").join("|");
 
-  it("its address first, with the map, and that it never closes; an unknown one is a dash and no first line", () => {
+  it("its hours and address first, with the map; of a station neither is known of, nothing", () => {
     const html = page({ aroundTheClock: true });
-    expect(each(html, "p", "energypage__first")).toEqual(["Weg 1, 50667 Köln · Karte · Rund um die Uhr geöffnet"]);
-    expect(facts(html)).toEqual(["Adresse: Weg 1, 50667 Köln · Karte", "Rund um die Uhr geöffnet"]);
-    expect(each(page(), "p", "energypage__first")).toEqual(["Weg 1, 50667 Köln · Karte"]);
-    expect(facts(page())).toHaveLength(1);
+    expect(each(html, "p", "energypage__first")).toEqual(["Karte"]);
+    expect(lead(html)).toBe("Rund um die Uhr geöffnet. Adresse: Weg 1, 50667 Köln.");
+    expect(each(page(), "p", "energypage__first")).toEqual(["Karte"]);
+    expect(lead(page())).toBe("Adresse: Weg 1, 50667 Köln.");
     const bare = page({ address: null });
-    expect([facts(bare), bare.includes("page-first")]).toEqual([["Adresse: –"], false]);
-    expect(each(page({ address: null, aroundTheClock: true }), "p", "energypage__first")).toEqual(["Rund um die Uhr geöffnet"]);
+    expect([lead(bare), bare.includes("page-first")]).toEqual(["", false]);
+    expect(lead(page({ address: null, aroundTheClock: true }))).toBe("Rund um die Uhr geöffnet.");
   });
   it("where it lies, each fact with its source's line and no other", () => {
     const html = page({}, located());
-    expect(facts(html)).toEqual(["Adresse: Weg 1, 50667 Köln · Karte", "Ort: Köln", "Bundesland: Nordrhein-Westfalen", "Nächste Anschlussstelle: A4 12 Köln-Ost 2,0 km"]);
-    expect(links(html).slice(2, 5)).toEqual(["Köln -> /de/place/koeln", "Nordrhein-Westfalen -> /de/state/nordrhein-westfalen", expect.stringMatching(/^A4 12 Köln-Ost -> \/de\/.*a4.*/u) as string]);
+    expect(lead(html)).toBe("Adresse: Weg 1, 50667 Köln. Lage: Köln, Nordrhein-Westfalen. Nächste Anschlussstelle: A4 12 Köln-Ost (2,0 km).");
+    expect(links(html).slice(0, 3)).toEqual(["Köln -> /de/place/koeln", "Nordrhein-Westfalen -> /de/state/nordrhein-westfalen", expect.stringMatching(/^A4 12 Köln-Ost -> \/de\/.*a4.*/u) as string]);
     const credited = (h: string): string[] => ["town", "land", "exit", "anders"].filter((f) => h.includes(`Amt ${f},`));
     expect(credited(html)).toEqual(["town", "land", "exit"]);
     const none = page({}, located({ gemeinde: null, state: null, junction: null }));
-    expect([facts(none).length, credited(none)]).toEqual([1, []]);
+    expect([lead(none), credited(none)]).toEqual(["Adresse: Weg 1, 50667 Köln.", []]);
     const some = page({}, located({ gemeinde: { ...TOWN, slug: null }, state: { code: "17" }, junction: { ...WHERE.junction, number: null } }));
-    expect(facts(some).slice(1)).toEqual(["Ort: Köln", "Nächste Anschlussstelle: A4 Köln-Ost 2,0 km"]);
+    expect(lead(some)).toBe("Adresse: Weg 1, 50667 Köln. Lage: Köln. Nächste Anschlussstelle: A4 Köln-Ost (2,0 km).");
     expect(links(some).some((x) => x.includes("/place/"))).toBe(false);
   });
   it("its point stands in the head when it is known", () => {

@@ -2062,18 +2062,12 @@
     "unavailable": "Dopravní hlášení se teď nepodařilo přečíst."
   },
   "energy": {
-    "chargingLead": "Nabíjecí stanice s každým nabíjecím bodem: konektor, výkon a stav, pokud jej provozovatel zveřejňuje.",
-    "address": "Adresa",
-    "operator": "Provozovatel",
     "points": "Nabíjecí body",
     "plug": "Konektor",
     "power": "Výkon",
     "state": "Stav",
     "free": "volný",
     "noLive": "Tento provozovatel nezveřejňuje stav v reálném čase: zda je nabíjecí bod volný, není známo.",
-    "town": "Obec",
-    "land": "Spolková země",
-    "exit": "Nejbližší sjezd",
     "nearCharging": "Nabíjecí stanice v okolí",
     "sources": "Zdroje",
     "occupied": "obsazeno",
@@ -2081,7 +2075,6 @@
     "staleOnly": "stav z {t} — možná zastaralý",
     "type2": "Typ 2",
     "stand": "stav {t}",
-    "fuelLead": "Čerpací stanice s adresou, naposledy hlášenými cenami a tím, co je v okolí.",
     "prices": "Ceny pohonných hmot",
     "loading": "Načítání cen …",
     "failed": "Ceny teď nelze získat.",
@@ -2277,6 +2270,10 @@
     "charging": {
       "named": "Nabíjecí stanice {name}",
       "noun": "Nabíjecí stanice",
+      "fastNamed": "Rychlonabíjecí stanice {name}",
+      "fastNoun": "Rychlonabíjecí stanice",
+      "parkNamed": "Nabíjecí hub {name}",
+      "parkNoun": "Nabíjecí hub",
       "descNamed": "Nabíjecí stanice {name}",
       "descNoun": "Nabíjecí stanice",
       "titleTown": "{named}, {town}, {spot}",
@@ -2376,6 +2373,8 @@
     "works": "Práce na silnici podle dálnic: {list}.",
     "cities": "Největší města: {list}.",
     "landsBeside": "Sousední spolkové země: {list}.",
-    "townsBeside": "Sousední města a obce: {list}."
+    "townsBeside": "Sousední města a obce: {list}.",
+    "plugs": "Konektory: {list}.",
+    "junction": "Nejbližší sjezd: {list}."
   }
 }

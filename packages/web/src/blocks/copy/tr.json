@@ -1996,18 +1996,12 @@
     "unavailable": "Trafik bildirimleri şu anda okunamadı."
   },
   "energy": {
-    "chargingLead": "Her şarj noktasıyla şarj istasyonu: fiş, güç ve işletmecinin yayımladığı ölçüde durum.",
-    "address": "Adres",
-    "operator": "İşletmeci",
     "points": "Şarj noktaları",
     "plug": "Fiş",
     "power": "Güç",
     "state": "Durum",
     "free": "boş",
     "noLive": "Bu işletmeci canlı durum yayımlamıyor: bir şarj noktasının boş olup olmadığı bilinmiyor.",
-    "town": "Yer",
-    "land": "Eyalet",
-    "exit": "En yakın kavşak",
     "nearCharging": "Yakındaki şarj istasyonları",
     "sources": "Kaynaklar",
     "occupied": "dolu",
@@ -2015,7 +2009,6 @@
     "staleOnly": "{t} tarihli durum — güncel olmayabilir",
     "type2": "Tip 2",
     "stand": "{t} itibarıyla",
-    "fuelLead": "Adresi, son bildirilen fiyatları ve yakınındakilerle akaryakıt istasyonu.",
     "prices": "Akaryakıt fiyatları",
     "loading": "Fiyatlar yükleniyor …",
     "failed": "Fiyatlar şu anda alınamıyor.",
@@ -2210,6 +2203,10 @@
     "charging": {
       "named": "{name} şarj istasyonu",
       "noun": "Şarj istasyonu",
+      "fastNamed": "{name} hızlı şarj istasyonu",
+      "fastNoun": "Hızlı şarj istasyonu",
+      "parkNamed": "{name} şarj parkı",
+      "parkNoun": "Şarj parkı",
       "descNamed": "{name} şarj istasyonu",
       "descNoun": "Şarj istasyonu",
       "titleTown": "{named}, {town}, {spot}",
@@ -2309,6 +2306,8 @@
     "works": "Otoyollara göre yol çalışmaları: {list}.",
     "cities": "En büyük şehirler: {list}.",
     "landsBeside": "Komşu eyaletler: {list}.",
-    "townsBeside": "Komşu yerleşimler: {list}."
+    "townsBeside": "Komşu yerleşimler: {list}.",
+    "plugs": "Fişler: {list}.",
+    "junction": "En yakın kavşak: {list}."
   }
 }
