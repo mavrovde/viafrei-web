@@ -95,7 +95,8 @@ describe("#1043 (c) the stops around Köln Hbf", () => {
     expect(await link.getAttribute("href")).toBe("/en/station/koeln-hbf/stop/de-05315-12001");
     await page.context().close();
     const stop = await open("en", "/en/station/koeln-hbf/stop/de-05315-12001");
-    expect(await stop.locator("h1 [translate=no]").textContent()).toBe("Breslauer Platz/Hbf");
+    // both names of the heading, the stop's and its station's, each marked as one
+    expect(await stop.locator("h1 [translate=no]").allTextContents()).toEqual(["Breslauer Platz/Hbf", "Köln Hbf"]);
     // owner 2026-12-22: every stop page is indexable, so it carries no robots meta; its canonical is its own address
     expect(await stop.locator('meta[name="robots"]').count()).toBe(0);
     expect(await stop.locator('link[rel="canonical"]').getAttribute("href")).toBe("https://viafrei.de/en/station/koeln-hbf/stop/de-05315-12001");
