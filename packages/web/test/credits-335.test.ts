@@ -50,7 +50,7 @@ describe("each function that prints a line prints its notes", () => {
   it("a broken address links nothing: the source is named in plain text", () => {
     for (const bad of ["https://example.org/a b", "https://", "http://example.org", " https://example.org"]) {
       const line = credits.creditsOf({ lang: "de", meta: META }, [source("alpha", { sourceUrl: bad, licenceUrl: bad })]);
-      expect([all(line, "p.credit").map(text).join("").includes("Line of alpha"), all(line, `a[href="${bad}"]`).length, all(line, "a:not(.credit__entry)").length], bad).toEqual([true, 0, 0]);
+      expect([all(line, "p.credit").map(text).join("").includes("Line of alpha"), all(line, `a[href="${bad}"]`).length, all(line, "a").filter((e) => e.attrs["class"] !== "credit__entry").length], bad).toEqual([true, 0, 0]);
     }
   });
   it("a note stands in the line of its own source", () => {

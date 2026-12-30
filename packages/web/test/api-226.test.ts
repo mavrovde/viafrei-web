@@ -51,7 +51,7 @@ describe("what a town states of its speed checks", () => {
       const li = all(html, "li").map(text);
       expect(li.find((l) => l.includes("Weg 1"))).toContain(`${w.counts.cases}: ${new Intl.NumberFormat(TAGS[lang]).format(5000)} (2024)`);
       expect(li.find((l) => l.includes("Weg 2"))).toContain(w.reason);
-      if (lang !== "de") expect(all(html, "q[lang=de]").map(text)).toContain("Schulweg");
+      if (lang !== "de") expect(all(html, 'q[lang="de"]').map(text)).toContain("Schulweg");
       const notes = all(html, ".pcard__note").map(text);
       expect(notes).toContain(w.past);
       expect(notes).toContain(`${w.page} (Beispielstadt)`);

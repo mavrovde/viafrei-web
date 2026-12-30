@@ -71,7 +71,7 @@ describe("#1120: the card sources on Köln's place page", () => {
     expect(new Set(lines).size, "each line once").toBe(lines.length);
     for (const t of lines) expect(REGISTER.some((r) => t.includes(r)), `a folded line is the register's own string in full: ${t}`).toBe(true);
     expect(all(list, ".credit__note"), "a line with a condition note is never folded").toHaveLength(0);
-    expect(all(list, 'a[rel~="license"]').length, "licence links inside").toBeGreaterThan(5);
+    expect(all(list, "a").filter((e) => (e.attrs["rel"] ?? "").split(" ").includes("license")).length, "licence links inside").toBeGreaterThan(5);
     expect(all(list, "p.tile__licence").length, "the share-alike line inside").toBeGreaterThan(0);
     // nothing in it waits for a script
     expect(all(list, "template")).toHaveLength(0);

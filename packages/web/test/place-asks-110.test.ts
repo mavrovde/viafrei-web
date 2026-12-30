@@ -143,7 +143,9 @@ describe("the place cards' question lines from the API (#110 AC1, AC4)", () => {
       if (id in a.watch) want.push(`${a.label}: ${fill(a.watch[id as keyof typeof a.watch], { place: "Köln" })}`);
       expect(asks(e), `${lang} ${id}`).toEqual(want);
       // the place's name is the data's, never translated; the watch line is marked as one
-      expect(all(e, ".pcard__q span[translate=no]").map((s) => text(s)).every((s) => s === "Köln"), id).toBe(true);
+      const named = all(e, '.pcard__q span[translate="no"]').map((s) => text(s));
+      expect(named.length, id).toBe([a.q[id], ...(want.length > 1 ? [a.watch[id as keyof typeof a.watch]] : [])].filter((q) => q.includes("{place}")).length);
+      expect(named.every((s) => s === "Köln"), id).toBe(true);
       expect(all(e, ".pcard__ask--watch").length, id).toBe(want.length - 1);
     }
   });
