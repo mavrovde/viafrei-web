@@ -442,8 +442,10 @@ export function judge(lang: string, page: PageText, verbatim: readonly string[],
     // a source named again on a page stands short there (`shortCredit`): the publisher and the licence
     if (publishers.has(norm(text).replace(/, ODbL$/u, ""))) continue;
     // the German a translated note keeps (a body's name, the publisher's words quoted) and a name in view beside a card's
-    // line of sources ("<publisher>, © <publisher> (ODbL)") are parts of a licence text
-    const parts = norm(text).replace(/ \((?:ODbL|MTS-K|SID)\)$/u, "").replace(/^„([\s\S]*)“$/u, "$1").split(", © ");
+    // line of sources ("<publisher>, © <publisher> (ODbL)") are parts of a licence text; before a licence's label the
+    // names stand in either order ("© <publisher>, <publisher> (ODbL)")
+    const bare = norm(text).replace(/ \((?:ODbL|MTS-K|SID)\)$/u, "");
+    const parts = bare.replace(/^„([\s\S]*)“$/u, "$1").split(bare === norm(text) ? ", © " : /, (?:© )?/u);
     if (parts.every((p) => p.length > 3 && licence.some((l) => l.includes(p)))) continue;
     let rest = norm(text);
     for (const l of licence) rest = rest.split(l).join(" ");
