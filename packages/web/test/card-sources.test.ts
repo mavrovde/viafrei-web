@@ -204,6 +204,8 @@ describe("what stands in view beside the line", () => {
     it("asks nobody to read it with a name, but where a class does; its notes are read inside", () => {
       expect([namesSource(madeOf(credits([TOWN]))), namesSource(madeOf(credits([OSM])))]).toEqual([false, true]);
       expect(namesSource(madeOf(credits([TOWN], {}, ["Ungeprüfte Punktmessungen."])))).toBe(false);
+      const own = credits([TOWN], { [TOWN.family]: ["Ungeprüfte Punktmessungen."] });
+      expect([namesSource(madeOf(own)), namesSource(own)]).toEqual([false, true]);
       expect(inView(card(madeOf(credits([TOWN], {}, ["Ungeprüfte Punktmessungen."]))))).toBe("");
     });
   });
