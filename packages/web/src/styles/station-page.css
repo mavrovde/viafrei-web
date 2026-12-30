@@ -7,7 +7,7 @@
 .stpage { display: grid; gap: var(--s-3); }
 .stpage__kicker, .stpage__label, .stpage__stand, .stpage__note { color: var(--fg-muted); font-size: var(--fs-0); }
 .stpage__jump ul { list-style: none; padding: 0; margin: var(--s-2) 0 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
-.stpage__jump a { display: inline-block; min-height: var(--target); line-height: var(--target); }
+.stpage__jump a { display: inline-block; min-height: var(--target); padding-block: calc((var(--target) - 1lh) / 2); }
 .stpage__card { scroll-margin-top: var(--s-4); }
 .stpage__lead, .stpage__block { margin: 0 0 var(--s-2); }
 .stpage__h3 { font-size: var(--fs-1); margin: var(--s-3) 0 var(--s-1); }
@@ -28,7 +28,7 @@
 .stpage-index .stpage-search { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; margin-block: var(--s-3); }
 .stpage-index .stpage-search input { min-height: var(--target); flex: 1 1 14rem; max-width: 24rem; }
 .stpage-list { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--s-1) var(--s-3); }
-.stpage-list a { display: inline-block; min-height: var(--target); line-height: var(--target); }
+.stpage-list a { display: inline-block; min-height: var(--target); padding-block: calc((var(--target) - 1lh) / 2); }
 .stpage-land h3 { font-size: var(--fs-1); margin: var(--s-3) 0 var(--s-1); }
 /* #1042: the live part — the chips, the board with Mein Gleis, the lifts, the step-free view. A state is a symbol AND a word, never colour alone. */
 .stlive { display: grid; gap: var(--s-3); }
@@ -59,7 +59,7 @@
 .stlive__dests .chip { text-decoration: none; min-height: var(--target); }
 .stlive__dests .chip[aria-current="true"] { background: var(--surface-2); font-weight: var(--weight-strong); }
 .stlive__checks { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; }
-.stlive__reset { display: inline-block; min-height: var(--target); line-height: var(--target); }
+.stlive__reset { display: inline-block; min-height: var(--target); padding-block: calc((var(--target) - 1lh) / 2); }
 /* #1092: every travel mode has one look on every board (the word or the line name says it; the frame only groups) */
 .stlive__board del { color: var(--fg-muted); }
 .stlive__board ins { text-decoration: none; }
@@ -129,7 +129,7 @@
 .stlive__letter { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: var(--weight-strong); font-size: var(--fs-0); }
 .stlive__stopmeta, .stlive__roads .stlive__stand { color: var(--fg-muted); font-size: var(--fs-0); margin: 0 0 var(--s-1); }
 .stlive__all, .stlive__back { margin: var(--s-1) 0 0; }
-.stlive__all a, .stlive__back a { display: inline-block; min-height: var(--target); line-height: var(--target); }
+.stlive__all a, .stlive__back a { display: inline-block; min-height: var(--target); padding-block: calc((var(--target) - 1lh) / 2); }
 .stlive__roads { margin-top: var(--s-3); }
 .stlive__ring { font-size: var(--fs-0); margin: var(--s-2) 0 var(--s-1); }
 /* #988: the rail Ampel's line lamps under the station's status line, each a link that filters the board */
@@ -140,4 +140,4 @@
 /* #1182: the stations near the visitor, between the search and the stations most delayed now */
 .station-near-slot { margin: var(--s-3) 0; }
 .station-near { display: flex; flex-direction: column; gap: var(--s-2); }
-.station-near .stpage__list a { display: inline-block; min-height: var(--target); line-height: var(--target); }
+.station-near .stpage__list a { display: inline-block; min-height: var(--target); padding-block: calc((var(--target) - 1lh) / 2); }

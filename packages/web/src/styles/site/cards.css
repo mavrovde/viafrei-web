@@ -243,6 +243,9 @@
 .pcard__foot { margin-top: auto; padding-top: var(--s-2); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--s-1); }
 /* #1120: the one sources component — a short line, then the full lines folded in a native disclosure (opened in print) */
 .sources__line { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
+.sources__line > a { display: inline-block; min-height: 24px; } /* the whole line is the link: tall enough to tap (WCAG 2.5.8) */
+/* a block's foot without a fold of its own ends in its lines: the next heading keeps its distance */
+:is(.motorway__foot, .station-top__foot):not(:has(> .sources)) { margin-bottom: var(--s-4); }
 .sources { font-size: var(--fs-0); color: var(--fg-muted); }
 .sources > summary { cursor: pointer; min-height: 24px; }
 /* the page's one list of credits (`lib/page-credits.ts`): a card's link opens it, in a browser that opens no fold by itself too */
