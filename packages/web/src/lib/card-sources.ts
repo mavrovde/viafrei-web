@@ -19,9 +19,9 @@ import { isLang } from "../i18n/index.js";
 import { notesLine, registerCreditHtml } from "../shared/credit-lines.js";
 import { inViewOf } from "../shared/licence-class.js";
 import { BUILT_CREDITS, licenceNameOf } from "../site/source-list.js";
-import { CardSources, CREDIT_OPENS, MARKED_OPENS, noticeIn, pagePlaceOf, PageView, SOURCES_LINE } from "./sources-line.js";
+import { CardSources, MARKED_OPENS, noticeIn, pagePlaceOf, PageView, SOURCES_LINE } from "./sources-line.js";
 
-const CREDITS = [...CREDIT_OPENS, ...MARKED_OPENS];
+const CREDITS = MARKED_OPENS;
 /** The elements this rewrite reads whole: a piece of a page never ends inside one. */
 export const CREDIT_FORMS = [...CREDITS, SOURCES_LINE] as const;
 

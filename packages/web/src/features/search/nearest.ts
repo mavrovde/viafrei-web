@@ -1,4 +1,5 @@
 /** 2.5.8 (AC 4): the names nearest what was typed, when the search found nothing. */
+import { unsaidOf } from "../../lib/sources-line.js";
 import { apiLangOf } from "../../api/client.js";
 import { contextOf } from "../../blocks/common.js";
 import { creditsOf } from "../../shared/credit-lines.js";
@@ -19,5 +20,5 @@ export async function nearestNames(lang: Lang, raw: string, o: SearchApi, ms: nu
   const read = a === null ? null : readOf(a);
   if (a === null || read === null) return null;
   const names = [...new Set(strs(envelopeOf(a)?.["suggestions"]).map((x) => x.trim()))].filter((x) => x !== "");
-  return names.length === 0 ? null : { names, credits: creditsOf(contextOf(lang, read)) };
+  return names.length === 0 ? null : { names, credits: unsaidOf(read.meta.attribution.length, creditsOf(contextOf(lang, read))) };
 }

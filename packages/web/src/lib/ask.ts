@@ -33,6 +33,8 @@ export type AskProjection = {
   readonly attribution: string;
   /** The register ids of the sources that answered; each is credited by its short catalogue line. */
   readonly sources: readonly string[];
+  /** Those of them whose rows the sentence states or counts; absent: the answer does not say, and only a single source is it. */
+  readonly shown?: readonly string[];
   readonly notes?: readonly AskNote[];
   /** The sentence summarises the sources' values: each is credited by its `altered` line (#744, data-steward C1). */
   readonly summarised?: true;

@@ -60,9 +60,9 @@ function summaryOf(lang: Lang, r: BlockRead, rows: readonly Situation[], now: Da
 }
 
 /** The sources that say something of their data at the place (`road-statements.ts`), but the operator's own and those of the road context, which have their own card and block. */
-function statingRows(r: BlockRead): readonly { readonly sourceFamily: string }[] {
+function statingOf(r: BlockRead): readonly string[] {
   const context = new Set(objs(r.meta.around?.["roadContext"]).map((x) => x["sourceFamily"]));
-  return statingFamilies(r, (f) => AUTOBAHN_CARD_FAMILIES.has(f) || context.has(f)).map((sourceFamily) => ({ sourceFamily }));
+  return statingFamilies(r, (f) => AUTOBAHN_CARD_FAMILIES.has(f) || context.has(f));
 }
 
 /** `around`: the city's measured traffic and the road context, blocks of their own after the card's rows, also after its error. */
@@ -74,12 +74,12 @@ function roadsCard(lang: Lang, r: BlockRead | null, around: string, now: Date, p
   const lorry = placeLorry(lang, r);
   const rest = lorry.html + staleHtml(lang, r, now) + around;
   // no row: every source the answer names is credited, unless the lorry networks' credits stand in the foot
-  if (rows.length === 0) return { state: "none", body: lead(said) + rest, credits: footOf(lang, r, lorry.foot.length === 0 ? [] : statingRows(r), true, lorry) };
+  if (rows.length === 0) return { state: "none", body: lead(said) + rest, credits: footOf(lang, r, [], true, lorry, lorry.foot.length + lorry.asked.length === 0 ? [] : statingOf(r)) };
   const gapNote = BLOCKS_COPY[lang].gap.note;
   return {
     state: "rows",
     body: lead(said) + cardList(roadItems(lang, r, split.listed, page), fold) + (lacksSources(r) && said !== gapNote ? note(gapNote) : "") + roadNotesHtml(lang, split.listed) + rest,
-    credits: footOf(lang, r, [...rows, ...statingRows(r)], true, lorry),
+    credits: footOf(lang, r, rows, true, lorry, statingOf(r)),
     attention: rows.some((s) => isShut(s, now)),
   };
 }

@@ -26,7 +26,7 @@
 import { isReserved, ruleOf } from "../features/facts/rule.js";
 import { creditTextOf } from "../site/summary-credit.js";
 import type { ApiCache } from "../api/cache.js";
-import { atOf, creditedFamilies, oldWarningsOf, readBlock, type BlockRead } from "../blocks/common.js";
+import { atOf, creditedFamilies, oldWarningsOf, readBlock, statedFamilies, type BlockRead } from "../blocks/common.js";
 import { gapIn } from "../blocks/quiet.js";
 import { standOf } from "../shared/answer-meta.js";
 import { placeParam, type PlaceCardReads } from "../features/place/reads.js";
@@ -108,13 +108,14 @@ type Body = Pick<AskProjection, "variant" | "values" | "names">;
  * One answer from one read: the sentence's variant, values and names, the read's instant, and its credits — the
  * register entries of `families` (the families of the rows the sentence names, else every family the read credits).
  * A family the register does not know keeps its place by its own name, so the answer is credited by the API's whole
- * attribution instead (`answerCreditsHtml`). A summary (`summarised`) is credited by the register's `altered` line,
+ * attribution instead (`answerCreditsHtml`). `counted`: of every family the read credits, those whose rows the sentence counts. A summary (`summarised`) is credited by the register's `altered` line,
  * so every family must be known. An answer under a purpose note (only a person's own request may show its data) is none.
  */
-function entryOf(key: AskKey, tool: string, r: BlockRead, body: Body, families: readonly string[] | null, summarised = false): AskEntry | null {
+function entryOf(key: AskKey, tool: string, r: BlockRead, body: Body, families: readonly string[] | null, { summarised = false, counted = families ?? [] }: { readonly summarised?: boolean; readonly counted?: readonly string[] } = {}): AskEntry | null {
   if (r.meta.notes.purpose.length > 0) return null;
   const used = families ?? r.meta.attribution.map((a) => a.family);
-  const ids = [...new Set(used.map((f) => registerIdOf(f) ?? f))];
+  const idsOf = (list: readonly string[]): readonly string[] => [...new Set(list.map((f) => registerIdOf(f) ?? f))];
+  const ids = idsOf(used);
   if (ids.length === 0 || ids.some((id) => id === "tankerkoenig" || id === "tankerkoenig_hist")) return null;
   if (summarised && !used.every((f) => registerIdOf(f, BUILT_IDS) !== null)) return null;
   const attribution = r.meta.attribution.filter((a) => used.includes(a.family)).map(creditTextOf).filter((x, i, all) => all.indexOf(x) === i).join(" · ");
@@ -128,7 +129,7 @@ function entryOf(key: AskKey, tool: string, r: BlockRead, body: Body, families: 
     key,
     tool,
     askedAt: atOf(r).toISOString(),
-    projection: { ...body, asOf: new Date(standOf(r.meta)?.at ?? r.meta.generatedAt).toISOString(), attribution, sources: ids, ...(notes.length === 0 ? {} : { notes }), ...(summarised ? { summarised: true as const } : {}) },
+    projection: { ...body, asOf: new Date(standOf(r.meta)?.at ?? r.meta.generatedAt).toISOString(), attribution, sources: ids, shown: idsOf(counted), ...(notes.length === 0 ? {} : { notes }), ...(summarised ? { summarised: true as const } : {}) },
   };
 }
 
@@ -140,11 +141,11 @@ export function weatherAsk(r: BlockRead | null): AskEntry | null {
   const families = r.meta.attribution.map((a) => a.family).filter((f) => registerIdOf(f) !== "dwd_road");
   // old warnings and none listed: no "none in force" is said of them
   if (warnings.length === 0 && (oldWarningsOf(r) !== null || gapIn(r))) return null;
-  if (warnings.length === 0) return entryOf("weather", "check_weather_warnings", r, { variant: "none", values: { hours: WEATHER_LOOKAHEAD_H }, names: {} }, families, true);
+  if (warnings.length === 0) return entryOf("weather", "check_weather_warnings", r, { variant: "none", values: { hours: WEATHER_LOOKAHEAD_H }, names: {} }, families, { summarised: true });
   const level = Math.max(...warnings.map((w) => num(w["level"]) ?? 0));
   const event = name(warnings.find((w) => num(w["level"]) === level)?.["event"]);
   if (level < 1 || event === null) return null;
-  return entryOf("weather", "check_weather_warnings", r, { variant: "warn", values: { count: warnings.length, level, hours: WEATHER_LOOKAHEAD_H }, names: { event } }, families, true);
+  return entryOf("weather", "check_weather_warnings", r, { variant: "warn", values: { count: warnings.length, level, hours: WEATHER_LOOKAHEAD_H }, names: { event } }, families, { summarised: true });
 }
 
 /** How many situations a road read counts (`counts`: every one the filters keep, before the limit); null when it holds none. */
@@ -152,6 +153,9 @@ function situations(r: BlockRead | null): number | null {
   if (r === null || r.stale || !isObj(r.data) || !Array.isArray(r.data["counts"])) return null;
   return objs(r.data["counts"]).reduce((sum, c) => sum + (num(c["situations"]) ?? 0), 0);
 }
+
+/** The families of the situations such a read counts. */
+const countedFamilies = (r: BlockRead): readonly string[] => objs((r.data as { readonly counts: unknown }).counts).flatMap((c) => (typeof c["sourceFamily"] === "string" && (num(c["situations"]) ?? 0) > 0 ? [c["sourceFamily"]] : []));
 
 /** The roads card: the jams, closures and restrictions within the ring, each counted by the API's own kinds. */
 export function roadsAsk(jams: BlockRead | null, closures: BlockRead | null, restrictions: BlockRead | null): AskEntry | null {
@@ -162,7 +166,7 @@ export function roadsAsk(jams: BlockRead | null, closures: BlockRead | null, res
   if (variant !== "jams" && gapIn(jams, closures, restrictions)) return null;
   const all = [jams, closures, restrictions].flatMap((y) => y.meta.attribution).filter((a, i, list) => list.findIndex((b) => b.family === a.family) === i);
   const r: BlockRead = { ...jams, meta: { ...jams.meta, attribution: all, statements: [jams, closures, restrictions].flatMap((y) => y.meta.statements ?? []), notes: { condition: [...new Set([jams, closures, restrictions].flatMap((y) => y.meta.notes.condition))], purpose: [jams, closures, restrictions].flatMap((y) => y.meta.notes.purpose) } } };
-  return entryOf("roadsNear", "check_road_status", r, { variant, values: { jams: j, closed: c, restricted: x, km: PLACE_ASKS_RING_M / 1000 }, names: {} }, null);
+  return entryOf("roadsNear", "check_road_status", r, { variant, values: { jams: j, closed: c, restricted: x, km: PLACE_ASKS_RING_M / 1000 }, names: {} }, null, { counted: [jams, closures, restrictions].flatMap(countedFamilies) });
 }
 
 /** The health card: the nearest pharmacy, with its street where the data gives one. */
@@ -209,13 +213,14 @@ export function chargingAsk(r: BlockRead | null): AskEntry | null {
   if (address === null || kw === null || m === null || name(pick["sourceFamily"]) === null) return null;
   // the site's own source and that of the status the sentence states
   const families = [...creditedFamilies(r, [pick])];
+  const counted = [...statedFamilies([pick])];
   const operator = name(pick["operator"]);
   const names: Record<string, string> = { address, ...(operator === null ? {} : { operator }) };
   const st = live === undefined ? null : liveStatus(live);
   const free = num(st?.["free"]);
   const total = num(st?.["total"]);
-  if (free !== null && total !== null) return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "liveNoOp" : "live", values: { kw, km: km(m), free, total }, names }, families);
-  return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "noStatusNoOp" : "noStatus", values: { kw, km: km(m) }, names }, families);
+  if (free !== null && total !== null) return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "liveNoOp" : "live", values: { kw, km: km(m), free, total }, names }, families, { counted });
+  return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "noStatusNoOp" : "noStatus", values: { kw, km: km(m) }, names }, families, { counted });
 }
 
 /** The API's kinds of a car park (the parking card's `car_park`), against lorry parks and rest areas. */
@@ -240,7 +245,7 @@ export function parkingAsk(free: BlockRead | null, around: BlockRead | null): As
   const total = num(occ?.["total"]);
   const m = num(p["distanceM"]);
   if (n === null || spaces === null || total === null || m === null || name(p["sourceFamily"]) === null) return null;
-  return entryOf("parking", "find_parking", free, { variant: "free", values: { free: spaces, total, km: km(m) }, names: { name: n } }, [...creditedFamilies(free, [p])]);
+  return entryOf("parking", "find_parking", free, { variant: "free", values: { free: spaces, total, km: km(m) }, names: { name: n } }, [...creditedFamilies(free, [p])], { counted: [...statedFamilies([p])] });
 }
 
 /**

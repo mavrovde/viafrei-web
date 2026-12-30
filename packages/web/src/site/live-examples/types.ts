@@ -42,6 +42,8 @@ export type LiveExample = {
   readonly names?: Readonly<Record<string, string>>;
   /** The credit lines the answer carried: register ids, rendered verbatim and German from the catalogue. */
   readonly credits: readonly string[];
+  /** Those of `credits` the sentence is from, where the recorded answer says so: the others were only asked. */
+  readonly shown?: readonly string[];
   /** The figures of ONE answer, by the deck's placeholder name. */
   readonly values: Readonly<Record<string, string>>;
   /**

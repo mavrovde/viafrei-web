@@ -9,7 +9,7 @@ import { pagedRows } from "../../lib/card-rows.js";
 import { arr, isObj, str } from "../../shared/json.js";
 import { foreignHtml, foreignNotes, type ForeignText, translationOf } from "../../shared/translation.js";
 import type { Lang } from "../../site/pages.js";
-import { card, germanCard, leadP, sectionFoot, STATIC_LIST } from "./card-parts.js";
+import { askedFoot, card, germanCard, leadP, sectionFoot, STATIC_LIST } from "./card-parts.js";
 import { headerOf, type StationSections } from "./sections.js";
 
 /** A headline cut at a word boundary before `ALERT_FULL` characters, with "…" (today's `cutHeadline`). */
@@ -50,7 +50,7 @@ export function alertsCard(lang: Lang, page: BlockRead, s: StationSections, now:
   const alerts = sec["alerts"].filter(isObj).map(pageAlertOf);
   const asOf = Date.parse(str(sec["asOf"]) ?? "");
   const t = berlinWhen(lang, Number.isNaN(asOf) ? atOf(page) : new Date(asOf), now);
-  if (alerts.length === 0) return card(lang, "alerts", c.live.alertsTitle, leadP(saidOr(lang, { gap: lacksSources(page) }, fill(c.live.alertsNone, { t }))), sectionFoot(lang, page, sec), false, freshHtml(lang, page, now));
+  if (alerts.length === 0) return card(lang, "alerts", c.live.alertsTitle, leadP(saidOr(lang, { gap: lacksSources(page) }, fill(c.live.alertsNone, { t }))), sectionFoot(lang, page, sec, askedFoot), false, freshHtml(lang, page, now));
   const notes = alertNotes(lang, alerts.map((a) => a.headline), germanCard(headerOf(s).slug, "alerts"), c.live.alertsTitle);
   const items = alerts.map((a) => pageAlertHtml(lang, a));
   return card(lang, "alerts", c.live.alertsTitle, pagedRows(lang, items, STATIC_LIST) + notes, sectionFoot(lang, page, sec), true, freshHtml(lang, page, now));

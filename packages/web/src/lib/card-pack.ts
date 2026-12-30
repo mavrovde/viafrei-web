@@ -21,7 +21,7 @@ const LINES = new Set(["p", "li", "h2", "h3", "h4", "tr", "summary", "legend", "
 /** Tags in a line that the stylesheet sets on a line of their own. */
 const LINE_CLASS = /class="[^"]*\b(?:entry__l|pcard__addr|pcard__sub|pcard__stop|pcard__need)\b/u;
 /** A paragraph in the caption size: a credit, a note. */
-const SMALL_CLASS = /class="[^"]*\b(?:credit|pcard__note|pcard__ask|fresh|sources__view|sources__note)\b/u;
+const SMALL_CLASS = /class="[^"]*\b(?:credit|pcard__note|pcard__ask|fresh|sources__view)\b/u;
 /** A column's text width, a character and a line of a card's text and of its captions, and the room a line's box takes beside them (px). */
 const TEXT_W = 325;
 const BODY = { char: 9, line: 25 } as const;

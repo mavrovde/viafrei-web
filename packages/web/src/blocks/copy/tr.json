@@ -47,25 +47,12 @@
   "sources": {
     "old": "{t} itibarıyla, güncel olmayabilir",
     "creditsMore": "Kaynaklar ve lisanslar",
-    "creditsNotes": "Kaynaklar, lisanslar ve notlar",
     "caution": {
       "unverified": "doğrulanmamış ölçümler",
       "uncertain": "hatalı, eksik veya güncelliğini yitirmiş olabilir",
-      "no_warranty": "garanti verilmez",
-      "may_change": "kısa süre önce planlanır, sık değişir",
-      "no_permit": "ne iznin ne de güzergâh kontrolünün yerine geçer",
-      "permit_needed": "izin değildir",
-      "signs_decide": "yerindeki işaretler geçerlidir",
-      "not_for_navigation": "navigasyon için değildir",
       "consumer_only": "yalnızca tüketici bilgisi içindir",
       "read_time": "ölçümün değil, bizim okumamızın saati",
       "zone_unknown": "bildiğimiz bir düşük emisyon bölgesi yok, yine de etiket gerekebilir; işaretler geçerlidir"
-    },
-    "about": {
-      "works": "Kısa süreli yol çalışmaları",
-      "heavy": "Ağır nakliyat",
-      "lorry": "Kamyon bilgileri",
-      "data": "Bilgiler"
     }
   },
   "refreshed": {

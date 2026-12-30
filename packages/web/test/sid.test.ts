@@ -100,11 +100,11 @@ describe("#707: POST /fragment/sid", () => {
     const r = await sidRoute(post({ at: AT, ids: "sid:4711", lang: "de", accept: SID_ACCEPT }), o);
     expect(r.status).toBe(200);
     const body = await r.text();
-    expect(body).toMatch(/^<div class="sid-figures"><ul class="pcard__list"><li>[^<]*<span translate="no">Rastplatz Sidfeld<\/span>[^]*987[^]*<\/li><\/ul>[^]*<p class="pcard__note sid-notice[^]*<footer class="sources__line">[^]*<p class="tile__licence">[^]*<a href="\/terms#sid">https:\/\/viafrei\.de\/terms#sid<\/a><\/p><\/div><\/details><p class="sources__view">[^]*<\/footer><\/div>$/u);
+    expect(body).toMatch(/^<div class="sid-figures"><p class="pcard__note sid-notice[^]*<\/p><ul class="pcard__list"><li>[^<]*<span translate="no">Rastplatz Sidfeld<\/span>[^]*987[^]*<\/li><\/ul><footer class="sources__line">[^]*<p class="tile__licence">[^]*<a href="\/terms#sid">https:\/\/viafrei\.de\/terms#sid<\/a><\/p><\/div><\/details><p class="sources__view">[^]*<\/footer><\/div>$/u);
     expect(body).not.toContain("Rastplatz Nord");
     expect(body).toContain("Stellplatz-Informationsdienst (SID)");
-    // the publisher and the words of its notes stand in view beside the figures, not only inside the closed line
-    expect(all(body, ".sources__view").map((x) => text(x)).join(" ")).toContain(`(SID), ${BLOCKS_COPY.de.sources.caution.uncertain}`);
+    // the publisher stands in view beside the figures, not only inside the closed line; the words of its notes find no room there and stand in the notice above it
+    expect(all(body, ".sources__view").map((x) => text(x)).join(" ")).toBe("Toll Collect GmbH (SID)");
     expect(body).not.toContain("OpenStreetMap");
     expect(r.headers.get("cache-control")).toBe("private, no-store");
     expect(r.headers.get("x-robots-tag")).toBe("noindex, nofollow");
@@ -134,7 +134,7 @@ describe("#707: POST /fragment/sid", () => {
     const r = await sidRoute(post({ at: null, road: "A7", ids: "sid:4711", lang: "de", accept: SID_ACCEPT }), o);
     expect(r.status).toBe(200);
     const body = await r.text();
-    expect(body).toMatch(/^<div class="sid-figures"><ul class="pcard__list"><li>[^]*Rastplatz Sidfeld[^]*987[^]*<\/li><\/ul>/u);
+    expect(body).toMatch(/^<div class="sid-figures"><p class="pcard__note sid-notice[^]*<\/p><ul class="pcard__list"><li>[^]*Rastplatz Sidfeld[^]*987[^]*<\/li><\/ul>/u);
     expect(body).not.toContain("Rastplatz Nord");
     expect(body).toContain("Stellplatz-Informationsdienst (SID)");
     expect(m.calls.map((c) => [c.operationId, c.url.pathname.endsWith("/v1/motorways/A7/parking-options"), c.url.searchParams.get("accept_terms")])).toEqual([["listMotorwayParking", true, SID_ACCEPT]]);

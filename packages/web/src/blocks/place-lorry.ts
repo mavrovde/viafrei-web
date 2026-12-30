@@ -5,6 +5,7 @@
  * database's credit lines inside its own block (K7.1, K5.2); the priority network's roads; the long-lorry network with
  * the ordinance named as what binds. Nothing when the answer carries no lorry part.
  */
+import { overviewOf } from "../lib/sources-line.js";
 import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { esc } from "@viafrei/design";
 import type { Attribution } from "../shared/answer-meta.js";
@@ -46,9 +47,11 @@ export type PlaceLorry = {
   readonly inBlockCredits: string;
   /** The families of facts shown outside every block's own lines: credited in the card's foot. */
   readonly foot: readonly string[];
+  /** The families of networks that list nothing here: asked, none of their data shown. */
+  readonly asked: readonly string[];
 };
 
-const NONE: PlaceLorry = { html: "", inBlock: new Set(), inBlockCredits: "", foot: [] };
+const NONE: PlaceLorry = { html: "", inBlock: new Set(), inBlockCredits: "", foot: [], asked: [] };
 
 /** One listed restriction: what, where (street, town, direction), how far. */
 function itemHtml(lang: Lang, x: Record<string, unknown>): string {
@@ -87,6 +90,7 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   const networks = objs(lorry["networks"]).filter((g) => g["covered"] === true);
   const inBlock = new Set<string>();
   const foot = new Set<string>();
+  const asked = new Set<string>();
   let banNote = false;
   const blocks = networks.flatMap((g) => {
     const total = sumOf(objs(g["groups"]), "count");
@@ -99,8 +103,9 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
     // an ODbL database's credit lines sit inside its block (K7.1, K5.2); the network's other families in the foot
     const own = rowsOf(credited).filter((a) => a.licence.includes("ODbL"));
     for (const a of own) inBlock.add(a.family);
-    for (const f of credited) foot.add(f);
-    const lines = creditLines(ctx, own).join("");
+    for (const f of credited) (total === 0 ? asked : foot).add(f);
+    const written = creditLines(ctx, own).join("");
+    const lines = total === 0 ? overviewOf(written) : written;
     const credits = lines === "" ? "" : `<footer class="pcard__lorry-credit">${lines}</footer>`;
     const km = esc(n(LORRY_RADIUS_KM));
     // a publisher that covers the place and lists nothing here says so — never silence, never an all-clear (#641)
@@ -170,5 +175,6 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
     inBlock,
     inBlockCredits: blocks.map((b) => b.lines).join(""),
     foot: [...foot].filter((f) => !inBlock.has(f)),
+    asked: [...asked].filter((f) => !inBlock.has(f) && !foot.has(f)),
   };
 }

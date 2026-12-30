@@ -117,9 +117,9 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
       expect(await fold.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(true);
       expect(await line.locator("details.sources > summary").isVisible()).toBe(true);
       expect(await line.locator("details.sources").evaluate((d) => (d as HTMLDetailsElement).open)).toBe(false);
-      // a source whose licence asks for its name has it in view, not only what happens to stand there
+      // a source whose licence asks for its name has it in view, or the line says how many it holds inside
       const credits = await line.locator("p.credit").allTextContents();
-      if (credits.some((x) => mustName(x))) expect(await line.locator(".sources__view").isVisible(), credits.join(" | ")).toBe(true);
+      if (credits.some((x) => mustName(x)) && !/\(\d+\)$/u.test((await line.locator("details.sources > summary").innerText()).trim())) expect(await line.locator(".sources__view").isVisible(), credits.join(" | ")).toBe(true);
       judged++;
     }
     expect(judged, "the fixture folds a card with its sources").toBeGreaterThan(0);

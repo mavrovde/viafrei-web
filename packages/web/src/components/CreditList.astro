@@ -1,5 +1,5 @@
 ---
-/** An example answer's credit lines, each a `CreditItem`; the card's one line of sources is made of them (`lib/card-sources.ts`). */
+/** An example answer's credit lines, each a `CreditItem`; the card's one line of sources is made of them (`lib/card-sources.ts`). `shown`: the sources its sentence is from; without it a recorded answer of several does not say which. */
 import CreditItem from "./CreditItem.astro";
 import type { SourceCredit as Credit } from "../site/source-list.js";
 import type { Lang } from "../site/pages.js";
@@ -7,8 +7,10 @@ import type { Lang } from "../site/pages.js";
 interface Props {
   lang: Lang;
   credits: readonly Credit[];
+  shown?: readonly string[] | undefined;
 }
-const { lang, credits } = Astro.props;
+const { lang, credits, shown } = Astro.props;
+const partOf = (id: string): "asked" | "unsaid" | undefined => (shown === undefined ? (credits.length > 1 ? "unsaid" : undefined) : shown.includes(id) ? undefined : "asked");
 ---
 
-<ul class="credits">{credits.map((c) => <CreditItem c={c} lang={lang} />)}</ul>
+<ul class="credits">{credits.map((c) => <CreditItem c={c} lang={lang} part={partOf(c.id)} />)}</ul>

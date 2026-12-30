@@ -5,7 +5,7 @@
  * name and the licence its credit line gives, each family a block.
  */
 import { esc } from "@viafrei/design";
-import { type BlockRead, creditedFamilies, sourceNameOf } from "../../blocks/common.js";
+import { type BlockRead, creditedFamilies, sourceNameOf, statedFamilies } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { mapPart } from "../../blocks/map-app.js";
 import { pointOf } from "../../blocks/osm-near.js";
@@ -80,6 +80,7 @@ export function shareAlikeBlockHtml(lang: Lang, r: BlockRead, db: ShareAlikeDb, 
   });
   const head = fillHtml(c.mw.parking.sa[db.head], { db: nameHtml(db.name), lic: nameHtml(db.licence) });
   // a reading may come from a feed of its own, with its own line
-  const families = db.readings ? creditedFamilies(r, db.rows) : new Set(db.rows.map((x) => nonBlank(x["sourceFamily"]) ?? ""));
-  return `<div class="pcard__osm pcard__sa pcard__sa--${isOwnDb(db.id) ? db.id : "other"}"><p class="pcard__note"><strong>${head}</strong></p>${pagedRows(lang, items, '<ul class="pcard__list">', CARD_FIRST)}${creditsFor(lang, r, families)}${owedHtml(lang, db)}</div>`;
+  const own = new Set(db.rows.map((x) => nonBlank(x["sourceFamily"]) ?? ""));
+  const [families, stated] = db.readings ? [creditedFamilies(r, db.rows), statedFamilies(db.rows)] : [own, own];
+  return `<div class="pcard__osm pcard__sa pcard__sa--${isOwnDb(db.id) ? db.id : "other"}"><p class="pcard__note"><strong>${head}</strong></p>${pagedRows(lang, items, '<ul class="pcard__list">', CARD_FIRST)}${creditsFor(lang, r, families, stated)}${owedHtml(lang, db)}</div>`;
 }

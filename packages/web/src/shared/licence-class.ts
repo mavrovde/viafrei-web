@@ -11,10 +11,11 @@ export const EDITORIAL_LICENCE = "ViaFrei editorial content (informational, not 
 /**
  * `inside`: nothing in view. `name`: the publisher's name. `changed`: the name, and once for all of them that the data was
  * changed (GeoNutzV § 3). `labelled`: the name and the licence's short label (ODbL 4.3). `holders`: every holder of rights
- * the line names (CC BY 3.0 4 b). `prescribed`: "Quelle: <publisher>", word for word, or the words prescribed for changed data. `notice`: the publisher's own notice.
+ * the line names (CC BY 3.0 4 b). `prescribed`: "Quelle: <publisher>", word for word. `altered`: the
+ * words prescribed for data that was changed, which may also stand inside. `notice`: the publisher's own notice.
  * `cautioned`: the name, the label and a caution in few words. `unruled`: the name and the licence as the API calls it.
  */
-export type InView = { readonly form: "inside" | "name" | "changed" | "holders" | "prescribed" | "notice"; readonly caution?: undefined } | { readonly form: "labelled" | "unruled"; readonly label: string; readonly caution?: undefined } | { readonly form: "cautioned"; readonly label: string; readonly caution: Caution };
+export type InView = { readonly form: "inside" | "name" | "changed" | "holders" | "prescribed" | "altered" | "notice"; readonly caution?: undefined } | { readonly form: "labelled" | "unruled"; readonly label: string; readonly caution?: undefined } | { readonly form: "cautioned"; readonly label: string; readonly caution: Caution };
 
 const CLASSES: readonly (readonly [RegExp, InView])[] = [
   [/\bMTS-K\b/u, { form: "cautioned", label: "MTS-K", caution: "consumer_only" }],
@@ -38,6 +39,7 @@ const CLASSES: readonly (readonly [RegExp, InView])[] = [
  * says so until the API states it of a source (`credit_placement=at_data`); then these two go.
  */
 const BY_LAW: readonly (readonly [RegExp, InView])[] = [
+  [/Datenbasis: Deutscher Wetterdienst/u, { form: "altered" }],
   [/Deutscher Wetterdienst/u, { form: "prescribed" }],
   [/© BKG\b/u, { form: "notice" }],
 ];
@@ -59,5 +61,23 @@ export function inViewOf(licence: string | null, line: string): InView {
   if (licence === null) return classIn(line) ?? { form: "name" };
   return CLASSES.find(([re]) => re.test(licence))?.[1] ?? { form: "unruled", label: licence };
 }
-/** Whether a card that shows no single publisher's figure (a green lamp, a zero, a total) may give such a source as a number. */
-export const countable = (v: InView): boolean => v.form === "inside" || v.form === "name" || v.form === "changed";
+/**
+ * Whose name takes the room of the line first (`lib/sources-line.ts`; data-steward 2026-12-30): a notice, then a database's licence
+ * (ODbL 4.3), the words of the DWD's law, a name with a label its terms prescribe, the GeoNutzV's holders; then what may stand inside where there is no room.
+ */
+const RANK: readonly InView["form"][] = ["notice", "labelled", "prescribed", "cautioned", "changed", "altered", "holders", "name", "unruled", "inside"];
+export const rankOf = (v: InView): number => RANK.indexOf(v.form);
+
+/** Whether the class asks for the name in view wherever a row or a figure of the source is shown, also where the answer names several and does not say whose it is: a number in its place is not enough. */
+export const mustStand = (v: InView): boolean => ["labelled", "prescribed", "cautioned", "changed"].includes(v.form);
+
+/** The shortest name of a publisher its class allows where the whole has no room: the sign, the article, the year, the company's form or owner and a second publisher after a stroke stand inside. OpenStreetMap's is its credit. */
+export function shortestOf(v: InView, publisher: string): string {
+  if (publisher === OSM) return publisher;
+  const plain = publisher.replace(/^(?:© )?(?:(?:Der|Die|Das) )?/u, "").replace(/ \/ .*$/u, "").replace(/ 20\d\d$/u, "").replace(/ des Bundes$| GmbH(?: & Co\. ?KG)?$/u, "");
+  // the city's own sign in its line; those it names beside itself gave it the data
+  return v.form === "holders" ? (/Stadt [\p{L}-]+/u.exec(plain)?.[0] ?? plain) : plain;
+}
+/** OpenStreetMap's credit, which stands without its licence's label where that has no room, linked to the page that says it. */
+export const OSM = "© OpenStreetMap";
+export const OSM_COPYRIGHT = "https://www.openstreetmap.org/copyright";

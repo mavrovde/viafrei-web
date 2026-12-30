@@ -87,7 +87,7 @@ describe("the place page's charging card", () => {
   });
 
   it("credits it from an answer that does not name it on the row (viafrei-api up to 2.22)", () => {
-    expect(lines(card("charging", charging([{ sourceFamily: "s1" }, { sourceFamily: "s2" }], four.slice(0, 3))))).toEqual(["Zeile s1", "Zeile d1", "Zeile s2"]);
+    expect(lines(card("charging", charging([{ sourceFamily: "s1" }, { sourceFamily: "s2" }], four.slice(0, 3))))).toEqual(["Zeile s1", "Zeile s2", "Zeile d1"]);
   });
 
   it("prints a line two feeds share once", () => {

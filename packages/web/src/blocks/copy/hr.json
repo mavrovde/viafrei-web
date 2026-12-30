@@ -51,25 +51,12 @@
   "sources": {
     "old": "Stanje {t}, možda zastarjelo",
     "creditsMore": "Izvori i licencije",
-    "creditsNotes": "Izvori, licencije i napomene",
     "caution": {
       "unverified": "neprovjerena mjerenja",
       "uncertain": "podaci mogu biti netočni, nepotpuni ili zastarjeli",
-      "no_warranty": "bez jamstva",
-      "may_change": "planirano u kratkom roku, često mijenjano",
-      "no_permit": "ne zamjenjuje ni dozvolu ni provjeru rute",
-      "permit_needed": "nije dozvola",
-      "signs_decide": "vrijede znakovi na licu mjesta",
-      "not_for_navigation": "nije za navigaciju",
       "consumer_only": "samo za informiranje potrošača",
       "read_time": "vrijeme našeg dohvata, a ne mjerenja",
       "zone_unknown": "nije nam poznata ekološka zona, naljepnica ipak može biti potrebna; vrijede znakovi"
-    },
-    "about": {
-      "works": "Kratkotrajni radovi",
-      "heavy": "Teški prijevoz",
-      "lorry": "Podaci za kamione",
-      "data": "Podaci"
     }
   },
   "refreshed": {

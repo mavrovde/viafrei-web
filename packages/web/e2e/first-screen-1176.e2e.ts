@@ -105,7 +105,7 @@ describe("the length and the weight (#1176 AC 3, AC 4)", () => {
     expect(cards.filter((c) => c.rows).length, "cards with rows").toBeGreaterThan(5);
     // a folded card's line of sources stands outside its fold, in view: its badge, its lamp or its count does too (data-steward 2026-12-30)
     const lines = await page.locator("article.pcard:has(details.pcard__fold):has(footer.sources__line)").evaluateAll((els) =>
-      els.map((e) => ({ id: e.id, folded: e.querySelectorAll("details.pcard__fold footer.sources__line, details.pcard__fold .sources__note").length, seen: [...e.querySelectorAll("footer.sources__line > *")].every((x) => x.getBoundingClientRect().height > 0) })),
+      els.map((e) => ({ id: e.id, folded: e.querySelectorAll("details.pcard__fold footer.sources__line").length, seen: [...e.querySelectorAll("footer.sources__line > *")].every((x) => x.getBoundingClientRect().height > 0) })),
     );
     expect(lines.length, "the fixture folds a card with sources").toBeGreaterThan(0);
     for (const l of lines) expect(l, l.id).toEqual({ id: l.id, folded: 0, seen: true });

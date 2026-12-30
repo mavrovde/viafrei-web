@@ -159,11 +159,12 @@ export function sidNoteHtml(lang: Lang): string {
  * The licence notice that stands with every figure (owner 2026-12-22: a returning visitor no longer sees the question,
  * so the figures say under which terms they show): that the visitor accepted the terms' section 2, linked (the
  * question's own link and words for the terms), and the purpose the terms give the figures, which is section 2 a)
- * itself as the terms page publishes it (`TERMS[lang].items[0]`: its label and its text, no second wording).
+ * itself as the terms page publishes it (`TERMS[lang].items[0]`: its label and its text, no second wording). At last what
+ * the terms' 4.3 wants a user told (data-steward 2026-12-30): the data may be inaccurate, incomplete or out of date.
  */
 export function sidPurposeHtml(lang: Lang): string {
   const { label, text: purpose } = TERMS[lang].items[0] ?? { label: "", text: "" };
-  return `<p class="pcard__note sid-notice">${withTerms(lang, BLOCKS_COPY[lang].sid.accepted)} <strong>${esc(label)}</strong> ${esc(purpose)}</p>`;
+  return `<p class="pcard__note sid-notice">${withTerms(lang, BLOCKS_COPY[lang].sid.accepted)} <strong>${esc(label)}</strong> ${esc(purpose)} <span lang="de" translate="no">Toll Collect (SID)</span>: ${esc(BLOCKS_COPY[lang].sources.caution.uncertain)}.</p>`;
 }
 
 /** A row's reading time (the data steward's ruling on #54: the figures are a 5-minute snapshot, so their time shows). */
@@ -183,7 +184,7 @@ export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string
   // viafrei-api #111 K5 B5: the provider's purpose note as the API delivers it (German on a German page, English on
   // every other, so it is marked with its own language there); one the credit lines already carry is not said twice
   const notes = notesLine(lang, [...new Set(purpose)].filter((n) => n.trim() !== "" && !credits.includes(esc(n))), germanOrEnglish(lang));
-  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul>${sidPurposeHtml(lang)}${sourcesLineHtml(lang, `${credits}${notes}<p class="tile__licence">${sidNoteHtml(lang)}</p>`)}</div>`;
+  return `<div class="sid-figures">${sidPurposeHtml(lang)}<ul class="pcard__list">${lines.join("")}</ul>${sourcesLineHtml(lang, `${credits}${notes}<p class="tile__licence">${sidNoteHtml(lang)}</p>`)}</div>`;
 }
 
 /** The purpose notes the answer states for the families of `rows` (`meta.notesByFamily`, verbatim); none from an API that states none. */

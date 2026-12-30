@@ -51,25 +51,12 @@
   "sources": {
     "old": "Stav {t}, může být neaktuální",
     "creditsMore": "Zdroje a licence",
-    "creditsNotes": "Zdroje, licence a poznámky",
     "caution": {
       "unverified": "neověřené naměřené hodnoty",
       "uncertain": "údaje mohou být nepřesné, neúplné nebo zastaralé",
-      "no_warranty": "bez záruky",
-      "may_change": "plánováno v krátkém předstihu, často měněno",
-      "no_permit": "nenahrazuje povolení ani kontrolu trasy",
-      "permit_needed": "není to povolení",
-      "signs_decide": "platí značení na místě",
-      "not_for_navigation": "není určeno k navigaci",
       "consumer_only": "pouze pro informaci spotřebitelů",
       "read_time": "čas našeho načtení, ne měření",
       "zone_unknown": "žádnou nízkoemisní zónu neznáme, plaketa přesto může být nutná; platí značení"
-    },
-    "about": {
-      "works": "Krátkodobé stavební práce",
-      "heavy": "Těžká přeprava",
-      "lorry": "Údaje pro nákladní vozidla",
-      "data": "Údaje"
     }
   },
   "refreshed": {

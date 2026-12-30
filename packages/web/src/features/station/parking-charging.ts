@@ -1,7 +1,7 @@
 /** The card of the car parks and the charging sites within a walk of the station. */
 import { esc } from "@viafrei/design";
 import { type ChargingFilter, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, NO_CHARGING_FILTER } from "../../blocks/charging-filter-bar.js";
-import { type BlockRead, creditedFamilies, staleHtml } from "../../blocks/common.js";
+import { type BlockRead, creditedFamilies, statedFamilies, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { phonePage } from "../../lib/card-rows.js";
@@ -57,7 +57,7 @@ function aroundHalf(lang: Lang, now: Date, h: { readonly title: string; readonly
   if (h.r === null || h.rows === null) return head + noteP(BLOCKS_COPY[lang].place.error) + `</section>`;
   if (h.rows.length === 0) return head + noteP(h.none) + staleHtml(lang, h.r, now) + `</section>`;
   const b = body(h.rows);
-  const foot = b.shown.length === 0 ? "" : `<footer class="pcard__foot">${footOf(lang, b.from ?? h.r, [...creditedFamilies(b.from ?? h.r, b.shown)])}</footer>`;
+  const foot = b.shown.length === 0 ? "" : `<footer class="pcard__foot">${footOf(lang, b.from ?? h.r, [...statedFamilies(b.shown)], creditedFamilies(b.from ?? h.r, b.shown))}</footer>`;
   return head + b.html + staleHtml(lang, h.r, now) + foot + `</section>`;
 }
 

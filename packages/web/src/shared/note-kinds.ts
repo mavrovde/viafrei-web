@@ -2,11 +2,15 @@
  * What a source's note warns of, in kinds (data-steward 2026-12-30, "notes by kind"): the note stands whole inside the
  * card's closed line of sources, and in view stand only the few words of its kinds. Until the API states the kinds of a
  * note, they are read from its own words, German or English, never from its source. A note without a known kind has none:
- * it stands whole in view until the steward gives it one.
+ * it stands whole inside, as every note does, and a test asks the steward for one.
  */
 /** In the order their words are said. */
-export const CAUTIONS = ["unverified", "uncertain", "no_warranty", "may_change", "no_permit", "permit_needed", "signs_decide", "not_for_navigation", "consumer_only", "read_time", "zone_unknown"] as const;
+const CAUTIONS = ["unverified", "uncertain", "no_warranty", "may_change", "no_permit", "permit_needed", "signs_decide", "not_for_navigation", "consumer_only", "read_time", "zone_unknown"] as const;
 export type Caution = (typeof CAUTIONS)[number];
+
+/** The kinds that change what a figure in the card says: their words alone stand in view (owner 2026-12-30). The others are read with the note, one tap away. */
+export const AT_FIGURE = ["unverified", "uncertain", "consumer_only", "read_time"] as const satisfies readonly Caution[];
+export type FigureCaution = (typeof AT_FIGURE)[number];
 
 const WORDS: Readonly<Record<Caution, RegExp>> = {
   unverified: /\bungeprüfte?n?\b|\bunverified\b/iu,
@@ -55,12 +59,6 @@ export function cautionsOf(note: string): readonly Caution[] | null {
   if (statements.some((x) => x.said.length === 0 && !x.frame && !x.harmless)) return null;
   const said = new Set(statements.flatMap((x) => x.said));
   return said.size > 0 || statements.some((x) => x.frame) ? CAUTIONS.filter((k) => said.has(k)) : null;
-}
-/** What a note's kinds are about, for one whose publisher nobody states: a word for its data stands before them (`sources.about`). */
-export function aboutOf(kinds: readonly Caution[]): "works" | "heavy" | "lorry" | "data" {
-  if (kinds.includes("may_change") || kinds.includes("no_permit")) return "works";
-  if (kinds.includes("permit_needed")) return "heavy";
-  return kinds.includes("signs_decide") ? "lorry" : "data";
 }
 /** A note that is a credit and no caution: "© …". */
 export const isNoticeNote = (note: string): boolean => /^© /u.test(note);

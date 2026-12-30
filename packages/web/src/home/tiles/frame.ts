@@ -1,4 +1,5 @@
 /** The frame of a tile: its title, its state's word, its figure, its note and its credit lines. */
+import { overviewOf, unsaidOf } from "../../lib/sources-line.js";
 import { agePill, esc, raw, tileNote, tileShell, type Html, type TileState } from "@viafrei/design";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { tileCredits } from "../../shared/credit-lines.js";
@@ -62,7 +63,7 @@ type Piece = {
 
 /** One tile in its frame. */
 export function section(id: string, c: RenderContext, p: Piece): Rendered {
-  const credits = p.creditHtml ?? tileCredits(c, p.credits);
+  const credits = p.creditHtml ?? (p.outcome === "empty" ? overviewOf(tileCredits(c, p.credits)) : unsaidOf(p.credits.length, tileCredits(c, p.credits)));
   const html = tileShell({
     id,
     state: p.state,

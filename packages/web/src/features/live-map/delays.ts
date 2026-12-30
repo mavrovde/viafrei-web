@@ -1,7 +1,7 @@
 /** The CC BY-SA delay layer (`getMapRailDelays`), kept apart from every other layer and credited by its own lines. */
 import { type BlockRead, contextOf } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
-import { sourcesLineHtml } from "../../lib/sources-line.js";
+import { sourcesLineHtml, unsaidOf } from "../../lib/sources-line.js";
 import { creditsOf } from "../../shared/credit-lines.js";
 import { escQuoted } from "../../shared/html.js";
 import { isObj } from "../../shared/json.js";
@@ -45,6 +45,6 @@ export function saLayerOf(lang: Lang, r: BlockRead): string | null {
   const stations = delaysOf(d["items"]);
   const from = r.meta.attribution;
   if (stations === null || (stations.length > 0 && !from.some((a) => a.shareAlike))) return null;
-  const credits = stations.length === 0 ? "" : sourcesLineHtml(lang, creditsOf(contextOf(lang, r), from) + saNoticeHtml(lang, from.map((a) => a.text)));
+  const credits = stations.length === 0 ? "" : sourcesLineHtml(lang, unsaidOf(from.length, creditsOf(contextOf(lang, r), from)) + saNoticeHtml(lang, from.map((a) => a.text)));
   return JSON.stringify({ license: SA_LICENCE, stations, credits });
 }

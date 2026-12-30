@@ -47,25 +47,12 @@
   "sources": {
     "old": "Pr. {t}, muligvis forældet",
     "creditsMore": "Kilder og licenser",
-    "creditsNotes": "Kilder, licenser og noter",
     "caution": {
       "unverified": "ukontrollerede måleværdier",
       "uncertain": "kan være unøjagtigt, ufuldstændigt eller forældet",
-      "no_warranty": "uden garanti",
-      "may_change": "planlagt med kort varsel, ofte ændret",
-      "no_permit": "erstatter hverken tilladelse eller kontrol af ruten",
-      "permit_needed": "ikke en tilladelse",
-      "signs_decide": "skiltningen på stedet gælder",
-      "not_for_navigation": "ikke til navigation",
       "consumer_only": "kun til forbrugerinformation",
       "read_time": "tidspunkt for vores hentning, ikke for målingen",
       "zone_unknown": "ingen miljøzone kendt af os, et mærkat kan alligevel være nødvendigt; skiltningen gælder"
-    },
-    "about": {
-      "works": "Kortvarige vejarbejder",
-      "heavy": "Tunge transporter",
-      "lorry": "Oplysninger for lastbiler",
-      "data": "Oplysninger"
     }
   },
   "refreshed": {

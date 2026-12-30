@@ -471,7 +471,7 @@ describe("no figure without the licence notice (owner 2026-12-22)", () => {
   const row = { id: "sid:1", name: "Rastplatz Sidfeld", kind: "truck", occupancy: { state: "open", free: 17, total: 40 } };
   const CREDIT = '<p class="credit">Quelle</p>';
 
-  it.each([...LIVE_LANGS])("%s: the figures' block carries the condition note, the accepted terms with their link and the terms' own purpose, before the line of sources", (lang) => {
+  it.each([...LIVE_LANGS])("%s: the figures' block carries the condition note, the accepted terms with their link and the terms' own purpose, above the figures", (lang) => {
     const html = sidFiguresHtml(lang, [row], CREDIT);
     expect(all(html, ".sid-figures li")).toHaveLength(1);
     // the two sentences are the one source each: the ruling's note and the notice, whole
@@ -490,9 +490,11 @@ describe("no figure without the licence notice (owner 2026-12-22)", () => {
     const [a, b] = BLOCKS_COPY[lang].sid.accepted.split("{terms}");
     expect(text(notice[0]!)).toContain(a!.trim());
     expect(text(notice[0]!)).toContain(b!.trim());
-    // inside the card's block, between the figures and their source line
-    expect(html.indexOf("sid-notice")).toBeGreaterThan(html.indexOf("</ul>"));
-    expect(html.indexOf("sid-notice")).toBeLessThan(html.indexOf("sources__line"));
+    // the terms' 4.3: that the data may be inaccurate, incomplete or out of date
+    expect(text(notice[0]!)).toContain(`Toll Collect (SID): ${BLOCKS_COPY[lang].sources.caution.uncertain}.`);
+    // inside the card's block, above the figures
+    expect(html).toMatch(/^<div class="sid-figures"><p class="pcard__note sid-notice">/u);
+    expect(html.indexOf("</ul>")).toBeLessThan(html.indexOf("sources__line"));
     expect(html.endsWith("</footer></div>")).toBe(true);
   });
 

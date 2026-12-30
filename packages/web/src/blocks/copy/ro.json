@@ -51,25 +51,12 @@
   "sources": {
     "old": "Date: {t}, pot fi depășite",
     "creditsMore": "Surse și licențe",
-    "creditsNotes": "Surse, licențe și note",
     "caution": {
       "unverified": "măsurători neverificate",
       "uncertain": "datele pot fi inexacte, incomplete sau neactualizate",
-      "no_warranty": "fără garanție",
-      "may_change": "planificat din scurt, modificat des",
-      "no_permit": "nu înlocuiește nici autorizația, nici verificarea traseului",
-      "permit_needed": "nu este o autorizație",
-      "signs_decide": "sunt valabile indicatoarele de la fața locului",
-      "not_for_navigation": "nu pentru navigație",
       "consumer_only": "doar pentru informarea consumatorilor",
       "read_time": "ora citirii noastre, nu a măsurării",
       "zone_unknown": "nu cunoaștem nicio zonă cu emisii reduse, autocolantul poate fi totuși necesar; sunt valabile indicatoarele"
-    },
-    "about": {
-      "works": "Lucrări de scurtă durată",
-      "heavy": "Transporturi grele",
-      "lorry": "Date pentru camioane",
-      "data": "Date"
     }
   },
   "refreshed": {

@@ -55,25 +55,12 @@
   "sources": {
     "old": "Stan {t}, może być nieaktualny",
     "creditsMore": "Źródła i licencje",
-    "creditsNotes": "Źródła, licencje i uwagi",
     "caution": {
       "unverified": "niezweryfikowane pomiary",
       "uncertain": "dane mogą być niedokładne, niepełne lub nieaktualne",
-      "no_warranty": "bez gwarancji",
-      "may_change": "planowane w krótkim terminie, często zmieniane",
-      "no_permit": "nie zastępuje ani zezwolenia, ani kontroli trasy",
-      "permit_needed": "to nie jest zezwolenie",
-      "signs_decide": "obowiązuje oznakowanie na miejscu",
-      "not_for_navigation": "nie do nawigacji",
       "consumer_only": "wyłącznie do informacji konsumentów",
       "read_time": "czas naszego odczytu, nie pomiaru",
       "zone_unknown": "nie znamy tu strefy ekologicznej, plakietka może być mimo to potrzebna; obowiązuje oznakowanie"
-    },
-    "about": {
-      "works": "Krótkotrwałe roboty drogowe",
-      "heavy": "Transport ciężki",
-      "lorry": "Dane dla ciężarówek",
-      "data": "Dane"
     }
   },
   "refreshed": {

@@ -4,7 +4,7 @@ import { RAIL_INFRAGO } from "../../generated/rail-infrago.js";
 import { VG2500_CREDIT_DE } from "../../generated/vg2500.js";
 import type { Attribution } from "../../shared/answer-meta.js";
 import { creditLines, oncePerFamily } from "../../shared/credit-lines.js";
-import { sourcesLineHtml } from "../../lib/sources-line.js";
+import { sourcesLineHtml, unsaidOf } from "../../lib/sources-line.js";
 import { datedCredit } from "../../site/attribution-year.js";
 import type { Lang } from "../../site/pages.js";
 import { withEntryLink } from "../../site/source-entry.js";
@@ -23,7 +23,8 @@ export const baseCredit = (lang: Lang): string => withEntryLink(lang, VG2500_CRE
 export function creditsOfRead(lang: Lang, r: BlockRead | null, elsewhere: BlockRead | null = null): string {
   if (r === null) return "";
   const said = new Set(elsewhere?.meta.attribution.map((a) => a.family));
-  return creditLines(contextOf(lang, r), oncePerFamily(r.meta.attribution).filter((a) => !said.has(a.family))).join("");
+  const list = oncePerFamily(r.meta.attribution).filter((a) => !said.has(a.family));
+  return unsaidOf(list.length, creditLines(contextOf(lang, r), list).join(""));
 }
 
 /**

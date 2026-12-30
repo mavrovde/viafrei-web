@@ -13,6 +13,7 @@
 import type { ConnectSource } from "@viafrei/design";
 import { sourceCredit, type SourceCredit as Credit } from "../site/source-list.js";
 import { registerCreditHtml } from "../shared/credit-lines.js";
+import { overviewOf, unsaidOf } from "./sources-line.js";
 import { t } from "../i18n/index.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { answerParts, answerState, answerTime, type AskEntry, type AskNote } from "./ask.js";
@@ -86,13 +87,16 @@ function noteHtml(lang: Lang, n: AskNote): string {
  * attribution is shown whole.
  */
 export function answerCreditsHtml(lang: Lang, e: AskEntry): string {
-  const credits = e.projection.sources.map(sourceCredit);
+  const { sources, shown } = e.projection;
+  const credits = sources.map(sourceCredit);
+  // a source the sentence states nothing of was only asked; where nobody says of which it does, it may be any
+  const markOf = (id: string, html: string): string => (shown === undefined ? unsaidOf(sources.length, html) : shown.includes(id) ? html : overviewOf(html));
   const known = credits.every((c): c is Credit => c !== undefined) ? credits : null;
   const creditBlock =
     known !== null
       ? // a live answer is our sentence on a source's values, as a recorded one is (`Answer.astro`): credited in the register's words for that
-        `<ul class="credits">${known.map((c) => registerCreditHtml(c, lang, { summarised: true })).join("")}</ul>`
-      : `<p class="credit" lang="de" data-lang="${lang}">${escQuoted(e.projection.attribution)}</p>`;
+        `<ul class="credits">${known.map((c) => markOf(c.id, registerCreditHtml(c, lang, { summarised: true }))).join("")}</ul>`
+      : unsaidOf(sources.length, `<p class="credit" lang="de" data-lang="${lang}">${escQuoted(e.projection.attribution)}</p>`);
   // A legal note the register already prints under its credit line (the condition) is not printed twice.
   const notes = (e.projection.notes ?? []).filter((n) => !(known ?? []).some((c) => c.condition === n.text));
   return creditBlock + notes.map((n) => noteHtml(lang, n)).join("") + offerHtml(lang, e.projection.sources);

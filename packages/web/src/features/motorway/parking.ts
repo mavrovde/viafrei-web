@@ -3,7 +3,7 @@
  * OpenStreetMap's car parks in blocks of their own. Each row's anchor (`mw-pk<i>`) is the map mark's.
  */
 import { esc } from "@viafrei/design";
-import { type BlockRead, creditedFamilies, shownOccupancy } from "../../blocks/common.js";
+import { type BlockRead, creditedFamilies, shownOccupancy, statedFamilies } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { cardErrorHtml, cardHtml, type CardRetry, freshHtml } from "../../blocks/motorway-card.js";
 import type { PageYou } from "../../blocks/motorway-you.js";
@@ -56,7 +56,7 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
     parkingChipsHtml(lang, rows, (x) => !parking.stale && hasSpace(readingOf(shownOccupancy(x)))),
     known === 0 ? `<p class="motorway__none">${esc(c.parking.none)}</p>` : rows.length === 0 ? "" : list,
     rows.some((x) => groupOf(x) === 0) ? `<p class="motorway__note">${esc(c.parking.autohofNote)}</p>` : "",
-    rows.length === 0 ? "" : creditsFor(lang, parking, creditedFamilies(parking, rows)),
+    rows.length === 0 ? "" : creditsFor(lang, parking, creditedFamilies(parking, rows), statedFamilies(rows)),
     sidRoadGateHtml(lang, road, rows.filter((x) => x["termsRequired"] === true).flatMap((x) => nonBlank(x["id"]) ?? [])),
     nearSourceHtml(lang, parking, rows),
     ...shown.dbs.map((db) => shareAlikeBlockHtml(lang, parking, db, now)),
@@ -66,7 +66,7 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
 }
 
 /** The free lorry space today's assistant example names: a lorry park or rest area with the most free spaces, fresh; none that is not for every lorry. */
-export function truckSpaceOf(parking: BlockRead | null, js: readonly LayerJunction[]): { readonly name: string | null; readonly junction: LayerJunction | null; readonly free: number; readonly at: Date; readonly families: ReadonlySet<string> } | null {
+export function truckSpaceOf(parking: BlockRead | null, js: readonly LayerJunction[]): { readonly name: string | null; readonly junction: LayerJunction | null; readonly free: number; readonly at: Date; readonly families: ReadonlySet<string>; readonly stated: ReadonlySet<string> } | null {
   if (parking === null || parking.stale) return null;
   const rows = objs(parking.data).flatMap((x) => {
     const occ = isObj(x["occupancy"]) ? x["occupancy"] : {};
@@ -77,5 +77,5 @@ export function truckSpaceOf(parking: BlockRead | null, js: readonly LayerJuncti
   const best = [...rows].sort((a, b) => b.free - a.free)[0];
   if (best === undefined) return null;
   const { x, ...space } = best;
-  return { ...space, families: creditedFamilies(parking, [x]) };
+  return { ...space, families: creditedFamilies(parking, [x]), stated: statedFamilies([x]) };
 }

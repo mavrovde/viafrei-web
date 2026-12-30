@@ -254,6 +254,11 @@ describe("the check itself can say NO", () => {
     // the short credit of a source named again (`shortCredit`): the name and the licence, and nothing else after it
     expect(on("en", [], { otherLang: [{ lang: "de", text: `${name}, ODbL` }] })).toEqual([]);
     expect(on("en", [], { otherLang: [{ lang: "de", text: `${name}, Vollsperrung` }] })).toEqual(["German-marked text that is not licence text"]);
+    // two names of one database before its licence's label, in either order; without the label, or with a word that is no
+    // name in it, it is no credit
+    const german = ["German-marked text that is not licence text"];
+    for (const text of ["NRW.Mobidrom, © OpenStreetMap (ODbL)", "© OpenStreetMap, NRW.Mobidrom (ODbL)"]) expect(on("ru", [], { otherLang: [{ lang: "de", text }] }), text).toEqual([]);
+    for (const text of ["© OpenStreetMap, NRW.Mobidrom", "© OpenStreetMap, Vollsperrung nach Unfall (ODbL)"]) expect(on("ru", [], { otherLang: [{ lang: "de", text }] }), text).toEqual(german);
     // the mutants: an invented German phrase, and a register name with German words beside it, still fail
     expect(on("en", [], { otherLang: [{ lang: "de", text: "Ebenso aus den Quellen oben" }] })).toEqual(["German-marked text that is not licence text"]);
     expect(on("en", [], { otherLang: [{ lang: "de", text: `${name} und Partner` }] })).toEqual(["German-marked text that is not licence text"]);

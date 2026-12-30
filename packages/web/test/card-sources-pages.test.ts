@@ -1,8 +1,8 @@
 /**
  * The owner's rule on every card of every kind of page, in every language (2026-12-30): a card that shows sourced data ends
  * with exactly one closed line of sources, nothing of a credit stands outside it, nothing is said twice, no name a licence
- * wants seen is hidden, and nothing the blocks credited is lost on the way there. What a reader sees of all this, the line
- * and every note beside it together, is two rows of a phone at most; more only where a licence asks for more (`TALLER`).
+ * wants seen is left out without the number that says so, and nothing the blocks credited is lost on the way there. The line
+ * with its names is two rows of a phone 360 px wide at most, on every card, and names nobody who was only asked.
  *
  * Each page is rendered as the site renders it, before its cards' credits are gathered, and then sent through the rewrite
  * every answer passes (`lib/html-stream.ts`), so that both sides can be held against each other.
@@ -12,10 +12,10 @@ import { all, type El, first, parse, text } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { pageRewriter } from "../src/lib/html-stream.js";
-import { creditsIn } from "../src/lib/sources-line.js";
-import { inViewOf } from "../src/shared/licence-class.js";
-import { CAUTIONS, cautionsOf } from "../src/shared/note-kinds.js";
-import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
+import { creditsIn, fits } from "../src/lib/sources-line.js";
+import { inViewOf, mustStand, shortestOf } from "../src/shared/licence-class.js";
+import { AT_FIGURE, cautionsOf } from "../src/shared/note-kinds.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
 import { CASES, type SitePages, startSitePages } from "./site-pages.js";
 
 const CARD = "article, .pcard, .tile, .pagefirst, .qa-answer";
@@ -29,57 +29,6 @@ const rewritten = (html: string): string => {
 /** A credit's words without its notes, its links' labels and the marks between them. */
 const lineOf = (credit: string): string => words(credit.replace(/(?:<br>| )?<span class="(?:credit__(?:note|condition)|stpage__stand)[\s\S]*$/u, "").replace(/ · <a class="credit__(?:licence|entry)[\s\S]*?<\/a>/gu, ""));
 const elementsOf = (credits: string): readonly string[] => credits.match(/<(p|li)\b[\s\S]*?<\/\1>/gu) ?? [];
-
-/** Why a text stands in view: the rule that asks for it. "" for a text no rule asks for. */
-function reasonOf(lang: Lang, part: string): string {
-  const caution = CAUTIONS.find((k) => part === BLOCKS_COPY[lang].sources.caution[k]);
-  if (caution !== undefined) return caution;
-  if (part === "Daten verändert") return "GeoNutzV § 3";
-  if (/ \((?:ODbL|MTS-K|SID)\)$/u.test(part)) return "ODbL 4.3, MTS-K, SID";
-  if (/^(?:Quelle|Datenbasis): /u.test(part)) return "DWDG § 7";
-  if (/^© .*\bdl-de\/by-2-0$|^© GeoBasis-DE \/ BKG/u.test(part)) return "BKG";
-  return "a name";
-}
-/**
- * What may be higher than two rows, by what stands in it, with the most rows any language needs. A name is there for its
- * licence alone (the test below holds that), the words of a note's kind by the steward's ruling of 2026-12-30.
- */
-const TALLER: Readonly<Record<string, number>> = {
-  // the licences' names alone: each of them asks for its own
-  "a name": 3,
-  "GeoNutzV § 3 + a name": 3,
-  "GeoNutzV § 3 + ODbL 4.3, MTS-K, SID + a name": 3,
-  "DWDG § 7 + ODbL 4.3, MTS-K, SID": 3,
-  "DWDG § 7 + GeoNutzV § 3 + a name": 4,
-  "BKG + DWDG § 7 + GeoNutzV § 3 + a name": 4,
-  // the ruling's words after them
-  "ODbL 4.3, MTS-K, SID + uncertain": 3,
-  // the words for changed data are longer than "Quelle: ..."
-  "DWDG § 7 + unverified": 3,
-  "BKG + ODbL 4.3, MTS-K, SID + consumer_only": 3,
-  "a name + not_for_navigation + signs_decide": 3,
-  "a name + not_for_navigation + uncertain": 3,
-  "may_change + no_permit": 3,
-  "a name + may_change + no_permit": 4,
-  "DWDG § 7 + a name + may_change + no_permit": 4,
-  "BKG + DWDG § 7 + may_change + no_permit": 4,
-  "GeoNutzV § 3 + a name + may_change + no_permit": 5,
-  "DWDG § 7 + GeoNutzV § 3 + a name + may_change + no_permit": 6,
-};
-/** What a reader sees of a card's sources without opening them, higher than its rule allows; "" where it is not. */
-function tooHigh(lang: Lang, card: string | El): string {
-  const notes = all(card, ".sources__note").map((x) => words(x));
-  const line = first(card, ".sources__line");
-  const view = line === null ? "" : words(first(line, ".sources__view"));
-  // the words after a name: each separated from it, or from the word before
-  const copy = BLOCKS_COPY[lang].sources.caution;
-  const cut = [...CAUTIONS.map((k) => copy[k]), "Daten verändert"].reduce((v, w) => v.replaceAll(new RegExp(`(?:, |; |: |^)${w.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}`, "gu"), ` · ${w}`), view);
-  const parts = cut.split(" · ").filter((x) => x !== "");
-  const chars = [line === null ? "" : words(first(line, "summary")), view].join(" · ").length;
-  const rows = Math.ceil(chars / PHONE_CHARS) + notes.reduce((n, x) => n + Math.ceil(x.length / PHONE_CHARS), 0);
-  const why = [...new Set([...parts.map((x) => reasonOf(lang, x)), ...(notes.length > 0 ? ["a note of no known kind"] : [])])].sort().join(" + ");
-  return rows <= (TALLER[why] ?? 2) ? "" : `${why}: ${String(rows)} rows (${String(chars)} characters): ${[...notes, view].join(" / ")}`;
-}
 
 let site: SitePages;
 beforeAll(async () => {
@@ -98,19 +47,32 @@ describe("each example answer", () => {
     const answers = all(raw, ".qa-answer").filter((a) => !(a.attrs["class"] ?? "").includes("qa-answer--live"));
     expect(answers.length).toBeGreaterThanOrEqual(5);
     expect(answers.filter((a) => all(a, ".credit").length === 0).map((a) => words(a).slice(0, 120))).toEqual([]);
-  });
+  }, 60_000);
+});
+
+it("a page whose one card names the publisher's own notice has no second line for it", async () => {
+  const html = rewritten(await (await site.answer("[lang]/fuel.astro", "/de/fuel", { lang: "de" }, "de", { asRendered: true })).text());
+  expect(all(html, ".sources__view").map(words)).toEqual(["Tankerkönig.de (MTS-K) · © BKG (2026) dl-de/by-2-0"]);
 });
 
 describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
   it("each end in one closed line that holds what the blocks credited, two rows high", async () => {
     const copy = BLOCKS_COPY[lang].sources;
-    const high: string[] = [];
     let folded = 0;
     for (const c of CASES) {
       if (c.legal === true) continue;
       const raw = await (await site.answer(c.file, `/${lang}${c.path}`, { lang, ...c.params }, lang, { asRendered: true })).text();
       const html = rewritten(raw);
       const at = `/${lang}${c.path}`;
+      expect(unnamed(raw), `${at}: a source with a row or a figure shown, whose class asks for its name in view`).toEqual([]);
+      // the label of a licence is a link to its text
+      for (const v of all(html, ".sources__view")) {
+        const linked = all(v, "a").filter((a) => words(a) === "ODbL");
+        expect(linked.length, `${at}: ${words(v)}`).toBe(words(v).split("(ODbL)").length - 1);
+        expect(linked.every((a) => (a.attrs["href"] ?? "").includes("opendatacommons.org/licenses/odbl")), at).toBe(true);
+      }
+      // no Toll Collect SID row or figure but in the one block that opens with its notice (`sidFiguresHtml`)
+      expect(elementsOf(creditsIn(raw)).filter((x) => !x.includes(" data-overview") && /\bSID\b/u.test(lineOf(x))), at).toEqual([]);
       const { root } = parse(html);
       const lines = all(root, ".sources__line");
       const shown = shownLines(root);
@@ -147,6 +109,9 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
       const free = credited.filter((x) => !asked.has(x.name)).map((x) => x.name);
       const parts = lines.flatMap((l) => words(first(l, ".sources__view")).split(" · "));
       expect(parts.filter((x) => free.includes(x)), at).toEqual([]);
+      // nor one of a source that was only asked: a source of the page that shows a row or a figure is not so marked
+      const shows = new Set(elementsOf(creditsIn(raw)).filter((x) => !x.includes(" data-overview")).map((x) => shortSource(lineOf(x)).replace(/-Mitwirkende$/u, "")));
+      for (const x of elementsOf(creditsIn(raw)).filter((x) => x.includes(" data-overview")).map((x) => shortSource(lineOf(x)).replace(/-Mitwirkende$/u, ""))) if (x !== "" && !shows.has(x) && !x.includes("BKG")) expect(parts.map((p) => p.replace(/^Quelle: | \([^)]*\)$/gu, "")), `${at}: only asked`).not.toContain(x);
       // the BKG's notice: once on a page that shows its data
       const notices = all(html, ".sources__notice").map((x) => words(x).replace(/^· /u, ""));
       expect(new Set(notices).size, `${at}: ${notices.join(" | ")}`).toBe(notices.length);
@@ -157,37 +122,94 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
         expect(own.length, `${at} ${name}`).toBeLessThanOrEqual(1);
         if (own.length === 1) kinds.add(name.replace(/\d+/gu, "").split(" ")[0]!);
       }
-      for (const box of boxesOf(html)) {
-        const x = tooHigh(lang, box);
-        if (x !== "") high.push(`${at}: ${x}`);
-      }
       for (const [i, line] of lines.entries()) {
         const above = own.has(line) ? lines.slice(0, i).filter((l) => shown.has(l)).map((l) => words(first(l, ".sources__view"))) : [];
         if (own.has(line)) expect(namesOf(words(first(line, ".sources__view"))).filter((x) => above.flatMap(namesOf).includes(x)), `${at}: named above`).toEqual([]);
         const fold = first(line, "details")!;
         expect("open" in fold.attrs, at).toBe(false);
-        // the control that opens it holds its label, which says when notes stand in it, and at most a number, no link
-        const label = all(line, ".credit__note").length > 0 ? copy.creditsNotes : copy.creditsMore;
-        expect(words(first(line, "summary")!), at).toMatch(new RegExp(`^${label}(?: \\(\\d+\\))?$`, "u"));
+        // the control that opens it holds its label and at most a number, no link
+        const label = words(first(line, "summary")!);
+        expect(label, at).toMatch(new RegExp(`^${copy.creditsMore}(?: \\(\\d+\\))?$`, "u"));
         expect(all(first(line, "summary")!, "a"), at).toHaveLength(0);
         const sources = all(first(line, ".sources__list")!, "p.credit").map((p) => words(p));
         expect(new Set(sources).size, `${at}: ${sources.join(" | ")}`).toBe(sources.length);
         const view = words(first(line, ".sources__view"));
         const names = view.split(" · ").filter((x) => x !== "");
+        // a line in view has words, and each of its names has: none is empty
+        for (const v of all(line, ".sources__view")) expect(text(v).split("·").map((x) => x.trim()), `${at}: an empty name`).not.toContain("");
         expect(new Set(names).size, `${at}: ${view}`).toBe(names.length);
-        for (const k of CAUTIONS) expect(view.split(copy.caution[k]).length, `${at}: ${view}`).toBeLessThanOrEqual(2);
+        expect(fits(label, view), `${at}: ${label} ${view}`).toBe(true);
+        for (const k of AT_FIGURE) expect(view.split(copy.caution[k]).length, `${at}: ${view}`).toBeLessThanOrEqual(2);
         // what must be named is, unless the line gives a number in its place
-        const counted = /\(\d+\)$/u.test(words(first(line, "summary")!));
-        const said = [view, ...above].join(" · ");
+        const counted = /\(\d+\)$/u.test(label);
+        // the page's own line, too, where a line above has it inside and says so
+        const heldAbove = own.has(line) ? lines.slice(0, i).filter((l) => shown.has(l) && /\(\d+\)$/u.test(words(first(l, "summary")!))).map((l) => words(first(l, ".sources__list"))) : [];
+        const said = [view, ...above, ...heldAbove].join(" · ");
         for (const s of sources) {
-          const { form } = inViewOf(null, s);
-          if (form === "labelled" || form === "holders" || form === "prescribed") expect(said, `${at}: ${s}`).toContain(shortSource(s).replace(/-Mitwirkende$/u, "").split(" (")[0]);
-          else if (form === "changed" && !counted) expect(said, `${at}: ${s}`).toContain(shortSource(s));
+          const view = inViewOf(null, s);
+          if ((mustStand(view) || view.form === "holders") && !counted) expect(said, `${at}: ${s}`).toContain(shortestOf(view, shortSource(s).replace(/-Mitwirkende$/u, "")).split(" (")[0]);
         }
       }
     }
-    expect(high).toEqual([]);
     expect(folded, "the home folds a tile").toBeGreaterThan(0);
+  }, 60_000);
+});
+
+/**
+ * The sources a card shows something of, or may, whose class asks for the name (`mustStand`), and which its line leaves
+ * inside. Each credit that is not marked as only asked carries a sign of its own through the rewrite.
+ */
+function unnamed(raw: string): readonly string[] {
+  const html = rewritten(raw.replace(/<(?:p|li)(?! data-overview)[^>]* class="credit"[^>]*>/gu, (tag) => (tag.includes(" data-overview") ? tag : `${tag}<i data-shown></i>`)));
+  const inView = new Set<string>();
+  const { root } = parse(html);
+  const lines = all(root, ".sources__line");
+  // only the page's own line may leave a name to a line above it
+  const own = new Set([...all(root, "#station-sources, #sources").flatMap((x) => all(x, ".sources__line")), ...(html.includes("</footer></main>") ? lines.slice(-1) : [])]);
+  return lines.flatMap((line) => {
+    const view = words(first(line, ".sources__view"));
+    const left = all(line, ".sources__list p").filter((p) => all(p, "i").length > 0).flatMap((p) => {
+      const said = lineOf(`<p>${words(p)}</p>`);
+      const form = inViewOf(null, said);
+      if (!mustStand(form)) return [];
+      const name = shortestOf(form, shortSource(said).replace(/-Mitwirkende$/u, "")).replace(/^© | \([^)]*\)$/gu, "");
+      // a database made of OpenStreetMap's names it too
+      return [name, ...(said.includes("© OpenStreetMap") ? ["OpenStreetMap"] : [])]
+        .filter((n) => !view.includes(n) && !(own.has(line) && [...inView].some((x) => x.includes(n))))
+        .map((n) => `${n} | ${words(first(line, "summary"))} ${view}`);
+    });
+    for (const n of view.split(" · ")) inView.add(n.replace(/^(?:© |Quelle: )/u, "").replace(/ \([^)]*\)$/u, ""));
+    return left;
+  });
+}
+/** What the cards of a page say of its sources in the open (the legal list of all sources is no card): the paragraphs beside their lines that begin with, or are, the name of a publisher it credits. */
+function namedInTheOpen(html: string): readonly string[] {
+  const inside = all(html, ".sources__list").flatMap((l) => all(l, "p")).map((p) => lineOf(`<p>${words(p)}</p>`));
+  const names = new Set(inside.flatMap((x) => [shortSource(x), x.split(" · ")[0]!]).map((x) => x.replace(/^(?:© |Quelle: )/u, "").replace(/-Mitwirkende$/u, "").replace(/ 20\d\d$/u, "")).filter((x) => x.length > 3));
+  const outside = html.replace(/<footer class="sources__line"[\s\S]*?<\/footer>/gu, "");
+  return all(outside, CARD).flatMap((card) => all(card, "p, li")).map((x) => words(x)).filter((x) => [...names].some((n) => x.replace(/^(?:© |Quelle: )/u, "") === n || x.replace(/^(?:© |Quelle: )/u, "").startsWith(`${n} · `) || x.startsWith(`${n}, © `)));
+}
+describe("a page whose every source is old", () => {
+  const OLD_AT = "2026-06-01T04:00:00.000Z";
+  it.each(["de", "ru"] as const)("%s: each card says so in one line at most, without a name; no publisher stands in the open beside a card's line", async (lang) => {
+    let said = 0;
+    let named = 0;
+    await site.changed({ old: OLD_AT }, async () => {
+      for (const c of CASES) {
+        if (c.legal === true) continue;
+        const at = `/${lang}${c.path}`;
+        const html = rewritten(await (await site.answer(c.file, at, { lang, ...c.params }, lang, { asRendered: true })).text());
+        expect(namedInTheOpen(html), at).toEqual([]);
+        for (const card of all(html, CARD)) {
+          const notes = all(card, "p.fresh--stale");
+          said += notes.length;
+          named += all(card, ".sources__list .credit__old").length;
+          expect(notes.length, `${at} ${card.attrs["id"] ?? ""}: ${notes.map((x) => words(x)).join(" | ")}`).toBeLessThanOrEqual(1);
+        }
+      }
+    });
+    expect(said).toBeGreaterThan(10);
+    expect(named).toBeGreaterThan(said);
   }, 60_000);
 });
 
@@ -199,23 +221,8 @@ function shownLines(root: El): ReadonlySet<El> {
 /** The names in view of a line, without the words after them. */
 const namesOf = (view: string): readonly string[] => view.split(" · ").map((x) => x.split(", ")[0]!).filter((x) => x !== "" && !x.includes(":"));
 
-/** Each element that holds a line or a note beside one of its own: a card, a figure, the page. */
-function boxesOf(html: string): readonly string[] {
-  // a line and the notes written right before it
-  return [...html.matchAll(/(?:<p class="sources__note">(?:(?!<\/p>)[\s\S])*<\/p>)*<footer class="sources__line"[\s\S]*?<\/footer>/gu)].map((m) => m[0]);
-}
-
 describe("the kinds of card", () => {
   it("are all here: a new kind is held to the rule by standing on one of these pages", () => {
     expect(kinds.size).toBeGreaterThanOrEqual(60);
-  });
-  it("a long note planted beside a line is told", () => {
-    const line = (credit: string): string => rewritten(`<article class="pcard"><p>1</p>${credit}</article>`);
-    const credit = (note: string): string => `<p class="credit" lang="de" data-lang="de" data-lic="CC BY 4.0">Daten: Stadt Muster, CC BY 4.0 <span class="credit__note" lang="de">${note}</span></p>`;
-    const known = line(credit("Die Stadt Muster stellt die Daten ohne jede Gewähr bereit."));
-    expect(boxesOf(known).map((x) => tooHigh("de", x))).toEqual([""]);
-    const planted = line(credit("Die Werte dieser Karte stammen aus einem Versuch, der noch läuft, und werden am Ende des Jahres neu berechnet; bis dahin sind sie vorläufig zu lesen."));
-    expect(boxesOf(planted)).toHaveLength(1);
-    expect(tooHigh("de", boxesOf(planted)[0]!)).toMatch(/^a note of no known kind: \d rows/u);
   });
 });

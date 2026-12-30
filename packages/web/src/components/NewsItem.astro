@@ -2,7 +2,7 @@
 /**
  * One News entry (#588): badge, release and date, title with its permalink, one sentence, the question, the sources' lines.
  * A plan carries the "planned" badge and "no date yet" instead of a release, its question under "once it is there",
- * and no source lines (nothing of its source is served yet).
+ * and no source lines (nothing of its source is served yet). An entry tells of its sources and shows no row of them.
  */
 import CreditItem from "./CreditItem.astro";
 import { sourceCredits } from "../site/source-list.js";
@@ -40,5 +40,5 @@ const connect = pathFor("connect", lang);
     <span class="news-entry__asklabel">{t(lang, e.kind === "plan" ? "newsPage.askLabelPlan" : "newsPage.askLabel")}:</span> <q>{e.t.ask}</q> <a href={connect}>{t(lang, "newsPage.connect")}</a>
   </p>
   </details>
-  {sources.length > 0 && <ul class="credits news-entry__foot">{sources.map((c) => <CreditItem c={c} lang={lang} />)}</ul>}
+  {sources.length > 0 && <ul class="credits news-entry__foot">{sources.map((c) => <CreditItem c={c} lang={lang} part="asked" />)}</ul>}
 </article>

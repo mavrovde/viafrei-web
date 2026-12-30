@@ -3,8 +3,8 @@
  * API stand-in (no database, no network), on Köln's place page:
  *
  *  - the raw answer has the lines in full, closed, one for each card; nothing waits for a script or a request;
- *  - on a phone a card's line, the names and words beside it and every open note together are at most two rows high and as
- *    wide as the card, also on the home page and the business page, whose figures stand in tiles;
+ *  - on a phone 360 px wide every line, the names and words beside it included, is at most two rows high and as wide as its
+ *    card, on every kind of page, as served and after its cards were read anew;
  *  - a line opens and closes with the keyboard and has an accessible name (axe `summary-name`);
  *  - printed, every credit is laid out although nothing was opened;
  *  - opening and closing writes nothing to storage or a cookie and asks the server for nothing;
@@ -62,44 +62,52 @@ describe("the line of sources on Köln's place page", () => {
     }
   }, 30_000);
 
-  it.each([[PAGE, 8], ["/de", 3], ["/de/business", 1]] as const)("%s: on a phone what a card or a tile shows of its sources, the line and every note beside it, takes its full width and at most two rows", async (path, more) => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const page = await ctx.newPage();
-    await page.goto(`${BASE}${path}`);
-    await unfold(page);
-    await page.$$eval(`details:not(.sources, [open]):has(${LINE})`, (ds) => ds.forEach((d) => d.setAttribute("open", "")));
-    // no exception by the number of names: a third row only where the words do not fit two of the card's own width, and
-    // which licences may ask for so many is held in test/card-sources-pages.test.ts
-    const measured = await page.$$eval(`:is(.pcard, .tile) ${LINE}`, (es) =>
+  /** Every line a reader sees on the page, each by the rows its label and its names take, and by what it lacks of its box's width. */
+  const measure = (page: Page): Promise<{ id: string; rows: number; narrower: number; words: string }[]> =>
+    page.$$eval(LINE, (es) =>
       es.filter((e) => e.getBoundingClientRect().height > 0).map((e) => {
-        const [s, card] = [getComputedStyle(e), e.parentElement!];
-        const box = getComputedStyle(card);
-        const notes = [...card.querySelectorAll(":scope .sources__note")].reduce((h, n) => h + n.getBoundingClientRect().height, 0);
-        const width = card.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
-        const words = [...e.querySelectorAll("summary, .sources__view")].reduce((sum, x) => {
-          // each row of a text is a box of its own
+        const box = getComputedStyle(e.parentElement!);
+        const tops: number[] = [];
+        const words: string[] = [];
+        for (const x of e.querySelectorAll("summary, .sources__view")) {
           const range = document.createRange();
           const texts = document.createTreeWalker(x, NodeFilter.SHOW_TEXT);
-          let own = 0;
           while (texts.nextNode() !== null) {
             range.selectNodeContents(texts.currentNode);
-            own += [...range.getClientRects()].reduce((w, r) => w + r.width, 0);
+            // each row of a text is a box of its own; two boxes less than half a row apart stand in one row
+            for (const r of range.getClientRects()) if (r.width > 0 && !tops.some((t) => Math.abs(t - r.top) < 10)) tops.push(r.top);
           }
-          return sum + own;
-        }, 0);
-        // a row is as high as the smallest target a name's link may have
-        return {
-          id: e.closest("[id]")?.id ?? "",
-          rows: (e.getBoundingClientRect().height - parseFloat(s.paddingTop) - parseFloat(s.borderTopWidth) + notes) / 28,
-          most: words > 2 * width ? Math.ceil(words / width) + 1 : 2,
-          narrower: width - e.getBoundingClientRect().width,
-        };
+          words.push((x.textContent ?? "").replace(/\s+/gu, " ").trim());
+        }
+        const isCard = e.parentElement!.matches(".pcard, .tile");
+        const width = e.parentElement!.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+        return { id: e.closest("[id]")?.id ?? "", rows: tops.length, narrower: isCard ? width - e.getBoundingClientRect().width : 0, words: words.join(" | ") };
       }),
     );
-    expect(measured.length).toBeGreaterThan(more);
-    expect(measured.filter((x) => x.rows > x.most || x.narrower > 1)).toEqual([]);
+  const PAGES = [[PAGE, 8, true], ["/ru/place/koeln", 8, true], ["/de/autobahn/a7", 3, false], ["/de/station/koeln-hbf", 5, true], ["/de", 3, false], ["/de/business", 1, false], ["/de/news", 3, false], ["/de/examples", 5, false]] as const;
+  it.each(PAGES)("%s: on a phone 360 px wide every line of sources, its names included, takes two rows at most, as served and after every card was read anew", async (path, more, renews) => {
+    const ctx = await browser.newContext({ viewport: PHONE });
+    const page = await ctx.newPage();
+    const open = async (): Promise<void> => {
+      await unfold(page);
+      await page.$$eval(`details:not(.sources, [open]):has(${LINE})`, (ds) => ds.forEach((d) => d.setAttribute("open", "")));
+    };
+    const high = async (): Promise<unknown[]> => {
+      const lines = await measure(page);
+      expect(lines.length).toBeGreaterThan(more);
+      return lines.filter((x) => x.rows > 2 || x.narrower > 1);
+    };
+    await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+    await open();
+    expect(await high(), "as served, with what a person's view loads").toEqual([]);
+    const renewed = await page.$$eval(".pcard[data-card] .pcard__refresh", (bs) => bs.map((b) => (b as HTMLElement).click()).length);
+    if (renews) expect(renewed).toBeGreaterThan(0);
+    await page.waitForFunction(() => document.querySelectorAll("[aria-busy='true']").length === 0);
+    await page.waitForLoadState("networkidle");
+    await open();
+    expect(await high(), `after ${String(renewed)} cards were read anew`).toEqual([]);
     await ctx.close();
-  }, 60_000);
+  }, 90_000);
 
   for (const [path, label] of [["/de/place/koeln", "Quellen und Lizenzen"], ["/en/place/koeln", "Sources and licences"]] as const) {
     it(`${path}: a source of two licences is on the road card once (#1193), its publishers and the stricter licence in view on a phone`, async () => {
@@ -111,7 +119,7 @@ describe("the line of sources on Köln's place page", () => {
       const view = card.locator(".sources__view");
       for (const step of ["as it comes", "every fold open"]) {
         expect((await card.locator("p.credit").allTextContents()).filter((x) => x.replace(/\s+/gu, " ").includes("NRW.Mobidrom GmbH (SEVAS)")), step).toHaveLength(1);
-        expect(await card.locator("details.sources > summary").innerText(), step).toBe(label);
+        expect((await card.locator("details.sources > summary").innerText()).replace(/ \(\d+\)$/u, ""), step).toBe(label);
         expect(await view.isVisible(), step).toBe(true);
         expect((await view.innerText()).split("NRW.Mobidrom GmbH, © OpenStreetMap (ODbL)"), step).toHaveLength(2);
         await unfold(page);

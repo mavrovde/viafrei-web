@@ -9,6 +9,7 @@
  * departures are live is read off the answer's stand (its freshest delivering feed, `meta.freshness`), not off its
  * rows: a quiet hour with live feeds counts nothing and is still live.
  */
+import { unsaidOf } from "../../lib/sources-line.js";
 import { esc } from "@viafrei/design";
 import type { ApiCache, CachedReadOptions } from "../../api/cache.js";
 import { atOf, berlinWhen, type BlockRead, contextOf, lacksSources, readBlock } from "../../blocks/common.js";
@@ -88,7 +89,7 @@ export function renderStationTop(lang: Lang, r: BlockRead | null, total: number 
   const all = `<p class="station-top__cta"><a class="btn btn--primary" href="${esc(pathFor("stations", lang))}">${esc(ctaText)} →</a></p>`;
   if (r === null) return { html: stationTopError(lang), state: "error" };
   const search = searchForm(lang);
-  const foot = `<footer class="station-top__foot">${creditsOf(contextOf(lang, r))}</footer>`;
+  const foot = `<footer class="station-top__foot">${unsaidOf(r.meta.attribution.length, creditsOf(contextOf(lang, r)))}</footer>`;
   const stand = standOf(lang, r);
   if (rows.length === 0) {
     const quiet = saidOr(lang, { gap: lacksSources(r) }, stand === null ? c.noneNoLive : fill(c.none, { t: stand }));
