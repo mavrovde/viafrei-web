@@ -97,9 +97,10 @@ function mapRoadsHtml(lang: Lang, code: string, r: BlockRead, head: string): str
 
 export function mapCard(lang: Lang, code: string, reads: StateReads): string {
   const extent = extentOf(reads.facts?.data);
-  if (extent === null) return reads.facts === null ? card("map", PAGE_HEAD_COPY[lang].map, failedP(BLOCKS_COPY[lang].state.sectionFailed)) : "";
-  const land = landName(lang, code);
+  // the motorways are a read of their own: they stand where the map could not be drawn
   const roads = mapRoads(lang, code, reads.motorways);
+  if (extent === null) return reads.facts === null ? card("map", PAGE_HEAD_COPY[lang].map, failedP(BLOCKS_COPY[lang].state.sectionFailed) + roads) : "";
+  const land = landName(lang, code);
   const live = reads.live ?? null;
   // "" when no motorway is in the frame
   const figure = live === null ? "" : liveMapHtml(lang, live, { id: STATE_LIVE_MAP_ID, frame: stateFrame(extent), title: `${land}: ${BLOCKS_COPY[lang].lmap.mapTitle}`, heading: false });

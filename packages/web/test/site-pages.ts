@@ -72,9 +72,10 @@ export type SitePages = {
   readonly textIn: () => Promise<Partial<Record<PageId, readonly Lang[]>>>;
   /**
    * `run` over another API, asked anew: the reads whose address (path and query) `fail` matches are answered with a 500,
-   * and so is the `card` of the one bundled read of a place's cards.
+   * and so is the `card` of the one bundled read of a place's cards (or with `status`).
+   * `bare`: a motorway without a junction, as the API answers the A320 and the A640; the stand-in's short A59 under its number.
    */
-  readonly failing: <T>(o: { readonly fail?: RegExp; readonly card?: string }, run: () => Promise<T>) => Promise<T>;
+  readonly changed: <T>(o: { readonly bare?: string; readonly fail?: RegExp; readonly card?: string; readonly status?: number }, run: () => Promise<T>) => Promise<T>;
   /** A module of the site as these pages read it. */
   readonly module: <T>(path: string) => Promise<T>;
   readonly close: () => Promise<void>;
@@ -108,16 +109,22 @@ export async function startSitePages(): Promise<SitePages> {
       return new Response(out.push(await r.text()) + out.end(), { status: r.status, headers: r.headers });
     },
     textIn: async () => ((await vite.ssrLoadModule("/src/i18n/original.ts")) as { TEXT_IN: Partial<Record<PageId, readonly Lang[]>> }).TEXT_IN,
-    failing: async ({ fail, card }, run) => {
+    changed: async ({ bare, fail, card, status = 500 }, run) => {
       const [other, was, ask] = [await startApiStandIn(), process.env["VIAFREI_API_URL"], globalThis.fetch];
       process.env["VIAFREI_API_URL"] = other.url;
       globalThis.fetch = async (input, init) => {
         const { pathname, search } = new URL(input instanceof Request ? input.url : input);
         if (fail?.test(pathname + search) === true) return new Response("{}", { status: 500 });
+        if (bare !== undefined && (pathname + search).includes(bare)) {
+          const r = await ask((input instanceof Request ? input.url : String(input)).replaceAll(bare, "A59"), init);
+          const body = JSON.parse((await r.text()).replaceAll('"A59"', JSON.stringify(bare))) as { readonly data: unknown };
+          const data = pathname === "/v1/motorways" ? (body.data as Readonly<Record<string, unknown>>[]).map(({ exits: _, ...row }) => ({ ...row, states: [], junctions: 0, ends: null })) : body.data;
+          return Response.json({ ...body, data }, { status: r.status, headers: { "cache-control": r.headers.get("cache-control") ?? "no-store" } });
+        }
         const answer = await ask(input, init);
         if (card === undefined || pathname !== "/v1/place-cards" || !answer.ok) return answer;
         const body = (await answer.json()) as { readonly data: Readonly<Record<string, unknown>> };
-        return Response.json({ ...body, data: { ...body.data, [card]: { status: 500, answer: { type: "about:blank", title: "failed", status: 500 } } } }, { headers: { "cache-control": answer.headers.get("cache-control") ?? "no-store" } });
+        return Response.json({ ...body, data: { ...body.data, [card]: { status, answer: { type: "about:blank", title: "failed", status } } } }, { headers: { "cache-control": answer.headers.get("cache-control") ?? "no-store" } });
       };
       try {
         return await run();

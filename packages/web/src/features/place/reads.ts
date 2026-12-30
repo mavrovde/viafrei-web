@@ -51,7 +51,7 @@ export type PlaceCardReads = {
    * The low-emission zone at the point (`getDrivingRules`, topic lez): the published boundary there and the curated
    * list's entry for the point's Gemeinde. Undefined: not asked (a place page's cards).
    */
-  readonly zone?: BlockRead | null;
+  readonly zone?: BlockRead | null | undefined;
   /**
    * The public transport card's region lead (`listTransitDisruptions` at the place's Kreis and its Land, read side by
    * side within the cards' deadline): undefined when not asked (no official key), null when a read failed.
@@ -109,8 +109,8 @@ export const STOP_BOARD_INCLUDE = "facilities,survey";
 
 /** What a read by itself is asked with: the point, and the place's id where the page has one. */
 type Alone = { readonly cache: ApiCache; readonly lang: Lang; readonly at: string; readonly t: { readonly timeoutMs?: number; readonly signal?: AbortSignal }; readonly placeId?: string };
-/** The bundle's answer: `card`, one of its cards (null: it failed); `offered`, one the API may not offer (undefined: it does not). */
-type Bundled = { readonly card: (k: PlaceCardKey) => BlockRead | null; readonly offered: (k: NewPlaceCardKey) => BlockRead | null | undefined; readonly placeId?: string };
+/** The bundle's answer: `card`, one of its cards (null: it failed); `offered`, one the API may not offer (undefined: it does not); `unlessOff`, a card that is absent, not failed, where the API has it switched off. */
+type Bundled = { readonly card: (k: PlaceCardKey) => BlockRead | null; readonly offered: (k: NewPlaceCardKey) => BlockRead | null | undefined; readonly unlessOff: (k: PlaceCardKey) => BlockRead | null | undefined; readonly placeId?: string };
 /** A read a card can ask for. The zone is none: it is the set's own block. */
 export type ReadKey = Exclude<keyof PlaceCardReads, "at" | "zone">;
 
@@ -140,7 +140,7 @@ const SOURCES: ReadSources = {
   stops: { alone: ({ cache, lang, at, t }) => readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: PLACE_RINGS_M.stops, include: STOP_BOARD_INCLUDE }, t), bundled: (b) => b.card("stops") },
   speed: { alone: ({ cache, lang, at, t }) => readSpeedCell(cache, lang, at, t), bundled: (b) => b.card("speed") },
   // a read of its own only until the API's parking answer carries the disabled-badge bays
-  bays: { alone: ({ cache, lang, at, t }) => readBlock(cache, lang, "/v1/parking-bays", { at, kind: "disabled", radius_m: BAY_RADIUS_M, limit: BAY_ROWS }, t), bundled: (b) => b.card("bays") },
+  bays: { alone: ({ cache, lang, at, t }) => readBlock(cache, lang, "/v1/parking-bays", { at, kind: "disabled", radius_m: BAY_RADIUS_M, limit: BAY_ROWS }, t), bundled: (b) => b.unlessOff("bays") },
   neighbours: {
     alone: ({ cache, lang, t, placeId }) => (placeId === undefined ? undefined : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId }, t)),
     bundled: (b) => (b.placeId === undefined ? undefined : b.card("neighbours")),
@@ -226,7 +226,7 @@ export async function readPlaceCardsBundle(
   at: string,
   o: { readonly timeoutMs?: number; readonly tell?: TellDeadline; readonly first?: boolean; readonly placeId?: string; readonly town?: string | null } = {},
   register: readonly PlaceCard[] = placeCards(),
-): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
+): Promise<PlaceCardReads & { readonly zone: BlockRead | null | undefined }> {
   const city = cityOf(o.town);
   const answer = await cache.get<unknown, typeof PLACE_CARDS_PATH>(
     PLACE_CARDS_PATH,
@@ -253,6 +253,7 @@ export async function readPlaceCardsBundle(
   // a card the API does not offer is absent, no failure (`offersCard`); nor is one of a bundle that was not read, whose
   // other cards say so
   const offered = (k: NewPlaceCardKey): BlockRead | null | undefined => (read && offersCard(answer.envelope.data, k) ? card(k) : undefined);
-  const b: Bundled = { card, offered, ...(o.placeId === undefined ? {} : { placeId: o.placeId }) };
-  return { ...gathered(at, askedReads(register).map((k) => [k, SOURCES[k].bundled?.(b)] as const)), zone: card("rules") };
+  const unlessOff = (k: PlaceCardKey): BlockRead | null | undefined => (read && !offersCard(answer.envelope.data, k) ? undefined : card(k));
+  const b: Bundled = { card, offered, unlessOff, ...(o.placeId === undefined ? {} : { placeId: o.placeId }) };
+  return { ...gathered(at, askedReads(register).map((k) => [k, SOURCES[k].bundled?.(b)] as const)), zone: unlessOff("rules") };
 }

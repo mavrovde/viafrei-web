@@ -49,10 +49,11 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
   const rows = shown.sites.map(({ x }) => x);
   const n = rows.length + shown.dbs.reduce((k, db) => k + db.rows.length, 0) + shown.mapped.length;
   // without the mapped car parks neither the number nor "none" is known
+  const known = carParks === null ? null : n;
   const list = travelList(lang, you, "parking", "id", rows, shown.sites.map(({ x, index }) => parkingRow(lang, x, index, js, now)));
   const body = [
     parkingChipsHtml(lang, rows, (x) => !parking.stale && hasSpace(readingOf(shownOccupancy(x)))),
-    n === 0 && carParks !== null ? `<p class="motorway__none">${esc(c.parking.none)}</p>` : rows.length === 0 ? "" : list,
+    known === 0 ? `<p class="motorway__none">${esc(c.parking.none)}</p>` : rows.length === 0 ? "" : list,
     rows.some((x) => groupOf(x) === 0) ? `<p class="motorway__note">${esc(c.parking.autohofNote)}</p>` : "",
     rows.length === 0 ? "" : creditsFor(lang, parking, creditedFamilies(parking, rows)),
     sidRoadGateHtml(lang, road, rows.filter((x) => x["termsRequired"] === true).flatMap((x) => nonBlank(x["id"]) ?? [])),
@@ -60,7 +61,7 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
     ...shown.dbs.map((db) => shareAlikeBlockHtml(lang, parking, db, now)),
     osmParkingHtml(lang, carParks, shown.mapped),
   ];
-  return cardHtml(lang, "parking", title, carParks === null ? null : n, freshHtml(lang, parking, now), body.join(""));
+  return cardHtml(lang, "parking", title, known, freshHtml(lang, parking, now), body.join(""));
 }
 
 /** The free lorry space today's assistant example names: a lorry park or rest area with the most free spaces, fresh. */

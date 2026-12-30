@@ -177,7 +177,7 @@ async function cardReads({ cache, lang, road, o, wait }: Asked, list: Promise<Bl
   const c = { ...wait, signal };
   const at = { road };
   const none = Promise.resolve(null);
-  const when = (asked: boolean, read: () => Promise<BlockRead | null>): Promise<BlockRead | null> => (asked ? read() : none);
+  const when = <T extends BlockRead | null | undefined>(asked: boolean, read: () => Promise<T>): Promise<T | null> => (asked ? read() : none);
   const every = onlyCard === undefined;
   const parkingOn = every || onlyCard === "parking";
   const chargingOn = every || onlyCard === "charging";
@@ -197,9 +197,10 @@ async function cardReads({ cache, lang, road, o, wait }: Asked, list: Promise<Bl
     // the lorry ban's outlook over the road's Länder, asked once the list named them; it stands with the rules on the road's page alone
     when(every && segment === undefined, () =>
       list.then((l) => {
-        const js = junctionsOf(l, road);
-        const states = js === null ? null : banStatesOf(js);
-        return states === null ? null : readBlock(cache, lang, "/v1/lorry-rules/outlook", { states, days: BAN_DAYS }, c);
+        if (l === null) return null;
+        // a road whose junctions name no Land (the A320 and the A640 have none) is not asked about: nothing failed
+        const states = banStatesOf(junctionsOf(l, road) ?? []);
+        return states === null ? undefined : readBlock(cache, lang, "/v1/lorry-rules/outlook", { states, days: BAN_DAYS }, c);
       }),
     ),
     // under a choice the bar still offers what the whole road holds: its unfiltered read beside the card's own

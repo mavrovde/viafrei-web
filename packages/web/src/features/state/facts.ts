@@ -34,12 +34,9 @@ function townHtml(lang: Lang, c: Town): string {
   return `<li class="statepage__city statepage__city--${c.lamp}">${String(statusLamp(raw(esc(PAGE_HEAD_COPY[lang].lamp[c.lamp]))))}${townLink(lang, c)}${counts === "" ? "" : ` · ${esc(counts)}`}</li>`;
 }
 
-/** The largest towns, each with its lamp and counts; no card when the answer holds none. */
-export const citiesCard = (lang: Lang, r: Asked): string =>
-  askedHtml(r, card("cities", BLOCKS_COPY[lang].state.cities, failedP(BLOCKS_COPY[lang].state.sectionFailed)), (a) => citiesHtml(lang, a));
-
-function citiesHtml(lang: Lang, r: BlockRead): string {
-  if (!isObj(r.data)) return "";
+/** The largest towns, each with its lamp and counts; no card when the answer holds none; where it did not come, the facts' card says so for both. */
+export function citiesCard(lang: Lang, r: BlockRead | null): string {
+  if (r === null || !isObj(r.data)) return "";
   // an old answer lights no lamp (`lampOn`)
   const towns = townsOf(r.data["cities"]).map((x) => (x.lamp === null ? x : { ...x, lamp: lampOn(r, x.lamp) ?? "unknown" }));
   if (towns.length === 0) return "";
@@ -49,11 +46,10 @@ function citiesHtml(lang: Lang, r: BlockRead): string {
   return card("cities", t.cities, rows + (lamped ? methodP(t.citiesNote) : "") + foot(lang, r, new Set(lamped ? [TOWN_REGISTER, SWEEP] : [TOWN_REGISTER])));
 }
 
-/** The places of the Land the sitemaps list, by name, linked: a click from here to each. The heading says from which size on. The card says so where the list, or the answer that credits its register, did not come. */
+/** The places of the Land the sitemaps list, by name, linked: a click from here to each. The heading says from which size on. The card says so where the list did not come; it is left out where the facts, whose answer credits its register, did not. */
 export function placesCard(lang: Lang, code: string, places: Asked<readonly PlaceIndexEntry[]>, facts: BlockRead | null): string {
   const title = `${fill(BLOCKS_COPY[lang].state.placesFrom, { n: numberFormat(TAGS[lang]).format(PLACE_SITEMAP_MIN_POPULATION) })}: ${landName(lang, code)}`;
-  const read = places == null || facts === null ? null : { places, facts };
-  return askedHtml(places === undefined ? undefined : read, card("places", title, failedP(BLOCKS_COPY[lang].state.sectionFailed)), (r) => placesHtml(lang, title, r.places, r.facts));
+  return askedHtml(places, card("places", title, failedP(BLOCKS_COPY[lang].state.sectionFailed)), (listed) => (facts === null ? "" : placesHtml(lang, title, listed, facts)));
 }
 function placesHtml(lang: Lang, title: string, places: readonly PlaceIndexEntry[], facts: BlockRead): string {
   if (places.length === 0) return "";
@@ -72,11 +68,12 @@ export const neighbourLinks = (lang: Lang, v: unknown): readonly string[] =>
     return page === null ? [] : [link(page, landName(lang, code))];
   });
 
-/** The area, the capitals (a city-state's own town) and the neighbours, each a link. */
+/** The area, the capitals (a city-state's own town) and the neighbours, each a link; where the answer did not come, that it lacks and the towns with it. */
 export function factsCard(lang: Lang, code: string, r: BlockRead | null): string {
   const t = BLOCKS_COPY[lang].state;
   const area = isObj(r?.data) ? num(r.data["areaKm2"]) : null;
-  if (r === null || !isObj(r.data) || area === null) return card("facts", t.facts, failedP(t.sectionFailed));
+  if (r === null) return card("facts", `${t.cities} · ${t.facts}`, failedP(t.sectionFailed));
+  if (!isObj(r.data) || area === null) return card("facts", t.facts, failedP(t.sectionFailed));
   const nf = numberFormat(TAGS[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const capitals = townsOf(r.data["capitals"]).map((c) => townLink(lang, c)).join(", ");
   const named = (word: string, html: string): string => (html === "" ? "" : `<li>${esc(word)}: ${html}</li>`);
