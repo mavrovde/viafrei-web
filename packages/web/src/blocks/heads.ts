@@ -152,6 +152,9 @@ export function motorwayHead(lang: Lang, road: string): HeadPair {
   return { title, description: fullDescription([w.more, w.moreShort, ""].flatMap((more) => [fill(w.description, { s, more }), `${fill(w.description, { s, more })}${w.note}`])) };
 }
 
+/** The proper names a motorway's or an exit's head holds: the road's two ends, and the exit as its register writes it and without its type mark. */
+export const motorwayNames = (road: string, exit: string | null): readonly string[] => [...(MOTORWAY_ENDS[road] ?? []), ...(exit === null ? [] : [exit, typedJunction(exit)?.name ?? exit])];
+
 // --- place, road ----------------------------------------------------------------------------------------------------
 
 /** A place page's description: "Gemeldete Straßensperrungen, Baustellen und Stau in und um Köln, dazu …". */

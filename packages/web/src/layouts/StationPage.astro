@@ -59,6 +59,8 @@ const meta = stationMeta(name, lang, facts);
 // #1095: the H1 names the station AND its town (the title's label: "Kleinhalt (Görlitz)", "Köln Hbf" as it is), a proper
 // name (`translate="no"`); what lastingly holds of the station is the first block's lead (`features/station/lead.ts`)
 const label = own === null ? name : stationLabel(name, facts.city ?? null);
+/** The names the H1 holds beside the station's: its address (`stationHead`). */
+const names = [facts.street, facts.zip, facts.city].filter((x) => x !== null);
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, stationPath(l, slug)])) as Record<Lang, `/${string}`>;
 Astro.response.headers.set("Cache-Control", "no-store");
 // #1180: the desktop dashboard's one script, and the cards' scripts (`StationScripts`), declared before the first byte
@@ -82,7 +84,7 @@ const pageCss = (stationPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "")
     {/* the whole sheet after the station's live board, not after its head: the board, the page's largest first-screen
         block, paints on the station's first-screen CSS (`FIRST_SCREEN_CSS_OF.station`) without waiting for it; the
         station's other cards show with the sheet (`StationMain`, `sheetAfterBoard`) */}
-    <PageHead h1={headingOf(meta.title)} h1Name={own === null ? undefined : label} sheet={false}><LateFirst from={late} /></PageHead>
+    <PageHead h1={headingOf(meta.title)} h1Name={own === null ? undefined : label} h1Names={names} sheet={false}><LateFirst from={late} /></PageHead>
     <StationMain lang={lang} path={path} label={label} from={late} />
     </div>
     <StationArea lang={lang} path={path} topics={topics} from={late} />

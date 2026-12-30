@@ -14,6 +14,7 @@
  * at the SAME motorway in every language (`dynamic.alternates`).
  */
 import Base from "./Base.astro";
+import { motorwayNames } from "../blocks/heads.js";
 import EndpointCopy from "../components/EndpointCopy.astro";
 import RoadLinks from "../components/RoadLinks.astro";
 import AskBox from "../components/AskBox.astro";
@@ -131,7 +132,7 @@ const pageCss = (motorwayPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, ""
   {/* #1180: the desktop dashboard — one grid from 1024 px, the page's own blocks in the left column in their DOM order and
       the road's map sticky in the right (`site.css`, "desktop"); below 1024 px the grid is not there and nothing moves. */}
   <div class="desk desk--road">
-  <PageHead class="motorway-page__head" h1={h1} first={head.first}>
+  <PageHead class="motorway-page__head" h1={h1} h1Names={motorwayNames(road, head.exit?.name ?? null)} first={head.first}>
     {head.first === null && <p class="lead">{exitRef !== null ? meta.description : t(lang, "seo.motorwayLead", { road })}</p>}
   </PageHead>
   {/* the star, the "Weiter" row, the Ampel, the around block, the filter, the cards: once the card reads answered */}

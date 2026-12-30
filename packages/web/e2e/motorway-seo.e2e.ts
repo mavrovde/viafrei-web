@@ -74,7 +74,7 @@ describe("the head and the intro of four motorway pages (#716, 2.1.17)", () => {
         // the head attributes are read and stripped: never on the page
         expect(h.body).not.toMatch(/data-title=|data-description=/);
         // the intro sits in the first block, straight under the h1 after what is reported now (viafrei-web#358), and the generic lead is gone
-        expect(h.body).toMatch(/<h1>(?:<span[^>]*>[^<]+<\/span>)+<\/h1>\s*<div class="pagefirst" id="page-first"><p class="statusline/);
+        expect(h.body).toMatch(/<h1>(?:(?!<\/h1>)[\s\S])+<\/h1>\s*<div class="pagefirst" id="page-first"><p class="statusline/);
         expect(all(h.body, "#page-first p").map((p) => p.attrs["class"] ?? "").filter((c) => /^(?:statusline|lead)\b/u.test(c))).toEqual([expect.stringMatching(/^statusline /u), "lead motorway__intro"]);
         expect(h.lead).toBeNull();
         expect(h.intro, road).not.toBeNull();
