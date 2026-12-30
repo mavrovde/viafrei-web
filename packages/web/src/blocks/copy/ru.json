@@ -1337,7 +1337,6 @@
         "measuring_site": "Пункт измерения"
       },
       "enforces": {
-        "speed": "скорость",
         "red_light": "красный свет",
         "speed_red_light": "скорость и красный свет"
       },

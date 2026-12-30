@@ -1257,7 +1257,6 @@
         "measuring_site": "Σημείο μέτρησης"
       },
       "enforces": {
-        "speed": "ταχύτητα",
         "red_light": "κόκκινο σήμα",
         "speed_red_light": "ταχύτητα και κόκκινο σήμα"
       },

@@ -1297,7 +1297,6 @@
         "measuring_site": "Mērīšanas vieta"
       },
       "enforces": {
-        "speed": "ātrums",
         "red_light": "sarkanā gaisma",
         "speed_red_light": "ātrums un sarkanā gaisma"
       },

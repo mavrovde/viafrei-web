@@ -56,7 +56,7 @@ export function ownPageOf(rows: readonly Obj[]): (x: Obj) => string | null {
   return (x) => (shared.has(str(x["municipality"]) ?? "") ? null : pageOf(x));
 }
 
-/** What checks at a location (null for a kind without a word), and what of: what it checks and the limits. */
+/** What checks at a location (null for a kind without a word), and what of: what it checks where that is more than the speed, which the card's title says, and the limits. */
 export function checkWordsOf(lang: Lang, x: Obj): { readonly kind: string | null; readonly facts: readonly string[] } {
   const s = BLOCKS_COPY[lang].place.speed;
   const [limit, lorry] = [num(x["limitKmh"]), num(x["lorryLimitKmh"])];

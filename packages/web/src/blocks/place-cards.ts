@@ -2,6 +2,7 @@
  * What a place's page says around its cards: the traffic light with its map, the first block, the low-emission zone and
  * the block of what is quiet. The cards themselves stand in `features/place/`, one module each; `set.ts` prints them all.
  */
+import { entriesIn } from "../lib/same-rows.js";
 import { creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
 import { standOf } from "../shared/answer-meta.js";
 import { alwaysShownText, esc, foldWhole, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
@@ -190,7 +191,7 @@ const FIRST_LAMP: Readonly<Record<string, StatusLamp>> = { red: "red", yellow: "
 export function rowsCountOf(html: string): number | null {
   // the list's rows past its first ones stand behind its "alle N anzeigen" fold (`list`): they count too
   const m = /<ul class="pcard__list">([\s\S]*?)<\/ul>(?:<details class="pcard__more pcard__rest"><summary class="pcard__moresum"[^>]*>(?:(?!<\/summary>)[\s\S])*<\/summary><div class="pcard__morebody"><ul [^>]*class="pcard__list"[^>]*>([\s\S]*?)<\/ul>)?/u.exec(html);
-  return m === null ? null : (`${m[1] ?? ""}${m[2] ?? ""}`.match(/<li\b/gu) ?? []).length;
+  return m === null ? null : entriesIn(`${m[1] ?? ""}${m[2] ?? ""}`);
 }
 
 /** A card the first block links to; `count` null: its chip has no number. */

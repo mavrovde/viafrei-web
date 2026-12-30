@@ -1332,7 +1332,6 @@
         "measuring_site": "Meracie miesto"
       },
       "enforces": {
-        "speed": "rýchlosť",
         "red_light": "červená",
         "speed_red_light": "rýchlosť a červená"
       },

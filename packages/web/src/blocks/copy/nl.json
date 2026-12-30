@@ -1257,7 +1257,6 @@
         "measuring_site": "Meetpunt"
       },
       "enforces": {
-        "speed": "snelheid",
         "red_light": "rood licht",
         "speed_red_light": "snelheid en rood licht"
       },

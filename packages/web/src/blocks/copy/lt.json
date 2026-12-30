@@ -1332,7 +1332,6 @@
         "measuring_site": "Matavimo vieta"
       },
       "enforces": {
-        "speed": "greitis",
         "red_light": "raudonas šviesoforo signalas",
         "speed_red_light": "greitis ir raudonas signalas"
       },

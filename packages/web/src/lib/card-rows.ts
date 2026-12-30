@@ -6,6 +6,7 @@
 
 import { esc, foldSummaryHtml, PAGE_HEAD_COPY } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
+import { sameRows } from "./same-rows.js";
 import { SETTINGS } from "./settings.js";
 
 /** Whether a card's HTML lists rows: a list item or a table row. Credit lines are paragraphs, so they are never one. */
@@ -55,11 +56,14 @@ export const showAllText = (lang: Lang, n: number): string => esc(PAGE_HEAD_COPY
  * A list with its next pages folded: the first `first` rows in view, every other row behind "show all N", a `<details>`
  * that opens with no script. `open` is the list's own opening tag. Rows that carry their credit line fold with it, and
  * the line that opens them names its publishers (FS1, FS3). A list of one page stands whole.
+ * Entries that say the same are one line (`sameRows`).
  * `restId` names the later rows, on a card that is refreshed in place: the refresh knows an opened fold by it (`openFolds`,
  * `lib/card-refresh/card.ts`), else by its place among the card's folds. `phone`: a phone's own first page (0: the same).
  */
-export function pagedRows(lang: Lang, rows: readonly string[], open: string, first: number = PAGE_ROWS, restId?: string, phone: number = PHONE_ROWS): string {
+export function pagedRows(lang: Lang, entries: readonly string[], open: string, first: number = PAGE_ROWS, restId?: string, phone: number = PHONE_ROWS): string {
   const close = open.startsWith("<ol") ? "</ol>" : "</ul>";
+  // the places of a numbered list are its order: no entry of it is another's
+  const rows = open.startsWith("<ol") ? entries : sameRows(entries, (n) => showAllText(lang, n));
   const page = phonePage(lang, rows.slice(0, first), rows.length > first, phone);
   if (rows.length <= first) return `${open}${page.rows}${close}${page.fold}`;
   const rest = rows.slice(first).join("");

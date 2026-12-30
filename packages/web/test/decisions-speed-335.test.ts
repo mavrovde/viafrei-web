@@ -53,6 +53,7 @@ describe("the town's pages and offices", () => {
 describe("what checks, and what of", () => {
   it.each<[string, Row, string | null, string[]]>([
     ["all of it", { kind: "fixed", enforces: "speed_red_light", limitKmh: 50, lorryLimitKmh: 30 }, "Feste Anlage", ["Geschwindigkeit und Rotlicht", "50 km/h", "Lkw 30 km/h"]],
+    ["the speed alone, which the title says", { kind: "fixed", enforces: "speed", limitKmh: 50 }, "Feste Anlage", ["50 km/h"]],
     ["none stated", {}, null, []],
     ["a word we do not have", { kind: "toString", enforces: "new", limitKmh: "50" }, null, []],
   ])("%s", (_, x, kind, facts) => expect(checkWordsOf("de", x)).toEqual({ kind, facts }));

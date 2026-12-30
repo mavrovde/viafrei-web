@@ -1337,7 +1337,6 @@
         "measuring_site": "Punkt pomiarowy"
       },
       "enforces": {
-        "speed": "prędkość",
         "red_light": "czerwone światło",
         "speed_red_light": "prędkość i czerwone światło"
       },

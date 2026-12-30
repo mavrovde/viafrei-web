@@ -1297,7 +1297,6 @@
         "measuring_site": "Мерно место"
       },
       "enforces": {
-        "speed": "брзина",
         "red_light": "црвено светло",
         "speed_red_light": "брзина и црвено светло"
       },

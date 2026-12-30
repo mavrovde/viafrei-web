@@ -80,12 +80,13 @@ describe("today's row counts, in today's order", () => {
     expect(own.indexOf("1,2 km")).toBeGreaterThan(0);
   });
 
-  it("speed: every site of the 5 km ring the API answers, up to its most (50), in the answer's order", () => {
+  it("speed: every site of the 5 km ring the API answers, up to its most (50), those that say the same as one line with their number", () => {
     const s = snapshotOf<Env>("listSpeedCameras")?.data as Record<string, unknown>;
     const one = ((s["osm"] as Record<string, unknown>[])[0] ?? (s["official"] as Record<string, unknown>[])[0]) ?? {};
     const osm = Array.from({ length: 45 }, (_, i) => ({ ...one, id: `n${String(i)}`, distanceM: 100 * (i + 1) }));
     const card = cardOf({ speed: read("listSpeedCameras", { ...s, official: [], osm, osmTotal: 45 }) })("speed");
-    expect(all(card, ".pcard__list li")).toHaveLength(45);
+    expect(all(card, ".pcard__list ol li")).toHaveLength(45);
+    expect(all(card, ".pcard__list li")).toHaveLength(46);
     expect(PLACE_LIMITS.speed).toBe(50);
   });
 });

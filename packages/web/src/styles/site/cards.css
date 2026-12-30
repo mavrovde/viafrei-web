@@ -208,6 +208,8 @@
 .pcard__moresum:is(:has(> .fold__sources), :has(> strong)) { flex-wrap: wrap; }
 .pcard__moresum > .fold__sources { flex-basis: 100%; margin-top: 0; }
 .pcard__more[open] > .pcard__moresum::before { transform: rotate(45deg); }
+/* the places of entries that say the same (`lib/same-rows.ts`) */
+.samerows > ol { margin: 0; padding-inline-start: var(--s-6); }
 .pcard__morebody { padding-bottom: var(--s-2); }
 /* in print every fold is open (FS1), a list's next pages too, without the line that opens them; a pager's step holds no rows */
 @media print {

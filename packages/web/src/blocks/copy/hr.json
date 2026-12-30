@@ -1297,7 +1297,6 @@
         "measuring_site": "Mjerno mjesto"
       },
       "enforces": {
-        "speed": "brzina",
         "red_light": "crveno svjetlo",
         "speed_red_light": "brzina i crveno svjetlo"
       },

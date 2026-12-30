@@ -1257,7 +1257,6 @@
         "measuring_site": "Målested"
       },
       "enforces": {
-        "speed": "hastighed",
         "red_light": "rødt lys",
         "speed_red_light": "hastighed og rødt lys"
       },

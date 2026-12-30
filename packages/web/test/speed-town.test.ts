@@ -77,7 +77,8 @@ describe("the rows by street of a municipality's speed-check list", () => {
 
   it("beside the ring's sites: streets first, the located sites keep their map links, the first page in view and the rest folded", () => {
     const many = Array.from({ length: 7 }, (_, i) => street(`se:${String(i)}`, `Weg ${String(i)}`, "2026-12-24"));
-    const html = card(page({ speed: read([], osm.slice(0, 3)), speedTown: read(many, osm.slice(0, 3), {}, [TOWN_A]) }), "speed");
+    const sites = osm.slice(0, 3).map((x, i) => ({ ...x, limitKmh: 30 + 10 * i }));
+    const html = card(page({ speed: read([], sites), speedTown: read(many, sites, {}, [TOWN_A]) }), "speed");
     const rows = lines(html).filter((l) => l.includes("km/h") || l.includes("Weg "));
     expect(rows).toHaveLength(10);
     expect(rows.slice(0, 7).every((l, i) => l.includes(`Weg ${String(i)}`))).toBe(true);

@@ -218,7 +218,8 @@ describe("the place cards from the API", () => {
     const rows = (r.data as Record<string, unknown>[]).slice(0, 2).map((x) => ({ ...x, termsRequired: true, occupancy: null }));
     const reads: PlaceCardReads = { roads: null, weather: null, parking: blockOf({ ...r, data: rows }), lorry: null, charging: null, nearby: null, stops: null, speed: null };
     const html = card(renderPlaceCards("en", reads, { label: "Köln", slug: "koeln", now: NOW }), "parking");
-    expect(all(html, ".pcard__list li").length).toBe(2);
+    // the two say the same without a figure: one line, a place for each
+    expect(all(html, ".pcard__list ol li").length).toBe(2);
     expect(all(html, ".pcard__state")).toEqual([]);
     expect(all(html, ".pcard__note").map(text)).toContain(BLOCKS_COPY.en.place.parking.noLive);
   });
@@ -438,7 +439,9 @@ describe("the place cards from the API", () => {
       if (l.children.length === PAGE_ROWS) paged += 1;
     }
     expect(paged).toBeGreaterThan(0);
-    expect(all(card(point, "speed"), "details.pcard__rest").length).toBe(1);
+    // its twenty sites without a street are four lines: those of one limit are one
+    expect(all(card(point, "speed"), "details.pcard__rest").length).toBe(0);
+    expect(all(card(point, "speed"), "details.samerows").length).toBeGreaterThan(0);
     expect(all(card(point, "roads"), ".pcard__list li").length).toBe(all(card(html, "roads"), ".pcard__list li").length);
   });
 

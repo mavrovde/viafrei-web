@@ -1257,7 +1257,6 @@
         "measuring_site": "Ölçüm noktası"
       },
       "enforces": {
-        "speed": "hız",
         "red_light": "kırmızı ışık",
         "speed_red_light": "hız ve kırmızı ışık"
       },

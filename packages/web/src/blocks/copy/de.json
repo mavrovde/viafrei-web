@@ -1257,7 +1257,6 @@
         "measuring_site": "Messstelle"
       },
       "enforces": {
-        "speed": "Geschwindigkeit",
         "red_light": "Rotlicht",
         "speed_red_light": "Geschwindigkeit und Rotlicht"
       },

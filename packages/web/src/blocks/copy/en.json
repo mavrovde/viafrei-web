@@ -1257,7 +1257,6 @@
         "measuring_site": "Measuring site"
       },
       "enforces": {
-        "speed": "speed",
         "red_light": "red light",
         "speed_red_light": "speed and red light"
       },

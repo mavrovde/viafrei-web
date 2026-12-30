@@ -81,9 +81,9 @@ describe("the road page's lasting parts", () => {
 
   it("motorway junctions link their exit page; an address of another shape is a name alone, a row without its road or name is none", () => {
     const j = (o: Json): Json => ({ motorway: "A1", number: "77", name: "Münster-Süd", slug: "a1/exit-77-muenster-sued", ...o });
-    const p = partsOf({ motorwayJunctions: [j({}), j({ number: null, slug: "a2/exit-77-muenster-sued" }), j({ slug: "a1/exit-77/x" }), j({ slug: "a1" }), j({ slug: null }), j({ slug: "a1/Exit 77" }), j({ name: null }), j({ motorway: null }), j({ motorway: "B1" }), 5] });
+    const p = partsOf({ motorwayJunctions: [j({}), j({ number: null, slug: "a2/exit-77-muenster-sued" }), j({ number: "78", slug: "a1/exit-77/x" }), j({ number: "79", slug: "a1" }), j({ number: "80", slug: null }), j({ number: "81", slug: "a1/Exit 77" }), j({ name: null }), j({ motorway: null }), j({ motorway: "B1" }), 5] });
     expect(heads(p.html)).toEqual(["road-motorways: Autobahnanschlüsse in der Nähe"]);
-    expect(rowsOf(p.html)).toEqual(["A1 77 Münster-Süd", "A1 Münster-Süd", "A1 77 Münster-Süd", "A1 77 Münster-Süd", "A1 77 Münster-Süd", "A1 77 Münster-Süd"]);
+    expect(rowsOf(p.html)).toEqual(["A1 77 Münster-Süd", "A1 Münster-Süd", "A1 78 Münster-Süd", "A1 79 Münster-Süd", "A1 80 Münster-Süd", "A1 81 Münster-Süd"]);
     expect(all(p.html, "li a").map((a) => [a.attrs["href"], a.attrs["translate"]])).toEqual([["/de/autobahn/a1/exit-77-muenster-sued", "no"]]);
     // a junction without a number: its road and its name, one blank between
     expect(p.html).toContain(">A1 Münster-Süd<");

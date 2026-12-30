@@ -1258,7 +1258,6 @@
         "measuring_site": "Punto de medición"
       },
       "enforces": {
-        "speed": "velocidad",
         "red_light": "semáforo en rojo",
         "speed_red_light": "velocidad y semáforo en rojo"
       },

@@ -1257,7 +1257,6 @@
         "measuring_site": "Mérőhely"
       },
       "enforces": {
-        "speed": "sebesség",
         "red_light": "piros jelzés",
         "speed_red_light": "sebesség és piros jelzés"
       },

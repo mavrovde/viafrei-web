@@ -1297,7 +1297,6 @@
         "measuring_site": "Punct de măsurare"
       },
       "enforces": {
-        "speed": "viteză",
         "red_light": "culoarea roșie",
         "speed_red_light": "viteză și culoarea roșie"
       },

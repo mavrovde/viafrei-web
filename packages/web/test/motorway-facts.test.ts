@@ -214,7 +214,7 @@ describe("the operator's switched strategies", () => {
     const respond = { listMotorwayAlong: () => problem(503, "unavailable") };
     expect(switched((await pageOf("de", withRows([row()]), { respond })).html, "#mwk-detours")).toHaveLength(1);
     expect((await pageOf("de", withRows([row()]), { segment: "exit-115-passau-nord" })).html).not.toContain("strategisches Routing");
-    const many = card((await pageOf("de", withRows(Array.from({ length: 30 }, (_, i) => row({ id: String(i) }))))).html);
+    const many = card((await pageOf("de", withRows(Array.from({ length: 30 }, (_, i) => row({ id: String(i), until: new Date(Date.UTC(2026, 11, 2, 0, i)).toISOString() }))))).html);
     expect(many.slice(many.indexOf("geschaltet"))).toContain("pcard__rest");
   });
 
