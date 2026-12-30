@@ -223,9 +223,6 @@
       "quiet": "Rien n’est signalé sur l’{road} en ce moment ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit} : fermetures, bouchons et travaux à cet échangeur, en direct de l’exploitant des autoroutes.",
-      "introNow": "{junction} ({road}) – signalé maintenant : {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – rien n’est signalé pour le moment ({stand}).",
       "nav": "Le long de l’autoroute {road}",
       "prev": "Précédente : {junction}",
       "next": "Suivante : {junction}",
@@ -1712,7 +1709,6 @@
     "page": {
       "kicker": "Gare",
       "category": "Catégorie de gare {c}",
-      "address": "Adresse",
       "codes": "Identifiants",
       "jump": "Sur cette page",
       "stand": "État au {t}"
@@ -1922,7 +1918,6 @@
   },
   "state": {
     "title": "{land} : autoroutes en ce moment, villes et faits",
-    "lead": "{land} en un coup d’œil : les autoroutes en ce moment, les plus grandes villes et les Länder voisins, à partir de données ouvertes.",
     "facts": "Faits",
     "area": "Superficie : {area} km²",
     "capital": "Capitale du Land",
@@ -2066,8 +2061,6 @@
     "nothing": "rien de signalé"
   },
   "road": {
-    "lead": "Fermetures et travaux sur la {road}, d'après les avis des services routiers et de la police.",
-    "leadLand": "Fermetures et travaux sur la {road} en {land}, d'après les avis des services routiers et de la police.",
     "closures": "Fermetures : {n}",
     "works": "Chantiers : {n}",
     "now": "En vigueur",
@@ -2089,7 +2082,6 @@
     "titleNoPlace": "{road} : fermetures et travaux en cours",
     "facts": {
       "course": "Tracé de la {road}",
-      "through": "Traverse",
       "junctions": "Carrefours et échangeurs",
       "motorways": "Sorties d’autoroute à proximité",
       "fuel": "Stations-service sur la {road}",
@@ -2292,5 +2284,32 @@
     "frost": "Gel",
     "uv": "Fort rayonnement UV",
     "flood": "Inondation ou dégel"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} est une sortie de l’{road}.",
+      "interchange": "{name} est un échangeur autoroutier de l’{road}.",
+      "triangle": "{name} est une bifurcation autoroutière de l’{road}."
+    },
+    "nearest": "Signalement le plus proche : {facts}.",
+    "nearestTo": "Signalement le plus proche, direction {to} : {facts}.",
+    "quiet": "Rien n’est signalé sur l’{road} dans un rayon de {d}.",
+    "exits": "Sorties voisines sur l’autoroute : {list}.",
+    "joins": "Autoroutes qui se rejoignent ici : {list}.",
+    "town": "Situation : {list}.",
+    "nearTown": "Localité la plus proche : {list}.",
+    "address": "Adresse : {list}.",
+    "lines": "Lignes : {list}.",
+    "tracks": "Voies : {list}.",
+    "motorways": "Autoroutes les plus proches : {list}.",
+    "stations": "Gares les plus proches : {list}.",
+    "towns": "Localités le long de la route : {list}.",
+    "lands": "La route traverse ces Länder : {list}.",
+    "closures": "Fermetures par autoroute : {list}.",
+    "jams": "Bouchons par autoroute : {list}.",
+    "works": "Chantiers par autoroute : {list}.",
+    "cities": "Plus grandes villes : {list}.",
+    "landsBeside": "Länder voisins : {list}.",
+    "townsBeside": "Villes voisines : {list}."
   }
 }

@@ -61,11 +61,10 @@ export function motorwayPageHead(lang: Lang, road: string, exit: Junction | null
   return motorwayHead(lang, road);
 }
 
-/** The page's lead: plain for an old answer, else what is on the road now or that it is quiet, with the stand. */
-export function pageLead(words: MotorwayWords, road: string, exit: Junction | null, counts: string | null, stand: string, stale: boolean): string {
-  if (stale) return exit === null ? fill(words.seo.plain, { road }) : fill(words.exitSeo.plain, { road, exit: exit.name });
-  if (exit === null) return counts === null ? fill(words.seo.quiet, { road, stand }) : fill(words.seo.now, { road, counts, stand });
-  return counts === null ? fill(words.exitSeo.introQuiet, { road, junction: exit.name, stand }) : fill(words.exitSeo.introNow, { road, junction: exit.name, counts, stand });
+/** The lead of a road whose ends are not held: plain for an old answer, else what is on it now or that it is quiet, with the stand. */
+export function pageLead(words: MotorwayWords, road: string, counts: string | null, stand: string, stale: boolean): string {
+  if (stale) return fill(words.seo.plain, { road });
+  return counts === null ? fill(words.seo.quiet, { road, stand }) : fill(words.seo.now, { road, counts, stand });
 }
 
 /** An interchange's one address (#1110 item 1): the point GET /v1/motorways/{road}/exits/{exitId} names first, and the interchange's name. */

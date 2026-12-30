@@ -2,6 +2,7 @@
 import { type BlockRead, lampOn, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { mapPart } from "../../blocks/map-app.js";
+import { listSentence } from "../../blocks/lead.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { SETTINGS } from "../../lib/settings.js";
 import { nameHtml } from "../../shared/html.js";
@@ -53,17 +54,14 @@ function townHtml(lang: Lang, t: Readonly<Record<string, unknown>>): string {
   return slug !== null && isPlaceSlug(slug) ? `<a href="${esc(placePath(lang, slug))}" translate="no">${esc(name)}</a>` : nameHtml(name);
 }
 
-/**
- * The line of a place page's first block that says where the place lies (viafrei-web#358): its nearest neighbours, linked,
- * each with its distance. Nothing without one: the card below says why.
- */
+/** The sentence of a place page's lead that names its nearest neighbours, linked, each with its distance; "" without one: the card below says why. */
 export function nearTownsHtml(lang: Lang, r: BlockRead | null): string {
   const near = (r !== null && Array.isArray(r.data) ? r.data.filter(isObj) : [])
     .flatMap((t) => (num(t["distanceM"]) === null ? [] : [{ t, m: num(t["distanceM"]) ?? 0 }]))
     .sort((a, b) => a.m - b.m)
     .slice(0, FIRST_TOWNS);
   if (near.length === 0) return "";
-  return `<p>${esc(BLOCKS_COPY[lang].place.title.neighbours)}: ${near.map(({ t, m }) => `${townHtml(lang, t)} ${esc(distanceText(lang, m))}`).join(", ")}</p>`;
+  return listSentence(lang, "townsBeside", near.map(({ t, m }) => `${townHtml(lang, t)} (${esc(distanceText(lang, m))})`));
 }
 
 /** The neighbouring towns, each with its motorways and its lamp there (`listNeighbouringPlaces`). */

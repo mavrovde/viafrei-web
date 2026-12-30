@@ -29,7 +29,7 @@ describe("the junction a report's position names", () => {
 
 type First = Parameters<typeof motorwayFirstHtml>[1];
 const NONE = { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
-const first = (o: Partial<First> = {}): string => motorwayFirstHtml("de", { road: "A7", lamp: "green", cond: answer({}, ["autobahn"]), counts: NONE, countsLine: null, placed: [], junctions: null, list: null, map: false, ...o }, NOON);
+const first = (o: Partial<First> = {}): string => motorwayFirstHtml("de", { road: "A7", lamp: "green", cond: answer({}, ["autobahn"]), counts: NONE, countsLine: null, placed: [], junctions: null, list: null, map: false, lead: "", ...o }, NOON);
 const items = (...placed: PlacedReport[]): string[] => each(first({ placed }), "li", "topitems__row");
 const at = (from: string | null, to: string | null = null) => ({ position: { junctionFrom: from, junctionTo: to } });
 

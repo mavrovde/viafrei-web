@@ -196,8 +196,10 @@ describe("#1110 item 1: an interchange page under any of its motorways names ONE
       const ld = all(html, 'script[type="application/ld+json"]').map(nodeText).join(" ");
       expect(ld, lang).toContain(`${lang}${canonicalTail}`);
       expect(ld, lang).not.toContain(`/autobahn/a7/${own}`);
-      // the <h1> names the interchange, not the A7's exit
-      expect(all(html, "h1").map(nodeText).join(" "), lang).toContain("Beispielort-Nord 1");
+      // the <h1> names the interchange as the title does
+      const h1 = all(html, "h1").map(nodeText).join(" ").trim();
+      expect(h1, lang).toContain("Nord 1");
+      expect(all(html, "head title").map(nodeText).join(""), lang).toContain(h1);
     }
   });
 });

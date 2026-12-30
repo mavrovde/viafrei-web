@@ -223,9 +223,6 @@
       "quiet": "Op de {road} is op dit moment niets gemeld ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: afsluitingen, files en werkzaamheden bij deze aansluiting, live van de Autobahn-beheerder.",
-      "introNow": "{junction} ({road}) – nu gemeld: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – op dit moment niets gemeld ({stand}).",
       "nav": "Langs de {road}",
       "prev": "Vorige: {junction}",
       "next": "Volgende: {junction}",
@@ -1711,7 +1708,6 @@
     "page": {
       "kicker": "Station",
       "category": "Stationscategorie {c}",
-      "address": "Adres",
       "codes": "Codes",
       "jump": "Op deze pagina",
       "stand": "Bijgewerkt: {t}"
@@ -1921,7 +1917,6 @@
   },
   "state": {
     "title": "{land}: snelwegen nu, steden en feiten",
-    "lead": "{land} in één oogopslag: de snelwegen nu, de grootste steden en de buurdeelstaten, uit open data.",
     "facts": "Feiten",
     "area": "Oppervlakte: {area} km²",
     "capital": "Hoofdstad van de deelstaat",
@@ -2065,8 +2060,6 @@
     "nothing": "niets gemeld"
   },
   "road": {
-    "lead": "Afsluitingen en wegwerkzaamheden op de {road}, uit de meldingen van de wegbeheerders en de politie.",
-    "leadLand": "Afsluitingen en wegwerkzaamheden op de {road} in {land}, uit de meldingen van de wegbeheerders en de politie.",
     "closures": "Afsluitingen: {n}",
     "works": "Werkzaamheden: {n}",
     "now": "Nu van kracht",
@@ -2088,7 +2081,6 @@
     "titleNoPlace": "{road}: afsluitingen en wegwerkzaamheden nu",
     "facts": {
       "course": "Verloop van de {road}",
-      "through": "Loopt door",
       "junctions": "Kruispunten en aansluitingen",
       "motorways": "Snelwegaansluitingen in de buurt",
       "fuel": "Tankstations aan de {road}",
@@ -2291,5 +2283,32 @@
     "frost": "Vorst",
     "uv": "Hoge uv-straling",
     "flood": "Hoogwater of dooi"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} is een aansluiting van de {road}.",
+      "interchange": "{name} is een knooppunt van de {road}.",
+      "triangle": "{name} is een knooppunt met drie takken van de {road}."
+    },
+    "nearest": "Dichtstbijzijnde melding: {facts}.",
+    "nearestTo": "Dichtstbijzijnde melding, richting {to}: {facts}.",
+    "quiet": "Binnen {d} is op de {road} niets gemeld.",
+    "exits": "Naburige aansluitingen op de snelweg: {list}.",
+    "joins": "Snelwegen die hier samenkomen: {list}.",
+    "town": "Ligging: {list}.",
+    "nearTown": "Dichtstbijzijnde plaats: {list}.",
+    "address": "Adres: {list}.",
+    "lines": "Lijnen: {list}.",
+    "tracks": "Sporen: {list}.",
+    "motorways": "Dichtstbijzijnde snelwegen: {list}.",
+    "stations": "Dichtstbijzijnde stations: {list}.",
+    "towns": "Plaatsen langs de weg: {list}.",
+    "lands": "De weg loopt door deze deelstaten: {list}.",
+    "closures": "Afsluitingen per snelweg: {list}.",
+    "jams": "Files per snelweg: {list}.",
+    "works": "Wegwerkzaamheden per snelweg: {list}.",
+    "cities": "Grootste steden: {list}.",
+    "landsBeside": "Aangrenzende deelstaten: {list}.",
+    "townsBeside": "Naburige plaatsen: {list}."
   }
 }

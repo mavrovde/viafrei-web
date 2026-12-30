@@ -19,7 +19,7 @@ function oldAmpelOf(a: unknown): unknown {
 }
 
 /** The first screen's figures from the reads (`stationFirstHtml` writes it): the lamp, the Stand, the lifts, the alerts, the departures. */
-export function firstHtml(lang: Lang, page: BlockRead, s: StationSections, lifts: BlockRead | null, now: Date, board: BlockRead | null, cards: { readonly board: string; readonly lifts: string; readonly alerts: string }): string {
+export function firstHtml(lang: Lang, page: BlockRead, s: StationSections, lifts: BlockRead | null, now: Date, board: BlockRead | null, cards: { readonly board: string; readonly lifts: string; readonly alerts: string }, lead: string): string {
   const asOf = Date.parse(str(s["rail_ampel"]?.["asOf"]) ?? "");
   const stand = fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, Number.isNaN(asOf) ? atOf(page) : new Date(asOf), now) });
   const alerts = s["service_alerts"]?.["alerts"];
@@ -34,6 +34,7 @@ export function firstHtml(lang: Lang, page: BlockRead, s: StationSections, lifts
       departures: boardDeparturesOf(board),
       hasPlatforms: platformsOf(s).length > 0,
       cards,
+      lead,
     },
     now,
   );

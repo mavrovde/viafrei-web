@@ -223,9 +223,6 @@
       "quiet": "No se notifica nada en la {road} en este momento ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: cortes, atascos y obras en este enlace, en directo del operador de autopistas.",
-      "introNow": "{junction} ({road}) – informado ahora: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – ahora no se informa de nada ({stand}).",
       "nav": "A lo largo de la {road}",
       "prev": "Anterior: {junction}",
       "next": "Siguiente: {junction}",
@@ -1712,7 +1709,6 @@
     "page": {
       "kicker": "Estación",
       "category": "Categoría de estación {c}",
-      "address": "Dirección",
       "codes": "Identificadores",
       "jump": "En esta página",
       "stand": "Datos a {t}"
@@ -1922,7 +1918,6 @@
   },
   "state": {
     "title": "{land}: autopistas ahora, ciudades y datos",
-    "lead": "{land} de un vistazo: las autopistas ahora, las ciudades más grandes y los Länder vecinos, a partir de datos abiertos.",
     "facts": "Datos",
     "area": "Superficie: {area} km²",
     "capital": "Capital del Land",
@@ -2066,8 +2061,6 @@
     "nothing": "nada notificado"
   },
   "road": {
-    "lead": "Cortes y obras en la {road}, según los avisos de las administraciones de carreteras y de la policía.",
-    "leadLand": "Cortes y obras en la {road} en {land}, según los avisos de las administraciones de carreteras y de la policía.",
     "closures": "Cortes: {n}",
     "works": "Obras: {n}",
     "now": "Vigentes ahora",
@@ -2089,7 +2082,6 @@
     "titleNoPlace": "{road}: cortes y obras ahora",
     "facts": {
       "course": "Recorrido de la {road}",
-      "through": "Pasa por",
       "junctions": "Cruces y enlaces",
       "motorways": "Salidas de autopista cercanas",
       "fuel": "Gasolineras en la {road}",
@@ -2292,5 +2284,32 @@
     "frost": "Helada",
     "uv": "Radiación UV alta",
     "flood": "Inundación o deshielo"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} es una salida de la {road}.",
+      "interchange": "{name} es un enlace de autopistas de la {road}.",
+      "triangle": "{name} es un enlace de autopistas de tres ramales de la {road}."
+    },
+    "nearest": "Aviso más cercano: {facts}.",
+    "nearestTo": "Aviso más cercano, dirección {to}: {facts}.",
+    "quiet": "No hay avisos en la {road} en un radio de {d}.",
+    "exits": "Salidas vecinas de la autopista: {list}.",
+    "joins": "Autopistas que se cruzan aquí: {list}.",
+    "town": "Ubicación: {list}.",
+    "nearTown": "Localidad más cercana: {list}.",
+    "address": "Dirección: {list}.",
+    "lines": "Líneas: {list}.",
+    "tracks": "Vías: {list}.",
+    "motorways": "Autopistas más cercanas: {list}.",
+    "stations": "Estaciones más cercanas: {list}.",
+    "towns": "Localidades a lo largo de la carretera: {list}.",
+    "lands": "La carretera atraviesa estos estados federados: {list}.",
+    "closures": "Cortes por autopista: {list}.",
+    "jams": "Atascos por autopista: {list}.",
+    "works": "Obras por autopista: {list}.",
+    "cities": "Ciudades más grandes: {list}.",
+    "landsBeside": "Estados federados vecinos: {list}.",
+    "townsBeside": "Localidades vecinas: {list}."
   }
 }

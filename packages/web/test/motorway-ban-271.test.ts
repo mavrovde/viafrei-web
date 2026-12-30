@@ -36,12 +36,9 @@ const J = (id: string, state: string | null, km: number | null, name = `Ort ${id
 
 describe("the lorry ban's outlook (getLorryBanOutlook)", () => {
   const b = BLOCKS_COPY.de.mw.ban;
-  it("asks the road's Länder in route order, an exit page its junction's own; none known: no read", () => {
-    expect(banStatesOf([J("1", "09", 0), J("2", null, 1), J("3", "14", 2), J("4", "09", 3), J("5", "99", 4)], null)).toBe("09,14");
-    expect(banStatesOf([J("1", "09", 0), J("3", "14", 2)], J("3", "14", 2))).toBe("14");
-    // an exit the register places in no Land: the road's Länder (today's `sectionLands` fallback)
-    expect(banStatesOf([J("1", "09", 0)], J("2", null, 1))).toBe("09");
-    expect(banStatesOf([J("1", null, 0)], null)).toBeNull();
+  it("asks the road's Länder in route order; none known: no read", () => {
+    expect(banStatesOf([J("1", "09", 0), J("2", null, 1), J("3", "14", 2), J("4", "09", 3), J("5", "99", 4)])).toBe("09,14");
+    expect(banStatesOf([J("1", null, 0)])).toBeNull();
   });
 
   it("the rules block: the head, the rule with its paragraph, the next ban day with its holiday, the Länder note, the review day", () => {
@@ -80,12 +77,12 @@ describe("the lorry ban's outlook (getLorryBanOutlook)", () => {
     expect(qs(blockOf({ ...OUTLOOK, next: [] })).map((x) => x.q)).not.toContain(withBan[0]?.q);
   });
 
-  it("the page asks it once, after the list, with today's seven days and the page's Länder; no Land known: not asked", async () => {
+  it("the page asks it once, after the list, with today's seven days and the road's Länder; no Land known, or an exit's page: not asked", async () => {
     const conditions = snapshotOf<Envelope>("getMotorwayConditions") as Envelope;
     const ok = (body: unknown) => ({ status: 200, body });
     for (const [exits, segment, states] of [
       [[J("1", "09", 0, "Erstort"), J("2", "14", 12.3, "Zweitort")], undefined, "09,14"],
-      [[J("1", "09", 0, "Erstort"), J("2", "14", 12.3, "Zweitort")], "exit-2-zweitort", "14"],
+      [[J("1", "09", 0, "Erstort"), J("2", "14", 12.3, "Zweitort")], "exit-2-zweitort", null],
       [[J("1", null, 0, "Erstort")], undefined, null],
     ] as const) {
       const m = createApiMock({ respond: { listMotorways: () => ok({ data: [{ road: "A3", name: "A3", exits }], meta: conditions.meta }), getMotorwayConditions: () => ok(structuredClone(conditions)) } });

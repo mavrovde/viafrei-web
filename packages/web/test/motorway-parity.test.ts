@@ -212,11 +212,11 @@ describe("the API path's road page has today's sections, in today's order", () =
     }
   });
 
-  it("an exit page has today's sections but the road's questions, as today's exit page", async () => {
+  it("an exit page has today's sections but the road's questions and the road's rules", async () => {
     const { cache } = cacheOf();
     const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, { segment: "exit-21-probeort-20", verdict: { road: ROAD, slug: "exit-21-probeort-20" } }, () => NOW));
     // today's exit page: the exit's two directions (#exit-ways) stand in the first block, before the Ampel
-    expect(outlineOf(html).map((h) => h.id)).toEqual(["exit-ways-h", "ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "motorway-ask-t"]);
+    expect(outlineOf(html).map((h) => h.id)).toEqual(["exit-ways-h", "ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "motorway-ask-t"]);
   });
 
   it("F4b: a line broken in two caps each chain's ends, lists the break under the map and names it in the intro; a spur is no break", async () => {
@@ -585,11 +585,13 @@ describe("today's head, intro, closure row, sources and search on the API road p
   it("intro: today's links: the map's thumbnail, the two ends, the length, the three Länder, the junctions and the interchanges, then the affected exit", async () => {
     const html = await mirrorPage();
     const head = motorwayHeadOf(ROAD, html, "de");
-    const intro = head.intro ?? "";
+
+    const intro = /<p class="lead motorway__intro">([\s\S]*?)<\/p>/u.exec(head.first ?? "")?.[1] ?? "";
+
     expect(all(intro, "a").map((e) => e.attrs["href"])).toEqual(["#mw-map-h", "#mw-j-lcl-40000", "#mw-j-lcl-40029", "#mw-route", "#mw-land-01", "#mw-land-02", "#mw-land-03", "#mw-junctions", "#mwk-crossings"]);
     expect(plain(intro)).toBe("Die A7 führt von AS Probeort-0 bis AS Probeort-29, schematisch etwa 322 km lang, durch Schleswig-Holstein, Hamburg und Niedersachsen, mit 30 Anschlussstellen, Kreuzen und Dreiecken (davon 6 Kreuze und Dreiecke).");
     expect(first(intro, 'a.motorway__thumb[href="#mw-map-h"] svg use[href="#mw-map-g"]')).not.toBeNull();
-    expect(head.note).toBe('Betroffen: <a href="/de/autobahn/a7/exit-4-probeort-3" translate="no">AS Probeort-3</a>.');
+    expect(head.first).toContain('Betroffen: <a href="/de/autobahn/a7/exit-4-probeort-3" translate="no">AS Probeort-3</a>.');
     // every target stands on the page
     for (const id of ["mw-map-h", "mw-map-g", "mw-j-lcl-40000", "mw-j-lcl-40029", "mw-route", "mw-land-01", "mw-land-02", "mw-land-03", "mw-junctions", "mwk-crossings"]) expect(html, id).toContain(`id="${id}"`);
     expect(text(first(html, "#mw-land-02") ?? { text: "" })).toBe("ab hier Hamburg");

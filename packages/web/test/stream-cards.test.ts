@@ -275,7 +275,7 @@ describe("the head from the page's own reads is the whole page's", () => {
       const own = { ...motorwayHeadOf("a3", s.head, "de"), html: "" };
       expect(own).toEqual({ ...motorwayHeadOf("a3", whole.html, "de"), html: "" });
       expect(own.first).not.toBeNull();
-      const lead = first(`<div>${own.intro ?? ""}</div>`, "div");
+      const lead = first(own.first ?? "", "p.lead");
       expect(lead === null ? "" : text(lead)).not.toBe("");
     }, 30_000);
   }

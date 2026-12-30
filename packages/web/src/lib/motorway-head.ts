@@ -8,8 +8,9 @@
  *   - the title and the description as `data-title` / `data-description` on
  *     the fragment's root element, which this module reads and STRIPS (they
  *     are head material, not page text);
- *   - the intro as the root's first element, `<p class="lead motorway__intro">`,
- *     which this module lifts out so the layout prints it under the `<h1>`.
+ *   - the first block as the root's first element (`#page-first`), the road's
+ *     course or the exit's lead in it, which this module lifts out so the
+ *     layout prints it under the `<h1>`.
  *
  * A fragment that carries none of them (an older digest, a page that holds no
  * fact) leaves the layout on its own catalogue: `motorwayMeta` and the
@@ -19,20 +20,12 @@
 import { attributeOf } from "../shared/attributes.js";
 
 type MotorwayHead = {
-  /** The fragment without the head attributes and without the intro. */
+  /** The fragment without the head attributes and without the first block. */
   readonly html: string;
   readonly title: string | null;
   readonly description: string | null;
   /** #1173: the status block of the whole road, the digest's markup, lifted under the H1; null when the fragment holds none. */
   readonly first: string | null;
-  /** The intro paragraph's inner HTML (the digest's escaped text and `translate="no"` names), or null. */
-  readonly intro: string | null;
-  /**
-   * 2.5.17: the junctions with something reported now ("Betroffen: AS X, AK Y.", #1110 item 2), the note the digest
-   * writes right under a road's course (#1173 AC 7, 7bbd2b7bd) — its inner HTML, lifted with the intro so the Ampel
-   * stays the first thing after the head; null when the fragment holds none.
-   */
-  readonly note: string | null;
   /**
    * #1025: an exit page's robots, as the digest's exit rule decided it (`index, follow` or `noindex, follow`), `unknown`
    * while no exit list was read (`exitVerdict`), or null
@@ -55,11 +48,6 @@ const HEAD_DESCRIPTION_LIMIT = 200;
 
 const ROOT = /^<section class="motorway" id="motorway"([^>]*)>/;
 const FIRST = /^<div class="pagefirst" id="page-first">([\s\S]*?)<\/div><!--\/page-first-->/;
-const INTRO = /^<p class="lead motorway__intro">((?:(?!<\/?p[\s>])[\s\S])*)<\/p>/;
-/** The note under the intro, exactly this class (an Ampel's or a panel's note carries a second one). */
-const NOTE = /^<p class="motorway__note">((?:(?!<\/?p[\s>])[\s\S])*)<\/p>/;
-
-
 
 /**
  * Plausibly the digest's: non-empty after trimming, within the bound, naming the road (or, #1110, the junction the page
@@ -91,7 +79,7 @@ function exitNameOf(v: string | null): string | null {
 
 export function motorwayHeadOf(road: string, fragment: string, lang: string | null = null): MotorwayHead {
   const root = ROOT.exec(fragment);
-  if (root === null) return { html: fragment, title: null, description: null, first: null, intro: null, note: null, robots: null, exit: null, canonical: null };
+  if (root === null) return { html: fragment, title: null, description: null, first: null, robots: null, exit: null, canonical: null };
   const attrs = root[1] ?? "";
   const name = exitNameOf(attributeOf(attrs, "data-exit"));
   const title = plausible(attributeOf(attrs, "data-title"), road, HEAD_TITLE_LIMIT, name);
@@ -104,24 +92,10 @@ export function motorwayHeadOf(road: string, fragment: string, lang: string | nu
   const canonical = c !== null && cm !== null && exit !== null && (lang === null || cm[1] === lang) ? (c as `/${string}`) : null;
   const kept = attrs.replace(/ data-(?:title|description|robots|exit|exit-lat|exit-lon|canonical)="[^"]*"/g, "");
   let rest = fragment.slice(root[0].length);
-  let intro: string | null = null;
-  let note: string | null = null;
   const firstMatch = FIRST.exec(rest);
   const first = firstMatch === null ? null : (firstMatch[1] ?? "");
   if (firstMatch !== null) rest = rest.slice(firstMatch[0].length);
-  const m = INTRO.exec(rest);
-  if (m !== null && (m[1] ?? "").trim() !== "") {
-    intro = m[1] ?? "";
-    rest = rest.slice(m[0].length);
-    // 2.5.17: left in the fragment, this note stood between the root and the Ampel, so `liftAmpel` (anchored) lifted
-    // nothing and every road with a reported junction lost its first-screen lamp
-    const n = NOTE.exec(rest);
-    if (n !== null && (n[1] ?? "").trim() !== "") {
-      note = n[1] ?? "";
-      rest = rest.slice(n[0].length);
-    }
-  }
-  return { html: `<section class="motorway" id="motorway"${kept}>${rest}`, title, description, first, intro, note, robots, exit, canonical };
+  return { html: `<section class="motorway" id="motorway"${kept}>${rest}`, title, description, first, robots, exit, canonical };
 }
 
 const INDEX_ROOT = /^<section class="motorways" id="motorway-index"([^>]*)>/;

@@ -3,10 +3,10 @@
  * answer holds and no other, each linked where the site has a page, each object under its source's line. The filling
  * stations are no part of it (`road-fuel.test.ts`).
  */
-import { all, text, type El } from "@viafrei/design/testing";
+import { all, first, text, type El } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import type { BlockRead } from "../src/blocks/common.js";
-import { roadFactsOf, roadFactsParts } from "../src/blocks/road-facts.js";
+import { roadFactsOf, roadFactsParts, roadLeadHtml } from "../src/blocks/road-facts.js";
 import { roadPlaceOf, roadTowns, roadTownsHtml } from "../src/blocks/road-places.js";
 import { metaOf } from "../src/shared/answer-meta.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -55,11 +55,20 @@ describe("the road page's lasting parts", () => {
     expect(partsOf({ messages: 3, charging: [], parking: { total: 4, nearest: [] }, junctionCount: "7", motorwayJunctions: {}, states: "05" }).html).toBe("");
   });
 
-  it("the course: the Länder in road order, linked, and the junctions with the first and the last", () => {
+  it("the lead: the Länder in road order, the first towns, each motorway it meets once; a Land's road names its own Land", () => {
+    const facts = (o: Json) => roadFactsOf(read(o))!;
+    const said = facts({ states: ["05", "99", "07"], towns: [{ ags: "1", name: "Ort <A>", slug: "ort-a" }, { ags: "2", name: "Ort B" }] });
+    const html = roadLeadHtml("de", null, said);
+    expect(text(first(html, "p.pagelead")!)).toBe("Die Strecke führt durch diese Länder: Nordrhein-Westfalen und Rheinland-Pfalz. Orte an der Strecke: Ort <A> und Ort B.");
+    expect(all(html, "a").map((a) => [a.attrs["href"], a.attrs["translate"]])).toEqual([["/de/state/nordrhein-westfalen", "no"], ["/de/state/rheinland-pfalz", "no"], ["/de/place/ort-a", "no"]]);
+    expect(text(first(roadLeadHtml("de", "05", facts({ states: ["05", "07"] })), "p")!)).toBe("Die Strecke führt durch diese Länder: Nordrhein-Westfalen.");
+    expect(roadLeadHtml("de", null, facts({}))).toBe("");
+  });
+
+  it("the course: the junctions with the first and the last", () => {
     const html = partsOf({ states: ["05", "99", 7, "07"], junctionCount: 12, firstJunction: "Nordkreuz <1>", lastJunction: "Südkreuz" }).html;
     expect(heads(html)).toEqual(["road-course: Verlauf der B 51"]);
-    expect(all(html, "p").map(text)).toEqual(["Führt durch: Nordrhein-Westfalen, Rheinland-Pfalz", "Kreuzungen und Anschlüsse: 12 (Nordkreuz <1> – Südkreuz)"]);
-    expect(all(html, "a").map((a) => [a.attrs["href"], a.attrs["translate"]])).toEqual([["/de/state/nordrhein-westfalen", "no"], ["/de/state/rheinland-pfalz", "no"]]);
+    expect(all(html, "p").map(text)).toEqual(["Kreuzungen und Anschlüsse: 12 (Nordkreuz <1> – Südkreuz)"]);
     const junctions = (o: Json): string[] => all(partsOf(o).html, "p").map(text);
     expect(junctions({ junctionCount: 1, firstJunction: "Mitte", lastJunction: "Mitte" })).toEqual(["Kreuzungen und Anschlüsse: 1 (Mitte)"]);
     expect(junctions({ junctionCount: 2 })).toEqual(["Kreuzungen und Anschlüsse: 2"]);

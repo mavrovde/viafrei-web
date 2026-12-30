@@ -136,7 +136,7 @@ export function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
     const old: Conditions = kept ? { ...d, lamp: "amber", lampReasons: [] } : d;
     const sight: AutobahnSight = unread ? { state: "missing" } : { state: "stale", at };
     const note = unread ? c.liveError : fill(c.stale, { t: berlinWhen(lang, at, now) });
-    return ampelHtml(lang, road, old, cond, now, scope, sight) + `${head}<p class="motorway__note">${esc(note)}</p>`;
+    return ampelHtml(lang, road, old, cond, now, scope, sight, exit === null) + `${head}<p class="motorway__note">${esc(note)}</p>`;
   }
   // quiet is the ROAD's (0.11.7's `live.state`): a chosen stretch with nothing on it still has the road-wide counts line,
   // which no stretch splits; only a road with nothing reported anywhere says the quiet line
@@ -144,14 +144,14 @@ export function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
   const gap = lacksSources(cond);
   const quiet = d.situations.length === 0 && w.closures + w.jams + w.warnings + w.roadworks === 0;
   return (
-    ampelHtml(lang, road, i.ampel ?? d, cond, now, scope) +
+    ampelHtml(lang, road, i.ampel ?? d, cond, now, scope, null, exit === null) +
     head +
-    (quiet ? "" : liveHeadLine(lang, d, cond, now)) +
+    // the counts of the whole road are the road's page's to say
+    (quiet || exit !== null ? "" : liveHeadLine(lang, d, cond, now)) +
     (quiet && !gap ? `<p class="motorway__quiet">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : "") +
     // a source that did not answer is said, and nothing here then says that there is no closure
     (gap ? `<p class="motorway__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "") +
     // the measured state of the whole road, under the counts (0.11.7's place for it), a quiet road's too
-    measuredHtml(lang, measuredOf(cond.data), now) +
-    (exit === null ? timelineHtml(lang, timeline?.data) : "")
+    (exit === null ? measuredHtml(lang, measuredOf(cond.data), now) + timelineHtml(lang, timeline?.data) : "")
   );
 }

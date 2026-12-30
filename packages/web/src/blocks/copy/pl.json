@@ -241,9 +241,6 @@
       "quiet": "Na {road} nic teraz nie zgłoszono ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: zamknięcia, korki i roboty drogowe przy tym węźle, na żywo od operatora autostrad.",
-      "introNow": "{junction} ({road}) – teraz zgłoszono: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – obecnie brak zgłoszeń ({stand}).",
       "nav": "Wzdłuż autostrady {road}",
       "prev": "Poprzedni: {junction}",
       "next": "Następny: {junction}",
@@ -1825,7 +1822,6 @@
     "page": {
       "kicker": "Dworzec",
       "category": "Kategoria dworca {c}",
-      "address": "Adres",
       "codes": "Identyfikatory",
       "jump": "Na tej stronie",
       "stand": "Stan na {t}"
@@ -2035,7 +2031,6 @@
   },
   "state": {
     "title": "{land}: autostrady teraz, miasta i fakty",
-    "lead": "{land} w skrócie: autostrady teraz, największe miasta i sąsiednie kraje związkowe, z otwartych danych.",
     "facts": "Fakty",
     "area": "Powierzchnia: {area} km²",
     "capital": "Stolica kraju związkowego",
@@ -2179,8 +2174,6 @@
     "nothing": "nic nie zgłoszono"
   },
   "road": {
-    "lead": "Zamknięcia i roboty drogowe na drodze {road} według komunikatów zarządów dróg i policji.",
-    "leadLand": "Zamknięcia i roboty drogowe na drodze {road} (kraj związkowy {land}) według komunikatów zarządów dróg i policji.",
     "closures": "Zamknięcia: {n}",
     "works": "Roboty drogowe: {n}",
     "now": "Obowiązują teraz",
@@ -2202,7 +2195,6 @@
     "titleNoPlace": "{road}: aktualne zamknięcia i roboty drogowe",
     "facts": {
       "course": "Przebieg drogi {road}",
-      "through": "Przebiega przez",
       "junctions": "Skrzyżowania i węzły",
       "motorways": "Węzły autostradowe w pobliżu",
       "fuel": "Stacje paliw przy drodze {road}",
@@ -2407,5 +2399,32 @@
     "frost": "Mróz",
     "uv": "Silne promieniowanie UV",
     "flood": "Powódź lub odwilż"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} to węzeł autostrady {road}.",
+      "interchange": "{name} to skrzyżowanie autostrad na {road}.",
+      "triangle": "{name} to trójramienny węzeł autostrad na {road}."
+    },
+    "nearest": "Najbliższe zgłoszenie: {facts}.",
+    "nearestTo": "Najbliższe zgłoszenie, kierunek {to}: {facts}.",
+    "quiet": "Na {road} w odległości do {d} niczego nie zgłoszono.",
+    "exits": "Sąsiednie węzły na autostradzie: {list}.",
+    "joins": "Autostrady, które się tu spotykają: {list}.",
+    "town": "Położenie: {list}.",
+    "nearTown": "Najbliższa miejscowość: {list}.",
+    "address": "Adres: {list}.",
+    "lines": "Linie: {list}.",
+    "tracks": "Tory: {list}.",
+    "motorways": "Najbliższe autostrady: {list}.",
+    "stations": "Najbliższe dworce i stacje: {list}.",
+    "towns": "Miejscowości przy drodze: {list}.",
+    "lands": "Droga prowadzi przez kraje związkowe: {list}.",
+    "closures": "Zamknięcia według autostrad: {list}.",
+    "jams": "Korki według autostrad: {list}.",
+    "works": "Roboty drogowe według autostrad: {list}.",
+    "cities": "Największe miasta: {list}.",
+    "landsBeside": "Sąsiednie kraje związkowe: {list}.",
+    "townsBeside": "Sąsiednie miejscowości: {list}."
   }
 }

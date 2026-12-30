@@ -223,9 +223,6 @@
       "quiet": "{road} otoyolunda şu anda bildirilen bir şey yok ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: bu kavşaktaki kapanmalar, sıkışıklıklar ve yol çalışmaları, otoyol işletmecisinden canlı.",
-      "introNow": "{junction} ({road}) – şu an bildirilen: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – şu an bildirilen bir şey yok ({stand}).",
       "nav": "{road} boyunca",
       "prev": "Önceki: {junction}",
       "next": "Sonraki: {junction}",
@@ -1711,7 +1708,6 @@
     "page": {
       "kicker": "İstasyon",
       "category": "İstasyon kategorisi {c}",
-      "address": "Adres",
       "codes": "Kimlikler",
       "jump": "Bu sayfada",
       "stand": "Tarih: {t}"
@@ -1921,7 +1917,6 @@
   },
   "state": {
     "title": "{land}: otoyollar şimdi, şehirler ve bilgiler",
-    "lead": "Bir bakışta {land}: şimdi otoyollar, en büyük şehirler ve komşu eyaletler, açık verilerden.",
     "facts": "Bilgiler",
     "area": "Yüzölçümü: {area} km²",
     "capital": "Eyalet başkenti",
@@ -2065,8 +2060,6 @@
     "nothing": "bildirim yok"
   },
   "road": {
-    "lead": "{road} yolundaki kapanmalar ve yol çalışmaları, karayolu idarelerinin ve polisin bildirimlerinden.",
-    "leadLand": "{road} yolundaki ({land}) kapanmalar ve yol çalışmaları, karayolu idarelerinin ve polisin bildirimlerinden.",
     "closures": "Kapanmalar: {n}",
     "works": "Yol çalışmaları: {n}",
     "now": "Şu anda geçerli",
@@ -2088,7 +2081,6 @@
     "titleNoPlace": "{road}: güncel kapanmalar ve yol çalışmaları",
     "facts": {
       "course": "{road} yolunun güzergâhı",
-      "through": "Geçtiği eyaletler",
       "junctions": "Kavşaklar",
       "motorways": "Yakındaki otoyol bağlantıları",
       "fuel": "{road} üzerindeki akaryakıt istasyonları",
@@ -2291,5 +2283,32 @@
     "frost": "Don",
     "uv": "Yüksek UV ışınımı",
     "flood": "Sel veya kar erimesi"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name}, {road} üzerinde bir kavşaktır.",
+      "interchange": "{name}, {road} üzerinde bir otoyol kavşağıdır.",
+      "triangle": "{name}, {road} üzerinde üç yönlü bir otoyol kavşağıdır."
+    },
+    "nearest": "En yakın bildirim: {facts}.",
+    "nearestTo": "En yakın bildirim, {to} yönü: {facts}.",
+    "quiet": "{road} üzerinde {d} içinde bildirim yok.",
+    "exits": "Otoyoldaki komşu kavşaklar: {list}.",
+    "joins": "Burada buluşan otoyollar: {list}.",
+    "town": "Konum: {list}.",
+    "nearTown": "En yakın yerleşim: {list}.",
+    "address": "Adres: {list}.",
+    "lines": "Hatlar: {list}.",
+    "tracks": "Peronlar: {list}.",
+    "motorways": "En yakın otoyollar: {list}.",
+    "stations": "En yakın istasyonlar: {list}.",
+    "towns": "Yol boyundaki yerleşimler: {list}.",
+    "lands": "Yolun geçtiği eyaletler: {list}.",
+    "closures": "Otoyollara göre kapanmalar: {list}.",
+    "jams": "Otoyollara göre sıkışıklıklar: {list}.",
+    "works": "Otoyollara göre yol çalışmaları: {list}.",
+    "cities": "En büyük şehirler: {list}.",
+    "landsBeside": "Komşu eyaletler: {list}.",
+    "townsBeside": "Komşu yerleşimler: {list}."
   }
 }

@@ -10,18 +10,20 @@
 import { esc, LAND_KEYS, raw, type JumpLink } from "@viafrei/design";
 import { pagedRows } from "../lib/card-rows.js";
 import { berlinDayOf, calendarDay } from "../lib/dates.js";
+import { SETTINGS } from "../lib/settings.js";
 import type { Attribution } from "../shared/answer-meta.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 import { arr, count, isObj, objs, str } from "../shared/json.js";
 import { landName } from "../shared/lands.js";
-import { MOTORWAY_NUMBER, motorwayExitPath } from "../site/motorways.js";
+import { MOTORWAY_NUMBER, motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { isSlug } from "../site/slug.js";
 import { statePath, STATES } from "../site/states.js";
 import { berlinWhen, instant, staleNote, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { leadHtml, listSentence } from "./lead.js";
 import { objectsHtml, objectsOf, type Objects } from "./road-objects.js";
-import { roadPlaceOf, type RoadPlace } from "./road-places.js";
+import { roadPlaceLink, roadPlaceOf, type RoadPlace } from "./road-places.js";
 
 type Junction = { readonly motorway: string; readonly number: string | null; readonly name: string; readonly page: string | null };
 export type RoadFacts = {
@@ -85,15 +87,26 @@ type Part = { readonly id: string; readonly title: string; readonly count?: numb
 
 const landLink = (lang: Lang, key: string): string => `<a href="${esc(statePath(lang, STATES[Number(key) - 1]?.slug ?? ""))}" translate="no">${esc(landName(lang, key))}</a>`;
 
-/** The Länder it passes, and how many named junctions it has with the first and the last of them. */
+/** How many named junctions it has, with the first and the last of them. The Länder it passes are the lead's. */
 function courseHtml(lang: Lang, f: RoadFacts): string {
   const c = BLOCKS_COPY[lang].road.facts;
   const { total, first, last } = f.junctions;
   const ends = [...new Set([first, last])].flatMap((x) => (x === null ? [] : [nameHtml(x)]));
   return (
-    (f.lands.length === 0 ? "" : `<p>${esc(c.through)}: ${f.lands.map((k) => landLink(lang, k)).join(", ")}</p>`) +
-    (total === 0 ? "" : `<p>${esc(c.junctions)}: ${String(total)}${ends.length === 0 ? "" : ` (${ends.join(" – ")})`}</p>`)
+    total === 0 ? "" : `<p>${esc(c.junctions)}: ${String(total)}${ends.length === 0 ? "" : ` (${ends.join(" – ")})`}</p>`
   );
+}
+
+/** How many towns the lead names, in road order; the page's list of towns holds the rest. */
+const TOWNS_NAMED = SETTINGS.leadTowns;
+/** The lead of the road's page (viafrei-web#358): the Länder it passes, the first towns on its way, the motorways it meets. `land`: a Land's road's own. */
+export function roadLeadHtml(lang: Lang, land: string | null, f: RoadFacts): string {
+  const roads = [...new Set(f.motorways.map((j) => j.motorway))];
+  return leadHtml([
+    listSentence(lang, "lands", (land === null ? f.lands : [land]).map((k) => landLink(lang, k))),
+    listSentence(lang, "towns", f.towns.slice(0, TOWNS_NAMED).map((p) => roadPlaceLink(lang, p))),
+    listSentence(lang, "motorways", roads.map((x) => `<a href="${esc(motorwayPath(lang, x))}" translate="no">${esc(x)}</a>`)),
+  ]);
 }
 
 function junctionHtml(lang: Lang, j: Junction): string {

@@ -232,9 +232,6 @@
       "quiet": "Momentan nu este raportat nimic pe {road} ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: închideri, ambuteiaje și lucrări la acest nod, în timp real de la operatorul autostrăzilor.",
-      "introNow": "{junction} ({road}) – raportat acum: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – momentan nu se raportează nimic ({stand}).",
       "nav": "De-a lungul autostrăzii {road}",
       "prev": "Anterioară: {junction}",
       "next": "Următoarea: {junction}",
@@ -1768,7 +1765,6 @@
     "page": {
       "kicker": "Gară",
       "category": "Categoria gării {c}",
-      "address": "Adresă",
       "codes": "Identificatori",
       "jump": "Pe această pagină",
       "stand": "Situația la {t}"
@@ -1978,7 +1974,6 @@
   },
   "state": {
     "title": "{land}: autostrăzi acum, orașe și date",
-    "lead": "{land} pe scurt: autostrăzile acum, cele mai mari orașe și landurile vecine, din date deschise.",
     "facts": "Date",
     "area": "Suprafață: {area} km²",
     "capital": "Capitala landului",
@@ -2122,8 +2117,6 @@
     "nothing": "nimic raportat"
   },
   "road": {
-    "lead": "Închideri și lucrări pe drumul {road}, din anunțurile administrațiilor rutiere și ale poliției.",
-    "leadLand": "Închideri și lucrări pe drumul {road} din landul {land}, din anunțurile administrațiilor rutiere și ale poliției.",
     "closures": "Închideri: {n}",
     "works": "Lucrări: {n}",
     "now": "În vigoare acum",
@@ -2145,7 +2138,6 @@
     "titleNoPlace": "{road}: închideri și lucrări acum",
     "facts": {
       "course": "Traseul drumului {road}",
-      "through": "Trece prin",
       "junctions": "Intersecții și noduri",
       "motorways": "Ieșiri de autostradă în apropiere",
       "fuel": "Benzinării pe drumul {road}",
@@ -2349,5 +2341,32 @@
     "frost": "Îngheț",
     "uv": "Radiație UV ridicată",
     "flood": "Inundație sau dezgheț"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} este o ieșire de pe {road}.",
+      "interchange": "{name} este un nod de autostrăzi pe {road}.",
+      "triangle": "{name} este un nod de autostrăzi cu trei ramuri pe {road}."
+    },
+    "nearest": "Cel mai apropiat anunț: {facts}.",
+    "nearestTo": "Cel mai apropiat anunț, direcția {to}: {facts}.",
+    "quiet": "Pe {road} nu este anunțat nimic pe o distanță de {d}.",
+    "exits": "Ieșiri vecine pe autostradă: {list}.",
+    "joins": "Autostrăzi care se întâlnesc aici: {list}.",
+    "town": "Localizare: {list}.",
+    "nearTown": "Cea mai apropiată localitate: {list}.",
+    "address": "Adresă: {list}.",
+    "lines": "Linii: {list}.",
+    "tracks": "Peroane: {list}.",
+    "motorways": "Cele mai apropiate autostrăzi: {list}.",
+    "stations": "Cele mai apropiate gări: {list}.",
+    "towns": "Localități de-a lungul drumului: {list}.",
+    "lands": "Drumul trece prin landurile: {list}.",
+    "closures": "Închideri pe autostrăzi: {list}.",
+    "jams": "Ambuteiaje pe autostrăzi: {list}.",
+    "works": "Șantiere pe autostrăzi: {list}.",
+    "cities": "Cele mai mari orașe: {list}.",
+    "landsBeside": "Landuri vecine: {list}.",
+    "townsBeside": "Localități vecine: {list}."
   }
 }

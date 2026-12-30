@@ -81,6 +81,8 @@ type StationFirstInput = {
   readonly hasPlatforms: boolean;
   /** The cards as the page shows them, whose credits name the block's sources. */
   readonly cards: { readonly board: string; readonly lifts: string; readonly alerts: string };
+  /** The lead (markup): what lastingly holds of the station (`lead.ts`). */
+  readonly lead: string;
 };
 
 /** The status line (today's `railStatusHtml`): the lamp, its reasons each linked to its card, the lifts out of service, the Stand. */
@@ -161,5 +163,5 @@ export function stationFirstHtml(lang: Lang, x: StationFirstInput, now: Date): s
     { target: anchor("alerts"), label: raw(esc(c.live.alertsTitle)), count: x.alerts ?? 0 },
   ];
   const guarded = kept.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${block}</div>` : block;
-  return `<div class="pagefirst" id="page-first">` + guarded + pageSourcesHtml(lang, names) + String(jumpLinks(links, raw(esc(c.page.jump)))) + `</div><!--/page-first-->`;
+  return `<div class="pagefirst" id="page-first">` + guarded + x.lead + pageSourcesHtml(lang, names) + String(jumpLinks(links, raw(esc(c.page.jump)))) + `</div><!--/page-first-->`;
 }

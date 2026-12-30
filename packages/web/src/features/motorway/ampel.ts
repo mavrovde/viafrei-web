@@ -97,8 +97,8 @@ function reasonHtml(lang: Lang, x: Reason): string {
   return `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}">${x.href === null ? said : `<a href="${x.href}">${said}</a>`}</li>`;
 }
 
-/** The Ampel: the road's lamp, its reasons, the scope line. */
-export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead, now: Date, scope: "road" | "choice" = "road", sight: AutobahnSight | null = null): string {
+/** The Ampel: the road's lamp, its reasons, the scope line; `how`: with the rule it is lit by, which an exit page leaves to its road's page. */
+export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead, now: Date, scope: "road" | "choice" = "road", sight: AutobahnSight | null = null, how = true): string {
   const c = BLOCKS_COPY[lang].mw.ampel;
   // today's limited sight of the Autobahn GmbH keeps the lamp from green and is said as a reason of its own
   const lamp: Lamp = sight !== null && d.lamp === "green" ? "amber" : d.lamp;
@@ -114,7 +114,7 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
     `<p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}${creditLines(contextOf(lang, r), warned).join("")}`;
   return (
     `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header>` +
-    `<div class="ampel__body">${ampelSvgHtml(lang, w, "ampel", first === undefined ? "ampel-line" : "ampel-why")}<div class="ampel__text">${text}</div></div>${ampelHowHtml(lang)}</section>`
+    `<div class="ampel__body">${ampelSvgHtml(lang, w, "ampel", first === undefined ? "ampel-line" : "ampel-why")}<div class="ampel__text">${text}</div></div>${how ? ampelHowHtml(lang) : ""}</section>`
   );
 }
 

@@ -26,9 +26,10 @@ import { lorryBanHtml } from "./ban.js";
 import { fastChargingOf } from "./charging.js";
 import { type Conditions, conditionsOf, countsOf, placedOf, roadReadOf, stretchConditionsOf } from "./conditions.js";
 import { crossingsIn } from "./crossings.js";
+import { exitLeadHtml, exitNowHtml } from "./exit-lead.js";
 import { exitWaysHtml } from "./exit-ways.js";
 import { faqHtml } from "./faq.js";
-import { countsText, exitOfSegment, type MotorwayApiAnswer, motorwayPageHead, pageLead, pageRootTag } from "./head.js";
+import { countsText, exitOfSegment, type MotorwayApiAnswer, pageLead, pageRootTag } from "./head.js";
 import { liveHead } from "./live-head.js";
 import { roadMapHtml } from "./map.js";
 import { listsHtml, pageCardsOf, showsCard } from "./page-cards.js";
@@ -99,8 +100,7 @@ function pageFormHtml(p: PageParts): string {
  */
 function pageHeadHtml(p: PageParts, search: string): string {
   const { lang, road, exit, reads } = p;
-  const lamp = reads.exitLamp ?? null;
-  const ampel = lamp === null || lamp.stale ? null : conditionsOf(lamp, p.now);
+  const ampel = exitLampOf(p);
   const head = liveHead(lang, { road, d: p.d, cond: p.cond, timeline: reads.timeline, exit, search, unread: p.unread, kept: p.kept, chosen: choosesPart(p.view.chosen), ampel }, p.now);
   if (exit === null) return head;
   const ampelEnd = head.startsWith('<section class="pcard') ? head.indexOf("</section>") + "</section>".length : 0;
@@ -114,26 +114,40 @@ function pageEndHtml(p: PageParts, credits: string): string {
   const routeStretch = p.view.you === null ? p.stretch : stretchIdsOf(reads.list, road, p.view.chosen);
   return (
     routeHtml(lang, road, junctions, routeStretch, p.segment === undefined) +
-    rulesHtml(lang, cond, lorryBanHtml(lang, reads.ban, now)) +
+    // the same on every motorway: once, on the road's page
+    (p.exit === null ? rulesHtml(lang, cond, lorryBanHtml(lang, reads.ban, now)) : "") +
     `<footer class="motorway__foot" id="mw-sources">${credits}</footer>` +
     (p.exit === null ? faqHtml(lang, road, countsOf(d, now), junctions, placed, cond, now) : "") +
     askHtml(lang, { road, cond, list: reads.list, counts: countsOf(d, now), reports: cond.stale ? [] : placed, planned, junctions, truck: truckSpaceOf(parking, junctions ?? []), fast: fastChargingOf(charging), parking, charging, ban: reads.ban ?? null }, now)
   );
 }
 
+/** What the lamp at an exit page's junction judges; null when it was not read, or is old. */
+function exitLampOf(p: PageParts): Conditions | null {
+  const lamp = p.reads.exitLamp ?? null;
+  return lamp === null || lamp.stale ? null : conditionsOf(lamp, p.now);
+}
+
+/** How many reports each card of the page lists. */
+const cardCountsOf = (placed: PageParts["placed"]): ReturnType<typeof countsOf> => {
+  const n = (card: string): number => placed.filter((x) => x.card === card).length;
+  return { closures: n("closures"), jams: n("jams"), warnings: n("warnings"), roadworks: n("roadworks") };
+};
+
 /** The page of its parts; `rows`: the conditions its live cards list (an exit page's are its junction's own). */
 function pageHtml(p: PageParts, rows: Conditions): string {
   const { lang, road, now, reads, d, cond, junctions, exit, placed } = p;
   const words = BLOCKS_COPY[lang].mw;
   const stand = fill(words.page.stand, { t: berlinWhen(lang, atOf(cond), now) });
-  const countsLine = countsText(lang, d, now);
-  const reason = countsLine === null ? reasonOfLamp(lang, d, now) : null;
-  const idle = countsLine === null && d.situations.some((s) => closureIdle(s, now));
-  // the lead names the exit, so what it counts is the exit's own; the road's line stands in the first block
-  const said = exit === null ? (countsLine ?? reason) : countsText(lang, rows, now);
-  const saidIdle = exit === null ? idle : rows.situations.some((s) => closureIdle(s, now));
+  // the first block speaks of the page's own subject: the road's reports and lamp, or the exit's own
+  const own = exit === null ? d : rows;
+  const judged = exit === null ? d : exitLampOf(p);
+  const countsLine = countsText(lang, own, now);
+  const reason = countsLine === null && judged !== null ? reasonOfLamp(lang, judged, now) : null;
+  const idle = countsLine === null && own.situations.some((s) => closureIdle(s, now));
+  const said = countsLine ?? reason;
   // nothing counted while a source is missing is no quiet road: the lead then states no count
-  const lead = pageLead(words, road, exit, said, stand, cond.stale || (said === null && (saidIdle || lacksSources(cond))));
+  const lead = pageLead(words, road, said, stand, cond.stale || (said === null && (idle || lacksSources(cond))));
   const junctionHref: JunctionHref = (name, no) => {
     const j = junctionOfName(junctions, name, no);
     return j === null ? null : motorwayExitPath(lang, road, junctionSlug(j));
@@ -145,7 +159,8 @@ function pageHtml(p: PageParts, rows: Conditions): string {
   const SEARCH = "\u0000mws\u0000";
   const body =
     pageHeadHtml(p, SEARCH) +
-    pageFormHtml(p) +
+    // the choice of a stretch lists every junction of the road: it stands on the road's page, which an exit page links
+    (exit === null || p.view.layers !== null ? pageFormHtml(p) : "") +
     map +
     (p.noCourse ? `<p class="motorway__note motorway__nocourse">${esc(COPY[lang].noCourse)}</p>` : "") +
     listsHtml(lang, road, cards, cond.stale ? null : atOf(cond), now) +
@@ -153,14 +168,17 @@ function pageHtml(p: PageParts, rows: Conditions): string {
     pageEndHtml(p, pageCreditsHtml(p, ways));
   // the search reads the page it stands on, so a result only ever points at a row the page shows
   const page = body.replace(SEARCH, () => motorwaySearchHtml(lang, { road, junctions, find: p.view.find, page: body, slug: junctionSlug }, now));
-  const first = motorwayFirstHtml(lang, { road, lamp: d.lamp, cond, counts: countsOf(d, now), countsLine, reason, idle: idle ? fill(greenText(lang, d.situations, now), { t: berlinWhen(lang, atOf(cond), now) }) : null, placed, junctions, list: reads.list, map: map !== "", unread: p.unread, ways }, now);
-  // the road's page: today's course sentence (the read stands in the first block); an exit page keeps its own read as its lead
+  // the road's course, or what lastingly names the exit
   const intro =
     exit === null
       ? motorwayIntroHtml(lang, { road, junctions, lines: reads.lines ?? null, placed, page, fallback: lead, stale: cond.stale, slug: junctionSlug })
-      : // what lastingly names the exit (its Land, its neighbours) before what is reported now
-        `<p class="lead motorway__intro">${esc(`${motorwayPageHead(lang, road, exit, junctions).description} ${lead}`)}</p>`;
-  return linkAmpelRows(unlinkAbsentJunctions(pageRootTag(p) + `<div class="pagefirst" id="page-first">${first}</div><!--/page-first-->` + intro + page + `</section>`));
+      : exitLeadHtml(lang, road, exit, junctions ?? [], reads.exitWays ?? null);
+  const near = exit === null || cond.stale || p.unread ? null : exitNowHtml(lang, road, reads.exitWays ?? null, placed, now);
+  // a lamp lit by something else than a report on the road (the weather) says why before it
+  const saidNear = near === null || reason === null ? near : `${esc(reason)}. ${near}`;
+  const counts = exit === null ? countsOf(d, now) : cardCountsOf(placed);
+  const first = motorwayFirstHtml(lang, { road, lamp: judged?.lamp ?? null, cond, counts, countsLine, reason, idle: idle ? fill(greenText(lang, own.situations, now), { t: berlinWhen(lang, atOf(cond), now) }) : null, placed, junctions: exit === null ? junctions : null, list: reads.list, map: map !== "", unread: p.unread, ways, said: saidNear, lead: intro }, now);
+  return linkAmpelRows(unlinkAbsentJunctions(pageRootTag(p) + `<div class="pagefirst" id="page-first">${first}</div><!--/page-first-->` + page + `</section>`));
 }
 
 /**

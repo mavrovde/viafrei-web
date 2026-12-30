@@ -232,9 +232,6 @@
       "quiet": "Na autocesti {road} trenutačno ništa nije prijavljeno ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: zatvaranja, gužve i radovi na ovom čvoru, uživo od upravitelja autocesta.",
-      "introNow": "{junction} ({road}) – sada prijavljeno: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – trenutačno ništa nije prijavljeno ({stand}).",
       "nav": "Duž autoceste {road}",
       "prev": "Prethodni: {junction}",
       "next": "Sljedeći: {junction}",
@@ -1768,7 +1765,6 @@
     "page": {
       "kicker": "Kolodvor",
       "category": "Kategorija kolodvora {c}",
-      "address": "Adresa",
       "codes": "Oznake",
       "jump": "Na ovoj stranici",
       "stand": "Stanje: {t}"
@@ -1978,7 +1974,6 @@
   },
   "state": {
     "title": "{land}: autoceste sada, gradovi i činjenice",
-    "lead": "{land} na prvi pogled: autoceste sada, najveći gradovi i susjedne savezne zemlje, iz otvorenih podataka.",
     "facts": "Činjenice",
     "area": "Površina: {area} km²",
     "capital": "Glavni grad savezne zemlje",
@@ -2122,8 +2117,6 @@
     "nothing": "ništa nije prijavljeno"
   },
   "road": {
-    "lead": "Zatvorbe i radovi na cesti {road} prema obavijestima cestovnih uprava i policije.",
-    "leadLand": "Zatvorbe i radovi na cesti {road} (savezna zemlja {land}) prema obavijestima cestovnih uprava i policije.",
     "closures": "Zatvorbe: {n}",
     "works": "Radovi: {n}",
     "now": "Vrijedi sada",
@@ -2145,7 +2138,6 @@
     "titleNoPlace": "{road}: trenutačne zatvorbe i radovi",
     "facts": {
       "course": "Trasa ceste {road}",
-      "through": "Prolazi kroz",
       "junctions": "Križanja i čvorovi",
       "motorways": "Čvorovi autocesta u blizini",
       "fuel": "Benzinske postaje na cesti {road}",
@@ -2349,5 +2341,32 @@
     "frost": "Mraz",
     "uv": "Jako UV zračenje",
     "flood": "Poplava ili otapanje snijega"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} je čvor na autocesti {road}.",
+      "interchange": "{name} je križanje autocesta na {road}.",
+      "triangle": "{name} je trokrako križanje autocesta na {road}."
+    },
+    "nearest": "Najbliža dojava: {facts}.",
+    "nearestTo": "Najbliža dojava, smjer {to}: {facts}.",
+    "quiet": "Na {road} unutar {d} nema dojava.",
+    "exits": "Susjedni čvorovi na autocesti: {list}.",
+    "joins": "Autoceste koje se ovdje susreću: {list}.",
+    "town": "Položaj: {list}.",
+    "nearTown": "Najbliže mjesto: {list}.",
+    "address": "Adresa: {list}.",
+    "lines": "Linije: {list}.",
+    "tracks": "Kolosijeci: {list}.",
+    "motorways": "Najbliže autoceste: {list}.",
+    "stations": "Najbliži kolodvori: {list}.",
+    "towns": "Mjesta uz cestu: {list}.",
+    "lands": "Cesta prolazi kroz savezne zemlje: {list}.",
+    "closures": "Zatvaranja po autocestama: {list}.",
+    "jams": "Zastoji po autocestama: {list}.",
+    "works": "Radovi po autocestama: {list}.",
+    "cities": "Najveći gradovi: {list}.",
+    "landsBeside": "Susjedne savezne pokrajine: {list}.",
+    "townsBeside": "Susjedna mjesta: {list}."
   }
 }

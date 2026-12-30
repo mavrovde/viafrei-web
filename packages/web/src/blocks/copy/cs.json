@@ -232,9 +232,6 @@
       "quiet": "Na {road} teď není nic hlášeno ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: uzavírky, kolony a stavby u této křižovatky, živě od provozovatele dálnic.",
-      "introNow": "{junction} ({road}) – teď hlášeno: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – momentálně nic nehlášeno ({stand}).",
       "nav": "Po dálnici {road}",
       "prev": "Předchozí: {junction}",
       "next": "Další: {junction}",
@@ -1777,7 +1774,6 @@
     "page": {
       "kicker": "Nádraží",
       "category": "Kategorie nádraží {c}",
-      "address": "Adresa",
       "codes": "Identifikátory",
       "jump": "Na této stránce",
       "stand": "Stav k {t}"
@@ -1987,7 +1983,6 @@
   },
   "state": {
     "title": "{land}: dálnice teď, města a fakta",
-    "lead": "{land} na první pohled: dálnice teď, největší města a sousední spolkové země, z otevřených dat.",
     "facts": "Fakta",
     "area": "Rozloha: {area} km²",
     "capital": "Hlavní město spolkové země",
@@ -2131,8 +2126,6 @@
     "nothing": "nic nehlášeno"
   },
   "road": {
-    "lead": "Uzavírky a stavby na silnici {road} podle hlášení správ silnic a policie.",
-    "leadLand": "Uzavírky a stavby na silnici {road} (spolková země {land}) podle hlášení správ silnic a policie.",
     "closures": "Uzavírky: {n}",
     "works": "Stavby: {n}",
     "now": "Platí nyní",
@@ -2154,7 +2147,6 @@
     "titleNoPlace": "{road}: aktuální uzavírky a stavby",
     "facts": {
       "course": "Průběh silnice {road}",
-      "through": "Prochází přes",
       "junctions": "Křižovatky",
       "motorways": "Dálniční křižovatky v okolí",
       "fuel": "Čerpací stanice na silnici {road}",
@@ -2358,5 +2350,32 @@
     "frost": "Mráz",
     "uv": "Vysoké UV záření",
     "flood": "Povodeň nebo obleva"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} je křižovatka na dálnici {road}.",
+      "interchange": "{name} je dálniční křižovatka na {road}.",
+      "triangle": "{name} je tříramenná dálniční křižovatka na {road}."
+    },
+    "nearest": "Nejbližší hlášení: {facts}.",
+    "nearestTo": "Nejbližší hlášení, směr {to}: {facts}.",
+    "quiet": "Na {road} není do vzdálenosti {d} nic hlášeno.",
+    "exits": "Sousední křižovatky na dálnici: {list}.",
+    "joins": "Dálnice, které se zde setkávají: {list}.",
+    "town": "Poloha: {list}.",
+    "nearTown": "Nejbližší obec: {list}.",
+    "address": "Adresa: {list}.",
+    "lines": "Linky: {list}.",
+    "tracks": "Koleje: {list}.",
+    "motorways": "Nejbližší dálnice: {list}.",
+    "stations": "Nejbližší nádraží a stanice: {list}.",
+    "towns": "Obce podél silnice: {list}.",
+    "lands": "Silnice vede přes spolkové země: {list}.",
+    "closures": "Uzavírky podle dálnic: {list}.",
+    "jams": "Kolony podle dálnic: {list}.",
+    "works": "Práce na silnici podle dálnic: {list}.",
+    "cities": "Největší města: {list}.",
+    "landsBeside": "Sousední spolkové země: {list}.",
+    "townsBeside": "Sousední města a obce: {list}."
   }
 }

@@ -223,9 +223,6 @@
       "quiet": "Intet meldt på {road} lige nu ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: spærringer, kø og vejarbejde ved dette tilslutningsanlæg, live fra motorvejsoperatøren.",
-      "introNow": "{junction} ({road}) – meldt nu: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – lige nu er intet meldt ({stand}).",
       "nav": "Langs {road}",
       "prev": "Forrige: {junction}",
       "next": "Næste: {junction}",
@@ -1711,7 +1708,6 @@
     "page": {
       "kicker": "Station",
       "category": "Stationskategori {c}",
-      "address": "Adresse",
       "codes": "Koder",
       "jump": "På denne side",
       "stand": "Status: {t}"
@@ -1921,7 +1917,6 @@
   },
   "state": {
     "title": "{land}: motorveje nu, byer og fakta",
-    "lead": "{land} på et øjeblik: motorvejene nu, de største byer og nabodelstaterne, fra åbne data.",
     "facts": "Fakta",
     "area": "Areal: {area} km²",
     "capital": "Delstatshovedstad",
@@ -2065,8 +2060,6 @@
     "nothing": "intet meldt"
   },
   "road": {
-    "lead": "Spærringer og vejarbejde på {road} ud fra meldingerne fra vejmyndighederne og politiet.",
-    "leadLand": "Spærringer og vejarbejde på {road} i {land} ud fra meldingerne fra vejmyndighederne og politiet.",
     "closures": "Spærringer: {n}",
     "works": "Vejarbejde: {n}",
     "now": "Gælder nu",
@@ -2088,7 +2081,6 @@
     "titleNoPlace": "{road}: aktuelle spærringer og vejarbejde",
     "facts": {
       "course": "Forløbet af {road}",
-      "through": "Går gennem",
       "junctions": "Kryds og tilslutninger",
       "motorways": "Motorvejstilslutninger i nærheden",
       "fuel": "Tankstationer ved {road}",
@@ -2291,5 +2283,32 @@
     "frost": "Frost",
     "uv": "Kraftig UV-stråling",
     "flood": "Oversvømmelse eller tøvejr"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} er et tilslutningsanlæg på {road}.",
+      "interchange": "{name} er et motorvejskryds på {road}.",
+      "triangle": "{name} er et motorvejskryds med tre grene på {road}."
+    },
+    "nearest": "Nærmeste melding: {facts}.",
+    "nearestTo": "Nærmeste melding, retning {to}: {facts}.",
+    "quiet": "Der er ikke meldt noget på {road} inden for {d}.",
+    "exits": "Tilslutningsanlæg ved siden af på motorvejen: {list}.",
+    "joins": "Motorveje, der mødes her: {list}.",
+    "town": "Beliggenhed: {list}.",
+    "nearTown": "Nærmeste by: {list}.",
+    "address": "Adresse: {list}.",
+    "lines": "Linjer: {list}.",
+    "tracks": "Spor: {list}.",
+    "motorways": "Nærmeste motorveje: {list}.",
+    "stations": "Nærmeste stationer: {list}.",
+    "towns": "Byer langs vejen: {list}.",
+    "lands": "Vejen går gennem disse delstater: {list}.",
+    "closures": "Spærringer pr. motorvej: {list}.",
+    "jams": "Køer pr. motorvej: {list}.",
+    "works": "Vejarbejder pr. motorvej: {list}.",
+    "cities": "Største byer: {list}.",
+    "landsBeside": "Tilgrænsende delstater: {list}.",
+    "townsBeside": "Nabobyer: {list}."
   }
 }

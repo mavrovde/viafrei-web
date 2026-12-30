@@ -223,9 +223,6 @@
       "quiet": "Al momento nulla di segnalato sulla {road} ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: chiusure, code e cantieri a questo svincolo, in diretta dal gestore delle autostrade.",
-      "introNow": "{junction} ({road}) – segnalato ora: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – al momento nulla di segnalato ({stand}).",
       "nav": "Lungo la {road}",
       "prev": "Precedente: {junction}",
       "next": "Successiva: {junction}",
@@ -1712,7 +1709,6 @@
     "page": {
       "kicker": "Stazione",
       "category": "Categoria di stazione {c}",
-      "address": "Indirizzo",
       "codes": "Identificativi",
       "jump": "In questa pagina",
       "stand": "Dati al {t}"
@@ -1922,7 +1918,6 @@
   },
   "state": {
     "title": "{land}: autostrade ora, città e dati",
-    "lead": "{land} in breve: le autostrade ora, le città più grandi e i Länder confinanti, da dati aperti.",
     "facts": "Dati",
     "area": "Superficie: {area} km²",
     "capital": "Capitale del Land",
@@ -2066,8 +2061,6 @@
     "nothing": "nulla di segnalato"
   },
   "road": {
-    "lead": "Chiusure e cantieri sulla {road}, dalle comunicazioni delle amministrazioni stradali e della polizia.",
-    "leadLand": "Chiusure e cantieri sulla {road} in {land}, dalle comunicazioni delle amministrazioni stradali e della polizia.",
     "closures": "Chiusure: {n}",
     "works": "Cantieri: {n}",
     "now": "In vigore ora",
@@ -2089,7 +2082,6 @@
     "titleNoPlace": "{road}: chiusure e cantieri attuali",
     "facts": {
       "course": "Percorso della {road}",
-      "through": "Attraversa",
       "junctions": "Incroci e svincoli",
       "motorways": "Svincoli autostradali nelle vicinanze",
       "fuel": "Distributori sulla {road}",
@@ -2292,5 +2284,32 @@
     "frost": "Gelo",
     "uv": "Forte radiazione UV",
     "flood": "Alluvione o disgelo"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} è uno svincolo della {road}.",
+      "interchange": "{name} è un’interconnessione autostradale della {road}.",
+      "triangle": "{name} è un’interconnessione autostradale a tre rami della {road}."
+    },
+    "nearest": "Segnalazione più vicina: {facts}.",
+    "nearestTo": "Segnalazione più vicina, direzione {to}: {facts}.",
+    "quiet": "Nessuna segnalazione sulla {road} entro {d}.",
+    "exits": "Svincoli vicini sull’autostrada: {list}.",
+    "joins": "Autostrade che si incontrano qui: {list}.",
+    "town": "Posizione: {list}.",
+    "nearTown": "Località più vicina: {list}.",
+    "address": "Indirizzo: {list}.",
+    "lines": "Linee: {list}.",
+    "tracks": "Binari: {list}.",
+    "motorways": "Autostrade più vicine: {list}.",
+    "stations": "Stazioni più vicine: {list}.",
+    "towns": "Località lungo la strada: {list}.",
+    "lands": "La strada attraversa questi Länder: {list}.",
+    "closures": "Chiusure per autostrada: {list}.",
+    "jams": "Code per autostrada: {list}.",
+    "works": "Cantieri per autostrada: {list}.",
+    "cities": "Città più grandi: {list}.",
+    "landsBeside": "Länder confinanti: {list}.",
+    "townsBeside": "Località vicine: {list}."
   }
 }

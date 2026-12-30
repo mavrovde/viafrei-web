@@ -18,6 +18,7 @@ import { facilitiesHtml } from "./facilities.js";
 import type { StationFacts } from "./facts.js";
 import { firstHtml } from "./figures.js";
 import { headHtml } from "./head.js";
+import { stationLeadHtml } from "./lead.js";
 import { liftsCard } from "./lifts.js";
 import { liveHeadHtml } from "./live-head.js";
 import { stationLiveLoading } from "./live-part.js";
@@ -77,8 +78,8 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
   const html =
     `<section class="stpage" id="station">` +
     stationNameHtml(h.name) +
-    firstHtml(lang, reads.page, s, reads.lifts, now, reads.board, live) +
-    headHtml(lang, h, facts, cards) +
+    firstHtml(lang, reads.page, s, reads.lifts, now, reads.board, live, stationLeadHtml(lang, s, facts, reads)) +
+    headHtml(lang, h, cards) +
     liveSection +
     cards.facilities +
     cards.around +

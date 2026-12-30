@@ -223,9 +223,6 @@
       "quiet": "Nada comunicado na {road} neste momento ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: cortes, filas e obras neste nó, em direto do operador das autoestradas.",
-      "introNow": "{junction} ({road}) – comunicado agora: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – neste momento nada comunicado ({stand}).",
       "nav": "Ao longo da {road}",
       "prev": "Anterior: {junction}",
       "next": "Seguinte: {junction}",
@@ -1712,7 +1709,6 @@
     "page": {
       "kicker": "Estação",
       "category": "Categoria da estação {c}",
-      "address": "Morada",
       "codes": "Identificadores",
       "jump": "Nesta página",
       "stand": "Dados de {t}"
@@ -1922,7 +1918,6 @@
   },
   "state": {
     "title": "{land}: autoestradas agora, cidades e factos",
-    "lead": "{land} num relance: as autoestradas agora, as maiores cidades e os Länder vizinhos, a partir de dados abertos.",
     "facts": "Factos",
     "area": "Área: {area} km²",
     "capital": "Capital do Land",
@@ -2066,8 +2061,6 @@
     "nothing": "nada comunicado"
   },
   "road": {
-    "lead": "Cortes e obras na {road}, a partir dos avisos das administrações rodoviárias e da polícia.",
-    "leadLand": "Cortes e obras na {road} em {land}, a partir dos avisos das administrações rodoviárias e da polícia.",
     "closures": "Cortes: {n}",
     "works": "Obras: {n}",
     "now": "Em vigor agora",
@@ -2089,7 +2082,6 @@
     "titleNoPlace": "{road}: cortes e obras agora",
     "facts": {
       "course": "Traçado da {road}",
-      "through": "Passa por",
       "junctions": "Cruzamentos e nós",
       "motorways": "Nós de autoestrada nas proximidades",
       "fuel": "Postos de combustível na {road}",
@@ -2292,5 +2284,32 @@
     "frost": "Geada",
     "uv": "Radiação UV elevada",
     "flood": "Inundação ou degelo"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} é um nó da {road}.",
+      "interchange": "{name} é um nó de autoestradas da {road}.",
+      "triangle": "{name} é um nó de autoestradas de três ramos da {road}."
+    },
+    "nearest": "Aviso mais próximo: {facts}.",
+    "nearestTo": "Aviso mais próximo, sentido {to}: {facts}.",
+    "quiet": "Nada comunicado na {road} num raio de {d}.",
+    "exits": "Nós vizinhos na autoestrada: {list}.",
+    "joins": "Autoestradas que se cruzam aqui: {list}.",
+    "town": "Localização: {list}.",
+    "nearTown": "Localidade mais próxima: {list}.",
+    "address": "Morada: {list}.",
+    "lines": "Linhas: {list}.",
+    "tracks": "Vias: {list}.",
+    "motorways": "Autoestradas mais próximas: {list}.",
+    "stations": "Estações mais próximas: {list}.",
+    "towns": "Localidades ao longo da estrada: {list}.",
+    "lands": "A estrada atravessa estes estados federados: {list}.",
+    "closures": "Cortes por autoestrada: {list}.",
+    "jams": "Engarrafamentos por autoestrada: {list}.",
+    "works": "Obras por autoestrada: {list}.",
+    "cities": "Maiores cidades: {list}.",
+    "landsBeside": "Estados federados vizinhos: {list}.",
+    "townsBeside": "Localidades vizinhas: {list}."
   }
 }

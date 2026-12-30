@@ -21,9 +21,8 @@ const LAND_KEY = /^(?:0[1-9]|1[0-6])$/u;
  * The Länder the outlook is asked for (today's `sectionLands`): an exit page's junction's Land, else every Land of the
  * road's junctions in route order; null when the page knows none ("where" would be a guess).
  */
-export function banStatesOf(junctions: readonly Pick<RoadJunction, "state">[], exit: Pick<RoadJunction, "state"> | null): string | null {
-  const own = exit?.state ?? null;
-  const states = own !== null && LAND_KEY.test(own) ? [own] : [...new Set(junctions.map((j) => j.state ?? "").filter((s) => LAND_KEY.test(s)))];
+export function banStatesOf(junctions: readonly Pick<RoadJunction, "state">[]): string | null {
+  const states = [...new Set(junctions.map((j) => j.state ?? "").filter((s) => LAND_KEY.test(s)))];
   return states.length === 0 ? null : states.join(",");
 }
 

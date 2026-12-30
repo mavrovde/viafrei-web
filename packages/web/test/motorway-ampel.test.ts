@@ -29,7 +29,7 @@ const quietPage = {
 
 describe("liftAmpel", () => {
   it("takes the digest's Ampel out of the page fragment, leaving the rest unchanged", () => {
-    const head = motorwayHeadOf("A7", renderMotorwayPage("de", quietPage));
+    const head = motorwayHeadOf("A7", renderMotorwayPage("de", quietPage).replace(/<p class="(?:lead motorway__intro|motorway__note)">[\s\S]*?<\/p>/gu, ""));
     const l = liftAmpel(head.html);
     expect(l.ampel).not.toBeNull();
     expect(l.ampel!.startsWith('<section class="pcard pcard--')).toBe(true);

@@ -16,7 +16,7 @@ import { siteApiCache } from "../../../../../home/from-api.js";
 import { resolveStationStop } from "../../../../../features/station/resolve-stop.js";
 import { stationStopPath } from "../../../../../features/station/stops.js";
 import { LIVE_LANGS, type Lang } from "../../../../../site/pages.js";
-import { stopMeta } from "../../../../../site/meta.js";
+import { headingOf, stopMeta } from "../../../../../site/meta.js";
 import stationPageCss from "../../../../../styles/station-page.css?raw";
 
 const env = readEnv();
@@ -36,6 +36,6 @@ const pageCss = stationPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, 
 
 <Base lang={lang} page="stations" dynamic={{ title: meta.title, description: meta.description, path: p.path, alternates }}>
   <style is:inline slot="head" set:html={pageCss}></style>
-  <PageHead h1={p.stop} h1Translate={false} first={lifted.first} />
+  <PageHead h1={headingOf(meta.title)} h1Name={p.stop} first={lifted.first} />
   <div class="wrap" set:html={lifted.html} />
 </Base>

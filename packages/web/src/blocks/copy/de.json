@@ -223,9 +223,6 @@
       "quiet": "Auf der {road} ist derzeit nichts gemeldet ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: Sperrungen, Staus und Baustellen an dieser Anschlussstelle, live von der Autobahn GmbH.",
-      "introNow": "Bei {junction} auf der {road} jetzt gemeldet: {counts} ({stand}).",
-      "introQuiet": "Bei {junction} auf der {road} ist derzeit nichts gemeldet ({stand}).",
       "nav": "Weiter auf der {road}",
       "prev": "Vorherige: {junction}",
       "next": "Nächste: {junction}",
@@ -1711,7 +1708,6 @@
     "page": {
       "kicker": "Bahnhof",
       "category": "Bahnhofskategorie {c}",
-      "address": "Adresse",
       "codes": "Kennungen",
       "jump": "Auf dieser Seite",
       "stand": "Stand: {t}"
@@ -1921,7 +1917,6 @@
   },
   "state": {
     "title": "{land}: Autobahnen jetzt, Städte und Fakten",
-    "lead": "{land} auf einen Blick: die Autobahnen jetzt, die größten Städte und die Nachbarländer, aus offenen Daten.",
     "facts": "Fakten",
     "area": "Fläche: {area} km²",
     "capital": "Landeshauptstadt",
@@ -2065,8 +2060,6 @@
     "nothing": "nichts gemeldet"
   },
   "road": {
-    "lead": "Sperrungen und Baustellen auf der {road}, aus den Meldungen der Straßenbauverwaltungen und der Polizei.",
-    "leadLand": "Sperrungen und Baustellen auf der {road} in {land}, aus den Meldungen der Straßenbauverwaltungen und der Polizei.",
     "closures": "Sperrungen: {n}",
     "works": "Baustellen: {n}",
     "now": "Jetzt in Kraft",
@@ -2088,7 +2081,6 @@
     "titleNoPlace": "{road}: Sperrung, Baustelle aktuell",
     "facts": {
       "course": "Verlauf der {road}",
-      "through": "Führt durch",
       "junctions": "Kreuzungen und Anschlüsse",
       "motorways": "Autobahnanschlüsse in der Nähe",
       "fuel": "Tankstellen an der {road}",
@@ -2291,5 +2283,32 @@
     "frost": "Frost",
     "uv": "Hohe UV-Belastung",
     "flood": "Hochwasser oder Tauwetter"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} ist eine Anschlussstelle der {road}.",
+      "interchange": "{name} ist ein Autobahnkreuz der {road}.",
+      "triangle": "{name} ist ein Autobahndreieck der {road}."
+    },
+    "nearest": "Nächste Meldung: {facts}.",
+    "nearestTo": "Nächste Meldung, Richtung {to}: {facts}.",
+    "quiet": "Bis {d} Entfernung ist auf der {road} nichts gemeldet.",
+    "exits": "Benachbarte Anschlüsse der Strecke: {list}.",
+    "joins": "Hier treffen sich diese Autobahnen: {list}.",
+    "town": "Lage: {list}.",
+    "nearTown": "Nächster Ort: {list}.",
+    "address": "Adresse: {list}.",
+    "lines": "Linien: {list}.",
+    "tracks": "Gleise: {list}.",
+    "motorways": "Nächste Autobahnen: {list}.",
+    "stations": "Nächste Bahnhöfe: {list}.",
+    "towns": "Orte an der Strecke: {list}.",
+    "lands": "Die Strecke führt durch diese Länder: {list}.",
+    "closures": "Sperrungen je Autobahn: {list}.",
+    "jams": "Staus je Autobahn: {list}.",
+    "works": "Baustellen je Autobahn: {list}.",
+    "cities": "Größte Städte: {list}.",
+    "landsBeside": "Angrenzende Bundesländer: {list}.",
+    "townsBeside": "Nachbarorte: {list}."
   }
 }

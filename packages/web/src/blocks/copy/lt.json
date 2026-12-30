@@ -241,9 +241,6 @@
       "quiet": "Greitkelyje {road} šiuo metu nieko nepranešta ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: uždarymai, spūstys ir kelio darbai prie šios sankryžos, gyvai iš greitkelių operatoriaus.",
-      "introNow": "{junction} ({road}) – dabar pranešta: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – šiuo metu nieko nepranešta ({stand}).",
       "nav": "Palei greitkelį {road}",
       "prev": "Ankstesnė: {junction}",
       "next": "Kita: {junction}",
@@ -1805,7 +1802,6 @@
     "page": {
       "kicker": "Stotis",
       "category": "Stoties kategorija {c}",
-      "address": "Adresas",
       "codes": "Identifikatoriai",
       "jump": "Šiame puslapyje",
       "stand": "Duomenys: {t}"
@@ -2015,7 +2011,6 @@
   },
   "state": {
     "title": "{land}: greitkeliai dabar, miestai ir faktai",
-    "lead": "{land} trumpai: greitkeliai dabar, didžiausi miestai ir kaimyninės žemės, iš atvirųjų duomenų.",
     "facts": "Faktai",
     "area": "Plotas: {area} km²",
     "capital": "Žemės sostinė",
@@ -2159,8 +2154,6 @@
     "nothing": "nieko nepranešta"
   },
   "road": {
-    "lead": "Uždarymai ir kelio darbai kelyje {road} pagal kelių administracijų ir policijos pranešimus.",
-    "leadLand": "Uždarymai ir kelio darbai kelyje {road} (žemė {land}) pagal kelių administracijų ir policijos pranešimus.",
     "closures": "Uždarymai: {n}",
     "works": "Kelio darbai: {n}",
     "now": "Galioja dabar",
@@ -2182,7 +2175,6 @@
     "titleNoPlace": "{road}: dabartiniai uždarymai ir kelio darbai",
     "facts": {
       "course": "Kelio {road} trasa",
-      "through": "Eina per",
       "junctions": "Sankryžos",
       "motorways": "Automagistralių sankryžos netoliese",
       "fuel": "Degalinės prie kelio {road}",
@@ -2387,5 +2379,32 @@
     "frost": "Šalna ir šaltis",
     "uv": "Stipri UV spinduliuotė",
     "flood": "Potvynis ar atodrėkis"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} yra {road} sankryža.",
+      "interchange": "{name} yra greitkelių sankryža kelyje {road}.",
+      "triangle": "{name} yra trišakė greitkelių sankryža kelyje {road}."
+    },
+    "nearest": "Artimiausias pranešimas: {facts}.",
+    "nearestTo": "Artimiausias pranešimas, kryptis {to}: {facts}.",
+    "quiet": "Kelyje {road} iki {d} atstumu nieko nepranešta.",
+    "exits": "Gretimos greitkelio sankryžos: {list}.",
+    "joins": "Čia susitinkantys greitkeliai: {list}.",
+    "town": "Vieta: {list}.",
+    "nearTown": "Artimiausia gyvenvietė: {list}.",
+    "address": "Adresas: {list}.",
+    "lines": "Linijos: {list}.",
+    "tracks": "Keliai prie peronų: {list}.",
+    "motorways": "Artimiausi greitkeliai: {list}.",
+    "stations": "Artimiausios stotys: {list}.",
+    "towns": "Gyvenvietės prie kelio: {list}.",
+    "lands": "Kelias eina per federalines žemes: {list}.",
+    "closures": "Uždarymai pagal greitkelius: {list}.",
+    "jams": "Spūstys pagal greitkelius: {list}.",
+    "works": "Kelio darbai pagal greitkelius: {list}.",
+    "cities": "Didžiausi miestai: {list}.",
+    "landsBeside": "Gretimos federalinės žemės: {list}.",
+    "townsBeside": "Gretimos vietovės: {list}."
   }
 }

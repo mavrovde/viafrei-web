@@ -80,6 +80,8 @@ type BlocksCopy = {
   readonly lmap: typeof de.lmap;
   /** A Bundes- or Landesstraße's page (the main app's `ROAD_PAGES_COPY`): its title, lead, groups, times and sources. */
   readonly road: typeof de.road;
+  /** The lead of an object's page (`blocks/lead.ts`): what lastingly holds of it, a pattern per sentence. */
+  readonly lead: typeof de.lead;
   /** The search heads' words (titles and descriptions per page group, seo-heads specification 2026-12-22). */
   readonly heads: typeof de.heads;
   /** The motorway index's words (the main app's `MOTORWAY_LINKS_COPY.index`): the "near your place" block, and the index from the API (the main app's `MOTORWAY_COPY.index`, `MOTORWAY_EXTRAS_COPY.index`, `SEO_PAGES_COPY.index`). */

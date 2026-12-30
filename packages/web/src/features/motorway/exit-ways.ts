@@ -4,14 +4,14 @@ import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
-import { isObj, nonBlank, num, objOf, objs } from "../../shared/json.js";
+import { arr, isObj, nonBlank, num, objOf, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { mapOf, type Row } from "./along-parts.js";
 
 /** The events each direction of an exit lists (today's `EXIT_WAYS_LIST_MAX`); the rest link to "reported now". */
 const EXIT_WAYS_LIST_MAX = 3;
 
-type ExitEvent = { readonly kind: string; readonly title: string | null; /** Signed metres ahead of the junction, and how far off it is. */ readonly aheadM: number; readonly distanceM: number };
+type ExitEvent = { readonly kind: string; readonly title: string | null; /** The ids the row stands for: the report's own and its copies'. */ readonly ids: readonly string[]; /** Signed metres ahead of the junction, and how far off it is. */ readonly aheadM: number; readonly distanceM: number };
 type ExitStop = { readonly kind: "charging" | "parking" | "service"; readonly name: string | null; readonly aheadM: number; readonly at: unknown };
 type ExitWay = {
   readonly sense: "pos" | "neg";
@@ -35,7 +35,7 @@ function wayOf(w: Row): ExitWay {
   return {
     sense: w["direction"] === "neg" ? "neg" : "pos",
     towards: nonBlank(objOf(w["towards"])?.["name"]),
-    events: all.slice(0, EXIT_WAYS_LIST_MAX).map((s) => ({ kind: nonBlank(s["kind"]) ?? "warning", title: nonBlank(s["title"]), aheadM: num(s["aheadM"]) ?? 0, distanceM: num(s["distanceM"]) ?? 0 })),
+    events: all.slice(0, EXIT_WAYS_LIST_MAX).map((s) => ({ kind: nonBlank(s["kind"]) ?? "warning", title: nonBlank(s["title"]), ids: [s["id"], ...arr(s["copies"])].filter((x) => typeof x === "string"), aheadM: num(s["aheadM"]) ?? 0, distanceM: num(s["distanceM"]) ?? 0 })),
     more: Math.max(0, all.length - EXIT_WAYS_LIST_MAX),
     stop: next === null ? null : { kind: next["kind"] === "charging" || next["kind"] === "parking" ? next["kind"] : "service", name: nonBlank(next["name"]), aheadM: num(next["aheadM"]) ?? 0, at: next["at"] },
   };
@@ -48,7 +48,7 @@ export function exitWaysOf(data: unknown): ExitWays | null {
 }
 
 /** Where an event lies from the junction: "2 km after", "500 m before", or at it. */
-function aheadText(lang: Lang, e: ExitEvent): string {
+export function aheadText(lang: Lang, e: Pick<ExitEvent, "aheadM" | "distanceM">): string {
   const c = BLOCKS_COPY[lang].mw.exitWays;
   if (Math.abs(e.aheadM) < 1) return c.atJunction;
   return fill(e.aheadM > 0 ? c.after : c.before, { d: distanceText(lang, e.distanceM) });

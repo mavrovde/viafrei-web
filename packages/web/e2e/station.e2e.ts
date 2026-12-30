@@ -55,7 +55,7 @@ describe("a station page (#1041)", () => {
       const r = await get(stationPath(lang, "koeln-hbf"));
       expect(r.status).toBe(200);
       expect(r.headers.get("cache-control")).toBe("no-store");
-      expect(all(r.body, "h1").map(nodeText)).toEqual(["Köln Hbf"]);
+      expect(all(r.body, "h1").map((h) => nodeText(h).split(":")[0])).toEqual(["Köln Hbf"]);
       expect(all(r.body, "section.stpage#station")).toHaveLength(1);
       expect(all(r.body, `link[rel="canonical"][href="https://viafrei.de${stationPath(lang, "koeln-hbf")}"]`).length).toBeGreaterThan(0);
       for (const l of LIVE_LANGS) expect(r.body).toContain(`hreflang="${l}" href="https://viafrei.de${stationPath(l, "koeln-hbf")}"`);

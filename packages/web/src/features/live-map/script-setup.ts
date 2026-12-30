@@ -10,6 +10,8 @@ var tip = fig.querySelector(".lmap__tip"), view0 = fig.querySelector(".lmap__vie
 var range = bar && bar.querySelector("input[type=range]"), when = fig.querySelector(".lmap__when"), status = fig.querySelector(".lmap__status");
 var legends = fig.querySelectorAll(".motorway__legend"), twin = fig.querySelector(".lmap__twin"), sasrc = fig.querySelector(".lmap__sasrc");
 if (!svg || !bar || !roadsG || !range || !src || !tpl || !tpl.content || !view0 || !svg.viewBox || !svg.viewBox.baseVal) return;
+var keys = fig.querySelector(".lmap__legend > template");
+if (keys && keys.content) keys.parentNode.replaceChild(keys.content, keys);
 var NS = "http://www.w3.org/2000/svg", KEY = "${LIVE_MAP_KEY}", ROUTE = "${LIVE_MAP_ROUTE}", LAYER = "${MAP_LAYER_ROUTE}";
 var vb = svg.viewBox.baseVal, X0 = vb.x, Y0 = vb.y, W = vb.width, H = vb.height, view = { x: X0, y: Y0, w: W, h: H };
 var GW = Number(fig.getAttribute("data-gw")) || W, P = fig.id + "-";

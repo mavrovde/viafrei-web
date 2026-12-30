@@ -161,11 +161,11 @@ describe("the place cards from the API", () => {
     expect(one(html, "#place-ampel").attrs["class"]).toContain("ampel--yellow");
   });
 
-  it("the first block says where the place lies: its nearest neighbours, linked, each with its distance; no line without one", () => {
+  it("the lead says where the place lies: its nearest neighbours, linked, each with its distance; no line without one", () => {
     const row = (name: string, distanceM: number | null, slug: string | null) => ({ name, slug, distanceM });
     const rows = [row("Stadtlohn", 8200, "stadtlohn"), row("Ohne Weg", null, "ohne-weg"), row("Ahaus & Alstätte", 11_400, "ahaus"), ...["d", "e", "f"].map((n, i) => row(n, 20_000 + i, null)), row("Südlohn", 7900, "suedlohn")];
     const html = nearTownsHtml("de", { data: rows } as unknown as BlockRead);
-    expect(text(one(html, "p"))).toBe("Nachbarorte: Südlohn 7,9 km, Stadtlohn 8,2 km, Ahaus & Alstätte 11 km, d 20 km, e 20 km");
+    expect(text(one(`<p>${html}</p>`, "p"))).toBe("Nachbarorte: Südlohn (7,9 km), Stadtlohn (8,2 km), Ahaus & Alstätte (11 km), d (20 km) und e (20 km).");
     expect(all(html, "a").map((a) => a.attrs["href"])).toEqual(["/de/place/suedlohn", "/de/place/stadtlohn", "/de/place/ahaus"]);
     for (const none of [null, { data: [] }, { data: {} }, { data: [row("x", null, null)] }]) expect(nearTownsHtml("de", none as BlockRead | null)).toBe("");
   });

@@ -12,6 +12,7 @@ import { chargingAskOf, MOTORWAY_PAGER_PAGES_MAX, MOTORWAY_WHOLE_LIST_BUDGET_MS,
 import { CUT_CARD_CLASS } from "../src/blocks/motorway-card-pager.js";
 import { commuteRoute } from "../src/lib/commute.js";
 import { legacyAnswer } from "../src/lib/legacy-redirects.js";
+import { fetchMotorwayPageStreamed } from "../src/features/motorway/read.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { API_BASE, createApiMock, exampleOf, problem, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -344,6 +345,18 @@ describe("the stretch page's pager, search and filters from the API", () => {
     expect(laneOf("/v1/motorways/{road}/conditions", 1)).toEqual([true]);
     expect(laneOf("/v1/motorways/{road}/exits/{exitId}")).toEqual([true]);
     expect(laneOf("/v1/motorways/{road}/crossings")).toEqual([false]);
+  });
+
+  it("an exit page's first block, sent before any card, is lit by its junction's lamp, never the road's", async () => {
+    const lampBy = (url: URL): MockReply => {
+      const ex = exampleOf<{ data: Record<string, unknown>; meta: Record<string, unknown> }>("getMotorwayConditions");
+      ex.data = { ...ex.data, roadWide: { closures: 0, jams: 0, warnings: 0, roadworks: 0 }, lamp: url.searchParams.get("limit") === "1" ? "green" : "red" };
+      return { status: 200, body: ex };
+    };
+    const { cache } = setup({ getMotorwayConditions: lampBy });
+    const s = await fetchMotorwayPageStreamed("de", "A3", cache, { segment: "exit-2-mittelort", verdict: "unlisted" }, () => new Date(String(exampleOf<{ meta: Record<string, unknown> }>("getMotorwayConditions").meta["generatedAt"])));
+    if (s.kind !== "stream") throw new Error(s.kind);
+    for (const html of [s.head.html, (await s.page).html]) expect(/statusline--(\w+)/u.exec(html)?.[1]).toBe("green");
   });
 
   it("the pager, a search and the type filter on a stretch are its page; an unknown key is a 301 to it, the view kept", async () => {

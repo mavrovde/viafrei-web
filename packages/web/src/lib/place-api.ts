@@ -69,6 +69,13 @@ type PlaceApiAnswer =
 
 const asking = (o: PlaceApiOptions): boolean => o.request !== undefined && personAsks(o.request, o.view ?? "document");
 
+/** The official key an overview gives as its place's id; null for any other id. */
+function agsOf(overview: unknown): string | null {
+  const place = isObj(overview) ? overview["place"] : null;
+  const id = isObj(place) ? place["id"] : null;
+  return typeof id === "string" && /^\d{8}$/u.test(id) ? id : null;
+}
+
 /** The Gemeinde's cards by its page's slug: the overview's point, the cards read there, the live answers spliced in. */
 export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOptions, outside?: PlaceOutside): Promise<PlaceApiAnswer> {
   if (!isPlaceSlug(slug)) return { kind: "missing" };
@@ -102,7 +109,7 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   const stations = await stationLinksOf(o.cache, reads.stops, Math.max(1, endsAt - Date.now()));
   const now = o.now?.() ?? new Date();
   const asks = answers === null ? EMPTY_ASKS : await withDeadline(answers, o.asksMs ?? PLACE_ASKS_SSR_MS, EMPTY_ASKS);
-  const cardsHtml = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, now), chargingFilter, ...(stations === undefined ? {} : { stations }), ...(outside === undefined ? {} : { outside }) }), lang, asks, now);
+  const cardsHtml = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, ags: typeof key === "string" ? key.slice("ags:".length) : agsOf(ov.envelope.data), now: placeCardsNow(reads, now), chargingFilter, ...(stations === undefined ? {} : { stations }), ...(outside === undefined ? {} : { outside }) }), lang, asks, now);
   // rows #13: each card refreshes in place from the API (`/fragment/card`, its ↻ and its cadence)
   const html = withRefreshHooks(lang, cardsHtml, { place: slug });
   return { kind: "place", place: { html, at: `slug:${slug}`, label: name, point: false, slug } };

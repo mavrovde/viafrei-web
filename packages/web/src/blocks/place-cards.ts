@@ -24,7 +24,7 @@ import { placeMapHtml, type PlaceMapMark } from "./place-map.js";
 import { note } from "../features/place/card.js";
 import { roadAnchorsOf, roadRowsOf } from "../features/place/road-rows.js";
 import { warningsCount, warningsOf } from "../features/place/warnings.js";
-import { arr, isObj, num, str } from "../shared/json.js";
+import { arr, isObj, num, str, textOnLine } from "../shared/json.js";
 import { nameHtml } from "../shared/html.js";
 import { PLACE_LIMITS, PLACE_RINGS_M } from "../features/place/rules.js";
 import type { Point } from "../features/place/cells.js";
@@ -197,6 +197,14 @@ export function rowsCountOf(html: string): number | null {
 /** A card the first block links to; `count` null: its chip has no number. */
 export type CardJump = { readonly id: string; readonly title: string; readonly count: number | null };
 
+/** The longest place of a city's report the first block names (its card holds it whole). */
+const PLACED_MAX = 80;
+/** What a report without a road is about: the street its publisher names, German on every page and marked so, else its kind in words. */
+function placedWhat(lang: Lang, s: Situation): string {
+  const place = textOnLine(s.place);
+  return place === "" || place.length > PLACED_MAX ? esc(whatText(lang, s)) : `<span lang="de" translate="no">${esc(place)}</span>`;
+}
+
 /**
  * #1176 (prod 0.11.7's `placeFirstHtml`): a place page's first block (a point's cards — a station's, an exit's — have their
  * page's own), lifted under the H1 — the Ampel's lamp with the road
@@ -204,9 +212,9 @@ export type CardJump = { readonly id: string; readonly title: string; readonly c
  * the cards shown. Built from the reads the cards already hold; a block resting on an `ALWAYS_SHOWN` source keeps its
  * register line beside it and stands in a `data-nosnippet` box (FS11d), so the head reads no "now" from it.
  * `credits`: the register lines of the warnings card that `reason` rests on, shown when it is the sentence.
- * `towns`: the line of the nearest neighbours (`nearTownsHtml`), before the chips.
+ * `lead`: the place's lead (`features/place/lead.ts`), before the sources and the chips.
  */
-export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undefined, roads: BlockRead | null, cards: readonly CardJump[], now: Date, at: Point | null = null, credits: readonly string[] = [], towns = ""): string {
+export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undefined, roads: BlockRead | null, cards: readonly CardJump[], now: Date, at: Point | null = null, credits: readonly string[] = [], lead = ""): string {
   const h = PAGE_HEAD_COPY[lang];
   const w = BLOCKS_COPY[lang].counts;
   const read = roads !== null && isObj(roads.data) && Array.isArray(roads.data["situations"]);
@@ -231,7 +239,7 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
     const card = cardOf(s);
     const section = [s.position?.junctionFrom, s.position?.junctionTo].filter((v): v is string => v !== null && v !== undefined && v.trim() !== "").join(" - ");
     const where = [s.road ? `<span translate="no">${esc(s.road)}</span>` : "", section === "" ? "" : sectionNameHtml(lang, section)].filter((x) => x !== "").join(" ");
-    return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? esc(whatText(lang, s)) : where}</a>`), when: whenOfRow(lang, card, s, now) };
+    return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? placedWhat(lang, s) : where}</a>`), when: whenOfRow(lang, card, s, now) };
   });
   const credited = roads === null ? [] : roads.meta.attribution;
   const texts = rows.length > 0 || lamp === "green" ? credited.filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family))).map(creditTextOf) : [];
@@ -239,7 +247,7 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
   const lines = [...texts, ...warned].filter(alwaysShownText);
   const links: JumpLink[] = cards.map((x) => ({ target: `pcard-${x.id}`, label: raw(esc(x.title)), count: x.count }));
   const now0 = String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand, id: "place-status" })) + String(topItems(items, raw(esc(h.top)))) + pageLinesHtml(lines);
-  return PAGE_FIRST_OPEN + (lines.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + pageSourcesHtml(lang, [...sourcesOfTexts(texts, "#pcard-roads-sources"), ...sourcesOfTexts(warned, "#pcard-warnings-sources")]) + towns + String(jumpLinks(links, raw(esc(h.jumps)))) + PAGE_FIRST_CLOSE;
+  return PAGE_FIRST_OPEN + (lines.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + lead + pageSourcesHtml(lang, [...sourcesOfTexts(texts, "#pcard-roads-sources"), ...sourcesOfTexts(warned, "#pcard-warnings-sources")]) + String(jumpLinks(links, raw(esc(h.jumps)))) + PAGE_FIRST_CLOSE;
 }
 
 // ---------------------------------------------------------------- the cards
