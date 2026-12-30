@@ -101,14 +101,15 @@ describe("#1084 + #1065: the station page's HTML holds no fuel price either", ()
   for (const lang of ["de", "en"] as const) {
     for (const [who, h] of [["a person's navigation", NAV], ["GPTBot", { "user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)" }], ["ClaudeBot", { "user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0)" }]] as const) {
       it(`/${lang}/station/koeln-hbf, ${who}: the fuel card's frame, no price, no station row, no MTS-K line`, async () => {
-        // owner 2026-12-21: anyone the edge has not verified gets the area's frames (no datum, no slot: the cards come
-        // later from the person-gated fragment); a verified search engine gets the cards, the fuel card its slot
+        // a person gets the area's frames (no datum, no slot: the cards come later from the person-gated fragment); a
+        // client that is no person gets the whole page, verified or not: the cards, the fuel card its slot (viafrei-web#358)
         for (const verified of [false, true]) {
+          const whole = verified || h !== NAV;
           const res = await fetch(`${BASE}/${lang}/station/koeln-hbf`, { headers: verified ? { ...h, ...VERIFIED_CRAWLER } : h });
           expect(res.status).toBe(200);
           const html = await res.text();
-          expect(html.includes('class="place place--later"'), `frames (${String(verified)})`).toBe(!verified);
-          expect(all(fuelCard(html), ".pcard__fuelslot").length, "the fuel card is framed").toBe(verified ? 1 : 0);
+          expect(html.includes('class="place place--later"'), `frames (${String(verified)})`).toBe(!whole);
+          expect(all(fuelCard(html), ".pcard__fuelslot").length, "the fuel card is framed").toBe(whole ? 1 : 0);
           expect(html).not.toMatch(PRICE);
           expect(html).not.toMatch(FUEL_DATA);
         }

@@ -82,9 +82,12 @@ describe("#1120: the card sources on Köln's place page", () => {
       expect(all(p, "a").map((a) => a.attrs["href"])).toEqual(["#page-sources"]);
       expect(all(p, 'span[translate="no"]').length).toBeGreaterThan(0);
     }
-    // a line that a person must see stands at its card; in the list only beside the sentence on our adapted figures
-    const shown = all(html, "footer.pcard__foot p.credit").filter((p) => IN_VIEW.test(text(p)));
-    expect(shown.some((p) => /OpenStreetMap/u.test(text(p)))).toBe(true);
+    // a line that a person must see stands whole in view where the page names its source first, and at each later card as
+    // the publisher and the licence, each linked; in the list only beside the sentence on our adapted figures
+    const shown = all(html.replace(/<details class="sources">[\s\S]*?<\/details>/u, ""), "p.credit").filter((p) => IN_VIEW.test(text(p)));
+    const later = all(html, "footer.pcard__foot p.credit").filter((p) => text(p) === "© OpenStreetMap-Mitwirkende, ODbL");
+    expect(later.length, "the cards that name it again").toBeGreaterThan(0);
+    for (const p of later) expect(all(p, 'a[rel~="license"]')).toHaveLength(2);
     for (const t of lines.filter((l) => IN_VIEW.test(l))) expect(shown.some((p) => text(p).replace(/\s+/gu, " ") === t), t).toBe(true);
   }, 30_000);
 

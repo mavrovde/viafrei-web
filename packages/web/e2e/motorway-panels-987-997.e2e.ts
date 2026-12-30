@@ -152,6 +152,9 @@ type QuietShape = {
   readonly lastOfLists: boolean;
   readonly line: number;
   readonly height: number;
+  readonly chips: number;
+  /** The lines its words stand in: the lead, the chips, the checked time. */
+  readonly lines: number;
   readonly baselineDelta: number;
   readonly frames: readonly string[];
   readonly text: string;
@@ -186,6 +189,11 @@ const quietShape = (page: Page): Promise<QuietShape> =>
       lastOfLists: later.length === 0,
       line: lead.getBoundingClientRect().height,
       height: q.getBoundingClientRect().height,
+      chips: q.querySelectorAll(".mwk-chip").length,
+      lines: [...q.querySelectorAll(".mwk-quiet__lead, .mwk-chip > summary, .mwk-quiet__checked")]
+        .map((x) => { const r = x.getBoundingClientRect(); return (r.top + r.bottom) / 2; })
+        .sort((x, y) => x - y)
+        .filter((y, i, ys) => i === 0 || y - ys[i - 1]! > lead.getBoundingClientRect().height / 2).length,
       baselineDelta: Math.abs(mark(lead) - mark(firstTitle)),
       frames,
       text: q.innerText,
@@ -201,16 +209,18 @@ describe("#1051 e2e: the quiet line — last, one wrapped line of frameless chip
       // #1180: from 1024 px the lists are the dashboard's left column, about 60 % of the content width (635 px at 1120,
       // the map sticky beside it; before #1180 the line took the page's whole width), so the chips wrap as on a phone: the
       // quiet line measured 3.18 lead lines at 1120 on A10 and A61 in de and en (macOS build, 2026-11-06; the noble
-      // image's fonts run a few per cent wider), hence the phone's bound of 4 there, not 2
+      // image's fonts run a few per cent wider), hence the phone's bound of 4 there, not 2. A road on which nothing at all is
+      // reported, no weather warning either, has ten chips: at least two stand in a line
       for (const [width, maxLines] of [[1120, 4], [390, 4]] as const)
-        it(`${motorwayPath(lang, road)} at ${String(width)} px: last of the lists, no frame, ≤ ${String(maxLines)} lines, one baseline, no count`, async () => {
+        it(`${motorwayPath(lang, road)} at ${String(width)} px: last of the lists, no frame, ≤ ${String(maxLines)} lines or two chips to a line, one baseline, no count`, async () => {
           const { ctx, page } = await open(road, true, width, lang);
           try {
             const q = await quietShape(page);
             expect(q.lastOfLists, "nothing of the lists after the quiet line").toBe(true);
             expect(q.frames).toEqual([]);
             expect(q.line).toBeGreaterThan(10);
-            expect(q.height / q.line, `height ${String(q.height)} px against a ${String(q.line)} px line`).toBeLessThanOrEqual(maxLines + 0.25);
+            expect(q.lines, `${String(q.chips)} chips`).toBeLessThanOrEqual(Math.max(maxLines, Math.floor(q.chips / 2)));
+            expect(q.height / q.line, `height ${String(q.height)} px against ${String(q.lines)} lines of ${String(q.line)} px`).toBeLessThanOrEqual(q.lines + 0.5);
             expect(q.baselineDelta).toBeLessThanOrEqual(1);
             expect(q.text).not.toMatch(/Eintr[aä]g|entr(?:y|ies)\b/i);
             expect(q.overflow).toBe(false);

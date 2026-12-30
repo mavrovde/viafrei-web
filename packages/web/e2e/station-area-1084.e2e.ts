@@ -20,7 +20,6 @@ import type { AddressInfo } from "node:net";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
-import { t } from "../src/i18n/index.js";
 import { NOW } from "./fixture-world.js";
 import { FRAMES, PERSON_UA, VERIFIED_CRAWLER, cardsArrived } from "./cards-later.js";
 import { startApiStandIn } from "./api-stand-in.js";
@@ -224,20 +223,15 @@ describe("#1084: the place cards of the station's position", () => {
   });
 
   // a verified crawler's document reads the area with the page (`cardsLater` is off for the `search` class), so a dead
-  // area is that block's loading state there; a slow one is waited for on a crawler's budget (#1310) and
-  // stands as cards. Each case on a language whose area the proxied shell has not read yet: the shell keeps the API's
-  // answers per language, and a kept area answers in place of a dead one
-  it("a verified crawler's document: a dead area is that block's loading state, which says the error sentence without script; the station's own cards render", async () => {
+  // area is no page there (viafrei-web#358): a 503 to come back to, never a page that lacks its cards; a slow one is
+  // waited for on a crawler's budget (#1310) and stands as cards. Each case on a language whose area the proxied shell has
+  // not read yet: the shell keeps the API's answers per language, and a kept area answers in place of a dead one
+  it("a verified crawler's document: a dead area is a 503 with the time to come back, never a page without its cards", async () => {
     areaMode = "dead";
     try {
-      const { ctx, page } = await open({ base: PROXIED, js: false, crawler: true, path: stationPath("en", "koeln-hbf") });
-      expect(await page.locator(FRAMES).count()).toBe(0);
-      expect(await page.locator("section#place-cards.stpart--loading").count()).toBe(1);
-      expect((await page.locator("section#place-cards p.place__none:visible").textContent())?.trim()).toBe(t("en", "tile.errorNote"));
-      expect(await page.locator("section#place-cards article.pcard").count()).toBe(0);
-      expect(await page.locator("#pcard-station-board").count()).toBe(1);
-      expect(await page.locator("#pcard-station-lifts").count()).toBe(1);
-      await ctx.close();
+      const r = await fetch(`${PROXIED}${stationPath("en", "koeln-hbf")}`, { headers: { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", ...VERIFIED_CRAWLER } });
+      expect([r.status, await r.text()]).toEqual([503, ""]);
+      expect(Number(r.headers.get("retry-after"))).toBeGreaterThan(0);
     } finally {
       areaMode = "pass";
     }

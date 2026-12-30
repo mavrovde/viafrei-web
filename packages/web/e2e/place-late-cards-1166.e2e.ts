@@ -81,7 +81,7 @@ describe("#1166: a place page with late cards, from the built shell", () => {
     expect(r.status).toBe(200);
     expect(r.ms).toBeLessThan(CEILING_MS);
     // the H1 names the place untranslated; since web#123 § 3 it carries the id the cards' section is labelled by
-    expect(r.body).toMatch(/<h1 id="place-name" translate="no">Köln<\/h1>/);
+    expect(r.body).toMatch(/<h1 id="place-name"><span translate="no">Köln<\/span><span class="pagehead__what">[^<]+<\/span><\/h1>/);
     expect(r.body).toMatch(/<title>[^<]*Köln[^<]*<\/title>/);
     expect(first(r.body, 'link[rel="canonical"]')?.attrs["href"]).toBe("https://viafrei.de/de/place/koeln");
     // the late block, which the page's reload script reads; no placeholder for the filler any more

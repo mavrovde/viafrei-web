@@ -10,7 +10,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { placePath } from "../src/site/places.js";
-import { COLLECT_JS, judge, type PageText } from "./language-purity.js";
+import { COLLECT_JS, PUBLISHERS, judge, type PageText } from "./language-purity.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
@@ -222,7 +222,7 @@ describe("#938 D1: a translated place page with Köln Hbf's departures opened sp
           });
           const text: PageText = await page.evaluate(COLLECT_JS);
           expect(text.texts.length, where).toBeGreaterThan(20);
-          expect(judge(lang, text, VERBATIM).map((f) => `${f.why} @ ${f.where}: ${f.text}`), where).toEqual([]);
+          expect(judge(lang, text, VERBATIM, undefined, PUBLISHERS).map((f) => `${f.why} @ ${f.where}: ${f.text}`), where).toEqual([]);
         };
         await judgeNow(`${lang} three steps`);
         // the stop the fold reads: Köln Hbf's, as the API's stop board names it

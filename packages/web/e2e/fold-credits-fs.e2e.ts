@@ -24,8 +24,7 @@ import { startShell } from "./server.js";
 import { snapshotOf } from "../test/api-mock.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
-import { appReference } from "../test/app-reference.js";
-const { mustShow } = await appReference(import.meta.url, "@viafrei/digest");
+import { mustShow } from "../src/blocks/common.js";
 
 /** The line as the recorded rule read it: the link to the source's legal entry (owner 2026-12-23) came later and decides nothing. */
 const withoutEntryLink = (line: string): string => line.replace(/ · <a class="credit__entry"[^>]*>[^<]*<\/a>/u, "");
