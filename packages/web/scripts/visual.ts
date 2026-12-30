@@ -161,6 +161,9 @@ async function settled(page: Page): Promise<void> {
     })();
     await Promise.race([settle, new Promise((_, no) => setTimeout(() => no(new Error("the page did not settle within 2 s")), 2_000))]);
   });
+  // a time's age ("vor 3 Min.") is written by the page's script: a shot before it misses the text, whose width the mask over it has
+  mark("the ages beside the times");
+  await page.waitForFunction(() => !("vfAges" in window) || document.querySelector("time.fresh__t + .fresh__age:empty") === null, undefined, { timeout: 2_000 });
 }
 
 /** Takes everything laid out before `where` out of the flow, level by level up to `body`, so `where` starts the page. */
