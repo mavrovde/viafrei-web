@@ -230,6 +230,6 @@
 .motorway__layer p { margin: 0; }
 .motorway__fuel [hidden] { display: none; }
 .motorway-fuel { display: flex; flex-direction: column; gap: var(--s-2); }
-.roadlinks { display: flex; flex-direction: column; gap: var(--s-1); margin-block: var(--s-4); font-size: var(--fs-1); }
+.roadlinks { display: flex; flex-direction: column; gap: var(--s-1); margin-block: var(--s-3); font-size: var(--fs-1); }
 .roadlinks__row { margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
 .roadlinks__h { font-weight: var(--weight-strong); }

@@ -198,6 +198,9 @@ describe("the place cards' live answers from the API (#110 AC2)", () => {
     const credits = (id: string) => all(card(out, id), ".qa-answer .credit").map((li) => text(li));
     expect(credits("warnings").join(" ")).toContain("Datenbasis: Deutscher Wetterdienst, zusammengefasst");
     expect(credits("warnings").join(" ")).not.toMatch(/Quelle: Deutscher Wetterdienst|Straßenwetter/u);
+    // the count on the roads rests on the warnings too: our sentence as well, never credited as the service's own words
+    expect(credits("roads").join(" ")).toContain("Datenbasis: Deutscher Wetterdienst, zusammengefasst");
+    expect(credits("roads").join(" ")).not.toContain("Quelle: Deutscher Wetterdienst");
     expect(credits("health").join(" ")).toContain("OpenStreetMap");
     // the OpenStreetMap answer carries the ODbL § 4.6 offer
     expect(all(card(out, "health"), ".qa-answer__offer")).toHaveLength(1);

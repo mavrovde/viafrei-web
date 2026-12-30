@@ -91,7 +91,7 @@ const keyOf = (words: string): string => words.replace(/^Datenbasis: ([^,]+).*$/
 /** A publisher's own notice in a credit's text. */
 export const noticeIn = (text: string): string | null => NOTICE.exec(text)?.[0] ?? null;
 
-const link = (href: string | undefined, words: string, rel: string): string => (href === undefined ? words : `<a href="${href}" rel="${rel}">${words}</a>`);
+const link = (href: string | undefined, words: string, rel: string): string => (href === undefined || href === "" ? words : `<a href="${href}" rel="${rel}">${words}</a>`);
 const name = (words: string): string => `<span lang="de" translate="no">${words}</span>`;
 
 const publisherOf = (s: Source): string => shortSource(s.text).replace(BY_NAME, "");
@@ -105,7 +105,7 @@ function viewHtml(s: Source, all: Set<string>): string {
   switch (view.form) {
     case "labelled": {
       // a database made of another one names both: "Geometrie: © …"
-      const others = [...s.text.matchAll(OWNED)].map((m) => m[0].replace(BY_NAME, "")).filter((n) => !n.includes(publisher) && !all.has(n));
+      const others = [...s.text.matchAll(OWNED)].map((m) => m[0].replace(BY_NAME, "")).filter((n) => !n.includes(publisher) && !publisher.includes(n) && !all.has(n));
       for (const n of others) all.add(n);
       return name(`${named(publisher)}${others.map((n) => `, ${esc(n)}`).join("")} (${link(licence, esc(view.label), "license noopener noreferrer")})`);
     }
@@ -145,14 +145,15 @@ export class CardSources {
   /** A whole credit element (`CREDIT_OPENS`); one that broke off holds what came. */
   add(element: string): void {
     const end = element.indexOf(">") + 1;
+    const tag = element.slice(0, end);
     const said = LANG.exec(element);
     const lang = said?.[1] ?? said?.[2] ?? "";
     if (isLang(lang)) this.lang = lang;
-    if (!/ class="credit[ "]/u.test(element)) {
+    if (!/ class="credit[ "]/u.test(tag)) {
       this.licences.add(element.replace(/ data-page="[a-z]+"/u, ""));
       return;
     }
-    const overview = element.includes(OVERVIEW);
+    const overview = tag.includes(OVERVIEW);
     const notes: string[] = [];
     const html = element.slice(end).replace(/<\/(?:p|li)>$/u, "").replace(NOTE, (whole: string) => {
       notes.push(whole.replace(/^(?:<br>|\s)+/u, "").replace("credit__condition", () => C.creditNote));
@@ -164,11 +165,11 @@ export class CardSources {
     }
     // two sources of one publisher may say the same line and differ in their links alone: the one with its licence's stands
     const text = textOf(html.replace(ENTRY, "").replace(LICENCE, ""));
-    const lic = / data-lic="([^"]*)"/u.exec(element)?.[1];
+    const lic = / data-lic="([^"]*)"/u.exec(tag)?.[1];
     const held = this.sources.get(text) ?? { html, text, view: inViewOf(lic === undefined ? null : textOf(lic), text), notes: new Map<string, Note>(), overview: true };
     if (LICENCE.test(html) && !LICENCE.test(held.html)) held.html = html;
     held.overview &&= overview;
-    for (const n of notes.map(noteOf)) held.notes.set(n.text, n);
+    for (const n of notes.map(noteOf)) if (!held.notes.has(n.text)) held.notes.set(n.text, n);
     this.sources.set(text, held);
   }
 
@@ -206,17 +207,20 @@ export class CardSources {
     const add = (html: string, words: readonly string[], o: { readonly notice?: boolean; readonly topic?: boolean; readonly asksMore?: boolean } = {}): void => {
       const key = o.notice === true ? textOf(html) : keyOf(textOf(html));
       const held = names.get(key) ?? { html, words: new Set<string>(), notice: o.notice === true, topic: o.topic === true };
-      // one publisher under two licences: as the one that asks for more names it
+      // one publisher under two licences: as the one that asks for more names it; its data as it is before what was made of it
       if (o.asksMore === true) held.html = html;
       for (const w of words) held.words.add(w);
       names.set(key, held);
     };
     const cautioned = (kinds: readonly Caution[]): string[] => kinds.map((k) => esc(c.caution[k]));
-    for (const s of shown) add(viewHtml(s, publishers), [...(changed && s.view.form === "changed" ? [name("Daten verändert")] : []), ...cautioned(kindsOf(s))], { notice: s.view.form === "notice", asksMore: s.view.form === "changed" });
+    for (const s of shown) add(viewHtml(s, publishers), [...(changed && s.view.form === "changed" ? [name("Daten verändert")] : []), ...cautioned(kindsOf(s))], { notice: s.view.form === "notice", asksMore: s.view.form === "changed" || (s.view.form === "prescribed" && !BASIS.test(s.text)) });
     // a note no source of the line carries: after its publisher as the register knows it, else after a word for its data
     for (const n of loose.filter((x) => this.ownerOf(x) === undefined)) {
       const kinds = unsaid(n.cautions ?? []);
-      const own = BUILT_CREDITS.find((x) => x.condition === n.text) ?? BUILT_CREDITS.find((x) => n.text.includes(shortSource(x.text)));
+      // on the legal frame alone, or said at the data itself: nothing is left to say, and no name either
+      if (kinds.length === 0) continue;
+      // a publisher with a condition of its own; one that a note only mentions has not written it
+      const own = BUILT_CREDITS.find((x) => x.condition === n.text) ?? BUILT_CREDITS.find((x) => x.condition !== null && n.text.includes(shortSource(x.text)));
       add(own === undefined ? esc(c.about[aboutOf(kinds)]) : name(esc(shortSource(own.text))), cautioned(kinds), { topic: own === undefined });
     }
     for (const n of [...all.filter((s) => !s.overview).flatMap((s) => [...s.notes.values()]), ...loose]) if (isNoticeNote(n.text) && !printed(n)) add(name(esc(n.text)), [], { notice: true });

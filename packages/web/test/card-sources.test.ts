@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { all, first, text, wellFormed } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { cardSourcesRewriter } from "../src/lib/card-sources.js";
 import { pageRewriter } from "../src/lib/html-stream.js";
 import { creditsIn, namesSource, overviewOf, pageCreditsOf, sourcesLineHtml, withoutCredits } from "../src/lib/sources-line.js";
@@ -77,10 +78,13 @@ describe("what stands in view beside the line", () => {
   });
 
   it("the DWD's own readings beside data made of its warnings: one name in view, both lines inside, word for word", () => {
-    const html = card(credits([DWD, source("dwd_marks", "CC BY 4.0", "Datenbasis: Deutscher Wetterdienst, zusammengefasst")]));
-    expect(inView(html)).toBe("Quelle: Deutscher Wetterdienst");
-    expect(inside(html)).toHaveLength(2);
-    expect(inside(html).join("\n")).toContain("Datenbasis: Deutscher Wetterdienst, zusammengefasst");
+    const made = source("dwd_marks", "CC BY 4.0", "Datenbasis: Deutscher Wetterdienst, zusammengefasst");
+    for (const list of [[DWD, made], [made, DWD]]) {
+      const html = card(credits(list));
+      expect(inView(html)).toBe("Quelle: Deutscher Wetterdienst");
+      expect(inside(html)).toHaveLength(2);
+      expect(inside(html).join("\n")).toContain("Datenbasis: Deutscher Wetterdienst, zusammengefasst");
+    }
   });
 
   const notes = (html: string): readonly string[] => all(html, ".sources__note").map((x) => text(x));
@@ -133,6 +137,7 @@ describe("what stands in view beside the line", () => {
     const twice = [road("open data (Autobahn GmbH)", "Staus: Die Autobahn GmbH des Bundes, open data"), road("GeoNutzV", "Baustellen: © Die Autobahn GmbH des Bundes 2026 — GeoNutzV, Daten verändert")];
     const noted = { [twice[0]!.family]: ["Ohne Gewähr."] };
     expect(inView(card(credits(twice, noted)))).toBe("© Die Autobahn GmbH des Bundes 2026, ohne Gewähr; Daten verändert");
+    expect(inView(card(credits([...twice].reverse(), noted)))).toMatch(/^© Die Autobahn GmbH des Bundes 2026, /u);
   });
   it("words the card says at its data itself are not said on the line", () => {
     const note = "Für Muster liegt uns keine Umweltzonen-Grenze vor.";
@@ -310,6 +315,25 @@ describe("the credits of a card", () => {
       expect(inside(shared).filter((x) => x.trim() === "")).toEqual([]);
       expect(inside(shared).join(" ").split(NO_WARRANTY)).toHaveLength(2);
     });
+    it("our own warning on the zones names nobody: the authority it mentions has not given it; said in the block, nothing more is said", () => {
+      const ZONES = "Achtung: Für Muster liegt uns keine Umweltzonen-Grenze vor. Daraus folgt NICHT, dass Sie dort ohne Plakette fahren dürfen — es kann dort eine Umweltzone geben; maßgeblich ist die Beschilderung (Zeichen 270.1), die vollständige Liste der Zonen führt das Umweltbundesamt.";
+      const { zone_unknown } = BLOCKS_COPY.de.sources.caution;
+      const alone = inView(card(credits([TOWN, NOTED], {}, [ZONES])));
+      expect(alone).toMatch(new RegExp(`^Angaben: .*${zone_unknown}`, "u"));
+      expect(alone).not.toContain("Umweltbundesamt");
+      expect(inView(card(`<p data-said="zone_unknown">Keine Umweltzone bekannt.</p>${credits([TOWN, NOTED], {}, ["Für Muster liegt uns keine Umweltzonen-Grenze vor; die vollständige Liste der Zonen führt das Umweltbundesamt."])}`))).toBe("");
+    });
+    it("a name that holds another's sign, an empty link, a sentence that holds a credit's class, a note marked twice: as they were written first", () => {
+      expect(inView(card(credits([source("v", "ODbL 1.0", "Halte: Verbund © Muster GmbH, ODbL 1.0")])))).toBe("Verbund © Muster GmbH (ODbL)");
+      expect(all(first(card('<p class="credit" lang="de"><a href="">Baustellen: © Amt Leer 2026 — GeoNutzV</a></p>'), ".sources__view")!, "a")).toHaveLength(0);
+      const licence = '<p class="tile__licence">Unter der <span class="credit ">ODbL</span>.</p>';
+      const list = first(card(licence), ".sources__list")!;
+      expect(all(list, ".tile__licence")).toHaveLength(1);
+      expect(all(list, ".tile__licence .credit").map((x) => text(x))).toEqual(["ODbL"]);
+      expect(text(list)).toBe("Unter der ODbL.");
+      const noted = (lang: string): string => `<p class="credit" lang="de">Daten: Amt A <span class="credit__note" lang="${lang}">Ohne Gewähr.</span></p>`;
+      expect(all(first(card(noted("de") + noted("en")), ".sources__list")!, ".credit__note").map((x) => x.attrs["lang"])).toEqual(["de"]);
+    });
     it("only data that was changed is said to be, by the source whose licence asks for it", () => {
       expect(inView(card(credits([GEO])))).toBe("© Land Alt 2026");
       expect(inView(card(credits([GEO, source("Netz", "ODbL 1.0", "Netz: Verbund Netz, ODbL 1.0, bearbeitet")])))).not.toContain("Daten verändert");
@@ -333,8 +357,9 @@ describe("the credits of a card", () => {
       for (const line of ["Amt A; Amt B (CC BY 3.0 DE)", "Orte: © BKG 2026"]) expect(inView(card(credits([source("eins", line.includes("BKG") ? "dl-de/by-2-0" : "CC BY 3.0", line)]))), line).toBe(line);
     });
     it("a note on the legal frame alone has no words; one that names its publisher follows its name; words two kinds of data share are said after the last", () => {
-      const LEGAL = "Die Veröffentlichung erfolgt; Nutzungsbedingung ist die RVWD.";
-      expect(inView(card(credits([TOWN, NOTED], {}, [LEGAL])))).not.toMatch(/:/u);
+      // the register's own, whose publisher it knows by it
+      const LEGAL = BUILT_CREDITS.find((x) => x.condition?.includes("Nutzungsbedingung ist die RVWD"))!.condition!;
+      expect(inView(card(credits([TOWN, NOTED], {}, [LEGAL])))).toBe("");
       const said = inView(card(credits([TOWN, NOTED], {}, [NO_WARRANTY, `${NO_WARRANTY} Es gilt die Beschilderung vor Ort.`])));
       expect(said.split("ohne Gewähr")).toHaveLength(2);
       expect(said.split(" · ")).toHaveLength(1);

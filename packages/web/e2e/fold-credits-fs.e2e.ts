@@ -15,7 +15,7 @@ import { type ChildProcess } from "node:child_process";
 import { createServer, request, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { all, text } from "@viafrei/design/testing";
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type Page, type Response } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { snapshotOf } from "../test/api-mock.js";
@@ -88,13 +88,14 @@ async function startFuelApi(worldUrl: string): Promise<Server> {
   return server;
 }
 
-async function open(path: string = PATH): Promise<{ readonly ctx: BrowserContext; readonly page: Page }> {
+async function open(path: string = PATH): Promise<{ readonly ctx: BrowserContext; readonly page: Page; readonly sent: Response }> {
   const ctx = await browser.newContext({ viewport: PHONE, userAgent: UA, hasTouch: true });
   ctx.setDefaultTimeout(2_000);
   await ctx.route(THIRD_PARTY, (r) => r.fulfill({ status: 204, body: "" }));
   const page = await ctx.newPage();
-  await page.goto(`${base}${path}`);
-  return { ctx, page };
+  const sent = await page.goto(`${base}${path}`);
+  if (sent === null) throw new Error(`${path}: no answer`);
+  return { ctx, page, sent };
 }
 
 describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", () => {
@@ -150,8 +151,9 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
   });
 
   it("the raw response carries every credit line the page shows, and opening folds writes no storage", async () => {
-    const { ctx, page } = await open();
-    const raw = await (await fetch(`${base}${PATH}`, { headers: { "user-agent": UA } })).text();
+    // the page a person's browser was sent, not another ask of it: a person's page holds the live answers under its cards
+    const { ctx, page, sent } = await open();
+    const raw = await sent.text();
     const rawLines = new Set(all(raw, "p.credit").map((p) => text(p)));
     // #1183 part 5: the home's live map is the one block a person's browser fetches (the home's byte budget), and its
     // credit lines come in the SAME fragment as the map they credit, inside the roads fold — the credit folds and arrives
@@ -159,15 +161,18 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
     // Review S3: the map's lines are judged once the loader's fetch has landed — before it, the loop below ran zero times.
     await page.waitForSelector("#lmap-home-slot figure.lmap", { state: "attached" });
     const lines = await page.locator("p.credit").evaluateAll((ps) =>
-      ps.map((p) => ({ t: (p.textContent ?? "").replace(/\s+/gu, " ").trim(), map: p.closest("#lmap-home-slot") !== null, box: p.closest("[id]")?.id ?? "", card: p.closest("[data-card]")?.id ?? null, withFigure: (p.closest("#lmap-home-slot")?.querySelector("figure.lmap") ?? null) !== null, folded: p.closest("details.lmap__homefold") !== null })),
+      ps.map((p) => ({ t: (p.textContent ?? "").replace(/\s+/gu, " ").trim(), map: p.closest("#lmap-home-slot") !== null, box: p.closest("[id]")?.id ?? "", ask: p.closest("[data-card]")?.getAttribute("data-card") ?? null, withFigure: (p.closest("#lmap-home-slot")?.querySelector("figure.lmap") ?? null) !== null, folded: p.closest("details.lmap__homefold") !== null })),
     );
-    // a card its script reads anew brings the lines of the data it then shows; the raw response credits that card too
-    const shown = lines.filter((l) => !l.map && l.card === null);
+    const shown = lines.filter((l) => !l.map);
     expect(shown.length).toBeGreaterThan(10);
-    for (const l of shown) expect(rawLines.has(l.t), `${l.box}: ${l.t.slice(0, 120)}`).toBe(true);
-    const renewed = [...new Set(lines.flatMap((l) => (l.map || l.card === null ? [] : [l.card])))];
-    expect(renewed.length).toBeGreaterThan(0);
-    for (const id of renewed) expect(all(raw, `#${id}`).flatMap((c) => all(c, ".sources__line p.credit")).length, id).toBeGreaterThan(0);
+    // a line its page was not sent with came with its card, read anew by the page's script: it stands in that card's own answer
+    const added = shown.filter((l) => !rawLines.has(l.t));
+    const strange: string[] = [];
+    for (const l of added) {
+      const card = l.ask === null ? "" : await page.evaluate(async (ask) => (await fetch(ask, { headers: { accept: "text/html" } })).text(), l.ask);
+      if (!all(card, "p.credit").some((p) => text(p) === l.t)) strange.push(`${l.box}: ${l.t}`);
+    }
+    expect(strange, "card: line, in neither the page as sent nor the card's own answer").toEqual([]);
     expect(lines.filter((x) => x.map).length, "the live map's credit lines arrived with it").toBeGreaterThan(0);
     for (const l of lines.filter((x) => x.map)) {
       expect(l.withFigure, `${l.t.slice(0, 60)}: the live map's credit stands with its map`).toBe(true);

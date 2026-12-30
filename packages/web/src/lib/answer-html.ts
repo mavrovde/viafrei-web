@@ -90,7 +90,8 @@ export function answerCreditsHtml(lang: Lang, e: AskEntry): string {
   const known = credits.every((c): c is Credit => c !== undefined) ? credits : null;
   const creditBlock =
     known !== null
-      ? `<ul class="credits">${known.map((c) => registerCreditHtml(c, lang, { summarised: e.projection.summarised === true })).join("")}</ul>`
+      ? // a live answer is our sentence on a source's values, as a recorded one is (`Answer.astro`): credited in the register's words for that
+        `<ul class="credits">${known.map((c) => registerCreditHtml(c, lang, { summarised: true })).join("")}</ul>`
       : `<p class="credit" lang="de" data-lang="${lang}">${escQuoted(e.projection.attribution)}</p>`;
   // A legal note the register already prints under its credit line (the condition) is not printed twice.
   const notes = (e.projection.notes ?? []).filter((n) => !(known ?? []).some((c) => c.condition === n.text));

@@ -104,7 +104,7 @@ describe("#707: POST /fragment/sid", () => {
     expect(body).not.toContain("Rastplatz Nord");
     expect(body).toContain("Stellplatz-Informationsdienst (SID)");
     // the publisher and the words of its notes stand in view beside the figures, not only inside the closed line
-    expect(all(body, ".sources__view").map((x) => text(x)).join(" ")).toMatch(/\(SID\), /u);
+    expect(all(body, ".sources__view").map((x) => text(x)).join(" ")).toContain(`(SID), ${BLOCKS_COPY.de.sources.caution.uncertain}`);
     expect(body).not.toContain("OpenStreetMap");
     expect(r.headers.get("cache-control")).toBe("private, no-store");
     expect(r.headers.get("x-robots-tag")).toBe("noindex, nofollow");

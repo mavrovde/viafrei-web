@@ -90,6 +90,17 @@ afterAll(async () => site.close());
 /** The kinds of card seen with a line, by id or class. */
 const kinds = new Set<string>();
 
+/** Every example answer has its own credit where its block writes it; gathered into its card's line it can no longer be told apart. */
+describe("each example answer", () => {
+  it.each(LIVE_LANGS.flatMap((lang) => CASES.filter((c) => ["", "/examples", "/connect"].includes(c.path)).map((c) => [`/${lang}${c.path}`, lang, c] as const)))("%s: is credited itself", async (at, lang, c) => {
+    const raw = await (await site.answer(c.file, at, { lang, ...c.params }, lang, { asRendered: true })).text();
+    // the live fuel answer comes with its credit when it is asked (`example-fuel-13.test.ts`)
+    const answers = all(raw, ".qa-answer").filter((a) => !(a.attrs["class"] ?? "").includes("qa-answer--live"));
+    expect(answers.length).toBeGreaterThanOrEqual(5);
+    expect(answers.filter((a) => all(a, ".credit").length === 0).map((a) => words(a).slice(0, 120))).toEqual([]);
+  });
+});
+
 describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
   it("each end in one closed line that holds what the blocks credited, two rows high", async () => {
     const copy = BLOCKS_COPY[lang].sources;
