@@ -121,7 +121,7 @@ function addressOf(x: Row): Stated<string> {
   const names = ["address", "addressText", "street", "zip", "town"];
   if (names.every((k) => x[k] === undefined)) return undefined;
   const a = objOf(x["address"]);
-  const parts = a === null ? addressText(x["street"], x["houseNo"] ?? x["houseNumber"], x["zip"], x["town"]) : addressText(a["street"], a["number"], a["postcode"], a["place"]);
+  const parts = a === null ? addressText(x["street"], x["houseNo"] ?? x["houseNumber"] ?? x["number"], x["zip"] ?? x["postcode"], x["town"] ?? x["place"]) : addressText(a["street"], a["number"], a["postcode"], a["place"]);
   const said = str(x["addressText"]);
   return parts === null || said === null ? (parts ?? said) : plain(parts).includes(plain(said)) ? parts : `${parts} · ${said}`;
 }

@@ -18,7 +18,7 @@ import { type PlaceFacts, WEEK, weekOf } from "./facts.js";
 import { websiteUrl } from "./graph.js";
 import { cuisineText, listed, moreLabel, moreRows, moreSaid } from "./more.js";
 import { ruleText, type Rule } from "./rule.js";
-import { type FactName, linesOf } from "./table.js";
+import { type FactName, linesOf, mayLack } from "./table.js";
 
 /** Who may use the place, to stand right after its name; "" when nothing is stated. */
 export function ruleHtml(lang: Lang, r: Rule): string {
@@ -220,6 +220,6 @@ export function factsHtml(lang: Lang, f: PlaceFacts, now: Date): string {
     // one of `moreFacts`: not stated where the answer has such facts and this one is not among them
     return own === undefined ? more !== undefined && more[n] === undefined : own.html === null;
   };
-  const missing = [...new Set(asked)].filter(unstated).map((n) => labelOf(lang, n)).join(", ");
+  const missing = [...new Set(asked)].filter((n) => !mayLack.has(n) && unstated(n)).map((n) => labelOf(lang, n)).join(", ");
   return moreFold(esc(c.facts.more), `<dl class="pfacts">${rows.join("")}</dl>${missing === "" ? "" : `<p class="pcard__note">${esc(fill(c.facts.notStated, { list: missing }))}</p>`}`, "pfold");
 }

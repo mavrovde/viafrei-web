@@ -1,7 +1,8 @@
 /**
  * Which facts matter for which kind of place: a table, so that a new kind is a row here and no code. The line right under
  * the name says whether one can go there now and may (`now`), the next what helps to choose (`choose`); every other fact
- * stands behind one tap, where those of the two lines and of `asks` are named when their source does not state them.
+ * stands behind one tap, where those of the two lines and of `asks` are named when their source does not state them, but
+ * for those a place may simply not have (`mayLack`).
  */
 import { str } from "../../shared/json.js";
 
@@ -29,6 +30,8 @@ const GROUPS = {
 } as const satisfies Readonly<Record<string, Lines>>;
 export type Group = keyof typeof GROUPS;
 export const linesOf = (g: Group): Lines => GROUPS[g];
+/** A museum has no sport and a baker no brand: that such a fact is not stated says nothing. */
+export const mayLack: ReadonlySet<FactName> = new Set<FactName>(["brand", "organic", "speciality", "level", "sport", "stars"]);
 
 /** OpenStreetMap's values, by the group of the places they name; a value of none is of its category's. */
 const VALUES: Readonly<Partial<Record<Group, readonly string[]>>> = {

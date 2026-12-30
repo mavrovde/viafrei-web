@@ -105,8 +105,8 @@ function declarationsOf(file: string): readonly (readonly [string, string])[] {
 }
 /** The functions that take rows of several kinds, whose members no one schema has all of. */
 const OF_SEVERAL: readonly string[] = [
-  // an address in its parts, or beside the row's other fields, whose house number has two names
-  "facts/facts.ts addressOf: x address,street,houseNo,houseNumber,zip,town,addressText",
+  // an address in its parts, or beside the row's other fields, whose names differ by the kind
+  "facts/facts.ts addressOf: x address,street,houseNo,houseNumber,number,zip,postcode,town,place,addressText",
   // the facts of every kind of place, of which only a published car park has the days its record was changed and read
   "facts/facts.ts factsOf: x name,brand,wheelchair,moreFacts,factsStatedOn,factsUpdatedAt,factsReadAt",
   // the three kinds of choice, a stop's lines by their group, a catalogue's rows beside its own members

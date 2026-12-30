@@ -1,6 +1,7 @@
 /** A charging site as the API answers it, and the states of its points. */
 import { type Prices, pricesOf } from "../../blocks/charging-prices.js";
-import { arr, isObj, num, str } from "../../shared/json.js";
+import { arr, isObj, num, objOf, str } from "../../shared/json.js";
+import { type Rule, ruleOf } from "../facts/rule.js";
 import { type Connector, connectorsOf } from "./plugs.js";
 
 /** A point's state as the page judges it: free only for a current `available`; reserved is taken; anything else unknown. */
@@ -98,3 +99,6 @@ export function maxPowerOf(s: Pick<Site, "points">): number | null {
 export const plugsOf = (s: Pick<Site, "points">): readonly Connector[] => [...new Set(s.points.flatMap((p) => p.plugs))];
 /** How many points a feed states a current state of (free, taken or out of order). */
 export const currentOf = (t: Tally): number => t.available + t.occupied + t.out_of_order;
+
+/** Whom it is for: customers alone where its register says so; a site with restricted access whose rule nobody states has one we do not know. */
+export const ruleOfSite = (x: Readonly<Record<string, unknown>>): Rule => ruleOf({ whoMayPark: objOf(x["terms"])?.["public"] === false ? ["customers"] : x["access"] === "restricted" ? ["restricted"] : undefined });

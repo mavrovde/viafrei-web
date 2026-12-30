@@ -8,11 +8,11 @@ import { numberFormat } from "../../lib/intl-formats.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { factsOf, type PlaceFacts } from "../facts/facts.js";
-import { factsHtml, nowHtml } from "../facts/html.js";
+import { factsHtml, nowHtml, ruleHtml } from "../facts/html.js";
 import { addressOf } from "./address.js";
 import { plugHtml } from "./plugs.js";
 import { POWER_CLASS_NAME, powerClassOf } from "./power.js";
-import { maxPowerOf, plugsOf, REGISTER_FAMILY, type Site, tallyOf } from "./site.js";
+import { maxPowerOf, plugsOf, REGISTER_FAMILY, ruleOfSite, type Site, tallyOf } from "./site.js";
 import { chargerBayHtml, chargingAvailabilityHtml, dotsHtml, endedSourceLine } from "./status.js";
 
 /** The site's map link (an OpenStreetMap point), or "". */
@@ -44,14 +44,14 @@ export function chargingBlockHtml(lang: Lang, s: Site, now: Date, where: string,
 }
 
 /** What the site's operator states of the place; its name, operator and address stand in the block's first line. */
-export const siteFacts = (s: Site, now: Date): PlaceFacts => ({ ...factsOf(s.row, now, "charging"), operator: undefined, address: undefined, ...(s.wholeDay ? { now: null } : {}) });
+export const siteFacts = (s: Site, now: Date): PlaceFacts => ({ ...factsOf(s.row, now, "charging"), rule: ruleOfSite(s.row), operator: undefined, address: undefined, ...(s.wholeDay ? { now: null } : {}) });
 
 /** What a feed and the site's own data say of it, points 3 to 5: all a site's own page takes from here, its lead says the rest. */
 export function chargingStateHtml(lang: Lang, s: Site, now: Date): string {
   const extra = [...(s.bay === null ? [] : [chargerBayHtml(lang, s.bay, now)]), ...(s.family === REGISTER_FAMILY ? [registerHtml(lang, s)] : [])];
   const extraLine = extra.length === 0 ? "" : `<div class="evst__extra">${extra.join(" · ")}</div>`;
   const facts = siteFacts(s, now);
-  return `${chargingLive(lang, s, now)}${extraLine}${siteDataLine(lang, s)}${nowHtml(lang, facts, now)}${factsHtml(lang, facts, now)}`;
+  return `${chargingLive(lang, s, now)}${extraLine}${siteDataLine(lang, s)}${ruleHtml(lang, facts.rule)}${nowHtml(lang, facts, now)}${factsHtml(lang, facts, now)}`;
 }
 
 /** The register marker, with the day of the register the row was read from, when stated. */

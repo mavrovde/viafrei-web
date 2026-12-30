@@ -51,7 +51,7 @@ describe("the two lines, by the kind of the place", () => {
     ["a filling station of OpenStreetMap", OSM_FUEL, "fuel", ["Offen bis 20:00", "Laden · Druckluft"]],
     ["a doctor", { ...NEED, moreFacts: { speciality: "general;internal", level: "2" } }, "health", ["Fachgebiet: Allgemeinmedizin, Innere Medizin · Offen bis 20:00", "Rollstuhlgerecht: ja · Ebene (0 = Erdgeschoss): 2"]],
     ["a bank", { ...NEED, moreFacts: { cash_machine: "yes" } }, "office", ["Offen bis 20:00", "Geldautomat · Rollstuhlgerecht: ja"]],
-    ["a hotel", { ...NEED, moreFacts: { stars: 3, internet_access: "wlan", dogs: "leashed" } }, "lodging", ["Sterne: 3 · Internet (WLAN)", "Rollstuhlgerecht: ja · Hunde: angeleint"]],
+    ["a hotel", { ...NEED, moreFacts: { stars: 3, internet_access: "wlan", dogs: "leashed" } }, "lodging", ["Sterne: 3 · Internet (WLAN)", "Rollstuhlgerecht: ja · Hunde erlaubt: angeleint"]],
     ["a car park", { ...SITE, maxHeight: { centimetres: 200, unlimited: false } }, "carPark", ["Offen bis 20:00 · Gebührenpflichtig", "Höchstparkdauer: 2 Stunden · Höchste Einfahrt: 2,00 m · 120 Plätze · Behindertenstellplätze: 3"]],
   ])("%s", (_, row, group, said) => {
     expect(lines(row, group)).toEqual(said);
@@ -79,6 +79,14 @@ describe("behind the tap", () => {
     const none = { ...FOOD, openingHours: null, cuisine: null, moreFacts: null, phone: null, website: null, wheelchair: null, operator: "X" };
     expect(fold(none, "food")).toMatch(/Nicht angegeben: Küche, Öffnungszeiten, Plätze im Freien, zum Mitnehmen, vegetarisch, rollstuhlgerecht, Zahlung$/u);
     expect(fold({ operator: "X" }, "food")).toBe("Alle Angaben Betreiber X");
+  });
+  it("says nothing of what a place may simply not have", () => {
+    expect(fold({ ...POI, moreFacts: {} }, "leisure")).not.toContain("Nicht angegeben");
+    expect(fold({ ...NEED, brand: null, moreFacts: {} }, "shop")).not.toContain("Nicht angegeben");
+    expect(fold({ operator: "X", moreFacts: {} }, "health")).toBe("Alle Angaben Betreiber X");
+  });
+  it("the address of a point of interest whole", () => {
+    expect(fold(POI, "leisure")).toContain("Adresse Ring 1, 52477 Alsdorf");
   });
   it("the condition of a fee and the vehicles a place is open to, in words", () => {
     const said = fold(UNNAMED, "carPark");
@@ -163,6 +171,15 @@ describe("what a page's structured data takes of them", () => {
     expect([of(null), of({ ...HOURS, alwaysOpen: null, times: null })]).toEqual([null, null]);
     expect(openingSpecs(of(HOURS))?.[1]).toEqual({ "@type": "OpeningHoursSpecification", dayOfWeek: ["https://schema.org/Saturday", "https://schema.org/PublicHolidays"], opens: "08:00", closes: "18:00" });
     expect([openingSpecs(null), openingSpecs("0 06:00-20:00;x")]).toEqual([null, null]);
+  });
+});
+
+describe("whom a charging site is for", () => {
+  const of = (x: Row): string => text(chargingBlockHtml("de", siteOf({ ...CHARGE, ...x })!, NOW, "90 m"));
+  it("customers alone where the register says so, a rule we do not know where access is restricted and nobody says how, else nothing", () => {
+    expect(of({ terms: { public: false }, access: "restricted" })).toContain("90 m nur für Kunden Offen bis 20:00");
+    expect(of({ access: "restricted" })).toContain("90 m mit einer Regel, die wir nicht kennen Offen");
+    for (const x of [{}, { terms: { public: null }, access: "unknown" }, { access: "later" }, { terms: { public: true } }]) expect(of(x)).toContain("90 m Offen bis 20:00");
   });
 });
 
