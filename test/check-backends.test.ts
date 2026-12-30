@@ -49,8 +49,8 @@ describe("the real tree", () => {
   });
   it("a pending entry still in use is counted with the issue that removes it", () => {
     const v = judge((r) => {
-      edit(r, ALLOW_FILE, (s) => `${s}pending  module:node:dns until=#55\n`);
-      put(r, PLANT, 'import { lookup } from "node:dns";\nexport const go = lookup;\n');
+      edit(r, ALLOW_FILE, (s) => `${s}pending  module:node:dns/promises until=#55\n`);
+      put(r, PLANT, 'import { lookup } from "node:dns/promises";\nexport const go = lookup;\n');
     });
     expect(v.code).toBe(0);
     expect(v.lines.at(-1)).toMatch(/; 1 pending entry still to remove \(#55\)$/u);
@@ -94,7 +94,7 @@ describe("AC1: a call to any other host or service, in code or configuration, fa
     ["an environment variable read from process.env", (r) => { put(r, PLANT, "export const w = process.env.WEATHER_ORIGIN;\n"); }, "the environment variable WEATHER_ORIGIN"],
     ["an environment variable destructured", (r) => { put(r, PLANT, "export const { WEATHER_HOST } = process.env;\n"); }, "the environment variable WEATHER_HOST"],
     ["an environment variable named as a constant", (r) => { put(r, PLANT, 'export const WEATHER_ENV = "WEATHER_API_KEY";\n'); }, "the environment variable WEATHER_API_KEY"],
-    ["node:https", (r) => { put(r, PLANT, 'import { request } from "node:https";\nexport const go = request;\n'); }, "the network module node:https"],
+    ["node:http", (r) => { put(r, PLANT, 'import { request } from "node:http";\nexport const go = request;\n'); }, "the network module node:http"],
     ["undici", (r) => { put(r, PLANT, 'import { request } from "undici";\nexport const go = request;\n'); }, "the network module undici"],
     ["a database client", (r) => { put(r, PLANT, 'import pg from "pg";\nexport const go = pg;\n'); }, "the network module pg"],
     ["node:net's connect (its address helpers alone are allowed)", (r) => { put(r, PLANT, 'import { connect, isIP } from "node:net";\nexport const go = [connect, isIP];\n'); }, "the network module node:net"],
@@ -114,12 +114,12 @@ describe("AC1: a call to any other host or service, in code or configuration, fa
   });
 
   it("an allowed module is judged by its scope alone: in scope it passes, outside it fails once, never also as unlisted", () => {
-    const scoped = (r: string): void => { edit(r, ALLOW_FILE, (s) => `${s}pending  module:node:dns until=#55 scope=packages/web/src/lib/planted.ts\n`); };
+    const scoped = (r: string): void => { edit(r, ALLOW_FILE, (s) => `${s}pending  module:node:dns/promises until=#55 scope=packages/web/src/lib/planted.ts\n`); };
     // in scope it passes (before #55 this was 1: the shell's own crawler-verify.ts imported it, outside the planted scope)
-    expect(judge((r) => { scoped(r); put(r, PLANT, 'import { lookup } from "node:dns";\nexport const go = lookup;\n'); }).code).toBe(0);
-    const v = judge((r) => { scoped(r); put(r, "packages/web/src/lib/other.ts", 'import { lookup } from "node:dns";\nexport const go = lookup;\n'); });
+    expect(judge((r) => { scoped(r); put(r, PLANT, 'import { lookup } from "node:dns/promises";\nexport const go = lookup;\n'); }).code).toBe(0);
+    const v = judge((r) => { scoped(r); put(r, "packages/web/src/lib/other.ts", 'import { lookup } from "node:dns/promises";\nexport const go = lookup;\n'); });
     const here = v.lines.filter((l) => l.includes("packages/web/src/lib/other.ts:1:"));
-    expect(here).toEqual(["  ✗ packages/web/src/lib/other.ts:1: node:dns is imported outside its scope in scripts/backends.allow"]);
+    expect(here).toEqual(["  ✗ packages/web/src/lib/other.ts:1: node:dns/promises is imported outside its scope in scripts/backends.allow"]);
   });
 
   it("node:net's address helpers alone pass, a type import and a rename included", () => {

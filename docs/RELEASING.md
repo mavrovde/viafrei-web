@@ -244,10 +244,8 @@ its list does not name the release before it, that release is taken too, three a
 one, or cannot read it, is refused. Before the tags move, `scripts/carried-stylesheet.sh` asks the built image for the
 stylesheets of the releases it carried.
 
-While the instances are replaced, a page of one version may ask an instance of the other for its files. An instance that
-lacks a file asks the others once (`packages/web/src/server/assets.ts`), when the deployment names them: `WEB_PEERS_HOST`
-is a host name that resolves to the address of every instance, not to one address in front of them (in Kubernetes a
-headless Service). Unset, an instance answers for itself alone. The instances have to reach each other on their own port.
+Only a file that was sent may be kept by a browser or a cache in front: any other answer under `/_a/` is `no-store`
+(`packages/web/src/server/assets.ts`).
 
 ## The pins (`images.pin`)
 

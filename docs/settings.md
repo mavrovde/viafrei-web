@@ -185,8 +185,6 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_UPSTREAM_IDLE_MS` | 90000 | 9000–280000 | server/entry.ts (checked against the keep-alive) | What the proxy in front keeps an idle upstream connection for; the keep-alive must outlast it (`@viafrei/design/http-idle`). |
 | `WEB_KEEP_ALIVE_TIMEOUT_MS` | 120000 | 12000–290000 | server/entry.ts `withIdleTimeouts` | How long the server keeps an idle keep-alive connection: above WEB_UPSTREAM_IDLE_MS. |
 | `WEB_HEADERS_TIMEOUT_MS` | 125000 | 12500–299000 | server/entry.ts `withIdleTimeouts` | How long the server waits for a request's headers: above the keep-alive, below Node's 300 s requestTimeout. |
-| `WEB_PEERS_TIMEOUT_MS` | 400 | 50–2000 | server/assets.ts `askPeers` | How long, in all, an instance that lacks a browser file waits for the others (`WEB_PEERS_HOST`) before it says 404. |
-| `WEB_PEERS_ASKS_MAX` | 16 | 1–160 | server/assets.ts `askPeers` | How many browser files an instance asks the others for at once; one more is a 404. |
 | `WEB_SEARCH_STORE_CEILING_BYTES` | 25165824 | 2621440–251658240 | features/search/limits.ts `SEARCH_API_BUDGET_BYTES` (ceiling) | The most held heap the search's store may have, whatever its share. |
 | `WEB_SITEMAP_STORE_CEILING_BYTES` | 25165824 | 2621440–251658240 | lib/sitemap-api.ts `SITEMAP_API_BUDGET_BYTES` (ceiling) | The most held heap the sitemaps' store may have, whatever its share. |
 | `WEB_SOURCES_REFRESH_MS` | 600000 | 60000–6000000 | site/source-list.ts `SOURCES_REFRESH_MS` | How often the list of the credited sources is asked of the API (/v1/sources): a source it newly lists stands on the site after at most this long, with no build. A failed ask keeps the last good list. |
