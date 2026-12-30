@@ -227,7 +227,7 @@ const NOT_A_FAMILY: Readonly<Record<string, string>> = {
   "search.astro": "#1111: a page of results for whatever was typed — noindex, and disallowed in every robots.txt group",
   "news.xml.ts": "the News page's Atom feed, linked from the News family's page — a feed, not a page",
   // #1076: one page per station, in no sitemap (`site/sitemaps.ts`)
-  "fuel/[slug].astro": "#1076: one fuel station's page — consumer information off the corpus crawlers, so not offered to AI tools here; in no sitemap",
+  "fuel/[slug].astro": "#1076: one fuel station's page — consumer information off the corpus crawlers, so not offered to AI tools here; in the sitemaps by address and day alone",
   "charging/[slug].astro": "#1076: one charging site's page — ~100 000 of them with no address stable enough to be an example; in no sitemap, found through the places near it",
   "station/[slug]/stop/[stop].astro": "#1043 (c): one stop around a station — a view of the station page's \"Haltestellen in der Nähe\" card, in no sitemap; the station page is the one to find",
 };

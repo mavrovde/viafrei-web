@@ -5,6 +5,7 @@
 import type { APIContext, APIRoute } from "astro";
 import { all, text } from "@viafrei/design/testing";
 import { GET as exits } from "../src/pages/sitemap-exits-[lang].xml.js";
+import { GET as fuel } from "../src/pages/sitemap-fuel-[lang].xml.js";
 import { GET as index } from "../src/pages/sitemap-index.xml.js";
 import { GET as motorways } from "../src/pages/sitemap-motorways-[lang].xml.js";
 import { GET as places } from "../src/pages/sitemap-places-[lang].xml.js";
@@ -17,10 +18,10 @@ import { robotsTxt } from "../src/site/discovery.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 
 const FIXED: Readonly<Record<string, APIRoute>> = { "/sitemap.xml": pages, "/sitemap-index.xml": index, "/sitemap-places.xml": placesIndex };
-const KINDS: Readonly<Record<string, APIRoute>> = { exits, motorways, places, roads, states, stations };
+const KINDS: Readonly<Record<string, APIRoute>> = { exits, fuel, motorways, places, roads, states, stations };
 
-/** The path of a page of one charging site, filling station or stop: online and linked, in no sitemap. */
-export const SINGLE_SITE = /^\/[a-z]{2}\/(?:(?:charging|fuel)\/|station\/[^/]+\/stop\/)/u;
+/** The path of a page of one charging site or stop: online and linked, in no sitemap. */
+export const SINGLE_SITE = /^\/[a-z]{2}\/(?:charging\/|station\/[^/]+\/stop\/)/u;
 
 /** A file: its path, whether robots.txt names it, whether it is an index, and the addresses it names. */
 type SitemapFile = { readonly path: string; readonly declared: boolean; readonly index: boolean; readonly xml: string; readonly names: readonly string[] };

@@ -43,7 +43,7 @@ export const numberOf = (s: string): number => Number.parseInt([...s].map((c) =>
 const inTurn = (n: number, step: (i: number) => Promise<void>): Promise<void> =>
   Array.from({ length: n }, (_, i) => i).reduce<Promise<void>>((p, i) => p.then(() => step(i)), Promise.resolve());
 
-const LIST_SIZES: Readonly<Record<string, number>> = { stations: 8_500, places: 3_000, roads: 2_000, states: 16 };
+const LIST_SIZES: Readonly<Record<string, number>> = { fuel: 13_400, stations: 8_500, places: 3_000, roads: 2_000, states: 16 };
 const catalogueOf = (url: URL): MockReply => {
   const kind = url.pathname.split("/").at(-1) ?? "";
   const items = Array.from({ length: LIST_SIZES[kind] ?? 0 }, (_, i) => ({ slug: `${kind}-musterstadt-sued-${lettersOf(i)}`, lastModified: "2026-12-01T18:44:09.352Z", name: `Musterstadt-Süd Bahnhof ${String(i)}`, town: `Musterstadt ${String(i % 400)}`, category: "regional", sourceFamily: "delfi_zhv" }));

@@ -152,9 +152,9 @@ describe("the stop pages: indexable, linked from their station, in no sitemap", 
   const STOPS = ["de-05315-12001", "de-05315-11111"] as const;
   const stopPath = (lang: (typeof LIVE_LANGS)[number], key: string): string => `${stationPath(lang, "koeln-hbf")}/stop/${key}`;
 
-  it("no sitemap names a stop, a charging site or a filling station; the addresses of their old files answer 404", async () => {
+  it("no sitemap names a stop or a charging site; the addresses of their old files answer 404", async () => {
     const named = [(await get("/robots.txt")).body, (await get("/sitemap-index.xml")).body].join("\n");
-    for (const kind of ["stops", "charging", "fuel"]) {
+    for (const kind of ["stops", "charging"]) {
       expect(named, kind).not.toContain(`/sitemap-${kind}`);
       for (const lang of LIVE_LANGS) for (const file of [lang, `${lang}-1`]) expect((await get(`/sitemap-${kind}-${file}.xml`)).status, `${kind} ${file}`).toBe(404);
     }

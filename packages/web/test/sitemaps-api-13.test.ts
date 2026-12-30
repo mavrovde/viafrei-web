@@ -27,6 +27,7 @@ import { GET as motorwaysRoute } from "../src/pages/sitemap-motorways-[lang].xml
 import { GET as exitsRoute } from "../src/pages/sitemap-exits-[lang].xml.js";
 import { GET as stationsRoute } from "../src/pages/sitemap-stations-[lang].xml.js";
 import { GET as roadsRoute } from "../src/pages/sitemap-roads-[lang].xml.js";
+import { GET as fuelRoute } from "../src/pages/sitemap-fuel-[lang].xml.js";
 import { GET as statesRoute } from "../src/pages/sitemap-states-[lang].xml.js";
 import { GET as indexRoute } from "../src/pages/sitemap-index.xml.js";
 import { API_BASE, createApiMock, problem, RELEASE_A, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
@@ -40,6 +41,7 @@ const ROWS: Readonly<Record<SitemapCatalogueKind, readonly CatalogueRow[]>> = {
   places: [{ slug: "berlin", lastModified: null }, { slug: "hamburg", lastModified: null }, { slug: "muenchen", lastModified: null }, { slug: "koeln", lastModified: "2026-12-01T10:00:00.000Z" }],
   stations: [{ slug: "aachen-hbf", lastModified: "2026-11-30T23:30:00.000Z" }, { slug: "koeln-hbf", lastModified: "2026-12-01T18:40:00.000Z" }],
   roads: [{ slug: "b51", lastModified: "2026-11-01T08:00:00.000Z", permanent: true }, { slug: "nw/l249", lastModified: "2026-11-02T08:00:00.000Z", permanent: true }],
+  fuel: [{ slug: "aral-fulda-hauptstrasse-wcmsxofnfs", lastModified: "2026-10-30T12:00:00.000Z" }, { slug: "beispiel-koeln-abcdefghij", lastModified: null }],
   // the catalogue's Länder by slug; the file lists them by their code, as the digest's list does
   states: [...STATES].sort((a, b) => a.slug.localeCompare(b.slug)).map((s, i) => ({ slug: s.slug, lastModified: `2026-11-${String(10 + i).padStart(2, "0")}T12:00:00.000Z` })),
 };
@@ -101,7 +103,7 @@ describe("the same input rows give the same files as the digest's lists", () => 
 
 describe("every outcome of a list", () => {
   it("empty: no file (the route's 503), never an empty urlset", async () => {
-    const empty = { listCatalogue: catalogueReply({ places: [], stations: [], roads: [], states: [] }) };
+    const empty = { listCatalogue: catalogueReply({ places: [], stations: [], roads: [], states: [], fuel: [] }) };
     expect(placeSlugsOf(must(await rowsOf("places", empty)))).toBeNull();
     expect(stationEntriesOf(must(await rowsOf("stations", empty)))).toBeNull();
     expect(roadEntriesOf(must(await rowsOf("roads", empty)))).toBeNull();
@@ -213,12 +215,14 @@ describe("the sitemap routes", () => {
     respond = catalogueReply(ROWS);
     const r = await body(indexRoute(ctx("de")) as Promise<Response>);
     expect(r.status).toBe(200);
-    const days = { stations: "2026-12-01", roads: "2026-11-02" };
-    expect(r.text).toBe(sitemapIndexXml(indexFiles(days.stations, days.roads)));
+    const days = { stations: "2026-12-01", roads: "2026-11-02", fuel: "2026-10-30" };
+    expect(r.text).toBe(sitemapIndexXml(indexFiles(days)));
     expect(await readIndexDays(sitemapApiCache(API_BASE))).toEqual(days);
     const named = locs(r.text).map((u) => u.replace("https://viafrei.de", ""));
     expect(named.every((p) => ALL_SITEMAPS.includes(p as `/${string}`))).toBe(true);
+    // of the filling stations it names their files alone
     expect(r.text).not.toMatch(FUEL);
+    expect(named.filter((p) => p.includes("fuel"))).toEqual(LIVE_LANGS.map((l) => `/sitemap-fuel-${l}.xml`));
   });
 
   it("the index without the days of the lists: every file named, none with a day the lists would have given", async () => {
@@ -491,7 +495,7 @@ describe("the sitemap routes", () => {
   });
 
   it("the 22 languages cost one read and one kept file a list: the first writes it, nobody asks the API again while it is fresh", async () => {
-    const routes = { places: placesRoute, motorways: motorwaysRoute, exits: exitsRoute, stations: stationsRoute, roads: roadsRoute, states: statesRoute };
+    const routes = { places: placesRoute, motorways: motorwaysRoute, exits: exitsRoute, stations: stationsRoute, roads: roadsRoute, states: statesRoute, fuel: fuelRoute };
     for (const [kind, route] of Object.entries(routes)) {
       // two rounds of every language, and the languages of a round all at once
       for (const round of [1, 2]) for (const r of await Promise.all(LIVE_LANGS.map((l) => body(route(ctx(l)) as Promise<Response>)))) expect([r.status, r.degraded], `${kind}, round ${String(round)}`).toEqual([200, null]);
@@ -500,8 +504,8 @@ describe("the sitemap routes", () => {
       clearSiteApiCache();
     }
     // places, the motorways, their junctions, stations, roads, the Länder
-    expect(m.calls).toHaveLength(6);
-    expect(heldSitemaps().lists).toBe(6);
+    expect(m.calls).toHaveLength(7);
+    expect(heldSitemaps().lists).toBe(7);
   });
 
   it("a file is written anew from the API's list after its time, and served from the kept one until then", async () => {

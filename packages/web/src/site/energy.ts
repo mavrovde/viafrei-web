@@ -9,8 +9,8 @@
  * The shell reads no ingest package (A2), so the address rule is stated here a second time; `test/energy-pages.test.ts`
  * holds it equal to the ingest's.
  *
- * No sitemap names these pages (`site/sitemaps.ts`): they answer 200. Place pages link the charging sites near them, not every
- * one; hardly any plain link leads to a filling station. `llms*.txt` names no `/<lang>/fuel/<slug>`, and the corpus crawlers stay off `/<lang>/fuel` in robots.txt.
+ * The sitemaps name every filling station's page, by address and day alone, and no charging site's (`site/sitemaps.ts`).
+ * Place pages link the charging sites near them, not every one; hardly any plain link leads to a filling station. `llms*.txt` names no `/<lang>/fuel/<slug>`, and the corpus crawlers stay off `/<lang>/fuel` in robots.txt.
  */
 import type { Lang } from "./pages.js";
 import { ROUTE_WORDS, hasInternalId, isSlug } from "./slug.js";
