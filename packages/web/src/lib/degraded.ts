@@ -46,7 +46,7 @@ export function degradedRefreshS(n: number): number {
 }
 
 /** Whether this request is NOT a person's: the class it runs under, or its headers' own. */
-export const notAPerson = (headers: Headers): boolean => (currentAgentClass() ?? requestAgentClass(headers)) !== null;
+export const notAPerson = (headers: Pick<Headers, "get">): boolean => (currentAgentClass() ?? requestAgentClass(headers)) !== null;
 
 /** The degraded page's HTML: one heading, one sentence, a link home; it reloads `url` with its wait counter raised, after `atLeastS` seconds at the earliest. */
 export function degradedPage(lang: Lang, url: URL, atLeastS = 0): string {

@@ -120,10 +120,10 @@ function route(file: string, params: Record<string, string>, path: string): Prom
 }
 
 /** One render of a loaded page: what a request to the server pays, so this alone is what a time bound measures. */
-function render(page: Page, params: Record<string, string>, path: string): Promise<Response> {
+function render(page: Page, params: Record<string, string>, path: string, ua = "Mozilla/5.0"): Promise<Response> {
   return container.renderToResponse(page, {
     params,
-    request: new Request(`${ORIGIN}${path}`, { headers: { "accept-language": "de", "user-agent": "Mozilla/5.0" } }),
+    request: new Request(`${ORIGIN}${path}`, { headers: { "accept-language": "de", "user-agent": ua } }),
     locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" },
   });
 }
@@ -195,6 +195,36 @@ describe("the shell leaves before the card reads answer; the cards follow in the
         open();
       }
       // its bounds: 10 s for the render, 10 s for the H1's reads, 5 s for the poll, and 5 s for the rest after `open()`
+    }, 30_000);
+  }
+});
+
+/** Who keeps an answer gets the whole page in one piece, or none (coordinator 2026-12-30). */
+describe("a client that is no person waits for the whole page", () => {
+  const SCRIPT = "curl/8.7.1";
+  const EXIT = { name: "an exit", file: "/src/pages/[lang]/autobahn/[road]/[...rest].astro", params: { lang: "de", road: "a3", rest: "exit-115-passau-nord" }, path: "/de/autobahn/a3/exit-115-passau-nord", card: 'id="motorway-main"' };
+  for (const p of [...PAGES, EXIT]) {
+    it(`${p.name}: no answer while a card read is held, then the page with its cards and nothing that stands in their place`, async () => {
+      shut();
+      held.length = 0;
+      try {
+        const answer = render(pageOf(p.file), { ...p.params, lang: "en" }, p.path.replace("/de/", "/en/"), SCRIPT);
+        await expect.poll(() => held.length, { timeout: 10_000 }).toBeGreaterThan(0);
+        expect(await within(answer, 100)).toBe("late");
+        open();
+        const res = await answer;
+        const html = await res.text();
+        if (res.status === 503) {
+          // the place's budget is its own two seconds, whatever the reads' deadline: a machine too slow for it gets none
+          expect([res.headers.get("retry-after"), html]).toEqual([expect.stringMatching(/^\d+$/u), ""]);
+          return;
+        }
+        expect(res.status).toBe(200);
+        expect(html).toContain(p.card);
+        expect(html).not.toMatch(/<(?:div|p)\b[^>]*class="[^"]*(?:place-fill--loading|late-error)/u);
+      } finally {
+        open();
+      }
     }, 30_000);
   }
 });

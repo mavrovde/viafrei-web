@@ -317,7 +317,7 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
   });
   afterEach(() => vi.useRealTimers());
 
-  /** Whether the answer is a page whose cards are the loading block: a person's late block, or a verified crawler's placeholder. */
+  /** Whether the answer is a person's page whose cards are the loading block. */
   const loading = (a: PlacePageAnswer | null): boolean => a?.state === "current" && first(a.place.html, "div.place-fill.place-fill--loading") !== null;
   /** The cards of a page that has them. */
   const cardsOf = (a: PlacePageAnswer | null): number => (a?.state === "current" ? all(a.place.html, "#place-cards article.pcard").length : 0);
@@ -400,14 +400,14 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
     expect(r.why).toBe("failed");
   });
 
-  it("a page with its cards has no mark on its line; a verified crawler's late placeholder has", async () => {
+  it("a page with its cards has no mark on its line; a verified crawler's late one, which is no page, has", async () => {
     const whole = await asRequest({}, 20);
     expect(whole.late).toBeNull();
     expect(whole.why).toBeUndefined();
-    const crawler = await asRequest({ cards: "hang" }, CRAWLER_PAGE_BUDGET_MS + 10, "search");
+    const crawler = await asRequest({ cards: 503 }, CRAWLER_PAGE_BUDGET_MS + 10, "search");
     expect(crawler.late).toBeNull();
-    expect(first(crawler.html, "div.place-fill[data-vf-fill]")).not.toBeNull();
-    expect(crawler.why).toBe("late");
+    expect(crawler.html).toBe("");
+    expect(crawler.why).toBe("refused");
   });
 
   it("the late block asks nothing of its own: the reload is the address again, its charging filter with it", async () => {
@@ -494,26 +494,35 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
     expect(a).toEqual({ state: "untold" });
   });
 
-  it("#1310 A2: a verified crawler's late cards are its 200 page, never a 503; a person's two seconds give the loading page", async () => {
-    const a = await within(withAgentClass("search", () => resolvePlacePage("de", "koeln", prod({ cards: { ms: 3_000 } }))), CRAWLER_PAGE_BUDGET_MS);
+  it("#1310 A2: a verified crawler's cards may take as long as its budget; a person's two seconds give the loading page", async () => {
+    // the API ends a call after two seconds: the first round finds nothing, the second one its answer
+    const slow = prod({ cards: "hang" });
+    const ready = prod();
+    let rounds = 0;
+    const get: ApiCache["get"] = (path, params, opt) => {
+      if (path === "/v1/places/{placeId}/overview") rounds++;
+      return (rounds > 1 ? ready.api : slow.api).get(path, params, opt);
+    };
+    const a = await within(withAgentClass("search", () => resolvePlacePage("de", "koeln", { ...slow, api: { ...slow.api, get } })), CRAWLER_PAGE_BUDGET_MS);
     expect(a).toMatchObject({ state: "current", slug: "koeln", place: { label: "Köln" } });
+    expect(cardsOf(a)).toBeGreaterThan(0);
     const p = await within(resolvePlacePage("de", "koeln", prod({ cards: { ms: 3_000 } })), PLACE_PAGE_BUDGET_MS + 10);
     expect(loading(p)).toBe(true);
     expect(first((p as Extract<PlacePageAnswer, { state: "current" }>).place.html, "#place-late")).not.toBeNull();
   });
 
-  it("a verified crawler's late cards are the placeholder it had before: its path is as it was", async () => {
-    const a = await within(withAgentClass("search", () => resolvePlacePage("de", "koeln", prod({ cards: "hang" }))), CRAWLER_PAGE_BUDGET_MS + 10);
-    expect(loading(a)).toBe(true);
-    const html = (a as Extract<PlacePageAnswer, { state: "current" }>).place.html;
-    expect(first(html, "#place-late")).toBeNull();
-    expect(first(html, "div.place-fill[data-vf-fill]")).not.toBeNull();
-    expect(first(html, "noscript p.place-fill__note a")?.attrs["href"]).toBe("/de/place/koeln");
-  });
-
-  it("#1310 A2: a verified crawler's cards that never arrive are still answered inside its eight seconds", async () => {
-    const a = await within(withAgentClass("search", () => resolvePlacePage("de", "koeln", prod({ cards: "hang" }))), CRAWLER_PAGE_BUDGET_MS + 10);
-    expect(a).not.toBeNull();
+  // coordinator 2026-12-30: whole or none; a held copy is replayed over the 503 (`verifiedReplay`)
+  it.each<[string, Record<string, string>, "search" | undefined, number]>([
+    ["a verified crawler", {}, "search", CRAWLER_PAGE_BUDGET_MS],
+    ["a script", { "user-agent": "curl/8.7.1" }, undefined, PLACE_PAGE_BUDGET_MS],
+  ])("%s gets no page without its cards: untold once its budget is spent, at once when they failed; the whole page while they came in time", async (_, headers, cls, budget) => {
+    const ask = (b: Behaviour) => resolvePlacePage("de", "koeln", { ...prod(b), request: { method: "GET", headers: new Headers(headers) } });
+    const run = (b: Behaviour, ms: number) => within(cls === undefined ? ask(b) : withAgentClass(cls, () => ask(b)), ms);
+    expect(await run({ cards: "hang" }, budget + 10)).toEqual({ state: "untold" });
+    expect(await run({ cards: 500 }, 20)).toEqual({ state: "untold" });
+    const whole = await run({ cards: { ms: 1_300 } }, budget);
+    expect(loading(whole)).toBe(false);
+    expect(cardsOf(whole)).toBeGreaterThan(0);
   });
 
   it("placeFirstRender: the cards' least wait (CARDS_MIN_MS) never goes past the page's budget", async () => {
@@ -532,7 +541,7 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
     expect(loading(a)).toBe(true);
   });
 
-  it("the deferred page's meta description is the place's own, from the catalogue's name, in every language — never empty (#1141: a crawler gets this 200, not a 503)", async () => {
+  it("the deferred page's meta description is the place's own, from the catalogue's name, in every language — never empty (#1141)", async () => {
     for (const lang of LIVE_LANGS) {
       const a = await within(resolvePlacePage(lang, "koeln", prod({ cards: "hang" })), PLACE_PAGE_CARDS_MS + 50);
       expect(loading(a), lang).toBe(true);

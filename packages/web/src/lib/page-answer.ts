@@ -26,6 +26,7 @@ import { roadAddress, roadPath } from "../site/roads.js";
 import { stateAddress, statePath } from "../site/states.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { DEGRADED_HEADER, degradedPage, notAPerson } from "./degraded.js";
+import { logLine } from "./log.js";
 import { forgetGone } from "./page-held.js";
 import { SETTINGS } from "./settings.js";
 
@@ -45,7 +46,13 @@ type PageState = { readonly state: "current" } | NoPage;
  * The page's one address, and since when its source no longer lists its object: for the time viafrei-api waits before it
  * calls it closed, the page stands with the last facts known and says so (owner 2026-12-28).
  */
-type Current = { readonly state: "current"; readonly path: Path; readonly lastReportedAt?: string };
+type Current = {
+  readonly state: "current";
+  readonly path: Path;
+  readonly lastReportedAt?: string;
+  /** The parts the page's body still waits for when its head can leave; none for a page resolved whole. */
+  readonly whole?: Promise<unknown>;
+};
 /** What a resolver answers: the page (`P`), or why there is none at the address asked for. `chosen`: a filter form's fields, answered at the address of the choice (303). */
 export type PageAnswer<P> = (Current & P) | NoPage | { readonly state: "chosen"; readonly to: Path };
 
@@ -161,6 +168,17 @@ function noPageWords(lang: Lang, kind: Kind, s: { readonly state: "ended" | "unk
   return { lang, code: codeOf(s), title: t(lang, words.title), text: t(lang, words.text), near };
 }
 
+/** Whether a page's body came; why not is logged. */
+async function cameWhole(kind: ObjectKind, whole: Promise<unknown> | undefined): Promise<boolean> {
+  try {
+    await whole;
+    return true;
+  } catch (err) {
+    logLine(40, { kind: "page_not_whole", key: kind, err }, "a page's body did not come: no page without it for a client that is no person");
+    return false;
+  }
+}
+
 /** What `objectPage` reads of Astro's global in a route. */
 type Route = { readonly params: Params; readonly url: URL; readonly request: Request; readonly locals: Pick<App.Locals, "noPage" | "lastReportedAt">; readonly rewrite: (to: string) => Promise<Response> };
 
@@ -179,6 +197,8 @@ export function noPageAnswer(astro: Pick<Route, "request" | "locals" | "rewrite"
  * An object's page or the whole answer in its place: the route returns a `Response` as it is and renders anything else.
  * A page stands at one address: asked for under any other form of it (a slash at the end, an encoded letter) it is the
  * 301 there, the query kept. A copy held of an address that no longer holds its page is dropped (`lib/page-held.ts`).
+ * A person's page leaves with its head and fills in the same answer. Whoever keeps or judges an answer (a crawler, a
+ * script) gets the whole page or none: a page whose body did not come is untold, never a 200 with what stands in its place.
  */
 export async function objectPage<P>(astro: Route, kind: ObjectKind, resolve: (lang: Lang) => Promise<PageAnswer<P>>): Promise<Response | Extract<PageAnswer<P>, { state: "current" }> & { readonly lang: Lang }> {
   const lang = astro.params["lang"] ?? "";
@@ -186,6 +206,7 @@ export async function objectPage<P>(astro: Route, kind: ObjectKind, resolve: (la
   const a = await resolve(lang);
   if (a.state === "current") {
     if (a.path === astro.url.pathname) {
+      if (notAPerson(astro.request.headers) && !(await cameWhole(kind, a.whole))) return untoldAnswer(lang, astro.request);
       astro.locals.lastReportedAt = a.lastReportedAt;
       return { ...a, lang };
     }

@@ -196,5 +196,5 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   cards.catch(() => undefined);
   // the head's facts and name, as the fragment writes them (`renderStationSections`), from the page's own reads
   const located = await location;
-  return { state: "current", ...lastReportedOf(r), slug: a.slug, path: stationPath(lang, a.slug), variant: [...params.keys()].length > 0, name: stationHeadOf(stationNameHtml(h.name)).name, facts: stationFactsOf(lang, s, located), point: at !== null, cards };
+  return { state: "current", ...lastReportedOf(r), slug: a.slug, path: stationPath(lang, a.slug), variant: [...params.keys()].length > 0, name: stationHeadOf(stationNameHtml(h.name)).name, facts: stationFactsOf(lang, s, located), point: at !== null, cards, whole: cards };
 }

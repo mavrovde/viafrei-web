@@ -42,7 +42,7 @@ export async function resolveStatePage(lang: Lang, raw: string, api: StateApi): 
   const html = parts.then((p) => renderStatePage(lang, code, { roads, ...p }, api.now?.() ?? new Date()));
   // its failure is the page body's to log and show (`streamedBlock`): marked handled until the body awaits it
   html.catch(() => undefined);
-  return { state: "current", path: statePath(lang, a.slug), slug: a.slug, code, html };
+  return { state: "current", path: statePath(lang, a.slug), slug: a.slug, code, html, whole: html };
 }
 
 /** The index: one read per Land; 503 only when none answers (a Land that does not is its unknown row). */

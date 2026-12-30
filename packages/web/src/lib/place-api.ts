@@ -18,7 +18,7 @@ import { placeCardsArea, type PlaceOutside, placeCardsNow, renderPlaceCards } fr
 import { namedPointOf } from "../blocks/place-cards.js";
 import { stationLinksOf } from "../features/place/station-links.js";
 import { placeChargingFilter, placeChargingReads } from "../features/place/charging-read.js";
-import { readPlaceCards, readPlaceCardsBundle } from "../features/place/reads.js";
+import { blockReads, readPlaceCards, readPlaceCardsBundle } from "../features/place/reads.js";
 import { speedCellAt } from "../features/place/speed-read.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { contextOf, readBlock } from "../blocks/common.js";
@@ -104,6 +104,8 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   // waited for a short time of its own (`PLACE_SPEED_TOWN_WAIT_MS`)
   const speedTownRead = typeof key === "string" ? readTownSpeed(o.cache, lang, speedCellAt(at), key.slice("ags:".length), left) : Promise.resolve(undefined);
   const [cardReads, ev, punct, speedTown] = await Promise.all([cards, placeChargingReads(o.cache, lang, at, filter, left), punctRead, speedTownRead]);
+  // not one card came: a failed read, never a page of nothing but errors
+  if (blockReads(cardReads).every((r) => r === null || r === undefined)) return { kind: "failed" };
   const chargingFilter = placeChargingFilter(filter, cardReads.charging, ev);
   const reads = { ...cardReads, ...(punct ?? {}), ...(speedTown === undefined ? {} : { speedTown }) };
   const stations = await stationLinksOf(o.cache, reads.stops, Math.max(1, endsAt - Date.now()));

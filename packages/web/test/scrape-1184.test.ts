@@ -1,6 +1,7 @@
 /**
  * #1184 (phase 1, the shell's half): a place page whose cards did not arrive (the API refused the read, a 503 at once)
- * is a 200 with the cards loading, named from the place catalogue — never a 503, and never for a crawler.
+ * is a person's 200 with the cards loading, named from the place catalogue. Who keeps the answer gets it whole or not at
+ * all (viafrei-web#358): untold, at once, over which a verified crawler's last copy is replayed (`verifiedReplay`).
  */
 import { describe, expect, it } from "vitest";
 import { resolvePlacePage } from "../src/lib/place-page.js";
@@ -30,7 +31,7 @@ describe("#1184: a place page whose cards the API refused", () => {
   });
 });
 
-/** AC 4: every named crawler gets a 200 place page while the API refuses the cards (a walk holds the pool). */
+/** Every named crawler, while the API refuses the cards (a walk holds the pool). */
 const CRAWLERS = [
   "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
   "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
@@ -43,11 +44,11 @@ const CRAWLERS = [
   "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
   "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
 ];
-describe("#1184 AC 4: search engines are never refused", () => {
-  it.each(CRAWLERS)("%s gets a 200 page inside the budget with the cards refused", async (ua) => {
+describe("a crawler never gets a place page without its cards", () => {
+  it.each(CRAWLERS)("%s is told to come again, at once", async (ua) => {
     const t0 = Date.now();
     const a = await page({ "user-agent": ua });
     expect(Date.now() - t0).toBeLessThan(500);
-    expect(a.state).toBe("current");
+    expect(a).toEqual({ state: "untold" });
   });
 });

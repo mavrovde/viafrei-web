@@ -158,7 +158,7 @@ async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, ap
   const late = handled(Promise.all([r.page, area]).then(([p, a]): MotorwayLate => ({ html: p.html, ...(a === undefined ? {} : { area: a }) })));
   const path = exit === null ? motorwayPath(lang, road) : motorwayExitPath(lang, road, exit);
   // a search is a variant: an ordinary, shareable page, never indexed, whatever its text (a bare or junk `?find=` too)
-  return { state: "current", road, head: r.head.html, variant: find !== null, path, late, ...((await verdict) === "unknown" ? { undecided: true as const } : {}) };
+  return { state: "current", road, head: r.head.html, variant: find !== null, path, late, whole: late, ...((await verdict) === "unknown" ? { undecided: true as const } : {}) };
 }
 
 /**
