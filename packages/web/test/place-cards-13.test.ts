@@ -735,13 +735,14 @@ describe("a point's low-emission zone block, today's rules", () => {
     // no entry: the asked town comes back uncovered, which is not that it has no zone
     expect(zoneOf("de", zoneRead({ zones: [], zoneVerdict: unknown, zoneCity: { name: "Köln", zone: null, plakette: null, covered: false } }))).toBe("");
     expect(zoneOf("de", null)).toContain(BLOCKS_COPY.de.mw.cards.unread);
-    // our own warning that comes with it is said there, in every language, and stands whole with the sources
+    // our own warning that comes with it changes nothing: the page says nothing of a zone, so there is nothing to warn of
     const caveat = "Achtung: Für Köln liegt uns keine Umweltzonen-Grenze vor. Daraus folgt NICHT, dass Sie dort ohne Plakette fahren dürfen — es kann dort eine Umweltzone geben; maßgeblich ist die Beschilderung (Zeichen 270.1), die vollständige Liste der Zonen führt das Umweltbundesamt.";
-    const bare = zoneRead({ zones: [], zoneVerdict: unknown });
-    const warned: BlockRead = { ...bare, meta: { ...bare.meta, notes: { condition: [caveat], purpose: [] } } };
+    const warned = (r: BlockRead): BlockRead => ({ ...r, meta: { ...r.meta, notes: { condition: [caveat], purpose: [] } } });
+    for (const lang of LANGS) expect(zoneOf(lang, warned(zoneRead({ zones: [], zoneVerdict: unknown }))), lang).toBe("");
+    // where the block stands, its few words stand in it, and the whole of it with the sources
     for (const lang of LANGS) {
       const said = BLOCKS_COPY[lang].sources.caution.zone_unknown;
-      const h = zoneOf(lang, warned);
+      const h = zoneOf(lang, warned(zoneRead({ zones: [ROW], zoneVerdict: VERDICT })));
       expect(all(h, "[data-said]").map((x) => text(x).toLocaleLowerCase(lang)), lang).toEqual([`${said}.`.toLocaleLowerCase(lang)]);
       const line = cardSourcesRewriter();
       const left = line.piece(h) + line.rest();

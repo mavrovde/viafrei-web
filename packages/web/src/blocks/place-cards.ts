@@ -405,7 +405,7 @@ function zoneAskHtml(lang: Lang, asked: string | null): string {
   return `<p class="pcard__ask"><span class="pcard__asklabel">${esc(BLOCKS_COPY[lang].place.ask.label)}:</span> <q class="pcard__q">${q}</q></p>`;
 }
 
-/** Our own warning that no zone we know is no "all clear", in the words the data steward allows, where the answer carries it: said here (`data-said`), not on the line of sources, which holds the note whole. */
+/** Our own warning that no zone we know is no "all clear", in the words the data steward allows, where the answer carries it and the block says something of a zone: said here (`data-said`), not on the line of sources, which holds the note whole. Where the page says nothing of a zone there is nothing to warn of. */
 function zoneUnknownHtml(lang: Lang, r: BlockRead): string {
   if (!r.meta.notes.condition.some((n) => cautionsOf(n)?.includes("zone_unknown"))) return "";
   const words = BLOCKS_COPY[lang].sources.caution.zone_unknown;
@@ -432,8 +432,7 @@ function zoneOf(lang: Lang, r: BlockRead, town: string | null, centre: boolean):
   if (!isObj(r.data)) return "";
   if (town === null && !(isObj(r.data["zoneVerdict"]) && r.data["zoneVerdict"]["kind"] === "inside")) return "";
   const { boundary, sentence, entry } = zoneSentencesOf(lang, r.data, { town, centre });
-  const unknown = zoneUnknownHtml(lang, r);
-  if (boundary === "" && sentence === "" && unknown === "") return "";
+  if (boundary === "" && sentence === "") return "";
   const z = BLOCKS_COPY[lang].place.zone;
   const reviewed = str(r.data["reviewedOn"]);
   const reviewedHtml = reviewed === null ? "" : note(fill(z.reviewed, { d: calendarDay(reviewed, lang) }));
@@ -441,7 +440,7 @@ function zoneOf(lang: Lang, r: BlockRead, town: string | null, centre: boolean):
     lang,
     noteOf(boundary) +
     noteOf(sentence) +
-    unknown +
+    zoneUnknownHtml(lang, r) +
     reviewedHtml +
     zoneAskHtml(lang, town ?? entry?.name ?? null) +
     `<footer class="place__rulessrc">${footOf(lang, r, [r.data])}</footer>`,

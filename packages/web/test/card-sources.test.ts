@@ -198,6 +198,14 @@ describe("the credits of a card", () => {
       const next = page(`${hidden}<article id="n">4${credits([BKG])}</article>`);
       expect([all(next, "#n .sources__notice").length, all(next, ".sources__notice").length], hidden).toEqual([1, 1]);
     }
+    // nor does what nobody sees: a template, an element with `hidden`, the card's own too
+    for (const unseen of [`<template><article id="t">5${credits([BKG, LAND])}</article></template>`, `<div class="hidden" hidden><div>x</div><article id="t">5${credits([BKG, LAND])}</article></div>`, `<article id="t" hidden>5${credits([BKG, LAND])}</article>`]) {
+      const html = page(`${unseen}<article id="n">4${credits([BKG])}</article><footer>${pageCreditsOf(credits([LAND]), "end")}</footer>`);
+      expect([all(html, "#n .sources__notice").length, all(html, ".sources__notice").length], unseen).toEqual([1, 1]);
+      expect(text(all(html, ".sources__view").at(-1)!), unseen).toBe("© Land Muster 2026, Daten verändert");
+    }
+    // the word in a class or a value, or on an element without an end, hides nothing
+    expect(all(page(`<input type="text" hidden><div class="hidden" title=" hidden "><article id="t">5${credits([BKG])}</article></div>`), "#t .sources__notice")).toHaveLength(1);
     // an open fold hides nothing
     expect(all(page(folded.replace("<details>", "<details open>")), "#y .sources__notice")).toHaveLength(1);
     // a figure a script fills holds it inside its finished line alone

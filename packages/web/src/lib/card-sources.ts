@@ -5,8 +5,8 @@
  * figure caption or aside is what the credits belong to, and at last the page. A part loaded into a page has its own.
  *
  * The page's own line comes last and names in view only what no line above it does (`pageCreditsOf`). A publisher's own notice
- * (the BKG's) stands in view once on a page: at the first card with its data that is neither folded nor replaced later (a
- * card that refreshes, a box marked `data-swapped`), else on the page's own line, also when only cards loaded later may
+ * (the BKG's) stands in view once on a page: at the first card with its data that is neither out of sight (in a closed fold,
+ * a `<template>`, an element with `hidden`) nor replaced later (a card that refreshes, a box marked `data-swapped`), else on the page's own line, also when only cards loaded later may
  * hold its data. A part loaded into a page holds it inside alone, so that putting it in place takes no notice away.
  *
  * It reads a document that arrives in pieces, each holding every element it starts whole (`lib/html-stream.ts`), and holds
@@ -60,8 +60,15 @@ const LOADS = /\/fragment\/(?!suggest|station-suggest|search|island)[a-z]/u;
 /** The register's line whose publisher's own notice (the places' and Länder's) a card loaded later may owe. */
 const OWED = BUILT_CREDITS.find((c) => inViewOf(licenceNameOf(c), c.text).form === "notice");
 const REPLACED = /\sdata-card="/u;
-const SWAPPED = /\sdata-swapped(?=[\s=]|$)/u;
-const OPEN = /\sopen(?=[\s=]|$)/u;
+/** An element without an end. */
+const VOID = /^(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/u;
+const VALUES = /"[^"]*"|'[^']*'/gu;
+/** What an element does to the lines in it: `unseen` until somebody opens or a script shows it, `swapped` where a script fills it anew. */
+function veilOf(tag: string, attrs: string): "unseen" | "swapped" | null {
+  const names = attrs.replace(VALUES, "").split(/[\s=]+/u);
+  if (tag === "template" || (tag === "details" && !names.includes("open")) || (names.includes("hidden") && !VOID.test(tag))) return "unseen";
+  return names.includes("data-swapped") ? "swapped" : null;
+}
 
 /** `whole`: a page; false: a part loaded into one. */
 export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
@@ -73,9 +80,8 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
     loads = LOADS.test(tail + s);
     tail = (tail + s).slice(-40);
   };
-  /** The folds the reader is in, each open or not, and how deep in a box a script fills anew. */
-  const folds: boolean[] = [];
-  let swapped = 0;
+  /** The elements around that hide their lines or are filled anew, each with how deep in elements of its tag the reader is. */
+  let veils: { readonly tag: string; readonly kind: "unseen" | "swapped"; depth: number }[] = [];
   /** The page's own line takes the notices the lines above held back, and the gazetteer's where a card loaded later may hold its data. */
   const settle = (sources: CardSources, page: PageView): void => {
     const owed = OWED === undefined ? "" : registerCreditHtml(OWED, lang);
@@ -87,8 +93,8 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
   const lineOf = (scope: Scope): string => {
     const own = scope === scopes[0];
     if (own && view !== null) settle(scope.sources, view);
-    const counts = own || (!folds.includes(false) && !scopes.some((x) => x.replaced));
-    return scope.sources.html(lang, { said: scope.html, page: view, counts, lasts: own || (counts && swapped === 0), last: own || scope.list });
+    const counts = own || (!veils.some((v) => v.kind === "unseen") && !scopes.some((x) => x.replaced));
+    return scope.sources.html(lang, { said: scope.html, page: view, counts, lasts: own || (counts && veils.length === 0), last: own || scope.list });
   };
   // a whole page says its language, the credits of a part theirs
   let lang: Lang = "de";
@@ -120,8 +126,9 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
       const said = / lang="([a-z]{2})[-"]/u.exec(attrs)?.[1] ?? "";
       if (isLang(said)) lang = said;
     }
-    if (tag === "details") folds.push(OPEN.test(attrs));
-    if (tag === "div" && (swapped > 0 || SWAPPED.test(attrs))) swapped++;
+    for (const v of veils) if (v.tag === tag) v.depth++;
+    const kind = veilOf(tag, attrs);
+    if (kind !== null) veils.push({ tag, kind, depth: 1 });
     const scope = top();
     if (tag === scope.tag) scope.depth++;
     const card = tag === "article" || CARDS.test(attrs);
@@ -133,8 +140,8 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
     else text(whole);
   };
   const left = (tag: string): void => {
-    if (tag === "details") folds.pop();
-    if (tag === "div" && swapped > 0) swapped--;
+    for (const v of veils) if (v.tag === tag) v.depth--;
+    veils = veils.filter((v) => v.depth > 0);
   };
   const closed = (tag: string, whole: string): void => {
     const scope = top();

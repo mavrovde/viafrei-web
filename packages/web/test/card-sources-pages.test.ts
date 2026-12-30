@@ -170,7 +170,7 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
 
 /** The lines whose names count as shown: nobody has to open a fold for them, and no refresh of a card replaces them. */
 function shownLines(root: El): ReadonlySet<El> {
-  const hidden = new Set([...all(root, "details").filter((d) => !("open" in d.attrs)), ...all(root, "[data-card]")].flatMap((x) => all(x, ".sources__line")));
+  const hidden = new Set([...all(root, "details").filter((d) => !("open" in d.attrs)), ...all(root, "[data-card]"), ...all(root, "[hidden]"), ...all(root, "template")].flatMap((x) => all(x, ".sources__line")));
   return new Set(all(root, ".sources__line").filter((l) => !hidden.has(l)));
 }
 /** The names in view of a line, without the words after them. */

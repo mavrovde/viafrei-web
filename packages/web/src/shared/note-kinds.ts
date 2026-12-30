@@ -27,7 +27,7 @@ const LEGAL_FRAME = /\bveröffentlicht auf Grundlage der Rahmenrichtlinie\b|\bpu
 
 /** What the steward read beside a kind and found nothing to warn of: where the data is from, how it is printed, where more stands. */
 const HARMLESS: readonly RegExp[] = [
-  /^\([^()]*\)$/u,
+  /^\([^()]*\)\.?$/u,
   /\bvia Mobilithek\.$/u,
   /\bkein Anspruch auf regelmäßige und vollständige Datenlieferungen\.$|\bno entitlement to regular and complete deliveries\.$/u,
   /^Es gelten die Nutzungsbedingungen, Abschnitt 2: \S+$|^ViaFrei's terms of use, section 2, apply: \S+$/u,
@@ -36,7 +36,7 @@ const HARMLESS: readonly RegExp[] = [
   /^Höhen und Gewichte der VMZ Bremen stehen hier so, wie sie veröffentlicht sind\b|^VMZ Bremen's heights and weights are shown as published\b/u,
   /^Fehlt eine Angabe, heißt das nicht, dass keine Beschränkung besteht\.$|^A missing entry does not mean there is no restriction\.$/u,
   /^Das Netz ist die Zusammenstellung des LBV\b|^es nennt keine zulässigen Maße, Gewichte oder Achslasten\b/u,
-  /^The network is the LBV's compilation\b|^it states no permitted dimensions, weights or axle loads\b/u,
+  /^The network is the LBV's compilation\b|^it names no permitted dimensions, weights or axle loads\b/u,
   /^Der Meldungstext wird ungekürzt und nur aktuell wiedergegeben\.$|^The message text is shown unabridged and only while current\.$/u,
   /^Verkehrslage laut Stadt [\p{L} -]+\.$|^Traffic state according to the City of [\p{L} -]+\.$/u,
 ];
@@ -47,7 +47,8 @@ const ENDS = /(?<=;)\s+|(?<=[.!?][“”"]?)(?<!\bSt\.)\s+(?=[\p{Lu}„“"(])/u
 
 /**
  * The kinds of a note, none for one on the legal frame alone; null for one that says anything whose kind is not known.
- * It is judged statement by statement, so that a second warning behind a known one is not taken inside unread.
+ * It is judged statement by statement, so that a second warning behind a known one is not taken inside unread. Its limit: a
+ * statement ends at a full stop or a semicolon, so a second warning behind a comma or a dash is taken inside with the first.
  */
 export function cautionsOf(note: string): readonly Caution[] | null {
   const statements = note.trim().split(ENDS).map((x) => x.replace(QUOTED, "")).map((x) => ({ said: CAUTIONS.filter((k) => WORDS[k].test(x)), frame: LEGAL_FRAME.test(x), harmless: HARMLESS.some((re) => re.test(x)) }));
