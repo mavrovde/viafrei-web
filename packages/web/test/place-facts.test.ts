@@ -2,6 +2,7 @@
  * The facts of a place (`features/facts`): who may use it beside its name, what holds now, and the rest behind one tap —
  * from today's API, which has none of them, and from the coming one, whose every nullable member may be null. SYNTHETIC rows.
  */
+import { all as elements, first, text as textIn } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { stationOf } from "../src/blocks/place-fuel.js";
 import { motorwayFuelStationOf } from "../src/blocks/motorway-fuel.js";
@@ -136,15 +137,15 @@ describe("every fact behind one tap", () => {
     expect([all({}), all({ openingHours: null, fee: null, factsReadAt: "2026-12-30T04:00:00Z" })]).toEqual(["", ""]);
   });
   it("quotes hours that could not be read, and says what holidays do", () => {
-    expect(factsHtml("en", factsOf({ openingHours: { alwaysOpen: null, times: null, publicHolidays: "not_stated", exceptions: [], text: "nach <Absprache>" } }, NOW), NOW)).toContain('<q lang="de">nach &lt;Absprache&gt;</q>');
+    const quote = first(factsHtml("en", factsOf({ openingHours: { alwaysOpen: null, times: null, publicHolidays: "not_stated", exceptions: [], text: "nach <Absprache>" } }, NOW), NOW), "q")!;
+    expect([quote.attrs["lang"], textIn(quote)]).toEqual(["de", "nach <Absprache>"]);
     expect(all({ openingHours: { ...HOURS, publicHolidays: "closed", exceptions: [] } })).toContain("closed on public holidays");
     expect(all({ openingHours: { ...HOURS, publicHolidays: "later value", exceptions: [{ from: null, to: null, open: null, text: "bei Schnee zu" }] } })).toMatch(/public holidays not stated bei Schnee zu$/u);
     expect(all({ openingHours: { alwaysOpen: null, times: [], publicHolidays: "not_stated", exceptions: [], text: null } })).toBe("");
   });
   it("links a telephone and a website, and no address that is none", () => {
     const html = factsHtml("de", factsOf({ phone: "+49 (0)2404 123-0", website: "https://www.parken.example/alsdorf", wheelchair: "partial", maxHeightM: 2.1 }, NOW), NOW);
-    expect(html).toContain('href="tel:+4924041230"');
-    expect(html).toContain('<a href="https://www.parken.example/alsdorf" rel="nofollow noopener noreferrer" translate="no">parken.example</a>');
+    expect(elements(html, "a").map((a) => [a.attrs["href"], a.attrs["rel"], textIn(a)])).toEqual([["tel:+4924041230", undefined, "+49 (0)2404 123-0"], ["https://www.parken.example/alsdorf", "nofollow noopener noreferrer", "parken.example"]]);
     expect(text(html)).toContain(`${BLOCKS_COPY.de.facts.label.wheelchair} ${BLOCKS_COPY.de.facts.wheelchair.partial}`);
     expect(text(html)).toContain("2,10 m");
     expect(factsHtml("de", factsOf({ website: "javascript:alert(1)" }, NOW), NOW)).toBe("");
