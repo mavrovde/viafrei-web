@@ -12,7 +12,7 @@ import { chargingBlockHtml } from "../src/features/charging/block.js";
 import { renderChargingPage } from "../src/features/charging/page.js";
 import { siteOf } from "../src/features/charging/site.js";
 import { factsOf } from "../src/features/facts/facts.js";
-import { hoursText, websiteUrl } from "../src/features/facts/graph.js";
+import { hoursText, websiteUrls } from "../src/features/facts/graph.js";
 import { factsHtml, nowHtml } from "../src/features/facts/html.js";
 import { moreLabel, moreSaid } from "../src/features/facts/more.js";
 import { type Group, groupOf } from "../src/features/facts/table.js";
@@ -21,6 +21,7 @@ import { mappedItem } from "../src/features/place/parking-osm.js";
 import { poiHits } from "../src/features/search/places.js";
 import { parseSearchQuery } from "../src/features/search/query.js";
 import { aroundCard } from "../src/features/station/around.js";
+import { parkingRow } from "../src/features/place/parking-rows.js";
 import { osmParkingHtml } from "../src/features/motorway/parking-rows.js";
 import { energyHeadOf } from "../src/lib/energy-page.js";
 import { openingSpecs } from "../src/shared/opening-spec.js";
@@ -33,11 +34,13 @@ import type { Schema } from "./schema-violations.js";
 type Row = Record<string, unknown>;
 const NOW = new Date("2026-12-30T12:00:00Z");
 const json = (name: string): unknown => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"));
-const NEXT = json("api-next-schemas.json") as { readonly moreFacts: readonly string[]; readonly schemas: Readonly<Record<string, Schema>> };
+const NEXT = json("api-next-schemas.json") as { readonly running: { readonly members: Readonly<Record<string, readonly string[]>> }; readonly moreFacts: readonly string[]; readonly schemas: Readonly<Record<string, Schema>> };
 const PINNED = (json("api-openapi.json") as { readonly components: { readonly schemas: Readonly<Record<string, Schema>> } }).components.schemas;
 const membersOf = (s: Schema | undefined): Readonly<Record<string, Schema>> => (s?.["properties"] ?? {}) as Readonly<Record<string, Schema>>;
 const nullableOf = (schema: string): string[] => Object.entries(membersOf(NEXT.schemas[schema])).flatMap(([k, s]) => (Array.isArray(s["type"]) && s["type"].includes("null") ? [k] : []));
-const text = (html: string): string => html.replace(/<\/?(?:dt|dd|div|summary|span|li|p)\b[^>]*>/gu, " ").replace(/<[^>]+>/gu, "").replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
+/** As a reader sees it: the place's name in a fold's line is for a screen reader alone (`spoken`). */
+const spoken = (html: string): string => html.replace(/<\/?(?:dt|dd|div|summary|li|p)\b[^>]*>/gu, " ").replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ").trim();
+const text = (html: string): string => html.replace(/<span class="visually-hidden">: (?:<span[^>]*>[^<]*<\/span>|[^<])*<\/span>/gu, "").replace(/<\/?(?:dt|dd|div|summary|span|li|p)\b[^>]*>/gu, " ").replace(/<[^>]+>/gu, "").replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
 const read = (data: unknown): BlockRead => answer(data, [credit("osm")]) as unknown as BlockRead;
 
 const lines = (x: Row, group: Group, lang: "de" | "en" = "de"): string[] => all(nowHtml(lang, factsOf(x, NOW, group), NOW), ".pcard__now").map((e) => textIn(e));
@@ -51,7 +54,7 @@ describe("the two lines, by the kind of the place", () => {
     ["a filling station of OpenStreetMap", OSM_FUEL, "fuel", ["Offen bis 20:00", "Laden · Druckluft"]],
     ["a doctor", { ...NEED, moreFacts: { speciality: "general;internal", level: "2" } }, "health", ["Fachgebiet: Allgemeinmedizin, Innere Medizin · Offen bis 20:00", "Rollstuhlgerecht: ja · Ebene (0 = Erdgeschoss): 2"]],
     ["a bank", { ...NEED, moreFacts: { cash_machine: "yes" } }, "office", ["Offen bis 20:00", "Geldautomat · Rollstuhlgerecht: ja"]],
-    ["a hotel", { ...NEED, moreFacts: { stars: 3, internet_access: "wlan", dogs: "leashed" } }, "lodging", ["Sterne: 3 · Internet (WLAN)", "Rollstuhlgerecht: ja · Hunde erlaubt: angeleint"]],
+    ["a hotel", { ...NEED, moreFacts: { stars: 3, internet_access: "wlan", dogs: "leashed" } }, "lodging", ["Sterne: 3 · Internet: WLAN", "Rollstuhlgerecht: ja · Hunde erlaubt: angeleint"]],
     ["a car park", { ...SITE, maxHeight: { centimetres: 200, unlimited: false } }, "carPark", ["Offen bis 20:00 · Gebührenpflichtig", "Höchstparkdauer: 2 Stunden · Höchste Einfahrt: 2,00 m · 120 Plätze · Behindertenstellplätze: 3"]],
   ])("%s", (_, row, group, said) => {
     expect(lines(row, group)).toEqual(said);
@@ -90,17 +93,102 @@ describe("behind the tap", () => {
   });
   it("the condition of a fee and the vehicles a place is open to, in words", () => {
     const said = fold(UNNAMED, "carPark");
-    expect(said).toContain("Preis gebührenpflichtig · kostenlos: Parkdauer &lt; 2 Stunden");
+    expect(said).toContain("Preis kostenlos · gebührenpflichtig: Mo–Fr 08:00–18:00 · kostenlos: Parkdauer &lt; 2 Stunden");
     expect(said).toContain("Wohnmobile nur für Kunden");
     expect(said).toContain("Nein bewacht, Lkw");
     const cond = (condition: string): string => fold({ fee: { charged: null, text: null, hours: null, condition } }, "carPark");
-    expect(cond("yes @ (Mo-Fr 08:00-18:00); no @ (stay <= 30 min)")).toContain("Preis gebührenpflichtig: Mo-Fr 08:00-18:00 · kostenlos: Parkdauer &lt;= 30 Minuten");
+    expect(cond("yes @ (Mo-Fr 08:00-18:00); no @ (stay <= 30 min)")).toContain("Preis gebührenpflichtig: Mo–Fr 08:00–18:00 · kostenlos: Parkdauer &lt;= 30 Minuten");
     expect(cond("members @ (Su)")).toContain("Preis members @ (Su)");
     expect(cond("no @ (stay < 2 hours) or so")).toContain("Preis no @ (stay &lt; 2 hours) or so");
   });
   it("a website that is no address of the web is none", () => {
-    expect([websiteUrl("javascript:alert(1)"), websiteUrl("markt"), websiteUrl(null), websiteUrl("http://a.example")]).toEqual([null, null, null, "http://a.example/"]);
+    expect(["javascript:alert(1)", "markt", null, "http://a.example", "https://a.example;b.example"].map((x) => websiteUrls(x))).toEqual([[], [], [], ["http://a.example/"], []]);
     expect(fold({ operator: "X", website: "javascript:alert(1)" }, "shop")).toBe("Alle Angaben Betreiber X");
+  });
+});
+
+const fee = (condition: string | null, o: Row = {}): Row => ({ fee: { charged: null, text: null, hours: null, condition, ...o } });
+const FEE_LINE = /^Alle Angaben Preis (.*?)(?: Nicht angegeben.*)?$/u;
+describe("a fee under conditions, as the API gives them", () => {
+  it.each<[string, string | undefined, string]>([
+    ["no; yes @ (Mo-Fr 08:00-18:00)", "Zeitweise gebührenpflichtig", "kostenlos · gebührenpflichtig: Mo–Fr 08:00–18:00"],
+    ["yes @ (Mo-Fr 08:00-18:00); no", "Zeitweise gebührenpflichtig", "kostenlos · gebührenpflichtig: Mo–Fr 08:00–18:00"],
+    ["yes @ (Mo-Sa,PH 08:00-18:00)", "Zeitweise gebührenpflichtig", "gebührenpflichtig: Mo–Sa, Feiertage 08:00–18:00"],
+    ["yes; no @ (stay < 30 min)", "Unter Bedingungen kostenlos", "gebührenpflichtig · kostenlos: Parkdauer &lt; 30 Minuten"],
+    ["no @ (stay < 2 hours)", "Unter Bedingungen kostenlos", "kostenlos: Parkdauer &lt; 2 Stunden"],
+    ["yes @ (stay > 3 months)", "Zeitweise gebührenpflichtig", "gebührenpflichtig: stay &gt; 3 months"],
+    ["yes @ (stay > 2 weeks); no", "Zeitweise gebührenpflichtig", "kostenlos · gebührenpflichtig: stay &gt; 2 weeks"],
+    ["no @ (stay < 90 mins)", "Unter Bedingungen kostenlos", "kostenlos: Parkdauer &lt; 90 Minuten"],
+    ["no @ (stay <= 1 d)", "Unter Bedingungen kostenlos", "kostenlos: Parkdauer &lt;= 1 Tag"],
+    ["no @ (Apr-Oct 08:00-18:00)", "Unter Bedingungen kostenlos", "kostenlos: Apr-Oct 08:00-18:00"],
+    ["yes; yes @ (Su)", "Gebührenpflichtig", "gebührenpflichtig · gebührenpflichtig: So"],
+    ["yes; no", undefined, "yes; no"],
+    ["no; members @ (Su)", undefined, "no; members @ (Su)"],
+    ["no @ (stay < 2 hours", undefined, "no @ (stay &lt; 2 hours"],
+  ])("%s", (condition, line, inFold) => {
+    expect(lines(fee(condition), "carPark")[0]).toBe(line);
+    expect(FEE_LINE.exec(fold(fee(condition), "carPark"))?.[1]).toBe(inFold);
+  });
+  it("a fee with its hours is one at times, also on the card; free is free", () => {
+    expect(lines(fee(null, { charged: true, hours: "Mo-Fr 08:00-18:00; Sa 08:00-12:00" }), "carPark")).toEqual(["Zeitweise gebührenpflichtig"]);
+    expect(fold(fee(null, { charged: true, hours: "Mo-Fr 08:00-18:00; Sa 08:00-12:00" }), "carPark")).toContain("Preis gebührenpflichtig · Mo–Fr 08:00–18:00; Sa 08:00–12:00");
+    expect(fold(fee(null, { hours: "werktags 8-18 Uhr" }), "carPark")).toContain("Preis „werktags 8-18 Uhr“");
+    expect(lines(fee(null, { hours: "werktags 8-18 Uhr" }), "carPark")).toEqual(["Zeitweise gebührenpflichtig"]);
+    expect([lines(fee(null, { charged: false }), "carPark"), lines(fee(null, { text: "1 Euro" }), "carPark")]).toEqual([["Kostenlos"], []]);
+  });
+  it.each(LIVE_LANGS)("%s says it in words of its own, without a word of the notation", (lang) => {
+    const html = factsHtml(lang, factsOf(fee("no; yes @ (Mo-Fr 08:00-18:00)"), NOW, "carPark"), NOW);
+    expect(text(html)).not.toMatch(/@|yes|\bMo-Fr\b/u);
+    const c = BLOCKS_COPY[lang].facts;
+    expect(new Set([c.free, c.paid, c.paidAtTimes, c.freeAtTimes]).size).toBe(4);
+  });
+});
+
+describe("values as they are stated", () => {
+  const more = (moreFacts: Row, lang: "de" | "en" = "de"): string => fold({ moreFacts }, "other", lang).replace(/ Nicht angegeben.*| Not stated.*/u, "");
+  it("internet by its kind, wireless only where it is", () => {
+    expect(["wlan", "terminal", "wired", "wlan;terminal", "yes", "service", "no"].map((internet_access) => more({ internet_access }))).toEqual(
+      ["Internet WLAN", "Internet Computer vor Ort", "Internet per Kabel", "Internet WLAN, Computer vor Ort", "Ja Internet", "Ja Internet", "Nein Internet"].map((x) => `Alle Angaben ${x}`),
+    );
+    expect(lines({ moreFacts: { internet_access: "yes" } }, "lodging")).toEqual(["Internet"]);
+    expect(more({ internet_access: "pigeon" })).toBe("");
+  });
+  it("the kitchen's hours in the page's days, else quoted; levels and networks one after the other", () => {
+    expect(more({ kitchen_hours: "Mo-Fr 11:00-14:00,17:00-22:00; Sa,Su 12:00-22:00" }, "en")).toBe("All details Kitchen hours Mon–Fri 11:00–14:00, 17:00–22:00; Sat, Sun 12:00–22:00");
+    expect([more({ kitchen_hours: "12:00-21:00" }), more({ kitchen_hours: "Sa-Mo 12:00-21:00" }), more({ kitchen_hours: "Mo-Su" })]).toEqual(["Alle Angaben Küchenzeiten 12:00–21:00", "Alle Angaben Küchenzeiten Mo, Sa, So 12:00–21:00", "Alle Angaben Küchenzeiten täglich"]);
+    for (const raw of ["Mo-Fr 11:00+", "bis 22 Uhr", "SH off", "Mo-Fr 11:00-14:00; Aug off"]) expect(more({ kitchen_hours: raw })).toBe(`Alle Angaben Küchenzeiten „${raw}“`);
+    expect(more({ level: "0;1", network: "A-Netz; B-Netz" })).toBe("Alle Angaben Ebene (0 = Erdgeschoss) 0, 1 Netz A-Netz, B-Netz");
+  });
+  it("a dessert is no cake", () => {
+    expect(lines({ cuisine: ["dessert", "cake"] }, "food")).toEqual(["Küche: Desserts, Kuchen"]);
+  });
+  it.each(LIVE_LANGS)("%s names a vehicle as a label, not as in the words of a rule", (lang) => {
+    const { name, rule } = BLOCKS_COPY[lang].facts;
+    const own = [["hgv", "lorry"], ["bus", "coach"], ["motorcar", "car"], ["motorhome", "motorhome"]] as const;
+    expect(own.map(([n]) => moreLabel(lang, n))).toEqual(own.map(([n]) => name[n]));
+    // these languages have a case of their own after "only for"
+    if (["ru", "uk", "pl", "lt", "lv"].includes(lang)) for (const [n, v] of own) expect(name[n], n).not.toBe(rule.vehicles[v]);
+    if (["hr", "sr"].includes(lang)) expect(name.hgv).not.toBe(rule.vehicles.lorry);
+  });
+  it("two web pages are two links, two telephones too; a (0) is left out after a country code alone", () => {
+    const links = (x: Row): unknown[] => all(factsHtml("de", factsOf(x, NOW, "shop"), NOW), "a").map((a) => a.attrs["href"]);
+    expect(links({ website: "https://a.example;https://b.example/x" })).toEqual(["https://a.example/", "https://b.example/x"]);
+    expect(links({ website: "https://a.example/x;y" })).toEqual(["https://a.example/x;y"]);
+    expect(links({ phone: "+49 (0)30 5550100; (0)30 5550101; 0049(0) 30 5550102" })).toEqual(["tel:+49305550100", "tel:0305550101", "tel:0049305550102"]);
+  });
+  it("an exception nobody could read is said once", () => {
+    const of = (exceptions: readonly Row[]): string => fold({ openingHours: { ...HOURS, exceptions } }, "shop");
+    expect(of([{ from: null, to: null, open: true, text: null }, { from: "later", to: "2027-01-01T23:00:00Z", open: false, text: null }]).match(/es gibt eine Ausnahme, die wir nicht lesen können/gu)).toHaveLength(1);
+    expect(of([{ from: null, to: null, open: null, text: "Kirmes zu" }])).toContain("„Kirmes zu“");
+  });
+  it("the first letter in Greek keeps its accent", () => {
+    expect(text(factsHtml("el", factsOf({ moreFacts: { organic: "no" } }, NOW, "other"), NOW))).toContain("Όχι");
+  });
+  it("the line to tap names the place, for a screen reader", () => {
+    const of = (x: Row, group: Group = "shop"): string | undefined => /^Alle Angaben(?:: (?:Parkplatz nahe )?[\p{L}\d ]+?(?= (?:Für wen|Öffnungszeiten|Adresse|Preis|Telefon)))?/u.exec(spoken(factsHtml("de", factsOf(x, NOW, group), NOW)))?.[0];
+    expect([of(NEED), of(UNNAMED, "carPark"), of({ brand: "Kette", fee: { charged: true } }), of({ phone: "1" })]).toEqual(["Alle Angaben: Markt am Tor", "Alle Angaben: Parkplatz nahe Bahnhofstraße", "Alle Angaben: Kette", "Alle Angaben"]);
+    const unseen = (title: string | null): unknown[] => all(factsHtml("de", factsOf(NEED, NOW, "shop"), NOW, title), "summary").flatMap((s) => all(s, "span")).map((x) => [x.attrs["class"] ?? x.attrs["translate"], textIn(x)]);
+    expect([unseen(null), unseen("Schalter")]).toEqual([[["visually-hidden", ": Markt am Tor"], ["no", "Markt am Tor"]], [["visually-hidden", ": Schalter"]]]);
   });
 });
 
@@ -149,6 +237,21 @@ describe.each(KINDS)("%s", (_, schema, row, write) => {
   });
 });
 
+describe("an answer of the release that runs, 2.39.0, which has only the car parks' first facts", () => {
+  const { members } = NEXT.running;
+  const cut = (schema: string, row: Row): Row => Object.fromEntries(Object.entries(row).filter(([k]) => members[schema]!.includes(k)));
+  it.each([...KINDS, ["a published car park", "ParkingSite", SITE, (x: Row) => parkingRow("de", "parking", x, NOW)] as const])("%s stands, and says nothing of a fact the answer does not have", (_, schema, row, write) => {
+    const [html, whole] = [write(cut(schema, row)), write(row)];
+    expect(html.match(/<li/gu)).toHaveLength(1);
+    expect(html).not.toMatch(/null|undefined|NaN|\[object/u);
+    // what it does not state is not called "not stated"
+    const missing = (x: string): string => /Nicht angegeben: [^<]*/u.exec(x)?.[0] ?? "";
+    for (const word of ["rollstuhlgerecht", "Zahlung", "Höchste Einfahrt", ...(schema === "ParkingSite" ? [] : ["Öffnungszeiten", "Preis"])]) expect(missing(html), word).not.toContain(word);
+    expect(html.includes("pcard__now")).toBe(schema === "ParkingSite");
+    expect(whole).toContain("pcard__now");
+  });
+});
+
 describe("a car park without a name", () => {
   it("lies near a street, wherever it is listed", () => {
     expect(text(mappedItem("de", UNNAMED, AT, NOW))).toMatch(/^Parkplatz nahe Bahnhofstraße · öffentlich · /u);
@@ -171,6 +274,9 @@ describe("what a page's structured data takes of them", () => {
     expect([of(null), of({ ...HOURS, alwaysOpen: null, times: null })]).toEqual([null, null]);
     expect(openingSpecs(of(HOURS))?.[1]).toEqual({ "@type": "OpeningHoursSpecification", dayOfWeek: ["https://schema.org/Saturday", "https://schema.org/PublicHolidays"], opens: "08:00", closes: "18:00" });
     expect([openingSpecs(null), openingSpecs("0 06:00-20:00;x")]).toEqual([null, null]);
+    const daily = { ...HOURS, times: [{ weekdays: ["monday"], publicHolidays: false, from: "00:00", to: "24:00" }] };
+    expect([of({ ...daily, publicHolidays: "not_stated" }), of({ ...daily, publicHolidays: "closed" })]).toEqual(["0 00:00-23:59", "0 00:00-23:59;7 00:00-00:00"]);
+    expect(of({ ...daily, times: [{ weekdays: [], publicHolidays: false, from: "00:00", to: "24:00" }] })).toBeNull();
   });
 });
 
@@ -180,6 +286,28 @@ describe("whom a charging site is for", () => {
     expect(of({ terms: { public: false }, access: "restricted" })).toContain("90 m nur für Kunden Offen bis 20:00");
     expect(of({ access: "restricted" })).toContain("90 m mit einer Regel, die wir nicht kennen Offen");
     for (const x of [{}, { terms: { public: null }, access: "unknown" }, { access: "later" }, { terms: { public: true } }]) expect(of(x)).toContain("90 m Offen bis 20:00");
+  });
+});
+
+describe("a charging site open at all hours", () => {
+  const ALWAYS = { terms: { open247: true } };
+  const HELD = { ...HOURS, alwaysOpen: true, times: null, exceptions: [] };
+  const card = (x: Row): string => text(chargingBlockHtml("de", siteOf({ ...CHARGE, ...ALWAYS, ...x })!, NOW, "90 m"));
+  const page = (x: Row): readonly [string, string] => {
+    const html = renderChargingPage("de", { site: read({ ...CHARGE, ...ALWAYS, ...x }), slug: "ladepark", location: null, near: null }, NOW)!;
+    return [text(html).includes("Rund um die Uhr geöffnet.") ? "lead" : "no lead", all(html, ".pcard__now").map((e) => textIn(e)).join(" | ").replace(/ \|.*/u, "")];
+  };
+  it("a card says so, by its hours or by the register's word", () => {
+    expect(card({ openUntil: null, openingHours: HELD })).toContain("90 m Rund um die Uhr geöffnet");
+    expect(card({ openingState: "unknown", openUntil: null, openingHours: null })).toMatch(/90 m Rund um die Uhr geöffnet .*Öffnungszeiten rund um die Uhr geöffnet/u);
+    expect(card({})).toContain("90 m Offen bis 20:00");
+  });
+  it("its page says it once, in its lead, and never against the stated hours", () => {
+    expect(page({ openUntil: null, openingHours: HELD })).toEqual(["lead", "Zahlung: App · Rollstuhlgerecht: eigens für Rollstühle"]);
+    expect(page({ openingState: "unknown", openUntil: null, openingHours: null })[0]).toBe("lead");
+    expect(page({})).toEqual(["no lead", "Offen bis 20:00"]);
+    expect(page({ openingState: "closed", openUntil: null, opensAt: null, openingHours: HELD })).toEqual(["no lead", "Geschlossen"]);
+    expect(page({ openingState: undefined, openingHours: undefined })[0]).toBe("lead");
   });
 });
 

@@ -2420,8 +2420,11 @@
     "holidaysClosed": "o svátcích zavřeno",
     "holidaysUnknown": "svátky neuvedeny",
     "daysClosed": "{days} zavřeno",
+    "exceptionUnread": "je tu výjimka, kterou neumíme přečíst",
     "free": "zdarma",
     "paid": "placené",
+    "paidAtTimes": "placené v určitou dobu",
+    "freeAtTimes": "zdarma za určitých podmínek",
     "none": "žádná",
     "unlimited": "bez omezení",
     "rule": {
@@ -2480,6 +2483,10 @@
       "capacity_parent": "Místa pro rodiče s dětmi",
       "capacity_charging": "Nabíjecí místa",
       "capacity_motorcycle": "Místa pro motocykly",
+      "hgv": "nákladní auta",
+      "bus": "zájezdové autobusy",
+      "motorcar": "osobní auta",
+      "motorhome": "obytná auta",
       "motorcycle": "motocykly",
       "caravan": "karavany",
       "access_condition": "Přístup",
@@ -2505,7 +2512,7 @@
       "toilets_wheelchair": "toaleta pro vozík",
       "changing_table": "přebalovací pult",
       "dogs": "psi povoleni",
-      "internet_access": "internet (Wi-Fi)",
+      "internet_access": "internet",
       "internet_access_fee": "poplatek za internet",
       "level": "Podlaží (0 = přízemí)",
       "speciality": "Obor",
@@ -2585,6 +2592,7 @@
         "fish": "ryby",
         "seafood": "mořské plody",
         "cake": "dorty",
+        "dessert": "dezerty",
         "sandwich": "sendviče",
         "international": "mezinárodní",
         "steak": "steaky",
@@ -2729,6 +2737,11 @@
         "HGV_diesel": "nafta pro nákladní vozy",
         "biodiesel": "bionafta",
         "h2": "vodík"
+      },
+      "internet_access": {
+        "wlan": "Wi-Fi",
+        "terminal": "počítač na místě",
+        "wired": "přes kabel"
       }
     }
   }

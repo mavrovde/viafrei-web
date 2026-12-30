@@ -14,7 +14,8 @@ type Stated<T> = T | null | undefined;
 
 /** The hours of some days, as the API writes them: "HH:MM" in Berlin time. */
 type DayHours = { readonly days: readonly string[]; readonly holidays: boolean; readonly from: string; readonly to: string };
-type HoursException = { readonly from: Date; readonly to: Date; readonly open: boolean } | { readonly text: string };
+/** `text` null: there is one, and neither its times nor its words could be read. */
+type HoursException = { readonly from: Date; readonly to: Date; readonly open: boolean } | { readonly text: string | null };
 type Hours = {
   /** Null: the published hours could not be read whole, only `text` says them. */
   readonly always: boolean | null;
@@ -34,6 +35,8 @@ const WHEELCHAIR = ["yes", "limited", "no", "designated"] as const;
 export type PlaceFacts = {
   /** Which facts matter for the place (`table.ts`). */
   readonly group: Group;
+  /** What tells the place from the others of a list: its name, for a car park without one the street near it, else its brand, its operator or its address. */
+  readonly called: { readonly name: string | null; readonly nearStreet: string | null };
   readonly rule: Rule;
   /** Open or closed now; null where the hours do not say it. */
   readonly now: { readonly open: boolean; /** When that changes. */ readonly next: Date | null } | null;
@@ -68,10 +71,9 @@ const field = <T>(x: Row, name: string, read: (v: unknown) => T | null): Stated<
 function hoursOf(v: unknown): Hours | null {
   if (!isObj(v)) return null;
   const holidays = v["publicHolidays"];
-  const exceptions = objs(v["exceptions"]).flatMap((e): HoursException[] => {
-    const [from, to, text] = [instant(e["from"]), instant(e["to"]), str(e["text"])];
-    if (from !== null && to !== null && typeof e["open"] === "boolean") return [{ from, to, open: e["open"] }];
-    return text === null ? [] : [{ text }];
+  const exceptions = objs(v["exceptions"]).map((e): HoursException => {
+    const [from, to] = [instant(e["from"]), instant(e["to"])];
+    return from !== null && to !== null && typeof e["open"] === "boolean" ? { from, to, open: e["open"] } : { text: str(e["text"]) };
   });
   const times = objs(v["times"]).flatMap((t): DayHours[] => {
     const [from, to] = [str(t["from"]), str(t["to"])];
@@ -140,8 +142,10 @@ export const openingOf = (x: Row, now: Date): PlaceFacts => factsOf(x["openingHo
 
 /** The facts a row of an answer states. */
 export function factsOf(x: Row, now: Date, group: Group): PlaceFacts {
+  const nearStreet = str(x["nearStreet"]);
   return {
     group,
+    called: { name: str(x["name"]) ?? (nearStreet === null ? (str(x["brand"]) ?? str(x["operator"]) ?? addressOf(x) ?? null) : null), nearStreet },
     rule: ruleOf(x),
     now: nowOf(x, now),
     hours: field(x, "openingHours", hoursOf),

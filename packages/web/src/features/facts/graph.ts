@@ -2,11 +2,12 @@
 import { type OpeningSpan, spansText } from "../../shared/opening-spec.js";
 import { type PlaceFacts, WEEK } from "./facts.js";
 
-/** A web page's address as a link has it; null for none, and for one that is no address of the web. */
-export function websiteUrl(address: string | null | undefined): string | null {
-  const url = address != null && URL.canParse(address) ? new URL(address) : null;
-  return url !== null && /^https?:$/u.test(url.protocol) ? url.href : null;
-}
+/** The web pages of a statement, one or several, as links have them; what is no address of the web is left out. */
+export const websiteUrls = (stated: string | null | undefined): readonly string[] =>
+  (stated ?? "").split(/;\s*(?=https?:)/iu).map((t) => t.trim()).flatMap((address) => {
+    const url = URL.canParse(address) ? new URL(address) : null;
+    return url !== null && /^https?:$/u.test(url.protocol) && /^[a-z\d.-]+$/u.test(url.hostname) ? [url.href] : [];
+  });
 /** The hours as `openingSpecs` reads them; null where they are not known whole. */
 export function hoursText(f: PlaceFacts): string | null {
   const h = f.hours ?? null;
@@ -16,7 +17,10 @@ export function hoursText(f: PlaceFacts): string | null {
     ? [{ days: all, from: "00:00", to: "23:59" }]
     : h.times.flatMap((t): OpeningSpan[] => {
         const days = [...all.filter((i) => t.days.includes(WEEK[i] ?? "")), ...(t.holidays ? [WEEK.length] : [])];
-        return days.length === 0 ? [] : [{ days, from: t.from, to: t.to }];
+        // the end of the day has no time of its own in schema.org
+        return days.length === 0 ? [] : [{ days, from: t.from, to: t.to === "24:00" ? "23:59" : t.to }];
       });
-  return spans.length === 0 ? null : spansText(spans);
+  // a day that opens and closes at midnight is a closed one
+  const shut: readonly OpeningSpan[] = h.holidays === "closed" ? [{ days: [WEEK.length], from: "00:00", to: "00:00" }] : [];
+  return spans.length === 0 ? null : spansText([...spans, ...shut]);
 }

@@ -173,7 +173,7 @@ describe("OpenStreetMap's stations", () => {
   const place = { lat: 50.9, lon: 6.9 };
   it("by name, else brand, else neither; its address and its point on the map, without a price", () => {
     const html = withOsm([{ name: "Frei", brand: "X", address: { street: "Weg", number: "2" }, distanceM: 400, location: place }, { brand: "Jet", distanceM: 500 }, { distanceM: 600, location: { lat: 50.9, lon: "6" } }, { distanceM: 700, location: { lat: "5", lon: 6 } }, null, { name: "ohne Weg" }]);
-    expect(each(html, "li")).toEqual(["Frei Weg 2 · 400 m — Preis liegt uns noch nicht vor · Karte Alle Angaben Marke X", "Jet · 500 m — Preis liegt uns noch nicht vor", "· 600 m — Preis liegt uns noch nicht vor", "· 700 m — Preis liegt uns noch nicht vor"]);
+    expect(each(html, "li")).toEqual(["Frei Weg 2 · 400 m — Preis liegt uns noch nicht vor · Karte Alle Angaben: Frei Marke X", "Jet · 500 m — Preis liegt uns noch nicht vor", "· 600 m — Preis liegt uns noch nicht vor", "· 700 m — Preis liegt uns noch nicht vor"]);
     expect(html).toContain("© OpenStreetMap, ODbL");
     // the prices' note is not said of them
     expect(html).not.toContain(MTSK_NOTE);

@@ -19,7 +19,7 @@ import { momentText } from "../../shared/moments.js";
 import { creditsOfSeveral, oncePerText, withNotesOf } from "../../shared/credit-lines.js";
 import type { Lang } from "../../site/pages.js";
 import { addressOf, streetLine } from "./address.js";
-import { chargingStateHtml, mapLinkOf, siteFacts } from "./block.js";
+import { chargingStateHtml, leadSaysAlways, mapLinkOf, siteFacts } from "./block.js";
 import { chargingFactsOf, headAttrs } from "./head.js";
 import { nearHtml, nearShown } from "./near.js";
 import { offerSentences } from "./offer.js";
@@ -47,7 +47,7 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
   const answers = [reads.site.meta, reads.near?.meta, reads.location?.meta] as const;
   const attrs = headAttrs({ heading, title, description, name, street: streetLine(s.street, s.number), postcode: s.postcode, city: s.city, slug: reads.slug, facts: siteFacts(s, now) });
   const sources = creditsOfSeveral(lang, answers, oncePerText(withNotesOf(answers[0], answers), credits), { adapted: false });
-  const state = chargingStateHtml(lang, s, now);
+  const state = chargingStateHtml(lang, s, now, true);
   return (
     `<section class="energypage energypage--charging" id="energypage"${attrs}>` +
     chargingFirst(lang, s, t, w, leftOut(heading, [s.operator, s.name === subject.street ? null : s.name]), now) +
@@ -70,7 +70,7 @@ function chargingFirst(lang: Lang, s: Site, t: Tally, w: Whereabouts, names: rea
     `<div class="pagefirst" id="page-first">` +
     String(statusLine({ lamp, lampWord: raw(esc(PAGE_HEAD_COPY[lang].lamp[lamp])), sentence: raw(said), stand: raw(esc(fill(e.stand, { t: berlinWhenDay(lang, currentAt(s.points) ?? now, now) }))), id: "energy-status" })) +
     pricesLine(lang, s.points, true, now) +
-    energyLead(lang, { offer: offerSentences(lang, s.points), wholeDay: s.wholeDay, address: [...names, address] }, w) +
+    energyLead(lang, { offer: offerSentences(lang, s.points), wholeDay: leadSaysAlways(s, siteFacts(s, now)), address: [...names, address] }, w) +
     (route === "" ? "" : `<p class="energypage__first">${route}</p>`) +
     `</div><!--/page-first-->`
   );

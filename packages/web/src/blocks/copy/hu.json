@@ -2353,8 +2353,11 @@
     "holidaysClosed": "ünnepnapokon zárva",
     "holidaysUnknown": "az ünnepnapok nincsenek megadva",
     "daysClosed": "{days} zárva",
+    "exceptionUnread": "van egy kivétel, amelyet nem tudunk elolvasni",
     "free": "ingyenes",
     "paid": "fizetős",
+    "paidAtTimes": "bizonyos időszakokban fizetős",
+    "freeAtTimes": "feltételekkel ingyenes",
     "none": "nincs",
     "unlimited": "korlátlan",
     "rule": {
@@ -2413,6 +2416,10 @@
       "capacity_parent": "Helyek gyermekes szülőknek",
       "capacity_charging": "Töltőhelyek",
       "capacity_motorcycle": "Motorkerékpárhelyek",
+      "hgv": "teherautók",
+      "bus": "turistabuszok",
+      "motorcar": "személyautók",
+      "motorhome": "lakóautók",
       "motorcycle": "motorkerékpárok",
       "caravan": "lakókocsik",
       "access_condition": "Bejutás",
@@ -2438,7 +2445,7 @@
       "toilets_wheelchair": "kerekesszékes mosdó",
       "changing_table": "pelenkázó",
       "dogs": "kutya bevihető",
-      "internet_access": "internet (wifi)",
+      "internet_access": "internet",
       "internet_access_fee": "internet díja",
       "level": "Szint (0 = földszint)",
       "speciality": "Szakterület",
@@ -2518,6 +2525,7 @@
         "fish": "hal",
         "seafood": "tenger gyümölcsei",
         "cake": "sütemény",
+        "dessert": "desszertek",
         "sandwich": "szendvics",
         "international": "nemzetközi",
         "steak": "steak",
@@ -2662,6 +2670,11 @@
         "HGV_diesel": "gázolaj teherautóknak",
         "biodiesel": "biodízel",
         "h2": "hidrogén"
+      },
+      "internet_access": {
+        "wlan": "wifi",
+        "terminal": "számítógép a helyszínen",
+        "wired": "kábelen"
       }
     }
   }

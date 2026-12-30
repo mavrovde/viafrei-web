@@ -37,7 +37,7 @@ export const FOOD: Row = { ...FACTS, name: "Zum Anker", kind: "amenity=restauran
 /** A car park without a name. */
 export const UNNAMED: Row = {
   ...FACTS, id: "way/9", name: null, nearStreet: "Bahnhofstraße", distanceM: 210, location: AT, operator: null, street: null, houseNo: null, zip: null, town: null, whoMayPark: ["public"], forVehicles: null, ruleStatedBy: ["access"],
-  openingState: "unknown", openUntil: null, openingHours: null, phone: null, website: null, wheelchair: null, payment: null, fee: { charged: true, text: null, hours: null, condition: "no @ (stay < 2 hours)" }, maxStay: { minutes: 180, unlimited: false, text: "180 min" }, maxHeight: { centimetres: 210, unlimited: false },
+  openingState: "unknown", openUntil: null, openingHours: null, phone: null, website: null, wheelchair: null, payment: null, fee: { charged: null, text: null, hours: null, condition: "no; yes @ (Mo-Fr 08:00-18:00); no @ (stay < 2 hours)" }, maxStay: { minutes: 180, unlimited: false, text: "180 min" }, maxHeight: { centimetres: 210, unlimited: false },
   capacityTotal: 10, capacityDisabled: 2, moreFacts: { parking: "multi-storey", surface: "asphalt", supervised: "no", hgv: "no", motorhome: "customers" }, factsStatedOn: "2015-03-01",
 };
 export const POI: Row = {

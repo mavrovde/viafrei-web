@@ -43,14 +43,21 @@ export function chargingBlockHtml(lang: Lang, s: Site, now: Date, where: string,
   return `${chargingHead(s, where, page)}${chargingPowerLine(lang, s)}${pricesLine(lang, s.points, false, now)}${chargingStateHtml(lang, s, now)}`;
 }
 
-/** What the site's operator states of the place; its name, operator and address stand in the block's first line. */
-export const siteFacts = (s: Site, now: Date): PlaceFacts => ({ ...factsOf(s.row, now, "charging"), rule: ruleOfSite(s.row), operator: undefined, address: undefined, ...(s.wholeDay ? { now: null } : {}) });
+/** What the site's operator states of the place; its name, operator and address stand in the block's first line. Where its hours are not stated, its register's word that it is open at all hours is. */
+export function siteFacts(s: Site, now: Date): PlaceFacts {
+  const facts = factsOf(s.row, now, "charging");
+  const always: Partial<PlaceFacts> = s.wholeDay && facts.hours === null ? { now: { open: true, next: null }, hours: { always: true, times: [], holidays: "stated", exceptions: [], text: null } } : {};
+  return { ...facts, ...always, rule: ruleOfSite(s.row), operator: undefined, address: undefined };
+}
+/** Whether a site's own page says in its lead that it is open at all hours: never against its stated hours. */
+export const leadSaysAlways = (s: Site, f: PlaceFacts): boolean => s.wholeDay && (f.hours === undefined || f.hours?.always === true) && f.now?.open !== false;
 
-/** What a feed and the site's own data say of it, points 3 to 5: all a site's own page takes from here, its lead says the rest. */
-export function chargingStateHtml(lang: Lang, s: Site, now: Date): string {
+/** What a feed and the site's own data say of it, points 3 to 6: all a site's own page (`own`) takes from here, its lead says the rest. */
+export function chargingStateHtml(lang: Lang, s: Site, now: Date, own = false): string {
   const extra = [...(s.bay === null ? [] : [chargerBayHtml(lang, s.bay, now)]), ...(s.family === REGISTER_FAMILY ? [registerHtml(lang, s)] : [])];
   const extraLine = extra.length === 0 ? "" : `<div class="evst__extra">${extra.join(" · ")}</div>`;
-  const facts = siteFacts(s, now);
+  const stated = siteFacts(s, now);
+  const facts = own && leadSaysAlways(s, stated) ? { ...stated, now: null } : stated;
   return `${chargingLive(lang, s, now)}${extraLine}${siteDataLine(lang, s)}${ruleHtml(lang, facts.rule)}${nowHtml(lang, facts, now)}${factsHtml(lang, facts, now)}`;
 }
 

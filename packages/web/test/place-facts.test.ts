@@ -22,7 +22,8 @@ import { AT, FACILITIES, FUEL, HOURS, JUNCTION_PARK, MAPPED, SITE, STAFF } from 
 
 const NOW = new Date("2026-12-30T12:00:00Z");
 type Row = Record<string, unknown>;
-const text = (html: string): string => html.replace(/<[^>]+>/gu, " ").replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
+/** Without the place's name in a fold's line, which is for a screen reader alone (`all-kinds.test.ts`). */
+const text = (html: string): string => html.replace(/<span class="visually-hidden">: (?:<span[^>]*>[^<]*<\/span>|[^<])*<\/span>/gu, "").replace(/<[^>]+>/gu, " ").replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
 
 /** The members of the row the answer of the API before has not. */
 const NEW = ["whoMayPark", "forVehicles", "ruleStatedBy", "openingState", "openUntil", "opensAt", "openingHours", "fee", "maxStay", "note", "address", "addressText", "capacityTotal", "capacityDisabled", "factsUpdatedAt", "factsReadAt"];

@@ -2411,8 +2411,11 @@
     "holidaysClosed": "svētku dienās slēgts",
     "holidaysUnknown": "svētku dienas nav norādītas",
     "daysClosed": "{days} slēgts",
+    "exceptionUnread": "ir izņēmums, ko nevaram izlasīt",
     "free": "bez maksas",
     "paid": "par maksu",
+    "paidAtTimes": "noteiktā laikā par maksu",
+    "freeAtTimes": "ar nosacījumiem bez maksas",
     "none": "nav",
     "unlimited": "neierobežota",
     "rule": {
@@ -2471,6 +2474,10 @@
       "capacity_parent": "Vietas vecākiem ar bērniem",
       "capacity_charging": "Uzlādes vietas",
       "capacity_motorcycle": "Vietas motocikliem",
+      "hgv": "kravas automašīnas",
+      "bus": "tūristu autobusi",
+      "motorcar": "vieglās automašīnas",
+      "motorhome": "kemperi",
       "motorcycle": "motocikli",
       "caravan": "dzīvojamās piekabes",
       "access_condition": "Piekļuve",
@@ -2496,7 +2503,7 @@
       "toilets_wheelchair": "tualete ratiņkrēslam",
       "changing_table": "pārtinamais galds",
       "dogs": "drīkst ar suņiem",
-      "internet_access": "internets (Wi-Fi)",
+      "internet_access": "internets",
       "internet_access_fee": "maksa par internetu",
       "level": "Līmenis (0 = pirmais stāvs)",
       "speciality": "Specialitāte",
@@ -2576,6 +2583,7 @@
         "fish": "zivis",
         "seafood": "jūras veltes",
         "cake": "kūkas",
+        "dessert": "deserti",
         "sandwich": "sviestmaizes",
         "international": "starptautiska",
         "steak": "steiki",
@@ -2720,6 +2728,11 @@
         "HGV_diesel": "dīzeļdegviela kravas auto",
         "biodiesel": "biodīzeļdegviela",
         "h2": "ūdeņradis"
+      },
+      "internet_access": {
+        "wlan": "Wi-Fi",
+        "terminal": "dators uz vietas",
+        "wired": "pa kabeli"
       }
     }
   }

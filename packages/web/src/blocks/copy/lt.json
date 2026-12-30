@@ -2449,8 +2449,11 @@
     "holidaysClosed": "per šventes uždaryta",
     "holidaysUnknown": "šventės nenurodytos",
     "daysClosed": "{days} uždaryta",
+    "exceptionUnread": "yra išimtis, kurios negalime perskaityti",
     "free": "nemokama",
     "paid": "mokama",
+    "paidAtTimes": "tam tikru metu mokama",
+    "freeAtTimes": "tam tikromis sąlygomis nemokama",
     "none": "nėra",
     "unlimited": "neribota",
     "rule": {
@@ -2509,6 +2512,10 @@
       "capacity_parent": "Vietos tėvams su vaikais",
       "capacity_charging": "Įkrovimo vietos",
       "capacity_motorcycle": "Vietos motociklams",
+      "hgv": "sunkvežimiai",
+      "bus": "turistiniai autobusai",
+      "motorcar": "lengvieji automobiliai",
+      "motorhome": "kemperiai",
       "motorcycle": "motociklai",
       "caravan": "nameliai ant ratų",
       "access_condition": "Patekimas",
@@ -2534,7 +2541,7 @@
       "toilets_wheelchair": "tualetas neįgaliojo vežimėliui",
       "changing_table": "vystymo stalas",
       "dogs": "galima su šunimis",
-      "internet_access": "internetas („Wi-Fi“)",
+      "internet_access": "internetas",
       "internet_access_fee": "mokestis už internetą",
       "level": "Aukštas (0 = pirmas aukštas)",
       "speciality": "Specializacija",
@@ -2614,6 +2621,7 @@
         "fish": "žuvis",
         "seafood": "jūrų gėrybės",
         "cake": "pyragai",
+        "dessert": "desertai",
         "sandwich": "sumuštiniai",
         "international": "tarptautinė",
         "steak": "kepsniai",
@@ -2758,6 +2766,11 @@
         "HGV_diesel": "dyzelinas sunkvežimiams",
         "biodiesel": "biodyzelinas",
         "h2": "vandenilis"
+      },
+      "internet_access": {
+        "wlan": "Wi-Fi",
+        "terminal": "kompiuteris vietoje",
+        "wired": "kabeliu"
       }
     }
   }

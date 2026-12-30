@@ -2353,8 +2353,11 @@
     "holidaysClosed": "lukket på helligdage",
     "holidaysUnknown": "helligdage ikke oplyst",
     "daysClosed": "{days} lukket",
+    "exceptionUnread": "der er en undtagelse, som vi ikke kan læse",
     "free": "gratis",
     "paid": "mod betaling",
+    "paidAtTimes": "mod betaling på visse tider",
+    "freeAtTimes": "gratis på visse betingelser",
     "none": "ingen",
     "unlimited": "ubegrænset",
     "rule": {
@@ -2413,6 +2416,10 @@
       "capacity_parent": "Pladser til forældre med børn",
       "capacity_charging": "Ladepladser",
       "capacity_motorcycle": "Motorcykelpladser",
+      "hgv": "lastbiler",
+      "bus": "turistbusser",
+      "motorcar": "personbiler",
+      "motorhome": "autocampere",
       "motorcycle": "motorcykler",
       "caravan": "campingvogne",
       "access_condition": "Adgang",
@@ -2438,7 +2445,7 @@
       "toilets_wheelchair": "handicaptoilet",
       "changing_table": "puslebord",
       "dogs": "hunde tilladt",
-      "internet_access": "internet (wi-fi)",
+      "internet_access": "internet",
       "internet_access_fee": "betaling for internet",
       "level": "Etage (0 = stueetage)",
       "speciality": "Speciale",
@@ -2518,6 +2525,7 @@
         "fish": "fisk",
         "seafood": "skaldyr",
         "cake": "kager",
+        "dessert": "desserter",
         "sandwich": "sandwich",
         "international": "internationalt",
         "steak": "bøffer",
@@ -2662,6 +2670,11 @@
         "HGV_diesel": "diesel til lastbiler",
         "biodiesel": "biodiesel",
         "h2": "brint"
+      },
+      "internet_access": {
+        "wlan": "wi-fi",
+        "terminal": "computer på stedet",
+        "wired": "med kabel"
       }
     }
   }

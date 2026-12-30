@@ -2353,8 +2353,11 @@
     "holidaysClosed": "κλειστό τις αργίες",
     "holidaysUnknown": "οι αργίες δεν αναφέρονται",
     "daysClosed": "{days} κλειστό",
+    "exceptionUnread": "υπάρχει εξαίρεση που δεν μπορούμε να διαβάσουμε",
     "free": "δωρεάν",
     "paid": "με χρέωση",
+    "paidAtTimes": "με χρέωση ορισμένες ώρες",
+    "freeAtTimes": "δωρεάν υπό όρους",
     "none": "καμία",
     "unlimited": "απεριόριστη",
     "rule": {
@@ -2413,6 +2416,10 @@
       "capacity_parent": "Θέσεις για γονείς με παιδιά",
       "capacity_charging": "Θέσεις φόρτισης",
       "capacity_motorcycle": "Θέσεις για μοτοσικλέτες",
+      "hgv": "φορτηγά",
+      "bus": "τουριστικά λεωφορεία",
+      "motorcar": "επιβατικά αυτοκίνητα",
+      "motorhome": "αυτοκινούμενα τροχόσπιτα",
       "motorcycle": "μοτοσικλέτες",
       "caravan": "τροχόσπιτα",
       "access_condition": "Πρόσβαση",
@@ -2438,7 +2445,7 @@
       "toilets_wheelchair": "τουαλέτα για αναπηρικό αμαξίδιο",
       "changing_table": "αλλαξιέρα",
       "dogs": "επιτρέπονται σκύλοι",
-      "internet_access": "ίντερνετ (Wi-Fi)",
+      "internet_access": "ίντερνετ",
       "internet_access_fee": "χρέωση για ίντερνετ",
       "level": "Επίπεδο (0 = ισόγειο)",
       "speciality": "Ειδικότητα",
@@ -2517,7 +2524,8 @@
         "ice_cream": "παγωτό",
         "fish": "ψάρι",
         "seafood": "θαλασσινά",
-        "cake": "γλυκά",
+        "cake": "κέικ και τούρτες",
+        "dessert": "επιδόρπια",
         "sandwich": "σάντουιτς",
         "international": "διεθνής",
         "steak": "μπριζόλες",
@@ -2662,6 +2670,11 @@
         "HGV_diesel": "ντίζελ για φορτηγά",
         "biodiesel": "βιοντίζελ",
         "h2": "υδρογόνο"
+      },
+      "internet_access": {
+        "wlan": "Wi-Fi",
+        "terminal": "υπολογιστής στον χώρο",
+        "wired": "με καλώδιο"
       }
     }
   }

@@ -2353,8 +2353,11 @@
     "holidaysClosed": "an Feiertagen geschlossen",
     "holidaysUnknown": "Feiertage nicht angegeben",
     "daysClosed": "{days} geschlossen",
+    "exceptionUnread": "es gibt eine Ausnahme, die wir nicht lesen können",
     "free": "kostenlos",
     "paid": "gebührenpflichtig",
+    "paidAtTimes": "zeitweise gebührenpflichtig",
+    "freeAtTimes": "unter Bedingungen kostenlos",
     "none": "keine",
     "unlimited": "unbegrenzt",
     "rule": {
@@ -2413,6 +2416,10 @@
       "capacity_parent": "Eltern-Kind-Plätze",
       "capacity_charging": "Ladeplätze",
       "capacity_motorcycle": "Motorradplätze",
+      "hgv": "Lkw",
+      "bus": "Reisebusse",
+      "motorcar": "Pkw",
+      "motorhome": "Wohnmobile",
       "motorcycle": "Motorräder",
       "caravan": "Wohnwagen",
       "access_condition": "Zugang",
@@ -2438,7 +2445,7 @@
       "toilets_wheelchair": "Rollstuhltoilette",
       "changing_table": "Wickeltisch",
       "dogs": "Hunde erlaubt",
-      "internet_access": "Internet (WLAN)",
+      "internet_access": "Internet",
       "internet_access_fee": "Gebühr für Internet",
       "level": "Ebene (0 = Erdgeschoss)",
       "speciality": "Fachgebiet",
@@ -2518,6 +2525,7 @@
         "fish": "Fisch",
         "seafood": "Meeresfrüchte",
         "cake": "Kuchen",
+        "dessert": "Desserts",
         "sandwich": "belegte Brote",
         "international": "international",
         "steak": "Steaks",
@@ -2662,6 +2670,11 @@
         "HGV_diesel": "Lkw-Diesel",
         "biodiesel": "Biodiesel",
         "h2": "Wasserstoff"
+      },
+      "internet_access": {
+        "wlan": "WLAN",
+        "terminal": "Computer vor Ort",
+        "wired": "per Kabel"
       }
     }
   }

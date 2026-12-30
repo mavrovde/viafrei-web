@@ -7,16 +7,16 @@ import { esc } from "@viafrei/design";
 import { berlinWhen } from "../../blocks/common.js";
 import { capital } from "../../blocks/context-block.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { showsOriginal } from "../../i18n/original.js";
 import { berlinDayOf, calendarDay, TAGS } from "../../lib/dates.js";
 import { numberFormat } from "../../lib/intl-formats.js";
 import { moreFold } from "../../shared/folds.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
-import { conditionHtml, durationText } from "./condition.js";
-import { type PlaceFacts, WEEK, weekOf } from "./facts.js";
-import { websiteUrl } from "./graph.js";
+import { conditionHtml, daysText, durationText, partsOf, saidHtml, timesText } from "./condition.js";
+import { type PlaceFacts, weekOf } from "./facts.js";
+import { websiteUrls } from "./graph.js";
 import { cuisineText, listed, moreLabel, moreRows, moreSaid } from "./more.js";
+import { placeName, placeNameHtml } from "./name.js";
 import { ruleText, type Rule } from "./rule.js";
 import { type FactName, linesOf, mayLack } from "./table.js";
 
@@ -39,6 +39,19 @@ function openText(lang: Lang, f: PlaceFacts, now: Date): string | null {
   return t !== null ? fill(c.until, { t }) : f.hours?.always === true ? c.always : c.open;
 }
 const feeWord = (lang: Lang, charged: boolean | null | undefined): string | null => (typeof charged === "boolean" ? BLOCKS_COPY[lang].facts[charged ? "paid" : "free"] : null);
+/** What using the place costs, in a word: a fee, none, or one of them at times, as its hours or its condition says. */
+function feeText(lang: Lang, f: PlaceFacts): string | null {
+  const c = BLOCKS_COPY[lang].facts;
+  const fee = f.fee ?? null;
+  if (fee === null) return null;
+  if (fee.charged !== null) return fee.charged && fee.hours !== null ? c.paidAtTimes : feeWord(lang, fee.charged);
+  if (fee.hours !== null) return c.paidAtTimes;
+  const parts = fee.condition === null ? [] : (partsOf(fee.condition) ?? []);
+  if (parts.length === 0 || parts.some((p) => p.value !== "yes" && p.value !== "no")) return null;
+  const [otherwise, under] = [parts.find((p) => p.when === null)?.value, parts.filter((p) => p.when !== null).map((p) => p.value)];
+  if (under.every((v) => v === otherwise)) return feeWord(lang, otherwise === "yes");
+  return otherwise !== "yes" && under.includes("yes") ? c.paidAtTimes : c.freeAtTimes;
+}
 function stayWords(lang: Lang, f: PlaceFacts): string | null {
   const stay = f.maxStay ?? null;
   if (stay === null || stay.unlimited) return stay === null ? null : BLOCKS_COPY[lang].facts.unlimited;
@@ -71,7 +84,7 @@ function shortHtml(lang: Lang, f: PlaceFacts, name: FactName, now: Date): string
   const named = (t: string | null): string | null => (t === null ? null : esc(`${capital(lang, labelOf(lang, name))}: ${t}`));
   switch (name) {
     case "open": return said(openText(lang, f, now));
-    case "fee": return said(feeWord(lang, f.fee?.charged));
+    case "fee": return said(feeText(lang, f));
     case "maxStay": return f.maxStay?.unlimited === true ? null : named(stayWords(lang, f));
     case "maxHeight": return (f.maxHeight?.centimetres ?? null) === null ? null : named(heightText(lang, f));
     case "spaces": return (f.spaces ?? null) === null ? null : esc(fill(c.place.parking.spaces, { n: f.spaces ?? 0 }));
@@ -111,28 +124,11 @@ export function nowHtml(lang: Lang, f: PlaceFacts, now: Date): string {
 /** When a closed place opens again, "closed, opens 06:00"; null when its hours do not say it. */
 export const closedText = (lang: Lang, f: PlaceFacts, now: Date): string | null => (f.now?.open === false && f.now.next !== null ? openText(lang, f, now) : null);
 
-/** A publisher's own words, mostly German: quoted, and marked as German on a page in another language. */
-export const saidHtml = (lang: Lang, text: string): string => (showsOriginal(lang) ? `„${esc(text)}“` : `<q lang="de">${esc(text)}</q>`);
-
-/** "Mo–Fr", "Mo, Mi": days that follow each other as a span, from three on. */
-function daysText(lang: Lang, days: readonly number[]): string {
-  const { days: words } = BLOCKS_COPY[lang].place.rc.streetParking;
-  const word = (i: number): string => words[(["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const)[i] ?? "daily"];
-  if (days.length === WEEK.length) return words.daily;
-  const runs: number[][] = [];
-  for (const d of days) {
-    const last = runs.at(-1);
-    if (last !== undefined && last.at(-1) === d - 1) last.push(d);
-    else runs.push([d]);
-  }
-  return runs.map((r) => (r.length > 2 ? `${word(r[0] ?? 0)}–${word(r.at(-1) ?? 0)}` : r.map(word).join(", "))).join(", ");
-}
-
 function hoursHtml(lang: Lang, f: PlaceFacts, now: Date): string | null {
   const h = f.hours ?? null;
   if (h === null) return null;
   const c = BLOCKS_COPY[lang].facts;
-  const exceptions = h.exceptions.map((e) => ("text" in e ? saidHtml(lang, e.text) : esc(`${berlinWhen(lang, e.from, now)} – ${berlinWhen(lang, e.to, now)}: ${e.open ? c.open : c.closed}`)));
+  const exceptions = [...new Set(h.exceptions.map((e) => ("text" in e ? (e.text === null ? esc(c.exceptionUnread) : saidHtml(lang, e.text)) : esc(`${berlinWhen(lang, e.from, now)} – ${berlinWhen(lang, e.to, now)}: ${e.open ? c.open : c.closed}`))))];
   if (h.always === null) return [h.text === null ? "" : saidHtml(lang, h.text), ...exceptions].filter((t) => t !== "").join("<br>");
   if (h.always) return [esc(c.always), ...exceptions].join("<br>");
   const week = weekOf(h.times);
@@ -144,10 +140,12 @@ function hoursHtml(lang: Lang, f: PlaceFacts, now: Date): string | null {
 function feeHtml(lang: Lang, f: PlaceFacts): string | null {
   const fee = f.fee ?? null;
   if (fee === null) return null;
-  const word = feeWord(lang, fee.charged);
-  const { value } = BLOCKS_COPY[lang].facts;
-  const charge = (v: string): string | null => (v === "yes" || v === "no" ? esc(feeWord(lang, v === "yes") ?? value[v]) : null);
-  return [word === null ? "" : esc(word), ...[fee.text, fee.hours].map((t) => (t === null ? "" : saidHtml(lang, t))), fee.condition === null ? "" : conditionHtml(lang, fee.condition, charge)].filter((t) => t !== "").join(" · ");
+  // a condition says itself what holds otherwise
+  const word = fee.condition === null ? feeWord(lang, fee.charged) : null;
+  const { free, paid } = BLOCKS_COPY[lang].facts;
+  const charge = (v: string): string | null => (v === "yes" ? esc(paid) : v === "no" ? esc(free) : null);
+  const times = fee.hours === null ? null : timesText(lang, fee.hours);
+  return [word, fee.text === null ? null : saidHtml(lang, fee.text), fee.hours === null ? null : times === null ? saidHtml(lang, fee.hours) : esc(times), fee.condition === null ? null : conditionHtml(lang, fee.condition, charge)].filter((t) => t !== null).join(" · ");
 }
 function stayHtml(lang: Lang, f: PlaceFacts): string | null {
   const words = stayWords(lang, f);
@@ -157,16 +155,17 @@ function stayHtml(lang: Lang, f: PlaceFacts): string | null {
 
 /** A number to call; as text where it holds no digits to dial. */
 export function phoneHtml(phone: string): string {
-  const digits = phone.replace(/\(0\)|[^\d+]/gu, "");
+  // the "(0)" after a country code is not dialled with it
+  const digits = phone.replace(/^(\s*(?:\+|00)[\d ]*)\(0\)/u, "$1").replace(/[^\d+]/gu, "");
   return digits === "" ? esc(phone) : `<a href="tel:${digits}" translate="no">${esc(phone)}</a>`;
 }
 
 /** Its numbers, one or several. */
 const phonesHtml = (phones: string): string => phones.split(";").map((p) => p.trim()).filter((p) => p !== "").map(phoneHtml).join(", ");
-/** A website by its host; null for an address that is none. */
-function websiteHtml(address: string): string | null {
-  const url = websiteUrl(address);
-  return url === null ? null : `<a href="${esc(url)}" rel="nofollow noopener noreferrer" translate="no">${esc(new URL(url).host.replace(/^www\./u, ""))}</a>`;
+/** Its web pages, each by its host; null where none is an address of the web. */
+function websitesHtml(stated: string): string | null {
+  const links = websiteUrls(stated).map((url) => `<a href="${esc(url)}" rel="nofollow noopener noreferrer" translate="no">${esc(new URL(url).host.replace(/^www\./u, ""))}</a>`);
+  return links.length === 0 ? null : links.join(", ");
 }
 function paymentHtml(lang: Lang, f: PlaceFacts): string {
   const { accepted = [], refused = [] } = f.payment ?? {};
@@ -180,9 +179,10 @@ const shown = <T>(v: T | null | undefined, html: (v: T) => string | null): strin
 /**
  * Every fact behind one tap, then the names of those that matter for the kind and are not stated. A telephone and a website
  * are never named as missing: an answer leaves some out that are stated. "" where nothing is stated but what the card says
- * already: the rule beside the name, and when the record was read.
+ * already: the rule beside the name, and when the record was read. The line to tap names the place for a screen reader, which
+ * lists the folds of a page without the names above them. `title`: our own word for it, where it is no place of its own.
  */
-export function factsHtml(lang: Lang, f: PlaceFacts, now: Date): string {
+export function factsHtml(lang: Lang, f: PlaceFacts, now: Date, title: string | null = null): string {
   const c = BLOCKS_COPY[lang];
   const { label, name: names } = c.facts;
   const nf = (n: number): string => esc(numberFormat(TAGS[lang]).format(n));
@@ -202,7 +202,7 @@ export function factsHtml(lang: Lang, f: PlaceFacts, now: Date): string {
     line("operator", shown(f.operator, nameHtml)),
     line("brand", shown(f.brand, nameHtml)),
     { label: names.phone, html: shown(f.phone, phonesHtml) ?? undefined },
-    { label: names.website, html: shown(f.website, websiteHtml) ?? undefined },
+    { label: names.website, html: shown(f.website, websitesHtml) ?? undefined },
     { label: label.note, html: shown(f.note, (t) => saidHtml(lang, t)) ?? undefined },
   ];
   if (facts.every((x) => (x.html ?? null) === null)) return "";
@@ -221,5 +221,7 @@ export function factsHtml(lang: Lang, f: PlaceFacts, now: Date): string {
     return own === undefined ? more !== undefined && more[n] === undefined : own.html === null;
   };
   const missing = [...new Set(asked)].filter((n) => !mayLack.has(n) && unstated(n)).map((n) => labelOf(lang, n)).join(", ");
-  return moreFold(esc(c.facts.more), `<dl class="pfacts">${rows.join("")}</dl>${missing === "" ? "" : `<p class="pcard__note">${esc(fill(c.facts.notStated, { list: missing }))}</p>`}`, "pfold");
+  const whose = title !== null ? esc(title) : placeName(lang, f.called) === null ? "" : placeNameHtml(lang, f.called);
+  const summary = esc(c.facts.more) + (whose === "" ? "" : `<span class="visually-hidden">: ${whose}</span>`);
+  return moreFold(summary, `<dl class="pfacts">${rows.join("")}</dl>${missing === "" ? "" : `<p class="pcard__note">${esc(fill(c.facts.notStated, { list: missing }))}</p>`}`, "pfold");
 }

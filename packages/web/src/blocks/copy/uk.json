@@ -2469,8 +2469,11 @@
     "holidaysClosed": "у свята зачинено",
     "holidaysUnknown": "свята не вказано",
     "daysClosed": "{days} зачинено",
+    "exceptionUnread": "є виняток, який ми не можемо прочитати",
     "free": "безкоштовно",
     "paid": "платно",
+    "paidAtTimes": "платно в певний час",
+    "freeAtTimes": "безкоштовно за певних умов",
     "none": "немає",
     "unlimited": "без обмеження",
     "rule": {
@@ -2529,6 +2532,10 @@
       "capacity_parent": "Місця для батьків з дітьми",
       "capacity_charging": "Місця для заряджання",
       "capacity_motorcycle": "Місця для мотоциклів",
+      "hgv": "вантажівки",
+      "bus": "туристичні автобуси",
+      "motorcar": "легкові автомобілі",
+      "motorhome": "автодоми",
       "motorcycle": "мотоцикли",
       "caravan": "причепи-дачі",
       "access_condition": "Доступ",
@@ -2554,7 +2561,7 @@
       "toilets_wheelchair": "туалет для крісла колісного",
       "changing_table": "сповивальний столик",
       "dogs": "можна із собаками",
-      "internet_access": "інтернет (Wi-Fi)",
+      "internet_access": "інтернет",
       "internet_access_fee": "плата за інтернет",
       "level": "Рівень (0 = перший поверх)",
       "speciality": "Спеціалізація",
@@ -2634,6 +2641,7 @@
         "fish": "риба",
         "seafood": "морепродукти",
         "cake": "торти",
+        "dessert": "десерти",
         "sandwich": "бутерброди",
         "international": "інтернаціональна",
         "steak": "стейки",
@@ -2778,6 +2786,11 @@
         "HGV_diesel": "дизель для вантажівок",
         "biodiesel": "біодизель",
         "h2": "водень"
+      },
+      "internet_access": {
+        "wlan": "Wi-Fi",
+        "terminal": "комп’ютер на місці",
+        "wired": "через кабель"
       }
     }
   }

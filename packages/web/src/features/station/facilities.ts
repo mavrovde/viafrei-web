@@ -6,7 +6,8 @@ import { pagedRows } from "../../lib/card-rows.js";
 import { isObj, objs, str, strs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { factsOf as placeFactsOf } from "../facts/facts.js";
-import { factsHtml, nowHtml, phoneHtml, saidHtml } from "../facts/html.js";
+import { saidHtml } from "../facts/condition.js";
+import { factsHtml, nowHtml, phoneHtml } from "../facts/html.js";
 import { askedFoot, footOf, sectionFoot } from "./card-parts.js";
 import { factsOf, headerOf, type StationSections } from "./sections.js";
 
@@ -33,7 +34,7 @@ function servicesOf(lang: Lang, facilities: Row, now: Date): readonly string[] {
     const point = str(s["meetingPoint"]);
     const said = [help !== null && isHelp(s) ? saidHtml(lang, help) : "", s["onSite"] === true ? esc(c.staff.onSite) : s["onSite"] === false ? esc(c.staff.comes) : "", point === null ? "" : `${esc(c.staff.meeting)}: ${saidHtml(lang, point)}`];
     const f = placeFactsOf(s, now, "hours");
-    return [line(desks[desk] ?? "", `${sub(said.filter((t) => t !== "").join(" · "))}${nowHtml(lang, f, now)}${factsHtml(lang, f, now)}`)];
+    return [line(desks[desk] ?? "", `${sub(said.filter((t) => t !== "").join(" · "))}${nowHtml(lang, f, now)}${factsHtml(lang, f, now, desks[desk] ?? null)}`)];
   });
   return [...(phone === null ? [] : [line(c.phone, sub(phoneHtml(phone)))]), ...(help === null || staffed.some(isHelp) ? [] : [line(c.desks.mobility_service, sub(saidHtml(lang, help)))]), ...staff];
 }

@@ -2353,8 +2353,11 @@
     "holidaysClosed": "resmî tatillerde kapalı",
     "holidaysUnknown": "resmî tatiller belirtilmemiş",
     "daysClosed": "{days} kapalı",
+    "exceptionUnread": "okuyamadığımız bir istisna var",
     "free": "ücretsiz",
     "paid": "ücretli",
+    "paidAtTimes": "belirli saatlerde ücretli",
+    "freeAtTimes": "belirli koşullarla ücretsiz",
     "none": "yok",
     "unlimited": "sınırsız",
     "rule": {
@@ -2413,6 +2416,10 @@
       "capacity_parent": "Çocuklu ebeveyn yerleri",
       "capacity_charging": "Şarj yerleri",
       "capacity_motorcycle": "Motosiklet yerleri",
+      "hgv": "kamyonlar",
+      "bus": "tur otobüsleri",
+      "motorcar": "otomobiller",
+      "motorhome": "motokaravanlar",
       "motorcycle": "motosikletler",
       "caravan": "karavanlar",
       "access_condition": "Erişim",
@@ -2438,7 +2445,7 @@
       "toilets_wheelchair": "tekerlekli sandalyeye uygun tuvalet",
       "changing_table": "bebek bakım masası",
       "dogs": "köpek kabul edilir",
-      "internet_access": "internet (Wi-Fi)",
+      "internet_access": "internet",
       "internet_access_fee": "internet ücreti",
       "level": "Kat (0 = zemin kat)",
       "speciality": "Uzmanlık",
@@ -2518,6 +2525,7 @@
         "fish": "balık",
         "seafood": "deniz ürünleri",
         "cake": "pasta ve kek",
+        "dessert": "tatlılar",
         "sandwich": "sandviç",
         "international": "uluslararası",
         "steak": "biftek",
@@ -2662,6 +2670,11 @@
         "HGV_diesel": "kamyon dizeli",
         "biodiesel": "biyodizel",
         "h2": "hidrojen"
+      },
+      "internet_access": {
+        "wlan": "Wi-Fi",
+        "terminal": "yerinde bilgisayar",
+        "wired": "kabloyla"
       }
     }
   }

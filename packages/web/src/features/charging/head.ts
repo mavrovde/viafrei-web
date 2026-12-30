@@ -5,7 +5,7 @@ import type { ChargingFacts, EnergyHeading } from "../../blocks/heads.js";
 import { SETTINGS } from "../../lib/settings.js";
 import type { Lang } from "../../site/pages.js";
 import type { PlaceFacts } from "../facts/facts.js";
-import { hoursText, websiteUrl } from "../facts/graph.js";
+import { hoursText, websiteUrls } from "../facts/graph.js";
 import { CONNECTOR_NAME, CONNECTORS } from "./plugs.js";
 import { AC_MAX_KW, kwText } from "./power.js";
 import type { Point, Site } from "./site.js";
@@ -45,7 +45,7 @@ export function headAttrs(o: { heading: EnergyHeading; title: string; descriptio
     dataAttr("postcode", o.postcode) +
     dataAttr("city", o.city) +
     dataAttr("phone", o.facts.phone?.split(";")[0]?.trim() ?? null) +
-    dataAttr("website", websiteUrl(o.facts.website)) +
+    dataAttr("website", websiteUrls(o.facts.website)[0] ?? null) +
     dataAttr("hours", hoursText(o.facts))
   );
 }

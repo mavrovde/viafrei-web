@@ -8,7 +8,7 @@ import { TAGS } from "../../lib/dates.js";
 import { displayNames, numberFormat } from "../../lib/intl-formats.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
-import { conditionHtml } from "./condition.js";
+import { conditionHtml, saidHtml, timesText } from "./condition.js";
 import { ruleText } from "./rule.js";
 
 export type MoreFacts = Readonly<Record<string, string | number>>;
@@ -23,12 +23,12 @@ type Said = { readonly flag: Flag } | { readonly html: string } | null;
 const SAME: Readonly<Record<string, Words>> = {
   parking: { street_side: "roadside", lane: "roadside", half_on_kerb: "roadside", on_kerb: "roadside", shoulder: "roadside", sheds: "garages", garage_boxes: "garages" },
   surface: { "concrete:plates": "concrete", paving_stones: "paving", sett: "paving", cobblestone: "paving", grass_paver: "paving", fine_gravel: "gravel", pebblestone: "gravel", compacted: "unpaved", ground: "unpaved", dirt: "unpaved", sand: "unpaved", clay: "unpaved" },
-  cuisine: { coffee_shop: "coffee", italian_pizza: "pizza", local: "regional", fish_and_chips: "fish", pastry: "cake", dessert: "cake", steak_house: "steak", wings: "chicken", brunch: "breakfast", ramen: "noodle", friture: "fries", fried_food: "fries", hot_dog: "sausage", pancake: "crepe", arab: "oriental", middle_eastern: "oriental", grill: "barbecue", bubble_tea: "tea", doner: "kebab" },
+  cuisine: { coffee_shop: "coffee", italian_pizza: "pizza", local: "regional", fish_and_chips: "fish", pastry: "cake", steak_house: "steak", wings: "chicken", brunch: "breakfast", ramen: "noodle", friture: "fries", fried_food: "fries", hot_dog: "sausage", pancake: "crepe", arab: "oriental", middle_eastern: "oriental", grill: "barbecue", bubble_tea: "tea", doner: "kebab" },
   speciality: { dental_oral_maxillo_facial_surgery: "dentist", stomatology: "dentist", plastic_surgery: "surgery", child_psychiatry: "psychiatry" },
   sport: { "10pin": "bowling", "9pin": "bowling", beachvolleyball: "volleyball", climbing_adventure: "climbing" },
   denomination: { evangelical_lutheran: "lutheran", catholic: "roman_catholic", russian_orthodox: "orthodox", greek_orthodox: "orthodox" },
   social_facility_for: { refugee: "migrant", refugees: "migrant", children: "child", youth: "juvenile" },
-  internet_access: { wlan: "yes", terminal: "yes", wired: "yes", service: "yes" },
+  internet_access: { service: "yes" },
   park_ride: { bus: "yes", train: "yes", tram: "yes", subway: "yes", hov: "yes" },
   smoking: { isolated: "separated" },
 };
@@ -40,13 +40,11 @@ const COUNTRY: Words = {
 };
 /** Fuels whose names are the same everywhere. */
 const FUEL_NAMES: Words = { octane_95: "95", octane_98: "98", octane_100: "100", e10: "E10", e5: "E5", e85: "E85", lpg: "LPG", cng: "CNG", lng: "LNG", adblue: "AdBlue" };
-/** The vehicles a place states itself open or closed to, by the word its rule has for them. */
-const VEHICLE: Words = { hgv: "lorry", bus: "coach", motorcar: "car", motorhome: "motorhome" };
 const NUMBERS: ReadonlySet<string> = new Set(["capacity_women", "capacity_parent", "capacity_charging", "capacity_motorcycle", "stars", "rooms", "beds"]);
-/** Said in the source's own notation, or a name. */
-const TEXTS: ReadonlySet<string> = new Set(["kitchen_hours", "level", "network"]);
-/** The facts whose value is an access word: the vehicles', and those of the two kinds of vehicle no rule names. */
-const isAccess = (name: string): boolean => Object.hasOwn(VEHICLE, name) || name === "motorcycle" || name === "caravan";
+/** Names and figures of the source's own, one or several. */
+const TEXTS: ReadonlySet<string> = new Set(["level", "network"]);
+/** The facts whose value is an access word: the vehicles a place states itself open or closed to. */
+const VEHICLES: ReadonlySet<string> = new Set(["hgv", "bus", "motorcar", "motorhome", "motorcycle", "caravan"]);
 /** Whom an access word lets in, as the rule names them. */
 const ACCESS: Words = { customers: "customers", permit: "permit", delivery: "delivery", destination: "visitors", private: "private", official: "other", employees: "employees", residents: "residents" };
 
@@ -80,9 +78,7 @@ function accessWord(lang: Lang, v: string): string | null {
 /** What a fact is called; null for one the site does not know. */
 export function moreLabel(lang: Lang, name: string): string | null {
   const c = BLOCKS_COPY[lang];
-  if (name === "park_ride") return c.place.parking.kind.park_and_ride;
-  const vehicle = own(VEHICLE, name);
-  return (vehicle === undefined ? own(c.facts.name, name) : own(c.facts.rule.vehicles, vehicle)) ?? null;
+  return (name === "park_ride" ? c.place.parking.kind.park_and_ride : own(c.facts.name, name)) ?? null;
 }
 
 /** What a fact says, in the page's words. */
@@ -92,18 +88,24 @@ export function moreSaid(lang: Lang, name: string, v: string | number): Said {
   const first = words[0];
   if (first === undefined) return null;
   if (NUMBERS.has(name)) return /^\d{1,5}$/u.test(first) ? { html: esc(numberFormat(TAGS[lang]).format(Number(first))) } : null;
-  if (TEXTS.has(name)) return { html: nameHtml(String(v)) };
+  if (TEXTS.has(name)) return { html: nameHtml(listed(words)) };
+  if (name === "kitchen_hours") {
+    const times = timesText(lang, String(v));
+    return { html: times === null ? saidHtml(lang, String(v)) : esc(times) };
+  }
   if (name === "access_condition") return { html: conditionHtml(lang, String(v), (w) => accessWord(lang, w)) };
-  if (isAccess(name)) return accessSaid(lang, first);
+  if (VEHICLES.has(name)) return accessSaid(lang, first);
   // the facts said in one or some words of a list
   const lists = new Map<string, Words>([
     ["parking", word.parking], ["surface", word.surface], ["speciality", word.speciality], ["sport", word.sport], ["religion", word.religion], ["denomination", word.denomination],
-    ["social_facility", word.social_facility], ["social_facility_for", word.social_facility_for], ["fuels", { ...FUEL_NAMES, ...word.fuels }],
+    ["social_facility", word.social_facility], ["social_facility_for", word.social_facility_for], ["internet_access", word.internet_access], ["fuels", { ...FUEL_NAMES, ...word.fuels }],
   ]);
   const list = lists.get(name);
   if (list !== undefined) {
     const known = words.flatMap((w) => own(list, same(name, w)) ?? []);
-    return known.length === 0 ? null : { html: esc(listed(known)) };
+    if (known.length > 0) return { html: esc(listed(known)) };
+    // internet, and nobody says how, is a plain yes
+    if (name !== "internet_access") return null;
   }
   // a shop in a place of another kind is one, whatever it sells
   const said = name === "shop" && first !== "no" ? "yes" : same(name, first);

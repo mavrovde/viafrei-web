@@ -154,7 +154,7 @@ describe("viafrei-web#103: a picked key from the API", () => {
     const near = await placeRoute(post("poi:4711"), { timeoutMs: 500 }, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: stated.fetch, env: {} }), timeoutMs: 2000 });
     expect(decodeURIComponent(near.headers.get("place-label") ?? "")).toBe("Car park near Bahnhofstraße, public, Alsdorf");
     const html = await near.text();
-    expect(html.split("</h2>")[1]).toMatch(/^<div class="pcard__osm"><span class="pcard__sub pcard__now">Fee charged<\/span>/u);
+    expect(html.split("</h2>")[1]).toMatch(/^<div class="pcard__osm"><span class="pcard__sub pcard__now">Fee charged at times<\/span>/u);
   });
 
   it("AC 2: a point of interest the API does not know is a 404, and no card is read", async () => {

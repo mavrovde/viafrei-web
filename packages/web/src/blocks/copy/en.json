@@ -2353,8 +2353,11 @@
     "holidaysClosed": "closed on public holidays",
     "holidaysUnknown": "public holidays not stated",
     "daysClosed": "{days} closed",
+    "exceptionUnread": "there is an exception we cannot read",
     "free": "free of charge",
     "paid": "fee charged",
+    "paidAtTimes": "fee charged at times",
+    "freeAtTimes": "free of charge under conditions",
     "none": "none",
     "unlimited": "unlimited",
     "rule": {
@@ -2413,6 +2416,10 @@
       "capacity_parent": "Parent and child spaces",
       "capacity_charging": "Charging spaces",
       "capacity_motorcycle": "Motorcycle spaces",
+      "hgv": "lorries",
+      "bus": "coaches",
+      "motorcar": "cars",
+      "motorhome": "motorhomes",
       "motorcycle": "motorcycles",
       "caravan": "caravans",
       "access_condition": "Access",
@@ -2438,7 +2445,7 @@
       "toilets_wheelchair": "wheelchair-accessible toilet",
       "changing_table": "baby changing table",
       "dogs": "dogs allowed",
-      "internet_access": "internet (Wi-Fi)",
+      "internet_access": "internet",
       "internet_access_fee": "fee for internet",
       "level": "Level (0 = ground floor)",
       "speciality": "Speciality",
@@ -2518,6 +2525,7 @@
         "fish": "fish",
         "seafood": "seafood",
         "cake": "cakes",
+        "dessert": "desserts",
         "sandwich": "sandwiches",
         "international": "international",
         "steak": "steaks",
@@ -2662,6 +2670,11 @@
         "HGV_diesel": "lorry diesel",
         "biodiesel": "biodiesel",
         "h2": "hydrogen"
+      },
+      "internet_access": {
+        "wlan": "Wi-Fi",
+        "terminal": "computer on site",
+        "wired": "by cable"
       }
     }
   }

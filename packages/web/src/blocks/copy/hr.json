@@ -2411,8 +2411,11 @@
     "holidaysClosed": "blagdanom zatvoreno",
     "holidaysUnknown": "blagdani nisu navedeni",
     "daysClosed": "{days} zatvoreno",
+    "exceptionUnread": "postoji iznimka koju ne možemo pročitati",
     "free": "besplatno",
     "paid": "plaća se",
+    "paidAtTimes": "plaća se u određeno vrijeme",
+    "freeAtTimes": "besplatno pod uvjetima",
     "none": "nema",
     "unlimited": "neograničeno",
     "rule": {
@@ -2471,6 +2474,10 @@
       "capacity_parent": "Mjesta za roditelje s djecom",
       "capacity_charging": "Mjesta za punjenje",
       "capacity_motorcycle": "Mjesta za motocikle",
+      "hgv": "kamioni",
+      "bus": "turistički autobusi",
+      "motorcar": "osobna vozila",
+      "motorhome": "kamperi",
       "motorcycle": "motocikli",
       "caravan": "kamp-prikolice",
       "access_condition": "Pristup",
@@ -2496,7 +2503,7 @@
       "toilets_wheelchair": "zahod za invalidska kolica",
       "changing_table": "stol za previjanje",
       "dogs": "psi dopušteni",
-      "internet_access": "internet (Wi-Fi)",
+      "internet_access": "internet",
       "internet_access_fee": "naknada za internet",
       "level": "Razina (0 = prizemlje)",
       "speciality": "Specijalnost",
@@ -2576,6 +2583,7 @@
         "fish": "riba",
         "seafood": "plodovi mora",
         "cake": "kolači",
+        "dessert": "deserti",
         "sandwich": "sendviči",
         "international": "međunarodna",
         "steak": "odresci",
@@ -2720,6 +2728,11 @@
         "HGV_diesel": "dizel za kamione",
         "biodiesel": "biodizel",
         "h2": "vodik"
+      },
+      "internet_access": {
+        "wlan": "Wi-Fi",
+        "terminal": "računalo na mjestu",
+        "wired": "kabelom"
       }
     }
   }
