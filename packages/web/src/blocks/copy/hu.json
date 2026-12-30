@@ -2263,8 +2263,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "cím, a legutóbb ismert üzemanyagárak időponttal és a környék.",
-      "offerShort": "a legutóbb ismert üzemanyagárak időponttal.",
-      "aroundClock": "Éjjel-nappal nyitva."
+      "offerShort": "a legutóbb ismert üzemanyagárak időponttal."
     }
   },
   "gap": {
@@ -2310,6 +2309,7 @@
     "landsBeside": "Szomszédos tartományok: {list}.",
     "townsBeside": "Szomszédos települések: {list}.",
     "plugs": "Csatlakozók: {list}.",
-    "junction": "Legközelebbi csomópont: {list}."
+    "junction": "Legközelebbi csomópont: {list}.",
+    "among": "többek között {list}"
   }
 }

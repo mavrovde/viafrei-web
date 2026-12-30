@@ -439,22 +439,19 @@ export function chargingHead(lang: Lang, subject: EnergySubject, facts: Charging
 /**
  * A fuel station's head (spec "fuel station"): "ARAL Tankstelle Walldorf, Heidelberger Straße 2" and "ARAL
  * Tankstelle, Heidelberger Straße 2, 69190 Walldorf: Adresse, zuletzt bekannte Spritpreise mit Uhrzeit und die
- * Umgebung. Rund um die Uhr geöffnet." Never a price value; no motorway junction promised (the page names the nearest
- * at any distance). `aroundTheClock`: only when the record says so, never open or closed now.
- * `notReported`: the sentence of a station its source reports no longer, in place of the prices and hours it has none of.
+ * Umgebung." Never a price value, and no opening hours: those belong to the page alone, beside their source; no motorway junction promised (the page names the nearest
+ * at any distance). `notReported`: the sentence of a station its source reports no longer, in place of the prices and hours it has none of.
  */
-export function fuelHead(lang: Lang, subject: EnergySubject, aroundTheClock: boolean, notReported: string | null = null): HeadPair {
+export function fuelHead(lang: Lang, subject: EnergySubject, notReported: string | null = null): HeadPair {
   const w = BLOCKS_COPY[lang].heads.fuel;
   const who = nameFor(lang, "fuel", subject.who);
   const named = (n: string | null): string => namedAs(lang, "fuel", n, w.named, w.noun);
   const title = firstTitle(energyTitles((n) => named(n), who, [subject.street].filter(held), subject.town, w, "street"));
   const wholePlace = [subject.postcode, subject.town].filter(held).join(" ");
-  const clock = aroundTheClock ? ` ${w.aroundClock}` : "";
   const form = (offer: string, street: string | null, place: string | null): string => `${commas(named(who), street, place)}${colon(lang)}${offer}`;
   if (notReported !== null) return { title, description: pickDescription([form(notReported, subject.street, wholePlace), form(notReported, subject.street, subject.town), form(notReported, subject.street, null), form(notReported, null, null)]) };
   const description = pickDescription([
-    form(`${w.offer}${clock}`, subject.street, wholePlace),
-    form(`${w.offerShort}${clock}`, subject.street, wholePlace),
+    form(w.offer, subject.street, wholePlace),
     form(w.offerShort, subject.street, wholePlace),
     form(w.offerShort, subject.street, subject.town),
     form(w.offerShort, subject.street, null),

@@ -80,13 +80,13 @@ describe("the world's quiet A61", () => {
     expect(places.data).toEqual([]);
   });
 
-  it("the A61's page says all nine topics are quiet, as prod 0.11.7's did", async () => {
+  it("the A61's page says all ten topics are quiet: prod 0.11.7's nine, and no weather warning", async () => {
     const a = await resolveMotorwayPage("de", "a61", undefined, new URLSearchParams(), { cache: siteApiCache(api.url), catalogue: sitemapApiCache(api.url) });
     expect(a.state).toBe("current");
     const html = a.state === "current" ? a.html : "";
     const quiet = html.slice(html.indexOf('id="mw-quiet"'));
     const chips = [...quiet.matchAll(/class="mwk-chip__t"[^>]*>([^<]*)</gu)].map((m) => m[1]);
-    expect(chips).toEqual(["Sperrungen", "Staus", "Baustellen", "Geplante Sperrungen und Baustellen", "Umleitungen", "Polizei- und Landesmeldungen", "Städte an der Route", "Brücken", "Grenzübergänge"]);
+    expect(chips).toEqual(["Sperrungen", "Staus", "Wetterwarnungen (DWD)", "Baustellen", "Geplante Sperrungen und Baustellen", "Umleitungen", "Polizei- und Landesmeldungen", "Städte an der Route", "Brücken", "Grenzübergänge"]);
   });
 
   it("each card of the A61's grid and its reference block leads its head with its kind's icon, as 0.11.7's cardHtml did", async () => {
@@ -104,7 +104,7 @@ describe("the world's quiet A61", () => {
     const a = await resolveMotorwayPage("de", "a61", undefined, new URLSearchParams(), { cache: siteApiCache(api.url), catalogue: sitemapApiCache(api.url) });
     const html = a.state === "current" ? a.html : "";
     const chips = [...html.matchAll(/<details class="mwk mwk-chip[^"]*" id="mwk-([a-z]+)"[^>]*><summary class="mwk-chip__s">([\s\S]*?)<span class="mwk-chip__t"/gu)];
-    expect(chips.length).toBe(9);
+    expect(chips.length).toBe(10);
     for (const [, kind = "", lead = ""] of chips) {
       expect(lead, kind).toBe(`<svg class="mwi" aria-hidden="true" focusable="false"><use href="#mwi-${kind}"/></svg>`);
       expect(all(iconSprite(html), `symbol#mwi-${kind}`), kind).toHaveLength(1);

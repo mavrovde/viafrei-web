@@ -182,7 +182,7 @@ export async function resolveStationPageStreamed(lang: Lang, raw: string, api: S
   const location = at === null ? Promise.resolve(null) : told !== null ? Promise.resolve(told) : readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true });
   const placeOf = (x: BlockRead | null | undefined) => gemeindeOf(x?.data, { nearest: true });
   // the cards are one read, asked as soon as the point's Gemeinde is known; its nearby card is the station's own
-  // owner 2026-12-21: anyone but a verified crawler gets the area cards in the browser (`lib/place-cards-later.ts`): no bundle here
+  // owner 2026-12-21: a person gets the area cards in the browser (`lib/place-cards-later.ts`): no bundle here
   const later = cardsLater();
   const bundle = at === null || later ? undefined : location.then(placeOf).then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
   const reading = readStationParts(api.cache, lang, a.slug, { ...t, at, eva: h.eva, filter, ev: chargingFilterOf(params), now, location, ...(bundle === undefined ? {} : { nearby: bundle.then((c) => c.nearby) }) });

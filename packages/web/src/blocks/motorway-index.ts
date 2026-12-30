@@ -22,7 +22,7 @@ import { VG2500 } from "../generated/vg2500.js";
 import { MOTORWAY_REGISTER, compareMotorways, motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { pathFor, type Lang } from "../site/pages.js";
-import { atOf, berlinWhen, contextOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, type BlockRead, contextOf, lacksSources, readBlock, sourcesFoot } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../shared/answer-meta.js";
 import { BLOCKS_COPY, fill, plural, pluralWith } from "./copy.js";
@@ -186,13 +186,15 @@ function townsHtml(lang: Lang, q: string, rows: readonly IndexRow[]): string {
 }
 
 /** One motorway of the list: its shield, its lamp, its counts, and the motorways it meets. */
-function rowHtml(lang: Lang, r: IndexRow): string {
+function rowHtml(lang: Lang, r: IndexRow, whole: boolean): string {
   const c = BLOCKS_COPY[lang].mwIndex;
   const parts = [shield(lang, r.road)];
   if (r.lamp !== null) parts.push(lampHtml(lang, r.lamp));
   if (r.counts !== null) {
     const nothing = Object.values(r.counts).every((n) => n === 0);
-    parts.push(`<span class="motorway-index__n">${esc(nothing ? c.page.nothing : countsText(lang, r.counts))}</span>`);
+    // a lamp that is not green has a reason, and a source that did not answer may hold a report
+    const said = !nothing ? countsText(lang, r.counts) : whole && (r.lamp === null || r.lamp === "green") ? c.page.nothing : "";
+    if (said !== "") parts.push(`<span class="motorway-index__n">${esc(said)}</span>`);
   }
   if (r.meets.length > 0) parts.push(`<span class="motorway-index__joins">${fillHtml(c.connects, { roads: r.meets.map((o) => shield(lang, o)).join(" ") })}</span>`);
   return `<li>${parts.join(" ")}</li>`;
@@ -221,7 +223,8 @@ function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: IndexQuery
   const s = standOf(x.list.meta, MOTORWAY_STAND_FAMILY);
   const current = s !== null && !s.stale && !x.list.stale;
   const listed = askedRows(rows, query);
-  const summary = query.q === "" && current ? summaryOf(rows) : null;
+  // the sums say "none" of a kind, so they stand only over an answer that lacks no source
+  const summary = query.q === "" && current && !lacksSources(x.list) ? summaryOf(rows) : null;
   const description = summary === null ? null : indexDescriptionOf(lang, summary);
   const map = x.map === null ? "" : liveMapHtml(lang, x.map, { id: LIVE_MAP_INDEX_ID, frame: null, title: BLOCKS_COPY[lang].lmap.mapTitle, heading: true, order: listed.map((r) => r.road) });
   const thumb = map === "" ? "" : `<a class="motorway__thumb" href="#mw-ov-h" aria-label="${esc(c.extras.mapHead)}"><svg viewBox="0 0 ${String(VG2500.width)} ${String(VG2500.height)}" aria-hidden="true" focusable="false"><use href="#mw-ov-g"/></svg></a>`;
@@ -234,7 +237,7 @@ function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: IndexQuery
     (query.q === "" ? "" : foundHtml(lang, query.q, listed.length)) +
     (isTextSearch(query.q) && listed.length > 0 ? townsHtml(lang, query.q, rows) : "") +
     map +
-    (listed.length === 0 ? "" : `<ul class="motorway-index">${listed.map((r) => rowHtml(lang, r)).join("")}</ul>`) +
+    (listed.length === 0 ? "" : `<ul class="motorway-index">${listed.map((r) => rowHtml(lang, r, !lacksSources(x.list))).join("")}</ul>`) +
     (current ? notesHtml(lang, query) : "") +
     // what holds on every motorway stands here once; each road's page links it
     (query.q === "" ? ampelHowHtml(lang) + everyMotorwayRulesHtml(lang, x.list) : "") +

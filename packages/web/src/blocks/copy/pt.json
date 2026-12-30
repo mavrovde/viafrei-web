@@ -2264,8 +2264,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "morada, últimos preços conhecidos de combustível com a hora e arredores.",
-      "offerShort": "últimos preços conhecidos de combustível com a hora.",
-      "aroundClock": "Aberto 24 horas."
+      "offerShort": "últimos preços conhecidos de combustível com a hora."
     }
   },
   "gap": {
@@ -2311,6 +2310,7 @@
     "landsBeside": "Estados federados vizinhos: {list}.",
     "townsBeside": "Localidades vizinhas: {list}.",
     "plugs": "Fichas: {list}.",
-    "junction": "Nó mais próximo: {list}."
+    "junction": "Nó mais próximo: {list}.",
+    "among": "entre outras {list}"
   }
 }

@@ -11,7 +11,8 @@
  */
 import { esc } from "@viafrei/design";
 import type { ApiCache, CachedReadOptions } from "../../api/cache.js";
-import { atOf, berlinWhen, type BlockRead, contextOf, readBlock, sourcesFoot } from "../../blocks/common.js";
+import { atOf, berlinWhen, type BlockRead, contextOf, lacksSources, readBlock, sourcesFoot } from "../../blocks/common.js";
+import { saidOr } from "../../blocks/quiet.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import type { BlockHtml } from "../../blocks/motorway-top.js";
 import { standOf as answerStand } from "../../shared/answer-meta.js";
@@ -94,7 +95,7 @@ export function renderStationTop(lang: Lang, r: BlockRead | null, total: number 
   const foot = `<footer class="station-top__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
   const stand = standOf(lang, r);
   if (rows.length === 0) {
-    const quiet = stand === null ? c.noneNoLive : fill(c.none, { t: stand });
+    const quiet = saidOr(lang, { gap: lacksSources(r) }, stand === null ? c.noneNoLive : fill(c.none, { t: stand }));
     return { html: `${open}<p class="station-top__none">${esc(quiet)}</p>${search}${all}${foot}</section>`, state: r.stale ? "stale" : "empty" };
   }
   const lead = leadOf(c, liftsOnly, stand);

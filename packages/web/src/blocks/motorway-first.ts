@@ -16,8 +16,9 @@ import { sourceCredit } from "../site/source-list.js";
 import type { Attribution } from "../shared/answer-meta.js";
 import { motorwayExitPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinWhen, lacksSources, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { type Known, saidOr } from "./quiet.js";
 import { wayOf } from "../home/report-text.js";
 import { phaseNow, phaseOf } from "../features/situation/phase.js";
 import type { Situation } from "../features/situation/situation.js";
@@ -123,12 +124,10 @@ type FirstInput = {
   readonly lamp: "red" | "amber" | "green" | null;
   readonly cond: BlockRead;
   readonly counts: { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number };
-  /** The road-wide counted line ("1 Sperrung, 2 Staus"), null when nothing is reported. */
-  readonly countsLine: string | null;
-  /** The lamp's first reason in words, where nothing is counted under a lamp that is not green. */
-  readonly reason?: string | null;
-  /** That nothing in force is reported, where a closure still to come, or over, is listed. */
-  readonly idle?: string | null;
+  /** What the page knows before it may say that nothing is reported: its counted line ("1 Sperrung, 2 Staus"), the lamp's reason, a source that is missing, what it lists besides. */
+  readonly known: Known;
+  /** The credit lines of what the sentence states besides the counted reports. */
+  readonly credits?: readonly string[];
   readonly placed: readonly PlacedReport[];
   readonly junctions: readonly RoadJunction[] | null;
   readonly list: BlockRead | null;
@@ -151,16 +150,16 @@ const topPlaced = (i: FirstInput): readonly PlacedReport[] => (i.cond.stale ? []
 function firstSources(i: FirstInput): readonly string[] {
   if (i.cond.stale) return [];
   const shown = new Set(i.placed.flatMap((x) => familiesOfSituation(x.s)));
-  const live = i.cond.meta.attribution.filter((a) => a.family === "autobahn" || shown.has(a.family) || (i.countsLine === null && (i.reason ?? null) !== null && isWarningsFamily(a.family))).map((a) => a.text);
+  const live = i.cond.meta.attribution.filter((a) => a.family === "autobahn" || shown.has(a.family) || ((i.known.counts ?? null) === null && (i.known.reason ?? null) !== null && isWarningsFamily(a.family))).map((a) => a.text);
   const route = i.junctions !== null && i.junctions.length > 0 && i.list !== null ? i.list.meta.attribution.filter((a) => a.family === "bast_lcl").map((a) => a.text) : [];
-  return [...live, ...route];
+  return [...new Set([...live, ...(i.credits ?? []), ...route])];
 }
 
-/** The first block's sentence: the error when Autobahn GmbH was not read, the stale one, the counted line, that a source did not answer, or "nothing". */
+/** The first block's sentence: the error when Autobahn GmbH was not read, the stale one, what is known, or "nothing" (`quiet.ts`). */
 function firstSentence(lang: Lang, h: (typeof PAGE_HEAD_COPY)[Lang], i: FirstInput): string {
   if (i.unread === true) return h.error;
   if (i.cond.stale) return h.stale;
-  return i.countsLine ?? i.reason ?? i.idle ?? (lacksSources(i.cond) ? BLOCKS_COPY[lang].gap.note : h.nothing);
+  return saidOr(lang, i.known, h.nothing);
 }
 
 /** The first block: the lamp and the counted line, the first items, the sources, the jump chips. */

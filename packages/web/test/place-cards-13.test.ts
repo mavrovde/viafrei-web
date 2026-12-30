@@ -165,7 +165,9 @@ describe("the place cards from the API", () => {
     const row = (name: string, distanceM: number | null, slug: string | null) => ({ name, slug, distanceM });
     const rows = [row("Stadtlohn", 8200, "stadtlohn"), row("Ohne Weg", null, "ohne-weg"), row("Ahaus & Alstätte", 11_400, "ahaus"), ...["d", "e", "f"].map((n, i) => row(n, 20_000 + i, null)), row("Südlohn", 7900, "suedlohn")];
     const html = nearTownsHtml("de", { data: rows } as unknown as BlockRead);
-    expect(text(one(`<p>${html}</p>`, "p"))).toBe("Nachbarorte: Südlohn (7,9 km), Stadtlohn (8,2 km), Ahaus & Alstätte (11 km), d (20 km) und e (20 km).");
+    expect(text(one(`<p>${html}</p>`, "p"))).toBe("Nachbarorte: unter anderem Südlohn (7,9 km), Stadtlohn (8,2 km), Ahaus & Alstätte (11 km), d (20 km) und e (20 km).");
+    // a list that names them all is not said to be cut
+    expect(text(one(`<p>${nearTownsHtml("de", { data: rows.slice(0, 3) } as unknown as BlockRead)}</p>`, "p"))).toBe("Nachbarorte: Stadtlohn (8,2 km) und Ahaus & Alstätte (11 km).");
     expect(all(html, "a").map((a) => a.attrs["href"])).toEqual(["/de/place/suedlohn", "/de/place/stadtlohn", "/de/place/ahaus"]);
     for (const none of [null, { data: [] }, { data: {} }, { data: [row("x", null, null)] }]) expect(nearTownsHtml("de", none as BlockRead | null)).toBe("");
   });

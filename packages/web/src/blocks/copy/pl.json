@@ -2379,8 +2379,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adres, ostatnio znane ceny paliw z godziną i okolica.",
-      "offerShort": "ostatnio znane ceny paliw z godziną.",
-      "aroundClock": "Czynna całą dobę."
+      "offerShort": "ostatnio znane ceny paliw z godziną."
     }
   },
   "gap": {
@@ -2426,6 +2425,7 @@
     "landsBeside": "Sąsiednie kraje związkowe: {list}.",
     "townsBeside": "Sąsiednie miejscowości: {list}.",
     "plugs": "Wtyczki: {list}.",
-    "junction": "Najbliższy węzeł: {list}."
+    "junction": "Najbliższy węzeł: {list}.",
+    "among": "między innymi {list}"
   }
 }

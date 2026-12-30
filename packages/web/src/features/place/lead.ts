@@ -39,8 +39,8 @@ export function placeLeadHtml(lang: Lang, reads: PlaceLeadReads, o: { readonly a
   const roads = isObj(reads.nearby?.data) ? motorwayLines(lang, reads.nearby.data).map((l) => ({ href: motorwayPath(lang, l.road), name: l.road, metres: l.metres })) : [];
   return leadHtml([
     listSentence(lang, "town", land === null ? [] : [`<a href="${esc(land)}" translate="no">${esc(landName(lang, code))}</a>`]),
-    listSentence(lang, "motorways", roads.slice(0, NAMED).map(near)),
-    listSentence(lang, "stations", stationsNear(lang, reads.stops, o.stations).slice(0, NAMED).map(near)),
+    listSentence(lang, "motorways", roads.map(near), NAMED),
+    listSentence(lang, "stations", stationsNear(lang, reads.stops, o.stations).map(near), NAMED),
     nearTownsHtml(lang, reads.neighbours ?? null),
   ]);
 }

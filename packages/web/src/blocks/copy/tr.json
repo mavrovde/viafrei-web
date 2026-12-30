@@ -2263,8 +2263,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adres, saatiyle en son bilinen akaryakıt fiyatları ve çevre.",
-      "offerShort": "saatiyle en son bilinen akaryakıt fiyatları.",
-      "aroundClock": "24 saat açık."
+      "offerShort": "saatiyle en son bilinen akaryakıt fiyatları."
     }
   },
   "gap": {
@@ -2310,6 +2309,7 @@
     "landsBeside": "Komşu eyaletler: {list}.",
     "townsBeside": "Komşu yerleşimler: {list}.",
     "plugs": "Fişler: {list}.",
-    "junction": "En yakın kavşak: {list}."
+    "junction": "En yakın kavşak: {list}.",
+    "among": "diğerlerinin yanı sıra {list}"
   }
 }

@@ -2359,8 +2359,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adresas, paskutinės žinomos degalų kainos su laiku ir apylinkės.",
-      "offerShort": "paskutinės žinomos degalų kainos su laiku.",
-      "aroundClock": "Atidaryta visą parą."
+      "offerShort": "paskutinės žinomos degalų kainos su laiku."
     }
   },
   "gap": {
@@ -2406,6 +2405,7 @@
     "landsBeside": "Gretimos federalinės žemės: {list}.",
     "townsBeside": "Gretimos vietovės: {list}.",
     "plugs": "Jungtys: {list}.",
-    "junction": "Artimiausia sankryža: {list}."
+    "junction": "Artimiausia sankryža: {list}.",
+    "among": "be kita ko, {list}"
   }
 }

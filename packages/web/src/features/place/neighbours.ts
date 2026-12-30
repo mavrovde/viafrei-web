@@ -58,10 +58,9 @@ function townHtml(lang: Lang, t: Readonly<Record<string, unknown>>): string {
 export function nearTownsHtml(lang: Lang, r: BlockRead | null): string {
   const near = (r !== null && Array.isArray(r.data) ? r.data.filter(isObj) : [])
     .flatMap((t) => (num(t["distanceM"]) === null ? [] : [{ t, m: num(t["distanceM"]) ?? 0 }]))
-    .sort((a, b) => a.m - b.m)
-    .slice(0, FIRST_TOWNS);
+    .sort((a, b) => a.m - b.m);
   if (near.length === 0) return "";
-  return listSentence(lang, "townsBeside", near.map(({ t, m }) => `${townHtml(lang, t)} (${esc(distanceText(lang, m))})`));
+  return listSentence(lang, "townsBeside", near.map(({ t, m }) => `${townHtml(lang, t)} (${esc(distanceText(lang, m))})`), FIRST_TOWNS);
 }
 
 /** The neighbouring towns, each with its motorways and its lamp there (`listNeighbouringPlaces`). */

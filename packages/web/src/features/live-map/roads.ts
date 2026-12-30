@@ -17,9 +17,9 @@ function countsOf(v: unknown): Counts | null {
 }
 
 /** "A2 · 6 Sperrungen · 3 Staus · 0 Baustellen", warnings only when there are some; the road alone without counts. */
-function roadLabel(lang: Lang, road: string, c: Counts | null): string {
+function roadLabel(lang: Lang, road: string, c: Counts | null, free: boolean): string {
   if (c === null) return road;
-  if (c.closures + c.jams + c.warnings + c.roadworks === 0) return `${road} · ${BLOCKS_COPY[lang].lmap.nothing}`;
+  if (c.closures + c.jams + c.warnings + c.roadworks === 0) return free ? `${road} · ${BLOCKS_COPY[lang].lmap.nothing}` : road;
   const words = BLOCKS_COPY[lang].counts;
   const said = (["closures", "jams", "warnings", "roadworks"] as const).filter((k) => k !== "warnings" || c.warnings > 0);
   return [road, ...said.map((k) => plural(lang, words[k], c[k]))].join(" · ");
@@ -31,7 +31,7 @@ export function roadsOnMap(lang: Lang, drawn: Iterable<string>, states: unknown)
   return [...drawn].sort(compareMotorways).map((road) => {
     const r = rows.get(road);
     const state = MAP_STATES.find((s) => s === r?.["state"]) ?? null;
-    return { road, state, works: state !== null && r?.["works"] === true, label: roadLabel(lang, road, state === null ? null : countsOf(r?.["counts"])) };
+    return { road, state, works: state !== null && r?.["works"] === true, label: roadLabel(lang, road, state === null ? null : countsOf(r?.["counts"]), state === "free") };
   });
 }
 

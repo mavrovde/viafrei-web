@@ -172,12 +172,22 @@ describe("a place's named point", () => {
 });
 
 describe("what is quiet around a place", () => {
+  it.each([
+    ["a report on the roads", answer({ situations: [{ kind: "jam" }] })],
+    ["roads nobody could read", null],
+    ["roads read long ago", answer({ situations: [] }, [], { stale: true })],
+    ["a road source that did not answer", answer({ situations: [], roadStatus: { missingSources: ["autobahn"] } })],
+  ])("no 'all quiet' beside %s, only that no warning is in force", (_, roads) => {
+    const said = words(quietHtml("de", answer({ warnings: [] }), NOON, roads));
+    expect(said).not.toContain("Alles ruhig");
+    expect(said).toContain("keine Unwetterwarnung");
+  });
   it("said only when the weather answer holds no warning, with its credit", () => {
-    const quiet = quietHtml("de", answer({ warnings: [] }, [credit("dwd_warnings", "Datenbasis: Deutscher Wetterdienst, CC BY 4.0")]), NOON);
+    const quiet = quietHtml("de", answer({ warnings: [] }, [credit("dwd_warnings", "Datenbasis: Deutscher Wetterdienst, CC BY 4.0")]), NOON, answer({ situations: [] }));
     expect(words(quiet)).toMatch(/Alles ruhig .*keine Unwetterwarnung .*Deutscher Wetterdienst/u);
     const credits = all(quiet, ".credit").map(text);
     expect(credits).toHaveLength(1);
     expect(credits[0]).toContain("Deutscher Wetterdienst");
-    expect([quietHtml("de", null, NOON), quietHtml("de", answer({ warnings: [{ level: 2, headline: "Sturm" }] }), NOON), quietHtml("de", answer({ warnings: [] }, [], { stale: true }), NOON)]).toEqual(["", "", ""]);
+    expect([quietHtml("de", null, NOON, null), quietHtml("de", answer({ warnings: [{ level: 2, headline: "Sturm" }] }), NOON, null), quietHtml("de", answer({ warnings: [] }, [], { stale: true }), NOON, null)]).toEqual(["", "", ""]);
   });
 });

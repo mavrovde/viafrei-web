@@ -2330,8 +2330,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adresa, poslední známé ceny pohonných hmot s časem a okolí.",
-      "offerShort": "poslední známé ceny pohonných hmot s časem.",
-      "aroundClock": "Otevřeno nonstop."
+      "offerShort": "poslední známé ceny pohonných hmot s časem."
     }
   },
   "gap": {
@@ -2377,6 +2376,7 @@
     "landsBeside": "Sousední spolkové země: {list}.",
     "townsBeside": "Sousední města a obce: {list}.",
     "plugs": "Konektory: {list}.",
-    "junction": "Nejbližší sjezd: {list}."
+    "junction": "Nejbližší křižovatka: {list}.",
+    "among": "mimo jiné {list}"
   }
 }

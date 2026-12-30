@@ -1,6 +1,7 @@
 /** The card of the roads: the traffic messages around the place, the lorry networks, the city's traffic and the road context. */
 import { cityTrafficHtml } from "../../blocks/city-traffic.js";
 import { atOf, berlinWhen, type BlockRead, lacksSources, staleHtml } from "../../blocks/common.js";
+import { saidOr } from "../../blocks/quiet.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
 import { placeLorry } from "../../blocks/place-lorry.js";
 import { roadContextHtml } from "../../blocks/road-context.js";
@@ -40,8 +41,7 @@ export function roadsSummary(lang: Lang, n: RoadCounts, d: string, gap = false, 
   const around = fill(c.ring, { d });
   const some = ROAD_KINDS.filter((k) => n[k] > 0);
   const none = ROAD_KINDS.filter((k) => n[k] === 0 && !(k === "closures" && idle !== null));
-  if (some.length === 0 && idle !== null) return idle;
-  if (some.length === 0) return gap ? BLOCKS_COPY[lang].gap.note : fill(c.roads.allNone, { ring: around });
+  if (some.length === 0) return saidOr(lang, { gap, idle }, fill(c.roads.allNone, { ring: around }));
   const counts = some.map((k) => plural(lang, c.roads.n[k], n[k])).join(", ");
   const said = fill(c.roads.some, { counts, ring: around });
   if (none.length === 0 || gap) return said;
@@ -54,7 +54,7 @@ export function roadsSummary(lang: Lang, n: RoadCounts, d: string, gap = false, 
 function summaryOf(lang: Lang, r: BlockRead, rows: readonly Situation[], now: Date): string {
   const d = ring(lang, PLACE_RINGS_M.roads);
   const gap = lacksSources(r);
-  if (rows.length === 0) return gap ? BLOCKS_COPY[lang].gap.note : fill(BLOCKS_COPY[lang].place.roads.clear, { d });
+  if (rows.length === 0) return saidOr(lang, { gap }, fill(BLOCKS_COPY[lang].place.roads.clear, { d }));
   const idle = rows.some((s) => s.kind === "closure" && rowNow(s, now) !== "in_force");
   return roadsSummary(lang, roadCounts(rows, now), d, gap, idle ? fill(BLOCKS_COPY[lang].mw.ampel.greenListed, { t: berlinWhen(lang, atOf(r), now) }) : null);
 }

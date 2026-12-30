@@ -2263,8 +2263,7 @@
       "titleTown": "{named} {town}, {street}",
       "title": "{named}, {street}",
       "offer": "address, last known fuel prices with their time and what is nearby.",
-      "offerShort": "last known fuel prices with their time.",
-      "aroundClock": "Open around the clock."
+      "offerShort": "last known fuel prices with their time."
     }
   },
   "gap": {
@@ -2310,6 +2309,7 @@
     "landsBeside": "Neighbouring federal states: {list}.",
     "townsBeside": "Neighbouring towns: {list}.",
     "plugs": "Plugs: {list}.",
-    "junction": "Nearest junction: {list}."
+    "junction": "Nearest junction: {list}.",
+    "among": "{list}, among others"
   }
 }

@@ -31,7 +31,7 @@ import { LCL_CREDIT } from "../src/site/lcl-credit.js";
 import { MOTORWAY_PAGER_PAGES_MAX, MOTORWAY_WHOLE_LIST_BUDGET_MS } from "../src/blocks/motorway-pager.js";
 import { clearHeldExits } from "../src/lib/exit-list.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
-import { RELEASE_A, API_BASE, createApiMock, exampleOf, problem, RELEASED, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { RELEASE_A, API_BASE, createApiMock, exampleOf, problem, RELEASED, snapshotOf, type ApiMock, type MockReply, NOTHING_BESIDE } from "./api-mock.js";
 
 type Envelope = { data: Record<string, unknown> & { situations: Record<string, unknown>[] }; meta: { generatedAt: string; asOf?: string } & Record<string, unknown> };
 const conditions = (): Envelope => {
@@ -290,7 +290,7 @@ describe("the motorway page from the API", () => {
   it("says nothing is reported, with its time and no lamp reason, when the road is quiet", async () => {
     const quiet = conditions();
     Object.assign(quiet.data, { lamp: "green", lampReasons: [], situations: [], roadWide: { jams: 0, warnings: 0, closures: 0, roadworks: 0 } });
-    const { r } = await page("de", { respond: { getMotorwayConditions: () => ok(quiet) } });
+    const { r } = await page("de", { respond: { ...NOTHING_BESIDE, getMotorwayConditions: () => ok(quiet) } });
     const html = htmlOf(r);
     expect(r.kind === "page" && r.state).toBe("empty");
     expect(html).toContain("ampel--green");
@@ -540,7 +540,7 @@ describe("the motorway page from the API", () => {
     const ex = exampleOf<{ data: { warnings: { warning: { headline: string; description: string | null }; stretch: { from: { name: string }; to: { name: string } } | null }[] } }>("listMotorwayWeatherWarnings");
     const w = weatherCard("de", blockOf({ data: ex.data, meta }), NOW);
     expect(ex.data.warnings.length).toBeGreaterThan(0);
-    expect(all(w, "li[id^=mw-w]").length).toBe(ex.data.warnings.length);
+    expect(all(w, 'li[id^="mw-w"]').length).toBe(ex.data.warnings.length);
     expect(w).not.toContain(BLOCKS_COPY.de.mw.weather.none);
     ex.data.warnings.forEach((x, k) => {
       const row = text(first(w, `#mw-w${String(k)}`) ?? { text: "" });
@@ -550,7 +550,7 @@ describe("the motorway page from the API", () => {
     const R = BLOCKS_COPY.de.mw.roadWeather;
     const rex = exampleOf<{ data: { runAt: string; stale: boolean; stations: { name: string; hours: unknown[] }[] } }>("listMotorwayRoadWeather");
     const rw = roadWeatherCard("de", blockOf({ data: rex.data, meta }), NOW);
-    expect(all(rw, "li[id^=mw-rw]").length).toBe(rex.data.stations.filter((x) => x.hours.length > 0).length);
+    expect(all(rw, 'li[id^="mw-rw"]').length).toBe(rex.data.stations.filter((x) => x.hours.length > 0).length);
     for (const st of rex.data.stations.filter((x) => x.hours.length > 0)) expect(rw).toContain(st.name);
     expect(rw.includes(R.stale)).toBe(rex.data.stale);
   });
@@ -622,7 +622,7 @@ describe("the exit page from the API", () => {
   });
 
   it("its status line says the nearest report on either way, how far it is, and its way along the road names the neighbours", async () => {
-    const { r } = await page("de", {}, junctionSlug(EXITS[1] ?? { number: null, name: "" }));
+    const { r } = await page("de", { respond: NOTHING_BESIDE }, junctionSlug(EXITS[1] ?? { number: null, name: "" }));
     const said = text(first(htmlOf(r), "#road-status .statusline__text")!);
     expect(said).toMatch(/^Nächste Meldung, Richtung .+: .+ · Stand \d\d:\d\d$/u);
     const [before, exit, after] = [{ id: "a", km: 10 }, { id: "b", km: 13.2 }, { id: "c", km: null }].map((j, order) => ({ number: null, name: `Ort ${j.id}`, kind: "junction", state: null, lat: 50, lon: 9, order, ...j }));

@@ -2263,8 +2263,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adresse, senest kendte brændstofpriser med tidspunkt og omgivelserne.",
-      "offerShort": "senest kendte brændstofpriser med tidspunkt.",
-      "aroundClock": "Åben døgnet rundt."
+      "offerShort": "senest kendte brændstofpriser med tidspunkt."
     }
   },
   "gap": {
@@ -2310,6 +2309,7 @@
     "landsBeside": "Tilgrænsende delstater: {list}.",
     "townsBeside": "Nabobyer: {list}.",
     "plugs": "Stik: {list}.",
-    "junction": "Nærmeste frakørsel: {list}."
+    "junction": "Nærmeste tilslutningsanlæg: {list}.",
+    "among": "blandt andet {list}"
   }
 }

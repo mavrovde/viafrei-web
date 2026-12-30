@@ -2,6 +2,7 @@
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead, contextOf, DWD_WARNINGS_FAMILY, instant, oldWarningsReason } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { type Known, saidOr } from "../../blocks/quiet.js";
 import { ampelHowLink, ampelSvgHtml } from "../../blocks/motorway-ampel-parts.js";
 import { creditLines } from "../../shared/credit-lines.js";
 import { arr, isObj } from "../../shared/json.js";
@@ -27,8 +28,10 @@ export const whyWord = (lang: Lang, code: string): string => {
 /** Where a reason's rows are on the page. */
 const WHY_CARD: Readonly<Record<string, string>> = { road_closed: "#mwk-closures", ramp_closed: "#mwk-closures", jam: "#mwk-jams", narrowing: "#mwk-roadworks", weather_warning: "#mwk-weather" };
 
+/** An answer's lamp and what it is lit by: a motorway's, a Land's. */
+type LampOf = Pick<Conditions, "lamp" | "lampReasons" | "sight" | "sourceStamps">;
 /** The lamp's first reason in words, for a first line that counts no report ("Wetterwarnung · 2 gemeldet"); null under a green lamp. */
-export function reasonOfLamp(lang: Lang, d: Conditions, now: Date): string | null {
+export function reasonOfLamp(lang: Lang, d: LampOf, now: Date): string | null {
   const c = BLOCKS_COPY[lang].mw.ampel;
   const x = d.lampReasons.find((r) => r.count > 0);
   if (d.lamp === "green" || x === undefined) return null;
@@ -51,7 +54,7 @@ function sightTextOf(lang: Lang, sight: AutobahnSight | null, now: Date): string
 }
 
 /** The DWD warnings' part of the road's limited sight: old (with the last good check) or missing; null when current or not said. */
-function weatherSightOf(lang: Lang, d: Conditions, now: Date): string | null {
+function weatherSightOf(lang: Lang, d: LampOf, now: Date): string | null {
   const w = arr(d.sight).find((x) => isObj(x) && x["group"] === "weather" && x["state"] !== "fresh");
   if (!isObj(w)) return null;
   const c = BLOCKS_COPY[lang].mw;
@@ -97,15 +100,15 @@ function reasonHtml(lang: Lang, x: Reason): string {
   return `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}">${x.href === null ? said : `<a href="${x.href}">${said}</a>`}</li>`;
 }
 
-/** The Ampel: the road's lamp, its reasons, the scope line; `how`: with the link to the rule it is lit by, which an exit page leaves to its road's page. */
-export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead, now: Date, scope: "road" | "choice" = "road", sight: AutobahnSight | null = null, how = true): string {
+/** The Ampel: the road's lamp, its reasons, the scope line; `how`: with the link to the rule it is lit by, which an exit page leaves to its road's page. `known`: what the page knows beside the lamp, before a lamp without a reason says that nothing is reported. */
+export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead, now: Date, scope: "road" | "choice" = "road", sight: AutobahnSight | null = null, how = true, known: Known = { gap: false }): string {
   const c = BLOCKS_COPY[lang].mw.ampel;
   // today's limited sight of the Autobahn GmbH keeps the lamp from green and is said as a reason of its own
   const lamp: Lamp = sight !== null && d.lamp === "green" ? "amber" : d.lamp;
   const w = LAMP_WORD[lamp];
   const reasons = lampReasonsOf(lang, d, sight, now);
   const first = reasons[0];
-  const said = first === undefined ? esc(fill(greenText(lang, d.situations, now), { t: berlinWhen(lang, atOf(r), now) })) : wordHtml(first);
+  const said = first === undefined ? esc(saidOr(lang, known, fill(greenText(lang, d.situations, now), { t: berlinWhen(lang, atOf(r), now) }))) : wordHtml(first);
   const why = first === undefined ? "" : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${reasons.map((x) => reasonHtml(lang, x)).join("")}</ol>`;
   // a reason that counts the DWD's warnings is our summary of them: its line stands with it
   const warned = d.lampReasons.some((x) => x.reason === "weather_warning" && x.count > 0) ? r.meta.attribution.filter((a) => isWarningsFamily(a.family)) : [];

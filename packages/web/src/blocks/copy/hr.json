@@ -2321,8 +2321,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adresa, zadnje poznate cijene goriva s vremenom i okolica.",
-      "offerShort": "zadnje poznate cijene goriva s vremenom.",
-      "aroundClock": "Otvoreno 0–24."
+      "offerShort": "zadnje poznate cijene goriva s vremenom."
     }
   },
   "gap": {
@@ -2365,9 +2364,10 @@
     "jams": "Zastoji po autocestama: {list}.",
     "works": "Radovi po autocestama: {list}.",
     "cities": "Najveći gradovi: {list}.",
-    "landsBeside": "Susjedne savezne pokrajine: {list}.",
+    "landsBeside": "Susjedne savezne zemlje: {list}.",
     "townsBeside": "Susjedna mjesta: {list}.",
     "plugs": "Utikači: {list}.",
-    "junction": "Najbliži čvor: {list}."
+    "junction": "Najbliži čvor: {list}.",
+    "among": "među ostalim {list}"
   }
 }

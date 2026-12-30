@@ -24,6 +24,8 @@ type ExitWay = {
 type ExitWays = {
   /** Whether the operator's lists were read: only then may a direction say that nothing is on it. */
   readonly read: boolean;
+  /** Whether they are current. */
+  readonly current: boolean;
   readonly aroundM: number;
   readonly stopWithinM: number;
   readonly ways: readonly ExitWay[];
@@ -44,7 +46,8 @@ function wayOf(w: Row): ExitWay {
 export function exitWaysOf(data: unknown): ExitWays | null {
   const ways = isObj(data) ? objs(data["ways"]).map(wayOf) : [];
   if (!isObj(data) || ways.length === 0) return null;
-  return { read: (nonBlank(data["live"]) ?? "unread") !== "unread", aroundM: num(data["aroundM"]) ?? 0, stopWithinM: num(data["nextWithinM"]) ?? 0, ways };
+  const live = nonBlank(data["live"]) ?? "unread";
+  return { read: live !== "unread", current: live !== "unread" && live !== "stale", aroundM: num(data["aroundM"]) ?? 0, stopWithinM: num(data["nextWithinM"]) ?? 0, ways };
 }
 
 /** Where an event lies from the junction: "2 km after", "500 m before", or at it. */
@@ -58,8 +61,8 @@ function eventHtml(lang: Lang, e: ExitEvent): string {
   const line = `<strong>${esc((words as Readonly<Record<string, string>>)[e.kind] ?? words.other)}</strong>${e.title === null ? "" : ` · ${esc(e.title)}`}`;
   return `<li class="exitways__item exitways__item--${esc(e.kind)}">${line}<br><span class="exitways__pos">${esc(aheadText(lang, e))}</span></li>`;
 }
-function eventsHtml(lang: Lang, w: ExitWay, aroundM: number): string {
-  if (w.events.length === 0) return `<p class="exitways__none">${esc(fill(BLOCKS_COPY[lang].mw.exitWays.nothing, { d: distanceText(lang, aroundM) }))}</p>`;
+function eventsHtml(lang: Lang, w: ExitWay, aroundM: number, whole: boolean): string {
+  if (w.events.length === 0) return !whole ? "" : `<p class="exitways__none">${esc(fill(BLOCKS_COPY[lang].mw.exitWays.nothing, { d: distanceText(lang, aroundM) }))}</p>`;
   const more = w.more === 0 ? "" : `<li class="exitways__more"><a class="mw-in" href="#motorway-now-t">+${String(w.more)}</a></li>`;
   return `<ul class="exitways__list">${w.events.map((e) => eventHtml(lang, e)).join("")}${more}</ul>`;
 }
@@ -72,23 +75,24 @@ function stopHtml(lang: Lang, s: ExitStop | null, withinM: number): string {
   return `<p class="exitways__next"><strong>${esc(c.nextStop)}</strong>: ${esc(c[s.kind])}${s.name === null ? "" : ` · ${nameHtml(s.name)}`} · ${esc(where)}${mapOf(lang, s.at)}</p>`;
 }
 
-function wayHtml(lang: Lang, w: ExitWay, v: ExitWays): string {
+function wayHtml(lang: Lang, w: ExitWay, v: ExitWays, whole: boolean): string {
   const head = w.towards === null ? esc(w.sense === "pos" ? "→" : "←") : fillHtml(BLOCKS_COPY[lang].mw.exitWays.towards, { to: nameHtml(w.towards) });
   const id = `exit-ways-${w.sense}`;
-  return `<div class="exitways__way exitways__way--${w.sense}" role="group" aria-labelledby="${id}"><h3 class="exitways__to" id="${id}">${head}</h3>${v.read ? eventsHtml(lang, w, v.aroundM) : ""}${stopHtml(lang, w.stop, v.stopWithinM)}</div>`;
+  return `<div class="exitways__way exitways__way--${w.sense}" role="group" aria-labelledby="${id}"><h3 class="exitways__to" id="${id}">${head}</h3>${v.read ? eventsHtml(lang, w, v.aroundM, whole) : ""}${stopHtml(lang, w.stop, v.stopWithinM)}</div>`;
 }
 
 /**
  * An exit page's two directions (today's `#exit-ways`): per carriageway, headed by where it runs, up to three events
  * within the answer's reach of the junction with where each lies, a link to the rest, and the next stop ahead; "the
- * traffic cannot be read" when the operator's lists were not read. Nothing when the read failed.
+ * traffic cannot be read" when the operator's lists were not read. Nothing when the read failed. `whole`: these are all
+ * the reports the page lists, so a direction without one may say that nothing is reported on it.
  */
-export function exitWaysHtml(lang: Lang, r: BlockRead | null): string {
+export function exitWaysHtml(lang: Lang, r: BlockRead | null, whole = true): string {
   const v = exitWaysOf(r?.data);
   if (v === null) return "";
   const c = BLOCKS_COPY[lang].mw.exitWays;
   return (
     `<section id="exit-ways" aria-labelledby="exit-ways-h"><h2 class="exitways__h" id="exit-ways-h">${esc(fill(c.head, { d: distanceText(lang, v.aroundM) }))}</h2>${v.read ? "" : `<p class="exitways__unread">${esc(c.unread)}</p>`}` +
-    `<div class="exitways__cols">${v.ways.map((w) => wayHtml(lang, w, v)).join("")}</div></section>`
+    `<div class="exitways__cols">${v.ways.map((w) => wayHtml(lang, w, v, whole)).join("")}</div></section>`
   );
 }

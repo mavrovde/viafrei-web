@@ -326,7 +326,7 @@ describe("the Land page from the API", () => {
 
   it("says empty parts as empty: nothing on the motorways, no warning, no town of the rail card, no punctuality", () => {
     const roads = roadsBody();
-    (roads.data as { roads: unknown[]; situations: unknown[] }).roads = [];
+    Object.assign(roads.data as object, { roads: [], lamp: "green", lampReasons: [] });
     (roads.data as { situations: unknown[] }).situations = [];
     const nat = nationalBody();
     (nat.data as { punctuality: unknown[] }).punctuality = [];

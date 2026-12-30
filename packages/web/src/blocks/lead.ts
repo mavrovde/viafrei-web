@@ -26,8 +26,16 @@ export function listHtml(lang: Lang, items: readonly string[]): string {
 }
 
 type ListSentence = "town" | "junction" | "plugs" | "exits" | "joins" | "address" | "lines" | "tracks" | "motorways" | "stations" | "towns" | "lands" | "closures" | "jams" | "works" | "cities" | "landsBeside" | "townsBeside";
-/** A sentence of the lead that names a list; "" for an empty one. */
-export const listSentence = (lang: Lang, key: ListSentence, items: readonly string[]): string => (items.length === 0 ? "" : fillHtml(BLOCKS_COPY[lang].lead[key], { list: listHtml(lang, items) }));
+/**
+ * A sentence of the lead that names a list; "" for an empty one. `most`: how many it names at the most. A list is cut
+ * nowhere but here, so that a cut one always says that there are more.
+ */
+export function listSentence(lang: Lang, key: ListSentence, items: readonly string[], most = items.length): string {
+  if (items.length === 0) return "";
+  const c = BLOCKS_COPY[lang].lead;
+  const list = listHtml(lang, items.slice(0, most));
+  return fillHtml(c[key], { list: items.length > most ? fillHtml(c.among, { list }) : list });
+}
 
 /** The lead's paragraph from its sentences (markup); "" when no fact gave one. */
 export function leadHtml(sentences: readonly string[]): string {

@@ -3,6 +3,7 @@ import { esc, type JumpLink, jumpLinks, PAGE_HEAD_COPY, raw, statusLine, type To
 import { berlinWhen } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { leadHtml, listSentence } from "../../blocks/lead.js";
+import { saidOr } from "../../blocks/quiet.js";
 import { TAGS } from "../../lib/dates.js";
 import { numberFormat } from "../../lib/intl-formats.js";
 import { SETTINGS } from "../../lib/settings.js";
@@ -10,7 +11,7 @@ import { nameHtml } from "../../shared/html.js";
 import { isObj, objs } from "../../shared/json.js";
 import { motorwayPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
-import { countsText, type LandNow, landNowOf, total } from "./counts.js";
+import { type LandNow, landNowOf, total } from "./counts.js";
 import { landName } from "../../shared/lands.js";
 import { neighbourLinks, townLink, townsOf } from "./facts.js";
 import { link, standText } from "./parts.js";
@@ -30,9 +31,11 @@ export function topKey(severity: string, s: Pick<Report, "id" | "since" | "headl
 export function firstSentence(lang: Lang, land: string, now: LandNow): string {
   const h = PAGE_HEAD_COPY[lang];
   if (!now.listing) return now.roads === null ? h.error : h.stale;
-  const text = now.counts === null ? "" : countsText(lang, now.counts);
-  if (text === "" && now.gap) return BLOCKS_COPY[lang].gap.note;
-  return fill(BLOCKS_COPY[lang].state.firstLine, { land, counts: text === "" ? h.now.nothing : text });
+  const known = now.known(lang);
+  // the note on a missing source is a sentence of its own, everything else is said of the Land
+  const { note } = BLOCKS_COPY[lang].gap;
+  const said = saidOr(lang, known, h.now.nothing);
+  return said === note ? note : fill(BLOCKS_COPY[lang].state.firstLine, { land, counts: said });
 }
 
 /** The Autobahn GmbH's reports the block names: the closures in force, the longest jams, the first roadworks. */
@@ -56,8 +59,8 @@ function landLeadHtml(lang: Lang, land: LandNow, facts: StateReads["facts"]): st
   const known = isObj(facts?.data) ? facts.data : {};
   const roads = land.listing ? (land.roads ?? []) : [];
   const most = (kind: "closures" | "jams" | "roadworks"): readonly string[] =>
-    roads.filter((r) => r[kind] > 0).sort((a, b) => b[kind] - a[kind] || byRoad(a.road, b.road)).slice(0, ROADS_NAMED).map((r) => `${link(motorwayPath(lang, r.road), r.road)} (${esc(numberFormat(TAGS[lang]).format(r[kind]))})`);
-  return leadHtml([listSentence(lang, "closures", most("closures")), listSentence(lang, "jams", most("jams")), listSentence(lang, "works", most("roadworks")), listSentence(lang, "cities", townsOf(known["cities"]).slice(0, SETTINGS.leadTowns).map((c) => townLink(lang, c))), listSentence(lang, "landsBeside", neighbourLinks(lang, known["neighbours"]))]);
+    roads.filter((r) => r[kind] > 0).sort((a, b) => b[kind] - a[kind] || byRoad(a.road, b.road)).map((r) => `${link(motorwayPath(lang, r.road), r.road)} (${esc(numberFormat(TAGS[lang]).format(r[kind]))})`);
+  return leadHtml([listSentence(lang, "closures", most("closures"), ROADS_NAMED), listSentence(lang, "jams", most("jams"), ROADS_NAMED), listSentence(lang, "works", most("roadworks"), ROADS_NAMED), listSentence(lang, "cities", townsOf(known["cities"]).map((c) => townLink(lang, c)), SETTINGS.leadTowns), listSentence(lang, "landsBeside", neighbourLinks(lang, known["neighbours"]))]);
 }
 
 function jamItem(lang: Lang, j: Report, now: Date): TopItem {
@@ -76,7 +79,7 @@ function roadItems(lang: Lang, reads: StateReads, now: Date): readonly TopItem[]
 export function stateFirstHtml(lang: Lang, code: string, reads: StateReads, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   const h = PAGE_HEAD_COPY[lang];
-  const land = landNowOf(reads.roads, now);
+  const land = landNowOf(reads.roads, now, [reads.jams]);
   const warnings = reads.weather?.stale === false ? warningsOf(reads.weather) : null;
   const items: readonly TopItem[] = [
     ...(land.listing ? roadItems(lang, reads, now) : []),

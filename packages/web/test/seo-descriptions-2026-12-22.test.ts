@@ -139,13 +139,11 @@ describe("1. a charging site's and a fuel station's head fits, whole sentences, 
       for (const [s, f] of chargingSubjects(lang)) fits(lang, "charging", s, chargingHead(lang, s, f));
       for (const s of AUDIT_CHARGING) for (const f of FACTS(lang)) fits(lang, "charging", s, chargingHead(lang, s, f));
       for (const s of [...fuelSubjects(), ...AUDIT_FUEL]) {
-        for (const clock of [true, false]) {
-          const head = fuelHead(lang, s, clock);
-          fits(lang, "fuel", s, head);
-          // no price and no motorway junction (the page names the nearest at any distance): spec "fuel station"
-          expect(`${head.title} ${head.description}`, head.description).not.toMatch(PRICE);
-          expect(head.description, head.description).not.toMatch(/Autobahn|motorway|junction/iu);
-        }
+        const head = fuelHead(lang, s);
+        fits(lang, "fuel", s, head);
+        // no price and no motorway junction (the page names the nearest at any distance): spec "fuel station"
+        expect(`${head.title} ${head.description}`, head.description).not.toMatch(PRICE);
+        expect(head.description, head.description).not.toMatch(/Autobahn|motorway|junction/iu);
       }
     });
   }
@@ -163,7 +161,7 @@ describe("1. a charging site's and a fuel station's head fits, whole sentences, 
       const fs = fuelStationOf(station.data);
       if (fs === null) throw new Error("no recorded station");
       const fuel = energyHeadOf(renderFuelPage(lang, "beispiel-tankstelle-1-qwertzuiop", station, fs, null), "fuel", "beispiel-tankstelle-1-qwertzuiop");
-      const own = fuelHead(lang, { who: fs.name, own: null, street: fs.street, postcode: fs.postcode, town: fs.city }, fs.wholeDay);
+      const own = fuelHead(lang, { who: fs.name, own: null, street: fs.street, postcode: fs.postcode, town: fs.city });
       expect({ title: fuel.title, description: fuel.description }, lang).toEqual(own);
     }
   });
@@ -188,11 +186,11 @@ describe("1. a charging site's and a fuel station's head fits, whole sentences, 
     // the plain noun where the longer one would cost the street or the town
     expect(chargingHead("de", { who: "Stadtwerke Bochum", own: null, street: "Neue Ostringstr. 28", postcode: "45525", town: "Hattingen" }, { kw: "150 kW", fast: true, plugs: [], points: true }).title).toBe("Stadtwerke Bochum Ladestation Hattingen, Neue Ostringstr. 28");
     const aral = AUDIT_FUEL[0] as EnergySubject;
-    expect(fuelHead("de", aral, true)).toEqual({
+    expect(fuelHead("de", aral)).toEqual({
       title: "ARAL Tankstelle Walldorf, Heidelberger Str. 2 – ViaFrei",
-      description: "ARAL Tankstelle, Heidelberger Str. 2, 69190 Walldorf: Adresse, zuletzt bekannte Spritpreise mit Uhrzeit und die Umgebung. Rund um die Uhr geöffnet.",
+      description: "ARAL Tankstelle, Heidelberger Str. 2, 69190 Walldorf: Adresse, zuletzt bekannte Spritpreise mit Uhrzeit und die Umgebung.",
     });
-    expect(fuelHead("en", aral, false)).toEqual({
+    expect(fuelHead("en", aral)).toEqual({
       title: "ARAL fuel station Walldorf, Heidelberger Str. 2 – ViaFrei",
       description: "ARAL fuel station, Heidelberger Str. 2, 69190 Walldorf: address, last known fuel prices with their time and what is nearby.",
     });
@@ -226,7 +224,7 @@ describe("2. a name that carries the station noun is not given it again", () => 
   for (const lang of LANGS) {
     it(lang, () => {
       const noun = BLOCKS_COPY[lang].heads.fuel.noun.toLocaleLowerCase(lang);
-      const head = fuelHead(lang, aral, false);
+      const head = fuelHead(lang, aral);
       for (const text of [head.title, head.description]) {
         expect(text.match(/Tankstelle/gu)?.length ?? 0, text).toBeLessThanOrEqual(1);
         expect(text.toLocaleLowerCase(lang).split(noun).length - 1, text).toBeLessThanOrEqual(1);
@@ -239,8 +237,8 @@ describe("2. a name that carries the station noun is not given it again", () => 
   }
   it("a name without it gets it: 'TotalEnergies Tankstelle', 'TotalEnergies fuel station'", () => {
     const total = AUDIT_FUEL[3] as EnergySubject;
-    expect(fuelHead("de", total, false).description).toMatch(/^TotalEnergies Tankstelle, /u);
-    expect(fuelHead("en", total, false).description).toMatch(/^TotalEnergies fuel station, /u);
+    expect(fuelHead("de", total).description).toMatch(/^TotalEnergies Tankstelle, /u);
+    expect(fuelHead("en", total).description).toMatch(/^TotalEnergies fuel station, /u);
     // the noun once, when the own name carries it
     expect(chargingHead("de", AUDIT_CHARGING[5] as EnergySubject, FACTS("de")[3] as ChargingFacts).description.match(/Lades(?:tation|äule)/gu)?.length).toBe(1);
   });
@@ -474,15 +472,15 @@ describe("8. review of #297: no read beside the record, promises the page keeps,
   it("9. a German noun at a name's end or start goes with its hyphen; one inside the name stays", () => {
     const at = { own: null, street: "Hauptstr. 1", postcode: "69190", town: "Walldorf" };
     for (const lang of LANGS.filter((l) => l !== "de")) {
-      const r = fuelHead(lang, { ...at, who: "Raiffeisen-Tankstelle" }, false);
+      const r = fuelHead(lang, { ...at, who: "Raiffeisen-Tankstelle" });
       for (const text of [r.title, r.description]) {
         expect(text, text).not.toMatch(/- |-,|Tankstelle/u);
         expect(text, text).toContain("Raiffeisen");
       }
-      const free = fuelHead(lang, { ...at, who: "Freie Tankstelle Süd" }, false);
+      const free = fuelHead(lang, { ...at, who: "Freie Tankstelle Süd" });
       expect(free.description, lang).toContain("Freie Tankstelle Süd");
     }
-    expect(fuelHead("en", { ...at, who: "Raiffeisen-Tankstelle" }, false).description).toMatch(/^Raiffeisen fuel station, /u);
+    expect(fuelHead("en", { ...at, who: "Raiffeisen-Tankstelle" }).description).toMatch(/^Raiffeisen fuel station, /u);
   });
 
   it("10. an exit at a road's end next to an interchange says the junction's word once, in every language", () => {

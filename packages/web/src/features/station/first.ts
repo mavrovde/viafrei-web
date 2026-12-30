@@ -5,6 +5,7 @@
  */
 import { alwaysShownText, esc, type JumpLink, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, type PageSource, pageSourcesHtml, raw, sourcesOfHtml, type StatusLamp, statusLamp, statusLine, textOf, type TopItem, topItems } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { type Reports, reportsText } from "../../blocks/quiet.js";
 import { arr, int, isObj, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { type BoardFilter, boardHref, NO_FILTER } from "./board-filter.js";
@@ -76,6 +77,10 @@ type StationFirstInput = {
   readonly lifts: { readonly out: number; readonly units: number } | null;
   /** The alerts the page answer lists; null when it states no list. */
   readonly alerts: number | null;
+  /** The reports on the roads around that the page lists. */
+  readonly roads: Reports;
+  /** An answer of the page did not come, is old, or lacks a source. */
+  readonly gap: boolean;
   /** The board's departures; null when it could not be read. */
   readonly departures: readonly Departure[] | null;
   readonly hasPlatforms: boolean;
@@ -91,8 +96,14 @@ function statusHtml(lang: Lang, x: StationFirstInput, a: Row): string {
   const lamp = railLamp(a["lamp"]);
   const reasons = arr(a["reasons"]).filter(isObj).filter((r) => reasonText(lang, r) !== "");
   const parts = reasons.map((r) => `<a class="railampel__why" href="${esc(reasonHref(lang, x.slug, r))}">${esc(reasonText(lang, r))}</a>`);
-  if (parts.length === 0) parts.push(esc(lamp === "green" ? c.green : c.few));
   const out = x.lifts?.out ?? 0;
+  const link = (href: string, words: string): string => `<a class="railampel__why" href="${href}">${esc(words)}</a>`;
+  if (parts.length === 0 && lamp !== "green") parts.push(esc(c.few));
+  // a green lamp says "nothing reported" for the trains, the messages, the lifts and the roads the page lists (`blocks/quiet.ts`)
+  const alerts = (x.alerts ?? 0) === 0 ? null : link(`#${anchor("alerts")}`, fill(c.alert, { n: x.alerts ?? 0 }));
+  const roads = reportsText(lang, x.roads);
+  const near = roads === null ? null : link(`#${anchor("nearby")}`, `${BLOCKS_COPY[lang].state.roads}: ${roads}`);
+  if (parts.length === 0 && out === 0) parts.push(alerts ?? (x.gap ? esc(BLOCKS_COPY[lang].gap.note) : (near ?? esc(c.green))));
   if (out > 0) parts.push(`<a class="railampel__why" href="#${anchor("lifts")}">${esc(fill(BLOCKS_COPY[lang].stationTop.lifts, { n: out }))}</a>`);
   return String(statusLine({ lamp, lampWord: raw(esc(lampWord(lang, lamp))), sentence: raw(parts.join(" · ")), stand: raw(esc(x.stand)), id: "station-status" }));
 }

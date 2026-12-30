@@ -2263,8 +2263,7 @@
       "titleTown": "{named} {town}, {street}",
       "title": "{named}, {street}",
       "offer": "Adresse, zuletzt bekannte Spritpreise mit Uhrzeit und die Umgebung.",
-      "offerShort": "Zuletzt bekannte Spritpreise mit Uhrzeit.",
-      "aroundClock": "Rund um die Uhr geöffnet."
+      "offerShort": "Zuletzt bekannte Spritpreise mit Uhrzeit."
     }
   },
   "gap": {
@@ -2310,6 +2309,7 @@
     "landsBeside": "Angrenzende Bundesländer: {list}.",
     "townsBeside": "Nachbarorte: {list}.",
     "plugs": "Stecker: {list}.",
-    "junction": "Nächste Anschlussstelle: {list}."
+    "junction": "Nächste Anschlussstelle: {list}.",
+    "among": "unter anderem {list}"
   }
 }

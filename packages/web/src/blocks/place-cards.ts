@@ -9,9 +9,10 @@ import { alwaysShownText, esc, foldWhole, jumpLinks, PAGE_HEAD_COPY, pageLinesHt
 import { whenOfRow } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, instant, berlinWhen, contextOf, lacksSources, oldWarningsOf, oldWarningsReason, staleHtml, oldLampsOf, type BlockRead, readAt } from "./common.js";
+import { atOf, instant, berlinWhen, contextOf, oldWarningsOf, oldWarningsReason, staleHtml, oldLampsOf, type BlockRead, readAt } from "./common.js";
 import { creditLines, withoutUnowned } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, closedOnce, fill, plural } from "./copy.js";
+import { gapIn, saidOr } from "./quiet.js";
 import { whatText } from "../features/situation/headline.js";
 import { closureIdle, greenText, lampedNow } from "../features/situation/lamp.js";
 import { rowNow } from "../features/situation/phase.js";
@@ -155,7 +156,7 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const at = new Date(Math.min(...[roads, weather].flatMap((x) => (x === null ? [] : [atOf(x).getTime()]))));
   const line =
     reasons.length === 0
-      ? `<strong class="ampel__word">${esc(mw.lamp[w])}</strong> — ${esc(fill(greenText(lang, isObj(roads?.data) ? roads.data["situations"] : null, now), { t: berlinWhen(lang, at, now) }))}`
+      ? `<strong class="ampel__word">${esc(mw.lamp[w])}</strong> — ${esc(saidOr(lang, { gap: gapIn(roads, weather) }, fill(greenText(lang, isObj(roads?.data) ? roads.data["situations"] : null, now), { t: berlinWhen(lang, at, now) })))}`
       : `<strong class="ampel__word">${esc(mw.lamp[w])}</strong>`;
   const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", () => nameHtml(label));
   const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", () => nameHtml(label));
@@ -223,11 +224,11 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
   const cardOf = (s: Situation): keyof typeof FIRST_SEVERITY => (FIRST_CARD as Readonly<Record<string, keyof typeof FIRST_SEVERITY>>)[s.kind] ?? "warnings";
   // a closure still to come, or over, is listed, not counted; a green lamp over it says that nothing in force is reported
   const n = (k: keyof typeof FIRST_SEVERITY): number => rows.filter((s) => cardOf(s) === k && (k !== "closures" || rowNow(s, now) === "in_force")).length;
-  const nothing = roads !== null && rows.some((s) => closureIdle(s, now)) ? fill(greenText(lang, rows, now), { t: berlinWhen(lang, atOf(roads), now) }) : h.nothing;
+  const idle = roads !== null && rows.some((s) => closureIdle(s, now)) ? fill(greenText(lang, rows, now), { t: berlinWhen(lang, atOf(roads), now) }) : null;
   const counted = [plural(lang, w.closures, n("closures")), plural(lang, w.jams, n("jams")), plural(lang, w.warnings, n("warnings")), plural(lang, w.roadworks, n("roadworks"))].filter((_, i) => [n("closures"), n("jams"), n("warnings"), n("roadworks")][i]! > 0);
   // no road row and not green: the Ampel's first reason is the sentence ("nothing reported" would contradict the lamp)
   const byReason = read && counted.length === 0 && lamp !== "green" && reason !== undefined;
-  const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : byReason ? esc(reason) : esc(lacksSources(roads) ? BLOCKS_COPY[lang].gap.note : nothing);
+  const sentence = !read ? esc(h.error) : esc(saidOr(lang, { counts: counted.join(", "), reason: byReason ? reason : null, gap: gapIn(roads), idle }, h.nothing));
   const stand = read ? raw(esc(fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(roads), now) }))) : null;
   // each item links to its row where a card lists it (the roads card's listed rows, the motorways card's Autobahn rows,
   // which are all listed), else to the roads card: an anchor no listed row carries is never linked
@@ -434,13 +435,15 @@ export function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, c
  * The main app's quiet block at the end of the set: what is quiet around the place (today: no DWD warning in force),
  * with the warnings' credits; written only when the weather answer holds no warning.
  */
-export function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
+export function quietHtml(lang: Lang, r: BlockRead | null, now: Date, roads: BlockRead | null): string {
   // a card is shown or quiet, never both: with the road forecast the warnings card stands and says the all-clear itself;
   // with old warnings nothing is clear, and that card says so
   if (r === null || warningsOf(lang, r, now) !== "quiet") return "";
   const c = BLOCKS_COPY[lang].place;
+  // "all quiet" speaks for the roads too: every answer there, and no report in either
+  const calm = !gapIn(r, roads) && isObj(roads?.data) && Array.isArray(roads.data["situations"]) && roads.data["situations"].length === 0;
   return (
-    `<div class="place__clear"><p class="place__clearlead"><span aria-hidden="true">✓</span> <strong>${esc(c.clearLead)}</strong></p>` +
+    `<div class="place__clear">${calm ? `<p class="place__clearlead"><span aria-hidden="true">✓</span> <strong>${esc(c.clearLead)}</strong></p>` : ""}` +
     `<ul class="place__clearlist"><li><span class="pcard__icon" aria-hidden="true">⛈</span> <strong>${esc(c.title.warnings)}</strong> — ${esc(c.warnings.clear)}</li></ul>${staleHtml(lang, r, now)}` +
     `<footer class="place__clearsrc" id="pcard-warnings-sources">${footOf(lang, r)}</footer></div>`
   );

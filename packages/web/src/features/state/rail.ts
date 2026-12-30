@@ -1,6 +1,6 @@
 /** Rail and public transport in a Land: its punctuality and its most-late kreisfreie Städte, then the stations and the alerts. */
 import { esc } from "@viafrei/design";
-import type { BlockRead } from "../../blocks/common.js";
+import { type BlockRead, lacksSources } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { nameHtml } from "../../shared/html.js";
 import { isObj, num, objs, str } from "../../shared/json.js";
@@ -56,7 +56,7 @@ function punctualityHtml(lang: Lang, r: BlockRead | null, code: string): string 
   const trips = landTripsOf(r, code);
   if (r === null || trips === null) return failedP(t.railFailed);
   const { own, towns, families } = trips;
-  const line = own === "unsaid" ? "" : own === "none" ? noneP(esc(t.railNone)) : `<p class="statepage__counts">${esc(fill(t.railLine, { late: own.late, trips: own.trips }))}</p>`;
+  const line = own === "unsaid" ? "" : own === "none" ? noneP(esc(lacksSources(r) ? BLOCKS_COPY[lang].gap.note : t.railNone)) : `<p class="statepage__counts">${esc(fill(t.railLine, { late: own.late, trips: own.trips }))}</p>`;
   const list = towns.length === 0 ? "" : `${subhead(t.railCities)}<ol class="statepage__railcities">${towns.map((a) => townHtml(lang, a)).join("")}</ol>`;
   return line + list + foot(lang, r, families);
 }

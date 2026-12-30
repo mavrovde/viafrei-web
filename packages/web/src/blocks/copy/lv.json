@@ -2321,8 +2321,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adrese, pēdējās zināmās degvielas cenas ar laiku un apkārtne.",
-      "offerShort": "pēdējās zināmās degvielas cenas ar laiku.",
-      "aroundClock": "Atvērta visu diennakti."
+      "offerShort": "pēdējās zināmās degvielas cenas ar laiku."
     }
   },
   "gap": {
@@ -2368,6 +2367,7 @@
     "landsBeside": "Kaimiņu federālās zemes: {list}.",
     "townsBeside": "Kaimiņu apdzīvotās vietas: {list}.",
     "plugs": "Savienotāji: {list}.",
-    "junction": "Tuvākais mezgls: {list}."
+    "junction": "Tuvākais mezgls: {list}.",
+    "among": "tostarp {list}"
   }
 }

@@ -104,7 +104,7 @@ export function roadLeadHtml(lang: Lang, land: string | null, f: RoadFacts): str
   const roads = [...new Set(f.motorways.map((j) => j.motorway))];
   return leadHtml([
     listSentence(lang, "lands", (land === null ? f.lands : [land]).map((k) => landLink(lang, k))),
-    listSentence(lang, "towns", f.towns.slice(0, TOWNS_NAMED).map((p) => roadPlaceLink(lang, p))),
+    listSentence(lang, "towns", f.towns.map((p) => roadPlaceLink(lang, p)), TOWNS_NAMED),
     listSentence(lang, "motorways", roads.map((x) => `<a href="${esc(motorwayPath(lang, x))}" translate="no">${esc(x)}</a>`)),
   ]);
 }

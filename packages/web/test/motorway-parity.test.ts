@@ -26,7 +26,7 @@ import { filterCardsOf } from "../src/lib/motorway-filter.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply, NOTHING_BESIDE } from "./api-mock.js";
 
 type Outline = readonly { readonly id: string; readonly text: string }[];
 const RECORDED = JSON.parse(readFileSync(new URL("./fixtures/todays-motorway-outline.json", import.meta.url), "utf8")) as { readonly road: string; readonly outline: Readonly<Record<string, Outline>> };
@@ -255,7 +255,7 @@ describe("conditions without the road's Autobahn GmbH reading (roadWide and moto
 
   it("are the quiet page today's page writes, never unavailable: no live row, no count, every question answered no, in every live language", async () => {
     for (const lang of LIVE_LANGS) {
-      const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(unread()) } });
+      const { cache } = cacheOf({ respond: { ...NOTHING_BESIDE, getMotorwayConditions: () => ok(unread()) } });
       const r = await fetchMotorwayPageFromApi(lang, ROAD, cache, {}, () => NOW);
       expect(r.kind, lang).toBe("page");
       const html = htmlOf(r);
@@ -661,7 +661,7 @@ describe("a road without its Autobahn GmbH reading: the Stand and the claims of 
     return c;
   };
   const render = async (env: Envelope): Promise<{ readonly html: string; readonly state: string | false }> => {
-    const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(env) } });
+    const { cache } = cacheOf({ respond: { ...NOTHING_BESIDE, getMotorwayConditions: () => ok(env) } });
     const r = await fetchMotorwayPageFromApi("de", ROAD, cache, {}, () => NOW);
     return { html: htmlOf(r), state: r.kind === "page" && r.state };
   };

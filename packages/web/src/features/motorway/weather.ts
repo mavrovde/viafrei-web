@@ -24,7 +24,7 @@ const junctionName = (j: unknown): string | null => (isObj(j) ? anyText(j["name"
  * stretch of junctions its area covers, its point), in the card's row; null when the answer holds no list, which the
  * card says is unreadable, never that there is no warning. A row without its headline or level is no row.
  */
-function warningsOf(data: unknown): readonly Warning[] | null {
+export function warningsOf(data: unknown): readonly Warning[] | null {
   if (!isObj(data) || !Array.isArray(data["warnings"])) return null;
   return data["warnings"].flatMap((x): Warning[] => {
     const w = isObj(x) ? x["warning"] : null;

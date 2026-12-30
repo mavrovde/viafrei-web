@@ -2263,8 +2263,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adres, laatst bekende brandstofprijzen met tijd en de omgeving.",
-      "offerShort": "laatst bekende brandstofprijzen met tijd.",
-      "aroundClock": "Dag en nacht open."
+      "offerShort": "laatst bekende brandstofprijzen met tijd."
     }
   },
   "gap": {
@@ -2310,6 +2309,7 @@
     "landsBeside": "Aangrenzende deelstaten: {list}.",
     "townsBeside": "Naburige plaatsen: {list}.",
     "plugs": "Stekkers: {list}.",
-    "junction": "Dichtstbijzijnde aansluiting: {list}."
+    "junction": "Dichtstbijzijnde aansluiting: {list}.",
+    "among": "onder andere {list}"
   }
 }

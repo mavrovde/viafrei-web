@@ -2321,8 +2321,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adresa, ultimele prețuri cunoscute ale carburanților cu ora și împrejurimile.",
-      "offerShort": "ultimele prețuri cunoscute ale carburanților cu ora.",
-      "aroundClock": "Deschisă non-stop."
+      "offerShort": "ultimele prețuri cunoscute ale carburanților cu ora."
     }
   },
   "gap": {
@@ -2368,6 +2367,7 @@
     "landsBeside": "Landuri vecine: {list}.",
     "townsBeside": "Localități vecine: {list}.",
     "plugs": "Conectori: {list}.",
-    "junction": "Cea mai apropiată ieșire: {list}."
+    "junction": "Cea mai apropiată ieșire: {list}.",
+    "among": "printre altele {list}"
   }
 }

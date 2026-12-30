@@ -5,7 +5,7 @@
  * map, the lists (`#mw-cards`), the route, the rules, the sources, the road's questions and the assistant block.
  */
 import { esc } from "@viafrei/design";
-import { atOf, berlinWhen, lacksSources, sourcesFoot } from "../../blocks/common.js";
+import { atOf, berlinWhen, sourcesFoot } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { MOTORWAY_ENDS } from "../../blocks/motorway-ends.js";
 import { formJunctionsOf, motorwayFilterHtml } from "../../blocks/motorway-filter-form.js";
@@ -13,6 +13,7 @@ import { junctionOfName, motorwayFirstHtml, motorwayIntroHtml, usedAttributions 
 import { measuredFamilies, measuredOf } from "../../blocks/motorway-measured.js";
 import { motorwaySearchHtml } from "../../blocks/motorway-search.js";
 import type { BlockState } from "../../blocks/motorway-top.js";
+import { isQuiet, type Known } from "../../blocks/quiet.js";
 import { choiceOf } from "../../lib/motorway-choice.js";
 import { MOTORWAY_LAYERS } from "../../lib/motorway.js";
 import { creditsOfSeveral } from "../../shared/credit-lines.js";
@@ -26,10 +27,11 @@ import { lorryBanHtml } from "./ban.js";
 import { fastChargingOf } from "./charging.js";
 import { type Conditions, conditionsOf, countsOf, placedOf, roadReadOf, stretchConditionsOf } from "./conditions.js";
 import { crossingsIn } from "./crossings.js";
-import { exitLeadHtml, exitNowHtml } from "./exit-lead.js";
+import { exitLeadHtml, nearestReport, quietAround } from "./exit-lead.js";
 import { exitWaysHtml } from "./exit-ways.js";
 import { faqHtml } from "./faq.js";
 import { countsText, exitOfSegment, type MotorwayApiAnswer, pageLead, pageRootTag } from "./head.js";
+import { heardOf, heardText } from "./heard.js";
 import { liveHead } from "./live-head.js";
 import { roadMapHtml } from "./map.js";
 import { listsHtml, pageCardsOf, showsCard } from "./page-cards.js";
@@ -101,7 +103,7 @@ function pageFormHtml(p: PageParts): string {
 function pageHeadHtml(p: PageParts, search: string): string {
   const { lang, road, exit, reads } = p;
   const ampel = exitLampOf(p);
-  const head = liveHead(lang, { road, d: p.d, cond: p.cond, timeline: reads.timeline, exit, search, unread: p.unread, kept: p.kept, chosen: choosesPart(p.view.chosen), ampel }, p.now);
+  const head = liveHead(lang, { road, d: p.d, cond: p.cond, timeline: reads.timeline, exit, search, unread: p.unread, kept: p.kept, chosen: choosesPart(p.view.chosen), ampel, heard: p.heard }, p.now);
   if (exit === null) return head;
   const ampelEnd = head.startsWith('<section class="pcard') ? head.indexOf("</section>") + "</section>".length : 0;
   return head.slice(0, ampelEnd) + exitNavHtml(lang, road, p.junctions ?? [], exit) + head.slice(ampelEnd);
@@ -117,7 +119,7 @@ function pageEndHtml(p: PageParts, credits: string): string {
     // the same on every motorway: once, on the road's page
     (p.exit === null ? roadRulesHtml(lang, lorryBanHtml(lang, reads.ban, now)) : "") +
     `<footer class="motorway__foot" id="mw-sources">${credits}</footer>` +
-    (p.exit === null ? faqHtml(lang, road, countsOf(d, now), junctions, placed, cond, now) : "") +
+    (p.exit === null ? faqHtml(lang, road, countsOf(d, now), junctions, placed, cond, p.heard, now) : "") +
     askHtml(lang, { road, cond, list: reads.list, counts: countsOf(d, now), reports: cond.stale ? [] : placed, planned, junctions, truck: truckSpaceOf(parking, junctions ?? []), fast: fastChargingOf(charging), parking, charging, ban: reads.ban ?? null }, now)
   );
 }
@@ -145,15 +147,18 @@ function pageHtml(p: PageParts, rows: Conditions): string {
   const countsLine = countsText(lang, own, now);
   const reason = countsLine === null && judged !== null ? reasonOfLamp(lang, judged, now) : null;
   const idle = countsLine === null && own.situations.some((s) => closureIdle(s, now));
+  const { heard } = p;
+  const known: Known = { counts: countsLine, reason, gap: heard.gap || heard.weatherGap, others: heardText(lang, heard), idle: idle ? fill(greenText(lang, own.situations, now), { t: berlinWhen(lang, atOf(cond), now) }) : null };
+  const quiet = isQuiet(lang, known);
   const said = countsLine ?? reason;
-  // nothing counted while a source is missing is no quiet road: the lead then states no count
-  const lead = pageLead(words, road, said, stand, cond.stale || (said === null && (idle || lacksSources(cond))));
+  // nothing counted is not yet a quiet road (`blocks/quiet.ts`): the lead then states no count
+  const lead = pageLead(words, road, said, stand, cond.stale || (said === null && !quiet));
   const junctionHref: JunctionHref = (name, no) => {
     const j = junctionOfName(junctions, name, no);
     return j === null ? null : motorwayExitPath(lang, road, junctionSlug(j));
   };
-  const live = liveCards(lang, rows, placed, cond, now, junctionHref, p.view.you);
-  const ways = exit === null || cond.stale ? "" : exitWaysHtml(lang, reads.exitWays ?? null);
+  const live = liveCards(lang, rows, placed, cond, heard, now, junctionHref, p.view.you);
+  const ways = exit === null || cond.stale ? "" : exitWaysHtml(lang, reads.exitWays ?? null, quiet);
   const cards = pageCardsOf(p, live.cards);
   const map = pageMapHtml(p, cards);
   const SEARCH = "\u0000mws\u0000";
@@ -173,11 +178,12 @@ function pageHtml(p: PageParts, rows: Conditions): string {
     exit === null
       ? motorwayIntroHtml(lang, { road, junctions, lines: reads.lines ?? null, placed, page, fallback: lead, stale: cond.stale, slug: junctionSlug })
       : exitLeadHtml(lang, road, exit, junctions ?? [], reads.exitWays ?? null);
-  const near = exit === null || cond.stale || p.unread ? null : exitNowHtml(lang, road, reads.exitWays ?? null, placed, now);
+  const speaks = exit !== null && !cond.stale && !p.unread;
+  const near = speaks ? nearestReport(lang, { ways: reads.exitWays ?? null, exit, placed, heard, now }) : null;
   // a lamp lit by something else than a report on the road (the weather) says why before it
-  const saidNear = near === null || reason === null ? near : `${esc(reason)}. ${near}`;
+  const saidNear = near === null ? (speaks && quiet ? quietAround(lang, road, reads.exitWays ?? null) : null) : `${reason === null ? "" : `${esc(reason)}. `}${near.html}`;
   const counts = exit === null ? countsOf(d, now) : cardCountsOf(placed);
-  const first = motorwayFirstHtml(lang, { road, lamp: judged?.lamp ?? null, cond, counts, countsLine, reason, idle: idle ? fill(greenText(lang, own.situations, now), { t: berlinWhen(lang, atOf(cond), now) }) : null, placed, junctions: exit === null ? junctions : null, list: reads.list, map: map !== "", unread: p.unread, ways, said: saidNear, lead: intro }, now);
+  const first = motorwayFirstHtml(lang, { road, lamp: judged?.lamp ?? null, cond, counts, known, credits: near?.credits ?? (said === null && !known.gap ? heard.credits : []), placed, junctions: exit === null ? junctions : null, list: reads.list, map: map !== "", unread: p.unread, ways, said: saidNear, lead: intro }, now);
   return linkAmpelRows(unlinkAbsentJunctions(pageRootTag(p) + `<div class="pagefirst" id="page-first">${first}</div><!--/page-first-->` + page + `</section>`));
 }
 
@@ -200,7 +206,7 @@ export function renderMotorwayPage(lang: Lang, road: string, read: MotorwayReads
   const stretch = pageStretchOf(reads, road, exit, view);
   // an exit page's cards and map list the junction's own rows; its head and Ampel keep the road's read
   const rows = exit === null || junctions === null ? d : stretchConditionsOf(d, junctions, exit.id, now);
-  const parts: PageParts = {
+  const parts: Omit<PageParts, "heard"> = {
     lang,
     road,
     segment,
@@ -220,7 +226,7 @@ export function renderMotorwayPage(lang: Lang, road: string, read: MotorwayReads
     placed: placedOf(rows),
     noCourse: hasNoCourse(road, junctions, reads.lines ?? null),
   };
-  const html = pageHtml(parts, rows);
+  const html = pageHtml({ ...parts, heard: heardOf(parts) }, rows);
   const state: BlockState = unread ? "error" : pageState(cond, d);
   return { kind: "page", road, html, state, ...(exit === null ? {} : { exit: { name: exit.name, lat: exit.lat, lon: exit.lon } }) };
 }

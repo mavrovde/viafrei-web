@@ -4,6 +4,7 @@ import { atOf, berlinWhen, type BlockRead, lacksSources } from "../../blocks/com
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
 import { freshHtml } from "../../blocks/motorway-card.js";
 import { measuredHtml, measuredOf } from "../../blocks/motorway-measured.js";
+import { isQuiet } from "../../blocks/quiet.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../../shared/answer-meta.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
@@ -12,6 +13,7 @@ import type { Situation } from "../situation/situation.js";
 import { directionHtml, whereHtml } from "../situation/where.js";
 import { ampelHtml } from "./ampel.js";
 import { type AutobahnSight, type Conditions, countsOf, type RoadStatusItem, SITUATION_CARD } from "./conditions.js";
+import { type Heard, heardText } from "./heard.js";
 import { isPlannedClosure, plannedSituation } from "./planned.js";
 import { plannedWhat } from "./reports.js";
 import type { Junction } from "./route.js";
@@ -34,6 +36,8 @@ type LiveHeadInput = {
   readonly chosen: boolean;
   /** An exit page's junction's conditions: its Ampel's lamp and reasons. */
   readonly ampel?: Conditions | null;
+  /** What the page lists beside the conditions' reports. */
+  readonly heard: Heard;
 };
 
 /** The main app's `motorwayCountsText`: "2 Sperrungen · 1 Stau · 4 Baustellen", the warnings only when there are some; no zero with a source missing (`gap`). */
@@ -66,10 +70,9 @@ export function talliesOf(situations: readonly Situation[]): { readonly all: Tal
  * direction and the jams' delay per direction, both only when the read holds every report the counts count (a split of
  * a part would be a guess); and the next planned full closure of `roadStatus`.
  */
-export function liveHeadLine(lang: Lang, d: Conditions, cond: BlockRead, now: Date): string {
+export function liveHeadLine(lang: Lang, d: Conditions, cond: BlockRead, now: Date, gap = lacksSources(cond)): string {
   if (d.roadWide === null) return "";
   const w = countsOf(d, now);
-  const gap = lacksSources(cond);
   const { all, byDirection } = talliesOf(d.situations);
   const wholeJams = all.jams === w.jams;
   const whole = wholeJams && all.closures === w.closures && all.roadworks === w.roadworks;
@@ -125,7 +128,7 @@ function nextClosureHtml(lang: Lang, next: ReturnType<typeof nextClosureOf>, now
  * row (never an old state as current); a fresh one its lamp, its quiet line when nothing is reported, and today's hours.
  */
 export function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
-  const { road, d, cond, timeline, exit, search, unread, kept, chosen } = i;
+  const { road, d, cond, timeline, exit, search, unread, kept, chosen, heard } = i;
   const c = BLOCKS_COPY[lang].mw.page;
   const scope = exit === null && !chosen ? "road" : "choice";
   const head = `${search}<h2 class="motorway__h2" id="motorway-now-t">${esc(c.now)}</h2>`;
@@ -141,17 +144,18 @@ export function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
   // quiet is the ROAD's (0.11.7's `live.state`): a chosen stretch with nothing on it still has the road-wide counts line,
   // which no stretch splits; only a road with nothing reported anywhere says the quiet line
   const w = countsOf(d, now);
-  const gap = lacksSources(cond);
+  const { gap } = heard;
+  const others = heardText(lang, heard);
   const quiet = d.situations.length === 0 && w.closures + w.jams + w.warnings + w.roadworks === 0;
   return (
-    ampelHtml(lang, road, i.ampel ?? d, cond, now, scope, null, exit === null) +
+    ampelHtml(lang, road, i.ampel ?? d, cond, now, scope, null, exit === null, { gap: gap || heard.weatherGap, others }) +
     head +
     // the counts of the whole road are the road's page's to say
-    (quiet || exit !== null ? "" : liveHeadLine(lang, d, cond, now)) +
-    (quiet && !gap ? `<p class="motorway__quiet">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : "") +
+    (quiet || exit !== null ? "" : liveHeadLine(lang, d, cond, now, gap)) +
+    (quiet && isQuiet(lang, { gap, others }) ? `<p class="motorway__quiet">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : "") +
     // a source that did not answer is said, and nothing here then says that there is no closure
     (gap ? `<p class="motorway__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "") +
     // the measured state of the whole road, under the counts (0.11.7's place for it), a quiet road's too
-    (exit === null ? measuredHtml(lang, measuredOf(cond.data), now) + timelineHtml(lang, timeline?.data) : "")
+    (exit === null ? measuredHtml(lang, measuredOf(cond.data), now) + timelineHtml(lang, timeline?.data, undefined, w.jams + heard.reports.jams > 0) : "")
   );
 }

@@ -2,6 +2,7 @@
 import { esc, raw, sectionHead } from "@viafrei/design";
 import { berlinWhen, type BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { isQuiet, saidOr } from "../../blocks/quiet.js";
 import { mapLink } from "../../blocks/map-app.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { showsOriginal } from "../../i18n/original.js";
@@ -23,13 +24,16 @@ const honestP = (text: string): string => `<p class="statepage__honest">${esc(te
 const rowHtml = (lang: Lang, x: Report, parts: readonly string[]): string =>
   `<li>${[link(motorwayPath(lang, x.road), x.road), ...parts, mapLink(lang, x.lat, x.lon)].filter((p) => p !== "").join(" · ")}</li>`;
 
-/** The counts in words, or that nothing is in force, with the answer's time (`time`); that a source is missing, where one is. */
+/** The counts in words, or what else is known, or that nothing is reported (`blocks/quiet.ts`), with the answer's time (`time`). */
 function summaryHtml(lang: Lang, land: string, now: LandNow, time: string): string {
   const stand = `<span class="statepage__stand">${esc(time)}</span>`;
   const gapNote = BLOCKS_COPY[lang].gap.note;
   const counts = now.counts === null ? "" : countsText(lang, now.counts);
   if (counts !== "") return `<p class="statepage__counts">${esc(counts)} · ${stand}</p>${now.gap ? honestP(gapNote) : ""}`;
-  return `<p class="statepage__none">${now.gap ? esc(gapNote) : fillHtml(BLOCKS_COPY[lang].state.nothing, { land: nameHtml(land) })} ${stand}</p>`;
+  const known = now.known(lang);
+  const said = saidOr(lang, known, "");
+  const line = `<p class="statepage__none">${isQuiet(lang, known) ? fillHtml(BLOCKS_COPY[lang].state.nothing, { land: nameHtml(land) }) : esc(said)} ${stand}</p>`;
+  return line + (known.gap && said !== gapNote ? honestP(gapNote) : "");
 }
 
 /** The longest jams: the publisher's words on the German page, the length, the delay and the start on every one. */
@@ -80,7 +84,7 @@ export function longBlock(lang: Lang, r: BlockRead | null, now: Date): string {
 export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   const land = landName(lang, code);
-  const state = landNowOf(reads.roads, now);
+  const state = landNowOf(reads.roads, now, [reads.jams]);
   const head = String(sectionHead({ id: "state-traffic-h", title: raw(esc(t.roads)), count: state.counts === null ? null : total(state.counts) }));
   const body =
     state.roads === null

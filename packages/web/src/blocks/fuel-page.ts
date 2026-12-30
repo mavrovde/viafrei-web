@@ -141,7 +141,7 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
   // the search head (`heads.ts`): the name, the street and the record's own town (never the whereabouts', a read that
   // can fail); around the clock from the record only
   const subject = { who: s.name, own: null, street: s.street, postcode: s.postcode, town: s.city };
-  const { title, description } = fuelHead(lang, subject, s.wholeDay, lastReportedAt === undefined ? null : notReportedText(lang, lastReportedAt));
+  const { title, description } = fuelHead(lang, subject, lastReportedAt === undefined ? null : notReportedText(lang, lastReportedAt));
   const slot = lastReportedAt !== undefined ? "" :
     `<div class="energypage__prices" data-station="${esc(slug)}"><h2>${esc(e.prices)}</h2>` +
     `<p class="energypage__pricesjs">${esc(e.noScript)}</p>` +
@@ -210,7 +210,7 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
     return { state: "current", ...last, slug: raw, path: r.path, head: energyHeadOf(html, "fuel", raw), area: { kind: "none" } };
   }
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
-  // owner 2026-12-21: anyone but a verified crawler gets the cards in the browser (`lib/place-cards-later.ts`): no bundle here
+  // owner 2026-12-21: a person gets the cards in the browser (`lib/place-cards-later.ts`): no bundle here
   const later = cardsLater();
   // the sites nearby need the station's point alone: without the bundle (a person's page) they are read
   // beside the whereabouts, one stage, not after it (2026-12-22: the page's reads ran station, whereabouts, nearby)
