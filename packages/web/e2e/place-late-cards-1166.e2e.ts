@@ -183,8 +183,13 @@ describe("#1166: a place page with late cards, from the built shell", () => {
     await visit(async (page, documents) => {
       await page.setViewportSize({ width: 390, height: 300 });
       await page.goto(`${BASE}/de/place/koeln`, { waitUntil: "domcontentloaded" });
+      // a reader scrolls what they see: a wheel sent before the first frame is painted moves nothing, and is no reader's
+      await page.locator("#place-late").waitFor({ state: "visible" });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      await page.mouse.move(195, 150);
       await page.mouse.wheel(0, 200);
-      await page.waitForFunction(() => window.scrollY > 0);
+      const at = (): Promise<object> => page.evaluate(() => ({ y: window.scrollY, height: document.documentElement.scrollHeight, over: document.elementFromPoint(195, 150)?.outerHTML.slice(0, 120) }));
+      await page.waitForFunction(() => window.scrollY > 0, undefined, { timeout: 1_000 }).catch(async () => expect.fail(`the page did not scroll: ${JSON.stringify(await at())}`));
       await page.locator("#place-late.is-error").waitFor({ state: "attached", timeout: 8_000 });
       await page.waitForTimeout(1_500);
       expect(documents()).toBe(1);
