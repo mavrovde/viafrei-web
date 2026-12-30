@@ -130,7 +130,6 @@ Released images only, each pinned by version and digest in [`images.pin`](images
 |---|---|
 | `api` | the viafrei-api release the local stack runs. The site's client may be generated from a newer one, which `packages/web/src/generated/api-operations.ts` names |
 | `database` | the viafrei-database release that migrates the local stack's throwaway database, and whose schema the privacy tests read (`npm run pinned`) |
-| `carry` | the earlier image whose hashed site asset files a release build keeps serving for 14 days |
 
 ## Data and attribution
 

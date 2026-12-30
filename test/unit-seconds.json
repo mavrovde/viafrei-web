@@ -432,6 +432,7 @@
   "packages/web/test/seo-heads-kinds.test.ts": 0.1,
   "packages/web/test/seo-sweep.test.ts": 0.4,
   "packages/web/test/seo.test.ts": 0.1,
+  "packages/web/test/server-assets-358.test.ts": 0.6,
   "packages/web/test/server-entry-1332.test.ts": 0.6,
   "packages/web/test/settings.test.ts": 0.3,
   "packages/web/test/shard-arg.test.ts": 0.1,

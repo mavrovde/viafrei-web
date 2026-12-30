@@ -37,10 +37,10 @@ const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.co
 const SPOOF_IP = "203.0.113.7";
 
 describe("crawlers by address, checked at the edge (P7, P8, P9; #55)", () => {
-  it("#55: the shell has no resolver and no range fetch — nothing under src/ imports node:dns, and the claims module imports only the lists", () => {
+  it("#55: the shell has no resolver and no range fetch — nothing that judges a client imports node:dns, and the claims module imports only the lists", () => {
     const files = walk(join(REPO, "packages/web/src"));
     expect(files.length).toBeGreaterThan(100);
-    expect(files.filter((f) => /from "(?:node:)?dns(?:\/promises)?"/.test(readFileSync(f, "utf8"))).map((f) => f.slice(REPO.length))).toEqual([]);
+    expect(files.filter((f) => /from "(?:node:)?dns(?:\/promises)?"/.test(readFileSync(f, "utf8"))).map((f) => f.slice(REPO.length)), "the one name asked is the site's own: its other instances (#358)").toEqual(["packages/web/src/server/assets.ts"]);
     expect(existsSync(join(REPO, "packages/web/src/overload/crawler-verify.ts"))).toBe(false);
     const text = read("packages/web/src/overload/crawler-claims.ts");
     expect([...text.matchAll(/^import[^"]*"([^"]+)"/gm)].map((m) => m[1])).toEqual(["../site/crawlers.js"]);

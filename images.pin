@@ -12,10 +12,5 @@
 #             pin stays while the checks of the API's queries are measured on it, until step 3 of
 #             viafrei-api#581 replaces them; packages/web/test/api-client.test.ts holds both versions.
 #             The digest is the one the release page names.
-#   carry     an earlier image whose packages/web/dist/client/_a/ files the release build
-#             carries for 14 days (viafrei-web#36; scripts/carry-previous.sh, release.yml).
-#             Repeatable. viafrei-app 2.6.65 is the image prod serves the site from until
-#             this repository's image replaces it; each later release adds the one before it.
 database ghcr.io/mavrovde/viafrei-database:0.36.1@sha256:8ae1dee5668960f3757331cfb8163f9a0256c1605d436b92632917ff590057f0
 api ghcr.io/mavrovde/viafrei-api:2.26.0@sha256:9ee85a7fac758eafcffe8704642bceca2b27cb91908b304c311b8860e3e78283
-carry ghcr.io/mavrovde/viafrei-app:2.6.65@sha256:3eee22bc58aabd71958225f62b966e917e4d2523727985e6feea0223c1da71b4

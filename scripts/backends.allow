@@ -38,6 +38,10 @@ mcp      env:WEB_MCP_URL scope=packages/web/src/lib/settings.ts
 self     host:127.0.0.1:8792
 self     env:HOST
 self     env:PORT
+# The other instances of the site, asked once for a browser file this one lacks while a release replaces them (#358).
+self     env:WEB_PEERS_HOST scope=packages/web/src/server/assets.ts,packages/web/src/lib/settings.ts
+self     module:node:dns/promises scope=packages/web/src/server/assets.ts
+self     module:node:http scope=packages/web/src/server/
 # The placeholder base a path is parsed against (`new URL(path, "http://x")`): never asked.
 self     host:x
 

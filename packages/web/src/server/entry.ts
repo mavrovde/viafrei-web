@@ -21,27 +21,44 @@ import { AUTOSTART_DISABLED_BY_CALLER } from "./no-autostart.js";
 import { options, startServer as startAdapterServer } from "@astrojs/node/server.js";
 import { withIdleTimeouts, type IdleTimeouts } from "@viafrei/design/http-idle";
 import { processEnv, type Env } from "../lib/process-env.js";
+import { askPeers, builtAssets, peersHostOf, withAssets, type Peers } from "./assets.js";
+import { fileURLToPath } from "node:url";
+import type { RequestListener, Server } from "node:http";
+
+/** The browser files answered by `assets.ts` before the adapter sees the request. */
+function assetsFirst(server: Server, peers: Peers): void {
+  const listeners = server.listeners("request") as RequestListener[];
+  server.removeAllListeners("request");
+  const own: RequestListener = (req, res) => {
+    for (const l of listeners) l.call(server, req, res);
+  };
+  server.on("request", withAssets(own, builtAssets(fileURLToPath(import.meta.url)), askPeers(peers)));
+}
 
 /** The adapter's standalone server with the configured idle keep-alive; what `entry.mjs` runs at start. */
-export function startServer(timeouts?: IdleTimeouts): ReturnType<typeof startAdapterServer> {
+export function startServer(timeouts?: IdleTimeouts, peers?: Peers): ReturnType<typeof startAdapterServer> {
   const started = startAdapterServer();
   withIdleTimeouts(started.server.server, timeouts);
+  if (peers !== undefined) assetsFirst(started.server.server as Server, peers);
   return started;
 }
 
 /**
  * The environment's settings checked before anything listens: the server's idle timeouts when `readEnv` takes
- * them (`WEB_KEEP_ALIVE_TIMEOUT_MS`, `WEB_HEADERS_TIMEOUT_MS`), else the message on stderr, `exit(1)` and null.
+ * them (`WEB_KEEP_ALIVE_TIMEOUT_MS`, `WEB_HEADERS_TIMEOUT_MS`), else the message on stderr, `exit(1)` and null; and where the other instances are (`WEB_PEERS_HOST`).
  * Imported here, not at the top, so a value the settings module itself refuses at import is caught the same way.
  */
-export async function bootChecked(env: Env, exit: (code: number) => void = (c) => process.exit(c)): Promise<IdleTimeouts | null> {
+export async function bootChecked(env: Env, exit: (code: number) => void = (c) => process.exit(c)): Promise<(IdleTimeouts & { readonly peers: Peers }) | null> {
   try {
     const [{ readEnv }, { readSettings }, { requireFragmentKeys }] = await Promise.all([import("../lib/env.js"), import("../lib/settings.js"), import("../lib/fragment-token.js")]);
     readEnv(env);
     // viafrei-web#287: no key to sign the card queries with while the pages leave their cards to the browser
     requireFragmentKeys(env);
     const s = readSettings(env);
-    return { keepAliveTimeoutMs: s.keepAliveTimeoutMs, headersTimeoutMs: s.headersTimeoutMs };
+    // every instance listens on the same port, the adapter's own rule for it
+    const port = Number((env["PORT"] ?? "") || ((options as { readonly port?: unknown }).port ?? 8080));
+    const peers = { host: peersHostOf(env), port, timeoutMs: s.peersTimeoutMs, asksMax: s.peersAsksMax };
+    return { keepAliveTimeoutMs: s.keepAliveTimeoutMs, headersTimeoutMs: s.headersTimeoutMs, peers };
   } catch (e) {
     console.error(`viafrei-web: refusing to start: ${e instanceof Error ? e.message : String(e)}`);
     exit(1);
@@ -52,8 +69,8 @@ export async function bootChecked(env: Env, exit: (code: number) => void = (c) =
 // `options` is the adapter's virtual config module, which carries no type: read its one field as what it is.
 // The adapter's own rule: start in standalone mode unless the caller disabled the autostart.
 if ((options as { readonly mode?: unknown }).mode === "standalone" && !AUTOSTART_DISABLED_BY_CALLER) {
-  const timeouts = await bootChecked(processEnv());
-  if (timeouts !== null) startServer(timeouts);
+  const boot = await bootChecked(processEnv());
+  if (boot !== null) startServer(boot, boot.peers);
 }
 
 export { handler } from "@astrojs/node/server.js";

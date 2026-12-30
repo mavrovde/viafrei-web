@@ -8,10 +8,10 @@
  *
  * The Dockerfile's build stage runs this file with plain node (type stripping, no tsx):
  *
- *   node packages/web/scripts/carry-assets.ts <previous dir> <this build's dist dir> <"ref ref …" | first-build | "">
+ *   node packages/web/scripts/carry-assets.ts <previous dir> <this build's dist dir> <"ref ref …" | "">
  *
  * `<previous dir>` is `/app/packages/web/dist` of the stage `web-assets-previous`. A release build
- * (release.yml, through `scripts/carry-previous.sh` and the `carry` pins of images.pin) replaces that stage with a local directory
+ * (release.yml, through `scripts/carry-previous.sh` which finds the releases before it) replaces that stage with a local directory
  * that holds one subdirectory per named image, `<64-hex digest>/`, each a copy of that image's `packages/web/dist`. A
  * build that does not, e.g. compose or CI, gets the Dockerfile's own stage, which holds only the file
  * `NO-PREVIOUS-RELEASE`. The third argument must agree with what arrived, image for image, or the build fails: a named
@@ -36,8 +36,6 @@ export const CARRY_DAYS = 14;
 export const NO_PREVIOUS_MARKER = "NO-PREVIOUS-RELEASE";
 /** Written beside `client/`, never inside it. */
 export const MANIFEST_NAME = "carried-assets.json";
-/** The third argument of a release's very first carrying build, when no earlier image exists. */
-export const FIRST_BUILD = "first-build";
 
 interface CarriedEntry {
   /** ISO time the file stopped being current: the earliest build that carried it. */
@@ -45,8 +43,8 @@ interface CarriedEntry {
 }
 export interface CarryManifest {
   readonly version: 1;
-  /** The images carried from (`<repo>@sha256:…`), "first-build", or null for a build that carries nothing (compose, CI). */
-  readonly previous: readonly string[] | typeof FIRST_BUILD | null;
+  /** The images carried from (`<repo>@sha256:…`), or null for a build that carries nothing (compose, CI). */
+  readonly previous: readonly string[] | null;
   readonly builtAt: string;
   /** Carried file name (relative to `_a/`) → entry. This build's own files are not listed. */
   readonly carried: Readonly<Record<string, CarriedEntry>>;
@@ -135,8 +133,8 @@ export function planCarry(sources: readonly CarrySource[], currentFiles: readonl
 
 const IMAGE_REF = /^[^\s@]+@sha256:([0-9a-f]{64})$/;
 
-/** Which earlier images the build names: none, the first build, or digest references. */
-type Named = { readonly refs: readonly string[]; readonly firstBuild: boolean; readonly namesImages: boolean };
+/** Which earlier images the build names: none, or digest references. */
+type Named = { readonly refs: readonly string[]; readonly namesImages: boolean };
 
 /** The supplied stage and the named images must agree: both "none" or both "these images". */
 function checkStage(previousDir: string, n: Named): void {
@@ -192,23 +190,10 @@ function readSources(previousDir: string, refs: readonly string[], hexes: readon
   return { sources, origin };
 }
 
-/** The manifest's `previous`: the named references, the first-build word, or null. */
-function previousOf(n: Named): CarryManifest["previous"] {
-  if (n.namesImages) return [...n.refs];
-  return n.firstBuild ? FIRST_BUILD : null;
-}
-
-/** How the log line names `previous`. */
-function shownPrevious(previous: CarryManifest["previous"]): string {
-  if (previous === null) return "none (a build that carries nothing)";
-  return typeof previous === "string" ? previous : previous.join(" ");
-}
-
 /** Runs the carry for one build; returns the manifest written. Throws, and the image build fails, on any doubt. */
 export function carryAssets(previousDir: string, dist: string, previousRefs: string, now: Date): CarryManifest {
   const refs = previousRefs.split(/\s+/).filter((r) => r !== "");
-  const firstBuild = refs.length === 1 && refs[0] === FIRST_BUILD;
-  const named: Named = { refs, firstBuild, namesImages: refs.length > 0 && !firstBuild };
+  const named: Named = { refs, namesImages: refs.length > 0 };
   checkStage(previousDir, named);
   const assetsDir = join(dist, "client", "_a");
   if (!existsSync(assetsDir)) throw new Error(`carry-assets: this build has no ${assetsDir}`);
@@ -223,10 +208,10 @@ export function carryAssets(previousDir: string, dist: string, previousRefs: str
       copyFileSync(origin.get(name) as string, to);
     }
   }
-  const manifest: CarryManifest = { version: 1, previous: previousOf(named), builtAt: now.toISOString(), carried: plan.carried };
+  const manifest: CarryManifest = { version: 1, previous: named.namesImages ? [...refs] : null, builtAt: now.toISOString(), carried: plan.carried };
   writeFileSync(join(dist, MANIFEST_NAME), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(
-    `carry-assets: previous ${shownPrevious(manifest.previous)}; ` +
+    `carry-assets: previous ${manifest.previous?.join(" ") ?? "none (a build that carries nothing)"}; ` +
       `${currentFiles.length} current, ${Object.keys(plan.carried).length} carried, ${plan.dropped.length} dropped (older than ${CARRY_DAYS} days)`,
   );
   return manifest;
@@ -235,7 +220,7 @@ export function carryAssets(previousDir: string, dist: string, previousRefs: str
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [previousDir, dist, previousRefs] = process.argv.slice(2);
   if (previousDir === undefined || dist === undefined || previousRefs === undefined) {
-    console.error('usage: node carry-assets.ts <previous dir> <dist dir> <"<image@sha256:…> …" | first-build | "">');
+    console.error('usage: node carry-assets.ts <previous dir> <dist dir> <"<image@sha256:…> …" | "">');
     process.exit(64);
   }
   carryAssets(previousDir, dist, previousRefs, new Date());

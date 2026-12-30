@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const PROJECTS = ["viafrei-api", "viafrei-database", "viafrei-mcp", "viafrei-status", "viafrei-translator", "viafrei-web"];
-/** The image images.pin carries files from. */
+/** The app the site was served from before, which the changelog names. */
 const NAMES = new Set([...PROJECTS, "viafrei-app"]);
 const FENCE = /^```[\s\S]*?^```/gm;
 /** Where a link may stand: Markdown, with or without a title; HTML; the definition of a reference. */
