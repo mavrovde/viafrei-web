@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.40.0](https://github.com/mavrovde/viafrei-web/compare/v0.39.0...v0.40.0) (2026-12-30)
+
+
+### Added
+
+* **web:** the sources of a card stand behind one closed line ([#396](https://github.com/mavrovde/viafrei-web/issues/396)) ([a430c89](https://github.com/mavrovde/viafrei-web/commit/a430c8983d752ed8062464874d5a1641dd3751c5))
+
 ## [0.39.0](https://github.com/mavrovde/viafrei-web/compare/v0.38.0...v0.39.0) (2026-12-30)
 
 
