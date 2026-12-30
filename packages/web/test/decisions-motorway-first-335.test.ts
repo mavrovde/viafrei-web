@@ -1,6 +1,6 @@
 /** The road page's first block: which reports it lists and how it says their place and time, its sentence, its chips and its sources. */
 import { describe, expect, it } from "vitest";
-import { junctionOfName, motorwayFirstHtml, whenOfRow, type RoadJunction } from "../src/blocks/motorway-first.js";
+import { junctionOfName, motorwayFirstHtml, stretchOf, whenOfRow, type RoadJunction } from "../src/blocks/motorway-first.js";
 import type { PlacedReport } from "../src/features/motorway/junctions.js";
 import { answer, credit, each, hours, links, NOON, report, words } from "./fixtures/motorway-decisions.js";
 
@@ -34,6 +34,7 @@ const items = (...placed: PlacedReport[]): string[] => each(first({ placed }), "
 const at = (from: string | null, to: string | null = null) => ({ position: { junctionFrom: from, junctionTo: to } });
 
 describe("where a report is", () => {
+  it("a name's own blanks are no part of it", () => expect(stretchOf({ junctionFrom: " AS  Nord ", junctionTo: " " })).toBe("Nord"));
   it.each<[string, Readonly<Record<string, unknown>>, string]>([
     ["between two junctions, their marks and blanks left out", at("AS Nord ", " AS Süd"), "Nord – Süd"],
     ["at one junction", at("AS Nord", "AS Nord "), "Nord"],

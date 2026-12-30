@@ -351,11 +351,10 @@ function energyTitles(named: (who: string | null, spot: string | null) => string
 
 /** A page's heading: the object with the noun people type, large, then where it is, smaller. `name`: the part of `object` that is a proper name. */
 export type EnergyHeading = { readonly object: string; readonly name: string | null; readonly where: string | null };
-/** How many characters of the heading's two sizes a line of a phone (375 px) holds, and how many of its two lines the words may fill, the rest lost at line ends. */
+/** How many characters of the heading's two sizes a line of a phone (375 px) holds. */
 const HEADING_LINE = { object: 27, where: 38 } as const;
-const HEADING_LINES = 1.7;
-/** The same in whole numbers, a character of the one size counted by the line of the other. */
-const HEADING_ROOM = Math.floor(HEADING_LINES * HEADING_LINE.object * HEADING_LINE.where);
+/** The room of its two lines, a character of the one size counted by the line of the other: 1.7 lines of 27 x 38, the rest is lost at line ends. */
+const HEADING_ROOM = 1_744;
 const headingFits = (h: EnergyHeading): boolean => h.object.length * HEADING_LINE.where + (h.where?.length ?? 0) * HEADING_LINE.object <= HEADING_ROOM;
 
 /**

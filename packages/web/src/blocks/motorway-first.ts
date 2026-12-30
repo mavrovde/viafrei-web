@@ -67,7 +67,7 @@ const LAMP: Readonly<Record<"red" | "amber" | "green", StatusLamp>> = { red: "re
 
 /** A listed stretch as today's first block writes it: "AS X - AS Y" without the "AS" mark, an en dash between; null when the report names no junction. */
 export function stretchOf(position: unknown): string | null {
-  const end = (key: string): string => (str(objOf(position)?.[key]) ?? "").replace(/\bAS\s+/gu, "").trim();
+  const end = (key: string): string => (str(objOf(position)?.[key]) ?? "").replace(/\bAS\s+/gu, "");
   const a = end("junctionFrom");
   const b = end("junctionTo");
   if (a !== "" && b !== "" && a !== b) return `${a} – ${b}`;
