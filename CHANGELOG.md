@@ -2,6 +2,18 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.41.0](https://github.com/mavrovde/viafrei-web/compare/v0.40.0...v0.41.0) (2026-12-30)
+
+
+### Added
+
+* **web:** every car park with its rule, and every fact stated about a place ([#398](https://github.com/mavrovde/viafrei-web/issues/398)) ([a8bcdf3](https://github.com/mavrovde/viafrei-web/commit/a8bcdf3b81cd058a6a02d1e996f1968b0faa8eea))
+
+
+### Fixed
+
+* **web:** sources stand behind one closed line, also after a refresh ([#400](https://github.com/mavrovde/viafrei-web/issues/400)) ([e833d38](https://github.com/mavrovde/viafrei-web/commit/e833d3832734200a4038aabe331722d4c56f13a0))
+
 ## [0.40.0](https://github.com/mavrovde/viafrei-web/compare/v0.39.0...v0.40.0) (2026-12-30)
 
 
