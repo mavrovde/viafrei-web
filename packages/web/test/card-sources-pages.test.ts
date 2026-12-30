@@ -121,6 +121,8 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
         expect(new Set(sources).size, `${at}: ${sources.join(" | ")}`).toBe(sources.length);
         const view = words(first(line, ".sources__view"));
         const names = view.split(" · ").filter((x) => x !== "");
+        // a line in view has words, and each of its names has: none is empty
+        for (const v of all(line, ".sources__view")) expect(text(v).split("·").map((x) => x.trim()), `${at}: an empty name`).not.toContain("");
         expect(new Set(names).size, `${at}: ${view}`).toBe(names.length);
         expect(fits(label, view), `${at}: ${label} ${view}`).toBe(true);
         for (const k of AT_FIGURE) expect(view.split(copy.caution[k]).length, `${at}: ${view}`).toBeLessThanOrEqual(2);

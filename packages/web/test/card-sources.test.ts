@@ -310,6 +310,16 @@ describe("the credits of a card", () => {
     expect([inView(loaded), inside(loaded).length]).toEqual(["© OpenStreetMap (ODbL)", 2]);
   });
   const NOTICE = "© BKG (2026) dl-de/by-2-0";
+  it("one that comes as a note beside a name that leaves it no room stands in view once all the same, on the page's last line", () => {
+    const GEO = "© GeoBasis-DE / BKG 2021 (Daten modifiziert)";
+    const noted = `<article>1${credits([DWD], { [DWD.family]: [GEO] })}</article>`;
+    for (const html of [page(noted), page(noted + noted)]) {
+      const said = views(html);
+      expect(said.filter((x) => x.includes(GEO))).toHaveLength(1);
+      expect(said.slice(0, -1).every((x) => x === "Quelle: Deutscher Wetterdienst"), said.join(" | ")).toBe(true);
+      expect(said.at(-1)).toBe(GEO);
+    }
+  });
   it("stands once though two cards have room for it, and on the page's last line where the BKG was only asked", () => {
     expect(views(page(`<article>1${credits([BKG])}</article><article>2${credits([BKG])}</article>`))).toEqual([NOTICE]);
     expect(views(page(`<article>1${overviewOf(credits([BKG]))}</article>`))).toEqual([NOTICE]);

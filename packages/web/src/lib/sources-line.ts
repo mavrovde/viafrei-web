@@ -289,7 +289,7 @@ export class CardSources {
       for (const w of kindsOf(s)) held.words.add(w);
       names.set(key, held);
     }
-    for (const n of [...all.flatMap((s) => [...s.notes.values()]), ...loose]) if (isNoticeNote(n.text) && !printed(n)) names.set(n.text, { html: name(esc(n.text)), short: "", notice: true, words: new Set() });
+    for (const n of [...all.flatMap((s) => [...s.notes.values()]), ...loose]) if (isNoticeNote(n.text) && !printed(n)) names.set(n.text, { html: name(esc(n.text)), short: name(esc(n.text)), notice: true, words: new Set() });
     return [...names];
   }
 
