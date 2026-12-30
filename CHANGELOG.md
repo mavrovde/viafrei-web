@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.37.1](https://github.com/mavrovde/viafrei-web/compare/v0.37.0...v0.37.1) (2026-12-30)
+
+
+### Fixed
+
+* **search:** the sitemaps name the six kinds of page with most of their own ([#389](https://github.com/mavrovde/viafrei-web/issues/389)) ([d647b1e](https://github.com/mavrovde/viafrei-web/commit/d647b1e1d69cc0a609d743c196ea742dbb6307e8))
+
 ## [0.37.0](https://github.com/mavrovde/viafrei-web/compare/v0.36.0...v0.37.0) (2026-12-29)
 
 
