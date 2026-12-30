@@ -10,7 +10,7 @@ import { createApiCache, createApiLimiter } from "../src/api/cache.js";
 import { API_MAX_TIMEOUT_MS, type ApiFetch } from "../src/api/client.js";
 import { cardsCut, PLACE_CARDS_DEADLINE, PLACE_CARDS_PATH } from "../src/api/place-cards.js";
 import { SETTINGS } from "../src/lib/settings.js";
-import { withAgentClass } from "../src/lib/agent-class.js";
+import { AGENT_CLASSES, withAgentClass } from "../src/lib/agent-class.js";
 import { asksWithoutFetchMetadata } from "../src/lib/fuel-refresh.js";
 import { areaError } from "../src/lib/object-area.js";
 import { cardsLater, cardsLaterArea, cardsLaterAskOf, cardsLaterQuery, cardsLaterSigned, cardsLaterSignedQuery, PLACE_CARDS_LATER_PATH, placeCardsLaterRoute, placeCardsLaterScript, type CardsLaterAsk } from "../src/lib/place-cards-later.js";
@@ -47,12 +47,10 @@ afterEach(() => {
 });
 
 describe("who gets the cards in the document", () => {
-  it("a verified search engine or AI assistant (the search lane) keeps them; anyone else, unverified claims included, gets the frames", () => {
+  it("whoever is no person: its client runs no script, so the document holds them; a person's browser asks for them", () => {
     vi.stubEnv("WEB_FRAGMENT_KEY", KEY_HEX);
-    expect(withAgentClass("search", () => cardsLater())).toBe(false);
+    for (const cls of AGENT_CLASSES) expect(withAgentClass(cls, () => cardsLater()), cls).toBe(false);
     expect(withAgentClass(null, () => cardsLater())).toBe(true);
-    expect(withAgentClass("crawler", () => cardsLater())).toBe(true);
-    expect(withAgentClass("seo", () => cardsLater())).toBe(true);
   });
   it("without a signing key no document leaves its cards to the browser: no frame could be answered", () => {
     vi.stubEnv("WEB_FRAGMENT_KEY", "");

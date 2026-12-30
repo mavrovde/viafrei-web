@@ -7,6 +7,7 @@
  * nothing is guessed.
  */
 import { type ChargingFilter, NO_CHARGING_FILTER } from "../../blocks/charging-filter-bar.js";
+import { keptByReader } from "../../lib/degraded.js";
 import { isObj, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { alertsCard } from "./alerts.js";
@@ -63,7 +64,8 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
   const ownCode = reads.board !== null && isObj(reads.board.data) && isObj(reads.board.data["station"]) ? str(reads.board.data["station"]["stopCode"]) : null;
   // 2.4.6: none of the live part's reads (the departures, the arrivals, the lifts) answered inside the page's deadline —
   // the live part is its loading block, which the page's script fills in place by asking the page again
-  const liveLoading = reads.liveLate === true && reads.board === null && (reads.arrivals ?? null) === null && reads.lifts === null;
+  // (a person's page; for anybody else each card says that it could not be read)
+  const liveLoading = !keptByReader(undefined) && reads.liveLate === true && reads.board === null && (reads.arrivals ?? null) === null && reads.lifts === null;
   const liveSection = liveLoading
     ? stationLiveLoading(lang)
     : `<section class="station-live stlive" id="station-live">` +
@@ -78,7 +80,7 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
   const html =
     `<section class="stpage" id="station">` +
     stationNameHtml(h.name) +
-    firstHtml(lang, reads.page, s, reads.lifts, now, reads.board, live, stationLeadHtml(lang, s, facts, reads)) +
+    firstHtml(lang, reads.page, s, reads.lifts, now, reads.board, live, stationLeadHtml(lang, s, facts, reads), point ? reads.roads : undefined, pointOf(s)) +
     headHtml(lang, h, cards) +
     liveSection +
     cards.facilities +

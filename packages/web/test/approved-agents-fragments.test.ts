@@ -78,10 +78,10 @@ describe("an approved agent never gets the 403 of the fragments", () => {
     expect(res.status).toBe(person.status);
   });
 
-  it("an object page: a proved agent's document has the cards in it; any other's script reads them with the page's signed query", async () => {
+  it("an object page: every agent's document has the cards in it; one whose script asks all the same reads them with a page's signed query", async () => {
     for (const { name, headers } of all) {
       const proved = "x-vf-verified-bot" in headers;
-      expect(as(headers, () => cardsLater()), name).toBe(!proved);
+      expect(as(headers, () => cardsLater()), name).toBe(false);
       if (proved) continue;
       const m = createApiMock({ fields: "all" });
       const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });

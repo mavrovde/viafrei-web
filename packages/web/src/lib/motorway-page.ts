@@ -110,7 +110,7 @@ type MotorwayApiPath = {
  * point's Gemeinde as soon as that is known, with its neighbouring towns and zone in it.
  */
 function exitArea(lang: Lang, at: string, label: string, api: MotorwayApiPath, t: { readonly timeoutMs?: number }): Promise<ObjectArea> {
-  // owner 2026-12-21: anyone but a verified crawler gets the cards in the browser (`lib/place-cards-later.ts`): the frames, the point's Gemeinde alone read
+  // owner 2026-12-21: a person gets the cards in the browser (`lib/place-cards-later.ts`): the frames, the point's Gemeinde alone read
   if (cardsLater()) return cardsLaterArea({ lang, kind: "exit", at, label }, readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true }).then((x) => gemeindeOf(x?.data, { nearest: true })));
   const place = readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true }).then((x) => gemeindeOf(x?.data, { nearest: true }));
   const reads = place.then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
