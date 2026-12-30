@@ -1,9 +1,1803 @@
 {
  "x-source": {
   "comment": "Schemas of the coming release of viafrei-api, from its api/openapi.json before the release, without their descriptions. A test's yardstick only (`reader-contract.test.ts`); it goes when `api-openapi.json` holds the release.",
-  "release": "2.39.0"
+  "release": "the one after 2.39.0"
  },
+ "moreFacts": [
+  "parking",
+  "park_ride",
+  "supervised",
+  "attended",
+  "video",
+  "covered",
+  "lit",
+  "surface",
+  "elevator",
+  "capacity_women",
+  "capacity_parent",
+  "capacity_charging",
+  "capacity_motorcycle",
+  "hgv",
+  "bus",
+  "motorcar",
+  "motorcycle",
+  "motorhome",
+  "caravan",
+  "access_condition",
+  "kitchen_hours",
+  "outdoor_seating",
+  "indoor_seating",
+  "vegetarian",
+  "vegan",
+  "halal",
+  "kosher",
+  "gluten_free",
+  "lactose_free",
+  "takeaway",
+  "delivery",
+  "drive_through",
+  "breakfast",
+  "reservation",
+  "smoking",
+  "organic",
+  "self_service",
+  "second_hand",
+  "toilets",
+  "toilets_wheelchair",
+  "changing_table",
+  "dogs",
+  "internet_access",
+  "internet_access_fee",
+  "level",
+  "speciality",
+  "dispensing",
+  "emergency",
+  "cash_machine",
+  "social_facility",
+  "social_facility_for",
+  "sport",
+  "religion",
+  "denomination",
+  "stars",
+  "rooms",
+  "beds",
+  "shower",
+  "compressed_air",
+  "car_wash",
+  "shop",
+  "fuels",
+  "network"
+ ],
  "schemas": {
+  "BorderCrossing": {
+   "additionalProperties": false,
+   "properties": {
+    "distanceM": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "name": {
+     "type": "string"
+    },
+    "road": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "road",
+    "name",
+    "distanceM"
+   ],
+   "type": "object"
+  },
+  "ChargeAmount": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "format": "double",
+     "type": "number"
+    },
+    "currency": {
+     "type": "string"
+    },
+    "tax": {
+     "enum": [
+      "included",
+      "excluded",
+      "not_stated"
+     ],
+     "type": "string"
+    },
+    "taxRate": {
+     "format": "double",
+     "type": [
+      "number",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "amount",
+    "currency",
+    "tax",
+    "taxRate"
+   ],
+   "type": "object"
+  },
+  "ChargeFeeHours": {
+   "additionalProperties": false,
+   "properties": {
+    "days": {
+     "items": {
+      "enum": [
+       "monday",
+       "tuesday",
+       "wednesday",
+       "thursday",
+       "friday",
+       "saturday",
+       "sunday"
+      ],
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "from": {
+     "type": "string"
+    },
+    "to": {
+     "type": "string"
+    },
+    "zone": {
+     "enum": [
+      "local",
+      "utc"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "from",
+    "to",
+    "days",
+    "zone"
+   ],
+   "type": "object"
+  },
+  "ChargeFeeText": {
+   "additionalProperties": false,
+   "properties": {
+    "language": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "language",
+    "text"
+   ],
+   "type": "object"
+  },
+  "ChargePoint": {
+   "additionalProperties": false,
+   "properties": {
+    "availability": {
+     "additionalProperties": false,
+     "properties": {
+      "observedAt": {
+       "format": "date-time",
+       "type": "string"
+      },
+      "received": {
+       "type": "boolean"
+      },
+      "state": {
+       "enum": [
+        "available",
+        "occupied",
+        "reserved",
+        "out_of_order",
+        "unknown",
+        "other",
+        "stale"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "state",
+      "observedAt"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "connectors": {
+     "items": {
+      "$ref": "#/components/schemas/ChargingConnector"
+     },
+     "type": "array"
+    },
+    "current": {
+     "enum": [
+      "ac",
+      "dc",
+      "other",
+      null
+     ],
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "furtherFee": {
+     "type": "boolean"
+    },
+    "id": {
+     "type": "string"
+    },
+    "maxPowerKw": {
+     "format": "double",
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "prices": {
+     "additionalProperties": false,
+     "properties": {
+      "perKwh": {
+       "additionalProperties": false,
+       "properties": {
+        "amount": {
+         "format": "double",
+         "type": "number"
+        },
+        "currency": {
+         "type": "string"
+        },
+        "tax": {
+         "enum": [
+          "included",
+          "excluded",
+          "not_stated"
+         ],
+         "type": "string"
+        },
+        "taxRate": {
+         "format": "double",
+         "type": [
+          "number",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "amount",
+        "currency",
+        "tax",
+        "taxRate"
+       ],
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "perMinute": {
+       "additionalProperties": false,
+       "properties": {
+        "amount": {
+         "format": "double",
+         "type": "number"
+        },
+        "currency": {
+         "type": "string"
+        },
+        "tax": {
+         "enum": [
+          "included",
+          "excluded",
+          "not_stated"
+         ],
+         "type": "string"
+        },
+        "taxRate": {
+         "format": "double",
+         "type": [
+          "number",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "amount",
+        "currency",
+        "tax",
+        "taxRate"
+       ],
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "perSession": {
+       "additionalProperties": false,
+       "properties": {
+        "amount": {
+         "format": "double",
+         "type": "number"
+        },
+        "currency": {
+         "type": "string"
+        },
+        "tax": {
+         "enum": [
+          "included",
+          "excluded",
+          "not_stated"
+         ],
+         "type": "string"
+        },
+        "taxRate": {
+         "format": "double",
+         "type": [
+          "number",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "amount",
+        "currency",
+        "tax",
+        "taxRate"
+       ],
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "timeFees": {
+       "items": {
+        "$ref": "#/components/schemas/ChargeTimeFee"
+       },
+       "type": "array"
+      },
+      "updatedAt": {
+       "format": "date-time",
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "perKwh",
+      "perMinute",
+      "perSession",
+      "timeFees",
+      "updatedAt"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "ranking": {
+     "$ref": "#/components/schemas/PointRanking"
+    },
+    "terms": {
+     "$ref": "#/components/schemas/ChargeTerms"
+    }
+   },
+   "required": [
+    "id",
+    "current",
+    "maxPowerKw",
+    "availability",
+    "connectors",
+    "terms",
+    "furtherFee",
+    "prices"
+   ],
+   "type": "object"
+  },
+  "ChargeTerms": {
+   "additionalProperties": false,
+   "properties": {
+    "card": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "free": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "open247": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "public": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "open247",
+    "card",
+    "free",
+    "public"
+   ],
+   "type": "object"
+  },
+  "ChargeTimeFee": {
+   "additionalProperties": false,
+   "properties": {
+    "capAmount": {
+     "format": "double",
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "countsFrom": {
+     "enum": [
+      "end_of_charging",
+      "start_of_charging",
+      "not_stated"
+     ],
+     "type": "string"
+    },
+    "fromMinute": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "hours": {
+     "items": {
+      "$ref": "#/components/schemas/ChargeFeeHours"
+     },
+     "type": "array"
+    },
+    "perMinute": {
+     "$ref": "#/components/schemas/ChargeAmount"
+    },
+    "textTranslation": {
+     "$ref": "#/components/schemas/MessageTranslation"
+    },
+    "texts": {
+     "items": {
+      "$ref": "#/components/schemas/ChargeFeeText"
+     },
+     "type": "array"
+    },
+    "toMinute": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "validFrom": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "validUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "perMinute",
+    "capAmount",
+    "fromMinute",
+    "toMinute",
+    "countsFrom",
+    "hours",
+    "validFrom",
+    "validUntil",
+    "texts"
+   ],
+   "type": "object"
+  },
+  "ChargingAddress": {
+   "additionalProperties": false,
+   "properties": {
+    "city": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "number": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "postcode": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "street": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "street",
+    "number",
+    "postcode",
+    "city"
+   ],
+   "type": "object"
+  },
+  "ChargingBestPrice": {
+   "additionalProperties": false,
+   "properties": {
+    "chargePointId": {
+     "type": "string"
+    },
+    "perKwh": {
+     "format": "double",
+     "type": "number"
+    },
+    "powerClass": {
+     "enum": [
+      "ac",
+      "dc_below_150",
+      "from_150"
+     ],
+     "type": "string"
+    },
+    "published": {
+     "$ref": "#/components/schemas/ChargeAmount"
+    },
+    "updatedAt": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "vatAddedByUs": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "chargePointId",
+    "powerClass",
+    "perKwh",
+    "published",
+    "vatAddedByUs",
+    "updatedAt"
+   ],
+   "type": "object"
+  },
+  "ChargingConnector": {
+   "additionalProperties": false,
+   "properties": {
+    "count": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "powerKw": {
+     "format": "double",
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "type": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "type",
+    "powerKw",
+    "count"
+   ],
+   "type": "object"
+  },
+  "ChargingPlace": {
+   "additionalProperties": false,
+   "properties": {
+    "address": {
+     "additionalProperties": false,
+     "properties": {
+      "city": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "number": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "postcode": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "street": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "street",
+      "number",
+      "postcode",
+      "city"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "connectors": {
+     "items": {
+      "$ref": "#/components/schemas/ChargingConnector"
+     },
+     "type": "array"
+    },
+    "feesDiffer": {
+     "type": "boolean"
+    },
+    "fromRegister": {
+     "type": "boolean"
+    },
+    "furtherFee": {
+     "type": "boolean"
+    },
+    "locatedNear": {
+     "type": "string"
+    },
+    "price": {
+     "additionalProperties": false,
+     "properties": {
+      "amount": {
+       "format": "double",
+       "type": "number"
+      },
+      "basis": {
+       "enum": [
+        "net",
+        "gross",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "currency": {
+       "enum": [
+        "EUR"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "amount",
+      "basis",
+      "currency"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "priceWithFees": {
+     "additionalProperties": false,
+     "properties": {
+      "perKwh": {
+       "additionalProperties": false,
+       "properties": {
+        "amount": {
+         "format": "double",
+         "type": "number"
+        },
+        "currency": {
+         "type": "string"
+        },
+        "tax": {
+         "enum": [
+          "included",
+          "excluded",
+          "not_stated"
+         ],
+         "type": "string"
+        },
+        "taxRate": {
+         "format": "double",
+         "type": [
+          "number",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "amount",
+        "currency",
+        "tax",
+        "taxRate"
+       ],
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "perMinute": {
+       "additionalProperties": false,
+       "properties": {
+        "amount": {
+         "format": "double",
+         "type": "number"
+        },
+        "currency": {
+         "type": "string"
+        },
+        "tax": {
+         "enum": [
+          "included",
+          "excluded",
+          "not_stated"
+         ],
+         "type": "string"
+        },
+        "taxRate": {
+         "format": "double",
+         "type": [
+          "number",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "amount",
+        "currency",
+        "tax",
+        "taxRate"
+       ],
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "perSession": {
+       "additionalProperties": false,
+       "properties": {
+        "amount": {
+         "format": "double",
+         "type": "number"
+        },
+        "currency": {
+         "type": "string"
+        },
+        "tax": {
+         "enum": [
+          "included",
+          "excluded",
+          "not_stated"
+         ],
+         "type": "string"
+        },
+        "taxRate": {
+         "format": "double",
+         "type": [
+          "number",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "amount",
+        "currency",
+        "tax",
+        "taxRate"
+       ],
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "timeFees": {
+       "items": {
+        "$ref": "#/components/schemas/ChargeTimeFee"
+       },
+       "type": "array"
+      },
+      "updatedAt": {
+       "format": "date-time",
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "perKwh",
+      "perMinute",
+      "perSession",
+      "timeFees",
+      "updatedAt"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "pricesDiffer": {
+     "type": "boolean"
+    },
+    "registerReleasedOn": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "reportedAddress": {
+     "$ref": "#/components/schemas/ChargingAddress"
+    },
+    "reportedLocation": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "siteId": {
+     "type": "string"
+    },
+    "siteIds": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "sourceEnded": {
+     "type": "boolean"
+    },
+    "status": {
+     "additionalProperties": false,
+     "properties": {
+      "free": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "observedAt": {
+       "format": "date-time",
+       "type": "string"
+      },
+      "occupied": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "outOfOrder": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "stale": {
+       "type": "boolean"
+      },
+      "total": {
+       "format": "int64",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "free",
+      "occupied",
+      "outOfOrder",
+      "total",
+      "observedAt",
+      "stale"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "siteId",
+    "siteIds",
+    "address",
+    "fromRegister",
+    "registerReleasedOn",
+    "sourceEnded",
+    "status",
+    "price",
+    "furtherFee",
+    "priceWithFees",
+    "pricesDiffer",
+    "feesDiffer",
+    "connectors"
+   ],
+   "type": "object"
+  },
+  "ChargingSite": {
+   "additionalProperties": false,
+   "properties": {
+    "access": {
+     "enum": [
+      "public",
+      "restricted",
+      "unknown",
+      "other"
+     ],
+     "type": "string"
+    },
+    "address": {
+     "$ref": "#/components/schemas/ChargingAddress"
+    },
+    "alsoFamilies": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "bay": {
+     "additionalProperties": false,
+     "properties": {
+      "asOf": {
+       "format": "date-time",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "free": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "occupied": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "sensors": {
+       "format": "int64",
+       "minimum": 1,
+       "type": "integer"
+      },
+      "unknown": {
+       "format": "int64",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "sensors",
+      "free",
+      "occupied",
+      "unknown",
+      "asOf"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "bestPrice": {
+     "$ref": "#/components/schemas/ChargingBestPrice"
+    },
+    "chargePoints": {
+     "items": {
+      "$ref": "#/components/schemas/ChargePoint"
+     },
+     "type": "array"
+    },
+    "distanceM": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "factsStatedOn": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fromRegister": {
+     "type": "boolean"
+    },
+    "id": {
+     "type": "string"
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "maxHeight": {
+     "additionalProperties": false,
+     "properties": {
+      "centimetres": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "centimetres",
+      "unlimited"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "moreFacts": {
+     "additionalProperties": {},
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingState": {
+     "enum": [
+      "open",
+      "closed",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "operatorKey": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "payment": {
+     "additionalProperties": false,
+     "properties": {
+      "accepted": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "refused": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "accepted",
+      "refused"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "phone": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "place": {
+     "$ref": "#/components/schemas/ChargingPlace"
+    },
+    "slug": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sourceEnded": {
+     "additionalProperties": false,
+     "properties": {
+      "lastPublishedAt": {
+       "format": "date-time",
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "lastPublishedAt"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "sourceFamily": {
+     "type": "string"
+    },
+    "sourceVersion": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "summary": {
+     "$ref": "#/components/schemas/ChargingSummary"
+    },
+    "terms": {
+     "$ref": "#/components/schemas/ChargeTerms"
+    },
+    "website": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "wheelchair": {
+     "enum": [
+      "yes",
+      "limited",
+      "no",
+      "designated",
+      null
+     ],
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "operator",
+    "operatorKey",
+    "location",
+    "distanceM",
+    "access",
+    "summary",
+    "chargePoints",
+    "sourceFamily",
+    "alsoFamilies",
+    "slug",
+    "address",
+    "sourceEnded",
+    "bay",
+    "sourceVersion",
+    "fromRegister",
+    "terms",
+    "openingState",
+    "openUntil",
+    "opensAt",
+    "openingHours",
+    "website",
+    "phone",
+    "wheelchair",
+    "payment",
+    "maxHeight",
+    "moreFacts",
+    "factsStatedOn"
+   ],
+   "type": "object"
+  },
+  "ChargingSitePage": {
+   "additionalProperties": false,
+   "properties": {
+    "access": {
+     "enum": [
+      "public",
+      "restricted",
+      "unknown",
+      "other"
+     ],
+     "type": "string"
+    },
+    "address": {
+     "$ref": "#/components/schemas/ChargingAddress"
+    },
+    "alsoFamilies": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "bay": {
+     "additionalProperties": false,
+     "properties": {
+      "asOf": {
+       "format": "date-time",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "free": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "occupied": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "sensors": {
+       "format": "int64",
+       "minimum": 1,
+       "type": "integer"
+      },
+      "unknown": {
+       "format": "int64",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "sensors",
+      "free",
+      "occupied",
+      "unknown",
+      "asOf"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "bestPrice": {
+     "$ref": "#/components/schemas/ChargingBestPrice"
+    },
+    "chargePoints": {
+     "items": {
+      "$ref": "#/components/schemas/ChargePoint"
+     },
+     "type": "array"
+    },
+    "distanceM": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "factsStatedOn": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fromRegister": {
+     "type": "boolean"
+    },
+    "id": {
+     "type": "string"
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "maxHeight": {
+     "additionalProperties": false,
+     "properties": {
+      "centimetres": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "centimetres",
+      "unlimited"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "moreFacts": {
+     "additionalProperties": {},
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "nearestExit": {
+     "additionalProperties": false,
+     "properties": {
+      "distanceM": {
+       "format": "int64",
+       "minimum": 0,
+       "type": "integer"
+      },
+      "junctionNo": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "name": {
+       "type": "string"
+      },
+      "road": {
+       "type": "string"
+      },
+      "slug": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "road",
+      "junctionNo",
+      "name",
+      "slug",
+      "distanceM"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingState": {
+     "enum": [
+      "open",
+      "closed",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "operatorKey": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "payment": {
+     "additionalProperties": false,
+     "properties": {
+      "accepted": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "refused": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "accepted",
+      "refused"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "phone": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "place": {
+     "$ref": "#/components/schemas/ChargingPlace"
+    },
+    "slug": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sourceEnded": {
+     "additionalProperties": false,
+     "properties": {
+      "lastPublishedAt": {
+       "format": "date-time",
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "lastPublishedAt"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "sourceFamily": {
+     "type": "string"
+    },
+    "sourceVersion": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "summary": {
+     "$ref": "#/components/schemas/ChargingSummary"
+    },
+    "terms": {
+     "$ref": "#/components/schemas/ChargeTerms"
+    },
+    "town": {
+     "additionalProperties": false,
+     "properties": {
+      "ags": {
+       "pattern": "^[0-9]{8}$",
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "slug": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "ags",
+      "name",
+      "slug"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "website": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "wheelchair": {
+     "enum": [
+      "yes",
+      "limited",
+      "no",
+      "designated",
+      null
+     ],
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "whereabouts": {
+     "$ref": "#/components/schemas/LocationData"
+    }
+   },
+   "required": [
+    "town",
+    "nearestExit",
+    "id",
+    "name",
+    "operator",
+    "operatorKey",
+    "location",
+    "distanceM",
+    "access",
+    "summary",
+    "chargePoints",
+    "sourceFamily",
+    "alsoFamilies",
+    "slug",
+    "address",
+    "sourceEnded",
+    "bay",
+    "sourceVersion",
+    "fromRegister",
+    "terms",
+    "openingState",
+    "openUntil",
+    "opensAt",
+    "openingHours",
+    "website",
+    "phone",
+    "wheelchair",
+    "payment",
+    "maxHeight",
+    "moreFacts",
+    "factsStatedOn"
+   ],
+   "type": "object"
+  },
+  "ChargingSummary": {
+   "additionalProperties": false,
+   "properties": {
+    "availableNow": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "chargePoints": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "maxPowerKw": {
+     "format": "double",
+     "type": [
+      "number",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "chargePoints",
+    "availableNow",
+    "maxPowerKw"
+   ],
+   "type": "object"
+  },
   "Departure": {
    "additionalProperties": false,
    "properties": {
@@ -365,6 +2159,483 @@
    ],
    "type": "object"
   },
+  "LocationData": {
+   "additionalProperties": false,
+   "properties": {
+    "address": {
+     "additionalProperties": false,
+     "properties": {
+      "dataAsOf": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "distanceM": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "land": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "location": {
+       "$ref": "#/components/schemas/Position"
+      },
+      "number": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "place": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "postcode": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "sourceFamily": {
+       "type": "string"
+      },
+      "street": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "distanceM",
+      "street",
+      "number",
+      "postcode",
+      "place",
+      "land",
+      "location",
+      "dataAsOf",
+      "sourceFamily"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "borderCrossings": {
+     "items": {
+      "$ref": "#/components/schemas/BorderCrossing"
+     },
+     "type": "array"
+    },
+    "borderGemeinde": {
+     "additionalProperties": false,
+     "properties": {
+      "code": {
+       "type": "string"
+      },
+      "distanceM": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "location": {
+       "$ref": "#/components/schemas/Position"
+      },
+      "name": {
+       "type": "string"
+      },
+      "slug": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "sourceFamily": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "name",
+      "code",
+      "location",
+      "distanceM",
+      "sourceFamily",
+      "slug"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "district": {
+     "additionalProperties": false,
+     "properties": {
+      "code": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "distanceM": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "id": {
+       "type": "string"
+      },
+      "location": {
+       "$ref": "#/components/schemas/Position"
+      },
+      "name": {
+       "type": "string"
+      },
+      "sourceFamily": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "code",
+      "location",
+      "distanceM",
+      "sourceFamily"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "gemeinde": {
+     "additionalProperties": false,
+     "properties": {
+      "bezirk": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "code": {
+       "type": "string"
+      },
+      "inside": {
+       "type": "boolean"
+      },
+      "kreis": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "name": {
+       "type": "string"
+      },
+      "slug": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "sourceFamily": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "name",
+      "code",
+      "inside",
+      "kreis",
+      "bezirk",
+      "sourceFamily",
+      "slug"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "governmentRegion": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "junction": {
+     "additionalProperties": false,
+     "properties": {
+      "distanceM": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "from": {
+       "enum": [
+        "osm",
+        "gazetteer"
+       ],
+       "type": "string"
+      },
+      "location": {
+       "$ref": "#/components/schemas/Position"
+      },
+      "name": {
+       "type": "string"
+      },
+      "number": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "road": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "sourceFamily": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "name",
+      "road",
+      "number",
+      "location",
+      "distanceM",
+      "from",
+      "sourceFamily"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "lowEmissionZone": {
+     "additionalProperties": false,
+     "properties": {
+      "boundaryReadAt": {
+       "format": "date-time",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "dataDate": {
+       "format": "date",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "distanceM": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "exemptRoad": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "liftedOn": {
+       "format": "date",
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "plaque": {
+       "additionalProperties": false,
+       "properties": {
+        "covered": {
+         "type": [
+          "boolean",
+          "null"
+         ]
+        },
+        "entry": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "from": {
+         "enum": [
+          "curated_entry",
+          "national_fact"
+         ],
+         "type": "string"
+        },
+        "plakette": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "from",
+        "entry",
+        "plakette",
+        "covered"
+       ],
+       "type": [
+        "object",
+        "null"
+       ]
+      },
+      "releasedArea": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "verdict": {
+       "enum": [
+        "inside",
+        "transfer",
+        "outside",
+        "unknown"
+       ],
+       "type": "string"
+      },
+      "zone": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "zoneKey": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "verdict",
+      "zone",
+      "zoneKey",
+      "distanceM",
+      "exemptRoad",
+      "releasedArea",
+      "plaque",
+      "liftedOn",
+      "dataDate",
+      "boundaryReadAt"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "mayLieOutsideGermany": {
+     "type": "boolean"
+    },
+    "municipality": {
+     "additionalProperties": false,
+     "properties": {
+      "distanceM": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "id": {
+       "type": "string"
+      },
+      "location": {
+       "$ref": "#/components/schemas/Position"
+      },
+      "name": {
+       "type": "string"
+      },
+      "sourceFamily": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "location",
+      "distanceM",
+      "sourceFamily"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "state": {
+     "additionalProperties": false,
+     "properties": {
+      "code": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "distanceM": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "id": {
+       "type": "string"
+      },
+      "location": {
+       "$ref": "#/components/schemas/Position"
+      },
+      "name": {
+       "type": "string"
+      },
+      "sourceFamily": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "name",
+      "code",
+      "location",
+      "distanceM",
+      "sourceFamily"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "address",
+    "municipality",
+    "district",
+    "state",
+    "mayLieOutsideGermany",
+    "gemeinde",
+    "junction",
+    "governmentRegion",
+    "lowEmissionZone",
+    "borderGemeinde"
+   ],
+   "type": "object"
+  },
   "MessageTranslation": {
    "additionalProperties": false,
    "properties": {
@@ -411,6 +2682,29 @@
   "MotorwayCarPark": {
    "additionalProperties": false,
    "properties": {
+    "capacityDisabled": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "capacityTotal": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "cuisine": {
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
     "distanceM": {
      "format": "int64",
      "type": "integer"
@@ -418,6 +2712,52 @@
     "extractDate": {
      "type": [
       "string",
+      "null"
+     ]
+    },
+    "factsStatedOn": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fee": {
+     "additionalProperties": false,
+     "properties": {
+      "charged": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "condition": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "hours": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "charged",
+      "text",
+      "hours",
+      "condition"
+     ],
+     "type": [
+      "object",
       "null"
      ]
     },
@@ -505,8 +2845,222 @@
     "location": {
      "$ref": "#/components/schemas/Position"
     },
+    "maxHeight": {
+     "additionalProperties": false,
+     "properties": {
+      "centimetres": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "centimetres",
+      "unlimited"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "maxStay": {
+     "additionalProperties": false,
+     "properties": {
+      "minutes": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "text": {
+       "type": "string"
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "minutes",
+      "unlimited",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "moreFacts": {
+     "additionalProperties": {},
+     "type": [
+      "object",
+      "null"
+     ]
+    },
     "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "nearStreet": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingState": {
+     "enum": [
+      "open",
+      "closed",
+      "unknown"
+     ],
      "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "payment": {
+     "additionalProperties": false,
+     "properties": {
+      "accepted": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "refused": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "accepted",
+      "refused"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "phone": {
+     "type": [
+      "string",
+      "null"
+     ]
     },
     "ruleStatedBy": {
      "items": {
@@ -522,6 +3076,25 @@
      ]
     },
     "street": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "website": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "wheelchair": {
+     "enum": [
+      "yes",
+      "limited",
+      "no",
+      "designated",
+      null
+     ],
      "type": [
       "string",
       "null"
@@ -554,6 +3127,7 @@
    "required": [
     "id",
     "name",
+    "nearStreet",
     "street",
     "houseNumber",
     "location",
@@ -562,7 +3136,23 @@
     "junction",
     "whoMayPark",
     "forVehicles",
-    "ruleStatedBy"
+    "ruleStatedBy",
+    "fee",
+    "maxStay",
+    "capacityTotal",
+    "capacityDisabled",
+    "cuisine",
+    "openingState",
+    "openUntil",
+    "opensAt",
+    "openingHours",
+    "website",
+    "phone",
+    "wheelchair",
+    "payment",
+    "maxHeight",
+    "moreFacts",
+    "factsStatedOn"
    ],
    "type": "object"
   },
@@ -828,12 +3418,447 @@
    ],
    "type": "object"
   },
-  "OSMCarPark": {
+  "NeedPlace": {
    "additionalProperties": false,
    "properties": {
+    "brand": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "capacityDisabled": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "capacityTotal": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "cuisine": {
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
     "distanceM": {
      "format": "int64",
      "type": "integer"
+    },
+    "factsStatedOn": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fee": {
+     "additionalProperties": false,
+     "properties": {
+      "charged": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "condition": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "hours": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "charged",
+      "text",
+      "hours",
+      "condition"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "houseNo": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "kind": {
+     "type": "string"
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "maxHeight": {
+     "additionalProperties": false,
+     "properties": {
+      "centimetres": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "centimetres",
+      "unlimited"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "maxStay": {
+     "additionalProperties": false,
+     "properties": {
+      "minutes": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "text": {
+       "type": "string"
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "minutes",
+      "unlimited",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "moreFacts": {
+     "additionalProperties": {},
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "name": {
+     "type": "string"
+    },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingState": {
+     "enum": [
+      "open",
+      "closed",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "payment": {
+     "additionalProperties": false,
+     "properties": {
+      "accepted": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "refused": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "accepted",
+      "refused"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "phone": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sourceFamily": {
+     "type": "string"
+    },
+    "street": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "website": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "wheelchair": {
+     "enum": [
+      "yes",
+      "limited",
+      "no",
+      "designated",
+      null
+     ],
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "name",
+    "kind",
+    "street",
+    "houseNo",
+    "location",
+    "distanceM",
+    "sourceFamily",
+    "brand",
+    "operator",
+    "fee",
+    "maxStay",
+    "capacityTotal",
+    "capacityDisabled",
+    "cuisine",
+    "openingState",
+    "openUntil",
+    "opensAt",
+    "openingHours",
+    "website",
+    "phone",
+    "wheelchair",
+    "payment",
+    "maxHeight",
+    "moreFacts",
+    "factsStatedOn"
+   ],
+   "type": "object"
+  },
+  "OSMCarPark": {
+   "additionalProperties": false,
+   "properties": {
+    "capacityDisabled": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "capacityTotal": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "cuisine": {
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "distanceM": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "factsStatedOn": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fee": {
+     "additionalProperties": false,
+     "properties": {
+      "charged": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "condition": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "hours": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "charged",
+      "text",
+      "hours",
+      "condition"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
     },
     "forVehicles": {
      "items": {
@@ -867,13 +3892,224 @@
     "location": {
      "$ref": "#/components/schemas/Position"
     },
+    "maxHeight": {
+     "additionalProperties": false,
+     "properties": {
+      "centimetres": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "centimetres",
+      "unlimited"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "maxStay": {
+     "additionalProperties": false,
+     "properties": {
+      "minutes": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "text": {
+       "type": "string"
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "minutes",
+      "unlimited",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "moreFacts": {
+     "additionalProperties": {},
+     "type": [
+      "object",
+      "null"
+     ]
+    },
     "name": {
      "type": [
       "string",
       "null"
      ]
     },
+    "nearStreet": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingState": {
+     "enum": [
+      "open",
+      "closed",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
     "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "payment": {
+     "additionalProperties": false,
+     "properties": {
+      "accepted": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "refused": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "accepted",
+      "refused"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "phone": {
      "type": [
       "string",
       "null"
@@ -899,6 +4135,25 @@
      ]
     },
     "town": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "website": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "wheelchair": {
+     "enum": [
+      "yes",
+      "limited",
+      "no",
+      "designated",
+      null
+     ],
      "type": [
       "string",
       "null"
@@ -937,6 +4192,7 @@
    "required": [
     "id",
     "name",
+    "nearStreet",
     "operator",
     "street",
     "houseNo",
@@ -946,7 +4202,23 @@
     "distanceM",
     "whoMayPark",
     "forVehicles",
-    "ruleStatedBy"
+    "ruleStatedBy",
+    "fee",
+    "maxStay",
+    "capacityTotal",
+    "capacityDisabled",
+    "cuisine",
+    "openingState",
+    "openUntil",
+    "opensAt",
+    "openingHours",
+    "website",
+    "phone",
+    "wheelchair",
+    "payment",
+    "maxHeight",
+    "moreFacts",
+    "factsStatedOn"
    ],
    "type": "object"
   },
@@ -976,6 +4248,358 @@
     "nextCursor",
     "limit",
     "hasMore"
+   ],
+   "type": "object"
+  },
+  "OSMFuelStation": {
+   "additionalProperties": false,
+   "properties": {
+    "address": {
+     "$ref": "#/components/schemas/PostalAddress"
+    },
+    "brand": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "capacityDisabled": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "capacityTotal": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "cuisine": {
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "distanceM": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "factsStatedOn": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fee": {
+     "additionalProperties": false,
+     "properties": {
+      "charged": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "condition": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "hours": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "charged",
+      "text",
+      "hours",
+      "condition"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "maxHeight": {
+     "additionalProperties": false,
+     "properties": {
+      "centimetres": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "centimetres",
+      "unlimited"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "maxStay": {
+     "additionalProperties": false,
+     "properties": {
+      "minutes": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "text": {
+       "type": "string"
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "minutes",
+      "unlimited",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "moreFacts": {
+     "additionalProperties": {},
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "name": {
+     "type": "string"
+    },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingState": {
+     "enum": [
+      "open",
+      "closed",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "payment": {
+     "additionalProperties": false,
+     "properties": {
+      "accepted": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "refused": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "accepted",
+      "refused"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "phone": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sourceFamily": {
+     "type": "string"
+    },
+    "website": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "wheelchair": {
+     "enum": [
+      "yes",
+      "limited",
+      "no",
+      "designated",
+      null
+     ],
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "name",
+    "brand",
+    "address",
+    "location",
+    "distanceM",
+    "sourceFamily",
+    "operator",
+    "fee",
+    "maxStay",
+    "capacityTotal",
+    "capacityDisabled",
+    "cuisine",
+    "openingState",
+    "openUntil",
+    "opensAt",
+    "openingHours",
+    "website",
+    "phone",
+    "wheelchair",
+    "payment",
+    "maxHeight",
+    "moreFacts",
+    "factsStatedOn"
    ],
    "type": "object"
   },
@@ -1418,6 +5042,13 @@
      "format": "int64",
      "type": "integer"
     },
+    "side": {
+     "enum": [
+      "dep",
+      "arr"
+     ],
+     "type": "string"
+    },
     "sources": {
      "items": {
       "type": "string"
@@ -1743,6 +5374,13 @@
       "null"
      ]
     },
+    "factsStatedOn": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
     "factsUpdatedAt": {
      "format": "date-time",
      "type": [
@@ -1756,6 +5394,12 @@
       "charged": {
        "type": [
         "boolean",
+        "null"
+       ]
+      },
+      "condition": {
+       "type": [
+        "string",
         "null"
        ]
       },
@@ -1775,7 +5419,8 @@
      "required": [
       "charged",
       "text",
-      "hours"
+      "hours",
+      "condition"
      ],
      "type": [
       "object",
@@ -1803,6 +5448,29 @@
     "location": {
      "$ref": "#/components/schemas/Position"
     },
+    "maxHeight": {
+     "additionalProperties": false,
+     "properties": {
+      "centimetres": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "centimetres",
+      "unlimited"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
     "maxStay": {
      "additionalProperties": false,
      "properties": {
@@ -1825,6 +5493,13 @@
       "unlimited",
       "text"
      ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "moreFacts": {
+     "additionalProperties": {},
      "type": [
       "object",
       "null"
@@ -1994,6 +5669,81 @@
       "null"
      ]
     },
+    "payment": {
+     "additionalProperties": false,
+     "properties": {
+      "accepted": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "refused": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "accepted",
+      "refused"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "phone": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
     "road": {
      "type": [
       "string",
@@ -2005,6 +5755,25 @@
     },
     "termsRequired": {
      "type": "boolean"
+    },
+    "website": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "wheelchair": {
+     "enum": [
+      "yes",
+      "limited",
+      "no",
+      "designated",
+      null
+     ],
+     "type": [
+      "string",
+      "null"
+     ]
     }
    },
    "required": [
@@ -2034,7 +5803,14 @@
     "capacityTotal",
     "capacityDisabled",
     "factsUpdatedAt",
-    "factsReadAt"
+    "factsReadAt",
+    "website",
+    "phone",
+    "wheelchair",
+    "payment",
+    "maxHeight",
+    "moreFacts",
+    "factsStatedOn"
    ],
    "type": "object"
   },
@@ -2127,6 +5903,13 @@
       "null"
      ]
     },
+    "factsStatedOn": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
     "factsUpdatedAt": {
      "format": "date-time",
      "type": [
@@ -2140,6 +5923,12 @@
       "charged": {
        "type": [
         "boolean",
+        "null"
+       ]
+      },
+      "condition": {
+       "type": [
+        "string",
         "null"
        ]
       },
@@ -2159,7 +5948,8 @@
      "required": [
       "charged",
       "text",
-      "hours"
+      "hours",
+      "condition"
      ],
      "type": [
       "object",
@@ -2187,6 +5977,29 @@
     "location": {
      "$ref": "#/components/schemas/Position"
     },
+    "maxHeight": {
+     "additionalProperties": false,
+     "properties": {
+      "centimetres": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "centimetres",
+      "unlimited"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
     "maxStay": {
      "additionalProperties": false,
      "properties": {
@@ -2209,6 +6022,13 @@
       "unlimited",
       "text"
      ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "moreFacts": {
+     "additionalProperties": {},
      "type": [
       "object",
       "null"
@@ -2378,6 +6198,81 @@
       "null"
      ]
     },
+    "payment": {
+     "additionalProperties": false,
+     "properties": {
+      "accepted": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "refused": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "accepted",
+      "refused"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "phone": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
     "road": {
      "type": [
       "string",
@@ -2389,6 +6284,25 @@
     },
     "termsRequired": {
      "type": "boolean"
+    },
+    "website": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "wheelchair": {
+     "enum": [
+      "yes",
+      "limited",
+      "no",
+      "designated",
+      null
+     ],
+     "type": [
+      "string",
+      "null"
+     ]
     }
    },
    "required": [
@@ -2418,7 +6332,14 @@
     "capacityTotal",
     "capacityDisabled",
     "factsUpdatedAt",
-    "factsReadAt"
+    "factsReadAt",
+    "website",
+    "phone",
+    "wheelchair",
+    "payment",
+    "maxHeight",
+    "moreFacts",
+    "factsStatedOn"
    ],
    "type": "object"
   },
@@ -2637,8 +6558,31 @@
       "null"
      ]
     },
+    "capacityDisabled": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "capacityTotal": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
     "category": {
      "type": "string"
+    },
+    "cuisine": {
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
     },
     "dataAsOf": {
      "type": [
@@ -2650,6 +6594,52 @@
      "format": "int64",
      "type": [
       "integer",
+      "null"
+     ]
+    },
+    "factsStatedOn": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fee": {
+     "additionalProperties": false,
+     "properties": {
+      "charged": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "condition": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "hours": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "charged",
+      "text",
+      "hours",
+      "condition"
+     ],
+     "type": [
+      "object",
       "null"
      ]
     },
@@ -2687,7 +6677,70 @@
     "location": {
      "$ref": "#/components/schemas/Position"
     },
+    "maxHeight": {
+     "additionalProperties": false,
+     "properties": {
+      "centimetres": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "centimetres",
+      "unlimited"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "maxStay": {
+     "additionalProperties": false,
+     "properties": {
+      "minutes": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "text": {
+       "type": "string"
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "minutes",
+      "unlimited",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "moreFacts": {
+     "additionalProperties": {},
+     "type": [
+      "object",
+      "null"
+     ]
+    },
     "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "nearStreet": {
      "type": [
       "string",
       "null"
@@ -2699,7 +6752,155 @@
       "null"
      ]
     },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingState": {
+     "enum": [
+      "open",
+      "closed",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
     "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "payment": {
+     "additionalProperties": false,
+     "properties": {
+      "accepted": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "refused": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "accepted",
+      "refused"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "phone": {
      "type": [
       "string",
       "null"
@@ -2739,6 +6940,25 @@
       "null"
      ]
     },
+    "website": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "wheelchair": {
+     "enum": [
+      "yes",
+      "limited",
+      "no",
+      "designated",
+      null
+     ],
+     "type": [
+      "string",
+      "null"
+     ]
+    },
     "whoMayPark": {
      "items": {
       "enum": [
@@ -2766,6 +6986,7 @@
    "required": [
     "id",
     "name",
+    "nearStreet",
     "category",
     "kind",
     "brand",
@@ -2780,7 +7001,23 @@
     "sourceFamily",
     "whoMayPark",
     "forVehicles",
-    "ruleStatedBy"
+    "ruleStatedBy",
+    "fee",
+    "maxStay",
+    "capacityTotal",
+    "capacityDisabled",
+    "cuisine",
+    "openingState",
+    "openUntil",
+    "opensAt",
+    "openingHours",
+    "website",
+    "phone",
+    "wheelchair",
+    "payment",
+    "maxHeight",
+    "moreFacts",
+    "factsStatedOn"
    ],
    "type": "object"
   },
@@ -2793,8 +7030,31 @@
       "null"
      ]
     },
+    "capacityDisabled": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "capacityTotal": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
     "category": {
      "type": "string"
+    },
+    "cuisine": {
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
     },
     "dataAsOf": {
      "type": [
@@ -2806,6 +7066,52 @@
      "format": "int64",
      "type": [
       "integer",
+      "null"
+     ]
+    },
+    "factsStatedOn": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fee": {
+     "additionalProperties": false,
+     "properties": {
+      "charged": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "condition": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "hours": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "charged",
+      "text",
+      "hours",
+      "condition"
+     ],
+     "type": [
+      "object",
       "null"
      ]
     },
@@ -2843,7 +7149,70 @@
     "location": {
      "$ref": "#/components/schemas/Position"
     },
+    "maxHeight": {
+     "additionalProperties": false,
+     "properties": {
+      "centimetres": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "centimetres",
+      "unlimited"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "maxStay": {
+     "additionalProperties": false,
+     "properties": {
+      "minutes": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "text": {
+       "type": "string"
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "minutes",
+      "unlimited",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "moreFacts": {
+     "additionalProperties": {},
+     "type": [
+      "object",
+      "null"
+     ]
+    },
     "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "nearStreet": {
      "type": [
       "string",
       "null"
@@ -2855,7 +7224,155 @@
       "null"
      ]
     },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingState": {
+     "enum": [
+      "open",
+      "closed",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
     "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "payment": {
+     "additionalProperties": false,
+     "properties": {
+      "accepted": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "refused": {
+       "items": {
+        "enum": [
+         "cash",
+         "coins",
+         "notes",
+         "cards",
+         "girocard",
+         "debit_cards",
+         "credit_cards",
+         "visa",
+         "mastercard",
+         "maestro",
+         "american_express",
+         "contactless",
+         "apple_pay",
+         "google_pay",
+         "app",
+         "electronic_purses",
+         "fuel_cards",
+         "account_cards",
+         "invoice",
+         "other"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "accepted",
+      "refused"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "phone": {
      "type": [
       "string",
       "null"
@@ -2901,6 +7418,25 @@
       "null"
      ]
     },
+    "website": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "wheelchair": {
+     "enum": [
+      "yes",
+      "limited",
+      "no",
+      "designated",
+      null
+     ],
+     "type": [
+      "string",
+      "null"
+     ]
+    },
     "whoMayPark": {
      "items": {
       "enum": [
@@ -2929,6 +7465,7 @@
     "town",
     "id",
     "name",
+    "nearStreet",
     "category",
     "kind",
     "brand",
@@ -2943,7 +7480,80 @@
     "sourceFamily",
     "whoMayPark",
     "forVehicles",
-    "ruleStatedBy"
+    "ruleStatedBy",
+    "fee",
+    "maxStay",
+    "capacityTotal",
+    "capacityDisabled",
+    "cuisine",
+    "openingState",
+    "openUntil",
+    "opensAt",
+    "openingHours",
+    "website",
+    "phone",
+    "wheelchair",
+    "payment",
+    "maxHeight",
+    "moreFacts",
+    "factsStatedOn"
+   ],
+   "type": "object"
+  },
+  "PointRanking": {
+   "additionalProperties": false,
+   "properties": {
+    "perKwh": {
+     "format": "double",
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "powerClass": {
+     "enum": [
+      "ac",
+      "dc_below_150",
+      "from_150",
+      null
+     ],
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "ranked": {
+     "type": "boolean"
+    },
+    "reason": {
+     "enum": [
+      "no_price_per_kwh",
+      "price_not_plausible",
+      "class_not_stated",
+      "other_currency",
+      "zero_not_confirmed",
+      "tax_not_stated",
+      "price_date_not_stated",
+      "price_old",
+      "fee_by_time",
+      "fee_not_readable",
+      null
+     ],
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "vatAddedByUs": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "powerClass",
+    "ranked",
+    "reason",
+    "perKwh",
+    "vatAddedByUs"
    ],
    "type": "object"
   },

@@ -429,9 +429,9 @@ describe("the station page's readers of malformed answers (SYNTHETIC rows)", () 
   });
 
   it("around the station: an answer without its needs is none", () => {
-    expect(aroundItemsOf(null)).toBeNull();
-    expect(aroundItemsOf({ needs: {} })).toBeNull();
-    expect(aroundItemsOf({ needs: [] })).toEqual([]);
+    expect(aroundItemsOf(null, new Date(0))).toBeNull();
+    expect(aroundItemsOf({ needs: {} }, new Date(0))).toBeNull();
+    expect(aroundItemsOf({ needs: [] }, new Date(0))).toEqual([]);
   });
 });
 

@@ -274,7 +274,7 @@ describe("the fuel fragment from the API: a person's view", () => {
       const { res, body } = await call(PATH.replace("lang=de", `lang=${lang}`), PERSON, { listFuelOptions: () => ok(full) });
       expect(res.status, lang).toBe(200);
       expect(carriesPager(body), lang).toBe(false);
-      expect(body, lang).not.toMatch(/data-more|[?&]from=|<details/u);
+      expect(body, lang).not.toMatch(/data-more|[?&]from=|<details(?! class="pcard__more pfold")/u);
     }
   });
 

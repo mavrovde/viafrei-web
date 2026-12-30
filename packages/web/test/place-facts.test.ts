@@ -72,20 +72,20 @@ describe("who may use a place", () => {
 });
 
 describe("the line of what holds now", () => {
-  const now = (x: Row): string => text(nowHtml("en", factsOf(x, NOW), NOW));
-  it("says until when it is open and the price, two facts at most", () => {
-    expect(now(SITE)).toBe("Open until 20:00 · Fee charged");
-    expect(now({ ...SITE, fee: null })).toBe("Open until 20:00 · Longest stay: 2 hours");
-    expect(now({ ...SITE, openingState: "unknown", fee: { charged: false, text: null, hours: null } })).toBe("Free of charge · Longest stay: 2 hours");
+  const now = (x: Row): string => text(nowHtml("en", factsOf(x, NOW, "carPark"), NOW));
+  it("says until when it is open and the price, then what helps to choose", () => {
+    expect(now(SITE)).toBe("Open until 20:00 · Fee charged Longest stay: 2 hours · 120 spaces · Spaces for disabled people: 3");
+    expect(now({ ...SITE, fee: null })).toBe("Open until 20:00 Longest stay: 2 hours · 120 spaces · Spaces for disabled people: 3");
+    expect(now({ ...SITE, openingState: "unknown", fee: { charged: false, text: null, hours: null } })).toBe("Free of charge Longest stay: 2 hours · 120 spaces · Spaces for disabled people: 3");
   });
   it("says when a closed one opens, and nothing once that moment has passed", () => {
     const closed = { openingState: "closed", openUntil: null, opensAt: "2026-12-30T17:00:00Z" };
     expect(now(closed)).toBe("Closed, opens 18:00");
-    expect(closedText("en", factsOf(closed, NOW), NOW)).toBe("closed, opens 18:00");
-    expect(closedText("en", factsOf({ openingState: "closed", opensAt: null }, NOW), NOW)).toBeNull();
+    expect(closedText("en", factsOf(closed, NOW, "carPark"), NOW)).toBe("closed, opens 18:00");
+    expect(closedText("en", factsOf({ openingState: "closed", opensAt: null }, NOW, "carPark"), NOW)).toBeNull();
     expect(now({ ...closed, opensAt: "2026-12-30T12:00:00Z" })).toBe("");
-    expect(closedText("en", factsOf({ ...closed, opensAt: "2026-12-30T11:00:00Z" }, NOW), NOW)).toBeNull();
-    expect(closedText("en", factsOf(SITE, NOW), NOW)).toBeNull();
+    expect(closedText("en", factsOf({ ...closed, opensAt: "2026-12-30T11:00:00Z" }, NOW, "carPark"), NOW)).toBeNull();
+    expect(closedText("en", factsOf(SITE, NOW, "carPark"), NOW)).toBeNull();
     expect(now({ openingState: "closed", opensAt: null })).toBe("Closed");
   });
   it("an always open one says so, an open one without its hours only that", () => {
@@ -93,8 +93,8 @@ describe("the line of what holds now", () => {
     expect(now({ openingState: "open", openUntil: null, openingHours: null })).toBe("Open");
   });
   it("dates a statement that is years old, and says no unlimited stay", () => {
-    expect(now({ ...SITE, factsUpdatedAt: "2021-01-01T10:00:00Z" })).toBe("Open until 20:00 · Fee charged · Details as of: 2021");
-    expect(now({ ...SITE, factsUpdatedAt: "2023-06-01T10:00:00Z" })).toBe("Open until 20:00 · Fee charged");
+    expect(now({ ...SITE, factsUpdatedAt: "2021-01-01T10:00:00Z" })).toBe("Open until 20:00 · Fee charged Longest stay: 2 hours · 120 spaces · Spaces for disabled people: 3 · Details as of: 2021");
+    expect(now({ ...SITE, factsUpdatedAt: "2024-06-01T10:00:00Z" })).toBe("Open until 20:00 · Fee charged Longest stay: 2 hours · 120 spaces · Spaces for disabled people: 3");
     expect(now({ maxStay: { minutes: null, unlimited: true, text: null } })).toBe("");
   });
   it("is nothing where the answer has none of the facts", () => {
@@ -103,19 +103,19 @@ describe("the line of what holds now", () => {
 });
 
 describe("every fact behind one tap", () => {
-  const all = (x: Row, lang: "de" | "en" = "en"): string => text(factsHtml(lang, factsOf(x, NOW), NOW));
+  const all = (x: Row, lang: "de" | "en" = "en"): string => text(factsHtml(lang, factsOf(x, NOW, "carPark"), NOW));
   it("lists them in their order, with their date", () => {
     expect(all(SITE)).toBe(
       "All details Opening hours Mon–Fri 06:00–20:00 Sat, public holidays 08:00–18:00 Sun closed 31 Dec, 12:00 – 2 Jan 2027, 00:00: closed Price fee charged · 1 Euro je Stunde Longest stay 2 hours Spaces 120 Spaces for disabled people 3 Address Bahnhofstraße 37, 52477 Alsdorf Operator Stadtwerke Note Einfahrt hinten Details as of 4 May 2026",
     );
   });
   it("tells not stated from none, and says nothing of what the answer has not", () => {
-    expect(all({ capacityDisabled: 0, fee: null, note: null })).toBe("All details Spaces for disabled people none Not stated: Price, Note");
+    expect(all({ capacityDisabled: 0, fee: null, note: null })).toBe("All details Spaces for disabled people none Not stated: Price");
     expect(all({ whoMayPark: null, operator: "X" })).toBe("All details Operator X Not stated: For whom");
     expect([all({}), all({ openingHours: null, fee: null, factsReadAt: "2026-12-30T04:00:00Z" })]).toEqual(["", ""]);
   });
   it("quotes hours that could not be read, and says what holidays do", () => {
-    const quote = first(factsHtml("en", factsOf({ openingHours: { alwaysOpen: null, times: null, publicHolidays: "not_stated", exceptions: [], text: "nach <Absprache>" } }, NOW), NOW), "q")!;
+    const quote = first(factsHtml("en", factsOf({ openingHours: { alwaysOpen: null, times: null, publicHolidays: "not_stated", exceptions: [], text: "nach <Absprache>" } }, NOW, "carPark"), NOW), "q")!;
     expect([quote.attrs["lang"], textIn(quote)]).toEqual(["de", "nach <Absprache>"]);
     expect(all({ openingHours: { ...HOURS, publicHolidays: "closed", exceptions: [] } })).toContain("closed on public holidays");
     expect(all({ openingHours: { ...HOURS, publicHolidays: "later value", exceptions: [{ from: null, to: null, open: null, text: "bei Schnee zu" }] } })).toMatch(/public holidays not stated bei Schnee zu$/u);

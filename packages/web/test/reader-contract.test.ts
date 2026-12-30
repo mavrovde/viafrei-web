@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { WEEK } from "../src/features/facts/facts.js";
 import { WORLD_REQUESTS } from "../e2e/api-world.js";
-import { FACILITIES, FUEL, JUNCTION_PARK, MAPPED, SITE } from "./fixtures/next-facts.js";
+import { CHARGE, FACILITIES, FUEL, JUNCTION_PARK, MAPPED, NEED, OSM_FUEL, POI, SITE, UNNAMED } from "./fixtures/next-facts.js";
 import { type Schema, violationsOf } from "./schema-violations.js";
 
 type Schemas = Readonly<Record<string, Schema>>;
@@ -28,9 +28,11 @@ function propertiesOf(s: unknown): readonly string[] {
 
 /** What each reader is given. `own`: the names it reads of the site's own data (a date's parts, the reads, a request), never the API's. `unsent`: read, and in no contract: a line of a card that is never shown until the API states it. */
 const READERS: Readonly<Record<string, { readonly of: readonly string[]; readonly own?: readonly string[]; readonly unsent?: readonly string[] }>> = {
-  "facts/facts.ts": { of: ["ParkingSite", "OSMCarPark", "MotorwayCarPark", "FuelStation", "StationStaff", "OpeningTimes", "OpeningException"] },
+  "facts/facts.ts": { of: ["ParkingSite", "OSMCarPark", "MotorwayCarPark", "NeedPlace", "Poi", "ChargingSite", "OSMFuelStation", "FuelStation", "StationStaff", "OpeningTimes", "OpeningException"] },
   "facts/html.ts": { of: [], own: ["free", "paid"] },
+  "facts/name.ts": { of: ["OSMCarPark", "MotorwayCarPark", "Poi", "PoiPicked"] },
   "facts/rule.ts": { of: ["OSMCarPark", "MotorwayCarPark", "Poi", "PoiPicked"] },
+  "facts/table.ts": { of: [], own: ["charging_station", "fuel", "open", "parking", "payment", "supermarket", "toilets", "wheelchair"] },
   "station/alerts.ts": { of: ["PageSection", "PageAlert"], own: ["service_alerts"] },
   "station/around.ts": { of: ["NearbyData", "NeedBlock", "NeedPlace", "Position"], own: ["osm"] },
   "station/board-choices.ts": { of: ["Board", "BoardWindow", "TravelChoice", "PlaceChoice", "DestinationChoice"] },
@@ -44,7 +46,7 @@ const READERS: Readonly<Record<string, { readonly of: readonly string[]; readonl
   "station/departures.ts": { of: ["Departure"] },
   "station/facilities.ts": { of: ["PageFacilities", "RegisterFacility", "StationStaff", "PageSection"], own: ["parking_charging"] },
   "station/figures.ts": { of: ["PageSection", "PageRailAmpel", "PageRailLine", "PageStepFree", "PageRailReason", "PlatformAccess", "PlatformFacts"], own: ["rail_ampel", "service_alerts", "step_free_now"] },
-  "station/first.ts": { of: ["PageRailAmpel", "PageRailLine", "PageRailReason"], unsent: ["side"] },
+  "station/first.ts": { of: ["PageRailAmpel", "PageRailLine", "PageRailReason"] },
   "station/lead.ts": { of: ["PageStepFreePlatform"] },
   "station/lift-view.ts": { of: ["StationFacility", "PageLift"] },
   "station/lifts.ts": { of: ["StationFacilitiesData", "StationFacility", "FacilityCounts"], own: ["other"] },
@@ -65,8 +67,8 @@ const READERS: Readonly<Record<string, { readonly of: readonly string[]; readonl
 };
 /** The members only the coming contract states. The line goes with the release that is pinned. */
 const COMING: readonly string[] = [
-  "address", "addressText", "alwaysOpen", "capacityDisabled", "capacityTotal", "charged", "exceptions", "facility", "factsReadAt", "factsUpdatedAt", "fee", "forVehicles", "from", "hours", "maxStay", "meetingPoint",
-  "minutes", "mobilityService", "note", "onSite", "open", "openUntil", "openingHours", "opensAt", "present", "publicHolidays", "ruleStatedBy", "service", "servicePhone", "staff", "text", "times", "to", "unlimited", "weekdays", "whoMayPark",
+  "accepted", "address", "addressText", "alwaysOpen", "capacityDisabled", "capacityTotal", "centimetres", "charged", "condition", "cuisine", "exceptions", "facility", "factsReadAt", "factsStatedOn", "factsUpdatedAt", "fee", "forVehicles", "from", "hours", "maxHeight", "maxStay", "meetingPoint",
+  "minutes", "mobilityService", "moreFacts", "nearStreet", "note", "onSite", "open", "openUntil", "openingHours", "opensAt", "payment", "phone", "present", "publicHolidays", "refused", "ruleStatedBy", "service", "servicePhone", "side", "staff", "text", "times", "to", "unlimited", "website", "weekdays", "wheelchair", "whoMayPark",
 ];
 
 const SRC = new URL("../src/features/", import.meta.url);
@@ -92,6 +94,44 @@ describe("a reader names what its answer has", () => {
   it("what is said to be coming is not there yet, and is read", () => {
     const all = new Set(FILES.flatMap(readBy));
     expect(COMING.filter((x) => !all.has(x))).toEqual([]);
+  });
+});
+
+/** The declarations of a file: each one's name and text, up to the next. */
+function declarationsOf(file: string): readonly (readonly [string, string])[] {
+  const text = readFileSync(new URL(file, SRC), "utf8");
+  const heads = [...text.matchAll(/^(?:export )?(?:async )?(?:function|const) (\w+)/gmu)];
+  return heads.map((h, i) => [h[1]!, text.slice(h.index, heads[i + 1]?.index)]);
+}
+/** The functions that take rows of several kinds, whose members no one schema has all of. */
+const OF_SEVERAL: readonly string[] = [
+  // an address in its parts, or beside the row's other fields, whose house number has two names
+  "facts/facts.ts addressOf: x address,street,houseNo,houseNumber,zip,town,addressText",
+  // the facts of every kind of place, of which only a published car park has the days its record was changed and read
+  "facts/facts.ts factsOf: x name,brand,wheelchair,moreFacts,factsStatedOn,factsUpdatedAt,factsReadAt",
+  // the three kinds of choice, a stop's lines by their group, a catalogue's rows beside its own members
+  "station/board-choices.ts boardChoicesOf: x n,mode,value,kind,key,name",
+  "station/lines-here.ts lineGroupsOf: g modes,lines",
+  "station/near.ts rowsOf: x slug,name,distanceM,odblDatabases,sourceFamily",
+];
+describe("what a function reads of one value is of one schema", () => {
+  /** The objects of a schema, itself and those written out inside it, each with its own members. */
+  const objectsOf = (s: unknown): readonly (readonly string[])[] => {
+    if (typeof s !== "object" || s === null) return [];
+    if (Array.isArray(s)) return s.flatMap(objectsOf);
+    const own = (s as Schema)["properties"];
+    return [...(typeof own === "object" && own !== null ? [Object.keys(own)] : []), ...Object.values(s).flatMap(objectsOf)];
+  };
+  const wrong = Object.entries(READERS).flatMap(([file, { of, own = [] }]) => {
+    const objects = of.flatMap((n) => [...objectsOf(PINNED[n]), ...objectsOf(NEXT[n])]);
+    return declarationsOf(file).flatMap(([name, text]) => {
+      const reads = new Map<string, Set<string>>();
+      for (const [, value, member] of text.matchAll(/(?<![\w.\]])([a-z]\w*)\["(\w+)"\]/gu)) if (!own.includes(member!)) reads.set(value!, (reads.get(value!) ?? new Set()).add(member!));
+      return [...reads].flatMap(([value, members]) => (objects.some((o) => [...members].every((m) => o.includes(m))) ? [] : [`${file} ${name}: ${value} ${[...members].join()}`]));
+    });
+  });
+  it("but for the readers of several kinds", () => {
+    expect(wrong).toEqual(OF_SEVERAL);
   });
 });
 
@@ -133,7 +173,7 @@ describe("the site's words are for the contract's values", () => {
 describe("the rows the tests hold are the contract's", () => {
   /** A member the schema has not, a value it does not list, another type; a row that states less than an answer does is no fault. */
   const broken = (row: unknown, schema: string): readonly string[] => violationsOf(row, NEXT[schema]!, NEXT).filter((x) => !x.endsWith(": required, absent"));
-  it.each([["ParkingSite", SITE], ["OSMCarPark", MAPPED], ["MotorwayCarPark", JUNCTION_PARK], ["FuelStation", FUEL], ["PageFacilities", FACILITIES]])("%s", (schema, row) => {
+  it.each([["ParkingSite", SITE], ["OSMCarPark", MAPPED], ["MotorwayCarPark", JUNCTION_PARK], ["FuelStation", FUEL], ["PageFacilities", FACILITIES], ["NeedPlace", NEED], ["OSMCarPark", UNNAMED], ["Poi", Object.fromEntries(Object.entries(POI).filter(([k]) => k !== "town"))], ["PoiPicked", POI], ["OSMFuelStation", OSM_FUEL], ["ChargingSite", CHARGE]])("%s", (schema, row) => {
     expect(broken(row, schema)).toEqual([]);
     expect(broken({ ...row, has_parking: true }, schema)).not.toEqual([]);
   });
