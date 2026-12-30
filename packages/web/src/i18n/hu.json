@@ -1166,7 +1166,8 @@
     "guide": "Teljes útmutató minden klienshez",
     "clients": "Lépésről lépésre",
     "copy": "Cím másolása",
-    "copied": "Másolva"
+    "copied": "Másolva",
+    "cards": "Az oldal példakérdéseire az MI-asszisztense csak akkor válaszol, ha a ViaFrei csatlakoztatva van."
   },
   "next": {
     "label": "Tovább",

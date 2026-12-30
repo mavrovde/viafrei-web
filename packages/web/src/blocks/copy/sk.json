@@ -1374,7 +1374,7 @@
       "source": "Zdroj: {s}"
     },
     "ask": {
-      "label": "Opýtajte sa svojho AI asistenta",
+      "label": "Opýtajte sa AI",
       "q": {
         "warnings": "Platí práve varovanie pred nebezpečným počasím pre lokalitu {place}?",
         "stations": "Čo najbližšie odchádza v lokalite {place} a ide to načas?",

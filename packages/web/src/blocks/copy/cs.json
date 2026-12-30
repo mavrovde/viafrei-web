@@ -1348,7 +1348,7 @@
       "source": "Zdroj: {s}"
     },
     "ask": {
-      "label": "Zeptejte se svého AI asistenta",
+      "label": "Zeptejte se AI",
       "q": {
         "warnings": "Platí teď pro místo {place} varování před nebezpečným počasím?",
         "stations": "Co nejbližší odjíždí v místě {place} a jede to včas?",

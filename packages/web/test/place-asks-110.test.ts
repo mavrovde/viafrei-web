@@ -5,11 +5,11 @@
  *  1. every card the digest's path gives a question line has the same line, in all languages, in the same place;
  *  2. `place-asks.ts` fills the warnings, roads, health, charging and parking answers on the API path;
  *  3. (`place-pick-103.test.ts`) a pick's API cards require the line;
- *  4. the renderer parity of `place`: the cards' headings, question lines and link kinds against the digest's.
+ *  4. the renderer parity of `place`: the cards' headings and question lines against the digest's.
  *
  * RECORDED: `DIGEST` is the main app's digest render of its card goldens (`cards/__golden__/*.de.html`/`.en.html`
- * at release 2.6.57), the place's name as `{place}`: each non-error card's heading, its question lines and the link
- * kinds of its note. The answers' reads are the recorded `api-snapshots/` at Köln; SYNTHETIC rows are marked.
+ * at release 2.6.57), the place's name as `{place}`: each non-error card's heading and its
+ * question lines. The answers' reads are the recorded `api-snapshots/` at Köln; SYNTHETIC rows are marked.
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
@@ -39,29 +39,29 @@ const ok = (body: unknown): MockReply => ({ status: 200, body });
 const AT = "50.94132,6.95795";
 const NOW = new Date(snap("listRoadConditions").meta.generatedAt);
 
-/** RECORDED from the digest's card goldens (2.6.57): heading, question lines, the note's link — per card, per language. */
-const DIGEST: Readonly<Record<"de" | "en", Readonly<Record<string, readonly [string, readonly string[], string]>>>> = {
+/** RECORDED from the digest's card goldens (2.6.57): heading and question lines, per card and language; the label before a question is the short one of 2026-12-30. */
+const DIGEST: Readonly<Record<"de" | "en", Readonly<Record<string, readonly [string, readonly string[]]>>>> = {
   de: {
-    warnings: ["⛈ Unwetter", ["Fragen Sie Ihren KI-Assistenten: Gibt es gerade eine Unwetterwarnung für {place}?", "Fragen Sie Ihren KI-Assistenten: Sag mir hier im Chat Bescheid, sobald es für {place} eine Unwetterwarnung gibt."], "/de/connect#clients"],
-    stations: ["🚆 Öffentlicher Verkehr", ["Fragen Sie Ihren KI-Assistenten: Was fährt als Nächstes in {place} ab, und ist es pünktlich?", "Fragen Sie Ihren KI-Assistenten: Sag mir hier im Chat Bescheid, wenn die nächsten Abfahrten in {place} Verspätung haben."], "/de/connect#clients"],
-    fuel: ["⛽ Tanken", ["Fragen Sie Ihren KI-Assistenten: Wo tanke ich in {place} gerade am günstigsten?"], "/de/connect#clients"],
-    parking: ["🅿 Parken", ["Fragen Sie Ihren KI-Assistenten: Wo kann ich in {place} parken?"], "/de/connect#clients"],
-    roads: ["🚧 Straßen", ["Fragen Sie Ihren KI-Assistenten: Gibt es Sperrungen oder Staus bei {place}?", "Fragen Sie Ihren KI-Assistenten: Sag mir hier im Chat Bescheid, wenn sich die Verkehrslage bei {place} ändert."], "/de/connect#clients"],
-    motorways: ["🛣 Autobahn", ["Fragen Sie Ihren KI-Assistenten: Gibt es gerade Stau oder Sperrungen auf der Autobahn bei {place}?", "Fragen Sie Ihren KI-Assistenten: Sag mir hier im Chat Bescheid, wenn auf den Autobahnen bei {place} eine Sperrung dazukommt."], "/de/connect#clients"],
-    lorry: ["🚛 Lkw-Parken und Rastanlagen", ["Fragen Sie Ihren KI-Assistenten: Wo finde ich bei {place} einen Lkw-Parkplatz?"], "/de/connect#clients"],
-    charging: ["🔌 Laden", ["Fragen Sie Ihren KI-Assistenten: Wo ist die nächste Ladesäule in {place}?", "Fragen Sie Ihren KI-Assistenten: Sag mir hier im Chat Bescheid, sobald an der nächsten Ladesäule in {place} ein Ladepunkt frei wird."], "/de/connect#clients"],
-    toilets: ["🚻 Öffentliche Toiletten", ["Fragen Sie Ihren KI-Assistenten: Wo ist die nächste öffentliche Toilette in {place}?"], "/de/connect#clients"],
+    warnings: ["⛈ Unwetter", ["KI fragen: Gibt es gerade eine Unwetterwarnung für {place}?", "KI fragen: Sag mir hier im Chat Bescheid, sobald es für {place} eine Unwetterwarnung gibt."]],
+    stations: ["🚆 Öffentlicher Verkehr", ["KI fragen: Was fährt als Nächstes in {place} ab, und ist es pünktlich?", "KI fragen: Sag mir hier im Chat Bescheid, wenn die nächsten Abfahrten in {place} Verspätung haben."]],
+    fuel: ["⛽ Tanken", ["KI fragen: Wo tanke ich in {place} gerade am günstigsten?"]],
+    parking: ["🅿 Parken", ["KI fragen: Wo kann ich in {place} parken?"]],
+    roads: ["🚧 Straßen", ["KI fragen: Gibt es Sperrungen oder Staus bei {place}?", "KI fragen: Sag mir hier im Chat Bescheid, wenn sich die Verkehrslage bei {place} ändert."]],
+    motorways: ["🛣 Autobahn", ["KI fragen: Gibt es gerade Stau oder Sperrungen auf der Autobahn bei {place}?", "KI fragen: Sag mir hier im Chat Bescheid, wenn auf den Autobahnen bei {place} eine Sperrung dazukommt."]],
+    lorry: ["🚛 Lkw-Parken und Rastanlagen", ["KI fragen: Wo finde ich bei {place} einen Lkw-Parkplatz?"]],
+    charging: ["🔌 Laden", ["KI fragen: Wo ist die nächste Ladesäule in {place}?", "KI fragen: Sag mir hier im Chat Bescheid, sobald an der nächsten Ladesäule in {place} ein Ladepunkt frei wird."]],
+    toilets: ["🚻 Öffentliche Toiletten", ["KI fragen: Wo ist die nächste öffentliche Toilette in {place}?"]],
   },
   en: {
-    warnings: ["⛈ Severe weather", ["Ask your AI assistant: Is there a severe-weather warning for {place} right now?", "Ask your AI assistant: Tell me here in this chat as soon as a severe-weather warning comes for {place}."], "/en/connect#clients"],
-    stations: ["🚆 Public transport", ["Ask your AI assistant: What leaves next in {place}, and is it on time?", "Ask your AI assistant: Tell me here in this chat if the next departures in {place} run late."], "/en/connect#clients"],
-    fuel: ["⛽ Fuel", ["Ask your AI assistant: Where is fuel cheapest in {place} right now?"], "/en/connect#clients"],
-    parking: ["🅿 Parking", ["Ask your AI assistant: Where can I park in {place}?"], "/en/connect#clients"],
-    roads: ["🚧 Roads", ["Ask your AI assistant: Are there closures or jams near {place}?", "Ask your AI assistant: Tell me here in this chat when the traffic situation near {place} changes."], "/en/connect#clients"],
-    motorways: ["🛣 Motorways", ["Ask your AI assistant: Any jams or closures on the motorway near {place} right now?", "Ask your AI assistant: Tell me here in this chat when a closure appears on the motorways near {place}."], "/en/connect#clients"],
-    lorry: ["🚛 Lorry parking and rest areas", ["Ask your AI assistant: Where is a lorry park near {place}?"], "/en/connect#clients"],
-    charging: ["🔌 Charging", ["Ask your AI assistant: Where is the nearest charging station in {place}?", "Ask your AI assistant: Tell me here in this chat as soon as a charge point turns free at the nearest charging station in {place}."], "/en/connect#clients"],
-    toilets: ["🚻 Public toilets", ["Ask your AI assistant: Where is the nearest public toilet in {place}?"], "/en/connect#clients"],
+    warnings: ["⛈ Severe weather", ["Ask your AI: Is there a severe-weather warning for {place} right now?", "Ask your AI: Tell me here in this chat as soon as a severe-weather warning comes for {place}."]],
+    stations: ["🚆 Public transport", ["Ask your AI: What leaves next in {place}, and is it on time?", "Ask your AI: Tell me here in this chat if the next departures in {place} run late."]],
+    fuel: ["⛽ Fuel", ["Ask your AI: Where is fuel cheapest in {place} right now?"]],
+    parking: ["🅿 Parking", ["Ask your AI: Where can I park in {place}?"]],
+    roads: ["🚧 Roads", ["Ask your AI: Are there closures or jams near {place}?", "Ask your AI: Tell me here in this chat when the traffic situation near {place} changes."]],
+    motorways: ["🛣 Motorways", ["Ask your AI: Any jams or closures on the motorway near {place} right now?", "Ask your AI: Tell me here in this chat when a closure appears on the motorways near {place}."]],
+    lorry: ["🚛 Lorry parking and rest areas", ["Ask your AI: Where is a lorry park near {place}?"]],
+    charging: ["🔌 Charging", ["Ask your AI: Where is the nearest charging station in {place}?", "Ask your AI: Tell me here in this chat as soon as a charge point turns free at the nearest charging station in {place}."]],
+    toilets: ["🚻 Public toilets", ["Ask your AI: Where is the nearest public toilet in {place}?"]],
   },
 };
 
@@ -123,14 +123,14 @@ const asks = (e: ReturnType<typeof card>): string[] => all(e, ".pcard__ask").map
 const blockOf = (body: Env, stale = false): BlockRead => ({ data: body.data, meta: { ...(body.meta as unknown as BlockRead["meta"]), notesByFamily: {} }, heldMs: 0, stale });
 
 describe("the place cards' question lines from the API (#110 AC1, AC4)", () => {
-  it.each(["de", "en"] as const)("%s: every card the digest asks from has its heading, its question lines and its note's link kind", async (lang) => {
+  it.each(["de", "en"] as const)("%s: every card the digest asks from has its heading, its question lines and no note of its own", async (lang) => {
     const { html } = await cardsOf(lang);
     for (const [id, want] of Object.entries(DIGEST[lang])) {
-      const [title, lines, link] = want;
+      const [title, lines] = want;
       const e = card(html, id);
       expect(text(first(e, ".pcard__title") ?? e), id).toBe(title);
       expect(asks(e), id).toEqual(lines.map((l) => l.replace("{place}", "Köln")));
-      expect([...new Set(all(e, "a.connect-note__link").map((a) => a.attrs["href"]))], id).toEqual([link]);
+      expect(all(e, ".connect-note"), `${id}: the page says it once, not the card`).toEqual([]);
     }
   });
 
@@ -154,7 +154,7 @@ describe("the place cards' question lines from the API (#110 AC1, AC4)", () => {
     const kinds = roads.children.filter((c) => typeof c !== "string").map((c) => (c as { attrs: Record<string, string> }).attrs["class"] ?? "");
     const ask = kinds.findIndex((k) => k === "pcard__ask");
     expect(ask).toBeGreaterThan(kinds.findIndex((k) => k === "pcard__list"));
-    expect(kinds.slice(ask)).toEqual(["pcard__ask", "pcard__ask pcard__ask--watch", "connect-note", "pcard__foot"]);
+    expect(kinds.slice(ask)).toEqual(["pcard__ask", "pcard__ask pcard__ask--watch", "pcard__foot"]);
   });
 
   it("are left out of an error card, which asks nothing", async () => {

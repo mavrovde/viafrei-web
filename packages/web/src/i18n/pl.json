@@ -1166,7 +1166,8 @@
     "guide": "Pełna instrukcja dla wszystkich klientów",
     "clients": "Krok po kroku dla",
     "copy": "Kopiuj adres",
-    "copied": "Skopiowano"
+    "copied": "Skopiowano",
+    "cards": "Twój asystent AI odpowie na przykładowe pytania na tej stronie tylko wtedy, gdy ViaFrei jest połączony."
   },
   "next": {
     "label": "Dalej",

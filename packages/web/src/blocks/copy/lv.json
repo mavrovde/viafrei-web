@@ -1339,7 +1339,7 @@
       "source": "Avots: {s}"
     },
     "ask": {
-      "label": "Pajautājiet savam MI asistentam",
+      "label": "Jautājiet MI",
       "q": {
         "warnings": "Vai vietā {place} pašlaik ir spēkā brīdinājums par bīstamiem laikapstākļiem?",
         "stations": "Kas nākamais atiet vietā {place}, un vai tas ir laikā?",

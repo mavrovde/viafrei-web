@@ -1166,7 +1166,8 @@
     "guide": "Volledige handleiding voor alle clients",
     "clients": "Stap voor stap voor",
     "copy": "Adres kopiëren",
-    "copied": "Gekopieerd"
+    "copied": "Gekopieerd",
+    "cards": "Uw AI-assistent beantwoordt de voorbeeldvragen op deze pagina alleen als ViaFrei is verbonden."
   },
   "next": {
     "label": "Verder",

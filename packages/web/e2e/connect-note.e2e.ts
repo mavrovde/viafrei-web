@@ -1,19 +1,13 @@
 /**
- * #1001 (owner 2026-10-24: "It should be clear that it will work only with
- * ViaFrei connected"): every example answer the site renders carries EXACTLY
- * ONE "works only with ViaFrei connected" note, read from the browser against
- * the BUILT shell, the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (the A7 at production's size) and a
- * stand-in for the MCP listener serving production's recorded answers — the
- * home, a place page, a motorway page, the examples, connect and business
- * pages, in German and in English.
+ * #1001 (owner 2026-10-24: "It should be clear that it will work only with ViaFrei connected"; owner 2026-12-30: once
+ * per page): every page that shows an example carries EXACTLY ONE "works only with ViaFrei connected" note, at or before
+ * the first example, read from the browser against the BUILT shell, the API stand-in (`api-stand-in.ts`) and a stand-in
+ * for the MCP listener serving production's recorded answers: the home, a place page, a motorway page, the examples,
+ * connect and business pages, in German and in English. Every kind of page and every language without a browser:
+ * `test/one-connect-note.test.ts`.
  *
- * An example answer is any of the four answer bubbles: `.qa-answer` (the
- * moments, the live answers, the connect and business questions, the place
- * cards), `.answer__a` (a recorded answer card), `.motorway__answer` (the
- * motorway page's assistant block) and `.sign__a` (the hero's sign). A
- * `.qa-answer` is followed directly by its note; the others carry it inside
- * their unit. The count of notes equals the count of answers, so a note
- * without an answer is as red as an answer without one.
+ * An example is a question of the place cards (`.pcard__q`) or an answer bubble: `.qa-answer`, `.answer__a`,
+ * `.motorway__answer` and `.sign__a`; an answer's note stands right under it.
  *
  * And the note itself: its expansion opens and closes from the keyboard, its
  * summary has an accessible name, axe is clean with it open, its guide link
@@ -73,54 +67,30 @@ afterAll(async () => {
 });
 
 type Inventory = {
-  readonly answers: number;
+  readonly examples: number;
   readonly notes: number;
-  readonly bad: readonly string[];
+  /** How many examples a reader meets before the note. */
+  readonly before: number;
   readonly hrefs: readonly string[];
   readonly sources: readonly string[];
-  /** #1003: notes that do not carry exactly one endpoint chip, and every chip's address. */
+  /** #1003: a full note carries exactly one endpoint chip. */
   readonly chipless: number;
   readonly addresses: readonly string[];
-  /** Later notes as a line linking to the page's one expansion, and whether each link reaches it. */
-  readonly refs: number;
-  readonly refsOk: boolean;
 };
 
-/** Every answer bubble on the page and the note each carries — the rule, evaluated in the page. */
+/** Every example on the page and the page's note: the rule, evaluated in the page. */
 const INVENTORY = String.raw`(() => {
-  const bad = [];
-  const answers = Array.from(document.querySelectorAll(".qa-answer, .answer__a, .motorway__answer, .sign__a"));
-  for (const a of answers) {
-    const what = a.className + " " + (a.textContent || "").trim().slice(0, 40);
-    if (a.matches(".qa-answer")) {
-      const n = a.nextElementSibling;
-      if (n === null || !n.matches(".connect-note")) bad.push(what + " → " + (n === null ? "nothing" : n.tagName + "." + n.className));
-      continue;
-    }
-    const unit = a.closest(".answer__talk, .motorway__examples > li, figure.sign");
-    const count = unit === null ? 0 : unit.querySelectorAll(".connect-note").length;
-    if (count !== 1) bad.push(what + " → " + count + " notes in its unit");
-  }
-  // #1006 put the fragment's note under the place cards' QUESTIONS too (a question with no answer bubble), so the
-  // answers' notes are the shell's <details> and the motorway examples' — and every note of either kind carries a chip
+  const examples = Array.from(document.querySelectorAll(".pcard__q, .qa-answer, .answer__a, .motorway__answer, .sign__a"));
   const all = Array.from(document.querySelectorAll(".connect-note"));
-  const notes = all.filter((n) => n.matches("details.connect-note, .connect-note--ref") || n.closest(".motorway__examples") !== null);
-  // one how-to per page (oneConnectNote): a later note is the same line linking to the page's one expansion
-  const refs = all.filter((n) => n.matches(".connect-note--ref"));
-  const how = document.getElementById("connect-how");
-  const refsOk = refs.every((n) => (n.querySelector("a.connect-note__link") || {}).getAttribute?.("href") === "#connect-how") && (refs.length === 0 || (how !== null && how.closest("details.connect-note") !== null));
-  const whole = all.filter((n) => !n.matches(".connect-note--ref"));
   const links = all.flatMap((n) => Array.from(n.querySelectorAll("a[data-cta-source]")));
   const chips = all.flatMap((n) => Array.from(n.querySelectorAll(".endpoint-chip")));
   return {
-    answers: answers.length,
-    notes: notes.length,
-    bad,
+    examples: examples.length,
+    notes: all.length,
+    before: all.length === 0 ? -1 : examples.filter((e) => (e.compareDocumentPosition(all[0]) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).length,
     hrefs: [...new Set(links.map((l) => l.getAttribute("href")))],
     sources: [...new Set(links.concat(chips).map((l) => l.getAttribute("data-cta-source")))],
-    chipless: whole.filter((n) => n.querySelectorAll(".endpoint-chip").length !== 1).length,
-    refs: refs.length,
-    refsOk,
+    chipless: all.filter((n) => n.matches("details") && n.querySelectorAll(".endpoint-chip").length !== 1).length,
     addresses: [...new Set(chips.map((c) => (c.querySelector("code") || {}).textContent))],
   };
 })()`;
@@ -132,37 +102,33 @@ async function visit(ctx: BrowserContext, path: string, base = BASE): Promise<Pa
   return page;
 }
 
-describe("#1001 inventory: every rendered example answer carries exactly one note", () => {
+describe("#1001 inventory: every page with an example carries one note, at or before the first", () => {
+  // the least examples per page, and the surface of the note it keeps: the home's first examples are its place cards'
   const surfaces = (lang: "de" | "en") =>
     [
-      // 29 since #990 (2.4.2): the deleted "Heute" block's live answer is the commute moment's own now, not a second copy —
-      // nine moments (28 answers) and the hero sign
-      [pathFor("start", lang), ["home"], 29],
-      [placePath(lang, "koeln"), ["place"], 1],
-      [motorwayPath(lang, "A7"), ["motorway"], 1],
-      [pathFor("examples", lang), ["examples"], 20],
-      [pathFor("connect", lang), ["connect"], 10],
-      [pathFor("business", lang), ["business"], 6],
+      [pathFor("start", lang), "place", 29],
+      [placePath(lang, "koeln"), "place", 1],
+      [motorwayPath(lang, "A7"), "motorway", 1],
+      [pathFor("examples", lang), "examples", 20],
+      [pathFor("connect", lang), "connect", 10],
+      [pathFor("business", lang), "business", 6],
     ] as const;
   for (const lang of ["de", "en"] as const) {
-    for (const [path, sources, min] of surfaces(lang)) {
-      it(`${path}: answers and notes are equal, each answer carries its own, the link is /${lang}/connect#clients and the surface is ${sources.join(", ")}`, async () => {
+    for (const [path, source, min] of surfaces(lang)) {
+      it(`${path}: one note, at or before the first example, its link is /${lang}/connect#clients and its surface ${source}`, async () => {
         const ctx = await browser.newContext({ userAgent: PERSON_UA, viewport: { width: 1280, height: 900 } });
         try {
           const page = await visit(ctx, path);
           const inv = await page.evaluate<Inventory>(INVENTORY);
-          expect(inv.bad, path).toEqual([]);
-          expect(inv.answers, path).toBeGreaterThanOrEqual(min);
-          expect(inv.notes, path).toBe(inv.answers);
-          // the guide, and (in the shell's expansion) one link per assistant — every one to the connect page of this language
+          expect(inv.examples, path).toBeGreaterThanOrEqual(min);
+          expect(inv.notes, path).toBe(1);
+          // an answer's note stands right under it; a motorway's example is a question and its answer
+          expect(inv.before, path).toBeLessThanOrEqual(source === "motorway" ? 2 : 1);
+          // the guide, and (in the expansion) one link per assistant: every one to the connect page of this language
           expect(inv.hrefs, path).toContain(`/${lang}/connect#clients`);
           for (const h of inv.hrefs) expect(h, path).toMatch(new RegExp(`^/${lang}/connect#(clients|client-[a-z-]+)$`, "u"));
-          expect(inv.sources, path).toEqual(sources);
-          // #1003: every note carries the endpoint chip, and every chip says the one address
+          expect(inv.sources, path).toEqual([source]);
           expect(inv.chipless, path).toBe(0);
-          expect(inv.refsOk, path).toBe(true);
-          // a page with several answers keeps one expansion; the others link to it
-          if (min > 1) expect(inv.refs, path).toBe(inv.notes - 1);
           expect(inv.addresses, path).toEqual(["https://mcp.viafrei.de/mcp"]);
         } finally {
           await ctx.close();
@@ -172,38 +138,18 @@ describe("#1001 inventory: every rendered example answer carries exactly one not
   }
 });
 
-describe("the one how-to: a reference's link opens it (lib/connect-how.ts)", () => {
-  const inView = String.raw`(() => {
-    const t = document.getElementById("connect-how");
-    const box = t && t.closest("details");
-    const r = t ? t.getBoundingClientRect() : null;
-    return { open: box ? box.open : null, inView: r !== null && r.bottom > 0 && r.top < innerHeight && r.height > 0, focused: document.activeElement === t, hash: location.hash };
-  })()`;
-  type Seen = { open: boolean | null; inView: boolean; focused: boolean; hash: string };
-  for (const path of [pathFor("start", "de"), pathFor("business", "en")]) {
-    it(`${path}: a click on a reference opens the closed details, the target is in view and focused, the address carries #connect-how`, async () => {
-      const ctx = await browser.newContext({ userAgent: PERSON_UA, viewport: { width: 390, height: 844 } });
-      try {
-        const page = await visit(ctx, path);
-        expect((await page.evaluate<Seen>(inView)).open, path).toBe(false);
-        // the business page's later answers stand in closed cases (`details.biz-case__live`): a person opens one first
-        const caseSummary = page.locator("details.biz-case__live:has(.connect-note--ref) > summary").first();
-        if ((await caseSummary.count()) > 0) await caseSummary.click();
-        const ref = page.locator(".connect-note--ref a.connect-note__link:visible").last();
-        await ref.scrollIntoViewIfNeeded();
-        await ref.click();
-        await expect.poll(() => page.evaluate<Seen>(inView), { timeout: 5000 }).toEqual({ open: true, inView: true, focused: true, hash: "#connect-how" });
-      } finally {
-        await ctx.close();
-      }
-    });
-  }
-
-  it("a page opened at #connect-how shows the how-to open and in view", async () => {
+describe("the page's how-to in its note (lib/connect-how.ts)", () => {
+  it("a page opened at #connect-how shows it open and in view", async () => {
     const ctx = await browser.newContext({ userAgent: PERSON_UA, viewport: { width: 390, height: 844 } });
     try {
-      const page = await visit(ctx, `${pathFor("start", "de")}#connect-how`);
-      await expect.poll(async () => { const v = await page.evaluate<Seen>(inView); return { open: v.open, inView: v.inView }; }, { timeout: 5000 }).toEqual({ open: true, inView: true });
+      const page = await visit(ctx, `${pathFor("examples", "de")}#connect-how`);
+      const seen = (): Promise<unknown> =>
+        page.evaluate(() => {
+          const how = document.getElementById("connect-how");
+          const r = how?.getBoundingClientRect();
+          return { open: how?.closest("details")?.open ?? null, inView: r !== undefined && r.bottom > 0 && r.top < innerHeight && r.height > 0 };
+        });
+      await expect.poll(seen, { timeout: 5000 }).toEqual({ open: true, inView: true });
     } finally {
       await ctx.close();
     }
@@ -298,7 +244,7 @@ describe("#1001 the expansion", () => {
   });
 
   for (const path of [pathFor("start", "de"), pathFor("connect", "en"), motorwayPath("de", "A7"), placePath("de", "koeln")]) {
-    it(`${path}: axe is clean with every note open (light and dark)`, async () => {
+    it(`${path}: axe is clean with its note open (light and dark)`, async () => {
       for (const scheme of ["light", "dark"] as const) {
         const ctx = await browser.newContext({ userAgent: PERSON_UA, viewport: { width: 390, height: 900 }, colorScheme: scheme });
         try {
@@ -336,7 +282,7 @@ describe("#1001 analytics: cta_connect_click with the surface, behind consent", 
     await page.locator(".connect-note a[data-cta-source]").first().dispatchEvent("click");
   };
   for (const [path, source] of [
-    [pathFor("start", "de"), "home"],
+    [pathFor("start", "de"), "place"],
     [pathFor("connect", "en"), "connect"],
     [pathFor("business", "de"), "business"],
     [motorwayPath("de", "A7"), "motorway"],

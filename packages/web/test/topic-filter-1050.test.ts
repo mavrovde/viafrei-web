@@ -129,7 +129,7 @@ describe("the control, the same as the motorway pages' (#983)", () => {
     expect(block).toContain("const bar = showTopicsFilter ? topicBarHtml(lang, cards, topics, path) : \"\";");
     expect(block).toContain("const cardsHtml = place === null ? \"\" : keepChoicesInChargingForm(applyTopics(place.html, topics), Astro.url.searchParams);");
     expect(block).toContain("const firstBar = place === null || bar === \"\" ? null : barAfterFirst(cardsHtml, bar);");
-    expect(block).toMatch(/\{firstBar === null && <Fragment set:html=\{bar\} \/>\} <div class="place-slot" id="place-slot"[^>]*>\{place !== null \? <Fragment set:html=\{firstBar \?\? cardsHtml\} \/>/);
+    expect(block).toMatch(/\{firstBar === null && <Fragment set:html=\{bar\} \/>\} <Fragment set:html=\{cardsNoteHtml\(lang\)\} \/> <div class="place-slot" id="place-slot"[^>]*>\{place !== null \? <Fragment set:html=\{firstBar \?\? cardsHtml\} \/>/);
     expect(block).toMatch(/<\/div> \{showTopicsFilter && <Fragment set:html=\{topicSumHtml\(lang, cards, topics\)\} \/>\}/);
     expect(block).not.toMatch(/mday|Mein Tag/);
   });

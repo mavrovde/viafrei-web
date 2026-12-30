@@ -1166,7 +1166,8 @@
     "guide": "Úplný návod pre všetkých klientov",
     "clients": "Krok za krokom pre",
     "copy": "Kopírovať adresu",
-    "copied": "Skopírované"
+    "copied": "Skopírované",
+    "cards": "Na príklady otázok na tejto stránke vám AI asistent odpovie iba vtedy, keď je ViaFrei pripojený."
   },
   "next": {
     "label": "Ďalej",

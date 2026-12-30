@@ -1299,7 +1299,7 @@
       "source": "Kaynak: {s}"
     },
     "ask": {
-      "label": "Yapay zekâ asistanınıza sorun",
+      "label": "Yapay zekâya sorun",
       "q": {
         "warnings": "Şu anda {place} için kötü hava uyarısı var mı?",
         "stations": "{place} içinde sıradaki kalkış ne zaman ve zamanında mı?",

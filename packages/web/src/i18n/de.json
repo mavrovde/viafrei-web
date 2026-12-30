@@ -1166,7 +1166,8 @@
     "guide": "Vollständige Anleitung für alle Clients",
     "clients": "Schritt für Schritt für",
     "copy": "Adresse kopieren",
-    "copied": "Kopiert"
+    "copied": "Kopiert",
+    "cards": "Die Beispielfragen auf dieser Seite beantwortet Ihr KI-Assistent nur, wenn ViaFrei verbunden ist."
   },
   "next": {
     "label": "Weiter",

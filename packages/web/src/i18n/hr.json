@@ -1166,7 +1166,8 @@
     "guide": "Potpune upute za sve klijente",
     "clients": "Korak po korak za",
     "copy": "Kopiraj adresu",
-    "copied": "Kopirano"
+    "copied": "Kopirano",
+    "cards": "Vaš AI asistent odgovara na primjere pitanja na ovoj stranici samo kada je ViaFrei povezan."
   },
   "next": {
     "label": "Dalje",

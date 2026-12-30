@@ -1166,7 +1166,8 @@
     "guide": "Guida completa per tutti i client",
     "clients": "Passo per passo per",
     "copy": "Copia l’indirizzo",
-    "copied": "Copiato"
+    "copied": "Copiato",
+    "cards": "Il tuo assistente IA risponde alle domande di esempio di questa pagina solo se ViaFrei è collegato."
   },
   "next": {
     "label": "Avanti",

@@ -12,7 +12,6 @@ import { esc, SECTION_ROWS } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import type { PlaceCardReads, ReadKey } from "./reads.js";
 import type { PlaceMapMark } from "../../blocks/place-map.js";
-import { connectNoteLineHtml } from "../../lib/connect-note.js";
 import { PAGE_ROWS, pagedRows } from "../../lib/card-rows.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
@@ -142,12 +141,12 @@ function rowsSplit(lang: Lang, id: string, html: string): string {
 
 /**
  * A card's question lines (#110): "Ask your AI assistant: …" in the page's language with the place's name, the watch
- * line where the card has one, and the note that the answer needs ViaFrei connected — the digest's `card()` markup.
+ * line where the card has one. That the answers need ViaFrei connected is said once, before the cards (`cardsNoteHtml`).
  */
 function questionsHtml(lang: Lang, card: PlaceCard, place: string): string {
   const line = (q: string, modifier: string): string =>
     `<p class="pcard__ask${modifier}"><span class="pcard__asklabel">${esc(BLOCKS_COPY[lang].place.ask.label)}:</span> <q class="pcard__q">${esc(fill(q, { place: "\u0000" })).replace("\u0000", () => nameHtml(place))}</q></p>`;
-  return line(card.question(lang), "") + (card.watch === undefined ? "" : line(card.watch(lang), " pcard__ask--watch")) + connectNoteLineHtml(lang, "place");
+  return line(card.question(lang), "") + (card.watch === undefined ? "" : line(card.watch(lang), " pcard__ask--watch"));
 }
 
 /**

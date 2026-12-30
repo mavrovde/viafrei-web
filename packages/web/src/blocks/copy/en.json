@@ -1299,7 +1299,7 @@
       "source": "Source: {s}"
     },
     "ask": {
-      "label": "Ask your AI assistant",
+      "label": "Ask your AI",
       "q": {
         "warnings": "Is there a severe-weather warning for {place} right now?",
         "stations": "What leaves next in {place}, and is it on time?",

@@ -1166,7 +1166,8 @@
     "guide": "Fuld vejledning til alle klienter",
     "clients": "Trin for trin til",
     "copy": "Kopiér adresse",
-    "copied": "Kopieret"
+    "copied": "Kopieret",
+    "cards": "Din AI-assistent besvarer kun eksempelspørgsmålene på denne side, når ViaFrei er forbundet."
   },
   "next": {
     "label": "Videre",

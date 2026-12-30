@@ -1166,7 +1166,8 @@
     "guide": "Išsamus vadovas visiems klientams",
     "clients": "Žingsnis po žingsnio",
     "copy": "Kopijuoti adresą",
-    "copied": "Nukopijuota"
+    "copied": "Nukopijuota",
+    "cards": "Į šio puslapio pavyzdinius klausimus jūsų DI asistentas atsako tik tada, kai ViaFrei prijungtas."
   },
   "next": {
     "label": "Toliau",

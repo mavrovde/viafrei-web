@@ -1300,7 +1300,7 @@
       "source": "Fonte: {s}"
     },
     "ask": {
-      "label": "Pergunte ao seu assistente de IA",
+      "label": "Pergunte à IA",
       "q": {
         "warnings": "Há neste momento algum aviso de mau tempo para {place}?",
         "stations": "O que parte a seguir em {place}, e está a horas?",

@@ -1299,7 +1299,7 @@
       "source": "Quelle: {s}"
     },
     "ask": {
-      "label": "Fragen Sie Ihren KI-Assistenten",
+      "label": "KI fragen",
       "q": {
         "warnings": "Gibt es gerade eine Unwetterwarnung für {place}?",
         "stations": "Was fährt als Nächstes in {place} ab, und ist es pünktlich?",

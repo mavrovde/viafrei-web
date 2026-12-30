@@ -33,7 +33,8 @@ describe("lib/html-stream: the streamed rewrite is the whole-page rewrite", () =
     expect(w).not.toBe(PAGE);
     expect(w).toContain(`<script nonce="${NONCE}">`);
     expect(w).toContain(`<style nonce="${NONCE}">`);
-    expect(w).toContain("connect-note--ref");
+    expect(PAGE.split('<details class="connect-note">')).toHaveLength(4);
+    expect(w.split('<details class="connect-note">')).toHaveLength(2);
     expect(w).not.toContain("<!--vf-map:");
   });
 

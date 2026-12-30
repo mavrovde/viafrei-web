@@ -1339,7 +1339,7 @@
       "source": "Izvor: {s}"
     },
     "ask": {
-      "label": "Pitajte svog AI asistenta",
+      "label": "Pitajte AI",
       "q": {
         "warnings": "Postoji li trenutačno upozorenje na nevrijeme za mjesto {place}?",
         "stations": "Što sljedeće polazi u mjestu {place} i je li na vrijeme?",

@@ -1299,7 +1299,7 @@
       "source": "Bron: {s}"
     },
     "ask": {
-      "label": "Vraag het je AI-assistent",
+      "label": "Vraag uw AI",
       "q": {
         "warnings": "Is er nu een noodweerwaarschuwing voor {place}?",
         "stations": "Wat vertrekt er als volgende in {place}, en is het op tijd?",

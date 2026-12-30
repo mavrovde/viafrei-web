@@ -1379,7 +1379,7 @@
       "source": "Źródło: {s}"
     },
     "ask": {
-      "label": "Zapytaj swojego asystenta AI",
+      "label": "Zapytaj AI",
       "q": {
         "warnings": "Czy dla miejscowości {place} obowiązuje teraz ostrzeżenie przed groźną pogodą?",
         "stations": "Co najbliżej odjeżdża w miejscowości {place} i czy jest punktualne?",

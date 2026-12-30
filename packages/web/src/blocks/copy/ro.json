@@ -1339,7 +1339,7 @@
       "source": "Sursa: {s}"
     },
     "ask": {
-      "label": "Întrebați asistentul AI",
+      "label": "Întrebați AI",
       "q": {
         "warnings": "Există acum o avertizare de vreme severă pentru {place}?",
         "stations": "Ce pleacă următorul din {place} și circulă la timp?",

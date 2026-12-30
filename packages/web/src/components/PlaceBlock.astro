@@ -10,6 +10,7 @@
  * #1153: the pill, the search, "use my location", the chips and "Ort vergessen" are the header's (`PlaceBar.astro`,
  * `lib/header-place.ts` `blockHeaderPlace`); this block keeps the cards, the topic filter and the island that swaps them.
  */
+import { cardsNoteHtml } from "../lib/connect-note.js";
 import Ages from "./Ages.astro";
 import { t } from "../i18n/index.js";
 import freshnessCss from "../styles/freshness.css?raw";
@@ -96,6 +97,7 @@ const freshCss = freshnessCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, "
       #1194: on the home it stands after the fragment's first block (`barAfterFirst`), before the slot elsewhere.
     */}
     {firstBar === null && <Fragment set:html={bar} />}
+    <Fragment set:html={cardsNoteHtml(lang)} />
     <div class="place-slot" id="place-slot" data-loading={t(lang, "place.loadingCards")}>{place !== null ? <Fragment set:html={firstBar ?? cardsHtml} /> : deferred !== null ? <Fragment set:html={deferred.html} /> : source === "outside" && <Fragment set:html={farPlaceHtml(lang)} />}</div>
     {showTopicsFilter && <Fragment set:html={topicSumHtml(lang, cards, topics)} />}
     {

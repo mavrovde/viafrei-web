@@ -1299,7 +1299,7 @@
       "source": "Kilde: {s}"
     },
     "ask": {
-      "label": "Spørg din AI-assistent",
+      "label": "Spørg din AI",
       "q": {
         "warnings": "Er der en uvejrsvarsel for {place} lige nu?",
         "stations": "Hvad kører der næste gang fra {place}, og er det til tiden?",

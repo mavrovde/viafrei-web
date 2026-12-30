@@ -1299,7 +1299,7 @@
       "source": "Forrás: {s}"
     },
     "ask": {
-      "label": "Kérdezze meg MI-asszisztensét",
+      "label": "Kérdezze az MI-t",
       "q": {
         "warnings": "Van most viharos időjárásra vonatkozó figyelmeztetés {place} területén?",
         "stations": "Mi indul legközelebb {place} területén, és pontos-e?",

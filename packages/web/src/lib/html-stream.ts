@@ -3,26 +3,28 @@
  * its intro) leaves before the slow blocks' API reads resolve, instead of the whole page waiting on its slowest read.
  *
  * The middleware's rewrites of the HTML (the nonce on every `<script>`/`<style>`, the map-app slots, one connect
- * how-to per page) each look at one element. They are applied to the longest prefix of what has arrived that ends
+ * note per page) each look at one element. They are applied to the longest prefix of what has arrived that ends
  * outside every element they read (`safeCut`): never inside a tag, a comment or a connect note. The rest waits for the
  * next piece, so the bytes that leave are exactly the whole-page rewrite's, however the render cut its pieces
  * (`test/html-stream.test.ts` cuts a page at every byte).
  */
 import { AsyncLocalStorage } from "node:async_hooks";
-import { connectNoteRewriter, NOTE_CLOSE, NOTE_OPEN } from "./connect-note.js";
+import { connectNoteRewriter, isDocument, NOTE_FORMS } from "./connect-note.js";
 
 /**
  * Where a prefix of `s` may end so that every rewrite sees each element it reads whole: before an open tag or
  * comment whose `>` has not arrived (a slot is a comment, the nonce reads a tag up to its `>`), and before a connect
- * note whose `</details>` has not arrived. `s.length` when nothing is open.
+ * note whose end tag has not arrived. `s.length` when nothing is open.
  */
 export function safeCut(s: string): number {
   let cut = s.length;
   const lt = s.lastIndexOf("<");
   if (lt >= 0 && !s.includes(">", lt)) cut = lt;
-  const note = s.lastIndexOf(NOTE_OPEN);
-  if (note >= 0 && !s.includes(NOTE_CLOSE, note)) cut = Math.min(cut, note);
-  // a note's opening tag itself arriving in two pieces: a `<details` tag cut inside its class attribute is an open tag (above), so it waits
+  for (const { open, close } of NOTE_FORMS) {
+    const note = s.lastIndexOf(open);
+    if (note >= 0 && !s.includes(close, note)) cut = Math.min(cut, note);
+  }
+  // a note's opening tag itself arriving in two pieces: a tag cut inside its class attribute is an open tag (above), so it waits
   return cut;
 }
 
@@ -33,15 +35,15 @@ export function safeCut(s: string): number {
 export type PieceRewrite = { readonly before: (piece: string) => string; readonly after: (piece: string) => string };
 
 /**
- * One page's rewriter: each element-complete piece through `before`, the connect notes (the first whole document's
- * first note keeps its how-to, every later one is a link to it; a body that is no document passes as it is), `after`.
+ * One page's rewriter: each element-complete piece through `before`, the connect notes (a whole document keeps its first
+ * alone; a body that is no document, a part of a page, has none), `after`.
  */
 export function pageRewriter(rewrite: PieceRewrite): { push(text: string): string; end(): string } {
   let pending = "";
   let notes: ((piece: string) => string) | null = null;
   const out = (piece: string): string => {
     if (piece === "") return "";
-    notes ??= connectNoteRewriter(/^<!doctype html>/iu.test(piece));
+    notes ??= connectNoteRewriter(isDocument(piece));
     return rewrite.after(notes(rewrite.before(piece)));
   };
   return {

@@ -1374,7 +1374,7 @@
       "source": "Šaltinis: {s}"
     },
     "ask": {
-      "label": "Paklauskite savo DI asistento",
+      "label": "Klauskite DI",
       "q": {
         "warnings": "Ar vietovėje {place} šiuo metu galioja įspėjimas apie pavojingus orus?",
         "stations": "Kas artimiausiu metu išvyksta vietovėje {place} ir ar laiku?",

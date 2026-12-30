@@ -1166,7 +1166,8 @@
     "guide": "Tüm istemciler için eksiksiz kılavuz",
     "clients": "Adım adım",
     "copy": "Adresi kopyala",
-    "copied": "Kopyalandı"
+    "copied": "Kopyalandı",
+    "cards": "Yapay zekâ asistanınız bu sayfadaki örnek soruları yalnızca ViaFrei bağlıyken yanıtlar."
   },
   "next": {
     "label": "Devam",

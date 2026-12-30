@@ -1300,7 +1300,7 @@
       "source": "Fuente: {s}"
     },
     "ask": {
-      "label": "Pregunte a su asistente de IA",
+      "label": "Pregunte a la IA",
       "q": {
         "warnings": "¿Hay ahora mismo algún aviso de temporal para {place}?",
         "stations": "¿Qué sale próximamente en {place} y va puntual?",

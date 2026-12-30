@@ -5,7 +5,7 @@
  * page's own list, each linking to its own block there, the guide at
  * `/<lang>/connect#clients` — the digest's words held equal to
  * the shell's, and every renderer of an example answer held to carry it.
- * The rendered pages are held to "exactly one per answer" by
+ * The rendered pages are held to "exactly one per page" by
  * `e2e/connect-note.e2e.ts`.
  */
 import { HTML_LANG, judge } from "../e2e/language-purity.js";
@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 import { C, CONNECT_SOURCES } from "@viafrei/design";
 import { all, first, text, wellFormed } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
-import { CONNECT_HOW_ID, connectGuideHref, connectNoteHtml, oneConnectNote } from "../src/lib/connect-note.js";
+import { cardsNoteHtml, CONNECT_HOW_ID, connectGuideHref, connectNoteHtml, connectNoteLineHtml, oneConnectNote } from "../src/lib/connect-note.js";
 import { CONNECT_CLIENT_IDS, NOTE_CLIENTS, clientAnchor, connectClients } from "../src/site/connect-clients.js";
 import { MCP_ENDPOINT } from "../src/site/endpoints.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -146,36 +146,33 @@ describe("no renderer of an example answer can leave the note out (#1001)", () =
   });
 });
 
-describe("one how-to per page (oneConnectNote, the middleware's last step before the nonce)", () => {
+describe("one note per page (oneConnectNote, the middleware's last step before the nonce; owner 2026-12-30)", () => {
   const note = connectNoteHtml("de", "home");
+  const line = connectNoteLineHtml("de", "motorway");
+  const cards = cardsNoteHtml("de");
   const doc = (body: string): string => `<!doctype html><html lang="de"><body>${body}</body></html>`;
+  const notes = (html: string): number => all(html, `.${C.connectNote}`).length;
 
-  it("the first note keeps its expansion, marked; every later one is the same line, linking to it", () => {
-    const out = oneConnectNote(doc(`<section>${note}</section><section>${note}</section><section>${note}</section>`));
-    expect(all(out, `#${CONNECT_HOW_ID}`)).toHaveLength(1);
-    expect(all(out, `details.${C.connectNote}`)).toHaveLength(1);
-    const refs = all(out, `p.${C.connectNote}.connect-note--ref`);
-    expect(refs).toHaveLength(2);
-    for (const r of refs) {
-      expect(text(r)).toBe(text(first(note, `.${C.connectNoteSummary}`)!));
-      expect(first(r, `a.${C.connectNoteLink}`)?.attrs.href).toBe(`#${CONNECT_HOW_ID}`);
+  it("the first note stays, of whatever form, and every later one goes", () => {
+    for (const forms of [[note, line, cards], [cards, note, line], [line, line, note]]) {
+      const out = oneConnectNote(doc(forms.map((n) => `<section>${n}</section>`).join("")));
+      expect(out).toBe(doc(`<section>${forms[0]!.toString().replace(`<div class="${C.connectNoteBody}">`, `<div class="${C.connectNoteBody}" id="${CONNECT_HOW_ID}">`)}</section><section></section><section></section>`));
+      expect(notes(out)).toBe(1);
+      expect(wellFormed(out)).toEqual([]);
     }
-    expect(wellFormed(out)).toEqual([]);
-    // every visible sentence of the expansion is still on the page, once
-    expect(text(first(out, `.${C.connectNoteBody}`)!)).toBe(text(first(note, `.${C.connectNoteBody}`)!));
   });
 
-  it("leaves a fragment, a page without notes, an unclosed note and a note it does not recognise as they are", () => {
-    expect(oneConnectNote(`${note}${note}`)).toBe(`${note}${note}`);
+  it("a part loaded into a page brings none; a page without one, and a note not closed, stay as they are", () => {
+    expect(oneConnectNote(`<article>a</article>${note}${line}<p>b</p>`)).toBe("<article>a</article><p>b</p>");
     expect(oneConnectNote(doc("<p>nothing</p>"))).toBe(doc("<p>nothing</p>"));
-    const odd = `<details class="${C.connectNote}"><summary>other</summary></details>`;
-    const noLink = `<details class="${C.connectNote}"><summary class="${C.connectNoteSummary}">no link</summary></details>`;
-    const open = `<details class="${C.connectNote}"><summary class="${C.connectNoteSummary}">open`;
-    const out = oneConnectNote(doc(`${odd}${note}${odd}${noLink}${note}${open}`));
-    expect(out.split(odd)).toHaveLength(3);
-    expect(out).toContain(noLink);
-    expect(all(out, `#${CONNECT_HOW_ID}`)).toHaveLength(1);
-    expect(all(out, ".connect-note--ref")).toHaveLength(1);
-    expect(out.endsWith(`${open}</body></html>`)).toBe(true);
+    const open = `<details class="${C.connectNote}"><summary>open`;
+    expect(oneConnectNote(doc(`${line}${open}`))).toBe(doc(`${line}${open}`));
+  });
+
+  it("a block of cards has it before the slot its cards are put into, in words of its own in every language", () => {
+    for (const f of ["components/AroundBlock.astro", "components/PlaceBlock.astro"]) expect(read(f), f).toMatch(/<Fragment set:html=\{cardsNoteHtml\(lang\)\} \/>\n\s*<div class="place-slot"/u);
+    const said = LIVE_LANGS.map((lang) => text(first(cardsNoteHtml(lang), `.${C.connectNoteText}`)!));
+    expect(new Set(said).size).toBe(LIVE_LANGS.length);
+    for (const lang of LIVE_LANGS) expect(first(cardsNoteHtml(lang), `a.${C.connectNoteLink}`)?.attrs["href"], lang).toBe(connectGuideHref(lang));
   });
 });

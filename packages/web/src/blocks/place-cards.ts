@@ -16,7 +16,6 @@ import { closureIdle, greenText, lampedNow } from "../features/situation/lamp.js
 import { rowNow } from "../features/situation/phase.js";
 import type { Situation } from "../features/situation/situation.js";
 import { familiesOfSituation } from "../features/situation/sources.js";
-import { connectNoteLineHtml } from "../lib/connect-note.js";
 import { calendarDay, TAGS, berlinDayOf } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { apiLangOf } from "../api/client.js";
@@ -393,11 +392,11 @@ function zoneSentencesOf(lang: Lang, data: Readonly<Record<string, unknown>>, at
   return { boundary, sentence, entry };
 }
 
-/** The zone block's question to an assistant, naming the place (or the entry's town), with the note on connecting one. */
+/** The zone block's question to an assistant, naming the place (or the entry's town). */
 function zoneAskHtml(lang: Lang, asked: string | null): string {
   if (asked === null) return "";
   const q = esc(fill(BLOCKS_COPY[lang].place.zone.ask, { place: "\u0000" })).replace("\u0000", () => nameHtml(asked));
-  return `<p class="pcard__ask"><span class="pcard__asklabel">${esc(BLOCKS_COPY[lang].place.ask.label)}:</span> <q class="pcard__q">${q}</q></p>${connectNoteLineHtml(lang, "place")}`;
+  return `<p class="pcard__ask"><span class="pcard__asklabel">${esc(BLOCKS_COPY[lang].place.ask.label)}:</span> <q class="pcard__q">${q}</q></p>`;
 }
 
 /** A sentence as a note paragraph; nothing for an empty one. */
