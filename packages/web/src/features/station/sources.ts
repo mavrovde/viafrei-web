@@ -48,7 +48,7 @@ function creditedOf(reads: readonly (BlockRead | null | undefined)[], osm: Attri
 export function sourcesCard(lang: Lang, reads: readonly (BlockRead | null | undefined)[], osm: Attribution | null = null, only: ReadonlySet<string> | null = null): string {
   const c = BLOCKS_COPY[lang].station;
   const lines = creditedOf(reads, osm, only).map(({ read, a, day }) => {
-    const stand = day === null ? "" : ` <span class="stpage__stand">${esc(fill(c.page.stand, { t: calendarDay(day, lang) }))}</span>`;
+    const stand = day === null ? "" : ` <span class="stpage__stand" lang="${lang}">${esc(fill(c.page.stand, { t: calendarDay(day, lang) }))}</span>`;
     // the Stand is the line's own, before its notes
     return creditsOf(contextOf(lang, read), [a]).replace(/(?= <span class="credit__note"|<\/p>)/u, () => stand);
   });

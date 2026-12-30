@@ -92,8 +92,9 @@ async function card(page: Page, kind: Kind): Promise<Card> {
   const ids = ((await g.getAttribute("data-sid-ids")) ?? "").split(",").filter((x) => x !== "");
   return {
     every: ids.length > 0 && n === ids.length,
-    // the licence notice with the figures: in the card, in view, no click needed
-    notice: n > 0 && (await g.locator(".sid-figures > p.sid-notice").isVisible()) && (await g.locator(".sid-figures > p.tile__licence").isVisible()),
+    // the accepted terms and the publisher with the words of its notes, beside the figures: in the card, in view, no click
+    // needed; the notes themselves stand in the closed line of sources (data-steward 2026-12-30)
+    notice: n > 0 && (await g.locator(".sid-figures > p.sid-notice").isVisible()) && (await g.locator(".sid-figures .sources__view").filter({ hasText: "(SID), " }).isVisible()),
     noticeText: n === 0 ? "" : (await g.locator(".sid-figures > p.sid-notice").innerText()).trim(),
     question: await g.locator(".sid-gate__q").count(),
     // the rendered words beside the button (a hidden button has none)

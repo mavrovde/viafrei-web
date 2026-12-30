@@ -223,9 +223,11 @@ describe("#1081 the charging filter in a browser", () => {
       if (new URL(r.url()).pathname === "/fragment/place-cards") fragments.push(r.status());
     });
     let first = true;
-    await page.route("**/fragment/place-cards?**", (route) => {
+    await page.route("**/fragment/place-cards?**", async (route) => {
       if (!first) return route.continue();
       first = false;
+      // a tab past the lifetime reads a page signed in another second: read in the same one, it would carry the same query
+      await new Promise((r) => setTimeout(r, 1_100));
       const u = new URL(route.request().url());
       u.searchParams.set("x", String(Number(u.searchParams.get("x")) - 1));
       return route.continue({ url: u.toString() });

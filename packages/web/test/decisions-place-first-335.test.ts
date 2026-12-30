@@ -94,6 +94,7 @@ describe("its sources", () => {
     expect(sources(first(read([row("jam", { sourceFamily: "autobahn" }), row("jam")])))).toEqual(["Amt polizei", "Amt autobahn"]);
     expect(sources(first(read([]), { lamp: "green" }))).toEqual(["Amt polizei", "Amt autobahn", "Amt osm"]);
     expect(sources(first(read([])))).toEqual([]);
+    expect(sources(first(read([row("roadworks")]), { lamp: "green" })), "a row under a green lamp is its own source's").toEqual(["Amt polizei"]);
   });
   it("the reason's, where the reason is the sentence", () => {
     const credits = [DWD];
@@ -107,6 +108,10 @@ describe("its sources", () => {
     expect(words(html)).toContain(LINE);
     expect(html).toContain("data-nosnippet");
     expect(first(read([row("jam")]))).not.toContain("data-nosnippet");
+    // one such source among the rows' is enough, and so is the reason's own
+    const mixed = answer({ situations: [row("jam", { sourceFamily: "osm" }), row("jam")] }, [{ ...credit("osm", LINE), licence: "ODbL 1.0" }, credit("polizei")]);
+    expect([sources(first(mixed)).length, first(mixed).includes("data-nosnippet")]).toEqual([2, true]);
+    expect(first(read([]), { reason: "Sturm", credits: [DWD] })).toContain("data-nosnippet");
   });
 });
 

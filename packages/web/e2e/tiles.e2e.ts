@@ -767,11 +767,13 @@ describe("the shell", () => {
       let sourceLines = 0;
       for (const lang of LIVE_LANGS) {
         const html = (await (await fetch(`http://127.0.0.1:${PORT}/${lang}`)).text()).replace(/&amp;/g, "&").replace(/&quot;/g, '"');
-        for (const m of html.matchAll(/<(p|li) class="credit[^"]*" lang="de">([\s\S]*?)<\/\1>/g)) {
-          const inner = m[2] ?? "";
+        const list = html.indexOf('<section class="block" id="sources"');
+        expect(list, `${lang}: the block of the page's sources`).toBeGreaterThan(0);
+        for (const m of html.matchAll(/<p class="credit[^"]*" lang="de">([\s\S]*?)<\/p>/g)) {
+          const inner = m[1] ?? "";
           const hit = owing.find(([, f]) => inner.includes(`>${f.attribution}</a>`));
           if (hit === undefined) continue;
-          if (m[1] === "p") tileLines++;
+          if (m.index < list) tileLines++;
           else sourceLines++;
           const lt = licenceTextFor(hit[1].label)!;
           expect(inner, `${lang}: «${hit[0]}» without its licence text`).toContain(

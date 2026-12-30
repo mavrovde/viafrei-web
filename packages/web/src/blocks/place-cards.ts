@@ -246,7 +246,7 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
     return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? placedWhat(lang, s) : where}</a>`), when: whenOfRow(lang, card, s, now) };
   });
   // a green lamp rests on every source the answer names, none of them shown by itself; a row on its own
-  const shownBy = roads === null || (rows.length === 0 && lamp !== "green") ? [] : roads.meta.attribution.filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family)));
+  const shownBy = roads === null ? [] : roads.meta.attribution.filter((a) => (rows.length === 0 && lamp === "green") || rows.some((s) => familiesOfSituation(s).includes(a.family)));
   const lines = roads === null ? "" : creditLines(contextOf(lang, roads), shownBy).join("");
   const warned = byReason ? credits : [];
   const inView = warned.length > 0 || shownBy.some((a) => inViewOf(a.licence, a.text).form !== "inside");

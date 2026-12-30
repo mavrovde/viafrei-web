@@ -90,7 +90,8 @@ export async function stickyWalk(page: Page, panel: string): Promise<StickyWalk>
     // #1196: every row and line of the panel (a legend row, a credit line) stands whole in the window at some step
     const lines = [...sticky.querySelectorAll("li, p, dt, dd, figcaption, tr")].filter((e) => {
       const r = e.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden";
+      // what a closed fold holds is laid out too, though nobody sees it
+      return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden" && e.checkVisibility();
     });
     const seen = new Set<Element>();
     const head = document.querySelector(".site-head");

@@ -29,6 +29,7 @@ import {
   type ExampleFuelOptions,
 } from "../src/blocks/example-fuel.js";
 import { fuelAnswer } from "../src/lib/fuel-fragment.js";
+import { pageRewriter } from "../src/lib/html-stream.js";
 import { MTSK_NOTE, TANKERKOENIG_CREDIT, stationOf, type FuelStation } from "../src/blocks/place-fuel.js";
 import { withNonce } from "../src/security/csp.js";
 import { robotsTxt } from "../src/site/discovery.js";
@@ -136,6 +137,16 @@ describe("the live fuel example: one bounded read of listFuelOptions per person'
     expect(html).toContain(MTSK_NOTE);
     // no address in the answer: how far the station is, never a made-up place
     expect(html).toMatch(/800\s?m/u);
+  });
+
+  it("the part the slot is filled with names Tankerkönig and its purpose in view, in no fold, beside the closed line", async () => {
+    const { html } = await call(() => ok(body(DIESEL)));
+    const page = pageRewriter({ before: (x) => x, after: (x) => x });
+    const part = page.push(html) + page.end();
+    expect(part.startsWith('<div class="fuelex">')).toBe(true);
+    expect(all(part, ".sources__view").map((x) => text(x))).toEqual([`Tankerkönig.de (MTS-K), ${BLOCKS_COPY.de.sources.caution.consumer_only}`]);
+    expect(all(part, "details").flatMap((d) => all(d, ".sources__view"))).toEqual([]);
+    expect(all(part, "details.sources p.credit").map((x) => text(x)).join(" ")).toContain(MTSK_NOTE);
   });
 
   it("prints the address the answer carries (proposed FuelStation.address)", async () => {

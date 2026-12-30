@@ -36,7 +36,7 @@ function reasonOf(lang: Lang, part: string): string {
   if (caution !== undefined) return caution;
   if (part === "Daten verändert") return "GeoNutzV § 3";
   if (/ \((?:ODbL|MTS-K|SID)\)$/u.test(part)) return "ODbL 4.3, MTS-K, SID";
-  if (part.startsWith("Quelle: ")) return "DWDG § 7";
+  if (/^(?:Quelle|Datenbasis): /u.test(part)) return "DWDG § 7";
   if (/^© .*\bdl-de\/by-2-0$|^© GeoBasis-DE \/ BKG/u.test(part)) return "BKG";
   return "a name";
 }
@@ -54,6 +54,8 @@ const TALLER: Readonly<Record<string, number>> = {
   "BKG + DWDG § 7 + GeoNutzV § 3 + a name": 4,
   // the ruling's words after them
   "ODbL 4.3, MTS-K, SID + uncertain": 3,
+  // the words for changed data are longer than "Quelle: ..."
+  "DWDG § 7 + unverified": 3,
   "BKG + ODbL 4.3, MTS-K, SID + consumer_only": 3,
   "a name + not_for_navigation + signs_decide": 3,
   "a name + not_for_navigation + uncertain": 3,

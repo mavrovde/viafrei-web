@@ -146,6 +146,7 @@
 /* the connect page's five questions, each with its answer under it */
 .qa { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
 /* the requests under the fuel tile: a measured reason, the question, production's answer */
+.examples-link a { display: inline-flex; align-items: center; min-height: var(--target); }
 .fuelasks { margin-top: var(--s-4); }
 .fuelasks__heading { margin: 0; font-size: var(--fs-2); }
 .fuelasks__item { display: grid; gap: var(--s-2); min-width: 0; margin-top: var(--s-3); }

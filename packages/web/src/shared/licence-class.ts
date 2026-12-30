@@ -11,10 +11,10 @@ export const EDITORIAL_LICENCE = "ViaFrei editorial content (informational, not 
 /**
  * `inside`: nothing in view. `name`: the publisher's name. `changed`: the name, and once for all of them that the data was
  * changed (GeoNutzV § 3). `labelled`: the name and the licence's short label (ODbL 4.3). `holders`: every holder of rights
- * the line names (CC BY 3.0 4 b). `prescribed`: "Quelle: <publisher>", word for word. `notice`: the publisher's own notice.
+ * the line names (CC BY 3.0 4 b). `prescribed`: "Quelle: <publisher>", word for word, or the words prescribed for changed data. `notice`: the publisher's own notice.
  * `cautioned`: the name, the label and a caution in few words. `unruled`: the name and the licence as the API calls it.
  */
-export type InView = { readonly form: "inside" | "name" | "changed" | "holders" | "prescribed" | "notice" } | { readonly form: "labelled" | "unruled"; readonly label: string } | { readonly form: "cautioned"; readonly label: string; readonly caution: Caution };
+export type InView = { readonly form: "inside" | "name" | "changed" | "holders" | "prescribed" | "notice"; readonly caution?: undefined } | { readonly form: "labelled" | "unruled"; readonly label: string; readonly caution?: undefined } | { readonly form: "cautioned"; readonly label: string; readonly caution: Caution };
 
 const CLASSES: readonly (readonly [RegExp, InView])[] = [
   [/\bMTS-K\b/u, { form: "cautioned", label: "MTS-K", caution: "consumer_only" }],

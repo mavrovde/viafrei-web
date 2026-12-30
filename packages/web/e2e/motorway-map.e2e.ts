@@ -101,7 +101,11 @@ describe("the map (M1–M8)", () => {
       expect(text(cap)).toContain(LCL);
       expect(text(cap)).toContain("Datenbasis: Deutscher Wetterdienst, zusammengefasst");
       // (the road-weather stations' own Quellenvermerk is there, unaltered dots — M24 — and is a different line)
-      expect(text(cap)).not.toMatch(/Quelle: Deutscher Wetterdienst(?!\. Datenquelle: BMVBS)/);
+      // the name beside the closed line is that line's, so it is judged by what the line holds
+      const VIEW = /<p class="sources__view">([\s\S]*?)<\/p>/gu;
+      expect([...cap.matchAll(VIEW)].map((m) => text(m[1]!)).join(" ")).toContain("Quelle: Deutscher Wetterdienst");
+      expect(text(cap)).toContain("Quelle: Deutscher Wetterdienst. Datenquelle: BMVBS");
+      expect(text(cap.replace(VIEW, ""))).not.toMatch(/Quelle: Deutscher Wetterdienst(?!\. Datenquelle: BMVBS)/);
       // a legend
       expect(cap).toMatch(/<ul class="motorway__legend"/);
       // #984 (M32): the context — the Großstädte named in <text> (40 at most, German names on every page), the other

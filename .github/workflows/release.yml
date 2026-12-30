@@ -338,8 +338,8 @@ jobs:
           IMAGE_REF: ${{ env.IMAGE }}@${{ needs.publish.outputs.digest }}
           CARRIED: ${{ needs.publish.outputs.carried }}
         run: |
-          read -ra carried <<< "$CARRIED"
-          bash scripts/carried-stylesheet.sh "$IMAGE_REF" "${carried[@]}"
+          read -ra refs <<< "$CARRIED"
+          bash scripts/carried-stylesheet.sh "$IMAGE_REF" "${refs[@]}"
 
   tag:
     name: Tag the verified digest

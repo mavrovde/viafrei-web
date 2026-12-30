@@ -194,9 +194,9 @@ describe("the overlay", () => {
     warn.data = { features: [{ id: "05315", properties: { level: 2, events: ["STURMBÖEN"] } }] };
     const p = overlayPayload("de", { ...reads(), states: read(states()), stations: read(stations()), warn: read(warn), hour: null });
     for (const k of LAYER_KEYS) {
-      // beside the closed line stand the words the law asks for (§ 7 DWDG); the source's own line inside is the altered one
-      expect(/<div class="sources__list">[\s\S]*?<\/div>/u.exec(p.credits[k] ?? "")?.[0]).not.toContain("Quelle: Deutscher Wetterdienst");
-      if (k[3] === "1") expect(p.credits[k]!.split("Datenbasis: Deutscher Wetterdienst, zusammengefasst")).toHaveLength(2);
+      // neither inside the closed line nor in view beside it
+      expect(p.credits[k]).not.toContain("Quelle: Deutscher Wetterdienst");
+      if (k[3] === "1") expect(p.credits[k]!.split("Datenbasis: Deutscher Wetterdienst, zusammengefasst"), "inside and in view").toHaveLength(3);
       else expect(p.credits[k]).not.toContain("Deutscher Wetterdienst");
     }
   });

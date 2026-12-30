@@ -3,7 +3,8 @@
  * cards and the "Deutschland jetzt" tiles below the first fold WITH their credit lines.
  *  - opened with the keyboard, a folded card shows its closed line of sources and the names its licences keep in view;
  *  - in print every fold is open;
- *  - the raw response carries every credit line the page shows (no script adds one, none is fetched on opening);
+ *  - the raw response carries every credit line the page shows (none is fetched on opening); a card or a figure the browser
+ *    reads anew brings the lines of its data with it (FS1);
  *  - opening and closing folds writes no storage and no cookie;
  *  - the fuel tile, the fuel card and the moments' fuel requests (FS5) have no fold around them; the fuel request is
  *    answered live (owner 2026-12-02), so its Tankerkönig line comes with the answer and stands beside it, unfolded.
@@ -158,11 +159,15 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
     // Review S3: the map's lines are judged once the loader's fetch has landed — before it, the loop below ran zero times.
     await page.waitForSelector("#lmap-home-slot figure.lmap", { state: "attached" });
     const lines = await page.locator("p.credit").evaluateAll((ps) =>
-      ps.map((p) => ({ t: (p.textContent ?? "").replace(/\s+/gu, " ").trim(), map: p.closest("#lmap-home-slot") !== null, withFigure: (p.closest("#lmap-home-slot")?.querySelector("figure.lmap") ?? null) !== null, folded: p.closest("details.lmap__homefold") !== null })),
+      ps.map((p) => ({ t: (p.textContent ?? "").replace(/\s+/gu, " ").trim(), map: p.closest("#lmap-home-slot") !== null, box: p.closest("[id]")?.id ?? "", card: p.closest("[data-card]")?.id ?? null, withFigure: (p.closest("#lmap-home-slot")?.querySelector("figure.lmap") ?? null) !== null, folded: p.closest("details.lmap__homefold") !== null })),
     );
-    const shown = lines.filter((l) => !l.map).map((l) => l.t);
+    // a card its script reads anew brings the lines of the data it then shows; the raw response credits that card too
+    const shown = lines.filter((l) => !l.map && l.card === null);
     expect(shown.length).toBeGreaterThan(10);
-    for (const s of shown) expect(rawLines.has(s), s.slice(0, 120)).toBe(true);
+    for (const l of shown) expect(rawLines.has(l.t), `${l.box}: ${l.t.slice(0, 120)}`).toBe(true);
+    const renewed = [...new Set(lines.flatMap((l) => (l.map || l.card === null ? [] : [l.card])))];
+    expect(renewed.length).toBeGreaterThan(0);
+    for (const id of renewed) expect(all(raw, `#${id}`).flatMap((c) => all(c, ".sources__line p.credit")).length, id).toBeGreaterThan(0);
     expect(lines.filter((x) => x.map).length, "the live map's credit lines arrived with it").toBeGreaterThan(0);
     for (const l of lines.filter((x) => x.map)) {
       expect(l.withFigure, `${l.t.slice(0, 60)}: the live map's credit stands with its map`).toBe(true);
@@ -213,7 +218,7 @@ describe("FS-2026-11-06 FS9 (d): fuel never folds", () => {
     expect(await asks.evaluate((e) => ({ tag: e.tagName, folded: e.closest("details") !== null }))).toEqual({ tag: "SECTION", folded: false });
     // the answer is asked when the request comes into view; its credit lines come with it
     await asks.scrollIntoViewIfNeeded();
-    const credit = asks.locator(".fuelex .sources__view").filter({ hasText: "MTS-K" }).first();
+    const credit = asks.locator(".fuelex-out .sources__view").filter({ hasText: "MTS-K" }).first();
     await credit.waitFor({ state: "visible" });
     expect(await credit.evaluate((e) => e.closest("details") === null), "the Tankerkönig name is in no fold").toBe(true);
     await ctx.close();

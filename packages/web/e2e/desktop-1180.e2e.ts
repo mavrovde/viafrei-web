@@ -344,7 +344,11 @@ describe("the side panel stays in its own area to the end of the page and shows 
         it(`${lang} ${name} at ${String(v.width)}×${String(v.height)}, as served and with every fold open`, async () => {
           const { ctx, page } = await open(path, v);
           for (const opened of [false, true]) {
-            if (opened) await openEveryFold(page);
+            if (opened) {
+              await openEveryFold(page);
+              // the panel at its longest: its line of sources opened too
+              expect(await page.locator(`${panel} details.sources`).evaluateAll((ds) => ds.map((d) => ((d as HTMLDetailsElement).open = true)).length)).toBeGreaterThan(0);
+            }
             const w = await stickyWalk(page, panel);
             // the walk ends one window above the document's end: the height at 1024 px is judged here
             if (!opened) expect(w.steps[w.steps.length - 1]! + v.height, "the page's height, collapsed").toBeLessThanOrEqual(heightCap(`${lang} ${name}`, v.width));
