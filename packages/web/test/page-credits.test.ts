@@ -51,6 +51,13 @@ describe("the credits of a page", () => {
     expect(lines("#b")).toEqual(["© OpenStreetMap-Mitwirkende, ODbL"]);
     expect(all(page, "#b p.credit a").map((e) => e.attrs["href"])).toEqual([OSM.sourceUrl, OSM.licenceUrl]);
   });
+  it("a publisher whose name holds a sign of the markup is named whole and written as it is", () => {
+    const park = source("park", "ODbL 1.0", { text: "Lkw-Parken: ENMO GmbH & Co.KG (Hof) via Portal, ODbL 1.0", shareAlike: true });
+    const twice = leaves(DOC(card("a", [park]) + card("b", [park])));
+    expect(all(twice, "#b p.credit").map((e) => text(e))).toEqual(["ENMO GmbH & Co.KG, ODbL"]);
+    expect(first(twice, "#b p.credit a")).not.toBeNull();
+    expect(twice).toContain(">ENMO GmbH &amp; Co.KG</a>");
+  });
   it("the licence of our adapted figures stands with the source it speaks of", () => {
     const list = first(page, "#page-sources")!;
     const own = text(list);

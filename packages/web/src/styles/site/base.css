@@ -277,8 +277,8 @@ a.shield:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
 
 /* ---------------------------------------------------------- credit --- */
 .credit { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); line-height: 1.4; hyphens: manual; overflow-wrap: anywhere; min-width: 0; } /* a credit line quotes its source URL verbatim (the BKG line's datenquellen_gn250.pdf ran out of the punctuality tile, owner 2026-10-05): it breaks anywhere rather than widen the card */
-.credit a { color: inherit; text-decoration-color: rgb(from var(--fg-muted) r g b / 0.5); }
-.credit a:hover { color: var(--fg); }
+.credit a, .sources__line > a { color: inherit; text-decoration-color: rgb(from var(--fg-muted) r g b / 0.5); }
+:is(.credit a, .sources__line > a):hover { color: var(--fg); }
 .credits { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); overflow-wrap: anywhere; } /* a credit line quotes a URL verbatim; unbroken it widened /connect to 699 px on a 375 px phone */
 .credit--note { font-style: normal; }
 .credit__note { display: block; margin-top: var(--s-1); }

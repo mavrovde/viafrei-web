@@ -5,7 +5,7 @@
  * Database License's line stands whole at the first block that shows it, short at the later ones. A part loaded into a page
  * keeps its own lines: its page's foot may not hold them.
  */
-import { C, esc, shortSource } from "@viafrei/design";
+import { C, esc, shortSource, textOf } from "@viafrei/design";
 import { shortCredit } from "../shared/credit-lines.js";
 import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
 
@@ -31,7 +31,6 @@ export const CREDIT_FORMS = [
 ] as const;
 
 const hrefs = (html: string): readonly string[] => [...html.matchAll(/ href="([^"]*)"/gu)].map((m) => m[1] ?? "");
-const textOf = (html: string): string => html.replace(/<[^>]*>/gu, "");
 const link = (words: string): string => `<a href="#${PAGE_CREDITS_ID}">${words}</a>`;
 
 /** The short form of an ODbL line that stood whole on the page before: whose data, linked, and the licence, linked. One with a condition of use stays whole. */
@@ -39,7 +38,7 @@ function shortLine(line: string): string {
   const [source, licence] = hrefs(line);
   const body = textOf(/<a [^>]*>([\s\S]*?)<\/a>/u.exec(line)?.[1] ?? "");
   if (source === undefined || licence === undefined || !ODBL.test(body) || line.includes("credit__note")) return line;
-  return shortCredit(shortSource(body), source, licence, ODBL_NAME);
+  return shortCredit(esc(shortSource(body)), source, licence, ODBL_NAME);
 }
 
 const BLOCK = /<(p|div|li)\b[^>]*>[\s\S]*?<\/\1>/gu;
