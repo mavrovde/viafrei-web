@@ -3,6 +3,7 @@
  * time, and the lines on old data. A block writes the credits of its sources (`shared/credit-lines.ts`) where it reads
  * them; the card's one line of sources is made of them as the page leaves (`lib/card-sources.ts`).
  */
+import { OLD_NOTE, oldSourceHtml } from "../lib/sources-line.js";
 import { esc, shortSource } from "@viafrei/design";
 import type { ApiCache, CachedAnswer, CachedReadOptions } from "../api/cache.js";
 import type { ApiGetPath, ApiParams } from "../api/client.js";
@@ -14,7 +15,6 @@ import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { apiLangFor } from "../api/client.js";
 import { arr, isObj, objOf } from "../shared/json.js";
-import { nameHtml } from "../shared/html.js";
 
 
 /**
@@ -64,14 +64,17 @@ function unnamedLive(x: Row): readonly string[] {
   return isObj(x["occupancy"]) && typeof x["occupancy"]["sourceFamily"] !== "string" && !READINGS_OF.has(x["sourceFamily"]) ? ["parking"] : [];
 }
 
+/** The sources `rows` name themselves. */
+export const statedFamilies = (rows: readonly unknown[]): ReadonlySet<string> => new Set(rows.filter(isObj).flatMap(familiesOfRow));
+
 /**
  * The sources `rows`, some or all of the rows of `r`, state: a card that shows them owes the credit of each. Where a
  * row states a live part whose source it does not name, the answer's lines of that domain that no row of it names are
- * owed too: one line too many rather than a source without its credit.
+ * owed too: one line too many rather than a source without its credit; not being named by a row (`statedFamilies`), they stand inside the line.
  */
 export function creditedFamilies(r: BlockRead, rows: readonly unknown[]): ReadonlySet<string> {
   const shown = rows.filter(isObj);
-  const out = new Set(shown.flatMap(familiesOfRow));
+  const out = new Set(statedFamilies(rows));
   const domains = new Set(shown.flatMap(unnamedLive));
   const named = new Set(arr(r.data).filter(isObj).flatMap(familiesOfRow));
   // a share-alike line of its own is owed only by the rows of a database under the same licence (its feed of readings)
@@ -190,17 +193,13 @@ export function oldWarningsOf(r: BlockRead): { readonly at: Date | null } | null
   return { at: instant(f === undefined ? r.meta.generatedAt : f.dataAsOf) };
 }
 
-const STALE_OPEN = '<p class="pcard__note fresh fresh--stale">';
-/**
- * The one line every card says old data with: "Stand 06:35, möglicherweise veraltet", after the source's name where the
- * card mixes sources. `at` null: the source's data was never known current, so there is no time to say.
- */
-export function staleNote(lang: Lang, at: Date | null, now: Date, source: string | null = null): string {
+/** The words every card says old data with: "Stand 06:35, möglicherweise veraltet". `at` null: the data was never known current, so there is no time to say. */
+function staleWords(lang: Lang, at: Date | null, now: Date): string {
   const c = BLOCKS_COPY[lang];
-  const name = source === null ? "" : `${nameHtml(source)} · `;
-  const words = at === null ? `<span class="fresh__w">${esc(c.mw.panels.state.stale)}</span>` : `<time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.sources.old, { t: berlinWhen(lang, at, now) }))}</time>`;
-  return `${STALE_OPEN}${name}${words}</p>`;
+  return at === null ? `<span class="fresh__w">${esc(c.mw.panels.state.stale)}</span>` : `<time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.sources.old, { t: berlinWhen(lang, at, now) }))}</time>`;
 }
+/** They in the one line of a card. */
+export const staleNote = (lang: Lang, at: Date | null, now: Date): string => `${OLD_NOTE}${staleWords(lang, at, now)}</p>`;
 
 /** The line of an answer that is the site's own copy kept past its life, because the API did not answer again; "" for a current one. */
 export function staleHtml(lang: Lang, r: BlockRead, now: Date): string {
@@ -208,9 +207,9 @@ export function staleHtml(lang: Lang, r: BlockRead, now: Date): string {
 }
 
 /**
- * The lines of the sources a card shows (`shown`) whose data the API calls old (`meta.freshness`, its own threshold per
- * source): one per publisher, its oldest instant, named only where the card shows more than one publisher. The rows
- * stay: a closure left out would be worse than one that may be over. "" when every source is current. Its "today" is
+ * The sources of a card (`shown`) whose data the API calls old (`meta.freshness`, its own threshold per source), one per
+ * publisher with its oldest instant, for its line of sources: that names them inside and says once in view how old the
+ * card's rows are (`lib/sources-line.ts`; marked as their credits are). The rows stay: a closure left out would be worse than one that may be over. "" when every source is current. Its "today" is
  * the page's (`atOf`: the answer's time and how long it was kept), so a copy kept across midnight says the date.
  */
 export function staleSourcesHtml(lang: Lang, r: BlockRead, shown: readonly Attribution[]): string {
@@ -223,8 +222,7 @@ export function staleSourcesHtml(lang: Lang, r: BlockRead, shown: readonly Attri
     const seen = byName.get(name);
     if (seen === undefined || (at !== null && seen !== null && at.getTime() < seen.getTime())) byName.set(name, at);
   }
-  const mixed = new Set(shown.map(sourceNameOf)).size > 1;
-  return [...byName].map(([name, at]) => staleNote(lang, at, atOf(r), mixed ? name : null)).join("");
+  return [...byName].map(([name, at]) => oldSourceHtml(name, at?.toISOString() ?? "", staleWords(lang, at, atOf(r)))).join("");
 }
 
 /** The sources a motorway lamp is judged by: an old one gives no "green". */

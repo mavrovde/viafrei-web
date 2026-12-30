@@ -1,5 +1,5 @@
 /** The today strip's facts: one number in one sentence each. */
-import { unsaidOf } from "../../lib/sources-line.js";
+import { overviewOf, unsaidOf } from "../../lib/sources-line.js";
 import { esc } from "@viafrei/design";
 import { landName } from "../../shared/lands.js";
 import { tileCredits } from "../../shared/credit-lines.js";
@@ -42,7 +42,7 @@ export function renderFact(id: HomeFactId, facts: NowFacts, c: RenderContext): R
   const seen = part === undefined ? null : aged(part.seen, c.heldS);
   const state = stateOf(shown, seen?.stale ?? false);
   const { figure, sentence } = factWords(c, id, shown === "ok" ? part?.figures : undefined);
-  const lines = shown === "ok" || shown === "empty" ? unsaidOf(credits?.length ?? 0, tileCredits(c, credits ?? [])) : "";
+  const lines = shown === "ok" ? unsaidOf(credits?.length ?? 0, tileCredits(c, credits ?? [])) : shown === "empty" ? overviewOf(tileCredits(c, credits ?? [])) : "";
   const outcomeAttr = shown === "ok" ? "" : ` data-outcome="${shown}"`;
   const html =
     `<section class="tile tile--fact is-${state}" id="fact-${id}"${outcomeAttr}>` +

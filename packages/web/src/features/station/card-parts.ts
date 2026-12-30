@@ -1,5 +1,6 @@
 /** What a station's cards write alike: the frame of a live card and of a static one, a card's sentences, its freshness sign and the credits at its foot. */
-import { unsaidOf } from "../../lib/sources-line.js";
+import type { Attribution } from "../../shared/answer-meta.js";
+import { oneOfThem, overviewOf, unsaidOf } from "../../lib/sources-line.js";
 import { esc } from "@viafrei/design";
 import { type BlockRead, contextOf, staleSourcesHtml } from "../../blocks/common.js";
 import { freshHtml } from "../../blocks/motorway-card.js";
@@ -37,18 +38,21 @@ export function staticCard(id: StaticCardId, title: string, body: string, foot =
 /** A static card's list. */
 export const STATIC_LIST = '<ul class="stpage__list">';
 
-/** The credit lines of the families a card shows a datum of; every family of the answer when it names none. */
-export function footOf(lang: Lang, r: BlockRead, families: readonly unknown[] = []): string {
+/** The credit lines of the families a card shows a datum of; every family of the answer when it names none. `guessed`: others that may have given a part of it. */
+export function footOf(lang: Lang, r: BlockRead, families: readonly unknown[] = [], guessed: ReadonlySet<string> = new Set()): string {
   const shown = new Set(families.filter((x): x is string => typeof x === "string"));
   const list = r.meta.attribution.filter((a) => shown.size === 0 || shown.has(a.family));
-  const lines = creditsOf(contextOf(lang, r), list);
-  return staleSourcesHtml(lang, r, list) + (shown.size === 0 ? unsaidOf(list.length, lines) : lines);
+  const of = (some: readonly Attribution[]): string => (some.length === 0 ? "" : staleSourcesHtml(lang, r, some) + creditsOf(contextOf(lang, r), some));
+  return (shown.size === 0 ? unsaidOf(list.length, of(list)) : of(list)) + oneOfThem(of(r.meta.attribution.filter((a) => guessed.has(a.family) && !list.includes(a))));
 }
 
+/** The same under a card with nothing to report: the families were asked, none of their data is shown. */
+export const askedFoot = (...of: Parameters<typeof footOf>): string => overviewOf(footOf(...of));
+
 /** A page section's credit lines: the families it was read from. */
-export function sectionFoot(lang: Lang, page: BlockRead, s: Readonly<Record<string, unknown>> | undefined): string {
+export function sectionFoot(lang: Lang, page: BlockRead, s: Readonly<Record<string, unknown>> | undefined, foot = footOf): string {
   const fams = arr(s?.["sources"]);
-  return fams.length === 0 ? "" : footOf(lang, page, fams);
+  return fams.length === 0 ? "" : foot(lang, page, fams);
 }
 
 /** A card on the station's German page, where the publishers' own words stand; null without a page. */

@@ -120,8 +120,8 @@ describe("when it was", () => {
 
 describe("old data is called old", () => {
   const age = (family: string, dataAsOf: string | null, stale: unknown = true): Row => ({ family, dataAsOf, stale });
-  it("a line: since when, whose, and that nobody knows since when", () => {
-    expect([words(staleNote("de", NOON, NOON)), words(staleNote("de", NOON, NOON, "Amt a")), words(staleNote("de", null, NOON))]).toEqual(["Stand 12:00, möglicherweise veraltet", "Amt a · Stand 12:00, möglicherweise veraltet", expect.stringContaining("veraltet") as string]);
+  it("a line: since when, and that nobody knows since when", () => {
+    expect([words(staleNote("de", NOON, NOON)), words(staleNote("de", null, NOON))]).toEqual(["Stand 12:00, möglicherweise veraltet", expect.stringContaining("veraltet") as string]);
     expect(each(staleNote("de", null, NOON), "time")).toEqual([]);
   });
   it("a kept copy, by its data's time, else by when it was written; a current one is not", () => {
@@ -131,10 +131,10 @@ describe("old data is called old", () => {
 
   const [A, B, A2] = [credit("a", "Amt A, CC BY 4.0"), credit("b", "Amt B, CC BY 4.0"), credit("a2", "Amt A, CC BY 4.0")];
   const said = (freshness: unknown, shown: readonly (typeof A)[]): string[] => each(staleSourcesHtml("de", withMeta({ freshness }), shown as never), "p");
-  it("the old sources a card shows, by the oldest time of each publisher, named where it shows several", () => {
-    expect(said([age("a", hours(-1))], [A])).toEqual(["Stand 11:00, möglicherweise veraltet"]);
+  it("the old sources a card shows, by the oldest time of each publisher, each named for the inside of the line", () => {
+    expect(said([age("a", hours(-1))], [A])).toEqual(["Amt A · Stand 11:00, möglicherweise veraltet"]);
     expect(said([age("a", hours(-1)), age("b", hours(-2), false), age("c", hours(-3))], [A, B])).toEqual(["Amt A · Stand 11:00, möglicherweise veraltet"]);
-    for (const shown of [[A, A2], [A2, A]]) expect(said([age("a", hours(-1)), age("a2", hours(-2))], shown)).toEqual(["Stand 10:00, möglicherweise veraltet"]);
+    for (const shown of [[A, A2], [A2, A]]) expect(said([age("a", hours(-1)), age("a2", hours(-2))], shown)).toEqual(["Amt A · Stand 10:00, möglicherweise veraltet"]);
     expect([said([], [A]), said(undefined, [A]), said([age("a", hours(-1), "yes")], [A])]).toEqual([[], [], []]);
   });
   it("one of no known time stays so, whatever the publisher's other feed says", () => {

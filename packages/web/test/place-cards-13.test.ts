@@ -211,8 +211,9 @@ describe("the place cards from the API", () => {
     const reads: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: blockOf(r, true), nearby: null, stops: null, speed: null };
     const html = renderPlaceCards("de", reads, { label: "Köln", slug: "koeln", now: NOW });
     const stale = all(card(html, "charging"), ".fresh--stale");
-    // the copy's own line, then the register the recorded answer itself calls old, by its name
-    expect(stale.map((x) => text(x))).toEqual([expect.stringMatching(/^Stand .+, möglicherweise veraltet$/u), expect.stringMatching(/^Bundesnetzagentur\.de · Stand .+, möglicherweise veraltet$/u)]);
+    // the copy's own line, and, for the inside of its line of sources, the register the recorded answer itself calls old, by its name
+    expect(stale.map((x) => text(x))).toEqual([expect.stringMatching(/^Stand .+, möglicherweise veraltet$/u)]);
+    expect(all(card(html, "charging"), ".credit__old").map((x) => text(x))).toEqual([expect.stringMatching(/^Bundesnetzagentur\.de · Stand .+, möglicherweise veraltet$/u)]);
     expect(all(card(html, "parking"), ".fresh--stale")).toEqual([]);
   });
 

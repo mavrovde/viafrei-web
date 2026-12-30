@@ -7,7 +7,7 @@ import { fillHtml } from "../../shared/html.js";
 import { int, isObj } from "../../shared/json.js";
 import { foreignHtml, foreignNotes } from "../../shared/translation.js";
 import type { Lang } from "../../site/pages.js";
-import { card, footOf, germanCard, headSign, leadP } from "./card-parts.js";
+import { askedFoot, card, footOf, germanCard, headSign, leadP } from "./card-parts.js";
 import { liftListsOf, type LiftRow, liftRowOf, type LiftWords, translatedTexts } from "./lift-view.js";
 import { moreFold } from "../../shared/folds.js";
 
@@ -44,7 +44,7 @@ export function liftsCard(lang: Lang, r: BlockRead | null, slug: string | null, 
   const l = BLOCKS_COPY[lang].station.live;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["facilities"])) return card(lang, "lifts", l.liftsTitle, leadP(l.liftsError));
   const answered = r.data["facilities"].filter(isObj);
-  if (answered.length === 0) return card(lang, "lifts", l.liftsTitle, leadP(l.liftsNone) + staleHtml(lang, r, now), footOf(lang, r), false, headSign(lang, r, now));
+  if (answered.length === 0) return card(lang, "lifts", l.liftsTitle, leadP(l.liftsNone) + staleHtml(lang, r, now), askedFoot(lang, r), false, headSign(lang, r, now));
   const counts = liftCountsOf(r) ?? { out: 0, units: 0 };
   const { open, working, out } = liftListsOf(answered.map((x) => liftRowOf(lang, x)));
   const list = '<ul class="stpage__list stlive__lifts">';

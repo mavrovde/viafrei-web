@@ -1,5 +1,4 @@
 /** The traffic around a station, in two rings. */
-import { overviewOf } from "../../lib/sources-line.js";
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead, lacksSources, staleHtml } from "../../blocks/common.js";
 import { type Reports, reportsOfKinds, saidOr } from "../../blocks/quiet.js";
@@ -13,7 +12,7 @@ import { listedRoadSituations } from "../place/road-rows.js";
 import { entryHtml } from "../situation/entry.js";
 import type { Situation } from "../situation/situation.js";
 import { familiesOfSituation, sourcesOfSituation } from "../situation/sources.js";
-import { footOf, noteP } from "./card-parts.js";
+import { askedFoot, footOf, noteP } from "./card-parts.js";
 import { STATION_NEARBY } from "./rules.js";
 import { standOf } from "./sections.js";
 
@@ -63,7 +62,7 @@ export function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date, 
   if (roads === null || v === null) return { html: section(noteP(k.roadsError)), foot: "", count: 0 };
   const count = v.inner.length + v.outer.length;
   // rows that name no family are credited with every source of the answer (`footOf`); nothing said, nothing credited
-  const foot = (count === 0 ? "" : footOf(lang, roads, v.families)) + (v.asked.length === 0 ? "" : overviewOf(footOf(lang, roads, v.asked)));
+  const foot = (count === 0 ? "" : footOf(lang, roads, v.families)) + (v.asked.length === 0 ? "" : askedFoot(lang, roads, v.asked));
   const d = { inner: distanceText(lang, STATION_NEARBY.roadsInM), outer: distanceText(lang, STATION_NEARBY.roadsOutM) };
   if (count === 0) return { html: section(noteP(saidOr(lang, { gap: lacksSources(roads) }, fill(k.roadsNone, { d: d.outer }))) + staleHtml(lang, roads, now)), foot, count };
   const at = atOf(roads);

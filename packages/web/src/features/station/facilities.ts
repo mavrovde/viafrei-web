@@ -7,7 +7,7 @@ import { isObj, objs, str, strs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { factsOf as placeFactsOf } from "../facts/facts.js";
 import { factsHtml, nowHtml, phoneHtml, saidHtml } from "../facts/html.js";
-import { sectionFoot } from "./card-parts.js";
+import { askedFoot, footOf, sectionFoot } from "./card-parts.js";
 import { factsOf, headerOf, type StationSections } from "./sections.js";
 
 const FLAG_SYM: Readonly<Record<string, string>> = {
@@ -60,6 +60,6 @@ export function facilitiesHtml(lang: Lang, page: BlockRead, s: StationSections, 
     (absent.length === 0 ? "" : `<p class="pcard__note">${esc(fill(c.absent, { list: absent.join(", ") }))}</p>`) +
     (services.length === 0 ? "" : pagedRows(lang, services, '<ul class="pcard__list">'));
   const body = said === "" ? `<p class="stpage__lead">${esc(c.none)}</p>` : said;
-  const foot = sectionFoot(lang, page, s["header"]);
+  const foot = sectionFoot(lang, page, s["header"], said === "" ? askedFoot : footOf);
   return `<section class="pcard stpage__card" id="station-facilities" aria-labelledby="station-facilities-h"><h2 class="pcard__title" id="station-facilities-h">${esc(c.title)}</h2>${body}${foot === "" ? "" : `<footer class="pcard__foot">${foot}</footer>`}</section>`;
 }

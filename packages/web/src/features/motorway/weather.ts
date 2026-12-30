@@ -1,4 +1,5 @@
 /** The cards of the weather: the DWD's warnings on the road's stretches, and its road-weather forecast. */
+import { overviewOf } from "../../lib/sources-line.js";
 import { esc } from "@viafrei/design";
 import { berlinWhen, type BlockRead, instant, oldWarningsOf } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
@@ -65,7 +66,8 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
   if (r === null || rows === null) return cardHtml(lang, "weather", c.cards.kind.weather, null, r === null ? "" : warningsFreshHtml(lang, r, now), `<p class="motorway__error">${esc(c.weather.error)}</p>`);
   // old warnings and none listed: no "none", and no count, so the card is never laid among the quiet ones
   const old = oldWarningsOf(r);
-  if (rows.length === 0 && old !== null) return cardHtml(lang, "weather", c.cards.kind.weather, null, warningsFreshHtml(lang, r, now), `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.weatherStale)}</p>${r.stale ? "" : staleOf(lang, r)}${creditsOfAnswer(lang, r)}`);
+  if (rows.length === 0 && old !== null) return cardHtml(lang, "weather", c.cards.kind.weather, null, warningsFreshHtml(lang, r, now), `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.weatherStale)}</p>${overviewOf(`${r.stale ? "" : staleOf(lang, r)}${creditsOfAnswer(lang, r)}`)}`);
+  const credits = staleOf(lang, r) + creditsOfAnswer(lang, r);
   const body =
     rows.length === 0
       ? `<p class="pcard__note">${esc(saidOr(lang, { gap: gapIn(r) }, c.weather.none))}</p>`
@@ -79,7 +81,7 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
             return `<li id="mw-w${String(i)}">${said.head}${level === "" ? "" : ` · <strong>${esc(level)}</strong>`}${until}${stretch}${said.more}</li>`;
           })
           .join("")}</ul>`;
-  return cardHtml(lang, "weather", c.cards.kind.weather, rows.length === 0 && gapIn(r) ? null : rows.length, warningsFreshHtml(lang, r, now), body + staleOf(lang, r) + creditsOfAnswer(lang, r));
+  return cardHtml(lang, "weather", c.cards.kind.weather, rows.length === 0 && gapIn(r) ? null : rows.length, warningsFreshHtml(lang, r, now), body + (rows.length === 0 ? overviewOf(credits) : credits));
 }
 
 /**

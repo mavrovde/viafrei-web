@@ -8,7 +8,7 @@ import { pagedRows } from "../../lib/card-rows.js";
 import { nameHtml } from "../../shared/html.js";
 import { arr, isObj, num, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
-import { footOf, leadP, STATIC_LIST, staticCard } from "./card-parts.js";
+import { askedFoot, footOf, leadP, STATIC_LIST, staticCard } from "./card-parts.js";
 import { STATION_AROUND_M } from "./rules.js";
 
 const STATION_AROUND_PER_KIND = 3;
@@ -58,7 +58,7 @@ export function aroundCard(lang: Lang, r: BlockRead | null, now: Date): string {
   // (station-page-html.ts line 167 at v2.6.65, `around.state` "absent": analysis/station-page.ts lines 110 and 173);
   // with the extract read and nothing within the walk, the card says so (line 171)
   if (items.length === 0 && !r.meta.attribution.some((a) => a.family === AROUND_FAMILY)) return "";
-  if (items.length === 0) return staticCard("around", k.title, leadP(fill(k.none, { m: STATION_AROUND_M })) + staleHtml(lang, r, now), footOf(lang, r, ["osm"]));
+  if (items.length === 0) return staticCard("around", k.title, leadP(fill(k.none, { m: STATION_AROUND_M })) + staleHtml(lang, r, now), askedFoot(lang, r, ["osm"]));
   const groups = STATION_POI_ORDER.flatMap((kind) => {
     const xs = items.filter((x) => x.kind === kind);
     if (xs.length === 0) return [];

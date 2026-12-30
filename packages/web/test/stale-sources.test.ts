@@ -1,12 +1,14 @@
 /**
  * Old data on the cards of the place, station, motorway and Land pages: one line, "Stand 06:35, möglicherweise
- * veraltet", for each source the card shows whose data the API calls old (`meta.freshness[].stale`), named where the
- * card mixes sources. The rows stay, and no lamp is green on old data.
+ * veraltet", with the oldest time of the sources whose rows it shows, where the API calls their data old
+ * (`meta.freshness[].stale`); who they are, each with its own time, stands inside its line of sources. The rows stay, and no lamp is green on old data.
  */
 import { describe, expect, it } from "vitest";
 import { all, parse, text as textOf, type El } from "@viafrei/design/testing";
 import { berlinWhen, staleHtml, staleSourcesHtml, type BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
+import { cardSourcesRewriter } from "../src/lib/card-sources.js";
+import { oneOfThem, overviewOf } from "../src/lib/sources-line.js";
 import { creditsFor } from "../src/shared/answer-credits.js";
 import { crossingsCard } from "../src/features/motorway/crossings.js";
 import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
@@ -40,7 +42,13 @@ function read(op: string, freshness: readonly Fresh[], data?: Record<string, unk
 const allOld = (r: BlockRead): BlockRead => ({ ...r, meta: { ...r.meta, freshness: r.meta.attribution.map((a) => old(a.family)) } });
 const allLive = (r: BlockRead): BlockRead => ({ ...r, meta: { ...r.meta, freshness: r.meta.attribution.map((a) => live(a.family)) } });
 const lineAt = (lang: Lang, at: string): string => fill(BLOCKS_COPY[lang].sources.old, { t: berlinWhen(lang, new Date(at), NOW) });
-const lines = (html: string): string[] => all(html, "p.fresh--stale").map((x) => text(x));
+/** As a part of a page leaves. */
+const leaves = (html: string): string => {
+  const r = cardSourcesRewriter(false);
+  return r.piece(html) + r.rest();
+};
+const lines = (html: string): string[] => all(leaves(html), "p.fresh--stale").map((x) => text(x));
+const inside = (html: string): string[] => all(leaves(html), ".sources__list .credit__old").map((x) => text(x));
 
 const credit = (family: string, t: string): Credit => ({ ...(snapshotOf<Body>("getWeatherRisk")!.meta.attribution[0] as Credit), family, text: t });
 const A = credit("source_a", "Datenbasis: Stadt Musterhausen");
@@ -59,10 +67,12 @@ describe("the line", () => {
     expect(BLOCKS_COPY[lang].sources.old.split("{t}")).toHaveLength(2);
   });
 
-  it("names the source where the card shows more than one, one line per publisher with its oldest instant", () => {
+  it("is one, with the oldest instant and no name; inside, one per publisher with its own", () => {
     const r = answer([A, A2, B], [old("source_a"), old("source_a2", EARLIER), live("source_b")]);
-    expect(lines(staleSourcesHtml("de", r, [A, A2, B]))).toEqual([`Stadt Musterhausen · ${lineAt("de", EARLIER)}`]);
-    expect(lines(staleSourcesHtml("de", r, [A, A2]))).toEqual([lineAt("de", EARLIER)]);
+    expect(lines(staleSourcesHtml("de", r, [A, A2, B]))).toEqual([lineAt("de", EARLIER)]);
+    expect(inside(staleSourcesHtml("de", r, [A, A2, B]))).toEqual([`Stadt Musterhausen · ${lineAt("de", EARLIER)}`]);
+    const both = answer([A, B], [old("source_a"), old("source_b", EARLIER)]);
+    for (const list of [[A, B], [B, A]]) expect([lines(staleSourcesHtml("de", both, list)), inside(staleSourcesHtml("de", both, list)).sort()]).toEqual([[lineAt("de", EARLIER)], [`Landkreis Beispiel · ${lineAt("de", EARLIER)}`, `Stadt Musterhausen · ${lineAt("de", SINCE)}`]]);
   });
 
   it("is absent for current sources and for an old source the card does not show", () => {
@@ -95,18 +105,37 @@ describe("the line", () => {
     expect(lines(staleSourcesHtml("de", { ...r, heldMs: 0 }, [A]))[0]).not.toContain("21. Dez.");
   });
 
+  it("speaks of the rows shown: not of a source that was only asked, without a time where nobody says whose they are", () => {
+    const r = answer([A, B], [old("source_a"), old("source_b", EARLIER)]);
+    const [a, b] = [creditsFor("de", r, new Set(["source_a"])), creditsFor("de", r, new Set(["source_b"]))];
+    const word = BLOCKS_COPY.de.mw.panels.state.stale;
+    expect(lines(a + overviewOf(b)), "the row's own time, not the older one of the source without a row").toEqual([lineAt("de", SINCE)]);
+    expect(lines(a + oneOfThem(b))).toEqual([lineAt("de", SINCE)]);
+    expect(lines(oneOfThem(a + b))).toEqual([word]);
+    expect(lines(overviewOf(a + b)), "no row at all").toEqual([word]);
+    const current = creditsFor("de", allLive(r), new Set(["source_a"]));
+    expect(lines(current + overviewOf(b)), "current rows are not called old").toEqual([]);
+    expect(lines(current + oneOfThem(b))).toEqual([word]);
+    expect(lines(oneOfThem(current) + overviewOf(b))).toEqual([]);
+    for (const x of [a + overviewOf(b), overviewOf(a + b), current + overviewOf(b)]) expect(inside(x).some((l) => l.startsWith("Landkreis Beispiel · "))).toBe(true);
+    // one publisher asked in one place and shown in another is shown
+    for (const x of [overviewOf(a) + a, a + overviewOf(a)]) expect(lines(x)).toEqual([lineAt("de", SINCE)]);
+  });
+  it("is not said twice where the card is a kept copy and says so", () => {
+    const r = answer([A], [old("source_a")], true);
+    expect(lines(staleHtml("de", r, NOW) + creditsFor("de", r, new Set(["source_a"])))).toHaveLength(1);
+  });
+
   it("stands in view before the credits, never behind the sources' disclosure", () => {
     const r = answer([A, B], [old("source_b"), live("source_a")]);
-    const foot = creditsFor("de", r, new Set(["source_a", "source_b"]));
+    const foot = leaves(creditsFor("de", r, new Set(["source_a", "source_b"])));
     expect(foot.startsWith('<p class="pcard__note fresh fresh--stale">')).toBe(true);
     expect(all(foot, "details p.fresh--stale")).toHaveLength(0);
-    expect(foot.slice(lineOf(foot).length)).toBe(creditsFor("de", allLive(r), new Set(["source_a", "source_b"])));
   });
 });
-const lineOf = (html: string): string => /^<p class="pcard__note fresh fresh--stale">.*?<\/p>/u.exec(html)?.[0] ?? "";
 
 const none: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
-const place = (lang: Lang, o: Partial<PlaceCardReads>): string => renderPlaceCards(lang, { ...none, ...o }, { label: "Köln", slug: "koeln", now: NOW });
+const place = (lang: Lang, o: Partial<PlaceCardReads>): string => leaves(renderPlaceCards(lang, { ...none, ...o }, { label: "Köln", slug: "koeln", now: NOW }));
 const cardOf = (html: string, id: string): El => {
   const e = all(html, `#${id}`)[0];
   if (e === undefined) throw new Error(`no ${id}`);
@@ -129,8 +158,7 @@ describe("the place and station cards", () => {
     const after = place("de", { [key]: allOld(r) });
     expect(all(cardOf(before, id), "p.fresh--stale")).toHaveLength(0);
     const said = all(cardOf(after, id), "p.fresh--stale").map((x) => text(x));
-    expect(said.length).toBeGreaterThan(0);
-    for (const x of said) expect(x).toContain(lineAt("de", SINCE));
+    expect(said).toEqual([lineAt("de", SINCE)]);
     expect(all(cardOf(after, id), "li")).toHaveLength(all(cardOf(before, id), "li").length);
   });
 
@@ -176,7 +204,7 @@ describe("the motorway page", () => {
       const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, limiter: createApiLimiter(22) });
       const r = await fetchMotorwayPageFromApi("de", "A3", cache, {}, () => NOW);
       if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
-      return r.html;
+      return leaves(r.html);
     };
     const [before, after] = [await page(false), await page(true)];
     const mine = (html: string): string[] => all(html, "p.fresh--stale").map((x) => text(x)).filter((x) => x.includes("möglicherweise veraltet"));
@@ -184,8 +212,7 @@ describe("the motorway page", () => {
     for (const id of ["mwk-closures", "mwk-parking", "mwk-charging"]) {
       expect(all(cardOf(after, id), "li").length, id).toBe(all(cardOf(before, id), "li").length);
     }
-    expect(all(cardOf(after, "mwk-parking"), "p.fresh--stale").length).toBeGreaterThan(0);
-    expect(all(cardOf(after, "mwk-charging"), "p.fresh--stale").length).toBeGreaterThan(0);
+    for (const id of ["mwk-parking", "mwk-charging"]) expect(all(cardOf(after, id), "p.fresh--stale").length, id).toBe(1);
   });
 
   it("the old warnings' line stands on the weather card; the lamps beside a crossing are not green on old data", () => {

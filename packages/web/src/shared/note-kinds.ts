@@ -5,7 +5,7 @@
  * it stands whole inside, as every note does, and a test asks the steward for one.
  */
 /** In the order their words are said. */
-export const CAUTIONS = ["unverified", "uncertain", "no_warranty", "may_change", "no_permit", "permit_needed", "signs_decide", "not_for_navigation", "consumer_only", "read_time", "zone_unknown"] as const;
+const CAUTIONS = ["unverified", "uncertain", "no_warranty", "may_change", "no_permit", "permit_needed", "signs_decide", "not_for_navigation", "consumer_only", "read_time", "zone_unknown"] as const;
 export type Caution = (typeof CAUTIONS)[number];
 
 /** The kinds that change what a figure in the card says: their words alone stand in view (owner 2026-12-30). The others are read with the note, one tap away. */

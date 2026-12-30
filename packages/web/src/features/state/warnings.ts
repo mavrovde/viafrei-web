@@ -1,4 +1,5 @@
 /** The DWD warnings in force in a Land: as read, which of them the page's first block names, and their card. */
+import { overviewOf } from "../../lib/sources-line.js";
 import { esc } from "@viafrei/design";
 import { type BlockRead, lacksSources, oldWarningsOf, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
@@ -51,5 +52,6 @@ export function weatherCard(lang: Lang, code: string, r: BlockRead | null, now: 
   if (r.stale) return card("weather", t.weather, old + staleHtml(lang, r, now));
   const none = old === "" ? noneP(isQuiet(lang, { gap: lacksSources(r) }) ? fillHtml(t.weatherNone, { land: nameHtml(landName(lang, code)) }) : esc(BLOCKS_COPY[lang].gap.note)) : "";
   const list = rows.length === 0 ? none : pagedRows(lang, highestFirst(rows).map((x) => warningHtml(lang, x)), '<ul class="statepage__warnings">');
-  return card("weather", t.weather, old + list + foot(lang, r, null));
+  const credits = foot(lang, r, null);
+  return card("weather", t.weather, old + list + (rows.length === 0 ? overviewOf(credits) : credits));
 }

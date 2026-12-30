@@ -73,13 +73,24 @@ export type SitePages = {
   /**
    * `run` over another API, asked anew: the reads whose address (path and query) `fail` matches are answered with a 500,
    * and so is the `card` of the one bundled read of a place's cards (or with `status`).
+   * `old`: every answer calls the data of every source it credits old, of one time.
    * `bare`: a motorway without a junction, as the API answers the A320 and the A640; the stand-in's short A59 under its number.
    */
-  readonly changed: <T>(o: { readonly bare?: string; readonly fail?: RegExp; readonly card?: string; readonly status?: number }, run: () => Promise<T>) => Promise<T>;
+  readonly changed: <T>(o: { readonly bare?: string; readonly fail?: RegExp; readonly card?: string; readonly status?: number; readonly old?: string }, run: () => Promise<T>) => Promise<T>;
   /** A module of the site as these pages read it. */
   readonly module: <T>(path: string) => Promise<T>;
   readonly close: () => Promise<void>;
 };
+
+/** `body` with every source of every answer in it (the bundled reads hold several) called old since `at`. */
+function aged(body: unknown, at: string): unknown {
+  if (Array.isArray(body)) return body.map((x) => aged(x, at));
+  if (typeof body !== "object" || body === null) return body;
+  const out = Object.fromEntries(Object.entries(body).map(([k, v]) => [k, aged(v, at)]));
+  const credits = out["attribution"];
+  if (!Array.isArray(credits) || !("generatedAt" in out)) return out;
+  return { ...out, freshness: (credits as readonly { readonly family: string }[]).map(({ family }) => ({ family, dataAsOf: at, lastCheckedAt: at, ageS: 9999, staleAfterS: 900, stale: true })) };
+}
 
 export async function startSitePages(): Promise<SitePages> {
   const api = await startApiStandIn();
@@ -109,7 +120,7 @@ export async function startSitePages(): Promise<SitePages> {
       return new Response(out.push(await r.text()) + out.end(), { status: r.status, headers: r.headers });
     },
     textIn: async () => ((await vite.ssrLoadModule("/src/i18n/original.ts")) as { TEXT_IN: Partial<Record<PageId, readonly Lang[]>> }).TEXT_IN,
-    changed: async ({ bare, fail, card, status = 500 }, run) => {
+    changed: async ({ bare, fail, card, status = 500, old }, run) => {
       const [other, was, ask] = [await startApiStandIn(), process.env["VIAFREI_API_URL"], globalThis.fetch];
       process.env["VIAFREI_API_URL"] = other.url;
       globalThis.fetch = async (input, init) => {
@@ -122,6 +133,8 @@ export async function startSitePages(): Promise<SitePages> {
           return Response.json({ ...body, data }, { status: r.status, headers: { "cache-control": r.headers.get("cache-control") ?? "no-store" } });
         }
         const answer = await ask(input, init);
+        if (old !== undefined && answer.ok && answer.headers.get("content-type")?.includes("json") === true)
+          return Response.json(aged(await answer.json(), old), { status: answer.status, headers: { "cache-control": answer.headers.get("cache-control") ?? "no-store" } });
         if (card === undefined || pathname !== "/v1/place-cards" || !answer.ok) return answer;
         const body = (await answer.json()) as { readonly data: Readonly<Record<string, unknown>> };
         return Response.json({ ...body, data: { ...body.data, [card]: { status, answer: { type: "about:blank", title: "failed", status } } } }, { headers: { "cache-control": answer.headers.get("cache-control") ?? "no-store" } });

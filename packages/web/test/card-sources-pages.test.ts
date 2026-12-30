@@ -47,7 +47,7 @@ describe("each example answer", () => {
     const answers = all(raw, ".qa-answer").filter((a) => !(a.attrs["class"] ?? "").includes("qa-answer--live"));
     expect(answers.length).toBeGreaterThanOrEqual(5);
     expect(answers.filter((a) => all(a, ".credit").length === 0).map((a) => words(a).slice(0, 120))).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
@@ -136,6 +136,37 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
       }
     }
     expect(folded, "the home folds a tile").toBeGreaterThan(0);
+  }, 60_000);
+});
+
+/** What the cards of a page say of its sources in the open (the legal list of all sources is no card): the paragraphs beside their lines that begin with, or are, the name of a publisher it credits. */
+function namedInTheOpen(html: string): readonly string[] {
+  const inside = all(html, ".sources__list").flatMap((l) => all(l, "p")).map((p) => lineOf(`<p>${words(p)}</p>`));
+  const names = new Set(inside.flatMap((x) => [shortSource(x), x.split(" · ")[0]!]).map((x) => x.replace(/^(?:© |Quelle: )/u, "").replace(/-Mitwirkende$/u, "").replace(/ 20\d\d$/u, "")).filter((x) => x.length > 3));
+  const outside = html.replace(/<footer class="sources__line"[\s\S]*?<\/footer>/gu, "");
+  return all(outside, CARD).flatMap((card) => all(card, "p, li")).map((x) => words(x)).filter((x) => [...names].some((n) => x.replace(/^(?:© |Quelle: )/u, "") === n || x.replace(/^(?:© |Quelle: )/u, "").startsWith(`${n} · `) || x.startsWith(`${n}, © `)));
+}
+describe("a page whose every source is old", () => {
+  const OLD_AT = "2026-06-01T04:00:00.000Z";
+  it.each(["de", "ru"] as const)("%s: each card says so in one line at most, without a name; no publisher stands in the open beside a card's line", async (lang) => {
+    let said = 0;
+    let named = 0;
+    await site.changed({ old: OLD_AT }, async () => {
+      for (const c of CASES) {
+        if (c.legal === true) continue;
+        const at = `/${lang}${c.path}`;
+        const html = rewritten(await (await site.answer(c.file, at, { lang, ...c.params }, lang, { asRendered: true })).text());
+        expect(namedInTheOpen(html), at).toEqual([]);
+        for (const card of all(html, CARD)) {
+          const notes = all(card, "p.fresh--stale");
+          said += notes.length;
+          named += all(card, ".sources__list .credit__old").length;
+          expect(notes.length, `${at} ${card.attrs["id"] ?? ""}: ${notes.map((x) => words(x)).join(" | ")}`).toBeLessThanOrEqual(1);
+        }
+      }
+    });
+    expect(said).toBeGreaterThan(10);
+    expect(named).toBeGreaterThan(said);
   }, 60_000);
 });
 

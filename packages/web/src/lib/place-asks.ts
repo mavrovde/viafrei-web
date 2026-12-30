@@ -26,7 +26,7 @@
 import { isReserved, ruleOf } from "../features/facts/rule.js";
 import { creditTextOf } from "../site/summary-credit.js";
 import type { ApiCache } from "../api/cache.js";
-import { atOf, creditedFamilies, oldWarningsOf, readBlock, type BlockRead } from "../blocks/common.js";
+import { atOf, creditedFamilies, oldWarningsOf, readBlock, statedFamilies, type BlockRead } from "../blocks/common.js";
 import { gapIn } from "../blocks/quiet.js";
 import { standOf } from "../shared/answer-meta.js";
 import { placeParam, type PlaceCardReads } from "../features/place/reads.js";
@@ -213,13 +213,14 @@ export function chargingAsk(r: BlockRead | null): AskEntry | null {
   if (address === null || kw === null || m === null || name(pick["sourceFamily"]) === null) return null;
   // the site's own source and that of the status the sentence states
   const families = [...creditedFamilies(r, [pick])];
+  const counted = [...statedFamilies([pick])];
   const operator = name(pick["operator"]);
   const names: Record<string, string> = { address, ...(operator === null ? {} : { operator }) };
   const st = live === undefined ? null : liveStatus(live);
   const free = num(st?.["free"]);
   const total = num(st?.["total"]);
-  if (free !== null && total !== null) return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "liveNoOp" : "live", values: { kw, km: km(m), free, total }, names }, families);
-  return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "noStatusNoOp" : "noStatus", values: { kw, km: km(m) }, names }, families);
+  if (free !== null && total !== null) return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "liveNoOp" : "live", values: { kw, km: km(m), free, total }, names }, families, { counted });
+  return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "noStatusNoOp" : "noStatus", values: { kw, km: km(m) }, names }, families, { counted });
 }
 
 /** The API's kinds of a car park (the parking card's `car_park`), against lorry parks and rest areas. */
@@ -244,7 +245,7 @@ export function parkingAsk(free: BlockRead | null, around: BlockRead | null): As
   const total = num(occ?.["total"]);
   const m = num(p["distanceM"]);
   if (n === null || spaces === null || total === null || m === null || name(p["sourceFamily"]) === null) return null;
-  return entryOf("parking", "find_parking", free, { variant: "free", values: { free: spaces, total, km: km(m) }, names: { name: n } }, [...creditedFamilies(free, [p])]);
+  return entryOf("parking", "find_parking", free, { variant: "free", values: { free: spaces, total, km: km(m) }, names: { name: n } }, [...creditedFamilies(free, [p])], { counted: [...statedFamilies([p])] });
 }
 
 /**

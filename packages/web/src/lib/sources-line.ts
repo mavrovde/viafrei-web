@@ -22,30 +22,46 @@ import type { Lang } from "../site/pages.js";
 /** The element a line leaves as; no `<footer>` stands in it. */
 export const SOURCES_LINE = { open: '<footer class="sources__line"', close: "</footer>" } as const;
 /** How a credit begins: a line of an answer, one of the register's list, a sentence on a licence. */
-export const CREDIT_OPENS = [
+const CREDIT_OPENS = [
   { open: `<p class="${C.credit}`, close: "</p>" },
   { open: `<li class="${C.credit}`, close: "</li>" },
   { open: `<p class="${C.tileLicence}`, close: "</p>" },
   { open: '<p class="qa-answer__note qa-answer__offer', close: "</p>" },
+  { open: '<p class="credit__old', close: "</p>" },
 ] as const;
+/** That the data of a source is old, `words` with its time: named inside the line, in view said once for a card, without a name (`oldHtml`). `at`: "" where nobody knows since when. */
+export const oldSourceHtml = (publisher: string, at: string, words: string): string => `<p class="credit__old" data-at="${esc(at)}">${name(esc(publisher))} · ${words}</p>`;
+/** How a card's one line on old data begins. */
+export const OLD_NOTE = '<p class="pcard__note fresh fresh--stale">';
 /** The mark on the credits of sources that were asked, but have no row and no figure of their own in the card. */
 const OVERVIEW = " data-overview";
-const CREDIT_TAG = new RegExp(`<(p|li) class="${C.credit}(?=[ "])`, "gu");
-/** The credits in `html` as those of sources that were only asked (a lamp, a zero, a total, an answer that does not say whose rows it gives): named inside the line alone. */
-export const overviewOf = (html: string): string => html.replace(CREDIT_TAG, (open, tag: string) => `<${tag}${OVERVIEW} ${open.slice(tag.length + 2)}`);
+/** The mark on those of an answer that does not say which of them a shown row or figure is from: what they say of the data counts for it. */
+const UNSAID = " data-unsaid";
+/** What a card shows of a source, the most first. */
+const SHOWN = 0;
+const ONE_OF = 1;
+const ASKED = 2;
+type Part = typeof SHOWN | typeof ONE_OF | typeof ASKED;
+const partOf = (tag: string): Part => (tag.includes(OVERVIEW) ? ASKED : tag.includes(UNSAID) ? ONE_OF : SHOWN);
+const CREDIT_TAG = new RegExp(`<(p|li)(?:${UNSAID})? (?=class="${C.credit}(?:__old)?[ "])`, "gu");
+const marked = (html: string, mark: string): string => html.replace(CREDIT_TAG, (_, tag: string) => `<${tag}${mark} `);
+/** The credits in `html` as those of sources that were only asked (a lamp, a zero, a total): named inside the line alone. */
+export const overviewOf = (html: string): string => marked(html, OVERVIEW);
+/** The credits in `html` as those of sources one of which, nobody says which, a shown row or figure is from: named inside alone too. */
+export const oneOfThem = (html: string): string => marked(html, UNSAID);
 /** The credits of `n` sources of an answer that does not say which of them its rows and figures are from: of several none is named in view; a single one gave them all. */
-export const unsaidOf = (n: number, html: string): string => (n > 1 ? overviewOf(html) : html);
+export const unsaidOf = (n: number, html: string): string => (n > 1 ? oneOfThem(html) : html);
 /**
  * The mark on the credits a page gives for itself, beside those of its cards: their line names in view only what no line
  * above it does. `end`: they stand on the page's own line, its last; `here`: the page has a list for them.
  */
 const PAGE = { end: ' data-page="end"', here: ' data-page="here"' } as const;
 type PagePlace = keyof typeof PAGE;
-const ANY_TAG = new RegExp(`<(p|li)(?=(?:${OVERVIEW})? class="(?:${C.credit}|${C.tileLicence}|qa-answer__note qa-answer__offer)[ "])`, "gu");
+const ANY_TAG = new RegExp(`<(p|li)(?=(?:${OVERVIEW}|${UNSAID})? class="(?:${C.credit}|credit__old|${C.tileLicence}|qa-answer__note qa-answer__offer)[ "])`, "gu");
 export const pageCreditsOf = (html: string, at: PagePlace): string => html.replace(ANY_TAG, (open) => open + PAGE[at]);
 export const pagePlaceOf = (tag: string): PagePlace | null => (tag.includes(PAGE.end) ? "end" : tag.includes(PAGE.here) ? "here" : null);
-/** The credits so marked: those of a sum (`overviewOf`), of a page (`pageCreditsOf`), of both. */
-export const MARKED_OPENS = [OVERVIEW, ...Object.values(PAGE).flatMap((x) => [x, x + OVERVIEW])].flatMap((mark) => CREDIT_OPENS.map((x) => ({ open: x.open.replace(" ", () => `${mark} `), close: x.close })));
+/** The credits unmarked and so marked: those not shown (`overviewOf`, `oneOfThem`), of a page (`pageCreditsOf`), of both. */
+export const MARKED_OPENS = ["", ...Object.values(PAGE)].flatMap((x) => [x, x + OVERVIEW, x + UNSAID]).flatMap((mark) => CREDIT_OPENS.map((x) => ({ open: x.open.replace(" ", () => `${mark} `), close: x.close })));
 
 /** A line's parts: its notes and conditions of use, and the link to its source's entry. */
 const NOTE = /(?:<br>| )?<span class="credit__(?:note|condition)"[^>]*>([\s\S]*?)<\/span>(?=\s*(?:<span class="credit__note"|$))/gu;
@@ -55,6 +71,10 @@ const LICENCE = / · <a class="credit__licence"[^>]*>[^<]*<\/a>/u;
 const LANG = / data-lang="([a-z]{2})"|<a class="credit__(?:licence|entry)"[^>]* lang="([a-z]{2})"/u;
 const FIRST_LINK = /<a href="([^"]*)"[^>]*>/u;
 const LICENCE_LINK = /<a class="credit__licence" href="([^"]*)"/u;
+const OLD = /^<p[^>]* class="credit__old" data-at="([^"]*)">(<span[^>]*>[^<]*<\/span>) · ([\s\S]*)<\/p>$/u;
+const least = (a: Part, b: Part = a): Part => Math.min(a, b) as Part;
+/** What the card shows most of first, of that the oldest. */
+const oldest = (list: readonly Old[]): Old | undefined => [...list].sort((a, b) => `${String(a.part)} ${a.at}`.localeCompare(`${String(b.part)} ${b.at}`))[0];
 const CHANGED = /verändert|bearbeitet/iu;
 /** The holders of rights in a line of a licence that asks for all of them: what stands between its topic and the licence. */
 const HOLDERS = /^(?:[^:]{1,80}: |[^—]{1,80} — (?:Datenquelle: )?)?(.*?),? CC BY 3\.0/u;
@@ -67,9 +87,11 @@ const BY_NAME = /\s*-Mitwirkende$/u;
 
 /** A note as it is printed, and the kinds of what it warns of; null: its words name none. */
 type Note = { readonly html: string; readonly text: string; readonly cautions: readonly Caution[] | null };
-type Source = { html: string; readonly text: string; readonly view: InView; readonly notes: Map<string, Note>; overview: boolean };
+type Source = { html: string; readonly text: string; readonly view: InView; readonly notes: Map<string, Note>; part: Part };
+/** A publisher whose data is old: the words with the time, and what the card shows of it. */
+type Old = { readonly at: string; readonly words: string; readonly part: Part };
 /** What may stand in view of one or more sources of one name: the name, and the words said after it. */
-type Seen = { html: string; /** The name without the words on what was made of the data, where the law words both as one. */ short: string; rank: number; /** "Daten verändert": the name is not said without it. */ changed: boolean; readonly words: Set<FigureCaution>; /** A publisher's own notice, once on a page. */ readonly notice: boolean };
+type Seen = { html: string; /** The name without the words on what was made of the data, where the law words both as one. */ short: string; /** "Daten verändert": the name is not said without it. */ changed?: boolean; readonly words: Set<FigureCaution>; /** A publisher's own notice, once on a page. */ readonly notice: boolean };
 type Named = readonly [key: string, seen: Seen];
 
 /** What the lines of a page have shown so far, for its own line, the last. */
@@ -78,7 +100,7 @@ export class PageView {
   readonly shown = new Set<string>();
   /** The publishers a line names inside alone, and says so by its number. */
   readonly counted = new Set<string>();
-  /** The publishers' own notices in view, and those a line held back because it may be replaced or stands folded. */
+  /** Whatever a line has in view, the publishers' own notices among it, and the notices the page must have, on its last line where no other took them. */
   readonly notices = new Set<string>();
   readonly owed = new Set<string>();
 }
@@ -138,24 +160,25 @@ const atFigure = (said: Iterable<Caution | null | undefined>): readonly FigureCa
   const kinds = new Set(said);
   return AT_FIGURE.filter((k) => kinds.has(k));
 };
-/** A phone 360 px wide, less the page's margins and those of a tile, the wider ones: what a row of the line holds, px; the mark before the closed line, the space after it. */
-const ROW_W = 278;
-const MARK_W = 15;
-const GAP_W = 12;
+/** A phone 360 px wide, less the page's margins and those of a tile, the wider ones: what a row of the line holds (278 px), as `textWidth` counts; the mark before the closed line (15 px), the space after it (12 px). */
+const ROW_W = 21_380;
+const MARK_W = 1_150;
+const GAP_W = 920;
 /** Whether the closed line's `label` and the names after it (`words`) take two rows of a phone at most, broken as words are (the styles let them run on in its row). */
 export function fits(label: string, words: string): boolean {
   let row = 1;
   let x = MARK_W;
   const place = (text: string): void => {
-    for (const word of text.split(" ").filter((w) => w !== "")) {
+    for (const word of text.split(" ")) {
       const w = textWidth(word);
-      if (x > 0 && x + w > ROW_W) [row, x] = [row + 1, 0];
+      // a word wider than a row is broken into as many as it fills
+      if (x + w > ROW_W) [row, x] = [row + Math.ceil(w / ROW_W), 0];
       x += w + textWidth(" ");
     }
   };
   place(label);
   // a label that takes both rows leaves no room beside it
-  if (row > 1) return words === "";
+  if (row > 1) return row === 2 && words === "";
   x += GAP_W;
   place(words);
   return row <= 2;
@@ -181,7 +204,9 @@ export class CardSources {
   /** The sentences on the licence of our own figures and on the copy of a database. */
   private readonly licences = new Set<string>();
   /** The notes no source of the answer carries. */
-  private readonly loose = new Map<string, { readonly note: Note; overview: boolean }>();
+  private readonly loose = new Map<string, { readonly note: Note; readonly part: Part }>();
+  /** The old sources by their publisher, each as often as it is said. */
+  private readonly old = new Map<string, readonly Old[]>();
   /** The language of the page they stand on, as they say it. */
   private lang: Lang | null = null;
 
@@ -192,26 +217,32 @@ export class CardSources {
     const said = LANG.exec(element);
     const lang = said?.[1] ?? said?.[2] ?? "";
     if (isLang(lang)) this.lang = lang;
+    const part = partOf(tag);
+    const aged = OLD.exec(element);
+    if (aged !== null) {
+      const [, at = "", who = "", words = ""] = aged;
+      this.old.set(who, [...(this.old.get(who) ?? []), { at, words, part }]);
+      return;
+    }
     if (!/ class="credit[ "]/u.test(tag)) {
       this.licences.add(element.replace(/ data-page="[a-z]+"/u, ""));
       return;
     }
-    const overview = tag.includes(OVERVIEW);
     const notes: string[] = [];
     const html = element.slice(end).replace(/<\/(?:p|li)>$/u, "").replace(NOTE, (whole: string) => {
       notes.push(whole.replace(/^(?:<br>|\s)+/u, "").replace("credit__condition", () => C.creditNote));
       return "";
     });
     if (html === "") {
-      for (const n of notes.map(noteOf)) this.loose.set(n.text, { note: n, overview: overview && this.loose.get(n.text)?.overview !== false });
+      for (const n of notes.map(noteOf)) this.loose.set(n.text, { note: n, part: least(part, this.loose.get(n.text)?.part) });
       return;
     }
     // two sources of one publisher may say the same line and differ in their links alone: the one with its licence's stands
     const text = textOf(html.replace(ENTRY, "").replace(LICENCE, ""));
     const lic = / data-lic="([^"]*)"/u.exec(tag)?.[1];
-    const held = this.sources.get(text) ?? { html, text, view: inViewOf(lic === undefined ? null : textOf(lic), text), notes: new Map<string, Note>(), overview: true };
+    const held = this.sources.get(text) ?? { html, text, view: inViewOf(lic === undefined ? null : textOf(lic), text), notes: new Map<string, Note>(), part: ASKED };
     if (LICENCE.test(html) && !LICENCE.test(held.html)) held.html = html;
-    held.overview &&= overview;
+    held.part = least(part, held.part);
     for (const n of notes.map(noteOf)) if (!held.notes.has(n.text)) held.notes.set(n.text, n);
     this.sources.set(text, held);
   }
@@ -222,11 +253,11 @@ export class CardSources {
    */
   get names(): boolean {
     const says = (n: Note): boolean => n.cautions === null || n.cautions.length > 0;
-    return [...this.sources.values()].some((s) => s.view.form !== "inside" || (!s.overview && [...s.notes.values()].some(says))) || [...this.loose.values()].some((x) => !x.overview && says(x.note));
+    return [...this.sources.values()].some((s) => s.view.form !== "inside" || (s.part !== ASKED && [...s.notes.values()].some(says))) || [...this.loose.values()].some((x) => x.part !== ASKED && says(x.note));
   }
 
   get empty(): boolean {
-    return this.sources.size === 0 && this.licences.size === 0 && this.loose.size === 0;
+    return [this.sources, this.licences, this.loose, this.old].every((x) => x.size === 0);
   }
 
   /** The source of the line a loose note belongs to: the one it names, or the only one there is. */
@@ -237,32 +268,41 @@ export class CardSources {
 
   /** What may stand in view beside the line, each name once, the one the law asks for first. */
   private wanted(said: string): readonly Named[] {
-    const all = [...this.sources.values()].filter((s) => !s.overview);
-    const loose = [...this.loose.values()].filter((x) => !x.overview).map((x) => x.note);
+    const all = [...this.sources.values()].filter((s) => s.part === SHOWN);
+    const loose = [...this.loose.values()].filter((x) => x.part === SHOWN).map((x) => x.note);
     // a note the card prints at its data is not said again
     const printed = (n: Note): boolean => said.includes(esc(n.text));
     const kindsOf = (s: Source): readonly FigureCaution[] =>
       atFigure([s.view.caution, ...[...s.notes.values(), ...loose.filter((n) => this.ownerOf(n) === s)].flatMap((n) => (printed(n) ? [] : n.cautions))]);
-    const shown = all.filter((s) => s.view.form !== "inside" || kindsOf(s).length > 0);
+    // one publisher under two licences is named as the one that asks for more names it; its data as it is before what was made of it
+    const order = (s: Source): number => 2 * rankOf(s.view) + Number(BASIS.test(s.text));
+    const shown = all.filter((s) => s.view.form !== "inside" || kindsOf(s).length > 0).sort((a, b) => order(a) - order(b));
     const publishers = new Set(shown.map(publisherOf));
     const names = new Map<string, Seen>();
-    const add = (key: string, html: string, x: Omit<Seen, "html" | "words" | "short">, words: readonly FigureCaution[], asksMore: boolean, short = html): void => {
-      const held = names.get(key) ?? { ...x, html, short, words: new Set<FigureCaution>() };
-      // one publisher under two licences: as the one that asks for more names it; its data as it is before what was made of it
-      if (asksMore) held.html = held.short = html;
-      held.rank = Math.min(held.rank, x.rank);
-      held.changed ||= x.changed;
-      for (const w of words) held.words.add(w);
-      names.set(key, held);
-    };
     for (const s of shown) {
       const html = viewHtml(s, publishers);
-      const [notice, geo] = [s.view.form === "notice", s.view.form === "changed"];
+      const notice = s.view.form === "notice";
       const [whole = "", basis = ""] = BASIS.exec(textOf(html)) ?? [];
-      add(notice ? textOf(html) : nameKey(s), html, { rank: rankOf(s.view), notice, changed: geo && CHANGED.test(s.text) }, kindsOf(s), geo || (s.view.form === "prescribed" && !BASIS.test(s.text)), html.replace(whole, basis));
+      const key = notice ? textOf(html) : nameKey(s);
+      const held = names.get(key) ?? { html, short: html.replace(whole, basis), notice, changed: false, words: new Set<FigureCaution>() };
+      held.changed ||= s.view.form === "changed" && CHANGED.test(s.text);
+      for (const w of kindsOf(s)) held.words.add(w);
+      names.set(key, held);
     }
-    for (const n of [...all.flatMap((s) => [...s.notes.values()]), ...loose]) if (isNoticeNote(n.text) && !printed(n)) add(n.text, name(esc(n.text)), { rank: 0, notice: true, changed: false }, [], false);
-    return [...names].sort(([, a], [, b]) => a.rank - b.rank);
+    for (const n of [...all.flatMap((s) => [...s.notes.values()]), ...loose]) if (isNoticeNote(n.text) && !printed(n)) names.set(n.text, { html: name(esc(n.text)), short: "", notice: true, words: new Set() });
+    return [...names];
+  }
+
+  /**
+   * The one line of a card on old data: since when the oldest of those stands whose rows it shows. Without a name, which
+   * stands inside; without a time where nobody says whose the rows are, or none is shown. Old data of a source that was only
+   * asked says nothing of rows that are current; a card that says itself that its data is old does not say it twice.
+   */
+  private oldHtml(lang: Lang, said: string): string {
+    const first = oldest([...this.old.values()].flat());
+    if (first === undefined || said.includes(OLD_NOTE)) return "";
+    if (first.part === ASKED && [...this.sources.values()].some((s) => s.part !== ASKED)) return "";
+    return `${OLD_NOTE}${first.part === SHOWN ? first.words : `<span class="fresh__w">${esc(BLOCKS_COPY[lang].mw.panels.state.stale)}</span>`}</p>`;
   }
 
   /** The line, "" without a credit. `fallback`: the language where no credit says its own. */
@@ -284,45 +324,45 @@ export class CardSources {
       const rest = inside([note]);
       if (rest !== "") lines.push(`<p class="${C.credit}">${rest.trim()}</p>`);
     }
+    for (const [who, said] of this.old) lines.push(`<p class="credit__old">${who} · ${oldest(said)?.words ?? ""}</p>`);
     const list = lines.join("") + [...this.licences].join("");
 
     // the page's own line leaves out what a line above it has in view, or says by its number
     const above = (key: string): boolean => last === true && (page?.shown.has(key) === true || page?.counted.has(key) === true);
-    // a publisher's own notice stands once on every page that holds its data, whoever only asked it
-    for (const s of all) if (s.overview && s.view.form === "notice") page?.owed.add(textOf(viewHtml(s, new Set())));
+    const wanted = this.wanted(said);
+    const notices = wanted.filter(([, x]) => x.notice);
+    const names = wanted.filter(([, x]) => !x.notice);
+    // a publisher's own notice stands once on every page that holds its data, whoever only asked it: on the last line where no other has it
+    for (const key of [...notices.map(([k]) => k), ...all.filter((s) => s.view.form === "notice").map((s) => textOf(viewHtml(s, new Set())))]) page?.owed.add(key);
     /** The names a licence asks for that `names` leaves inside. */
     const keys = all.filter((s) => s.view.form !== "inside" && s.view.form !== "notice").map(nameKey).filter((key) => !above(key));
     const leftBy = (names: readonly Named[]): readonly string[] => keys.filter((key) => !names.some(([k]) => k === key));
     const labelOf = (names: readonly Named[]): string => c.creditsMore + (leftBy(names).length > 0 ? ` (${String(all.length)})` : "");
     let chosen: readonly Named[] = [];
-    // a publisher's notice may stand on another line of the page: it takes no other name's room, but on the page's last
-    const wanted = this.wanted(said);
-    for (const [key, x] of last === true ? wanted : [...wanted.filter(([, y]) => !y.notice), ...wanted.filter(([, y]) => y.notice)]) {
-      if (above(key) || (x.notice && page?.notices.has(key) !== false)) continue;
-      if (x.notice && lasts !== true) {
-        page?.owed.add(key);
-        continue;
-      }
+    // so it takes no other name's room, but on that last line
+    for (const [key, x] of last === true ? [...notices, ...names] : [...names, ...notices]) {
+      if (above(key) || (x.notice && (lasts !== true || page?.notices.has(key) !== false))) continue;
       // with its words, else the name alone, at last without what was made of its data; the number is reckoned in while names are left inside
       const bare = { ...x, words: new Set<FigureCaution>() };
       const room = [x, bare, { ...bare, html: x.short }].map((y): readonly Named[] => [...chosen, [key, y]]).find((names) => fits(labelOf(names), textOf(viewOf(names, c.caution))));
       if (room !== undefined) chosen = room;
-      else if (x.notice) page?.owed.add(key);
     }
-    for (const [key, x] of chosen) if (x.notice) page?.notices.add(key);
+    for (const [key] of chosen) page?.notices.add(key);
     if (counts === true) {
-      for (const [key, x] of chosen) if (!x.notice) page?.shown.add(key);
+      for (const [key] of chosen) page?.shown.add(key);
       for (const key of leftBy(chosen)) page?.counted.add(key);
     }
     const view = viewOf(chosen, c.caution);
     return (
-      `${SOURCES_LINE.open}><details class="sources"><summary>${esc(labelOf(chosen))}</summary><div class="sources__list">${list}</div></details>` +
+      `${this.oldHtml(lang, said)}${SOURCES_LINE.open}><details class="sources"><summary>${esc(labelOf(chosen))}</summary><div class="sources__list">${list}</div></details>` +
       `${view === "" ? "" : `<p class="sources__view">${view}</p>`}${SOURCES_LINE.close}`
     );
   }
 }
 
-const ELEMENT = new RegExp(`<(p|li)(?: data-page="[a-z]+")?(?:${OVERVIEW})? class="(?:${C.credit}|${C.tileLicence}|qa-answer__note qa-answer__offer)(?=[ "])[\\s\\S]*?</\\1>`, "gu");
+const elements = (classes: string): RegExp => new RegExp(`<(p|li)(?: data-page="[a-z]+")?(?:${OVERVIEW}|${UNSAID})? class="(?:${classes})(?=[ "])[\\s\\S]*?</\\1>`, "gu");
+const ELEMENT = elements(`${C.credit}|${C.tileLicence}|qa-answer__note qa-answer__offer`);
+const ANY_ELEMENT = elements(`${C.credit}|credit__old|${C.tileLicence}|qa-answer__note qa-answer__offer`);
 /** The credits in a card's `html`, one after the other, for a block that states the card's data. */
 export const creditsIn = (html: string): string => [...html.matchAll(ELEMENT)].map(([element]) => element).join("");
 /** A card's `html` without its credits. */
@@ -336,6 +376,6 @@ export function namesSource(credits: string): boolean {
 /** The line of the credits in `html` alone, for a place a script fills (the live maps): a publisher's own notice stands on the page's line. */
 export function sourcesLineHtml(lang: Lang, html: string): string {
   const of = new CardSources();
-  for (const [element] of html.matchAll(ELEMENT)) of.add(element);
+  for (const [element] of html.matchAll(ANY_ELEMENT)) of.add(element);
   return of.html(lang, { page: null });
 }

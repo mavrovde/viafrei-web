@@ -148,7 +148,7 @@ function siteExamples(lang: Lang, i: AskInput, now: Date): QA[] {
   const truck = i.truck ?? null;
   if (truck !== null && i.parking !== undefined && i.parking !== null) {
     const name = nameHtml(truck.name ?? BLOCKS_COPY[lang].place.parking.kind.truck);
-    out.push({ q: fillHtml(c.qTruck, { road }), a: fillHtml(c.aTruck, { name, where: at(truck.junction) }, { n: truck.free, t: berlinWhen(lang, truck.at, now) }), by: creditLinesFor(lang, i.parking, truck.families) });
+    out.push({ q: fillHtml(c.qTruck, { road }), a: fillHtml(c.aTruck, { name, where: at(truck.junction) }, { n: truck.free, t: berlinWhen(lang, truck.at, now) }), by: creditLinesFor(lang, i.parking, truck.families, truck.stated) });
   }
   const fast = i.fast ?? null;
   if (fast !== null && i.charging !== undefined && i.charging !== null) {
