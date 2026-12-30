@@ -60,6 +60,11 @@ export function noteHtml(c: NoteContext, note: string): string {
   return noteSpan(noteLang(note), showsOriginal(c.lang) ? esc(note) : esc(note).replace(NOTE_GERMAN, (m) => `<span translate="no" lang="de">${m}</span>`));
 }
 
+/** A note the site says in its own words in every language, marked up as the page prints it, and its German text. */
+export type OwnNote = { readonly html: string; readonly german: string };
+/** Such a note; beside a translation stands the German text. */
+export const ownNoteHtml = (lang: Lang, n: OwnNote): string => (showsOriginal(lang) ? "" : `${noteSpan(lang, n.html, kindsAttr(n.german))} `) + noteSpan("de", esc(n.german));
+
 /** Whether a note is the condition of the traffic warning service (RVWD). */
 export const isRvwd = (note: string): boolean => RVWD.test(note);
 

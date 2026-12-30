@@ -277,7 +277,7 @@ describe("the language a live answer's note is marked with (viafrei-api#563)", (
       },
     });
     const set = await readPlaceAsks(cache, lang, AT, readPlaceCards(cache, lang, AT, { placeId: "koeln" }));
-    return all(answerCreditsHtml(lang, set.get("roadsNear")!), "p.qa-answer__note").filter((p) => !(p.attrs["class"] ?? "").includes("offer")).map((p) => [text(p), p.attrs["lang"]]);
+    return all(answerCreditsHtml(lang, set.get("roadsNear")!), ".credit--note .credit__note").map((p) => [text(p), p.attrs["lang"]]);
   };
   const meta = (language: string, condition: string, said: string, textLanguage: string) => ({ language, notes: { condition: [condition, said], purpose: [] }, statements: [{ family: "koeln_baustellen", text: said, textLanguage, area: null }] });
 

@@ -14,7 +14,7 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { pageRewriter } from "../src/lib/html-stream.js";
 import { creditsIn } from "../src/lib/sources-line.js";
 import { inViewOf } from "../src/shared/licence-class.js";
-import { CAUTIONS } from "../src/shared/note-kinds.js";
+import { CAUTIONS, cautionsOf } from "../src/shared/note-kinds.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { CASES, type SitePages, startSitePages } from "./site-pages.js";
 
@@ -101,6 +101,13 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
       const listed = lines.flatMap((l) => all(l, ".sources__list").flatMap((x) => all(x, "p")));
       const outside = html.replace(/<footer class="sources__line"[\s\S]*?<\/footer>/gu, "");
       expect(creditsIn(outside), at).toBe("");
+      // nor a source's note in a card's own text, longer than three rows (the kinds are read in German and English); an example answer, our words about it and a news entry say what they say, and the speed cameras' notice on use stays in view (data-steward)
+      if ((lang === "de" || lang === "en") && c.path !== "/news")
+        for (const card of all(outside, CARD)) {
+          const said = new Set([...all(card, ".qa-answer__text"), ...all(card, ".answer__talk p"), ...all(card, ".answer__note"), ...all(card, ".pcard__notice")].map((p) => words(p)));
+          const open = all(card, "p").filter((p) => !said.has(words(p))).map((p) => words(p)).filter((x) => x.length > 3 * PHONE_CHARS && (cautionsOf(x)?.length ?? 0) > 0);
+          expect(open, `${at} ${card.attrs["id"] ?? ""}`).toEqual([]);
+        }
       // nothing credited is lost, and no licence or offer sentence
       const held = listed.map((p) => words(p)).join("\n");
       for (const credit of elementsOf(creditsIn(raw))) {

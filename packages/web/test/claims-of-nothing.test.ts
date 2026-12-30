@@ -150,7 +150,7 @@ describe("a text that claims nothing is reported", () => {
     const RECORDED = /^(?:meta|sign|day|connectPage|bizPage|ask)\./u;
     expect(claimsOf(words("i18n/de.json")).filter((k) => !RECORDED.test(k))).toEqual([]);
     // the tiles' "nothing to report" gives way to the note on a missing source (`gapNote`), which each empty tile hands on
-    expect(claimsOf(words("home/copy/de.json"))).toEqual(["tiles.tile.emptyNote", "tiles.tile.punctuality.noCities", "tiles.tile.punctuality.noData", "tiles.tile.lifts.asReported", "tiles.station.none", "tiles.jams.none", "tiles.jams.rule", "tiles.jams.notCurrent"]);
+    expect(claimsOf(words("home/copy/de.json"))).toEqual(["tiles.tile.emptyNote", "tiles.tile.punctuality.noCities", "tiles.tile.punctuality.noData", "tiles.tile.lifts.noWarranty", "tiles.station.none", "tiles.jams.none", "tiles.jams.rule", "tiles.jams.notCurrent"]);
     for (const tile of ["reports", "lifts", "punctuality", "station", "jams"]) {
       for (const line of readFileSync(join(SRC, `home/tiles/${tile}.ts`), "utf8").split("\n").filter((l) => /(?:quietTile\(.*"empty"|outcome: "empty")/u.test(l))) expect(line, tile).toContain("gapNote(");
     }

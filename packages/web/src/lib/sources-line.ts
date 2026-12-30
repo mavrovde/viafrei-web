@@ -85,11 +85,11 @@ function noteOf(html: string): Note {
 }
 /** Whether a note of a figure in the card stands whole in view: nobody has said yet in which few words it may. */
 const isOpen = (n: Note): boolean => n.cautions === null && !isNoticeNote(n.text);
-/** The kinds a source's words in view say: those of its licence and of its notes. */
-function cautionsOfSource(s: Source): readonly Caution[] {
-  const said = new Set([...(s.view.form === "cautioned" ? [s.view.caution] : []), ...(s.overview ? [] : [...s.notes.values()].flatMap((n) => n.cautions ?? []))]);
-  // "may be inaccurate" says more than "no warranty"
-  return CAUTIONS.filter((k) => said.has(k) && !(k === "no_warranty" && said.has("uncertain")));
+/** Kinds in the order they are said; "may be inaccurate" says more than "no warranty". */
+const ordered = (said: ReadonlySet<Caution>): readonly Caution[] => CAUTIONS.filter((k) => said.has(k) && !(k === "no_warranty" && said.has("uncertain")));
+/** The kinds a source's words in view say: those of its licence and of its notes, but for a note `told` in the card itself. */
+function cautionsOfSource(s: Source, told: (n: Note) => boolean = () => false): readonly Caution[] {
+  return ordered(new Set([...(s.view.form === "cautioned" ? [s.view.caution] : []), ...(s.overview ? [] : [...s.notes.values()].flatMap((n) => (told(n) ? [] : (n.cautions ?? []))))]));
 }
 
 /** A publisher's own notice among the words in view: once on a page (`lib/card-sources.ts`), last, with the mark before it. */
@@ -163,7 +163,12 @@ export class CardSources {
   private seen(lang: Lang, said: string): string {
     const c = BLOCKS_COPY[lang].sources;
     const all = [...this.sources.values()];
-    const shown = all.filter((s) => cautionsOfSource(s).length > 0 || (s.view.form !== "inside" && !(s.overview && countable(s.view))));
+    const printed = (n: Note): boolean => said.includes(esc(n.text));
+    const loose = new Set([...this.loose.values()].flatMap((x) => (x.overview || printed(x.note) ? [] : (x.note.cautions ?? []))));
+    // the notes of an answer with one source are that source's
+    const shows = all.filter((s) => !s.overview);
+    const kindsOf = (s: Source): readonly Caution[] => ordered(new Set([...cautionsOfSource(s, printed), ...(shows.length === 1 && s === shows[0] ? loose : [])]));
+    const shown = all.filter((s) => kindsOf(s).length > 0 || (s.view.form !== "inside" && !(s.overview && countable(s.view))));
     // data changed under the GeoNutzV: said once for all of its publishers
     const changed = shown.some((s) => s.view.form === "changed" && CHANGED.test(s.text));
     const publishers = new Set(shown.map(publisherOf));
@@ -175,9 +180,9 @@ export class CardSources {
       names.set(key, held);
     };
     const cautioned = (kinds: readonly Caution[]): string[] => kinds.map((k) => esc(c.caution[k]));
-    for (const s of shown) add(viewHtml(s, publishers), [...(changed && s.view.form === "changed" ? [name("Daten verändert")] : []), ...cautioned(cautionsOfSource(s))], s.view.form === "notice");
+    for (const s of shown) add(viewHtml(s, publishers), [...(changed && s.view.form === "changed" ? [name("Daten verändert")] : []), ...cautioned(kindsOf(s))], s.view.form === "notice");
     const notes = [...all.filter((s) => !s.overview).flatMap((s) => [...s.notes.values()]), ...[...this.loose.values()].filter((x) => !x.overview).map((x) => x.note)];
-    for (const n of notes) if (isNoticeNote(n.text) && !said.includes(esc(n.text))) add(name(esc(n.text)), [], true);
+    for (const n of notes) if (isNoticeNote(n.text) && !printed(n)) add(name(esc(n.text)), [], true);
     // names with the same words stand together, those without first
     const order = [...new Set([...names.values()].map((x) => [...x.words].join("|")))].sort((x, y) => Number(x !== "") - Number(y !== ""));
     const sorted = order.flatMap((key) => [...names.values()].filter((x) => !x.notice && [...x.words].join("|") === key));
@@ -187,9 +192,8 @@ export class CardSources {
       return now.length === 0 ? x.html : `${x.html}, ${now.join("; ")}`;
     });
     // a note no source of the answer carries has no name to follow
-    const loose = new Set([...this.loose.values()].flatMap((x) => (x.overview || said.includes(esc(x.note.text)) ? [] : cautioned(x.note.cautions ?? []))));
     const told = new Set(sorted.flatMap((x) => [...x.words]));
-    const rest = [...loose].filter((w) => !told.has(w));
+    const rest = cautioned(ordered(loose)).filter((w) => !told.has(w));
     if (rest.length > 0) parts.push(rest.join("; "));
     const notices = [...names.values()].filter((x) => x.notice);
     return parts.join(" · ") + notices.map((x, i) => noticeHtml(x.html, i === 0 && parts.length === 0)).join("");

@@ -9,6 +9,7 @@ import { showsOriginal } from "../../i18n/original.js";
 import { TAGS } from "../../lib/dates.js";
 import { numberFormat } from "../../lib/intl-formats.js";
 import { creditsFor } from "../../shared/answer-credits.js";
+import { ownNotesHtml } from "../../shared/credit-lines.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { nonBlank, num, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
@@ -120,7 +121,7 @@ function lorryHtml(lang: Lang, r: BlockRead, p: Row, order: ReadonlyMap<string, 
   if (blocks.length === 0) return "";
   const v = lorryNetworksOf(blocks, order);
   const body = `<p>${esc(l.lead)}</p><ul class="motorway__list">${v.networks.map((n) => networkHtml(lang, n)).join("")}</ul>` + (v.rows.length === 0 ? "" : listMore(lang, v.rows.map((x) => rowHtml(lang, x))));
-  const foot = `${footnoteHtml(lang, v.unplaced)}<footer class="motorway__foot"><p class="motorway__note">${esc(l.note)}</p>${creditsFor(lang, r, v.families)}${lorryOfferHtml(lang, v.databases)}</footer>`;
+  const foot = `${footnoteHtml(lang, v.unplaced)}<footer class="motorway__foot">${creditsFor(lang, r, v.families)}${ownNotesHtml(lang, [{ html: esc(l.note), german: BLOCKS_COPY.de.mw.lorry.note }])}${lorryOfferHtml(lang, v.databases)}</footer>`;
   return cardHtml(lang, "lorry", c.cards.kind.lorry, null, freshHtml(lang, r, now), body, { foot });
 }
 

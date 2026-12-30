@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { ownNotesHtml } from "../src/shared/credit-lines.js";
 import { noteHtml } from "../src/shared/credit-notes.js";
 import { type Caution, CAUTIONS, cautionsIn, cautionsOf, isNoticeNote } from "../src/shared/note-kinds.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -30,6 +31,17 @@ const NOTES: readonly (readonly [readonly Caution[], string, ...string[]])[] = [
 describe("the kinds of a note", () => {
   it.each(NOTES.map(([kinds, ...texts]) => ({ kinds, texts })))("$kinds", ({ kinds, texts }) => {
     for (const x of texts) expect(cautionsOf(x), x).toEqual(kinds);
+  });
+  it("what the site says of a source in its own words has them too", () => {
+    const { place, mw, state } = BLOCKS_COPY.de;
+    const own = { notice: place.lorry.notice, bremen: place.lorry.hbCondition, bans: place.lorry.banNote, heavy: place.lorry.heavyTransportNote, along: mw.lorry.note, short: state.akd.note };
+    expect(Object.fromEntries(Object.entries(own).map(([k, x]) => [k, cautionsOf(x)]))).toEqual({
+      notice: ["uncertain", "not_for_navigation"], bremen: ["signs_decide", "not_for_navigation"], bans: ["signs_decide"], heavy: ["permit_needed", "signs_decide"],
+      along: ["signs_decide", "not_for_navigation"], short: ["may_change", "no_permit"],
+    });
+    const html = ownNotesHtml("fr", [{ html: "Sans garantie.", german: "Ohne Gewähr." }]);
+    expect(html).toBe('<p class="credit credit--note" data-lang="fr"><span class="credit__note" lang="fr" data-kinds="no_warranty">Sans garantie.</span> <span class="credit__note" lang="de">Ohne Gewähr.</span></p>');
+    expect(ownNotesHtml("de", [{ html: "Ohne Gewähr.", german: "Ohne Gewähr." }])).toBe('<p class="credit credit--note" data-lang="de"><span class="credit__note" lang="de">Ohne Gewähr.</span></p>');
   });
   it("a wording nobody ruled on has none, and a credit is no caution", () => {
     // the city's time is its own case: the steward rules on it when the site shows it

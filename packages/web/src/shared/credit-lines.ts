@@ -17,7 +17,7 @@ import type { Lang } from "../site/pages.js";
 import { entryLinkHtml } from "../site/source-entry.js";
 import { licenceNameOf, sourceCredit, type SourceCredit } from "../site/source-list.js";
 import { creditTextOf } from "../site/summary-credit.js";
-import { noteHtml } from "./credit-notes.js";
+import { noteHtml, ownNoteHtml, type OwnNote } from "./credit-notes.js";
 import { escQuoted } from "./html.js";
 
 /** The page's language and the answer whose sources are credited. */
@@ -44,12 +44,13 @@ export const withoutUnowned = (meta: NowMeta): NowMeta => ({ ...meta, notes: { c
 
 /** An answer's unowned notes in one line, those `told` beside a source left out; "" for none. */
 function looseNotes(c: CreditContext, told: readonly string[] = []): string {
-  const notes = looseOf(c, told);
-  return notes === "" ? "" : `<p class="credit credit--note" data-lang="${c.lang}">${notes}</p>`;
+  return looseLine(c.lang, looseOf(c, told));
 }
-/** Notes no source of an answer carries, in the language they are given in; "" for none. */
-export const notesLine = (lang: Lang, notes: readonly string[], noteLang: Lang): string =>
-  notes.length === 0 ? "" : `<p class="credit credit--note" data-lang="${lang}">${notes.map((n) => `<span class="credit__note" lang="${noteLang}">${esc(n)}</span>`).join(" ")}</p>`;
+const looseLine = (lang: Lang, notes: string): string => (notes === "" ? "" : `<p class="credit credit--note" data-lang="${lang}">${notes}</p>`);
+/** The provider's notes a block prints beside the lines of its answer, in the language they are given in; "" for none. */
+export const notesLine = (lang: Lang, notes: readonly string[], noteLang: Lang): string => looseLine(lang, notes.map((n) => `<span class="credit__note" lang="${noteLang}">${esc(n)}</span>`).join(" "));
+/** The notes the site says in its own words, which the card's line of sources takes in; "" for none. */
+export const ownNotesHtml = (lang: Lang, notes: readonly OwnNote[]): string => looseLine(lang, notes.map((n) => ownNoteHtml(lang, n)).join(" "));
 const looseOf = (c: CreditContext, told: readonly string[] = []): string =>
   unowned(c.meta).filter((n) => !told.includes(n)).map((n) => noteHtml(c, n)).join(" ");
 

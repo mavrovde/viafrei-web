@@ -109,6 +109,10 @@ describe("what stands in view beside the line", () => {
   });
   it("a note no source carries is said without a name, and a note that is a credit as it is", () => {
     expect(inView(card(credits([OSM, TOWN], {}, ["Ohne Gewähr."])))).toBe("© OpenStreetMap (ODbL) · ohne Gewähr");
+    // an answer with one source: its name
+    expect(inView(card(credits([TOWN], {}, ["Ohne Gewähr."])))).toBe("Stadt Muster, ohne Gewähr");
+    // a note the card prints itself is not said in other words beside the line
+    expect(inView(card(`<p>Ohne Gewähr.</p>${credits([OSM], { [OSM.family]: ["Ohne Gewähr."] })}`))).toBe("© OpenStreetMap (ODbL)");
     expect(inView(card(credits([DWD], { dwd: ["© GeoBasis-DE / BKG 2021 (Daten modifiziert)"] })))).toBe("Quelle: Deutscher Wetterdienst · © GeoBasis-DE / BKG 2021 (Daten modifiziert)");
   });
 

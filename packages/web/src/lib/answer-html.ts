@@ -71,7 +71,10 @@ const SHARE_ALIKE_NOTE = /^Diese Angaben stehen unter (CC BY-SA) \(Share-alike\)
 function noteHtml(lang: Lang, n: AskNote): string {
   const sa = showsOriginal(lang) ? null : SHARE_ALIKE_NOTE.exec(n.text);
   // the licence our adaptation is passed on under stands with the credits, as the offers do
-  if (sa === null) return `<p class="qa-answer__note${SHARE_ALIKE_NOTE.test(n.text) ? " qa-answer__offer" : ""}"${n.lang === null ? "" : ` lang="${escQuoted(n.lang)}"`}>${escQuoted(n.text)}</p>`;
+  const marked = n.lang === null ? "" : ` lang="${escQuoted(n.lang)}"`;
+  if (sa === null && SHARE_ALIKE_NOTE.test(n.text)) return `<p class="qa-answer__note qa-answer__offer"${marked}>${escQuoted(n.text)}</p>`;
+  // any other note goes into the answer's line of sources, its kind in view beside it (`lib/sources-line.ts`)
+  if (sa === null) return `<p class="credit credit--note" data-lang="${lang}"><span class="credit__note"${marked}>${escQuoted(n.text)}</span></p>`;
   const licence = `<a href="${escQuoted(sa[3] ?? "")}" rel="license noopener noreferrer">${escQuoted(sa[2] ?? "")}</a>`;
   return `<p class="qa-answer__note qa-answer__offer" lang="${lang}">${escQuoted(t(lang, "ask.shareAlike", { source: sa[1] ?? "", licence: "\u0000" })).replace("\u0000", () => licence)}</p>`;
 }

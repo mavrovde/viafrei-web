@@ -4,6 +4,7 @@ import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { gapIn, isQuiet } from "../../blocks/quiet.js";
 import { limitsUnsaidHtml } from "../../blocks/work-facts.js";
+import { ownNotesHtml } from "../../shared/credit-lines.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { isObj, nonEmpty, objs } from "../../shared/json.js";
 import { motorwayPath } from "../../site/motorways.js";
@@ -12,7 +13,7 @@ import { entryHtml } from "../situation/entry.js";
 import type { Situation } from "../situation/situation.js";
 import { familiesOfSituation, sourcesOfSituation } from "../situation/sources.js";
 import { landName } from "../../shared/lands.js";
-import { failedP, foot, link, methodP, noneP, subhead } from "./parts.js";
+import { failedP, foot, link, noneP, subhead } from "./parts.js";
 import { SHORT_TERM_PLANS, STATE_LIMITS } from "./rules.js";
 import { byRoad } from "./situations.js";
 
@@ -46,6 +47,6 @@ export function weekBlock(lang: Lang, code: string, r: BlockRead | null, now: Da
   const list = (xs: readonly string[]): string => `<ul class="statepage__week">${xs.join("")}</ul>`;
   const rest = rows.slice(STATE_LIMITS.week);
   const fold = rest.length === 0 ? "" : `<details class="pcard__more statepage__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: rows.length }))}</summary>${list(rest)}</details>`;
-  const note = works.some((x) => x.sourceFamily === SHORT_TERM_PLANS) ? methodP(t.akd.note) : "";
+  const note = works.some((x) => x.sourceFamily === SHORT_TERM_PLANS) ? ownNotesHtml(lang, [{ html: esc(t.akd.note), german: BLOCKS_COPY.de.state.akd.note }]) : "";
   return head + list(rows.slice(0, STATE_LIMITS.week)) + fold + limitsUnsaidHtml(lang, works) + note + foot(lang, r, new Set(works.flatMap(familiesOfSituation)));
 }
