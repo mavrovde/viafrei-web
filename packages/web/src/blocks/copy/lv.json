@@ -2523,7 +2523,8 @@
       "car_wash": "automazgātava",
       "shop": "veikals",
       "fuels": "Degviela",
-      "network": "Tīkls"
+      "network": "Tīkls",
+      "carpool": "vietas kopīgiem braucieniem"
     },
     "value": {
       "yes": "jā",
@@ -2604,7 +2605,10 @@
         "juice": "sulas",
         "falafel": "falafels",
         "tapas": "tapas",
-        "sushi": "suši"
+        "sushi": "suši",
+        "brunch": "vēlās brokastis",
+        "fried_food": "eļļā cepti ēdieni",
+        "pastry": "smalkmaizītes"
       },
       "speciality": {
         "general": "vispārējā medicīna",
@@ -2634,7 +2638,10 @@
         "oncology": "onkoloģija",
         "homeopathy": "homeopātija",
         "nephrology": "nefroloģija",
-        "psychotherapy": "psihoterapija"
+        "psychotherapy": "psihoterapija",
+        "child_psychiatry": "bērnu psihiatrija",
+        "oral_surgery": "mutes un žokļu ķirurģija",
+        "plastic_surgery": "plastiskā ķirurģija"
       },
       "sport": {
         "multi": "vairāki sporta veidi",

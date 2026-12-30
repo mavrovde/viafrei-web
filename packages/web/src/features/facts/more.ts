@@ -19,17 +19,18 @@ type Flag = (typeof FLAGS)[number];
 /** What a fact says: yes or no, which the fold groups, or a value of its own as markup. Null: nothing the site has words for. */
 type Said = { readonly flag: Flag } | { readonly html: string } | null;
 
-/** Words the site says with another one's, by the fact. */
+/** Words the site says with another one's, by the fact: only where that says nothing untrue of the narrower one. */
 const SAME: Readonly<Record<string, Words>> = {
   parking: { street_side: "roadside", lane: "roadside", half_on_kerb: "roadside", on_kerb: "roadside", shoulder: "roadside", sheds: "garages", garage_boxes: "garages" },
   surface: { "concrete:plates": "concrete", paving_stones: "paving", sett: "paving", cobblestone: "paving", grass_paver: "paving", fine_gravel: "gravel", pebblestone: "gravel", compacted: "unpaved", ground: "unpaved", dirt: "unpaved", sand: "unpaved", clay: "unpaved" },
-  cuisine: { coffee_shop: "coffee", italian_pizza: "pizza", local: "regional", fish_and_chips: "fish", pastry: "cake", steak_house: "steak", wings: "chicken", brunch: "breakfast", ramen: "noodle", friture: "fries", fried_food: "fries", hot_dog: "sausage", pancake: "crepe", arab: "oriental", middle_eastern: "oriental", grill: "barbecue", bubble_tea: "tea", doner: "kebab" },
-  speciality: { dental_oral_maxillo_facial_surgery: "dentist", stomatology: "dentist", plastic_surgery: "surgery", child_psychiatry: "psychiatry" },
+  cuisine: { coffee_shop: "coffee", italian_pizza: "pizza", local: "regional", fish_and_chips: "fish", steak_house: "steak", wings: "chicken", ramen: "noodle", friture: "fries", hot_dog: "sausage", pancake: "crepe", arab: "oriental", middle_eastern: "oriental", grill: "barbecue", bubble_tea: "tea", doner: "kebab" },
+  speciality: { dental_oral_maxillo_facial_surgery: "oral_surgery", stomatology: "dentist" },
   sport: { "10pin": "bowling", "9pin": "bowling", beachvolleyball: "volleyball", climbing_adventure: "climbing" },
   denomination: { evangelical_lutheran: "lutheran", catholic: "roman_catholic", russian_orthodox: "orthodox", greek_orthodox: "orthodox" },
   social_facility_for: { refugee: "migrant", refugees: "migrant", children: "child", youth: "juvenile" },
   internet_access: { service: "yes" },
-  park_ride: { bus: "yes", train: "yes", tram: "yes", subway: "yes", hov: "yes" },
+  park_ride: { bus: "yes", train: "yes", tram: "yes", subway: "yes" },
+  toilets_wheelchair: { designated: "yes" },
   smoking: { isolated: "separated" },
 };
 /** The kitchens of a country, by its code: the platform has the country's name in every language. */
@@ -48,6 +49,9 @@ const VEHICLES: ReadonlySet<string> = new Set(["hgv", "bus", "motorcar", "motorh
 /** Whom an access word lets in, as the rule names them. */
 const ACCESS: Words = { customers: "customers", permit: "permit", delivery: "delivery", destination: "visitors", private: "private", official: "other", employees: "employees", residents: "residents" };
 
+/** The people a place may keep a thing for ("toilets: customers"), whatever the fact. */
+const KEPT_FOR: ReadonlySet<string> = new Set(["customers", "permit", "destination", "private", "employees", "residents"]);
+
 const own = (words: Words | undefined, key: string): string | undefined => (words !== undefined && Object.hasOwn(words, key) ? words[key] : undefined);
 /** Some words, each once. */
 export const listed = (words: readonly string[]): string => [...new Set(words)].join(", ");
@@ -62,17 +66,16 @@ export function cuisineText(lang: Lang, values: readonly string[], most: number 
   return words.length === 0 ? null : listed([...new Set(words)].slice(0, most));
 }
 
-/** What an access word says: yes, no, or whom it lets in. */
-function accessSaid(lang: Lang, v: string): Said {
+/** What an access word says: yes, no, whom it lets in, or that there is a rule we do not know. */
+function accessSaid(lang: Lang, v: string): { readonly flag: "yes" | "no" } | { readonly html: string } {
   if (v === "yes" || v === "designated" || v === "permissive") return { flag: "yes" };
   if (v === "no") return { flag: "no" };
-  const who = own(ACCESS, v);
-  const text = who === undefined ? null : ruleText(lang, { who: [who], vehicles: undefined, byName: false });
-  return text === null ? null : { html: esc(text) };
+  return { html: esc(ruleText(lang, { who: [own(ACCESS, v) ?? ""], vehicles: undefined, byName: false }) ?? "") };
 }
+/** The same in one word of a condition; null for a rule we do not know: the condition then stands as it was stated. */
 function accessWord(lang: Lang, v: string): string | null {
   const said = accessSaid(lang, v);
-  return said === null ? null : "flag" in said ? esc(BLOCKS_COPY[lang].facts.value[said.flag]) : said.html;
+  return "flag" in said ? esc(BLOCKS_COPY[lang].facts.value[said.flag]) : own(ACCESS, v) === undefined ? null : said.html;
 }
 
 /** What a fact is called; null for one the site does not know. */
@@ -111,6 +114,7 @@ export function moreSaid(lang: Lang, name: string, v: string | number): Said {
   const said = name === "shop" && first !== "no" ? "yes" : same(name, first);
   const flag = FLAGS.find((f) => f === said);
   if (flag !== undefined) return { flag };
+  if (KEPT_FOR.has(said)) return accessSaid(lang, said);
   const text = said === "designated" ? undefined : own(value, said);
   return text === undefined ? null : { html: esc(text) };
 }
@@ -118,7 +122,10 @@ export function moreSaid(lang: Lang, name: string, v: string | number): Said {
 /** Every one of the facts the site has words for: those with a value of their own, then the names of those that are, are only, are partly and are not. */
 export function moreRows(lang: Lang, more: MoreFacts): readonly { readonly label: string; readonly html: string }[] {
   const { value } = BLOCKS_COPY[lang].facts;
-  const all = Object.entries(more).flatMap(([name, v]) => {
+  // a meeting point of car pools is no place to change to a train
+  const rides = String(more.park_ride ?? "").split(";").map((w) => w.trim());
+  const stated: MoreFacts = rides.includes("hov") ? { ...more, park_ride: rides.filter((w) => w !== "hov").join(";"), carpool: "yes" } : more;
+  const all = Object.entries(stated).flatMap(([name, v]) => {
     const [label, said] = [moreLabel(lang, name), moreSaid(lang, name, v)];
     return label === null || said === null ? [] : [{ label, said }];
   });

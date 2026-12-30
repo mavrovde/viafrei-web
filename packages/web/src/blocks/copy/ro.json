@@ -2523,7 +2523,8 @@
       "car_wash": "spălătorie auto",
       "shop": "magazin",
       "fuels": "Carburanți",
-      "network": "Rețea"
+      "network": "Rețea",
+      "carpool": "locuri pentru călătorii împreună"
     },
     "value": {
       "yes": "da",
@@ -2604,7 +2605,10 @@
         "juice": "sucuri",
         "falafel": "falafel",
         "tapas": "tapas",
-        "sushi": "sushi"
+        "sushi": "sushi",
+        "brunch": "brunch",
+        "fried_food": "mâncăruri prăjite",
+        "pastry": "patiserie"
       },
       "speciality": {
         "general": "medicină generală",
@@ -2634,7 +2638,10 @@
         "oncology": "oncologie",
         "homeopathy": "homeopatie",
         "nephrology": "nefrologie",
-        "psychotherapy": "psihoterapie"
+        "psychotherapy": "psihoterapie",
+        "child_psychiatry": "psihiatrie pediatrică",
+        "oral_surgery": "chirurgie orală și maxilo-facială",
+        "plastic_surgery": "chirurgie plastică"
       },
       "sport": {
         "multi": "mai multe sporturi",

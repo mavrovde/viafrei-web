@@ -2466,7 +2466,8 @@
       "car_wash": "lavado de coches",
       "shop": "tienda",
       "fuels": "Combustibles",
-      "network": "Red"
+      "network": "Red",
+      "carpool": "plazas para coche compartido"
     },
     "value": {
       "yes": "sí",
@@ -2547,7 +2548,10 @@
         "juice": "zumos",
         "falafel": "falafel",
         "tapas": "tapas",
-        "sushi": "sushi"
+        "sushi": "sushi",
+        "brunch": "brunch",
+        "fried_food": "frituras",
+        "pastry": "bollería"
       },
       "speciality": {
         "general": "medicina general",
@@ -2577,7 +2581,10 @@
         "oncology": "oncología",
         "homeopathy": "homeopatía",
         "nephrology": "nefrología",
-        "psychotherapy": "psicoterapia"
+        "psychotherapy": "psicoterapia",
+        "child_psychiatry": "psiquiatría infantil",
+        "oral_surgery": "cirugía oral y maxilofacial",
+        "plastic_surgery": "cirugía plástica"
       },
       "sport": {
         "multi": "varios deportes",

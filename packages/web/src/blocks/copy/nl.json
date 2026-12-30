@@ -2465,7 +2465,8 @@
       "car_wash": "autowasserette",
       "shop": "winkel",
       "fuels": "Brandstoffen",
-      "network": "Netwerk"
+      "network": "Netwerk",
+      "carpool": "plaatsen voor carpoolen"
     },
     "value": {
       "yes": "ja",
@@ -2546,7 +2547,10 @@
         "juice": "sappen",
         "falafel": "falafel",
         "tapas": "tapas",
-        "sushi": "sushi"
+        "sushi": "sushi",
+        "brunch": "brunch",
+        "fried_food": "gefrituurde gerechten",
+        "pastry": "banket"
       },
       "speciality": {
         "general": "huisartsgeneeskunde",
@@ -2576,7 +2580,10 @@
         "oncology": "oncologie",
         "homeopathy": "homeopathie",
         "nephrology": "nierziekten",
-        "psychotherapy": "psychotherapie"
+        "psychotherapy": "psychotherapie",
+        "child_psychiatry": "kinderpsychiatrie",
+        "oral_surgery": "mond- en kaakchirurgie",
+        "plastic_surgery": "plastische chirurgie"
       },
       "sport": {
         "multi": "meerdere sporten",

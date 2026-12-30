@@ -2523,7 +2523,8 @@
       "car_wash": "autopraonica",
       "shop": "trgovina",
       "fuels": "Goriva",
-      "network": "Mreža"
+      "network": "Mreža",
+      "carpool": "mjesta za zajedničku vožnju"
     },
     "value": {
       "yes": "da",
@@ -2604,7 +2605,10 @@
         "juice": "sokovi",
         "falafel": "falafel",
         "tapas": "tapas",
-        "sushi": "sushi"
+        "sushi": "sushi",
+        "brunch": "brunch",
+        "fried_food": "pržena jela",
+        "pastry": "peciva"
       },
       "speciality": {
         "general": "opća medicina",
@@ -2634,7 +2638,10 @@
         "oncology": "onkologija",
         "homeopathy": "homeopatija",
         "nephrology": "nefrologija",
-        "psychotherapy": "psihoterapija"
+        "psychotherapy": "psihoterapija",
+        "child_psychiatry": "dječja psihijatrija",
+        "oral_surgery": "oralna i čeljusna kirurgija",
+        "plastic_surgery": "plastična kirurgija"
       },
       "sport": {
         "multi": "više sportova",

@@ -84,7 +84,12 @@ function shortHtml(lang: Lang, f: PlaceFacts, name: FactName, now: Date): string
   const named = (t: string | null): string | null => (t === null ? null : esc(`${capital(lang, labelOf(lang, name))}: ${t}`));
   switch (name) {
     case "open": return said(openText(lang, f, now));
-    case "fee": return said(feeText(lang, f));
+    case "fee": {
+      const word = said(feeText(lang, f));
+      // words beside "free" may take it back ("free up to 1 h only"); one word alone says the same again
+      const text = f.fee?.charged === false ? f.fee.text : null;
+      return word === null || text === null || !/\S\s+\S/u.test(text) ? word : `${word} · ${saidHtml(lang, text)}`;
+    }
     case "maxStay": return f.maxStay?.unlimited === true ? null : named(stayWords(lang, f));
     case "maxHeight": return (f.maxHeight?.centimetres ?? null) === null ? null : named(heightText(lang, f));
     case "spaces": return (f.spaces ?? null) === null ? null : esc(fill(c.place.parking.spaces, { n: f.spaces ?? 0 }));

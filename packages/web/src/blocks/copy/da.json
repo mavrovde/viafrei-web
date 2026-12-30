@@ -2465,7 +2465,8 @@
       "car_wash": "bilvask",
       "shop": "butik",
       "fuels": "Brændstoffer",
-      "network": "Netværk"
+      "network": "Netværk",
+      "carpool": "samkørselspladser"
     },
     "value": {
       "yes": "ja",
@@ -2546,7 +2547,10 @@
         "juice": "juice",
         "falafel": "falafel",
         "tapas": "tapas",
-        "sushi": "sushi"
+        "sushi": "sushi",
+        "brunch": "brunch",
+        "fried_food": "friturestegt mad",
+        "pastry": "bagværk"
       },
       "speciality": {
         "general": "almen medicin",
@@ -2576,7 +2580,10 @@
         "oncology": "onkologi",
         "homeopathy": "homøopati",
         "nephrology": "nefrologi",
-        "psychotherapy": "psykoterapi"
+        "psychotherapy": "psykoterapi",
+        "child_psychiatry": "børnepsykiatri",
+        "oral_surgery": "mund- og kæbekirurgi",
+        "plastic_surgery": "plastikkirurgi"
       },
       "sport": {
         "multi": "flere sportsgrene",

@@ -2465,7 +2465,8 @@
       "car_wash": "autómosó",
       "shop": "bolt",
       "fuels": "Üzemanyagok",
-      "network": "Hálózat"
+      "network": "Hálózat",
+      "carpool": "helyek telekocsihoz"
     },
     "value": {
       "yes": "igen",
@@ -2546,7 +2547,10 @@
         "juice": "gyümölcslé",
         "falafel": "falafel",
         "tapas": "tapas",
-        "sushi": "szusi"
+        "sushi": "szusi",
+        "brunch": "brunch",
+        "fried_food": "olajban sült ételek",
+        "pastry": "péksütemény"
       },
       "speciality": {
         "general": "általános orvoslás",
@@ -2576,7 +2580,10 @@
         "oncology": "onkológia",
         "homeopathy": "homeopátia",
         "nephrology": "nefrológia",
-        "psychotherapy": "pszichoterápia"
+        "psychotherapy": "pszichoterápia",
+        "child_psychiatry": "gyermekpszichiátria",
+        "oral_surgery": "száj- és állcsontsebészet",
+        "plastic_surgery": "plasztikai sebészet"
       },
       "sport": {
         "multi": "többféle sport",

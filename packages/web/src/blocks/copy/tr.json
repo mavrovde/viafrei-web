@@ -2465,7 +2465,8 @@
       "car_wash": "araç yıkama",
       "shop": "mağaza",
       "fuels": "Yakıtlar",
-      "network": "Ağ"
+      "network": "Ağ",
+      "carpool": "ortak yolculuk yerleri"
     },
     "value": {
       "yes": "evet",
@@ -2546,7 +2547,10 @@
         "juice": "meyve suyu",
         "falafel": "falafel",
         "tapas": "tapas",
-        "sushi": "suşi"
+        "sushi": "suşi",
+        "brunch": "brunch",
+        "fried_food": "kızartmalar",
+        "pastry": "hamur işleri"
       },
       "speciality": {
         "general": "genel tıp",
@@ -2576,7 +2580,10 @@
         "oncology": "onkoloji",
         "homeopathy": "homeopati",
         "nephrology": "nefroloji",
-        "psychotherapy": "psikoterapi"
+        "psychotherapy": "psikoterapi",
+        "child_psychiatry": "çocuk psikiyatrisi",
+        "oral_surgery": "ağız ve çene cerrahisi",
+        "plastic_surgery": "plastik cerrahi"
       },
       "sport": {
         "multi": "birden çok spor",

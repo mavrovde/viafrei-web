@@ -2561,7 +2561,8 @@
       "car_wash": "automobilių plovykla",
       "shop": "parduotuvė",
       "fuels": "Degalai",
-      "network": "Tinklas"
+      "network": "Tinklas",
+      "carpool": "vietos bendroms kelionėms"
     },
     "value": {
       "yes": "taip",
@@ -2642,7 +2643,10 @@
         "juice": "sultys",
         "falafel": "falafeliai",
         "tapas": "tapas",
-        "sushi": "sušiai"
+        "sushi": "sušiai",
+        "brunch": "vėlyvieji pusryčiai",
+        "fried_food": "kepti riebaluose patiekalai",
+        "pastry": "bandelės"
       },
       "speciality": {
         "general": "bendroji medicina",
@@ -2672,7 +2676,10 @@
         "oncology": "onkologija",
         "homeopathy": "homeopatija",
         "nephrology": "nefrologija",
-        "psychotherapy": "psichoterapija"
+        "psychotherapy": "psichoterapija",
+        "child_psychiatry": "vaikų psichiatrija",
+        "oral_surgery": "burnos ir žandikaulių chirurgija",
+        "plastic_surgery": "plastinė chirurgija"
       },
       "sport": {
         "multi": "kelios sporto šakos",

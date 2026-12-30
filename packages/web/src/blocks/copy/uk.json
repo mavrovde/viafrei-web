@@ -2581,7 +2581,8 @@
       "car_wash": "мийка",
       "shop": "магазин",
       "fuels": "Пальне",
-      "network": "Мережа"
+      "network": "Мережа",
+      "carpool": "місця для спільних поїздок"
     },
     "value": {
       "yes": "так",
@@ -2662,7 +2663,10 @@
         "juice": "соки",
         "falafel": "фалафель",
         "tapas": "тапас",
-        "sushi": "суші"
+        "sushi": "суші",
+        "brunch": "бранч",
+        "fried_food": "смажені страви",
+        "pastry": "випічка"
       },
       "speciality": {
         "general": "загальна медицина",
@@ -2692,7 +2696,10 @@
         "oncology": "онкологія",
         "homeopathy": "гомеопатія",
         "nephrology": "нефрологія",
-        "psychotherapy": "психотерапія"
+        "psychotherapy": "психотерапія",
+        "child_psychiatry": "дитяча психіатрія",
+        "oral_surgery": "щелепно-лицева хірургія",
+        "plastic_surgery": "пластична хірургія"
       },
       "sport": {
         "multi": "кілька видів спорту",

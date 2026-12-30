@@ -2561,7 +2561,8 @@
       "car_wash": "autoumyváreň",
       "shop": "obchod",
       "fuels": "Palivá",
-      "network": "Sieť"
+      "network": "Sieť",
+      "carpool": "miesta pre spolujazdu"
     },
     "value": {
       "yes": "áno",
@@ -2642,7 +2643,10 @@
         "juice": "džúsy",
         "falafel": "falafel",
         "tapas": "tapas",
-        "sushi": "sushi"
+        "sushi": "sushi",
+        "brunch": "brunch",
+        "fried_food": "vyprážané jedlá",
+        "pastry": "pečivo"
       },
       "speciality": {
         "general": "všeobecné lekárstvo",
@@ -2672,7 +2676,10 @@
         "oncology": "onkológia",
         "homeopathy": "homeopatia",
         "nephrology": "nefrológia",
-        "psychotherapy": "psychoterapia"
+        "psychotherapy": "psychoterapia",
+        "child_psychiatry": "detská psychiatria",
+        "oral_surgery": "ústna a čeľustná chirurgia",
+        "plastic_surgery": "plastická chirurgia"
       },
       "sport": {
         "multi": "viac športov",

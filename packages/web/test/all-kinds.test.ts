@@ -159,6 +159,28 @@ describe("values as they are stated", () => {
     for (const raw of ["Mo-Fr 11:00+", "bis 22 Uhr", "SH off", "Mo-Fr 11:00-14:00; Aug off"]) expect(more({ kitchen_hours: raw })).toBe(`Alle Angaben Küchenzeiten „${raw}“`);
     expect(more({ level: "0;1", network: "A-Netz; B-Netz" })).toBe("Alle Angaben Ebene (0 = Erdgeschoss) 0, 1 Netz A-Netz, B-Netz");
   });
+  it("whom a vehicle or a thing is kept for, and that there is a rule we do not know", () => {
+    const names = { hgv: "Lkw", bus: "Reisebusse", motorcar: "Pkw", motorhome: "Wohnmobile", motorcycle: "Motorräder", caravan: "Wohnwagen", toilets: "Toiletten", shower: "Dusche" } as const;
+    for (const [fact, label] of Object.entries(names)) {
+      expect(["customers", "permit", "destination"].map((w) => more({ [fact]: w })), fact).toEqual(["Kunden", "Inhaber einer Parkberechtigung", "Besucher"].map((who) => `Alle Angaben ${label} nur für ${who}`));
+      expect(more({ [fact]: "private" }), fact).toBe(`Alle Angaben ${label} privat, nur mit Erlaubnis des Eigentümers`);
+    }
+    for (const fact of ["hgv", "bus", "motorcar", "motorhome", "motorcycle", "caravan"]) expect(more({ [fact]: "tuesdays" })).toMatch(/^Alle Angaben .+ mit einer Regel, die wir nicht kennen$/u);
+    expect(lines({ moreFacts: { toilets: "customers" } }, "fuel")).toEqual(["Toiletten: nur für Kunden"]);
+    expect(more({ toilets_wheelchair: "designated" })).toBe("Alle Angaben Ja Rollstuhltoilette");
+    expect(more({ access_condition: "customers @ (Mo-Fr 08:00-18:00); no" })).toBe("Alle Angaben Zugang nein · nur für Kunden: Mo–Fr 08:00–18:00");
+    expect(more({ access_condition: "tuesdays @ (Su)" })).toBe("Alle Angaben Zugang tuesdays @ (Su)");
+  });
+  it("free with words of its own shows them on the card too", () => {
+    const of = (text: string): string[] => lines({ fee: { charged: false, text, hours: null, condition: null } }, "carPark");
+    expect([of("kostenlos nur bis 1 h"), of("kostenlos")]).toEqual([["Kostenlos · „kostenlos nur bis 1 h“"], ["Kostenlos"]]);
+    expect(fold({ fee: { charged: false, text: "kostenlos nur bis 1 h", hours: null, condition: null } }, "carPark")).toContain("Preis kostenlos · „kostenlos nur bis 1 h“");
+  });
+  it("a narrower word is not said as a wider one that is untrue of it", () => {
+    expect(more({ speciality: "child_psychiatry;plastic_surgery;dental_oral_maxillo_facial_surgery" })).toBe("Alle Angaben Fachgebiet Kinder- und Jugendpsychiatrie, Plastische Chirurgie, Mund-, Kiefer- und Gesichtschirurgie");
+    expect([more({ park_ride: "hov" }), more({ park_ride: "train;hov" }), more({ park_ride: "bus" })]).toEqual(["Ja Plätze für Fahrgemeinschaften", "Ja Park and Ride, Plätze für Fahrgemeinschaften", "Ja Park and Ride"].map((x) => `Alle Angaben ${x}`));
+    expect(lines({ cuisine: ["brunch", "fried_food", "pastry"] }, "food")).toEqual(["Küche: Brunch, Frittiertes, Gebäck"]);
+  });
   it("a dessert is no cake", () => {
     expect(lines({ cuisine: ["dessert", "cake"] }, "food")).toEqual(["Küche: Desserts, Kuchen"]);
   });
@@ -199,7 +221,7 @@ describe("the open lists", () => {
     const said = means.map((m) => text(factsHtml(lang, factsOf({ payment: { accepted: [m], refused: [] } }, NOW, "shop"), NOW)));
     expect(new Set(said).size).toBe(means.length);
   });
-  it.each<[string, string | number]>([["sauna", "yes"], ["organic", "somewhat"], ["sport", "quidditch"], ["speciality", "constructor"], ["constructor", "yes"], ["stars", "many"], ["wheelchair", "designated"], ["hgv", "tuesdays"], ["organic", " "], ["dogs", "designated"]])("a name or a word nobody here knows says nothing, not even that it is not stated: %s=%s", (name, v) => {
+  it.each<[string, string | number]>([["sauna", "yes"], ["organic", "somewhat"], ["sport", "quidditch"], ["speciality", "constructor"], ["constructor", "yes"], ["stars", "many"], ["wheelchair", "designated"], ["organic", " "], ["dogs", "designated"]])("a name or a word nobody here knows says nothing, not even that it is not stated: %s=%s", (name, v) => {
     expect(fold({ operator: "X", moreFacts: { [name]: v } }, "other")).toBe("Alle Angaben Betreiber X");
     expect(moreLabel("de", name) === null || moreSaid("de", name, v) === null).toBe(true);
   });
