@@ -5,7 +5,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 import { describe, expect, it } from "vitest";
 import { REQUIRED_JOBS } from "../scripts/ci-gate.js";
 import { REPO } from "./helpers.js";
@@ -167,6 +167,9 @@ const runStep = (script: string, env: Record<string, string>): { status: number;
 /** A job's `if:` without the YAML quotes. */
 const condOf = (t: string, id: string): string => jobIf(job(t, id)).replace(/^"(.*)"$/u, "$1");
 
+/** The one step that installs the browser, for every job that opens a page. */
+const CHROMIUM = ".github/actions/chromium/action.yml";
+
 describe("the workflows", () => {
   it("are the six this repository runs", () => {
     expect(files).toEqual(["ci.yml", "mutation.yml", "pre-release.yml", "release-please.yml", "release.yml", "security.yml"]);
@@ -174,10 +177,11 @@ describe("the workflows", () => {
 
   it("pin every action by a full commit sha, with its version beside it, and the sha the siblings pin", () => {
     let n = 0;
-    for (const f of files) {
-      for (const line of text(f).split("\n")) {
+    for (const [f, t] of [...files.map((x) => [x, text(x)] as const), [CHROMIUM, read(CHROMIUM)] as const]) {
+      for (const line of t.split("\n")) {
         const m = /^\s*(?:-\s+)?uses:\s*(\S+)(.*)$/u.exec(line);
-        if (m === null) continue;
+        // the repository's own step, of the same commit
+        if (m === null || m[1] === `./${dirname(CHROMIUM)}`) continue;
         n++;
         const [action, sha] = (m[1] ?? "").split("@");
         expect(sha, `${f}: ${line.trim()}`).toMatch(/^[0-9a-f]{40}$/u);
@@ -458,7 +462,7 @@ describe("the workflows", () => {
 
   it("run the browser suite, the budgets, the visual gate, the DAST scan and the mutants in pre-release.yml, and nowhere else", () => {
     const pre = text("pre-release.yml");
-    for (const s of ["npm run web:e2e", "npm run web:browsers", "npm run web:build", "npm run web:budget", "npm run web:lighthouse", "npm run web:latency", "npm run web:visual", "scripts/zap-scan.sh", "scripts/web-i18n-mutation.sh"]) {
+    for (const s of ["npm run web:e2e", "uses: ./.github/actions/chromium", "npm run web:build", "npm run web:budget", "npm run web:lighthouse", "npm run web:latency", "npm run web:visual", "scripts/zap-scan.sh", "scripts/web-i18n-mutation.sh"]) {
       expect(pre.includes(s) || pre.includes(s.replace("npm run ", "\" npm run ")), s).toBe(true);
       for (const f of files.filter((x) => x !== "pre-release.yml")) expect(text(f), `${f} runs ${s}`).not.toContain(s);
     }
@@ -480,22 +484,30 @@ describe("the workflows", () => {
     for (const [id, steps] of [["web-e2e", ["npm run web:e2e"]], ["web-weight", ["npm run web:budget", "npm run web:latency"]], ["web-lighthouse", ["npm run web:lighthouse"]], ["web-visual", ["npm run web:visual -- --shard"]]] as const) {
       const w = job(pre, id);
       let at = -1;
-      for (const st of ["npm ci --ignore-scripts", "npm run pinned", "npm run web:browsers", "npm run web:build", ...steps]) {
+      for (const st of ["npm ci --ignore-scripts", "npm run pinned", "uses: ./.github/actions/chromium", "npm run web:build", ...steps]) {
         const i = w.indexOf(st);
         expect(i, `${id} runs ${st} after the step before`).toBeGreaterThan(at);
         at = i;
       }
-      // Chromium's download is kept by Playwright's version alone, restored after the lockfile's install and before the browser's
-      const kept = w.indexOf("uses: actions/cache@");
-      expect(kept, `${id} restores Chromium`).toBeGreaterThan(w.indexOf("npm ci --ignore-scripts"));
-      expect(kept, id).toBeLessThan(w.indexOf("npm run web:browsers"));
-      expect(w, id).toContain("          path: ~/.cache/ms-playwright\n          key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}\n");
-      expect(w, `${id}: a failed read of the version is red`).toContain("          version=$(node -p 'require(\"playwright/package.json\").version')\n          echo \"version=$version\" >> \"$GITHUB_OUTPUT\"\n");
-      expect(w.split("uses: actions/cache").length - 1, `${id}: no other cache`).toBe(1);
-      expect(w, `${id}: another version's browser`).not.toMatch(/\n {10}restore-keys:/u);
+      expect(w, `${id}: no cache of its own, the browser by the shared step alone`).not.toMatch(/actions\/cache|web:browsers/u);
       if (id !== "web-visual") expect(w, `${id}: no step is conditional`).not.toMatch(/\n {8}if:/u);
       expect(w, id).not.toMatch(/cache: npm/u);
     }
+  });
+
+  it("install the browser in one step, of Playwright's version alone, with a time limit and a second try", () => {
+    const step = read(CHROMIUM);
+    for (const f of files) expect(text(f), f).not.toContain("web:browsers");
+    // the download is kept by that version, restored before the install; another version's browser is never taken
+    expect(step.indexOf("uses: actions/cache@")).toBeGreaterThan(step.indexOf("require(\"playwright/package.json\").version"));
+    expect(step.indexOf("npm run web:browsers")).toBeGreaterThan(step.indexOf("uses: actions/cache@"));
+    expect(step).toContain("path: ~/.cache/ms-playwright\n        key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}\n");
+    expect(step, "a failed read of the version is red").toContain("version=$(node -p 'require(\"playwright/package.json\").version')\n        echo \"version=$version\" >> \"$GITHUB_OUTPUT\"\n");
+    expect(step).not.toMatch(/^\s+(?:restore-keys|if|continue-on-error):/mu);
+    // two tries of four minutes stay inside a job's fifteen with the suite after a first that hung
+    expect(/timeout --kill-after=10s (\d+)s npm run web:browsers/u.exec(step)?.[1]).toBe("240");
+    expect(step).toContain("for try in 1 2; do");
+    expect(step.trimEnd().endsWith("exit 1"), "both tries gone is red").toBe(true);
   });
 
   it("gather every job of the pre-release run in one fan-in that only successes pass", () => {

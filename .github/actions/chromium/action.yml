@@ -1,0 +1,30 @@
+name: Chromium for the browser checks
+description: >-
+  Playwright's own Chromium with its system packages, in the lockfile's version, never "latest"; no other browser. The one
+  place that installs it, for every job that opens a page.
+runs:
+  using: composite
+  steps:
+    # The download is kept by that version: the install below fetches the browser only where the cache holds none, and
+    # always installs the system packages. No restore-keys: another version's browser is never taken.
+    - name: Playwright's version
+      id: playwright
+      shell: bash
+      # read first: inside the echo a failed read would pass and leave a key without a version
+      run: |
+        version=$(node -p 'require("playwright/package.json").version')
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+    - name: Chromium of that version, kept from an earlier run
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}
+    - name: Install Chromium, a download that hangs asked for once more
+      shell: bash
+      # it takes under a minute; one that hung held its job for the job's whole 15 minutes
+      run: |
+        for try in 1 2; do
+          if timeout --kill-after=10s 240s npm run web:browsers; then exit 0; fi
+          echo "::warning::the browser's install did not end well (try $try of 2)"
+        done
+        exit 1

@@ -60,23 +60,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run pinned
-      # The browsers are Playwright's own, with their system dependencies; the version comes from the
-      # lockfile, never "latest". Chromium only; no other browser is installed.
-      # The download is kept by that version: the install below fetches the browser only where the cache holds none, and
-      # always installs the system packages. No restore-keys: another version's browser is never taken.
-      - name: Playwright's version
-        id: playwright
-        # read first: inside the echo a failed read would pass and leave a key without a version
-        run: |
-          version=$(node -p 'require("playwright/package.json").version')
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Chromium of that version, kept from an earlier run
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}
-      - name: Install Chromium for the browser checks
-        run: npm run web:browsers
+      - uses: ./.github/actions/chromium
       - name: The site builds
         run: npm run web:build
       - name: Browser suite (CSP, consent, tiles, legal, routes, links, hreflang, axe in both schemes), one shard
@@ -101,19 +85,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run pinned
-      - name: Playwright's version
-        id: playwright
-        # read first: inside the echo a failed read would pass and leave a key without a version
-        run: |
-          version=$(node -p 'require("playwright/package.json").version')
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Chromium of that version, kept from an earlier run
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}
-      - name: Install Chromium for the browser checks
-        run: npm run web:browsers
+      - uses: ./.github/actions/chromium
       - name: The site builds
         run: npm run web:build
       - name: Page weight (raw ≤ 700 KB, gzip < 200 KB, 2 requests, no third party)
@@ -138,19 +110,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run pinned
-      - name: Playwright's version
-        id: playwright
-        # read first: inside the echo a failed read would pass and leave a key without a version
-        run: |
-          version=$(node -p 'require("playwright/package.json").version')
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Chromium of that version, kept from an earlier run
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}
-      - name: Install Chromium for the browser checks
-        run: npm run web:browsers
+      - uses: ./.github/actions/chromium
       - name: The site builds
         run: npm run web:build
       - name: Lighthouse (perf ≥ 95, a11y 100, SEO ≥ 95, best ≥ 95, median of 5)
@@ -173,19 +133,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run pinned
-      - name: Playwright's version
-        id: playwright
-        # read first: inside the echo a failed read would pass and leave a key without a version
-        run: |
-          version=$(node -p 'require("playwright/package.json").version')
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Chromium of that version, kept from an earlier run
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: chromium-${{ runner.os }}-${{ runner.arch }}-playwright-${{ steps.playwright.outputs.version }}
-      - name: Install Chromium for the browser checks
-        run: npm run web:browsers
+      - uses: ./.github/actions/chromium
       - name: The site builds
         run: npm run web:build
       # The baselines are Linux renders of the Playwright container (docs/RELEASING.md); when none
