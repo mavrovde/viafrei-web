@@ -19,7 +19,7 @@ import { momentText } from "../../shared/moments.js";
 import { creditsOfSeveral, oncePerText, withNotesOf } from "../../shared/credit-lines.js";
 import type { Lang } from "../../site/pages.js";
 import { addressOf, streetLine } from "./address.js";
-import { chargingStateHtml, mapLinkOf } from "./block.js";
+import { chargingStateHtml, mapLinkOf, siteFacts } from "./block.js";
 import { chargingFactsOf, headAttrs } from "./head.js";
 import { nearHtml, nearShown } from "./near.js";
 import { offerSentences } from "./offer.js";
@@ -45,7 +45,7 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
   const near = nearShown(reads.near, s);
   const credits = creditsOwed(reads, near.map((n) => n.family), familiesOf(w));
   const answers = [reads.site.meta, reads.near?.meta, reads.location?.meta] as const;
-  const attrs = headAttrs({ heading, title, description, name, street: streetLine(s.street, s.number), postcode: s.postcode, city: s.city, slug: reads.slug });
+  const attrs = headAttrs({ heading, title, description, name, street: streetLine(s.street, s.number), postcode: s.postcode, city: s.city, slug: reads.slug, facts: siteFacts(s, now) });
   const sources = creditsOfSeveral(lang, answers, oncePerText(withNotesOf(answers[0], answers), credits), { adapted: false });
   const state = chargingStateHtml(lang, s, now);
   return (

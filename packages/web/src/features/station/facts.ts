@@ -8,6 +8,8 @@ export type StationFacts = {
   readonly stepless: "yes" | "partial" | "no" | null;
   /** The facilities the register states it has, in the page's words. */
   readonly amenities: readonly string[];
+  /** Its service telephone, as the register states it. */
+  readonly phone?: string | null;
   /** #1087: whose record the facts are — DB StaDa's, or the zHV's for a railway station StaDa does not list. */
   readonly source: "db_stada" | "delfi_zhv";
   /** #1095: the Land in the page's language and its two-digit key (the breadcrumb's middle and the lead), or null. */

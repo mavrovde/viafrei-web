@@ -63,5 +63,7 @@ export const listFormat = memo<Intl.ListFormatOptions, Intl.ListFormat>(() => In
 /** `new Intl.PluralRules(locale, options)`, kept. */
 export const pluralRules = memo<Intl.PluralRulesOptions, Intl.PluralRules>(() => Intl.PluralRules);
 
+/** `new Intl.DisplayNames(locale, options)`, kept. */
+export const displayNames = memo<Intl.DisplayNamesOptions, Intl.DisplayNames>(() => Intl.DisplayNames as unknown as Ctor<Intl.DisplayNamesOptions, Intl.DisplayNames>);
 /** `new Intl.RelativeTimeFormat(locale, options)`, kept. */
 export const relativeTimeFormat = memo<Intl.RelativeTimeFormatOptions, Intl.RelativeTimeFormat>(() => Intl.RelativeTimeFormat);

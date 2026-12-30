@@ -32,7 +32,7 @@ function servicesOf(lang: Lang, facilities: Row, now: Date): readonly string[] {
     if (desk === null || !Object.hasOwn(desks, desk)) return [];
     const point = str(s["meetingPoint"]);
     const said = [help !== null && isHelp(s) ? saidHtml(lang, help) : "", s["onSite"] === true ? esc(c.staff.onSite) : s["onSite"] === false ? esc(c.staff.comes) : "", point === null ? "" : `${esc(c.staff.meeting)}: ${saidHtml(lang, point)}`];
-    const f = placeFactsOf(s, now);
+    const f = placeFactsOf(s, now, "hours");
     return [line(desks[desk] ?? "", `${sub(said.filter((t) => t !== "").join(" · "))}${nowHtml(lang, f, now)}${factsHtml(lang, f, now)}`)];
   });
   return [...(phone === null ? [] : [line(c.phone, sub(phoneHtml(phone)))]), ...(help === null || staffed.some(isHelp) ? [] : [line(c.desks.mobility_service, sub(saidHtml(lang, help)))]), ...staff];

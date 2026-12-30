@@ -5,7 +5,9 @@
  */
 import { instant } from "../../blocks/common.js";
 import { arr, count, isObj, num, objOf, objs, str, strs } from "../../shared/json.js";
+import type { MoreFacts } from "./more.js";
 import { type Rule, ruleOf } from "./rule.js";
+import type { Group } from "./table.js";
 
 type Row = Readonly<Record<string, unknown>>;
 type Stated<T> = T | null | undefined;
@@ -21,10 +23,17 @@ type Hours = {
   readonly exceptions: readonly HoursException[];
   readonly text: string | null;
 };
-type Fee = { readonly charged: boolean | null; readonly text: string | null; readonly hours: string | null };
+type Fee = { readonly charged: boolean | null; readonly text: string | null; readonly hours: string | null; /** In OpenStreetMap's notation. */ readonly condition: string | null };
 type Stay = { readonly unlimited: boolean; readonly minutes: number | null; readonly text: string | null };
 
+/** The greatest height of a vehicle; null: it is stated that there is no limit. */
+type Height = { readonly centimetres: number | null };
+type Payment = { readonly accepted: readonly string[]; readonly refused: readonly string[] };
+const WHEELCHAIR = ["yes", "limited", "no", "designated"] as const;
+
 export type PlaceFacts = {
+  /** Which facts matter for the place (`table.ts`). */
+  readonly group: Group;
   readonly rule: Rule;
   /** Open or closed now; null where the hours do not say it. */
   readonly now: { readonly open: boolean; /** When that changes. */ readonly next: Date | null } | null;
@@ -36,8 +45,19 @@ export type PlaceFacts = {
   readonly bays: Stated<number>;
   readonly address: Stated<string>;
   readonly operator: Stated<string>;
+  readonly brand: Stated<string>;
+  readonly maxHeight: Stated<Height>;
+  readonly payment: Stated<Payment>;
+  /** Undefined too for a word the site does not know. */
+  readonly wheelchair: Stated<(typeof WHEELCHAIR)[number]>;
+  /** In OpenStreetMap's words. */
+  readonly cuisine: Stated<readonly string[]>;
+  readonly phone: Stated<string>;
+  readonly website: Stated<string>;
+  /** The facts of its kind (`moreFacts`), empty where none is stated. */
+  readonly more: MoreFacts | undefined;
   readonly note: Stated<string>;
-  /** When the source last changed the statement; `read`, when we last read it. */
+  /** When the statement was last confirmed on the spot, else when its source last changed it; `read`, when we last read it. */
   readonly updated: Date | null;
   readonly read: Date | null;
 };
@@ -63,8 +83,8 @@ function hoursOf(v: unknown): Hours | null {
 }
 function feeOf(v: unknown): Fee | null {
   if (!isObj(v)) return null;
-  const fee = { charged: typeof v["charged"] === "boolean" ? v["charged"] : null, text: str(v["text"]), hours: str(v["hours"]) };
-  return fee.charged === null && fee.text === null && fee.hours === null ? null : fee;
+  const fee = { charged: typeof v["charged"] === "boolean" ? v["charged"] : null, text: str(v["text"]), hours: str(v["hours"]), condition: str(v["condition"]) };
+  return fee.charged === null && fee.text === null && fee.hours === null && fee.condition === null ? null : fee;
 }
 function stayOf(v: unknown): Stay | null {
   if (!isObj(v)) return null;
@@ -76,6 +96,19 @@ const positive = (v: unknown): number | null => {
   const n = num(v);
   return n !== null && n > 0 ? n : null;
 };
+function heightOf(v: unknown): Height | null {
+  if (!isObj(v)) return null;
+  const centimetres = positive(v["centimetres"]);
+  return v["unlimited"] === true ? { centimetres: null } : centimetres === null ? null : { centimetres };
+}
+function paymentOf(v: unknown): Payment | null {
+  if (!isObj(v)) return null;
+  const said = { accepted: strs(v["accepted"]), refused: strs(v["refused"]) };
+  return said.accepted.length + said.refused.length === 0 ? null : said;
+}
+const listOf = (v: unknown): readonly string[] | null => (strs(v).length === 0 ? null : strs(v));
+const wheelchairOf = (v: unknown): PlaceFacts["wheelchair"] => (v === null ? null : WHEELCHAIR.find((w) => w === v));
+const moreOf = (v: unknown): MoreFacts => Object.fromEntries(Object.entries(objOf(v) ?? {}).filter((e): e is [string, string | number] => str(e[1]) !== null || num(e[1]) !== null));
 
 /** "Street 1, 12345 Town" of its parts; null when none is stated. */
 function addressText(street: unknown, no: unknown, zip: unknown, town: unknown): string | null {
@@ -103,11 +136,12 @@ function nowOf(x: Row, now: Date): PlaceFacts["now"] {
 
 const OPENING = ["openingState", "openUntil", "opensAt", "openingHours"] as const;
 /** The facts of the opening alone, for a row whose other facts its card says in a form of its own; none from an answer without the hours. */
-export const openingOf = (x: Row, now: Date): PlaceFacts => factsOf(x["openingHours"] === undefined ? {} : Object.fromEntries(OPENING.map((k) => [k, x[k]])), now);
+export const openingOf = (x: Row, now: Date): PlaceFacts => factsOf(x["openingHours"] === undefined ? {} : Object.fromEntries(OPENING.map((k) => [k, x[k]])), now, "hours");
 
 /** The facts a row of an answer states. */
-export function factsOf(x: Row, now: Date): PlaceFacts {
+export function factsOf(x: Row, now: Date, group: Group): PlaceFacts {
   return {
+    group,
     rule: ruleOf(x),
     now: nowOf(x, now),
     hours: field(x, "openingHours", hoursOf),
@@ -117,8 +151,17 @@ export function factsOf(x: Row, now: Date): PlaceFacts {
     bays: field(x, "capacityDisabled", count),
     address: addressOf(x),
     operator: field(x, "operator", str),
+    // a name that holds the brand has said it
+    brand: plain(str(x["name"]) ?? "").includes(plain(str(x["brand"]) ?? " ")) && str(x["brand"]) !== null ? undefined : field(x, "brand", str),
+    maxHeight: field(x, "maxHeight", heightOf),
+    payment: field(x, "payment", paymentOf),
+    wheelchair: wheelchairOf(x["wheelchair"]),
+    cuisine: field(x, "cuisine", listOf),
+    phone: field(x, "phone", str),
+    website: field(x, "website", str),
+    more: x["moreFacts"] === undefined ? undefined : moreOf(x["moreFacts"]),
     note: field(x, "note", str),
-    updated: instant(x["factsUpdatedAt"]),
+    updated: instant(x["factsStatedOn"]) ?? instant(x["factsUpdatedAt"]),
     read: instant(x["factsReadAt"]),
   };
 }

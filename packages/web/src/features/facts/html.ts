@@ -1,7 +1,7 @@
 /**
- * How a card shows the facts of a place, the same for every kind of place: the rule beside the name (`ruleHtml`), a line
- * with the one or two that matter now (`nowHtml`), and behind one tap all of them, with those its source does not state
- * named as such (`factsHtml`).
+ * How a card shows the facts of a place, the same for every kind of place: the rule beside the name (`ruleHtml`), the one
+ * or two lines its kind asks for (`nowHtml`, `table.ts`), and behind one tap all of them, with those that matter for the
+ * kind and that its source does not state named as such (`factsHtml`).
  */
 import { esc } from "@viafrei/design";
 import { berlinWhen } from "../../blocks/common.js";
@@ -13,8 +13,12 @@ import { numberFormat } from "../../lib/intl-formats.js";
 import { moreFold } from "../../shared/folds.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
+import { conditionHtml, durationText } from "./condition.js";
 import { type PlaceFacts, WEEK, weekOf } from "./facts.js";
+import { websiteUrl } from "./graph.js";
+import { cuisineText, listed, moreLabel, moreRows, moreSaid } from "./more.js";
 import { ruleText, type Rule } from "./rule.js";
+import { type FactName, linesOf } from "./table.js";
 
 /** Who may use the place, to stand right after its name; "" when nothing is stated. */
 export function ruleHtml(lang: Lang, r: Rule): string {
@@ -22,10 +26,10 @@ export function ruleHtml(lang: Lang, r: Rule): string {
   return said === null ? "" : `<span class="pcard__rule">${esc(said)}</span>`;
 }
 
-/** How many of the facts the line under the name says. */
-const NOW_FACTS = 2;
 /** Statements older than this many years are dated beside the line. */
 const OLD_YEARS = 3;
+/** How many kitchens a card's line names; the fold names all. */
+const CUISINES_SHOWN = 3;
 
 function openText(lang: Lang, f: PlaceFacts, now: Date): string | null {
   const c = BLOCKS_COPY[lang].facts;
@@ -38,19 +42,70 @@ const feeWord = (lang: Lang, charged: boolean | null | undefined): string | null
 function stayWords(lang: Lang, f: PlaceFacts): string | null {
   const stay = f.maxStay ?? null;
   if (stay === null || stay.unlimited) return stay === null ? null : BLOCKS_COPY[lang].facts.unlimited;
-  if (stay.minutes === null) return null;
-  const [n, unit] = stay.minutes % 1440 === 0 ? [stay.minutes / 1440, "day"] : stay.minutes % 60 === 0 ? [stay.minutes / 60, "hour"] : [stay.minutes, "minute"];
-  return numberFormat(TAGS[lang], { style: "unit", unit, unitDisplay: "long" }).format(n);
+  return stay.minutes === null ? null : durationText(lang, stay.minutes);
+}
+function heightText(lang: Lang, f: PlaceFacts): string | null {
+  const h = f.maxHeight ?? null;
+  if (h === null) return null;
+  return h.centimetres === null ? BLOCKS_COPY[lang].facts.unlimited : numberFormat(TAGS[lang], { style: "unit", unit: "meter", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(h.centimetres / 100);
+}
+const PAY_NAMES: Readonly<Record<string, string>> = { girocard: "girocard", visa: "Visa", mastercard: "Mastercard", maestro: "Maestro", american_express: "American Express", apple_pay: "Apple Pay", google_pay: "Google Pay" };
+/** The means of payment; one the site does not know is another one. */
+function payText(lang: Lang, means: readonly string[]): string {
+  const words: Readonly<Record<string, string>> = { ...BLOCKS_COPY[lang].facts.word.payment, ...PAY_NAMES };
+  return listed(means.map((m) => (Object.hasOwn(words, m) ? words[m] : undefined) ?? BLOCKS_COPY[lang].facts.word.payment.other));
 }
 
-/** The line under the name: whether it is open and until when, the price, the longest stay, the first two stated; with their year when they are old. */
+/** What a fact is called. */
+function labelOf(lang: Lang, name: FactName): string {
+  const c = BLOCKS_COPY[lang];
+  const { label } = c.facts;
+  const own: Partial<Record<FactName, string>> = { who: label.who, open: label.hours, fee: label.price, maxStay: label.maxStay, spaces: label.spaces, bays: label.bays, address: c.mw.ask.address, operator: c.place.chargingFilter.operator };
+  return own[name] ?? moreLabel(lang, name) ?? "";
+}
+
+/** A fact in few words for a card's line, as markup; null where it is not stated, or says nothing one can choose by. */
+function shortHtml(lang: Lang, f: PlaceFacts, name: FactName, now: Date): string | null {
+  const c = BLOCKS_COPY[lang];
+  const said = (t: string | null): string | null => (t === null ? null : esc(capital(lang, t)));
+  const named = (t: string | null): string | null => (t === null ? null : esc(`${capital(lang, labelOf(lang, name))}: ${t}`));
+  switch (name) {
+    case "open": return said(openText(lang, f, now));
+    case "fee": return said(feeWord(lang, f.fee?.charged));
+    case "maxStay": return f.maxStay?.unlimited === true ? null : named(stayWords(lang, f));
+    case "maxHeight": return (f.maxHeight?.centimetres ?? null) === null ? null : named(heightText(lang, f));
+    case "spaces": return (f.spaces ?? null) === null ? null : esc(fill(c.place.parking.spaces, { n: f.spaces ?? 0 }));
+    case "bays": return (f.bays ?? 0) === 0 ? null : named(numberFormat(TAGS[lang]).format(f.bays ?? 0));
+    case "wheelchair": return (f.wheelchair ?? null) === null ? null : named(c.facts.value[f.wheelchair ?? "no"]);
+    case "payment": return (f.payment?.accepted.length ?? 0) === 0 ? null : named(payText(lang, f.payment?.accepted ?? []));
+    case "cuisine": return named(cuisineText(lang, f.cuisine ?? [], CUISINES_SHOWN));
+    case "brand": return (f.brand ?? null) === null ? null : nameHtml(f.brand ?? "");
+    case "who":
+    case "operator":
+    case "address": return null;
+    default: {
+      const v = f.more?.[name];
+      const more = v === undefined ? null : moreSaid(lang, name, v);
+      if (more === null || ("flag" in more && more.flag === "no")) return null;
+      const label = esc(capital(lang, labelOf(lang, name)));
+      return "html" in more ? `${label}: ${more.html}` : more.flag === "yes" ? label : `${label}: ${esc(c.facts.value[more.flag])}`;
+    }
+  }
+}
+
+/** Whether the statement is older than `OLD_YEARS`. */
+function isOld(f: PlaceFacts, now: Date): boolean {
+  const today = berlinDayOf(now);
+  return f.updated !== null && berlinDayOf(f.updated) < `${String(Number(today.slice(0, 4)) - OLD_YEARS)}${today.slice(4)}`;
+}
+/** The lines under the name: whether one can go there now and may, then what helps to choose, each fact its source states; the last with their year when they are old. */
 export function nowHtml(lang: Lang, f: PlaceFacts, now: Date): string {
-  const stay = f.maxStay?.unlimited === true ? null : stayWords(lang, f);
-  const said = [openText(lang, f, now), feeWord(lang, f.fee?.charged), stay === null ? null : `${BLOCKS_COPY[lang].facts.label.maxStay}: ${stay}`].filter((t) => t !== null).slice(0, NOW_FACTS);
-  if (said.length === 0) return "";
-  const year = f.updated === null ? null : Number(berlinDayOf(f.updated).slice(0, 4));
-  const dated = year !== null && Number(berlinDayOf(now).slice(0, 4)) - year > OLD_YEARS ? [`${BLOCKS_COPY[lang].facts.label.updated}: ${String(year)}`] : [];
-  return `<span class="pcard__sub pcard__now">${esc([...said, ...dated].map((t) => capital(lang, t)).join(" · "))}</span>`;
+  const { now: first, choose } = linesOf(f.group);
+  const lines = [first, choose].map((names) => names.flatMap((n) => shortHtml(lang, f, n, now) ?? [])).filter((l) => l.length > 0);
+  const last = lines.at(-1);
+  if (last === undefined) return "";
+  if (f.updated !== null && isOld(f, now)) last.push(esc(`${BLOCKS_COPY[lang].facts.label.updated}: ${berlinDayOf(f.updated).slice(0, 4)}`));
+  return lines.map((l) => `<span class="pcard__sub pcard__now">${l.join(" · ")}</span>`).join("");
 }
 
 /** When a closed place opens again, "closed, opens 06:00"; null when its hours do not say it. */
@@ -90,7 +145,9 @@ function feeHtml(lang: Lang, f: PlaceFacts): string | null {
   const fee = f.fee ?? null;
   if (fee === null) return null;
   const word = feeWord(lang, fee.charged);
-  return [word === null ? "" : esc(word), ...[fee.text, fee.hours].map((t) => (t === null ? "" : saidHtml(lang, t)))].filter((t) => t !== "").join(" · ");
+  const { value } = BLOCKS_COPY[lang].facts;
+  const charge = (v: string): string | null => (v === "yes" || v === "no" ? esc(feeWord(lang, v === "yes") ?? value[v]) : null);
+  return [word === null ? "" : esc(word), ...[fee.text, fee.hours].map((t) => (t === null ? "" : saidHtml(lang, t))), fee.condition === null ? "" : conditionHtml(lang, fee.condition, charge)].filter((t) => t !== "").join(" · ");
 }
 function stayHtml(lang: Lang, f: PlaceFacts): string | null {
   const words = stayWords(lang, f);
@@ -104,35 +161,65 @@ export function phoneHtml(phone: string): string {
   return digits === "" ? esc(phone) : `<a href="tel:${digits}" translate="no">${esc(phone)}</a>`;
 }
 
-/** A fact as the fold lists it: `html` null, its source does not state it; undefined, the answer does not have it. */
-type Line = { readonly label: string; readonly html: string | null | undefined };
-const shown = <T>(v: T | null | undefined, html: (v: T) => string | null): string | null | undefined => (v === undefined ? undefined : v === null ? null : html(v));
+/** Its numbers, one or several. */
+const phonesHtml = (phones: string): string => phones.split(";").map((p) => p.trim()).filter((p) => p !== "").map(phoneHtml).join(", ");
+/** A website by its host; null for an address that is none. */
+function websiteHtml(address: string): string | null {
+  const url = websiteUrl(address);
+  return url === null ? null : `<a href="${esc(url)}" rel="nofollow noopener noreferrer" translate="no">${esc(new URL(url).host.replace(/^www\./u, ""))}</a>`;
+}
+function paymentHtml(lang: Lang, f: PlaceFacts): string {
+  const { accepted = [], refused = [] } = f.payment ?? {};
+  return esc([accepted.length === 0 ? "" : payText(lang, accepted), refused.length === 0 ? "" : fill(BLOCKS_COPY[lang].facts.refused, { list: payText(lang, refused) })].filter((t) => t !== "").join(" · "));
+}
+
+/** A fact as the fold lists it: `html` null, its source does not state it; undefined, the answer does not have it, or says it in no word the site knows. `name`: its name in the table, for one that a kind may ask for. */
+type Line = { readonly name?: FactName; readonly label: string; readonly html: string | null | undefined };
+const shown = <T>(v: T | null | undefined, html: (v: T) => string | null): string | null | undefined => (v === undefined ? undefined : v === null ? null : (html(v) ?? undefined));
 
 /**
- * Every fact behind one tap, then the names of those not stated. "" where nothing is stated but what the card says already:
- * the rule beside the name, and when the record was read.
+ * Every fact behind one tap, then the names of those that matter for the kind and are not stated. A telephone and a website
+ * are never named as missing: an answer leaves some out that are stated. "" where nothing is stated but what the card says
+ * already: the rule beside the name, and when the record was read.
  */
 export function factsHtml(lang: Lang, f: PlaceFacts, now: Date): string {
   const c = BLOCKS_COPY[lang];
-  const { label } = c.facts;
+  const { label, name: names } = c.facts;
   const nf = (n: number): string => esc(numberFormat(TAGS[lang]).format(n));
+  const line = (name: FactName, html: string | null | undefined): Line => ({ name, label: labelOf(lang, name), html });
   const facts: readonly Line[] = [
-    { label: label.hours, html: shown(f.hours, () => hoursHtml(lang, f, now)) },
-    { label: label.price, html: shown(f.fee, () => feeHtml(lang, f)) },
-    { label: label.maxStay, html: shown(f.maxStay, () => stayHtml(lang, f)) },
-    { label: label.spaces, html: shown(f.spaces, nf) },
-    { label: label.bays, html: shown(f.bays, (n) => (n === 0 ? esc(c.facts.none) : nf(n))) },
-    { label: c.mw.ask.address, html: shown(f.address, nameHtml) },
-    { label: c.place.chargingFilter.operator, html: shown(f.operator, nameHtml) },
-    { label: label.note, html: shown(f.note, (t) => saidHtml(lang, t)) },
+    line("open", shown(f.hours, () => hoursHtml(lang, f, now))),
+    line("fee", shown(f.fee, () => feeHtml(lang, f))),
+    line("payment", shown(f.payment, () => paymentHtml(lang, f))),
+    line("maxStay", shown(f.maxStay, () => stayHtml(lang, f))),
+    line("maxHeight", shown(f.maxHeight, () => esc(heightText(lang, f) ?? ""))),
+    line("spaces", shown(f.spaces, nf)),
+    line("bays", shown(f.bays, (n) => (n === 0 ? esc(c.facts.none) : nf(n)))),
+    line("cuisine", shown(f.cuisine, (v) => { const t = cuisineText(lang, v); return t === null ? null : esc(t); })),
+    line("wheelchair", shown(f.wheelchair, (w) => esc(c.facts.value[w]))),
+    ...moreRows(lang, f.more ?? {}),
+    line("address", shown(f.address, nameHtml)),
+    line("operator", shown(f.operator, nameHtml)),
+    line("brand", shown(f.brand, nameHtml)),
+    { label: names.phone, html: shown(f.phone, phonesHtml) ?? undefined },
+    { label: names.website, html: shown(f.website, websiteHtml) ?? undefined },
+    { label: label.note, html: shown(f.note, (t) => saidHtml(lang, t)) ?? undefined },
   ];
   if (facts.every((x) => (x.html ?? null) === null)) return "";
   const said = ruleText(lang, f.rule);
-  const who: Line = { label: label.who, html: said !== null ? esc(said) : f.rule.who === null ? null : undefined };
+  const who = line("who", said !== null ? esc(said) : f.rule.who === null ? null : undefined);
   const day = (d: Date): string => esc(calendarDay(berlinDayOf(d), lang));
   const dated: readonly Line[] = f.updated !== null ? [{ label: label.updated, html: day(f.updated) }] : f.read !== null ? [{ label: label.read, html: day(f.read) }] : [];
+  const { now: first, choose, asks } = linesOf(f.group);
+  const asked: readonly FactName[] = [...first, ...choose, ...asks];
   const all = [who, ...facts, ...dated];
-  const rows = all.flatMap((x) => (typeof x.html === "string" ? [`<div><dt>${esc(x.label)}</dt><dd>${x.html}</dd></div>`] : []));
-  const missing = all.filter((x) => x.html === null).map((x) => x.label).join(", ");
+  const rows = all.flatMap((x) => (typeof x.html === "string" ? [`<div><dt>${esc(capital(lang, x.label))}</dt><dd>${x.html}</dd></div>`] : []));
+  const { more } = f;
+  const unstated = (n: FactName): boolean => {
+    const own = all.find((x) => x.name === n);
+    // one of `moreFacts`: not stated where the answer has such facts and this one is not among them
+    return own === undefined ? more !== undefined && more[n] === undefined : own.html === null;
+  };
+  const missing = [...new Set(asked)].filter(unstated).map((n) => labelOf(lang, n)).join(", ");
   return moreFold(esc(c.facts.more), `<dl class="pfacts">${rows.join("")}</dl>${missing === "" ? "" : `<p class="pcard__note">${esc(fill(c.facts.notStated, { list: missing }))}</p>`}`, "pfold");
 }

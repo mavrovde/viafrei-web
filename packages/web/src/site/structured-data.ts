@@ -42,6 +42,7 @@
  * Pure: a function of its arguments, so `test/structured-data.test.ts` parses
  * what every page and language would print.
  */
+import { openingSpecs } from "../shared/opening-spec.js";
 import { searchPath } from "./search.js";
 import { t } from "../i18n/index.js";
 import { BRIDGE_REPO, NPM_PACKAGE, SMITHERY_LISTING } from "./connect-prompts.js";
@@ -284,11 +285,15 @@ type EnergyJsonLdFacts = {
   /** The object's point; absent or null: no `geo`. */
   readonly lat?: number | null;
   readonly lon?: number | null;
+  /** What a charging site's page shows of the place beside its address: its telephone, its own web page and its hours (`shared/opening-spec.ts`). */
+  readonly phone?: string | null;
+  readonly website?: string | null;
+  readonly hours?: string | null;
 };
 
 /**
  * #1076: a charging site's graph — WebPage and BreadcrumbList, and the site as a `Place` (schema.org names no charging
- * station) with its name and postal address. No live figure: the graph is built from the name and the address alone,
+ * station) with its name and postal address, and the telephone, web page and opening hours its page shows. No live figure: the graph is built from these alone,
  * never from the page's HTML.
  *
  * A FUEL STATION'S PAGE (owner ruling 2026-12-21, recorded in this file's header; superseding #1167 S2 here): the station as a
@@ -303,12 +308,14 @@ export function energyJsonLd(kind: "charging" | "fuel", lang: Lang, name: string
   if (facts.postcode !== null) address["postalCode"] = facts.postcode;
   if (facts.city !== null) address["addressLocality"] = facts.city;
   const geo = kind === "fuel" && facts.lat != null && facts.lon != null ? { geo: { "@type": "GeoCoordinates", latitude: facts.lat, longitude: facts.lon } } : {};
+  const specs = kind === "charging" ? openingSpecs(facts.hours ?? null) : null;
+  const shown = kind === "fuel" ? {} : { ...(facts.phone == null ? {} : { telephone: facts.phone }), ...(facts.website == null ? {} : { url: facts.website }), ...(specs === null ? {} : { openingHoursSpecification: specs }) };
   return jsonLdText({
     "@context": "https://schema.org",
     "@graph": [
       ...siteNodes(lang),
       ...pageNodes(lang, { title, description }, path, energyCrumbs(kind, lang, name, path, kind === "fuel" ? board : null), id),
-      { "@type": kind === "fuel" ? "GasStation" : "Place", "@id": id, name, address, ...geo },
+      { "@type": kind === "fuel" ? "GasStation" : "Place", "@id": id, name, address, ...geo, ...shown },
     ],
   });
 }
@@ -335,6 +342,8 @@ export type StationJsonLdFacts = StationWhere & {
   readonly lat: number | null;
   readonly lon: number | null;
   readonly amenities: readonly string[];
+  /** The station's service telephone, which its card of the facilities shows. */
+  readonly phone?: string | null;
   readonly source?: "db_stada" | "delfi_zhv";
   /** #1095: the record's Stand — the WebPage's `dateModified` (when the station's own data last changed, never a live figure). */
   readonly stand?: Date | null;
@@ -372,7 +381,7 @@ export function stationJsonLd(lang: Lang, name: string, path: `/${string}`, fact
       ...pageNodes(lang, stationMeta(name, lang, facts), path, stationCrumbs(lang, name, path, facts), stationId).map((n) =>
         n["@type"] === "WebPage" && facts?.stand != null ? { ...n, dateModified: facts.stand.toISOString() } : n,
       ),
-      { "@type": "TrainStation", "@id": stationId, name, address, ...geo, ...town, ...(amenities.length === 0 ? {} : { amenityFeature: amenities }), isAccessibleForFree: true, publicAccess: true, ...stada },
+      { "@type": "TrainStation", "@id": stationId, name, address, ...geo, ...town, ...(amenities.length === 0 ? {} : { amenityFeature: amenities }), ...(facts?.phone == null ? {} : { telephone: facts.phone }), isAccessibleForFree: true, publicAccess: true, ...stada },
     ],
   });
 }

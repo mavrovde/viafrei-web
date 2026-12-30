@@ -17,7 +17,7 @@
  * not carry the ruling's line and note verbatim is not shown (its error sentence instead), so no price ever stands
  * without them.
  */
-import { openingOf } from "../features/facts/facts.js";
+import { factsOf, openingOf, type PlaceFacts } from "../features/facts/facts.js";
 import { closedText, factsHtml, nowHtml } from "../features/facts/html.js";
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
@@ -88,7 +88,7 @@ export type FuelStation = {
   /** The row itself, for its opening (`openingOf`). */
   readonly row: Readonly<Record<string, unknown>>;
 };
-type OsmStation = { readonly name: string | null; readonly brand: string | null; readonly address: Address | null; readonly distanceM: number; readonly lat: number | null; readonly lon: number | null };
+type OsmStation = { readonly name: string | null; readonly brand: string | null; readonly address: Address | null; readonly distanceM: number; readonly lat: number | null; readonly lon: number | null; readonly facts: PlaceFacts };
 
 
 function priceOf(v: unknown): FuelPrice | null {
@@ -280,7 +280,7 @@ export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, n
   const list = `<ul class="pcard__list">${items}</ul>`;
   const older = olderPricesText(lang, shown.stations.flatMap((s) => (s.openingState === "closed" ? [] : s.prices)));
   const notes = [...(shown.cheapest.size > 0 ? [c.note] : []), ...(older === null ? [] : [older]), ...(f.read.stale ? [c.stale] : [])].map((n) => `<p class="pcard__note">${esc(n)}</p>`).join("");
-  const osm = osmHtml(lang, ctx, f.read);
+  const osm = osmHtml(lang, ctx, f.read, now);
   return (
     ROOT +
     `<p class="pcard__lead">${esc(fill(c.nearest, { d: ring }))}</p>` +
@@ -294,11 +294,11 @@ export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, n
 }
 
 /** OpenStreetMap's stations we hold no price for (`osmWithoutPrice`), under their own line, with no state and no price. */
-function osmHtml(lang: Lang, ctx: RenderContext, r: FuelBlock): string {
+function osmHtml(lang: Lang, ctx: RenderContext, r: FuelBlock, now: Date): string {
   const raw = r.osm;
   const rows: OsmStation[] = (Array.isArray(raw) ? raw : []).flatMap((v): OsmStation[] =>
     isObj(v) && typeof v["distanceM"] === "number"
-      ? [{ name: str(v["name"]), brand: str(v["brand"]), address: addressOf(v["address"]), distanceM: v["distanceM"], lat: isObj(v["location"]) && typeof v["location"]["lat"] === "number" ? v["location"]["lat"] : null, lon: isObj(v["location"]) && typeof v["location"]["lon"] === "number" ? v["location"]["lon"] : null }]
+      ? [{ name: str(v["name"]), brand: str(v["brand"]), address: addressOf(v["address"]), distanceM: v["distanceM"], lat: isObj(v["location"]) && typeof v["location"]["lat"] === "number" ? v["location"]["lat"] : null, lon: isObj(v["location"]) && typeof v["location"]["lon"] === "number" ? v["location"]["lon"] : null, facts: { ...factsOf(v, now, "fuel"), address: undefined, ...(str(v["name"]) === null ? { brand: undefined } : {}) } }]
       : [],
   );
   const line = ctx.meta.attribution.find((a) => a.family === "osm");
@@ -309,7 +309,7 @@ function osmHtml(lang: Lang, ctx: RenderContext, r: FuelBlock): string {
     const name = label === null ? "" : `${nameHtml(label)} `;
     const addr = o.address === null ? "" : `<span class="pcard__addr">${nameHtml(addressText(o.address))}</span> `;
     // an OpenStreetMap row has no price, so its own point is linked (the main app's `mapPart`)
-    return `<li>${name}${addr}· ${esc(distanceText(lang, o.distanceM))} — ${esc(c.osmNoPrice)}${mapPart(lang, o.lat, o.lon)}</li>`;
+    return `<li>${name}${addr}· ${esc(distanceText(lang, o.distanceM))} — ${esc(c.osmNoPrice)}${mapPart(lang, o.lat, o.lon)}${nowHtml(lang, o.facts, now)}${factsHtml(lang, o.facts, now)}</li>`;
   });
   return `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(c.osm)}</strong></p><ul class="pcard__list">${items.join("")}</ul>${creditsOf({ ...ctx, meta: { ...ctx.meta, notes: { condition: [], purpose: [] }, notesByFamily: { osm: { condition: [], purpose: [] } } } }, [line])}</div>`;
 }
