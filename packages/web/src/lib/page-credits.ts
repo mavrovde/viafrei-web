@@ -5,12 +5,13 @@
  * Database License's line stands whole at the first block that shows it, short at the later ones. A part loaded into a page
  * keeps its own lines: its page's foot may not hold them.
  */
-import { C, shortSource } from "@viafrei/design";
+import { C, esc, shortSource } from "@viafrei/design";
 import { shortCredit } from "../shared/credit-lines.js";
 import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
 
-/** Where the page's list stands: `Base.astro` writes it at the end of `main`. */
-export const PAGE_CREDITS_SLOT = "<!--page-credits-->";
+/** Where the page's list stands, and what it is called: `Base.astro` writes it at the end of `main`. */
+export const pageCreditsSlot = (label: string): string => `<!--page-credits:${esc(label)}-->`;
+const SLOT = /<!--page-credits:([^>]*)-->/u;
 const PAGE_CREDITS_ID = "page-sources";
 
 const FOLD = '<details class="sources"><summary>';
@@ -41,7 +42,9 @@ function shortLine(line: string): string {
   return shortCredit(shortSource(body), source, licence, ODBL_NAME);
 }
 
-const BLOCK = /<(p|div)\b[^>]*>[\s\S]*?<\/\1>/gu;
+const BLOCK = /<(p|div|li)\b[^>]*>[\s\S]*?<\/\1>/gu;
+/** A line of the register is an item of its block's list (`CreditItem`): a line like the others in the page's. */
+const asLine = (block: string): string => (block.startsWith("<li") ? `${LINE}" lang="de">${block.slice(block.indexOf(">") + 1, -"</li>".length)}${P_END}` : block);
 /** The link to a source's entry: two sources of one publisher may say the same line and differ in it alone. */
 const ENTRY = / · <a class="credit__entry"[^>]*>[^<]*<\/a>/u;
 
@@ -52,7 +55,7 @@ class CreditList {
   /** The lines of a fold; `view`: the lines in view above it, of which an adapted source's stands in the list too, with its sentence. */
   add(folded: string, view: string): void {
     let of = (view.match(BLOCK) ?? []).find((b) => ODBL.test(b)) ?? "";
-    for (const block of folded.match(BLOCK) ?? []) {
+    for (const block of (folded.match(BLOCK) ?? []).map(asLine)) {
       const adapted = !block.startsWith(LINE) && block.includes(ADAPTER_LICENCE.url);
       if (!adapted) of = block;
       const key = of.replace(ENTRY, "");
@@ -71,7 +74,7 @@ export function pageCreditsRewriter(document: boolean): (piece: string) => strin
   if (!document) return (html) => html;
   const list = new CreditList();
   const whole = new Set<string>();
-  let words = "";
+  let any = false;
   /** The lines in view: an ODbL one that the page has said whole is short from then on. */
   const inView = (html: string): string => {
     let out = "";
@@ -94,9 +97,9 @@ export function pageCreditsRewriter(document: boolean): (piece: string) => strin
       const names = html.lastIndexOf(NAMES, fold);
       const at = names < from ? fold : names;
       const summary = html.indexOf("</summary>", fold);
-      words = html.slice(fold + FOLD.length, summary);
+      any = true;
       const open = names < from ? fold : html.indexOf(">", names) + 1;
-      const said = names < from ? words : (/ data-overview="([^"]*)"/u.exec(html.slice(names, open))?.[1] ?? html.slice(open, html.indexOf(P_END, open)));
+      const said = names < from ? html.slice(fold + FOLD.length, summary) : (/ data-overview="([^"]*)"/u.exec(html.slice(names, open))?.[1] ?? html.slice(open, html.indexOf(P_END, open)));
       const view = names < from ? "" : html.slice(html.indexOf(P_END, open) + P_END.length, fold);
       list.add(html.slice(summary, end), view);
       out += `${inView(html.slice(from, at))}<p class="sources__line">${link(said)}</p>${inView(view)}`;
@@ -104,8 +107,8 @@ export function pageCreditsRewriter(document: boolean): (piece: string) => strin
     }
     out += inView(html.slice(from));
     // a function: a credit's own "$&" is text
-    return out.replace(PAGE_CREDITS_SLOT, () =>
-      words === "" ? "" : `<div class="wrap pagesources"><details class="sources"><summary>${words}</summary><div class="pagesources__list" id="${PAGE_CREDITS_ID}">${list.html()}</div></details></div>`,
+    return out.replace(SLOT, (_, label: string) =>
+      !any ? "" : `<div class="wrap pagesources"><details class="sources"><summary>${label}</summary><div class="pagesources__list" id="${PAGE_CREDITS_ID}">${list.html()}</div></details></div>`,
     );
   };
 }

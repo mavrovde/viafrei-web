@@ -31,7 +31,8 @@ import { deployedVersion, pageJsonLd } from "../site/structured-data.js";
 import { suggestScript } from "../lib/suggest.js";
 import { DEGRADED_WAIT_PARAM, DROP_WAIT_SCRIPT } from "../lib/degraded.js";
 import { autoReloadScript, metaRefreshContent } from "../lib/auto-reload.js";
-import { PAGE_CREDITS_SLOT } from "../lib/page-credits.js";
+import { BLOCKS_COPY } from "../blocks/copy.js";
+import { pageCreditsSlot } from "../lib/page-credits.js";
 import type { HeaderPlace } from "../lib/header-place.js";
 
 interface Props {
@@ -203,7 +204,7 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
       <slot />
       <HeaderIslandRest />
       {/* the credits the blocks folded, each once, put here as the page leaves (`lib/page-credits.ts`) */}
-      <Fragment set:html={PAGE_CREDITS_SLOT} />
+      <Fragment set:html={pageCreditsSlot(BLOCKS_COPY[lang].sources.creditsMore)} />
     </main>
     {/* a lab page type whose head did not take the sheet (a page written whole: the road, the station after its cards)
         holds back the footer and what follows it until the sheet has come, after the first paint (`lib/late-sheet.ts`) */}

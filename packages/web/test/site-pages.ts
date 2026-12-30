@@ -66,7 +66,7 @@ type Component = Parameters<AstroContainer["renderToResponse"]>[0];
 
 export type SitePages = {
   /** The answer of the page file `file` at `address` (a path, with its query). */
-  readonly answer: (file: string, address: string, params: Readonly<Record<string, string>>, lang: string) => Promise<Response>;
+  readonly answer: (file: string, address: string, params: Readonly<Record<string, string>>, lang: string, o?: { /** before it leaves: the blocks' own credits still in them */ readonly asRendered?: boolean }) => Promise<Response>;
   /** The list of `i18n/original.ts` as these pages read it: a test may plant a page without a translation. */
   readonly textIn: () => Promise<Partial<Record<PageId, readonly Lang[]>>>;
   readonly close: () => Promise<void>;
@@ -86,14 +86,14 @@ export async function startSitePages(): Promise<SitePages> {
   container.addServerRenderer({ name: "@astrojs/svelte", renderer: svelte.default });
   container.addClientRenderer({ name: "@astrojs/svelte", entrypoint: "@astrojs/svelte/client.js" });
   return {
-    answer: async (file, address, params, lang) => {
+    answer: async (file, address, params, lang, o = {}) => {
       const mod = (await vite.ssrLoadModule(`/src/pages/${file}`)) as { default: Component };
       const r = await container.renderToResponse(mod.default, {
         params: { ...params },
         request: new Request(`${SITE_ORIGIN}${address}`, { headers: { "accept-language": lang, "user-agent": "Mozilla/5.0" } }),
         locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" } as unknown as App.Locals,
       });
-      if (r.status !== 200 || r.headers.get("content-type")?.includes("html") !== true) return r;
+      if (o.asRendered === true || r.status !== 200 || r.headers.get("content-type")?.includes("html") !== true) return r;
       // as the page leaves: one connect note, one list of credits
       const { pageRewriter } = (await vite.ssrLoadModule("/src/lib/html-stream.ts")) as { pageRewriter: typeof PageRewriter };
       const out = pageRewriter({ before: (x) => x, after: (x) => x });

@@ -3,7 +3,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sourcesFoot } from "../src/blocks/common.js";
 import { pageRewriter } from "../src/lib/html-stream.js";
-import { PAGE_CREDITS_SLOT } from "../src/lib/page-credits.js";
+import { pageCreditsSlot } from "../src/lib/page-credits.js";
 import { type Attribution, metaOf, type NowMeta } from "../src/shared/answer-meta.js";
 import { creditsOf } from "../src/shared/credit-lines.js";
 import { oncePerPage } from "../src/shared/licence-class.js";
@@ -19,7 +19,7 @@ const NOTED = source("Amt Hinweis", "dl-de/by-2-0");
 const metaWith = (list: readonly Attribution[]): NowMeta =>
   metaOf({ requestId: "r", generatedAt: "2026-12-30T00:00:00Z", language: "de", asOf: null, attribution: list, notes: { condition: ["Ohne Gewähr."], purpose: [] }, notesByFamily: { [NOTED.family]: { condition: ["Ohne Gewähr."], purpose: [] } }, warnings: [] }) ?? expect.fail("no meta");
 const card = (id: string, list: readonly Attribution[], overview = false): string => `<section id="${id}">${sourcesFoot("de", creditsOf({ lang: "de", meta: metaWith(list) }, list), "", overview)}</section>`;
-const DOC = (body: string): string => `<!doctype html><html><body><main>${body}${PAGE_CREDITS_SLOT}</main></body></html>`;
+const DOC = (body: string): string => `<!doctype html><html><body><main>${body}${pageCreditsSlot("Quellen und Lizenzen")}</main></body></html>`;
 const leaves = (html: string, step = html.length): string => {
   const r = pageRewriter({ before: (x) => x, after: (x) => x });
   let out = "";
@@ -82,7 +82,14 @@ describe("every kind of page", () => {
   afterAll(async () => site.close());
   it.each(CASES.filter((c) => c.legal !== true))("$path says each line of its list once, and every link of a block finds it", async (c) => {
     const html = await (await site.answer(c.file, `/de${c.path}`, { lang: "de", ...c.params }, "de")).text();
-    expect(html).not.toContain(PAGE_CREDITS_SLOT);
+    expect(html).not.toContain("<!--page-credits");
+    // no line of a fold is lost on the way: each is in the page as it leaves
+    const own = await (await site.answer(c.file, `/de${c.path}`, { lang: "de", ...c.params }, "de", { asRendered: true })).text();
+    const flat = (e: Parameters<typeof text>[0]): string => text(e).replace(/\s+/gu, " ").trim();
+    const left = new Set([...all(html, "p"), ...all(html, "li")].map((e) => flat(e)));
+    const folded = all(own, "details.sources").flatMap((d) => [...all(d, "p"), ...all(d, "li")]).map((e) => flat(e).replace(/ · Rechtliches zur Quelle/u, ""));
+    const kept = [...left].map((x) => x.replace(/ · Rechtliches zur Quelle/u, ""));
+    expect(folded.filter((x) => !kept.includes(x))).toEqual([]);
     const links = all(html, 'a[href="#page-sources"]').length;
     const lists = all(html, "#page-sources");
     expect(lists).toHaveLength(links > 0 ? 1 : 0);

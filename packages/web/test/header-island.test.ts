@@ -25,7 +25,7 @@ describe("lib/header-island: the header's island after the H1, taken once", () =
     // after the H1 (and since when its object is not reported, where that is so), the first block and the lead, so they stay neighbours (seo-241: `</h1>`, `#page-first`, the intro)
     expect(head).toMatch(/<\/h1>\}\n\s*\{last !== undefined && <p class="lead" id="last-reported">[^\n]*<\/p>\}\n\s*\{first !== null && <div class="pagefirst" id="page-first" set:html=\{first\} \/>\}\n\s*<slot \/>\n\s*\{island !== null && <script is:inline set:html=\{island\} \/>\}\n\s*<SheetLink href=\{sheet\} \/>\n<Fragment set:html=\{close\} \/>/);
     expect(src("components/Hero.astro")).toMatch(/hero__pitch[^\n]*\n\s*<\/div>\n\s*\{island !== null && <script is:inline set:html=\{island\} \/>\}/);
-    expect(src("layouts/Base.astro")).toMatch(/<slot \/>\n\s*<HeaderIslandRest \/>\n[^\n]*\n\s*<Fragment set:html=\{PAGE_CREDITS_SLOT\} \/>\n\s*<\/main>/);
+    expect(src("layouts/Base.astro")).toMatch(/<slot \/>\n\s*<HeaderIslandRest \/>\n[^\n]*\n\s*<Fragment set:html=\{pageCreditsSlot\([^\n]*\)\} \/>\n\s*<\/main>/);
   });
 
   it("the whole sheet: taken once, after a streamed page's head; a page written whole keeps it at the body's end", () => {
