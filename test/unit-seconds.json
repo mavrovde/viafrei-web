@@ -338,6 +338,7 @@
   "packages/web/test/page-chains-1222.test.ts": 3.9,
   "packages/web/test/page-first-fs11.test.ts": 0.1,
   "packages/web/test/page-head-stream.test.ts": 1.3,
+  "packages/web/test/page-etag-358.test.ts": 0.9,
   "packages/web/test/page-held-1205.test.ts": 4.6,
   "packages/web/test/page-held-middleware-1205.test.ts": 0.5,
   "packages/web/test/page-held-visitor-1205.test.ts": 11,
