@@ -129,7 +129,7 @@ describe("the station page from the API", () => {
     const head = stationHeadOf(a.html);
     expect(head.name).toBe("Köln Hbf");
     expect(a.path).toBe("/de/station/koeln-hbf");
-    expect(a.facts).toMatchObject({ street: "Trankgasse 11", zip: "50667", city: "Köln", land: "Nordrhein-Westfalen", landKey: "05", stepless: "yes", source: "db_stada", amenities: EXAMPLE.flags });
+    expect(a.facts).toMatchObject({ street: "Trankgasse 11", zip: "50667", city: "Köln", land: "Nordrhein-Westfalen", landKey: "05", stepless: "yes", source: "db_stada", amenities: ["WC", "Schließfächer", "DB Lounge", "WLAN"] });
     const lifted = liftPlaceFirst(head.html);
     // the recorded rail lamp (red: line 5; 3 of 38 cancelled) and the recorded lift out of service, in the main app's words
     expect(text(one(lifted.first ?? "", ".statusline__text"))).toBe("Linie 5: Rot · Ausfälle: 3 von 38 · Aufzüge/Rolltreppen außer Betrieb: 1 · Stand 19:45");

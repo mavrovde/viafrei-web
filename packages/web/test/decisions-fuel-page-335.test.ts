@@ -14,6 +14,10 @@ const SLUG = "aral-koeln-ost";
 const one = (o: Row = {}): Row => ({ id: "s", slug: SLUG, name: "Aral Ost", brand: "Aral", address: { street: "Weg", number: "1", postcode: "50667", place: "Köln" }, location: { lat: 50.9, lon: 6.9 }, aroundTheClock: false, openingState: "open", prices: [price("e5", 1.799)], sourceFamily: "tankerkoenig", ...o });
 const ofOne = (o: Row) => fuelStationOf(one(o));
 
+/** The hours the coming API states of a station. SYNTHETIC. */
+const HOURS = { openingHours: { alwaysOpen: false, times: [{ weekdays: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], publicHolidays: true, from: "06:00", to: "22:00" }], publicHolidays: "stated", exceptions: [], text: null } };
+const HOURS_SAID = "Alle Angaben Öffnungszeiten täglich, Feiertage 06:00–22:00";
+
 describe("what the answer says of the station", () => {
   it("another shape, or neither a name nor a brand, is none; without a name its brand stands", () => {
     for (const v of [null, one({ id: 5 }), one({ prices: null }), one({ name: null, brand: null })]) expect(fuelStationOf(v)).toBeNull();
@@ -155,6 +159,11 @@ describe("the price block", () => {
     expect(table((await ask({ fuel: fuelRead(one({ prices: [price("diesel", 1.6), price("e5", 1.799)] })) })).html)).toBe("Preise in €/l Super E5 1,799 aktualisiert am 27. Dezember, 11:00 Uhr Diesel 1,600 aktualisiert am 27. Dezember, 11:00 Uhr");
     expect(table((await ask({ fuel: fuelRead(one({ prices: [] })) })).html)).toBe("kein aktueller Preis");
     expect(words((await ask({ fuel: fuelRead(one({ openingState: "closed" })) })).html)).toBe("geschlossen");
+  });
+  it("the hours the answer states, and what holds now", async () => {
+    const open = { ...HOURS, openUntil: hours(4), opensAt: null };
+    expect(table((await ask({ fuel: fuelRead(one({ ...open, prices: [] })) })).html)).toBe(`kein aktueller Preis Offen bis 16:00 ${HOURS_SAID}`);
+    expect(words((await ask({ fuel: fuelRead(one({ ...open, openingState: "closed", openUntil: null, opensAt: hours(4) })) })).html)).toBe(`geschlossen, öffnet 16:00 ${HOURS_SAID}`);
   });
   it("an older price may have changed: said once under the table", async () => {
     const said = async (...current: readonly boolean[]): Promise<number> => (await ask({ fuel: fuelRead(one({ prices: current.map((c, i) => price((["e5", "e10"] as const)[i], 1.7, { current: c })) })) })).html.split(BLOCKS_COPY.de.refreshed.older).length - 1;

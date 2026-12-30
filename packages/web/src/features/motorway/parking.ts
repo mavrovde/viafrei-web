@@ -12,6 +12,7 @@ import { sidRoadGateHtml } from "../../lib/sid.js";
 import { creditsFor } from "../../shared/answer-credits.js";
 import { isObj, nonBlank, num, objOf, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
+import { isReserved, ruleOf } from "../facts/rule.js";
 import type { Row } from "./along-parts.js";
 import { type LayerJunction, nearestJunction, travelList } from "./layer-rows.js";
 import { parkingChipsHtml } from "./parking-amenities.js";
@@ -59,18 +60,18 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
     sidRoadGateHtml(lang, road, rows.filter((x) => x["termsRequired"] === true).flatMap((x) => nonBlank(x["id"]) ?? [])),
     nearSourceHtml(lang, parking, rows),
     ...shown.dbs.map((db) => shareAlikeBlockHtml(lang, parking, db, now)),
-    osmParkingHtml(lang, carParks, shown.mapped),
+    osmParkingHtml(lang, carParks, shown.mapped, now),
   ];
   return cardHtml(lang, "parking", title, known, freshHtml(lang, parking, now), body.join(""));
 }
 
-/** The free lorry space today's assistant example names: a lorry park or rest area with the most free spaces, fresh. */
+/** The free lorry space today's assistant example names: a lorry park or rest area with the most free spaces, fresh; none that is not for every lorry. */
 export function truckSpaceOf(parking: BlockRead | null, js: readonly LayerJunction[]): { readonly name: string | null; readonly junction: LayerJunction | null; readonly free: number; readonly at: Date; readonly families: ReadonlySet<string> } | null {
   if (parking === null || parking.stale) return null;
   const rows = objs(parking.data).flatMap((x) => {
     const occ = isObj(x["occupancy"]) ? x["occupancy"] : {};
     const [free, at] = [num(occ["free"]), nonBlank(occ["observedAt"])];
-    if (groupOf(x) === 2 || free === null || free <= 0 || at === null || occ["state"] === "closed" || x["termsRequired"] === true) return [];
+    if (groupOf(x) === 2 || free === null || free <= 0 || at === null || occ["state"] === "closed" || x["termsRequired"] === true || isReserved(ruleOf(x), "lorry")) return [];
     return [{ name: nonBlank(x["name"]), junction: nearestJunction(js, pointOf(x["location"])), free, at: new Date(at), x }];
   });
   const best = [...rows].sort((a, b) => b.free - a.free)[0];

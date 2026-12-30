@@ -1083,7 +1083,12 @@
       "stFree": "frei",
       "stFilling": "füllt sich",
       "capStatic": "{n} Lkw-Plätze (feste Kapazität, kein Live-Wert)",
-      "pctShare": "zu {p} belegt"
+      "pctShare": "zu {p} belegt",
+      "around": "Im Umkreis von {d}: {n}, auch private und solche nur für bestimmte Gruppen",
+      "nearest": "Gezeigt sind die nächsten {n}, im Umkreis kann es mehr geben.",
+      "notListed": "Nahe den Anschlussstellen, hier nicht aufgeführt: {n}",
+      "next": "Weitere Parkplätze anzeigen",
+      "end": "Ende der Liste"
     },
     "stations": {
       "here": "dieser Bahnhof",
@@ -1752,26 +1757,38 @@
     "facilities": {
       "title": "Ausstattung",
       "flags": {
-        "has_public_facilities": "WC",
-        "has_locker_system": "Schließfächer",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "WLAN",
-        "has_travel_center": "Reisezentrum",
-        "has_lost_and_found": "Fundservice",
-        "has_railway_mission": "Bahnhofsmission",
-        "has_travel_necessities": "Reisebedarf",
-        "has_parking": "Parkplätze",
-        "has_bicycle_parking": "Fahrradstellplätze",
-        "has_taxi_rank": "Taxistand",
-        "has_car_rental": "Mietwagen",
-        "has_local_public_transport": "Nahverkehr"
+        "publicFacilities": "WC",
+        "lockerSystem": "Schließfächer",
+        "dbLounge": "DB Lounge",
+        "wifi": "WLAN",
+        "travelCentre": "Reisezentrum",
+        "lostAndFound": "Fundservice",
+        "railwayMission": "Bahnhofsmission",
+        "travelNecessities": "Reisebedarf",
+        "parking": "Parkplätze",
+        "bicycleParking": "Fahrradstellplätze",
+        "taxiRank": "Taxistand",
+        "carRental": "Mietwagen",
+        "localPublicTransport": "Nahverkehr"
       },
       "stepless": {
         "yes": "Stufenfreier Zugang",
         "partial": "Teilweise stufenfreier Zugang",
         "no": "Kein stufenfreier Zugang"
       },
-      "none": "Für diesen Bahnhof ist keine Ausstattung veröffentlicht."
+      "none": "Für diesen Bahnhof ist keine Ausstattung veröffentlicht.",
+      "absent": "Laut Deutscher Bahn nicht im Bahnhof: {list}",
+      "phone": "Servicetelefon",
+      "desks": {
+        "information_desk": "DB Information",
+        "local_service": "Servicepersonal am Bahnhof",
+        "mobility_service": "Hilfe beim Ein- und Aussteigen"
+      },
+      "staff": {
+        "onSite": "Personal am Bahnhof",
+        "comes": "Personal kommt zum Bahnhof",
+        "meeting": "Treffpunkt"
+      }
     },
     "live": {
       "chipAlerts": "Störungsmeldungen: {n}",
@@ -2325,5 +2342,66 @@
     "plugs": "Stecker: {list}.",
     "junction": "Nächste Anschlussstelle: {list}.",
     "among": "unter anderem {list}"
+  },
+  "facts": {
+    "more": "Alle Angaben",
+    "notStated": "Nicht angegeben: {list}",
+    "label": {
+      "who": "Für wen",
+      "hours": "Öffnungszeiten",
+      "price": "Preis",
+      "maxStay": "Höchstparkdauer",
+      "spaces": "Plätze",
+      "bays": "Behindertenstellplätze",
+      "updated": "Stand der Angaben",
+      "read": "Von uns zuletzt gelesen",
+      "note": "Hinweis"
+    },
+    "always": "rund um die Uhr geöffnet",
+    "until": "offen bis {t}",
+    "open": "offen",
+    "closed": "geschlossen",
+    "opens": "geschlossen, öffnet {t}",
+    "holidays": "Feiertage",
+    "holidaysClosed": "an Feiertagen geschlossen",
+    "holidaysUnknown": "Feiertage nicht angegeben",
+    "daysClosed": "{days} geschlossen",
+    "free": "kostenlos",
+    "paid": "gebührenpflichtig",
+    "none": "keine",
+    "unlimited": "unbegrenzt",
+    "rule": {
+      "only": "nur für {list}",
+      "also": "auch für {list}",
+      "public": "öffentlich",
+      "private": "privat, nur mit Erlaubnis des Eigentümers",
+      "not_public": "nicht öffentlich",
+      "other": "nur für eine andere Gruppe",
+      "ground": "auf Privatgrund",
+      "unknown": "mit einer Regel, die wir nicht kennen",
+      "vehicle": "für eine Fahrzeugart, die wir nicht kennen",
+      "byName": "dem Namen nach",
+      "groups": {
+        "visitors": "Besucher",
+        "customers": "Kunden",
+        "permit": "Inhaber einer Parkberechtigung",
+        "residents": "Anwohner",
+        "employees": "Beschäftigte",
+        "disabled": "Inhaber eines Behindertenparkausweises",
+        "delivery": "Lieferverkehr",
+        "emergency_services": "Einsatzkräfte (Feuerwehr, Polizei)"
+      },
+      "vehicles": {
+        "car": "Pkw",
+        "electric_car": "Elektroautos",
+        "shared_car": "Carsharing-Autos",
+        "taxi": "Taxis",
+        "service_vehicle": "Dienstfahrzeuge",
+        "lorry": "Lkw",
+        "coach": "Reisebusse",
+        "motorhome": "Wohnmobile",
+        "bicycle": "Fahrräder"
+      }
+    }
   }
 }

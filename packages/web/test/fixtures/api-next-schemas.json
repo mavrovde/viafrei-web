@@ -1,0 +1,3176 @@
+{
+ "x-source": {
+  "comment": "Schemas of the coming release of viafrei-api, from its api/openapi.json before the release, without their descriptions. A test's yardstick only (`reader-contract.test.ts`); it goes when `api-openapi.json` holds the release.",
+  "release": "2.39.0"
+ },
+ "schemas": {
+  "Departure": {
+   "additionalProperties": false,
+   "properties": {
+    "cancelled": {
+     "type": "boolean"
+    },
+    "category": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "delayMin": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "destination": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "expectedAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "id": {
+     "type": "string"
+    },
+    "journeyId": {
+     "type": "string"
+    },
+    "line": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "lineColor": {
+     "pattern": "^#[0-9A-F]{6}$",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "lineTextColor": {
+     "pattern": "^#[0-9A-F]{6}$",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "mode": {
+     "type": "string"
+    },
+    "noForecast": {
+     "type": "boolean"
+    },
+    "origin": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "otherNames": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "plannedAt": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "plannedAtLocal": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "plannedPlatform": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "platform": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "platformChanged": {
+     "type": "boolean"
+    },
+    "realtime": {
+     "type": "boolean"
+    },
+    "realtimeSource": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "routeType": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "sourceFamily": {
+     "type": "string"
+    },
+    "trainNumber": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "journeyId",
+    "line",
+    "lineColor",
+    "lineTextColor",
+    "mode",
+    "routeType",
+    "trainNumber",
+    "category",
+    "destination",
+    "plannedAt",
+    "plannedAtLocal",
+    "platform",
+    "plannedPlatform",
+    "platformChanged",
+    "realtime",
+    "realtimeSource",
+    "cancelled",
+    "delayMin",
+    "expectedAt",
+    "noForecast",
+    "origin",
+    "sourceFamily"
+   ],
+   "type": "object"
+  },
+  "FuelPrice": {
+   "additionalProperties": false,
+   "properties": {
+    "current": {
+     "type": "boolean"
+    },
+    "fuel": {
+     "type": "string"
+    },
+    "priceEur": {
+     "format": "double",
+     "type": "number"
+    },
+    "reportedAt": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "reportedAtLocal": {
+     "format": "date-time",
+     "type": "string"
+    }
+   },
+   "required": [
+    "fuel",
+    "priceEur",
+    "reportedAt",
+    "reportedAtLocal",
+    "current"
+   ],
+   "type": "object"
+  },
+  "FuelStation": {
+   "additionalProperties": false,
+   "properties": {
+    "address": {
+     "additionalProperties": false,
+     "properties": {
+      "number": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "place": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "postcode": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "street": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "street",
+      "number",
+      "postcode",
+      "place"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "brand": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "distanceM": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "id": {
+     "type": "string"
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingHoursAsOf": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingObservedAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingState": {
+     "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "prices": {
+     "items": {
+      "$ref": "#/components/schemas/FuelPrice"
+     },
+     "type": "array"
+    },
+    "slug": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sourceFamily": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "brand",
+    "location",
+    "distanceM",
+    "openingState",
+    "openingObservedAt",
+    "openingHoursAsOf",
+    "prices",
+    "sourceFamily",
+    "address",
+    "slug",
+    "openUntil",
+    "opensAt",
+    "openingHours"
+   ],
+   "type": "object"
+  },
+  "MessageTranslation": {
+   "additionalProperties": false,
+   "properties": {
+    "language": {
+     "type": "string"
+    },
+    "leftOut": {
+     "type": "boolean"
+    },
+    "machine": {
+     "type": "boolean"
+    },
+    "state": {
+     "enum": [
+      "done",
+      "pending",
+      "none"
+     ],
+     "type": "string"
+    },
+    "terms": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "text": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "state",
+    "language",
+    "text",
+    "terms",
+    "leftOut",
+    "machine"
+   ],
+   "type": "object"
+  },
+  "MotorwayCarPark": {
+   "additionalProperties": false,
+   "properties": {
+    "distanceM": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "extractDate": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "forVehicles": {
+     "items": {
+      "enum": [
+       "car",
+       "electric_car",
+       "shared_car",
+       "taxi",
+       "service_vehicle",
+       "lorry",
+       "coach",
+       "motorhome",
+       "bicycle"
+      ],
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "houseNumber": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "id": {
+     "type": "string"
+    },
+    "junction": {
+     "additionalProperties": false,
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "kind": {
+       "enum": [
+        "junction",
+        "interchange",
+        "triangle"
+       ],
+       "type": "string"
+      },
+      "lat": {
+       "format": "double",
+       "type": "number"
+      },
+      "lon": {
+       "format": "double",
+       "type": "number"
+      },
+      "name": {
+       "type": "string"
+      },
+      "number": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "state": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "number",
+      "name",
+      "kind",
+      "state",
+      "lat",
+      "lon"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "name": {
+     "type": "string"
+    },
+    "ruleStatedBy": {
+     "items": {
+      "enum": [
+       "access",
+       "name"
+      ],
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "street": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "whoMayPark": {
+     "items": {
+      "enum": [
+       "public",
+       "visitors",
+       "customers",
+       "permit",
+       "residents",
+       "employees",
+       "disabled",
+       "delivery",
+       "emergency_services",
+       "private",
+       "not_public",
+       "other"
+      ],
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "street",
+    "houseNumber",
+    "location",
+    "distanceM",
+    "extractDate",
+    "junction",
+    "whoMayPark",
+    "forVehicles",
+    "ruleStatedBy"
+   ],
+   "type": "object"
+  },
+  "MotorwayFuelStation": {
+   "additionalProperties": false,
+   "properties": {
+    "address": {
+     "$ref": "#/components/schemas/PostalAddress"
+    },
+    "brand": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "current": {
+     "type": "boolean"
+    },
+    "distanceM": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "id": {
+     "type": "string"
+    },
+    "junction": {
+     "additionalProperties": false,
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "name": {
+       "type": "string"
+      },
+      "number": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "order": {
+       "format": "int64",
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     "required": [
+      "id",
+      "number",
+      "name",
+      "order"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingState": {
+     "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "prices": {
+     "items": {
+      "$ref": "#/components/schemas/FuelPrice"
+     },
+     "type": "array"
+    },
+    "reportedClosed": {
+     "type": "boolean"
+    },
+    "serviceArea": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "slug": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sourceFamily": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "slug",
+    "brand",
+    "name",
+    "address",
+    "location",
+    "junction",
+    "serviceArea",
+    "distanceM",
+    "openingState",
+    "reportedClosed",
+    "current",
+    "prices",
+    "sourceFamily",
+    "openUntil",
+    "opensAt",
+    "openingHours"
+   ],
+   "type": "object"
+  },
+  "NearbyAmenity": {
+   "additionalProperties": false,
+   "properties": {
+    "distanceM": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "kind": {
+     "enum": [
+      "toilet",
+      "shower",
+      "restaurant",
+      "snack",
+      "cafe",
+      "shop",
+      "drinking_water"
+     ],
+     "type": "string"
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "name": {
+     "type": "string"
+    },
+    "osmDataAsOf": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "kind",
+    "name",
+    "distanceM",
+    "location",
+    "osmDataAsOf"
+   ],
+   "type": "object"
+  },
+  "NearestCharging": {
+   "additionalProperties": false,
+   "properties": {
+    "distanceM": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "maxPowerKw": {
+     "format": "double",
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sourceFamily": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "operator",
+    "location",
+    "maxPowerKw",
+    "distanceM",
+    "sourceFamily"
+   ],
+   "type": "object"
+  },
+  "OSMCarPark": {
+   "additionalProperties": false,
+   "properties": {
+    "distanceM": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "forVehicles": {
+     "items": {
+      "enum": [
+       "car",
+       "electric_car",
+       "shared_car",
+       "taxi",
+       "service_vehicle",
+       "lorry",
+       "coach",
+       "motorhome",
+       "bicycle"
+      ],
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "houseNo": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "id": {
+     "type": "string"
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "ruleStatedBy": {
+     "items": {
+      "enum": [
+       "access",
+       "name"
+      ],
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "street": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "town": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "whoMayPark": {
+     "items": {
+      "enum": [
+       "public",
+       "visitors",
+       "customers",
+       "permit",
+       "residents",
+       "employees",
+       "disabled",
+       "delivery",
+       "emergency_services",
+       "private",
+       "not_public",
+       "other"
+      ],
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "zip": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "operator",
+    "street",
+    "houseNo",
+    "zip",
+    "town",
+    "location",
+    "distanceM",
+    "whoMayPark",
+    "forVehicles",
+    "ruleStatedBy"
+   ],
+   "type": "object"
+  },
+  "OSMCarParksPage": {
+   "additionalProperties": false,
+   "properties": {
+    "hasMore": {
+     "type": "boolean"
+    },
+    "limit": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "nextCursor": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "total": {
+     "format": "int64",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "total",
+    "nextCursor",
+    "limit",
+    "hasMore"
+   ],
+   "type": "object"
+  },
+  "OpeningException": {
+   "additionalProperties": false,
+   "properties": {
+    "from": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "open": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "text": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "to": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "from",
+    "to",
+    "open",
+    "text"
+   ],
+   "type": "object"
+  },
+  "OpeningTimes": {
+   "additionalProperties": false,
+   "properties": {
+    "from": {
+     "type": "string"
+    },
+    "publicHolidays": {
+     "type": "boolean"
+    },
+    "to": {
+     "type": "string"
+    },
+    "weekdays": {
+     "items": {
+      "enum": [
+       "monday",
+       "tuesday",
+       "wednesday",
+       "thursday",
+       "friday",
+       "saturday",
+       "sunday"
+      ],
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "weekdays",
+    "publicHolidays",
+    "from",
+    "to"
+   ],
+   "type": "object"
+  },
+  "PageAlert": {
+   "additionalProperties": false,
+   "properties": {
+    "atStation": {
+     "type": "boolean"
+    },
+    "header": {
+     "type": "string"
+    },
+    "headerTranslation": {
+     "$ref": "#/components/schemas/MessageTranslation"
+    },
+    "lines": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "until": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "header",
+    "lines",
+    "atStation",
+    "until"
+   ],
+   "type": "object"
+  },
+  "PageFacilities": {
+   "additionalProperties": false,
+   "properties": {
+    "facilities": {
+     "items": {
+      "$ref": "#/components/schemas/RegisterFacility"
+     },
+     "type": "array"
+    },
+    "flags": {
+     "items": {
+      "enum": [
+       "parking",
+       "bicycleParking",
+       "localPublicTransport",
+       "publicFacilities",
+       "lockerSystem",
+       "taxiRank",
+       "travelNecessities",
+       "wifi",
+       "travelCentre",
+       "railwayMission",
+       "dbLounge",
+       "lostAndFound",
+       "carRental"
+      ],
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "location": {
+     "additionalProperties": false,
+     "properties": {
+      "lat": {
+       "format": "double",
+       "maximum": 90,
+       "minimum": -90,
+       "type": "number"
+      },
+      "lon": {
+       "format": "double",
+       "maximum": 180,
+       "minimum": -180,
+       "type": "number"
+      }
+     },
+     "required": [
+      "lat",
+      "lon"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "mobilityService": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "servicePhone": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "staff": {
+     "items": {
+      "$ref": "#/components/schemas/StationStaff"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "flags",
+    "facilities",
+    "servicePhone",
+    "mobilityService",
+    "staff",
+    "location"
+   ],
+   "type": "object"
+  },
+  "PageHeader": {
+   "additionalProperties": false,
+   "properties": {
+    "category": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "city": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "ds100": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "eva": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "evaNumbers": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "ifopt": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "land": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "name": {
+     "type": "string"
+    },
+    "slug": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "stationNo": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "street": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "zipcode": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "name",
+    "stationNo",
+    "eva",
+    "evaNumbers",
+    "ds100",
+    "ifopt",
+    "slug",
+    "street",
+    "zipcode",
+    "city",
+    "land",
+    "category"
+   ],
+   "type": "object"
+  },
+  "PageLift": {
+   "additionalProperties": false,
+   "properties": {
+    "equipmentNo": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "position": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "positionTranslation": {
+     "$ref": "#/components/schemas/MessageTranslation"
+    },
+    "state": {
+     "enum": [
+      "active",
+      "inactive",
+      "unknown"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "kind",
+    "position",
+    "state",
+    "equipmentNo"
+   ],
+   "type": "object"
+  },
+  "PageRailAmpel": {
+   "additionalProperties": false,
+   "properties": {
+    "lamp": {
+     "enum": [
+      "green",
+      "yellow",
+      "red",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "lines": {
+     "items": {
+      "$ref": "#/components/schemas/PageRailLine"
+     },
+     "type": "array"
+    },
+    "reasons": {
+     "items": {
+      "$ref": "#/components/schemas/PageRailReason"
+     },
+     "type": "array"
+    },
+    "trips": {
+     "format": "int64",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "lamp",
+    "trips",
+    "reasons",
+    "lines"
+   ],
+   "type": "object"
+  },
+  "PageRailLine": {
+   "additionalProperties": false,
+   "properties": {
+    "lamp": {
+     "enum": [
+      "green",
+      "yellow",
+      "red",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "line": {
+     "type": "string"
+    },
+    "long": {
+     "type": "boolean"
+    },
+    "reasons": {
+     "items": {
+      "$ref": "#/components/schemas/PageRailReason"
+     },
+     "type": "array"
+    },
+    "trips": {
+     "format": "int64",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "line",
+    "long",
+    "lamp",
+    "trips",
+    "reasons"
+   ],
+   "type": "object"
+  },
+  "PageRailReason": {
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "enum": [
+      "cancelled",
+      "late",
+      "median",
+      "platform",
+      "alert",
+      "sight",
+      "line"
+     ],
+     "type": "string"
+    },
+    "lamp": {
+     "enum": [
+      "red",
+      "yellow"
+     ],
+     "type": "string"
+    },
+    "line": {
+     "type": "string"
+    },
+    "long": {
+     "type": "boolean"
+    },
+    "min": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "n": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "of": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "sources": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "kind",
+    "lamp"
+   ],
+   "type": "object"
+  },
+  "PageSection": {
+   "additionalProperties": false,
+   "properties": {
+    "alerts": {
+     "items": {
+      "$ref": "#/components/schemas/PageAlert"
+     },
+     "type": "array"
+    },
+    "asOf": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "departures": {
+     "items": {
+      "$ref": "#/components/schemas/Departure"
+     },
+     "type": "array"
+    },
+    "facilities": {
+     "$ref": "#/components/schemas/PageFacilities"
+    },
+    "header": {
+     "$ref": "#/components/schemas/PageHeader"
+    },
+    "id": {
+     "enum": [
+      "header",
+      "rail_ampel",
+      "step_free_now",
+      "lifts",
+      "platforms",
+      "departures",
+      "service_alerts",
+      "parking_charging"
+     ],
+     "type": "string"
+    },
+    "lifts": {
+     "items": {
+      "$ref": "#/components/schemas/PageLift"
+     },
+     "type": "array"
+    },
+    "platforms": {
+     "$ref": "#/components/schemas/Platforms"
+    },
+    "railAmpel": {
+     "$ref": "#/components/schemas/PageRailAmpel"
+    },
+    "sources": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "stepFreeNow": {
+     "$ref": "#/components/schemas/PageStepFree"
+    }
+   },
+   "required": [
+    "id",
+    "asOf",
+    "sources"
+   ],
+   "type": "object"
+  },
+  "PageStepFree": {
+   "additionalProperties": false,
+   "properties": {
+    "blocked": {
+     "items": {
+      "$ref": "#/components/schemas/PageStepFreePlatform"
+     },
+     "type": "array"
+    },
+    "platforms": {
+     "items": {
+      "$ref": "#/components/schemas/PageStepFreePlatform"
+     },
+     "type": "array"
+    },
+    "steplessAccess": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "platforms",
+    "blocked",
+    "steplessAccess"
+   ],
+   "type": "object"
+  },
+  "PageStepFreePlatform": {
+   "additionalProperties": false,
+   "properties": {
+    "lift": {
+     "enum": [
+      "ok",
+      "out",
+      "unknown",
+      "none"
+     ],
+     "type": "string"
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "tracks": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "tracks",
+    "name",
+    "lift"
+   ],
+   "type": "object"
+  },
+  "ParkingAmenities": {
+   "additionalProperties": false,
+   "properties": {
+    "absent": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "present": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "present",
+    "absent"
+   ],
+   "type": "object"
+  },
+  "ParkingForecast": {
+   "additionalProperties": false,
+   "properties": {
+    "bands": {
+     "items": {
+      "$ref": "#/components/schemas/ParkingForecastBand"
+     },
+     "type": "array"
+    },
+    "class": {
+     "enum": [
+      "green",
+      "yellow",
+      "red"
+     ],
+     "type": "string"
+    },
+    "dayType": {
+     "enum": [
+      "weekday",
+      "saturday",
+      "sunday"
+     ],
+     "type": "string"
+    },
+    "sourceFamily": {
+     "type": "string"
+    },
+    "validFrom": {
+     "format": "date",
+     "type": "string"
+    }
+   },
+   "required": [
+    "class",
+    "dayType",
+    "bands",
+    "validFrom",
+    "sourceFamily"
+   ],
+   "type": "object"
+  },
+  "ParkingForecastBand": {
+   "additionalProperties": false,
+   "properties": {
+    "class": {
+     "enum": [
+      "green",
+      "yellow",
+      "red"
+     ],
+     "type": "string"
+    },
+    "fromTime": {
+     "type": "string"
+    },
+    "toTime": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "class",
+    "fromTime",
+    "toTime"
+   ],
+   "type": "object"
+  },
+  "ParkingListing": {
+   "additionalProperties": false,
+   "properties": {
+    "address": {
+     "additionalProperties": false,
+     "properties": {
+      "number": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "place": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "postcode": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "street": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "street",
+      "number",
+      "postcode",
+      "place"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "addressText": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "alsoSourceFamilies": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "amenities": {
+     "$ref": "#/components/schemas/ParkingAmenities"
+    },
+    "capacityDisabled": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "capacityTotal": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "capacityTruck": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "distanceM": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "factsReadAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "factsUpdatedAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fee": {
+     "additionalProperties": false,
+     "properties": {
+      "charged": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "hours": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "charged",
+      "text",
+      "hours"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "forecast": {
+     "$ref": "#/components/schemas/ParkingForecast"
+    },
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "garage",
+      "lot",
+      "park_and_ride",
+      "on_street",
+      "rest_area",
+      "truck_parking",
+      "other"
+     ],
+     "type": "string"
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "maxStay": {
+     "additionalProperties": false,
+     "properties": {
+      "minutes": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "text": {
+       "type": "string"
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "minutes",
+      "unlimited",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "nearbyAmenities": {
+     "items": {
+      "$ref": "#/components/schemas/NearbyAmenity"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "nearestCharging": {
+     "$ref": "#/components/schemas/NearestCharging"
+    },
+    "note": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "occupancy": {
+     "additionalProperties": false,
+     "properties": {
+      "free": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "observedAt": {
+       "format": "date-time",
+       "type": "string"
+      },
+      "percent": {
+       "format": "double",
+       "minimum": 0,
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "sourceFamily": {
+       "type": "string"
+      },
+      "state": {
+       "enum": [
+        "free",
+        "filling",
+        "full",
+        "closed",
+        "unknown",
+        "other"
+       ],
+       "type": "string"
+      },
+      "total": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "unchangedSince": {
+       "format": "date-time",
+       "type": "string"
+      }
+     },
+     "required": [
+      "free",
+      "total",
+      "percent",
+      "state",
+      "observedAt",
+      "sourceFamily"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingState": {
+     "enum": [
+      "open",
+      "closed",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "road": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sourceFamily": {
+     "type": "string"
+    },
+    "termsRequired": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "operator",
+    "kind",
+    "location",
+    "distanceM",
+    "occupancy",
+    "termsRequired",
+    "sourceFamily",
+    "amenities",
+    "nearbyAmenities",
+    "alsoSourceFamilies",
+    "road",
+    "capacityTruck",
+    "openingState",
+    "openUntil",
+    "opensAt",
+    "openingHours",
+    "fee",
+    "maxStay",
+    "note",
+    "address",
+    "addressText",
+    "capacityTotal",
+    "capacityDisabled",
+    "factsUpdatedAt",
+    "factsReadAt"
+   ],
+   "type": "object"
+  },
+  "ParkingSite": {
+   "additionalProperties": false,
+   "properties": {
+    "address": {
+     "additionalProperties": false,
+     "properties": {
+      "number": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "place": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "postcode": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "street": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "street",
+      "number",
+      "postcode",
+      "place"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "addressText": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "alsoSourceFamilies": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "amenities": {
+     "$ref": "#/components/schemas/ParkingAmenities"
+    },
+    "capacityDisabled": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "capacityTotal": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "capacityTruck": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "distanceM": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "factsReadAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "factsUpdatedAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "fee": {
+     "additionalProperties": false,
+     "properties": {
+      "charged": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "hours": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "charged",
+      "text",
+      "hours"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "forecast": {
+     "$ref": "#/components/schemas/ParkingForecast"
+    },
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "garage",
+      "lot",
+      "park_and_ride",
+      "on_street",
+      "rest_area",
+      "truck_parking",
+      "other"
+     ],
+     "type": "string"
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "maxStay": {
+     "additionalProperties": false,
+     "properties": {
+      "minutes": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "text": {
+       "type": "string"
+      },
+      "unlimited": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "minutes",
+      "unlimited",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "nearbyAmenities": {
+     "items": {
+      "$ref": "#/components/schemas/NearbyAmenity"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "nearestCharging": {
+     "$ref": "#/components/schemas/NearestCharging"
+    },
+    "note": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "occupancy": {
+     "additionalProperties": false,
+     "properties": {
+      "free": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "observedAt": {
+       "format": "date-time",
+       "type": "string"
+      },
+      "percent": {
+       "format": "double",
+       "minimum": 0,
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "sourceFamily": {
+       "type": "string"
+      },
+      "state": {
+       "enum": [
+        "free",
+        "filling",
+        "full",
+        "closed",
+        "unknown",
+        "other"
+       ],
+       "type": "string"
+      },
+      "total": {
+       "format": "int64",
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "unchangedSince": {
+       "format": "date-time",
+       "type": "string"
+      }
+     },
+     "required": [
+      "free",
+      "total",
+      "percent",
+      "state",
+      "observedAt",
+      "sourceFamily"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingState": {
+     "enum": [
+      "open",
+      "closed",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "road": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sourceFamily": {
+     "type": "string"
+    },
+    "termsRequired": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "operator",
+    "kind",
+    "location",
+    "distanceM",
+    "occupancy",
+    "termsRequired",
+    "sourceFamily",
+    "amenities",
+    "nearbyAmenities",
+    "alsoSourceFamilies",
+    "road",
+    "capacityTruck",
+    "openingState",
+    "openUntil",
+    "opensAt",
+    "openingHours",
+    "fee",
+    "maxStay",
+    "note",
+    "address",
+    "addressText",
+    "capacityTotal",
+    "capacityDisabled",
+    "factsUpdatedAt",
+    "factsReadAt"
+   ],
+   "type": "object"
+  },
+  "PlatformAccess": {
+   "additionalProperties": false,
+   "properties": {
+    "facts": {
+     "$ref": "#/components/schemas/PlatformFacts"
+    },
+    "heightCm": {
+     "additionalProperties": false,
+     "properties": {
+      "max": {
+       "format": "int64",
+       "type": "integer"
+      },
+      "min": {
+       "format": "int64",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "min",
+      "max"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "stated": {
+     "type": "boolean"
+    },
+    "tracks": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "name",
+    "tracks",
+    "stated",
+    "facts",
+    "heightCm"
+   ],
+   "type": "object"
+  },
+  "PlatformFacts": {
+   "additionalProperties": false,
+   "properties": {
+    "levelBoarding": {
+     "enum": [
+      "yes",
+      "partial",
+      "no",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "stepFree": {
+     "enum": [
+      "yes",
+      "partial",
+      "no",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "tactileGuidance": {
+     "enum": [
+      "yes",
+      "partial",
+      "no",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "wheelchair": {
+     "enum": [
+      "yes",
+      "partial",
+      "no",
+      "unknown"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "stepFree",
+    "wheelchair",
+    "tactileGuidance",
+    "levelBoarding"
+   ],
+   "type": "object"
+  },
+  "Platforms": {
+   "additionalProperties": false,
+   "properties": {
+    "releasedOn": {
+     "format": "date",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "stations": {
+     "items": {
+      "$ref": "#/components/schemas/PlatformsStation"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "releasedOn",
+    "stations"
+   ],
+   "type": "object"
+  },
+  "PlatformsStation": {
+   "additionalProperties": false,
+   "properties": {
+    "list": {
+     "items": {
+      "$ref": "#/components/schemas/PlatformAccess"
+     },
+     "type": "array"
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "station": {
+     "additionalProperties": false,
+     "properties": {
+      "levelBoarding": {
+       "enum": [
+        "yes",
+        "partial",
+        "no",
+        "unknown"
+       ],
+       "type": "string"
+      },
+      "stepFree": {
+       "enum": [
+        "yes",
+        "partial",
+        "no",
+        "unknown"
+       ],
+       "type": "string"
+      },
+      "tactileGuidance": {
+       "enum": [
+        "yes",
+        "partial",
+        "no",
+        "unknown"
+       ],
+       "type": "string"
+      },
+      "wheelchair": {
+       "enum": [
+        "yes",
+        "partial",
+        "no",
+        "unknown"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "stepFree",
+      "wheelchair",
+      "tactileGuidance",
+      "levelBoarding"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "stepFreeCounts": {
+     "$ref": "#/components/schemas/StepFreeCounts"
+    },
+    "total": {
+     "format": "int64",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "name",
+    "station",
+    "stepFreeCounts",
+    "total",
+    "list"
+   ],
+   "type": "object"
+  },
+  "Poi": {
+   "additionalProperties": false,
+   "properties": {
+    "brand": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "category": {
+     "type": "string"
+    },
+    "dataAsOf": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "distanceM": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "forVehicles": {
+     "items": {
+      "enum": [
+       "car",
+       "electric_car",
+       "shared_car",
+       "taxi",
+       "service_vehicle",
+       "lorry",
+       "coach",
+       "motorhome",
+       "bicycle"
+      ],
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "id": {
+     "format": "int64",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "kind": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "number": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "place": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "postcode": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "ruleStatedBy": {
+     "items": {
+      "enum": [
+       "access",
+       "name"
+      ],
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "sourceFamily": {
+     "type": "string"
+    },
+    "street": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "whoMayPark": {
+     "items": {
+      "enum": [
+       "public",
+       "visitors",
+       "customers",
+       "permit",
+       "residents",
+       "employees",
+       "disabled",
+       "delivery",
+       "emergency_services",
+       "private",
+       "not_public",
+       "other"
+      ],
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "category",
+    "kind",
+    "brand",
+    "operator",
+    "street",
+    "number",
+    "postcode",
+    "place",
+    "location",
+    "distanceM",
+    "dataAsOf",
+    "sourceFamily",
+    "whoMayPark",
+    "forVehicles",
+    "ruleStatedBy"
+   ],
+   "type": "object"
+  },
+  "PoiPicked": {
+   "additionalProperties": false,
+   "properties": {
+    "brand": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "category": {
+     "type": "string"
+    },
+    "dataAsOf": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "distanceM": {
+     "format": "int64",
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "forVehicles": {
+     "items": {
+      "enum": [
+       "car",
+       "electric_car",
+       "shared_car",
+       "taxi",
+       "service_vehicle",
+       "lorry",
+       "coach",
+       "motorhome",
+       "bicycle"
+      ],
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "id": {
+     "format": "int64",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "kind": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "location": {
+     "$ref": "#/components/schemas/Position"
+    },
+    "name": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "number": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "operator": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "place": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "postcode": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "ruleStatedBy": {
+     "items": {
+      "enum": [
+       "access",
+       "name"
+      ],
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    },
+    "sourceFamily": {
+     "type": "string"
+    },
+    "street": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "town": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "whoMayPark": {
+     "items": {
+      "enum": [
+       "public",
+       "visitors",
+       "customers",
+       "permit",
+       "residents",
+       "employees",
+       "disabled",
+       "delivery",
+       "emergency_services",
+       "private",
+       "not_public",
+       "other"
+      ],
+      "type": "string"
+     },
+     "type": [
+      "array",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "town",
+    "id",
+    "name",
+    "category",
+    "kind",
+    "brand",
+    "operator",
+    "street",
+    "number",
+    "postcode",
+    "place",
+    "location",
+    "distanceM",
+    "dataAsOf",
+    "sourceFamily",
+    "whoMayPark",
+    "forVehicles",
+    "ruleStatedBy"
+   ],
+   "type": "object"
+  },
+  "Position": {
+   "additionalProperties": false,
+   "properties": {
+    "lat": {
+     "format": "double",
+     "maximum": 90,
+     "minimum": -90,
+     "type": "number"
+    },
+    "lon": {
+     "format": "double",
+     "maximum": 180,
+     "minimum": -180,
+     "type": "number"
+    }
+   },
+   "required": [
+    "lat",
+    "lon"
+   ],
+   "type": "object"
+  },
+  "PostalAddress": {
+   "additionalProperties": false,
+   "properties": {
+    "number": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "place": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "postcode": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "street": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "street",
+    "number",
+    "postcode",
+    "place"
+   ],
+   "type": "object"
+  },
+  "RegisterFacility": {
+   "additionalProperties": false,
+   "properties": {
+    "facility": {
+     "enum": [
+      "parking",
+      "bicycleParking",
+      "localPublicTransport",
+      "publicFacilities",
+      "lockerSystem",
+      "taxiRank",
+      "travelNecessities",
+      "wifi",
+      "travelCentre",
+      "railwayMission",
+      "dbLounge",
+      "lostAndFound",
+      "carRental"
+     ],
+     "type": "string"
+    },
+    "present": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "facility",
+    "present"
+   ],
+   "type": "object"
+  },
+  "StationStaff": {
+   "additionalProperties": false,
+   "properties": {
+    "meetingPoint": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "onSite": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "openUntil": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "openingHours": {
+     "additionalProperties": false,
+     "properties": {
+      "alwaysOpen": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "exceptions": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningException"
+       },
+       "type": "array"
+      },
+      "publicHolidays": {
+       "enum": [
+        "stated",
+        "closed",
+        "not_stated"
+       ],
+       "type": "string"
+      },
+      "text": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "times": {
+       "items": {
+        "$ref": "#/components/schemas/OpeningTimes"
+       },
+       "type": [
+        "array",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "alwaysOpen",
+      "times",
+      "publicHolidays",
+      "exceptions",
+      "text"
+     ],
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "openingState": {
+     "enum": [
+      "open",
+      "closed",
+      "unknown"
+     ],
+     "type": "string"
+    },
+    "opensAt": {
+     "format": "date-time",
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "service": {
+     "enum": [
+      "information_desk",
+      "local_service",
+      "mobility_service"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "service",
+    "onSite",
+    "meetingPoint",
+    "openingState",
+    "openUntil",
+    "opensAt",
+    "openingHours"
+   ],
+   "type": "object"
+  },
+  "StepFreeCounts": {
+   "additionalProperties": false,
+   "properties": {
+    "no": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "partial": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "unknown": {
+     "format": "int64",
+     "type": "integer"
+    },
+    "yes": {
+     "format": "int64",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "yes",
+    "partial",
+    "no",
+    "unknown"
+   ],
+   "type": "object"
+  }
+ }
+}

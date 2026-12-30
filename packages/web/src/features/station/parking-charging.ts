@@ -41,7 +41,7 @@ export function parkingChargingCard(lang: Lang, parking: BlockRead | null, charg
   if (parkRows?.length === 0 && chargeRows?.length === 0) return "";
   const parkingBody = (rows: readonly Row[]): HalfBody => {
     const note = rows.some((x) => x["termsRequired"] === true) ? `<p class="pcard__note">${esc(c.parking.noLive)}</p>` : "";
-    return { html: aroundListHtml(lang, rows.map((x) => parkingRow(lang, "parking", x))) + note, shown: rows };
+    return { html: aroundListHtml(lang, rows.map((x) => parkingRow(lang, "parking", x, now))) + note, shown: rows };
   };
   const parkingHtml = aroundHalf(lang, now, { title: c.title.parking, none: fill(k.noParking, { d }), r: parking, rows: parkRows }, parkingBody);
   const chargingHtml = aroundHalf(lang, now, { title: c.title.charging, none: fill(k.noCharging, { d }), r: charging, rows: chargeRows }, (rows) => chargingHalfHtml(lang, rows, charging, ev, now, filtered));

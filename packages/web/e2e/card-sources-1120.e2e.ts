@@ -3,7 +3,8 @@
  * API stand-in (no database, no network), on Köln's place page:
  *
  *  - the raw answer has the lines in full, closed, one for each card; nothing waits for a script or a request;
- *  - on a phone a card's line, the names and words beside it and every open note together are at most two rows high;
+ *  - on a phone a card's line, the names and words beside it and every open note together are at most two rows high and as
+ *    wide as the card, also on the home page and the business page, whose figures stand in tiles;
  *  - a line opens and closes with the keyboard and has an accessible name (axe `summary-name`);
  *  - printed, every credit is laid out although nothing was opened;
  *  - opening and closing writes nothing to storage or a cookie and asks the server for nothing;
@@ -61,23 +62,42 @@ describe("the line of sources on Köln's place page", () => {
     }
   }, 30_000);
 
-  it("on a phone what a card shows of its sources, the line and every note beside it, is at most two rows high", async () => {
+  it.each([[PAGE, 8], ["/de", 3], ["/de/business", 1]] as const)("%s: on a phone what a card or a tile shows of its sources, the line and every note beside it, takes its full width and at most two rows", async (path, more) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
-    await page.goto(`${BASE}${PAGE}`);
+    await page.goto(`${BASE}${path}`);
     await unfold(page);
-    // no exception by the number of names: a card that needs a third row is listed with its licences' reason in
-    // test/card-sources-pages.test.ts, and none of this page is
-    const measured = await page.$$eval(`article.pcard ${LINE}`, (es) =>
-      es.map((e) => {
-        const s = getComputedStyle(e);
-        const notes = [...(e.parentElement?.querySelectorAll(":scope .sources__note") ?? [])].reduce((h, n) => h + n.getBoundingClientRect().height, 0);
+    await page.$$eval(`details:not(.sources, [open]):has(${LINE})`, (ds) => ds.forEach((d) => d.setAttribute("open", "")));
+    // no exception by the number of names: a third row only where the words do not fit two of the card's own width, and
+    // which licences may ask for so many is held in test/card-sources-pages.test.ts
+    const measured = await page.$$eval(`:is(.pcard, .tile) ${LINE}`, (es) =>
+      es.filter((e) => e.getBoundingClientRect().height > 0).map((e) => {
+        const [s, card] = [getComputedStyle(e), e.parentElement!];
+        const box = getComputedStyle(card);
+        const notes = [...card.querySelectorAll(":scope .sources__note")].reduce((h, n) => h + n.getBoundingClientRect().height, 0);
+        const width = card.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+        const words = [...e.querySelectorAll("summary, .sources__view")].reduce((sum, x) => {
+          // each row of a text is a box of its own
+          const range = document.createRange();
+          const texts = document.createTreeWalker(x, NodeFilter.SHOW_TEXT);
+          let own = 0;
+          while (texts.nextNode() !== null) {
+            range.selectNodeContents(texts.currentNode);
+            own += [...range.getClientRects()].reduce((w, r) => w + r.width, 0);
+          }
+          return sum + own;
+        }, 0);
         // a row is as high as the smallest target a name's link may have
-        return { id: e.closest("article")?.id ?? "", rows: (e.getBoundingClientRect().height - parseFloat(s.paddingTop) - parseFloat(s.borderTopWidth) + notes) / 28 };
+        return {
+          id: e.closest("[id]")?.id ?? "",
+          rows: (e.getBoundingClientRect().height - parseFloat(s.paddingTop) - parseFloat(s.borderTopWidth) + notes) / 28,
+          most: words > 2 * width ? Math.ceil(words / width) + 1 : 2,
+          narrower: width - e.getBoundingClientRect().width,
+        };
       }),
     );
-    expect(measured.length).toBeGreaterThan(8);
-    expect(measured.filter((x) => x.rows > 2)).toEqual([]);
+    expect(measured.length).toBeGreaterThan(more);
+    expect(measured.filter((x) => x.rows > x.most || x.narrower > 1)).toEqual([]);
     await ctx.close();
   }, 60_000);
 

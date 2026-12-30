@@ -1083,7 +1083,12 @@
       "stFree": "van szabad hely",
       "stFilling": "telik",
       "capStatic": "{n} kamionhely (állandó kapacitás, nem élő adat)",
-      "pctShare": "{p} foglalt"
+      "pctShare": "{p} foglalt",
+      "around": "{d} körzetben: {n}, a magán- és a csak bizonyos csoportoknak fenntartott parkolókkal együtt",
+      "nearest": "A legközelebbi {n} látható, a körzetben több is lehet.",
+      "notListed": "A csomópontok közelében, itt nem szerepel: {n}",
+      "next": "További parkolók megjelenítése",
+      "end": "A lista vége"
     },
     "stations": {
       "here": "ez az állomás",
@@ -1752,26 +1757,38 @@
     "facilities": {
       "title": "Felszereltség",
       "flags": {
-        "has_public_facilities": "Mosdó",
-        "has_locker_system": "Csomagmegőrző szekrények",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Utazási központ",
-        "has_lost_and_found": "Talált tárgyak",
-        "has_railway_mission": "Pályaudvari misszió",
-        "has_travel_necessities": "Utazási kellékek",
-        "has_parking": "Parkoló",
-        "has_bicycle_parking": "Kerékpártároló",
-        "has_taxi_rank": "Taxiállomás",
-        "has_car_rental": "Autókölcsönző",
-        "has_local_public_transport": "Helyi közlekedés"
+        "publicFacilities": "Mosdó",
+        "lockerSystem": "Csomagmegőrző szekrények",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Utazási központ",
+        "lostAndFound": "Talált tárgyak",
+        "railwayMission": "Pályaudvari misszió",
+        "travelNecessities": "Utazási kellékek",
+        "parking": "Parkoló",
+        "bicycleParking": "Kerékpártároló",
+        "taxiRank": "Taxiállomás",
+        "carRental": "Autókölcsönző",
+        "localPublicTransport": "Helyi közlekedés"
       },
       "stepless": {
         "yes": "Lépcsőmentes megközelítés",
         "partial": "Részben lépcsőmentes megközelítés",
         "no": "Nincs lépcsőmentes megközelítés"
       },
-      "none": "Ehhez a pályaudvarhoz nincs közzétett felszereltség."
+      "none": "Ehhez a pályaudvarhoz nincs közzétett felszereltség.",
+      "absent": "A Deutsche Bahn szerint magán az állomáson nincs: {list}",
+      "phone": "Ügyfélszolgálati telefon",
+      "desks": {
+        "information_desk": "DB információ",
+        "local_service": "Állomási személyzet",
+        "mobility_service": "Segítség a fel- és leszállásnál"
+      },
+      "staff": {
+        "onSite": "személyzet az állomáson",
+        "comes": "a személyzet az állomásra jön",
+        "meeting": "találkozási pont"
+      }
     },
     "live": {
       "chipAlerts": "Zavarokról szóló közlemények: {n}",
@@ -2325,5 +2342,66 @@
     "plugs": "Csatlakozók: {list}.",
     "junction": "Legközelebbi csomópont: {list}.",
     "among": "többek között {list}"
+  },
+  "facts": {
+    "more": "Minden adat",
+    "notStated": "Nincs megadva: {list}",
+    "label": {
+      "who": "Kinek",
+      "hours": "Nyitvatartás",
+      "price": "Ár",
+      "maxStay": "Leghosszabb parkolás",
+      "spaces": "Férőhelyek",
+      "bays": "Mozgáskorlátozottak helyei",
+      "updated": "Az adatok kelte",
+      "read": "Utoljára beolvastuk",
+      "note": "Megjegyzés"
+    },
+    "always": "éjjel-nappal nyitva",
+    "until": "nyitva eddig: {t}",
+    "open": "nyitva",
+    "closed": "zárva",
+    "opens": "zárva, nyitás: {t}",
+    "holidays": "ünnepnapok",
+    "holidaysClosed": "ünnepnapokon zárva",
+    "holidaysUnknown": "az ünnepnapok nincsenek megadva",
+    "daysClosed": "{days} zárva",
+    "free": "ingyenes",
+    "paid": "fizetős",
+    "none": "nincs",
+    "unlimited": "korlátlan",
+    "rule": {
+      "only": "csak {list} számára",
+      "also": "{list} számára is",
+      "public": "nyilvános",
+      "private": "magánterület, csak a tulajdonos engedélyével",
+      "not_public": "nem nyilvános",
+      "other": "csak egy másik csoport számára",
+      "ground": "magánterületen",
+      "unknown": "olyan szabállyal, amelyet nem ismerünk",
+      "vehicle": "olyan járműfajtának, amelyet nem ismerünk",
+      "byName": "a neve szerint",
+      "groups": {
+        "visitors": "látogatók",
+        "customers": "ügyfelek",
+        "permit": "parkolási engedéllyel rendelkezők",
+        "residents": "helyi lakosok",
+        "employees": "dolgozók",
+        "disabled": "mozgáskorlátozott-parkolókártyával rendelkezők",
+        "delivery": "áruszállítók",
+        "emergency_services": "készenléti szolgálatok (tűzoltóság, rendőrség)"
+      },
+      "vehicles": {
+        "car": "személyautók",
+        "electric_car": "elektromos autók",
+        "shared_car": "közösségi autók",
+        "taxi": "taxik",
+        "service_vehicle": "szolgálati járművek",
+        "lorry": "teherautók",
+        "coach": "turistabuszok",
+        "motorhome": "lakóautók",
+        "bicycle": "kerékpárok"
+      }
+    }
   }
 }

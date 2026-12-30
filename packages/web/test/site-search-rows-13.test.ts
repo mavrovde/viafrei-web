@@ -38,6 +38,10 @@ describe("the query's limits", () => {
 });
 
 describe("the hits of each list", () => {
+  it("a point of interest that is a car park says first who may park there", () => {
+    const [hit, plain] = poiHits("de", read([{ name: "Kaufland", id: 7, place: "Alsdorf", whoMayPark: ["customers"], forVehicles: null, ruleStatedBy: ["access"] }, { name: "Kaufland", id: 8, place: null, whoMayPark: null, forVehicles: null, ruleStatedBy: null }]), q("Kaufland"));
+    expect([hit?.where, plain?.where]).toEqual([["nur für Kunden", "Alsdorf"], []]);
+  });
   it("motorways: rows without a road are left out", () => {
     const hits = motorwayHits("de", read([null, { road: "" }, { road: 9 }, { road: "A9", sourceFamily: "x" }]), q("A9"));
     expect(hits.map((h) => h.name)).toEqual(["A9"]);

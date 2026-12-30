@@ -14,6 +14,8 @@ import { adapterHtml, creditsFor } from "../../shared/answer-credits.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { nonBlank } from "../../shared/json.js";
 import { type Lang, pathFor } from "../../site/pages.js";
+import { factsHtml, nowHtml } from "../facts/html.js";
+import { siteFacts } from "../place/parking-rows.js";
 import type { Row } from "./along-parts.js";
 import { CARD_FIRST } from "./layer-rows.js";
 import { readingHtml, readingOf, siteParts, truckText } from "./parking-rows.js";
@@ -73,7 +75,8 @@ export function shareAlikeBlockHtml(lang: Lang, r: BlockRead, db: ShareAlikeDb, 
   const items = db.rows.map((x) => {
     const reading = db.readings ? readingHtml(lang, readingOf(x["occupancy"]), now) || esc(c.mw.parking.sa.notHeld) : esc(c.place.sa.notCarried);
     const at = pointOf(x["location"]);
-    return `<li>${[...siteParts(lang, x, x["occupancy"]), truckText(lang, x), reading].filter((t) => t !== "").join(" · ")}${mapPart(lang, at?.lat, at?.lon)}</li>`;
+    const facts = siteFacts(x, true, now);
+    return `<li>${[...siteParts(lang, x, x["occupancy"]), truckText(lang, x), reading].filter((t) => t !== "").join(" · ")}${mapPart(lang, at?.lat, at?.lon)}${nowHtml(lang, facts, now)}${factsHtml(lang, facts, now)}</li>`;
   });
   const head = fillHtml(c.mw.parking.sa[db.head], { db: nameHtml(db.name), lic: nameHtml(db.licence) });
   // a reading may come from a feed of its own, with its own line

@@ -54,15 +54,17 @@ type MarksOf = {
   readonly name?: (x: Row) => string | null;
   /** The source its place on the map is credited to; null: the row is not drawn. */
   readonly family?: (x: Row) => string | null;
+  /** What a mark says after the name: who may use the place. */
+  readonly said?: (x: Row) => string | null;
 };
 /** The marks of the rows a card shows, in their order: each under its row's anchor, titled with its name after the card's title. */
-export function rowMarks(c: CardContext, card: MarkedCard, kind: PlaceMapMark["kind"], read: BlockRead, rows: readonly Row[], { name = (x) => str(x["name"]), family = (x) => str(x["sourceFamily"]) }: MarksOf = {}): readonly PlaceMapMark[] {
+export function rowMarks(c: CardContext, card: MarkedCard, kind: PlaceMapMark["kind"], read: BlockRead, rows: readonly Row[], { name = (x) => str(x["name"]), family = (x) => str(x["sourceFamily"]), said = () => null }: MarksOf = {}): readonly PlaceMapMark[] {
   const word = BLOCKS_COPY[c.lang].place.title[card];
   return rows.flatMap((x, k) => {
     const at = pointAt(x);
     const source = family(x);
     if (at === null || !drawable(read, source)) return [];
-    const called = name(x);
-    return [{ kind, card, state: "neutral" as const, at, anchor: rowAnchor(card, k), titleHtml: called === null ? esc(word) : `${esc(word)} · ${svgNameHtml(called)}`, word, family: source, read }];
+    const [called, more] = [name(x), said(x)];
+    return [{ kind, card, state: "neutral" as const, at, anchor: rowAnchor(card, k), titleHtml: [esc(word), ...(called === null ? [] : [svgNameHtml(called)]), ...(more === null ? [] : [esc(more)])].join(" · "), word, family: source, read }];
   });
 }

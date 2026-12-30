@@ -12,7 +12,8 @@ import { all, text } from "@viafrei/design/testing";
 import { readFileSync } from "node:fs";
 import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { lorryReportRow, parkingRow, percentText, statesPercent } from "../src/features/place/parking-rows.js";
+import { lorryReportRow as reportRowAt, parkingRow as rowAt, percentText, statesPercent } from "../src/features/place/parking-rows.js";
+import type { Lang } from "../src/site/pages.js";
 import { numberFormat } from "../src/lib/intl-formats.js";
 import { createApiCache } from "../src/api/cache.js";
 import { SID_ACCEPT, SID_ROUTE, sidFiguresHtml, sidGateHtml, sidRoute } from "../src/lib/sid.js";
@@ -32,6 +33,8 @@ const AT = "2026-12-22T10:55:00Z";
 /** A report as the Toll Collect SID publishes it: no free count, no total; the percentage and the status. */
 const report = (state: string, percent: number | null): Row => ({ free: null, total: null, percent, state, observedAt: AT });
 const site = (occupancy: Row | null, extra: Row = {}): Row => ({ id: "sid:4711", name: "Rastplatz Sidfeld", kind: "truck", sourceFamily: SID_FAMILY, termsRequired: false, capacityTruck: 120, distanceM: 900, occupancy, ...extra });
+const lorryReportRow = (lang: Lang, x: Row): string => reportRowAt(lang, x, NOW);
+const parkingRow = (lang: Lang, card: "parking" | "lorry", x: Row): string => rowAt(lang, card, x, NOW);
 const textOf = (html: string): string => html.replace(/<[^>]+>/gu, "");
 const words = (lang: (typeof LANGS)[number]) => BLOCKS_COPY[lang].place.parking;
 /** The percentage as the row says it: the language's sentence around the language's own percent form. */

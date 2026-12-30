@@ -1084,7 +1084,12 @@
       "stFree": "posti disponibili",
       "stFilling": "si sta riempiendo",
       "capStatic": "{n} posti per camion (capacità fissa, non un dato in tempo reale)",
-      "pctShare": "occupato al {p}"
+      "pctShare": "occupato al {p}",
+      "around": "Nel raggio di {d}: {n}, compresi quelli privati e solo per certi gruppi",
+      "nearest": "Sono mostrati i {n} più vicini, nel raggio possono essercene altri.",
+      "notListed": "Vicino agli svincoli, non elencati qui: {n}",
+      "next": "Mostra altri parcheggi",
+      "end": "Fine dell’elenco"
     },
     "stations": {
       "here": "questa stazione",
@@ -1753,26 +1758,38 @@
     "facilities": {
       "title": "Servizi",
       "flags": {
-        "has_public_facilities": "Servizi igienici",
-        "has_locker_system": "Armadietti",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Centro viaggi",
-        "has_lost_and_found": "Oggetti smarriti",
-        "has_railway_mission": "Missione di stazione",
-        "has_travel_necessities": "Articoli da viaggio",
-        "has_parking": "Parcheggio auto",
-        "has_bicycle_parking": "Parcheggio bici",
-        "has_taxi_rank": "Posteggio taxi",
-        "has_car_rental": "Autonoleggio",
-        "has_local_public_transport": "Trasporto locale"
+        "publicFacilities": "Servizi igienici",
+        "lockerSystem": "Armadietti",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Centro viaggi",
+        "lostAndFound": "Oggetti smarriti",
+        "railwayMission": "Missione di stazione",
+        "travelNecessities": "Articoli da viaggio",
+        "parking": "Parcheggio auto",
+        "bicycleParking": "Parcheggio bici",
+        "taxiRank": "Posteggio taxi",
+        "carRental": "Autonoleggio",
+        "localPublicTransport": "Trasporto locale"
       },
       "stepless": {
         "yes": "Accesso senza gradini",
         "partial": "Accesso in parte senza gradini",
         "no": "Nessun accesso senza gradini"
       },
-      "none": "Per questa stazione non sono pubblicati servizi."
+      "none": "Per questa stazione non sono pubblicati servizi.",
+      "absent": "Secondo Deutsche Bahn non presente nella stazione stessa: {list}",
+      "phone": "Telefono del servizio",
+      "desks": {
+        "information_desk": "Informazioni DB",
+        "local_service": "Personale di servizio in stazione",
+        "mobility_service": "Aiuto per salire e scendere"
+      },
+      "staff": {
+        "onSite": "personale in stazione",
+        "comes": "il personale viene in stazione",
+        "meeting": "punto d’incontro"
+      }
     },
     "live": {
       "chipAlerts": "Avvisi di perturbazione: {n}",
@@ -2326,5 +2343,66 @@
     "plugs": "Prese: {list}.",
     "junction": "Svincolo più vicino: {list}.",
     "among": "tra le altre {list}"
+  },
+  "facts": {
+    "more": "Tutti i dati",
+    "notStated": "Non indicato: {list}",
+    "label": {
+      "who": "Per chi",
+      "hours": "Orari",
+      "price": "Prezzo",
+      "maxStay": "Sosta massima",
+      "spaces": "Posti",
+      "bays": "Posti per persone con disabilità",
+      "updated": "Dati del",
+      "read": "Ultima nostra lettura",
+      "note": "Nota"
+    },
+    "always": "aperto 24 ore su 24",
+    "until": "aperto, chiude: {t}",
+    "open": "aperto",
+    "closed": "chiuso",
+    "opens": "chiuso, apre {t}",
+    "holidays": "festivi",
+    "holidaysClosed": "chiuso nei festivi",
+    "holidaysUnknown": "festivi non indicati",
+    "daysClosed": "{days} chiuso",
+    "free": "gratuito",
+    "paid": "a pagamento",
+    "none": "nessuno",
+    "unlimited": "illimitata",
+    "rule": {
+      "only": "solo per {list}",
+      "also": "anche per {list}",
+      "public": "pubblico",
+      "private": "privato, solo con il permesso del proprietario",
+      "not_public": "non pubblico",
+      "other": "solo per un altro gruppo",
+      "ground": "su terreno privato",
+      "unknown": "con una regola che non conosciamo",
+      "vehicle": "per un tipo di veicolo che non conosciamo",
+      "byName": "secondo il nome",
+      "groups": {
+        "visitors": "visitatori",
+        "customers": "clienti",
+        "permit": "titolari di un permesso di parcheggio",
+        "residents": "residenti",
+        "employees": "dipendenti",
+        "disabled": "titolari di un contrassegno per persone con disabilità",
+        "delivery": "consegne",
+        "emergency_services": "servizi di emergenza (vigili del fuoco, polizia)"
+      },
+      "vehicles": {
+        "car": "automobili",
+        "electric_car": "auto elettriche",
+        "shared_car": "auto in car sharing",
+        "taxi": "taxi",
+        "service_vehicle": "veicoli di servizio",
+        "lorry": "camion",
+        "coach": "pullman",
+        "motorhome": "camper",
+        "bicycle": "biciclette"
+      }
+    }
   }
 }

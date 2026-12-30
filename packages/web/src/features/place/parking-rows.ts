@@ -12,6 +12,9 @@ import { numberFormat } from "../../lib/intl-formats.js";
 import { nameHtml } from "../../shared/html.js";
 import { num, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
+import { factsOf, type PlaceFacts } from "../facts/facts.js";
+import { factsHtml, nowHtml, ruleHtml } from "../facts/html.js";
+import { ruleOf, ruleText } from "../facts/rule.js";
 import { cardList, type CardContext, type CardView, lead } from "./card.js";
 import { nearChargerFamilies, placeChargerHtml, placeNearHtml } from "./parking-near.js";
 import { footOf, locationMap, ring, type Row } from "./parts.js";
@@ -44,7 +47,9 @@ export function siteLine(lang: Lang, card: SiteCard, x: Row): SiteLine {
   const p = BLOCKS_COPY[lang].place.parking;
   const occ = shownOccupancy(x);
   const total = occ === null ? null : num(occ["total"]);
-  return { spaces: total === null ? null : fill(card === "lorry" ? p.truck : p.spaces, { n: total }), state: occ === null ? null : occupancyWords(p, occ, total) };
+  // the report's own total, else the spaces its publisher states for the site; those of a lorry park are not all lorry spaces
+  const spaces = total ?? (card === "lorry" ? null : num(x["capacityTotal"]));
+  return { spaces: spaces === null ? null : fill(card === "lorry" ? p.truck : p.spaces, { n: spaces }), state: occ === null ? null : occupancyWords(p, occ, total) };
 }
 
 /** Whether a reading is one of the contract that states the percentage: its `percent` is there, a number or null. */
@@ -67,26 +72,40 @@ export function reportLine(lang: Lang, x: Row, occ: Row): SiteLine {
   };
 }
 
-/** A site's item: its kind, name, spaces, occupancy and distance; `more`: what stands under them, as markup. */
-function siteItem(lang: Lang, x: Row, l: SiteLine, more: string): string {
+/** The facts of a site beside its reading: a site reported closed is not said to be open by its hours, and its spaces stand on its line (`counted`). */
+export function siteFacts(x: Row, counted: boolean, now: Date): PlaceFacts {
+  const f = factsOf(x, now);
+  return { ...f, ...(shownOccupancy(x)?.["state"] === "closed" ? { now: null } : {}), ...(counted ? { spaces: undefined } : {}) };
+}
+
+/** A site's item: its kind, name and who may park there, its spaces, occupancy and distance, `beside` right after them; under them what holds now, `more`, and every fact behind one tap. All as markup. */
+function siteItem(lang: Lang, x: Row, l: SiteLine, now: Date, { beside = "", more = "" }: { readonly beside?: string; readonly more?: string }): string {
   const [name, metres] = [str(x["name"]), num(x["distanceM"])];
-  const parts = [esc(siteKind(lang, x)), name === null ? "" : nameHtml(name), esc(l.spaces ?? ""), l.state === null ? "" : `<span class="pcard__state">${esc(l.state)}</span>`, metres === null ? "" : esc(distanceText(lang, metres))];
-  return `<li>${parts.filter((t) => t !== "").join(" · ")}${locationMap(lang, x["location"])}${more}</li>`;
+  const facts = siteFacts(x, l.spaces !== null, now);
+  const parts = [esc(siteKind(lang, x)), name === null ? "" : nameHtml(name), ruleHtml(lang, facts.rule), esc(l.spaces ?? ""), l.state === null ? "" : `<span class="pcard__state">${esc(l.state)}</span>`, metres === null ? "" : esc(distanceText(lang, metres))];
+  return `<li>${parts.filter((t) => t !== "").join(" · ")}${locationMap(lang, x["location"])}${beside}${nowHtml(lang, facts, now)}${more}${factsHtml(lang, facts, now)}</li>`;
 }
 /** One site's row (the station page's parking half writes the same). */
-export const parkingRow = (lang: Lang, card: SiteCard, x: Row, more = ""): string => siteItem(lang, x, siteLine(lang, card, x), more);
+export const parkingRow = (lang: Lang, card: SiteCard, x: Row, now: Date, more = ""): string => siteItem(lang, x, siteLine(lang, card, x), now, { more });
 
 /**
  * A lorry park's row after the terms were accepted (`lib/sid.ts`, the one writer of a Toll Collect figure). A reading of
  * the earlier contract, and one whose source does publish a free count, are written as every row.
  */
-export function lorryReportRow(lang: Lang, x: Row): string {
+export function lorryReportRow(lang: Lang, x: Row, now: Date, beside = ""): string {
   const occ = shownOccupancy(x);
-  return !statesPercent(occ) || num(occ["free"]) !== null ? parkingRow(lang, "lorry", x) : siteItem(lang, x, reportLine(lang, x, occ), "");
+  return siteItem(lang, x, !statesPercent(occ) || num(occ["free"]) !== null ? siteLine(lang, "lorry", x) : reportLine(lang, x, occ), now, { beside });
 }
 
 /** The sites a card lists, and the ring they lie in. */
 export type Sites = { readonly ringM: number; readonly rows: readonly Row[] };
+
+/** The items of `rows`, and the line that names OpenStreetMap once for what it maps near them. */
+export function siteItems(lang: Lang, card: SiteCard, r: BlockRead, rows: readonly Row[], now: Date): { readonly items: readonly string[]; readonly nearSource: string } {
+  const nearSource = nearSourceHtml(lang, r, rows);
+  const more = (x: Row): string => forecastHtml(lang, r, x, now) + amenitiesHtml(lang, x["amenities"]) + (nearSource === "" ? "" : placeNearHtml(lang, x["nearbyAmenities"])) + placeChargerHtml(lang, x["nearestCharging"]);
+  return { items: rows.map((x) => parkingRow(lang, card, x, now, more(x))), nearSource };
+}
 
 /**
  * The list of sites: each with its publisher's forecast and amenities, what OpenStreetMap maps near it (only where the
@@ -94,8 +113,7 @@ export type Sites = { readonly ringM: number; readonly rows: readonly Row[] };
  * under the list.
  */
 export function sitesHtml(lang: Lang, card: SiteCard, r: BlockRead, { ringM, rows }: Sites, now: Date, fold: boolean, said: string): string {
-  const nearSource = nearSourceHtml(lang, r, rows);
-  const items = rows.map((x) => parkingRow(lang, card, x, forecastHtml(lang, r, x, now) + amenitiesHtml(lang, x["amenities"]) + (nearSource === "" ? "" : placeNearHtml(lang, x["nearbyAmenities"])) + placeChargerHtml(lang, x["nearestCharging"])));
+  const { items, nearSource } = siteItems(lang, card, r, rows, now);
   const chips = amenityChipsHtml(lang, rows.map((x) => x["amenities"]));
   return lead(fill(BLOCKS_COPY[lang].place.ring, { d: ring(lang, ringM) })) + chips + cardList(anchored(card, items), fold) + said + nearSource;
 }
@@ -111,4 +129,4 @@ export function noSites(lang: Lang, card: SiteCard, r: BlockRead, ringM: number,
 /** Whether the site's reading is given only after its publisher's terms are accepted. */
 export const isWithheld = (x: Row): boolean => x["termsRequired"] === true;
 /** The marks of the sites a card lists: never one whose reading is withheld. */
-export const siteMarks = (c: CardContext, card: SiteCard, r: BlockRead, sites: Sites | null): readonly PlaceMapMark[] => rowMarks(c, card, "parking", r, sites?.rows ?? [], { family: (x) => (isWithheld(x) ? null : str(x["sourceFamily"])) });
+export const siteMarks = (c: CardContext, card: SiteCard, r: BlockRead, sites: Sites | null): readonly PlaceMapMark[] => rowMarks(c, card, "parking", r, sites?.rows ?? [], { family: (x) => (isWithheld(x) ? null : str(x["sourceFamily"])), said: (x) => ruleText(c.lang, ruleOf(x)) });

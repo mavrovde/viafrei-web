@@ -10,6 +10,7 @@ import { frameOf } from "../map/projection.js";
 import { arr, nonBlank, objOf } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import type { PlacedReport } from "./junctions.js";
+import { ruleOf, ruleText } from "../facts/rule.js";
 import { amenityLabel } from "./parking-amenities.js";
 
 export const svgName = (n: string): string => `<tspan translate="no">${esc(n)}</tspan>`;
@@ -59,7 +60,8 @@ export function pointMarks(lang: Lang, i: RoadMapInput): { readonly parking: Poi
     if (o === null || at === null || o["termsRequired"] === true) return [];
     const family = nonBlank(o["sourceFamily"]) ?? "";
     if (i.parking?.meta.attribution.some((a) => a.family === family && a.shareAlike === true) === true) return [];
-    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-pk${String(k)}`, label: named(c.parking, facilityName(lang, nonBlank(o["name"]))), family, amen: amenityLabel(lang, o["amenities"]) }];
+    const rule = ruleText(lang, ruleOf(o));
+    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-pk${String(k)}`, label: [named(c.parking, facilityName(lang, nonBlank(o["name"]))), ...(rule === null ? [] : [esc(rule)])].join(" · "), family, amen: amenityLabel(lang, o["amenities"]) }];
   });
   const charging = arr(objOf(i.charging?.data)?.["sites"]).flatMap((v, k) => {
     const o = objOf(v);

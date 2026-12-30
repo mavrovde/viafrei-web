@@ -1084,7 +1084,12 @@
       "stFree": "places disponibles",
       "stFilling": "se remplit",
       "capStatic": "{n} places poids lourds (capacité fixe, pas une valeur en direct)",
-      "pctShare": "occupé à {p}"
+      "pctShare": "occupé à {p}",
+      "around": "Dans un rayon de {d} : {n}, y compris les parkings privés ou réservés à certains groupes",
+      "nearest": "Les {n} plus proches sont affichés, il peut y en avoir d’autres dans ce rayon.",
+      "notListed": "Près des échangeurs, non listés ici : {n}",
+      "next": "Afficher d’autres parkings",
+      "end": "Fin de la liste"
     },
     "stations": {
       "here": "cette gare",
@@ -1753,26 +1758,38 @@
     "facilities": {
       "title": "Équipements",
       "flags": {
-        "has_public_facilities": "Toilettes",
-        "has_locker_system": "Consignes",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Centre de voyage",
-        "has_lost_and_found": "Objets trouvés",
-        "has_railway_mission": "Mission de gare",
-        "has_travel_necessities": "Articles de voyage",
-        "has_parking": "Parking voitures",
-        "has_bicycle_parking": "Parking vélos",
-        "has_taxi_rank": "Station de taxis",
-        "has_car_rental": "Location de voitures",
-        "has_local_public_transport": "Transports locaux"
+        "publicFacilities": "Toilettes",
+        "lockerSystem": "Consignes",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Centre de voyage",
+        "lostAndFound": "Objets trouvés",
+        "railwayMission": "Mission de gare",
+        "travelNecessities": "Articles de voyage",
+        "parking": "Parking voitures",
+        "bicycleParking": "Parking vélos",
+        "taxiRank": "Station de taxis",
+        "carRental": "Location de voitures",
+        "localPublicTransport": "Transports locaux"
       },
       "stepless": {
         "yes": "Accès sans marche",
         "partial": "Accès partiellement sans marche",
         "no": "Pas d’accès sans marche"
       },
-      "none": "Aucun équipement n’est publié pour cette gare."
+      "none": "Aucun équipement n’est publié pour cette gare.",
+      "absent": "Absent de la gare elle-même, selon la Deutsche Bahn : {list}",
+      "phone": "Téléphone du service",
+      "desks": {
+        "information_desk": "Point d’information DB",
+        "local_service": "Personnel de service en gare",
+        "mobility_service": "Aide pour monter et descendre"
+      },
+      "staff": {
+        "onSite": "personnel en gare",
+        "comes": "le personnel vient à la gare",
+        "meeting": "point de rendez-vous"
+      }
     },
     "live": {
       "chipAlerts": "Avis de perturbation : {n}",
@@ -2326,5 +2343,66 @@
     "plugs": "Prises : {list}.",
     "junction": "Échangeur le plus proche : {list}.",
     "among": "entre autres {list}"
+  },
+  "facts": {
+    "more": "Toutes les informations",
+    "notStated": "Non indiqué : {list}",
+    "label": {
+      "who": "Pour qui",
+      "hours": "Horaires",
+      "price": "Prix",
+      "maxStay": "Durée maximale",
+      "spaces": "Places",
+      "bays": "Places pour personnes handicapées",
+      "updated": "Informations du",
+      "read": "Dernière lecture par nos soins",
+      "note": "Remarque"
+    },
+    "always": "ouvert 24 h/24",
+    "until": "ouvert jusqu’à {t}",
+    "open": "ouvert",
+    "closed": "fermé",
+    "opens": "fermé, ouvre {t}",
+    "holidays": "jours fériés",
+    "holidaysClosed": "fermé les jours fériés",
+    "holidaysUnknown": "jours fériés non indiqués",
+    "daysClosed": "{days} fermé",
+    "free": "gratuit",
+    "paid": "payant",
+    "none": "aucune",
+    "unlimited": "illimitée",
+    "rule": {
+      "only": "réservé aux {list}",
+      "also": "ouvert aussi aux {list}",
+      "public": "public",
+      "private": "privé, seulement avec l’accord du propriétaire",
+      "not_public": "non public",
+      "other": "réservé à un autre groupe",
+      "ground": "sur terrain privé",
+      "unknown": "avec une règle que nous ne connaissons pas",
+      "vehicle": "pour un type de véhicule que nous ne connaissons pas",
+      "byName": "d’après le nom",
+      "groups": {
+        "visitors": "visiteurs",
+        "customers": "clients",
+        "permit": "titulaires d’un permis de stationnement",
+        "residents": "riverains",
+        "employees": "employés",
+        "disabled": "titulaires d’une carte de stationnement pour personnes handicapées",
+        "delivery": "livraisons",
+        "emergency_services": "services d’urgence (pompiers, police)"
+      },
+      "vehicles": {
+        "car": "voitures",
+        "electric_car": "voitures électriques",
+        "shared_car": "voitures en autopartage",
+        "taxi": "taxis",
+        "service_vehicle": "véhicules de service",
+        "lorry": "poids lourds",
+        "coach": "autocars",
+        "motorhome": "camping-cars",
+        "bicycle": "vélos"
+      }
+    }
   }
 }

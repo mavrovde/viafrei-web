@@ -17,6 +17,10 @@ const names = (html: string): string[] => each(html.slice(0, html.indexOf("<foot
 /** The one station's line. */
 const line = (o: Row): string => words(each(card([station("Aral", o)]), "li")[0]!);
 
+/** The hours the coming API states of a station. SYNTHETIC. */
+const HOURS = { openingHours: { alwaysOpen: false, times: [{ weekdays: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], publicHolidays: true, from: "06:00", to: "22:00" }], publicHolidays: "stated", exceptions: [], text: null } };
+const HOURS_SAID = "Alle Angaben Öffnungszeiten täglich, Feiertage 06:00–22:00";
+
 describe("what an answer's row says", () => {
   it("a station of another shape, or with one price that does not hold, is none", () => {
     expect(stationOf(station("s"))).not.toBeNull();
@@ -64,6 +68,10 @@ describe("the ruling's line and note", () => {
 });
 
 describe("the card", () => {
+  it("a priced station says its hours under its prices", () => {
+    expect(line({ ...HOURS, openUntil: hours(4), opensAt: null })).toMatch(new RegExp(`Offen bis 16:00 ${HOURS_SAID}$`, "u"));
+    expect(line({})).not.toContain("Offen");
+  });
   it("no station: nothing; an answer that does not hold: its sentence and no price", () => {
     expect(card([])).toBe(FUEL_NONE);
     expect(card([station("A"), null])).toBe(placeFuelError("de"));
@@ -128,6 +136,8 @@ describe("a station of the card", () => {
     ["none: an independent one, by its name", { brand: null, name: "Ost" }, `Freie Tankstelle Ost 1,0 km aktualisiert am 27. Dezember, 11:00 Uhr ${PRICES}`],
     ["a name that is the brand is said once", { name: "ARAL" }, `Aral 1,0 km aktualisiert am 27. Dezember, 11:00 Uhr ${PRICES}`],
     ["closed: no price", { openingState: "closed" }, "Aral 1,0 km geschlossen"],
+    ["closed until a time", { ...HOURS, openingState: "closed", openUntil: null, opensAt: hours(4) }, `Aral 1,0 km geschlossen, öffnet 16:00 ${HOURS_SAID}`],
+    ["no price, and its hours", { ...HOURS, prices: [], openUntil: hours(4), opensAt: null }, `Aral 1,0 km kein aktueller Preis Offen bis 16:00 ${HOURS_SAID}`],
     ["none known", { prices: [] }, "Aral 1,0 km kein aktueller Preis"],
     ["prices of one time: said once", { prices: [price("e5", 1.799), price("e10", 1.7)] }, "Aral 1,0 km aktualisiert am 27. Dezember, 11:00 Uhr Preise in €/l Super E5 Super E10 1,799 1,799 €/l 1,700 1,700 €/l"],
     ["of two times: each its own", { prices: [price("e5", 1.799), price("e10", 1.7, { reportedAt: hours(-2) })] }, "Aral 1,0 km Preise in €/l Super E5 Super E10 1,799 1,799 €/l aktualisiert am 27. Dezember, 11:00 Uhr 1,700 1,700 €/l aktualisiert am 27. Dezember, 10:00 Uhr"],

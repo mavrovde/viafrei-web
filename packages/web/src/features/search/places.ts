@@ -7,6 +7,7 @@ import type { BlockRead } from "../../blocks/common.js";
 import { int, isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { placePath } from "../../site/places.js";
+import { ruleOf, ruleText } from "../facts/rule.js";
 import { distinct, homeAt, type SourcedHit } from "./hit.js";
 import { DISTRICT_SUGGEST_LIMIT } from "./limits.js";
 import { matchScore, type SearchQuery } from "./query.js";
@@ -41,7 +42,9 @@ export function poiHits(lang: Lang, r: BlockRead, q: SearchQuery): readonly Sour
       const key = typeof id === "number" || typeof id === "string" ? String(id) : "";
       if (name === null || !/^[1-9]\d{0,12}$/.test(key)) return [];
       const town = str(p["place"]);
-      return [{ kind: "poi", name, where: town === null ? [] : [town], href: homeAt(lang, `poi:${key}`), score: matchScore(name, q.keys), family: str(p["sourceFamily"]), read: r }];
+      // a car park is never named without its rule
+      const where = [ruleText(lang, ruleOf(p)), town].filter((x) => x !== null);
+      return [{ kind: "poi", name, where, href: homeAt(lang, `poi:${key}`), score: matchScore(name, q.keys), family: str(p["sourceFamily"]), read: r }];
     }),
   );
 }

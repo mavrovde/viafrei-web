@@ -178,7 +178,7 @@ function readingAt(lang: Lang, occ: unknown, now: Date): string {
  * licence notice (`sidPurposeHtml`: no figure is written without the two), their source lines. No figure: an empty block, nothing shown (no zero, no line saying so: #54 AC6).
  */
 export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], credits: string, now: Date = new Date(), purpose: readonly string[] = []): string {
-  const lines = rows.filter((x) => hasFigure(x["occupancy"])).map((x) => lorryReportRow(lang, x).replace(/<\/li>$/u, `${readingAt(lang, x["occupancy"], now)}</li>`));
+  const lines = rows.filter((x) => hasFigure(x["occupancy"])).map((x) => lorryReportRow(lang, x, now, readingAt(lang, x["occupancy"], now)));
   if (lines.length === 0) return `<div class="sid-figures"></div>`;
   // viafrei-api #111 K5 B5: the provider's purpose note as the API delivers it (German on a German page, English on
   // every other, so it is marked with its own language there); one the credit lines already carry is not said twice

@@ -1083,7 +1083,12 @@
       "stFree": "yer var",
       "stFilling": "doluyor",
       "capStatic": "{n} kamyon yeri (sabit kapasite, canlı değer değil)",
-      "pctShare": "{p} dolu"
+      "pctShare": "{p} dolu",
+      "around": "{d} çevresinde: {n}, özel ve yalnızca belirli gruplar için olanlar dahil",
+      "nearest": "En yakın {n} tanesi gösteriliyor, bu çevrede daha fazlası olabilir.",
+      "notListed": "Kavşakların yakınında, burada listelenmeyen: {n}",
+      "next": "Diğer otoparkları göster",
+      "end": "Listenin sonu"
     },
     "stations": {
       "here": "bu istasyon",
@@ -1752,26 +1757,38 @@
     "facilities": {
       "title": "Olanaklar",
       "flags": {
-        "has_public_facilities": "Tuvalet",
-        "has_locker_system": "Emanet dolapları",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Seyahat merkezi",
-        "has_lost_and_found": "Kayıp eşya",
-        "has_railway_mission": "İstasyon misyonu",
-        "has_travel_necessities": "Yolculuk ihtiyaçları",
-        "has_parking": "Otopark",
-        "has_bicycle_parking": "Bisiklet park yeri",
-        "has_taxi_rank": "Taksi durağı",
-        "has_car_rental": "Araç kiralama",
-        "has_local_public_transport": "Toplu taşıma"
+        "publicFacilities": "Tuvalet",
+        "lockerSystem": "Emanet dolapları",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Seyahat merkezi",
+        "lostAndFound": "Kayıp eşya",
+        "railwayMission": "İstasyon misyonu",
+        "travelNecessities": "Yolculuk ihtiyaçları",
+        "parking": "Otopark",
+        "bicycleParking": "Bisiklet park yeri",
+        "taxiRank": "Taksi durağı",
+        "carRental": "Araç kiralama",
+        "localPublicTransport": "Toplu taşıma"
       },
       "stepless": {
         "yes": "Basamaksız erişim",
         "partial": "Kısmen basamaksız erişim",
         "no": "Basamaksız erişim yok"
       },
-      "none": "Bu istasyon için olanak bilgisi yayımlanmamış."
+      "none": "Bu istasyon için olanak bilgisi yayımlanmamış.",
+      "absent": "Deutsche Bahn’a göre istasyonun kendisinde yok: {list}",
+      "phone": "Hizmet telefonu",
+      "desks": {
+        "information_desk": "DB danışma",
+        "local_service": "İstasyon personeli",
+        "mobility_service": "Biniş ve iniş yardımı"
+      },
+      "staff": {
+        "onSite": "personel istasyonda",
+        "comes": "personel istasyona gelir",
+        "meeting": "buluşma noktası"
+      }
     },
     "live": {
       "chipAlerts": "Aksaklık duyuruları: {n}",
@@ -2325,5 +2342,66 @@
     "plugs": "Fişler: {list}.",
     "junction": "En yakın kavşak: {list}.",
     "among": "diğerlerinin yanı sıra {list}"
+  },
+  "facts": {
+    "more": "Tüm bilgiler",
+    "notStated": "Belirtilmemiş: {list}",
+    "label": {
+      "who": "Kimler için",
+      "hours": "Çalışma saatleri",
+      "price": "Ücret",
+      "maxStay": "En uzun park süresi",
+      "spaces": "Park yerleri",
+      "bays": "Engelli park yerleri",
+      "updated": "Bilgilerin tarihi",
+      "read": "Son okumamız",
+      "note": "Not"
+    },
+    "always": "24 saat açık",
+    "until": "açık, kapanış {t}",
+    "open": "açık",
+    "closed": "kapalı",
+    "opens": "kapalı, açılış {t}",
+    "holidays": "resmî tatiller",
+    "holidaysClosed": "resmî tatillerde kapalı",
+    "holidaysUnknown": "resmî tatiller belirtilmemiş",
+    "daysClosed": "{days} kapalı",
+    "free": "ücretsiz",
+    "paid": "ücretli",
+    "none": "yok",
+    "unlimited": "sınırsız",
+    "rule": {
+      "only": "yalnızca {list} için",
+      "also": "{list} için de",
+      "public": "herkese açık",
+      "private": "özel, yalnızca sahibinin izniyle",
+      "not_public": "halka açık değil",
+      "other": "yalnızca başka bir grup için",
+      "ground": "özel arazide",
+      "unknown": "bilmediğimiz bir kuralı var",
+      "vehicle": "bilmediğimiz bir araç türü için",
+      "byName": "adına göre",
+      "groups": {
+        "visitors": "ziyaretçiler",
+        "customers": "müşteriler",
+        "permit": "park izni sahipleri",
+        "residents": "bölge sakinleri",
+        "employees": "çalışanlar",
+        "disabled": "engelli park kartı sahipleri",
+        "delivery": "teslimat araçları",
+        "emergency_services": "acil durum ekipleri (itfaiye, polis)"
+      },
+      "vehicles": {
+        "car": "otomobiller",
+        "electric_car": "elektrikli otomobiller",
+        "shared_car": "paylaşımlı otomobiller",
+        "taxi": "taksiler",
+        "service_vehicle": "hizmet araçları",
+        "lorry": "kamyonlar",
+        "coach": "tur otobüsleri",
+        "motorhome": "motokaravanlar",
+        "bicycle": "bisikletler"
+      }
+    }
   }
 }

@@ -12,6 +12,7 @@
  * and the next fold, or the end line; 409 when the list's length changed since the page was written (the script reloads
  * the page). Row #14, a place card's pages: the API-rendered place cards carry the main app's first rows and no fold.
  * 2026-12-15, a station board's window past its read: `?card=board` (`features/station/board-more.ts`), one read per open.
+ * The parking card's next rows are `?card=parking` (`features/place/parking-next.ts`), one read per open.
  * Any other card is no request (400).
  */
 import { esc } from "@viafrei/design";
@@ -26,6 +27,8 @@ import { departuresTable } from "../features/station/departures-table.js";
 import { fetchMotorwayPageFromApi } from "../features/motorway/read.js";
 import { MOTORWAY_PAGER_PAGES_MAX } from "../blocks/motorway-pager.js";
 import { boardStep } from "../features/station/board-step.js";
+import { parkingStep } from "../features/place/parking-more.js";
+import { parkingAskOf } from "../features/place/parking-next.js";
 import { townSpeedStep } from "../features/place/speed.js";
 import { townMoreAskOf } from "../blocks/speed-town.js";
 import { boardMoreAskOf } from "../features/station/board-more.js";
@@ -270,6 +273,12 @@ export async function cardMoreRoute(request: Request, o: CardMoreOptions): Promi
   const town = townMoreAskOf(params);
   if (town !== null) {
     const html = await townSpeedStep(town, o);
+    return html === null ? refuse(502) : new Response(html, { status: 200, headers: CARD_MORE_HEADERS });
+  }
+  // the parking card's next rows (`features/place/parking-next.ts`): one read per open
+  const parking = parkingAskOf(params);
+  if (parking !== null) {
+    const html = await parkingStep(parking, o);
     return html === null ? refuse(502) : new Response(html, { status: 200, headers: CARD_MORE_HEADERS });
   }
   const ask = departuresAskOf(params);

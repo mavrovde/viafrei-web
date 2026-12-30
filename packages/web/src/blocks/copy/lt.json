@@ -1138,7 +1138,12 @@
       "stFree": "yra vietų",
       "stFilling": "pildosi",
       "capStatic": "{n} vietų sunkvežimiams (pastovus talpumas, ne esama reikšmė)",
-      "pctShare": "užimta {p}"
+      "pctShare": "užimta {p}",
+      "around": "{d} spinduliu: {n}, įskaitant privačias ir skirtas tik tam tikroms grupėms",
+      "nearest": "Rodomos artimiausios {n}, šiuo spinduliu jų gali būti daugiau.",
+      "notListed": "Prie sankryžų, čia neišvardyta: {n}",
+      "next": "Rodyti daugiau stovėjimo aikštelių",
+      "end": "Sąrašo pabaiga"
     },
     "stations": {
       "here": "ši stotis",
@@ -1846,26 +1851,38 @@
     "facilities": {
       "title": "Įranga",
       "flags": {
-        "has_public_facilities": "Tualetai",
-        "has_locker_system": "Bagažo spintelės",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Kelionių centras",
-        "has_lost_and_found": "Pamestų daiktų tarnyba",
-        "has_railway_mission": "Stoties misija",
-        "has_travel_necessities": "Kelionės reikmenys",
-        "has_parking": "Automobilių stovėjimas",
-        "has_bicycle_parking": "Dviračių stovėjimas",
-        "has_taxi_rank": "Taksi stotelė",
-        "has_car_rental": "Automobilių nuoma",
-        "has_local_public_transport": "Vietinis transportas"
+        "publicFacilities": "Tualetai",
+        "lockerSystem": "Bagažo spintelės",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Kelionių centras",
+        "lostAndFound": "Pamestų daiktų tarnyba",
+        "railwayMission": "Stoties misija",
+        "travelNecessities": "Kelionės reikmenys",
+        "parking": "Automobilių stovėjimas",
+        "bicycleParking": "Dviračių stovėjimas",
+        "taxiRank": "Taksi stotelė",
+        "carRental": "Automobilių nuoma",
+        "localPublicTransport": "Vietinis transportas"
       },
       "stepless": {
         "yes": "Prieiga be laiptelių",
         "partial": "Iš dalies prieiga be laiptelių",
         "no": "Nėra prieigos be laiptelių"
       },
-      "none": "Šiai stočiai įranga neskelbiama."
+      "none": "Šiai stočiai įranga neskelbiama.",
+      "absent": "„Deutsche Bahn“ duomenimis, pačioje stotyje nėra: {list}",
+      "phone": "Paslaugų telefonas",
+      "desks": {
+        "information_desk": "DB informacija",
+        "local_service": "Stoties personalas",
+        "mobility_service": "Pagalba įlipant ir išlipant"
+      },
+      "staff": {
+        "onSite": "personalas stotyje",
+        "comes": "personalas atvyksta į stotį",
+        "meeting": "susitikimo vieta"
+      }
     },
     "live": {
       "chipAlerts": "Pranešimai apie sutrikimus: {n}",
@@ -2421,5 +2438,66 @@
     "plugs": "Jungtys: {list}.",
     "junction": "Artimiausia sankryža: {list}.",
     "among": "be kita ko, {list}"
+  },
+  "facts": {
+    "more": "Visi duomenys",
+    "notStated": "Nenurodyta: {list}",
+    "label": {
+      "who": "Kam skirta",
+      "hours": "Darbo laikas",
+      "price": "Kaina",
+      "maxStay": "Ilgiausia stovėjimo trukmė",
+      "spaces": "Vietos",
+      "bays": "Vietos žmonėms su negalia",
+      "updated": "Duomenų data",
+      "read": "Paskutinį kartą nuskaitėme",
+      "note": "Pastaba"
+    },
+    "always": "atidaryta visą parą",
+    "until": "atidaryta iki {t}",
+    "open": "atidaryta",
+    "closed": "uždaryta",
+    "opens": "uždaryta, atidaroma {t}",
+    "holidays": "šventės",
+    "holidaysClosed": "per šventes uždaryta",
+    "holidaysUnknown": "šventės nenurodytos",
+    "daysClosed": "{days} uždaryta",
+    "free": "nemokama",
+    "paid": "mokama",
+    "none": "nėra",
+    "unlimited": "neribota",
+    "rule": {
+      "only": "tik {list}",
+      "also": "taip pat {list}",
+      "public": "vieša",
+      "private": "privati, tik su savininko leidimu",
+      "not_public": "nevieša",
+      "other": "tik kitai grupei",
+      "ground": "privačioje teritorijoje",
+      "unknown": "su taisykle, kurios nežinome",
+      "vehicle": "transporto rūšiai, kurios nežinome",
+      "byName": "pagal pavadinimą",
+      "groups": {
+        "visitors": "lankytojams",
+        "customers": "klientams",
+        "permit": "stovėjimo leidimo turėtojams",
+        "residents": "vietos gyventojams",
+        "employees": "darbuotojams",
+        "disabled": "neįgaliųjų stovėjimo kortelės turėtojams",
+        "delivery": "pristatymui",
+        "emergency_services": "pagalbos tarnyboms (gaisrinei, policijai)"
+      },
+      "vehicles": {
+        "car": "lengviesiems automobiliams",
+        "electric_car": "elektromobiliams",
+        "shared_car": "dalijimosi automobiliams",
+        "taxi": "taksi",
+        "service_vehicle": "tarnybiniams automobiliams",
+        "lorry": "sunkvežimiams",
+        "coach": "turistiniams autobusams",
+        "motorhome": "kemperiams",
+        "bicycle": "dviračiams"
+      }
+    }
   }
 }

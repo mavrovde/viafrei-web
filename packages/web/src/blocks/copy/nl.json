@@ -1083,7 +1083,12 @@
       "stFree": "plaatsen vrij",
       "stFilling": "loopt vol",
       "capStatic": "{n} vrachtwagenplaatsen (vaste capaciteit, geen actuele waarde)",
-      "pctShare": "{p} bezet"
+      "pctShare": "{p} bezet",
+      "around": "Binnen {d}: {n}, ook privéterreinen en die alleen voor bepaalde groepen",
+      "nearest": "De dichtstbijzijnde {n} worden getoond, binnen deze straal kunnen er meer zijn.",
+      "notListed": "Bij de aansluitingen, hier niet vermeld: {n}",
+      "next": "Meer parkeerplaatsen tonen",
+      "end": "Einde van de lijst"
     },
     "stations": {
       "here": "dit station",
@@ -1752,26 +1757,38 @@
     "facilities": {
       "title": "Voorzieningen",
       "flags": {
-        "has_public_facilities": "Toiletten",
-        "has_locker_system": "Bagagekluizen",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wifi",
-        "has_travel_center": "Reiscentrum",
-        "has_lost_and_found": "Gevonden voorwerpen",
-        "has_railway_mission": "Stationsmissie",
-        "has_travel_necessities": "Reisbenodigdheden",
-        "has_parking": "Parkeren",
-        "has_bicycle_parking": "Fietsenstalling",
-        "has_taxi_rank": "Taxistandplaats",
-        "has_car_rental": "Autoverhuur",
-        "has_local_public_transport": "Openbaar vervoer"
+        "publicFacilities": "Toiletten",
+        "lockerSystem": "Bagagekluizen",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wifi",
+        "travelCentre": "Reiscentrum",
+        "lostAndFound": "Gevonden voorwerpen",
+        "railwayMission": "Stationsmissie",
+        "travelNecessities": "Reisbenodigdheden",
+        "parking": "Parkeren",
+        "bicycleParking": "Fietsenstalling",
+        "taxiRank": "Taxistandplaats",
+        "carRental": "Autoverhuur",
+        "localPublicTransport": "Openbaar vervoer"
       },
       "stepless": {
         "yes": "Drempelvrije toegang",
         "partial": "Deels drempelvrije toegang",
         "no": "Geen drempelvrije toegang"
       },
-      "none": "Voor dit station zijn geen voorzieningen gepubliceerd."
+      "none": "Voor dit station zijn geen voorzieningen gepubliceerd.",
+      "absent": "Volgens Deutsche Bahn niet in het station zelf: {list}",
+      "phone": "Servicetelefoon",
+      "desks": {
+        "information_desk": "DB-informatie",
+        "local_service": "Servicepersoneel op het station",
+        "mobility_service": "Hulp bij in- en uitstappen"
+      },
+      "staff": {
+        "onSite": "personeel op het station",
+        "comes": "personeel komt naar het station",
+        "meeting": "ontmoetingspunt"
+      }
     },
     "live": {
       "chipAlerts": "Storingsmeldingen: {n}",
@@ -2325,5 +2342,66 @@
     "plugs": "Stekkers: {list}.",
     "junction": "Dichtstbijzijnde aansluiting: {list}.",
     "among": "onder andere {list}"
+  },
+  "facts": {
+    "more": "Alle gegevens",
+    "notStated": "Niet vermeld: {list}",
+    "label": {
+      "who": "Voor wie",
+      "hours": "Openingstijden",
+      "price": "Prijs",
+      "maxStay": "Maximale parkeerduur",
+      "spaces": "Plaatsen",
+      "bays": "Gehandicaptenparkeerplaatsen",
+      "updated": "Gegevens van",
+      "read": "Laatst door ons gelezen",
+      "note": "Opmerking"
+    },
+    "always": "dag en nacht open",
+    "until": "open tot {t}",
+    "open": "open",
+    "closed": "gesloten",
+    "opens": "gesloten, opent {t}",
+    "holidays": "feestdagen",
+    "holidaysClosed": "op feestdagen gesloten",
+    "holidaysUnknown": "feestdagen niet vermeld",
+    "daysClosed": "{days} gesloten",
+    "free": "gratis",
+    "paid": "betaald",
+    "none": "geen",
+    "unlimited": "onbeperkt",
+    "rule": {
+      "only": "alleen voor {list}",
+      "also": "ook voor {list}",
+      "public": "openbaar",
+      "private": "privé, alleen met toestemming van de eigenaar",
+      "not_public": "niet openbaar",
+      "other": "alleen voor een andere groep",
+      "ground": "op privéterrein",
+      "unknown": "met een regel die we niet kennen",
+      "vehicle": "voor een soort voertuig die we niet kennen",
+      "byName": "volgens de naam",
+      "groups": {
+        "visitors": "bezoekers",
+        "customers": "klanten",
+        "permit": "houders van een parkeervergunning",
+        "residents": "bewoners",
+        "employees": "medewerkers",
+        "disabled": "houders van een gehandicaptenparkeerkaart",
+        "delivery": "leveringen",
+        "emergency_services": "hulpdiensten (brandweer, politie)"
+      },
+      "vehicles": {
+        "car": "personenauto’s",
+        "electric_car": "elektrische auto’s",
+        "shared_car": "deelauto’s",
+        "taxi": "taxi’s",
+        "service_vehicle": "dienstvoertuigen",
+        "lorry": "vrachtwagens",
+        "coach": "touringcars",
+        "motorhome": "campers",
+        "bicycle": "fietsen"
+      }
+    }
   }
 }

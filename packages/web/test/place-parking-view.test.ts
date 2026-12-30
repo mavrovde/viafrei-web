@@ -4,7 +4,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { parkingOf } from "../src/features/place/parking.js";
 import { bayAddress, bayState, countsText } from "../src/features/place/parking-bays.js";
-import { compassWord, mappedShown, OSM_PARKING_SHOWN } from "../src/features/place/parking-osm.js";
+import { compassWord, mappedShown } from "../src/features/place/parking-osm.js";
 import { closingWords, streetWords } from "../src/features/place/parking-street.js";
 import { isListed, isSameMapped } from "../src/lib/parking-names.js";
 
@@ -19,13 +19,13 @@ const names = (rows: readonly Row[] | undefined): unknown[] => (rows ?? []).map(
 describe("the lists", () => {
   it("the nearest sites apart from the share-alike rows, which lie in the same ring", () => {
     const p = parkingOf(read([site("A", 100), ride("R1", 4_000), site("B", 200), ride("R2", 9_000), site("C", 300), site("D", 400)]), null);
-    expect(names(p.sites?.rows)).toEqual(["A", "B", "C"]);
+    expect(names(p.sites?.rows)).toEqual(["A", "B", "C", "D"]);
     expect(names(p.ride)).toEqual(["R1"]);
   });
-  it("the share-alike rows alone lie in the ring of the nearest of them, at most three", () => {
+  it("the share-alike rows alone lie in the ring of the nearest of them, every one", () => {
     const p = parkingOf(read([ride("R4", 9_000), ride("R1", 6_000), ride("R2", 7_000), ride("R3", 8_000), ride("R5", 20_000)]), null);
     expect(p.sites).toBeNull();
-    expect(names(p.ride)).toEqual(["R1", "R2", "R3"]);
+    expect(names(p.ride)).toEqual(["R1", "R2", "R3", "R4"]);
   });
   it("a share-alike row that is a site of the main list is not listed again", () => {
     expect(names(parkingOf(read([site("A", 100), ride("Anders", 150), ride("Fern", 900)]), null).ride)).toEqual(["Fern"]);
@@ -57,11 +57,11 @@ describe("one car park told twice", () => {
     expect(isSameMapped(at("Dom", 0), at("Dom", 160))).toBe(false);
     expect(isSameMapped(at("Dom", 0), at("Markt", 10))).toBe(false);
   });
-  it("so OpenStreetMap's list shows each once, at most its number, none beyond the first ring", () => {
+  it("so OpenStreetMap's list lists each once, none beyond the first ring", () => {
     const words = ["Markt", "Rathaus", "Theater", "Museum", "Messe", "Hafen"];
     const rows = [site("Listed", 0), site("Markt", 500), site("Marktgarage", 600), ...words.slice(1).map((w, i) => site(w, 1_000 + i * 300)), site("Zoo", 5_001)];
-    expect(mappedShown(rows, [site("Rheinufer", 10)]).map((x) => x.name)).toEqual(words.slice(0, OSM_PARKING_SHOWN));
-    expect(mappedShown([site("Zoo", 5_001)], [])).toEqual([]);
+    expect(names(mappedShown({ rows, total: null }, [site("Rheinufer", 10)]))).toEqual(words);
+    expect(mappedShown({ rows: [site("Zoo", 5_001)], total: null }, [])).toEqual([]);
   });
   it("lies in the eighth of the compass it is seen in", () => {
     const here = { lat: 50.9, lon: 6.9 };

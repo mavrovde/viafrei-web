@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
-import { OSM_PARKING_SHOWN } from "../src/features/place/parking-osm.js";
+import { PAGE_ROWS } from "../src/lib/card-rows.js";
 import type { OwnSite } from "../src/features/place/charging.js";
 import { withinRing } from "../src/features/place/rows.js";
 import { PLACE_LIMITS, PLACE_SHOWN } from "../src/features/place/rules.js";
@@ -49,8 +49,8 @@ describe("today's row counts, in today's order", () => {
     const lists = all(card, "ul.pcard__list");
     expect(lists).toHaveLength(2);
     expect(all(lists[0]!, "li").map((li) => text(li).split(" · ")[1])).toEqual(["Parkhaus 300", "Parkhaus 600", "Parkhaus 900"]);
-    expect(all(lists[1]!, "li").map((li) => text(li).split(" · ")[0])).toEqual(["OSM 700", "", "OSM 1500", "OSM 2000", "OSM 2600"]);
-    expect(all(lists[1]!, "li")).toHaveLength(OSM_PARKING_SHOWN);
+    expect(all(lists[1]!, "li").map((li) => text(li).split(" · ")[0])).toEqual(["OSM 700", "Parkplatz", "OSM 1500", "OSM 2000", "OSM 2600"]);
+    expect(all(lists[1]!, "li")).toHaveLength(PAGE_ROWS);
     expect(card).toContain("ODbL");
     expect(PLACE_LIMITS.parking).toBeGreaterThan(PLACE_SHOWN);
     // no operator's site around: OpenStreetMap's car parks alone

@@ -1083,7 +1083,12 @@
       "stFree": "ledige pladser",
       "stFilling": "fyldes op",
       "capStatic": "{n} lastbilpladser (fast kapacitet, ikke en aktuel værdi)",
-      "pctShare": "{p} optaget"
+      "pctShare": "{p} optaget",
+      "around": "Inden for {d}: {n}, også private og dem kun for bestemte grupper",
+      "nearest": "De nærmeste {n} vises, der kan være flere inden for denne radius.",
+      "notListed": "Nær tilslutningerne, ikke nævnt her: {n}",
+      "next": "Vis flere parkeringspladser",
+      "end": "Slut på listen"
     },
     "stations": {
       "here": "denne station",
@@ -1752,26 +1757,38 @@
     "facilities": {
       "title": "Faciliteter",
       "flags": {
-        "has_public_facilities": "Toiletter",
-        "has_locker_system": "Bagageskabe",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Rejsecenter",
-        "has_lost_and_found": "Hittegods",
-        "has_railway_mission": "Banegårdsmission",
-        "has_travel_necessities": "Rejseartikler",
-        "has_parking": "Parkering",
-        "has_bicycle_parking": "Cykelparkering",
-        "has_taxi_rank": "Taxiholdeplads",
-        "has_car_rental": "Biludlejning",
-        "has_local_public_transport": "Lokal trafik"
+        "publicFacilities": "Toiletter",
+        "lockerSystem": "Bagageskabe",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Rejsecenter",
+        "lostAndFound": "Hittegods",
+        "railwayMission": "Banegårdsmission",
+        "travelNecessities": "Rejseartikler",
+        "parking": "Parkering",
+        "bicycleParking": "Cykelparkering",
+        "taxiRank": "Taxiholdeplads",
+        "carRental": "Biludlejning",
+        "localPublicTransport": "Lokal trafik"
       },
       "stepless": {
         "yes": "Trinfri adgang",
         "partial": "Delvis trinfri adgang",
         "no": "Ingen trinfri adgang"
       },
-      "none": "Der er ikke offentliggjort faciliteter for denne station."
+      "none": "Der er ikke offentliggjort faciliteter for denne station.",
+      "absent": "Findes ifølge Deutsche Bahn ikke på selve stationen: {list}",
+      "phone": "Servicetelefon",
+      "desks": {
+        "information_desk": "DB Information",
+        "local_service": "Servicepersonale på stationen",
+        "mobility_service": "Hjælp til ind- og udstigning"
+      },
+      "staff": {
+        "onSite": "personale på stationen",
+        "comes": "personalet kommer til stationen",
+        "meeting": "mødested"
+      }
     },
     "live": {
       "chipAlerts": "Driftsmeddelelser: {n}",
@@ -2325,5 +2342,66 @@
     "plugs": "Stik: {list}.",
     "junction": "Nærmeste tilslutningsanlæg: {list}.",
     "among": "blandt andet {list}"
+  },
+  "facts": {
+    "more": "Alle oplysninger",
+    "notStated": "Ikke oplyst: {list}",
+    "label": {
+      "who": "For hvem",
+      "hours": "Åbningstider",
+      "price": "Pris",
+      "maxStay": "Længste parkering",
+      "spaces": "Pladser",
+      "bays": "Handicappladser",
+      "updated": "Oplysninger fra",
+      "read": "Sidst læst af os",
+      "note": "Bemærkning"
+    },
+    "always": "døgnåbent",
+    "until": "åbent til {t}",
+    "open": "åbent",
+    "closed": "lukket",
+    "opens": "lukket, åbner {t}",
+    "holidays": "helligdage",
+    "holidaysClosed": "lukket på helligdage",
+    "holidaysUnknown": "helligdage ikke oplyst",
+    "daysClosed": "{days} lukket",
+    "free": "gratis",
+    "paid": "mod betaling",
+    "none": "ingen",
+    "unlimited": "ubegrænset",
+    "rule": {
+      "only": "kun for {list}",
+      "also": "også for {list}",
+      "public": "offentlig",
+      "private": "privat, kun med ejerens tilladelse",
+      "not_public": "ikke offentlig",
+      "other": "kun for en anden gruppe",
+      "ground": "på privat grund",
+      "unknown": "med en regel, vi ikke kender",
+      "vehicle": "for en køretøjstype, vi ikke kender",
+      "byName": "ifølge navnet",
+      "groups": {
+        "visitors": "besøgende",
+        "customers": "kunder",
+        "permit": "indehavere af en parkeringstilladelse",
+        "residents": "beboere",
+        "employees": "ansatte",
+        "disabled": "indehavere af et parkeringskort for personer med handicap",
+        "delivery": "levering",
+        "emergency_services": "redningstjenester (brandvæsen, politi)"
+      },
+      "vehicles": {
+        "car": "personbiler",
+        "electric_car": "elbiler",
+        "shared_car": "delebiler",
+        "taxi": "taxaer",
+        "service_vehicle": "tjenestekøretøjer",
+        "lorry": "lastbiler",
+        "coach": "turistbusser",
+        "motorhome": "autocampere",
+        "bicycle": "cykler"
+      }
+    }
   }
 }

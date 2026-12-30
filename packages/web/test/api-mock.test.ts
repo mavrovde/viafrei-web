@@ -74,7 +74,8 @@ describe("the mock answers the contract and nothing else", () => {
     // the contract holds every widening and every parameter the proposals asked for: the catalogue's kinds
     // and the time the cards' caller waits (viafrei-api 2.22.0)
     expect(Object.keys(PROPOSED_CHANGES)).toEqual([]);
-    expect(PROPOSED_QUERY).toEqual({});
+    // the next page of the mapped car parks waits for the release that states it (viafrei-api 2.39.0)
+    expect(PROPOSED_QUERY).toEqual({ listParkingOptions: ["osm_cursor"] });
     const declared = (path: string, name: string) => {
       const op = RELEASED.paths[path]?.["get"] as { readonly parameters?: readonly { readonly name?: string; readonly schema?: Readonly<Record<string, unknown>> }[] } | undefined;
       return op?.parameters?.find((p) => p.name === name)?.schema;

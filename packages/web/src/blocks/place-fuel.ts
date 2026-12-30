@@ -17,6 +17,8 @@
  * not carry the ruling's line and note verbatim is not shown (its error sentence instead), so no price ever stands
  * without them.
  */
+import { openingOf } from "../features/facts/facts.js";
+import { closedText, factsHtml, nowHtml } from "../features/facts/html.js";
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { TAGS } from "../lib/dates.js";
@@ -83,6 +85,8 @@ export type FuelStation = {
   readonly address: Address | null;
   /** `FuelStation.slug`: the station's own page */
   readonly slug: string | null;
+  /** The row itself, for its opening (`openingOf`). */
+  readonly row: Readonly<Record<string, unknown>>;
 };
 type OsmStation = { readonly name: string | null; readonly brand: string | null; readonly address: Address | null; readonly distanceM: number; readonly lat: number | null; readonly lon: number | null };
 
@@ -113,6 +117,7 @@ export function stationOf(v: unknown): FuelStation | null {
     prices: prices as FuelPrice[],
     address: addressOf(v["address"]),
     slug: slug !== null && isEnergySlug(slug) ? slug : null,
+    row: v,
   };
 }
 
@@ -208,8 +213,9 @@ function stationHtml(lang: Lang, s: FuelStation, grades: readonly Grade[], cheap
   const searchPart = search === "" ? "" : ` · ${search}`;
   const head = `<div class="fuelst__head">${who}${addr} <span class="fuelst__where">${esc(distanceText(lang, s.distanceM))}${searchPart}</span>${headSeen}</div>`;
   const state = (t: string): string => `<span class="pcard__fuelstate">${esc(t)}</span>`;
-  if (closed) return head + state(c.closed);
-  if (s.prices.length === 0) return head + state(c.noPrice);
+  const f = openingOf(s.row, now);
+  if (closed) return head + state(closedText(lang, f, now) ?? c.closed) + factsHtml(lang, f, now);
+  if (s.prices.length === 0) return head + state(c.noPrice) + nowHtml(lang, f, now) + factsHtml(lang, f, now);
   const cell = (g: Grade): string => {
     const p = s.prices.find((x) => x.fuel === g);
     if (p === undefined) return `<td><span aria-hidden="true">–</span><span class="visually-hidden">${esc(c.noGrade)}</span></td>`;
@@ -225,7 +231,9 @@ function stationHtml(lang: Lang, s: FuelStation, grades: readonly Grade[], cheap
     head +
     `<div class="fuelst__wrap"><table class="fuelst"><caption>${esc(fill(c.caption, { u: c.unit }))}</caption>` +
     `<thead><tr>${columns}</tr></thead>` +
-    `<tbody><tr>${grades.map(cell).join("")}</tr></tbody></table></div>`
+    `<tbody><tr>${grades.map(cell).join("")}</tr></tbody></table></div>` +
+    nowHtml(lang, f, now) +
+    factsHtml(lang, f, now)
   );
 }
 

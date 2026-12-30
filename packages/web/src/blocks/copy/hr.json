@@ -1113,7 +1113,12 @@
       "stFree": "ima mjesta",
       "stFilling": "puni se",
       "capStatic": "{n} mjesta za kamione (stalni kapacitet, nije trenutačna vrijednost)",
-      "pctShare": "popunjeno {p}"
+      "pctShare": "popunjeno {p}",
+      "around": "U krugu od {d}: {n}, uključujući privatna i samo za određene skupine",
+      "nearest": "Prikazano je najbližih {n}, u tom krugu može ih biti još.",
+      "notListed": "Blizu čvorova, ovdje nije navedeno: {n}",
+      "next": "Prikaži još parkirališta",
+      "end": "Kraj popisa"
     },
     "stations": {
       "here": "ovaj kolodvor",
@@ -1809,26 +1814,38 @@
     "facilities": {
       "title": "Oprema",
       "flags": {
-        "has_public_facilities": "Zahodi",
-        "has_locker_system": "Ormarići za prtljagu",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Putnički centar",
-        "has_lost_and_found": "Izgubljeno-nađeno",
-        "has_railway_mission": "Kolodvorska misija",
-        "has_travel_necessities": "Putne potrepštine",
-        "has_parking": "Parkiralište",
-        "has_bicycle_parking": "Parkiralište za bicikle",
-        "has_taxi_rank": "Taksi stajalište",
-        "has_car_rental": "Najam automobila",
-        "has_local_public_transport": "Lokalni prijevoz"
+        "publicFacilities": "Zahodi",
+        "lockerSystem": "Ormarići za prtljagu",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Putnički centar",
+        "lostAndFound": "Izgubljeno-nađeno",
+        "railwayMission": "Kolodvorska misija",
+        "travelNecessities": "Putne potrepštine",
+        "parking": "Parkiralište",
+        "bicycleParking": "Parkiralište za bicikle",
+        "taxiRank": "Taksi stajalište",
+        "carRental": "Najam automobila",
+        "localPublicTransport": "Lokalni prijevoz"
       },
       "stepless": {
         "yes": "Pristup bez stuba",
         "partial": "Djelomično pristup bez stuba",
         "no": "Nema pristupa bez stuba"
       },
-      "none": "Za ovaj kolodvor nije objavljena oprema."
+      "none": "Za ovaj kolodvor nije objavljena oprema.",
+      "absent": "Prema Deutsche Bahnu na samom kolodvoru nema: {list}",
+      "phone": "Telefon službe za korisnike",
+      "desks": {
+        "information_desk": "DB informacije",
+        "local_service": "Osoblje na kolodvoru",
+        "mobility_service": "Pomoć pri ulasku i izlasku"
+      },
+      "staff": {
+        "onSite": "osoblje na kolodvoru",
+        "comes": "osoblje dolazi na kolodvor",
+        "meeting": "mjesto sastanka"
+      }
     },
     "live": {
       "chipAlerts": "Obavijesti o smetnjama: {n}",
@@ -2383,5 +2400,66 @@
     "plugs": "Utikači: {list}.",
     "junction": "Najbliži čvor: {list}.",
     "among": "među ostalim {list}"
+  },
+  "facts": {
+    "more": "Svi podaci",
+    "notStated": "Nije navedeno: {list}",
+    "label": {
+      "who": "Za koga",
+      "hours": "Radno vrijeme",
+      "price": "Cijena",
+      "maxStay": "Najdulje parkiranje",
+      "spaces": "Mjesta",
+      "bays": "Mjesta za osobe s invaliditetom",
+      "updated": "Podaci od",
+      "read": "Zadnje čitanje kod nas",
+      "note": "Napomena"
+    },
+    "always": "otvoreno 0–24",
+    "until": "otvoreno do {t}",
+    "open": "otvoreno",
+    "closed": "zatvoreno",
+    "opens": "zatvoreno, otvara se {t}",
+    "holidays": "blagdani",
+    "holidaysClosed": "blagdanom zatvoreno",
+    "holidaysUnknown": "blagdani nisu navedeni",
+    "daysClosed": "{days} zatvoreno",
+    "free": "besplatno",
+    "paid": "plaća se",
+    "none": "nema",
+    "unlimited": "neograničeno",
+    "rule": {
+      "only": "samo za {list}",
+      "also": "i za {list}",
+      "public": "javno",
+      "private": "privatno, samo uz dopuštenje vlasnika",
+      "not_public": "nije javno",
+      "other": "samo za drugu skupinu",
+      "ground": "na privatnom zemljištu",
+      "unknown": "s pravilom koje ne poznajemo",
+      "vehicle": "za vrstu vozila koju ne poznajemo",
+      "byName": "prema nazivu",
+      "groups": {
+        "visitors": "posjetitelje",
+        "customers": "kupce",
+        "permit": "vlasnike parkirne dozvole",
+        "residents": "stanovnike",
+        "employees": "zaposlenike",
+        "disabled": "vlasnike parkirne karte za osobe s invaliditetom",
+        "delivery": "dostavu",
+        "emergency_services": "hitne službe (vatrogasci, policija)"
+      },
+      "vehicles": {
+        "car": "osobna vozila",
+        "electric_car": "električne automobile",
+        "shared_car": "dijeljene automobile",
+        "taxi": "taksije",
+        "service_vehicle": "službena vozila",
+        "lorry": "kamione",
+        "coach": "turističke autobuse",
+        "motorhome": "kampere",
+        "bicycle": "bicikle"
+      }
+    }
   }
 }

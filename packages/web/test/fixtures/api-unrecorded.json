@@ -3335,10 +3335,10 @@
           "category": 1
         },
         "flags": [
-          "has_public_facilities",
-          "has_locker_system",
-          "has_db_lounge",
-          "has_wifi"
+          "publicFacilities",
+          "lockerSystem",
+          "dbLounge",
+          "wifi"
         ],
         "steplessAccess": "yes",
         "summary": "SYNTHETIC, no answer recorded for the key yet: the recorded answer for the stop with this header, these facility flags and this stepless access word, as the live station page shows Koeln Hbf at 2026-12-01; the register number is the station's DB register number."
