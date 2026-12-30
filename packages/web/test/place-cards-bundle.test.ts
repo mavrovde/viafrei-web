@@ -318,9 +318,11 @@ describe("a failed card is that card's error alone", () => {
     expect(m.calls.filter((c) => c.operationId === "listPlaceCards")).toHaveLength(2);
   });
 
-  it("the bundle not read at all: no place page of nothing but errors, while another object's page stands", async () => {
+  it("the bundle not read at all: every card's error, the page stands", async () => {
     const r = { listPlaceCards: () => problem(503, "overloaded") };
-    await expect(placePage("de", r)).rejects.toThrow("no place page: untold");
+    const { html } = await placePage("de", r);
+    expect(text(first(html, "#pcard-roads")!)).toContain(BLOCKS_COPY.de.place.error);
+    expect(text(first(html, "#pcard-speed")!)).toContain(BLOCKS_COPY.de.place.error);
     // the charging page stands with its around block in its loading state (the page's script asks again; without script
     // its one sentence is the cards' error), as when every single read failed — 0.11.7's area that did not answer
     const m = mockOf(r);

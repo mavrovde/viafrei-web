@@ -14,8 +14,7 @@ import { notePageLate } from "./page-timing.js";
 import type { ApiCache, CachedAnswer } from "../api/cache.js";
 import { lastReportedOf, movedOf, type NoPage, type PageAnswer } from "./page-answer.js";
 import { SETTINGS } from "./settings.js";
-import { currentAgentClass } from "./agent-class.js";
-import { notAPerson } from "./degraded.js";
+import { keptByReader } from "./degraded.js";
 
 // the held place index lives beside its read (`place-catalogue.ts`), so the cards' own reads can take a key from it
 export { cachedPlaceIndex, clearHeldPlaceIndex, warmPlaceIndex } from "./place-catalogue.js";
@@ -70,7 +69,7 @@ export async function resolvePlacePage(
   // Its fuel prices are asked by the page's own script (#564, #1065), as on every page with cards.
   const ask = askOf(o);
   // whoever keeps the answer waits for the cards as long as the budget lasts and gets no page without them
-  if (o.request === undefined ? currentAgentClass() !== null : notAPerson(o.request.headers)) {
+  if (keptByReader(o.request)) {
     const read = () => placeFirstRender(at, lang, { ...o, timeoutMs: within(), ...ask, deadlineMs: left(), endsAt, deferFailed: true });
     let r = await read();
     // a call ends at the API's own deadline, before a verified crawler's budget: what the first round kept makes the second a short one

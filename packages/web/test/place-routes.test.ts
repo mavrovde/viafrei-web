@@ -18,6 +18,7 @@ import { PLACE_NAME_CHOICES, placesByName } from "../src/site/places.js";
 import { placesLangXml } from "../src/site/sitemaps.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { placeMeta } from "../src/site/meta.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { robotsTxt } from "../src/site/discovery.js";
 import { DEFAULT_PLACE_TIMEOUT_MS, DEFAULT_TILE_TIMEOUT_MS } from "../src/lib/env.js";
 import { API_BASE, RELEASE_A, createApiMock, type ApiMock, type MockReply } from "./api-mock.js";
@@ -41,6 +42,8 @@ const hang = (signal: AbortSignal | undefined) =>
 type Behaviour = {
   /** the place overview (the page's cards): an HTTP status the API answers, `hang`, or answering after `ms` */
   readonly cards?: number | "hang" | { readonly ms: number };
+  /** the bundle of the cards: an HTTP status the API answers, the overview answered */
+  readonly bundle?: number;
   /** the catalogue: answered, or an HTTP status */
   readonly index?: number;
   /** the catalogue answering only after this many ms (a cold read of every Gemeinde) */
@@ -57,6 +60,7 @@ function mockApi(b: Behaviour = {}): { readonly mock: ApiMock; readonly cache: A
       describeLocation: () => ({ status: 200, body: locationWith(g) }),
       listCatalogue: b.index === undefined ? catalogueOf(PLACES) : problem(b.index),
       ...(typeof b.cards === "number" ? { getPlaceOverview: problem(b.cards) } : {}),
+      ...(b.bundle === undefined ? {} : { listPlaceCards: problem(b.bundle) }),
     },
   });
   const fetchImpl: typeof mock.fetch = (url, init) => {
@@ -398,6 +402,14 @@ describe("#1166: a place page answers inside two seconds — late cards are the 
     expect(r.late?.attrs["data-vf-late"]).toBe("failed");
     expect(all(r.late!, "[hidden], noscript")).toEqual([]);
     expect(r.why).toBe("failed");
+  });
+
+  it("a bundle the API refused, the place itself read: a person's whole page, each card saying so; no page for a script", async () => {
+    const page = (ua: string) => within(resolvePlacePage("de", "koeln", { ...prod({ bundle: 503 }), request: { method: "GET", headers: new Headers({ "user-agent": ua }) } }), 50);
+    const person = await page("Mozilla/5.0");
+    expect(loading(person)).toBe(false);
+    expect((person as Extract<PlacePageAnswer, { state: "current" }>).place.html).toContain(BLOCKS_COPY.de.place.error);
+    expect(await page("curl/8.7.1")).toEqual({ state: "untold" });
   });
 
   it("a page with its cards has no mark on its line; a verified crawler's late one, which is no page, has", async () => {
