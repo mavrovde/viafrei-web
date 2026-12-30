@@ -79,7 +79,8 @@ export function detoursCard(lang: Lang, r: Asked, told: Asked, now: Date, switch
   if (counted === 0 && p === null) return unread(r, "detours") ? unreadCard(lang, "detours") : "";
   // the card is as old as the older of the answers it shows
   const shown = [...(p === null || !r ? [] : [r]), ...(signed.length === 0 || !told ? [] : [told])];
-  const own = shown.length === 0 ? null : shown.reduce(withAnswer);
+  const [first, ...more] = shown;
+  const own = first === undefined ? null : more.reduce((a, b) => withAnswer(a, b), first);
   const signage = n === 0 ? "" : `<p class="motorway__note">${esc(d.signage)}</p>`;
   const list = rows.length === 0 ? "" : listHtml(rows);
   const coverage = own === null ? "" : `<p class="motorway__note">${esc(d.coverage)}</p>`;

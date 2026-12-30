@@ -130,7 +130,8 @@ const sprite = here.place === null ? "" : iconSprite(here.place.html);
   {/* #564 render-then-fill: the panels that missed the first render's deadline are fetched in the background */}
   <script is:inline set:html={fillScript()} />
   {/* #1183 part 5: the national live map in "Deutschland jetzt", asked by the browser (the home's byte budget) */}
-  <script is:inline set:html={liveMapLoaderScript(lang)} />
+  {/* the map stands in the block and reads the same states: where the block could not be read, nobody asks for it */}
+  {top.state !== "error" && <script is:inline set:html={liveMapLoaderScript(lang)} />}
   {/* #1003: the endpoint chip's copy script, once for every chip on the page */}
   <EndpointCopy />
   {sprite !== "" && <Fragment set:html={sprite} />}

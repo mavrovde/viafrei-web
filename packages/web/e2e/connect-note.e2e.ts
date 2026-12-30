@@ -232,7 +232,7 @@ describe("#1001 the expansion", () => {
       expect(await note.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(true);
       // the accessible name: the note's sentence and the link's words, never an empty control
       const name = await summary.evaluate((s) => (s.textContent ?? "").replace(/\s+/g, " ").trim());
-      expect(name).toContain("Diese Antwort gibt Ihr KI-Assistent nur, wenn ViaFrei verbunden ist.");
+      expect(name).toContain("Die Beispielfragen auf dieser Seite beantwortet Ihr KI-Assistent nur, wenn ViaFrei verbunden ist.");
       expect(name).toContain("So verbinden Sie ViaFrei");
       // Tab from the open summary reaches the guide link, and Enter follows it
       for (let i = 0; i < 14; i++) {

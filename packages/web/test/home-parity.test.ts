@@ -6,8 +6,8 @@
  *  - the fuel tile reads GET /v1/fuel/national (owner 2026-12-10): per grade the median and the cheapest with its
  *    station, the Tankerkönig credit and the MTS-K note in the tile; no answer is the tile's "not readable right now";
  *  - the transit slot is shown only when live, as today: its one state, "arriving", is not shown;
- *  - a motorway block that did not arrive is left out with the live map's loader, as today; every other missing
- *    answer says what today's page says (the error tiles, the station block's error state).
+ *  - a motorway block that did not arrive says so in its place, without the live map's loader, which would ask for the
+ *    same states; every other missing answer says what today's page says (the error tiles, the station block's error state).
  * The pages are rendered whole (Astro's container, `pages-992.ts`), and the API is the mock
  * (`api-mock.ts`) behind a loopback origin, every operation its RECORDED answer or its contract example, and
  * GET /v1/germany/now's example with one SYNTHETIC change: its jams part answers (two cities, one jam), so the jams
@@ -255,6 +255,7 @@ describe("when an answer is missing: what today's page says", () => {
     const { url } = await apiAt({ listMotorways: down });
     const html = await home("de", url);
     expect(sectionById(html, "motorway-top")).toContain(BLOCKS_COPY.de.motorwayTop.liveError);
+    expect(html).not.toContain('{"lang":"de","v":');
     expect(first(html, "section#station-top")?.attrs.class).toBe("station-top");
     expect(sectionById(html, "tile-reports")).toMatch(/^<section class="tile is-ok"/u);
     const whole = await home("de", api);
