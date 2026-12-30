@@ -150,7 +150,7 @@ describe("the warm-up gate", () => {
     };
     warmSitemaps(API, { preload: NO_PRELOAD, build });
     await settle();
-    expect(calls).toHaveLength(6);
+    expect(calls).toHaveLength(7);
     expect(warmReady()).toBe(true);
     const failed = lines.map((l) => JSON.parse(l) as { kind: string; key?: string }).filter((l) => l.kind === "sitemap_warm_failed");
     expect(failed.map((f) => f.key)).toEqual(["sitemap-roads", "sitemap-states"]);
@@ -162,7 +162,7 @@ describe("the warm-up gate", () => {
     const build: SitemapBuild = () => Promise.reject("not an error");
     warmSitemaps(API, { preload: NO_PRELOAD, build });
     await settle();
-    expect(lines.filter((l) => l.includes("sitemap_warm_failed"))).toHaveLength(6);
+    expect(lines.filter((l) => l.includes("sitemap_warm_failed"))).toHaveLength(7);
   });
 
   it("past its time the process is ready anyway, and says so once", async () => {

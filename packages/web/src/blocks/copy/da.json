@@ -47,7 +47,8 @@
   "sources": {
     "old": "Pr. {t}, muligvis forældet",
     "credits": "Data: {list}",
-    "creditsMore": "Kilder og licenser"
+    "creditsMore": "Kilder og licenser",
+    "overview": "Kilder til denne oversigt"
   },
   "refreshed": {
     "ago": "opdateret {t}",
@@ -223,9 +224,6 @@
       "quiet": "Intet meldt på {road} lige nu ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: spærringer, kø og vejarbejde ved dette tilslutningsanlæg, live fra motorvejsoperatøren.",
-      "introNow": "{junction} ({road}) – meldt nu: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – lige nu er intet meldt ({stand}).",
       "nav": "Langs {road}",
       "prev": "Forrige: {junction}",
       "next": "Næste: {junction}",
@@ -257,7 +255,8 @@
         "one": "{n} element",
         "other": "{n} elementer"
       },
-      "showAll": "Vis alle {n}"
+      "showAll": "Vis alle {n}",
+      "unread": "Disse oplysninger kan ikke læses lige nu."
     },
     "panels": {
       "state": {
@@ -467,6 +466,7 @@
     },
     "rules": {
       "head": "På alle motorveje",
+      "link": "På alle motorveje: hastighed, redningsvej, nødnumre",
       "speed": "På tyske motorveje er der ingen generel hastighedsgrænse, hvor intet skilt siger andet; den vejledende hastighed er 130 km/t. Kører du hurtigere, kan du få medansvar ved en ulykke. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Redningskorridor: så snart trafikken går i stå på en motorvej eller landevej med mindst to spor i hver retning, skal der holdes en korridor fri mellem sporet længst til venstre og sporet ved siden af — straks, ikke først når de blå blink kommer. (§ 11 Abs. 2 StVO)",
       "numbers": "112 når ambulance og brandvæsen (i hele Europa), 110 politiet — gratis fra alle net, også uden taletid. (Notrufverordnung (NotrufV))",
@@ -1260,7 +1260,6 @@
         "measuring_site": "Målested"
       },
       "enforces": {
-        "speed": "hastighed",
         "red_light": "rødt lys",
         "speed_red_light": "hastighed og rødt lys"
       },
@@ -1302,7 +1301,7 @@
       "source": "Kilde: {s}"
     },
     "ask": {
-      "label": "Spørg din AI-assistent",
+      "label": "Spørg din AI",
       "q": {
         "warnings": "Er der en uvejrsvarsel for {place} lige nu?",
         "stations": "Hvad kører der næste gang fra {place}, og er det til tiden?",
@@ -1711,7 +1710,6 @@
     "page": {
       "kicker": "Station",
       "category": "Stationskategori {c}",
-      "address": "Adresse",
       "codes": "Koder",
       "jump": "På denne side",
       "stand": "Status: {t}"
@@ -1921,7 +1919,6 @@
   },
   "state": {
     "title": "{land}: motorveje nu, byer og fakta",
-    "lead": "{land} på et øjeblik: motorvejene nu, de største byer og nabodelstaterne, fra åbne data.",
     "facts": "Fakta",
     "area": "Areal: {area} km²",
     "capital": "Delstatshovedstad",
@@ -2001,18 +1998,12 @@
     "unavailable": "Trafikmeldingerne kunne ikke læses lige nu."
   },
   "energy": {
-    "chargingLead": "Ladestationen med hvert ladepunkt: stik, effekt og status, i det omfang operatøren offentliggør den.",
-    "address": "Adresse",
-    "operator": "Operatør",
     "points": "Ladepunkter",
     "plug": "Stik",
     "power": "Effekt",
     "state": "Status",
     "free": "ledig",
     "noLive": "Denne operatør offentliggør ingen live-status: om et ladepunkt er ledigt, er ukendt.",
-    "town": "By",
-    "land": "Delstat",
-    "exit": "Nærmeste frakørsel",
     "nearCharging": "Ladestationer i nærheden",
     "sources": "Kilder",
     "occupied": "optaget",
@@ -2020,7 +2011,6 @@
     "staleOnly": "status fra {t} — måske forældet",
     "type2": "Type 2",
     "stand": "pr. {t}",
-    "fuelLead": "Tankstationen med adresse, de senest meldte priser og det, der er i nærheden.",
     "prices": "Brændstofpriser",
     "loading": "Priserne indlæses …",
     "failed": "Priserne kan ikke hentes lige nu.",
@@ -2065,8 +2055,6 @@
     "nothing": "intet meldt"
   },
   "road": {
-    "lead": "Spærringer og vejarbejde på {road} ud fra meldingerne fra vejmyndighederne og politiet.",
-    "leadLand": "Spærringer og vejarbejde på {road} i {land} ud fra meldingerne fra vejmyndighederne og politiet.",
     "closures": "Spærringer: {n}",
     "works": "Vejarbejde: {n}",
     "now": "Gælder nu",
@@ -2088,7 +2076,6 @@
     "titleNoPlace": "{road}: aktuelle spærringer og vejarbejde",
     "facts": {
       "course": "Forløbet af {road}",
-      "through": "Går gennem",
       "junctions": "Kryds og tilslutninger",
       "motorways": "Motorvejstilslutninger i nærheden",
       "fuel": "Tankstationer ved {road}",
@@ -2218,6 +2205,10 @@
     "charging": {
       "named": "Ladestation {name}",
       "noun": "Ladestation",
+      "fastNamed": "Lynladestation {name}",
+      "fastNoun": "Lynladestation",
+      "parkNamed": "Ladepark {name}",
+      "parkNoun": "Ladepark",
       "descNamed": "Ladestation {name}",
       "descNoun": "Ladestation",
       "titleTown": "{named}, {town}, {spot}",
@@ -2272,8 +2263,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adresse, senest kendte brændstofpriser med tidspunkt og omgivelserne.",
-      "offerShort": "senest kendte brændstofpriser med tidspunkt.",
-      "aroundClock": "Åben døgnet rundt."
+      "offerShort": "senest kendte brændstofpriser med tidspunkt."
     }
   },
   "gap": {
@@ -2291,5 +2281,35 @@
     "frost": "Frost",
     "uv": "Kraftig UV-stråling",
     "flood": "Oversvømmelse eller tøvejr"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} er et tilslutningsanlæg på {road}.",
+      "interchange": "{name} er et motorvejskryds på {road}.",
+      "triangle": "{name} er et motorvejskryds med tre grene på {road}."
+    },
+    "nearest": "Nærmeste melding: {facts}.",
+    "nearestTo": "Nærmeste melding, retning {to}: {facts}.",
+    "quiet": "Der er ikke meldt noget på {road} inden for {d}.",
+    "exits": "Tilslutningsanlæg ved siden af på motorvejen: {list}.",
+    "joins": "Motorveje, der mødes her: {list}.",
+    "town": "Beliggenhed: {list}.",
+    "nearTown": "Nærmeste by: {list}.",
+    "address": "Adresse: {list}.",
+    "lines": "Linjer: {list}.",
+    "tracks": "Spor: {list}.",
+    "motorways": "Nærmeste motorveje: {list}.",
+    "stations": "Nærmeste stationer: {list}.",
+    "towns": "Byer langs vejen: {list}.",
+    "lands": "Vejen går gennem disse delstater: {list}.",
+    "closures": "Spærringer pr. motorvej: {list}.",
+    "jams": "Køer pr. motorvej: {list}.",
+    "works": "Vejarbejder pr. motorvej: {list}.",
+    "cities": "Største byer: {list}.",
+    "landsBeside": "Tilgrænsende delstater: {list}.",
+    "townsBeside": "Nabobyer: {list}.",
+    "plugs": "Stik: {list}.",
+    "junction": "Nærmeste tilslutningsanlæg: {list}.",
+    "among": "blandt andet {list}"
   }
 }

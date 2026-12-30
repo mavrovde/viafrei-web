@@ -47,7 +47,8 @@
   "sources": {
     "old": "État : {t}, n’est peut-être plus à jour",
     "credits": "Données : {list}",
-    "creditsMore": "Sources et licences"
+    "creditsMore": "Sources et licences",
+    "overview": "Sources de cet aperçu"
   },
   "refreshed": {
     "ago": "actualisé {t}",
@@ -223,9 +224,6 @@
       "quiet": "Rien n’est signalé sur l’{road} en ce moment ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit} : fermetures, bouchons et travaux à cet échangeur, en direct de l’exploitant des autoroutes.",
-      "introNow": "{junction} ({road}) – signalé maintenant : {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – rien n’est signalé pour le moment ({stand}).",
       "nav": "Le long de l’autoroute {road}",
       "prev": "Précédente : {junction}",
       "next": "Suivante : {junction}",
@@ -257,7 +255,8 @@
         "one": "{n} élément",
         "other": "{n} éléments"
       },
-      "showAll": "Tout afficher ({n})"
+      "showAll": "Tout afficher ({n})",
+      "unread": "Ces informations ne sont pas lisibles pour le moment."
     },
     "panels": {
       "state": {
@@ -467,6 +466,7 @@
     },
     "rules": {
       "head": "Sur chaque autoroute",
+      "link": "Sur toutes les autoroutes : vitesse, couloir de secours, numéros d’urgence",
       "speed": "Sur l’autoroute allemande, il n’y a pas de limitation générale de vitesse là où aucun panneau n’indique le contraire ; la vitesse conseillée est de 130 km/h. Si vous roulez plus vite, vous pouvez être tenu pour coresponsable en cas d’accident. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Couloir de secours : dès que le trafic ralentit sur une autoroute ou une route hors agglomération ayant au moins deux voies par sens, laissez un couloir libre entre la voie la plus à gauche et sa voisine — immédiatement, pas seulement à l’arrivée des gyrophares. (§ 11 Abs. 2 StVO)",
       "numbers": "Le 112 joint les secours et les pompiers (dans toute l’Europe), le 110 la police — gratuitement depuis n’importe quel réseau, avec ou sans crédit. (Notrufverordnung (NotrufV))",
@@ -1261,7 +1261,6 @@
         "measuring_site": "Point de mesure"
       },
       "enforces": {
-        "speed": "vitesse",
         "red_light": "feu rouge",
         "speed_red_light": "vitesse et feu rouge"
       },
@@ -1303,7 +1302,7 @@
       "source": "Source : {s}"
     },
     "ask": {
-      "label": "Demandez à votre assistant IA",
+      "label": "Demandez à l’IA",
       "q": {
         "warnings": "Y a-t-il une alerte aux intempéries pour {place} en ce moment ?",
         "stations": "Qu’est-ce qui part bientôt à {place}, et est-ce à l’heure ?",
@@ -1712,7 +1711,6 @@
     "page": {
       "kicker": "Gare",
       "category": "Catégorie de gare {c}",
-      "address": "Adresse",
       "codes": "Identifiants",
       "jump": "Sur cette page",
       "stand": "État au {t}"
@@ -1922,7 +1920,6 @@
   },
   "state": {
     "title": "{land} : autoroutes en ce moment, villes et faits",
-    "lead": "{land} en un coup d’œil : les autoroutes en ce moment, les plus grandes villes et les Länder voisins, à partir de données ouvertes.",
     "facts": "Faits",
     "area": "Superficie : {area} km²",
     "capital": "Capitale du Land",
@@ -2002,18 +1999,12 @@
     "unavailable": "Les informations de trafic n’ont pas pu être lues pour le moment."
   },
   "energy": {
-    "chargingLead": "La station de recharge avec chaque point de charge : prise, puissance et état, dans la mesure où l’opérateur le publie.",
-    "address": "Adresse",
-    "operator": "Opérateur",
     "points": "Points de charge",
     "plug": "Prise",
     "power": "Puissance",
     "state": "État",
     "free": "libre",
     "noLive": "Cet opérateur ne publie aucun état en temps réel : on ne sait pas si un point de charge est libre.",
-    "town": "Localité",
-    "land": "Land",
-    "exit": "Échangeur le plus proche",
     "nearCharging": "Bornes de recharge à proximité",
     "sources": "Sources",
     "occupied": "occupé",
@@ -2021,7 +2012,6 @@
     "staleOnly": "état de {t} — peut-être plus à jour",
     "type2": "Type 2",
     "stand": "état : {t}",
-    "fuelLead": "La station-service avec son adresse, ses derniers prix signalés et ce qui se trouve à proximité.",
     "prices": "Prix des carburants",
     "loading": "Chargement des prix …",
     "failed": "Les prix ne peuvent pas être obtenus pour le moment.",
@@ -2066,8 +2056,6 @@
     "nothing": "rien de signalé"
   },
   "road": {
-    "lead": "Fermetures et travaux sur la {road}, d'après les avis des services routiers et de la police.",
-    "leadLand": "Fermetures et travaux sur la {road} en {land}, d'après les avis des services routiers et de la police.",
     "closures": "Fermetures : {n}",
     "works": "Chantiers : {n}",
     "now": "En vigueur",
@@ -2089,7 +2077,6 @@
     "titleNoPlace": "{road} : fermetures et travaux en cours",
     "facts": {
       "course": "Tracé de la {road}",
-      "through": "Traverse",
       "junctions": "Carrefours et échangeurs",
       "motorways": "Sorties d’autoroute à proximité",
       "fuel": "Stations-service sur la {road}",
@@ -2219,6 +2206,10 @@
     "charging": {
       "named": "Borne de recharge {name}",
       "noun": "Borne de recharge",
+      "fastNamed": "Borne de recharge rapide {name}",
+      "fastNoun": "Borne de recharge rapide",
+      "parkNamed": "Hub de recharge {name}",
+      "parkNoun": "Hub de recharge",
       "descNamed": "Borne de recharge {name}",
       "descNoun": "Borne de recharge",
       "titleTown": "{named}, {town}, {spot}",
@@ -2273,8 +2264,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adresse, derniers prix connus des carburants avec leur heure et alentours.",
-      "offerShort": "derniers prix connus des carburants avec leur heure.",
-      "aroundClock": "Ouverte 24 h/24."
+      "offerShort": "derniers prix connus des carburants avec leur heure."
     }
   },
   "gap": {
@@ -2292,5 +2282,35 @@
     "frost": "Gel",
     "uv": "Fort rayonnement UV",
     "flood": "Inondation ou dégel"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} est une sortie de l’{road}.",
+      "interchange": "{name} est un échangeur autoroutier de l’{road}.",
+      "triangle": "{name} est une bifurcation autoroutière de l’{road}."
+    },
+    "nearest": "Signalement le plus proche : {facts}.",
+    "nearestTo": "Signalement le plus proche, direction {to} : {facts}.",
+    "quiet": "Rien n’est signalé sur l’{road} dans un rayon de {d}.",
+    "exits": "Sorties voisines sur l’autoroute : {list}.",
+    "joins": "Autoroutes qui se rejoignent ici : {list}.",
+    "town": "Situation : {list}.",
+    "nearTown": "Localité la plus proche : {list}.",
+    "address": "Adresse : {list}.",
+    "lines": "Lignes : {list}.",
+    "tracks": "Voies : {list}.",
+    "motorways": "Autoroutes les plus proches : {list}.",
+    "stations": "Gares les plus proches : {list}.",
+    "towns": "Localités le long de la route : {list}.",
+    "lands": "La route traverse ces Länder : {list}.",
+    "closures": "Fermetures par autoroute : {list}.",
+    "jams": "Bouchons par autoroute : {list}.",
+    "works": "Chantiers par autoroute : {list}.",
+    "cities": "Plus grandes villes : {list}.",
+    "landsBeside": "Länder voisins : {list}.",
+    "townsBeside": "Villes voisines : {list}.",
+    "plugs": "Prises : {list}.",
+    "junction": "Échangeur le plus proche : {list}.",
+    "among": "entre autres {list}"
   }
 }

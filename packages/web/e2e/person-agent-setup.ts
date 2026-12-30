@@ -25,6 +25,7 @@ export const PERSON_SPECS: ReadonlySet<string> = new Set([
   "outside-1070.e2e.ts",
   "topic-filter-1050.e2e.ts",
   "place-head-1088.e2e.ts",
+  "place-late-cards-1166.e2e.ts",
 ]);
 
 type Options = { readonly userAgent?: string } | undefined;

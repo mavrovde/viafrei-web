@@ -96,6 +96,18 @@ export const DESCRIPTION_FIT_MIN = 70;
 
 const BRAND_SUFFIX = /\s[—–]\sViaFrei$/u;
 
+/** An object page's heading: its title without the brand, so the words people look for stand in both. */
+export const headingOf = (title: string): string => title.replace(BRAND_SUFFIX, "");
+
+/**
+ * A heading as the page writes it: the object, and after it what the page holds of it, which is written smaller. `name`: the
+ * object's proper name, where the heading begins with it; else the object ends with the heading's colon.
+ */
+export function headingParts(heading: string, name: string | null = null): { readonly object: string; readonly what: string } {
+  const end = name !== null && heading.startsWith(name) ? name.length : heading.indexOf(":") + 1;
+  return end === 0 ? { object: heading, what: "" } : { object: heading.slice(0, end), what: heading.slice(end) };
+}
+
 export function fitTitle(title: string, max: number = TITLE_FIT): string {
   let out = title;
   if (out.length > max) out = out.replace(BRAND_SUFFIX, "");

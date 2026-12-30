@@ -939,7 +939,6 @@
     },
     "geoipCredit": "Benaderde plaats uit het IP-adres:",
     "pageTitle": "{place}: afsluitingen, werkzaamheden, verkeer – ViaFrei",
-    "pageLead": "Alles wat ViaFrei nu over {place} weet – uit open data, met de bron bij elk cijfer.",
     "geoipModified": "uittreksel bewerkt",
     "loadingCards": "De kaarten voor deze plaats worden geladen …",
     "reloadCards": "Laad de pagina opnieuw om de kaarten te zien",
@@ -1063,7 +1062,6 @@
     "stationsDescription": "Elk station van Deutsche Bahn: perrons met hoogte en drempelvrije toegang, voorzieningen, reisassistentie en wat er rond het station ligt – uit open data.",
     "stationsH1": "Treinstations in Duitsland",
     "crumbStations": "Treinstations",
-    "stationDescription": "{name}: de volgende vertrektijden live met spoor, welke liften en roltrappen nu werken, drempelvrije perrons, voorzieningen en omgeving – uit open data, met bron en datum.",
     "crumbHome": "Start",
     "crumbMotorways": "Snelwegen",
     "linksMotorways": "Snelwegen live",
@@ -1168,7 +1166,8 @@
     "guide": "Volledige handleiding voor alle clients",
     "clients": "Stap voor stap voor",
     "copy": "Adres kopiëren",
-    "copied": "Gekopieerd"
+    "copied": "Gekopieerd",
+    "cards": "Uw AI-assistent beantwoordt de voorbeeldvragen op deze pagina alleen als ViaFrei is verbonden."
   },
   "next": {
     "label": "Verder",

@@ -6,7 +6,7 @@ import { esc } from "@viafrei/design";
 import { berlinWhen, type BlockRead, speedRowsOn } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { mapPart } from "../../blocks/map-app.js";
-import { cardHtml, freshHtml } from "../../blocks/motorway-card.js";
+import { cardHtml, freshHtml, unreadCard } from "../../blocks/motorway-card.js";
 import { pointOf } from "../../blocks/osm-near.js";
 import { checkWordsOf, ownPageOf, speedFactsHtml, speedFactsOf, speedNotesHtml } from "../../blocks/speed-facts.js";
 import { creditsFor, offerHtml } from "../../shared/answer-credits.js";
@@ -50,8 +50,9 @@ export const dataDatesOf = (rows: readonly Row[]): readonly string[] => [...new 
 
 /** The speed-enforcement card, or "" when nothing is published along the road (never "free of checks"). */
 export function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
+  if (r === null) return unreadCard(lang, "speed");
   const lists = speedListsOf(r, now);
-  if (r === null || lists === null) return "";
+  if (lists === null) return "";
   const c = BLOCKS_COPY[lang].mw;
   const { official, mapped } = lists;
   // review of #200: the page asks every location the API gives (`MOTORWAY_SPEED_ROWS`, its most); a corridor holding more

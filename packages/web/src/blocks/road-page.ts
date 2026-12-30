@@ -32,7 +32,7 @@ import { creditsOf, creditsOfSeveral } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { roadHead, type HeadPair } from "./heads.js";
 import { mapLink } from "./map-app.js";
-import { roadFactsOf, roadFactsParts, roadFactsStandHtml, type RoadFacts } from "./road-facts.js";
+import { roadFactsOf, roadFactsParts, roadFactsStandHtml, roadLeadHtml, type RoadFacts } from "./road-facts.js";
 import { roadFuelSlot } from "./road-fuel.js";
 import { roadPlaceLink, roadPlaceOf, roadTowns, roadTownsHtml, type RoadPlace } from "./road-places.js";
 import { roadQueryOf } from "./road-query.js";
@@ -288,7 +288,7 @@ const GROUPS = ["now", "soon", "ended"] as const;
 const ofGroup = (m: RoadPageModel, g: RoadGroup): readonly RoadItem[] => m.items.filter((i) => i.group === g);
 
 /** #1182: the page opens like a motorway page — the lamp, the counted sentence with its Stand, the items in force and the jump chips. */
-function roadFirstHtml(lang: Lang, m: RoadPageModel, gap: boolean, towns: number, lasting: readonly JumpLink[]): string {
+function roadFirstHtml(lang: Lang, m: RoadPageModel, gap: boolean, towns: number, lasting: readonly JumpLink[], lead: string): string {
   const c = BLOCKS_COPY[lang].road;
   const h = PAGE_HEAD_COPY[lang];
   const lamp = roadLampOf(m.counts);
@@ -297,7 +297,7 @@ function roadFirstHtml(lang: Lang, m: RoadPageModel, gap: boolean, towns: number
     severity: headKindOf(i),
     what: raw(esc(h.what[headKindOf(i)])),
     where: raw(i.place === null ? `<a href="#${i.id}">${esc(m.road)}</a>` : roadPlaceLink(lang, i.place)),
-    when: i.until === null ? null : raw(esc(fill(h.until, { t: berlinWhen(lang, i.until, m.at) }))),
+    when: [...(i.since === null ? [] : [fill(h.since, { t: berlinWhen(lang, i.since, m.at) })]), ...(i.until === null ? [] : [fill(h.until, { t: berlinWhen(lang, i.until, m.at) })])].map((w) => raw(esc(w))),
   }));
   const jumps: readonly JumpLink[] = [
     ...GROUPS.map((g) => ({ target: `road-${g}`, label: raw(esc(c[g])), count: ofGroup(m, g).length })),
@@ -308,6 +308,7 @@ function roadFirstHtml(lang: Lang, m: RoadPageModel, gap: boolean, towns: number
     PAGE_FIRST_OPEN +
     String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentenceOf(lang, m, gap)), stand, id: "road-status" })) +
     String(topItems(items, raw(esc(h.top)))) +
+    lead +
     String(jumpLinks(jumps, raw(esc(h.jumps)))) +
     PAGE_FIRST_CLOSE
   );
@@ -333,14 +334,8 @@ export function roadMapHtml(lang: Lang, m: Pick<RoadPageModel, "road" | "items">
   return fig === "" ? "" : `<h2 class="roadpage__group" id="road-map">${esc(PAGE_HEAD_COPY[lang].map)}</h2>${fig}`;
 }
 
-/** What the page rests on under its lead: the counts with their Stand, and what is said where a source is lacking. */
-function summaryHtml(lang: Lang, m: RoadPageModel, gap: boolean): string {
-  const counts = roadPageCounts(lang, m.counts);
-  const stand = `<span class="roadpage__stand">${esc(fill(BLOCKS_COPY[lang].road.stand, { t: berlinWhen(lang, m.at, m.at) }))}</span>`;
-  const missing = gap ? `<p class="roadpage__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "";
-  if (counts !== "") return `<p class="roadpage__counts">${esc(counts)} · ${stand}</p>${missing}`;
-  return gap ? `${missing}<p>${stand}</p>` : `<p class="roadpage__none">${noneHtml(lang, m.road)} ${stand}</p>`;
-}
+/** That a source is lacking, beside counts: the first block says it where nothing is counted. */
+const gapHtml = (lang: Lang, m: RoadPageModel, gap: boolean): string => (gap && roadPageCounts(lang, m.counts) !== "" ? `<p class="roadpage__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "");
 
 /** One group's items under its head; "" without one. */
 function groupHtml(lang: Lang, m: RoadPageModel, g: RoadGroup, credit: (families: readonly string[]) => string): string {
@@ -370,12 +365,9 @@ type RoadBeside = { readonly id: string; readonly indexable: boolean; readonly f
 export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, { id, indexable, facts: known = null, live = null }: RoadBeside): string {
   const facts = known === "unread" ? null : known;
   const c = BLOCKS_COPY[lang].road;
-  const land = landNameOf(lang, m.land);
   const ctx = contextOf(lang, read);
   const { attribution } = read.meta;
   const credit = (families: readonly string[]): string => creditsOf(ctx, families.flatMap((family) => attribution.filter((a) => a.family === family)));
-  const road = nameHtml(m.road);
-  const lead = land === null ? fillHtml(c.lead, { road }) : fillHtml(c.leadLand, { road, land: nameHtml(land) });
   const gap = lacksSources(read);
   const groups = GROUPS.map((g) => groupHtml(lang, m, g, credit)).join("");
   const more = m.more ? `<p class="roadpage__more">${esc(fill(c.more, { n: "…" }))}</p>` : "";
@@ -390,8 +382,8 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, { 
   // the filling stations are asked for by a person's script, for every road that may have some
   const unread = known === "unread" ? `<p class="roadpage__note">${esc(c.facts.unread)}</p>` : "";
   const fuel = known === null ? "" : roadFuelSlot(lang, id);
-  const first = roadFirstHtml(lang, m, gap, towns.length, lasting?.jumps ?? []);
-  return `<section class="roadpage" id="roadpage"${headAttrs(lang, m, indexable)}>${first}<p class="lead roadpage__intro">${lead}</p>${summaryHtml(lang, m, gap)}${roadMapHtml(lang, m, live)}${groups}${more}${roadTownsHtml(lang, m.road, towns)}${lasting?.html ?? ""}${facts === null ? "" : roadFactsStandHtml(lang, facts, m.at)}${unread}${fuel}${sources}</section>`;
+  const first = roadFirstHtml(lang, m, gap, towns.length, lasting?.jumps ?? [], facts === null ? "" : roadLeadHtml(lang, m.land, facts));
+  return `<section class="roadpage" id="roadpage"${headAttrs(lang, m, indexable)}>${first}${gapHtml(lang, m, gap)}${roadMapHtml(lang, m, live)}${groups}${more}${roadTownsHtml(lang, m.road, towns)}${lasting?.html ?? ""}${facts === null ? "" : roadFactsStandHtml(lang, facts, m.at)}${unread}${fuel}${sources}</section>`;
 }
 
 type RoadRead = PageAnswer<{ readonly html: string; readonly copyMaxAgeMs?: number }>;

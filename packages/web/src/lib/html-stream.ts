@@ -3,26 +3,30 @@
  * its intro) leaves before the slow blocks' API reads resolve, instead of the whole page waiting on its slowest read.
  *
  * The middleware's rewrites of the HTML (the nonce on every `<script>`/`<style>`, the map-app slots, one connect
- * how-to per page) each look at one element. They are applied to the longest prefix of what has arrived that ends
+ * note per page, one list of credits at its foot) each look at one element. They are applied to the longest prefix of what has arrived that ends
  * outside every element they read (`safeCut`): never inside a tag, a comment or a connect note. The rest waits for the
  * next piece, so the bytes that leave are exactly the whole-page rewrite's, however the render cut its pieces
  * (`test/html-stream.test.ts` cuts a page at every byte).
  */
 import { AsyncLocalStorage } from "node:async_hooks";
-import { connectNoteRewriter, NOTE_CLOSE, NOTE_OPEN } from "./connect-note.js";
+import { connectNoteRewriter, isDocument, NOTE_FORMS } from "./connect-note.js";
+import { CREDIT_FORMS, pageCreditsRewriter } from "./page-credits.js";
 
 /**
  * Where a prefix of `s` may end so that every rewrite sees each element it reads whole: before an open tag or
  * comment whose `>` has not arrived (a slot is a comment, the nonce reads a tag up to its `>`), and before a connect
- * note whose `</details>` has not arrived. `s.length` when nothing is open.
+ * note whose end tag has not arrived. `s.length` when nothing is open.
  */
+const READ_WHOLE = [...NOTE_FORMS, ...CREDIT_FORMS];
 export function safeCut(s: string): number {
   let cut = s.length;
   const lt = s.lastIndexOf("<");
   if (lt >= 0 && !s.includes(">", lt)) cut = lt;
-  const note = s.lastIndexOf(NOTE_OPEN);
-  if (note >= 0 && !s.includes(NOTE_CLOSE, note)) cut = Math.min(cut, note);
-  // a note's opening tag itself arriving in two pieces: a `<details` tag cut inside its class attribute is an open tag (above), so it waits
+  for (const { open, close } of READ_WHOLE) {
+    const note = s.lastIndexOf(open);
+    if (note >= 0 && !s.includes(close, note)) cut = Math.min(cut, note);
+  }
+  // a note's opening tag itself arriving in two pieces: a tag cut inside its class attribute is an open tag (above), so it waits
   return cut;
 }
 
@@ -33,16 +37,22 @@ export function safeCut(s: string): number {
 export type PieceRewrite = { readonly before: (piece: string) => string; readonly after: (piece: string) => string };
 
 /**
- * One page's rewriter: each element-complete piece through `before`, the connect notes (the first whole document's
- * first note keeps its how-to, every later one is a link to it; a body that is no document passes as it is), `after`.
+ * One page's rewriter: each element-complete piece through `before`, the connect notes (a whole document keeps its first
+ * alone; a body that is no document, a part of a page, has none), the credits (`page-credits.ts`), `after`. `end`: what
+ * is left, then `closing`, the end tags of a page whose render broke off, the credits it still held before its body's.
  */
-export function pageRewriter(rewrite: PieceRewrite): { push(text: string): string; end(): string } {
+const BODY_END = "</body>";
+export function pageRewriter(rewrite: PieceRewrite): { push(text: string): string; end(closing?: string): string } {
   let pending = "";
   let notes: ((piece: string) => string) | null = null;
+  let credits = pageCreditsRewriter(false);
   const out = (piece: string): string => {
     if (piece === "") return "";
-    notes ??= connectNoteRewriter(/^<!doctype html>/iu.test(piece));
-    return rewrite.after(notes(rewrite.before(piece)));
+    if (notes === null) {
+      notes = connectNoteRewriter(isDocument(piece));
+      credits = pageCreditsRewriter(isDocument(piece));
+    }
+    return rewrite.after(credits.piece(notes(rewrite.before(piece))));
   };
   return {
     push(text: string): string {
@@ -54,10 +64,14 @@ export function pageRewriter(rewrite: PieceRewrite): { push(text: string): strin
       pending = pending.slice(cut);
       return out(piece);
     },
-    end(): string {
+    end(closing = ""): string {
       const piece = pending;
       pending = "";
-      return out(piece);
+      const last = out(piece);
+      // the credits still held stand at the foot of the body: the page showed their data
+      const foot = closing.indexOf(BODY_END);
+      const at = foot < 0 ? closing.length : foot;
+      return last + closing.slice(0, at) + rewrite.after(credits.rest()) + closing.slice(at);
     },
   };
 }
@@ -166,6 +180,13 @@ export function closingTags(html: string): string {
   return lead + tags;
 }
 
+/** What left of a page of which `written` had been rendered: the rewrites take elements out, so its open ones are not the render's. */
+function sentOf(written: string, rewrite: PieceRewrite): string {
+  const page = pageRewriter({ ...rewrite, after: (piece) => piece });
+  const sent = page.push(written);
+  return sent + page.end();
+}
+
 /**
  * `body` rewritten piece by piece (`pageRewriter`), every read of it in the scope it was created in (the request's
  * agent class and its count of API refusals ride AsyncLocalStorage; the adapter pulls the stream outside them).
@@ -200,7 +221,7 @@ export function rewrittenStream(reader: ReadableStreamDefaultReader<Uint8Array>,
           // the render failed after the first byte: the status is sent, so the page ends where it stopped, its open
           // elements closed (`closingTags`), and the failure is the caller's to log (`onFail`) — the connection is not cut
           const written = raw.join("");
-          const tail = page.end() + closingTags(written);
+          const tail = page.end(closingTags(sentOf(written, rewrite)));
           if (tail !== "") controller.enqueue(encoder.encode(tail));
           settled = true;
           hooks.onFail(err, written);

@@ -147,7 +147,7 @@ describe("#1205: a sitemap the digest did not answer serves its last list, never
   it("every sitemap route answers through the held store and none answers its own 503", () => {
     const dir = join(REPO, "packages/web/src/pages");
     const files = readdirSync(dir).filter((f) => /^sitemap-\w+-\[lang\]\.xml\.ts$/.test(f));
-    expect(files.length).toBe(6);
+    expect(files.length).toBe(7);
     // each route answers through the shared builder (the one the boot warm-up builds with), which answers through sitemapInLang
     for (const f of files) {
       const src = readFileSync(join(dir, f), "utf8");

@@ -939,7 +939,6 @@
     },
     "geoipCredit": "Omtrentligt sted ud fra IP-adressen:",
     "pageTitle": "{place}: spærringer, vejarbejde, trafik nu – ViaFrei",
-    "pageLead": "Alt, hvad ViaFrei ved om {place} lige nu – fra åbne data, med kilden ved hvert tal.",
     "geoipModified": "uddrag bearbejdet",
     "loadingCards": "Kortene for dette sted indlæses …",
     "reloadCards": "Genindlæs siden for at se kortene",
@@ -1063,7 +1062,6 @@
     "stationsDescription": "Hver Deutsche Bahn-station: perroner med højde og trinfri adgang, faciliteter, mobilitetsservice og hvad der ligger lige ved stationen – fra åbne data.",
     "stationsH1": "Togstationer i Tyskland",
     "crumbStations": "Stationer",
-    "stationDescription": "{name}: de næste afgange live med spor, hvilke elevatorer og rulletrapper der kører nu, trinfri perroner, faciliteter og omgivelser – fra åbne data, med kilde og dato.",
     "crumbHome": "Forside",
     "crumbMotorways": "Motorveje",
     "linksMotorways": "Motorveje live",
@@ -1168,7 +1166,8 @@
     "guide": "Fuld vejledning til alle klienter",
     "clients": "Trin for trin til",
     "copy": "Kopiér adresse",
-    "copied": "Kopieret"
+    "copied": "Kopieret",
+    "cards": "Din AI-assistent besvarer kun eksempelspørgsmålene på denne side, når ViaFrei er forbundet."
   },
   "next": {
     "label": "Videre",

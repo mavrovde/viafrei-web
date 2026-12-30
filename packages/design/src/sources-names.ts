@@ -22,7 +22,9 @@ import { creditBlocks, dropDelimited } from "./scan.js";
  *    short line's "Daten: Deutscher Wetterdienst" is not that wording;
  *  - every CC BY 3.0 line: § 4 b) asks a credit "zumindest ebenso hervorgehoben … wie die Hinweise auf die übrigen
  *    Rechteinhaber", and a short name can drop co-holders that the short line names for others (Duisburg's
- *    "WBD, DVG, Nerra, Netze-Duisburg").
+ *    "WBD, DVG, Nerra, Netze-Duisburg");
+ *  - the BKG's line: its terms ask for a "deutlich sichtbarer Quellenvermerk" (data-steward 2026-12-30).
+ * The API states this per source as `credit_placement=at_data` from its 2.38 on; the patterns go then.
  */
 export const ALWAYS_SHOWN: readonly RegExp[] = [
   /OpenStreetMap/u,
@@ -32,6 +34,7 @@ export const ALWAYS_SHOWN: readonly RegExp[] = [
   /GeoNutzV/u,
   /Deutscher Wetterdienst/u,
   /CC BY 3\.0/u,
+  /© BKG/u,
 ];
 
 /** Whether a register line's TEXT names a provider of `ALWAYS_SHOWN` (FS11b: its line stands beside its data). */

@@ -27,6 +27,8 @@ const TEXT_FILES: Readonly<Record<string, string>> = {
 };
 /** A string that is no text of ours: `<file> <start of the string>`, and why it stays. */
 const KEPT: Readonly<Record<string, string>> = {
+  "shared/licence-class.ts AFIR Art. 20, keine Lizenz angegeben": "a licence's name, as the API gives it",
+  "shared/licence-class.ts Open Data (freie Nutzung), keine benannte Lizenz": "a licence's name, as the API gives it",
   "blocks/charging-filter-bar.ts HPC": "an abbreviation, the same in every language",
   "shared/translation.ts CC BY 4.0": "a licence's name",
   "features/live-map/credits.ts , CC BY 4.0, bearbeitet": "a credit line, word for word",

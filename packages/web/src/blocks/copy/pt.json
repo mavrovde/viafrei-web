@@ -47,7 +47,8 @@
   "sources": {
     "old": "Dados: {t}, podem estar desatualizados",
     "credits": "Dados: {list}",
-    "creditsMore": "Fontes e licenças"
+    "creditsMore": "Fontes e licenças",
+    "overview": "Fontes desta vista geral"
   },
   "refreshed": {
     "ago": "atualizado {t}",
@@ -223,9 +224,6 @@
       "quiet": "Nada comunicado na {road} neste momento ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: cortes, filas e obras neste nó, em direto do operador das autoestradas.",
-      "introNow": "{junction} ({road}) – comunicado agora: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – neste momento nada comunicado ({stand}).",
       "nav": "Ao longo da {road}",
       "prev": "Anterior: {junction}",
       "next": "Seguinte: {junction}",
@@ -257,7 +255,8 @@
         "one": "{n} registo",
         "other": "{n} registos"
       },
-      "showAll": "Mostrar todos ({n})"
+      "showAll": "Mostrar todos ({n})",
+      "unread": "Estes dados não podem ser lidos neste momento."
     },
     "panels": {
       "state": {
@@ -467,6 +466,7 @@
     },
     "rules": {
       "head": "Em todas as autoestradas",
+      "link": "Em todas as autoestradas: velocidade, corredor de emergência, números de emergência",
       "speed": "Na autoestrada não há limite geral de velocidade onde nenhum sinal indique outra coisa; a velocidade recomendada é de 130 km/h. Quem circular mais depressa pode ser corresponsável num acidente. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Corredor de emergência: assim que o trânsito abrandar numa autoestrada ou estrada fora de localidades com pelo menos duas vias por sentido, deve deixar-se um corredor livre entre a via mais à esquerda e a que fica ao lado — de imediato, não só quando chegarem as luzes azuis. (§ 11 Abs. 2 StVO)",
       "numbers": "O 112 chama a emergência médica e os bombeiros (em toda a Europa), o 110 a polícia — gratuito a partir de qualquer rede, mesmo sem saldo. (Notrufverordnung (NotrufV))",
@@ -1261,7 +1261,6 @@
         "measuring_site": "Ponto de medição"
       },
       "enforces": {
-        "speed": "velocidade",
         "red_light": "sinal vermelho",
         "speed_red_light": "velocidade e sinal vermelho"
       },
@@ -1303,7 +1302,7 @@
       "source": "Fonte: {s}"
     },
     "ask": {
-      "label": "Pergunte ao seu assistente de IA",
+      "label": "Pergunte à IA",
       "q": {
         "warnings": "Há neste momento algum aviso de mau tempo para {place}?",
         "stations": "O que parte a seguir em {place}, e está a horas?",
@@ -1712,7 +1711,6 @@
     "page": {
       "kicker": "Estação",
       "category": "Categoria da estação {c}",
-      "address": "Morada",
       "codes": "Identificadores",
       "jump": "Nesta página",
       "stand": "Dados de {t}"
@@ -1922,7 +1920,6 @@
   },
   "state": {
     "title": "{land}: autoestradas agora, cidades e factos",
-    "lead": "{land} num relance: as autoestradas agora, as maiores cidades e os Länder vizinhos, a partir de dados abertos.",
     "facts": "Factos",
     "area": "Área: {area} km²",
     "capital": "Capital do Land",
@@ -2002,18 +1999,12 @@
     "unavailable": "Não foi possível ler as ocorrências de trânsito neste momento."
   },
   "energy": {
-    "chargingLead": "O posto de carregamento com cada ponto de carregamento: ficha, potência e estado, na medida em que o operador o publica.",
-    "address": "Morada",
-    "operator": "Operador",
     "points": "Pontos de carregamento",
     "plug": "Ficha",
     "power": "Potência",
     "state": "Estado",
     "free": "livre",
     "noLive": "Este operador não publica estado em tempo real: não se sabe se um ponto de carregamento está livre.",
-    "town": "Localidade",
-    "land": "Estado federado",
-    "exit": "Nó mais próximo",
     "nearCharging": "Postos de carregamento próximos",
     "sources": "Fontes",
     "occupied": "ocupado",
@@ -2021,7 +2012,6 @@
     "staleOnly": "estado das {t} — possivelmente desatualizado",
     "type2": "Tipo 2",
     "stand": "dados das {t}",
-    "fuelLead": "O posto de combustível com a morada, os últimos preços comunicados e o que há nas proximidades.",
     "prices": "Preços dos combustíveis",
     "loading": "A carregar preços …",
     "failed": "Os preços não podem ser obtidos agora.",
@@ -2066,8 +2056,6 @@
     "nothing": "nada comunicado"
   },
   "road": {
-    "lead": "Cortes e obras na {road}, a partir dos avisos das administrações rodoviárias e da polícia.",
-    "leadLand": "Cortes e obras na {road} em {land}, a partir dos avisos das administrações rodoviárias e da polícia.",
     "closures": "Cortes: {n}",
     "works": "Obras: {n}",
     "now": "Em vigor agora",
@@ -2089,7 +2077,6 @@
     "titleNoPlace": "{road}: cortes e obras agora",
     "facts": {
       "course": "Traçado da {road}",
-      "through": "Passa por",
       "junctions": "Cruzamentos e nós",
       "motorways": "Nós de autoestrada nas proximidades",
       "fuel": "Postos de combustível na {road}",
@@ -2219,6 +2206,10 @@
     "charging": {
       "named": "Posto de carregamento {name}",
       "noun": "Posto de carregamento",
+      "fastNamed": "Posto de carregamento rápido {name}",
+      "fastNoun": "Posto de carregamento rápido",
+      "parkNamed": "Hub de carregamento {name}",
+      "parkNoun": "Hub de carregamento",
       "descNamed": "Posto de carregamento {name}",
       "descNoun": "Posto de carregamento",
       "titleTown": "{named}, {town}, {spot}",
@@ -2273,8 +2264,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "morada, últimos preços conhecidos de combustível com a hora e arredores.",
-      "offerShort": "últimos preços conhecidos de combustível com a hora.",
-      "aroundClock": "Aberto 24 horas."
+      "offerShort": "últimos preços conhecidos de combustível com a hora."
     }
   },
   "gap": {
@@ -2292,5 +2282,35 @@
     "frost": "Geada",
     "uv": "Radiação UV elevada",
     "flood": "Inundação ou degelo"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} é um nó da {road}.",
+      "interchange": "{name} é um nó de autoestradas da {road}.",
+      "triangle": "{name} é um nó de autoestradas de três ramos da {road}."
+    },
+    "nearest": "Aviso mais próximo: {facts}.",
+    "nearestTo": "Aviso mais próximo, sentido {to}: {facts}.",
+    "quiet": "Nada comunicado na {road} num raio de {d}.",
+    "exits": "Nós vizinhos na autoestrada: {list}.",
+    "joins": "Autoestradas que se cruzam aqui: {list}.",
+    "town": "Localização: {list}.",
+    "nearTown": "Localidade mais próxima: {list}.",
+    "address": "Morada: {list}.",
+    "lines": "Linhas: {list}.",
+    "tracks": "Vias: {list}.",
+    "motorways": "Autoestradas mais próximas: {list}.",
+    "stations": "Estações mais próximas: {list}.",
+    "towns": "Localidades ao longo da estrada: {list}.",
+    "lands": "A estrada atravessa estes estados federados: {list}.",
+    "closures": "Cortes por autoestrada: {list}.",
+    "jams": "Engarrafamentos por autoestrada: {list}.",
+    "works": "Obras por autoestrada: {list}.",
+    "cities": "Maiores cidades: {list}.",
+    "landsBeside": "Estados federados vizinhos: {list}.",
+    "townsBeside": "Localidades vizinhas: {list}.",
+    "plugs": "Fichas: {list}.",
+    "junction": "Nó mais próximo: {list}.",
+    "among": "entre outras {list}"
   }
 }

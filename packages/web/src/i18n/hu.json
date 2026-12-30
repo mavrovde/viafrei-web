@@ -939,7 +939,6 @@
     },
     "geoipCredit": "Hozzávetőleges hely az IP-cím alapján:",
     "pageTitle": "{place}: lezárások, útépítések, forgalom – ViaFrei",
-    "pageLead": "Minden, amit a ViaFrei most tud erről a helyről: {place} – nyílt adatokból, minden szám forrásával.",
     "geoipModified": "kivonat módosítva",
     "loadingCards": "A hely kártyái betöltődnek …",
     "reloadCards": "Töltse be újra az oldalt a kártyák megtekintéséhez",
@@ -1063,7 +1062,6 @@
     "stationsDescription": "A Deutsche Bahn minden állomása: peronok magassággal és lépcsőmentes hozzáféréssel, felszereltség, utassegítő szolgálat és ami az állomás körül van – nyílt adatokból.",
     "stationsH1": "Vasútállomások Németországban",
     "crumbStations": "Állomások",
-    "stationDescription": "{name}: a következő indulások élőben vágánnyal, mely liftek és mozgólépcsők működnek most, lépcsőmentes peronok, felszereltség és környék – nyílt adatokból, forrással és dátummal.",
     "crumbHome": "Kezdőlap",
     "crumbMotorways": "Autópályák",
     "linksMotorways": "Autópályák élőben",
@@ -1168,7 +1166,8 @@
     "guide": "Teljes útmutató minden klienshez",
     "clients": "Lépésről lépésre",
     "copy": "Cím másolása",
-    "copied": "Másolva"
+    "copied": "Másolva",
+    "cards": "Az oldal példakérdéseire az MI-asszisztense csak akkor válaszol, ha a ViaFrei csatlakoztatva van."
   },
   "next": {
     "label": "Tovább",

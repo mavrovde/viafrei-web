@@ -391,7 +391,7 @@ describe("every kind of object page, in every state", () => {
     expect(text(first(html, "h1")!)).toContain("Beispiel-Tankstelle 1");
     expect(html.indexOf('id="last-reported"')).toBeGreaterThan(html.indexOf("<h1"));
     expect(html.indexOf('id="last-reported"')).toBeLessThan(html.indexOf('id="page-first"'));
-    expect(text(first(html, ".energypage__facts")!)).toContain("Beispielweg 1, 50000 Beispielstadt");
+    expect(text(first(html, "p.pagelead")!)).toContain("Beispielweg 1, 50000 Beispielstadt");
     expect(first(html, 'meta[name="description"]')?.attrs["content"]).toContain("Nicht mehr gemeldet seit dem 14. Dezember 2026.");
     expect(first(html, 'meta[name="robots"]')?.attrs["content"]).toBe("noarchive");
     const sources = text(first(html, ".energypage__sources")!);

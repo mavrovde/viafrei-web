@@ -149,7 +149,7 @@ describe.each(Object.keys(FILLED))("the card %s on an exit's page", (kind) => {
   });
   it("says of a read that failed what it says on the motorway's page, and nothing of the reach", () => {
     const says = cardOf("de", kind, FAILED[kind]!);
-    expect([says !== null, saidOf("de", kind, FAILED[kind]!)]).toEqual([["cities", "messages", "lorry"].includes(kind), null]);
+    expect([says !== null && all(says, "p.motorway__error").length, saidOf("de", kind, FAILED[kind]!)]).toEqual([1, null]);
   });
   it("shows no figure of the whole road", () => {
     expect(text(cardOf("de", kind, filled([at(50.42), at(50.95)]))!)).not.toMatch(/4[.\s]?711/u);

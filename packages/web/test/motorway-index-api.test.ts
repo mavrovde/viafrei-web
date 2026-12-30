@@ -52,7 +52,7 @@ describe("the motorway index from the API", () => {
     expect(a.variant).toBe(false);
     const html = a.html;
     expect(html.startsWith('<section class="motorways" id="motorway-index"')).toBe(true);
-    const list = html.slice(html.indexOf('<ul class="motorway-index">'));
+    const list = html.slice(html.indexOf('<ul class="motorway-index">'), html.indexOf('aria-labelledby="ampel-how"'));
     expect(list.split("<li>").slice(1).map((li) => />(A\d+)</.exec(li)?.[1])).toEqual(["A3", "A30", "A1"]);
     expect(html).toContain("2 Sperrungen · 1 Stau · 4 Baustellen");
     expect(html).toContain("nichts gemeldet");

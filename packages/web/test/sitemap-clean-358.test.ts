@@ -43,24 +43,24 @@ describe("every sitemap file", () => {
 
   it("robots.txt, the site's index and the routes name the same files: the page map's and, in every language, the strong kinds'", async () => {
     const files = await sitemapFiles();
-    const kinds = ["places", "motorways", "exits", "stations", "roads", "states"];
+    const kinds = ["places", "motorways", "exits", "stations", "roads", "states", "fuel"];
     const lists = ["/sitemap.xml", ...LIVE_LANGS.flatMap((l) => kinds.map((k) => `/sitemap-${k}-${l}.xml`))].sort();
     expect(files.filter((f) => !f.declared)).toEqual([]);
     expect(files.filter((f) => !f.index).map((f) => f.path).sort()).toEqual(lists);
     expect(files.find((f) => f.path === "/sitemap-index.xml")?.names.map((u) => new URL(u).pathname).sort()).toEqual(lists);
   }, 60_000);
 
-  it("no page of a single charging site, filling station or stop stands in any file", async () => {
+  it("no page of a single charging site or stop stands in any file", async () => {
     // the addresses the site gives them, so the pattern is theirs
-    expect([energyPath("charging", "de", "x"), energyPath("fuel", "lv", "x"), stationStopPath("en", "koeln-hbf", "de-05315-12001")].filter((p) => !SINGLE_SITE.test(p))).toEqual([]);
+    expect([energyPath("charging", "de", "x"), stationStopPath("en", "koeln-hbf", "de-05315-12001")].filter((p) => !SINGLE_SITE.test(p))).toEqual([]);
     expect((await sitemapFiles()).flatMap((f) => f.names).filter((u) => SINGLE_SITE.test(new URL(u).pathname))).toEqual([]);
   }, 60_000);
 
   it("a list is the same pages in every language", async () => {
     const files = await sitemapFiles();
     const german = files.filter((f) => !f.index && /-de\.xml$/u.test(f.path));
-    // places, motorways, exits, stations, roads, Länder
-    expect(german).toHaveLength(6);
+    // places, motorways, exits, stations, roads, Länder, filling stations
+    expect(german).toHaveLength(7);
     for (const f of german) {
       for (const l of LIVE_LANGS) {
         const other = files.find((x) => x.path === f.path.replace(/-de(?=\.)/u, `-${l}`));

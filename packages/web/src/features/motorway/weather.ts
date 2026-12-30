@@ -4,7 +4,7 @@ import { berlinWhen, type BlockRead, instant, oldWarningsOf } from "../../blocks
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { junctionNameHtml } from "../../blocks/junction-name.js";
 import { mapPart } from "../../blocks/map-app.js";
-import { cardHtml, freshHtml, listHtml, warningsFreshHtml } from "../../blocks/motorway-card.js";
+import { cardHtml, freshHtml, listHtml, warningsFreshHtml, unreadCard } from "../../blocks/motorway-card.js";
 import { englishOf, germanFoldHtml, hazardWord } from "../../blocks/weather-words.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { numberFormat } from "../../lib/intl-formats.js";
@@ -24,7 +24,7 @@ const junctionName = (j: unknown): string | null => (isObj(j) ? anyText(j["name"
  * stretch of junctions its area covers, its point), in the card's row; null when the answer holds no list, which the
  * card says is unreadable, never that there is no warning. A row without its headline or level is no row.
  */
-function warningsOf(data: unknown): readonly Warning[] | null {
+export function warningsOf(data: unknown): readonly Warning[] | null {
   if (!isObj(data) || !Array.isArray(data["warnings"])) return null;
   return data["warnings"].flatMap((x): Warning[] => {
     const w = isObj(x) ? x["warning"] : null;
@@ -82,14 +82,15 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
 
 /**
  * The DWD road-weather forecast at the nearest stations (`listMotorwayRoadWeather`: `data.stations[]`, the run, whether
- * it is stale, whether the forecast is offered): a model, never a measurement or a warning. As on the main app's page,
- * no card when the forecast is not offered (`available` false), the read failed or no station answers; a run older
+ * it is stale, whether the forecast is offered): a model, never a measurement or a warning. A read that failed says so;
+ * no card when the forecast is not offered (`available` false) or no station answers, which is no failure; a run older
  * than four hours (`stale`) is said first.
  */
 export function roadWeatherCard(lang: Lang, r: BlockRead | null, now: Date): string {
-  if (r === null || !isObj(r.data) || r.data["available"] === false) return "";
-  const d = r.data;
   const c = BLOCKS_COPY[lang].mw.roadWeather;
+  if (r === null || !isObj(r.data)) return unreadCard(lang, "roadweather");
+  const d = r.data;
+  if (d["available"] === false) return "";
   // each station with its next hour; a station without one is left out
   const rows = (arr(d["stations"]).filter(isObj) as unknown as readonly RoadWeather[]).flatMap((s) => {
     const h = arr(s.hours)[0] as RoadWeather["hours"][number] | undefined;

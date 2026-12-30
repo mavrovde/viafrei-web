@@ -142,7 +142,7 @@ describe("a report's place", () => {
     expect(first(sec, `a[href="${motorwayPath("en", "A9")}/allershausen"]`)).not.toBeNull();
     const sentence = reports([report({ place: place({ kind: "section", text: "zw. Allershausen und Holledau" }) })]);
     expect(whereOf(sentence)[0]).toBe(HOME_COPY.en.roadworks?.["markierungsarbeiten"]);
-    expect(txt(sentence, ".tile__sub:last-of-type")).toBe(HOME_COPY.en.tiles["tile.reports.germanOnly"]);
+    expect(all(sentence, ".tile__sub").map((e) => text(e)).at(-1)).toBe(HOME_COPY.en.tiles["tile.reports.germanOnly"]);
   });
 
   it("a note: coming from or going to a named place; one whose names are road words is left out", () => {

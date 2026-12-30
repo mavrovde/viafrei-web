@@ -939,7 +939,6 @@
     },
     "geoipCredit": "Przybliżone miejsce na podstawie adresu IP:",
     "pageTitle": "{place}: zamknięcia, roboty, ruch teraz – ViaFrei",
-    "pageLead": "Wszystko, co ViaFrei wie teraz o miejscu {place} – z otwartych danych, ze źródłem przy każdej liczbie.",
     "geoipModified": "wyciąg zmodyfikowany",
     "loadingCards": "Karty dla tego miejsca są ładowane …",
     "reloadCards": "Załaduj stronę ponownie, aby zobaczyć karty",
@@ -1063,7 +1062,6 @@
     "stationsDescription": "Każdy dworzec Deutsche Bahn: perony z wysokością i dostępem bez stopni, wyposażenie, pomoc w podróży i to, co jest wokół dworca – z otwartych danych.",
     "stationsH1": "Dworce kolejowe w Niemczech",
     "crumbStations": "Dworce",
-    "stationDescription": "{name}: najbliższe odjazdy na żywo z torem, które windy i schody ruchome teraz działają, perony bez schodów, wyposażenie i okolica – z otwartych danych, ze źródłem i datą.",
     "crumbHome": "Strona główna",
     "crumbMotorways": "Autostrady",
     "linksMotorways": "Autostrady na żywo",
@@ -1168,7 +1166,8 @@
     "guide": "Pełna instrukcja dla wszystkich klientów",
     "clients": "Krok po kroku dla",
     "copy": "Kopiuj adres",
-    "copied": "Skopiowano"
+    "copied": "Skopiowano",
+    "cards": "Twój asystent AI odpowie na przykładowe pytania na tej stronie tylko wtedy, gdy ViaFrei jest połączony."
   },
   "next": {
     "label": "Dalej",

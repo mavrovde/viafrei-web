@@ -32,7 +32,8 @@ afterAll(async () => {
 /** What the reader sees of the place: the heading, the title, the address and every card's lead. */
 async function seen(page: Page): Promise<{ h1: string; title: string; path: string; leads: string[] }> {
   return {
-    h1: ((await page.locator("h1").first().textContent()) ?? "").trim(),
+    // the heading is the place, then what the page holds of it ("Berlin: Sperrungen, …")
+    h1: ((await page.locator("h1").first().textContent()) ?? "").split(":")[0]!.trim(),
     title: await page.title(),
     path: new URL(page.url()).pathname,
     leads: await page.$$eval("#place-slot .pcard__lead", (ls) => ls.map((l) => (l.textContent ?? "").trim())),

@@ -538,11 +538,13 @@ describe("the trimmed answers", () => {
       for (const re of [/\["sight"\]/u, /\.sight\b/u, /\.links\b/u, /\["links"\]/u, /meta(\?)?\.(terms|query)\b/u, /\["(terms|query)"\]/u, /roadForecast/u]) if (re.test(s)) hits.push(`${f} ${re.source}`);
     }
     // none an answer's: the contract's own query parameters (a type), the copy's words for sight (`mw.ampel.sight`,
-    // `c.sight`), the sight of a motorway's own conditions (another operation's, whole), the police coverage rows of the motorway page (`policeSight`, another operation's), and the place
+    // `c.sight`), the sight of a motorway's own conditions (another operation's, whole), the police coverage rows of the motorway page (`policeSight`, another operation's), a charging site's
+    // own terms of use (`ChargingSite.terms`, no part of the meta), and the place
     // card's look-ahead, sliced to its read
     expect(hits.sort()).toEqual([
       "api/client.ts \\[\"(terms|query)\"\\]",
       "blocks/place-cards.ts \\.sight\\b",
+      "features/charging/site.ts \\[\"(terms|query)\"\\]",
       "features/motorway/ampel.ts \\.sight\\b",
       "features/motorway/around-ampel.ts \\.sight\\b",
       "features/motorway/messages.ts \\[\"sight\"\\]",

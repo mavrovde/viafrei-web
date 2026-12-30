@@ -10,6 +10,7 @@
  * name in a machine format).
  */
 import type { ChildProcess } from "node:child_process";
+import { all } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX, motorwayMeta } from "../src/site/meta.js";
 import { motorwayPath } from "../src/site/motorways.js";
@@ -72,8 +73,9 @@ describe("the head and the intro of four motorway pages (#716, 2.1.17)", () => {
         for (const s of [h.title, h.description]) expect(s).not.toMatch(HOLLOW);
         // the head attributes are read and stripped: never on the page
         expect(h.body).not.toMatch(/data-title=|data-description=/);
-        // the intro sits in the head section, straight under the h1, and the generic lead is gone
-        expect(h.body).toMatch(/<h1>[^<]+<\/h1>\s*<div class="pagefirst" id="page-first">[\s\S]*?<\/div>\s*<p class="lead motorway__intro">/);
+        // the intro sits in the first block, straight under the h1 after what is reported now (viafrei-web#358), and the generic lead is gone
+        expect(h.body).toMatch(/<h1>(?:(?!<\/h1>)[\s\S])+<\/h1>\s*<div class="pagefirst" id="page-first"><p class="statusline/);
+        expect(all(h.body, "#page-first p").map((p) => p.attrs["class"] ?? "").filter((c) => /^(?:statusline|lead)\b/u.test(c))).toEqual([expect.stringMatching(/^statusline /u), "lead motorway__intro"]);
         expect(h.lead).toBeNull();
         expect(h.intro, road).not.toBeNull();
         expect(h.intro!, road).toContain(road);

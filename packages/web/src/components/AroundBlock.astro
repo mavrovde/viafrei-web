@@ -10,6 +10,7 @@
  * the SID click; the in-place refresh is the page's one script. Without JavaScript the cards and the GET form still work.
  */
 import Ages from "./Ages.astro";
+import { cardsNoteHtml } from "../lib/connect-note.js";
 import type { Lang } from "../site/pages.js";
 import type { ObjectArea } from "../lib/object-area.js";
 import { applyTopics, PLACE_SLOT, topicBarHtml, topicCardsOf, topicSumHtml, topicsScript, type PlaceCardId } from "../lib/topic-filter.js";
@@ -51,6 +52,7 @@ const laterScript = area.kind === "ok" && html.includes("data-vf-cards=");
     <div class="placebar vf-noclarity" id="vf-around" data-vf-around>
       <div class="wrap">
         <Fragment set:html={topicBarHtml(lang, cards, topics, path)} />
+        <Fragment set:html={cardsNoteHtml(lang)} />
         <div class="place-slot" id={slot}>
           <Fragment set:html={applyTopics(html, topics)} />
         </div>

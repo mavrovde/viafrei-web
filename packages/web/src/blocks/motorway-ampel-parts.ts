@@ -1,9 +1,10 @@
 /**
  * The parts both motorway Ampel cards share (the page's `#motorway-ampel` and the position's `#motorway-ampel-around`):
- * the drawn signal with its lit lamp, and "Wie die Ampel entsteht", the rule in words.
+ * the drawn signal with its lit lamp, and "Wie die Ampel entsteht", the rule in words: it is one of every motorway, so it
+ * stands once, on their index, and a lamp links it.
  */
 import { esc } from "@viafrei/design";
-import type { Lang } from "../site/pages.js";
+import { pathFor, type Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { distanceText } from "./place-fuel.js";
 
@@ -38,7 +39,11 @@ export function ampelSvgHtml(lang: Lang, lit: AmpelWord, prefix: string, describ
   return `<svg class="ampel__svg" viewBox="0 0 150 128" role="img" aria-labelledby="${prefix}-t" aria-describedby="${describedBy}" focusable="false"><title id="${prefix}-t">${esc(fill(c.svgTitle, { lamp: c.lamp[lit] }))}</title><rect class="ampel__housing" x="4" y="2" width="44" height="124" rx="10"/>${lamps}</svg>`;
 }
 
-/** "Wie die Ampel entsteht": the rule in words, folded. */
+const HOW_ID = "ampel-how";
+/** The link of a lamp to the rule it is lit by. */
+export const ampelHowLink = (lang: Lang): string => `<p class="ampel__how"><a href="${esc(pathFor("motorways", lang))}#${HOW_ID}">${esc(BLOCKS_COPY[lang].mw.ampel.how.head)}</a></p>`;
+
+/** "Wie die Ampel entsteht": the rule in words, on the index of the motorways. */
 export function ampelHowHtml(lang: Lang): string {
   const h = BLOCKS_COPY[lang].mw.ampel.how;
   const items = [
@@ -49,5 +54,5 @@ export function ampelHowHtml(lang: Lang): string {
     h.read,
     h.notRead,
   ];
-  return `<details class="ampel__how"><summary>${esc(h.head)}</summary><ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
+  return `<section class="motorway__layer" aria-labelledby="${HOW_ID}"><h2 class="motorway__h2" id="${HOW_ID}">${esc(h.head)}</h2><ul class="motorway__list">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`;
 }

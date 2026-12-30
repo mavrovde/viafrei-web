@@ -1,13 +1,13 @@
 /**
  * The sitemaps' lists from viafrei-api (viafrei-web#13): the same files, the same
  * addresses and the same lastmod as the digest's lists give them (`site/sitemaps.ts` writes both), read from
- * GET /v1/catalogue/{kind} (places, stations, roads, states) and the released GET /v1/motorways.
+ * GET /v1/catalogue/{kind} (places, stations, roads, states, fuel) and the released GET /v1/motorways.
  *
  * - **The exits** and the last good road list have modules of their own, which the pages read too (`exit-list.ts`,
  *   `road-list.ts`).
  * - **What is listed**: the files robots.txt names, nothing else: the place, motorway, exit, station,
- *   road and Land files and the index.
- * - **The days**: a station's and a road's the UTC day its record last changed. A record without one (`lastModified:
+ *   road, Land and filling station files and the index.
+ * - **The days**: a station's, a road's and a filling station's the UTC day its record last changed. A record without one (`lastModified:
  *   null`) gives none, and so do the place, motorway, exit and Land files, whose lists hold no day a page changed.
  * - **The site's own cache** (the owner's decision 12): one cache for these lists alone, so a page's reads never evict
  *   them and they never evict a page's. A list is asked at most every `CATALOGUE_RULE.freshMs` (hours), revalidated by
@@ -19,22 +19,26 @@
  *   pages do not add up to the stated total, or with a record the page rules refuse, is no list: never a shorter
  *   urlset, which would tell an index that pages had gone.
  * - **Skipped, not refused**: a place slug no place page takes (`placeSlugsOf`) and a motorway that is no road number
- *   (`readMotorwayRoads`) are skipped and the rest of the file stands. The station, road and Land files refuse their whole list for one bad record.
+ *   (`readMotorwayRoads`) are skipped and the rest of the file stands. The station, road, Land and filling station files refuse their whole list for one bad record.
  */
 import { createApiCache, siteApiLimiter, type ApiCache, type CacheRule } from "../api/cache.js";
+import type { ApiEnvelope, ApiGetPath } from "../api/client.js";
+import { trimSiteAnswer } from "../api/trim.js";
 import { heapShareBytes } from "./heap-budget.js";
 import { STATES, isStateSlug } from "../site/states.js";
 import { isPlaceSlug } from "../site/places.js";
+import { isEnergySlug } from "../site/energy.js";
 import { isStationSlug } from "../site/stations.js";
 import { isRoadId } from "../site/roads.js";
 import { MOTORWAY_NUMBER } from "../site/motorways.js";
-import { PLACE_SITEMAP_MIN_POPULATION } from "../site/discovery.js";
+import type { IndexDays } from "../site/sitemaps.js";
+import { PLACE_SITEMAP_MIN_POPULATION } from "../site/place-threshold.js";
 import { codeUnitOrder } from "./text-scan.js";
 import { SETTINGS } from "./settings.js";
 import { isObj } from "../shared/json.js";
 
 /** The catalogue's kinds the sitemaps list. */
-export type SitemapCatalogueKind = "places" | "stations" | "roads" | "states";
+export type SitemapCatalogueKind = "places" | "stations" | "roads" | "states" | "fuel";
 export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
 export const MOTORWAYS_PATH = "/v1/motorways" as const;
 
@@ -48,6 +52,16 @@ export const SITEMAP_API_TIMEOUT_MS = SETTINGS.sitemapApiTimeoutMs;
 export const CATALOGUE_PAGE_LIMIT = SETTINGS.cataloguePageLimit;
 export const CATALOGUE_MAX_PAGES = SETTINGS.catalogueMaxPages;
 
+/** The fields of a catalogue record the site reads from this store: the files' (slug, day, lasting) and a place's name and key (`place-catalogue.ts`). */
+const RECORD_FIELDS = ["slug", "lastModified", "permanent", "name", "municipalityCode"] as const;
+/** What the store holds of an answer: of a catalogue record those of its fields that say something. */
+export function trimListAnswer(path: ApiGetPath, e: ApiEnvelope<unknown>): ApiEnvelope<unknown> {
+  if (path !== CATALOGUE_PATH || !isObj(e.data) || !Array.isArray(e.data["items"])) return trimSiteAnswer(path, e);
+  // a slug and a day stay as they came, null too: what is no list must not read as one
+  const record = (r: unknown): unknown => (isObj(r) ? Object.fromEntries(RECORD_FIELDS.flatMap((k) => (k in r && (r[k] !== null || k === "lastModified" || k === "slug") ? [[k, r[k]]] : []))) : r);
+  return trimSiteAnswer(path, { ...e, data: { ...e.data, items: (e.data["items"] as readonly unknown[]).map(record) } });
+}
+
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
 
 /**
@@ -60,7 +74,7 @@ export function sitemapApiCache(apiUrl: string): ApiCache {
   if (shared?.url !== apiUrl) {
     shared = {
       url: apiUrl,
-      cache: createApiCache({ baseUrl: apiUrl, budgetBytes: SITEMAP_API_BUDGET_BYTES, name: "sitemap", limiter: siteApiLimiter(), background: true, maxTimeoutMs: SITEMAP_API_TIMEOUT_MS, defaultRule: CATALOGUE_RULE, rules: { [CATALOGUE_PATH]: CATALOGUE_RULE, [MOTORWAYS_PATH]: CATALOGUE_RULE } }),
+      cache: createApiCache({ baseUrl: apiUrl, budgetBytes: SITEMAP_API_BUDGET_BYTES, name: "sitemap", trim: trimListAnswer, limiter: siteApiLimiter(), background: true, maxTimeoutMs: SITEMAP_API_TIMEOUT_MS, defaultRule: CATALOGUE_RULE, rules: { [CATALOGUE_PATH]: CATALOGUE_RULE, [MOTORWAYS_PATH]: CATALOGUE_RULE } }),
     };
   }
   return shared.cache;
@@ -128,11 +142,14 @@ export function placeSlugsOf(rows: readonly CatalogueRow[]): readonly string[] |
   return slugs.length === 0 ? null : slugs;
 }
 
-/** The station file's entries; null when a record is no station page or none is listed (the digest's list: one bad line, no list). */
-export function stationEntriesOf(rows: readonly CatalogueRow[]): readonly { readonly slug: string; readonly day: string | null }[] | null {
-  if (rows.length === 0 || rows.some((r) => !isStationSlug(r.slug))) return null;
-  return rows.map((r) => ({ slug: r.slug, day: utcDay(r.lastModified) }));
-}
+type DayEntries = readonly { readonly slug: string; readonly day: string | null }[] | null;
+/** A file's entries, slug and day; null when a record is no page of its kind or none is listed (one bad line, no list). */
+const dayEntriesOf = (rows: readonly CatalogueRow[], isSlug: (slug: string) => boolean): DayEntries =>
+  rows.length === 0 || rows.some((r) => !isSlug(r.slug)) ? null : rows.map((r) => ({ slug: r.slug, day: utcDay(r.lastModified) }));
+/** The station file's entries. */
+export const stationEntriesOf = (rows: readonly CatalogueRow[]): DayEntries => dayEntriesOf(rows, isStationSlug);
+/** The filling station file's entries: of a record its page's slug and its day alone, whatever else the answer holds. */
+export const fuelEntriesOf = (rows: readonly CatalogueRow[]): DayEntries => dayEntriesOf(rows, isEnergySlug);
 
 /** The road file's entries: the lasting roads. Null when a record is no road page or none is lasting (the API has not computed them, or an older one does not say): the last list stands. */
 export function roadEntriesOf(rows: readonly CatalogueRow[]): readonly { readonly id: string; readonly day: string | null }[] | null {
@@ -160,12 +177,13 @@ export async function readMotorwayRoads(cache: ApiCache, timeoutMs: number = SIT
 export const newestOf = (xs: readonly { readonly day: string | null }[] | null): string | null =>
   xs === null ? null : (xs.map((x) => x.day).filter((d): d is string => d !== null).sort(codeUnitOrder).at(-1) ?? null);
 
-/** The days the index gives the station and road files; `site`: the cache the station pages hold the stations in. */
-export async function readIndexDays(cache: ApiCache, site: ApiCache = cache): Promise<{ readonly stations: string | null; readonly roads: string | null }> {
-  const [stations, roads] = await Promise.all([readCatalogue(site, "stations"), readCatalogue(cache, "roads")]);
+/** The days the index gives the station, road and filling station files; `site`: the cache the station pages hold the stations in. */
+export async function readIndexDays(cache: ApiCache, site: ApiCache = cache): Promise<IndexDays> {
+  const [stations, roads, fuel] = await Promise.all([readCatalogue(site, "stations"), readCatalogue(cache, "roads"), readCatalogue(cache, "fuel")]);
   return {
     stations: stations === null ? null : newestOf(stationEntriesOf(stations)),
     roads: roads === null ? null : newestOf(roadEntriesOf(roads)),
+    fuel: fuel === null ? null : newestOf(fuelEntriesOf(fuel)),
   };
 }
 

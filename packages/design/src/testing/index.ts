@@ -14,7 +14,6 @@
  * (`wellFormed`). Test-only: exported as `@viafrei/design/testing`, never
  * imported by a runtime file.
  */
-import { dropDelimited } from "../scan.js";
 import { TILE_STATES, type TileState } from "../tile.js";
 
 export type El = {
@@ -129,23 +128,56 @@ export function text(n: Node): string {
   return isEl(n) ? n.children.map(text).join("") : n.text;
 }
 
-type Simple = { readonly tag: string | null; readonly classes: readonly string[]; readonly id: string | null; readonly attrs: readonly (readonly [string, string | null])[] };
-const parseSimple = (s: string): Simple => {
-  const tag = /^[a-zA-Z][\w-]*/.exec(s)?.[0]?.toLowerCase() ?? null;
-  // classes and the id are read OUTSIDE the brackets: `[href="https://a.b/#c"]` holds a dot and a hash that are neither
-  const bare = dropDelimited(s, "[", "]");
-  return {
-    tag,
-    classes: [...bare.matchAll(/\.([\w-]+)/g)].map((m) => m[1]!),
-    id: /#([\w-]+)/.exec(bare)?.[1] ?? null,
-    attrs: [...s.matchAll(/\[([\w-]+)(?:="([^"]*)")?\]/g)].map((m) => [m[1]!.toLowerCase(), m[2] ?? null] as const),
-  };
-};
-const matches = (e: El, s: Simple): boolean =>
-  (s.tag === null || e.tag === s.tag) &&
-  (s.id === null || e.attrs.id === s.id) &&
-  s.classes.every((c) => classesOf(e).includes(c)) &&
-  s.attrs.every(([k, v]) => (v === null ? k in e.attrs : e.attrs[k] === v));
+type Attr = { readonly name: string; /** Null: the attribute need only stand. */ readonly value: string | null; readonly begins: boolean };
+type Simple = { readonly tag: string | null; readonly classes: readonly string[]; readonly id: string | null; readonly attrs: readonly Attr[] };
+const TAG_PART = /^[a-zA-Z][\w-]*/;
+/** One class, id or attribute of a simple part, read from where the last one ended. */
+const NEXT_PART = /\.([\w-]+)|#([\w-]+)|\[([\w-]+)(?:(\^?=)(?:"([^"]*)"|'([^']*)'))?\]/y;
+/**
+ * A simple part, read to its last character: what this parser does not know (`>`, `:not(…)`, `*`, `~=`) is an error, never
+ * a selector that matches nothing and lets a test pass that looked at no element.
+ */
+function parseSimple(s: string): Simple {
+  const tag = TAG_PART.exec(s)?.[0] ?? null;
+  const classes: string[] = [];
+  const attrs: Attr[] = [];
+  let id: string | null = null;
+  let at = tag?.length ?? 0;
+  if (s === "") throw new Error("a selector without a part");
+  while (at < s.length) {
+    NEXT_PART.lastIndex = at;
+    const m = NEXT_PART.exec(s);
+    if (m === null) throw new Error(`the test parser does not read "${s.slice(at)}" of the selector part "${s}"`);
+    if (m[1] !== undefined) classes.push(m[1]);
+    else if (m[2] !== undefined) id = m[2];
+    else attrs.push({ name: m[3]!.toLowerCase(), value: m[5] ?? m[6] ?? null, begins: m[4] === "^=" });
+    at = NEXT_PART.lastIndex;
+  }
+  return { tag: tag?.toLowerCase() ?? null, classes, id, attrs };
+}
+function hasAttr(e: El, a: Attr): boolean {
+  const v = e.attrs[a.name];
+  if (v === undefined) return false;
+  if (a.value === null) return true;
+  // as in CSS, a beginning of nothing is no beginning
+  return a.begins ? a.value !== "" && v.startsWith(a.value) : v === a.value;
+}
+const matches = (e: El, s: Simple): boolean => (s.tag === null || e.tag === s.tag) && (s.id === null || e.attrs.id === s.id) && s.classes.every((c) => classesOf(e).includes(c)) && s.attrs.every((a) => hasAttr(e, a));
+
+/** The selectors of a list (`a, b`), split at the commas that stand in no quoted value. */
+function selectorsOf(list: string): readonly string[] {
+  const out = [""];
+  let quote = "";
+  for (const ch of list) {
+    if (quote === "" && ch === ",") {
+      out.push("");
+      continue;
+    }
+    if (quote !== "" ? ch === quote : ch === '"' || ch === "'") quote = quote === "" ? ch : "";
+    out[out.length - 1] += ch;
+  }
+  return out;
+}
 
 /**
  * `s.split(/\s+(?![^[]*\])/)` in one pass (CodeQL js/polynomial-redos: the lookahead rescanned the rest of the
@@ -176,20 +208,23 @@ export function descendantParts(s: string): string[] {
   return out;
 }
 
+/** Whether `e` stands where the parts say: the last is its own, those before it are ancestors in their order. */
+function standsAt(e: El, parts: readonly Simple[]): boolean {
+  if (!matches(e, parts[parts.length - 1]!)) return false;
+  let k = parts.length - 2;
+  for (let p = e.parent; p !== null && k >= 0; p = p.parent) if (matches(p, parts[k]!)) k--;
+  return k < 0;
+}
+
 /**
- * Every element matching a selector of simple parts — `tag`, `.class`, `#id`,
- * `[attr]`, `[attr="v"]`, compounded (`p.credit[lang="de"]`) — joined by the
- * descendant combinator (a space). Enough for our fragments; no `>`, no pseudo.
+ * Every element matching a selector of simple parts — `tag`, `.class`, `#id`, `[attr]`, `[attr="v"]`, `[attr^="v"]`,
+ * compounded (`p.credit[lang="de"]`) — joined by the descendant combinator (a space), or a list of such selectors
+ * (`a, b`), each element once in document order. Enough for our fragments; anything else throws (`parseSimple`).
  */
 export function all(html: string | El, selector: string): readonly El[] {
   const root = typeof html === "string" ? parse(html).root : html;
-  const parts = descendantParts(selector.trim()).map(parseSimple);
-  return elements(root).filter((e) => {
-    if (!matches(e, parts[parts.length - 1]!)) return false;
-    let k = parts.length - 2;
-    for (let p = e.parent; p !== null && k >= 0; p = p.parent) if (matches(p, parts[k]!)) k--;
-    return k < 0;
-  });
+  const wanted = selectorsOf(selector).map((s) => descendantParts(s.trim()).map(parseSimple));
+  return elements(root).filter((e) => wanted.some((parts) => standsAt(e, parts)));
 }
 
 /** The first element matching, or null. */

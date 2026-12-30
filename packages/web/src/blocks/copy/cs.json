@@ -51,7 +51,8 @@
   "sources": {
     "old": "Stav {t}, může být neaktuální",
     "credits": "Data: {list}",
-    "creditsMore": "Zdroje a licence"
+    "creditsMore": "Zdroje a licence",
+    "overview": "Zdroje tohoto přehledu"
   },
   "refreshed": {
     "ago": "aktualizováno {t}",
@@ -232,9 +233,6 @@
       "quiet": "Na {road} teď není nic hlášeno ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: uzavírky, kolony a stavby u této křižovatky, živě od provozovatele dálnic.",
-      "introNow": "{junction} ({road}) – teď hlášeno: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – momentálně nic nehlášeno ({stand}).",
       "nav": "Po dálnici {road}",
       "prev": "Předchozí: {junction}",
       "next": "Další: {junction}",
@@ -268,7 +266,8 @@
         "many": "{n} záznamu",
         "other": "{n} záznamů"
       },
-      "showAll": "Zobrazit vše ({n})"
+      "showAll": "Zobrazit vše ({n})",
+      "unread": "Tyto údaje teď nelze načíst."
     },
     "panels": {
       "state": {
@@ -482,6 +481,7 @@
     },
     "rules": {
       "head": "Na každé dálnici",
+      "link": "Na každé dálnici: rychlost, záchranářská ulička, tísňová čísla",
       "speed": "Na dálnici neplatí obecné omezení rychlosti tam, kde značka neříká jinak; doporučená rychlost je 130 km/h. Kdo jede rychleji, může při nehodě nést spoluodpovědnost. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Záchranářská ulička: jakmile se provoz zpomalí na dálnici nebo silnici mimo obec s nejméně dvěma pruhy v každém směru, nechte volný průjezd mezi levým krajním pruhem a pruhem vedle něj — hned, ne až když přijedou majáky. (§ 11 Abs. 2 StVO)",
       "numbers": "112 spojí se záchrannou službou a hasiči (v celé Evropě), 110 s policií — zdarma z každé sítě, i bez kreditu. (Notrufverordnung (NotrufV))",
@@ -1309,7 +1309,6 @@
         "measuring_site": "Měřicí místo"
       },
       "enforces": {
-        "speed": "rychlost",
         "red_light": "červená",
         "speed_red_light": "rychlost a červená"
       },
@@ -1351,7 +1350,7 @@
       "source": "Zdroj: {s}"
     },
     "ask": {
-      "label": "Zeptejte se svého AI asistenta",
+      "label": "Zeptejte se AI",
       "q": {
         "warnings": "Platí teď pro místo {place} varování před nebezpečným počasím?",
         "stations": "Co nejbližší odjíždí v místě {place} a jede to včas?",
@@ -1777,7 +1776,6 @@
     "page": {
       "kicker": "Nádraží",
       "category": "Kategorie nádraží {c}",
-      "address": "Adresa",
       "codes": "Identifikátory",
       "jump": "Na této stránce",
       "stand": "Stav k {t}"
@@ -1987,7 +1985,6 @@
   },
   "state": {
     "title": "{land}: dálnice teď, města a fakta",
-    "lead": "{land} na první pohled: dálnice teď, největší města a sousední spolkové země, z otevřených dat.",
     "facts": "Fakta",
     "area": "Rozloha: {area} km²",
     "capital": "Hlavní město spolkové země",
@@ -2067,18 +2064,12 @@
     "unavailable": "Dopravní hlášení se teď nepodařilo přečíst."
   },
   "energy": {
-    "chargingLead": "Nabíjecí stanice s každým nabíjecím bodem: konektor, výkon a stav, pokud jej provozovatel zveřejňuje.",
-    "address": "Adresa",
-    "operator": "Provozovatel",
     "points": "Nabíjecí body",
     "plug": "Konektor",
     "power": "Výkon",
     "state": "Stav",
     "free": "volný",
     "noLive": "Tento provozovatel nezveřejňuje stav v reálném čase: zda je nabíjecí bod volný, není známo.",
-    "town": "Obec",
-    "land": "Spolková země",
-    "exit": "Nejbližší sjezd",
     "nearCharging": "Nabíjecí stanice v okolí",
     "sources": "Zdroje",
     "occupied": "obsazeno",
@@ -2086,7 +2077,6 @@
     "staleOnly": "stav z {t} — možná zastaralý",
     "type2": "Typ 2",
     "stand": "stav {t}",
-    "fuelLead": "Čerpací stanice s adresou, naposledy hlášenými cenami a tím, co je v okolí.",
     "prices": "Ceny pohonných hmot",
     "loading": "Načítání cen …",
     "failed": "Ceny teď nelze získat.",
@@ -2131,8 +2121,6 @@
     "nothing": "nic nehlášeno"
   },
   "road": {
-    "lead": "Uzavírky a stavby na silnici {road} podle hlášení správ silnic a policie.",
-    "leadLand": "Uzavírky a stavby na silnici {road} (spolková země {land}) podle hlášení správ silnic a policie.",
     "closures": "Uzavírky: {n}",
     "works": "Stavby: {n}",
     "now": "Platí nyní",
@@ -2154,7 +2142,6 @@
     "titleNoPlace": "{road}: aktuální uzavírky a stavby",
     "facts": {
       "course": "Průběh silnice {road}",
-      "through": "Prochází přes",
       "junctions": "Křižovatky",
       "motorways": "Dálniční křižovatky v okolí",
       "fuel": "Čerpací stanice na silnici {road}",
@@ -2285,6 +2272,10 @@
     "charging": {
       "named": "Nabíjecí stanice {name}",
       "noun": "Nabíjecí stanice",
+      "fastNamed": "Rychlonabíjecí stanice {name}",
+      "fastNoun": "Rychlonabíjecí stanice",
+      "parkNamed": "Nabíjecí hub {name}",
+      "parkNoun": "Nabíjecí hub",
       "descNamed": "Nabíjecí stanice {name}",
       "descNoun": "Nabíjecí stanice",
       "titleTown": "{named}, {town}, {spot}",
@@ -2339,8 +2330,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adresa, poslední známé ceny pohonných hmot s časem a okolí.",
-      "offerShort": "poslední známé ceny pohonných hmot s časem.",
-      "aroundClock": "Otevřeno nonstop."
+      "offerShort": "poslední známé ceny pohonných hmot s časem."
     }
   },
   "gap": {
@@ -2358,5 +2348,35 @@
     "frost": "Mráz",
     "uv": "Vysoké UV záření",
     "flood": "Povodeň nebo obleva"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} je křižovatka na dálnici {road}.",
+      "interchange": "{name} je dálniční křižovatka na {road}.",
+      "triangle": "{name} je tříramenná dálniční křižovatka na {road}."
+    },
+    "nearest": "Nejbližší hlášení: {facts}.",
+    "nearestTo": "Nejbližší hlášení, směr {to}: {facts}.",
+    "quiet": "Na {road} není do vzdálenosti {d} nic hlášeno.",
+    "exits": "Sousední křižovatky na dálnici: {list}.",
+    "joins": "Dálnice, které se zde setkávají: {list}.",
+    "town": "Poloha: {list}.",
+    "nearTown": "Nejbližší obec: {list}.",
+    "address": "Adresa: {list}.",
+    "lines": "Linky: {list}.",
+    "tracks": "Koleje: {list}.",
+    "motorways": "Nejbližší dálnice: {list}.",
+    "stations": "Nejbližší nádraží a stanice: {list}.",
+    "towns": "Obce podél silnice: {list}.",
+    "lands": "Silnice vede přes spolkové země: {list}.",
+    "closures": "Uzavírky podle dálnic: {list}.",
+    "jams": "Kolony podle dálnic: {list}.",
+    "works": "Práce na silnici podle dálnic: {list}.",
+    "cities": "Největší města: {list}.",
+    "landsBeside": "Sousední spolkové země: {list}.",
+    "townsBeside": "Sousední města a obce: {list}.",
+    "plugs": "Konektory: {list}.",
+    "junction": "Nejbližší křižovatka: {list}.",
+    "among": "mimo jiné {list}"
   }
 }

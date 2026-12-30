@@ -445,6 +445,8 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     // and every part its along answer is asked for read and empty, never the contract example's A101 rows
     if (quietRoad(road) && mw[2] === "places") return cardPage([], q);
     if (quietRoad(road) && mw[2] === "along") return { merge: true, data: QUIET_ALONG };
+    // nor a weather warning: a road with one is not said to have nothing reported
+    if (quietRoad(road) && mw[2] === "weather") return { merge: true, data: { warnings: [] } };
     if (mw[2] === "places" && motorwayPlaces(road) !== undefined) return { data: motorwayPlaces(road), meta: { ...NO_NOTES, ...readNow(), attribution: attributionOf({ sources: ["bkg_gvisys"] }) } };
     if (mw[2] === "speed-cameras" && road === "A7") return { merge: true, data: { official: [], officialTotal: 0, osm: [], osmTotal: 0 } };
     // the along answer's webcams part, as the API answers it for a road through Hamburg (the A7): the contract's own

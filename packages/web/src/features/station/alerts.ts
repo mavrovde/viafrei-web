@@ -1,7 +1,8 @@
 /** The card of the disruptions at a station, and how an alert is said in the page's language (a stop's alerts say it alike). */
 import { esc } from "@viafrei/design";
-import { atOf, berlinWhen, type BlockRead } from "../../blocks/common.js";
+import { atOf, berlinWhen, type BlockRead, lacksSources } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { saidOr } from "../../blocks/quiet.js";
 import { freshHtml } from "../../blocks/motorway-card.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { pagedRows } from "../../lib/card-rows.js";
@@ -49,7 +50,7 @@ export function alertsCard(lang: Lang, page: BlockRead, s: StationSections, now:
   const alerts = sec["alerts"].filter(isObj).map(pageAlertOf);
   const asOf = Date.parse(str(sec["asOf"]) ?? "");
   const t = berlinWhen(lang, Number.isNaN(asOf) ? atOf(page) : new Date(asOf), now);
-  if (alerts.length === 0) return card(lang, "alerts", c.live.alertsTitle, leadP(fill(c.live.alertsNone, { t })), sectionFoot(lang, page, sec), false, freshHtml(lang, page, now));
+  if (alerts.length === 0) return card(lang, "alerts", c.live.alertsTitle, leadP(saidOr(lang, { gap: lacksSources(page) }, fill(c.live.alertsNone, { t }))), sectionFoot(lang, page, sec), false, freshHtml(lang, page, now));
   const notes = alertNotes(lang, alerts.map((a) => a.headline), germanCard(headerOf(s).slug, "alerts"), c.live.alertsTitle);
   const items = alerts.map((a) => pageAlertHtml(lang, a));
   return card(lang, "alerts", c.live.alertsTitle, pagedRows(lang, items, STATIC_LIST) + notes, sectionFoot(lang, page, sec), true, freshHtml(lang, page, now));

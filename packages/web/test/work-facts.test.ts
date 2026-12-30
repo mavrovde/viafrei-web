@@ -90,7 +90,7 @@ describe("a road row", () => {
   it("on a page in another language the reason is translated or said to be German only, and the note under the list names the engine", () => {
     const t = { language: "en", machine: true, state: "done" as const, text: "New surface" };
     const s = row({ ...none, explanation: "Neuer Belag", explanationTranslation: t });
-    expect(all(entry("en", s), "q[lang=en]").map(text)).toEqual(["New surface"]);
+    expect(all(entry("en", s), 'q[lang="en"]').map(text)).toEqual(["New surface"]);
     expect(entry("en", s)).not.toContain("Neuer Belag");
     const bare = entry("en", row({ ...none, explanation: "Neuer Belag" }));
     expect(bare).toContain(BLOCKS_COPY.en.entries.germanOnlyText);

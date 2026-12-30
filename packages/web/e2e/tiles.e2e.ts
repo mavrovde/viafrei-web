@@ -92,8 +92,11 @@ describe("tile embedding and isolation", () => {
       expect(d.attrs["class"] ?? "", "a credit line folds only in a tile's fold, or with its row in a list's next pages").toMatch(/\bfold\b|\bpcard__rest\b/u);
       expect(all(d, "summary .fold__sources").length, "its summary names the publishers").toBeGreaterThan(0);
     }
-    const named = html.match(/<p class="sources__line">(?:(?!<\/p>)[\s\S])*?<span translate="no">[\s\S]*?<\/p>(?:<p class="credit[^"]*"[^>]*>[\s\S]*?<\/p>)*<details class="sources">/gu) ?? [];
-    expect(named.length, "every sources fold follows the line naming its publishers (#1120)").toBe(sourceFolds);
+    // the lines the cards fold stand once, in the page's list at its foot; each card names its publishers and links there
+    expect(sourceFolds).toBe(1);
+    const named = all(html, "p.sources__line");
+    expect(named.length).toBeGreaterThan(0);
+    for (const p of named) expect([all(p, 'a[href="#page-sources"]').length, all(p, 'span[translate="no"]').length > 0]).toEqual([1, true]);
   });
 
   it("renders a 500 tile as is-error and the page as 200, the other tiles untouched", async () => {

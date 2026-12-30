@@ -19,6 +19,11 @@ export function chargingLamp(t: Tally): StatusLamp {
 const newestAt = (points: readonly Point[], states: readonly PointState[]): Date | null =>
   points.filter((p) => states.includes(p.state) && p.at !== null).reduce<Date | null>((m, p) => (m === null || (p.at as Date) > m ? p.at : m), null);
 
+/** The states a feed reports as of now. */
+const CURRENT: readonly PointState[] = ["available", "occupied", "out_of_order"];
+/** When the newest current state of the points was reported; null when none is. */
+export const currentAt = (points: readonly Point[]): Date | null => newestAt(points, CURRENT);
+
 /**
  * The main app's `chargingAvailabilityHtml` (#711), sentence for sentence: "N von M frei" over the points with a current
  * state, the unknown and stale counts as tails, the time of the newest current status; when nothing is free the worst
@@ -36,7 +41,7 @@ export function chargingAvailabilityHtml(lang: Lang, points: readonly Point[], n
     return `<span class="pcard__live pcard__live--stale">${esc(fill(w.staleOnly, { t: staleAt }) + unknownTail)}</span>`;
   }
   const staleTail = t.stale === 0 ? "" : `, ${fill(w.staleTail, { n: t.stale, t: staleAt })}`;
-  const statusAt = timeOf(newestAt(points, ["available", "occupied", "out_of_order"]));
+  const statusAt = timeOf(currentAt(points));
   const stamp = statusAt === "" ? "" : ` <span class="pcard__seen">(${esc(fill(w.at, { t: statusAt }))})</span>`;
   return `<span class="pcard__live">${esc(currentWord(lang, t) + staleTail + unknownTail)}</span>${stamp}`;
 }

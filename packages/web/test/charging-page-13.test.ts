@@ -10,7 +10,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
-import { fitHeading, placeHeading, streetLine } from "../src/features/charging/address.js";
+import { streetLine } from "../src/features/charging/address.js";
 import { renderChargingPage } from "../src/features/charging/page.js";
 import { connectorsOf } from "../src/features/charging/plugs.js";
 import { readChargingPage } from "../src/features/charging/read.js";
@@ -109,26 +109,24 @@ describe("a charging site's page from the API", () => {
     expect([x.h1, x.title, x.description]).toEqual([y.h1, y.title, y.description]);
   });
 
-  it("writes the main app's fragment: the head, the first block, every point, the facts, the sites around, the sources", async () => {
+  it("writes the fragment: the head, the first block with the lead, every point, the sites around, the sources", async () => {
     const { html } = await page("de");
     const head = energyHeadOf(html, "charging", SLUG);
     // SEO audit 2026-12-22: the site's own name tells it from the operator's other sites in the town
-    expect(head).toMatchObject({ h1: "Köln, Ludwigstr.", title: "TankE GmbH Ladestation Köln, [LIS-K] Ludwigstr. 6 – ViaFrei", name: "TankE GmbH", street: "Ludwigstr. 6", postcode: "50667", city: "Köln" });
+    expect(head).toMatchObject({ h1: "TankE GmbH Ladestation", h1Name: "TankE GmbH", h1Where: "Köln, [LIS-K] Ludwigstr. 6", title: "TankE GmbH Ladestation Köln, [LIS-K] Ludwigstr. 6 – ViaFrei", name: "TankE GmbH", street: "Ludwigstr. 6", postcode: "50667", city: "Köln" });
     // seo-heads-spec 2026-12-22: the operator, the own name, the address, then the static facts (the most any point gives, the plugs)
     expect(head.description).toBe("TankE GmbH Ladestation, [LIS-K] Ludwigstr. 6, 50667 Köln: Laden mit bis zu 22 kW, Stecker Typ 2. Mit Adresse, Betreiber und den Daten der Ladepunkte.");
     // both points stale: the lamp does not know, the line says no status, never free
     expect(first(html, "#energy-status")).not.toBeNull();
-    expect(tx(html, ".energypage__who")).toBe("TankE GmbH");
-    expect(html).toContain("keine Statusdaten · 22 kW · Typ 2");
+    expect(tx(html, "#energy-status .statusline__text")).toContain("keine Statusdaten");
+    expect(tx(html, "p.pagelead")).toBe("2 Ladepunkte (bis 22 kW). Stecker: Typ 2. Adresse: Ludwigstr. 6, 50667 Köln. Lage: Köln, Nordrhein-Westfalen. Nächste Anschlussstelle: A57 30 Köln-Ehrenfeld (3,2 km).");
     const rows = all(html, "table.evpts tbody tr").map((r) => all(r, "td").map((d) => text(d)));
     expect(rows).toEqual([
       ["Typ 2", "22 kW", "Status von 16:44 — möglicherweise veraltet"],
       ["Typ 2", "22 kW", "Status von 18:08 — möglicherweise veraltet"],
     ]);
     expect(first(html, ".energypage__nolive")).toBeNull();
-    const facts = all(html, ".energypage__facts li").map((l) => text(l));
-    expect(facts).toEqual(["Adresse: Ludwigstr. 6, 50667 Köln", "Betreiber: TankE GmbH", "Ort: Köln", "Bundesland: Nordrhein-Westfalen", "Nächste Anschlussstelle: A57 30 Köln-Ehrenfeld 3,2 km"]);
-    expect(all(html, ".energypage__facts a").map((x) => x.attrs["href"])).toEqual(["/de/place/koeln", "/de/state/nordrhein-westfalen", "/de/autobahn/a57/exit-30-koeln-ehrenfeld"]);
+    expect(all(html, "p.pagelead a").map((x) => x.attrs["href"])).toEqual(["/de/place/koeln", "/de/state/nordrhein-westfalen", "/de/autobahn/a57/exit-30-koeln-ehrenfeld"]);
     // the sites around: the site itself left out, only those with a page, the nearest first
     const near = all(html, ".energypage__near li a").map((x) => x.attrs["href"]);
     expect(near).toEqual(["/de/charging/rheinenergie-koeln-komoedienstr-asdfghjkla", "/de/charging/tanke-koeln-gereonstr-yxcvbnmlkj"]);
@@ -142,7 +140,8 @@ describe("a charging site's page from the API", () => {
 
   it("a site with a live state: the counted line, the green lamp, the dots", async () => {
     const { html } = await page("de", { getChargingSite: () => ok(siteAnswer({ states: ["available", "occupied"] })) });
-    expect(html).toContain("1/2 frei · 22 kW · Typ 2");
+    // free now, as of the newest status it counts, not of the page's own minute
+    expect(tx(html, "#energy-status .statusline__text")).toBe("1/2 frei · Stand 19:40");
     expect(all(html, "td.evpt").map((d) => text(d))).toEqual(["frei", "belegt"]);
     expect(all(html, ".evst__dot--free")).toHaveLength(1);
     expect(all(html, ".evst__dot--taken")).toHaveLength(1);
@@ -170,9 +169,9 @@ describe("a charging site's page from the API", () => {
     expect(tx(html, ".energypage__nolive")).toBe(BLOCKS_COPY.en.energy.noLive);
   });
 
-  it("the parts around failing: the page stands without the facts and sites they gave", async () => {
+  it("the parts around failing: the page stands without the places and sites they gave", async () => {
     const { html } = await page("de", { describeLocation: () => problem(503, "unavailable"), listChargingOptions: () => problem(500, "error") });
-    expect(all(html, ".energypage__facts li").map((l) => text(l))).toEqual(["Adresse: Ludwigstr. 6, 50667 Köln", "Betreiber: TankE GmbH"]);
+    expect(tx(html, "p.pagelead")).toBe("2 Ladepunkte (bis 22 kW). Stecker: Typ 2. Adresse: Ludwigstr. 6, 50667 Köln.");
     expect(first(html, ".energypage__near")).toBeNull();
   });
 
@@ -220,7 +219,7 @@ describe("a charging site's page from the API", () => {
     expect(m.calls.filter((c) => c.operationId === "describeLocation")).toHaveLength(1);
   });
 
-  it("the main app's small rules: plugs only by the API's labels, the street once, the heading in two lines", () => {
+  it("the main app's small rules: plugs only by the API's labels, the street once", () => {
     // the API's labels in either language, without case or spaces; a feed value or a label it does not name is no plug
     expect(connectorsOf(["CCS2", "Typ 2", "Schuko"])).toEqual(["ccs2", "type2"]);
     expect(connectorsOf(["Type 2", "CHAdeMO", "MCS"])).toEqual(["type2", "chademo", "mcs"]);
@@ -229,10 +228,6 @@ describe("a charging site's page from the API", () => {
     expect(connectorsOf(["iec62196T2COMBO", "iec62196T2", "Typ 2 (Kabel)"])).toEqual([]);
     expect(streetLine("Stefan-Heym-Platz 3", "3")).toBe("Stefan-Heym-Platz 3");
     expect(streetLine("Luisenstraße *", "0")).toBe("Luisenstraße");
-    expect(placeHeading("Köln", "Ludwigstr.")).toBe("Köln, Ludwigstr.");
-    expect(placeHeading(" ", "Ludwigstr. ")).toBe("Ludwigstr.");
-    expect(placeHeading(null, " ")).toBeNull();
-    expect(fitHeading("Frankfurt am Main", "Mainzer Landstraße mit Überlänge")).toBe("Frankfurt am Main");
   });
 });
 
@@ -271,10 +266,10 @@ describe("the facts without a page to link (SYNTHETIC whereabouts)", () => {
     loc.data["gemeinde"] = { ...(loc.data["gemeinde"] as object), slug: null };
     loc.data["junction"] = { ...(loc.data["junction"] as object), number: null };
     const { html } = await page("de", { describeLocation: () => ok(loc) });
-    const facts = all(html, ".energypage__facts li").map((l) => text(l));
-    expect(facts).toContain("Ort: Köln");
-    expect(facts.find((f) => f.startsWith("Nächste Anschlussstelle: "))?.replace(/ [\d,]+ km$/u, "")).toBe("Nächste Anschlussstelle: A57 Köln-Ehrenfeld");
-    const hrefs = all(html, ".energypage__facts a").map((x) => x.attrs["href"]);
+    const lead = tx(html, "p.pagelead");
+    expect(lead).toContain("Lage: Köln, Nordrhein-Westfalen.");
+    expect(lead).toContain("Nächste Anschlussstelle: A57 Köln-Ehrenfeld (");
+    const hrefs = all(html, "p.pagelead a").map((x) => x.attrs["href"]);
     expect(hrefs).not.toContain("/de/place/koeln");
     expect(hrefs).toEqual(["/de/state/nordrhein-westfalen", "/de/autobahn/a57/exit-koeln-ehrenfeld"]);
   });
@@ -304,13 +299,14 @@ describe("a site answer that does not hold, and a status from yesterday", () => 
     expect(id.length).toBeGreaterThan(40);
     // no plug and no power held: the description promises neither
     expect(bare?.description).toContain(BLOCKS_COPY.en.heads.charging.none);
-    expect(first(html, ".energypage__who")).toBeNull();
+    // no address, town or junction: nothing is said of them
+    expect(tx(html, "p.pagelead")).toBe(`${String(ENERGY_POINTS_SHOWN + 3)} charge points.`);
+    expect(bare).toMatchObject({ h1: BLOCKS_COPY.en.heads.charging.noun, h1Name: null, h1Where: null });
     const rows = all(html, ".evpts tbody tr");
     expect(rows).toHaveLength(ENERGY_POINTS_SHOWN);
     expect(all(rows[0]!, "td").slice(0, 2).map((e) => text(e))).toEqual(["–", "–"]);
     expect(all(html, "p").map((e) => text(e))).toContain("+3");
     expect(tx(html, ".energypage__nolive")).toBe(BLOCKS_COPY.en.energy.noLive);
-    expect(all(html, "li").map((e) => text(e))).toContain(`${BLOCKS_COPY.en.energy.address}: –`);
   });
 
   it("a point last seen yesterday is said with yesterday's word and its time", async () => {

@@ -1,5 +1,6 @@
 /** The motorway reports of a Land's answer, and which of them a list shows: the longest jams, the closures that have lasted. */
 import type { BlockRead } from "../../blocks/common.js";
+import { stretchOf } from "../../blocks/motorway-first.js";
 import { isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { headlinedOf, ownHeadline, publishedHeadline } from "../situation/headline.js";
@@ -17,6 +18,8 @@ export type Report = {
   /** ViaFrei's own word where the publisher gave no headline, by the page's language. */
   readonly own: (lang: Lang) => string | null;
   readonly subtitle: string | null;
+  /** The junctions it lies between, or the one it is at. */
+  readonly stretch: string | null;
   readonly lengthM: number | null;
   readonly delayMin: number | null;
   readonly since: Date | null;
@@ -52,6 +55,7 @@ export function reportsOf(r: BlockRead | null): readonly Report[] {
         headline: str(publishedHeadline(said)),
         own: (lang) => ownHeadline(lang, said),
         subtitle: str(x["subtitle"]),
+        stretch: stretchOf(x["position"]),
         lengthM: num(x["lengthM"]),
         delayMin: num(x["delayMin"]),
         since: sinceOf(x),

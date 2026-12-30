@@ -55,7 +55,8 @@
   "sources": {
     "old": "Stan {t}, może być nieaktualny",
     "credits": "Dane: {list}",
-    "creditsMore": "Źródła i licencje"
+    "creditsMore": "Źródła i licencje",
+    "overview": "Źródła tego przeglądu"
   },
   "refreshed": {
     "ago": "zaktualizowano {t}",
@@ -241,9 +242,6 @@
       "quiet": "Na {road} nic teraz nie zgłoszono ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: zamknięcia, korki i roboty drogowe przy tym węźle, na żywo od operatora autostrad.",
-      "introNow": "{junction} ({road}) – teraz zgłoszono: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – obecnie brak zgłoszeń ({stand}).",
       "nav": "Wzdłuż autostrady {road}",
       "prev": "Poprzedni: {junction}",
       "next": "Następny: {junction}",
@@ -277,7 +275,8 @@
         "many": "{n} wpisów",
         "other": "{n} wpisu"
       },
-      "showAll": "Pokaż wszystkie ({n})"
+      "showAll": "Pokaż wszystkie ({n})",
+      "unread": "Tych informacji nie można teraz odczytać."
     },
     "panels": {
       "state": {
@@ -491,6 +490,7 @@
     },
     "rules": {
       "head": "Na każdej autostradzie",
+      "link": "Na każdej autostradzie: prędkość, korytarz życia, numery alarmowe",
       "speed": "Na autostradach nie ma ogólnego ograniczenia prędkości tam, gdzie znak nie stanowi inaczej; zalecana prędkość to 130 km/h. Kto jedzie szybciej, przy wypadku może ponosić współodpowiedzialność. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Korytarz życia: gdy tylko ruch zwalnia na autostradzie lub drodze poza obszarem zabudowanym z co najmniej dwoma pasami w każdym kierunku, trzeba zostawić wolny przejazd między skrajnie lewym pasem a pasem obok — od razu, a nie dopiero gdy nadjadą sygnały. (§ 11 Abs. 2 StVO)",
       "numbers": "112 łączy z pogotowiem i strażą pożarną (w całej Europie), 110 z policją — bezpłatnie z każdej sieci, także bez środków na koncie. (Notrufverordnung (NotrufV))",
@@ -1340,7 +1340,6 @@
         "measuring_site": "Punkt pomiarowy"
       },
       "enforces": {
-        "speed": "prędkość",
         "red_light": "czerwone światło",
         "speed_red_light": "prędkość i czerwone światło"
       },
@@ -1382,7 +1381,7 @@
       "source": "Źródło: {s}"
     },
     "ask": {
-      "label": "Zapytaj swojego asystenta AI",
+      "label": "Zapytaj AI",
       "q": {
         "warnings": "Czy dla miejscowości {place} obowiązuje teraz ostrzeżenie przed groźną pogodą?",
         "stations": "Co najbliżej odjeżdża w miejscowości {place} i czy jest punktualne?",
@@ -1825,7 +1824,6 @@
     "page": {
       "kicker": "Dworzec",
       "category": "Kategoria dworca {c}",
-      "address": "Adres",
       "codes": "Identyfikatory",
       "jump": "Na tej stronie",
       "stand": "Stan na {t}"
@@ -2035,7 +2033,6 @@
   },
   "state": {
     "title": "{land}: autostrady teraz, miasta i fakty",
-    "lead": "{land} w skrócie: autostrady teraz, największe miasta i sąsiednie kraje związkowe, z otwartych danych.",
     "facts": "Fakty",
     "area": "Powierzchnia: {area} km²",
     "capital": "Stolica kraju związkowego",
@@ -2115,18 +2112,12 @@
     "unavailable": "Nie udało się teraz odczytać komunikatów drogowych."
   },
   "energy": {
-    "chargingLead": "Stacja ładowania z każdym punktem ładowania: wtyczka, moc i status, o ile operator go publikuje.",
-    "address": "Adres",
-    "operator": "Operator",
     "points": "Punkty ładowania",
     "plug": "Wtyczka",
     "power": "Moc",
     "state": "Status",
     "free": "wolny",
     "noLive": "Ten operator nie publikuje statusu na żywo: nie wiadomo, czy punkt ładowania jest wolny.",
-    "town": "Miejscowość",
-    "land": "Kraj związkowy",
-    "exit": "Najbliższy węzeł",
     "nearCharging": "Stacje ładowania w pobliżu",
     "sources": "Źródła",
     "occupied": "zajęty",
@@ -2134,7 +2125,6 @@
     "staleOnly": "stan z {t} — może nieaktualny",
     "type2": "Typ 2",
     "stand": "stan {t}",
-    "fuelLead": "Stacja paliw z adresem, ostatnio zgłoszonymi cenami i tym, co jest w pobliżu.",
     "prices": "Ceny paliw",
     "loading": "Ładowanie cen …",
     "failed": "Cen nie można teraz pobrać.",
@@ -2179,8 +2169,6 @@
     "nothing": "nic nie zgłoszono"
   },
   "road": {
-    "lead": "Zamknięcia i roboty drogowe na drodze {road} według komunikatów zarządów dróg i policji.",
-    "leadLand": "Zamknięcia i roboty drogowe na drodze {road} (kraj związkowy {land}) według komunikatów zarządów dróg i policji.",
     "closures": "Zamknięcia: {n}",
     "works": "Roboty drogowe: {n}",
     "now": "Obowiązują teraz",
@@ -2202,7 +2190,6 @@
     "titleNoPlace": "{road}: aktualne zamknięcia i roboty drogowe",
     "facts": {
       "course": "Przebieg drogi {road}",
-      "through": "Przebiega przez",
       "junctions": "Skrzyżowania i węzły",
       "motorways": "Węzły autostradowe w pobliżu",
       "fuel": "Stacje paliw przy drodze {road}",
@@ -2334,6 +2321,10 @@
     "charging": {
       "named": "Stacja ładowania {name}",
       "noun": "Stacja ładowania",
+      "fastNamed": "Stacja szybkiego ładowania {name}",
+      "fastNoun": "Stacja szybkiego ładowania",
+      "parkNamed": "Hub ładowania {name}",
+      "parkNoun": "Hub ładowania",
       "descNamed": "Stacja ładowania {name}",
       "descNoun": "Stacja ładowania",
       "titleTown": "{named}, {town}, {spot}",
@@ -2388,8 +2379,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adres, ostatnio znane ceny paliw z godziną i okolica.",
-      "offerShort": "ostatnio znane ceny paliw z godziną.",
-      "aroundClock": "Czynna całą dobę."
+      "offerShort": "ostatnio znane ceny paliw z godziną."
     }
   },
   "gap": {
@@ -2407,5 +2397,35 @@
     "frost": "Mróz",
     "uv": "Silne promieniowanie UV",
     "flood": "Powódź lub odwilż"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} to węzeł autostrady {road}.",
+      "interchange": "{name} to skrzyżowanie autostrad na {road}.",
+      "triangle": "{name} to trójramienny węzeł autostrad na {road}."
+    },
+    "nearest": "Najbliższe zgłoszenie: {facts}.",
+    "nearestTo": "Najbliższe zgłoszenie, kierunek {to}: {facts}.",
+    "quiet": "Na {road} w odległości do {d} niczego nie zgłoszono.",
+    "exits": "Sąsiednie węzły na autostradzie: {list}.",
+    "joins": "Autostrady, które się tu spotykają: {list}.",
+    "town": "Położenie: {list}.",
+    "nearTown": "Najbliższa miejscowość: {list}.",
+    "address": "Adres: {list}.",
+    "lines": "Linie: {list}.",
+    "tracks": "Tory: {list}.",
+    "motorways": "Najbliższe autostrady: {list}.",
+    "stations": "Najbliższe dworce i stacje: {list}.",
+    "towns": "Miejscowości przy drodze: {list}.",
+    "lands": "Droga prowadzi przez kraje związkowe: {list}.",
+    "closures": "Zamknięcia według autostrad: {list}.",
+    "jams": "Korki według autostrad: {list}.",
+    "works": "Roboty drogowe według autostrad: {list}.",
+    "cities": "Największe miasta: {list}.",
+    "landsBeside": "Sąsiednie kraje związkowe: {list}.",
+    "townsBeside": "Sąsiednie miejscowości: {list}.",
+    "plugs": "Wtyczki: {list}.",
+    "junction": "Najbliższy węzeł: {list}.",
+    "among": "między innymi {list}"
   }
 }

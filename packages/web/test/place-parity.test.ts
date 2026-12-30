@@ -118,7 +118,7 @@ describe("the place page's cards against today's", () => {
       const card = NEIGHBOURS_CARD.exec(h)?.[0] ?? "";
       expect(all(card, ".pcard__lead").map((p) => text(p))).toEqual(today?.lead);
       expect(all(card, "li").map((l) => text(l))).toEqual(today?.rows);
-      expect(all(card, ".pcard__note").map((p) => text(p))).toEqual(today?.notes);
+      expect(all(card, ".pcard__note").map((p) => text(p))).toEqual(today?.notes.map((x) => x.replace(/(?<=\p{Script=Cyrillic})'(?=\p{Script=Cyrillic})/gu, "’")));
     };
     const none = esc(fill(BLOCKS_COPY[lang].place.neighbours.alongNone, { d: distanceText(lang, 8_000) }));
     // mutants: the rows without their map link, the town along no motorway without its sentence

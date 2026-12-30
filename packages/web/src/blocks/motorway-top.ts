@@ -14,7 +14,8 @@ import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import { MOTORWAY_REGISTER, compareMotorways, motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { atOf, berlinWhen, contextOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { saidOr } from "./quiet.js";
+import { atOf, berlinWhen, type BlockRead, contextOf, lacksSources, readBlock, sourcesFoot } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../shared/answer-meta.js";
 import { phonePage } from "../lib/card-rows.js";
@@ -95,7 +96,7 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   // (`mustShow`: a condition, a note) in view, the rest under "Quellen und Lizenzen" (FS-2026-11-06 FS9 (c))
   const foot = `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
   const top = rows.filter(troubled).sort(worstFirst).slice(0, MOTORWAY_TOP_MAX);
-  if (top.length === 0) return { html: `${open}<p class="motorway__none">${esc(fill(c.none, { t: stand }))}</p>${all}${foot}</section>`, state: "empty" };
+  if (top.length === 0) return { html: `${open}<p class="motorway__none">${esc(saidOr(lang, { gap: lacksSources(r) }, fill(c.none, { t: stand })))}</p>${all}${foot}</section>`, state: "empty" };
   const lis = top.map((x) => {
     const route = x.ends === null ? "" : `<span class="mwcard__r" translate="no">${esc(x.ends.from)} – ${esc(x.ends.to)}</span>`;
     return `<li><a class="mwcard" href="${esc(motorwayPath(lang, x.road))}">${motorwayBadge(esc(x.road), { href: null })}${route}<span class="mwcard__c">${topChips(lang, x.counts, x.worstDelayS)}</span></a></li>`;

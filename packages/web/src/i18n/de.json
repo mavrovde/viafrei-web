@@ -939,7 +939,6 @@
     },
     "geoipCredit": "Ungefährer Ort aus der IP-Adresse:",
     "pageTitle": "{place}: Sperrungen, Baustellen, Verkehr aktuell – ViaFrei",
-    "pageLead": "Alles, was ViaFrei für {place} gerade weiß – aus offenen Daten, mit Quelle an jeder Zahl.",
     "geoipModified": "Auszug bearbeitet",
     "loadingCards": "Die Karten für diesen Ort werden geladen …",
     "reloadCards": "Seite neu laden, um die Karten zu sehen",
@@ -1063,7 +1062,6 @@
     "stationsDescription": "Jeder Bahnhof der Deutschen Bahn: Bahnsteige mit Höhe und Stufenfreiheit, Ausstattung, Mobilitätsservice und was direkt am Bahnhof liegt – aus offenen Daten.",
     "stationsH1": "Bahnhöfe in Deutschland",
     "crumbStations": "Bahnhöfe",
-    "stationDescription": "{name}: die nächsten Abfahrten live mit Gleis, welche Aufzüge und Fahrtreppen jetzt gehen, Bahnsteige mit Stufenfreiheit, Ausstattung und Umgebung – aus offenen Daten, mit Quelle und Stand.",
     "crumbHome": "Start",
     "crumbMotorways": "Autobahnen",
     "linksMotorways": "Autobahnen live",
@@ -1168,7 +1166,8 @@
     "guide": "Vollständige Anleitung für alle Clients",
     "clients": "Schritt für Schritt für",
     "copy": "Adresse kopieren",
-    "copied": "Kopiert"
+    "copied": "Kopiert",
+    "cards": "Die Beispielfragen auf dieser Seite beantwortet Ihr KI-Assistent nur, wenn ViaFrei verbunden ist."
   },
   "next": {
     "label": "Weiter",

@@ -12,7 +12,7 @@ import Crumbs from "../components/Crumbs.astro";
 import { t } from "../i18n/index.js";
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
-import { stationLabel, stationMeta } from "../site/meta.js";
+import { headingOf, stationLabel, stationMeta } from "../site/meta.js";
 import { stationCrumbs, stationJsonLd } from "../site/structured-data.js";
 import PageHead from "../components/PageHead.astro";
 import type { StationFacts } from "../features/station/facts.js";
@@ -56,13 +56,11 @@ const path = stationPath(lang, slug);
 // main keeps this same title), so the one title true either way is the plain one. The status line is the first block's,
 // under the H1 (`LateFirst`).
 const meta = stationMeta(name, lang, facts);
-// #1095: the H1 names the station AND its town (the title's label: "Kleinhalt (Görlitz)", "Köln Hbf" as it is), and a
-// visible lead says what the page shows for it, with its Land — the description's sentence, so what a search result
-// promises is the first thing the page says. The names are proper names (`translate="no"`); the rest is the page's language.
+// #1095: the H1 names the station AND its town (the title's label: "Kleinhalt (Görlitz)", "Köln Hbf" as it is), a proper
+// name (`translate="no"`); what lastingly holds of the station is the first block's lead (`features/station/lead.ts`)
 const label = own === null ? name : stationLabel(name, facts.city ?? null);
-const who = facts.land != null && own !== null ? `${label}, ${facts.land}` : label;
-const MARK = "\u0000";
-const [leadBefore = "", leadAfter = ""] = t(lang, "seo.stationDescription", { name: MARK }).split(MARK);
+/** The names the H1 holds beside the station's: its address (`stationHead`). */
+const names = [facts.street, facts.zip, facts.city].filter((x) => x !== null);
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, stationPath(l, slug)])) as Record<Lang, `/${string}`>;
 Astro.response.headers.set("Cache-Control", "no-store");
 // #1180: the desktop dashboard's one script, and the cards' scripts (`StationScripts`), declared before the first byte
@@ -86,15 +84,12 @@ const pageCss = (stationPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "")
     {/* the whole sheet after the station's live board, not after its head: the board, the page's largest first-screen
         block, paints on the station's first-screen CSS (`FIRST_SCREEN_CSS_OF.station`) without waiting for it; the
         station's other cards show with the sheet (`StationMain`, `sheetAfterBoard`) */}
-    <PageHead h1={label} h1Translate={false} sheet={false}><LateFirst from={late} /></PageHead>
+    <PageHead h1={headingOf(meta.title)} h1Name={own === null ? undefined : label} h1Names={names} sheet={false}><LateFirst from={late} /></PageHead>
     <StationMain lang={lang} path={path} label={label} from={late} />
     </div>
     <StationArea lang={lang} path={path} topics={topics} from={late} />
     {own !== null && <AskBox lang={lang} about={{ kind: "place", place: name }} />}
   </div>
   <script is:inline set:html={deskScript(stationDesk(lang))} />
-  <section class="wrap">
-    {own !== null && <p class="lead stpage__intro">{leadBefore}<span translate="no">{who}</span>{leadAfter}</p>}
-  </section>
   <StationScripts lang={lang} from={late} />
 </Base>

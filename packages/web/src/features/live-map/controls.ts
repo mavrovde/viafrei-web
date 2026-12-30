@@ -41,7 +41,10 @@ export function liveBarHtml(lang: Lang): string {
   );
 }
 
-/** The four states' legend and the layers' keys, shown by the script in place of the no-script one. */
+/**
+ * The four states' legend and the layers' keys, shown by the script in place of the no-script one: the same on every page
+ * that has the map, so it rides in a `<template>` the script opens and is no text of the page (viafrei-web#358).
+ */
 export function liveLegendHtml(lang: Lang): string {
   const t = BLOCKS_COPY[lang].lmap;
   const sa = delayLegendOf(lang);
@@ -49,7 +52,7 @@ export function liveLegendHtml(lang: Lang): string {
   const state = (cls: string, word: string): string => `<li>${sign(cls)}${esc(word)}</li>`;
   const layer = (name: "rail" | "warn" | "sa", cls: string | null, word: string): string => `<li class="lmap__lg lmap__lg--${name}" hidden>${cls === null ? "" : sign(cls)}${esc(word)}</li>`;
   return (
-    `<ul class="motorway__legend lmap__legend" hidden>` +
+    `<ul class="motorway__legend lmap__legend" hidden><template>` +
     state("mw-key--line", t.free) +
     state("lmap__key--works", t.roadworks) +
     state("mw-key--jam", t.jam) +
@@ -59,6 +62,6 @@ export function liveLegendHtml(lang: Lang): string {
     layer("warn", "lmap__key--warn", t.warnLegend) +
     layer("sa", "lmap__key--sa-late", sa.late) +
     layer("sa", "lmap__key--sa-bad", sa.bad) +
-    `${layer("sa", null, sa.share)}</ul>`
+    `${layer("sa", null, sa.share)}</template></ul>`
   );
 }

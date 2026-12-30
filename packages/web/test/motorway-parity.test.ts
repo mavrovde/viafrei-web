@@ -26,7 +26,7 @@ import { filterCardsOf } from "../src/lib/motorway-filter.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply, NOTHING_BESIDE } from "./api-mock.js";
 
 type Outline = readonly { readonly id: string; readonly text: string }[];
 const RECORDED = JSON.parse(readFileSync(new URL("./fixtures/todays-motorway-outline.json", import.meta.url), "utf8")) as { readonly road: string; readonly outline: Readonly<Record<string, Outline>> };
@@ -173,9 +173,10 @@ describe("the API path's road page has today's sections, in today's order", () =
     expect(html).toMatch(/<a class="map-link" href="#mw-c0">/u);
     expect(html).toContain('id="mw-c0"');
     expect(html).toMatch(/<div class="place__cards mwk-grid" id="mw-cards"><section class="pcard mwk(?: mwk--cut)?" id="mwk-closures"/u);
-    expect(html).toContain("Rettungsgasse");
-    expect(all(html, '#mw-rules span[translate="no"]').map((e) => text(e))).toContain("§ 11 Abs. 2 StVO");
-    expect(html).toContain("Geprüft am 19. September 2026");
+    // what holds on every motorway stands on their index, which the page links
+    expect(html).not.toContain("§ 11 Abs. 2 StVO");
+    expect(all(html, "#mw-rules p a").map((e) => e.attrs["href"])).toEqual(["/de/autobahn#mw-rules"]);
+    expect(first(html, "#motorway-ampel p.ampel__how a")?.attrs["href"]).toBe("/de/autobahn#ampel-how");
     const faqRows = all(html, ".motorway-faq dt").map((e) => text(e));
     expect(faqRows[0]).toBe(fill(BLOCKS_COPY.de.mw.faq.closedQ, { road: ROAD }));
     expect(text(first(html, ".motorway-faq dd") ?? { text: "" })).toMatch(/^Ja/u);
@@ -212,11 +213,11 @@ describe("the API path's road page has today's sections, in today's order", () =
     }
   });
 
-  it("an exit page has today's sections but the road's questions, as today's exit page", async () => {
+  it("an exit page has today's sections but the road's questions and the road's rules", async () => {
     const { cache } = cacheOf();
     const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, { segment: "exit-21-probeort-20", verdict: { road: ROAD, slug: "exit-21-probeort-20" } }, () => NOW));
     // today's exit page: the exit's two directions (#exit-ways) stand in the first block, before the Ampel
-    expect(outlineOf(html).map((h) => h.id)).toEqual(["exit-ways-h", "ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "motorway-ask-t"]);
+    expect(outlineOf(html).map((h) => h.id)).toEqual(["exit-ways-h", "ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "motorway-ask-t"]);
   });
 
   it("F4b: a line broken in two caps each chain's ends, lists the break under the map and names it in the intro; a spur is no break", async () => {
@@ -254,7 +255,7 @@ describe("conditions without the road's Autobahn GmbH reading (roadWide and moto
 
   it("are the quiet page today's page writes, never unavailable: no live row, no count, every question answered no, in every live language", async () => {
     for (const lang of LIVE_LANGS) {
-      const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(unread()) } });
+      const { cache } = cacheOf({ respond: { ...NOTHING_BESIDE, getMotorwayConditions: () => ok(unread()) } });
       const r = await fetchMotorwayPageFromApi(lang, ROAD, cache, {}, () => NOW);
       expect(r.kind, lang).toBe("page");
       const html = htmlOf(r);
@@ -585,11 +586,13 @@ describe("today's head, intro, closure row, sources and search on the API road p
   it("intro: today's links: the map's thumbnail, the two ends, the length, the three Länder, the junctions and the interchanges, then the affected exit", async () => {
     const html = await mirrorPage();
     const head = motorwayHeadOf(ROAD, html, "de");
-    const intro = head.intro ?? "";
+
+    const intro = /<p class="lead motorway__intro">([\s\S]*?)<\/p>/u.exec(head.first ?? "")?.[1] ?? "";
+
     expect(all(intro, "a").map((e) => e.attrs["href"])).toEqual(["#mw-map-h", "#mw-j-lcl-40000", "#mw-j-lcl-40029", "#mw-route", "#mw-land-01", "#mw-land-02", "#mw-land-03", "#mw-junctions", "#mwk-crossings"]);
     expect(plain(intro)).toBe("Die A7 führt von AS Probeort-0 bis AS Probeort-29, schematisch etwa 322 km lang, durch Schleswig-Holstein, Hamburg und Niedersachsen, mit 30 Anschlussstellen, Kreuzen und Dreiecken (davon 6 Kreuze und Dreiecke).");
     expect(first(intro, 'a.motorway__thumb[href="#mw-map-h"] svg use[href="#mw-map-g"]')).not.toBeNull();
-    expect(head.note).toBe('Betroffen: <a href="/de/autobahn/a7/exit-4-probeort-3" translate="no">AS Probeort-3</a>.');
+    expect(head.first).toContain('Betroffen: <a href="/de/autobahn/a7/exit-4-probeort-3" translate="no">AS Probeort-3</a>.');
     // every target stands on the page
     for (const id of ["mw-map-h", "mw-map-g", "mw-j-lcl-40000", "mw-j-lcl-40029", "mw-route", "mw-land-01", "mw-land-02", "mw-land-03", "mw-junctions", "mwk-crossings"]) expect(html, id).toContain(`id="${id}"`);
     expect(text(first(html, "#mw-land-02") ?? { text: "" })).toBe("ab hier Hamburg");
@@ -658,7 +661,7 @@ describe("a road without its Autobahn GmbH reading: the Stand and the claims of 
     return c;
   };
   const render = async (env: Envelope): Promise<{ readonly html: string; readonly state: string | false }> => {
-    const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(env) } });
+    const { cache } = cacheOf({ respond: { ...NOTHING_BESIDE, getMotorwayConditions: () => ok(env) } });
     const r = await fetchMotorwayPageFromApi("de", ROAD, cache, {}, () => NOW);
     return { html: htmlOf(r), state: r.kind === "page" && r.state };
   };

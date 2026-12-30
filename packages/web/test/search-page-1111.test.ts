@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { all, text as nodeText } from "@viafrei/design/testing";
+import { all, elements, text as nodeText } from "@viafrei/design/testing";
 import { startApiMockServer } from "./api-mock-server.js";
 import { t } from "../src/i18n/index.js";
 import { SETTINGS } from "../src/lib/settings.js";
@@ -68,7 +68,7 @@ describe("#1111 the search page, every language", () => {
       expect(found, lang).not.toMatch(/googletagmanager|clarity\.ms/);
 
       const bare = await render(SEARCH, lang, url);
-      expect(all(bare, ".search-page__results *").length, lang).toBe(0);
+      expect(all(bare, ".search-page__results").flatMap((e) => elements(e)), lang).toEqual([]);
     });
   }
 });

@@ -152,7 +152,7 @@ describe("the station page's own block", () => {
     const page = read("getStationPage", []);
     const s = structuredClone(sectionsOf(page.data)) as unknown as Record<string, Record<string, unknown>>;
     s["rail_ampel"] = { ...s["rail_ampel"], railAmpel: { lamp: "green", reasons: [], lines: [{ line: "S 6", lamp: "green", long: false }, { line: "RE 1", lamp: "red", long: false }] } };
-    const html = (stale: boolean): string => firstHtml("de", { ...page, stale }, s as unknown as Parameters<typeof firstHtml>[2], null, NOW, null, { board: "", lifts: "", alerts: "" });
+    const html = (stale: boolean): string => firstHtml("de", { ...page, stale }, s as unknown as Parameters<typeof firstHtml>[2], null, NOW, null, { board: "", lifts: "", alerts: "" }, "");
     expect(all(html(false), "#station-status")[0]?.attrs["class"]).toContain("statusline--green");
     expect(all(html(false), ".railampel__line")).toHaveLength(2);
     expect(all(html(true), "#station-status")[0]?.attrs["class"]).toContain("statusline--amber");

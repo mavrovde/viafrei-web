@@ -47,7 +47,8 @@
   "sources": {
     "old": "{t} itibarıyla, güncel olmayabilir",
     "credits": "Veriler: {list}",
-    "creditsMore": "Kaynaklar ve lisanslar"
+    "creditsMore": "Kaynaklar ve lisanslar",
+    "overview": "Bu genel bakışın kaynakları"
   },
   "refreshed": {
     "ago": "güncelleme: {t}",
@@ -223,9 +224,6 @@
       "quiet": "{road} otoyolunda şu anda bildirilen bir şey yok ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: bu kavşaktaki kapanmalar, sıkışıklıklar ve yol çalışmaları, otoyol işletmecisinden canlı.",
-      "introNow": "{junction} ({road}) – şu an bildirilen: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – şu an bildirilen bir şey yok ({stand}).",
       "nav": "{road} boyunca",
       "prev": "Önceki: {junction}",
       "next": "Sonraki: {junction}",
@@ -257,7 +255,8 @@
         "one": "{n} kayıt",
         "other": "{n} kayıt"
       },
-      "showAll": "Tümünü göster ({n})"
+      "showAll": "Tümünü göster ({n})",
+      "unread": "Bu bilgiler şu anda okunamıyor."
     },
     "panels": {
       "state": {
@@ -467,6 +466,7 @@
     },
     "rules": {
       "head": "Her otoyolda",
+      "link": "Her otoyolda: hız, kurtarma koridoru, acil durum numaraları",
       "speed": "Otoyollarda bir tabela aksini belirtmedikçe genel hız sınırı yoktur; tavsiye edilen hız 130 km/s'tir. Daha hızlı gidenler bir kazada kusura ortak olabilir. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Kurtarma şeridi: Her yönde en az iki şeridi olan bir otoyolda veya şehir dışı yolda trafik yavaşlar yavaşlamaz, en soldaki şerit ile yanındaki şerit arasında bir geçit boş bırakılır – hemen, mavi ışıklar gelince değil. (§ 11 Abs. 2 StVO)",
       "numbers": "112 ambulans ve itfaiyeyi (tüm Avrupa'da), 110 polisi arar – her şebekeden ücretsiz, kontörsüz bile. (Notrufverordnung (NotrufV))",
@@ -1260,7 +1260,6 @@
         "measuring_site": "Ölçüm noktası"
       },
       "enforces": {
-        "speed": "hız",
         "red_light": "kırmızı ışık",
         "speed_red_light": "hız ve kırmızı ışık"
       },
@@ -1302,7 +1301,7 @@
       "source": "Kaynak: {s}"
     },
     "ask": {
-      "label": "Yapay zekâ asistanınıza sorun",
+      "label": "Yapay zekâya sorun",
       "q": {
         "warnings": "Şu anda {place} için kötü hava uyarısı var mı?",
         "stations": "{place} içinde sıradaki kalkış ne zaman ve zamanında mı?",
@@ -1711,7 +1710,6 @@
     "page": {
       "kicker": "İstasyon",
       "category": "İstasyon kategorisi {c}",
-      "address": "Adres",
       "codes": "Kimlikler",
       "jump": "Bu sayfada",
       "stand": "Tarih: {t}"
@@ -1921,7 +1919,6 @@
   },
   "state": {
     "title": "{land}: otoyollar şimdi, şehirler ve bilgiler",
-    "lead": "Bir bakışta {land}: şimdi otoyollar, en büyük şehirler ve komşu eyaletler, açık verilerden.",
     "facts": "Bilgiler",
     "area": "Yüzölçümü: {area} km²",
     "capital": "Eyalet başkenti",
@@ -2001,18 +1998,12 @@
     "unavailable": "Trafik bildirimleri şu anda okunamadı."
   },
   "energy": {
-    "chargingLead": "Her şarj noktasıyla şarj istasyonu: fiş, güç ve işletmecinin yayımladığı ölçüde durum.",
-    "address": "Adres",
-    "operator": "İşletmeci",
     "points": "Şarj noktaları",
     "plug": "Fiş",
     "power": "Güç",
     "state": "Durum",
     "free": "boş",
     "noLive": "Bu işletmeci canlı durum yayımlamıyor: bir şarj noktasının boş olup olmadığı bilinmiyor.",
-    "town": "Yer",
-    "land": "Eyalet",
-    "exit": "En yakın kavşak",
     "nearCharging": "Yakındaki şarj istasyonları",
     "sources": "Kaynaklar",
     "occupied": "dolu",
@@ -2020,7 +2011,6 @@
     "staleOnly": "{t} tarihli durum — güncel olmayabilir",
     "type2": "Tip 2",
     "stand": "{t} itibarıyla",
-    "fuelLead": "Adresi, son bildirilen fiyatları ve yakınındakilerle akaryakıt istasyonu.",
     "prices": "Akaryakıt fiyatları",
     "loading": "Fiyatlar yükleniyor …",
     "failed": "Fiyatlar şu anda alınamıyor.",
@@ -2065,8 +2055,6 @@
     "nothing": "bildirim yok"
   },
   "road": {
-    "lead": "{road} yolundaki kapanmalar ve yol çalışmaları, karayolu idarelerinin ve polisin bildirimlerinden.",
-    "leadLand": "{road} yolundaki ({land}) kapanmalar ve yol çalışmaları, karayolu idarelerinin ve polisin bildirimlerinden.",
     "closures": "Kapanmalar: {n}",
     "works": "Yol çalışmaları: {n}",
     "now": "Şu anda geçerli",
@@ -2088,7 +2076,6 @@
     "titleNoPlace": "{road}: güncel kapanmalar ve yol çalışmaları",
     "facts": {
       "course": "{road} yolunun güzergâhı",
-      "through": "Geçtiği eyaletler",
       "junctions": "Kavşaklar",
       "motorways": "Yakındaki otoyol bağlantıları",
       "fuel": "{road} üzerindeki akaryakıt istasyonları",
@@ -2218,6 +2205,10 @@
     "charging": {
       "named": "{name} şarj istasyonu",
       "noun": "Şarj istasyonu",
+      "fastNamed": "{name} hızlı şarj istasyonu",
+      "fastNoun": "Hızlı şarj istasyonu",
+      "parkNamed": "{name} şarj parkı",
+      "parkNoun": "Şarj parkı",
       "descNamed": "{name} şarj istasyonu",
       "descNoun": "Şarj istasyonu",
       "titleTown": "{named}, {town}, {spot}",
@@ -2272,8 +2263,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adres, saatiyle en son bilinen akaryakıt fiyatları ve çevre.",
-      "offerShort": "saatiyle en son bilinen akaryakıt fiyatları.",
-      "aroundClock": "24 saat açık."
+      "offerShort": "saatiyle en son bilinen akaryakıt fiyatları."
     }
   },
   "gap": {
@@ -2291,5 +2281,35 @@
     "frost": "Don",
     "uv": "Yüksek UV ışınımı",
     "flood": "Sel veya kar erimesi"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name}, {road} üzerinde bir kavşaktır.",
+      "interchange": "{name}, {road} üzerinde bir otoyol kavşağıdır.",
+      "triangle": "{name}, {road} üzerinde üç yönlü bir otoyol kavşağıdır."
+    },
+    "nearest": "En yakın bildirim: {facts}.",
+    "nearestTo": "En yakın bildirim, {to} yönü: {facts}.",
+    "quiet": "{road} üzerinde {d} içinde bildirim yok.",
+    "exits": "Otoyoldaki komşu kavşaklar: {list}.",
+    "joins": "Burada buluşan otoyollar: {list}.",
+    "town": "Konum: {list}.",
+    "nearTown": "En yakın yerleşim: {list}.",
+    "address": "Adres: {list}.",
+    "lines": "Hatlar: {list}.",
+    "tracks": "Peronlar: {list}.",
+    "motorways": "En yakın otoyollar: {list}.",
+    "stations": "En yakın istasyonlar: {list}.",
+    "towns": "Yol boyundaki yerleşimler: {list}.",
+    "lands": "Yolun geçtiği eyaletler: {list}.",
+    "closures": "Otoyollara göre kapanmalar: {list}.",
+    "jams": "Otoyollara göre sıkışıklıklar: {list}.",
+    "works": "Otoyollara göre yol çalışmaları: {list}.",
+    "cities": "En büyük şehirler: {list}.",
+    "landsBeside": "Komşu eyaletler: {list}.",
+    "townsBeside": "Komşu yerleşimler: {list}.",
+    "plugs": "Fişler: {list}.",
+    "junction": "En yakın kavşak: {list}.",
+    "among": "diğerlerinin yanı sıra {list}"
   }
 }

@@ -47,6 +47,8 @@
  * Russian, Ukrainian and Bulgarian — any Latin-script word not on that
  * language's allow-list (a German place name left in Latin script: "в Köln").
  */
+import { shortSource } from "@viafrei/design";
+import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 
 export type Finding = { readonly where: string; readonly text: string; readonly why: string };
 
@@ -363,11 +365,16 @@ export const COLLECT_JS = String.raw`(() => {
 })()`;
 
 /**
+ * The register's short publisher names (#746), derived as the pages derive them (`shortSource` of each register line):
+ * the set is the register's possible prints; a text is matched against it whole and exactly, never by substring.
+ */
+export const PUBLISHERS: ReadonlySet<string> = new Set(catalogue.credits.map((c) => shortSource(c.text).replace(/\s+/g, " ").trim()));
+
+/**
  * Judges one page's text for one language. `verbatim` is every licence string a
  * page may print in German; `used`, when given, collects the allow-list
  * entries (`LATIN_COMMON`, `LATIN_PHRASES`) this page actually needed.
- */
-/**
+ *
  * `publishers`: the register's short publisher names (`shortSource` of each register line, as `Answer.astro` prints them in
  * its "the sources above: ..." line, #746). A German-marked element whose WHOLE text is one of them is a proper name; any
  * other German-marked text is still judged against the licence text.
@@ -432,7 +439,8 @@ export function judge(lang: string, page: PageText, verbatim: readonly string[],
       findings.push({ where: `[lang="${other}"]`, text, why: `an element in "${other}" on a "${lang}" page` });
       continue;
     }
-    if (publishers.has(norm(text))) continue;
+    // a source named again on a page stands short there (`shortCredit`): the publisher and the licence
+    if (publishers.has(norm(text).replace(/, ODbL$/u, ""))) continue;
     let rest = norm(text);
     for (const l of licence) rest = rest.split(l).join(" ");
     if (rest.replace(/[\s.,;:·—–-]+/gu, "") !== "") findings.push({ where: '[lang="de"]', text, why: "German-marked text that is not licence text" });

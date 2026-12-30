@@ -53,6 +53,18 @@ describe("the motorways listed", () => {
     expect(await roads(ALL, { q: "3", sort: "worst" })).toEqual(["A3", "A30"]);
     expect(await roads([road("A30", { jams: 1 }), road("A3")], { q: "3", sort: "worst" })).toEqual(["A30", "A3"]);
   });
+  it("nothing is said to be reported only under a green lamp or none, and while every source answers", async () => {
+    const line = async (lamp: string | null, meta: Row = {}): Promise<string> => (await page([road("A1", {}, { lamp })], { meta })).match(/<ul class="motorway-index">[\s\S]*?<\/ul>/u)?.[0] ?? "none";
+    const partial = { warnings: [{ code: "partial", detail: "The entries of these sources may be missing: x" }] };
+    expect([(await line("green")).includes("nichts gemeldet"), (await line(null)).includes("nichts gemeldet")]).toEqual([true, true]);
+    // no empty element in its place either
+    for (const html of [await line("red"), await line("amber"), await line("green", partial), await line(null, partial)]) expect(html).not.toContain("motorway-index__n");
+    // the sums say "none" of a kind as well
+    expect([await page([road("A1")]), await page([road("A1")], { meta: partial })].map((html) => all(html, ".motorway-summary").length)).toEqual([1, 0]);
+  });
+  it("its sources are those of an overview: named in the page's list, not in its line", async () => {
+    expect(all(await page([road("A1")], { meta: { attribution: [credit("autobahn"), { ...credit("stadt"), licence: "CC BY 4.0" }] } }), "footer.motorway__foot .sources__line[data-overview]")).toHaveLength(1);
+  });
   it("of a town: all that the API matched", async () => expect(await roads(ALL, { q: "Kassel" })).toEqual(["A1", "A3", "A7", "A30"]));
 
   it.each<[string, Row, string]>([
@@ -83,7 +95,7 @@ describe("the live map", () => {
   it("under its own head, small in the summary with a jump to it, its motorways in the list's order; nothing of it where it was not read", async () => {
     const [drawn, none] = [await page([road("A1"), road("A7", { jams: 1 })], { live: true, sort: "worst" }), await page([road("A1")])];
     const jump = (html: string): unknown[] => all(html, ".motorway-summary a.motorway__thumb").map((a) => a.attrs["href"]);
-    expect([each(drawn, "h2"), jump(drawn), all(drawn, "figure.lmap")]).toEqual([["Jetzt auf den Autobahnen", "Übersicht"], ["#mw-ov-h"], [expect.anything()]]);
+    expect([each(drawn, "h2"), jump(drawn), all(drawn, "figure.lmap")]).toEqual([["Jetzt auf den Autobahnen", "Übersicht", "Wie die Ampel entsteht", "Auf jeder Autobahn"], ["#mw-ov-h"], [expect.anything()]]);
     expect(first(drawn, "h2#mw-ov-h")).toBeDefined();
     expect([jump(none), all(none, "figure.lmap")]).toEqual([[], []]);
   });
@@ -91,7 +103,7 @@ describe("the live map", () => {
 
 describe("what a search says", () => {
   it("how many it found, or that it found none, with the way back", async () => {
-    const said = async (data: unknown, q: string): Promise<string | undefined> => notes(await page(data, { q, state: "stale" }))[1];
+    const said = async (data: unknown, q: string): Promise<string | undefined> => notes(await page(data, { q, state: "stale" })).filter((n) => !n.startsWith("Geprüft"))[1];
     expect(await said([road("A3"), road("A30")], "3")).toBe("2 Autobahnen zu „3“ · Alle zeigen");
     expect(await said([road("A1")], "3")).toBe("Keine Autobahn mit der Nummer „3“. Alle zeigen");
     expect(await said([], "Ort")).toBe("Keine Autobahn, Anschlussstelle oder Ort „Ort“ gefunden. Alle zeigen");
@@ -179,7 +191,7 @@ describe("how old the figures are", () => {
   const STALE = { freshness: [{ family: "autobahn", dataAsOf: hours(-3), stale: true }] };
   const WORST = "Zuerst die Autobahnen mit den meisten Sperrungen";
   const COUNTS = "Die Zahlen rechnen wir";
-  const of = async (o: Asked): Promise<string[]> => notes(await page([road("A1", { jams: 1 })], o)).map((n) => /^(?:Stand der Zahlen [\d:]+|Die Live-Zahlen|Zuerst die Autobahnen mit den meisten Sperrungen|Die Zahlen rechnen wir)/u.exec(n)?.[0] ?? n);
+  const of = async (o: Asked): Promise<string[]> => notes(await page([road("A1", { jams: 1 })], o)).filter((n) => !n.startsWith("Geprüft")).map((n) => /^(?:Stand der Zahlen [\d:]+|Die Live-Zahlen|Zuerst die Autobahnen mit den meisten Sperrungen|Die Zahlen rechnen wir)/u.exec(n)?.[0] ?? n);
   it("current: how they are ordered and where they come from", async () => {
     expect(await of({ sort: "worst" })).toEqual([WORST, COUNTS]);
     expect(await of({})).toEqual([COUNTS]);
@@ -190,7 +202,7 @@ describe("how old the figures are", () => {
   });
   it("without any time: that they cannot be read", async () => {
     const html = await page([road("A1")], { sort: "worst", meta: { asOf: null } });
-    expect(notes(html).map((n) => n.slice(0, 15))).toEqual(["Die Live-Zahlen"]);
+    expect(notes(html).filter((n) => !n.startsWith("Geprüft")).map((n) => n.slice(0, 15))).toEqual(["Die Live-Zahlen"]);
     expect([all(html, ".motorway-summary"), all(html, "section[data-description]")]).toEqual([[], []]);
   });
   it("the sign of the source's time stands in every case, and its credit", async () => {

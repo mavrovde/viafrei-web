@@ -64,7 +64,6 @@ commute-slot
 commute__h
 connect-endpoint
 connect-sources
-connect-note--ref
 credit__condition
 credit__entry
 credit__facts
@@ -407,7 +406,6 @@ stpage-list
 stpage-list--cols
 stpage-search
 stpage__card
-stpage__intro
 stpage__lead
 stpage__name
 stpage__note
@@ -734,7 +732,6 @@ statepage__facts
 statepage__failed
 statepage__honest
 statepage__honestlist
-statepage__intro
 statepage__jams
 statepage__maproads
 statepage__method
@@ -757,15 +754,12 @@ news-entry__note
 news-traffic--none
 # viafrei-web#13: the charging site page from viafrei-api (src/features/charging/page.ts), the main app's digest names carried over.
 energypage__dist
-energypage__facts
 energypage__first
-energypage__lead
 energypage__near
 energypage__nolive
 energypage__site
 energypage__src
 energypage__stand
-energypage__who
 energypage--charging
 evpt
 evpts
@@ -1017,16 +1011,15 @@ roadpage__what
 roadpage__when
 roadpage__where
 roadpage__src
-roadpage__stand
-roadpage__none
-roadpage__counts
 roadpage__group
 roadpage__list
 roadpage__facts
 roadpage__more
 roadpage__places
 roadpage__sources
-roadpage__intro
+pagesources
+pagesources__list
+samerows
 stlive__back
 fuel-nat__row
 fuel-nat__grade
@@ -1148,3 +1141,5 @@ pcard__state--noforecast
 statusline--amber
 statusline--red
 statusline--unknown
+pagelead
+pagehead__what

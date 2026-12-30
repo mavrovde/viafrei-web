@@ -173,20 +173,20 @@ const nobody: EnergySubject = { who: null, own: null, street: null, postcode: nu
 describe("a fuel station", () => {
   takes(([a, st, c]) => {
     const [who, street, town] = [named("X", a!)!, named("S", st!), named("C", c!)];
-    const f = (offer: string, clock: boolean, postcode: boolean, address: "all" | "street" | "none"): string =>
-      `${some(`${who} Tankstelle`, address !== "none" && street, address === "all" && (some(postcode && "12345", town).join(" ") || null)).join(", ")}: ${offer}${clock ? " Rund um die Uhr geöffnet." : ""}`;
+    const f = (offer: string, postcode: boolean, address: "all" | "street" | "none"): string =>
+      `${some(`${who} Tankstelle`, address !== "none" && street, address === "all" && (some(postcode && "12345", town).join(" ") || null)).join(", ")}: ${offer}`;
     const [long, short] = ["Adresse, zuletzt bekannte Spritpreise mit Uhrzeit und die Umgebung.", "Zuletzt bekannte Spritpreise mit Uhrzeit."];
     const bare = [some(`${who} Tankstelle`, town).join(", "), `${who} Tankstelle`, some("Tankstelle", town).join(", "), "Tankstelle"];
     return {
-      head: fuelHead("de", { who, own: null, street, postcode: "12345", town }, true),
+      head: fuelHead("de", { who, own: null, street, postcode: "12345", town }),
       titles: branded(street === null ? bare : [...some(town !== null && `${who} Tankstelle ${town}, ${street}`), `${who} Tankstelle, ${street}`, `Tankstelle, ${street}`, ...bare]),
-      descriptions: [f(long, true, true, "all"), f(short, true, true, "all"), f(short, false, true, "all"), f(short, false, false, "all"), f(short, false, false, "street"), f(short, false, false, "none"), f(long, false, false, "none")],
+      descriptions: [f(long, true, "all"), f(short, true, "all"), f(short, false, "all"), f(short, false, "street"), f(short, false, "none"), f(long, false, "none")],
     };
-  }, [[[4, 0, 0], 0, 0], [[4, 0, 40], 1, 1], [[4, 0, 90], 2, 3], [[8, 40, 8], 3, null], [[4, 100, 8], 4, null], [[4, 100, 90], 5, null], [[52, 100, 8], 6, null], [[52, 100, 90], 7, null], [[4, 40, 40], null, 2], [[4, 40, 90], null, 4], [[16, 100, 0], null, 5], [[4, 8, 90], null, 6]]);
-  it("open around the clock only when it is; a blank street is none", () => {
-    expect(fuelHead("de", { ...nobody, who: "Aral", street: " " }, false)).toEqual({ title: `Aral Tankstelle${BRAND}`, description: "Aral Tankstelle: Adresse, zuletzt bekannte Spritpreise mit Uhrzeit und die Umgebung." });
+  }, [[[4, 0, 0], 0, 0], [[4, 0, 40], 1, 0], [[4, 0, 90], 2, 2], [[8, 40, 8], 3, null], [[4, 100, 8], 4, null], [[4, 100, 90], 5, null], [[52, 100, 8], 6, null], [[52, 100, 90], 7, null], [[4, 40, 40], null, 1], [[4, 40, 90], null, 3], [[16, 100, 0], null, 4], [[4, 8, 90], null, 5]]);
+  it("a blank street is none", () => {
+    expect(fuelHead("de", { ...nobody, who: "Aral", street: " " })).toEqual({ title: `Aral Tankstelle${BRAND}`, description: "Aral Tankstelle: Adresse, zuletzt bekannte Spritpreise mit Uhrzeit und die Umgebung." });
   });
-  const title = (lang: "de" | "en", o: Partial<EnergySubject>): string => fuelHead(lang, { ...nobody, ...o }, false).title.replace(BRAND, "");
+  const title = (lang: "de" | "en", o: Partial<EnergySubject>): string => fuelHead(lang, { ...nobody, ...o }).title.replace(BRAND, "");
   it("the noun once: a German one gives way on another language's page, one inside a name stays", () => {
     expect([title("de", { who: "Tankstelle  Müller " }), title("en", { who: "Tankstelle Müller" }), title("en", { who: "Raiffeisen-Tankstelle" }), title("en", { who: "Freie Tankstelle Süd" })]).toEqual(["Tankstelle Müller", "Müller fuel station", "Raiffeisen fuel station", "Freie Tankstelle Süd fuel station"]);
     expect([title("de", {}), title("en", { who: "Tankstelle" }), title("en", { who: " " })]).toEqual(["Tankstelle", "Fuel station", "Fuel station"]);

@@ -23,12 +23,12 @@ export const chargingMapPart = (lang: Lang, s: Site): string => {
 };
 
 /**
- * The main app's `chargingBlockHtml` (#1118), one site's block, the same on the page and on the place card:
+ * The main app's `chargingBlockHtml` (#1118), one site's block, as the cards of a place, a station and a motorway show it:
  *  1. the operator as a text badge, the site's own name where it is not the operator's, the address, then `where`
- *     (the card's distance and map link, the page's map link); the badge and name link the site's page (`page`);
+ *     (the card's distance and map link); the badge and name link the site's page (`page`);
  *  2. the highest power with its class chip, the points, a chip per plug the source publishes;
- *     then what it costs, when published (`pricesLine`): all prices of one point, on the site's own page (`prices` "all")
- *     every different one;
+ *     then what it costs, when published (`pricesLine`): all prices of one point; the site's own page says every different
+ *     one itself;
  *  3. the live state: the dots and the availability words where a feed states any point's (a register row states
  *     none, and says nothing here), or an ended source's line in their place;
  *  4. only when present: the bay beside the charger and the register marker with the register's own date;
@@ -36,10 +36,15 @@ export const chargingMapPart = (lang: Lang, s: Site): string => {
  *     status and its time (`Site.published`). It names no publisher (a collected feed's is not the operator): the
  *     credit line does. A register row's date stands with its marker.
  */
-export function chargingBlockHtml(lang: Lang, s: Site, now: Date, where: string, page: string | null = null, prices: "one" | "all" = "one"): string {
+export function chargingBlockHtml(lang: Lang, s: Site, now: Date, where: string, page: string | null = null): string {
+  return `${chargingHead(s, where, page)}${chargingPowerLine(lang, s)}${pricesLine(lang, s.points, false, now)}${chargingStateHtml(lang, s, now)}`;
+}
+
+/** What a feed and the site's own data say of it, points 3 to 5: all a site's own page takes from here, its lead says the rest. */
+export function chargingStateHtml(lang: Lang, s: Site, now: Date): string {
   const extra = [...(s.bay === null ? [] : [chargerBayHtml(lang, s.bay, now)]), ...(s.family === REGISTER_FAMILY ? [registerHtml(lang, s)] : [])];
   const extraLine = extra.length === 0 ? "" : `<div class="evst__extra">${extra.join(" · ")}</div>`;
-  return `${chargingHead(s, where, page)}${chargingPowerLine(lang, s)}${pricesLine(lang, s.points, prices === "all", now)}${chargingLive(lang, s, now)}${extraLine}${siteDataLine(lang, s)}`;
+  return `${chargingLive(lang, s, now)}${extraLine}${siteDataLine(lang, s)}`;
 }
 
 /** The register marker, with the day of the register the row was read from, when stated. */

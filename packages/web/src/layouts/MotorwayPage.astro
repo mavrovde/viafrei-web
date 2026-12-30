@@ -14,6 +14,7 @@
  * at the SAME motorway in every language (`dynamic.alternates`).
  */
 import Base from "./Base.astro";
+import { motorwayNames } from "../blocks/heads.js";
 import EndpointCopy from "../components/EndpointCopy.astro";
 import RoadLinks from "../components/RoadLinks.astro";
 import AskBox from "../components/AskBox.astro";
@@ -21,7 +22,7 @@ import type { AskAbout } from "../lib/next-step.js";
 import { t } from "../i18n/index.js";
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
 import { canonicalMotorway, motorwayPath } from "../site/motorways.js";
-import { fitDescription, fitTitle, motorwayMeta } from "../site/meta.js";
+import { fitDescription, fitTitle, headingOf, motorwayMeta } from "../site/meta.js";
 import { exitJsonLd, motorwayCrumbs, motorwayJsonLd } from "../site/structured-data.js";
 import Crumbs from "../components/Crumbs.astro";
 import { MOTORWAY_FUEL_FRAGMENT_ON, motorwayFuelScript } from "../lib/motorway-fuel.js";
@@ -66,8 +67,7 @@ const head = motorwayHeadOf(road, own, lang);
 const fallback = motorwayMeta(road, lang);
 const meta = { title: fitTitle(head.title ?? fallback.title), description: fitDescription(head.description ?? fallback.description) };
 // #1028: the H1 is the search phrasing the title carries (without the brand suffix); the catalogue's when the fragment names none.
-// #1173: the H1 is the object's name (`PageHead`): the road, or the junction on an exit page; the title carries the search words.
-const h1 = head.exit !== null ? head.exit.name : road;
+const h1 = headingOf(head.title ?? fallback.title);
 // the page's search box is a form to this origin on every page (`Base` declares it), the filter form's too
 // The page's scripts: the fuel view (while the switch is on), the Ampel swap and, since #1003, the endpoint chips' copy (EndpointCopy).
 Astro.locals.hasScript = true;
@@ -132,9 +132,8 @@ const pageCss = (motorwayPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, ""
   {/* #1180: the desktop dashboard — one grid from 1024 px, the page's own blocks in the left column in their DOM order and
       the road's map sticky in the right (`site.css`, "desktop"); below 1024 px the grid is not there and nothing moves. */}
   <div class="desk desk--road">
-  <PageHead class="motorway-page__head" h1={h1} first={head.first}>
-    {head.intro !== null ? <p class="lead motorway__intro" set:html={head.intro} /> : <p class="lead">{exitRef !== null ? meta.description : t(lang, "seo.motorwayLead", { road })}</p>}
-    {head.note !== null && <p class="motorway__note" set:html={head.note} />}
+  <PageHead class="motorway-page__head" h1={h1} h1Names={motorwayNames(road, head.exit?.name ?? null)} first={head.first}>
+    {head.first === null && <p class="lead">{exitRef !== null ? meta.description : t(lang, "seo.motorwayLead", { road })}</p>}
   </PageHead>
   {/* the star, the "Weiter" row, the Ampel, the around block, the filter, the cards: once the card reads answered */}
   <MotorwayBody lang={lang} road={road} bare={bare} path={path} nextAbout={nextAbout} exitPage={exitRef !== null} exitAround={exitAround} around={around} aroundServer={aroundServer} aroundHtml={aroundHtml} aroundAmpel={aroundLift?.ampel ?? null} chosenStretch={chosenStretch} from={late} />

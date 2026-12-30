@@ -1,6 +1,7 @@
 ---
 /**
- * #1173: the head of every page type, in one order: the H1 (the object's name only), the first block (status line, top
+ * #1173: the head of every page type, in one order: the H1 (the object's name and, since viafrei-web#358, what the page
+ * holds of it, in the words of its title), the first block (status line, top
  * items, jump links: `@viafrei/design`'s `page-head.ts`, rendered by whoever holds the data), then the page's own slot.
  * The breadcrumb stands above it, on one line. Nothing here needs a script.
  *
@@ -11,6 +12,10 @@
 import { takeHeaderIsland, takeSheet } from "../lib/header-island.js";
 import SheetLink from "./SheetLink.astro";
 import { notReportedText } from "../lib/not-reported.js";
+import { esc } from "@viafrei/design";
+import { nameHtml } from "../shared/html.js";
+import { withNames } from "../shared/with-names.js";
+import { headingParts } from "../site/meta.js";
 import type { Lang } from "../site/pages.js";
 
 interface Props {
@@ -18,8 +23,12 @@ interface Props {
   /** The status block's markup, already escaped by its builder; none on a page with nothing live. */
   first?: string | null | undefined;
   class?: string | undefined;
-  /** False: a proper name no translator may touch (`translate="no"`). */
-  h1Translate?: boolean;
+  /** The object's proper name the H1 begins with, which no translator may touch (`translate="no"`). */
+  h1Name?: string | undefined;
+  /** Further proper names the H1 holds (a road's two ends, an exit, an address): no translator may touch them either. */
+  h1Names?: readonly string[] | undefined;
+  /** Where the object is, written smaller after the H1: names alone, which no translator may touch. */
+  h1Where?: string | null | undefined;
   /** The H1's id, for an `aria-labelledby` on the page's hero. */
   h1Id?: string | undefined;
   /** The element: a `section` of its own, or a `div` inside a hero that is already one. */
@@ -29,13 +38,18 @@ interface Props {
   /** False on a page written whole: the whole sheet stays at the body's end (`takeSheet`), its body paints at once. */
   sheet?: boolean;
 }
-const { h1, first = null, class: cls, h1Translate = true, h1Id, as = "section", wrap = true, sheet: linkSheet = true } = Astro.props;
+const { h1, first = null, class: cls, h1Name, h1Names = [], h1Where = null, h1Id, as = "section", wrap = true, sheet: linkSheet = true } = Astro.props;
 // the element's open and close tags are written as they are, never as `<Tag>` from a variable: Astro renders a tag held
 // in a variable as a component, whose slot it renders whole to a string first, so the H1 would wait for the slot's
 // slowest read (`LateFirst`'s cards) — streamed, it leaves before them (`test/page-head-stream.test.ts`)
 const classes = [wrap && "wrap", "pagehead", cls].filter((c): c is string => typeof c === "string" && c !== "").join(" ");
 const open = `<${as === "div" ? "div" : "section"} class="${classes.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">`;
 const close = `</${as === "div" ? "div" : "section"}>`;
+const { object, what } = h1Where === null ? headingParts(h1, h1Name ?? null) : { object: h1, what: "" };
+const objectHtml = h1Name === undefined || h1Name === "" ? esc(object) : esc(object).replace(esc(h1Name), () => nameHtml(h1Name));
+const whatHtml = withNames(what, h1Names);
+// a heading that is a name whole is marked once; any other has its names marked where they stand
+const headHtml = h1Name === undefined ? withNames(object, h1Names) : esc(object);
 const last = Astro.locals.lastReportedAt;
 const lang = (Astro.params["lang"] ?? "de") as Lang;
 // the header's location island, right after the H1, its first block and its lead (`lib/header-island.ts`)
@@ -46,7 +60,7 @@ const sheet = linkSheet ? takeSheet(Astro.locals) : null;
 ---
 
 <Fragment set:html={open} />
-  {h1Translate ? <h1 id={h1Id}>{h1}</h1> : <h1 id={h1Id} translate="no">{h1}</h1>}
+  {h1Where !== null ? <h1 id={h1Id}><Fragment set:html={objectHtml} /> <span class="pagehead__what" translate="no">{h1Where}</span></h1> : what === "" ? <h1 id={h1Id} translate={h1Name === undefined ? undefined : "no"} set:html={headHtml} /> : <h1 id={h1Id}><span translate={h1Name === undefined ? undefined : "no"} set:html={headHtml} /><span class="pagehead__what" set:html={whatHtml} /></h1>}
   {last !== undefined && <p class="lead" id="last-reported">{notReportedText(lang, last)}</p>}
   {first !== null && <div class="pagefirst" id="page-first" set:html={first} />}
   <slot />

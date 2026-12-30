@@ -51,7 +51,8 @@
   "sources": {
     "old": "Stanje {t}, možda zastarjelo",
     "credits": "Podaci: {list}",
-    "creditsMore": "Izvori i licencije"
+    "creditsMore": "Izvori i licencije",
+    "overview": "Izvori ovog pregleda"
   },
   "refreshed": {
     "ago": "ažurirano {t}",
@@ -232,9 +233,6 @@
       "quiet": "Na autocesti {road} trenutačno ništa nije prijavljeno ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: zatvaranja, gužve i radovi na ovom čvoru, uživo od upravitelja autocesta.",
-      "introNow": "{junction} ({road}) – sada prijavljeno: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – trenutačno ništa nije prijavljeno ({stand}).",
       "nav": "Duž autoceste {road}",
       "prev": "Prethodni: {junction}",
       "next": "Sljedeći: {junction}",
@@ -267,7 +265,8 @@
         "few": "{n} zapisa",
         "other": "{n} zapisa"
       },
-      "showAll": "Prikaži sve ({n})"
+      "showAll": "Prikaži sve ({n})",
+      "unread": "Ovi se podaci trenutačno ne mogu pročitati."
     },
     "panels": {
       "state": {
@@ -479,6 +478,7 @@
     },
     "rules": {
       "head": "Na svakoj autocesti",
+      "link": "Na svakoj autocesti: brzina, prolaz za hitne službe, brojevi za hitne slučajeve",
       "speed": "Na autocesti nema općeg ograničenja brzine ondje gdje znak ne određuje drukčije; preporučena brzina je 130 km/h. Tko vozi brže, može u nesreći snositi dio odgovornosti. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Koridor za interventna vozila: čim se promet uspori na autocesti ili izvangradskoj cesti s najmanje dvije trake po smjeru, ostavite slobodan prolaz između krajnje lijeve trake i one do nje — odmah, a ne tek kad stignu plava svjetla. (§ 11 Abs. 2 StVO)",
       "numbers": "112 poziva hitnu pomoć i vatrogasce (u cijeloj Europi), 110 policiju — besplatno iz svake mreže, i bez kredita. (Notrufverordnung (NotrufV))",
@@ -1300,7 +1300,6 @@
         "measuring_site": "Mjerno mjesto"
       },
       "enforces": {
-        "speed": "brzina",
         "red_light": "crveno svjetlo",
         "speed_red_light": "brzina i crveno svjetlo"
       },
@@ -1342,7 +1341,7 @@
       "source": "Izvor: {s}"
     },
     "ask": {
-      "label": "Pitajte svog AI asistenta",
+      "label": "Pitajte AI",
       "q": {
         "warnings": "Postoji li trenutačno upozorenje na nevrijeme za mjesto {place}?",
         "stations": "Što sljedeće polazi u mjestu {place} i je li na vrijeme?",
@@ -1768,7 +1767,6 @@
     "page": {
       "kicker": "Kolodvor",
       "category": "Kategorija kolodvora {c}",
-      "address": "Adresa",
       "codes": "Oznake",
       "jump": "Na ovoj stranici",
       "stand": "Stanje: {t}"
@@ -1978,7 +1976,6 @@
   },
   "state": {
     "title": "{land}: autoceste sada, gradovi i činjenice",
-    "lead": "{land} na prvi pogled: autoceste sada, najveći gradovi i susjedne savezne zemlje, iz otvorenih podataka.",
     "facts": "Činjenice",
     "area": "Površina: {area} km²",
     "capital": "Glavni grad savezne zemlje",
@@ -2058,18 +2055,12 @@
     "unavailable": "Prometne obavijesti trenutačno se nisu mogle pročitati."
   },
   "energy": {
-    "chargingLead": "Punionica sa svakim mjestom punjenja: utikač, snaga i stanje, koliko ga operator objavljuje.",
-    "address": "Adresa",
-    "operator": "Operator",
     "points": "Mjesta punjenja",
     "plug": "Utikač",
     "power": "Snaga",
     "state": "Stanje",
     "free": "slobodno",
     "noLive": "Ovaj operator ne objavljuje stanje u stvarnom vremenu: nije poznato je li mjesto punjenja slobodno.",
-    "town": "Mjesto",
-    "land": "Savezna zemlja",
-    "exit": "Najbliži čvor",
     "nearCharging": "Punionice u blizini",
     "sources": "Izvori",
     "occupied": "zauzeto",
@@ -2077,7 +2068,6 @@
     "staleOnly": "stanje od {t} — možda zastarjelo",
     "type2": "Tip 2",
     "stand": "stanje {t}",
-    "fuelLead": "Benzinska postaja s adresom, posljednjim prijavljenim cijenama i onim što je u blizini.",
     "prices": "Cijene goriva",
     "loading": "Učitavanje cijena …",
     "failed": "Cijene se trenutačno ne mogu dohvatiti.",
@@ -2122,8 +2112,6 @@
     "nothing": "ništa nije prijavljeno"
   },
   "road": {
-    "lead": "Zatvorbe i radovi na cesti {road} prema obavijestima cestovnih uprava i policije.",
-    "leadLand": "Zatvorbe i radovi na cesti {road} (savezna zemlja {land}) prema obavijestima cestovnih uprava i policije.",
     "closures": "Zatvorbe: {n}",
     "works": "Radovi: {n}",
     "now": "Vrijedi sada",
@@ -2145,7 +2133,6 @@
     "titleNoPlace": "{road}: trenutačne zatvorbe i radovi",
     "facts": {
       "course": "Trasa ceste {road}",
-      "through": "Prolazi kroz",
       "junctions": "Križanja i čvorovi",
       "motorways": "Čvorovi autocesta u blizini",
       "fuel": "Benzinske postaje na cesti {road}",
@@ -2276,6 +2263,10 @@
     "charging": {
       "named": "Punionica {name}",
       "noun": "Punionica",
+      "fastNamed": "Brza punionica {name}",
+      "fastNoun": "Brza punionica",
+      "parkNamed": "Hub za punjenje {name}",
+      "parkNoun": "Hub za punjenje",
       "descNamed": "Punionica {name}",
       "descNoun": "Punionica",
       "titleTown": "{named}, {town}, {spot}",
@@ -2330,8 +2321,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adresa, zadnje poznate cijene goriva s vremenom i okolica.",
-      "offerShort": "zadnje poznate cijene goriva s vremenom.",
-      "aroundClock": "Otvoreno 0–24."
+      "offerShort": "zadnje poznate cijene goriva s vremenom."
     }
   },
   "gap": {
@@ -2349,5 +2339,35 @@
     "frost": "Mraz",
     "uv": "Jako UV zračenje",
     "flood": "Poplava ili otapanje snijega"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} je čvor na autocesti {road}.",
+      "interchange": "{name} je križanje autocesta na {road}.",
+      "triangle": "{name} je trokrako križanje autocesta na {road}."
+    },
+    "nearest": "Najbliža dojava: {facts}.",
+    "nearestTo": "Najbliža dojava, smjer {to}: {facts}.",
+    "quiet": "Na {road} unutar {d} nema dojava.",
+    "exits": "Susjedni čvorovi na autocesti: {list}.",
+    "joins": "Autoceste koje se ovdje susreću: {list}.",
+    "town": "Položaj: {list}.",
+    "nearTown": "Najbliže mjesto: {list}.",
+    "address": "Adresa: {list}.",
+    "lines": "Linije: {list}.",
+    "tracks": "Kolosijeci: {list}.",
+    "motorways": "Najbliže autoceste: {list}.",
+    "stations": "Najbliži kolodvori: {list}.",
+    "towns": "Mjesta uz cestu: {list}.",
+    "lands": "Cesta prolazi kroz savezne zemlje: {list}.",
+    "closures": "Zatvaranja po autocestama: {list}.",
+    "jams": "Zastoji po autocestama: {list}.",
+    "works": "Radovi po autocestama: {list}.",
+    "cities": "Najveći gradovi: {list}.",
+    "landsBeside": "Susjedne savezne zemlje: {list}.",
+    "townsBeside": "Susjedna mjesta: {list}.",
+    "plugs": "Utikači: {list}.",
+    "junction": "Najbliži čvor: {list}.",
+    "among": "među ostalim {list}"
   }
 }

@@ -7,8 +7,8 @@
  *
  * A FUEL STATION'S PAGE (data-steward #1065 PF1–PF5 for one station; #1167, the ruling of 2026-11-04 S1–S5):
  * `noarchive`, off the corpus crawlers in robots.txt (`/<lang>/fuel` covers it, `site/discovery.ts` `CORPUS_DISALLOW`),
- * in no sitemap (`site/sitemaps.ts`), no price in the HTML and NO JSON-LD at all (S2: the WebPage and breadcrumb nodes would carry the name
- * too); the prices are the person-gated `/fragment/fuel-station`, asked by the page's one script when the slot is in
+ * in the sitemaps by address and day alone (`site/sitemaps.ts`), no price in the HTML; its graph names the station (name, address, point: owner
+ * 2026-12-21, `site/structured-data.ts` `energyJsonLd`) and never a price, a fuel kind or an hour; the prices are the person-gated `/fragment/fuel-station`, asked by the page's one script when the slot is in
  * view (`lib/fuel-station.ts`). A charging site's page carries no fuel data (S3: the charging page names no
  * fuel station — no brand, street, slug or Tankerkönig credit) and no script of its own.
  *
@@ -28,7 +28,7 @@ import Base from "./Base.astro";
 import Crumbs from "../components/Crumbs.astro";
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
 import { energyPath, type EnergyKind } from "../site/energy.js";
-import { fitDescription, fitTitle } from "../site/meta.js";
+import { fitDescription, fitTitle, headingOf } from "../site/meta.js";
 import { t } from "../i18n/index.js";
 import { energyCrumbs, energyJsonLd } from "../site/structured-data.js";
 import type { EnergyHead } from "../lib/energy-page.js";
@@ -57,7 +57,7 @@ const title = head.title ?? `${name} – ViaFrei`;
 const graph = kind !== "fuel" || Astro.locals.lastReportedAt === undefined;
 const board = kind === "fuel" ? t(lang, "fuelPage.title") : null;
 const meta = { title: fitTitle(title), description: fitDescription(head.description ?? title) };
-const h1 = head.h1 ?? title.replace(/\s[—–]\sViaFrei$/u, "");
+const h1 = head.h1 ?? headingOf(title);
 // #1178: what a person came for stands right under the heading
 const lifted = liftPlaceFirst(head.html);
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, energyPath(kind, l, slug)])) as Record<Lang, `/${string}`>;
@@ -82,7 +82,7 @@ if (refills) Astro.locals.hasScript = true;
 >
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={energyCrumbs(kind, lang, name, path, board)} namesFrom={kind === "fuel" ? 2 : 1} />
-  <PageHead h1={h1} h1Translate={false} first={lifted.first} />
+  <PageHead h1={h1} h1Name={head.h1Name ?? ""} h1Where={head.h1Where ?? ""} first={lifted.first} />
   <div class="wrap" set:html={lifted.html} />
   <AroundBlock lang={lang} area={area} path={path} topics={topicsOf(Astro.url.searchParams)} />
   {script && <Ages lang={lang} />}

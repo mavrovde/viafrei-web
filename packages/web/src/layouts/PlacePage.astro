@@ -16,17 +16,15 @@ import PlaceLate from "../components/PlaceLate.astro";
 import LateFirst from "../components/LateFirst.astro";
 import RoadLinks from "../components/RoadLinks.astro";
 import AskBox from "../components/AskBox.astro";
-import Start from "../components/Start.astro";
 import { fillScript } from "../lib/fill.js";
 import { lateReloadScript } from "../lib/late-reload.js";
-import { t } from "../i18n/index.js";
 import type { PlaceFragment } from "../lib/place.js";
 import type { PlaceHead } from "../lib/place-page.js";
 import { streamedBlock } from "../lib/streamed-block.js";
 import type { PlaceCardId } from "../lib/topic-filter.js";
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
 import { placePath } from "../site/places.js";
-import { placeMeta } from "../site/meta.js";
+import { headingOf, placeMeta } from "../site/meta.js";
 import { dropPlaceTitle, liftPlaceFirst } from "../lib/place-head.js";
 import PageHead from "../components/PageHead.astro";
 import { placeCrumbs, placeJsonLd } from "../site/structured-data.js";
@@ -58,10 +56,6 @@ const late = streamedBlock("place_cards", () => cards.then((whole) => {
   const lifted = liftPlaceFirst(whole.html);
   return { first: lifted.first, place: { ...whole, html: dropPlaceTitle(lifted.html, PLACE_H1_ID) } };
 }));
-// The lead around the town's name: the name is the gazetteer's German proper name, printed as such and marked
-// translate="no" (#449: a translated page may name a place, it may not say other words in German).
-const MARK = "\u0000";
-const [leadBefore = "", leadAfter = ""] = t(lang, "place.pageLead", { place: MARK }).split(MARK);
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, placePath(l, slug)])) as Record<Lang, `/${string}`>;
 Astro.response.headers.set("Cache-Control", "no-store");
 Astro.locals.hasScript = true;
@@ -86,9 +80,8 @@ const meta = placeMeta(label, lang);
   {/* #1180: the desktop dashboard — from 1024 px one grid, the page's blocks in the left column in their DOM order and the
       place's Ampel card with its map sticky in the right (`site.css`, "desktop"); below 1024 px nothing moves. */}
   <div class="desk desk--place">
-  <PageHead class="place-page__head" h1={label} h1Translate={false} h1Id={PLACE_H1_ID}>
+  <PageHead class="place-page__head" h1={headingOf(meta.title)} h1Name={label} h1Id={PLACE_H1_ID}>
     <LateFirst from={late} />
-    <p class="lead">{leadBefore}<span translate="no">{label}</span>{leadAfter}</p>
   </PageHead>
   <PlaceLate lang={lang} from={late} topics={topics} path={placePath(lang, slug)} label={label} />
   <RoadLinks lang={lang} here={placePath(lang, slug)} />
@@ -96,7 +89,6 @@ const meta = placeMeta(label, lang);
   </div>
   {/* #1180: the desktop's collapse and the row ↔ marker pairing (nothing below 1024 px) */}
   <script is:inline set:html={deskScript(placeDesk(lang))} />
-  <Start lang={lang} source="place" />
   {/* #564 render-then-fill: a panel that missed the first render's deadline is fetched in the background */}
   <script is:inline set:html={fillScript()} />
   {/* owner 2026-12-22: cards that missed the page's wait: the page loads itself again once, never filled (`lib/late-reload.ts`) */}

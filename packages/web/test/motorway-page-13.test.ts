@@ -31,7 +31,7 @@ import { LCL_CREDIT } from "../src/site/lcl-credit.js";
 import { MOTORWAY_PAGER_PAGES_MAX, MOTORWAY_WHOLE_LIST_BUDGET_MS } from "../src/blocks/motorway-pager.js";
 import { clearHeldExits } from "../src/lib/exit-list.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
-import { RELEASE_A, API_BASE, createApiMock, exampleOf, problem, RELEASED, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { RELEASE_A, API_BASE, createApiMock, exampleOf, problem, RELEASED, snapshotOf, type ApiMock, type MockReply, NOTHING_BESIDE } from "./api-mock.js";
 
 type Envelope = { data: Record<string, unknown> & { situations: Record<string, unknown>[] }; meta: { generatedAt: string; asOf?: string } & Record<string, unknown> };
 const conditions = (): Envelope => {
@@ -252,9 +252,9 @@ describe("the motorway page from the API", () => {
     expect(head.description).not.toContain("AS Pocking");
     expect(head.robots).toBe("index, follow");
     expect(head.first).toContain("Sperrungen");
-    // today's road page: the read stands in the first block, the intro is the road's course
+    // today's road page: the read stands in the first block, and under it the lead, the road's course
     expect(head.first).toMatch(/<p class="statusline statusline--red" id="road-status">/u);
-    expect(head.intro).toMatch(/^Die <span translate="no">A3<\/span> führt von /u);
+    expect(head.first).toMatch(/<p class="lead motorway__intro">(?:<a [^>]*motorway__thumb[\s\S]*?<\/a>)?Die <span translate="no">A3<\/span> führt von /u);
     const lifted = liftAmpel(head.html);
     expect(lifted.ampel).toMatch(/^<section class="pcard pcard--attention ampel ampel--red" id="motorway-ampel" /u);
     expect(lifted.ampel).toContain("Ampel für die A3");
@@ -290,7 +290,7 @@ describe("the motorway page from the API", () => {
   it("says nothing is reported, with its time and no lamp reason, when the road is quiet", async () => {
     const quiet = conditions();
     Object.assign(quiet.data, { lamp: "green", lampReasons: [], situations: [], roadWide: { jams: 0, warnings: 0, closures: 0, roadworks: 0 } });
-    const { r } = await page("de", { respond: { getMotorwayConditions: () => ok(quiet) } });
+    const { r } = await page("de", { respond: { ...NOTHING_BESIDE, getMotorwayConditions: () => ok(quiet) } });
     const html = htmlOf(r);
     expect(r.kind === "page" && r.state).toBe("empty");
     expect(html).toContain("ampel--green");
@@ -540,7 +540,7 @@ describe("the motorway page from the API", () => {
     const ex = exampleOf<{ data: { warnings: { warning: { headline: string; description: string | null }; stretch: { from: { name: string }; to: { name: string } } | null }[] } }>("listMotorwayWeatherWarnings");
     const w = weatherCard("de", blockOf({ data: ex.data, meta }), NOW);
     expect(ex.data.warnings.length).toBeGreaterThan(0);
-    expect(all(w, "li[id^=mw-w]").length).toBe(ex.data.warnings.length);
+    expect(all(w, 'li[id^="mw-w"]').length).toBe(ex.data.warnings.length);
     expect(w).not.toContain(BLOCKS_COPY.de.mw.weather.none);
     ex.data.warnings.forEach((x, k) => {
       const row = text(first(w, `#mw-w${String(k)}`) ?? { text: "" });
@@ -550,7 +550,7 @@ describe("the motorway page from the API", () => {
     const R = BLOCKS_COPY.de.mw.roadWeather;
     const rex = exampleOf<{ data: { runAt: string; stale: boolean; stations: { name: string; hours: unknown[] }[] } }>("listMotorwayRoadWeather");
     const rw = roadWeatherCard("de", blockOf({ data: rex.data, meta }), NOW);
-    expect(all(rw, "li[id^=mw-rw]").length).toBe(rex.data.stations.filter((x) => x.hours.length > 0).length);
+    expect(all(rw, 'li[id^="mw-rw"]').length).toBe(rex.data.stations.filter((x) => x.hours.length > 0).length);
     for (const st of rex.data.stations.filter((x) => x.hours.length > 0)) expect(rw).toContain(st.name);
     expect(rw.includes(R.stale)).toBe(rex.data.stale);
   });
@@ -564,8 +564,8 @@ describe("the motorway page from the API", () => {
     expect(roadWeatherCard("en", blockOf({ data: { ...rex.data, stale: false }, meta }), NOW)).not.toContain(R.stale);
     expect(roadWeatherCard("en", blockOf({ data: { ...rex.data, available: false }, meta }), NOW)).toBe("");
     expect(roadWeatherCard("en", blockOf({ data: { ...rex.data, available: true, runAt: null, stations: [] }, meta }), NOW)).toBe("");
-    expect(roadWeatherCard("en", blockOf({ data: [], meta }), NOW)).toBe("");
-    expect(roadWeatherCard("en", null, NOW)).toBe("");
+    // a read that failed is no forecast that is not offered: it says so
+    for (const failed of [blockOf({ data: [], meta }), null]) expect(text(first(roadWeatherCard("en", failed, NOW), "p.motorway__error")!)).toBe(BLOCKS_COPY.en.mw.cards.unread);
     const W = BLOCKS_COPY.en.mw.weather;
     for (const bad of [null, blockOf({ data: [], meta }), blockOf({ data: { road: "A3" }, meta })]) {
       const html = weatherCard("en", bad, NOW);
@@ -603,6 +603,7 @@ describe("the motorway page from the API", () => {
 });
 
 describe("the exit page from the API", () => {
+  const leadOf = (html: string): string => text(first(html, "p.pagelead") ?? { text: "" });
   it("names its junction, scopes the lamp to the choice and states its canonical address", async () => {
     const seg = junctionSlug(EXITS[1] ?? { number: null, name: "" });
     expect(seg).toBe("exit-115-passau-nord");
@@ -613,35 +614,28 @@ describe("the exit page from the API", () => {
     // the exit named as searched, its evergreen head (seo-heads-spec 2026-12-22): its Land and its neighbours in road order
     expect(head.title).toBe("A3 Ausfahrt Passau-Nord: Sperrung, Stau, Baustelle aktuell");
     expect(head.description).toBe(motorwayPageHead("de", "A3", EXITS[1] as never, EXITS as never).description);
-    // its lead: what lastingly names it, then what is reported now
-    expect(head.intro).toMatch(/^A3 Ausfahrt Passau-Nord .* Bei AS Passau-Nord auf der A3 jetzt gemeldet: /u);
+    // its lead: what the exit is, and the junctions beside it; no help and no choice of the whole road's page
+    expect(leadOf(head.first ?? "")).toMatch(/^Passau-Nord ist eine Anschlussstelle der A3\. Benachbarte Anschlüsse der Strecke: /u);
+    for (const mark of ["ampel__how", "motorway__filter", "mw-rules"]) expect(head.html.includes(mark), mark).toBe(false);
     expect(liftAmpel(head.html).ampel).toContain(fill(BLOCKS_COPY.de.mw.ampel.scope.choice, { road: "A3" }));
     expect(head.html).not.toContain('id="mw-tl"');
   });
 
-  it("its lead counts what is reported at the exit, not on the whole road, and its way along the road says how far the next exits are", async () => {
-    const { r } = await page("de", {}, junctionSlug(EXITS[1] ?? { number: null, name: "" }));
-    const html = htmlOf(r);
-    const road = text(first(html, "#road-status")!);
-    const lead = motorwayHeadOf("A3", html, "de").intro ?? "";
-    const counted = (s: string): number => [...s.matchAll(/(\d+) (?:Sperrung|Stau|Warnmeldung|Baustelle)/gu)].reduce((n, m) => n + Number(m[1]), 0);
-    expect(counted(road)).toBeGreaterThan(counted(lead));
-    const cards = ["closures", "jams", "warnings", "roadworks"].flatMap((kind) => all(html, `#mwk-${kind} data.mwk__n`));
-    expect(counted(lead)).toBe(cards.reduce((n, d) => n + Number(d.attrs["value"]), 0));
+  it("its status line says the nearest report on either way, how far it is, and its way along the road names the neighbours", async () => {
+    const { r } = await page("de", { respond: NOTHING_BESIDE }, junctionSlug(EXITS[1] ?? { number: null, name: "" }));
+    const said = text(first(htmlOf(r), "#road-status .statusline__text")!);
+    expect(said).toMatch(/^Nächste Meldung, Richtung .+: .+ · Stand \d\d:\d\d$/u);
     const [before, exit, after] = [{ id: "a", km: 10 }, { id: "b", km: 13.2 }, { id: "c", km: null }].map((j, order) => ({ number: null, name: `Ort ${j.id}`, kind: "junction", state: null, lat: 50, lon: 9, order, ...j }));
     const way = exitNavHtml("de", "A3", [before!, exit!, after!], exit!);
-    expect(all(way, "li").map((li) => text(li))).toEqual(["Vorherige: AS Ort a · 3,2 km", "Nächste: AS Ort c", "Die ganze A3"]);
+    expect(all(way, "li").map((li) => text(li))).toEqual(["Vorherige: AS Ort a", "Nächste: AS Ort c", "Die ganze A3"]);
   });
 
-  it("an exit with nothing reported says so in its intro", async () => {
+  it("an exit with nothing reported says so, and keeps its lead and its search title", async () => {
     const quiet = conditions();
     Object.assign(quiet.data as object, { lamp: "green", lampReasons: [], situations: [], roadWide: { closures: 0, jams: 0, warnings: 0, roadworks: 0 } });
     const q = await page("en", { respond: { getMotorwayConditions: () => ok(quiet) } }, "exit-115-passau-nord");
     const head = motorwayHeadOf("A3", htmlOf(q.r), "en");
-    const [before, after] = BLOCKS_COPY.en.mw.exitSeo.introQuiet.replace("{junction}", "AS Passau-Nord").replace("{road}", "A3").split("{stand}");
-    expect((head.intro ?? "").startsWith(`${head.description ?? "?"} ${before ?? "?"}`)).toBe(true);
-    expect((head.intro ?? "").endsWith(after ?? "?")).toBe(true);
-    // the quiet exit keeps its search title; the intro says it is quiet
+    expect(leadOf(head.first ?? "")).toContain("Passau-Nord");
     expect(head.title).toBe("A3 exit Passau-Nord: closures, jams, roadworks now – ViaFrei");
     expect(head.title).not.toContain(PAGE_HEAD_COPY.en.now.nothing);
   });
@@ -805,17 +799,16 @@ describe("an exit page's API reads", () => {
   });
 
   /** The page's own reads (the road's), each once, the conditions one read (web 0.12.11: the cards link the rest); the area's after them. */
-  const PAGE = ["/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/weather", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/places", "/v1/motorways/A3/along", "/v1/map/layers/motorways", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/exits/lcl%3A115", "/v1/lorry-rules/outlook"];
+  const PAGE = ["/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/weather", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/places", "/v1/motorways/A3/along", "/v1/map/layers/motorways", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/exits/lcl%3A115"];
 
-  it("the area is two reads, the point then its cards: 16 reads in all", async () => {
+  it("the area is two reads, the point then its cards: 15 reads in all", async () => {
     const { r, paths } = await exitPage();
     expect(r.area?.kind).toBe("ok");
     expect([...paths].sort()).toEqual([...PAGE, "/v1/location", "/v1/place-cards"].sort());
     expect(paths.indexOf("/v1/location")).toBeLessThan(paths.indexOf("/v1/place-cards"));
-    expect(paths).toHaveLength(16);
+    expect(paths).toHaveLength(15);
     // web 0.12.12: the area is asked as soon as the junction list names the exit, beside the page's reads, not after
-    // them all (prod 2026-12-16: after them, the exit pages took 3.0 to 3.5 s)
-    expect(paths.indexOf("/v1/location")).toBeLessThan(paths.indexOf("/v1/lorry-rules/outlook"));
+    // them all (prod 2026-12-16: after them, the exit pages took 3.0 to 3.5 s):
     // asked with the exit's own read, as soon as the junction list named it
     expect(paths[paths.indexOf("/v1/location") + 1]).toMatch(/^\/v1\/motorways\/A3\/exits\//u);
   });
@@ -888,7 +881,7 @@ describe("an exit page's API reads", () => {
     // the page's conditions, 0.12.8's size (the junction's Ampel, one row, in the stretch pages' test)
     expect(laneOf("/v1/motorways/{road}/conditions", 20)).toEqual([true]);
     expect(laneOf("/v1/motorways/{road}/crossings")).toEqual([false]);
-    expect(laneOf("/v1/lorry-rules/outlook")).toEqual([false]);
+    expect(laneOf("/v1/lorry-rules/outlook")).toEqual([]);
   });
 
   it.each([1, 4])("the card reads are asked beside the page's own, before the conditions answer (pages %i), and a page that turns out none gives them up", async (pages) => {

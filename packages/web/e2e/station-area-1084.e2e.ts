@@ -19,8 +19,9 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { stationPath } from "../src/site/stations.js";
+import { all, text } from "@viafrei/design/testing";
 import { t } from "../src/i18n/index.js";
+import { stationPath } from "../src/site/stations.js";
 import { NOW } from "./fixture-world.js";
 import { FRAMES, PERSON_UA, VERIFIED_CRAWLER, cardsArrived } from "./cards-later.js";
 import { startApiStandIn } from "./api-stand-in.js";
@@ -194,10 +195,10 @@ describe("#1084: the place cards of the station's position", () => {
           expect(await page.locator(FRAMES).count()).toBe(0);
         } else {
           // the waits spent (`RETRY_WAITS_MS`): the error sentence stands in the frames, no card's datum
-          await page.waitForSelector(`${FRAMES} #pcard-stations .pcard__latererror:not([hidden])`, { timeout: 25_000 });
+          await page.waitForSelector(`${FRAMES} .pcard__latererror:not([hidden])`, { timeout: 25_000 });
           expect(await page.locator(`${FRAMES} .pcard__laterjs:not([hidden])`).count()).toBe(0);
           expect(await page.locator(`${FRAMES} .pcard__laterloading:not([hidden])`).count()).toBe(0);
-          expect((await page.locator(`${FRAMES} #pcard-stations .pcard__latererror`).textContent())?.trim()).toBe("Diese Quelle antwortet gerade nicht. Wir zeigen lieber nichts als eine alte Zahl als neue.");
+          expect((await page.locator(`${FRAMES} .pcard__latererror`).textContent())?.trim()).toBe("Diese Quelle antwortet gerade nicht. Wir zeigen lieber nichts als eine alte Zahl als neue.");
           expect(await page.locator(`${FRAMES} li`).count()).toBe(0);
         }
         expect(await page.locator("#pcard-station-board").count()).toBe(1);
@@ -209,12 +210,12 @@ describe("#1084: the place cards of the station's position", () => {
     });
   }
 
-  // a person without script keeps the frames: each card says that it needs JavaScript (nothing was asked, so no source
+  // a person without script keeps the frames: one sentence says that the cards need JavaScript (nothing was asked, so no source
   // failed), no card's datum; the station's own cards render
   it("a person without script: the area's frames say that the cards need JavaScript, never the error sentence; the station's own cards render", async () => {
     const { ctx, page } = await open({ base: PROXIED, js: false });
     expect(await page.locator(FRAMES).count()).toBe(1);
-    expect((await page.locator(`${FRAMES} #pcard-stations .pcard__laterjs:visible`).textContent())?.trim()).toBe("Das Laden dieser Karten braucht JavaScript auf dieser Seite.");
+    expect((await page.locator(`${FRAMES} .pcard__laterjs:visible`).textContent())?.trim()).toBe("Das Laden dieser Karten braucht JavaScript auf dieser Seite.");
     expect(await page.locator(`${FRAMES} .pcard__latererror:visible`).count()).toBe(0);
     expect(await page.locator(`${FRAMES} .pcard__laterloading:visible`).count()).toBe(0);
     expect(await page.locator(`${FRAMES} li`).count()).toBe(0);
@@ -224,20 +225,19 @@ describe("#1084: the place cards of the station's position", () => {
   });
 
   // a verified crawler's document reads the area with the page (`cardsLater` is off for the `search` class), so a dead
-  // area is that block's loading state there; a slow one is waited for on a crawler's budget (#1310) and
-  // stands as cards. Each case on a language whose area the proxied shell has not read yet: the shell keeps the API's
-  // answers per language, and a kept area answers in place of a dead one
-  it("a verified crawler's document: a dead area is that block's loading state, which says the error sentence without script; the station's own cards render", async () => {
+  // area is said in its document (viafrei-web#358): the station's own content is whole, so the page answers 200, and the
+  // cards' place says that they could not be read, never a frame or a loading sentence; a slow one is waited for on a
+  // crawler's budget (#1310) and stands as cards. Each case on a language whose area the proxied shell has
+  // not read yet: the shell keeps the API's answers per language, and a kept area answers in place of a dead one
+  it("a verified crawler's document: a dead area says so in the cards' place, and the station's own cards stand", async () => {
     areaMode = "dead";
     try {
-      const { ctx, page } = await open({ base: PROXIED, js: false, crawler: true, path: stationPath("en", "koeln-hbf") });
-      expect(await page.locator(FRAMES).count()).toBe(0);
-      expect(await page.locator("section#place-cards.stpart--loading").count()).toBe(1);
-      expect((await page.locator("section#place-cards p.place__none:visible").textContent())?.trim()).toBe(t("en", "tile.errorNote"));
-      expect(await page.locator("section#place-cards article.pcard").count()).toBe(0);
-      expect(await page.locator("#pcard-station-board").count()).toBe(1);
-      expect(await page.locator("#pcard-station-lifts").count()).toBe(1);
-      await ctx.close();
+      const r = await fetch(`${PROXIED}${stationPath("en", "koeln-hbf")}`, { headers: { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", ...VERIFIED_CRAWLER } });
+      const html = await r.text();
+      expect(r.status).toBe(200);
+      expect(all(html, "section#place-cards.is-error").map((s) => text(s).trim())).toEqual([expect.stringContaining(t("en", "tile.errorNote"))]);
+      expect([all(html, "section#place-cards.stpart--loading").length, all(html, FRAMES).length]).toEqual([0, 0]);
+      for (const own of ["#pcard-station-board", "#pcard-station-lifts"]) expect(all(html, own), own).toHaveLength(1);
     } finally {
       areaMode = "pass";
     }

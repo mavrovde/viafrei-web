@@ -241,7 +241,13 @@ describe("the station page from the API", () => {
     const status = (p: Env) => one(render("en", { page: blockOf(p) }), ".statusline");
     const green = status(amp({ lamp: "green", trips: 12, reasons: [], lines: [] }));
     expect(green.attrs["class"]).toBe("statusline statusline--green");
-    const quiet = renderStationPage("en", reads({ page: blockOf(amp({ lamp: "green", trips: 12, reasons: [], lines: [] })), lifts: null }), NOW);
+    // its messages, its lifts and its board are read and hold none
+    const none = pageOf((s) => {
+      s.find((x) => x.id === "rail_ampel")!["railAmpel"] = { lamp: "green", trips: 12, reasons: [], lines: [] };
+      s.find((x) => x.id === "service_alerts")!["alerts"] = [];
+    });
+    const working = snap("listStationFacilities") as Env & { data: Record<string, unknown> };
+    const quiet = renderStationPage("en", reads({ page: blockOf(none), lifts: blockOf({ ...working, data: { ...working.data, facilities: [], counts: { active: 2, inactive: 0, unknown: 0 } } }) }), NOW);
     expect(one(quiet?.html ?? "", ".statusline").attrs["class"]).toBe("statusline statusline--green");
     expect(text(one(quiet?.html ?? "", ".statusline__text"))).toBe(`${BLOCKS_COPY.en.station.rail.green} · as of 19:45`);
     const few = renderStationPage("en", reads({ page: blockOf(amp({ lamp: "unknown", trips: 1, reasons: [], lines: [] })), lifts: null }), NOW);

@@ -47,7 +47,8 @@
   "sources": {
     "old": "Dati: {t}, forse non più aggiornati",
     "credits": "Dati: {list}",
-    "creditsMore": "Fonti e licenze"
+    "creditsMore": "Fonti e licenze",
+    "overview": "Fonti di questa panoramica"
   },
   "refreshed": {
     "ago": "aggiornato {t}",
@@ -223,9 +224,6 @@
       "quiet": "Al momento nulla di segnalato sulla {road} ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: chiusure, code e cantieri a questo svincolo, in diretta dal gestore delle autostrade.",
-      "introNow": "{junction} ({road}) – segnalato ora: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – al momento nulla di segnalato ({stand}).",
       "nav": "Lungo la {road}",
       "prev": "Precedente: {junction}",
       "next": "Successiva: {junction}",
@@ -257,7 +255,8 @@
         "one": "{n} voce",
         "other": "{n} voci"
       },
-      "showAll": "Mostra tutti ({n})"
+      "showAll": "Mostra tutti ({n})",
+      "unread": "Queste informazioni non sono leggibili al momento."
     },
     "panels": {
       "state": {
@@ -467,6 +466,7 @@
     },
     "rules": {
       "head": "Su ogni autostrada",
+      "link": "Su ogni autostrada: velocità, corridoio di soccorso, numeri di emergenza",
       "speed": "In autostrada non c’è un limite di velocità generale dove nessun cartello dispone diversamente; la velocità consigliata è di 130 km/h. Chi va più veloce può essere corresponsabile in caso di incidente. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Corridoio di emergenza: non appena il traffico rallenta su un’autostrada o una strada extraurbana con almeno due corsie per senso di marcia, va lasciato libero un corridoio tra la corsia più a sinistra e quella accanto — subito, non quando arrivano i lampeggianti blu. (§ 11 Abs. 2 StVO)",
       "numbers": "Il 112 chiama ambulanza e vigili del fuoco (in tutta Europa), il 110 la polizia — gratis da qualsiasi rete, anche senza credito. (Notrufverordnung (NotrufV))",
@@ -1261,7 +1261,6 @@
         "measuring_site": "Punto di misurazione"
       },
       "enforces": {
-        "speed": "velocità",
         "red_light": "semaforo rosso",
         "speed_red_light": "velocità e semaforo rosso"
       },
@@ -1303,7 +1302,7 @@
       "source": "Fonte: {s}"
     },
     "ask": {
-      "label": "Chieda al suo assistente IA",
+      "label": "Chiedi all’IA",
       "q": {
         "warnings": "C’è un’allerta maltempo per {place} in questo momento?",
         "stations": "Che cosa parte prossimamente a {place}, ed è in orario?",
@@ -1712,7 +1711,6 @@
     "page": {
       "kicker": "Stazione",
       "category": "Categoria di stazione {c}",
-      "address": "Indirizzo",
       "codes": "Identificativi",
       "jump": "In questa pagina",
       "stand": "Dati al {t}"
@@ -1922,7 +1920,6 @@
   },
   "state": {
     "title": "{land}: autostrade ora, città e dati",
-    "lead": "{land} in breve: le autostrade ora, le città più grandi e i Länder confinanti, da dati aperti.",
     "facts": "Dati",
     "area": "Superficie: {area} km²",
     "capital": "Capitale del Land",
@@ -2002,18 +1999,12 @@
     "unavailable": "Al momento non è stato possibile leggere le segnalazioni sul traffico."
   },
   "energy": {
-    "chargingLead": "La stazione di ricarica con ogni punto di ricarica: presa, potenza e stato, per quanto l’operatore lo pubblica.",
-    "address": "Indirizzo",
-    "operator": "Gestore",
     "points": "Punti di ricarica",
     "plug": "Presa",
     "power": "Potenza",
     "state": "Stato",
     "free": "libero",
     "noLive": "Questo gestore non pubblica uno stato in tempo reale: non si sa se un punto di ricarica è libero.",
-    "town": "Località",
-    "land": "Land",
-    "exit": "Svincolo più vicino",
     "nearCharging": "Stazioni di ricarica nelle vicinanze",
     "sources": "Fonti",
     "occupied": "occupato",
@@ -2021,7 +2012,6 @@
     "staleOnly": "stato delle {t} — forse non aggiornato",
     "type2": "Tipo 2",
     "stand": "aggiornato alle {t}",
-    "fuelLead": "Il distributore con il suo indirizzo, gli ultimi prezzi segnalati e ciò che c’è nelle vicinanze.",
     "prices": "Prezzi dei carburanti",
     "loading": "Caricamento prezzi …",
     "failed": "I prezzi non sono disponibili al momento.",
@@ -2066,8 +2056,6 @@
     "nothing": "nulla di segnalato"
   },
   "road": {
-    "lead": "Chiusure e cantieri sulla {road}, dalle comunicazioni delle amministrazioni stradali e della polizia.",
-    "leadLand": "Chiusure e cantieri sulla {road} in {land}, dalle comunicazioni delle amministrazioni stradali e della polizia.",
     "closures": "Chiusure: {n}",
     "works": "Cantieri: {n}",
     "now": "In vigore ora",
@@ -2089,7 +2077,6 @@
     "titleNoPlace": "{road}: chiusure e cantieri attuali",
     "facts": {
       "course": "Percorso della {road}",
-      "through": "Attraversa",
       "junctions": "Incroci e svincoli",
       "motorways": "Svincoli autostradali nelle vicinanze",
       "fuel": "Distributori sulla {road}",
@@ -2219,6 +2206,10 @@
     "charging": {
       "named": "Stazione di ricarica {name}",
       "noun": "Stazione di ricarica",
+      "fastNamed": "Stazione di ricarica rapida {name}",
+      "fastNoun": "Stazione di ricarica rapida",
+      "parkNamed": "Hub di ricarica {name}",
+      "parkNoun": "Hub di ricarica",
       "descNamed": "Stazione di ricarica {name}",
       "descNoun": "Stazione di ricarica",
       "titleTown": "{named}, {town}, {spot}",
@@ -2273,8 +2264,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "indirizzo, ultimi prezzi noti dei carburanti con l’ora e dintorni.",
-      "offerShort": "ultimi prezzi noti dei carburanti con l’ora.",
-      "aroundClock": "Aperto 24 ore su 24."
+      "offerShort": "ultimi prezzi noti dei carburanti con l’ora."
     }
   },
   "gap": {
@@ -2292,5 +2282,35 @@
     "frost": "Gelo",
     "uv": "Forte radiazione UV",
     "flood": "Alluvione o disgelo"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} è uno svincolo della {road}.",
+      "interchange": "{name} è un’interconnessione autostradale della {road}.",
+      "triangle": "{name} è un’interconnessione autostradale a tre rami della {road}."
+    },
+    "nearest": "Segnalazione più vicina: {facts}.",
+    "nearestTo": "Segnalazione più vicina, direzione {to}: {facts}.",
+    "quiet": "Nessuna segnalazione sulla {road} entro {d}.",
+    "exits": "Svincoli vicini sull’autostrada: {list}.",
+    "joins": "Autostrade che si incontrano qui: {list}.",
+    "town": "Posizione: {list}.",
+    "nearTown": "Località più vicina: {list}.",
+    "address": "Indirizzo: {list}.",
+    "lines": "Linee: {list}.",
+    "tracks": "Binari: {list}.",
+    "motorways": "Autostrade più vicine: {list}.",
+    "stations": "Stazioni più vicine: {list}.",
+    "towns": "Località lungo la strada: {list}.",
+    "lands": "La strada attraversa questi Länder: {list}.",
+    "closures": "Chiusure per autostrada: {list}.",
+    "jams": "Code per autostrada: {list}.",
+    "works": "Cantieri per autostrada: {list}.",
+    "cities": "Città più grandi: {list}.",
+    "landsBeside": "Länder confinanti: {list}.",
+    "townsBeside": "Località vicine: {list}.",
+    "plugs": "Prese: {list}.",
+    "junction": "Svincolo più vicino: {list}.",
+    "among": "tra le altre {list}"
   }
 }

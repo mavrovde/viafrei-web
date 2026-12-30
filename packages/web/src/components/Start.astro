@@ -14,10 +14,8 @@ import { pathFor, type Lang } from "../site/pages.js";
 
 interface Props {
   lang: Lang;
-  /** The surface the chip names (#1003): the home or a place page. */
-  source?: "home" | "place";
 }
-const { lang, source = "home" } = Astro.props;
+const { lang } = Astro.props;
 const clients = ["claude", "chatgpt", "other"] as const;
 ---
 
@@ -37,7 +35,7 @@ const clients = ["claude", "chatgpt", "other"] as const;
       <div class="endpoint">
         <span class="endpoint__label">{t(lang, "connect.endpointLabel")}</span>
         {/* #1003: the endpoint chip, with its copy button */}
-        <p set:html={endpointChipHtml(lang, source)} />
+        <p set:html={endpointChipHtml(lang, "home")} />
       </div>
       <details class="fold fold--on-sign">
         <summary class="fold__summary btn btn--on-sign btn--sm">{t(lang, "connect.showClients")}</summary>

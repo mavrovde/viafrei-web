@@ -880,7 +880,7 @@ describe("licence: every family whose data the station page shows has its credit
       for (const [f, v] of shownFamilies) expect(text, `${f} shows "${v}" without its credit`).toContain(plainText(credits.get(f) ?? f));
     };
     // mutants: the town's credit, the zone's and the lifts' taken off the page
-    const without = (h: string, f: string): string => h.replaceAll(/<p class="credit"[\s\S]*?<\/p>/gu, (p) => (plainText(p).includes(plainText(credits.get(f) ?? "\u0000")) ? "" : p));
+    const without = (h: string, f: string): string => h.replaceAll(/<p class="credit[ "][\s\S]*?<\/p>/gu, (p) => (plainText(p).includes(plainText(credits.get(f) ?? "\u0000")) ? "" : p));
     turnsRed(check, html, without(html, "bkg_gvisys"));
     turnsRed(check, html, without(html, "uba_umweltzonen"));
     turnsRed(check, html, without(html, "kvb_aufzugsstoerung"));

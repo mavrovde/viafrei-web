@@ -8,7 +8,7 @@ import { numberFormat } from "../../lib/intl-formats.js";
 import type { PlaceIndexEntry } from "../../lib/place-catalogue.js";
 import { nameHtml } from "../../shared/html.js";
 import { anyText, arr, isObj, num, objs, str } from "../../shared/json.js";
-import { PLACE_SITEMAP_MIN_POPULATION } from "../../site/discovery.js";
+import { PLACE_SITEMAP_MIN_POPULATION } from "../../site/place-threshold.js";
 import type { Lang } from "../../site/pages.js";
 import { isPlaceSlug, placePath } from "../../site/places.js";
 import { countsOf, countsText, type KindCounts, lampOf } from "./counts.js";
@@ -25,7 +25,7 @@ export function townsOf(v: unknown): readonly Town[] {
     return name === null ? [] : [{ name, slug: str(c["slug"]), lamp: c["lamp"] === null || c["lamp"] === undefined ? null : lampOf(c["lamp"]), counts: countsOf(c["counts"]) }];
   });
 }
-const townLink = (lang: Lang, c: Town): string => (c.slug !== null && isPlaceSlug(c.slug) ? link(placePath(lang, c.slug), c.name) : nameHtml(c.name));
+export const townLink = (lang: Lang, c: Town): string => (c.slug !== null && isPlaceSlug(c.slug) ? link(placePath(lang, c.slug), c.name) : nameHtml(c.name));
 
 function townHtml(lang: Lang, c: Town): string {
   if (c.lamp === null) return `<li>${townLink(lang, c)}</li>`;
@@ -56,14 +56,12 @@ export function placesCard(lang: Lang, code: string, places: readonly PlaceIndex
 const factFamilies = (r: BlockRead): ReadonlySet<string> | null => (FACT_REGISTERS.every((f) => r.meta.attribution.some((a) => a.family === f)) ? new Set(FACT_REGISTERS) : null);
 
 /** The neighbours of an answer, each as its name linked to its page; a code that is no Land's is left out. */
-const neighboursHtml = (lang: Lang, v: unknown): string =>
-  arr(v)
-    .flatMap((x) => {
-      const code = anyText(x) ?? "";
-      const page = landPath(lang, code);
-      return page === null ? [] : [link(page, landName(lang, code))];
-    })
-    .join(", ");
+export const neighbourLinks = (lang: Lang, v: unknown): readonly string[] =>
+  arr(v).flatMap((x) => {
+    const code = anyText(x) ?? "";
+    const page = landPath(lang, code);
+    return page === null ? [] : [link(page, landName(lang, code))];
+  });
 
 /** The area, the capitals (a city-state's own town) and the neighbours, each a link. */
 export function factsCard(lang: Lang, code: string, r: BlockRead | null): string {
@@ -73,7 +71,7 @@ export function factsCard(lang: Lang, code: string, r: BlockRead | null): string
   const nf = numberFormat(TAGS[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const capitals = townsOf(r.data["capitals"]).map((c) => townLink(lang, c)).join(", ");
   const named = (word: string, html: string): string => (html === "" ? "" : `<li>${esc(word)}: ${html}</li>`);
-  const rows = `<li>${esc(fill(t.area, { area: nf.format(area) }))}</li>${named(isCityState(code) ? t.cityState : t.capital, capitals)}${named(t.neighbours, neighboursHtml(lang, r.data["neighbours"]))}`;
+  const rows = `<li>${esc(fill(t.area, { area: nf.format(area) }))}</li>${named(isCityState(code) ? t.cityState : t.capital, capitals)}${named(t.neighbours, neighbourLinks(lang, r.data["neighbours"]).join(", "))}`;
   return card("facts", t.facts, `<ul class="statepage__facts">${rows}</ul>${foot(lang, r, factFamilies(r))}`);
 }
 

@@ -939,7 +939,6 @@
     },
     "geoipCredit": "Apytikslė vieta pagal IP adresą:",
     "pageTitle": "{place}: uždarymai, kelio darbai, eismas – ViaFrei",
-    "pageLead": "Viskas, ką ViaFrei šiuo metu žino apie vietovę {place} – iš atvirųjų duomenų, su kiekvieno skaičiaus šaltiniu.",
     "geoipModified": "ištrauka pakeista",
     "loadingCards": "Šios vietos kortelės įkeliamos …",
     "reloadCards": "Įkelkite puslapį iš naujo, kad pamatytumėte korteles",
@@ -1063,7 +1062,6 @@
     "stationsDescription": "Kiekviena Deutsche Bahn stotis: peronai su aukščiu ir prieiga be laiptelių, įranga, judumo paslauga ir kas yra prie stoties – iš atvirųjų duomenų.",
     "stationsH1": "Geležinkelio stotys Vokietijoje",
     "crumbStations": "Stotys",
-    "stationDescription": "{name}: artimiausi išvykimai tiesiogiai su keliu, kurie liftai ir eskalatoriai dabar veikia, peronai be laiptų, įranga ir apylinkės – iš atvirųjų duomenų, su šaltiniu ir data.",
     "crumbHome": "Pradžia",
     "crumbMotorways": "Greitkeliai",
     "linksMotorways": "Greitkeliai gyvai",
@@ -1168,7 +1166,8 @@
     "guide": "Išsamus vadovas visiems klientams",
     "clients": "Žingsnis po žingsnio",
     "copy": "Kopijuoti adresą",
-    "copied": "Nukopijuota"
+    "copied": "Nukopijuota",
+    "cards": "Į šio puslapio pavyzdinius klausimus jūsų DI asistentas atsako tik tada, kai ViaFrei prijungtas."
   },
   "next": {
     "label": "Toliau",

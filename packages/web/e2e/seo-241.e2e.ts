@@ -11,7 +11,7 @@
  */
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser } from "playwright";
-import { all } from "@viafrei/design/testing";
+import { all, text as nodeText } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { TITLE_MAX, DESCRIPTION_MAX } from "../src/site/meta.js";
 import { LCL_CREDIT } from "../src/site/lcl-credit.js";
@@ -111,9 +111,9 @@ describe("an exit page's head (#1025), German and English", () => {
       // the head attributes are read and stripped
       expect(r.body).not.toMatch(/data-(title|description|robots|exit|exit-lat|exit-lon)=/);
       // #1173: the h1 is the object's name, which the title names too; the status block says what is reported there now
-      const h1 = one(r.body, /<h1>([^<]*)<\/h1>/)!;
+      const h1 = all(r.body, "main h1").map(nodeText).join("").trim();
       expect(title.includes(h1), `${h1} | ${title}`).toBe(true);
-      expect(r.body).toMatch(/<h1>[^<]+<\/h1>\s*<div class="pagefirst" id="page-first">[\s\S]*?<\/div>\s*<p class="lead motorway__intro">/);
+      expect(r.body).toMatch(/<\/h1>\s*<div class="pagefirst" id="page-first">[\s\S]*?<p class="lead (?:motorway__intro|pagelead)">/);
       // the trail and the graph name the same four steps
       const crumbs = [...(/<nav class="wrap crumbs"[\s\S]*?<\/nav>/.exec(r.body)?.[0] ?? "").matchAll(/<(?:a href="([^"]+)"[^>]*|span aria-current="page"[^>]*)>([^<]*)</g)].map((m) => [m[1] ?? path, decode(m[2] ?? "")]);
       expect(crumbs.length).toBe(4);

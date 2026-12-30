@@ -47,7 +47,8 @@
   "sources": {
     "old": "Stand {t}, möglicherweise veraltet",
     "credits": "Daten: {list}",
-    "creditsMore": "Quellen und Lizenzen"
+    "creditsMore": "Quellen und Lizenzen",
+    "overview": "Quellen dieser Übersicht"
   },
   "refreshed": {
     "ago": "aktualisiert {t}",
@@ -223,9 +224,6 @@
       "quiet": "Auf der {road} ist derzeit nichts gemeldet ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: Sperrungen, Staus und Baustellen an dieser Anschlussstelle, live von der Autobahn GmbH.",
-      "introNow": "Bei {junction} auf der {road} jetzt gemeldet: {counts} ({stand}).",
-      "introQuiet": "Bei {junction} auf der {road} ist derzeit nichts gemeldet ({stand}).",
       "nav": "Weiter auf der {road}",
       "prev": "Vorherige: {junction}",
       "next": "Nächste: {junction}",
@@ -257,7 +255,8 @@
         "one": "{n} Eintrag",
         "other": "{n} Einträge"
       },
-      "showAll": "Alle {n} zeigen"
+      "showAll": "Alle {n} zeigen",
+      "unread": "Diese Angaben sind gerade nicht lesbar."
     },
     "panels": {
       "state": {
@@ -467,6 +466,7 @@
     },
     "rules": {
       "head": "Auf jeder Autobahn",
+      "link": "Auf jeder Autobahn: Tempo, Rettungsgasse, Notruf",
       "speed": "Auf Autobahnen gibt es kein allgemeines Tempolimit, wo kein Schild etwas anderes anordnet; empfohlen ist die Richtgeschwindigkeit 130 km/h. Wer schneller fährt, kann bei einem Unfall mithaften. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Rettungsgasse: Sobald der Verkehr auf Autobahnen und Außerortsstraßen mit mindestens zwei Spuren je Richtung stockt, ist zwischen der äußerst linken und der daneben liegenden Spur eine Gasse frei zu halten — sofort, nicht erst wenn das Blaulicht kommt. (§ 11 Abs. 2 StVO)",
       "numbers": "112 ruft Rettungsdienst und Feuerwehr (europaweit), 110 die Polizei — kostenlos aus jedem Netz, auch ohne Guthaben. (Notrufverordnung (NotrufV))",
@@ -1260,7 +1260,6 @@
         "measuring_site": "Messstelle"
       },
       "enforces": {
-        "speed": "Geschwindigkeit",
         "red_light": "Rotlicht",
         "speed_red_light": "Geschwindigkeit und Rotlicht"
       },
@@ -1302,7 +1301,7 @@
       "source": "Quelle: {s}"
     },
     "ask": {
-      "label": "Fragen Sie Ihren KI-Assistenten",
+      "label": "KI fragen",
       "q": {
         "warnings": "Gibt es gerade eine Unwetterwarnung für {place}?",
         "stations": "Was fährt als Nächstes in {place} ab, und ist es pünktlich?",
@@ -1711,7 +1710,6 @@
     "page": {
       "kicker": "Bahnhof",
       "category": "Bahnhofskategorie {c}",
-      "address": "Adresse",
       "codes": "Kennungen",
       "jump": "Auf dieser Seite",
       "stand": "Stand: {t}"
@@ -1921,7 +1919,6 @@
   },
   "state": {
     "title": "{land}: Autobahnen jetzt, Städte und Fakten",
-    "lead": "{land} auf einen Blick: die Autobahnen jetzt, die größten Städte und die Nachbarländer, aus offenen Daten.",
     "facts": "Fakten",
     "area": "Fläche: {area} km²",
     "capital": "Landeshauptstadt",
@@ -2001,18 +1998,12 @@
     "unavailable": "Die Verkehrsmeldungen konnten gerade nicht gelesen werden."
   },
   "energy": {
-    "chargingLead": "Die Ladestation mit jedem Ladepunkt: Stecker, Leistung und Status, soweit der Betreiber ihn veröffentlicht.",
-    "address": "Adresse",
-    "operator": "Betreiber",
     "points": "Ladepunkte",
     "plug": "Stecker",
     "power": "Leistung",
     "state": "Status",
     "free": "frei",
     "noLive": "Dieser Betreiber veröffentlicht keinen Live-Status: Ob ein Ladepunkt frei ist, ist unbekannt.",
-    "town": "Ort",
-    "land": "Bundesland",
-    "exit": "Nächste Anschlussstelle",
     "nearCharging": "Ladestationen in der Nähe",
     "sources": "Quellen",
     "occupied": "belegt",
@@ -2020,7 +2011,6 @@
     "staleOnly": "Status von {t} — möglicherweise veraltet",
     "type2": "Typ 2",
     "stand": "Stand {t}",
-    "fuelLead": "Die Tankstelle mit Adresse, ihren zuletzt gemeldeten Preisen und dem, was in der Nähe ist.",
     "prices": "Kraftstoffpreise",
     "loading": "Preise werden geladen …",
     "failed": "Die Preise sind gerade nicht abrufbar.",
@@ -2065,8 +2055,6 @@
     "nothing": "nichts gemeldet"
   },
   "road": {
-    "lead": "Sperrungen und Baustellen auf der {road}, aus den Meldungen der Straßenbauverwaltungen und der Polizei.",
-    "leadLand": "Sperrungen und Baustellen auf der {road} in {land}, aus den Meldungen der Straßenbauverwaltungen und der Polizei.",
     "closures": "Sperrungen: {n}",
     "works": "Baustellen: {n}",
     "now": "Jetzt in Kraft",
@@ -2088,7 +2076,6 @@
     "titleNoPlace": "{road}: Sperrung, Baustelle aktuell",
     "facts": {
       "course": "Verlauf der {road}",
-      "through": "Führt durch",
       "junctions": "Kreuzungen und Anschlüsse",
       "motorways": "Autobahnanschlüsse in der Nähe",
       "fuel": "Tankstellen an der {road}",
@@ -2218,6 +2205,10 @@
     "charging": {
       "named": "{name} Ladestation",
       "noun": "Ladestation",
+      "fastNamed": "{name} Schnellladestation",
+      "fastNoun": "Schnellladestation",
+      "parkNamed": "{name} Ladepark",
+      "parkNoun": "Ladepark",
       "descNamed": "{name} Ladestation",
       "descNoun": "Ladestation",
       "titleTown": "{named} {town}, {spot}",
@@ -2272,8 +2263,7 @@
       "titleTown": "{named} {town}, {street}",
       "title": "{named}, {street}",
       "offer": "Adresse, zuletzt bekannte Spritpreise mit Uhrzeit und die Umgebung.",
-      "offerShort": "Zuletzt bekannte Spritpreise mit Uhrzeit.",
-      "aroundClock": "Rund um die Uhr geöffnet."
+      "offerShort": "Zuletzt bekannte Spritpreise mit Uhrzeit."
     }
   },
   "gap": {
@@ -2291,5 +2281,35 @@
     "frost": "Frost",
     "uv": "Hohe UV-Belastung",
     "flood": "Hochwasser oder Tauwetter"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} ist eine Anschlussstelle der {road}.",
+      "interchange": "{name} ist ein Autobahnkreuz der {road}.",
+      "triangle": "{name} ist ein Autobahndreieck der {road}."
+    },
+    "nearest": "Nächste Meldung: {facts}.",
+    "nearestTo": "Nächste Meldung, Richtung {to}: {facts}.",
+    "quiet": "Bis {d} Entfernung ist auf der {road} nichts gemeldet.",
+    "exits": "Benachbarte Anschlüsse der Strecke: {list}.",
+    "joins": "Hier treffen sich diese Autobahnen: {list}.",
+    "town": "Lage: {list}.",
+    "nearTown": "Nächster Ort: {list}.",
+    "address": "Adresse: {list}.",
+    "lines": "Linien: {list}.",
+    "tracks": "Gleise: {list}.",
+    "motorways": "Nächste Autobahnen: {list}.",
+    "stations": "Nächste Bahnhöfe: {list}.",
+    "towns": "Orte an der Strecke: {list}.",
+    "lands": "Die Strecke führt durch diese Länder: {list}.",
+    "closures": "Sperrungen je Autobahn: {list}.",
+    "jams": "Staus je Autobahn: {list}.",
+    "works": "Baustellen je Autobahn: {list}.",
+    "cities": "Größte Städte: {list}.",
+    "landsBeside": "Angrenzende Bundesländer: {list}.",
+    "townsBeside": "Nachbarorte: {list}.",
+    "plugs": "Stecker: {list}.",
+    "junction": "Nächste Anschlussstelle: {list}.",
+    "among": "unter anderem {list}"
   }
 }

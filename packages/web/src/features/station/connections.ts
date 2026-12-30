@@ -32,7 +32,7 @@ export function junctionsOf(nearby: BlockRead | null): readonly { readonly road:
 
 type Neighbour = { readonly slug: string; readonly name: string; readonly metres: number; readonly family: string | null; readonly location: unknown };
 /** The stations near this one, each with a page of its own: itself (by its address or its name) left out, each once, nearest first. */
-function neighboursOf(h: StationHeader, stations: BlockRead | null): readonly Neighbour[] {
+export function neighboursOf(h: Pick<StationHeader, "slug" | "name">, stations: BlockRead | null): readonly Neighbour[] {
   const rows = arr(stations?.data).filter(isObj).flatMap((x): Neighbour[] => {
     const slug = str(x["slug"]);
     const name = str(x["name"]);

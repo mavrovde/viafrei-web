@@ -939,7 +939,6 @@
     },
     "geoipCredit": "Loc aproximativ după adresa IP:",
     "pageTitle": "{place}: închideri, lucrări, trafic acum – ViaFrei",
-    "pageLead": "Tot ce știe ViaFrei acum despre {place} – din date deschise, cu sursa fiecărei cifre.",
     "geoipModified": "extras prelucrat",
     "loadingCards": "Cardurile pentru acest loc se încarcă …",
     "reloadCards": "Reîncărcați pagina pentru a vedea cardurile",
@@ -1063,7 +1062,6 @@
     "stationsDescription": "Fiecare gară Deutsche Bahn: peroane cu înălțime și acces fără trepte, dotări, serviciu de mobilitate și ce se află în jurul gării – din date deschise.",
     "stationsH1": "Gări din Germania",
     "crumbStations": "Gări",
-    "stationDescription": "{name}: următoarele plecări în timp real cu linia, ce lifturi și scări rulante funcționează acum, peroane fără trepte, dotări și împrejurimi – din date deschise, cu sursă și dată.",
     "crumbHome": "Acasă",
     "crumbMotorways": "Autostrăzi",
     "linksMotorways": "Autostrăzi în direct",
@@ -1168,7 +1166,8 @@
     "guide": "Ghidul complet pentru toți clienții",
     "clients": "Pas cu pas pentru",
     "copy": "Copiază adresa",
-    "copied": "Copiat"
+    "copied": "Copiat",
+    "cards": "Asistentul dumneavoastră AI răspunde la întrebările-exemplu de pe această pagină doar când ViaFrei este conectat."
   },
   "next": {
     "label": "Mai departe",

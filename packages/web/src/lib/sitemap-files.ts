@@ -10,16 +10,16 @@ import { DEFAULT_LANG, type Lang } from "../site/pages.js";
 import { readEnv } from "./env.js";
 import { readExits } from "./exit-list.js";
 import { readRoads } from "./road-list.js";
-import { placeSlugsOf, readCatalogue, readMotorwayRoads, sitemapApiCache, stateEntriesOf, stationEntriesOf } from "./sitemap-api.js";
-import { exitsLangXml, motorwaysLangXml, placesLangXml, roadsLangXml, stationsLangXml, statesLangXml } from "../site/sitemaps.js";
+import { fuelEntriesOf, placeSlugsOf, readCatalogue, readMotorwayRoads, sitemapApiCache, stateEntriesOf, stationEntriesOf } from "./sitemap-api.js";
+import { exitsLangXml, fuelLangXml, motorwaysLangXml, placesLangXml, roadsLangXml, stationsLangXml, statesLangXml } from "../site/sitemaps.js";
 import { sitemapInLang, SITEMAP_RETRY_AFTER_S, type SitemapWritten } from "./sitemap-held.js";
 import { SETTINGS } from "./settings.js";
 
 /** The exits' file's Retry-After: its list is the longest read, asked again sooner. */
 const EXITS_RETRY_AFTER_S = SETTINGS.sitemapExitsRetryAfterS;
 
-/** The language files read from the API, in the order the warm-up builds them. Each list reader answers null for an empty list (`placeSlugsOf`, `readMotorwayRoads`, `stationEntriesOf`, `roadEntriesOf`, `stateEntriesOf`): never an empty urlset. */
-export const SITEMAP_FILE_KINDS = ["places", "motorways", "exits", "stations", "roads", "states"] as const;
+/** The language files read from the API, in the order the warm-up builds them. Each list reader answers null for an empty list (`placeSlugsOf`, `readMotorwayRoads`, `stationEntriesOf`, `roadEntriesOf`, `stateEntriesOf`, `fuelEntriesOf`): never an empty urlset. */
+export const SITEMAP_FILE_KINDS = ["places", "motorways", "exits", "stations", "roads", "states", "fuel"] as const;
 export type SitemapFileKind = (typeof SITEMAP_FILE_KINDS)[number];
 
 /** The kept file's key of a kind: one for all languages (`site/sitemaps.ts` `urlsetIn`). */
@@ -58,6 +58,11 @@ const WRITTEN: Readonly<Record<SitemapFileKind, (apiUrl: string) => Promise<Site
     const rows = await readCatalogue(sitemapApiCache(apiUrl), "states");
     const list = rows === null ? null : stateEntriesOf(rows);
     return list === null ? null : { xml: statesLangXml(DEFAULT_LANG, list) };
+  },
+  fuel: async (apiUrl) => {
+    const rows = await readCatalogue(sitemapApiCache(apiUrl), "fuel");
+    const list = rows === null ? null : fuelEntriesOf(rows);
+    return list === null ? null : { xml: fuelLangXml(DEFAULT_LANG, list) };
   },
 };
 

@@ -1,6 +1,6 @@
 /**
- * A charging site's page from viafrei-api renders what today's page renders: its sections in their order, its facts,
- * points and sites nearby, and its around block — headed by the site's operator, street and town, with the site itself
+ * A charging site's page from viafrei-api holds what the main app's page held: its headings, its points and sites nearby,
+ * each of its facts and their links (since viafrei-web#358 in the lead under the status line, not in a list below), and its around block — headed by the site's operator, street and town, with the site itself
  * left out of its own charging card — in every live language. Today's page is RECORDED from the main app's own
  * renderers (`fixtures/todays-charging-outline.json`, whose `_about` names the commit), over a site that mirrors the one this test feeds the API path.
  *
@@ -121,16 +121,23 @@ const pageOf = async (lang: Lang, r: Respond = {}) => {
 };
 
 /** The recorder's own reading of a fragment (the fixture's), applied to the API path's. */
-const SECTIONS = /<h2>|class="(pagefirst|fuelst__wrap|energypage__nolive|energypage__site|energypage__near|energypage__lead|energypage__facts|energypage__src)"/g;
-function outlineOf(html: string): FragmentOutline {
+const SECTIONS = /<h2>|class="(pagefirst|fuelst__wrap|energypage__nolive|energypage__site|energypage__near|lead pagelead|energypage__src)"/g;
+/** The page's sections in their order: what a driver wants to know of the site stands first (viafrei-web#358). */
+const ORDER = ["pagefirst", "lead pagelead", "h2", "fuelst__wrap", "energypage__site", "h2", "energypage__near", "energypage__src", "h2"];
+type Kept = Omit<FragmentOutline, "li" | "facts" | "factLinks" | "sections">;
+/** What the recorded page must still hold as it was; its facts are compared by their values (`factsHeld`). */
+const keptOf = (o: FragmentOutline): Kept => ({ h2: o.h2, links: [...new Set(o.links)].sort(), sources: o.sources, near: o.near, points: o.points });
+/** The values of the recorded facts, without their labels and the distance's place: each stands in the heading or the lead. */
+const factsHeld = (o: FragmentOutline, html: string): readonly string[] => {
+  const said = `${text(first(html, "p.pagelead") ?? { text: "" })} ${first(html, "#energypage")?.attrs["data-h1-name"] ?? ""}`.replace(/[()]/gu, "");
+  return o.facts.map((f) => f.slice(f.indexOf(": ") + 2)).filter((v) => !said.includes(v));
+};
+const sectionsOf = (html: string): readonly string[] => [...html.matchAll(SECTIONS)].map((m) => m[1] ?? "h2");
+function outlineOf(html: string): Kept {
   return {
     h2: all(html, "h2").map((h) => text(h)),
-    sections: [...html.matchAll(SECTIONS)].map((m) => m[1] ?? "h2"),
-    li: all(html, "li").length,
-    links: all(html.replace(/<footer class="energypage__src">[\s\S]*<\/footer>/u, ""), "a").map((a) => a.attrs["href"] ?? ""),
+    links: all(html.replace(/<footer class="energypage__src">[\s\S]*<\/footer>/u, ""), "a").map((a) => a.attrs["href"] ?? "").sort(), // each once: the recorded page had its map link twice
     sources: all(html, ".energypage__src p").length,
-    facts: all(html, ".energypage__facts li").map((l) => text(l)),
-    factLinks: all(html, ".energypage__facts a").map((a) => a.attrs["href"] ?? ""),
     near: all(html, ".energypage__near li a").map((a) => a.attrs["href"] ?? ""),
     points: all(html, "table.evpts tbody tr").map((r) => all(r, "td").map((d) => text(d))),
   };
@@ -153,12 +160,15 @@ describe("the recording", () => {
 });
 
 describe("the page's fragment against today's", () => {
-  it.each([...LIVE_LANGS])("%s: the h2 outline, the order of the sections, the facts, the points, the sites nearby, the li count, the body links and the source lines", async (lang) => {
-    expect(outlineOf(await fragmentOf(lang))).toEqual(TODAY.fragment[lang]);
+  it.each([...LIVE_LANGS])("%s: the headings, each fact with its link, the points, the sites nearby and the source lines, what a driver wants first", async (lang) => {
+    const html = await fragmentOf(lang);
+    expect(outlineOf(html)).toEqual(keptOf(TODAY.fragment[lang]!));
+    expect(factsHeld(TODAY.fragment[lang]!, html)).toEqual([]);
+    expect(sectionsOf(html)).toEqual(ORDER);
   });
 
   it("mutants: the sites nearby or the whereabouts not read, or the table dropped, are caught", async () => {
-    const today = TODAY.fragment["de"];
+    const today = keptOf(TODAY.fragment["de"]!);
     const reads = async (o: { near?: boolean; location?: boolean }) => {
       const { cache } = cacheOf();
       const site = await cache.get(CHARGING_SITE_PATH, { chargingId: SLUG }, { apiLang: "de" });
@@ -175,6 +185,7 @@ describe("the page's fragment against today's", () => {
     expect(outlineOf(await reads({}))).toEqual(today);
     expect(outlineOf(await reads({ near: false }))).not.toEqual(today);
     expect(outlineOf(await reads({ location: false }))).not.toEqual(today);
+    expect(factsHeld(TODAY.fragment["de"]!, await reads({ location: false }))).toHaveLength(2);
     const noTable = (await reads({})).replace(/<h2>[^<]*<\/h2><div class="fuelst__wrap">[\s\S]*?<\/table><\/div>/u, "");
     expect(outlineOf(noTable)).not.toEqual(today);
   });
@@ -334,9 +345,9 @@ describe("the around block's cards against today's", () => {
 });
 
 describe("missing and stale data: the page says what it knows, never invents", () => {
-  it("the whereabouts not answered: no town in the heading or the facts, the around block headed by the site alone", async () => {
+  it("the whereabouts not answered: no Land or junction in the lead, the around block headed by the site alone", async () => {
     const a = await pageOf("de", { describeLocation: () => problem(503, "unavailable") });
-    expect(all(a.head.html, ".energypage__facts li").map((l) => text(l))).toEqual(["Adresse: Ludwigstr. 6, 50667 Köln", "Betreiber: TankE GmbH"]);
+    expect(text(first(a.head.html, "p.pagelead")!)).toBe("2 Ladepunkte (bis 22 kW). Stecker: Typ 2. Adresse: Ludwigstr. 6, 50667 Köln.");
     if (a.area.kind !== "ok") throw new Error(`no area: ${a.area.kind}`);
     expect(text(first(a.area.html, "h2")!)).toBe(headingNear("de", "TankE GmbH, Ludwigstr."));
   });

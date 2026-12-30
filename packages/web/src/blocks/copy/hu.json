@@ -47,7 +47,8 @@
   "sources": {
     "old": "Állapot: {t}, elavult lehet",
     "credits": "Adatok: {list}",
-    "creditsMore": "Források és licencek"
+    "creditsMore": "Források és licencek",
+    "overview": "Az áttekintés forrásai"
   },
   "refreshed": {
     "ago": "frissítve {t}",
@@ -223,9 +224,6 @@
       "quiet": "Most nincs bejelentés – {road} ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: lezárások, dugók és útfelújítások ennél a csomópontnál, élőben az autópálya-üzemeltetőtől.",
-      "introNow": "{junction} ({road}) – most bejelentve: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – jelenleg nincs bejelentés ({stand}).",
       "nav": "A(z) {road} mentén",
       "prev": "Előző: {junction}",
       "next": "Következő: {junction}",
@@ -257,7 +255,8 @@
         "one": "{n} tétel",
         "other": "{n} tétel"
       },
-      "showAll": "Összes mutatása ({n})"
+      "showAll": "Összes mutatása ({n})",
+      "unread": "Ezek az adatok most nem olvashatók."
     },
     "panels": {
       "state": {
@@ -467,6 +466,7 @@
     },
     "rules": {
       "head": "Minden autópályán",
+      "link": "Minden autópályán: sebesség, mentősáv, segélyhívó számok",
       "speed": "Az autópályán nincs általános sebességkorlátozás, ahol tábla mást nem mond; az ajánlott sebesség 130 km/h. Aki gyorsabban hajt, baleset esetén részben felelőssé válhat. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Mentősáv: amint a forgalom lelassul egy irányonként legalább kétsávos autópályán vagy országúton, hagyjon szabad sávot a bal szélső sáv és a mellette lévő között — azonnal, nem csak amikor a kék fény megérkezik. (§ 11 Abs. 2 StVO)",
       "numbers": "A 112 a mentőket és a tűzoltóságot éri el (Európa-szerte), a 110 a rendőrséget — ingyen, bármely hálózatról, egyenlegtől függetlenül. (Notrufverordnung (NotrufV))",
@@ -1260,7 +1260,6 @@
         "measuring_site": "Mérőhely"
       },
       "enforces": {
-        "speed": "sebesség",
         "red_light": "piros jelzés",
         "speed_red_light": "sebesség és piros jelzés"
       },
@@ -1302,7 +1301,7 @@
       "source": "Forrás: {s}"
     },
     "ask": {
-      "label": "Kérdezze meg MI-asszisztensét",
+      "label": "Kérdezze az MI-t",
       "q": {
         "warnings": "Van most viharos időjárásra vonatkozó figyelmeztetés {place} területén?",
         "stations": "Mi indul legközelebb {place} területén, és pontos-e?",
@@ -1711,7 +1710,6 @@
     "page": {
       "kicker": "Pályaudvar",
       "category": "Pályaudvar-kategória: {c}",
-      "address": "Cím",
       "codes": "Azonosítók",
       "jump": "Ezen az oldalon",
       "stand": "Állapot: {t}"
@@ -1921,7 +1919,6 @@
   },
   "state": {
     "title": "{land}: autópályák most, városok és tények",
-    "lead": "{land} egy pillantással: az autópályák most, a legnagyobb városok és a szomszédos tartományok, nyílt adatokból.",
     "facts": "Tények",
     "area": "Terület: {area} km²",
     "capital": "Tartományi főváros",
@@ -2001,18 +1998,12 @@
     "unavailable": "A forgalmi bejelentéseket most nem sikerült beolvasni."
   },
   "energy": {
-    "chargingLead": "A töltőállomás minden töltőponttal: csatlakozó, teljesítmény és állapot, amennyiben az üzemeltető közzéteszi.",
-    "address": "Cím",
-    "operator": "Üzemeltető",
     "points": "Töltőpontok",
     "plug": "Csatlakozó",
     "power": "Teljesítmény",
     "state": "Állapot",
     "free": "szabad",
     "noLive": "Ez az üzemeltető nem tesz közzé élő állapotot: nem ismert, hogy egy töltőpont szabad-e.",
-    "town": "Település",
-    "land": "Szövetségi tartomány",
-    "exit": "Legközelebbi csomópont",
     "nearCharging": "Töltőállomások a közelben",
     "sources": "Források",
     "occupied": "foglalt",
@@ -2020,7 +2011,6 @@
     "staleOnly": "állapot ideje: {t} — esetleg elavult",
     "type2": "2-es típus",
     "stand": "állapot: {t}",
-    "fuelLead": "A benzinkút a címével, a legutóbb jelentett árakkal és azzal, ami a közelben van.",
     "prices": "Üzemanyagárak",
     "loading": "Árak betöltése …",
     "failed": "Az árak most nem kérhetők le.",
@@ -2065,8 +2055,6 @@
     "nothing": "nincs bejelentés"
   },
   "road": {
-    "lead": "Lezárások és útépítések a(z) {road} úton, a közútkezelők és a rendőrség közleményei alapján.",
-    "leadLand": "Lezárások és útépítések a(z) {road} úton ({land} tartomány), a közútkezelők és a rendőrség közleményei alapján.",
     "closures": "Lezárások: {n}",
     "works": "Útépítések: {n}",
     "now": "Most érvényes",
@@ -2088,7 +2076,6 @@
     "titleNoPlace": "{road}: aktuális lezárások és útépítések",
     "facts": {
       "course": "A(z) {road} út vonala",
-      "through": "Áthalad ezeken",
       "junctions": "Csomópontok",
       "motorways": "Autópálya-csomópontok a közelben",
       "fuel": "Benzinkutak a(z) {road} út mentén",
@@ -2218,6 +2205,10 @@
     "charging": {
       "named": "{name} töltőállomás",
       "noun": "Töltőállomás",
+      "fastNamed": "{name} gyorstöltő állomás",
+      "fastNoun": "Gyorstöltő állomás",
+      "parkNamed": "{name} töltőpark",
+      "parkNoun": "Töltőpark",
       "descNamed": "{name} töltőállomás",
       "descNoun": "Töltőállomás",
       "titleTown": "{named}, {town}, {spot}",
@@ -2272,8 +2263,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "cím, a legutóbb ismert üzemanyagárak időponttal és a környék.",
-      "offerShort": "a legutóbb ismert üzemanyagárak időponttal.",
-      "aroundClock": "Éjjel-nappal nyitva."
+      "offerShort": "a legutóbb ismert üzemanyagárak időponttal."
     }
   },
   "gap": {
@@ -2291,5 +2281,35 @@
     "frost": "Fagy",
     "uv": "Erős UV-sugárzás",
     "flood": "Árvíz vagy olvadás"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} az {road} autópálya csomópontja.",
+      "interchange": "{name} autópálya-csomópont az {road} autópályán.",
+      "triangle": "{name} háromágú autópálya-csomópont az {road} autópályán."
+    },
+    "nearest": "Legközelebbi jelentés: {facts}.",
+    "nearestTo": "Legközelebbi jelentés, irány: {to}: {facts}.",
+    "quiet": "Az {road} autópályán {d} távolságon belül nincs jelentés.",
+    "exits": "Szomszédos csomópontok az autópályán: {list}.",
+    "joins": "Az itt találkozó autópályák: {list}.",
+    "town": "Fekvés: {list}.",
+    "nearTown": "Legközelebbi település: {list}.",
+    "address": "Cím: {list}.",
+    "lines": "Vonalak: {list}.",
+    "tracks": "Vágányok: {list}.",
+    "motorways": "Legközelebbi autópályák: {list}.",
+    "stations": "Legközelebbi állomások: {list}.",
+    "towns": "Települések az út mentén: {list}.",
+    "lands": "Az út ezeken a tartományokon halad át: {list}.",
+    "closures": "Lezárások autópályánként: {list}.",
+    "jams": "Torlódások autópályánként: {list}.",
+    "works": "Útépítések autópályánként: {list}.",
+    "cities": "Legnagyobb városok: {list}.",
+    "landsBeside": "Szomszédos tartományok: {list}.",
+    "townsBeside": "Szomszédos települések: {list}.",
+    "plugs": "Csatlakozók: {list}.",
+    "junction": "Legközelebbi csomópont: {list}.",
+    "among": "többek között {list}"
   }
 }

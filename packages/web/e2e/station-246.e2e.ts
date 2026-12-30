@@ -198,7 +198,7 @@ describe("2.4.6 P0 (a): a part past the page's deadline loads in place", () => {
   it("the live part held past the deadline: the page answers 200 with its loading block, then the board stands in its place", async () => {
     // every read of the live part: the departures, the arrivals and the lifts
     holdLive = 3;
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: PERSON_UA });
     ctx.setDefaultTimeout(2000);
     const page = await ctx.newPage();
     const res = await page.goto(`${SLOW}${stationPath("de", "koeln-hbf")}`, { waitUntil: "domcontentloaded" });

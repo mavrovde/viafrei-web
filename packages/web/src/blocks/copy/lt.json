@@ -55,7 +55,8 @@
   "sources": {
     "old": "Duomenys: {t}, gali būti pasenę",
     "credits": "Duomenys: {list}",
-    "creditsMore": "Šaltiniai ir licencijos"
+    "creditsMore": "Šaltiniai ir licencijos",
+    "overview": "Šios apžvalgos šaltiniai"
   },
   "refreshed": {
     "ago": "atnaujinta {t}",
@@ -241,9 +242,6 @@
       "quiet": "Greitkelyje {road} šiuo metu nieko nepranešta ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: uždarymai, spūstys ir kelio darbai prie šios sankryžos, gyvai iš greitkelių operatoriaus.",
-      "introNow": "{junction} ({road}) – dabar pranešta: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – šiuo metu nieko nepranešta ({stand}).",
       "nav": "Palei greitkelį {road}",
       "prev": "Ankstesnė: {junction}",
       "next": "Kita: {junction}",
@@ -277,7 +275,8 @@
         "many": "{n} įrašo",
         "other": "{n} įrašų"
       },
-      "showAll": "Rodyti visus ({n})"
+      "showAll": "Rodyti visus ({n})",
+      "unread": "Šių duomenų šiuo metu negalima perskaityti."
     },
     "panels": {
       "state": {
@@ -491,6 +490,7 @@
     },
     "rules": {
       "head": "Kiekviename greitkelyje",
+      "link": "Kiekvienoje automagistralėje: greitis, gelbėtojų koridorius, pagalbos numeriai",
       "speed": "Greitkelyje nėra bendro greičio apribojimo, kur ženklas nenurodo kitaip; rekomenduojamas greitis – 130 km/h. Važiuojant greičiau, per avariją galite prisiimti dalį atsakomybės. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Gelbėjimo koridorius: kai tik eismas sulėtėja greitkelyje ar užmiesčio kelyje su bent dviem eismo juostomis viena kryptimi, palikite laisvą koridorių tarp kairiausios juostos ir šalia jos esančios — iš karto, o ne tik atvykus švyturėliams. (§ 11 Abs. 2 StVO)",
       "numbers": "112 – greitoji pagalba ir ugniagesiai (visoje Europoje), 110 – policija — nemokamai iš bet kurio tinklo, su sąskaitos likučiu ar be jo. (Notrufverordnung (NotrufV))",
@@ -1335,7 +1335,6 @@
         "measuring_site": "Matavimo vieta"
       },
       "enforces": {
-        "speed": "greitis",
         "red_light": "raudonas šviesoforo signalas",
         "speed_red_light": "greitis ir raudonas signalas"
       },
@@ -1377,7 +1376,7 @@
       "source": "Šaltinis: {s}"
     },
     "ask": {
-      "label": "Paklauskite savo DI asistento",
+      "label": "Klauskite DI",
       "q": {
         "warnings": "Ar vietovėje {place} šiuo metu galioja įspėjimas apie pavojingus orus?",
         "stations": "Kas artimiausiu metu išvyksta vietovėje {place} ir ar laiku?",
@@ -1805,7 +1804,6 @@
     "page": {
       "kicker": "Stotis",
       "category": "Stoties kategorija {c}",
-      "address": "Adresas",
       "codes": "Identifikatoriai",
       "jump": "Šiame puslapyje",
       "stand": "Duomenys: {t}"
@@ -2015,7 +2013,6 @@
   },
   "state": {
     "title": "{land}: greitkeliai dabar, miestai ir faktai",
-    "lead": "{land} trumpai: greitkeliai dabar, didžiausi miestai ir kaimyninės žemės, iš atvirųjų duomenų.",
     "facts": "Faktai",
     "area": "Plotas: {area} km²",
     "capital": "Žemės sostinė",
@@ -2095,18 +2092,12 @@
     "unavailable": "Eismo pranešimų ką tik nepavyko nuskaityti."
   },
   "energy": {
-    "chargingLead": "Įkrovimo stotelė su kiekvienu įkrovimo tašku: jungtis, galia ir būsena, kiek ją skelbia operatorius.",
-    "address": "Adresas",
-    "operator": "Operatorius",
     "points": "Įkrovimo taškai",
     "plug": "Jungtis",
     "power": "Galia",
     "state": "Būsena",
     "free": "laisvas",
     "noLive": "Šis operatorius neskelbia būsenos realiuoju laiku: ar įkrovimo taškas laisvas, nežinoma.",
-    "town": "Vietovė",
-    "land": "Federacinė žemė",
-    "exit": "Artimiausia sankryža",
     "nearCharging": "Įkrovimo stotelės netoliese",
     "sources": "Šaltiniai",
     "occupied": "užimta",
@@ -2114,7 +2105,6 @@
     "staleOnly": "būsena iš {t} — gali būti pasenusi",
     "type2": "2 tipas",
     "stand": "duomenys: {t}",
-    "fuelLead": "Degalinė su adresu, paskutinėmis praneštomis kainomis ir tuo, kas yra netoliese.",
     "prices": "Degalų kainos",
     "loading": "Kainos įkeliamos …",
     "failed": "Kainų šiuo metu gauti nepavyksta.",
@@ -2159,8 +2149,6 @@
     "nothing": "nieko nepranešta"
   },
   "road": {
-    "lead": "Uždarymai ir kelio darbai kelyje {road} pagal kelių administracijų ir policijos pranešimus.",
-    "leadLand": "Uždarymai ir kelio darbai kelyje {road} (žemė {land}) pagal kelių administracijų ir policijos pranešimus.",
     "closures": "Uždarymai: {n}",
     "works": "Kelio darbai: {n}",
     "now": "Galioja dabar",
@@ -2182,7 +2170,6 @@
     "titleNoPlace": "{road}: dabartiniai uždarymai ir kelio darbai",
     "facts": {
       "course": "Kelio {road} trasa",
-      "through": "Eina per",
       "junctions": "Sankryžos",
       "motorways": "Automagistralių sankryžos netoliese",
       "fuel": "Degalinės prie kelio {road}",
@@ -2314,6 +2301,10 @@
     "charging": {
       "named": "Įkrovimo stotelė {name}",
       "noun": "Įkrovimo stotelė",
+      "fastNamed": "Greitojo įkrovimo stotelė {name}",
+      "fastNoun": "Greitojo įkrovimo stotelė",
+      "parkNamed": "Įkrovimo parkas {name}",
+      "parkNoun": "Įkrovimo parkas",
       "descNamed": "Įkrovimo stotelė {name}",
       "descNoun": "Įkrovimo stotelė",
       "titleTown": "{named}, {town}, {spot}",
@@ -2368,8 +2359,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adresas, paskutinės žinomos degalų kainos su laiku ir apylinkės.",
-      "offerShort": "paskutinės žinomos degalų kainos su laiku.",
-      "aroundClock": "Atidaryta visą parą."
+      "offerShort": "paskutinės žinomos degalų kainos su laiku."
     }
   },
   "gap": {
@@ -2387,5 +2377,35 @@
     "frost": "Šalna ir šaltis",
     "uv": "Stipri UV spinduliuotė",
     "flood": "Potvynis ar atodrėkis"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} yra {road} sankryža.",
+      "interchange": "{name} yra greitkelių sankryža kelyje {road}.",
+      "triangle": "{name} yra trišakė greitkelių sankryža kelyje {road}."
+    },
+    "nearest": "Artimiausias pranešimas: {facts}.",
+    "nearestTo": "Artimiausias pranešimas, kryptis {to}: {facts}.",
+    "quiet": "Kelyje {road} iki {d} atstumu nieko nepranešta.",
+    "exits": "Gretimos greitkelio sankryžos: {list}.",
+    "joins": "Čia susitinkantys greitkeliai: {list}.",
+    "town": "Vieta: {list}.",
+    "nearTown": "Artimiausia gyvenvietė: {list}.",
+    "address": "Adresas: {list}.",
+    "lines": "Linijos: {list}.",
+    "tracks": "Keliai prie peronų: {list}.",
+    "motorways": "Artimiausi greitkeliai: {list}.",
+    "stations": "Artimiausios stotys: {list}.",
+    "towns": "Gyvenvietės prie kelio: {list}.",
+    "lands": "Kelias eina per federalines žemes: {list}.",
+    "closures": "Uždarymai pagal greitkelius: {list}.",
+    "jams": "Spūstys pagal greitkelius: {list}.",
+    "works": "Kelio darbai pagal greitkelius: {list}.",
+    "cities": "Didžiausi miestai: {list}.",
+    "landsBeside": "Gretimos federalinės žemės: {list}.",
+    "townsBeside": "Gretimos vietovės: {list}.",
+    "plugs": "Jungtys: {list}.",
+    "junction": "Artimiausia sankryža: {list}.",
+    "among": "be kita ko, {list}"
   }
 }

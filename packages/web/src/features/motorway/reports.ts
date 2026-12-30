@@ -17,6 +17,7 @@ import { familiesOfSituation, sourcesOfSituation } from "../situation/sources.js
 import { staleOf } from "./card-parts.js";
 import { CARD_ORDER, type Conditions, countsOf, type RoadStatusItem } from "./conditions.js";
 import type { SwitchedBlock } from "./detours.js";
+import type { Heard } from "./heard.js";
 import type { PlacedReport, RoadCounts } from "./junctions.js";
 import { isPlannedClosure, plannedSituation } from "./planned.js";
 
@@ -28,12 +29,12 @@ export type JunctionHref = (name: string, no: string | null | undefined) => stri
  * jams and the roadworks always stand, an empty one saying "none" (it folds into the quiet line), and a road-wide count
  * beyond the rows listed is said ("and N more"); the further warnings only when there are any.
  */
-function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: RoadCounts & { readonly warnings: number }, r: BlockRead & { readonly more?: boolean }, now: Date, junctionHref: JunctionHref = () => null, you: PageYou | null = null): { readonly cards: string[]; readonly foot: string } {
+function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: RoadCounts & { readonly warnings: number }, r: BlockRead & { readonly more?: boolean }, heard: Pick<Heard, "gap" | "reports">, now: Date, junctionHref: JunctionHref = () => null, you: PageYou | null = null): { readonly cards: string[]; readonly foot: string } {
   const c = BLOCKS_COPY[lang].mw;
   const fresh = freshHtml(lang, r, now, MOTORWAY_STAND_FAMILY);
   const at = atOf(r);
   const jams = jamsOf(r.data);
-  const gap = lacksSources(r);
+  const { gap } = heard;
   const out: string[] = [];
   let unplaced = 0;
   for (const kind of CARD_ORDER) {
@@ -50,7 +51,8 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
       if (cutHere) out.push(cardHtml(lang, kind, c.cards.kind[kind], null, fresh, all, cut));
       // a source did not answer: no kind is said to have none, and the first card says why
       else if (gap && kind === "closures") out.push(cardHtml(lang, kind, c.cards.kind[kind], null, fresh, `<p class="motorway__none">${esc(BLOCKS_COPY[lang].gap.note)}</p>`));
-      else if (!gap && kind !== "warnings") out.push(cardHtml(lang, kind, c.cards.kind[kind], 0, fresh, `<p class="motorway__none">${esc(c.page.noneHere)}</p>`));
+      // the messages' card lists one: it is not said here that there is none
+      else if (!gap && kind !== "warnings" && heard.reports[kind] === 0) out.push(cardHtml(lang, kind, c.cards.kind[kind], 0, fresh, `<p class="motorway__none">${esc(c.page.noneHere)}</p>`));
       continue;
     }
     const items = rows.map(({ s, anchor }) => {
@@ -113,9 +115,9 @@ function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string
 }
 
 /** The live cards of a fresh answer: the reports' cards and the planned closures; none for an old one. */
-export function liveCards(lang: Lang, d: Conditions, placed: readonly PlacedReport[], cond: BlockRead, now: Date, junctionHref: JunctionHref, you: PageYou | null = null): { readonly cards: string[]; readonly foot: string } {
+export function liveCards(lang: Lang, d: Conditions, placed: readonly PlacedReport[], cond: BlockRead, heard: Heard, now: Date, junctionHref: JunctionHref, you: PageYou | null = null): { readonly cards: string[]; readonly foot: string } {
   if (cond.stale) return { cards: [], foot: "" };
-  const live = situationCards(lang, placed, countsOf(d, now), cond, now, junctionHref, you);
+  const live = situationCards(lang, placed, countsOf(d, now), cond, heard, now, junctionHref, you);
   return { cards: [...live.cards, plannedCard(lang, d, cond, now)], foot: live.foot };
 }
 

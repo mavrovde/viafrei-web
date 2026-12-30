@@ -63,7 +63,7 @@ describe("one chip on every surface that shows the address (#1003)", () => {
 
   it("the connect page and the 'connected in 60 seconds' block print the address through the chip, and no runtime file prints it any other way", () => {
     expect(read("layouts/ConnectPage.astro")).toContain('set:html={endpointChipHtml(lang, "connect")}');
-    expect(read("components/Start.astro")).toContain("set:html={endpointChipHtml(lang, source)}");
+    expect(read("components/Start.astro")).toContain('set:html={endpointChipHtml(lang, "home")}');
     for (const f of ["layouts/ConnectPage.astro", "components/Start.astro", "components/Hero.astro", "components/Footer.astro"]) expect(read(f), f).not.toContain("{MCP_ENDPOINT}");
     const extras = appSource("packages/digest/src/presentation/motorway-extras-html.ts")!;
     expect(extras).toContain('${endpointChipOf(lang, "motorway")}');

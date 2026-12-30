@@ -66,10 +66,10 @@ describe("#1095 a station page's head is written for search", () => {
         const description = all(r.body, 'meta[name="description"]').map((e) => e.attrs.content);
         expect(description).toHaveLength(1);
         expect(description[0]?.startsWith(c.name)).toBe(true);
-        expect(all(r.body, "h1").map(nodeText)).toEqual([c.name]);
-        const lead = all(r.body, "p.stpage__intro").map(nodeText);
+        expect(all(r.body, "h1").map((h) => nodeText(h).split(":")[0])).toEqual([c.name]);
+        const lead = all(r.body, "p.pagelead").map(nodeText);
         expect(lead).toHaveLength(1);
-        expect(lead[0]).toContain(`${c.name}, ${c.land[lang]}`);
+        expect(lead[0]).toContain(`${c.city}, ${c.land[lang]}`);
         // crawlable: the bare page is indexed (its fuel card makes it noarchive, never noindex)
         expect(r.body).not.toMatch(/<meta name="robots" content="[^"]*noindex/u);
 

@@ -4,11 +4,15 @@
  * English's, and each counted word with the plural forms its language's rules select for a whole number. The
  * exceptions are declared below, each with its reason; an exception that no longer holds fails too.
  */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { BLOCKS_COPY, plural, type Plural } from "../src/blocks/copy.js";
 import { TAGS } from "../src/lib/dates.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 
+const SRC = fileURLToPath(new URL("../src", import.meta.url));
 const FORMS = new Set(["zero", "one", "two", "few", "many", "other"]);
 const isPlural = (v: unknown): v is Plural =>
   v !== null && typeof v === "object" && !Array.isArray(v) && "other" in v && Object.keys(v).every((k) => FORMS.has(k));
@@ -56,6 +60,13 @@ function wholeForms(lang: Lang): Set<string> {
 const EN = leaves(BLOCKS_COPY.en);
 
 describe("the blocks copy", () => {
+  it("Ukrainian writes one apostrophe, ’, in every catalogue of the site", () => {
+    const files = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("uk.json"));
+    expect(files.length).toBeGreaterThan(3);
+    for (const f of files) expect(readFileSync(join(SRC, f), "utf8").match(/\p{Script=Cyrillic}+['ʼ]\p{Script=Cyrillic}+/gu) ?? [], f).toEqual([]);
+    const words = [...leaves(BLOCKS_COPY.uk).values()].flatMap(stringsOf);
+    expect(words.filter((x) => /\p{Script=Cyrillic}['ʼ]\p{Script=Cyrillic}/u.test(x))).toEqual([]);
+  });
   it("has a catalogue for every live language", () => {
     expect(Object.keys(BLOCKS_COPY).sort()).toEqual([...LIVE_LANGS].sort());
     expect(LIVE_LANGS.length).toBe(22);

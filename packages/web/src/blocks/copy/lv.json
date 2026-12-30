@@ -51,7 +51,8 @@
   "sources": {
     "old": "Dati uz: {t}, var būt novecojuši",
     "credits": "Dati: {list}",
-    "creditsMore": "Avoti un licences"
+    "creditsMore": "Avoti un licences",
+    "overview": "Šī pārskata avoti"
   },
   "refreshed": {
     "ago": "atjaunināta {t}",
@@ -232,9 +233,6 @@
       "quiet": "Uz {road} pašlaik nekas nav ziņots ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: slēgšana, sastrēgumi un ceļa darbi pie šī mezgla, tiešsaistē no autobāņu operatora.",
-      "introNow": "{junction} ({road}) – tagad ziņots: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – pašlaik nekas nav ziņots ({stand}).",
       "nav": "Pa autobāni {road}",
       "prev": "Iepriekšējā: {junction}",
       "next": "Nākamā: {junction}",
@@ -267,7 +265,8 @@
         "one": "{n} ieraksts",
         "other": "{n} ieraksti"
       },
-      "showAll": "Rādīt visus ({n})"
+      "showAll": "Rādīt visus ({n})",
+      "unread": "Šos datus pašlaik nevar nolasīt."
     },
     "panels": {
       "state": {
@@ -479,6 +478,7 @@
     },
     "rules": {
       "head": "Uz katra autobāna",
+      "link": "Uz katras automaģistrāles: ātrums, glābēju koridors, ārkārtas tālruņi",
       "speed": "Uz autobāna nav vispārēja ātruma ierobežojuma, kur zīme nenosaka citādi; ieteicamais ātrums ir 130 km/h. Braucot ātrāk, avārijā jūs varat uzņemties daļu atbildības. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Glābšanas koridors: tiklīdz satiksme palēninās uz autobāna vai ārpilsētas ceļa ar vismaz divām joslām katrā virzienā, atstājiet brīvu joslu starp kreisāko joslu un blakus esošo — nekavējoties, nevis tikai tad, kad ierodas bākugunis. (§ 11 Abs. 2 StVO)",
       "numbers": "112 – neatliekamā medicīniskā palīdzība un ugunsdzēsēji (visā Eiropā), 110 – policija — bez maksas no jebkura tīkla, ar vai bez kredīta. (Notrufverordnung (NotrufV))",
@@ -1300,7 +1300,6 @@
         "measuring_site": "Mērīšanas vieta"
       },
       "enforces": {
-        "speed": "ātrums",
         "red_light": "sarkanā gaisma",
         "speed_red_light": "ātrums un sarkanā gaisma"
       },
@@ -1342,7 +1341,7 @@
       "source": "Avots: {s}"
     },
     "ask": {
-      "label": "Pajautājiet savam MI asistentam",
+      "label": "Jautājiet MI",
       "q": {
         "warnings": "Vai vietā {place} pašlaik ir spēkā brīdinājums par bīstamiem laikapstākļiem?",
         "stations": "Kas nākamais atiet vietā {place}, un vai tas ir laikā?",
@@ -1768,7 +1767,6 @@
     "page": {
       "kicker": "Stacija",
       "category": "Stacijas kategorija {c}",
-      "address": "Adrese",
       "codes": "Identifikatori",
       "jump": "Šajā lapā",
       "stand": "Dati uz {t}"
@@ -1978,7 +1976,6 @@
   },
   "state": {
     "title": "{land}: automaģistrāles tagad, pilsētas un fakti",
-    "lead": "{land} īsumā: automaģistrāles tagad, lielākās pilsētas un kaimiņu federālās zemes, no atvērtajiem datiem.",
     "facts": "Fakti",
     "area": "Platība: {area} km²",
     "capital": "Federālās zemes galvaspilsēta",
@@ -2058,18 +2055,12 @@
     "unavailable": "Satiksmes ziņojumus tikko neizdevās nolasīt."
   },
   "energy": {
-    "chargingLead": "Uzlādes stacija ar katru uzlādes punktu: savienotājs, jauda un statuss, ciktāl operators to publicē.",
-    "address": "Adrese",
-    "operator": "Operators",
     "points": "Uzlādes punkti",
     "plug": "Savienotājs",
     "power": "Jauda",
     "state": "Statuss",
     "free": "brīvs",
     "noLive": "Šis operators nepublicē statusu reāllaikā: nav zināms, vai uzlādes punkts ir brīvs.",
-    "town": "Apdzīvota vieta",
-    "land": "Federālā zeme",
-    "exit": "Tuvākais mezgls",
     "nearCharging": "Uzlādes stacijas tuvumā",
     "sources": "Avoti",
     "occupied": "aizņemts",
@@ -2077,7 +2068,6 @@
     "staleOnly": "statuss no {t} — var būt novecojis",
     "type2": "2. tips",
     "stand": "dati uz: {t}",
-    "fuelLead": "Degvielas uzpildes stacija ar adresi, pēdējām paziņotajām cenām un to, kas ir tuvumā.",
     "prices": "Degvielas cenas",
     "loading": "Ielādē cenas …",
     "failed": "Cenas pašlaik nevar iegūt.",
@@ -2122,8 +2112,6 @@
     "nothing": "nekas nav ziņots"
   },
   "road": {
-    "lead": "Slēgšanas un ceļa darbi uz ceļa {road} pēc ceļu pārvalžu un policijas paziņojumiem.",
-    "leadLand": "Slēgšanas un ceļa darbi uz ceļa {road} (federālā zeme {land}) pēc ceļu pārvalžu un policijas paziņojumiem.",
     "closures": "Slēgšanas: {n}",
     "works": "Ceļa darbi: {n}",
     "now": "Spēkā tagad",
@@ -2145,7 +2133,6 @@
     "titleNoPlace": "{road}: aktuālās slēgšanas un ceļa darbi",
     "facts": {
       "course": "Ceļa {road} maršruts",
-      "through": "Iet cauri",
       "junctions": "Krustojumi un mezgli",
       "motorways": "Automaģistrāļu mezgli tuvumā",
       "fuel": "Degvielas uzpildes stacijas pie ceļa {road}",
@@ -2276,6 +2263,10 @@
     "charging": {
       "named": "Uzlādes stacija {name}",
       "noun": "Uzlādes stacija",
+      "fastNamed": "Ātrās uzlādes stacija {name}",
+      "fastNoun": "Ātrās uzlādes stacija",
+      "parkNamed": "Uzlādes parks {name}",
+      "parkNoun": "Uzlādes parks",
       "descNamed": "Uzlādes stacija {name}",
       "descNoun": "Uzlādes stacija",
       "titleTown": "{named}, {town}, {spot}",
@@ -2330,8 +2321,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adrese, pēdējās zināmās degvielas cenas ar laiku un apkārtne.",
-      "offerShort": "pēdējās zināmās degvielas cenas ar laiku.",
-      "aroundClock": "Atvērta visu diennakti."
+      "offerShort": "pēdējās zināmās degvielas cenas ar laiku."
     }
   },
   "gap": {
@@ -2349,5 +2339,35 @@
     "frost": "Sals",
     "uv": "Augsts UV starojums",
     "flood": "Plūdi vai atkusnis"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} ir mezgls uz {road}.",
+      "interchange": "{name} ir autobānu krustojums uz {road}.",
+      "triangle": "{name} ir trīszaru autobānu krustojums uz {road}."
+    },
+    "nearest": "Tuvākais ziņojums: {facts}.",
+    "nearestTo": "Tuvākais ziņojums, virziens {to}: {facts}.",
+    "quiet": "Uz {road} līdz {d} attālumā nekas nav ziņots.",
+    "exits": "Blakus esošie mezgli uz autobāņa: {list}.",
+    "joins": "Autobāņi, kas šeit satiekas: {list}.",
+    "town": "Atrašanās vieta: {list}.",
+    "nearTown": "Tuvākā apdzīvotā vieta: {list}.",
+    "address": "Adrese: {list}.",
+    "lines": "Līnijas: {list}.",
+    "tracks": "Sliežu ceļi: {list}.",
+    "motorways": "Tuvākie autobāņi: {list}.",
+    "stations": "Tuvākās stacijas: {list}.",
+    "towns": "Apdzīvotās vietas pie ceļa: {list}.",
+    "lands": "Ceļš ved cauri federālajām zemēm: {list}.",
+    "closures": "Slēgtie posmi pa autobāņiem: {list}.",
+    "jams": "Sastrēgumi pa autobāņiem: {list}.",
+    "works": "Ceļa darbi pa autobāņiem: {list}.",
+    "cities": "Lielākās pilsētas: {list}.",
+    "landsBeside": "Kaimiņu federālās zemes: {list}.",
+    "townsBeside": "Kaimiņu apdzīvotās vietas: {list}.",
+    "plugs": "Savienotāji: {list}.",
+    "junction": "Tuvākais mezgls: {list}.",
+    "among": "tostarp {list}"
   }
 }

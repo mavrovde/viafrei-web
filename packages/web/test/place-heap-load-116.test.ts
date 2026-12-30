@@ -23,7 +23,7 @@ describe("AC4: the place heap load test", () => {
     expect(r.peakHeapUsedMiB).toBeGreaterThan(0);
     // the search and sitemap lists are held whole
     expect(r.stores.search.entries).toBe(4);
-    expect(r.stores.sitemap.entries).toBe(6);
+    expect(r.stores.sitemap.entries).toBe(7);
     expect(r.stores.api.entries).toBeGreaterThan(30);
   }, 60_000);
 });

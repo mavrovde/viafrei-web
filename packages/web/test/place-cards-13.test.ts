@@ -161,11 +161,13 @@ describe("the place cards from the API", () => {
     expect(one(html, "#place-ampel").attrs["class"]).toContain("ampel--yellow");
   });
 
-  it("the first block says where the place lies: its nearest neighbours, linked, each with its distance; no line without one", () => {
+  it("the lead says where the place lies: its nearest neighbours, linked, each with its distance; no line without one", () => {
     const row = (name: string, distanceM: number | null, slug: string | null) => ({ name, slug, distanceM });
     const rows = [row("Stadtlohn", 8200, "stadtlohn"), row("Ohne Weg", null, "ohne-weg"), row("Ahaus & Alstätte", 11_400, "ahaus"), ...["d", "e", "f"].map((n, i) => row(n, 20_000 + i, null)), row("Südlohn", 7900, "suedlohn")];
     const html = nearTownsHtml("de", { data: rows } as unknown as BlockRead);
-    expect(text(one(html, "p"))).toBe("Nachbarorte: Südlohn 7,9 km, Stadtlohn 8,2 km, Ahaus & Alstätte 11 km, d 20 km, e 20 km");
+    expect(text(one(`<p>${html}</p>`, "p"))).toBe("Nachbarorte: unter anderem Südlohn (7,9 km), Stadtlohn (8,2 km), Ahaus & Alstätte (11 km), d (20 km) und e (20 km).");
+    // a list that names them all is not said to be cut
+    expect(text(one(`<p>${nearTownsHtml("de", { data: rows.slice(0, 3) } as unknown as BlockRead)}</p>`, "p"))).toBe("Nachbarorte: Stadtlohn (8,2 km) und Ahaus & Alstätte (11 km).");
     expect(all(html, "a").map((a) => a.attrs["href"])).toEqual(["/de/place/suedlohn", "/de/place/stadtlohn", "/de/place/ahaus"]);
     for (const none of [null, { data: [] }, { data: {} }, { data: [row("x", null, null)] }]) expect(nearTownsHtml("de", none as BlockRead | null)).toBe("");
   });
@@ -218,7 +220,8 @@ describe("the place cards from the API", () => {
     const rows = (r.data as Record<string, unknown>[]).slice(0, 2).map((x) => ({ ...x, termsRequired: true, occupancy: null }));
     const reads: PlaceCardReads = { roads: null, weather: null, parking: blockOf({ ...r, data: rows }), lorry: null, charging: null, nearby: null, stops: null, speed: null };
     const html = card(renderPlaceCards("en", reads, { label: "Köln", slug: "koeln", now: NOW }), "parking");
-    expect(all(html, ".pcard__list li").length).toBe(2);
+    // the two say the same without a figure: one line, a place for each
+    expect(all(html, ".pcard__list ol li").length).toBe(2);
     expect(all(html, ".pcard__state")).toEqual([]);
     expect(all(html, ".pcard__note").map(text)).toContain(BLOCKS_COPY.en.place.parking.noLive);
   });
@@ -438,7 +441,9 @@ describe("the place cards from the API", () => {
       if (l.children.length === PAGE_ROWS) paged += 1;
     }
     expect(paged).toBeGreaterThan(0);
-    expect(all(card(point, "speed"), "details.pcard__rest").length).toBe(1);
+    // its twenty sites without a street are four lines: those of one limit are one
+    expect(all(card(point, "speed"), "details.pcard__rest").length).toBe(0);
+    expect(all(card(point, "speed"), "details.samerows").length).toBeGreaterThan(0);
     expect(all(card(point, "roads"), ".pcard__list li").length).toBe(all(card(html, "roads"), ".pcard__list li").length);
   });
 

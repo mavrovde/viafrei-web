@@ -81,7 +81,7 @@ describe("#1166: a place page with late cards, from the built shell", () => {
     expect(r.status).toBe(200);
     expect(r.ms).toBeLessThan(CEILING_MS);
     // the H1 names the place untranslated; since web#123 § 3 it carries the id the cards' section is labelled by
-    expect(r.body).toMatch(/<h1 id="place-name" translate="no">Köln<\/h1>/);
+    expect(r.body).toMatch(/<h1 id="place-name"><span translate="no">Köln<\/span><span class="pagehead__what">[^<]+<\/span><\/h1>/);
     expect(r.body).toMatch(/<title>[^<]*Köln[^<]*<\/title>/);
     expect(first(r.body, 'link[rel="canonical"]')?.attrs["href"]).toBe("https://viafrei.de/de/place/koeln");
     // the late block, which the page's reload script reads; no placeholder for the filler any more
@@ -183,8 +183,13 @@ describe("#1166: a place page with late cards, from the built shell", () => {
     await visit(async (page, documents) => {
       await page.setViewportSize({ width: 390, height: 300 });
       await page.goto(`${BASE}/de/place/koeln`, { waitUntil: "domcontentloaded" });
+      // a reader scrolls what they see: a wheel sent before the first frame is painted moves nothing, and is no reader's
+      await page.locator("#place-late").waitFor({ state: "visible" });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      await page.mouse.move(195, 150);
       await page.mouse.wheel(0, 200);
-      await page.waitForFunction(() => window.scrollY > 0);
+      const at = (): Promise<object> => page.evaluate(() => ({ y: window.scrollY, height: document.documentElement.scrollHeight, over: document.elementFromPoint(195, 150)?.outerHTML.slice(0, 120) }));
+      await page.waitForFunction(() => window.scrollY > 0, undefined, { timeout: 1_000 }).catch(async () => expect.fail(`the page did not scroll: ${JSON.stringify(await at())}`));
       await page.locator("#place-late.is-error").waitFor({ state: "attached", timeout: 8_000 });
       await page.waitForTimeout(1_500);
       expect(documents()).toBe(1);

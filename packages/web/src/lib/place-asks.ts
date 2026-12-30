@@ -26,6 +26,7 @@
 import { creditTextOf } from "../site/summary-credit.js";
 import type { ApiCache } from "../api/cache.js";
 import { atOf, creditedFamilies, oldWarningsOf, readBlock, type BlockRead } from "../blocks/common.js";
+import { gapIn } from "../blocks/quiet.js";
 import { standOf } from "../shared/answer-meta.js";
 import { placeParam, type PlaceCardReads } from "../features/place/reads.js";
 import { BUILT_CREDITS, sourceCredits, type SourceCredit } from "../site/source-list.js";
@@ -156,6 +157,8 @@ export function roadsAsk(jams: BlockRead | null, closures: BlockRead | null, res
   const [j, c, x] = [situations(jams), situations(closures), situations(restrictions)];
   if (jams === null || closures === null || restrictions === null || j === null || c === null || x === null) return null;
   const variant = j > 0 ? "jams" : c + x > 0 ? "noJams" : "clear";
+  // no example answers "nothing" while a source is missing
+  if (variant !== "jams" && gapIn(jams, closures, restrictions)) return null;
   const all = [jams, closures, restrictions].flatMap((y) => y.meta.attribution).filter((a, i, list) => list.findIndex((b) => b.family === a.family) === i);
   const r: BlockRead = { ...jams, meta: { ...jams.meta, attribution: all, statements: [jams, closures, restrictions].flatMap((y) => y.meta.statements ?? []), notes: { condition: [...new Set([jams, closures, restrictions].flatMap((y) => y.meta.notes.condition))], purpose: [jams, closures, restrictions].flatMap((y) => y.meta.notes.purpose) } } };
   return entryOf("roadsNear", "check_road_status", r, { variant, values: { jams: j, closed: c, restricted: x, km: PLACE_ASKS_RING_M / 1000 }, names: {} }, null);

@@ -18,6 +18,7 @@
  * `endpoints.ts`. Pure functions, so `test/discovery.test.ts` reads what each
  * route serves without a server.
  */
+import { PLACE_SITEMAP_MIN_POPULATION } from "./place-threshold.js";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
 import { sourceCredit, sourceCredits } from "./source-list.js";
 import { datedCredit } from "./attribution-year.js";
@@ -161,13 +162,6 @@ const STATION_PAGE_HOLDS =
   `Fuel prices on those cards load only in a reader's browser and are not crawlable (${FRAGMENT_DISALLOW} is disallowed in robots.txt). ` +
   "Every figure carries its source and its time.";
 
-/**
- * #1077: the place pages' sitemap threshold — a Gemeinde of this many people or more is listed in the place sitemaps
- * (every Gemeinde has a page). The digest's `PLACE_PAGE_MIN_POPULATION` (`server/place-service.ts`), which the site may
- * not import; `test/discovery-1077.test.ts` holds the two equal.
- */
-export const PLACE_SITEMAP_MIN_POPULATION = 10_000;
-
 /** One public page family (#1077): an example address in a language, what it answers, and the tool that gives the same answer. */
 type PageFamily = {
   readonly name: string;
@@ -310,7 +304,7 @@ function llmsBody(full: boolean, now: Date = new Date()): string {
     `- Towns: ${SITE_ORIGIN}${placePath("en", popularSlug(POPULAR_PLACES[3]!))} (German ${SITE_ORIGIN}${placePath("de", popularSlug(POPULAR_PLACES[3]!))}) — warnings, roads, the motorways nearby, parking, charging and stations for one Gemeinde, and a fuel card whose prices load only in a reader's browser and are not crawlable (${FRAGMENT_DISALLOW} is disallowed in robots.txt); every Gemeinde has one, and every Gemeinde of ${String(PLACE_SITEMAP_MIN_POPULATION).replace(/\B(?=(\d{3})+(?!\d))/gu, " ")} people or more is in the place sitemaps.`,
     `- Train stations: ${SITE_ORIGIN}${pathFor("stations", "en")} lists every railway station in Germany by Land, searchable by name or town; one page per station, for example ${SITE_ORIGIN}${stationPath("en", "koeln-hbf")} (German ${SITE_ORIGIN}${stationPath("de", "koeln-hbf")}) — ${STATION_PAGE_HOLDS} Every station page of one language is listed in ${SITE_ORIGIN}${stationsSitemap("en")} (German ${SITE_ORIGIN}${stationsSitemap("de")}).`,
     `- German states: ${SITE_ORIGIN}${pathFor("states", "en")} lists the sixteen Länder with their motorway counts now; one page per Land, for example ${SITE_ORIGIN}${statePath("en", "bayern")} (German ${SITE_ORIGIN}${statePath("de", "bayern")}) — the closures, jams and roadworks on its motorways now as the Autobahn GmbH reports them, its area, capital and neighbours, and its largest towns, each linked. Every Land page of one language is listed in ${SITE_ORIGIN}${statesSitemap("en")} (German ${SITE_ORIGIN}${statesSitemap("de")}).`,
-    // a filling station's page is in no sitemap either; that is not said here, for these files offer no page of one (#1167)
+    // that the sitemaps name the filling stations' pages is not said here, for these files offer no page of one (#1167)
     `- The pages are listed in ${SITE_ORIGIN}${SITEMAP_INDEX}, in ${String(SITEMAP_LANGS.length)} languages. Not listed there: the page of one stop, which its station's page links, and the page of one charging site, which place pages near it link.`,
     "",
     // #1077: every page family, an English and a German example each (the full file: what it answers, and the tool)

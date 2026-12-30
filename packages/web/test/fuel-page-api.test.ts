@@ -4,7 +4,7 @@
  * page itself, the prices for a person's view only and only under the Tankerkönig ruling's line and note.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { first } from "@viafrei/design/testing";
+import { first, text } from "@viafrei/design/testing";
 import { expectFrames } from "./object-cards-check.js";
 import { createApiCache } from "../src/api/cache.js";
 import type { ApiFetch, ApiResponse } from "../src/api/client.js";
@@ -203,7 +203,8 @@ describe("a station its source reports no longer (data-steward ruling 2026-12-28
     expect([a.head.name, a.head.street, a.head.postcode]).toEqual(["Belnan Namüningen", "Beispielweg 2", "12345"]);
     expect(a.head.description).toBe("Belnan Namüningen Tankstelle, Beispielweg 2, 12345 Namüningen: Nicht mehr gemeldet seit dem 20. März 2026. Gezeigt wird der letzte bekannte Stand.");
     expect(a.head.html).not.toMatch(/energypage__prices|Rund um die Uhr/u);
-    expect(first(a.head.html, "p.lead")).toBeNull();
+    // the lead says its address and where it lies, nothing of prices or hours
+    expect(text(first(a.head.html, "p.pagelead")!)).toMatch(/^Adresse: Beispielweg 2, 12345 Namüningen\.(?: (?:Lage|Nächster Ort|Nächste Anschlussstelle): [^.]*\.)*$/u);
     expect(a.head.html.split(MTSK_NOTE)).toHaveLength(2);
     expect(a.head.html).toContain(TANKERKOENIG_CREDIT);
   });

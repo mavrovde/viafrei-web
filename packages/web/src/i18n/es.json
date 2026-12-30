@@ -939,7 +939,6 @@
     },
     "geoipCredit": "Lugar aproximado según la dirección IP:",
     "pageTitle": "{place}: cierres, obras, tráfico en directo – ViaFrei",
-    "pageLead": "Todo lo que ViaFrei sabe ahora mismo sobre {place}, a partir de datos abiertos y con la fuente de cada cifra.",
     "geoipModified": "extracto modificado",
     "loadingCards": "Las fichas de este lugar se están cargando …",
     "reloadCards": "Vuelve a cargar la página para ver las fichas",
@@ -1063,7 +1062,6 @@
     "stationsDescription": "Cada estación de Deutsche Bahn: andenes con altura y acceso sin escalones, servicios, asistencia a la movilidad y lo que hay junto a la estación – de datos abiertos.",
     "stationsH1": "Estaciones de tren en Alemania",
     "crumbStations": "Estaciones",
-    "stationDescription": "{name}: las próximas salidas en directo con su vía, qué ascensores y escaleras mecánicas funcionan ahora, andenes sin escalones, servicios y alrededores – datos abiertos, con fuente y fecha.",
     "crumbHome": "Inicio",
     "crumbMotorways": "Autopistas",
     "linksMotorways": "Autopistas en directo",
@@ -1168,7 +1166,8 @@
     "guide": "Guía completa para todos los clientes",
     "clients": "Paso a paso para",
     "copy": "Copiar dirección",
-    "copied": "Copiada"
+    "copied": "Copiada",
+    "cards": "Su asistente de IA solo responde a las preguntas de ejemplo de esta página si ViaFrei está conectado."
   },
   "next": {
     "label": "Siguiente",

@@ -25,10 +25,10 @@ describe("the lines", () => {
     expect(others).toEqual([]);
     expect(one?.days).toHaveLength(2);
   });
-  it("says what is checked, both limits and the year of an old list, in this order", () => {
+  it("says both limits and the year of an old list, in this order", () => {
     const [one] = lines([row("a", { lorryLimitKmh: 20, dataAsOf: "2024-06-30" })]);
     expect(one?.kind).toBe(s.kinds.measuring_site);
-    expect(one?.facts).toEqual([s.enforces.speed, "30 km/h", `${s.hgv} 20 km/h`, s.stale.replace("{year}", "2024")]);
+    expect(one?.facts).toEqual(["30 km/h", `${s.hgv} 20 km/h`, s.stale.replace("{year}", "2024")]);
     expect(lines([row("a", { dataAsOf: "2024-12-31" })])[0]?.facts.at(-1)).toBe(s.yearly.replace("{year}", "2024"));
   });
   it("leaves out what a row does not state, and a code without a word", () => {

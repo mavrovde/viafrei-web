@@ -111,9 +111,8 @@
 .ampel__scope { margin: 0; }
 .ampel__why { margin: 0; padding-inline-start: var(--s-5); display: grid; gap: var(--s-1); font-size: var(--fs-1); }
 .ampel__src { color: var(--fg-muted); font-size: var(--fs-0); }
-.ampel__how { font-size: var(--fs-1); }
-.ampel__how summary { cursor: pointer; min-height: var(--target); padding-block: var(--s-3); box-sizing: border-box; font-weight: var(--weight-strong); }
-.ampel__how ul { margin: 0; padding-inline-start: var(--s-5); display: grid; gap: var(--s-1); }
+.ampel__how { margin: 0; font-size: var(--fs-1); }
+.ampel__how a { display: inline-block; min-height: var(--target); padding-block: var(--s-3); box-sizing: border-box; }
 /* #1085: a place's Ampel above its cards, and its map — the motorway map's base (.mwc-*), the radius dashed, each
    drawable reason a dot in its lamp's colour, the place's centre in the text colour; tokens only, so dark mode follows. */
 .place-ampel { margin-block: var(--s-4); }

@@ -15,7 +15,8 @@ import { atOf, mustShow, readBlock, type BlockRead } from "../../blocks/common.j
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { distanceText, gemeindeOfPoint } from "../../blocks/place-fuel.js";
 import type { ChargingFilter } from "../../blocks/charging-filter-bar.js";
-import { areaLoading, type ObjectArea } from "../../lib/object-area.js";
+import { keptByReader } from "../../lib/degraded.js";
+import { areaError, areaLoading, type ObjectArea } from "../../lib/object-area.js";
 import { readPlacePunctuality } from "../../blocks/place-punctuality.js";
 import { readTownSpeed } from "../../blocks/speed-town.js";
 import { t } from "../../i18n/index.js";
@@ -27,7 +28,7 @@ import { placeCards } from "./register.js";
 import { blockReads, type PlaceCardReads, NEIGHBOURS_PATH, ZONE_PATH, zoneQuery, readPlaceCards } from "./reads.js";
 import { speedCellAt } from "./speed-read.js";
 import { stationLinksOf } from "./station-links.js";
-import { nearTownsHtml } from "./neighbours.js";
+import { placeLeadHtml } from "./lead.js";
 import { firstReason, placeAmpelHtml, rowsCountOf, placeFirstHtml, zoneHtml, quietHtml, type CardJump } from "../../blocks/place-cards.js";
 
 /**
@@ -102,6 +103,8 @@ export type PlaceCardsOptions = {
    * credits the OpenStreetMap match of a page it decided. Absent or null: the stops are named, not linked.
    */
   readonly stations?: BlockRead | null;
+  /** The place's official key, for its lead; absent where it is not known. */
+  readonly ags?: string | null;
   /** How many cards stand open before the rest fold on a phone: {@link CARDS_OPEN}, or a station page's {@link STATION_CARDS_OPEN}. */
   readonly open?: number;
   /** #1070: the position lay outside Germany near its border; these are its nearest German town's cards, that far away. */
@@ -206,20 +209,20 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const board = (i: number): boolean => cards[i]?.html.includes("pcard__board") ?? false;
   const body = packed(cards.map((x) => x.html), (i, columns) => board(i) || board(i + 1) || (columns === 3 && cards[i]?.card.wideInThree === true));
   return (
-    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, reason?.text, reads.roads, jumps, o.now, reads.at ?? null, reason?.credits, nearTownsHtml(lang, reads.neighbours ?? null))}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
+    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, reason?.text, reads.roads, jumps, o.now, reads.at ?? null, reason?.credits, placeLeadHtml(lang, reads, { ags: o.ags ?? null, ...(o.stations === undefined ? {} : { stations: o.stations }) }))}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
     ampel +
     (body === "" ? "" : `<div class="place__cards">${body}</div>`) +
     placeZoneHtml(lang, reads, o) +
-    quietHtml(lang, reads.weather, o.now) +
+    quietHtml(lang, reads.weather, o.now, reads.roads) +
     `</section>`
   );
 }
 
 /**
  * The set's frame when its cards are read in the browser (`lib/place-cards-later.ts`): the heading and the page link a
- * render of the cards carries, then each card of the order with its head (icon, title, the place and radius chip) and
- * no data — the error sentence a page without script keeps, and the loading one the page's script shows while it asks
- * the cards (`ask`, the fragment's address, on the section). Nothing is read for it; a place's own cards (`placeOnly`: the
+ * render of the cards carries, once for all of them the sentence a page without script keeps and the loading and error ones
+ * the page's script shows while it asks the cards (`ask`, the fragment's address, on the section), then each card of the
+ * order with its head alone (icon, title, the place and radius chip), no data. Nothing is read for it; a place's own cards (`placeOnly`: the
  * neighbouring towns) are none of an object's area.
  */
 export function placeCardFramesHtml(lang: Lang, ask: string, o: { readonly label: string; readonly pageSlug?: string }, register: readonly PlaceCard[] = placeCards()): string {
@@ -230,9 +233,9 @@ export function placeCardFramesHtml(lang: Lang, ask: string, o: { readonly label
   const later = `<p class="pcard__note pcard__laterjs">${esc(c.laterNoScript)}</p><p class="pcard__note pcard__laterloading" hidden>${esc(t(lang, "tile.loading"))}</p><p class="pcard__note pcard__latererror" hidden>${esc(t(lang, "tile.errorNote"))}</p>`;
   const body = register
     .filter((card) => card.placeOnly !== true)
-    .map((card) => cardHtml(lang, titled(lang, card), { state: "rows", body: later, credits: "" }, placeChipHtml(lang, card, o.label, chipHref), null))
+    .map((card) => cardHtml(lang, titled(lang, card), { state: "rows", body: "", credits: "" }, placeChipHtml(lang, card, o.label, chipHref), null))
     .join("");
-  return `<section class="place place--later" id="place-cards" aria-labelledby="place-title" data-vf-cards="${esc(ask)}"><h2 class="place__title" id="place-title">${heading}</h2>${share}<div class="place__cards">${body}</div></section>`;
+  return `<section class="place place--later" id="place-cards" aria-labelledby="place-title" data-vf-cards="${esc(ask)}"><h2 class="place__title" id="place-title">${heading}</h2>${share}${later}<div class="place__cards">${body}</div></section>`;
 }
 
 /**
@@ -334,8 +337,9 @@ export async function placeCardsArea(
     place,
     evReads,
   ]);
-  // no card answered inside the deadline (a 5xx, a refusal, the deadline): the loading state, asked again by the page
-  if (blockReads(reads).every((x) => x === null || x === undefined)) return { kind: "loading", html: areaLoading(lang) };
+  // no card answered inside the deadline (a 5xx, a refusal, the deadline): a person's page asks again; whoever keeps the
+  // answer is told that the cards could not be read, for the page itself is whole without them (coordinator 2026-12-30)
+  if (blockReads(reads).every((x) => x === null || x === undefined)) return keptByReader(undefined) ? { kind: "error", html: areaError(lang) } : { kind: "loading", html: areaLoading(lang) };
   // a read another page runs (joined) may end after this deadline: the stops are then named, not linked
   const links = stationLinksOf(cache, reads.stops, left().timeoutMs);
   const stations = await (o.endsAt === undefined ? links : withDeadline(links, Math.max(1, o.endsAt - Date.now()), null));

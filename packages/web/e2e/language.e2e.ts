@@ -20,7 +20,7 @@ import { placePath } from "../src/site/places.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { MOTORWAY_ENDS } from "../src/blocks/motorway-ends.js";
 import { stationPath } from "../src/site/stations.js";
-import { COLLECT_JS, LATIN_COMMON, LATIN_PHRASES, judge, type PageText } from "./language-purity.js";
+import { COLLECT_JS, LATIN_COMMON, LATIN_PHRASES, PUBLISHERS, judge, type PageText } from "./language-purity.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 import { startMcpStub } from "../test/mcp-stub.js";
@@ -62,10 +62,6 @@ const VERBATIM: readonly string[] = [
   // stand where production prints the register's German line in the same `lang="de"` credit: fixture text, not copy.
   ...STAND_IN_ATTRIBUTIONS,
 ];
-// #746: the publishers a later example answer names as standing above it ("Ebenso aus den Quellen oben: ..."), each a
-// `<span translate="no" lang="de">` holding exactly `shortSource` of its register line, derived here the same way
-// the set is the register's possible prints; a text is matched against it whole and exactly, never by substring
-const PUBLISHERS: ReadonlySet<string> = new Set(catalogue.credits.map((c) => shortSource(c.text).replace(/\s+/g, " ").trim()));
 /**
  * The words the API states of the listed sources, which the source list prints as they are (names, licences, changes,
  * notes, the German conditions): licence text on the connect page alone. Any other German there is still a finding.
@@ -248,6 +244,9 @@ describe("the check itself can say NO", () => {
     expect(PUBLISHERS.has(name)).toBe(true);
     expect(on("en", [], { otherLang: [{ lang: "de", text: name }] })).toEqual([]);
     expect(on("en", [], { otherLang: [{ lang: "de", text: ` ${name} ` }] })).toEqual([]);
+    // the short credit of a source named again (`shortCredit`): the name and the licence, and nothing else after it
+    expect(on("en", [], { otherLang: [{ lang: "de", text: `${name}, ODbL` }] })).toEqual([]);
+    expect(on("en", [], { otherLang: [{ lang: "de", text: `${name}, Vollsperrung` }] })).toEqual(["German-marked text that is not licence text"]);
     // the mutants: an invented German phrase, and a register name with German words beside it, still fail
     expect(on("en", [], { otherLang: [{ lang: "de", text: "Ebenso aus den Quellen oben" }] })).toEqual(["German-marked text that is not licence text"]);
     expect(on("en", [], { otherLang: [{ lang: "de", text: `${name} und Partner` }] })).toEqual(["German-marked text that is not licence text"]);

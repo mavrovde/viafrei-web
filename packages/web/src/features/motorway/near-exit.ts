@@ -1,6 +1,6 @@
 /**
  * An exit page's part of the lists that hold the whole motorway's rows (viafrei-web#358): the towns, the detours, the Land
- * messages, the lorry networks, the road weather's stations and the speed checks. On the page of one exit they are the rows
+ * messages, the lorry networks, the weather warnings, the road weather's stations and the speed checks. On the page of one exit they are the rows
  * near it, the nearest first: a list of the whole A5 on each of its seventy exits said the same seventy times. The
  * motorway's own page lists every row.
  *
@@ -33,6 +33,7 @@ const NEAR_CARDS: Readonly<Record<string, readonly ListAt[]>> = {
   detours: [{ way: ["along", "data", "detours", "items"] }, { way: ["along", "data", "detours", "standing"], extent: true }, { way: ["along", "data", "messages", "detours"] }],
   messages: [{ way: ["along", "data", "messages", "items"] }],
   lorry: [{ way: [...LORRY, "*", "items"] }, { way: [...LORRY, "*", "stretches"], extent: true }],
+  weather: [{ way: ["weather", "data", "warnings"], extent: true }],
   roadweather: [{ way: ["roadWeather", "data", "stations"] }],
   speed: [{ way: ["speed", "data", "*"] }],
 };
@@ -41,7 +42,7 @@ const NEAR_CARDS: Readonly<Record<string, readonly ListAt[]>> = {
 export type NearCards = Readonly<Record<string, "within" | "none" | undefined>>;
 
 /** The two ends of a row that runs between junctions, by the names the answers give them. */
-const ENDS = [["fromJunction", "toJunction"], ["junctionFrom", "junctionTo"]] as const;
+const ENDS = [["fromJunction", "toJunction"], ["junctionFrom", "junctionTo"], ["from", "to"]] as const;
 
 /**
  * How far a row lies from the exit; null for a row that says no place. Nothing for a row the exit lies in, between its two
@@ -49,13 +50,15 @@ const ENDS = [["fromJunction", "toJunction"], ["junctionFrom", "junctionTo"]] as
  * end does, any other row at its own point, else at the nearest junction it names.
  */
 function metresOf(x: Row, exit: Junction, byId: ReadonlyMap<string, Junction>, extent: boolean): number | null {
-  const named = (keys: readonly string[]): readonly Junction[] => keys.flatMap((k) => byId.get(nonBlank(objOf(x[k])?.["id"]) ?? "") ?? []);
+  // a warning names its two junctions in a stretch of its own
+  const at = objOf(x["stretch"]) ?? x;
+  const named = (keys: readonly string[]): readonly Junction[] => keys.flatMap((k) => byId.get(nonBlank(objOf(at[k])?.["id"]) ?? "") ?? []);
   const ends = ENDS.map(named).find((e) => e.length > 0) ?? [];
   const [a, b] = ends.map((j) => j.order);
   const here = exit.order;
   if (a != null && b != null && here != null && (a - here) * (b - here) <= 0) return 0;
-  const at = extent && ends.length > 0 ? null : pointOf(x["location"]);
-  if (at != null) return metresBetween(exit, at);
+  const point = extent && ends.length > 0 ? null : pointOf(x["location"]);
+  if (point != null) return metresBetween(exit, point);
   const junctions = ends.length > 0 ? ends : named(["junction", "exit"]).slice(0, 1);
   return junctions.length === 0 ? null : Math.min(...junctions.map((j) => metresBetween(exit, j)));
 }

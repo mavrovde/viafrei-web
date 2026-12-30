@@ -1,24 +1,20 @@
-/** The head of a station's fragment: the register's kicker, address and identifiers, and the page's jump list. */
+/** The head of a station's fragment: the register's kicker and identifiers, and the page's jump list. Its address is the lead's (`lead.ts`). */
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import type { Lang } from "../../site/pages.js";
-import type { StationFacts } from "./facts.js";
 import type { StationHeader } from "./sections.js";
 
 /** The station's identifiers as today's head names them: "EVA 8000207 · DS100 KK · IFOPT de:05315:11201", each it holds. */
 export const codesOf = (h: StationHeader): readonly string[] => [...(h.eva === null ? [] : [`EVA ${h.eva}`]), ...(h.ds100 === null ? [] : [`DS100 ${h.ds100}`]), ...(h.ifopt === null ? [] : [`IFOPT ${h.ifopt}`])];
 
-/** The register's kicker (Bahnhof · category), its address and its identifiers, as the main app's page head writes them. */
-export function headHtml(lang: Lang, h: StationHeader, facts: StationFacts, cards: Readonly<Record<string, string>>): string {
+/** The register's kicker (Bahnhof · category) and its identifiers. */
+export function headHtml(lang: Lang, h: StationHeader, cards: Readonly<Record<string, string>>): string {
   const c = BLOCKS_COPY[lang].station.page;
   const kicker = [c.kicker, ...(h.category === null ? [] : [fill(c.category, { c: h.category })])].join(" · ");
-  const addr = [h.street, [h.zipcode, h.city].filter((x) => x !== null).join(" ")].filter((x) => x !== null && x !== "").join(", ");
-  const where = [addr, ...(facts.land === null || facts.land === undefined ? [] : [facts.land])].filter((x) => x !== "");
   const ids = codesOf(h);
   const codes = ids.length === 0 ? "" : `<p class="stpage__block"><span class="stpage__label">${esc(c.codes)}:</span> <span translate="no">${esc(ids.join(" · "))}</span></p>`;
   return (
     `<p class="stpage__kicker">${esc(kicker)}</p>` +
-    (where.length === 0 ? "" : `<p class="stpage__block"><span class="stpage__label">${esc(c.address)}:</span> <span translate="no">${esc(where.join(" · "))}</span></p>`) +
     codes +
     jumpNavHtml(lang, cards)
   );

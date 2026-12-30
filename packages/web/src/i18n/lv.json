@@ -939,7 +939,6 @@
     },
     "geoipCredit": "Aptuvenā vieta pēc IP adreses:",
     "pageTitle": "{place}: slēgšanas, ceļa darbi, satiksme – ViaFrei",
-    "pageLead": "Viss, ko ViaFrei pašlaik zina par vietu {place} – no atvērtajiem datiem, ar katra skaitļa avotu.",
     "geoipModified": "izvilkums mainīts",
     "loadingCards": "Šīs vietas kartītes tiek ielādētas …",
     "reloadCards": "Pārlādējiet lapu, lai redzētu kartītes",
@@ -1063,7 +1062,6 @@
     "stationsDescription": "Katra Deutsche Bahn stacija: peroni ar augstumu un piekļuvi bez pakāpieniem, aprīkojums, mobilitātes pakalpojums un kas atrodas pie stacijas – no atvērtajiem datiem.",
     "stationsH1": "Dzelzceļa stacijas Vācijā",
     "crumbStations": "Stacijas",
-    "stationDescription": "{name}: nākamās atiešanas tiešsaistē ar ceļu, kuri lifti un eskalatori tagad darbojas, peroni bez pakāpieniem, aprīkojums un apkārtne – no atvērtajiem datiem, ar avotu un datumu.",
     "crumbHome": "Sākums",
     "crumbMotorways": "Autobāni",
     "linksMotorways": "Autobāni tiešsaistē",
@@ -1168,7 +1166,8 @@
     "guide": "Pilna rokasgrāmata visiem klientiem",
     "clients": "Soli pa solim",
     "copy": "Kopēt adresi",
-    "copied": "Nokopēts"
+    "copied": "Nokopēts",
+    "cards": "Uz šīs lapas jautājumu piemēriem jūsu MI asistents atbild tikai tad, ja ViaFrei ir pievienots."
   },
   "next": {
     "label": "Tālāk",

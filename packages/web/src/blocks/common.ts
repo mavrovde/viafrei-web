@@ -251,19 +251,27 @@ export const mustShow = (block: string): boolean => {
   return /class="credit credit--/u.test(open) || block.includes("credit__note") || alwaysShownText(textOf(block));
 };
 
-/** The main app's `sourcesFootHtml`: the credits as they are when nothing may be folded, else the line, the kept lines and the fold. */
-export function sourcesFoot(lang: Lang, lines: string, also = ""): string {
+/**
+ * The main app's `sourcesFootHtml`: the credits as they are when nothing may be folded, else the line, the kept lines and
+ * the fold, which a whole page prints once, at its foot (`lib/page-credits.ts`). `overview`: a lamp or a count made of many
+ * sources, whose names stand in that list alone.
+ */
+export function sourcesFoot(lang: Lang, lines: string, also = "", overview = false): string {
   // the old sources' lines stand first and in view, never among the credits behind the disclosure
   const old = (lines.match(STALE_BLOCK) ?? []).join("");
-  return old + creditsFoot(lang, lines.replace(STALE_BLOCK, ""), also);
+  return old + creditsFoot(lang, lines.replace(STALE_BLOCK, ""), also, overview);
 }
 const STALE_BLOCK = /<p class="pcard__note fresh fresh--stale">[\s\S]*?<\/p>/gu;
-function creditsFoot(lang: Lang, credits: string, also: string): string {
+function creditsFoot(lang: Lang, credits: string, also: string, overview: boolean): string {
   const blocks = credits.match(BLOCK) ?? [];
   if (credits.replace(BLOCK, "").trim() !== "") return credits;
   const isCredit = (b: string): boolean => /^<p class="credit[ "]/u.test(b);
   const shown = blocks.filter((b) => isCredit(b) && mustShow(b));
-  const folded = blocks.filter((b) => !shown.includes(b));
+  // what is said of a line in view stands first in the fold, before the fold's own lines (`lib/page-credits.ts` reads it so)
+  const ofShown = (b: string, i: number): boolean => !isCredit(b) && shown.includes(blocks[i - 1] ?? "");
+  const rest = blocks.filter((b) => !shown.includes(b));
+  const first = blocks.filter((b, i) => ofShown(b, i));
+  const folded = [...first, ...rest.filter((b) => !first.includes(b))];
   if (folded.length === 0) return credits;
   const c = BLOCKS_COPY[lang].sources;
   // a line that is only the answer's notes (`looseNotes`) names no publisher
@@ -273,6 +281,6 @@ function creditsFoot(lang: Lang, credits: string, also: string): string {
   const inside = also.match(BLOCK) ?? [];
   const names = [...new Set([...inside, ...blocks].filter((b) => isCredit(b) && !notesOnly(b)).map((b) => shortSource(textOf(b))).filter((n) => n !== ""))];
   const list = names.map(nameHtml).join(", ");
-  const line = names.length === 0 ? "" : `<p class="sources__line">${fill(esc(c.credits), { list })}</p>`;
+  const line = names.length === 0 ? "" : `<p class="sources__line"${overview ? ` data-overview="${esc(c.overview)}"` : ""}>${fill(esc(c.credits), { list })}</p>`;
   return `${line}${shown.join("")}<details class="sources"><summary>${esc(c.creditsMore)}</summary>${folded.join("")}</details>`;
 }

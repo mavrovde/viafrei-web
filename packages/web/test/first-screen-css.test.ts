@@ -284,7 +284,7 @@ describe("a feature's cards in its page's first screen", () => {
   const MODULES = {
     STATION_CARD_MODULES: [
       "alerts", "around", "board", "board-choices", "board-filter", "board-step", "board-view", "board-words", "card-parts", "chips", "choice", "connections", "departures",
-      "facilities", "facts", "figures", "first", "head", "late", "lift-view", "lifts", "lines-here", "live-head", "nearby", "page", "parking-charging", "platforms", "read",
+      "facilities", "facts", "figures", "first", "head", "late", "lead", "lift-view", "lifts", "lines-here", "live-head", "nearby", "page", "parking-charging", "platforms", "read",
       "roads", "rules", "sections", "sources", "stop-map", "stop-rows", "stop-view", "stops", "travel-mode",
     ],
     STATE_CARD_MODULES: ["alerts", "counts", "facts", "first", "page", "parts", "rail", "rules", "situations", "stations", "traffic", "warnings", "week"],

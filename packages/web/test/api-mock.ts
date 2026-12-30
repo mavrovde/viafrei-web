@@ -191,6 +191,18 @@ export function exampleOf<T = { data: unknown; meta: Record<string, unknown> }>(
   return structuredClone(v) as T;
 }
 
+/** What a motorway's page reads beside its conditions, each answered and with nothing in it: the messages of the police and the Länder, and the weather warnings. */
+export const NOTHING_BESIDE: Readonly<Record<string, () => MockReply>> = {
+  listMotorwayAlong: () => {
+    const x = exampleOf<{ data: Record<string, unknown> }>("listMotorwayAlong");
+    return { status: 200, body: { ...x, data: { ...x.data, messages: { outcome: "empty", items: [], policeSight: [], toldByLand: 0, truncated: false } } } };
+  },
+  listMotorwayWeatherWarnings: () => {
+    const x = exampleOf<{ data: Record<string, unknown> }>("listMotorwayWeatherWarnings");
+    return { status: 200, body: { ...x, data: { ...x.data, warnings: [] } } };
+  },
+};
+
 const matcher = (path: string): RegExp => new RegExp(`^${path.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{[^}]+\}/g, "[^/]+")}$`);
 const MATCHERS = OPS.map((o) => ({ op: o, re: matcher(o.path) }))
   // a literal segment before a parameter: /v1/places/coverage before /v1/places/{placeId}

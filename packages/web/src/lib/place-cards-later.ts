@@ -2,8 +2,9 @@
  * The place cards of an object page read in the BROWSER (owner 2026-12-21): a charging site's, a fuel station's, a
  * station's and a motorway exit's around block. An unlabelled fleet (a Safari user agent with no bot token, ~10k
  * charging pages an hour) had every server render read the card bundle (`listPlaceCards`) and held the site's API
- * permits; so only a VERIFIED search engine or AI assistant (`currentAgentClass() === "search"`, `overload/verified-class.ts`) still gets the cards in the document, as before.
- * Everyone else's document carries the cards' frames (`placeCardFramesHtml`: each card's head and chip, no data, no
+ * permits. A client that is no person (`currentAgentClass()`: a search engine, an AI assistant, another crawler, a script)
+ * runs none of the page's script, so its document holds the cards themselves, waited for within the page's time, or the
+ * sentence that they could not be read (coordinator 2026-12-30). A person's document carries the cards' frames (`placeCardFramesHtml`: each card's head and chip, no data, no
  * read), and the page's one script asks the cards whole from `GET /fragment/place-cards` when the block comes into
  * view, as the fuel card asks its prices (`lib/place-fuel.ts`):
  *
@@ -85,11 +86,10 @@ const roundedAt = (at: string): string => at.split(",").map((x) => ((x.split("."
 const POINT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;
 
 /**
- * Whether this request's document leaves its cards to the browser: everyone but a verified search engine or AI
- * assistant. Without a signing key (`WEB_FRAGMENT_KEY`; the built server does not start so, `requireFragmentKeys`) no
+ * Whether this request's document leaves its cards to the browser: a person's. Without a signing key (`WEB_FRAGMENT_KEY`; the built server does not start so, `requireFragmentKeys`) no
  * query could be signed and the fragment would refuse every frame, so the document reads its cards itself.
  */
-export const cardsLater = (): boolean => currentAgentClass() !== "search" && fragmentKeys() !== undefined;
+export const cardsLater = (): boolean => currentAgentClass() === null && fragmentKeys() !== undefined;
 
 /** The signatures' scope: this fragment's, so no other fragment's signature opens it. */
 const SIGNED_SCOPE = "place-cards";

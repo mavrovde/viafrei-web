@@ -51,7 +51,8 @@
   "sources": {
     "old": "Date: {t}, pot fi depășite",
     "credits": "Date: {list}",
-    "creditsMore": "Surse și licențe"
+    "creditsMore": "Surse și licențe",
+    "overview": "Sursele acestei prezentări"
   },
   "refreshed": {
     "ago": "actualizat {t}",
@@ -232,9 +233,6 @@
       "quiet": "Momentan nu este raportat nimic pe {road} ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: închideri, ambuteiaje și lucrări la acest nod, în timp real de la operatorul autostrăzilor.",
-      "introNow": "{junction} ({road}) – raportat acum: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – momentan nu se raportează nimic ({stand}).",
       "nav": "De-a lungul autostrăzii {road}",
       "prev": "Anterioară: {junction}",
       "next": "Următoarea: {junction}",
@@ -267,7 +265,8 @@
         "few": "{n} intrări",
         "other": "{n} de intrări"
       },
-      "showAll": "Arată toate ({n})"
+      "showAll": "Arată toate ({n})",
+      "unread": "Aceste informații nu pot fi citite acum."
     },
     "panels": {
       "state": {
@@ -479,6 +478,7 @@
     },
     "rules": {
       "head": "Pe orice autostradă",
+      "link": "Pe orice autostradă: viteză, culoar de urgență, numere de urgență",
       "speed": "Pe autostrăzi nu există o limită generală de viteză acolo unde niciun indicator nu dispune altfel; viteza recomandată este de 130 km/h. Cine circulă mai repede poate purta o parte din răspundere la un accident. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Culoarul de salvare: de îndată ce traficul se blochează pe o autostradă sau pe un drum extraurban cu cel puțin două benzi pe sens, între banda cea mai din stânga și cea de lângă ea se lasă liber un culoar – imediat, nu abia când apar girofarurile. (§ 11 Abs. 2 StVO)",
       "numbers": "112 cheamă ambulanța și pompierii (în toată Europa), 110 poliția – gratuit din orice rețea, chiar și fără credit. (Notrufverordnung (NotrufV))",
@@ -1300,7 +1300,6 @@
         "measuring_site": "Punct de măsurare"
       },
       "enforces": {
-        "speed": "viteză",
         "red_light": "culoarea roșie",
         "speed_red_light": "viteză și culoarea roșie"
       },
@@ -1342,7 +1341,7 @@
       "source": "Sursa: {s}"
     },
     "ask": {
-      "label": "Întrebați asistentul AI",
+      "label": "Întrebați AI",
       "q": {
         "warnings": "Există acum o avertizare de vreme severă pentru {place}?",
         "stations": "Ce pleacă următorul din {place} și circulă la timp?",
@@ -1768,7 +1767,6 @@
     "page": {
       "kicker": "Gară",
       "category": "Categoria gării {c}",
-      "address": "Adresă",
       "codes": "Identificatori",
       "jump": "Pe această pagină",
       "stand": "Situația la {t}"
@@ -1978,7 +1976,6 @@
   },
   "state": {
     "title": "{land}: autostrăzi acum, orașe și date",
-    "lead": "{land} pe scurt: autostrăzile acum, cele mai mari orașe și landurile vecine, din date deschise.",
     "facts": "Date",
     "area": "Suprafață: {area} km²",
     "capital": "Capitala landului",
@@ -2058,18 +2055,12 @@
     "unavailable": "Mesajele de trafic nu au putut fi citite acum."
   },
   "energy": {
-    "chargingLead": "Stația de încărcare cu fiecare punct de încărcare: conector, putere și stare, în măsura în care operatorul o publică.",
-    "address": "Adresă",
-    "operator": "Operator",
     "points": "Puncte de încărcare",
     "plug": "Conector",
     "power": "Putere",
     "state": "Stare",
     "free": "liber",
     "noLive": "Acest operator nu publică starea în timp real: nu se știe dacă un punct de încărcare este liber.",
-    "town": "Localitate",
-    "land": "Land federal",
-    "exit": "Cea mai apropiată ieșire",
     "nearCharging": "Stații de încărcare în apropiere",
     "sources": "Surse",
     "occupied": "ocupat",
@@ -2077,7 +2068,6 @@
     "staleOnly": "stare de la {t} — posibil depășită",
     "type2": "Tip 2",
     "stand": "la {t}",
-    "fuelLead": "Benzinăria cu adresa, ultimele prețuri raportate și ce se află în apropiere.",
     "prices": "Prețuri carburanți",
     "loading": "Se încarcă prețurile …",
     "failed": "Prețurile nu pot fi obținute acum.",
@@ -2122,8 +2112,6 @@
     "nothing": "nimic raportat"
   },
   "road": {
-    "lead": "Închideri și lucrări pe drumul {road}, din anunțurile administrațiilor rutiere și ale poliției.",
-    "leadLand": "Închideri și lucrări pe drumul {road} din landul {land}, din anunțurile administrațiilor rutiere și ale poliției.",
     "closures": "Închideri: {n}",
     "works": "Lucrări: {n}",
     "now": "În vigoare acum",
@@ -2145,7 +2133,6 @@
     "titleNoPlace": "{road}: închideri și lucrări acum",
     "facts": {
       "course": "Traseul drumului {road}",
-      "through": "Trece prin",
       "junctions": "Intersecții și noduri",
       "motorways": "Ieșiri de autostradă în apropiere",
       "fuel": "Benzinării pe drumul {road}",
@@ -2276,6 +2263,10 @@
     "charging": {
       "named": "Stația de încărcare {name}",
       "noun": "Stație de încărcare",
+      "fastNamed": "Stația de încărcare rapidă {name}",
+      "fastNoun": "Stație de încărcare rapidă",
+      "parkNamed": "Hubul de încărcare {name}",
+      "parkNoun": "Hub de încărcare",
       "descNamed": "Stația de încărcare {name}",
       "descNoun": "Stație de încărcare",
       "titleTown": "{named}, {town}, {spot}",
@@ -2330,8 +2321,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "adresa, ultimele prețuri cunoscute ale carburanților cu ora și împrejurimile.",
-      "offerShort": "ultimele prețuri cunoscute ale carburanților cu ora.",
-      "aroundClock": "Deschisă non-stop."
+      "offerShort": "ultimele prețuri cunoscute ale carburanților cu ora."
     }
   },
   "gap": {
@@ -2349,5 +2339,35 @@
     "frost": "Îngheț",
     "uv": "Radiație UV ridicată",
     "flood": "Inundație sau dezgheț"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} este o ieșire de pe {road}.",
+      "interchange": "{name} este un nod de autostrăzi pe {road}.",
+      "triangle": "{name} este un nod de autostrăzi cu trei ramuri pe {road}."
+    },
+    "nearest": "Cel mai apropiat anunț: {facts}.",
+    "nearestTo": "Cel mai apropiat anunț, direcția {to}: {facts}.",
+    "quiet": "Pe {road} nu este anunțat nimic pe o distanță de {d}.",
+    "exits": "Ieșiri vecine pe autostradă: {list}.",
+    "joins": "Autostrăzi care se întâlnesc aici: {list}.",
+    "town": "Localizare: {list}.",
+    "nearTown": "Cea mai apropiată localitate: {list}.",
+    "address": "Adresă: {list}.",
+    "lines": "Linii: {list}.",
+    "tracks": "Peroane: {list}.",
+    "motorways": "Cele mai apropiate autostrăzi: {list}.",
+    "stations": "Cele mai apropiate gări: {list}.",
+    "towns": "Localități de-a lungul drumului: {list}.",
+    "lands": "Drumul trece prin landurile: {list}.",
+    "closures": "Închideri pe autostrăzi: {list}.",
+    "jams": "Ambuteiaje pe autostrăzi: {list}.",
+    "works": "Șantiere pe autostrăzi: {list}.",
+    "cities": "Cele mai mari orașe: {list}.",
+    "landsBeside": "Landuri vecine: {list}.",
+    "townsBeside": "Localități vecine: {list}.",
+    "plugs": "Conectori: {list}.",
+    "junction": "Cea mai apropiată ieșire: {list}.",
+    "among": "printre altele {list}"
   }
 }

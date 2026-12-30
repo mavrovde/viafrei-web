@@ -9,7 +9,7 @@ import { OPUS_MT_CREDIT } from "../src/shared/translation.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { chargingBlockHtml } from "../src/features/charging/block.js";
 import { siteOf } from "../src/features/charging/site.js";
-import { pricesLine, pricesOf, type Prices } from "../src/blocks/charging-prices.js";
+import { pricesLine, pricesOf, type Prices, taxWords } from "../src/blocks/charging-prices.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 
 const NOW = new Date("2026-12-25T08:00:00Z");
@@ -60,10 +60,10 @@ describe("a point's prices", () => {
     expect(plain(pricesLine("de", [point()], false, NOW))).toContain("Preisstand nicht angegeben");
   });
   it.each(LIVE_LANGS)("%s: a fee the answer only says to exist is said to exist, on a card and on the site's page", (lang) => {
-    const site = (furtherFee: unknown, o: Raw = {}): string[] => ["one", "all"].map((p) => {
+    const site = (furtherFee: unknown, o: Raw = {}): string[] => {
       const s = siteOf({ id: "s1", sourceFamily: "alpha", chargePoints: [{ furtherFee, prices: raw(o), connectors: [] }] })!;
-      return plain(chargingBlockHtml(lang, s, NOW, "", null, p as "one" | "all"));
-    });
+      return [plain(chargingBlockHtml(lang, s, NOW, "")), plain(pricesLine(lang, s.points, true, NOW))];
+    };
     const { further } = BLOCKS_COPY[lang].place.charging.prices;
     for (const html of site(true)) expect(html).toContain(`, ${further}`);
     // an amount that cannot be read is no fee that is named
@@ -129,5 +129,14 @@ describe("a site's prices", () => {
       expect(first(block(p), ".evst__price")).toBeNull();
       expect(block(p)).not.toMatch(/kostenlos|gebührenfrei|0,00/u);
     }
+  });
+});
+
+describe("the tax of a price", () => {
+  it.each(LIVE_LANGS)("%s: every value the API states has its words, and one it does not know is a tax not stated", (lang) => {
+    const c = BLOCKS_COPY[lang].place.charging.prices;
+    const said = Object.fromEntries(["included", "gross", "excluded", "net", "not_stated", "", "reduced"].map((x) => [x, taxWords(lang, x)]));
+    expect(said).toEqual({ included: c.included, gross: c.included, excluded: c.excluded, net: c.excluded, not_stated: c.taxUnknown, "": c.taxUnknown, reduced: c.taxUnknown });
+    expect(new Set([c.included, c.excluded, c.taxUnknown]).size).toBe(3);
   });
 });

@@ -49,13 +49,25 @@ describe("a place page's head carries every language's alternate and x-default (
   }
 });
 
+type Part = Parameters<typeof all>[0];
+const wordsOf = (e: Parameters<typeof nodeText>[0]): string => nodeText(e).replace(/\s+/gu, " ").trim();
+/** What a card fails to say of its sources: a credit in view, or its publishers with the way to the page's list, each of them named by a line of that list or in view (viafrei-web#358). */
+function uncredited(page: string, card: Part): readonly string[] {
+  const inView = all(card, ".credit").map(wordsOf);
+  const links = all(card, '.sources__line a[href="#page-sources"]');
+  const publishers = links.flatMap((a) => all(a, 'span[translate="no"]').map(wordsOf));
+  if (inView.length === 0 && publishers.length === 0) return ["no source at all"];
+  const lines = [...inView, ...all(page, "#page-sources p").map(wordsOf)];
+  return publishers.filter((p) => p === "" || !lines.some((l) => l.includes(p)));
+}
+
 describe("a station page (#1041)", () => {
   for (const lang of LIVE_LANGS) {
     it(`${stationPath(lang, "koeln-hbf")}: 200, the name as the one h1, the same station in every language, a credit on every card`, async () => {
       const r = await get(stationPath(lang, "koeln-hbf"));
       expect(r.status).toBe(200);
       expect(r.headers.get("cache-control")).toBe("no-store");
-      expect(all(r.body, "h1").map(nodeText)).toEqual(["Köln Hbf"]);
+      expect(all(r.body, "h1").map((h) => nodeText(h).split(":")[0]?.trim())).toEqual(["Köln Hbf"]);
       expect(all(r.body, "section.stpage#station")).toHaveLength(1);
       expect(all(r.body, `link[rel="canonical"][href="https://viafrei.de${stationPath(lang, "koeln-hbf")}"]`).length).toBeGreaterThan(0);
       for (const l of LIVE_LANGS) expect(r.body).toContain(`hreflang="${l}" href="https://viafrei.de${stationPath(l, "koeln-hbf")}"`);
@@ -63,7 +75,9 @@ describe("a station page (#1041)", () => {
       // the static cards and, since #1042, the live ones (an article each; the live platforms card stands in for the static one)
       const cards = [...all(r.body, "section.stpage__card"), ...all(r.body, "article.stpage__card")];
       expect(cards.length).toBeGreaterThan(2);
-      for (const card of cards) expect(all(card, ".credit").length, card.attrs.id ?? "").toBeGreaterThan(0);
+      for (const card of cards) expect(uncredited(r.body, card), card.attrs.id ?? "").toEqual([]);
+      // the page's one list holds the whole lines the cards lead to
+      expect(all(r.body, "#page-sources p.credit").length).toBeGreaterThan(0);
       expect(r.body).toContain("Bahnhofsdaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet");
       const ld = /<script type="application\/ld\+json"[^>]*>([^<]+)<\/script>/.exec(r.body)?.[1];
       const graph = (JSON.parse(ld!) as { "@graph": { "@type": string }[] })["@graph"];
@@ -79,7 +93,7 @@ describe("a station page (#1041)", () => {
       expect(all(r.body, "section.stlive#station-live")).toHaveLength(1);
       expect(all(r.body, "section.stlive.stpart--loading")).toHaveLength(0);
       expect(all(r.body, "section.stlive#station-live article.stpage__card").length).toBeGreaterThan(0);
-      for (const card of all(r.body, "article.stpage__card")) expect(all(card, ".credit").length, card.attrs.id ?? "").toBeGreaterThan(0);
+      for (const card of all(r.body, "article.stpage__card")) expect(uncredited(r.body, card), card.attrs.id ?? "").toEqual([]);
     });
   }
 
@@ -152,9 +166,9 @@ describe("the stop pages: indexable, linked from their station, in no sitemap", 
   const STOPS = ["de-05315-12001", "de-05315-11111"] as const;
   const stopPath = (lang: (typeof LIVE_LANGS)[number], key: string): string => `${stationPath(lang, "koeln-hbf")}/stop/${key}`;
 
-  it("no sitemap names a stop, a charging site or a filling station; the addresses of their old files answer 404", async () => {
+  it("no sitemap names a stop or a charging site; the addresses of their old files answer 404", async () => {
     const named = [(await get("/robots.txt")).body, (await get("/sitemap-index.xml")).body].join("\n");
-    for (const kind of ["stops", "charging", "fuel"]) {
+    for (const kind of ["stops", "charging"]) {
       expect(named, kind).not.toContain(`/sitemap-${kind}`);
       for (const lang of LIVE_LANGS) for (const file of [lang, `${lang}-1`]) expect((await get(`/sitemap-${kind}-${file}.xml`)).status, `${kind} ${file}`).toBe(404);
     }

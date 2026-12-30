@@ -103,3 +103,22 @@ describe("the parsed-DOM helpers can say no", () => {
     expect(all(html, 'a[href="#ort"]').map((e) => text(e))).toEqual(["Ort"]);
   });
 });
+
+describe("the selectors of the test parser", () => {
+  const html = '<div id="a"><p class="x y" lang="de">1</p><a href="#b" title="a, b">2</a></div><p class="z">3</p>';
+  const said = (selector: string): string[] => all(html, selector).map((e) => text(e));
+  it("a list of selectors takes each element once, in the document's order; a comma inside a value is no list", () => {
+    expect(said(".z, p.x, p")).toEqual(["1", "3"]);
+    expect(said('#a p,a[title="a, b"]')).toEqual(["1", "2"]);
+  });
+  it("an attribute may be asked for by its beginning; a beginning of nothing matches nothing, as in CSS", () => {
+    expect(said('[href^="#"]')).toEqual(["2"]);
+    expect(said("[class^='x']")).toEqual(["1"]);
+    expect([said('[href^="b"]'), said('[href^=""]')]).toEqual([[], []]);
+    expect(said("p[lang]")).toEqual(["1"]);
+  });
+  it.each(["div > p", "a:not(.x)", "*", "p + p", "p ~ p", '[href$="b"]', '[href*="b"]', "[lang=de]", "p.", "", "p,", "p[lang"])("what it does not read is an error, never no match: %j", (selector) => {
+    expect(() => all(html, selector)).toThrow(/selector/u);
+    expect(() => all("", selector)).toThrow(/selector/u);
+  });
+});

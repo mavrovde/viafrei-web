@@ -14,7 +14,7 @@
 .statepage__cities, .stateindex__list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
 .stateindex__list { display: grid; }
 .statepage__roads { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
-.statepage a, .stateindex a { display: inline-block; min-height: var(--target); line-height: var(--target); }
+:is(.statepage, .stateindex) a:not(:where(.credit a, .sources__line a)) { display: inline-block; min-height: var(--target); padding-block: calc((var(--target) - 1lh) / 2); }
 .statepage__jams li { overflow-wrap: anywhere; }
 .stateindex__counts { color: var(--fg-muted); }
 /* #1182: the town and index lamps (the status line's own dot, coloured by the row's lamp), the map and its dots */

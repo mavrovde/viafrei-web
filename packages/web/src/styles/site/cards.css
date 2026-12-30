@@ -208,6 +208,8 @@
 .pcard__moresum:is(:has(> .fold__sources), :has(> strong)) { flex-wrap: wrap; }
 .pcard__moresum > .fold__sources { flex-basis: 100%; margin-top: 0; }
 .pcard__more[open] > .pcard__moresum::before { transform: rotate(45deg); }
+/* the places of entries that say the same (`lib/same-rows.ts`) */
+.samerows > ol { margin: 0; padding-inline-start: var(--s-6); }
 .pcard__morebody { padding-bottom: var(--s-2); }
 /* in print every fold is open (FS1), a list's next pages too, without the line that opens them; a pager's step holds no rows */
 @media print {
@@ -241,8 +243,16 @@
 .pcard__foot { margin-top: auto; padding-top: var(--s-2); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--s-1); }
 /* #1120: the one sources component — a short line, then the full lines folded in a native disclosure (opened in print) */
 .sources__line { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
+.sources__line > a { display: inline-block; min-height: 24px; } /* the whole line is the link: tall enough to tap (WCAG 2.5.8) */
+/* a block's foot without a fold of its own ends in its lines: the next heading keeps its distance */
+:is(.motorway__foot, .station-top__foot):not(:has(> .sources)) { margin-bottom: var(--s-4); }
 .sources { font-size: var(--fs-0); color: var(--fg-muted); }
 .sources > summary { cursor: pointer; min-height: 24px; }
+/* the page's one list of credits (`lib/page-credits.ts`): a card's link opens it, in a browser that opens no fold by itself too */
+.pagesources { padding-block: var(--s-4); }
+.pagesources > .sources > summary { min-height: var(--target); padding-block: var(--s-2); box-sizing: border-box; }
+.pagesources__list { display: grid; gap: var(--s-2); }
+.sources:has(> :target)::details-content { content-visibility: visible; display: block; height: auto; }
 .sources > :not(summary) { margin-top: var(--s-1); }
 @media print { .sources::details-content { content-visibility: visible; display: block; height: auto; } .sources > summary { display: none; } }
 /* 2.6.19 (#746): an example answer's folded credit lines (`CreditList`): the summary is the FS3 line naming every publisher */

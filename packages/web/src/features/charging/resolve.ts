@@ -29,7 +29,7 @@ export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: C
   // one deadline for the page: the cards are given what is left of it after the site's reads
   const endsAt = Date.now() + (api.timeoutMs ?? API_MAX_TIMEOUT_MS);
   // the cards are read with the site's whereabouts, and the sites nearby are their charging card (one read)
-  // owner 2026-12-21: anyone but a verified crawler gets the cards in the browser (`lib/place-cards-later.ts`): no bundle here
+  // owner 2026-12-21: a person gets the cards in the browser (`lib/place-cards-later.ts`): no bundle here
   const later = cardsLater();
   const cardsOf = !later
     ? (at: string, p: { readonly label: string; readonly slug: string } | null, timeoutMs: number) => readPlaceCardsBundle(api.cache, lang, at, { timeoutMs, ...(p === null ? {} : { placeId: p.slug, town: p.label }) })

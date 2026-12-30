@@ -5,7 +5,7 @@
  *  - the first block (`#page-first`): the whole road's lamp and counted line with its Stand, the first reported items
  *    (each linked to its card), the publishers those statements come from (linked to `#mw-sources`) and one jump chip
  *    per section that holds something;
- *  - the intro: the map's thumbnail, then the road's course in one sentence — its ends, its length along the lines
+ *  - the intro, inside that block before its sources and jumps: the map's thumbnail, then the road's course in one sentence — its ends, its length along the lines
  *    layer, its Länder, its junctions and interchanges — each figure a link to the section that shows it, where the page
  *    renders that section; then the junctions where something is reported now, each a link to its exit page;
  *  - the page's sources: only the publishers whose rows the page shows, never every family an answer lists.
@@ -14,12 +14,11 @@ import { isWarningsFamily } from "../site/summary-credit.js";
 import { alwaysShownText, esc, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, TOP_ITEMS_DESK, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { sourceCredit } from "../site/source-list.js";
 import type { Attribution } from "../shared/answer-meta.js";
-import { TAGS } from "../lib/dates.js";
-import { listFormat } from "../lib/intl-formats.js";
 import { motorwayExitPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinWhen, lacksSources, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { type Known, saidOr } from "./quiet.js";
 import { wayOf } from "../home/report-text.js";
 import { phaseNow, phaseOf } from "../features/situation/phase.js";
 import type { Situation } from "../features/situation/situation.js";
@@ -27,8 +26,10 @@ import { familiesOfSituation } from "../features/situation/sources.js";
 import { distanceText } from "./place-fuel.js";
 import type { PlacedReport } from "../features/motorway/junctions.js";
 import { junctionLinkHtml, junctionNameHtml, wholeJunction } from "./junction-name.js";
+import { listHtml } from "./lead.js";
 import { fillHtml, nameHtml } from "../shared/html.js";
 import { metresBetween } from "../shared/geo.js";
+import { objOf, str } from "../shared/json.js";
 
 /** A junction of the road as viafrei-api lists it (`/v1/motorways`, `exits`); since 2.7.1 with its schematic kilometre and its place in the road's order (null where the register holds none). */
 export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
@@ -65,10 +66,10 @@ const SEVERITY = { closures: "closure", jams: "jam", warnings: "disruption", roa
 const LAMP: Readonly<Record<"red" | "amber" | "green", StatusLamp>> = { red: "red", amber: "amber", green: "green" };
 
 /** A listed stretch as today's first block writes it: "AS X - AS Y" without the "AS" mark, an en dash between; null when the report names no junction. */
-function stretchOf(s: Situation): string | null {
-  const strip = (n: string | null | undefined): string => (n ?? "").replace(/\bAS\s+/gu, "").trim();
-  const a = strip(s.position?.junctionFrom);
-  const b = strip(s.position?.junctionTo);
+export function stretchOf(position: unknown): string | null {
+  const end = (key: string): string => (str(objOf(position)?.[key]) ?? "").replace(/\bAS\s+/gu, "");
+  const a = end("junctionFrom");
+  const b = end("junctionTo");
   if (a !== "" && b !== "" && a !== b) return `${a} – ${b}`;
   const t = a === "" ? b : a;
   return t === "" ? null : t;
@@ -110,7 +111,7 @@ function itemOf(lang: Lang, road: string, x: PlacedReport, now: Date): TopItem {
   return {
     severity,
     what: raw(esc(h.what[severity])),
-    where: raw(`<a class="mw-in" href="#mwk-${x.card}">${nameHtml(stretchOf(s) ?? road)}</a>${dir}`),
+    where: raw(`<a class="mw-in" href="#mwk-${x.card}">${nameHtml(stretchOf(s.position) ?? s.town?.name ?? road)}</a>${dir}`),
     when,
     key: `${severity}|${section}|${s.directionText ?? ""}`,
     length: x.card === "jams" ? s.delayMin : null,
@@ -119,15 +120,14 @@ function itemOf(lang: Lang, road: string, x: PlacedReport, now: Date): TopItem {
 
 type FirstInput = {
   readonly road: string;
-  readonly lamp: "red" | "amber" | "green";
+  /** Null: nobody judged it (an exit page whose junction's lamp was not read). */
+  readonly lamp: "red" | "amber" | "green" | null;
   readonly cond: BlockRead;
   readonly counts: { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number };
-  /** The road-wide counted line ("1 Sperrung, 2 Staus"), null when nothing is reported. */
-  readonly countsLine: string | null;
-  /** The lamp's first reason in words, where nothing is counted under a lamp that is not green. */
-  readonly reason?: string | null;
-  /** That nothing in force is reported, where a closure still to come, or over, is listed. */
-  readonly idle?: string | null;
+  /** What the page knows before it may say that nothing is reported: its counted line ("1 Sperrung, 2 Staus"), the lamp's reason, a source that is missing, what it lists besides. */
+  readonly known: Known;
+  /** The credit lines of what the sentence states besides the counted reports. */
+  readonly credits?: readonly string[];
   readonly placed: readonly PlacedReport[];
   readonly junctions: readonly RoadJunction[] | null;
   readonly list: BlockRead | null;
@@ -135,8 +135,12 @@ type FirstInput = {
   readonly map: boolean;
   /** Autobahn GmbH was never read for this road: the situation is unknown (today's `error`), with no Stand. */
   readonly unread?: boolean;
-  /** An exit page's two directions (`#exit-ways`), which take the road's first items' place under the lamp, as today's exit page; absent or "": the items. */
+  /** An exit page's two directions (`#exit-ways`), which take the first items' place, as today's exit page; absent or "": the items. */
   readonly ways?: string;
+  /** An exit page's own sentence on what is reported nearest to it (markup), in place of the counts. */
+  readonly said?: string | null;
+  /** The lead (markup): what lastingly holds of the road or the exit, before the sources and the jumps. */
+  readonly lead: string;
 };
 
 /** The reports the first block may show, the gravest cards first. */
@@ -146,24 +150,24 @@ const topPlaced = (i: FirstInput): readonly PlacedReport[] => (i.cond.stale ? []
 function firstSources(i: FirstInput): readonly string[] {
   if (i.cond.stale) return [];
   const shown = new Set(i.placed.flatMap((x) => familiesOfSituation(x.s)));
-  const live = i.cond.meta.attribution.filter((a) => a.family === "autobahn" || shown.has(a.family) || (i.countsLine === null && (i.reason ?? null) !== null && isWarningsFamily(a.family))).map((a) => a.text);
+  const live = i.cond.meta.attribution.filter((a) => a.family === "autobahn" || shown.has(a.family) || ((i.known.counts ?? null) === null && (i.known.reason ?? null) !== null && isWarningsFamily(a.family))).map((a) => a.text);
   const route = i.junctions !== null && i.junctions.length > 0 && i.list !== null ? i.list.meta.attribution.filter((a) => a.family === "bast_lcl").map((a) => a.text) : [];
-  return [...live, ...route];
+  return [...new Set([...live, ...(i.credits ?? []), ...route])];
 }
 
-/** The first block's sentence: the error when Autobahn GmbH was not read, the stale one, the counted line, that a source did not answer, or "nothing". */
+/** The first block's sentence: the error when Autobahn GmbH was not read, the stale one, what is known, or "nothing" (`quiet.ts`). */
 function firstSentence(lang: Lang, h: (typeof PAGE_HEAD_COPY)[Lang], i: FirstInput): string {
   if (i.unread === true) return h.error;
   if (i.cond.stale) return h.stale;
-  return i.countsLine ?? i.reason ?? i.idle ?? (lacksSources(i.cond) ? BLOCKS_COPY[lang].gap.note : h.nothing);
+  return saidOr(lang, i.known, h.nothing);
 }
 
 /** The first block: the lamp and the counted line, the first items, the sources, the jump chips. */
 export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string {
   const h = PAGE_HEAD_COPY[lang];
   const kind = BLOCKS_COPY[lang].mw.cards.kind;
-  const lamp: StatusLamp = i.cond.stale ? "unknown" : LAMP[i.lamp];
-  const sentence = firstSentence(lang, h, i);
+  const lamp: StatusLamp = i.cond.stale || i.lamp === null ? "unknown" : LAMP[i.lamp];
+  const sentence = i.said ?? esc(firstSentence(lang, h, i));
   const stand = i.unread === true ? null : fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(i.cond), now) });
   const items = topPlaced(i).map((x) => itemOf(lang, i.road, x, now));
   const texts = firstSources(i);
@@ -176,8 +180,8 @@ export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string 
     { target: "mw-route", label: raw(esc(BLOCKS_COPY[lang].mw.page.route)), count: i.junctions?.length ?? 0 },
   ];
   return (
-    String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(esc(sentence)), stand: stand === null ? null : raw(esc(stand)), id: "road-status" })) +
-    (i.ways === undefined || i.ways === "" ? String(topItems(items, raw(esc(h.top)))) : i.ways) +
+    String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand: stand === null ? null : raw(esc(stand)), id: "road-status" })) +
+    (i.ways === undefined || i.ways === "" ? String(topItems(items, raw(esc(h.top)))) + i.lead : i.lead + i.ways) +
     pageLinesHtml(texts.filter(alwaysShownText)) +
     pageSourcesHtml(lang, sourcesOfTexts(texts, "#mw-sources")) +
     String(jumpLinks(links, raw(esc(h.jumps))))
@@ -326,12 +330,7 @@ export function motorwayIntroHtml(lang: Lang, i: IntroInput): string {
   const names = BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>;
   const lands = [...new Set(js.map((j) => j.state).filter((s): s is string => names[s ?? ""] !== undefined))];
   if (lands.length > 0) {
-    const keys = lands.map((_, k) => `\u0001${String(k)}\u0001`);
-    let list: string = esc(listFormat(TAGS[lang], { type: "conjunction" }).format(keys));
-    lands.forEach((s, k) => {
-      list = list.replace(keys[k]!, () => link(landAnchor(s), esc(names[s]!)));
-    });
-    parts.push(fillHtml(c.lands, { list }));
+    parts.push(fillHtml(c.lands, { list: listHtml(lang, lands.map((s) => link(landAnchor(s), esc(names[s]!)))) }));
   }
   parts.push(linkFigure(plural(lang, c.junctions, js.length), "mw-junctions", link));
   // an interchange or a triangle by its kind (the API names it bare) or by the type word a whole name carries

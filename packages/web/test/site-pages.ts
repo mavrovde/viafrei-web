@@ -10,6 +10,7 @@ import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { listMotorways } from "../e2e/api-world-motorway.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import type { Lang, PageId } from "../src/site/pages.js";
+import type { pageRewriter as PageRewriter } from "../src/lib/html-stream.js";
 import { exitSlug } from "../src/site/slug.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -65,7 +66,7 @@ type Component = Parameters<AstroContainer["renderToResponse"]>[0];
 
 export type SitePages = {
   /** The answer of the page file `file` at `address` (a path, with its query). */
-  readonly answer: (file: string, address: string, params: Readonly<Record<string, string>>, lang: string) => Promise<Response>;
+  readonly answer: (file: string, address: string, params: Readonly<Record<string, string>>, lang: string, o?: { /** before it leaves: the blocks' own credits still in them */ readonly asRendered?: boolean }) => Promise<Response>;
   /** The list of `i18n/original.ts` as these pages read it: a test may plant a page without a translation. */
   readonly textIn: () => Promise<Partial<Record<PageId, readonly Lang[]>>>;
   readonly close: () => Promise<void>;
@@ -85,13 +86,18 @@ export async function startSitePages(): Promise<SitePages> {
   container.addServerRenderer({ name: "@astrojs/svelte", renderer: svelte.default });
   container.addClientRenderer({ name: "@astrojs/svelte", entrypoint: "@astrojs/svelte/client.js" });
   return {
-    answer: async (file, address, params, lang) => {
+    answer: async (file, address, params, lang, o = {}) => {
       const mod = (await vite.ssrLoadModule(`/src/pages/${file}`)) as { default: Component };
-      return container.renderToResponse(mod.default, {
+      const r = await container.renderToResponse(mod.default, {
         params: { ...params },
         request: new Request(`${SITE_ORIGIN}${address}`, { headers: { "accept-language": lang, "user-agent": "Mozilla/5.0" } }),
         locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" } as unknown as App.Locals,
       });
+      if (o.asRendered === true || r.status !== 200 || r.headers.get("content-type")?.includes("html") !== true) return r;
+      // as the page leaves: one connect note, one list of credits
+      const { pageRewriter } = (await vite.ssrLoadModule("/src/lib/html-stream.ts")) as { pageRewriter: typeof PageRewriter };
+      const out = pageRewriter({ before: (x) => x, after: (x) => x });
+      return new Response(out.push(await r.text()) + out.end(), { status: r.status, headers: r.headers });
     },
     textIn: async () => ((await vite.ssrLoadModule("/src/i18n/original.ts")) as { TEXT_IN: Partial<Record<PageId, readonly Lang[]>> }).TEXT_IN,
     close: async () => {

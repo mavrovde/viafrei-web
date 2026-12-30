@@ -162,6 +162,8 @@ describe("a report's lines", () => {
   it("its detour where one is named", async () => expect([await line({ detourVia: "B 54" }, ".roadpage__detour"), await line({}, ".roadpage__detour")]).toEqual(["Umleitung über B 54", ""]));
 });
 
+const head = (html: string): string => parts(html, "#road-status")[0] ?? "";
+
 describe("the page", () => {
   const closure = report({ publicationId: "c", kind: "closure", gemeinde: TOWN, end: hours(5) });
   const works = report({ publicationId: "w", start: hours(-50) });
@@ -169,7 +171,6 @@ describe("the page", () => {
   const LACKING = { data: { roadStatus: { missingSources: ["x"] } } };
   const GAP = "Nicht jede Quelle hat gerade geantwortet: Sperrungen und andere Meldungen können hier fehlen.";
   const NONE = "Auf der B 51 ist zurzeit keine Sperrung und keine Baustelle gemeldet.";
-  const head = (html: string): string => parts(html, "#road-status")[0] ?? "";
   const lamp = (html: string): string => String(first(html, "#road-status")?.attrs["class"]).replace("statusline statusline--", "");
 
   it("the lamp and the counts of what is in force", async () => {
@@ -186,22 +187,28 @@ describe("the page", () => {
   it("nothing counted while a source has not answered: that, not that there is none", async () => {
     const summary = async (rows: readonly Row[], a?: Asked): Promise<unknown[]> => {
       const html = await page(rows, a);
-      const notes = each(html, "p", 'class="roadpage__(?:counts|note|none)"').filter((x) => ![BLOCKS_COPY.de.road.facts.unread, BLOCKS_COPY.de.road.facts.fuelUnread].includes(x));
-      return [head(html).includes(GAP), head(html).includes(NONE), notes, parts(html, ".roadpage__stand")];
+      const notes = each(html, "p", 'class="roadpage__note"').filter((x) => ![BLOCKS_COPY.de.road.facts.unread, BLOCKS_COPY.de.road.facts.fuelUnread].includes(x));
+      return [head(html).includes(GAP), head(html).includes(NONE), notes];
     };
-    expect(await summary([])).toEqual([false, true, [`${NONE} Stand 12:00`], ["Stand 12:00"]]);
-    expect(await summary([], LACKING)).toEqual([true, false, [GAP], ["Stand 12:00"]]);
-    expect(await summary([works])).toEqual([false, false, ["Baustellen: 1 · Stand 12:00"], ["Stand 12:00"]]);
-    expect(await summary([works], LACKING)).toEqual([false, false, ["Baustellen: 1 · Stand 12:00", GAP], ["Stand 12:00"]]);
+    expect(await summary([])).toEqual([false, true, []]);
+    expect(await summary([], LACKING)).toEqual([true, false, []]);
+    expect(await summary([works])).toEqual([false, false, []]);
+    expect(await summary([works], LACKING)).toEqual([false, false, [GAP]]);
   });
-  it("the first block: each in force by what it is, its town or its own row, and until when", async () => {
+  it("the first block: a report that states no start, or no end, says neither in its place", async () => {
+    const when = async (o: Row): Promise<string> => parts(await page([report(o)]), "#page-first .topitems__row").join("");
+    expect(await when({ start: null })).toBe("Baustelle B 51");
+    expect(await when({ start: null, end: hours(3) })).toBe("Baustelle B 51 · bis 15:00");
+    expect(await when({})).toBe("Baustelle B 51 · seit 25. Dez., 12:00");
+  });
+  it("the first block: each in force by what it is, its town or its own row, since when and until when", async () => {
     const html = await page([closure, works, accident, ended(-1)]);
     const id = (i: number): string => all(html, "li.roadpage__item")[i]!.attrs["id"]!;
     const items = all(html, "#page-first li").map((li) => [words(text(li)), all(li, "a").map((a) => a.attrs["href"])]);
     expect(items.slice(0, 3)).toEqual([
       [expect.stringMatching(/Sperrung.*Münster.*bis 17:00/u), ["/de/place/muenster"]],
-      [expect.stringMatching(/^Störung.*B 51$/u), [`#${id(2)}`]],
-      [expect.stringMatching(/^Baustelle.*B 51$/u), [`#${id(1)}`]],
+      [expect.stringMatching(/^Störung B 51 · seit /u), [`#${id(2)}`]],
+      [expect.stringMatching(/^Baustelle B 51 · seit /u), [`#${id(1)}`]],
     ]);
   });
   it("a jump to each group and to the towns, with how many; a group without one has neither head nor jump", async () => {
@@ -211,10 +218,6 @@ describe("the page", () => {
     expect(parts(all3, "h2.roadpage__group")).toEqual(["Jetzt in Kraft", "Angekündigt", "In den letzten 7 Tagen beendet", "Orte an der B 51", "Quellen"]);
     expect(parts(await page([works]), "h2.roadpage__group")).toEqual(["Jetzt in Kraft", "Quellen"]);
     expect(parts(await page([]), "h2.roadpage__group")).toEqual([]);
-  });
-  it("its lead names the Land of a Land's road", async () => {
-    const lead = async (data: Row): Promise<string | undefined> => parts(await page([], { data }), "p.roadpage__intro")[0];
-    expect([await lead({}), await lead({ road: "L249", state: "05" })]).toEqual([expect.stringMatching(/^Sperrungen und Baustellen auf der B 51, aus/u), expect.stringMatching(/^Sperrungen und Baustellen auf der L 249 in Nordrhein-Westfalen, aus/u)]);
   });
   it("says that there are more only where the answer does", async () => {
     const more = async (data: Row): Promise<string[]> => parts(await page([works], { data }), ".roadpage__more");
@@ -255,7 +258,7 @@ describe("how it is read", () => {
     expect([Object.keys(open[0]!.params).includes("state"), open.some((c) => "timeoutMs" in c.opt)]).toEqual([false, false]);
   });
   it("as of the caller's moment, else the answer's own with the time it was kept", async () => {
-    const stand = async (a?: Asked): Promise<string | undefined> => parts(await page([], a), ".roadpage__stand")[0];
+    const stand = async (a?: Asked): Promise<string | undefined> => /Stand \d\d:\d\d/u.exec(head(await page([], a)))?.[0];
     expect([await stand(), await stand({ o: {} })]).toEqual(["Stand 12:00", "Stand 13:00"]);
   });
   it("an address that is none, and a page's own", async () => {

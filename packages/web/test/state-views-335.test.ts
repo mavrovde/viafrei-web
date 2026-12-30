@@ -37,11 +37,15 @@ describe("the roads now", () => {
   });
 
   it("the sentence tells a failed answer, an old one, a missing source and nothing reported apart", () => {
-    const now = { roads: [], counts: counts(0), lamp: "green", listing: true, gap: false } as const;
-    const said = [{ ...now, listing: false, roads: null }, { ...now, listing: false }, { ...now, gap: true }, now, { ...now, gap: true, counts: counts(1) }].map((x) => firstSentence("de", "Bayern", x));
+    const of = (roads: unknown, stale = false, situations: readonly unknown[] = [], missingSources: readonly string[] = []): string =>
+      firstSentence("de", "Bayern", landNowOf(read({ lamp: "green", ...(roads === null ? {} : { roads }), situations, roadStatus: { missingSources } }, { stale }), NOW));
+    const none = [{ road: "A8", ...counts(0) }];
+    const said = [of(null), of(none, true), of(none, false, [], ["autobahn"]), of(none), of([{ road: "A8", ...counts(1) }], false, [], ["autobahn"])];
     expect(new Set(said).size).toBe(5);
     expect(said[2]).toBe(BLOCKS_COPY.de.gap.note);
     expect(said[4]).toContain("Bayern");
+    // a report no count holds is a report
+    expect(of(none, false, [{ kind: "jam", validity: { from: "2026-01-01T00:00:00Z", until: null } }])).toBe("Autobahnen in Bayern: 1 Stau");
   });
 
   it("the most closed road stands first, then by jams, all reports and its number; one without a report is left out", () => {

@@ -249,7 +249,7 @@ describe("a source that did not answer: nothing is said to be absent", () => {
     expect(roadsSummary("de", { closures: 0, jams: 2, roadworks: 0 }, "5 km")).toMatch(/keine/u);
   });
   it("the Land page's roads", () => {
-    const card = (meta: Json): string => text(first(trafficCard("de", "05", { roads: read("listStateRoadConditions", { situations: [], motorways: [], roads: [] }, meta), jams: null, facts: null, weather: null } as unknown as StateReads, NOW), "#state-traffic")!);
+    const card = (meta: Json): string => text(first(trafficCard("de", "05", { roads: read("listStateRoadConditions", { situations: [], motorways: [], roads: [] }, meta), jams: read("listStateRoadConditions", { situations: [] }), facts: null, weather: null } as unknown as StateReads, NOW), "#state-traffic")!);
     expect(card(PARTIAL)).toContain(DE.gap.note);
     expect(card({})).not.toContain(DE.gap.note);
   });

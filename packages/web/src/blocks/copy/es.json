@@ -47,7 +47,8 @@
   "sources": {
     "old": "Actualizado: {t}, puede no estar al día",
     "credits": "Datos: {list}",
-    "creditsMore": "Fuentes y licencias"
+    "creditsMore": "Fuentes y licencias",
+    "overview": "Fuentes de este resumen"
   },
   "refreshed": {
     "ago": "actualizado {t}",
@@ -223,9 +224,6 @@
       "quiet": "No se notifica nada en la {road} en este momento ({stand})."
     },
     "exitSeo": {
-      "plain": "{road} {exit}: cortes, atascos y obras en este enlace, en directo del operador de autopistas.",
-      "introNow": "{junction} ({road}) – informado ahora: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – ahora no se informa de nada ({stand}).",
       "nav": "A lo largo de la {road}",
       "prev": "Anterior: {junction}",
       "next": "Siguiente: {junction}",
@@ -257,7 +255,8 @@
         "one": "{n} elemento",
         "other": "{n} elementos"
       },
-      "showAll": "Mostrar todos ({n})"
+      "showAll": "Mostrar todos ({n})",
+      "unread": "Estos datos no se pueden leer en este momento."
     },
     "panels": {
       "state": {
@@ -467,6 +466,7 @@
     },
     "rules": {
       "head": "En todas las autopistas",
+      "link": "En todas las autopistas: velocidad, carril de emergencia, teléfonos de emergencia",
       "speed": "En la autopista alemana no hay límite general de velocidad donde ninguna señal indique otra cosa; la velocidad recomendada es de 130 km/h. Si circula más rápido, puede compartir la responsabilidad en caso de accidente. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Carril de emergencia: en cuanto el tráfico se ralentiza en una autopista o carretera interurbana con al menos dos carriles por sentido, deje libre un pasillo entre el carril de más a la izquierda y el de al lado, de inmediato, no cuando lleguen las luces azules. (§ 11 Abs. 2 StVO)",
       "numbers": "El 112 comunica con ambulancias y bomberos (en toda Europa) y el 110 con la policía, gratis desde cualquier red, con o sin saldo. (Notrufverordnung (NotrufV))",
@@ -1261,7 +1261,6 @@
         "measuring_site": "Punto de medición"
       },
       "enforces": {
-        "speed": "velocidad",
         "red_light": "semáforo en rojo",
         "speed_red_light": "velocidad y semáforo en rojo"
       },
@@ -1303,7 +1302,7 @@
       "source": "Fuente: {s}"
     },
     "ask": {
-      "label": "Pregunte a su asistente de IA",
+      "label": "Pregunte a la IA",
       "q": {
         "warnings": "¿Hay ahora mismo algún aviso de temporal para {place}?",
         "stations": "¿Qué sale próximamente en {place} y va puntual?",
@@ -1712,7 +1711,6 @@
     "page": {
       "kicker": "Estación",
       "category": "Categoría de estación {c}",
-      "address": "Dirección",
       "codes": "Identificadores",
       "jump": "En esta página",
       "stand": "Datos a {t}"
@@ -1922,7 +1920,6 @@
   },
   "state": {
     "title": "{land}: autopistas ahora, ciudades y datos",
-    "lead": "{land} de un vistazo: las autopistas ahora, las ciudades más grandes y los Länder vecinos, a partir de datos abiertos.",
     "facts": "Datos",
     "area": "Superficie: {area} km²",
     "capital": "Capital del Land",
@@ -2002,18 +1999,12 @@
     "unavailable": "Los avisos de tráfico no se han podido leer en este momento."
   },
   "energy": {
-    "chargingLead": "La estación de carga con cada punto de carga: conector, potencia y estado, en la medida en que el operador lo publica.",
-    "address": "Dirección",
-    "operator": "Operador",
     "points": "Puntos de carga",
     "plug": "Conector",
     "power": "Potencia",
     "state": "Estado",
     "free": "libre",
     "noLive": "Este operador no publica estado en tiempo real: se desconoce si un punto de carga está libre.",
-    "town": "Localidad",
-    "land": "Estado federado",
-    "exit": "Enlace más cercano",
     "nearCharging": "Estaciones de carga cercanas",
     "sources": "Fuentes",
     "occupied": "ocupado",
@@ -2021,7 +2012,6 @@
     "staleOnly": "estado de {t}: quizá desactualizado",
     "type2": "Tipo 2",
     "stand": "actualizado: {t}",
-    "fuelLead": "La gasolinera con su dirección, sus últimos precios notificados y lo que hay cerca.",
     "prices": "Precios del combustible",
     "loading": "Cargando precios …",
     "failed": "Los precios no se pueden obtener ahora.",
@@ -2066,8 +2056,6 @@
     "nothing": "nada notificado"
   },
   "road": {
-    "lead": "Cortes y obras en la {road}, según los avisos de las administraciones de carreteras y de la policía.",
-    "leadLand": "Cortes y obras en la {road} en {land}, según los avisos de las administraciones de carreteras y de la policía.",
     "closures": "Cortes: {n}",
     "works": "Obras: {n}",
     "now": "Vigentes ahora",
@@ -2089,7 +2077,6 @@
     "titleNoPlace": "{road}: cortes y obras ahora",
     "facts": {
       "course": "Recorrido de la {road}",
-      "through": "Pasa por",
       "junctions": "Cruces y enlaces",
       "motorways": "Salidas de autopista cercanas",
       "fuel": "Gasolineras en la {road}",
@@ -2219,6 +2206,10 @@
     "charging": {
       "named": "Estación de carga {name}",
       "noun": "Estación de carga",
+      "fastNamed": "Estación de carga rápida {name}",
+      "fastNoun": "Estación de carga rápida",
+      "parkNamed": "Electrolinera {name}",
+      "parkNoun": "Electrolinera",
       "descNamed": "Estación de carga {name}",
       "descNoun": "Estación de carga",
       "titleTown": "{named}, {town}, {spot}",
@@ -2273,8 +2264,7 @@
       "titleTown": "{named}, {town}, {street}",
       "title": "{named}, {street}",
       "offer": "dirección, últimos precios conocidos de combustible con su hora y alrededores.",
-      "offerShort": "últimos precios conocidos de combustible con su hora.",
-      "aroundClock": "Abierta las 24 horas."
+      "offerShort": "últimos precios conocidos de combustible con su hora."
     }
   },
   "gap": {
@@ -2292,5 +2282,35 @@
     "frost": "Helada",
     "uv": "Radiación UV alta",
     "flood": "Inundación o deshielo"
+  },
+  "lead": {
+    "kinds": {
+      "junction": "{name} es una salida de la {road}.",
+      "interchange": "{name} es un enlace de autopistas de la {road}.",
+      "triangle": "{name} es un enlace de autopistas de tres ramales de la {road}."
+    },
+    "nearest": "Aviso más cercano: {facts}.",
+    "nearestTo": "Aviso más cercano, dirección {to}: {facts}.",
+    "quiet": "No hay avisos en la {road} en un radio de {d}.",
+    "exits": "Salidas vecinas de la autopista: {list}.",
+    "joins": "Autopistas que se cruzan aquí: {list}.",
+    "town": "Ubicación: {list}.",
+    "nearTown": "Localidad más cercana: {list}.",
+    "address": "Dirección: {list}.",
+    "lines": "Líneas: {list}.",
+    "tracks": "Vías: {list}.",
+    "motorways": "Autopistas más cercanas: {list}.",
+    "stations": "Estaciones más cercanas: {list}.",
+    "towns": "Localidades a lo largo de la carretera: {list}.",
+    "lands": "La carretera atraviesa estos estados federados: {list}.",
+    "closures": "Cortes por autopista: {list}.",
+    "jams": "Atascos por autopista: {list}.",
+    "works": "Obras por autopista: {list}.",
+    "cities": "Ciudades más grandes: {list}.",
+    "landsBeside": "Estados federados vecinos: {list}.",
+    "townsBeside": "Localidades vecinas: {list}.",
+    "plugs": "Conectores: {list}.",
+    "junction": "Enlace más cercano: {list}.",
+    "among": "entre otras {list}"
   }
 }
