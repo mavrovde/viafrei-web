@@ -1,9 +1,11 @@
 /**
  * Every text that claims "nothing is reported" is said by the one rule (`blocks/quiet.ts`). The texts are found by their
  * German words, so a new one is found too: it has to be read under the rule, be handed to the place that asks it
- * (`HANDED`), or be named here as no claim of the kind (`OTHER`), with the reason.
+ * (`HANDED`), or be named here as no claim of the kind (`OTHER`), with the reason. A text taken out of its group
+ * (`const { none } = c`) is a reading too. The compiler does not see an .astro file: one that reads the blocks' words may
+ * name no claim at all, by the last part of its key; not found there is a text two names away, or read by a computed key.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
@@ -88,10 +90,24 @@ function loose(keys: ReadonlySet<string>): readonly string[] {
         if (claimed && !underRule(n, checker)) found.push(`${n.getSourceFile().fileName.slice(SRC.length + 1)}: ${key}`);
       }
     }
+    if (ts.isBindingElement(n) && ts.isObjectBindingPattern(n.parent)) {
+      const from = ts.isVariableDeclaration(n.parent.parent) ? (n.parent.parent.initializer ?? n.parent) : n.parent;
+      const taken = checker.getTypeAtLocation(from).getProperty((n.propertyName ?? n.name).getText());
+      for (const key of keyOf(taken)) if (keys.has(key) && !underRule(n, checker)) found.push(`${n.getSourceFile().fileName.slice(SRC.length + 1)}: ${key}`);
+    }
     ts.forEachChild(n, visit);
   };
   for (const f of program.getSourceFiles()) if (f.fileName.startsWith(SRC) && !f.fileName.endsWith(".json")) visit(f);
   return [...new Set(found)];
+}
+
+/** The claims an .astro file names by the last part of their keys: read off the blocks' words, or off a name given to a part of them. */
+function inAstro(code: string, keys: ReadonlySet<string>): readonly string[] {
+  const root = String.raw`(?:BLOCKS_COPY|PAGE_HEAD_COPY)\[[^\]]*\](?:\.\w+)*`;
+  const named = [...code.matchAll(new RegExp(`const (\\w+) = ${root};`, "gu"))].map((m) => m[1]!);
+  const off = [root, ...named].map((r) => `\\b${r}(?:\\.\\w+)*`).join("|");
+  const last = new Set([...keys].map((k) => k.split(".").pop()!));
+  return [...last].filter((k) => new RegExp(`(?:${off})\\.${k}\\b|\\{[^{}=]*\\b${k}\\b[^{}=]*\\}\\s*=\\s*(?:${off})`, "u").test(code));
 }
 
 const parsed = (file: string): ts.SourceFile => ts.createSourceFile(file, readFileSync(join(SRC, file), "utf8"), ts.ScriptTarget.Latest, true);
@@ -106,6 +122,14 @@ describe("a text that claims nothing is reported", () => {
     expect(keys.size).toBeGreaterThan(30);
     expect([...loose(keys)].sort(), "say it by saidOr or isQuiet of blocks/quiet.ts").toEqual(Object.keys(HANDED));
   }, 60_000);
+
+  it("of an .astro file: none", () => {
+    const keys = new Set([...all.filter((k) => !other.has(k)), ...UNSPOKEN, "nothing"]);
+    const files = readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".astro"));
+    expect(files.length).toBeGreaterThan(50);
+    expect(files.flatMap((f) => inAstro(readFileSync(join(SRC, f), "utf8"), keys).map((k) => `${f}: ${k}`))).toEqual([]);
+    expect([inAstro("BLOCKS_COPY[lang].state.nothing", keys), inAstro("const { nothing } = BLOCKS_COPY[lang].state;", keys), inAstro("const c = BLOCKS_COPY[lang].state; say(c.nothing);", keys), inAstro("BLOCKS_COPY[lang].state.title; x.nothing", keys)]).toEqual([["nothing"], ["nothing"], ["nothing"], []]);
+  });
 
   it("handed on: the function named asks the rule", () => {
     for (const [key, where] of Object.entries(HANDED)) {
