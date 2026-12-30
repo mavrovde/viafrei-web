@@ -33,7 +33,7 @@ import { LIVE_LANGS, PAGES, pathFor, type Lang, type PageId } from "./pages.js";
 import { POPULAR_PLACES, placePath, popularSlug } from "./places.js";
 import { SEARCH_DISALLOW } from "./search.js";
 import { LINKED_MOTORWAYS, MOTORWAY_REGISTER, motorwayPath } from "./motorways.js";
-import { ALL_SITEMAPS, SITEMAP_INDEX, stationsSitemap, statesSitemap } from "./sitemaps.js";
+import { ALL_SITEMAPS, SITEMAP_INDEX, SITEMAP_LANGS, stationsSitemap, statesSitemap } from "./sitemaps.js";
 import { stationPath } from "./stations.js";
 import { statePath } from "./states.js";
 import { roadPath } from "./roads.js";
@@ -310,7 +310,8 @@ function llmsBody(full: boolean, now: Date = new Date()): string {
     `- Towns: ${SITE_ORIGIN}${placePath("en", popularSlug(POPULAR_PLACES[3]!))} (German ${SITE_ORIGIN}${placePath("de", popularSlug(POPULAR_PLACES[3]!))}) — warnings, roads, the motorways nearby, parking, charging and stations for one Gemeinde, and a fuel card whose prices load only in a reader's browser and are not crawlable (${FRAGMENT_DISALLOW} is disallowed in robots.txt); every Gemeinde has one, and every Gemeinde of ${String(PLACE_SITEMAP_MIN_POPULATION).replace(/\B(?=(\d{3})+(?!\d))/gu, " ")} people or more is in the place sitemaps.`,
     `- Train stations: ${SITE_ORIGIN}${pathFor("stations", "en")} lists every railway station in Germany by Land, searchable by name or town; one page per station, for example ${SITE_ORIGIN}${stationPath("en", "koeln-hbf")} (German ${SITE_ORIGIN}${stationPath("de", "koeln-hbf")}) — ${STATION_PAGE_HOLDS} Every station page of one language is listed in ${SITE_ORIGIN}${stationsSitemap("en")} (German ${SITE_ORIGIN}${stationsSitemap("de")}).`,
     `- German states: ${SITE_ORIGIN}${pathFor("states", "en")} lists the sixteen Länder with their motorway counts now; one page per Land, for example ${SITE_ORIGIN}${statePath("en", "bayern")} (German ${SITE_ORIGIN}${statePath("de", "bayern")}) — the closures, jams and roadworks on its motorways now as the Autobahn GmbH reports them, its area, capital and neighbours, and its largest towns, each linked. Every Land page of one language is listed in ${SITE_ORIGIN}${statesSitemap("en")} (German ${SITE_ORIGIN}${statesSitemap("de")}).`,
-    `- The English and German pages are listed in ${SITE_ORIGIN}${SITEMAP_INDEX}; the other languages are linked from every page, the charging pages from their place, station and motorway pages.`,
+    // a filling station's page is in no sitemap either; that is not said here, for these files offer no page of one (#1167)
+    `- The pages are listed in ${SITE_ORIGIN}${SITEMAP_INDEX}, in ${String(SITEMAP_LANGS.length)} languages. Not listed there: the page of one stop, which its station's page links, and the page of one charging site, which place pages near it link.`,
     "",
     // #1077: every page family, an English and a German example each (the full file: what it answers, and the tool)
     "## Page families",
@@ -348,7 +349,7 @@ function llmsBody(full: boolean, now: Date = new Date()): string {
       ...catalogue.tools.map((x) => `- \`${x.name}\` — ${x.title}: ${x.description}`),
       "",
       // 2.1.17 (#716): every motorway page of the register, both addresses — the list the motorway sitemaps are made of (`MOTORWAY_REGISTER`), so the two cannot drift. URLs only (steward M27: no data here).
-      `## Motorway pages (${MOTORWAY_REGISTER.length}, English and German; ${String(LIVE_LANGS.length - 2)} more languages each, linked from every page; the sitemaps list English and German)`,
+      `## Motorway pages (${MOTORWAY_REGISTER.length}, English and German; the sitemaps list all ${String(SITEMAP_LANGS.length)} languages)`,
       "",
       ...motorwayLines(),
       "",

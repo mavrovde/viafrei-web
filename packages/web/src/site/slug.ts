@@ -19,7 +19,7 @@
  */
 
 /** The longest slug the builder returns (the issue's rule 1). */
-export const SLUG_MAX = 80;
+const SLUG_MAX = 80;
 
 /** The words a route is made of, the same in every language (owner 2026-10-21). */
 export const ROUTE_WORDS = {

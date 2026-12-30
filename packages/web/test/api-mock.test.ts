@@ -71,8 +71,8 @@ describe("the mock answers the contract and nothing else", () => {
     expect(await get(today, "/v1/road-conditions?at=50.9,6.9&lang=xx")).toBe(400);
     expect(await get(today, "/v1/pois/4711")).toBe(200);
     expect(await get(today, "/v1/fuel/national")).toBe(200);
-    // the contract holds every widening and every parameter the proposals asked for: the catalogue's kinds, with the
-    // parted fuel and stops sitemaps' two, and the time the cards' caller waits (viafrei-api 2.22.0)
+    // the contract holds every widening and every parameter the proposals asked for: the catalogue's kinds
+    // and the time the cards' caller waits (viafrei-api 2.22.0)
     expect(Object.keys(PROPOSED_CHANGES)).toEqual([]);
     expect(PROPOSED_QUERY).toEqual({});
     const declared = (path: string, name: string) => {

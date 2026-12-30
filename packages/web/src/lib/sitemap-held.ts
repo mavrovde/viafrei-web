@@ -13,9 +13,8 @@
  * again. With no file kept there is nothing to answer with, and each request asks it.
  *
  * #1205 review S8: bounded in BYTES, gzip-compressed, by the same store as the held pages (`held-store.ts`). Urlsets of
- * slugs compress at level 1 to roughly a tenth, so `SITEMAP_HELD_MAX_BYTES` (12 MiB since the charging, fuel and stop parts of 2026-12-21, some
- * twenty parts of up to 20,000 addresses, a few hundred KiB each compressed) holds every list with room, and when it does not, the least
- * recently built list goes first. One list is at most `SITEMAP_HELD_ENTRY_MAX_BYTES` compressed (a list over it is
+ * slugs compress at level 1 to roughly a tenth, so `SITEMAP_HELD_MAX_BYTES` holds every list with room, and when it does
+ * not, the least recently built list goes first. One list is at most `SITEMAP_HELD_ENTRY_MAX_BYTES` compressed (a list over it is
  * served and not kept). `SITEMAP_HELD_MAX` still bounds the count.
  */
 import { DEGRADED_HEADER } from "./degraded.js";
@@ -26,7 +25,7 @@ import { logLine } from "./log.js";
 import { SETTINGS } from "./settings.js";
 import { emptyAnswer } from "../shared/answers.js";
 
-/** Bound of the held bodies: every list and part once, and every kind index in every language, with room to spare. */
+/** Bound of the held bodies: every list once, with room to spare. */
 export const SITEMAP_HELD_MAX = SETTINGS.sitemapHeldMax;
 export const SITEMAP_HELD_MAX_BYTES = SETTINGS.sitemapHeldMaxBytes;
 export const SITEMAP_HELD_ENTRY_MAX_BYTES = SETTINGS.sitemapHeldEntryMaxBytes;
@@ -45,16 +44,6 @@ function answered(xml: string, degraded: boolean): Response {
   const headers = new Headers(XML_HEADERS);
   if (degraded) headers.set(DEGRADED_HEADER, "1");
   return new Response(xml, { headers });
-}
-
-/** `xml` built now (kept for the next miss and answered), or null: the held body for `key`, else the 503. */
-export function sitemapAnswer(key: string, xml: string | null, retryAfterS = SITEMAP_RETRY_AFTER_S): Response {
-  if (xml !== null) {
-    store.set(key, xml, null);
-    return answered(xml, false);
-  }
-  const last = store.get(key);
-  return last === null ? unavailableSitemap(retryAfterS) : answered(last.text, true);
 }
 
 /** A list's file written in German; `degraded` when the list is one held from before. */

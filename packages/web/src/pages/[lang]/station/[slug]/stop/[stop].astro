@@ -3,9 +3,8 @@
  * `/<lang>/station/<slug>/stop/<key>` — one stop around a station (#1043 (c)): its every departure in the window (plan
  * vs live), its own alerts and the way back to the station's "Haltestellen in der Nähe" card. Read from viafrei-api
  * (`/v1/stations/{id}/page` and `/v1/stop-boards`, `features/station/resolve-stop.ts` `resolveStationStop`). Indexable since the
- * owner's order of 2026-12-22 (it was `noindex, follow`, the rule of 2026-11-15): every stop page that answers 200 is listed in the stop
- * sitemaps (`/sitemap-stops-<lang>.xml`, `site/sitemaps.ts`); its address has no variant, so it carries no robots meta. The code of every other answer:
- * `lib/page-answer.ts`.
+ * owner's order of 2026-12-22 and linked from its station, but in no sitemap (`site/sitemaps.ts`); its address has no
+ * variant, so it carries no robots meta. The code of every other answer: `lib/page-answer.ts`.
  */
 import Base from "../../../../../layouts/Base.astro";
 import PageHead from "../../../../../components/PageHead.astro";
@@ -30,7 +29,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, stationStopPath(l, p.slug, key)])) as Record<Lang, `/${string}`>;
 // #1182: the stop page opens like every page type (#1173): H1, then the fragment's first block when it carries one
 const lifted = liftPlaceFirst(p.html);
-// 2026-12-21: a unique, evergreen head per stop (`stopMeta`); the page is indexable and listed in the stop sitemaps
+// 2026-12-21: a unique, evergreen head per stop (`stopMeta`); the page is indexable
 const meta = stopMeta(p.stop, p.station, lang, p.town);
 const pageCss = stationPageCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---

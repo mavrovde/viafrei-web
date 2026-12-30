@@ -1,6 +1,6 @@
 /**
  * The boot warm-up of the sitemaps: a fresh process writes every file that reads the API's lists, once for all languages
- * (`sitemap-files.ts`, and the parted kinds' indexes and every part, `sitemap-parts.ts`) before it says it is ready, so the first crawler that asks one after a roll finds its body
+ * (`sitemap-files.ts`) before it says it is ready, so the first crawler that asks one after a roll finds its body
  * held (`sitemap-held.ts`) and its lists in the sitemaps' cache, instead of queueing behind a full limiter and
  * getting the 503 that a process holding nothing answers.
  *
@@ -18,8 +18,6 @@ import { outsideAgentClass } from "./agent-class.js";
 import { logLine } from "./log.js";
 import { SETTINGS } from "./settings.js";
 import { SITEMAP_FILE_KINDS, sitemapFile, sitemapFileKey, type SitemapFileKind } from "./sitemap-files.js";
-import { SITEMAP_PART_KINDS, type SitemapPartKind } from "../site/sitemaps.js";
-import { warmParted } from "./sitemap-parts.js";
 
 /** The longest `/healthz` waits for the warm-up before the process is ready anyway. */
 export const SITEMAP_WARM_READY_MS = SETTINGS.sitemapWarmReadyMs;
@@ -27,33 +25,18 @@ export const SITEMAP_WARM_READY_MS = SETTINGS.sitemapWarmReadyMs;
 const SITEMAP_WARM_RETRY_MS = SETTINGS.sitemapWarmRetryMs;
 
 export type SitemapBuild = (kind: SitemapFileKind, apiUrl: string) => Promise<Response>;
-/** Builds a parted kind's index and every part (`warmParted`): how many files it tried and built. */
-type PartedBuild = (kind: SitemapPartKind, apiUrl: string) => Promise<{ readonly files: number; readonly held: number }>;
-type WarmDeps = { readonly build?: SitemapBuild; readonly buildParted?: PartedBuild; readonly now?: () => number; readonly readyMs?: number; readonly retryMs?: number; readonly sleep?: (ms: number) => Promise<void>; readonly preload?: () => Promise<PreloadResult> };
+type WarmDeps = { readonly build?: SitemapBuild; readonly now?: () => number; readonly readyMs?: number; readonly retryMs?: number; readonly sleep?: (ms: number) => Promise<void>; readonly preload?: () => Promise<PreloadResult> };
 
 type Warm = { readonly apiUrl: string; readonly startedAt: number; readonly readyMs: number; readonly now: () => number; done: boolean; timedOut: boolean };
 let warm: Warm | null = null;
 
-/** What a try gave: the files it made and those of them it holds; `failed`: it threw, which no second try mends. */
-type Tried = { readonly files: number; readonly held: number; readonly failed?: true };
-type Task = { readonly key: string; readonly run: () => Promise<Tried> };
-
-/** The files in the order they are built: each list's, then the parted kinds' (charging, fuel, stops): each index with every part its total gives. */
-function tasksOf(apiUrl: string, deps: WarmDeps): readonly Task[] {
-  const build = deps.build ?? ((kind, url) => sitemapFile(kind, DEFAULT_LANG, url));
-  const buildParted = deps.buildParted ?? warmParted;
-  return [
-    ...SITEMAP_FILE_KINDS.map((kind) => ({ key: sitemapFileKey(kind), run: async () => ({ files: 1, held: (await build(kind, apiUrl)).status === 200 ? 1 : 0 }) })),
-    ...SITEMAP_PART_KINDS.map((kind) => ({ key: `sitemap-${kind}`, run: () => buildParted(kind, apiUrl) })),
-  ];
-}
-
-async function tried({ key, run }: Task): Promise<Tried> {
+/** Whether the kind's file is built; null when its build threw, which no second try mends. */
+async function built(kind: SitemapFileKind, apiUrl: string, build: SitemapBuild): Promise<boolean | null> {
   try {
-    return await run();
+    return (await build(kind, apiUrl)).status === 200;
   } catch (err) {
-    logLine(50, { kind: "sitemap_warm_failed", key }, err instanceof Error ? err.message : "a sitemap file failed to build at boot");
-    return { files: 1, held: 0, failed: true };
+    logLine(50, { kind: "sitemap_warm_failed", key: sitemapFileKey(kind) }, err instanceof Error ? err.message : "a sitemap file failed to build at boot");
+    return null;
   }
 }
 
@@ -63,6 +46,7 @@ async function tried({ key, run }: Task): Promise<Tried> {
 export function warmSitemaps(apiUrl: string, deps: WarmDeps = {}): void {
   if (warm?.apiUrl === apiUrl) return;
   const now = deps.now ?? Date.now;
+  const build = deps.build ?? ((kind, url) => sitemapFile(kind, DEFAULT_LANG, url));
   const retryMs = deps.retryMs ?? SITEMAP_WARM_RETRY_MS;
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const w: Warm = { apiUrl, startedAt: now(), readyMs: deps.readyMs ?? SITEMAP_WARM_READY_MS, now, done: false, timedOut: false };
@@ -76,22 +60,20 @@ export function warmSitemaps(apiUrl: string, deps: WarmDeps = {}): void {
     logLine(pages.failed === 0 ? 30 : 40, { kind: "page_preload", key: "pages", ms: now() - w.startedAt, count: pages.loaded }, pages.failed === 0 ? "the page modules were loaded before ready" : `${String(pages.failed)} page module(s) failed to load at boot`);
     // a file with no list to be built from (an API that has just started says not-ready) is tried again after a pause,
     // while the process still has time before it is ready anyway
-    const got = new Map<string, Tried>();
-    for (let left = tasksOf(apiUrl, deps); left.length > 0; ) {
-      const missing: Task[] = [];
-      for (const task of left) {
-        const r = await tried(task);
-        got.set(task.key, r);
-        if (r.held < r.files && r.failed !== true) missing.push(task);
+    let held = 0;
+    for (let left: readonly SitemapFileKind[] = SITEMAP_FILE_KINDS; left.length > 0; ) {
+      const missing: SitemapFileKind[] = [];
+      for (const kind of left) {
+        const ok = await built(kind, apiUrl, build);
+        if (ok === true) held += 1;
+        else if (ok === false) missing.push(kind);
       }
       if (now() - w.startedAt + retryMs >= w.readyMs) break;
       if (missing.length > 0) await sleep(retryMs);
       left = missing;
     }
-    const sum = (k: "files" | "held"): number => [...got.values()].reduce((n, r) => n + r[k], 0);
-    const [files, held] = [sum("files"), sum("held")];
     w.done = true;
-    logLine(held === files ? 30 : 40, { kind: "sitemap_warm", key: "sitemaps", ms: now() - w.startedAt, count: held }, held === files ? "the sitemaps were built before ready" : "the sitemaps were built before ready, some from no list: those answer 503 until a list is read");
+    logLine(held === SITEMAP_FILE_KINDS.length ? 30 : 40, { kind: "sitemap_warm", key: "sitemaps", ms: now() - w.startedAt, count: held }, held === SITEMAP_FILE_KINDS.length ? "the sitemaps were built before ready" : "the sitemaps were built before ready, some from no list: those answer 503 until a list is read");
   });
 }
 

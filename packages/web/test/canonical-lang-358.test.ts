@@ -3,7 +3,7 @@
  * be every page file) is rendered whole in every language over the API's stand-in, and what it says decides what its head
  * must say. A page whose text is still German names the German page as its original and no alternate; a translated page
  * names itself, the other translations and German, and each of them names it back: all of them answer 200 and may be
- * indexed. The sitemaps list exactly the pages that name themselves.
+ * indexed. The sitemaps list exactly the pages that name themselves, but none of a single site or stop.
  */
 import { all, first, parse, text, type El, type Node } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -11,7 +11,7 @@ import { isCopy, isTranslated, translatedShare, type PagePart } from "../src/i18
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, PAGES, pathFor, type Lang } from "../src/site/pages.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
-import { sitemapFiles } from "./sitemap-files.js";
+import { SINGLE_SITE, sitemapFiles } from "./sitemap-files.js";
 import { CASES, startSitePages, type SitePages } from "./site-pages.js";
 
 const OTHERS: readonly Lang[] = LIVE_LANGS.filter((l) => l !== "de");
@@ -87,7 +87,7 @@ describe("a page in another language: a copy of the German one, or a translation
       // no language is kept out of the index: a copy says where the original stands, and that is all
       const closed = all(html(l), 'meta[name="robots"]').some((e) => /noindex/u.test(String(e.attrs["content"])));
       expect(closed, l).toBe(c.path === "/search");
-      expect(listed.has(at(l)), `${at(l)} in a sitemap`).toBe(!copy && !closed);
+      expect(listed.has(at(l)), `${at(l)} in a sitemap`).toBe(!copy && !closed && !SINGLE_SITE.test(new URL(at(l)).pathname));
     }
   }, 240_000);
 

@@ -79,7 +79,7 @@ describe.each(["de", "lv"] as const)("the clicks from the home page: %s", (lang)
   beforeAll(async () => {
     // one click further in German, for the pages of a single site
     depth = await walk(lang, lang === "de" ? MAX_CLICKS + 1 : MAX_CLICKS);
-    listed = await listedIn(lang, /-(?:places|exits|motorways|states|stations|roads|stops|charging|fuel)-/u);
+    listed = await listedIn(lang, /-(?:places|exits|motorways|states|stations|roads)-/u);
   }, 240_000);
 
   it.each(Object.keys(KINDS))("every %s page the sitemaps list is within three", (kind) => {
@@ -92,14 +92,12 @@ describe.each(["de", "lv"] as const)("the clicks from the home page: %s", (lang)
     expect(deepest).toEqual({ motorway: 2, exit: 3, place: 3, state: 2, station: 3, road: 2 });
   });
   it("a stop is one click from its station, a charging site from a place it is near; no plain link leads to a filling station", () => {
-    const stops = listed.filter((p) => p.includes("/stop/"));
+    const stops = [...depth].filter(([p]) => p.includes("/stop/"));
     expect(stops.length).toBeGreaterThan(0);
-    for (const p of stops) expect(depth.get(p), p).toBeLessThanOrEqual((depth.get(p.replace(/\/stop\/.*$/u, "")) ?? Number.NaN) + 1);
+    for (const [p, clicks] of stops) expect(clicks, p).toBeLessThanOrEqual((depth.get(p.replace(/\/stop\/.*$/u, "")) ?? Number.NaN) + 1);
     const reached = (at: RegExp): readonly number[] => [...depth].flatMap(([p, n]) => (at.test(p) ? [n] : []));
-    // a place names the sites around it alone: one that no place page names stands in the sitemaps only
     expect(Math.min(...reached(/^\/charging\/./u))).toBe(2);
     // the lists of filling stations carry prices: they are loaded in the reader's browser and are for no crawler (#1167)
-    expect(listed.some((p) => p.startsWith("/fuel/"))).toBe(true);
     expect(reached(/^\/fuel\/./u)).toEqual([]);
   });
   it("a page nothing links is not reached", () => {

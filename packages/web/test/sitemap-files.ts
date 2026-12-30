@@ -4,9 +4,7 @@
  */
 import type { APIContext, APIRoute } from "astro";
 import { all, text } from "@viafrei/design/testing";
-import { GET as charging } from "../src/pages/sitemap-charging-[file].xml.js";
 import { GET as exits } from "../src/pages/sitemap-exits-[lang].xml.js";
-import { GET as fuel } from "../src/pages/sitemap-fuel-[file].xml.js";
 import { GET as index } from "../src/pages/sitemap-index.xml.js";
 import { GET as motorways } from "../src/pages/sitemap-motorways-[lang].xml.js";
 import { GET as places } from "../src/pages/sitemap-places-[lang].xml.js";
@@ -14,23 +12,25 @@ import { GET as placesIndex } from "../src/pages/sitemap-places.xml.js";
 import { GET as roads } from "../src/pages/sitemap-roads-[lang].xml.js";
 import { GET as states } from "../src/pages/sitemap-states-[lang].xml.js";
 import { GET as stations } from "../src/pages/sitemap-stations-[lang].xml.js";
-import { GET as stops } from "../src/pages/sitemap-stops-[file].xml.js";
 import { GET as pages } from "../src/pages/sitemap.xml.js";
 import { robotsTxt } from "../src/site/discovery.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 
 const FIXED: Readonly<Record<string, APIRoute>> = { "/sitemap.xml": pages, "/sitemap-index.xml": index, "/sitemap-places.xml": placesIndex };
-const KINDS: Readonly<Record<string, APIRoute>> = { charging, fuel, stops, exits, motorways, places, roads, states, stations };
+const KINDS: Readonly<Record<string, APIRoute>> = { exits, motorways, places, roads, states, stations };
+
+/** The path of a page of one charging site, filling station or stop: online and linked, in no sitemap. */
+export const SINGLE_SITE = /^\/[a-z]{2}\/(?:(?:charging|fuel)\/|station\/[^/]+\/stop\/)/u;
 
 /** A file: its path, whether robots.txt names it, whether it is an index, and the addresses it names. */
 type SitemapFile = { readonly path: string; readonly declared: boolean; readonly index: boolean; readonly xml: string; readonly names: readonly string[] };
 
 /** A sitemap file's XML through the route its name leads to; throws for a file that does not answer 200. */
 async function xmlOf(path: string): Promise<string> {
-  const [, kind = "", rest = ""] = /^\/sitemap-([a-z]+)-([a-z]{2}(?:-\d+)?)\.xml$/u.exec(path) ?? [];
+  const [, kind = "", lang = ""] = /^\/sitemap-([a-z]+)-([a-z]{2})\.xml$/u.exec(path) ?? [];
   const route = FIXED[path] ?? KINDS[kind];
   if (route === undefined) throw new Error(`no route for ${path}`);
-  const r = (await route({ params: { lang: rest, file: rest }, url: new URL(`${SITE_ORIGIN}${path}`), request: new Request(`${SITE_ORIGIN}${path}`) } as unknown as APIContext)) as Response;
+  const r = (await route({ params: { lang }, url: new URL(`${SITE_ORIGIN}${path}`), request: new Request(`${SITE_ORIGIN}${path}`) } as unknown as APIContext)) as Response;
   if (r.status !== 200) throw new Error(`${path}: ${String(r.status)}`);
   return r.text();
 }
