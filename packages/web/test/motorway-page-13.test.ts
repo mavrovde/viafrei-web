@@ -564,8 +564,8 @@ describe("the motorway page from the API", () => {
     expect(roadWeatherCard("en", blockOf({ data: { ...rex.data, stale: false }, meta }), NOW)).not.toContain(R.stale);
     expect(roadWeatherCard("en", blockOf({ data: { ...rex.data, available: false }, meta }), NOW)).toBe("");
     expect(roadWeatherCard("en", blockOf({ data: { ...rex.data, available: true, runAt: null, stations: [] }, meta }), NOW)).toBe("");
-    expect(roadWeatherCard("en", blockOf({ data: [], meta }), NOW)).toBe("");
-    expect(roadWeatherCard("en", null, NOW)).toBe("");
+    // a read that failed is no forecast that is not offered: it says so
+    for (const failed of [blockOf({ data: [], meta }), null]) expect(text(first(roadWeatherCard("en", failed, NOW), "p.motorway__error")!)).toBe(BLOCKS_COPY.en.mw.cards.unread);
     const W = BLOCKS_COPY.en.mw.weather;
     for (const bad of [null, blockOf({ data: [], meta }), blockOf({ data: { road: "A3" }, meta })]) {
       const html = weatherCard("en", bad, NOW);

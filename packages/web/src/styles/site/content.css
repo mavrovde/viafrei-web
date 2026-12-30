@@ -98,6 +98,8 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
 .pagefirst > *, .pagefirst__now > * { margin: 0; } /* FS11d: the box around a guarded statement is display:contents, its children stand as the block's own */
 .pagefirst .lead { font-size: var(--fs-1); } /* viafrei-web#358: the lead stands between what is reported and the jumps, as plain text */
 .pagehead__what { font-size: var(--fs-2); font-weight: normal; letter-spacing: normal; color: var(--fg-muted); } /* what the page holds of the object its H1 names */
+/* viafrei-web#358: an object's heading, a title's 60 characters at most, in two lines of a phone where its name leaves room */
+@media (max-width: 480px) { .pagehead h1:has(> .pagehead__what) { font-size: var(--fs-4); } .pagehead__what { font-size: var(--fs-1); } }
 .statusline { display: flex; align-items: baseline; gap: var(--s-2); font-size: var(--fs-1); font-weight: var(--weight-strong); }
 .statusline__lamp { flex: none; width: .8em; height: .8em; border-radius: var(--r-pill); background: var(--lamp-go); align-self: center; }
 .statusline--red .statusline__lamp { background: var(--lamp-stop); }

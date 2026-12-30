@@ -14,6 +14,4 @@
 .energypage .evpts th, .energypage .evpts td { text-align: left; padding: var(--s-1) var(--s-2) var(--s-1) 0; border-bottom: 1px solid var(--line); }
 .energypage .evpts .num { text-align: right; }
 .energypage .evpt--available { font-weight: var(--weight-strong); }
-/* viafrei-web#358: the heading says who, what and where in two lines of a phone */
-@media (max-width: 480px) { .pagehead h1 { font-size: var(--fs-4); } }
 .energypage__first { margin: var(--s-1) 0 0; font-size: var(--fs-1); }

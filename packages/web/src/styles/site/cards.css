@@ -245,6 +245,11 @@
 .sources__line { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
 .sources { font-size: var(--fs-0); color: var(--fg-muted); }
 .sources > summary { cursor: pointer; min-height: 24px; }
+/* the page's one list of credits (`lib/page-credits.ts`): a card's link opens it, in a browser that opens no fold by itself too */
+.pagesources { padding-block: var(--s-4); }
+.pagesources > .sources > summary { min-height: var(--target); padding-block: var(--s-2); box-sizing: border-box; }
+.pagesources__list { display: grid; gap: var(--s-2); }
+.sources:has(> :target)::details-content { content-visibility: visible; display: block; height: auto; }
 .sources > :not(summary) { margin-top: var(--s-1); }
 @media print { .sources::details-content { content-visibility: visible; display: block; height: auto; } .sources > summary { display: none; } }
 /* 2.6.19 (#746): an example answer's folded credit lines (`CreditList`): the summary is the FS3 line naming every publisher */

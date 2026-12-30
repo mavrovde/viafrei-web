@@ -10,6 +10,8 @@
  * junction of that name, each row carrying the junctions matched (`hits`), listed as the digest listed them ("„Kassel“
  * an diesen Autobahnen", each junction a link to its exit page). A number search is the web's own, over every row.
  */
+import { everyMotorwayRulesHtml } from "../features/motorway/rules.js";
+import { ampelHowHtml } from "./motorway-ampel-parts.js";
 import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { HOME_COPY } from "../home/copy.js";
@@ -234,7 +236,9 @@ function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: IndexQuery
     map +
     (listed.length === 0 ? "" : `<ul class="motorway-index">${listed.map((r) => rowHtml(lang, r)).join("")}</ul>`) +
     (current ? notesHtml(lang, query) : "") +
-    `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, x.list)))}</footer>` +
+    // what holds on every motorway stands here once; each road's page links it
+    (query.q === "" ? ampelHowHtml(lang) + everyMotorwayRulesHtml(lang, x.list) : "") +
+    `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, x.list)), "", true)}</footer>` +
     `</section>`
   );
 }

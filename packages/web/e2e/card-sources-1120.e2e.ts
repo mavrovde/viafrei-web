@@ -2,14 +2,14 @@
  * #1120 in a browser, against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (no database, no
  * network), on Köln's place page — its cards carry OpenStreetMap, transit, charging, parking and road lines:
  *
- *  - the RAW server response (no script has run): every card footer that folds anything carries the short line and the
- *    "Quellen und Lizenzen" disclosure, whose credit lines are the register's own strings in full, with licence links and
- *    the share-alike line; OpenStreetMap's, every ODbL line, the fuel terms, Toll Collect's and every line with a
- *    condition note are OUTSIDE it;
- *  - the disclosure opens and closes with the keyboard and has an accessible name (axe `summary-name`);
+ *  - the RAW server response (no script has run): the page has one "Quellen und Lizenzen" disclosure, at its foot
+ *    (`lib/page-credits.ts`), whose credit lines are the register's own strings in full, each once, with licence links and
+ *    the share-alike line; every card that owes one names its publishers and links there; OpenStreetMap's, every ODbL
+ *    line, the fuel terms, Toll Collect's and every line with a condition note stand at the cards;
+ *  - the disclosure opens and closes with the keyboard, a card's link opens it, and it has an accessible name (axe `summary-name`);
  *  - printed, every folded line is visible although no disclosure was opened;
- *  - opening and closing them writes nothing to localStorage, sessionStorage or a cookie (the click-only rule);
- *  - at 360 px and on a desktop, with every disclosure open, nothing scrolls sideways.
+ *  - opening and closing it writes nothing to localStorage, sessionStorage or a cookie (the click-only rule);
+ *  - at 360 px and on a desktop, with the disclosure open, nothing scrolls sideways.
  */
 import { type ChildProcess } from "node:child_process";
 import { AxeBuilder } from "@axe-core/playwright";
@@ -60,41 +60,32 @@ const REGISTER: readonly string[] = [
 const IN_VIEW = /OpenStreetMap|Open Database License|ODbL|Tankerkönig|MTS-K|Toll Collect|GeoNutzV|Deutscher Wetterdienst|CC BY 3\.0/u;
 
 describe("#1120: the card sources on Köln's place page", () => {
-  it("the raw server response carries every disclosure's full register lines, licence links and share-alike line — the must-see lines outside", async () => {
+  it("the raw server response carries every register line once in the page's list, with its licence link — the must-see lines at their cards", async () => {
     const html = await (await fetch(`${BASE}${PAGE}`)).text();
-    const foots = all(html, "footer.pcard__foot");
-    expect(foots.length).toBeGreaterThan(8);
-    let folded = 0;
-    for (const foot of foots) {
-      const d = all(foot, "details.sources");
-      if (d.length === 0) continue;
-      folded++;
-      expect(d, "one disclosure per footer").toHaveLength(1);
-      // the short line comes first and names at least one provider, each marked as a name
-      expect(all(foot, "p.sources__line"), "a short line").toHaveLength(1);
-      expect(all(all(foot, "p.sources__line")[0]!, 'span[translate="no"]').length).toBeGreaterThan(0);
-      expect(all(d[0]!, "summary").map(text)).toEqual(["Quellen und Lizenzen"]);
-      for (const p of all(d[0]!, "p.credit")) {
-        const t = text(p).replace(/\s+/gu, " ");
-        expect(REGISTER.some((r) => t.includes(r)), `a folded line is the register's own string in full: ${t}`).toBe(true);
-        expect(t, "a line a person must see is never folded").not.toMatch(IN_VIEW);
-        expect(p.attrs["class"] ?? "", "a line with a condition note is never folded").toBe("credit");
-        expect(all(p, ".credit__note")).toHaveLength(0);
-      }
+    const lists = all(html, "details.sources");
+    expect(lists, "one list on the page").toHaveLength(1);
+    const list = lists[0]!;
+    expect(all(list, "summary").map(text)).toEqual(["Quellen und Lizenzen"]);
+    const lines = all(list, "p.credit").map((p) => text(p).replace(/\s+/gu, " "));
+    expect(lines.length).toBeGreaterThan(5);
+    expect(new Set(lines).size, "each line once").toBe(lines.length);
+    for (const t of lines) expect(REGISTER.some((r) => t.includes(r)), `a folded line is the register's own string in full: ${t}`).toBe(true);
+    expect(all(list, ".credit__note"), "a line with a condition note is never folded").toHaveLength(0);
+    expect(all(list, 'a[rel~="license"]').length, "licence links inside").toBeGreaterThan(5);
+    expect(all(list, "p.tile__licence").length, "the share-alike line inside").toBeGreaterThan(0);
+    // nothing in it waits for a script
+    expect(all(list, "template")).toHaveLength(0);
+    // the cards name their publishers, each marked as a name, and link to the list
+    const named = all(html, "footer.pcard__foot p.sources__line");
+    expect(named.length).toBeGreaterThan(8);
+    for (const p of named) {
+      expect(all(p, "a").map((a) => a.attrs["href"])).toEqual(["#page-sources"]);
+      expect(all(p, 'span[translate="no"]').length).toBeGreaterThan(0);
     }
-    expect(folded).toBeGreaterThan(8);
-    const disclosures = all(html, "details.sources");
-    expect(disclosures.flatMap((d) => all(d, 'a[rel~="license"]')).length, "licence links inside").toBeGreaterThan(5);
-    expect(disclosures.flatMap((d) => all(d, "p.tile__licence")).length, "the share-alike line inside").toBeGreaterThan(0);
-    // nothing in a disclosure waits for a script: no template, no fragment address, no empty body
-    for (const d of disclosures) {
-      expect(all(d, "template")).toHaveLength(0);
-      expect(d.attrs["data-more"]).toBeUndefined();
-      expect(all(d, "p").length).toBeGreaterThan(0);
-    }
-    // OpenStreetMap's line is on the page, and outside every disclosure
-    const osm = all(html, "footer.pcard__foot p.credit").filter((p) => /OpenStreetMap/u.test(text(p)));
-    expect(osm.length).toBeGreaterThan(0);
+    // a line that a person must see stands at its card; in the list only beside the sentence on our adapted figures
+    const shown = all(html, "footer.pcard__foot p.credit").filter((p) => IN_VIEW.test(text(p)));
+    expect(shown.some((p) => /OpenStreetMap/u.test(text(p)))).toBe(true);
+    for (const t of lines.filter((l) => IN_VIEW.test(l))) expect(shown.some((p) => text(p).replace(/\s+/gu, " ") === t), t).toBe(true);
   }, 30_000);
 
   it("the disclosure opens and closes with the keyboard and has an accessible name", async () => {
@@ -102,9 +93,9 @@ describe("#1120: the card sources on Köln's place page", () => {
     const page = await ctx.newPage();
     await page.goto(`${BASE}${PAGE}`);
     await unfold(page);
-    const summary = page.locator("#pcard-charging details.sources > summary");
-    const open = (): Promise<boolean> => page.locator("#pcard-charging details.sources").evaluate((d) => (d as HTMLDetailsElement).open);
-    const folded = page.locator("#pcard-charging details.sources p.credit").first();
+    const summary = page.locator("details.sources > summary");
+    const open = (): Promise<boolean> => page.locator("details.sources").evaluate((d) => (d as HTMLDetailsElement).open);
+    const folded = page.locator("details.sources p.credit").first();
     expect(await open()).toBe(false);
     expect(await folded.isVisible()).toBe(false);
     await summary.focus();
@@ -115,6 +106,10 @@ describe("#1120: the card sources on Köln's place page", () => {
     expect(await open()).toBe(false);
     // the focus moved there by Tab, too: it is in the page's tab order
     expect(await summary.evaluate((s) => s.tabIndex)).toBeGreaterThanOrEqual(0);
+    // a card's link leads to the list and shows it
+    await page.locator("#pcard-charging .sources__line a").click();
+    expect(new URL(page.url()).hash).toBe("#page-sources");
+    expect(await folded.isVisible()).toBe(true);
     const r = await new AxeBuilder({ page }).include("details.sources").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((x) => x.target.join(" ")).join(", ")}`)).toEqual([]);
     expect(r.passes.map((p) => p.id)).toContain("summary-name");
@@ -128,7 +123,7 @@ describe("#1120: the card sources on Köln's place page", () => {
     await unfold(page);
     const lines = page.locator("details.sources p.credit");
     const n = await lines.count();
-    expect(n).toBeGreaterThan(8);
+    expect(n).toBeGreaterThan(5);
     const visible = async (): Promise<number> => (await Promise.all(Array.from({ length: n }, (_, i) => lines.nth(i).isVisible()))).filter(Boolean).length;
     expect(await visible()).toBe(0);
     await page.emulateMedia({ media: "print" });
@@ -137,7 +132,7 @@ describe("#1120: the card sources on Köln's place page", () => {
     await ctx.close();
   }, 60_000);
 
-  it("opening and closing every disclosure writes nothing to storage or a cookie", async () => {
+  it("opening and closing the disclosure writes nothing to storage or a cookie", async () => {
     const ctx = await browser.newContext({ viewport: PHONE });
     await ctx.addInitScript(() => {
       const w = window as unknown as { __vfWrites: string[] };
@@ -168,7 +163,7 @@ describe("#1120: the card sources on Köln's place page", () => {
     const cookiesBefore = await ctx.cookies();
     const summaries = page.locator("details.sources > summary");
     const k = await summaries.count();
-    expect(k).toBeGreaterThan(8);
+    expect(k).toBe(1);
     for (let i = 0; i < k; i++) await summaries.nth(i).click();
     expect(await page.locator("details.sources[open]").count()).toBe(k);
     for (let i = 0; i < k; i++) await summaries.nth(i).click();

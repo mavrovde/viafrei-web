@@ -51,7 +51,8 @@
   "sources": {
     "old": "Date: {t}, pot fi depășite",
     "credits": "Date: {list}",
-    "creditsMore": "Surse și licențe"
+    "creditsMore": "Surse și licențe",
+    "overview": "Sursele acestei prezentări"
   },
   "refreshed": {
     "ago": "actualizat {t}",
@@ -264,7 +265,8 @@
         "few": "{n} intrări",
         "other": "{n} de intrări"
       },
-      "showAll": "Arată toate ({n})"
+      "showAll": "Arată toate ({n})",
+      "unread": "Aceste informații nu pot fi citite acum."
     },
     "panels": {
       "state": {
@@ -476,6 +478,7 @@
     },
     "rules": {
       "head": "Pe orice autostradă",
+      "link": "Pe orice autostradă: viteză, culoar de urgență, numere de urgență",
       "speed": "Pe autostrăzi nu există o limită generală de viteză acolo unde niciun indicator nu dispune altfel; viteza recomandată este de 130 km/h. Cine circulă mai repede poate purta o parte din răspundere la un accident. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Culoarul de salvare: de îndată ce traficul se blochează pe o autostradă sau pe un drum extraurban cu cel puțin două benzi pe sens, între banda cea mai din stânga și cea de lângă ea se lasă liber un culoar – imediat, nu abia când apar girofarurile. (§ 11 Abs. 2 StVO)",
       "numbers": "112 cheamă ambulanța și pompierii (în toată Europa), 110 poliția – gratuit din orice rețea, chiar și fără credit. (Notrufverordnung (NotrufV))",

@@ -173,9 +173,10 @@ describe("the API path's road page has today's sections, in today's order", () =
     expect(html).toMatch(/<a class="map-link" href="#mw-c0">/u);
     expect(html).toContain('id="mw-c0"');
     expect(html).toMatch(/<div class="place__cards mwk-grid" id="mw-cards"><section class="pcard mwk(?: mwk--cut)?" id="mwk-closures"/u);
-    expect(html).toContain("Rettungsgasse");
-    expect(all(html, '#mw-rules span[translate="no"]').map((e) => text(e))).toContain("§ 11 Abs. 2 StVO");
-    expect(html).toContain("Geprüft am 19. September 2026");
+    // what holds on every motorway stands on their index, which the page links
+    expect(html).not.toContain("§ 11 Abs. 2 StVO");
+    expect(all(html, "#mw-rules p a").map((e) => e.attrs["href"])).toEqual(["/de/autobahn#mw-rules"]);
+    expect(first(html, "#motorway-ampel p.ampel__how a")?.attrs["href"]).toBe("/de/autobahn#ampel-how");
     const faqRows = all(html, ".motorway-faq dt").map((e) => text(e));
     expect(faqRows[0]).toBe(fill(BLOCKS_COPY.de.mw.faq.closedQ, { road: ROAD }));
     expect(text(first(html, ".motorway-faq dd") ?? { text: "" })).toMatch(/^Ja/u);

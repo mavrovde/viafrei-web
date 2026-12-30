@@ -2,7 +2,7 @@
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
-import { cardHtml, freshHtml, listHtml } from "../../blocks/motorway-card.js";
+import { cardHtml, freshHtml, listHtml, unreadCard } from "../../blocks/motorway-card.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { showsOriginal } from "../../i18n/original.js";
@@ -64,7 +64,10 @@ function nearDetoursHtml(lang: Lang, near: readonly Record<string, unknown>[]): 
  */
 export function detoursCard(lang: Lang, r: BlockRead | null, now: Date, switched: SwitchedBlock | null = null): string {
   const p = partOf(r, "detours");
-  if (r === null || p === null || withheld(p) || failed(p)) return switched === null ? "" : cardHtml(lang, "detours", BLOCKS_COPY[lang].mw.cards.kind.detours, switched.n, "", switched.html);
+  if (r === null || p === null || withheld(p) || failed(p)) {
+    if (switched !== null) return cardHtml(lang, "detours", BLOCKS_COPY[lang].mw.cards.kind.detours, switched.n, "", switched.html);
+    return p !== null && failed(p) ? unreadCard(lang, "detours") : "";
+  }
   const c = BLOCKS_COPY[lang].mw;
   const d = c.detours;
   const messages = partOf(r, "messages");

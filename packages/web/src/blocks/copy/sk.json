@@ -55,7 +55,8 @@
   "sources": {
     "old": "Stav {t}, môže byť neaktuálny",
     "credits": "Údaje: {list}",
-    "creditsMore": "Zdroje a licencie"
+    "creditsMore": "Zdroje a licencie",
+    "overview": "Zdroje tohto prehľadu"
   },
   "refreshed": {
     "ago": "aktualizované {t}",
@@ -274,7 +275,8 @@
         "many": "{n} záznamu",
         "other": "{n} záznamov"
       },
-      "showAll": "Zobraziť všetko ({n})"
+      "showAll": "Zobraziť všetko ({n})",
+      "unread": "Tieto údaje sa teraz nedajú načítať."
     },
     "panels": {
       "state": {
@@ -488,6 +490,7 @@
     },
     "rules": {
       "head": "Na každej diaľnici",
+      "link": "Na každej diaľnici: rýchlosť, záchranárska ulička, tiesňové čísla",
       "speed": "Na nemeckých diaľniciach nie je všeobecné obmedzenie rýchlosti tam, kde značka neurčuje inak; odporúčaná rýchlosť je 130 km/h. Kto jazdí rýchlejšie, môže pri nehode niesť spoluzodpovednosť. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Záchranárska ulička: len čo sa premávka na diaľnici alebo ceste mimo obce s aspoň dvoma pruhmi v jednom smere spomalí, nechajte voľný priestor medzi úplne ľavým pruhom a pruhom vedľa neho – hneď, nie až keď prídu modré majáky. (§ 11 Abs. 2 StVO)",
       "numbers": "112 spojí so záchrannou službou a hasičmi (v celej Európe), 110 s políciou – zadarmo z každej siete, aj bez kreditu. (Notrufverordnung (NotrufV))",

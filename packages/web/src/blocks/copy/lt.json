@@ -55,7 +55,8 @@
   "sources": {
     "old": "Duomenys: {t}, gali būti pasenę",
     "credits": "Duomenys: {list}",
-    "creditsMore": "Šaltiniai ir licencijos"
+    "creditsMore": "Šaltiniai ir licencijos",
+    "overview": "Šios apžvalgos šaltiniai"
   },
   "refreshed": {
     "ago": "atnaujinta {t}",
@@ -274,7 +275,8 @@
         "many": "{n} įrašo",
         "other": "{n} įrašų"
       },
-      "showAll": "Rodyti visus ({n})"
+      "showAll": "Rodyti visus ({n})",
+      "unread": "Šių duomenų šiuo metu negalima perskaityti."
     },
     "panels": {
       "state": {
@@ -488,6 +490,7 @@
     },
     "rules": {
       "head": "Kiekviename greitkelyje",
+      "link": "Kiekvienoje automagistralėje: greitis, gelbėtojų koridorius, pagalbos numeriai",
       "speed": "Greitkelyje nėra bendro greičio apribojimo, kur ženklas nenurodo kitaip; rekomenduojamas greitis – 130 km/h. Važiuojant greičiau, per avariją galite prisiimti dalį atsakomybės. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Gelbėjimo koridorius: kai tik eismas sulėtėja greitkelyje ar užmiesčio kelyje su bent dviem eismo juostomis viena kryptimi, palikite laisvą koridorių tarp kairiausios juostos ir šalia jos esančios — iš karto, o ne tik atvykus švyturėliams. (§ 11 Abs. 2 StVO)",
       "numbers": "112 – greitoji pagalba ir ugniagesiai (visoje Europoje), 110 – policija — nemokamai iš bet kurio tinklo, su sąskaitos likučiu ar be jo. (Notrufverordnung (NotrufV))",

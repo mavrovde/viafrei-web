@@ -73,7 +73,8 @@ export function pageCardsOf(p: PageParts, live: readonly string[]): readonly str
     ...when("cameras", () => [by.cameras]),
     fuelCard(lang),
     citiesCard(lang, road, reads.places, now),
-    speedCard(lang, reads.speed ?? null, now),
+    // undefined: not asked; null: asked, and the read failed
+    reads.speed === undefined ? "" : speedCard(lang, reads.speed, now),
   ];
   const cards = [
     ...when("live", () => live),

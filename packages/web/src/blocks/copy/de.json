@@ -47,7 +47,8 @@
   "sources": {
     "old": "Stand {t}, möglicherweise veraltet",
     "credits": "Daten: {list}",
-    "creditsMore": "Quellen und Lizenzen"
+    "creditsMore": "Quellen und Lizenzen",
+    "overview": "Quellen dieser Übersicht"
   },
   "refreshed": {
     "ago": "aktualisiert {t}",
@@ -254,7 +255,8 @@
         "one": "{n} Eintrag",
         "other": "{n} Einträge"
       },
-      "showAll": "Alle {n} zeigen"
+      "showAll": "Alle {n} zeigen",
+      "unread": "Diese Angaben sind gerade nicht lesbar."
     },
     "panels": {
       "state": {
@@ -464,6 +466,7 @@
     },
     "rules": {
       "head": "Auf jeder Autobahn",
+      "link": "Auf jeder Autobahn: Tempo, Rettungsgasse, Notruf",
       "speed": "Auf Autobahnen gibt es kein allgemeines Tempolimit, wo kein Schild etwas anderes anordnet; empfohlen ist die Richtgeschwindigkeit 130 km/h. Wer schneller fährt, kann bei einem Unfall mithaften. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Rettungsgasse: Sobald der Verkehr auf Autobahnen und Außerortsstraßen mit mindestens zwei Spuren je Richtung stockt, ist zwischen der äußerst linken und der daneben liegenden Spur eine Gasse frei zu halten — sofort, nicht erst wenn das Blaulicht kommt. (§ 11 Abs. 2 StVO)",
       "numbers": "112 ruft Rettungsdienst und Feuerwehr (europaweit), 110 die Polizei — kostenlos aus jedem Netz, auch ohne Guthaben. (Notrufverordnung (NotrufV))",

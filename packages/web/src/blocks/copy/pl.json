@@ -55,7 +55,8 @@
   "sources": {
     "old": "Stan {t}, może być nieaktualny",
     "credits": "Dane: {list}",
-    "creditsMore": "Źródła i licencje"
+    "creditsMore": "Źródła i licencje",
+    "overview": "Źródła tego przeglądu"
   },
   "refreshed": {
     "ago": "zaktualizowano {t}",
@@ -274,7 +275,8 @@
         "many": "{n} wpisów",
         "other": "{n} wpisu"
       },
-      "showAll": "Pokaż wszystkie ({n})"
+      "showAll": "Pokaż wszystkie ({n})",
+      "unread": "Tych informacji nie można teraz odczytać."
     },
     "panels": {
       "state": {
@@ -488,6 +490,7 @@
     },
     "rules": {
       "head": "Na każdej autostradzie",
+      "link": "Na każdej autostradzie: prędkość, korytarz życia, numery alarmowe",
       "speed": "Na autostradach nie ma ogólnego ograniczenia prędkości tam, gdzie znak nie stanowi inaczej; zalecana prędkość to 130 km/h. Kto jedzie szybciej, przy wypadku może ponosić współodpowiedzialność. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Korytarz życia: gdy tylko ruch zwalnia na autostradzie lub drodze poza obszarem zabudowanym z co najmniej dwoma pasami w każdym kierunku, trzeba zostawić wolny przejazd między skrajnie lewym pasem a pasem obok — od razu, a nie dopiero gdy nadjadą sygnały. (§ 11 Abs. 2 StVO)",
       "numbers": "112 łączy z pogotowiem i strażą pożarną (w całej Europie), 110 z policją — bezpłatnie z każdej sieci, także bez środków na koncie. (Notrufverordnung (NotrufV))",

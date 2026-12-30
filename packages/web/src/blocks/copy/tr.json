@@ -47,7 +47,8 @@
   "sources": {
     "old": "{t} itibarıyla, güncel olmayabilir",
     "credits": "Veriler: {list}",
-    "creditsMore": "Kaynaklar ve lisanslar"
+    "creditsMore": "Kaynaklar ve lisanslar",
+    "overview": "Bu genel bakışın kaynakları"
   },
   "refreshed": {
     "ago": "güncelleme: {t}",
@@ -254,7 +255,8 @@
         "one": "{n} kayıt",
         "other": "{n} kayıt"
       },
-      "showAll": "Tümünü göster ({n})"
+      "showAll": "Tümünü göster ({n})",
+      "unread": "Bu bilgiler şu anda okunamıyor."
     },
     "panels": {
       "state": {
@@ -464,6 +466,7 @@
     },
     "rules": {
       "head": "Her otoyolda",
+      "link": "Her otoyolda: hız, kurtarma koridoru, acil durum numaraları",
       "speed": "Otoyollarda bir tabela aksini belirtmedikçe genel hız sınırı yoktur; tavsiye edilen hız 130 km/s'tir. Daha hızlı gidenler bir kazada kusura ortak olabilir. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Kurtarma şeridi: Her yönde en az iki şeridi olan bir otoyolda veya şehir dışı yolda trafik yavaşlar yavaşlamaz, en soldaki şerit ile yanındaki şerit arasında bir geçit boş bırakılır – hemen, mavi ışıklar gelince değil. (§ 11 Abs. 2 StVO)",
       "numbers": "112 ambulans ve itfaiyeyi (tüm Avrupa'da), 110 polisi arar – her şebekeden ücretsiz, kontörsüz bile. (Notrufverordnung (NotrufV))",

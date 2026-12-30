@@ -23,14 +23,14 @@ type Subject = { readonly path: string; readonly params: Readonly<Record<string,
 type Kind = { readonly file: string; readonly subjects: readonly Subject[]; readonly equalMax: number; readonly sharedMax: number; readonly ownMin: number };
 const of = (dir: string, slugs: readonly string[], key = "slug", also: Readonly<Record<string, string>> = {}): readonly Subject[] => slugs.map((s) => ({ path: `/${dir}/${s}`, params: { ...also, [key]: s } }));
 const KINDS: Readonly<Record<string, Kind>> = {
-  exit: { file: "autobahn/[road]/[...rest].astro", subjects: of("autobahn/a7", EXITS, "rest", { road: "a7" }), equalMax: 95, sharedMax: 23_500, ownMin: 1_500 },
-  motorway: { file: "autobahn/[road]/[...rest].astro", subjects: of("autobahn", ["a7", "a3", "a1"], "road"), equalMax: 96, sharedMax: 20_500, ownMin: 1_000 },
-  place: { file: "place/[slug].astro", subjects: of("place", ["koeln", "bonn", "kitzingen"]), equalMax: 93, sharedMax: 17_800, ownMin: 1_400 },
+  exit: { file: "autobahn/[road]/[...rest].astro", subjects: of("autobahn/a7", EXITS, "rest", { road: "a7" }), equalMax: 93, sharedMax: 19_000, ownMin: 1_500 },
+  motorway: { file: "autobahn/[road]/[...rest].astro", subjects: of("autobahn", ["a7", "a3", "a1"], "road"), equalMax: 96, sharedMax: 17_700, ownMin: 950 },
+  place: { file: "place/[slug].astro", subjects: of("place", ["koeln", "bonn", "kitzingen"]), equalMax: 90, sharedMax: 12_800, ownMin: 1_400 },
   state: { file: "state/[slug].astro", subjects: of("state", ["nordrhein-westfalen", "bayern", "hessen"]), equalMax: 98, sharedMax: 3_400, ownMin: 90 },
-  station: { file: "station/[slug].astro", subjects: of("station", ["koeln-hbf", "bonn-hbf", "aachen-hbf"]), equalMax: 97, sharedMax: 19_300, ownMin: 800 },
-  road: { file: "road/[...rest].astro", subjects: of("road", ["b51", "b9", "b1"], "rest"), equalMax: 98, sharedMax: 1_800, ownMin: 40 },
-  charging: { file: "charging/[slug].astro", subjects: of("charging", ["rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", "tanke-cologne-caecilienstr-yzbmbnvyvh", "enbw-mobility-ag-co-kg-koeln-max-planck-str-mkvswbnuzp"]), equalMax: 98, sharedMax: 30_000, ownMin: 90 },
-  fuel: { file: "fuel/[slug].astro", subjects: of("fuel", [AUTOHOF_FUEL_SLUG, "aral-fulda-hauptstrasse-wcmsxofnfs"]), equalMax: 98, sharedMax: 30_000, ownMin: 90 },
+  station: { file: "station/[slug].astro", subjects: of("station", ["koeln-hbf", "bonn-hbf", "aachen-hbf"]), equalMax: 96, sharedMax: 16_000, ownMin: 800 },
+  road: { file: "road/[...rest].astro", subjects: of("road", ["b51", "b9", "b1"], "rest"), equalMax: 98, sharedMax: 1_750, ownMin: 40 },
+  charging: { file: "charging/[slug].astro", subjects: of("charging", ["rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", "tanke-cologne-caecilienstr-yzbmbnvyvh", "enbw-mobility-ag-co-kg-koeln-max-planck-str-mkvswbnuzp"]), equalMax: 90, sharedMax: 11_700, ownMin: 1_300 },
+  fuel: { file: "fuel/[slug].astro", subjects: of("fuel", [AUTOHOF_FUEL_SLUG, "aral-fulda-hauptstrasse-wcmsxofnfs"]), equalMax: 82, sharedMax: 11_400, ownMin: 2_600 },
 };
 
 /** The words a reader sees in the page's body: without scripts, templates and the sources' credit lines, which are each source's own. */

@@ -47,7 +47,8 @@
   "sources": {
     "old": "As of {t}, may be out of date",
     "credits": "Data: {list}",
-    "creditsMore": "Sources and licences"
+    "creditsMore": "Sources and licences",
+    "overview": "Sources of this overview"
   },
   "refreshed": {
     "ago": "refreshed {t}",
@@ -254,7 +255,8 @@
         "one": "{n} entry",
         "other": "{n} entries"
       },
-      "showAll": "Show all {n}"
+      "showAll": "Show all {n}",
+      "unread": "These details cannot be read right now."
     },
     "panels": {
       "state": {
@@ -464,6 +466,7 @@
     },
     "rules": {
       "head": "On every motorway",
+      "link": "On every motorway: speed, rescue lane, emergency numbers",
       "speed": "On the Autobahn there is no general speed limit where no sign says otherwise; the advisory speed is 130 km/h. Drive faster and you can share liability in a crash. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Rescue lane: as soon as traffic slows on a motorway or rural road with at least two lanes per direction, keep a lane free between the leftmost lane and the one beside it — immediately, not once the blue lights arrive. (§ 11 Abs. 2 StVO)",
       "numbers": "112 reaches ambulance and fire service (Europe-wide), 110 the police — free from any network, credit or not. (Notrufverordnung (NotrufV))",

@@ -51,7 +51,8 @@
   "sources": {
     "old": "Dati uz: {t}, var būt novecojuši",
     "credits": "Dati: {list}",
-    "creditsMore": "Avoti un licences"
+    "creditsMore": "Avoti un licences",
+    "overview": "Šī pārskata avoti"
   },
   "refreshed": {
     "ago": "atjaunināta {t}",
@@ -264,7 +265,8 @@
         "one": "{n} ieraksts",
         "other": "{n} ieraksti"
       },
-      "showAll": "Rādīt visus ({n})"
+      "showAll": "Rādīt visus ({n})",
+      "unread": "Šos datus pašlaik nevar nolasīt."
     },
     "panels": {
       "state": {
@@ -476,6 +478,7 @@
     },
     "rules": {
       "head": "Uz katra autobāna",
+      "link": "Uz katras automaģistrāles: ātrums, glābēju koridors, ārkārtas tālruņi",
       "speed": "Uz autobāna nav vispārēja ātruma ierobežojuma, kur zīme nenosaka citādi; ieteicamais ātrums ir 130 km/h. Braucot ātrāk, avārijā jūs varat uzņemties daļu atbildības. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Glābšanas koridors: tiklīdz satiksme palēninās uz autobāna vai ārpilsētas ceļa ar vismaz divām joslām katrā virzienā, atstājiet brīvu joslu starp kreisāko joslu un blakus esošo — nekavējoties, nevis tikai tad, kad ierodas bākugunis. (§ 11 Abs. 2 StVO)",
       "numbers": "112 – neatliekamā medicīniskā palīdzība un ugunsdzēsēji (visā Eiropā), 110 – policija — bez maksas no jebkura tīkla, ar vai bez kredīta. (Notrufverordnung (NotrufV))",

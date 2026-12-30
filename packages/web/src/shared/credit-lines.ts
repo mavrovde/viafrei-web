@@ -11,6 +11,7 @@ import { creditLine as creditFrame, esc, raw } from "@viafrei/design";
 import { tt } from "../home/copy.js";
 import type { Attribution, NowMeta } from "./answer-meta.js";
 import { t } from "../i18n/index.js";
+import { oncePerPage } from "./licence-class.js";
 import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
 import { datedCredit } from "../site/attribution-year.js";
 import type { Lang } from "../site/pages.js";
@@ -72,19 +73,23 @@ export const withNotesOf = (first: NowMeta, others: readonly (NowMeta | undefine
 // Lines of an API answer
 // ---------------------------------------------------------------------------
 
-type Line = { readonly body: string; readonly after: string; readonly notes: string; readonly noted: "credit--note" | "credit--fuel" };
+type Line = { readonly body: string; readonly after: string; readonly notes: string; readonly noted: "credit--note" | "credit--fuel"; /** The line stands in view at the data. */ readonly kept?: boolean };
 
 /** An address a line may link; a broken one (a space in it) leaves the line as plain text. */
 const https = (u: string | null): u is string => u !== null && /^https:\/\/\S+$/u.test(u);
 const linked = (text: string, href: string | null): string => (https(href) ? `<a href="${esc(href)}" rel="license noopener noreferrer">${esc(text)}</a>` : esc(text));
 /** The licence's text beside a line that owes it, in the page's language; "" without an https address. */
 const licenceLink = (lang: Lang, url: string | null): string => (https(url) ? ` · <a class="credit__licence" href="${esc(url)}" rel="license noopener noreferrer" lang="${lang}">${esc(tt(lang, "tile.licenceText"))}</a>` : "");
-const lineHtml = (l: Line): string => creditFrame({ body: raw(l.body), after: raw(l.after + l.notes), ...(l.notes === "" ? {} : { modifier: l.noted }) });
+const lineHtml = (l: Line): string => creditFrame({ body: raw(l.body), after: raw(l.after + l.notes), ...(l.notes !== "" ? { modifier: l.noted } : l.kept === true ? { modifier: "credit--kept" } : {}) });
 const ownNotes = (c: CreditContext, family: string): string => notesOf(c.meta, family).map((n) => ` ${noteHtml(c, n)}`).join("");
+
+/** A line that stood whole before on the page, short: whose data, and the licence, each linked as there (HTML already). */
+export const shortCredit = (publisher: string, sourceHref: string, licenceHref: string, licence: string): string =>
+  creditFrame({ body: raw(`<a href="${sourceHref}" rel="license noopener noreferrer">${publisher}</a>, <a class="credit__licence" href="${licenceHref}" rel="license noopener noreferrer">${licence}</a>`) });
 
 /** One source's line: its text linked to it, the licence's text, the link to its entry, its notes. */
 const sourceLine = (c: CreditContext, a: Attribution): string =>
-  lineHtml({ body: linked(creditTextOf(a), a.sourceUrl), after: licenceLink(c.lang, a.licenceUrl) + entryLinkHtml(c.lang, a), notes: ownNotes(c, a.family), noted: "credit--note" });
+  lineHtml({ body: linked(creditTextOf(a), a.sourceUrl), after: licenceLink(c.lang, a.licenceUrl) + entryLinkHtml(c.lang, a), notes: ownNotes(c, a.family), noted: "credit--note", kept: !oncePerPage(a.licence) });
 
 /** Beside a share-alike source: the licence our adapted figures are released under. */
 const adapterLine = (c: CreditContext, a: Attribution | undefined): string =>
@@ -100,8 +105,10 @@ const withLoose = (c: CreditContext, list: readonly Attribution[], line: (a: Att
 export const creditLines = (c: CreditContext, list: readonly Attribution[] = c.meta.attribution): readonly string[] => withLoose(c, list, (a) => sourceLine(c, a));
 
 /** The same with the licence of our adapted figures, once, when a source is share-alike. */
-export const creditBlocks = (c: CreditContext, list: readonly Attribution[] = c.meta.attribution): readonly string[] =>
-  [...creditLines(c, list), adapterLine(c, list.find((a) => a.shareAlike))].filter((x) => x !== "");
+export const creditBlocks = (c: CreditContext, list: readonly Attribution[] = c.meta.attribution): readonly string[] => {
+  const adapted = list.find((a) => a.shareAlike);
+  return withLoose(c, list, (a) => sourceLine(c, a) + (a === adapted ? adapterLine(c, a) : ""));
+};
 /** The credits of a block, as it prints them. */
 export const creditsOf = (c: CreditContext, list: readonly Attribution[] = c.meta.attribution): string => creditBlocks(c, list).join("");
 
@@ -124,7 +131,8 @@ export function creditsOfSeveral(lang: Lang, answers: readonly [NowMeta, ...(Now
   const c = { lang, meta: withNotesOf(first, others) };
   const told = list.flatMap((a) => notesOf(c.meta, a.family));
   const loose = (looseOf === "first" ? [first] : answers).flatMap((meta) => (meta === undefined || !credits(meta, list) ? [] : [looseNotes({ lang, meta }, told)]));
-  return [...new Set([...list.map((a) => sourceLine(c, a)), ...loose])].join("") + (adapted ? adapterLine(c, list.find((a) => a.shareAlike)) : "");
+  const sa = adapted ? list.find((a) => a.shareAlike) : undefined;
+  return [...new Set([...list.map((a) => sourceLine(c, a) + (a === sa ? adapterLine(c, a) : "")), ...loose])].join("");
 }
 
 /** Sources named inside a sentence ("Quelle: …"): their words, the links to their entries, their notes. */

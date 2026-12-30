@@ -38,7 +38,7 @@ import { truckSpaceOf } from "./parking.js";
 import { nearExitReads } from "./near-exit.js";
 import { type JunctionHref, liveCards } from "./reports.js";
 import { exitNavHtml, junctionSlug, junctionsOf, routeHtml, stretchIdsOf, unlinkAbsentJunctions } from "./route.js";
-import { rulesHtml } from "./rules.js";
+import { roadRulesHtml } from "./rules.js";
 
 /** The page's sources: only the publishers whose rows it shows (today's `#mw-sources`), never every family an answer lists. */
 function pageCreditsHtml(p: PageParts, ways: string): string {
@@ -59,7 +59,7 @@ function pageCreditsHtml(p: PageParts, ways: string): string {
   const ends = (exit === null && MOTORWAY_ENDS[p.road] !== undefined) || (!cond.stale && measured !== null && measured.near.length > 0);
   const used = usedAttributions({ cond, placed: p.placed, stated: measuredFamilies(measured), list: reads.list, route: (p.junctions ?? []).length > 0, reads: shown, ends });
   // a note without a source of its own stands here for the conditions' answer; each other answer's stands in its card
-  return sourcesFoot(p.lang, creditsOfSeveral(p.lang, [cond.meta, ...[reads.list, ...shown].map((r) => r?.meta)], used, { looseOf: "first" }));
+  return sourcesFoot(p.lang, creditsOfSeveral(p.lang, [cond.meta, ...[reads.list, ...shown].map((r) => r?.meta)], used, { looseOf: "first" }), "", true);
 }
 
 /**
@@ -115,7 +115,7 @@ function pageEndHtml(p: PageParts, credits: string): string {
   return (
     routeHtml(lang, road, junctions, routeStretch, p.segment === undefined) +
     // the same on every motorway: once, on the road's page
-    (p.exit === null ? rulesHtml(lang, cond, lorryBanHtml(lang, reads.ban, now)) : "") +
+    (p.exit === null ? roadRulesHtml(lang, lorryBanHtml(lang, reads.ban, now)) : "") +
     `<footer class="motorway__foot" id="mw-sources">${credits}</footer>` +
     (p.exit === null ? faqHtml(lang, road, countsOf(d, now), junctions, placed, cond, now) : "") +
     askHtml(lang, { road, cond, list: reads.list, counts: countsOf(d, now), reports: cond.stale ? [] : placed, planned, junctions, truck: truckSpaceOf(parking, junctions ?? []), fast: fastChargingOf(charging), parking, charging, ban: reads.ban ?? null }, now)

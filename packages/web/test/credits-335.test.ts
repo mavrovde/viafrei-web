@@ -37,8 +37,8 @@ const PRINTED: Readonly<Record<string, (meta: NowMeta) => string>> = {
   creditedRows: (meta) => credits.creditedRows({ lang: "de", meta }, meta.attribution, (line) => meta.attribution.map(line).join("")),
   pricesCredit: (meta) => credits.pricesCredit("de", A, null, [...meta.notes.condition, ...meta.notes.purpose]),
 };
-/** What prints no line of an answer: it chooses sources or notes, or prints the register's own line. */
-const OTHERS = ["notesOf", "notesOfLine", "oncePerFamily", "oncePerText", "withNotesOf", "withoutNotes", "withoutUnowned", "registerCreditHtml"];
+/** What prints no line of an answer: it chooses sources or notes, prints the register's own line, or repeats one without a note, short. */
+const OTHERS = ["notesOf", "notesOfLine", "oncePerFamily", "oncePerText", "withNotesOf", "withoutNotes", "withoutUnowned", "registerCreditHtml", "shortCredit"];
 
 describe("each function that prints a line prints its notes", () => {
   it("none is left out of this test", () => {

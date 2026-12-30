@@ -51,7 +51,8 @@
   "sources": {
     "old": "Stanje {t}, možda zastarjelo",
     "credits": "Podaci: {list}",
-    "creditsMore": "Izvori i licencije"
+    "creditsMore": "Izvori i licencije",
+    "overview": "Izvori ovog pregleda"
   },
   "refreshed": {
     "ago": "ažurirano {t}",
@@ -264,7 +265,8 @@
         "few": "{n} zapisa",
         "other": "{n} zapisa"
       },
-      "showAll": "Prikaži sve ({n})"
+      "showAll": "Prikaži sve ({n})",
+      "unread": "Ovi se podaci trenutačno ne mogu pročitati."
     },
     "panels": {
       "state": {
@@ -476,6 +478,7 @@
     },
     "rules": {
       "head": "Na svakoj autocesti",
+      "link": "Na svakoj autocesti: brzina, prolaz za hitne službe, brojevi za hitne slučajeve",
       "speed": "Na autocesti nema općeg ograničenja brzine ondje gdje znak ne određuje drukčije; preporučena brzina je 130 km/h. Tko vozi brže, može u nesreći snositi dio odgovornosti. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Koridor za interventna vozila: čim se promet uspori na autocesti ili izvangradskoj cesti s najmanje dvije trake po smjeru, ostavite slobodan prolaz između krajnje lijeve trake i one do nje — odmah, a ne tek kad stignu plava svjetla. (§ 11 Abs. 2 StVO)",
       "numbers": "112 poziva hitnu pomoć i vatrogasce (u cijeloj Europi), 110 policiju — besplatno iz svake mreže, i bez kredita. (Notrufverordnung (NotrufV))",

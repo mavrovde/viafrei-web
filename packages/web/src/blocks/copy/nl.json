@@ -47,7 +47,8 @@
   "sources": {
     "old": "Bijgewerkt per {t}, mogelijk verouderd",
     "credits": "Gegevens: {list}",
-    "creditsMore": "Bronnen en licenties"
+    "creditsMore": "Bronnen en licenties",
+    "overview": "Bronnen van dit overzicht"
   },
   "refreshed": {
     "ago": "bijgewerkt {t}",
@@ -254,7 +255,8 @@
         "one": "{n} vermelding",
         "other": "{n} vermeldingen"
       },
-      "showAll": "Alle {n} tonen"
+      "showAll": "Alle {n} tonen",
+      "unread": "Deze gegevens zijn nu niet leesbaar."
     },
     "panels": {
       "state": {
@@ -464,6 +466,7 @@
     },
     "rules": {
       "head": "Op elke snelweg",
+      "link": "Op elke snelweg: snelheid, reddingsstrook, noodnummers",
       "speed": "Op de Duitse snelweg geldt geen algemene snelheidslimiet waar geen bord iets anders aangeeft; de adviessnelheid is 130 km/h. Wie harder rijdt, kan bij een ongeval medeaansprakelijk zijn. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Reddingsstrook: zodra het verkeer op een snelweg of weg buiten de bebouwde kom met minstens twee rijstroken per richting stokt, houd je een strook vrij tussen de meest linkse rijstrook en de rijstrook ernaast — meteen, niet pas als de zwaailichten komen. (§ 11 Abs. 2 StVO)",
       "numbers": "112 bereikt ambulance en brandweer (in heel Europa), 110 de politie — gratis vanuit elk netwerk, ook zonder beltegoed. (Notrufverordnung (NotrufV))",

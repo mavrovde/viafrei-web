@@ -51,7 +51,8 @@
   "sources": {
     "old": "Stav {t}, může být neaktuální",
     "credits": "Data: {list}",
-    "creditsMore": "Zdroje a licence"
+    "creditsMore": "Zdroje a licence",
+    "overview": "Zdroje tohoto přehledu"
   },
   "refreshed": {
     "ago": "aktualizováno {t}",
@@ -265,7 +266,8 @@
         "many": "{n} záznamu",
         "other": "{n} záznamů"
       },
-      "showAll": "Zobrazit vše ({n})"
+      "showAll": "Zobrazit vše ({n})",
+      "unread": "Tyto údaje teď nelze načíst."
     },
     "panels": {
       "state": {
@@ -479,6 +481,7 @@
     },
     "rules": {
       "head": "Na každé dálnici",
+      "link": "Na každé dálnici: rychlost, záchranářská ulička, tísňová čísla",
       "speed": "Na dálnici neplatí obecné omezení rychlosti tam, kde značka neříká jinak; doporučená rychlost je 130 km/h. Kdo jede rychleji, může při nehodě nést spoluodpovědnost. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Záchranářská ulička: jakmile se provoz zpomalí na dálnici nebo silnici mimo obec s nejméně dvěma pruhy v každém směru, nechte volný průjezd mezi levým krajním pruhem a pruhem vedle něj — hned, ne až když přijedou majáky. (§ 11 Abs. 2 StVO)",
       "numbers": "112 spojí se záchrannou službou a hasiči (v celé Evropě), 110 s policií — zdarma z každé sítě, i bez kreditu. (Notrufverordnung (NotrufV))",

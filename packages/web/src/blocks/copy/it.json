@@ -47,7 +47,8 @@
   "sources": {
     "old": "Dati: {t}, forse non più aggiornati",
     "credits": "Dati: {list}",
-    "creditsMore": "Fonti e licenze"
+    "creditsMore": "Fonti e licenze",
+    "overview": "Fonti di questa panoramica"
   },
   "refreshed": {
     "ago": "aggiornato {t}",
@@ -254,7 +255,8 @@
         "one": "{n} voce",
         "other": "{n} voci"
       },
-      "showAll": "Mostra tutti ({n})"
+      "showAll": "Mostra tutti ({n})",
+      "unread": "Queste informazioni non sono leggibili al momento."
     },
     "panels": {
       "state": {
@@ -464,6 +466,7 @@
     },
     "rules": {
       "head": "Su ogni autostrada",
+      "link": "Su ogni autostrada: velocità, corridoio di soccorso, numeri di emergenza",
       "speed": "In autostrada non c’è un limite di velocità generale dove nessun cartello dispone diversamente; la velocità consigliata è di 130 km/h. Chi va più veloce può essere corresponsabile in caso di incidente. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Corridoio di emergenza: non appena il traffico rallenta su un’autostrada o una strada extraurbana con almeno due corsie per senso di marcia, va lasciato libero un corridoio tra la corsia più a sinistra e quella accanto — subito, non quando arrivano i lampeggianti blu. (§ 11 Abs. 2 StVO)",
       "numbers": "Il 112 chiama ambulanza e vigili del fuoco (in tutta Europa), il 110 la polizia — gratis da qualsiasi rete, anche senza credito. (Notrufverordnung (NotrufV))",

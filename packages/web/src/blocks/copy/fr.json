@@ -47,7 +47,8 @@
   "sources": {
     "old": "État : {t}, n’est peut-être plus à jour",
     "credits": "Données : {list}",
-    "creditsMore": "Sources et licences"
+    "creditsMore": "Sources et licences",
+    "overview": "Sources de cet aperçu"
   },
   "refreshed": {
     "ago": "actualisé {t}",
@@ -254,7 +255,8 @@
         "one": "{n} élément",
         "other": "{n} éléments"
       },
-      "showAll": "Tout afficher ({n})"
+      "showAll": "Tout afficher ({n})",
+      "unread": "Ces informations ne sont pas lisibles pour le moment."
     },
     "panels": {
       "state": {
@@ -464,6 +466,7 @@
     },
     "rules": {
       "head": "Sur chaque autoroute",
+      "link": "Sur toutes les autoroutes : vitesse, couloir de secours, numéros d’urgence",
       "speed": "Sur l’autoroute allemande, il n’y a pas de limitation générale de vitesse là où aucun panneau n’indique le contraire ; la vitesse conseillée est de 130 km/h. Si vous roulez plus vite, vous pouvez être tenu pour coresponsable en cas d’accident. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Couloir de secours : dès que le trafic ralentit sur une autoroute ou une route hors agglomération ayant au moins deux voies par sens, laissez un couloir libre entre la voie la plus à gauche et sa voisine — immédiatement, pas seulement à l’arrivée des gyrophares. (§ 11 Abs. 2 StVO)",
       "numbers": "Le 112 joint les secours et les pompiers (dans toute l’Europe), le 110 la police — gratuitement depuis n’importe quel réseau, avec ou sans crédit. (Notrufverordnung (NotrufV))",

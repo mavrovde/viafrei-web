@@ -47,7 +47,8 @@
   "sources": {
     "old": "Pr. {t}, muligvis forældet",
     "credits": "Data: {list}",
-    "creditsMore": "Kilder og licenser"
+    "creditsMore": "Kilder og licenser",
+    "overview": "Kilder til denne oversigt"
   },
   "refreshed": {
     "ago": "opdateret {t}",
@@ -254,7 +255,8 @@
         "one": "{n} element",
         "other": "{n} elementer"
       },
-      "showAll": "Vis alle {n}"
+      "showAll": "Vis alle {n}",
+      "unread": "Disse oplysninger kan ikke læses lige nu."
     },
     "panels": {
       "state": {
@@ -464,6 +466,7 @@
     },
     "rules": {
       "head": "På alle motorveje",
+      "link": "På alle motorveje: hastighed, redningsvej, nødnumre",
       "speed": "På tyske motorveje er der ingen generel hastighedsgrænse, hvor intet skilt siger andet; den vejledende hastighed er 130 km/t. Kører du hurtigere, kan du få medansvar ved en ulykke. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Redningskorridor: så snart trafikken går i stå på en motorvej eller landevej med mindst to spor i hver retning, skal der holdes en korridor fri mellem sporet længst til venstre og sporet ved siden af — straks, ikke først når de blå blink kommer. (§ 11 Abs. 2 StVO)",
       "numbers": "112 når ambulance og brandvæsen (i hele Europa), 110 politiet — gratis fra alle net, også uden taletid. (Notrufverordnung (NotrufV))",

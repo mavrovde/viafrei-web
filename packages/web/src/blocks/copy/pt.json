@@ -47,7 +47,8 @@
   "sources": {
     "old": "Dados: {t}, podem estar desatualizados",
     "credits": "Dados: {list}",
-    "creditsMore": "Fontes e licenças"
+    "creditsMore": "Fontes e licenças",
+    "overview": "Fontes desta vista geral"
   },
   "refreshed": {
     "ago": "atualizado {t}",
@@ -254,7 +255,8 @@
         "one": "{n} registo",
         "other": "{n} registos"
       },
-      "showAll": "Mostrar todos ({n})"
+      "showAll": "Mostrar todos ({n})",
+      "unread": "Estes dados não podem ser lidos neste momento."
     },
     "panels": {
       "state": {
@@ -464,6 +466,7 @@
     },
     "rules": {
       "head": "Em todas as autoestradas",
+      "link": "Em todas as autoestradas: velocidade, corredor de emergência, números de emergência",
       "speed": "Na autoestrada não há limite geral de velocidade onde nenhum sinal indique outra coisa; a velocidade recomendada é de 130 km/h. Quem circular mais depressa pode ser corresponsável num acidente. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Corredor de emergência: assim que o trânsito abrandar numa autoestrada ou estrada fora de localidades com pelo menos duas vias por sentido, deve deixar-se um corredor livre entre a via mais à esquerda e a que fica ao lado — de imediato, não só quando chegarem as luzes azuis. (§ 11 Abs. 2 StVO)",
       "numbers": "O 112 chama a emergência médica e os bombeiros (em toda a Europa), o 110 a polícia — gratuito a partir de qualquer rede, mesmo sem saldo. (Notrufverordnung (NotrufV))",

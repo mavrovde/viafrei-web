@@ -7,7 +7,8 @@ import { TAGS } from "../../lib/dates.js";
 import { dateTimeFormat } from "../../lib/intl-formats.js";
 import { creditLines } from "../../shared/credit-lines.js";
 import { nameHtml } from "../../shared/html.js";
-import type { Lang } from "../../site/pages.js";
+import { type Lang, pathFor } from "../../site/pages.js";
+import { EDITORIAL_LICENCE } from "../../shared/licence-class.js";
 import { sourceCredit } from "../../site/source-list.js";
 
 /** The day today's page's curated motorway rules were last read against their sources (its `RULES_LAST_REVIEWED`). */
@@ -27,20 +28,27 @@ export function citedHtml(text: string): string {
 export function rulesAttribution(): Attribution {
   const r = sourceCredit("viafrei_rules");
   if (r === undefined) throw new Error("the register holds no viafrei_rules line");
-  return { family: "viafrei_rules", domain: "rules", publisher: r.text, text: r.text, licence: "", licenceUrl: "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: r.url };
+  return { family: "viafrei_rules", domain: "rules", publisher: r.text, text: r.text, licence: EDITORIAL_LICENCE, licenceUrl: "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: r.url };
 }
 
 export const calendarDay = (lang: Lang, iso: string): string => dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${iso}T12:00:00Z`));
 
-/** "On every motorway": the speed, the rescue lane and the emergency numbers, the review date and the credit line. */
-export function rulesHtml(lang: Lang, cond: BlockRead, ban = ""): string {
+const RULES_ID = "mw-rules";
+const rulesSection = (lang: Lang, body: string): string =>
+  `<section class="motorway__layer motorway__rules" id="${RULES_ID}" aria-labelledby="${RULES_ID}-t"><h2 class="motorway__h2" id="${RULES_ID}-t">${esc(BLOCKS_COPY[lang].mw.rules.head)}</h2>${body}</section>`;
+
+/** "On every motorway", on their index: the speed, the rescue lane and the emergency numbers, the review date and the credit line. */
+export function everyMotorwayRulesHtml(lang: Lang, r: BlockRead): string {
   const c = BLOCKS_COPY[lang].mw.rules;
-  const credit = sourcesFoot(lang, creditLines(contextOf(lang, cond), [rulesAttribution()]).join(""));
-  return (
-    `<section class="motorway__layer motorway__rules" id="mw-rules" aria-labelledby="mw-rules-t"><h2 class="motorway__h2" id="mw-rules-t">${esc(c.head)}</h2>` +
-    ban +
+  const credit = sourcesFoot(lang, creditLines(contextOf(lang, r), [rulesAttribution()]).join(""));
+  return rulesSection(
+    lang,
     `<ul class="motorway__list"><li>${citedHtml(c.speed)}</li><li>${citedHtml(c.rescue)}</li><li>${citedHtml(c.numbers)}</li></ul>` +
     `<p class="motorway__note">${citedHtml(fill(c.reviewed, { d: calendarDay(lang, RULES_REVIEWED) }))}</p>` +
-    `<footer class="motorway__foot">${credit}</footer></section>`
+    `<footer class="motorway__foot">${credit}</footer>`,
   );
 }
+
+/** A road page's rules: the lorry ban of its Länder (`ban`, "" for none) and the link to those of every motorway. */
+export const roadRulesHtml = (lang: Lang, ban: string): string =>
+  rulesSection(lang, `${ban}<p class="motorway__note"><a href="${esc(pathFor("motorways", lang))}#${RULES_ID}">${esc(BLOCKS_COPY[lang].mw.rules.link)}</a></p>`);

@@ -47,7 +47,8 @@
   "sources": {
     "old": "Actualizado: {t}, puede no estar al día",
     "credits": "Datos: {list}",
-    "creditsMore": "Fuentes y licencias"
+    "creditsMore": "Fuentes y licencias",
+    "overview": "Fuentes de este resumen"
   },
   "refreshed": {
     "ago": "actualizado {t}",
@@ -254,7 +255,8 @@
         "one": "{n} elemento",
         "other": "{n} elementos"
       },
-      "showAll": "Mostrar todos ({n})"
+      "showAll": "Mostrar todos ({n})",
+      "unread": "Estos datos no se pueden leer en este momento."
     },
     "panels": {
       "state": {
@@ -464,6 +466,7 @@
     },
     "rules": {
       "head": "En todas las autopistas",
+      "link": "En todas las autopistas: velocidad, carril de emergencia, teléfonos de emergencia",
       "speed": "En la autopista alemana no hay límite general de velocidad donde ninguna señal indique otra cosa; la velocidad recomendada es de 130 km/h. Si circula más rápido, puede compartir la responsabilidad en caso de accidente. (Autobahn-Richtgeschwindigkeits-V)",
       "rescue": "Carril de emergencia: en cuanto el tráfico se ralentiza en una autopista o carretera interurbana con al menos dos carriles por sentido, deje libre un pasillo entre el carril de más a la izquierda y el de al lado, de inmediato, no cuando lleguen las luces azules. (§ 11 Abs. 2 StVO)",
       "numbers": "El 112 comunica con ambulancias y bomberos (en toda Europa) y el 110 con la policía, gratis desde cualquier red, con o sin saldo. (Notrufverordnung (NotrufV))",

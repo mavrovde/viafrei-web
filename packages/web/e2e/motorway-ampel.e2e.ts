@@ -216,11 +216,11 @@ describe("phone, keyboard, axe", () => {
     const href = await page.evaluate(() => (document.activeElement as HTMLAnchorElement).getAttribute("href"));
     await page.keyboard.press("Enter");
     expect(new URL(page.url()).hash).toBe(href);
-    await page.focus("#ampel-slot .ampel__how summary");
-    expect(await page.$eval("#ampel-slot .ampel__how", (d) => (d as HTMLDetailsElement).open)).toBe(false);
+    // the rule is one of every motorway: the lamp links it on their index
+    await page.focus("#ampel-slot .ampel__how a");
     await page.keyboard.press("Enter");
-    expect(await page.$eval("#ampel-slot .ampel__how", (d) => (d as HTMLDetailsElement).open)).toBe(true);
-    expect(await page.textContent("#ampel-slot .ampel__how")).toContain("Stau ab 30 Minuten");
+    await page.waitForURL(/#ampel-how$/u);
+    expect(await page.textContent('section[aria-labelledby="ampel-how"]')).toContain("Stau ab 30 Minuten");
     await ctx.close();
   });
 

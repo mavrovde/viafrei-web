@@ -81,5 +81,5 @@ export function citiesCard(lang: Lang, road: string, r: BlockRead | null, now: D
   const towns = townsAtExitsOf(r.data);
   if (towns.length === 0) return cardHtml(lang, "cities", c.cards.kind.cities, 0, freshHtml(lang, r, now), `<p class="pcard__note">${esc(fill(c.cities.none, { road }))}</p>`);
   const rule = `<p class="motorway__note">${esc(fill(c.cities.rule, { big: distanceText(lang, CITY_REACH_M.big), mid: distanceText(lang, CITY_REACH_M.mid), small: distanceText(lang, CITY_REACH_M.small) }))}</p>`;
-  return cardHtml(lang, "cities", c.cards.kind.cities, towns.length, freshHtml(lang, r, now), listMore(lang, towns.map((t) => townHtml(lang, t, lampOn(r, t.lamp)))) + rule, { foot: sourcesFoot(lang, staleOf(lang, r) + creditsOf(contextOf(lang, r))) });
+  return cardHtml(lang, "cities", c.cards.kind.cities, towns.length, freshHtml(lang, r, now), listMore(lang, towns.map((t) => townHtml(lang, t, lampOn(r, t.lamp)))) + rule, { foot: sourcesFoot(lang, staleOf(lang, r) + creditsOf(contextOf(lang, r)), "", true) });
 }

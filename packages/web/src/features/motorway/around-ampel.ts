@@ -2,7 +2,7 @@
 import { esc } from "@viafrei/design";
 import { berlinWhen } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { ampelHowHtml, ampelSvgHtml } from "../../blocks/motorway-ampel-parts.js";
+import { ampelHowLink, ampelSvgHtml } from "../../blocks/motorway-ampel-parts.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import type { Lang } from "../../site/pages.js";
 import { greenText, lampedNow } from "../situation/lamp.js";
@@ -62,7 +62,7 @@ export function aroundAmpelHtml(lang: Lang, a: Around, dir: Sense | null, now: D
   const text = `<p class="ampel__line" id="${first === undefined ? "ampela-why" : "ampela-line"}"><strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${said}</p><p class="motorway__note ampel__scope">${esc(scope)}</p>${why}`;
   return (
     `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel-around" aria-labelledby="ampela-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampela-h">${esc(fill(c.head, { road: a.road }))}</h2></header>` +
-    `<div class="ampel__body">${ampelSvgHtml(lang, w, "ampela", "ampela-why")}<div class="ampel__text">${text}</div></div>${ampelHowHtml(lang)}</section>`
+    `<div class="ampel__body">${ampelSvgHtml(lang, w, "ampela", "ampela-why")}<div class="ampel__text">${text}</div></div>${ampelHowLink(lang)}</section>`
   );
 }
 
