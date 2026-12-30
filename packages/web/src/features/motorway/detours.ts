@@ -5,8 +5,9 @@ import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { cardHtml, freshHtml, listHtml, unreadCard } from "../../blocks/motorway-card.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";
 import { distanceText } from "../../blocks/place-fuel.js";
+import { gapIn } from "../../blocks/quiet.js";
 import { showsOriginal } from "../../i18n/original.js";
-import { creditsFor } from "../../shared/answer-credits.js";
+import { creditsFor, withAnswer } from "../../shared/answer-credits.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { nonBlank, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
@@ -59,10 +60,10 @@ function nearDetoursHtml(lang: Lang, near: readonly Record<string, unknown>[]): 
 /**
  * The signed detours: the Land messages' detours (North Rhine-Westphalia's), the standing ones of Baden-Württemberg
  * (every one) and Hamburg's motorway detours nearby; the signage note before, the coverage
- * note after. The card stands whenever the part answers, as today's does. `switched`: the operator's strategies in force
+ * note after. `told`: the answer that holds the Land messages. The card stands whenever the part answers, as today's does. `switched`: the operator's strategies in force
  * (`motorway-strategies.ts`), under the signed detours and counted with them; they stand also when the part does not answer.
  */
-export function detoursCard(lang: Lang, r: BlockRead | null, now: Date, switched: SwitchedBlock | null = null): string {
+export function detoursCard(lang: Lang, r: BlockRead | null, told: BlockRead | null, now: Date, switched: SwitchedBlock | null = null): string {
   const p = partOf(r, "detours");
   if (r === null || p === null || withheld(p) || failed(p)) {
     if (switched !== null) return cardHtml(lang, "detours", BLOCKS_COPY[lang].mw.cards.kind.detours, switched.n, "", switched.html);
@@ -70,20 +71,24 @@ export function detoursCard(lang: Lang, r: BlockRead | null, now: Date, switched
   }
   const c = BLOCKS_COPY[lang].mw;
   const d = c.detours;
-  const messages = partOf(r, "messages");
+  const messages = partOf(told, "messages");
   const signed = messages === null ? [] : objs(messages["detours"]);
+  // the messages' answer counts for the card only with a row of it; without one, that it did not come leaves "none" unsaid
+  const own = told === null || signed.length === 0 ? r : withAnswer(r, told);
+  const unheard = told === null || messages === null || failed(messages) || gapIn(r, told);
   // every standing detour is listed (prod 2026-12-15: the card stopped at 8 and only counted the rest)
   const standing = objs(p["standing"]);
   const near = objs(p["items"]);
   const rows = [...signed.map((x) => signedDetourHtml(lang, x)), ...standing.map((x) => standingDetourHtml(lang, x))];
   const n = rows.length + near.length;
-  const credits = n === 0 ? "" : creditsFor(lang, r, familiesOf([...signed, ...standing, ...near]));
+  const counted = n + (switched?.n ?? 0);
+  const credits = n === 0 ? "" : creditsFor(lang, own, familiesOf([...signed, ...standing, ...near]));
   return cardHtml(
     lang,
     "detours",
     c.cards.kind.detours,
-    n + (switched?.n ?? 0),
-    freshHtml(lang, r, now),
+    counted === 0 && unheard ? null : counted,
+    freshHtml(lang, own, now),
     (n === 0 ? "" : `<p class="motorway__note">${esc(d.signage)}</p>`) + (rows.length === 0 ? "" : listHtml(rows)) + nearDetoursHtml(lang, near) + `<p class="motorway__note">${esc(d.coverage)}</p>` + credits + (switched?.html ?? ""),
   );
 }

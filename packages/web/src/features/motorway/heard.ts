@@ -34,7 +34,7 @@ export function heardOf(p: Pick<PageParts, "reads" | "exit" | "cond" | "view" | 
   const { reads, exit, cond, view, now } = p;
   // a page of chosen layers did not ask for the cards it leaves out
   const asked = view.layers === null;
-  const part = partOf(reads.along ?? null, "messages");
+  const part = partOf(reads.messages ?? null, "messages");
   const messages = objs(part?.["items"]).filter((m) => rowNow(timed(m), now) === "in_force");
   const warnings = warningsOf(reads.weather?.data)?.length ?? 0;
   const told = familiesOf(messages, ["sourceFamily", "creditedFamilies"]);
@@ -42,9 +42,9 @@ export function heardOf(p: Pick<PageParts, "reads" | "exit" | "cond" | "view" | 
     messages,
     reports: reportsOfKinds(messages.map((m) => m["kind"])),
     warnings,
-    gap: gapIn(cond, ...(exit === null ? [] : [reads.exitWays, reads.exitLamp]), ...(asked ? [reads.along] : [])) || exitWaysOf(reads.exitWays?.data)?.current === false || (part !== null && failed(part)),
+    gap: gapIn(cond, ...(exit === null ? [] : [reads.exitWays, reads.exitLamp]), ...(asked ? [reads.messages] : [])) || exitWaysOf(reads.exitWays?.data)?.current === false || (part !== null && failed(part)),
     weatherGap: asked && gapIn(reads.weather),
-    credits: [...(reads.along?.meta.attribution ?? []).filter((a) => told.has(a.family)), ...(warnings === 0 ? [] : (reads.weather?.meta.attribution ?? []).filter((a) => isWarningsFamily(a.family)))].map((a) => a.text),
+    credits: [...(reads.messages?.meta.attribution ?? []).filter((a) => told.has(a.family)), ...(warnings === 0 ? [] : (reads.weather?.meta.attribution ?? []).filter((a) => isWarningsFamily(a.family)))].map((a) => a.text),
   };
 }
 

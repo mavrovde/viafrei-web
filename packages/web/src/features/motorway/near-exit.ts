@@ -30,8 +30,8 @@ const LORRY = ["along", "data", "lorryNetwork", "blocks"] as const;
 /** The cards whose rows are cut to the exit's reach, by their kind, each with its lists. */
 const NEAR_CARDS: Readonly<Record<string, readonly ListAt[]>> = {
   cities: [{ way: ["places", "data"] }],
-  detours: [{ way: ["along", "data", "detours", "items"] }, { way: ["along", "data", "detours", "standing"], extent: true }, { way: ["along", "data", "messages", "detours"] }],
-  messages: [{ way: ["along", "data", "messages", "items"] }],
+  detours: [{ way: ["along", "data", "detours", "items"] }, { way: ["along", "data", "detours", "standing"], extent: true }, { way: ["messages", "data", "messages", "detours"] }],
+  messages: [{ way: ["messages", "data", "messages", "items"] }],
   lorry: [{ way: [...LORRY, "*", "items"] }, { way: [...LORRY, "*", "stretches"], extent: true }],
   weather: [{ way: ["weather", "data", "warnings"], extent: true }],
   roadweather: [{ way: ["roadWeather", "data", "stations"] }],

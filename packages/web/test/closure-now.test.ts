@@ -43,7 +43,7 @@ const own = (o: Row = {}): Situation => row({ id: RECORDED, sourceFamily: "bab_m
 const beside = (op: string): unknown => ({ ...(NOTHING_BESIDE[op]!().body as object), heldMs: 0, stale: false });
 function motorway(situations: Situation[], items: Row[], now: Date, o: Row = {}, lang: Lang = "de"): string {
   const cond = readOf("getMotorwayConditions", { lamp: "green", lampReason: null, lampReasons: [], sight: [], situations, roadWide: WIDE, roadStatus: { windowEnd: "2027-01-08T00:00:00Z", items }, timeline: null, ...o }, now);
-  const a = renderMotorwayPage(lang, "A7", { cond, list: null, timeline: null, crossings: null, weather: beside("listMotorwayWeatherWarnings"), along: beside("listMotorwayAlong"), roadWeather: null, places: null } as unknown as Parameters<typeof renderMotorwayPage>[2], undefined, now);
+  const a = renderMotorwayPage(lang, "A7", { cond, list: null, timeline: null, crossings: null, weather: beside("listMotorwayWeatherWarnings"), messages: beside("listMotorwayAlong"), along: beside("listMotorwayAlong"), roadWeather: null, places: null } as unknown as Parameters<typeof renderMotorwayPage>[2], undefined, now);
   if (a.kind !== "page") throw new Error(a.kind);
   return a.html;
 }
@@ -128,7 +128,7 @@ describe("the motorway's first line agrees with its lamp and its lists", () => {
   it("the recorded A3 counts as its lamp does: 6 closures and 7 jams", () => {
     const { data, meta } = snapshotOf<{ data: Row; meta: BlockRead["meta"] }>("getMotorwayConditions")!;
     const cond = { data, meta: { ...meta, notesByFamily: {} }, heldMs: 0, stale: false };
-    const a = renderMotorwayPage("de", "A3", { cond, list: null, timeline: null, crossings: null, weather: beside("listMotorwayWeatherWarnings"), along: beside("listMotorwayAlong"), roadWeather: null, places: null } as unknown as Parameters<typeof renderMotorwayPage>[2], undefined, new Date(meta.generatedAt));
+    const a = renderMotorwayPage("de", "A3", { cond, list: null, timeline: null, crossings: null, weather: beside("listMotorwayWeatherWarnings"), messages: beside("listMotorwayAlong"), along: beside("listMotorwayAlong"), roadWeather: null, places: null } as unknown as Parameters<typeof renderMotorwayPage>[2], undefined, new Date(meta.generatedAt));
     expect(a.kind === "page" ? line(a.html) : "").toContain("6 Sperrungen, 7 Staus");
   });
   it.each(LIVE_LANGS)("%s: with nothing counted, the lamp's reason; over a closure to come, nothing in force; else nothing", (lang) => {

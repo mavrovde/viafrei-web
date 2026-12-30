@@ -4,7 +4,7 @@ import { type BlockRead, contextOf, sourcesFoot, staleSourcesHtml } from "../blo
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
 import { type Lang, pathFor } from "../site/pages.js";
-import { creditLines, oncePerFamily } from "./credit-lines.js";
+import { creditLines, oncePerFamily, withNotesOf } from "./credit-lines.js";
 import { fillHtml, nameHtml } from "./html.js";
 
 /** The answer's credit lines for the families of the rows shown, each line once (two feeds of one publisher may share one), as plain lines (no disclosure). */
@@ -17,6 +17,13 @@ export function creditsFor(lang: Lang, r: BlockRead, families: ReadonlySet<strin
   const lines = creditLinesFor(lang, r, families);
   return lines === "" ? "" : sourcesFoot(lang, staleSourcesHtml(lang, r, r.meta.attribution.filter((a) => families.has(a.family))) + lines);
 }
+
+/** `r` for a card that shows rows of `other` too: both answers' sources, their notes and times, and as old as the older one. */
+export const withAnswer = (r: BlockRead, other: BlockRead): BlockRead => ({
+  ...r,
+  stale: r.stale || other.stale,
+  meta: { ...withNotesOf(r.meta, [other.meta]), attribution: oncePerFamily([...other.meta.attribution, ...r.meta.attribution]), freshness: [...(other.meta.freshness ?? []), ...(r.meta.freshness ?? [])] },
+});
 
 /** The ODbL offer under a block of OpenStreetMap rows (today's `odbl.offer`, the Impressum linked). */
 export function offerHtml(lang: Lang): string {

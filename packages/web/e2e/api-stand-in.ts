@@ -26,7 +26,7 @@
  */
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
-import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
+import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock, partsAsked } from "../test/api-mock.js";
 import { fullFuelBoard, worldAnswer } from "./api-world.js";
 import { withCityCards, type CityMode } from "./api-world-city.js";
 import { equalOver } from "./api-world-equal.js";
@@ -51,7 +51,7 @@ function withWorld(body: Envelope, path: string, q: URLSearchParams): Envelope |
   const keyed = worldAnswer(path, q);
   if (keyed?.status === 404) return null;
   if (keyed === undefined) return roadReadNow(body, path);
-  return roadReadNow(worldOver(body, keyed), path);
+  return roadReadNow(partsAsked(worldOver(body, keyed), path.endsWith("/along") ? q.get("needs") : null), path);
 }
 
 /**

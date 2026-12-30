@@ -38,7 +38,7 @@ const jam = (lat: number, o: Record<string, unknown> = {}) => ({ kind: "jam", so
 /** Today's hours of a road without a jam; `o` changes the last one. */
 const hours = (o: Record<string, unknown> = {}): unknown => ({ hours: [0, 1, 2].map((hour) => ({ hour, observed: true, reached: true, jams: 0, items: [], ...(hour === 2 ? o : {}) })) });
 const QUIET: MotorwayReads = {
-  cond: read(conditions()), exitLamp: read(conditions()), list: read([{ road: "A7", exits: JUNCTIONS }]), exitWays: read(ways()), along: read(along(), {}, [POLICE]), weather: read({ warnings: [] }),
+  cond: read(conditions()), exitLamp: read(conditions()), list: read([{ road: "A7", exits: JUNCTIONS }]), exitWays: read(ways()), messages: read(along(), {}, [POLICE]), weather: read({ warnings: [] }),
   timeline: read(hours()), crossings: null, roadWeather: null, places: null,
 };
 const page = (o: Partial<MotorwayReads>, exit: Junction | null = EXIT): string => {
@@ -54,9 +54,9 @@ const NOTE = C.gap.note;
 
 const REPORTS_MISSING: readonly (readonly [string, Partial<MotorwayReads>])[] = [
   ["the conditions name a source that did not answer", { cond: read(conditions({ roadStatus: { items: [], missingSources: ["autobahn"] } })) }],
-  ["the messages did not come", { along: null }],
-  ["the messages could not be read", { along: read(along([], { outcome: "unavailable" })) }],
-  ["the messages are an old answer", { along: read(along(), { stale: true }) }],
+  ["the messages did not come", { messages: null }],
+  ["the messages could not be read", { messages: read(along([], { outcome: "unavailable" })) }],
+  ["the messages are an old answer", { messages: read(along(), { stale: true }) }],
 ];
 
 describe("an exit's page", () => {
@@ -74,11 +74,11 @@ describe("an exit's page", () => {
     expect(html).not.toContain("nichts gemeldet");
   });
   it("a missing source beside a report: no report is called the next one", () => {
-    const html = page({ exitWays: read(ways({ ways: [way("pos", "Nord", [{ kind: "jam", id: "x", aheadM: 900, distanceM: 900 }])] })), along: null });
+    const html = page({ exitWays: read(ways({ ways: [way("pos", "Nord", [{ kind: "jam", id: "x", aheadM: 900, distanceM: 900 }])] })), messages: null });
     expect(status(html)).toBe(NOTE);
   });
   it("another source's jam near it is the next report, credited, and the ways say nothing of 'nothing'", () => {
-    const html = page({ along: read(along([jam(50.12)]), {}, [POLICE]) });
+    const html = page({ messages: read(along([jam(50.12)]), {}, [POLICE]) });
     expect(status(html)).toMatch(/^Nächste Meldung: Stau, 2,2 km, seit /u);
     expect(claims(html)).toEqual([]);
     expect(text(first(html, ".pagefirst__sources")!)).toContain("Polizei Musterland");
@@ -86,18 +86,18 @@ describe("an exit's page", () => {
   it("the nearest of both sets is the next one", () => {
     const own = (m: number) => read(ways({ ways: [way("pos", "Nord", [{ kind: "roadworks", id: "x", aheadM: m, distanceM: m }]), way("neg", "Süd")] }));
     const messages = read(along([jam(50.12)]), {}, [POLICE]);
-    expect(status(page({ exitWays: own(900), along: messages }))).toMatch(/^Nächste Meldung, Richtung Nord: Baustelle, 900 m danach/u);
-    expect(status(page({ exitWays: own(9000), along: messages }))).toMatch(/^Nächste Meldung: Stau, 2,2 km/u);
+    expect(status(page({ exitWays: own(900), messages }))).toMatch(/^Nächste Meldung, Richtung Nord: Baustelle, 900 m danach/u);
+    expect(status(page({ exitWays: own(9000), messages }))).toMatch(/^Nächste Meldung: Stau, 2,2 km/u);
   });
   it("a message that says no place is counted, not placed", () => {
-    expect(status(page({ along: read(along([jam(50, { location: null })])) }))).toBe("1 Stau");
+    expect(status(page({ messages: read(along([jam(50, { location: null })])) }))).toBe("1 Stau");
   });
   it("a lamp with a reason says it, alone or before the next report", () => {
     const exitLamp = read(conditions({ lamp: "red", lampReasons: [{ reason: "road_closed", lamp: "red", count: 3 }] }));
     const html = page({ exitLamp });
     expect(status(html)).toBe("Vollsperrung · 3 ×");
     expect(html).not.toContain("nichts gemeldet");
-    expect(status(page({ exitLamp, along: read(along([jam(50.12)]), {}, [POLICE]) }))).toMatch(/^Vollsperrung · 3 ×\. Nächste Meldung: Stau/u);
+    expect(status(page({ exitLamp, messages: read(along([jam(50.12)]), {}, [POLICE]) }))).toMatch(/^Vollsperrung · 3 ×\. Nächste Meldung: Stau/u);
   });
 });
 
@@ -113,7 +113,7 @@ describe("a motorway's page", () => {
     expect(claims(html)).toEqual([]);
   });
   it("a jam another source reports is said, in the questions too, and nothing of 'nothing'", () => {
-    const html = page({ along: read(along([jam(50.12)]), {}, [POLICE]) }, null);
+    const html = page({ messages: read(along([jam(50.12)]), {}, [POLICE]) }, null);
     expect(status(html)).toBe("1 Stau");
     // the questions on closures and works are true: neither is listed
     expect(text(first(html, ".motorway-faq")!)).toContain("1 Stau");
@@ -129,7 +129,7 @@ describe("a motorway's page", () => {
     ["today's hours are an old answer", { timeline: read(hours(), { stale: true }) }],
     ["today's hours lack a source", { timeline: read(hours(), { meta: { ...META, warnings: [{ code: "partial", detail: "The entries of these sources may be missing: x" }] } as unknown as BlockRead["meta"] }) }],
     ["an hour of today that nobody observed", { timeline: read(hours({ observed: false })) }],
-    ["a jam another source reports", { along: read(along([jam(50.12)]), {}, [POLICE]) }],
+    ["a jam another source reports", { messages: read(along([jam(50.12)]), {}, [POLICE]) }],
   ])("today's strip, %s: not said to be without a jam", (_, o) => {
     expect(first(page({}, null), "#mw-tl .timeline__quiet")).not.toBeNull();
     const html = page(o, null);
@@ -138,8 +138,8 @@ describe("a motorway's page", () => {
   });
   it("works between two phases are listed and not counted as in force, as on a Land's page", () => {
     const phased = (state: string, from: string): BlockRead => read(along([jam(50.12, { kind: "roadworks", since: "2026-12-01T00:00:00Z", until: "2027-03-01T00:00:00Z", wordsPhase: { from, until: null, state } })]), {}, [POLICE]);
-    expect(status(page({ along: phased("not_begun", "2027-01-10T00:00:00Z") }, null))).toBe(PAGE_HEAD_COPY.de.nothing);
-    expect(status(page({ along: phased("in_force", "2026-12-20T00:00:00Z") }, null))).toBe("1 Baustelle");
+    expect(status(page({ messages: phased("not_begun", "2027-01-10T00:00:00Z") }, null))).toBe(PAGE_HEAD_COPY.de.nothing);
+    expect(status(page({ messages: phased("in_force", "2026-12-20T00:00:00Z") }, null))).toBe("1 Baustelle");
   });
   it("a weather warning it lists is said", () => {
     const weather = read({ warnings: [{ warning: { headline: "Sturm", level: 1, validity: {} }, stretch: null }] });

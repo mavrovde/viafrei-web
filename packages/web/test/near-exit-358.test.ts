@@ -69,8 +69,8 @@ describe("the reads of an exit page", () => {
     places: read([FAR, NEAR]),
     roadWeather: read({ runAt: "x", stale: true, stations: [FAR, NEAR] }),
     speed: read({ road: "A1", official: [FAR, NEAR], officialTotal: 5, osm: [NEAR], osmTotal: 1 }),
+    messages: read({ messages: { items: [FAR, NEAR], detours: [FAR], policeSight: [{ land: "06" }], toldByLand: 7, truncated: true } }),
     along: read({
-      messages: { items: [FAR, NEAR], detours: [FAR], policeSight: [{ land: "06" }], toldByLand: 7, truncated: true },
       detours: { outcome: "timeout" },
       lorryNetwork: { blocks: [{ publisher: "P", items: [{ ...FAR, kind: "height" }, { ...NEAR, kind: "hgv_ban" }, { ...NEAR, kind: "hgv_ban" }], restrictions: 90, kinds: [{ kind: "height", count: 90 }], prioritySegments: 4, priorityRoutes: 2, itemsLeftOut: 5, sectionsLeftOut: 6, unplaced: 3 }, { publisher: "Far", items: [FAR], restrictions: 1 }] },
       bridges: { items: [FAR], total: 9 },
@@ -83,8 +83,8 @@ describe("the reads of an exit page", () => {
     expect(cut.roadWeather?.data).toEqual({ runAt: "x", stale: true, stations: [NEAR] });
     expect(cut.speed?.data).toEqual({ road: "A1", official: [NEAR], officialTotal: 5, officialGiven: 2, osm: [NEAR], osmTotal: 1, osmGiven: 1 });
     const kept = { ...NEAR, kind: "hgv_ban" };
+    expect(cut.messages?.data).toEqual({ messages: { items: [NEAR], detours: [], policeSight: [{ land: "06" }], truncated: true } });
     expect(cut.along?.data).toEqual({
-      messages: { items: [NEAR], detours: [], policeSight: [{ land: "06" }], truncated: true },
       detours: { outcome: "timeout" },
       lorryNetwork: { blocks: [{ publisher: "P", items: [kept, kept], restrictions: 2, kinds: [{ kind: "hgv_ban", count: 2 }], itemsLeftOut: 5, sectionsLeftOut: 6 }] },
       bridges: { items: [FAR], total: 9 },
@@ -102,7 +102,7 @@ describe("the reads of an exit page", () => {
 /** Each cut card with one list of it filled, as its answer holds it. */
 const FILLED: Readonly<Record<string, (rows: readonly object[]) => Partial<MotorwayReads>>> = {
   cities: (rows) => ({ places: read(rows.map((r, i) => ({ ...r, id: String(i), class: "small", motorways: [] }))) }),
-  messages: (rows) => ({ along: read({ messages: { items: rows.map((r) => ({ ...r, kind: "other", sourceFamily: "alpha" })), toldByLand: 4711 } }) }),
+  messages: (rows) => ({ messages: read({ messages: { items: rows.map((r) => ({ ...r, kind: "other", sourceFamily: "alpha" })), toldByLand: 4711 } }) }),
   detours: (rows) => ({ along: read({ detours: { standing: rows.map((r) => ({ ...r, uNumber: "U 1" })), total: 4711 } }) }),
   lorry: (rows) => ({ along: read({ lorryNetwork: { blocks: [{ publisher: "P", items: rows.map((r) => ({ ...r, kind: "hgv_ban", junctionFrom: { id: "j4", name: "Ort 4" } })), restrictions: 4711, kinds: [{ kind: "height", count: 4711 }], prioritySegments: 4711, priorityRoutes: 4711, unplaced: 4711 }] } }) }),
   roadweather: (rows) => ({ roadWeather: read({ stations: rows.map((r) => ({ ...r, junction: null, hours: [{ validAt: "2026-12-29T11:00:00Z", roadCondition: null, surfaceTempC: 1, airTempC: null }] })), total: 4711 }) }),
@@ -110,7 +110,7 @@ const FILLED: Readonly<Record<string, (rows: readonly object[]) => Partial<Motor
 };
 const FAILED: Readonly<Record<string, Partial<MotorwayReads>>> = {
   cities: { places: null },
-  messages: { along: read({ messages: { outcome: "timeout", items: [], toldByLand: 4711 } }) },
+  messages: { messages: read({ messages: { outcome: "timeout", items: [], toldByLand: 4711 } }) },
   detours: { along: read({ detours: { outcome: "unavailable" } }) },
   lorry: { along: read({ lorryNetwork: { outcome: "timeout" } }) },
   roadweather: { roadWeather: null },
@@ -158,7 +158,7 @@ describe.each(Object.keys(FILLED))("the card %s on an exit's page", (kind) => {
 
 /** The answers that hold a part of the road's rows and say so, each with the words its card says it in. */
 const CUT_SHORT: Readonly<Record<string, { readonly more: Partial<MotorwayReads>; readonly says: string }>> = {
-  messages: { more: { along: read({ messages: { items: [{ ...at(50.42), kind: "other" }, { ...at(52), kind: "other" }], truncated: true } }) }, says: "die Liste ist unvollständig" },
+  messages: { more: { messages: read({ messages: { items: [{ ...at(50.42), kind: "other" }, { ...at(52), kind: "other" }], truncated: true } }) }, says: "die Liste ist unvollständig" },
   lorry: { more: { along: read({ lorryNetwork: { blocks: [{ publisher: "P", items: [{ ...at(50.42), kind: "hgv_ban" }] }, { publisher: "Q", items: [{ ...at(52), kind: "hgv_ban" }], itemsLeftOut: 12 }] } }) }, says: "Q: Die Liste zeigt die ersten Einträge entlang der Autobahn; nicht aufgeführt: weitere Beschränkungen: 12." },
   speed: { more: { speed: read({ official: [at(50.42), at(52), at(53)], officialTotal: 10, osm: [] }) }, says: "Die Quelle liefert 3 Standorte auf einmal; 7 weitere an dieser Autobahn sind nicht aufgeführt." },
 };
