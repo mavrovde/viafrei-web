@@ -1,6 +1,6 @@
 /** The credits of the rows a card shows out of an answer, and the ODbL offer under rows of OpenStreetMap. */
 import { esc } from "@viafrei/design";
-import { type BlockRead, contextOf, sourcesFoot, staleSourcesHtml } from "../blocks/common.js";
+import { type BlockRead, contextOf, staleSourcesHtml } from "../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
 import { type Lang, pathFor } from "../site/pages.js";
@@ -15,8 +15,11 @@ export function creditLinesFor(lang: Lang, r: BlockRead, families: ReadonlySet<s
 /** The answer's credit lines for the families of the rows shown, each family once, under the sources disclosure. */
 export function creditsFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
   const lines = creditLinesFor(lang, r, families);
-  return lines === "" ? "" : sourcesFoot(lang, staleSourcesHtml(lang, r, r.meta.attribution.filter((a) => families.has(a.family))) + lines);
+  return lines === "" ? "" : staleSourcesHtml(lang, r, r.meta.attribution.filter((a) => families.has(a.family))) + lines;
 }
+
+/** The credit lines of every source of an answer whose rows one card alone shows. */
+export const creditsOfAnswer = (lang: Lang, r: BlockRead): string => creditLinesFor(lang, r, new Set(r.meta.attribution.map((a) => a.family)));
 
 /** `r` for a card that shows rows of `other` too: both answers' sources, their notes and times, and as old as the older one. */
 export const withAnswer = (r: BlockRead, other: BlockRead): BlockRead => ({

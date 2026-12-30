@@ -32,8 +32,8 @@ describe("the BKG line on the site's credit lists", () => {
     expect(readFileSync(join(SRC, "components", "CreditItem.astro"), "utf8")).toContain("registerCreditHtml(c, lang");
     expect(registerCreditHtml(bkgLine, "de").match(/<a /gu)).toHaveLength(bkgLine.parts!.filter((p) => p.href !== null).length + (registerCreditHtml(bkgLine, "de").includes("credit__entry") ? 1 : 0));
     expect(registerCreditHtml(bkgLine, "de")).not.toContain("credit__licence");
-    // 2.6.19 (#746): an example answer's lines go through CreditList, which renders each one with CreditItem.
-    expect(readFileSync(join(SRC, "components", "Answer.astro"), "utf8")).toContain("<CreditList lang={lang} credits={full}");
+    // an example answer's lines go through CreditList, which renders each one with CreditItem.
+    expect(readFileSync(join(SRC, "components", "Answer.astro"), "utf8")).toContain("<CreditList lang={lang} credits={credits}");
     for (const f of [join(SRC, "components", "CreditList.astro"), join(SRC, "layouts", "ConnectPage.astro")]) {
       const src = readFileSync(f, "utf8");
       expect(src, f).toMatch(/<CreditItem c=\{c\} lang=\{lang\}(?: entry=\{entries\.get\(c\.id\) \?\? null\})? \/>/u);

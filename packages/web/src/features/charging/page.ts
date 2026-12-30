@@ -33,7 +33,6 @@ type ChargingReads = { readonly site: BlockRead; readonly slug: string; readonly
 export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date): string | null {
   const s = siteOf(reads.site.data);
   if (s === null) return null;
-  const e = BLOCKS_COPY[lang].energy;
   const w = reads.location === null ? { town: null, land: null, exit: null } : whereaboutsOf(reads.location.data);
   const name = s.operator ?? s.name ?? (streetLine(s.street, null) ?? s.id);
   // the search head (`heads.ts`): the site's own record and static facts only — its own town, never the whereabouts'
@@ -55,7 +54,7 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
     pointsTable(lang, s, now) +
     (state === "" ? "" : `<div class="energypage__site">${state}</div>`) +
     nearHtml(lang, near) +
-    `<footer class="energypage__src"><h2>${esc(e.sources)}</h2>${sources}<p class="energypage__stand">${esc(momentText(lang, now, now))}</p></footer>` +
+    `<footer class="energypage__src">${sources}<p class="energypage__stand">${esc(momentText(lang, now, now))}</p></footer>` +
     `</section>`
   );
 }

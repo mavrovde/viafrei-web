@@ -41,8 +41,7 @@
  * then the moment shows what is true today and says what is missing.
  */
 import { PAGE_HEAD_COPY } from "@viafrei/design";
-import { sourceCredit } from "../site/source-list.js";
-import { foldSourcesFor, mayFold } from "../lib/fold-credits.js";
+import { mayFold } from "../lib/fold-credits.js";
 import Answer from "./Answer.astro";
 import Ask from "./Ask.astro";
 import LiveAsk from "./LiveAsk.astro";
@@ -69,33 +68,11 @@ const DAY_OPEN = 2;
 /**
  * The register ids a moment's first answer credits — the live answer's sources where it shows one, else the recorded
  * answer's. FS-2026-11-06: a moment whose first answer credits Tankerkönig (FS5) or a class the ruling did not read (FS8;
- * none since FS12) stands open; a folded one's summary names every publisher inside (FS3).
+ * none since FS12) stands open.
  */
 const firstIds = (m: Moment): readonly string[] => {
   const live = liveFor(m);
   return m.live !== undefined && live !== undefined ? live.projection.sources : m.answers[0].credits;
-};
-/**
- * FS3: the register ids of what the further-questions fold holds — the first answer's second half where it is shown
- * there, and the answers to the second and third questions.
- */
-const moreIds = (m: Moment): readonly string[] => [
-  ...(m.answers[0].more === true && liveFor(m) === undefined ? m.answers[0].credits : []),
-  ...m.answers.slice(1, 3).flatMap((a) => a.credits),
-];
-/**
- * #746 with #1193 (a card prints a credit line once): the register ids whose full line stands above answer `i` (2 or 3)
- * in its moment — the first answer's (the live answer's register lines where it shows one and the register knows every
- * source, `answerCreditsHtml`; else the recorded answer's), and the second's above the third. Each is in view whenever
- * answer `i` is: the further-questions fold sits under the first question, shows only once that is open on a phone (the
- * stylesheet) and opens with it from 601 px up, and the second answer stands above the third inside the same fold. The
- * page renders on the server and no script rewrites an answer, so the lines above are the ones printed. Answer `i` names
- * those publishers in one short line.
- */
-const aboveIds = (m: Moment, i: 2 | 3): readonly string[] => {
-  const first = firstIds(m);
-  const printed = liveFor(m) === undefined || first.every((id) => sourceCredit(id) !== undefined) ? first : [];
-  return [...printed, ...(i === 3 ? (m.answers[1]?.credits ?? []) : [])];
 };
 const show = (title: string): string => PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => title);
 /** The live answer a moment's first question shows, or undefined: only one that renders in this language. */
@@ -156,7 +133,7 @@ const moreParts = (m: Moment): readonly Part[] => {
                   {/* every question is followed DIRECTLY by what production answered to it (owner 2026-10-05);
                       the engine's own question, answered live, where the moment's first is that one (#746) */}
                   <Q class={folded ? "fold moment__qfold" : "moment__q"}>
-                  {folded && <summary class="fold__summary"><span class="fold__label">{show(t(lang, `day.moments.${m.key}.title`))}</span><Fragment set:html={foldSourcesFor(lang, firstIds(m))} /></summary>}
+                  {folded && <summary class="fold__summary"><span class="fold__label">{show(t(lang, `day.moments.${m.key}.title`))}</span></summary>}
                   {m.live !== undefined && live !== undefined ? (
                     <LiveAsk lang={lang} key={m.live} entry={live} ctaHref="#start" now={now} source="home" />
                   ) : (
@@ -173,7 +150,7 @@ const moreParts = (m: Moment): readonly Part[] => {
                   </Q>
                 </div>
                 <details class="fold moment__more">
-                  <summary class="fold__summary"><span class="fold__label">{t(lang, "day.more")}</span><Fragment set:html={foldSourcesFor(lang, moreIds(m))} /></summary>
+                  <summary class="fold__summary"><span class="fold__label">{t(lang, "day.more")}</span></summary>
                   {m.answers[0].more === true && live === undefined && (
                     <p class="moment__answer-more">{moreParts(m).map((p) => (p.name ? <span translate="no">{p.text}</span> : p.text))}</p>
                   )}
@@ -186,7 +163,7 @@ const moreParts = (m: Moment): readonly Part[] => {
                           <code>{m.tools[i - 1]}</code>
                         </p>
                       </blockquote>
-                      <Answer lang={lang} msg={answerKey(m, i)} answer={m.answers[i - 1]} class="moment__answer" source="home" above={aboveIds(m, i)} />
+                      <Answer lang={lang} msg={answerKey(m, i)} answer={m.answers[i - 1]} class="moment__answer" source="home" />
                     </>
                   ))}
                   <p class="moment__limit">

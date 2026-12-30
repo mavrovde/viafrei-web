@@ -105,7 +105,6 @@
     "heading": "Źródła i zaufanie",
     "lead": "Każda liczba podaje źródło, które na nią zezwala — dosłownie i bez tłumaczenia, na kafelku, który ją pokazuje.",
     "creditsLabel": "Źródła liczb na tej stronie",
-    "creditsShow": "Pokaż wszystkie wiersze źródeł ({n})",
     "licenceText": "tekst licencji",
     "notAnswered": {
       "heading": "Na co nie odpowiadamy",
@@ -207,8 +206,7 @@
     "more": "Jeszcze 2 pytania i jedno ograniczenie",
     "answer": {
       "label": "Odpowiedź ViaFrei",
-      "asOf": "Stan: {asOf}",
-      "again": "Również według źródeł powyżej:"
+      "asOf": "Stan: {asOf}"
     },
     "limitLabel": "Szczerze mówiąc",
     "moments": {

@@ -46,9 +46,9 @@
   },
   "sources": {
     "old": "Bijgewerkt per {t}, mogelijk verouderd",
-    "credits": "Gegevens: {list}",
     "creditsMore": "Bronnen en licenties",
-    "overview": "Bronnen van dit overzicht"
+    "consumer": "alleen voor consumenteninformatie",
+    "uncertain": "kan onnauwkeurig, onvolledig of verouderd zijn"
   },
   "refreshed": {
     "ago": "bijgewerkt {t}",
@@ -449,7 +449,6 @@
       "desc": "De {road} van {a} tot {b}, schematisch getekend langs de aansluitingen, met de gemelde afsluitingen, wegwerkzaamheden en files.",
       "schematic": "Schematisch: de lijn verbindt de punten van de Location Code List in hun volgorde – niet op schaal, geen navigatiekaart. Waar de lijst een gat heeft, is ook de lijn onderbroken.",
       "gap": "Onderbroken tussen {a} en {b}: de Location Code List geeft daartussen geen verloop, dus tekenen we daar geen lijn.",
-      "sources": "Bronnen van de kaart",
       "legend": "Legenda",
       "closure": "Afsluiting",
       "roadworks": "Wegwerkzaamheden",
@@ -491,7 +490,6 @@
       "address": "Adres",
       "how": "Zo verbind je hem",
       "example": "Bijvoorbeeld",
-      "source": "Bron: {s}",
       "qJams": "Staat er nu file op de {road}?",
       "aJams": "Ja, {jams}. Eerst: {where} (stand {t}).",
       "delay": "+{m} min",
@@ -2005,7 +2003,6 @@
     "free": "vrij",
     "noLive": "Deze exploitant publiceert geen live status: of een laadpunt vrij is, is onbekend.",
     "nearCharging": "Laadstations in de buurt",
-    "sources": "Bronnen",
     "occupied": "bezet",
     "outOfOrder": "defect",
     "staleOnly": "status van {t} — mogelijk verouderd",
@@ -2071,7 +2068,6 @@
     "more": "Meer meldingen: {n}",
     "stand": "Bijgewerkt om {t}",
     "places": "Plaatsen aan de {road}",
-    "sources": "Bronnen",
     "title": "{road} {place}: afsluitingen en wegwerkzaamheden nu",
     "titleNoPlace": "{road}: afsluitingen en wegwerkzaamheden nu",
     "facts": {

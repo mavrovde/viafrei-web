@@ -105,7 +105,6 @@
     "heading": "Kaynaklar ve güven",
     "lead": "Her rakam, gösterilmesine izin veren kaynağı taşır — onu gösteren kutucukta, kelimesi kelimesine ve çevrilmeden.",
     "creditsLabel": "Bu sayfadaki rakamların kaynakları",
-    "creditsShow": "{n} kaynak belirtiminin tümünü göster",
     "licenceText": "lisans metni",
     "notAnswered": {
       "heading": "Yanıtlamadıklarımız",
@@ -207,8 +206,7 @@
     "more": "2 soru daha ve bir sınır",
     "answer": {
       "label": "ViaFrei'nin yanıtı",
-      "asOf": "{asOf} itibarıyla",
-      "again": "Yukarıdaki kaynaklardan da:"
+      "asOf": "{asOf} itibarıyla"
     },
     "limitLabel": "Açıkçası",
     "moments": {

@@ -16,6 +16,7 @@ import { renderStationPage } from "../src/features/station/page.js";
 import type { StationReads } from "../src/features/station/read.js";
 import { aroundItemsOf } from "../src/features/station/around.js";
 import { BOARD_SHOWN, STATION_LIMITS } from "../src/features/station/rules.js";
+import { creditsIn } from "../src/lib/sources-line.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
 import { stationDepartures } from "../e2e/api-world-station.js";
 import { SETTING_SPECS } from "../src/lib/settings.js";
@@ -133,8 +134,9 @@ describe("the station page from the API", () => {
     // the recorded rail lamp (red: line 5; 3 of 38 cancelled) and the recorded lift out of service, in the main app's words
     expect(text(one(lifted.first ?? "", ".statusline__text"))).toBe("Linie 5: Rot · Ausfälle: 3 von 38 · Aufzüge/Rolltreppen außer Betrieb: 1 · Stand 19:45");
     expect(one(lifted.first ?? "", ".statusline").attrs["class"]).toBe("statusline statusline--red");
-    // the lifts card keeps the operator's condition note in view, so the block carries it and claims nothing to a snippet (today's `guardNow`)
-    expect(text(one(lifted.first ?? "", ".pagefirst__lines"))).toMatch(/Kölner Verkehrs-Betriebe AG/u);
+    // the operator's note on the lifts stands in view, so the block claims nothing to a snippet (today's `guardNow`)
+    expect(first(lifted.first ?? "", ".pagefirst__now[data-nosnippet] .statusline")).not.toBeNull();
+    expect(creditsIn(lifted.first ?? "")).toMatch(/Kölner Verkehrs-Betriebe AG/u);
     // the recorded answer lists no platform and no alert: those chips count 0 and stand out of the row, as today's
     expect(all(lifted.first ?? "", ".jumps__chip").map((x) => x.attrs["href"])).toEqual(["#pcard-station-board", "#pcard-station-lifts"]);
     expect(text(one(a.html, ".stpage__kicker"))).toBe("Bahnhof · Bahnhofskategorie 1");

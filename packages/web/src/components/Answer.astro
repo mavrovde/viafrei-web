@@ -20,12 +20,10 @@
  */
 import { underOurWords } from "../site/summary-credit.js";
 import CreditList from "./CreditList.astro";
-import { shortSource, type ConnectSource } from "@viafrei/design";
+import type { ConnectSource } from "@viafrei/design";
 import { sourceCredit, type SourceCredit } from "../site/source-list.js";
 import { t, type MessageKey } from "../i18n/index.js";
 import { connectNoteHtml } from "../lib/connect-note.js";
-import { staysWhole } from "../lib/fold-credits.js";
-import { datedCredit } from "../site/attribution-year.js";
 import type { MomentAnswer } from "../site/examples.js";
 import type { Lang } from "../site/pages.js";
 
@@ -38,17 +36,8 @@ interface Props {
   class?: string;
   /** The surface, for the "works only with ViaFrei connected" note under the answer (#1001) and its click's `source`. */
   source: ConnectSource;
-  /**
-   * The register ids whose full credit line already stands above this answer on the same card and is in view whenever
-   * this answer is (#1193: a card prints a credit line once). Each is named here by its publisher in one short line
-   * "the sources above: …" instead of its full line again, so the answer still names every source of its Quelle line.
-   * A line that must stay whole (`staysWhole`) is printed in full regardless.
-   */
-  above?: readonly string[];
-  /** The examples page: the credit lines by #1120's sources rule (`CreditList`). */
-  foldCredits?: boolean;
 }
-const { lang, msg, answer, class: cls, source, above = [], foldCredits = false } = Astro.props;
+const { lang, msg, answer, class: cls, source } = Astro.props;
 const HOLE = "\u0000";
 type Part = { readonly text: string; readonly name: boolean };
 const keys = Object.keys(answer.names);
@@ -58,11 +47,6 @@ const parts: readonly Part[] = t(lang, msg, { ...answer.values, ...holes })
   .map((s, i) => (i % 2 === 0 ? { text: s, name: false } : { text: answer.names[keys[Number(s)] ?? ""] ?? "", name: true }))
   .filter((p) => p.text !== "");
 const credits = answer.credits.map(sourceCredit).filter((c): c is SourceCredit => c !== undefined).map(underOurWords);
-// data-steward on 2.6.19: a line that must stay whole (a condition, or an ALWAYS_SHOWN provider, Tankerkönig among them,
-// FS5) stands beside every answer it credits, never only above it
-const named = (c: SourceCredit): boolean => above.includes(c.id) && !staysWhole(c);
-const full = credits.filter((c) => !named(c));
-const again = [...new Set(credits.filter(named).map((c) => shortSource(datedCredit(c.text, new Date()))))];
 if (answer.credits.includes("tankerkoenig")) throw new Error(`${msg}: a fuel answer is live (FuelLive), never a recorded Answer`);
 ---
 
@@ -71,8 +55,6 @@ if (answer.credits.includes("tankerkoenig")) throw new Error(`${msg}: a fuel ans
     <strong>{t(lang, "day.answer.label")}</strong> · <span class="qa-answer__when">{t(lang, "day.answer.asOf", answer.values)}</span>
   </p>
   <p class="qa-answer__text">{parts.map((p) => (p.name ? <span translate="no">{p.text}</span> : p.text))}</p>
-  <CreditList lang={lang} credits={full} class="credits qa-answer__credits" fold={foldCredits}>
-    {again.length > 0 && <li class="qa-answer__again">{t(lang, "day.answer.again")} {again.map((n, i) => <>{i > 0 && ", "}<span translate="no" lang="de">{n}</span></>)}</li>}
-  </CreditList>
+  <CreditList lang={lang} credits={credits} />
 </div>
 <Fragment set:html={connectNoteHtml(lang, source)} />

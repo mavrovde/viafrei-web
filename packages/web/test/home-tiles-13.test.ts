@@ -83,7 +83,7 @@ describe("each home tile in its ok shape: the recorded /v1/germany and the propo
     const page = pageFromApi("de", null, { now, heldMs: 0 }, null, fuelNationalOf(exampleOf("getFuelNational")));
     expect(page.fuel.fetched).toBe("ok");
     expect(page.fuel.html).toMatch(/Tankerk/u);
-    expect(page.fuel.html).toMatch(/<p class="credit credit--fuel" lang="de">[\s\S]*?<span class="credit__note">Hinweis zu den Kraftstoffpreisdaten \(MTS-K\)/u);
+    expect(page.fuel.html).toMatch(/<p class="credit credit--fuel" lang="de"[^>]*>[\s\S]*?<span class="credit__note">Hinweis zu den Kraftstoffpreisdaten \(MTS-K\)/u);
     expect(page.fuel.html).not.toContain("data-vf-fill");
     // the Clarity stop marker (#717 C-4); the example's credit rows (`meta.credits`, the contract requires them) name a
     // licence address for each of its two lines, so each line carries its licence text: the prices' CC BY 4.0, the

@@ -1,6 +1,8 @@
 /** A place page's first block: its lamp, its counted sentence or the reason in its place, the rows it links to, its sources and chips. */
 import { describe, expect, it } from "vitest";
 import type { BlockRead } from "../src/blocks/common.js";
+import { creditsIn } from "../src/lib/sources-line.js";
+import { shortSource } from "@viafrei/design";
 import { placeFirstHtml, rowsCountOf, type CardJump } from "../src/blocks/place-cards.js";
 import type { Situation } from "../src/features/situation/situation.js";
 import { answer, credit, each, hours, links, NOON, report, words } from "./fixtures/motorway-decisions.js";
@@ -19,13 +21,15 @@ const status = (html: string): string => (each(html, "p", 'class="statusline[^"]
 const colour = (html: string): string => /statusline--(\w+)/u.exec(html)?.[1] ?? "";
 const linked = (html: string): string[] => links(/<ul class="topitems"[\s\S]*?<\/ul>/u.exec(html)?.[0] ?? "");
 const items = (html: string): string[] => each(html, "li", 'class="topitems__row[^"]*"');
-const sources = (html: string): string => each(html, "p", 'class="pagefirst__sources"')[0] ?? "";
+/** The publishers the block credits. */
+const sources = (html: string): string[] => [...new Set(each(creditsIn(html), "p", "credit").map((x) => shortSource(x.split(" · ")[0]!)))];
+const DWD = '<p class="credit" lang="de">Quelle: Deutscher Wetterdienst</p>';
 
 describe("the lamp and its sentence", () => {
   it.each([["red", "red"], ["yellow", "amber"], ["green", "green"], ["pink", "unknown"]])("the Ampel's %s", (lamp, shown) => expect(colour(first(read([]), { lamp }))).toBe(shown));
   it.each<[string, BlockRead | null]>([["a read that failed", null], ["an answer that is none", answer([])], ["an answer without its list", answer({})]])("%s: unknown, with no Stand and no reason", (_, r) => {
-    const html = first(r, { reason: "Sturm", credits: ["Quelle: Deutscher Wetterdienst"] });
-    expect([colour(html), status(html), items(html), sources(html)]).toEqual(["unknown", "Lage derzeit unbekannt", [], ""]);
+    const html = first(r, { reason: "Sturm", credits: [DWD] });
+    expect([colour(html), status(html), items(html), sources(html)]).toEqual(["unknown", "Lage derzeit unbekannt", [], []]);
   });
   it("each kind counted, in the order of its weight; a kind without a word of its own is a warning", () => {
     const rows = [null, row("roadworks"), row("roadworks"), row("hazard"), row("jam"), row("accident"), row("closure")];
@@ -86,23 +90,23 @@ describe("the rows it lists", () => {
 describe("its sources", () => {
   const LINE = "Daten: OpenStreetMap, ODbL";
   it("those of the rows shown, or of all where nothing is reported under a green lamp", () => {
-    expect(sources(first(read([row("jam", { alsoFrom: ["autobahn"] })])))).toBe("Quellen: Amt polizei, Amt autobahn");
-    expect(sources(first(read([row("jam", { sourceFamily: "autobahn" }), row("jam")])))).toBe("Quellen: Amt polizei, Amt autobahn");
-    expect(sources(first(read([]), { lamp: "green" }))).toBe("Quellen: Amt polizei, Amt autobahn, Amt osm");
-    expect(sources(first(read([])))).toBe("");
+    expect(sources(first(read([row("jam", { alsoFrom: ["autobahn"] })])))).toEqual(["Amt polizei", "Amt autobahn"]);
+    expect(sources(first(read([row("jam", { sourceFamily: "autobahn" }), row("jam")])))).toEqual(["Amt polizei", "Amt autobahn"]);
+    expect(sources(first(read([]), { lamp: "green" }))).toEqual(["Amt polizei", "Amt autobahn", "Amt osm"]);
+    expect(sources(first(read([])))).toEqual([]);
   });
   it("the reason's, where the reason is the sentence", () => {
-    const credits = ["Quelle: Deutscher Wetterdienst"];
-    expect(sources(first(read([]), { reason: "Sturm", credits }))).toBe("Quellen: Deutscher Wetterdienst");
-    expect(sources(first(read([row("jam")]), { reason: "Sturm", credits }))).toBe("Quellen: Amt polizei");
-    expect(first(read([]), { reason: "Sturm", credits })).toContain('href="#pcard-warnings-sources"');
+    const credits = [DWD];
+    expect(sources(first(read([]), { reason: "Sturm", credits }))).toEqual(["Deutscher Wetterdienst"]);
+    expect(sources(first(read([row("jam")]), { reason: "Sturm", credits }))).toEqual(["Amt polizei"]);
+    // a lamp that rests on every source counts them; a row is its own source's
+    expect([first(read([]), { lamp: "green" }), first(read([row("jam")]))].map((x) => x.includes("data-overview"))).toEqual([true, false]);
   });
-  it("a line that must stay in view stands in a box no search engine quotes; without one there is no box", () => {
-    const html = first(answer({ situations: [row("jam", { sourceFamily: "osm" })] }, [credit("osm", LINE)]));
+  it("a source its licence keeps in view stands in a box no search engine quotes; without one there is no box", () => {
+    const html = first(answer({ situations: [row("jam", { sourceFamily: "osm" })] }, [{ ...credit("osm", LINE), licence: "ODbL 1.0" }]));
     expect(words(html)).toContain(LINE);
     expect(html).toContain("data-nosnippet");
     expect(first(read([row("jam")]))).not.toContain("data-nosnippet");
-    expect(first(read([row("jam")]))).not.toContain("pagefirst__lines");
   });
 });
 

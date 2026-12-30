@@ -46,9 +46,9 @@
   },
   "sources": {
     "old": "As of {t}, may be out of date",
-    "credits": "Data: {list}",
     "creditsMore": "Sources and licences",
-    "overview": "Sources of this overview"
+    "consumer": "for consumer information only",
+    "uncertain": "may be inaccurate, incomplete or out of date"
   },
   "refreshed": {
     "ago": "refreshed {t}",
@@ -449,7 +449,6 @@
       "desc": "The {road} from {a} to {b}, drawn schematically through its junctions, with the reported closures, roadworks and jams.",
       "schematic": "Schematic: the line joins the points of the Location Code List in their order – not to scale, not a navigation map. Where the list has a gap, the line breaks too.",
       "gap": "Broken between {a} and {b}: the Location Code List gives no course in between, so we draw no line there.",
-      "sources": "Map sources",
       "legend": "Legend",
       "closure": "Closure",
       "roadworks": "Roadworks",
@@ -491,7 +490,6 @@
       "address": "Address",
       "how": "How to connect it",
       "example": "For example",
-      "source": "Source: {s}",
       "qJams": "Are there jams on the {road} right now?",
       "aJams": "Yes, {jams}. First: {where} (as of {t}).",
       "delay": "+{m} min",
@@ -2005,7 +2003,6 @@
     "free": "free",
     "noLive": "This operator publishes no live status: whether a charge point is free is unknown.",
     "nearCharging": "Charging stations nearby",
-    "sources": "Sources",
     "occupied": "occupied",
     "outOfOrder": "out of order",
     "staleOnly": "status from {t} — possibly out of date",
@@ -2071,7 +2068,6 @@
     "more": "More reports: {n}",
     "stand": "As of {t}",
     "places": "Places on the {road}",
-    "sources": "Sources",
     "title": "{road} {place}: closures and roadworks now",
     "titleNoPlace": "{road}: closures and roadworks now",
     "facts": {

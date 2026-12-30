@@ -55,10 +55,8 @@ describe("a list's next pages (`pagedRows`, `pagedBody`)", () => {
     expect(text(first(html, "summary")!)).toBe(`alle ${String(PAGE_ROWS + 3)} anzeigen`);
     expect(all(html, "li").map((x) => text(x))).toEqual(li(PAGE_ROWS + 3).map((x) => x.replace(/<[^>]+>/gu, "")));
   });
-  it("an ordered list counts on, and rows that fold with their credit line are named in the line (FS3)", () => {
+  it("an ordered list counts on", () => {
     expect(first(pagedRows("de", li(PAGE_ROWS + 1), '<ol class="x">'), "details ol")!.attrs["start"]).toBe(String(PAGE_ROWS + 1));
-    const credit = '<p class="credit" lang="de"><a href="https://example.org/">Daten: Beispielamt</a></p>';
-    expect(first(pagedRows("de", li(PAGE_ROWS + 1, credit), "<ul>"), "summary .fold__sources")).not.toBeNull();
   });
   it("in print the later rows and the folded pages are laid out", () => {
     const css = siteCss();
@@ -77,8 +75,8 @@ describe("a list's next pages (`pagedRows`, `pagedBody`)", () => {
 describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
   const phoneRows = (html: string): string[] => all(html, "li.pcard__ph").map((x) => text(x));
   it("not set (0): the desktop's, and not a byte more", () => {
-    expect(phonePage("de", li(4), false, 0)).toEqual({ rows: li(4).join(""), hidden: "", fold: "" });
-    expect(markedRows(li(4), 5, 0).rows).toBe(li(4).join(""));
+    expect(phonePage("de", li(4), false, 0)).toEqual({ rows: li(4).join(""), fold: "" });
+    expect(markedRows(li(4), 5, 0)).toBe(li(4).join(""));
     expect(pagedRows("de", li(4), "<ul>", 5, undefined, 0)).toBe(`<ul>${li(4).join("")}</ul>`);
   });
   it("a longer list: the rows between a phone's page and the desktop's are marked, and the list's one line opens both", () => {
@@ -93,19 +91,8 @@ describe("a phone's own first page (`WEB_FOLD_CARD_ROWS_PHONE`)", () => {
     expect(text(first(html, "details.pcard__more--ph summary")!)).toBe("alle 4 anzeigen");
     expect(pagedRows("de", li(1), "<ul>", 5, undefined, 1)).toBe("<ul><li>1</li></ul>");
   });
-  const credited = (n: number): string[] => Array.from({ length: n }, (_, i) => `<li>${String(i + 1)}<p class="credit" lang="de"><a href="https://example.org/">Daten: Amt ${String(i + 1)}</a></p></li>`);
-  const names = (html: string): string => text(first(html, "summary .fold__sources")!);
-  it("the line names the publisher of every row it opens on a phone, those of the first page too (FS1, FS3)", () => {
-    const long = names(pagedRows("de", credited(7), "<ul>", 5, undefined, 2));
-    for (const i of [3, 4, 5, 6, 7]) expect(long).toContain(`Amt ${String(i)}`);
-    expect(long).not.toContain("Amt 2");
-    const short = names(pagedRows("de", credited(3), "<ul>", 5, undefined, 1));
-    for (const i of [2, 3]) expect(short).toContain(`Amt ${String(i)}`);
-    // and without the setting the rows after the first page alone
-    expect(names(pagedRows("de", credited(7), "<ul>", 5, undefined, 0))).not.toContain("Amt 5");
-  });
   it("a row that has a class keeps it", () => {
-    expect(markedRows(['<li id="a" class="x">1</li>', '<li class="y">2</li>', "<li>3</li>"], 2, 1).rows).toBe('<li id="a" class="x">1</li><li class="pcard__ph y">2</li><li class="pcard__rest">3</li>');
+    expect(markedRows(['<li id="a" class="x">1</li>', '<li class="y">2</li>', "<li>3</li>"], 2, 1)).toBe('<li id="a" class="x">1</li><li class="pcard__ph y">2</li><li class="pcard__rest">3</li>');
   });
   it("only a phone hides them, on the screen, while the line is closed, no row the address names and no filter chip is set", () => {
     const css = siteCss();

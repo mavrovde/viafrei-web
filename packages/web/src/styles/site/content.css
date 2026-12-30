@@ -149,8 +149,6 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
 /* FS11 (data-steward FS-2026-11-06, addendum): the block's credits in view, in the credit style (13 px, the muted
    colour the contrast gate pairs with the page): an ALWAYS_SHOWN source's full line, then "Quellen: …", each name
    underlined so it reads as a link to its card's credits, not as a jump chip. */
-.pagefirst__lines, .pagefirst__sources { font-size: var(--fs-0); color: var(--fg-muted); line-height: 1.4; overflow-wrap: anywhere; }
-.pagefirst__src { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .pagefirst__now { display: contents; } /* FS11d: the data-nosnippet box around a statement on an ALWAYS_SHOWN source keeps the grid */
 /* #1182: an exit page's two directions, side by side from 40em, one under the other on a phone */
 .exitways__h { font-size: var(--fs-1); margin: 0; }

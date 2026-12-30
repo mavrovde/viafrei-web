@@ -105,7 +105,6 @@
     "heading": "Šaltiniai ir pasitikėjimas",
     "lead": "Kiekvienas skaičius nurodo šaltinį, kuris jį leidžia naudoti — pažodžiui ir neišverstą, toje kortelėje, kuri jį rodo.",
     "creditsLabel": "Šiame puslapyje pateiktų skaičių šaltiniai",
-    "creditsShow": "Rodyti visas šaltinių eilutes ({n})",
     "licenceText": "licencijos tekstas",
     "notAnswered": {
       "heading": "Į ką neatsakome",
@@ -207,8 +206,7 @@
     "more": "Dar 2 klausimai ir vienas apribojimas",
     "answer": {
       "label": "ViaFrei atsakė",
-      "asOf": "Duomenys: {asOf}",
-      "again": "Taip pat pagal aukščiau nurodytus šaltinius:"
+      "asOf": "Duomenys: {asOf}"
     },
     "limitLabel": "Atvirai kalbant",
     "moments": {

@@ -46,9 +46,9 @@
   },
   "sources": {
     "old": "Dati: {t}, forse non più aggiornati",
-    "credits": "Dati: {list}",
     "creditsMore": "Fonti e licenze",
-    "overview": "Fonti di questa panoramica"
+    "consumer": "solo per l’informazione dei consumatori",
+    "uncertain": "può essere impreciso, incompleto o non aggiornato"
   },
   "refreshed": {
     "ago": "aggiornato {t}",
@@ -449,7 +449,6 @@
       "desc": "La {road} da {a} a {b}, disegnata in modo schematico attraverso i suoi svincoli, con le chiusure, i lavori e le code segnalati.",
       "schematic": "Schematica: la linea unisce i punti della Location Code List nel loro ordine – non in scala, non è una mappa di navigazione. Dove l’elenco ha una lacuna, anche la linea si interrompe.",
       "gap": "Interrotta tra {a} e {b}: la Location Code List non indica alcun tracciato in mezzo, quindi lì non disegniamo alcuna linea.",
-      "sources": "Fonti della mappa",
       "legend": "Legenda",
       "closure": "Chiusura",
       "roadworks": "Lavori",
@@ -491,7 +490,6 @@
       "address": "Indirizzo",
       "how": "Come collegarlo",
       "example": "Ad esempio",
-      "source": "Fonte: {s}",
       "qJams": "Ci sono code sulla {road} in questo momento?",
       "aJams": "Sì, {jams}. Per prima: {where} (aggiornato alle {t}).",
       "delay": "+{m} min",
@@ -2006,7 +2004,6 @@
     "free": "libero",
     "noLive": "Questo gestore non pubblica uno stato in tempo reale: non si sa se un punto di ricarica è libero.",
     "nearCharging": "Stazioni di ricarica nelle vicinanze",
-    "sources": "Fonti",
     "occupied": "occupato",
     "outOfOrder": "guasto",
     "staleOnly": "stato delle {t} — forse non aggiornato",
@@ -2072,7 +2069,6 @@
     "more": "Altre comunicazioni: {n}",
     "stand": "Aggiornato a {t}",
     "places": "Località sulla {road}",
-    "sources": "Fonti",
     "title": "{road} {place}: chiusure e cantieri attuali",
     "titleNoPlace": "{road}: chiusure e cantieri attuali",
     "facts": {

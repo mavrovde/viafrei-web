@@ -105,7 +105,6 @@
     "heading": "Zdroje a dôvera",
     "lead": "Každé číslo nesie zdroj, ktorý ho povoľuje – doslovne a nepreložene, na dlaždici, ktorá ho ukazuje.",
     "creditsLabel": "Zdroje čísel na tejto stránke",
-    "creditsShow": "Zobraziť všetky riadky so zdrojmi ({n})",
     "licenceText": "text licencie",
     "notAnswered": {
       "heading": "Na čo neodpovedáme",
@@ -207,8 +206,7 @@
     "more": "Ďalšie 2 otázky a jedno obmedzenie",
     "answer": {
       "label": "ViaFrei odpovedal",
-      "asOf": "Stav: {asOf}",
-      "again": "Aj podľa zdrojov vyššie:"
+      "asOf": "Stav: {asOf}"
     },
     "limitLabel": "Úprimne povedané",
     "moments": {

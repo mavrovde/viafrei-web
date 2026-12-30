@@ -105,7 +105,6 @@
     "heading": "Quellen und Vertrauen",
     "lead": "Jede Kennzahl trägt die Quelle, die sie erlaubt — wörtlich und unübersetzt, auf der Kachel, die sie zeigt.",
     "creditsLabel": "Die Quellen der Zahlen auf dieser Seite",
-    "creditsShow": "Alle {n} Quellenzeilen anzeigen",
     "licenceText": "Lizenztext",
     "notAnswered": {
       "heading": "Was wir nicht beantworten",
@@ -207,8 +206,7 @@
     "more": "2 weitere Fragen und eine Grenze",
     "answer": {
       "label": "ViaFrei antwortete",
-      "asOf": "Stand: {asOf}",
-      "again": "Ebenso aus den Quellen oben:"
+      "asOf": "Stand: {asOf}"
     },
     "limitLabel": "Ehrlich gesagt",
     "moments": {

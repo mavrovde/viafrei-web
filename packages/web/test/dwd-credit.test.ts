@@ -63,10 +63,6 @@ describe.each(LIVE_LANGS)("our words for a warning, %s", (lang) => {
     const block = (html: string): string => text(first(html, "#page-first")!);
     const html = page({ roads, weather: amber });
     expect(block(html).split(SUMMARY)).toHaveLength(2);
-    expect(text(first(html, "#page-first .pagefirst__sources")!)).toContain("Deutscher Wetterdienst");
-    const link = all(first(html, "#page-first .pagefirst__sources")!, "a").map((a) => a.attrs["href"]);
-    expect(link).toEqual(["#pcard-warnings-sources"]);
-    expect(html).toContain('id="pcard-warnings-sources"');
     // the weather could not be read; the roads could not be read, so the sentence is the error; a road reason comes first
     const jam = read("listRoadConditions", { lamp: "amber", lampReasons: [{ reason: "jam", lamp: "amber", count: 1 }], situations: [] });
     for (const reads of [{ roads, weather: null }, { roads: null, weather: amber }, { roads: jam, weather: amber }]) expect(block(page(reads))).not.toContain(SUMMARY);

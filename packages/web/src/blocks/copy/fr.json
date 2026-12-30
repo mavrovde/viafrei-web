@@ -46,9 +46,9 @@
   },
   "sources": {
     "old": "État : {t}, n’est peut-être plus à jour",
-    "credits": "Données : {list}",
     "creditsMore": "Sources et licences",
-    "overview": "Sources de cet aperçu"
+    "consumer": "information du consommateur uniquement",
+    "uncertain": "peut être inexact, incomplet ou obsolète"
   },
   "refreshed": {
     "ago": "actualisé {t}",
@@ -449,7 +449,6 @@
       "desc": "L’{road} de {a} à {b}, tracée schématiquement par ses sorties, avec les fermetures, travaux et bouchons signalés.",
       "schematic": "Schéma : la ligne relie les points de la Location Code List dans leur ordre – pas à l’échelle, pas une carte de navigation. Là où la liste présente une lacune, la ligne s’interrompt aussi.",
       "gap": "Interrompue entre {a} et {b} : la Location Code List ne donne pas de tracé entre les deux, nous n’y traçons donc pas de ligne.",
-      "sources": "Sources de la carte",
       "legend": "Légende",
       "closure": "Fermeture",
       "roadworks": "Travaux",
@@ -491,7 +490,6 @@
       "address": "Adresse",
       "how": "Comment le connecter",
       "example": "Par exemple",
-      "source": "Source : {s}",
       "qJams": "Y a-t-il des bouchons sur l’{road} en ce moment ?",
       "aJams": "Oui, {jams}. D’abord : {where} (état : {t}).",
       "delay": "+{m} min",
@@ -2006,7 +2004,6 @@
     "free": "libre",
     "noLive": "Cet opérateur ne publie aucun état en temps réel : on ne sait pas si un point de charge est libre.",
     "nearCharging": "Bornes de recharge à proximité",
-    "sources": "Sources",
     "occupied": "occupé",
     "outOfOrder": "hors service",
     "staleOnly": "état de {t} — peut-être plus à jour",
@@ -2072,7 +2069,6 @@
     "more": "Autres avis : {n}",
     "stand": "État {t}",
     "places": "Localités sur la {road}",
-    "sources": "Sources",
     "title": "{road} {place} : fermetures et travaux en cours",
     "titleNoPlace": "{road} : fermetures et travaux en cours",
     "facts": {

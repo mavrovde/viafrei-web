@@ -8,7 +8,7 @@
  * road from its address), SYNTHETIC junctions and a SYNTHETIC line of the road for the map.
  */
 import { readFileSync } from "node:fs";
-import { PAGE_HEAD_COPY } from "@viafrei/design";
+import { PAGE_HEAD_COPY, shortSource } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
@@ -570,16 +570,15 @@ describe("today's head, intro, closure row, sources and search on the API road p
   const plain = (html: string): string => html.replace(/<[^>]+>/gu, "");
   const boxOf = (html: string): string => /<section class="mws" id="mw-search"[\s\S]*?<\/section>/u.exec(html)?.[0] ?? "";
 
-  it("page-first: the lamp and the counted line with its Stand, the first items linked to their card, the sources linked to #mw-sources, the jump chips; no second h1", async () => {
+  it("page-first: the lamp and the counted line with its Stand, the first items linked to their card, its sources, the jump chips; no second h1", async () => {
     const pf = firstOf(await mirrorPage());
     expect(pf).toMatch(/^<p class="statusline statusline--red" id="road-status"><span class="statusline__lamp" role="img" aria-label="Rot"><\/span><span class="statusline__text">1 Sperrung <span class="statusline__stand">· Stand \d\d:\d\d<\/span><\/span><\/p>/u);
     expect(all(pf, ".topitems li").map((e) => text(e))).toEqual([`${PAGE_HEAD_COPY.de.what.closure} Probeort-3 – Probeort-4`]);
     expect(first(pf, ".topitems a")?.attrs["href"]).toBe("#mwk-closures");
-    expect(all(pf, ".pagefirst__sources a").map((e) => [text(e), e.attrs["href"]])).toEqual([["Autobahn GmbH des Bundes", "#mw-sources"], ["Bundesanstalt für Straßenwesen", "#mw-sources"]]);
+    expect(all(pf, "p.credit").filter((e) => first(e, "a") !== null).map((e) => shortSource(text(e)))).toEqual(["Autobahn GmbH des Bundes", "Bundesanstalt für Straßenwesen"]);
     expect(all(pf, ".jumps a").map((e) => [e.attrs["href"], text(e)])).toEqual([["#mwk-closures", "Sperrungen 1"], ["#mw-map-h", "Karte"], ["#mw-route", "Strecke 30"]]);
     expect(pf.indexOf("statusline")).toBeLessThan(pf.indexOf("topitems"));
-    expect(pf.indexOf("topitems")).toBeLessThan(pf.indexOf("pagefirst__sources"));
-    expect(pf.indexOf("pagefirst__sources")).toBeLessThan(pf.indexOf("jumps"));
+    expect(pf.indexOf("topitems")).toBeLessThan(pf.indexOf("jumps"));
     expect(first(pf, "h1")).toBeNull();
   });
 
@@ -607,7 +606,7 @@ describe("today's head, intro, closure row, sources and search on the API road p
   it("the sources: only the publishers whose rows the page shows, the live state's, the route's register and the Länder's first", async () => {
     const html = await mirrorPage();
     const foot = /<footer class="motorway__foot" id="mw-sources">([\s\S]*?)<\/footer>/u.exec(html)?.[1] ?? "";
-    expect(plain(foot)).toMatch(/^Daten: Autobahn GmbH des Bundes, Bundesanstalt für Straßenwesen, © BKG, /u);
+    expect(all(foot, "p.credit").slice(0, 3).map((e) => shortSource(text(e)))).toEqual(["Autobahn GmbH des Bundes", "Bundesanstalt für Straßenwesen", "© BKG"]);
     expect(foot).toContain("Verwaltungseinheiten: © BKG");
     // the answers list these, but the page shows no row of theirs
     for (const absent of ["Bosch Service Solutions", "Lkw-Parken BAB"]) expect(foot, absent).not.toContain(absent);

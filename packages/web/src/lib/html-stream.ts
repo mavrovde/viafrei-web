@@ -3,14 +3,14 @@
  * its intro) leaves before the slow blocks' API reads resolve, instead of the whole page waiting on its slowest read.
  *
  * The middleware's rewrites of the HTML (the nonce on every `<script>`/`<style>`, the map-app slots, one connect
- * note per page, one list of credits at its foot) each look at one element. They are applied to the longest prefix of what has arrived that ends
+ * note per page, one line of sources per card) each look at one element. They are applied to the longest prefix of what has arrived that ends
  * outside every element they read (`safeCut`): never inside a tag, a comment or a connect note. The rest waits for the
  * next piece, so the bytes that leave are exactly the whole-page rewrite's, however the render cut its pieces
  * (`test/html-stream.test.ts` cuts a page at every byte).
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { connectNoteRewriter, isDocument, NOTE_FORMS } from "./connect-note.js";
-import { CREDIT_FORMS, pageCreditsRewriter } from "./page-credits.js";
+import { CREDIT_FORMS, cardSourcesRewriter } from "./card-sources.js";
 
 /**
  * Where a prefix of `s` may end so that every rewrite sees each element it reads whole: before an open tag or
@@ -38,20 +38,17 @@ export type PieceRewrite = { readonly before: (piece: string) => string; readonl
 
 /**
  * One page's rewriter: each element-complete piece through `before`, the connect notes (a whole document keeps its first
- * alone; a body that is no document, a part of a page, has none), the credits (`page-credits.ts`), `after`. `end`: what
- * is left, then `closing`, the end tags of a page whose render broke off, the credits it still held before its body's.
+ * alone; a body that is no document, a part of a page, has none), the lines of sources (`card-sources.ts`), `after`. `end`:
+ * what is left, then `closing`, the end tags of a page whose render broke off, the sources it still held before its body's.
  */
 const BODY_END = "</body>";
 export function pageRewriter(rewrite: PieceRewrite): { push(text: string): string; end(closing?: string): string } {
   let pending = "";
   let notes: ((piece: string) => string) | null = null;
-  let credits = pageCreditsRewriter(false);
+  const credits = cardSourcesRewriter();
   const out = (piece: string): string => {
     if (piece === "") return "";
-    if (notes === null) {
-      notes = connectNoteRewriter(isDocument(piece));
-      credits = pageCreditsRewriter(isDocument(piece));
-    }
+    notes ??= connectNoteRewriter(isDocument(piece));
     return rewrite.after(credits.piece(notes(rewrite.before(piece))));
   };
   return {

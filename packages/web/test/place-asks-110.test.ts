@@ -195,7 +195,7 @@ describe("the place cards' live answers from the API (#110 AC2)", () => {
   it("credit each answer through the register: the weather summary by its altered line, the others by their own", async () => {
     const { cache, reads, html } = await cardsOf("de");
     const out = spliceAnswers(html, "de", await readPlaceAsks(cache, "de", AT, Promise.resolve(reads)), NOW);
-    const credits = (id: string) => all(card(out, id), ".qa-answer__credits li").map((li) => text(li));
+    const credits = (id: string) => all(card(out, id), ".qa-answer .credit").map((li) => text(li));
     expect(credits("warnings").join(" ")).toContain("Datenbasis: Deutscher Wetterdienst, zusammengefasst");
     expect(credits("warnings").join(" ")).not.toMatch(/Quelle: Deutscher Wetterdienst|Straßenwetter/u);
     expect(credits("health").join(" ")).toContain("OpenStreetMap");

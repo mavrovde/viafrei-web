@@ -105,7 +105,6 @@
     "heading": "Avoti un uzticamība",
     "lead": "Katram skaitlim ir norādīts avots, kas atļauj to izmantot — burtiski un netulkots, tajā kartītē, kas to rāda.",
     "creditsLabel": "Šajā lapā redzamo skaitļu avoti",
-    "creditsShow": "Rādīt visas avotu rindas ({n})",
     "licenceText": "licences teksts",
     "notAnswered": {
       "heading": "Uz ko mēs neatbildam",
@@ -207,8 +206,7 @@
     "more": "Vēl 2 jautājumi un viens ierobežojums",
     "answer": {
       "label": "ViaFrei atbildēja",
-      "asOf": "Dati uz: {asOf}",
-      "again": "Arī pēc iepriekš minētajiem avotiem:"
+      "asOf": "Dati uz: {asOf}"
     },
     "limitLabel": "Godīgi sakot",
     "moments": {

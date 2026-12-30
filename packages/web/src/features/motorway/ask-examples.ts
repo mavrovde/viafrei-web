@@ -1,16 +1,15 @@
 /** The example questions of the assistant block, answered from the page's own rows, each with the credit its sources owe. */
 import { esc } from "@viafrei/design";
-import { atOf, berlinWhen, type BlockRead, contextOf, sourcesFoot } from "../../blocks/common.js";
+import { atOf, berlinWhen, type BlockRead, contextOf } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
 import { junctionNameHtml, wholeJunction } from "../../blocks/junction-name.js";
 import type { RoadJunction } from "../../blocks/motorway-first.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { wayOf } from "../../home/report-text.js";
 import { creditLinesFor } from "../../shared/answer-credits.js";
-import { inlineCredits, oncePerText } from "../../shared/credit-lines.js";
+import { creditLines } from "../../shared/credit-lines.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
-import { creditTextOf } from "../../site/summary-credit.js";
 import { ownHeadline, publishedHeadline } from "../situation/headline.js";
 import { closureIdle } from "../situation/lamp.js";
 import { phaseOf } from "../situation/phase.js";
@@ -41,24 +40,14 @@ const ASK_EXAMPLES = 3;
 /** The days the planned closures' question names (today's page's `PLANNED_DAYS`). */
 const PLANNED_DAYS = 7;
 
-/** `foot`: the credits of an answer from many sources as a card's foot shows them, in place of the source line. */
-export type QA = { readonly q: string; readonly a: string; /** Its source line (`inlineCredits`); "" for no line. */ readonly by: string; readonly foot?: string };
+/** `by`: the credit lines of its sources, "" for none; the block's one line of sources is made of them. */
+export type QA = { readonly q: string; readonly a: string; readonly by: string };
 
-/** The most sources an example names whole in its source line. */
-const SOURCES_IN_LINE = 2;
+/** The credit line of `family`; "" when the answer does not credit it. */
+const sourceOf = (lang: Lang, r: BlockRead | null, family: string): string => (r === null ? "" : creditLines(contextOf(lang, r), r.meta.attribution.filter((a) => a.family === family).slice(0, 1)).join(""));
 
-/** What an example owes the answer's `families`: their texts, each once, in its source line; past `SOURCES_IN_LINE` the publishers' names in view and the lines behind the cards' fold. */
-function sourcesOf(lang: Lang, r: BlockRead, families: ReadonlySet<string>): Pick<QA, "by" | "foot"> {
-  const by = oncePerText(r.meta, r.meta.attribution.filter((a) => families.has(a.family)).map((a) => ({ ...a, text: creditTextOf(a) })));
-  if (by.length > SOURCES_IN_LINE) return { by: "", foot: sourcesFoot(lang, creditLinesFor(lang, r, families)) };
-  return { by: inlineCredits(contextOf(lang, r), by) };
-}
-
-/** The source line of `family`; "" when the answer does not credit it. */
-const sourceOf = (lang: Lang, r: BlockRead | null, family: string): string => (r === null ? "" : inlineCredits(contextOf(lang, r), r.meta.attribution.filter((a) => a.family === family).slice(0, 1)));
-
-/** The source line of the rules of the road, which are our own reading of the law. */
-const rulesSource = (lang: Lang, cond: BlockRead): string => inlineCredits(contextOf(lang, cond), [rulesAttribution()]);
+/** The credit line of the rules of the road, which are our own reading of the law. */
+const rulesSource = (lang: Lang, cond: BlockRead): string => creditLines(contextOf(lang, cond), [rulesAttribution()]).join("");
 
 export type AskInput = {
   readonly road: string;
@@ -113,20 +102,20 @@ function liveExamples(lang: Lang, i: AskInput, now: Date): QA[] {
   const road = nameHtml(i.road);
   const t = berlinWhen(lang, atOf(i.cond), now);
   // the counts are the road operator's and those of every publisher whose reports the card lists
-  const by = (card: PlacedReport["card"]): Pick<QA, "by" | "foot"> => sourcesOf(lang, i.cond, new Set(["autobahn", ...i.reports.filter((r) => r.card === card).flatMap((r) => familiesOfSituation(r.s))]));
+  const by = (card: PlacedReport["card"]): string => creditLinesFor(lang, i.cond, new Set(["autobahn", ...i.reports.filter((r) => r.card === card).flatMap((r) => familiesOfSituation(r.s))]));
   const out: QA[] = [];
   const jam = i.reports.find((r) => r.card === "jams");
   if (i.counts.jams > 0 && jam !== undefined) {
     const where = exampleWhere(lang, jam.s);
     const delay = jam.s.delayMin !== null && jam.s.delayMin >= 1 ? " " + esc(fill(c.delay, { m: jam.s.delayMin })) : "";
-    out.push({ q: fillHtml(c.qJams, { road }), a: where === "" ? fillHtml(withoutExample(c.aJams), {}, { jams: plural(lang, n.jams, i.counts.jams), t }) : fillHtml(c.aJams, { where: where + delay }, { jams: plural(lang, n.jams, i.counts.jams), t }), ...by("jams") });
+    out.push({ q: fillHtml(c.qJams, { road }), a: where === "" ? fillHtml(withoutExample(c.aJams), {}, { jams: plural(lang, n.jams, i.counts.jams), t }) : fillHtml(c.aJams, { where: where + delay }, { jams: plural(lang, n.jams, i.counts.jams), t }), by: by("jams") });
   }
   // the example of "is it closed now" is one that is closed now
   const closures = i.reports.filter((r) => r.card === "closures" && !closureIdle(r.s, now));
   const closure = closures.find((r) => r.s.kind === "closure") ?? closures[0];
   if (i.counts.closures > 0 && i.reports.some((r) => r.card === "closures")) {
     const where = closure === undefined ? "" : exampleWhere(lang, closure.s);
-    out.push({ q: fillHtml(c.qClosures, { road }), a: where === "" ? fillHtml(withoutExample(c.aClosures), {}, { closures: plural(lang, n.closures, i.counts.closures), t }) : fillHtml(c.aClosures, { where }, { closures: plural(lang, n.closures, i.counts.closures), t }), ...by("closures") });
+    out.push({ q: fillHtml(c.qClosures, { road }), a: where === "" ? fillHtml(withoutExample(c.aClosures), {}, { closures: plural(lang, n.closures, i.counts.closures), t }) : fillHtml(c.aClosures, { where }, { closures: plural(lang, n.closures, i.counts.closures), t }), by: by("closures") });
   }
   return out;
 }
@@ -159,12 +148,12 @@ function siteExamples(lang: Lang, i: AskInput, now: Date): QA[] {
   const truck = i.truck ?? null;
   if (truck !== null && i.parking !== undefined && i.parking !== null) {
     const name = nameHtml(truck.name ?? BLOCKS_COPY[lang].place.parking.kind.truck);
-    out.push({ q: fillHtml(c.qTruck, { road }), a: fillHtml(c.aTruck, { name, where: at(truck.junction) }, { n: truck.free, t: berlinWhen(lang, truck.at, now) }), ...sourcesOf(lang, i.parking, truck.families) });
+    out.push({ q: fillHtml(c.qTruck, { road }), a: fillHtml(c.aTruck, { name, where: at(truck.junction) }, { n: truck.free, t: berlinWhen(lang, truck.at, now) }), by: creditLinesFor(lang, i.parking, truck.families) });
   }
   const fast = i.fast ?? null;
   if (fast !== null && i.charging !== undefined && i.charging !== null) {
     const vars = { n: plural(lang, c.sites, fast.n), kw: FAST_KW, max: fast.maxKw, t: berlinWhen(lang, atOf(i.charging), now) };
-    out.push({ q: fillHtml(c.qCharge, { road }), a: fillHtml(c.aCharge, { name: nameHtml(fast.label), where: at(fast.junction) }, vars), ...sourcesOf(lang, i.charging, fast.families) });
+    out.push({ q: fillHtml(c.qCharge, { road }), a: fillHtml(c.aCharge, { name: nameHtml(fast.label), where: at(fast.junction) }, vars), by: creditLinesFor(lang, i.charging, fast.families) });
   }
   return out;
 }

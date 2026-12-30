@@ -46,9 +46,9 @@
   },
   "sources": {
     "old": "Dados: {t}, podem estar desatualizados",
-    "credits": "Dados: {list}",
     "creditsMore": "Fontes e licenças",
-    "overview": "Fontes desta vista geral"
+    "consumer": "apenas para informação ao consumidor",
+    "uncertain": "pode ser impreciso, incompleto ou estar desatualizado"
   },
   "refreshed": {
     "ago": "atualizado {t}",
@@ -449,7 +449,6 @@
       "desc": "A {road} de {a} a {b}, desenhada de forma esquemática pelos seus nós, com os cortes, as obras e as filas comunicados.",
       "schematic": "Esquemático: a linha une os pontos da Location Code List pela sua ordem – não está à escala, não é um mapa de navegação. Onde a lista tem uma lacuna, a linha também é interrompida.",
       "gap": "Interrompida entre {a} e {b}: a Location Code List não indica nenhum traçado entre eles, por isso não desenhamos aí nenhuma linha.",
-      "sources": "Fontes do mapa",
       "legend": "Legenda",
       "closure": "Corte",
       "roadworks": "Obras",
@@ -491,7 +490,6 @@
       "address": "Endereço",
       "how": "Como o ligar",
       "example": "Por exemplo",
-      "source": "Fonte: {s}",
       "qJams": "Há filas na {road} neste momento?",
       "aJams": "Sim, {jams}. Primeiro: {where} (dados das {t}).",
       "delay": "+{m} min",
@@ -2006,7 +2004,6 @@
     "free": "livre",
     "noLive": "Este operador não publica estado em tempo real: não se sabe se um ponto de carregamento está livre.",
     "nearCharging": "Postos de carregamento próximos",
-    "sources": "Fontes",
     "occupied": "ocupado",
     "outOfOrder": "avariado",
     "staleOnly": "estado das {t} — possivelmente desatualizado",
@@ -2072,7 +2069,6 @@
     "more": "Mais avisos: {n}",
     "stand": "Às {t}",
     "places": "Localidades na {road}",
-    "sources": "Fontes",
     "title": "{road} {place}: cortes e obras agora",
     "titleNoPlace": "{road}: cortes e obras agora",
     "facts": {

@@ -1,16 +1,12 @@
 /**
  * Data-steward ruling FS-2026-11-06, FS9 (c) and (d): the home with a known place on a 390 px phone, where the place's
  * cards and the "Deutschland jetzt" tiles below the first fold WITH their credit lines.
- *  - a closed fold that holds credit lines shows its FS3 line ("Quellen: …") in its summary, at the 13 px credit floor,
- *    not hidden from assistive technology, naming publishers and never "und N weitere";
- *  - opened with the keyboard, every line the sources component keeps in view (`mustShow`, #1120) is visible at once,
- *    with no second click;
+ *  - opened with the keyboard, a folded card shows its closed line of sources and the names its licences keep in view;
  *  - in print every fold is open;
  *  - the raw response carries every credit line the page shows (no script adds one, none is fetched on opening);
  *  - opening and closing folds writes no storage and no cookie;
  *  - the fuel tile, the fuel card and the moments' fuel requests (FS5) have no fold around them; the fuel request is
- *    answered live (owner 2026-12-02), so its Tankerkönig line comes with the answer and stands beside it, unfolded;
- *  - a moment's fold of recorded answers names their publishers in its summary (FS3).
+ *    answered live (owner 2026-12-02), so its Tankerkönig line comes with the answer and stands beside it, unfolded.
  *
  * Run in the pinned Linux image only.
  */
@@ -24,10 +20,6 @@ import { startShell } from "./server.js";
 import { snapshotOf } from "../test/api-mock.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
-import { mustShow } from "../src/blocks/common.js";
-
-/** The line without the link to its source's legal entry (owner 2026-12-23), which has no part in whether it must stand in view. */
-const withoutEntryLink = (line: string): string => line.replace(/ · <a class="credit__entry"[^>]*>[^<]*<\/a>/u, "");
 
 const PORT = 9003;
 const PHONE = { width: 390, height: 844 } as const;
@@ -101,82 +93,24 @@ async function open(path: string = PATH): Promise<{ readonly ctx: BrowserContext
 }
 
 describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", () => {
-  it("each closed fold holding credit lines shows its FS3 line, ≥ 13 px, readable by assistive technology, naming publishers", async () => {
-    const { ctx, page } = await open();
-    const folds = await page.locator(`${FOLDS}, ${LIST_FOLDS}`).evaluateAll((ds) =>
-      ds
-        .filter((d) => d.querySelector("p.credit") !== null)
-        .map((d) => {
-          const line = d.querySelector(":scope > summary .fold__sources");
-          const r = line?.getBoundingClientRect();
-          return {
-            open: (d as HTMLDetailsElement).open,
-            line: line?.textContent ?? null,
-            names: line === null ? 0 : line.querySelectorAll('span[translate="no"]').length,
-            px: line === null ? 0 : parseFloat(getComputedStyle(line).fontSize),
-            shown: r !== undefined && r.height > 0 && r.width > 0,
-            hidden: line?.closest('[aria-hidden="true"]') !== null && line !== null,
-          };
-        }),
-    );
-    expect(folds.length, "the fixture's home folds credit lines with their data").toBeGreaterThan(3);
-    for (const f of folds) {
-      expect(f.open, "closed on a phone").toBe(false);
-      expect(f.line, "its summary names the sources").not.toBeNull();
-      expect(f.line!).toMatch(/^Quellen: /u);
-      expect(f.line!).not.toMatch(/weitere|\bmore\b/u);
-      expect(f.names).toBeGreaterThan(0);
-      expect(f.px).toBeGreaterThanOrEqual(13);
-      expect(f.shown).toBe(true);
-      expect(f.hidden).toBe(false);
-    }
-    await ctx.close();
-  });
-
-  it("FS3: each moment's fold holding recorded answers' credits — the first question's and the further questions' — names their publishers in its summary, under a visible label", async () => {
-    const { ctx, page } = await open();
-    const folds = await page.locator("details.moment__qfold, details.moment__more").evaluateAll((ds) =>
-      ds
-        .filter((d) => d.querySelector(".qa-answer__credits li") !== null)
-        .map((d) => {
-          const line = d.querySelector(":scope > summary .fold__sources");
-          const r = line?.getBoundingClientRect();
-          // a further-questions fold behind a closed first-question fold is not drawn at all (its moment shows one summary)
-          const drawn = d.getBoundingClientRect().height > 0;
-          const label = d.querySelector(":scope > summary .fold__label")?.getBoundingClientRect();
-          const labelShown = label !== undefined && label.width > 1 && label.height > 1;
-          return { cls: d.getAttribute("class") ?? "", line: line?.textContent ?? null, names: line === null ? 0 : line.querySelectorAll('span[translate="no"]').length, shown: !drawn || (r !== undefined && r.height > 0 && r.width > 0), labelShown: !drawn || labelShown, drawn };
-        }),
-    );
-    expect(folds.filter((f) => f.cls.includes("moment__more") && f.drawn).length, "the further questions' folds hold credited answers").toBeGreaterThan(1);
-    for (const f of folds) {
-      expect(f.line, f.cls).not.toBeNull();
-      expect(f.line!, f.cls).toMatch(/^Quellen: /u);
-      expect(f.names, f.cls).toBeGreaterThan(0);
-      expect(f.shown, f.cls).toBe(true);
-      // the summary says in words what opening it shows, not a bare "+"
-      expect(f.labelShown, f.cls).toBe(true);
-    }
-    await ctx.close();
-  });
-
-  it("opened with the keyboard, every line that stays in view is visible at once — no second click", async () => {
+  it("opened with the keyboard, a folded card or tile shows the closed line of its sources and what stands beside it", async () => {
     const { ctx, page } = await open();
     const both = `${FOLDS}, ${LIST_FOLDS}`;
     const n = await page.locator(both).count();
     let judged = 0;
     for (let i = 0; i < n; i++) {
       const fold = page.locator(both).nth(i);
-      const lines = await fold.locator("p.credit").evaluateAll((ps) => ps.map((p) => p.outerHTML));
-      const kept = lines.map((h, j) => ({ h, j })).filter(({ h }) => mustShow(withoutEntryLink(h)));
-      if (kept.length === 0) continue;
+      const line = fold.locator("footer.sources__line").first();
+      if ((await line.count()) === 0) continue;
       await fold.locator("> summary").focus();
       await page.keyboard.press("Enter");
       expect(await fold.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(true);
-      for (const { j } of kept) expect(await fold.locator("p.credit").nth(j).isVisible(), lines[j]!.slice(0, 120)).toBe(true);
+      expect(await line.locator("details.sources > summary").isVisible()).toBe(true);
+      expect(await line.locator("details.sources").evaluate((d) => (d as HTMLDetailsElement).open)).toBe(false);
+      for (const seen of await line.locator(".sources__view").all()) expect(await seen.isVisible()).toBe(true);
       judged++;
     }
-    expect(judged, "the fixture folds at least one ALWAYS_SHOWN or condition line with its data").toBeGreaterThan(0);
+    expect(judged, "the fixture folds a card with its sources").toBeGreaterThan(0);
     await ctx.close();
   });
 
@@ -196,7 +130,6 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
     expect(later.filter((h) => h === 0)).toEqual([]);
     const credits = await page.evaluate((sel) =>
       Array.from(document.querySelectorAll(sel))
-        .filter((p) => p.closest("details.sources") === null)
         .map((p) => ({ laid: p.getBoundingClientRect().height > 0, map: p.closest("#lmap-home-slot") !== null, t: (p.textContent ?? "").trim().slice(0, 80) })),
     `:is(${FOLDS}, ${LIST_FOLDS}) p.credit`);
     expect(credits.length).toBeGreaterThan(0);
@@ -243,12 +176,11 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
 });
 
 describe("the home's live map on a phone", () => {
-  it("stands behind one line of its own that names its publishers, and one tap shows the map (the roads' rows above it are in view, owner 2026-12-22)", async () => {
+  it("stands behind one line of its own, and one tap shows the map (the roads' rows above it are in view, owner 2026-12-22)", async () => {
     const { ctx, page } = await open();
     await page.waitForSelector("#lmap-home-slot figure.lmap", { state: "attached" });
     const fold = page.locator("#lmap-home-slot > details.lmap__homefold");
     expect(await fold.locator("> summary").isVisible(), "its line").toBe(true);
-    expect(await fold.locator("> summary .fold__sources span[translate=no]").count(), "FS3: the line names its publishers").toBeGreaterThan(0);
     expect(await fold.locator("figure.lmap").isVisible(), "closed").toBe(false);
     await fold.locator("> summary").focus();
     await page.keyboard.press("Enter");
@@ -265,19 +197,19 @@ describe("FS-2026-11-06 FS9 (d): fuel never folds", () => {
     for (const f of fuel) expect(f, f.id).toEqual({ id: f.id, folded: false, inner: false });
     await ctx.close();
   });
-  it("FS5: the fuel requests — live Tankerkönig prices (owner 2026-12-02) — stand open at 390 px, in no fold, the Tankerkönig line visible beside the answer", async () => {
+  it("FS5: the fuel requests — live Tankerkönig prices (owner 2026-12-02) — stand open at 390 px, in no fold, the Tankerkönig name visible beside the answer", async () => {
     const { ctx, page } = await open();
     const asks = page.locator("#fuel-asks");
     expect(await asks.evaluate((e) => ({ tag: e.tagName, folded: e.closest("details") !== null }))).toEqual({ tag: "SECTION", folded: false });
     // the answer is asked when the request comes into view; its credit lines come with it
     await asks.scrollIntoViewIfNeeded();
-    const credit = asks.locator(".fuelex p.credit").filter({ hasText: "Tankerkönig" }).first();
+    const credit = asks.locator(".fuelex .sources__view").filter({ hasText: "MTS-K" }).first();
     await credit.waitFor({ state: "visible" });
-    expect(await credit.evaluate((e) => e.closest("details") === null), "the Tankerkönig line is in no fold").toBe(true);
+    expect(await credit.evaluate((e) => e.closest("details") === null), "the Tankerkönig name is in no fold").toBe(true);
     await ctx.close();
   });
 
-  it("review S6: on /de/connect the live fuel card's answer is filled from the API, and its Tankerkönig line stands visible beside it", async () => {
+  it("review S6: on /de/connect the live fuel card's answer is filled from the API, and its Tankerkönig name stands visible beside it", async () => {
     const { ctx, page } = await open("/de/connect");
     const slot = page.locator(".fuelex-slot").first();
     // a card in the page's closed "more" fold is opened as a reader opens it
@@ -290,7 +222,7 @@ describe("FS-2026-11-06 FS9 (d): fuel never folds", () => {
     await answer.waitFor({ state: "visible" });
     expect(await answer.innerText()).toMatch(/1,73/u);
     await out.locator(".fuelex .qa-answer__when").first().waitFor({ state: "visible" });
-    const credit = out.locator("p.credit").filter({ hasText: "Tankerkönig" }).first();
+    const credit = out.locator(".sources__view").filter({ hasText: "MTS-K" }).first();
     await credit.waitFor({ state: "visible" });
     expect(await slot.locator(".fuelex-failed").isVisible(), "no failure note beside the answer").toBe(false);
     await ctx.close();

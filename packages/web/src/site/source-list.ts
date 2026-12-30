@@ -204,7 +204,7 @@ function sourceListOf(rows: readonly SourceRow[], used: (family: string) => bool
 
 const BUILT_LIST: SourceList = { sources: BUILT_CREDITS.map((credit) => ({ credit, facts: null })), hidden: [] };
 let rows: readonly SourceRow[] | null = null;
-let held: { readonly list: SourceList; readonly credits: readonly SourceCredit[]; readonly byId: ReadonlyMap<string, SourceCredit>; readonly entries: ReadonlySet<string>; readonly used: number } | null = null;
+let held: { readonly list: SourceList; readonly credits: readonly SourceCredit[]; readonly byId: ReadonlyMap<string, SourceCredit>; readonly entries: ReadonlySet<string>; readonly facts: ReadonlyMap<string, SourceFacts>; readonly used: number } | null = null;
 
 /** The list now, written anew when the API gave a new one or credited a further source. */
 function current(): NonNullable<typeof held> {
@@ -212,7 +212,7 @@ function current(): NonNullable<typeof held> {
   if (held === null || (rows !== null && held.used !== n)) {
     const list = rows === null ? BUILT_LIST : sourceListOf(rows);
     const credits = list.sources.map((x) => x.credit);
-    held = { list, credits, byId: new Map(credits.map((c) => [c.id, c] as const)), entries: new Set(list.sources.flatMap((x) => (x.facts === null ? [] : [x.credit.id]))), used: n };
+    held = { list, credits, byId: new Map(credits.map((c) => [c.id, c] as const)), entries: new Set(list.sources.flatMap((x) => (x.facts === null ? [] : [x.credit.id]))), facts: new Map(list.sources.flatMap((x) => (x.facts === null ? [] : [[x.credit.id, x.facts] as const]))), used: n };
   }
   return held;
 }
@@ -232,6 +232,12 @@ export const isShownSource = (family: string): boolean => rows?.some((r) => r.cr
 export const sourceCredits = (): readonly SourceCredit[] => current().credits;
 /** The credit line of a source id, or undefined. */
 export const sourceCredit = (id: string): SourceCredit | undefined => current().byId.get(id);
+
+/** The licence a source's credit is under as the API names it, with a text of its own or without; null while it names none. */
+export function licenceNameOf(c: SourceCredit): string | null {
+  const facts = current().facts.get(c.id)?.licence;
+  return c.licence?.name ?? (facts === undefined || facts.kind === "own" ? null : facts.name);
+}
 
 /** The lines the API lists beyond the image's copy. */
 export const addedCredits = (): readonly SourceCredit[] => current().credits.filter((c) => !BUILT_IDS.has(c.id));

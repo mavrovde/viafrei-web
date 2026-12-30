@@ -8,6 +8,8 @@ import { cardHtml, freshHtml, unreadCard } from "../../blocks/motorway-card.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";
 import { pagedRows } from "../../lib/card-rows.js";
 import { numberFormat } from "../../lib/intl-formats.js";
+import { overviewOf } from "../../lib/sources-line.js";
+import { creditsOfAnswer } from "../../shared/answer-credits.js";
 import { fillHtml } from "../../shared/html.js";
 import { arr, isObj } from "../../shared/json.js";
 import { motorwayExitPath, motorwayPath } from "../../site/motorways.js";
@@ -88,8 +90,10 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
   const rows = arr(r.data) as readonly Crossing[];
   const related = relatedOf(r);
   const rel = relatedHtml(lang, road, related, junctions);
+  // the lamps are made of every source of the answer, and no publisher's own figure is shown
+  const credits = overviewOf(creditsOfAnswer(lang, r));
   // a page cut to a stretch with none inside it is not "the road meets none": the card is only empty (today's #1049)
-  if (rows.length === 0) return cardHtml(lang, "crossings", c.cards.kind.crossings, related.length, freshHtml(lang, r, now), (filtered ? "" : `<p class="pcard__note">${esc(fill(c.crossings.none, { road }))}</p>`) + rel);
+  if (rows.length === 0) return cardHtml(lang, "crossings", c.cards.kind.crossings, related.length, freshHtml(lang, r, now), (filtered ? "" : `<p class="pcard__note">${esc(fill(c.crossings.none, { road }))}</p>`) + rel + credits);
   const roads = new Set(rows.flatMap((x) => x.roads.map((y) => y.road)));
   const head = `<p class="motorway__counts mwc__head">${esc(plural(lang, c.crossings.interchanges, rows.length))} · ${esc(plural(lang, c.crossings.roads, roads.size))}</p>`;
   const items = rows.map((x) => {
@@ -106,7 +110,7 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
     const where = map === "" ? ` · <span class="motorway__nocoord">${esc(COPY[lang].around.noCoords)}</span>` : map;
     return `<li id="mwc-${esc(x.junction.id.replace(/[^A-Za-z0-9_-]/g, "-"))}">${no}${junctionNameHtml(lang, wholeJunction(x.junction))}${km} → ${others}${inRoute}${where}</li>`;
   });
-  return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length + related.length, freshHtml(lang, r, now), head + pagedRows(lang, items, '<ul class="pcard__list motorway__list mwc__list">', CARD_FIRST) + rel, { foot: `<p class="motorway__note">${esc(c.crossings.note)}</p>` });
+  return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length + related.length, freshHtml(lang, r, now), head + pagedRows(lang, items, '<ul class="pcard__list motorway__list mwc__list">', CARD_FIRST) + rel, { foot: `<p class="motorway__note">${esc(c.crossings.note)}</p>${credits}` });
 }
 
 /** The crossings at the stretch's junctions; all of them without one. */

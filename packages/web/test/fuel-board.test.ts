@@ -44,7 +44,7 @@ const changed = (change: (e: Json) => void): Json => {
   return e;
 };
 /** The tile's credit paragraphs, as written (none nests a paragraph). */
-const creditsOf = (html: string): string[] => html.match(/<p class="credit[^"]*" lang="de">.*?<\/p>/gu) ?? [];
+const creditsOf = (html: string): string[] => html.match(/<p class="credit[^"]*" lang="de"[^>]*>.*?<\/p>/gu) ?? [];
 /** The opening tag of each listed station. */
 const stationTags = (html: string): string[] => html.match(/<li class="fuel-board__station[^"]*">/gu) ?? [];
 /** The text of the first element the selector finds, "" when none. */
@@ -139,7 +139,7 @@ describe("no price without its line and note", () => {
     const credits = creditsOf(tile());
     expect(credits).toHaveLength(2);
     const [prices, bkg] = credits as [string, string];
-    expect(prices).toMatch(/^<p class="credit credit--fuel" lang="de">/u);
+    expect(prices).toMatch(/^<p class="credit credit--fuel" lang="de" data-lang="de" data-lic="[^"]*MTS-K[^"]*">/u);
     expect(linkOf(prices, TANKERKOENIG_CREDIT)).toEqual({ href: "https://creativecommons.tankerkoenig.de", rel: "license noopener noreferrer" });
     // the note in the same element as the line
     expect(text(one(prices, ".credit__note"))).toBe(MTSK_NOTE);
@@ -186,7 +186,7 @@ describe("no price without its line and note", () => {
 
   it("a line without an https link is text; a licence without one has no licence link", () => {
     const html = tile(changed((e) => Object.assign(e["meta"].credits[1], { text: "BKG", sourceUrl: "http://x", licenceUrl: "" })));
-    expect(creditsOf(html)[1]).toBe('<p class="credit" lang="de">BKG</p>');
+    expect(creditsOf(html)[1]).toBe('<p class="credit" lang="de" data-lang="de" data-lic="dl-de/by-2-0">BKG</p>');
   });
 
   it("no BKG line: no board and no BKG credit, the summary stays", () => {

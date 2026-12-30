@@ -50,9 +50,9 @@
   },
   "sources": {
     "old": "Dati uz: {t}, var būt novecojuši",
-    "credits": "Dati: {list}",
     "creditsMore": "Avoti un licences",
-    "overview": "Šī pārskata avoti"
+    "consumer": "tikai patērētāju informēšanai",
+    "uncertain": "dati var būt neprecīzi, nepilnīgi vai novecojuši"
   },
   "refreshed": {
     "ago": "atjaunināta {t}",
@@ -461,7 +461,6 @@
       "desc": "{road} no {a} līdz {b}, shematiski uzzīmēts caur mezgliem, ar ziņotajiem slēgtajiem posmiem, ceļa darbiem un sastrēgumiem.",
       "schematic": "Shēma: līnija savieno Vietu kodu saraksta (Location Code List) punktus to secībā – ne mērogā, ne navigācijas karte. Kur sarakstā ir robs, arī līnija pārtrūkst.",
       "gap": "Pārtraukts starp {a} un {b}: Vietu kodu saraksts starp tiem nenorāda trasi, tāpēc tur līniju nezīmējam.",
-      "sources": "Kartes avoti",
       "legend": "Leģenda",
       "closure": "Slēgšana",
       "roadworks": "Ceļa darbi",
@@ -503,7 +502,6 @@
       "address": "Adrese",
       "how": "Kā to pievienot",
       "example": "Piemēram",
-      "source": "Avots: {s}",
       "qJams": "Vai uz {road} pašlaik ir sastrēgumi?",
       "aJams": "Jā, {jams}. Pirmais: {where} (dati uz: {t}).",
       "delay": "+{m} min",
@@ -2062,7 +2060,6 @@
     "free": "brīvs",
     "noLive": "Šis operators nepublicē statusu reāllaikā: nav zināms, vai uzlādes punkts ir brīvs.",
     "nearCharging": "Uzlādes stacijas tuvumā",
-    "sources": "Avoti",
     "occupied": "aizņemts",
     "outOfOrder": "bojāts",
     "staleOnly": "statuss no {t} — var būt novecojis",
@@ -2128,7 +2125,6 @@
     "more": "Vairāk paziņojumu: {n}",
     "stand": "Dati uz {t}",
     "places": "Vietas pie ceļa {road}",
-    "sources": "Avoti",
     "title": "{road} {place}: aktuālās slēgšanas un ceļa darbi",
     "titleNoPlace": "{road}: aktuālās slēgšanas un ceļa darbi",
     "facts": {

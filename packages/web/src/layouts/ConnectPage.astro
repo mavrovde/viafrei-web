@@ -25,7 +25,7 @@ import type { ShotId } from "../site/connect-clients.js";
  * (claude.ai screenshots and the terminal transcripts of our container runs), hashed under /_a/.
  */
 import { PAGE_HEAD_COPY } from "@viafrei/design";
-import { EXAMPLES_OPEN, foldSourcesFor, splitFold } from "../lib/fold-credits.js";
+import { EXAMPLES_OPEN, splitFold } from "../lib/fold-credits.js";
 import Base from "./Base.astro";
 import PageHead from "../components/PageHead.astro";
 import EndpointCopy from "../components/EndpointCopy.astro";
@@ -82,12 +82,10 @@ const SHOTS: Record<ShotId, ShotFile> = {
 };
 const clients = connectClients(lang);
 const liveCards = connectExamples(siteNow());
-// #1179 under FS-2026-11-06: the first three examples stand open, and so does every one crediting Tankerkönig (FS5) or a
-// class the ruling did not read (FS8, none since FS12); the rest fold, their summary naming every publisher inside (FS3)
+// #1179 under FS-2026-11-06: the first three examples stand open, and so does every one crediting Tankerkönig (FS5);
+// the rest fold, each with its own line of sources
 const prompts = splitFold(CONNECT_PROMPTS, EXAMPLES_OPEN, (p) => answerFor(p, lang).credits);
-const promptSources = foldSourcesFor(lang, prompts.folded.flatMap((p) => answerFor(p, lang).credits));
 const cards = splitFold(liveCards, EXAMPLES_OPEN, (e) => e.credits);
-const cardSources = foldSourcesFor(lang, cards.folded.flatMap((e) => e.credits));
 // #1180: the desktop dashboard's one script
 Astro.locals.hasScript = true;
 /** Each source's legal entry under its credit line. */
@@ -187,7 +185,7 @@ const SOURCES_OPEN = 3;
       {
         prompts.folded.length > 0 && (
           <details class="fold connect-more">
-            <summary class="fold__summary"><span class="fold__label">{t(lang, "connectPage.moreExamples")}</span><Fragment set:html={promptSources} /></summary>
+            <summary class="fold__summary"><span class="fold__label">{t(lang, "connectPage.moreExamples")}</span></summary>
             <div class="asks">
               {prompts.folded.map((p) => (
                 <div class="qa">
@@ -220,7 +218,7 @@ const SOURCES_OPEN = 3;
       {
         cards.folded.length > 0 && (
           <details class="fold connect-more">
-            <summary class="fold__summary"><span class="fold__label">{t(lang, "connectPage.moreExamples")}</span><Fragment set:html={cardSources} /></summary>
+            <summary class="fold__summary"><span class="fold__label">{t(lang, "connectPage.moreExamples")}</span></summary>
             <div class="cards">{cards.folded.map((e) => <LiveCard lang={lang} e={e} source="connect" />)}</div>
           </details>
         )

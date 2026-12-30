@@ -118,7 +118,7 @@ describe("the fuel fragment from the API: a person's view", () => {
     expect(line === null ? null : text(line)).toBe(TANKERKOENIG_CREDIT);
     expect(all(body, 'span.credit__note[lang="de"]').map(text)).toEqual([MTSK_NOTE]);
     // the note stands in the credit's own element, beside the prices
-    expect(body).toMatch(new RegExp(`<p class="credit credit--note" lang="de"><a [^>]+>${TANKERKOENIG_CREDIT}</a>[^]*?<span class="credit__note" lang="de">${MTSK_NOTE.replace(/[()]/gu, "\\$&")}</span></p>`, "u"));
+    expect(body).toMatch(new RegExp(`<p class="credit credit--note" lang="de"[^>]*><a [^>]+>${TANKERKOENIG_CREDIT}</a>[^]*?<span class="credit__note" lang="de">${MTSK_NOTE.replace(/[()]/gu, "\\$&")}</span></p>`, "u"));
     expect(all(body, 'th[scope="col"]').map(text)).toContain("Super E5");
     expect(prices(body)).toContain("1,810");
     expect(body).toContain("Beispiel-Tankstelle 1");

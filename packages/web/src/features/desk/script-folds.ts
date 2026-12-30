@@ -45,7 +45,7 @@ export const FOLDS_JS = `function (C) {
   function collapse() {
     if (C.fold) root.querySelectorAll(C.fold).forEach(function (s) {
       if (s.hasAttribute("data-desk")) return;
-      // a card with its own fold (#1176, FS-2026-11-06) is closed by it: its summary names every publisher inside (FS3)
+      // a card with its own fold (#1176, FS-2026-11-06) is closed by it
       var own = s.querySelectorAll(":scope > details.fold");
       if (own.length) {
         s.setAttribute("data-desk", "native");

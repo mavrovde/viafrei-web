@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { first } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill, plural } from "../src/blocks/copy.js";
-import { berlinWhen, readBlock, sourcesFoot, type BlockRead } from "../src/blocks/common.js";
+import { berlinWhen, readBlock, type BlockRead } from "../src/blocks/common.js";
 import { MOTORWAYS_PATH, fetchMotorwayTopFromApi, motorwayTopRows, renderMotorwayTop, topChips, worstFirst } from "../src/blocks/motorway-top.js";
 import { AFFECTED_PATH, fetchStationTopFromApi, renderStationTop, stationTopRows } from "../src/features/station/top.js";
 import { stationTopError } from "../src/features/station/top-search.js";
@@ -262,15 +262,6 @@ describe("the station block", () => {
   it("an answer kept past its life is the block's stale state, with rows or without", () => {
     expect(renderStationTop("en", blockOf(bodyOf((r) => r, ASOF), true), null).state).toBe("stale");
     expect(renderStationTop("en", blockOf(bodyOf(() => null, ASOF), true), null).state).toBe("stale");
-  });
-});
-
-describe("the sources' foot", () => {
-  it("leaves credits as they are when there is no block to fold, or text stands outside the blocks", () => {
-    expect(sourcesFoot("en", "")).toBe("");
-    expect(sourcesFoot("en", "Quelle: Beispiel")).toBe("Quelle: Beispiel");
-    const loose = '<p class="credit">Beispiel</p> und mehr';
-    expect(sourcesFoot("en", loose)).toBe(loose);
   });
 });
 

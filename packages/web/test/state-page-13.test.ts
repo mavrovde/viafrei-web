@@ -565,7 +565,7 @@ describe("the Land's roadworks of the week and its most affected stations (the m
     const row = m.attribution[0] as BlockRead["meta"]["attribution"][number];
     return { data, meta: { ...m, attribution: families.map((f) => ({ ...row, family: f, text: `Daten: Herausgeber ${f}`, publisher: `Herausgeber ${f}` })) }, heldMs: 0, stale: false };
   };
-  const creditLine = (html: string): string => text(one(html, ".sources__line"));
+  const creditLine = (html: string): string => all(html, "p.credit").map((x) => text(x)).join(" ");
 
   it("viafrei-web#100: when the API refuses the Land's parameters, the week and the stations say unreadable, never the unfiltered lists", async () => {
     const refused = () => problem(400, "invalid-parameter");

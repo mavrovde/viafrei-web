@@ -7,12 +7,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { splitEndpoint } from "../src/endpoint-chip.js";
-import { liftCredits } from "../src/fold.js";
-import { creditBlockSpans, creditBlocks, dropDelimited, replaceCreditBlocks } from "../src/scan.js";
+import { dropDelimited } from "../src/scan.js";
 import { shortSource, textOf } from "../src/sources-names.js";
 import { descendantParts } from "../src/testing/index.js";
 
-const OLD_CREDIT_BLOCK = /<p class="credit[ "][^>]*>[\s\S]*?<\/p>/gu;
 const oldSplitEndpoint = (url: string): { scheme: string; host: string; path: string } => {
   const m = /^([a-z][a-z0-9+.-]*:\/\/)([^/]*)(.*)$/iu.exec(url);
   if (m === null) return { scheme: "", host: url, path: "" };
@@ -72,29 +70,6 @@ describe("PR #15: dropDelimited is `replace(/O[^C]*C/g, \"\")`", () => {
   it("linear on many opens with no close", () => {
     expect(quick(() => dropDelimited("<".repeat(N), "<", ">"))).toBeLessThan(500);
     expect(quick(() => dropDelimited("[".repeat(N), "[", "]"))).toBeLessThan(500);
-  });
-});
-
-describe("PR #15: the credit blocks are `/<p class=\"credit[ \"][^>]*>[\\s\\S]*?<\\/p>/g`'s matches", () => {
-  const spans = (html: string): (readonly [number, number])[] => [...html.matchAll(OLD_CREDIT_BLOCK)].map((m) => [m.index, m.index + m[0].length] as const);
-  const pieces = ['<p class="credit', '<p class="credit ', '<p class="credit"', '<p class="creditx', ">", "</p>", "<p>", "a", " ", '"', "lang=de"];
-  it("the same spans over planted and random inputs", () => {
-    const planted = ['<p class="credit">A</p>', '<p class="credit credit--note">B</p><p class="credit" lang="de">C</p>', '<p class="creditx">no</p>', '<p class="credit "', '<p class="credit ">', '<p class="credit "></p>'];
-    for (const s of [...planted, ...samples(pieces)]) {
-      expect(creditBlockSpans(s), JSON.stringify(s)).toEqual(spans(s));
-      expect(creditBlocks(s)).toEqual(s.match(OLD_CREDIT_BLOCK) ?? []);
-      expect(replaceCreditBlocks(s, (b) => `[${b.length}]`)).toBe(s.replace(OLD_CREDIT_BLOCK, (b) => `[${b.length}]`));
-    }
-  });
-  it("liftCredits keeps its answer", () => {
-    for (const s of samples(pieces, 500)) {
-      const lifted: string[] = [];
-      const rest = s.replace(OLD_CREDIT_BLOCK, (b) => (b.length % 2 === 0 ? (lifted.push(b), "") : b));
-      expect(liftCredits(s, (b) => b.length % 2 === 0)).toEqual({ rest, lifted: lifted.join("") });
-    }
-  });
-  it("linear on many openings with no `</p>`", () => {
-    expect(quick(() => creditBlockSpans('<p class="credit ">'.repeat(N / 10)))).toBeLessThan(500);
   });
 });
 

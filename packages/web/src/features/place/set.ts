@@ -4,14 +4,14 @@
  */
 import { packed } from "../../lib/card-pack.js";
 import { hasRows } from "../../lib/card-rows.js";
-import { esc, foldSummaryHtml, liftCredits, PAGE_HEAD_COPY } from "@viafrei/design";
+import { esc, PAGE_HEAD_COPY } from "@viafrei/design";
 import type { ApiCache } from "../../api/cache.js";
 import { withDeadline } from "../../lib/fill.js";
 import { logLine } from "../../lib/log.js";
 import type { Lang } from "../../site/pages.js";
 import { motorwayPath } from "../../site/motorways.js";
 import { placePath } from "../../site/places.js";
-import { atOf, mustShow, readBlock, type BlockRead } from "../../blocks/common.js";
+import { atOf, readBlock, type BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { distanceText, gemeindeOfPoint } from "../../blocks/place-fuel.js";
 import type { ChargingFilter } from "../../blocks/charging-filter-bar.js";
@@ -40,20 +40,15 @@ import { firstReason, placeAmpelHtml, rowsCountOf, placeFirstHtml, zoneHtml, qui
 const CARDS_OPEN = 1;
 export const STATION_CARDS_OPEN = 0;
 
-/** A card carrying a badge (a line's, a stop's): a class attribute that starts with `pcard__badge`. The quote is a
- * character class so the source never opens a class literal the class register would read (`class-vocabulary`). */
-const BADGE_CLASS = /\bclass=["]pcard__badge/u;
 const NOTICE = /<p class="[^"]*\bpcard__notice\b[^"]*"[^>]*>[\s\S]*?<\/p>/gu;
 
 /**
- * A card after its head folded (the digest's `foldAround`). Data-steward ruling FS-2026-11-06: the card's credit lines fold
- * WITH its data in the same `<details>` (FS1); the summary names every publisher of those lines (FS3); when some of the
- * card's data stands outside the fold (its "attention" state, or the Ampel's link to it) the lines the sources component
- * keeps in view (`mustShow`) are lifted out under the fold (FS4); a line of a class the ruling did not read always is
- * (FS8). The fuel card, and any card carrying a Tankerkönig price line, never folds (FS5), and neither does a card with
- * rows (owner 2026-12-22, `hasRows`): its first rows stand in view at every width, the rest behind the list's own fold.
+ * A card after its head folded (the digest's `foldAround`); its credits stand in the card's one line of sources, after the
+ * fold (`lib/card-sources.ts`). The fuel card, and any card carrying a Tankerkönig price line, never folds (FS5), and
+ * neither does a card with rows (owner 2026-12-22, `hasRows`): its first rows stand in view at every width, the rest
+ * behind the list's own fold.
  */
-function foldCard(lang: Lang, card: PlaceCard, html: string, outside: boolean): string {
+function foldCard(lang: Lang, card: PlaceCard, html: string): string {
   if (card.neverFolded === true || html.includes("credit--fuel") || hasRows(html)) return html;
   const head = html.indexOf("</header>");
   const end = html.lastIndexOf("</article>");
@@ -64,10 +59,8 @@ function foldCard(lang: Lang, card: PlaceCard, html: string, outside: boolean): 
     notices.push(n);
     return "";
   });
-  const { rest, lifted } = liftCredits(body, (b) => outside && mustShow(b));
   const label = esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: card.title(lang) }));
-  const foot = lifted === "" ? "" : `<footer class="pcard__foot">${lifted}</footer>`;
-  return `${top}${notices.join("")}<details class="fold pcard__fold"><summary class="fold__summary">${foldSummaryHtml(lang, label, body)}</summary>${rest}</details>${foot}</article>`;
+  return `${top}${notices.join("")}<details class="fold pcard__fold"><summary class="fold__summary"><span class="fold__label">${label}</span></summary>${body}</details></article>`;
 }
 
 // ---------------------------------------------------------------- the set
@@ -195,14 +188,11 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const jumps: CardJump[] = [];
   const cards = written.flatMap(({ card, made }) => {
     if (made === null) return [];
-    const { view, html } = made;
+    const { html } = made;
     const count = card.uncounted === true ? null : rowsCountOf(html);
     jumps.push({ id: card.id, title: card.title(lang), count });
     if (jumps.length <= open) return [{ card, html }];
-    // the card's data stands outside its fold when it asks for attention, the Ampel links a reason to it, it carries a
-    // badge (a line's, a stop's), or its count stands in the first block's jump links (FS4)
-    const outside = (view.state !== "failed" && view.attention === true) || ampel.includes(`href="#pcard-${card.id}"`) || BADGE_CLASS.test(html) || (o.slug !== null && (count ?? 0) > 0);
-    return [{ card, html: foldCard(lang, card, html, outside) }];
+    return [{ card, html: foldCard(lang, card, html) }];
   });
   // the stops with their departure boards take the full width, and so does the card before them (`site.css`,
   // `.pcard__board`); in three columns a card may ask for it (`wideInThree`)

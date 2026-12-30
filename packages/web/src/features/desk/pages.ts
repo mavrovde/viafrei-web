@@ -65,7 +65,7 @@ export function roadDesk(lang: Lang): DeskConfig {
 const PLACE_FOLDED = ".place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold)";
 
 /**
- * A place page's: the folded cards stand as their head and their own fold's summary (its FS3 sources line); the roads,
+ * A place page's: the folded cards stand as their head and their own fold's summary; the roads,
  * the DWD warnings and the fuel stand open. From 601 px the stylesheet opens each card's own fold (#1176), so on a
  * desktop the script closes it again (`data-desk="native"`), and the summary is the one fold a reader opens. Its map is the place's Ampel
  * card, sticky in the right column (`site.css`), its marks paired with their rows like a road's, its reasons cut to two.
@@ -85,17 +85,16 @@ export function placeDesk(lang: Lang): DeskConfig {
 /**
  * A station page's (#1175 on a phone: the station's own block first and open, every card of its area folded): the same
  * on a desktop — the board and the station's live cards stand in the left column, its platforms, facilities, the places
- * around it and its connections as their head, their sources and one button; the area under them, the full width, its cards closed on their own fold (their
- * summary carries the FS3 line) except the fuel (FS-2026-11-06 FS5), its Ampel's reasons cut to two and its map behind
+ * around it and its connections as their head, their sources and one button; the area under them, the full width, its cards closed on their own fold)
+ * except the fuel (FS-2026-11-06 FS5), its Ampel's reasons cut to two and its map behind
  * its line as on a phone. The map is the nearby-stops card, sticky in the right column beside the station: its marks are
  * the stops' links (#1043), paired with the rows.
  */
 export function stationDesk(lang: Lang): DeskConfig {
   return {
     // the station's static facts (its platforms, its facilities, the places around it, its connections) stand as their
-    // head, their sources and one button; the register of its sources as its head, the lines kept in view beside data
-    // (FS4, `stpage__keep`) and one button (owner 2026-12-11 "Fold everything needed")
-    fold: [`:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections)${WITHOUT_ROWS}`, "#station-sources", ".place__cards > .pcard:has(> .pcard__fold)"].join(", "),
+    // head, their line of sources and one button (owner 2026-12-11 "Fold everything needed")
+    fold: [`:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections)${WITHOUT_ROWS}`, ".place__cards > .pcard:has(> .pcard__fold)"].join(", "),
     cap: [["#place-ampel ol.ampel__why", 2]],
     map: "#pcard-station-nearby",
     ...buttonWords(lang),
@@ -109,7 +108,7 @@ export function stationDesk(lang: Lang): DeskConfig {
  * and the questions, the news, the tools, the audience and the sources under the two. The heat strip is the motorways
  * and the stations most affected now (`HOME_WORST_DESK` + `STATION_TOP_DESK`, ten each), moved out of their groups into
  * the middle column, open, by the heat script (`deskHeatScript`), not by this one. Every other national panel, every folded moment, the tools and the
- * audience are closed on their own fold, whose summary names the publishers inside (FS3); the place's cards fold as on a
+ * audience are closed on their own fold; the place's cards fold as on a
  * place page; the fuel never folds (FS5) and is in neither selector. The map is the place's Ampel when there is one.
  */
 export function homeDesk(lang: Lang): DeskConfig {
@@ -122,7 +121,7 @@ export function homeDesk(lang: Lang): DeskConfig {
       "#day .moment__main:has(> details.fold)",
       "#tools > .wrap",
       "#audience > .wrap",
-      // the register of every source, as on a phone: each fold's summary names the publishers inside it (FS3)
+      // the register of every source, as on a phone
       "#sources .sources__grid",
       "#sources .sources__grid > div:has(> details.fold)",
     ].join(", "),
@@ -140,7 +139,7 @@ export function homeDesk(lang: Lang): DeskConfig {
 /**
  * The connect page's (#1180): the address sticky in the right column (`.desk__side`), the guides and the examples in the
  * left. The folds a phone closes (#1179: the further examples, the further live answers, the register of every source)
- * are closed on a desktop too, each on its own fold, whose summary names the publishers inside (FS3); the guides and
+ * are closed on a desktop too, each on its own fold; the guides and
  * the first questions stand open, and the first three live answers (each whole, its credit with it). No map: nothing on
  * it is paired.
  */

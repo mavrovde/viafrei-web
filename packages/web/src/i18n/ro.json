@@ -105,7 +105,6 @@
     "heading": "Surse și încredere",
     "lead": "Fiecare cifră poartă sursa care permite afișarea ei — cuvânt cu cuvânt și netradusă, pe tabloul care o arată.",
     "creditsLabel": "Sursele cifrelor de pe această pagină",
-    "creditsShow": "Arată toate cele {n} mențiuni ale sursei",
     "licenceText": "textul licenței",
     "notAnswered": {
       "heading": "La ce nu răspundem",
@@ -207,8 +206,7 @@
     "more": "Încă 2 întrebări și o limită",
     "answer": {
       "label": "Răspunsul ViaFrei",
-      "asOf": "Situația la {asOf}",
-      "again": "De asemenea, din sursele de mai sus:"
+      "asOf": "Situația la {asOf}"
     },
     "limitLabel": "Sincer vorbind",
     "moments": {

@@ -31,7 +31,7 @@ import RoadSign from "../components/RoadSign.astro";
 import { t, type MessageKey } from "../i18n/index.js";
 import { answerParts, fetchAsks } from "../lib/ask.js";
 import { ARCHIVE_DOMAINS, archiveEntries, creditsOf, type ArchiveDomain, type ArchiveEntry } from "../site/example-archive.js";
-import { EXAMPLES_OPEN, foldSourcesFor, splitFold } from "../lib/fold-credits.js";
+import { EXAMPLES_OPEN, splitFold } from "../lib/fold-credits.js";
 import { answerKey, questionKey } from "../site/examples.js";
 import { pathFor, type Lang } from "../site/pages.js";
 
@@ -78,12 +78,12 @@ const fuelNote = t(lang, "examplesPage.fuelNote", { home: FUEL_HOME, connect: FU
   {
     ARCHIVE_DOMAINS.map((d) => {
       // #1182 AC 3 (page ≤ 25 screens, owner 2026-11-06) under FS-2026-11-06: each domain's first EXAMPLES_OPEN stand
-      // open, and so does every one that may not fold (FS5, FS8); the rest are one fold the wide stylesheet opens from
-      // 601 px up, its summary naming every publisher inside (FS3). Every example stays in the HTML under its anchor. The
+      // open, and so does every one that may not fold (FS5); the rest are one fold the wide stylesheet opens from
+      // 601 px up. Every example stays in the HTML under its anchor. The
       // fold stands in the open cards' grid, so from 601 px up its cards are the same grid's (`.examples-more`).
       const split = splitFold(of(d), EXAMPLES_OPEN, idsOf);
       const one = (e: ArchiveEntry) => {
-        if (e.kind === "card") return <div class="example" id={e.id}><LiveCard lang={lang} e={e.card} source="examples" foldCredits /></div>;
+        if (e.kind === "card") return <div class="example" id={e.id}><LiveCard lang={lang} e={e.card} source="examples" /></div>;
         // archiveEntries() holds no Tankerkönig example (the data steward's Verdict 2): the fuel section points to the home and /connect
         if (e.kind === "fuel") return null;
         if (e.kind === "business") {
@@ -97,7 +97,7 @@ const fuelNote = t(lang, "examplesPage.fuelNote", { home: FUEL_HOME, connect: FU
                   <code>{e.ask.tool}</code>
                 </p>
               </blockquote>
-              <Answer lang={lang} msg={e.ask.answerKey} answer={e.ask.answer} class="moment__answer" source="examples" foldCredits />
+              <Answer lang={lang} msg={e.ask.answerKey} answer={e.ask.answer} class="moment__answer" source="examples" />
             </article>
           );
         }
@@ -119,7 +119,7 @@ const fuelNote = t(lang, "examplesPage.fuelNote", { home: FUEL_HOME, connect: FU
                     <code>{m.tools[e.n - 1]}</code>
                   </p>
                 </blockquote>
-                <Answer lang={lang} msg={answerKey(m, e.n)} answer={m.answers[e.n - 1]!} class="moment__answer" source="examples" foldCredits />
+                <Answer lang={lang} msg={answerKey(m, e.n)} answer={m.answers[e.n - 1]!} class="moment__answer" source="examples" />
               </>
             )}
           </article>
@@ -142,7 +142,7 @@ const fuelNote = t(lang, "examplesPage.fuelNote", { home: FUEL_HOME, connect: FU
                 {split.open.map(one)}
                 {split.folded.length > 0 && (
                   <details class="fold connect-more examples-more">
-                    <summary class="fold__summary"><span class="fold__label">{t(lang, "connectPage.moreExamples")}</span><Fragment set:html={foldSourcesFor(lang, split.folded.flatMap(idsOf))} /></summary>
+                    <summary class="fold__summary"><span class="fold__label">{t(lang, "connectPage.moreExamples")}</span></summary>
                     <div class="cards">{split.folded.map(one)}</div>
                   </details>
                 )}

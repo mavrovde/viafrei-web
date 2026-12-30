@@ -10,7 +10,6 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { equipmentHtml, stopEquipment } from "../src/features/place/stop-survey.js";
 import { placeLorry } from "../src/blocks/place-lorry.js";
 import { nearChargerFamilies, placeChargerHtml } from "../src/features/place/parking-near.js";
-import { sourcesFoot } from "../src/blocks/common.js";
 import { parkingOptions, roadLorry } from "../e2e/api-world-place.js";
 import { attributionOf, stopBoards } from "../e2e/api-world-station.js";
 import type { Lang } from "../src/site/pages.js";
@@ -112,8 +111,6 @@ describe("the road card's lorry block (#943, #1193)", () => {
     expect(all(l.html, "footer.pcard__lorry-credit p.credit").length).toBeGreaterThan(0);
     expect([...l.inBlock]).toEqual(["lorry_sevas_nrw"]);
     expect(l.foot).toEqual([]);
-    // the foot's short line names the in-block publisher too (#1120)
-    expect(textOf(sourcesFoot("de", '<p class="credit">Autobahn GmbH des Bundes, dl-de/by-2-0</p>', l.inBlockCredits))).toContain("NRW.Mobidrom GmbH");
   });
   it("nothing from an answer without the lorry part (today's API), or with no network covering the point", () => {
     expect(placeLorry("de", read({ situations: [] })).html).toBe("");

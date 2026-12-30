@@ -3,15 +3,17 @@
  * the block of what is quiet. The cards themselves stand in `features/place/`, one module each; `set.ts` prints them all.
  */
 import { entriesIn } from "../lib/same-rows.js";
-import { creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
+import { isWarningsFamily } from "../site/summary-credit.js";
 import { standOf } from "../shared/answer-meta.js";
-import { alwaysShownText, esc, foldWhole, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
+import { esc, foldWhole, jumpLinks, PAGE_HEAD_COPY, raw, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { askedHtml, unreadLine } from "./asked.js";
 import { whenOfRow } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
 import type { Lang } from "../site/pages.js";
 import { atOf, instant, berlinWhen, contextOf, oldWarningsOf, oldWarningsReason, staleHtml, oldLampsOf, type BlockRead, readAt } from "./common.js";
 import { creditLines, withoutUnowned } from "../shared/credit-lines.js";
+import { inViewOf } from "../shared/licence-class.js";
+import { overviewOf } from "../lib/sources-line.js";
 import { BLOCKS_COPY, closedOnce, fill, plural } from "./copy.js";
 import { gapIn, isQuiet, saidOr } from "./quiet.js";
 import { whatText } from "../features/situation/headline.js";
@@ -54,7 +56,7 @@ const WHY: Readonly<Record<string, "closure" | "ramp" | "jam" | "roadworks" | "w
 
 /**
  * A reason of the Ampel: its list item, and its words without markup (the first block's sentence, escaped where written);
- * `credits`: the register lines its words rest on, when they state another card's data than the roads'.
+ * `credits`: the credit lines its words rest on, when they state another card's data than the roads'.
  */
 type AmpelReason = { readonly html: string; readonly text: string; readonly credits?: readonly string[] };
 /** `source`: the credit lines a part owes beside its reasons. */
@@ -101,10 +103,12 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPa
   const old = oldWarningsOf(weather);
   const n = arr(weather.data["warnings"]).length;
   const reasons: AmpelReason[] = [];
-  const warned = weather.meta.attribution.filter((a) => isWarningsFamily(a.family));
+  // the count is our summary of the DWD's warnings: its line stands with the reason, as on the motorway's Ampel;
+  // a note of the answer that no source carries stands once, on the warnings card this reason links to
+  const warned = creditLines({ ...contextOf(lang, weather), meta: withoutUnowned(weather.meta) }, weather.meta.attribution.filter((a) => isWarningsFamily(a.family)));
   if (n > 0 && wxLamp !== "green") {
     const count = warningsCount(lang, n);
-    reasons.push({ html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[wxLamp]} ampel__reason--in-warnings"><a href="#pcard-warnings"><strong>${esc(mw.ampel.why.warning)}</strong> · ${esc(count)}</a></li>`, text: `${mw.ampel.why.warning} · ${count}`, credits: [...new Set(warned.map(creditTextOf))] });
+    reasons.push({ html: `<li class="ampel__reason ampel__reason--${LAMP_WORD[wxLamp]} ampel__reason--in-warnings"><a href="#pcard-warnings"><strong>${esc(mw.ampel.why.warning)}</strong> · ${esc(count)}</a></li>`, text: `${mw.ampel.why.warning} · ${count}`, credits: warned });
   }
   if (old !== null) reasons.push(yellow(oldWarningsReason(lang, old.at, now), true));
   if (reasons.length === 0 && wxLamp !== "green") {
@@ -115,9 +119,7 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null, now: Date): AmpelPa
     const source = f?.family.startsWith("dwd_road") === true ? mw.cards.kind.roadweather : mw.cards.kind.weather;
     reasons.push(yellow(f === undefined ? `${source}: ${mw.ampel.sight.word}` : `${source}: ${mw.panels.state.stale}${stand}`, false));
   }
-  // the count is our summary of the DWD's warnings: its line stands with the reason, as on the motorway's Ampel;
-  // a note of the answer that no source carries stands once, on the warnings card this reason links to
-  const source = n > 0 && wxLamp !== "green" ? creditLines({ ...contextOf(lang, weather), meta: withoutUnowned(weather.meta) }, warned).join("") : "";
+  const source = n > 0 && wxLamp !== "green" ? warned.join("") : "";
   return { lamp: old !== null ? worse("amber", wxLamp) : wxLamp, reasons, source };
 }
 /** The place Ampel's first reason (the order its list shows them); none when it has none. */
@@ -168,13 +170,12 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
 /**
  * The digest-era place Ampel's map fold (`renderPlaceAmpel`, #1176/#1177; v0.11.7's API renderer drew no place map, so
  * this is kept as an extra that asks no read and only lowers the page): the map folded WHOLE behind its own "Karte anzeigen" line
- * (data-steward ruling FS-2026-11-06: its credit lines inside with it, FS1; the summary naming every publisher, FS3; a line
- * of a class the ruling did not read lifted out right after the fold, FS8). From 601 px the stylesheet opens it, but the
+ * (its credits inside with it). From 601 px the stylesheet opens it, but the
  * desktop home and a station's desktop keep it closed (`site.css`, `ampel__mapfold`): the lamp, its reasons and its line
  * are the first screen. "" stays "".
  */
 function placeMapFold(lang: Lang, map: string): string {
-  return map === "" ? "" : foldWhole(lang, map, esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: PAGE_HEAD_COPY[lang].map })), "ampel__mapfold");
+  return map === "" ? "" : foldWhole(map, esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: PAGE_HEAD_COPY[lang].map })), "ampel__mapfold");
 }
 
 // ---------------------------------------------------------------- the first block
@@ -210,11 +211,11 @@ function placedWhat(lang: Lang, s: Situation): string {
 /**
  * #1176 (prod 0.11.7's `placeFirstHtml`): a place page's first block (a point's cards — a station's, an exit's — have their
  * page's own), lifted under the H1 — the Ampel's lamp with the road
- * rows counted (or the Ampel's reason when no row is), the first rows, the sources they come from and the jump chips to
- * the cards shown. Built from the reads the cards already hold; a block resting on an `ALWAYS_SHOWN` source keeps its
- * register line beside it and stands in a `data-nosnippet` box (FS11d), so the head reads no "now" from it.
- * `credits`: the register lines of the warnings card that `reason` rests on, shown when it is the sentence.
- * `lead`: the place's lead (`features/place/lead.ts`), before the sources and the chips.
+ * rows counted (or the Ampel's reason when no row is), the first rows, the jump chips to the cards shown and the credits.
+ * Built from the reads the cards already hold; a block resting on a source whose licence keeps it in view stands in a
+ * `data-nosnippet` box (FS11d), so the head reads no "now" from it.
+ * `credits`: the credit lines `reason` rests on, given when it is the sentence.
+ * `lead`: the place's lead (`features/place/lead.ts`), before the chips.
  */
 export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undefined, roads: BlockRead | null, cards: readonly CardJump[], now: Date, at: Point | null = null, credits: readonly string[] = [], lead = ""): string {
   const h = PAGE_HEAD_COPY[lang];
@@ -243,13 +244,14 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
     const where = [s.road ? `<span translate="no">${esc(s.road)}</span>` : "", section === "" ? "" : sectionNameHtml(lang, section)].filter((x) => x !== "").join(" ");
     return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? placedWhat(lang, s) : where}</a>`), when: whenOfRow(lang, card, s, now) };
   });
-  const credited = roads === null ? [] : roads.meta.attribution;
-  const texts = rows.length > 0 || lamp === "green" ? credited.filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family))).map(creditTextOf) : [];
+  // a green lamp rests on every source the answer names, none of them shown by itself; a row on its own
+  const shownBy = roads === null || (rows.length === 0 && lamp !== "green") ? [] : roads.meta.attribution.filter((a) => rows.length === 0 || rows.some((s) => familiesOfSituation(s).includes(a.family)));
+  const lines = roads === null ? "" : creditLines(contextOf(lang, roads), shownBy).join("");
   const warned = byReason ? credits : [];
-  const lines = [...texts, ...warned].filter(alwaysShownText);
+  const inView = warned.length > 0 || shownBy.some((a) => inViewOf(a.licence, a.text).form !== "inside");
   const links: JumpLink[] = cards.map((x) => ({ target: `pcard-${x.id}`, label: raw(esc(x.title)), count: x.count }));
-  const now0 = String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand, id: "place-status" })) + String(topItems(items, raw(esc(h.top)))) + pageLinesHtml(lines);
-  return PAGE_FIRST_OPEN + (lines.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + lead + pageSourcesHtml(lang, [...sourcesOfTexts(texts, "#pcard-roads-sources"), ...sourcesOfTexts(warned, "#pcard-warnings-sources")]) + String(jumpLinks(links, raw(esc(h.jumps)))) + PAGE_FIRST_CLOSE;
+  const now0 = String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand, id: "place-status" })) + String(topItems(items, raw(esc(h.top))));
+  return PAGE_FIRST_OPEN + (inView ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + lead + String(jumpLinks(links, raw(esc(h.jumps)))) + (rows.length === 0 ? overviewOf(lines) : lines) + warned.join("") + PAGE_FIRST_CLOSE;
 }
 
 // ---------------------------------------------------------------- the cards
@@ -432,7 +434,7 @@ function zoneOf(lang: Lang, r: BlockRead, town: string | null, centre: boolean):
     noteOf(sentence) +
     reviewedHtml +
     zoneAskHtml(lang, town ?? entry?.name ?? null) +
-    `<footer class="place__rulessrc">${footOf(lang, r)}</footer>`,
+    `<footer class="place__rulessrc">${footOf(lang, r, [r.data])}</footer>`,
   );
 }
 

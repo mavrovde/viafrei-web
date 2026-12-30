@@ -20,10 +20,8 @@ import { LIVE_LANGS, allPaths, type Lang } from "../src/site/pages.js";
 import { HOME_REFRESH_CONTENT } from "../src/lib/auto-reload.js";
 import { menuGroups, reviewedLocales } from "../src/i18n/locales.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { all, classesIn, classesOf, elements, parse, text as nodeText } from "@viafrei/design/testing";
-import { shortSource } from "@viafrei/design";
+import { all, classesIn, parse, text as nodeText } from "@viafrei/design/testing";
 import { EMBEDDED_TILES, FACTS } from "../src/lib/tiles.js";
-import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { t } from "../src/i18n/index.js";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
@@ -80,24 +78,12 @@ describe("tile embedding and isolation", () => {
     expect(asked.filter((h) => !h.startsWith("/v1/"))).toEqual([]);
     // the "Heute" strip carries all four facts, each with its credit line
     for (const id of FACTS) expect(html, id).toMatch(new RegExp(`<section class="tile tile--fact is-ok" id="fact-${id}">[\\s\\S]*?class="credit"`));
-    // FS-2026-11-06: a credit line sits inside a <details> only WITH its data, in a tile's fold whose summary names its
-    // publishers (FS3) — or, in a block's own foot (the motorway and station tops the home reads from the API since it
-    // left the digest), in #1120's sources fold right after the line that names every publisher; never in any other disclosure
-    let sourceFolds = 0;
-    for (const d of all(html, "details")) {
-      if (all(d, 'p.credit[lang="de"]').length === 0) continue;
-      if (/^sources$/u.test(d.attrs["class"] ?? "")) {
-        sourceFolds++;
-        continue;
-      }
-      expect(d.attrs["class"] ?? "", "a credit line folds only in a tile's fold, or with its row in a list's next pages").toMatch(/\bfold\b|\bpcard__rest\b/u);
-      expect(all(d, "summary .fold__sources").length, "its summary names the publishers").toBeGreaterThan(0);
+    // every tile's credits stand in its one closed line of sources
+    for (const tile of all(html, "section.tile")) {
+      const credited = all(tile, ".credit").length > 0;
+      expect(all(tile, "footer.sources__line").length, tile.attrs["id"] ?? "").toBe(credited ? 1 : 0);
+      expect(all(tile, "details.sources .credit").length, tile.attrs["id"] ?? "").toBe(all(tile, ".credit").length);
     }
-    // the lines the cards fold stand once, in the page's list at its foot; each card names its publishers, or an overview its list, and links there
-    expect(sourceFolds).toBe(1);
-    const named = all(html, "p.sources__line");
-    expect(named.length).toBeGreaterThan(0);
-    for (const p of named) expect([all(p, 'a[href="#page-sources"]').length, nodeText(p) === BLOCKS_COPY.de.sources.overview || all(p, 'span[translate="no"]').length > 0]).toEqual([1, true]);
   });
 
   it("renders a 500 tile as is-error and the page as 200, the other tiles untouched", async () => {
@@ -509,15 +495,12 @@ describe("the shell", () => {
         expect(head!.bottom, `${lang}@390: the place headline is on the first screen`).toBeLessThanOrEqual(844);
         expect(sign!.top, `${lang}@390: the conversation follows the button`).toBeGreaterThan(button!.bottom);
         expect(await page.$eval(".hero .sign", (e) => e.getAttribute("data-live"))).toBe("1");
-        // every tile came from the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP); every credit line on a tile is laid out, or folded WITH its tile's data in a
-        // fold whose visible summary names its publishers (FS-2026-11-06, FS1/FS3) — never folded away from data in view
+        // every tile came from the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP); every tile's line of sources is laid out, or folded with its tile's data
         for (const id of EMBEDDED_TILES) expect(await page.$(`#tile-${id}:not(.is-error)`), id).not.toBeNull();
-        const credits = await page.$$eval(".tile .credit", (ps) =>
+        const credits = await page.$$eval(".tile footer.sources__line", (ps) =>
           ps.map((p) => {
             const fold = p.closest("details:is(.fold, .pcard__rest):not([open])");
-            if (fold === null) return p.getBoundingClientRect().height > 0 && p.closest("details:not([open])") === null;
-            const line = fold.querySelector(":scope > summary .fold__sources");
-            return line !== null && line.getBoundingClientRect().height > 0;
+            return fold !== null || p.getBoundingClientRect().height > 0;
           }),
         );
         expect(credits.length).toBeGreaterThanOrEqual(EMBEDDED_TILES.length);
@@ -612,29 +595,6 @@ describe("the shell", () => {
         // Owner 2026-11-16 ("Increase the budget to 300"): 300 000 B. #746 gave the home answers their full credits;
         // the home measures 286 612 B (de; e2e-arm, 2.6.19 release head), see HOME_RAW_MAX in scripts/budget.ts.
         expect(html.length).toBeLessThan(HOME_RAW_MAX);
-        // data-steward on 2.6.19 (#746, #1193): a later answer may only NAME a publisher ("Ebenso aus den Quellen oben: …")
-        // whose full register line, or a #1120 disclosure naming it, stands on the same card BEFORE that answer. Read on
-        // the served page, in document order: `aboveIds` alone only proves the ids exist in the catalogue.
-        let named = 0;
-        for (const card of all(html, "article.moment")) {
-          const els = elements(card);
-          for (const again of els.filter((e) => classesOf(e).includes("qa-answer__again"))) {
-            let answer = again.parent;
-            while (answer !== null && !classesOf(answer).includes("qa-answer")) answer = answer.parent;
-            expect(answer, "the short line sits in an answer").not.toBeNull();
-            const before = els.slice(0, els.indexOf(answer!));
-            const lines = before.filter((e) => e.tag === "li" && e.attrs.lang === "de").map((e) => shortSource(nodeText(e)));
-            const folds = before.filter((e) => e.tag === "details" && classesOf(e).includes("sources")).map((e) => nodeText(e.children.find((c) => "tag" in c && c.tag === "summary") ?? { text: "" }));
-            const names = all(again, 'span[translate="no"]').map((e) => nodeText(e).trim());
-            expect(names.length, `${lang}: a short line names someone`).toBeGreaterThan(0);
-            for (const n of names) {
-              named++;
-              expect(lines.includes(n) || folds.some((f) => f.includes(n)), `${lang} ${card.attrs.class ?? ""}: "${n}" stands above`).toBe(true);
-            }
-          }
-        }
-        console.log(`home ${lang}: ${String(named)} publishers named as standing above`);
-        expect(named, "the check reads something").toBeGreaterThan(0);
         // #1064: the gate's own limit (200 KB since the owner decision of 2026-10-25; 80 KB since #891), never a second copy of it.
         expect(gzipSync(html).length + gzipSync(css).length).toBeLessThan(LIMITS.gzipTotal);
       }
@@ -846,8 +806,8 @@ describe("the shell", () => {
         // (GET /v1/fuel/national, owner 2026-12-10) in place of the digest's board summary
         expect(all(fuel, "ul.fuel-nat li").length, lang).toBeGreaterThan(0);
         expect(all(fuel, "table"), lang).toEqual([]);
-        // ruling condition 5: the credit element exactly as the digest emits it — German, the line, the MTS-K note in the SAME element
-        const credit = /<p class="credit credit--fuel" lang="de">([\s\S]*?)<\/p>/.exec(fuel)?.[1] ?? "";
+        // ruling condition 5: the credit element: German, the line, the MTS-K note in the SAME element
+        const credit = /<p class="credit" lang="de">((?:(?!<\/p>)[\s\S])*Tankerkönig[\s\S]*?)<\/p>/u.exec(fuel)?.[1] ?? "";
         expect(credit, lang).toContain("Tankerkönig");
         expect(all(credit, "span.credit__note").map(nodeText), lang).toContain(`${MTSK_CONSUMER_NOTE}`);
         // ruling condition 3: N, the window and the sample qualifier stay visible — N is the first grade's sample of the
@@ -912,7 +872,7 @@ describe("the shell", () => {
         // GET /v1/fuel/national's, owner 2026-12-10, so the two are not one read)
         expect((tile.match(/<li class="fuel__row"/g) ?? []).length, lang).toBe(answer.data.summary.grades.length);
         // ruling cdc75d3b condition 6: the CC BY line and the MTS-K note, German, in one element, wherever the board renders
-        const credit = /<p class="credit credit--fuel" lang="de">([\s\S]*?)<\/p>/.exec(tile)?.[1] ?? "";
+        const credit = /<p class="credit" lang="de">((?:(?!<\/p>)[\s\S])*Tankerkönig[\s\S]*?)<\/p>/u.exec(tile)?.[1] ?? "";
         expect(credit, lang).toContain("Tankerkönig");
         expect(all(credit, "span.credit__note").map(nodeText), lang).toContain(`${MTSK_CONSUMER_NOTE}`);
         expect(nodeText(parse(tile).root), `${lang}: the Länder are the BKG's, so its line rides along`).toContain("Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0");

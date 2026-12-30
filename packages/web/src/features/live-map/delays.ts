@@ -1,6 +1,7 @@
 /** The CC BY-SA delay layer (`getMapRailDelays`), kept apart from every other layer and credited by its own lines. */
 import { type BlockRead, contextOf } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
+import { sourcesLineHtml } from "../../lib/sources-line.js";
 import { creditsOf } from "../../shared/credit-lines.js";
 import { escQuoted } from "../../shared/html.js";
 import { isObj } from "../../shared/json.js";
@@ -30,7 +31,7 @@ function delaysOf(items: readonly unknown[]): readonly Delay[] | null {
 function saNoticeHtml(lang: Lang, texts: readonly string[]): string {
   const dataset = texts.map((x) => /„([^“]+)“/u.exec(x)?.[1]).find((x) => x !== undefined) ?? SA_DATASET;
   const licence = `<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">${SA_LICENCE}</a>`;
-  return `<p class="lmap__sa-licence">${escQuoted(BLOCKS_COPY[lang].lmap.saLicence).replace("{db}", () => `<span lang="de">${escQuoted(dataset)}</span>`).replace("{licence}", () => licence)}</p>`;
+  return `<p class="tile__licence">${escQuoted(BLOCKS_COPY[lang].lmap.saLicence).replace("{db}", () => `<span lang="de">${escQuoted(dataset)}</span>`).replace("{licence}", () => licence)}</p>`;
 }
 
 /**
@@ -44,6 +45,6 @@ export function saLayerOf(lang: Lang, r: BlockRead): string | null {
   const stations = delaysOf(d["items"]);
   const from = r.meta.attribution;
   if (stations === null || (stations.length > 0 && !from.some((a) => a.shareAlike))) return null;
-  const credits = stations.length === 0 ? "" : saNoticeHtml(lang, from.map((a) => a.text)) + creditsOf(contextOf(lang, r), from);
+  const credits = stations.length === 0 ? "" : sourcesLineHtml(lang, creditsOf(contextOf(lang, r), from) + saNoticeHtml(lang, from.map((a) => a.text)));
   return JSON.stringify({ license: SA_LICENCE, stations, credits });
 }

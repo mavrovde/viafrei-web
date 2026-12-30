@@ -50,9 +50,9 @@
   },
   "sources": {
     "old": "Stanje {t}, možda zastarjelo",
-    "credits": "Podaci: {list}",
     "creditsMore": "Izvori i licencije",
-    "overview": "Izvori ovog pregleda"
+    "consumer": "samo za informiranje potrošača",
+    "uncertain": "podaci mogu biti netočni, nepotpuni ili zastarjeli"
   },
   "refreshed": {
     "ago": "ažurirano {t}",
@@ -461,7 +461,6 @@
       "desc": "Autocesta {road}, dionica {a} – {b}, shematski ucrtana kroz svoje čvorove, s prijavljenim zatvaranjima, radovima na cesti i zastojima.",
       "schematic": "Shematski: crta spaja točke Location Code List po redu – nije u mjerilu i nije navigacijska karta. Gdje popis ima prazninu, i crta je prekinuta.",
       "gap": "Prekinuto na dionici {a} – {b}: Location Code List ondje ne navodi trasu, pa ne crtamo crtu.",
-      "sources": "Izvori karte",
       "legend": "Legenda",
       "closure": "Zatvaranje",
       "roadworks": "Radovi na cesti",
@@ -503,7 +502,6 @@
       "address": "Adresa",
       "how": "Kako ga povezati",
       "example": "Na primjer",
-      "source": "Izvor: {s}",
       "qJams": "Ima li trenutačno zastoja na {road}?",
       "aJams": "Da, {jams}. Prvi: {where} (stanje {t}).",
       "delay": "+{m} min",
@@ -2062,7 +2060,6 @@
     "free": "slobodno",
     "noLive": "Ovaj operator ne objavljuje stanje u stvarnom vremenu: nije poznato je li mjesto punjenja slobodno.",
     "nearCharging": "Punionice u blizini",
-    "sources": "Izvori",
     "occupied": "zauzeto",
     "outOfOrder": "izvan pogona",
     "staleOnly": "stanje od {t} — možda zastarjelo",
@@ -2128,7 +2125,6 @@
     "more": "Još obavijesti: {n}",
     "stand": "Stanje {t}",
     "places": "Mjesta na cesti {road}",
-    "sources": "Izvori",
     "title": "{road} {place}: trenutačne zatvorbe i radovi",
     "titleNoPlace": "{road}: trenutačne zatvorbe i radovi",
     "facts": {

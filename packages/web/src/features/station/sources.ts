@@ -1,6 +1,6 @@
 /** The card of the sources the page's static part credits. */
 import { esc } from "@viafrei/design";
-import { type BlockRead, contextOf, mustShow } from "../../blocks/common.js";
+import { type BlockRead, contextOf } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import type { Attribution } from "../../shared/answer-meta.js";
 import { berlinDayOf, calendarDay } from "../../lib/dates.js";
@@ -46,14 +46,12 @@ function creditedOf(reads: readonly (BlockRead | null | undefined)[], osm: Attri
  */
 export function sourcesCard(lang: Lang, reads: readonly (BlockRead | null | undefined)[], osm: Attribution | null = null, only: ReadonlySet<string> | null = null): string {
   const c = BLOCKS_COPY[lang].station;
-  // a line the sources component keeps in view (`mustShow`: ALWAYS_SHOWN, `credit--…`, `credit__note`) is marked: where the
-  // desktop folds this card (owner 2026-12-11 "Fold everything needed"), it stands in view beside the data it credits (FS4)
-  const li = (html: string): string => `<li${mustShow(html) ? ' class="stpage__keep"' : ""}>${html}</li>`;
   const lines = creditedOf(reads, osm, only).map(({ read, a, day }) => {
-    const stand = day === null ? "" : `<span class="stpage__stand">${esc(fill(c.page.stand, { t: calendarDay(day, lang) }))}</span>`;
-    return li(creditsOf(contextOf(lang, read), [a]) + stand);
+    const stand = day === null ? "" : ` <span class="stpage__stand">${esc(fill(c.page.stand, { t: calendarDay(day, lang) }))}</span>`;
+    // the Stand is the line's own, before its notes
+    return creditsOf(contextOf(lang, read), [a]).replace(/(?= <span class="credit__note"|<\/p>)/u, () => stand);
   });
   const page = reads[0];
-  const notice = osm === null || page === null || page === undefined ? "" : li(osmStationNoticeHtml(lang, page.meta, osm));
-  return staticCard("sources", c.sources.title, `<p class="stpage__lead">${esc(c.sources.lead)}</p><ul class="stpage__sources">${lines.join("")}${notice}</ul>`);
+  const notice = osm === null || page === null || page === undefined ? "" : osmStationNoticeHtml(lang, page.meta, osm);
+  return staticCard("sources", c.sources.title, `<p class="stpage__lead">${esc(c.sources.lead)}</p>${lines.join("")}${notice}`);
 }

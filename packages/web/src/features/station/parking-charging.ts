@@ -4,7 +4,7 @@ import { type ChargingFilter, chargingFilterBarHtml, chargingFilterSummaryHtml, 
 import { type BlockRead, creditedFamilies, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { distanceText } from "../../blocks/place-fuel.js";
-import { lineHtml, phonePage } from "../../lib/card-rows.js";
+import { phonePage } from "../../lib/card-rows.js";
 import { isObj, num } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { chargingItems } from "../place/charging.js";
@@ -20,7 +20,7 @@ function aroundListHtml(lang: Lang, items: readonly string[]): string {
   const open = items.slice(0, STATION_AROUND_ROWS);
   const rest = items.slice(STATION_AROUND_ROWS);
   const page = phonePage(lang, open, rest.length > 0);
-  const fold = rest.length === 0 ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${lineHtml(lang, esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: items.length })), page.hidden)}</summary><ul class="pcard__list">${rest.join("")}</ul></details>`;
+  const fold = rest.length === 0 ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: items.length }))}</summary><ul class="pcard__list">${rest.join("")}</ul></details>`;
   return `<ul class="pcard__list">${page.rows}</ul>${fold}${page.fold}`;
 }
 /** A list's rows within the ring; null when the read failed or its answer is no list. */

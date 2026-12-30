@@ -1,7 +1,7 @@
 /** The card of public transport: the nearest stops with what leaves there, their alerts, the coaches, the shared bikes. */
 import { esc } from "@viafrei/design";
 import { coachesHtml } from "./coaches.js";
-import { type BlockRead, sourcesFoot, staleHtml } from "../../blocks/common.js";
+import { type BlockRead, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { type Departure, departuresOf } from "../station/departures.js";
 import { departuresTable, modeChipsHtml } from "../station/departures-table.js";
@@ -119,7 +119,7 @@ function stationsCard({ stops: r, coaches, punctKreis, punctLand }: StationReads
   const late = regionLead(lang, region);
   // the coaches and private trains, without a train that a stop lists too
   const rest = late.after + staleHtml(lang, r, now) + coachesHtml(lang, coaches, stops.flatMap((x) => objs(x["departures"])), now);
-  const credits = (lines: string, credited: ReadonlySet<string>): string => sourcesFoot(lang, lines + punctualityCredits(lang, region, credited));
+  const credits = (lines: string, credited: ReadonlySet<string>): string => lines + punctualityCredits(lang, region, credited);
   const after = sharingHtml(lang, r, now);
   if (stops.length === 0) return { state: "none", body: late.before + lead(fill(s.none, { d })) + rest, credits: credits(footLines(lang, r), new Set(r.meta.attribution.map((a) => a.family))), attention: late.attention, after };
 

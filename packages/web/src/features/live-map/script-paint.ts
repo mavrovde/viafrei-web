@@ -136,7 +136,9 @@ function paint() {
   }
   // a layer whose geometry is not in yet draws nothing, so its lines wait for it (M32/R3)
   var key = (layers.roads ? "1" : "0") + (layers.works ? "1" : "0") + (layers.rail && geo.rail ? "1" : "0") + (layers.warn && geo.kreise ? "1" : "0");
-  src.innerHTML = shown.credits[key] || "";
+  // written when it changes alone: the line of sources a reader opened stays open
+  var said = shown.credits[key] || "";
+  if (src.vfSaid !== said) { src.vfSaid = said; src.innerHTML = said; }
   paintLayers();
   widths();
 }`;

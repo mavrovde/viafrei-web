@@ -36,7 +36,6 @@ import stationAreaAstro from "../components/StationArea.astro?raw";
 import nextStepAstro from "../components/NextStep.astro?raw";
 import roadFirstTs from "../blocks/road-page.ts?raw";
 import motorwayFirstTs from "../blocks/motorway-first.ts?raw";
-import sourcesNamesTs from "../../../design/src/sources-names.ts?raw";
 import starAstro from "../components/Star.astro?raw";
 import placeFirstTs from "../lib/place-head.ts?raw";
 import { classTable, firstScreenCss, sourceClasses, sourceElements } from "../lib/first-screen-css.js";
@@ -80,10 +79,12 @@ const DEPARTURE_BOARD_MARKUP =
   `<tbody class="pcard__rest is-shown amchips nbchips"><tr class="pcard__dep pcard__dep--cancelled"><td class="pcard__when"><ins><del><td class="pcard__lc"><span class="pcard__badge--own pcard__badge--dark"><svg class="pcard__badgebg">` +
   `<td class="pcard__to"><span class="pcard__sevline"><span class="pcard__sev"><span class="pcard__dest"><td class="pcard__pf"><td class="pcard__st">` +
   `<span class="pcard__state pcard__state--late pcard__state--strong pcard__state--cancelled pcard__state--timetable pcard__state--noforecast">`;
+/** The line of sources at the end of a page's first block and of every card (`lib/sources-line.ts`), written as the page leaves. */
+const SOURCES_LINE_MARKUP = `<p class="sources__note"><footer class="sources__line"><details class="sources"><summary><div class="sources__list"><p class="sources__view"><a>`;
 /** The sentence on the licence of our own figures, under a card's credits (`shared/credit-lines.ts`). */
 const OWN_LICENCE_MARKUP = `<p class="tile__licence">`;
 /** What a station's first cards take from shared functions: the refresh link, a source line, what a fold holds, the lamp of a status that is not green. */
-const STATION_SHARED_MARKUP = `<a class="pcard__refresh"><p class="sources__line"><li class="statusline--amber statusline--red statusline--unknown"><div class="pcard__morebody">`;
+const STATION_SHARED_MARKUP = `<a class="pcard__refresh"><li class="statusline--amber statusline--red statusline--unknown"><div class="pcard__morebody">`;
 
 /** The files `site.css` imports, by the path it names them. */
 const SITE_CSS_FILES = import.meta.glob<string>("./site/*.css", { query: "?raw", import: "default", eager: true });
@@ -149,11 +150,9 @@ export const FIRST_SCREEN_CSS = subsetOf(FIRST_SCREEN_SOURCES);
 
 /**
  * What every page's first screen shares: the document shell, the header and what it holds (the language list, the
- * place bar and its headline, the road signs), the breadcrumb and the page head, the first block's source line
- * (`pagefirst__sources`, `design/src/sources-names.ts`: unstyled it stood at the body's 17 px until the sheet came, then
- * 13 px, and the jump links under it moved up 8 px, CLS 0.011 on the Köln place, phone lab), and the header's hidden flag sprite.
+ * place bar and its headline, the road signs), the breadcrumb and the page head, the line of sources, and the header's hidden flag sprite.
  */
-const SHELL_FIRST_SCREEN_SOURCES = [baseAstro, headerAstro, languageListAstro, placeBarAstro, placeHeadAstro, roadSignAstro, crumbsAstro, pageHeadAstro, pageHeadTs, sourcesNamesTs, FLAG_SPRITE_MARKUP] as const;
+const SHELL_FIRST_SCREEN_SOURCES = [baseAstro, headerAstro, languageListAstro, placeBarAstro, placeHeadAstro, roadSignAstro, crumbsAstro, pageHeadAstro, pageHeadTs, SOURCES_LINE_MARKUP, FLAG_SPRITE_MARKUP] as const;
 
 /**
  * Each lab page type's first screen: the shell's and its own layout's, with what that layout writes before the whole

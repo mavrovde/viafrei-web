@@ -17,7 +17,7 @@ import { escQuoted } from "../shared/html.js";
 import { isLandKey, STATION_SEARCH_MAX } from "../features/station/choice.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
-import { contextOf, sourcesFoot, type BlockRead } from "./common.js";
+import { contextOf, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "../features/station/osm-notice.js";
@@ -128,7 +128,7 @@ export function renderStationIndex(lang: Lang, r: BlockRead, query: IndexQuery):
   }
   // the lines the answer credits, as it credits them, by family (today's order); the match's rides in its notice
   const lines = r.meta.attribution.filter((a) => a.family !== OSM_STATION_FAMILY).sort((a, b) => a.family.localeCompare(b.family, "en"));
-  const credit = lines.length === 0 ? "" : `<footer class="pcard__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r), lines))}</footer>`;
+  const credit = lines.length === 0 ? "" : `<footer class="pcard__foot">${creditsOf(contextOf(lang, r), lines)}</footer>`;
   const osm = osmNoticeOf(shown.some((x) => x.osm), r.meta);
   if (osm === "unshowable") return null;
   const notice = osm === null ? "" : osmStationNoticeHtml(lang, r.meta, osm);

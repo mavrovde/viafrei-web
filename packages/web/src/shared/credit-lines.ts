@@ -11,12 +11,11 @@ import { creditLine as creditFrame, esc, raw } from "@viafrei/design";
 import { tt } from "../home/copy.js";
 import type { Attribution, NowMeta } from "./answer-meta.js";
 import { t } from "../i18n/index.js";
-import { oncePerPage } from "./licence-class.js";
 import { ADAPTER_LICENCE } from "../site/adapter-licence.js";
 import { datedCredit } from "../site/attribution-year.js";
 import type { Lang } from "../site/pages.js";
 import { entryLinkHtml } from "../site/source-entry.js";
-import { sourceCredit, type SourceCredit } from "../site/source-list.js";
+import { licenceNameOf, sourceCredit, type SourceCredit } from "../site/source-list.js";
 import { creditTextOf } from "../site/summary-credit.js";
 import { noteHtml } from "./credit-notes.js";
 import { escQuoted } from "./html.js";
@@ -46,7 +45,7 @@ export const withoutUnowned = (meta: NowMeta): NowMeta => ({ ...meta, notes: { c
 /** An answer's unowned notes in one line, those `told` beside a source left out; "" for none. */
 function looseNotes(c: CreditContext, told: readonly string[] = []): string {
   const notes = looseOf(c, told);
-  return notes === "" ? "" : `<p class="credit credit--note">${notes}</p>`;
+  return notes === "" ? "" : `<p class="credit credit--note" data-lang="${c.lang}">${notes}</p>`;
 }
 const looseOf = (c: CreditContext, told: readonly string[] = []): string =>
   unowned(c.meta).filter((n) => !told.includes(n)).map((n) => noteHtml(c, n)).join(" ");
@@ -73,23 +72,19 @@ export const withNotesOf = (first: NowMeta, others: readonly (NowMeta | undefine
 // Lines of an API answer
 // ---------------------------------------------------------------------------
 
-type Line = { readonly body: string; readonly after: string; readonly notes: string; readonly noted: "credit--note" | "credit--fuel"; /** The line stands in view at the data. */ readonly kept?: boolean };
+type Line = { readonly body: string; readonly after: string; readonly notes: string; readonly noted: "credit--note" | "credit--fuel"; /** The page's language and the licence the API names: what the card's line of sources reads (`lib/sources-line.ts`). */ readonly lang: Lang; readonly licence?: string };
 
 /** An address a line may link; a broken one (a space in it) leaves the line as plain text. */
 const https = (u: string | null): u is string => u !== null && /^https:\/\/\S+$/u.test(u);
 const linked = (text: string, href: string | null): string => (https(href) ? `<a href="${esc(href)}" rel="license noopener noreferrer">${esc(text)}</a>` : esc(text));
 /** The licence's text beside a line that owes it, in the page's language; "" without an https address. */
 const licenceLink = (lang: Lang, url: string | null): string => (https(url) ? ` · <a class="credit__licence" href="${esc(url)}" rel="license noopener noreferrer" lang="${lang}">${esc(tt(lang, "tile.licenceText"))}</a>` : "");
-const lineHtml = (l: Line): string => creditFrame({ body: raw(l.body), after: raw(l.after + l.notes), ...(l.notes !== "" ? { modifier: l.noted } : l.kept === true ? { modifier: "credit--kept" } : {}) });
+const lineHtml = (l: Line): string => creditFrame({ body: raw(l.body), after: raw(l.after + l.notes), attrs: { "data-lang": l.lang, ...(l.licence === undefined ? {} : { "data-lic": l.licence }) }, ...(l.notes !== "" ? { modifier: l.noted } : {}) });
 const ownNotes = (c: CreditContext, family: string): string => notesOf(c.meta, family).map((n) => ` ${noteHtml(c, n)}`).join("");
-
-/** A line that stood whole before on the page, short: whose data, and the licence, each linked as there (HTML already). */
-export const shortCredit = (publisher: string, sourceHref: string, licenceHref: string, licence: string): string =>
-  creditFrame({ body: raw(`<a href="${sourceHref}" rel="license noopener noreferrer">${publisher}</a>, <a class="credit__licence" href="${licenceHref}" rel="license noopener noreferrer">${licence}</a>`) });
 
 /** One source's line: its text linked to it, the licence's text, the link to its entry, its notes. */
 const sourceLine = (c: CreditContext, a: Attribution): string =>
-  lineHtml({ body: linked(creditTextOf(a), a.sourceUrl), after: licenceLink(c.lang, a.licenceUrl) + entryLinkHtml(c.lang, a), notes: ownNotes(c, a.family), noted: "credit--note", kept: !oncePerPage(a.licence) });
+  lineHtml({ body: linked(creditTextOf(a), a.sourceUrl), after: licenceLink(c.lang, a.licenceUrl) + entryLinkHtml(c.lang, a), notes: ownNotes(c, a.family), noted: "credit--note", lang: c.lang, licence: a.licence });
 
 /** Beside a share-alike source: the licence our adapted figures are released under. */
 const adapterLine = (c: CreditContext, a: Attribution | undefined): string =>
@@ -135,22 +130,18 @@ export function creditsOfSeveral(lang: Lang, answers: readonly [NowMeta, ...(Now
   return [...new Set([...list.map((a) => sourceLine(c, a) + (a === sa ? adapterLine(c, a) : "")), ...loose])].join("");
 }
 
-/** Sources named inside a sentence ("Quelle: …"): their words, the links to their entries, their notes. */
-export const inlineCredits = (c: CreditContext, list: readonly Attribution[]): string =>
-  [list.map((a) => esc(creditTextOf(a)) + entryLinkHtml(c.lang, a) + ownNotes(c, a.family)).join(" · "), credits(c.meta, list) ? looseOf(c) : ""].filter((x) => x !== "").join(" ");
-
 /** The line of marks that sum a source up: what they show in the page's language, the source's own words for that case, its notes. */
 export function summaryCredit(lang: Lang, shows: string, line: string, of: { readonly meta: NowMeta; readonly source: Attribution } | null): string {
   const body = `<span lang="${lang}">${esc(shows)}</span> ${esc(line)}`;
-  if (of === null) return lineHtml({ body, after: "", notes: "", noted: "credit--note" });
+  if (of === null) return lineHtml({ body, after: "", notes: "", noted: "credit--note", lang });
   const c = { lang, meta: of.meta };
-  return lineHtml({ body, after: entryLinkHtml(lang, of.source), notes: ownNotes(c, of.source.family), noted: "credit--note" }) + looseNotes(c);
+  return lineHtml({ body, after: entryLinkHtml(lang, of.source), notes: ownNotes(c, of.source.family), noted: "credit--note", lang, licence: of.source.licence }) + looseNotes(c);
 }
 
-type PricesSource = { readonly family: string; readonly text: string; readonly licenceUrl: string | null };
+type PricesSource = { readonly family: string; readonly text: string; readonly licence?: string; readonly licenceUrl: string | null };
 /** The fuel prices' line: the notes the answer gives stand in the same element, word for word and unmarked. */
 export const pricesCredit = (lang: Lang, a: PricesSource, href: string | null, notes: readonly string[]): string =>
-  lineHtml({ body: linked(a.text, href), after: licenceLink(lang, a.licenceUrl) + entryLinkHtml(lang, a), notes: notes.map((n) => ` <span class="credit__note">${esc(n)}</span>`).join(""), noted: "credit--fuel" });
+  lineHtml({ body: linked(a.text, href), after: licenceLink(lang, a.licenceUrl) + entryLinkHtml(lang, a), notes: notes.map((n) => ` <span class="credit__note">${esc(n)}</span>`).join(""), noted: "credit--fuel", lang, ...(a.licence === undefined ? {} : { licence: a.licence }) });
 
 /** The line of a source whose publisher prescribes which words link where: the register's links when its text is the register's, else linked as any line. */
 export function prescribedCredit(c: CreditContext, a: Attribution, now: Date): string {
@@ -162,6 +153,8 @@ export function prescribedCredit(c: CreditContext, a: Attribution, now: Date): s
     after: (parts === null ? licenceLink(c.lang, a.licenceUrl) : "") + entryLinkHtml(c.lang, a),
     notes: ownNotes(c, a.family),
     noted: "credit--note",
+    lang: c.lang,
+    licence: a.licence,
   });
   return line + looseNotes(c);
 }
@@ -188,6 +181,9 @@ export function registerCreditHtml(c: SourceCredit, lang: Lang, { summarised = f
   const parts = c.parts?.map((p) => (p.href === null ? escQuoted(p.text) : `<a href="${escQuoted(p.href)}" rel="license noopener noreferrer">${escQuoted(p.text)}</a>`));
   const body = parts !== undefined && own === null ? parts.join("") : `<a href="${escQuoted(c.url)}" rel="noopener noreferrer">${escQuoted(own ?? datedCredit(c.text, now))}</a>${licence}`;
   const condition = c.condition === null ? "" : `<br><span class="credit__condition">${escQuoted(c.condition)}</span>`;
-  const link = entry === undefined ? entryLinkHtml(lang, { family: c.id, text: c.text }) : "";
-  return `<li lang="de">${body}${link}${condition}${entry ?? ""}</li>`;
+  // on the page that lists the sources a line is its entry; anywhere else it is a card's credit (`lib/sources-line.ts`)
+  if (entry !== undefined) return `<li lang="de">${body}${condition}${entry ?? ""}</li>`;
+  const name = licenceNameOf(c);
+  const named = name === null ? "" : ` data-lic="${escQuoted(name)}"`;
+  return `<li class="credit" lang="de" data-lang="${lang}"${named}>${body}${entryLinkHtml(lang, { family: c.id, text: c.text })}${condition}</li>`;
 }

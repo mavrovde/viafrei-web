@@ -105,7 +105,6 @@
     "heading": "Fuentes y confianza",
     "lead": "Cada cifra lleva la fuente que la permite, textual y sin traducir, en la ficha que la muestra.",
     "creditsLabel": "Las fuentes de las cifras de esta página",
-    "creditsShow": "{n, plural, one {Mostrar la línea de atribución} other {Mostrar las # líneas de atribución}}",
     "licenceText": "texto de la licencia",
     "notAnswered": {
       "heading": "Lo que no respondemos",
@@ -207,8 +206,7 @@
     "more": "2 preguntas más y un límite",
     "answer": {
       "label": "ViaFrei respondió",
-      "asOf": "Actualizado: {asOf}",
-      "again": "También de las fuentes de arriba:"
+      "asOf": "Actualizado: {asOf}"
     },
     "limitLabel": "Con toda sinceridad",
     "moments": {

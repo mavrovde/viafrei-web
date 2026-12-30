@@ -1,9 +1,10 @@
 /**
  * What stands first on a station page: the rail lamp's status line with its reasons linked to their cards, the next three
- * departures, the line lamps, the sources of what the block states, the jumps. Every figure is the caller's; a part not
+ * departures, the line lamps, the jumps, the credits of what the block states. Every figure is the caller's; a part not
  * read says nothing or its error, never none.
  */
-import { alwaysShownText, esc, type JumpLink, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, type PageSource, pageSourcesHtml, raw, sourcesOfHtml, type StatusLamp, statusLamp, statusLine, textOf, type TopItem, topItems } from "@viafrei/design";
+import { esc, type JumpLink, jumpLinks, PAGE_HEAD_COPY, raw, type StatusLamp, statusLamp, statusLine, type TopItem, topItems } from "@viafrei/design";
+import { creditsIn, namesSource } from "../../lib/sources-line.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { isQuiet, type Reports, reportsText } from "../../blocks/quiet.js";
 import { arr, int, isObj, str } from "../../shared/json.js";
@@ -22,13 +23,6 @@ const railLamp = (l: unknown): StatusLamp => RAIL_LAMP[str(l) ?? ""] ?? "unknown
 const lampWord = (lang: Lang, l: StatusLamp): string => PAGE_HEAD_COPY[lang].lamp[l];
 export const anchor = (id: string): string => `pcard-station-${id}`;
 const boardAnchor = `#${anchor("board")}`;
-/** A card's credits anchor when it has a footer of its own, else the card. */
-const sourcesAnchor = (id: string, html: string): string => (html.includes(` id="${anchor(id)}-sources"`) ? `${anchor(id)}-sources` : anchor(id));
-/** A credit line that stays in view beside the data it speaks for (today's `mustShow`). */
-function mustShow(block: string): boolean {
-  const open = block.slice(0, block.indexOf(">") + 1);
-  return open.includes(`class="credit credit--`) || block.includes("credit__note") || alwaysShownText(textOf(block));
-}
 
 /** The board's address with one choice made, or the board's own anchor on a page without a slug. */
 export function hrefWith(lang: Lang, slug: string | null, f: Partial<BoardFilter>): string {
@@ -145,34 +139,23 @@ function statedCards(x: StationFirstInput, departures: number, lamp: StatusLamp)
   return stated;
 }
 
-/** The register lines a stated card keeps in view, as text, in the card's order. */
-function keptLines(html: string): readonly string[] {
-  const lines: string[] = [];
-  liftCredits(html, (b) => {
-    if (mustShow(b)) lines.push(textOf(b));
-    return false;
-  });
-  return lines;
-}
-
 /**
- * The first block (today's `stationFirstHtml`): the status line, the next departures, the line lamps, the register
- * lines a stated card keeps in view, the sources of what it states, then the jumps to the cards that hold something.
+ * The first block (today's `stationFirstHtml`): the status line, the next departures, the line lamps, the jumps
+ * to the cards that hold something, then the credits of the cards whose data it states.
  */
 export function stationFirstHtml(lang: Lang, x: StationFirstInput, now: Date): string {
   const c = BLOCKS_COPY[lang].station;
   const a = isObj(x.ampel) ? x.ampel : { lamp: "unknown", reasons: [], lines: [] };
   const deps = (x.departures ?? []).slice(0, STATION_FIRST_DEPARTURES);
   const stated = statedCards(x, deps.length, railLamp(a["lamp"]));
-  const names: PageSource[] = stated.flatMap((id) => [...sourcesOfHtml(x.cards[id], `#${sourcesAnchor(id, x.cards[id])}`)]);
-  const kept = stated.flatMap((id) => keptLines(x.cards[id]));
-  const block = statusHtml(lang, x, a) + String(topItems(departureItems(lang, deps, now), raw(esc(c.live.boardTitle)))) + railLinesHtml(lang, x.slug, a) + pageLinesHtml(kept);
+  const credits = stated.map((id) => creditsIn(x.cards[id])).join("");
+  const block = statusHtml(lang, x, a) + String(topItems(departureItems(lang, deps, now), raw(esc(c.live.boardTitle)))) + railLinesHtml(lang, x.slug, a);
   const links: readonly JumpLink[] = [
     { target: anchor("board"), label: raw(esc(c.live.boardTitle)), count: deps.length === 0 ? 0 : null },
     { target: anchor("lifts"), label: raw(esc(c.live.liftsTitle)), count: x.lifts?.units ?? 0 },
     { target: anchor("platforms"), label: raw(esc(c.platforms.title)), count: x.hasPlatforms ? null : 0 },
     { target: anchor("alerts"), label: raw(esc(c.live.alertsTitle)), count: x.alerts ?? 0 },
   ];
-  const guarded = kept.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${block}</div>` : block;
-  return `<div class="pagefirst" id="page-first">` + guarded + x.lead + pageSourcesHtml(lang, names) + String(jumpLinks(links, raw(esc(c.page.jump)))) + `</div><!--/page-first-->`;
+  const guarded = namesSource(credits) ? `<div class="pagefirst__now" data-nosnippet>${block}</div>` : block;
+  return `<div class="pagefirst" id="page-first">` + guarded + x.lead + String(jumpLinks(links, raw(esc(c.page.jump)))) + credits + `</div><!--/page-first-->`;
 }

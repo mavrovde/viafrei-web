@@ -6,7 +6,7 @@ import { junctionNameHtml } from "../../blocks/junction-name.js";
 import { listHtml } from "../../blocks/motorway-card.js";
 import { keptOf, type PageYou, youListHtml } from "../../blocks/motorway-you.js";
 import { pointOf } from "../../blocks/osm-near.js";
-import { lineHtml, PAGE_ROWS, phonePage } from "../../lib/card-rows.js";
+import { PAGE_ROWS, phonePage } from "../../lib/card-rows.js";
 import { isObj, nonBlank } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { moreFold } from "../../shared/folds.js";
@@ -22,9 +22,9 @@ export function listMore(lang: Lang, lis: readonly string[], first = CARD_FIRST,
   // `cls`: a card's second list (OpenStreetMap's rows) in a list of its own class, which the card pager never reads as the card's
   const ul = (rows: readonly string[]): string => (cls === null ? listHtml(rows) : `<ul class="${cls}">${rows.join("")}</ul>`);
   // a card's own list gets a phone's page from the pager (`pageCard`), which reads its rows again
-  const page = cls === null ? { rows: lis.slice(0, first).join(""), hidden: "", fold: "" } : phonePage(lang, lis.slice(0, first), lis.length > first);
+  const page = cls === null ? { rows: lis.slice(0, first).join(""), fold: "" } : phonePage(lang, lis.slice(0, first), lis.length > first);
   if (lis.length <= first) return ul([page.rows]) + page.fold;
-  return ul([page.rows]) + moreFold(lineHtml(lang, esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: lis.length })), page.hidden), ul(lis.slice(first)), "mwk__more");
+  return ul([page.rows]) + moreFold(esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: lis.length })), ul(lis.slice(first)), "mwk__more");
 }
 
 /** A card's list of `sites` as their rows `lis`: on a page rendered for a position in the travel order around it (D13), else as given. */

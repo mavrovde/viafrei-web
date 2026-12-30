@@ -185,11 +185,9 @@
    real desktop's render delay of 1.9-3.4 s at p75 on the station, the place and the home (RUM, 2026-12-13..20).
    desk first paint: begin */
 @media (min-width: 1024px) and (scripting: enabled) {
-  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .desk__more, .sid-gate) { display: none; }
   .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
   .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > .stpage__h3 { display: none; }
-  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
-  .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
   .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):not(:has(> details.fold)).pcard { gap: var(--s-2); }
   .desk--home:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold) > .fold > .fold__summary,
   .desk--home:not([data-desk-on]) :is(#now .now__cell:has(> details.fold), #now .now__cell > section:has(> details.fold), #day .moment__lead:has(> details.fold), #day .moment__main:has(> details.fold), #tools > .wrap, #audience > .wrap, #sources .sources__grid, #sources .sources__grid > div:has(> details.fold)):has(> details.fold) > .fold > .fold__summary { display: list-item; }
@@ -201,11 +199,9 @@
   .desk--home:not([data-desk-on]) #place-ampel ol.ampel__why:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
   .desk--home:not([data-desk-on]) #day .moments > :nth-child(n+3) { display: none; }
   .desk--home:not([data-desk-on]) #day .moments:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
-  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .desk__more, .sid-gate) { display: none; }
   .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
   .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > .stpage__h3 { display: none; }
-  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
-  .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
   .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):not(:has(> details.fold)).pcard { gap: var(--s-2); }
   .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):has(> details.fold) > .fold > .fold__summary { display: list-item; }
   .desk--road:not([data-desk-on]) :is(:is(#mw-cards, .mwk-ref) > .mwk:not(#mwk-closures, #mwk-jams, #mwk-weather, #mwk-fuel):not(:has(li, tr)), #mw-rules, .motorway-faq):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
@@ -219,25 +215,21 @@
   .desk--place:not([data-desk-on]) .place__cards > .pcard:not(#pcard-roads, #pcard-warnings):has(> .pcard__fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
   .desk--place:not([data-desk-on]) #place-ampel ol.ampel__why > :nth-child(n+3) { display: none; }
   .desk--place:not([data-desk-on]) #place-ampel ol.ampel__why:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
-  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
-  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
-  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)) > .stpage__h3 { display: none; }
-  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
-  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
-  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):not(:has(> details.fold)).pcard { gap: var(--s-2); }
+  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .desk__more, .sid-gate) { display: none; }
+  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
+  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)):not(:has(> details.fold)) > .stpage__h3 { display: none; }
+  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)):not(:has(> details.fold)).pcard { gap: var(--s-2); }
   .desk--station:not([data-desk-on]) .place__cards > .pcard:has(> .pcard__fold) > .fold > .fold__summary,
-  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):has(> details.fold) > .fold > .fold__summary { display: list-item; }
+  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)):has(> details.fold) > .fold > .fold__summary { display: list-item; }
   .desk--station:not([data-desk-on]) .place__cards > .pcard:has(> .pcard__fold) > .fold:not([open])::details-content,
-  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
+  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
   .desk--station:not([data-desk-on]) .place__cards > .pcard:has(> .pcard__fold).pcard:has(> .fold:not([open])),
-  .desk--station:not([data-desk-on]) :is(:is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)), #station-sources):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
+  .desk--station:not([data-desk-on]) :is(#pcard-station-platforms, #station-facilities, #station-around, #station-connections):not(:has(li, tr)):has(> details.fold).pcard:has(> .fold:not([open])) { gap: var(--s-1); }
   .desk--station:not([data-desk-on]) #place-ampel ol.ampel__why > :nth-child(n+3) { display: none; }
   .desk--station:not([data-desk-on]) #place-ampel ol.ampel__why:has(> :nth-child(3))::after { content: ""; display: block; min-height: var(--target); }
-  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .desk__more, .sid-gate) { display: none; }
   .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold))::after { content: ""; display: block; min-height: var(--target); }
   .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > .stpage__h3 { display: none; }
-  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > .stpage__sources:has(> .stpage__keep) { display: grid; }
-  .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)) > .stpage__sources > :not(.stpage__keep) { display: none; }
   .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):not(:has(> details.fold)).pcard { gap: var(--s-2); }
   .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):has(> details.fold) > .fold > .fold__summary { display: list-item; }
   .desk--connect:not([data-desk-on]) :is(#answers > .wrap, #sources > .wrap, #asks > .wrap):has(> details.fold) > .fold:not([open])::details-content { content-visibility: hidden; }
@@ -404,7 +396,7 @@
   .desk--connect .asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); align-items: start; }
 }
 /* #1180: the top items after the phone's three (`TOP_ITEMS_DESK` in `@viafrei/design`) stand on a desktop only. */
-@media (max-width: 1023.98px) { .topitems__extra, .pagefirst__lines--desk { display: none; } }
+@media (max-width: 1023.98px) { .topitems__extra { display: none; } }
 /* #1180: below 1024 px the columns are `display: contents`, but a selector still sees them: `.block + .block` no longer
    reaches the connect block across its column, so its rule is said here (the phone's line above "Loslegen", as before) */
 @media (max-width: 1023.98px) { .desk--home > .desk__col--now:has(> .block:last-child) + .desk__col--ask > .desk__stick > .block:first-child { border-top: 1px solid var(--line); } }
@@ -415,15 +407,12 @@
 @media (min-width: 1024px) {
   /* #54: the SID consent step (`.sid-gate`, its figures arrive inside it) is an action the visitor takes on the page:
      a folded card keeps it in view, or at 1024 px and up the step stood hidden under "alle N anzeigen" */
-  .desk [data-desk="folded"] > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate) { display: none; }
+  .desk [data-desk="folded"] > :not(.pcard__head, .motorway__h3, h2, h3, .sources__line, .desk__more, .sid-gate) { display: none; }
   /* a station card's group heads (`.stpage__h3`) head rows that are folded: they fold with them */
   .desk [data-desk="folded"] > .stpage__h3 { display: none; }
-  /* the station's register folded: the lines kept in view beside data (FS4, `mustShow`) stand, the others fold */
-  .desk [data-desk="folded"] > .stpage__sources:has(> .stpage__keep) { display: grid; }
-  .desk [data-desk="folded"] > .stpage__sources > :not(.stpage__keep) { display: none; }
   .desk [data-desk="folded"].pcard { gap: var(--s-2); }
   .desk .desk__cut { display: none; }
-  /* a card closed by its own fold (#1176): its summary — the label and the FS3 line — stands again, its body only when open */
+  /* a card closed by its own fold (#1176): its summary stands again, its body only when open */
   .desk [data-desk="native"] > .fold > .fold__summary { display: list-item; }
   .desk [data-desk="native"] > .fold:not([open])::details-content { content-visibility: hidden; }
   .desk [data-desk="native"].pcard:has(> .fold:not([open])) { gap: var(--s-1); }

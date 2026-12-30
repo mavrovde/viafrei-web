@@ -46,9 +46,9 @@
   },
   "sources": {
     "old": "Állapot: {t}, elavult lehet",
-    "credits": "Adatok: {list}",
     "creditsMore": "Források és licencek",
-    "overview": "Az áttekintés forrásai"
+    "consumer": "kizárólag fogyasztói tájékoztatásra",
+    "uncertain": "pontatlan, hiányos vagy elavult lehet"
   },
   "refreshed": {
     "ago": "frissítve {t}",
@@ -449,7 +449,6 @@
       "desc": "{road}: {a} – {b}, sematikusan a csomópontjain át rajzolva, a bejelentett lezárásokkal, útépítésekkel és dugókkal.",
       "schematic": "Sematikus: a vonal a Location Code List pontjait köti össze sorrendjükben – nem méretarányos, nem navigációs térkép. Ahol a listában hézag van, ott a vonal is megszakad.",
       "gap": "Megszakad a(z) {a} – {b} szakaszon: a Location Code List itt nem ad meg nyomvonalat, ezért ott nem rajzolunk vonalat.",
-      "sources": "A térkép forrásai",
       "legend": "Jelmagyarázat",
       "closure": "Lezárás",
       "roadworks": "Útépítés",
@@ -491,7 +490,6 @@
       "address": "Cím",
       "how": "Így csatlakoztathatja",
       "example": "Például",
-      "source": "Forrás: {s}",
       "qJams": "Vannak most dugók a(z) {road} autópályán?",
       "aJams": "Igen, {jams}. Első: {where} (állapot: {t}).",
       "delay": "+{m} perc",
@@ -2005,7 +2003,6 @@
     "free": "szabad",
     "noLive": "Ez az üzemeltető nem tesz közzé élő állapotot: nem ismert, hogy egy töltőpont szabad-e.",
     "nearCharging": "Töltőállomások a közelben",
-    "sources": "Források",
     "occupied": "foglalt",
     "outOfOrder": "üzemen kívül",
     "staleOnly": "állapot ideje: {t} — esetleg elavult",
@@ -2071,7 +2068,6 @@
     "more": "További közlemények: {n}",
     "stand": "Állapot: {t}",
     "places": "Települések a(z) {road} út mentén",
-    "sources": "Források",
     "title": "{road} {place}: aktuális lezárások és útépítések",
     "titleNoPlace": "{road}: aktuális lezárások és útépítések",
     "facts": {

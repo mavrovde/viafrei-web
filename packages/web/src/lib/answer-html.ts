@@ -70,9 +70,10 @@ const SHARE_ALIKE_NOTE = /^Diese Angaben stehen unter (CC BY-SA) \(Share-alike\)
  */
 function noteHtml(lang: Lang, n: AskNote): string {
   const sa = showsOriginal(lang) ? null : SHARE_ALIKE_NOTE.exec(n.text);
-  if (sa === null) return `<p class="qa-answer__note"${n.lang === null ? "" : ` lang="${escQuoted(n.lang)}"`}>${escQuoted(n.text)}</p>`;
+  // the licence our adaptation is passed on under stands with the credits, as the offers do
+  if (sa === null) return `<p class="qa-answer__note${SHARE_ALIKE_NOTE.test(n.text) ? " qa-answer__offer" : ""}"${n.lang === null ? "" : ` lang="${escQuoted(n.lang)}"`}>${escQuoted(n.text)}</p>`;
   const licence = `<a href="${escQuoted(sa[3] ?? "")}" rel="license noopener noreferrer">${escQuoted(sa[2] ?? "")}</a>`;
-  return `<p class="qa-answer__note" lang="${lang}">${escQuoted(t(lang, "ask.shareAlike", { source: sa[1] ?? "", licence: "\u0000" })).replace("\u0000", () => licence)}</p>`;
+  return `<p class="qa-answer__note qa-answer__offer" lang="${lang}">${escQuoted(t(lang, "ask.shareAlike", { source: sa[1] ?? "", licence: "\u0000" })).replace("\u0000", () => licence)}</p>`;
 }
 
 /**
@@ -86,8 +87,8 @@ export function answerCreditsHtml(lang: Lang, e: AskEntry): string {
   const known = credits.every((c): c is Credit => c !== undefined) ? credits : null;
   const creditBlock =
     known !== null
-      ? `<ul class="credits qa-answer__credits">${known.map((c) => registerCreditHtml(c, lang, { summarised: e.projection.summarised === true })).join("")}</ul>`
-      : `<p class="qa-answer__credits live-ask__credit" lang="de">${escQuoted(e.projection.attribution)}</p>`;
+      ? `<ul class="credits">${known.map((c) => registerCreditHtml(c, lang, { summarised: e.projection.summarised === true })).join("")}</ul>`
+      : `<p class="credit" lang="de" data-lang="${lang}">${escQuoted(e.projection.attribution)}</p>`;
   // A legal note the register already prints under its credit line (the condition) is not printed twice.
   const notes = (e.projection.notes ?? []).filter((n) => !(known ?? []).some((c) => c.condition === n.text));
   return creditBlock + notes.map((n) => noteHtml(lang, n)).join("") + offerHtml(lang, e.projection.sources);

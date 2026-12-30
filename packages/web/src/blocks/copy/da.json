@@ -46,9 +46,9 @@
   },
   "sources": {
     "old": "Pr. {t}, muligvis forældet",
-    "credits": "Data: {list}",
     "creditsMore": "Kilder og licenser",
-    "overview": "Kilder til denne oversigt"
+    "consumer": "kun til forbrugerinformation",
+    "uncertain": "kan være unøjagtigt, ufuldstændigt eller forældet"
   },
   "refreshed": {
     "ago": "opdateret {t}",
@@ -449,7 +449,6 @@
       "desc": "{road} fra {a} til {b}, tegnet skematisk gennem tilslutningsanlæggene, med de meldte spærringer, vejarbejder og køer.",
       "schematic": "Skematisk: linjen forbinder punkterne i Location Code List i deres rækkefølge – ikke målfast, intet navigationskort. Hvor listen har et hul, er linjen også afbrudt.",
       "gap": "Afbrudt mellem {a} og {b}: Location Code List angiver intet forløb derimellem, så vi tegner ingen linje dér.",
-      "sources": "Kortets kilder",
       "legend": "Signaturforklaring",
       "closure": "Spærring",
       "roadworks": "Vejarbejde",
@@ -491,7 +490,6 @@
       "address": "Adresse",
       "how": "Sådan forbinder du den",
       "example": "For eksempel",
-      "source": "Kilde: {s}",
       "qJams": "Er der kø på {road} lige nu?",
       "aJams": "Ja, {jams}. Først: {where} (pr. {t}).",
       "delay": "+{m} min.",
@@ -2005,7 +2003,6 @@
     "free": "ledig",
     "noLive": "Denne operatør offentliggør ingen live-status: om et ladepunkt er ledigt, er ukendt.",
     "nearCharging": "Ladestationer i nærheden",
-    "sources": "Kilder",
     "occupied": "optaget",
     "outOfOrder": "ude af drift",
     "staleOnly": "status fra {t} — måske forældet",
@@ -2071,7 +2068,6 @@
     "more": "Flere meldinger: {n}",
     "stand": "Status {t}",
     "places": "Steder ved {road}",
-    "sources": "Kilder",
     "title": "{road} {place}: aktuelle spærringer og vejarbejde",
     "titleNoPlace": "{road}: aktuelle spærringer og vejarbejde",
     "facts": {

@@ -31,14 +31,13 @@ const PRINTED: Readonly<Record<string, (meta: NowMeta) => string>> = {
   creditsOf: (meta) => credits.creditsOf({ lang: "de", meta }),
   tileCredits: (meta) => credits.tileCredits({ lang: "de", meta }, meta.attribution),
   creditsOfSeveral: (meta) => credits.creditsOfSeveral("de", [{ ...META, attribution: [], notes: note(), notesByFamily: {} }, meta], meta.attribution),
-  inlineCredits: (meta) => credits.inlineCredits({ lang: "de", meta }, meta.attribution),
   summaryCredit: (meta) => [A, B].map((of) => credits.summaryCredit("de", "marks", "line", { meta, source: of })).join(""),
   prescribedCredit: (meta) => [A, B].map((a) => credits.prescribedCredit({ lang: "de", meta }, a, NOW)).join(""),
   creditedRows: (meta) => credits.creditedRows({ lang: "de", meta }, meta.attribution, (line) => meta.attribution.map(line).join("")),
   pricesCredit: (meta) => credits.pricesCredit("de", A, null, [...meta.notes.condition, ...meta.notes.purpose]),
 };
-/** What prints no line of an answer: it chooses sources or notes, prints the register's own line, or repeats one without a note, short. */
-const OTHERS = ["notesOf", "notesOfLine", "oncePerFamily", "oncePerText", "withNotesOf", "withoutNotes", "withoutUnowned", "registerCreditHtml", "shortCredit"];
+/** What prints no line of an answer: it chooses sources or notes, or prints the register's own line. */
+const OTHERS = ["notesOf", "notesOfLine", "oncePerFamily", "oncePerText", "withNotesOf", "withoutNotes", "withoutUnowned", "registerCreditHtml"];
 
 describe("each function that prints a line prints its notes", () => {
   it("none is left out of this test", () => {
@@ -94,10 +93,10 @@ describe("each function that prints a line prints its notes", () => {
 describe("no other module writes a line", () => {
   const src = join(import.meta.dirname, "..", "src");
   /**
-   * `blocks/common.ts` reads such a line and writes none. The others are finished lines of map bases, whose words their
-   * publisher prescribes and which come with no note, and the home's list that repeats lines its tiles print.
+   * Finished lines of map bases, whose words their publisher prescribes and which come with no note, and the line of a live
+   * answer whose sources the register does not hold.
    */
-  const FIXED = ["blocks/common.ts", "components/Sources.astro", "features/live-map/credits.ts", "generated/vg2500.ts"];
+  const FIXED = ["features/live-map/credits.ts", "generated/vg2500.ts", "lib/answer-html.ts"];
   it("by the design system's frame of the design system or by its own markup", () => {
     const writes = readdirSync(src, { recursive: true, encoding: "utf8" })
       .filter((f) => /\.(?:ts|astro)$/u.test(f) && f !== join("shared", "credit-lines.ts"))
@@ -142,7 +141,9 @@ describe("on every page kind with lists", () => {
           return families === undefined || text(link!) === ours ? [] : [{ line: text(el), families: [...families] }];
         });
         expect(lines.length, page).toBeGreaterThan(0);
-        expect(lines.filter((l) => !l.families.some((f) => l.line.includes(noteOf(f)))).map((l) => l.line), page).toEqual([]);
+        // a map's line of sources is finished as it is written: its notes stand in view beside it
+        const inView = all(html, ".sources__note").map(text).join(" ");
+        expect(lines.filter((l) => !l.families.some((f) => l.line.includes(noteOf(f)) || inView.includes(noteOf(f)))).map((l) => l.line), page).toEqual([]);
       }
     } finally {
       vi.useRealTimers();

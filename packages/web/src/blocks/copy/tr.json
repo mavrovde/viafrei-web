@@ -46,9 +46,9 @@
   },
   "sources": {
     "old": "{t} itibarıyla, güncel olmayabilir",
-    "credits": "Veriler: {list}",
     "creditsMore": "Kaynaklar ve lisanslar",
-    "overview": "Bu genel bakışın kaynakları"
+    "consumer": "yalnızca tüketici bilgisi içindir",
+    "uncertain": "hatalı, eksik veya güncelliğini yitirmiş olabilir"
   },
   "refreshed": {
     "ago": "güncelleme: {t}",
@@ -449,7 +449,6 @@
       "desc": "{a} ile {b} arasındaki {road}, kavşakları üzerinden şematik olarak çizilmiş; bildirilen kapanmalar, yol çalışmaları ve trafik sıkışıklıklarıyla.",
       "schematic": "Şematik: çizgi, Location Code List noktalarını sırasıyla birleştirir – ölçekli değildir, navigasyon haritası değildir. Listede boşluk olan yerde çizgi de kesilir.",
       "gap": "{a} ile {b} arasında kesinti: Location Code List bu aralıkta bir güzergâh vermiyor, bu yüzden çizgi çizmiyoruz.",
-      "sources": "Haritanın kaynakları",
       "legend": "Açıklama",
       "closure": "Kapanma",
       "roadworks": "Yol çalışması",
@@ -491,7 +490,6 @@
       "address": "Adres",
       "how": "Nasıl bağlanır",
       "example": "Örneğin",
-      "source": "Kaynak: {s}",
       "qJams": "{road} üzerinde şu anda trafik sıkışıklığı var mı?",
       "aJams": "Evet, {jams}. İlki: {where} ({t} itibarıyla).",
       "delay": "+{m} dk",
@@ -2005,7 +2003,6 @@
     "free": "boş",
     "noLive": "Bu işletmeci canlı durum yayımlamıyor: bir şarj noktasının boş olup olmadığı bilinmiyor.",
     "nearCharging": "Yakındaki şarj istasyonları",
-    "sources": "Kaynaklar",
     "occupied": "dolu",
     "outOfOrder": "arızalı",
     "staleOnly": "{t} tarihli durum — güncel olmayabilir",
@@ -2071,7 +2068,6 @@
     "more": "Diğer bildirimler: {n}",
     "stand": "{t} itibarıyla",
     "places": "{road} üzerindeki yerler",
-    "sources": "Kaynaklar",
     "title": "{road} {place}: güncel kapanmalar ve yol çalışmaları",
     "titleNoPlace": "{road}: güncel kapanmalar ve yol çalışmaları",
     "facts": {

@@ -50,9 +50,9 @@
   },
   "sources": {
     "old": "Date: {t}, pot fi depășite",
-    "credits": "Date: {list}",
     "creditsMore": "Surse și licențe",
-    "overview": "Sursele acestei prezentări"
+    "consumer": "doar pentru informarea consumatorilor",
+    "uncertain": "datele pot fi inexacte, incomplete sau neactualizate"
   },
   "refreshed": {
     "ago": "actualizat {t}",
@@ -461,7 +461,6 @@
       "desc": "{road} de la {a} la {b}, desenată schematic prin nodurile sale, cu închiderile, lucrările și ambuteiajele raportate.",
       "schematic": "Schematic: linia unește punctele din Location Code List în ordinea lor – nu la scară, nu o hartă de navigație. Unde lista are un gol, și linia este întreruptă.",
       "gap": "Întrerupt între {a} și {b}: pe această porțiune Location Code List nu indică un traseu, așa că nu desenăm nicio linie.",
-      "sources": "Sursele hărții",
       "legend": "Legendă",
       "closure": "Închidere",
       "roadworks": "Lucrări",
@@ -503,7 +502,6 @@
       "address": "Adresă",
       "how": "Cum îl conectezi",
       "example": "De exemplu",
-      "source": "Sursa: {s}",
       "qJams": "Sunt ambuteiaje pe {road} acum?",
       "aJams": "Da, {jams}. Primul: {where} (situația la {t}).",
       "delay": "+{m} min",
@@ -2062,7 +2060,6 @@
     "free": "liber",
     "noLive": "Acest operator nu publică starea în timp real: nu se știe dacă un punct de încărcare este liber.",
     "nearCharging": "Stații de încărcare în apropiere",
-    "sources": "Surse",
     "occupied": "ocupat",
     "outOfOrder": "defect",
     "staleOnly": "stare de la {t} — posibil depășită",
@@ -2128,7 +2125,6 @@
     "more": "Alte anunțuri: {n}",
     "stand": "La {t}",
     "places": "Localități pe drumul {road}",
-    "sources": "Surse",
     "title": "{road} {place}: închideri și lucrări acum",
     "titleNoPlace": "{road}: închideri și lucrări acum",
     "facts": {

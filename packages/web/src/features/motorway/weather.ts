@@ -9,6 +9,7 @@ import { cardHtml, freshHtml, listHtml, warningsFreshHtml, unreadCard } from "..
 import { englishOf, germanFoldHtml, hazardWord } from "../../blocks/weather-words.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { numberFormat } from "../../lib/intl-formats.js";
+import { creditsOfAnswer } from "../../shared/answer-credits.js";
 import { anyText, arr, isObj } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { staleOf } from "./card-parts.js";
@@ -64,7 +65,7 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
   if (r === null || rows === null) return cardHtml(lang, "weather", c.cards.kind.weather, null, r === null ? "" : warningsFreshHtml(lang, r, now), `<p class="motorway__error">${esc(c.weather.error)}</p>`);
   // old warnings and none listed: no "none", and no count, so the card is never laid among the quiet ones
   const old = oldWarningsOf(r);
-  if (rows.length === 0 && old !== null) return cardHtml(lang, "weather", c.cards.kind.weather, null, warningsFreshHtml(lang, r, now), `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.weatherStale)}</p>${r.stale ? "" : staleOf(lang, r)}`);
+  if (rows.length === 0 && old !== null) return cardHtml(lang, "weather", c.cards.kind.weather, null, warningsFreshHtml(lang, r, now), `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.weatherStale)}</p>${r.stale ? "" : staleOf(lang, r)}${creditsOfAnswer(lang, r)}`);
   const body =
     rows.length === 0
       ? `<p class="pcard__note">${esc(saidOr(lang, { gap: gapIn(r) }, c.weather.none))}</p>`
@@ -78,7 +79,7 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
             return `<li id="mw-w${String(i)}">${said.head}${level === "" ? "" : ` · <strong>${esc(level)}</strong>`}${until}${stretch}${said.more}</li>`;
           })
           .join("")}</ul>`;
-  return cardHtml(lang, "weather", c.cards.kind.weather, rows.length === 0 && gapIn(r) ? null : rows.length, warningsFreshHtml(lang, r, now), body + staleOf(lang, r));
+  return cardHtml(lang, "weather", c.cards.kind.weather, rows.length === 0 && gapIn(r) ? null : rows.length, warningsFreshHtml(lang, r, now), body + staleOf(lang, r) + creditsOfAnswer(lang, r));
 }
 
 /**
@@ -111,5 +112,5 @@ export function roadWeatherCard(lang: Lang, r: BlockRead | null, now: Date): str
     const at = s.junction === null ? "" : `, ${esc(BLOCKS_COPY[lang].mw.parking.at.replace("{junction}", "\u0000"))}`.replace("\u0000", () => junctionNameHtml(lang, s.junction!.name));
     return `<li id="mw-rw${String(i)}">${junctionNameHtml(lang, s.name)} (${esc(seg)}${at}) · ${esc(fill(c.next, { t: berlinWhen(lang, next, now), cls, temp }))}${air}${isObj(s.location) && typeof s.location.lat === "number" && typeof s.location.lon === "number" ? mapPart(lang, s.location.lat, s.location.lon) : ""}</li>`;
   });
-  return cardHtml(lang, "roadweather", BLOCKS_COPY[lang].mw.cards.kind.roadweather, rows.length, freshHtml(lang, r, now), note + listHtml(items) + staleOf(lang, r), { foot: `<p class="motorway__note">${esc(c.slipNote)} ${esc(c.point)}</p>` });
+  return cardHtml(lang, "roadweather", BLOCKS_COPY[lang].mw.cards.kind.roadweather, rows.length, freshHtml(lang, r, now), note + listHtml(items) + staleOf(lang, r), { foot: `<p class="motorway__note">${esc(c.slipNote)} ${esc(c.point)}</p>${creditsOfAnswer(lang, r)}` });
 }

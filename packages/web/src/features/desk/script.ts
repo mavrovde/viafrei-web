@@ -6,7 +6,7 @@
  *   1. **Collapse.** The sections named by the page's `fold` selector stand as their head, their count and their
  *      sources line, with one "alle N anzeigen" button (`aria-expanded`, `aria-controls`); the lists named by `cap` show
  *      their first rows (the rest carry `desk__cut`) and the same button. A section holding its own fold (a place's card,
- *      #1176) is closed by that native `<details>` instead (`data-desk="native"`), whose summary carries the FS3 line. What must be seen is never in either selector (a road's closures
+ *      #1176) is closed by that native `<details>` instead (`data-desk="native"`). What must be seen is never in either selector (a road's closures
  *      and jams, its DWD warnings, the fuel card, FS-2026-11-06: fuel never folds), and a credit line folds only WITH its
  *      data: the sources line of a folded section stays in view, the rest of its credits go with its rows. Without a
  *      script, or below 1024 px, every section stands whole, as before.

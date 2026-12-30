@@ -147,7 +147,7 @@ describe("the motorway page's example answer", () => {
     const parking = parks([{ sourceFamily: "p1", alsoSourceFamilies: [], kind: "truck_parking", occupancy: count("o1") }], [credit("p1", "parking"), credit("o1", "parking"), credit("other", "parking")]);
     const cond = { ...parking, data: {}, stale: true };
     const qa = askExamples("de", { road: "A1", cond, list: null, counts: { closures: 0, jams: 0, roadworks: 0 } as never, reports: [], planned: null, junctions: null, truck: truckSpaceOf(parking, []), parking }, NOW);
-    expect(qa.map((x) => x.by)).toContain("Zeile p1 · Zeile o1");
+    expect(qa.map((x) => lines(x.by))).toContainEqual(["Zeile p1", "Zeile o1"]);
   });
 
   it("credits the source of every fast charger it counts, none of a slower site", () => {
@@ -155,7 +155,7 @@ describe("the motorway page's example answer", () => {
     const site = (sourceFamily: string, maxPowerKw: number) => ({ siteId: sourceFamily, name: `Ladepark ${sourceFamily}`, sourceFamily, maxPowerKw });
     const read = { ...from, data: { sites: [site("s1", 150), site("s2", 300), site("s3", 22)] } };
     const qa = askExamples("de", { road: "A1", cond: { ...from, data: {}, stale: true }, list: null, counts: { closures: 0, jams: 0, roadworks: 0 } as never, reports: [], planned: null, junctions: null, fast: fastChargingOf(read), charging: read }, NOW);
-    expect(qa.map((x) => x.by)).toContain("Zeile s1 · Zeile s2");
+    expect(qa.map((x) => lines(x.by))).toContainEqual(["Zeile s1", "Zeile s2"]);
   });
 });
 
@@ -166,19 +166,8 @@ describe("the motorway page's example of fast chargers", () => {
     return askHtml("de", { road: "A1", cond: { ...from, data: {}, stale: true }, list: null, counts: { closures: 0, jams: 0, roadworks: 0 } as never, reports: [], planned: null, junctions: null, fast: fastChargingOf(read), charging: read }, NOW);
   };
 
-  it("names one or two sources whole in its source line", () => {
-    for (const families of [["a"], ["a", "b"]]) {
-      const html = block(families);
-      expect(text(first(html, "p.motorway__src")!)).toBe(`Quelle: ${families.map((f) => `Ladepunkte: Betreiber ${f} via Mobilithek, CC0 1.0`).join(" · ")}`);
-      expect(all(html, "details.sources")).toHaveLength(0);
-    }
-  });
-
-  it("names more by their publishers in view, each whole line behind the cards' fold", () => {
-    const html = block(["a", "b", "c"]);
-    expect(text(first(html, "div.motorway__src .sources__line")!)).toBe("Daten: Betreiber a, Betreiber b, Betreiber c");
-    expect(lines(first(html, "div.motorway__src details.sources")!)).toEqual(["a", "b", "c"].map((f) => `Ladepunkte: Betreiber ${f} via Mobilithek, CC0 1.0`));
-    expect(all(html, ".credit")).toHaveLength(3);
+  it("credits each of them by its whole line", () => {
+    for (const families of [["a"], ["a", "b"], ["a", "b", "c"]]) expect(lines(block(families)).filter((x) => x.startsWith("Ladepunkte: "))).toEqual(families.map((f) => `Ladepunkte: Betreiber ${f} via Mobilithek, CC0 1.0`));
   });
 });
 

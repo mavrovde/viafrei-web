@@ -103,24 +103,9 @@ describe("the length and the weight (#1176 AC 3, AC 4)", () => {
     // the fuel card never folds: its prices, sample and MTS-K note may not (#423)
     for (const c of cards.slice(1)) expect(c, c.id).toMatchObject({ folds: c.rows || c.id === "pcard-fuel" ? 0 : 1, open: false });
     expect(cards.filter((c) => c.rows).length, "cards with rows").toBeGreaterThan(5);
-    // FS-2026-11-06: a folded card's credit lines fold WITH its data (FS1); a card whose data stands outside its fold — its
-    // badge, or its count in the jump links — keeps its ALWAYS_SHOWN and condition lines under the fold, in view (FS4)
-    const judged = await page.locator("article.pcard").evaluateAll((els) =>
-      els
-        .filter((e) => e.querySelector(":scope details.pcard__fold") !== null)
-        .map((e) => ({
-          id: e.id,
-          outside: e.querySelector(".pcard__badge") !== null || document.querySelector(`a.jumps__chip[href="#${e.id}"] .jumps__n`) !== null,
-          folded: e.querySelectorAll("details.pcard__fold p.credit").length,
-          conditionsFolded: e.querySelectorAll("details.pcard__fold p.credit[class*='credit--'], details.pcard__fold .credit__note").length,
-          named: e.querySelector(":scope details.pcard__fold > summary .fold__sources") !== null,
-        })),
-    );
-    for (const c of judged) if (c.outside) expect(c.conditionsFolded, c.id).toBe(0);
-    // FS3: every folded card that credits anyone names its publishers in its summary
-    for (const c of judged) if (c.folded > 0) expect(c.named, c.id).toBe(true);
-    const lifted = page.locator("details.pcard__fold + footer.pcard__foot p.credit");
-    for (let i = 0; i < (await lifted.count()); i++) expect(await lifted.nth(i).isVisible()).toBe(true);
+    // a folded card's line of sources folds with its data
+    const apart = await page.locator("article.pcard").evaluateAll((els) => els.filter((e) => e.querySelector("details.pcard__fold") !== null && e.querySelector("footer.sources__line") !== null && e.querySelector("details.pcard__fold footer.sources__line") === null).map((e) => e.id));
+    expect(apart).toEqual([]);
     const second = page.locator(`#${cards.slice(1).find((c) => c.folds === 1)!.id}`);
     expect(await second.locator(".pcard__title").isVisible(), "a folded card's head stands").toBe(true);
     const body = second.locator("details.pcard__fold > :not(summary)").first();

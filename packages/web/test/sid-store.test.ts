@@ -471,7 +471,7 @@ describe("no figure without the licence notice (owner 2026-12-22)", () => {
   const row = { id: "sid:1", name: "Rastplatz Sidfeld", kind: "truck", occupancy: { state: "open", free: 17, total: 40 } };
   const CREDIT = '<p class="credit">Quelle</p>';
 
-  it.each([...LIVE_LANGS])("%s: the figures' block carries the condition note, the accepted terms with their link and the terms' own purpose, before the source line", (lang) => {
+  it.each([...LIVE_LANGS])("%s: the figures' block carries the condition note, the accepted terms with their link and the terms' own purpose, before the line of sources", (lang) => {
     const html = sidFiguresHtml(lang, [row], CREDIT);
     expect(all(html, ".sid-figures li")).toHaveLength(1);
     // the two sentences are the one source each: the ruling's note and the notice, whole
@@ -492,8 +492,8 @@ describe("no figure without the licence notice (owner 2026-12-22)", () => {
     expect(text(notice[0]!)).toContain(b!.trim());
     // inside the card's block, between the figures and their source line
     expect(html.indexOf("sid-notice")).toBeGreaterThan(html.indexOf("</ul>"));
-    expect(html.indexOf("sid-notice")).toBeLessThan(html.indexOf(CREDIT));
-    expect(html.endsWith(`${CREDIT}</div>`)).toBe(true);
+    expect(html.indexOf("sid-notice")).toBeLessThan(html.indexOf("sources__line"));
+    expect(html.endsWith("</footer></div>")).toBe(true);
   });
 
   it("the German purpose is the terms' sentence on occupied space, free spaces and driving and rest times", () => {

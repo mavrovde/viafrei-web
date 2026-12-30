@@ -33,7 +33,7 @@ import { energyPath, isEnergySlug } from "../site/energy.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { isLang } from "../i18n/index.js";
 import { olderPricesText, refreshedHtml } from "../shared/refreshed.js";
-import { blockReadOf, contextOf, sourcesFoot, type BlockRead } from "./common.js";
+import { blockReadOf, contextOf, type BlockRead } from "./common.js";
 import { creditsOfSeveral } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { energyLead, familiesOf } from "./energy-lead.js";
@@ -173,7 +173,7 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
     slot +
     nearHtml(lang, near.map((n) => n.site)) +
     `<p class="energypage__all"><a href="${esc(pathFor("fuel", lang))}">${esc(e.allFuel)}</a></p>` +
-    `<h2>${esc(e.sources)}</h2><div class="energypage__sources">${sourcesFoot(lang, credits)}</div>` +
+    `<div class="energypage__sources">${credits}</div>` +
     `</section>`
   );
 }

@@ -31,10 +31,8 @@ interface Props {
   level?: 3 | 4;
   /** The surface, for the "works only with ViaFrei connected" note under the answer (#1001) and its click's `source`. */
   source: ConnectSource;
-  /** The examples page: the credit lines by #1120's sources rule (`CreditList`). */
-  foldCredits?: boolean;
 }
-const { lang, e, level = 3, source, foldCredits = false } = Astro.props;
+const { lang, e, level = 3, source } = Astro.props;
 const HOLE = "\u0000";
 type Part = { readonly text: string; readonly name: boolean };
 const withNames = (key: Parameters<typeof t>[1]): readonly Part[] => {
@@ -81,7 +79,7 @@ const H = level === 4 ? "h4" : "h3";
   {live === null && (
     <div class="answer__card">
     {recorded !== null && <p class="answer__note">{t(lang, `connectPage.live.${recorded.key}.note`)}</p>}
-    <CreditList lang={lang} credits={credits} class="credits" fold={foldCredits} />
+    <CreditList lang={lang} credits={credits} />
     {offer !== "" && <Fragment set:html={offer} />}
     </div>
   )}

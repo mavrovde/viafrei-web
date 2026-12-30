@@ -1,7 +1,6 @@
 /** What every block shares: which rows and sources an answer still states, how old it is said to be, whether a lamp may be green, and which credits stand in view. */
 import { describe, expect, it } from "vitest";
-import { esc } from "@viafrei/design";
-import { atOf, berlinWhen, berlinWhenDay, blockReadOf, contextOf, creditedFamilies, familiesOfRow, instant, lacksSources, lampOn, leavesOut, mustShow, oldLampsOf, oldWarningsOf, oldWarningsReason, readAt, readBlock, shownOccupancy, sourceNameOf, sourcesFoot, speedRowsOn, staleHtml, staleNote, staleSourcesHtml, withRows, type BlockRead } from "../src/blocks/common.js";
+import { atOf, berlinWhen, berlinWhenDay, blockReadOf, contextOf, creditedFamilies, familiesOfRow, instant, lacksSources, lampOn, leavesOut, oldLampsOf, oldWarningsOf, oldWarningsReason, readAt, readBlock, shownOccupancy, sourceNameOf, speedRowsOn, staleHtml, staleNote, staleSourcesHtml, withRows, type BlockRead } from "../src/blocks/common.js";
 import type { ApiCache } from "../src/api/cache.js";
 import { cacheOf, type Row } from "./fixtures/fuel-decisions.js";
 import { answer, credit, each, hours, NOON, words } from "./fixtures/motorway-decisions.js";
@@ -158,40 +157,5 @@ describe("old data is called old", () => {
     const [now, kept, old, other] = [of([age("autobahn", null, false)]), of(undefined, true), of([age("x", null, false), age("autobahn", null)]), of([age("x", null)])];
     expect([now, kept, old, other, of(undefined)].map(oldLampsOf)).toEqual([false, true, true, false, false]);
     expect([lampOn(now, "green"), lampOn(old, "green"), lampOn(old, "red"), lampOn(old, null)]).toEqual(["green", null, "red", null]);
-  });
-});
-
-describe("the credits under a block", () => {
-  const p = (text: string, cls = "credit"): string => `<p class="${cls}">${esc(text)}</p>`;
-  const NOTE = '<p class="credit credit--note"><span class="credit__note" lang="de">Ein Hinweis</span></p>';
-  const [A, B, OSM] = [p("Daten: Amt A, CC BY 4.0"), p("Amt B, CC BY 4.0"), p("© OpenStreetMap, ODbL")];
-  /** What stands in view, and what behind the fold. */
-  const foot = (lines: string, also?: string): readonly string[] => {
-    const [open = "", folded = ""] = sourcesFoot("de", lines, also).split("<details");
-    return [words(open), words(`<details${folded}`)];
-  };
-  it("a line that must be seen: by its mark, its note or its source", () => {
-    expect([A, p("x", "credit credit--fuel"), OSM, `<p class="credit">x<span class="credit__note">y</span></p>`, `<p class="tile">class="credit credit--x"</p>`].map(mustShow)).toEqual([false, true, true, true, false]);
-  });
-  it("one line names every publisher; those that must be seen stand, the rest is folded", () => {
-    expect(foot(A + B + OSM)).toEqual(["Daten: Amt A, Amt B, © OpenStreetMap © OpenStreetMap, ODbL", "Quellen und Lizenzen Daten: Amt A, CC BY 4.0 Amt B, CC BY 4.0"]);
-    expect(foot(`${A}\n${B}`)[0]).toBe("Daten: Amt A, Amt B");
-    expect(foot(A + p("Amt A, dl-de/by-2-0"))[0]).toBe("Daten: Amt A");
-  });
-  it("nothing to fold, or something that is no line among them: as they are", () => {
-    for (const lines of ["", OSM, `lose Worte ${A}`]) expect(sourcesFoot("de", lines)).toBe(lines);
-  });
-  it("a note names no publisher; what is no credit is folded and names none", () => {
-    expect(foot(NOTE + A)).toEqual(["Daten: Amt A Ein Hinweis", "Quellen und Lizenzen Daten: Amt A, CC BY 4.0"]);
-    expect(foot(p("Unsere Lizenz", "tile__licence"))).toEqual(["", "Quellen und Lizenzen Unsere Lizenz"]);
-    expect(foot(A + p("Unsere Lizenz", "tile__licence"))[0]).toBe("Daten: Amt A");
-    expect(foot(p("") + A)[0]).toBe("Daten: Amt A");
-    expect(foot(p("Mit OpenStreetMap", "tile__licence") + A)).toEqual(["Daten: Amt A", "Quellen und Lizenzen Mit OpenStreetMap Daten: Amt A, CC BY 4.0"]);
-  });
-  it("the lines that stand above, in the card, are named first", () => expect(foot(A, `x${B}`)[0]).toBe("Daten: Amt B, Amt A"));
-  it("that data is old stands first, in view", () => {
-    const old = staleNote("de", NOON, NOON);
-    expect(foot(A + old + B)[0]).toBe("Stand 12:00, möglicherweise veraltet Daten: Amt A, Amt B");
-    expect(sourcesFoot("de", old + OSM + old)).toBe(old + old + OSM);
   });
 });

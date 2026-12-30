@@ -87,7 +87,7 @@ describe("every example question has its own answer directly beneath it", () => 
       document.querySelectorAll(".fuelasks .ask + .qa-answer").length,
       // a recorded answer carries its credit line in the document; the live fuel answer (owner 2026-12-02) carries none
       // until it is asked — its Tankerkönig line comes with the answer (fold-credits-fs.e2e.ts FS5 holds it there)
-      Array.from(document.querySelectorAll(".qa-answer:not(.qa-answer--live)")).every((a) => a.querySelector(".qa-answer__credits li") !== null),
+      Array.from(document.querySelectorAll(".qa-answer:not(.qa-answer--live)")).every((a) => a.querySelector(".credit") !== null),
     ]);
     await page.close();
     expect(moments).toBe(27);
@@ -107,7 +107,7 @@ describe("every example question has its own answer directly beneath it", () => 
         answered: p.querySelector(".ask + .qa-answer.live-ask__answer") !== null,
         tool: p.querySelector(".qa-answer__head code")?.textContent ?? "",
         time: p.querySelector(".qa-answer__head time")?.getAttribute("datetime") ?? "",
-        credits: p.querySelectorAll(".qa-answer__credits li").length,
+        credits: p.querySelectorAll(".credit").length,
       })),
     }));
     await page.close();

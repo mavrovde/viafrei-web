@@ -123,10 +123,10 @@ const pageOf = async (lang: Lang, r: Respond = {}) => {
 /** The recorder's own reading of a fragment (the fixture's), applied to the API path's. */
 const SECTIONS = /<h2>|class="(pagefirst|fuelst__wrap|energypage__nolive|energypage__site|energypage__near|lead pagelead|energypage__src)"/g;
 /** The page's sections in their order: what a driver wants to know of the site stands first (viafrei-web#358). */
-const ORDER = ["pagefirst", "lead pagelead", "h2", "fuelst__wrap", "energypage__site", "h2", "energypage__near", "energypage__src", "h2"];
+const ORDER = ["pagefirst", "lead pagelead", "h2", "fuelst__wrap", "energypage__site", "h2", "energypage__near", "energypage__src"];
 type Kept = Omit<FragmentOutline, "li" | "facts" | "factLinks" | "sections">;
-/** What the recorded page must still hold as it was; its facts are compared by their values (`factsHeld`). */
-const keptOf = (o: FragmentOutline): Kept => ({ h2: o.h2, links: [...new Set(o.links)].sort(), sources: o.sources, near: o.near, points: o.points });
+/** What the recorded page must still hold as it was, but the heading over its sources (the card's one line of them needs none); its facts are compared by their values (`factsHeld`). */
+const keptOf = (o: FragmentOutline): Kept => ({ h2: o.h2.slice(0, -1), links: [...new Set(o.links)].sort(), sources: o.sources, near: o.near, points: o.points });
 /** The values of the recorded facts, without their labels and the distance's place: each stands in the heading or the lead. */
 const factsHeld = (o: FragmentOutline, html: string): readonly string[] => {
   const said = `${text(first(html, "p.pagelead") ?? { text: "" })} ${first(html, "#energypage")?.attrs["data-h1-name"] ?? ""}`.replace(/[()]/gu, "");
@@ -355,7 +355,7 @@ describe("missing and stale data: the page says what it knows, never invents", (
   it("the sites around not answered: no list of them, and the charging card says it could not be read, never that none is near", async () => {
     const a = await pageOf("de", { listChargingOptions: () => problem(503, "unavailable") });
     expect(first(a.head.html, ".energypage__near")).toBeNull();
-    expect(outlineOf(a.head.html).h2).toEqual([BLOCKS_COPY.de.energy.points, BLOCKS_COPY.de.energy.sources]);
+    expect(outlineOf(a.head.html).h2).toEqual([BLOCKS_COPY.de.energy.points]);
     if (a.area.kind !== "ok") throw new Error(`no area: ${a.area.kind}`);
     const card = chargingCardOf(a.area.html);
     expect(card).toContain(BLOCKS_COPY.de.place.error);

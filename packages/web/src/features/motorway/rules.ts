@@ -1,6 +1,6 @@
 /** The rules of every motorway (`mw-rules`): the page's own curated lines, their review date and their credit line from the site's register. */
 import { esc } from "@viafrei/design";
-import { type BlockRead, contextOf, sourcesFoot } from "../../blocks/common.js";
+import { type BlockRead, contextOf } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import type { Attribution } from "../../shared/answer-meta.js";
 import { TAGS } from "../../lib/dates.js";
@@ -40,7 +40,7 @@ const rulesSection = (lang: Lang, body: string): string =>
 /** "On every motorway", on their index: the speed, the rescue lane and the emergency numbers, the review date and the credit line. */
 export function everyMotorwayRulesHtml(lang: Lang, r: BlockRead): string {
   const c = BLOCKS_COPY[lang].mw.rules;
-  const credit = sourcesFoot(lang, creditLines(contextOf(lang, r), [rulesAttribution()]).join(""));
+  const credit = creditLines(contextOf(lang, r), [rulesAttribution()]).join("");
   return rulesSection(
     lang,
     `<ul class="motorway__list"><li>${citedHtml(c.speed)}</li><li>${citedHtml(c.rescue)}</li><li>${citedHtml(c.numbers)}</li></ul>` +

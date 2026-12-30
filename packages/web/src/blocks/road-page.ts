@@ -377,7 +377,7 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, { 
   const shown = new Set(m.items.flatMap((i) => i.families));
   const owed = attribution.filter((a) => shown.has(a.family) || (m.places.length > 0 && a.domain !== "roads"));
   const all = [...owed, ...(lasting?.owed ?? [])];
-  const sources = all.length === 0 ? "" : `<h2 class="roadpage__group">${esc(c.sources)}</h2><div class="roadpage__sources">${creditsOfSeveral(lang, [read.meta, facts?.read.meta], all)}</div>`;
+  const sources = all.length === 0 ? "" : `<div class="roadpage__sources">${creditsOfSeveral(lang, [read.meta, facts?.read.meta], all)}</div>`;
   // the filling stations are asked for by a person's script, for every road that may have some
   const unread = known === "unread" ? `<p class="roadpage__note">${esc(c.facts.unread)}</p>` : "";
   const fuel = known === null ? "" : roadFuelSlot(lang, id);
