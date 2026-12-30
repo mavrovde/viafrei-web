@@ -1083,7 +1083,12 @@
       "stFree": "spaces available",
       "stFilling": "filling up",
       "capStatic": "{n} lorry spaces (fixed capacity, not a live figure)",
-      "pctShare": "{p} occupied"
+      "pctShare": "{p} occupied",
+      "around": "Within {d}: {n}, including private ones and those for certain groups only",
+      "reserved": "Not for everyone: {k} of {n}",
+      "nearest": "The nearest {n} are shown, there are more in this radius.",
+      "notListed": "Near the junctions, not listed here: {n}",
+      "next": "Show more car parks"
     },
     "stations": {
       "here": "this station",
@@ -2325,5 +2330,63 @@
     "plugs": "Plugs: {list}.",
     "junction": "Nearest junction: {list}.",
     "among": "{list}, among others"
+  },
+  "facts": {
+    "more": "All details",
+    "notStated": "Not stated: {list}",
+    "label": {
+      "who": "For whom",
+      "hours": "Opening hours",
+      "price": "Price",
+      "maxStay": "Longest stay",
+      "maxHeight": "Greatest height",
+      "spaces": "Spaces",
+      "bays": "Bays for disabled people",
+      "phone": "Phone",
+      "website": "Website",
+      "updated": "Details as of",
+      "read": "Last read by us",
+      "note": "Note"
+    },
+    "who": {
+      "public": "public",
+      "visitors": "for visitors",
+      "customers": "for customers",
+      "permit": "permit only",
+      "residents": "residents only",
+      "employees": "staff only",
+      "disabled": "disabled badge holders only",
+      "delivery": "for deliveries",
+      "emergency_services": "emergency services only",
+      "private": "private",
+      "not_public": "not public",
+      "other": "with a rule we do not know"
+    },
+    "vehicles": {
+      "car": "for cars",
+      "electric_car": "for electric cars",
+      "shared_car": "for car sharing",
+      "taxi": "for taxis",
+      "service_vehicle": "for service vehicles",
+      "lorry": "for lorries",
+      "coach": "for coaches",
+      "motorhome": "for motorhomes",
+      "bicycle": "for bicycles",
+      "other": "for certain vehicles only"
+    },
+    "byName": "{rule} (by its name)",
+    "always": "open around the clock",
+    "until": "open until {t}",
+    "open": "open",
+    "closed": "closed",
+    "opens": "closed, opens {t}",
+    "holidays": "public holidays",
+    "holidaysClosed": "closed on public holidays",
+    "holidaysUnknown": "public holidays not stated",
+    "daysClosed": "{days} closed",
+    "free": "free of charge",
+    "paid": "fee charged",
+    "none": "none",
+    "unlimited": "unlimited"
   }
 }

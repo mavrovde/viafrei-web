@@ -1083,7 +1083,12 @@
       "stFree": "yer var",
       "stFilling": "doluyor",
       "capStatic": "{n} kamyon yeri (sabit kapasite, canlı değer değil)",
-      "pctShare": "{p} dolu"
+      "pctShare": "{p} dolu",
+      "around": "{d} çevresinde: {n}, özel ve yalnızca belirli gruplar için olanlar dahil",
+      "reserved": "Herkes için değil: {k}/{n}",
+      "nearest": "En yakın {n} tanesi gösteriliyor, bu çevrede daha fazlası var.",
+      "notListed": "Kavşakların yakınında, burada listelenmeyen: {n}",
+      "next": "Diğer otoparkları göster"
     },
     "stations": {
       "here": "bu istasyon",
@@ -2325,5 +2330,63 @@
     "plugs": "Fişler: {list}.",
     "junction": "En yakın kavşak: {list}.",
     "among": "diğerlerinin yanı sıra {list}"
+  },
+  "facts": {
+    "more": "Tüm bilgiler",
+    "notStated": "Belirtilmemiş: {list}",
+    "label": {
+      "who": "Kimler için",
+      "hours": "Çalışma saatleri",
+      "price": "Ücret",
+      "maxStay": "En uzun park süresi",
+      "maxHeight": "En fazla yükseklik",
+      "spaces": "Park yerleri",
+      "bays": "Engelli park yerleri",
+      "phone": "Telefon",
+      "website": "Web sitesi",
+      "updated": "Bilgilerin tarihi",
+      "read": "Son okumamız",
+      "note": "Not"
+    },
+    "who": {
+      "public": "herkese açık",
+      "visitors": "ziyaretçiler için",
+      "customers": "müşteriler için",
+      "permit": "yalnızca izinle",
+      "residents": "yalnızca bölge sakinleri için",
+      "employees": "yalnızca çalışanlar için",
+      "disabled": "yalnızca engelli kartıyla",
+      "delivery": "teslimat için",
+      "emergency_services": "yalnızca acil servisler için",
+      "private": "özel",
+      "not_public": "halka açık değil",
+      "other": "bilmediğimiz bir kuralla"
+    },
+    "vehicles": {
+      "car": "otomobiller için",
+      "electric_car": "elektrikli otomobiller için",
+      "shared_car": "araç paylaşımı için",
+      "taxi": "taksiler için",
+      "service_vehicle": "hizmet araçları için",
+      "lorry": "kamyonlar için",
+      "coach": "tur otobüsleri için",
+      "motorhome": "karavanlar için",
+      "bicycle": "bisikletler için",
+      "other": "yalnızca belirli araçlar için"
+    },
+    "byName": "{rule} (adına göre)",
+    "always": "24 saat açık",
+    "until": "açık, kapanış {t}",
+    "open": "açık",
+    "closed": "kapalı",
+    "opens": "kapalı, açılış {t}",
+    "holidays": "resmî tatiller",
+    "holidaysClosed": "resmî tatillerde kapalı",
+    "holidaysUnknown": "resmî tatiller belirtilmemiş",
+    "daysClosed": "{days} kapalı",
+    "free": "ücretsiz",
+    "paid": "ücretli",
+    "none": "yok",
+    "unlimited": "sınırsız"
   }
 }

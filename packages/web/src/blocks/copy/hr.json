@@ -1113,7 +1113,12 @@
       "stFree": "ima mjesta",
       "stFilling": "puni se",
       "capStatic": "{n} mjesta za kamione (stalni kapacitet, nije trenutačna vrijednost)",
-      "pctShare": "popunjeno {p}"
+      "pctShare": "popunjeno {p}",
+      "around": "U krugu od {d}: {n}, uključujući privatna i samo za određene skupine",
+      "reserved": "Nije za sve: {k} od {n}",
+      "nearest": "Prikazano je najbližih {n}, u tom krugu ima ih još.",
+      "notListed": "Blizu čvorova, ovdje nije navedeno: {n}",
+      "next": "Prikaži još parkirališta"
     },
     "stations": {
       "here": "ovaj kolodvor",
@@ -2383,5 +2388,63 @@
     "plugs": "Utikači: {list}.",
     "junction": "Najbliži čvor: {list}.",
     "among": "među ostalim {list}"
+  },
+  "facts": {
+    "more": "Svi podaci",
+    "notStated": "Nije navedeno: {list}",
+    "label": {
+      "who": "Za koga",
+      "hours": "Radno vrijeme",
+      "price": "Cijena",
+      "maxStay": "Najdulje parkiranje",
+      "maxHeight": "Najveća visina",
+      "spaces": "Mjesta",
+      "bays": "Mjesta za osobe s invaliditetom",
+      "phone": "Telefon",
+      "website": "Web-stranica",
+      "updated": "Podaci od",
+      "read": "Zadnje čitanje kod nas",
+      "note": "Napomena"
+    },
+    "who": {
+      "public": "javno",
+      "visitors": "za posjetitelje",
+      "customers": "za kupce",
+      "permit": "samo s dozvolom",
+      "residents": "samo za stanare",
+      "employees": "samo za zaposlenike",
+      "disabled": "samo s iskaznicom za osobe s invaliditetom",
+      "delivery": "za dostavu",
+      "emergency_services": "samo za hitne službe",
+      "private": "privatno",
+      "not_public": "nije javno",
+      "other": "s pravilom koje ne znamo"
+    },
+    "vehicles": {
+      "car": "za osobne automobile",
+      "electric_car": "za električne automobile",
+      "shared_car": "za dijeljene automobile",
+      "taxi": "za taksije",
+      "service_vehicle": "za službena vozila",
+      "lorry": "za kamione",
+      "coach": "za turističke autobuse",
+      "motorhome": "za kampere",
+      "bicycle": "za bicikle",
+      "other": "samo za određena vozila"
+    },
+    "byName": "{rule} (prema nazivu)",
+    "always": "otvoreno 0–24",
+    "until": "otvoreno do {t}",
+    "open": "otvoreno",
+    "closed": "zatvoreno",
+    "opens": "zatvoreno, otvara se {t}",
+    "holidays": "blagdani",
+    "holidaysClosed": "blagdanom zatvoreno",
+    "holidaysUnknown": "blagdani nisu navedeni",
+    "daysClosed": "{days} zatvoreno",
+    "free": "besplatno",
+    "paid": "plaća se",
+    "none": "nema",
+    "unlimited": "neograničeno"
   }
 }

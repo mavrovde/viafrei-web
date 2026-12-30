@@ -1138,7 +1138,12 @@
       "stFree": "yra vietų",
       "stFilling": "pildosi",
       "capStatic": "{n} vietų sunkvežimiams (pastovus talpumas, ne esama reikšmė)",
-      "pctShare": "užimta {p}"
+      "pctShare": "užimta {p}",
+      "around": "{d} spinduliu: {n}, įskaitant privačias ir skirtas tik tam tikroms grupėms",
+      "reserved": "Ne visiems: {k} iš {n}",
+      "nearest": "Rodomos artimiausios {n}, šiuo spinduliu jų yra daugiau.",
+      "notListed": "Prie sankryžų, čia neišvardyta: {n}",
+      "next": "Rodyti daugiau stovėjimo aikštelių"
     },
     "stations": {
       "here": "ši stotis",
@@ -2421,5 +2426,63 @@
     "plugs": "Jungtys: {list}.",
     "junction": "Artimiausia sankryža: {list}.",
     "among": "be kita ko, {list}"
+  },
+  "facts": {
+    "more": "Visi duomenys",
+    "notStated": "Nenurodyta: {list}",
+    "label": {
+      "who": "Kam skirta",
+      "hours": "Darbo laikas",
+      "price": "Kaina",
+      "maxStay": "Ilgiausia stovėjimo trukmė",
+      "maxHeight": "Didžiausias aukštis",
+      "spaces": "Vietos",
+      "bays": "Vietos žmonėms su negalia",
+      "phone": "Telefonas",
+      "website": "Svetainė",
+      "updated": "Duomenų data",
+      "read": "Paskutinį kartą nuskaitėme",
+      "note": "Pastaba"
+    },
+    "who": {
+      "public": "vieša",
+      "visitors": "lankytojams",
+      "customers": "klientams",
+      "permit": "tik su leidimu",
+      "residents": "tik gyventojams",
+      "employees": "tik darbuotojams",
+      "disabled": "tik su neįgaliojo kortele",
+      "delivery": "pristatymui",
+      "emergency_services": "tik pagalbos tarnyboms",
+      "private": "privati",
+      "not_public": "nevieša",
+      "other": "su taisykle, kurios nežinome"
+    },
+    "vehicles": {
+      "car": "lengviesiems automobiliams",
+      "electric_car": "elektromobiliams",
+      "shared_car": "dalijimosi automobiliams",
+      "taxi": "taksi",
+      "service_vehicle": "tarnybiniams automobiliams",
+      "lorry": "sunkvežimiams",
+      "coach": "turistiniams autobusams",
+      "motorhome": "kemperiams",
+      "bicycle": "dviračiams",
+      "other": "tik tam tikroms transporto priemonėms"
+    },
+    "byName": "{rule} (pagal pavadinimą)",
+    "always": "atidaryta visą parą",
+    "until": "atidaryta iki {t}",
+    "open": "atidaryta",
+    "closed": "uždaryta",
+    "opens": "uždaryta, atidaroma {t}",
+    "holidays": "šventės",
+    "holidaysClosed": "per šventes uždaryta",
+    "holidaysUnknown": "šventės nenurodytos",
+    "daysClosed": "{days} uždaryta",
+    "free": "nemokama",
+    "paid": "mokama",
+    "none": "nėra",
+    "unlimited": "neribota"
   }
 }

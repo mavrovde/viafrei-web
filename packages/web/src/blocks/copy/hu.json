@@ -1083,7 +1083,12 @@
       "stFree": "van szabad hely",
       "stFilling": "telik",
       "capStatic": "{n} kamionhely (állandó kapacitás, nem élő adat)",
-      "pctShare": "{p} foglalt"
+      "pctShare": "{p} foglalt",
+      "around": "{d} körzetben: {n}, a magán- és a csak bizonyos csoportoknak fenntartott parkolókkal együtt",
+      "reserved": "Nem mindenkinek: {k} / {n}",
+      "nearest": "A legközelebbi {n} látható, a körzetben több is van.",
+      "notListed": "A csomópontok közelében, itt nem szerepel: {n}",
+      "next": "További parkolók megjelenítése"
     },
     "stations": {
       "here": "ez az állomás",
@@ -2325,5 +2330,63 @@
     "plugs": "Csatlakozók: {list}.",
     "junction": "Legközelebbi csomópont: {list}.",
     "among": "többek között {list}"
+  },
+  "facts": {
+    "more": "Minden adat",
+    "notStated": "Nincs megadva: {list}",
+    "label": {
+      "who": "Kinek",
+      "hours": "Nyitvatartás",
+      "price": "Ár",
+      "maxStay": "Leghosszabb parkolás",
+      "maxHeight": "Legnagyobb magasság",
+      "spaces": "Férőhelyek",
+      "bays": "Mozgáskorlátozottak helyei",
+      "phone": "Telefon",
+      "website": "Webhely",
+      "updated": "Az adatok kelte",
+      "read": "Utoljára beolvastuk",
+      "note": "Megjegyzés"
+    },
+    "who": {
+      "public": "nyilvános",
+      "visitors": "látogatóknak",
+      "customers": "ügyfeleknek",
+      "permit": "csak engedéllyel",
+      "residents": "csak lakóknak",
+      "employees": "csak dolgozóknak",
+      "disabled": "csak mozgáskorlátozott-igazolvánnyal",
+      "delivery": "szállításhoz",
+      "emergency_services": "csak mentőszolgálatoknak",
+      "private": "magán",
+      "not_public": "nem nyilvános",
+      "other": "olyan szabállyal, amelyet nem ismerünk"
+    },
+    "vehicles": {
+      "car": "személyautóknak",
+      "electric_car": "elektromos autóknak",
+      "shared_car": "közösségi autóknak",
+      "taxi": "taxiknak",
+      "service_vehicle": "szolgálati járműveknek",
+      "lorry": "teherautóknak",
+      "coach": "turistabuszoknak",
+      "motorhome": "lakóautóknak",
+      "bicycle": "kerékpároknak",
+      "other": "csak bizonyos járműveknek"
+    },
+    "byName": "{rule} (a neve szerint)",
+    "always": "éjjel-nappal nyitva",
+    "until": "nyitva eddig: {t}",
+    "open": "nyitva",
+    "closed": "zárva",
+    "opens": "zárva, nyitás: {t}",
+    "holidays": "ünnepnapok",
+    "holidaysClosed": "ünnepnapokon zárva",
+    "holidaysUnknown": "az ünnepnapok nincsenek megadva",
+    "daysClosed": "{days} zárva",
+    "free": "ingyenes",
+    "paid": "fizetős",
+    "none": "nincs",
+    "unlimited": "korlátlan"
   }
 }

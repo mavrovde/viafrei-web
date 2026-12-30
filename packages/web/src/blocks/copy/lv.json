@@ -1113,7 +1113,12 @@
       "stFree": "ir brīvas vietas",
       "stFilling": "piepildās",
       "capStatic": "{n} vietas kravas automašīnām (pastāvīga ietilpība, nav aktuāla vērtība)",
-      "pctShare": "aizņemts {p}"
+      "pctShare": "aizņemts {p}",
+      "around": "{d} rādiusā: {n}, arī privātās un tikai noteiktām grupām",
+      "reserved": "Ne visiem: {k} no {n}",
+      "nearest": "Parādītas tuvākās {n}, šajā rādiusā ir vēl citas.",
+      "notListed": "Pie mezgliem, šeit nav uzskaitīts: {n}",
+      "next": "Rādīt vēl autostāvvietas"
     },
     "stations": {
       "here": "šī stacija",
@@ -2383,5 +2388,63 @@
     "plugs": "Savienotāji: {list}.",
     "junction": "Tuvākais mezgls: {list}.",
     "among": "tostarp {list}"
+  },
+  "facts": {
+    "more": "Visas ziņas",
+    "notStated": "Nav norādīts: {list}",
+    "label": {
+      "who": "Kam paredzēts",
+      "hours": "Darba laiks",
+      "price": "Cena",
+      "maxStay": "Ilgākā stāvēšana",
+      "maxHeight": "Lielākais augstums",
+      "spaces": "Vietas",
+      "bays": "Vietas cilvēkiem ar invaliditāti",
+      "phone": "Tālrunis",
+      "website": "Tīmekļvietne",
+      "updated": "Ziņu datums",
+      "read": "Pēdējoreiz nolasījām",
+      "note": "Piezīme"
+    },
+    "who": {
+      "public": "publiska",
+      "visitors": "apmeklētājiem",
+      "customers": "klientiem",
+      "permit": "tikai ar atļauju",
+      "residents": "tikai iedzīvotājiem",
+      "employees": "tikai darbiniekiem",
+      "disabled": "tikai ar invalīda karti",
+      "delivery": "piegādēm",
+      "emergency_services": "tikai glābšanas dienestiem",
+      "private": "privāta",
+      "not_public": "nav publiska",
+      "other": "ar noteikumu, kuru nezinām"
+    },
+    "vehicles": {
+      "car": "vieglajiem auto",
+      "electric_car": "elektroauto",
+      "shared_car": "koplietošanas auto",
+      "taxi": "taksometriem",
+      "service_vehicle": "dienesta auto",
+      "lorry": "kravas auto",
+      "coach": "tūristu autobusiem",
+      "motorhome": "kemperiem",
+      "bicycle": "velosipēdiem",
+      "other": "tikai noteiktiem transportlīdzekļiem"
+    },
+    "byName": "{rule} (pēc nosaukuma)",
+    "always": "atvērts visu diennakti",
+    "until": "atvērts līdz {t}",
+    "open": "atvērts",
+    "closed": "slēgts",
+    "opens": "slēgts, atvērs {t}",
+    "holidays": "svētku dienas",
+    "holidaysClosed": "svētku dienās slēgts",
+    "holidaysUnknown": "svētku dienas nav norādītas",
+    "daysClosed": "{days} slēgts",
+    "free": "bez maksas",
+    "paid": "par maksu",
+    "none": "nav",
+    "unlimited": "neierobežota"
   }
 }

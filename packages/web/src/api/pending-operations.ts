@@ -16,8 +16,11 @@ export const PENDING_GET_OPERATIONS = {} as const;
  * Released operations with a query parameter the site proposes (`api-proposed.json`, `x-proposed-parameters`): each
  * entry is the released operation's own entry (`src/generated/api-operations.ts`) with the proposed names added, so the
  * client may send them. Today's API refuses an undeclared parameter with 400, which a page reads as its error state.
+ * `osm_cursor` is sent only with a cursor of the API's own answer, so never to an API that does not know it.
  * `test/api-mock.test.ts` holds each added name to the proposals and fails once the released document declares it.
  */
-export const PENDING_GET_PARAMETERS = {} as const;
+export const PENDING_GET_PARAMETERS = {
+  "/v1/parking-options": { operationId: "listParkingOptions", path: [], query: ["at", "radius_m", "limit", "accept_terms", "free_min", "kind", "facilities", "include", "share_alike", "lang", "osm_cursor"] },
+} as const;
 /** The proposed names of `PENDING_GET_PARAMETERS`, by operation id. */
-export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = {};
+export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = { listParkingOptions: ["osm_cursor"] };

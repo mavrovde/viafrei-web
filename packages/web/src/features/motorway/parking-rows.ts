@@ -11,6 +11,10 @@ import { creditsFor, offerHtml } from "../../shared/answer-credits.js";
 import { nameHtml } from "../../shared/html.js";
 import { isObj, nonBlank, num, objOf } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
+import { factsOf } from "../facts/facts.js";
+import { factsHtml, nowHtml, ruleHtml } from "../facts/html.js";
+import { isReserved, ruleOf } from "../facts/rule.js";
+import { siteFacts } from "../place/parking-rows.js";
 import type { Row } from "./along-parts.js";
 import { atJunctionHtml, CARD_FIRST, type LayerJunction, listMore, nearestJunction } from "./layer-rows.js";
 import { amenityHtml, nearbyHtml } from "./parking-amenities.js";
@@ -45,12 +49,13 @@ export function readingHtml(lang: Lang, r: Reading | null, now: Date): string {
   return esc((r.state === "open" ? spaces : p[r.state]) + stand);
 }
 
-/** What every row of a site says first: its kind, its name (on a translated page without its German kind word, #449) and its spaces. */
+/** What every row of a site says first: its kind, its name (on a translated page without its German kind word, #449), who may park there and its spaces. */
 export function siteParts(lang: Lang, x: Row, occ: unknown): readonly string[] {
   const p = BLOCKS_COPY[lang].place.parking;
   const name = facilityName(lang, nonBlank(x["name"]));
-  const total = num(objOf(occ)?.["total"]);
-  return [`<strong>${esc(p.kind[PARKING_KIND[nonBlank(x["kind"]) ?? ""] ?? "other"])}</strong>`, name === null ? "" : nameHtml(name), total === null ? "" : esc(fill(p.spaces, { n: total }))];
+  // the report's own total, else the spaces its publisher states for the site
+  const total = num(objOf(occ)?.["total"]) ?? num(x["capacityTotal"]);
+  return [`<strong>${esc(p.kind[PARKING_KIND[nonBlank(x["kind"]) ?? ""] ?? "other"])}</strong>`, name === null ? "" : nameHtml(name), ruleHtml(lang, ruleOf(x)), total === null ? "" : esc(fill(p.spaces, { n: total }))];
 }
 /** The lorry spaces its publisher states; "" for none. */
 export function truckText(lang: Lang, x: Row): string {
@@ -67,26 +72,36 @@ export function parkingRow(lang: Lang, x: Row, index: number, js: readonly Layer
   const at = pointOf(x["location"]);
   // #901 D6: the lead chips key on `pk-truck` (lorry spaces its publisher states) and `pk-free` (free in its own reading)
   const parts = [...siteParts(lang, x, occ), truck === "" ? "" : `<span class="pk-truck">${truck}</span>`, hasSpace(reading) ? `<span class="pk-free">${said}</span>` : said, atJunctionHtml(lang, nearestJunction(js, at))];
-  return `<li id="mw-pk${String(index)}">${parts.filter((t) => t !== "").join(" · ")}${mapPart(lang, at?.lat, at?.lon)}${amenityHtml(lang, x["amenities"])}${nearbyHtml(lang, x["nearbyAmenities"])}</li>`;
+  const facts = siteFacts(x, true, now);
+  return `<li id="mw-pk${String(index)}">${parts.filter((t) => t !== "").join(" · ")}${mapPart(lang, at?.lat, at?.lon)}${nowHtml(lang, facts, now)}${amenityHtml(lang, x["amenities"])}${nearbyHtml(lang, x["nearbyAmenities"])}${factsHtml(lang, facts, now)}</li>`;
 }
 
-/** One of OpenStreetMap's car parks: its name, its address, the junction, the distance, its map link. */
-function osmParkingRow(lang: Lang, o: Row): string {
+/** One of OpenStreetMap's car parks: its name, who may park there, its address, the junction, the distance, its map link. */
+function osmParkingRow(lang: Lang, o: Row, now: Date): string {
   const own = facilityName(lang, nonBlank(o["name"]));
   const street = [nonBlank(o["street"]), nonBlank(o["houseNumber"])].filter((t) => t !== null).join(" ");
   const at = pointOf(o["location"]);
   const metres = num(o["distanceM"]);
   const addr = street === "" ? "" : ` <span class="pcard__addr">${nameHtml(street)}</span>`;
   const distance = metres === null ? "" : " · " + esc(distanceText(lang, metres));
-  return `<li>${own === null ? esc(BLOCKS_COPY[lang].place.parking.kind.car_park) : nameHtml(own)}${addr} · ${atJunctionHtml(lang, objOf(o["junction"]) as LayerJunction | null)}${distance}${mapPart(lang, at?.lat, at?.lon)}</li>`;
+  const facts = { ...factsOf(o, now), address: undefined };
+  const rule = ruleHtml(lang, facts.rule);
+  return `<li>${own === null ? esc(BLOCKS_COPY[lang].place.parking.kind.car_park) : nameHtml(own)}${rule === "" ? "" : ` · ${rule}`}${addr} · ${atJunctionHtml(lang, objOf(o["junction"]) as LayerJunction | null)}${distance}${mapPart(lang, at?.lat, at?.lon)}${nowHtml(lang, facts, now)}${factsHtml(lang, facts, now)}</li>`;
+}
+
+/** What the list's number does not say: how many of its car parks are not for everyone, and how many the answer leaves out at its junctions. */
+function countsHtml(lang: Lang, r: BlockRead, rows: readonly Row[]): string {
+  const p = BLOCKS_COPY[lang].place.parking;
+  const [k, left] = [rows.filter((o) => isReserved(ruleOf(o), "car")).length, num(objOf(r.data)?.["notListed"]) ?? 0];
+  return [...(k === 0 ? [] : [fill(p.reserved, { k, n: rows.length })]), ...(left <= 0 ? [] : [fill(p.notListed, { n: left })])].map((t) => `<p class="motorway__note">${esc(t)}</p>`).join("");
 }
 
 /** OpenStreetMap's car parks at the junctions (today's M12 block): its own list, its cap, its line and the ODbL offer; "" for none, their head and the sentence where they did not come. */
-export function osmParkingHtml(lang: Lang, carParks: BlockRead | null, rows: readonly Row[]): string {
+export function osmParkingHtml(lang: Lang, carParks: BlockRead | null, rows: readonly Row[], now: Date): string {
   const block = (body: string): string => `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(BLOCKS_COPY[lang].mw.parking.osm)}</strong></p>${body}</div>`;
   return askedHtml(carParks, block(unreadLine(lang)), (r) => {
     if (rows.length === 0) return "";
     const credits = creditsFor(lang, r, new Set(r.meta.attribution.map((a) => a.family)));
-    return block(listMore(lang, rows.map((o) => osmParkingRow(lang, o)), CARD_FIRST, "pcard__list") + credits + offerHtml(lang));
+    return block(listMore(lang, rows.map((o) => osmParkingRow(lang, o, now)), CARD_FIRST, "pcard__list") + countsHtml(lang, r, rows) + credits + offerHtml(lang));
   });
 }

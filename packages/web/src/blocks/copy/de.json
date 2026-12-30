@@ -1083,7 +1083,12 @@
       "stFree": "frei",
       "stFilling": "füllt sich",
       "capStatic": "{n} Lkw-Plätze (feste Kapazität, kein Live-Wert)",
-      "pctShare": "zu {p} belegt"
+      "pctShare": "zu {p} belegt",
+      "around": "Im Umkreis von {d}: {n}, auch private und solche nur für bestimmte Gruppen",
+      "reserved": "Nicht für alle: {k} von {n}",
+      "nearest": "Gezeigt sind die nächsten {n}, im Umkreis gibt es mehr.",
+      "notListed": "Nahe den Anschlussstellen, hier nicht aufgeführt: {n}",
+      "next": "Weitere Parkplätze anzeigen"
     },
     "stations": {
       "here": "dieser Bahnhof",
@@ -2325,5 +2330,63 @@
     "plugs": "Stecker: {list}.",
     "junction": "Nächste Anschlussstelle: {list}.",
     "among": "unter anderem {list}"
+  },
+  "facts": {
+    "more": "Alle Angaben",
+    "notStated": "Nicht angegeben: {list}",
+    "label": {
+      "who": "Für wen",
+      "hours": "Öffnungszeiten",
+      "price": "Preis",
+      "maxStay": "Höchstparkdauer",
+      "maxHeight": "Höchste Einfahrtshöhe",
+      "spaces": "Plätze",
+      "bays": "Behindertenparkplätze",
+      "phone": "Telefon",
+      "website": "Website",
+      "updated": "Stand der Angaben",
+      "read": "Von uns zuletzt gelesen",
+      "note": "Hinweis"
+    },
+    "who": {
+      "public": "öffentlich",
+      "visitors": "für Besucher",
+      "customers": "für Kunden",
+      "permit": "nur mit Genehmigung",
+      "residents": "nur für Anwohner",
+      "employees": "nur für Mitarbeiter",
+      "disabled": "nur mit Behindertenausweis",
+      "delivery": "für Lieferverkehr",
+      "emergency_services": "nur für Rettungsdienste",
+      "private": "privat",
+      "not_public": "nicht öffentlich",
+      "other": "mit einer Regel, die wir nicht kennen"
+    },
+    "vehicles": {
+      "car": "für Pkw",
+      "electric_car": "für E-Autos",
+      "shared_car": "für Carsharing",
+      "taxi": "für Taxis",
+      "service_vehicle": "für Dienstfahrzeuge",
+      "lorry": "für Lkw",
+      "coach": "für Reisebusse",
+      "motorhome": "für Wohnmobile",
+      "bicycle": "für Fahrräder",
+      "other": "nur für bestimmte Fahrzeuge"
+    },
+    "byName": "{rule} (laut Name)",
+    "always": "rund um die Uhr geöffnet",
+    "until": "geöffnet bis {t}",
+    "open": "geöffnet",
+    "closed": "geschlossen",
+    "opens": "geschlossen, öffnet {t}",
+    "holidays": "Feiertage",
+    "holidaysClosed": "an Feiertagen geschlossen",
+    "holidaysUnknown": "Feiertage nicht angegeben",
+    "daysClosed": "{days} geschlossen",
+    "free": "kostenlos",
+    "paid": "gebührenpflichtig",
+    "none": "keine",
+    "unlimited": "unbegrenzt"
   }
 }

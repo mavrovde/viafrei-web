@@ -49,6 +49,11 @@
 /* #891 (O3): the OpenStreetMap line and offer for amenities named near a site — outside .pcard__osm, which a chip hides. */
 .pcard__nearsrc { margin-block-start: var(--s-2); font-size: var(--fs-0); color: var(--fg-muted); }
 .pcard__live { font-weight: var(--weight-strong); }
+/* who may use a place, beside its name; every fact of it behind one tap (`features/facts`) */
+.pcard__rule { font-weight: var(--weight-strong); }
+.pfacts { margin: 0; display: grid; gap: var(--s-1); font-size: var(--fs-0); }
+.pfacts dt { color: var(--fg-muted); }
+.pfacts dd { margin: 0; overflow-wrap: anywhere; }
 /* #891: a parking site's amenities as its publisher states them, and the chips that filter by them
    with no script — a checked chip hides, in everything after the chips (its card's or motorway
    section's list), every list item whose amenity line lacks that amenity, and the OSM and

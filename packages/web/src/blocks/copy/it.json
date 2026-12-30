@@ -1084,7 +1084,12 @@
       "stFree": "posti disponibili",
       "stFilling": "si sta riempiendo",
       "capStatic": "{n} posti per camion (capacità fissa, non un dato in tempo reale)",
-      "pctShare": "occupato al {p}"
+      "pctShare": "occupato al {p}",
+      "around": "Nel raggio di {d}: {n}, compresi quelli privati e solo per certi gruppi",
+      "reserved": "Non per tutti: {k} su {n}",
+      "nearest": "Sono mostrati i {n} più vicini, nel raggio ce ne sono altri.",
+      "notListed": "Vicino agli svincoli, non elencati qui: {n}",
+      "next": "Mostra altri parcheggi"
     },
     "stations": {
       "here": "questa stazione",
@@ -2326,5 +2331,63 @@
     "plugs": "Prese: {list}.",
     "junction": "Svincolo più vicino: {list}.",
     "among": "tra le altre {list}"
+  },
+  "facts": {
+    "more": "Tutti i dati",
+    "notStated": "Non indicato: {list}",
+    "label": {
+      "who": "Per chi",
+      "hours": "Orari",
+      "price": "Prezzo",
+      "maxStay": "Sosta massima",
+      "maxHeight": "Altezza massima",
+      "spaces": "Posti",
+      "bays": "Posti per persone con disabilità",
+      "phone": "Telefono",
+      "website": "Sito web",
+      "updated": "Dati del",
+      "read": "Ultima nostra lettura",
+      "note": "Nota"
+    },
+    "who": {
+      "public": "pubblico",
+      "visitors": "per visitatori",
+      "customers": "per clienti",
+      "permit": "solo con permesso",
+      "residents": "solo per residenti",
+      "employees": "solo per dipendenti",
+      "disabled": "solo con contrassegno disabili",
+      "delivery": "per consegne",
+      "emergency_services": "solo per servizi di emergenza",
+      "private": "privato",
+      "not_public": "non pubblico",
+      "other": "con una regola che non conosciamo"
+    },
+    "vehicles": {
+      "car": "per auto",
+      "electric_car": "per auto elettriche",
+      "shared_car": "per car sharing",
+      "taxi": "per taxi",
+      "service_vehicle": "per veicoli di servizio",
+      "lorry": "per camion",
+      "coach": "per pullman",
+      "motorhome": "per camper",
+      "bicycle": "per biciclette",
+      "other": "solo per certi veicoli"
+    },
+    "byName": "{rule} (secondo il nome)",
+    "always": "aperto 24 ore su 24",
+    "until": "aperto fino alle {t}",
+    "open": "aperto",
+    "closed": "chiuso",
+    "opens": "chiuso, apre {t}",
+    "holidays": "festivi",
+    "holidaysClosed": "chiuso nei festivi",
+    "holidaysUnknown": "festivi non indicati",
+    "daysClosed": "{days} chiuso",
+    "free": "gratuito",
+    "paid": "a pagamento",
+    "none": "nessuno",
+    "unlimited": "illimitata"
   }
 }

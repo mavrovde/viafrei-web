@@ -1084,7 +1084,12 @@
       "stFree": "places disponibles",
       "stFilling": "se remplit",
       "capStatic": "{n} places poids lourds (capacité fixe, pas une valeur en direct)",
-      "pctShare": "occupé à {p}"
+      "pctShare": "occupé à {p}",
+      "around": "Dans un rayon de {d} : {n}, y compris les parkings privés ou réservés à certains groupes",
+      "reserved": "Pas pour tous : {k} sur {n}",
+      "nearest": "Les {n} plus proches sont affichés, il y en a d’autres dans ce rayon.",
+      "notListed": "Près des échangeurs, non listés ici : {n}",
+      "next": "Afficher d’autres parkings"
     },
     "stations": {
       "here": "cette gare",
@@ -2326,5 +2331,63 @@
     "plugs": "Prises : {list}.",
     "junction": "Échangeur le plus proche : {list}.",
     "among": "entre autres {list}"
+  },
+  "facts": {
+    "more": "Toutes les informations",
+    "notStated": "Non indiqué : {list}",
+    "label": {
+      "who": "Pour qui",
+      "hours": "Horaires",
+      "price": "Prix",
+      "maxStay": "Durée maximale",
+      "maxHeight": "Hauteur maximale",
+      "spaces": "Places",
+      "bays": "Places pour personnes handicapées",
+      "phone": "Téléphone",
+      "website": "Site web",
+      "updated": "Informations du",
+      "read": "Dernière lecture par nos soins",
+      "note": "Remarque"
+    },
+    "who": {
+      "public": "public",
+      "visitors": "pour les visiteurs",
+      "customers": "pour les clients",
+      "permit": "sur autorisation uniquement",
+      "residents": "réservé aux riverains",
+      "employees": "réservé au personnel",
+      "disabled": "réservé aux titulaires d’une carte pour personnes handicapées",
+      "delivery": "pour les livraisons",
+      "emergency_services": "réservé aux services de secours",
+      "private": "privé",
+      "not_public": "non public",
+      "other": "avec une règle que nous ne connaissons pas"
+    },
+    "vehicles": {
+      "car": "pour voitures",
+      "electric_car": "pour voitures électriques",
+      "shared_car": "pour l’autopartage",
+      "taxi": "pour taxis",
+      "service_vehicle": "pour véhicules de service",
+      "lorry": "pour poids lourds",
+      "coach": "pour autocars",
+      "motorhome": "pour camping-cars",
+      "bicycle": "pour vélos",
+      "other": "réservé à certains véhicules"
+    },
+    "byName": "{rule} (d’après le nom)",
+    "always": "ouvert 24 h/24",
+    "until": "ouvert jusqu’à {t}",
+    "open": "ouvert",
+    "closed": "fermé",
+    "opens": "fermé, ouvre {t}",
+    "holidays": "jours fériés",
+    "holidaysClosed": "fermé les jours fériés",
+    "holidaysUnknown": "jours fériés non indiqués",
+    "daysClosed": "{days} fermé",
+    "free": "gratuit",
+    "paid": "payant",
+    "none": "aucune",
+    "unlimited": "illimitée"
   }
 }

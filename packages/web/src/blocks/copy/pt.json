@@ -1084,7 +1084,12 @@
       "stFree": "há lugares",
       "stFilling": "a encher",
       "capStatic": "{n} lugares para camiões (capacidade fixa, não é um valor em tempo real)",
-      "pctShare": "ocupação de {p}"
+      "pctShare": "ocupação de {p}",
+      "around": "Num raio de {d}: {n}, incluindo os privados e os reservados a certos grupos",
+      "reserved": "Não para todos: {k} de {n}",
+      "nearest": "São mostrados os {n} mais próximos, há mais neste raio.",
+      "notListed": "Perto dos nós, não listados aqui: {n}",
+      "next": "Mostrar mais parques de estacionamento"
     },
     "stations": {
       "here": "esta estação",
@@ -2326,5 +2331,63 @@
     "plugs": "Fichas: {list}.",
     "junction": "Nó mais próximo: {list}.",
     "among": "entre outras {list}"
+  },
+  "facts": {
+    "more": "Todos os dados",
+    "notStated": "Não indicado: {list}",
+    "label": {
+      "who": "Para quem",
+      "hours": "Horário",
+      "price": "Preço",
+      "maxStay": "Permanência máxima",
+      "maxHeight": "Altura máxima",
+      "spaces": "Lugares",
+      "bays": "Lugares para pessoas com deficiência",
+      "phone": "Telefone",
+      "website": "Site",
+      "updated": "Dados de",
+      "read": "Última leitura nossa",
+      "note": "Nota"
+    },
+    "who": {
+      "public": "público",
+      "visitors": "para visitantes",
+      "customers": "para clientes",
+      "permit": "só com autorização",
+      "residents": "só para residentes",
+      "employees": "só para funcionários",
+      "disabled": "só com cartão de deficiente",
+      "delivery": "para entregas",
+      "emergency_services": "só para serviços de emergência",
+      "private": "privado",
+      "not_public": "não público",
+      "other": "com uma regra que não conhecemos"
+    },
+    "vehicles": {
+      "car": "para automóveis",
+      "electric_car": "para carros elétricos",
+      "shared_car": "para carros partilhados",
+      "taxi": "para táxis",
+      "service_vehicle": "para veículos de serviço",
+      "lorry": "para camiões",
+      "coach": "para autocarros de turismo",
+      "motorhome": "para autocaravanas",
+      "bicycle": "para bicicletas",
+      "other": "só para certos veículos"
+    },
+    "byName": "{rule} (segundo o nome)",
+    "always": "aberto 24 horas",
+    "until": "aberto até {t}",
+    "open": "aberto",
+    "closed": "fechado",
+    "opens": "fechado, abre {t}",
+    "holidays": "feriados",
+    "holidaysClosed": "fechado nos feriados",
+    "holidaysUnknown": "feriados não indicados",
+    "daysClosed": "{days} fechado",
+    "free": "gratuito",
+    "paid": "pago",
+    "none": "nenhum",
+    "unlimited": "ilimitada"
   }
 }

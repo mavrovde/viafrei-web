@@ -68,6 +68,8 @@ type BlocksCopy = {
    * exit pages.
    */
   readonly place: typeof de.place;
+  /** The facts of a place of any kind (`features/facts`): who may use it, its hours, price, limits and contact. */
+  readonly facts: typeof de.facts;
   /** The departure board's column heads and its mode chips (the main app's `STATION_COPY.live`): the place cards' and the station page's boards. */
   readonly board: typeof de.board;
   readonly station: typeof de.station;

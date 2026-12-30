@@ -1113,7 +1113,12 @@
       "stFree": "locuri libere",
       "stFilling": "se umple",
       "capStatic": "{n} locuri pentru camioane (capacitate fixă, nu o valoare în timp real)",
-      "pctShare": "ocupat {p}"
+      "pctShare": "ocupat {p}",
+      "around": "Pe o rază de {d}: {n}, inclusiv private și doar pentru anumite grupuri",
+      "reserved": "Nu pentru toți: {k} din {n}",
+      "nearest": "Sunt afișate cele mai apropiate {n}, pe această rază mai sunt și altele.",
+      "notListed": "Lângă noduri, neenumerate aici: {n}",
+      "next": "Afișează mai multe parcări"
     },
     "stations": {
       "here": "această gară",
@@ -2383,5 +2388,63 @@
     "plugs": "Conectori: {list}.",
     "junction": "Cea mai apropiată ieșire: {list}.",
     "among": "printre altele {list}"
+  },
+  "facts": {
+    "more": "Toate detaliile",
+    "notStated": "Nu se precizează: {list}",
+    "label": {
+      "who": "Pentru cine",
+      "hours": "Program",
+      "price": "Preț",
+      "maxStay": "Durata maximă",
+      "maxHeight": "Înălțimea maximă",
+      "spaces": "Locuri",
+      "bays": "Locuri pentru persoane cu dizabilități",
+      "phone": "Telefon",
+      "website": "Site web",
+      "updated": "Date valabile la",
+      "read": "Citit ultima dată de noi",
+      "note": "Observație"
+    },
+    "who": {
+      "public": "publică",
+      "visitors": "pentru vizitatori",
+      "customers": "pentru clienți",
+      "permit": "doar cu permis",
+      "residents": "doar pentru riverani",
+      "employees": "doar pentru angajați",
+      "disabled": "doar cu card pentru persoane cu dizabilități",
+      "delivery": "pentru livrări",
+      "emergency_services": "doar pentru servicii de urgență",
+      "private": "privată",
+      "not_public": "nu este publică",
+      "other": "cu o regulă pe care nu o cunoaștem"
+    },
+    "vehicles": {
+      "car": "pentru autoturisme",
+      "electric_car": "pentru mașini electrice",
+      "shared_car": "pentru car sharing",
+      "taxi": "pentru taxiuri",
+      "service_vehicle": "pentru vehicule de serviciu",
+      "lorry": "pentru camioane",
+      "coach": "pentru autocare",
+      "motorhome": "pentru autorulote",
+      "bicycle": "pentru biciclete",
+      "other": "doar pentru anumite vehicule"
+    },
+    "byName": "{rule} (după nume)",
+    "always": "deschis non-stop",
+    "until": "deschis până la {t}",
+    "open": "deschis",
+    "closed": "închis",
+    "opens": "închis, se deschide {t}",
+    "holidays": "sărbători legale",
+    "holidaysClosed": "închis de sărbătorile legale",
+    "holidaysUnknown": "sărbătorile legale nu sunt precizate",
+    "daysClosed": "{days} închis",
+    "free": "gratuit",
+    "paid": "cu plată",
+    "none": "niciunul",
+    "unlimited": "nelimitată"
   }
 }

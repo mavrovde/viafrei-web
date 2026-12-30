@@ -23,6 +23,7 @@
  * the same five answers are read from the API's released operations at the place's point
  * (`readPlaceAsks`) and said by the same sentences, credited through the register as the MCP's are.
  */
+import { isReserved, ruleOf } from "../features/facts/rule.js";
 import { creditTextOf } from "../site/summary-credit.js";
 import type { ApiCache } from "../api/cache.js";
 import { atOf, creditedFamilies, oldWarningsOf, readBlock, type BlockRead } from "../blocks/common.js";
@@ -227,7 +228,7 @@ const CAR_PARK_KINDS: ReadonlySet<string> = new Set(["garage", "car_park", "surf
  */
 export function parkingAsk(free: BlockRead | null, around: BlockRead | null): AskEntry | null {
   if (free === null || !Array.isArray(free.data)) return null;
-  const p = objs(free.data).find((x) => x["termsRequired"] !== true && isObj(x["occupancy"]) && (num(x["occupancy"]["free"]) ?? 0) >= 1);
+  const p = objs(free.data).find((x) => x["termsRequired"] !== true && !isReserved(ruleOf(x), "car") && isObj(x["occupancy"]) && (num(x["occupancy"]["free"]) ?? 0) >= 1);
   if (p === undefined) {
     if (around === null || !Array.isArray(around.data)) return null;
     const published = objs(around.data).some((x) => typeof x["kind"] === "string" && CAR_PARK_KINDS.has(x["kind"]) && isObj(x["occupancy"]) && num(x["occupancy"]["free"]) !== null);

@@ -45,6 +45,6 @@ describe("a lorry park's report", () => {
 
 describe("a row", () => {
   it("prints only what is known, and what stands under it inside the row", () => {
-    expect(parkingRow("de", "parking", {}, "<i>mehr</i>")).toBe(`<li>${p.kind.other}<i>mehr</i></li>`);
+    expect(parkingRow("de", "parking", {}, new Date("2026-12-30T12:00:00Z"), "<i>mehr</i>")).toBe(`<li>${p.kind.other}<i>mehr</i></li>`);
   });
 });

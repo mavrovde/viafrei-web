@@ -65,7 +65,7 @@ describe("the motorway page's cards link each row's point", () => {
 });
 
 describe("the place page's rows link their point", () => {
-  it("a parking row", () => linked(parkingRow("de", "parking", { kind: "car_park", name: "Dom", distanceM: 200, location: AT })));
+  it("a parking row", () => linked(parkingRow("de", "parking", { kind: "car_park", name: "Dom", distanceM: 200, location: AT }, new Date("2026-12-30T12:00:00Z"))));
   it("a lorry restriction", () => {
     const r: BlockRead = { data: { situations: [], lorry: roadLorry("50.9413,6.9583") }, meta: { ...META, attribution: attributionOf({ sources: ["lorry_sevas_nrw"] }) } as BlockRead["meta"], heldMs: 0, stale: false };
     expect(placeLorry("de", r).html).toContain("<!--vf-map:de:p:50.94360,6.95660-->");

@@ -1083,7 +1083,12 @@
       "stFree": "ledige pladser",
       "stFilling": "fyldes op",
       "capStatic": "{n} lastbilpladser (fast kapacitet, ikke en aktuel værdi)",
-      "pctShare": "{p} optaget"
+      "pctShare": "{p} optaget",
+      "around": "Inden for {d}: {n}, også private og dem kun for bestemte grupper",
+      "reserved": "Ikke for alle: {k} af {n}",
+      "nearest": "De nærmeste {n} vises, der er flere inden for denne radius.",
+      "notListed": "Nær tilslutningerne, ikke nævnt her: {n}",
+      "next": "Vis flere parkeringspladser"
     },
     "stations": {
       "here": "denne station",
@@ -2325,5 +2330,63 @@
     "plugs": "Stik: {list}.",
     "junction": "Nærmeste tilslutningsanlæg: {list}.",
     "among": "blandt andet {list}"
+  },
+  "facts": {
+    "more": "Alle oplysninger",
+    "notStated": "Ikke oplyst: {list}",
+    "label": {
+      "who": "For hvem",
+      "hours": "Åbningstider",
+      "price": "Pris",
+      "maxStay": "Længste parkering",
+      "maxHeight": "Største højde",
+      "spaces": "Pladser",
+      "bays": "Handicappladser",
+      "phone": "Telefon",
+      "website": "Websted",
+      "updated": "Oplysninger fra",
+      "read": "Sidst læst af os",
+      "note": "Bemærkning"
+    },
+    "who": {
+      "public": "offentlig",
+      "visitors": "for besøgende",
+      "customers": "for kunder",
+      "permit": "kun med tilladelse",
+      "residents": "kun for beboere",
+      "employees": "kun for ansatte",
+      "disabled": "kun med handicapkort",
+      "delivery": "for varelevering",
+      "emergency_services": "kun for redningstjenester",
+      "private": "privat",
+      "not_public": "ikke offentlig",
+      "other": "med en regel, vi ikke kender"
+    },
+    "vehicles": {
+      "car": "for biler",
+      "electric_car": "for elbiler",
+      "shared_car": "for delebiler",
+      "taxi": "for taxier",
+      "service_vehicle": "for tjenestekøretøjer",
+      "lorry": "for lastbiler",
+      "coach": "for turistbusser",
+      "motorhome": "for autocampere",
+      "bicycle": "for cykler",
+      "other": "kun for bestemte køretøjer"
+    },
+    "byName": "{rule} (ifølge navnet)",
+    "always": "døgnåbent",
+    "until": "åbent til {t}",
+    "open": "åbent",
+    "closed": "lukket",
+    "opens": "lukket, åbner {t}",
+    "holidays": "helligdage",
+    "holidaysClosed": "lukket på helligdage",
+    "holidaysUnknown": "helligdage ikke oplyst",
+    "daysClosed": "{days} lukket",
+    "free": "gratis",
+    "paid": "mod betaling",
+    "none": "ingen",
+    "unlimited": "ubegrænset"
   }
 }

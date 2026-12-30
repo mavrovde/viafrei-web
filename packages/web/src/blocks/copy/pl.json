@@ -1143,7 +1143,12 @@
       "stFree": "są miejsca",
       "stFilling": "zapełnia się",
       "capStatic": "{n} miejsc dla ciężarówek (stała pojemność, nie wartość bieżąca)",
-      "pctShare": "zajęte w {p}"
+      "pctShare": "zajęte w {p}",
+      "around": "W promieniu {d}: {n}, także prywatne i tylko dla określonych grup",
+      "reserved": "Nie dla wszystkich: {k} z {n}",
+      "nearest": "Pokazano najbliższe {n}, w tym promieniu jest ich więcej.",
+      "notListed": "W pobliżu węzłów, niewymienione tutaj: {n}",
+      "next": "Pokaż więcej parkingów"
     },
     "stations": {
       "here": "ten dworzec",
@@ -2441,5 +2446,63 @@
     "plugs": "Wtyczki: {list}.",
     "junction": "Najbliższy węzeł: {list}.",
     "among": "między innymi {list}"
+  },
+  "facts": {
+    "more": "Wszystkie informacje",
+    "notStated": "Nie podano: {list}",
+    "label": {
+      "who": "Dla kogo",
+      "hours": "Godziny otwarcia",
+      "price": "Cena",
+      "maxStay": "Najdłuższy postój",
+      "maxHeight": "Największa wysokość",
+      "spaces": "Miejsca",
+      "bays": "Miejsca dla osób z niepełnosprawnościami",
+      "phone": "Telefon",
+      "website": "Strona internetowa",
+      "updated": "Informacje z dnia",
+      "read": "Ostatnio odczytane przez nas",
+      "note": "Uwaga"
+    },
+    "who": {
+      "public": "publiczny",
+      "visitors": "dla odwiedzających",
+      "customers": "dla klientów",
+      "permit": "tylko z zezwoleniem",
+      "residents": "tylko dla mieszkańców",
+      "employees": "tylko dla pracowników",
+      "disabled": "tylko z kartą osoby niepełnosprawnej",
+      "delivery": "dla dostaw",
+      "emergency_services": "tylko dla służb ratunkowych",
+      "private": "prywatny",
+      "not_public": "niepubliczny",
+      "other": "z zasadą, której nie znamy"
+    },
+    "vehicles": {
+      "car": "dla samochodów osobowych",
+      "electric_car": "dla samochodów elektrycznych",
+      "shared_car": "dla car-sharingu",
+      "taxi": "dla taksówek",
+      "service_vehicle": "dla pojazdów służbowych",
+      "lorry": "dla ciężarówek",
+      "coach": "dla autokarów",
+      "motorhome": "dla kamperów",
+      "bicycle": "dla rowerów",
+      "other": "tylko dla określonych pojazdów"
+    },
+    "byName": "{rule} (według nazwy)",
+    "always": "otwarte całą dobę",
+    "until": "otwarte do {t}",
+    "open": "otwarte",
+    "closed": "zamknięte",
+    "opens": "zamknięte, otwarcie {t}",
+    "holidays": "święta",
+    "holidaysClosed": "w święta zamknięte",
+    "holidaysUnknown": "święta: nie podano",
+    "daysClosed": "{days} zamknięte",
+    "free": "bezpłatnie",
+    "paid": "płatne",
+    "none": "brak",
+    "unlimited": "bez ograniczeń"
   }
 }

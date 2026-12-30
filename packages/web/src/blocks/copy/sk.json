@@ -1138,7 +1138,12 @@
       "stFree": "voľné miesta",
       "stFilling": "plní sa",
       "capStatic": "{n} miest pre nákladné vozidlá (stála kapacita, nie aktuálna hodnota)",
-      "pctShare": "obsadené na {p}"
+      "pctShare": "obsadené na {p}",
+      "around": "V okruhu {d}: {n}, vrátane súkromných a len pre určité skupiny",
+      "reserved": "Nie pre všetkých: {k} z {n}",
+      "nearest": "Zobrazených je najbližších {n}, v okruhu sú aj ďalšie.",
+      "notListed": "Pri výjazdoch, tu neuvedené: {n}",
+      "next": "Zobraziť ďalšie parkoviská"
     },
     "stations": {
       "here": "táto stanica",
@@ -2421,5 +2426,63 @@
     "plugs": "Konektory: {list}.",
     "junction": "Najbližšia križovatka: {list}.",
     "among": "okrem iného {list}"
+  },
+  "facts": {
+    "more": "Všetky údaje",
+    "notStated": "Neuvedené: {list}",
+    "label": {
+      "who": "Pre koho",
+      "hours": "Otváracie hodiny",
+      "price": "Cena",
+      "maxStay": "Najdlhšie státie",
+      "maxHeight": "Najväčšia výška",
+      "spaces": "Miesta",
+      "bays": "Miesta pre osoby s postihnutím",
+      "phone": "Telefón",
+      "website": "Web",
+      "updated": "Údaje ku dňu",
+      "read": "Naposledy načítané nami",
+      "note": "Poznámka"
+    },
+    "who": {
+      "public": "verejné",
+      "visitors": "pre návštevníkov",
+      "customers": "pre zákazníkov",
+      "permit": "len s povolením",
+      "residents": "len pre rezidentov",
+      "employees": "len pre zamestnancov",
+      "disabled": "len s preukazom osoby s postihnutím",
+      "delivery": "pre zásobovanie",
+      "emergency_services": "len pre záchranné zložky",
+      "private": "súkromné",
+      "not_public": "neverejné",
+      "other": "s pravidlom, ktoré nepoznáme"
+    },
+    "vehicles": {
+      "car": "pre osobné autá",
+      "electric_car": "pre elektromobily",
+      "shared_car": "pre zdieľané autá",
+      "taxi": "pre taxíky",
+      "service_vehicle": "pre služobné vozidlá",
+      "lorry": "pre nákladné vozidlá",
+      "coach": "pre zájazdové autobusy",
+      "motorhome": "pre obytné autá",
+      "bicycle": "pre bicykle",
+      "other": "len pre určité vozidlá"
+    },
+    "byName": "{rule} (podľa názvu)",
+    "always": "otvorené nepretržite",
+    "until": "otvorené do {t}",
+    "open": "otvorené",
+    "closed": "zatvorené",
+    "opens": "zatvorené, otvára {t}",
+    "holidays": "sviatky",
+    "holidaysClosed": "cez sviatky zatvorené",
+    "holidaysUnknown": "sviatky neuvedené",
+    "daysClosed": "{days} zatvorené",
+    "free": "zadarmo",
+    "paid": "platené",
+    "none": "žiadne",
+    "unlimited": "bez obmedzenia"
   }
 }

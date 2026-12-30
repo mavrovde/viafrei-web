@@ -64,7 +64,7 @@ const rowRef =
 /**
  * A render for a radius (`PageYou`): the parking and charging reads keep exactly the rows the around answer lists, by
  * their ids (#901: the cards then count what the around block counts); OpenStreetMap's car parks, which the answer does
- * not name, by the answer's own rule. With no position the reads are as read.
+ * not name, by the answer's own rule (how many of the whole road the answer leaves out says nothing of the radius). With no position the reads are as read.
  */
 export function youReadsOf(you: PageYou | null, parking: BlockRead | null, carParks: BlockRead | null, charging: BlockRead | null): { readonly parking: BlockRead | null; readonly carParks: BlockRead | null; readonly charging: BlockRead | null } {
   if (you === null) return { parking, carParks, charging };
@@ -73,7 +73,7 @@ export function youReadsOf(you: PageYou | null, parking: BlockRead | null, carPa
     return rows.filter((_, i) => kept.has(i));
   };
   const p = parking === null || !Array.isArray(parking.data) ? parking : { ...parking, data: keep(parking.data.filter(isObj), "parking", "id") };
-  const cp = carParks === null || !isObj(carParks.data) || !Array.isArray(carParks.data["carParks"]) ? carParks : { ...carParks, data: { ...carParks.data, carParks: keep(carParks.data["carParks"].filter(isObj), null, "id") } };
+  const cp = carParks === null || !isObj(carParks.data) || !Array.isArray(carParks.data["carParks"]) ? carParks : { ...carParks, data: { ...carParks.data, carParks: keep(carParks.data["carParks"].filter(isObj), null, "id"), notListed: undefined } };
   const ch = charging === null || !isObj(charging.data) || !Array.isArray(charging.data["sites"]) ? charging : { ...charging, data: { ...charging.data, sites: keep(charging.data["sites"].filter(isObj), "charging", "siteId") } };
   return { parking: p, carParks: cp, charging: ch };
 }
@@ -95,7 +95,7 @@ export function stretchReadsOf(
     return j !== null && ids.has(j.id);
   };
   const p = parking === null || !Array.isArray(parking.data) ? parking : { ...parking, data: parking.data.filter(isObj).filter(inside) };
-  const cp = carParks === null || !isObj(carParks.data) || !Array.isArray(carParks.data["carParks"]) ? carParks : { ...carParks, data: { ...carParks.data, carParks: carParks.data["carParks"].filter(isObj).filter(inside) } };
+  const cp = carParks === null || !isObj(carParks.data) || !Array.isArray(carParks.data["carParks"]) ? carParks : { ...carParks, data: { ...carParks.data, carParks: carParks.data["carParks"].filter(isObj).filter(inside), notListed: undefined } };
   const ch = charging === null || !isObj(charging.data) || !Array.isArray(charging.data["sites"]) ? charging : { ...charging, data: { ...charging.data, sites: charging.data["sites"].filter(isObj).filter(inside) } };
   return { parking: p, carParks: cp, charging: ch };
 }

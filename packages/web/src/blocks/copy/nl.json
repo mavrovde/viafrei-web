@@ -1083,7 +1083,12 @@
       "stFree": "plaatsen vrij",
       "stFilling": "loopt vol",
       "capStatic": "{n} vrachtwagenplaatsen (vaste capaciteit, geen actuele waarde)",
-      "pctShare": "{p} bezet"
+      "pctShare": "{p} bezet",
+      "around": "Binnen {d}: {n}, ook privéterreinen en die alleen voor bepaalde groepen",
+      "reserved": "Niet voor iedereen: {k} van {n}",
+      "nearest": "De dichtstbijzijnde {n} worden getoond, binnen deze straal zijn er meer.",
+      "notListed": "Bij de aansluitingen, hier niet vermeld: {n}",
+      "next": "Meer parkeerplaatsen tonen"
     },
     "stations": {
       "here": "dit station",
@@ -2325,5 +2330,63 @@
     "plugs": "Stekkers: {list}.",
     "junction": "Dichtstbijzijnde aansluiting: {list}.",
     "among": "onder andere {list}"
+  },
+  "facts": {
+    "more": "Alle gegevens",
+    "notStated": "Niet vermeld: {list}",
+    "label": {
+      "who": "Voor wie",
+      "hours": "Openingstijden",
+      "price": "Prijs",
+      "maxStay": "Maximale parkeerduur",
+      "maxHeight": "Maximale hoogte",
+      "spaces": "Plaatsen",
+      "bays": "Gehandicaptenparkeerplaatsen",
+      "phone": "Telefoon",
+      "website": "Website",
+      "updated": "Gegevens van",
+      "read": "Laatst door ons gelezen",
+      "note": "Opmerking"
+    },
+    "who": {
+      "public": "openbaar",
+      "visitors": "voor bezoekers",
+      "customers": "voor klanten",
+      "permit": "alleen met vergunning",
+      "residents": "alleen voor bewoners",
+      "employees": "alleen voor personeel",
+      "disabled": "alleen met gehandicaptenkaart",
+      "delivery": "voor leveringen",
+      "emergency_services": "alleen voor hulpdiensten",
+      "private": "privé",
+      "not_public": "niet openbaar",
+      "other": "met een regel die we niet kennen"
+    },
+    "vehicles": {
+      "car": "voor auto’s",
+      "electric_car": "voor elektrische auto’s",
+      "shared_car": "voor deelauto’s",
+      "taxi": "voor taxi’s",
+      "service_vehicle": "voor dienstvoertuigen",
+      "lorry": "voor vrachtwagens",
+      "coach": "voor touringcars",
+      "motorhome": "voor campers",
+      "bicycle": "voor fietsen",
+      "other": "alleen voor bepaalde voertuigen"
+    },
+    "byName": "{rule} (volgens de naam)",
+    "always": "dag en nacht open",
+    "until": "open tot {t}",
+    "open": "open",
+    "closed": "gesloten",
+    "opens": "gesloten, opent {t}",
+    "holidays": "feestdagen",
+    "holidaysClosed": "op feestdagen gesloten",
+    "holidaysUnknown": "feestdagen niet vermeld",
+    "daysClosed": "{days} gesloten",
+    "free": "gratis",
+    "paid": "betaald",
+    "none": "geen",
+    "unlimited": "onbeperkt"
   }
 }

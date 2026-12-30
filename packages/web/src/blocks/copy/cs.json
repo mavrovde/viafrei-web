@@ -1122,7 +1122,12 @@
       "stFree": "volná místa",
       "stFilling": "plní se",
       "capStatic": "{n} míst pro nákladní vozy (stálá kapacita, ne aktuální hodnota)",
-      "pctShare": "obsazeno na {p}"
+      "pctShare": "obsazeno na {p}",
+      "around": "V okruhu {d}: {n}, včetně soukromých a jen pro určité skupiny",
+      "reserved": "Ne pro všechny: {k} z {n}",
+      "nearest": "Zobrazeno je nejbližších {n}, v okruhu jsou i další.",
+      "notListed": "Poblíž sjezdů, zde neuvedeno: {n}",
+      "next": "Zobrazit další parkoviště"
     },
     "stations": {
       "here": "toto nádraží",
@@ -2392,5 +2397,63 @@
     "plugs": "Konektory: {list}.",
     "junction": "Nejbližší křižovatka: {list}.",
     "among": "mimo jiné {list}"
+  },
+  "facts": {
+    "more": "Všechny údaje",
+    "notStated": "Neuvedeno: {list}",
+    "label": {
+      "who": "Pro koho",
+      "hours": "Otevírací doba",
+      "price": "Cena",
+      "maxStay": "Nejdelší stání",
+      "maxHeight": "Největší výška",
+      "spaces": "Místa",
+      "bays": "Místa pro osoby s postižením",
+      "phone": "Telefon",
+      "website": "Web",
+      "updated": "Údaje ke dni",
+      "read": "Naposledy načteno námi",
+      "note": "Poznámka"
+    },
+    "who": {
+      "public": "veřejné",
+      "visitors": "pro návštěvníky",
+      "customers": "pro zákazníky",
+      "permit": "jen s povolením",
+      "residents": "jen pro rezidenty",
+      "employees": "jen pro zaměstnance",
+      "disabled": "jen s průkazem osoby s postižením",
+      "delivery": "pro zásobování",
+      "emergency_services": "jen pro záchranné složky",
+      "private": "soukromé",
+      "not_public": "neveřejné",
+      "other": "s pravidlem, které neznáme"
+    },
+    "vehicles": {
+      "car": "pro osobní auta",
+      "electric_car": "pro elektromobily",
+      "shared_car": "pro sdílená auta",
+      "taxi": "pro taxi",
+      "service_vehicle": "pro služební vozidla",
+      "lorry": "pro nákladní vozidla",
+      "coach": "pro zájezdové autobusy",
+      "motorhome": "pro obytné vozy",
+      "bicycle": "pro jízdní kola",
+      "other": "jen pro určitá vozidla"
+    },
+    "byName": "{rule} (podle názvu)",
+    "always": "otevřeno nepřetržitě",
+    "until": "otevřeno do {t}",
+    "open": "otevřeno",
+    "closed": "zavřeno",
+    "opens": "zavřeno, otevírá {t}",
+    "holidays": "svátky",
+    "holidaysClosed": "o svátcích zavřeno",
+    "holidaysUnknown": "svátky neuvedeny",
+    "daysClosed": "{days} zavřeno",
+    "free": "zdarma",
+    "paid": "placené",
+    "none": "žádná",
+    "unlimited": "bez omezení"
   }
 }
