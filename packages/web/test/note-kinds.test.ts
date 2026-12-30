@@ -10,7 +10,7 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { ownNotesHtml } from "../src/shared/credit-lines.js";
 import { noteHtml } from "../src/shared/credit-notes.js";
-import { type Caution, CAUTIONS, cautionsIn, cautionsOf, isNoticeNote } from "../src/shared/note-kinds.js";
+import { AT_FIGURE, type Caution, cautionsIn, cautionsOf, isNoticeNote } from "../src/shared/note-kinds.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
 type Recorded = { readonly notes: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> };
@@ -91,13 +91,12 @@ describe("the kinds of a note", () => {
       expect(cautionsIn(tag, html.replace(/<[^>]+>/gu, "")), `${lang}: ${html}`).toEqual(kinds);
     }
   });
-  it("each has its few words in every language, no two the same", () => {
+  it("each that stands in view has its few words in every language, no two the same", () => {
     for (const lang of LIVE_LANGS) {
       const { caution } = BLOCKS_COPY[lang].sources;
-      expect(Object.keys(caution).sort(), lang).toEqual([...CAUTIONS].sort());
-      expect(new Set(Object.values(caution)).size, lang).toBe(CAUTIONS.length);
-      const { about } = BLOCKS_COPY[lang].sources;
-      expect(new Set(Object.values(about)).size, lang).toBe(4);
+      // those a line of sources may say, and the one a card says at its zones
+      expect(Object.keys(caution).sort(), lang).toEqual([...AT_FIGURE, "zone_unknown"].sort());
+      expect(new Set(Object.values(caution)).size, lang).toBe(AT_FIGURE.length + 1);
     }
   });
 });

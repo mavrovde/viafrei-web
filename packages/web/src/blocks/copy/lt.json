@@ -55,25 +55,12 @@
   "sources": {
     "old": "Duomenys: {t}, gali būti pasenę",
     "creditsMore": "Šaltiniai ir licencijos",
-    "creditsNotes": "Šaltiniai, licencijos ir pastabos",
     "caution": {
       "unverified": "nepatikrinti matavimai",
       "uncertain": "duomenys gali būti netikslūs, neišsamūs arba pasenę",
-      "no_warranty": "be garantijos",
-      "may_change": "planuojama prieš pat darbus, dažnai keičiama",
-      "no_permit": "nepakeičia nei leidimo, nei maršruto patikros",
-      "permit_needed": "tai ne leidimas",
-      "signs_decide": "galioja ženklai vietoje",
-      "not_for_navigation": "netinka navigacijai",
       "consumer_only": "tik vartotojų informavimui",
       "read_time": "mūsų nuskaitymo, o ne matavimo laikas",
       "zone_unknown": "mažos taršos zona mums nežinoma, ženklelio vis tiek gali reikėti; galioja kelio ženklai"
-    },
-    "about": {
-      "works": "Trumpalaikiai kelio darbai",
-      "heavy": "Sunkiasvoriai vežimai",
-      "lorry": "Duomenys sunkvežimiams",
-      "data": "Duomenys"
     }
   },
   "refreshed": {

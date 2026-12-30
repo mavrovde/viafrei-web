@@ -7,6 +7,7 @@ import { distanceText } from "../../blocks/place-fuel.js";
 import { overviewOf } from "../../lib/sources-line.js";
 import type { PlaceLorry } from "../../blocks/place-lorry.js";
 import { creditsOf } from "../../shared/credit-lines.js";
+import type { Attribution } from "../../shared/answer-meta.js";
 import { arr, isObj, num } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import type { CardContext } from "./card.js";
@@ -41,23 +42,23 @@ const NEVER_CREDITED = new Set(["tankerkoenig"]);
  * shows none, every family the answer names. One answer can feed several cards (`listNearby`: stations, junctions,
  * needs), so a card credits its own rows' sources, never another card's.
  */
-export function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null): string {
-  return footLines(lang, r, rows, emptyCreditsAll, lorry);
+export function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null, asked: readonly string[] = []): string {
+  return footLines(lang, r, rows, emptyCreditsAll, lorry, asked);
 }
 
-/** The credit lines of a card's foot (`footOf`): the families of the rows shown, or every family of an answer with none. */
-export function footLines(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null): string {
-  const families = new Set(creditedFamilies(r, rows));
-  for (const f of lorry?.foot ?? []) families.add(f);
+/** The credit lines of a card's foot (`footOf`): the families of the rows shown, or every family of an answer with none. `asked`: families credited though no row of theirs is shown. */
+export function footLines(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null, asked: readonly string[] = []): string {
+  const shown = new Set([...creditedFamilies(r, rows), ...(lorry?.foot ?? [])]);
+  const families = new Set([...shown, ...(lorry?.asked ?? []), ...asked]);
   // P+R NRW is credited in its own block (`rideHtml`), never in the card foot; so are the city's coach places and bays;
   // and a lorry block's ODbL lines, which stand inside their block (#1193: each register line once per card)
   const aside = new Set(arr(r.meta.around?.["roadContext"]).map((x) => (isObj(x) ? x["sourceFamily"] : null)));
   const inBlock = lorry?.inBlock ?? new Set<string>();
   const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && !PR_FAMILIES.has(a.family) && !inBlock.has(a.family) && ((emptyCreditsAll && families.size === 0 && !aside.has(a.family)) || families.has(a.family)));
-  const lines = creditsOf(contextOf(lang, r), list);
+  const of = (some: readonly Attribution[]): string => (some.length === 0 ? "" : creditsOf(contextOf(lang, r), some));
   // no row to say whose sources answered: every one asked for the area, none of whose figures is shown. `listRoadConditions`
   // names all of them, also those that cover other places (the API states no reach of a source yet)
-  return staleSourcesHtml(lang, r, list) + (rows.length === 0 && families.size === 0 ? overviewOf(lines) : lines);
+  return staleSourcesHtml(lang, r, list) + of(list.filter((a) => shown.has(a.family))) + overviewOf(of(list.filter((a) => !shown.has(a.family))));
 }
 
 /** The age of a card's read; none for one that failed, nor for a kept answer past its life, which the card's body says (`staleHtml`). */

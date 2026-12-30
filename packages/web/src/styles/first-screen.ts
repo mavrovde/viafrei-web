@@ -80,7 +80,7 @@ const DEPARTURE_BOARD_MARKUP =
   `<td class="pcard__to"><span class="pcard__sevline"><span class="pcard__sev"><span class="pcard__dest"><td class="pcard__pf"><td class="pcard__st">` +
   `<span class="pcard__state pcard__state--late pcard__state--strong pcard__state--cancelled pcard__state--timetable pcard__state--noforecast">`;
 /** The line of sources at the end of a page's first block and of every card (`lib/sources-line.ts`), written as the page leaves. */
-const SOURCES_LINE_MARKUP = `<p class="sources__note"><footer class="sources__line"><details class="sources"><summary><div class="sources__list"><p class="sources__view"><a>`;
+const SOURCES_LINE_MARKUP = `<footer class="sources__line"><details class="sources"><summary><div class="sources__list"><p class="sources__view"><a>`;
 /** The sentence on the licence of our own figures, under a card's credits (`shared/credit-lines.ts`). */
 const OWN_LICENCE_MARKUP = `<p class="tile__licence">`;
 /** What a station's first cards take from shared functions: the refresh link, a source line, what a fold holds, the lamp of a status that is not green. */

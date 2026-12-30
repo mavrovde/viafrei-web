@@ -59,5 +59,9 @@ export function inViewOf(licence: string | null, line: string): InView {
   if (licence === null) return classIn(line) ?? { form: "name" };
   return CLASSES.find(([re]) => re.test(licence))?.[1] ?? { form: "unruled", label: licence };
 }
-/** Whether a card that shows no single publisher's figure (a green lamp, a zero, a total) may give such a source as a number. */
-export const countable = (v: InView): boolean => v.form === "inside" || v.form === "name" || v.form === "changed";
+/**
+ * Whose name takes the room of the line first (`lib/sources-line.ts`): a notice or words a publisher or a law prescribes, a caution
+ * a licence prescribes, a database's licence (ODbL 4.3), all holders of a right, then the names alone. A line has room for two or three.
+ */
+const RANK: readonly InView["form"][] = ["notice", "prescribed", "cautioned", "labelled", "holders", "changed", "name", "unruled", "inside"];
+export const rankOf = (v: InView): number => RANK.indexOf(v.form);

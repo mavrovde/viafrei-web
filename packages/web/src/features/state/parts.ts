@@ -1,4 +1,5 @@
 /** What the cards of a Land page write alike: their frame, their sentences, a link to a named thing, the time of an answer and the credits at the foot. */
+import { unsaidOf } from "../../lib/sources-line.js";
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead, contextOf, staleSourcesHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
@@ -32,7 +33,7 @@ export const standText = (lang: Lang, r: BlockRead, now: Date): string => fill(B
 /** The credit lines of the families a card shows (null: every family of its answer), each text once. */
 export function foot(lang: Lang, r: BlockRead, families: ReadonlySet<string> | null): string {
   const list = oncePerText(r.meta, r.meta.attribution.filter((a) => families === null || families.has(a.family)));
-  return list.length === 0 ? "" : `${staleSourcesHtml(lang, r, list)}<footer class="statepage__src">${creditsOf(contextOf(lang, r), list)}</footer>`;
+  return list.length === 0 ? "" : `${staleSourcesHtml(lang, r, list)}<footer class="statepage__src">${families === null ? unsaidOf(list.length, creditsOf(contextOf(lang, r), list)) : creditsOf(contextOf(lang, r), list)}</footer>`;
 }
 
 /** The sources of a Land's road figures: the motorways' sweep, the districts' register, and every source of a report the answer lists. */

@@ -11,6 +11,7 @@
  * A point of interest (`poi:<id>`) has no API read by its key at the contract this site reads (`getPlaceOverview`
  * takes the API's own place id), so it stays the digest's (`digest`) until one is served.
  */
+import { unsaidOf } from "../lib/sources-line.js";
 import type { ApiCache } from "../api/cache.js";
 import { offerOsmHtml } from "../lib/answer-html.js";
 import { ruleOf, ruleText } from "../features/facts/rule.js";
@@ -116,7 +117,7 @@ export async function pickCardsHtml(lang: Lang, p: Extract<PickFromApi, { kind: 
   const area = await placeCardsArea(o.cache, lang, p.at, p.label, { ...waitOf(o), fuel: pickFuelHtml(lang, p.at, o, shows) });
   if (area.kind !== "ok") return null;
   const offers = p.read.meta.attribution.filter((a) => a.family === "osm" && a.shareAlike && a.shareAlikeOffer !== null && /^https:\/\//u.test(a.shareAlikeOffer)).map((a) => offerOsmHtml(lang, a.shareAlikeOffer!));
-  const credits = `<div class="place__pick-credits">${creditsOf(contextOf(lang, p.read))}${[...new Set(offers)].join("")}</div>`;
+  const credits = `<div class="place__pick-credits">${unsaidOf(p.read.meta.attribution.length, creditsOf(contextOf(lang, p.read)))}${[...new Set(offers)].join("")}</div>`;
   // the cards always stand in their frame, a section
   const end = area.html.lastIndexOf("</section>");
   return area.html.slice(0, end) + credits + area.html.slice(end);

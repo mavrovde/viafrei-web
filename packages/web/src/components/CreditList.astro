@@ -1,5 +1,5 @@
 ---
-/** An example answer's credit lines, each a `CreditItem`; the card's one line of sources is made of them (`lib/card-sources.ts`). */
+/** An example answer's credit lines, each a `CreditItem`; the card's one line of sources is made of them (`lib/card-sources.ts`). A recorded answer does not say which of several sources its figures are from. */
 import CreditItem from "./CreditItem.astro";
 import type { SourceCredit as Credit } from "../site/source-list.js";
 import type { Lang } from "../site/pages.js";
@@ -11,4 +11,4 @@ interface Props {
 const { lang, credits } = Astro.props;
 ---
 
-<ul class="credits">{credits.map((c) => <CreditItem c={c} lang={lang} />)}</ul>
+<ul class="credits">{credits.map((c) => <CreditItem c={c} lang={lang} asked={credits.length > 1} />)}</ul>

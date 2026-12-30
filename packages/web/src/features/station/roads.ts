@@ -1,4 +1,5 @@
 /** The traffic around a station, in two rings. */
+import { overviewOf } from "../../lib/sources-line.js";
 import { esc } from "@viafrei/design";
 import { atOf, berlinWhen, type BlockRead, lacksSources, staleHtml } from "../../blocks/common.js";
 import { type Reports, reportsOfKinds, saidOr } from "../../blocks/quiet.js";
@@ -21,8 +22,10 @@ type RoadRings = {
   /** The messages of the inner ring and of the outer one, one row per site, nearest first. */
   readonly inner: readonly RoadRow[];
   readonly outer: readonly RoadRow[];
-  /** Whom the block credits: every family that carries a listed site, its folded members' too, and every source that says something of its data here, whether or not a row of it is listed. */
+  /** Whom the block credits: every family that carries a listed site, its folded members' too. */
   readonly families: readonly unknown[];
+  /** Every other source that says something of its data here, no row of it listed. */
+  readonly asked: readonly string[];
 };
 const metresOf = (x: RoadRow): number => num(x.distanceM) ?? Infinity;
 
@@ -31,10 +34,12 @@ function roadRingsOf(roads: BlockRead | null, point: { readonly lat: number; rea
   if (roads === null || !isObj(roads.data) || !Array.isArray(roads.data["situations"])) return null;
   const within = (roads.data["situations"].filter(isObj) as unknown as readonly RoadRow[]).filter((x) => metresOf(x) <= STATION_NEARBY.roadsOutM);
   const rows: readonly RoadRow[] = listedRoadSituations(within, point);
+  const families = rows.length === 0 ? [] : within.flatMap(familiesOfSituation);
   return {
     inner: rows.filter((x) => metresOf(x) <= STATION_NEARBY.roadsInM),
     outer: rows.filter((x) => metresOf(x) > STATION_NEARBY.roadsInM),
-    families: [...(rows.length === 0 ? [] : within.flatMap(familiesOfSituation)), ...statingFamilies(roads)],
+    families,
+    asked: statingFamilies(roads, (f) => families.includes(f)),
   };
 }
 
@@ -58,7 +63,7 @@ export function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date, 
   if (roads === null || v === null) return { html: section(noteP(k.roadsError)), foot: "", count: 0 };
   const count = v.inner.length + v.outer.length;
   // rows that name no family are credited with every source of the answer (`footOf`); nothing said, nothing credited
-  const foot = count === 0 && v.families.length === 0 ? "" : footOf(lang, roads, v.families);
+  const foot = (count === 0 ? "" : footOf(lang, roads, v.families)) + (v.asked.length === 0 ? "" : overviewOf(footOf(lang, roads, v.asked)));
   const d = { inner: distanceText(lang, STATION_NEARBY.roadsInM), outer: distanceText(lang, STATION_NEARBY.roadsOutM) };
   if (count === 0) return { html: section(noteP(saidOr(lang, { gap: lacksSources(roads) }, fill(k.roadsNone, { d: d.outer }))) + staleHtml(lang, roads, now)), foot, count };
   const at = atOf(roads);

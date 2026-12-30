@@ -14,6 +14,7 @@
  * Every value is the 0.11.7 rule's (`@viafrei/ingest` punctuality-sample.ts, the digest's digest.ts and place.ts at
  * viafrei 2.6.89): a rule of the figure, not a capacity of this site.
  */
+import { overviewOf } from "../lib/sources-line.js";
 import { esc, landNameOf } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
@@ -138,5 +139,9 @@ export function punctualityLeadHtml(lang: Lang, p: PlacePunctuality): string {
 /** The lead's credit lines: every family the answer it stands on credits, except those the card already credits. */
 export function punctualityCredits(lang: Lang, p: PlacePunctuality, credited: ReadonlySet<string>): string {
   if (p.kind !== "figure") return "";
-  return creditsOf(contextOf(lang, p.read), p.read.meta.attribution.filter((a) => !credited.has(a.family)));
+  const lines = (own: boolean): string => {
+    const list = p.read.meta.attribution.filter((a) => !credited.has(a.family) && (a.family === p.figure.family) === own);
+    return list.length === 0 ? "" : creditsOf(contextOf(lang, p.read), list);
+  };
+  return lines(true) + overviewOf(lines(false));
 }

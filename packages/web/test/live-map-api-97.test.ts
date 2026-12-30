@@ -196,7 +196,10 @@ describe("the overlay", () => {
     for (const k of LAYER_KEYS) {
       // neither inside the closed line nor in view beside it
       expect(p.credits[k]).not.toContain("Quelle: Deutscher Wetterdienst");
-      if (k[3] === "1") expect(p.credits[k]!.split("Datenbasis: Deutscher Wetterdienst, zusammengefasst"), "inside and in view").toHaveLength(3);
+      if (k[3] === "1") {
+        expect(p.credits[k]!.split("Datenbasis: Deutscher Wetterdienst, zusammengefasst"), "inside, word for word").toHaveLength(2);
+        expect(p.credits[k]!.split("Datenbasis: Deutscher Wetterdienst"), "and in view").toHaveLength(3);
+      }
       else expect(p.credits[k]).not.toContain("Deutscher Wetterdienst");
     }
   });

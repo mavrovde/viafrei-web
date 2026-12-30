@@ -47,25 +47,12 @@
   "sources": {
     "old": "Bijgewerkt per {t}, mogelijk verouderd",
     "creditsMore": "Bronnen en licenties",
-    "creditsNotes": "Bronnen, licenties en opmerkingen",
     "caution": {
       "unverified": "niet-gecontroleerde meetwaarden",
       "uncertain": "kan onnauwkeurig, onvolledig of verouderd zijn",
-      "no_warranty": "zonder garantie",
-      "may_change": "op korte termijn gepland, vaak gewijzigd",
-      "no_permit": "vervangt noch de vergunning noch de controle van de route",
-      "permit_needed": "geen vergunning",
-      "signs_decide": "de borden ter plaatse gelden",
-      "not_for_navigation": "niet voor navigatie",
       "consumer_only": "alleen voor consumenteninformatie",
       "read_time": "tijd van onze uitlezing, niet van de meting",
       "zone_unknown": "geen milieuzone bij ons bekend, een sticker kan toch nodig zijn; de borden gelden"
-    },
-    "about": {
-      "works": "Kortdurende wegwerkzaamheden",
-      "heavy": "Zwaar transport",
-      "lorry": "Gegevens voor vrachtwagens",
-      "data": "Gegevens"
     }
   },
   "refreshed": {

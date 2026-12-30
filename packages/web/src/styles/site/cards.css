@@ -252,7 +252,7 @@
 /* the page's own line is its last: the foot below keeps the distance */
 :is(section, aside):not(.pcard, .tile) > .sources__line { margin-bottom: var(--s-4); }
 /* beside a page's column it keeps the column's width */
-:is(main, section:has(> .wrap)) > :is(.sources__line, .sources__note) { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+:is(main, section:has(> .wrap)) > .sources__line { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
 .sources { font-size: var(--fs-0); color: var(--fg-muted); max-width: 100%; }
 .sources[open] { flex-basis: 100%; }
 .sources > summary { cursor: pointer; min-height: var(--target); padding-block: calc((var(--target) - 24px) / 2); margin-block: calc((24px - var(--target)) / 2); box-sizing: border-box; }
@@ -268,8 +268,6 @@
   .sources__view { position: static; padding-block: 0; }
   .sources__view a { display: inline; position: relative; z-index: 1; padding-block: 4px; }
 }
-/* a note of a kind nobody has ruled on yet: whole in view, right above the line, also where the card is folded */
-.sources__note { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
 @media print { .sources::details-content { content-visibility: visible; display: block; height: auto; } .sources > summary { display: none; } }
 .place__clear, .place__none { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r); background: var(--ok-bg); color: var(--fg); }
 .place__clear p { margin: 0; }

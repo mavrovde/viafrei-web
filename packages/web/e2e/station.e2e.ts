@@ -55,7 +55,7 @@ type Part = Parameters<typeof all>[0];
 const wordsOf = (e: Parameters<typeof nodeText>[0]): string => nodeText(e).replace(/\s+/gu, " ").trim();
 /**
  * What a card fails to say of its sources: its one line of them holding a credit, each name beside it one of a credit in
- * the line, and none missing that a licence wants seen. `above`: what the page's lines have in view, for its own list of
+ * the line, and none missing that a licence wants seen, unless the line says how many it holds inside. `above`: what the page's lines have in view, for its own list of
  * its sources, which names only what no line above it does.
  */
 const uncredited = (card: Part, above = ""): readonly string[] => {
@@ -65,7 +65,8 @@ const uncredited = (card: Part, above = ""): readonly string[] => {
   const names = all(lines[0]!, '.sources__view span[translate="no"]').map(wordsOf);
   const known = credits.map((x) => x.replaceAll("-Mitwirkende", ""));
   const strange = names.filter((n) => n !== "Daten verändert" && !known.some((x) => x.includes(n.replace(/^Quelle: |^© | \([^()]*\)$/gu, "").split(", © ")[0]!)));
-  const missing = credits.filter((x) => ["labelled", "holders", "prescribed", "cautioned"].includes(inViewOf(null, x).form) && ![...names, above].some((n) => n.includes(shortSource(x).replace("-Mitwirkende", "").split(" (")[0]!)));
+  const counted = /\(\d+\)$/u.test(all(lines[0]!, "summary").map(wordsOf).join(" "));
+  const missing = credits.filter((x) => !counted && ["labelled", "holders", "prescribed", "cautioned"].includes(inViewOf(null, x).form) && ![...names, above].some((n) => n.includes(shortSource(x).replace("-Mitwirkende", "").split(" (")[0]!)));
   return [...strange.map((x) => `a name of no credit: ${x}`), ...missing.map((x) => `not named: ${x}`)];
 };
 

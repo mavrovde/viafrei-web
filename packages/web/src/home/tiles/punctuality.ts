@@ -1,4 +1,5 @@
 /** The punctuality tile: the lead Land's share, the cities and the Länder, each panel with its own credit lines. */
+import { unsaidOf } from "../../lib/sources-line.js";
 import { esc, tileFigure, tileHead } from "@viafrei/design";
 import { landName, landPath } from "../../shared/lands.js";
 import { pagedRows } from "../../lib/card-rows.js";
@@ -110,7 +111,8 @@ export function punctualityTile(c: RenderContext, part: NowTiles["punctuality"])
   if (lead === undefined) return quietTile("punctuality", c, title, "empty", f.seen, gapNote(c.lang, f.part));
   const state = stateOf("ok", f.seen.stale);
   const places = f.credits.filter((a) => a.domain === "places");
-  const delfi = tileCredits(c, f.credits.filter((a) => a.domain !== "places"));
+  const feeds = f.credits.filter((a) => a.domain !== "places");
+  const delfi = unsaidOf(feeds.length, tileCredits(c, feeds));
   // the cities stand by the source of their areas: without its credit line there is no cities panel
   const cities = places.length === 0 ? "" : citiesPanel(lang, b.cities, delfi + (b.cities.length === 0 ? "" : tileCredits(c, places)));
   const panels = headlinePanel(c, f, lead, delfi) + cities + landsPanel(lang, b, ranked, delfi);

@@ -123,9 +123,9 @@ describe("#54 AC2, AC5 at a desktop width: the card stands with its rows and its
     expect(s.figures).toBe(SID_SITES.length);
     expect(await page.locator(`${OUT} .sid-figures li`).first().isVisible()).toBe(true);
     expect(await page.locator(`${OUT} .sid-figures li time`).first().isVisible()).toBe(true);
-    // the accepted terms and the publisher with the words of its notes in view; the licence sentence in the closed line
+    // the accepted terms and the publisher in view; the licence sentence and the notes in the closed line
     expect(await page.locator(`${OUT} .sid-figures > p.sid-notice`).isVisible()).toBe(true);
-    expect(await page.locator(`${OUT} .sid-figures .sources__view`).filter({ hasText: `(SID), ${BLOCKS_COPY.de.sources.caution.uncertain}` }).isVisible()).toBe(true);
+    expect(await page.locator(`${OUT} .sid-figures .sources__view`).filter({ hasText: "(SID)" }).isVisible()).toBe(true);
     expect(await page.locator(`${OUT} .sid-figures details.sources p.tile__licence`).count()).toBe(1);
     expect(await noHorizontalScroll(page)).toBe(true);
     expect(asked.length).toBe(1);

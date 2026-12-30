@@ -155,7 +155,7 @@ describe("whose data it is", () => {
 });
 
 it("nothing where no network covers the place, or the answer has no such part", () => {
-  const none = { html: "", inBlock: new Set(), inBlockCredits: "", foot: [] };
+  const none = { html: "", inBlock: new Set(), inBlockCredits: "", foot: [], asked: [] };
   expect([block([]), block([network({ covered: false })]), placeLorry("de", answer({})), placeLorry("de", answer(null))]).toEqual([none, none, none, none]);
 });
 it("no word under the list where nothing asks for one", () => {

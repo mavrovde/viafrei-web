@@ -47,25 +47,12 @@
   "sources": {
     "old": "Dati: {t}, forse non più aggiornati",
     "creditsMore": "Fonti e licenze",
-    "creditsNotes": "Fonti, licenze e note",
     "caution": {
       "unverified": "misurazioni non verificate",
       "uncertain": "può essere impreciso, incompleto o non aggiornato",
-      "no_warranty": "senza garanzia",
-      "may_change": "pianificato con poco preavviso, cambia spesso",
-      "no_permit": "non sostituisce né il permesso né il controllo del percorso",
-      "permit_needed": "non è un permesso",
-      "signs_decide": "vale la segnaletica sul posto",
-      "not_for_navigation": "non per la navigazione",
       "consumer_only": "solo per l’informazione dei consumatori",
       "read_time": "ora della nostra lettura, non della misurazione",
       "zone_unknown": "nessuna zona a basse emissioni a noi nota, un bollino può comunque essere necessario; vale la segnaletica"
-    },
-    "about": {
-      "works": "Cantieri di breve durata",
-      "heavy": "Trasporti pesanti",
-      "lorry": "Dati per i camion",
-      "data": "Dati"
     }
   },
   "refreshed": {
