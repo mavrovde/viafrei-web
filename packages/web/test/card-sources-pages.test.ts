@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { pageRewriter } from "../src/lib/html-stream.js";
 import { creditsIn, fits } from "../src/lib/sources-line.js";
-import { inViewOf, mustStand, shortestOf } from "../src/shared/licence-class.js";
+import { inViewOf, mustStand, mustStandInMade, shortestOf } from "../src/shared/licence-class.js";
 import { AT_FIGURE, cautionsOf } from "../src/shared/note-kinds.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { CASES, type SitePages, startSitePages } from "./site-pages.js";
@@ -110,8 +110,8 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
       const parts = lines.flatMap((l) => words(first(l, ".sources__view")).split(" · "));
       expect(parts.filter((x) => free.includes(x)), at).toEqual([]);
       // nor one of a source that was only asked: a source of the page that shows a row or a figure is not so marked
-      const shows = new Set(elementsOf(creditsIn(raw)).filter((x) => !x.includes(" data-overview")).map((x) => shortSource(lineOf(x)).replace(/-Mitwirkende$/u, "")));
-      for (const x of elementsOf(creditsIn(raw)).filter((x) => x.includes(" data-overview")).map((x) => shortSource(lineOf(x)).replace(/-Mitwirkende$/u, ""))) if (x !== "" && !shows.has(x) && !x.includes("BKG")) expect(parts.map((p) => p.replace(/^Quelle: | \([^)]*\)$/gu, "")), `${at}: only asked`).not.toContain(x);
+      const shows = new Set(elementsOf(creditsIn(raw)).filter((x) => !/ data-(?:overview|made)/u.test(x)).map((x) => shortSource(lineOf(x)).replace(/-Mitwirkende$/u, "")));
+      for (const x of elementsOf(creditsIn(raw)).filter((x) => (x.includes(" data-overview") || (x.includes(" data-made") && !mustStandInMade(inViewOf(null, lineOf(x)))))).map((x) => shortSource(lineOf(x)).replace(/-Mitwirkende$/u, ""))) if (x !== "" && !shows.has(x) && !x.includes("BKG")) expect(parts.map((p) => p.replace(/^Quelle: | \([^)]*\)$/gu, "")), `${at}: only asked`).not.toContain(x);
       // the BKG's notice: once on a page that shows its data
       const notices = all(html, ".sources__notice").map((x) => words(x).replace(/^· /u, ""));
       expect(new Set(notices).size, `${at}: ${notices.join(" | ")}`).toBe(notices.length);
@@ -157,10 +157,11 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
 
 /**
  * The sources a card shows something of, or may, whose class asks for the name (`mustStand`), and which its line leaves
- * inside. Each credit that is not marked as only asked carries a sign of its own through the rewrite.
+ * inside; of the sources of a figure made of many, those whose class asks for it there too (`mustStandInMade`). Each credit
+ * that is not marked as only asked carries a sign of its own through the rewrite.
  */
 function unnamed(raw: string): readonly string[] {
-  const html = rewritten(raw.replace(/<(?:p|li)(?! data-overview)[^>]* class="credit"[^>]*>/gu, (tag) => (tag.includes(" data-overview") ? tag : `${tag}<i data-shown></i>`)));
+  const html = rewritten(raw.replace(/<(?:p|li)(?! data-overview)[^>]* class="credit"[^>]*>/gu, (tag) => (tag.includes(" data-overview") ? tag : tag.includes(" data-made") ? `${tag}<b data-shown></b>` : `${tag}<i data-shown></i>`)));
   const inView = new Set<string>();
   const { root } = parse(html);
   const lines = all(root, ".sources__line");
@@ -168,10 +169,10 @@ function unnamed(raw: string): readonly string[] {
   const own = new Set([...all(root, "#station-sources, #sources").flatMap((x) => all(x, ".sources__line")), ...(html.includes("</footer></main>") ? lines.slice(-1) : [])]);
   return lines.flatMap((line) => {
     const view = words(first(line, ".sources__view"));
-    const left = all(line, ".sources__list p").filter((p) => all(p, "i").length > 0).flatMap((p) => {
+    const left = all(line, ".sources__list p").filter((p) => all(p, "i").length + all(p, "b").length > 0).flatMap((p) => {
       const said = lineOf(`<p>${words(p)}</p>`);
       const form = inViewOf(null, said);
-      if (!mustStand(form)) return [];
+      if (!(all(p, "i").length > 0 ? mustStand(form) : mustStandInMade(form))) return [];
       const name = shortestOf(form, shortSource(said).replace(/-Mitwirkende$/u, "")).replace(/^© | \([^)]*\)$/gu, "");
       // a database made of OpenStreetMap's names it too
       return [name, ...(said.includes("© OpenStreetMap") ? ["OpenStreetMap"] : [])]

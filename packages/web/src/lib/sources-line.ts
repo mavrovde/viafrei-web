@@ -9,6 +9,7 @@
  * place a script fills (owner 2026-12-30):
  *  - only the name of a source a row or a figure in the card comes from; one that was only asked is marked (`overviewOf`). Where
  *    an answer does not say which of its sources that is (`oneOfThem`), those whose class asks for the name (`mustStand`);
+ *    of the sources of a figure we made of many (`madeOf`), those whose class asks for it there too (`mustStandInMade`);
  *  - the line with its names never takes more than two rows of a phone 360 px wide (`fits`). The names are placed in the order the
  *    law asks for them, each as short as its class allows, then as long as there is room; one that finds none stands inside
  *    with the rest, and the line says how many sources it holds.
@@ -16,7 +17,7 @@
 import { C, esc, shortSource, textOf } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
-import { inViewOf, type InView, mustStand, OSM, OSM_COPYRIGHT, rankOf, shortestOf } from "../shared/licence-class.js";
+import { inViewOf, type InView, mustStand, mustStandInMade, OSM, OSM_COPYRIGHT, rankOf, shortestOf } from "../shared/licence-class.js";
 import { AT_FIGURE, type Caution, cautionsIn, type FigureCaution, isNoticeNote } from "../shared/note-kinds.js";
 import { textWidth } from "../shared/text-width.js";
 import type { Lang } from "../site/pages.js";
@@ -39,18 +40,24 @@ export const OLD_NOTE = '<p class="pcard__note fresh fresh--stale">';
 const OVERVIEW = " data-overview";
 /** The mark on those of an answer that does not say which of them a shown row or figure is from: what they say of the data counts for it. */
 const UNSAID = " data-unsaid";
+/** The mark on those of a figure we made of many sources: a count, a lamp, the order of a ranking. */
+const MADE = " data-made";
+const MARKS = `${OVERVIEW}|${UNSAID}|${MADE}`;
 /** What a card shows of a source, the most first. */
 const SHOWN = 0;
 const ONE_OF = 1;
-const ASKED = 2;
-type Part = typeof SHOWN | typeof ONE_OF | typeof ASKED;
-const partOf = (tag: string): Part => (tag.includes(OVERVIEW) ? ASKED : tag.includes(UNSAID) ? ONE_OF : SHOWN);
-const CREDIT_TAG = new RegExp(`<(p|li)(?:${UNSAID})? (?=class="${C.credit}(?:__old)?[ "])`, "gu");
+const IN_MADE = 2;
+const ASKED = 3;
+type Part = typeof SHOWN | typeof ONE_OF | typeof IN_MADE | typeof ASKED;
+const partOf = (tag: string): Part => (tag.includes(OVERVIEW) ? ASKED : tag.includes(MADE) ? IN_MADE : tag.includes(UNSAID) ? ONE_OF : SHOWN);
+const CREDIT_TAG = new RegExp(`<(p|li)(?:${UNSAID}|${MADE})? (?=class="${C.credit}(?:__old)?[ "])`, "gu");
 const marked = (html: string, mark: string): string => html.replace(CREDIT_TAG, (_, tag: string) => `<${tag}${mark} `);
-/** The credits in `html` as those of sources that were only asked (a lamp, a zero, a total): named inside the line alone. */
+/** The credits in `html` as those of sources that were only asked (a zero, another card's rows): named inside the line alone. */
 export const overviewOf = (html: string): string => marked(html, OVERVIEW);
 /** The credits in `html` as those of sources one of which, nobody says which, a shown row or figure is from: in view stand those whose class asks for it alone. */
 export const oneOfThem = (html: string): string => marked(html, UNSAID);
+/** The credits in `html` as those of the sources of a figure we made of them all, none of whose own values is shown. */
+export const madeOf = (html: string): string => marked(html, MADE);
 /** The credits of `n` sources of an answer that does not say which of them its rows and figures are from: a single one gave them all. */
 export const unsaidOf = (n: number, html: string): string => (n > 1 ? oneOfThem(html) : html);
 /**
@@ -59,11 +66,11 @@ export const unsaidOf = (n: number, html: string): string => (n > 1 ? oneOfThem(
  */
 const PAGE = { end: ' data-page="end"', here: ' data-page="here"' } as const;
 type PagePlace = keyof typeof PAGE;
-const ANY_TAG = new RegExp(`<(p|li)(?=(?:${OVERVIEW}|${UNSAID})? class="(?:${C.credit}|credit__old|${C.tileLicence}|qa-answer__note qa-answer__offer)[ "])`, "gu");
+const ANY_TAG = new RegExp(`<(p|li)(?=(?:${MARKS})? class="(?:${C.credit}|credit__old|${C.tileLicence}|qa-answer__note qa-answer__offer)[ "])`, "gu");
 export const pageCreditsOf = (html: string, at: PagePlace): string => html.replace(ANY_TAG, (open) => open + PAGE[at]);
 export const pagePlaceOf = (tag: string): PagePlace | null => (tag.includes(PAGE.end) ? "end" : tag.includes(PAGE.here) ? "here" : null);
-/** The credits unmarked and so marked: those not shown (`overviewOf`, `oneOfThem`), of a page (`pageCreditsOf`), of both. */
-export const MARKED_OPENS = ["", ...Object.values(PAGE)].flatMap((x) => [x, x + OVERVIEW, x + UNSAID]).flatMap((mark) => CREDIT_OPENS.map((x) => ({ open: x.open.replace(" ", () => `${mark} `), close: x.close })));
+/** The credits unmarked and so marked: those not shown (`overviewOf`, `oneOfThem`, `madeOf`), of a page (`pageCreditsOf`), of both. */
+export const MARKED_OPENS = ["", ...Object.values(PAGE)].flatMap((x) => [x, x + OVERVIEW, x + UNSAID, x + MADE]).flatMap((mark) => CREDIT_OPENS.map((x) => ({ open: x.open.replace(" ", () => `${mark} `), close: x.close })));
 
 /** A line's parts: its notes and conditions of use, and the link to its source's entry. */
 const NOTE = /(?:<br>| )?<span class="credit__(?:note|condition)"[^>]*>([\s\S]*?)<\/span>(?=\s*(?:<span class="credit__note"|$))/gu;
@@ -127,6 +134,8 @@ export const noticeIn = (text: string): string | null => NOTICE.exec(text)?.[0] 
 const link = (href: string | undefined, words: string, rel: string): string => (href === undefined || href === "" ? words : `<a href="${href}" rel="${rel}">${words}</a>`);
 const name = (words: string): string => `<span lang="de" translate="no">${words}</span>`;
 
+/** Whether its class asks for the name in view for what the card shows of it: a number in its place is not enough. */
+const owes = (s: Source): boolean => (s.part === IN_MADE ? mustStandInMade(s.view) : s.part !== ASKED && mustStand(s.view));
 const publisherOf = (s: Source): string => shortSource(s.text).replace(BY_NAME, "");
 const nameKey = (s: Source): string => keyOf(publisherOf(s));
 /** The holders a credit names beside its own publisher ("Geometrie: © …"), but those of `all`: the line names them already, or by their own sources. */
@@ -259,7 +268,7 @@ export class CardSources {
    */
   get names(): boolean {
     const says = (n: Note): boolean => n.cautions === null || n.cautions.length > 0;
-    return [...this.sources.values()].some((s) => s.view.form !== "inside" || (s.part !== ASKED && [...s.notes.values()].some(says))) || [...this.loose.values()].some((x) => x.part !== ASKED && says(x.note));
+    return [...this.sources.values()].some((s) => s.view.form !== "inside" || (s.part < IN_MADE && [...s.notes.values()].some(says))) || [...this.loose.values()].some((x) => x.part < IN_MADE && says(x.note));
   }
 
   get empty(): boolean {
@@ -274,7 +283,7 @@ export class CardSources {
 
   /** What may stand in view beside the line, each name once, the one the law asks for first. */
   private wanted(said: string): readonly Named[] {
-    const all = [...this.sources.values()].filter((s) => s.part === SHOWN || (s.part === ONE_OF && mustStand(s.view)));
+    const all = [...this.sources.values()].filter((s) => s.part === SHOWN || owes(s));
     const loose = [...this.loose.values()].filter((x) => x.part === SHOWN).map((x) => x.note);
     // a note the card prints at its data is not said again
     const printed = (n: Note): boolean => said.includes(esc(n.text));
@@ -309,7 +318,7 @@ export class CardSources {
   private oldHtml(lang: Lang, said: string): string {
     const first = oldest([...this.old.values()].flat());
     if (first === undefined || said.includes(OLD_NOTE)) return "";
-    if (first.part === ASKED && [...this.sources.values()].some((s) => s.part !== ASKED)) return "";
+    if (first.part >= IN_MADE && [...this.sources.values()].some((s) => s.part < IN_MADE)) return "";
     return `${OLD_NOTE}${first.part === SHOWN ? first.words : `<span class="fresh__w">${esc(BLOCKS_COPY[lang].mw.panels.state.stale)}</span>`}</p>`;
   }
 
@@ -337,7 +346,7 @@ export class CardSources {
 
     const wanted = this.wanted(said);
     // the page's own line leaves out what a line above it has in view, or says by its number; a number is not enough for a name its class asks for
-    const asked = new Set(all.filter((s) => s.part !== ASKED && mustStand(s.view)).map(nameKey));
+    const asked = new Set(all.filter(owes).map(nameKey));
     const above = (key: string): boolean => last === true && (page?.shown.has(key) === true || (page?.counted.has(key) === true && !asked.has(key)));
     const notices = wanted.filter(([, x]) => x.notice);
     const names = wanted.filter(([, x]) => !x.notice);
@@ -385,7 +394,7 @@ export class CardSources {
   }
 }
 
-const elements = (classes: string): RegExp => new RegExp(`<(p|li)(?: data-page="[a-z]+")?(?:${OVERVIEW}|${UNSAID})? class="(?:${classes})(?=[ "])[\\s\\S]*?</\\1>`, "gu");
+const elements = (classes: string): RegExp => new RegExp(`<(p|li)(?: data-page="[a-z]+")?(?:${MARKS})? class="(?:${classes})(?=[ "])[\\s\\S]*?</\\1>`, "gu");
 const ELEMENT = elements(`${C.credit}|${C.tileLicence}|qa-answer__note qa-answer__offer`);
 const ANY_ELEMENT = elements(`${C.credit}|credit__old|${C.tileLicence}|qa-answer__note qa-answer__offer`);
 /** The credits in a card's `html`, one after the other, for a block that states the card's data. */

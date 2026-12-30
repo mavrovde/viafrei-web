@@ -100,8 +100,8 @@ describe("its sources", () => {
     const credits = [DWD];
     expect(sources(first(read([]), { reason: "Sturm", credits }))).toEqual(["Deutscher Wetterdienst"]);
     expect(sources(first(read([row("jam")]), { reason: "Sturm", credits }))).toEqual(["Amt polizei"]);
-    // a lamp that rests on every source counts them; a row is its own source's
-    expect([first(read([]), { lamp: "green" }), first(read([row("jam")]))].map((x) => x.includes("data-overview"))).toEqual([true, false]);
+    // a lamp that rests on every source is a figure made of them; a row is its own source's
+    expect([first(read([]), { lamp: "green" }), first(read([row("jam")]))].map((x) => x.includes("data-made"))).toEqual([true, false]);
   });
   it("a source its licence keeps in view stands in a box no search engine quotes; without one there is no box", () => {
     const html = first(answer({ situations: [row("jam", { sourceFamily: "osm" })] }, [{ ...credit("osm", LINE), licence: "ODbL 1.0" }]));

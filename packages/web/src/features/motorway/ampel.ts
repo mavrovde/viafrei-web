@@ -5,7 +5,7 @@ import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { type Known, saidOr } from "../../blocks/quiet.js";
 import { ampelHowLink, ampelSvgHtml } from "../../blocks/motorway-ampel-parts.js";
 import { MOTORWAY_STAND_FAMILY } from "../../shared/answer-meta.js";
-import { overviewOf } from "../../lib/sources-line.js";
+import { madeOf } from "../../lib/sources-line.js";
 import { creditLines, withoutUnowned } from "../../shared/credit-lines.js";
 import { arr, isObj } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
@@ -121,7 +121,7 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
   const own = { ...contextOf(lang, r), meta: withoutUnowned(r.meta) };
   const text =
     `<p class="ampel__line" id="ampel-line"><strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${said}</p>` +
-    `<p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}${overviewOf(creditLines(own, judged).join(""))}${creditLines(own, warned).join("")}`;
+    `<p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}${madeOf(creditLines(own, judged).join(""))}${creditLines(own, warned).join("")}`;
   return (
     `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header>` +
     `<div class="ampel__body">${ampelSvgHtml(lang, w, "ampel", first === undefined ? "ampel-line" : "ampel-why")}<div class="ampel__text">${text}</div></div>${how ? ampelHowLink(lang) : ""}</section>`

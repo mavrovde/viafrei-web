@@ -71,6 +71,9 @@ export const rankOf = (v: InView): number => RANK.indexOf(v.form);
 /** Whether the class asks for the name in view wherever a row or a figure of the source is shown, also where the answer names several and does not say whose it is: a number in its place is not enough. */
 export const mustStand = (v: InView): boolean => ["labelled", "prescribed", "cautioned", "changed"].includes(v.form);
 
+/** Whether the class asks for the name also of a figure we made of many sources (a count, a lamp, a ranking): a database's licence (ODbL 4.3) and the lorry spaces' terms ("with every use of the data") do; the number of the closed line is enough for the others. */
+export const mustStandInMade = (v: InView): boolean => v.form === "labelled" || (v.form === "cautioned" && v.label === "SID");
+
 /** The shortest name of a publisher its class allows where the whole has no room: the sign, the article, the year, the company's form or owner and a second publisher after a stroke stand inside. OpenStreetMap's is its credit. */
 export function shortestOf(v: InView, publisher: string): string {
   if (publisher === OSM) return publisher;

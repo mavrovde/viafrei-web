@@ -7,6 +7,7 @@ import { isWarningsFamily } from "../site/summary-credit.js";
 import { standOf } from "../shared/answer-meta.js";
 import { esc, foldWhole, jumpLinks, PAGE_HEAD_COPY, raw, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { askedHtml, unreadLine } from "./asked.js";
+import { capital } from "./context-block.js";
 import { whenOfRow } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
 import type { Lang } from "../site/pages.js";
@@ -14,7 +15,7 @@ import { atOf, instant, berlinWhen, contextOf, oldWarningsOf, oldWarningsReason,
 import { creditLines, withoutUnowned } from "../shared/credit-lines.js";
 import { inViewOf } from "../shared/licence-class.js";
 import { cautionsOf } from "../shared/note-kinds.js";
-import { overviewOf } from "../lib/sources-line.js";
+import { madeOf } from "../lib/sources-line.js";
 import { BLOCKS_COPY, closedOnce, fill, plural } from "./copy.js";
 import { gapIn, isQuiet, saidOr } from "./quiet.js";
 import { whatText } from "../features/situation/headline.js";
@@ -245,14 +246,14 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
     const where = [s.road ? `<span translate="no">${esc(s.road)}</span>` : "", section === "" ? "" : sectionNameHtml(lang, section)].filter((x) => x !== "").join(" ");
     return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? placedWhat(lang, s) : where}</a>`), when: whenOfRow(lang, card, s, now) };
   });
-  // a green lamp rests on every source the answer names, none of them shown by itself; a row on its own
+  // a green lamp is made of every source the answer names, none of them shown by itself; a row on its own
   const shownBy = roads === null ? [] : roads.meta.attribution.filter((a) => (rows.length === 0 && lamp === "green") || rows.some((s) => familiesOfSituation(s).includes(a.family)));
   const lines = roads === null ? "" : creditLines(contextOf(lang, roads), shownBy).join("");
   const warned = byReason ? credits : [];
   const inView = warned.length > 0 || shownBy.some((a) => inViewOf(a.licence, a.text).form !== "inside");
   const links: JumpLink[] = cards.map((x) => ({ target: `pcard-${x.id}`, label: raw(esc(x.title)), count: x.count }));
   const now0 = String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand, id: "place-status" })) + String(topItems(items, raw(esc(h.top))));
-  return PAGE_FIRST_OPEN + (inView ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + lead + String(jumpLinks(links, raw(esc(h.jumps)))) + (rows.length === 0 ? overviewOf(lines) : lines) + warned.join("") + PAGE_FIRST_CLOSE;
+  return PAGE_FIRST_OPEN + (inView ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + lead + String(jumpLinks(links, raw(esc(h.jumps)))) + (rows.length === 0 ? madeOf(lines) : lines) + warned.join("") + PAGE_FIRST_CLOSE;
 }
 
 // ---------------------------------------------------------------- the cards
@@ -409,7 +410,7 @@ function zoneAskHtml(lang: Lang, asked: string | null): string {
 function zoneUnknownHtml(lang: Lang, r: BlockRead): string {
   if (!r.meta.notes.condition.some((n) => cautionsOf(n)?.includes("zone_unknown"))) return "";
   const words = BLOCKS_COPY[lang].sources.caution.zone_unknown;
-  return `<p class="pcard__note" data-said="zone_unknown">${esc(words.charAt(0).toLocaleUpperCase(lang) + words.slice(1))}.</p>`;
+  return `<p class="pcard__note" data-said="zone_unknown">${esc(capital(lang, words))}.</p>`;
 }
 
 /** A sentence as a note paragraph; nothing for an empty one. */

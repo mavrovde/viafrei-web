@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { cardSourcesRewriter } from "../src/lib/card-sources.js";
 import { pageRewriter } from "../src/lib/html-stream.js";
-import { creditsIn, fits, namesSource, oneOfThem, overviewOf, pageCreditsOf, sourcesLineHtml, withoutCredits } from "../src/lib/sources-line.js";
+import { creditsIn, fits, madeOf, namesSource, oneOfThem, overviewOf, pageCreditsOf, sourcesLineHtml, withoutCredits } from "../src/lib/sources-line.js";
 import { type Attribution, metaOf, type NowMeta } from "../src/shared/answer-meta.js";
 import { creditsOf, registerCreditHtml } from "../src/shared/credit-lines.js";
 import { inViewOf, shortestOf } from "../src/shared/licence-class.js";
@@ -182,6 +182,30 @@ describe("what stands in view beside the line", () => {
     expect(inView(card(oneOfThem(credits([OSM, DWD, TOWN, NEW]))))).toBe("© OpenStreetMap · Deutscher Wetterdienst");
     expect(inView(card(oneOfThem(credits([lorry, sid, TOWN]))))).toBe("Toll Collect (SID) · Lkw-Parken BAB Deutschland");
     expect(inView(card(oneOfThem(credits([TOWN, NEW, source("x", "lizenzfrei (conditionForUse)", "Laden: Betreiber GmbH")]))))).toBe("");
+  });
+  describe("a figure made of many sources (a count, a lamp, a ranking)", () => {
+    const sid = source("sid", "Nutzungsbedingungen Toll Collect SID 1.0", "Stellplätze: Toll Collect GmbH, SID");
+    const fuel = source("tk", "MTS-K", "Preise: Tankerkönig, MTS-K");
+    it("names the databases and the lorry spaces' source, whoever else went into it; the others by the number", () => {
+      const html = card(madeOf(credits([LAND, COAST, DWD, fuel, TOWN, OSM, sid])));
+      expect(inView(html)).toBe("© OpenStreetMap (ODbL) · Toll Collect (SID)");
+      expect(summary(html)).toBe("Quellen und Lizenzen (7)");
+      expect(inside(html)).toHaveLength(7);
+      expect(inView(card(madeOf(credits([LAND, DWD, fuel, TOWN]))))).toBe("");
+      expect(inView(card(overviewOf(credits([OSM, sid]))))).toBe("");
+    });
+    it("a single value beside it is named by its own source", () => {
+      expect(inView(card(credits([LAND]) + madeOf(credits([LAND, COAST]))))).toBe("© Land Muster 2026, Daten verändert");
+    });
+    it("a page's own line names what no line above it could", () => {
+      const last = (above: string): string => all(leaves(`<main><section><article>1${above}</article></section>${pageCreditsOf(madeOf(credits([OSM])), "end")}</main>`), ".sources__line").slice(-1).flatMap((x) => all(x, ".sources__view")).map((x) => text(x)).join();
+      expect([last(madeOf(credits([OSM]))), last(madeOf(credits([LAND])))]).toEqual(["", expect.stringContaining("© OpenStreetMap")]);
+    });
+    it("asks nobody to read it with a name, but where a class does; its notes are read inside", () => {
+      expect([namesSource(madeOf(credits([TOWN]))), namesSource(madeOf(credits([OSM])))]).toEqual([false, true]);
+      expect(namesSource(madeOf(credits([TOWN], {}, ["Ungeprüfte Punktmessungen."])))).toBe(false);
+      expect(inView(card(madeOf(credits([TOWN], {}, ["Ungeprüfte Punktmessungen."]))))).toBe("");
+    });
   });
   it.each([
     ["ODbL 1.0", "© OpenStreetMap", "© OpenStreetMap"],

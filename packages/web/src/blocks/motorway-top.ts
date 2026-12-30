@@ -9,7 +9,7 @@
  * no answer is the error note; an answer kept past its life is the stale note with its time; an answer without the
  * counts (today's API) is the error note too, never a list ranked on figures it does not hold.
  */
-import { overviewOf } from "../lib/sources-line.js";
+import { madeOf, oneOfThem, overviewOf } from "../lib/sources-line.js";
 import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import { MOTORWAY_REGISTER, compareMotorways, motorwayPath } from "../site/motorways.js";
@@ -64,10 +64,12 @@ export function worstFirst(a: Ranked, b: Ranked): number {
   return compareMotorways(a.road, b.road);
 }
 
+/** Whether a card says how long the delay is: at jams alone, from a minute on. */
+const saysDelay = (n: MotorwayCounts, delayS: number | null): delayS is number => n.jams > 0 && delayS !== null && delayS >= 60;
 /** A card's chips: the non-zero counts, the jams with the longest delay where one is given (from a minute on). */
 export function topChips(lang: Lang, n: MotorwayCounts, delayS: number | null): string {
   const w = BLOCKS_COPY[lang].counts;
-  const delay = delayS !== null && delayS >= 60 ? ` ${fill(BLOCKS_COPY[lang].motorwayTop.delay, { m: Math.round(delayS / 60) })}` : "";
+  const delay = saysDelay(n, delayS) ? ` ${fill(BLOCKS_COPY[lang].motorwayTop.delay, { m: Math.round(delayS / 60) })}` : "";
   const chip = (kind: string, text: string): string => `<span class="mwc mwc--${kind}">${esc(text)}</span>`;
   return [
     n.closures > 0 ? chip("closure", plural(lang, w.closures, n.closures)) : "",
@@ -75,6 +77,18 @@ export function topChips(lang: Lang, n: MotorwayCounts, delayS: number | null): 
     n.warnings > 0 ? chip("warning", plural(lang, w.warnings, n.warnings)) : "",
     n.roadworks > 0 ? chip("roadworks", plural(lang, w.roadworks, n.roadworks)) : "",
   ].join("");
+}
+
+/**
+ * The credits of the list: its counts and their order are made of every source. A delay is one publisher's own figure; the
+ * answer does not say whose, but the Autobahn GmbH's messages alone state any. Where it lacks their line, it may be any source's.
+ */
+function creditsHtml(lang: Lang, r: BlockRead, top: readonly MotorwayTopRow[]): string {
+  const c = contextOf(lang, r);
+  if (top.length === 0) return overviewOf(creditsOf(c));
+  if (!top.some((x) => saysDelay(x.counts, x.worstDelayS))) return madeOf(creditsOf(c));
+  const of = (own: boolean): string => creditsOf(c, r.meta.attribution.filter((a) => (a.family === MOTORWAY_STAND_FAMILY) === own));
+  return of(true) === "" ? oneOfThem(of(false)) : of(true) + madeOf(of(false));
 }
 
 /** The block from one read (null: no answer and nothing kept). */
@@ -93,8 +107,8 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   if (s === null) return note(c.liveError, "unavailable");
   const stand = berlinWhen(lang, new Date(s.at), at);
   if (r.stale || s.stale) return note(fill(c.stale, { t: stand }), "stale");
-  const foot = `<footer class="motorway__foot">${overviewOf(creditsOf(contextOf(lang, r)))}</footer>`;
   const top = rows.filter(troubled).sort(worstFirst).slice(0, MOTORWAY_TOP_MAX);
+  const foot = `<footer class="motorway__foot">${creditsHtml(lang, r, top)}</footer>`;
   if (top.length === 0) return { html: `${open}<p class="motorway__none">${esc(saidOr(lang, { gap: lacksSources(r) }, fill(c.none, { t: stand })))}</p>${all}${foot}</section>`, state: "empty" };
   const lis = top.map((x) => {
     const route = x.ends === null ? "" : `<span class="mwcard__r" translate="no">${esc(x.ends.from)} – ${esc(x.ends.to)}</span>`;
