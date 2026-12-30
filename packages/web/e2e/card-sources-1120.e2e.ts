@@ -59,6 +59,8 @@ const REGISTER: readonly string[] = [
 /** A line a person must see whole (#1120's table; data-steward ruling 2026-11-03 adds GeoNutzV, the DWD and CC BY 3.0). */
 const IN_VIEW = /OpenStreetMap|Open Database License|ODbL|Tankerkönig|MTS-K|Toll Collect|GeoNutzV|Deutscher Wetterdienst|CC BY 3\.0/u;
 
+const licenceLinks = (part: Parameters<typeof all>[0]): ReturnType<typeof all> => all(part, "a").filter((e) => (e.attrs["rel"] ?? "").split(" ").includes("license"));
+
 describe("#1120: the card sources on Köln's place page", () => {
   it("the raw server response carries every register line once in the page's list, with its licence link — the must-see lines at their cards", async () => {
     const html = await (await fetch(`${BASE}${PAGE}`)).text();
@@ -71,7 +73,7 @@ describe("#1120: the card sources on Köln's place page", () => {
     expect(new Set(lines).size, "each line once").toBe(lines.length);
     for (const t of lines) expect(REGISTER.some((r) => t.includes(r)), `a folded line is the register's own string in full: ${t}`).toBe(true);
     expect(all(list, ".credit__note"), "a line with a condition note is never folded").toHaveLength(0);
-    expect(all(list, "a").filter((e) => (e.attrs["rel"] ?? "").split(" ").includes("license")).length, "licence links inside").toBeGreaterThan(5);
+    expect(licenceLinks(list).length, "licence links inside").toBeGreaterThan(5);
     expect(all(list, "p.tile__licence").length, "the share-alike line inside").toBeGreaterThan(0);
     // nothing in it waits for a script
     expect(all(list, "template")).toHaveLength(0);
@@ -84,11 +86,15 @@ describe("#1120: the card sources on Köln's place page", () => {
     }
     // a line that a person must see stands whole in view where the page names its source first, and at each later card as
     // the publisher and the licence, each linked; in the list only beside the sentence on our adapted figures
-    const shown = all(html.replace(/<details class="sources">[\s\S]*?<\/details>/u, ""), "p.credit").filter((p) => IN_VIEW.test(text(p)));
-    const later = all(html, "footer.pcard__foot p.credit").filter((p) => text(p) === "© OpenStreetMap-Mitwirkende, ODbL");
-    expect(later.length, "the cards that name it again").toBeGreaterThan(0);
-    for (const p of later) expect(all(p, 'a[rel~="license"]')).toHaveLength(2);
-    for (const t of lines.filter((l) => IN_VIEW.test(l))) expect(shown.some((p) => text(p).replace(/\s+/gu, " ") === t), t).toBe(true);
+    const inView = all(html.replace(/<details class="sources">[\s\S]*?<\/details>/u, ""), "p.credit");
+    const said = inView.map((p) => text(p).replace(/\s+/gu, " "));
+    const short = said.indexOf("© OpenStreetMap-Mitwirkende, ODbL");
+    expect(short, "a card names it again").toBeGreaterThan(-1);
+    const whole = said.findIndex((t) => t.includes("© OpenStreetMap-Mitwirkende") && t.includes("ODbL 1.0"));
+    expect(whole, "the whole line is in view").toBeGreaterThan(-1);
+    expect(whole, "and stands before the first short one").toBeLessThan(short);
+    for (const [i, p] of inView.entries()) if (said[i] === said[short]) expect(licenceLinks(p)).toHaveLength(2);
+    for (const t of lines.filter((l) => IN_VIEW.test(l))) expect(said, t).toContain(t);
   }, 30_000);
 
   it("the disclosure opens and closes with the keyboard and has an accessible name", async () => {

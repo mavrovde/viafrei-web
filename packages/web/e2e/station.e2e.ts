@@ -49,8 +49,17 @@ describe("a place page's head carries every language's alternate and x-default (
   }
 });
 
-/** A card names its sources: a credit line of its own, or its publishers with the way to the page's list. */
-const credited = (card: Parameters<typeof all>[0]): boolean => all(card, ".credit").length > 0 || all(card, '.sources__line > a[href="#page-sources"]').some((a) => nodeText(a).trim() !== "");
+type Part = Parameters<typeof all>[0];
+const wordsOf = (e: Parameters<typeof nodeText>[0]): string => nodeText(e).replace(/\s+/gu, " ").trim();
+/** What a card fails to say of its sources: a credit in view, or its publishers with the way to the page's list, each of them named by a line of that list or in view (viafrei-web#358). */
+function uncredited(page: string, card: Part): readonly string[] {
+  const inView = all(card, ".credit").map(wordsOf);
+  const links = all(card, '.sources__line a[href="#page-sources"]');
+  const publishers = links.flatMap((a) => all(a, 'span[translate="no"]').map(wordsOf));
+  if (inView.length === 0 && publishers.length === 0) return ["no source at all"];
+  const lines = [...inView, ...all(page, "#page-sources p").map(wordsOf)];
+  return publishers.filter((p) => p === "" || !lines.some((l) => l.includes(p)));
+}
 
 describe("a station page (#1041)", () => {
   for (const lang of LIVE_LANGS) {
@@ -66,7 +75,7 @@ describe("a station page (#1041)", () => {
       // the static cards and, since #1042, the live ones (an article each; the live platforms card stands in for the static one)
       const cards = [...all(r.body, "section.stpage__card"), ...all(r.body, "article.stpage__card")];
       expect(cards.length).toBeGreaterThan(2);
-      for (const card of cards) expect(credited(card), card.attrs.id ?? "").toBe(true);
+      for (const card of cards) expect(uncredited(r.body, card), card.attrs.id ?? "").toEqual([]);
       // the page's one list holds the whole lines the cards lead to
       expect(all(r.body, "#page-sources p.credit").length).toBeGreaterThan(0);
       expect(r.body).toContain("Bahnhofsdaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet");
@@ -84,7 +93,7 @@ describe("a station page (#1041)", () => {
       expect(all(r.body, "section.stlive#station-live")).toHaveLength(1);
       expect(all(r.body, "section.stlive.stpart--loading")).toHaveLength(0);
       expect(all(r.body, "section.stlive#station-live article.stpage__card").length).toBeGreaterThan(0);
-      for (const card of all(r.body, "article.stpage__card")) expect(credited(card), card.attrs.id ?? "").toBe(true);
+      for (const card of all(r.body, "article.stpage__card")) expect(uncredited(r.body, card), card.attrs.id ?? "").toEqual([]);
     });
   }
 

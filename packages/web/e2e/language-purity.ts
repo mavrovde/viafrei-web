@@ -365,17 +365,16 @@ export const COLLECT_JS = String.raw`(() => {
 })()`;
 
 /**
- * Judges one page's text for one language. `verbatim` is every licence string a
- * page may print in German; `used`, when given, collects the allow-list
- * entries (`LATIN_COMMON`, `LATIN_PHRASES`) this page actually needed.
- */
-/**
  * The register's short publisher names (#746), derived as the pages derive them (`shortSource` of each register line):
  * the set is the register's possible prints; a text is matched against it whole and exactly, never by substring.
  */
 export const PUBLISHERS: ReadonlySet<string> = new Set(catalogue.credits.map((c) => shortSource(c.text).replace(/\s+/g, " ").trim()));
 
 /**
+ * Judges one page's text for one language. `verbatim` is every licence string a
+ * page may print in German; `used`, when given, collects the allow-list
+ * entries (`LATIN_COMMON`, `LATIN_PHRASES`) this page actually needed.
+ *
  * `publishers`: the register's short publisher names (`shortSource` of each register line, as `Answer.astro` prints them in
  * its "the sources above: ..." line, #746). A German-marked element whose WHOLE text is one of them is a proper name; any
  * other German-marked text is still judged against the licence text.

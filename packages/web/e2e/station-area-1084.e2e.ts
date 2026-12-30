@@ -19,6 +19,8 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { all, text } from "@viafrei/design/testing";
+import { t } from "../src/i18n/index.js";
 import { stationPath } from "../src/site/stations.js";
 import { NOW } from "./fixture-world.js";
 import { FRAMES, PERSON_UA, VERIFIED_CRAWLER, cardsArrived } from "./cards-later.js";
@@ -223,15 +225,19 @@ describe("#1084: the place cards of the station's position", () => {
   });
 
   // a verified crawler's document reads the area with the page (`cardsLater` is off for the `search` class), so a dead
-  // area is no page there (viafrei-web#358): a 503 to come back to, never a page that lacks its cards; a slow one is
-  // waited for on a crawler's budget (#1310) and stands as cards. Each case on a language whose area the proxied shell has
+  // area is said in its document (viafrei-web#358): the station's own content is whole, so the page answers 200, and the
+  // cards' place says that they could not be read, never a frame or a loading sentence; a slow one is waited for on a
+  // crawler's budget (#1310) and stands as cards. Each case on a language whose area the proxied shell has
   // not read yet: the shell keeps the API's answers per language, and a kept area answers in place of a dead one
-  it("a verified crawler's document: a dead area is a 503 with the time to come back, never a page without its cards", async () => {
+  it("a verified crawler's document: a dead area says so in the cards' place, and the station's own cards stand", async () => {
     areaMode = "dead";
     try {
       const r = await fetch(`${PROXIED}${stationPath("en", "koeln-hbf")}`, { headers: { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", ...VERIFIED_CRAWLER } });
-      expect([r.status, await r.text()]).toEqual([503, ""]);
-      expect(Number(r.headers.get("retry-after"))).toBeGreaterThan(0);
+      const html = await r.text();
+      expect(r.status).toBe(200);
+      expect(all(html, "section#place-cards.is-error").map((s) => text(s).trim())).toEqual([expect.stringContaining(t("en", "tile.errorNote"))]);
+      expect([all(html, "section#place-cards.stpart--loading").length, all(html, FRAMES).length]).toEqual([0, 0]);
+      for (const own of ["#pcard-station-board", "#pcard-station-lifts"]) expect(all(html, own), own).toHaveLength(1);
     } finally {
       areaMode = "pass";
     }

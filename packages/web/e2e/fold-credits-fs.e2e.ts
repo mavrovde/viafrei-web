@@ -26,7 +26,7 @@ import { startApiStandIn } from "./api-stand-in.js";
 import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
 import { mustShow } from "../src/blocks/common.js";
 
-/** The line as the recorded rule read it: the link to the source's legal entry (owner 2026-12-23) came later and decides nothing. */
+/** The line without the link to its source's legal entry (owner 2026-12-23), which has no part in whether it must stand in view. */
 const withoutEntryLink = (line: string): string => line.replace(/ · <a class="credit__entry"[^>]*>[^<]*<\/a>/u, "");
 
 const PORT = 9003;
