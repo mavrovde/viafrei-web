@@ -51,8 +51,18 @@
   "sources": {
     "old": "Stanje {t}, možda zastarjelo",
     "creditsMore": "Izvori i licencije",
-    "consumer": "samo za informiranje potrošača",
-    "uncertain": "podaci mogu biti netočni, nepotpuni ili zastarjeli"
+    "creditsNotes": "Izvori, licencije i napomene",
+    "caution": {
+      "unverified": "neprovjerena mjerenja",
+      "uncertain": "podaci mogu biti netočni, nepotpuni ili zastarjeli",
+      "no_warranty": "bez jamstva",
+      "may_change": "planirano u kratkom roku, često mijenjano",
+      "no_permit": "ne zamjenjuje ni dozvolu ni provjeru rute",
+      "permit_needed": "nije dozvola",
+      "signs_decide": "vrijede znakovi na licu mjesta",
+      "not_for_navigation": "nije za navigaciju",
+      "consumer_only": "samo za informiranje potrošača"
+    }
   },
   "refreshed": {
     "ago": "ažurirano {t}",

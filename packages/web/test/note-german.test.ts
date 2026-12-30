@@ -16,7 +16,7 @@ const KVB_EN = "Kölner Verkehrs-Betriebe AG provides the data without any warra
 const HAMBURG_EN = "Free spaces of the Hamburg car parks: the publisher states „Diese Echtzeitdaten sind ungeprüft.“ — these real-time figures are unverified.";
 
 /** The note's text outside every `translate="no"` element. */
-const outsideNames = (html: string): string => html.replace(/<span translate="no">[^<]*<\/span>/g, " ").replace(/<[^>]+>/g, "");
+const outsideNames = (html: string): string => html.replace(/<span translate="no"[^>]*>[^<]*<\/span>/g, " ").replace(/<[^>]+>/g, "");
 
 /** The note's untranslated names, as written. */
 const namesOf = (html: string): readonly string[] => all(html, 'span[translate="no"]').map(text);
@@ -25,7 +25,7 @@ describe("a publisher's German inside a note on a translated page is marked untr
   it("the RVWD note on /en: each German body a name, no German letter or word left as copy", () => {
     const html = noteHtml({ lang: "en", meta: meta("en") }, RVWD_EN);
     expect(namesOf(html)).toEqual(expect.arrayContaining(["Landesmeldestelle Baden-Württemberg", "Rahmenrichtlinie für den Verkehrswarndienst"]));
-    expect(html).toContain('(<span translate="no">Verkehrswarndienst</span>)');
+    expect(html).toContain('(<span translate="no" lang="de">Verkehrswarndienst</span>)');
     expect(outsideNames(html)).not.toMatch(/[äöüß]|\bfür\b/u);
   });
   it("KVB's company name and the Hamburg publisher's quoted words", () => {
@@ -38,7 +38,7 @@ describe("a publisher's German inside a note on a translated page is marked untr
   });
   it("a third language prints the RVWD condition in its own words, names marked, as before", () => {
     const html = noteHtml({ lang: "nl", meta: meta("en") }, RVWD_EN);
-    expect(html).toMatch(/^<span class="credit__note" lang="nl">Officiële meldingen/u);
+    expect(html).toMatch(/^<span class="credit__note" lang="nl" data-kinds="legal_frame">Officiële meldingen/u);
     expect(namesOf(html)).toContain("Landesmeldestelle Baden-Württemberg");
   });
   it("the German page prints the note as given, names unmarked", () => {

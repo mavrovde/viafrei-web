@@ -1,0 +1,54 @@
+/**
+ * Every note the sources' register holds (read 2026-12-30, German and English) against the data steward's table of kinds:
+ * the kind is read from the note's own words, so a new wording is caught here and stands whole in view until it is ruled on.
+ */
+import { describe, expect, it } from "vitest";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { noteHtml } from "../src/shared/credit-notes.js";
+import { type Caution, CAUTIONS, cautionsIn, cautionsOf, isNoticeNote } from "../src/shared/note-kinds.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
+
+const NOTES: readonly (readonly [readonly Caution[], string, ...string[]])[] = [
+  [["unverified"], "Die Daten der Glättemeldeanlagen stellen ungeprüfte Punktmessungen dar und spiegeln nicht die Verhältnisse auf einem Straßenabschnitt wider. Es besteht kein Anspruch auf regelmäßige und vollständige Datenlieferungen.", "The road-weather station data are unverified point measurements and do not reflect conditions on a road section; there is no entitlement to regular and complete deliveries."],
+  [["unverified"], "Freie Plätze der Hamburger Parkhäuser: „Diese Echtzeitdaten sind ungeprüft.“ (Freie und Hansestadt Hamburg)", "Free spaces of the Hamburg car parks: the publisher states „Diese Echtzeitdaten sind ungeprüft.“ — these real-time figures are unverified."],
+  [["uncertain", "no_warranty"], "Lkw-Stellplatzbelegung: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Die Angaben können ungenau, unvollständig oder veraltet sein; keine Gewähr. Es gelten die Nutzungsbedingungen, Abschnitt 2: https://viafrei.de/terms#sid", "Truck-parking occupancy: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's terms of use, section 2, apply: https://viafrei.de/en/terms#sid"],
+  [["uncertain"], "Die bereitgestellten Daten dienen ausschließlich als Hilfsmittel zur Identifizierung belegten Parkraums und ermöglichen keine verlässliche oder exakte Vorhersage über tatsächlich verfügbare Stellplätze oder Parkstände."],
+  [["uncertain"], "Freie Plätze Dortmund: „Bei Störungen können die tatsächlichen Belegungszahlen abweichen! Bitte beachten Sie daher den aktuellen Zeitstempel der Daten.“ (Stadt Dortmund)", "Free spaces in Dortmund: the publisher states „Bei Störungen können die tatsächlichen Belegungszahlen abweichen!“ — during a fault of the guidance system the real figures may differ; mind the time of each reading."],
+  [["uncertain", "not_for_navigation"], "Die hier vorliegenden Daten erheben keinen Anspruch auf Vollständigkeit oder Richtigkeit. Sie sind auch von keiner rechtlichen oder amtlichen Bedeutung. Die Daten sind weder für Navigation noch für ähnliche Zwecke geeignet.", "The data make no claim to be complete or correct. They have no legal or official meaning either. The data are not suitable for navigation or similar purposes (our translation of the publisher's notice)."],
+  [["no_warranty"], "Die Kölner Verkehrs-Betriebe AG stellt die Daten ohne jede Gewähr bereit.", "Kölner Verkehrs-Betriebe AG provides the data without any warranty."],
+  [["may_change", "no_permit"], "Geplante Arbeitsstellen kürzerer Dauer werden kurzfristig geplant und oft geändert; sie ersetzen weder eine Genehmigung für Großraum- und Schwertransporte noch die Wegkontrolle vor Fahrtantritt.", "Planned short-duration roadworks are planned at short notice and often changed; they replace neither a permit for oversize and heavy transports nor the route check before setting off (our translation of the publisher's note)."],
+  [["permit_needed", "signs_decide"], "Das Großraum- und Schwertransport-Netz hilft beim Antrag in VEMAGS und ist keine Erlaubnis: ein Großraum- oder Schwertransport braucht seine eigene Erlaubnis oder Genehmigung (§ 29 Abs. 3, § 46 Abs. 1 StVO), und es gilt die Beschilderung vor Ort.", "The oversize and heavy transport network helps with an application in VEMAGS and is no permit: an oversize or heavy transport needs its own permit or authorisation (§ 29(3), § 46(1) StVO), and the signs on site apply."],
+  [["signs_decide", "not_for_navigation"], "Höhen und Gewichte der VMZ Bremen stehen hier so, wie sie veröffentlicht sind (gelesen am 28.12.2026). Verbindlich ist allein die Beschilderung vor Ort; die Daten sind nicht für die Routenführung bestimmt. Fehlt eine Angabe, heißt das nicht, dass keine Beschränkung besteht.", "VMZ Bremen's heights and weights are shown as published (read on 28 December 2026). Only the signs on site are binding; the data is not for route guidance. A missing entry does not mean there is no restriction."],
+  [["signs_decide"], "Lkw-Verbote stehen hier als Information, nicht als Rechtsberatung: wen und wann ein Verbot bindet, sagt allein die Beschilderung vor Ort.", "Lorry bans are shown here as information, not legal advice: only the signs on site say whom and when a ban binds."],
+  [["consumer_only"], "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt."],
+  // the legal frame alone
+  [[], "Amtliche Meldungen des Verkehrswarndienstes der Landesmeldestelle Baden-Württemberg, veröffentlicht auf Grundlage der Rahmenrichtlinie für den Verkehrswarndienst (RVWD); Nutzungsbedingung ist die RVWD. Der Meldungstext wird ungekürzt und nur aktuell wiedergegeben.", "Official traffic-warning-service (Verkehrswarndienst) messages of the Landesmeldestelle Baden-Württemberg, published under the Rahmenrichtlinie für den Verkehrswarndienst (RVWD); the condition of use is the RVWD. The message text is shown unabridged and only while current."],
+  [[], "Für die Richtigkeit und Vollständigkeit der Angaben sind die angeschlossenen, jeweils zuständigen Verkehrsbehörden verantwortlich.", "The connected traffic authorities responsible in each case are responsible for the accuracy and completeness of the information (our translation of the publisher's condition of use)."],
+  [[], "„… wird die Übertragung ins Internet gelegentlich aus Datenschutzgründen von der Verkehrsleitzentrale unterbunden, sodass die Kamerabilder für Außenstehende nicht zuverlässig 24h am Tag verfügbar sind.“ (Freie und Hansestadt Hamburg)", "The publisher states that the internet transmission is occasionally stopped by the Verkehrsleitzentrale for data-protection reasons, so the camera images are not reliably available 24 hours a day („… nicht zuverlässig 24h am Tag verfügbar …“)."],
+];
+
+describe("the kinds of a note", () => {
+  it.each(NOTES.map(([kinds, ...texts]) => ({ kinds, texts })))("$kinds", ({ kinds, texts }) => {
+    for (const x of texts) expect(cautionsOf(x), x).toEqual(kinds);
+  });
+  it("a wording nobody ruled on has none, and a credit is no caution", () => {
+    // the city's time is its own case: the steward rules on it when the site shows it
+    for (const x of ["Alle Zeiten vorläufig.", "Verkehrslage laut Stadt Köln. Die Stadt nennt keine Messzeit: Die Uhrzeit ist die unseres letzten Abrufs, bei dem sich ein Wert geändert hatte."]) expect(cautionsOf(x), x).toBeNull();
+    expect(isNoticeNote("© GeoBasis-DE / BKG 2021 (Daten modifiziert)")).toBe(true);
+    expect(isNoticeNote("Daten: © Stadt")).toBe(false);
+  });
+  it("a note the site says in its own words keeps the kinds of the original", () => {
+    for (const lang of LIVE_LANGS) for (const [kinds, , en] of NOTES) if (en !== undefined) {
+      const html = noteHtml({ lang, meta: {} }, en);
+      const [tag] = /^<span[^>]*>/u.exec(html) ?? [""];
+      expect(cautionsIn(tag, html.replace(/<[^>]+>/gu, "")), `${lang}: ${html}`).toEqual(kinds);
+    }
+  });
+  it("each has its few words in every language, no two the same", () => {
+    for (const lang of LIVE_LANGS) {
+      const { caution } = BLOCKS_COPY[lang].sources;
+      expect(Object.keys(caution).sort(), lang).toEqual([...CAUTIONS].sort());
+      expect(new Set(Object.values(caution)).size, lang).toBe(CAUTIONS.length);
+    }
+  });
+});

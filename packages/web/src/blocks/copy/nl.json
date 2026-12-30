@@ -47,8 +47,18 @@
   "sources": {
     "old": "Bijgewerkt per {t}, mogelijk verouderd",
     "creditsMore": "Bronnen en licenties",
-    "consumer": "alleen voor consumenteninformatie",
-    "uncertain": "kan onnauwkeurig, onvolledig of verouderd zijn"
+    "creditsNotes": "Bronnen, licenties en opmerkingen",
+    "caution": {
+      "unverified": "niet-gecontroleerde meetwaarden",
+      "uncertain": "kan onnauwkeurig, onvolledig of verouderd zijn",
+      "no_warranty": "zonder garantie",
+      "may_change": "op korte termijn gepland, vaak gewijzigd",
+      "no_permit": "vervangt noch de vergunning noch de controle van de route",
+      "permit_needed": "geen vergunning",
+      "signs_decide": "de borden ter plaatse gelden",
+      "not_for_navigation": "niet voor navigatie",
+      "consumer_only": "alleen voor consumenteninformatie"
+    }
   },
   "refreshed": {
     "ago": "bijgewerkt {t}",

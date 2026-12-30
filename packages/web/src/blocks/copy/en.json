@@ -47,8 +47,18 @@
   "sources": {
     "old": "As of {t}, may be out of date",
     "creditsMore": "Sources and licences",
-    "consumer": "for consumer information only",
-    "uncertain": "may be inaccurate, incomplete or out of date"
+    "creditsNotes": "Sources, licences and notes",
+    "caution": {
+      "unverified": "unverified readings",
+      "uncertain": "may be inaccurate, incomplete or out of date",
+      "no_warranty": "no warranty",
+      "may_change": "short notice, often changed",
+      "no_permit": "replaces neither permit nor route check",
+      "permit_needed": "not a permit",
+      "signs_decide": "the signs on site apply",
+      "not_for_navigation": "not for navigation",
+      "consumer_only": "for consumer information only"
+    }
   },
   "refreshed": {
     "ago": "refreshed {t}",

@@ -3,7 +3,7 @@
  * API stand-in (no database, no network), on Köln's place page:
  *
  *  - the raw answer has the lines in full, closed, one for each card; nothing waits for a script or a request;
- *  - on a phone a card's line and what its licences keep in view beside it are at most two rows high;
+ *  - on a phone a card's line, the names and words beside it and every open note together are at most two rows high;
  *  - a line opens and closes with the keyboard and has an accessible name (axe `summary-name`);
  *  - printed, every credit is laid out although nothing was opened;
  *  - opening and closing writes nothing to storage or a cookie and asks the server for nothing;
@@ -61,22 +61,46 @@ describe("the line of sources on Köln's place page", () => {
     }
   }, 30_000);
 
-  it("on a phone a card's line is at most two rows high, a third name for each licence that asks for one", async () => {
+  it("on a phone what a card shows of its sources, the line and every note beside it, is at most two rows high", async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     await page.goto(`${BASE}${PAGE}`);
     await unfold(page);
-    const tall = await page.$$eval(`article.pcard ${LINE}`, (es) =>
-      es.flatMap((e) => {
-        const names = e.querySelectorAll(".sources__view > span").length;
-        const row = parseFloat(getComputedStyle(e).lineHeight) || 20;
-        const high = e.getBoundingClientRect().height;
-        return names <= 2 && high > 3.6 * row ? [`${e.closest("article")?.id ?? ""}: ${String(high)} px`] : [];
+    // no exception by the number of names: a card that needs a third row is listed with its licences' reason in
+    // test/card-sources-pages.test.ts, and none of this page is
+    const measured = await page.$$eval(`article.pcard ${LINE}`, (es) =>
+      es.map((e) => {
+        const s = getComputedStyle(e);
+        const notes = [...(e.parentElement?.querySelectorAll(":scope .sources__note") ?? [])].reduce((h, n) => h + n.getBoundingClientRect().height, 0);
+        // a row is as high as the smallest target a name's link may have
+        return { id: e.closest("article")?.id ?? "", rows: (e.getBoundingClientRect().height - parseFloat(s.paddingTop) - parseFloat(s.borderTopWidth) + notes) / 28 };
       }),
     );
-    expect(tall).toEqual([]);
+    expect(measured.length).toBeGreaterThan(8);
+    expect(measured.filter((x) => x.rows > 2)).toEqual([]);
     await ctx.close();
   }, 60_000);
+
+  for (const [path, label] of [["/de/place/koeln", "Quellen und Lizenzen"], ["/en/place/koeln", "Sources and licences"]] as const) {
+    it(`${path}: a source of two licences is on the road card once (#1193), its publishers and the stricter licence in view on a phone`, async () => {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 900 } });
+      const page = await ctx.newPage();
+      await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+      const card = page.locator("#pcard-roads");
+      expect(await card.locator(".pcard__lorry-db").count(), "the lorry rows are on the card").toBeGreaterThan(0);
+      const view = card.locator(".sources__view");
+      for (const step of ["as it comes", "every fold open"]) {
+        expect((await card.locator("p.credit").allTextContents()).filter((x) => x.replace(/\s+/gu, " ").includes("NRW.Mobidrom GmbH (SEVAS)")), step).toHaveLength(1);
+        expect(await card.locator("details.sources > summary").innerText(), step).toBe(label);
+        expect(await view.isVisible(), step).toBe(true);
+        expect((await view.innerText()).split("NRW.Mobidrom GmbH, © OpenStreetMap (ODbL)"), step).toHaveLength(2);
+        await unfold(page);
+      }
+      const credits = await card.locator("p.credit").allTextContents();
+      expect(new Set(credits).size).toBe(credits.length);
+      await ctx.close();
+    }, 60_000);
+  }
 
   it("a line opens and closes with the keyboard and has an accessible name", async () => {
     const ctx = await browser.newContext({ viewport: PHONE });

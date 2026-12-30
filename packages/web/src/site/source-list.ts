@@ -33,6 +33,8 @@ export type SourceCredit = {
   readonly altered: string | null;
   readonly verbatim: boolean;
   readonly parts: readonly { readonly text: string; readonly href: string | null }[] | null;
+  /** The licence as the API names it, with a text of its own or without; null or absent: it names none. */
+  readonly licenceName?: string | null;
 };
 
 /**
@@ -141,7 +143,7 @@ function rowOf(row: unknown, notes: (family: string) => SourceFacts["notes"], of
   const licence = licenceIn(row);
   const summary = words(row["summaryText"]) || null;
   return {
-    credit: { id, text, url, licence: licence.kind === "text" ? { name: licence.name, url: licence.url } : null, condition: null, altered: summary, verbatim: false, parts: null },
+    credit: { id, text, url, licence: licence.kind === "text" ? { name: licence.name, url: licence.url } : null, condition: null, altered: summary, verbatim: false, parts: null, licenceName: words(row["licence"]) || null },
     shown: typeof row["shown"] === "boolean" ? row["shown"] : null,
     facts: { licence, publisherName: words(row["publisherName"]) || null, sourceName: words(row["sourceName"]) || null, changes: words(row["changesNote"]) || null, dataAsOf: dayOf(row["dataAsOf"]), checked: dayOf(row["termsCheckedAt"]), shareAlike: row["shareAlike"] === true, offerUrl: web(row["exportUrl"]) ?? offer(id), termsUrl: web(row["termsUrl"]), databaseName: words(row["databaseName"]) || null, conditions: conditionsIn(row), parts: [...new Set((Array.isArray(row["creditParts"]) ? row["creditParts"] : []).filter((p) => isObj(p) && !isPrivate(p)).flatMap((p) => words((p as Obj)["attribution"]) || []))], summary, notes: notes(id) },
   };
@@ -191,7 +193,7 @@ function sourceListOf(rows: readonly SourceRow[], used: (family: string) => bool
     }
     // a register line that stands for several families of the API is found by its words
     const facts = r?.facts ?? rows.find((x) => sameLine(b.text, x.credit.text))?.facts ?? null;
-    sources.push({ credit: r === undefined || sameLine(b.text, r.credit.text) ? b : { ...b, text: r.credit.text, url: r.credit.url, licence: r.credit.licence, parts: null }, facts });
+    sources.push({ credit: r === undefined || sameLine(b.text, r.credit.text) ? b : { ...b, text: r.credit.text, url: r.credit.url, licence: r.credit.licence, licenceName: r.credit.licenceName ?? null, parts: null }, facts });
   }
   for (const r of [...rows].sort((x, y) => x.credit.text.localeCompare(y.credit.text, "de") || (x.credit.id < y.credit.id ? -1 : 1))) {
     // a family whose very line stands in the list already is that source
@@ -233,10 +235,10 @@ export const sourceCredits = (): readonly SourceCredit[] => current().credits;
 /** The credit line of a source id, or undefined. */
 export const sourceCredit = (id: string): SourceCredit | undefined => current().byId.get(id);
 
-/** The licence a source's credit is under as the API names it, with a text of its own or without; null while it names none. */
+/** The licence a source's credit is under as the API names it now, else as it did when the copy was made; null: it names none. */
 export function licenceNameOf(c: SourceCredit): string | null {
   const facts = current().facts.get(c.id)?.licence;
-  return c.licence?.name ?? (facts === undefined || facts.kind === "own" ? null : facts.name);
+  return c.licence?.name ?? (facts === undefined || facts.kind === "own" ? (c.licenceName ?? null) : facts.name);
 }
 
 /** The lines the API lists beyond the image's copy. */

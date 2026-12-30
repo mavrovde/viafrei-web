@@ -517,6 +517,7 @@ credit--note
 sources__line
 sources__list
 sources__note
+sources__notice
 sources__view
 motorway-top__h
 motorway-top__cta

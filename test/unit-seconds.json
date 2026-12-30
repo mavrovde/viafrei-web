@@ -327,6 +327,7 @@
   "packages/web/test/no-fuel-list-1167.test.ts": 0.4,
   "packages/web/test/no-script-purity.test.ts": 0.1,
   "packages/web/test/note-german.test.ts": 0.1,
+  "packages/web/test/note-kinds.test.ts": 0.1,
   "packages/web/test/now-fold-1177.test.ts": 0.1,
   "packages/web/test/og-image.test.ts": 0.1,
   "packages/web/test/original.test.ts": 0.1,

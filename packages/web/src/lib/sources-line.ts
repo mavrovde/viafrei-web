@@ -2,13 +2,14 @@
  * The one line of sources of a card, a figure or a page (owner and data-steward, 2026-12-30): a closed native `<details>`
  * that holds the credit of every source, each once and word for word, with its licence, its notes and the licence of our own
  * figures; beside it, never in it (a link inside the control that opens it is hard to use by keyboard), what a licence
- * demands in view, short (`shared/licence-class.ts`). `lib/card-sources.ts` writes it at the end of every card.
+ * demands in view, short (`shared/licence-class.ts`), and the few words of what a source's notes warn of
+ * (`shared/note-kinds.ts`), after the names they concern. `lib/card-sources.ts` writes it at the end of every card.
  */
 import { C, esc, shortSource, textOf } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
-import { isRvwd } from "../shared/credit-notes.js";
 import { countable, inViewOf, type InView } from "../shared/licence-class.js";
+import { type Caution, cautionsIn, CAUTIONS, isNoticeNote } from "../shared/note-kinds.js";
 import type { Lang } from "../site/pages.js";
 
 /** The element a line leaves as; no `<footer>` stands in it. */
@@ -43,15 +44,18 @@ const NOTICE = /© .*?\bdl-de\/by-2-0/u;
 const OWNED = /© [^,;()]+/gu;
 const BY_NAME = /\s*-Mitwirkende$/u;
 
-type Source = { html: string; readonly text: string; readonly view: InView; readonly notes: Set<string>; overview: boolean };
+/** A note as it is printed, and the kinds of what it warns of; null: its words name none. */
+type Note = { readonly html: string; readonly text: string; readonly cautions: readonly Caution[] | null };
+type Source = { html: string; readonly text: string; readonly view: InView; readonly notes: Map<string, Note>; overview: boolean };
+/** What stands in view of one or more sources of one name: the name, and the words said after it. */
+type Seen = { readonly html: string; readonly words: Set<string>; /** A publisher's own notice, once on a page. */ readonly notice: boolean };
 
 const link = (href: string | undefined, words: string, rel: string): string => (href === undefined || href === "" ? words : `<a href="${href}" rel="${rel}">${words}</a>`);
 const name = (words: string): string => `<span lang="de" translate="no">${words}</span>`;
 
 const publisherOf = (s: Source): string => shortSource(s.text).replace(BY_NAME, "");
 /** The words in view of one source, linked to it. `all`: the publishers the line names already, or by their own sources. */
-function viewHtml(lang: Lang, s: Source, all: Set<string>): string {
-  const c = BLOCKS_COPY[lang].sources;
+function viewHtml(s: Source, all: Set<string>): string {
   const { view } = s;
   const source = FIRST_LINK.exec(s.html)?.[1];
   const licence = LICENCE_LINK.exec(s.html)?.[1];
@@ -65,8 +69,7 @@ function viewHtml(lang: Lang, s: Source, all: Set<string>): string {
       return name(`${named(publisher)}${others.map((n) => `, ${esc(n)}`).join("")} (${link(licence, esc(view.label), "license noopener noreferrer")})`);
     }
     case "unruled": return name(`${named(publisher)} (${link(licence, esc(view.label), "license noopener noreferrer")})`);
-    case "consumer": return `${name(`${named(publisher)} (${esc(view.label)})`)}, ${esc(c.consumer)}`;
-    case "uncertain": return `${name(`${named(publisher)} (${esc(view.label)})`)}, ${esc(c.uncertain)}`;
+    case "cautioned": return name(`${named(publisher)} (${esc(view.label)})`);
     case "holders": return name(named(HOLDERS.exec(s.text)?.[1] ?? s.text));
     case "prescribed": return name(named(`Quelle: ${publisher}`));
     case "notice": return name(named(NOTICE.exec(s.text)?.[0] ?? s.text));
@@ -74,8 +77,35 @@ function viewHtml(lang: Lang, s: Source, all: Set<string>): string {
   }
 }
 
-/** Whether a note may stand behind the line: one on the legal frame alone, or one the line's few words in view sum up. */
-const noteInside = (s: Source, note: string): boolean => s.overview || s.view.form === "consumer" || s.view.form === "uncertain" || isRvwd(textOf(note));
+const KINDS = / data-kinds="[^"]*"/u;
+function noteOf(html: string): Note {
+  const tag = html.slice(0, html.indexOf(">") + 1);
+  const text = textOf(html);
+  return { html: tag.replace(KINDS, "") + html.slice(tag.length), text, cautions: cautionsIn(tag, text) };
+}
+/** Whether a note of a figure in the card stands whole in view: nobody has said yet in which few words it may. */
+const isOpen = (n: Note): boolean => n.cautions === null && !isNoticeNote(n.text);
+/** The kinds a source's words in view say: those of its licence and of its notes. */
+function cautionsOfSource(s: Source): readonly Caution[] {
+  const said = new Set([...(s.view.form === "cautioned" ? [s.view.caution] : []), ...(s.overview ? [] : [...s.notes.values()].flatMap((n) => n.cautions ?? []))]);
+  // "may be inaccurate" says more than "no warranty"
+  return CAUTIONS.filter((k) => said.has(k) && !(k === "no_warranty" && said.has("uncertain")));
+}
+
+/** A publisher's own notice among the words in view: once on a page (`lib/card-sources.ts`), last, with the mark before it. */
+const noticeHtml = (html: string, first: boolean): string => `<span class="sources__notice">${first ? "" : " · "}${html}</span>`;
+const NOTICES = /<span class="sources__notice">(?:(?!<span class="sources__notice">)[\s\S])*?<\/span><\/span>/gu;
+/** A finished line without the notices the page says already; `said` gains those it keeps, null keeps none (a part loaded into a page). */
+export function noticeOnce(line: string, said: Set<string> | null): string {
+  return line
+    .replace(NOTICES, (n) => {
+      const words = textOf(n).replace(/^\s*·\s*/u, "");
+      if (said === null || said.has(words)) return "";
+      said.add(words);
+      return n;
+    })
+    .replace('<p class="sources__view"></p>', "");
+}
 
 /** The credits of one card, gathered as they come. */
 export class CardSources {
@@ -83,7 +113,7 @@ export class CardSources {
   /** The sentences on the licence of our own figures and on the copy of a database. */
   private readonly licences = new Set<string>();
   /** The notes no source of the answer carries. */
-  private readonly loose = new Map<string, boolean>();
+  private readonly loose = new Map<string, { readonly note: Note; overview: boolean }>();
   /** The language of the page they stand on, as they say it. */
   private lang: Lang | null = null;
 
@@ -106,27 +136,63 @@ export class CardSources {
     });
     const html = inner.trim();
     if (html === "") {
-      for (const n of notes) this.loose.set(n, overview && this.loose.get(n) !== false);
+      for (const n of notes.map(noteOf)) this.loose.set(n.text, { note: n, overview: overview && this.loose.get(n.text)?.overview !== false });
       return;
     }
     // two sources of one publisher may say the same line and differ in their links alone: the one with its licence's stands
     const text = textOf(html.replace(ENTRY, "").replace(LICENCE, ""));
     const lic = / data-lic="([^"]*)"/u.exec(tag)?.[1];
-    const held = this.sources.get(text) ?? { html, text, view: inViewOf(lic === undefined ? null : textOf(lic), text), notes: new Set<string>(), overview: true };
+    const held = this.sources.get(text) ?? { html, text, view: inViewOf(lic === undefined ? null : textOf(lic), text), notes: new Map<string, Note>(), overview: true };
     if (LICENCE.test(html) && !LICENCE.test(held.html)) held.html = html;
     held.overview &&= overview;
-    for (const n of notes) held.notes.add(n);
+    for (const n of notes.map(noteOf)) if (!held.notes.has(n.text)) held.notes.set(n.text, n);
     this.sources.set(text, held);
   }
 
-  /** Whether a source is named, or its note stands, in view beside the line. */
+  /** Whether a source is named, or something its notes say stands, in view beside the line. */
   get names(): boolean {
-    const inView = (s: Source): boolean => s.view.form !== "inside" || [...s.notes].some((n) => !noteInside(s, n));
-    return [...this.sources.values()].some(inView) || [...this.loose].some(([n, overview]) => !overview && !isRvwd(textOf(n)));
+    const inView = (s: Source): boolean => s.view.form !== "inside" || cautionsOfSource(s).length > 0 || (!s.overview && [...s.notes.values()].some((n) => isOpen(n) || isNoticeNote(n.text)));
+    return [...this.sources.values()].some(inView) || [...this.loose.values()].some((x) => !x.overview && (x.note.cautions === null || x.note.cautions.length > 0));
   }
 
   get empty(): boolean {
     return this.sources.size === 0 && this.licences.size === 0 && this.loose.size === 0;
+  }
+
+  /** What stands in view beside the line: names, each once, the words said after the last name they concern, then the notices. */
+  private seen(lang: Lang, said: string): string {
+    const c = BLOCKS_COPY[lang].sources;
+    const all = [...this.sources.values()];
+    const shown = all.filter((s) => cautionsOfSource(s).length > 0 || (s.view.form !== "inside" && !(s.overview && countable(s.view))));
+    // data changed under the GeoNutzV: said once for all of its publishers
+    const changed = shown.some((s) => s.view.form === "changed" && CHANGED.test(s.text));
+    const publishers = new Set(shown.map(publisherOf));
+    const names = new Map<string, Seen>();
+    const add = (html: string, words: readonly string[], notice: boolean): void => {
+      const key = textOf(html);
+      const held = names.get(key) ?? { html, words: new Set<string>(), notice };
+      for (const w of words) held.words.add(w);
+      names.set(key, held);
+    };
+    const cautioned = (kinds: readonly Caution[]): string[] => kinds.map((k) => esc(c.caution[k]));
+    for (const s of shown) add(viewHtml(s, publishers), [...(changed && s.view.form === "changed" ? [name("Daten verändert")] : []), ...cautioned(cautionsOfSource(s))], s.view.form === "notice");
+    const notes = [...all.filter((s) => !s.overview).flatMap((s) => [...s.notes.values()]), ...[...this.loose.values()].filter((x) => !x.overview).map((x) => x.note)];
+    for (const n of notes) if (isNoticeNote(n.text) && !said.includes(esc(n.text))) add(name(esc(n.text)), [], true);
+    // names with the same words stand together, those without first
+    const order = [...new Set([...names.values()].map((x) => [...x.words].join("|")))].sort((x, y) => Number(x !== "") - Number(y !== ""));
+    const sorted = order.flatMap((key) => [...names.values()].filter((x) => !x.notice && [...x.words].join("|") === key));
+    const last = new Map(sorted.flatMap((x, i) => [...x.words].map((w) => [w, i] as const)));
+    const parts = sorted.map((x, i) => {
+      const now = [...x.words].filter((w) => last.get(w) === i);
+      return now.length === 0 ? x.html : `${x.html}, ${now.join("; ")}`;
+    });
+    // a note no source of the answer carries has no name to follow
+    const loose = new Set([...this.loose.values()].flatMap((x) => (x.overview || said.includes(esc(x.note.text)) ? [] : cautioned(x.note.cautions ?? []))));
+    const told = new Set(sorted.flatMap((x) => [...x.words]));
+    const rest = [...loose].filter((w) => !told.has(w));
+    if (rest.length > 0) parts.push(rest.join("; "));
+    const notices = [...names.values()].filter((x) => x.notice);
+    return parts.join(" · ") + notices.map((x, i) => noticeHtml(x.html, i === 0 && parts.length === 0)).join("");
   }
 
   /** The line, "" without a credit. `page`: the language where no credit says its own; `said`: the card's own markup, whose notes are not said twice. */
@@ -135,40 +201,27 @@ export class CardSources {
     const lang = this.lang ?? page;
     const c = BLOCKS_COPY[lang].sources;
     const all = [...this.sources.values()];
-    const words = (note: string): string => note.slice(note.indexOf(">") + 1, note.lastIndexOf("</span>"));
     const told = new Set<string>();
-    const open: string[] = [];
-    /** A note's place: in view once, unless the card says it or it may stand inside. */
-    const placed = (note: string, inside: boolean): string => {
-      const w = words(note);
-      if (told.has(w) || said.includes(w)) return "";
-      told.add(w);
-      if (inside) return ` ${note}`;
-      open.push(note);
-      return "";
+    const placed = (n: Note): string => {
+      if (told.has(n.text) || said.includes(n.html.slice(n.html.indexOf(">") + 1, n.html.lastIndexOf("</span>")))) return "";
+      told.add(n.text);
+      return n.html;
     };
-    // what must stand in view is placed first, so that the same words of another source do not stand inside
-    const own = all.map((s) => [...s.notes].filter((n) => !noteInside(s, n)));
-    for (const n of own.flat()) placed(n, false);
-    for (const [n, overview] of this.loose) if (!overview && !isRvwd(textOf(n))) placed(n, false);
-    const lines = all.map((s) => `<p class="${C.credit}" lang="de">${s.html}${[...s.notes].map((n) => placed(n, true)).join("")}</p>`);
-    for (const n of this.loose.keys()) {
-      const rest = placed(n, true);
+    // what must stand in view whole is placed first, so that the same words of another source do not stand inside
+    const open = [...all.filter((s) => !s.overview).flatMap((s) => [...s.notes.values()]), ...[...this.loose.values()].filter((x) => !x.overview).map((x) => x.note)].filter(isOpen).map(placed).filter((n) => n !== "");
+    const inside = (notes: readonly Note[]): string => notes.map(placed).filter((n) => n !== "").map((n) => ` ${n}`).join("");
+    const lines = all.map((s) => `<p class="${C.credit}" lang="de">${s.html}${inside([...s.notes.values()])}</p>`);
+    for (const { note } of this.loose.values()) {
+      const rest = inside([note]);
       if (rest !== "") lines.push(`<p class="${C.credit}">${rest.trim()}</p>`);
     }
-    const inView = all.filter((s) => s.view.form !== "inside" && !(s.overview && countable(s.view)));
-    const counted = all.some((s) => s.view.form !== "inside" && !inView.includes(s));
-    const geo = inView.filter((s) => s.view.form === "changed");
-    const publishers = new Set(inView.map(publisherOf));
-    const names = [...new Map([...inView.filter((s) => s.view.form !== "changed"), ...geo].map((s) => {
-      const html = viewHtml(lang, s, publishers);
-      return [textOf(html), html] as const;
-    })).values()];
-    const changed = geo.some((s) => CHANGED.test(s.text)) ? `, ${name("Daten verändert")}` : "";
-    const label = counted ? `${esc(c.creditsMore)} (${String(all.length)})` : esc(c.creditsMore);
+    const list = lines.join("") + [...this.licences].join("");
+    const counted = all.some((s) => s.overview && s.view.form !== "inside" && countable(s.view));
+    const label = esc(list.includes(`class="${C.creditNote}"`) ? c.creditsNotes : c.creditsMore) + (counted ? ` (${String(all.length)})` : "");
+    const view = this.seen(lang, said);
     return (
-      `${open.map((n) => `<p class="sources__note">${n}</p>`).join("")}${SOURCES_LINE.open}><details class="sources"><summary>${label}</summary><div class="sources__list">${lines.join("")}${[...this.licences].join("")}</div></details>` +
-      `${names.length === 0 ? "" : `<p class="sources__view">${names.join(" · ")}${changed}</p>`}${SOURCES_LINE.close}`
+      `${open.map((n) => `<p class="sources__note">${n}</p>`).join("")}${SOURCES_LINE.open}><details class="sources"><summary>${label}</summary><div class="sources__list">${list}</div></details>` +
+      `${view === "" ? "" : `<p class="sources__view">${view}</p>`}${SOURCES_LINE.close}`
     );
   }
 }

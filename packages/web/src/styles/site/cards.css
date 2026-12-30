@@ -252,6 +252,7 @@
 .sources__list > p { margin: 0; }
 .sources__view { position: relative; margin: 0; padding-block: 2px; overflow-wrap: anywhere; }
 .sources__view a { display: inline-block; min-height: 24px; box-sizing: border-box; padding-block: 2px; }
+/* a note of a kind nobody has ruled on yet: whole in view, right above the line, also where the card is folded */
 .sources__note { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
 @media print { .sources::details-content { content-visibility: visible; display: block; height: auto; } .sources > summary { display: none; } }
 .place__clear, .place__none { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r); background: var(--ok-bg); color: var(--fg); }

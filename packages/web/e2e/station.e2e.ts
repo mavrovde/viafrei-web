@@ -11,7 +11,9 @@
  */
 import type { ChildProcess } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { shortSource } from "@viafrei/design";
 import { all, text as nodeText } from "@viafrei/design/testing";
+import { inViewOf } from "../src/shared/licence-class.js";
 import { DEFAULT_LANG, LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
@@ -51,10 +53,19 @@ describe("a place page's head carries every language's alternate and x-default (
 
 type Part = Parameters<typeof all>[0];
 const wordsOf = (e: Parameters<typeof nodeText>[0]): string => nodeText(e).replace(/\s+/gu, " ").trim();
-/** What a card fails to say of its sources: its one line of them, holding a credit. */
+/**
+ * What a card fails to say of its sources: its one line of them holding a credit, each name beside it one of a credit in
+ * the line, and none missing that a licence wants seen.
+ */
 const uncredited = (card: Part): readonly string[] => {
   const lines = all(card, "footer.sources__line");
-  return lines.length === 1 && all(lines[0]!, ".credit").map(wordsOf).some((x) => x !== "") ? [] : [`${String(lines.length)} lines of sources`];
+  const credits = lines.flatMap((l) => all(l, "p.credit")).map(wordsOf).filter((x) => x !== "");
+  if (lines.length !== 1 || credits.length === 0) return [`${String(lines.length)} lines of sources, ${String(credits.length)} credits`];
+  const names = all(lines[0]!, '.sources__view span[translate="no"]').map(wordsOf);
+  const known = credits.map((x) => x.replaceAll("-Mitwirkende", ""));
+  const strange = names.filter((n) => n !== "Daten verändert" && !known.some((x) => x.includes(n.replace(/^Quelle: |^© | \([^()]*\)$/gu, "").split(", © ")[0]!)));
+  const missing = credits.filter((x) => ["labelled", "holders", "prescribed", "cautioned"].includes(inViewOf(null, x).form) && !names.some((n) => n.includes(shortSource(x).replace("-Mitwirkende", "").split(" (")[0]!)));
+  return [...strange.map((x) => `a name of no credit: ${x}`), ...missing.map((x) => `not named: ${x}`)];
 };
 
 describe("a station page (#1041)", () => {

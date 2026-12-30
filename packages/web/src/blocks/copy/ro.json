@@ -51,8 +51,18 @@
   "sources": {
     "old": "Date: {t}, pot fi depășite",
     "creditsMore": "Surse și licențe",
-    "consumer": "doar pentru informarea consumatorilor",
-    "uncertain": "datele pot fi inexacte, incomplete sau neactualizate"
+    "creditsNotes": "Surse, licențe și note",
+    "caution": {
+      "unverified": "măsurători neverificate",
+      "uncertain": "datele pot fi inexacte, incomplete sau neactualizate",
+      "no_warranty": "fără garanție",
+      "may_change": "planificat din scurt, modificat des",
+      "no_permit": "nu înlocuiește nici autorizația, nici verificarea traseului",
+      "permit_needed": "nu este o autorizație",
+      "signs_decide": "sunt valabile indicatoarele de la fața locului",
+      "not_for_navigation": "nu pentru navigație",
+      "consumer_only": "doar pentru informarea consumatorilor"
+    }
   },
   "refreshed": {
     "ago": "actualizat {t}",

@@ -23,9 +23,11 @@ const holes = (x: string): string[] => [...x.matchAll(/\{(\w+)\}/gu)].map((m) =>
 
 describe("the blocks' words", () => {
   it.each([...LANGS])("%s holds every German key with its placeholders, none empty, every count with its 'other' form", (lang: Lang) => {
-    const de = BLOCKS_COPY.de;
-    const c = BLOCKS_COPY[lang];
-    for (const part of ["motorwayTop", "stationTop", "sources"] as const) {
+    // the words a source's notes are said in stand in a list of their own
+    const flat = (x: (typeof BLOCKS_COPY)[Lang]) => ({ ...x, sources: { old: x.sources.old, creditsMore: x.sources.creditsMore, creditsNotes: x.sources.creditsNotes }, caution: x.sources.caution });
+    const de = flat(BLOCKS_COPY.de);
+    const c = flat(BLOCKS_COPY[lang]);
+    for (const part of ["motorwayTop", "stationTop", "sources", "caution"] as const) {
       expect(Object.keys(c[part]).sort(), `${lang} ${part}`).toEqual(Object.keys(de[part]).sort());
       for (const [k, v] of Object.entries(de[part])) {
         const own = (c[part] as Readonly<Record<string, string>>)[k] ?? "";

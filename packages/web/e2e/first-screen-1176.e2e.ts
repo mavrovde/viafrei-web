@@ -103,9 +103,12 @@ describe("the length and the weight (#1176 AC 3, AC 4)", () => {
     // the fuel card never folds: its prices, sample and MTS-K note may not (#423)
     for (const c of cards.slice(1)) expect(c, c.id).toMatchObject({ folds: c.rows || c.id === "pcard-fuel" ? 0 : 1, open: false });
     expect(cards.filter((c) => c.rows).length, "cards with rows").toBeGreaterThan(5);
-    // a folded card's line of sources folds with its data
-    const apart = await page.locator("article.pcard").evaluateAll((els) => els.filter((e) => e.querySelector("details.pcard__fold") !== null && e.querySelector("footer.sources__line") !== null && e.querySelector("details.pcard__fold footer.sources__line") === null).map((e) => e.id));
-    expect(apart).toEqual([]);
+    // a folded card's line of sources stands outside its fold, in view: its badge, its lamp or its count does too (data-steward 2026-12-30)
+    const lines = await page.locator("article.pcard:has(details.pcard__fold):has(footer.sources__line)").evaluateAll((els) =>
+      els.map((e) => ({ id: e.id, folded: e.querySelectorAll("details.pcard__fold footer.sources__line, details.pcard__fold .sources__note").length, seen: [...e.querySelectorAll("footer.sources__line > *")].every((x) => x.getBoundingClientRect().height > 0) })),
+    );
+    expect(lines.length, "the fixture folds a card with sources").toBeGreaterThan(0);
+    for (const l of lines) expect(l, l.id).toEqual({ id: l.id, folded: 0, seen: true });
     const second = page.locator(`#${cards.slice(1).find((c) => c.folds === 1)!.id}`);
     expect(await second.locator(".pcard__title").isVisible(), "a folded card's head stands").toBe(true);
     const body = second.locator("details.pcard__fold > :not(summary)").first();

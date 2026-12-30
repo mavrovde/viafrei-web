@@ -19,7 +19,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { snapshotOf } from "../test/api-mock.js";
 import { startApiStandIn } from "./api-stand-in.js";
+import { inViewOf } from "../src/shared/licence-class.js";
 import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
+
+/** Whether a credit's licence asks for its publisher's name in view. */
+const mustName = (credit: string): boolean => ["labelled", "holders", "prescribed", "cautioned"].includes(inViewOf(null, credit).form);
 
 const PORT = 9003;
 const PHONE = { width: 390, height: 844 } as const;
@@ -100,14 +104,20 @@ describe("FS-2026-11-06 FS9 (c): a folded card's or tile's credits at 390 px", (
     let judged = 0;
     for (let i = 0; i < n; i++) {
       const fold = page.locator(both).nth(i);
-      const line = fold.locator("footer.sources__line").first();
+      // a card's line stands under its fold, in view before it is opened; a figure's stands with it in the fold
+      const card = fold.locator("xpath=self::*[contains(@class, 'pcard__fold')]/ancestor::article[1]");
+      const own = (await card.count()) > 0 ? card : fold;
+      const line = own.locator("footer.sources__line").first();
       if ((await line.count()) === 0) continue;
+      if (own === card) expect(await line.isVisible(), "before the card is opened").toBe(true);
       await fold.locator("> summary").focus();
       await page.keyboard.press("Enter");
       expect(await fold.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(true);
       expect(await line.locator("details.sources > summary").isVisible()).toBe(true);
       expect(await line.locator("details.sources").evaluate((d) => (d as HTMLDetailsElement).open)).toBe(false);
-      for (const seen of await line.locator(".sources__view").all()) expect(await seen.isVisible()).toBe(true);
+      // a source whose licence asks for its name has it in view, not only what happens to stand there
+      const credits = await line.locator("p.credit").allTextContents();
+      if (credits.some((x) => mustName(x))) expect(await line.locator(".sources__view").isVisible(), credits.join(" | ")).toBe(true);
       judged++;
     }
     expect(judged, "the fixture folds a card with its sources").toBeGreaterThan(0);

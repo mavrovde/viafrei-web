@@ -47,8 +47,18 @@
   "sources": {
     "old": "Stand {t}, möglicherweise veraltet",
     "creditsMore": "Quellen und Lizenzen",
-    "consumer": "nur zur Verbraucherinformation",
-    "uncertain": "kann ungenau, unvollständig oder veraltet sein"
+    "creditsNotes": "Quellen, Lizenzen und Hinweise",
+    "caution": {
+      "unverified": "ungeprüfte Messwerte",
+      "uncertain": "kann ungenau, unvollständig oder veraltet sein",
+      "no_warranty": "ohne Gewähr",
+      "may_change": "kurzfristig geplant, oft geändert",
+      "no_permit": "ersetzt weder Genehmigung noch Streckenkontrolle",
+      "permit_needed": "keine Erlaubnis",
+      "signs_decide": "es gilt die Beschilderung vor Ort",
+      "not_for_navigation": "nicht zur Navigation",
+      "consumer_only": "nur zur Verbraucherinformation"
+    }
   },
   "refreshed": {
     "ago": "aktualisiert {t}",

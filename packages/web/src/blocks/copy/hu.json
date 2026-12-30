@@ -47,8 +47,18 @@
   "sources": {
     "old": "Állapot: {t}, elavult lehet",
     "creditsMore": "Források és licencek",
-    "consumer": "kizárólag fogyasztói tájékoztatásra",
-    "uncertain": "pontatlan, hiányos vagy elavult lehet"
+    "creditsNotes": "Források, licencek és megjegyzések",
+    "caution": {
+      "unverified": "ellenőrizetlen mérési adatok",
+      "uncertain": "pontatlan, hiányos vagy elavult lehet",
+      "no_warranty": "szavatosság nélkül",
+      "may_change": "rövid időre előre tervezett, gyakran módosul",
+      "no_permit": "sem az engedélyt, sem az útvonal ellenőrzését nem helyettesíti",
+      "permit_needed": "nem engedély",
+      "signs_decide": "a helyszíni jelzések érvényesek",
+      "not_for_navigation": "nem navigációra",
+      "consumer_only": "kizárólag fogyasztói tájékoztatásra"
+    }
   },
   "refreshed": {
     "ago": "frissítve {t}",

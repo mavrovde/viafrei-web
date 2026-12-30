@@ -47,8 +47,18 @@
   "sources": {
     "old": "Dados: {t}, podem estar desatualizados",
     "creditsMore": "Fontes e licenças",
-    "consumer": "apenas para informação ao consumidor",
-    "uncertain": "pode ser impreciso, incompleto ou estar desatualizado"
+    "creditsNotes": "Fontes, licenças e avisos",
+    "caution": {
+      "unverified": "medições não verificadas",
+      "uncertain": "pode ser impreciso, incompleto ou estar desatualizado",
+      "no_warranty": "sem garantia",
+      "may_change": "planeado com pouca antecedência, muda com frequência",
+      "no_permit": "não substitui nem a autorização nem a verificação do percurso",
+      "permit_needed": "não é uma autorização",
+      "signs_decide": "vale a sinalização no local",
+      "not_for_navigation": "não se destina à navegação",
+      "consumer_only": "apenas para informação ao consumidor"
+    }
   },
   "refreshed": {
     "ago": "atualizado {t}",

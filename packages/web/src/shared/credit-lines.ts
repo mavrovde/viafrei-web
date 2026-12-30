@@ -47,6 +47,9 @@ function looseNotes(c: CreditContext, told: readonly string[] = []): string {
   const notes = looseOf(c, told);
   return notes === "" ? "" : `<p class="credit credit--note" data-lang="${c.lang}">${notes}</p>`;
 }
+/** Notes no source of an answer carries, in the language they are given in; "" for none. */
+export const notesLine = (lang: Lang, notes: readonly string[], noteLang: Lang): string =>
+  notes.length === 0 ? "" : `<p class="credit credit--note" data-lang="${lang}">${notes.map((n) => `<span class="credit__note" lang="${noteLang}">${esc(n)}</span>`).join(" ")}</p>`;
 const looseOf = (c: CreditContext, told: readonly string[] = []): string =>
   unowned(c.meta).filter((n) => !told.includes(n)).map((n) => noteHtml(c, n)).join(" ");
 

@@ -51,8 +51,18 @@
   "sources": {
     "old": "Stav {t}, může být neaktuální",
     "creditsMore": "Zdroje a licence",
-    "consumer": "pouze pro informaci spotřebitelů",
-    "uncertain": "údaje mohou být nepřesné, neúplné nebo zastaralé"
+    "creditsNotes": "Zdroje, licence a poznámky",
+    "caution": {
+      "unverified": "neověřené naměřené hodnoty",
+      "uncertain": "údaje mohou být nepřesné, neúplné nebo zastaralé",
+      "no_warranty": "bez záruky",
+      "may_change": "plánováno krátkodobě, často měněno",
+      "no_permit": "nenahrazuje povolení ani kontrolu trasy",
+      "permit_needed": "není to povolení",
+      "signs_decide": "platí značení na místě",
+      "not_for_navigation": "není určeno k navigaci",
+      "consumer_only": "pouze pro informaci spotřebitelů"
+    }
   },
   "refreshed": {
     "ago": "aktualizováno {t}",

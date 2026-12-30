@@ -45,10 +45,11 @@ const BODY_END = "</body>";
 export function pageRewriter(rewrite: PieceRewrite): { push(text: string): string; end(closing?: string): string } {
   let pending = "";
   let notes: ((piece: string) => string) | null = null;
-  const credits = cardSourcesRewriter();
+  let credits: ReturnType<typeof cardSourcesRewriter> | null = null;
   const out = (piece: string): string => {
     if (piece === "") return "";
     notes ??= connectNoteRewriter(isDocument(piece));
+    credits ??= cardSourcesRewriter(isDocument(piece));
     return rewrite.after(credits.piece(notes(rewrite.before(piece))));
   };
   return {
@@ -68,7 +69,7 @@ export function pageRewriter(rewrite: PieceRewrite): { push(text: string): strin
       // the credits still held stand at the foot of the body: the page showed their data
       const foot = closing.indexOf(BODY_END);
       const at = foot < 0 ? closing.length : foot;
-      return last + closing.slice(0, at) + rewrite.after(credits.rest()) + closing.slice(at);
+      return last + closing.slice(0, at) + rewrite.after(credits?.rest() ?? "") + closing.slice(at);
     },
   };
 }

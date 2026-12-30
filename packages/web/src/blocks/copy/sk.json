@@ -55,8 +55,18 @@
   "sources": {
     "old": "Stav {t}, môže byť neaktuálny",
     "creditsMore": "Zdroje a licencie",
-    "consumer": "len na informovanie spotrebiteľov",
-    "uncertain": "údaje môžu byť nepresné, neúplné alebo zastarané"
+    "creditsNotes": "Zdroje, licencie a poznámky",
+    "caution": {
+      "unverified": "neoverené namerané hodnoty",
+      "uncertain": "údaje môžu byť nepresné, neúplné alebo zastarané",
+      "no_warranty": "bez záruky",
+      "may_change": "plánované krátkodobo, často menené",
+      "no_permit": "nenahrádza povolenie ani kontrolu trasy",
+      "permit_needed": "nie je to povolenie",
+      "signs_decide": "platí značenie na mieste",
+      "not_for_navigation": "nie je určené na navigáciu",
+      "consumer_only": "len na informovanie spotrebiteľov"
+    }
   },
   "refreshed": {
     "ago": "aktualizované {t}",

@@ -34,6 +34,7 @@ const PRINTED: Readonly<Record<string, (meta: NowMeta) => string>> = {
   summaryCredit: (meta) => [A, B].map((of) => credits.summaryCredit("de", "marks", "line", { meta, source: of })).join(""),
   prescribedCredit: (meta) => [A, B].map((a) => credits.prescribedCredit({ lang: "de", meta }, a, NOW)).join(""),
   creditedRows: (meta) => credits.creditedRows({ lang: "de", meta }, meta.attribution, (line) => meta.attribution.map(line).join("")),
+  notesLine: (meta) => credits.notesLine("de", [...new Set([...meta.notes.condition, ...meta.notes.purpose])], "de"),
   pricesCredit: (meta) => credits.pricesCredit("de", A, null, [...meta.notes.condition, ...meta.notes.purpose]),
 };
 /** What prints no line of an answer: it chooses sources or notes, or prints the register's own line. */
@@ -141,7 +142,7 @@ describe("on every page kind with lists", () => {
           return families === undefined || text(link!) === ours ? [] : [{ line: text(el), families: [...families] }];
         });
         expect(lines.length, page).toBeGreaterThan(0);
-        // a map's line of sources is finished as it is written: its notes stand in view beside it
+        // a map's line of sources is finished as it is written, and these made-up notes are of no known kind: they stand in view beside it
         const inView = all(html, ".sources__note").map(text).join(" ");
         expect(lines.filter((l) => !l.families.some((f) => l.line.includes(noteOf(f)) || inView.includes(noteOf(f)))).map((l) => l.line), page).toEqual([]);
       }
