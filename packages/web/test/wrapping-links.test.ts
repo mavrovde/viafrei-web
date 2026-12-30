@@ -12,6 +12,6 @@ describe("the height of a link", () => {
     expect(sheets.filter((f) => /line-height:\s*(?:var\(--target\)|44px)/u.test(read(f)))).toEqual([]);
   });
   it("a page's rule for all its links leaves the credits as the site writes them", () => {
-    for (const [file, page] of [["state-page.css", ":is(.statepage, .stateindex)"], ["energy-page.css", ".energypage"]] as const) expect(read(file)).toContain(`${page} a:not(.credit a, .sources__line a) {`);
+    for (const [file, page] of [["state-page.css", ":is(.statepage, .stateindex)"], ["energy-page.css", ".energypage"]] as const) expect(read(file)).toContain(`${page} a:not(:where(.credit a, .sources__line a)) {`);
   });
 });
