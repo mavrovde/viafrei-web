@@ -26,7 +26,7 @@ describe("#1177: a failed read on the national band folds as a line", () => {
     const r = renderTile("jams", failed, ctx);
     if (r === null) throw new Error("no jams tile");
     expect(nowPanelFolds({ id: "jams", html: r.html }, 2)).toBe(true);
-    const out = nowFolded("de", r.html, "Staus anzeigen", "now__fold");
+    const out = nowFolded(r.html, "Staus anzeigen", "now__fold");
     expect(out).toMatch(/^<section class="tile is-error" id="tile-jams"[^>]*><details class="fold now__fold"><summary class="fold__summary">/u);
     expect(out.endsWith("</details></section>")).toBe(true);
   });

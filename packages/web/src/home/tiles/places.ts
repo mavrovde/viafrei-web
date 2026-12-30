@@ -1,11 +1,13 @@
 /** The places tiles: charging, lorry parking and car parks, each source with its own count and credit line. */
 import { esc } from "@viafrei/design";
+import { sourceNameOf } from "../../blocks/common.js";
 import { pagedRows } from "../../lib/card-rows.js";
 import { creditedRows } from "../../shared/credit-lines.js";
 import type { Lang } from "../../site/pages.js";
 import { tt, type TileKey } from "../copy.js";
 import type { NowSourceCount, NowTiles } from "../germany-now.js";
 import type { Attribution } from "../../shared/answer-meta.js";
+import { nameHtml } from "../../shared/html.js";
 import { framed, isRendered, quietTile, section, uncredited, type Rendered } from "./frame.js";
 import { aged, attributionsOf } from "./part.js";
 import type { RenderContext } from "../../shared/render-context.js";
@@ -48,11 +50,11 @@ export function rankSources(counts: readonly NowSourceCount[], heldS: number): R
 
 const unitWords = (lang: Lang, k: PlaceWords, e: NowSourceCount): string => tt(lang, e.units === null ? k.sites : k.unit);
 
-function sourceRow(lang: Lang, k: PlaceWords, e: NowSourceCount, credit: string): string {
+function sourceRow(lang: Lang, k: PlaceWords, e: NowSourceCount, whose: string, credit: string): string {
   const staleWords = e.seen.stale ? ` · ${esc(tt(lang, "tile.stale"))}` : "";
   return (
     `<li class="srcrow${e.seen.stale ? " srcrow--stale" : ""}">` +
-    `<p class="srcrow__fig"><span class="num">${esc(intl(lang, countOf(e)))}</span> ${esc(unitWords(lang, k, e))}` +
+    `<p class="srcrow__fig">${nameHtml(whose)}: <span class="num">${esc(intl(lang, countOf(e)))}</span> ${esc(unitWords(lang, k, e))}` +
     `<span class="srcrow__age"> · ${esc(ageWords(lang, e.seen))}${staleWords}</span></p>` +
     credit +
     `</li>`
@@ -94,6 +96,6 @@ export function placesTile(c: RenderContext, id: keyof typeof PLACES, part: NowT
     figure: { value: intl(lang, countOf(lead)), unit: `${unitWords(lang, k, lead)} · ${leadWords(lang, ranked)}` },
     body: "",
     credits,
-    creditHtml: creditedRows(c, credits, (line) => pagedRows(lang, shown.map((e) => sourceRow(lang, k, e, line(creditOf(e)))), '<ul class="srcrows">') + more),
+    creditHtml: creditedRows(c, credits, (line) => pagedRows(lang, shown.map((e) => sourceRow(lang, k, e, sourceNameOf(creditOf(e)), line(creditOf(e)))), '<ul class="srcrows">') + more),
   });
 }

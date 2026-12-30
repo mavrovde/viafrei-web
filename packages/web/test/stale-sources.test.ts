@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { all, parse, text as textOf, type El } from "@viafrei/design/testing";
-import { berlinWhen, sourcesFoot, staleHtml, staleSourcesHtml, type BlockRead } from "../src/blocks/common.js";
+import { berlinWhen, staleHtml, staleSourcesHtml, type BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { creditsFor } from "../src/shared/answer-credits.js";
 import { crossingsCard } from "../src/features/motorway/crossings.js";
@@ -101,7 +101,6 @@ describe("the line", () => {
     expect(foot.startsWith('<p class="pcard__note fresh fresh--stale">')).toBe(true);
     expect(all(foot, "details p.fresh--stale")).toHaveLength(0);
     expect(foot.slice(lineOf(foot).length)).toBe(creditsFor("de", allLive(r), new Set(["source_a", "source_b"])));
-    expect(sourcesFoot("de", "")).toBe("");
   });
 });
 const lineOf = (html: string): string => /^<p class="pcard__note fresh fresh--stale">.*?<\/p>/u.exec(html)?.[0] ?? "";

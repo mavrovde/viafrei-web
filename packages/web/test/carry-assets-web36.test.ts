@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { CARRY_DAYS, FIRST_BUILD, MANIFEST_NAME, NO_PREVIOUS_MARKER, carryAssets, planCarry, readManifest, type CarryManifest } from "../scripts/carry-assets.js";
+import { CARRY_DAYS, MANIFEST_NAME, NO_PREVIOUS_MARKER, carryAssets, planCarry, readManifest, type CarryManifest } from "../scripts/carry-assets.js";
 
 const REF_A = "ghcr.io/mavrovde/app-image@sha256:" + "a".repeat(64);
 const REF_B = "ghcr.io/mavrovde/app-image@sha256:" + "b".repeat(64);
@@ -70,8 +70,8 @@ const BUILD_C = { "site.CCCC.css": "c-css", "client.svelte.CCCC.js": "c-client" 
 describe("viafrei-web#36: two builds in a row", () => {
   it("the first build's names resolve after the second, byte for byte; a current file is never overwritten", () => {
     const a = astroBuild(BUILD_A);
-    const ma = carryAssets(defaultStage(), a, FIRST_BUILD, T0);
-    expect(ma).toEqual({ version: 1, previous: FIRST_BUILD, builtAt: T0.toISOString(), carried: {} });
+    const ma = carryAssets(defaultStage(), a, "", T0);
+    expect(ma).toEqual({ version: 1, previous: null, builtAt: T0.toISOString(), carried: {} });
 
     const b = astroBuild(BUILD_B);
     const mb = carryAssets(prevs([REF_A, a]), b, REF_A, at(1));
@@ -88,7 +88,7 @@ describe("viafrei-web#36: two builds in a row", () => {
 
   it("a third build keeps the first build's files with their first-carried date, then drops them after 14 days", () => {
     const a = astroBuild(BUILD_A);
-    carryAssets(defaultStage(), a, FIRST_BUILD, T0);
+    carryAssets(defaultStage(), a, "", T0);
     const b = astroBuild(BUILD_B);
     carryAssets(prevs([REF_A, a]), b, REF_A, at(1));
 
@@ -173,7 +173,6 @@ describe("viafrei-web#36: never a silent nothing-to-carry", () => {
   it("a previous image supplied without naming it fails the build", () => {
     const a = astroBuild(BUILD_A);
     expect(() => carryAssets(prevs([REF_A, a]), astroBuild(BUILD_B), "", T0)).toThrow(/WEB_ASSETS_PREVIOUS/);
-    expect(() => carryAssets(prevs([REF_A, a]), astroBuild(BUILD_B), FIRST_BUILD, T0)).toThrow(/WEB_ASSETS_PREVIOUS/);
   });
   it("a previous image with no _a/ files fails the build", () => {
     const empty = join(tmp(), "dist");
@@ -185,7 +184,7 @@ describe("viafrei-web#36: never a silent nothing-to-carry", () => {
 describe("viafrei-web#36: the adapter serves a carried file like a current one", () => {
   it("200 and Cache-Control immutable for a carried and a current name, from @astrojs/node's own static handler", async () => {
     const a = astroBuild(BUILD_A);
-    carryAssets(defaultStage(), a, FIRST_BUILD, T0);
+    carryAssets(defaultStage(), a, "", T0);
     const b = astroBuild(BUILD_B);
     carryAssets(prevs([REF_A, a]), b, REF_A, at(1));
 

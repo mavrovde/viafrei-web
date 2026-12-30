@@ -1,22 +1,21 @@
 /**
- * The head of the API road page as today's page writes it (the main app's `motorwayFirstHtml`, `motorwayIntroHtml` and
- * `sourcesFootHtml`), from released reads alone:
+ * The head of the API road page as today's page writes it (the main app's `motorwayFirstHtml` and `motorwayIntroHtml`), from released reads alone:
  *
  *  - the first block (`#page-first`): the whole road's lamp and counted line with its Stand, the first reported items
- *    (each linked to its card), the publishers those statements come from (linked to `#mw-sources`) and one jump chip
- *    per section that holds something;
- *  - the intro, inside that block before its sources and jumps: the map's thumbnail, then the road's course in one sentence — its ends, its length along the lines
+ *    (each linked to its card), one jump chip per section that holds something, and the credits of what it states;
+ *  - the intro, inside that block before its jumps: the map's thumbnail, then the road's course in one sentence — its ends, its length along the lines
  *    layer, its Länder, its junctions and interchanges — each figure a link to the section that shows it, where the page
  *    renders that section; then the junctions where something is reported now, each a link to its exit page;
  *  - the page's sources: only the publishers whose rows the page shows, never every family an answer lists.
  */
 import { isWarningsFamily } from "../site/summary-credit.js";
-import { alwaysShownText, esc, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, TOP_ITEMS_DESK, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
+import { esc, jumpLinks, PAGE_HEAD_COPY, raw, statusLine, TOP_ITEMS_DESK, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { sourceCredit } from "../site/source-list.js";
 import type { Attribution } from "../shared/answer-meta.js";
 import { motorwayExitPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinWhen, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, type BlockRead, contextOf } from "./common.js";
+import { creditLines } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { type Known, saidOr } from "./quiet.js";
 import { wayOf } from "../home/report-text.js";
@@ -146,13 +145,13 @@ type FirstInput = {
 /** The reports the first block may show, the gravest cards first. */
 const topPlaced = (i: FirstInput): readonly PlacedReport[] => (i.cond.stale ? [] : (["closures", "jams", "warnings", "roadworks"] as const).flatMap((card) => i.placed.filter((x) => x.card === card).slice(0, TOP_ITEMS_DESK)));
 
-/** The register lines the first block's statements come from: the Autobahn GmbH's sweep, the sources of the reports its line counts (a lamp's weather reason: the warnings'), and the junctions' register when the route is counted. */
-function firstSources(i: FirstInput): readonly string[] {
-  if (i.cond.stale) return [];
+/** The credit lines of what the first block states: the Autobahn GmbH's sweep, the sources of the reports its line counts (a lamp's weather reason: the warnings'), and the junctions' register when the route is counted. */
+function firstCredits(lang: Lang, i: FirstInput): string {
+  if (i.cond.stale) return "";
   const shown = new Set(i.placed.flatMap((x) => familiesOfSituation(x.s)));
-  const live = i.cond.meta.attribution.filter((a) => a.family === "autobahn" || shown.has(a.family) || ((i.known.counts ?? null) === null && (i.known.reason ?? null) !== null && isWarningsFamily(a.family))).map((a) => a.text);
-  const route = i.junctions !== null && i.junctions.length > 0 && i.list !== null ? i.list.meta.attribution.filter((a) => a.family === "bast_lcl").map((a) => a.text) : [];
-  return [...new Set([...live, ...(i.credits ?? []), ...route])];
+  const live = creditLines(contextOf(lang, i.cond), i.cond.meta.attribution.filter((a) => a.family === "autobahn" || shown.has(a.family) || ((i.known.counts ?? null) === null && (i.known.reason ?? null) !== null && isWarningsFamily(a.family))));
+  const route = i.junctions !== null && i.junctions.length > 0 && i.list !== null ? creditLines(contextOf(lang, i.list), i.list.meta.attribution.filter((a) => a.family === "bast_lcl")) : [];
+  return [...live, ...(i.credits ?? []), ...route].join("");
 }
 
 /** The first block's sentence: the error when Autobahn GmbH was not read, the stale one, what is known, or "nothing" (`quiet.ts`). */
@@ -162,7 +161,7 @@ function firstSentence(lang: Lang, h: (typeof PAGE_HEAD_COPY)[Lang], i: FirstInp
   return saidOr(lang, i.known, h.nothing);
 }
 
-/** The first block: the lamp and the counted line, the first items, the sources, the jump chips. */
+/** The first block: the lamp and the counted line, the first items, the jump chips, the credits. */
 export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string {
   const h = PAGE_HEAD_COPY[lang];
   const kind = BLOCKS_COPY[lang].mw.cards.kind;
@@ -170,7 +169,6 @@ export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string 
   const sentence = i.said ?? esc(firstSentence(lang, h, i));
   const stand = i.unread === true ? null : fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(i.cond), now) });
   const items = topPlaced(i).map((x) => itemOf(lang, i.road, x, now));
-  const texts = firstSources(i);
   const n = i.cond.stale ? { closures: 0, jams: 0, roadworks: 0 } : i.counts;
   const links: JumpLink[] = [
     { target: "mwk-closures", label: raw(esc(kind.closures)), count: n.closures },
@@ -182,9 +180,8 @@ export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string 
   return (
     String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand: stand === null ? null : raw(esc(stand)), id: "road-status" })) +
     (i.ways === undefined || i.ways === "" ? String(topItems(items, raw(esc(h.top)))) + i.lead : i.lead + i.ways) +
-    pageLinesHtml(texts.filter(alwaysShownText)) +
-    pageSourcesHtml(lang, sourcesOfTexts(texts, "#mw-sources")) +
-    String(jumpLinks(links, raw(esc(h.jumps))))
+    String(jumpLinks(links, raw(esc(h.jumps)))) +
+    firstCredits(lang, i)
   );
 }
 

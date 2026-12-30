@@ -50,9 +50,27 @@
   },
   "sources": {
     "old": "Stav {t}, může být neaktuální",
-    "credits": "Data: {list}",
     "creditsMore": "Zdroje a licence",
-    "overview": "Zdroje tohoto přehledu"
+    "creditsNotes": "Zdroje, licence a poznámky",
+    "caution": {
+      "unverified": "neověřené naměřené hodnoty",
+      "uncertain": "údaje mohou být nepřesné, neúplné nebo zastaralé",
+      "no_warranty": "bez záruky",
+      "may_change": "plánováno v krátkém předstihu, často měněno",
+      "no_permit": "nenahrazuje povolení ani kontrolu trasy",
+      "permit_needed": "není to povolení",
+      "signs_decide": "platí značení na místě",
+      "not_for_navigation": "není určeno k navigaci",
+      "consumer_only": "pouze pro informaci spotřebitelů",
+      "read_time": "čas našeho načtení, ne měření",
+      "zone_unknown": "žádnou nízkoemisní zónu neznáme, plaketa přesto může být nutná; platí značení"
+    },
+    "about": {
+      "works": "Krátkodobé stavební práce",
+      "heavy": "Těžká přeprava",
+      "lorry": "Údaje pro nákladní vozidla",
+      "data": "Údaje"
+    }
   },
   "refreshed": {
     "ago": "aktualizováno {t}",
@@ -464,7 +482,6 @@
       "desc": "{road} v trase {a} – {b}, schematicky nakreslená přes své křižovatky, s hlášenými uzavírkami, pracemi na silnici a kolonami.",
       "schematic": "Schematicky: čára spojuje body Location Code List v jejich pořadí – ne v měřítku, není to navigační mapa. Kde má seznam mezeru, je přerušena i čára.",
       "gap": "Přerušeno v úseku {a} – {b}: Location Code List mezi nimi neuvádí průběh, proto tam nekreslíme čáru.",
-      "sources": "Zdroje mapy",
       "legend": "Legenda",
       "closure": "Uzavírka",
       "roadworks": "Práce na silnici",
@@ -506,7 +523,6 @@
       "address": "Adresa",
       "how": "Jak ho připojit",
       "example": "Například",
-      "source": "Zdroj: {s}",
       "qJams": "Jsou teď na {road} kolony?",
       "aJams": "Ano, {jams}. Nejdřív: {where} (stav {t}).",
       "delay": "+{m} min",
@@ -2071,7 +2087,6 @@
     "free": "volný",
     "noLive": "Tento provozovatel nezveřejňuje stav v reálném čase: zda je nabíjecí bod volný, není známo.",
     "nearCharging": "Nabíjecí stanice v okolí",
-    "sources": "Zdroje",
     "occupied": "obsazeno",
     "outOfOrder": "mimo provoz",
     "staleOnly": "stav z {t} — možná zastaralý",
@@ -2137,7 +2152,6 @@
     "more": "Další hlášení: {n}",
     "stand": "Stav k {t}",
     "places": "Obce na silnici {road}",
-    "sources": "Zdroje",
     "title": "{road} {place}: aktuální uzavírky a stavby",
     "titleNoPlace": "{road}: aktuální uzavírky a stavby",
     "facts": {

@@ -81,7 +81,7 @@ describe("the card's and the summaries' styles (web#123 § 5, § 6)", () => {
     expect(flat).toMatch(/\.placebar__kept \{ [^}]*font-size: var\(--fs-meta\);/u);
     // the place status summary under the H1 and in the home's place block (the credit lines stay at the 13 px credit floor)
     expect(flat).toMatch(/\.topitems \{ [^}]*font-size: var\(--fs-meta\);/u);
-    expect(flat).toMatch(/\.pagefirst__lines, \.pagefirst__sources \{ font-size: var\(--fs-0\);/u);
+    expect(flat).toMatch(/\.sources__line \{ [^}]*font-size: var\(--fs-0\);/u);
     // the beta pill keeps 14 px on a phone too
     expect(flat).not.toMatch(/\.beta-pop__pill \{ font-size: 0\.75rem; \}/u);
     expect(flat).toContain(".beta-pop__pill { font-size: var(--fs-meta); }");

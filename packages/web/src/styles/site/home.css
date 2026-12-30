@@ -21,7 +21,6 @@
 .live-ask { display: grid; gap: var(--s-2); min-width: 0; }
 .live-ask .ask { margin: 0; }
 .live-ask .qa-answer__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); }
-.live-ask__credit { margin: 0; }
 .live-ask__cta { margin: 0; font-size: var(--fs-1); }
 /* the one action: a 44 px target (WCAG 2.5.8 asks 24; the site's --target is the touch size) */
 .live-ask__cta a { display: inline-flex; align-items: center; min-height: var(--target); font-weight: var(--weight-strong); }
@@ -143,11 +142,11 @@
 .qa-answer__head { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); letter-spacing: 0.01em; }
 .qa-answer__head strong { color: var(--fg); }
 .qa-answer__text { margin: 0; font-size: var(--fs-2); line-height: 1.4; font-weight: 500; color: var(--fg); }
-.qa-answer__credits { font-size: var(--fs-0); color: var(--fg-muted); gap: var(--s-2); line-height: 1.5; }
 .qa-answer__note { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); }
 /* the connect page's five questions, each with its answer under it */
 .qa { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
 /* the requests under the fuel tile: a measured reason, the question, production's answer */
+.examples-link a { display: inline-flex; align-items: center; min-height: var(--target); }
 .fuelasks { margin-top: var(--s-4); }
 .fuelasks__heading { margin: 0; font-size: var(--fs-2); }
 .fuelasks__item { display: grid; gap: var(--s-2); min-width: 0; margin-top: var(--s-3); }
@@ -191,9 +190,6 @@
 .fold > .fold__summary::-webkit-details-marker { display: none; }
 .fold > .fold__summary::before { content: "+ "; }
 .fold[open] > .fold__summary::before { content: "− "; }
-/* FS3 (data-steward FS-2026-11-06): a folded card's or tile's sources line, inside its summary so activating it opens the
-   fold; the credit style and the 13 px credit floor, never greyed below the contrast gate. */
-.fold__sources { display: block; margin-top: var(--s-1); font-size: var(--fs-0); font-weight: 400; color: var(--fg-muted); line-height: 1.4; overflow-wrap: anywhere; }
 /* FS1: a fold is open in print, its summary not printed */
 @media print {
   .fold::details-content { content-visibility: visible; display: block; height: auto; }

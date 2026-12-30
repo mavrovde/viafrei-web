@@ -124,28 +124,21 @@ describe("the folds that keep the home short (#1177 AC 2, owner 2026-11-05)", ()
         first: g.querySelector(":scope .now__grid > div.now__cell")?.querySelector(":scope > details") === null,
         open: g.querySelectorAll("details.now__fold[open]").length,
         folds: g.querySelectorAll("details.now__fold").length,
-        // FS-2026-11-06: a folded tile's credit lines fold WITH its data and its summary names the publishers (FS3); a fold
-        // that holds a credit line without naming anyone, or the fuel tile in a fold (#423, FS5), is refused
-        unnamed: Array.from(g.querySelectorAll("details.now__fold, details.pcard__rest")).filter((d) => d.querySelector("p.credit") !== null && d.querySelector(":scope > summary .fold__sources") === null).length,
+        // the fuel tile in a fold (#423, FS5) is refused
         fuelFolded: g.querySelectorAll("details #tile-fuel").length,
       })),
     );
     expect(groups.length).toBeGreaterThan(0);
-    for (const g of groups) expect(g, g.id).toMatchObject({ first: true, open: 0, unnamed: 0, fuelFolded: 0 });
+    for (const g of groups) expect(g, g.id).toMatchObject({ first: true, open: 0, fuelFolded: 0 });
     expect(groups.some((g) => g.folds > 0)).toBe(true);
-    // every credit line of the band outside a fold is in view on a phone: a credit never folds away from data in view. A
-    // card's foot (#1120) keeps its short line in view, naming the publisher of every line it has in the page's "Quellen und Lizenzen".
-    // The live map stands behind a line of its own, its credits with it (FS1), and that line names them (FS3)
-    const credits = page.locator("#now p.credit:not(:is(details.now__fold, details.pcard__rest, details.sources, details.lmap__homefold) p.credit)");
-    const feet = page.locator("#now footer:has(> .sources__line a):not(details.now__fold *)");
+    // the sources of every tile outside a fold are one closed line in view, with what their licences keep beside it; the
+    // live map stands behind a line of its own, its sources with it
+    const feet = page.locator("#now footer.sources__line:not(:is(details.now__fold, details.pcard__rest, details.lmap__homefold) *)");
     expect(await feet.count()).toBeGreaterThan(0);
-    for (const foot of await feet.all()) expect(await foot.locator("> .sources__line").isVisible(), "the foot's short line of publishers").toBe(true);
+    for (const foot of await feet.all()) expect(await foot.locator("details.sources > summary").isVisible()).toBe(true);
     const map = page.locator("#now details.lmap__homefold");
     await map.waitFor();
-    expect(await map.locator("> summary .fold__sources").isVisible(), "the map's line names its publishers").toBe(true);
     expect(await map.evaluate((d) => (d as HTMLDetailsElement).open), "the map is closed: its credits stand beside no data").toBe(false);
-    expect(await credits.count()).toBeGreaterThan(0);
-    for (let i = 0; i < (await credits.count()); i++) expect(await credits.nth(i).isVisible(), `credit ${String(i)}`).toBe(true);
     const fold = page.locator("#now details.now__fold").first();
     await fold.locator("> summary").click();
     expect(await fold.locator("> :not(summary)").first().isVisible()).toBe(true);

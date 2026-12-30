@@ -13,10 +13,10 @@ const HELD: readonly RegExp[] = [
   /^packages\/web\/src\/news\//,
   /^packages\/web\/src\/blocks\/[^/]+\.ts$/,
   /^packages\/web\/src\/lib\/page-answer\.ts$/,
-  /^packages\/web\/src\/lib\/page-credits\.ts$/, // which source is named where: a matter of licences
+  /^packages\/web\/src\/lib\/(?:card-sources|sources-line)\.ts$/, // which source is named where: a matter of licences
 ];
 /** Modules that decide too and are not held yet: said on every whole run, so that nobody takes its green for theirs. */
-export const NOT_HELD = "shared/, features/ and lib/ but lib/page-answer.ts and lib/page-credits.ts; of api/ only cache/lines.ts, which writes the log";
+export const NOT_HELD = "shared/, features/ and lib/ but lib/page-answer.ts and lib/card-sources.ts, lib/sources-line.ts; of api/ only cache/lines.ts, which writes the log";
 
 export const inScope = (file: string): boolean => HELD.some((r) => r.test(file));
 

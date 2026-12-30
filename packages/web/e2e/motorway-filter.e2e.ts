@@ -541,7 +541,7 @@ describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, C
       }
       for (const r of after.filter((x) => !x.shown)) expect(r.cls, r.text).not.toContain("am-shower");
       expect(await page.isVisible("#mwk-parking .amchips p")).toBe(true);
-      for (const v of await shownBlocks(page, "#mwk-parking .credit")) expect(v).toBe(true);
+      for (const v of await shownBlocks(page, "#mwk-parking footer.sources__line")) expect(v).toBe(true);
       await ctx.close();
     });
 
@@ -555,7 +555,7 @@ describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, C
     const said = (await page.textContent("#mwk-parking .amchips p")) ?? "";
     expect(said).toMatch(/^\d+ von \d+ Anlagen nennen eine Ausstattung — bei den übrigen ist sie unbekannt, nicht ausgeschlossen\.$/u);
     expect(await page.isVisible("#mwk-parking .amchips p")).toBe(true);
-    const credits = await shownBlocks(page, "#mwk-parking .credit");
+    const credits = await shownBlocks(page, "#mwk-parking footer.sources__line");
     expect(credits.length).toBeGreaterThan(0);
     for (const v of credits) expect(v).toBe(true);
     await ctx.close();
@@ -602,8 +602,8 @@ describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, C
     expect(kept.some((r) => r.text.includes("kein WC"))).toBe(true);
     for (const v of await shownBlocks(page, "#mwk-parking .pcard__osm")) expect(v).toBe(false);
     // N4: the credit and the offer
-    expect(await page.isVisible("#mwk-parking .pcard__nearsrc a[href='https://www.openstreetmap.org/copyright']")).toBe(true);
-    expect(await page.textContent("#mwk-parking .pcard__nearsrc")).toContain("Impressum");
+    expect(await page.isVisible("#mwk-parking .sources__view a[href='https://www.openstreetmap.org/copyright']")).toBe(true);
+    expect(await page.textContent("#mwk-parking details.sources")).toContain("Impressum");
     // N5: no count anywhere for it, and the publisher's figures do not move
     expect(await page.isVisible("#mwk-parking .nbchips p")).toBe(true);
     expect((await page.textContent("#mwk-parking .nbchips")) ?? "").not.toMatch(/\d/u);
@@ -642,8 +642,8 @@ describe("D6/D7: the parking card's publisher and OpenStreetMap filter groups, C
     for (const v of await page.$$eval("#mwk-parking .nbchips input", (bs) => bs.map((b) => (b as HTMLInputElement).value))) await page.check(chipOf("nbchips", v));
     await page.check(chipOf("amchips", "charging"));
     expect((await rows(page)).filter((r) => r.shown)).toEqual([]);
-    expect(await page.isVisible("#mwk-parking .pcard__nearsrc a[href='https://www.openstreetmap.org/copyright']")).toBe(true);
-    expect(await page.textContent("#mwk-parking .pcard__nearsrc")).toContain("Impressum");
+    expect(await page.isVisible("#mwk-parking .sources__view a[href='https://www.openstreetmap.org/copyright']")).toBe(true);
+    expect(await page.textContent("#mwk-parking details.sources")).toContain("Impressum");
     expect(await page.textContent("#mwk-parking .nbchips p")).toContain("unbekannt, nicht ausgeschlossen");
     expect(await page.isVisible("#mwk-parking .nbchips p")).toBe(true);
     // N9: nothing reached the address

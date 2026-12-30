@@ -154,7 +154,7 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
     // unstyled, each lifted departure row stood 17 px high until the sheet applied, then 56 px: the page below moved
     expect(css).toMatch(/\.pcard__in\s*\{[^}]*display:\s*block/);
     expect(css).toMatch(/\.pcard__clock\s*\{[^}]*display:\s*block/);
-    expect(css).toMatch(/\.pagefirst__sources\s*\{[^}]*font-size/);
+    expect(css).toMatch(/\.sources__line\s*\{[^}]*font-size/);
     expect(css).toMatch(/\.star__btn\s*\{[^}]*min-height:\s*44px/);
     // from 1024 px a star the desk will move under the nearby stops' map takes no room before the sheet either
     expect(css).toMatch(/@media \(min-width:\s*1024px\)[^@]*\.desk--station \.star\[data-desk-move\]:not\(#pcard-station-nearby>\*\)\{display:none\}/);
@@ -177,9 +177,9 @@ describe("styles/first-screen: the subset of the site's own sheet", () => {
       expect(css.length, type).toBeLessThan(type === "station" ? 45_000 : union.length);
       for (const sel of [":root{", ".site-head", ".pagehead", ".crumbs", ".wrap"]) expect(css, `${type} ${sel}`).toContain(sel);
       expect(css, type).toMatch(/\.flag-sprite\s*\{[^}]*position:\s*absolute/);
-      // the first block's source line at its own 13 px before the sheet: at the body's 17 px it stood 8 px taller, and
+      // the line of sources at its own 13 px before the sheet: at the body's 17 px it stood 8 px taller, and
       // the jump links under it moved up when the sheet came (CLS 0.011, the Köln place on a phone, lab)
-      expect(css, type).toMatch(/\.pagefirst__sources\b[^{]*\{[^}]*font-size/);
+      expect(css, type).toMatch(/\.sources__line\b[^{]*\{[^}]*font-size/);
       // the home's H1 head is its own (the hero), the motorway's Ampel slot the motorway's, the departure rows the station's
       expect(/\.hero__pitch\s*\{/.test(css), type).toBe(type === "home");
       expect(/\.ampel-slot\s*\{/.test(css), type).toBe(type === "motorway");

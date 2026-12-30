@@ -30,13 +30,14 @@
  */
 import { esc } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
-import { germanOrEnglish, showsOriginal } from "../i18n/original.js";
+import { germanOrEnglish } from "../i18n/original.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { SETTINGS } from "./settings.js";
 import type { ApiCache } from "../api/cache.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { berlinWhen, contextOf, familiesOfRow, readBlock, type BlockRead } from "../blocks/common.js";
-import { creditsOf } from "../shared/credit-lines.js";
+import { creditsOf, notesLine } from "../shared/credit-lines.js";
+import { sourcesLineHtml } from "./sources-line.js";
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { lorryReportRow } from "../features/place/parking-rows.js";
 import { PLACE_RINGS_M } from "../features/place/rules.js";
@@ -181,9 +182,8 @@ export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string
   if (lines.length === 0) return `<div class="sid-figures"></div>`;
   // viafrei-api #111 K5 B5: the provider's purpose note as the API delivers it (German on a German page, English on
   // every other, so it is marked with its own language there); one the credit lines already carry is not said twice
-  const noteLang = showsOriginal(lang) ? "" : ` lang="${germanOrEnglish(lang)}"`;
-  const notes = [...new Set(purpose)].filter((n) => n.trim() !== "" && !credits.includes(esc(n))).map((n) => `<p class="pcard__note"${noteLang}>${esc(n)}</p>`).join("");
-  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul><p class="tile__licence">${sidNoteHtml(lang)}</p>${sidPurposeHtml(lang)}${notes}${credits}</div>`;
+  const notes = notesLine(lang, [...new Set(purpose)].filter((n) => n.trim() !== "" && !credits.includes(esc(n))), germanOrEnglish(lang));
+  return `<div class="sid-figures"><ul class="pcard__list">${lines.join("")}</ul>${sidPurposeHtml(lang)}${sourcesLineHtml(lang, `${credits}${notes}<p class="tile__licence">${sidNoteHtml(lang)}</p>`)}</div>`;
 }
 
 /** The purpose notes the answer states for the families of `rows` (`meta.notesByFamily`, verbatim); none from an API that states none. */

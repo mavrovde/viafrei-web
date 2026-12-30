@@ -394,7 +394,7 @@ describe("every kind of object page, in every state", () => {
     expect(text(first(html, "p.pagelead")!)).toContain("Beispielweg 1, 50000 Beispielstadt");
     expect(first(html, 'meta[name="description"]')?.attrs["content"]).toContain("Nicht mehr gemeldet seit dem 14. Dezember 2026.");
     expect(first(html, 'meta[name="robots"]')?.attrs["content"]).toBe("noarchive");
-    const sources = text(first(html, ".energypage__sources")!);
+    const sources = text(first(html, "#energypage .sources__list")!);
     expect(sources).toContain("MTS-K, CC BY 4.0");
     expect(sources.split(note)).toHaveLength(2);
     // the prices' fragment for a person: no price, and no wait for one

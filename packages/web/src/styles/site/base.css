@@ -277,10 +277,9 @@ a.shield:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
 
 /* ---------------------------------------------------------- credit --- */
 .credit, .tile__licence { margin: 0; font-size: var(--fs-0); color: var(--fg-muted); line-height: 1.4; hyphens: manual; overflow-wrap: anywhere; min-width: 0; } /* a credit line quotes its source URL verbatim (the BKG line's datenquellen_gn250.pdf ran out of the punctuality tile, owner 2026-10-05): it breaks anywhere rather than widen the card */
-:is(.credit, .tile__licence) a, .sources__line > a { color: inherit; text-decoration-color: rgb(from var(--fg-muted) r g b / 0.5); }
-:is(.credit a, .tile__licence a, .sources__line > a):hover { color: var(--fg); }
+:is(.credit, .tile__licence) a, .sources__view a { color: inherit; text-decoration-color: rgb(from var(--fg-muted) r g b / 0.5); }
+:is(.credit a, .tile__licence a, .sources__view a):hover { color: var(--fg); }
 .credits { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); overflow-wrap: anywhere; } /* a credit line quotes a URL verbatim; unbroken it widened /connect to 699 px on a 375 px phone */
-.credit--note { font-style: normal; }
 .credit__note { display: block; margin-top: var(--s-1); }
 /* a source's legal entry: one closed line of a full tap target's height under its credit line, opened by a tap or by a card's link to it; open in print */
 .credit__legal > summary { width: fit-content; min-height: var(--target); padding-block: calc((var(--target) - 1lh) / 2); font-size: var(--fs-0); color: var(--fg-muted); cursor: pointer; }

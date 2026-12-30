@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { first } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill, plural } from "../src/blocks/copy.js";
-import { berlinWhen, readBlock, sourcesFoot, type BlockRead } from "../src/blocks/common.js";
+import { berlinWhen, readBlock, type BlockRead } from "../src/blocks/common.js";
 import { MOTORWAYS_PATH, fetchMotorwayTopFromApi, motorwayTopRows, renderMotorwayTop, topChips, worstFirst } from "../src/blocks/motorway-top.js";
 import { AFFECTED_PATH, fetchStationTopFromApi, renderStationTop, stationTopRows } from "../src/features/station/top.js";
 import { stationTopError } from "../src/features/station/top-search.js";
@@ -23,9 +23,11 @@ const holes = (x: string): string[] => [...x.matchAll(/\{(\w+)\}/gu)].map((m) =>
 
 describe("the blocks' words", () => {
   it.each([...LANGS])("%s holds every German key with its placeholders, none empty, every count with its 'other' form", (lang: Lang) => {
-    const de = BLOCKS_COPY.de;
-    const c = BLOCKS_COPY[lang];
-    for (const part of ["motorwayTop", "stationTop", "sources"] as const) {
+    // the words a source's notes are said in stand in a list of their own
+    const flat = (x: (typeof BLOCKS_COPY)[Lang]) => ({ ...x, sources: { old: x.sources.old, creditsMore: x.sources.creditsMore, creditsNotes: x.sources.creditsNotes }, caution: x.sources.caution });
+    const de = flat(BLOCKS_COPY.de);
+    const c = flat(BLOCKS_COPY[lang]);
+    for (const part of ["motorwayTop", "stationTop", "sources", "caution"] as const) {
       expect(Object.keys(c[part]).sort(), `${lang} ${part}`).toEqual(Object.keys(de[part]).sort());
       for (const [k, v] of Object.entries(de[part])) {
         const own = (c[part] as Readonly<Record<string, string>>)[k] ?? "";
@@ -262,15 +264,6 @@ describe("the station block", () => {
   it("an answer kept past its life is the block's stale state, with rows or without", () => {
     expect(renderStationTop("en", blockOf(bodyOf((r) => r, ASOF), true), null).state).toBe("stale");
     expect(renderStationTop("en", blockOf(bodyOf(() => null, ASOF), true), null).state).toBe("stale");
-  });
-});
-
-describe("the sources' foot", () => {
-  it("leaves credits as they are when there is no block to fold, or text stands outside the blocks", () => {
-    expect(sourcesFoot("en", "")).toBe("");
-    expect(sourcesFoot("en", "Quelle: Beispiel")).toBe("Quelle: Beispiel");
-    const loose = '<p class="credit">Beispiel</p> und mehr';
-    expect(sourcesFoot("en", loose)).toBe(loose);
   });
 });
 

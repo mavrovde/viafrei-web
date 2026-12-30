@@ -47,6 +47,8 @@ d="$(plant unknown "$GOOD
 bogus ghcr.io/mavrovde/viafrei-api:0.1.0@$D1")"; [[ "$(code "$d" lint)" = 2 ]]; ok "an unknown key is refused" $?
 d="$(plant retired "$GOOD
 digest ghcr.io/mavrovde/app-image:2.6.17@$D1")"; [[ "$(code "$d" lint)" = 2 ]]; ok "the retired digest key is refused (#53)" $?
+d="$(plant carried "$GOOD
+carry ghcr.io/mavrovde/viafrei-web:0.39.0@$D1")"; [[ "$(code "$d" lint)" = 2 ]]; ok "an earlier image to carry is no pin: a release finds it" $?
 d="$(plant noapi "database ghcr.io/mavrovde/viafrei-database:0.1.1@$D2")"; [[ "$(code "$d" lint)" = 2 ]]; ok "a missing api pin is refused" $?
 d="$(plant missing "api ghcr.io/mavrovde/viafrei-api:0.3.0@$D3")"; [[ "$(code "$d" lint)" = 2 ]]; ok "a missing key is refused" $?
 d="$(plant extra "database ghcr.io/mavrovde/viafrei-database:0.1.1@$D2 trailing

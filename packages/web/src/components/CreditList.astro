@@ -1,39 +1,14 @@
 ---
-/**
- * An example answer's credit lines (2.6.19, #746). Open, every line is a `CreditItem`. Folded (`fold`, the examples
- * page, where each card's answer now credits its full Quelle line), it follows #1120's sources rule
- * (`splitCredits`): the lines a person must see stay whole in view, the rest sit in one native `<details class="sources">`
- * inside the list, whose summary names every publisher of the lines inside it (FS3, `foldSourcesFor`); the lines left in
- * view name theirs whole. Everything stays in the HTML; the stylesheet opens the disclosure in print, and its state is
- * stored nowhere.
- */
+/** An example answer's credit lines, each a `CreditItem`; the card's one line of sources is made of them (`lib/card-sources.ts`). */
 import CreditItem from "./CreditItem.astro";
 import type { SourceCredit as Credit } from "../site/source-list.js";
-import { foldSourcesFor, splitCredits } from "../lib/fold-credits.js";
 import type { Lang } from "../site/pages.js";
 
 interface Props {
   lang: Lang;
   credits: readonly Credit[];
-  /** The list's classes. */
-  class: string;
-  fold?: boolean;
 }
-const { lang, credits, class: cls, fold = false } = Astro.props;
-const { shown, folded } = fold ? splitCredits(credits) : { shown: credits, folded: [] };
+const { lang, credits } = Astro.props;
 ---
 
-<ul class={cls}>
-  {shown.map((c) => <CreditItem c={c} lang={lang} />)}
-  {
-    folded.length > 0 && (
-      <li class="credits__more">
-        <details class="sources">
-          <summary set:html={foldSourcesFor(lang, folded.map((c) => c.id))} />
-          <ul class="credits">{folded.map((c) => <CreditItem c={c} lang={lang} />)}</ul>
-        </details>
-      </li>
-    )
-  }
-  <slot />
-</ul>
+<ul class="credits">{credits.map((c) => <CreditItem c={c} lang={lang} />)}</ul>

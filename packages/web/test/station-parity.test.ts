@@ -7,6 +7,7 @@
  * Köln Hbf (header, facility flags, stepless access), and the SYNTHETIC rows each case names.
  */
 import { readFileSync } from "node:fs";
+import { shortSource } from "@viafrei/design";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
@@ -419,12 +420,12 @@ describe("the sources: today's card", () => {
     const check = (h: string): void => {
       expect(text(one(h, "h2"))).toBe(c.sources.title);
       expect(text(one(h, ".stpage__lead"))).toBe(c.sources.lead);
-      expect(all(h, "ul.stpage__sources li")).toHaveLength(fams.size);
+      expect(all(h, ".credit").filter((x) => first(x, "a") !== null)).toHaveLength(fams.size);
       // the timetable's instant (the page answer's freshness) as its day
       expect(all(h, ".stpage__stand").length).toBeGreaterThan(0);
-      expect(text(one(h, "ul"))).not.toMatch(/Tankerk/u);
+      expect(text(one(h, ".pcard"))).not.toMatch(/Tankerk/u);
     };
-    turnsRed(check, html, html.replace(/<li\b[^>]*>[\s\S]*?<\/li>/u, ""));
+    turnsRed(check, html, html.replace(/<p data-page="here" class="credit[ "][\s\S]*?<\/p>/u, ""));
   });
 
   it("the Stand is the Europe/Berlin day: late in the UTC evening it is already the next day", () => {
@@ -437,22 +438,12 @@ describe("the sources: today's card", () => {
     turnsRed(check, html, sourcesCard("de", [{ ...late, meta: { ...late.meta, freshness: late.meta.freshness.map((f) => ({ ...f, dataAsOf: "2026-11-30T22:30:00Z" })) } }]));
   });
 
-  it("a line kept in view beside its data (ALWAYS_SHOWN) is marked, so the desktop's fold of the register leaves it standing (FS4)", () => {
-    const r = env("listStationDepartures");
-    const a = r.meta.attribution[0]!;
-    const read = (text: string): typeof r => ({ ...r, meta: { ...r.meta, attribution: [{ ...a, text }] } });
-    const check = (h: string): void => {
-      expect(all(h, "ul.stpage__sources li.stpage__keep")).toHaveLength(1);
-    };
-    turnsRed(check, sourcesCard("de", [read("© OpenStreetMap-Mitwirkende")]), sourcesCard("de", [read("Deutsche Bahn AG")]));
-  });
-
   it("a station the register knows carries no ODbL notice (a matched one: station-api-gaps.test.ts)", () => {
     expect(outer(render("de"), "station-sources")).not.toMatch(/OpenStreetMap|ODbL/u);
   });
 
   it("a part not read adds no source: only the answers that came are credited", () => {
-    const n = (o: Partial<StationReads>): number => all(outer(render("de", o), "station-sources"), "ul.stpage__sources li").length;
+    const n = (o: Partial<StationReads>): number => all(outer(render("de", o), "station-sources"), ".credit").length;
     expect(n({ nearby: env("listNearby"), stations: env("listStations") })).toBeGreaterThan(n({}));
   });
 
@@ -507,14 +498,12 @@ describe("the first block: today's next departures, line lamps, linked reasons a
     expect(reasonText("de", { kind: "cancelled", n: 2, of: 9, side: "arr" })).toBe(`${fill(c.rail.cancelled, { n: 2, of: 9 })} (${c.rail.arr})`);
   });
 
-  it("names the publishers of what it states, each linked to the credits of its card", () => {
+  it("credits the publishers of what it states, and no other", () => {
     const html = firstOf(render("de"));
     const check = (h: string): void => {
-      const srcs = all(one(h, ".pagefirst__sources"), "a.pagefirst__src");
-      expect(srcs.map((a) => a.attrs["href"])).toEqual(["#pcard-station-board-sources", "#pcard-station-lifts-sources"]);
-      expect(text(srcs[1] ?? one(h, "p"))).toBe("Kölner Verkehrs-Betriebe AG");
+      expect(all(h, "p.credit").map((x) => shortSource(text(x)))).toContain("Kölner Verkehrs-Betriebe AG");
     };
-    turnsRed(check, html, html.replace('href="#pcard-station-lifts-sources"', 'href="#pcard-station-lifts"'));
+    turnsRed(check, html, html.replace(/Kölner Verkehrs-Betriebe AG/gu, ""));
   });
 });
 
@@ -880,7 +869,7 @@ describe("licence: every family whose data the station page shows has its credit
       for (const [f, v] of shownFamilies) expect(text, `${f} shows "${v}" without its credit`).toContain(plainText(credits.get(f) ?? f));
     };
     // mutants: the town's credit, the zone's and the lifts' taken off the page
-    const without = (h: string, f: string): string => h.replaceAll(/<p class="credit[ "][\s\S]*?<\/p>/gu, (p) => (plainText(p).includes(plainText(credits.get(f) ?? "\u0000")) ? "" : p));
+    const without = (h: string, f: string): string => h.replaceAll(/<p(?: data-(?:page="[a-z]+"|overview))* class="credit[ "][\s\S]*?<\/p>/gu, (p) => (plainText(p).includes(plainText(credits.get(f) ?? "\u0000")) ? "" : p));
     turnsRed(check, html, without(html, "bkg_gvisys"));
     turnsRed(check, html, without(html, "uba_umweltzonen"));
     turnsRed(check, html, without(html, "kvb_aufzugsstoerung"));

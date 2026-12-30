@@ -105,7 +105,6 @@
     "heading": "Források és bizalom",
     "lead": "Minden adat azt a forrást viseli, amely engedélyezi — szó szerint és fordítás nélkül, azon a csempén, amely mutatja.",
     "creditsLabel": "Az oldalon látható számok forrásai",
-    "creditsShow": "Mind a(z) {n} forrássor mutatása",
     "licenceText": "licencszöveg",
     "notAnswered": {
       "heading": "Amire nem válaszolunk",
@@ -207,8 +206,7 @@
     "more": "Még két kérdés és egy korlát",
     "answer": {
       "label": "A ViaFrei válasza",
-      "asOf": "Állapot: {asOf}",
-      "again": "A fenti forrásokból is:"
+      "asOf": "Állapot: {asOf}"
     },
     "limitLabel": "Őszintén szólva",
     "moments": {

@@ -6,6 +6,7 @@ import type { NowMeta } from "./answer-meta.js";
 import { germanOrEnglish, showsOriginal } from "../i18n/original.js";
 import type { Lang } from "../site/pages.js";
 import { fillHtml, nameHtml } from "./html.js";
+import { kindsAttr } from "./note-kinds.js";
 import { oneSpaced } from "./text.js";
 
 const RVWD = /Verkehrswarndienst|RVWD|Landesmeldestelle Baden-Württemberg/u;
@@ -31,7 +32,7 @@ const HAMBURG_NOTE = /^Free spaces of the Hamburg car parks: the publisher state
 const NOTE_GERMAN = /„[^“]*“|Rahmenrichtlinie für den Verkehrswarndienst|Landesmeldestelle Baden-Württemberg|Verkehrswarndienst|Kölner Verkehrs-Betriebe AG/gu;
 
 type NoteContext = { readonly lang: Lang; readonly meta: Pick<NowMeta, "statements"> };
-const noteSpan = (lang: string | null, html: string): string => `<span class="credit__note"${lang === null ? "" : ` lang="${esc(lang)}"`}>${html}</span>`;
+const noteSpan = (lang: string | null, html: string, kinds = ""): string => `<span class="credit__note"${lang === null ? "" : ` lang="${esc(lang)}"`}${kinds}>${html}</span>`;
 
 /**
  * Three notes the site says in its own words on a page in neither German nor English: its own speed-camera notice, the
@@ -55,9 +56,14 @@ export function noteHtml(c: NoteContext, note: string): string {
   const said = c.meta.statements?.find((x) => x.text === note);
   if (said !== undefined) return noteSpan(said.textLanguage, esc(note));
   const own = inPageWords(c.lang, note);
-  if (own !== null) return noteSpan(c.lang, own);
-  return noteSpan(noteLang(note), showsOriginal(c.lang) ? esc(note) : esc(note).replace(NOTE_GERMAN, (m) => `<span translate="no">${m}</span>`));
+  if (own !== null) return noteSpan(c.lang, own, kindsAttr(note));
+  return noteSpan(noteLang(note), showsOriginal(c.lang) ? esc(note) : esc(note).replace(NOTE_GERMAN, (m) => `<span translate="no" lang="de">${m}</span>`));
 }
+
+/** A note the site says in its own words in every language, marked up as the page prints it, and its German text. */
+export type OwnNote = { readonly html: string; readonly german: string };
+/** Such a note; beside a translation stands the German text. */
+export const ownNoteHtml = (lang: Lang, n: OwnNote): string => (showsOriginal(lang) ? "" : `${noteSpan(lang, n.html, kindsAttr(n.german))} `) + noteSpan("de", esc(n.german));
 
 /** Whether a note is the condition of the traffic warning service (RVWD). */
 export const isRvwd = (note: string): boolean => RVWD.test(note);

@@ -63,9 +63,9 @@ export function tileNote(text: Html, a?: Attrs): Html {
   return raw(`<p class="${C.tileNote}"${attrs(a)}>${text}</p>`);
 }
 
-/** The frame of one credit line: German by rule (#377 R1), the body and anything after it the caller's. */
-export function creditLine(o: { readonly body: Html; readonly after?: Html; readonly modifier?: string }): Html {
-  return raw(`<p class="${C.credit}${o.modifier === undefined ? "" : ` ${esc(o.modifier)}`}" lang="de">${o.body}${o.after ?? ""}</p>`);
+/** The frame of one credit line: German by rule (#377 R1), the body, its marks and anything after it the caller's. */
+export function creditLine(o: { readonly body: Html; readonly after?: Html; readonly modifier?: string; readonly attrs?: Attrs }): Html {
+  return raw(`<p class="${C.credit}${o.modifier === undefined ? "" : ` ${esc(o.modifier)}`}" lang="de"${attrs(o.attrs)}>${o.body}${o.after ?? ""}</p>`);
 }
 
 export type TileShell = {

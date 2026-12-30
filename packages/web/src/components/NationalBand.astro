@@ -35,14 +35,11 @@ type NowGroup = { readonly key: "roads" | "rail" | "energy" | "parking"; readonl
 /**
  * #1177 (owner 2026-11-05, decision 1): on a phone a group stands as its heading and its first panel (the fact); every other
  * panel and the wide list are a `.fold` each, "… anzeigen", that the wide stylesheet opens from 601 px up with no script,
- * so a wide screen keeps the one grid it had. Everything stays in the HTML. Data-steward ruling FS-2026-11-06
- * (components.md, Fold: "a tile's or card's credit lines fold only WITH its data"): a panel folds whole inside its own
- * tile — its head, figures and credit lines in one `<details>` (FS1), so none of its data stands outside the fold (FS4)
- * — and its summary names every publisher of the lines inside (FS3); a fragment that is not one section folds whole the
- * same way (`foldWhole`), and so do the wide lists. A credit line of a class the ruling did not read stays in view
- * beside the fold (FS8). The fuel tile never folds (its sample, qualifier and MTS-K note may not, #423, FS5).
+ * so a wide screen keeps the one grid it had. Everything stays in the HTML. A panel folds whole inside its own tile, its
+ * one line of sources with it (`lib/card-sources.ts`); a fragment that is not one section folds whole the
+ * same way (`foldWhole`), and so do the wide lists. The fuel tile never folds (its sample, qualifier and MTS-K note may not, #423, FS5).
  */
-const folded = (html: string, label: string, cls: string): string => nowFolded(lang, html, esc(label), cls);
+const folded = (html: string, label: string, cls: string): string => nowFolded(html, esc(label), cls);
 /** A wide list: in view when it lists a row, else folded on a phone. */
 const wide = (html: string, label: string): string => (hasRows(html) ? html : folded(html, label, "now__fold"));
 const folds = (p: TileResult, i: number): boolean => nowPanelFolds(p, i);

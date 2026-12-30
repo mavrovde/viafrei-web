@@ -11,7 +11,7 @@
  */
 import { esc } from "@viafrei/design";
 import type { ApiCache, CachedReadOptions } from "../../api/cache.js";
-import { atOf, berlinWhen, type BlockRead, contextOf, lacksSources, readBlock, sourcesFoot } from "../../blocks/common.js";
+import { atOf, berlinWhen, type BlockRead, contextOf, lacksSources, readBlock } from "../../blocks/common.js";
 import { saidOr } from "../../blocks/quiet.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import type { BlockHtml } from "../../blocks/motorway-top.js";
@@ -88,11 +88,7 @@ export function renderStationTop(lang: Lang, r: BlockRead | null, total: number 
   const all = `<p class="station-top__cta"><a class="btn btn--primary" href="${esc(pathFor("stations", lang))}">${esc(ctaText)} →</a></p>`;
   if (r === null) return { html: stationTopError(lang), state: "error" };
   const search = searchForm(lang);
-  // the main app's sources foot, as the motorway block beside it in the heat strip (`motorway-top.ts`): the lines a person
-  // must see stand (`mustShow`), the rest in "Quellen und Lizenzen" under one line naming every publisher (FS3). The API's
-  // answer credits every family its counts read (six lines on the equal world), which open stood 327 px in the strip's
-  // narrow column (#1180 AC 5)
-  const foot = `<footer class="station-top__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
+  const foot = `<footer class="station-top__foot">${creditsOf(contextOf(lang, r))}</footer>`;
   const stand = standOf(lang, r);
   if (rows.length === 0) {
     const quiet = saidOr(lang, { gap: lacksSources(r) }, stand === null ? c.noneNoLive : fill(c.none, { t: stand }));

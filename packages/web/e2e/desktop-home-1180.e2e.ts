@@ -336,11 +336,10 @@ describe("the measured height, 200 kB gzip (#1180 AC 5)", () => {
           if (name.startsWith("home")) {
             for (const s of NEVER_FOLDED) expect(await page.locator(`${s}[data-desk]`).count(), `${s} never folds`).toBe(0);
             // the fuel tile of "Deutschland jetzt" stands open (FS5) and none of its panels is collapsed by the desk
-            expect(await page.locator("#now .now__cell:has(.credit--fuel)").count(), "the fixture's fuel tile").toBeGreaterThan(0);
-            expect(await page.locator("#now .now__cell:has(.credit--fuel)[data-desk], #now .now__cell:has(.credit--fuel) [data-desk]").count(), "the fuel tile never folds").toBe(0);
+            expect(await page.locator("#now .now__cell:has(#tile-fuel)").count(), "the fixture's fuel tile").toBeGreaterThan(0);
+            expect(await page.locator("#now .now__cell:has(#tile-fuel)[data-desk], #now .now__cell:has(#tile-fuel) [data-desk]").count(), "the fuel tile never folds").toBe(0);
             const summary = page.locator("#now [data-desk='native'] > details.fold > summary").first();
             expect(await summary.isVisible(), "a folded panel's summary stands").toBe(true);
-            expect(await summary.locator(".fold__sources").count(), "its FS3 sources line").toBe(1);
           }
           if (name === "home+place") {
             expect(await page.locator(".place__cards [data-desk='native'], .place__cards > [data-desk='native']").count(), "the place's cards collapsed").toBeGreaterThan(0);

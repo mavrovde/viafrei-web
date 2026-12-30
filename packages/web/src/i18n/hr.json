@@ -105,7 +105,6 @@
     "heading": "Izvori i povjerenje",
     "lead": "Svaka brojka nosi izvor koji je dopušta — doslovno i neprevedeno, na pločici koja je prikazuje.",
     "creditsLabel": "Izvori brojki na ovoj stranici",
-    "creditsShow": "Prikaži sve retke izvora ({n})",
     "licenceText": "tekst licence",
     "notAnswered": {
       "heading": "Na što ne odgovaramo",
@@ -207,8 +206,7 @@
     "more": "Još dva pitanja i jedno ograničenje",
     "answer": {
       "label": "ViaFrei je odgovorio",
-      "asOf": "Stanje: {asOf}",
-      "again": "Također prema izvorima iznad:"
+      "asOf": "Stanje: {asOf}"
     },
     "limitLabel": "Iskreno rečeno",
     "moments": {

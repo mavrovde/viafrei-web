@@ -10,6 +10,7 @@
  * junction of that name, each row carrying the junctions matched (`hits`), listed as the digest listed them ("„Kassel“
  * an diesen Autobahnen", each junction a link to its exit page). A number search is the web's own, over every row.
  */
+import { overviewOf } from "../lib/sources-line.js";
 import { everyMotorwayRulesHtml } from "../features/motorway/rules.js";
 import { ampelHowHtml } from "./motorway-ampel-parts.js";
 import { esc, motorwayBadge } from "@viafrei/design";
@@ -22,7 +23,7 @@ import { VG2500 } from "../generated/vg2500.js";
 import { MOTORWAY_REGISTER, compareMotorways, motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { pathFor, type Lang } from "../site/pages.js";
-import { atOf, berlinWhen, type BlockRead, contextOf, lacksSources, readBlock, sourcesFoot } from "./common.js";
+import { atOf, berlinWhen, type BlockRead, contextOf, lacksSources, readBlock } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../shared/answer-meta.js";
 import { BLOCKS_COPY, fill, plural, pluralWith } from "./copy.js";
@@ -244,7 +245,7 @@ function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: IndexQuery
     (current ? notesHtml(lang, query) : "") +
     // what holds on every motorway stands here once; each road's page links it
     (query.q === "" ? ampelHowHtml(lang) + everyMotorwayRulesHtml(lang, x.list) : "") +
-    `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, x.list)), "", true)}</footer>` +
+    `<footer class="motorway__foot">${overviewOf(creditsOf(contextOf(lang, x.list)))}</footer>` +
     `</section>`
   );
 }

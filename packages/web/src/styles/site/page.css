@@ -110,8 +110,8 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
   .fact__line { font-size: var(--fs-1); gap: 0 var(--s-2); }
   .moment__step { width: 1.6rem; height: 1.6rem; font-size: var(--fs-1); }
   /* a moment's fold summary on a phone: the corner badge below is the base; both of today's folds (`.moment__qfold`,
-     `.moment__more`) are plain "show" lines over it, because each summary names its publishers (FS3) */
-  .moment__head { grid-template-columns: auto minmax(0, 1fr); } /* FS3: no corner badge beside it any more (`.moment__more`) */
+     `.moment__more`) are plain "show" lines over it */
+  .moment__head { grid-template-columns: auto minmax(0, 1fr); }
   .moment .fold > .fold__summary { position: absolute; top: var(--s-2); right: var(--s-2); width: var(--target); height: var(--target); min-height: var(--target); margin: 0; padding: 0; justify-content: center; font-size: var(--fs-3); line-height: 1; }
   .moment .fold > .fold__summary::before { content: "+" / ""; } /* decorative: the hidden label is the whole accessible name */
   /* #1177: a folded moment's first question is a plain "show" line, not the corner button, and the corner button for the
@@ -122,12 +122,11 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
   .moment .fold[open] > .fold__summary::before { content: "−" / ""; }
   .moment .fold:not([open]) { margin-top: calc(-1 * var(--s-2)); } /* a closed fold is 0 px tall; take back the flex gap it would cost */
   .moment .fold__label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-  /* FS3: the further questions' fold names its publishers, which a 44 px corner badge cannot hold, so it is a plain "show"
-     line as the first question's is, its label in view */
+  /* the further questions' fold is a plain "show" line as the first question's is, its label in view */
   .moment .moment__more > .fold__summary { position: static; width: auto; height: auto; min-height: var(--target); padding: 0; justify-content: flex-start; font-size: inherit; line-height: inherit; color: var(--accent); font-weight: var(--weight-strong); flex-wrap: wrap; }
   .moment .moment__more > .fold__summary::before { content: "+ "; }
   .moment .moment__more[open] > .fold__summary::before { content: "− "; }
-  /* the first question's fold too (#1177): a bare "+" over its sources line said nothing a sighted reader could act on */
+  /* the first question's fold too (#1177): a bare "+" said nothing a sighted reader could act on */
   .moment .moment__more .fold__label, .moment .moment__qfold .fold__label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
   .steps { gap: var(--s-2); }
   .steps li { padding: var(--s-2) var(--s-3) var(--s-2) 2.8rem; font-size: var(--fs-1); }
@@ -150,11 +149,9 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
   .report__time { grid-column: 3; grid-row: 1; white-space: nowrap; align-self: baseline; }
   .report__where { grid-column: 2 / -1; grid-row: 2; margin: 0; }
   .reports { gap: 0; }
-  /* a source row is one sentence: figure, age, then its credit, flowing */
+  /* a source row is one sentence: whose it is, figure, age, flowing */
   .srcrow { display: block; }
   .srcrow > * { display: inline; }
-  .srcrow > .credit::before { content: " — "; color: var(--fg-muted); }
-  .srcrow > .credit + :not(.credit)::before { content: " · "; color: var(--fg-muted); }
   .srcrows { gap: var(--s-1); }
   .sign__panel { padding: var(--s-4); }
   .block { padding-block: var(--s-4); }

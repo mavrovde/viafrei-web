@@ -4,11 +4,14 @@ import { atOf, berlinWhen, type BlockRead, contextOf, DWD_WARNINGS_FAMILY, insta
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { type Known, saidOr } from "../../blocks/quiet.js";
 import { ampelHowLink, ampelSvgHtml } from "../../blocks/motorway-ampel-parts.js";
-import { creditLines } from "../../shared/credit-lines.js";
+import { MOTORWAY_STAND_FAMILY } from "../../shared/answer-meta.js";
+import { overviewOf } from "../../lib/sources-line.js";
+import { creditLines, withoutUnowned } from "../../shared/credit-lines.js";
 import { arr, isObj } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { isWarningsFamily } from "../../site/summary-credit.js";
 import { greenText } from "../situation/lamp.js";
+import { familiesOfSituation } from "../situation/sources.js";
 import type { AutobahnSight, Conditions, Lamp } from "./conditions.js";
 
 export const LAMP_WORD = { red: "red", amber: "yellow", green: "green" } as const;
@@ -112,9 +115,13 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
   const why = first === undefined ? "" : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${reasons.map((x) => reasonHtml(lang, x)).join("")}</ol>`;
   // a reason that counts the DWD's warnings is our summary of them: its line stands with it
   const warned = d.lampReasons.some((x) => x.reason === "weather_warning" && x.count > 0) ? r.meta.attribution.filter((a) => isWarningsFamily(a.family)) : [];
+  // the lamp is made of the road's reports, none of them shown here; a note no source carries stands with the page's sources
+  const told = new Set([MOTORWAY_STAND_FAMILY, ...d.situations.flatMap(familiesOfSituation)]);
+  const judged = r.meta.attribution.filter((x) => told.has(x.family) && !warned.includes(x));
+  const own = { ...contextOf(lang, r), meta: withoutUnowned(r.meta) };
   const text =
     `<p class="ampel__line" id="ampel-line"><strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${said}</p>` +
-    `<p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}${creditLines(contextOf(lang, r), warned).join("")}`;
+    `<p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}${overviewOf(creditLines(own, judged).join(""))}${creditLines(own, warned).join("")}`;
   return (
     `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header>` +
     `<div class="ampel__body">${ampelSvgHtml(lang, w, "ampel", first === undefined ? "ampel-line" : "ampel-why")}<div class="ampel__text">${text}</div></div>${how ? ampelHowLink(lang) : ""}</section>`

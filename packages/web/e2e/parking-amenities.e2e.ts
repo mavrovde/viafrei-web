@@ -136,12 +136,12 @@ describe("the parking card's amenity chips filter by what each publisher states 
       const hrefs = await row("Köln-Messe").locator(".pcard__near a").evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
       expect(hrefs, path).toHaveLength(2);
       for (const h of hrefs) expect(h, path).toMatch(/^https:\/\/www\.openstreetmap\.org\/\?mlat=50\.94\d+&mlon=6\.98220#map=18\//u);
-      // O3/O4: the OpenStreetMap line and the § 4.6 offer; C3: the charger's publisher among the card's credits, its own line whole in the page's list they lead to
-      const src = card.locator(".pcard__nearsrc");
+      // O3/O4: the OpenStreetMap line and the § 4.6 offer; C3: the charger's publisher among the card's credits, its own line whole in the card's sources
+      const src = card.locator("footer.sources__line");
       expect(await src.isVisible(), path).toBe(true);
+      expect((await src.locator(".sources__view").textContent()) ?? "", path).toMatch(/OpenStreetMap \(ODbL\)/u);
       expect((await src.textContent()) ?? "", path).toMatch(/OpenStreetMap[\s\S]*ODbL 1\.0/u);
-      expect(await card.locator('footer .sources__line > a[href="#page-sources"] span[translate="no"]').allTextContents(), path).toContain("chargecloud GmbH");
-      expect((await page.locator("#page-sources p.credit").allTextContents()).join(" "), path).toContain("Ladepunkte: chargecloud GmbH via Mobilithek, CC0 1.0");
+      expect((await src.locator("p.credit").allTextContents()).join(" "), path).toContain("Ladepunkte: chargecloud GmbH via Mobilithek, CC0 1.0");
       // O5/C6: no chip for a restaurant (only OpenStreetMap names one); the WC chip hides Köln-Messe although a WC is 80 m off
       const values = await card.locator(".amchips input").evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
       expect(values, path).not.toContain("restaurant");

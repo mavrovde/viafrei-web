@@ -8,7 +8,7 @@
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../../api/cache.js";
 import { LOCATION_PATH } from "../../blocks/whereabouts.js";
-import { type BlockRead, contextOf, readBlock, sourcesFoot } from "../../blocks/common.js";
+import { type BlockRead, contextOf, readBlock } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { distanceText, placePointOf } from "../../blocks/place-fuel.js";
 import { slugOfAgs } from "../../lib/place-catalogue.js";
@@ -67,7 +67,7 @@ function renderStationNear(lang: Lang, place: string, read: BlockRead): string {
   const list = rows.map((x) => `<li><a href="${esc(stationPath(lang, x.slug))}" translate="no">${esc(x.name)}</a> <span class="pcard__sub">${esc(distanceText(lang, x.metres))}</span></li>`);
   const body = rows.length === 0 ? `<p class="stpage__lead">${line(c.nearNone)}</p>` : `<p class="stpage__lead">${line(c.nearLead)}</p><ul class="stpage__list">${list.join("")}</ul>`;
   const shown = new Set(rows.map((x) => x.family).filter((f): f is string => f !== null));
-  const credits = rows.length === 0 ? "" : sourcesFoot(lang, creditsOf(contextOf(lang, read), read.meta.attribution.filter((a) => shown.has(a.family))));
+  const credits = rows.length === 0 ? "" : creditsOf(contextOf(lang, read), read.meta.attribution.filter((a) => shown.has(a.family)));
   const osmCredit = osm ? osmNoticeOf(true, read.meta) : null;
   const notice = osmCredit === null || osmCredit === "unshowable" ? "" : osmStationNoticeHtml(lang, read.meta, osmCredit);
   return `${STATION_NEAR_OPEN}<h2 class="station-top__h" id="station-near-t">${esc(c.nearHead)}</h2>${body}${credits}${notice}</section>`;

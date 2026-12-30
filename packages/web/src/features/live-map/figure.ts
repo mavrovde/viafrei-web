@@ -11,6 +11,7 @@ import type { Lang } from "../../site/pages.js";
 import type { Box } from "../map/geometry.js";
 import { oneDecimal } from "../map/path.js";
 import { liveBarHtml, liveLegendHtml } from "./controls.js";
+import { sourcesLineHtml } from "../../lib/sources-line.js";
 import { baseCredit, creditsOfRead } from "./credits.js";
 import { pathInFrame } from "./frame.js";
 import { pathsOf } from "./lines.js";
@@ -80,7 +81,7 @@ export function liveMapHtml(lang: Lang, x: LiveMapReads, at: LiveMapPlace): stri
     (at.heading ? `<h2 class="motorway__h2" id="${ids.h}">${esc(t.mapHead)}</h2>` : "") +
     liveBarHtml(lang) +
     `<div class="lmap__view">${svgHtml(lang, at, roads, paths)}<p class="lmap__tip" aria-hidden="true" hidden></p></div>` +
-    `<figcaption><ul class="motorway__legend">${key}${hotKey}</ul>${liveLegendHtml(lang)}<div class="motorway__mapsrc">${credits}</div><ul class="lmap__twin" hidden></ul><div class="lmap__sasrc" hidden></div></figcaption></figure>`
+    `<figcaption><ul class="motorway__legend">${key}${hotKey}</ul>${liveLegendHtml(lang)}<div class="motorway__mapsrc">${sourcesLineHtml(lang, credits)}</div><ul class="lmap__twin" hidden></ul><div class="lmap__sasrc" hidden></div></figcaption></figure>`
   );
 }
 

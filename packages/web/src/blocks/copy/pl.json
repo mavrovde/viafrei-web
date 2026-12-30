@@ -54,9 +54,27 @@
   },
   "sources": {
     "old": "Stan {t}, może być nieaktualny",
-    "credits": "Dane: {list}",
     "creditsMore": "Źródła i licencje",
-    "overview": "Źródła tego przeglądu"
+    "creditsNotes": "Źródła, licencje i uwagi",
+    "caution": {
+      "unverified": "niezweryfikowane pomiary",
+      "uncertain": "dane mogą być niedokładne, niepełne lub nieaktualne",
+      "no_warranty": "bez gwarancji",
+      "may_change": "planowane w krótkim terminie, często zmieniane",
+      "no_permit": "nie zastępuje ani zezwolenia, ani kontroli trasy",
+      "permit_needed": "to nie jest zezwolenie",
+      "signs_decide": "obowiązuje oznakowanie na miejscu",
+      "not_for_navigation": "nie do nawigacji",
+      "consumer_only": "wyłącznie do informacji konsumentów",
+      "read_time": "czas naszego odczytu, nie pomiaru",
+      "zone_unknown": "nie znamy tu strefy ekologicznej, plakietka może być mimo to potrzebna; obowiązuje oznakowanie"
+    },
+    "about": {
+      "works": "Krótkotrwałe roboty drogowe",
+      "heavy": "Transport ciężki",
+      "lorry": "Dane dla ciężarówek",
+      "data": "Dane"
+    }
   },
   "refreshed": {
     "ago": "zaktualizowano {t}",
@@ -473,7 +491,6 @@
       "desc": "{road} na trasie {a} – {b}, narysowana schematycznie przez jej węzły, ze zgłoszonymi zamknięciami, robotami drogowymi i korkami.",
       "schematic": "Schematycznie: linia łączy punkty Location Code List w ich kolejności – nie w skali, to nie mapa do nawigacji. Gdzie lista ma lukę, linia też jest przerwana.",
       "gap": "Przerwa na odcinku {a} – {b}: Location Code List nie podaje tam przebiegu, więc nie rysujemy linii.",
-      "sources": "Źródła mapy",
       "legend": "Legenda",
       "closure": "Zamknięcie",
       "roadworks": "Roboty drogowe",
@@ -515,7 +532,6 @@
       "address": "Adres",
       "how": "Jak go połączyć",
       "example": "Na przykład",
-      "source": "Źródło: {s}",
       "qJams": "Czy są teraz korki na {road}?",
       "aJams": "Tak, {jams}. Najpierw: {where} (stan {t}).",
       "delay": "+{m} min",
@@ -2119,7 +2135,6 @@
     "free": "wolny",
     "noLive": "Ten operator nie publikuje statusu na żywo: nie wiadomo, czy punkt ładowania jest wolny.",
     "nearCharging": "Stacje ładowania w pobliżu",
-    "sources": "Źródła",
     "occupied": "zajęty",
     "outOfOrder": "nieczynny",
     "staleOnly": "stan z {t} — może nieaktualny",
@@ -2185,7 +2200,6 @@
     "more": "Więcej komunikatów: {n}",
     "stand": "Stan na {t}",
     "places": "Miejscowości przy drodze {road}",
-    "sources": "Źródła",
     "title": "{road} {place}: aktualne zamknięcia i roboty drogowe",
     "titleNoPlace": "{road}: aktualne zamknięcia i roboty drogowe",
     "facts": {

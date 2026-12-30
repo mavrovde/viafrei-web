@@ -54,9 +54,27 @@
   },
   "sources": {
     "old": "Duomenys: {t}, gali būti pasenę",
-    "credits": "Duomenys: {list}",
     "creditsMore": "Šaltiniai ir licencijos",
-    "overview": "Šios apžvalgos šaltiniai"
+    "creditsNotes": "Šaltiniai, licencijos ir pastabos",
+    "caution": {
+      "unverified": "nepatikrinti matavimai",
+      "uncertain": "duomenys gali būti netikslūs, neišsamūs arba pasenę",
+      "no_warranty": "be garantijos",
+      "may_change": "planuojama prieš pat darbus, dažnai keičiama",
+      "no_permit": "nepakeičia nei leidimo, nei maršruto patikros",
+      "permit_needed": "tai ne leidimas",
+      "signs_decide": "galioja ženklai vietoje",
+      "not_for_navigation": "netinka navigacijai",
+      "consumer_only": "tik vartotojų informavimui",
+      "read_time": "mūsų nuskaitymo, o ne matavimo laikas",
+      "zone_unknown": "mažos taršos zona mums nežinoma, ženklelio vis tiek gali reikėti; galioja kelio ženklai"
+    },
+    "about": {
+      "works": "Trumpalaikiai kelio darbai",
+      "heavy": "Sunkiasvoriai vežimai",
+      "lorry": "Duomenys sunkvežimiams",
+      "data": "Duomenys"
+    }
   },
   "refreshed": {
     "ago": "atnaujinta {t}",
@@ -473,7 +491,6 @@
       "desc": "{road} nuo {a} iki {b}, schemiškai nubrėžtas per sankryžas, su praneštais uždarymais, kelio darbais ir spūstimis.",
       "schematic": "Schema: linija jungia Vietų kodų sąrašo (Location Code List) taškus jų eilės tvarka – ne masteliu, ne navigacijos žemėlapis. Kur sąraše yra spraga, linija taip pat nutrūksta.",
       "gap": "Nutrūksta tarp {a} ir {b}: Vietų kodų sąraše trasa tarp jų nenurodyta, todėl linijos ten nebrėžiame.",
-      "sources": "Žemėlapio šaltiniai",
       "legend": "Legenda",
       "closure": "Uždarymas",
       "roadworks": "Kelio darbai",
@@ -515,7 +532,6 @@
       "address": "Adresas",
       "how": "Kaip jį prijungti",
       "example": "Pavyzdžiui",
-      "source": "Šaltinis: {s}",
       "qJams": "Ar šiuo metu greitkelyje {road} yra spūsčių?",
       "aJams": "Taip, {jams}. Pirmoji: {where} (duomenys: {t}).",
       "delay": "+{m} min.",
@@ -2099,7 +2115,6 @@
     "free": "laisvas",
     "noLive": "Šis operatorius neskelbia būsenos realiuoju laiku: ar įkrovimo taškas laisvas, nežinoma.",
     "nearCharging": "Įkrovimo stotelės netoliese",
-    "sources": "Šaltiniai",
     "occupied": "užimta",
     "outOfOrder": "sugedęs",
     "staleOnly": "būsena iš {t} — gali būti pasenusi",
@@ -2165,7 +2180,6 @@
     "more": "Daugiau pranešimų: {n}",
     "stand": "Duomenys {t}",
     "places": "Vietovės prie kelio {road}",
-    "sources": "Šaltiniai",
     "title": "{road} {place}: dabartiniai uždarymai ir kelio darbai",
     "titleNoPlace": "{road}: dabartiniai uždarymai ir kelio darbai",
     "facts": {

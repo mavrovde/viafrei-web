@@ -5,7 +5,7 @@
  * that is not one section folds whole the same way. The fuel tile never folds (FS5). A panel folds whatever its state:
  * a failed read folds the same as an answered one (its tile keeps its `is-error` class inside the fold).
  */
-import { foldTile, foldWhole, type PageHeadLang } from "@viafrei/design";
+import { foldTile, foldWhole } from "@viafrei/design";
 import { hasRows } from "./card-rows.js";
 
 /** A panel of the band: its tile id and its fragment. */
@@ -15,4 +15,4 @@ type NowPanel = { readonly id: string; readonly html: string };
 export const nowPanelFolds = (p: NowPanel, i: number): boolean => i > 0 && p.id !== "fuel" && !p.html.includes("credit--fuel") && !hasRows(p.html);
 
 /** A panel folded whole under `labelHtml` (already escaped): inside its own section, or the whole fragment when it is not one. */
-export const nowFolded = (lang: PageHeadLang, html: string, labelHtml: string, cls: string): string => foldTile(lang, html, labelHtml, cls) ?? foldWhole(lang, html, labelHtml, cls);
+export const nowFolded = (html: string, labelHtml: string, cls: string): string => foldTile(html, labelHtml, cls) ?? foldWhole(html, labelHtml, cls);

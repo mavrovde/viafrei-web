@@ -8,7 +8,7 @@ import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { registerCreditHtml } from "../src/shared/credit-lines.js";
 import register from "../src/generated/register.json" with { type: "json" };
 import { RETRIEVAL_YEAR, datedCredit, shownCredits } from "../src/site/attribution-year.js";
-import { foldSourcesFor } from "../src/lib/fold-credits.js";
+import { sourcesLineHtml } from "../src/lib/sources-line.js";
 import { appReference } from "./app-reference.js";
 const { RETRIEVAL_YEAR: INGEST_TOKEN, datedAttribution } = await appReference(import.meta.url, "@viafrei/ingest");
 
@@ -44,8 +44,8 @@ describe("the year of retrieval on the site (#804)", () => {
     }
   });
 
-  it("a fold's line of publishers says the year too, never the token, for every line of the register", () => {
-    const html = foldSourcesFor("de", catalogue.credits.map((c) => c.id), new Date("2026-12-31T23:00:00Z"));
+  it("the line of sources says the year too, never the token, for every line of the register", () => {
+    const html = sourcesLineHtml("de", catalogue.credits.map((c) => registerCreditHtml(c, "de", { now: new Date("2026-12-31T23:00:00Z") })).join(""));
     expect(html).not.toContain(RETRIEVAL_YEAR);
     expect(html).toContain("© Die Autobahn GmbH des Bundes 2027");
   });

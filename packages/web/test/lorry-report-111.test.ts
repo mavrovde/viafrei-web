@@ -8,6 +8,7 @@
  * recorded example at the commit the file names).
  */
 import { describe, expect, it } from "vitest";
+import { all, text } from "@viafrei/design/testing";
 import { readFileSync } from "node:fs";
 import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
@@ -199,7 +200,7 @@ describe("POST /fragment/sid: the report and the provider's purpose note as the 
 
   it("an API that states no purpose note: no such line, the figures and the site's own notices as before", async () => {
     const { body } = await ask("de", false);
-    expect(body).not.toMatch(/<p class="pcard__note"( lang="en")?>/u);
+    expect(all(body, "p.credit--note .credit__note").map(text)).not.toContain(PURPOSE.en);
     expect(body).not.toContain(PURPOSE.de);
     expect(body).toContain("sid-notice");
   });
@@ -211,7 +212,7 @@ describe("POST /fragment/sid: the report and the provider's purpose note as the 
 
   it("the note is written by the block itself when no credit line carries it", () => {
     const html = sidFiguresHtml("en", [site(report("filling", 85))], "", NOW, [PURPOSE.en, PURPOSE.en, " "]);
-    expect(html.split(`<p class="pcard__note" lang="en">${PURPOSE.en}</p>`).length - 1).toBe(1);
+    expect(html.split(`<span class="credit__note" lang="en">${PURPOSE.en}</span>`).length - 1).toBe(1);
     expect(sidFiguresHtml("de", [site(report("filling", 85))], `<p class="credit">${PURPOSE.de}</p>`, NOW, [PURPOSE.de]).split(PURPOSE.de).length - 1).toBe(1);
     // no figure, no note
     expect(sidFiguresHtml("de", [site(null)], "", NOW, [PURPOSE.de])).toBe('<div class="sid-figures"></div>');

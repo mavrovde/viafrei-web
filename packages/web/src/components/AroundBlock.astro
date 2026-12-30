@@ -53,7 +53,7 @@ const laterScript = area.kind === "ok" && html.includes("data-vf-cards=");
       <div class="wrap">
         <Fragment set:html={topicBarHtml(lang, cards, topics, path)} />
         <Fragment set:html={cardsNoteHtml(lang)} />
-        <div class="place-slot" id={slot}>
+        <div class="place-slot" id={slot} data-swapped>
           <Fragment set:html={applyTopics(html, topics)} />
         </div>
         <Fragment set:html={topicSumHtml(lang, cards, topics)} />

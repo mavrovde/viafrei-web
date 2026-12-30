@@ -31,6 +31,7 @@ import { isCreditBlock, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from ".
 import { simplifyPts } from "../src/features/map/geometry.js";
 import { metaOf } from "../src/shared/answer-meta.js";
 import { setLogSink } from "../src/lib/log.js";
+import { sourcesLineHtml } from "../src/lib/sources-line.js";
 import { creditsOf } from "../src/shared/credit-lines.js";
 import { type Lang, LIVE_LANGS } from "../src/site/pages.js";
 import { holdSourceRows, sourceRowsOf } from "../src/site/source-list.js";
@@ -163,6 +164,9 @@ describe("the figure", () => {
   });
 });
 
+/** What the base map alone owes. */
+const BASE = sourcesLineHtml("de", VG2500_CREDIT_DE);
+
 describe("the overlay", () => {
   it("is a payload the script applies, its credits per combination of the toggles", () => {
     const warn = exampleOf<Env>("getMapWeatherDistricts");
@@ -170,12 +174,12 @@ describe("the overlay", () => {
     expect(isOverlay(JSON.stringify(p))).toBe(true);
     expect(p.roads).toEqual([["A1", "jam", 1, expect.stringMatching(/^A1 · /u)], ["A9", "free", 0, expect.any(String)]]);
     expect(Object.keys(p.credits).sort()).toEqual([...LAYER_KEYS].sort());
-    expect(p.credits["0000"]).toBe(VG2500_CREDIT_DE);
+    expect(p.credits["0000"]).toBe(BASE);
     expect(p.credits["1000"]).toContain("Autobahn GmbH");
     expect(p.credits["0010"]).toContain(RAIL_INFRAGO_CREDIT_DE);
     expect(p.credits["0010"]).toContain("Bahnhofsdaten");
     expect(p.kreise?.length).toBeGreaterThan(0);
-    expect(p.credits["0001"]).not.toBe(VG2500_CREDIT_DE);
+    expect(p.credits["0001"]).not.toBe(BASE);
     expect(p.at).toBeNull();
     expect(p.warnAt).toBeNull();
   });
@@ -190,8 +194,9 @@ describe("the overlay", () => {
     warn.data = { features: [{ id: "05315", properties: { level: 2, events: ["STURMBÖEN"] } }] };
     const p = overlayPayload("de", { ...reads(), states: read(states()), stations: read(stations()), warn: read(warn), hour: null });
     for (const k of LAYER_KEYS) {
+      // neither inside the closed line nor in view beside it
       expect(p.credits[k]).not.toContain("Quelle: Deutscher Wetterdienst");
-      if (k[3] === "1") expect(p.credits[k]!.split("Datenbasis: Deutscher Wetterdienst, zusammengefasst")).toHaveLength(2);
+      if (k[3] === "1") expect(p.credits[k]!.split("Datenbasis: Deutscher Wetterdienst, zusammengefasst"), "inside and in view").toHaveLength(3);
       else expect(p.credits[k]).not.toContain("Deutscher Wetterdienst");
     }
   });
@@ -200,7 +205,7 @@ describe("the overlay", () => {
     const p = overlayPayload("en", { ...reads(), states: read(states(1)), stations: null, warn: null, hour: 1 });
     expect(p.at).toBe("01:00");
     expect(p.kreise).toBeNull();
-    expect(p.credits["0001"]).toBe(VG2500_CREDIT_DE);
+    expect(p.credits["0001"]).toBe(sourcesLineHtml("en", VG2500_CREDIT_DE));
   });
 
   it("names a warned Kreis by its VG2500 name, the Warnstufe (glossed outside German) and the events", () => {
@@ -295,7 +300,7 @@ describe("the live map's routes", () => {
     expect(p.stations).toEqual([["koeln-hbf", "late", "Köln Hbf"], ["hamburg-hbf", "bad", "Hamburg Hbf"]]);
     expect(p.credits).toContain("DELFI");
     // as the platform's layer: the share-alike notice naming the dataset the SIRI ET credit quotes, then every family credited, DB's register too
-    expect(p.credits).toMatch(/^<p class="lmap__sa-licence">[^<]*<span lang="de">DELFI-Realtime SIRI ET<\/span>[^<]*<a href="https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\/" rel="license">CC BY-SA 4\.0<\/a>/u);
+    expect(p.credits).toMatch(/<p class="tile__licence">[^<]*<span lang="de">DELFI-Realtime SIRI ET<\/span>[^<]*<a href="https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\/" rel="license">CC BY-SA 4\.0<\/a>/u);
     expect(p.credits).toContain("Bahnhofsdaten: Deutsche Bahn AG");
     expect(m.calls.map((c) => c.operationId)).toEqual(["getMapRailDelays"]);
     // the same tag again: 304
@@ -398,7 +403,7 @@ describe("the check of what is sent lets every answer of today pass", () => {
     const listed = metaOf({ ...sources.meta, attribution: sources.data.map((r) => ({ domain: "roads", ...r, text: r["attribution"] })) });
     expect([answers.length, listed?.attribution.length ?? 0].map((n) => n > 25)).toEqual([true, true]);
     for (const lang of LIVE_LANGS) for (const meta of [...answers, ...(listed === null ? [] : [listed])]) {
-      const html = creditsOf({ lang, meta });
+      const html = sourcesLineHtml(lang, creditsOf({ lang, meta }));
       expect(isCreditBlock(html), `${lang} ${html.slice(0, 400)}`).toBe(true);
     }
   });

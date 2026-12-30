@@ -12,7 +12,7 @@
 import { DESK_FROM_PX, DESK_PAGES, type DeskConfig } from "./pages.js";
 
 /** What a folded section keeps in view (the stylesheet's `[data-desk="folded"] > :not(…)`), before and after the script. */
-export const DESK_FOLD_KEEPS = ".pcard__head, .motorway__h3, h2, h3, .sources__line, .pcard__foot, .desk__more, .sid-gate";
+export const DESK_FOLD_KEEPS = ".pcard__head, .motorway__h3, h2, h3, .sources__line, .desk__more, .sid-gate";
 
 /** The selectors of a list (`a, b:not(c, d)` → a, b:not(c, d)): split at its top-level commas only. */
 export function selectorList(list: string): readonly string[] {
@@ -59,8 +59,6 @@ function foldRules(sections: readonly string[]): readonly string[] {
     rule(each(folded, ` > :not(${DESK_FOLD_KEEPS})`), "display: none;"),
     rule(each(folded, "::after"), BUTTON_LINE),
     rule(each(folded, " > .stpage__h3"), "display: none;"),
-    rule(each(folded, " > .stpage__sources:has(> .stpage__keep)"), "display: grid;"),
-    rule(each(folded, " > .stpage__sources > :not(.stpage__keep)"), "display: none;"),
     rule(each(folded, ".pcard"), "gap: var(--s-2);"),
     rule(each(native, " > .fold > .fold__summary"), "display: list-item;"),
     rule(each(native, " > .fold:not([open])::details-content"), "content-visibility: hidden;"),

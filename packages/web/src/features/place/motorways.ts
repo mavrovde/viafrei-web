@@ -1,6 +1,6 @@
 /** The card of the motorways near the place, with the operator's messages on them. */
 import { esc } from "@viafrei/design";
-import { type BlockRead, lampOn, sourcesFoot, staleHtml } from "../../blocks/common.js";
+import { type BlockRead, lampOn, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { nearbyStrategies, NO_STRATEGIES, strategiesHtml, strategyFamilies } from "../../blocks/motorway-strategies.js";
 import { distanceText } from "../../blocks/place-fuel.js";
@@ -81,7 +81,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   // the operator's switched strategies on the motorways listed; an old answer states none as in force
   const switched = r.stale ? NO_STRATEGIES : nearbyStrategies(r.data["motorways"], now);
   const strategyRows = [...strategyFamilies(switched)].map((sourceFamily) => ({ sourceFamily }));
-  const credits = sourcesFoot(lang, footLines(lang, r, [...objs(r.data["junctions"]), ...strategyRows]) + messages.credits);
+  const credits = footLines(lang, r, [...objs(r.data["junctions"]), ...strategyRows]) + messages.credits;
   const lines = motorwayLines(lang, r.data);
   const [first] = lines;
   if (first === undefined) return { state: "none", body: lead(fill(c.none, { d, list: c.title.motorways })) + messages.html + staleHtml(lang, r, now), credits, attention: messages.urgent };

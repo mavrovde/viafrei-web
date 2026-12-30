@@ -78,7 +78,7 @@ describe("the motorway page: amenities near each site in the list, the publisher
       const stating = parking.split(/<li(?=[\s>])/u).filter((x) => x.includes(stated));
       expect(stating.length, lang).toBeGreaterThan(0);
       for (const li of stating) expect(li.split("</li>")[0], lang).not.toMatch(/pcard__near[^]*>(WC|toilet) 90 m/u);
-      expect(parking, lang).toMatch(/<div class="pcard__nearsrc">[\s\S]*openstreetmap\.org\/copyright[\s\S]*ODbL 1\.0/u);
+      expect(parking, lang).toMatch(/<footer class="sources__line">[\s\S]*openstreetmap\.org\/copyright[\s\S]*ODbL 1\.0/u);
       // no publisher chip from OpenStreetMap: a café chip there exists only if a publisher states a café, and none does
       // here (#901 D7 offers OpenStreetMap's café in a group of its own)
       expect(/<fieldset class="chips amchips">[\s\S]*?<\/fieldset>/u.exec(parking)?.[0] ?? "", lang).not.toContain('value="cafe"');

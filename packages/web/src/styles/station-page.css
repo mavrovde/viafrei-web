@@ -21,10 +21,9 @@
 .stpage__table th, .stpage__table td { text-align: left; padding: var(--s-1) var(--s-2); border-bottom: 1px solid var(--line); vertical-align: top; }
 .stpage__fact--yes { font-weight: var(--weight-strong); }
 .stpage__fact--unknown { color: var(--fg-muted); }
-.stpage__flags, .stpage__list, .stpage__sources { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; gap: var(--s-1); }
+.stpage__flags, .stpage__list { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; gap: var(--s-1); }
 .stpage__flags { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
 .stpage__sym { display: inline-block; width: 1.6em; }
-.stpage__sources li { display: grid; gap: 2px; }
 .stpage-index .stpage-search { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; margin-block: var(--s-3); }
 .stpage-index .stpage-search input { min-height: var(--target); flex: 1 1 14rem; max-width: 24rem; }
 .stpage-list { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--s-1) var(--s-3); }

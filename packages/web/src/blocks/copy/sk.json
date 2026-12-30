@@ -54,9 +54,27 @@
   },
   "sources": {
     "old": "Stav {t}, môže byť neaktuálny",
-    "credits": "Údaje: {list}",
     "creditsMore": "Zdroje a licencie",
-    "overview": "Zdroje tohto prehľadu"
+    "creditsNotes": "Zdroje, licencie a poznámky",
+    "caution": {
+      "unverified": "neoverené namerané hodnoty",
+      "uncertain": "údaje môžu byť nepresné, neúplné alebo zastarané",
+      "no_warranty": "bez záruky",
+      "may_change": "plánované v krátkom predstihu, často menené",
+      "no_permit": "nenahrádza povolenie ani kontrolu trasy",
+      "permit_needed": "nie je to povolenie",
+      "signs_decide": "platí značenie na mieste",
+      "not_for_navigation": "nie je určené na navigáciu",
+      "consumer_only": "len na informovanie spotrebiteľov",
+      "read_time": "čas nášho načítania, nie merania",
+      "zone_unknown": "nízkoemisnú zónu tu nepoznáme, plaketa môže byť napriek tomu potrebná; platí značenie"
+    },
+    "about": {
+      "works": "Krátkodobé stavebné práce",
+      "heavy": "Ťažká preprava",
+      "lorry": "Údaje pre nákladné vozidlá",
+      "data": "Údaje"
+    }
   },
   "refreshed": {
     "ago": "aktualizované {t}",
@@ -473,7 +491,6 @@
       "desc": "Diaľnica {road} v úseku {a} – {b}, nakreslená schematicky cez jej križovatky, s hlásenými uzávierkami, prácami na ceste a kolónami.",
       "schematic": "Schematicky: čiara spája body Location Code List v ich poradí – nie v mierke, nie je to navigačná mapa. Kde má zoznam medzeru, je prerušená aj čiara.",
       "gap": "Prerušené v úseku {a} – {b}: Location Code List tam neuvádza priebeh, preto tam nekreslíme čiaru.",
-      "sources": "Zdroje mapy",
       "legend": "Legenda",
       "closure": "Uzávierka",
       "roadworks": "Práce na ceste",
@@ -515,7 +532,6 @@
       "address": "Adresa",
       "how": "Ako ho pripojiť",
       "example": "Napríklad",
-      "source": "Zdroj: {s}",
       "qJams": "Sú práve kolóny na diaľnici {road}?",
       "aJams": "Áno, {jams}. Prvá: {where} (stav {t}).",
       "delay": "+{m} min",
@@ -2099,7 +2115,6 @@
     "free": "voľný",
     "noLive": "Tento prevádzkovateľ nezverejňuje stav v reálnom čase: či je nabíjací bod voľný, nie je známe.",
     "nearCharging": "Nabíjacie stanice v okolí",
-    "sources": "Zdroje",
     "occupied": "obsadené",
     "outOfOrder": "mimo prevádzky",
     "staleOnly": "stav z {t} – možno zastaraný",
@@ -2165,7 +2180,6 @@
     "more": "Ďalšie hlásenia: {n}",
     "stand": "Stav k {t}",
     "places": "Obce na ceste {road}",
-    "sources": "Zdroje",
     "title": "{road} {place}: aktuálne uzávierky a stavby",
     "titleNoPlace": "{road}: aktuálne uzávierky a stavby",
     "facts": {

@@ -195,9 +195,12 @@ describe("the place cards' live answers from the API (#110 AC2)", () => {
   it("credit each answer through the register: the weather summary by its altered line, the others by their own", async () => {
     const { cache, reads, html } = await cardsOf("de");
     const out = spliceAnswers(html, "de", await readPlaceAsks(cache, "de", AT, Promise.resolve(reads)), NOW);
-    const credits = (id: string) => all(card(out, id), ".qa-answer__credits li").map((li) => text(li));
+    const credits = (id: string) => all(card(out, id), ".qa-answer .credit").map((li) => text(li));
     expect(credits("warnings").join(" ")).toContain("Datenbasis: Deutscher Wetterdienst, zusammengefasst");
     expect(credits("warnings").join(" ")).not.toMatch(/Quelle: Deutscher Wetterdienst|Straßenwetter/u);
+    // the count on the roads rests on the warnings too: our sentence as well, never credited as the service's own words
+    expect(credits("roads").join(" ")).toContain("Datenbasis: Deutscher Wetterdienst, zusammengefasst");
+    expect(credits("roads").join(" ")).not.toContain("Quelle: Deutscher Wetterdienst");
     expect(credits("health").join(" ")).toContain("OpenStreetMap");
     // the OpenStreetMap answer carries the ODbL § 4.6 offer
     expect(all(card(out, "health"), ".qa-answer__offer")).toHaveLength(1);
@@ -277,7 +280,7 @@ describe("the language a live answer's note is marked with (viafrei-api#563)", (
       },
     });
     const set = await readPlaceAsks(cache, lang, AT, readPlaceCards(cache, lang, AT, { placeId: "koeln" }));
-    return all(answerCreditsHtml(lang, set.get("roadsNear")!), "p.qa-answer__note").filter((p) => !(p.attrs["class"] ?? "").includes("offer")).map((p) => [text(p), p.attrs["lang"]]);
+    return all(answerCreditsHtml(lang, set.get("roadsNear")!), ".credit--note .credit__note").map((p) => [text(p), p.attrs["lang"]]);
   };
   const meta = (language: string, condition: string, said: string, textLanguage: string) => ({ language, notes: { condition: [condition, said], purpose: [] }, statements: [{ family: "koeln_baustellen", text: said, textLanguage, area: null }] });
 

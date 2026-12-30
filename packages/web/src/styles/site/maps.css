@@ -110,7 +110,6 @@
 .ampel__word { font-size: var(--fs-3); }
 .ampel__scope { margin: 0; }
 .ampel__why { margin: 0; padding-inline-start: var(--s-5); display: grid; gap: var(--s-1); font-size: var(--fs-1); }
-.ampel__src { color: var(--fg-muted); font-size: var(--fs-0); }
 .ampel__how { margin: 0; font-size: var(--fs-1); }
 .ampel__how a { display: inline-block; min-height: var(--target); padding-block: var(--s-3); box-sizing: border-box; }
 /* #1085: a place's Ampel above its cards, and its map — the motorway map's base (.mwc-*), the radius dashed, each

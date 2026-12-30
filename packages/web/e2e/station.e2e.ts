@@ -11,7 +11,9 @@
  */
 import type { ChildProcess } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { shortSource } from "@viafrei/design";
 import { all, text as nodeText } from "@viafrei/design/testing";
+import { inViewOf } from "../src/shared/licence-class.js";
 import { DEFAULT_LANG, LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
@@ -51,15 +53,21 @@ describe("a place page's head carries every language's alternate and x-default (
 
 type Part = Parameters<typeof all>[0];
 const wordsOf = (e: Parameters<typeof nodeText>[0]): string => nodeText(e).replace(/\s+/gu, " ").trim();
-/** What a card fails to say of its sources: a credit in view, or its publishers with the way to the page's list, each of them named by a line of that list or in view (viafrei-web#358). */
-function uncredited(page: string, card: Part): readonly string[] {
-  const inView = all(card, ".credit").map(wordsOf);
-  const links = all(card, '.sources__line a[href="#page-sources"]');
-  const publishers = links.flatMap((a) => all(a, 'span[translate="no"]').map(wordsOf));
-  if (inView.length === 0 && publishers.length === 0) return ["no source at all"];
-  const lines = [...inView, ...all(page, "#page-sources p").map(wordsOf)];
-  return publishers.filter((p) => p === "" || !lines.some((l) => l.includes(p)));
-}
+/**
+ * What a card fails to say of its sources: its one line of them holding a credit, each name beside it one of a credit in
+ * the line, and none missing that a licence wants seen. `above`: what the page's lines have in view, for its own list of
+ * its sources, which names only what no line above it does.
+ */
+const uncredited = (card: Part, above = ""): readonly string[] => {
+  const lines = all(card, "footer.sources__line");
+  const credits = lines.flatMap((l) => all(l, "p.credit")).map(wordsOf).filter((x) => x !== "");
+  if (lines.length !== 1 || credits.length === 0) return [`${String(lines.length)} lines of sources, ${String(credits.length)} credits`];
+  const names = all(lines[0]!, '.sources__view span[translate="no"]').map(wordsOf);
+  const known = credits.map((x) => x.replaceAll("-Mitwirkende", ""));
+  const strange = names.filter((n) => n !== "Daten verändert" && !known.some((x) => x.includes(n.replace(/^Quelle: |^© | \([^()]*\)$/gu, "").split(", © ")[0]!)));
+  const missing = credits.filter((x) => ["labelled", "holders", "prescribed", "cautioned"].includes(inViewOf(null, x).form) && ![...names, above].some((n) => n.includes(shortSource(x).replace("-Mitwirkende", "").split(" (")[0]!)));
+  return [...strange.map((x) => `a name of no credit: ${x}`), ...missing.map((x) => `not named: ${x}`)];
+};
 
 describe("a station page (#1041)", () => {
   for (const lang of LIVE_LANGS) {
@@ -75,9 +83,8 @@ describe("a station page (#1041)", () => {
       // the static cards and, since #1042, the live ones (an article each; the live platforms card stands in for the static one)
       const cards = [...all(r.body, "section.stpage__card"), ...all(r.body, "article.stpage__card")];
       expect(cards.length).toBeGreaterThan(2);
-      for (const card of cards) expect(uncredited(r.body, card), card.attrs.id ?? "").toEqual([]);
-      // the page's one list holds the whole lines the cards lead to
-      expect(all(r.body, "#page-sources p.credit").length).toBeGreaterThan(0);
+      const inView = all(r.body, ".sources__view").map(wordsOf).join(" · ");
+      for (const card of cards) expect(uncredited(card, card.attrs.id === "station-sources" ? inView : ""), card.attrs.id ?? "").toEqual([]);
       expect(r.body).toContain("Bahnhofsdaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet");
       const ld = /<script type="application\/ld\+json"[^>]*>([^<]+)<\/script>/.exec(r.body)?.[1];
       const graph = (JSON.parse(ld!) as { "@graph": { "@type": string }[] })["@graph"];
@@ -93,7 +100,7 @@ describe("a station page (#1041)", () => {
       expect(all(r.body, "section.stlive#station-live")).toHaveLength(1);
       expect(all(r.body, "section.stlive.stpart--loading")).toHaveLength(0);
       expect(all(r.body, "section.stlive#station-live article.stpage__card").length).toBeGreaterThan(0);
-      for (const card of all(r.body, "article.stpage__card")) expect(uncredited(r.body, card), card.attrs.id ?? "").toEqual([]);
+      for (const card of all(r.body, "article.stpage__card")) expect(uncredited(card), card.attrs.id ?? "").toEqual([]);
     });
   }
 

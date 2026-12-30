@@ -7,12 +7,6 @@ This repository holds two things:
 
 Changes reach `main` through a pull request with green checks. `main` is squash-merged and linear.
 
-A pull request from a fork cannot read the repository's secrets, `GHCR_READ_TOKEN` among them, so
-its `Stack` job fails (it says `GHCR_READ_TOKEN must be set`): it checks every pin of `images.pin`,
-and the `carry` pin is a private image. That is not a fault in the change: a
-maintainer re-runs it by pushing the same commits to a branch of this repository and opening the
-pull request from there.
-
 ## Running it
 
 You need Node 26 (CI and the image run 26.13.1), and Docker for the image and the stack.

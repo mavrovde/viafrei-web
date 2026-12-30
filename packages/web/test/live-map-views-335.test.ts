@@ -66,9 +66,10 @@ describe("the roads", () => {
 });
 
 describe("the credits of each combination", () => {
-  const said = { lines: "L", states: "S", stations: "B", warn: "W" };
+  const p = (x: string): string => `<p class="credit" lang="de">${x}</p>`;
+  const said = { lines: p("L"), states: p("S"), stations: p("B"), warn: p("W") };
   const of = (roads: readonly MapRoad[], stations: number, kreise: number): Readonly<Record<string, string>> => overlayCredits("de", { roads, stations, kreise, lines: said });
-  const tail = (s: string | undefined): string => (s ?? "").replace(/<p[\s\S]*?<\/p>/gu, "").replace(/<[^>]*>/gu, "");
+  const tail = (s: string | undefined): string => [...(s ?? "").matchAll(/<p class="credit" lang="de">([A-Z])<\/p>/gu)].map((m) => m[1]).join("");
 
   it("each source is named exactly while something of it is drawn", () => {
     const all = of([road("A1", "jam", true), road("A2", "free")], 2, 1);
@@ -142,15 +143,15 @@ describe("what the script writes into the page is checked before it is sent", ()
     const sa = (html: string): boolean => isSaLayer(JSON.stringify({ license: "CC BY-SA 4.0", stations: [], credits: html }));
     const geo = (html: string): boolean => isGeoLayer("rail", `<g class="lmap__rail">${html}</g>`);
     const home = (html: string): boolean => isHomeFigure(`<figure class="motorway__map motorway-overview lmap" id="lmap-home">${html}</figure>`);
-    const credited = (html: string): boolean => home(`<div class="motorway__mapsrc">${html}</div>`);
+    const credited = (html: string): boolean => home(`<div class="motorway__mapsrc">${html}</footer></div>`);
     for (const check of [sa, geo, credited]) expect([check(""), ...BAD.filter(check)]).toEqual([true]);
-    for (const bad of ["<script>", "<svg/onload=x>", '<p onclick = "x">', "<object>", '<img src="x">', '<a href="//x.example">', "<a href='http://x.example'>", `<p title='<div class="motorway__mapsrc">' onclick=x ></div>`]) expect(home(`<div class="motorway__mapsrc"></div>${bad}`), bad).toBe(false);
+    for (const bad of ["<script>", "<svg/onload=x>", '<p onclick = "x">', "<object>", '<img src="x">', '<a href="//x.example">', "<a href='http://x.example'>", `<p title='<div class="motorway__mapsrc">' onclick=x ></footer></div>`]) expect(home(`<div class="motorway__mapsrc"></footer></div>${bad}`), bad).toBe(false);
     // a figure without its credits is not sent
     expect(home("<svg></svg>")).toBe(false);
   });
 
   it("the words and addresses of a credit are no markup: they never hide the home's map", () => {
-    const home = (note: string): boolean => isHomeFigure(`<figure class="motorway__map motorway-overview lmap" id="lmap-home"><div class="motorway__mapsrc"><p>${note}</p></div></figure>`);
+    const home = (note: string): boolean => isHomeFigure(`<figure class="motorway__map motorway-overview lmap" id="lmap-home"><div class="motorway__mapsrc"><footer class="sources__line"><p>${note}</p></footer></div></figure>`);
     for (const note of ["Stand online = heute", "kein javascript: hier", '<a href="https://x.example/online=1">X</a>', '<a href="https://x.example/?a= online=1">X</a>']) expect(home(note), note).toBe(true);
   });
 

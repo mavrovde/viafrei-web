@@ -33,7 +33,7 @@ import type { Lang } from "../site/pages.js";
 import { metaOf, type Attribution } from "../shared/answer-meta.js";
 import type { RenderContext } from "../shared/render-context.js";
 import { olderPricesText, refreshedHtml, refreshedOn } from "../shared/refreshed.js";
-import { atOf, contextOf, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, contextOf, type BlockRead } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -133,7 +133,7 @@ export const priceText = (lang: Lang, eur: number): string => numberFormat(TAGS[
  * it German, whatever the language of the answer.
  */
 export function fuelFootHtml(lang: Lang, ctx: RenderContext, tk: Attribution): string {
-  return `<footer class="pcard__foot">${sourcesFoot(lang, creditsOf({ ...ctx, meta: withTankerkoenigNotes(ctx.meta) }, [tk]))}</footer>`;
+  return `<footer class="pcard__foot">${creditsOf({ ...ctx, meta: withTankerkoenigNotes(ctx.meta) }, [tk])}</footer>`;
 }
 
 /** An answer whose notes name no family, with them beside the Tankerkönig line. */

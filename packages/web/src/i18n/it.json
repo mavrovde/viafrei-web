@@ -105,7 +105,6 @@
     "heading": "Fonti e affidabilità",
     "lead": "Ogni dato riporta la fonte che ne consente l’uso — alla lettera e non tradotta, sul riquadro che lo mostra.",
     "creditsLabel": "Le fonti dei dati di questa pagina",
-    "creditsShow": "Mostra tutte le {n} righe delle fonti",
     "licenceText": "testo della licenza",
     "notAnswered": {
       "heading": "A che cosa non rispondiamo",
@@ -207,8 +206,7 @@
     "more": "Altre 2 domande e un limite",
     "answer": {
       "label": "ViaFrei ha risposto",
-      "asOf": "Aggiornato a: {asOf}",
-      "again": "Anche dalle fonti qui sopra:"
+      "asOf": "Aggiornato a: {asOf}"
     },
     "limitLabel": "A dire il vero",
     "moments": {

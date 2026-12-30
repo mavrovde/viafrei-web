@@ -215,8 +215,8 @@ describe("the page", () => {
     const jumps = (html: string): string[] => links(html).filter((l) => l.includes("-> #road-"));
     const all3 = await page([closure, works, report({ publicationId: "s", group: "soon" }), ended(-1)]);
     expect(jumps(all3)).toEqual([expect.stringMatching(/^Jetzt in Kraft.*2.* -> #road-now$/u), expect.stringMatching(/^Angekündigt.*1.* -> #road-soon$/u), expect.stringMatching(/^In den letzten 7 Tagen beendet.*1.* -> #road-ended$/u), expect.stringMatching(/^Orte an der B 51.*1.* -> #road-places$/u)]);
-    expect(parts(all3, "h2.roadpage__group")).toEqual(["Jetzt in Kraft", "Angekündigt", "In den letzten 7 Tagen beendet", "Orte an der B 51", "Quellen"]);
-    expect(parts(await page([works]), "h2.roadpage__group")).toEqual(["Jetzt in Kraft", "Quellen"]);
+    expect(parts(all3, "h2.roadpage__group")).toEqual(["Jetzt in Kraft", "Angekündigt", "In den letzten 7 Tagen beendet", "Orte an der B 51"]);
+    expect(parts(await page([works]), "h2.roadpage__group")).toEqual(["Jetzt in Kraft"]);
     expect(parts(await page([]), "h2.roadpage__group")).toEqual([]);
   });
   it("says that there are more only where the answer does", async () => {

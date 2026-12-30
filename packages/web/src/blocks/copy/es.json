@@ -46,9 +46,27 @@
   },
   "sources": {
     "old": "Actualizado: {t}, puede no estar al día",
-    "credits": "Datos: {list}",
     "creditsMore": "Fuentes y licencias",
-    "overview": "Fuentes de este resumen"
+    "creditsNotes": "Fuentes, licencias y avisos",
+    "caution": {
+      "unverified": "mediciones sin verificar",
+      "uncertain": "puede ser inexacto, incompleto o no estar actualizado",
+      "no_warranty": "sin garantía",
+      "may_change": "planificado con poca antelación, cambia a menudo",
+      "no_permit": "no sustituye ni al permiso ni a la comprobación de la ruta",
+      "permit_needed": "no es un permiso",
+      "signs_decide": "vale la señalización del lugar",
+      "not_for_navigation": "no apto para la navegación",
+      "consumer_only": "solo para información al consumidor",
+      "read_time": "hora de nuestra consulta, no de la medición",
+      "zone_unknown": "no nos consta ninguna zona de bajas emisiones, aun así puede hacer falta la etiqueta; vale la señalización"
+    },
+    "about": {
+      "works": "Obras de corta duración",
+      "heavy": "Transportes pesados",
+      "lorry": "Datos para camiones",
+      "data": "Datos"
+    }
   },
   "refreshed": {
     "ago": "actualizado {t}",
@@ -449,7 +467,6 @@
       "desc": "La {road} de {a} a {b}, dibujada de forma esquemática por sus salidas, con los cierres, obras y atascos notificados.",
       "schematic": "Esquema: la línea une los puntos de la Location Code List en su orden; no está a escala y no es un mapa de navegación. Donde la lista tiene un hueco, la línea también se interrumpe.",
       "gap": "Interrumpida entre {a} y {b}: la Location Code List no da ningún recorrido entre ambos, así que no dibujamos línea.",
-      "sources": "Fuentes del mapa",
       "legend": "Leyenda",
       "closure": "Cierre",
       "roadworks": "Obras",
@@ -491,7 +508,6 @@
       "address": "Dirección",
       "how": "Cómo conectarlo",
       "example": "Por ejemplo",
-      "source": "Fuente: {s}",
       "qJams": "¿Hay atascos ahora mismo en la {road}?",
       "aJams": "Sí, {jams}. Primero: {where} (actualizado: {t}).",
       "delay": "+{m} min",
@@ -2006,7 +2022,6 @@
     "free": "libre",
     "noLive": "Este operador no publica estado en tiempo real: se desconoce si un punto de carga está libre.",
     "nearCharging": "Estaciones de carga cercanas",
-    "sources": "Fuentes",
     "occupied": "ocupado",
     "outOfOrder": "averiado",
     "staleOnly": "estado de {t}: quizá desactualizado",
@@ -2072,7 +2087,6 @@
     "more": "Más avisos: {n}",
     "stand": "A {t}",
     "places": "Lugares en la {road}",
-    "sources": "Fuentes",
     "title": "{road} {place}: cortes y obras ahora",
     "titleNoPlace": "{road}: cortes y obras ahora",
     "facts": {

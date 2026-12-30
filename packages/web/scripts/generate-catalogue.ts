@@ -55,7 +55,7 @@ type Catalogue = {
   /** Every source the server answers from today (#142 item 5): the register's credit line, verbatim, German. `planned` and `discontinued` rows are left out — no data, no credit. */
   /** The SEP-2127 card (#534), as 2.6.59's server built it, carried forward unchanged (the main app's 2.6.60). */
   readonly serverCard: ServerCard;
-  readonly credits: readonly { readonly id: string; readonly text: string; readonly url: string; readonly licence: { readonly name: string; readonly url: string } | null; readonly condition: string | null; readonly altered: string | null; readonly verbatim: boolean; readonly parts: readonly { readonly text: string; readonly href: string | null }[] | null }[];
+  readonly credits: readonly { readonly id: string; readonly text: string; readonly url: string; readonly licence: { readonly name: string; readonly url: string } | null; readonly condition: string | null; readonly altered: string | null; readonly verbatim: boolean; readonly parts: readonly { readonly text: string; readonly href: string | null }[] | null; readonly licenceName: string | null }[];
 };
 
 /**
@@ -134,6 +134,15 @@ function committed<T>(file: "catalogue.json" | "contract.json"): T {
   return JSON.parse(readFileSync(join(here, "..", "src", "generated", file), "utf8")) as T;
 }
 
+type Listed = { readonly family: string; readonly licence: string; readonly attribution: string | null };
+const LISTED = (JSON.parse(readFileSync(join(here, "..", "test", "fixtures", "api-snapshots", "listSources.json"), "utf8")) as { readonly data: readonly Listed[] }).data;
+const yearless = (t: string): string => t.replace(/\{Jahr\}|\b20\d\d\b/gu, "0000");
+/** The licence the API's recorded list names for a register line: by its family (the register's prefix left out), else by its words. */
+function recordedLicence(id: string, text: string): string | null {
+  const row = LISTED.find((r) => r.family === id || `mobilithek_${r.family}` === id) ?? LISTED.find((r) => yearless(r.attribution ?? "") === yearless(text));
+  return row?.licence ?? null;
+}
+
 export function buildCatalogue(): Catalogue {
   const was = committed<Catalogue>("catalogue.json");
   const version = (JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { version: string }).version;
@@ -160,7 +169,9 @@ export function buildCatalogue(): Catalogue {
       // condition and binds no message text, so the site's verbatim rule reads this flag, never `condition`.
       // `parts`: the line split at the words its licensor prescribes as links (GN250: "BKG" and
       // "dl-de/by-2-0", data-steward ruling 2026-10-07), or null for the generic form.
-      .map(([id, row]) => ({ id, text: row.text, url: row.url, licence: licenceTextOf(row), condition: row.conditionNote === undefined ? null : conditionAsRegistered(row.conditionNote.de, "de"), altered: row.altered ?? null, verbatim: row.currentAndUnabridged === true, parts: creditParts(id, row.text) })),
+      // `licenceName`: the licence as the API names it (its recorded list), with a text or without: what a card keeps in view
+      // of the source follows from it (`src/shared/licence-class.ts`).
+      .map(([id, row]) => ({ id, text: row.text, url: row.url, licence: licenceTextOf(row), condition: row.conditionNote === undefined ? null : conditionAsRegistered(row.conditionNote.de, "de"), altered: row.altered ?? null, verbatim: row.currentAndUnabridged === true, parts: creditParts(id, row.text), licenceName: recordedLicence(id, row.text) })),
   };
 }
 

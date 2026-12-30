@@ -51,7 +51,8 @@
 #      with --signer-workflow (this file), --source-ref (the ref of this run)
 #      and --source-digest (the gate's commit), and the SPDX SBOM by cosign
 #      verify-attestation --type spdxjson, bound to the gate's commit
-#      (--certificate-github-workflow-sha) — then smoked (/healthz, /de, the static pages, the route map);
+#      (--certificate-github-workflow-sha) — then smoked (/healthz, /de, the static pages, the route map)
+#      and asked for the stylesheets of the releases before it;
 #   3. tag: only now :X.Y.Z, :X.Y (newest patch of its minor only) and :latest
 #      (newest vX.Y.Z tag only) are pointed at that digest, each read back;
 #   4. release-page: the tag's draft release (release-please's, or a new one
@@ -185,6 +186,7 @@ jobs:
       attestations: write
     outputs:
       digest: ${{ steps.build.outputs.digest }}
+      carried: ${{ steps.carry.outputs.refs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -228,32 +230,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.gate.outputs.version }}
         run: scripts/ghcr-not-released.sh "$IMAGE" "$VERSION"
-      - name: GHCR_READ_TOKEN must be set
-        env:
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
-        run: |
-          if [ -z "$GHCR_READ_TOKEN" ]; then
-            echo "::error::the repository secret GHCR_READ_TOKEN is not set; the carried images cannot be pulled (docs/RELEASING.md)"
-            exit 1
-          fi
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_READ_TOKEN }}
-      # viafrei-web#36: the earlier images' /_a/ files, from the carry pins of images.pin
-      - name: The earlier images' site files to carry
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      # viafrei-web#36, #358: the /_a/ files of the releases before this one, found and verified by the script itself
+      - name: The earlier releases' site files to carry
         id: carry
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.gate.outputs.version }}
         run: |
-          refs=$(bash scripts/carry-previous.sh "$RUNNER_TEMP/web-assets-previous")
+          refs=$(bash scripts/carry-previous.sh "$IMAGE" "$VERSION" "$RUNNER_TEMP/web-assets-previous") || { echo "::error::the releases before $VERSION cannot be carried (the lines above say why)"; exit 1; }
           echo "refs=$(printf '%s' "$refs" | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
-          if [ -n "$refs" ]; then echo "context=web-assets-previous=$RUNNER_TEMP/web-assets-previous" >> "$GITHUB_OUTPUT"; fi
-          echo "carrying from: ${refs:-nothing}"
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
       - id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -262,7 +249,7 @@ jobs:
           provenance: mode=max
           # By digest only: no tag exists until the verify job has passed (the tag job).
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
-          build-contexts: ${{ steps.carry.outputs.context }}
+          build-contexts: web-assets-previous=${{ runner.temp }}/web-assets-previous
           build-args: |
             VERSION=${{ needs.gate.outputs.version }}
             GIT_SHA=${{ needs.gate.outputs.commit }}
@@ -271,7 +258,6 @@ jobs:
             org.opencontainers.image.version=${{ needs.gate.outputs.version }}
             org.opencontainers.image.revision=${{ needs.gate.outputs.commit }}
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Sign the digest (keyless)
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
@@ -347,6 +333,13 @@ jobs:
         env:
           IMAGE_REF: ${{ env.IMAGE }}@${{ needs.publish.outputs.digest }}
         run: IMAGE="$IMAGE_REF" scripts/image-smoke.sh
+      - name: It holds the stylesheets of the releases before it
+        env:
+          IMAGE_REF: ${{ env.IMAGE }}@${{ needs.publish.outputs.digest }}
+          CARRIED: ${{ needs.publish.outputs.carried }}
+        run: |
+          read -ra refs <<< "$CARRIED"
+          bash scripts/carried-stylesheet.sh "$IMAGE_REF" "${refs[@]}"
 
   tag:
     name: Tag the verified digest

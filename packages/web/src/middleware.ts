@@ -16,6 +16,7 @@ import { mapPlatformOfUserAgent } from "@viafrei/design";
 import { resolveMapApps } from "./blocks/map-app.js";
 import { varyWith } from "./lib/vary.js";
 import { currentAgentClass, withAgentClass } from "./lib/agent-class.js";
+import { hasEtag, withEtag } from "./lib/page-etag.js";
 import { countVerifiedRefused, keepRendered, verifiedReplay } from "./lib/page-held.js";
 import { warmExitList } from "./lib/exit-list.js";
 import { warmPlaceIndex } from "./lib/place-page.js";
@@ -247,11 +248,15 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
     await piece.reader.cancel();
     return answered(context, blockFailedAnswer(), { ...a, afterBlockFailure: true });
   }
-  return streamed(context, response, piece, { ...a, logOutcome });
+  let failed = false;
+  const page = streamed(context, response, piece, { ...a, logOutcome, failed: () => (failed = true) });
+  // a page that may be kept has its ETag for a verified crawler, and a 304 where that crawler has it (`lib/page-etag.ts`)
+  const { method, headers: asked } = context.request;
+  return hasEtag({ method, cls, status: page.status, headers: response.headers }) ? withEtag(page, asked.get("if-none-match"), a.nonce, () => !failed) : page;
 };
 
 /** The page's answer, its pieces rewritten as they arrive (`rewrittenStream`), with this pass's headers. */
-const streamed = (context: Parameters<Handler>[0], response: Response, piece: FirstPiece | undefined, a: Answering & { readonly logOutcome: () => void }): Response => {
+const streamed = (context: Parameters<Handler>[0], response: Response, piece: FirstPiece | undefined, a: Answering & { readonly logOutcome: () => void; readonly failed: () => void }): Response => {
   const { seen, nonce, googleTag, logOutcome } = a;
   const cls = currentAgentClass();
   const headers = new Headers(response.headers);
@@ -308,6 +313,7 @@ const streamed = (context: Parameters<Handler>[0], response: Response, piece: Fi
     onEnd: ended,
     // a render that failed after its first byte: the page ended where it stopped (never held), and the failure is logged
     onFail: (err) => {
+      a.failed();
       logOutcome();
       logLine(50, { kind: "page_stream_failed", key: routeTemplate(context.routePattern), status: response.status, err }, "a page's render failed after its first byte left: the page ends where it stopped");
     },

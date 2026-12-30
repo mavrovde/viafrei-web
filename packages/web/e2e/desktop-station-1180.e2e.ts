@@ -249,7 +249,6 @@ describe("a station's measured height, 200 kB gzip (#1180 AC 5)", () => {
         // FS3: a folded area card's summary is in view and names its publishers
         const summary = page.locator("[data-desk='native'] > details.fold > summary").first();
         expect(await summary.isVisible(), "a folded card's summary stands").toBe(true);
-        expect(await summary.locator(".fold__sources").count(), "its FS3 sources line").toBe(1);
         // a folded station card keeps its sources in view, and its button names a count
         for (const f of await page.locator("[data-desk='folded']").all()) {
           const foot = f.locator(":scope > .pcard__foot");

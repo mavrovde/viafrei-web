@@ -95,14 +95,16 @@ describe("#707: POST /fragment/sid", () => {
     expect(m.calls).toEqual([]);
   });
 
-  it("with the token: one read with accept_terms at the card's point, the asked sites' figures, the notice and the source line, never cached or indexed", async () => {
+  it("with the token: one read with accept_terms at the card's point, the asked sites' figures, the notice and the line of sources, never cached or indexed", async () => {
     const { m, o } = api();
     const r = await sidRoute(post({ at: AT, ids: "sid:4711", lang: "de", accept: SID_ACCEPT }), o);
     expect(r.status).toBe(200);
     const body = await r.text();
-    expect(body).toMatch(/^<div class="sid-figures"><ul class="pcard__list"><li>[^<]*<span translate="no">Rastplatz Sidfeld<\/span>[^]*987[^]*<\/li><\/ul><p class="tile__licence">[^]*<a href="\/terms#sid">https:\/\/viafrei\.de\/terms#sid<\/a><\/p>/u);
+    expect(body).toMatch(/^<div class="sid-figures"><ul class="pcard__list"><li>[^<]*<span translate="no">Rastplatz Sidfeld<\/span>[^]*987[^]*<\/li><\/ul>[^]*<p class="pcard__note sid-notice[^]*<footer class="sources__line">[^]*<p class="tile__licence">[^]*<a href="\/terms#sid">https:\/\/viafrei\.de\/terms#sid<\/a><\/p><\/div><\/details><p class="sources__view">[^]*<\/footer><\/div>$/u);
     expect(body).not.toContain("Rastplatz Nord");
     expect(body).toContain("Stellplatz-Informationsdienst (SID)");
+    // the publisher and the words of its notes stand in view beside the figures, not only inside the closed line
+    expect(all(body, ".sources__view").map((x) => text(x)).join(" ")).toContain(`(SID), ${BLOCKS_COPY.de.sources.caution.uncertain}`);
     expect(body).not.toContain("OpenStreetMap");
     expect(r.headers.get("cache-control")).toBe("private, no-store");
     expect(r.headers.get("x-robots-tag")).toBe("noindex, nofollow");

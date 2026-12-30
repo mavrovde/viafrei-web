@@ -23,7 +23,7 @@ type Subject = { readonly path: string; readonly params: Readonly<Record<string,
 type Kind = { readonly file: string; readonly subjects: readonly Subject[]; readonly equalMax: number; readonly sharedMax: number; readonly ownMin: number };
 const of = (dir: string, slugs: readonly string[], key = "slug", also: Readonly<Record<string, string>> = {}): readonly Subject[] => slugs.map((s) => ({ path: `/${dir}/${s}`, params: { ...also, [key]: s } }));
 const KINDS: Readonly<Record<string, Kind>> = {
-  exit: { file: "autobahn/[road]/[...rest].astro", subjects: of("autobahn/a7", EXITS, "rest", { road: "a7" }), equalMax: 93, sharedMax: 19_000, ownMin: 1_500 },
+  exit: { file: "autobahn/[road]/[...rest].astro", subjects: of("autobahn/a7", EXITS, "rest", { road: "a7" }), equalMax: 93, sharedMax: 19_000, ownMin: 1_400 },
   motorway: { file: "autobahn/[road]/[...rest].astro", subjects: of("autobahn", ["a7", "a3", "a1"], "road"), equalMax: 96, sharedMax: 17_700, ownMin: 950 },
   place: { file: "place/[slug].astro", subjects: of("place", ["koeln", "bonn", "kitzingen"]), equalMax: 90, sharedMax: 12_800, ownMin: 1_400 },
   state: { file: "state/[slug].astro", subjects: of("state", ["nordrhein-westfalen", "bayern", "hessen"]), equalMax: 98, sharedMax: 3_400, ownMin: 90 },
@@ -33,10 +33,10 @@ const KINDS: Readonly<Record<string, Kind>> = {
   fuel: { file: "fuel/[slug].astro", subjects: of("fuel", [AUTOHOF_FUEL_SLUG, "aral-fulda-hauptstrasse-wcmsxofnfs"]), equalMax: 82, sharedMax: 11_400, ownMin: 2_600 },
 };
 
-/** The words a reader sees in the page's body: without scripts, templates and the sources' credit lines, which are each source's own. */
+/** The words a reader sees in the page's body: without scripts, templates and the lines of sources, which are each source's own. */
 function wordsOf(html: string): readonly string[] {
   const main = /<main[\s\S]*<\/main>/u.exec(html)?.[0] ?? "";
-  const seen = main.replace(/<(script|style|svg|template|noscript)\b[\s\S]*?<\/\1>/gu, " ").replace(/<details class="sources[\s\S]*?<\/details>/gu, " ").replace(/<p class="credit[\s\S]*?<\/p>/gu, " ");
+  const seen = main.replace(/<(script|style|svg|template|noscript)\b[\s\S]*?<\/\1>/gu, " ").replace(/<footer class="sources__line[\s\S]*?<\/footer>/gu, " ");
   return seen.split(/<[^>]*>/u).map((x) => x.replace(/\s+/gu, " ").trim()).filter((x) => /\p{L}/u.test(x));
 }
 
@@ -72,7 +72,7 @@ describe.each(Object.entries(KINDS))("the pages of a %s", (name, kind) => {
 
   it("say what holds of the object before the sources and the jumps, each sentence once", () => {
     for (const { path, html } of pages.get(name) ?? []) {
-      const block = /id="page-first"[\s\S]*?(?=<nav class="jumps"|<p class="pagefirst__sources"|$)/u.exec(html)?.[0] ?? "";
+      const block = /id="page-first"[\s\S]*?(?=<nav class="jumps"|<footer class="sources__line"|$)/u.exec(html)?.[0] ?? "";
       const lead = /<p class="lead[^"]*">[\s\S]*?<\/p>/u.exec(block)?.[0] ?? "";
       const said = text(first(lead, "p") ?? { text: "" }).trim();
       expect(said, path).not.toBe("");

@@ -117,7 +117,7 @@ describe("the networks near", () => {
   });
   it("in every language: the condition whole, no mark and no bracket left of the day", () => {
     for (const lang of LIVE_LANGS) {
-      const note = (readDates: readonly unknown[]): string => all(block([network({ network: "hb", readDates })], {}, lang).html, ".pcard__note").map(text).join("");
+      const note = (readDates: readonly unknown[]): string => all(block([network({ network: "hb", readDates })], {}, lang).html, `.credit__note[lang="${lang}"]`).map(text).join("");
       const [dated, bare] = [note(READ), note([])];
       expect(bare, lang).toContain("VMZ Bremen");
       expect(bare, lang).not.toMatch(/[{}]|\(\s*\)| [.,]| {2}/u);

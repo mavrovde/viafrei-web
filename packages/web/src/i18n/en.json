@@ -105,7 +105,6 @@
     "heading": "Sources and trust",
     "lead": "Every figure carries the source that permits it — verbatim and untranslated, on the tile that shows it.",
     "creditsLabel": "The sources of the figures on this page",
-    "creditsShow": "Show all {n} credit lines",
     "licenceText": "licence text",
     "notAnswered": {
       "heading": "What we do not answer",
@@ -207,8 +206,7 @@
     "more": "2 more questions and a limit",
     "answer": {
       "label": "ViaFrei answered",
-      "asOf": "As of {asOf}",
-      "again": "Also from the sources above:"
+      "asOf": "As of {asOf}"
     },
     "limitLabel": "To be honest",
     "moments": {

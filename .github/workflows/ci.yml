@@ -280,6 +280,8 @@ jobs:
         run: bash scripts/changes.test.sh
       - name: Pins (images.pin parses; pins.sh self-test)
         run: bash scripts/pins.sh lint && bash scripts/pins.test.sh
+      - name: The releases before a release are found and carried (self-test)
+        run: bash scripts/carry-previous.test.sh
       - name: Contrast (every declared pair, both themes) and its self-test
         run: node scripts/web-contrast.mjs && bash scripts/web-contrast.test.sh
       - name: The site reads no database, the tile route is internal, and the self-test
@@ -392,24 +394,6 @@ jobs:
           sparse-checkout: |
             /*
             !/packages/web/e2e/__screenshots__/
-      - name: GHCR_READ_TOKEN must be set
-        env:
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
-          ACTOR: ${{ github.actor }}
-        run: |
-          if [ -z "$GHCR_READ_TOKEN" ]; then
-            if [ "$ACTOR" = "dependabot[bot]" ]; then
-              echo "::error::GHCR_READ_TOKEN is not visible to this Dependabot pull request: Dependabot runs read Dependabot secrets, not Actions secrets. Add GHCR_READ_TOKEN under Settings > Secrets and variables > Dependabot (docs/RELEASING.md)."
-            else
-              echo "::error::the repository secret GHCR_READ_TOKEN is not set (a pull request from a fork never sees it); the private carry pin of images.pin cannot be pulled (docs/RELEASING.md)"
-            fi
-            exit 1
-          fi
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_READ_TOKEN }}
       - name: Every version tag of images.pin still names its pinned digest
         run: bash scripts/pins.sh check
       # The database migrated from empty by the pinned viafrei-database, the pinned viafrei-api on

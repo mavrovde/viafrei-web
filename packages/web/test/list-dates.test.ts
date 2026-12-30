@@ -92,9 +92,9 @@ describe("the dates of a list, and which date is whose", () => {
     const r = blockRead({ data: { lorry: { networks: [network], longLorryRoads: [], longCreditedFamilies: [], note: null, odblOffer: null } }, meta: { attribution: [], generatedAt: NOW.toISOString() } });
     for (const lang of LIVE_LANGS) {
       const said = fill(BLOCKS_COPY[lang].place.lorry.hbCondition, { date: calendarDay("2026-10-18", lang) });
-      expect(text(first(placeLorry(lang, r).html, "p.pcard__note")!), lang).toContain(said);
+      expect(text(first(placeLorry(lang, r).html, "p.credit--note")!), lang).toContain(said);
     }
-    expect(text(first(placeLorry("en", r).html, "p.pcard__note")!)).toContain("18 October 2026");
+    expect(text(first(placeLorry("en", r).html, "p.credit--note")!)).toContain("18 October 2026");
   });
   it("says it apart from a publisher's date in every language", () => {
     for (const lang of LIVE_LANGS) {

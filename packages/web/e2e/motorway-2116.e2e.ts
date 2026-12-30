@@ -201,7 +201,10 @@ describe("the assistant block on a motorway page (#716 C2)", () => {
       const n = (block.match(/<q class="pcard__q">/g) ?? []).length;
       expect(n).toBeGreaterThanOrEqual(2);
       expect(n).toBeLessThanOrEqual(3);
-      expect((block.match(/class="motorway__src"/g) ?? []).length).toBe(n);
+      // each answered, and the sources of the answers in the block's one closed line (owner 2026-12-30)
+      expect((block.match(/class="motorway__answer"/g) ?? []).length).toBe(n);
+      expect(all(block, ".sources__line").length).toBe(1);
+      expect(all(block, ".sources__line p.credit a").length).toBeGreaterThan(0);
       // the planned closures and their signed detour (#716 D)
       expect(r.body).toContain('id="mwk-planned"');
       expect(r.body).toContain("U 12");

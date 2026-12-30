@@ -211,17 +211,7 @@ updates or deletes one.
 ## Owner setup, once
 
 - **Actions may create pull requests** (Settings, Actions, General, Workflow permissions).
-- **Read access to the carried image: `GHCR_READ_TOKEN`.** The `carry` pin of `images.pin` names
-  a private image of another repository, so the two jobs that read it (`Stack`, whose
-  `pins.sh check` resolves every pin, and release.yml's `publish`, which carries its assets) log in
-  with `GHCR_READ_TOKEN`, never with the workflow's `GITHUB_TOKEN`. No suite job reads it: the tests
-  replay recorded answers of the retired app (viafrei-web#53). It is a classic personal access
-  token with the `read:packages` scope only and an expiry date, used for nothing but that read,
-  and it is set both as an Actions secret and as a Dependabot secret (Dependabot's pull requests
-  read only Dependabot secrets). A missing token fails the job by name (`GHCR_READ_TOKEN must be
-  set`) before anything is pulled. `viafrei-database` and `viafrei-api` are public. Release.yml
-  pushes and reads this repository's own image, and for that `GITHUB_TOKEN` is right.
-- **Secrets:** `GHCR_READ_TOKEN` and `SONAR_TOKEN`, each also as a Dependabot secret.
+- **Secrets:** `SONAR_TOKEN`, also as a Dependabot secret.
   A missing token fails its job with a message naming the secret; it never passes as a skip.
 - **SonarCloud:** project `mavrovde_viafrei-web` in organisation `mavrovde`, automatic analysis off.
 - **The rulesets above, and branch protection with the required checks.**
@@ -244,13 +234,24 @@ git commit -am "chore(release): lastmod" && git push
 gh workflow run pre-release.yml --ref <that branch>   # last: a later commit needs a new run
 ```
 
+## The browser files of the releases before
+
+A page names its browser files by their content, and a page of an earlier release may still be open in a browser or
+stored by a search engine. So a release keeps serving the files of the releases before it for 14 days. Nobody names
+them: `scripts/carry-previous.sh` finds the newest published release below the version being released, takes its image
+by the digest its tag names, checks its signature and copies its files. That image brings what it carried itself; where
+its list does not name the release before it, that release is taken too, three at most. A release that finds no earlier
+one, or cannot read it, is refused. Before the tags move, `scripts/carried-stylesheet.sh` asks the built image for the
+stylesheets of the releases it carried.
+
+Only a file that was sent may be kept by a browser or a cache in front: any other answer under `/_a/` is `no-store`
+(`packages/web/src/server/assets.ts`).
+
 ## The pins (`images.pin`)
 
 `images.pin` is the one file naming the released images this repository depends on, each by
 version tag AND digest:
 
-- `carry`: an earlier image whose hashed site asset files the release build keeps serving for
-  14 days (`scripts/carry-previous.sh`).
 - `database`: the viafrei-database image that migrates the stack's throwaway database.
 - `api`: the viafrei-api release the stack runs. The site's client, `packages/web/src/generated/api-operations.ts`,
   is generated from the contract of a release with

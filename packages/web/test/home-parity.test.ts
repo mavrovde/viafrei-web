@@ -173,7 +173,7 @@ describe("the fuel tile: GET /v1/fuel/national", () => {
       // word for word; then the gazetteer's line for the towns (the answer's `meta.attribution`, prices first)
       const credits = [...tile.matchAll(/<p class="credit[^"]*"[^>]*>[\s\S]*?<\/p>/gu)].map((m) => m[0]);
       expect(credits).toHaveLength(2);
-      expect(credits[0]).toMatch(/^<p class="credit credit--fuel" lang="de">/u);
+      expect(credits[0]).toMatch(/^<p class="credit credit--fuel" lang="de"[ >]/u);
       expect(plain(/<a [^>]*>([\s\S]*?)<\/a>/u.exec(credits[0]!)?.[1] ?? "")).toBe(CREDIT);
       expect(all(credits[0]!, "a.credit__licence").map((e) => e.attrs["href"])).toContain("https://creativecommons.org/licenses/by/4.0/");
       expect(plain(/<span class="credit__note">([\s\S]*?)<\/span>/u.exec(credits[0]!)?.[1] ?? "")).toBe(MTSK);

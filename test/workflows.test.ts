@@ -433,27 +433,23 @@ describe("the workflows", () => {
     }
   });
 
-  it("pull the private viafrei-app only for the carry pin, with GHCR_READ_TOKEN behind a check that the secret is set", () => {
+  it("read no private image: this repository's own token pushes its image, and the releases before it are found by the script (#358)", () => {
     const ci = text("ci.yml");
-    // the Stack job alone: `pins.sh check` reads the private carry pin; the suite jobs read recordings (viafrei-web#53)
-    const logins = ci.split("docker/login-action@").length - 1;
-    expect(logins).toBe(1);
-    expect(job(ci, "stack")).toContain("password: ${{ secrets.GHCR_READ_TOKEN }}");
-    expect(ci.split("password: ${{ secrets.GHCR_READ_TOKEN }}").length - 1).toBe(logins);
-    expect(ci.split("- name: GHCR_READ_TOKEN must be set").length - 1).toBe(logins);
+    expect(ci).not.toContain("docker/login-action@");
     expect(ci, "a job asks for packages it no longer reads").not.toMatch(/packages: read/u);
-    expect(ci).not.toContain("Manage Actions access");
-    // release.yml pushes and reads this repository's own image: there GITHUB_TOKEN is right; the
-    // publish job's carry (viafrei-web#36) alone pulls the private viafrei-app, with GHCR_READ_TOKEN
-    // behind the same check, and the publish job logs in again to push
     const r = text("release.yml");
-    expect(r.split("password: ${{ secrets.GITHUB_TOKEN }}").length - 1).toBe(4);
-    expect(r.split("password: ${{ secrets.GHCR_READ_TOKEN }}").length - 1).toBe(1);
-    expect(r.split("- name: GHCR_READ_TOKEN must be set").length - 1).toBe(1);
+    expect(ci + r).not.toContain("GHCR_READ_TOKEN");
+    expect(r.split("password: ${{ secrets.GITHUB_TOKEN }}").length).toBe(r.split("docker/login-action@").length);
     const pub = job(r, "publish");
-    expect(pub.indexOf("- name: GHCR_READ_TOKEN must be set")).toBeLessThan(pub.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}"));
-    expect(pub.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}")).toBeLessThan(pub.indexOf("scripts/carry-previous.sh"));
+    // a signature is checked before an image is carried, and the build is given what the script found
+    const order = ["docker/login-action@", "sigstore/cosign-installer@", "scripts/carry-previous.sh", "- id: build\n"].map((x) => pub.indexOf(x));
+    expect(order.every((x) => x > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(pub).toContain("WEB_ASSETS_PREVIOUS=${{ steps.carry.outputs.refs }}");
+    // the built image is asked for their stylesheets before a tag names it
+    const verify = r.indexOf("bash scripts/carried-stylesheet.sh");
+    expect(verify).toBeGreaterThan(r.indexOf("scripts/image-smoke.sh"));
+    expect(verify).toBeLessThan(r.indexOf("imagetools create"));
     // the pre-release run reads recordings of the retired app, never the app (viafrei-web#53), and holds no secret
     const pre = text("pre-release.yml");
     expect(pre).not.toMatch(/secrets\./u);

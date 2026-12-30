@@ -105,7 +105,6 @@
     "heading": "Bronnen en vertrouwen",
     "lead": "Elk cijfer draagt de bron die het toestaat — letterlijk en onvertaald, op de tegel die het toont.",
     "creditsLabel": "De bronnen van de cijfers op deze pagina",
-    "creditsShow": "{n, plural, one {De # bronregel tonen} other {Alle # bronregels tonen}}",
     "licenceText": "licentietekst",
     "notAnswered": {
       "heading": "Wat we niet beantwoorden",
@@ -207,8 +206,7 @@
     "more": "Nog twee vragen en een grens",
     "answer": {
       "label": "ViaFrei antwoordde",
-      "asOf": "Bijgewerkt: {asOf}",
-      "again": "Ook uit de bronnen hierboven:"
+      "asOf": "Bijgewerkt: {asOf}"
     },
     "limitLabel": "Eerlijk gezegd",
     "moments": {

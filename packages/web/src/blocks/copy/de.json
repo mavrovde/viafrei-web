@@ -46,9 +46,27 @@
   },
   "sources": {
     "old": "Stand {t}, möglicherweise veraltet",
-    "credits": "Daten: {list}",
     "creditsMore": "Quellen und Lizenzen",
-    "overview": "Quellen dieser Übersicht"
+    "creditsNotes": "Quellen, Lizenzen und Hinweise",
+    "caution": {
+      "unverified": "ungeprüfte Messwerte",
+      "uncertain": "kann ungenau, unvollständig oder veraltet sein",
+      "no_warranty": "ohne Gewähr",
+      "may_change": "kurzfristig geplant, oft geändert",
+      "no_permit": "ersetzt weder Genehmigung noch Streckenkontrolle",
+      "permit_needed": "keine Erlaubnis",
+      "signs_decide": "es gilt die Beschilderung vor Ort",
+      "not_for_navigation": "nicht zur Navigation",
+      "consumer_only": "nur zur Verbraucherinformation",
+      "read_time": "Zeit unseres Abrufs, nicht der Messung",
+      "zone_unknown": "keine Umweltzone bekannt, Plakette kann trotzdem nötig sein; es gilt die Beschilderung"
+    },
+    "about": {
+      "works": "Kurzzeitbaustellen",
+      "heavy": "Schwertransporte",
+      "lorry": "Lkw-Angaben",
+      "data": "Angaben"
+    }
   },
   "refreshed": {
     "ago": "aktualisiert {t}",
@@ -449,7 +467,6 @@
       "desc": "Die {road} von {a} bis {b}, schematisch über ihre Anschlussstellen gezeichnet, mit den gemeldeten Sperrungen, Baustellen und Staus.",
       "schematic": "Schematisch: Die Linie verbindet die Punkte der Location Code List in ihrer Reihenfolge – nicht maßstabsgetreu, keine Navigationskarte. Wo die Liste eine Lücke hat, ist auch die Linie unterbrochen.",
       "gap": "Unterbrochen zwischen {a} und {b}: Dazwischen führt die Location Code List keinen Verlauf, deshalb zeichnen wir keine Linie.",
-      "sources": "Quellen der Karte",
       "legend": "Legende",
       "closure": "Sperrung",
       "roadworks": "Baustelle",
@@ -491,7 +508,6 @@
       "address": "Adresse",
       "how": "So verbinden Sie ihn",
       "example": "Zum Beispiel",
-      "source": "Quelle: {s}",
       "qJams": "Gibt es gerade Stau auf der {road}?",
       "aJams": "Ja, {jams}. Zuerst: {where} (Stand {t}).",
       "delay": "+{m} min",
@@ -2005,7 +2021,6 @@
     "free": "frei",
     "noLive": "Dieser Betreiber veröffentlicht keinen Live-Status: Ob ein Ladepunkt frei ist, ist unbekannt.",
     "nearCharging": "Ladestationen in der Nähe",
-    "sources": "Quellen",
     "occupied": "belegt",
     "outOfOrder": "außer Betrieb",
     "staleOnly": "Status von {t} — möglicherweise veraltet",
@@ -2071,7 +2086,6 @@
     "more": "Weitere Meldungen: {n}",
     "stand": "Stand {t}",
     "places": "Orte an der {road}",
-    "sources": "Quellen",
     "title": "{road} {place}: Sperrung, Baustelle aktuell",
     "titleNoPlace": "{road}: Sperrung, Baustelle aktuell",
     "facts": {

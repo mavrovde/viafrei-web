@@ -100,10 +100,10 @@ describe("the line after a list", () => {
     expect(first(foldAfter(exit, "jams", 12, 40, 12, 5), ".pager")?.attrs.class).toBe("pcard__more pcard__more--rows pager");
   });
   it("a phone that shows fewer rows has its own words; one that shows as many has not", () => {
-    const html = foldAfter(ROAD, "jams", 12, 40, 12, 5, "", 3);
+    const html = foldAfter(ROAD, "jams", 12, 40, 12, 5, 3);
     expect(words(html)).toContain("Nächste 19 (6–24 von 40) Nächste 21 (4–24 von 40)");
     expect(html).toContain('data-loaded="19 weitere Einträge geladen" data-loaded-ph="21 weitere Einträge geladen"');
-    for (const phone of [0, 5, 6]) expect(foldAfter(ROAD, "jams", 12, 40, 12, 5, "", phone)).not.toMatch(/phonly|loaded-ph/u);
+    for (const phone of [0, 5, 6]) expect(foldAfter(ROAD, "jams", 12, 40, 12, 5, phone)).not.toMatch(/phonly|loaded-ph/u);
   });
   it("leads to the whole list of a cut card", () => expect(links(wholeListLink("de", "jams"))).toEqual(["Alle Einträge anzeigen -> ?jams=99"]));
 });

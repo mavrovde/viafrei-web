@@ -161,8 +161,8 @@ describe("the parts the city's blocks share", () => {
     const r = answer(null, ["a", "b"]);
     const of = (body: string, read = r, after?: string): string => blockHtml("de", read, NOON, body, new Set(["a"]), after);
     expect(of("")).toBe("");
-    expect(words(of("<p>x</p>"))).toBe("x Daten: Amt a Quellen und Lizenzen Amt a, CC BY 4.0");
-    expect(words(of("<p>x</p>", { ...r, stale: true }, "<p>y</p>"))).toMatch(/^x Stand 12:00, möglicherweise veraltet Daten: Amt a .*CC BY 4\.0 y$/u);
+    expect(words(of("<p>x</p>"))).toBe("x Amt a, CC BY 4.0");
+    expect(words(of("<p>x</p>", { ...r, stale: true }, "<p>y</p>"))).toMatch(/^x Stand 12:00, möglicherweise veraltet Amt a, CC BY 4\.0 y$/u);
   });
   it("two sources of one publisher that say the same line are credited once", () => {
     const line = answer(null, ["a", "b"]).meta.attribution.map((a) => ({ ...a, text: "Stadt, CC BY 4.0" }));

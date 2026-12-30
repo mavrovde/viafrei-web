@@ -46,9 +46,27 @@
   },
   "sources": {
     "old": "Pr. {t}, muligvis forældet",
-    "credits": "Data: {list}",
     "creditsMore": "Kilder og licenser",
-    "overview": "Kilder til denne oversigt"
+    "creditsNotes": "Kilder, licenser og noter",
+    "caution": {
+      "unverified": "ukontrollerede måleværdier",
+      "uncertain": "kan være unøjagtigt, ufuldstændigt eller forældet",
+      "no_warranty": "uden garanti",
+      "may_change": "planlagt med kort varsel, ofte ændret",
+      "no_permit": "erstatter hverken tilladelse eller kontrol af ruten",
+      "permit_needed": "ikke en tilladelse",
+      "signs_decide": "skiltningen på stedet gælder",
+      "not_for_navigation": "ikke til navigation",
+      "consumer_only": "kun til forbrugerinformation",
+      "read_time": "tidspunkt for vores hentning, ikke for målingen",
+      "zone_unknown": "ingen miljøzone kendt af os, et mærkat kan alligevel være nødvendigt; skiltningen gælder"
+    },
+    "about": {
+      "works": "Kortvarige vejarbejder",
+      "heavy": "Tunge transporter",
+      "lorry": "Oplysninger for lastbiler",
+      "data": "Oplysninger"
+    }
   },
   "refreshed": {
     "ago": "opdateret {t}",
@@ -449,7 +467,6 @@
       "desc": "{road} fra {a} til {b}, tegnet skematisk gennem tilslutningsanlæggene, med de meldte spærringer, vejarbejder og køer.",
       "schematic": "Skematisk: linjen forbinder punkterne i Location Code List i deres rækkefølge – ikke målfast, intet navigationskort. Hvor listen har et hul, er linjen også afbrudt.",
       "gap": "Afbrudt mellem {a} og {b}: Location Code List angiver intet forløb derimellem, så vi tegner ingen linje dér.",
-      "sources": "Kortets kilder",
       "legend": "Signaturforklaring",
       "closure": "Spærring",
       "roadworks": "Vejarbejde",
@@ -491,7 +508,6 @@
       "address": "Adresse",
       "how": "Sådan forbinder du den",
       "example": "For eksempel",
-      "source": "Kilde: {s}",
       "qJams": "Er der kø på {road} lige nu?",
       "aJams": "Ja, {jams}. Først: {where} (pr. {t}).",
       "delay": "+{m} min.",
@@ -2005,7 +2021,6 @@
     "free": "ledig",
     "noLive": "Denne operatør offentliggør ingen live-status: om et ladepunkt er ledigt, er ukendt.",
     "nearCharging": "Ladestationer i nærheden",
-    "sources": "Kilder",
     "occupied": "optaget",
     "outOfOrder": "ude af drift",
     "staleOnly": "status fra {t} — måske forældet",
@@ -2071,7 +2086,6 @@
     "more": "Flere meldinger: {n}",
     "stand": "Status {t}",
     "places": "Steder ved {road}",
-    "sources": "Kilder",
     "title": "{road} {place}: aktuelle spærringer og vejarbejde",
     "titleNoPlace": "{road}: aktuelle spærringer og vejarbejde",
     "facts": {

@@ -4,6 +4,7 @@ import { RAIL_INFRAGO } from "../../generated/rail-infrago.js";
 import { VG2500_CREDIT_DE } from "../../generated/vg2500.js";
 import type { Attribution } from "../../shared/answer-meta.js";
 import { creditLines, oncePerFamily } from "../../shared/credit-lines.js";
+import { sourcesLineHtml } from "../../lib/sources-line.js";
 import { datedCredit } from "../../site/attribution-year.js";
 import type { Lang } from "../../site/pages.js";
 import { withEntryLink } from "../../site/source-entry.js";
@@ -51,14 +52,15 @@ export function overlayCredits(lang: Lang, x: Drawn): Readonly<Record<string, st
   const of = (key: string): string => {
     const l = layersOf(key);
     const drawn = x.roads.map((r) => drawnAs(r, l)).filter((d) => d !== null);
-    return [
+    // the script writes it into the page as it is, so it is the finished line
+    return sourcesLineHtml(lang, [
       baseCredit(lang),
       drawn.length > 0 ? x.lines.lines : "",
       drawn.some((d) => d !== "line") ? x.lines.states : "",
       l.rail && RAIL_INFRAGO.d !== "" ? withEntryLink(lang, RAIL_INFRAGO_CREDIT_DE) : "",
       l.rail && x.stations > 0 ? x.lines.stations : "",
       l.warn && x.kreise > 0 ? x.lines.warn : "",
-    ].join("");
+    ].join(""));
   };
   return Object.fromEntries(LAYER_KEYS.map((key) => [key, of(key)]));
 }

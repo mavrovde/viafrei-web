@@ -180,7 +180,6 @@ legal__box
 legal__note
 live-ask
 live-ask__answer
-live-ask__credit
 live-ask__cta
 mobile-hide
 moment__answer
@@ -331,7 +330,6 @@ placepos__privacy-t
 plainlist
 qa
 qa-answer
-qa-answer__credits
 qa-answer__head
 qa-answer__note
 qa-answer__offer
@@ -514,11 +512,13 @@ vf-spot
 examples-more
 lmap
 lmap-slot
-credits__more
-qa-answer__again
 # viafrei-web#13: the classes the site's renderers of viafrei-api's answers write (src/home, src/blocks), the main app's digest names carried over.
 credit--note
 sources__line
+sources__list
+sources__note
+sources__notice
+sources__view
 motorway-top__h
 motorway-top__cta
 motorway__foot
@@ -860,7 +860,6 @@ motorway__landmark
 motorway__layer
 motorway__nojs
 motorway__rules
-motorway__src
 motorway__subhead
 motorway__thumb
 mw-ends
@@ -895,7 +894,6 @@ stlive__roadlist
 stlive__nearby
 stlive__stops
 stlive__around
-stpage__sources
 stpage__jump
 # the station page's first block, the head of its live part, its stops map and its charging filter bar, in today's classes
 evf__acts
@@ -1017,8 +1015,6 @@ roadpage__facts
 roadpage__more
 roadpage__places
 roadpage__sources
-pagesources
-pagesources__list
 samerows
 stlive__back
 fuel-nat__row
@@ -1032,7 +1028,6 @@ fuel-nat__qualifier
 mwi-sprite
 pcard__refresh
 pager__end
-lmap__sa-licence
 sid-gate__accept
 sid-gate__btn
 sid-gate__forget
@@ -1101,7 +1096,6 @@ pcard__phonly
 pcard__wideonly
 pcard__more--rows
 stlive__display
-stpage__keep
 tpf__fold
 # the same blocks, unstyled: the main app's digest names carried over for parity, or hooks the tests read as structure (a row's relation, an entry's kind, a card's part).
 motorway__radios

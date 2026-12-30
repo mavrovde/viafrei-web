@@ -350,7 +350,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "open data (Autobahn GmbH)"
     },
     {
       "id": "delfi_rt_tu",
@@ -363,7 +364,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY-SA"
     },
     {
       "id": "vbb_rt",
@@ -376,7 +378,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "vrn_rt",
@@ -389,7 +392,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "vbn_siri_et",
@@ -402,7 +406,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_connect_gtfs",
@@ -415,7 +420,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_connect_gtfs_rt",
@@ -428,7 +434,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "bfrk_spnv",
@@ -441,7 +448,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "bfrk_oepnv",
@@ -454,7 +462,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "dresden_bf_haltestellen",
@@ -467,7 +476,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "muenster_bf_haltestellen",
@@ -480,7 +490,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "vbb_haltestellenzugaenge",
@@ -493,7 +504,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "tuc_vdv462",
@@ -506,7 +518,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "ODbL 1.0"
     },
     {
       "id": "osm_streets",
@@ -519,7 +532,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "ODbL 1.0"
     },
     {
       "id": "osm_speed_cameras",
@@ -532,7 +546,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "ODbL 1.0"
     },
     {
       "id": "osm_underground_stations",
@@ -545,7 +560,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "ODbL 1.0"
     },
     {
       "id": "delfi_rt_sa",
@@ -558,7 +574,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY-SA 4.0"
     },
     {
       "id": "delfi_siri_sx",
@@ -571,7 +588,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY-SA 4.0"
     },
     {
       "id": "delfi_siri_et",
@@ -584,7 +602,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY-SA"
     },
     {
       "id": "delfi_static",
@@ -597,7 +616,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "tankerkoenig",
@@ -610,7 +630,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0 plus the MTS-K purpose limitation"
     },
     {
       "id": "db_timetables",
@@ -623,7 +644,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "dbinfrago_streckennetz",
@@ -636,7 +658,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "db_stada",
@@ -649,7 +672,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "db_fasta",
@@ -662,7 +686,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "dwd",
@@ -675,7 +700,8 @@
       "condition": null,
       "altered": "Datenbasis: Deutscher Wetterdienst, zusammengefasst",
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "dwd_road",
@@ -688,7 +714,8 @@
       "condition": "Die Daten der Glättemeldeanlagen stellen ungeprüfte Punktmessungen dar und spiegeln nicht die Verhältnisse auf einem Straßenabschnitt wider. Es besteht kein Anspruch auf regelmäßige und vollständige Datenlieferungen.",
       "altered": "Datenbasis: Deutscher Wetterdienst, zusammengefasst. Datenquelle: BMVBS und Straßenbauverwaltungen der Länder",
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "geonames",
@@ -701,7 +728,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "bkg_gvisys",
@@ -735,7 +763,8 @@
           "text": ", Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
           "href": null
         }
-      ]
+      ],
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "destatis_gv_laender",
@@ -748,7 +777,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "delfi_zhv",
@@ -761,7 +791,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "osm",
@@ -774,7 +805,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "ODbL 1.0"
     },
     {
       "id": "mobilithek_nms_events",
@@ -784,7 +816,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_bab_messages",
@@ -794,7 +827,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "GeoNutzV"
     },
     {
       "id": "bast_lcl",
@@ -807,7 +841,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_roadworks_bast",
@@ -820,7 +855,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_roadworks_ald_ni",
@@ -830,7 +866,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_traffic_bw",
@@ -843,7 +880,8 @@
       "condition": "Amtliche Meldungen des Verkehrswarndienstes der Landesmeldestelle Baden-Württemberg, veröffentlicht auf Grundlage der Rahmenrichtlinie für den Verkehrswarndienst (RVWD); Nutzungsbedingung ist die RVWD. Der Meldungstext wird ungekürzt und nur aktuell wiedergegeben.",
       "altered": null,
       "verbatim": true,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_traffic_berlin",
@@ -856,7 +894,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_viz_berlin",
@@ -869,7 +908,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_traffic_koeln_events",
@@ -879,7 +919,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_traffic_sh",
@@ -889,7 +930,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "mobilithek_traffic_hannover",
@@ -899,7 +941,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "mobilithek_roadworks_bremen",
@@ -912,7 +955,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_traffic_ruesselsheim",
@@ -922,7 +966,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "GeoNutzV"
     },
     {
       "id": "mobilithek_roadworks_nlstbv",
@@ -932,7 +977,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_traffic_kassel",
@@ -945,7 +991,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_park_kassel_static",
@@ -958,7 +1005,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_park_kassel_dyn",
@@ -971,7 +1019,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_bridges_sh",
@@ -981,7 +1030,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_roadworks_bayern",
@@ -991,7 +1041,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "GeoNutzV"
     },
     {
       "id": "mobilithek_roadworks_mv",
@@ -1001,7 +1052,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "GeoNutzV"
     },
     {
       "id": "mobilithek_roadworks_mv_planned",
@@ -1011,7 +1063,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "GeoNutzV"
     },
     {
       "id": "mobilithek_detours_nrw",
@@ -1021,7 +1074,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_roadworks_nrw_lvz",
@@ -1031,7 +1085,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_los_nrw",
@@ -1041,7 +1096,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "GeoNutzV"
     },
     {
       "id": "mobilithek_los_nrw_lanes",
@@ -1051,7 +1107,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "GeoNutzV"
     },
     {
       "id": "mobilithek_traffic_lms_berlin",
@@ -1061,7 +1118,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_h2_stations",
@@ -1074,7 +1132,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_speed_aachen",
@@ -1087,7 +1146,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_speed_duesseldorf",
@@ -1097,7 +1157,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_speed_karlsruhe",
@@ -1110,7 +1171,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_speed_koeln",
@@ -1120,7 +1182,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_speed_bottrop",
@@ -1130,7 +1193,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_speed_konstanz",
@@ -1143,7 +1207,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_traffic_leipzig",
@@ -1156,7 +1221,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_roadworks_ald_sn",
@@ -1169,7 +1235,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_sperrinfosys_sn",
@@ -1182,7 +1249,8 @@
       "condition": "Für die Richtigkeit und Vollständigkeit der Angaben sind die angeschlossenen, jeweils zuständigen Verkehrsbehörden verantwortlich.",
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_ald_14d",
@@ -1192,7 +1260,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_RESTRICTED_USE_FREE_OF_CHARGE"
     },
     {
       "id": "toll_collect_sid",
@@ -1202,7 +1271,8 @@
       "condition": "Lkw-Stellplatzbelegung: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek. Die Angaben können ungenau, unvollständig oder veraltet sein; keine Gewähr. Es gelten die Nutzungsbedingungen, Abschnitt 2: https://viafrei.de/terms#sid",
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": null
     },
     {
       "id": "mobilithek_roadworks_akd",
@@ -1212,7 +1282,8 @@
       "condition": "Geplante Arbeitsstellen kürzerer Dauer werden kurzfristig geplant und oft geändert; sie ersetzen weder eine Genehmigung für Großraum- und Schwertransporte noch die Wegkontrolle vor Fahrtantritt.",
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_RESTRICTED_USE_FREE_OF_CHARGE"
     },
     {
       "id": "mobilithek_routing_bab",
@@ -1222,7 +1293,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "mobilithek_routing_bayern",
@@ -1232,7 +1304,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "GeoNutzV"
     },
     {
       "id": "mobilithek_routing_dvl_ni",
@@ -1242,7 +1315,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_roadworks_he",
@@ -1252,7 +1326,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "GeoNutzV"
     },
     {
       "id": "mobilithek_roadworks_he_gesammelt",
@@ -1262,7 +1337,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "GeoNutzV"
     },
     {
       "id": "mobilithek_roadworks_ald_th",
@@ -1272,7 +1348,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "GeoNutzV"
     },
     {
       "id": "mobilithek_traffic_nrw",
@@ -1282,7 +1359,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_traffic_nrw_einzel",
@@ -1292,7 +1370,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_traffic_hamburg",
@@ -1302,7 +1381,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "polizei_hamburg_lms",
@@ -1312,7 +1392,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_truckpark_static_geonutzv",
@@ -1322,7 +1403,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "GeoNutzV"
     },
     {
       "id": "mobilithek_afir_ecomovement",
@@ -1335,7 +1417,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_afir_enbw_stat",
@@ -1348,7 +1431,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_afir_tesla_dyn",
@@ -1358,7 +1442,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_vw_dyn",
@@ -1368,7 +1453,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_tesla_stat",
@@ -1378,7 +1464,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_vw_stat",
@@ -1388,7 +1475,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_enbw_dyn",
@@ -1401,7 +1489,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_afir_ecomovement_dyn",
@@ -1414,7 +1503,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_afir_eclearing_stat",
@@ -1424,7 +1514,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_eclearing_dyn",
@@ -1434,7 +1525,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_pump_stat",
@@ -1444,7 +1536,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_edri_stat",
@@ -1454,7 +1547,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_edri_dyn",
@@ -1464,7 +1558,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "mobilithek_afir_audi_stat",
@@ -1474,7 +1569,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_audi_dyn",
@@ -1484,7 +1580,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_enerando_dyn",
@@ -1494,7 +1591,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "mobilithek_afir_enio_stat",
@@ -1504,7 +1602,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_enio_dyn",
@@ -1514,7 +1613,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_evprice_stat",
@@ -1524,7 +1624,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_evprice_dyn",
@@ -1534,7 +1635,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_ewe_stat",
@@ -1544,7 +1646,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_ewe_dyn",
@@ -1554,7 +1657,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_gls_stat",
@@ -1567,7 +1671,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_afir_gls_dyn",
@@ -1580,7 +1685,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_afir_gpjoule_stat",
@@ -1590,7 +1696,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_gpjoule_dyn",
@@ -1600,7 +1707,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_gridco_stat",
@@ -1610,7 +1718,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "mobilithek_afir_gridco_dyn",
@@ -1620,7 +1729,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "mobilithek_afir_eround_stat",
@@ -1630,7 +1740,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_eround_dyn",
@@ -1640,7 +1751,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_inergia_stat",
@@ -1650,7 +1762,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_inergia_dyn",
@@ -1660,7 +1773,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_rudnick_stat",
@@ -1670,7 +1784,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_lichtblick_stat",
@@ -1680,7 +1795,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_lichtblick_dyn",
@@ -1690,7 +1806,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_monta_stat",
@@ -1700,7 +1817,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "mobilithek_afir_monta_dyn",
@@ -1710,7 +1828,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_qwello_stat",
@@ -1720,7 +1839,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_qwello_dyn",
@@ -1730,7 +1850,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_road_stat",
@@ -1740,7 +1861,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "mobilithek_afir_road_dyn",
@@ -1750,7 +1872,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "mobilithek_afir_smatrics_stat",
@@ -1760,7 +1883,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_smatrics_dyn",
@@ -1770,7 +1894,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_wirelane_stat",
@@ -1780,7 +1905,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_wirelane_dyn",
@@ -1790,7 +1916,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_chargecloud_stat",
@@ -1800,7 +1927,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_chargecloud_dyn",
@@ -1810,7 +1938,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_vaylens_stat",
@@ -1820,7 +1949,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_vaylens_dyn",
@@ -1830,7 +1960,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_tcbackend_stat",
@@ -1840,7 +1971,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_tcbackend_dyn",
@@ -1850,7 +1982,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_elu_stat",
@@ -1860,7 +1993,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "mobilithek_afir_elu_dyn",
@@ -1870,7 +2004,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "LICENSE_FREE_USE_OPEN_DATA"
     },
     {
       "id": "mobilithek_afir_chargepool",
@@ -1880,7 +2015,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "lizenzfrei (conditionForUse)"
     },
     {
       "id": "mobilithek_afir_eliso_stat",
@@ -1890,7 +2026,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "AFIR Art. 20, keine Lizenz angegeben"
     },
     {
       "id": "mobilithek_afir_eliso_dyn",
@@ -1900,7 +2037,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "AFIR Art. 20, keine Lizenz angegeben"
     },
     {
       "id": "mobilithek_afir_ladenetz_stat",
@@ -1910,7 +2048,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_ladenetz_dyn",
@@ -1920,7 +2059,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_ladebusiness_stat",
@@ -1930,7 +2070,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_afir_ladebusiness_dyn",
@@ -1940,7 +2081,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "bnetza_lsr",
@@ -1953,7 +2095,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "ocpdb_chargecloud",
@@ -1966,7 +2109,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "ocpdb_taubert",
@@ -1979,7 +2123,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_openstation_netex",
@@ -1989,7 +2134,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_openstation_siri_fm",
@@ -1999,7 +2145,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "mobilithek_park_koeln_dyn",
@@ -2009,7 +2156,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_park_nrw_parken",
@@ -2022,7 +2170,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_park_christophorus",
@@ -2035,7 +2184,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_park_christophorus_occ",
@@ -2048,7 +2198,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_park_bosch_dyn",
@@ -2061,7 +2212,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_park_trucklounge",
@@ -2074,7 +2226,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "ODbL 1.0"
     },
     {
       "id": "mobilithek_park_trucklounge_occ",
@@ -2087,7 +2240,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "ODbL 1.0"
     },
     {
       "id": "mobilithek_park_nrw_pr",
@@ -2100,7 +2254,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY-SA"
     },
     {
       "id": "mobilithek_park_bosch_static",
@@ -2113,7 +2268,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_park_koeln_static",
@@ -2123,7 +2279,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_park_thiersheim_static",
@@ -2136,7 +2293,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "hamburg_park_ride",
@@ -2149,7 +2307,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "hamburg_parkhaeuser",
@@ -2162,7 +2321,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "hh_bauweiser",
@@ -2175,7 +2335,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "hh_verkehrskameras",
@@ -2188,7 +2349,8 @@
       "condition": "„… wird die Übertragung ins Internet gelegentlich aus Datenschutzgründen von der Verkehrsleitzentrale unterbunden, sodass die Kamerabilder für Außenstehende nicht zuverlässig 24h am Tag verfügbar sind.“ (Freie und Hansestadt Hamburg)",
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "kiel_baustellen",
@@ -2201,7 +2363,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "sh_baustellen",
@@ -2214,7 +2377,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "sh_umleitungsstrecken",
@@ -2227,7 +2391,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "muenchen_lieferzonen",
@@ -2240,7 +2405,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "muenchen_3l_zonen",
@@ -2253,7 +2419,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "bb_baustellen",
@@ -2266,7 +2433,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "bb_grenzuebergaenge",
@@ -2279,7 +2447,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "freiburg_baustellen",
@@ -2292,7 +2461,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "karlsruhe_tba",
@@ -2305,7 +2475,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "karlsruhe_winterdienst",
@@ -2318,7 +2489,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "aachen_fussgaengerzonen",
@@ -2331,7 +2503,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "frankfurt_lsa",
@@ -2344,7 +2517,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "frankfurt_verkehr",
@@ -2357,7 +2531,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "berlin_umweltzone",
@@ -2367,7 +2542,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "aachen_umweltzone",
@@ -2380,7 +2556,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "duisburg_umweltzone",
@@ -2393,7 +2570,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 3.0 DE"
     },
     {
       "id": "bochum_umweltzone",
@@ -2406,7 +2584,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "essen_umweltzone",
@@ -2419,7 +2598,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "essen_geschwindigkeit",
@@ -2432,7 +2612,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "uba_umweltzonen",
@@ -2445,7 +2626,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "muenchen_umweltzone",
@@ -2458,7 +2640,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "berlin_planb",
@@ -2468,7 +2651,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "duisburg_baustellen",
@@ -2481,7 +2665,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 3.0 DE"
     },
     {
       "id": "aachen_baustellen",
@@ -2494,7 +2679,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "ingolstadt_baustellen",
@@ -2507,7 +2693,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "koeln_baustellen",
@@ -2517,7 +2704,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "stuttgart_baustellen",
@@ -2530,7 +2718,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "muenster_baustellen",
@@ -2543,7 +2732,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "dortmund_baustellen",
@@ -2553,7 +2743,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "muenchen_baustellen",
@@ -2566,7 +2757,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "hh_emobility",
@@ -2579,7 +2771,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "hh_verkehrslage",
@@ -2592,7 +2785,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "bonn_verkehrslage",
@@ -2605,7 +2799,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY"
     },
     {
       "id": "hh_verkehrszaehlung",
@@ -2618,7 +2813,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "berlin_verkehrsdetektion",
@@ -2631,7 +2827,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "hh_reisebusparkplaetze",
@@ -2644,7 +2841,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "hh_bedarfsumleitungen",
@@ -2657,7 +2855,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "hh_parkraum",
@@ -2670,7 +2869,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "hh_lichtsignalanlagen",
@@ -2683,7 +2883,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "hh_tld",
@@ -2696,7 +2897,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "muenster_pls",
@@ -2709,7 +2911,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_park_wuppertal_dyn",
@@ -2719,7 +2922,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_park_wuppertal_static",
@@ -2729,7 +2933,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "mobilithek_park_leipzig_pr_static",
@@ -2742,7 +2947,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_park_leipzig_pr_dyn",
@@ -2755,7 +2961,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_park_wiesbaden_static",
@@ -2768,7 +2975,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_park_wiesbaden_dyn",
@@ -2781,7 +2989,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_park_konstanz_static",
@@ -2794,7 +3003,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_park_konstanz_dyn",
@@ -2807,7 +3017,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "mobilithek_park_trier_static",
@@ -2820,7 +3031,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_park_trier_dyn",
@@ -2833,7 +3045,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "mobilithek_park_dortmund_static",
@@ -2843,7 +3056,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "dortmund_parkhauser",
@@ -2853,7 +3067,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "dortmund_parksensoren",
@@ -2863,7 +3078,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "leipzig_pr_belegung",
@@ -2876,7 +3092,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "leipzig_pr_standorte",
@@ -2889,7 +3106,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "freiburg_parkleitsystem",
@@ -2902,7 +3120,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "freiburg_park_ride",
@@ -2915,7 +3134,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "herrenberg_parkapi",
@@ -2928,7 +3148,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "jena_parkdaten",
@@ -2941,7 +3162,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 3.0 DE"
     },
     {
       "id": "mvv_bus_load",
@@ -2954,7 +3176,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY"
     },
     {
       "id": "vrr_park_ride",
@@ -2967,7 +3190,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY"
     },
     {
       "id": "trk_lkw_parken",
@@ -2980,7 +3204,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "kiel_parkplaetze",
@@ -2993,7 +3218,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "kiel_park_ride",
@@ -3006,7 +3232,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "berlin_park_ride",
@@ -3016,7 +3243,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "frankfurt_behindertenparkplaetze",
@@ -3029,7 +3257,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "parkapi_bw_karlsruhe",
@@ -3042,7 +3271,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "parkapi_bw_freiburg",
@@ -3055,7 +3285,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "parkapi_bw_vrs",
@@ -3068,7 +3299,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "parkapi_bw_mannheim",
@@ -3081,7 +3313,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "parkapi_bw_stuttgart",
@@ -3094,7 +3327,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "parkapi_bw_heidelberg",
@@ -3107,7 +3341,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "parkapi_bw_konstanz",
@@ -3120,7 +3355,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "parkapi_bw_buchen",
@@ -3133,7 +3369,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "parkapi_bw_aalen",
@@ -3146,7 +3383,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "parkapi_bw_ulm",
@@ -3159,7 +3397,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "parkapi_bw_friedrichshafen",
@@ -3172,7 +3411,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "parkapi_bw_herrenberg",
@@ -3185,7 +3425,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "parkapi_bw_vrn",
@@ -3198,7 +3439,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "parkapi_bw_pbw",
@@ -3211,7 +3453,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "parkapi_bw_p_m_bw",
@@ -3224,7 +3467,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "muc_parken_parkhaeuser",
@@ -3237,7 +3481,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "muc_parken_pr",
@@ -3250,7 +3495,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "muc_parken_prognosen",
@@ -3263,7 +3509,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "bemas_bw",
@@ -3276,7 +3523,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "bw_bedarfsumleitungen",
@@ -3286,7 +3534,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "lorry_bast_langlkw",
@@ -3299,7 +3548,8 @@
       "condition": "Die hier vorliegenden Daten erheben keinen Anspruch auf Vollständigkeit oder Richtigkeit. Sie sind auch von keiner rechtlichen oder amtlichen Bedeutung. Die Daten sind weder für Navigation noch für ähnliche Zwecke geeignet.",
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC BY 4.0"
     },
     {
       "id": "lorry_hh_langlkw",
@@ -3312,7 +3562,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "lorry_sevas_nrw",
@@ -3325,7 +3576,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "ODbL 1.0"
     },
     {
       "id": "lorry_ivm_vorrangnetz",
@@ -3338,7 +3590,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "ODbL 1.0"
     },
     {
       "id": "lorry_ivm_beschilderung",
@@ -3351,7 +3604,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "flix_transit",
@@ -3364,7 +3618,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "ODbL 1.0"
     },
     {
       "id": "lorry_hb_durchfahrtshoehen",
@@ -3377,7 +3632,8 @@
       "condition": "Höhen und Gewichte der VMZ Bremen stehen hier so, wie sie veröffentlicht sind (gelesen am Datum im jeweiligen Ergebnis). Verbindlich ist allein die Beschilderung vor Ort; die Daten sind nicht für die Routenführung bestimmt. Fehlt eine Angabe, heißt das nicht, dass keine Beschränkung besteht.",
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "lorry_hb_fuehrungshoehen",
@@ -3390,7 +3646,8 @@
       "condition": "Höhen und Gewichte der VMZ Bremen stehen hier so, wie sie veröffentlicht sind (gelesen am Datum im jeweiligen Ergebnis). Verbindlich ist allein die Beschilderung vor Ort; die Daten sind nicht für die Routenführung bestimmt. Fehlt eine Angabe, heißt das nicht, dass keine Beschränkung besteht.",
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "lorry_koeln_verbindungen",
@@ -3400,7 +3657,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "lorry_koeln_beschraenkungen",
@@ -3410,7 +3668,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "lorry_dresden_verbotszonen",
@@ -3423,7 +3682,8 @@
       "condition": "Lkw-Verbote stehen hier als Information, nicht als Rechtsberatung: wen und wann ein Verbot bindet, sagt allein die Beschilderung vor Ort.",
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "lorry_hh_gst_netz",
@@ -3436,7 +3696,8 @@
       "condition": "Das Großraum- und Schwertransport-Netz hilft beim Antrag in VEMAGS und ist keine Erlaubnis: ein Großraum- oder Schwertransport braucht seine eigene Erlaubnis oder Genehmigung (§ 29 Abs. 3, § 46 Abs. 1 StVO), und es gilt die Beschilderung vor Ort. Das Netz ist die Zusammenstellung des LBV der am häufigsten benötigten Strecken; es nennt keine zulässigen Maße, Gewichte oder Achslasten, und welche Strecke ein Transport fahren darf, legt seine Erlaubnis fest.",
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "lorry_dresden_vorrangrouten",
@@ -3449,7 +3710,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/by-2-0"
     },
     {
       "id": "gbfs_nextbike",
@@ -3459,7 +3721,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "gbfs_donkey",
@@ -3469,7 +3732,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "CC0 1.0"
     },
     {
       "id": "kvb_lifts",
@@ -3479,7 +3743,8 @@
       "condition": "Die Kölner Verkehrs-Betriebe AG stellt die Daten ohne jede Gewähr bereit.",
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "dl-de/zero-2-0"
     },
     {
       "id": "viafrei_rules",
@@ -3489,7 +3754,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "ViaFrei editorial content (informational, not legal advice)"
     },
     {
       "id": "viafrei_watch",
@@ -3499,7 +3765,8 @@
       "condition": null,
       "altered": null,
       "verbatim": false,
-      "parts": null
+      "parts": null,
+      "licenceName": "ViaFrei service metadata (no provider data)"
     }
   ]
 }

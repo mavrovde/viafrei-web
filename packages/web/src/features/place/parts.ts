@@ -1,9 +1,10 @@
 /** What several cards of a place write alike: the lamp, the map links and the age of a row or a card, the credits at its foot. */
-import { type BlockRead, contextOf, creditedFamilies, sourcesFoot, staleSourcesHtml } from "../../blocks/common.js";
+import { type BlockRead, contextOf, creditedFamilies, staleSourcesHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { mapPart } from "../../blocks/map-app.js";
 import { freshHtml, type warningsFreshHtml } from "../../blocks/motorway-card.js";
 import { distanceText } from "../../blocks/place-fuel.js";
+import { overviewOf } from "../../lib/sources-line.js";
 import type { PlaceLorry } from "../../blocks/place-lorry.js";
 import { creditsOf } from "../../shared/credit-lines.js";
 import { arr, isObj, num } from "../../shared/json.js";
@@ -41,7 +42,7 @@ const NEVER_CREDITED = new Set(["tankerkoenig"]);
  * needs), so a card credits its own rows' sources, never another card's.
  */
 export function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null): string {
-  return sourcesFoot(lang, footLines(lang, r, rows, emptyCreditsAll, lorry), lorry?.inBlockCredits ?? "");
+  return footLines(lang, r, rows, emptyCreditsAll, lorry);
 }
 
 /** The credit lines of a card's foot (`footOf`): the families of the rows shown, or every family of an answer with none. */
@@ -53,7 +54,10 @@ export function footLines(lang: Lang, r: BlockRead, rows: readonly unknown[] = [
   const aside = new Set(arr(r.meta.around?.["roadContext"]).map((x) => (isObj(x) ? x["sourceFamily"] : null)));
   const inBlock = lorry?.inBlock ?? new Set<string>();
   const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && !PR_FAMILIES.has(a.family) && !inBlock.has(a.family) && ((emptyCreditsAll && families.size === 0 && !aside.has(a.family)) || families.has(a.family)));
-  return staleSourcesHtml(lang, r, list) + creditsOf(contextOf(lang, r), list);
+  const lines = creditsOf(contextOf(lang, r), list);
+  // no row to say whose sources answered: every one asked for the area, none of whose figures is shown. `listRoadConditions`
+  // names all of them, also those that cover other places (the API states no reach of a source yet)
+  return staleSourcesHtml(lang, r, list) + (rows.length === 0 && families.size === 0 ? overviewOf(lines) : lines);
 }
 
 /** The age of a card's read; none for one that failed, nor for a kept answer past its life, which the card's body says (`staleHtml`). */

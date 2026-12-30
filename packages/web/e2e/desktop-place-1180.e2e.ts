@@ -247,7 +247,6 @@ describe("a place's measured height, 200 kB gzip (#1180 AC 5)", () => {
         // FS3: a folded card's summary is in view and names its publishers
         const summary = page.locator("[data-desk='native'] > details.fold > summary").first();
         expect(await summary.isVisible(), "a folded card's summary stands").toBe(true);
-        expect(await summary.locator(".fold__sources").count(), "its FS3 sources line").toBe(1);
         const doc = await page.evaluate(() => document.documentElement.scrollHeight);
         const html = await (await fetch(url(PLACE[lang]))).text();
         const gz = gzipSync(Buffer.from(html, "utf8")).length;

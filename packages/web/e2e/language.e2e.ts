@@ -14,6 +14,8 @@ import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { shortSource } from "@viafrei/design";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { tt } from "../src/home/copy.js";
 import { LIVE_LANGS, pathFor, type PageId } from "../src/site/pages.js";
 import { listedSources, refreshSourceList, type ListedSource } from "../src/site/source-list.js";
 import { placePath } from "../src/site/places.js";
@@ -39,6 +41,7 @@ const STAND_IN_ATTRIBUTIONS: readonly string[] = [
 
 const PORT = 8806;
 const PAGES: readonly PageId[] = ["start", "connect", "developers", "business", "fuel", "news", "motorways", "404"];
+const LORRY = BLOCKS_COPY.de.place.lorry;
 const VERBATIM: readonly string[] = [
   MTSK_CONSUMER_NOTE,
   // A register line naming the year of retrieval ({Jahr}, #804) is printed with the render's Berlin year.
@@ -49,6 +52,10 @@ const VERBATIM: readonly string[] = [
   // ... and its English form, which the register fixes as well and the API prints on a page it has no words of its own for
   ...Object.values(ATTRIBUTION as Record<string, AppAny>).flatMap((r) => (r.conditionNote?.en === undefined ? [] : [conditionAsRegistered(r.conditionNote.en, "en")])),
   ...Object.values(LICENCE_CATALOGUE as Record<string, AppAny>).map((r) => datedAttribution(r.attribution ?? "", new Date())),
+  // What the site says of a source in its own words: its German text stands beside every translation of it (`ownNoteHtml`).
+  ...[LORRY.notice, LORRY.hbCondition.replace(/ \([^()]*\{date\}[^()]*\)/u, ""), LORRY.banNote, LORRY.heavyTransportNote, BLOCKS_COPY.de.mw.lorry.note, BLOCKS_COPY.de.state.akd.note, tt("de", "tile.lifts.noWarranty")],
+  // the city of Hamburg's own words on its car parks, quoted in German in every language
+  "Diese Echtzeitdaten sind ungeprüft.",
   // The weather card's credit for a summarised DWD warning: German on every card, as the DWD's own words are (#564).
   DWD_SUMMARY_LINE,
   // #1085: the place Ampel credits a slipperiness reason with the road-weather summary line, as the motorway Ampel does

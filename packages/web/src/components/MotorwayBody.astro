@@ -75,7 +75,7 @@ const evSubmit = needsChargingSubmit({ refresh: false, html, swaps: around !== n
 {sprite !== "" && <Fragment set:html={sprite} />}
 {filterBar !== "" && <Fragment set:html={filterBar} />}
 {bar && <script is:inline set:html={motorwayFilterScript(lang)} />}
-{late === null ? <LateError lang={lang} /> : <div class="wrap motorway-page" id="motorway-main" set:html={keepChoicesInChargingForm(html, Astro.url.searchParams)} />}
+{late === null ? <LateError lang={lang} /> : <div class="wrap motorway-page" id="motorway-main" data-swapped set:html={keepChoicesInChargingForm(html, Astro.url.searchParams)} />}
 {aroundArea !== undefined && <AroundBlock lang={lang} area={aroundArea} path={path} topics={topicsOf(Astro.url.searchParams)} slot="exit-around-slot" sid={false} />}
 {refills && <script is:inline set:html={cardRefreshScript()} />}
 {evSubmit && <script is:inline set:html={chargingSubmitScript()} />}

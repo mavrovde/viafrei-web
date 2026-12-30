@@ -1,6 +1,8 @@
 /** The road page's first block: which reports it lists and how it says their place and time, its sentence, its chips and its sources. */
 import { describe, expect, it } from "vitest";
 import { junctionOfName, motorwayFirstHtml, stretchOf, whenOfRow, type RoadJunction } from "../src/blocks/motorway-first.js";
+import { creditsIn, withoutCredits } from "../src/lib/sources-line.js";
+import { shortSource } from "@viafrei/design";
 import type { PlacedReport } from "../src/features/motorway/junctions.js";
 import { answer, credit, each, hours, links, NOON, report, words } from "./fixtures/motorway-decisions.js";
 
@@ -123,41 +125,37 @@ describe("the first block's sentence and lamp", () => {
     ["nothing at all", {}, "Grün Derzeit nichts gemeldet · Stand 12:00"],
     ["an old answer: unknown, whatever it counted", { ...all, lamp: "red", cond: answer({}, [], { stale: true }) }, "Unbekannt Stand veraltet, aktuelle Lage unbekannt · Stand 12:00"],
     ["never read: unknown, with no time", { ...all, unread: true }, "Grün Lage derzeit unbekannt"],
-  ])("%s", (_, o, said) => expect(words(first(o)).split(" Quellen")[0]).toBe(said));
+  ])("%s", (_, o, said) => expect(words(withoutCredits(first(o)))).toBe(said));
 });
 
 describe("the first block's chips", () => {
   const counts = { closures: 1, jams: 2, warnings: 3, roadworks: 4 };
-  const chips = (o: Partial<First>): string[] => links(first(o)).filter((x) => !x.includes("mw-sources"));
+  const chips = (o: Partial<First>): string[] => links(withoutCredits(first(o)));
   it("one for each section that holds something, the map and the route where the page has them", () => {
     expect(chips({ counts, map: true, junctions: [j("a", "1", "Ost")] })).toEqual(["Sperrungen 1 -> #mwk-closures", "Staus 2 -> #mwk-jams", "Baustellen 4 -> #mwk-roadworks", "Karte -> #mw-map-h", "Strecke 1 -> #mw-route"]);
     expect(chips({})).toEqual([]);
   });
   it("an old answer counts nothing and lists no report", () => {
     const html = first({ counts, map: true, placed: [report("closures")], cond: answer({}, ["autobahn"], { stale: true }) });
-    expect(links(html)).toEqual(["Karte -> #mw-map-h"]);
+    expect(links(withoutCredits(html))).toEqual(["Karte -> #mw-map-h"]);
   });
 });
 
-describe("the publishers the first block names", () => {
+describe("the publishers the first block credits", () => {
   const WARN = credit("dwd_warnings", "Deutscher Wetterdienst, Warnungen");
   const cond = answer({}, ["autobahn", "stadt", "land", WARN]);
   const list = answer([], ["bast_lcl", "bkg"]);
-  const named = (o: Partial<First>): string[] => links(first({ cond, ...o })).filter((x) => x.includes("#mw-sources")).map((x) => x.split(" -> ")[0]!);
+  const named = (o: Partial<First>): string[] => each(creditsIn(first({ cond, ...o })), "p", "credit").map((x) => shortSource(x.split(" · ")[0]!));
   const junctions = [j("a", "1", "Ost")];
   it.each<[string, Partial<First>, string[]]>([
     ["the live sweep's alone, with nothing listed", {}, ["Amt autobahn"]],
     ["those of the reports listed beside it", { placed: [report("jams", { sourceFamily: "stadt", alsoFrom: ["land"] })] }, ["Amt autobahn", "Amt stadt", "Amt land"]],
     ["the weather's, when it alone is the lamp's reason", { known: { gap: false, reason: "Sturm" } }, ["Amt autobahn", "Deutscher Wetterdienst"]],
     ["not the weather's, when the line counts reports", { known: { gap: false, reason: "Sturm", counts: "1 Stau" } }, ["Amt autobahn"]],
-    ["those of what it says besides", { credits: ["Polizei Musterland"] }, ["Amt autobahn", "Polizei Musterland"]],
+    ["those of what it says besides", { credits: ['<p class="credit" lang="de">Polizei Musterland</p>'] }, ["Amt autobahn", "Polizei Musterland"]],
     ["the junctions' register, when the route is counted", { junctions, list }, ["Amt autobahn", "Amt bast_lcl"]],
     ["not the register's, for a road without junctions", { junctions: [], list }, ["Amt autobahn"]],
     ["not the register's, when the list was not read", { junctions }, ["Amt autobahn"]],
     ["none for an old answer, which states nothing", { cond: answer({}, ["autobahn"], { stale: true }), junctions, list }, []],
   ])("%s", (_, o, names) => expect(named(o)).toEqual(names));
-  it("a line its publisher wants in view stands whole beside the names, the others do not", () => {
-    expect(each(first({ cond, known: { gap: false, reason: "Sturm" } }), "p", "pagefirst__lines")).toEqual(["Deutscher Wetterdienst, Warnungen"]);
-    expect(each(first({ cond }), "p", "pagefirst__lines")).toEqual([]);
-  });
 });

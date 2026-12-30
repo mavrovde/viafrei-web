@@ -11,6 +11,8 @@ import { conditionStrategies, strategiesHtml, strategyCredits } from "../../bloc
 import { eventAlong, type PageYou, youListHtml } from "../../blocks/motorway-you.js";
 import { limitsUnsaidHtml } from "../../blocks/work-facts.js";
 import { MOTORWAY_STAND_FAMILY } from "../../shared/answer-meta.js";
+import { creditLinesFor } from "../../shared/answer-credits.js";
+import { withoutUnowned } from "../../shared/credit-lines.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { entryHtml, footnoteHtml } from "../situation/entry.js";
@@ -38,6 +40,8 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
   const { gap } = heard;
   const out: string[] = [];
   let unplaced = 0;
+  // a note no source of the answer carries stands once, with the page's sources
+  const own = { ...r, meta: withoutUnowned(r.meta) };
   for (const kind of CARD_ORDER) {
     // a card counts the rows it lists (prod 2026-12-15: a stretch's or a position's rows under the whole road's count
     // said "1 entry", listed none and sent the rest to the AI assistant): the site answers in full, never "and N more"
@@ -62,7 +66,8 @@ function situationCards(lang: Lang, placed: readonly PlacedReport[], counts: Roa
     });
     // D13: on a page rendered for a position every list stands in the travel order around it, the divider between
     const list = you === null ? listHtml(items) : youListHtml(lang, you, items.map((li, k) => ({ li, d: eventAlong(you, rows[k]!.s.id, rows[k]!.s.location) })));
-    out.push(cardHtml(lang, kind, c.cards.kind[kind], rows.length, fresh, list + all + limitsUnsaidHtml(lang, rows.map((x) => x.s)) + staleOf(lang, r, new Set(rows.flatMap(({ s }) => familiesOfSituation(s)))), cut));
+    const families = new Set(rows.flatMap(({ s }) => familiesOfSituation(s)));
+    out.push(cardHtml(lang, kind, c.cards.kind[kind], rows.length, fresh, list + all + limitsUnsaidHtml(lang, rows.map((x) => x.s)) + staleOf(lang, r, families) + creditLinesFor(lang, own, families), cut));
   }
   return { cards: out, foot: footnoteHtml(lang, unplaced) };
 }
@@ -112,7 +117,7 @@ function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string
       : `<p class="pcard__note">${esc(fill(c.intro, { t }))}</p>${listHtml(
           rows.map((x, i) => plannedRow(lang, x, i, r, now)),
         )}`);
-  return cardHtml(lang, "planned", BLOCKS_COPY[lang].mw.cards.kind.planned, rows.length === 0 && lacksSources(r) ? null : rows.length, freshHtml(lang, r, now), body);
+  return cardHtml(lang, "planned", BLOCKS_COPY[lang].mw.cards.kind.planned, rows.length === 0 && lacksSources(r) ? null : rows.length, freshHtml(lang, r, now), body + creditLinesFor(lang, { ...r, meta: withoutUnowned(r.meta) }, new Set(rows.flatMap((x) => x.sourceFamily ?? []))));
 }
 
 /** The live cards of a fresh answer: the reports' cards and the planned closures; none for an old one. */

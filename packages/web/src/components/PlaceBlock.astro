@@ -98,7 +98,7 @@ const freshCss = freshnessCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, "
     */}
     {firstBar === null && <Fragment set:html={bar} />}
     <Fragment set:html={cardsNoteHtml(lang)} />
-    <div class="place-slot" id="place-slot" data-loading={t(lang, "place.loadingCards")}>{place !== null ? <Fragment set:html={firstBar ?? cardsHtml} /> : deferred !== null ? <Fragment set:html={deferred.html} /> : source === "outside" && <Fragment set:html={farPlaceHtml(lang)} />}</div>
+    <div class="place-slot" id="place-slot" data-swapped data-loading={t(lang, "place.loadingCards")}>{place !== null ? <Fragment set:html={firstBar ?? cardsHtml} /> : deferred !== null ? <Fragment set:html={deferred.html} /> : source === "outside" && <Fragment set:html={farPlaceHtml(lang)} />}</div>
     {showTopicsFilter && <Fragment set:html={topicSumHtml(lang, cards, topics)} />}
     {
       usedGeoIp && (

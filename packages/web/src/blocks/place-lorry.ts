@@ -8,7 +8,8 @@
 import { PAGE_ROWS, pagedRows } from "../lib/card-rows.js";
 import { esc } from "@viafrei/design";
 import type { Attribution } from "../shared/answer-meta.js";
-import { creditLines } from "../shared/credit-lines.js";
+import { creditLines, ownNotesHtml } from "../shared/credit-lines.js";
+import type { OwnNote } from "../shared/credit-notes.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { berlinDayOf, calendarDay, TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
@@ -138,7 +139,10 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
   say(named, (d) => fillHtml(l.priorityRoads, { roads: [...new Set(named.flatMap(({ p }) => strs(p["streets"])))].map(nameHtml).join(", "), d }));
   say(plain, (d) => fillHtml(l.priority, { d }));
   say(heavy, (d) => fillHtml(l.heavyTransport, { d }));
-  const notes: string[] = [];
+  const notes: OwnNote[] = [];
+  let binding = "";
+  const de = BLOCKS_COPY.de.place.lorry;
+  const own = (html: string, german: string): void => void notes.push({ html, german });
   const long = objs(lorry["longLorryRoads"]);
   if (long.length > 0) {
     const listed = long.map((x) => {
@@ -148,22 +152,21 @@ export function placeLorry(lang: Lang, r: BlockRead): PlaceLorry {
       return nameHtml(str(x["road"]) ?? "") + year + way;
     });
     items.push(`<li>${fillHtml(l.long, { roads: listed.join(", ") })}</li>`);
-    notes.push(names(l.binding));
+    binding = `<p class="pcard__note">${names(l.binding)}</p>`;
     // BASt's notice whenever a BASt row is shown
-    if (long.some((x) => typeof x["sourceFamily"] === "string" && x["sourceFamily"].includes("bast"))) notes.push(names(l.notice));
+    if (long.some((x) => typeof x["sourceFamily"] === "string" && x["sourceFamily"].includes("bast"))) own(names(l.notice), de.notice);
     for (const f of strs(lorry["longCreditedFamilies"])) foot.add(f);
   }
   // VMZ Bremen's condition whenever a Bremen block is on the card (#641)
   const hb = networks.find((g) => g["network"] === "hb");
-  if (hb !== undefined) notes.push(names(bremenCondition(lang, hb)));
+  if (hb !== undefined) own(names(bremenCondition(lang, hb)), bremenCondition("de", hb));
   // a ban whose scope is not stated is information, not legal advice (#586)
-  if (banNote) notes.push(esc(l.banNote));
-  if (heavy.length > 0) notes.push(names(l.heavyTransportNote));
+  if (banNote) own(esc(l.banNote), de.banNote);
+  if (heavy.length > 0) own(names(l.heavyTransportNote), de.heavyTransportNote);
   if (items.length === 0) return NONE;
-  const note = notes.length === 0 ? "" : `<p class="pcard__note">${notes.join(" ")}</p>`;
   const offers = inBlockOffer ? "" : lorryOfferHtml(lang, dbs);
   return {
-    html: `<div class="pcard__lorry"><p class="pcard__subhead">${esc(l.head)}</p>${pagedRows(lang, items, '<ul class="pcard__list">', PAGE_ROWS, "pcard-lorry-rest")}${note}${offers}</div>`,
+    html: `<div class="pcard__lorry"><p class="pcard__subhead">${esc(l.head)}</p>${pagedRows(lang, items, '<ul class="pcard__list">', PAGE_ROWS, "pcard-lorry-rest")}${binding}${ownNotesHtml(lang, notes)}${offers}</div>`,
     inBlock,
     inBlockCredits: blocks.map((b) => b.lines).join(""),
     foot: [...foot].filter((f) => !inBlock.has(f)),

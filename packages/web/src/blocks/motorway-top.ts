@@ -9,13 +9,14 @@
  * no answer is the error note; an answer kept past its life is the stale note with its time; an answer without the
  * counts (today's API) is the error note too, never a list ranked on figures it does not hold.
  */
+import { overviewOf } from "../lib/sources-line.js";
 import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import { MOTORWAY_REGISTER, compareMotorways, motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { saidOr } from "./quiet.js";
-import { atOf, berlinWhen, type BlockRead, contextOf, lacksSources, readBlock, sourcesFoot } from "./common.js";
+import { atOf, berlinWhen, type BlockRead, contextOf, lacksSources, readBlock } from "./common.js";
 import { creditsOf } from "../shared/credit-lines.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../shared/answer-meta.js";
 import { phonePage } from "../lib/card-rows.js";
@@ -92,9 +93,7 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   if (s === null) return note(c.liveError, "unavailable");
   const stand = berlinWhen(lang, new Date(s.at), at);
   if (r.stale || s.stale) return note(fill(c.stale, { t: stand }), "stale");
-  // prod 0.11.7's motorway foot (the digest's `motorwayFootHtml`): the "Daten:" line, the lines that stay in view
-  // (`mustShow`: a condition, a note) in view, the rest under "Quellen und Lizenzen" (FS-2026-11-06 FS9 (c))
-  const foot = `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)), "", true)}</footer>`;
+  const foot = `<footer class="motorway__foot">${overviewOf(creditsOf(contextOf(lang, r)))}</footer>`;
   const top = rows.filter(troubled).sort(worstFirst).slice(0, MOTORWAY_TOP_MAX);
   if (top.length === 0) return { html: `${open}<p class="motorway__none">${esc(saidOr(lang, { gap: lacksSources(r) }, fill(c.none, { t: stand })))}</p>${all}${foot}</section>`, state: "empty" };
   const lis = top.map((x) => {

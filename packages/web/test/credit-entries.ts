@@ -12,7 +12,8 @@ const BLOCK = /<(p|li)\b([^>]*)>((?:(?!<\/?(?:p|li|ul|ol|div|footer|details)\b)[
 
 /**
  * The credits of a page that print a listed source's line without the link to that source's entry, each on its own (a block
- * may hold several), and how many carry it. A line inside a longer one is the longer one's.
+ * may hold several), and how many carry it. A line inside a longer one is the longer one's. The names in view beside a closed
+ * line of sources (`sources__view`) are no line: the whole one, with its link, stands in the closed line they belong to.
  */
 export function creditEntries(html: string, now: Date): { readonly without: readonly string[]; readonly linked: number } {
   const anchors = new Map<string, Set<string>>();
@@ -29,6 +30,7 @@ export function creditEntries(html: string, now: Date): { readonly without: read
   const without: string[] = [];
   let linked = 0;
   for (const [, , attrs = "", body = ""] of html.matchAll(BLOCK)) {
+    if (attrs.includes('class="sources__view"')) continue;
     let text = textOf(body);
     for (const [line, ids] of lines) {
       if (!text.includes(line)) continue;

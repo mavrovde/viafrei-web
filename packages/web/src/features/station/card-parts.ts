@@ -1,6 +1,6 @@
 /** What a station's cards write alike: the frame of a live card and of a static one, a card's sentences, its freshness sign and the credits at its foot. */
 import { esc } from "@viafrei/design";
-import { type BlockRead, contextOf, sourcesFoot, staleSourcesHtml } from "../../blocks/common.js";
+import { type BlockRead, contextOf, staleSourcesHtml } from "../../blocks/common.js";
 import { freshHtml } from "../../blocks/motorway-card.js";
 import { creditsOf } from "../../shared/credit-lines.js";
 import { arr } from "../../shared/json.js";
@@ -40,7 +40,7 @@ export const STATIC_LIST = '<ul class="stpage__list">';
 export function footOf(lang: Lang, r: BlockRead, families: readonly unknown[] = []): string {
   const shown = new Set(families.filter((x): x is string => typeof x === "string"));
   const list = r.meta.attribution.filter((a) => shown.size === 0 || shown.has(a.family));
-  return sourcesFoot(lang, staleSourcesHtml(lang, r, list) + creditsOf(contextOf(lang, r), list));
+  return staleSourcesHtml(lang, r, list) + creditsOf(contextOf(lang, r), list);
 }
 
 /** A page section's credit lines: the families it was read from. */

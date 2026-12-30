@@ -21,11 +21,13 @@ import { AUTOSTART_DISABLED_BY_CALLER } from "./no-autostart.js";
 import { options, startServer as startAdapterServer } from "@astrojs/node/server.js";
 import { withIdleTimeouts, type IdleTimeouts } from "@viafrei/design/http-idle";
 import { processEnv, type Env } from "../lib/process-env.js";
+import { withAssetRule } from "./assets.js";
 
-/** The adapter's standalone server with the configured idle keep-alive; what `entry.mjs` runs at start. */
+/** The adapter's standalone server with the configured idle keep-alive and the rule for its browser files (`assets.ts`); what `entry.mjs` runs at start. */
 export function startServer(timeouts?: IdleTimeouts): ReturnType<typeof startAdapterServer> {
   const started = startAdapterServer();
   withIdleTimeouts(started.server.server, timeouts);
+  withAssetRule(started.server.server);
   return started;
 }
 

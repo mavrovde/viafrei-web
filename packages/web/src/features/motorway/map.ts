@@ -191,7 +191,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     svgHtml(lang, road, i, m, ctx, stand) +
     `<figcaption><ul class="motorway__legend" aria-label="${esc(c.legend)}">${keysHtml(lang, m)}</ul>${i.you == null ? "" : youMapLegendHtml(lang, i.you)}` +
     note(stand) + note(c.schematic) + gapsHtml(lang, road, lines, i.junctions ?? []) + (m.unplaced === 0 ? "" : note(fill(c.notDrawn, { n: m.unplaced }))) +
-    `<div class="motorway__mapsrc"><p class="motorway__subhead">${esc(c.sources)}</p>${withEntryLink(lang, VG2500_CREDIT_DE)}${mapCreditsHtml(lang, i, m, ctx.drawn)}</div></figcaption>` +
+    `<div class="motorway__mapsrc">${withEntryLink(lang, VG2500_CREDIT_DE)}${mapCreditsHtml(lang, i, m, ctx.drawn)}</div></figcaption>` +
     `</figure>`
   );
 }

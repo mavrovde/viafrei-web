@@ -27,7 +27,8 @@ const variant = (change: (e: Envelope) => void): Envelope => {
 
 /** What a price's time is said in: the digest's words ("Preis von 11:55"), the site's own time since (`shared/refreshed.ts`). */
 const SEEN = /(<span class="fuel(?:-board)?__seen">)[\s\S]*?<\/span>/gu;
-const untimed = (html: string | null | undefined): string | undefined => html?.replace(SEEN, "$1</span>");
+/** Without the times and the marks a credit carries for its card's line of sources, which the app's has not. */
+const untimed = (html: string | null | undefined): string | undefined => html?.replace(SEEN, "$1</span>").replace(/ data-(?:lang|lic)="[^"]*"/gu, "");
 
 const same = (e: unknown, lang: Lang): void => {
   const b = board(e);

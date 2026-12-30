@@ -1,10 +1,9 @@
 /**
  * What every block written from an API answer shares (viafrei-web#13): the answer's frame read once, the "as of"
- * time, and the sources footer — the main app's `sourcesFootHtml`: the publishers named in one line, the lines a
- * person must see in view, the rest in one native `<details>`. Every credit line comes from the answer's
- * `meta.attribution` (and its notes from `meta.notes`), printed as it arrives; none is written here.
+ * time, and the lines on old data. A block writes the credits of its sources (`shared/credit-lines.ts`) where it reads
+ * them; the card's one line of sources is made of them as the page leaves (`lib/card-sources.ts`).
  */
-import { alwaysShownText, esc, shortSource, textOf } from "@viafrei/design";
+import { esc, shortSource } from "@viafrei/design";
 import type { ApiCache, CachedAnswer, CachedReadOptions } from "../api/cache.js";
 import type { ApiGetPath, ApiParams } from "../api/client.js";
 import { metaOf, standOf, type Attribution, type NowMeta } from "../shared/answer-meta.js";
@@ -243,44 +242,3 @@ export function oldWarningsReason(lang: Lang, at: Date | null, now: Date): strin
 
 /** The context the home's credit lines are written in (`tiles/`), for a block's answer. */
 export const contextOf = (lang: Lang, r: BlockRead): RenderContext => ({ lang, meta: r.meta, heldS: Math.floor(r.heldMs / 1000) });
-
-const BLOCK = /<(p|div)\b[^>]*>[\s\S]*?<\/\1>/gu;
-/** A credit line the sources component keeps in view whole (the 2026-11-03 ruling): it stands beside a folded card too (#1176). */
-export const mustShow = (block: string): boolean => {
-  const open = block.slice(0, block.indexOf(">"));
-  return /class="credit credit--/u.test(open) || block.includes("credit__note") || alwaysShownText(textOf(block));
-};
-
-/**
- * The main app's `sourcesFootHtml`: the credits as they are when nothing may be folded, else the line, the kept lines and
- * the fold, which a whole page prints once, at its foot (`lib/page-credits.ts`). `overview`: a lamp or a count made of many
- * sources, whose names stand in that list alone.
- */
-export function sourcesFoot(lang: Lang, lines: string, also = "", overview = false): string {
-  // the old sources' lines stand first and in view, never among the credits behind the disclosure
-  const old = (lines.match(STALE_BLOCK) ?? []).join("");
-  return old + creditsFoot(lang, lines.replace(STALE_BLOCK, ""), also, overview);
-}
-const STALE_BLOCK = /<p class="pcard__note fresh fresh--stale">[\s\S]*?<\/p>/gu;
-function creditsFoot(lang: Lang, credits: string, also: string, overview: boolean): string {
-  const blocks = credits.match(BLOCK) ?? [];
-  if (credits.replace(BLOCK, "").trim() !== "") return credits;
-  const isCredit = (b: string): boolean => /^<p class="credit[ "]/u.test(b);
-  const shown = blocks.filter((b) => isCredit(b) && mustShow(b));
-  // what is said of a line in view stands first in the fold, before the fold's own lines (`lib/page-credits.ts` reads it so)
-  const ofShown = (b: string, i: number): boolean => !isCredit(b) && shown.includes(blocks[i - 1] ?? "");
-  const rest = blocks.filter((b) => !shown.includes(b));
-  const first = blocks.filter((b, i) => ofShown(b, i));
-  const folded = [...first, ...rest.filter((b) => !first.includes(b))];
-  if (folded.length === 0) return credits;
-  const c = BLOCKS_COPY[lang].sources;
-  // a line that is only the answer's notes (`looseNotes`) names no publisher
-  const notesOnly = (b: string): boolean => b.startsWith('<p class="credit credit--note"><span class="credit__note"');
-  // `also`: the credit lines that stand ABOVE the footer, inside a block of the card (#1193: the lorry block's ODbL
-  // line, K7.1): the short line names every provider of the card's lines (#1120), theirs first, as their lines stand
-  const inside = also.match(BLOCK) ?? [];
-  const names = [...new Set([...inside, ...blocks].filter((b) => isCredit(b) && !notesOnly(b)).map((b) => shortSource(textOf(b))).filter((n) => n !== ""))];
-  const list = names.map(nameHtml).join(", ");
-  const line = names.length === 0 ? "" : `<p class="sources__line"${overview ? ` data-overview="${esc(c.overview)}"` : ""}>${fill(esc(c.credits), { list })}</p>`;
-  return `${line}${shown.join("")}<details class="sources"><summary>${esc(c.creditsMore)}</summary>${folded.join("")}</details>`;
-}

@@ -105,7 +105,6 @@
     "heading": "Kilder og tillid",
     "lead": "Hvert tal bærer den kilde, der tillader det — ordret og uoversat, på den flise, der viser det.",
     "creditsLabel": "Kilderne til tallene på denne side",
-    "creditsShow": "{n, plural, one {Vis den ene kildelinje} other {Vis alle # kildelinjer}}",
     "licenceText": "licenstekst",
     "notAnswered": {
       "heading": "Hvad vi ikke svarer på",
@@ -207,8 +206,7 @@
     "more": "2 spørgsmål mere og en grænse",
     "answer": {
       "label": "ViaFrei svarede",
-      "asOf": "Opdateret: {asOf}",
-      "again": "Også fra kilderne ovenfor:"
+      "asOf": "Opdateret: {asOf}"
     },
     "limitLabel": "Helt ærligt",
     "moments": {

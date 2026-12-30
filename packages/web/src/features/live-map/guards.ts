@@ -9,8 +9,12 @@ type Allowed = Readonly<Record<string, Readonly<Record<string, RegExp>>>>;
 const ANY = /^/;
 /** A page of this site, never another host's (`//host`), nor anything a browser reads as one. */
 const OWN_PAGE = /^\/[a-z][^\s\\]*$/;
-/** A credit block: paragraphs, links to a source, its licence or its entry on this site, and names marked by language. */
+/** A map's line of sources (`lib/sources-line.ts`): its disclosure, paragraphs, links to a source, its licence or its entry on this site, and names marked by language. */
 const CREDIT_TAGS: Allowed = {
+  footer: { class: ANY },
+  details: { class: ANY },
+  summary: {},
+  div: { class: ANY },
   p: { class: ANY, lang: ANY },
   span: { class: ANY, lang: ANY, translate: ANY },
   a: { class: ANY, lang: ANY, rel: ANY, href: /^(?:https:\/\/.+|\/[a-z][^\s\\]*)$/ },
@@ -79,7 +83,7 @@ export function isSaLayer(body: string): boolean {
 }
 
 /** The credit blocks of a figure, apart from the rest of it. */
-const CREDIT_PART = /<div class="motorway__mapsrc">([\s\S]*?)<\/div>/g;
+const CREDIT_PART = /<div class="motorway__mapsrc">([\s\S]*?<\/footer>)<\/div>/g;
 
 /**
  * The home's figure: one live map, under the home's id, nothing that runs. Its credits are checked as in every other

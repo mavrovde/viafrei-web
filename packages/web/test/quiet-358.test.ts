@@ -81,7 +81,7 @@ describe("an exit's page", () => {
     const html = page({ messages: read(along([jam(50.12)]), {}, [POLICE]) });
     expect(status(html)).toMatch(/^Nächste Meldung: Stau, 2,2 km, seit /u);
     expect(claims(html)).toEqual([]);
-    expect(text(first(html, ".pagefirst__sources")!)).toContain("Polizei Musterland");
+    expect(text(first(html, "#page-first")!)).toContain("Polizei Musterland");
   });
   it("the nearest of both sets is the next one", () => {
     const own = (m: number) => read(ways({ ways: [way("pos", "Nord", [{ kind: "roadworks", id: "x", aheadM: m, distanceM: m }]), way("neg", "Süd")] }));

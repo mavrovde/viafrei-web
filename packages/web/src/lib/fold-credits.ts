@@ -1,32 +1,12 @@
 /**
- * Data-steward ruling FS-2026-11-06 for the shell's own folds of EXAMPLES — the connect page's further questions and live
- * cards, the home's moments — whose credits are the register's lines as `CreditItem` `<li>`s, named by register id, not
- * the digest's `<p class="credit">` blocks (`@viafrei/design`'s `foldWhole` reads those).
- *
- * - FS5: an example crediting Tankerkönig never folds (#423: a price stands with its credit, in view).
- * - FS3: a fold's summary names every publisher of the examples inside (`foldSourcesFor`).
+ * The shell's own folds of EXAMPLES: the connect page's further questions and live cards, the home's moments. An example
+ * crediting Tankerkönig never folds (data-steward FS5, #423: a price stands in view with its credit).
  */
-import { sourceCredit, type SourceCredit as Credit } from "../site/source-list.js";
-import { alwaysShownText, foldSourcesFromTexts } from "@viafrei/design";
-import { datedCredit } from "../site/attribution-year.js";
-import type { Lang } from "../site/pages.js";
-
 const FUEL = new Set(["tankerkoenig", "tankerkoenig_hist"]);
 
 /** Whether an example credited to these register ids may stand inside a fold (FS5). */
 export function mayFold(ids: readonly string[]): boolean {
   return ids.every((id) => !FUEL.has(id));
-}
-
-/** FS3: the summary's "Quellen: …" line for the examples credited to these ids, each publisher once, whole, with the year its line carries (`datedCredit`). */
-export function foldSourcesFor(lang: Lang, ids: readonly string[], now: Date = new Date()): string {
-  return foldSourcesFromTexts(
-    lang,
-    [...new Set(ids)].flatMap((id) => {
-      const t = sourceCredit(id)?.text;
-      return t === undefined ? [] : [datedCredit(t, now)];
-    }),
-  );
 }
 
 /** #1179, #1182: how many examples of one list stand before its fold (the connect page's two lists, each domain of the examples page). */
@@ -40,27 +20,4 @@ export function splitFold<T>(items: readonly T[], n: number, idsOf: (x: T) => re
   const folded: T[] = [];
   items.forEach((x, i) => (i < n || !mayFold(idsOf(x)) ? open : folded).push(x));
   return { open, folded };
-}
-
-
-/**
- * 2.6.19 (#746, the examples page): an answer card's credit list read by #1120's sources rule (data-steward ruling
- * 2026-11-03) — the lines a person must see stay in view whole (`ALWAYS_SHOWN`: OpenStreetMap and every ODbL line,
- * Tankerkönig/MTS-K, Toll Collect, every GeoNutzV line, the DWD's, every CC BY 3.0 line; and every line with a condition
- * of use), the rest go into one native disclosure whose summary names every publisher of the list (FS3). One line left
- * over is not folded: a disclosure in its place saves nothing.
- */
-export function splitCredits(credits: readonly Credit[]): { readonly shown: readonly Credit[]; readonly folded: readonly Credit[] } {
-  const folded = credits.filter((c) => !staysWhole(c));
-  return folded.length < 2 ? { shown: credits, folded: [] } : { shown: credits.filter(staysWhole), folded };
-}
-
-/**
- * The one "must stay whole" rule for a register line in an answer's credit list (data-steward on 2.6.19): a line with a
- * condition of use, or of an `ALWAYS_SHOWN` provider (OpenStreetMap and every ODbL line, Tankerkönig/MTS-K, Toll
- * Collect, every GeoNutzV line, the DWD's, every CC BY 3.0 line), is printed in full beside its answer: never folded
- * (`splitCredits`), never only named as standing above it (`Answer.astro`'s `above`).
- */
-export function staysWhole(c: { readonly condition: unknown; readonly text: string }): boolean {
-  return c.condition !== null || alwaysShownText(c.text);
 }
