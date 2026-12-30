@@ -4,6 +4,7 @@
  * translation is made (`detailTranslation`), marked pending while it is made and linked to the same row on the German page.
  */
 import { esc } from "@viafrei/design";
+import type { Asked } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
 import { gapIn, saidOr } from "../../blocks/quiet.js";
@@ -20,7 +21,7 @@ import { phaseOf } from "../situation/phase.js";
 import type { Situation } from "../situation/situation.js";
 import { sourceNames } from "../situation/sources.js";
 import { weekdayWhen, whenText } from "../situation/when.js";
-import { type AlongJunction, type Asked, familiesOf, junctionOf, mapOf, partCard, partOf, placedWhere, type Row } from "./along-parts.js";
+import { type AlongJunction, familiesOf, junctionOf, mapOf, partCard, partOf, placedWhere, type Row } from "./along-parts.js";
 
 /** The Länder whose police the page reads fresh, and those it does not; a Land without a name is neither. */
 export function coverageOf(lang: Lang, sight: readonly Row[]): { readonly held: readonly string[]; readonly missing: readonly string[] } {

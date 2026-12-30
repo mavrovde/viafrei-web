@@ -1,6 +1,7 @@
 /** The low-emission zone beside a place's cards: which sentence an answer gives, the zone's name, distance and date; then the named point and the quiet block. */
 import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { namedPointOf, quietHtml, zoneDistance, zoneHtml } from "../src/blocks/place-cards.js";
 import type { Lang } from "../src/site/pages.js";
 import { answer, credit, each, hours, NOON, words } from "./fixtures/motorway-decisions.js";
@@ -140,8 +141,9 @@ describe("the curated entry's sentence", () => {
 });
 
 describe("the zone's block", () => {
-  it("nothing for a read that failed, for no answer and for one that says nothing", () => {
-    expect([zoneHtml("de", null, "Kassel", false), block([]), block({}), block({ reviewedOn: "2026-12-01" })]).toEqual(["", "", "", ""]);
+  it("nothing for an answer that says nothing; a read that failed is said under the head", () => {
+    expect([block([]), block({}), block({ reviewedOn: "2026-12-01" })]).toEqual(["", "", ""]);
+    expect(words(zoneHtml("de", null, "Kassel", false))).toBe(`${BLOCKS_COPY.de.place.zone.head} ${BLOCKS_COPY.de.mw.cards.unread}`);
   });
   it("its review date, its question and its credits", () => {
     const html = block(verdict(INSIDE, [ZONE], { reviewedOn: "2026-12-01" }));

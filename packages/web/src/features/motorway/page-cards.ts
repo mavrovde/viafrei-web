@@ -1,5 +1,6 @@
 /** The cards of a motorway page in their order, each with its first rows and its pager's fold. */
 import { esc } from "@viafrei/design";
+import type { Asked } from "../../blocks/asked.js";
 import { NO_CHARGING_FILTER } from "../../blocks/charging-filter-bar.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { pageCard } from "../../blocks/motorway-card-pager.js";
@@ -8,7 +9,6 @@ import { distanceText } from "../../blocks/place-fuel.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { alongCards } from "./along.js";
-import type { Asked } from "./along-parts.js";
 import { chargingCard } from "./charging.js";
 import { citiesCard } from "./cities.js";
 import { crossingsCard } from "./crossings.js";

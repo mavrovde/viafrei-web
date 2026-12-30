@@ -57,6 +57,7 @@ describe("the Land's long closures", () => {
     expect(text(one(en, "h3"))).toBe(BLOCKS_COPY.en.state.longHead);
     expect(en).not.toMatch(/Beispielmeldung/u);
     expect(longBlock("de", read([]), at)).toBe("");
-    expect(longBlock("de", null, at)).toBe("");
+    expect(longBlock("de", undefined, at)).toBe("");
+    expect(longBlock("de", null, at)).toContain(BLOCKS_COPY.de.state.sectionFailed);
   });
 });

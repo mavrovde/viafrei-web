@@ -1,5 +1,6 @@
 /** The card of the connections: the station's town, the motorway junctions and the stations near it. */
 import { esc } from "@viafrei/design";
+import { type Asked, askedHtml, unreadLine } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { distanceText } from "../../blocks/place-fuel.js";
@@ -45,9 +46,9 @@ export function neighboursOf(h: Pick<StationHeader, "slug" | "name">, stations: 
 
 /**
  * The connections: the town the station lies in (its place page), the motorway junctions near it (each its motorway's
- * page) and the stations near it (each its page). Nothing to say, no card; each part credits its own answer's lines.
+ * page) and the stations near it (each its page), each list by the rule of what was asked. Nothing to say, no card; each part credits its own answer's lines.
  */
-export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRead | null, nearby: BlockRead | null, stations: BlockRead | null): string {
+export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRead | null, nearby: Asked, stations: Asked): string {
   const k = BLOCKS_COPY[lang].station.connections;
   const parts: string[] = [];
   const feet: string[] = [];
@@ -56,8 +57,9 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
     parts.push(`<p class="stpage__block"><strong>${esc(k.place)}</strong>: <a href="${esc(placePath(lang, town.slug))}" translate="no">${esc(town.name)}</a></p>`);
     feet.push(footOf(lang, location, [town.family]));
   }
-  const junctions = junctionsOf(nearby);
-  if (nearby !== null && junctions.length > 0) {
+  const junctions = junctionsOf(nearby ?? null);
+  parts.push(askedHtml(nearby, `<h3 class="stpage__h3">${esc(k.motorways)}</h3>${unreadLine(lang)}`, () => ""));
+  if (nearby && junctions.length > 0) {
     const li = junctions.map((x) => {
       const no = x.no === null ? "" : ` (${esc(x.no)})`;
       return `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)} · ${esc(x.name)}${no}</a> <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}${locationMap(lang, x.location)}</span></li>`;
@@ -65,12 +67,13 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
     parts.push(`<h3 class="stpage__h3">${esc(k.motorways)}</h3>${pagedRows(lang, li, STATIC_LIST)}`);
     feet.push(footOf(lang, nearby, junctions.map((x) => x.family)));
   }
-  const near = neighboursOf(h, stations);
-  if (stations !== null && near.length > 0) {
+  const near = neighboursOf(h, stations ?? null);
+  parts.push(askedHtml(stations, `<h3 class="stpage__h3">${esc(k.stations)}</h3>${unreadLine(lang)}`, () => ""));
+  if (stations && near.length > 0) {
     const li = near.map((x) => `<li><a href="${esc(stationPath(lang, x.slug))}" translate="no">${esc(x.name)}</a> <span class="pcard__sub">${esc(distanceText(lang, x.metres))}${locationMap(lang, x.location)}</span></li>`);
     parts.push(`<h3 class="stpage__h3">${esc(k.stations)}</h3>${pagedRows(lang, li, STATIC_LIST)}`);
     feet.push(footOf(lang, stations, near.map((x) => x.family)));
   }
-  if (parts.length === 0) return "";
+  if (parts.every((p) => p === "")) return "";
   return staticCard("connections", k.title, parts.join(""), [...new Set(feet)].join(""));
 }

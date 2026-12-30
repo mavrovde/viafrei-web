@@ -335,11 +335,14 @@ describe("the disabled-badge bays: today's block of the city parking card", () =
     expect(said({})).not.toContain(BLOCKS_COPY.en.entries.translatedNote);
   });
 
-  it("no bay near, no counts, a failed read: no block; the lorry card never carries one", () => {
-    for (const r of [bays([], {}), bays([], {}, { bays: [bay({})] }), bays([], {}, [1]), null]) {
+  it("no bay near, no counts: no block; a failed read is said beside the answer that there is no parking; the lorry card never carries one", () => {
+    for (const r of [bays([], {}), bays([], {}, { bays: [bay({})] }), bays([], {}, [1])]) {
       const card = cardIn(pageOf({ parking: read("listParkingOptions", []), bays: r }), "parking");
-      expect(blockOf(card) === "").toBe(r === null || !Array.isArray((r.data as { bays?: unknown }).bays) || (r.data as { bays: unknown[] }).bays.length === 0);
+      expect(blockOf(card) === "").toBe(!Array.isArray((r.data as { bays?: unknown }).bays) || (r.data as { bays: unknown[] }).bays.length === 0);
     }
+    const unread = cardIn(pageOf({ parking: read("listParkingOptions", []), bays: null }), "parking");
+    expect(blockOf(unread)).toContain(BLOCKS_COPY.de.mw.cards.unread);
+    expect(unread).toContain("pcard__lead");
     expect(cardIn(pageOf({ lorry: read("listParkingOptions", []), bays: bays([bay({})], { sensors: 1 }) }), "lorry")).not.toContain(w.head);
   });
 });

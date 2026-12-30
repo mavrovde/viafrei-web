@@ -1,5 +1,6 @@
 /** A parking site's row along a motorway: its kind and group, the operator's own reading, its junction; and OpenStreetMap's car parks. */
 import { esc } from "@viafrei/design";
+import { askedHtml, unreadLine } from "../../blocks/asked.js";
 import { berlinWhen, type BlockRead, shownOccupancy } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { facilityName } from "../../blocks/facility-name.js";
@@ -80,9 +81,12 @@ function osmParkingRow(lang: Lang, o: Row): string {
   return `<li>${own === null ? esc(BLOCKS_COPY[lang].place.parking.kind.car_park) : nameHtml(own)}${addr} · ${atJunctionHtml(lang, objOf(o["junction"]) as LayerJunction | null)}${distance}${mapPart(lang, at?.lat, at?.lon)}</li>`;
 }
 
-/** OpenStreetMap's car parks at the junctions (today's M12 block): its own list, its cap, its line and the ODbL offer; "" for none. */
+/** OpenStreetMap's car parks at the junctions (today's M12 block): its own list, its cap, its line and the ODbL offer; "" for none, their head and the sentence where they did not come. */
 export function osmParkingHtml(lang: Lang, carParks: BlockRead | null, rows: readonly Row[]): string {
-  if (carParks === null || rows.length === 0) return "";
-  const credits = creditsFor(lang, carParks, new Set(carParks.meta.attribution.map((a) => a.family)));
-  return `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(BLOCKS_COPY[lang].mw.parking.osm)}</strong></p>${listMore(lang, rows.map((o) => osmParkingRow(lang, o)), CARD_FIRST, "pcard__list")}${credits}${offerHtml(lang)}</div>`;
+  const block = (body: string): string => `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(BLOCKS_COPY[lang].mw.parking.osm)}</strong></p>${body}</div>`;
+  return askedHtml(carParks, block(unreadLine(lang)), (r) => {
+    if (rows.length === 0) return "";
+    const credits = creditsFor(lang, r, new Set(r.meta.attribution.map((a) => a.family)));
+    return block(listMore(lang, rows.map((o) => osmParkingRow(lang, o)), CARD_FIRST, "pcard__list") + credits + offerHtml(lang));
+  });
 }

@@ -52,7 +52,7 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
     platforms: platformsCard(lang, reads.page, s, now),
     facilities: facilitiesHtml(lang, reads.page, s),
     around: aroundCard(lang, reads.nearby ?? null, now),
-    connections: connectionsCard(lang, h, reads.location ?? null, reads.nearby ?? null, reads.stations ?? null),
+    connections: connectionsCard(lang, h, reads.location ?? null, point ? (reads.nearby ?? null) : undefined, point ? (reads.stations ?? null) : undefined),
     sources: "",
   };
   cards.sources = sourcesCard(lang, [reads.page, reads.nearby, reads.location, reads.stations], osm, staticSources(s, cards.around, reads.nearby ?? null));

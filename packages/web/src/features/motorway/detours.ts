@@ -1,7 +1,8 @@
 /** The card of the signed detours (`mwk-detours`), with the operator's switched strategies under them. */
 import { esc } from "@viafrei/design";
+import { type Asked, unreadLine } from "../../blocks/asked.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
-import { cardHtml, freshHtml, listHtml, unreadCard, unreadLine } from "../../blocks/motorway-card.js";
+import { cardHtml, freshHtml, listHtml, unreadCard } from "../../blocks/motorway-card.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { gapIn } from "../../blocks/quiet.js";
@@ -10,7 +11,7 @@ import { creditsFor, withAnswer } from "../../shared/answer-credits.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { nonBlank, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
-import { type AlongJunction, type Asked, failed, familiesOf, junctionOf, mapOf, numOr, partOf, strOr, unread, withheld } from "./along-parts.js";
+import { type AlongJunction, failed, familiesOf, junctionOf, mapOf, numOr, partOf, strOr, unread, withheld } from "./along-parts.js";
 
 /** The operator's switched strategies as the detours card holds them: how many, and their lists, each with its source's own time and credit. */
 export type SwitchedBlock = { readonly n: number; readonly html: string };

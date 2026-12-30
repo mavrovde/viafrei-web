@@ -46,7 +46,9 @@ describe("the lorry ban's outlook (getLorryBanOutlook)", () => {
     expect(text(first(html, "h3") ?? { text: "" })).toBe(b.head);
     expect(all(html, "p").map((p) => text(p))).toEqual([b.scope, fill(b.nextOne, { list: fill(b.dayWhy, { day: "Freitag, 3. April", why: b.holiday.karfreitag }) }), `${b.landsNote} ${fill(b.reviewed, { d: "8. Oktober 2026" })}`]);
     expect(all(html, 'span[translate="no"]').map((s) => text(s))).toEqual(["§ 30 Abs. 3 StVO", "§ 30 Abs. 4 StVO"]);
-    for (const r of [null, undefined, blockOf([]), blockOf(null)]) expect(lorryBanHtml("de", r, NOW)).toBe("");
+    // not asked, no word; asked and not come, the rule stands and that its days are not known
+    expect(lorryBanHtml("de", undefined, NOW)).toBe("");
+    for (const r of [null, blockOf([]), blockOf(null)]) expect(all(lorryBanHtml("de", r, NOW), "p").map((p) => text(p))).toEqual([b.scope, BLOCKS_COPY.de.mw.cards.unread]);
   });
 
   it("today's ban until its end, on the whole route or only in some Länder; ban days with and without a holiday; the summer Saturdays; another year's date", () => {

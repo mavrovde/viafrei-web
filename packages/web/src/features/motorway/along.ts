@@ -4,7 +4,7 @@
  * from the key, or absent, has no card; nothing is guessed.
  */
 import type { Lang } from "../../site/pages.js";
-import type { Asked } from "./along-parts.js";
+import type { Asked } from "../../blocks/asked.js";
 import { bordersCard } from "./borders.js";
 import { bridgesCard } from "./bridges.js";
 import { camerasCard } from "./cameras.js";

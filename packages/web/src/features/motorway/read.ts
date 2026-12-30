@@ -165,7 +165,7 @@ const ALONG = "/v1/motorways/{road}/along";
 export const ALONG_OF_HEAD = "messages";
 export const ALONG_OF_CARDS = "bridges,borders,detours,lorry_network,webcams";
 type CardReads = Omit<MotorwayReads, "cond" | "list" | "exitWays" | "exitLamp" | "lines" | "crossings" | "messages" | "weather" | "chargingBar"> & { readonly chargingCircle: BlockRead | null };
-const NO_CARD_READS: CardReads = { timeline: null, roadWeather: null, places: null, towns: null, parking: null, carParks: null, charging: null, speed: null, ban: null, chargingCircle: null };
+const NO_CARD_READS: CardReads = { timeline: undefined, roadWeather: null, places: null, towns: null, parking: null, carParks: null, charging: null, speed: null, chargingCircle: null };
 
 /**
  * The cards' reads, started beside the page's own (as main's one `Promise.all` did), never after them: each gets the
@@ -205,8 +205,9 @@ async function cardReads({ cache, lang, road, o, wait }: Asked, list: Promise<Bl
     // under a choice the bar still offers what the whole road holds: its unfiltered read beside the card's own
     when(every && isChargingFiltered(o.chargingFilter ?? NO_CHARGING_FILTER), () => readBlock(cache, lang, "/v1/motorways/{road}/charging", at, c)),
   ]);
-  // a card asked again did not ask for what lies along the road
-  return { ...(every ? { along } : {}), timeline, roadWeather, places, towns, parking, carParks, charging, speed, ban, chargingCircle };
+  // what was not asked is told from what did not come: the parts that say which (`blocks/asked.ts`)
+  const ofRoad = every && segment === undefined;
+  return { ...(every ? { along } : {}), ...(ofRoad ? { ban } : {}), timeline: ofRoad ? timeline : undefined, roadWeather, places, towns, parking, carParks, charging, speed, chargingCircle };
 }
 
 /** The page of its reads. `unavailable` when the conditions cannot be read; `not-found` when `segment` names no exit of the road's junctions. */

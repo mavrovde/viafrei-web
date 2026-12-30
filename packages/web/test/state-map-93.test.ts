@@ -27,8 +27,9 @@ describe("the Land page's map (viafrei-web#93)", () => {
     for (const bad of [null, {}, { extent: null }, { extent: { ...NRW, lat1: "52" } }, { extent: { ...NRW, lon0: Number.NaN } }, { extent: [1, 2, 3, 4] }]) expect(extentOf(bad)).toBeNull();
   });
 
-  it("draws no card without an extent", () => {
-    expect(mapCard("de", "04", { facts: null } as unknown as StateReads)).toBe("");
+  it("says so where the extent did not come, and draws no card where the answer has none", () => {
+    expect(mapCard("de", "04", { facts: null } as unknown as StateReads)).toContain("statepage__failed");
+    expect(mapCard("de", "04", { facts: { data: {} } } as unknown as StateReads)).toBe("");
   });
 
   it("frames a city-state at least 30 km a side, with the margin, centred on its box", () => {

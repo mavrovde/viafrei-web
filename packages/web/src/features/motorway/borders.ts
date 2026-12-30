@@ -1,5 +1,6 @@
 /** The card of the border crossings near the road (`mwk-borders`). */
 import { esc } from "@viafrei/design";
+import type { Asked } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { cardHtml, freshHtml, listHtml } from "../../blocks/motorway-card.js";
@@ -8,7 +9,7 @@ import { creditsFor } from "../../shared/answer-credits.js";
 import { nameHtml } from "../../shared/html.js";
 import { objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
-import { type Asked, familiesOf, mapOf, numOr, partCard, type Row, strOr } from "./along-parts.js";
+import { familiesOf, mapOf, numOr, partCard, type Row, strOr } from "./along-parts.js";
 
 function bordersHtml(lang: Lang, r: BlockRead, p: Row, now: Date): string {
   const items = objs(p["items"]);

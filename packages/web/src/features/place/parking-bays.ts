@@ -1,5 +1,6 @@
 /** The bays for holders of a disabled person's badge, a block of the parking card. */
 import { esc } from "@viafrei/design";
+import { type Asked, askedHtml, unreadLine } from "../../blocks/asked.js";
 import { berlinWhen, type BlockRead, instant } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { creditsFor } from "../../shared/answer-credits.js";
@@ -58,11 +59,14 @@ export function countsText(lang: Lang, counts: Row): string {
   ].join(" ");
 }
 
-/** The nearest bays with the counts over the radius and their own credit; "" when none is near or the read failed. `page`: the place whose German page holds the originals. */
-export function baysHtml(lang: Lang, r: BlockRead | null | undefined, now: Date, page: string | null): string {
-  const data = isObj(r?.data) ? r.data : {};
+/** The nearest bays with the counts over the radius and their own credit; "" when none is near; their head and the sentence where they did not come. `page`: the place whose German page holds the originals. */
+export const baysHtml = (lang: Lang, r: Asked, now: Date, page: string | null): string =>
+  askedHtml(r, `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(BLOCKS_COPY[lang].place.bays.head)}</strong></p>${unreadLine(lang)}</div>`, (a) => nearBaysHtml(lang, a, now, page));
+
+function nearBaysHtml(lang: Lang, r: BlockRead, now: Date, page: string | null): string {
+  const data = isObj(r.data) ? r.data : {};
   const bays = objs(data["bays"]);
-  if (r === null || r === undefined || bays.length === 0) return "";
+  if (bays.length === 0) return "";
   const { bays: w, title } = BLOCKS_COPY[lang].place;
   const counts = isObj(data["counts"]) ? data["counts"] : {};
   const lines = bays.map((b) => ({ b, state: bayState(lang, b, now) }));

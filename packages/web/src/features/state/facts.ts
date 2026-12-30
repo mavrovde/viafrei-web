@@ -1,5 +1,6 @@
 /** The facts of a Land: its largest towns, its area, its capital and its neighbours; and what this page leaves to others. */
 import { esc, PAGE_HEAD_COPY, raw, statusLamp, type StatusLamp } from "@viafrei/design";
+import { type Asked, askedHtml } from "../../blocks/asked.js";
 import { type BlockRead, lampOn } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { pagedRows } from "../../lib/card-rows.js";
@@ -34,8 +35,11 @@ function townHtml(lang: Lang, c: Town): string {
 }
 
 /** The largest towns, each with its lamp and counts; no card when the answer holds none. */
-export function citiesCard(lang: Lang, r: BlockRead | null): string {
-  if (r === null || !isObj(r.data)) return "";
+export const citiesCard = (lang: Lang, r: Asked): string =>
+  askedHtml(r, card("cities", BLOCKS_COPY[lang].state.cities, failedP(BLOCKS_COPY[lang].state.sectionFailed)), (a) => citiesHtml(lang, a));
+
+function citiesHtml(lang: Lang, r: BlockRead): string {
+  if (!isObj(r.data)) return "";
   // an old answer lights no lamp (`lampOn`)
   const towns = townsOf(r.data["cities"]).map((x) => (x.lamp === null ? x : { ...x, lamp: lampOn(r, x.lamp) ?? "unknown" }));
   if (towns.length === 0) return "";
@@ -45,11 +49,16 @@ export function citiesCard(lang: Lang, r: BlockRead | null): string {
   return card("cities", t.cities, rows + (lamped ? methodP(t.citiesNote) : "") + foot(lang, r, new Set(lamped ? [TOWN_REGISTER, SWEEP] : [TOWN_REGISTER])));
 }
 
-/** The places of the Land the sitemaps list, by name, linked: a click from here to each. The heading says from which size on. No card without the list or its register's credit. */
-export function placesCard(lang: Lang, code: string, places: readonly PlaceIndexEntry[] | null | undefined, facts: BlockRead | null): string {
-  if (places == null || places.length === 0 || facts === null) return "";
+/** The places of the Land the sitemaps list, by name, linked: a click from here to each. The heading says from which size on. The card says so where the list, or the answer that credits its register, did not come. */
+export function placesCard(lang: Lang, code: string, places: Asked<readonly PlaceIndexEntry[]>, facts: BlockRead | null): string {
+  const title = `${fill(BLOCKS_COPY[lang].state.placesFrom, { n: numberFormat(TAGS[lang]).format(PLACE_SITEMAP_MIN_POPULATION) })}: ${landName(lang, code)}`;
+  const read = places == null || facts === null ? null : { places, facts };
+  return askedHtml(places === undefined ? undefined : read, card("places", title, failedP(BLOCKS_COPY[lang].state.sectionFailed)), (r) => placesHtml(lang, title, r.places, r.facts));
+}
+function placesHtml(lang: Lang, title: string, places: readonly PlaceIndexEntry[], facts: BlockRead): string {
+  if (places.length === 0) return "";
   const rows = pagedRows(lang, places.map((p) => `<li>${link(placePath(lang, p.slug), p.name)}</li>`), '<ul class="statepage__cities">');
-  return card("places", `${fill(BLOCKS_COPY[lang].state.placesFrom, { n: numberFormat(TAGS[lang]).format(PLACE_SITEMAP_MIN_POPULATION) })}: ${landName(lang, code)}`, rows + foot(lang, facts, new Set([TOWN_REGISTER])));
+  return card("places", title, rows + foot(lang, facts, new Set([TOWN_REGISTER])));
 }
 
 /** The two registers of the facts; where the answer credits another in their place, every line of it. */

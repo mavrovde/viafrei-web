@@ -4,6 +4,7 @@
  * outline and borders with a dot per motorway report that has a position (#93). Without the extent there is no card.
  */
 import { esc, PAGE_HEAD_COPY } from "@viafrei/design";
+import { type Asked, askedHtml } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { liveMapHtml } from "../live-map/figure.js";
@@ -18,7 +19,7 @@ import type { Box } from "../map/geometry.js";
 import { oneDecimal } from "../map/path.js";
 import { frameOf } from "../map/projection.js";
 import { landName } from "../../shared/lands.js";
-import { card, foot, link, methodP, roadFamilies } from "./parts.js";
+import { card, failedP, foot, link, methodP, roadFamilies } from "./parts.js";
 import type { StateReads } from "./read.js";
 import { STATE_MAP_DOTS_MAX } from "./rules.js";
 import { byRoad, reportsOf } from "./situations.js";
@@ -83,19 +84,22 @@ export function landRoads(r: BlockRead | null, code: string): { readonly roads: 
   return { roads: rows.map((x) => x.road), families: families.length < rows.length ? null : new Set(families) };
 }
 
-/** viafrei-web#100: the Land's motorways under the map, each a link to its page. Nothing when the read failed or names none. */
-export function mapRoads(lang: Lang, code: string, r: BlockRead | null): string {
-  const { roads, families } = landRoads(r, code);
-  if (r === null || roads.length === 0) return "";
+/** viafrei-web#100: the Land's motorways under the map, each a link to its page. Nothing when the answer names none. */
+export function mapRoads(lang: Lang, code: string, read: Asked): string {
   const head = `<h3>${fillHtml(BLOCKS_COPY[lang].state.mapRoads, { land: nameHtml(landName(lang, code)) })}</h3>`;
+  return askedHtml(read, head + failedP(BLOCKS_COPY[lang].state.sectionFailed), (r) => mapRoadsHtml(lang, code, r, head));
+}
+function mapRoadsHtml(lang: Lang, code: string, r: BlockRead, head: string): string {
+  const { roads, families } = landRoads(r, code);
+  if (roads.length === 0) return "";
   return `${head}<ul class="statepage__maproads">${roads.map((road) => `<li>${link(motorwayPath(lang, road), road)}</li>`).join("")}</ul>${foot(lang, r, families)}`;
 }
 
 export function mapCard(lang: Lang, code: string, reads: StateReads): string {
   const extent = extentOf(reads.facts?.data);
-  if (extent === null) return "";
+  if (extent === null) return reads.facts === null ? card("map", PAGE_HEAD_COPY[lang].map, failedP(BLOCKS_COPY[lang].state.sectionFailed)) : "";
   const land = landName(lang, code);
-  const roads = mapRoads(lang, code, reads.motorways ?? null);
+  const roads = mapRoads(lang, code, reads.motorways);
   const live = reads.live ?? null;
   // "" when no motorway is in the frame
   const figure = live === null ? "" : liveMapHtml(lang, live, { id: STATE_LIVE_MAP_ID, frame: stateFrame(extent), title: `${land}: ${BLOCKS_COPY[lang].lmap.mapTitle}`, heading: false });

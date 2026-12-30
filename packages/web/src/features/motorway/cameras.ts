@@ -1,5 +1,6 @@
 /** The card of the traffic cameras (`mwk-cameras`): never an image. */
 import { esc } from "@viafrei/design";
+import type { Asked } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { cardHtml, freshHtml, listHtml } from "../../blocks/motorway-card.js";
@@ -8,7 +9,7 @@ import { creditsFor } from "../../shared/answer-credits.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { nonBlank, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
-import { type Asked, junctionLinkHtml, junctionOf, mapOf, partCard, type Row, strOr } from "./along-parts.js";
+import { junctionLinkHtml, junctionOf, mapOf, partCard, type Row, strOr } from "./along-parts.js";
 
 /** The camera list the API has held so far: while it names no source on a camera, a credited one is this list. */
 const FIRST_CAMERA_LIST = "hh_verkehrskameras";

@@ -1,5 +1,6 @@
 /** The card of the bridge states (`mwk-bridges`). */
 import { esc } from "@viafrei/design";
+import type { Asked } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { cardHtml, freshHtml, listHtml } from "../../blocks/motorway-card.js";
@@ -9,7 +10,7 @@ import { creditsFor } from "../../shared/answer-credits.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { nonBlank, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
-import { type Asked, familiesOf, mapOf, partCard, type Row, strOr } from "./along-parts.js";
+import { familiesOf, mapOf, partCard, type Row, strOr } from "./along-parts.js";
 
 function bridgesHtml(lang: Lang, r: BlockRead, p: Row, now: Date): string {
   const c = BLOCKS_COPY[lang].mw;

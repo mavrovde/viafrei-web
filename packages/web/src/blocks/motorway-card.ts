@@ -5,6 +5,7 @@
  * then the registry's order), every card that holds nothing folded into the "nothing reported" line after the grid
  * (`#mw-quiet`, one chip per kind, one "checked" time), a failed read standing in the grid with its error.
  */
+import { unreadLine } from "./asked.js";
 import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, DWD_WARNINGS_FAMILY, instant, oldWarningsOf, type BlockRead } from "./common.js";
@@ -69,8 +70,6 @@ export function cardHtml(lang: Lang, kind: string, title: string, n: number | nu
   return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head">${kindIcon(kind)}<h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${body}${o.foot ?? ""}</section>`;
 }
 
-/** That a card's answer was asked and did not come, in the words of all the kinds that have none of their own. */
-export const unreadLine = (lang: Lang): string => `<p class="motorway__error">${esc(BLOCKS_COPY[lang].mw.cards.unread)}</p>`;
 /** The card of a kind whose read failed: never left out as if there were nothing. `line`: the kind's own words for it. */
 export const unreadCard = (lang: Lang, kind: keyof (typeof BLOCKS_COPY)[Lang]["mw"]["cards"]["kind"], line: string = unreadLine(lang)): string => cardHtml(lang, kind, BLOCKS_COPY[lang].mw.cards.kind[kind], null, "", line);
 

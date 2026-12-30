@@ -70,6 +70,11 @@ export type SitePages = {
   readonly answer: (file: string, address: string, params: Readonly<Record<string, string>>, lang: string, o?: { /** before it leaves: the blocks' own credits still in them */ readonly asRendered?: boolean }) => Promise<Response>;
   /** The list of `i18n/original.ts` as these pages read it: a test may plant a page without a translation. */
   readonly textIn: () => Promise<Partial<Record<PageId, readonly Lang[]>>>;
+  /**
+   * `run` over another API, asked anew: the reads whose address (path and query) `fail` matches are answered with a 500,
+   * and so is the `card` of the one bundled read of a place's cards.
+   */
+  readonly failing: <T>(o: { readonly fail?: RegExp; readonly card?: string }, run: () => Promise<T>) => Promise<T>;
   /** A module of the site as these pages read it. */
   readonly module: <T>(path: string) => Promise<T>;
   readonly close: () => Promise<void>;
@@ -103,6 +108,25 @@ export async function startSitePages(): Promise<SitePages> {
       return new Response(out.push(await r.text()) + out.end(), { status: r.status, headers: r.headers });
     },
     textIn: async () => ((await vite.ssrLoadModule("/src/i18n/original.ts")) as { TEXT_IN: Partial<Record<PageId, readonly Lang[]>> }).TEXT_IN,
+    failing: async ({ fail, card }, run) => {
+      const [other, was, ask] = [await startApiStandIn(), process.env["VIAFREI_API_URL"], globalThis.fetch];
+      process.env["VIAFREI_API_URL"] = other.url;
+      globalThis.fetch = async (input, init) => {
+        const { pathname, search } = new URL(input instanceof Request ? input.url : input);
+        if (fail?.test(pathname + search) === true) return new Response("{}", { status: 500 });
+        const answer = await ask(input, init);
+        if (card === undefined || pathname !== "/v1/place-cards" || !answer.ok) return answer;
+        const body = (await answer.json()) as { readonly data: Readonly<Record<string, unknown>> };
+        return Response.json({ ...body, data: { ...body.data, [card]: { status: 500, answer: { type: "about:blank", title: "failed", status: 500 } } } }, { headers: { "cache-control": answer.headers.get("cache-control") ?? "no-store" } });
+      };
+      try {
+        return await run();
+      } finally {
+        globalThis.fetch = ask;
+        process.env["VIAFREI_API_URL"] = was;
+        await other.close();
+      }
+    },
     module: async <T>(path: string) => (await vite.ssrLoadModule(path)) as T,
     close: async () => {
       await vite.close();

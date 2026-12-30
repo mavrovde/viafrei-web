@@ -1,5 +1,6 @@
 /** The card of the lorry networks along the road (`mwk-lorry`). */
 import { esc } from "@viafrei/design";
+import type { Asked } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { lorryKindOf, lorryOfferHtml, lorryWhatHtml } from "../../blocks/lorry-words.js";
@@ -12,7 +13,7 @@ import { fillHtml, nameHtml } from "../../shared/html.js";
 import { nonBlank, num, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { footnoteHtml } from "../situation/entry.js";
-import { type AlongJunction, type Asked, familiesOf, junctionOf, mapOf, partCard, placedWhere, type Row } from "./along-parts.js";
+import { type AlongJunction, familiesOf, junctionOf, mapOf, partCard, placedWhere, type Row } from "./along-parts.js";
 import { listMore } from "./layer-rows.js";
 
 /** What one network holds on the road. */
