@@ -1,0 +1,13 @@
+---
+/** `/<lang>/about`: who is behind the site and how it works (viafrei-web#358); any other first segment is the 404. */
+import AboutPage from "../../layouts/AboutPage.astro";
+import { isLang } from "../../i18n/index.js";
+import { identityOrError } from "../../lib/identity.js";
+
+const lang = Astro.params["lang"] ?? "";
+if (!isLang(lang)) return Astro.rewrite("/404");
+const id = identityOrError();
+if (id instanceof Response) return id;
+---
+
+<AboutPage lang={lang} operator={id.name} mail={id.email} />

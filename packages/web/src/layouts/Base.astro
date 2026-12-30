@@ -70,6 +70,8 @@ interface Props {
    * consent bar and no tag, as before (the place pages).
    */
   measure?: boolean;
+  /** A page of the map whose graph says what only its route knows (the About page: who runs the site); absent: the map's. */
+  jsonLd?: string;
   /**
    * #1028: a page of the map whose description is the live read's (the motorway index's national sums); absent: the
    * map's. The title, canonical and JSON-LD stay the map's.
@@ -88,7 +90,7 @@ interface Props {
    */
   desk?: boolean;
 }
-const { lang, page, refresh, refreshTo, withAlternates = true, robots, dynamic, feed, measure = false, description: liveDescription, place, searchQuery, desk = false, firstScreen } = Astro.props;
+const { lang, page, refresh, refreshTo, withAlternates = true, robots, dynamic, feed, measure = false, description: liveDescription, place, searchQuery, desk = false, firstScreen, jsonLd: ownGraph } = Astro.props;
 const late = firstScreen !== undefined && LATE_SHEET_TYPES.has(firstScreen);
 const firstCss = firstScreen === undefined ? FIRST_SCREEN_CSS : FIRST_SCREEN_CSS_OF[firstScreen] + (late ? LATE_SHEET_CSS : "");
 // the whole sheet is linked right after the page's head (`PageHead`, `Hero`), or at the body's end (`SheetRest`)
@@ -129,7 +131,7 @@ const og = meta.og ?? { title: meta.title, description: meta.description };
  * A data block, never executed, so it changes no CSP case; it carries this
  * request's nonce all the same, so every <script> element on the site does.
  */
-const jsonLd = dynamic === undefined ? pageJsonLd(page, lang, deployedVersion()) : (dynamic.jsonLd ?? null);
+const jsonLd = dynamic === undefined ? (ownGraph ?? pageJsonLd(page, lang, deployedVersion())) : (dynamic.jsonLd ?? null);
 /**
  * The station and list type-ahead (`lib/suggest.ts`) and the header's scripts, on every page. The header's one search
  * suggests through the location island (#1153). #1187: a fuel STATION's page carries the island so the visitor's place

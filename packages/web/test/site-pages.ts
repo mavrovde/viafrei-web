@@ -34,6 +34,7 @@ export const CASES: readonly Case[] = [
   { file: `${IN_LANG}developers.astro`, path: "/developers" },
   { file: `${IN_LANG}business.astro`, path: "/business" },
   { file: `${IN_LANG}examples.astro`, path: "/examples" },
+  { file: `${IN_LANG}about.astro`, path: "/about" },
   { file: `${IN_LANG}news.astro`, path: "/news", own: "page=2" },
   { file: `${IN_LANG}search.astro`, path: "/search", own: "q=koeln" },
   { file: `${IN_LANG}fuel.astro`, path: "/fuel", own: "fuel=e10" },
@@ -69,6 +70,8 @@ export type SitePages = {
   readonly answer: (file: string, address: string, params: Readonly<Record<string, string>>, lang: string, o?: { /** before it leaves: the blocks' own credits still in them */ readonly asRendered?: boolean }) => Promise<Response>;
   /** The list of `i18n/original.ts` as these pages read it: a test may plant a page without a translation. */
   readonly textIn: () => Promise<Partial<Record<PageId, readonly Lang[]>>>;
+  /** A module of the site as these pages read it. */
+  readonly module: <T>(path: string) => Promise<T>;
   readonly close: () => Promise<void>;
 };
 
@@ -100,6 +103,7 @@ export async function startSitePages(): Promise<SitePages> {
       return new Response(out.push(await r.text()) + out.end(), { status: r.status, headers: r.headers });
     },
     textIn: async () => ((await vite.ssrLoadModule("/src/i18n/original.ts")) as { TEXT_IN: Partial<Record<PageId, readonly Lang[]>> }).TEXT_IN,
+    module: async <T>(path: string) => (await vite.ssrLoadModule(path)) as T,
     close: async () => {
       await vite.close();
       await api.close();

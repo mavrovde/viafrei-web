@@ -25,7 +25,7 @@ export type Lang = (typeof LIVE_LANGS)[number];
 /** German is the binding language of the legal pages and the site's default (A4). */
 export const DEFAULT_LANG: Lang = "de";
 
-export const PAGE_IDS = ["start", "connect", "developers", "business", "fuel", "news", "motorways", "stations", "states", "roads", "examples", "impressum", "datenschutz", "terms", "404"] as const;
+export const PAGE_IDS = ["start", "connect", "developers", "business", "fuel", "news", "motorways", "stations", "states", "roads", "examples", "about", "impressum", "datenschutz", "terms", "404"] as const;
 export type PageId = (typeof PAGE_IDS)[number];
 
 export type Page = {
@@ -85,6 +85,9 @@ export const PAGES: readonly Page[] = [
   // them (`site/example-ledger.ts`). (`/de/beispiele` until #892, a temporary
   // 301.) Reached from the home's "Your day" and the connect page, not from the header.
   { id: "examples", slug: "/examples", legal: false, issue: 747, nav: null },
+  // Who is behind the site and how it works (viafrei-web#358, owner 2026-12-30). Reached from the foot of every page and
+  // from the imprint, not from the header.
+  { id: "about", slug: "/about", legal: false, issue: 358, nav: null },
   // German is authoritative; the other languages show the German text under
   // one sentence in their own language saying so (A4).
   { id: "impressum", slug: "/impressum", legal: true, issue: 379, nav: null },
