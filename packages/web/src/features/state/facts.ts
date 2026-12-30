@@ -8,7 +8,7 @@ import { numberFormat } from "../../lib/intl-formats.js";
 import type { PlaceIndexEntry } from "../../lib/place-catalogue.js";
 import { nameHtml } from "../../shared/html.js";
 import { anyText, arr, isObj, num, objs, str } from "../../shared/json.js";
-import { PLACE_SITEMAP_MIN_POPULATION } from "../../site/discovery.js";
+import { PLACE_SITEMAP_MIN_POPULATION } from "../../site/place-threshold.js";
 import type { Lang } from "../../site/pages.js";
 import { isPlaceSlug, placePath } from "../../site/places.js";
 import { countsOf, countsText, type KindCounts, lampOf } from "./counts.js";

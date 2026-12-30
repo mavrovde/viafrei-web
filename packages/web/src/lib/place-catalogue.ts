@@ -9,7 +9,7 @@ import type { ApiCache } from "../api/cache.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, CATALOGUE_PATH, SITEMAP_API_TIMEOUT_MS, nextCursorOf, sitemapApiCache } from "./sitemap-api.js";
 import { withDeadline } from "./fill.js";
 import { SETTINGS } from "./settings.js";
-import { PLACE_SITEMAP_MIN_POPULATION } from "../site/discovery.js";
+import { PLACE_SITEMAP_MIN_POPULATION } from "../site/place-threshold.js";
 import { isPlaceSlug } from "../site/places.js";
 import { isObj } from "../shared/json.js";
 

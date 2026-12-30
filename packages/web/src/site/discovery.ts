@@ -18,6 +18,7 @@
  * `endpoints.ts`. Pure functions, so `test/discovery.test.ts` reads what each
  * route serves without a server.
  */
+import { PLACE_SITEMAP_MIN_POPULATION } from "./place-threshold.js";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
 import { sourceCredit, sourceCredits } from "./source-list.js";
 import { datedCredit } from "./attribution-year.js";
@@ -160,13 +161,6 @@ const STATION_PAGE_HOLDS =
   "and the cards of the station's position — roads, weather warnings, parking and charging with a filter by operator, power, plug and free now. " +
   `Fuel prices on those cards load only in a reader's browser and are not crawlable (${FRAGMENT_DISALLOW} is disallowed in robots.txt). ` +
   "Every figure carries its source and its time.";
-
-/**
- * #1077: the place pages' sitemap threshold — a Gemeinde of this many people or more is listed in the place sitemaps
- * (every Gemeinde has a page). The digest's `PLACE_PAGE_MIN_POPULATION` (`server/place-service.ts`), which the site may
- * not import; `test/discovery-1077.test.ts` holds the two equal.
- */
-export const PLACE_SITEMAP_MIN_POPULATION = 10_000;
 
 /** One public page family (#1077): an example address in a language, what it answers, and the tool that gives the same answer. */
 type PageFamily = {

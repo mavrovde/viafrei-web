@@ -32,7 +32,7 @@ import { isStationSlug } from "../site/stations.js";
 import { isRoadId } from "../site/roads.js";
 import { MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { IndexDays } from "../site/sitemaps.js";
-import { PLACE_SITEMAP_MIN_POPULATION } from "../site/discovery.js";
+import { PLACE_SITEMAP_MIN_POPULATION } from "../site/place-threshold.js";
 import { codeUnitOrder } from "./text-scan.js";
 import { SETTINGS } from "./settings.js";
 import { isObj } from "../shared/json.js";

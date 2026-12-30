@@ -209,6 +209,16 @@ describe("the content rule (#934 A3, viafrei-web#358)", { timeout: 0 }, () => {
     }
   });
 
+  it("no page is dated by the files for machines, nor by the news it does not show (viafrei-web#358)", () => {
+    // the news page's day is its newest entry's (`lib/lastmod.ts`), and a page that prints entries names them in its own file
+    const showsNews = (file: string): boolean => /from "[^"]*news\/entries\.js"/u.test(diskReader(file) ?? "");
+    const foreign = Object.entries(ENTRY).flatMap(([page, entry]) => {
+      const files = contentFiles(page as keyof typeof ENTRY);
+      const news = showsNews(entry) || files.filter((f) => /^src\/(?:layouts|components)\//u.test(f)).some(showsNews);
+      return files.filter((f) => f === "src/site/discovery.ts" || (f.startsWith("src/news/") && !news)).map((f) => `${page}: ${f}`);
+    });
+    expect(foreign, "import the constant from a file of its own").toEqual([]);
+  });
   it("a page's content files are its own closure, and they exist", () => {
     for (const [page, entry] of Object.entries(ENTRY)) {
       const files = closure(entry);
