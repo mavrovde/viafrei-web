@@ -108,6 +108,17 @@ function ownSentence(lang: Lang, f: TimeFee): string {
 }
 
 /**
+ * What a price says of the tax: a point's fee as its operator states it (`tax`: included, excluded, not_stated), a
+ * charging place's price by its `basis` (gross, net, not_stated). Whatever else an answer holds is a tax not stated,
+ * never a price with or without it.
+ */
+export function taxWords(lang: Lang, stated: string): string {
+  const c = BLOCKS_COPY[lang].place.charging.prices;
+  if (stated === "included" || stated === "gross") return c.included;
+  return stated === "excluded" || stated === "net" ? c.excluded : c.taxUnknown;
+}
+
+/**
  * One point's prices in one line: "0,62 €/kWh inkl. USt, dazu 0,10 € je Minute ab 120 Minuten nach Ladeende, höchstens
  * 20,00 € · Preisstand …". `from`: another point of the site costs another price per kWh; `feesDiffer`: another's fees
  * differ. The tax stands with each amount that states another than the one before. `whole`: the operator's sentence
@@ -117,9 +128,10 @@ function pricesHtml(lang: Lang, p: Prices, o: { readonly from: boolean; readonly
   const c = BLOCKS_COPY[lang].place.charging.prices;
   let last: string | null = null;
   const tax = (a: Amount): string => {
-    if (a.tax === last) return "";
-    last = a.tax;
-    return ` ${a.tax === "included" ? c.included : a.tax === "excluded" ? c.excluded : c.taxUnknown}`;
+    const words = taxWords(lang, a.tax);
+    if (words === last) return "";
+    last = words;
+    return ` ${words}`;
   };
   const m = (a: Amount): string => money(lang, a.amount, a.currency);
   const minute = (a: Amount): string => `${fill(c.minute, { p: m(a) })}${tax(a)}`;
