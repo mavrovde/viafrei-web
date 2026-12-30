@@ -16,7 +16,7 @@
 import { C, esc, shortSource, textOf } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
-import { inViewOf, type InView, mustStand, rankOf, shortestOf } from "../shared/licence-class.js";
+import { inViewOf, type InView, mustStand, OSM, OSM_COPYRIGHT, rankOf, shortestOf } from "../shared/licence-class.js";
 import { AT_FIGURE, type Caution, cautionsIn, type FigureCaution, isNoticeNote } from "../shared/note-kinds.js";
 import { textWidth } from "../shared/text-width.js";
 import type { Lang } from "../site/pages.js";
@@ -93,7 +93,7 @@ type Source = { html: string; readonly text: string; readonly view: InView; read
 /** A publisher whose data is old: the words with the time, and what the card shows of it. */
 type Old = { readonly at: string; readonly words: string; readonly part: Part };
 /** What may stand in view of one or more sources of one name: the name, and the words said after it. */
-type Seen = { html: string; /** The name without the words on what was made of the data, where the law words both as one. */ short: string; /** The shortest the class allows. */ shortest: string; /** "Daten verändert", said after the name where there is room. */ changed?: boolean; readonly words: Set<FigureCaution>; /** A publisher's own notice, once on a page. */ readonly notice: boolean };
+type Seen = { html: string; /** The name without the words on what was made of the data, where the law words both as one. */ short: string; /** The shortest the class allows. */ shortest: string; /** OpenStreetMap's credit, where the database is made of it: it stays where the database's own name has no room. */ base?: string; /** "Daten verändert", said after the name where there is room. */ changed?: boolean; readonly words: Set<FigureCaution>; /** A publisher's own notice, once on a page. */ readonly notice: boolean };
 type Named = readonly [key: string, seen: Seen];
 
 /** What the lines of a page have shown so far, for its own line, the last. */
@@ -129,33 +129,32 @@ const name = (words: string): string => `<span lang="de" translate="no">${words}
 
 const publisherOf = (s: Source): string => shortSource(s.text).replace(BY_NAME, "");
 const nameKey = (s: Source): string => keyOf(publisherOf(s));
-/** The words in view of one source, linked to it. `all`: the publishers the line names already, or by their own sources. */
-function viewHtml(s: Source, all: Set<string>): string {
+/** The holders a credit names beside its own publisher ("Geometrie: © …"), but those of `all`: the line names them already, or by their own sources. */
+function othersOf(s: Source, all: ReadonlySet<string>): readonly string[] {
+  const publisher = publisherOf(s);
+  return [...s.text.matchAll(OWNED)].map((m) => m[0].replace(BY_NAME, "")).filter((n) => !n.includes(publisher) && !publisher.includes(n) && !all.has(n));
+}
+const owned = (words: string): string => link(words === OSM ? OSM_COPYRIGHT : "", esc(words), "noopener noreferrer");
+/** The words in view of one source, linked to it, and `others` beside it. `short`: the shortest its class allows. */
+function viewHtml(s: Source, others: readonly string[] = [], short = false): string {
   const { view } = s;
   const source = FIRST_LINK.exec(s.html)?.[1];
   const licence = LICENCE_LINK.exec(s.html)?.[1];
-  const publisher = publisherOf(s);
+  const publisher = short ? shortestOf(s.view, publisherOf(s)) : publisherOf(s);
   const named = (words: string): string => link(source, esc(words), "noopener noreferrer");
   switch (view.form) {
-    case "labelled": {
-      // a database made of another one names both: "Geometrie: © …"
-      const others = [...s.text.matchAll(OWNED)].map((m) => m[0].replace(BY_NAME, "")).filter((n) => !n.includes(publisher) && !publisher.includes(n) && !all.has(n));
-      for (const n of others) all.add(n);
-      return name(`${named(publisher)}${others.map((n) => `, ${esc(n)}`).join("")} (${link(licence, esc(view.label), "license noopener noreferrer")})`);
-    }
+    // a database made of another one names both; short, the other first: its long word then breaks across the rows
+    case "labelled": return name((short ? [...others.map(owned), named(publisher)] : [named(publisher), ...others.map(owned)]).join(", ") + (short && publisher === OSM ? "" : ` (${link(licence, esc(view.label), "license noopener noreferrer")})`));
     case "unruled": return name(`${named(publisher)} (${link(licence, esc(view.label), "license noopener noreferrer")})`);
     case "cautioned": return name(`${named(publisher)} (${esc(view.label)})`);
-    case "holders": return name(named(HOLDERS.exec(s.text)?.[1] ?? s.text));
-    case "prescribed": return name(named(`Quelle: ${publisher}`));
+    case "holders": return name(named(short ? publisher : (HOLDERS.exec(s.text)?.[1] ?? s.text)));
+    case "prescribed": return name(named(short ? publisher : `Quelle: ${publisher}`));
     // the words themselves, without the sentence on whose data the DWD used
-    case "altered": return name(named(s.text.split(". ", 1).join("")));
+    case "altered": return name(named(short ? publisher : s.text.split(". ", 1).join("")));
     case "notice": return name(named(noticeIn(s.text) ?? s.text));
     default: return name(named(publisher));
   }
 }
-
-/** The same as short as its class allows; a notice is said whole. */
-const shortestHtml = (s: Source): string => (s.view.form === "notice" ? viewHtml(s, new Set()) : name(link(FIRST_LINK.exec(s.html)?.[1], esc(shortestOf(s.view, publisherOf(s))), "noopener noreferrer")));
 
 const KINDS = / data-kinds="[^"]*"/u;
 function noteOf(html: string): Note {
@@ -287,11 +286,13 @@ export class CardSources {
     const publishers = new Set(shown.map(publisherOf));
     const names = new Map<string, Seen>();
     for (const s of shown) {
-      const html = viewHtml(s, publishers);
+      const others = othersOf(s, publishers);
+      for (const n of others) publishers.add(n);
+      const html = viewHtml(s, others);
       const notice = s.view.form === "notice";
       const [whole = "", basis = ""] = BASIS.exec(textOf(html)) ?? [];
       const key = notice ? textOf(html) : nameKey(s);
-      const held = names.get(key) ?? { html, short: html.replace(whole, basis), shortest: shortestHtml(s), notice, changed: false, words: new Set<FigureCaution>() };
+      const held = names.get(key) ?? { html, short: html.replace(whole, basis), shortest: viewHtml(s, others, true), ...(others.includes(OSM) ? { base: name(owned(OSM)) } : {}), notice, changed: false, words: new Set<FigureCaution>() };
       held.changed ||= s.view.form === "changed" && CHANGED.test(s.text);
       for (const w of kindsOf(s)) held.words.add(w);
       names.set(key, held);
@@ -341,30 +342,36 @@ export class CardSources {
     const notices = wanted.filter(([, x]) => x.notice);
     const names = wanted.filter(([, x]) => !x.notice);
     // a publisher's own notice stands once on every page that holds its data, whoever only asked it: on the last line where no other has it
-    for (const key of [...notices.map(([k]) => k), ...all.filter((s) => s.view.form === "notice").map((s) => textOf(viewHtml(s, new Set())))]) page?.owed.add(key);
+    for (const key of [...notices.map(([k]) => k), ...all.filter((s) => s.view.form === "notice").map((s) => textOf(viewHtml(s)))]) page?.owed.add(key);
     /** The names a licence asks for that `names` leaves inside. */
     const keys = all.filter((s) => s.view.form !== "inside" && s.view.form !== "notice").map(nameKey).filter((key) => !above(key));
     const leftBy = (names: readonly Named[]): readonly string[] => keys.filter((key) => !names.some(([k]) => k === key));
     const labelOf = (names: readonly Named[]): string => c.creditsMore + (leftBy(names).length > 0 ? ` (${String(all.length)})` : "");
     // so it takes no other name's room, but on that last line
     const order = (last === true ? [...notices, ...names] : [...names, ...notices]).filter(([key, x]) => !above(key) && !(x.notice && (lasts !== true || page?.notices.has(key) !== false)));
-    const hasRoom = (names: readonly Named[], label = labelOf(names)): boolean => fits(label, textOf(viewOf(names, c.caution)));
-    // first every name as short as it may be, the number reckoned in while names are left inside
-    let chosen: readonly Named[] = [];
-    for (const [key, x] of order) {
-      const one: Named = [key, { ...x, html: x.shortest, changed: false, words: new Set() }];
-      // a long word may fill the first row's end where a short one leaves it empty
-      const both: readonly (readonly Named[])[] = [[...chosen, one], [one, ...chosen]];
-      // the number gives way to a name its class asks for
-      chosen = both.find((names) => hasRoom(names)) ?? (asked.has(key) ? both.find((names) => hasRoom(names, c.creditsMore)) : undefined) ?? chosen;
-    }
+    const viewIn = (names: readonly Named[]): string => textOf(viewOf(names, c.caution));
+    // every name as short as it may be, after the others or, where a long word fills the first row's end that a short one leaves empty, before them
+    const placed = (from: readonly Named[], label: (names: readonly Named[]) => string): readonly Named[] =>
+      from.reduce<readonly Named[]>((held, [key, x]) => {
+        const one = (key: string, html: string): Named => [key, { ...x, html, changed: false, words: new Set() }];
+        const tries = [one(key, x.shortest), ...(x.base === undefined ? [] : [one(keyOf(OSM), x.base)])];
+        return tries.flatMap((y) => [[...held, y], [y, ...held]]).find((names) => fits(label(names), viewIn(names))) ?? held;
+      }, []);
+    const whole = (names: readonly Named[], of: readonly Named[]): boolean => of.every(([key]) => names.some(([k]) => k === key));
+    // the number is reckoned in while names are left inside; it gives way where every name a class asks for then has room, never to some of them
+    const owed = order.filter(([key, x]) => x.notice || asked.has(key));
+    const numbered = placed(order, labelOf);
+    const free = whole(numbered, owed) ? [] : placed(owed, () => c.creditsMore);
+    const bareLabel = free.length > 0 && whole(free, owed);
+    const labelFor = (names: readonly Named[]): string => (bareLabel ? c.creditsMore : labelOf(names));
+    let chosen = bareLabel ? free : numbered;
     // then each as long as there is room: with its words, else without them, at last without what was made of its data
     for (const [key, x] of order) {
       const bare = { ...x, words: new Set<FigureCaution>() };
-      const longer = [x, bare, { ...bare, html: x.short }, { ...bare, html: x.short, changed: false }].map((y) => chosen.map((z): Named => (z[0] === key ? [key, y] : z))).find((names) => hasRoom(names));
+      const longer = [x, bare, { ...bare, html: x.short }, { ...bare, html: x.short, changed: false }].map((y) => chosen.map((z): Named => (z[0] === key ? [key, y] : z))).find((names) => fits(labelFor(names), viewIn(names)));
       if (longer !== undefined) chosen = longer;
     }
-    const label = hasRoom(chosen) ? labelOf(chosen) : c.creditsMore;
+    const label = labelFor(chosen);
     for (const [key] of chosen) page?.notices.add(key);
     if (counts === true) {
       for (const [key] of chosen) page?.shown.add(key);

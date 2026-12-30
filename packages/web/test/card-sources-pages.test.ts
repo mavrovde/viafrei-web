@@ -65,6 +65,14 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
       const html = rewritten(raw);
       const at = `/${lang}${c.path}`;
       expect(unnamed(raw), `${at}: a source with a row or a figure shown, whose class asks for its name in view`).toEqual([]);
+      // the label of a licence is a link to its text
+      for (const v of all(html, ".sources__view")) {
+        const linked = all(v, "a").filter((a) => words(a) === "ODbL");
+        expect(linked.length, `${at}: ${words(v)}`).toBe(words(v).split("(ODbL)").length - 1);
+        expect(linked.every((a) => (a.attrs["href"] ?? "").includes("opendatacommons.org/licenses/odbl")), at).toBe(true);
+      }
+      // no Toll Collect SID row or figure but in the one block that opens with its notice (`sidFiguresHtml`)
+      expect(elementsOf(creditsIn(raw)).filter((x) => !x.includes(" data-overview") && /\bSID\b/u.test(lineOf(x))), at).toEqual([]);
       const { root } = parse(html);
       const lines = all(root, ".sources__line");
       const shown = shownLines(root);
@@ -154,7 +162,11 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
 function unnamed(raw: string): readonly string[] {
   const html = rewritten(raw.replace(/<(?:p|li)(?! data-overview)[^>]* class="credit"[^>]*>/gu, (tag) => (tag.includes(" data-overview") ? tag : `${tag}<i data-shown></i>`)));
   const inView = new Set<string>();
-  return all(html, ".sources__line").flatMap((line) => {
+  const { root } = parse(html);
+  const lines = all(root, ".sources__line");
+  // only the page's own line may leave a name to a line above it
+  const own = new Set([...all(root, "#station-sources, #sources").flatMap((x) => all(x, ".sources__line")), ...(html.includes("</footer></main>") ? lines.slice(-1) : [])]);
+  return lines.flatMap((line) => {
     const view = words(first(line, ".sources__view"));
     const left = all(line, ".sources__list p").filter((p) => all(p, "i").length > 0).flatMap((p) => {
       const said = lineOf(`<p>${words(p)}</p>`);
@@ -163,7 +175,7 @@ function unnamed(raw: string): readonly string[] {
       const name = shortestOf(form, shortSource(said).replace(/-Mitwirkende$/u, "")).replace(/^© | \([^)]*\)$/gu, "");
       // a database made of OpenStreetMap's names it too
       return [name, ...(said.includes("© OpenStreetMap") ? ["OpenStreetMap"] : [])]
-        .filter((n) => !view.includes(n) && ![...inView].some((x) => x.includes(n)))
+        .filter((n) => !view.includes(n) && !(own.has(line) && [...inView].some((x) => x.includes(n))))
         .map((n) => `${n} | ${words(first(line, "summary"))} ${view}`);
     });
     for (const n of view.split(" · ")) inView.add(n.replace(/^(?:© |Quelle: )/u, "").replace(/ \([^)]*\)$/u, ""));

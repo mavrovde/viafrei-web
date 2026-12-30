@@ -35,6 +35,7 @@ const KEPT: Readonly<Record<string, string>> = {
   "lib/geoip-credit.ts IP Geolocation by DB-IP": "a credit line, word for word",
   "lib/geoip-credit.ts CC BY 4.0": "a licence's name",
   "blocks/place-fuel.ts Hinweis zu den Kraftstoffpreisdaten": "a legal note, word for word in German",
+  "lib/sid.ts Toll Collect (SID)": "a publisher's name",
   "blocks/motorway-strategies.ts Niedersächsische Landesbehörde": "a publisher's name",
   "components/MotorwayPlace.astro IP Geolocation by DB-IP": "a credit line, word for word",
   "components/MotorwayPlace.astro CC BY 4.0": "a licence's name",

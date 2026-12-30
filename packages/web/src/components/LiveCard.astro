@@ -79,7 +79,7 @@ const H = level === 4 ? "h4" : "h3";
   {live === null && (
     <div class="answer__card">
     {recorded !== null && <p class="answer__note">{t(lang, `connectPage.live.${recorded.key}.note`)}</p>}
-    <CreditList lang={lang} credits={credits} />
+    <CreditList lang={lang} credits={credits} shown={e.shown} />
     {offer !== "" && <Fragment set:html={offer} />}
     </div>
   )}

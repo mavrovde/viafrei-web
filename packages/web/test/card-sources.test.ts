@@ -156,11 +156,19 @@ describe("what stands in view beside the line", () => {
     // one whose licence asks for no name is not counted as left out
     expect(summary(card(overviewOf(credits([TOWN]))))).toBe("Quellen und Lizenzen");
   });
-  it("of the names that ask for a place those the law words come first; the rest stands inside, and gives no name's room to its number", () => {
+  it("of the names that ask for a place those the law words come first; the rest stands inside and is counted", () => {
     const html = card(credits([NEW, source("wbd", "CC BY 3.0 DE", "Umweltzone: Stadt Muster, WBD, DVG, CC BY 3.0 DE"), LAND, COAST, OSM, DWD]));
-    // the third stands where it has room
-    expect(inView(html)).toBe("Land Muster · © OpenStreetMap · Deutscher Wetterdienst");
-    expect(summary(html)).toBe("Quellen und Lizenzen");
+    // a third would have room without the number, but the fourth has none: the number stays
+    expect(inView(html)).toBe("© OpenStreetMap · Deutscher Wetterdienst");
+    expect(summary(html)).toBe("Quellen und Lizenzen (6)");
+    // with every name in view it goes
+    const three = card(credits([LAND, OSM, DWD, NEW]));
+    expect([summary(three), inView(three)]).toEqual(["Quellen und Lizenzen", "Land Muster · © OpenStreetMap · Deutscher Wetterdienst"]);
+    // of fourteen that ask for it a few stand in view, and the number says that there are more
+    const many = Array.from({ length: 14 }, (_, i) => source(`Amt ${String.fromCharCode(65 + i)}`, "GeoNutzV", `Lage: © Amt ${String.fromCharCode(65 + i)} 2026 — GeoNutzV, Daten verändert`));
+    const some = card(oneOfThem(credits(many)));
+    expect(summary(some)).toBe("Quellen und Lizenzen (14)");
+    expect(inView(some).split(" · ").length).toBeGreaterThan(1);
     expect(inside(html)).toHaveLength(6);
     // a long name is said as short as its class allows, also beside another
     const lorry = source("bab", "GeoNutzV", "Lkw: © Lkw-Parken BAB Deutschland / Bundesministerium für Verkehr — GeoNutzV, Daten verändert");
@@ -177,8 +185,8 @@ describe("what stands in view beside the line", () => {
   });
   it.each([
     ["ODbL 1.0", "© OpenStreetMap", "© OpenStreetMap"],
-    ["ODbL 1.0", "© Betreiber GmbH & Co.KG", "Betreiber (ODbL)"],
-    ["Nutzungsbedingungen SID", "Toll Collect GmbH", "Toll Collect (SID)"],
+    ["ODbL 1.0", "© Betreiber GmbH & Co.KG", "Betreiber"],
+    ["Nutzungsbedingungen SID", "Toll Collect GmbH", "Toll Collect"],
     ["GeoNutzV", "© Die Autobahn GmbH des Bundes 2026", "Autobahn GmbH"],
     ["GeoNutzV", "© Stadt Muster am Main 2026", "Stadt Muster am Main"],
     ["CC BY 3.0 DE", "Daten der Stadt Muster, WBD", "Stadt Muster"],
@@ -209,7 +217,24 @@ describe("what stands in view beside the line", () => {
     const made = (id: string): Attribution => source(id, "ODbL 1.0", `Daten: ${id}, dl-de/zero-2-0; Geometrie: © Netz-Mitwirkende, ODbL 1.0`);
     const net = source("Netz", "ODbL 1.0", "Wege: © Netz-Mitwirkende, ODbL 1.0");
     expect(inView(card(credits([made("A"), made("B")])))).toBe("A, © Netz (ODbL) · B (ODbL)");
+    expect(card(credits([made("A")]))).toContain(", © Netz (<a");
     expect(inView(card(credits([made("A"), net])))).toBe("A (ODbL) · © Netz (ODbL)");
+  });
+  const LONG = "Landesbetrieb für Straßen Brücken und Tunnel Mitte";
+  it("one made of OpenStreetMap never stands without it: beside its name, before it where that saves room, or alone with the number", () => {
+    const made = (id: string): Attribution => source(id, "ODbL 1.0", `Daten: ${id}, dl-de/zero-2-0; Geometrie: © OpenStreetMap-Mitwirkende, ODbL 1.0`);
+    const line = (lang: "de" | "ru", id: string): readonly string[] => [card(creditsInLang(lang, [made(id)]))].flatMap((x) => [summary(x), inView(x)]);
+    expect(line("de", "Mobidrom GmbH")).toEqual(["Quellen und Lizenzen", "Mobidrom GmbH, © OpenStreetMap (ODbL)"]);
+    expect(line("ru", "NRW.Mobidrom GmbH")).toEqual(["Источники и лицензии", "© OpenStreetMap, NRW.Mobidrom (ODbL)"]);
+    expect(line("de", LONG)).toEqual(["Quellen und Lizenzen (1)", "© OpenStreetMap"]);
+    expect(all(card(credits([made(LONG)])), ".sources__view a").map((x) => [text(x), x.attrs["href"]])).toEqual([["© OpenStreetMap", "https://www.openstreetmap.org/copyright"]]);
+  });
+  it("a short name keeps its licence's label, linked to the licence; one nobody has ruled on too", () => {
+    const html = card(credits([source("ENMO", "ODbL 1.0", "Lkw: Betreiber Nord GmbH & Co.KG, ODbL 1.0"), DWD, source("Kreis Neu", "Musterlizenz 1.0", "Daten: Kreis Neu GmbH, 2026")]));
+    expect(inView(html)).toContain("Betreiber Nord (ODbL)");
+    expect(all(html, ".sources__view a").map((x) => text(x))).toContain("ODbL");
+    const two = card(credits([source("neu", "Musterlizenz 1.0", "Daten: Verkehrsamt Kreis Neu GmbH & Co.KG")]));
+    expect(inView(two)).toBe("Verkehrsamt Kreis Neu (Musterlizenz 1.0)");
   });
   it("a city that names its suppliers beside itself is named alone where they find no room", () => {
     const works = source("du", "CC BY 3.0 DE", "Baustellen: Daten der Stadt Duisburg, WBD, DVG, Nerra, Netze-Duisburg (© Stadt Duisburg; Amt für Bodenordnung, Geomanagement und Kataster), CC BY 3.0 DE, bearbeitet");
@@ -512,7 +537,7 @@ describe("the credits of a card", () => {
       expect(inView(card(credits(roads)))).toBe("© Autobahn GmbH des Bundes");
       expect(inView(card(credits([...roads].reverse())))).toBe("© Die Autobahn GmbH des Bundes");
       const made = ["A", "B"].map((x) => source(`Netz ${x}`, "ODbL 1.0", `Halte: Netz ${x}, © OpenStreetMap-Mitwirkende, ODbL 1.0`));
-      expect(inView(card(credits(made)))).toBe("Netz A, © OpenStreetMap (ODbL) · Netz B (ODbL)");
+      expect(inView(card(credits(made)))).toBe("Netz B (ODbL) · Netz A, © OpenStreetMap (ODbL)");
       expect(inView(card(credits([OSM])))).toBe("© OpenStreetMap (ODbL)");
       expect(inView(card(credits([source("Verbund X", "ODbL 1.0", "Karte: Verbund X, ODbL 1.0, © Verbund X 2026")])))).toBe("Verbund X (ODbL)");
       expect(all(first(card(credits([OSM])), ".sources__view")!, "a").map((x) => x.attrs["href"])).toEqual(["https://example.org/osm", "https://example.org/licence"]);

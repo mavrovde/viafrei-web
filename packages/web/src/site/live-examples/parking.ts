@@ -60,6 +60,8 @@ export const PARKING_CARDS: readonly LiveExample[] = [
     name: "Trucklounge Ecopark",
     // find_parking {place: "Emstek", limit: 3}, re-asked 2026-12-28 02:18: "2. Trucklounge Ecopark — Lkw-Parkplatz, 3,0 km, 42 frei".
     credits: ["osm", "mobilithek_park_trucklounge_occ", "mobilithek_park_trucklounge", "mobilithek_truckpark_static_geonutzv", "bkg_gvisys"],
+    // the site's name and its free spaces are the operator's own; the rest located the town and listed the sites beside it
+    shown: ["mobilithek_park_trucklounge_occ", "mobilithek_park_trucklounge"],
     values: { free: "42", asOf: "28.12.2026, 02:18" },
   },
   {

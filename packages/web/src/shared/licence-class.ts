@@ -71,12 +71,13 @@ export const rankOf = (v: InView): number => RANK.indexOf(v.form);
 /** Whether the class asks for the name in view wherever a row or a figure of the source is shown, also where the answer names several and does not say whose it is: a number in its place is not enough. */
 export const mustStand = (v: InView): boolean => ["labelled", "prescribed", "cautioned", "changed"].includes(v.form);
 
-/** The shortest name of a publisher its class allows where the whole has no room: the sign, the article, the year, the company's form or owner and a second publisher after a stroke stand inside. */
+/** The shortest name of a publisher its class allows where the whole has no room: the sign, the article, the year, the company's form or owner and a second publisher after a stroke stand inside. OpenStreetMap's is its credit. */
 export function shortestOf(v: InView, publisher: string): string {
+  if (publisher === OSM) return publisher;
   const plain = publisher.replace(/^(?:© )?(?:(?:Der|Die|Das) )?/u, "").replace(/ \/ .*$/u, "").replace(/ 20\d\d$/u, "").replace(/ des Bundes$| GmbH(?: & Co\. ?KG)?$/u, "");
-  if (v.form === "labelled") return publisher === "© OpenStreetMap" ? publisher : `${plain} (${v.label})`;
-  if (v.form === "cautioned") return `${plain} (${v.label})`;
   // the city's own sign in its line; those it names beside itself gave it the data
-  if (v.form === "holders") return /Stadt [\p{L}-]+/u.exec(plain)?.[0] ?? plain;
-  return plain;
+  return v.form === "holders" ? (/Stadt [\p{L}-]+/u.exec(plain)?.[0] ?? plain) : plain;
 }
+/** OpenStreetMap's credit, which stands without its licence's label where that has no room, linked to the page that says it. */
+export const OSM = "© OpenStreetMap";
+export const OSM_COPYRIGHT = "https://www.openstreetmap.org/copyright";
