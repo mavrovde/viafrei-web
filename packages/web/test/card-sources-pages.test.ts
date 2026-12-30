@@ -105,6 +105,7 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
   it("each end in one closed line that holds what the blocks credited, two rows high", async () => {
     const copy = BLOCKS_COPY[lang].sources;
     const high: string[] = [];
+    let folded = 0;
     for (const c of CASES) {
       if (c.legal === true) continue;
       const raw = await (await site.answer(c.file, `/${lang}${c.path}`, { lang, ...c.params }, lang, { asRendered: true })).text();
@@ -115,6 +116,14 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
       const shown = shownLines(root);
       // the page's own: its last, and the lists of its sources
       const own = new Set([...all(root, "#station-sources, #sources").flatMap((x) => all(x, ".sources__line")), ...(html.includes("</footer></main>") ? lines.slice(-1) : [])]);
+      // a tile that is one closed fold shows that fold's line alone (its room below the line is a browser test's)
+      for (const t of all(root, ".tile")) {
+        const parts = t.children.filter((x): x is El => typeof x !== "string" && "tag" in x);
+        if (parts[0]?.tag === "details" && !("open" in parts[0].attrs)) {
+          folded++;
+          expect(parts.map((x) => x.tag), `${at} ${t.attrs["id"] ?? ""}`).toEqual(["details"]);
+        }
+      }
       // no credit outside a line
       const listed = lines.flatMap((l) => all(l, ".sources__list").flatMap((x) => all(x, "p")));
       const outside = html.replace(/<footer class="sources__line"[\s\S]*?<\/footer>/gu, "");
@@ -178,6 +187,7 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
       }
     }
     expect(high).toEqual([]);
+    expect(folded, "the home folds a tile").toBeGreaterThan(0);
   }, 60_000);
 });
 

@@ -42,6 +42,67 @@ const inView = (html: string): string => all(html, ".sources__view").map((x) => 
 const summary = (html: string): string => all(html, "summary").map((x) => text(x)).join(" | ");
 const inside = (html: string): readonly string[] => all(first(html, ".sources__list") ?? "", "p").map((x) => text(x));
 
+describe("a card that is one closed fold", () => {
+  const FOLD = '<details class="fold"><summary>Zeigen</summary>';
+  const tile = (body: string): string => leaves(`<section class="tile">${body}</section>`);
+  /** What stands in the card itself, by its tag. */
+  const own = (html: string): readonly string[] => (first(html, ".tile")?.children ?? []).flatMap((x) => (typeof x === "string" || !("tag" in x) ? [] : [x.tag]));
+  it("shows its fold's line alone: its sources stand at the fold's end, once, also past a list folded in it", () => {
+    const html = tile(`${FOLD}<p>1</p><details><summary>mehr</summary>${credits([DWD])}</details><p>2</p>${credits([OSM])}</details>`);
+    expect(own(html)).toEqual(["details"]);
+    expect(all(html, ".sources__line")).toHaveLength(1);
+    expect(inside(html)).toHaveLength(2);
+    expect(inView(html)).toContain("© OpenStreetMap (ODbL)");
+    expect(html).toMatch(/<p>2<\/p><footer class="sources__line">.*<\/footer><\/details><\/section>$/u);
+    expect(wellFormed(html)).toEqual([]);
+  });
+  it("so does one with a line break before its fold; a section that is no card, and a hidden part with a fold in it, are none", () => {
+    expect(own(tile(`\n${FOLD}<p>1</p>${credits([OSM])}</details>`))).toEqual(["details"]);
+    const section = leaves(`<section>${FOLD}<p>1</p>${credits([OSM])}</details></section>`);
+    expect(section).toMatch(/<\/details><footer class="sources__line">.*<\/footer><\/section>$/u);
+    expect(own(tile(`<section hidden>${FOLD}<p>1</p>${credits([OSM])}</details></section><p>2</p>`))).toEqual(["section", "p", "footer"]);
+  });
+  it("one that shows anything of its data outside its fold has the line outside too, and so has one whose fold stands open", () => {
+    for (const body of [`<p>3 Meldungen</p>${FOLD}<p>1</p>${credits([OSM])}</details>`, `<div><p>3</p></div>${FOLD}<p>1</p>${credits([OSM])}</details>`]) expect(own(tile(body)).slice(-2)).toEqual(["details", "footer"]);
+    expect(own(tile(`<details open><summary>Zeigen</summary>${credits([OSM])}</details>`))).toEqual(["details", "footer"]);
+  });
+  it("what is credited after the fold stands in a line of its own", () => {
+    expect(own(tile(`${FOLD}<p>1</p>${credits([OSM])}</details><p>2</p>${credits([DWD])}`))).toEqual(["details", "p", "footer"]);
+  });
+});
+
+describe("a line beside a page's column", () => {
+  it("has the column's width and place, on a dashboard page too", () => {
+    const read = (f: string): string => readFileSync(new URL(`../src/styles/site/${f}`, import.meta.url), "utf8");
+    const width = /\.wrap \{ (width: [^}]*?;? margin-inline: auto;) \}/u.exec(read("base.css"))?.[1] ?? "no rule";
+    expect(read("cards.css")).toContain(`:is(main, section:has(> .wrap)) > :is(.sources__line, .sources__note) { ${width} }`);
+    expect(read("desktop.css")).toContain(".desk .wrap, .desk section:has(> .wrap) > :is(.sources__line, .sources__note) { width: auto; margin-inline: 0; }");
+  });
+});
+
+/** The closed line on a phone, as the styles lay it out: the names run on in its row. */
+describe("on a phone", () => {
+  const css = readFileSync(new URL("../src/styles/site/cards.css", import.meta.url), "utf8");
+  const phone = /@media screen and \(max-width: 600px\) \{\n( {2}\.sources__line[\s\S]*?)\n\}/u.exec(css)?.[1] ?? "";
+  it("the names stand in the row of the closed line and break as words do", () => {
+    expect(phone).toMatch(/\.sources__line \{[^}]*display: flow-root/u);
+    expect(phone).toMatch(/\.sources:not\(\[open\]\) \{[^}]*float: left/u);
+    expect(phone).toMatch(/\.sources__view a \{[^}]*display: inline;/u);
+  });
+  it("the weather service's name with its longest words fits two rows of 324 px", () => {
+    // a character of the widest font the site is drawn in, 13 px high, and the mark before the line with the space after it
+    const [wide, mark] = [6.95, 26];
+    const html = card(credits([DWD], { dwd: ["Die Daten der Glättemeldeanlagen stellen ungeprüfte Punktmessungen dar."] }));
+    let [rows, x] = [1, summary(html).length * wide + mark];
+    for (const word of inView(html).split(" ")) {
+      if (x + word.length * wide > 324) [rows, x] = [rows + 1, 0];
+      x += (word.length + 1) * wide;
+    }
+    expect(inView(html)).toBe("Quelle: Deutscher Wetterdienst, ungeprüfte Messwerte");
+    expect(rows).toBe(2);
+  });
+});
+
 describe("what stands in view beside the line", () => {
   it.each([
     ["a licence that leaves the place open: nothing", [TOWN], ""],

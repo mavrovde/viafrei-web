@@ -2,7 +2,8 @@
  * One line of sources for every card and every page, from this one place (owner 2026-12-30): every block writes its credits
  * where it reads them, and as the page leaves, those of a card move to the one line at its end (`sources-line.ts`). A card
  * is an `<article>` or an element of a class of `CARDS`, whatever stands in it; outside of one, the innermost section,
- * figure caption or aside is what the credits belong to, and at last the page. A part loaded into a page has its own.
+ * figure caption or aside is what the credits belong to, and at last the page. A part loaded into a page has its own. A card
+ * that begins with its fold shows nothing of its data before that is opened: its line stands in the fold, at its end.
  *
  * The page's own line comes last and names in view only what no line above it does (`pageCreditsOf`). A publisher's own notice
  * (the BKG's) stands in view once on a page: at the first card with its data that is neither out of sight (in a closed fold,
@@ -34,6 +35,8 @@ const BOXES: ReadonlySet<string> = new Set(["footer", "div", "ul", "li"]);
 const RAW: ReadonlyMap<string, string> = new Map([["script", "</script"], ["style", "</style"], ["textarea", "</textarea"], ["title", "</title"], ["!--", "-->"]]);
 const TAG = /<(?:(!--)|(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>)/gu;
 
+/** An element that hides the lines in it or is filled anew, with how deep in elements of its tag the reader is. */
+type Veil = { readonly tag: string; readonly kind: "unseen" | "swapped"; depth: number };
 /** `html`: what stands in it so far, so that a note the card says is not said twice. */
 type Scope = {
   readonly tag: string;
@@ -45,6 +48,8 @@ type Scope = {
   readonly sources: CardSources;
   /** It holds the page's own list of its sources. */
   list?: boolean;
+  /** The closed fold the card begins with, which holds all it shows. */
+  fold?: Veil;
 };
 type Box = { html: string; credited: boolean };
 
@@ -80,8 +85,7 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
   const view = whole ? new PageView() : null;
   /** All that was written, to be asked at the end whether it loads cards. */
   let written = "";
-  /** The elements around that hide their lines or are filled anew, each with how deep in elements of its tag the reader is. */
-  let veils: { readonly tag: string; readonly kind: "unseen" | "swapped"; depth: number }[] = [];
+  let veils: Veil[] = [];
   /** The page's own line takes the notices the lines above held back, and the gazetteer's where a card loaded later may hold its data. */
   const settle = (sources: CardSources, page: PageView): void => {
     const owed = registerCreditHtml(OWED, lang);
@@ -127,8 +131,12 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
     }
     for (const v of veils) if (v.tag === tag) v.depth++;
     const kind = veilOf(tag, attrs);
-    if (kind !== null) veils.push({ tag, kind, depth: 1 });
     const scope = top();
+    if (kind !== null) {
+      const veil: Veil = { tag, kind, depth: 1 };
+      veils.push(veil);
+      if (tag === "details" && scope.card && scope.html.trim() === "") scope.fold = veil;
+    }
     if (tag === scope.tag) scope.depth++;
     const card = tag === "article" || CARDS.test(attrs);
     if (!scope.card && (card || BLOCKS.has(tag))) {
@@ -151,6 +159,11 @@ export function cardSourcesRewriter(whole = true): CardSourcesRewriter {
       return;
     }
     unbox();
+    if (tag === "details" && scope.fold?.depth === 1) {
+      write(lineOf(scope));
+      const { fold: _, ...rest } = scope;
+      scopes[scopes.length - 1] = { ...rest, sources: new CardSources() };
+    }
     if (ends) {
       write(lineOf(scope));
       // the page's own, past its end, has nothing left to say

@@ -52,7 +52,7 @@
   html.has-desk { --max: 1360px; }
   .desk { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr); column-gap: var(--s-5); align-items: start; }
   .desk > *, .desk--road .motorway-page > .motorway > * { grid-column: 1; min-width: 0; }
-  .desk .wrap { width: auto; margin-inline: 0; }
+  .desk .wrap, .desk section:has(> .wrap) > :is(.sources__line, .sources__note) { width: auto; margin-inline: 0; }
   .desk--road .motorway-page, .desk--road .motorway-page > .motorway { display: contents; }
   /* the eight-screen budget (#1180 AC 5): the cards that never fold — the closures and the jams — take the column's width,
      their rows two by two. Half a column wide, the longer of the two stretched the other's row with it (a road's six

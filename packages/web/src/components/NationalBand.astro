@@ -35,8 +35,8 @@ type NowGroup = { readonly key: "roads" | "rail" | "energy" | "parking"; readonl
 /**
  * #1177 (owner 2026-11-05, decision 1): on a phone a group stands as its heading and its first panel (the fact); every other
  * panel and the wide list are a `.fold` each, "… anzeigen", that the wide stylesheet opens from 601 px up with no script,
- * so a wide screen keeps the one grid it had. Everything stays in the HTML. A panel folds whole inside its own tile, whose
- * one line of sources stands after the fold (`lib/card-sources.ts`); a fragment that is not one section folds whole the
+ * so a wide screen keeps the one grid it had. Everything stays in the HTML. A panel folds whole inside its own tile, its
+ * one line of sources with it (`lib/card-sources.ts`); a fragment that is not one section folds whole the
  * same way (`foldWhole`), and so do the wide lists. The fuel tile never folds (its sample, qualifier and MTS-K note may not, #423, FS5).
  */
 const folded = (html: string, label: string, cls: string): string => nowFolded(html, esc(label), cls);
