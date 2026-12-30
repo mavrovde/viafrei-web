@@ -84,7 +84,7 @@ function hoursHtml(lang: Lang, f: PlaceFacts, now: Date): string | null {
   const lines = week.open.map((o) => `${[o.days.length === 0 ? "" : daysText(lang, o.days), o.holidays ? c.holidays : ""].filter((t) => t !== "").join(", ")} ${o.spans.join(", ")}`);
   const closed = week.closed.length === 0 ? [] : [fill(c.daysClosed, { days: daysText(lang, week.closed) })];
   const holidays = h.holidays === "stated" ? [] : [h.holidays === "closed" ? c.holidaysClosed : c.holidaysUnknown];
-  return [...[...lines, ...closed, ...holidays].map(esc), ...exceptions].join("<br>");
+  return [...[...lines, ...closed, ...holidays].map((s) => esc(s)), ...exceptions].join("<br>");
 }
 function feeHtml(lang: Lang, f: PlaceFacts): string | null {
   const fee = f.fee ?? null;
