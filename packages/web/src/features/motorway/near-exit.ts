@@ -30,8 +30,8 @@ const LORRY = ["along", "data", "lorryNetwork", "blocks"] as const;
 /** The cards whose rows are cut to the exit's reach, by their kind, each with its lists. */
 const NEAR_CARDS: Readonly<Record<string, readonly ListAt[]>> = {
   cities: [{ way: ["places", "data"] }],
-  detours: [{ way: ["along", "data", "detours", "items"] }, { way: ["along", "data", "detours", "standing"], extent: true }, { way: ["along", "data", "messages", "detours"] }],
-  messages: [{ way: ["along", "data", "messages", "items"] }],
+  detours: [{ way: ["along", "data", "detours", "items"] }, { way: ["along", "data", "detours", "standing"], extent: true }, { way: ["messages", "data", "messages", "detours"] }],
+  messages: [{ way: ["messages", "data", "messages", "items"] }],
   lorry: [{ way: [...LORRY, "*", "items"] }, { way: [...LORRY, "*", "stretches"], extent: true }],
   weather: [{ way: ["weather", "data", "warnings"], extent: true }],
   roadweather: [{ way: ["roadWeather", "data", "stations"] }],
@@ -86,13 +86,19 @@ function withoutFigures(x: unknown): unknown {
 function cutCard(reads: unknown, lists: readonly ListAt[], metres: (x: Row, extent: boolean) => number | null, reachM: number): { readonly reads: unknown; readonly holds: "within" | "none" | null } {
   const far = new Map<unknown, number | null>();
   let read = false;
+  // a list that did not come may hold a row near the exit
+  let missing = false;
   let cut = reads;
   for (const l of lists) {
+    if (isObj(reads) && reads[l.way[0]] === null) missing = true;
     const [holder, key] = [l.way.slice(0, -1), l.way.slice(-1)];
     cut = changed(cut, holder, (h) => {
       // the towns' list is the answer itself: nothing of it stands beside
       const kept = l.way.length > 2 ? withoutFigures(h) : h;
-      if (isObj(h) && failed(h)) return kept;
+      if (isObj(h) && failed(h)) {
+        missing = true;
+        return kept;
+      }
       return changed(kept, key, (list) => {
         if (!Array.isArray(list)) return list;
         read = true;
@@ -102,7 +108,7 @@ function cutCard(reads: unknown, lists: readonly ListAt[], metres: (x: Row, exte
       });
     });
   }
-  return { reads: cut, holds: !read ? null : far.size === 0 ? "none" : [...far.values()].includes(null) ? null : "within" };
+  return { reads: cut, holds: !read ? null : far.size === 0 ? (missing ? null : "none") : [...far.values()].includes(null) ? null : "within" };
 }
 
 /** The reads of an exit page: as read, but for the road's lists, which are cut to the exit's reach; `near`: what each cut card holds. */

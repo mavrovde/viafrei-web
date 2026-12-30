@@ -372,7 +372,7 @@ describe("the arrivals, around the station and its connections (the main app's c
     expect(text(one(one(render("de", { nearby: null }), "#station-around"), ".stpage__lead"))).toBe(W.around.error);
   });
 
-  it("names the town, the junctions near (a numbered motorway's, nearest first) and the stations near, each a link; none, no card", () => {
+  it("names the town, the junctions near (a numbered motorway's, nearest first) and the stations near, each a link; none, no card; not come, said under its head", () => {
     const location = block({ gemeinde: { name: "Köln", slug: "koeln", sourceFamily: "bkg_vg250" } }, ["bkg_vg250"]);
     const j = (road: string | null, name: string, distanceM: number, number: string | null = null) => ({ id: name, name, road, number, location: { lat: 50.9, lon: 6.9 }, distanceM, sourceFamily: "osm" });
     const nearbyB = block({ needs: [], junctions: [j("A57", "Beispiel-Nord", 3227), j("A559/A4", "Kreuz Beispiel", 4628), j("A4", "Beispiel-Süd", 2100, "12"), j(null, "Ohne Straße", 900)] }, ["osm"]);
@@ -382,7 +382,11 @@ describe("the arrivals, around the station and its connections (the main app's c
     expect(text(one(card, ".stpage__block"))).toBe(`${W.connections.place}: Köln`);
     expect(all(card, "a").filter((x) => x.attrs["translate"] === "no").map((x) => text(x))).toEqual(["Köln", "A4 · Beispiel-Süd (12)", "A57 · Beispiel-Nord", "Beispiel Ost", "Beispiel West"]);
     expect(all(card, ".stpage__h3").map((x) => text(x))).toEqual([W.connections.motorways, W.connections.stations]);
-    expect(render("de", { location: null, nearby: null, stations: null })).not.toContain('id="station-connections"');
+    const none = { location: null, nearby: block({ needs: [], junctions: [] }, ["osm"]), stations: block([], ["delfi_static"]) };
+    expect(render("de", none)).not.toContain('id="station-connections"');
+    const unread = one(render("de", { location: null, nearby: null, stations: null }), "#station-connections");
+    expect(all(unread, ".stpage__h3").map((x) => text(x))).toEqual([W.connections.motorways, W.connections.stations]);
+    expect(all(unread, ".motorway__error").length).toBe(2);
   });
 });
 

@@ -23,6 +23,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, classesIn, classesOf, elements, parse, text as nodeText } from "@viafrei/design/testing";
 import { shortSource } from "@viafrei/design";
 import { EMBEDDED_TILES, FACTS } from "../src/lib/tiles.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { t } from "../src/i18n/index.js";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
@@ -92,11 +93,11 @@ describe("tile embedding and isolation", () => {
       expect(d.attrs["class"] ?? "", "a credit line folds only in a tile's fold, or with its row in a list's next pages").toMatch(/\bfold\b|\bpcard__rest\b/u);
       expect(all(d, "summary .fold__sources").length, "its summary names the publishers").toBeGreaterThan(0);
     }
-    // the lines the cards fold stand once, in the page's list at its foot; each card names its publishers and links there
+    // the lines the cards fold stand once, in the page's list at its foot; each card names its publishers, or an overview its list, and links there
     expect(sourceFolds).toBe(1);
     const named = all(html, "p.sources__line");
     expect(named.length).toBeGreaterThan(0);
-    for (const p of named) expect([all(p, 'a[href="#page-sources"]').length, all(p, 'span[translate="no"]').length > 0]).toEqual([1, true]);
+    for (const p of named) expect([all(p, 'a[href="#page-sources"]').length, nodeText(p) === BLOCKS_COPY.de.sources.overview || all(p, 'span[translate="no"]').length > 0]).toEqual([1, true]);
   });
 
   it("renders a 500 tile as is-error and the page as 200, the other tiles untouched", async () => {

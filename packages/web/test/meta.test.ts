@@ -24,7 +24,9 @@ describe("per-page titles (F-20)", () => {
         expect(pageMeta(p, lang).title, p).not.toBe(home);
         // the brand last (#715 wrote the search titles with an en dash, `– ViaFrei`; the older ones keep ` — ViaFrei`)
         // #1020: as the deck writes it; a title over 60 characters is shown fitted, which drops the brand first (`fitTitle`)
-        expect(/ [—–] ViaFrei$/.test(rawPageMeta(p, lang).title) && rawPageMeta(p, lang).title.endsWith(t(lang, "meta.siteName")), p).toBe(true);
+        // the page about the site has the brand for its subject: first, and not a second time
+        if (p === "about") expect(rawPageMeta(p, lang).title.split(t(lang, "meta.siteName")), p).toHaveLength(2);
+        else expect(/ [—–] ViaFrei$/.test(rawPageMeta(p, lang).title) && rawPageMeta(p, lang).title.endsWith(t(lang, "meta.siteName")), p).toBe(true);
         expect(pageMeta(p, lang).title, p).toBe(fitTitle(rawPageMeta(p, lang).title));
       }
       expect(pageMeta("404", lang).title).toContain(t(lang, "notFound.title"));

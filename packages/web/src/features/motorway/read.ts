@@ -160,8 +160,12 @@ function choiceIn(list: BlockRead | null, road: string, ask: ChoiceAsk): Motorwa
   return list === null ? null : choiceOf(choiceJunctionsOf(list.data, road) ?? [], ask);
 }
 
-type CardReads = Omit<MotorwayReads, "cond" | "list" | "exitWays" | "exitLamp" | "lines" | "crossings" | "along" | "weather" | "chargingBar"> & { readonly chargingCircle: BlockRead | null };
-const NO_CARD_READS: CardReads = { timeline: null, roadWeather: null, places: null, towns: null, parking: null, carParks: null, charging: null, speed: null, ban: null, chargingCircle: null };
+const ALONG = "/v1/motorways/{road}/along";
+/** The parts of the along answer the head asks for, and those its cards do: together every one the API has. */
+export const ALONG_OF_HEAD = "messages";
+export const ALONG_OF_CARDS = "bridges,borders,detours,lorry_network,webcams";
+type CardReads = Omit<MotorwayReads, "cond" | "list" | "exitWays" | "exitLamp" | "lines" | "crossings" | "messages" | "weather" | "chargingBar"> & { readonly chargingCircle: BlockRead | null };
+const NO_CARD_READS: CardReads = { timeline: undefined, roadWeather: null, places: null, towns: null, parking: null, carParks: null, charging: null, speed: null, chargingCircle: null };
 
 /**
  * The cards' reads, started beside the page's own (as main's one `Promise.all` did), never after them: each gets the
@@ -173,11 +177,12 @@ async function cardReads({ cache, lang, road, o, wait }: Asked, list: Promise<Bl
   const c = { ...wait, signal };
   const at = { road };
   const none = Promise.resolve(null);
-  const when = (asked: boolean, read: () => Promise<BlockRead | null>): Promise<BlockRead | null> => (asked ? read() : none);
+  const when = <T extends BlockRead | null | undefined>(asked: boolean, read: () => Promise<T>): Promise<T | null> => (asked ? read() : none);
   const every = onlyCard === undefined;
   const parkingOn = every || onlyCard === "parking";
   const chargingOn = every || onlyCard === "charging";
-  const [timeline, roadWeather, places, towns, parking, carParks, charging, speed, ban, chargingCircle] = await Promise.all([
+  const [along, timeline, roadWeather, places, towns, parking, carParks, charging, speed, ban, chargingCircle] = await Promise.all([
+    when(every, () => readBlock(cache, lang, ALONG, { ...at, needs: ALONG_OF_CARDS }, c)),
     // today's hours are the road page's alone: an exit page neither shows them nor credits them (`liveHead`, `usedAttributions`)
     when(every && segment === undefined, () => readBlock(cache, lang, "/v1/motorways/{road}/timeline", at, c)),
     when(every, () => readBlock(cache, lang, "/v1/motorways/{road}/road-weather", at, c)),
@@ -192,15 +197,18 @@ async function cardReads({ cache, lang, road, o, wait }: Asked, list: Promise<Bl
     // the lorry ban's outlook over the road's Länder, asked once the list named them; it stands with the rules on the road's page alone
     when(every && segment === undefined, () =>
       list.then((l) => {
-        const js = junctionsOf(l, road);
-        const states = js === null ? null : banStatesOf(js);
-        return states === null ? null : readBlock(cache, lang, "/v1/lorry-rules/outlook", { states, days: BAN_DAYS }, c);
+        if (l === null) return null;
+        // a road whose junctions name no Land (the A320 and the A640 have none) is not asked about: nothing failed
+        const states = banStatesOf(junctionsOf(l, road) ?? []);
+        return states === null ? undefined : readBlock(cache, lang, "/v1/lorry-rules/outlook", { states, days: BAN_DAYS }, c);
       }),
     ),
     // under a choice the bar still offers what the whole road holds: its unfiltered read beside the card's own
     when(every && isChargingFiltered(o.chargingFilter ?? NO_CHARGING_FILTER), () => readBlock(cache, lang, "/v1/motorways/{road}/charging", at, c)),
   ]);
-  return { timeline, roadWeather, places, towns, parking, carParks, charging, speed, ban, chargingCircle };
+  // what was not asked is told from what did not come: the parts that say which (`blocks/asked.ts`)
+  const ofRoad = every && segment === undefined;
+  return { ...(every ? { along } : {}), ...(ofRoad ? { ban } : {}), timeline: ofRoad ? timeline : undefined, roadWeather, places, towns, parking, carParks, charging, speed, chargingCircle };
 }
 
 /** The page of its reads. `unavailable` when the conditions cannot be read; `not-found` when `segment` names no exit of the road's junctions. */
@@ -223,8 +231,9 @@ export async function fetchMotorwayPageStreamed(
   // queue, one in flight is dropped once no other request waits on it (`CachedReadOptions.signal`)
   const gaveUp = new AbortController();
   // the head's too are the messages of the police and the Länder and the weather warnings: the first block says that nothing is
-  // reported only when they too are quiet, and names the nearest report of all of them (`heard.ts`)
-  const alongP = heads ? readBlock(cache, lang, "/v1/motorways/{road}/along", { road }, { ...wait, signal: gaveUp.signal }) : null;
+  // reported only when they too are quiet, and names the nearest report of all of them (`heard.ts`); the other parts of the
+  // along answer are their cards' alone, so no first byte waits for them
+  const messagesP = heads ? readBlock(cache, lang, ALONG, { road, needs: ALONG_OF_HEAD }, { ...wait, signal: gaveUp.signal }) : null;
   const weatherP = heads ? readBlock(cache, lang, "/v1/motorways/{road}/weather", { road }, { ...wait, signal: gaveUp.signal }) : null;
   const cardsP = cardReads(asked, own.list, gaveUp.signal);
   const giveUp = <A>(answer: A): A => {
@@ -232,7 +241,7 @@ export async function fetchMotorwayPageStreamed(
     cardsP.catch(() => undefined);
     return answer;
   };
-  const [chosen, verdict, cond, list, exitWays, exitLamp, lines, crossings, along, weather] = await Promise.all([own.chosen, o.verdict ?? "unlisted", own.cond, own.list, own.exit, own.exitLamp, linesP, crossingsP, alongP, weatherP]).catch((err: unknown) => {
+  const [chosen, verdict, cond, list, exitWays, exitLamp, lines, crossings, messages, weather] = await Promise.all([own.chosen, o.verdict ?? "unlisted", own.cond, own.list, own.exit, own.exitLamp, linesP, crossingsP, messagesP, weatherP]).catch((err: unknown) => {
     // an own read that threw leaves no page either: the cards are given up, the error is the caller's
     giveUp(null);
     throw err;
@@ -247,7 +256,7 @@ export async function fetchMotorwayPageStreamed(
   // or one with no junction of the road, says nothing of them
   if (chosen?.nothing === true) return giveUp(list?.stale === true || (junctionsOf(list, road) ?? []).length === 0 ? { kind: "unavailable" } : { kind: "not-found", part: true });
   const render = ({ chargingCircle, ...cards }: CardReads): MotorwayApiAnswer => {
-    const page = renderMotorwayPage(lang, road, { ...cards, cond, list, exitWays, exitLamp, lines, crossings, along, weather, chargingBar: { filter: o.chargingFilter ?? NO_CHARGING_FILTER, circle: chargingCircle } }, o.segment, nowOf(), {
+    const page = renderMotorwayPage(lang, road, { ...cards, cond, list, exitWays, exitLamp, lines, crossings, ...(heads ? { messages } : {}), weather, chargingBar: { filter: o.chargingFilter ?? NO_CHARGING_FILTER, circle: chargingCircle } }, o.segment, nowOf(), {
       verdict,
       find: o.find ?? "",
       layers: o.layers ?? null,

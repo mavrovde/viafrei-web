@@ -2,6 +2,7 @@
 import { esc } from "@viafrei/design";
 import { berlinWhen, type BlockRead, instant, oldWarningsOf } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { gapIn, saidOr } from "../../blocks/quiet.js";
 import { junctionNameHtml } from "../../blocks/junction-name.js";
 import { mapPart } from "../../blocks/map-app.js";
 import { cardHtml, freshHtml, listHtml, warningsFreshHtml, unreadCard } from "../../blocks/motorway-card.js";
@@ -66,7 +67,7 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
   if (rows.length === 0 && old !== null) return cardHtml(lang, "weather", c.cards.kind.weather, null, warningsFreshHtml(lang, r, now), `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.weatherStale)}</p>${r.stale ? "" : staleOf(lang, r)}`);
   const body =
     rows.length === 0
-      ? `<p class="pcard__note">${esc(c.weather.none)}</p>`
+      ? `<p class="pcard__note">${esc(saidOr(lang, { gap: gapIn(r) }, c.weather.none))}</p>`
       : `<ul class="pcard__list motorway__list motorway__warnings">${rows
           .map((w, i) => {
             const level = c.warnLevel[w.level] ?? "";
@@ -77,7 +78,7 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
             return `<li id="mw-w${String(i)}">${said.head}${level === "" ? "" : ` · <strong>${esc(level)}</strong>`}${until}${stretch}${said.more}</li>`;
           })
           .join("")}</ul>`;
-  return cardHtml(lang, "weather", c.cards.kind.weather, rows.length, warningsFreshHtml(lang, r, now), body + staleOf(lang, r));
+  return cardHtml(lang, "weather", c.cards.kind.weather, rows.length === 0 && gapIn(r) ? null : rows.length, warningsFreshHtml(lang, r, now), body + staleOf(lang, r));
 }
 
 /**

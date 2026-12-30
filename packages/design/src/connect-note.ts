@@ -38,7 +38,7 @@ export type ConnectNoteHow = {
 };
 
 export type ConnectNote = {
-  /** "Diese Antwort gibt Ihr KI-Assistent nur, wenn ViaFrei verbunden ist." */
+  /** What needs ViaFrei connected, as a sentence of plain words: "Diese Antwort gibt Ihr KI-Assistent nur, wenn ViaFrei verbunden ist." */
   readonly text: Html;
   /** "So verbinden Sie ViaFrei" (the arrow is drawn here, hidden from a screen reader). */
   readonly link: Html;
@@ -66,16 +66,18 @@ function guideLink(cls: string, href: string, source: ConnectSource, words: Html
 
 /** The note, in one of its two shapes. */
 export function connectNote(n: ConnectNote): Html {
-  const text = `<span class="${C.connectNoteText}">${n.text}</span>`;
+  // the plug and the first word are one piece: in no width does the plug stand alone on a line
+  const [lead = "", ...rest] = n.text.split(" ");
+  const text = `<span class="${C.connectNoteText}"><span class="${C.connectNoteLead}">${PLUG_ICON}${lead}</span>${rest.map((w) => ` ${w}`).join("")}</span>`;
   const chip = n.chip === undefined ? "" : ` ${endpointChip({ ...n.chip, source: n.source })}`;
   if (n.how === undefined) {
-    return raw(`<p class="${C.connectNote}">${PLUG_ICON}${text}${chip} ${guideLink(C.connectNoteLink, n.href, n.source, n.link)}</p>`);
+    return raw(`<p class="${C.connectNote}">${text}${chip} ${guideLink(C.connectNoteLink, n.href, n.source, n.link)}</p>`);
   }
   const h = n.how;
   const names = h.clients.map((c) => `<a href="${esc(c.href)}" ${sourced(n.source)}>${c.name}</a>`).join(", ");
   return raw(
     `<details class="${C.connectNote}">` +
-      `<summary class="${C.connectNoteSummary}">${PLUG_ICON}${text} <span class="${C.connectNoteLink}">${n.link}${ARROW}</span></summary>` +
+      `<summary class="${C.connectNoteSummary}">${text} <span class="${C.connectNoteLink}">${n.link}${ARROW}</span></summary>` +
       `<div class="${C.connectNoteBody}">` +
       `<p>${h.endpointLabel}:${chip}</p>` +
       `<p class="${C.connectNoteClients}">${h.clientsLabel}: <span translate="no">${names}</span></p>` +

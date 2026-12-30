@@ -20,11 +20,11 @@ import { detoursCard } from "../src/features/motorway/detours.js";
 import { exitWaysHtml } from "../src/features/motorway/exit-ways.js";
 import { lorryCard } from "../src/features/motorway/lorry.js";
 import { coverageHtml, messagesCard } from "../src/features/motorway/messages.js";
-import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
+import { ALONG_OF_CARDS, ALONG_OF_HEAD, fetchMotorwayPageFromApi, fetchMotorwayPageStreamed } from "../src/features/motorway/read.js";
 import { renderPlaceCards } from "../src/features/place/set.js";
 import type { PlaceCardReads } from "../src/features/place/reads.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
+import { API_BASE, createApiMock, exampleOf, opById, problem, snapshotOf } from "./api-mock.js";
 
 type Envelope = { data: Record<string, unknown>; meta: BlockRead["meta"] };
 const NOW = new Date("2026-03-30T08:00:00Z");
@@ -102,7 +102,8 @@ describe("the messages card (listMotorwayAlong messages)", () => {
     for (const outcome of ["unavailable", "timeout"]) expect(messagesCard("de", "A101", along("messages", { messages: { outcome, items: [], detours: [], policeSight: [], toldByLand: 0, truncated: false } }), NOW)).toContain(BLOCKS_COPY.de.mw.messages.error);
     expect(messagesCard("de", "A101", along("messages", { messages: { outcome: "withheld" } }), NOW)).toBe("");
     expect(messagesCard("de", "A101", along("messages", { messages: null }), NOW)).toBe("");
-    expect(messagesCard("de", "A101", null, NOW)).toBe("");
+    expect(messagesCard("de", "A101", undefined, NOW)).toBe("");
+    expect(messagesCard("de", "A101", null, NOW)).toContain(BLOCKS_COPY.de.mw.messages.error);
     expect(messagesCard("de", "A101", blockOf({ data: [], meta: along("messages").meta }), NOW)).toBe("");
   });
 
@@ -123,7 +124,7 @@ describe("the bridges, detours and border crossings cards", () => {
     const none = bridgesCard("en", along("messages", { bridges: { outcome: "empty", items: [] } }), NOW);
     expect(none).toContain(BLOCKS_COPY.en.mw.bridges.coverage);
     expect(first(none, "ul")).toBeNull();
-    expect(bridgesCard("en", along("messages", { bridges: { outcome: "timeout" } }), NOW)).toBe("");
+    expect(bridgesCard("en", along("messages", { bridges: { outcome: "timeout" } }), NOW)).toContain(BLOCKS_COPY.en.mw.cards.unread);
   });
 
   it("detours: the Land's signed detours, the standing ones (every one, its ends linked), Hamburg's nearby, the notes", () => {
@@ -134,7 +135,7 @@ describe("the bridges, detours and border crossings cards", () => {
       messages: { outcome: "ok", items: [], detours: [signed, { ...signed, via: null, vehiclesOnly: false, title: null, place: null, location: null }], policeSight: [], toldByLand: 0, truncated: false },
       detours: { ...ctx, standing: [...Array.from({ length: 9 }, (_, k) => standing(k)), { ...standing(99), from: null, fromNumber: null }] },
     });
-    const de = detoursCard("de", r, NOW);
+    const de = detoursCard("de", r, r, NOW);
     const d = BLOCKS_COPY.de.mw.detours;
     expect(de).toContain(d.signage);
     expect(de).toContain(d.coverage);
@@ -153,13 +154,35 @@ describe("the bridges, detours and border crossings cards", () => {
     expect(de).not.toContain("weitere Bedarfsumleitungen");
     expect(de).toContain(d.hhHead);
     expect(text(first(de.slice(de.indexOf('<p class="pcard__subhead">')), "li") ?? { text: "" })).toContain("U 7");
-    expect(first(detoursCard("en", r, NOW), ".motorway__list q")).toBeNull();
-    const withStreet = detoursCard("de", along("context", { detours: { ...ctx, items: [{ ...(ctx["items"] as Record<string, unknown>[])[0], detail: "Hafenstraße" }], standing: [] } }), NOW);
+    expect(first(detoursCard("en", r, r, NOW), ".motorway__list q")).toBeNull();
+    const withStreet = detoursCard("de", along("context", { detours: { ...ctx, items: [{ ...(ctx["items"] as Record<string, unknown>[])[0], detail: "Hafenstraße" }], standing: [] } }), null, NOW);
     expect(text(first(withStreet.slice(withStreet.indexOf('<p class="pcard__subhead">')), "li") ?? { text: "" })).toContain(fill(d.nearest, { street: "Hafenstraße" }));
-    const none = detoursCard("de", along("context", { messages: null, detours: { outcome: "empty", items: [], standing: [] } }), NOW);
+    const none = detoursCard("de", along("context", { messages: null, detours: { outcome: "empty", items: [], standing: [] } }), null, NOW);
     expect(none).toContain(d.coverage);
     expect(none).not.toContain(d.signage);
-    expect(detoursCard("de", along("context", { detours: { outcome: "withheld" } }), NOW)).toBe("");
+    expect(detoursCard("de", along("context", { detours: { outcome: "withheld" } }), null, NOW)).toBe("");
+  });
+
+  it("the detours the Land messages sign come with the messages' answer: credited and dated as it is; no figure while it did not come", () => {
+    const quiet = { detours: { outcome: "empty", items: [], standing: [] }, messages: null };
+    const own = along("context", quiet);
+    const police = { family: "police_x", text: "Polizei Musterland", publisher: "P", licence: "L", licenceUrl: null, sourceUrl: null, shareAlike: false } as unknown as BlockRead["meta"]["attribution"][number];
+    const base = along("messages");
+    const told = (detours: unknown[], stale = false): BlockRead => ({ ...base, stale, data: { messages: { outcome: "ok", items: [], detours } }, meta: { ...base.meta, attribution: [police], freshness: [], warnings: [] } });
+    const signed = detoursCard("de", own, told([{ via: "U 12", sourceFamily: "police_x" }]), NOW);
+    expect(signed).toContain("Polizei Musterland");
+    expect(signed).not.toContain("fresh--stale");
+    expect(detoursCard("de", own, told([{ via: "U 12", sourceFamily: "police_x" }], true), NOW)).toContain("fresh--stale");
+    const figure = (html: string): string | null => /<data class="mwk__n" value="(\d+)"/u.exec(html)?.[1] ?? null;
+    expect(figure(signed)).toBe("1");
+    expect(figure(detoursCard("de", own, told([]), NOW))).toBe("0");
+    expect(figure(detoursCard("de", own, null, NOW))).toBeNull();
+    expect(figure(detoursCard("de", own, told([], true), NOW))).toBeNull();
+    // of two answers one row came: it is listed, that the other did not come is said, and one row is no figure of all
+    const half = detoursCard("de", null, told([{ via: "U 12", sourceFamily: "police_x" }]), NOW);
+    expect([half.includes("U 12"), half.includes(BLOCKS_COPY.de.mw.cards.unread), figure(half)]).toEqual([true, true, null]);
+    const other = detoursCard("de", along("context", { messages: null }), null, NOW);
+    expect([other.includes('<li>'), other.includes(BLOCKS_COPY.de.mw.cards.unread), figure(other)]).toEqual([true, true, null]);
   });
 
   it("border crossings: listed with their distance, a ferry so named; a border Land with none keeps the note; elsewhere no card", () => {
@@ -242,7 +265,7 @@ describe("the cameras card", () => {
     const msg = exampleOf<Envelope>("listMotorwayAlong", "messages").data;
     const ctx = exampleOf<Envelope>("listMotorwayAlong", "context").data;
     const lorry = exampleOf<Envelope>("listMotorwayAlong", "lorry").data;
-    const c = alongCards("de", "A101", along("example", { messages: msg["messages"], bridges: msg["bridges"], detours: ctx["detours"], borders: ctx["borders"], lorryNetwork: lorry["lorryNetwork"] }), ORDER, NOW);
+    const c = alongCards("de", "A101", along("messages"), along("example", { bridges: msg["bridges"], detours: ctx["detours"], borders: ctx["borders"], lorryNetwork: lorry["lorryNetwork"] }), ORDER, NOW);
     expect(c.messages.map((x) => /id="mwk-([a-z]+)"/u.exec(x)?.[1] ?? "")).toEqual(["messages", "bridges", "detours", "borders"]);
     expect(c.lorry).toContain('id="mwk-lorry"');
     expect(c.cameras).toContain('id="mwk-cameras"');
@@ -289,11 +312,11 @@ describe("an exit page's two directions (getMotorwayExit)", () => {
   });
 });
 
-describe("the page asks the along and exit reads once each, within today's budget", () => {
+describe("the page asks each part of the along answer and the exit once, within today's budget", () => {
   const conditions = (): Envelope => structuredClone(snapshotOf<Envelope>("getMotorwayConditions") as Envelope);
   const motorways = () => ({ data: [{ road: "A3", name: "A3", exits: [J1, J2] }], meta: conditions().meta });
   const ok = (body: unknown) => ({ status: 200, body });
-  it("a road page: one along read, no exit read; an exit page: one exit read for the junction the segment names; an unknown segment none", async () => {
+  it("a road page: the along answer's messages for the head and its other parts for the cards, no exit read; an exit page: one exit read for the junction the segment names; an unknown segment none", async () => {
     for (const [segment, exits] of [
       [undefined, 0],
       ["exit-1-sausneskamp", 1],
@@ -302,14 +325,17 @@ describe("the page asks the along and exit reads once each, within today's budge
       const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
       const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
       const r = await fetchMotorwayPageFromApi("de", "A3", cache, segment === undefined ? {} : { segment, verdict: { road: "A3", slug: segment } }, () => NOW);
-      expect(m.calls.filter((c) => c.operationId === "listMotorwayAlong"), String(segment)).toHaveLength(1);
+      const parts = m.calls.filter((c) => c.operationId === "listMotorwayAlong").map((c) => c.url.searchParams.get("needs"));
+      expect(parts.sort(), String(segment)).toEqual([ALONG_OF_CARDS, ALONG_OF_HEAD].sort());
+      // together every part the contract has, each once
+      expect(parts.flatMap((p) => p!.split(",")).sort()).toEqual([...opById("listMotorwayAlong").enums["needs"]!.values].sort());
       expect(m.calls.filter((c) => c.operationId === "getMotorwayExit").map((c) => decodeURIComponent(c.url.pathname)), String(segment)).toEqual(exits === 1 ? ["/v1/motorways/A3/exits/58:1:1001"] : []);
-      // 11 before 2.7.1 (the towns were not asked), 14 then: the towns, the along read and the lorry ban outlook; a road
+      // 11 before 2.7.1 (the towns were not asked), 14 then: the towns, the along answer and the lorry ban outlook; one more since the along answer is read in two; a road
       // page's map adds the national Großstädte (`getMapTowns`, 0.11.7's map context), one key every road shares (below);
       // an exit page asks no hours, no lorry ban (the road page's alone) and no national towns, and its exit read when the segment
       // names a junction
       // names a junction; the conditions are one read (web 0.12.11: the page reads one page, the cards link the rest)
-      expect(m.calls.length, String(segment)).toBe(segment === undefined ? 15 : 12 + exits);
+      expect(m.calls.length, String(segment)).toBe(segment === undefined ? 16 : 13 + exits);
       if (segment === undefined) {
         // the map's towns are one read for every road: a second road on the same cache asks none
         await fetchMotorwayPageFromApi("de", "A7", cache, {}, () => NOW);
@@ -320,6 +346,75 @@ describe("the page asks the along and exit reads once each, within today's budge
         expect([...classesIn(r.html)].filter((c) => c.startsWith("topitems"))).toEqual([]);
       }
     }
+  });
+});
+
+describe("the head and the along answer", () => {
+  it("waits for the messages alone: the bridges, borders, detours, lorry networks and cameras come with their cards", async () => {
+    const conditions = snapshotOf<Envelope>("getMotorwayConditions")!;
+    const m = createApiMock({ respond: { listMotorways: () => ({ status: 200, body: { data: [{ road: "A3", name: "A3", exits: [J1, J2] }], meta: conditions.meta } }) } });
+    let answerCards = (): void => undefined;
+    const cards = new Promise<void>((done) => (answerCards = done));
+    const slow = async (raw: string, init: Parameters<typeof m.fetch>[1]) => {
+      const url = new URL(raw);
+      if (url.pathname.endsWith("/along") && url.searchParams.get("needs") !== ALONG_OF_HEAD) await cards;
+      return m.fetch(raw, init);
+    };
+    const a = await fetchMotorwayPageStreamed("de", "A3", createApiCache({ baseUrl: API_BASE, fetchImpl: slow, env: {} }), {}, () => NOW);
+    expect(a.kind).toBe("stream");
+    if (a.kind !== "stream") return;
+    expect(a.head.html).not.toContain('id="mwk-borders"');
+    answerCards();
+    const whole = await a.page;
+    expect(whole.html).toContain('id="mwk-borders"');
+    const status = (html: string): string | undefined => /id="road-status">[\s\S]*?<\/p>/u.exec(html)?.[0];
+    expect(status(whole.html)).toBe(status(a.head.html));
+  });
+});
+
+describe("a part of the along answer that was asked and did not come is said on the page", () => {
+  const RESTS = ["bridges", "borders", "cameras", "lorry", "detours"];
+  const conditions = snapshotOf<Envelope>("getMotorwayConditions")!;
+  const pageOf = async (lang: Lang, fails: (needs: string) => boolean, segment?: string): Promise<string> => {
+    const example = exampleOf<Envelope>("listMotorwayAlong", "messages");
+    const messages = { ...(example.data["messages"] as Record<string, unknown>), detours: [{ via: "U 12", sourceFamily: "police_x", location: null }] };
+    const m = createApiMock({
+      respond: {
+        listMotorways: () => ({ status: 200, body: { data: [{ road: "A3", name: "A3", exits: [J1, J2] }], meta: conditions.meta } }),
+        listMotorwayAlong: (url) => (fails(url.searchParams.get("needs") ?? "") ? problem(503, "unavailable") : { status: 200, body: { ...example, data: { ...exampleOf<Envelope>("listMotorwayAlong", "context").data, messages } } }),
+      },
+    });
+    const r = await fetchMotorwayPageFromApi(lang, "A3", createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), segment === undefined ? {} : { segment, verdict: { road: "A3", slug: segment } }, () => NOW);
+    if (r.kind !== "page") throw new Error(r.kind);
+    return r.html;
+  };
+  const said = (html: string, kind: string, words: string): boolean => all(html, `#mwk-${kind} p.motorway__error`).some((p) => text(p) === words);
+
+  it.each([undefined, "exit-1-sausneskamp"])("the cards' parts: each of the five cards says so, and the detours the messages sign are listed (%s)", async (segment) => {
+    for (const lang of ["de", "ru"] as const) {
+      const html = await pageOf(lang, (needs) => needs !== ALONG_OF_HEAD, segment);
+      const { cards, lorry } = BLOCKS_COPY[lang].mw;
+      for (const kind of RESTS) expect(said(html, kind, kind === "lorry" ? lorry.error : cards.unread), `${lang} ${kind}`).toBe(true);
+      expect(text(first(html, "#mwk-detours")!), lang).toContain("U 12");
+      expect(first(html, "#mwk-detours data.mwk__n"), lang).toBeNull();
+      expect(first(html, "#mwk-messages"), lang).not.toBeNull();
+      expect(said(html, "messages", BLOCKS_COPY[lang].mw.messages.error), lang).toBe(false);
+    }
+  });
+  it("the messages: their card says so, the others stand as they came", async () => {
+    const html = await pageOf("de", (needs) => needs === ALONG_OF_HEAD);
+    expect(said(html, "messages", BLOCKS_COPY.de.mw.messages.error)).toBe(true);
+    expect(said(html, "borders", BLOCKS_COPY.de.mw.cards.unread)).toBe(false);
+    expect(first(html, "#mwk-borders li")).not.toBeNull();
+    // its list may lack a detour the messages sign
+    expect(said(html, "detours", BLOCKS_COPY.de.mw.cards.unread)).toBe(true);
+    expect(first(html, "#mwk-detours data.mwk__n")).toBeNull();
+  });
+  it("both: all six say so; none did not come: nobody does", async () => {
+    const none = await pageOf("de", () => true);
+    for (const kind of [...RESTS, "messages"]) expect(all(none, `#mwk-${kind} p.motorway__error`), kind).toHaveLength(1);
+    const every = await pageOf("de", () => false);
+    for (const kind of [...RESTS, "messages"]) expect(all(every, `#mwk-${kind} p.motorway__error`), kind).toHaveLength(0);
   });
 });
 

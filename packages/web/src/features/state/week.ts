@@ -2,6 +2,7 @@
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { gapIn, isQuiet } from "../../blocks/quiet.js";
 import { limitsUnsaidHtml } from "../../blocks/work-facts.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { isObj, nonEmpty, objs } from "../../shared/json.js";
@@ -36,7 +37,7 @@ export function weekBlock(lang: Lang, code: string, r: BlockRead | null, now: Da
   const head = subhead(t.weekHead);
   const works = weekOf(r, now);
   if (r === null || works === null) return head + failedP(t.sectionFailed);
-  if (works.length === 0) return head + noneP(fillHtml(t.weekNone, { land: nameHtml(landName(lang, code)) }));
+  if (works.length === 0) return head + noneP(isQuiet(lang, { gap: gapIn(r) }) ? fillHtml(t.weekNone, { land: nameHtml(landName(lang, code)) }) : esc(BLOCKS_COPY[lang].gap.note));
   const rows = works.map((x) => {
     const road = roadOf(x);
     const shield = road === "" ? "" : `${link(motorwayPath(lang, road), road)} `;

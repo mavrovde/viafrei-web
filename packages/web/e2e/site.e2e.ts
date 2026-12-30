@@ -31,7 +31,7 @@ import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
 import { entryAnchor } from "../src/site/source-anchor.js";
 import { listedSources, refreshSourceList } from "../src/site/source-list.js";
 import { MCP_REGISTRY_PROOF, llmsFullTxt, llmsTxt, robotsTxt, securityTxt, serverCard } from "../src/site/discovery.js";
-import { NO_JSON_LD, deployedVersion, structuredData } from "../src/site/structured-data.js";
+import { NO_JSON_LD, aboutJsonLd, deployedVersion, structuredData } from "../src/site/structured-data.js";
 import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { appReference, type AppAny } from "../test/app-reference.js";
@@ -64,6 +64,8 @@ const creditLi = (l: (typeof LIVE_LANGS)[number], r: { readonly text: string; re
 const withoutEntries = (body: string): string => body.replace(/<details class="credit__legal"[^>]*>[\s\S]*?<\/details>/gu, "");
 
 const PORT = 8800;
+/** Who the site under test is run by. */
+const IMPRESSUM_NAME = "Site Probe";
 let shell: ChildProcess;
 let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 const html = new Map<string, string>();
@@ -82,7 +84,7 @@ beforeAll(async () => {
   shell = await startShell(PORT, {
     VIAFREI_API_URL: stub.url,
     WEB_SOURCES_RETRY_MS: "6000",
-    IMPRESSUM_NAME: "Site Probe",
+    IMPRESSUM_NAME,
     IMPRESSUM_STREET: "Probeweg 3",
     IMPRESSUM_CITY: "00000 Probe",
     IMPRESSUM_EMAIL: "site@example.invalid",
@@ -130,7 +132,7 @@ describe("JSON-LD in the head of every page, rendered (#531)", () => {
         expect(blocks, path).toHaveLength(1);
         expect(body.indexOf(blocks[0]![0])).toBeLessThan(body.indexOf("</head>"));
         expect(blocks[0]![1]!.length).toBeGreaterThanOrEqual(16);
-        expect(JSON.parse(blocks[0]![2]!)).toEqual(JSON.parse(JSON.stringify(structuredData(p.id, l, deployedVersion()))));
+        expect(JSON.parse(blocks[0]![2]!)).toEqual(JSON.parse(p.id === "about" ? aboutJsonLd(l, IMPRESSUM_NAME) : JSON.stringify(structuredData(p.id, l, deployedVersion()))));
       });
     }
   }

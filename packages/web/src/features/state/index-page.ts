@@ -2,27 +2,28 @@
 import { esc, PAGE_HEAD_COPY, statusLamp, type StatusLamp } from "@viafrei/design";
 import { atOf, type BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { gapIn, type Known, saidOr } from "../../blocks/quiet.js";
 import { VG2500, VG2500_CREDIT_DE } from "../../generated/vg2500.js";
 import { isObj } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { withEntryLink } from "../../site/source-entry.js";
 import { statePath } from "../../site/states.js";
 import { oneDecimal } from "../map/path.js";
-import { countsText, type KindCounts, landCountsOf, lampOf, roadsOf } from "./counts.js";
+import { type KindCounts, lampOf, landNowOf } from "./counts.js";
 import { landName, LANDS } from "../../shared/lands.js";
-import { foot, link, methodP, roadFamilies } from "./parts.js";
+import { foot, honestP, link, methodP, roadFamilies } from "./parts.js";
 import { STATE_LIMITS } from "./rules.js";
 
-/** One Land of the index; `counts` null when its answer states none. */
-export type IndexRow = { readonly code: string; readonly slug: string; readonly lamp: StatusLamp; readonly counts: KindCounts | null };
+/** One Land of the index; `counts` null when its answer states none; `known`: what its answer says before it may be told quiet. */
+export type IndexRow = { readonly code: string; readonly slug: string; readonly lamp: StatusLamp; readonly counts: KindCounts | null; readonly known: ((lang: Lang) => Known) | null };
 
 /** The sixteen in order, each with what its read (`rows`, the same order) says; a Land that did not answer, or whose answer is old, is unknown. */
 export const indexRowsOf = (rows: readonly (BlockRead | null)[]): readonly IndexRow[] =>
   LANDS.map(({ code, slug }, i) => {
     const r = rows[i] ?? null;
-    if (r === null || r.stale) return { code, slug, lamp: "unknown", counts: null };
-    const roads = roadsOf(r.data);
-    return { code, slug, lamp: isObj(r.data) ? lampOf(r.data["lamp"]) : "unknown", counts: roads === null ? null : landCountsOf(roads) };
+    if (r === null || r.stale) return { code, slug, lamp: "unknown", counts: null, known: null };
+    const now = landNowOf(r, atOf(r));
+    return { code, slug, lamp: isObj(r.data) ? lampOf(r.data["lamp"]) : "unknown", counts: now.counts, known: now.known };
   });
 
 /**
@@ -49,9 +50,16 @@ function mapHtml(lang: Lang, rows: readonly IndexRow[]): string {
   );
 }
 
+/** What a row says after its lamp: its counts, the lamp's reason, or that nothing is reported; what is missing stands once, under the list. */
+function saidOf(lang: Lang, l: IndexRow): string {
+  if (l.counts === null || l.known === null) return "";
+  const known = l.known(lang);
+  return saidOr(lang, { ...known, gap: false }, known.gap ? "" : BLOCKS_COPY[lang].state.indexNothing);
+}
+
 function rowHtml(lang: Lang, l: IndexRow): string {
-  const words = l.counts === null ? null : countsText(lang, l.counts);
-  const counts = words === null ? "" : ` · <span class="stateindex__counts">${esc(words === "" ? BLOCKS_COPY[lang].state.indexNothing : words)}</span>`;
+  const said = saidOf(lang, l);
+  const counts = said === "" ? "" : ` · <span class="stateindex__counts">${esc(said)}</span>`;
   const lamp = `<span class="stateindex__lamp">${esc(PAGE_HEAD_COPY[lang].lamp[l.lamp])}</span>`;
   return `<li class="stateindex__row stateindex__row--${l.lamp}">${String(statusLamp(null))}${link(statePath(lang, l.slug), landName(lang, l.code))} · ${lamp}${counts}</li>`;
 }
@@ -67,6 +75,7 @@ export function renderStateIndex(lang: Lang, reads: readonly (BlockRead | null)[
   return (
     `<section class="stateindex" id="stateindex"><p class="lead">${esc(t.indexLead)}</p>${mapHtml(lang, rows)}` +
     `<ul class="stateindex__list">${rows.map((l) => rowHtml(lang, l)).join("")}</ul>` +
+    (gapIn(...reads) ? honestP(BLOCKS_COPY[lang].gap.note) : "") +
     methodP(fill(t.method, { km: STATE_LIMITS.gemeindeKm })) +
     foot(lang, newest, roadFamilies(newest)) +
     `</section>`

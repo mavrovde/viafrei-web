@@ -66,8 +66,8 @@ function standOf(lang: Lang, r: BlockRead): string | null {
 }
 
 /** The lead over the list: lifts only or not, with the stand or without a live answer. */
-function leadOf(c: (typeof BLOCKS_COPY)[Lang]["stationTop"], liftsOnly: boolean, stand: string | null): string {
-  if (liftsOnly) return stand === null ? c.noLive : fill(c.liftsOnly, { t: stand });
+function leadOf(c: (typeof BLOCKS_COPY)[Lang]["stationTop"], liftsOnly: boolean, stand: string | null, lang: Lang, gap: boolean): string {
+  if (liftsOnly) return stand === null ? c.noLive : saidOr(lang, { gap }, fill(c.liftsOnly, { t: stand }));
   return stand === null ? c.leadAlerts : fill(c.lead, { t: stand });
 }
 
@@ -98,7 +98,7 @@ export function renderStationTop(lang: Lang, r: BlockRead | null, total: number 
     const quiet = saidOr(lang, { gap: lacksSources(r) }, stand === null ? c.noneNoLive : fill(c.none, { t: stand }));
     return { html: `${open}<p class="station-top__none">${esc(quiet)}</p>${search}${all}${foot}</section>`, state: r.stale ? "stale" : "empty" };
   }
-  const lead = leadOf(c, liftsOnly, stand);
+  const lead = leadOf(c, liftsOnly, stand, lang, lacksSources(r));
   const lis = rows.slice(0, STATION_TOP_DESK).map((x, i) => stationTopItem(lang, x, i));
   return {
     html: `${open}<p class="station-top__lead">${esc(lead)}</p><ol class="station-top__list" id="station-top-list" aria-label="${esc(liftsOnly ? c.listLabelLifts : c.listLabel)}">${lis.join("")}</ol>${rowsFold(lang, lis.length, "station-top-list")}${search}${all}${foot}</section>`,

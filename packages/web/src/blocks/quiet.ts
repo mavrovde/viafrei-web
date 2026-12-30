@@ -14,7 +14,7 @@ import type { Lang } from "../site/pages.js";
 const KINDS = ["closures", "jams", "warnings", "roadworks"] as const;
 type ReportKind = (typeof KINDS)[number];
 export type Reports = Readonly<Record<ReportKind, number>>;
-const NO_REPORTS: Reports = { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
+export const NO_REPORTS: Reports = { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
 
 /** The card a kind of report belongs to; a kind without one of its own is a warning. */
 const KIND_CARD: Readonly<Record<string, ReportKind>> = { closure: "closures", jam: "jams", roadworks: "roadworks" };

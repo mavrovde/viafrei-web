@@ -3,6 +3,7 @@
  * way to the road, the radius map, the count, the line of which view the lists below follow, and the list.
  */
 import { atOf, type BlockRead, contextOf, readAt, staleSourcesHtml } from "../../blocks/common.js";
+import { gapIn, isQuiet, saidOr } from "../../blocks/quiet.js";
 import { mapLink } from "../../blocks/map-app.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { VG2500_CREDIT_DE } from "../../generated/vg2500.js";
@@ -71,12 +72,15 @@ function wayHtml(lang: Lang, a: Around): string {
 }
 
 /** The trip in the direction asked for: its end, its jams and their delay. */
-function tripHtml(lang: Lang, a: Around): string {
+function tripHtml(lang: Lang, a: Around, gap: boolean): string {
   const t = a.trip;
   const to = t === null ? null : t.dir === "pos" ? a.junctions.at(-1) : a.junctions[0];
   const end = junctionAt(a.junctions, t?.end);
   if (t === null || to == null || end === null) return "";
   const c = COPY[lang].around;
+  const quiet = isQuiet(lang, { gap });
+  // no jam on the way, and a source missing: the lamp above says that one is
+  if (t.jams === 0 && !quiet) return "";
   return `<p class="mwa__trip">${fillHtml(t.jams === 0 ? c.tripNone : c.trip, { to: to.name, n: t.jams, m: Math.round(t.delayS / 60) }, { end: junctionHtml(lang, end) })}</p>`;
 }
 
@@ -130,9 +134,9 @@ function countHtml(lang: Lang, a: Around, v: AroundView): string {
 }
 
 /** The items, nearest first, with the order they stand in where a jam is among them, and how many are left out. */
-function itemsHtml(lang: Lang, a: Around): string {
+function itemsHtml(lang: Lang, a: Around, gap: boolean): string {
   const c = COPY[lang].around;
-  if (a.items.length === 0) return `<p class="motorway__none">${escQuoted(fillCopy(c.none, { r: a.radiusKm }))}</p>`;
+  if (a.items.length === 0) return `<p class="motorway__none">${escQuoted(saidOr(lang, { gap }, fillCopy(c.none, { r: a.radiusKm })))}</p>`;
   const listed = a.items.slice(0, AROUND_LIST_MAX);
   const left = a.items.length - listed.length;
   return (
@@ -148,17 +152,17 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
   const entry = a.onRoad ? null : entryOf(a);
   const head = entry === null ? fillHtml(c.head, { road: a.road }, {}) : fillHtml(c.headFrom, { road: a.road }, { junction: junctionHtml(lang, entry) });
   const body = [
-    aroundAmpelHtml(lang, a, v.dir ?? null, now, atOf(read), readAt(read)),
+    aroundAmpelHtml(lang, a, v.dir ?? null, now, atOf(read), readAt(read), gapIn(read)),
     `<h2 class="motorway__h2" id="mwa-h">${head}</h2>`,
     fallbackHtml(lang, v),
     placeHtml(lang, a, v),
     wayHtml(lang, a),
-    tripHtml(lang, a),
+    tripHtml(lang, a, gapIn(read)),
     mapFigureHtml(lang, a, v, read),
     countHtml(lang, a, v),
     followHtml(lang, a, v),
     v.liveUnavailable === true ? `<p class="motorway__note">${escQuoted(c.liveUnavailable)}</p>` : "",
-    itemsHtml(lang, a),
+    itemsHtml(lang, a, gapIn(read)),
   ];
   return `<section class="mwa" id="motorway-around" aria-labelledby="mwa-h"${showsWhole(a, v) ? " data-mw-whole" : ""}>${body.join("")}</section>`;
 }

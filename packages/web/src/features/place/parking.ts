@@ -27,11 +27,16 @@ function parkingCard({ parking: r, nearby, bays, at }: Pick<PlaceCardReads, "par
   if (!Array.isArray(r?.data)) return failedView(lang);
   const { sites, ride, mapped } = parkingOf(r, nearby);
   const rows = sites?.rows ?? [];
-  const blocks = rideHtml(lang, r, ride, now) + (mapped === null ? "" : mappedParkingHtml(lang, mapped, [...rows, ...ride], at ?? null)) + baysHtml(lang, bays, now, slug) + streetParkingHtml(lang, r);
-  if (sites === null && blocks === "") return noSites(lang, "parking", r, PLACE_RINGS_M.parking, now);
+  const blocks = rideHtml(lang, r, ride, now) + (mapped === null ? "" : mappedParkingHtml(lang, mapped, [...rows, ...ride], at ?? null)) + streetParkingHtml(lang, r);
+  const near = baysHtml(lang, bays, now, slug);
+  // that the bays did not come takes nothing from the answer that there is no parking
+  if (sites === null && blocks === "" && (near === "" || bays === null)) {
+    const none = noSites(lang, "parking", r, PLACE_RINGS_M.parking, now);
+    return { ...none, body: none.body + near };
+  }
   // a reading its publisher's terms withhold: the row stands without it, and the line says where it is published
   const main = sites === null ? "" : sitesHtml(lang, "parking", r, sites, now, fold, rows.some(isWithheld) ? note(BLOCKS_COPY[lang].place.parking.noLive) : "");
-  return { state: "rows", body: main + blocks + staleHtml(lang, r, now), credits: sitesCredits(lang, r, rows, now) };
+  return { state: "rows", body: main + blocks + near + staleHtml(lang, r, now), credits: sitesCredits(lang, r, rows, now) };
 }
 
 export const PARKING = placeCard({

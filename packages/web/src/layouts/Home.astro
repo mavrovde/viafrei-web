@@ -28,7 +28,7 @@ import { readEnv } from "../lib/env.js";
 import { boardWithheld } from "../lib/fuel-index.js";
 import { fetchTilesFromApi, siteApiCache } from "../home/from-api.js";
 import { fetchAsks } from "../lib/ask.js";
-import { fetchMotorwayTopFromApi, motorwayTopForHome } from "../blocks/motorway-top.js";
+import { fetchMotorwayTopFromApi } from "../blocks/motorway-top.js";
 import { fetchStationTopFromApi } from "../features/station/top.js";
 import { homePlace } from "../location/server.js";
 import { HOME_REFRESH_URL, pathFor, type Lang } from "../site/pages.js";
@@ -57,8 +57,8 @@ const env = readEnv();
 // The tiles and the IP rung's place in parallel, each under the panel deadline (#564, render-then-fill): a panel that
 // misses it is a placeholder the fill script (`lib/fill.ts`) fetches in the background, so the page answers in about half a second
 // whatever a source is doing. The IP rung asks for the place's fresh fuel prices too (owner 2026-10-12).
-// 2.1.16 (#716 C1): the motorways most affected now, under the same deadline — a slow or failed one is simply left
-// out (the index link in RoadLinks stays), never a broken page.
+// 2.1.16 (#716 C1): the motorways most affected now, under the same deadline — a slow or failed one says so in its
+// place, never a broken page.
 // #744: the live assistant answers, held in the MCP process's memory, under the same deadline — none is simply no answer.
 // #1087 part 2: the stations most affected now, under the same deadline; a miss is the kept block or its error state.
 // The tiles, the fuel tile (GET /v1/fuel/national) and both blocks from viafrei-api's answers (the site reads no digest).
@@ -70,7 +70,7 @@ const fuelWithheld = boardWithheld(Astro.request.headers.get("user-agent") ?? ""
 const [tiles, here, top, asks, stationTop] = await Promise.all([
   fetchTilesFromApi(lang, { ...api, fuel: fuelWithheld ? "withheld" : true }),
   homePlace(Astro.request.headers, lang, { api: api.cache, timeoutMs: env.tileTimeoutMs, geoipFile: env.geoipFile, method: Astro.request.method, url: Astro.request.url, ev }),
-  fetchMotorwayTopFromApi(lang, api.cache, api).then(motorwayTopForHome),
+  fetchMotorwayTopFromApi(lang, api.cache, api),
   fetchAsks(),
   fetchStationTopFromApi(lang, api.cache, api),
 ]);
@@ -104,7 +104,7 @@ const sprite = here.place === null ? "" : iconSprite(here.place.html);
   {/* #1177: the place, Germany now, connecting in a minute, your day, the news, the tools, the sources */}
   <div class="desk__heat" id="desk-heat"></div>
   <div class="desk__col desk__col--now">
-  <NationalBand lang={lang} tiles={tiles} motorwayTop={top.kind === "ok" ? top.html : null} stationTop={stationTop.html} />
+  <NationalBand lang={lang} tiles={tiles} motorwayTop={top.html} stationTop={stationTop.html} />
   </div>
   <div class="desk__col desk__col--ask">
   {/* LCP 1: the heat strip's two lists and the live map's slot moved into the middle column as soon as the band is parsed
@@ -130,7 +130,8 @@ const sprite = here.place === null ? "" : iconSprite(here.place.html);
   {/* #564 render-then-fill: the panels that missed the first render's deadline are fetched in the background */}
   <script is:inline set:html={fillScript()} />
   {/* #1183 part 5: the national live map in "Deutschland jetzt", asked by the browser (the home's byte budget) */}
-  {top.kind === "ok" && <script is:inline set:html={liveMapLoaderScript(lang)} />}
+  {/* the map stands in the block and reads the same states: where the block could not be read, nobody asks for it */}
+  {top.state !== "error" && <script is:inline set:html={liveMapLoaderScript(lang)} />}
   {/* #1003: the endpoint chip's copy script, once for every chip on the page */}
   <EndpointCopy />
   {sprite !== "" && <Fragment set:html={sprite} />}

@@ -4,8 +4,10 @@
  * translation is made (`detailTranslation`), marked pending while it is made and linked to the same row on the German page.
  */
 import { esc } from "@viafrei/design";
+import type { Asked } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
+import { gapIn, saidOr } from "../../blocks/quiet.js";
 import { cardHtml, freshHtml } from "../../blocks/motorway-card.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { creditsFor } from "../../shared/answer-credits.js";
@@ -19,7 +21,7 @@ import { phaseOf } from "../situation/phase.js";
 import type { Situation } from "../situation/situation.js";
 import { sourceNames } from "../situation/sources.js";
 import { weekdayWhen, whenText } from "../situation/when.js";
-import { type AlongJunction, failed, familiesOf, junctionOf, mapOf, partOf, placedWhere, type Row, withheld } from "./along-parts.js";
+import { type AlongJunction, familiesOf, junctionOf, mapOf, partCard, partOf, placedWhere, type Row } from "./along-parts.js";
 
 /** The Länder whose police the page reads fresh, and those it does not; a Land without a name is neither. */
 export function coverageOf(lang: Lang, sight: readonly Row[]): { readonly held: readonly string[]; readonly missing: readonly string[] } {
@@ -117,20 +119,22 @@ function messageRow(lang: Lang, road: string, r: BlockRead, m: Row, k: number, n
   );
 }
 
-/** The police and Land messages' card: every row (the card pager folding the rest), the notes and the Länder read, or why there is none. */
-export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now: Date): string {
-  const p = partOf(r, "messages");
-  if (r === null || p === null || withheld(p)) return "";
+/** That the messages could not be read, with the Länder whose police the answer still names. */
+function messagesUnreadHtml(lang: Lang, r: Asked): string {
+  const sight = objs(partOf(r ?? null, "messages")?.["policeSight"]);
+  return `<p class="motorway__error">${esc(BLOCKS_COPY[lang].mw.messages.error)}</p>${sight.length === 0 ? "" : coverageHtml(lang, sight)}`;
+}
+
+function messagesHtml(lang: Lang, road: string, r: BlockRead, p: Row, now: Date): string {
   const c = BLOCKS_COPY[lang].mw;
   const m = c.messages;
   const coverage = coverageHtml(lang, objs(p["policeSight"]));
-  if (failed(p)) return cardHtml(lang, "messages", c.cards.kind.messages, null, freshHtml(lang, r, now), `<p class="motorway__error">${esc(m.error)}</p>${coverage}`);
   const items = objs(p["items"]);
   const told = num(p["toldByLand"]) ?? 0;
   // the translation's note under the list when a row shows one (ours, automatic, the German binding, the models' credit)
   const translated = translatedNoteHtml(lang, items.map((x) => ({ description: nonBlank(x["detail"]), descriptionTranslation: nonBlank(x["detail"]) === null ? null : translationOf(x["detailTranslation"]) })));
   const body = [
-    items.length === 0 ? `<p class="pcard__note">${esc(fill(m.none, { road }))}</p>` : `<ul class="pcard__list motorway__list">${items.map((x, k) => messageRow(lang, road, r, x, k, now)).join("")}</ul>`,
+    items.length === 0 ? `<p class="pcard__note">${esc(saidOr(lang, { gap: gapIn(r) }, fill(m.none, { road })))}</p>` : `<ul class="pcard__list motorway__list">${items.map((x, k) => messageRow(lang, road, r, x, k, now)).join("")}</ul>`,
     !showsOriginal(lang) && items.length > 0 ? noteHtml(m.wordingGerman) : "",
     translated === null ? "" : `<p class="motorway__note">${translated}</p>`,
     told > 0 ? noteHtml(fill(m.toldByLand, { n: told })) : "",
@@ -138,5 +142,8 @@ export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now:
     coverage,
     creditsFor(lang, r, familiesOf(items, ["sourceFamily", "creditedFamilies"])),
   ];
-  return cardHtml(lang, "messages", c.cards.kind.messages, items.length, freshHtml(lang, r, now), body.join(""));
+  return cardHtml(lang, "messages", c.cards.kind.messages, items.length === 0 && gapIn(r) ? null : items.length, freshHtml(lang, r, now), body.join(""));
 }
+
+/** The police and Land messages' card: every row (the card pager folding the rest), the notes and the Länder read, or why there is none. */
+export const messagesCard = (lang: Lang, road: string, r: Asked, now: Date): string => partCard(lang, "messages", r, "messages", (a, p) => messagesHtml(lang, road, a, p, now), messagesUnreadHtml(lang, r));

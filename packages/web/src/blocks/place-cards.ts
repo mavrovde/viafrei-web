@@ -6,13 +6,14 @@ import { entriesIn } from "../lib/same-rows.js";
 import { creditTextOf, isWarningsFamily } from "../site/summary-credit.js";
 import { standOf } from "../shared/answer-meta.js";
 import { alwaysShownText, esc, foldWhole, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
+import { askedHtml, unreadLine } from "./asked.js";
 import { whenOfRow } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
 import type { Lang } from "../site/pages.js";
 import { atOf, instant, berlinWhen, contextOf, oldWarningsOf, oldWarningsReason, staleHtml, oldLampsOf, type BlockRead, readAt } from "./common.js";
 import { creditLines, withoutUnowned } from "../shared/credit-lines.js";
 import { BLOCKS_COPY, closedOnce, fill, plural } from "./copy.js";
-import { gapIn, saidOr } from "./quiet.js";
+import { gapIn, isQuiet, saidOr } from "./quiet.js";
 import { whatText } from "../features/situation/headline.js";
 import { closureIdle, greenText, lampedNow } from "../features/situation/lamp.js";
 import { rowNow } from "../features/situation/phase.js";
@@ -413,21 +414,25 @@ const noteOf = (html: string): string => (html === "" ? "" : `<p class="pcard__n
  * zone data may not be passed on speaks through that entry alone: "outside the zone of <neighbour>" would then read as
  * all clear, so only a point inside a published boundary is told.
  */
-export function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, centre: boolean): string {
-  if (r === null || !isObj(r.data)) return "";
+export const zoneHtml = (lang: Lang, r: BlockRead | null, town: string | null, centre: boolean): string =>
+  askedHtml(r, zoneAside(lang, unreadLine(lang)), (a) => zoneOf(lang, a, town, centre));
+const zoneAside = (lang: Lang, body: string): string => `<aside class="place__rules" aria-labelledby="place-rules-t"><h3 class="place__rulestitle" id="place-rules-t">${esc(BLOCKS_COPY[lang].place.zone.head)}</h3>${body}</aside>`;
+
+function zoneOf(lang: Lang, r: BlockRead, town: string | null, centre: boolean): string {
+  if (!isObj(r.data)) return "";
   if (town === null && !(isObj(r.data["zoneVerdict"]) && r.data["zoneVerdict"]["kind"] === "inside")) return "";
   const { boundary, sentence, entry } = zoneSentencesOf(lang, r.data, { town, centre });
   if (boundary === "" && sentence === "") return "";
   const z = BLOCKS_COPY[lang].place.zone;
   const reviewed = str(r.data["reviewedOn"]);
   const reviewedHtml = reviewed === null ? "" : note(fill(z.reviewed, { d: calendarDay(reviewed, lang) }));
-  return (
-    `<aside class="place__rules" aria-labelledby="place-rules-t"><h3 class="place__rulestitle" id="place-rules-t">${esc(z.head)}</h3>` +
+  return zoneAside(
+    lang,
     noteOf(boundary) +
     noteOf(sentence) +
     reviewedHtml +
     zoneAskHtml(lang, town ?? entry?.name ?? null) +
-    `<footer class="place__rulessrc">${footOf(lang, r)}</footer></aside>`
+    `<footer class="place__rulessrc">${footOf(lang, r)}</footer>`,
   );
 }
 
@@ -441,7 +446,8 @@ export function quietHtml(lang: Lang, r: BlockRead | null, now: Date, roads: Blo
   if (r === null || warningsOf(lang, r, now) !== "quiet") return "";
   const c = BLOCKS_COPY[lang].place;
   // "all quiet" speaks for the roads too: every answer there, and no report in either
-  const calm = !gapIn(r, roads) && isObj(roads?.data) && Array.isArray(roads.data["situations"]) && roads.data["situations"].length === 0;
+  const listed = isObj(roads?.data) && Array.isArray(roads.data["situations"]) ? roads.data["situations"].length : null;
+  const calm = listed === 0 && isQuiet(lang, { gap: gapIn(r, roads) });
   return (
     `<div class="place__clear">${calm ? `<p class="place__clearlead"><span aria-hidden="true">✓</span> <strong>${esc(c.clearLead)}</strong></p>` : ""}` +
     `<ul class="place__clearlist"><li><span class="pcard__icon" aria-hidden="true">⛈</span> <strong>${esc(c.title.warnings)}</strong> — ${esc(c.warnings.clear)}</li></ul>${staleHtml(lang, r, now)}` +

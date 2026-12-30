@@ -94,7 +94,7 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   if (r.stale || s.stale) return note(fill(c.stale, { t: stand }), "stale");
   // prod 0.11.7's motorway foot (the digest's `motorwayFootHtml`): the "Daten:" line, the lines that stay in view
   // (`mustShow`: a condition, a note) in view, the rest under "Quellen und Lizenzen" (FS-2026-11-06 FS9 (c))
-  const foot = `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
+  const foot = `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)), "", true)}</footer>`;
   const top = rows.filter(troubled).sort(worstFirst).slice(0, MOTORWAY_TOP_MAX);
   if (top.length === 0) return { html: `${open}<p class="motorway__none">${esc(saidOr(lang, { gap: lacksSources(r) }, fill(c.none, { t: stand })))}</p>${all}${foot}</section>`, state: "empty" };
   const lis = top.map((x) => {
@@ -105,15 +105,6 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   const page = phonePage(lang, lis, false);
   const list = `<ol class="motorway-top__list" aria-label="${esc(c.listLabel)}">${page.rows}</ol>${page.fold}`;
   return { html: `${open}<p class="motorway-top__lead">${lead}</p>${list}${all}${foot}</section>`, state: "ok" };
-}
-
-/**
- * The block as the home places it, by the rule the digest's panel had (`NationalBand.astro`): a
- * block that did not arrive (no answer and nothing kept) is left out of the page, and the live map's loader with it;
- * the list of every motorway stays in the band's road links. Every other state is shown as written.
- */
-export function motorwayTopForHome(b: BlockHtml): { readonly kind: "ok"; readonly html: string } | { readonly kind: "failed" } {
-  return b.state === "error" ? { kind: "failed" } : { kind: "ok", html: b.html };
 }
 
 /** GET /v1/motorways through the site cache, written as the block. */

@@ -26,6 +26,7 @@ import { atOf, berlinWhen, type BlockRead, contextOf, lacksSources, readBlock, s
 import { creditsOf } from "../shared/credit-lines.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../shared/answer-meta.js";
 import { BLOCKS_COPY, fill, plural, pluralWith } from "./copy.js";
+import { isQuiet, saidOr } from "./quiet.js";
 import { liveMapHtml } from "../features/live-map/figure.js";
 import { readLiveMap } from "../features/live-map/read.js";
 import { LIVE_MAP_INDEX_ID } from "../features/live-map/rules.js";
@@ -102,7 +103,8 @@ function summaryOf(rows: readonly IndexRow[]): IndexSummary {
   return { kinds: { closures: kind("closures"), jams: kind("jams"), roadworks: kind("roadworks") }, unread: rows.filter((r) => r.counts === null).map((r) => r.road) };
 }
 
-const kindWords = (lang: Lang, s: IndexSummary, k: SummaryKind): string => (s.kinds[k].n === 0 ? BLOCKS_COPY[lang].mwIndex.seo.none[k] : plural(lang, BLOCKS_COPY[lang].counts[k], s.kinds[k].n));
+/** A kind's sum in words; `gap` never: the sums stand over a whole answer alone (`renderMotorwayIndexFromApi`), and a road that could not be read is named under them. */
+const kindWords = (lang: Lang, s: IndexSummary, k: SummaryKind): string => saidOr(lang, { counts: s.kinds[k].n === 0 ? null : plural(lang, BLOCKS_COPY[lang].counts[k], s.kinds[k].n), gap: false }, BLOCKS_COPY[lang].mwIndex.seo.none[k]);
 
 /** The page's description from the sums (`indexDescriptionOf`), its part after the dash left out where it is too long; null when it does not fit then either. */
 function indexDescriptionOf(lang: Lang, s: IndexSummary): string | null {
@@ -193,7 +195,8 @@ function rowHtml(lang: Lang, r: IndexRow, whole: boolean): string {
   if (r.counts !== null) {
     const nothing = Object.values(r.counts).every((n) => n === 0);
     // a lamp that is not green has a reason, and a source that did not answer may hold a report
-    const said = !nothing ? countsText(lang, r.counts) : whole && (r.lamp === null || r.lamp === "green") ? c.page.nothing : "";
+    const quiet = nothing && isQuiet(lang, { gap: !whole || (r.lamp !== null && r.lamp !== "green") });
+    const said = quiet ? c.page.nothing : nothing ? "" : countsText(lang, r.counts);
     if (said !== "") parts.push(`<span class="motorway-index__n">${esc(said)}</span>`);
   }
   if (r.meets.length > 0) parts.push(`<span class="motorway-index__joins">${fillHtml(c.connects, { roads: r.meets.map((o) => shield(lang, o)).join(" ") })}</span>`);

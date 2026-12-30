@@ -267,7 +267,7 @@ describe("the motorway page from the API", () => {
     expect(html).toContain('href="a3/exit-115-passau-nord"');
     expect(html).toContain("Durch Bayern, Hessen, Nordrhein-Westfalen");
     expect(html).toContain("Autobahn GmbH");
-    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/lorry-rules/outlook", "/v1/map/layers/motorways", "/v1/map/layers/towns", "/v1/motorways", "/v1/motorways/A3/along", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
+    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/lorry-rules/outlook", "/v1/map/layers/motorways", "/v1/map/layers/towns", "/v1/motorways", "/v1/motorways/A3/along", "/v1/motorways/A3/along", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
   });
 
   it("asks no fuel operation and writes no fuel datum; the fuel card stays the person-gated fragment", async () => {
@@ -471,10 +471,10 @@ describe("the motorway page from the API", () => {
 
   it("the hours' levels: none, one, two or three, more; a day without a jam says it was quiet", () => {
     const h = (hour: number, jams: number) => ({ hour, observed: true, reached: true, jams, items: jams === 0 ? [] : [{ headline: "Stau", subtitle: null }] });
-    const html = timelineHtml("en", { hours: [h(0, 0), h(1, 1), h(2, 3), h(3, 4)] });
+    const html = timelineHtml("en", { hours: [h(0, 0), h(1, 1), h(2, 3), h(3, 4)] }, { gap: false });
     expect(all(html, ".timeline__bar").map((e) => (e.attrs["class"] ?? "").split(" ")[1])).toEqual(["timeline__bar--l0", "timeline__bar--l1", "timeline__bar--l2", "timeline__bar--l3"]);
     expect(first(html, ".timeline__quiet")).toBeNull();
-    const quiet = timelineHtml("en", { hours: [h(0, 0), h(1, 0)] });
+    const quiet = timelineHtml("en", { hours: [h(0, 0), h(1, 0)] }, { gap: false });
     expect(text(first(quiet, ".timeline__quiet") ?? { text: "" })).toBe(BLOCKS_COPY.en.mw.timeline.timelineQuiet);
   });
 
@@ -498,7 +498,7 @@ describe("the motorway page from the API", () => {
 
   it("the hours of the day: an hour said twice (the clock turned back) is marked so", () => {
     const h = (hour: number) => ({ hour, observed: true, reached: true, jams: 1, items: [{ headline: "Stau", subtitle: null }] });
-    const html = timelineHtml("en", { hours: [h(1), h(2), h(2), h(3)] });
+    const html = timelineHtml("en", { hours: [h(1), h(2), h(2), h(3)] }, { gap: false });
     expect(html).toContain(">02<");
     expect(html).toContain(">02b<");
   });
@@ -580,9 +580,9 @@ describe("the motorway page from the API", () => {
     expect(weatherCard("de", blockOf({ data: { road: "A3", warnings: [] }, meta: conditions().meta }), NOW)).toContain(BLOCKS_COPY.de.mw.weather.none);
     expect(citiesCard("de", "A3", empty, NOW)).toContain(fill(BLOCKS_COPY.de.mw.cities.none, { road: "A3" }));
     expect(roadWeatherCard("de", blockOf({ data: { road: "A3", runAt: null, stale: false, available: true, stations: [] }, meta: conditions().meta }), NOW)).toBe("");
-    expect(timelineHtml("de", { hours: [{ hour: 0, observed: false, reached: true, jams: 0, items: [] }] })).toBe("");
-    expect(crossingsCard("de", "A3", null, NOW)).toBe("");
-    // a released read that failed says so in its card, as today's towns card does
+    expect(timelineHtml("de", { hours: [{ hour: 0, observed: false, reached: true, jams: 0, items: [] }] }, { gap: false })).toBe("");
+    // a read that failed says so in its card
+    expect(crossingsCard("de", "A3", null, NOW)).toContain(BLOCKS_COPY.de.mw.cards.unread);
     expect(citiesCard("de", "A3", null, NOW)).toContain(BLOCKS_COPY.de.mw.cities.unread);
   });
 
@@ -799,14 +799,14 @@ describe("an exit page's API reads", () => {
   });
 
   /** The page's own reads (the road's), each once, the conditions one read (web 0.12.11: the cards link the rest); the area's after them. */
-  const PAGE = ["/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/weather", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/places", "/v1/motorways/A3/along", "/v1/map/layers/motorways", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/exits/lcl%3A115"];
+  const PAGE = ["/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/weather", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/places", "/v1/motorways/A3/along", "/v1/motorways/A3/along", "/v1/map/layers/motorways", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/exits/lcl%3A115"];
 
-  it("the area is two reads, the point then its cards: 15 reads in all", async () => {
+  it("the area is two reads, the point then its cards: 16 reads in all", async () => {
     const { r, paths } = await exitPage();
     expect(r.area?.kind).toBe("ok");
     expect([...paths].sort()).toEqual([...PAGE, "/v1/location", "/v1/place-cards"].sort());
     expect(paths.indexOf("/v1/location")).toBeLessThan(paths.indexOf("/v1/place-cards"));
-    expect(paths).toHaveLength(15);
+    expect(paths).toHaveLength(16);
     // web 0.12.12: the area is asked as soon as the junction list names the exit, beside the page's reads, not after
     // them all (prod 2026-12-16: after them, the exit pages took 3.0 to 3.5 s):
     // asked with the exit's own read, as soon as the junction list named it

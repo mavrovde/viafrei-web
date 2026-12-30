@@ -29,6 +29,7 @@ const { lang, page, refreshes, hrefs, settings } = Astro.props;
 <footer class="site-foot">
   <div class="wrap">
     <div class="site-foot__row">
+      <a href={pathFor("about", lang)}>{t(lang, "footer.about")}</a>
       <a href={pathFor("impressum", lang)}>{t(lang, "footer.imprint")}</a>
       <a href={pathFor("datenschutz", lang)}>{t(lang, "footer.privacy")}</a>
       {settings && <a href={`${pathFor("datenschutz", lang)}#${PRIVACY_SETTINGS_ANCHOR}`} data-vf-consent-settings>{t(lang, "footer.privacySettings")}</a>}

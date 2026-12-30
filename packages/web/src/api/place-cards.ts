@@ -57,10 +57,10 @@ export function answeredCards(envelope: ApiEnvelope<unknown>): Readonly<Record<s
 }
 
 /**
- * Whether the bundle offers one of the `NEW_PLACE_CARDS`: not when it does not name it, nor when the card answers that the
+ * Whether the bundle offers a card: not when it does not name it, nor when the card answers that the
  * operation is switched off (404) or not the key's to read (401, 403). Such a card is absent, not failed.
  */
-export function offersCard(data: unknown, k: NewPlaceCardKey): boolean {
+export function offersCard(data: unknown, k: PlaceCardKey | NewPlaceCardKey): boolean {
   const c = isObj(data) ? data[k] : undefined;
   return isObj(c) && ![401, 403, 404].includes(Number(c["status"]));
 }

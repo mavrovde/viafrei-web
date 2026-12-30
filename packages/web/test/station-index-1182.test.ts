@@ -7,7 +7,8 @@
  * Mutant (alone, this file run, restored): the block inserted before the search (`slice(0, at.index)`) → "the order" red.
  */
 import { describe, expect, it } from "vitest";
-import { withStationTop } from "../src/features/station/top-search.js";
+import { t } from "../src/i18n/index.js";
+import { stationTopError, withStationTop } from "../src/features/station/top-search.js";
 
 const INDEX =
   `<section class="stpage-index" id="station-index"><p class="lead">5.400 Bahnhöfe</p>` +
@@ -34,9 +35,9 @@ describe("the station catalogue's order (#1182)", () => {
     expect(html).toContain("München Hbf · 12 Ausfälle");
   });
 
-  it("a kept block is used like a fresh one; an error block and a fragment without its search change nothing", () => {
+  it("a kept block is used like a fresh one; an error block says so in its place; a fragment without its search stays as it is", () => {
     expect(withStationTop(INDEX, { kind: "kept", html: TOP })).toContain('id="station-top"');
-    expect(withStationTop(INDEX, { kind: "error", html: TOP })).toBe(INDEX);
+    expect(withStationTop(INDEX, { kind: "error", html: stationTopError("de") })).toContain(t("de", "tile.errorNote"));
     const noSearch = INDEX.replace(/<form[\s\S]*?<\/form>/u, "");
     expect(withStationTop(noSearch, { kind: "ok", html: TOP })).toBe(noSearch);
   });

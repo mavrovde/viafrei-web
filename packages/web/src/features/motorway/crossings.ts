@@ -4,7 +4,7 @@ import { type BlockRead, lampOn } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
 import { junctionNameHtml, wholeJunction } from "../../blocks/junction-name.js";
 import { mapPart } from "../../blocks/map-app.js";
-import { cardHtml, freshHtml } from "../../blocks/motorway-card.js";
+import { cardHtml, freshHtml, unreadCard } from "../../blocks/motorway-card.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";
 import { pagedRows } from "../../lib/card-rows.js";
 import { numberFormat } from "../../lib/intl-formats.js";
@@ -83,7 +83,7 @@ function relatedHtml(lang: Lang, road: string, rel: readonly Related[], junction
 
 /** The interchanges and the motorways met there, each with that road's lamp; then the related motorways (`meta.related`). */
 export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now: Date, filtered = false, junctions: readonly Junction[] | null = null): string {
-  if (r === null) return "";
+  if (r === null) return unreadCard(lang, "crossings");
   const c = BLOCKS_COPY[lang].mw;
   const rows = arr(r.data) as readonly Crossing[];
   const related = relatedOf(r);

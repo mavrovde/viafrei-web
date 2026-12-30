@@ -1,5 +1,6 @@
 /** The tile of the jams near the ten largest cities. */
 import { esc } from "@viafrei/design";
+import { isQuiet } from "../../blocks/quiet.js";
 import { pagedRows } from "../../lib/card-rows.js";
 import type { Lang } from "../../site/pages.js";
 import { tt } from "../copy.js";
@@ -31,7 +32,7 @@ export function jamsTile(c: RenderContext, part: NowTiles["jams"]): Rendered {
   const gap = gapHtml(lang, f.part);
   if (b.cities.every((x) => x.count === 0)) {
     // with a source missing, none held is no "no jam": the tile's note says why instead
-    const none = gap === "" ? `<p class="tile__sub jams__none">${esc(tt(lang, "jams.none"))}</p>` : "";
+    const none = isQuiet(lang, { gap: gap !== "" }) ? `<p class="tile__sub jams__none">${esc(tt(lang, "jams.none"))}</p>` : "";
     return section("jams", c, { title, outcome: "empty", state: "empty", seen: f.seen, body: none + rule, credits: f.credits, ...gapNote(lang, f.part) });
   }
   const cities = heading(tt(lang, "jams.perCity")) + pagedRows(lang, rankedCities(b.cities).map((x) => cityRow(lang, x)), '<ul class="jams__cities">');

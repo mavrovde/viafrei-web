@@ -27,6 +27,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import type { Result } from "axe-core";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { t } from "../src/i18n/index.js";
 import { connectClients } from "../src/site/connect-clients.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { pathFor } from "../src/site/pages.js";
@@ -69,6 +70,7 @@ afterAll(async () => {
 type Inventory = {
   readonly examples: number;
   readonly notes: number;
+  readonly says: string;
   /** How many examples a reader meets before the note. */
   readonly before: number;
   readonly hrefs: readonly string[];
@@ -87,6 +89,7 @@ const INVENTORY = String.raw`(() => {
   return {
     examples: examples.length,
     notes: all.length,
+    says: all.map((n) => n.querySelector(".connect-note__text").textContent).join(),
     before: all.length === 0 ? -1 : examples.filter((e) => (e.compareDocumentPosition(all[0]) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).length,
     hrefs: [...new Set(links.map((l) => l.getAttribute("href")))],
     sources: [...new Set(links.concat(chips).map((l) => l.getAttribute("data-cta-source")))],
@@ -122,6 +125,7 @@ describe("#1001 inventory: every page with an example carries one note, at or be
           const inv = await page.evaluate<Inventory>(INVENTORY);
           expect(inv.examples, path).toBeGreaterThanOrEqual(min);
           expect(inv.notes, path).toBe(1);
+          expect(inv.says, path).toBe(t(lang, inv.examples > (source === "motorway" ? 2 : 1) ? "connectNote.cards" : "connectNote.text"));
           // an answer's note stands right under it; a motorway's example is a question and its answer
           expect(inv.before, path).toBeLessThanOrEqual(source === "motorway" ? 2 : 1);
           // the guide, and (in the expansion) one link per assistant: every one to the connect page of this language
@@ -228,7 +232,7 @@ describe("#1001 the expansion", () => {
       expect(await note.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(true);
       // the accessible name: the note's sentence and the link's words, never an empty control
       const name = await summary.evaluate((s) => (s.textContent ?? "").replace(/\s+/g, " ").trim());
-      expect(name).toContain("Diese Antwort gibt Ihr KI-Assistent nur, wenn ViaFrei verbunden ist.");
+      expect(name).toContain("Die Beispielfragen auf dieser Seite beantwortet Ihr KI-Assistent nur, wenn ViaFrei verbunden ist.");
       expect(name).toContain("So verbinden Sie ViaFrei");
       // Tab from the open summary reaches the guide link, and Enter follows it
       for (let i = 0; i < 14; i++) {

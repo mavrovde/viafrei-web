@@ -46,7 +46,9 @@ describe("the lorry ban's outlook (getLorryBanOutlook)", () => {
     expect(text(first(html, "h3") ?? { text: "" })).toBe(b.head);
     expect(all(html, "p").map((p) => text(p))).toEqual([b.scope, fill(b.nextOne, { list: fill(b.dayWhy, { day: "Freitag, 3. April", why: b.holiday.karfreitag }) }), `${b.landsNote} ${fill(b.reviewed, { d: "8. Oktober 2026" })}`]);
     expect(all(html, 'span[translate="no"]').map((s) => text(s))).toEqual(["§ 30 Abs. 3 StVO", "§ 30 Abs. 4 StVO"]);
-    for (const r of [null, undefined, blockOf([]), blockOf(null)]) expect(lorryBanHtml("de", r, NOW)).toBe("");
+    // not asked, no word; asked and not come, the rule stands and that its days are not known
+    expect(lorryBanHtml("de", undefined, NOW)).toBe("");
+    for (const r of [null, blockOf([]), blockOf(null)]) expect(all(lorryBanHtml("de", r, NOW), "p").map((p) => text(p))).toEqual([b.scope, BLOCKS_COPY.de.mw.cards.unread]);
   });
 
   it("today's ban until its end, on the whole route or only in some Länder; ban days with and without a holiday; the summer Saturdays; another year's date", () => {
@@ -139,7 +141,7 @@ describe("the rows an answer leaves sparse: today's words where a field is missi
 
   it("bridges, detours, cameras: a row without its name or distance keeps its place", () => {
     expect(all(bridgesCard("en", along({ bridges: { outcome: "ok", items: [{}] } }), NOW), "li")).toHaveLength(1);
-    const d = detoursCard("en", along({ messages: null, detours: { outcome: "ok", items: [{}], standing: [{ fromJunction: { id: "58:1:1", name: "Erstort", number: null } }] } }), NOW);
+    const d = detoursCard("en", along({ messages: null, detours: { outcome: "ok", items: [{}], standing: [{ fromJunction: { id: "58:1:1", name: "Erstort", number: null } }] } }), null, NOW);
     expect(text(first(d.slice(d.indexOf('<p class="pcard__subhead">')), "li") ?? { text: "" })).toContain("0 m");
     expect(all(camerasCard("en", along({ webcams: { outcome: "ok", items: [{ junction: { id: "58:1:1", name: "Erstort" } }] } }), NOW), "li")).toHaveLength(1);
   });

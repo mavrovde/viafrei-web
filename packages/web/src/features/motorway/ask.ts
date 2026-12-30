@@ -18,7 +18,7 @@ function exampleHtml(lang: Lang, x: QA, note: string): string {
 export function askHtml(lang: Lang, i: AskInput, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.ask;
   const qa = askExamples(lang, i, now);
-  const note = connectNoteLineHtml(lang, "motorway");
+  const note = connectNoteLineHtml(lang, "motorway", qa.length);
   const examples =
     qa.length === 0
       ? ""

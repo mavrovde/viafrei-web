@@ -208,6 +208,7 @@ export const PAGE_FAMILIES: readonly PageFamily[] = [
   { name: "Connect", pages: ["connect"], example: (l) => pathFor("connect", l), answers: "how to add ViaFrei to an assistant, and the sources", tools: [] },
   { name: "Developers", pages: ["developers"], example: (l) => pathFor("developers", l), answers: "the tools, prompts and resources, the protocol and the limits", tools: [] },
   { name: "Business", pages: ["business"], example: (l) => pathFor("business", l), answers: "ViaFrei for companies", tools: [] },
+  { name: "About", pages: ["about"], example: (l) => pathFor("about", l), answers: "what ViaFrei does, where the data comes from and how fresh it is, how an error is corrected, and who runs the site", tools: [] },
   { name: "Legal", pages: ["impressum", "datenschutz", "terms"], example: (l) => pathFor("terms", l), answers: "the Impressum, the privacy notice and the terms of use", tools: [] },
 ];
 

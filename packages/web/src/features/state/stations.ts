@@ -2,6 +2,7 @@
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
+import { gapIn, isQuiet } from "../../blocks/quiet.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { anyText, arr, objs, str } from "../../shared/json.js";
 import { type Lang, pathFor } from "../../site/pages.js";
@@ -44,6 +45,6 @@ export function stationsBlock(lang: Lang, code: string, r: BlockRead | null): st
   const all = `<p><a href="${esc(`${pathFor("stations", lang)}?land=${code}`)}">${fillHtml(t.stationsAll, { land })}</a></p>`;
   const affected = affectedStations(r, code);
   if (r === null || affected === null) return head + failedP(t.sectionFailed) + all;
-  const list = affected.rows.length === 0 ? noneP(fillHtml(t.stationsNone, { land })) : `<ol class="statepage__stations">${affected.rows.map((x) => stationHtml(lang, x)).join("")}</ol>`;
+  const list = affected.rows.length === 0 ? noneP(isQuiet(lang, { gap: gapIn(r) }) ? fillHtml(t.stationsNone, { land }) : esc(BLOCKS_COPY[lang].gap.note)) : `<ol class="statepage__stations">${affected.rows.map((x) => stationHtml(lang, x)).join("")}</ol>`;
   return head + list + all + foot(lang, r, affected.families);
 }

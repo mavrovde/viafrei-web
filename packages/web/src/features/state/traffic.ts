@@ -1,8 +1,9 @@
 /** The roads of a Land page: the counts with their time, the longest jams, the motorways with reports, the week ahead, the closures that last, the method and the credits. */
 import { esc, raw, sectionHead } from "@viafrei/design";
+import { type Asked, askedHtml } from "../../blocks/asked.js";
 import { berlinWhen, type BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { isQuiet, saidOr } from "../../blocks/quiet.js";
+import { isQuiet, NO_REPORTS, reportsText, saidOr } from "../../blocks/quiet.js";
 import { mapLink } from "../../blocks/map-app.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { showsOriginal } from "../../i18n/original.js";
@@ -10,16 +11,15 @@ import { pagedRows } from "../../lib/card-rows.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { motorwayPath } from "../../site/motorways.js";
 import type { Lang } from "../../site/pages.js";
-import { timelineHtml } from "../motorway/timeline.js";
+import { hoursHtml } from "../motorway/timeline.js";
 import { countsText, type LandNow, landNowOf, type RoadCounts, total } from "./counts.js";
 import { landName } from "../../shared/lands.js";
-import { failedP, foot, link, methodP, roadFamilies, standText, subhead } from "./parts.js";
+import { failedP, foot, honestP, link, methodP, roadFamilies, standText, subhead } from "./parts.js";
 import type { StateReads } from "./read.js";
 import { STATE_LIMITS } from "./rules.js";
 import { byRoad, longClosures, longestJams, type Report } from "./situations.js";
 import { weekBlock } from "./week.js";
 
-const honestP = (text: string): string => `<p class="statepage__honest">${esc(text)}</p>`;
 /** A report's row: its motorway, what is said of it, its place on the map. */
 const rowHtml = (lang: Lang, x: Report, parts: readonly string[]): string =>
   `<li>${[link(motorwayPath(lang, x.road), x.road), ...parts, mapLink(lang, x.lat, x.lon)].filter((p) => p !== "").join(" · ")}</li>`;
@@ -54,10 +54,11 @@ function jamsBlock(lang: Lang, r: BlockRead | null, now: Date): string {
   return `${subhead(t.longestJams)}<ol class="statepage__jams">${rows.join("")}</ol>`;
 }
 
-/** Today's strip of the Land's jams, with the rule that placed them; nothing when the read failed or no hour was observed. */
-function timelineBlock(lang: Lang, r: BlockRead | null): string {
-  const strip = r === null ? "" : timelineHtml(lang, r.data, "st-tl");
-  return strip === "" ? "" : strip + methodP(BLOCKS_COPY[lang].state.timelineNote);
+/** Today's strip of the Land's jams, with the rule that placed them; nothing when no hour was observed. */
+function timelineBlock(lang: Lang, r: Asked, now: LandNow): string {
+  const jams = reportsText(lang, { ...NO_REPORTS, jams: now.counts?.jams ?? 0 });
+  const strip = hoursHtml(lang, r, { gap: now.known(lang).gap, others: jams }, failedP(BLOCKS_COPY[lang].state.sectionFailed), "st-tl");
+  return strip === "" || r === null ? strip : strip + methodP(BLOCKS_COPY[lang].state.timelineNote);
 }
 
 /** The motorways with a report, the most closed first, then by their jams, all their reports and the road. */
@@ -69,8 +70,11 @@ function roadsBlock(lang: Lang, roads: readonly RoadCounts[]): string {
   return rows.length === 0 ? "" : subhead(BLOCKS_COPY[lang].state.motorways) + pagedRows(lang, rows, '<ul class="statepage__roads">');
 }
 
-/** The long closures' block: nothing when there are none or the read failed. */
-export function longBlock(lang: Lang, r: BlockRead | null, now: Date): string {
+/** The long closures' block: nothing when there are none. */
+export const longBlock = (lang: Lang, r: Asked, now: Date): string =>
+  askedHtml(r, subhead(BLOCKS_COPY[lang].state.longHead) + failedP(BLOCKS_COPY[lang].state.sectionFailed), (a) => longHtml(lang, a, now));
+
+function longHtml(lang: Lang, r: BlockRead, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   const rows = longClosures(r, now).map((c) => {
     // the publisher's title on the German page; without one ViaFrei's own word, else the page's word for a closure
@@ -91,10 +95,10 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
       ? failedP(t.sectionFailed)
       : summaryHtml(lang, land, state, standText(lang, reads.roads, now)) +
         jamsBlock(lang, reads.jams, now) +
-        timelineBlock(lang, reads.timeline ?? null) +
+        timelineBlock(lang, reads.timeline, state) +
         roadsBlock(lang, state.roads) +
         weekBlock(lang, code, reads.week ?? null, now) +
-        longBlock(lang, reads.long ?? null, now);
+        longBlock(lang, reads.long, now);
   // GSC 2026-12-21: the road pages were reached through the sitemap alone; the Land's part of the road hub
   // (`/road?land=<key>`, noindex, follow) is linked from its Land page whatever the read answered
   const roadHub = `<p><a href="${esc(`/${lang}/road?land=${code}`)}">${fillHtml(t.roadsAll, { land: nameHtml(land) })}</a></p>`;

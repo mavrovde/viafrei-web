@@ -51,7 +51,7 @@ const boardDeparturesOf = (board: BlockRead | null): readonly Departure[] | null
  * The chips over the live cards (today's `stationChipsOf`): the page's alerts, the board's cancelled, the lifts out of
  * service, the platforms step-free now of those the inventory assessed (only when it assessed one), the board's Stand.
  */
-export function chipsOf(s: StationSections, lifts: BlockRead | null, board: BlockRead | null): StationChips {
+export function chipsOf(page: BlockRead, s: StationSections, lifts: BlockRead | null, board: BlockRead | null): StationChips {
   const alerts = s["service_alerts"]?.["alerts"];
   const deps = boardDeparturesOf(board);
   const assessed = platformsOf(s).filter((p) => {
@@ -61,6 +61,8 @@ export function chipsOf(s: StationSections, lifts: BlockRead | null, board: Bloc
   const sf = s["step_free_now"]?.["stepFreeNow"];
   const ok = isObj(sf) && Array.isArray(sf["platforms"]) ? sf["platforms"].length : null;
   return {
+    alertsGap: gapIn(page),
+    liftsGap: gapIn(lifts),
     alerts: Array.isArray(alerts) ? alerts.length : null,
     cancelled: deps === null ? null : deps.filter((d) => d.cancelled).length,
     liftsOut: liftCountsOf(lifts)?.out ?? null,

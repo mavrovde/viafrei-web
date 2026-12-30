@@ -1,5 +1,6 @@
 /** The card of the traffic cameras (`mwk-cameras`): never an image. */
 import { esc } from "@viafrei/design";
+import type { Asked } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { cardHtml, freshHtml, listHtml } from "../../blocks/motorway-card.js";
@@ -8,7 +9,7 @@ import { creditsFor } from "../../shared/answer-credits.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { nonBlank, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
-import { failed, junctionLinkHtml, junctionOf, mapOf, partOf, strOr, withheld } from "./along-parts.js";
+import { junctionLinkHtml, junctionOf, mapOf, partCard, type Row, strOr } from "./along-parts.js";
 
 /** The camera list the API has held so far: while it names no source on a camera, a credited one is this list. */
 const FIRST_CAMERA_LIST = "hh_verkehrskameras";
@@ -27,10 +28,7 @@ function cameraFamilies(r: BlockRead, items: readonly Record<string, unknown>[])
   return new Set(all.filter((f) => !elsewhere.includes(`"${f}"`)));
 }
 
-/** Hamburg's traffic cameras near the road: the location at its junction and its map link, the portal to view them on and the publisher's caveat — never an image. */
-export function camerasCard(lang: Lang, r: BlockRead | null, now: Date): string {
-  const p = partOf(r, "webcams");
-  if (r === null || p === null || withheld(p) || failed(p)) return "";
+function camerasHtml(lang: Lang, r: BlockRead, p: Row, now: Date): string {
   const items = objs(p["items"]);
   if (items.length === 0) return "";
   const c = BLOCKS_COPY[lang].mw;
@@ -45,3 +43,6 @@ export function camerasCard(lang: Lang, r: BlockRead | null, now: Date): string 
   const link = viewOn === null ? "" : `<a href="${esc(viewOn)}" rel="noopener noreferrer nofollow">${named(c.cameras.viewOn)}</a>. `;
   return cardHtml(lang, "cameras", c.cards.kind.cameras, rows.length, freshHtml(lang, r, now), listHtml(rows) + `<p class="motorway__note">${link}${named(c.cameras.caveat)}</p>` + creditsFor(lang, r, cameraFamilies(r, items)));
 }
+
+/** Hamburg's traffic cameras near the road: the location at its junction and its map link, the portal to view them on and the publisher's caveat — never an image. */
+export const camerasCard = (lang: Lang, r: Asked, now: Date): string => partCard(lang, "cameras", r, "webcams", (a, p) => camerasHtml(lang, a, p, now));

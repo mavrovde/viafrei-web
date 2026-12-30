@@ -144,7 +144,7 @@ describe("a word of ViaFrei's own never reads as the publisher's", () => {
 
   it("a jam of the hours without the operator's headline is the page's word for a jam", () => {
     const li = (lang: "de" | "en", item: Json): { readonly t: string; readonly names: number } => {
-      const row = first(timelineHtml(lang, { hours: [{ hour: 8, observed: true, reached: true, jams: 1, items: [{ subtitle: null, ...item }] }] }), ".timeline__panel li")!;
+      const row = first(timelineHtml(lang, { hours: [{ hour: 8, observed: true, reached: true, jams: 1, items: [{ subtitle: null, ...item }] }] }, { gap: false }), ".timeline__panel li")!;
       return { t: text(row), names: all(row, "span").filter((e) => e.attrs["translate"] === "no").length };
     };
     expect(li("de", { headline: "Stau", headlineBy: "viafrei" })).toEqual({ t: "Stau", names: 0 });

@@ -53,6 +53,8 @@ type SourceFacts = {
   readonly sourceName: string | null;
   /** What we changed. */
   readonly changes: string | null;
+  /** The time of its newest data. */
+  readonly dataAsOf: Date | null;
   /** When the terms were last checked. */
   readonly checked: Date | null;
   readonly shareAlike: boolean;
@@ -141,7 +143,7 @@ function rowOf(row: unknown, notes: (family: string) => SourceFacts["notes"], of
   return {
     credit: { id, text, url, licence: licence.kind === "text" ? { name: licence.name, url: licence.url } : null, condition: null, altered: summary, verbatim: false, parts: null },
     shown: typeof row["shown"] === "boolean" ? row["shown"] : null,
-    facts: { licence, publisherName: words(row["publisherName"]) || null, sourceName: words(row["sourceName"]) || null, changes: words(row["changesNote"]) || null, checked: dayOf(row["termsCheckedAt"]), shareAlike: row["shareAlike"] === true, offerUrl: web(row["exportUrl"]) ?? offer(id), termsUrl: web(row["termsUrl"]), databaseName: words(row["databaseName"]) || null, conditions: conditionsIn(row), parts: [...new Set((Array.isArray(row["creditParts"]) ? row["creditParts"] : []).filter((p) => isObj(p) && !isPrivate(p)).flatMap((p) => words((p as Obj)["attribution"]) || []))], summary, notes: notes(id) },
+    facts: { licence, publisherName: words(row["publisherName"]) || null, sourceName: words(row["sourceName"]) || null, changes: words(row["changesNote"]) || null, dataAsOf: dayOf(row["dataAsOf"]), checked: dayOf(row["termsCheckedAt"]), shareAlike: row["shareAlike"] === true, offerUrl: web(row["exportUrl"]) ?? offer(id), termsUrl: web(row["termsUrl"]), databaseName: words(row["databaseName"]) || null, conditions: conditionsIn(row), parts: [...new Set((Array.isArray(row["creditParts"]) ? row["creditParts"] : []).filter((p) => isObj(p) && !isPrivate(p)).flatMap((p) => words((p as Obj)["attribution"]) || []))], summary, notes: notes(id) },
   };
 }
 
@@ -217,6 +219,11 @@ function current(): NonNullable<typeof held> {
 
 /** Every source now, with its facts. */
 export const listedSources = (): readonly ListedSource[] => current().list.sources;
+/** The newest data of the sources and how many have some from the last `withinMs`; null while the API states no time. A time ahead of the clock is no reading. */
+export function sourcesFresh(now: Date, withinMs: number): { readonly newest: Date; readonly within: number } | null {
+  const times = listedSources().flatMap((x) => (x.facts?.dataAsOf == null || x.facts.dataAsOf > now ? [] : [x.facts.dataAsOf.getTime()]));
+  return times.length === 0 ? null : { newest: new Date(Math.max(...times)), within: times.filter((t) => now.getTime() - t <= withinMs).length };
+}
 /** The families the API lists that are not shown. */
 export const hiddenSources = (): readonly string[] => current().list.hidden;
 /** Whether the API lists a family and says that its data is shown (`shown`); false while it says neither. */

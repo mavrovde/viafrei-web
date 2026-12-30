@@ -88,6 +88,7 @@ export const ENTRY: Readonly<Record<HashedPage, string>> = {
   states: "src/pages/[lang]/states.astro",
   // #747: the examples page (`/<lang>/examples`; `/de/beispiele` before #892)
   examples: "src/pages/[lang]/examples.astro",
+  about: "src/pages/[lang]/about.astro",
 };
 
 /** Shared by every page, or code that names no words of its own: not followed when a page's files are read. */
@@ -220,6 +221,8 @@ export const META_KEYS: Readonly<Record<HashedPage, readonly string[]>> = {
   stations: ["seo.stationsTitle", "seo.stationsDescription"],
   states: ["statePages.title", "statePages.description"],
   examples: ["seo.examplesTitle", "examplesPage.lead"],
+  // its title and description stand in the page's own words (`src/about/`)
+  about: [],
 };
 
 function flatten(tree: unknown, prefix: string, out: Record<string, string>): Record<string, string> {

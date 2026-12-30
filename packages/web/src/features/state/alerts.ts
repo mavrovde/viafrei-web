@@ -1,7 +1,8 @@
 /** The public-transport alerts that name a stop in the Land. */
 import { esc } from "@viafrei/design";
-import { berlinWhen, type BlockRead, lacksSources } from "../../blocks/common.js";
+import { berlinWhen, type BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { gapIn, isQuiet } from "../../blocks/quiet.js";
 import { showsOriginal } from "../../i18n/original.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { anyText, arr, isObj, num, objs, str } from "../../shared/json.js";
@@ -49,7 +50,7 @@ export function alertsBlock(lang: Lang, code: string, r: BlockRead | null, now: 
   const alerts = alertsOf(r);
   if (r === null || alerts === null) return head + failedP(t.sectionFailed);
   const { shown, more } = alerts;
-  if (shown.length === 0) return head + noneP(lacksSources(r) ? esc(BLOCKS_COPY[lang].gap.note) : fillHtml(t.alertsNone, { land: nameHtml(landName(lang, code)) }));
+  if (shown.length === 0) return head + noneP(isQuiet(lang, { gap: gapIn(r) }) ? fillHtml(t.alertsNone, { land: nameHtml(landName(lang, code)) }) : esc(BLOCKS_COPY[lang].gap.note));
   const rest = more === 0 ? "" : `<p class="statepage__more">${esc(fill(t.alert.alertsMore, { n: more }))}</p>`;
   const page = landPath("de", code);
   const notes = foreignNotes(lang, shown.map((x) => x.headline), { href: page === null ? null : `${page}#state-rail`, of: t.alertsHead, germanOnly: t.alert.germanOnly }).map((n) => `<p class="statepage__method">${n}</p>`);

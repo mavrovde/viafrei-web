@@ -129,7 +129,10 @@ describe("the Land page from the API", () => {
     const html = placesCard("de", "05", places, facts);
     expect(text(first(html, "h2")!)).toBe("Orte ab 10.000 Einwohnern: Nordrhein-Westfalen");
     expect(all(html, "li a").map((e) => [text(e), e.attrs["href"]])).toEqual(places.map((p) => [p.name, `/de/place/${p.slug}`]));
-    expect([placesCard("de", "05", null, facts), placesCard("de", "05", [], facts), placesCard("de", "05", places, null)]).toEqual(["", "", ""]);
+    expect([placesCard("de", "05", undefined, facts), placesCard("de", "05", [], facts)]).toEqual(["", ""]);
+    // the list that did not come is said; one whose credit did not come is left out
+    for (const credit of [facts, null]) expect(text(first(placesCard("de", "05", null, credit), "p")!)).toBe(BLOCKS_COPY.de.state.sectionFailed);
+    expect(placesCard("de", "05", places, null)).toBe("");
   });
   it("the Land's places are the place sitemap's list, by name, asked with it and never twice", async () => {
     const asked: string[] = [];
@@ -274,6 +277,7 @@ describe("the Land page from the API", () => {
     expect(all(f, ".topitems__row")).toEqual([]);
     expect(text(one(card(html, "traffic"), ".statepage__failed"))).toBe(BLOCKS_COPY.de.state.sectionFailed);
     expect(first(html, "#state-cities")).toBeNull();
+    expect(text(one(card(html, "facts"), "h2"))).toBe(`${BLOCKS_COPY.de.state.cities} · ${BLOCKS_COPY.de.state.facts}`);
     expect(text(one(card(html, "facts"), ".statepage__failed"))).toBe(BLOCKS_COPY.de.state.sectionFailed);
     expect(all(card(html, "rail"), ".statepage__railcities li").length).toBe(5);
     expect(m.calls.filter((c) => c.operationId === "getStateFacts").length).toBe(1);
@@ -290,16 +294,13 @@ describe("the Land page from the API", () => {
       getStateTimeline: fail,
     });
     const t = BLOCKS_COPY.de.state;
-    expect(all(card(html, "traffic"), ".statepage__failed").map(text)).toEqual([t.sectionFailed]);
-    // a missing read drops only its own block (#93): no map without the facts, no strip without the timeline,
-    // the traffic card standing around where the strip was
-    expect(first(html, "#state-map")).toBeNull();
-    expect(first(html, "#st-tl")).toBeNull();
-    expect(first(html, "#state-traffic")).not.toBeNull();
+    // a missing read takes only its own block (#93), and the block says so in its place (#358): the jams and today's hours
+    // in the traffic card, the map without the facts, and the towns and the facts once for both
+    expect(all(card(html, "traffic"), ".statepage__failed").map(text)).toEqual([t.sectionFailed, t.sectionFailed]);
+    expect(text(one(one(html, "#st-tl"), ".statepage__failed"))).toBe(t.sectionFailed);
     expect(all(card(html, "rail"), ".statepage__failed").map(text)).toEqual([t.railFailed, t.sectionFailed]);
     expect(text(one(card(html, "weather"), ".statepage__failed"))).toBe(t.weatherFailed);
-    expect(first(html, "#state-cities")).toBeNull();
-    expect(text(one(card(html, "facts"), ".statepage__failed"))).toBe(t.sectionFailed);
+    for (const id of ["map", "facts"]) expect(text(one(card(html, id), ".statepage__failed")), id).toBe(t.sectionFailed);
     // the chips: the weather's uncounted (as the main app's when its read failed), no towns
     expect(all(first3(html), ".jumps__chip").map((x) => x.attrs["href"])).toEqual(["#state-traffic", "#state-rail", "#state-weather", "#state-facts"]);
   });
@@ -429,8 +430,8 @@ describe("the index of the sixteen from the API", () => {
     const rows = all(a.html, ".stateindex__row");
     expect(rows.length).toBe(16);
     expect(text(at(rows, 4))).toBe("Nordrhein-Westfalen · Rot · Vollsperrungen: 71, Staus: 3, Warnungen: 1, Baustellen: 531");
-    // every other Land: the example gives its roads 'otherwise' (none), the recorded lamp
-    expect(text(at(rows, 8))).toBe(`Bayern · Rot · ${BLOCKS_COPY.de.state.indexNothing}`);
+    // every other Land: the example gives its roads 'otherwise' (none); the recorded lamp is red, and its reason is said
+    expect(text(at(rows, 8))).toBe("Bayern · Rot · Vollsperrung · 21 ×");
     expect(one(at(rows, 4), "a").attrs["href"]).toBe("/de/state/nordrhein-westfalen");
     expect(a.html).not.toMatch(/data-title|data-description|data-robots|data-path/u);
     // the page's sources: the map's (the BKG's VG2500), then the rows' (Autobahn GmbH)
@@ -601,7 +602,8 @@ describe("the Land's roadworks of the week and its most affected stations (the m
     expect(creditLine(html)).not.toContain("Herausgeber fc");
     expect(creditLine(mapRoads("de", "05", credited([mw("A1", ["05"], null)], ["fa", "fc"])))).toContain("Herausgeber fc");
     expect(mapRoads("de", "05", credited([mw("A7", ["03"])], ["fa"]))).toBe("");
-    expect(mapRoads("de", "05", null)).toBe("");
+    expect(mapRoads("de", "05", undefined)).toBe("");
+    expect(text(one(mapRoads("de", "05", null), "p"))).toBe(W.sectionFailed);
     expect(mapRoads("de", "05", credited({ roads: [] }, ["fa"]))).toBe("");
   });
 });

@@ -6,8 +6,8 @@
  *  - the fuel tile reads GET /v1/fuel/national (owner 2026-12-10): per grade the median and the cheapest with its
  *    station, the Tankerkönig credit and the MTS-K note in the tile; no answer is the tile's "not readable right now";
  *  - the transit slot is shown only when live, as today: its one state, "arriving", is not shown;
- *  - a motorway block that did not arrive is left out with the live map's loader, as today; every other missing
- *    answer says what today's page says (the error tiles, the station block's error state).
+ *  - a motorway block that did not arrive says so in its place, without the live map's loader, which would ask for the
+ *    same states; every other missing answer says what today's page says (the error tiles, the station block's error state).
  * The pages are rendered whole (Astro's container, `pages-992.ts`), and the API is the mock
  * (`api-mock.ts`) behind a loopback origin, every operation its RECORDED answer or its contract example, and
  * GET /v1/germany/now's example with one SYNTHETIC change: its jams part answers (two cities, one jam), so the jams
@@ -18,7 +18,7 @@ import type { AddressInfo } from "node:net";
 import { readFileSync } from "node:fs";
 import { all, first, text } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { motorwayTopForHome } from "../src/blocks/motorway-top.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { pageFromApi } from "../src/home/from-api.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
 import { API_BASE, RELEASE_A, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
@@ -223,13 +223,12 @@ describe("the transit slot: shown only when live, as today", () => {
 });
 
 describe("when an answer is missing: what today's page says", () => {
-  it("no API: every source dead — the error tiles, no motorway block, the station block's error state", async () => {
+  it("no API: every source dead — the error tiles, the motorway and the station blocks' error states", async () => {
     const dead = pages.deadUrl;
     for (const lang of ["de", "en"] as const) {
       const ours = await home(lang, dead);
       for (const html of [ours]) {
-        expect(html).not.toContain('id="motorway-top"');
-        expect(html).not.toContain('id="lmap-home-slot"');
+        expect(sectionById(html, "motorway-top"), lang).toContain(BLOCKS_COPY[lang].motorwayTop.liveError);
         expect(first(html, "section#station-top.station-top.is-error")).not.toBeNull();
         expect(first(html, ".wrap.roadlinks")).not.toBeNull();
         // every tile that read nothing is its error tile, no figure, no credit; the facts are left out
@@ -252,22 +251,16 @@ describe("when an answer is missing: what today's page says", () => {
     expect(homeOutline(html)).toEqual(RECORDED.outline["de"]);
   });
 
-  it("only GET /v1/motorways missing: the motorway block is left out with the map's loader, the rest stands", async () => {
+  it("only GET /v1/motorways missing: the motorway block says so in its place, the rest stands", async () => {
     const { url } = await apiAt({ listMotorways: down });
     const html = await home("de", url);
-    expect(html).not.toContain('id="motorway-top"');
-    expect(html).not.toContain('id="lmap-home-slot"');
+    expect(sectionById(html, "motorway-top")).toContain(BLOCKS_COPY.de.motorwayTop.liveError);
     expect(html).not.toContain('{"lang":"de","v":');
     expect(first(html, "section#station-top")?.attrs.class).toBe("station-top");
     expect(sectionById(html, "tile-reports")).toMatch(/^<section class="tile is-ok"/u);
     const whole = await home("de", api);
-    expect(whole).toContain('id="motorway-top"');
+    expect(sectionById(whole, "motorway-top")).not.toContain(BLOCKS_COPY.de.motorwayTop.liveError);
     expect(whole).toContain('{"lang":"de","v":');
-  });
-
-  it("the block's states: only an answer that did not arrive is left out", () => {
-    expect(motorwayTopForHome({ state: "error", html: "<section>x</section>" })).toEqual({ kind: "failed" });
-    for (const state of ["ok", "empty", "stale", "unavailable"] as const) expect(motorwayTopForHome({ state, html: "<section>x</section>" }), state).toEqual({ kind: "ok", html: "<section>x</section>" });
   });
 });
 

@@ -43,11 +43,9 @@ export function stationTopError(lang: Lang): string {
 /**
  * #1182: the station catalogue in the owner's order — the search first, then the stations most delayed now (this
  * block), then the catalogue by Land. The block's own search and its link to the catalogue are dropped there: the page
- * IS the catalogue and already opens with its search. A block in its error state is left out (the catalogue still
- * works without it); a fragment with no search form is returned unchanged.
+ * IS the catalogue and already opens with its search. A block in its error state says so in its place; a fragment with no search form is returned unchanged.
  */
 export function withStationTop(indexHtml: string, top: StationTopFetched): string {
-  if (top.kind === "error") return indexHtml;
   const block = top.html.replace(/<form class="station-top__search"[\s\S]*?<\/form>/u, "").replace(/<p class="station-top__cta">[\s\S]*?<\/p>/u, "");
   return afterSearch(indexHtml, block);
 }

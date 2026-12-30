@@ -2,7 +2,7 @@
 import { all } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BlockRead } from "../src/blocks/common.js";
-import { countsOf, fetchMotorwayTopFromApi, motorwayTopForHome, motorwayTopRows, renderMotorwayTop, topChips, worstFirst } from "../src/blocks/motorway-top.js";
+import { countsOf, fetchMotorwayTopFromApi, motorwayTopRows, renderMotorwayTop, topChips, worstFirst } from "../src/blocks/motorway-top.js";
 import type { ApiCache } from "../src/api/cache.js";
 import { answer, each, hours, links, words } from "./fixtures/motorway-decisions.js";
 
@@ -89,10 +89,6 @@ describe("the block", () => {
       const html = onPhone("de", read([1, 2, 3, 4].map((n) => road(`A${String(n)}`, counts(n))))).html;
       expect(each(html, "summary")[0]).toBe("alle 4 anzeigen");
     });
-  });
-  it("is left out of the home when nothing arrived, and shown in every other state", () => {
-    expect(motorwayTopForHome({ html: "x", state: "error" })).toEqual({ kind: "failed" });
-    for (const state of ["ok", "empty", "stale", "unavailable"] as const) expect(motorwayTopForHome({ html: "x", state })).toEqual({ kind: "ok", html: "x" });
   });
   it("is written from the site's own read of the motorways", async () => {
     const r = read([road("A1", counts(1))]);

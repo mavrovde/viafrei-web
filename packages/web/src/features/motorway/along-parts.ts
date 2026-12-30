@@ -1,8 +1,10 @@
 /** The parts of the along answer (`listMotorwayAlong`) as its cards read them: a part and its outcome, a row's junction, its place and its map link. */
 import { esc } from "@viafrei/design";
+import { type Asked, askedHtml } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { junctionNameHtml } from "../../blocks/junction-name.js";
 import { mapPart } from "../../blocks/map-app.js";
+import { unreadCard } from "../../blocks/motorway-card.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";
 import { pointOf } from "../../blocks/osm-near.js";
 import { nameHtml } from "../../shared/html.js";
@@ -74,6 +76,22 @@ export function partOf(r: BlockRead | null, key: string): Row | null {
 export const failed = (p: Row): boolean => p["outcome"] === "unavailable" || p["outcome"] === "timeout";
 
 export const withheld = (p: Row): boolean => p["outcome"] === "withheld";
+
+/** Whether a part was asked and did not come: its whole answer, or the part of it. */
+export function unread(r: Asked, key: string): boolean {
+  const p = partOf(r ?? null, key);
+  return r === null || (p !== null && failed(p));
+}
+
+/**
+ * The card of a part, by the one rule of what was asked (`blocks/asked.ts`): its whole answer or the part did not come, it says
+ * so in the kind's own words (`line`) or in those of all. A part that is not in the answer, or withheld from the key, has no card.
+ */
+export const partCard = (lang: Lang, kind: Parameters<typeof unreadCard>[1], r: Asked, key: string, card: (r: BlockRead, p: Row) => string, line?: string): string =>
+  askedHtml(unread(r, key) ? null : r, unreadCard(lang, kind, line), (a) => {
+    const p = partOf(a, key);
+    return p === null || withheld(p) ? "" : card(a, p);
+  });
 
 export const familiesOf = (rows: readonly Row[], keys: readonly string[] = ["sourceFamily"]): Set<string> =>
   new Set(rows.flatMap((x) => keys.flatMap((k) => (Array.isArray(x[k]) ? (x[k] as unknown[]) : [x[k]]))).filter((f): f is string => typeof f === "string"));

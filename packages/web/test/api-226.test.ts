@@ -225,7 +225,7 @@ it("the position's Ampel: a kept answer's closure whose phase has begun since is
   const [begins, ends] = ["2026-12-20T06:00:00Z", "2026-12-25T08:00:00Z"];
   const item = (state: string): AroundItem => ({ kind: "closure", id: "x", along: 0, name: null, metres: 300, side: null, j: null, lat: 50, lon: 8, jam: null,
     situation: { blocked: true, closureScope: "carriageway", validity: { from: begins, until: null }, wordsPhase: { from: begins, until: ends, state } } as unknown as Situation });
-  const card = (state: string, at: string): string => aroundAmpelHtml("de", { road: "A7", onRoad: true, radiusKm: 10, items: [item(state)], lamp: { lamp: "green", reasons: [] } } as unknown as Around, null, new Date(at), new Date(at), new Date("2026-12-19T06:00:00Z"));
+  const card = (state: string, at: string): string => aroundAmpelHtml("de", { road: "A7", onRoad: true, radiusKm: 10, items: [item(state)], lamp: { lamp: "green", reasons: [] } } as unknown as Around, null, new Date(at), new Date(at), new Date("2026-12-19T06:00:00Z"), false);
   expect(card("not_begun", begins)).toMatch(/ampel--red.*Vollsperrung/su);
   expect(card("not_begun", "2026-12-20T05:59:00Z")).toContain("nichts in Kraft gemeldet");
   expect(card("ended", ends)).toMatch(/ampel--green.*nichts in Kraft gemeldet/su);

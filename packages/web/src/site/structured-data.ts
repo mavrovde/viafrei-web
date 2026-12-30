@@ -200,6 +200,15 @@ function pageNodes(lang: Lang, meta: PageMeta, path: `/${string}`, crumbs: reado
 /** The two nodes every graph begins with (Organization, WebSite), for a page of the map or a dynamic one. */
 const siteNodes = (lang: Lang): Record<string, unknown>[] => structuredData("connect", lang, undefined)["@graph"].slice(0, 2);
 
+/** The About page's graph (viafrei-web#358): the site with the person who answers for it, by name alone, and the page. */
+export function aboutJsonLd(lang: Lang, operator: string): string {
+  const personId = `${SITE_ORIGIN}/#operator`;
+  const path = pathFor("about", lang);
+  const [org, site] = siteNodes(lang);
+  const [page, trail] = pageNodes(lang, pageMeta("about", lang), path, [crumb(t(lang, "seo.crumbHome"), pathFor("start", lang)), crumb(t(lang, "footer.about"), path)], ORG_ID);
+  return jsonLdText({ "@context": "https://schema.org", "@graph": [org!, { ...site, accountablePerson: { "@id": personId } }, { "@type": "Person", "@id": personId, name: operator }, { ...page, "@type": "AboutPage" }, trail!] });
+}
+
 /**
  * A place page's graph (#715, 2.1.13): WebPage, BreadcrumbList (home → the
  * place) and a Place carrying exactly what the page states — its German name

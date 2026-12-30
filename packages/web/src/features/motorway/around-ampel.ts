@@ -2,6 +2,7 @@
 import { esc } from "@viafrei/design";
 import { berlinWhen } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { saidOr } from "../../blocks/quiet.js";
 import { ampelHowLink, ampelSvgHtml } from "../../blocks/motorway-ampel-parts.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import type { Lang } from "../../site/pages.js";
@@ -50,12 +51,12 @@ function reasonHtml(lang: Lang, x: Reason): string {
 }
 
 /** The position's Ampel (`motorway-ampel-around`): the lamp, its reasons grouped by code, the scope line of the radius. */
-export function aroundAmpelHtml(lang: Lang, a: Around, dir: Sense | null, now: Date, asOf: Date, readAt: Date): string {
+export function aroundAmpelHtml(lang: Lang, a: Around, dir: Sense | null, now: Date, asOf: Date, readAt: Date, gap: boolean): string {
   const c = BLOCKS_COPY[lang].mw.ampel;
   const { lamp, reasons, situations } = aroundLampOf(lang, a, now, readAt);
   const w = LAMP_WORD[lamp];
   const first = reasons[0];
-  const said = first === undefined ? esc(fill(greenText(lang, situations, now), { t: berlinWhen(lang, asOf, now) })) : leadHtml(lang, first, dir);
+  const said = first === undefined ? esc(saidOr(lang, { gap }, fill(greenText(lang, situations, now), { t: berlinWhen(lang, asOf, now) }))) : leadHtml(lang, first, dir);
   const scope = `${fill(dir !== null ? c.scope.aroundDir : c.scope.aroundBoth, { r: a.radiusKm })}${a.onRoad ? "" : ` ${c.scope.offRoad}`}`;
   const why = first === undefined ? "" : `<ol class="ampel__why" id="ampela-why" aria-label="${esc(c.reasonsLabel)}">${reasons.map((x) => reasonHtml(lang, x)).join("")}</ol>`;
   // the light is described by the reasons; without one by the line, which then carries their id

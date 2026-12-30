@@ -36,7 +36,7 @@ export type StateReads = {
   /** The live map's reads, when they answered within the page's budget for its map (`LIVE_MAP_READ_MS`). */
   readonly live?: LiveMapReads | null;
   /** The Land's places of the place sitemap's size and more (`placesOfLand`). */
-  readonly places?: readonly PlaceIndexEntry[] | null;
+  readonly places?: readonly PlaceIndexEntry[] | null | undefined;
 };
 
 type Timeout = { readonly timeoutMs?: number };
@@ -57,7 +57,7 @@ export async function readStateParts(cache: ApiCache, lang: Lang, code: string, 
     readBlock(cache, lang, "/v1/states/{state}/timeline", { state: code }, o),
     readBlock(cache, lang, "/v1/motorways", undefined, o),
     readLiveMapWithin(cache, lang, LIVE_MAP_READ_MS, o),
-    index === undefined ? null : placesOfLand(index, code, o.timeoutMs),
+    index === undefined ? undefined : placesOfLand(index, code, o.timeoutMs),
   ]);
   return { jams, national, alerts, weather, facts, week, stations, long, timeline, motorways, live, places };
 }

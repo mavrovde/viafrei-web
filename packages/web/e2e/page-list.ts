@@ -47,8 +47,8 @@ export const PAGE_TYPES: readonly PageType[] = [
   { id: "search", file: "search.astro", cards: 0, path: at((l) => `/${l}/search?q=koeln`) },
 ];
 
-/** The page files with no card and no live data at all: the legal texts and the error page. */
-export const TEXT_PAGES = ["404.astro", "datenschutz.astro", "impressum.astro", "terms.astro"] as const;
+/** The page files with no card at all: the legal texts, the page on the site itself and the error page. */
+export const TEXT_PAGES = ["404.astro", "about.astro", "datenschutz.astro", "impressum.astro", "terms.astro"] as const;
 
 /** A card of any page type. */
 export const CARDS = "main :is(.pcard, .tile, .tile__panel, .mwk, .motorway-top, .station-top, .card)";

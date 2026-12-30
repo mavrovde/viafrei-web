@@ -259,6 +259,20 @@ export const problem = (status: number, code: string, detail = code): MockReply 
   body: { type: `https://api.viafrei.de/problems/${code}`, title: code, status, detail, code, retryable: status === 429 || status >= 500 },
 });
 
+/**
+ * `listMotorwayAlong` asked for some parts (`needs`): every other part is null, as the API answers it, and a source that
+ * only those name is not credited.
+ */
+export function partsAsked<T>(body: T, needs: string | null): T {
+  const b = body as { readonly data?: Readonly<Record<string, unknown>>; readonly meta?: { readonly attribution?: readonly { readonly family: string }[] } } | undefined;
+  if (needs === null || b?.data === undefined) return body;
+  const asked = new Set(needs.split(",").map((k) => k.replace(/_(\w)/gu, (_, c: string) => c.toUpperCase())));
+  const [kept, left] = [true, false].map((want) => Object.entries(b.data ?? {}).filter(([k]) => asked.has(k) === want)) as [[string, unknown][], [string, unknown][]];
+  const names = (parts: readonly [string, unknown][], family: string): boolean => JSON.stringify(parts).includes(`"${family}"`);
+  const attribution = b.meta?.attribution?.filter((a) => names(kept, a.family) || !names(left, a.family));
+  return { ...b, data: Object.fromEntries([...kept, ...left.map(([k]) => [k, null])]), ...(b.meta === undefined ? {} : { meta: { ...b.meta, ...(attribution === undefined ? {} : { attribution }) } }) } as T;
+}
+
 /** `listStopBoards` asked with `stop_key`: the one stop that holds the key (`pageKeys`) in place of the list, as the API answers it. */
 const keyedStop = (r: MockReply, key: string | null): MockReply => {
   const body = r.body as { readonly data?: { readonly stops?: readonly { readonly pageKeys?: readonly string[] }[] } } | undefined;
@@ -350,7 +364,11 @@ export function createApiMock(given: { readonly offered?: readonly string[]; rea
     const meta = { requestId: "mock-request", generatedAt: new Date(0).toISOString(), language: q.get("lang") ?? "de", attribution };
     return { status: 200, body: { data: cards, meta, links: { self: `${API_BASE}${url.pathname}` } }, headers: { "cache-control": cacheControl, etag } };
   };
-  const answerOf = (op: MockOp, url: URL): Promise<MockReply> => {
+  const answerOf = async (op: MockOp, url: URL): Promise<MockReply> => {
+    const r = await wholeAnswerOf(op, url);
+    return op.operationId === "listMotorwayAlong" && r.status === 200 ? { ...r, body: partsAsked(r.body, url.searchParams.get("needs")) } : r;
+  };
+  const wholeAnswerOf = (op: MockOp, url: URL): Promise<MockReply> => {
     const keys = [...new Set(url.searchParams.keys())];
     // lesson §345, a fake refuses what it does not know: a value outside the contract's enum is answered 400, as the API's check answers it
     const outside = (k: string): boolean => {

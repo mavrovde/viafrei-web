@@ -331,7 +331,7 @@ describe("the around block's cards against today's", () => {
     expect(all(aside, "footer").map((f) => text(f)).join(" ")).toContain("Verkehrsregeln: ViaFrei");
   });
 
-  it("no zone block when the answer holds no boundary near and no entry, or the read failed; the neighbouring towns' card then says it could not read them", async () => {
+  it("no zone block when the answer holds no boundary near and no entry; where the read failed, the block and the neighbouring towns' card say so", async () => {
     const unknown = (): MockReply => {
       const s = zoneAnswer();
       s.data = { ...s.data, zones: [], zoneVerdict: { kind: "unknown", zone: null, transfer: null, exemptRoad: null, distanceM: null, plaque: null, liftedOn: null, dataDate: null, boundaryReadAt: null }, zoneCity: { name: "Köln", zone: null, plakette: null, covered: false } };
@@ -339,7 +339,7 @@ describe("the around block's cards against today's", () => {
     };
     expect(await areaOf("de", { getDrivingRules: unknown })).not.toMatch(ZONE_BLOCK);
     const failed = await areaOf("de", { getDrivingRules: () => problem(503, "unavailable"), listNeighbouringPlaces: () => problem(503, "unavailable") });
-    expect(failed).not.toMatch(ZONE_BLOCK);
+    expect(ZONE_BLOCK.exec(failed)?.[0]).toContain(BLOCKS_COPY.de.mw.cards.unread);
     expect(all(failed, "#pcard-neighbours").map((c) => text(c)).join(" ")).toContain(BLOCKS_COPY.de.place.neighbours.unread);
   });
 });

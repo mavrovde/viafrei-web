@@ -1,0 +1,64 @@
+---
+/**
+ * The page "About ViaFrei" (viafrei-web#358): what the site does, where its data comes from and how fresh it is, what is
+ * translated, how an error is corrected, and who answers for it: by name and mail, as in the imprint, and nothing more.
+ */
+import Base from "./Base.astro";
+import PageHead from "../components/PageHead.astro";
+import { ABOUT } from "../about/words.js";
+import { fill } from "../blocks/copy.js";
+import { around } from "../legal/around.js";
+import { t } from "../i18n/index.js";
+import { berlinMoment, intl } from "../shared/moments.js";
+import { siteFacts } from "../site/facts.js";
+import { pathFor, type Lang } from "../site/pages.js";
+import { sourcesFresh } from "../site/source-list.js";
+import { aboutJsonLd } from "../site/structured-data.js";
+
+interface Props {
+  lang: Lang;
+  operator: string;
+  mail: string;
+}
+const { lang, operator, mail } = Astro.props;
+const x = ABOUT[lang];
+/** The span the words name ("the last 24 hours"). */
+const DAY_MS = 86_400_000;
+const now = new Date();
+const facts = siteFacts();
+const fresh = sourcesFresh(now, DAY_MS);
+const connect = pathFor("connect", lang);
+const [assistant, assistantEnd] = around(x.assistant, "link");
+const [sources, sourcesEnd] = around(x.sources, "link");
+const [who, whoEnd] = around(x.who, "name");
+const [contact, contactRest] = around(x.contact, "mail");
+const [contactMid, contactEnd] = around(contactRest, "link");
+---
+
+<Base lang={lang} page="about" jsonLd={aboutJsonLd(lang, operator)}>
+  <section class="block page-head">
+    <div class="wrap">
+      <PageHead as="div" wrap={false} h1={t(lang, "footer.about")}>
+        <p class="lead">{x.lead}</p>
+      </PageHead>
+      <h2>{x.whatHead}</h2>
+      <p>{x.what}</p>
+      <p>{assistant}<a href={connect}>{x.assistantLink}</a>{assistantEnd}</p>
+      <h2>{x.sourcesHead}</h2>
+      <p>{fill(sources, { n: intl(lang, facts.credits) })}<a href={`${connect}#sources`}>{x.sourcesLink}</a>{sourcesEnd}</p>
+      <h2>{x.freshHead}</h2>
+      <p>{x.fresh}</p>
+      {fresh !== null && <p id="about-fresh">{fill(x.newest, { t: berlinMoment(lang, fresh.newest, now), k: intl(lang, fresh.within) })}</p>}
+      <p>{x.missing}</p>
+      <h2>{x.languagesHead}</h2>
+      <p>{fill(x.languages, { n: intl(lang, facts.languages) })}</p>
+      <h2>{x.errorsHead}</h2>
+      <p>{x.errors}</p>
+      <p>{x.fixed}</p>
+      <h2>{x.whoHead}</h2>
+      <p>{who}<span translate="no">{operator}</span>{whoEnd}</p>
+      <h2>{x.contactHead}</h2>
+      <p>{contact}<a href={`mailto:${mail}`}>{mail}</a>{contactMid}<a href={pathFor("impressum", lang)}>{t(lang, "footer.imprint")}</a>{contactEnd}</p>
+    </div>
+  </section>
+</Base>

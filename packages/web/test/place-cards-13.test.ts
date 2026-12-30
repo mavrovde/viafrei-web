@@ -728,12 +728,12 @@ describe("a point's low-emission zone block, today's rules", () => {
     }
   });
 
-  it("nothing when no boundary is near and no entry speaks, when the list holds no entry for the town, or when the read failed", () => {
+  it("nothing when no boundary is near and no entry speaks, or when the list holds no entry for the town; a read that failed is said", () => {
     const unknown = { ...VERDICT, kind: "unknown", zone: null };
     expect(zoneOf("de", zoneRead({ zones: [], zoneVerdict: unknown }))).toBe("");
     // no entry: the asked town comes back uncovered, which is not that it has no zone
     expect(zoneOf("de", zoneRead({ zones: [], zoneVerdict: unknown, zoneCity: { name: "Köln", zone: null, plakette: null, covered: false } }))).toBe("");
-    expect(zoneOf("de", null)).toBe("");
+    expect(zoneOf("de", null)).toContain(BLOCKS_COPY.de.mw.cards.unread);
     // the mutant: an unknown verdict shown is caught by the same render with a zone near
     expect(zoneOf("de", zoneRead({ zones: [ROW], zoneVerdict: VERDICT }))).not.toBe("");
   });

@@ -1,10 +1,11 @@
 /** The head under "reported now": the counts, the counts and delays per direction, the next planned closure. */
 import { esc } from "@viafrei/design";
+import type { Asked } from "../../blocks/asked.js";
 import { atOf, berlinWhen, type BlockRead, lacksSources } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, plural } from "../../blocks/copy.js";
 import { freshHtml } from "../../blocks/motorway-card.js";
 import { measuredHtml, measuredOf } from "../../blocks/motorway-measured.js";
-import { isQuiet } from "../../blocks/quiet.js";
+import { isQuiet, NO_REPORTS, reportsText } from "../../blocks/quiet.js";
 import { MOTORWAY_STAND_FAMILY, standOf } from "../../shared/answer-meta.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
@@ -17,14 +18,14 @@ import { type Heard, heardText } from "./heard.js";
 import { isPlannedClosure, plannedSituation } from "./planned.js";
 import { plannedWhat } from "./reports.js";
 import type { Junction } from "./route.js";
-import { timelineHtml } from "./timeline.js";
+import { hoursHtml } from "./timeline.js";
 
 /** What the head is written from. */
 type LiveHeadInput = {
   readonly road: string;
   readonly d: Conditions;
   readonly cond: BlockRead;
-  readonly timeline: BlockRead | null;
+  readonly timeline: Asked;
   readonly exit: Junction | null;
   /** The search box's slot, before the heading. */
   readonly search: string;
@@ -156,6 +157,6 @@ export function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
     // a source that did not answer is said, and nothing here then says that there is no closure
     (gap ? `<p class="motorway__note">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "") +
     // the measured state of the whole road, under the counts (0.11.7's place for it), a quiet road's too
-    (exit === null ? measuredHtml(lang, measuredOf(cond.data), now) + timelineHtml(lang, timeline?.data, undefined, w.jams + heard.reports.jams > 0) : "")
+    (exit === null ? measuredHtml(lang, measuredOf(cond.data), now) + hoursHtml(lang, timeline, { gap, others: reportsText(lang, { ...NO_REPORTS, jams: w.jams + heard.reports.jams }) }) : "")
   );
 }

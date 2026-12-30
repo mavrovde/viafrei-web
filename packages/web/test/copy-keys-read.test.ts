@@ -9,10 +9,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { BLOCKS, blocksProgram, SRC } from "./blocks-program.js";
 
-const WEB = join(import.meta.dirname, "..");
-const SRC = join(WEB, "src");
-const BLOCKS = "blocks/copy/de.json";
 /** The home's groups that are not tiles, and how the code reads them. */
 const NOT_TILES: Readonly<Record<string, string>> = { cityNames: "by the city's key", motorwayBadge: "as a property" };
 
@@ -45,18 +43,11 @@ describe("a text that is read by its key", () => {
 
 /** The keys of the blocks' German file the code reads, by the compiler. */
 function blocksKeysRead(): Set<string> {
-  const config = ts.getParsedCommandLineOfConfigFile(join(WEB, "tsconfig.json"), { noEmit: true }, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => undefined });
-  const program = ts.createProgram(ts.sys.readDirectory(SRC, [".ts"]), { ...config?.options, noEmit: true });
-  const checker = program.getTypeChecker();
+  const { program, checker, keyOf } = blocksProgram();
   const read = new Set<string>();
   const isJson = (d: ts.Declaration): boolean => d.getSourceFile().fileName.endsWith(".json");
   const mark = (s: ts.Symbol | undefined): void => {
-    for (const d of s?.declarations ?? []) {
-      if (!d.getSourceFile().fileName.endsWith(BLOCKS)) continue;
-      const path: string[] = [];
-      for (let n: ts.Node = d; !ts.isSourceFile(n); n = n.parent) if (ts.isPropertyAssignment(n)) path.unshift((n.name as ts.StringLiteral).text);
-      read.add(path.join("."));
-    }
+    for (const key of keyOf(s)) read.add(key);
   };
   const markAll = (t: ts.Type): void => {
     t.getProperties().forEach(mark);

@@ -138,7 +138,7 @@ export function weatherAsk(r: BlockRead | null): AskEntry | null {
   // the sentence is our summary of the DWD's warnings: the road-weather families are no source of it (data-steward C1)
   const families = r.meta.attribution.map((a) => a.family).filter((f) => registerIdOf(f) !== "dwd_road");
   // old warnings and none listed: no "none in force" is said of them
-  if (warnings.length === 0 && oldWarningsOf(r) !== null) return null;
+  if (warnings.length === 0 && (oldWarningsOf(r) !== null || gapIn(r))) return null;
   if (warnings.length === 0) return entryOf("weather", "check_weather_warnings", r, { variant: "none", values: { hours: WEATHER_LOOKAHEAD_H }, names: {} }, families, true);
   const level = Math.max(...warnings.map((w) => num(w["level"]) ?? 0));
   const event = name(warnings.find((w) => num(w["level"]) === level)?.["event"]);

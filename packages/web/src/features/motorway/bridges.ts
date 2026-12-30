@@ -1,5 +1,6 @@
 /** The card of the bridge states (`mwk-bridges`). */
 import { esc } from "@viafrei/design";
+import type { Asked } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { cardHtml, freshHtml, listHtml } from "../../blocks/motorway-card.js";
@@ -9,12 +10,9 @@ import { creditsFor } from "../../shared/answer-credits.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { nonBlank, objs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
-import { failed, familiesOf, mapOf, partOf, strOr, withheld } from "./along-parts.js";
+import { familiesOf, mapOf, partCard, type Row, strOr } from "./along-parts.js";
 
-/** The bridge states: each bridge, closed or restricted, the Landesbetrieb's words on the German page; the coverage note always. */
-export function bridgesCard(lang: Lang, r: BlockRead | null, now: Date): string {
-  const p = partOf(r, "bridges");
-  if (r === null || p === null || withheld(p) || failed(p)) return "";
+function bridgesHtml(lang: Lang, r: BlockRead, p: Row, now: Date): string {
   const c = BLOCKS_COPY[lang].mw;
   const b = c.bridges;
   const items = objs(p["items"]);
@@ -30,3 +28,6 @@ export function bridgesCard(lang: Lang, r: BlockRead | null, now: Date): string 
   const note = `<p class="motorway__note">${esc(b.coverage)}</p>`;
   return cardHtml(lang, "bridges", c.cards.kind.bridges, rows.length, freshHtml(lang, r, now), (rows.length === 0 ? "" : listHtml(rows)) + note + (rows.length === 0 ? "" : creditsFor(lang, r, familiesOf(items))));
 }
+
+/** The bridge states: each bridge, closed or restricted, the Landesbetrieb's words on the German page; the coverage note always. */
+export const bridgesCard = (lang: Lang, r: Asked, now: Date): string => partCard(lang, "bridges", r, "bridges", (a, p) => bridgesHtml(lang, a, p, now));

@@ -47,7 +47,8 @@ describe("the note in every site language (#1001)", () => {
     it(`${lang}: the sentence, the link, the endpoint chip, the line of assistant names from /connect's list and the guide`, () => {
       const html = connectNoteHtml(lang, "examples");
       expect(wellFormed(html)).toEqual([]);
-      expect(text(first(html, `summary .${C.connectNoteText}`)!)).toBe(t(lang, "connectNote.text"));
+      expect(text(first(html, `summary .${C.connectNoteText}`)!)).toBe(t(lang, "connectNote.cards"));
+      expect(html, "the plug holds on to the first word").toMatch(new RegExp(`class="${C.connectNoteText}"><span class="${C.connectNoteLead}"><svg [^>]*>.*?</svg>${t(lang, "connectNote.cards").split(" ")[0]!}</span> `, "u"));
       expect(text(first(html, `summary .${C.connectNoteLink}`)!)).toBe(`${t(lang, "connectNote.link")} →`);
       expect(text(first(html, `.${C.connectNoteBody} code.${C.endpointChipUrl}`)!)).toBe(MCP_ENDPOINT);
       expect(first(html, `button.${C.endpointChipCopy}`)!.attrs["aria-label"]).toBe(t(lang, "connectNote.copy"));
@@ -66,7 +67,7 @@ describe("the note in every site language (#1001)", () => {
       expect(connectGuideHref(lang)).toBe(`/${lang}/connect#clients`);
       expect(text(guide[0]!)).toBe(`${t(lang, "connectNote.guide")} →`);
       // a language's own words: no catalogue may fall back to the German sentence
-      if (lang !== "de") expect(t(lang, "connectNote.text")).not.toBe(t("de", "connectNote.text"));
+      if (lang !== "de") for (const k of ["connectNote.text", "connectNote.cards"] as const) expect(t(lang, k)).not.toBe(t("de", k));
     });
   }
 
@@ -148,7 +149,7 @@ describe("no renderer of an example answer can leave the note out (#1001)", () =
 
 describe("one note per page (oneConnectNote, the middleware's last step before the nonce; owner 2026-12-30)", () => {
   const note = connectNoteHtml("de", "home");
-  const line = connectNoteLineHtml("de", "motorway");
+  const line = connectNoteLineHtml("de", "motorway", 1);
   const cards = cardsNoteHtml("de");
   const doc = (body: string): string => `<!doctype html><html lang="de"><body>${body}</body></html>`;
   const notes = (html: string): number => all(html, `.${C.connectNote}`).length;

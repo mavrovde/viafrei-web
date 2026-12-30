@@ -33,6 +33,7 @@ import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { contextOf, instant, lacksSources, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { saidOr } from "./quiet.js";
 import { headlinedOf, ownHeadline, publishedHeadline, type Headlined } from "../features/situation/headline.js";
 import { phaseNow, phaseOf, rowNow } from "../features/situation/phase.js";
 import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
@@ -236,7 +237,7 @@ export function renderNewsTraffic(lang: Lang, reads: NewsReads, now: Date): stri
   if (first === undefined) return `<p class="news-traffic news-traffic--error">${esc(c.unavailable)}</p>`;
   const byFamily = new Map<string, Attribution>(pages.flatMap((p) => p.meta.attribution.map((a) => [a.family, a] as const)));
   const items = announcementsOf(pages.flatMap((p) => closuresOf(p.data)), now, (f) => byFamily.has(f));
-  if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(pages.some(lacksSources) ? BLOCKS_COPY[lang].gap.note : c.none)}</p>`;
+  if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(saidOr(lang, { gap: pages.some(lacksSources) }, c.none))}</p>`;
   const ctx = contextOf(lang, first);
   return pagedRows(lang, items.map((a) => entryHtml(lang, a, now, ctx, byFamily)), '<ul class="news-list news-traffic">');
 }

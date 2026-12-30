@@ -1,6 +1,7 @@
 /** The lorry ban's outlook (`getLorryBanOutlook`) over the road's Länder, an exit page's over its junction's. */
 import { esc } from "@viafrei/design";
-import { berlinWhen, type BlockRead } from "../../blocks/common.js";
+import { type Asked, askedHtml, unreadLine } from "../../blocks/asked.js";
+import { berlinWhen } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import type { RoadJunction } from "../../blocks/motorway-first.js";
 import { berlinDayOf, TAGS } from "../../lib/dates.js";
@@ -26,7 +27,7 @@ export function banStatesOf(junctions: readonly Pick<RoadJunction, "state">[]): 
   return states.length === 0 ? null : states.join(",");
 }
 
-export const banOf = (r: BlockRead | null | undefined): BanOutlook | null => (isObj(r?.data) ? (r.data as unknown as BanOutlook) : null);
+export const banOf = (r: Asked): BanOutlook | null => (isObj(r?.data) ? (r.data as unknown as BanOutlook) : null);
 
 /** A calendar day as a weekday and a date in the page's language, with its year when not `now`'s (today's `banDayText`). */
 function banDayText(lang: Lang, day: string, now: Date): string {
@@ -67,13 +68,16 @@ export function banSentences(lang: Lang, o: BanOutlook, now: Date): string[] {
   return out;
 }
 
-/** The rules block's lorry part (today's `rulesBlockHtml`): the head, the rule, the outlook, the Länder note and the holidays' review day; "" without an answer. */
-export function lorryBanHtml(lang: Lang, r: BlockRead | null | undefined, now: Date): string {
-  const o = banOf(r);
-  if (o === null) return "";
+/** The rules block's lorry part (today's `rulesBlockHtml`): the head, the rule, the outlook, the Länder note and the holidays' review day; the rule stands, and that the days are not known is said, where the outlook did not come. */
+export const lorryBanHtml = (lang: Lang, r: Asked, now: Date): string => {
+  const c = BLOCKS_COPY[lang].mw.ban;
+  const rule = `<h3 class="motorway__h">${esc(c.head)}</h3><p>${citedHtml(c.scope)}</p>`;
+  return askedHtml(r === undefined ? undefined : banOf(r), rule + unreadLine(lang), (o) => rule + outlookHtml(lang, o, now));
+};
+
+function outlookHtml(lang: Lang, o: BanOutlook, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.ban;
   return (
-    `<h3 class="motorway__h">${esc(c.head)}</h3><p>${citedHtml(c.scope)}</p>` +
     banSentences(lang, o, now)
       .map((x) => `<p>${esc(x)}</p>`)
       .join("") +

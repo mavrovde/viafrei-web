@@ -16,6 +16,8 @@ export const C = {
   tileFact: "tile--fact",
   tileHead: "tile__head",
   tileTitle: "tile__title",
+  /** The licence our own adapted figures stand under (#377 C3), and an ODbL offer: written as the credit lines beside it. */
+  tileLicence: "tile__licence",
   tileFigure: "tile__figure",
   tileNum: "tile__num",
   num: "num",
@@ -38,6 +40,7 @@ export const C = {
   connectNoteSummary: "connect-note__summary",
   connectNoteIcon: "connect-note__icon",
   connectNoteText: "connect-note__text",
+  connectNoteLead: "connect-note__lead",
   connectNoteLink: "connect-note__link",
   connectNoteBody: "connect-note__body",
   /** #1003: the one line of assistant names, each linking to its own steps on the connect page. */
@@ -81,7 +84,5 @@ export const HOOK = {
   creditLicence: "credit__licence",
   /** The fuel tile's credit element, which carries the MTS-K note (#377 R6): found by tests, styled as any credit. */
   creditFuel: "credit--fuel",
-  /** The share-alike adapter's licence line (#377 C3): styled as the tile's foot text. */
-  tileLicence: "tile__licence",
 } as const;
 export type HookName = (typeof HOOK)[keyof typeof HOOK];

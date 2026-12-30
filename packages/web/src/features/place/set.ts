@@ -338,7 +338,7 @@ export async function placeCardsArea(
     evReads,
   ]);
   // no card answered inside the deadline (a 5xx, a refusal, the deadline): a person's page asks again; whoever keeps the
-  // answer is told that the cards could not be read, for the page itself is whole without them (coordinator 2026-12-30)
+  // answer is told that the cards could not be read, for the page itself is whole without them
   if (blockReads(reads).every((x) => x === null || x === undefined)) return keptByReader(undefined) ? { kind: "error", html: areaError(lang) } : { kind: "loading", html: areaLoading(lang) };
   // a read another page runs (joined) may end after this deadline: the stops are then named, not linked
   const links = stationLinksOf(cache, reads.stops, left().timeoutMs);

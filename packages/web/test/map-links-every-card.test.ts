@@ -49,7 +49,7 @@ const J = { id: "j1", name: "Köln-Nord", number: "1", state: "NW" };
 describe("the motorway page's cards link each row's point", () => {
   it("messages", () => linked(messagesCard("de", "A1", read({ messages: { outcome: "ok", items: [{ kind: "jam", junction: J, location: AT, sourceFamily: "x" }], policeSight: [] } }), NOW)));
   it("bridges", () => linked(bridgesCard("de", read({ bridges: { outcome: "ok", items: [{ name: "Rheinbrücke", state: "closed", location: AT }] } }), NOW)));
-  it("detours", () => linked(detoursCard("de", read({ detours: { outcome: "ok", standing: [], items: [{ name: "U1", distanceM: 300, location: AT }] } }), NOW)));
+  it("detours", () => linked(detoursCard("de", read({ detours: { outcome: "ok", standing: [], items: [{ name: "U1", distanceM: 300, location: AT }] } }), null, NOW)));
   it("borders", () => linked(bordersCard("de", read({ borders: { outcome: "ok", items: [{ name: "Aachen-Lichtenbusch", distanceM: 300, location: AT }] } }), NOW)));
   it("lorry networks", () =>
     linked(lorryCard("de", read({ lorryNetwork: { outcome: "ok", blocks: [{ publisher: "Köln", restrictions: 1, kinds: [], items: [{ kind: "height", value: 3.8, unit: "m", junctionFrom: J, location: AT }] }] } }), new Map([["j1", 0]]), NOW)));

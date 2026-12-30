@@ -1,7 +1,8 @@
 /** The card of the official weather warnings at the place, with the road forecast under them. */
 import { esc } from "@viafrei/design";
-import { type BlockRead, berlinWhen, DWD_WARNINGS_FAMILY, instant, oldWarningsOf, staleHtml } from "../../blocks/common.js";
+import { type BlockRead, berlinWhen, DWD_WARNINGS_FAMILY, instant, lacksSources, oldWarningsOf, staleHtml } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
+import { isQuiet, saidOr } from "../../blocks/quiet.js";
 import { warningsFreshHtml } from "../../blocks/motorway-card.js";
 import { englishOf, germanFoldHtml, hazardWord } from "../../blocks/weather-words.js";
 import { showsOriginal } from "../../i18n/original.js";
@@ -67,11 +68,12 @@ export function warningsOf(lang: Lang, r: BlockRead | null, now: Date): Warnings
   const rows = objs(r.data["warnings"]);
   const forecast = roadsAheadOf(lang, r, now);
   const old = oldWarningsOf(r) !== null;
-  if (rows.length === 0 && forecast === null && !old) return "quiet";
+  const gap = lacksSources(r);
+  if (rows.length === 0 && forecast === null && !old && isQuiet(lang, { gap })) return "quiet";
   const said = rows.map((w) => ({ w, ...headlineOf(lang, w) }));
   // beside a forecast the warnings are credited by their one line: the forecast's names the same publisher's stations
   const warned = forecast === null ? rows : [...(rows.length === 0 && !old ? [] : [{ sourceFamily: DWD_WARNINGS_FAMILY }]), ...forecastSources(r)];
-  const none = old ? BLOCKS_COPY[lang].state.weatherStale : BLOCKS_COPY[lang].place.warnings.clear;
+  const none = old ? BLOCKS_COPY[lang].state.weatherStale : saidOr(lang, { gap }, BLOCKS_COPY[lang].place.warnings.clear);
   return {
     lead: rows.length === 0 ? none : warningsCount(lang, rows.length),
     lines: said.map((x) => warningLine(lang, x.w, x.headline, now)),

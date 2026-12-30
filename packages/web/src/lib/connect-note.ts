@@ -27,10 +27,15 @@ export function endpointChipHtml(lang: Lang, source: ConnectSource): Html {
   return endpointChip({ ...chipWords(lang), source });
 }
 
+/** The surfaces that write a note under each answer (home, examples, connect, business, developers) show several. */
+const SEVERAL = 2;
+/** What the page's one note says: of its only example "this answer", of several the example questions on the page. */
+const noteText = (lang: Lang, examples: number): Html => esc(t(lang, examples > 1 ? "connectNote.cards" : "connectNote.text"));
+
 /** The note with its in-place how-to, for one surface. */
 export function connectNoteHtml(lang: Lang, source: ConnectSource): Html {
   return connectNote({
-    text: esc(t(lang, "connectNote.text")),
+    text: noteText(lang, SEVERAL),
     link: esc(t(lang, "connectNote.link")),
     href: connectGuideHref(lang),
     source,
@@ -45,15 +50,15 @@ export function connectNoteHtml(lang: Lang, source: ConnectSource): Html {
 }
 
 /** The note's one line without its in-place how-to: the sentence, the endpoint chip and the link to the connect page's client list. */
-const lineHtml = (lang: Lang, source: ConnectSource, text: string): Html =>
-  connectNote({ text: esc(text), link: esc(t(lang, "connectNote.link")), href: connectGuideHref(lang), source, chip: chipWords(lang) });
-/** That line under one example answer. */
-export const connectNoteLineHtml = (lang: Lang, source: ConnectSource): Html => lineHtml(lang, source, t(lang, "connectNote.text"));
+const lineHtml = (lang: Lang, source: ConnectSource, examples: number): Html =>
+  connectNote({ text: noteText(lang, examples), link: esc(t(lang, "connectNote.link")), href: connectGuideHref(lang), source, chip: chipWords(lang) });
+/** That line under an example answer of a page that shows `examples` of them. */
+export const connectNoteLineHtml = (lang: Lang, source: ConnectSource, examples: number): Html => lineHtml(lang, source, examples);
 /**
  * That line before a block of cards, for all their example questions. A shell writes it outside the slot its cards are
  * put into: a card or a whole block asked again replaces what stands in the slot, and would take the page's note with it.
  */
-export const cardsNoteHtml = (lang: Lang, source: ConnectSource = "place"): Html => lineHtml(lang, source, t(lang, "connectNote.cards"));
+export const cardsNoteHtml = (lang: Lang, source: ConnectSource = "place"): Html => lineHtml(lang, source, SEVERAL);
 
 /** The id of the page's one full how-to: the first note's expansion. */
 export const CONNECT_HOW_ID = "connect-how";
