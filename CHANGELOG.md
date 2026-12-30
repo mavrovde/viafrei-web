@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.38.0](https://github.com/mavrovde/viafrei-web/compare/v0.37.1...v0.38.0) (2026-12-30)
+
+
+### Added
+
+* **pages:** every page says first what holds of its own object, in its own words ([#392](https://github.com/mavrovde/viafrei-web/issues/392)) ([d8b7e12](https://github.com/mavrovde/viafrei-web/commit/d8b7e1280420ecf4c824ff9caec3763ef7d57f2e))
+
 ## [0.37.1](https://github.com/mavrovde/viafrei-web/compare/v0.37.0...v0.37.1) (2026-12-30)
 
 
