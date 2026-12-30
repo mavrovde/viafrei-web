@@ -139,9 +139,8 @@ export function punctualityLeadHtml(lang: Lang, p: PlacePunctuality): string {
 /** The lead's credit lines: every family the answer it stands on credits, except those the card already credits. */
 export function punctualityCredits(lang: Lang, p: PlacePunctuality, credited: ReadonlySet<string>): string {
   if (p.kind !== "figure") return "";
-  const lines = (own: boolean): string => {
-    const list = p.read.meta.attribution.filter((a) => !credited.has(a.family) && (a.family === p.figure.family) === own);
-    return list.length === 0 ? "" : creditsOf(contextOf(lang, p.read), list);
-  };
-  return lines(true) + overviewOf(lines(false));
+  const list = p.read.meta.attribution.filter((a) => !credited.has(a.family));
+  const { family } = p.figure;
+  const c = contextOf(lang, p.read);
+  return creditsOf(c, list.filter((a) => a.family === family)) + overviewOf(creditsOf(c, list.filter((a) => a.family !== family)));
 }

@@ -9,10 +9,10 @@ import { describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { cardSourcesRewriter } from "../src/lib/card-sources.js";
 import { pageRewriter } from "../src/lib/html-stream.js";
-import { creditsIn, fits, namesSource, overviewOf, pageCreditsOf, sourcesLineHtml, withoutCredits } from "../src/lib/sources-line.js";
+import { creditsIn, fits, namesSource, oneOfThem, overviewOf, pageCreditsOf, sourcesLineHtml, withoutCredits } from "../src/lib/sources-line.js";
 import { type Attribution, metaOf, type NowMeta } from "../src/shared/answer-meta.js";
 import { creditsOf, registerCreditHtml } from "../src/shared/credit-lines.js";
-import { inViewOf } from "../src/shared/licence-class.js";
+import { inViewOf, shortestOf } from "../src/shared/licence-class.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { textWidth } from "../src/shared/text-width.js";
 import { BUILT_CREDITS, licenceNameOf } from "../src/site/source-list.js";
@@ -40,6 +40,7 @@ const leaves = (html: string, step = html.length): string => {
   return out + r.rest();
 };
 const card = (body: string): string => leaves(`<article class="pcard"><h3>Karte</h3>${body}</article>`);
+const creditsInLang = (lang: "de" | "ru", list: readonly Attribution[]): string => creditsOf({ lang, meta: metaWith(list) }, list);
 const inView = (html: string): string => all(html, ".sources__view").map((x) => text(x)).join(" | ");
 const summary = (html: string): string => all(html, "summary").map((x) => text(x)).join(" | ");
 const inside = (html: string): readonly string[] => all(first(html, ".sources__list") ?? "", "p").map((x) => text(x));
@@ -54,7 +55,7 @@ describe("a card that is one closed fold", () => {
     expect(own(html)).toEqual(["details"]);
     expect(all(html, ".sources__line")).toHaveLength(1);
     expect(inside(html)).toHaveLength(2);
-    expect(inView(html)).toBe("Quelle: Deutscher Wetterdienst");
+    expect(inView(html)).toBe("© OpenStreetMap · Deutscher Wetterdienst");
     expect(html).toMatch(/<p>2<\/p><footer class="sources__line">.*<\/footer><\/details><\/section>$/u);
     expect(wellFormed(html)).toEqual([]);
   });
@@ -155,15 +156,64 @@ describe("what stands in view beside the line", () => {
     // one whose licence asks for no name is not counted as left out
     expect(summary(card(overviewOf(credits([TOWN]))))).toBe("Quellen und Lizenzen");
   });
-  it("of the names that ask for a place those the law words come first; the rest stands inside and is counted", () => {
+  it("of the names that ask for a place those the law words come first; the rest stands inside, and gives no name's room to its number", () => {
     const html = card(credits([NEW, source("wbd", "CC BY 3.0 DE", "Umweltzone: Stadt Muster, WBD, DVG, CC BY 3.0 DE"), LAND, COAST, OSM, DWD]));
-    expect(inView(html)).toBe("Quelle: Deutscher Wetterdienst");
-    expect(summary(html)).toBe("Quellen und Lizenzen (6)");
+    // the third stands where it has room
+    expect(inView(html)).toBe("Land Muster · © OpenStreetMap · Deutscher Wetterdienst");
+    expect(summary(html)).toBe("Quellen und Lizenzen");
     expect(inside(html)).toHaveLength(6);
-    // a long name leaves its place to a shorter one after it
+    // a long name is said as short as its class allows, also beside another
     const lorry = source("bab", "GeoNutzV", "Lkw: © Lkw-Parken BAB Deutschland / Bundesministerium für Verkehr — GeoNutzV, Daten verändert");
-    expect([inView(card(credits([lorry]))), summary(card(credits([lorry])))]).toEqual(["", "Quellen und Lizenzen (1)"]);
-    expect(inView(card(credits([lorry, LAND])))).toBe("© Land Muster 2026, Daten verändert");
+    expect([inView(card(credits([lorry]))), summary(card(credits([lorry])))]).toEqual(["Lkw-Parken BAB Deutschland", "Quellen und Lizenzen"]);
+    expect(inView(card(credits([lorry, LAND])))).toBe("Lkw-Parken BAB Deutschland · © Land Muster 2026");
+  });
+
+  it("of several sources nobody told apart those stand in view whose class asks for the name, as short as it may be; the others inside", () => {
+    const sid = source("sid", "Nutzungsbedingungen Toll Collect SID 1.0", "Stellplätze: Toll Collect GmbH, SID");
+    const lorry = source("bab", "GeoNutzV", "Lkw: © Lkw-Parken BAB Deutschland / Bundesministerium für Verkehr — GeoNutzV, Daten verändert");
+    expect(inView(card(oneOfThem(credits([OSM, DWD, TOWN, NEW]))))).toBe("© OpenStreetMap · Deutscher Wetterdienst");
+    expect(inView(card(oneOfThem(credits([lorry, sid, TOWN]))))).toBe("Toll Collect (SID) · Lkw-Parken BAB Deutschland");
+    expect(inView(card(oneOfThem(credits([TOWN, NEW, source("x", "lizenzfrei (conditionForUse)", "Laden: Betreiber GmbH")]))))).toBe("");
+  });
+  it.each([
+    ["ODbL 1.0", "© OpenStreetMap", "© OpenStreetMap"],
+    ["ODbL 1.0", "© Betreiber GmbH & Co.KG", "Betreiber (ODbL)"],
+    ["Nutzungsbedingungen SID", "Toll Collect GmbH", "Toll Collect (SID)"],
+    ["GeoNutzV", "© Die Autobahn GmbH des Bundes 2026", "Autobahn GmbH"],
+    ["GeoNutzV", "© Stadt Muster am Main 2026", "Stadt Muster am Main"],
+    ["CC BY 3.0 DE", "Daten der Stadt Muster, WBD", "Stadt Muster"],
+    ["CC BY 3.0 DE", "Kommunalservice Muster", "Kommunalservice Muster"],
+  ])("the shortest name of a publisher under %s: %s", (licence, publisher, short) => {
+    expect(shortestOf(inViewOf(licence, publisher), publisher)).toBe(short);
+  });
+  it("two long names stand in the order in which both have room", () => {
+    const road = source("aut", "GeoNutzV", "Lage: © Die Autobahn GmbH des Bundes 2026 — GeoNutzV, Daten verändert");
+    const works = source("by", "GeoNutzV", "Baustellen: © Bayerische Straßenbauverwaltung – Zentralstelle 2026 — GeoNutzV, Daten verändert");
+    expect(inView(card(oneOfThem(credits([road, works]))))).toBe("© Bayerische Straßenbauverwaltung · Autobahn GmbH");
+    // a name inside is said by a number, but where that takes the room of a name its class asks for
+    const lineIn = (lang: "de" | "ru"): readonly string[] => [`${oneOfThem(creditsInLang(lang, [road, works]))}${overviewOf(creditsInLang(lang, [LAND]))}`].flatMap((x) => [summary(card(x)), inView(card(x))]);
+    expect(lineIn("de")).toEqual(["Quellen und Lizenzen (3)", "Bayerische Straßenbauverwaltung · Autobahn GmbH"]);
+    expect(lineIn("ru")).toEqual(["Источники и лицензии", "Bayerische Straßenbauverwaltung · Autobahn GmbH"]);
+    // no other name does: a publisher's without such a duty stays inside, and is counted
+    const firms = [works, road].map((a) => source(a.family, "lizenzfrei (conditionForUse)", a.text.replace(/ 2026.*$/u, "")));
+    const other = `${creditsInLang("ru", firms)}${overviewOf(creditsInLang("ru", [LAND]))}`;
+    expect(summary(card(other))).toBe("Источники и лицензии (3)");
+    // what no number says stands with its number on the page's own line
+    const end = pageCreditsOf(overviewOf(creditsInLang("ru", [LAND, road, works])), "end");
+    const last = (html: string): string => text(first(all(html, ".sources__line").at(-1)!, "summary")!);
+    const above = `${oneOfThem(creditsInLang("ru", [road, works]))}${overviewOf(creditsInLang("ru", [LAND]))}`;
+    expect(last(leaves(`<main><section><article>1${above}</article></section>${end}</main>`))).toBe("Источники и лицензии (3)");
+    expect(last(leaves(`<main><section><article>1${other}</article></section>${end}</main>`)), "a name a line above has inside and counts").toBe("Источники и лицензии");
+  });
+  it("a database that another one is made of is named once", () => {
+    const made = (id: string): Attribution => source(id, "ODbL 1.0", `Daten: ${id}, dl-de/zero-2-0; Geometrie: © Netz-Mitwirkende, ODbL 1.0`);
+    const net = source("Netz", "ODbL 1.0", "Wege: © Netz-Mitwirkende, ODbL 1.0");
+    expect(inView(card(credits([made("A"), made("B")])))).toBe("A, © Netz (ODbL) · B (ODbL)");
+    expect(inView(card(credits([made("A"), net])))).toBe("A (ODbL) · © Netz (ODbL)");
+  });
+  it("a city that names its suppliers beside itself is named alone where they find no room", () => {
+    const works = source("du", "CC BY 3.0 DE", "Baustellen: Daten der Stadt Duisburg, WBD, DVG, Nerra, Netze-Duisburg (© Stadt Duisburg; Amt für Bodenordnung, Geomanagement und Kataster), CC BY 3.0 DE, bearbeitet");
+    expect(inView(card(credits([works, OSM])))).toBe("© OpenStreetMap (ODbL) · Stadt Duisburg");
   });
 
   it("the DWD's own readings beside data made of its warnings: one name in view, both lines inside, word for word", () => {
@@ -255,7 +305,10 @@ describe("any number of sources, any of them with a row in the card", () => {
       expect(names.length).toBeLessThanOrEqual(k);
       expect(fits(summary(html), inView(html)), `${lang}: ${summary(html)} ${inView(html)}`).toBe(true);
       const asks = list.filter((a) => inViewOf(a.licence, a.text).form !== "inside").length;
-      expect(summary(html).endsWith(` (${String(n)})`), `${lang}: ${summary(html)} ${inView(html)}`).toBe(names.length < asks);
+      const number = ` (${String(n)})`;
+      // the number gives way to a name its class asks for, and to nothing else
+      if (names.length < asks && !summary(html).endsWith(number)) expect(fits(summary(html) + number, inView(html)), `${lang}: ${summary(html)} ${inView(html)}`).toBe(false);
+      else expect(summary(html).endsWith(number), `${lang}: ${summary(html)} ${inView(html)}`).toBe(names.length < asks);
     }
   });
 });
@@ -357,6 +410,7 @@ describe("the credits of a card", () => {
     expect(page(`<article>0${credits([OSM])}</article>${html}`)).toContain(loaded);
   });
   describe("the page's own line", () => {
+    const FIRMS = Array.from({ length: 12 }, (_, i) => source(`Firma ${String.fromCharCode(65 + i)}`, "lizenzfrei (conditionForUse)"));
     const LANDS = Array.from({ length: 12 }, (_, i) => source(`Land ${String.fromCharCode(65 + i)}`, "GeoNutzV", `Baustellen: © Land ${String.fromCharCode(65 + i)} 2026 — GeoNutzV, Daten verändert`));
     const BASES = Array.from({ length: 10 }, (_, i) => source(`Verbund ${String.fromCharCode(65 + i)}`, "ODbL 1.0", `Halte: Verbund ${String.fromCharCode(65 + i)}, ODbL 1.0`));
     const own = (html: string): string => text(all(html, ".sources__line").at(-1)!);
@@ -374,13 +428,15 @@ describe("the credits of a card", () => {
     });
     it("names what stands above in a closed fold, in a card that is replaced, or nowhere", () => {
       const html = page(`<article>1${credits([LANDS[0]!])}</article><details><summary>x</summary><article>2${credits([LANDS[1]!])}</article></details><article data-card="/x">3${credits([BASES[0]!])}</article>${end([LANDS[0]!, LANDS[1]!, BASES[0]!, BASES[1]!])}`);
-      expect(views(html).at(-1)).toBe("Verbund A (ODbL) · Verbund B (ODbL)");
-      expect(text(first(all(html, ".sources__line").at(-1)!, "summary")!)).toBe("Quellen und Lizenzen (4)");
+      expect(views(html).at(-1)).toBe("Verbund A (ODbL) · Verbund B (ODbL) · Land B");
+      expect(text(first(all(html, ".sources__line").at(-1)!, "summary")!)).toBe("Quellen und Lizenzen");
     });
     it("gives neither a name nor a number for a source a card above has inside and counts", () => {
-      const html = page(`<article>1${overviewOf(credits(LANDS))}</article><article>2${credits([NOTED, OSM], {}, [ROADWORKS])}</article>${end([...LANDS, NOTED, OSM], {}, [ROADWORKS])}`);
+      const html = page(`<article>1${overviewOf(credits(FIRMS))}</article><article>2${credits([NOTED, OSM], {}, [ROADWORKS])}</article>${end([...FIRMS, NOTED, OSM], {}, [ROADWORKS])}`);
       const line = all(html, ".sources__line").at(-1)!;
       expect([text(first(line, "summary")!), all(line, ".sources__view").length]).toEqual(["Quellen und Lizenzen", 0]);
+      // a number is not enough for a name its class asks for
+      expect(views(page(`<article>1${overviewOf(credits(LANDS))}</article>${end([...LANDS.slice(0, 1), NOTED])}`)).at(-1)).toBe("© Land A 2026, Daten verändert");
     });
     it("a list of the page's sources in a section of its own keeps to the same rule, and a part has its line where it was written", () => {
       const list = (html: string): string => `<section class="pcard" id="list"><h2>Quellen</h2>${pageCreditsOf(html, "here")}</section>`;

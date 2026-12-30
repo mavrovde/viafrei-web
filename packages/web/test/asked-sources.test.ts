@@ -1,7 +1,7 @@
 /**
  * Whose name a card has in view: only a source's a row or a figure in it comes from (owner 2026-12-30). A source that was
- * asked and has none is credited all the same, inside the closed line; an answer that does not say which of its sources a
- * figure is from names none of them, and a single one it is.
+ * asked and has none is credited all the same, inside the closed line. Where an answer does not say which of its sources a
+ * figure is from, those are named whose licence class asks for the name; a single one it is.
  */
 import { all, type El, first, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
@@ -9,7 +9,7 @@ import { createApiCache } from "../src/api/cache.js";
 import { type BlockRead, creditedFamilies, statedFamilies } from "../src/blocks/common.js";
 import { placeLorry } from "../src/blocks/place-lorry.js";
 import { footOf } from "../src/features/place/parts.js";
-import { footOf as stationFoot } from "../src/features/station/card-parts.js";
+import { askedFoot, footOf as stationFoot } from "../src/features/station/card-parts.js";
 import { nearbyRoadsHtml } from "../src/features/station/roads.js";
 import { answerCreditsHtml } from "../src/lib/answer-html.js";
 import type { AskEntry } from "../src/lib/ask.js";
@@ -32,10 +32,12 @@ const card = (credits: string): string => {
 const seen = (credits: string): readonly string[] => all(card(credits), ".sources__view").flatMap((x) => text(x).split(" · "));
 const held = (credits: string): number => all(card(credits), ".sources__list p").length;
 
-it("of several sources nobody told apart none is named, one alone is", () => {
+it("a source is shown, one of several nobody told apart, or only asked", () => {
   const p = '<p class="credit" lang="de">Baustellen: © Amt A 2026 — GeoNutzV</p>';
   expect([unsaidOf(0, ""), unsaidOf(1, p), unsaidOf(2, p)]).toEqual(["", p, oneOfThem(p)]);
-  expect([seen(p), seen(overviewOf(p)), seen(oneOfThem(p))]).toEqual([["© Amt A 2026"], [], []]);
+  expect([seen(p), seen(overviewOf(p)), seen(oneOfThem(p))]).toEqual([["© Amt A 2026"], [], ["© Amt A 2026"]]);
+  const inside = p.replace("© Amt A 2026 — GeoNutzV", "Amt A, CC BY 4.0");
+  expect(seen(oneOfThem(inside))).toEqual([]);
 });
 
 describe("a place's road answer, asked of every publisher of the country", () => {
@@ -110,7 +112,7 @@ describe("a place's road card, as served and as read anew", () => {
 describe("a reading whose source no row names", () => {
   it("its possible sources stand inside, beside the name of the row's own", () => {
     const site = (o: object) => ({ sourceFamily: "Amt A", chargePoints: [{ availability: { state: "free" } }], ...o });
-    const r = answer([site({})], [A, B, C].map((a) => ({ ...a, domain: "energy" })));
+    const r = answer([site({})], [A, credit("Amt B"), { ...credit("Amt C"), licence: "lizenzfrei (conditionForUse)" }].map((a) => ({ ...a, domain: "energy" })));
     const foot = footOf("de", r, [site({})]);
     expect([seen(foot), held(foot)]).toEqual([["© Amt A 2026"], 3]);
     const families = creditedFamilies(r, [site({})]);
@@ -136,9 +138,10 @@ describe("the foot of a card", () => {
     const foot = footOf("de", r, []);
     expect([seen(foot), held(foot)]).toEqual([[], 3]);
   });
-  it("a station's: the rows' sources; without one all of the answer inside, but the only one there is", () => {
+  it("a station's: the rows' sources; without one every one of the answer whose class asks for it", () => {
     expect([seen(stationFoot("de", r, ["Amt B"])), held(stationFoot("de", r, ["Amt B"]))]).toEqual([["© Amt B 2026"], 1]);
-    expect([seen(stationFoot("de", r)), held(stationFoot("de", r))]).toEqual([[], 3]);
+    expect([seen(stationFoot("de", r)).length, held(stationFoot("de", r))]).toEqual([3, 3]);
+    expect([seen(askedFoot("de", r)), held(askedFoot("de", r))]).toEqual([[], 3]);
     expect(seen(stationFoot("de", answer({}, [A])))).toEqual(["© Amt A 2026"]);
   });
 });

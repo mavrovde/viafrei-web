@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { pageRewriter } from "../src/lib/html-stream.js";
 import { creditsIn, fits } from "../src/lib/sources-line.js";
-import { inViewOf } from "../src/shared/licence-class.js";
+import { inViewOf, mustStand, shortestOf } from "../src/shared/licence-class.js";
 import { AT_FIGURE, cautionsOf } from "../src/shared/note-kinds.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { CASES, type SitePages, startSitePages } from "./site-pages.js";
@@ -50,6 +50,11 @@ describe("each example answer", () => {
   }, 60_000);
 });
 
+it("a page whose one card names the publisher's own notice has no second line for it", async () => {
+  const html = rewritten(await (await site.answer("[lang]/fuel.astro", "/de/fuel", { lang: "de" }, "de", { asRendered: true })).text());
+  expect(all(html, ".sources__view").map(words)).toEqual(["Tankerkönig.de (MTS-K) · © BKG (2026) dl-de/by-2-0"]);
+});
+
 describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
   it("each end in one closed line that holds what the blocks credited, two rows high", async () => {
     const copy = BLOCKS_COPY[lang].sources;
@@ -59,6 +64,7 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
       const raw = await (await site.answer(c.file, `/${lang}${c.path}`, { lang, ...c.params }, lang, { asRendered: true })).text();
       const html = rewritten(raw);
       const at = `/${lang}${c.path}`;
+      expect(unnamed(raw), `${at}: a source with a row or a figure shown, whose class asks for its name in view`).toEqual([]);
       const { root } = parse(html);
       const lines = all(root, ".sources__line");
       const shown = shownLines(root);
@@ -132,8 +138,8 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
         const heldAbove = own.has(line) ? lines.slice(0, i).filter((l) => shown.has(l) && /\(\d+\)$/u.test(words(first(l, "summary")!))).map((l) => words(first(l, ".sources__list"))) : [];
         const said = [view, ...above, ...heldAbove].join(" · ");
         for (const s of sources) {
-          const { form } = inViewOf(null, s);
-          if (["labelled", "holders", "prescribed", "changed"].includes(form) && !counted) expect(said, `${at}: ${s}`).toContain(shortSource(s).replace(/-Mitwirkende$/u, "").split(" (")[0]);
+          const view = inViewOf(null, s);
+          if ((mustStand(view) || view.form === "holders") && !counted) expect(said, `${at}: ${s}`).toContain(shortestOf(view, shortSource(s).replace(/-Mitwirkende$/u, "")).split(" (")[0]);
         }
       }
     }
@@ -141,6 +147,29 @@ describe.each(LIVE_LANGS)("the cards of every page, %s", (lang) => {
   }, 60_000);
 });
 
+/**
+ * The sources a card shows something of, or may, whose class asks for the name (`mustStand`), and which its line leaves
+ * inside. Each credit that is not marked as only asked carries a sign of its own through the rewrite.
+ */
+function unnamed(raw: string): readonly string[] {
+  const html = rewritten(raw.replace(/<(?:p|li)(?! data-overview)[^>]* class="credit"[^>]*>/gu, (tag) => (tag.includes(" data-overview") ? tag : `${tag}<i data-shown></i>`)));
+  const inView = new Set<string>();
+  return all(html, ".sources__line").flatMap((line) => {
+    const view = words(first(line, ".sources__view"));
+    const left = all(line, ".sources__list p").filter((p) => all(p, "i").length > 0).flatMap((p) => {
+      const said = lineOf(`<p>${words(p)}</p>`);
+      const form = inViewOf(null, said);
+      if (!mustStand(form)) return [];
+      const name = shortestOf(form, shortSource(said).replace(/-Mitwirkende$/u, "")).replace(/^© | \([^)]*\)$/gu, "");
+      // a database made of OpenStreetMap's names it too
+      return [name, ...(said.includes("© OpenStreetMap") ? ["OpenStreetMap"] : [])]
+        .filter((n) => !view.includes(n) && ![...inView].some((x) => x.includes(n)))
+        .map((n) => `${n} | ${words(first(line, "summary"))} ${view}`);
+    });
+    for (const n of view.split(" · ")) inView.add(n.replace(/^(?:© |Quelle: )/u, "").replace(/ \([^)]*\)$/u, ""));
+    return left;
+  });
+}
 /** What the cards of a page say of its sources in the open (the legal list of all sources is no card): the paragraphs beside their lines that begin with, or are, the name of a publisher it credits. */
 function namedInTheOpen(html: string): readonly string[] {
   const inside = all(html, ".sources__list").flatMap((l) => all(l, "p")).map((p) => lineOf(`<p>${words(p)}</p>`));

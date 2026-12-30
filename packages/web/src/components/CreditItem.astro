@@ -1,14 +1,14 @@
 ---
 /** One credit line of the register as a list item (`registerCreditHtml`): its links, its licence's text, its condition of use. */
 import type { SourceCredit as Credit } from "../site/source-list.js";
-import { overviewOf } from "../lib/sources-line.js";
+import { oneOfThem, overviewOf } from "../lib/sources-line.js";
 import { registerCreditHtml } from "../shared/credit-lines.js";
 import type { Lang } from "../site/pages.js";
 
-/** `entry`: the source's legal entry (`sourceEntryHtml`), on the page that lists the sources (`null`: it has none); absent: the line links to that entry. `asked`: nothing says that a row or a figure shown is this source's, so its name stands inside the card's line alone. */
-type Props = { readonly c: Credit; readonly lang: Lang; readonly entry?: string | null; readonly asked?: boolean };
-const { c, lang, entry, asked = false } = Astro.props;
+/** `entry`: the source's legal entry (`sourceEntryHtml`), on the page that lists the sources (`null`: it has none); absent: the line links to that entry. `part`: where nothing says that a row or a figure shown is this source's: none is shown (`asked`), or it is one of several and nobody says which (`unsaid`). */
+type Props = { readonly c: Credit; readonly lang: Lang; readonly entry?: string | null; readonly part?: "asked" | "unsaid" };
+const { c, lang, entry, part } = Astro.props;
 const html = registerCreditHtml(c, lang, entry === undefined ? {} : { entry });
 ---
 
-<Fragment set:html={asked ? overviewOf(html) : html} />
+<Fragment set:html={part === "asked" ? overviewOf(html) : part === "unsaid" ? oneOfThem(html) : html} />

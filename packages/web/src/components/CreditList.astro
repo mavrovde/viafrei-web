@@ -11,4 +11,4 @@ interface Props {
 const { lang, credits } = Astro.props;
 ---
 
-<ul class="credits">{credits.map((c) => <CreditItem c={c} lang={lang} asked={credits.length > 1} />)}</ul>
+<ul class="credits">{credits.map((c) => <CreditItem c={c} lang={lang} part={credits.length > 1 ? "unsaid" : undefined} />)}</ul>

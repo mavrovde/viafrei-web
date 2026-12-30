@@ -74,6 +74,8 @@ describe("the lines under it", () => {
   it("its credits, without those the card gives already", () => {
     const p = placePunctualityOf(figure(), undefined);
     expect(words(punctualityCredits("de", p, new Set(["nvv"])))).toMatch(/^Amt delfi, CC BY 4\.0/u);
+    // the figure's own source first, the others as only asked
+    expect([...punctualityCredits("de", placePunctualityOf(figure({ sourceFamily: "nvv" }), undefined), new Set()).matchAll(/<p( data-overview)? class="credit"[^>]*>(?:<[^>]+>)*([^,<]*)/gu)].map((m) => [m[2], m[1] !== undefined])).toEqual([["Amt nvv", false], ["Amt delfi", true]]);
     expect([punctualityCredits("de", p, new Set(["nvv", "delfi"])), punctualityCredits("de", { kind: "none" }, new Set())]).toEqual(["", ""]);
   });
 });
