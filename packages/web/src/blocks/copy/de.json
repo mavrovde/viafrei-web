@@ -1757,26 +1757,38 @@
     "facilities": {
       "title": "Ausstattung",
       "flags": {
-        "has_public_facilities": "WC",
-        "has_locker_system": "Schließfächer",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "WLAN",
-        "has_travel_center": "Reisezentrum",
-        "has_lost_and_found": "Fundservice",
-        "has_railway_mission": "Bahnhofsmission",
-        "has_travel_necessities": "Reisebedarf",
-        "has_parking": "Parkplätze",
-        "has_bicycle_parking": "Fahrradstellplätze",
-        "has_taxi_rank": "Taxistand",
-        "has_car_rental": "Mietwagen",
-        "has_local_public_transport": "Nahverkehr"
+        "publicFacilities": "WC",
+        "lockerSystem": "Schließfächer",
+        "dbLounge": "DB Lounge",
+        "wifi": "WLAN",
+        "travelCentre": "Reisezentrum",
+        "lostAndFound": "Fundservice",
+        "railwayMission": "Bahnhofsmission",
+        "travelNecessities": "Reisebedarf",
+        "parking": "Parkplätze",
+        "bicycleParking": "Fahrradstellplätze",
+        "taxiRank": "Taxistand",
+        "carRental": "Mietwagen",
+        "localPublicTransport": "Nahverkehr"
       },
       "stepless": {
         "yes": "Stufenfreier Zugang",
         "partial": "Teilweise stufenfreier Zugang",
         "no": "Kein stufenfreier Zugang"
       },
-      "none": "Für diesen Bahnhof ist keine Ausstattung veröffentlicht."
+      "none": "Für diesen Bahnhof ist keine Ausstattung veröffentlicht.",
+      "absent": "Laut DB nicht vorhanden: {list}",
+      "phone": "Servicetelefon",
+      "desks": {
+        "information_desk": "DB Information",
+        "local_service": "Servicepersonal am Bahnhof",
+        "mobility_service": "Hilfe beim Ein- und Aussteigen"
+      },
+      "staff": {
+        "onSite": "Personal am Bahnhof",
+        "comes": "Personal kommt zum Bahnhof",
+        "meeting": "Treffpunkt"
+      }
     },
     "live": {
       "chipAlerts": "Störungsmeldungen: {n}",
@@ -2341,43 +2353,17 @@
       "maxStay": "Höchstparkdauer",
       "maxHeight": "Höchste Einfahrtshöhe",
       "spaces": "Plätze",
-      "bays": "Behindertenparkplätze",
+      "bays": "Behindertenstellplätze",
       "phone": "Telefon",
       "website": "Website",
       "updated": "Stand der Angaben",
       "read": "Von uns zuletzt gelesen",
-      "note": "Hinweis"
+      "note": "Hinweis",
+      "wheelchair": "Rollstuhl"
     },
-    "who": {
-      "public": "öffentlich",
-      "visitors": "für Besucher",
-      "customers": "für Kunden",
-      "permit": "nur mit Genehmigung",
-      "residents": "nur für Anwohner",
-      "employees": "nur für Mitarbeiter",
-      "disabled": "nur mit Behindertenausweis",
-      "delivery": "für Lieferverkehr",
-      "emergency_services": "nur für Rettungsdienste",
-      "private": "privat",
-      "not_public": "nicht öffentlich",
-      "other": "mit einer Regel, die wir nicht kennen"
-    },
-    "vehicles": {
-      "car": "für Pkw",
-      "electric_car": "für E-Autos",
-      "shared_car": "für Carsharing",
-      "taxi": "für Taxis",
-      "service_vehicle": "für Dienstfahrzeuge",
-      "lorry": "für Lkw",
-      "coach": "für Reisebusse",
-      "motorhome": "für Wohnmobile",
-      "bicycle": "für Fahrräder",
-      "other": "nur für bestimmte Fahrzeuge"
-    },
-    "byName": "{rule} (laut Name)",
     "always": "rund um die Uhr geöffnet",
-    "until": "geöffnet bis {t}",
-    "open": "geöffnet",
+    "until": "offen bis {t}",
+    "open": "offen",
     "closed": "geschlossen",
     "opens": "geschlossen, öffnet {t}",
     "holidays": "Feiertage",
@@ -2387,6 +2373,44 @@
     "free": "kostenlos",
     "paid": "gebührenpflichtig",
     "none": "keine",
-    "unlimited": "unbegrenzt"
+    "unlimited": "unbegrenzt",
+    "rule": {
+      "only": "nur für {list}",
+      "also": "auch für {list}",
+      "public": "öffentlich",
+      "private": "privat, nur mit Erlaubnis des Eigentümers",
+      "not_public": "nicht öffentlich",
+      "other": "nur für eine andere Gruppe",
+      "ground": "auf Privatgrund",
+      "unknown": "mit einer Regel, die wir nicht kennen",
+      "vehicle": "für eine Fahrzeugart, die wir nicht kennen",
+      "byName": "dem Namen nach",
+      "groups": {
+        "visitors": "Besucher",
+        "customers": "Kunden",
+        "permit": "Inhaber einer Parkberechtigung",
+        "residents": "Anwohner",
+        "employees": "Beschäftigte",
+        "disabled": "Inhaber eines Behindertenparkausweises",
+        "delivery": "Lieferverkehr",
+        "emergency_services": "Einsatzkräfte (Feuerwehr, Polizei)"
+      },
+      "vehicles": {
+        "car": "Pkw",
+        "electric_car": "Elektroautos",
+        "shared_car": "Carsharing-Autos",
+        "taxi": "Taxis",
+        "service_vehicle": "Dienstfahrzeuge",
+        "lorry": "Lkw",
+        "coach": "Reisebusse",
+        "motorhome": "Wohnmobile",
+        "bicycle": "Fahrräder"
+      }
+    },
+    "wheelchair": {
+      "yes": "zugänglich",
+      "partial": "teilweise zugänglich",
+      "no": "nicht zugänglich"
+    }
   }
 }

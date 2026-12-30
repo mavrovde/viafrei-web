@@ -1757,26 +1757,38 @@
     "facilities": {
       "title": "Facilities",
       "flags": {
-        "has_public_facilities": "Toilets",
-        "has_locker_system": "Lockers",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Travel centre",
-        "has_lost_and_found": "Lost and found",
-        "has_railway_mission": "Bahnhofsmission (station mission)",
-        "has_travel_necessities": "Travel essentials",
-        "has_parking": "Car parking",
-        "has_bicycle_parking": "Bicycle parking",
-        "has_taxi_rank": "Taxi rank",
-        "has_car_rental": "Car rental",
-        "has_local_public_transport": "Local transport"
+        "publicFacilities": "Toilets",
+        "lockerSystem": "Lockers",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Travel centre",
+        "lostAndFound": "Lost and found",
+        "railwayMission": "Bahnhofsmission (station mission)",
+        "travelNecessities": "Travel essentials",
+        "parking": "Car parking",
+        "bicycleParking": "Bicycle parking",
+        "taxiRank": "Taxi rank",
+        "carRental": "Car rental",
+        "localPublicTransport": "Local transport"
       },
       "stepless": {
         "yes": "Step-free access",
         "partial": "Partly step-free access",
         "no": "No step-free access"
       },
-      "none": "No facilities are published for this station."
+      "none": "No facilities are published for this station.",
+      "absent": "Not available, according to Deutsche Bahn: {list}",
+      "phone": "Service telephone",
+      "desks": {
+        "information_desk": "DB information desk",
+        "local_service": "Station service staff",
+        "mobility_service": "Help with getting on and off"
+      },
+      "staff": {
+        "onSite": "staff at the station",
+        "comes": "staff come to the station",
+        "meeting": "meeting point"
+      }
     },
     "live": {
       "chipAlerts": "Disruption notices: {n}",
@@ -2341,40 +2353,14 @@
       "maxStay": "Longest stay",
       "maxHeight": "Greatest height",
       "spaces": "Spaces",
-      "bays": "Bays for disabled people",
+      "bays": "Spaces for disabled people",
       "phone": "Phone",
       "website": "Website",
       "updated": "Details as of",
       "read": "Last read by us",
-      "note": "Note"
+      "note": "Note",
+      "wheelchair": "Wheelchair"
     },
-    "who": {
-      "public": "public",
-      "visitors": "for visitors",
-      "customers": "for customers",
-      "permit": "permit only",
-      "residents": "residents only",
-      "employees": "staff only",
-      "disabled": "disabled badge holders only",
-      "delivery": "for deliveries",
-      "emergency_services": "emergency services only",
-      "private": "private",
-      "not_public": "not public",
-      "other": "with a rule we do not know"
-    },
-    "vehicles": {
-      "car": "for cars",
-      "electric_car": "for electric cars",
-      "shared_car": "for car sharing",
-      "taxi": "for taxis",
-      "service_vehicle": "for service vehicles",
-      "lorry": "for lorries",
-      "coach": "for coaches",
-      "motorhome": "for motorhomes",
-      "bicycle": "for bicycles",
-      "other": "for certain vehicles only"
-    },
-    "byName": "{rule} (by its name)",
     "always": "open around the clock",
     "until": "open until {t}",
     "open": "open",
@@ -2387,6 +2373,44 @@
     "free": "free of charge",
     "paid": "fee charged",
     "none": "none",
-    "unlimited": "unlimited"
+    "unlimited": "unlimited",
+    "rule": {
+      "only": "only for {list}",
+      "also": "also for {list}",
+      "public": "public",
+      "private": "private, only with the owner's permission",
+      "not_public": "not public",
+      "other": "only for another group",
+      "ground": "on private ground",
+      "unknown": "has a rule we do not know",
+      "vehicle": "for a kind of vehicle we do not know",
+      "byName": "by its name",
+      "groups": {
+        "visitors": "visitors",
+        "customers": "customers",
+        "permit": "permit holders",
+        "residents": "residents",
+        "employees": "staff",
+        "disabled": "holders of a disabled parking permit",
+        "delivery": "deliveries",
+        "emergency_services": "emergency services (fire brigade, police)"
+      },
+      "vehicles": {
+        "car": "cars",
+        "electric_car": "electric cars",
+        "shared_car": "shared cars",
+        "taxi": "taxis",
+        "service_vehicle": "service vehicles",
+        "lorry": "lorries",
+        "coach": "coaches",
+        "motorhome": "motorhomes",
+        "bicycle": "bicycles"
+      }
+    },
+    "wheelchair": {
+      "yes": "accessible",
+      "partial": "partly accessible",
+      "no": "not accessible"
+    }
   }
 }

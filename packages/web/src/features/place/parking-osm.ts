@@ -6,7 +6,7 @@ import { mapPart } from "../../blocks/map-app.js";
 import { creditsFor, offerHtml } from "../../shared/answer-credits.js";
 import { distanceText } from "../../blocks/place-fuel.js";
 import { isListed, isSameMapped } from "../../lib/parking-names.js";
-import { PAGE_ROWS } from "../../lib/card-rows.js";
+import { firstPage } from "../../lib/card-rows.js";
 import { compassEighth } from "../../shared/geo.js";
 import { nameHtml } from "../../shared/html.js";
 import { count, isObj, num, objs, str } from "../../shared/json.js";
@@ -100,7 +100,8 @@ export function mappedParkingHtml(lang: Lang, m: MappedParking, listed: readonly
   if (shown.length === 0) return "";
   const c = BLOCKS_COPY[lang];
   const around = m.total === null ? "" : note(fill(c.place.parking.around, { d: distanceText(lang, PLACE_RINGS_M.parking), n: m.total }));
-  const items = shown.slice(0, PAGE_ROWS).map((x) => mappedItem(lang, x, at, now));
-  const more = at === null || (shown.length <= PAGE_ROWS && !m.more) ? "" : parkingFold(lang, { list: "mapped", at, from: items.length, after: null }, page);
+  const first = firstPage(shown);
+  const items = first.rows.map((x) => mappedItem(lang, x, at, now));
+  const more = at === null || (first.whole && !m.more) ? "" : parkingFold(lang, { list: "mapped", at, from: items.length, after: null }, page);
   return `<div class="pcard__osm">${note(c.mw.parking.osm)}${around}${list(items, "osm")}${more}${creditsFor(lang, m.from, new Set(["osm"]))}${offerHtml(lang)}</div>`;
 }

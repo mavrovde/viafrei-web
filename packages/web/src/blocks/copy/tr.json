@@ -1757,26 +1757,38 @@
     "facilities": {
       "title": "Olanaklar",
       "flags": {
-        "has_public_facilities": "Tuvalet",
-        "has_locker_system": "Emanet dolapları",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Seyahat merkezi",
-        "has_lost_and_found": "Kayıp eşya",
-        "has_railway_mission": "İstasyon misyonu",
-        "has_travel_necessities": "Yolculuk ihtiyaçları",
-        "has_parking": "Otopark",
-        "has_bicycle_parking": "Bisiklet park yeri",
-        "has_taxi_rank": "Taksi durağı",
-        "has_car_rental": "Araç kiralama",
-        "has_local_public_transport": "Toplu taşıma"
+        "publicFacilities": "Tuvalet",
+        "lockerSystem": "Emanet dolapları",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Seyahat merkezi",
+        "lostAndFound": "Kayıp eşya",
+        "railwayMission": "İstasyon misyonu",
+        "travelNecessities": "Yolculuk ihtiyaçları",
+        "parking": "Otopark",
+        "bicycleParking": "Bisiklet park yeri",
+        "taxiRank": "Taksi durağı",
+        "carRental": "Araç kiralama",
+        "localPublicTransport": "Toplu taşıma"
       },
       "stepless": {
         "yes": "Basamaksız erişim",
         "partial": "Kısmen basamaksız erişim",
         "no": "Basamaksız erişim yok"
       },
-      "none": "Bu istasyon için olanak bilgisi yayımlanmamış."
+      "none": "Bu istasyon için olanak bilgisi yayımlanmamış.",
+      "absent": "DB'ye göre yok: {list}",
+      "phone": "Hizmet telefonu",
+      "desks": {
+        "information_desk": "DB danışma",
+        "local_service": "İstasyon personeli",
+        "mobility_service": "Biniş ve iniş yardımı"
+      },
+      "staff": {
+        "onSite": "personel istasyonda",
+        "comes": "personel istasyona gelir",
+        "meeting": "buluşma noktası"
+      }
     },
     "live": {
       "chipAlerts": "Aksaklık duyuruları: {n}",
@@ -2346,35 +2358,9 @@
       "website": "Web sitesi",
       "updated": "Bilgilerin tarihi",
       "read": "Son okumamız",
-      "note": "Not"
+      "note": "Not",
+      "wheelchair": "Tekerlekli sandalye"
     },
-    "who": {
-      "public": "herkese açık",
-      "visitors": "ziyaretçiler için",
-      "customers": "müşteriler için",
-      "permit": "yalnızca izinle",
-      "residents": "yalnızca bölge sakinleri için",
-      "employees": "yalnızca çalışanlar için",
-      "disabled": "yalnızca engelli kartıyla",
-      "delivery": "teslimat için",
-      "emergency_services": "yalnızca acil servisler için",
-      "private": "özel",
-      "not_public": "halka açık değil",
-      "other": "bilmediğimiz bir kuralla"
-    },
-    "vehicles": {
-      "car": "otomobiller için",
-      "electric_car": "elektrikli otomobiller için",
-      "shared_car": "araç paylaşımı için",
-      "taxi": "taksiler için",
-      "service_vehicle": "hizmet araçları için",
-      "lorry": "kamyonlar için",
-      "coach": "tur otobüsleri için",
-      "motorhome": "karavanlar için",
-      "bicycle": "bisikletler için",
-      "other": "yalnızca belirli araçlar için"
-    },
-    "byName": "{rule} (adına göre)",
     "always": "24 saat açık",
     "until": "açık, kapanış {t}",
     "open": "açık",
@@ -2387,6 +2373,44 @@
     "free": "ücretsiz",
     "paid": "ücretli",
     "none": "yok",
-    "unlimited": "sınırsız"
+    "unlimited": "sınırsız",
+    "rule": {
+      "only": "yalnızca {list} için",
+      "also": "{list} için de",
+      "public": "herkese açık",
+      "private": "özel, yalnızca sahibinin izniyle",
+      "not_public": "halka açık değil",
+      "other": "yalnızca başka bir grup için",
+      "ground": "özel arazide",
+      "unknown": "bilmediğimiz bir kuralı var",
+      "vehicle": "bilmediğimiz bir araç türü için",
+      "byName": "adına göre",
+      "groups": {
+        "visitors": "ziyaretçiler",
+        "customers": "müşteriler",
+        "permit": "park izni sahipleri",
+        "residents": "bölge sakinleri",
+        "employees": "çalışanlar",
+        "disabled": "engelli park kartı sahipleri",
+        "delivery": "teslimat araçları",
+        "emergency_services": "acil durum ekipleri (itfaiye, polis)"
+      },
+      "vehicles": {
+        "car": "otomobiller",
+        "electric_car": "elektrikli otomobiller",
+        "shared_car": "paylaşımlı otomobiller",
+        "taxi": "taksiler",
+        "service_vehicle": "hizmet araçları",
+        "lorry": "kamyonlar",
+        "coach": "tur otobüsleri",
+        "motorhome": "motokaravanlar",
+        "bicycle": "bisikletler"
+      }
+    },
+    "wheelchair": {
+      "yes": "erişilebilir",
+      "partial": "kısmen erişilebilir",
+      "no": "erişilemez"
+    }
   }
 }

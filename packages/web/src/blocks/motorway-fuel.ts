@@ -10,6 +10,8 @@
  * (`/v1/motorways?road=`, `lib/motorway-choice.ts`) and asked as `from_exit`, `to_exit` (the stations serve both
  * carriageways: the API takes no direction); a segment that names no junction is ignored, as the digest ignored it.
  */
+import { openingOf } from "../features/facts/facts.js";
+import { closedText, factsHtml, nowHtml } from "../features/facts/html.js";
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { apiLangOf } from "../api/client.js";
@@ -47,6 +49,8 @@ type MotorwayFuelStation = {
   readonly serviceArea: string | null;
   /** Closed now: by its published hours (`openingState`), or as it reported itself with a held price (`reportedClosed`). */
   readonly closed: boolean;
+  /** The row itself, for its opening (`openingOf`). */
+  readonly row: Readonly<Record<string, unknown>>;
   readonly prices: readonly { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: Date; readonly current: boolean }[];
 };
 
@@ -69,6 +73,7 @@ export function motorwayFuelStationOf(v: unknown): MotorwayFuelStation | null {
     junction: jName === null ? null : { number: str(j?.["number"]), name: jName },
     serviceArea: str(v["serviceArea"]),
     closed: v["openingState"] === "closed" || v["reportedClosed"] === true,
+    row: v,
     prices: prices as MotorwayFuelStation["prices"][number][],
   };
 }
@@ -83,13 +88,15 @@ function stationRow(lang: Lang, s: MotorwayFuelStation, now: Date): string {
   const where = s.serviceArea !== null ? fill(c.serviceArea, { name: s.serviceArea }) : s.junction === null ? "" : fill(c.nearJunction, { junction: `${s.junction.number === null ? "" : `${s.junction.number} `}${s.junction.name}` });
   const addr = s.address === null ? "" : ` <span class="pcard__addr">${nameHtml(s.address)}</span>`;
   const head = `<div class="fuelst__head">${who}${addr}${where === "" ? "" : ` <span class="fuelst__where">${esc(where)}</span>`}</div>`;
-  if (s.closed) return head + `<span class="pcard__fuelstate">${esc(c.closed)}</span>`;
-  if (s.prices.length === 0) return head + `<span class="pcard__fuelstate">${esc(f.noPrice)}</span>`;
+  const o = openingOf(s.row, now);
+  const facts = factsHtml(lang, o, now);
+  if (s.closed) return head + `<span class="pcard__fuelstate">${esc(closedText(lang, o, now) ?? c.closed)}</span>` + facts;
+  if (s.prices.length === 0) return head + `<span class="pcard__fuelstate">${esc(f.noPrice)}</span>` + nowHtml(lang, o, now) + facts;
   const rows = GRADE_ORDER.flatMap((g) => {
     const p = s.prices.find((x) => x.fuel === g);
     return p === undefined ? [] : [`<tr><th scope="row">${esc(f.grades[g])}</th><td><span class="fuelst__price num">${esc(priceText(lang, p.priceEur))}</span> <span class="fuelst__seen">${refreshedHtml(lang, p.reportedAt, now)}</span></td></tr>`];
   });
-  return head + `<div class="fuelst__wrap"><table class="fuelst"><caption>${esc(fill(f.caption, { u: f.unit }))}</caption><tbody>${rows.join("")}</tbody></table></div>`;
+  return head + `<div class="fuelst__wrap"><table class="fuelst"><caption>${esc(fill(f.caption, { u: f.unit }))}</caption><tbody>${rows.join("")}</tbody></table></div>` + nowHtml(lang, o, now) + facts;
 }
 
 /** The layer from one answer; null when the answer does not hold (another shape, no ruling line): no price is shown. */

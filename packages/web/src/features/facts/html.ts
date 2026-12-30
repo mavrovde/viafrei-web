@@ -14,7 +14,7 @@ import { moreFold } from "../../shared/folds.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { type PlaceFacts, WEEK, weekOf } from "./facts.js";
-import { ruleText, ruleWithSource, type Rule } from "./rule.js";
+import { ruleText, type Rule } from "./rule.js";
 
 /** Who may use the place, to stand right after its name; "" when nothing is stated. */
 export function ruleHtml(lang: Lang, r: Rule): string {
@@ -53,8 +53,11 @@ export function nowHtml(lang: Lang, f: PlaceFacts, now: Date): string {
   return `<span class="pcard__sub pcard__now">${esc([...said, ...dated].map((t) => capital(lang, t)).join(" · "))}</span>`;
 }
 
+/** When a closed place opens again, "closed, opens 06:00"; null when its hours do not say it. */
+export const closedText = (lang: Lang, f: PlaceFacts, now: Date): string | null => (f.now?.open === false && f.now.next !== null ? openText(lang, f, now) : null);
+
 /** A publisher's own words, mostly German: quoted, and marked as German on a page in another language. */
-const saidHtml = (lang: Lang, text: string): string => (showsOriginal(lang) ? `„${esc(text)}“` : `<q lang="de">${esc(text)}</q>`);
+export const saidHtml = (lang: Lang, text: string): string => (showsOriginal(lang) ? `„${esc(text)}“` : `<q lang="de">${esc(text)}</q>`);
 
 /** "Mo–Fr", "Mo, Mi": days that follow each other as a span, from three on. */
 function daysText(lang: Lang, days: readonly number[]): string {
@@ -96,7 +99,7 @@ function stayHtml(lang: Lang, f: PlaceFacts): string | null {
 }
 
 /** A number to call; as text where it holds no digits to dial. */
-function phoneHtml(phone: string): string {
+export function phoneHtml(phone: string): string {
   const digits = phone.replace(/\(0\)|[^\d+]/gu, "");
   return digits === "" ? esc(phone) : `<a href="tel:${digits}" translate="no">${esc(phone)}</a>`;
 }
@@ -129,10 +132,11 @@ export function factsHtml(lang: Lang, f: PlaceFacts, now: Date): string {
     { label: c.place.chargingFilter.operator, html: shown(f.operator, nameHtml) },
     { label: label.phone, html: shown(f.phone, phoneHtml) },
     { label: label.website, html: shown(f.website, websiteHtml) },
+    { label: label.wheelchair, html: shown(f.wheelchair, (w) => esc(c.facts.wheelchair[w])) },
     { label: label.note, html: shown(f.note, (t) => saidHtml(lang, t)) },
   ];
-  if (!f.rule.byName && facts.every((x) => (x.html ?? null) === null)) return "";
-  const said = ruleWithSource(lang, f.rule);
+  if (facts.every((x) => (x.html ?? null) === null)) return "";
+  const said = ruleText(lang, f.rule);
   const who: Line = { label: label.who, html: said !== null ? esc(said) : f.rule.who === null ? null : undefined };
   const day = (d: Date): string => esc(calendarDay(berlinDayOf(d), lang));
   const dated: readonly Line[] = f.updated !== null ? [{ label: label.updated, html: day(f.updated) }] : f.read !== null ? [{ label: label.read, html: day(f.read) }] : [];

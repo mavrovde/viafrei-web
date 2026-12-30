@@ -45,8 +45,8 @@ type StationRecord = {
   readonly timetable: boolean;
 };
 const KOELN_FLAGS = [
-  "has_parking", "has_bicycle_parking", "has_local_public_transport", "has_public_facilities", "has_locker_system", "has_taxi_rank", "has_travel_necessities",
-  "has_wifi", "has_travel_center", "has_railway_mission", "has_db_lounge", "has_lost_and_found", "has_car_rental",
+  "parking", "bicycleParking", "localPublicTransport", "publicFacilities", "lockerSystem", "taxiRank", "travelNecessities",
+  "wifi", "travelCentre", "railwayMission", "dbLounge", "lostAndFound", "carRental",
 ];
 const KOELN: StationRecord = {
   station_no: "3320", slug: "koeln-hbf", name: "Köln Hbf", eva_nos: ["8000207"], ds100: "KK", ifopt: "de:05315:11201", category: 1, federal_state: "Nordrhein-Westfalen",

@@ -50,6 +50,10 @@ async function ask(q: string, w: World = {}, bot = false) {
 const A7 = "road=A7&lang=de";
 const list = async (...stations: readonly Row[]): Promise<string[]> => each((await ask(A7, { fuel: { stations } })).html, "li");
 
+/** The hours the coming API states of a station. SYNTHETIC. */
+const HOURS = { openingHours: { alwaysOpen: false, times: [{ weekdays: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], publicHolidays: true, from: "06:00", to: "22:00" }], publicHolidays: "stated", exceptions: [], text: null } };
+const HOURS_SAID = "Alle Angaben Öffnungszeiten täglich, Feiertage 06:00–22:00";
+
 describe("a station of the layer", () => {
   const PRICE = "Preise in €/l Super E5 1,799 aktualisiert am 27. Dezember, 11:00 Uhr";
   it.each<[string, Row, string]>([
@@ -66,6 +70,10 @@ describe("a station of the layer", () => {
     ["closed by its hours: no price", { openingState: "closed" }, "Aral geschlossen"],
     ["closed as it reported itself", { reportedClosed: true }, "Aral geschlossen"],
     ["no price known", { prices: [] }, "Aral kein aktueller Preis"],
+    ["open until a time, with its hours", { ...HOURS, openUntil: hours(4), opensAt: null }, `Aral ${PRICE} Offen bis 16:00 ${HOURS_SAID}`],
+    ["closed until a time", { ...HOURS, openingState: "closed", openUntil: null, opensAt: hours(4) }, `Aral geschlossen, öffnet 16:00 ${HOURS_SAID}`],
+    ["no price, and its hours", { ...HOURS, prices: [], openUntil: hours(4), opensAt: null }, `Aral kein aktueller Preis Offen bis 16:00 ${HOURS_SAID}`],
+    ["hours not stated", { openingHours: null, openingState: "unknown", openUntil: null, opensAt: null }, `Aral ${PRICE}`],
     ["its prices in one order, whatever the answer's", { prices: [price("diesel", 1.599), price("e5", 1.799, { reportedAt: hours(-13) })] }, "Aral Preise in €/l Super E5 1,799 aktualisiert am 26. Dezember, 23:00 Uhr Diesel 1,599 aktualisiert am 27. Dezember, 11:00 Uhr"],
   ])("%s", async (_, o, said) => expect(await list(station(o))).toEqual([said]));
 

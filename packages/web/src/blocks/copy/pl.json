@@ -1871,26 +1871,38 @@
     "facilities": {
       "title": "Wyposażenie",
       "flags": {
-        "has_public_facilities": "Toalety",
-        "has_locker_system": "Skrytki bagażowe",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Centrum obsługi podróżnych",
-        "has_lost_and_found": "Biuro rzeczy znalezionych",
-        "has_railway_mission": "Misja dworcowa",
-        "has_travel_necessities": "Artykuły podróżne",
-        "has_parking": "Parking",
-        "has_bicycle_parking": "Parking rowerowy",
-        "has_taxi_rank": "Postój taksówek",
-        "has_car_rental": "Wypożyczalnia samochodów",
-        "has_local_public_transport": "Komunikacja lokalna"
+        "publicFacilities": "Toalety",
+        "lockerSystem": "Skrytki bagażowe",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Centrum obsługi podróżnych",
+        "lostAndFound": "Biuro rzeczy znalezionych",
+        "railwayMission": "Misja dworcowa",
+        "travelNecessities": "Artykuły podróżne",
+        "parking": "Parking",
+        "bicycleParking": "Parking rowerowy",
+        "taxiRank": "Postój taksówek",
+        "carRental": "Wypożyczalnia samochodów",
+        "localPublicTransport": "Komunikacja lokalna"
       },
       "stepless": {
         "yes": "Dostęp bez stopni",
         "partial": "Częściowo dostęp bez stopni",
         "no": "Brak dostępu bez stopni"
       },
-      "none": "Dla tego dworca nie opublikowano wyposażenia."
+      "none": "Dla tego dworca nie opublikowano wyposażenia.",
+      "absent": "Według DB brak: {list}",
+      "phone": "Telefon serwisowy",
+      "desks": {
+        "information_desk": "Informacja DB",
+        "local_service": "Personel na dworcu",
+        "mobility_service": "Pomoc przy wsiadaniu i wysiadaniu"
+      },
+      "staff": {
+        "onSite": "personel na dworcu",
+        "comes": "personel przyjeżdża na dworzec",
+        "meeting": "miejsce spotkania"
+      }
     },
     "live": {
       "chipAlerts": "Komunikaty o utrudnieniach: {n}",
@@ -2462,35 +2474,9 @@
       "website": "Strona internetowa",
       "updated": "Informacje z dnia",
       "read": "Ostatnio odczytane przez nas",
-      "note": "Uwaga"
+      "note": "Uwaga",
+      "wheelchair": "Wózek inwalidzki"
     },
-    "who": {
-      "public": "publiczny",
-      "visitors": "dla odwiedzających",
-      "customers": "dla klientów",
-      "permit": "tylko z zezwoleniem",
-      "residents": "tylko dla mieszkańców",
-      "employees": "tylko dla pracowników",
-      "disabled": "tylko z kartą osoby niepełnosprawnej",
-      "delivery": "dla dostaw",
-      "emergency_services": "tylko dla służb ratunkowych",
-      "private": "prywatny",
-      "not_public": "niepubliczny",
-      "other": "z zasadą, której nie znamy"
-    },
-    "vehicles": {
-      "car": "dla samochodów osobowych",
-      "electric_car": "dla samochodów elektrycznych",
-      "shared_car": "dla car-sharingu",
-      "taxi": "dla taksówek",
-      "service_vehicle": "dla pojazdów służbowych",
-      "lorry": "dla ciężarówek",
-      "coach": "dla autokarów",
-      "motorhome": "dla kamperów",
-      "bicycle": "dla rowerów",
-      "other": "tylko dla określonych pojazdów"
-    },
-    "byName": "{rule} (według nazwy)",
     "always": "otwarte całą dobę",
     "until": "otwarte do {t}",
     "open": "otwarte",
@@ -2503,6 +2489,44 @@
     "free": "bezpłatnie",
     "paid": "płatne",
     "none": "brak",
-    "unlimited": "bez ograniczeń"
+    "unlimited": "bez ograniczeń",
+    "rule": {
+      "only": "tylko dla {list}",
+      "also": "także dla {list}",
+      "public": "publiczny",
+      "private": "prywatny, tylko za zgodą właściciela",
+      "not_public": "niepubliczny",
+      "other": "tylko dla innej grupy",
+      "ground": "na terenie prywatnym",
+      "unknown": "z zasadą, której nie znamy",
+      "vehicle": "dla rodzaju pojazdu, którego nie znamy",
+      "byName": "według nazwy",
+      "groups": {
+        "visitors": "odwiedzających",
+        "customers": "klientów",
+        "permit": "posiadaczy zezwolenia na parkowanie",
+        "residents": "mieszkańców",
+        "employees": "pracowników",
+        "disabled": "posiadaczy karty parkingowej dla osób z niepełnosprawnością",
+        "delivery": "dostaw",
+        "emergency_services": "służb ratunkowych (straż pożarna, policja)"
+      },
+      "vehicles": {
+        "car": "samochodów osobowych",
+        "electric_car": "samochodów elektrycznych",
+        "shared_car": "samochodów współdzielonych",
+        "taxi": "taksówek",
+        "service_vehicle": "pojazdów służbowych",
+        "lorry": "ciężarówek",
+        "coach": "autokarów",
+        "motorhome": "kamperów",
+        "bicycle": "rowerów"
+      }
+    },
+    "wheelchair": {
+      "yes": "dostępne",
+      "partial": "częściowo dostępne",
+      "no": "niedostępne"
+    }
   }
 }

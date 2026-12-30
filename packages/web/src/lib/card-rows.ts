@@ -17,6 +17,8 @@ export const WITHOUT_ROWS = ":not(:has(li, tr))";
 
 /** The first page of a list, on every page: `WEB_FOLD_CARD_ROWS`. */
 export const PAGE_ROWS = SETTINGS.foldCardRows;
+/** The first page of rows whose later ones the page asks for by itself (a fragment), and whether it has all of them. */
+export const firstPage = <T>(rows: readonly T[]): { readonly rows: readonly T[]; readonly whole: boolean } => ({ rows: rows.slice(0, PAGE_ROWS), whole: rows.length <= PAGE_ROWS });
 /** The first page of a card's list on a phone (`WEB_FOLD_CARD_ROWS_PHONE`; 0: the desktop's). */
 export const PHONE_ROWS = SETTINGS.foldCardRowsPhone;
 

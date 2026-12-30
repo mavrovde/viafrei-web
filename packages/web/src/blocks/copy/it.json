@@ -1758,26 +1758,38 @@
     "facilities": {
       "title": "Servizi",
       "flags": {
-        "has_public_facilities": "Servizi igienici",
-        "has_locker_system": "Armadietti",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Centro viaggi",
-        "has_lost_and_found": "Oggetti smarriti",
-        "has_railway_mission": "Missione di stazione",
-        "has_travel_necessities": "Articoli da viaggio",
-        "has_parking": "Parcheggio auto",
-        "has_bicycle_parking": "Parcheggio bici",
-        "has_taxi_rank": "Posteggio taxi",
-        "has_car_rental": "Autonoleggio",
-        "has_local_public_transport": "Trasporto locale"
+        "publicFacilities": "Servizi igienici",
+        "lockerSystem": "Armadietti",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Centro viaggi",
+        "lostAndFound": "Oggetti smarriti",
+        "railwayMission": "Missione di stazione",
+        "travelNecessities": "Articoli da viaggio",
+        "parking": "Parcheggio auto",
+        "bicycleParking": "Parcheggio bici",
+        "taxiRank": "Posteggio taxi",
+        "carRental": "Autonoleggio",
+        "localPublicTransport": "Trasporto locale"
       },
       "stepless": {
         "yes": "Accesso senza gradini",
         "partial": "Accesso in parte senza gradini",
         "no": "Nessun accesso senza gradini"
       },
-      "none": "Per questa stazione non sono pubblicati servizi."
+      "none": "Per questa stazione non sono pubblicati servizi.",
+      "absent": "Secondo DB non disponibile: {list}",
+      "phone": "Telefono del servizio",
+      "desks": {
+        "information_desk": "Informazioni DB",
+        "local_service": "Personale di servizio in stazione",
+        "mobility_service": "Aiuto per salire e scendere"
+      },
+      "staff": {
+        "onSite": "personale in stazione",
+        "comes": "il personale viene in stazione",
+        "meeting": "punto d’incontro"
+      }
     },
     "live": {
       "chipAlerts": "Avvisi di perturbazione: {n}",
@@ -2347,35 +2359,9 @@
       "website": "Sito web",
       "updated": "Dati del",
       "read": "Ultima nostra lettura",
-      "note": "Nota"
+      "note": "Nota",
+      "wheelchair": "Sedia a rotelle"
     },
-    "who": {
-      "public": "pubblico",
-      "visitors": "per visitatori",
-      "customers": "per clienti",
-      "permit": "solo con permesso",
-      "residents": "solo per residenti",
-      "employees": "solo per dipendenti",
-      "disabled": "solo con contrassegno disabili",
-      "delivery": "per consegne",
-      "emergency_services": "solo per servizi di emergenza",
-      "private": "privato",
-      "not_public": "non pubblico",
-      "other": "con una regola che non conosciamo"
-    },
-    "vehicles": {
-      "car": "per auto",
-      "electric_car": "per auto elettriche",
-      "shared_car": "per car sharing",
-      "taxi": "per taxi",
-      "service_vehicle": "per veicoli di servizio",
-      "lorry": "per camion",
-      "coach": "per pullman",
-      "motorhome": "per camper",
-      "bicycle": "per biciclette",
-      "other": "solo per certi veicoli"
-    },
-    "byName": "{rule} (secondo il nome)",
     "always": "aperto 24 ore su 24",
     "until": "aperto fino alle {t}",
     "open": "aperto",
@@ -2388,6 +2374,44 @@
     "free": "gratuito",
     "paid": "a pagamento",
     "none": "nessuno",
-    "unlimited": "illimitata"
+    "unlimited": "illimitata",
+    "rule": {
+      "only": "solo per {list}",
+      "also": "anche per {list}",
+      "public": "pubblico",
+      "private": "privato, solo con il permesso del proprietario",
+      "not_public": "non pubblico",
+      "other": "solo per un altro gruppo",
+      "ground": "su terreno privato",
+      "unknown": "con una regola che non conosciamo",
+      "vehicle": "per un tipo di veicolo che non conosciamo",
+      "byName": "secondo il nome",
+      "groups": {
+        "visitors": "visitatori",
+        "customers": "clienti",
+        "permit": "titolari di un permesso di parcheggio",
+        "residents": "residenti",
+        "employees": "dipendenti",
+        "disabled": "titolari di un contrassegno per persone con disabilità",
+        "delivery": "consegne",
+        "emergency_services": "servizi di emergenza (vigili del fuoco, polizia)"
+      },
+      "vehicles": {
+        "car": "automobili",
+        "electric_car": "auto elettriche",
+        "shared_car": "auto in car sharing",
+        "taxi": "taxi",
+        "service_vehicle": "veicoli di servizio",
+        "lorry": "camion",
+        "coach": "pullman",
+        "motorhome": "camper",
+        "bicycle": "biciclette"
+      }
+    },
+    "wheelchair": {
+      "yes": "accessibile",
+      "partial": "parzialmente accessibile",
+      "no": "non accessibile"
+    }
   }
 }

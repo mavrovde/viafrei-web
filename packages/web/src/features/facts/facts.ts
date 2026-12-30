@@ -24,6 +24,8 @@ type Hours = {
 type Fee = { readonly charged: boolean | null; readonly text: string | null; readonly hours: string | null };
 type Stay = { readonly unlimited: boolean; readonly minutes: number | null; readonly text: string | null };
 
+type Wheelchair = "yes" | "partial" | "no";
+
 export type PlaceFacts = {
   readonly rule: Rule;
   /** Open or closed now; null where the hours do not say it. */
@@ -39,6 +41,7 @@ export type PlaceFacts = {
   readonly operator: Stated<string>;
   readonly phone: Stated<string>;
   readonly website: Stated<string>;
+  readonly wheelchair: Stated<Wheelchair>;
   readonly note: Stated<string>;
   /** When the source last changed the statement; `read`, when we last read it. */
   readonly updated: Date | null;
@@ -75,6 +78,7 @@ function stayOf(v: unknown): Stay | null {
   const stay = { unlimited: v["unlimited"] === true, minutes: minutes !== null && minutes > 0 ? minutes : null, text: str(v["text"]) };
   return stay.unlimited || stay.minutes !== null || stay.text !== null ? stay : null;
 }
+const wheelchairOf = (v: unknown): Wheelchair | null => (v === "yes" || v === "partial" || v === "no" ? v : null);
 const positive = (v: unknown): number | null => {
   const n = num(v);
   return n !== null && n > 0 ? n : null;
@@ -102,6 +106,10 @@ function nowOf(x: Row, now: Date): PlaceFacts["now"] {
   return next !== null && next <= now ? null : { open, next };
 }
 
+const OPENING = ["openingState", "openUntil", "opensAt", "openingHours"] as const;
+/** The facts of the opening alone, for a row whose other facts its card says in a form of its own; none from an answer without the hours. */
+export const openingOf = (x: Row, now: Date): PlaceFacts => factsOf(x["openingHours"] === undefined ? {} : Object.fromEntries(OPENING.map((k) => [k, x[k]])), now);
+
 /** The facts a row of an answer states. */
 export function factsOf(x: Row, now: Date): PlaceFacts {
   return {
@@ -117,6 +125,7 @@ export function factsOf(x: Row, now: Date): PlaceFacts {
     operator: field(x, "operator", str),
     phone: field(x, "phone", str),
     website: field(x, "website", str),
+    wheelchair: field(x, "wheelchair", wheelchairOf),
     note: field(x, "note", str),
     updated: instant(x["factsUpdatedAt"]),
     read: instant(x["factsReadAt"]),

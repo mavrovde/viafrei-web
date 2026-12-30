@@ -50,7 +50,7 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
   // today's order: the live cards (the stops nearby and the parking and charging only for a station with a point), then the static ones
   const cards = {
     platforms: platformsCard(lang, reads.page, s, now),
-    facilities: facilitiesHtml(lang, reads.page, s),
+    facilities: facilitiesHtml(lang, reads.page, s, now),
     around: aroundCard(lang, reads.nearby ?? null, now),
     connections: connectionsCard(lang, h, reads.location ?? null, point ? (reads.nearby ?? null) : undefined, point ? (reads.stations ?? null) : undefined),
     sources: "",

@@ -1757,26 +1757,38 @@
     "facilities": {
       "title": "Voorzieningen",
       "flags": {
-        "has_public_facilities": "Toiletten",
-        "has_locker_system": "Bagagekluizen",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wifi",
-        "has_travel_center": "Reiscentrum",
-        "has_lost_and_found": "Gevonden voorwerpen",
-        "has_railway_mission": "Stationsmissie",
-        "has_travel_necessities": "Reisbenodigdheden",
-        "has_parking": "Parkeren",
-        "has_bicycle_parking": "Fietsenstalling",
-        "has_taxi_rank": "Taxistandplaats",
-        "has_car_rental": "Autoverhuur",
-        "has_local_public_transport": "Openbaar vervoer"
+        "publicFacilities": "Toiletten",
+        "lockerSystem": "Bagagekluizen",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wifi",
+        "travelCentre": "Reiscentrum",
+        "lostAndFound": "Gevonden voorwerpen",
+        "railwayMission": "Stationsmissie",
+        "travelNecessities": "Reisbenodigdheden",
+        "parking": "Parkeren",
+        "bicycleParking": "Fietsenstalling",
+        "taxiRank": "Taxistandplaats",
+        "carRental": "Autoverhuur",
+        "localPublicTransport": "Openbaar vervoer"
       },
       "stepless": {
         "yes": "Drempelvrije toegang",
         "partial": "Deels drempelvrije toegang",
         "no": "Geen drempelvrije toegang"
       },
-      "none": "Voor dit station zijn geen voorzieningen gepubliceerd."
+      "none": "Voor dit station zijn geen voorzieningen gepubliceerd.",
+      "absent": "Volgens DB niet aanwezig: {list}",
+      "phone": "Servicetelefoon",
+      "desks": {
+        "information_desk": "DB-informatie",
+        "local_service": "Servicepersoneel op het station",
+        "mobility_service": "Hulp bij in- en uitstappen"
+      },
+      "staff": {
+        "onSite": "personeel op het station",
+        "comes": "personeel komt naar het station",
+        "meeting": "ontmoetingspunt"
+      }
     },
     "live": {
       "chipAlerts": "Storingsmeldingen: {n}",
@@ -2346,35 +2358,9 @@
       "website": "Website",
       "updated": "Gegevens van",
       "read": "Laatst door ons gelezen",
-      "note": "Opmerking"
+      "note": "Opmerking",
+      "wheelchair": "Rolstoel"
     },
-    "who": {
-      "public": "openbaar",
-      "visitors": "voor bezoekers",
-      "customers": "voor klanten",
-      "permit": "alleen met vergunning",
-      "residents": "alleen voor bewoners",
-      "employees": "alleen voor personeel",
-      "disabled": "alleen met gehandicaptenkaart",
-      "delivery": "voor leveringen",
-      "emergency_services": "alleen voor hulpdiensten",
-      "private": "privé",
-      "not_public": "niet openbaar",
-      "other": "met een regel die we niet kennen"
-    },
-    "vehicles": {
-      "car": "voor auto’s",
-      "electric_car": "voor elektrische auto’s",
-      "shared_car": "voor deelauto’s",
-      "taxi": "voor taxi’s",
-      "service_vehicle": "voor dienstvoertuigen",
-      "lorry": "voor vrachtwagens",
-      "coach": "voor touringcars",
-      "motorhome": "voor campers",
-      "bicycle": "voor fietsen",
-      "other": "alleen voor bepaalde voertuigen"
-    },
-    "byName": "{rule} (volgens de naam)",
     "always": "dag en nacht open",
     "until": "open tot {t}",
     "open": "open",
@@ -2387,6 +2373,44 @@
     "free": "gratis",
     "paid": "betaald",
     "none": "geen",
-    "unlimited": "onbeperkt"
+    "unlimited": "onbeperkt",
+    "rule": {
+      "only": "alleen voor {list}",
+      "also": "ook voor {list}",
+      "public": "openbaar",
+      "private": "privé, alleen met toestemming van de eigenaar",
+      "not_public": "niet openbaar",
+      "other": "alleen voor een andere groep",
+      "ground": "op privéterrein",
+      "unknown": "met een regel die we niet kennen",
+      "vehicle": "voor een soort voertuig die we niet kennen",
+      "byName": "volgens de naam",
+      "groups": {
+        "visitors": "bezoekers",
+        "customers": "klanten",
+        "permit": "houders van een parkeervergunning",
+        "residents": "bewoners",
+        "employees": "medewerkers",
+        "disabled": "houders van een gehandicaptenparkeerkaart",
+        "delivery": "leveringen",
+        "emergency_services": "hulpdiensten (brandweer, politie)"
+      },
+      "vehicles": {
+        "car": "personenauto’s",
+        "electric_car": "elektrische auto’s",
+        "shared_car": "deelauto’s",
+        "taxi": "taxi’s",
+        "service_vehicle": "dienstvoertuigen",
+        "lorry": "vrachtwagens",
+        "coach": "touringcars",
+        "motorhome": "campers",
+        "bicycle": "fietsen"
+      }
+    },
+    "wheelchair": {
+      "yes": "toegankelijk",
+      "partial": "gedeeltelijk toegankelijk",
+      "no": "niet toegankelijk"
+    }
   }
 }

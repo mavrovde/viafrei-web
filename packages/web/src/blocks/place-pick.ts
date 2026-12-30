@@ -13,6 +13,7 @@
  */
 import type { ApiCache } from "../api/cache.js";
 import { offerOsmHtml } from "../lib/answer-html.js";
+import { ruleOf, ruleText } from "../features/facts/rule.js";
 import { placeCardsArea } from "../features/place/set.js";
 import { FUEL_NONE, placeFuelError, placeFuelRefused, readPlaceFuel, renderPlaceFuel } from "./place-fuel.js";
 import { contextOf, readBlock, type BlockRead } from "./common.js";
@@ -76,7 +77,9 @@ async function poiFromApi(id: string, lang: Lang, o: PickApiOptions): Promise<Pi
   if (at === null || name === null) return { kind: "failed" };
   // the town it lies in (`PoiPicked.town`, the Gemeinde its point is inside)
   const part = str(p["town"]);
-  return { kind: "point", at, label: part === null || part === name ? name : `${name}, ${part}`, read };
+  // a car park is never named without its rule
+  const label = [name, ruleText(lang, ruleOf(p)), part === name ? null : part].filter((t) => t !== null).join(", ");
+  return { kind: "point", at, label, read };
 }
 
 export async function placePointOfPickFromApi(pick: string, lang: Lang, o: PickApiOptions): Promise<PickFromApi> {

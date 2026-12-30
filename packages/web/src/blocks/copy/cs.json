@@ -1823,26 +1823,38 @@
     "facilities": {
       "title": "Vybavení",
       "flags": {
-        "has_public_facilities": "Toalety",
-        "has_locker_system": "Úschovné skříňky",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Cestovní centrum",
-        "has_lost_and_found": "Ztráty a nálezy",
-        "has_railway_mission": "Nádražní misie",
-        "has_travel_necessities": "Cestovní potřeby",
-        "has_parking": "Parkoviště",
-        "has_bicycle_parking": "Parkování kol",
-        "has_taxi_rank": "Stanoviště taxi",
-        "has_car_rental": "Půjčovna aut",
-        "has_local_public_transport": "Místní doprava"
+        "publicFacilities": "Toalety",
+        "lockerSystem": "Úschovné skříňky",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Cestovní centrum",
+        "lostAndFound": "Ztráty a nálezy",
+        "railwayMission": "Nádražní misie",
+        "travelNecessities": "Cestovní potřeby",
+        "parking": "Parkoviště",
+        "bicycleParking": "Parkování kol",
+        "taxiRank": "Stanoviště taxi",
+        "carRental": "Půjčovna aut",
+        "localPublicTransport": "Místní doprava"
       },
       "stepless": {
         "yes": "Bezbariérový přístup",
         "partial": "Částečně bezbariérový přístup",
         "no": "Bez bezbariérového přístupu"
       },
-      "none": "Pro toto nádraží není zveřejněno vybavení."
+      "none": "Pro toto nádraží není zveřejněno vybavení.",
+      "absent": "Podle DB není k dispozici: {list}",
+      "phone": "Servisní telefon",
+      "desks": {
+        "information_desk": "Informace DB",
+        "local_service": "Personál na nádraží",
+        "mobility_service": "Pomoc při nastupování a vystupování"
+      },
+      "staff": {
+        "onSite": "personál na nádraží",
+        "comes": "personál přijede na nádraží",
+        "meeting": "místo setkání"
+      }
     },
     "live": {
       "chipAlerts": "Hlášení o mimořádnostech: {n}",
@@ -2413,35 +2425,9 @@
       "website": "Web",
       "updated": "Údaje ke dni",
       "read": "Naposledy načteno námi",
-      "note": "Poznámka"
+      "note": "Poznámka",
+      "wheelchair": "Vozík"
     },
-    "who": {
-      "public": "veřejné",
-      "visitors": "pro návštěvníky",
-      "customers": "pro zákazníky",
-      "permit": "jen s povolením",
-      "residents": "jen pro rezidenty",
-      "employees": "jen pro zaměstnance",
-      "disabled": "jen s průkazem osoby s postižením",
-      "delivery": "pro zásobování",
-      "emergency_services": "jen pro záchranné složky",
-      "private": "soukromé",
-      "not_public": "neveřejné",
-      "other": "s pravidlem, které neznáme"
-    },
-    "vehicles": {
-      "car": "pro osobní auta",
-      "electric_car": "pro elektromobily",
-      "shared_car": "pro sdílená auta",
-      "taxi": "pro taxi",
-      "service_vehicle": "pro služební vozidla",
-      "lorry": "pro nákladní vozidla",
-      "coach": "pro zájezdové autobusy",
-      "motorhome": "pro obytné vozy",
-      "bicycle": "pro jízdní kola",
-      "other": "jen pro určitá vozidla"
-    },
-    "byName": "{rule} (podle názvu)",
     "always": "otevřeno nepřetržitě",
     "until": "otevřeno do {t}",
     "open": "otevřeno",
@@ -2454,6 +2440,44 @@
     "free": "zdarma",
     "paid": "placené",
     "none": "žádná",
-    "unlimited": "bez omezení"
+    "unlimited": "bez omezení",
+    "rule": {
+      "only": "jen pro {list}",
+      "also": "také pro {list}",
+      "public": "veřejné",
+      "private": "soukromé, jen se svolením majitele",
+      "not_public": "neveřejné",
+      "other": "jen pro jinou skupinu",
+      "ground": "na soukromém pozemku",
+      "unknown": "s pravidlem, které neznáme",
+      "vehicle": "pro druh vozidla, který neznáme",
+      "byName": "podle názvu",
+      "groups": {
+        "visitors": "návštěvníky",
+        "customers": "zákazníky",
+        "permit": "držitele povolení k parkování",
+        "residents": "místní obyvatele",
+        "employees": "zaměstnance",
+        "disabled": "držitele parkovacího průkazu pro osoby s postižením",
+        "delivery": "zásobování",
+        "emergency_services": "záchranné složky (hasiči, policie)"
+      },
+      "vehicles": {
+        "car": "osobní auta",
+        "electric_car": "elektromobily",
+        "shared_car": "sdílená auta",
+        "taxi": "taxíky",
+        "service_vehicle": "služební vozidla",
+        "lorry": "nákladní auta",
+        "coach": "zájezdové autobusy",
+        "motorhome": "obytná auta",
+        "bicycle": "jízdní kola"
+      }
+    },
+    "wheelchair": {
+      "yes": "přístupné",
+      "partial": "částečně přístupné",
+      "no": "nepřístupné"
+    }
   }
 }

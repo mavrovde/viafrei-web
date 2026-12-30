@@ -1,10 +1,11 @@
 /** The page's own answer (`getStationPage`), read by its sections: the register's record, the point, the platforms, and the facts for the title and the structured data. */
 import { LAND_KEYS, landNameOf } from "@viafrei/design";
+import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { whereaboutsOf } from "../../blocks/whereabouts.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { namesOsm, osmNoticeOf } from "./osm-notice.js";
 import type { Attribution } from "../../shared/answer-meta.js";
-import { arr, int, isObj, str } from "../../shared/json.js";
+import { arr, int, isObj, str, strs } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import type { StationFacts } from "./facts.js";
 
@@ -65,6 +66,7 @@ export function factsOf(lang: Lang, s: StationSections): StationFacts {
   const p = pointOf(s);
   const step = str(s["step_free_now"]?.["stepFreeNow"] === undefined ? null : (s["step_free_now"]["stepFreeNow"] as Record<string, unknown>)["steplessAccess"]);
   const f = s["parking_charging"]?.["facilities"];
+  const names: Readonly<Record<string, string>> = BLOCKS_COPY[lang].station.facilities.flags;
   return {
     street: h.street,
     zip: h.zipcode,
@@ -72,7 +74,7 @@ export function factsOf(lang: Lang, s: StationSections): StationFacts {
     lat: p?.lat ?? null,
     lon: p?.lon ?? null,
     stepless: step !== null && STEPLESS.has(step) ? (step as "yes" | "partial" | "no") : null,
-    amenities: isObj(f) ? arr(f["flags"]).filter((x): x is string => typeof x === "string") : [],
+    amenities: isObj(f) ? strs(f["flags"]).flatMap((x) => (Object.hasOwn(names, x) ? (names[x] ?? []) : [])) : [],
     source: h.stationNo === null ? "delfi_zhv" : "db_stada",
     ...landOf(lang, h.land),
     place: null,

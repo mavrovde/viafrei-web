@@ -1758,26 +1758,38 @@
     "facilities": {
       "title": "Equipamentos",
       "flags": {
-        "has_public_facilities": "Casas de banho",
-        "has_locker_system": "Cacifos",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Centro de viagens",
-        "has_lost_and_found": "Perdidos e achados",
-        "has_railway_mission": "Missão da estação",
-        "has_travel_necessities": "Artigos de viagem",
-        "has_parking": "Estacionamento",
-        "has_bicycle_parking": "Estacionamento de bicicletas",
-        "has_taxi_rank": "Praça de táxis",
-        "has_car_rental": "Aluguer de automóveis",
-        "has_local_public_transport": "Transporte local"
+        "publicFacilities": "Casas de banho",
+        "lockerSystem": "Cacifos",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Centro de viagens",
+        "lostAndFound": "Perdidos e achados",
+        "railwayMission": "Missão da estação",
+        "travelNecessities": "Artigos de viagem",
+        "parking": "Estacionamento",
+        "bicycleParking": "Estacionamento de bicicletas",
+        "taxiRank": "Praça de táxis",
+        "carRental": "Aluguer de automóveis",
+        "localPublicTransport": "Transporte local"
       },
       "stepless": {
         "yes": "Acesso sem degraus",
         "partial": "Acesso parcialmente sem degraus",
         "no": "Sem acesso sem degraus"
       },
-      "none": "Não há equipamentos publicados para esta estação."
+      "none": "Não há equipamentos publicados para esta estação.",
+      "absent": "Segundo a DB não existe: {list}",
+      "phone": "Telefone de serviço",
+      "desks": {
+        "information_desk": "Informações DB",
+        "local_service": "Pessoal de serviço na estação",
+        "mobility_service": "Ajuda para entrar e sair"
+      },
+      "staff": {
+        "onSite": "pessoal na estação",
+        "comes": "o pessoal vem à estação",
+        "meeting": "ponto de encontro"
+      }
     },
     "live": {
       "chipAlerts": "Avisos de perturbação: {n}",
@@ -2347,35 +2359,9 @@
       "website": "Site",
       "updated": "Dados de",
       "read": "Última leitura nossa",
-      "note": "Nota"
+      "note": "Nota",
+      "wheelchair": "Cadeira de rodas"
     },
-    "who": {
-      "public": "público",
-      "visitors": "para visitantes",
-      "customers": "para clientes",
-      "permit": "só com autorização",
-      "residents": "só para residentes",
-      "employees": "só para funcionários",
-      "disabled": "só com cartão de deficiente",
-      "delivery": "para entregas",
-      "emergency_services": "só para serviços de emergência",
-      "private": "privado",
-      "not_public": "não público",
-      "other": "com uma regra que não conhecemos"
-    },
-    "vehicles": {
-      "car": "para automóveis",
-      "electric_car": "para carros elétricos",
-      "shared_car": "para carros partilhados",
-      "taxi": "para táxis",
-      "service_vehicle": "para veículos de serviço",
-      "lorry": "para camiões",
-      "coach": "para autocarros de turismo",
-      "motorhome": "para autocaravanas",
-      "bicycle": "para bicicletas",
-      "other": "só para certos veículos"
-    },
-    "byName": "{rule} (segundo o nome)",
     "always": "aberto 24 horas",
     "until": "aberto até {t}",
     "open": "aberto",
@@ -2388,6 +2374,44 @@
     "free": "gratuito",
     "paid": "pago",
     "none": "nenhum",
-    "unlimited": "ilimitada"
+    "unlimited": "ilimitada",
+    "rule": {
+      "only": "só para {list}",
+      "also": "também para {list}",
+      "public": "público",
+      "private": "privado, só com autorização do proprietário",
+      "not_public": "não público",
+      "other": "só para outro grupo",
+      "ground": "em terreno privado",
+      "unknown": "com uma regra que não conhecemos",
+      "vehicle": "para um tipo de veículo que não conhecemos",
+      "byName": "segundo o nome",
+      "groups": {
+        "visitors": "visitantes",
+        "customers": "clientes",
+        "permit": "titulares de uma autorização de estacionamento",
+        "residents": "residentes",
+        "employees": "funcionários",
+        "disabled": "titulares de um cartão de estacionamento para pessoas com deficiência",
+        "delivery": "entregas",
+        "emergency_services": "serviços de emergência (bombeiros, polícia)"
+      },
+      "vehicles": {
+        "car": "automóveis",
+        "electric_car": "carros elétricos",
+        "shared_car": "carros partilhados",
+        "taxi": "táxis",
+        "service_vehicle": "veículos de serviço",
+        "lorry": "camiões",
+        "coach": "autocarros de turismo",
+        "motorhome": "autocaravanas",
+        "bicycle": "bicicletas"
+      }
+    },
+    "wheelchair": {
+      "yes": "acessível",
+      "partial": "parcialmente acessível",
+      "no": "não acessível"
+    }
   }
 }

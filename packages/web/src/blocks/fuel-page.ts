@@ -18,6 +18,8 @@
  *
  * The page itself shows no price: the prices are a person's request (`fuelStationApiRoute`), behind the same gate.
  */
+import { openingOf } from "../features/facts/facts.js";
+import { closedText, factsHtml, nowHtml } from "../features/facts/html.js";
 import { esc } from "@viafrei/design";
 import { mapSearchLink } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
@@ -67,6 +69,8 @@ type FuelPageStation = {
   readonly lon: number | null;
   readonly wholeDay: boolean;
   readonly closed: boolean;
+  /** The answer itself, for its opening (`openingOf`). */
+  readonly row: Readonly<Record<string, unknown>>;
   readonly prices: readonly FuelPagePrice[];
   readonly family: string | null;
 };
@@ -97,6 +101,7 @@ export function fuelStationOf(data: unknown): FuelPageStation | null {
     lon: num(loc["lon"]),
     wholeDay: data["aroundTheClock"] === true,
     closed: data["openingState"] === "closed",
+    row: data,
     prices,
     family: str(data["sourceFamily"]),
   };
@@ -196,7 +201,7 @@ async function readFuelStation(cache: ApiCache, lang: Lang, slug: string, o: { r
     logLine(50, { kind: "fuel_ruling_missing", key: "/:lang/fuel/:slug" }, `a fuel station reported no longer is not shown: the answer lacks ${rulingMissing(read.meta).join(" and ")}`);
     return { state: "untold" };
   }
-  return { state: "current", ...last, path, read, station: { ...station, prices: [], closed: false, wholeDay: false } };
+  return { state: "current", ...last, path, read, station: { ...station, prices: [], closed: false, wholeDay: false, row: {} } };
 }
 
 /** The fuel station's page from the API, with its around block (#1188). */
@@ -247,7 +252,9 @@ function renderFuelPrices(lang: Lang, read: BlockRead, s: FuelPageStation, now: 
   if (tk === null) return null;
   const c = BLOCKS_COPY[lang].fuel;
   const root = `<div class="${FUEL_PRICES_ROOT}">`;
-  if (s.closed) return `${root}<p class="pcard__fuelstate">${esc(c.closed)}</p></div>`;
+  const f = openingOf(s.row, now);
+  const facts = factsHtml(lang, f, now);
+  if (s.closed) return `${root}<p class="pcard__fuelstate">${esc(closedText(lang, f, now) ?? c.closed)}</p>${facts}</div>`;
   const rows = GRADE_ORDER.flatMap((g) => {
     const p = s.prices.find((x) => x.fuel === g);
     if (p === undefined) return [];
@@ -256,7 +263,7 @@ function renderFuelPrices(lang: Lang, read: BlockRead, s: FuelPageStation, now: 
   });
   const table = rows.length === 0 ? `<p class="pcard__fuelstate">${esc(c.noPrice)}</p>` : `<table class="fuelst"><caption>${esc(fill(c.caption, { u: c.unit }))}</caption><tbody>${rows.join("")}</tbody></table>`;
   const older = olderPricesText(lang, s.prices);
-  return `${root}${table}${older === null ? "" : `<p class="pcard__note">${esc(older)}</p>`}${fuelFootHtml(lang, contextOf(lang, read), tk)}</div>`;
+  return `${root}${table}${nowHtml(lang, f, now)}${facts}${older === null ? "" : `<p class="pcard__note">${esc(older)}</p>`}${fuelFootHtml(lang, contextOf(lang, read), tk)}</div>`;
 }
 
 /**

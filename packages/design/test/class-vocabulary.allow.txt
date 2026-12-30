@@ -279,7 +279,10 @@ pcard__laterjs
 pcard__laterloading
 pcard__more
 pcard__note
+pcard__now
+pcard__rule
 pcard__title
+pfacts
 pill
 pk
 pk2

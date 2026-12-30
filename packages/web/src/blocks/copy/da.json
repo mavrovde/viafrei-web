@@ -1757,26 +1757,38 @@
     "facilities": {
       "title": "Faciliteter",
       "flags": {
-        "has_public_facilities": "Toiletter",
-        "has_locker_system": "Bagageskabe",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Rejsecenter",
-        "has_lost_and_found": "Hittegods",
-        "has_railway_mission": "Banegårdsmission",
-        "has_travel_necessities": "Rejseartikler",
-        "has_parking": "Parkering",
-        "has_bicycle_parking": "Cykelparkering",
-        "has_taxi_rank": "Taxiholdeplads",
-        "has_car_rental": "Biludlejning",
-        "has_local_public_transport": "Lokal trafik"
+        "publicFacilities": "Toiletter",
+        "lockerSystem": "Bagageskabe",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Rejsecenter",
+        "lostAndFound": "Hittegods",
+        "railwayMission": "Banegårdsmission",
+        "travelNecessities": "Rejseartikler",
+        "parking": "Parkering",
+        "bicycleParking": "Cykelparkering",
+        "taxiRank": "Taxiholdeplads",
+        "carRental": "Biludlejning",
+        "localPublicTransport": "Lokal trafik"
       },
       "stepless": {
         "yes": "Trinfri adgang",
         "partial": "Delvis trinfri adgang",
         "no": "Ingen trinfri adgang"
       },
-      "none": "Der er ikke offentliggjort faciliteter for denne station."
+      "none": "Der er ikke offentliggjort faciliteter for denne station.",
+      "absent": "Findes ikke ifølge DB: {list}",
+      "phone": "Servicetelefon",
+      "desks": {
+        "information_desk": "DB Information",
+        "local_service": "Servicepersonale på stationen",
+        "mobility_service": "Hjælp til ind- og udstigning"
+      },
+      "staff": {
+        "onSite": "personale på stationen",
+        "comes": "personalet kommer til stationen",
+        "meeting": "mødested"
+      }
     },
     "live": {
       "chipAlerts": "Driftsmeddelelser: {n}",
@@ -2346,35 +2358,9 @@
       "website": "Websted",
       "updated": "Oplysninger fra",
       "read": "Sidst læst af os",
-      "note": "Bemærkning"
+      "note": "Bemærkning",
+      "wheelchair": "Kørestol"
     },
-    "who": {
-      "public": "offentlig",
-      "visitors": "for besøgende",
-      "customers": "for kunder",
-      "permit": "kun med tilladelse",
-      "residents": "kun for beboere",
-      "employees": "kun for ansatte",
-      "disabled": "kun med handicapkort",
-      "delivery": "for varelevering",
-      "emergency_services": "kun for redningstjenester",
-      "private": "privat",
-      "not_public": "ikke offentlig",
-      "other": "med en regel, vi ikke kender"
-    },
-    "vehicles": {
-      "car": "for biler",
-      "electric_car": "for elbiler",
-      "shared_car": "for delebiler",
-      "taxi": "for taxier",
-      "service_vehicle": "for tjenestekøretøjer",
-      "lorry": "for lastbiler",
-      "coach": "for turistbusser",
-      "motorhome": "for autocampere",
-      "bicycle": "for cykler",
-      "other": "kun for bestemte køretøjer"
-    },
-    "byName": "{rule} (ifølge navnet)",
     "always": "døgnåbent",
     "until": "åbent til {t}",
     "open": "åbent",
@@ -2387,6 +2373,44 @@
     "free": "gratis",
     "paid": "mod betaling",
     "none": "ingen",
-    "unlimited": "ubegrænset"
+    "unlimited": "ubegrænset",
+    "rule": {
+      "only": "kun for {list}",
+      "also": "også for {list}",
+      "public": "offentlig",
+      "private": "privat, kun med ejerens tilladelse",
+      "not_public": "ikke offentlig",
+      "other": "kun for en anden gruppe",
+      "ground": "på privat grund",
+      "unknown": "med en regel, vi ikke kender",
+      "vehicle": "for en køretøjstype, vi ikke kender",
+      "byName": "ifølge navnet",
+      "groups": {
+        "visitors": "besøgende",
+        "customers": "kunder",
+        "permit": "indehavere af en parkeringstilladelse",
+        "residents": "beboere",
+        "employees": "ansatte",
+        "disabled": "indehavere af et parkeringskort for personer med handicap",
+        "delivery": "levering",
+        "emergency_services": "redningstjenester (brandvæsen, politi)"
+      },
+      "vehicles": {
+        "car": "personbiler",
+        "electric_car": "elbiler",
+        "shared_car": "delebiler",
+        "taxi": "taxaer",
+        "service_vehicle": "tjenestekøretøjer",
+        "lorry": "lastbiler",
+        "coach": "turistbusser",
+        "motorhome": "autocampere",
+        "bicycle": "cykler"
+      }
+    },
+    "wheelchair": {
+      "yes": "tilgængelig",
+      "partial": "delvist tilgængelig",
+      "no": "ikke tilgængelig"
+    }
   }
 }

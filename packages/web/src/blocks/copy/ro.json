@@ -1814,26 +1814,38 @@
     "facilities": {
       "title": "Dotări",
       "flags": {
-        "has_public_facilities": "Toalete",
-        "has_locker_system": "Dulapuri pentru bagaje",
-        "has_db_lounge": "DB Lounge",
-        "has_wifi": "Wi-Fi",
-        "has_travel_center": "Centru de călătorii",
-        "has_lost_and_found": "Obiecte pierdute",
-        "has_railway_mission": "Misiunea gării",
-        "has_travel_necessities": "Articole de călătorie",
-        "has_parking": "Parcare auto",
-        "has_bicycle_parking": "Parcare biciclete",
-        "has_taxi_rank": "Stație de taxi",
-        "has_car_rental": "Închirieri auto",
-        "has_local_public_transport": "Transport local"
+        "publicFacilities": "Toalete",
+        "lockerSystem": "Dulapuri pentru bagaje",
+        "dbLounge": "DB Lounge",
+        "wifi": "Wi-Fi",
+        "travelCentre": "Centru de călătorii",
+        "lostAndFound": "Obiecte pierdute",
+        "railwayMission": "Misiunea gării",
+        "travelNecessities": "Articole de călătorie",
+        "parking": "Parcare auto",
+        "bicycleParking": "Parcare biciclete",
+        "taxiRank": "Stație de taxi",
+        "carRental": "Închirieri auto",
+        "localPublicTransport": "Transport local"
       },
       "stepless": {
         "yes": "Acces fără trepte",
         "partial": "Acces parțial fără trepte",
         "no": "Fără acces fără trepte"
       },
-      "none": "Pentru această gară nu sunt publicate dotări."
+      "none": "Pentru această gară nu sunt publicate dotări.",
+      "absent": "Conform DB lipsesc: {list}",
+      "phone": "Telefon de serviciu",
+      "desks": {
+        "information_desk": "Biroul de informații DB",
+        "local_service": "Personalul gării",
+        "mobility_service": "Ajutor la urcare și coborâre"
+      },
+      "staff": {
+        "onSite": "personal în gară",
+        "comes": "personalul vine la gară",
+        "meeting": "punct de întâlnire"
+      }
     },
     "live": {
       "chipAlerts": "Anunțuri de perturbări: {n}",
@@ -2404,35 +2416,9 @@
       "website": "Site web",
       "updated": "Date valabile la",
       "read": "Citit ultima dată de noi",
-      "note": "Observație"
+      "note": "Observație",
+      "wheelchair": "Scaun cu rotile"
     },
-    "who": {
-      "public": "publică",
-      "visitors": "pentru vizitatori",
-      "customers": "pentru clienți",
-      "permit": "doar cu permis",
-      "residents": "doar pentru riverani",
-      "employees": "doar pentru angajați",
-      "disabled": "doar cu card pentru persoane cu dizabilități",
-      "delivery": "pentru livrări",
-      "emergency_services": "doar pentru servicii de urgență",
-      "private": "privată",
-      "not_public": "nu este publică",
-      "other": "cu o regulă pe care nu o cunoaștem"
-    },
-    "vehicles": {
-      "car": "pentru autoturisme",
-      "electric_car": "pentru mașini electrice",
-      "shared_car": "pentru car sharing",
-      "taxi": "pentru taxiuri",
-      "service_vehicle": "pentru vehicule de serviciu",
-      "lorry": "pentru camioane",
-      "coach": "pentru autocare",
-      "motorhome": "pentru autorulote",
-      "bicycle": "pentru biciclete",
-      "other": "doar pentru anumite vehicule"
-    },
-    "byName": "{rule} (după nume)",
     "always": "deschis non-stop",
     "until": "deschis până la {t}",
     "open": "deschis",
@@ -2445,6 +2431,44 @@
     "free": "gratuit",
     "paid": "cu plată",
     "none": "niciunul",
-    "unlimited": "nelimitată"
+    "unlimited": "nelimitată",
+    "rule": {
+      "only": "numai pentru {list}",
+      "also": "și pentru {list}",
+      "public": "pentru toți",
+      "private": "privat, numai cu acordul proprietarului",
+      "not_public": "fără acces public",
+      "other": "numai pentru alt grup",
+      "ground": "pe teren privat",
+      "unknown": "are o regulă pe care nu o cunoaștem",
+      "vehicle": "pentru un tip de vehicul pe care nu îl cunoaștem",
+      "byName": "după nume",
+      "groups": {
+        "visitors": "vizitatori",
+        "customers": "clienți",
+        "permit": "titulari ai unui permis de parcare",
+        "residents": "riverani",
+        "employees": "angajați",
+        "disabled": "titulari ai unui card de parcare pentru persoane cu dizabilități",
+        "delivery": "livrări",
+        "emergency_services": "servicii de urgență (pompieri, poliție)"
+      },
+      "vehicles": {
+        "car": "autoturisme",
+        "electric_car": "mașini electrice",
+        "shared_car": "mașini de car sharing",
+        "taxi": "taxiuri",
+        "service_vehicle": "vehicule de serviciu",
+        "lorry": "camioane",
+        "coach": "autocare",
+        "motorhome": "autorulote",
+        "bicycle": "biciclete"
+      }
+    },
+    "wheelchair": {
+      "yes": "accesibil",
+      "partial": "parțial accesibil",
+      "no": "inaccesibil"
+    }
   }
 }
