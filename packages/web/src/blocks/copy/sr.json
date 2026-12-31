@@ -2455,7 +2455,36 @@
         "bicycle": "бицикле"
       }
     },
-    "near": "Паркинг близу {street}",
+    "unnamed": {
+      "near": "близу {street}",
+      "operator": "оператер непознат",
+      "withheld": "оператер се не приказује",
+      "private": "приватно вођено",
+      "details": "појединости непознате"
+    },
+    "operatorIs": {
+      "withheld": "не приказује се",
+      "private": "приватни"
+    },
+    "kind": {
+      "place": "Место",
+      "shop": "Продавница",
+      "pub": "Пивница",
+      "bar": "Бар",
+      "biergarten": "Пивска башта",
+      "iceCream": "Сладолеџиница",
+      "parcelLocker": "Пакетомат",
+      "postBox": "Поштанско сандуче",
+      "pitch": "Спортски терен",
+      "shelter": "Надстрешница",
+      "recycling": "Рециклажно место",
+      "information": "Информативни пункт",
+      "vendingMachine": "Продајни аутомат",
+      "bicycleParking": "Паркинг за бицикле",
+      "school": "Школа",
+      "kindergarten": "Вртић",
+      "worship": "Верски објекат"
+    },
     "stay": "трајање паркирања",
     "refused": "не: {list}",
     "name": {

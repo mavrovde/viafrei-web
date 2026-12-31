@@ -2455,7 +2455,36 @@
         "bicycle": "velosipēdiem"
       }
     },
-    "near": "Stāvvieta netālu no {street}",
+    "unnamed": {
+      "near": "netālu no {street}",
+      "operator": "operators nav zināms",
+      "withheld": "operators netiek rādīts",
+      "private": "privāti pārvaldīts",
+      "details": "sīkāka informācija nav zināma"
+    },
+    "operatorIs": {
+      "withheld": "netiek rādīts",
+      "private": "privāts"
+    },
+    "kind": {
+      "place": "Vieta",
+      "shop": "Veikals",
+      "pub": "Krogs",
+      "bar": "Bārs",
+      "biergarten": "Alus dārzs",
+      "iceCream": "Saldējuma kafejnīca",
+      "parcelLocker": "Pakomāts",
+      "postBox": "Pastkaste",
+      "pitch": "Sporta laukums",
+      "shelter": "Nojume",
+      "recycling": "Šķirošanas punkts",
+      "information": "Informācijas punkts",
+      "vendingMachine": "Tirdzniecības automāts",
+      "bicycleParking": "Velosipēdu novietne",
+      "school": "Skola",
+      "kindergarten": "Bērnudārzs",
+      "worship": "Dievkalpojumu vieta"
+    },
     "stay": "stāvēšanas laiks",
     "refused": "nē: {list}",
     "name": {

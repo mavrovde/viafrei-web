@@ -2513,7 +2513,36 @@
         "bicycle": "велосипедов"
       }
     },
-    "near": "Парковка рядом с {street}",
+    "unnamed": {
+      "near": "рядом с {street}",
+      "operator": "оператор неизвестен",
+      "withheld": "оператор не показан",
+      "private": "частное управление",
+      "details": "подробности неизвестны"
+    },
+    "operatorIs": {
+      "withheld": "не показан",
+      "private": "частный"
+    },
+    "kind": {
+      "place": "Место",
+      "shop": "Магазин",
+      "pub": "Паб",
+      "bar": "Бар",
+      "biergarten": "Пивной сад",
+      "iceCream": "Кафе-мороженое",
+      "parcelLocker": "Постамат",
+      "postBox": "Почтовый ящик",
+      "pitch": "Спортивная площадка",
+      "shelter": "Навес",
+      "recycling": "Пункт приёма вторсырья",
+      "information": "Информационный пункт",
+      "vendingMachine": "Торговый автомат",
+      "bicycleParking": "Велопарковка",
+      "school": "Школа",
+      "kindergarten": "Детский сад",
+      "worship": "Место богослужения"
+    },
     "stay": "время стоянки",
     "refused": "не принимают: {list}",
     "name": {

@@ -2397,7 +2397,36 @@
         "bicycle": "cykler"
       }
     },
-    "near": "Parkeringsplads nær {street}",
+    "unnamed": {
+      "near": "nær {street}",
+      "operator": "operatør ukendt",
+      "withheld": "operatør vises ikke",
+      "private": "privat drevet",
+      "details": "nærmere oplysninger ukendte"
+    },
+    "operatorIs": {
+      "withheld": "vises ikke",
+      "private": "privat"
+    },
+    "kind": {
+      "place": "Sted",
+      "shop": "Butik",
+      "pub": "Værtshus",
+      "bar": "Bar",
+      "biergarten": "Ølhave",
+      "iceCream": "Isbutik",
+      "parcelLocker": "Pakkeboks",
+      "postBox": "Postkasse",
+      "pitch": "Sportsbane",
+      "shelter": "Læskur",
+      "recycling": "Genbrugsstation",
+      "information": "Informationspunkt",
+      "vendingMachine": "Salgsautomat",
+      "bicycleParking": "Cykelparkering",
+      "school": "Skole",
+      "kindergarten": "Børnehave",
+      "worship": "Sted for gudstjeneste"
+    },
     "stay": "parkeringstid",
     "refused": "ikke: {list}",
     "name": {

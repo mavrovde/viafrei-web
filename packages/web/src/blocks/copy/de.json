@@ -2397,7 +2397,36 @@
         "bicycle": "Fahrräder"
       }
     },
-    "near": "Parkplatz nahe {street}",
+    "unnamed": {
+      "near": "nahe {street}",
+      "operator": "Betreiber unbekannt",
+      "withheld": "Betreiber wird nicht angezeigt",
+      "private": "privat betrieben",
+      "details": "nähere Angaben unbekannt"
+    },
+    "operatorIs": {
+      "withheld": "wird nicht angezeigt",
+      "private": "privat"
+    },
+    "kind": {
+      "place": "Ort",
+      "shop": "Geschäft",
+      "pub": "Kneipe",
+      "bar": "Bar",
+      "biergarten": "Biergarten",
+      "iceCream": "Eisdiele",
+      "parcelLocker": "Packstation",
+      "postBox": "Briefkasten",
+      "pitch": "Sportplatz",
+      "shelter": "Unterstand",
+      "recycling": "Wertstoffsammelstelle",
+      "information": "Informationspunkt",
+      "vendingMachine": "Automat",
+      "bicycleParking": "Fahrradstellplatz",
+      "school": "Schule",
+      "kindergarten": "Kindergarten",
+      "worship": "Ort der Andacht"
+    },
     "stay": "Parkdauer",
     "refused": "nicht: {list}",
     "name": {

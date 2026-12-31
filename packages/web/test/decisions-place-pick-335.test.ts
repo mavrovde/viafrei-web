@@ -85,7 +85,7 @@ describe("a point of interest", () => {
     ["without one", fresh({ ...poi, town: null }), `Apotheke ${POINT}`],
     ["one the API does not know", { state: "not-found" }, "missing"],
     ["a read that failed", { state: "error" }, "failed"],
-    ["one without a name", fresh({ ...poi, name: null }), "failed"],
+    ["one without a name", fresh({ ...poi, name: null, category: "amenity", kind: "atm", operator: "Sparkasse" }), `Geldautomat, Sparkasse, Kassel ${POINT}`],
     ["one without a point", fresh({ ...poi, location: null }), "failed"],
     ["an answer without its credits", fresh(poi, null), "failed"],
     ["an answer whose credits are broken", fresh(poi, { ...META, notes: null }), "failed"],

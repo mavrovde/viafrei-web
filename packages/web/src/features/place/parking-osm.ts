@@ -12,7 +12,7 @@ import { count, isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { factsOf } from "../facts/facts.js";
 import { factsHtml, nowHtml, ruleHtml } from "../facts/html.js";
-import { placeNameHtml } from "../facts/name.js";
+import { calledOf, placeNameHtml } from "../facts/name.js";
 import { ruleOf } from "../facts/rule.js";
 import { list, note } from "./card.js";
 import { type Point, pointAt } from "./cells.js";
@@ -87,7 +87,7 @@ export function mappedItem(lang: Lang, x: Row, at: Point | null, now: Date): str
   const facts = factsOf(x, now, "carPark");
   const { at: place } = placedOf(x);
   const parts = [
-    placeNameHtml(lang, x),
+    placeNameHtml(lang, calledOf(x, "parking")),
     ruleHtml(lang, facts.rule),
     esc(`${distanceText(lang, num(x["distanceM"]) ?? 0)} ${compassWord(lang, at, place)}`.trimEnd()),
   ];

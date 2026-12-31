@@ -1,6 +1,7 @@
 /** What an answer says OpenStreetMap maps near a site: the kinds that may be named, each place found, and the credit it owes. */
+import { type Called, calledOf } from "../features/facts/name.js";
 import { creditsFor, offerHtml, OSM_FAMILIES } from "../shared/answer-credits.js";
-import { arr, isObj, num, str } from "../shared/json.js";
+import { arr, isObj, num } from "../shared/json.js";
 import type { Lang } from "../site/pages.js";
 import type { BlockRead } from "./common.js";
 import type { BLOCKS_COPY } from "./copy.js";
@@ -12,18 +13,17 @@ export type AmenityKey = keyof (typeof BLOCKS_COPY)["de"]["mw"]["amenity"]["word
 /** The kinds OpenStreetMap may name near a site, in their order (today's `NEARBY_OSM_AMENITIES`): never fuel, never a charger. */
 export const NEARBY_OSM: readonly AmenityKey[] = ["toilet", "shower", "restaurant", "snack", "cafe", "shop", "drinking_water"];
 
-type Near = { readonly kind: AmenityKey; readonly name: string; readonly metres: number; readonly lat: number | null; readonly lon: number | null };
+type Near = { readonly kind: AmenityKey; readonly called: Called; readonly metres: number; readonly lat: number | null; readonly lon: number | null };
 
-/** A site's `nearbyAmenities` (the read's own, nearest first): the named ones of the kinds OpenStreetMap may name. */
+/** A site's `nearbyAmenities` (the read's own, nearest first): those of the kinds OpenStreetMap may name. */
 export function nearOf(v: unknown): readonly Near[] {
   return arr(v).flatMap((x) => {
     if (!isObj(x)) return [];
     const kind = NEARBY_OSM.find((k) => k === x["kind"]);
-    const name = str(x["name"]);
     const metres = num(x["distanceM"]);
-    if (kind === undefined || name === null || metres === null) return [];
+    if (kind === undefined || metres === null) return [];
     const at = pointOf(x["location"]);
-    return [{ kind, name, metres, lat: at?.lat ?? null, lon: at?.lon ?? null }];
+    return [{ kind, called: calledOf(x), metres, lat: at?.lat ?? null, lon: at?.lon ?? null }];
   });
 }
 

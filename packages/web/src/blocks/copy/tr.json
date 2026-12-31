@@ -2397,7 +2397,36 @@
         "bicycle": "bisikletler"
       }
     },
-    "near": "{street} yakınında otopark",
+    "unnamed": {
+      "near": "{street} yakınında",
+      "operator": "işletmeci bilinmiyor",
+      "withheld": "işletmeci gösterilmiyor",
+      "private": "özel işletme",
+      "details": "ayrıntılar bilinmiyor"
+    },
+    "operatorIs": {
+      "withheld": "gösterilmiyor",
+      "private": "özel"
+    },
+    "kind": {
+      "place": "Yer",
+      "shop": "Mağaza",
+      "pub": "Pub",
+      "bar": "Bar",
+      "biergarten": "Bira bahçesi",
+      "iceCream": "Dondurmacı",
+      "parcelLocker": "Kargo otomatı",
+      "postBox": "Posta kutusu",
+      "pitch": "Spor sahası",
+      "shelter": "Barınak",
+      "recycling": "Geri dönüşüm noktası",
+      "information": "Bilgi noktası",
+      "vendingMachine": "Satış otomatı",
+      "bicycleParking": "Bisiklet park yeri",
+      "school": "Okul",
+      "kindergarten": "Anaokulu",
+      "worship": "İbadet yeri"
+    },
     "stay": "park süresi",
     "refused": "geçersiz: {list}",
     "name": {

@@ -2397,7 +2397,36 @@
         "bicycle": "fietsen"
       }
     },
-    "near": "Parkeerplaats bij {street}",
+    "unnamed": {
+      "near": "bij {street}",
+      "operator": "exploitant onbekend",
+      "withheld": "exploitant niet getoond",
+      "private": "particulier beheerd",
+      "details": "nadere gegevens onbekend"
+    },
+    "operatorIs": {
+      "withheld": "niet getoond",
+      "private": "particulier"
+    },
+    "kind": {
+      "place": "Plaats",
+      "shop": "Winkel",
+      "pub": "Kroeg",
+      "bar": "Bar",
+      "biergarten": "Biertuin",
+      "iceCream": "IJssalon",
+      "parcelLocker": "Pakketautomaat",
+      "postBox": "Brievenbus",
+      "pitch": "Sportveld",
+      "shelter": "Schuilplaats",
+      "recycling": "Recyclingpunt",
+      "information": "Informatiepunt",
+      "vendingMachine": "Automaat",
+      "bicycleParking": "Fietsenstalling",
+      "school": "School",
+      "kindergarten": "Kleuterschool",
+      "worship": "Gebedshuis"
+    },
     "stay": "parkeerduur",
     "refused": "niet: {list}",
     "name": {

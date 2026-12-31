@@ -49,7 +49,7 @@ describe("today's row counts, in today's order", () => {
     const lists = all(card, "ul.pcard__list");
     expect(lists).toHaveLength(2);
     expect(all(lists[0]!, "li").map((li) => text(li).split(" · ")[1])).toEqual(["Parkhaus 300", "Parkhaus 600", "Parkhaus 900"]);
-    expect(all(lists[1]!, "li").map((li) => text(li).split(" · ")[0])).toEqual(["OSM 700", "Parkplatz", "OSM 1500", "OSM 2000", "OSM 2600"]);
+    expect(all(lists[1]!, "li").map((li) => text(li).split(" · ")[0])).toEqual(["OSM 700", "Parkplatz, nähere Angaben unbekannt", "OSM 1500", "OSM 2000", "OSM 2600"]);
     expect(all(lists[1]!, "li")).toHaveLength(PAGE_ROWS);
     expect(card).toContain("ODbL");
     expect(PLACE_LIMITS.parking).toBeGreaterThan(PLACE_SHOWN);

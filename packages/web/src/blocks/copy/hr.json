@@ -2455,7 +2455,36 @@
         "bicycle": "bicikle"
       }
     },
-    "near": "Parkiralište blizu {street}",
+    "unnamed": {
+      "near": "blizu {street}",
+      "operator": "operater nepoznat",
+      "withheld": "operater se ne prikazuje",
+      "private": "privatno vođeno",
+      "details": "pojedinosti nepoznate"
+    },
+    "operatorIs": {
+      "withheld": "ne prikazuje se",
+      "private": "privatni"
+    },
+    "kind": {
+      "place": "Mjesto",
+      "shop": "Trgovina",
+      "pub": "Pivnica",
+      "bar": "Bar",
+      "biergarten": "Pivski vrt",
+      "iceCream": "Slastičarnica sa sladoledom",
+      "parcelLocker": "Paketomat",
+      "postBox": "Poštanski sandučić",
+      "pitch": "Sportsko igralište",
+      "shelter": "Nadstrešnica",
+      "recycling": "Reciklažno mjesto",
+      "information": "Informacijska točka",
+      "vendingMachine": "Prodajni automat",
+      "bicycleParking": "Parkiralište za bicikle",
+      "school": "Škola",
+      "kindergarten": "Dječji vrtić",
+      "worship": "Vjerski objekt"
+    },
     "stay": "trajanje parkiranja",
     "refused": "ne: {list}",
     "name": {

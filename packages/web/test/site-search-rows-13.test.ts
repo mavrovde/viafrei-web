@@ -93,9 +93,9 @@ describe("the hits of each list", () => {
     expect(kreisOf("Euskirchen", "Euskirchen")).toBeNull();
   });
 
-  it("points of interest: a row without a name or a numeric id is left out", () => {
+  it("points of interest: a row without a numeric id is left out, one without a name is not", () => {
     const hits = poiHits("de", read([null, { name: "Dom", id: "abc" }, { name: "", id: 1 }, { name: "Dom", id: 0 }, { name: "Dom", id: 7, place: "Köln" }, { name: "Dom", id: "8" }]), q("Dom"));
-    expect(hits.map((h) => [h.href, h.where])).toEqual([["/de?at=poi:7", ["Köln"]], ["/de?at=poi:8", []]]);
+    expect(hits.map((h) => [h.href, h.where])).toEqual([["/de?at=poi:1", []], ["/de?at=poi:7", ["Köln"]], ["/de?at=poi:8", []]]);
   });
 
   it("addresses: a row without a street or a real postcode is left out; the home at the postcode, never the point", () => {

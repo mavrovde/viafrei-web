@@ -2493,7 +2493,36 @@
         "bicycle": "dviračiams"
       }
     },
-    "near": "Stovėjimo aikštelė netoli {street}",
+    "unnamed": {
+      "near": "netoli {street}",
+      "operator": "operatorius nežinomas",
+      "withheld": "operatorius nerodomas",
+      "private": "privačiai valdoma",
+      "details": "išsami informacija nežinoma"
+    },
+    "operatorIs": {
+      "withheld": "nerodomas",
+      "private": "privatus"
+    },
+    "kind": {
+      "place": "Vieta",
+      "shop": "Parduotuvė",
+      "pub": "Aludė",
+      "bar": "Baras",
+      "biergarten": "Alaus sodas",
+      "iceCream": "Ledainė",
+      "parcelLocker": "Paštomatas",
+      "postBox": "Pašto dėžutė",
+      "pitch": "Sporto aikštė",
+      "shelter": "Pastogė",
+      "recycling": "Rūšiavimo aikštelė",
+      "information": "Informacijos taškas",
+      "vendingMachine": "Prekybos automatas",
+      "bicycleParking": "Dviračių stovai",
+      "school": "Mokykla",
+      "kindergarten": "Vaikų darželis",
+      "worship": "Maldos vieta"
+    },
     "stay": "stovėjimo trukmė",
     "refused": "ne: {list}",
     "name": {

@@ -2464,7 +2464,36 @@
         "bicycle": "jízdní kola"
       }
     },
-    "near": "Parkoviště poblíž {street}",
+    "unnamed": {
+      "near": "poblíž {street}",
+      "operator": "provozovatel neznámý",
+      "withheld": "provozovatel se nezobrazuje",
+      "private": "soukromý provoz",
+      "details": "podrobnosti nejsou známy"
+    },
+    "operatorIs": {
+      "withheld": "nezobrazuje se",
+      "private": "soukromý"
+    },
+    "kind": {
+      "place": "Místo",
+      "shop": "Obchod",
+      "pub": "Hospoda",
+      "bar": "Bar",
+      "biergarten": "Pivní zahrádka",
+      "iceCream": "Zmrzlinárna",
+      "parcelLocker": "Výdejní box",
+      "postBox": "Poštovní schránka",
+      "pitch": "Hřiště",
+      "shelter": "Přístřešek",
+      "recycling": "Sběrné místo",
+      "information": "Informační bod",
+      "vendingMachine": "Automat",
+      "bicycleParking": "Stojany na kola",
+      "school": "Škola",
+      "kindergarten": "Mateřská škola",
+      "worship": "Místo bohoslužeb"
+    },
     "stay": "doba stání",
     "refused": "ne: {list}",
     "name": {

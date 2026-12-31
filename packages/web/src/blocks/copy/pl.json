@@ -2513,7 +2513,36 @@
         "bicycle": "rowerów"
       }
     },
-    "near": "Parking w pobliżu {street}",
+    "unnamed": {
+      "near": "w pobliżu {street}",
+      "operator": "operator nieznany",
+      "withheld": "operator nie jest pokazywany",
+      "private": "prowadzone prywatnie",
+      "details": "szczegóły nieznane"
+    },
+    "operatorIs": {
+      "withheld": "nie jest pokazywany",
+      "private": "prywatny"
+    },
+    "kind": {
+      "place": "Miejsce",
+      "shop": "Sklep",
+      "pub": "Pub",
+      "bar": "Bar",
+      "biergarten": "Ogródek piwny",
+      "iceCream": "Lodziarnia",
+      "parcelLocker": "Automat paczkowy",
+      "postBox": "Skrzynka pocztowa",
+      "pitch": "Boisko",
+      "shelter": "Wiata",
+      "recycling": "Punkt recyklingu",
+      "information": "Punkt informacyjny",
+      "vendingMachine": "Automat sprzedający",
+      "bicycleParking": "Parking rowerowy",
+      "school": "Szkoła",
+      "kindergarten": "Przedszkole",
+      "worship": "Miejsce kultu"
+    },
     "stay": "czas postoju",
     "refused": "nie: {list}",
     "name": {

@@ -2397,7 +2397,36 @@
         "bicycle": "bicycles"
       }
     },
-    "near": "Car park near {street}",
+    "unnamed": {
+      "near": "near {street}",
+      "operator": "operator unknown",
+      "withheld": "operator not shown",
+      "private": "privately run",
+      "details": "details are unknown"
+    },
+    "operatorIs": {
+      "withheld": "not shown",
+      "private": "private"
+    },
+    "kind": {
+      "place": "Place",
+      "shop": "Shop",
+      "pub": "Pub",
+      "bar": "Bar",
+      "biergarten": "Beer garden",
+      "iceCream": "Ice cream parlour",
+      "parcelLocker": "Parcel locker",
+      "postBox": "Post box",
+      "pitch": "Sports pitch",
+      "shelter": "Shelter",
+      "recycling": "Recycling point",
+      "information": "Information point",
+      "vendingMachine": "Vending machine",
+      "bicycleParking": "Bicycle parking",
+      "school": "School",
+      "kindergarten": "Kindergarten",
+      "worship": "Place of worship"
+    },
     "stay": "length of stay",
     "refused": "not: {list}",
     "name": {

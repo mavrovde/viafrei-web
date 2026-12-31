@@ -2455,7 +2455,36 @@
         "bicycle": "biciclete"
       }
     },
-    "near": "Parcare lângă {street}",
+    "unnamed": {
+      "near": "lângă {street}",
+      "operator": "operator necunoscut",
+      "withheld": "operatorul nu este afișat",
+      "private": "administrat privat",
+      "details": "detalii necunoscute"
+    },
+    "operatorIs": {
+      "withheld": "nu este afișat",
+      "private": "privat"
+    },
+    "kind": {
+      "place": "Loc",
+      "shop": "Magazin",
+      "pub": "Pub",
+      "bar": "Bar",
+      "biergarten": "Grădină de bere",
+      "iceCream": "Gelaterie",
+      "parcelLocker": "Locker pentru colete",
+      "postBox": "Cutie poștală",
+      "pitch": "Teren de sport",
+      "shelter": "Adăpost",
+      "recycling": "Punct de reciclare",
+      "information": "Punct de informare",
+      "vendingMachine": "Automat de vânzare",
+      "bicycleParking": "Parcare pentru biciclete",
+      "school": "Școală",
+      "kindergarten": "Grădiniță",
+      "worship": "Lăcaș de cult"
+    },
     "stay": "durata staționării",
     "refused": "nu: {list}",
     "name": {

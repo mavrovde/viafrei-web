@@ -2398,7 +2398,36 @@
         "bicycle": "biciclette"
       }
     },
-    "near": "Parcheggio vicino a {street}",
+    "unnamed": {
+      "near": "vicino a {street}",
+      "operator": "gestore sconosciuto",
+      "withheld": "gestore non mostrato",
+      "private": "gestione privata",
+      "details": "dettagli sconosciuti"
+    },
+    "operatorIs": {
+      "withheld": "non mostrato",
+      "private": "privato"
+    },
+    "kind": {
+      "place": "Luogo",
+      "shop": "Negozio",
+      "pub": "Pub",
+      "bar": "Bar",
+      "biergarten": "Birreria all’aperto",
+      "iceCream": "Gelateria",
+      "parcelLocker": "Armadietto per pacchi",
+      "postBox": "Cassetta postale",
+      "pitch": "Campo sportivo",
+      "shelter": "Riparo",
+      "recycling": "Punto di riciclaggio",
+      "information": "Punto informazioni",
+      "vendingMachine": "Distributore automatico",
+      "bicycleParking": "Parcheggio biciclette",
+      "school": "Scuola",
+      "kindergarten": "Scuola dell’infanzia",
+      "worship": "Luogo di culto"
+    },
     "stay": "durata della sosta",
     "refused": "no: {list}",
     "name": {

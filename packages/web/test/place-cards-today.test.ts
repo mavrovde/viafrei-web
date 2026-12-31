@@ -137,7 +137,7 @@ describe("OpenStreetMap's car parks: today's compass word and twin rules", () =>
         osmRow(null, 700, 0, false), // no point: kept by its distance
       ],
     );
-    expect(osmLines(html).map((l) => l.split(" · ")[0])).toEqual(["Kaufhof", "Kaufhof", "Kaufhof 2", "Parkplatz"]);
+    expect(osmLines(html).map((l) => l.split(" · ")[0])).toEqual(["Kaufhof", "Kaufhof", "Kaufhof 2", "Parkplatz, nähere Angaben unbekannt"]);
   });
 
   it("today's name rule: the words that say which car park, and their marks", () => {

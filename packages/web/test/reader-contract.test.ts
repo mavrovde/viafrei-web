@@ -30,7 +30,8 @@ function propertiesOf(s: unknown): readonly string[] {
 const READERS: Readonly<Record<string, { readonly of: readonly string[]; readonly own?: readonly string[]; readonly unsent?: readonly string[] }>> = {
   "facts/facts.ts": { of: ["ParkingSite", "OSMCarPark", "MotorwayCarPark", "NeedPlace", "Poi", "ChargingSite", "OSMFuelStation", "FuelStation", "StationStaff", "OpeningTimes", "OpeningException"] },
   "facts/html.ts": { of: [], own: ["free", "paid"] },
-  "facts/name.ts": { of: ["OSMCarPark", "MotorwayCarPark", "Poi", "PoiPicked"] },
+  "facts/kind.ts": { of: [], own: ["amenity", "de", "kind", "needs", "words"] },
+  "facts/name.ts": { of: ["ParkingSite", "OSMCarPark", "MotorwayCarPark", "NeedPlace", "Poi", "PoiPicked", "OSMFuelStation"], own: ["operator_withheld", "operator_private"] },
   "facts/rule.ts": { of: ["OSMCarPark", "MotorwayCarPark", "Poi", "PoiPicked"] },
   "facts/table.ts": { of: [], own: ["charging_station", "fuel", "open", "parking", "payment", "supermarket", "toilets", "wheelchair"] },
   "station/alerts.ts": { of: ["PageSection", "PageAlert"], own: ["service_alerts"] },
@@ -107,8 +108,8 @@ function declarationsOf(file: string): readonly (readonly [string, string])[] {
 const OF_SEVERAL: readonly string[] = [
   // an address in its parts, or beside the row's other fields, whose names differ by the kind
   "facts/facts.ts addressOf: x address,street,houseNo,houseNumber,number,zip,postcode,town,place,addressText",
-  // the facts of every kind of place, of which only a published car park has the days its record was changed and read
-  "facts/facts.ts factsOf: x nearStreet,name,brand,operator,wheelchair,moreFacts,factsStatedOn,factsUpdatedAt,factsReadAt",
+  // a street in its parts, as `addressOf`
+  "facts/name.ts streetOf: a street,number,houseNo,houseNumber",
   // the three kinds of choice, a stop's lines by their group, a catalogue's rows beside its own members
   "station/board-choices.ts boardChoicesOf: x n,mode,value,kind,key,name",
   "station/lines-here.ts lineGroupsOf: g modes,lines",

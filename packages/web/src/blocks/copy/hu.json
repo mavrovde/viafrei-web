@@ -2397,7 +2397,36 @@
         "bicycle": "kerékpárok"
       }
     },
-    "near": "Parkoló {street} közelében",
+    "unnamed": {
+      "near": "{street} közelében",
+      "operator": "az üzemeltető ismeretlen",
+      "withheld": "az üzemeltető nem jelenik meg",
+      "private": "magánüzemeltetésű",
+      "details": "a részletek ismeretlenek"
+    },
+    "operatorIs": {
+      "withheld": "nem jelenik meg",
+      "private": "magán"
+    },
+    "kind": {
+      "place": "Hely",
+      "shop": "Üzlet",
+      "pub": "Kocsma",
+      "bar": "Bár",
+      "biergarten": "Sörkert",
+      "iceCream": "Fagylaltozó",
+      "parcelLocker": "Csomagautomata",
+      "postBox": "Postaláda",
+      "pitch": "Sportpálya",
+      "shelter": "Esőbeálló",
+      "recycling": "Újrahasznosító pont",
+      "information": "Információs pont",
+      "vendingMachine": "Árusító automata",
+      "bicycleParking": "Kerékpártároló",
+      "school": "Iskola",
+      "kindergarten": "Óvoda",
+      "worship": "Imahely"
+    },
     "stay": "parkolási idő",
     "refused": "nem: {list}",
     "name": {

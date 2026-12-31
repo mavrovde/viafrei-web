@@ -2493,7 +2493,36 @@
         "bicycle": "bicykle"
       }
     },
-    "near": "Parkovisko blízko {street}",
+    "unnamed": {
+      "near": "blízko {street}",
+      "operator": "prevádzkovateľ neznámy",
+      "withheld": "prevádzkovateľ sa nezobrazuje",
+      "private": "súkromná prevádzka",
+      "details": "podrobnosti nie sú známe"
+    },
+    "operatorIs": {
+      "withheld": "nezobrazuje sa",
+      "private": "súkromný"
+    },
+    "kind": {
+      "place": "Miesto",
+      "shop": "Obchod",
+      "pub": "Krčma",
+      "bar": "Bar",
+      "biergarten": "Pivná záhrada",
+      "iceCream": "Zmrzlináreň",
+      "parcelLocker": "Balíkový automat",
+      "postBox": "Poštová schránka",
+      "pitch": "Ihrisko",
+      "shelter": "Prístrešok",
+      "recycling": "Zberné miesto",
+      "information": "Informačný bod",
+      "vendingMachine": "Automat",
+      "bicycleParking": "Stojany na bicykle",
+      "school": "Škola",
+      "kindergarten": "Materská škola",
+      "worship": "Miesto bohoslužieb"
+    },
     "stay": "čas státia",
     "refused": "nie: {list}",
     "name": {
