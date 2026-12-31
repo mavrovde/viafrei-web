@@ -279,6 +279,11 @@ export const SETTING_SPECS = {
   stationNeighbours: { env: "WEB_STATION_NEIGHBOURS", def: 8, kind: "int", min: 1, max: 20, usedIn: "features/station/rules.ts `STATION_NEIGHBOURS`", doc: "The most neighbouring stations a station page links, nearest first (GSC 2026-12-21: station pages were reached from the sitemap alone); the nearby read asks one more, the near fragment three times as many (the API's most 60)." },
   agesRepaintMs: { env: "WEB_AGES_REPAINT_MS", def: 30_000, kind: "int", min: 3000, max: 300_000, usedIn: "lib/motorway-filter.ts `AGES_REPAINT_MS` (its scripts' config)", doc: "How often a page repaints its freshness signs' relative ages (\"vor 3 Min.\") in the browser." },
   pagerReloadMs: { env: "WEB_PAGER_RELOAD_MS", def: 1200, kind: "int", min: 120, max: 12_000, usedIn: "lib/card-more.ts `PAGER_RELOAD_MS` (its script's config)", doc: "How long a fold whose card changed under it (a 409) says so before the page reloads." },
+  sharedAssetsKeepDays: { env: "WEB_SHARED_ASSETS_KEEP_DAYS", def: 14, kind: "int", min: 2, max: 90, usedIn: "server/publish-assets.ts `keepDays`", doc: "How long the shared folder keeps the browser files of a release after another one took its place, days." },
+  sharedAssetsPublishMaxMs: { env: "WEB_SHARED_ASSETS_PUBLISH_MAX_MS", def: 20_000, kind: "int", min: 2000, max: 120_000, usedIn: "server/publish-assets.ts `publishMaxMs`", doc: "How long the step that puts a release's browser files into the shared folder may take; then the site starts without it." },
+  sharedAssetsFileMaxBytes: { env: "WEB_SHARED_ASSETS_FILE_MAX_BYTES", def: 2_000_000, kind: "int", min: 200_000, max: 16_000_000, usedIn: "server/shared-assets.ts, server/publish-assets.ts `fileMaxBytes`", doc: "The largest browser file that is put into the shared folder or read from it, bytes." },
+  sharedAssetsReadMs: { env: "WEB_SHARED_ASSETS_READ_MS", def: 1000, kind: "int", min: 100, max: 5000, usedIn: "server/shared-assets.ts `readMs`", doc: "How long a request for another release's browser file waits for the shared folder." },
+  sharedAssetsReadsAtOnce: { env: "WEB_SHARED_ASSETS_READS_AT_ONCE", def: 2, kind: "int", min: 1, max: 3, usedIn: "server/shared-assets.ts `readsAtOnce`", doc: "Reads of the shared folder at once. Node reads files on four threads: at most 3, so that a folder that hangs leaves one for the site's own files." },
 } as const satisfies Readonly<Record<string, SettingSpec>>;
 
 export type SettingKey = keyof typeof SETTING_SPECS;
@@ -401,6 +406,14 @@ export function readMcpUrl(env: Env): string {
     u = null;
   }
   if (u === null || (u.protocol !== "https:" && u.protocol !== "http:") || u.username !== "" || u.password !== "" || u.search !== "" || u.hash !== "") throw new Error(`WEB_MCP_URL must be an http(s) URL without credentials, query or fragment, got '${v}'`);
+  return v;
+}
+
+/** `WEB_SHARED_ASSETS_DIR`, validated: the folder the instances share their browser files in, an absolute path in its plain form; null when unset. */
+export function readSharedAssetsDir(env: Env): string | null {
+  const v = (env["WEB_SHARED_ASSETS_DIR"] ?? "").trim();
+  if (v === "") return null;
+  if (!/^(?:\/\w[\w.-]*)+$/u.test(v)) throw new Error(`WEB_SHARED_ASSETS_DIR must be an absolute path without '.', '..' or a slash at its end, got '${v}'`);
   return v;
 }
 

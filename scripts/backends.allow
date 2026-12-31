@@ -49,6 +49,7 @@ setting  env:CLARITY_PROJECT_ID
 setting  env:CLARITY_ENABLED
 setting  env:INDEXNOW_KEY
 setting  env:GEOIP_FILE
+setting  env:WEB_SHARED_ASSETS_DIR
 setting  env:APP_VERSION
 setting  env:APP_BUILT_AT
 setting  env:ASTRO_NODE_AUTOSTART

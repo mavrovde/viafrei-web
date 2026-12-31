@@ -9,6 +9,7 @@
 #   * /licenses carries LICENSE and NOTICE, byte-identical to this tree's, and the licence texts of the
 #     packages the bundles contain, once: svelte, @microsoft/clarity, astro and zod are looked for by name;
 #   * /app/scripts/geoip-build.mjs builds a VFGEO1 file from the test fixture with no network;
+#   * publish-assets puts the browser files into a volume, and ends well where it may not write;
 #   * the shell answers /healthz, renders /de with no digest behind it (every tile in its error
 #     state, never a missing page), sends a Content-Security-Policy, and answers 404 for a page
 #     that is not in the map.
@@ -27,7 +28,7 @@ fails=0
 ok() { printf '  ✓ %s\n' "$1"; }
 bad() { printf '  ✗ %s\n' "$1"; fails=$((fails + 1)); }
 
-cleanup() { docker rm -f "vfweb-app-$TAG" >/dev/null 2>&1 || true; }
+cleanup() { docker rm -f "vfweb-app-$TAG" >/dev/null 2>&1 || true; docker volume rm -f "vfweb-assets-$TAG" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
 command -v docker >/dev/null || { echo "✗ docker is not on PATH — the smoke cannot run" >&2; exit 2; }
@@ -72,6 +73,15 @@ geo="$(docker run --rm -i "${HARDEN[@]}" --network none --entrypoint sh "$IMAGE"
   'node /app/scripts/geoip-build.mjs --release 2026-10 --out /tmp/g.vfgeo --min-de-ranges 1 >/dev/null && head -c 6 /tmp/g.vfgeo' \
   < "$ROOT/packages/web/test/fixtures/geoip-fixture.csv" || true)"
 [ "$geo" = "VFGEO1" ] && ok "geoip-build.mjs builds a VFGEO1 file from the fixture with no network" || bad "geoip-build.mjs did not build a VFGEO1 file (got '$geo')"
+
+# the step before the site's start, as a deployment runs it: a volume over /srv/web-assets, writable by the image's user
+vol="vfweb-assets-$TAG"
+PUBLISH=(node --conditions=viafrei-dist packages/web/dist/server/entry.mjs publish-assets)
+if docker run --rm "${HARDEN[@]}" --network none -v "$vol:/srv/web-assets" -e WEB_SHARED_ASSETS_DIR=/srv/web-assets "$IMAGE" "${PUBLISH[@]}" 2>/dev/null \
+  && docker run --rm "${HARDEN[@]}" --network none -v "$vol:/srv/web-assets:ro" --entrypoint sh "$IMAGE" -c 'diff -r /app/packages/web/dist/client/_a /srv/web-assets/_a' >/dev/null; then ok "publish-assets puts every browser file into the shared folder, byte for byte"
+else bad "publish-assets did not put the browser files into the shared folder"; fi
+if docker run --rm "${HARDEN[@]}" --network none -v "$vol:/srv/web-assets:ro" -e WEB_SHARED_ASSETS_DIR=/srv/web-assets "$IMAGE" "${PUBLISH[@]}" 2>/dev/null; then ok "publish-assets ends well where it may not write"
+else bad "publish-assets fails where it may not write: the site would not start"; fi
 
 # a throwaway key for the card queries' signatures (WEB_FRAGMENT_KEY): the server does not start without one
 FRAGMENT_KEY="$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"

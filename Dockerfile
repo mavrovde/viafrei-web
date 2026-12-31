@@ -14,6 +14,10 @@
 #                                                 --network none -v DIR:/out IMAGE node /app/scripts/geoip-build.mjs \
 #                                                 --release YYYY-MM --out /out/geoip.vfgeo
 #
+# With `publish-assets` after the entry the same image puts its browser files into the folder the instances share
+# (WEB_SHARED_ASSETS_DIR), and ends: the step a deployment runs before the site, with the volume writable for it alone.
+# /srv/web-assets is the empty place for that volume, owned by the image's user (docs/RELEASING.md).
+#
 # The shell's path and command are the ones viafrei-app's image used (/app, the same entry), so a
 # Deployment moves from that image to this one by its image line. The base is the Node viafrei-app
 # 2.6.17/2.6.18 runs, named literally and pinned by digest in both stages so Dependabot proposes
@@ -73,7 +77,8 @@ FROM mirror.gcr.io/library/node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d
 RUN apk add --no-cache "busybox-binsh>=1.37.0-r32" "busybox>=1.37.0-r32" "libcrypto3>=3.5.10-r0" \
     "libssl3>=3.5.10-r0" "ssl_client>=1.37.0-r32" "tini>=0.19.0-r3" \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
- && addgroup -g 10001 -S viafrei && adduser -u 10001 -S -G viafrei -H -h /tmp viafrei
+ && addgroup -g 10001 -S viafrei && adduser -u 10001 -S -G viafrei -H -h /tmp viafrei \
+ && install -d -o 10001 -g 10001 /srv/web-assets
 WORKDIR /app
 COPY --from=build /src/packages/web/dist ./packages/web/dist
 COPY --from=build /src/packages/web/package.json ./packages/web/package.json
