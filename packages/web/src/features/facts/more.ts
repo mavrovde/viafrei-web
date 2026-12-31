@@ -77,7 +77,8 @@ function accessSaid(lang: Lang, v: string): { readonly flag: "yes" | "no" } | { 
 /** The same in one word of a condition; null for a rule we do not know: the condition then stands as it was stated. */
 function accessWord(lang: Lang, v: string): string | null {
   const said = accessSaid(lang, v);
-  return "flag" in said ? esc(BLOCKS_COPY[lang].facts.value[said.flag]) : own(ACCESS, v) === undefined ? null : said.html;
+  if ("flag" in said) return esc(BLOCKS_COPY[lang].facts.value[said.flag]);
+  return own(ACCESS, v) === undefined ? null : said.html;
 }
 
 /** What a fact is called; null for one the site does not know. */
@@ -86,35 +87,28 @@ export function moreLabel(lang: Lang, name: string): string | null {
   return (name === "park_ride" ? c.place.parking.kind.park_and_ride : own(c.facts.name, name)) ?? null;
 }
 
-/** What a fact says, in the page's words. */
-export function moreSaid(lang: Lang, name: string, v: string | number): Said {
-  const { word, value } = BLOCKS_COPY[lang].facts;
-  const words = String(v).split(";").map((w) => w.trim()).filter((w) => w !== "");
-  const first = words[0];
-  if (first === undefined) return null;
-  if (NUMBERS.has(name)) return /^\d{1,5}$/u.test(first) ? { html: esc(numberFormat(TAGS[lang]).format(Number(first))) } : null;
-  if (TEXTS.has(name)) return { html: nameHtml(listed(words)) };
-  if (name === "kitchen_hours") {
-    const times = timesText(lang, String(v));
-    return { html: times === null ? saidHtml(lang, String(v)) : esc(times) };
-  }
-  if (name === "access_condition") return { html: conditionHtml(lang, String(v), (w) => accessWord(lang, w)) };
-  if (VEHICLES.has(name)) return accessSaid(lang, first);
-  // the facts said in one or some words of a list
-  const lists = new Map<string, Words>([
+/** The words of the facts said in one or some words of a list; undefined for every other fact. */
+function wordList(lang: Lang, name: string): Words | undefined {
+  const { word } = BLOCKS_COPY[lang].facts;
+  return new Map<string, Words>([
     ["parking", word.parking], ["surface", word.surface], ["speciality", word.speciality], ["sport", word.sport], ["religion", word.religion], ["denomination", word.denomination],
     ["social_facility", word.social_facility], ["social_facility_for", word.social_facility_for], ["internet_access", word.internet_access], ["fuels", word.fuels],
-  ]);
-  const list = lists.get(name);
-  if (list !== undefined) {
-    const known = words.flatMap((w) => {
-      const [said, named] = [own(list, same(name, w)), name === "fuels" ? own(FUEL_NAMES, w) : undefined];
-      return said !== undefined ? esc(said) : named !== undefined ? nameHtml(named) : [];
-    });
-    if (known.length > 0) return { html: listed(known) };
-    // internet, and nobody says how, is a plain yes
-    if (name !== "internet_access") return null;
-  }
+  ]).get(name);
+}
+
+/** The words of a list the site knows, a name of its own marked as one; null where it knows none. */
+function listSaid(list: Words, name: string, words: readonly string[]): string | null {
+  const known = words.flatMap((w) => {
+    const said = own(list, same(name, w));
+    if (said !== undefined) return esc(said);
+    const named = name === "fuels" ? own(FUEL_NAMES, w) : undefined;
+    return named === undefined ? [] : nameHtml(named);
+  });
+  return known.length === 0 ? null : listed(known);
+}
+/** A fact whose value is a word of its own kind: yes, no, whom it is for, or one of the page's words. */
+function wordSaid(lang: Lang, name: string, first: string): Said {
+  const { value } = BLOCKS_COPY[lang].facts;
   // a shop in a place of another kind is one, whatever it sells
   const said = name === "shop" && first !== "no" ? "yes" : same(name, first);
   const flag = FLAGS.find((f) => f === said);
@@ -124,6 +118,35 @@ export function moreSaid(lang: Lang, name: string, v: string | number): Said {
   if (KEPT_FOR.has(said)) return accessSaid(lang, said);
   const text = said === "designated" ? undefined : own(value, said);
   return text === undefined ? null : { html: esc(text) };
+}
+/** The facts with a form of their own; undefined for every other. */
+function formSaid(lang: Lang, name: string, v: string, words: readonly string[]): Said | undefined {
+  const first = words[0] ?? "";
+  if (NUMBERS.has(name)) return /^\d{1,5}$/u.test(first) ? { html: esc(numberFormat(TAGS[lang]).format(Number(first))) } : null;
+  if (TEXTS.has(name)) return { html: nameHtml(listed(words)) };
+  if (name === "kitchen_hours") {
+    const times = timesText(lang, v);
+    return { html: times === null ? saidHtml(lang, v) : esc(times) };
+  }
+  if (name === "access_condition") return { html: conditionHtml(lang, v, (w) => accessWord(lang, w)) };
+  return VEHICLES.has(name) ? accessSaid(lang, first) : undefined;
+}
+
+/** What a fact says, in the page's words. */
+export function moreSaid(lang: Lang, name: string, v: string | number): Said {
+  const words = String(v).split(";").map((w) => w.trim()).filter((w) => w !== "");
+  const first = words[0];
+  if (first === undefined) return null;
+  const form = formSaid(lang, name, String(v), words);
+  if (form !== undefined) return form;
+  const list = wordList(lang, name);
+  if (list !== undefined) {
+    const html = listSaid(list, name, words);
+    if (html !== null) return { html };
+    // internet, and nobody says how, is a plain yes
+    if (name !== "internet_access") return null;
+  }
+  return wordSaid(lang, name, first);
 }
 
 /** Every one of the facts the site has words for: those with a value of their own, then the names of those that are, are only, are partly and are not. */
