@@ -977,7 +977,7 @@ describe("release-please.yml makes the page dates of its pull request", () => {
     const dates = job(rp, "dates");
     expect(dates).toContain("    permissions:\n      contents: read\n    steps:\n");
     // main's code over main's pages: nothing of the branch but its map is read, and nothing of it runs
-    expect(dates.match(/^ +ref: .*$/gmu)).toEqual(["          ref: main"]);
+    expect(dates).not.toMatch(/^ +ref:/mu);
     expect(dates).not.toMatch(/git (?:checkout|switch|fetch)|gh pr checkout/u);
     expect(dates.match(/ref=\$branch/gu)).toHaveLength(1);
     expect(dates).toContain("lastmod.ts --check-fresh\n");
