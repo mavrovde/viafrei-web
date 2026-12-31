@@ -66,6 +66,10 @@ describe("a postcode", () => {
 
 describe("a point of interest", () => {
   const poi = { name: "Apotheke", town: "Kassel", ...AT };
+  it("its facts are said by the clock where nobody hands a time in: an old statement names its year", async () => {
+    const p = await placePointOfPickFromApi("poi:4711", "de", { cache: told(fresh({ ...poi, kind: "pharmacy", openingHours: "24/7", factsUpdatedAt: "2015-03-01T00:00:00Z" })).cache });
+    expect(p.kind === "point" ? p.facts : p.kind).toContain("2015");
+  });
   it.each<[string, Row, string]>([
     ["its name with its town", fresh(poi), `Apotheke, Kassel ${POINT}`],
     ["a town of the same name is said once", fresh({ ...poi, town: "Apotheke" }), `Apotheke ${POINT}`],
@@ -121,6 +125,11 @@ describe("the cards at a picked point", () => {
     const t = told({ state: "error" });
     expect(await pickCardsHtml("de", PICK, { cache: t.cache, timeoutMs: 321 }, false)).toBeNull();
     expect(new Set(t.calls.map((c) => c.opt["timeoutMs"]))).toEqual(new Set([321]));
+  });
+  it("what the picked place states of itself stands right under its name, and nothing stands there for one that states nothing", async () => {
+    const at = async (facts?: string): Promise<string> => (await pickCardsHtml("de", { ...PICK, ...(facts === undefined ? {} : { facts }) }, { ...world(), now: () => NOON }, false))!;
+    expect(await at("<p>Tag und Nacht</p>")).toContain('</h2><div class="pcard__osm"><p>Tag und Nacht</p></div>');
+    for (const none of [undefined, ""]) expect(await at(none)).not.toContain('</h2><div class="pcard__osm">');
   });
   it("the fuel prices only for a person: the refusal, the error, or the read with the deadline", async () => {
     const t = told({ state: "error" });

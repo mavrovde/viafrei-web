@@ -126,7 +126,7 @@ export async function pickCardsHtml(lang: Lang, p: Extract<PickFromApi, { kind: 
   const credits = `<div class="place__pick-credits">${unsaidOf(p.read.meta.attribution.length, creditsOf(contextOf(lang, p.read)))}${[...new Set(offers)].join("")}</div>`;
   // the cards always stand in their frame, a section; what the picked place states of itself comes first, right under its name
   const [head, end] = [area.html.indexOf("</h2>") + "</h2>".length, area.html.lastIndexOf("</section>")];
-  return area.html.slice(0, head) + ((p.facts ?? "") === "" ? "" : `<div class="pcard__osm">${p.facts ?? ""}</div>`) + area.html.slice(head, end) + credits + area.html.slice(end);
+  return area.html.slice(0, head) + (p.facts ? `<div class="pcard__osm">${p.facts}</div>` : "") + area.html.slice(head, end) + credits + area.html.slice(end);
 }
 
 /**
