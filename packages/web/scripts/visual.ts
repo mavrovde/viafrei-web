@@ -28,9 +28,9 @@
  * Without a choice every shot is taken, as every night (pages-nightly.yml). A release takes the shots its change reaches
  * (scripts/changed-pages.ts, pre-release.yml), and pictures.yml records those of the pages it is given.
  *
- * Exit 1 names each image over the ratio; exit 2 is "could not check" — no
- * baselines on Linux (the bootstrap: run --update and commit the artifact), a
- * baseline missing for one image, or a size mismatch.
+ * Exit 1 names each image over the ratio, of another size than its baseline, or without one; exit 2 is "could not
+ * check" — no baselines on Linux (the bootstrap: run --update and commit the artifact), a page that never settled, a
+ * stall. A shot that says no outranks one that could not be checked: the night takes a 2 for no finding (night.sh try).
  */
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -49,6 +49,7 @@ import { placePath } from "../src/site/places.js";
 import { PAGES, pathFor, type Lang } from "../src/site/pages.js";
 import TABLE from "../e2e/pages-tested.json" with { type: "json" };
 import { shardArg, shardWalk } from "./shard-arg.js";
+import { PageFault, verdictOf, worst } from "./verdict.js";
 
 /** A person's browser: Playwright's default UA says HeadlessChrome, which the site treats as automation (crawlers.ts) and serves the crawler variant — the fuel board withheld. The shots are of what a person sees. */
 const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -410,6 +411,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`✗ visual: could not check — no baselines in ${BASELINE_DIR}. Bootstrap: run with --update on the runner and commit the images.`);
     process.exit(2);
   }
+  const lines: string[] = [];
+  let code: 0 | 1 | 2 = 0;
   // a stall is a named failure with its phase, never a silent step the job's limit cancels (v0.14.0)
   const stoppers: Array<() => void> = [];
   const watch = progressWatch(VISUAL_STALL_MS, (l) => console.log(l), (phase) => {
@@ -426,7 +429,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       console.log(pending.size === 0 ? "  no request waits for its answer" : `  requests waiting for their answer:\n${[...pending.values()].map((r) => `    ${r}`).join("\n")}`);
       console.log(frames.length === 0 ? "  the page's script: idle (no frame paused within 10 s)" : `  the page's script stood in:\n${frames.map((f) => `    at ${f}`).join("\n")}`);
       for (const stop of stoppers) stop();
-      process.exit(2);
+      for (const l of lines) console.log(l);
+      process.exit(code === 1 ? 1 : 2);
     });
   });
   setInterval(watch.check, 1_000).unref();
@@ -462,8 +466,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const server = await browserServer();
   stoppers.push(server.stop);
   const browser = await chromium.connect(server.ws);
-  const lines: string[] = [];
-  let code: 0 | 1 | 2 = 0;
   let shots = 0;
   const walk = shardWalk(shard);
   const mine = (name: string): boolean => chosen.has(name) && walk.mine();
@@ -492,16 +494,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       return;
     }
     if (!existsSync(join(BASELINE_DIR, name))) {
-      code = 2;
+      code = 1;
       lines.push(`✗ ${name}: no baseline`);
       return;
     }
     const c = compareOnce(name, png);
     if ("why" in c) {
-      code = 2;
+      code = 1;
       lines.push(`✗ ${name}: ${c.why}`);
     } else if (c.ratio > MAX_DIFF_RATIO) {
-      if (code === 0) code = 1; // a size or baseline problem (2) outranks a difference (1)
+      code = 1;
       lines.push(`✗ ${name}: ${(c.ratio * 100).toFixed(3)} % of pixels differ (> ${MAX_DIFF_RATIO * 100} %)`);
     }
   };
@@ -517,7 +519,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       return png;
     } catch (e) {
       if (!(e instanceof Unsettled)) throw e;
-      code = 2;
+      if (code === 0) code = 2;
       lines.push(`✗ ${name}: ${e.message}`);
       return null;
     }
@@ -644,7 +646,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       mark("the navigation"); await page.goto(`http://127.0.0.1:18990${placePath(lang, CITY_SHOT.slug)}`, { waitUntil: "networkidle" });
       await settled(page);
       // a picture without one of the four is no picture of them
-      for (const what of [...CITY_BLOCKS.map(cityRows), CITY_FORECAST]) if ((await page.locator(what).count()) === 0) throw new Error(`the city cards' page does not hold ${what}`);
+      for (const what of [...CITY_BLOCKS.map(cityRows), CITY_FORECAST]) if ((await page.locator(what).count()) === 0) throw new PageFault(`the city cards' page does not hold ${what}`);
       const target = page.locator("#place-cards .place__cards");
       await target.evaluate((cards, keep) => {
         for (const c of cards.querySelectorAll<HTMLElement>("article.pcard")) if (!keep.includes(c.id)) c.style.display = "none";
@@ -657,8 +659,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
   } catch (e) {
-    code = 2;
-    lines.push(`✗ visual: could not check — ${(e as Error).message}`);
+    code = worst(code, verdictOf(e));
+    lines.push(`✗ visual: ${verdictOf(e) === 2 ? "could not check — " : ""}${(e as Error).message}`);
   } finally {
     step("closing");
     await browser.close();
@@ -671,7 +673,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   for (const l of lines) console.log(l);
   // a shard may hold none of a short choice; the choice itself is never empty
-  if (walk.seen() !== chosen.size || shots !== walk.taken()) { code = 2; console.log(`✗ visual: could not check — ${shots} screenshots taken of the shard's ${walk.taken()}, ${walk.seen()} of ${chosen.size} walked`); }
+  if (walk.seen() !== chosen.size || shots !== walk.taken()) {
+    code = worst(code, 2);
+    console.log(`✗ visual: could not check — ${shots} screenshots taken of the shard's ${walk.taken()}, ${walk.seen()} of ${chosen.size} walked`);
+  }
   if (update) console.log(`✓ visual: ${shots} baseline(s) written to ${outDir}`);
   else if (code === 0) console.log(`✓ visual: ${shots} screenshot(s) of shard ${shard.index}/${shard.count} within ${MAX_DIFF_RATIO * 100} % of their Linux baselines`);
   process.exit(code);

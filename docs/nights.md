@@ -23,9 +23,13 @@ nights follow one another: viafrei-database 00:37, viafrei-mcp 02:47, this one, 
   once by itself, in a run of its own. When that is green, the night is green. A night somebody cancelled by hand is not
   repeated by itself.
 - **A red night** opens one issue, "The night is red: …", or comments it while it is open. The next green run closes it.
-- **A red night stops every release**, and so does one that did not run for 48 hours, or never ran. There is no
-  exception: repair it on `main`, repeat the red parts there, and release then. So the first release after a night
-  workflow is new or renamed needs one green run of **both** workflows on `main` first; start them by hand.
+- **A release goes out when it is ready; the nights are its insurance.** It waits for no night. Only a fault a night found
+  stops it, because a known fault is not ready: repair it on `main`, repeat the red parts there, and release then. That
+  holds until a later run is green, however old the finding is and whatever was cut or cancelled since.
+- **Everything else is a notice** in the summary of the release's job, and the release goes on: a night that never ran,
+  is still running, was cut, was cancelled or lost its machine, a check that could not be made (Lighthouse without a score, a scan without
+  a report: exit 2, after one repeat), a last green night older than 48 hours, an answer GitHub
+  does not give.
 
 ```sh
 gh workflow run pages-nightly.yml --ref main                     # a whole night by hand
@@ -37,7 +41,7 @@ there. A whole night by hand, and GitHub's own "Re-run", judge anew on any commi
 run on `main` is repeated, within 48 hours; else start a whole night.
 
 A green night speaks for the commit it ran on. A release may hold changes that no night has seen yet; the next night
-judges them, and a finding then stops the release after.
+judges them, and what it finds then stops the release after.
 
 ## A picture that was meant to change
 

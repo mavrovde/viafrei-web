@@ -5,7 +5,7 @@
 #   gh run download <id> --dir recorded, then copy the PNGs into packages/web/e2e/__screenshots__/linux/ and look at each
 #
 # It compares nothing and is no evidence for a release. A change that reaches every page changes every page's picture: the
-# release looks at a few of them, the night at all, and a red night stops the next release, so record "all" then.
+# release looks at a few of them, the night at all, and a picture it finds changed stops the next release, so record "all" then.
 name: Pictures
 run-name: Pictures of ${{ inputs.pages }}
 

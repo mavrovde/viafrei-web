@@ -47,7 +47,7 @@ In CI the browser tests and pictures of the pages a release touches run before i
 ([What runs at night](docs/nights.md)). No pull request or push runs any of it, so a page change
 is checked here, in the container, before the push (see
 [RELEASING](docs/RELEASING.md#visual-baselines)), or with `gh workflow run pre-release.yml --ref <branch>`.
-A red night stops every release.
+A fault a night found stops every release until it is repaired.
 
 ## Rules the gates hold
 

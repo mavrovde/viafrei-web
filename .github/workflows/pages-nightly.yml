@@ -6,8 +6,8 @@
 #   - by schedule on main, left out when the commit passed already, and by hand:
 #       gh workflow run pages-nightly.yml --ref main
 #   - what was cut by its time limit or lost its machine is repeated once by itself;
-#   - a red night opens one issue, or comments it while it is open, and stops every release until it is green. Repair it
-#     on main, then repeat its red parts there:
+#   - a red night opens one issue, or comments it while it is open, and what it found stops every release until it
+#     is repaired. Repair it on main, then repeat its red parts there:
 #       gh workflow run pages-nightly.yml --ref main -f repeat=<id of the run>
 # When: docs/nights.md. Two crons, for GitHub counts in UTC; in the days between a change of the clocks and the next month
 # the night is an hour off.
@@ -127,7 +127,7 @@ jobs:
         id: visual
         env:
           SHARD: ${{ matrix.shard }}
-        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual -- --shard="$SHARD/2"
+        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" scripts/night.sh try npm run web:visual -- --shard="$SHARD/2"
       # as this run took them: a meant change is committed from here, or recorded by pictures.yml
       - name: The pictures that failed
         if: failure() && steps.visual.outcome == 'failure'
@@ -137,6 +137,10 @@ jobs:
           path: ${{ runner.temp }}/visual-actual
           if-no-files-found: ignore
           retention-days: 7
+      - name: The check could be made
+        env:
+          UNCHECKED: ${{ steps.visual.outputs.unchecked }}
+        run: test -z "$UNCHECKED"
 
   weight:
     name: "Web judged (page weight, latency): weight"
@@ -164,9 +168,15 @@ jobs:
       - name: The site builds
         run: npm run web:build
       - name: Page weight (raw ≤ 700 KB, gzip < 200 KB, 2 requests, no third party)
-        run: npm run web:budget
+        id: budget
+        run: scripts/night.sh try npm run web:budget
       - name: Latency (p95 ≤ 300 ms; slow and hanging tiles inside 2.5 s)
-        run: npm run web:latency
+        id: latency
+        run: scripts/night.sh try npm run web:latency
+      - name: The check could be made
+        env:
+          UNCHECKED: ${{ steps.budget.outputs.unchecked }}${{ steps.latency.outputs.unchecked }}
+        run: test -z "$UNCHECKED"
 
   lighthouse:
     name: "Web judged (Lighthouse): lighthouse"
@@ -195,11 +205,16 @@ jobs:
         run: npm run web:build
       # exit 2 is no judgement: Lighthouse gave no score three times on one page (docs/RELEASING.md); it is asked once more
       - name: Lighthouse (perf ≥ 95, a11y 100, SEO ≥ 95, best ≥ 95, median of 5)
+        id: lighthouse
         run: |
           code=0
           npm run web:lighthouse || code=$?
-          if [[ $code == 2 ]]; then echo "::warning::Lighthouse could not check: asked once more"; code=0; npm run web:lighthouse || code=$?; fi
+          if [[ $code == 2 ]]; then echo "::warning::Lighthouse could not check: asked once more"; code=0; scripts/night.sh try npm run web:lighthouse || code=$?; fi
           exit "$code"
+      - name: The check could be made
+        env:
+          UNCHECKED: ${{ steps.lighthouse.outputs.unchecked }}
+        run: test -z "$UNCHECKED"
 
   scan:
     name: "DAST (OWASP ZAP against the container): scan"
@@ -233,10 +248,13 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+      - name: Pull the scanner
+        run: docker pull --quiet "$(sed -nE 's/^ZAP_IMAGE="([^"]+)"$/\1/p' scripts/zap-scan.sh)"
       - name: ZAP baseline against the shell
+        id: zap
         env:
           IMAGE: viafrei-web:zap
-        run: scripts/zap-scan.sh
+        run: scripts/night.sh try scripts/zap-scan.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -249,6 +267,10 @@ jobs:
         with:
           sarif_file: zap-report/zap.sarif
           category: zap
+      - name: The check could be made
+        env:
+          UNCHECKED: ${{ steps.zap.outputs.unchecked }}
+        run: test -z "$UNCHECKED"
 
   report:
     name: Report the night

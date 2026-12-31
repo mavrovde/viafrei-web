@@ -22,14 +22,15 @@
  * The render-then-fill filler (#564, `lib/fill.ts`) is an INLINE script, so it
  * is no request; its background fetches go to this origin only and exist only
  * for a panel that missed the first render's deadline. A measured page with
- * such a placeholder is "could not check" below, so every page this gate
+ * such a placeholder is red below, so every page this gate
  * passes made ZERO background requests — the count above is the whole first load.
  *
- * Exit 1 names each page over a limit, exit 2 is "could not check" — an empty
- * page list, a page that did not answer, or no stylesheet found at all
- * (PLAYBOOK §5b: a budget over nothing is not a pass). Three more "could not
- * check" cases since v1.8.18, because each makes a page LIGHTER than
- * production and so reads as a pass about markup that never rendered:
+ * Exit 1 names each page over a limit, and each that did not render, for the
+ * answers are our own stand-in's: a page that did not answer 200, one without a
+ * stylesheet, and, because each makes a page LIGHTER than production and so
+ * would read as a pass about markup that never rendered, the cases below. Exit
+ * 2 is "could not check": no page was measured, or the shell did not start
+ * (PLAYBOOK §5b: a budget over nothing is not a pass).
  *   - a content page carrying `class="tile is-error"` (a tile the shell
  *     replaced with its error placeholder — no figure, no credit lines), or
  *     since #564 a LOADING placeholder (`place-fill--loading`:
@@ -83,6 +84,7 @@ import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub, type McpStub } fro
 import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG, AUTOHOF_POINTS } from "../e2e/energy-autohof.js";
 import { energyPath } from "../src/site/energy.js";
 import { startShell } from "../e2e/server.js";
+import { PageFault, ending } from "./verdict.js";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -277,18 +279,16 @@ export function measuredRow(page: PageId, path: string, status: number, html: st
 export function judge(rows: readonly Measured[]): { readonly code: 0 | 1 | 2; readonly lines: readonly string[] } {
   if (rows.length === 0) return { code: 2, lines: ["✗ budget: could not check — no page was measured"] };
   // only the 404 page may answer 404: anywhere else a 404 is a page that did not render
-  const bad = rows.filter((r) => r.status !== 200 && !(r.status === 404 && r.page === "404"));
-  if (bad.length > 0) return { code: 2, lines: bad.map((r) => `✗ budget: could not check — ${r.path} answered ${r.status}`) };
-  const unrendered = [
-    ...rows.filter((r) => r.page !== "404" && r.errorTiles > 0).map((r) => `✗ budget: could not check — ${r.path} carries ${r.errorTiles} error tile(s); a tile that did not render weighs less than production's`),
-    ...rows.filter((r) => r.page === "fuel" && r.boardStations !== BOARD_STATIONS).map((r) => `✗ budget: could not check — ${r.path} carries ${r.boardStations} board stations, not ${BOARD_STATIONS} (16 Länder × ${FUEL_BOARD_PER_LAND})`),
+  // the answers are our own stand-in's, so a page that did not render is the site's fault
+  const lines = [
+    ...rows.filter((r) => r.status !== 200 && !(r.status === 404 && r.page === "404")).map((r) => `✗ budget: ${r.path} answered ${r.status}`),
+    ...rows.filter((r) => r.page !== "404" && r.errorTiles > 0).map((r) => `✗ budget: ${r.path} carries ${r.errorTiles} error tile(s); a tile that did not render weighs less than production's`),
+    ...rows.filter((r) => r.page === "fuel" && r.boardStations !== BOARD_STATIONS).map((r) => `✗ budget: ${r.path} carries ${r.boardStations} board stations, not ${BOARD_STATIONS} (16 Länder × ${FUEL_BOARD_PER_LAND})`),
     ...rows.flatMap((r) => {
       const short = r.cards === undefined ? [] : [...lighterThanProfile(r.cards), ...(r.crossings === undefined ? [] : crossingsOffProfile(r.crossings))];
-      return short.length === 0 ? [] : [`✗ budget: could not check — ${r.path} is lighter than production (${MOTORWAY_PROFILE.measured}): ${short.join(", ")}`];
+      return short.length === 0 ? [] : [`✗ budget: ${r.path} is lighter than production (${MOTORWAY_PROFILE.measured}): ${short.join(", ")}`];
     }),
   ];
-  if (unrendered.length > 0) return { code: 2, lines: unrendered };
-  const lines: string[] = [];
   for (const r of rows) {
     const why: string[] = [];
     const rawMax = Math.min(LIMITS.rawHtml, r.rawMax ?? LIMITS.rawHtml);
@@ -360,11 +360,32 @@ export async function personPage(base: string, doc: string): Promise<{ readonly 
   if (m === null) return { html: doc, extraGzip: 0 };
   const res = await fetch(`${base}/fragment/place-cards?${m[1]!.replaceAll("&amp;", "&")}`, { headers: PERSON_FETCH });
   const cards = await res.text();
-  if (res.status !== 200 || !cards.startsWith('<section class="place" id="place-cards"')) throw new Error(`the cards' fragment answered ${String(res.status)} without the cards`);
+  if (res.status !== 200 || !cards.startsWith('<section class="place" id="place-cards"')) throw new PageFault(`the cards' fragment answered ${String(res.status)} without the cards`);
   return { html: doc.replace(CARDS_FRAMES, () => cards), extraGzip: gzipSync(cards).length };
 }
 
-async function measure(base: string, page: PageId, path: string, cache: Map<string, number>, as: MeasureAs = {}): Promise<Measured> {
+/**
+ * Why a page did not render as production serves it, or null: each case makes it lighter than production's, so its
+ * weight would read as a pass about markup that never rendered. `html` is the page a person ends with (`personPage`).
+ */
+export function renderFault(page: PageId, path: string, status: number, html: string, as: MeasureAs = {}): string | null {
+  const name = `${path}${as.label ?? ""}`;
+  if (subresources(html).css.length === 0) return `${path}: no stylesheet in the page (HTTP ${String(status)}) — the shell did not render`;
+  // A rung measured without its block would weigh less than production's: refuse it.
+  if (as.expect !== undefined && !as.expect.test(html)) return `${name}: the place block did not render`;
+  if (as.around === true && !AROUND_BLOCK.test(html)) return `${name}: the around block did not render`;
+  // an index without its overview map (since #1183 the figure carries the live map's `lmap` class beside the two, so
+  // the class list is matched by its head).
+  if (page === "motorways" && as.label === undefined && !/class="motorway__map motorway-overview(?: [^"]*)?"/.test(html)) return `${path}: the index's overview map did not render`;
+  if (page !== "start" || as.label?.startsWith(PLACE_PAGE.label) === true) return null;
+  // 2.1.16 (#716 C1): a home without its motorway catalogue; #744: one without its live answers.
+  if (!/id="motorway-top"/.test(html)) return `${name}: the home's motorway block did not render`;
+  if (!/<figure class="sign[^"]*" data-live="1"/.test(html)) return `${name}: the Wegweiser carries no live answer`;
+  const paired = (html.match(/class="qa-answer live-ask__answer/g) ?? []).length;
+  return paired < 3 ? `${name}: ${String(paired)} live answer(s) in the Heute strip, 3 expected` : null;
+}
+
+export async function measure(base: string, page: PageId, path: string, cache: Map<string, number>, as: MeasureAs = {}): Promise<Measured> {
   const res = await fetch(base + path, { redirect: "manual", headers: as.ip === undefined ? {} : { "x-forwarded-for": as.ip } });
   const doc = await res.text();
   const { css, js } = subresources(doc);
@@ -378,20 +399,8 @@ async function measure(base: string, page: PageId, path: string, cache: Map<stri
     if (!cache.has(u)) cache.set(u, gzipSync(Buffer.from(await (await fetch(base + u)).arrayBuffer())).length);
     gz += cache.get(u)!;
   }
-  if (css.length === 0) throw new Error(`${path}: no stylesheet in the page — the shell did not render`);
-  // A rung measured without its block would weigh less than production's: refuse it.
-  if (as.expect !== undefined && !as.expect.test(html)) throw new Error(`${path}${as.label ?? ""}: the place block did not render`);
-  if (as.around === true && !AROUND_BLOCK.test(html)) throw new Error(`${path}${as.label ?? ""}: the around block did not render`);
-  // 2.1.16 (#716 C1): a home measured without its motorway catalogue would weigh less than production's; an index without its overview map too
-  // (since #1183 the figure carries the live map's `lmap` class beside the two, so the class list is matched by its head).
-  if (page === "start" && as.label?.startsWith(" [place page]") !== true && !/id="motorway-top"/.test(html)) throw new Error(`${path}${as.label ?? ""}: the home's motorway block did not render`);
-  if (page === "motorways" && as.label === undefined && !/class="motorway__map motorway-overview(?: [^"]*)?"/.test(html)) throw new Error(`${path}: the index's overview map did not render`);
-  // #744: a home without its live answers weighs less than production's.
-  if (page === "start" && as.label?.startsWith(" [place page]") !== true) {
-    if (!/<figure class="sign[^"]*" data-live="1"/.test(html)) throw new Error(`${path}${as.label ?? ""}: the Wegweiser carries no live answer`);
-    const paired = (html.match(/class="qa-answer live-ask__answer/g) ?? []).length;
-    if (paired < 3) throw new Error(`${path}${as.label ?? ""}: ${String(paired)} live answer(s) in the Heute strip, 3 expected`);
-  }
+  const fault = renderFault(page, path, res.status, html, as);
+  if (fault !== null) throw new PageFault(fault);
   return measuredRow(page, path, res.status, html, gz, thirdParty, as);
 }
 
@@ -438,12 +447,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     GOOGLE_TAG: "G-budgetprobe",
     ...SHELL_SWITCHES,
   });
-  let code: 0 | 1 | 2 = 2;
+  const rows: Measured[] = [];
+  let met: unknown;
   try {
     // the shell holds the examples from its first pass on, as a running site does; measured before it, a home is lighter
     await examplesHeld(`http://127.0.0.1:${port}`, mcp);
     const cache = new Map<string, number>();
-    const rows: Measured[] = [];
     for (const p of PAGES) for (const lang of LIVE_LANGS) rows.push(await measure(`http://127.0.0.1:${port}`, p.id, pathFor(p.id, lang), cache));
     for (const lang of LIVE_LANGS) for (const r of RUNGS) rows.push(await measure(`http://127.0.0.1:${port}`, "start", pathFor("start", lang), cache, r));
     for (const lang of LIVE_LANGS) rows.push(await measure(`http://127.0.0.1:${port}`, "start", placePath(lang, "koeln"), cache, PLACE_PAGE));
@@ -463,16 +472,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
           profile: true,
         }),
       );
-    for (const r of rows) console.log(`  ${r.path.padEnd(34)} raw ${String(r.rawHtml).padStart(6)} B  gzip ${String(r.gzipTotal).padStart(6)} B  req ${r.requests}`);
-    const v = judge(rows);
-    for (const l of v.lines) console.log(l);
-    code = v.code;
   } catch (e) {
-    console.log(`✗ budget: could not check — ${(e as Error).message}`);
+    met = e;
   } finally {
     shell.kill();
     await close();
     rmSync(geoDir, { recursive: true, force: true });
   }
-  process.exit(code);
+  // also what was measured before an error is judged
+  for (const r of rows) console.log(`  ${r.path.padEnd(34)} raw ${String(r.rawHtml).padStart(6)} B  gzip ${String(r.gzipTotal).padStart(6)} B  req ${r.requests}`);
+  process.exit(ending("budget", met, judge(rows), console.log));
 }
