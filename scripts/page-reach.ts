@@ -112,7 +112,7 @@ export function readGraph(root: string): Graph {
     }
     for (const f of fragments) {
       const address = f.slice(FRAGMENTS.length).replace(/\.ts$/u, "");
-      if (f !== file && new RegExp(`(?<!pages)/fragment/${address.replace(/\./gu, "\\.")}(?![\\w.-])`, "u").test(source)) link(f, file);
+      if (f !== file && new RegExp(`(?<!pages)/fragment/${address.replace(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`)}(?![\\w.-])`, "u").test(source)) link(f, file);
     }
   }
   return { files, usedBy, text };

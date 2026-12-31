@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
 import { allShots, chosenShots, BOARD_SHOTS, CHARGING_FILTER_SHOT, chargingFilterShotName, CITY_SHOT, cityShotName, MAX_DIFF_RATIO, MENUS, MENU_WIDTHS, QUIET_ROAD, QUIET_WIDTHS, RELATED_ROAD, RELATED_SHOTS, RELATED_WIDTHS, STEADY_TRIES, boardShotName, compare, menuShotName, quietShotName, relatedShotName, shotName, steadyShot, Unsettled, VISUAL_STALL_MS, progressWatch } from "../scripts/visual.js";
@@ -68,7 +69,10 @@ describe("the visual gate's comparison (#381 item 6) — planted differences", (
 describe("the shots a run takes", () => {
   const names = (argv: readonly string[]): string[] => [...chosenShots(argv)].sort();
   it("are, without a choice, exactly the committed baselines", () => {
-    const committed = readdirSync(new URL("../e2e/__screenshots__/linux/", import.meta.url)).filter((f) => f.endsWith(".png"));
+    // as git has them: CI's unit job does not check the pictures out
+    const listed = execFileSync("git", ["ls-files", "e2e/__screenshots__/linux/"], { cwd: new URL("..", import.meta.url), encoding: "utf8" });
+    const committed = listed.split("\n").filter((f) => f.endsWith(".png")).map((f) => f.slice(f.lastIndexOf("/") + 1));
+    expect(committed.length).toBeGreaterThan(0);
     expect(names([])).toEqual(committed.sort());
     expect(new Set(allShots().map((s) => s.name)).size).toBe(allShots().length);
   });
