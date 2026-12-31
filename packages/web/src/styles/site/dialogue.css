@@ -11,7 +11,7 @@
 .news-entry__asklabel { color: var(--fg-muted); }
 .news-entry__foot { font-size: var(--fs-0); }
 .news-badge { display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-pill); font-size: var(--fs-0); font-weight: var(--weight-strong); }
-.news-badge--new { background: var(--ok-bg); color: var(--ok); }
+.news-badge--new, .news-badge--better { background: var(--ok-bg); color: var(--ok); }
 .news-badge--plan { background: var(--accent-soft); color: var(--fg); }
 .news-badge--traffic { background: var(--works-bg); color: var(--on-works); }
 .news-traffic--none, .news-traffic--error { color: var(--fg-muted); }

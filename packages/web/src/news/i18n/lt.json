@@ -1,4 +1,84 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Automobilių aikštelės: darbo laikas, mokesčiai ir įvažiavimo aukštis",
+    "body": "Prie daugelio aikštelių dabar rodome daugiau to, ką nurodo miestai ir operatoriai: darbo laiką, mokesčius, įvažiavimo aukštį ir svetainę. Jei ko nors trūksta, tų duomenų neturime.",
+    "ask": "Kiek kainuoja aikštelė Zentrum Oberwiehre Freiburge ir kokio aukščio gali būti mano automobilis?"
+  },
+  "tanken-laden-orte": {
+    "title": "Atskiri degalų ir įkrovimo puslapiai daugeliui vietovių",
+    "body": "Daug miestų ir savivaldybių dabar turi po vieną puslapį apie degalus ir vieną apie įkrovimą. Įkrovimo puslapis rodo, kokios yra stotelės, kaip greitai jos įkrauna ir kiek tai kainuoja, jei operatorius nurodo kainą. Įkrovimo apžvalga veda į didžiausius miestus.",
+    "ask": "Kur Leipcige galiu įkrauti bent 150 kW galia?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Daugiau aikštelių ir kas jose gali statyti",
+    "body": "Be miestų aikštelių, ViaFrei dabar rodo ir aikšteles iš OpenStreetMap. Prie jų parašyta, ar jos viešos, privačios, tik klientams, ar tik su leidimu, jei tai įrašyta. Kiek vietų laisva, OpenStreetMap nenurodo.",
+    "ask": "Kur galiu pastatyti automobilį Miunsteryje ir kurios aikštelės skirtos tik klientams?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "Apie ViaFrei: naujas puslapis, 22 kalbomis",
+    "body": "Naujas puslapis pasako, ką daro ViaFrei, iš kur gaunami duomenys, kiek jie nauji ir kur galite pranešti apie klaidą. Svetainė veikia 22 kalbomis, dauguma jų išversta automatiškai.",
+    "ask": "Ar gali lenkiškai pasakyti, kokia dabar padėtis A7 kelyje?"
+  },
+  "haltestellen-feste-adresse": {
+    "title": "Stotelės: puslapiai, kurių adresas nesikeičia",
+    "body": "Stotelės puslapis dabar išlaiko savo adresą ir pasikeitus tvarkaraščiui. Jis rodo artimiausius išvykimus ir vėlavimą ten, kur vežėjai jį praneša.",
+    "ask": "Kuris tramvajus kitas išvyksta iš Manheimo pagrindinės stoties ir ar jis važiuoja laiku?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Pastatyti ir pataisyti dviratį, dalytis automobiliais ir dviračiais",
+    "body": "ViaFrei dabar žino dviračių stovus Karlsrūhėje, Rostoke ir prie Badeno-Viurtembergo stotelių, taisymo vietas Augsburge ir Freiburge bei dalijimosi automobiliais stoteles Hamburge. nextbike ir Donkey Republic nuomojami dviračiai yra kaip ir anksčiau. Ar stovas laisvas, miestai neskelbia.",
+    "ask": "Kur galiu pastatyti dviratį prie Marktplatz Karlsrūhėje?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Vietos neįgaliesiems dar šešiuose miestuose",
+    "body": "Bylefelde, Freiburge, Hamburge, Kelne, Noise ir Ulme ViaFrei dabar nurodo gatvėje esančias vietas neįgaliesiems, jų padėtį ir, jei pateikta, skaičių. Naujos ir kemperių vietos Karlsrūhėje bei Rothenburg ob der Tauber. Ar vieta šiuo metu laisva, šie miestai neskelbia.",
+    "ask": "Kur Bylefelde prie stoties yra vietų neįgaliesiems?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "Sunkvežimiams: draudimai, aukštis ir masė",
+    "body": "Prie kelio darbų dabar nurodyta, kokio pločio dar yra važiuojamoji dalis arba kokia masė tebėra leidžiama, jei leidėjas tai pateikia. Naujos ir sunkvežimių draudimo zonos bei pirmenybiniai maršrutai Drezdene, greta Šiaurės Reino-Vestfalijos ir Brėmeno taisyklių. Visada galioja ženklai vietoje.",
+    "ask": "Kokie aukščio ir masės apribojimai galioja sunkvežimiams Dortmundo centre?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Kelio darbai Bochume, Norderštete, Rostoke ir Vėzelyje",
+    "body": "ViaFrei dabar rodo ir darbus bei uždarymus, kuriuos šie keturi miestai skelbia patys, su laikotarpiu ir uždarymo rūšimi, jei nurodyta. Prie daugelio kitų darbų dabar parašyta ir kas juos užsakė.",
+    "ask": "Kurios gatvės Rostoke šiuo metu uždarytos?"
+  },
+  "verkehr-gezaehlt-winterdienst": {
+    "title": "Suskaičiuotas eismas, žiemos priežiūra ir vietos turistiniams autobusams",
+    "body": "ViaFrei dabar pasako, kiek transporto priemonių Hamburgas užfiksuoja savo skaičiavimo vietose ir kas šią valandą įprasta Berlyno matavimo vietose. Taip pat rodomos gatvės su žiemos priežiūra Karlsrūhėje ir vietos turistiniams autobusams Hamburge.",
+    "ask": "Kiek transporto priemonių dabar suskaičiuojama Hamburgo centre?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Įkrovimas: daugiau operatorių, dažnai su dabartine būsena",
+    "body": "Nauji yra, be kitų, Stadtwerke Leipzig, Virta, EVRY, LADE ir PUMP įkrovimo taškai, dažnai su nuoroda, ar jie laisvi, ar užimti. Prie kiekvienos būsenos yra jos laikas; jei ji sena, tai irgi parašyta.",
+    "ask": "Kurios įkrovimo stotelės Leipcigo centre dabar laisvos?"
+  },
+  "seiten-seltener-ueberlastet": {
+    "title": "Puslapiai gerokai rečiau atsisako atsakyti",
+    "body": "Pastaruoju metu kai kurie puslapiai bangomis rodė tik pranešimą, kad ViaFrei perkrauta. Gruodžio 31 d. radome priežastį ir ją pašalinome; nuo tada tai nutinka gerokai rečiau. Visiškai to atmesti negalime.",
+    "ask": "Kokia dabar padėtis A3 kelyje?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Ko trūksta, tas pasakoma",
+    "body": "Jei kortelė negalėjo ko nors įkelti, dabar ji tai pasako, užuot atrodžiusi tuščia, lyg nieko nebūtų. Senesni degalų ir įkrovimo puslapių adresai veda į dabartinį puslapį; jei puslapio nebėra, tai ten parašyta.",
+    "ask": "Kas dabar uždaryta Achene ir kelinto laiko tie duomenys?"
+  },
+  "suche-nach-allem": {
+    "title": "Viena paieška viskam",
+    "body": "Planuojame paiešką, kuri kartu randa degalines, stoteles, parduotuves ir vietoves: pagal pavadinimą arba pagal vietos rūšį, pavyzdžiui, „vaistinė“ ar „padangos“, ir daugeliu kalbų.",
+    "ask": "Kur Kaselyje rasti padangų dirbtuves?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "Ilgiausi uždarymai, su pradžia ir pabaiga",
+    "body": "Planuojame ilgiausius uždarymus visur rodyti vienodai: ilgiausią pirmą, o prie kiekvieno – nuo kada iki kada jis galioja. Jei leidėjas pabaigos nenurodo, tai irgi turi būti parašyta.",
+    "ask": "Kuris greitkelio uždarymas Bavarijoje trunka ilgiausiai ir nuo kada iki kada?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "Persikelia ir likę šaltiniai",
+    "body": "Daugumą šaltinių jau skaitome nauju būdu. Planuojame perkelti ir likusius, kad visų šaltinių sutrikimus pastebėtume vienodai greitai.",
+    "ask": "Kelinto laiko yra duomenys apie kelio darbus Hesene?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Greičio kontrolės vietos autostradų puslapiuose",
     "body": "Autostrados puslapis ir jos sankryžų puslapiai dabar rodo ir paskelbtas greičio kontrolės vietas palei maršrutą, kiekvieną su sankryža, kuriai ji priskirta, – iš oficialių miestų sąrašų, o ten, kur joks miestas sąrašo neskelbia, – iš OpenStreetMap. Duomenys skirti tik planuoti prieš kelionę arba sustojus; kortelėje pateikiama pastaba pagal § 23 Abs. 1c StVO.",

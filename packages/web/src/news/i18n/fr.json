@@ -1,4 +1,84 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Parkings : horaires, tarifs et hauteur maximale",
+    "body": "De nombreux parkings affichent désormais davantage de ce qu’indiquent les villes et les exploitants : horaires, tarifs, hauteur maximale et site web. Quand une information manque, c’est que nous ne l’avons pas.",
+    "ask": "Combien coûte le parking Zentrum Oberwiehre à Fribourg-en-Brisgau, et quelle hauteur maximale pour ma voiture ?"
+  },
+  "tanken-laden-orte": {
+    "title": "Des pages consacrées au carburant et à la recharge pour de nombreuses villes",
+    "body": "De nombreuses villes et communes ont désormais une page pour le carburant et une pour la recharge. Celle de la recharge montre les stations, leur puissance et le prix, si l’exploitant l’indique. Une vue d’ensemble de la recharge mène aux plus grandes villes.",
+    "ask": "Où puis-je recharger à 150 kW au moins à Leipzig ?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Plus de parkings, et qui peut s’y garer",
+    "body": "En plus des parkings publiés par les villes, ViaFrei montre désormais ceux d’OpenStreetMap. Il est précisé s’ils sont publics, privés, réservés aux clients ou soumis à autorisation, lorsque cela est renseigné. OpenStreetMap n’indique pas le nombre de places libres.",
+    "ask": "Où puis-je me garer à Münster, et quels parkings sont réservés aux clients ?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "À propos de ViaFrei : une nouvelle page, en 22 langues",
+    "body": "Une nouvelle page explique ce que fait ViaFrei, d’où viennent les données, si elles sont récentes et où signaler une erreur. Le site existe en 22 langues, la plupart traduites automatiquement.",
+    "ask": "Peux-tu me dire en polonais quelle est la situation sur l’A7 en ce moment ?"
+  },
+  "haltestellen-feste-adresse": {
+    "title": "Arrêts : des pages dont l’adresse ne change plus",
+    "body": "La page d’un arrêt garde désormais son adresse même quand les horaires changent. Elle montre les prochains départs, et le retard lorsque les transporteurs le communiquent.",
+    "ask": "Quel est le prochain tram à la gare centrale de Mannheim, et est-il à l’heure ?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Garer et réparer son vélo, partager voitures et vélos",
+    "body": "ViaFrei connaît désormais des stationnements vélo à Karlsruhe, à Rostock et aux arrêts du Bade-Wurtemberg, des stations de réparation à Augsbourg et à Fribourg-en-Brisgau, et des stations de voitures partagées à Hambourg. Les vélos en libre-service de nextbike et Donkey Republic restent présents. Les villes ne publient pas si un emplacement vélo est libre.",
+    "ask": "Où puis-je garer mon vélo près de la Marktplatz à Karlsruhe ?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Places pour personnes handicapées dans six villes de plus",
+    "body": "Pour Bielefeld, Fribourg-en-Brisgau, Hambourg, Cologne, Neuss et Ulm, ViaFrei indique désormais les places de rue réservées aux personnes handicapées, avec leur emplacement et, si c’est précisé, leur nombre. Des emplacements pour camping-cars à Karlsruhe et à Rothenburg ob der Tauber sont aussi nouveaux. Ces villes ne publient pas si une place est libre.",
+    "ask": "Où y a-t-il des places pour personnes handicapées près de la gare de Bielefeld ?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "Pour les poids lourds : interdictions, hauteurs et poids",
+    "body": "Un chantier indique désormais la largeur de chaussée restante ou le poids encore autorisé, si l’éditeur les précise. Les zones interdites aux poids lourds et les itinéraires prioritaires de Dresde sont également nouveaux, à côté des règles de Rhénanie-du-Nord-Westphalie et de Brême. Seule la signalisation sur place fait foi.",
+    "ask": "Quelles limites de hauteur et de poids s’appliquent aux poids lourds dans le centre de Dortmund ?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Chantiers à Bochum, Norderstedt, Rostock et Wesel",
+    "body": "ViaFrei montre désormais aussi les chantiers et fermetures que ces quatre villes publient elles-mêmes, avec la période et le type de fermeture lorsqu’ils sont indiqués. Beaucoup d’autres chantiers précisent maintenant aussi qui les a commandés.",
+    "ask": "Quelles rues de Rostock sont fermées en ce moment ?"
+  },
+  "verkehr-gezaehlt-winterdienst": {
+    "title": "Trafic compté, service hivernal et places pour autocars",
+    "body": "ViaFrei indique désormais combien de véhicules Hambourg mesure à ses points de comptage et ce qui est habituel à cette heure aux points de mesure de Berlin. S’y ajoutent les rues avec service hivernal à Karlsruhe et des places pour autocars à Hambourg.",
+    "ask": "Combien de véhicules sont comptés en ce moment dans le centre de Hambourg ?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Recharge : d’autres exploitants, souvent avec l’état actuel",
+    "body": "Des points de recharge de Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP et d’autres sont nouveaux, souvent avec l’indication libre ou occupé. Chaque état porte son heure ; s’il est ancien, c’est précisé aussi.",
+    "ask": "Quelles stations de recharge du centre de Leipzig sont libres en ce moment ?"
+  },
+  "seiten-seltener-ueberlastet": {
+    "title": "Des pages nettement moins souvent indisponibles",
+    "body": "Ces derniers temps, certaines pages n’affichaient, par vagues, qu’un message disant que ViaFrei était surchargé. Le 31 décembre, nous avons trouvé la cause et l’avons corrigée ; depuis, cela arrive nettement moins souvent. Nous ne pouvons pas l’exclure tout à fait.",
+    "ask": "Quelle est la situation sur l’A3 en ce moment ?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Ce qui manque est dit",
+    "body": "Si une fiche n’a pas pu charger une information, elle le dit désormais, au lieu de paraître vide comme s’il n’y avait rien. Les anciennes adresses des pages carburant et recharge mènent à la page actuelle ; si une page n’existe plus, c’est indiqué.",
+    "ask": "Qu’est-ce qui est fermé à Aix-la-Chapelle en ce moment, et de quand datent les informations ?"
+  },
+  "suche-nach-allem": {
+    "title": "Une seule recherche pour tout",
+    "body": "Nous prévoyons une recherche qui trouve ensemble stations-service, arrêts, magasins et localités : par nom ou par type de lieu, comme « pharmacie » ou « pneus », et dans de nombreuses langues.",
+    "ask": "Où trouver un garage pour pneus à Kassel ?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "Les fermetures les plus longues, avec début et fin",
+    "body": "Nous prévoyons de montrer partout de la même façon les fermetures les plus longues : la plus longue d’abord et, pour chacune, de quand à quand elle s’applique. Si l’éditeur ne donne pas de fin, ce sera dit aussi.",
+    "ask": "Quelle fermeture d’autoroute en Bavière dure le plus longtemps, et de quand à quand ?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "Les autres sources suivront",
+    "body": "Nous lisons déjà la plupart des sources d’une nouvelle manière. Nous prévoyons d’y faire passer aussi les autres, afin de remarquer les pannes aussi vite pour toutes.",
+    "ask": "De quand datent les informations sur les chantiers en Hesse ?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Contrôles de vitesse sur les pages des autoroutes",
     "body": "La page d'une autoroute et les pages de ses échangeurs affichent désormais aussi les emplacements publiés de contrôle de vitesse le long du trajet, chacun avec l'échangeur auquel il est rattaché — d'après les listes officielles des villes et, là où aucune ville n'en publie, d'après OpenStreetMap. Ces informations servent uniquement à préparer le trajet avant le départ ou pendant un arrêt ; la carte porte l'avertissement prévu par le § 23 Abs. 1c StVO.",

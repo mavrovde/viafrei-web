@@ -1,4 +1,84 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Autostāvvietas: darba laiks, maksa un iebrauktuves augstums",
+    "body": "Pie daudzām autostāvvietām tagad rādām vairāk no tā, ko norāda pilsētas un operatori: darba laiku, maksu, iebrauktuves augstumu un tīmekļa vietni. Ja kaut kā trūkst, mums šo datu nav.",
+    "ask": "Cik maksā autostāvvieta Zentrum Oberwiehre Freiburgā, un cik augsts drīkst būt mans auto?"
+  },
+  "tanken-laden-orte": {
+    "title": "Savas lapas degvielai un uzlādei daudzām vietām",
+    "body": "Daudzām pilsētām un pašvaldībām tagad ir viena lapa par degvielu un viena par uzlādi. Uzlādes lapa rāda, kādas stacijas ir, cik ātri tās uzlādē un cik tas maksā, ja operators norāda cenu. Uzlādes pārskats ved uz lielākajām pilsētām.",
+    "ask": "Kur Leipcigā varu uzlādēt ar vismaz 150 kW?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Vairāk stāvvietu, un kas tur drīkst novietot auto",
+    "body": "Līdzās pilsētu autostāvvietām ViaFrei tagad rāda arī stāvvietas no OpenStreetMap. Pie tām norādīts, vai tās ir publiskas, privātas, tikai klientiem vai tikai ar atļauju, ja tas ir ierakstīts. Cik vietu ir brīvas, OpenStreetMap nenorāda.",
+    "ask": "Kur varu novietot auto Minsterē, un kuras stāvvietas ir tikai klientiem?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "Par ViaFrei: jauna lapa 22 valodās",
+    "body": "Jauna lapa pastāsta, ko dara ViaFrei, no kurienes nāk dati, cik tie ir svaigi un kur varat ziņot par kļūdu. Vietne ir pieejama 22 valodās, vairums ir mašīntulkojumi.",
+    "ask": "Vai vari man poliski pateikt, kāda pašlaik ir situācija uz A7?"
+  },
+  "haltestellen-feste-adresse": {
+    "title": "Pieturas: lapas, kuru adrese paliek",
+    "body": "Pieturas lapa tagad saglabā savu adresi arī pēc saraksta maiņas. Tā rāda nākamos atiešanas laikus un kavēšanos tur, kur pārvadātāji to ziņo.",
+    "ask": "Kurš tramvajs nākamais atiet no Manheimas galvenās stacijas, un vai tas ir laikā?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Novietot un salabot velosipēdu, koplietot auto un velosipēdus",
+    "body": "ViaFrei tagad zina velosipēdu novietnes Karlsrūē, Rostokā un pie pieturām Bādenē-Virtembergā, remonta stacijas Augsburgā un Freiburgā un koplietošanas auto stacijas Hamburgā. nextbike un Donkey Republic nomas velosipēdi ir kā līdz šim. Vai novietne ir brīva, pilsētas nepublicē.",
+    "ask": "Kur varu novietot velosipēdu pie Marktplatz Karlsrūē?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Stāvvietas cilvēkiem ar invaliditāti vēl sešās pilsētās",
+    "body": "Bīlefeldē, Freiburgā, Hamburgā, Ķelnē, Noisā un Ulmā ViaFrei tagad norāda ielas stāvvietas cilvēkiem ar invaliditāti, to atrašanās vietu un, ja norādīts, skaitu. Jaunas ir arī kemperu vietas Karlsrūē un Rothenburg ob der Tauber. Vai vieta pašlaik ir brīva, šīs pilsētas nepublicē.",
+    "ask": "Kur Bīlefeldē pie stacijas ir stāvvietas cilvēkiem ar invaliditāti?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "Kravas auto: aizliegumi, augstums un masa",
+    "body": "Pie ceļu darbiem tagad norādīts, cik plata vēl ir brauktuve vai kāda masa joprojām ir atļauta, ja izdevējs to sniedz. Jaunas ir arī kravas auto aizlieguma zonas un prioritārie maršruti Drēzdenē, līdzās Ziemeļreinas-Vestfālenes un Brēmenes noteikumiem. Vienmēr ir spēkā zīmes uz vietas.",
+    "ask": "Kādi augstuma un masas ierobežojumi ir spēkā kravas auto Dortmundes centrā?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Ceļu darbi Bohumā, Norderštetē, Rostokā un Vēzelē",
+    "body": "ViaFrei tagad rāda arī darbus un slēgumus, ko šīs četras pilsētas publicē pašas, ar periodu un slēguma veidu, ja tie norādīti. Pie daudziem citiem darbiem tagad ir arī teikts, kas tos pasūtījis.",
+    "ask": "Kuras ielas Rostokā pašlaik ir slēgtas?"
+  },
+  "verkehr-gezaehlt-winterdienst": {
+    "title": "Saskaitītā satiksme, ziemas dienests un vietas tūristu autobusiem",
+    "body": "ViaFrei tagad pasaka, cik transportlīdzekļu Hamburga fiksē savos skaitīšanas punktos un kas šajā stundā ir ierasts Berlīnes mērpunktos. Klāt ir arī ielas ar ziemas dienestu Karlsrūē un vietas tūristu autobusiem Hamburgā.",
+    "ask": "Cik lielu satiksmi pašlaik saskaita Hamburgas centrā?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Uzlāde: vairāk operatoru, bieži ar pašreizējo stāvokli",
+    "body": "Jauni ir, starp citiem, Stadtwerke Leipzig, Virta, EVRY, LADE un PUMP uzlādes punkti, bieži ar norādi, vai tie ir brīvi vai aizņemti. Pie katra stāvokļa ir tā laiks; ja tas ir vecs, arī to pasakām.",
+    "ask": "Kuras uzlādes stacijas Leipcigas centrā pašlaik ir brīvas?"
+  },
+  "seiten-seltener-ueberlastet": {
+    "title": "Lapas krietni retāk atsaka",
+    "body": "Pēdējā laikā dažas lapas viļņveidīgi rādīja tikai paziņojumu, ka ViaFrei ir pārslogots. 31. decembrī atradām cēloni un to novērsām; kopš tā laika tas notiek krietni retāk. Pilnībā to izslēgt nevaram.",
+    "ask": "Kāda pašlaik ir situācija uz A3?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Ja kaut kā trūkst, to pasakām",
+    "body": "Ja kartīte kaut ko nevarēja ielādēt, tagad tā to pasaka, nevis izskatās tukša, it kā nekā nebūtu. Degvielas un uzlādes lapu vecākās adreses ved uz pašreizējo lapu; ja lapas vairs nav, tas tur ir rakstīts.",
+    "ask": "Kas pašlaik ir slēgts Āhenē, un cik veci ir dati?"
+  },
+  "suche-nach-allem": {
+    "title": "Viena meklēšana visam",
+    "body": "Plānojam meklēšanu, kas kopā atrod degvielas uzpildes stacijas, pieturas, veikalus un apdzīvotas vietas: pēc nosaukuma vai pēc vietas veida, piemēram, “aptieka” vai “riepas”, un daudzās valodās.",
+    "ask": "Kur Kaselē atrast riepu darbnīcu?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "Ilgākie slēgumi, ar sākumu un beigām",
+    "body": "Plānojam ilgākos slēgumus visur rādīt vienādi: ilgāko vispirms, un pie katra no kura līdz kuram laikam tas ir spēkā. Ja izdevējs beigas nenorāda, arī tam tur jābūt.",
+    "ask": "Kurš autobāņa slēgums Bavārijā ilgst visilgāk, un no kura līdz kuram laikam?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "Pāriet arī pārējie avoti",
+    "body": "Vairumu avotu jau lasām jaunā veidā. Plānojam pārcelt arī pārējos, lai visiem vienlīdz ātri pamanītu atteices.",
+    "ask": "Cik veci ir dati par ceļu darbiem Hesenē?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Ātruma kontroles vietas autoceļu lapās",
     "body": "Automaģistrāles lapa un tās mezglu lapas tagad rāda arī publicētās ātruma kontroles vietas gar maršrutu, katru ar mezglu, kuram tā piešķirta, – no pilsētu oficiālajiem sarakstiem un, kur neviena pilsēta sarakstu nepublicē, no OpenStreetMap. Dati paredzēti tikai plānošanai pirms brauciena vai apstāšanās laikā; kartītē ir norāde saskaņā ar § 23 Abs. 1c StVO.",

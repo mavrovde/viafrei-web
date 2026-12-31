@@ -20,6 +20,7 @@
 import type { Lang } from "../site/pages.js";
 import { CREDITS_BEFORE_NEWS } from "./before.js";
 import { DRAFTS } from "./facts/drafts.js";
+import { NEWS_DECEMBER_2026 } from "./facts/december-2026.js";
 import { NEWS_FROM_2_3 } from "./facts/from-2-3.js";
 import { NEWS_PLANS } from "./facts/plans.js";
 import { NEWS_2_2 } from "./facts/release-2-2.js";
@@ -33,7 +34,7 @@ import type { NewsEntry, NewsText } from "./types.js";
  * `news.test.ts` holds every live language to every approved entry, so a language cannot ship a News page with entries
  * missing, and an id in a language file that no entry has is red too.
  */
-export const NEWS_ENTRIES: readonly NewsEntry[] = [...NEWS_FROM_2_3, ...NEWS_2_2, ...NEWS_UNTIL_2_1, ...NEWS_PLANS].map((e) => ({ ...e, text: newsTextsFor(e.id) }));
+export const NEWS_ENTRIES: readonly NewsEntry[] = [...NEWS_DECEMBER_2026, ...NEWS_FROM_2_3, ...NEWS_2_2, ...NEWS_UNTIL_2_1, ...NEWS_PLANS].map((e) => ({ ...e, text: newsTextsFor(e.id) }));
 /** The drafts with their words, which no page prints (`facts/drafts.ts`). */
 export const NEWS_DRAFTS: readonly NewsEntry[] = DRAFTS.map((e) => ({ ...e, text: draftTextsFor(e.id) }));
 

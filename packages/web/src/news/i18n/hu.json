@@ -1,4 +1,84 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Parkolóházak: nyitvatartás, díjak és behajtási magasság",
+    "body": "Sok parkolóháznál most több látszik abból, amit a városok és az üzemeltetők megadnak: nyitvatartás, díjak, behajtási magasság és weboldal. Ha valami hiányzik, azt mi sem tudjuk.",
+    "ask": "Mennyibe kerül a Zentrum Oberwiehre parkolóház Freiburgban, és milyen magas lehet az autóm?"
+  },
+  "tanken-laden-orte": {
+    "title": "Külön oldal a tankolásról és a töltésről sok településen",
+    "body": "Sok városnak és községnek van most egy oldala a tankolásról és egy a töltésről. A töltési oldal megmutatja, milyen állomások vannak, milyen gyorsan töltenek, és mennyibe kerül, ha az üzemeltető árat ad meg. Egy töltési áttekintés a legnagyobb városokhoz vezet.",
+    "ask": "Hol tölthetek Lipcsében legalább 150 kW-tal?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Több parkoló, és hogy ki parkolhat ott",
+    "body": "A városok parkolóházai mellett a ViaFrei most az OpenStreetMap parkolóit is mutatja. Mellettük áll, hogy nyilvánosak, magánparkolók, csak ügyfeleknek szólnak vagy engedélyhez kötöttek, ha ez be van jegyezve. Azt, hogy hány hely szabad, az OpenStreetMap nem közli.",
+    "ask": "Hol parkolhatok Münsterben, és mely parkolók vannak csak ügyfeleknek?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "A ViaFreiről: új oldal, 22 nyelven",
+    "body": "Egy új oldal elmondja, mit csinál a ViaFrei, honnan származnak az adatok, mennyire frissek, és hol jelenthet hibát. A webhely 22 nyelven érhető el, a legtöbb gépi fordítás.",
+    "ask": "El tudod mondani lengyelül, milyen most a helyzet az A7-en?"
+  },
+  "haltestellen-feste-adresse": {
+    "title": "Megállók: oldalak, amelyek címe megmarad",
+    "body": "Egy megálló oldala most a menetrend változása után is megtartja a címét. A következő indulásokat mutatja, és a késést ott, ahol a közlekedési vállalatok jelentik.",
+    "ask": "Melyik villamos indul legközelebb Mannheim főpályaudvaráról, és pontos-e?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Kerékpár tárolása és javítása, autók és kerékpárok megosztása",
+    "body": "A ViaFrei most ismer kerékpártárolókat Karlsruhéban, Rostockban és Baden-Württemberg megállóinál, javítóállomásokat Augsburgban és Freiburgban, valamint közösségi autók állomásait Hamburgban. A nextbike és a Donkey Republic kerékpárjai továbbra is megvannak. Azt, hogy egy tárolóhely szabad-e, a városok nem teszik közzé.",
+    "ask": "Hol hagyhatom a kerékpáromat Karlsruhéban a Marktplatznál?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Mozgáskorlátozott parkolóhelyek további hat városban",
+    "body": "Bielefeld, Freiburg, Hamburg, Köln, Neuss és Ulm esetében a ViaFrei most megadja az utcai mozgáskorlátozott parkolóhelyeket, a helyükkel és, ha ismert, a számukkal. Újak a lakóautóhelyek is Karlsruhéban és Rothenburg ob der Tauberben. Ezek a városok nem teszik közzé, hogy egy hely éppen szabad-e.",
+    "ask": "Hol vannak Bielefeldben mozgáskorlátozott parkolóhelyek a pályaudvar közelében?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "Teherautóknak: tilalmak, magasság és tömeg",
+    "body": "Az útépítéseknél most az is látszik, milyen széles még az úttest, vagy milyen tömeg marad megengedett, ha a kiadó megadja. Újak a drezdai teherautó-tilalmi zónák és elsőbbségi útvonalak is, az Észak-Rajna-Vesztfáliára és Brémára vonatkozó szabályok mellett. Mindig a helyszíni táblák érvényesek.",
+    "ask": "Milyen magassági és tömegkorlátok érvényesek a teherautókra Dortmund belvárosában?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Útépítések Bochumban, Norderstedtben, Rostockban és Weselben",
+    "body": "A ViaFrei most azokat az útépítéseket és lezárásokat is mutatja, amelyeket ez a négy város maga tesz közzé, az időszakkal és a lezárás fajtájával, ha megadták. Sok más útépítésnél most az is látszik, ki rendelte meg.",
+    "ask": "Mely utcák vannak most lezárva Rostockban?"
+  },
+  "verkehr-gezaehlt-winterdienst": {
+    "title": "Megszámolt forgalom, téli útkezelés és helyek turistabuszoknak",
+    "body": "A ViaFrei most megmondja, hány járművet mér Hamburg a számlálóhelyein, és mi a szokásos ebben az órában a berlini mérőhelyeken. Ehhez jönnek a téli útkezeléssel ellátott utcák Karlsruhéban és a turistabuszok helyei Hamburgban.",
+    "ask": "Mekkora forgalmat számolnak most Hamburg belvárosában?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Töltés: további üzemeltetők, gyakran aktuális állapottal",
+    "body": "Újak többek között a Stadtwerke Leipzig, a Virta, az EVRY, a LADE és a PUMP töltőpontjai, gyakran azzal, hogy szabadok vagy foglaltak. Minden állapotnál ott az időpont; ha régi, az is ott áll.",
+    "ask": "Mely töltőállomások szabadok most Lipcse belvárosában?"
+  },
+  "seiten-seltener-ueberlastet": {
+    "title": "Az oldalak jóval ritkábban utasítanak el",
+    "body": "Az utóbbi időben egyes oldalak hullámokban csak azt az üzenetet mutatták, hogy a ViaFrei túlterhelt. December 31-én megtaláltuk és elhárítottuk az okot; azóta ez jóval ritkábban fordul elő. Teljesen kizárni nem tudjuk.",
+    "ask": "Milyen most a helyzet az A3-on?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Megmondjuk, mi hiányzik",
+    "body": "Ha egy kártya nem tudott betölteni valamit, most megmondja, ahelyett hogy üresnek látszana, mintha nem volna semmi. A tankolási és töltési oldalak régebbi címei a mostani oldalra vezetnek; ha egy oldal már nem létezik, ez áll ott.",
+    "ask": "Mi van most lezárva Aachenben, és mikoriak az adatok?"
+  },
+  "suche-nach-allem": {
+    "title": "Egy kereső mindenre",
+    "body": "Olyan keresőt tervezünk, amely együtt találja meg a benzinkutakat, megállókat, üzleteket és településeket: név vagy a hely fajtája szerint, például „gyógyszertár” vagy „gumi”, méghozzá sok nyelven.",
+    "ask": "Hol találok gumiszervizt Kasselben?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "A leghosszabb lezárások, kezdettel és véggel",
+    "body": "Azt tervezzük, hogy a leghosszabb lezárásokat mindenhol egyformán mutatjuk: elöl a leghosszabbat, és mindegyiknél azt, mettől meddig érvényes. Ha a kiadó nem ad meg véget, ennek is ott kell állnia.",
+    "ask": "Melyik autópálya-lezárás tart a legtovább Bajorországban, és mettől meddig?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "A többi forrás is átköltözik",
+    "body": "A legtöbb forrást már új módon olvassuk. Azt tervezzük, hogy a többit is átállítjuk, hogy a kieséseket mindegyiknél egyformán gyorsan észrevegyük.",
+    "ask": "Mikoriak a hesseni útépítések adatai?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Sebességellenőrzési pontok az autópálya-oldalakon",
     "body": "Egy autópálya oldala és csomópontjainak oldalai most már az útvonal mentén közzétett sebességellenőrzési pontokat is mutatják, mindegyiket azzal a csomóponttal, amelyhez hozzá van rendelve – a városok hivatalos listáiból, és ahol egy város sem tesz közzé listát, az OpenStreetMapből. Az adatok csak az utazás előtti vagy egy megálló alatti tervezésre szolgálnak; a kártya a § 23 Abs. 1c StVO szerinti figyelmeztetést tartalmazza.",

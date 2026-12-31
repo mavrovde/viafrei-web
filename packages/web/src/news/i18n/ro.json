@@ -1,4 +1,84 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Parcări: program, tarife și înălțimea la intrare",
+    "body": "La multe parcări arătăm acum mai mult din ceea ce precizează orașele și operatorii: program, tarife, înălțimea la intrare și site. Dacă lipsește ceva, nu avem informația.",
+    "ask": "Cât costă parcarea Zentrum Oberwiehre din Freiburg și ce înălțime poate avea mașina mea?"
+  },
+  "tanken-laden-orte": {
+    "title": "Pagini proprii pentru alimentare și încărcare în multe localități",
+    "body": "Multe orașe și comune au acum o pagină pentru carburant și una pentru încărcare. Cea pentru încărcare arată ce stații există, cu ce putere încarcă și cât costă, dacă operatorul indică un preț. O privire de ansamblu asupra încărcării duce la cele mai mari orașe.",
+    "ask": "Unde pot încărca în Leipzig cu cel puțin 150 kW?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Mai multe parcări și cine poate parca acolo",
+    "body": "Pe lângă parcările orașelor, ViaFrei arată acum și parcările din OpenStreetMap. Scrie dacă sunt publice, private, doar pentru clienți sau doar cu permis, dacă acest lucru este înregistrat. OpenStreetMap nu spune câte locuri sunt libere.",
+    "ask": "Unde pot parca în Münster și care parcări sunt doar pentru clienți?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "Despre ViaFrei: o pagină nouă, în 22 de limbi",
+    "body": "O pagină nouă spune ce face ViaFrei, de unde vin datele, cât de actuale sunt și unde puteți semnala o greșeală. Site-ul este disponibil în 22 de limbi, majoritatea traduse automat.",
+    "ask": "Îmi poți spune în poloneză care este situația pe A7 acum?"
+  },
+  "haltestellen-feste-adresse": {
+    "title": "Stații: pagini a căror adresă rămâne",
+    "body": "Pagina unei stații își păstrează acum adresa și după schimbarea orarului. Arată următoarele plecări și întârzierea, acolo unde companiile de transport o comunică.",
+    "ask": "Ce tramvai pleacă următorul din gara centrală din Mannheim și este la timp?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Parcarea și repararea bicicletei, mașini și biciclete partajate",
+    "body": "ViaFrei cunoaște acum parcări de biciclete în Karlsruhe, Rostock și la stații din Baden-Württemberg, puncte de reparații în Augsburg și Freiburg și stații de mașini partajate în Hamburg. Bicicletele de închiriat nextbike și Donkey Republic există ca până acum. Orașele nu publică dacă un loc pentru biciclete este liber.",
+    "ask": "Unde îmi pot lăsa bicicleta lângă Marktplatz în Karlsruhe?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Locuri pentru persoane cu dizabilități în încă șase orașe",
+    "body": "Pentru Bielefeld, Freiburg, Hamburg, Köln, Neuss și Ulm, ViaFrei indică acum locurile de pe stradă pentru persoane cu dizabilități, cu poziția și, dacă este precizat, numărul lor. Noi sunt și locurile pentru autorulote din Karlsruhe și Rothenburg ob der Tauber. Aceste orașe nu publică dacă un loc este liber acum.",
+    "ask": "Unde sunt în Bielefeld locuri pentru persoane cu dizabilități aproape de gară?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "Pentru camioane: interdicții, înălțimi și greutăți",
+    "body": "La o lucrare scrie acum cât de lat mai este carosabilul sau ce greutate rămâne permisă, dacă editorul o precizează. Noi sunt și zonele interzise camioanelor și rutele prioritare din Dresda, alături de regulile pentru Renania de Nord-Westfalia și Bremen. Întotdeauna se aplică indicatoarele de la fața locului.",
+    "ask": "Ce limite de înălțime și greutate se aplică pentru camioane în centrul orașului Dortmund?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Lucrări în Bochum, Norderstedt, Rostock și Wesel",
+    "body": "ViaFrei arată acum și lucrările și închiderile pe care aceste patru orașe le publică ele însele, cu perioada și tipul închiderii, dacă sunt precizate. La multe alte lucrări scrie acum și cine le-a comandat.",
+    "ask": "Ce străzi din Rostock sunt închise acum?"
+  },
+  "verkehr-gezaehlt-winterdienst": {
+    "title": "Trafic numărat, deszăpezire și locuri pentru autocare",
+    "body": "ViaFrei spune acum câte vehicule măsoară Hamburg la punctele sale de numărare și ce este obișnuit la această oră la punctele din Berlin. Se adaugă străzile cu deszăpezire din Karlsruhe și locurile pentru autocare din Hamburg.",
+    "ask": "Cât trafic se numără acum în centrul orașului Hamburg?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Încărcare: mai mulți operatori, adesea cu starea actuală",
+    "body": "Noi sunt punctele de încărcare ale Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP și altele, adesea cu mențiunea dacă sunt libere sau ocupate. Fiecare stare are ora ei; dacă este veche, se spune și asta.",
+    "ask": "Ce stații de încărcare din centrul orașului Leipzig sunt libere acum?"
+  },
+  "seiten-seltener-ueberlastet": {
+    "title": "Paginile refuză mult mai rar",
+    "body": "În ultima vreme, unele pagini afișau în valuri doar mesajul că ViaFrei este supraîncărcat. Pe 31 decembrie am găsit cauza și am remediat-o; de atunci se întâmplă mult mai rar. Nu putem exclude complet acest lucru.",
+    "ask": "Care este situația pe A3 acum?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Ce lipsește este spus",
+    "body": "Dacă un card nu a putut încărca o informație, acum o spune, în loc să pară gol, ca și cum nu ar fi nimic. Adresele mai vechi ale paginilor despre carburant și încărcare duc la pagina actuală; dacă o pagină nu mai există, acest lucru este scris acolo.",
+    "ask": "Ce este închis acum în Aachen și de când sunt datele?"
+  },
+  "suche-nach-allem": {
+    "title": "O singură căutare pentru tot",
+    "body": "Plănuim o căutare care găsește împreună benzinării, stații, magazine și localități: după nume sau după tipul locului, de exemplu „farmacie” sau „anvelope”, și în multe limbi.",
+    "ask": "Unde găsesc în Kassel un service de anvelope?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "Cele mai lungi închideri, cu început și sfârșit",
+    "body": "Plănuim să arătăm cele mai lungi închideri peste tot la fel: întâi cea mai lungă și, la fiecare, de când până când este valabilă. Dacă editorul nu indică sfârșitul, va trebui să scrie și asta.",
+    "ask": "Ce închidere de autostradă din Bavaria durează cel mai mult și de când până când?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "Se mută și celelalte surse",
+    "body": "Cele mai multe surse le citim deja într-un mod nou. Plănuim să le trecem și pe celelalte, ca să observăm la fel de repede defecțiunile la toate.",
+    "ask": "De când sunt datele despre lucrările din Hessa?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Locurile de control al vitezei pe paginile autostrăzilor",
     "body": "Pagina unei autostrăzi și paginile nodurilor ei arată acum și locurile publicate de control al vitezei de-a lungul traseului, fiecare cu nodul căruia îi este atribuit — din listele oficiale ale orașelor și, unde niciun oraș nu publică una, din OpenStreetMap. Datele sunt destinate doar planificării înainte de călătorie sau în timpul unei opriri; cardul poartă mențiunea conform § 23 Abs. 1c StVO.",

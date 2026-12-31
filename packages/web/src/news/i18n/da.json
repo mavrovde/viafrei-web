@@ -1,4 +1,84 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "P-huse: åbningstider, takster og indkørselshøjde",
+    "body": "Ved mange p-huse står der nu mere af det, byer og operatører oplyser: åbningstider, takster, indkørselshøjde og hjemmeside. Mangler en oplysning, har vi den ikke.",
+    "ask": "Hvad koster p-huset Zentrum Oberwiehre i Freiburg, og hvor høj må min bil være?"
+  },
+  "tanken-laden-orte": {
+    "title": "Egne sider om tankning og opladning for mange byer",
+    "body": "Mange byer og kommuner har nu en side om tankning og en om opladning. Siden om opladning viser, hvilke steder der er, hvor hurtigt de lader, og hvad det koster, hvis operatøren oplyser en pris. En oversigt over opladning fører til de største byer.",
+    "ask": "Hvor kan jeg lade med mindst 150 kW i Leipzig?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Flere parkeringspladser, og hvem der må parkere der",
+    "body": "Ud over byernes p-huse viser ViaFrei nu også parkeringspladserne fra OpenStreetMap. Der står, om de er offentlige, private, kun for kunder eller kun med tilladelse, når det er registreret. OpenStreetMap oplyser ikke, hvor mange pladser der er ledige.",
+    "ask": "Hvor kan jeg parkere i Münster, og hvilke parkeringspladser er kun for kunder?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "Om ViaFrei: en ny side, på 22 sprog",
+    "body": "En ny side fortæller, hvad ViaFrei gør, hvor dataene kommer fra, hvor aktuelle de er, og hvor du kan melde en fejl. Webstedet findes på 22 sprog, de fleste maskinoversat.",
+    "ask": "Kan du fortælle mig på polsk, hvordan situationen er på A7 lige nu?"
+  },
+  "haltestellen-feste-adresse": {
+    "title": "Stoppesteder: sider, hvis adresse bliver",
+    "body": "Et stoppesteds side beholder nu sin adresse, også når køreplanen skifter. Den viser de næste afgange og forsinkelsen, hvor trafikselskaberne melder den.",
+    "ask": "Hvilken sporvogn kører som den næste fra Mannheims hovedbanegård, og er den til tiden?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Parkere og reparere cyklen, dele biler og cykler",
+    "body": "ViaFrei kender nu cykelparkering i Karlsruhe, Rostock og ved stoppesteder i Baden-Württemberg, reparationsstationer i Augsburg og Freiburg og stationer for delebiler i Hamborg. Lejecykler fra nextbike og Donkey Republic er der som før. Byerne offentliggør ikke, om en cykelplads er ledig.",
+    "ask": "Hvor kan jeg stille min cykel ved Marktplatz i Karlsruhe?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Handicapparkering i seks byer mere",
+    "body": "For Bielefeld, Freiburg, Hamborg, Köln, Neuss og Ulm viser ViaFrei nu handicappladserne på gaden med deres placering og, hvor det er oplyst, antallet af pladser. Pladser til autocampere i Karlsruhe og Rothenburg ob der Tauber er også nye. Byerne offentliggør ikke, om en plads er ledig lige nu.",
+    "ask": "Hvor er der handicapparkering i nærheden af banegården i Bielefeld?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "For lastbiler: forbud, højder og vægt",
+    "body": "Ved et vejarbejde står der nu, hvor bred kørebanen stadig er, eller hvilken vægt der fortsat er tilladt, hvis udgiveren oplyser det. Forbudszoner og prioriterede ruter for lastbiler i Dresden er også nye ved siden af reglerne for Nordrhein-Westfalen og Bremen. Skiltningen på stedet gælder altid.",
+    "ask": "Hvilke højde- og vægtgrænser gælder for lastbiler i Dortmunds centrum?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Vejarbejde i Bochum, Norderstedt, Rostock og Wesel",
+    "body": "ViaFrei viser nu også de vejarbejder og spærringer, som de fire byer selv offentliggør, med periode og spærringens art, når det er oplyst. Ved mange andre vejarbejder står der nu også, hvem der har bestilt dem.",
+    "ask": "Hvilke gader i Rostock er spærret lige nu?"
+  },
+  "verkehr-gezaehlt-winterdienst": {
+    "title": "Talt trafik, vintertjeneste og pladser til turistbusser",
+    "body": "ViaFrei oplyser nu, hvor mange køretøjer Hamborg måler på sine tællesteder, og hvad der er normalt på dette tidspunkt ved målesteder i Berlin. Dertil kommer gaderne med vintertjeneste i Karlsruhe og pladser til turistbusser i Hamborg.",
+    "ask": "Hvor meget trafik tælles der lige nu i Hamborgs centrum?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Opladning: flere operatører, ofte med aktuel status",
+    "body": "Nye er ladepunkter fra blandt andre Stadtwerke Leipzig, Virta, EVRY, LADE og PUMP, ofte med oplysning om, hvorvidt de er ledige eller optagede. Hver status har sit tidspunkt; er den gammel, står det også.",
+    "ask": "Hvilke ladestationer i Leipzigs centrum er ledige lige nu?"
+  },
+  "seiten-seltener-ueberlastet": {
+    "title": "Siderne melder klart sjældnere optaget",
+    "body": "På det seneste viste nogle sider i perioder kun en besked om, at ViaFrei var overbelastet. Den 31. december fandt vi årsagen og rettede den; siden sker det klart sjældnere. Helt udelukke det kan vi ikke.",
+    "ask": "Hvordan er situationen på A3 lige nu?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Det, der mangler, bliver sagt",
+    "body": "Hvis et kort ikke kunne hente en oplysning, siger det det nu i stedet for at se tomt ud, som om der intet var. Ældre adresser på sider om tankning og opladning fører til den nuværende side; findes en side ikke længere, står det der.",
+    "ask": "Hvad er spærret i Aachen lige nu, og hvor gamle er oplysningerne?"
+  },
+  "suche-nach-allem": {
+    "title": "Én søgning til alt",
+    "body": "Vi planlægger en søgning, der finder tankstationer, stoppesteder, butikker og byer samlet: efter navn eller efter stedets art, for eksempel »apotek« eller »dæk«, og på mange sprog.",
+    "ask": "Hvor finder jeg et dækværksted i Kassel?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "De længste spærringer, med start og slut",
+    "body": "Vi planlægger at vise de længste spærringer ens overalt: den længste først, og ved hver af dem fra hvornår til hvornår den gælder. Oplyser udgiveren ingen slutning, skal det også stå der.",
+    "ask": "Hvilken motorvejsspærring i Bayern varer længst, og fra hvornår til hvornår?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "De øvrige kilder flytter også",
+    "body": "De fleste kilder læser vi allerede på en ny måde. Vi planlægger også at flytte de øvrige, så vi opdager udfald lige hurtigt for dem alle.",
+    "ask": "Hvor gamle er oplysningerne om vejarbejde i Hessen?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Fartkontroller på motorvejssiderne",
     "body": "En motorvejs side og siderne for dens tilslutningsanlæg viser nu også de offentliggjorte steder for fartkontrol langs ruten, hver med det tilslutningsanlæg, den er tildelt – fra byernes officielle lister og, hvor ingen by offentliggør en, fra OpenStreetMap. Oplysningerne er kun beregnet til planlægning før turen eller under et stop; kortet bærer advarslen efter § 23 Abs. 1c StVO.",

@@ -9,12 +9,12 @@ export const HOME_NEWS_COUNT = 7;
  * here, but it is on the News page at once.
  */
 export const HOME_NEWS: readonly string[] = [
-  // #1020: the 2.3 summary leads the home strip; it took the place of "wasserstoff-bruecken-bahnhoefe" (still on the News page)
-  "viafrei-2-3",
-  "live-antworten-auf-der-seite",
+  // 2026-12-31: December's four lead; the entries they took the place of still stand on the News page
+  "parkplaetze-wer-darf",
+  "tanken-laden-orte",
+  "parkhaeuser-zeiten-gebuehren",
+  "ladepunkte-weitere-betreiber",
   "autobahn-seiten",
-  "autobahn-verkehrsmeldungen",
-  "ladepunkte-23-betreiber",
-  "parkapi-baden-wuerttemberg",
+  "live-antworten-auf-der-seite",
   "dwd-strassenzustand",
 ];

@@ -4,7 +4,7 @@
  * and per entry an `id`, `title`, `updated`, an alternate `link` and a
  * `summary`. No tracking parameter in any link, no cookie, no script.
  *
- * It carries the approved "New" and "Plans" entries only. The traffic
+ * It carries the approved "New", "Better" and "Plans" entries only. The traffic
  * announcements are live rows that expire by the hour; a feed reader keeps
  * what it fetched, so a closure put in a feed would outlive its end — they
  * stay on the page, where the digest judges expiry at every render.
@@ -64,7 +64,7 @@ export function atomFeed(lang: Lang, entries: readonly NewsEntry[] = NEWS_ENTRIE
     const summary =
       e.kind === "plan"
         ? `${t(lang, "newsPage.badgePlan")}, ${t(lang, "newsPage.plannedNote")}. ${e.t.body} ${t(lang, "newsPage.askLabelPlan")}: ${e.t.ask}`
-        : `${e.t.body} ${t(lang, "newsPage.askLabel")}: ${e.t.ask} — ${t(lang, "newsPage.sources")}: ${[...new Set(sources)].join("; ")}`;
+        : `${e.t.body} ${t(lang, "newsPage.askLabel")}: ${e.t.ask}${sources.length === 0 ? "" : ` — ${t(lang, "newsPage.sources")}: ${[...new Set(sources)].join("; ")}`}`;
     return (
       `<entry><id>${esc(`${page}#${e.id}`)}</id><title>${esc(e.t.title)}</title>` +
       `<updated>${berlinDay(e.date)}</updated><published>${berlinDay(e.date)}</published>` +

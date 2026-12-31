@@ -1,4 +1,84 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Parkovací domy: otevírací doba, poplatky a výška vjezdu",
+    "body": "U mnoha parkovacích domů teď ukazujeme víc z toho, co uvádějí města a provozovatelé: otevírací dobu, poplatky, výšku vjezdu a web. Když něco chybí, nemáme to.",
+    "ask": "Kolik stojí parkovací dům Zentrum Oberwiehre ve Freiburgu a jak vysoké smí být moje auto?"
+  },
+  "tanken-laden-orte": {
+    "title": "Vlastní stránky o tankování a nabíjení pro mnoho míst",
+    "body": "Mnoho měst a obcí má teď jednu stránku o tankování a jednu o nabíjení. Stránka o nabíjení ukazuje, jaké stanice tam jsou, jak rychle nabíjejí a kolik to stojí, pokud provozovatel cenu uvádí. Přehled nabíjení vede k největším městům.",
+    "ask": "Kde můžu v Lipsku nabíjet s výkonem aspoň 150 kW?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Více parkovišť a kdo na nich smí parkovat",
+    "body": "Vedle městských parkovišť ukazuje ViaFrei teď i parkoviště z OpenStreetMap. Stojí u nich, zda jsou veřejná, soukromá, jen pro zákazníky, nebo jen s povolením, pokud je to zapsáno. Kolik míst je volných, OpenStreetMap neuvádí.",
+    "ask": "Kde můžu zaparkovat v Münsteru a která parkoviště jsou jen pro zákazníky?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "O ViaFrei: nová stránka, ve 22 jazycích",
+    "body": "Nová stránka říká, co ViaFrei dělá, odkud jsou data, jak jsou aktuální a kde můžete nahlásit chybu. Web je k dispozici ve 22 jazycích, většina je přeložena strojově.",
+    "ask": "Můžeš mi polsky říct, jaká je teď situace na A7?"
+  },
+  "haltestellen-feste-adresse": {
+    "title": "Zastávky: stránky, jejichž adresa zůstává",
+    "body": "Stránka zastávky si teď drží svou adresu i po změně jízdního řádu. Ukazuje nejbližší odjezdy a zpoždění, pokud ho dopravci hlásí.",
+    "ask": "Která tramvaj jede jako další z hlavního nádraží v Mannheimu a jede včas?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Odstavit a opravit kolo, sdílet auta a kola",
+    "body": "ViaFrei teď zná stání pro kola v Karlsruhe, Rostocku a u zastávek v Bádensku-Württembersku, opravná místa v Augsburgu a Freiburgu a stanice sdílených aut v Hamburku. Sdílená kola nextbike a Donkey Republic tu jsou jako dosud. Zda je stání pro kolo volné, města nezveřejňují.",
+    "ask": "Kde můžu v Karlsruhe u Marktplatz odstavit kolo?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Parkovací místa pro osoby s postižením v dalších šesti městech",
+    "body": "Pro Bielefeld, Freiburg, Hamburk, Kolín nad Rýnem, Neuss a Ulm teď ViaFrei uvádí místa na ulici pro osoby s postižením, s polohou a případně s počtem míst. Nová jsou i stání pro obytné vozy v Karlsruhe a Rothenburgu ob der Tauber. Zda je místo právě volné, tato města nezveřejňují.",
+    "ask": "Kde jsou v Bielefeldu místa pro osoby s postižením poblíž nádraží?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "Pro kamiony: zákazy, výšky a hmotnosti",
+    "body": "U prací na silnici teď stojí, jak široká vozovka ještě je nebo jaká hmotnost zůstává povolena, pokud to vydavatel uvádí. Nové jsou i zóny zákazu a přednostní trasy pro kamiony v Drážďanech, vedle pravidel pro Severní Porýní-Vestfálsko a Brémy. Vždy platí značení na místě.",
+    "ask": "Jaká omezení výšky a hmotnosti platí pro kamiony v centru Dortmundu?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Práce na silnicích v Bochumi, Norderstedtu, Rostocku a Weselu",
+    "body": "ViaFrei teď ukazuje i práce a uzavírky, které tato čtyři města sama zveřejňují, s obdobím a druhem uzavírky, pokud jsou uvedeny. U mnoha dalších prací je teď vidět i to, kdo je zadal.",
+    "ask": "Které ulice v Rostocku jsou právě uzavřené?"
+  },
+  "verkehr-gezaehlt-winterdienst": {
+    "title": "Sčítaná doprava, zimní údržba a místa pro autobusy",
+    "body": "ViaFrei teď uvádí, kolik vozidel měří Hamburk na svých sčítacích místech a co je v tuto hodinu obvyklé na měřicích místech v Berlíně. Přibyly i ulice se zimní údržbou v Karlsruhe a místa pro zájezdové autobusy v Hamburku.",
+    "ask": "Kolik vozidel se teď počítá v centru Hamburku?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Nabíjení: další provozovatelé, často s aktuálním stavem",
+    "body": "Nové jsou nabíjecí body mimo jiné od Stadtwerke Leipzig, Virta, EVRY, LADE a PUMP, často s údajem, zda jsou volné, nebo obsazené. U každého stavu je čas; když je starý, stojí to tam také.",
+    "ask": "Které nabíjecí stanice v centru Lipska jsou právě volné?"
+  },
+  "seiten-seltener-ueberlastet": {
+    "title": "Stránky odmítají výrazně méně často",
+    "body": "Poslední dobou některé stránky ve vlnách ukazovaly jen hlášení, že je ViaFrei přetížené. 31. prosince jsme příčinu našli a odstranili; od té doby se to stává výrazně méně často. Úplně to vyloučit nemůžeme.",
+    "ask": "Jaká je teď situace na A3?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Co chybí, to se řekne",
+    "body": "Když karta nemohla něco načíst, teď to řekne, místo aby vypadala prázdná, jako by nic nebylo. Starší adresy stránek o tankování a nabíjení vedou na současnou stránku; když stránka už neexistuje, je to tam napsáno.",
+    "ask": "Co je teď uzavřené v Cáchách a z kdy jsou údaje?"
+  },
+  "suche-nach-allem": {
+    "title": "Jedno hledání pro všechno",
+    "body": "Plánujeme hledání, které najde dohromady čerpací stanice, zastávky, obchody a obce: podle názvu nebo podle druhu místa, třeba „lékárna“ nebo „pneumatiky“, a to v mnoha jazycích.",
+    "ask": "Kde v Kasselu najdu pneuservis?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "Nejdelší uzavírky, se začátkem a koncem",
+    "body": "Plánujeme ukazovat nejdelší uzavírky všude stejně: nejdelší jako první a u každé odkdy dokdy platí. Když vydavatel konec neuvádí, má tam stát i to.",
+    "ask": "Která dálniční uzavírka v Bavorsku trvá nejdéle a odkdy dokdy?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "Přesunou se i ostatní zdroje",
+    "body": "Většinu zdrojů už čteme novým způsobem. Plánujeme převést i ty ostatní, abychom si u všech stejně rychle všimli výpadků.",
+    "ask": "Z kdy jsou údaje o pracích na silnicích v Hesensku?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Místa kontroly rychlosti na stránkách dálnic",
     "body": "Stránka dálnice a stránky jejích křižovatek nyní zobrazují i zveřejněná místa kontroly rychlosti podél trasy, každé s křižovatkou, ke které je přiřazeno – z oficiálních seznamů měst, a kde žádné město seznam nezveřejňuje, z OpenStreetMap. Údaje slouží pouze k plánování před jízdou nebo během zastávky; karta nese upozornění podle § 23 Abs. 1c StVO.",

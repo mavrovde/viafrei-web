@@ -1,4 +1,84 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Parkingi: godziny otwarcia, opłaty i wysokość wjazdu",
+    "body": "Przy wielu parkingach pokazujemy teraz więcej z tego, co podają miasta i operatorzy: godziny otwarcia, opłaty, wysokość wjazdu i stronę internetową. Jeśli czegoś brakuje, nie mamy tej informacji.",
+    "ask": "Ile kosztuje parking Zentrum Oberwiehre we Fryburgu i jak wysoki może być mój samochód?"
+  },
+  "tanken-laden-orte": {
+    "title": "Osobne strony o tankowaniu i ładowaniu dla wielu miejscowości",
+    "body": "Wiele miast i gmin ma teraz jedną stronę o tankowaniu i jedną o ładowaniu. Strona o ładowaniu pokazuje, jakie są stacje, jak szybko ładują i ile to kosztuje, jeśli operator podaje cenę. Przegląd ładowania prowadzi do największych miast.",
+    "ask": "Gdzie w Lipsku mogę ładować z mocą co najmniej 150 kW?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Więcej parkingów i informacja, kto może tam parkować",
+    "body": "Oprócz parkingów miejskich ViaFrei pokazuje teraz także parkingi z OpenStreetMap. Podajemy, czy są publiczne, prywatne, tylko dla klientów czy tylko z zezwoleniem, o ile to zapisano. OpenStreetMap nie podaje, ile miejsc jest wolnych.",
+    "ask": "Gdzie mogę zaparkować w Münster i które parkingi są tylko dla klientów?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "O ViaFrei: nowa strona, w 22 językach",
+    "body": "Nowa strona mówi, co robi ViaFrei, skąd pochodzą dane, jak są aktualne i gdzie zgłosić błąd. Serwis jest dostępny w 22 językach, większość to tłumaczenia maszynowe.",
+    "ask": "Czy możesz mi powiedzieć po ukraińsku, jaka jest teraz sytuacja na A7?"
+  },
+  "haltestellen-feste-adresse": {
+    "title": "Przystanki: strony, których adres się nie zmienia",
+    "body": "Strona przystanku zachowuje teraz swój adres także po zmianie rozkładu jazdy. Pokazuje najbliższe odjazdy oraz opóźnienie, jeśli przewoźnicy je zgłaszają.",
+    "ask": "Jaki tramwaj odjeżdża jako następny z dworca głównego w Mannheim i czy jest punktualny?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Parkowanie i naprawa roweru, wspólne auta i rowery",
+    "body": "ViaFrei zna teraz parkingi rowerowe w Karlsruhe, w Rostocku i przy przystankach w Badenii-Wirtembergii, stacje naprawy w Augsburgu i Fryburgu oraz stacje aut współdzielonych w Hamburgu. Rowery miejskie nextbike i Donkey Republic są jak dotąd. Miasta nie publikują, czy miejsce na rower jest wolne.",
+    "ask": "Gdzie mogę zostawić rower przy Marktplatz w Karlsruhe?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Miejsca dla osób z niepełnosprawnością w sześciu kolejnych miastach",
+    "body": "Dla Bielefeld, Fryburga, Hamburga, Kolonii, Neuss i Ulm ViaFrei podaje teraz miejsca przy ulicy dla osób z niepełnosprawnością: położenie i, jeśli ją podano, liczbę miejsc. Nowe są też miejsca dla kamperów w Karlsruhe i Rothenburg ob der Tauber. Te miasta nie publikują, czy miejsce jest teraz wolne.",
+    "ask": "Gdzie w Bielefeld są miejsca dla osób z niepełnosprawnością w pobliżu dworca?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "Dla ciężarówek: zakazy, wysokości i masy",
+    "body": "Przy robotach drogowych podajemy teraz, jak szeroka jest jeszcze jezdnia lub jaka masa pozostaje dozwolona, jeśli wydawca to podaje. Nowe są też strefy zakazu i trasy preferowane dla ciężarówek w Dreźnie, obok zasad dla Nadrenii Północnej-Westfalii i Bremy. Zawsze obowiązują znaki na miejscu.",
+    "ask": "Jakie ograniczenia wysokości i masy obowiązują ciężarówki w centrum Dortmundu?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Roboty drogowe w Bochum, Norderstedt, Rostocku i Wesel",
+    "body": "ViaFrei pokazuje teraz także roboty i zamknięcia, które te cztery miasta same publikują, z okresem i rodzajem zamknięcia, o ile je podano. Przy wielu innych robotach widać teraz także, kto je zlecił.",
+    "ask": "Które ulice w Rostocku są teraz zamknięte?"
+  },
+  "verkehr-gezaehlt-winterdienst": {
+    "title": "Policzony ruch, zimowe utrzymanie i miejsca dla autokarów",
+    "body": "ViaFrei podaje teraz, ile pojazdów Hamburg mierzy w swoich punktach pomiaru i co jest typowe o tej godzinie w punktach w Berlinie. Dochodzą do tego ulice z zimowym utrzymaniem w Karlsruhe i miejsca dla autokarów w Hamburgu.",
+    "ask": "Ile pojazdów liczy się teraz w centrum Hamburga?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Ładowanie: kolejni operatorzy, często z aktualnym stanem",
+    "body": "Nowe są punkty ładowania między innymi Stadtwerke Leipzig, Virta, EVRY, LADE i PUMP, często z informacją, czy są wolne, czy zajęte. Każdy stan ma swoją godzinę; jeśli jest stary, to też jest napisane.",
+    "ask": "Które stacje ładowania w centrum Lipska są teraz wolne?"
+  },
+  "seiten-seltener-ueberlastet": {
+    "title": "Strony wyraźnie rzadziej odmawiają",
+    "body": "Ostatnio niektóre strony falami pokazywały tylko komunikat, że ViaFrei jest przeciążone. 31 grudnia znaleźliśmy przyczynę i ją usunęliśmy; od tego czasu zdarza się to wyraźnie rzadziej. Całkiem wykluczyć tego nie możemy.",
+    "ask": "Jaka jest teraz sytuacja na A3?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Mówimy, czego brakuje",
+    "body": "Jeśli karta nie mogła wczytać jakiejś informacji, teraz to mówi, zamiast wyglądać na pustą, jakby nic nie było. Starsze adresy stron o tankowaniu i ładowaniu prowadzą do obecnej strony; jeśli strony już nie ma, jest to tam napisane.",
+    "ask": "Co jest teraz zamknięte w Akwizgranie i z kiedy są te dane?"
+  },
+  "suche-nach-allem": {
+    "title": "Jedno wyszukiwanie do wszystkiego",
+    "body": "Planujemy wyszukiwanie, które znajdzie razem stacje paliw, przystanki, sklepy i miejscowości: po nazwie lub po rodzaju miejsca, na przykład „apteka” albo „opony”, i to w wielu językach.",
+    "ask": "Gdzie w Kassel znajdę warsztat z oponami?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "Najdłuższe zamknięcia, z początkiem i końcem",
+    "body": "Planujemy pokazywać najdłuższe zamknięcia wszędzie tak samo: najdłuższe na początku, a przy każdym od kiedy do kiedy obowiązuje. Jeśli wydawca nie podaje końca, to też ma być napisane.",
+    "ask": "Które zamknięcie autostrady w Bawarii trwa najdłużej i od kiedy do kiedy?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "Pozostałe źródła też przechodzą",
+    "body": "Większość źródeł czytamy już w nowy sposób. Planujemy przenieść także pozostałe, żeby przy wszystkich równie szybko zauważać awarie.",
+    "ask": "Z kiedy są dane o robotach drogowych w Hesji?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Miejsca kontroli prędkości na stronach autostrad",
     "body": "Strona autostrady i strony jej węzłów pokazują teraz także opublikowane miejsca kontroli prędkości wzdłuż trasy, każde z węzłem, do którego jest przypisane — z oficjalnych list miast, a tam, gdzie żadne miasto jej nie publikuje, z OpenStreetMap. Dane służą wyłącznie do planowania przed podróżą lub podczas postoju; karta zawiera uwagę zgodnie z § 23 Abs. 1c StVO.",
