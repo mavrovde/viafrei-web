@@ -2357,6 +2357,7 @@
     "free": "ücretsiz",
     "paid": "ücretli",
     "paidAtTimes": "belirli saatlerde ücretli",
+    "paidUnderConditions": "belirli koşullarla ücretli",
     "freeAtTimes": "belirli koşullarla ücretsiz",
     "none": "yok",
     "unlimited": "sınırsız",
@@ -2368,6 +2369,7 @@
       "not_public": "halka açık değil",
       "other": "yalnızca başka bir grup için",
       "ground": "özel arazide",
+      "destination": "oraya gidenler (sakinler, ziyaretçiler, teslimat)",
       "unknown": "bilmediğimiz bir kuralı var",
       "vehicle": "bilmediğimiz bir araç türü için",
       "byName": "adına göre",
@@ -2479,7 +2481,8 @@
       "outside": "açık havada",
       "separated": "ayrı odalarda",
       "dedicated": "sigara içme alanında",
-      "leashed": "tasmalı"
+      "leashed": "tasmalı",
+      "permit": "yalnızca izinle"
     },
     "word": {
       "parking": {
@@ -2489,7 +2492,8 @@
         "rooftop": "çatıda",
         "roadside": "yol kenarında",
         "carports": "sundurmalar",
-        "garages": "garajlar"
+        "garages": "garajlar",
+        "sheds": "sıralı sundurmalar"
       },
       "surface": {
         "asphalt": "asfalt",
@@ -2498,7 +2502,8 @@
         "gravel": "çakıl",
         "unpaved": "kaplamasız",
         "grass": "çim",
-        "paved": "kaplamalı"
+        "paved": "kaplamalı",
+        "grass_paver": "çim taşı"
       },
       "payment": {
         "cash": "nakit",
@@ -2540,7 +2545,7 @@
         "sausage": "sosis",
         "crepe": "krep",
         "balkan": "Balkan mutfağı",
-        "oriental": "Orta Doğu mutfağı",
+        "oriental": "",
         "barbecue": "ızgara",
         "tea": "çay",
         "soup": "çorba",
@@ -2550,7 +2555,12 @@
         "sushi": "suşi",
         "brunch": "brunch",
         "fried_food": "kızartmalar",
-        "pastry": "hamur işleri"
+        "pastry": "hamur işleri",
+        "pancake": "pankek",
+        "arab": "Arap mutfağı",
+        "middle_eastern": "Orta Doğu mutfağı",
+        "doner": "döner",
+        "bubble_tea": "bubble tea"
       },
       "speciality": {
         "general": "genel tıp",
@@ -2615,7 +2625,8 @@
         "billiards": "bilardo",
         "volleyball": "voleybol",
         "running": "koşu",
-        "minigolf": "minigolf"
+        "minigolf": "minigolf",
+        "ninepins": "dokuz kukalı bowling"
       },
       "religion": {
         "christian": "Hristiyanlık",
@@ -2643,7 +2654,8 @@
         "sunni": "Sünni",
         "shia": "Şii",
         "alevi": "Alevi",
-        "old_catholic": "Eski Katolik"
+        "old_catholic": "Eski Katolik",
+        "catholic": "Katolik"
       },
       "social_facility": {
         "group_home": "grup evi",
@@ -2668,9 +2680,10 @@
         "drug_addicted": "bağımlılığı olanlar",
         "family": "aileler",
         "homeless": "evsizler",
-        "migrant": "göçmenler ve mülteciler",
+        "migrant": "göçmenler",
         "woman": "kadınlar",
-        "terminally_ill": "ölümcül hastalar"
+        "terminally_ill": "ölümcül hastalar",
+        "refugee": "mülteciler"
       },
       "fuels": {
         "diesel": "dizel",

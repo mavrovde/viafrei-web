@@ -102,7 +102,8 @@ describe("behind the tap", () => {
     expect(cond("no @ (stay < 2 hours) or so")).toContain("Preis no @ (stay &lt; 2 hours) or so");
   });
   it("a website that is no address of the web is none", () => {
-    expect(["javascript:alert(1)", "markt", null, "http://a.example", "https://a.example;b.example"].map((x) => websiteUrls(x))).toEqual([[], [], [], ["http://a.example/"], []]);
+    expect(["javascript:alert(1)", "markt", null, "http://a.example", "https://a.example;b.example"].map((x) => websiteUrls(x))).toEqual([[], [], [], ["http://a.example/"], ["https://a.example/"]]);
+    expect(websiteUrls("nowhere;b.example;https://c.example")).toEqual(["https://c.example/"]);
     expect(fold({ operator: "X", website: "javascript:alert(1)" }, "shop")).toBe("Alle Angaben Betreiber X");
   });
 });
@@ -116,8 +117,14 @@ describe("a fee under conditions, as the API gives them", () => {
     ["yes @ (Mo-Sa,PH 08:00-18:00)", "Zeitweise gebührenpflichtig", "gebührenpflichtig: Mo–Sa, Feiertage 08:00–18:00"],
     ["yes; no @ (stay < 30 min)", "Unter Bedingungen kostenlos", "gebührenpflichtig · kostenlos: Parkdauer &lt; 30 Minuten"],
     ["no @ (stay < 2 hours)", "Unter Bedingungen kostenlos", "kostenlos: Parkdauer &lt; 2 Stunden"],
-    ["yes @ (stay > 3 months)", "Zeitweise gebührenpflichtig", "gebührenpflichtig: stay &gt; 3 months"],
-    ["yes @ (stay > 2 weeks); no", "Zeitweise gebührenpflichtig", "kostenlos · gebührenpflichtig: stay &gt; 2 weeks"],
+    ["yes @ (stay > 3 months)", "Unter Bedingungen gebührenpflichtig", "gebührenpflichtig: stay &gt; 3 months"],
+    ["no; yes @ (stay > 2 hours)", "Unter Bedingungen gebührenpflichtig", "kostenlos · gebührenpflichtig: Parkdauer &gt; 2 Stunden"],
+    ["no; yes @ (Mo-Fr 08:00-18:00); yes @ (stay > 2 hours)", "Unter Bedingungen gebührenpflichtig", "kostenlos · gebührenpflichtig: Mo–Fr 08:00–18:00 · gebührenpflichtig: Parkdauer &gt; 2 Stunden"],
+    ["no; yes @ (Mo-Fr 08:00-18:00 AND stay > 1 hour)", "Unter Bedingungen gebührenpflichtig", "kostenlos · gebührenpflichtig: Mo-Fr 08:00-18:00 AND stay &gt; 1 hour"],
+    ["yes @ (24/7)", "Gebührenpflichtig", "gebührenpflichtig: 24/7"],
+    ["yes @ (Mo-Su 00:00-24:00); no", "Gebührenpflichtig", "kostenlos · gebührenpflichtig: täglich 00:00–24:00"],
+    ["yes @ (24/7); no @ (stay < 1 hour)", "Unter Bedingungen kostenlos", "gebührenpflichtig: 24/7 · kostenlos: Parkdauer &lt; 1 Stunde"],
+    ["yes @ (stay > 2 weeks); no", "Unter Bedingungen gebührenpflichtig", "kostenlos · gebührenpflichtig: stay &gt; 2 weeks"],
     ["no @ (stay < 90 mins)", "Unter Bedingungen kostenlos", "kostenlos: Parkdauer &lt; 90 Minuten"],
     ["no @ (stay <= 1 d)", "Unter Bedingungen kostenlos", "kostenlos: Parkdauer &lt;= 1 Tag"],
     ["no @ (Apr-Oct 08:00-18:00)", "Unter Bedingungen kostenlos", "kostenlos: Apr-Oct 08:00-18:00"],
@@ -134,13 +141,14 @@ describe("a fee under conditions, as the API gives them", () => {
     expect(fold(fee(null, { charged: true, hours: "Mo-Fr 08:00-18:00; Sa 08:00-12:00" }), "carPark")).toContain("Preis gebührenpflichtig · Mo–Fr 08:00–18:00; Sa 08:00–12:00");
     expect(fold(fee(null, { hours: "werktags 8-18 Uhr" }), "carPark")).toContain("Preis „werktags 8-18 Uhr“");
     expect(lines(fee(null, { hours: "werktags 8-18 Uhr" }), "carPark")).toEqual(["Zeitweise gebührenpflichtig"]);
+    for (const hours of ["24/7", "Mo-Su 00:00-24:00", "00:00-24:00"]) expect([lines(fee(null, { charged: true, hours }), "carPark"), lines(fee(null, { hours }), "carPark")]).toEqual([["Gebührenpflichtig"], ["Gebührenpflichtig"]]);
     expect([lines(fee(null, { charged: false }), "carPark"), lines(fee(null, { text: "1 Euro" }), "carPark")]).toEqual([["Kostenlos"], []]);
   });
   it.each(LIVE_LANGS)("%s says it in words of its own, without a word of the notation", (lang) => {
     const html = factsHtml(lang, factsOf(fee("no; yes @ (Mo-Fr 08:00-18:00)"), NOW, "carPark"), NOW);
     expect(text(html)).not.toMatch(/@|yes|\bMo-Fr\b/u);
     const c = BLOCKS_COPY[lang].facts;
-    expect(new Set([c.free, c.paid, c.paidAtTimes, c.freeAtTimes]).size).toBe(4);
+    expect(new Set([c.free, c.paid, c.paidAtTimes, c.paidUnderConditions, c.freeAtTimes]).size).toBe(5);
   });
 });
 
@@ -162,7 +170,8 @@ describe("values as they are stated", () => {
   it("whom a vehicle or a thing is kept for, and that there is a rule we do not know", () => {
     const names = { hgv: "Lkw", bus: "Reisebusse", motorcar: "Pkw", motorhome: "Wohnmobile", motorcycle: "Motorräder", caravan: "Wohnwagen", toilets: "Toiletten", shower: "Dusche" } as const;
     for (const [fact, label] of Object.entries(names)) {
-      expect(["customers", "permit", "destination"].map((w) => more({ [fact]: w })), fact).toEqual(["Kunden", "Inhaber einer Parkberechtigung", "Besucher"].map((who) => `Alle Angaben ${label} nur für ${who}`));
+      const permit = fact === "toilets" || fact === "shower" ? "nur mit Berechtigung" : "nur für Inhaber einer Parkberechtigung";
+      expect(["customers", "permit", "destination"].map((w) => more({ [fact]: w })), fact).toEqual(["nur für Kunden", permit, "nur für Anlieger"].map((said) => `Alle Angaben ${label} ${said}`));
       expect(more({ [fact]: "private" }), fact).toBe(`Alle Angaben ${label} privat, nur mit Erlaubnis des Eigentümers`);
     }
     for (const fact of ["hgv", "bus", "motorcar", "motorhome", "motorcycle", "caravan"]) expect(more({ [fact]: "tuesdays" })).toMatch(/^Alle Angaben .+ mit einer Regel, die wir nicht kennen$/u);
@@ -180,6 +189,20 @@ describe("values as they are stated", () => {
     expect(more({ speciality: "child_psychiatry;plastic_surgery;dental_oral_maxillo_facial_surgery" })).toBe("Alle Angaben Fachgebiet Kinder- und Jugendpsychiatrie, Plastische Chirurgie, Mund-, Kiefer- und Gesichtschirurgie");
     expect([more({ park_ride: "hov" }), more({ park_ride: "train;hov" }), more({ park_ride: "bus" })]).toEqual(["Ja Plätze für Fahrgemeinschaften", "Ja Park and Ride, Plätze für Fahrgemeinschaften", "Ja Park and Ride"].map((x) => `Alle Angaben ${x}`));
     expect(lines({ cuisine: ["brunch", "fried_food", "pastry"] }, "food")).toEqual(["Küche: Brunch, Frittiertes, Gebäck"]);
+  });
+  it("a word never says more, or something else, than is stated", () => {
+    expect([more({ denomination: "catholic" }), more({ denomination: "roman_catholic" })]).toEqual(["Alle Angaben Konfession katholisch", "Alle Angaben Konfession römisch-katholisch"]);
+    expect(["9pin", "10pin", "bowling"].map((sport) => more({ sport }))).toEqual(["Kegeln", "Bowling", "Bowling"].map((x) => `Alle Angaben Sport ${x}`));
+    const kitchen = (lang: "de" | "en", ...cuisine: string[]): string => fold({ cuisine }, "food", lang).replace(/ Nicht angegeben.*| Not stated.*/u, "");
+    expect(kitchen("de", "pancake", "crepe", "friture", "bubble_tea", "tea", "arab", "oriental", "kebab", "doner")).toBe("Alle Angaben Küche Pfannkuchen, Crêpes, Frittiertes, Bubble Tea, Tee, arabisch, orientalisch, Kebab, Döner");
+    expect([kitchen("en", "oriental", "middle_eastern"), kitchen("en", "oriental")]).toEqual(["All details Cuisine Middle Eastern", ""]);
+    expect([more({ parking: "sheds" }), more({ surface: "grass_paver" }), more({ social_facility: "food_bank" })]).toEqual(["Alle Angaben Bauart Unterstände", "Alle Angaben Belag Rasengittersteine", "Alle Angaben Art der Einrichtung Lebensmittelausgabe"]);
+    expect(["migrant", "refugee", "refugees"].map((x) => more({ social_facility_for: x }))).toEqual(["Migranten", "Geflüchtete", "Geflüchtete"].map((x) => `Alle Angaben Für ${x}`));
+  });
+  it("who has business there: residents, visitors and deliveries; but where a name alone says it, visitors", () => {
+    const of = (ruleStatedBy: readonly string[]): string => text(mappedItem("de", { ...UNNAMED, whoMayPark: ["visitors"], ruleStatedBy }, AT, NOW));
+    expect(of(["access"])).toContain("· nur für Anlieger ·");
+    expect(of(["name"])).toContain("· nur für Besucher, dem Namen nach ·");
   });
   it("a dessert is no cake", () => {
     expect(lines({ cuisine: ["dessert", "cake"] }, "food")).toEqual(["Küche: Desserts, Kuchen"]);

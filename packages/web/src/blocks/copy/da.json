@@ -2357,6 +2357,7 @@
     "free": "gratis",
     "paid": "mod betaling",
     "paidAtTimes": "mod betaling på visse tider",
+    "paidUnderConditions": "mod betaling på visse betingelser",
     "freeAtTimes": "gratis på visse betingelser",
     "none": "ingen",
     "unlimited": "ubegrænset",
@@ -2368,6 +2369,7 @@
       "not_public": "ikke offentlig",
       "other": "kun for en anden gruppe",
       "ground": "på privat grund",
+      "destination": "ærindekørsel (beboere, besøgende, levering)",
       "unknown": "med en regel, vi ikke kender",
       "vehicle": "for en køretøjstype, vi ikke kender",
       "byName": "ifølge navnet",
@@ -2479,7 +2481,8 @@
       "outside": "udendørs",
       "separated": "i særskilte rum",
       "dedicated": "i rygeområde",
-      "leashed": "i snor"
+      "leashed": "i snor",
+      "permit": "kun med tilladelse"
     },
     "word": {
       "parking": {
@@ -2489,7 +2492,8 @@
         "rooftop": "på taget",
         "roadside": "langs vejen",
         "carports": "carporte",
-        "garages": "garager"
+        "garages": "garager",
+        "sheds": "rækker af skure"
       },
       "surface": {
         "asphalt": "asfalt",
@@ -2498,7 +2502,8 @@
         "gravel": "grus",
         "unpaved": "uden belægning",
         "grass": "græs",
-        "paved": "fast belægning"
+        "paved": "fast belægning",
+        "grass_paver": "græsarmeringssten"
       },
       "payment": {
         "cash": "kontanter",
@@ -2550,7 +2555,12 @@
         "sushi": "sushi",
         "brunch": "brunch",
         "fried_food": "friturestegt mad",
-        "pastry": "bagværk"
+        "pastry": "bagværk",
+        "pancake": "pandekager",
+        "arab": "arabisk",
+        "middle_eastern": "mellemøstlig",
+        "doner": "döner",
+        "bubble_tea": "bubble tea"
       },
       "speciality": {
         "general": "almen medicin",
@@ -2601,7 +2611,7 @@
         "canoe": "kano",
         "rowing": "roning",
         "basketball": "basketball",
-        "bowling": "bowling og kegler",
+        "bowling": "bowling",
         "climbing": "klatring",
         "athletics": "atletik",
         "table_tennis": "bordtennis",
@@ -2615,7 +2625,8 @@
         "billiards": "billard",
         "volleyball": "volleyball",
         "running": "løb",
-        "minigolf": "minigolf"
+        "minigolf": "minigolf",
+        "ninepins": "kegler"
       },
       "religion": {
         "christian": "kristendom",
@@ -2643,7 +2654,8 @@
         "sunni": "sunnimuslimsk",
         "shia": "shiamuslimsk",
         "alevi": "alevitisk",
-        "old_catholic": "gammelkatolsk"
+        "old_catholic": "gammelkatolsk",
+        "catholic": "katolsk"
       },
       "social_facility": {
         "group_home": "bofællesskab",
@@ -2668,9 +2680,10 @@
         "drug_addicted": "mennesker med afhængighed",
         "family": "familier",
         "homeless": "hjemløse",
-        "migrant": "migranter og flygtninge",
+        "migrant": "migranter",
         "woman": "kvinder",
-        "terminally_ill": "uhelbredeligt syge"
+        "terminally_ill": "uhelbredeligt syge",
+        "refugee": "flygtninge"
       },
       "fuels": {
         "diesel": "diesel",

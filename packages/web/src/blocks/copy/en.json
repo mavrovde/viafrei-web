@@ -2357,6 +2357,7 @@
     "free": "free of charge",
     "paid": "fee charged",
     "paidAtTimes": "fee charged at times",
+    "paidUnderConditions": "fee charged under conditions",
     "freeAtTimes": "free of charge under conditions",
     "none": "none",
     "unlimited": "unlimited",
@@ -2368,6 +2369,7 @@
       "not_public": "not public",
       "other": "only for another group",
       "ground": "on private ground",
+      "destination": "residents, visitors and deliveries of the place",
       "unknown": "has a rule we do not know",
       "vehicle": "for a kind of vehicle we do not know",
       "byName": "by its name",
@@ -2479,7 +2481,8 @@
       "outside": "outdoors",
       "separated": "in separate rooms",
       "dedicated": "in a smoking area",
-      "leashed": "on a lead"
+      "leashed": "on a lead",
+      "permit": "with a permit only"
     },
     "word": {
       "parking": {
@@ -2489,7 +2492,8 @@
         "rooftop": "rooftop",
         "roadside": "at the roadside",
         "carports": "carports",
-        "garages": "garages"
+        "garages": "garages",
+        "sheds": "rows of shelters"
       },
       "surface": {
         "asphalt": "asphalt",
@@ -2498,7 +2502,8 @@
         "gravel": "gravel",
         "unpaved": "unpaved",
         "grass": "grass",
-        "paved": "paved"
+        "paved": "paved",
+        "grass_paver": "grass pavers"
       },
       "payment": {
         "cash": "cash",
@@ -2540,7 +2545,7 @@
         "sausage": "sausages",
         "crepe": "crêpes",
         "balkan": "Balkan",
-        "oriental": "Middle Eastern",
+        "oriental": "",
         "barbecue": "barbecue",
         "tea": "tea",
         "soup": "soups",
@@ -2550,7 +2555,12 @@
         "sushi": "sushi",
         "brunch": "brunch",
         "fried_food": "fried food",
-        "pastry": "pastries"
+        "pastry": "pastries",
+        "pancake": "pancakes",
+        "arab": "Arab",
+        "middle_eastern": "Middle Eastern",
+        "doner": "doner",
+        "bubble_tea": "bubble tea"
       },
       "speciality": {
         "general": "general medicine",
@@ -2615,7 +2625,8 @@
         "billiards": "billiards",
         "volleyball": "volleyball",
         "running": "running",
-        "minigolf": "minigolf"
+        "minigolf": "minigolf",
+        "ninepins": "ninepins"
       },
       "religion": {
         "christian": "Christian",
@@ -2643,7 +2654,8 @@
         "sunni": "Sunni",
         "shia": "Shia",
         "alevi": "Alevi",
-        "old_catholic": "Old Catholic"
+        "old_catholic": "Old Catholic",
+        "catholic": "Catholic"
       },
       "social_facility": {
         "group_home": "group home",
@@ -2668,9 +2680,10 @@
         "drug_addicted": "people with addiction",
         "family": "families",
         "homeless": "homeless people",
-        "migrant": "migrants and refugees",
+        "migrant": "migrants",
         "woman": "women",
-        "terminally_ill": "terminally ill people"
+        "terminally_ill": "terminally ill people",
+        "refugee": "refugees"
       },
       "fuels": {
         "diesel": "diesel",

@@ -2415,6 +2415,7 @@
     "free": "gratuit",
     "paid": "cu plată",
     "paidAtTimes": "cu plată la anumite ore",
+    "paidUnderConditions": "cu plată în anumite condiții",
     "freeAtTimes": "gratuit în anumite condiții",
     "none": "niciunul",
     "unlimited": "nelimitată",
@@ -2426,6 +2427,7 @@
       "not_public": "fără acces public",
       "other": "numai pentru alt grup",
       "ground": "pe teren privat",
+      "destination": "cei care merg în acel loc (locatari, vizitatori, livrări)",
       "unknown": "are o regulă pe care nu o cunoaștem",
       "vehicle": "pentru un tip de vehicul pe care nu îl cunoaștem",
       "byName": "după nume",
@@ -2537,7 +2539,8 @@
       "outside": "în aer liber",
       "separated": "în încăperi separate",
       "dedicated": "în zona pentru fumători",
-      "leashed": "în lesă"
+      "leashed": "în lesă",
+      "permit": "numai cu permis"
     },
     "word": {
       "parking": {
@@ -2547,7 +2550,8 @@
         "rooftop": "pe acoperiș",
         "roadside": "la marginea drumului",
         "carports": "copertine",
-        "garages": "garaje"
+        "garages": "garaje",
+        "sheds": "șiruri de adăposturi"
       },
       "surface": {
         "asphalt": "asfalt",
@@ -2556,7 +2560,8 @@
         "gravel": "pietriș",
         "unpaved": "neasfaltat",
         "grass": "iarbă",
-        "paved": "pavat"
+        "paved": "pavat",
+        "grass_paver": "dale înierbate"
       },
       "payment": {
         "cash": "numerar",
@@ -2608,7 +2613,12 @@
         "sushi": "sushi",
         "brunch": "brunch",
         "fried_food": "mâncăruri prăjite",
-        "pastry": "patiserie"
+        "pastry": "patiserie",
+        "pancake": "clătite americane",
+        "arab": "arabă",
+        "middle_eastern": "din Orientul Mijlociu",
+        "doner": "döner",
+        "bubble_tea": "bubble tea"
       },
       "speciality": {
         "general": "medicină generală",
@@ -2659,7 +2669,7 @@
         "canoe": "canoe",
         "rowing": "canotaj",
         "basketball": "baschet",
-        "bowling": "bowling și popice",
+        "bowling": "bowling",
         "climbing": "escaladă",
         "athletics": "atletism",
         "table_tennis": "tenis de masă",
@@ -2673,7 +2683,8 @@
         "billiards": "biliard",
         "volleyball": "volei",
         "running": "alergare",
-        "minigolf": "minigolf"
+        "minigolf": "minigolf",
+        "ninepins": "popice"
       },
       "religion": {
         "christian": "creștinism",
@@ -2701,7 +2712,8 @@
         "sunni": "sunnit",
         "shia": "șiit",
         "alevi": "alevit",
-        "old_catholic": "vechi-catolic"
+        "old_catholic": "vechi-catolic",
+        "catholic": "catolic"
       },
       "social_facility": {
         "group_home": "locuință de grup",
@@ -2726,9 +2738,10 @@
         "drug_addicted": "persoane cu dependențe",
         "family": "familii",
         "homeless": "persoane fără adăpost",
-        "migrant": "migranți și refugiați",
+        "migrant": "migranți",
         "woman": "femei",
-        "terminally_ill": "bolnavi incurabili"
+        "terminally_ill": "bolnavi incurabili",
+        "refugee": "refugiați"
       },
       "fuels": {
         "diesel": "motorină",

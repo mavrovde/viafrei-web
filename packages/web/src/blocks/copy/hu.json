@@ -2357,6 +2357,7 @@
     "free": "ingyenes",
     "paid": "fizetős",
     "paidAtTimes": "bizonyos időszakokban fizetős",
+    "paidUnderConditions": "feltételekkel fizetős",
     "freeAtTimes": "feltételekkel ingyenes",
     "none": "nincs",
     "unlimited": "korlátlan",
@@ -2368,6 +2369,7 @@
       "not_public": "nem nyilvános",
       "other": "csak egy másik csoport számára",
       "ground": "magánterületen",
+      "destination": "célforgalom (lakók, látogatók, szállítók)",
       "unknown": "olyan szabállyal, amelyet nem ismerünk",
       "vehicle": "olyan járműfajtának, amelyet nem ismerünk",
       "byName": "a neve szerint",
@@ -2479,7 +2481,8 @@
       "outside": "a szabadban",
       "separated": "külön helyiségekben",
       "dedicated": "dohányzó részen",
-      "leashed": "pórázon"
+      "leashed": "pórázon",
+      "permit": "csak engedéllyel"
     },
     "word": {
       "parking": {
@@ -2489,7 +2492,8 @@
         "rooftop": "tetőn",
         "roadside": "az út szélén",
         "carports": "kocsibeállók",
-        "garages": "garázsok"
+        "garages": "garázsok",
+        "sheds": "fedett beállósorok"
       },
       "surface": {
         "asphalt": "aszfalt",
@@ -2498,7 +2502,8 @@
         "gravel": "kavics",
         "unpaved": "burkolatlan",
         "grass": "fű",
-        "paved": "burkolt"
+        "paved": "burkolt",
+        "grass_paver": "gyephézagos térkő"
       },
       "payment": {
         "cash": "készpénz",
@@ -2550,7 +2555,12 @@
         "sushi": "szusi",
         "brunch": "brunch",
         "fried_food": "olajban sült ételek",
-        "pastry": "péksütemény"
+        "pastry": "péksütemény",
+        "pancake": "amerikai palacsinta",
+        "arab": "arab",
+        "middle_eastern": "közel-keleti",
+        "doner": "döner",
+        "bubble_tea": "buborékos tea"
       },
       "speciality": {
         "general": "általános orvoslás",
@@ -2601,7 +2611,7 @@
         "canoe": "kenu",
         "rowing": "evezés",
         "basketball": "kosárlabda",
-        "bowling": "bowling és teke",
+        "bowling": "bowling",
         "climbing": "mászás",
         "athletics": "atlétika",
         "table_tennis": "asztalitenisz",
@@ -2615,7 +2625,8 @@
         "billiards": "biliárd",
         "volleyball": "röplabda",
         "running": "futás",
-        "minigolf": "minigolf"
+        "minigolf": "minigolf",
+        "ninepins": "teke"
       },
       "religion": {
         "christian": "keresztény",
@@ -2643,7 +2654,8 @@
         "sunni": "szunnita",
         "shia": "síita",
         "alevi": "alevita",
-        "old_catholic": "ókatolikus"
+        "old_catholic": "ókatolikus",
+        "catholic": "katolikus"
       },
       "social_facility": {
         "group_home": "csoportos lakóotthon",
@@ -2668,9 +2680,10 @@
         "drug_addicted": "függőséggel élők",
         "family": "családok",
         "homeless": "hajléktalanok",
-        "migrant": "migránsok és menekültek",
+        "migrant": "migránsok",
         "woman": "nők",
-        "terminally_ill": "gyógyíthatatlan betegek"
+        "terminally_ill": "gyógyíthatatlan betegek",
+        "refugee": "menekültek"
       },
       "fuels": {
         "diesel": "gázolaj",

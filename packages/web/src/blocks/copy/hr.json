@@ -2415,6 +2415,7 @@
     "free": "besplatno",
     "paid": "plaća se",
     "paidAtTimes": "plaća se u određeno vrijeme",
+    "paidUnderConditions": "plaća se pod uvjetima",
     "freeAtTimes": "besplatno pod uvjetima",
     "none": "nema",
     "unlimited": "neograničeno",
@@ -2426,6 +2427,7 @@
       "not_public": "nije javno",
       "other": "samo za drugu skupinu",
       "ground": "na privatnom zemljištu",
+      "destination": "one koji idu na to mjesto (stanare, posjetitelje, dostavu)",
       "unknown": "s pravilom koje ne poznajemo",
       "vehicle": "za vrstu vozila koju ne poznajemo",
       "byName": "prema nazivu",
@@ -2537,7 +2539,8 @@
       "outside": "na otvorenom",
       "separated": "u odvojenim prostorijama",
       "dedicated": "u prostoru za pušače",
-      "leashed": "na povodcu"
+      "leashed": "na povodcu",
+      "permit": "samo s dozvolom"
     },
     "word": {
       "parking": {
@@ -2547,7 +2550,8 @@
         "rooftop": "na krovu",
         "roadside": "uz cestu",
         "carports": "nadstrešnice",
-        "garages": "garaže"
+        "garages": "garaže",
+        "sheds": "nizovi natkrivenih mjesta"
       },
       "surface": {
         "asphalt": "asfalt",
@@ -2556,7 +2560,8 @@
         "gravel": "šljunak",
         "unpaved": "neasfaltirano",
         "grass": "trava",
-        "paved": "učvršćeno"
+        "paved": "učvršćeno",
+        "grass_paver": "travne rešetkaste ploče"
       },
       "payment": {
         "cash": "gotovina",
@@ -2608,7 +2613,12 @@
         "sushi": "sushi",
         "brunch": "brunch",
         "fried_food": "pržena jela",
-        "pastry": "peciva"
+        "pastry": "peciva",
+        "pancake": "američke palačinke",
+        "arab": "arapska",
+        "middle_eastern": "bliskoistočna",
+        "doner": "döner",
+        "bubble_tea": "bubble tea"
       },
       "speciality": {
         "general": "opća medicina",
@@ -2659,7 +2669,7 @@
         "canoe": "kanu",
         "rowing": "veslanje",
         "basketball": "košarka",
-        "bowling": "kuglanje",
+        "bowling": "bowling",
         "climbing": "penjanje",
         "athletics": "atletika",
         "table_tennis": "stolni tenis",
@@ -2673,7 +2683,8 @@
         "billiards": "biljar",
         "volleyball": "odbojka",
         "running": "trčanje",
-        "minigolf": "minigolf"
+        "minigolf": "minigolf",
+        "ninepins": "kuglanje"
       },
       "religion": {
         "christian": "kršćanstvo",
@@ -2701,7 +2712,8 @@
         "sunni": "sunitsko",
         "shia": "šijitsko",
         "alevi": "alevitsko",
-        "old_catholic": "starokatoličko"
+        "old_catholic": "starokatoličko",
+        "catholic": "katoličko"
       },
       "social_facility": {
         "group_home": "stambena zajednica",
@@ -2726,9 +2738,10 @@
         "drug_addicted": "osobe s ovisnošću",
         "family": "obitelji",
         "homeless": "beskućnici",
-        "migrant": "migranti i izbjeglice",
+        "migrant": "migranti",
         "woman": "žene",
-        "terminally_ill": "neizlječivo bolesni"
+        "terminally_ill": "neizlječivo bolesni",
+        "refugee": "izbjeglice"
       },
       "fuels": {
         "diesel": "dizel",

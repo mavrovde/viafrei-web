@@ -21,13 +21,13 @@ type Said = { readonly flag: Flag } | { readonly html: string } | null;
 
 /** Words the site says with another one's, by the fact: only where that says nothing untrue of the narrower one. */
 const SAME: Readonly<Record<string, Words>> = {
-  parking: { street_side: "roadside", lane: "roadside", half_on_kerb: "roadside", on_kerb: "roadside", shoulder: "roadside", sheds: "garages", garage_boxes: "garages" },
-  surface: { "concrete:plates": "concrete", paving_stones: "paving", sett: "paving", cobblestone: "paving", grass_paver: "paving", fine_gravel: "gravel", pebblestone: "gravel", compacted: "unpaved", ground: "unpaved", dirt: "unpaved", sand: "unpaved", clay: "unpaved" },
-  cuisine: { coffee_shop: "coffee", italian_pizza: "pizza", local: "regional", fish_and_chips: "fish", steak_house: "steak", wings: "chicken", ramen: "noodle", friture: "fries", hot_dog: "sausage", pancake: "crepe", arab: "oriental", middle_eastern: "oriental", grill: "barbecue", bubble_tea: "tea", doner: "kebab" },
+  parking: { street_side: "roadside", lane: "roadside", half_on_kerb: "roadside", on_kerb: "roadside", shoulder: "roadside", garage_boxes: "garages" },
+  surface: { "concrete:plates": "concrete", paving_stones: "paving", sett: "paving", cobblestone: "paving", fine_gravel: "gravel", pebblestone: "gravel", compacted: "unpaved", ground: "unpaved", dirt: "unpaved", sand: "unpaved", clay: "unpaved" },
+  cuisine: { coffee_shop: "coffee", italian_pizza: "pizza", local: "regional", fish_and_chips: "fish", steak_house: "steak", wings: "chicken", ramen: "noodle", friture: "fried_food", hot_dog: "sausage", grill: "barbecue" },
   speciality: { dental_oral_maxillo_facial_surgery: "oral_surgery", stomatology: "dentist" },
-  sport: { "10pin": "bowling", "9pin": "bowling", beachvolleyball: "volleyball", climbing_adventure: "climbing" },
-  denomination: { evangelical_lutheran: "lutheran", catholic: "roman_catholic", russian_orthodox: "orthodox", greek_orthodox: "orthodox" },
-  social_facility_for: { refugee: "migrant", refugees: "migrant", children: "child", youth: "juvenile" },
+  sport: { "10pin": "bowling", "9pin": "ninepins", beachvolleyball: "volleyball", climbing_adventure: "climbing" },
+  denomination: { evangelical_lutheran: "lutheran", russian_orthodox: "orthodox", greek_orthodox: "orthodox" },
+  social_facility_for: { refugees: "refugee", children: "child", youth: "juvenile" },
   internet_access: { service: "yes" },
   park_ride: { bus: "yes", train: "yes", tram: "yes", subway: "yes" },
   toilets_wheelchair: { designated: "yes" },
@@ -50,7 +50,7 @@ const VEHICLES: ReadonlySet<string> = new Set(["hgv", "bus", "motorcar", "motorh
 const ACCESS: Words = { customers: "customers", permit: "permit", delivery: "delivery", destination: "visitors", private: "private", official: "other", employees: "employees", residents: "residents" };
 
 /** The people a place may keep a thing for ("toilets: customers"), whatever the fact. */
-const KEPT_FOR: ReadonlySet<string> = new Set(["customers", "permit", "destination", "private", "employees", "residents"]);
+const KEPT_FOR: ReadonlySet<string> = new Set(["customers", "destination", "private", "employees", "residents"]);
 
 const own = (words: Words | undefined, key: string): string | undefined => (words !== undefined && Object.hasOwn(words, key) ? words[key] : undefined);
 /** Some words, each once. */
@@ -61,7 +61,9 @@ const same = (fact: string, w: string): string => own(SAME[fact], w) ?? w;
 export function cuisineText(lang: Lang, values: readonly string[], most: number = Infinity): string | null {
   const words = values.flatMap((v) => {
     const country = own(COUNTRY, v);
-    return (country === undefined ? own(BLOCKS_COPY[lang].facts.word.cuisine, same("cuisine", v)) : displayNames(TAGS[lang], { type: "region" }).of(country)) ?? [];
+    const word = country === undefined ? own(BLOCKS_COPY[lang].facts.word.cuisine, same("cuisine", v)) : displayNames(TAGS[lang], { type: "region" }).of(country);
+    // "" where the language's word says something narrower ("oriental" in English)
+    return word === undefined || word === "" ? [] : word;
   });
   return words.length === 0 ? null : listed([...new Set(words)].slice(0, most));
 }
@@ -114,6 +116,8 @@ export function moreSaid(lang: Lang, name: string, v: string | number): Said {
   const said = name === "shop" && first !== "no" ? "yes" : same(name, first);
   const flag = FLAGS.find((f) => f === said);
   if (flag !== undefined) return { flag };
+  // the permit of a rule is one for parking
+  if (said === "permit") return { html: esc(value.permit) };
   if (KEPT_FOR.has(said)) return accessSaid(lang, said);
   const text = said === "designated" ? undefined : own(value, said);
   return text === undefined ? null : { html: esc(text) };

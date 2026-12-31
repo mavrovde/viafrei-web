@@ -38,7 +38,9 @@ export function ruleText(lang: Lang, r: Rule): string | null {
   const c = BLOCKS_COPY[lang].facts.rule;
   const [who, vehicles] = [r.who ?? [], r.vehicles ?? []];
   const list = (words: readonly string[]): string => listFormat(TAGS[lang], { type: "conjunction" }).format(words);
-  const [groups, kinds] = [wordsOf(c.groups, who), wordsOf(c.vehicles, vehicles)];
+  // who has business there: a rule of the road, but a name ("Besucherparkplatz") says visitors alone
+  const people = { ...c.groups, visitors: r.byName ? c.groups.visitors : c.destination };
+  const [groups, kinds] = [wordsOf(people, who), wordsOf(c.vehicles, vehicles)];
   const own: Readonly<Record<string, string>> = { private: groups.length === 0 ? c.private : c.ground, not_public: c.not_public, other: c.other };
   const known = new Set([...Object.keys(c.groups), ...Object.keys(own), "public"]);
   const unknown = who.some((v) => !known.has(v));

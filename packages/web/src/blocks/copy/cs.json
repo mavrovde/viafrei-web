@@ -2424,6 +2424,7 @@
     "free": "zdarma",
     "paid": "placené",
     "paidAtTimes": "placené v určitou dobu",
+    "paidUnderConditions": "placené za určitých podmínek",
     "freeAtTimes": "zdarma za určitých podmínek",
     "none": "žádná",
     "unlimited": "bez omezení",
@@ -2435,6 +2436,7 @@
       "not_public": "neveřejné",
       "other": "jen pro jinou skupinu",
       "ground": "na soukromém pozemku",
+      "destination": "dopravní obsluhu (obyvatele, návštěvy, zásobování)",
       "unknown": "s pravidlem, které neznáme",
       "vehicle": "pro druh vozidla, který neznáme",
       "byName": "podle názvu",
@@ -2546,7 +2548,8 @@
       "outside": "venku",
       "separated": "v oddělených místnostech",
       "dedicated": "v kuřáckém prostoru",
-      "leashed": "na vodítku"
+      "leashed": "na vodítku",
+      "permit": "jen s povolením"
     },
     "word": {
       "parking": {
@@ -2556,7 +2559,8 @@
         "rooftop": "na střeše",
         "roadside": "u silnice",
         "carports": "přístřešky",
-        "garages": "garáže"
+        "garages": "garáže",
+        "sheds": "řady přístřešků"
       },
       "surface": {
         "asphalt": "asfalt",
@@ -2565,7 +2569,8 @@
         "gravel": "štěrk",
         "unpaved": "nezpevněný",
         "grass": "tráva",
-        "paved": "zpevněný"
+        "paved": "zpevněný",
+        "grass_paver": "zatravňovací dlaždice"
       },
       "payment": {
         "cash": "hotovost",
@@ -2617,7 +2622,12 @@
         "sushi": "sushi",
         "brunch": "brunch",
         "fried_food": "smažená jídla",
-        "pastry": "pečivo"
+        "pastry": "pečivo",
+        "pancake": "lívance",
+        "arab": "arabská",
+        "middle_eastern": "blízkovýchodní",
+        "doner": "döner",
+        "bubble_tea": "bubble tea"
       },
       "speciality": {
         "general": "všeobecné lékařství",
@@ -2668,7 +2678,7 @@
         "canoe": "kanoistika",
         "rowing": "veslování",
         "basketball": "basketbal",
-        "bowling": "bowling a kuželky",
+        "bowling": "bowling",
         "climbing": "lezení",
         "athletics": "atletika",
         "table_tennis": "stolní tenis",
@@ -2682,7 +2692,8 @@
         "billiards": "kulečník",
         "volleyball": "volejbal",
         "running": "běh",
-        "minigolf": "minigolf"
+        "minigolf": "minigolf",
+        "ninepins": "kuželky"
       },
       "religion": {
         "christian": "křesťanství",
@@ -2710,7 +2721,8 @@
         "sunni": "sunnitské",
         "shia": "šíitské",
         "alevi": "alevitské",
-        "old_catholic": "starokatolické"
+        "old_catholic": "starokatolické",
+        "catholic": "katolické"
       },
       "social_facility": {
         "group_home": "skupinové bydlení",
@@ -2735,9 +2747,10 @@
         "drug_addicted": "lidé se závislostí",
         "family": "rodiny",
         "homeless": "lidé bez domova",
-        "migrant": "migranti a uprchlíci",
+        "migrant": "migranti",
         "woman": "ženy",
-        "terminally_ill": "nevyléčitelně nemocní"
+        "terminally_ill": "nevyléčitelně nemocní",
+        "refugee": "uprchlíci"
       },
       "fuels": {
         "diesel": "nafta",

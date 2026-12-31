@@ -2357,6 +2357,7 @@
     "free": "kostenlos",
     "paid": "gebührenpflichtig",
     "paidAtTimes": "zeitweise gebührenpflichtig",
+    "paidUnderConditions": "unter Bedingungen gebührenpflichtig",
     "freeAtTimes": "unter Bedingungen kostenlos",
     "none": "keine",
     "unlimited": "unbegrenzt",
@@ -2368,6 +2369,7 @@
       "not_public": "nicht öffentlich",
       "other": "nur für eine andere Gruppe",
       "ground": "auf Privatgrund",
+      "destination": "Anlieger",
       "unknown": "mit einer Regel, die wir nicht kennen",
       "vehicle": "für eine Fahrzeugart, die wir nicht kennen",
       "byName": "dem Namen nach",
@@ -2479,7 +2481,8 @@
       "outside": "im Freien",
       "separated": "in getrennten Räumen",
       "dedicated": "im Raucherbereich",
-      "leashed": "angeleint"
+      "leashed": "angeleint",
+      "permit": "nur mit Berechtigung"
     },
     "word": {
       "parking": {
@@ -2489,7 +2492,8 @@
         "rooftop": "Dachparkplatz",
         "roadside": "am Straßenrand",
         "carports": "Carports",
-        "garages": "Garagen"
+        "garages": "Garagen",
+        "sheds": "Unterstände"
       },
       "surface": {
         "asphalt": "Asphalt",
@@ -2498,7 +2502,8 @@
         "gravel": "Kies",
         "unpaved": "unbefestigt",
         "grass": "Gras",
-        "paved": "befestigt"
+        "paved": "befestigt",
+        "grass_paver": "Rasengittersteine"
       },
       "payment": {
         "cash": "bar",
@@ -2518,7 +2523,7 @@
       "cuisine": {
         "pizza": "Pizza",
         "regional": "regional",
-        "kebab": "Döner und Kebab",
+        "kebab": "Kebab",
         "burger": "Burger",
         "asian": "asiatisch",
         "coffee": "Kaffee",
@@ -2550,7 +2555,12 @@
         "sushi": "Sushi",
         "brunch": "Brunch",
         "fried_food": "Frittiertes",
-        "pastry": "Gebäck"
+        "pastry": "Gebäck",
+        "pancake": "Pfannkuchen",
+        "arab": "arabisch",
+        "middle_eastern": "aus dem Nahen Osten",
+        "doner": "Döner",
+        "bubble_tea": "Bubble Tea"
       },
       "speciality": {
         "general": "Allgemeinmedizin",
@@ -2601,7 +2611,7 @@
         "canoe": "Kanu",
         "rowing": "Rudern",
         "basketball": "Basketball",
-        "bowling": "Bowling und Kegeln",
+        "bowling": "Bowling",
         "climbing": "Klettern",
         "athletics": "Leichtathletik",
         "table_tennis": "Tischtennis",
@@ -2615,7 +2625,8 @@
         "billiards": "Billard",
         "volleyball": "Volleyball",
         "running": "Laufen",
-        "minigolf": "Minigolf"
+        "minigolf": "Minigolf",
+        "ninepins": "Kegeln"
       },
       "religion": {
         "christian": "christlich",
@@ -2643,7 +2654,8 @@
         "sunni": "sunnitisch",
         "shia": "schiitisch",
         "alevi": "alevitisch",
-        "old_catholic": "altkatholisch"
+        "old_catholic": "altkatholisch",
+        "catholic": "katholisch"
       },
       "social_facility": {
         "group_home": "Wohngruppe",
@@ -2651,7 +2663,7 @@
         "outreach": "Beratung und Hilfe",
         "assisted_living": "betreutes Wohnen",
         "ambulatory_care": "ambulante Pflege",
-        "food_bank": "Tafel",
+        "food_bank": "Lebensmittelausgabe",
         "workshop": "Werkstatt",
         "day_care": "Tagespflege",
         "shelter": "Unterkunft",
@@ -2668,9 +2680,10 @@
         "drug_addicted": "Suchtkranke",
         "family": "Familien",
         "homeless": "Wohnungslose",
-        "migrant": "Migranten und Geflüchtete",
+        "migrant": "Migranten",
         "woman": "Frauen",
-        "terminally_ill": "unheilbar Kranke"
+        "terminally_ill": "unheilbar Kranke",
+        "refugee": "Geflüchtete"
       },
       "fuels": {
         "diesel": "Diesel",

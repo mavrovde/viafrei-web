@@ -2453,6 +2453,7 @@
     "free": "zadarmo",
     "paid": "platené",
     "paidAtTimes": "platené v určitom čase",
+    "paidUnderConditions": "platené za určitých podmienok",
     "freeAtTimes": "zadarmo za určitých podmienok",
     "none": "žiadne",
     "unlimited": "bez obmedzenia",
@@ -2464,6 +2465,7 @@
       "not_public": "neverejné",
       "other": "len pre inú skupinu",
       "ground": "na súkromnom pozemku",
+      "destination": "dopravnú obsluhu (obyvatelia, návštevy, zásobovanie)",
       "unknown": "s pravidlom, ktoré nepoznáme",
       "vehicle": "pre druh vozidla, ktorý nepoznáme",
       "byName": "podľa názvu",
@@ -2575,7 +2577,8 @@
       "outside": "vonku",
       "separated": "v oddelených miestnostiach",
       "dedicated": "vo fajčiarskom priestore",
-      "leashed": "na vôdzke"
+      "leashed": "na vôdzke",
+      "permit": "len s povolením"
     },
     "word": {
       "parking": {
@@ -2585,7 +2588,8 @@
         "rooftop": "na streche",
         "roadside": "pri ceste",
         "carports": "prístrešky",
-        "garages": "garáže"
+        "garages": "garáže",
+        "sheds": "rady prístreškov"
       },
       "surface": {
         "asphalt": "asfalt",
@@ -2594,7 +2598,8 @@
         "gravel": "štrk",
         "unpaved": "nespevnený",
         "grass": "tráva",
-        "paved": "spevnený"
+        "paved": "spevnený",
+        "grass_paver": "zatrávňovacie dlaždice"
       },
       "payment": {
         "cash": "hotovosť",
@@ -2646,7 +2651,12 @@
         "sushi": "sushi",
         "brunch": "brunch",
         "fried_food": "vyprážané jedlá",
-        "pastry": "pečivo"
+        "pastry": "pečivo",
+        "pancake": "lievance",
+        "arab": "arabská",
+        "middle_eastern": "blízkovýchodná",
+        "doner": "döner",
+        "bubble_tea": "bubble tea"
       },
       "speciality": {
         "general": "všeobecné lekárstvo",
@@ -2697,7 +2707,7 @@
         "canoe": "kanoistika",
         "rowing": "veslovanie",
         "basketball": "basketbal",
-        "bowling": "bowling a kolky",
+        "bowling": "bowling",
         "climbing": "lezenie",
         "athletics": "atletika",
         "table_tennis": "stolný tenis",
@@ -2711,7 +2721,8 @@
         "billiards": "biliard",
         "volleyball": "volejbal",
         "running": "beh",
-        "minigolf": "minigolf"
+        "minigolf": "minigolf",
+        "ninepins": "kolky"
       },
       "religion": {
         "christian": "kresťanstvo",
@@ -2739,7 +2750,8 @@
         "sunni": "sunnitské",
         "shia": "šiitské",
         "alevi": "alevitské",
-        "old_catholic": "starokatolícke"
+        "old_catholic": "starokatolícke",
+        "catholic": "katolícke"
       },
       "social_facility": {
         "group_home": "skupinové bývanie",
@@ -2764,9 +2776,10 @@
         "drug_addicted": "ľudia so závislosťou",
         "family": "rodiny",
         "homeless": "ľudia bez domova",
-        "migrant": "migranti a utečenci",
+        "migrant": "migranti",
         "woman": "ženy",
-        "terminally_ill": "nevyliečiteľne chorí"
+        "terminally_ill": "nevyliečiteľne chorí",
+        "refugee": "utečenci"
       },
       "fuels": {
         "diesel": "nafta",

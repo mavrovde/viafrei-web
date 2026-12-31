@@ -2415,6 +2415,7 @@
     "free": "bez maksas",
     "paid": "par maksu",
     "paidAtTimes": "noteiktā laikā par maksu",
+    "paidUnderConditions": "ar nosacījumiem par maksu",
     "freeAtTimes": "ar nosacījumiem bez maksas",
     "none": "nav",
     "unlimited": "neierobežota",
@@ -2426,6 +2427,7 @@
       "not_public": "nav publiska",
       "other": "tikai citai grupai",
       "ground": "privātā teritorijā",
+      "destination": "tiem, kas brauc uz šo vietu (iedzīvotājiem, apmeklētājiem, piegādei)",
       "unknown": "ar noteikumu, kuru nezinām",
       "vehicle": "transportlīdzekļu veidam, kuru nezinām",
       "byName": "pēc nosaukuma",
@@ -2537,7 +2539,8 @@
       "outside": "ārā",
       "separated": "atsevišķās telpās",
       "dedicated": "smēķētāju zonā",
-      "leashed": "pavadā"
+      "leashed": "pavadā",
+      "permit": "tikai ar atļauju"
     },
     "word": {
       "parking": {
@@ -2547,7 +2550,8 @@
         "rooftop": "uz jumta",
         "roadside": "ceļa malā",
         "carports": "nojumes",
-        "garages": "garāžas"
+        "garages": "garāžas",
+        "sheds": "nojumju rindas"
       },
       "surface": {
         "asphalt": "asfalts",
@@ -2556,7 +2560,8 @@
         "gravel": "grants",
         "unpaved": "bez seguma",
         "grass": "zāle",
-        "paved": "ciets segums"
+        "paved": "ciets segums",
+        "grass_paver": "zālāja režģa plāksnes"
       },
       "payment": {
         "cash": "skaidra nauda",
@@ -2596,7 +2601,7 @@
         "salad": "salāti",
         "fries": "frī kartupeļi",
         "sausage": "desiņas",
-        "crepe": "pankūkas",
+        "crepe": "plānās pankūkas",
         "balkan": "Balkānu",
         "oriental": "austrumu",
         "barbecue": "grils",
@@ -2608,7 +2613,12 @@
         "sushi": "suši",
         "brunch": "vēlās brokastis",
         "fried_food": "eļļā cepti ēdieni",
-        "pastry": "smalkmaizītes"
+        "pastry": "smalkmaizītes",
+        "pancake": "biezās pankūkas",
+        "arab": "arābu",
+        "middle_eastern": "Tuvo Austrumu",
+        "doner": "deners",
+        "bubble_tea": "burbuļtēja"
       },
       "speciality": {
         "general": "vispārējā medicīna",
@@ -2659,7 +2669,7 @@
         "canoe": "kanoe",
         "rowing": "airēšana",
         "basketball": "basketbols",
-        "bowling": "boulings un ķegļi",
+        "bowling": "boulings",
         "climbing": "kāpšana",
         "athletics": "vieglatlētika",
         "table_tennis": "galda teniss",
@@ -2673,7 +2683,8 @@
         "billiards": "biljards",
         "volleyball": "volejbols",
         "running": "skriešana",
-        "minigolf": "minigolfs"
+        "minigolf": "minigolfs",
+        "ninepins": "ķegļi"
       },
       "religion": {
         "christian": "kristietība",
@@ -2701,7 +2712,8 @@
         "sunni": "sunnīti",
         "shia": "šiīti",
         "alevi": "alevīti",
-        "old_catholic": "veckatoļi"
+        "old_catholic": "veckatoļi",
+        "catholic": "katoļi"
       },
       "social_facility": {
         "group_home": "grupu dzīvoklis",
@@ -2726,9 +2738,10 @@
         "drug_addicted": "cilvēki ar atkarību",
         "family": "ģimenes",
         "homeless": "bezpajumtnieki",
-        "migrant": "migranti un bēgļi",
+        "migrant": "migranti",
         "woman": "sievietes",
-        "terminally_ill": "neārstējami slimi cilvēki"
+        "terminally_ill": "neārstējami slimi cilvēki",
+        "refugee": "bēgļi"
       },
       "fuels": {
         "diesel": "dīzeļdegviela",

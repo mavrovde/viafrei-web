@@ -52,6 +52,9 @@ export function timesText(lang: Lang, stated: string): string | null {
   return rules.length === 0 || rules.includes(null) ? null : rules.join("; ");
 }
 
+/** Whether a time is all the time: "24/7", every day from midnight to midnight. */
+export const isAlways = (when: string): boolean => /^(?:24\/7|(?:Mo-Su(?:, ?PH)? ?)?00:00 ?- ?24:00)$/u.test(when.trim());
+
 /** One statement: its value, and when it holds; `when` null: it holds otherwise. */
 type Part = { readonly value: string; readonly when: string | null };
 const PART = /^([a-z_]+)(?: ?@ ?(?:\(([^()]+)\)|([^()]+)))?$/u;

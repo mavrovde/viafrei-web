@@ -12,7 +12,7 @@ import { numberFormat } from "../../lib/intl-formats.js";
 import { moreFold } from "../../shared/folds.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
-import { conditionHtml, daysText, durationText, partsOf, saidHtml, timesText } from "./condition.js";
+import { conditionHtml, daysText, durationText, isAlways, partsOf, saidHtml, timesText } from "./condition.js";
 import { type PlaceFacts, weekOf } from "./facts.js";
 import { websiteUrls } from "./graph.js";
 import { cuisineText, listed, moreLabel, moreRows, moreSaid } from "./more.js";
@@ -39,18 +39,22 @@ function openText(lang: Lang, f: PlaceFacts, now: Date): string | null {
   return t !== null ? fill(c.until, { t }) : f.hours?.always === true ? c.always : c.open;
 }
 const feeWord = (lang: Lang, charged: boolean | null | undefined): string | null => (typeof charged === "boolean" ? BLOCKS_COPY[lang].facts[charged ? "paid" : "free"] : null);
-/** What using the place costs, in a word: a fee, none, or one of them at times, as its hours or its condition says. */
+/** What using the place costs, in a word: a fee, none, a fee at times where all that is said of it are days and times, else one of them under conditions. */
 function feeText(lang: Lang, f: PlaceFacts): string | null {
   const c = BLOCKS_COPY[lang].facts;
   const fee = f.fee ?? null;
   if (fee === null) return null;
-  if (fee.charged !== null) return fee.charged && fee.hours !== null ? c.paidAtTimes : feeWord(lang, fee.charged);
-  if (fee.hours !== null) return c.paidAtTimes;
+  if (fee.charged !== null) return fee.charged && fee.hours !== null && !isAlways(fee.hours) ? c.paidAtTimes : feeWord(lang, fee.charged);
+  if (fee.hours !== null) return isAlways(fee.hours) ? c.paid : c.paidAtTimes;
   const parts = fee.condition === null ? [] : (partsOf(fee.condition) ?? []);
   if (parts.length === 0 || parts.some((p) => p.value !== "yes" && p.value !== "no")) return null;
-  const [otherwise, under] = [parts.find((p) => p.when === null)?.value, parts.filter((p) => p.when !== null).map((p) => p.value)];
-  if (under.every((v) => v === otherwise)) return feeWord(lang, otherwise === "yes");
-  return otherwise !== "yes" && under.includes("yes") ? c.paidAtTimes : c.freeAtTimes;
+  // what holds all the time holds otherwise too
+  const otherwise = (parts.find((p) => p.when !== null && isAlways(p.when)) ?? parts.find((p) => p.when === null))?.value;
+  const under = parts.filter((p) => p.when !== null && !isAlways(p.when));
+  if (under.every((p) => p.value === otherwise)) return feeWord(lang, otherwise === "yes");
+  const due = under.filter((p) => p.value === "yes");
+  if (otherwise === "yes" || due.length === 0) return c.freeAtTimes;
+  return due.every((p) => timesText(lang, p.when ?? "") !== null) ? c.paidAtTimes : c.paidUnderConditions;
 }
 function stayWords(lang: Lang, f: PlaceFacts): string | null {
   const stay = f.maxStay ?? null;

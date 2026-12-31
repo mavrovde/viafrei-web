@@ -2453,6 +2453,7 @@
     "free": "nemokama",
     "paid": "mokama",
     "paidAtTimes": "tam tikru metu mokama",
+    "paidUnderConditions": "tam tikromis sąlygomis mokama",
     "freeAtTimes": "tam tikromis sąlygomis nemokama",
     "none": "nėra",
     "unlimited": "neribota",
@@ -2464,6 +2465,7 @@
       "not_public": "nevieša",
       "other": "tik kitai grupei",
       "ground": "privačioje teritorijoje",
+      "destination": "vykstantiems į šią vietą (gyventojams, lankytojams, tiekėjams)",
       "unknown": "su taisykle, kurios nežinome",
       "vehicle": "transporto rūšiai, kurios nežinome",
       "byName": "pagal pavadinimą",
@@ -2575,7 +2577,8 @@
       "outside": "lauke",
       "separated": "atskirose patalpose",
       "dedicated": "rūkymo zonoje",
-      "leashed": "su pavadėliu"
+      "leashed": "su pavadėliu",
+      "permit": "tik su leidimu"
     },
     "word": {
       "parking": {
@@ -2585,7 +2588,8 @@
         "rooftop": "ant stogo",
         "roadside": "prie kelio",
         "carports": "stoginės",
-        "garages": "garažai"
+        "garages": "garažai",
+        "sheds": "pastogių eilės"
       },
       "surface": {
         "asphalt": "asfaltas",
@@ -2594,7 +2598,8 @@
         "gravel": "žvyras",
         "unpaved": "be dangos",
         "grass": "žolė",
-        "paved": "kieta danga"
+        "paved": "kieta danga",
+        "grass_paver": "ažūrinės trinkelės su žole"
       },
       "payment": {
         "cash": "grynieji",
@@ -2646,7 +2651,12 @@
         "sushi": "sušiai",
         "brunch": "vėlyvieji pusryčiai",
         "fried_food": "kepti riebaluose patiekalai",
-        "pastry": "bandelės"
+        "pastry": "bandelės",
+        "pancake": "storieji blynai",
+        "arab": "arabų",
+        "middle_eastern": "Artimųjų Rytų",
+        "doner": "dioneris",
+        "bubble_tea": "burbulinė arbata"
       },
       "speciality": {
         "general": "bendroji medicina",
@@ -2697,7 +2707,7 @@
         "canoe": "kanojos",
         "rowing": "irklavimas",
         "basketball": "krepšinis",
-        "bowling": "boulingas ir kėgliai",
+        "bowling": "boulingas",
         "climbing": "laipiojimas",
         "athletics": "lengvoji atletika",
         "table_tennis": "stalo tenisas",
@@ -2711,7 +2721,8 @@
         "billiards": "biliardas",
         "volleyball": "tinklinis",
         "running": "bėgimas",
-        "minigolf": "mini golfas"
+        "minigolf": "mini golfas",
+        "ninepins": "kėgliai"
       },
       "religion": {
         "christian": "krikščionybė",
@@ -2739,7 +2750,8 @@
         "sunni": "sunitai",
         "shia": "šiitai",
         "alevi": "alevitai",
-        "old_catholic": "senieji katalikai"
+        "old_catholic": "senieji katalikai",
+        "catholic": "katalikai"
       },
       "social_facility": {
         "group_home": "grupinio gyvenimo namai",
@@ -2764,9 +2776,10 @@
         "drug_addicted": "žmonės su priklausomybe",
         "family": "šeimos",
         "homeless": "benamiai",
-        "migrant": "migrantai ir pabėgėliai",
+        "migrant": "migrantai",
         "woman": "moterys",
-        "terminally_ill": "nepagydomai sergantys"
+        "terminally_ill": "nepagydomai sergantys",
+        "refugee": "pabėgėliai"
       },
       "fuels": {
         "diesel": "dyzelinas",

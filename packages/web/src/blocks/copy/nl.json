@@ -2357,6 +2357,7 @@
     "free": "gratis",
     "paid": "betaald",
     "paidAtTimes": "op bepaalde tijden betaald",
+    "paidUnderConditions": "onder voorwaarden betaald",
     "freeAtTimes": "onder voorwaarden gratis",
     "none": "geen",
     "unlimited": "onbeperkt",
@@ -2368,6 +2369,7 @@
       "not_public": "niet openbaar",
       "other": "alleen voor een andere groep",
       "ground": "op privéterrein",
+      "destination": "bestemmingsverkeer (bewoners, bezoekers, leveranciers)",
       "unknown": "met een regel die we niet kennen",
       "vehicle": "voor een soort voertuig die we niet kennen",
       "byName": "volgens de naam",
@@ -2479,7 +2481,8 @@
       "outside": "buiten",
       "separated": "in aparte ruimtes",
       "dedicated": "in een rookruimte",
-      "leashed": "aangelijnd"
+      "leashed": "aangelijnd",
+      "permit": "alleen met vergunning"
     },
     "word": {
       "parking": {
@@ -2489,7 +2492,8 @@
         "rooftop": "op het dak",
         "roadside": "langs de weg",
         "carports": "carports",
-        "garages": "garages"
+        "garages": "garages",
+        "sheds": "rijen overkappingen"
       },
       "surface": {
         "asphalt": "asfalt",
@@ -2498,7 +2502,8 @@
         "gravel": "grind",
         "unpaved": "onverhard",
         "grass": "gras",
-        "paved": "verhard"
+        "paved": "verhard",
+        "grass_paver": "grastegels"
       },
       "payment": {
         "cash": "contant",
@@ -2538,7 +2543,7 @@
         "salad": "salades",
         "fries": "friet",
         "sausage": "worst",
-        "crepe": "pannenkoeken",
+        "crepe": "crêpes",
         "balkan": "Balkan",
         "oriental": "oosters",
         "barbecue": "grill",
@@ -2550,7 +2555,12 @@
         "sushi": "sushi",
         "brunch": "brunch",
         "fried_food": "gefrituurde gerechten",
-        "pastry": "banket"
+        "pastry": "banket",
+        "pancake": "pannenkoeken",
+        "arab": "Arabisch",
+        "middle_eastern": "uit het Midden-Oosten",
+        "doner": "döner",
+        "bubble_tea": "bubble tea"
       },
       "speciality": {
         "general": "huisartsgeneeskunde",
@@ -2601,7 +2611,7 @@
         "canoe": "kanoën",
         "rowing": "roeien",
         "basketball": "basketbal",
-        "bowling": "bowlen en kegelen",
+        "bowling": "bowlen",
         "climbing": "klimmen",
         "athletics": "atletiek",
         "table_tennis": "tafeltennis",
@@ -2615,7 +2625,8 @@
         "billiards": "biljart",
         "volleyball": "volleybal",
         "running": "hardlopen",
-        "minigolf": "minigolf"
+        "minigolf": "minigolf",
+        "ninepins": "kegelen"
       },
       "religion": {
         "christian": "christendom",
@@ -2643,7 +2654,8 @@
         "sunni": "soennitisch",
         "shia": "sjiitisch",
         "alevi": "alevitisch",
-        "old_catholic": "oudkatholiek"
+        "old_catholic": "oudkatholiek",
+        "catholic": "katholiek"
       },
       "social_facility": {
         "group_home": "woongroep",
@@ -2668,9 +2680,10 @@
         "drug_addicted": "mensen met een verslaving",
         "family": "gezinnen",
         "homeless": "daklozen",
-        "migrant": "migranten en vluchtelingen",
+        "migrant": "migranten",
         "woman": "vrouwen",
-        "terminally_ill": "terminaal zieken"
+        "terminally_ill": "terminaal zieken",
+        "refugee": "vluchtelingen"
       },
       "fuels": {
         "diesel": "diesel",

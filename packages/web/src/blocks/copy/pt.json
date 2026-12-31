@@ -2358,6 +2358,7 @@
     "free": "gratuito",
     "paid": "pago",
     "paidAtTimes": "pago a certas horas",
+    "paidUnderConditions": "pago sob condições",
     "freeAtTimes": "gratuito sob condições",
     "none": "nenhum",
     "unlimited": "ilimitada",
@@ -2369,6 +2370,7 @@
       "not_public": "não público",
       "other": "só para outro grupo",
       "ground": "em terreno privado",
+      "destination": "quem se dirige ao local (moradores, visitantes, entregas)",
       "unknown": "com uma regra que não conhecemos",
       "vehicle": "para um tipo de veículo que não conhecemos",
       "byName": "segundo o nome",
@@ -2480,7 +2482,8 @@
       "outside": "ao ar livre",
       "separated": "em salas separadas",
       "dedicated": "em zona de fumadores",
-      "leashed": "com trela"
+      "leashed": "com trela",
+      "permit": "só com autorização"
     },
     "word": {
       "parking": {
@@ -2490,7 +2493,8 @@
         "rooftop": "no telhado",
         "roadside": "à beira da rua",
         "carports": "telheiros",
-        "garages": "garagens"
+        "garages": "garagens",
+        "sheds": "filas de abrigos"
       },
       "surface": {
         "asphalt": "asfalto",
@@ -2499,7 +2503,8 @@
         "gravel": "gravilha",
         "unpaved": "sem pavimento",
         "grass": "relva",
-        "paved": "pavimentado"
+        "paved": "pavimentado",
+        "grass_paver": "grelhas de enrelvamento"
       },
       "payment": {
         "cash": "numerário",
@@ -2551,7 +2556,12 @@
         "sushi": "sushi",
         "brunch": "brunch",
         "fried_food": "fritos",
-        "pastry": "pastelaria"
+        "pastry": "pastelaria",
+        "pancake": "panquecas",
+        "arab": "árabe",
+        "middle_eastern": "do Médio Oriente",
+        "doner": "döner",
+        "bubble_tea": "bubble tea"
       },
       "speciality": {
         "general": "medicina geral",
@@ -2616,7 +2626,8 @@
         "billiards": "bilhar",
         "volleyball": "voleibol",
         "running": "corrida",
-        "minigolf": "minigolfe"
+        "minigolf": "minigolfe",
+        "ninepins": "jogo dos nove pinos"
       },
       "religion": {
         "christian": "cristianismo",
@@ -2644,7 +2655,8 @@
         "sunni": "sunita",
         "shia": "xiita",
         "alevi": "alevita",
-        "old_catholic": "velho-católica"
+        "old_catholic": "velho-católica",
+        "catholic": "católica"
       },
       "social_facility": {
         "group_home": "residência de grupo",
@@ -2669,9 +2681,10 @@
         "drug_addicted": "pessoas com dependências",
         "family": "famílias",
         "homeless": "sem-abrigo",
-        "migrant": "migrantes e refugiados",
+        "migrant": "migrantes",
         "woman": "mulheres",
-        "terminally_ill": "doentes terminais"
+        "terminally_ill": "doentes terminais",
+        "refugee": "refugiados"
       },
       "fuels": {
         "diesel": "gasóleo",

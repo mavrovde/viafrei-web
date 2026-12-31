@@ -66,7 +66,7 @@ describe("who may use a place", () => {
   });
   it.each(LIVE_LANGS)("%s names every group and vehicle of the lists", (lang) => {
     const c = BLOCKS_COPY[lang].facts.rule;
-    for (const [group, word] of Object.entries(c.groups)) expect(ruleText(lang, ruleOf({ whoMayPark: [group] })), group).toBe(c.only.replace("{list}", word));
+    for (const [group, word] of Object.entries(c.groups)) expect(ruleText(lang, ruleOf({ whoMayPark: [group] })), group).toBe(c.only.replace("{list}", group === "visitors" ? c.destination : word));
     for (const [kind, word] of Object.entries(c.vehicles)) expect(ruleText(lang, ruleOf({ forVehicles: [kind] })), kind).toBe(c.only.replace("{list}", word));
     expect(ruleText(lang, ruleOf({ whoMayPark: ["members"] }))).toBe(c.unknown);
   });

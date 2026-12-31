@@ -2358,6 +2358,7 @@
     "free": "gratuit",
     "paid": "payant",
     "paidAtTimes": "payant à certaines heures",
+    "paidUnderConditions": "payant sous conditions",
     "freeAtTimes": "gratuit sous conditions",
     "none": "aucune",
     "unlimited": "illimitée",
@@ -2369,6 +2370,7 @@
       "not_public": "non public",
       "other": "réservé à un autre groupe",
       "ground": "sur terrain privé",
+      "destination": "riverains, visiteurs et livreurs du lieu",
       "unknown": "avec une règle que nous ne connaissons pas",
       "vehicle": "pour un type de véhicule que nous ne connaissons pas",
       "byName": "d’après le nom",
@@ -2480,7 +2482,8 @@
       "outside": "à l’extérieur",
       "separated": "dans des salles séparées",
       "dedicated": "dans un espace fumeurs",
-      "leashed": "en laisse"
+      "leashed": "en laisse",
+      "permit": "uniquement avec autorisation"
     },
     "word": {
       "parking": {
@@ -2490,7 +2493,8 @@
         "rooftop": "sur le toit",
         "roadside": "au bord de la rue",
         "carports": "abris auto",
-        "garages": "garages"
+        "garages": "garages",
+        "sheds": "rangées d’abris"
       },
       "surface": {
         "asphalt": "asphalte",
@@ -2499,7 +2503,8 @@
         "gravel": "gravier",
         "unpaved": "non revêtu",
         "grass": "herbe",
-        "paved": "revêtu"
+        "paved": "revêtu",
+        "grass_paver": "dalles alvéolées engazonnées"
       },
       "payment": {
         "cash": "espèces",
@@ -2551,7 +2556,12 @@
         "sushi": "sushis",
         "brunch": "brunch",
         "fried_food": "fritures",
-        "pastry": "viennoiseries"
+        "pastry": "viennoiseries",
+        "pancake": "pancakes",
+        "arab": "arabe",
+        "middle_eastern": "du Moyen-Orient",
+        "doner": "döner",
+        "bubble_tea": "bubble tea"
       },
       "speciality": {
         "general": "médecine générale",
@@ -2602,7 +2612,7 @@
         "canoe": "canoë",
         "rowing": "aviron",
         "basketball": "basket-ball",
-        "bowling": "bowling et quilles",
+        "bowling": "bowling",
         "climbing": "escalade",
         "athletics": "athlétisme",
         "table_tennis": "tennis de table",
@@ -2616,7 +2626,8 @@
         "billiards": "billard",
         "volleyball": "volley-ball",
         "running": "course à pied",
-        "minigolf": "minigolf"
+        "minigolf": "minigolf",
+        "ninepins": "quilles"
       },
       "religion": {
         "christian": "christianisme",
@@ -2644,7 +2655,8 @@
         "sunni": "sunnite",
         "shia": "chiite",
         "alevi": "alévi",
-        "old_catholic": "vieux-catholique"
+        "old_catholic": "vieux-catholique",
+        "catholic": "catholique"
       },
       "social_facility": {
         "group_home": "foyer",
@@ -2669,9 +2681,10 @@
         "drug_addicted": "personnes dépendantes",
         "family": "familles",
         "homeless": "sans-abri",
-        "migrant": "migrants et réfugiés",
+        "migrant": "migrants",
         "woman": "femmes",
-        "terminally_ill": "malades en fin de vie"
+        "terminally_ill": "malades en fin de vie",
+        "refugee": "réfugiés"
       },
       "fuels": {
         "diesel": "diesel",

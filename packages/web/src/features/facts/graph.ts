@@ -2,12 +2,13 @@
 import { type OpeningSpan, spansText } from "../../shared/opening-spec.js";
 import { type PlaceFacts, WEEK } from "./facts.js";
 
-/** The web pages of a statement, one or several, as links have them; what is no address of the web is left out. */
+function webUrl(address: string): string | null {
+  const url = URL.canParse(address) ? new URL(address) : null;
+  return url !== null && /^https?:$/u.test(url.protocol) && /^[a-z\d.-]+$/u.test(url.hostname) ? url.href : null;
+}
+/** The web pages of a statement, one or several, as links have them; what is no address of the web is left out. A semicolon belongs to an address where it stands in its path. */
 export const websiteUrls = (stated: string | null | undefined): readonly string[] =>
-  (stated ?? "").split(/;\s*(?=https?:)/iu).map((t) => t.trim()).flatMap((address) => {
-    const url = URL.canParse(address) ? new URL(address) : null;
-    return url !== null && /^https?:$/u.test(url.protocol) && /^[a-z\d.-]+$/u.test(url.hostname) ? [url.href] : [];
-  });
+  (stated ?? "").split(/;\s*(?=https?:)/iu).flatMap((t) => webUrl(t.trim()) ?? webUrl((t.split(";")[0] ?? "").trim()) ?? []);
 /** The hours as `openingSpecs` reads them; null where they are not known whole. */
 export function hoursText(f: PlaceFacts): string | null {
   const h = f.hours ?? null;
