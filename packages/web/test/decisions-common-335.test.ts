@@ -73,7 +73,7 @@ describe("whose credit a row owes", () => {
 describe("an answer as a block reads it", () => {
   const { meta } = answer(null, ["a"]);
   it("its data, its age and whether it is an old copy; no answer or no frame is none", () => {
-    const read = (o: Row): unknown => blockReadOf({ ageMs: 5, envelope: { data: 1, meta }, ...o } as never);
+    const read = (o: Row): unknown => blockReadOf("/v1/germany", { ageMs: 5, envelope: { data: 1, meta }, ...o } as never);
     expect(read({ state: "fresh" })).toMatchObject({ data: 1, heldMs: 5, stale: false });
     expect(read({ state: "stale" })).toMatchObject({ data: 1, heldMs: 5, stale: true });
     expect([read({ state: "error" }), read({ state: "not-found" }), read({ state: "fresh", envelope: { data: 1 } })]).toEqual([null, null, null]);

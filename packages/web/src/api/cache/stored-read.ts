@@ -117,7 +117,7 @@ export function createStoredRead(o: StoredReads): (a: StoredAsk) => Promise<Cach
       count(path, state === "error" ? "refused_cold" : "refused_stale");
     }
     count(path, state);
-    return last === undefined || state === "error" ? { state: "error" } : copyAnswer(state, last, rule, at);
+    return last === undefined || state === "error" ? { state: "error", why: r.why } : copyAnswer(state, last, rule, at);
   };
 
   return async (a) => {
@@ -139,6 +139,6 @@ export function createStoredRead(o: StoredReads): (a: StoredAsk) => Promise<Cach
     if (r.kind === "fail") return answerFailed(a, r, last);
     if (last !== undefined) return confirmHeld(a, r, last);
     count(path, "error");
-    return { state: "error" };
+    return { state: "error", why: "status 304" };
   };
 }

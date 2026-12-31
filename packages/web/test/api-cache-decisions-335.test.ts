@@ -77,7 +77,7 @@ describe("how long a copy serves", () => {
   });
   it("a missed read is answered by the copy within its stale time, with its age", () => {
     expect(missedAnswer(COPY, RULE, 6000)).toEqual({ state: "stale", envelope: { data: "a" }, ageMs: 1000 });
-    expect([missedAnswer(COPY, RULE, 6001), missedAnswer(undefined, RULE, 0)]).toEqual([{ state: "error" }, { state: "error" }]);
+    expect([missedAnswer(COPY, RULE, 6001), missedAnswer(undefined, RULE, 0, "given-up")]).toEqual([{ state: "error", why: "deadline" }, { state: "error", why: "given-up" }]);
   });
   it("a part keeps the time of the answer it came from, and goes one millisecond past the stale time", () => {
     const rule: CacheRule = { ...RULE, partsOf: (e) => e.data as Record<string, unknown> };
@@ -171,20 +171,20 @@ describe("what an answer means", () => {
   it("by its status alone, and a body to read only for a JSON success", () => {
     const json = { "content-type": "application/json" };
     expect(readOfStatus(res(200, json), null, 0)).toBeUndefined();
-    expect([readOfStatus(res(200), null, 0), readOfStatus(res(503, json), null, 0), readOfStatus(res(408), null, 0), readOfStatus(res(302), null, 0)]).toEqual(Array(4).fill({ kind: "fail" }));
-    expect([readOfStatus(res(304), "e", 0), readOfStatus(res(304), null, 0)]).toEqual([{ kind: "not-modified", cacheControl: null, age: null }, { kind: "fail" }]);
+    expect([readOfStatus(res(200), null, 0), readOfStatus(res(503, json), null, 0), readOfStatus(res(408), null, 0), readOfStatus(res(302), null, 0)]).toEqual(["unreadable", "status 503", "status 408", "status 302"].map((why) => ({ kind: "fail", why })));
+    expect([readOfStatus(res(304), "e", 0), readOfStatus(res(304), null, 0)]).toEqual([{ kind: "not-modified", cacheControl: null, age: null }, { kind: "fail", why: "status 304" }]);
     expect([readOfStatus(res(404), null, 0), readOfStatus(res(400), null, 0)]).toEqual([{ kind: "gone", status: 404 }, { kind: "gone", status: 400 }]);
   });
   it("a refusal's Retry-After counts from the time given", () => {
     const at = Date.parse("Fri, 25 Dec 2026 12:00:00 GMT");
-    expect(readOfStatus(res(429, { "retry-after": "Fri, 25 Dec 2026 12:00:02 GMT" }), null, at)).toEqual({ kind: "fail", refused: true, retryAfterMs: 2000 });
-    expect(readOfStatus(res(429), null, at)).toEqual({ kind: "fail", refused: true });
+    expect(readOfStatus(res(429, { "retry-after": "Fri, 25 Dec 2026 12:00:02 GMT" }), null, at)).toEqual({ kind: "fail", why: "status 429", refused: true, retryAfterMs: 2000 });
+    expect(readOfStatus(res(429), null, at)).toEqual({ kind: "fail", why: "status 429", refused: true });
     expect(["", "  ", "soon", " 2 ", "Fri, 25 Dec 2026 11:59:00 GMT"].map((v) => retryAfterMsOf(v, at))).toEqual([undefined, undefined, undefined, 2000, 0]);
     expect("retryAfterMs" in (readOfStatus(res(429), null, at) ?? {})).toBe(false);
   });
   it("gone for good only by the API's own problem", () => {
     const of = (status: number, problem?: string) => answerOfGone({ kind: "gone", status, ...(problem === undefined ? {} : { problem }) });
-    expect([of(410, "gone"), of(410), of(404, "not-found"), of(404), of(404, "gone"), of(400)]).toEqual([{ state: "not-found", said: true, gone: true }, { state: "error" }, { state: "not-found", said: true }, { state: "not-found" }, { state: "not-found" }, { state: "error" }]);
+    expect([of(410, "gone"), of(410), of(404, "not-found"), of(404), of(404, "gone"), of(400)]).toEqual([{ state: "not-found", said: true, gone: true }, { state: "error", why: "status 410" }, { state: "not-found", said: true }, { state: "not-found" }, { state: "not-found" }, { state: "error", why: "status 400" }]);
   });
 });
 

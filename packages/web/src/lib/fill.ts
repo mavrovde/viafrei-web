@@ -50,16 +50,6 @@ import { SETTINGS } from "./settings.js";
  */
 export const PANEL_DEADLINE_MS = SETTINGS.panelDeadlineMs;
 
-/** Resolve with `p`, or with `fallback` once `ms` passed — whichever is first. Never rejects if `p` does not. */
-export async function withDeadline<T, F>(p: Promise<T>, ms: number, fallback: F): Promise<T | F> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([p, new Promise<F>((r) => { timer = setTimeout(() => r(fallback), ms); })]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 /** The place fragment's fill request (POST /fragment/place): the key, the language, how, and whether to answer a point as its Gemeinde. */
 /** `polls` (#712): how many fills of this pending card came before (a count, never a cap); `head`: how many of the last were at the queue's head (the back-off). */
 /** `how` (#981 C1): `fill` for a re-read, `held` for none, or the island's own `how` (`page`, `ip`) — a first render's marker, the page's one ask. */

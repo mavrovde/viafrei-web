@@ -1274,6 +1274,7 @@
       "hgv": "Vrachtwagens",
       "unnamed": "plaats zonder straat",
       "moreTown": "Overige vermeldingen van de officiële lijst, hier niet getoond: {n}",
+      "townUnread": "De lijst met snelheidscontroles van deze gemeente kon zojuist niet worden gelezen.",
       "direction": "richting {d}",
       "stale": "gegevens uit {year}, ouder dan een jaar",
       "yearly": "volgens de jaarstatistiek van {year}",

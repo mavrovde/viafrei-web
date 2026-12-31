@@ -6,7 +6,8 @@
  * its error state with its sentence, never left blank.
  */
 import { describe, expect, it } from "vitest";
-import { fillScript, PANEL_DEADLINE_MS, placeFill, withDeadline } from "../src/lib/fill.js";
+import { fillScript, PANEL_DEADLINE_MS, placeFill } from "../src/lib/fill.js";
+import { withDeadline } from "../src/lib/read-deadline.js";
 import { FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_RETRY_MS } from "../src/lib/fuel-refresh.js";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 

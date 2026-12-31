@@ -1349,6 +1349,7 @@
       "hgv": "Nákladné",
       "unnamed": "miesto bez ulice",
       "moreTown": "Ďalšie položky úradného zoznamu, tu neuvedené: {n}",
+      "townUnread": "Zoznam meraní rýchlosti tejto obce sa teraz nepodarilo načítať.",
       "direction": "smer {d}",
       "stale": "údaje z roku {year}, staršie ako rok",
       "yearly": "podľa ročnej štatistiky za rok {year}",

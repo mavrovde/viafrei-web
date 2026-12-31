@@ -1275,6 +1275,7 @@
       "hgv": "Mezzi pesanti",
       "unnamed": "luogo senza via",
       "moreTown": "Altre voci dell'elenco ufficiale, non riportate qui: {n}",
+      "townUnread": "L'elenco dei controlli di velocità di questo comune non è stato letto in questo momento.",
       "direction": "direzione {d}",
       "stale": "dati del {year}, più vecchi di un anno",
       "yearly": "secondo la statistica annuale del {year}",

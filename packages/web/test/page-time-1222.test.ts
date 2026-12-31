@@ -97,7 +97,7 @@ describe("a read's permit covers the API's call alone", () => {
   it("a body that fails to arrive is open no more", async () => {
     const failing: ApiResponse = { status: 200, headers: JSON_HEAD, json: () => Promise.reject(new Error("unused")), text: () => Promise.reject(new Error("the connection dropped")) };
     const cache = createApiCache({ baseUrl: BASE, fetchImpl: () => Promise.resolve(failing), env: {}, limiter: createApiLimiter(1) });
-    expect(await cache.get("/v1/weather-risk", { at: "1,1" }, {})).toEqual({ state: "error" });
+    expect(await cache.get("/v1/weather-risk", { at: "1,1" }, {})).toMatchObject({ state: "error" });
     expect(apiBodiesOpen()).toBe(0);
   });
 
@@ -106,7 +106,7 @@ describe("a read's permit covers the API's call alone", () => {
     const seen: number[] = [];
     const refused: ApiResponse = { status: 429, headers: JSON_HEAD, json: () => (seen.push(limiter.stats().inFlight), Promise.resolve({ code: "overloaded" })) };
     const cache = createApiCache({ baseUrl: BASE, fetchImpl: () => Promise.resolve(refused), env: {}, limiter });
-    expect(await cache.get("/v1/weather-risk", { at: "1,1" }, {})).toEqual({ state: "error" });
+    expect(await cache.get("/v1/weather-risk", { at: "1,1" }, {})).toMatchObject({ state: "error" });
     expect(seen).toEqual([0]);
   });
 });

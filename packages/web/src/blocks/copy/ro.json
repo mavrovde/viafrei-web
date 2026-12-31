@@ -1314,6 +1314,7 @@
       "hgv": "Camioane",
       "unnamed": "loc fără stradă",
       "moreTown": "Alte înregistrări din lista oficială, neafișate aici: {n}",
+      "townUnread": "Lista controalelor de viteză ale acestei localități nu a putut fi citită acum.",
       "direction": "direcția {d}",
       "stale": "date din {year}, mai vechi de un an",
       "yearly": "conform statisticii anuale pe {year}",

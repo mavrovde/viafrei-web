@@ -1,6 +1,7 @@
 /** What a caller of the cache hands in and gets back: the read's options, the answer, and the cache itself. */
 import type { ApiEnvelope, ApiFetch, ApiGetPath, ApiLang, ApiParams } from "../client.js";
 import type { Env } from "../../lib/process-env.js";
+import type { ReadFailure } from "../../lib/failed-reads.js";
 import type { ApiLimiter } from "./limiter.js";
 import type { CachePolicy, CacheRule } from "./rule.js";
 
@@ -21,7 +22,8 @@ export type CachedAnswer<T> =
    * anybody's (an error page in front of it); `gone`: by its 410, the address named something once.
    */
   | { readonly state: "not-found"; readonly said?: true; readonly gone?: true }
-  | { readonly state: "error" };
+  /** `why`: noted by the cache itself (`lib/failed-reads.ts`); no reader decides by it. */
+  | { readonly state: "error"; readonly why?: ReadFailure | "given-up" };
 
 export type CachedReadOptions = {
   /** The API's own `lang` parameter, for an operation that takes it: part of the URL, so of the key. */

@@ -1274,6 +1274,7 @@
       "hgv": "Tehergépjármű",
       "unnamed": "utca nélküli hely",
       "moreTown": "A hivatalos lista további, itt nem szereplő bejegyzései: {n}",
+      "townUnread": "A település sebességellenőrzéseinek listáját most nem sikerült beolvasni.",
       "direction": "irány {d}",
       "stale": "{year}. évi adat, egy évnél régebbi",
       "yearly": "a {year}. évi statisztika szerint",

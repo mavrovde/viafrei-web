@@ -9,6 +9,7 @@
  *  - `ev_op`, `ev_kw`, `ev_plug`, `ev_free`, `ev_term` (#1081): the charging read asked with `listMotorwayCharging`'s
  *    filter parameters (proposed: `operator`, `power_bands`, `connector`, `only_available`, `conditions`).
  */
+import { readOrNull } from "../lib/failed-reads.js";
 import { LIMITER_MIN_START_MS, type ApiCache, type CachedAnswer } from "../api/cache.js";
 import { apiLangFor, type ApiParams } from "../api/client.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -109,7 +110,7 @@ export async function readConditionsPages(cache: ApiCache, lang: Lang, query: Ap
   // still ending at the cache's ceiling
   const waitOf = (left: number) => (pages > 1 && Number.isFinite(left) ? { waitMs: left } : {});
   const answer = await cache.get<unknown>(CONDITIONS, query, { apiLang, ...read, ...waitOf(budgetLeft(deadline)) });
-  const first = blockReadOf(answer);
+  const first = blockReadOf(CONDITIONS, answer);
   if (first === null) return null;
   let cursor = answer.state === "fresh" || answer.state === "stale" ? nextCursorOf(answer.envelope) : null;
   if (pages <= 1 || !isObj(first.data)) return { ...first, more: cursor !== null };
@@ -130,7 +131,7 @@ export async function readConditionsPages(cache: ApiCache, lang: Lang, query: Ap
       const c = ahead[next]!;
       const stop = new AbortController();
       // a page asked ahead that fails is only a guess lost: the chain then reads that cursor itself
-      const p = cache.get<unknown>(CONDITIONS, { ...query, cursor: c }, { ...optsOf(left), signal: stop.signal }).catch(() => null);
+      const p = readOrNull(CONDITIONS, cache.get<unknown>(CONDITIONS, { ...query, cursor: c }, { ...optsOf(left), signal: stop.signal }));
       asked.set(c, { p, stop });
     }
   };

@@ -1323,6 +1323,7 @@
       "hgv": "Nákladní",
       "unnamed": "místo bez ulice",
       "moreTown": "Další položky úředního seznamu, zde neuvedené: {n}",
+      "townUnread": "Seznam měření rychlosti této obce se teď nepodařilo načíst.",
       "direction": "směr {d}",
       "stale": "údaje z roku {year}, starší než rok",
       "yearly": "podle roční statistiky za rok {year}",

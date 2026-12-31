@@ -1275,6 +1275,7 @@
       "hgv": "Camiones",
       "unnamed": "lugar sin calle",
       "moreTown": "Otras entradas de la lista oficial que no se muestran aquí: {n}",
+      "townUnread": "No se ha podido leer ahora la lista de controles de velocidad de este municipio.",
       "direction": "dirección {d}",
       "stale": "datos de {year}, de hace más de un año",
       "yearly": "según la estadística anual de {year}",

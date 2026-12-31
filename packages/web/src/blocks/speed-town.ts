@@ -7,7 +7,7 @@
 import type { ApiCache } from "../api/cache.js";
 import { TAGS, berlinDayOf } from "../lib/dates.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
-import { withDeadline } from "../lib/fill.js";
+import { readWithin } from "../lib/failed-reads.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { apiLangFor } from "../api/client.js";
@@ -26,14 +26,15 @@ export const PLACE_SPEED_TOWN_WAIT_MS = SETTINGS.placeSpeedTownWaitMs;
 /** The smallest circle the operation takes: only the rows with no point are used, so the located ones are kept few. */
 const TOWN_RADIUS_M = 1_000;
 
+const SPEED_PATH = "/v1/speed-cameras";
 /** A part of a town's list: where it goes on (`next`, the API's cursor), null on the last one. */
 export type TownRead = BlockRead & { readonly list: { readonly at: string; readonly ags: string; readonly next: string | null } };
 
 /** One read of the list: its first part, or the one after `cursor`. */
 async function readTownPart(cache: ApiCache, lang: Lang, at: string, ags: string, cursor: string | null, o: { readonly timeoutMs?: number; readonly signal?: AbortSignal }): Promise<TownRead | null> {
-  const path = "/v1/speed-cameras" as const;
+  const path = SPEED_PATH;
   const a = await cache.get<unknown>(path, { at, radius_m: TOWN_RADIUS_M, limit: PLACE_SPEED_TOWN_ROWS, ags, ...(cursor === null ? {} : { cursor }) }, { apiLang: apiLangFor(path, lang), ...o });
-  const read = blockReadOf(a);
+  const read = blockReadOf(path, a);
   if (read === null) return null;
   const meta = (a as { readonly envelope?: Row }).envelope?.["meta"];
   const page = isObj(meta) ? meta["page"] : null;
@@ -47,7 +48,7 @@ async function readTownPart(cache: ApiCache, lang: Lang, at: string, ags: string
  */
 export async function readTownSpeed(cache: ApiCache, lang: Lang, at: string, ags: string | null | undefined, o: { readonly timeoutMs?: number; readonly signal?: AbortSignal } = {}): Promise<TownRead | null | undefined> {
   if (typeof ags !== "string" || !/^\d{8}$/u.test(ags)) return undefined;
-  return withDeadline(readTownPart(cache, lang, at, ags, null, o), PLACE_SPEED_TOWN_WAIT_MS, null);
+  return readWithin(SPEED_PATH, readTownPart(cache, lang, at, ags, null, o), PLACE_SPEED_TOWN_WAIT_MS);
 }
 
 /** The list's rows by street, an announced check only while it is not over on `now`'s day, none `ring` (the card's own rows) holds; and how many of the list are not among them: those past the answer, and those with a place of their own beyond the ring. */

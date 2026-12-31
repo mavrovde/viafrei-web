@@ -41,7 +41,7 @@ describe("how long a read may wait", () => {
 });
 
 describe("a verified crawler's own read that got no answer", () => {
-  const missed: Read = { kind: "fail", unanswered: true };
+  const missed: Read = { kind: "fail", why: "deadline", unanswered: true };
   const idle = { max: 4, inFlight: 0, queued: 0 };
   const asks = async (o: Partial<Parameters<typeof crawlerAgain>[1]> = {}, cls: "search" | null = "search", then: Read = { kind: "gone", status: 404 }, first: Read = missed): Promise<number[]> => {
     const left: number[] = [];
@@ -61,7 +61,7 @@ describe("a verified crawler's own read that got no answer", () => {
   it("so often and no more, while nobody gave it up, there is time for a call, and it had no answer at all", async () => {
     expect(await asks({}, "search", missed)).toEqual(Array(CRAWLER_READ_RETRIES).fill(6000));
     expect([await asks({ stop: AbortSignal.abort() }), await asks({ timeoutMs: 2000 + LIMITER_MIN_START_MS, callMs: 2000 })]).toEqual([[], []]);
-    for (const answered of [{ kind: "fail" }, { kind: "fail", refused: true }, { kind: "gone", status: 404 }] as const) expect(await asks({}, "search", missed, answered), JSON.stringify(answered)).toEqual([]);
+    for (const answered of [{ kind: "fail", why: "unreadable" }, { kind: "fail", why: "status 429", refused: true }, { kind: "gone", status: 404 }] as const) expect(await asks({}, "search", missed, answered), JSON.stringify(answered)).toEqual([]);
   });
 });
 

@@ -1,11 +1,12 @@
 /** The stations a query finds, matched in the held catalogue: by name, then by town. */
+import { readWithin } from "../../lib/failed-reads.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { isStationSlug, stationPath } from "../../site/stations.js";
 import type { SourcedHit } from "./hit.js";
 import { type MatchScore, matchScoreOfKey, type SearchQuery, searchKey } from "./query.js";
-import { inTime, need, readHeldCatalogue, readTyped, type SearchApi } from "./store.js";
+import { need, readHeldCatalogue, readTyped, type SearchApi } from "./store.js";
 
 type StationEntry = { readonly slug: string; readonly name: string; readonly town: string | null; readonly category: number | null; readonly family: string | null; readonly key: string; readonly townKey: string | null };
 
@@ -83,7 +84,7 @@ const withPoints = (hits: readonly SourcedHit[], points: ReadonlyMap<string, str
 /** #1158: the points of the stations a query names, for the header's list only; null when it asks none or the read did not come. */
 export async function readStationPoints(lang: Lang, q: SearchQuery, o: SearchApi, ms: number): Promise<ReadonlyMap<string, string> | null> {
   if (o.stationPoints !== true) return null;
-  const r = await inTime(readTyped(o.cache, lang, "/v1/stations", { q: q.text, railway: true }, ms), ms);
+  const r = await readWithin("/v1/stations", readTyped(o.cache, lang, "/v1/stations", { q: q.text, railway: true }, ms), ms);
   return r === null ? null : stationPoints(lang, r.data);
 }
 

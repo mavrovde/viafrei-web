@@ -1275,6 +1275,7 @@
       "hgv": "Pesados",
       "unnamed": "local sem rua",
       "moreTown": "Outras entradas da lista oficial, não mostradas aqui: {n}",
+      "townUnread": "Não foi possível ler agora a lista de controlos de velocidade deste município.",
       "direction": "direção {d}",
       "stale": "dados de {year}, com mais de um ano",
       "yearly": "segundo a estatística anual de {year}",

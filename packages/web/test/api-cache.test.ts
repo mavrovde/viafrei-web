@@ -102,7 +102,7 @@ describe("AC1: fresh from the heap; expired revalidates, a 304 keeps it", () => 
   it("a 304 to a read that sent no ETag is a failure, not an answer", async () => {
     const api = fakeApi(() => ({ status: 304 }));
     const cache = createApiCache(base({ fetchImpl: api.fetchImpl }));
-    expect(await cache.get("/v1/germany", undefined, {})).toEqual({ state: "error" });
+    expect(await cache.get("/v1/germany", undefined, {})).toMatchObject({ state: "error" });
   });
 
   it("shares one API call between concurrent reads of one key", async () => {
@@ -211,13 +211,13 @@ describe("AC3: a failed or late API read serves the last good copy with its age,
     c.advance(600_000);
     expect((await cache.get("/v1/germany", undefined, {})).state).toBe("stale");
     c.advance(1);
-    expect(await cache.get("/v1/germany", undefined, {})).toEqual({ state: "error" });
+    expect(await cache.get("/v1/germany", undefined, {})).toMatchObject({ state: "error" });
   });
 
   it("with no copy, the error state", async () => {
     const api = fakeApi(() => "throw");
     const cache = createApiCache(base({ fetchImpl: api.fetchImpl }));
-    expect(await cache.get("/v1/germany", undefined, {})).toEqual({ state: "error" });
+    expect(await cache.get("/v1/germany", undefined, {})).toMatchObject({ state: "error" });
   });
 
   it("caps the caller's deadline at the site's two seconds", async () => {
@@ -276,7 +276,7 @@ describe("AC3: a failed or late API read serves the last good copy with its age,
     const api = fakeApi(() => "hang");
     const cache = createApiCache(base({ fetchImpl: api.fetchImpl }));
     const t0 = Date.now();
-    expect(await cache.get("/v1/germany", undefined, { timeoutMs: 60_000 })).toEqual({ state: "error" });
+    expect(await cache.get("/v1/germany", undefined, { timeoutMs: 60_000 })).toMatchObject({ state: "error" });
     const took = Date.now() - t0;
     expect(took).toBeGreaterThanOrEqual(API_MAX_TIMEOUT_MS - 50);
     expect(took).toBeLessThan(API_MAX_TIMEOUT_MS + 1_000);
@@ -293,7 +293,7 @@ describe("a definitive 4xx drops the copy; a passing one serves it stale", () =>
     expect((await ask()).state).toBe("fresh");
     c.advance(60_000);
     expect(await ask()).toEqual({ state: "not-found", said: true, gone: true });
-    expect(await ask()).toEqual({ state: "error" });
+    expect(await ask()).toMatchObject({ state: "error" });
     expect(await ask()).toEqual({ state: "not-found", said: true, gone: true });
     expect(await ask()).toMatchObject({ state: "fresh", envelope: env1(5) });
     expect(api.calls).toHaveLength(5);
@@ -303,10 +303,10 @@ describe("a definitive 4xx drops the copy; a passing one serves it stale", () =>
     const own = (name: string): unknown => ({ type: `https://api.viafrei.de/problems/${name}`, code: name });
     const cases: [number, string | null, unknown, unknown][] = [
       [410, json, own("gone"), { state: "not-found", said: true, gone: true }],
-      [410, json, own("not-found"), { state: "error" }],
-      [410, json, { type: "about:blank", code: "gone" }, { state: "error" }],
-      [410, "text/html", own("gone"), { state: "error" }],
-      [410, null, undefined, { state: "error" }],
+      [410, json, own("not-found"), { state: "error", why: "status 410" }],
+      [410, json, { type: "about:blank", code: "gone" }, { state: "error", why: "status 410" }],
+      [410, "text/html", own("gone"), { state: "error", why: "status 410" }],
+      [410, null, undefined, { state: "error", why: "status 410" }],
       [404, json, own("not-found"), { state: "not-found", said: true }],
       [404, json, own("gone"), { state: "not-found" }],
       [404, json, { type: "about:blank", title: "Not Found" }, { state: "not-found" }],
@@ -405,7 +405,7 @@ describe("AC6: per-visitor answers are never cached", () => {
     const api = fakeApi((_c, n) => (n === 1 ? { status: 200, body: env1(1) } : "throw"));
     const cache = createApiCache(base({ fetchImpl: api.fetchImpl, rules: { "/v1/fuel-options": "never" } }));
     expect((await cache.get("/v1/fuel-options", { at: "p" }, {})).state).toBe("fresh");
-    expect(await cache.get("/v1/fuel-options", { at: "p" }, {})).toEqual({ state: "error" });
+    expect(await cache.get("/v1/fuel-options", { at: "p" }, {})).toMatchObject({ state: "error" });
     expect(cache.stats().entries).toBe(0);
   });
 

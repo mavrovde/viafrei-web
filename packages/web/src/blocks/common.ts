@@ -3,6 +3,7 @@
  * time, and the lines on old data. A block writes the credits of its sources (`shared/credit-lines.ts`) where it reads
  * them; the card's one line of sources is made of them as the page leaves (`lib/card-sources.ts`).
  */
+import { noteFailedRead } from "../lib/failed-reads.js";
 import { OLD_NOTE, oldSourceHtml } from "../lib/sources-line.js";
 import { esc, shortSource } from "@viafrei/design";
 import type { ApiCache, CachedAnswer, CachedReadOptions } from "../api/cache.js";
@@ -100,15 +101,19 @@ export function withRows(r: BlockRead, kept: readonly Readonly<Record<string, un
  * a read of the page's own, started before any card read when calls queue (`CachedReadOptions.first`).
  */
 export async function readBlock<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P> | undefined, o: Pick<CachedReadOptions, "timeoutMs" | "first" | "signal"> = {}): Promise<BlockRead | null> {
-  return blockReadOf(await cache.get<unknown>(path, params, { apiLang: apiLangFor(path, lang), ...o }));
+  return blockReadOf(path, await cache.get<unknown>(path, params, { apiLang: apiLangFor(path, lang), ...o }));
 }
 
-/** A cached answer as a block reads it (`readBlock`): its data, meta and age, or null for no answer or an envelope without meta. */
-export function blockReadOf(answer: CachedAnswer<unknown>): BlockRead | null {
+/** A cached answer of `path` as a block reads it (`readBlock`): its data, meta and age, or null for no answer or an envelope without meta, noted as unreadable. */
+export function blockReadOf(path: ApiGetPath, answer: CachedAnswer<unknown>): BlockRead | null {
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope as Row;
   const meta = metaOf(e["meta"]);
-  return meta === null ? null : { data: e["data"], meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
+  if (meta === null) {
+    noteFailedRead(path, "unreadable");
+    return null;
+  }
+  return { data: e["data"], meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
 }
 
 /**

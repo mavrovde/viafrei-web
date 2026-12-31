@@ -1,5 +1,6 @@
 /** A cache of the API's reads, made of its parts: who is answered from the heap, who joins a running read, who starts one. */
 import { API_MAX_TIMEOUT_MS, apiUrlOf, type ApiGetPath, type ApiLang, type ApiParams } from "../client.js";
+import { noteFailedRead } from "../../lib/failed-reads.js";
 import { OLD_SPACE_BYTES } from "../../lib/heap-budget.js";
 import { readBegins, type ReadMark } from "../../lib/page-timing.js";
 import { outsideRequests } from "../../lib/outside-requests.js";
@@ -40,6 +41,13 @@ type Ask = {
 /** A read that may be shared: its key and rule, its place among the running reads, and its caller's own give-up. */
 type SharedAsk = Ask & { readonly key: string; readonly rule: CacheRule; readonly slot: string; readonly giveUp: AbortSignal | undefined };
 
+/** Notes an answer its caller cannot use, against the caller's own request: of a shared read each page says what it lacks. */
+function noteFailure(path: ApiGetPath, a: Answer): void {
+  if (a.state === "error" && a.why !== "given-up") noteFailedRead(path, a.why ?? "unreadable");
+  // a 404 that is not the API's own word on the address says nothing about it
+  if (a.state === "not-found" && a.said !== true) noteFailedRead(path, "status 404");
+}
+
 export function createApiCache(o: ApiCacheOptions): ApiCache {
   const now = o.now ?? Date.now;
   const oldSpaceBytes = o.oldSpaceBytes ?? OLD_SPACE_BYTES;
@@ -58,7 +66,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   const count = (path: ApiGetPath, outcome: RouteOutcome): void => lines.count(path, outcome, store.view);
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const storedRead = createStoredRead({ store, limiter, read, count, now, sleep, background: o.background === true });
-  const missed = (a: SharedAsk): Answer => missedAnswer(store.held(a.key), a.rule, now());
+  // a shared read's caller answered before it ends: it gave up, or its own shorter deadline passed
+  const missed = (a: SharedAsk, why: "given-up" | "deadline"): Answer => missedAnswer(store.held(a.key), a.rule, now(), why);
   lines.made(store.view);
 
   // a per-visitor read is never the background's: a visitor waits on it
@@ -68,7 +77,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const ask: ReadAsk = { url: a.url, path, etag: null, timeoutMs, lane: own ? "first" : "card", permits: opt.permits ?? 1, callMs, stop: opt.signal, gone: givenUpBy(timeoutMs, callMs), mark: a.mark };
     const r = await crawlerAgain(await read({ ...ask, tell: opt.tell }), { path, own, started: a.began, timeoutMs, callMs, stop: opt.signal, ask: (left) => read({ ...ask, timeoutMs: left, lane: "first" }) }, limiter, now);
     if (r.kind === "ok") return { state: "fresh", envelope: r.envelope, ageMs: 0 };
-    return r.kind === "gone" ? answerOfGone(r) : { state: "error" };
+    return r.kind === "gone" ? answerOfGone(r) : { state: "error", why: r.kind === "fail" ? r.why : "status 304" };
   };
 
   type Running = NonNullable<ReturnType<typeof flights.of>>;
@@ -77,10 +86,10 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   const waitOwn = async (a: SharedAsk, running: Running, ownMs: number): Promise<Answer> => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const own = new Promise<Answer>((resolve) => {
-      timer = setTimeout(() => resolve(missed(a)), ownMs);
+      timer = setTimeout(() => resolve(missed(a, "deadline")), ownMs);
     });
     try {
-      return await Promise.race([flights.wait(running, a.giveUp, () => missed(a)), own]);
+      return await Promise.race([flights.wait(running, a.giveUp, () => missed(a, "given-up")), own]);
     } finally {
       clearTimeout(timer);
     }
@@ -89,7 +98,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   // a caller on a shared read to its end; `rejoin`: it may start a read of its own, once, when the shared one does not serve it
   const waitShared = async (a: SharedAsk, running: Running, rejoin: boolean): Promise<Answer> => {
     const { opt, timeoutMs } = a;
-    const joined = await flights.wait(running, a.giveUp, () => missed(a));
+    const joined = await flights.wait(running, a.giveUp, () => missed(a, "given-up"));
     const left = timeoutMs - (now() - a.began);
     if (!rejoin) return joined;
     // cut to the deadline of the call it shared, with time left for one of its own
@@ -122,7 +131,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const ahead = opt.aheadMs !== undefined;
     const ask = { key, url: a.url, path, rule: a.rule, timeoutMs, callMs, essential: opt.essential === true, first: opt.first === true || ahead, permits: opt.permits ?? 1, aheadMs: opt.aheadMs, mark: a.mark, tell: opt.tell };
     const flight = flights.start({ ahead, endsAt: now() + timeoutMs, crawler: timeoutMs > callMs, slot }, (stop) => storedRead({ ...ask, stop }));
-    return await flights.wait(flight, a.giveUp, () => missed(a));
+    return await flights.wait(flight, a.giveUp, () => missed(a, "given-up"));
   };
 
   // a copy past its fresh time that answers all the same (`CacheRule.askBehind`), and the ask that renews it: no
@@ -165,7 +174,9 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       // the page's read wait (`page_timing`): the time any read of the request was pending
       const ended = readBegins();
       try {
-        return (await get(path, params, opt, true, ended)) as CachedAnswer<T>;
+        const answer = await get(path, params, opt, true, ended);
+        noteFailure(path, answer);
+        return answer as CachedAnswer<T>;
       } finally {
         ended();
       }

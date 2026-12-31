@@ -226,8 +226,8 @@ export function whatOf(road: string | null, title: string | null): string | null
 
 const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", () => road) });
 
-/** The reads the block is written from: the pages of the answer (null: no answer and nothing kept). */
-type NewsReads = { readonly pages: readonly BlockRead[] | null };
+/** The reads the block is written from: the pages of the answer (null: no answer and nothing kept); `cut`: a later page did not come. */
+type NewsReads = { readonly pages: readonly BlockRead[] | null; readonly cut?: boolean };
 
 /** The fragment: the list, the "none" line, or the "could not be read" line (the main app's three answers). */
 export function renderNewsTraffic(lang: Lang, reads: NewsReads, now: Date): string {
@@ -237,9 +237,10 @@ export function renderNewsTraffic(lang: Lang, reads: NewsReads, now: Date): stri
   if (first === undefined) return `<p class="news-traffic news-traffic--error">${esc(c.unavailable)}</p>`;
   const byFamily = new Map<string, Attribution>(pages.flatMap((p) => p.meta.attribution.map((a) => [a.family, a] as const)));
   const items = announcementsOf(pages.flatMap((p) => closuresOf(p.data)), now, (f) => byFamily.has(f));
-  if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(saidOr(lang, { gap: pages.some(lacksSources) }, c.none))}</p>`;
+  if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(saidOr(lang, { gap: reads.cut === true || pages.some(lacksSources) }, c.none))}</p>`;
   const ctx = contextOf(lang, first);
-  return pagedRows(lang, items.map((a) => entryHtml(lang, a, now, ctx, byFamily)), '<ul class="news-list news-traffic">');
+  const rest = reads.cut === true ? `<p class="news-traffic">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "";
+  return pagedRows(lang, items.map((a) => entryHtml(lang, a, now, ctx, byFamily)), '<ul class="news-list news-traffic">') + rest;
 }
 
 /** Since when it is closed; one that has not begun says from when it will be. */
@@ -298,8 +299,8 @@ export async function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly
   for (let i = 0; i < NEWS_MAX_PAGES; i++) {
     const params = { state: "de", kinds: "closure", min_duration_h: ANNOUNCE_MIN_S / 3600, limit: NEWS_PAGE_LIMIT, ...(cursor === null ? {} : { cursor }) };
     const page = pageOf(await cache.get<unknown, typeof ROADS_PATH>(ROADS_PATH, params, { apiLang: apiLangFor(ROADS_PATH, lang), ...wait }));
-    // a first page not given is no answer; a later one leaves the pages read (the longest are judged among them)
-    if (page === null) return { pages: pages.length === 0 ? null : pages };
+    // a first page not given is no answer; a later one leaves the pages read, and the list says that some may be missing
+    if (page === null) return pages.length === 0 ? { pages: null } : { pages, cut: true };
     pages.push(page.read);
     if (page.next === null) break;
     cursor = page.next;

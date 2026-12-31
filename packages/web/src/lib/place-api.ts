@@ -32,7 +32,7 @@ import type { EnergyKind } from "../site/energy.js";
 import type { Lang } from "../site/pages.js";
 import { isPlaceSlug } from "../site/places.js";
 import { EMPTY_ASKS } from "./ask.js";
-import { withDeadline } from "./fill.js";
+import { readWithin } from "./failed-reads.js";
 import { personAsks, type AskingRequest } from "./fuel-refresh.js";
 import { toldBy } from "./page-answer.js";
 import type { PlaceFragment } from "./place.js";
@@ -122,7 +122,8 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   const reads = { ...cardReads, ...(punct ?? {}), ...(speedTown === undefined ? {} : { speedTown }) };
   const stations = await stationLinksOf(o.cache, reads.stops, Math.max(1, endsAt - Date.now()));
   const now = o.now?.() ?? new Date();
-  const asks = answers === null ? EMPTY_ASKS : await withDeadline(answers, o.asksMs ?? PLACE_ASKS_SSR_MS, EMPTY_ASKS);
+  // answers beside the cards' questions: one not in stays away without a word, as the question itself stands (noted)
+  const asks = (answers === null ? null : await readWithin("place answers", answers, o.asksMs ?? PLACE_ASKS_SSR_MS)) ?? EMPTY_ASKS;
   const cardsHtml = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, energy: energyPagesOf(o.towns ?? o.index, slug), ags: typeof key === "string" ? key.slice("ags:".length) : agsOf(ov.envelope.data), now: placeCardsNow(reads, now), chargingFilter, ...(stations === undefined ? {} : { stations }), ...(outside === undefined ? {} : { outside }) }), lang, asks, now);
   // rows #13: each card refreshes in place from the API (`/fragment/card`, its ↻ and its cadence)
   const html = withRefreshHooks(lang, cardsHtml, { place: slug });

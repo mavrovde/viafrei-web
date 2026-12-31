@@ -18,7 +18,7 @@ import { pathsOf } from "./lines.js";
 import { type MapRoad, roadsOnMap } from "./roads.js";
 import { LIVE_MAP_INDEX_ID, MAP_HOT_W, MAP_LINE_W } from "./rules.js";
 
-/** The live map's reads: the lines (the figure stands or falls with them) and the states (null: lines coloured by nothing). */
+/** The live map's reads: the lines (the figure stands or falls with them) and the states (null: not read, the lines coloured by nothing, which the legend says). */
 export type LiveMapReads = { readonly lines: BlockRead; readonly states: BlockRead | null };
 
 /**
@@ -74,7 +74,9 @@ export function liveMapHtml(lang: Lang, x: LiveMapReads, at: LiveMapPlace): stri
   const roads = inListOrder(roadsOnMap(lang, drawn, x.states?.data), at.order ?? []);
   const hot = roads.some(isHot);
   const key = `<li><span class="mw-key mw-key--line" aria-hidden="true"></span>${esc(t.mapLine)}</li>`;
-  const hotKey = hot ? `<li><span class="mw-key mw-key--hot" aria-hidden="true"></span>${esc(t.mapHot)}</li>` : "";
+  // without the states no road is hot, which is not "no closure and no jam": the key says so
+  const unread = x.states === null ? `: ${esc(BLOCKS_COPY[lang].mw.cards.unread)}` : "";
+  const hotKey = hot || unread !== "" ? `<li><span class="mw-key mw-key--hot" aria-hidden="true"></span>${esc(t.mapHot)}${unread}</li>` : "";
   const credits = baseCredit(lang) + creditsOfRead(lang, x.lines) + (hot ? creditsOfRead(lang, x.states, x.lines) : "");
   return (
     `<figure class="motorway__map motorway-overview lmap" id="${at.id}" aria-labelledby="${at.heading ? ids.h : ids.t}"${frame === null ? "" : ` data-gw="${String(VG2500.width)}"`}>` +

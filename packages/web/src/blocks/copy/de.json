@@ -1274,6 +1274,7 @@
       "hgv": "Lkw",
       "unnamed": "Ort ohne Straßenangabe",
       "moreTown": "Weitere Einträge der amtlichen Liste, hier nicht aufgeführt: {n}",
+      "townUnread": "Die Liste der Kontrollen dieser Gemeinde konnte gerade nicht gelesen werden.",
       "direction": "Richtung {d}",
       "stale": "Datenstand {year}, älter als ein Jahr",
       "yearly": "laut Jahresstatistik {year}",

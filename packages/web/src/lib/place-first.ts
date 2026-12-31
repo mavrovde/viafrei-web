@@ -37,7 +37,8 @@
  */
 import type { Lang } from "../site/pages.js";
 import { t } from "../i18n/index.js";
-import { PANEL_DEADLINE_MS, placeFill, withDeadline } from "./fill.js";
+import { PANEL_DEADLINE_MS, placeFill } from "./fill.js";
+import { withDeadline } from "./read-deadline.js";
 import { HELD, personAsks, type AskingRequest, type FuelNote, type How } from "./fuel-refresh.js";
 import type { PlaceFragment } from "./place.js";
 import { placeAnswerFromApi } from "./place-api.js";

@@ -10,3 +10,13 @@ export function readDeadline(timeoutMs: number): { readonly signal: AbortSignal;
   const t = setTimeout(() => { c.abort(new DOMException("the read missed its deadline", "TimeoutError")); }, timeoutMs);
   return { signal: c.signal, clear: () => { clearTimeout(t); } };
 }
+
+/** Resolve with `p`, or with `fallback` once `ms` passed — whichever is first. Never rejects if `p` does not. */
+export async function withDeadline<T, F>(p: Promise<T>, ms: number, fallback: F): Promise<T | F> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([p, new Promise<F>((r) => { timer = setTimeout(() => r(fallback), ms); })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}

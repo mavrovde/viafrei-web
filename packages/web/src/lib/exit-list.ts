@@ -6,6 +6,7 @@
  *
  * Kept in the sitemaps' own cache (`sitemapApiCache`), asked at most every `CATALOGUE_RULE.freshMs`.
  */
+import { readOrNull } from "./failed-reads.js";
 import type { ApiCache } from "../api/cache.js";
 import { type ExitAddress, type ExitRegister, exitRegisterOf } from "../features/motorway/exit-register.js";
 import { SETTINGS } from "./settings.js";
@@ -94,7 +95,7 @@ export function warmExitList(apiUrl: string): void {
   warmed = apiUrl;
   clearTimeout(warmTimer);
   const ask = async (): Promise<void> => {
-    if (heldExits === null) await readExits(sitemapApiCache(apiUrl)).catch(() => null);
+    if (heldExits === null) await readOrNull(MOTORWAYS_PATH, readExits(sitemapApiCache(apiUrl)));
     if (heldExits !== null || warmed !== apiUrl) return;
     warmTimer = setTimeout(() => void ask(), EXITS_WARM_PAUSE_MS);
     warmTimer.unref();

@@ -1314,6 +1314,7 @@
       "hgv": "Teretna vozila",
       "unnamed": "mjesto bez ulice",
       "moreTown": "Ostali unosi službenog popisa, ovdje nisu prikazani: {n}",
+      "townUnread": "Popis kontrola brzine ove općine trenutačno nije bilo moguće učitati.",
       "direction": "smjer {d}",
       "stale": "podaci iz {year}., stariji od godinu dana",
       "yearly": "prema godišnjoj statistici za {year}.",

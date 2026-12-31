@@ -93,10 +93,13 @@ describe("the rows by street of a municipality's speed-check list", () => {
     expect(townSpeedRows(r, [town[1]!], NOW).rows).toEqual([]);
   });
 
-  it("without the town's read (no key, or failed) the card is today's, with its radius; only ended checks: no card", () => {
+  it("without a key the card is the circle's, with its radius; only ended checks: no card; a list that did not come is said", () => {
     const ring = { speed: read([], osm.slice(0, 2)) };
     const base = page(ring);
-    expect(page({ ...ring, speedTown: null })).toBe(base);
+    const { townUnread } = BLOCKS_COPY.de.place.speed;
+    expect(base).not.toContain(townUnread);
+    expect(all(card(page({ ...ring, speedTown: null }), "speed"), ".pcard__note").map(text)).toContain(townUnread);
+    expect(card(page({ speed: read([], []), speedTown: null }), "speed")).toContain(townUnread);
     expect(page({ ...ring, speedTown: read([town[0]!], []) })).toBe(base);
     expect(text(first(card(base, "speed"), ".pcard__at")!)).toMatch(/5,0\skm/u);
     expect(page({ speed: read([], []), speedTown: read([town[0]!], []) })).not.toContain('id="pcard-speed"');

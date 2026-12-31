@@ -78,7 +78,7 @@ type Order = { readonly sort: "power" | "distance" } | { readonly sort: "price";
 
 async function listOf(o: Asked, lang: Lang, ags: string, order: Order, first: boolean): Promise<{ readonly read: BlockRead; readonly area: TownArea | null } | null> {
   const answer = await o.cache.get<unknown>(PATH, { ags, limit: TOWN_CHARGING_ROWS, ...order }, { apiLang: apiLangOf(lang), timeoutMs: o.timeoutMs, ...(first ? { first: true } : {}) });
-  const read = blockReadOf(answer);
+  const read = blockReadOf(PATH, answer);
   return read === null || !Array.isArray(read.data) ? null : { read, area: areaOf((answer as { readonly envelope: { readonly meta?: unknown } }).envelope.meta) };
 }
 

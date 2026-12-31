@@ -24,7 +24,7 @@ import { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { link, mkdir, open, readdir, rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { withDeadline } from "../lib/fill.js";
+import { withDeadline } from "../lib/read-deadline.js";
 import { logLine } from "../lib/log.js";
 import type { Env } from "../lib/process-env.js";
 import { readSettings, readSharedAssetsDir } from "../lib/settings.js";

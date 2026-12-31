@@ -7,7 +7,7 @@ import { type ApiCache, type ApiCacheOptions, createApiCache, siteApiLimiter } f
 import { type ApiGetPath, apiLangOf, type ApiParams } from "../../api/client.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { type Attribution, metaOf } from "../../shared/answer-meta.js";
-import { withDeadline } from "../../lib/fill.js";
+import { NoAnswer } from "../../lib/failed-reads.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, nextCursorOf } from "../../lib/sitemap-api.js";
 import { isObj } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
@@ -36,12 +36,9 @@ export function searchApiCache(apiUrl: string): ApiCache {
   return shared.cache;
 }
 
-/** `p`, or null when it failed or has not settled within `ms`: what came too late is left out. */
-export const inTime = <T>(p: Promise<T>, ms: number): Promise<T | null> => withDeadline(p.catch(() => null), ms, null);
-
 /** The answer of a read; without one the kind that needs it fails, and is said missing. */
 export function need(r: BlockRead | null): BlockRead {
-  if (r === null) throw new Error("no answer");
+  if (r === null) throw new NoAnswer();
   return r;
 }
 

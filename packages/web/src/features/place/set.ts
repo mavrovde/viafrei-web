@@ -6,7 +6,7 @@ import { packed } from "../../lib/card-pack.js";
 import { hasRows } from "../../lib/card-rows.js";
 import { esc, PAGE_HEAD_COPY } from "@viafrei/design";
 import type { ApiCache } from "../../api/cache.js";
-import { withDeadline } from "../../lib/fill.js";
+import { readWithin } from "../../lib/failed-reads.js";
 import { logLine } from "../../lib/log.js";
 import type { EnergyKind } from "../../site/energy.js";
 import type { Lang } from "../../site/pages.js";
@@ -335,7 +335,7 @@ export async function placeCardsArea(
   if (blockReads(reads).every((x) => x === null || x === undefined)) return keptByReader(undefined) ? { kind: "error", html: areaError(lang) } : { kind: "loading", html: areaLoading(lang) };
   // a read another page runs (joined) may end after this deadline: the stops are then named, not linked
   const links = stationLinksOf(cache, reads.stops, left().timeoutMs);
-  const stations = await (o.endsAt === undefined ? links : withDeadline(links, Math.max(1, o.endsAt - Date.now()), null));
+  const stations = await (o.endsAt === undefined ? links : readWithin("/v1/catalogue/{kind} stations", links, Math.max(1, o.endsAt - Date.now())));
   return {
     kind: "ok",
     html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(o.chargingFilter === undefined ? {} : { chargingFilter: placeChargingFilter(o.chargingFilter, reads.charging, ev) }), ...(o.open === undefined ? {} : { open: o.open }), ...(o.outside === undefined ? {} : { outside: o.outside }), ...(stations === undefined ? {} : { stations }), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }), ...(o.ownStation === undefined ? {} : { ownStation: o.ownStation }) }),

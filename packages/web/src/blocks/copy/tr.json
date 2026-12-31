@@ -1274,6 +1274,7 @@
       "hgv": "Kamyon",
       "unnamed": "sokak adı olmayan yer",
       "moreTown": "Resmî listenin burada gösterilmeyen diğer kayıtları: {n}",
+      "townUnread": "Bu belediyenin hız denetimi listesi şu anda okunamadı.",
       "direction": "yön {d}",
       "stale": "{year} verisi, bir yıldan eski",
       "yearly": "{year} yıllık istatistiğine göre",

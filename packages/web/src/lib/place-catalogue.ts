@@ -7,7 +7,7 @@
  */
 import type { ApiCache } from "../api/cache.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, CATALOGUE_PATH, SITEMAP_API_TIMEOUT_MS, type EnergyCounts, energyCountsOf, nextCursorOf, sitemapApiCache } from "./sitemap-api.js";
-import { withDeadline } from "./fill.js";
+import { readWithin } from "./failed-reads.js";
 import { SETTINGS } from "./settings.js";
 import { PLACE_SITEMAP_MIN_POPULATION } from "../site/place-threshold.js";
 import { isPlaceSlug } from "../site/places.js";
@@ -114,7 +114,7 @@ function refreshPlaceIndex(index: ApiCache): { readonly h: HeldIndex; readonly r
 export async function cachedPlaceIndex(index: ApiCache, timeoutMs?: number): Promise<readonly PlaceIndexEntry[] | null> {
   const { h, read } = refreshPlaceIndex(index);
   if (h.entries !== null) return h.entries;
-  return timeoutMs === undefined ? read : withDeadline(read, timeoutMs, null);
+  return timeoutMs === undefined ? read : readWithin(`${CATALOGUE_PATH} places`, read, timeoutMs);
 }
 
 /**

@@ -1349,6 +1349,7 @@
       "hgv": "Sunkvežimiai",
       "unnamed": "vieta be gatvės",
       "moreTown": "Kiti oficialaus sąrašo įrašai, čia nerodomi: {n}",
+      "townUnread": "Šios savivaldybės greičio kontrolės sąrašo šiuo metu nepavyko nuskaityti.",
       "direction": "kryptis {d}",
       "stale": "{year} m. duomenys, senesni nei metai",
       "yearly": "pagal {year} m. metinę statistiką",

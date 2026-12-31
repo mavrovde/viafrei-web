@@ -147,7 +147,7 @@ describe("the limiter", () => {
     await withApiProblems(async () => {
       const first = cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: 2_000 });
       const s0 = Date.now();
-      expect(await cache.get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: 300 })).toEqual({ state: "error" });
+      expect(await cache.get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: 300 })).toMatchObject({ state: "error" });
       expect(Date.now() - s0).toBeGreaterThanOrEqual(300 - LIMITER_MIN_START_MS - 20);
       expect(Date.now() - s0).toBeLessThan(300);
       // the refusal's diagnostics: one permit in flight, held since the first read started; nothing else queued
@@ -157,7 +157,7 @@ describe("the limiter", () => {
       expect(p).toMatchObject({ limiter: 1, limiter_cold: 1, limiter_in_flight: 1, limiter_queued: 0 });
       expect(p.limiter_oldest_ms).toBeGreaterThanOrEqual(300 - LIMITER_MIN_START_MS - 20);
       release();
-      expect(await first).toEqual({ state: "error" });
+      expect(await first).toMatchObject({ state: "error" });
     });
     expect(cache.stats().apiCalls).toBe(1);
   });
@@ -167,7 +167,7 @@ describe("the limiter", () => {
     let calls = 0;
     const cache = site(() => (calls++, Promise.resolve(refusal(200, "never"))));
     await withApiProblems(async () => {
-      expect(await cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: 50 })).toEqual({ state: "error" });
+      expect(await cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: 50 })).toMatchObject({ state: "error" });
       // refused at once with no wait left: told apart from a queued read's refusal, with the limiter idle
       expect(apiProblemsNow()).toEqual({ limiter: 1, limiter_cold: 1, limiter_no_time: 1, limiter_in_flight: 0, limiter_queued: 0, limiter_oldest_ms: 0 });
     });
@@ -188,7 +188,7 @@ describe("the limiter", () => {
     expect(page.state).toBe("current");
     if (page.state !== "current" || page.area.kind !== "ok") throw new Error("no cards");
     expect(m.calls.length).toBe(3);
-    expect(await Promise.all(held)).toEqual(held.map(() => ({ state: "error" })));
+    expect(await Promise.all(held)).toEqual(["deadline", "limiter", "limiter", "limiter"].map((why) => ({ state: "error", why })));
   });
 
   it("a visitor's typed search through the search cache is never the background's: with the held lists' permit taken and another list queued, it starts at once", async () => {
@@ -462,7 +462,7 @@ describe("Retry-After", () => {
     let calls = 0;
     const pauses: number[] = [];
     const cache = site(() => (calls++, Promise.resolve(refusal(429, "overloaded", "5"))), { sleep: (ms) => (pauses.push(ms), Promise.resolve()) });
-    expect(await cache.get("/v1/germany", undefined, { essential: true, timeoutMs: 2_000 })).toEqual({ state: "error" });
+    expect(await cache.get("/v1/germany", undefined, { essential: true, timeoutMs: 2_000 })).toMatchObject({ state: "error" });
     expect(calls).toBe(1);
     expect(pauses).toEqual([]);
   });

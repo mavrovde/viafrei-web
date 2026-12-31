@@ -1314,6 +1314,7 @@
       "hgv": "Kravas auto",
       "unnamed": "vieta bez ielas",
       "moreTown": "Citi oficiālā saraksta ieraksti, kas šeit nav parādīti: {n}",
+      "townUnread": "Šīs pašvaldības ātruma kontroles sarakstu pašlaik neizdevās nolasīt.",
       "direction": "virziens {d}",
       "stale": "{year}. gada dati, vecāki par gadu",
       "yearly": "saskaņā ar {year}. gada statistiku",
