@@ -2287,7 +2287,8 @@
   },
   "gap": {
     "note": "Nicht jede Quelle hat gerade geantwortet: Sperrungen und andere Meldungen können hier fehlen.",
-    "partial": "Nicht jede Quelle ist hier enthalten: Einträge können fehlen."
+    "partial": "Nicht jede Quelle ist hier enthalten: Einträge können fehlen.",
+    "cut": "Diese Liste ist nicht vollständig: Hier können weitere Einträge fehlen."
   },
   "hazards": {
     "thunderstorm": "Gewitter",

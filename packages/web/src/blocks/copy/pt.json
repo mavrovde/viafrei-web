@@ -2288,7 +2288,8 @@
   },
   "gap": {
     "note": "Nem todas as fontes responderam neste momento: podem faltar aqui cortes e outros avisos.",
-    "partial": "Nem todas as fontes estão incluídas aqui: podem faltar entradas."
+    "partial": "Nem todas as fontes estão incluídas aqui: podem faltar entradas.",
+    "cut": "Esta lista não está completa: podem faltar aqui mais entradas."
   },
   "hazards": {
     "thunderstorm": "Trovoada",

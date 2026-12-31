@@ -2383,7 +2383,8 @@
   },
   "gap": {
     "note": "Práve neodpovedali všetky zdroje: uzávery a iné hlásenia tu môžu chýbať.",
-    "partial": "Nie sú tu zahrnuté všetky zdroje: niektoré záznamy môžu chýbať."
+    "partial": "Nie sú tu zahrnuté všetky zdroje: niektoré záznamy môžu chýbať.",
+    "cut": "Tento zoznam nie je úplný: ďalšie záznamy tu môžu chýbať."
   },
   "hazards": {
     "thunderstorm": "Búrka",

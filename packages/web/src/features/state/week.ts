@@ -39,7 +39,10 @@ export function weekBlock(lang: Lang, code: string, r: ListRead | null, now: Dat
   const head = subhead(t.weekHead);
   const works = weekOf(r, now);
   if (r === null || works === null) return head + failedP(t.sectionFailed);
-  if (works.length === 0) return head + noneP(isQuiet(lang, { gap: gapIn(r) || r.cut === true }) ? fillHtml(t.weekNone, { land: nameHtml(landName(lang, code)) }) : esc(BLOCKS_COPY[lang].gap.note));
+  if (works.length === 0) {
+    if (!isQuiet(lang, { gap: gapIn(r) })) return head + noneP(esc(BLOCKS_COPY[lang].gap.note));
+    return head + (r.cut === true ? cutNote(lang, r) : noneP(fillHtml(t.weekNone, { land: nameHtml(landName(lang, code)) })));
+  }
   const rows = works.map((x) => {
     const road = roadOf(x);
     const shield = road === "" ? "" : `${link(motorwayPath(lang, road), road)} `;

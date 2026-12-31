@@ -2345,7 +2345,8 @@
   },
   "gap": {
     "note": "Trenutačno nisu odgovorili svi izvori: ovdje mogu nedostajati zatvaranja i druge obavijesti.",
-    "partial": "Ovdje nisu uključeni svi izvori: neki unosi mogu nedostajati."
+    "partial": "Ovdje nisu uključeni svi izvori: neki unosi mogu nedostajati.",
+    "cut": "Ovaj popis nije potpun: ovdje mogu nedostajati i drugi unosi."
   },
   "hazards": {
     "thunderstorm": "Grmljavinsko nevrijeme",

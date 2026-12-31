@@ -39,7 +39,7 @@ import { saidOr } from "./quiet.js";
 import { headlinedOf, ownHeadline, publishedHeadline, type Headlined } from "../features/situation/headline.js";
 import { phaseNow, phaseOf, rowNow } from "../features/situation/phase.js";
 import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
-import { SETTING_SPECS, SETTINGS } from "../lib/settings.js";
+import { SETTINGS } from "../lib/settings.js";
 import { showsOriginal } from "../i18n/original.js";
 import { num, objOf, objs, str, strs } from "../shared/json.js";
 import { metresBetween } from "../shared/geo.js";
@@ -234,9 +234,11 @@ export function renderNewsTraffic(lang: Lang, reads: Pick<LongListRead, "pages">
   if (first === undefined) return `<p class="news-traffic news-traffic--error">${esc(c.unavailable)}</p>`;
   const byFamily = new Map<string, Attribution>(creditsOfReads(pages).map((a) => [a.family, a] as const));
   const items = entriesOf(pages, now);
-  if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(saidOr(lang, { gap: reads.cut === true || pages.some(lacksSources) }, c.none))}</p>`;
+  const gap = pages.some(lacksSources);
+  const cut = reads.cut === true ? BLOCKS_COPY[lang].gap.cut : null;
+  if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(gap || cut === null ? saidOr(lang, { gap }, c.none) : cut)}</p>`;
   const ctx = contextOf(lang, first);
-  const rest = reads.cut === true ? `<p class="news-traffic">${esc(BLOCKS_COPY[lang].gap.note)}</p>` : "";
+  const rest = cut === null ? "" : `<p class="news-traffic">${esc(cut)}</p>`;
   return pagedRows(lang, items.map((a) => entryHtml(lang, a, now, ctx, byFamily)), '<ul class="news-list news-traffic">') + rest;
 }
 
@@ -286,12 +288,17 @@ function entriesOf(pages: readonly BlockRead[], now: Date): readonly Announcemen
 /** How long an entry lasts, from its start (or now, without one) to its end. */
 const spanMs = (a: Announcement, now: Date): number => a.until.getTime() - (a.since?.getTime() ?? now.getTime());
 
-/** The read: the longest closures of all of Germany (`readLongList`, by `min_duration_h`). An entry's time lies within its closure's, so the API's hours keep every entry of as many. */
+/**
+ * The read: the longest closures of all of Germany (`readLongList`, by `min_duration_h`). It begins with those of a day and
+ * more, the one question the API keeps an answer ready for. An entry's time lies within its closure's, so the API's hours
+ * keep every entry of as many.
+ */
 export function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly timeoutMs?: number; readonly now?: () => Date } = {}): Promise<LongListRead> {
   const now = o.now?.() ?? new Date();
-  const wait = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
-  const list = { first: SETTINGS.newsFirstMinDurationH, fewest: ANNOUNCE_MIN_S / 3600, most: SETTING_SPECS.newsFirstMinDurationH.max, shown: ANNOUNCE_LIMIT, reads: NEWS_MAX_PAGES, hoursOf: (pages: readonly BlockRead[]) => entriesOf(pages, now).map((a) => spanMs(a, now) / 3_600_000) };
-  return readLongList(ROADS_PATH, list, (least, cursor) => readBlock(cache, lang, ROADS_PATH, { state: "de", kinds: "closure", min_duration_h: least, limit: NEWS_PAGE_LIMIT, ...(cursor === null ? {} : { cursor }) }, wait));
+  const narrow = { fewest: ANNOUNCE_MIN_S / 3600, shown: ANNOUNCE_LIMIT, hoursOf: (pages: readonly BlockRead[]) => entriesOf(pages, now).map((a) => spanMs(a, now) / 3_600_000) };
+  return readLongList(ROADS_PATH, { reads: NEWS_MAX_PAGES, timeoutMs: o.timeoutMs, narrow }, ({ hours, cursor, time }) =>
+    readBlock(cache, lang, ROADS_PATH, { state: "de", kinds: "closure", min_duration_h: hours ?? narrow.fewest, limit: NEWS_PAGE_LIMIT, ...(cursor === null ? {} : { cursor }) }, time),
+  );
 }
 
 /** The fragment from the API (`NewsPage.astro`). */

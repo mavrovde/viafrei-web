@@ -16,6 +16,7 @@ import { SETTINGS } from "../lib/settings.js";
 import { budgetLeft } from "../lib/page-budget.js";
 import type { Lang } from "../site/pages.js";
 import { blockReadOf, type BlockRead } from "./common.js";
+import { asOneRead } from "./long-list.js";
 import { count, isObj } from "../shared/json.js";
 
 /** The most pages of the conditions a `?<card>=N` address reads (`WEB_MOTORWAY_PAGER_PAGES_MAX`). */
@@ -87,7 +88,8 @@ type ConditionsRead = BlockRead & { readonly more: boolean };
 
 /**
  * The conditions for `query` over up to `pages` pages: the first page as a block reads it, its `situations` joined by
- * those of the pages after it, in the order of the cursor each names, and `more` when the API names a page past the
+ * those of the pages after it, in the order of the cursor each names, with the credits and notes of each page
+ * (`asOneRead`), and `more` when the API names a page past the
  * last one read (the cards then offer the whole list, `?<card>=N`). Every page is asked in the language the block's own
  * read asks (`apiLangFor`: a message-text read, in the page's own language), and the first page's cursor is taken from
  * its own answer (prod 2026-12-16, web 0.12.10: a second read of the first page in "en" missed the cache on every page
@@ -115,10 +117,11 @@ export async function readConditionsPages(cache: ApiCache, lang: Lang, query: Ap
   let cursor = answer.state === "fresh" || answer.state === "stale" ? nextCursorOf(answer.envelope) : null;
   if (pages <= 1 || !isObj(first.data)) return { ...first, more: cursor !== null };
   const optsOf = (left: number) => ({ apiLang, ...waitOf(left), ...(Number.isFinite(left) ? { timeoutMs: Math.min(o.timeoutMs ?? left, left) } : {}) });
-  const situations: unknown[] = Array.isArray(first.data["situations"]) ? [...(first.data["situations"] as readonly unknown[])] : [];
+  const joined: BlockRead[] = [first];
+  const rowsOf = (p: BlockRead): readonly unknown[] => (isObj(p.data) && Array.isArray(p.data["situations"]) ? (p.data["situations"] as readonly unknown[]) : []);
   // a row's identity: its id, or the row itself when it names none (never merged with another)
   const idOf = (x: unknown): unknown => (isObj(x) && typeof x["id"] === "string" ? x["id"] : x);
-  const seen = new Set<unknown>(situations.map(idOf));
+  const seen = new Set<unknown>(rowsOf(first).map(idOf));
   // the later pages asked ahead, `concurrency` in flight; a read of a cursor the chain names is taken from here
   const ahead = concurrency <= 1 ? [] : cursorsAhead(cursor, query.limit, keptOf(first.data), pages);
   const asked = new Map<string, { readonly p: Promise<CachedAnswer<unknown> | null>; readonly stop: AbortController }>();
@@ -148,20 +151,21 @@ export async function readConditionsPages(cache: ApiCache, lang: Lang, query: Ap
       const r = held ?? (await cache.get<unknown>(CONDITIONS, { ...query, cursor }, optsOf(budgetLeft(deadline))));
       // the next guesses go out as soon as the chain took one, so `concurrency` stay in flight
       askAhead(ahead.indexOf(cursor) + 1 + concurrency);
-      if (r.state !== "fresh" && r.state !== "stale") break;
-      const d = r.envelope.data;
+      // a page nobody can credit (no meta) is none
+      const page = blockReadOf(CONDITIONS, r);
+      if (page === null || (r.state !== "fresh" && r.state !== "stale")) break;
       // a page that adds no row ends the chain (a cursor the API repeats, or a page past the rows)
-      const fresh = isObj(d) && Array.isArray(d["situations"]) ? (d["situations"] as readonly unknown[]).filter((x) => !seen.has(idOf(x))) : [];
+      const fresh = rowsOf(page).filter((x) => !seen.has(idOf(x)));
       if (fresh.length === 0) break;
       for (const x of fresh) seen.add(idOf(x));
-      situations.push(...fresh);
+      joined.push(page);
       cursor = nextCursorOf(r.envelope);
     }
   } finally {
     // the pages asked ahead that the chain did not take are given up: queued, they leave the limiter's queue
     for (const [c, x] of asked) if (!taken.has(c)) x.stop.abort();
   }
-  return { ...first, data: { ...first.data, situations }, more: cursor !== null };
+  return { ...first, ...asOneRead({ pages: joined, cut: cursor !== null }), more: cursor !== null };
 }
 
 /** `listMotorwayCharging`'s filter parameters (proposed) for an address's `ev_*` keys; empty without one. */

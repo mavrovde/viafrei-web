@@ -2345,7 +2345,8 @@
   },
   "gap": {
     "note": "Šobrīd nav atbildējuši visi avoti: šeit var trūkt slēgšanu un citu ziņojumu.",
-    "partial": "Šeit nav iekļauti visi avoti: daži ieraksti var trūkt."
+    "partial": "Šeit nav iekļauti visi avoti: daži ieraksti var trūkt.",
+    "cut": "Šis saraksts nav pilnīgs: šeit var trūkt arī citu ierakstu."
   },
   "hazards": {
     "thunderstorm": "Pērkona negaiss",

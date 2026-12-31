@@ -2287,7 +2287,8 @@
   },
   "gap": {
     "note": "Ikke alle kilder har svaret lige nu: spærringer og andre meldinger kan mangle her.",
-    "partial": "Ikke alle kilder er med her: der kan mangle poster."
+    "partial": "Ikke alle kilder er med her: der kan mangle poster.",
+    "cut": "Denne liste er ikke fuldstændig: der kan mangle flere poster her."
   },
   "hazards": {
     "thunderstorm": "Tordenvejr",

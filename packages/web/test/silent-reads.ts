@@ -29,7 +29,7 @@ const failuresIn = (copy: unknown, key = ""): readonly string[] =>
   typeof copy === "string" ? (/unread|failed|error|unavailable|partial/iu.test(key) ? [copy] : []) : Object.entries(copy ?? {}).flatMap(([k, v]) => failuresIn(v, k));
 const { de } = BLOCKS_COPY;
 const PAGE_WORDS: unknown = JSON.parse(readFileSync(join(SRC, "i18n/de.json"), "utf8"));
-const SENTENCES = [...new Set([...failuresIn(de), ...failuresIn(PAGE_WORDS), de.gap.note, de.place.ampel.sightRoads])];
+const SENTENCES = [...new Set([...failuresIn(de), ...failuresIn(PAGE_WORDS), de.gap.note, de.gap.cut, de.place.ampel.sightRoads])];
 
 const lines = (html: string): string[] =>
   html

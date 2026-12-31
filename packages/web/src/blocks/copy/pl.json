@@ -2403,7 +2403,8 @@
   },
   "gap": {
     "note": "Nie wszystkie źródła teraz odpowiedziały: może tu brakować zamknięć i innych komunikatów.",
-    "partial": "Nie uwzględniono tu wszystkich źródeł: niektórych wpisów może brakować."
+    "partial": "Nie uwzględniono tu wszystkich źródeł: niektórych wpisów może brakować.",
+    "cut": "Ta lista nie jest pełna: może tu brakować innych wpisów."
   },
   "hazards": {
     "thunderstorm": "Burza",

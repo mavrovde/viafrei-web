@@ -4,7 +4,7 @@
  */
 import type { ApiCache } from "../../api/cache.js";
 import { type BlockRead, readBlock } from "../../blocks/common.js";
-import { asOneRead, type LongListRead, readLongList } from "../../blocks/long-list.js";
+import { asOneRead, type LongList, readLongList } from "../../blocks/long-list.js";
 import type { LiveMapReads } from "../live-map/figure.js";
 import { readLiveMapWithin } from "../live-map/read.js";
 import { LIVE_MAP_READ_MS } from "../live-map/rules.js";
@@ -49,29 +49,26 @@ type Timeout = { readonly timeoutMs?: number };
 const CONDITIONS = "/v1/states/{state}/road-conditions" as const;
 const motorwaysOf = (code: string, more: Readonly<Record<string, string | number>> = {}) => ({ state: code, road_class: "motorway", limit: STATE_LIMITS.situations, ...more });
 
-/** The hours a list of a Land is narrowed by: none for the jams and the week's works, which the API narrows by no hours of their own. */
-type Hours = Omit<Parameters<typeof readLongList>[1], "reads">;
-const EVERY: Hours = { first: 0, fewest: 0, most: 0, shown: 0, hoursOf: () => [] };
-/** The oldest closures, by the hours they have been in force. */
-const oldest = (now: Date): Hours => ({ first: STATE_LIMITS.longAgeH, fewest: STATE_LIMITS.longAgeH, most: 8760, shown: STATE_LIMITS.long, hoursOf: (pages) => longClosures(asOneRead({ pages, cut: true }), now).map((c) => (now.getTime() - c.since.getTime()) / 3_600_000) });
+/** The oldest closures, by the hours they have been in force; the API narrows the jams and the week's works by no hours of their own. */
+const oldest = (now: Date): LongList["narrow"] => ({ fewest: STATE_LIMITS.longAgeH, shown: STATE_LIMITS.long, hoursOf: (pages) => longClosures(asOneRead({ pages, cut: true }), now).map((c) => (now.getTime() - c.since.getTime()) / 3_600_000) });
 
 /** One list of the Land's motorways, read as far as the page's choice among it needs (`blocks/long-list.ts`). */
-async function listOf(cache: ApiCache, lang: Lang, code: string, more: Readonly<Record<string, string | number>>, hours: Hours, o: Timeout): Promise<ListRead | null> {
-  const read: LongListRead = await readLongList(CONDITIONS, { ...hours, reads: SETTINGS.stateListReads }, (least, cursor) => readBlock(cache, lang, CONDITIONS, motorwaysOf(code, { ...more, ...(least > 0 ? { min_age_h: least } : {}), ...(cursor === null ? {} : { cursor }) }), o));
-  return asOneRead(read);
+async function listOf(cache: ApiCache, lang: Lang, code: string, more: Readonly<Record<string, string | number>>, o: Timeout, narrow?: LongList["narrow"]): Promise<ListRead | null> {
+  const list = { reads: SETTINGS.stateListReads, timeoutMs: o.timeoutMs, ...(narrow === undefined ? {} : { narrow }) };
+  return asOneRead(await readLongList(CONDITIONS, list, ({ hours, cursor, time }) => readBlock(cache, lang, CONDITIONS, motorwaysOf(code, { ...more, ...(hours === null ? {} : { min_age_h: hours }), ...(cursor === null ? {} : { cursor }) }), time)));
 }
 
 /** The page's reads but the first, in parallel; `index`: the cache that holds the sitemaps' lists. */
 export async function readStateParts(cache: ApiCache, lang: Lang, code: string, o: Timeout = {}, index?: ApiCache, now: Date = new Date()): Promise<Omit<StateReads, "roads">> {
   const [jams, national, alerts, weather, facts, week, stations, long, timeline, motorways, live, places] = await Promise.all([
-    listOf(cache, lang, code, { kinds: "jam" }, EVERY, o),
+    listOf(cache, lang, code, { kinds: "jam" }, o),
     readBlock(cache, lang, "/v1/germany", {}, o),
     readBlock(cache, lang, "/v1/states/{state}/service-alerts", { state: code, limit: STATE_LIMITS.alerts }, o),
     readBlock(cache, lang, "/v1/states/{state}/weather", { state: code }, o),
     readBlock(cache, lang, "/v1/states/{state}/facts", { state: code }, o),
-    listOf(cache, lang, code, { kinds: "roadworks", horizon_days: STATE_LIMITS.weekDays, starting: "true" }, EVERY, o),
+    listOf(cache, lang, code, { kinds: "roadworks", horizon_days: STATE_LIMITS.weekDays, starting: "true" }, o),
     readBlock(cache, lang, AFFECTED_PATH, { limit: STATE_LIMITS.affected, state: code }, o),
-    listOf(cache, lang, code, { kinds: "closure" }, oldest(now), o),
+    listOf(cache, lang, code, { kinds: "closure" }, o, oldest(now)),
     readBlock(cache, lang, "/v1/states/{state}/timeline", { state: code }, o),
     readBlock(cache, lang, "/v1/motorways", undefined, o),
     readLiveMapWithin(cache, lang, LIVE_MAP_READ_MS, o),

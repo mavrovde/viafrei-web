@@ -2288,7 +2288,8 @@
   },
   "gap": {
     "note": "Toutes les sources n'ont pas répondu à l'instant : des fermetures et d'autres messages peuvent manquer ici.",
-    "partial": "Toutes les sources ne sont pas incluses ici : des entrées peuvent manquer."
+    "partial": "Toutes les sources ne sont pas incluses ici : des entrées peuvent manquer.",
+    "cut": "Cette liste n'est pas complète : d'autres entrées peuvent manquer ici."
   },
   "hazards": {
     "thunderstorm": "Orage",

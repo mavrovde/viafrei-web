@@ -2287,7 +2287,8 @@
   },
   "gap": {
     "note": "Niet elke bron heeft zojuist geantwoord: afsluitingen en andere meldingen kunnen hier ontbreken.",
-    "partial": "Niet elke bron is hier opgenomen: er kunnen gegevens ontbreken."
+    "partial": "Niet elke bron is hier opgenomen: er kunnen gegevens ontbreken.",
+    "cut": "Deze lijst is niet volledig: hier kunnen nog andere gegevens ontbreken."
   },
   "hazards": {
     "thunderstorm": "Onweer",

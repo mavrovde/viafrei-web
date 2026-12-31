@@ -2288,7 +2288,8 @@
   },
   "gap": {
     "note": "No todas las fuentes han respondido ahora mismo: aquí pueden faltar cortes y otros avisos.",
-    "partial": "Aquí no están incluidas todas las fuentes: pueden faltar entradas."
+    "partial": "Aquí no están incluidas todas las fuentes: pueden faltar entradas.",
+    "cut": "Esta lista no está completa: aquí pueden faltar más entradas."
   },
   "hazards": {
     "thunderstorm": "Tormenta",

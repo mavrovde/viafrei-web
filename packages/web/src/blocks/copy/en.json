@@ -2287,7 +2287,8 @@
   },
   "gap": {
     "note": "Not every source has answered just now: closures and other reports may be missing here.",
-    "partial": "Not every source is included here: entries may be missing."
+    "partial": "Not every source is included here: entries may be missing.",
+    "cut": "This list is not complete: more entries may be missing here."
   },
   "hazards": {
     "thunderstorm": "Thunderstorm",

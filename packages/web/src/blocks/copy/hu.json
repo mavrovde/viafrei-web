@@ -2287,7 +2287,8 @@
   },
   "gap": {
     "note": "Most nem minden forrás válaszolt: lezárások és más jelentések hiányozhatnak innen.",
-    "partial": "Itt nem szerepel minden forrás: bejegyzések hiányozhatnak."
+    "partial": "Itt nem szerepel minden forrás: bejegyzések hiányozhatnak.",
+    "cut": "Ez a lista nem teljes: további bejegyzések hiányozhatnak innen."
   },
   "hazards": {
     "thunderstorm": "Zivatar",

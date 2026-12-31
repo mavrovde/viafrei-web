@@ -188,6 +188,29 @@ const blockOf = (body: unknown, stale = false): BlockRead => {
 /** Every Tankerkönig marker a page could carry: the name, the domain, the credit, and the fuel price card's own class. */
 const FUEL = /tankerk(?:ö|oe)nig|MTS-K|creativecommons\.tankerkoenig|fuel-price|e10|diesel/iu;
 
+describe("a list of several pages", () => {
+  /** SYNTHETIC: the second page's one report is of a source no row of the first page has; the API credits a page's own rows. */
+  const paged = (url: URL): MockReply => {
+    const c = conditions();
+    if (url.searchParams.get("cursor") === null) return ok({ ...c, meta: { ...c.meta, page: { limit: 100, hasMore: true, nextCursor: "100" } } });
+    const credit = { family: "amt_probe", publisher: "Amt Probe", text: "Datenquelle: Amt Probe, CC BY 4.0", licence: "CC-BY-4.0", licenceUrl: "https://creativecommons.org/licenses/by/4.0/", sourceUrl: null, shareAlike: false };
+    const note = { condition: ["Hinweis des Amts Probe zu seinen Daten."], purpose: [] };
+    const row = { ...c.data.situations[0], id: "amt_probe:1", sourceFamily: "amt_probe", eventKey: "amt_probe:1#1" };
+    return ok({ ...c, data: { ...c.data, situations: [row] }, meta: { ...c.meta, attribution: [credit], notes: note, notesByFamily: { amt_probe: note }, page: { limit: 100, hasMore: false, nextCursor: null } } });
+  };
+  it("shows a later page's report with its source, its credit and its licence note", async () => {
+    const { cache } = cacheOf({ respond: { getMotorwayConditions: paged } });
+    const at = async (pages: number): Promise<string> => (htmlOf(await fetchMotorwayPageFromApi("de", "A3", cache, { pages }, () => NOW)));
+    const whole = await at(5);
+    expect(whole).toContain("Datenquelle: Amt Probe");
+    expect(whole).toContain("Hinweis des Amts Probe zu seinen Daten.");
+    expect(all(whole, "li").some((li) => text(li).includes("Amt Probe"))).toBe(true);
+    // the first page's sources stand as before
+    expect(whole).toContain("Autobahn GmbH");
+    expect(await at(1)).not.toContain("Amt Probe");
+  });
+});
+
 describe("the head is stable (owner 2026-12-22 09:58): what is reported and which live read failed change no title and no description", () => {
   /** The recorded conditions with the road-wide counts and situations of one state of the road. */
   const reported = (roadWide: { closures: number; jams: number; warnings: number; roadworks: number }, keep: (s: Record<string, unknown>) => boolean): Envelope => {

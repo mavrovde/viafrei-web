@@ -2383,7 +2383,8 @@
   },
   "gap": {
     "note": "Šiuo metu atsakė ne visi šaltiniai: čia gali trūkti uždarymų ir kitų pranešimų.",
-    "partial": "Čia įtraukti ne visi šaltiniai: kai kurių įrašų gali trūkti."
+    "partial": "Čia įtraukti ne visi šaltiniai: kai kurių įrašų gali trūkti.",
+    "cut": "Šis sąrašas nėra išsamus: čia gali trūkti ir kitų įrašų."
   },
   "hazards": {
     "thunderstorm": "Perkūnija",

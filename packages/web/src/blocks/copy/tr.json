@@ -2287,7 +2287,8 @@
   },
   "gap": {
     "note": "Şu anda her kaynak yanıt vermedi: kapanmalar ve diğer bildirimler burada eksik olabilir.",
-    "partial": "Burada her kaynak yer almıyor: bazı kayıtlar eksik olabilir."
+    "partial": "Burada her kaynak yer almıyor: bazı kayıtlar eksik olabilir.",
+    "cut": "Bu liste tam değil: burada başka kayıtlar eksik olabilir."
   },
   "hazards": {
     "thunderstorm": "Gök gürültülü fırtına",

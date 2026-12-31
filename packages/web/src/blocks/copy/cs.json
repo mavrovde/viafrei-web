@@ -2354,7 +2354,8 @@
   },
   "gap": {
     "note": "Ne každý zdroj právě odpověděl: uzavírky a další hlášení zde mohou chybět.",
-    "partial": "Nejsou zde zahrnuty všechny zdroje: některé záznamy mohou chybět."
+    "partial": "Nejsou zde zahrnuty všechny zdroje: některé záznamy mohou chybět.",
+    "cut": "Tento seznam není úplný: další záznamy zde mohou chybět."
   },
   "hazards": {
     "thunderstorm": "Bouřka",

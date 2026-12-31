@@ -6,13 +6,13 @@
  * A keyed answer replaces the mock's `data` (and `meta.page` where the operation pages); the mock's `meta` stays, so
  * the answer keeps the contract's frame. `test/api-world.test.ts` holds every keyed answer to `api-openapi.json`.
  */
+import { LANDS, landName } from "../src/shared/lands.js";
 import { roadFacts } from "./api-world-road-facts.js";
 import { readFileSync } from "node:fs";
 import { NOW } from "./fixture-world.js";
 import { exampleOf } from "../test/api-mock.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
-import { STATES } from "../src/site/states.js";
-import { slugify } from "../src/site/slug.js";
+import { exitSlug, slugify } from "../src/site/slug.js";
 import { conditions, crossings, heavy, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER, productionScale, quietRoad, relatedOf } from "./api-world-motorway.js";
 import { scaledAlong, scaledBoard, scaledCarParks, scaledPlaces, scaledRoadWeather, scaledWeather } from "./api-world-scale.js";
 import { frameOf } from "../src/features/map/projection.js";
@@ -33,7 +33,7 @@ export type WorldAnswer = { readonly status?: 404; /** `data`'s fields go over t
 
 const ago = (m: number): string => new Date(NOW.getTime() - m * 60_000).toISOString();
 
-/** A catalogue entry with every field the kind does not carry at null (CatalogueEntry). */
+/** A catalogue entry with every field the kind does not carry at null (CatalogueEntry); besides the stations only places, junctions and Länder have a name. */
 const entry = (slug: string, over: Partial<Record<"lastModified" | "name" | "town" | "land" | "municipalityCode" | "sourceFamily", string | null>> & { readonly category?: number | null; readonly chargingSites?: number; readonly fuelStations?: number } = {}) => ({
   slug,
   lastModified: null,
@@ -66,13 +66,17 @@ const PLACE_ENTRIES = [...POPULAR_PLACES, { ags: "09564000", name: "Nürnberg" }
 const ROAD_ENTRIES = ["b51", "nw/l249"].map((slug) => ({ ...entry(slug, { lastModified: ago(3 * 1440 - 5) }), permanent: true }));
 
 /** The Land catalogue: the sixteen, in their official order. */
-const STATE_ENTRIES = STATES.map((s) => entry(s.slug));
+const STATE_ENTRIES = LANDS.map((l) => entry(l.slug, { name: landName("de", l.code) }));
 
 /** The catalogue's charging, fuel and stop pages (no sitemap lists them): the page slugs only. */
 const CHARGING_ENTRIES = [entry(AUTOHOF_CHARGING_SLUG, { lastModified: "2026-12-01T00:00:00.000Z" }), entry("rheinenergie-koeln-deutz-muelheimer-str-yddehaviuu", { lastModified: "2026-12-02T00:00:00.000Z" }), entry("tanke-koeln-ludwigstr-6-qwertzuiop")];
 const FUEL_ENTRIES = [entry(AUTOHOF_FUEL_SLUG, { lastModified: "2026-12-01T17:20:00.000Z" }), entry("aral-fulda-hauptstrasse-wcmsxofnfs")];
 /** Two stops of Köln Hbf's walk the station world serves (`api-world-station.ts`): each listed page answers 200. */
 const STOP_ENTRIES = [entry("koeln-hbf/de-05315-12001", { lastModified: "2026-11-30T23:30:00.000Z" }), entry("koeln-hbf/de-05315-11111")];
+
+/** The A7's junctions by the location-code list's own names, and one the list gives a number alone. */
+const A7_EXITS = (listMotorways(new URLSearchParams({ road: "A7", with_exits: "true" })) as readonly { readonly exits?: readonly { readonly number: string | null; readonly name: string }[] }[]).flatMap((r) => r.exits ?? []);
+const EXIT_ENTRIES = [...A7_EXITS.map((e) => entry(`a7/${exitSlug({ no: e.number, name: e.name })}`, { name: e.name })), entry("a7/exit-999")];
 
 const CATALOGUES: Readonly<Record<string, readonly ReturnType<typeof entry>[]>> = {
   charging: CHARGING_ENTRIES,
@@ -82,6 +86,7 @@ const CATALOGUES: Readonly<Record<string, readonly ReturnType<typeof entry>[]>> 
   places: PLACE_ENTRIES,
   roads: ROAD_ENTRIES,
   states: STATE_ENTRIES,
+  exits: EXIT_ENTRIES,
 };
 
 /** GET /v1/catalogue/{kind}: the kind's whole list on one page (the fixture's lists are far below any limit), the cursor ended. */
