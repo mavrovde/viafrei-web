@@ -19,9 +19,9 @@
     "body": "Jauna lapa pastāsta, ko dara ViaFrei, no kurienes nāk dati, cik tie ir svaigi un kur varat ziņot par kļūdu. Vietne ir pieejama 22 valodās, vairums ir mašīntulkojumi.",
     "ask": "Vai vari man poliski pateikt, kāda pašlaik ir situācija uz A7?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Pieturas: lapas, kuru adrese paliek",
-    "body": "Pieturas lapa tagad saglabā savu adresi arī pēc saraksta maiņas. Tā rāda nākamos atiešanas laikus un kavēšanos tur, kur pārvadātāji to ziņo.",
+  "haltestellen-adressen": {
+    "title": "Pieturas: adreses, kas kalpo ilgāk",
+    "body": "Pieturas lapa tagad parasti saglabā savu adresi arī pēc saraksta maiņas. Tā rāda nākamos atiešanas laikus un kavēšanos tur, kur pārvadātāji to ziņo.",
     "ask": "Kurš tramvajs nākamais atiet no Manheimas galvenās stacijas, un vai tas ir laikā?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "ViaFrei tagad rāda arī darbus un slēgumus, ko šīs četras pilsētas publicē pašas, ar periodu un slēguma veidu, ja tie norādīti. Pie daudziem citiem darbiem tagad ir arī teikts, kas tos pasūtījis.",
     "ask": "Kuras ielas Rostokā pašlaik ir slēgtas?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Saskaitītā satiksme, ziemas dienests un vietas tūristu autobusiem",
-    "body": "ViaFrei tagad pasaka, cik transportlīdzekļu Hamburga fiksē savos skaitīšanas punktos un kas šajā stundā ir ierasts Berlīnes mērpunktos. Klāt ir arī ielas ar ziemas dienestu Karlsrūē un vietas tūristu autobusiem Hamburgā.",
-    "ask": "Cik lielu satiksmi pašlaik saskaita Hamburgas centrā?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Uzlāde: vairāk operatoru, bieži ar pašreizējo stāvokli",
     "body": "Jauni ir, starp citiem, Stadtwerke Leipzig, Virta, EVRY, LADE un PUMP uzlādes punkti, bieži ar norādi, vai tie ir brīvi vai aizņemti. Pie katra stāvokļa ir tā laiks; ja tas ir vecs, arī to pasakām.",
     "ask": "Kuras uzlādes stacijas Leipcigas centrā pašlaik ir brīvas?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "Lapas krietni retāk atsaka",
-    "body": "Pēdējā laikā dažas lapas viļņveidīgi rādīja tikai paziņojumu, ka ViaFrei ir pārslogots. 31. decembrī atradām cēloni un to novērsām; kopš tā laika tas notiek krietni retāk. Pilnībā to izslēgt nevaram.",
-    "ask": "Kāda pašlaik ir situācija uz A3?"
   },
   "fehlendes-wird-gesagt": {
     "title": "Ja kaut kā trūkst, to pasakām",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "Pāriet arī pārējie avoti",
-    "body": "Vairumu avotu jau lasām jaunā veidā. Plānojam pārcelt arī pārējos, lai visiem vienlīdz ātri pamanītu atteices.",
+    "body": "Vairumu avotu jau lasām jaunā veidā. Plānojam pārcelt arī pārējos, lai jūs pie visiem vienlīdz ātri redzētu, ja kaut kā trūkst.",
     "ask": "Cik veci ir dati par ceļu darbiem Hesenē?"
   },
   "blitzer-autobahnseiten": {

@@ -19,9 +19,9 @@
     "body": "Nova stranica govori što ViaFrei radi, odakle dolaze podaci, koliko su aktualni i gdje možete prijaviti pogrešku. Web-mjesto je dostupno na 22 jezika, većina je prevedena strojno.",
     "ask": "Možeš li mi na poljskom reći kakvo je trenutačno stanje na A7?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Stajališta: stranice čija adresa ostaje",
-    "body": "Stranica stajališta sada zadržava adresu i nakon promjene voznog reda. Prikazuje sljedeće polaske i kašnjenje ondje gdje ga prijevoznici javljaju.",
+  "haltestellen-adressen": {
+    "title": "Stajališta: adrese koje traju dulje",
+    "body": "Stranica stajališta sada u pravilu zadržava adresu i nakon promjene voznog reda. Prikazuje sljedeće polaske i kašnjenje ondje gdje ga prijevoznici javljaju.",
     "ask": "Koji tramvaj sljedeći polazi s glavnog kolodvora u Mannheimu i vozi li na vrijeme?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "ViaFrei sada prikazuje i radove i zatvaranja koja ta četiri grada sama objavljuju, s razdobljem i vrstom zatvaranja, ako su navedeni. Kod mnogih drugih radova sada piše i tko ih je naručio.",
     "ask": "Koje su ulice u Rostocku trenutačno zatvorene?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Izbrojeni promet, zimska služba i mjesta za turističke autobuse",
-    "body": "ViaFrei sada navodi koliko vozila Hamburg mjeri na svojim brojačkim mjestima i što je u ovaj sat uobičajeno na mjernim mjestima u Berlinu. Tu su i ulice sa zimskom službom u Karlsruheu te mjesta za turističke autobuse u Hamburgu.",
-    "ask": "Koliko se prometa trenutačno broji u središtu Hamburga?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Punjenje: novi operatori, često s trenutačnim stanjem",
     "body": "Nova su mjesta za punjenje, među ostalima, Stadtwerke Leipzig, Virta, EVRY, LADE i PUMP, često s podatkom jesu li slobodna ili zauzeta. Uz svako stanje stoji vrijeme; ako je staro, i to piše.",
     "ask": "Koje su punionice u središtu Leipziga trenutačno slobodne?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "Stranice znatno rjeđe odbijaju",
-    "body": "U posljednje vrijeme neke su stranice u valovima prikazivale samo obavijest da je ViaFrei preopterećen. 31. prosinca pronašli smo uzrok i uklonili ga; otad se to događa znatno rjeđe. Posve to ne možemo isključiti.",
-    "ask": "Kakvo je trenutačno stanje na A3?"
   },
   "fehlendes-wird-gesagt": {
     "title": "Što nedostaje, to se kaže",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "Sele se i preostali izvori",
-    "body": "Većinu izvora već čitamo na nov način. Planiramo prebaciti i preostale, kako bismo kod svih jednako brzo primijetili ispade.",
+    "body": "Većinu izvora već čitamo na nov način. Planiramo prebaciti i preostale, kako biste kod svih jednako brzo vidjeli kad nešto nedostaje.",
     "ask": "Otkad su podaci o radovima u Hessenu?"
   },
   "blitzer-autobahnseiten": {

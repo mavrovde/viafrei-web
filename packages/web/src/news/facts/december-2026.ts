@@ -13,11 +13,11 @@ const entry = (id: string, date: string, tool: string, credits: readonly string[
 
 export const NEWS_DECEMBER_2026: readonly NewsFacts[] = [
   entry("parkhaeuser-zeiten-gebuehren", "2026-12-31", "find_parking", ["freiburg_parkleitsystem", "parkapi_bw_freiburg", "parkapi_bw_pbw"]),
-  // the register's rule for fuel: the news names no price and no order of filling stations
-  entry("tanken-laden-orte", "2026-12-31", "find_charging_station", ["bnetza_lsr", "mobilithek_afir_ecomovement", "afir_stadtwerke_leipzig_dyn", "tankerkoenig"]),
+  // the register's rule for fuel: the news names no price and no order of filling stations, and does not credit their source
+  entry("tanken-laden-orte", "2026-12-31", "find_charging_station", ["bnetza_lsr", "mobilithek_afir_ecomovement", "afir_stadtwerke_leipzig_dyn"]),
   entry("parkplaetze-wer-darf", "2026-12-30", "find_parking", ["osm", "muenster_pls"]),
   entry("ueber-viafrei-22-sprachen", "2026-12-30", "check_autobahn_traffic", ["autobahn"]),
-  entry("haltestellen-feste-adresse", "2026-12-28", "get_departures", ["delfi_static", "delfi_siri_et", "delfi_rt_tu", "vrn_rt"]),
+  entry("haltestellen-adressen", "2026-12-28", "get_departures", ["delfi_static", "delfi_siri_et", "delfi_rt_tu", "vrn_rt"]),
   entry("fahrrad-abstellen-reparieren-teilen", "2026-12-25", "find_parking", [
     "karlsruhe-fahrradabstellanlagen",
     "rostock-fahrradparken",
@@ -40,9 +40,7 @@ export const NEWS_DECEMBER_2026: readonly NewsFacts[] = [
   ]),
   entry("lkw-verbote-hoehen-gewichte", "2026-12-25", "check_road_status", ["lorry_dresden_verbotszonen", "lorry_dresden_vorrangrouten", "lorry_sevas_nrw", "lorry_hb_durchfahrtshoehen"]),
   entry("baustellen-bochum-norderstedt-rostock-wesel", "2026-12-23", "check_road_status", ["bochum-baustellen", "norderstedt-baustellen", "rostock-baustellen", "wesel-baustellen"]),
-  entry("verkehr-gezaehlt-winterdienst", "2026-12-23", "check_road_status", ["hh_verkehrszaehlung", "berlin_verkehrsdetektion", "karlsruhe_winterdienst", "hh_reisebusparkplaetze"]),
   entry("ladepunkte-weitere-betreiber", "2026-12-22", "find_charging_station", ["afir_stadtwerke_leipzig_dyn", "afir_virta_dyn", "afir_evry_dyn", "afir_ladegmbh_dyn", "afir_pump_dyn"]),
   // what works better is no source's: nothing is credited
-  entry("seiten-seltener-ueberlastet", "2026-12-31", "check_autobahn_traffic", [], "better"),
   entry("fehlendes-wird-gesagt", "2026-12-31", "check_road_status", [], "better"),
 ];

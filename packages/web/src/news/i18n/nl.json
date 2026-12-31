@@ -19,9 +19,9 @@
     "body": "Een nieuwe pagina vertelt wat ViaFrei doet, waar de gegevens vandaan komen, hoe actueel ze zijn en waar u een fout kunt melden. De website is er in 22 talen, de meeste automatisch vertaald.",
     "ask": "Kun je me in het Pools vertellen hoe de situatie op de A7 nu is?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Haltes: pagina's waarvan het adres blijft",
-    "body": "De pagina van een halte houdt nu haar adres, ook als de dienstregeling verandert. Ze toont de volgende vertrektijden en de vertraging, waar de vervoerbedrijven die melden.",
+  "haltestellen-adressen": {
+    "title": "Haltes: adressen die langer meegaan",
+    "body": "De pagina van een halte houdt nu in de regel haar adres als de dienstregeling verandert. Ze toont de volgende vertrektijden en de vertraging, waar de vervoerbedrijven die melden.",
     "ask": "Welke tram vertrekt als volgende van Mannheim Hauptbahnhof, en rijdt hij op tijd?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "ViaFrei toont nu ook de werkzaamheden en afsluitingen die deze vier steden zelf publiceren, met periode en soort afsluiting, voor zover vermeld. Bij veel andere werkzaamheden staat nu ook wie de opdracht gaf.",
     "ask": "Welke straten in Rostock zijn nu afgesloten?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Geteld verkeer, winterdienst en plaatsen voor touringcars",
-    "body": "ViaFrei noemt nu hoeveel voertuigen Hamburg op zijn telpunten meet en wat op dit uur gebruikelijk is bij meetpunten in Berlijn. Daar komen de straten met winterdienst in Karlsruhe en plaatsen voor touringcars in Hamburg bij.",
-    "ask": "Hoeveel verkeer wordt er nu in het centrum van Hamburg geteld?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Laden: meer exploitanten, vaak met actuele status",
     "body": "Nieuw zijn laadpunten van onder meer Stadtwerke Leipzig, Virta, EVRY, LADE en PUMP, vaak met de vermelding of ze vrij of bezet zijn. Bij elke status staat de tijd; is hij oud, dan staat dat er ook bij.",
     "ask": "Welke laadstations in het centrum van Leipzig zijn nu vrij?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "Pagina's laten het duidelijk minder vaak afweten",
-    "body": "De laatste tijd gaven sommige pagina's bij vlagen alleen de melding dat ViaFrei overbelast was. Op 31 december hebben we de oorzaak gevonden en verholpen; sindsdien gebeurt dit duidelijk minder vaak. Helemaal uitsluiten kunnen we het niet.",
-    "ask": "Hoe is de situatie op de A3 nu?"
   },
   "fehlendes-wird-gesagt": {
     "title": "Wat ontbreekt, wordt gezegd",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "Ook de overige bronnen gaan over",
-    "body": "De meeste bronnen lezen we al op een nieuwe manier. We zijn van plan ook de overige over te zetten, zodat we storingen bij alle bronnen even snel opmerken.",
+    "body": "De meeste bronnen lezen we al op een nieuwe manier. We zijn van plan ook de overige over te zetten, zodat u bij alle bronnen even snel ziet wanneer er iets ontbreekt.",
     "ask": "Van wanneer zijn de gegevens over de werkzaamheden in Hessen?"
   },
   "blitzer-autobahnseiten": {

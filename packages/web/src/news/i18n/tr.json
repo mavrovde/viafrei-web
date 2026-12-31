@@ -19,9 +19,9 @@
     "body": "Yeni bir sayfa ViaFrei'nin ne yaptığını, verilerin nereden geldiğini, ne kadar güncel olduklarını ve hatayı nereye bildirebileceğinizi anlatıyor. Site 22 dilde var; çoğu makine çevirisi.",
     "ask": "A7'de şu anda durumun nasıl olduğunu bana Lehçe söyleyebilir misin?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Duraklar: adresi değişmeyen sayfalar",
-    "body": "Bir durağın sayfası artık tarife değişse de aynı adreste kalıyor. Sıradaki kalkışları ve ulaşım şirketleri bildiriyorsa gecikmeyi gösteriyor.",
+  "haltestellen-adressen": {
+    "title": "Duraklar: daha kalıcı adresler",
+    "body": "Bir durağın sayfası artık tarife değişse de genellikle aynı adreste kalıyor. Sıradaki kalkışları ve ulaşım şirketleri bildiriyorsa gecikmeyi gösteriyor.",
     "ask": "Mannheim ana garından sıradaki tramvay hangisi ve zamanında mı?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "ViaFrei artık bu dört şehrin kendi yayımladığı çalışmaları ve kapanmaları da, bildirilmişse süresi ve kapanma türüyle gösteriyor. Başka birçok çalışmada artık işi kimin yaptırdığı da yazıyor.",
     "ask": "Rostock'ta şu anda hangi sokaklar kapalı?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Sayılan trafik, kış hizmeti ve tur otobüsü yerleri",
-    "body": "ViaFrei artık Hamburg'un sayım noktalarında kaç araç ölçtüğünü ve Berlin'deki ölçüm noktalarında bu saatte neyin olağan olduğunu söylüyor. Karlsruhe'de kış hizmeti verilen sokaklar ve Hamburg'da tur otobüsü yerleri de eklendi.",
-    "ask": "Hamburg şehir merkezinde şu anda ne kadar trafik sayılıyor?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Şarj: yeni işletmeciler, çoğu zaman güncel durumla",
     "body": "Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP ve başkalarının şarj noktaları yeni; çoğu zaman boş mu dolu mu oldukları da belli. Her durumun saati yazıyor; eskiyse bu da belirtiliyor.",
     "ask": "Leipzig şehir merkezinde şu anda hangi şarj istasyonları boş?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "Sayfalar belirgin biçimde daha az geri çeviriyor",
-    "body": "Son zamanlarda bazı sayfalar dalga dalga yalnızca ViaFrei'nin aşırı yüklü olduğu mesajını gösteriyordu. 31 Aralık'ta nedenini bulup giderdik; o zamandan beri bu belirgin biçimde daha az oluyor. Tamamen olmayacağını söyleyemeyiz.",
-    "ask": "A3'te şu anda durum nasıl?"
   },
   "fehlendes-wird-gesagt": {
     "title": "Eksik olan söyleniyor",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "Kalan kaynaklar da geçiyor",
-    "body": "Kaynakların çoğunu zaten yeni bir yöntemle okuyoruz. Kesintileri hepsinde aynı hızla fark etmek için kalanları da geçirmeyi planlıyoruz.",
+    "body": "Kaynakların çoğunu zaten yeni bir yöntemle okuyoruz. Bir şey eksik olduğunda bunu hepsinde aynı hızla görebilmeniz için kalanları da geçirmeyi planlıyoruz.",
     "ask": "Hessen'deki yol çalışmalarına ait bilgiler ne zamandan?"
   },
   "blitzer-autobahnseiten": {

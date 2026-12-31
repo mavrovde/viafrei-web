@@ -19,9 +19,9 @@
     "body": "Una nuova pagina spiega che cosa fa ViaFrei, da dove vengono i dati, quanto sono aggiornati e dove segnalare un errore. Il sito è disponibile in 22 lingue, la maggior parte tradotte automaticamente.",
     "ask": "Puoi dirmi in polacco com’è la situazione sulla A7 in questo momento?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Fermate: pagine il cui indirizzo resta",
-    "body": "La pagina di una fermata mantiene ora il suo indirizzo anche quando cambia l’orario. Mostra le prossime partenze e il ritardo, dove le aziende di trasporto lo comunicano.",
+  "haltestellen-adressen": {
+    "title": "Fermate: indirizzi che durano di più",
+    "body": "La pagina di una fermata mantiene ora di norma il suo indirizzo quando cambia l’orario. Mostra le prossime partenze e il ritardo, dove le aziende di trasporto lo comunicano.",
     "ask": "Quale tram parte per primo dalla stazione centrale di Mannheim, ed è puntuale?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "ViaFrei mostra ora anche i cantieri e le chiusure pubblicati direttamente da queste quattro città, con periodo e tipo di chiusura, se indicati. Per molti altri cantieri ora si legge anche chi li ha commissionati.",
     "ask": "Quali strade di Rostock sono chiuse in questo momento?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Traffico contato, servizio invernale e posti per autobus turistici",
-    "body": "ViaFrei dice ora quanti veicoli Amburgo misura nei suoi punti di conteggio e che cosa è normale a quest’ora nei punti di misura di Berlino. Si aggiungono le strade con servizio invernale a Karlsruhe e i posti per autobus turistici ad Amburgo.",
-    "ask": "Quanto traffico si conta in questo momento nel centro di Amburgo?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Ricarica: altri gestori, spesso con lo stato attuale",
     "body": "Nuovi sono i punti di ricarica di Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP e altri, spesso con l’indicazione libero o occupato. Ogni stato riporta la sua ora; se è vecchio, viene detto.",
     "ask": "Quali stazioni di ricarica nel centro di Lipsia sono libere adesso?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "Le pagine rispondono «occupato» molto meno spesso",
-    "body": "Di recente alcune pagine, a ondate, mostravano solo l’avviso che ViaFrei era sovraccarico. Il 31 dicembre abbiamo trovato la causa e l’abbiamo corretta; da allora succede molto meno spesso. Non possiamo escluderlo del tutto.",
-    "ask": "Com’è la situazione sulla A3 in questo momento?"
   },
   "fehlendes-wird-gesagt": {
     "title": "Quello che manca viene detto",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "Anche le altre fonti si spostano",
-    "body": "Leggiamo già la maggior parte delle fonti con un nuovo metodo. Prevediamo di passare anche le altre, per accorgerci dei guasti altrettanto in fretta per tutte.",
+    "body": "Leggiamo già la maggior parte delle fonti con un nuovo metodo. Prevediamo di passare anche le altre, perché per tutte si veda altrettanto in fretta quando manca qualcosa.",
     "ask": "A quando risalgono i dati sui cantieri in Assia?"
   },
   "blitzer-autobahnseiten": {

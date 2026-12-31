@@ -19,9 +19,9 @@
     "body": "Egy új oldal elmondja, mit csinál a ViaFrei, honnan származnak az adatok, mennyire frissek, és hol jelenthet hibát. A webhely 22 nyelven érhető el, a legtöbb gépi fordítás.",
     "ask": "El tudod mondani lengyelül, milyen most a helyzet az A7-en?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Megállók: oldalak, amelyek címe megmarad",
-    "body": "Egy megálló oldala most a menetrend változása után is megtartja a címét. A következő indulásokat mutatja, és a késést ott, ahol a közlekedési vállalatok jelentik.",
+  "haltestellen-adressen": {
+    "title": "Megállók: tartósabb címek",
+    "body": "Egy megálló oldala most rendszerint a menetrend változása után is megtartja a címét. A következő indulásokat mutatja, és a késést ott, ahol a közlekedési vállalatok jelentik.",
     "ask": "Melyik villamos indul legközelebb Mannheim főpályaudvaráról, és pontos-e?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "A ViaFrei most azokat az útépítéseket és lezárásokat is mutatja, amelyeket ez a négy város maga tesz közzé, az időszakkal és a lezárás fajtájával, ha megadták. Sok más útépítésnél most az is látszik, ki rendelte meg.",
     "ask": "Mely utcák vannak most lezárva Rostockban?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Megszámolt forgalom, téli útkezelés és helyek turistabuszoknak",
-    "body": "A ViaFrei most megmondja, hány járművet mér Hamburg a számlálóhelyein, és mi a szokásos ebben az órában a berlini mérőhelyeken. Ehhez jönnek a téli útkezeléssel ellátott utcák Karlsruhéban és a turistabuszok helyei Hamburgban.",
-    "ask": "Mekkora forgalmat számolnak most Hamburg belvárosában?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Töltés: további üzemeltetők, gyakran aktuális állapottal",
     "body": "Újak többek között a Stadtwerke Leipzig, a Virta, az EVRY, a LADE és a PUMP töltőpontjai, gyakran azzal, hogy szabadok vagy foglaltak. Minden állapotnál ott az időpont; ha régi, az is ott áll.",
     "ask": "Mely töltőállomások szabadok most Lipcse belvárosában?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "Az oldalak jóval ritkábban utasítanak el",
-    "body": "Az utóbbi időben egyes oldalak hullámokban csak azt az üzenetet mutatták, hogy a ViaFrei túlterhelt. December 31-én megtaláltuk és elhárítottuk az okot; azóta ez jóval ritkábban fordul elő. Teljesen kizárni nem tudjuk.",
-    "ask": "Milyen most a helyzet az A3-on?"
   },
   "fehlendes-wird-gesagt": {
     "title": "Megmondjuk, mi hiányzik",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "A többi forrás is átköltözik",
-    "body": "A legtöbb forrást már új módon olvassuk. Azt tervezzük, hogy a többit is átállítjuk, hogy a kieséseket mindegyiknél egyformán gyorsan észrevegyük.",
+    "body": "A legtöbb forrást már új módon olvassuk. Azt tervezzük, hogy a többit is átállítjuk, hogy mindegyiknél egyformán gyorsan látható legyen, ha valami hiányzik.",
     "ask": "Mikoriak a hesseni útépítések adatai?"
   },
   "blitzer-autobahnseiten": {

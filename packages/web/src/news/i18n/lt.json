@@ -19,9 +19,9 @@
     "body": "Naujas puslapis pasako, ką daro ViaFrei, iš kur gaunami duomenys, kiek jie nauji ir kur galite pranešti apie klaidą. Svetainė veikia 22 kalbomis, dauguma jų išversta automatiškai.",
     "ask": "Ar gali lenkiškai pasakyti, kokia dabar padėtis A7 kelyje?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Stotelės: puslapiai, kurių adresas nesikeičia",
-    "body": "Stotelės puslapis dabar išlaiko savo adresą ir pasikeitus tvarkaraščiui. Jis rodo artimiausius išvykimus ir vėlavimą ten, kur vežėjai jį praneša.",
+  "haltestellen-adressen": {
+    "title": "Stotelės: ilgiau galiojantys adresai",
+    "body": "Stotelės puslapis dabar paprastai išlaiko savo adresą ir pasikeitus tvarkaraščiui. Jis rodo artimiausius išvykimus ir vėlavimą ten, kur vežėjai jį praneša.",
     "ask": "Kuris tramvajus kitas išvyksta iš Manheimo pagrindinės stoties ir ar jis važiuoja laiku?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "ViaFrei dabar rodo ir darbus bei uždarymus, kuriuos šie keturi miestai skelbia patys, su laikotarpiu ir uždarymo rūšimi, jei nurodyta. Prie daugelio kitų darbų dabar parašyta ir kas juos užsakė.",
     "ask": "Kurios gatvės Rostoke šiuo metu uždarytos?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Suskaičiuotas eismas, žiemos priežiūra ir vietos turistiniams autobusams",
-    "body": "ViaFrei dabar pasako, kiek transporto priemonių Hamburgas užfiksuoja savo skaičiavimo vietose ir kas šią valandą įprasta Berlyno matavimo vietose. Taip pat rodomos gatvės su žiemos priežiūra Karlsrūhėje ir vietos turistiniams autobusams Hamburge.",
-    "ask": "Kiek transporto priemonių dabar suskaičiuojama Hamburgo centre?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Įkrovimas: daugiau operatorių, dažnai su dabartine būsena",
     "body": "Nauji yra, be kitų, Stadtwerke Leipzig, Virta, EVRY, LADE ir PUMP įkrovimo taškai, dažnai su nuoroda, ar jie laisvi, ar užimti. Prie kiekvienos būsenos yra jos laikas; jei ji sena, tai irgi parašyta.",
     "ask": "Kurios įkrovimo stotelės Leipcigo centre dabar laisvos?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "Puslapiai gerokai rečiau atsisako atsakyti",
-    "body": "Pastaruoju metu kai kurie puslapiai bangomis rodė tik pranešimą, kad ViaFrei perkrauta. Gruodžio 31 d. radome priežastį ir ją pašalinome; nuo tada tai nutinka gerokai rečiau. Visiškai to atmesti negalime.",
-    "ask": "Kokia dabar padėtis A3 kelyje?"
   },
   "fehlendes-wird-gesagt": {
     "title": "Ko trūksta, tas pasakoma",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "Persikelia ir likę šaltiniai",
-    "body": "Daugumą šaltinių jau skaitome nauju būdu. Planuojame perkelti ir likusius, kad visų šaltinių sutrikimus pastebėtume vienodai greitai.",
+    "body": "Daugumą šaltinių jau skaitome nauju būdu. Planuojame perkelti ir likusius, kad prie visų vienodai greitai matytumėte, kai ko nors trūksta.",
     "ask": "Kelinto laiko yra duomenys apie kelio darbus Hesene?"
   },
   "blitzer-autobahnseiten": {

@@ -19,9 +19,9 @@
     "body": "Uma página nova explica o que o ViaFrei faz, de onde vêm os dados, até que ponto são atuais e onde comunicar um erro. O site está disponível em 22 línguas, a maioria traduzida automaticamente.",
     "ask": "Podes dizer-me em polaco como está a A7 neste momento?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Paragens: páginas cujo endereço se mantém",
-    "body": "A página de uma paragem mantém agora o endereço mesmo quando o horário muda. Mostra as próximas partidas e o atraso, quando as empresas de transporte o comunicam.",
+  "haltestellen-adressen": {
+    "title": "Paragens: endereços que duram mais",
+    "body": "A página de uma paragem mantém agora, em regra, o endereço quando o horário muda. Mostra as próximas partidas e o atraso, quando as empresas de transporte o comunicam.",
     "ask": "Que elétrico parte a seguir da estação central de Mannheim, e está a horas?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "O ViaFrei mostra agora também as obras e os cortes que estas quatro cidades publicam, com o período e o tipo de corte, quando constam. Muitas outras obras dizem agora também quem as encomendou.",
     "ask": "Que ruas de Rostock estão cortadas neste momento?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Trânsito contado, serviço de inverno e lugares para autocarros de turismo",
-    "body": "O ViaFrei diz agora quantos veículos Hamburgo mede nos seus pontos de contagem e o que é habitual a esta hora nos pontos de medição de Berlim. Juntam-se as ruas com serviço de inverno em Karlsruhe e lugares para autocarros de turismo em Hamburgo.",
-    "ask": "Quanto trânsito está a ser contado agora no centro de Hamburgo?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Carregamento: mais operadores, muitas vezes com o estado atual",
     "body": "São novos os pontos de carregamento da Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP e outros, muitas vezes com a indicação de livre ou ocupado. Cada estado tem a sua hora; se for antigo, isso também é dito.",
     "ask": "Que postos de carregamento no centro de Leipzig estão livres agora?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "As páginas falham claramente menos vezes",
-    "body": "Ultimamente, algumas páginas mostravam, por vagas, apenas o aviso de que o ViaFrei estava sobrecarregado. A 31 de dezembro encontrámos a causa e corrigimo-la; desde então, isso acontece claramente menos vezes. Não o podemos excluir por completo.",
-    "ask": "Como está a A3 neste momento?"
   },
   "fehlendes-wird-gesagt": {
     "title": "O que falta é dito",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "As restantes fontes também mudam",
-    "body": "Já lemos a maioria das fontes de uma forma nova. Planeamos passar também as restantes, para notarmos as falhas com a mesma rapidez em todas.",
+    "body": "Já lemos a maioria das fontes de uma forma nova. Planeamos passar também as restantes, para que veja com a mesma rapidez em todas quando falta algo.",
     "ask": "De quando são os dados sobre as obras em Hesse?"
   },
   "blitzer-autobahnseiten": {

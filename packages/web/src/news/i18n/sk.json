@@ -19,9 +19,9 @@
     "body": "Nová stránka hovorí, čo ViaFrei robí, odkiaľ sú dáta, aké sú aktuálne a kde môžete nahlásiť chybu. Web je dostupný v 22 jazykoch, väčšina je preložená strojovo.",
     "ask": "Môžeš mi po poľsky povedať, aká je teraz situácia na A7?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Zastávky: stránky, ktorých adresa zostáva",
-    "body": "Stránka zastávky si teraz drží svoju adresu aj po zmene cestovného poriadku. Ukazuje najbližšie odchody a meškanie, ak ho dopravcovia hlásia.",
+  "haltestellen-adressen": {
+    "title": "Zastávky: adresy, ktoré vydržia dlhšie",
+    "body": "Stránka zastávky si teraz spravidla drží svoju adresu aj po zmene cestovného poriadku. Ukazuje najbližšie odchody a meškanie, ak ho dopravcovia hlásia.",
     "ask": "Ktorá električka ide ako ďalšia z hlavnej stanice v Mannheime a ide načas?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "ViaFrei teraz ukazuje aj práce a uzávierky, ktoré tieto štyri mestá samy zverejňujú, s obdobím a druhom uzávierky, ak sú uvedené. Pri mnohých ďalších prácach teraz vidno aj to, kto ich zadal.",
     "ask": "Ktoré ulice v Rostocku sú práve uzavreté?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Sčítaná doprava, zimná údržba a miesta pre autobusy",
-    "body": "ViaFrei teraz uvádza, koľko vozidiel meria Hamburg na svojich sčítacích miestach a čo je v túto hodinu obvyklé na meracích miestach v Berlíne. Pribudli aj ulice so zimnou údržbou v Karlsruhe a miesta pre zájazdové autobusy v Hamburgu.",
-    "ask": "Koľko vozidiel sa teraz počíta v centre Hamburgu?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Nabíjanie: ďalší prevádzkovatelia, často s aktuálnym stavom",
     "body": "Nové sú nabíjacie body okrem iného od Stadtwerke Leipzig, Virta, EVRY, LADE a PUMP, často s údajom, či sú voľné alebo obsadené. Pri každom stave je čas; ak je starý, je tam aj to.",
     "ask": "Ktoré nabíjacie stanice v centre Lipska sú práve voľné?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "Stránky odmietajú výrazne menej často",
-    "body": "V poslednom čase niektoré stránky vo vlnách ukazovali len hlásenie, že je ViaFrei preťažené. 31. decembra sme príčinu našli a odstránili; odvtedy sa to stáva výrazne menej často. Úplne to vylúčiť nemôžeme.",
-    "ask": "Aká je teraz situácia na A3?"
   },
   "fehlendes-wird-gesagt": {
     "title": "Čo chýba, to sa povie",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "Presunú sa aj ostatné zdroje",
-    "body": "Väčšinu zdrojov už čítame novým spôsobom. Plánujeme previesť aj tie ostatné, aby sme si pri všetkých rovnako rýchlo všimli výpadky.",
+    "body": "Väčšinu zdrojov už čítame novým spôsobom. Plánujeme previesť aj tie ostatné, aby ste pri všetkých rovnako rýchlo videli, keď niečo chýba.",
     "ask": "Z kedy sú údaje o prácach na cestách v Hesensku?"
   },
   "blitzer-autobahnseiten": {

@@ -19,9 +19,9 @@
     "body": "A new page says what ViaFrei does, where the data comes from, how current it is and where you can report a mistake. The website is available in 22 languages, most of them translated by machine.",
     "ask": "Can you tell me in Polish what the situation on the A7 is right now?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Stops: pages whose address stays",
-    "body": "The page of a stop now keeps its address even when the timetable changes. It shows the next departures, and the delay where the transport companies report it.",
+  "haltestellen-adressen": {
+    "title": "Stops: addresses that last longer",
+    "body": "The page of a stop now usually keeps its address when the timetable changes. It shows the next departures, and the delay where the transport companies report it.",
     "ask": "Which tram leaves next from Mannheim main station, and is it on time?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "ViaFrei now also shows the roadworks and closures these four cities publish themselves, with the period and the kind of closure, as far as stated. Many other roadworks now also say who ordered them.",
     "ask": "Which streets in Rostock are closed right now?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Counted traffic, winter service and places for coaches",
-    "body": "ViaFrei now says how many vehicles Hamburg measures at its counting sites, and what is usual at this hour at sites in Berlin. The streets with winter service in Karlsruhe and places for coaches in Hamburg are there too.",
-    "ask": "How much traffic is being counted in the centre of Hamburg right now?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Charging: more operators, often with a current status",
     "body": "Charge points from Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP and others are new, often with whether they are free or in use. Each status carries its time; if it is old, that is said too.",
     "ask": "Which charging stations in the centre of Leipzig are free right now?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "Pages turn you away clearly less often",
-    "body": "Lately, some pages at times came in bursts with nothing but a note that ViaFrei was busy. On 31 December we found the cause and repaired it; since then this happens clearly less often. We cannot rule it out completely.",
-    "ask": "What is the situation on the A3 right now?"
   },
   "fehlendes-wird-gesagt": {
     "title": "What is missing is said",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "The remaining sources move over",
-    "body": "We already read most sources in a new way. We plan to move the remaining ones too, so that we notice failures equally quickly for all of them.",
+    "body": "We already read most sources in a new way. We plan to move the remaining ones too, so that you see equally quickly for all of them when something is missing.",
     "ask": "How old is the information on the roadworks in Hesse?"
   },
   "blitzer-autobahnseiten": {

@@ -19,9 +19,9 @@
     "body": "O pagină nouă spune ce face ViaFrei, de unde vin datele, cât de actuale sunt și unde puteți semnala o greșeală. Site-ul este disponibil în 22 de limbi, majoritatea traduse automat.",
     "ask": "Îmi poți spune în poloneză care este situația pe A7 acum?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Stații: pagini a căror adresă rămâne",
-    "body": "Pagina unei stații își păstrează acum adresa și după schimbarea orarului. Arată următoarele plecări și întârzierea, acolo unde companiile de transport o comunică.",
+  "haltestellen-adressen": {
+    "title": "Stații: adrese care durează mai mult",
+    "body": "Pagina unei stații își păstrează acum, de regulă, adresa și după schimbarea orarului. Arată următoarele plecări și întârzierea, acolo unde companiile de transport o comunică.",
     "ask": "Ce tramvai pleacă următorul din gara centrală din Mannheim și este la timp?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "ViaFrei arată acum și lucrările și închiderile pe care aceste patru orașe le publică ele însele, cu perioada și tipul închiderii, dacă sunt precizate. La multe alte lucrări scrie acum și cine le-a comandat.",
     "ask": "Ce străzi din Rostock sunt închise acum?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Trafic numărat, deszăpezire și locuri pentru autocare",
-    "body": "ViaFrei spune acum câte vehicule măsoară Hamburg la punctele sale de numărare și ce este obișnuit la această oră la punctele din Berlin. Se adaugă străzile cu deszăpezire din Karlsruhe și locurile pentru autocare din Hamburg.",
-    "ask": "Cât trafic se numără acum în centrul orașului Hamburg?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Încărcare: mai mulți operatori, adesea cu starea actuală",
     "body": "Noi sunt punctele de încărcare ale Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP și altele, adesea cu mențiunea dacă sunt libere sau ocupate. Fiecare stare are ora ei; dacă este veche, se spune și asta.",
     "ask": "Ce stații de încărcare din centrul orașului Leipzig sunt libere acum?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "Paginile refuză mult mai rar",
-    "body": "În ultima vreme, unele pagini afișau în valuri doar mesajul că ViaFrei este supraîncărcat. Pe 31 decembrie am găsit cauza și am remediat-o; de atunci se întâmplă mult mai rar. Nu putem exclude complet acest lucru.",
-    "ask": "Care este situația pe A3 acum?"
   },
   "fehlendes-wird-gesagt": {
     "title": "Ce lipsește este spus",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "Se mută și celelalte surse",
-    "body": "Cele mai multe surse le citim deja într-un mod nou. Plănuim să le trecem și pe celelalte, ca să observăm la fel de repede defecțiunile la toate.",
+    "body": "Cele mai multe surse le citim deja într-un mod nou. Plănuim să le trecem și pe celelalte, ca să vedeți la fel de repede la toate când lipsește ceva.",
     "ask": "De când sunt datele despre lucrările din Hessa?"
   },
   "blitzer-autobahnseiten": {

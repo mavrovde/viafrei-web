@@ -19,9 +19,9 @@
     "body": "Une nouvelle page explique ce que fait ViaFrei, d’où viennent les données, si elles sont récentes et où signaler une erreur. Le site existe en 22 langues, la plupart traduites automatiquement.",
     "ask": "Peux-tu me dire en polonais quelle est la situation sur l’A7 en ce moment ?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Arrêts : des pages dont l’adresse ne change plus",
-    "body": "La page d’un arrêt garde désormais son adresse même quand les horaires changent. Elle montre les prochains départs, et le retard lorsque les transporteurs le communiquent.",
+  "haltestellen-adressen": {
+    "title": "Arrêts : des adresses plus durables",
+    "body": "La page d’un arrêt garde désormais en général son adresse quand les horaires changent. Elle montre les prochains départs, et le retard lorsque les transporteurs le communiquent.",
     "ask": "Quel est le prochain tram à la gare centrale de Mannheim, et est-il à l’heure ?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "ViaFrei montre désormais aussi les chantiers et fermetures que ces quatre villes publient elles-mêmes, avec la période et le type de fermeture lorsqu’ils sont indiqués. Beaucoup d’autres chantiers précisent maintenant aussi qui les a commandés.",
     "ask": "Quelles rues de Rostock sont fermées en ce moment ?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Trafic compté, service hivernal et places pour autocars",
-    "body": "ViaFrei indique désormais combien de véhicules Hambourg mesure à ses points de comptage et ce qui est habituel à cette heure aux points de mesure de Berlin. S’y ajoutent les rues avec service hivernal à Karlsruhe et des places pour autocars à Hambourg.",
-    "ask": "Combien de véhicules sont comptés en ce moment dans le centre de Hambourg ?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Recharge : d’autres exploitants, souvent avec l’état actuel",
     "body": "Des points de recharge de Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP et d’autres sont nouveaux, souvent avec l’indication libre ou occupé. Chaque état porte son heure ; s’il est ancien, c’est précisé aussi.",
     "ask": "Quelles stations de recharge du centre de Leipzig sont libres en ce moment ?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "Des pages nettement moins souvent indisponibles",
-    "body": "Ces derniers temps, certaines pages n’affichaient, par vagues, qu’un message disant que ViaFrei était surchargé. Le 31 décembre, nous avons trouvé la cause et l’avons corrigée ; depuis, cela arrive nettement moins souvent. Nous ne pouvons pas l’exclure tout à fait.",
-    "ask": "Quelle est la situation sur l’A3 en ce moment ?"
   },
   "fehlendes-wird-gesagt": {
     "title": "Ce qui manque est dit",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "Les autres sources suivront",
-    "body": "Nous lisons déjà la plupart des sources d’une nouvelle manière. Nous prévoyons d’y faire passer aussi les autres, afin de remarquer les pannes aussi vite pour toutes.",
+    "body": "Nous lisons déjà la plupart des sources d’une nouvelle manière. Nous prévoyons d’y faire passer aussi les autres, afin que vous voyiez aussi vite pour toutes quand quelque chose manque.",
     "ask": "De quand datent les informations sur les chantiers en Hesse ?"
   },
   "blitzer-autobahnseiten": {

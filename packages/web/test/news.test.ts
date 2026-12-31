@@ -141,7 +141,7 @@ describe("the entries (#588)", () => {
   it("the ten newest stand on the page and the rest behind one line; the entries of December name days, never a day to come", () => {
     const fresh = entriesFor("de").filter((e) => e.kind === "new");
     expect(fresh.length).toBeGreaterThan(10);
-    expect(fresh.slice(0, 10).every((e) => e.date >= "2026-12-23")).toBe(true);
+    expect(fresh.slice(0, 10).every((e) => e.date >= "2026-12-22")).toBe(true);
     for (const e of NEWS_ENTRIES) {
       expect(e.date, e.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(Date.parse(berlinDay(e.date)), `${e.id}: ${e.date}`).toBeLessThanOrEqual(Date.now());

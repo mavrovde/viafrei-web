@@ -19,9 +19,9 @@
     "body": "Eine neue Seite sagt, was ViaFrei macht, woher die Daten kommen, wie aktuell sie sind und wo Sie einen Fehler melden können. Die Website gibt es in 22 Sprachen, die meisten davon maschinell übersetzt.",
     "ask": "Kannst du mir auf Polnisch sagen, wie die Lage auf der A7 gerade ist?"
   },
-  "haltestellen-feste-adresse": {
-    "title": "Haltestellen: Seiten, deren Adresse bleibt",
-    "body": "Die Seite einer Haltestelle bleibt jetzt auch nach einem Fahrplanwechsel unter derselben Adresse. Sie zeigt die nächsten Abfahrten und die Verspätung, wo die Verkehrsunternehmen sie melden.",
+  "haltestellen-adressen": {
+    "title": "Haltestellen: Adressen, die länger halten",
+    "body": "Die Seite einer Haltestelle bleibt jetzt in der Regel auch nach einem Fahrplanwechsel unter derselben Adresse. Sie zeigt die nächsten Abfahrten und die Verspätung, wo die Verkehrsunternehmen sie melden.",
     "ask": "Welche Straßenbahn fährt als Nächstes am Mannheimer Hauptbahnhof, und ist sie pünktlich?"
   },
   "fahrrad-abstellen-reparieren-teilen": {
@@ -44,20 +44,10 @@
     "body": "ViaFrei zeigt jetzt auch die Baustellen und Sperrungen, die diese vier Städte selbst veröffentlichen, mit Zeitraum und Art der Sperrung, soweit angegeben. Bei vielen anderen Baustellen steht nun auch, wer sie beauftragt hat.",
     "ask": "Welche Straßen in Rostock sind gerade gesperrt?"
   },
-  "verkehr-gezaehlt-winterdienst": {
-    "title": "Gezählter Verkehr, Winterdienst und Plätze für Reisebusse",
-    "body": "ViaFrei nennt jetzt, wie viele Fahrzeuge Hamburg an seinen Zählstellen misst und was an Berliner Messstellen zu dieser Stunde üblich ist. Dazu kommen die Straßen mit Winterdienst in Karlsruhe und Plätze für Reisebusse in Hamburg.",
-    "ask": "Wie viel Verkehr wird gerade in der Hamburger Innenstadt gezählt?"
-  },
   "ladepunkte-weitere-betreiber": {
     "title": "Laden: weitere Betreiber, oft mit aktuellem Status",
     "body": "Neu sind Ladepunkte unter anderem von den Stadtwerken Leipzig, Virta, EVRY, LADE und PUMP, oft mit der Angabe, ob sie frei oder belegt sind. Beim Status steht seine Uhrzeit; ist er alt, steht auch das dabei.",
     "ask": "Welche Ladestationen in der Leipziger Innenstadt sind gerade frei?"
-  },
-  "seiten-seltener-ueberlastet": {
-    "title": "Seiten sagen deutlich seltener ab",
-    "body": "Zuletzt kam auf manchen Seiten in Schüben nur der Hinweis, dass ViaFrei gerade ausgelastet ist. Am 31. Dezember haben wir die Ursache gefunden und behoben; seitdem kommt das deutlich seltener vor. Ganz ausschließen können wir es nicht.",
-    "ask": "Wie ist die Lage auf der A3 gerade?"
   },
   "fehlendes-wird-gesagt": {
     "title": "Was fehlt, wird gesagt",
@@ -76,7 +66,7 @@
   },
   "uebrige-quellen-umziehen": {
     "title": "Die übrigen Quellen ziehen um",
-    "body": "Die meisten Quellen lesen wir schon mit einem neuen Verfahren. Wir planen, auch die übrigen umzustellen, damit wir Ausfälle bei allen gleich schnell bemerken.",
+    "body": "Die meisten Quellen lesen wir schon mit einem neuen Verfahren. Wir planen, auch die übrigen umzustellen, damit Sie bei allen gleich schnell sehen, wenn etwas fehlt.",
     "ask": "Von wann sind die Angaben zu den Baustellen in Hessen?"
   },
   "blitzer-autobahnseiten": {

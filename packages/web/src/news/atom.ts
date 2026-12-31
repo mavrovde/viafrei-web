@@ -52,6 +52,17 @@ export function feedPath(lang: Lang): string {
   return `${pathFor("news", lang)}.xml`;
 }
 
+/**
+ * An entry's summary: its text, its question, then its sources when it has any. A plan says "planned, no date yet"
+ * first, has its question under "once it is there" and no source lines.
+ */
+function summaryOf(lang: Lang, e: ReturnType<typeof entriesFor>[number], sources: readonly string[]): string {
+  if (e.kind === "plan") return `${t(lang, "newsPage.badgePlan")}, ${t(lang, "newsPage.plannedNote")}. ${e.t.body} ${t(lang, "newsPage.askLabelPlan")}: ${e.t.ask}`;
+  const text = `${e.t.body} ${t(lang, "newsPage.askLabel")}: ${e.t.ask}`;
+  if (sources.length === 0) return text;
+  return `${text} — ${t(lang, "newsPage.sources")}: ${[...new Set(sources)].join("; ")}`;
+}
+
 export function atomFeed(lang: Lang, entries: readonly NewsEntry[] = NEWS_ENTRIES, now: Date = new Date()): string {
   const page = `${SITE_ORIGIN}${pathFor("news", lang)}`;
   const shown = entriesFor(lang, entries);
@@ -60,16 +71,11 @@ export function atomFeed(lang: Lang, entries: readonly NewsEntry[] = NEWS_ENTRIE
   const credit = new Map(sourceCredits().map((c) => [c.id, datedCredit(c.text, now)]));
   const items = shown.map((e) => {
     const sources = e.credits.map((id) => credit.get(id)).filter((x): x is string => x !== undefined);
-    // A plan: "planned, no date yet", its question under "once it is there", and no source lines.
-    const summary =
-      e.kind === "plan"
-        ? `${t(lang, "newsPage.badgePlan")}, ${t(lang, "newsPage.plannedNote")}. ${e.t.body} ${t(lang, "newsPage.askLabelPlan")}: ${e.t.ask}`
-        : `${e.t.body} ${t(lang, "newsPage.askLabel")}: ${e.t.ask}${sources.length === 0 ? "" : ` — ${t(lang, "newsPage.sources")}: ${[...new Set(sources)].join("; ")}`}`;
     return (
       `<entry><id>${esc(`${page}#${e.id}`)}</id><title>${esc(e.t.title)}</title>` +
       `<updated>${berlinDay(e.date)}</updated><published>${berlinDay(e.date)}</published>` +
       `<link rel="alternate" type="text/html" href="${esc(`${page}#${e.id}`)}"/>` +
-      `<category term="${e.kind}"/><summary>${esc(summary)}</summary></entry>`
+      `<category term="${e.kind}"/><summary>${esc(summaryOf(lang, e, sources))}</summary></entry>`
     );
   });
   return (
