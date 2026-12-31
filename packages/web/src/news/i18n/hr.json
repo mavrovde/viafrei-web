@@ -1,4 +1,74 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Garaže: radno vrijeme, naknade i visina ulaza",
+    "body": "Kod mnogih garaža sada prikazujemo više od onoga što navode gradovi i operatori: radno vrijeme, naknade, visinu ulaza i web-stranicu. Ako nešto nedostaje, nemamo taj podatak.",
+    "ask": "Koliko stoji garaža Zentrum Oberwiehre u Freiburgu i koliko visok smije biti moj automobil?"
+  },
+  "tanken-laden-orte": {
+    "title": "Posebne stranice o gorivu i punjenju za mnoga mjesta",
+    "body": "Mnogi gradovi i općine sada imaju jednu stranicu o gorivu i jednu o punjenju. Stranica o punjenju pokazuje koje punionice postoje, koliko brzo pune i koliko to stoji, ako operator navodi cijenu. Pregled punjenja vodi do najvećih gradova.",
+    "ask": "Gdje u Leipzigu mogu puniti s najmanje 150 kW?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Više parkirališta i tko smije ondje parkirati",
+    "body": "Uz gradske garaže ViaFrei sada prikazuje i parkirališta iz OpenStreetMapa. Uz njih piše jesu li javna, privatna, samo za kupce ili samo s dozvolom, ako je to upisano. OpenStreetMap ne navodi koliko je mjesta slobodno.",
+    "ask": "Gdje mogu parkirati u Münsteru i koja su parkirališta samo za kupce?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "O ViaFrei: nova stranica, na 22 jezika",
+    "body": "Nova stranica govori što ViaFrei radi, odakle dolaze podaci, koliko su aktualni i gdje možete prijaviti pogrešku. Web-mjesto je dostupno na 22 jezika, većina je prevedena strojno.",
+    "ask": "Možeš li mi na poljskom reći kakvo je trenutačno stanje na A7?"
+  },
+  "haltestellen-adressen": {
+    "title": "Stajališta: adrese koje traju dulje",
+    "body": "Stranica stajališta sada u pravilu zadržava adresu i nakon promjene voznog reda. Prikazuje sljedeće polaske i kašnjenje ondje gdje ga prijevoznici javljaju.",
+    "ask": "Koji tramvaj sljedeći polazi s glavnog kolodvora u Mannheimu i vozi li na vrijeme?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Parkirati i popraviti bicikl, dijeliti automobile i bicikle",
+    "body": "ViaFrei sada poznaje parkirališta za bicikle u Karlsruheu, Rostocku i na stajalištima u Baden-Württembergu, stanice za popravak u Augsburgu i Freiburgu te stanice dijeljenih automobila u Hamburgu. Bicikli za najam nextbike i Donkey Republic tu su kao i dosad. Gradovi ne objavljuju je li mjesto za bicikl slobodno.",
+    "ask": "Gdje mogu ostaviti bicikl kod Marktplatza u Karlsruheu?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Mjesta za osobe s invaliditetom u još šest gradova",
+    "body": "Za Bielefeld, Freiburg, Hamburg, Köln, Neuss i Ulm ViaFrei sada navodi ulična mjesta za osobe s invaliditetom, s položajem i, ako je naveden, brojem mjesta. Nova su i mjesta za kampere u Karlsruheu i Rothenburgu ob der Tauber. Ti gradovi ne objavljuju je li mjesto upravo slobodno.",
+    "ask": "Gdje u Bielefeldu ima mjesta za osobe s invaliditetom blizu kolodvora?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "Za kamione: zabrane, visine i mase",
+    "body": "Kod radova na cesti sada piše koliko je kolnik još širok ili koja masa ostaje dopuštena, ako izdavač to navodi. Nove su i zone zabrane te prioritetne rute za kamione u Dresdenu, uz pravila za Sjevernu Rajnu-Vestfaliju i Bremen. Uvijek vrijede znakovi na licu mjesta.",
+    "ask": "Koja ograničenja visine i mase vrijede za kamione u središtu Dortmunda?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Radovi u Bochumu, Norderstedtu, Rostocku i Weselu",
+    "body": "ViaFrei sada prikazuje i radove i zatvaranja koja ta četiri grada sama objavljuju, s razdobljem i vrstom zatvaranja, ako su navedeni. Kod mnogih drugih radova sada piše i tko ih je naručio.",
+    "ask": "Koje su ulice u Rostocku trenutačno zatvorene?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Punjenje: novi operatori, često s trenutačnim stanjem",
+    "body": "Nova su mjesta za punjenje, među ostalima, Stadtwerke Leipzig, Virta, EVRY, LADE i PUMP, često s podatkom jesu li slobodna ili zauzeta. Uz svako stanje stoji vrijeme; ako je staro, i to piše.",
+    "ask": "Koje su punionice u središtu Leipziga trenutačno slobodne?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Što nedostaje, to se kaže",
+    "body": "Ako kartica nije mogla učitati neki podatak, sada to kaže, umjesto da izgleda prazno kao da ničega nema. Starije adrese stranica o gorivu i punjenju vode na sadašnju stranicu; ako stranice više nema, to ondje piše.",
+    "ask": "Što je trenutačno zatvoreno u Aachenu i otkad su podaci?"
+  },
+  "suche-nach-allem": {
+    "title": "Jedna pretraga za sve",
+    "body": "Planiramo pretragu koja zajedno pronalazi benzinske postaje, stajališta, trgovine i mjesta: po nazivu ili po vrsti mjesta, primjerice „ljekarna” ili „gume”, i to na mnogim jezicima.",
+    "ask": "Gdje u Kasselu mogu pronaći vulkanizera?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "Najdulja zatvaranja, s početkom i krajem",
+    "body": "Planiramo najdulja zatvaranja svugdje prikazivati jednako: najdulje prvo, a uz svako od kada do kada vrijedi. Ako izdavač ne navodi kraj, i to treba pisati.",
+    "ask": "Koje zatvaranje autoceste u Bavarskoj traje najdulje i od kada do kada?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "Sele se i preostali izvori",
+    "body": "Većinu izvora već čitamo na nov način. Planiramo prebaciti i preostale, kako biste kod svih jednako brzo vidjeli kad nešto nedostaje.",
+    "ask": "Otkad su podaci o radovima u Hessenu?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Mjesta kontrole brzine na stranicama autocesta",
     "body": "Stranica autoceste i stranice njezinih čvorova sada prikazuju i objavljena mjesta kontrole brzine duž trase, svako s čvorom kojemu je dodijeljeno – iz službenih popisa gradova, a gdje nijedan grad ne objavljuje popis, iz OpenStreetMapa. Podaci služe samo za planiranje prije putovanja ili tijekom zaustavljanja; kartica nosi napomenu prema § 23 Abs. 1c StVO.",

@@ -12,9 +12,12 @@ import type { Lang } from "../site/pages.js";
  * taken off, it is removed. `scripts/news-plans.ts` (run by the lead at a
  * release; it calls `gh`, so never in a test) lists the `planned` issues with
  * no entry here and every plan entry whose issue is closed or unlabelled.
+ *
+ * `better`: something that was there works better now (fewer refused pages, a missing answer that is said). It names no
+ * source and no release, only its day, and stands in its own part of the page.
  */
-export const NEWS_KINDS = ["new", "plan"] as const;
-type NewsKind = (typeof NEWS_KINDS)[number];
+export const NEWS_KINDS = ["new", "better", "plan"] as const;
+export type NewsKind = (typeof NEWS_KINDS)[number];
 
 export type NewsText = {
   readonly title: string;
@@ -28,12 +31,12 @@ export type NewsFacts = {
   /** The permalink anchor: lower-case, digits and hyphens. */
   readonly id: string;
   readonly kind: NewsKind;
-  /** `YYYY-MM-DD`: a "new" entry's release date; a plan's listing day. */
+  /** `YYYY-MM-DD`: the day of an entry's release, or the day a visitor could first see it; a plan's listing day. */
   readonly date: string;
-  /** The release that shipped it; null for a plan, which promises none. */
+  /** The release that shipped it; null for a plan, which promises none, and for what no single release brought. */
   readonly release: string | null;
   readonly issue: number;
-  /** Register ids from `catalogue.credits`, rendered as the entry's source lines. Empty for a plan. */
+  /** Register ids from `catalogue.credits`, rendered as the entry's source lines. Empty for a plan and for what works better. */
   readonly credits: readonly string[];
   /** The tool that answers `ask`. */
   readonly tool: string;

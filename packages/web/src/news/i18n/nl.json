@@ -1,4 +1,74 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Parkeergarages: openingstijden, tarieven en doorrijhoogte",
+    "body": "Bij veel parkeergarages staat nu meer van wat steden en exploitanten vermelden: openingstijden, tarieven, doorrijhoogte en website. Ontbreekt er iets, dan hebben we het niet.",
+    "ask": "Wat kost parkeergarage Zentrum Oberwiehre in Freiburg, en hoe hoog mag mijn auto zijn?"
+  },
+  "tanken-laden-orte": {
+    "title": "Eigen pagina's voor tanken en laden in veel plaatsen",
+    "body": "Veel steden en gemeenten hebben nu een pagina voor tanken en een voor laden. Bij laden ziet u welke locaties er zijn, hoe snel ze laden en wat het kost, als de exploitant een prijs vermeldt. Een overzicht voor laden leidt naar de grootste steden.",
+    "ask": "Waar kan ik in Leipzig met minstens 150 kW laden?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Meer parkeerplaatsen, en wie er mag parkeren",
+    "body": "Naast de parkeergarages van de steden toont ViaFrei nu ook de parkeerplaatsen uit OpenStreetMap. Erbij staat of ze openbaar, privé, alleen voor klanten of alleen met vergunning zijn, voor zover dat is ingevoerd. OpenStreetMap vermeldt niet hoeveel plaatsen er vrij zijn.",
+    "ask": "Waar kan ik in Münster parkeren, en welke parkeerplaatsen zijn alleen voor klanten?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "Over ViaFrei: een nieuwe pagina, in 22 talen",
+    "body": "Een nieuwe pagina vertelt wat ViaFrei doet, waar de gegevens vandaan komen, hoe actueel ze zijn en waar u een fout kunt melden. De website is er in 22 talen, de meeste automatisch vertaald.",
+    "ask": "Kun je me in het Pools vertellen hoe de situatie op de A7 nu is?"
+  },
+  "haltestellen-adressen": {
+    "title": "Haltes: adressen die langer meegaan",
+    "body": "De pagina van een halte houdt nu in de regel haar adres als de dienstregeling verandert. Ze toont de volgende vertrektijden en de vertraging, waar de vervoerbedrijven die melden.",
+    "ask": "Welke tram vertrekt als volgende van Mannheim Hauptbahnhof, en rijdt hij op tijd?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Fiets stallen en repareren, auto's en fietsen delen",
+    "body": "ViaFrei kent nu fietsenstallingen in Karlsruhe, Rostock en bij haltes in Baden-Württemberg, reparatiezuilen in Augsburg en Freiburg en stations voor deelauto's in Hamburg. Huurfietsen van nextbike en Donkey Republic zijn er zoals voorheen. De steden publiceren niet of een stallingsplaats vrij is.",
+    "ask": "Waar kan ik mijn fiets stallen bij de Marktplatz in Karlsruhe?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Gehandicaptenparkeerplaatsen in zes extra steden",
+    "body": "Voor Bielefeld, Freiburg, Hamburg, Keulen, Neuss en Ulm noemt ViaFrei nu de gehandicaptenparkeerplaatsen langs de straat, met hun ligging en, waar vermeld, het aantal plaatsen. Ook camperplaatsen in Karlsruhe en Rothenburg ob der Tauber zijn nieuw. Deze steden publiceren niet of een plaats vrij is.",
+    "ask": "Waar zijn er in Bielefeld gehandicaptenparkeerplaatsen in de buurt van het station?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "Voor vrachtwagens: verboden, hoogtes en gewichten",
+    "body": "Bij werkzaamheden staat nu hoe breed de rijbaan nog is of welk gewicht toegestaan blijft, als de uitgever dat vermeldt. Ook de verbodszones en voorkeursroutes voor vrachtwagens in Dresden zijn nieuw, naast de regels voor Noordrijn-Westfalen en Bremen. De borden ter plaatse gelden altijd.",
+    "ask": "Welke hoogtes en gewichten gelden voor vrachtwagens in het centrum van Dortmund?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Werkzaamheden in Bochum, Norderstedt, Rostock en Wesel",
+    "body": "ViaFrei toont nu ook de werkzaamheden en afsluitingen die deze vier steden zelf publiceren, met periode en soort afsluiting, voor zover vermeld. Bij veel andere werkzaamheden staat nu ook wie de opdracht gaf.",
+    "ask": "Welke straten in Rostock zijn nu afgesloten?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Laden: meer exploitanten, vaak met actuele status",
+    "body": "Nieuw zijn laadpunten van onder meer Stadtwerke Leipzig, Virta, EVRY, LADE en PUMP, vaak met de vermelding of ze vrij of bezet zijn. Bij elke status staat de tijd; is hij oud, dan staat dat er ook bij.",
+    "ask": "Welke laadstations in het centrum van Leipzig zijn nu vrij?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Wat ontbreekt, wordt gezegd",
+    "body": "Kon een kaart iets niet laden, dan zegt ze dat nu, in plaats van leeg te lijken alsof er niets is. Oudere adressen van tank- en laadpagina's leiden naar de huidige pagina; bestaat een pagina niet meer, dan staat dat er.",
+    "ask": "Wat is er nu in Aken afgesloten, en van wanneer zijn de gegevens?"
+  },
+  "suche-nach-allem": {
+    "title": "Eén zoekfunctie voor alles",
+    "body": "We plannen een zoekfunctie die tankstations, haltes, winkels en plaatsen samen vindt: op naam of op soort plek, zoals ‘apotheek’ of ‘banden’, en in veel talen.",
+    "ask": "Waar vind ik in Kassel een bandenbedrijf?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "De langste afsluitingen, met begin en einde",
+    "body": "We zijn van plan de langste afsluitingen overal hetzelfde te tonen: de langste eerst, en bij elke van wanneer tot wanneer ze geldt. Noemt de uitgever geen einde, dan moet ook dat er staan.",
+    "ask": "Welke snelwegafsluiting in Beieren duurt het langst, en van wanneer tot wanneer?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "Ook de overige bronnen gaan over",
+    "body": "De meeste bronnen lezen we al op een nieuwe manier. We zijn van plan ook de overige over te zetten, zodat u bij alle bronnen even snel ziet wanneer er iets ontbreekt.",
+    "ask": "Van wanneer zijn de gegevens over de werkzaamheden in Hessen?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Snelheidscontroles op de snelwegpagina's",
     "body": "De pagina van een snelweg en de pagina's van de aansluitingen tonen nu ook de gepubliceerde locaties van snelheidscontroles langs de route, elk met de aansluiting waaraan ze zijn toegewezen — uit de officiële lijsten van de steden en, waar geen stad een lijst publiceert, uit OpenStreetMap. De gegevens zijn alleen bedoeld voor de planning vóór de rit of tijdens een stop; de kaart draagt de waarschuwing volgens § 23 Abs. 1c StVO.",

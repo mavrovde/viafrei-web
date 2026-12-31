@@ -292,7 +292,7 @@ describe("5. JSON-LD: every node carries what its type requires (#1020)", () => 
 });
 
 describe("6. the 2.3 News entry (#1020)", () => {
-  it("summarises the line in every live language, states no figure but its version, and leads the home's News strip", () => {
+  it("summarises the line in every live language, states no figure but its version, and has left the home's News strip to newer entries", () => {
     const e = NEWS_ENTRIES.find((x) => x.id === "viafrei-2-3");
     expect(e).toBeDefined();
     expect(e!.kind).toBe("new");
@@ -304,7 +304,9 @@ describe("6. the 2.3 News entry (#1020)", () => {
       // the address is on the connect page; a Latin-script URL in a Cyrillic or Greek sentence breaks one-language-per-page (#449)
       expect(x!.body, l).toContain("ChatGPT");
       expect(x!.body, l).not.toContain("mcp.viafrei.de");
-      expect(homeNewsFor(l)[0]?.id, l).toBe("viafrei-2-3");
+      // 2026-12-31: December's entries lead the strip; the summary stands on the News page
+      expect(homeNewsFor(l).map((n) => n.id), l).not.toContain("viafrei-2-3");
+      expect(homeNewsFor(l)[0]?.date, l).toBe("2026-12-30");
     }
   });
 });

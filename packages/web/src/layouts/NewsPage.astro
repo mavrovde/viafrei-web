@@ -2,10 +2,11 @@
 /**
  * The News page (#588): `/<lang>/news` in every language (#892; `/de/neuigkeiten` before it).
  *
- * Three kinds of entry, each under its own type badge:
+ * Four kinds of entry, each under its own type badge:
  *   - "New on ViaFrei": approved entries of `src/news/entries.ts`, drafted from
  *     the CHANGELOG and the credits registry (`scripts/news-draft.ts`), each with
  *     one sentence, a real question and its sources' lines from the register;
+ *   - "Better": what was there and works better now (`kind: "better"`), without a source line;
  *   - "Plans": the open issues the owner labelled `planned`, as `kind: "plan"`
  *     entries — "planned", no date, a question the tool will answer once it
  *     ships, no source lines (the section and its chip are left out while it is
@@ -35,6 +36,7 @@ const { lang } = Astro.props;
 // viafrei-web#13: the long closures are read where they stand (`NewsTraffic.astro`), so the head and the entries leave first
 const all = entriesFor(lang);
 const fresh = all.filter((e) => e.kind === "new");
+const better = all.filter((e) => e.kind === "better");
 const plans = all.filter((e) => e.kind === "plan");
 /** #1179: how many entries stand before the fold. Every other one stays in the page, reachable with no script. */
 const SHOWN = 10;
@@ -42,8 +44,8 @@ const older = fresh.slice(SHOWN);
 ---
 
 <Base lang={lang} page="news" desk={true} feed={{ href: feedPath(lang), title: `${t(lang, "newsPage.title")} — ${t(lang, "meta.siteName")}` }} firstScreen="news">
-  {/* #1180: from 1024 px a dashboard — the head over the whole width, the news on the left, the plans and the long
-      closures on the right; no script, below 1024 px nothing moves */}
+  {/* #1180: from 1024 px a dashboard — the head over the whole width, the news on the left, what works better, the
+      plans and the long closures on the right; no script, below 1024 px nothing moves */}
   <div class="desk desk--news">
   <section class="block page-head">
     <div class="wrap">
@@ -53,6 +55,7 @@ const older = fresh.slice(SHOWN);
       <nav aria-label={t(lang, "newsPage.filterLabel")}>
         <ul class="chips news-chips">
           <li><a class="chip" href="#new">{t(lang, "newsPage.chipNew")}</a></li>
+          {better.length > 0 && <li><a class="chip" href="#better">{t(lang, "newsPage.chipBetter")}</a></li>}
           {plans.length > 0 && <li><a class="chip" href="#plans">{t(lang, "newsPage.chipPlans")}</a></li>}
           <li><a class="chip" href="#traffic">{t(lang, "newsPage.chipTraffic")}</a></li>
         </ul>
@@ -80,6 +83,17 @@ const older = fresh.slice(SHOWN);
       }
     </div>
   </section>
+
+  {
+    better.length > 0 && (
+      <section class="block" id="better" aria-labelledby="better-h">
+        <div class="wrap">
+          <h2 id="better-h">{t(lang, "newsPage.betterHeading")}</h2>
+          <div class="news-list">{better.map((e) => <NewsItem e={e} lang={lang} />)}</div>
+        </div>
+      </section>
+    )
+  }
 
   {
     plans.length > 0 && (

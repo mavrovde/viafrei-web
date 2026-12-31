@@ -1,4 +1,74 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Parcheggi: orari, tariffe e altezza massima",
+    "body": "Per molti parcheggi mostriamo ora più di ciò che indicano le città e i gestori: orari, tariffe, altezza massima e sito web. Se un dato manca, non ne disponiamo.",
+    "ask": "Quanto costa il parcheggio Zentrum Oberwiehre a Friburgo e quanto può essere alta la mia auto?"
+  },
+  "tanken-laden-orte": {
+    "title": "Pagine dedicate a carburante e ricarica per molte località",
+    "body": "Molte città e molti comuni hanno ora una pagina per il carburante e una per la ricarica. Quella della ricarica mostra quali stazioni ci sono, con quale potenza caricano e quanto costa, se il gestore indica un prezzo. Una panoramica sulla ricarica porta alle città più grandi.",
+    "ask": "Dove posso ricaricare a Lipsia con almeno 150 kW?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Più parcheggi, e chi può usarli",
+    "body": "Oltre ai parcheggi delle città, ViaFrei mostra ora anche quelli di OpenStreetMap. È indicato se sono pubblici, privati, solo per clienti o solo con permesso, quando il dato è registrato. OpenStreetMap non dice quanti posti sono liberi.",
+    "ask": "Dove posso parcheggiare a Münster e quali parcheggi sono solo per clienti?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "Informazioni su ViaFrei: una nuova pagina, in 22 lingue",
+    "body": "Una nuova pagina spiega che cosa fa ViaFrei, da dove vengono i dati, quanto sono aggiornati e dove segnalare un errore. Il sito è disponibile in 22 lingue, la maggior parte tradotte automaticamente.",
+    "ask": "Puoi dirmi in polacco com’è la situazione sulla A7 in questo momento?"
+  },
+  "haltestellen-adressen": {
+    "title": "Fermate: indirizzi che durano di più",
+    "body": "La pagina di una fermata mantiene ora di norma il suo indirizzo quando cambia l’orario. Mostra le prossime partenze e il ritardo, dove le aziende di trasporto lo comunicano.",
+    "ask": "Quale tram parte per primo dalla stazione centrale di Mannheim, ed è puntuale?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Parcheggiare e riparare la bici, condividere auto e bici",
+    "body": "ViaFrei conosce ora parcheggi per biciclette a Karlsruhe, a Rostock e presso fermate del Baden-Württemberg, stazioni di riparazione ad Augusta e Friburgo e stazioni di auto condivise ad Amburgo. Le bici a noleggio di nextbike e Donkey Republic ci sono come prima. Le città non pubblicano se un posto bici è libero.",
+    "ask": "Dove posso parcheggiare la bici vicino a Marktplatz a Karlsruhe?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Posti per persone con disabilità in altre sei città",
+    "body": "Per Bielefeld, Friburgo, Amburgo, Colonia, Neuss e Ulm ViaFrei indica ora i posti su strada per persone con disabilità, con la posizione e, se indicato, il numero. Nuove sono anche le piazzole per camper a Karlsruhe e Rothenburg ob der Tauber. Queste città non pubblicano se un posto è libero.",
+    "ask": "Dove ci sono posti per persone con disabilità vicino alla stazione di Bielefeld?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "Per i camion: divieti, altezze e pesi",
+    "body": "Per un cantiere è ora indicato quanto è ancora larga la carreggiata o quale peso resta consentito, se l’editore lo precisa. Nuove sono anche le zone vietate ai camion e i percorsi prioritari di Dresda, accanto alle regole per il Nord Reno-Westfalia e Brema. Vale sempre la segnaletica sul posto.",
+    "ask": "Quali limiti di altezza e peso valgono per i camion nel centro di Dortmund?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Cantieri a Bochum, Norderstedt, Rostock e Wesel",
+    "body": "ViaFrei mostra ora anche i cantieri e le chiusure pubblicati direttamente da queste quattro città, con periodo e tipo di chiusura, se indicati. Per molti altri cantieri ora si legge anche chi li ha commissionati.",
+    "ask": "Quali strade di Rostock sono chiuse in questo momento?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Ricarica: altri gestori, spesso con lo stato attuale",
+    "body": "Nuovi sono i punti di ricarica di Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP e altri, spesso con l’indicazione libero o occupato. Ogni stato riporta la sua ora; se è vecchio, viene detto.",
+    "ask": "Quali stazioni di ricarica nel centro di Lipsia sono libere adesso?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Quello che manca viene detto",
+    "body": "Se una scheda non è riuscita a caricare un dato, ora lo dice, invece di sembrare vuota come se non ci fosse nulla. I vecchi indirizzi delle pagine su carburante e ricarica portano alla pagina attuale; se una pagina non esiste più, è scritto lì.",
+    "ask": "Che cosa è chiuso ad Aquisgrana in questo momento, e a quando risalgono i dati?"
+  },
+  "suche-nach-allem": {
+    "title": "Una ricerca per tutto",
+    "body": "Prevediamo una ricerca che trovi insieme distributori, fermate, negozi e località: per nome o per tipo di luogo, come «farmacia» o «pneumatici», e in molte lingue.",
+    "ask": "Dove trovo un gommista a Kassel?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "Le chiusure più lunghe, con inizio e fine",
+    "body": "Prevediamo di mostrare le chiusure più lunghe ovunque allo stesso modo: prima la più lunga e, per ciascuna, da quando a quando vale. Se l’editore non indica la fine, sarà detto anche questo.",
+    "ask": "Quale chiusura autostradale in Baviera dura di più, e da quando a quando?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "Anche le altre fonti si spostano",
+    "body": "Leggiamo già la maggior parte delle fonti con un nuovo metodo. Prevediamo di passare anche le altre, perché per tutte si veda altrettanto in fretta quando manca qualcosa.",
+    "ask": "A quando risalgono i dati sui cantieri in Assia?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Controlli della velocità nelle pagine delle autostrade",
     "body": "La pagina di un'autostrada e le pagine dei suoi svincoli mostrano ora anche i punti pubblicati di controllo della velocità lungo il percorso, ciascuno con lo svincolo a cui è assegnato: dagli elenchi ufficiali delle città e, dove nessuna città ne pubblica uno, da OpenStreetMap. I dati servono solo a pianificare prima del viaggio o durante una sosta; la scheda riporta l'avvertenza del § 23 Abs. 1c StVO.",

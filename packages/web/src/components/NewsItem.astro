@@ -1,14 +1,14 @@
 ---
 /**
  * One News entry (#588): badge, release and date, title with its permalink, one sentence, the question, the sources' lines.
- * A plan carries the "planned" badge and "no date yet" instead of a release, its question under "once it is there",
+ * An entry that no single release brought says its day alone. A plan carries the "planned" badge and "no date yet" instead of a release, its question under "once it is there",
  * and no source lines (nothing of its source is served yet). An entry tells of its sources and shows no row of them.
  */
 import CreditItem from "./CreditItem.astro";
 import { sourceCredits } from "../site/source-list.js";
 import { t } from "../i18n/index.js";
 import { calendarDay } from "../lib/dates.js";
-import type { NewsEntry, NewsText } from "../news/types.js";
+import type { NewsEntry, NewsKind, NewsText } from "../news/types.js";
 import { pathFor, type Lang } from "../site/pages.js";
 
 interface Props {
@@ -19,16 +19,17 @@ const { e, lang } = Astro.props;
 const credits = new Map(sourceCredits().map((c) => [c.id, c]));
 const sources = [...new Set(e.credits)].map((id) => credits.get(id)).filter((c) => c !== undefined);
 const connect = pathFor("connect", lang);
+const BADGE = { new: "newsPage.badgeNew", better: "newsPage.badgeBetter", plan: "newsPage.badgePlan" } as const satisfies Record<NewsKind, string>;
 ---
 
 <article class={`news-entry news-entry--${e.kind}`} id={e.id} aria-labelledby={`${e.id}-t`}>
   <p class="news-entry__meta">
-    <span class={`news-badge news-badge--${e.kind}`}>{t(lang, e.kind === "new" ? "newsPage.badgeNew" : "newsPage.badgePlan")}</span>{" "}
+    <span class={`news-badge news-badge--${e.kind}`}>{t(lang, BADGE[e.kind])}</span>{" "}
     {
-      e.kind === "new" && e.release !== null ? (
-        <span class="news-entry__when"><time datetime={e.date}>{t(lang, "newsPage.released", { v: e.release, d: calendarDay(e.date, lang) })}</time></span>
-      ) : (
+      e.kind === "plan" ? (
         <span class="news-entry__when">{t(lang, "newsPage.plannedNote")}</span>
+      ) : (
+        <span class="news-entry__when"><time datetime={e.date}>{e.release === null ? calendarDay(e.date, lang) : t(lang, "newsPage.released", { v: e.release, d: calendarDay(e.date, lang) })}</time></span>
       )
     }
   </p>

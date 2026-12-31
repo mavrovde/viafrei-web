@@ -1,4 +1,74 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Parkhäuser: Öffnungszeiten, Gebühren und Einfahrtshöhe",
+    "body": "Bei vielen Parkhäusern steht jetzt mehr von dem, was Städte und Betreiber angeben: Öffnungszeiten, Gebühren, Einfahrtshöhe und Website. Wo eine Angabe fehlt, liegt sie uns nicht vor.",
+    "ask": "Was kostet das Parkhaus Zentrum Oberwiehre in Freiburg, und wie hoch darf mein Auto sein?"
+  },
+  "tanken-laden-orte": {
+    "title": "Eigene Seiten zum Tanken und zum Laden für viele Orte",
+    "body": "Viele Städte und Gemeinden haben jetzt je eine Seite zum Tanken und zum Laden. Beim Laden sehen Sie, welche Standorte es gibt, wie schnell sie laden und was es kostet, wenn der Betreiber einen Preis angibt. Eine Übersicht zum Laden führt zu den größten Städten.",
+    "ask": "Wo kann ich in Leipzig mit mindestens 150 kW laden?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Mehr Parkplätze, und wer dort parken darf",
+    "body": "Neben den Parkhäusern der Städte zeigt ViaFrei jetzt auch die Parkplätze aus OpenStreetMap. Dabei steht, ob sie öffentlich, privat, nur für Kunden oder nur mit Genehmigung sind, soweit das eingetragen ist. Wie viele Plätze dort frei sind, steht in OpenStreetMap nicht.",
+    "ask": "Wo kann ich in Münster parken, und welche Parkplätze sind nur für Kunden?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "Über ViaFrei: eine neue Seite, und das in 22 Sprachen",
+    "body": "Eine neue Seite sagt, was ViaFrei macht, woher die Daten kommen, wie aktuell sie sind und wo Sie einen Fehler melden können. Die Website gibt es in 22 Sprachen, die meisten davon maschinell übersetzt.",
+    "ask": "Kannst du mir auf Polnisch sagen, wie die Lage auf der A7 gerade ist?"
+  },
+  "haltestellen-adressen": {
+    "title": "Haltestellen: Adressen, die länger halten",
+    "body": "Die Seite einer Haltestelle bleibt jetzt in der Regel auch nach einem Fahrplanwechsel unter derselben Adresse. Sie zeigt die nächsten Abfahrten und die Verspätung, wo die Verkehrsunternehmen sie melden.",
+    "ask": "Welche Straßenbahn fährt als Nächstes am Mannheimer Hauptbahnhof, und ist sie pünktlich?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Fahrrad abstellen und reparieren, Autos und Räder teilen",
+    "body": "ViaFrei kennt jetzt Fahrradabstellplätze in Karlsruhe, Rostock und an Haltestellen in Baden-Württemberg, Reparaturstationen in Augsburg und Freiburg und Stationen für geteilte Autos in Hamburg. Leihräder von nextbike und Donkey Republic gibt es wie bisher. Ob ein Abstellplatz frei ist, veröffentlichen die Städte nicht.",
+    "ask": "Wo kann ich am Marktplatz in Karlsruhe mein Fahrrad abstellen?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Behindertenparkplätze in sechs weiteren Städten",
+    "body": "Für Bielefeld, Freiburg, Hamburg, Köln, Neuss und Ulm nennt ViaFrei jetzt die Behindertenparkplätze am Straßenrand, mit ihrer Lage und, wo angegeben, der Zahl der Plätze. Neu sind auch Wohnmobilplätze in Karlsruhe und Rothenburg ob der Tauber. Ob gerade ein Platz frei ist, veröffentlichen diese Städte nicht.",
+    "ask": "Wo gibt es in Bielefeld Behindertenparkplätze in der Nähe des Bahnhofs?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "Für Lkw: Verbote, Höhen und Gewichte",
+    "body": "Bei einer Baustelle steht jetzt, wie breit die Fahrbahn noch ist oder welches Gewicht erlaubt bleibt, wenn der Herausgeber es angibt. Neu sind auch die Lkw-Verbotszonen und Vorrangrouten in Dresden, neben den Regeln für Nordrhein-Westfalen und Bremen. Es gilt immer die Beschilderung vor Ort.",
+    "ask": "Welche Höhen und Gewichte gelten für Lkw in der Dortmunder Innenstadt?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Baustellen in Bochum, Norderstedt, Rostock und Wesel",
+    "body": "ViaFrei zeigt jetzt auch die Baustellen und Sperrungen, die diese vier Städte selbst veröffentlichen, mit Zeitraum und Art der Sperrung, soweit angegeben. Bei vielen anderen Baustellen steht nun auch, wer sie beauftragt hat.",
+    "ask": "Welche Straßen in Rostock sind gerade gesperrt?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Laden: weitere Betreiber, oft mit aktuellem Status",
+    "body": "Neu sind Ladepunkte unter anderem von den Stadtwerken Leipzig, Virta, EVRY, LADE und PUMP, oft mit der Angabe, ob sie frei oder belegt sind. Beim Status steht seine Uhrzeit; ist er alt, steht auch das dabei.",
+    "ask": "Welche Ladestationen in der Leipziger Innenstadt sind gerade frei?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Was fehlt, wird gesagt",
+    "body": "Konnte eine Karte eine Angabe nicht laden, sagt sie das jetzt, statt leer auszusehen, als gäbe es nichts. Ältere Adressen von Tank- und Ladeseiten führen zur heutigen Seite; gibt es eine Seite nicht mehr, steht das dort.",
+    "ask": "Was ist in Aachen gerade gesperrt, und von wann sind die Angaben?"
+  },
+  "suche-nach-allem": {
+    "title": "Eine Suche für alles",
+    "body": "Wir planen eine Suche, die Tankstellen, Haltestellen, Läden und Orte zusammen findet: nach dem Namen oder nach der Art des Ortes, etwa „Apotheke“ oder „Reifen“, und das in vielen Sprachen.",
+    "ask": "Wo finde ich in Kassel eine Werkstatt für Reifen?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "Die längsten Sperrungen, mit Anfang und Ende",
+    "body": "Wir planen, die längsten Sperrungen überall gleich zu zeigen: die längste zuerst, und bei jeder, von wann bis wann sie gilt. Nennt der Herausgeber kein Ende, soll auch das dort stehen.",
+    "ask": "Welche Autobahnsperrung in Bayern dauert am längsten, und von wann bis wann?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "Die übrigen Quellen ziehen um",
+    "body": "Die meisten Quellen lesen wir schon mit einem neuen Verfahren. Wir planen, auch die übrigen umzustellen, damit Sie bei allen gleich schnell sehen, wenn etwas fehlt.",
+    "ask": "Von wann sind die Angaben zu den Baustellen in Hessen?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Blitzer-Standorte auf den Autobahnseiten",
     "body": "Die Seite einer Autobahn und die Seiten ihrer Anschlussstellen zeigen jetzt auch die veröffentlichten Standorte der Geschwindigkeitsüberwachung entlang der Strecke, jeweils mit der Anschlussstelle, der sie zugeordnet sind – aus den amtlichen Listen der Städte und, wo keine Stadt eine Liste veröffentlicht, aus OpenStreetMap. Die Angaben sind nur für die Planung vor der Fahrt oder während eines Halts bestimmt; die Karte trägt den Hinweis nach § 23 Abs. 1c StVO.",

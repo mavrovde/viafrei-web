@@ -1,4 +1,74 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Car parks: opening hours, fees and height limit",
+    "body": "Many car parks now show more of what cities and operators state: opening hours, fees, height limit and website. Where something is missing, we do not have it.",
+    "ask": "What does the Zentrum Oberwiehre car park in Freiburg cost, and how high may my car be?"
+  },
+  "tanken-laden-orte": {
+    "title": "Pages of their own for fuel and charging in many places",
+    "body": "Many towns and cities now have one page for fuel and one for charging. The charging page shows which sites there are, how fast they charge and what it costs, if the operator states a price. A charging overview leads to the largest cities.",
+    "ask": "Where can I charge with at least 150 kW in Leipzig?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "More car parks, and who may park there",
+    "body": "Besides the cities' own car parks, ViaFrei now also shows the car parks from OpenStreetMap. Beside each it says whether it is public, private, for customers only or by permit only, as far as that is recorded. OpenStreetMap does not say how many spaces are free.",
+    "ask": "Where can I park in Münster, and which car parks are for customers only?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "About ViaFrei: a new page, in 22 languages",
+    "body": "A new page says what ViaFrei does, where the data comes from, how current it is and where you can report a mistake. The website is available in 22 languages, most of them translated by machine.",
+    "ask": "Can you tell me in Polish what the situation on the A7 is right now?"
+  },
+  "haltestellen-adressen": {
+    "title": "Stops: addresses that last longer",
+    "body": "The page of a stop now usually keeps its address when the timetable changes. It shows the next departures, and the delay where the transport companies report it.",
+    "ask": "Which tram leaves next from Mannheim main station, and is it on time?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Parking and repairing bikes, sharing cars and bikes",
+    "body": "ViaFrei now knows bike parking in Karlsruhe, Rostock and at stops in Baden-Württemberg, repair stations in Augsburg and Freiburg, and stations for shared cars in Hamburg. Hire bikes from nextbike and Donkey Republic are there as before. The cities do not publish whether a bike stand is free.",
+    "ask": "Where can I park my bike near Marktplatz in Karlsruhe?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Disabled-badge bays in six more cities",
+    "body": "For Bielefeld, Freiburg, Hamburg, Cologne, Neuss and Ulm, ViaFrei now lists the disabled-badge bays on the street, with their location and, where stated, the number of spaces. Motorhome places in Karlsruhe and Rothenburg ob der Tauber are new too. These cities do not publish whether a space is free right now.",
+    "ask": "Where are there disabled-badge bays near the station in Bielefeld?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "For lorries: bans, heights and weights",
+    "body": "Roadworks now say how wide the road still is or which weight stays allowed, if the publisher states it. The lorry ban zones and priority routes in Dresden are new as well, beside the rules for North Rhine-Westphalia and Bremen. The signs on the road always apply.",
+    "ask": "Which height and weight limits apply to lorries in the centre of Dortmund?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Roadworks in Bochum, Norderstedt, Rostock and Wesel",
+    "body": "ViaFrei now also shows the roadworks and closures these four cities publish themselves, with the period and the kind of closure, as far as stated. Many other roadworks now also say who ordered them.",
+    "ask": "Which streets in Rostock are closed right now?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Charging: more operators, often with a current status",
+    "body": "Charge points from Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP and others are new, often with whether they are free or in use. Each status carries its time; if it is old, that is said too.",
+    "ask": "Which charging stations in the centre of Leipzig are free right now?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "What is missing is said",
+    "body": "If a card could not load something, it now says so instead of looking empty, as if there were nothing. Older addresses of fuel and charging pages lead to the current page; if a page no longer exists, it says so.",
+    "ask": "What is closed in Aachen right now, and how old is the information?"
+  },
+  "suche-nach-allem": {
+    "title": "One search for everything",
+    "body": "We plan a search that finds filling stations, stops, shops and places together: by name or by kind of place, such as “pharmacy” or “tyres”, and in many languages.",
+    "ask": "Where can I find a tyre garage in Kassel?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "The longest closures, with start and end",
+    "body": "We plan to show the longest closures the same way everywhere: the longest first, and for each one from when until when it applies. If the publisher gives no end, that should be said too.",
+    "ask": "Which motorway closure in Bavaria lasts longest, and from when until when?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "The remaining sources move over",
+    "body": "We already read most sources in a new way. We plan to move the remaining ones too, so that you see equally quickly for all of them when something is missing.",
+    "ask": "How old is the information on the roadworks in Hesse?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Speed camera locations on the motorway pages",
     "body": "A motorway's page and the pages of its junctions now also show the published speed-enforcement locations along the route, each with the junction it is assigned to — from the cities' official lists and, where no city publishes one, from OpenStreetMap. They are meant only for planning before the trip or during a stop; the card carries the notice under § 23 Abs. 1c StVO.",

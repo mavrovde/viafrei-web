@@ -1,4 +1,74 @@
 {
+  "parkhaeuser-zeiten-gebuehren": {
+    "title": "Otoparklar: çalışma saatleri, ücretler ve giriş yüksekliği",
+    "body": "Birçok otoparkta artık şehirlerin ve işletmecilerin bildirdiklerinden daha fazlası var: çalışma saatleri, ücretler, giriş yüksekliği ve web sitesi. Eksik olan bilgi bizde yok demektir.",
+    "ask": "Freiburg'daki Zentrum Oberwiehre otoparkı ne kadar ve arabam en fazla ne kadar yüksek olabilir?"
+  },
+  "tanken-laden-orte": {
+    "title": "Birçok yer için ayrı yakıt ve şarj sayfaları",
+    "body": "Birçok şehir ve belediyenin artık bir yakıt, bir de şarj sayfası var. Şarj sayfası hangi istasyonların olduğunu, ne kadar hızlı şarj ettiklerini ve işletmeci fiyat bildiriyorsa ücretini gösterir. Şarj için genel bakış sayfası en büyük şehirlere götürür.",
+    "ask": "Leipzig'de en az 150 kW ile nerede şarj edebilirim?"
+  },
+  "parkplaetze-wer-darf": {
+    "title": "Daha çok otopark ve oraya kimin park edebileceği",
+    "body": "Şehirlerin otoparklarının yanında ViaFrei artık OpenStreetMap'teki otoparkları da gösteriyor. Kayıtlıysa herkese açık mı, özel mi, yalnızca müşteriler için mi yoksa yalnızca izinle mi olduğu yazıyor. OpenStreetMap kaç yerin boş olduğunu bildirmez.",
+    "ask": "Münster'de nereye park edebilirim ve hangi otoparklar yalnızca müşteriler için?"
+  },
+  "ueber-viafrei-22-sprachen": {
+    "title": "ViaFrei hakkında: 22 dilde yeni bir sayfa",
+    "body": "Yeni bir sayfa ViaFrei'nin ne yaptığını, verilerin nereden geldiğini, ne kadar güncel olduklarını ve hatayı nereye bildirebileceğinizi anlatıyor. Site 22 dilde var; çoğu makine çevirisi.",
+    "ask": "A7'de şu anda durumun nasıl olduğunu bana Lehçe söyleyebilir misin?"
+  },
+  "haltestellen-adressen": {
+    "title": "Duraklar: daha kalıcı adresler",
+    "body": "Bir durağın sayfası artık tarife değişse de genellikle aynı adreste kalıyor. Sıradaki kalkışları ve ulaşım şirketleri bildiriyorsa gecikmeyi gösteriyor.",
+    "ask": "Mannheim ana garından sıradaki tramvay hangisi ve zamanında mı?"
+  },
+  "fahrrad-abstellen-reparieren-teilen": {
+    "title": "Bisiklet park etme ve onarma, paylaşımlı araçlar ve bisikletler",
+    "body": "ViaFrei artık Karlsruhe ve Rostock'taki ve Baden-Württemberg duraklarındaki bisiklet park yerlerini, Augsburg ve Freiburg'daki onarım istasyonlarını ve Hamburg'daki paylaşımlı araç istasyonlarını biliyor. nextbike ve Donkey Republic kiralık bisikletleri eskisi gibi var. Şehirler bir bisiklet yerinin boş olup olmadığını yayımlamıyor.",
+    "ask": "Karlsruhe'de Marktplatz yakınında bisikletimi nereye bırakabilirim?"
+  },
+  "behindertenparkplaetze-sechs-staedte": {
+    "title": "Altı şehirde daha engelli park yerleri",
+    "body": "ViaFrei artık Bielefeld, Freiburg, Hamburg, Köln, Neuss ve Ulm için yol kenarındaki engelli park yerlerini konumlarıyla ve bildirilmişse sayılarıyla veriyor. Karlsruhe ve Rothenburg ob der Tauber'deki karavan yerleri de yeni. Bu şehirler bir yerin şu anda boş olup olmadığını yayımlamıyor.",
+    "ask": "Bielefeld'de gara yakın engelli park yerleri nerede?"
+  },
+  "lkw-verbote-hoehen-gewichte": {
+    "title": "Kamyonlar için: yasaklar, yükseklik ve ağırlık",
+    "body": "Yol çalışmalarında artık, yayıncı bildiriyorsa, yolun ne kadar genişliğinin kaldığı veya hangi ağırlığa izin verildiği yazıyor. Dresden'deki kamyon yasak bölgeleri ve öncelikli güzergâhlar da yeni; Kuzey Ren-Vestfalya ve Bremen kuralları zaten vardı. Her zaman yerindeki levhalar geçerlidir.",
+    "ask": "Dortmund şehir merkezinde kamyonlar için hangi yükseklik ve ağırlık sınırları geçerli?"
+  },
+  "baustellen-bochum-norderstedt-rostock-wesel": {
+    "title": "Bochum, Norderstedt, Rostock ve Wesel'de yol çalışmaları",
+    "body": "ViaFrei artık bu dört şehrin kendi yayımladığı çalışmaları ve kapanmaları da, bildirilmişse süresi ve kapanma türüyle gösteriyor. Başka birçok çalışmada artık işi kimin yaptırdığı da yazıyor.",
+    "ask": "Rostock'ta şu anda hangi sokaklar kapalı?"
+  },
+  "ladepunkte-weitere-betreiber": {
+    "title": "Şarj: yeni işletmeciler, çoğu zaman güncel durumla",
+    "body": "Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP ve başkalarının şarj noktaları yeni; çoğu zaman boş mu dolu mu oldukları da belli. Her durumun saati yazıyor; eskiyse bu da belirtiliyor.",
+    "ask": "Leipzig şehir merkezinde şu anda hangi şarj istasyonları boş?"
+  },
+  "fehlendes-wird-gesagt": {
+    "title": "Eksik olan söyleniyor",
+    "body": "Bir kart bir bilgiyi yükleyemediyse artık bunu söylüyor; hiçbir şey yokmuş gibi boş görünmüyor. Yakıt ve şarj sayfalarının eski adresleri bugünkü sayfaya götürüyor; bir sayfa artık yoksa orada bu yazıyor.",
+    "ask": "Aachen'de şu anda neler kapalı ve bilgiler ne zamana ait?"
+  },
+  "suche-nach-allem": {
+    "title": "Her şey için tek arama",
+    "body": "Benzin istasyonlarını, durakları, mağazaları ve yerleşim yerlerini birlikte bulan bir arama planlıyoruz: ada göre ya da “eczane” veya “lastik” gibi yer türüne göre, hem de birçok dilde.",
+    "ask": "Kassel'de lastikçiyi nerede bulurum?"
+  },
+  "laengste-sperrungen-zeitraum": {
+    "title": "En uzun kapanmalar, başlangıcı ve sonuyla",
+    "body": "En uzun kapanmaları her yerde aynı biçimde göstermeyi planlıyoruz: önce en uzunu, her birinde de ne zamandan ne zamana kadar geçerli olduğu. Yayıncı bir bitiş bildirmiyorsa bunun da yazması gerekiyor.",
+    "ask": "Bavyera'da en uzun süren otoyol kapanması hangisi ve ne zamandan ne zamana kadar?"
+  },
+  "uebrige-quellen-umziehen": {
+    "title": "Kalan kaynaklar da geçiyor",
+    "body": "Kaynakların çoğunu zaten yeni bir yöntemle okuyoruz. Bir şey eksik olduğunda bunu hepsinde aynı hızla görebilmeniz için kalanları da geçirmeyi planlıyoruz.",
+    "ask": "Hessen'deki yol çalışmalarına ait bilgiler ne zamandan?"
+  },
   "blitzer-autobahnseiten": {
     "title": "Otoyol sayfalarında hız denetimi noktaları",
     "body": "Bir otoyolun sayfası ve kavşaklarının sayfaları artık güzergâh boyunca yayımlanan hız denetimi noktalarını da, her birini atandığı kavşakla birlikte gösteriyor — şehirlerin resmi listelerinden ve hiçbir şehrin liste yayımlamadığı yerlerde OpenStreetMap'ten. Bilgiler yalnızca yolculuktan önce ya da bir mola sırasında planlama içindir; kart § 23 Abs. 1c StVO uyarınca uyarıyı taşır.",

@@ -381,13 +381,13 @@
   .askbox__q { margin: 0; color: var(--fg); }
   .askbox__go { justify-self: start; }
 }
-/* #1180: the news page (no script): its head over the whole width, the entries on the left, the plans and the long
-   closures on the right. The connect page: the address sticky on the right (`.desk__side`), the rest on the left. */
+/* #1180: the news page (no script): its head over the whole width, the entries on the left, what works
+   better, the plans and the long closures on the right. The connect page: the address sticky on the right (`.desk__side`), the rest on the left. */
 @media (min-width: 1024px) {
-  .desk--news { grid-template-rows: auto auto 1fr; }
+  .desk--news { grid-template-rows: auto auto auto 1fr; }
   .desk--news > .page-head { grid-column: 1 / -1; }
-  .desk--news > #new { grid-column: 1; grid-row: 2 / span 2; }
-  .desk--news > :is(#plans, #traffic) { grid-column: 2; }
+  .desk--news > #new { grid-column: 1; grid-row: 2 / span 3; }
+  .desk--news > :is(#better, #plans, #traffic) { grid-column: 2; }
   .desk--news > .block, .desk--connect > .block { padding-block: var(--s-3); }
   .desk--connect > .page-head { padding-block-end: 0; }
   .desk--connect { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
