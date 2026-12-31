@@ -87,7 +87,7 @@ describe("zap-verdict", () => {
     const scan = readFileSync(join(REPO, "scripts", "zap-scan.sh"), "utf8");
     expect(scan).toContain('node "$ROOT/scripts/zap-verdict.ts" "$OUT/zap.json" "$ROOT/scripts/zap-rules.tsv" || verdict=$?\n');
     expect(scan).toContain('  1) echo "✗ ZAP exited 1: a FAIL-level alert" >&2; exit 1 ;;\n');
-    expect(scan).toContain('[ "$ready" = true ] || { echo "✗ the shell never answered /healthz within ${ZAP_READY_S:-120} s" >&2; docker logs --tail 20 vfweb-zap-app >&2 || true; exit 1; }');
+    expect(scan).toContain('[[ "$ready" = true ]] || { echo "✗ the shell never answered /healthz within ${ZAP_READY_S:-120} s" >&2; docker logs --tail 20 vfweb-zap-app >&2 || true; exit 1; }');
     expect(scan).not.toContain("status > 1 ? status : 0");
   });
 });

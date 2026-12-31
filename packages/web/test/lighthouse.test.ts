@@ -6,7 +6,7 @@ import { PageFault, verdictOf, worst } from "../scripts/verdict.js";
 import { describe, expect, it } from "vitest";
 import { HOME_REFRESH_URL, LIVE_LANGS } from "../src/site/pages.js";
 import { autoReloadScript, HOME_REFRESH_CONTENT, HOME_REFRESH_S, homeReload } from "../src/lib/auto-reload.js";
-import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, assertReloads, attemptScores, metricsLine, incompleteReason, judge, CHROME_FLAGS, chromeLaunch, lighthouseConfig, measureOnce, median, runWith, type Launch, type Scores } from "../scripts/lighthouse.js";
+import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, assertReloads, attemptScores, metricsLine, scoresOfPage, incompleteReason, judge, CHROME_FLAGS, chromeLaunch, lighthouseConfig, measureOnce, median, runWith, type Launch, type Scores } from "../scripts/lighthouse.js";
 
 const ok: Scores = { performance: 98, accessibility: 100, seo: 100, "best-practices": 100 };
 const runsOf = (s: Scores): Scores[] => Array.from({ length: RUNS }, () => s);
@@ -205,6 +205,13 @@ describe("one Lighthouse attempt, as the gate's loop reads it", () => {
     const r = run(undefined);
     expect(r.s).toBeNull();
     expect(r.lines).toEqual(["  (/de: attempt 3 incomplete — Lighthouse returned no result)"]);
+  });
+  it("a complete run that ended on another page is a fault of the site; one without a score is only asked again", () => {
+    const at = (finalDisplayedUrl: string, categories: typeof scored | Record<string, never>) => scoresOfPage("/de", 1, { lhr: { categories, finalDisplayedUrl } }, () => undefined);
+    expect(at("http://127.0.0.1:18960/de", scored)).not.toBeNull();
+    expect(() => at("http://127.0.0.1:18960/en", scored)).toThrow(PageFault);
+    expect(at("http://127.0.0.1:18960/en", {})).toBeNull();
+    expect(scoresOfPage("/de", 1, undefined, () => undefined)).toBeNull();
   });
   it("a fully scored run logs nothing and returns its scores", () => {
     const r = run({ lhr: { categories: scored } });

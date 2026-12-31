@@ -129,6 +129,13 @@ export function attemptScores(page: string, attempt: number, r: AttemptResult, l
   return null;
 }
 
+/** The scores of a complete run of the page it was asked for; where a run without a score ended is the tool's fault, and it is asked again. */
+export function scoresOfPage(page: string, attempt: number, r: (NonNullable<AttemptResult> & { lhr: { finalDisplayedUrl: string } }) | undefined, log: (line: string) => void): Scores | null {
+  const s = attemptScores(page, attempt, r, log);
+  if (s !== null && r !== undefined) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
+  return s;
+}
+
 /** The audits a performance score is made of, and what is read beside them to find its cause. */
 const TIMES = { FCP: "first-contentful-paint", LCP: "largest-contentful-paint", SI: "speed-index", TBT: "total-blocking-time" } as const;
 /** One line per run that did not reach 100: its performance score and what it is made of, so that a red median can be explained from the job's log. */
@@ -188,9 +195,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       while (rs.length < RUNS && attempts < RUNS + 2) {
         attempts++;
         const r = await measureOnce(`http://127.0.0.1:${port}${page}`, page, chromeLaunch(chromeLauncher.launch, chromium.executablePath()), runWith(lighthouse));
-        const s = attemptScores(page, attempts, r, console.log);
-        // only a run that is complete: where one without a score ended is the tool's fault, and it is asked again
-        if (s !== null && r !== undefined) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
+        const s = scoresOfPage(page, attempts, r, console.log);
         if (s !== null) rs.push(s);
         const why = s === null || r === undefined ? null : metricsLine(page, attempts, s.performance, r.lhr.audits);
         if (why !== null) console.log(why);

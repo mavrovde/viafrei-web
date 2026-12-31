@@ -37,7 +37,7 @@ for _ in $(seq 1 "${ZAP_READY_S:-120}"); do
   if docker exec vfweb-zap-app node -e 'fetch("http://127.0.0.1:8792/healthz").then(r=>process.exit(r.status===200?0:1),()=>process.exit(1))'; then ready=true; break; fi
   sleep 1
 done
-[ "$ready" = true ] || { echo "✗ the shell never answered /healthz within ${ZAP_READY_S:-120} s" >&2; docker logs --tail 20 vfweb-zap-app >&2 || true; exit 1; }
+[[ "$ready" = true ]] || { echo "✗ the shell never answered /healthz within ${ZAP_READY_S:-120} s" >&2; docker logs --tail 20 vfweb-zap-app >&2 || true; exit 1; }
 
 # -P: by itself the scan draws ZAP's port from 32768-61000, the range the kernel also gives to outgoing connections. ZAP
 # binds it only after it has fetched its add-ons, and any connection of the container can hold it by then: ZAP then ends
@@ -58,11 +58,11 @@ node "$ROOT/scripts/zap-sarif.mjs" <"$OUT/zap.json" >"$OUT/zap.sarif" || sarif=$
 # ZAP ended and whether the report has a SARIF form or not.
 verdict=0
 node "$ROOT/scripts/zap-verdict.ts" "$OUT/zap.json" "$ROOT/scripts/zap-rules.tsv" || verdict=$?
-if [ "$verdict" -eq 1 ]; then exit 1; fi
+if [[ "$verdict" -eq 1 ]]; then exit 1; fi
 case "$status" in
   0) ;;
   1) echo "✗ ZAP exited 1: a FAIL-level alert" >&2; exit 1 ;;
   *) echo "✗ ZAP exited $status: the scan did not complete" >&2; exit 2 ;;
 esac
-if [ "$sarif" -ne 0 ]; then rm -f "$OUT/zap.sarif"; echo "✗ ZAP's report has no SARIF form, it may be cut off" >&2; exit 2; fi
+if [[ "$sarif" -ne 0 ]]; then rm -f "$OUT/zap.sarif"; echo "✗ ZAP's report has no SARIF form, it may be cut off" >&2; exit 2; fi
 exit "$verdict"
