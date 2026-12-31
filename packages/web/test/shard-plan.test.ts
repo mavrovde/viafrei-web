@@ -8,9 +8,10 @@ import { describe, expect, it } from "vitest";
 import type { TestSpecification } from "vitest/node";
 import { AXE_PARTS, a11yPaths, axePaths } from "../e2e/a11y-axe.js";
 import { missingSeconds, planShards, shardSeconds } from "../e2e/shard-plan.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
 import { TimedSequencer } from "../e2e/timed-sequencer.js";
 
-/** The browser matrix (pre-release.yml, web-e2e): `--shard k/SHARDS`; test/workflows.test.ts holds the workflow to it. */
+/** The browser matrix (pages-nightly.yml, browser): `--shard k/SHARDS`; test/workflows.test.ts holds the workflow to it. */
 const SHARDS = 9;
 const files = readdirSync(new URL("../e2e/", import.meta.url))
   .filter((f) => f.endsWith(".e2e.ts"))
@@ -65,6 +66,11 @@ describe("the browser suite's shards, by measured time", () => {
     expect(parts.flat().sort()).toEqual([...a11yPaths()].sort());
     expect(new Set(parts.flat()).size).toBe(a11yPaths().length);
     for (const p of parts) expect(p.length).toBeGreaterThanOrEqual(4);
+    // a release's choice: each chosen page once, in German, all in the first part
+    expect(axePaths(1, "news,station,terms")).toEqual(["/de/news", "/terms"]);
+    expect(axePaths(1, "all")).toHaveLength(a11yPaths().length / LIVE_LANGS.length);
+    expect(axePaths(1, "station")).toEqual([]);
+    expect(axePaths(2, "all")).toEqual([]);
     expect(files.filter((f) => /a11y-axe-\d+\.e2e\.ts$/u.test(f))).toEqual(Array.from({ length: AXE_PARTS }, (_, k) => `packages/web/e2e/a11y-axe-${String(k + 1)}.e2e.ts`));
   });
 });

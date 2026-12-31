@@ -67,7 +67,7 @@ must fail for each; it is no part of the image. `mutants.ts` makes the bugs from
 names the modules held, `nearness.ts` finds the tests nearest to each, `verdicts.ts` chooses which test is asked about
 which bug, `judges.ts` and `judge.ts` run the tests in processes of their own, where `session.ts` says whose turn it is
 and what may be believed, and `equivalent.json` lists the bugs no test could notice, each with its reason.
-`.github/workflows/mutation.yml` runs it: [CONTRIBUTING](../CONTRIBUTING.md) says when, and what to do about one that
+`.github/workflows/mutation-nightly.yml` runs it, once a night: [CONTRIBUTING](../CONTRIBUTING.md) says when, and what to do about one that
 lives.
 
 ## The image

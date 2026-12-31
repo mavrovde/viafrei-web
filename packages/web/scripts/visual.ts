@@ -2,7 +2,7 @@
  * The visual gate (#381 item 6; owner 2026-10-03: "Linux baselines in CI").
  *
  * Every page of the map in German and English, at 375, 768 and 1280 px, light
- * and dark — 84 full-page screenshots of the BUILT shell fed by the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
+ * and dark — full-page screenshots of the BUILT shell fed by the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
  * renderer over the fixture snapshot (fixed clock) — compared with the
  * committed baselines in `e2e/__screenshots__/linux/`, at most 0.2 % of the
  * pixels of any image may differ (`MAX_DIFF_RATIO`). The BROWSER's clock is
@@ -14,13 +14,19 @@
  *
  * WHY LINUX ONLY: macOS and the Ubuntu runner render text with different
  * fonts, so a baseline is a statement about one platform. Baselines are made
- * on the runner (pre-release.yml's visual job uploads them when they are missing) and
+ * on the runner (pictures.yml records them) and
  * committed from that artifact; anywhere else this script says so and does
  * not compare (`– DID NOT RUN`, exit 0) — a darwin run proves nothing either way.
  *
  *   npx tsx packages/web/scripts/visual.ts            # compare (CI)
  *   npx tsx packages/web/scripts/visual.ts --update   # write baselines to the out dir
- *   … --shard=1/2                                     # every second shot (pre-release.yml runs the two side by side)
+ *   … --shard=1/2                                     # every second shot (two machines side by side)
+ *   … --small                                         # every shot of a page in German but the tablet's
+ *   … --pages=news,station                            # every shot of these kinds of pages, beside --small's when given
+ *   … --shots=de-news-375-dark.png                    # these shots, beside the others chosen
+ *
+ * Without a choice every shot is taken, as every night (pages-nightly.yml). A release takes the shots its change reaches
+ * (scripts/changed-pages.ts, pre-release.yml), and pictures.yml records those of the pages it is given.
  *
  * Exit 1 names each image over the ratio; exit 2 is "could not check" — no
  * baselines on Linux (the bootstrap: run --update and commit the artifact), a
@@ -41,6 +47,7 @@ import { connectExamples } from "../src/site/live-examples.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { placePath } from "../src/site/places.js";
 import { PAGES, pathFor, type Lang } from "../src/site/pages.js";
+import TABLE from "../e2e/pages-tested.json" with { type: "json" };
 import { shardArg, shardWalk } from "./shard-arg.js";
 
 /** A person's browser: Playwright's default UA says HeadlessChrome, which the site treats as automation (crawlers.ts) and serves the crawler variant — the fuel board withheld. The shots are of what a person sees. */
@@ -109,7 +116,6 @@ export const BOARD_SHOTS = [
   { what: "place-stations", path: "/de/place/koeln", card: "#pcard-stations", widths: [360] },
 ] as const;
 const BOARD_MASKS = ["time:visible", ".pcard__in:visible", ".age:visible", ".fresh__age:visible"] as const;
-export const BOARD_SHOT_COUNT = BOARD_SHOTS.reduce((n, b) => n + b.widths.length, 0);
 export function boardShotName(what: (typeof BOARD_SHOTS)[number]["what"], width: number, scheme: string): string {
   return `board-${what}-de-${String(width)}-${scheme}.png`;
 }
@@ -134,7 +140,37 @@ export const CITY_SHOT = { slug: CITY_SLUG, langs: ["de", "ru"], widths: [375, 1
 export function cityShotName(lang: string, width: number, scheme: string): string {
   return `city-cards-${CITY_SHOT.slug}-${lang}-${String(width)}-${scheme}.png`;
 }
-export const CITY_SHOT_COUNT = CITY_SHOT.langs.length * CITY_SHOT.widths.length;
+
+/** A shot by its name, the kind of page it shows (`e2e/pages-tested.json`), its language and its width. */
+type Shot = { readonly name: string; readonly page: string; readonly lang: string; readonly width: number };
+
+/** Every shot the gate takes, in the order it takes them. */
+export function allShots(): readonly Shot[] {
+  const both = (f: (scheme: string) => Shot): Shot[] => SCHEMES.map(f);
+  return [
+    ...PAGES.flatMap((p) => LANGS.flatMap((lang) => WIDTHS.flatMap((width) => both((s) => ({ name: shotName(pathFor(p.id, lang), width, s), page: p.id, lang, width }))))),
+    ...MENUS.flatMap((where) => LANGS.flatMap((lang) => MENU_WIDTHS.flatMap((width) => both((s) => ({ name: menuShotName(where, lang, width, s), page: "start", lang, width }))))),
+    ...QUIET_WIDTHS.flatMap((width) => both((s) => ({ name: quietShotName(width, s), page: "motorway", lang: "de", width }))),
+    ...RELATED_SHOTS.flatMap((what) => RELATED_WIDTHS.flatMap((width) => both((s) => ({ name: relatedShotName(what, width, s), page: "motorway", lang: "de", width })))),
+    ...BOARD_SHOTS.flatMap((b) => b.widths.flatMap((width) => both((s) => ({ name: boardShotName(b.what, width, s), page: b.what === "station-board" ? "station" : "place", lang: "de", width })))),
+    ...both((s) => ({ name: chargingFilterShotName(s), page: "place", lang: "de", width: CHARGING_FILTER_SHOT.width })),
+    ...CITY_SHOT.langs.flatMap((lang) => CITY_SHOT.widths.flatMap((width) => both((s) => ({ name: cityShotName(lang, width, s), page: "place", lang, width })))),
+  ];
+}
+
+/** The names of the shots the command line chooses, every one without a choice. A shot or a kind of page nobody knows throws. */
+export function chosenShots(argv: readonly string[], kinds: readonly string[] = Object.keys(TABLE.pages)): ReadonlySet<string> {
+  const all = allShots();
+  const list = (flag: string): readonly string[] | null => {
+    const given = argv.find((a) => a.startsWith(`--${flag}=`));
+    return given === undefined ? null : given.slice(flag.length + 3).split(",");
+  };
+  const [pages, shots, small] = [list("pages"), list("shots"), argv.includes("--small")];
+  if (pages === null && shots === null && !small) return new Set(all.map((s) => s.name));
+  for (const p of pages ?? []) if (!kinds.includes(p)) throw new Error(`--pages: no kind of page is called '${p}' (${kinds.join(", ")})`);
+  for (const n of shots ?? []) if (!all.some((s) => s.name === n)) throw new Error(`--shots: no shot is called '${n}': its baseline is one of a shot that is gone`);
+  return new Set(all.filter((s) => (small && s.lang === "de" && s.width !== 768) || pages?.includes(s.page) === true || shots?.includes(s.name) === true).map((s) => s.name));
+}
 
 /**
  * 2.4.3: `networkidle` alone fired while the home was still being parsed — one render of `de-1280-light` came out
@@ -364,9 +400,10 @@ export function compare(a: Buffer, b: Buffer): { readonly ratio: number } | { re
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const update = process.argv.includes("--update");
   const shard = shardArg(process.argv.slice(2));
+  const chosen = chosenShots(process.argv.slice(2));
   const outDir = process.env["VISUAL_OUT_DIR"] ?? BASELINE_DIR;
   if (process.platform !== "linux") {
-    console.log(`– visual: DID NOT RUN on ${process.platform} — the baselines are Linux renders (pre-release.yml's visual job runs this gate)`);
+    console.log(`– visual: DID NOT RUN on ${process.platform} — the baselines are Linux renders (pre-release.yml and pages-nightly.yml run this gate)`);
     process.exit(0);
   }
   if (!update && !existsSync(BASELINE_DIR)) {
@@ -429,6 +466,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   let code: 0 | 1 | 2 = 0;
   let shots = 0;
   const walk = shardWalk(shard);
+  const mine = (name: string): boolean => chosen.has(name) && walk.mine();
   // A failing shot is kept for the release job to upload (VISUAL_ACTUAL_DIR): the next miss shows its own pixels, not a
   // re-shot that by construction passes.
   const actualDir = process.env["VISUAL_ACTUAL_DIR"] ?? "";
@@ -494,7 +532,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const cardsWant = connectExamples(FROZEN_AT).map((e) => e.key).sort((x, y) => x.localeCompare(y)).join(",");
     if (cardsSeen !== cardsWant) throw new Error(`the shell's connect page holds the cards [${cardsSeen}], the frozen clock's are [${cardsWant}]: build it with \`npm run web:build\` (VF_TEST_BUILD=1)`);
     for (const p of PAGES) for (const lang of LANGS) for (const width of WIDTHS) for (const scheme of SCHEMES) {
-      if (!walk.mine()) continue;
+      if (!mine(shotName(pathFor(p.id, lang), width, scheme))) continue;
       const path = pathFor(p.id, lang);
       step(`page ${path} ${String(width)} ${scheme}`);
       mark("the context opens");
@@ -509,7 +547,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const where of MENUS) for (const lang of LANGS) for (const width of MENU_WIDTHS) for (const scheme of SCHEMES) {
-      if (!walk.mine()) continue;
+      if (!mine(menuShotName(where, lang, width, scheme))) continue;
       step(`menu ${where} ${lang} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
@@ -529,7 +567,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const width of QUIET_WIDTHS) for (const scheme of SCHEMES) {
-      if (!walk.mine()) continue;
+      if (!mine(quietShotName(width, scheme))) continue;
       step(`quiet ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
@@ -547,7 +585,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const what of RELATED_SHOTS) for (const width of RELATED_WIDTHS) for (const scheme of SCHEMES) {
-      if (!walk.mine()) continue;
+      if (!mine(relatedShotName(what, width, scheme))) continue;
       const map = what === "map";
       step(`related ${what} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA, ...(map ? { geolocation: RELATED_POSITION, permissions: ["geolocation"] } : {}) });
@@ -567,7 +605,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const b of BOARD_SHOTS) for (const width of b.widths) for (const scheme of SCHEMES) {
-      if (!walk.mine()) continue;
+      if (!mine(boardShotName(b.what, width, scheme))) continue;
       step(`board ${b.what} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
@@ -583,7 +621,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const scheme of SCHEMES) {
-      if (!walk.mine()) continue;
+      if (!mine(chargingFilterShotName(scheme))) continue;
       step(`charging filter ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width: CHARGING_FILTER_SHOT.width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
@@ -599,7 +637,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
     for (const lang of CITY_SHOT.langs) for (const width of CITY_SHOT.widths) for (const scheme of SCHEMES) {
-      if (!walk.mine()) continue;
+      if (!mine(cityShotName(lang, width, scheme))) continue;
       step(`city cards ${lang} ${String(width)} ${scheme}`);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
@@ -632,8 +670,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     await api.close();
   }
   for (const l of lines) console.log(l);
-  const wanted = ((PAGES.length * WIDTHS.length + MENUS.length * MENU_WIDTHS.length) * LANGS.length + QUIET_WIDTHS.length + RELATED_SHOTS.length * RELATED_WIDTHS.length + BOARD_SHOT_COUNT + 1 + CITY_SHOT_COUNT) * SCHEMES.length;
-  if (walk.seen() !== wanted || shots !== walk.taken() || shots === 0) { code = 2; console.log(`✗ visual: could not check — ${shots} screenshots taken of the shard's ${walk.taken()}, ${walk.seen()} of ${wanted} walked`); }
+  // a shard may hold none of a short choice; the choice itself is never empty
+  if (walk.seen() !== chosen.size || shots !== walk.taken()) { code = 2; console.log(`✗ visual: could not check — ${shots} screenshots taken of the shard's ${walk.taken()}, ${walk.seen()} of ${chosen.size} walked`); }
   if (update) console.log(`✓ visual: ${shots} baseline(s) written to ${outDir}`);
   else if (code === 0) console.log(`✓ visual: ${shots} screenshot(s) of shard ${shard.index}/${shard.count} within ${MAX_DIFF_RATIO * 100} % of their Linux baselines`);
   process.exit(code);

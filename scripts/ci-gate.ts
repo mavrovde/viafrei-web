@@ -30,7 +30,7 @@ export const REQUIRED_WORKFLOWS = [".github/workflows/ci.yml", ".github/workflow
  * The jobs each required workflow must have RUN and passed: the required checks of docs/RELEASING.md,
  * less `Dependency review`, which runs on pull requests only, so a release's push run never has it
  * (test/workflows.test.ts holds the two equal). The browser suite, the DAST scan and the catalogue mutants are not
- * here: they are pre-release.yml's, judged by scripts/pre-release-passed.sh.
+ * here: they are pre-release.yml's, judged by scripts/pre-release-passed.sh, and the nights', judged by scripts/night.sh.
  */
 export const REQUIRED_JOBS: Readonly<Record<(typeof REQUIRED_WORKFLOWS)[number], readonly string[]>> = {
   ".github/workflows/ci.yml": [

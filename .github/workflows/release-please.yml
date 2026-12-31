@@ -6,8 +6,8 @@
 #        DRAFT release (a draft makes no tag); otherwise opens or updates the
 #        release pull request (version in package.json and package-lock.json,
 #        a CHANGELOG section), but only while the released version has its tag
-#     ─▶ tag: CI and Security passed on the release commit and the pre-release
-#        run passed on its tree, then the annotated tag vX.Y.Z is created on it (never moved: an existing tag is refused),
+#     ─▶ tag: CI and Security passed on the release commit, the pre-release
+#        run passed on its tree and no night is red (scripts/night.sh clear), then the annotated tag vX.Y.Z is created on it (never moved: an existing tag is refused),
 #        release.yml is started ON the tag (gh workflow run --ref vX.Y.Z), the
 #        job waits until that run has started (not cancelled) and links it,
 #        and then this workflow is started again, so the next release pull
@@ -218,6 +218,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
           SHA: ${{ needs.release-please.outputs.sha }}
         run: scripts/pre-release-passed.sh "$SHA"
+      # every page, every picture and every mutant are the night's: a red one, or none for two days, stops the release here
+      - name: No night is red
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: scripts/night.sh clear
       - name: Create the annotated tag (an existing tag is refused, never moved)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
