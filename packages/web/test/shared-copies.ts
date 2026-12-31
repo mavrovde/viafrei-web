@@ -50,33 +50,44 @@ const isFunction = (n: ts.Node): n is FunctionNode => (ts.isArrowFunction(n) || 
 const parse = (code: string): ts.SourceFile => ts.createSourceFile("x.ts", code, ts.ScriptTarget.Latest, true);
 /** An `.astro` file's own code: its frontmatter. */
 const codeOf = (file: string, source: string): string => (file.endsWith(".astro") ? (/^---\n([\s\S]*?)\n---/u.exec(source)?.[1] ?? "") : source);
-const each = (n: ts.Node, visit: (n: ts.Node) => void): void => {
+const each = (n: ts.Node, visit: (n: ts.Node) => void, skip: (n: ts.Node) => boolean = () => false): void => {
+  if (skip(n)) return;
   visit(n);
-  n.forEachChild((c) => each(c, visit));
+  n.forEachChild((c) => each(c, visit, skip));
 };
+const isType = (n: ts.Node): boolean => ts.isTypeNode(n) || ts.isTypeParameterDeclaration(n) || ts.isTypeAliasDeclaration(n) || ts.isInterfaceDeclaration(n);
 
-/** The names an expression reads that it does not declare itself (its code already without types). */
-function freeNames(js: string): ReadonlySet<string> {
+/** The names a piece of code reads that it does not declare itself; what stands in its types is not read. */
+function freeNames(code: ts.Node): ReadonlySet<string> {
   const declared = new Set<string>();
   const read = new Set<string>();
-  each(parse(js), (n) => {
+  each(code, (n) => {
     if ((ts.isParameter(n) || ts.isVariableDeclaration(n) || ts.isBindingElement(n) || ts.isFunctionDeclaration(n) || ts.isFunctionExpression(n)) && n.name !== undefined && ts.isIdentifier(n.name)) declared.add(n.name.text);
     if (!ts.isIdentifier(n)) return;
     const p = n.parent;
     if ((ts.isPropertyAccessExpression(p) && p.name === n) || ((ts.isPropertyAssignment(p) || ts.isMethodDeclaration(p)) && p.name === n)) return;
     read.add(n.text);
-  });
+  }, isType);
   return new Set([...read].filter((x) => !declared.has(x)));
 }
 const jsOf = (code: string): string => ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext } }).outputText.replace(/^"use strict";/u, "").trim().replace(/;$/u, "");
 
+/** The code of a name, written when it is first asked for: most constants of a file are needed by none of its functions. */
+const once = (write: () => string): (() => string) => {
+  let code: string | undefined;
+  return () => (code ??= write());
+};
+
 /** A file's own constants and functions, as code; and the shared names it imports, by the name it gives them. */
-function namesOf(file: ts.SourceFile): { readonly own: ReadonlyMap<string, string>; readonly imported: ReadonlyMap<string, Fn> } {
-  const own = new Map<string, string>();
+function namesOf(file: ts.SourceFile): { readonly own: ReadonlyMap<string, () => string>; readonly imported: ReadonlyMap<string, Fn> } {
+  const own = new Map<string, () => string>();
   const imported = new Map<string, Fn>();
   for (const s of file.statements) {
-    if (ts.isFunctionDeclaration(s) && s.name !== undefined) own.set(s.name.text, `(${jsOf(s.getText().replace(/^(?:export |default )+/u, ""))})`);
-    if (ts.isVariableStatement(s)) for (const d of s.declarationList.declarations) if (ts.isIdentifier(d.name) && d.initializer !== undefined) own.set(d.name.text, jsOf(`(${d.initializer.getText()})`));
+    if (ts.isFunctionDeclaration(s) && s.name !== undefined) own.set(s.name.text, once(() => `(${jsOf(s.getText().replace(/^(?:export |default )+/u, ""))})`));
+    if (ts.isVariableStatement(s)) for (const d of s.declarationList.declarations) {
+      const value = d.initializer;
+      if (ts.isIdentifier(d.name) && value !== undefined) own.set(d.name.text, once(() => jsOf(`(${value.getText()})`)));
+    }
     if (!ts.isImportDeclaration(s) || s.importClause?.namedBindings === undefined || !ts.isNamedImports(s.importClause.namedBindings)) continue;
     for (const e of s.importClause.namedBindings.elements) {
       const f = PROVIDED.get((e.propertyName ?? e.name).text);
@@ -95,12 +106,12 @@ function runnable(js: string, names: ReturnType<typeof namesOf>): Fn | null {
   const given = new Map<string, Fn>();
   const done = new Set<string>();
   const need = (part: string): boolean =>
-    [...freeNames(part)].every((n) => {
+    [...freeNames(parse(part))].every((n) => {
       if (GLOBALS.has(n) || done.has(n)) return true;
       done.add(n);
       const f = names.imported.get(n);
       if (f !== undefined) return given.set(n, f) !== undefined;
-      const own = names.own.get(n);
+      const own = names.own.get(n)?.();
       if (own === undefined || loops(own) || !need(own)) return false;
       code.push(`const ${n} = ${own};`);
       return true;
@@ -130,6 +141,8 @@ export function copiesIn(file: string, source: string): readonly string[] {
     if (!isFunction(n) || onlyCalls(n) || n.modifiers?.some((m) => m.kind === ts.SyntaxKind.AsyncKeyword) === true) return;
     const alike = shared.filter((s) => s.params === n.parameters.length || (s.params > 1 && n.parameters.length > 1));
     if (alike.length === 0) return;
+    // asked of the file as it is parsed: most functions need more than their file's constants, and their code is never written
+    if ([...freeNames(n)].some((x) => x !== n.name?.getText() && !GLOBALS.has(x) && !names.imported.has(x) && !names.own.has(x))) return;
     const code = n.getText().replace(/^(?:export |default )+/u, "");
     const f = runnable(jsOf(ts.isMethodDeclaration(n) ? `({ ${code} }).${n.name.getText()}` : `(${code})`), names);
     if (f === null) return;
