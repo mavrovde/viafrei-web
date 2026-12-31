@@ -55,7 +55,7 @@ const oldest = (now: Date): LongList["narrow"] => ({ fewest: STATE_LIMITS.longAg
 /** One list of the Land's motorways, read as far as the page's choice among it needs (`blocks/long-list.ts`). */
 async function listOf(cache: ApiCache, lang: Lang, code: string, more: Readonly<Record<string, string | number>>, o: Timeout, narrow?: LongList["narrow"]): Promise<ListRead | null> {
   const list = { reads: SETTINGS.stateListReads, timeoutMs: o.timeoutMs, ...(narrow === undefined ? {} : { narrow }) };
-  return asOneRead(await readLongList(CONDITIONS, list, ({ hours, cursor, time }) => readBlock(cache, lang, CONDITIONS, motorwaysOf(code, { ...more, ...(hours === null ? {} : { min_age_h: hours }), ...(cursor === null ? {} : { cursor }) }), time)));
+  return asOneRead(await readLongList(CONDITIONS, list, ({ hours, cursor, time }) => readBlock(cache, lang, CONDITIONS, motorwaysOf(code, { ...more, ...(hours === 0 ? {} : { min_age_h: hours }), ...(cursor === null ? {} : { cursor }) }), time)));
 }
 
 /** The page's reads but the first, in parallel; `index`: the cache that holds the sitemaps' lists. */

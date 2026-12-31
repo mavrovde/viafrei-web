@@ -43,7 +43,7 @@ type SharedAsk = Ask & { readonly key: string; readonly rule: CacheRule; readonl
 
 /** Notes an answer its caller cannot use, against the caller's own request: of a shared read each page says what it lacks. */
 function noteFailure(path: ApiGetPath, a: Answer): void {
-  if (a.state === "error" && a.why !== "given-up") noteFailedRead(path, a.why ?? "unreadable");
+  if (a.state === "error" && a.why !== "given-up") noteFailedRead(path, a.why);
   // a 404 that is not the API's own word on the address says nothing about it
   if (a.state === "not-found" && a.said !== true) noteFailedRead(path, "status 404");
 }

@@ -23,7 +23,7 @@ export type CachedAnswer<T> =
    */
   | { readonly state: "not-found"; readonly said?: true; readonly gone?: true }
   /** `why`: noted by the cache itself (`lib/failed-reads.ts`); no reader decides by it. */
-  | { readonly state: "error"; readonly why?: ReadFailure | "given-up" };
+  | { readonly state: "error"; readonly why: ReadFailure | "given-up" };
 
 export type CachedReadOptions = {
   /** The API's own `lang` parameter, for an operation that takes it: part of the URL, so of the key. */

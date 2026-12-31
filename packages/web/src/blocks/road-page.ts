@@ -432,7 +432,7 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: R
   const m = roadPageModel(read, o.now?.() ?? new Date(Date.parse(meta.generatedAt) + answer.ageMs));
   if (m === null) return { state: "untold" };
   const [live, listed, factsRead] = await Promise.all([liveP, listedP, factsP]);
-  const factsAnswer = factsRead ?? { state: "error" as const };
+  const factsAnswer = factsRead ?? { state: "error" as const, why: "late" as const };
   const facts = roadFactsOf(blockReadOf(ROAD_FACTS_PATH, factsAnswer));
   // the API's own 404: the road has no point in the location-code list and no stored message, so nothing lasting
   const none = "said" in factsAnswer;

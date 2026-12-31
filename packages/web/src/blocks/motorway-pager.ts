@@ -47,10 +47,9 @@ export const MOTORWAY_CONDITIONS_CONCURRENCY = SETTINGS.motorwayConditionsConcur
 const CONDITIONS = "/v1/motorways/{road}/conditions" as const;
 
 /** The next page's cursor an answer names (`meta.page.nextCursor`), or null on the last page. */
-function nextCursorOf(envelope: unknown): string | null {
-  const page = isObj(envelope) && isObj(envelope["meta"]) ? envelope["meta"]["page"] : null;
-  const c = isObj(page) && page["hasMore"] === true ? page["nextCursor"] : null;
-  return typeof c === "string" && /^[0-9]{1,4}$/u.test(c) ? c : null;
+function nextCursorOf(page: BlockRead): string | null {
+  const c = page.meta.nextCursor ?? "";
+  return /^[0-9]{1,4}$/u.test(c) ? c : null;
 }
 
 /** How many situations the filters keep before limit and cursor (`data.counts`, summed over the families); 0 without counts, or with one that is none: nothing is known then. */
@@ -114,8 +113,8 @@ export async function readConditionsPages(cache: ApiCache, lang: Lang, query: Ap
   const answer = await cache.get<unknown>(CONDITIONS, query, { apiLang, ...read, ...waitOf(budgetLeft(deadline)) });
   const first = blockReadOf(CONDITIONS, answer);
   if (first === null) return null;
-  let cursor = answer.state === "fresh" || answer.state === "stale" ? nextCursorOf(answer.envelope) : null;
-  if (pages <= 1 || !isObj(first.data)) return { ...first, more: cursor !== null };
+  let cursor = nextCursorOf(first);
+  if (!isObj(first.data)) return { ...first, more: cursor !== null };
   const optsOf = (left: number) => ({ apiLang, ...waitOf(left), ...(Number.isFinite(left) ? { timeoutMs: Math.min(o.timeoutMs ?? left, left) } : {}) });
   const joined: BlockRead[] = [first];
   const rowsOf = (p: BlockRead): readonly unknown[] => (isObj(p.data) && Array.isArray(p.data["situations"]) ? (p.data["situations"] as readonly unknown[]) : []);
@@ -153,19 +152,20 @@ export async function readConditionsPages(cache: ApiCache, lang: Lang, query: Ap
       askAhead(ahead.indexOf(cursor) + 1 + concurrency);
       // a page nobody can credit (no meta) is none
       const page = blockReadOf(CONDITIONS, r);
-      if (page === null || (r.state !== "fresh" && r.state !== "stale")) break;
+      if (page === null) break;
       // a page that adds no row ends the chain (a cursor the API repeats, or a page past the rows)
       const fresh = rowsOf(page).filter((x) => !seen.has(idOf(x)));
       if (fresh.length === 0) break;
       for (const x of fresh) seen.add(idOf(x));
       joined.push(page);
-      cursor = nextCursorOf(r.envelope);
+      cursor = nextCursorOf(page);
     }
   } finally {
     // the pages asked ahead that the chain did not take are given up: queued, they leave the limiter's queue
     for (const [c, x] of asked) if (!taken.has(c)) x.stop.abort();
   }
-  return { ...first, ...asOneRead({ pages: joined, cut: cursor !== null }), more: cursor !== null };
+  const more = cursor !== null;
+  return { ...first, ...asOneRead({ pages: joined, cut: more }), more };
 }
 
 /** `listMotorwayCharging`'s filter parameters (proposed) for an address's `ev_*` keys; empty without one. */

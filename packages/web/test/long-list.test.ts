@@ -2,7 +2,7 @@
 import { all, text } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ApiCache } from "../src/api/cache.js";
-import { asOneRead, type LongListRead, readLongList } from "../src/blocks/long-list.js";
+import { asOneRead, creditsOfReads, type LongList, type LongListRead, readLongList } from "../src/blocks/long-list.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { readStateParts } from "../src/features/state/read.js";
 import { longClosures, longestJams } from "../src/features/state/situations.js";
@@ -85,6 +85,57 @@ describe("several pages as one answer", () => {
   });
 });
 
+describe("what one page or two alike pages come to", () => {
+  const read = (o: Row = {}, meta: Row = {}): BlockRead => ({ data: { situations: [] }, meta: { requestId: "", generatedAt: "2026-12-01T10:00:00Z", language: "de", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {}, ...meta }, heldMs: 0, stale: false, ...o }) as unknown as BlockRead;
+  const whole = (...pages: readonly BlockRead[]) => asOneRead({ pages, cut: false });
+  const freshness = (...of: readonly Row[]): Row => ({ freshness: of });
+
+  it("no page is no answer; one page is as it came", () => {
+    expect([asOneRead({ pages: null, cut: true }), whole()]).toEqual([null, null]);
+    const one = read({ data: { state: "open" } });
+    expect(whole(one)).toEqual({ ...one, cut: false });
+  });
+  it("of two of one age, the first gives the time", () => {
+    expect(whole(read(), read({}, { generatedAt: "2026-12-01T10:00:02Z" }))?.meta.generatedAt).toBe("2026-12-01T10:00:00Z");
+  });
+  it("a row or a credit that both state alike in time is the first one's", () => {
+    const rows = (headline: string): BlockRead => read({ data: { situations: [{ id: "1", sourceFamily: "a", headline }] } });
+    expect(whole(rows("first"), rows("second"))?.data).toEqual({ situations: [{ id: "1", sourceFamily: "a", headline: "first" }] });
+    const credited = (licence: string): BlockRead => read({}, { attribution: [{ ...credit("a"), licence }] });
+    expect(creditsOfReads([credited("CC BY 4.0"), credited("CC BY")]).map((a) => a.licence)).toEqual(["CC BY 4.0"]);
+  });
+  it("a family's data is as old as its oldest page says, of two alike the first; a time not known is the oldest", () => {
+    const at = (dataAsOf: string | null, ageS: number): Row => ({ family: "a", dataAsOf, ageS });
+    const [ten, nine] = [at("2026-12-01T10:00:00Z", 60), at("2026-12-01T09:00:00Z", 3660)];
+    const held = (a: Row, b: Row) => whole(read({}, freshness(a)), read({}, freshness(b)))?.meta.freshness;
+    expect([held(ten, nine), held(ten, at("2026-12-01T10:00:00Z", 62)), held(ten, at(null, 0)), held(at(null, 0), ten)]).toEqual([[nine], [ten], [at(null, 0)], [at(null, 0)]]);
+  });
+  it("statements and data times stand on it only where a page has some, each once", () => {
+    const statement = { code: "x", text: "Stand" };
+    expect(Object.keys(whole(read(), read())?.meta ?? {})).toEqual(Object.keys(read().meta));
+    expect(whole(read(), read({}, { statements: [statement] }), read({}, { statements: [statement] }))?.meta.statements).toEqual([statement]);
+  });
+});
+
+describe("the hours a list is asked from", () => {
+  /** The hours each read asks for, the rows shown so far lasting `hours`. */
+  const asked = async (...hours: readonly number[]): Promise<readonly number[]> => askedOf({ reads: 2, narrow: { fewest: 24, shown: 2, hoursOf: () => hours } });
+  const askedOf = async (list: LongList): Promise<readonly number[]> => {
+    const from: number[] = [];
+    await readLongList("/v1/germany", list, (q) => {
+      from.push(q.hours);
+      return Promise.resolve({ data: {}, meta: { nextCursor: "1" }, heldMs: 0, stale: false } as unknown as BlockRead);
+    });
+    return from;
+  };
+  it("are none for a list that has no hours: every row is asked for", async () => {
+    expect(await askedOf({ reads: 2 })).toEqual([0, 0]);
+  });
+  it("are next the whole days that the last row shown lasts: no row as long as it is left out", async () => {
+    expect([await asked(99, 71), await asked(99, 72), await asked(99)]).toEqual([[24, 48], [24, 72], [24, 24]]);
+  });
+});
+
 describe("the time of a long list", () => {
   afterEach(() => void vi.useRealTimers());
   /** A list of many pages, each answered `ms` after it was asked; the times its reads were given. */
@@ -107,6 +158,8 @@ describe("the time of a long list", () => {
   it("spent by the first answer, no further read is made and the list is cut", async () => {
     const { given, read } = await slowly(900, 2000);
     expect([given, read.pages?.length, read.cut]).toEqual([[2000], 1, true]);
+    // a read needs more than 200 ms
+    expect([(await slowly(800)).given, (await slowly(799)).given]).toEqual([[undefined], [undefined, 201]]);
   });
   it("no first page is no answer; a later one that did not come leaves those read, cut", async () => {
     const from = (...pages: readonly (BlockRead | null)[]) => {

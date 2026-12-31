@@ -67,7 +67,7 @@ describe("a verified crawler's own read that got no answer", () => {
 
 describe("the reads that run", () => {
   const answer = (v: string): CachedAnswer<unknown> => ({ state: "fresh", envelope: { data: v }, ageMs: 0 });
-  const missed = (): CachedAnswer<unknown> => ({ state: "error" });
+  const missed = (): CachedAnswer<unknown> => ({ state: "error", why: "deadline" });
   const flight = { ahead: false, endsAt: 0, crawler: false, slot: "k" };
   const started = () => {
     const flights = createFlights();

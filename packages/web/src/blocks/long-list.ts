@@ -32,13 +32,14 @@ export type LongList = {
   /** For a list the API narrows by hours: the fewest that count, how many rows are shown, and the hours of those rows of the pages read, the longest first, as the page itself counts and folds them. */
   readonly narrow?: { readonly fewest: number; readonly shown: number; readonly hoursOf: (pages: readonly BlockRead[]) => readonly number[] };
 };
-/** One read of the list: from so many hours on (null: a list without), from a page's cursor, in its time. */
-type AskPage = (q: { readonly hours: number | null; readonly cursor: string | null; readonly time: { readonly timeoutMs?: number } }) => Promise<BlockRead | null>;
+/** One read of the list: from so many hours on (0: every row), from a page's cursor, in its time. */
+type AskPage = (q: { readonly hours: number; readonly cursor: string | null; readonly time: { readonly timeoutMs?: number } }) => Promise<BlockRead | null>;
 /** The pages read (null: no answer and nothing kept); `cut`: rows that belong to the list may be missing. */
 export type LongListRead = { readonly pages: readonly BlockRead[] | null; readonly cut: boolean };
 
 /** The hours the longest rows shown have at least, in whole days, so that two visitors ask the same; the same hours where that narrows nothing. */
-function narrowed(n: NonNullable<LongList["narrow"]>, hours: number, pages: readonly BlockRead[]): number {
+function narrowed(n: LongList["narrow"], hours: number, pages: readonly BlockRead[]): number {
+  if (n === undefined) return hours;
   const last = n.hoursOf(pages)[n.shown - 1] ?? 0;
   return Math.max(hours, Math.min(Math.floor(last / 24) * 24, MOST_HOURS));
 }
@@ -46,7 +47,7 @@ function narrowed(n: NonNullable<LongList["narrow"]>, hours: number, pages: read
 export async function readLongList(path: ApiGetPath, list: LongList, ask: AskPage): Promise<LongListRead> {
   const endsAt = Date.now() + Math.min(SETTINGS.longListMs, list.timeoutMs ?? Number.POSITIVE_INFINITY);
   const pages: BlockRead[] = [];
-  let hours = list.narrow?.fewest ?? null;
+  let hours = list.narrow?.fewest ?? 0;
   let cursor: string | null = null;
   let time: { readonly timeoutMs?: number } = list.timeoutMs === undefined ? {} : { timeoutMs: list.timeoutMs };
   while (pages.length < list.reads) {
@@ -56,7 +57,7 @@ export async function readLongList(path: ApiGetPath, list: LongList, ask: AskPag
     pages.push(page);
     cursor = nonEmpty(page.meta.nextCursor);
     if (cursor === null) return { pages, cut: false };
-    const next = list.narrow === undefined || hours === null ? null : narrowed(list.narrow, hours, pages);
+    const next = narrowed(list.narrow, hours, pages);
     if (next !== hours) cursor = null;
     hours = next;
     const left = budgetLeft(endsAt);
@@ -96,9 +97,10 @@ const dataTime = (f: { readonly dataAsOf: string | null }): number => Date.parse
  * The pages as the one answer a block is written from: every row once, with everything that has to stand beside it. The
  * API credits on each page the sources of that page's rows, so a page's credits, notes and statements come with its rows.
  */
-export function asOneRead({ pages, cut }: LongListRead): (BlockRead & { readonly cut: boolean }) | null {
-  const [first] = pages ?? [];
-  if (pages === null || first === undefined) return null;
+export function asOneRead({ pages: given, cut }: LongListRead): (BlockRead & { readonly cut: boolean }) | null {
+  const pages = given ?? [];
+  const [first] = pages;
+  if (first === undefined) return null;
   if (pages.length === 1) return { ...first, cut };
   // its time and its age belong together (`atOf`), and the list is as old as its oldest page
   const oldest = pages.reduce((a, b) => (b.heldMs > a.heldMs ? b : a));

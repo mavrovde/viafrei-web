@@ -141,6 +141,13 @@ describe("the pages asked ahead", () => {
   });
 });
 
+describe("a page that repeats a later one", () => {
+  it("ends the list, though the API names one more", async () => {
+    const t = told({ "": { rows: ids("a"), next: "2" }, "2": { rows: ids("b"), next: "3" }, "3": { rows: ids("b"), next: "4" }, "4": { rows: ids("c") } });
+    expect([await read(t, 9, { concurrency: 1 }), t.cursors()]).toEqual(["a b +", ["", "2", "3"]]);
+  });
+});
+
 describe("the time the list has", () => {
   const MIN = LIMITER_MIN_START_MS;
   it("one deadline for all pages: each gets what is left of it, none is asked when too little is", async () => {

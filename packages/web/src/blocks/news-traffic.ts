@@ -297,7 +297,7 @@ export function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly timeo
   const now = o.now?.() ?? new Date();
   const narrow = { fewest: ANNOUNCE_MIN_S / 3600, shown: ANNOUNCE_LIMIT, hoursOf: (pages: readonly BlockRead[]) => entriesOf(pages, now).map((a) => spanMs(a, now) / 3_600_000) };
   return readLongList(ROADS_PATH, { reads: NEWS_MAX_PAGES, timeoutMs: o.timeoutMs, narrow }, ({ hours, cursor, time }) =>
-    readBlock(cache, lang, ROADS_PATH, { state: "de", kinds: "closure", min_duration_h: hours ?? narrow.fewest, limit: NEWS_PAGE_LIMIT, ...(cursor === null ? {} : { cursor }) }, time),
+    readBlock(cache, lang, ROADS_PATH, { state: "de", kinds: "closure", min_duration_h: hours, limit: NEWS_PAGE_LIMIT, ...(cursor === null ? {} : { cursor }) }, time),
   );
 }
 
