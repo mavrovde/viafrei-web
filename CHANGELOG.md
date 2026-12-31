@@ -2,6 +2,18 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.42.0](https://github.com/mavrovde/viafrei-web/compare/v0.41.0...v0.42.0) (2026-12-31)
+
+
+### Added
+
+* every kind of place shows all that is stated of it ([#401](https://github.com/mavrovde/viafrei-web/issues/401)) ([910cb18](https://github.com/mavrovde/viafrei-web/commit/910cb186d2aa17b31e7d4a10e75c95b791575dcc))
+
+
+### Fixed
+
+* **facts:** a means of payment or a fuel that has a name is marked as a name ([#403](https://github.com/mavrovde/viafrei-web/issues/403)) ([5b02d10](https://github.com/mavrovde/viafrei-web/commit/5b02d102a1bccc25260eba25a55f00efc8fb2f11))
+
 ## [0.41.0](https://github.com/mavrovde/viafrei-web/compare/v0.40.0...v0.41.0) (2026-12-30)
 
 
