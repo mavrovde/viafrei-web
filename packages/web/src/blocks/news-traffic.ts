@@ -37,6 +37,7 @@ import { saidOr } from "./quiet.js";
 import { headlinedOf, ownHeadline, publishedHeadline, type Headlined } from "../features/situation/headline.js";
 import { phaseNow, phaseOf, rowNow } from "../features/situation/phase.js";
 import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
+import { logLine } from "../lib/log.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangFor } from "../api/client.js";
 import { showsOriginal } from "../i18n/original.js";
@@ -302,9 +303,10 @@ export async function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly
     // a first page not given is no answer; a later one leaves the pages read, and the list says that some may be missing
     if (page === null) return pages.length === 0 ? { pages: null } : { pages, cut: true };
     pages.push(page.read);
-    if (page.next === null) break;
     cursor = page.next;
+    if (cursor === null) break;
   }
+  if (cursor !== null) logLine(40, { kind: "news_list_cut", key: ROADS_PATH, count: NEWS_MAX_PAGES }, "the long closures go on past the last page read: the list shown is cut");
   return { pages };
 }
 

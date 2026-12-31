@@ -42,6 +42,8 @@ export type CachedReadOptions = {
    * (single-flight) runs on for that page. An answer that already landed is stored as any other.
    */
   readonly signal?: AbortSignal;
+  /** Asked ahead on a guess: a caller that needs the answer asks again itself, so a failure here is not yet one of the page. */
+  readonly guess?: true;
   /** The API permits the read costs at the key's admission (`ApiLimiter`; default 1): the bundled cards' share. */
   readonly permits?: number;
   /**

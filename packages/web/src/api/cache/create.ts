@@ -175,7 +175,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const ended = readBegins();
       try {
         const answer = await get(path, params, opt, true, ended);
-        noteFailure(path, answer);
+        if (opt.guess !== true) noteFailure(path, answer);
         return answer as CachedAnswer<T>;
       } finally {
         ended();

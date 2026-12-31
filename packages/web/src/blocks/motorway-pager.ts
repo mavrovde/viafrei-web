@@ -130,8 +130,8 @@ export async function readConditionsPages(cache: ApiCache, lang: Lang, query: Ap
       if (left <= LIMITER_MIN_START_MS) return;
       const c = ahead[next]!;
       const stop = new AbortController();
-      // a page asked ahead that fails is only a guess lost: the chain then reads that cursor itself
-      const p = readOrNull(CONDITIONS, cache.get<unknown>(CONDITIONS, { ...query, cursor: c }, { ...optsOf(left), signal: stop.signal }));
+      // a page asked ahead that fails is only a guess lost: the chain then reads that cursor itself, and that read is noted
+      const p = readOrNull(CONDITIONS, cache.get<unknown>(CONDITIONS, { ...query, cursor: c }, { ...optsOf(left), signal: stop.signal, guess: true }));
       asked.set(c, { p, stop });
     }
   };

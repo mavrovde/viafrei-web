@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { ApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { announcementsOf, closuresOf, NEWS_MAX_PAGES, newsTrafficFromApi, readNewsTraffic, renderNewsTraffic, whatOf } from "../src/blocks/news-traffic.js";
+import { setLogSink } from "../src/lib/log.js";
 import type { Lang } from "../src/site/pages.js";
 import { answer, credit, each, hours, links, NOON, words } from "./fixtures/motorway-decisions.js";
 
@@ -219,6 +220,18 @@ describe("the pages read", () => {
     expect(await reads(page(5))).toEqual([1, ["-"]]);
     expect(await reads(page(null, { meta: META }))).toEqual([1, ["-"]]);
     expect((await reads(...Array.from({ length: NEWS_MAX_PAGES + 2 }, () => page("b"))))[0]).toBe(NEWS_MAX_PAGES);
+  });
+  it("a list that goes on past the last page read is in the log; one that ends there is not", async () => {
+    const lines: string[] = [];
+    const restore = setLogSink((l) => lines.push(l));
+    try {
+      await reads(...Array.from({ length: NEWS_MAX_PAGES - 1 }, () => page("b")), page(null));
+      expect(lines).toEqual([]);
+      await reads(...Array.from({ length: NEWS_MAX_PAGES }, () => page("b")));
+    } finally {
+      restore();
+    }
+    expect(lines.map((l) => JSON.parse(l) as unknown)).toMatchObject([{ level: 40, kind: "news_list_cut", key: "/v1/states/state/road-conditions", count: NEWS_MAX_PAGES }]);
   });
   it("a first page not given is no answer; a later one leaves those read", async () => {
     expect([await reads({ state: "error" }), await reads(page("b", { meta: {} })), await reads(page("b"), { state: "error" })]).toEqual([[null, ["-"]], [null, ["-"]], [1, ["-", "b"]]]);
