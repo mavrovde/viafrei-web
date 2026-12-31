@@ -22,7 +22,9 @@ runs:
     - name: Install Chromium, a download that hangs asked for once more
       shell: bash
       # it takes under a minute; one that hung held its job for the job's whole 15 minutes
+      # stopping it leaves the system's installer at work, which holds the lock: the second try waits for that one to end
       run: |
+        echo 'DPkg::Lock::Timeout "180";' | sudo tee /etc/apt/apt.conf.d/99-wait-for-the-lock > /dev/null
         for try in 1 2; do
           if timeout --kill-after=10s 240s npm run web:browsers; then exit 0; fi
           echo "::warning::the browser's install did not end well (try $try of 2)"

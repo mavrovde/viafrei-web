@@ -2,6 +2,14 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.43.0](https://github.com/mavrovde/viafrei-web/compare/v0.42.0...v0.43.0) (2026-12-31)
+
+
+### Added
+
+* fuel and charging have a page for each town, and charging one for all Germany ([#404](https://github.com/mavrovde/viafrei-web/issues/404)) ([4d94fa7](https://github.com/mavrovde/viafrei-web/commit/4d94fa717ac3f3b537a34adeea14cf73c920c781))
+* the browser files of every release in one folder all instances share ([#407](https://github.com/mavrovde/viafrei-web/issues/407)) ([aa5b6a4](https://github.com/mavrovde/viafrei-web/commit/aa5b6a44fefa7cc7a59e0070a2e5f0ad7c5daef2))
+
 ## [0.42.0](https://github.com/mavrovde/viafrei-web/compare/v0.41.0...v0.42.0) (2026-12-31)
 
 
