@@ -388,6 +388,18 @@ describe("the workflows", () => {
     for (const result of ["failure", "cancelled", "skipped"]) expect(Boolean(evalExpr(condOf(ci, "sonar"), { "github.event_name": "pull_request", "github.event.head_commit.message": "", "needs.changes.outputs.code": "true", "needs.unit.result": result })), result).toBe(false);
   });
 
+  it("ask SonarCloud again when it does not answer, and carry on after an error in that one step alone", () => {
+    const sonar = job(text("ci.yml"), "sonar");
+    expect(sonar).toContain("        id: scan\n        continue-on-error: true ");
+    expect(sonar).toContain("        if: steps.scan.outcome == 'failure'\n        env:\n          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}\n        run: scripts/sonar-again.sh\n");
+    expect(files.flatMap((f) => [...text(f).matchAll(/^ +continue-on-error:/gmu)].map(() => f))).toEqual(["ci.yml"]);
+  });
+
+  it("ask the registry and the signing service again in a release", () => {
+    for (const line of text("release.yml").split("\n")) if (/^ +(?:run: )?(?:\S+again\.sh )?(?:cosign (?:sign|attest|verify)|gh attestation verify|docker pull|docker buildx imagetools create)/u.test(line)) expect(line).toMatch(/^ +(?:run: )?scripts\/again\.sh /u);
+    expect(text("release.yml").match(/scripts\/again\.sh /gu)?.length).toBe(7);
+  });
+
   it("give every job a name of its own: a required check two jobs report under one name is either of them", () => {
     const names = files.flatMap((f) => [...text(f).matchAll(/^ {4}name: (.+)$/gmu)].map((m) => (m[1] ?? "").trim()));
     expect(names.length).toBeGreaterThan(20);

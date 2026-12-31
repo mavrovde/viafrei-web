@@ -209,7 +209,9 @@ required check, so it merges like any other. A prose file a test reads (`TESTED_
 `scripts/changes.sh`, held to the tests by `test/workflows.test.ts`) counts as code. When
 `changes.sh` cannot read the diff it answers "code", so an error runs the jobs rather than skipping
 them. `SonarCloud analysis` runs and reports but is not required: it depends on an outside service whose outage must
-not block a merge.
+not block a merge. When SonarCloud does not answer, the job asks three times more (`scripts/sonar-again.sh`), says "not
+reachable" in the run's summary and stays green, for Release Please waits for a green run; any other failure of the analysis
+is red.
 
 ### Tag rulesets (applied once by a repository admin; no workflow applies them)
 

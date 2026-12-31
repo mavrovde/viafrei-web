@@ -280,6 +280,8 @@ jobs:
         run: bash scripts/changes.test.sh
       - name: What the nights run, repeat, report and stop (night.sh's self-test)
         run: bash scripts/night.test.sh
+      - name: An outside service is asked again (again.sh's and sonar-again.sh's self-test)
+        run: bash scripts/again.test.sh
       - name: Pins (images.pin parses; pins.sh self-test)
         run: bash scripts/pins.sh lint && bash scripts/pins.test.sh
       - name: The releases before a release are found and carried (self-test)
@@ -414,7 +416,7 @@ jobs:
     needs: [changes, tree, unit]
     if: "!cancelled() && needs.unit.result == 'success' && needs.changes.outputs.code == 'true' && (github.event_name != 'push' || startsWith(github.event.head_commit.message, 'chore: release '))"
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       actions: read # the coverage report of the pull request's run, where the tree job named one
@@ -444,6 +446,15 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: The coverage report is there
         run: test -s coverage/lcov.info
-      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+      - name: The analysis
+        id: scan
+        continue-on-error: true # the next step asks again, and decides
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # SonarCloud that does not answer is asked again, and is no fault of the code; any other failure is red
+      - name: The analysis again, when SonarCloud did not take it
+        if: steps.scan.outcome == 'failure'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: scripts/sonar-again.sh
