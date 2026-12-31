@@ -1,6 +1,10 @@
 /** A place without a name is shown by its kind, with its operator or brand and its street, and with what is not known said as that; in every list alike. */
 import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
+import { chargingBlockHtml } from "../src/features/charging/block.js";
+import { siteOf } from "../src/features/charging/site.js";
+import { parkingRow } from "../src/features/place/parking-rows.js";
+import { connectionsCard } from "../src/features/station/connections.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { factsOf } from "../src/features/facts/facts.js";
@@ -14,6 +18,7 @@ import { poiHits } from "../src/features/search/places.js";
 import { parseSearchQuery } from "../src/features/search/query.js";
 import { aroundCard } from "../src/features/station/around.js";
 import { answer, NOON, words } from "./fixtures/motorway-decisions.js";
+import { CHARGE } from "./fixtures/next-facts.js";
 
 type Row = Readonly<Record<string, unknown>>;
 const atm = (o: Row = {}): Row => ({ kind: "amenity=atm", name: null, operator: null, brand: null, street: null, houseNo: null, nearStreet: null, moreFacts: {}, distanceM: 80, location: { lat: 50.94, lon: 6.96 }, sourceFamily: "osm", ...o });
@@ -46,6 +51,12 @@ describe("what a place is called", () => {
   });
   it("its proper names alone are kept from translation", () => {
     expect(placeNameHtml("en", calledOf(atm({ operator: "A & B", nearStreet: "Weg" })))).toBe('Cash machine, <span translate="no">A &amp; B</span>, near <span translate="no">Weg</span>');
+  });
+  it.each(LIVE_LANGS)("%s: the word of every kind begins a line with a capital, where its letters have one", (lang) => {
+    const c = BLOCKS_COPY[lang];
+    const own = ["parking", "fuel", "charging_station", "playground", "drinking_water", "shower", "picnic_site", "ice_cream", "post_box", "place_of_worship", "x"];
+    const words = [...own, ...Object.keys(c.place.needs.kind)].map((k) => kindWord(lang, k, null));
+    expect(words.filter((w) => /^\p{Ll}/u.test(w))).toEqual([]);
   });
   it("a kind by its value, else a shop of any word, else a place", () => {
     const of = (kind: string | null, category: string | null = null): string => kindWord("de", kind, category);
@@ -91,6 +102,23 @@ describe("every list keeps a place without a name", () => {
   it("what lies near a car park: the kind stands in its line already", () => {
     const near = (o: Row): Row => ({ kind: "toilet", name: null, distanceM: 120, location: null, ...o });
     expect(words(nearbyHtml("de", [near({ nearStreet: "Domstraße" }), near({}), near({ name: "Hofcafé", kind: "cafe" })]))).toContain("WC 120 m (nahe Domstraße, Betreiber unbekannt) · WC 120 m (nähere Angaben unbekannt) · Café 120 m (Hofcafé)");
+  });
+  it("a published car park: beside its kind, with today's answer and with the marks", () => {
+    const site = (o: Row): string => words(parkingRow("de", "parking", { kind: "garage", name: null, distanceM: 300, ...o }, NOON).split("<details")[0]!);
+    expect(site({ operator: "Stadtwerke", nearStreet: "Domstraße" })).toMatch(/^Parkhaus oder Parkplatz · Stadtwerke, nahe Domstraße\s?· 300 m/u);
+    expect(site({ operator: null })).toMatch(/^Parkhaus oder Parkplatz · nähere Angaben unbekannt · 300 m/u);
+    expect(site({ operator: null, address: { street: "Domstraße", number: "5" }, ...WITHHELD })).toMatch(/^Parkhaus oder Parkplatz · Domstraße 5\s?, Betreiber wird nicht angezeigt · 300 m/u);
+    expect(site({ name: "Dom", operator: "Stadtwerke" })).toMatch(/^Parkhaus oder Parkplatz · Dom · 300 m/u);
+  });
+  it("a charging site is called one behind its tap", () => {
+    const row = { ...CHARGE, name: null, operator: "EnBW", brand: null, address: { street: "Hauptstr.", number: "5" } };
+    expect(words(chargingBlockHtml("en", siteOf(row)!, NOON, ""))).toMatch(/EV charger, EnBW\s?, Hauptstr\. 5/u);
+  });
+  it("a station's junction: its link holds the road alone, what is not known stands after it", () => {
+    const near = answer({ junctions: [{ road: "A4", name: null, number: "12", distanceM: 900, location: null }, { road: "A3", name: "Köln-Ost", number: null, distanceM: 1000, location: null }] }, ["osm"]);
+    const html = connectionsCard("en", { slug: "x", name: "X" } as never, null, near, undefined as never);
+    expect(all(html, "li a").map(text)).toEqual(["A4 (12)", "A3 · Köln-Ost"]);
+    expect(words(html)).toContain("A4 (12) · details are unknown");
   });
   it("a motorway whose nearest junction has none", () => {
     const j = (name: string | null, distanceM: number): Row => ({ road: "A4", name, number: null, distanceM, location: null });

@@ -9,11 +9,11 @@ import { distanceText } from "../../blocks/place-fuel.js";
 import type { PlaceMapMark } from "../../blocks/place-map.js";
 import { TAGS } from "../../lib/dates.js";
 import { numberFormat } from "../../lib/intl-formats.js";
-import { nameHtml } from "../../shared/html.js";
 import { num, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { factsOf, type PlaceFacts } from "../facts/facts.js";
 import { factsHtml, nowHtml, ruleHtml } from "../facts/html.js";
+import { placeNameHtml } from "../facts/name.js";
 import { ruleOf, ruleText } from "../facts/rule.js";
 import { cardList, type CardContext, type CardView, lead } from "./card.js";
 import { nearChargerFamilies, placeChargerHtml, placeNearHtml } from "./parking-near.js";
@@ -78,11 +78,11 @@ export function siteFacts(x: Row, counted: boolean, now: Date): PlaceFacts {
   return { ...f, ...(shownOccupancy(x)?.["state"] === "closed" ? { now: null } : {}), ...(counted ? { spaces: undefined } : {}) };
 }
 
-/** A site's item: its kind, name and who may park there, its spaces, occupancy and distance, `beside` right after them; under them what holds now, `more`, and every fact behind one tap. All as markup. */
+/** A site's item: its kind, what it is called (`name.ts`) and who may park there, its spaces, occupancy and distance, `beside` right after them; under them what holds now, `more`, and every fact behind one tap. All as markup. */
 function siteItem(lang: Lang, x: Row, l: SiteLine, now: Date, { beside = "", more = "" }: { readonly beside?: string; readonly more?: string }): string {
-  const [name, metres] = [str(x["name"]), num(x["distanceM"])];
+  const metres = num(x["distanceM"]);
   const facts = siteFacts(x, l.spaces !== null, now);
-  const parts = [esc(siteKind(lang, x)), name === null ? "" : nameHtml(name), ruleHtml(lang, facts.rule), esc(l.spaces ?? ""), l.state === null ? "" : `<span class="pcard__state">${esc(l.state)}</span>`, metres === null ? "" : esc(distanceText(lang, metres))];
+  const parts = [esc(siteKind(lang, x)), facts.called === null ? "" : placeNameHtml(lang, facts.called, { kind: true }), ruleHtml(lang, facts.rule), esc(l.spaces ?? ""), l.state === null ? "" : `<span class="pcard__state">${esc(l.state)}</span>`, metres === null ? "" : esc(distanceText(lang, metres))];
   return `<li>${parts.filter((t) => t !== "").join(" · ")}${locationMap(lang, x["location"])}${beside}${nowHtml(lang, facts, now)}${more}${factsHtml(lang, facts, now)}</li>`;
 }
 /** One site's row (the station page's parking half writes the same). */

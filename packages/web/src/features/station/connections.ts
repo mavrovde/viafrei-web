@@ -62,8 +62,9 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
   if (nearby && junctions.length > 0) {
     const li = junctions.map((x) => {
       const no = x.no === null ? "" : ` (${esc(x.no)})`;
-      const name = x.name ?? BLOCKS_COPY[lang].facts.unnamed.details;
-      return `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)} · ${esc(name)}${no}</a> <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}${locationMap(lang, x.location)}</span></li>`;
+      // the link is a proper name, kept from translation: what is said of a missing one stands after it
+      const [name, unsaid] = x.name === null ? ["", ` · ${esc(BLOCKS_COPY[lang].facts.unnamed.details)}`] : [` · ${esc(x.name)}`, ""];
+      return `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)}${name}${no}</a>${unsaid} <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}${locationMap(lang, x.location)}</span></li>`;
     });
     parts.push(`<h3 class="stpage__h3">${esc(k.motorways)}</h3>${pagedRows(lang, li, STATIC_LIST)}`);
     feet.push(footOf(lang, nearby, junctions.map((x) => x.family)));

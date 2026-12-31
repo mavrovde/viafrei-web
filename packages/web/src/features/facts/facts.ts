@@ -144,7 +144,7 @@ const OPENING = ["openingState", "openUntil", "opensAt", "openingHours"] as cons
 export const openingOf = (x: Row, now: Date): PlaceFacts => factsOf(x["openingHours"] === undefined ? {} : Object.fromEntries(OPENING.map((k) => [k, x[k]])), now, "hours");
 
 /** The kind of a group that holds one alone, whose rows do not state it. */
-const KIND_OF: Readonly<Partial<Record<Group, string>>> = { carPark: "parking", fuel: "fuel" };
+const KIND_OF: Readonly<Partial<Record<Group, string>>> = { carPark: "parking", fuel: "fuel", charging: "charging_station" };
 const NAMING = ["name", "operator", "brand", "nearStreet"] as const;
 /** The brand, but where what the place is called says it already. */
 function brandOf(x: Row, called: Called): Stated<string> {
