@@ -971,6 +971,24 @@ describe("release-please", () => {
   });
 });
 
+describe("the names of a night's steps say whether a red one is a finding (scripts/night.sh, BROKEN)", () => {
+  const broken = new RegExp((/^BROKEN="(.*)"$/mu.exec(read("scripts/night.sh"))?.[1] ?? "(no BROKEN)").replaceAll("\\$", "$").replace("$REPORT_STEP", "Close the issue"), "u");
+  const steps = readdirSync(join(REPO, ".github", "workflows")).filter((f) => f.endsWith("-nightly.yml")).flatMap((f) => text(f).split(/^ {6}- /mu).slice(1).map((s) => {
+    const uses = /^(?: {8})?uses: ([^@\s]+)/mu.exec(s)?.[1] ?? "";
+    return { where: `${f}: ${/^(?: {8})?name: (.*)$/mu.exec(s)?.[1] ?? `Run ${uses}`}`, name: /^(?: {8})?name: (.*)$/mu.exec(s)?.[1] ?? `Run ${uses}`, uses, text: s };
+  }));
+  it("an image that does not build is one, an upload that fails is none", () => {
+    const of = (action: string): typeof steps => steps.filter((s) => s.uses === action);
+    expect(of("docker/build-push-action")).toEqual([]);
+    // the registry and npm are asked inside the build: again.sh asks them again, so that one missing answer is no finding
+    const builds = steps.filter((s) => s.text.includes("docker buildx build"));
+    expect(builds.length).toBeGreaterThan(0);
+    expect(builds.filter((s) => broken.test(s.name) || !s.text.includes("scripts/again.sh docker buildx build")).map((s) => s.where)).toEqual([]);
+    expect(of("actions/upload-artifact").length).toBeGreaterThan(0);
+    expect(of("actions/upload-artifact").filter((s) => !broken.test(s.name)).map((s) => s.where)).toEqual([]);
+  });
+});
+
 describe("release-please.yml makes the page dates of its pull request", () => {
   const rp = text("release-please.yml");
   it("in a job that may write nothing, on the release branch, and commits them before CI is let run", () => {
@@ -979,7 +997,7 @@ describe("release-please.yml makes the page dates of its pull request", () => {
     // main's code over main's pages: nothing of the branch but its map is read, and nothing of it runs
     expect(dates).not.toMatch(/^ +ref:/mu);
     expect(dates).not.toMatch(/git (?:checkout|switch|fetch)|gh pr checkout/u);
-    expect(dates.match(/ref=\$branch/gu)).toHaveLength(1);
+    expect(dates.match(/ref=\$BRANCH/gu)).toHaveLength(1);
     expect(dates).toContain("lastmod.ts --check-fresh\n");
     const approve = job(rp, "approve");
     expect(approve).toContain("    needs: [release-please, dates]\n");
@@ -989,6 +1007,36 @@ describe("release-please.yml makes the page dates of its pull request", () => {
     expect(approve).toContain("      - name: Approve CI and Security on the release pull request\n        if: ${{ !cancelled() }}\n");
     expect(approve.indexOf("scripts/commit-lastmod.sh")).toBeGreaterThan(0);
     expect(approve.indexOf("scripts/commit-lastmod.sh")).toBeLessThan(approve.indexOf("scripts/approve-release-runs.sh"));
+    // a commit GitHub started no run for: the pull request is opened anew, and its runs are waited for once more
+    expect(approve).toMatch(/if \[\[ \$rc == 3 \]\]; then\n +scripts\/reopen-release-pr\.sh "\$BRANCH"\n +rc=0; scripts\/approve-release-runs\.sh "\$BRANCH" \|\| rc=\$\?\n/u);
+  });
+
+  /** The step that names the open release pull request, run behind a gh that answers PULLS to its own filter. */
+  function proposal(pulls: object[]): { code: number | null; out: string } {
+    const dir = mkdtempSync(join(tmpdir(), "vf-proposal-"));
+    try {
+      const step = rp.slice(rp.indexOf("        id: proposal\n"));
+      const code = step.slice(step.indexOf("        run: |\n") + "        run: |\n".length, step.indexOf("\n\n"));
+      writeFileSync(join(dir, "pulls.json"), JSON.stringify(pulls));
+      writeFileSync(join(dir, "gh"), `#!/usr/bin/env bash\nwhile [[ $1 != --jq ]]; do shift; done\njq -r "$2" "${dir}/pulls.json"\n`);
+      chmodSync(join(dir, "gh"), 0o755);
+      writeFileSync(join(dir, "step.sh"), code.replace(/^ {10}/gmu, ""));
+      const r = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", join(dir, "step.sh")], { env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ""}`, GH_REPO: "o/r", GITHUB_OUTPUT: join(dir, "out") }, encoding: "utf8" });
+      return { code: r.status, out: existsSync(join(dir, "out")) ? readFileSync(join(dir, "out"), "utf8") : "" };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  it("for the release pull request that is open, whether this run changed it or not", () => {
+    for (const name of ["dates", "approve"]) expect(job(rp, name)).toMatch(/^ {4}if: .*needs\.release-please\.outputs\.proposal != ''/mu);
+    expect(job(rp, "release-please")).toContain("      proposal: ${{ steps.proposal.outputs.branch }}\n");
+    const pull = (ref: string, login = "github-actions[bot]", repo = "o/r"): object => ({ head: { ref, repo: { full_name: repo } }, user: { login } });
+    const BRANCH = "release-please--branches--main--components--viafrei-web";
+    expect(proposal([pull("feat/x"), pull(BRANCH)])).toEqual({ code: 0, out: `branch=${BRANCH}\n` });
+    // none, another person's, a fork's
+    expect(proposal([pull("feat/x"), pull(BRANCH, "someone"), pull(BRANCH, undefined, "someone/r")])).toEqual({ code: 0, out: "branch=\n" });
+    // two of them, or one of another branch than main: no guess
+    for (const refs of [[BRANCH, `${BRANCH}-2`], ["release-please--branches--next"]]) expect(proposal(refs.map((r) => pull(r))), refs.join()).toEqual({ code: 1, out: "" });
   });
 });
 
