@@ -2,9 +2,10 @@
  * The News page's long closures from viafrei-api (viafrei-web#13), written in the main app's traffic-news markup
  * (`renderAnnouncements`), so `NewsPage.astro` embeds it unchanged.
  *
- * The read: `listStateRoadConditions` for all of Germany (`state=de`), closures only, with `min_duration_h=24`
- * ("News long closures"): the closures whose publisher states an end at least a
- * day after the earlier of their start and now. The rule is the main app's `buildAnnouncements`, and the site judges it
+ * The read: `listStateRoadConditions` for all of Germany (`state=de`), closures only, by `min_duration_h`: the closures
+ * whose publisher states an end at least so many hours after the earlier of their start and now, a day of them at least.
+ * The API has no order by duration, and hundreds of closures last a day, so it is asked for the longest ones
+ * (`blocks/long-list.ts`). The rule is the main app's `buildAnnouncements`, and the site judges it
  * again with its own clock at every render (`inForceAt`), so a kept answer never shows a closure whose end has passed:
  *
  *   - a closure of the national reading only (`NATIONAL_FAMILIES`: the main app reads this block from its national
@@ -25,22 +26,22 @@ import { pagedRows } from "../lib/card-rows.js";
 import { createHash } from "node:crypto";
 import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
-import { metaOf, type Attribution } from "../shared/answer-meta.js";
+import type { Attribution } from "../shared/answer-meta.js";
 import { HOME_COPY, tt } from "../home/copy.js";
 import { momentText } from "../shared/moments.js";
 import { creditLines } from "../shared/credit-lines.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
-import { contextOf, instant, lacksSources, type BlockRead } from "./common.js";
+import { creditsOfReads, type LongListRead, readLongList, situationsOfReads } from "./long-list.js";
+import { contextOf, instant, lacksSources, readBlock, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { saidOr } from "./quiet.js";
 import { headlinedOf, ownHeadline, publishedHeadline, type Headlined } from "../features/situation/headline.js";
 import { phaseNow, phaseOf, rowNow } from "../features/situation/phase.js";
 import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
-import { apiLangFor } from "../api/client.js";
 import { showsOriginal } from "../i18n/original.js";
-import { nonEmpty, num, objOf, objs, str, strs } from "../shared/json.js";
+import { num, objOf, objs, str, strs } from "../shared/json.js";
 import { metresBetween } from "../shared/geo.js";
 
 const ROADS_PATH = "/v1/states/{state}/road-conditions" as const;
@@ -50,7 +51,7 @@ const ANNOUNCE_MIN_S = 24 * 3600;
 export const ANNOUNCE_LIMIT = 8;
 /** The publishers' open-ended sentinel year. */
 const OPEN_ENDED_YEAR = 2099;
-/** The most the API gives a page, and the pages read: the long closures are a few dozen; a longer list is cut and said so in the log. */
+/** The closures asked per read, and the reads at most. */
 export const NEWS_PAGE_LIMIT = SETTINGS.newsPageLimit;
 export const NEWS_MAX_PAGES = SETTINGS.newsMaxPages;
 /** The main app's `SAME_EVENT_START_TOLERANCE_MS`, `SAME_EVENT_DISTANCE_M` and `ROAD_NOW_SOURCE_PRECEDENCE`. */
@@ -158,9 +159,8 @@ export function announcementsOf(closures: readonly Closure[], now: Date, credite
     const others = (families: readonly string[]): readonly string[] => [...new Set(families)].filter((f) => f !== winner.family);
     kept[i] = { ...winner, until: winner.until, also: [...others([...k.also, ...c.from, loser.family])].sort(codeUnitOrder), from: others([...k.from, ...c.from]) };
   }
-  const span = (a: Announcement): number => a.until.getTime() - (a.since?.getTime() ?? t);
   // an entry whose publisher's line the answer does not carry is not shown: nothing may stand without its source
-  return kept.filter((a) => credited(a.family)).sort((a, b) => span(b) - span(a) || (a.road ?? "").localeCompare(b.road ?? "", "en") || a.id.localeCompare(b.id, "en")).slice(0, limit);
+  return kept.filter((a) => credited(a.family)).sort((a, b) => spanMs(b, now) - spanMs(a, now) || (a.road ?? "").localeCompare(b.road ?? "", "en") || a.id.localeCompare(b.id, "en")).slice(0, limit);
 }
 
 /**
@@ -226,20 +226,20 @@ export function whatOf(road: string | null, title: string | null): string | null
 
 const shield = (lang: Lang, road: string): string => motorwayBadge(esc(road), { href: MOTORWAY_REGISTER.includes(road) ? motorwayPath(lang, road) : null, label: HOME_COPY[lang].motorwayBadge.replace("{road}", () => road) });
 
-/** The reads the block is written from: the pages of the answer (null: no answer and nothing kept). */
-type NewsReads = { readonly pages: readonly BlockRead[] | null };
-
 /** The fragment: the list, the "none" line, or the "could not be read" line (the main app's three answers). */
-export function renderNewsTraffic(lang: Lang, reads: NewsReads, now: Date): string {
+export function renderNewsTraffic(lang: Lang, reads: Pick<LongListRead, "pages"> & Partial<LongListRead>, now: Date): string {
   const c = BLOCKS_COPY[lang].news;
   const pages = reads.pages ?? [];
   const [first] = pages;
   if (first === undefined) return `<p class="news-traffic news-traffic--error">${esc(c.unavailable)}</p>`;
-  const byFamily = new Map<string, Attribution>(pages.flatMap((p) => p.meta.attribution.map((a) => [a.family, a] as const)));
-  const items = announcementsOf(pages.flatMap((p) => closuresOf(p.data)), now, (f) => byFamily.has(f));
-  if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(saidOr(lang, { gap: pages.some(lacksSources) }, c.none))}</p>`;
+  const byFamily = new Map<string, Attribution>(creditsOfReads(pages).map((a) => [a.family, a] as const));
+  const items = entriesOf(pages, now);
+  const gap = pages.some(lacksSources);
+  const cut = reads.cut === true ? BLOCKS_COPY[lang].gap.cut : null;
+  if (items.length === 0) return `<p class="news-traffic news-traffic--none">${esc(gap || cut === null ? saidOr(lang, { gap }, c.none) : cut)}</p>`;
   const ctx = contextOf(lang, first);
-  return pagedRows(lang, items.map((a) => entryHtml(lang, a, now, ctx, byFamily)), '<ul class="news-list news-traffic">');
+  const rest = cut === null ? "" : `<p class="news-traffic">${esc(cut)}</p>`;
+  return pagedRows(lang, items.map((a) => entryHtml(lang, a, now, ctx, byFamily)), '<ul class="news-list news-traffic">') + rest;
 }
 
 /** Since when it is closed; one that has not begun says from when it will be. */
@@ -280,31 +280,25 @@ function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeo
   );
 }
 
-/** One page of the answer as a read with the cursor of the next (null: no more), or null when the API gave none. */
-function pageOf(answer: Awaited<ReturnType<ApiCache["get"]>>): { readonly read: BlockRead; readonly next: string | null } | null {
-  if (answer.state !== "fresh" && answer.state !== "stale") return null;
-  const { data, meta: stated } = answer.envelope;
-  const meta = metaOf(stated);
-  if (meta === null) return null;
-  const page = objOf(objOf(stated)?.["page"]);
-  return { read: { data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" }, next: page?.["hasMore"] === true ? nonEmpty(page["nextCursor"]) : null };
+/** What the entries of these pages are at `now`: each closure once, and only with its publisher's line. */
+function entriesOf(pages: readonly BlockRead[], now: Date): readonly Announcement[] {
+  const families = new Set(creditsOfReads(pages).map((a) => a.family));
+  return announcementsOf(closuresOf({ situations: situationsOfReads(pages) }), now, (f) => families.has(f));
 }
+/** How long an entry lasts, from its start (or now, without one) to its end. */
+const spanMs = (a: Announcement, now: Date): number => a.until.getTime() - (a.since?.getTime() ?? now.getTime());
 
-/** The read: all of Germany's long closures, page after page while the API says there are more (at most `NEWS_MAX_PAGES`). */
-export async function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly timeoutMs?: number } = {}): Promise<NewsReads> {
-  const pages: BlockRead[] = [];
-  const wait = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
-  let cursor: string | null = null;
-  for (let i = 0; i < NEWS_MAX_PAGES; i++) {
-    const params = { state: "de", kinds: "closure", min_duration_h: ANNOUNCE_MIN_S / 3600, limit: NEWS_PAGE_LIMIT, ...(cursor === null ? {} : { cursor }) };
-    const page = pageOf(await cache.get<unknown, typeof ROADS_PATH>(ROADS_PATH, params, { apiLang: apiLangFor(ROADS_PATH, lang), ...wait }));
-    // a first page not given is no answer; a later one leaves the pages read (the longest are judged among them)
-    if (page === null) return { pages: pages.length === 0 ? null : pages };
-    pages.push(page.read);
-    if (page.next === null) break;
-    cursor = page.next;
-  }
-  return { pages };
+/**
+ * The read: the longest closures of all of Germany (`readLongList`, by `min_duration_h`). It begins with those of a day and
+ * more, the one question the API keeps an answer ready for. An entry's time lies within its closure's, so the API's hours
+ * keep every entry of as many.
+ */
+export function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly timeoutMs?: number; readonly now?: () => Date } = {}): Promise<LongListRead> {
+  const now = o.now?.() ?? new Date();
+  const narrow = { fewest: ANNOUNCE_MIN_S / 3600, shown: ANNOUNCE_LIMIT, hoursOf: (pages: readonly BlockRead[]) => entriesOf(pages, now).map((a) => spanMs(a, now) / 3_600_000) };
+  return readLongList(ROADS_PATH, { reads: NEWS_MAX_PAGES, timeoutMs: o.timeoutMs, narrow }, ({ hours, cursor, time }) =>
+    readBlock(cache, lang, ROADS_PATH, { state: "de", kinds: "closure", min_duration_h: hours, limit: NEWS_PAGE_LIMIT, ...(cursor === null ? {} : { cursor }) }, time),
+  );
 }
 
 /** The fragment from the API (`NewsPage.astro`). */

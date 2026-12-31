@@ -101,6 +101,7 @@ export function mapCard(lang: Lang, code: string, reads: StateReads): string {
   const roads = mapRoads(lang, code, reads.motorways);
   if (extent === null) return reads.facts === null ? card("map", PAGE_HEAD_COPY[lang].map, failedP(BLOCKS_COPY[lang].state.sectionFailed) + roads) : "";
   const land = landName(lang, code);
+  // without the live map's lines the base map stands in its place, with the reports of the Land's own read
   const live = reads.live ?? null;
   // "" when no motorway is in the frame
   const figure = live === null ? "" : liveMapHtml(lang, live, { id: STATE_LIVE_MAP_ID, frame: stateFrame(extent), title: `${land}: ${BLOCKS_COPY[lang].lmap.mapTitle}`, heading: false });

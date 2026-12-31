@@ -1314,6 +1314,7 @@
       "hgv": "Kravas auto",
       "unnamed": "vieta bez ielas",
       "moreTown": "Citi oficiālā saraksta ieraksti, kas šeit nav parādīti: {n}",
+      "townUnread": "Šīs pašvaldības ātruma kontroles sarakstu pašlaik neizdevās nolasīt.",
       "direction": "virziens {d}",
       "stale": "{year}. gada dati, vecāki par gadu",
       "yearly": "saskaņā ar {year}. gada statistiku",
@@ -2344,7 +2345,8 @@
   },
   "gap": {
     "note": "Šobrīd nav atbildējuši visi avoti: šeit var trūkt slēgšanu un citu ziņojumu.",
-    "partial": "Šeit nav iekļauti visi avoti: daži ieraksti var trūkt."
+    "partial": "Šeit nav iekļauti visi avoti: daži ieraksti var trūkt.",
+    "cut": "Šis saraksts nav pilnīgs: šeit var trūkt arī citu ierakstu."
   },
   "hazards": {
     "thunderstorm": "Pērkona negaiss",

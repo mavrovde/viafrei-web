@@ -84,9 +84,11 @@ function lastsAtLeast(s: Record<string, unknown>, h: number): boolean {
   return until - from >= h * 3_600_000;
 }
 
-/** The answer for `/v1/states/{state}/road-conditions`; undefined for the recorded Land (the mock's recording). */
+/** The answer for `/v1/states/{state}/road-conditions`; the recorded Land's is the mock's recording. */
 export function stateRoads(state: string, q: URLSearchParams): WorldAnswer | undefined {
-  if (state === RECORDED_STATE) return undefined;
+  // each answer is a whole list, the recorded Land's too, whose recording is a first page of twenty
+  const page = { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null };
+  if (state === RECORDED_STATE) return { merge: true, data: {}, page };
   if (state === "de") {
     const h = Number(q.get("min_duration_h") ?? "0");
     const kinds = (q.get("kinds") ?? "").split(",").filter((k) => k !== "");
@@ -94,7 +96,7 @@ export function stateRoads(state: string, q: URLSearchParams): WorldAnswer | und
     // the counts and roads are the kept situations' own (all the Autobahn GmbH's closures)
     const counts = situations.length === 0 ? [] : [{ sourceFamily: "autobahn", situations: situations.length }];
     const roads = [...new Set(situations.map((s) => String(s["road"])))].sort().map((road) => ({ road, closures: situations.filter((s) => s["road"] === road).length, jams: 0, warnings: 0, roadworks: 0 }));
-    return { merge: true, data: { state: "de", counts, roads, situations, elsewhere: [] }, meta: NO_NOTES };
+    return { merge: true, data: { state: "de", counts, roads, situations, elsewhere: [] }, page, meta: NO_NOTES };
   }
-  return { merge: true, data: { state, lamp: "green", lampReason: null, lampReasons: [], counts: [], roads: [], sight: [], situations: [], elsewhere: [] }, meta: NO_NOTES };
+  return { merge: true, data: { state, lamp: "green", lampReason: null, lampReasons: [], counts: [], roads: [], sight: [], situations: [], elsewhere: [] }, page, meta: NO_NOTES };
 }

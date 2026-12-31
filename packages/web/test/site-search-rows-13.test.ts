@@ -11,7 +11,8 @@ import { addressHits, kreisOf, placeHits, poiHits } from "../src/features/search
 import { matchScoreOfKey, parseSearchQuery, roadRefKey, type SearchQuery } from "../src/features/search/query.js";
 import { roadHits } from "../src/features/search/roads.js";
 import { stationHits, stationIndex } from "../src/features/search/stations.js";
-import { inTime, searchApiCache } from "../src/features/search/store.js";
+import { readWithin } from "../src/lib/failed-reads.js";
+import { searchApiCache } from "../src/features/search/store.js";
 
 const read = (data: unknown): BlockRead => ({ data, meta: { generatedAt: "2026-03-30T08:00:00Z", asOf: null, attribution: [], notesByFamily: {} }, heldMs: 0, stale: false }) as unknown as BlockRead;
 const q = (raw: string): SearchQuery => {
@@ -106,10 +107,10 @@ describe("the hits of each list", () => {
 });
 
 describe("the search's own timing and cache", () => {
-  it("inTime: a promise that settles in time is its value; a late or a failed one is null", async () => {
-    expect(await inTime(Promise.resolve(4), 1_000)).toBe(4);
-    expect(await inTime(new Promise(() => undefined), 10)).toBeNull();
-    expect(await inTime(Promise.reject(new Error("x")), 1_000)).toBeNull();
+  it("readWithin: a promise that settles in time is its value; a late or a failed one is null", async () => {
+    expect(await readWithin("a read", Promise.resolve(4), 1_000)).toBe(4);
+    expect(await readWithin("a read", new Promise(() => undefined), 10)).toBeNull();
+    expect(await readWithin("a read", Promise.reject(new Error("x")), 1_000)).toBeNull();
   });
 
   it("one cache per API origin: the same origin the same cache, another origin a new one", () => {

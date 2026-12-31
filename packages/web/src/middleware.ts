@@ -9,6 +9,7 @@ import { legacyAnswer } from "./lib/legacy-redirects.js";
 import { sitemapApiCache } from "./lib/sitemap-api.js";
 import { budgetFrom } from "./lib/page-budget.js";
 import { routeTemplate } from "./lib/log-mask.js";
+import { type FailedReads, failedReadsOf, failedReadsWritten } from "./lib/failed-reads.js";
 import { preloadLink } from "./lib/early-hints.js";
 import { SECURITY_HEADERS, contentSecurityPolicy, newNonce, securedRedirect, withNonce } from "./security/csp.js";
 import { clarityConfigOf } from "./analytics/clarity.js";
@@ -156,11 +157,14 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
     // an old address stands under its language (`legacyDecision`)
     response = busy !== null ? busyAnswer(context.request, route, busy.retryAfterS) : await inApiProblems(seen, () => (old === null ? next() : noPageAnswer({ request: context.request, locals: context.locals, rewrite: next }, "place", langOfPath(context.url.pathname)!, old)));
   } catch (err) {
-    logLine(50, { kind: "ssr_exception", key: routeTemplate(context.routePattern), status: 500, ms: Date.now() - t0, err }, "a page threw while it rendered");
+    logLine(50, { kind: "ssr_exception", key: routeTemplate(context.routePattern), status: 500, ms: Date.now() - t0, ...failedField(failedReadsWritten(seen)), err }, "a page threw while it rendered");
     throw err;
   }
   return answered(context, response, { seen, t0, nonce, googleTag, afterBlockFailure: false });
 };
+
+/** The reads that did not answer, as a line's field; none where every one did. */
+const failedField = (failed: FailedReads | undefined): { readonly failed?: FailedReads } => (failed === undefined ? {} : { failed });
 
 /** What one request's answer is built from, beside its render's Response. */
 type Answering = {
@@ -208,6 +212,7 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
   const final = response;
   const logOutcome = (): void => {
     const problems = apiProblemsOf(seen);
+    const failed = failedReadsWritten(seen);
     // the page's time split, read wait and the rest (`lib/page-timing.ts`), when switched on and at least the minimum
     const ms = Date.now() - t0;
     if (PAGE_TIMING_LINE === 1 && ms >= PAGE_TIMING_MIN_MS) {
@@ -226,11 +231,12 @@ const answered = async (context: Parameters<Handler>[0], rendered: Response, a: 
     if (final.status >= 500) {
       const loading = final.headers.get(DEGRADED_HEADER) !== null && !notAPerson(context.request.headers);
       const { calls, joined, readWaitMs, queueMaxMs, callMaxMs } = pageTimingOf(seen);
-      logLine(loading ? 40 : 50, { kind: loading ? "page_loading" : "route_5xx", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, calls, joined, readWaitMs, queueMaxMs, callMaxMs, ...(problems === undefined ? {} : { problems }) }, loading ? "a person got the page that asks again by itself" : "a page answered with a server error");
+      logLine(loading ? 40 : 50, { kind: loading ? "page_loading" : "route_5xx", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, calls, joined, readWaitMs, queueMaxMs, callMaxMs, ...(problems === undefined ? {} : { problems }), ...failedField(failed) }, loading ? "a person got the page that asks again by itself" : "a page answered with a server error");
     }
     // #1205: a held copy replayed for a verified crawler is a degraded 200, never a silent one. A page that answered while one of its
-    // API reads was refused (a card's error, or a stale copy served) writes it too, with the refusals by problem type.
-    else if (final.headers.get(DEGRADED_HEADER) !== null || problems !== undefined) logLine(40, { kind: "page_degraded", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }) }, "a page was answered degraded: its fragment was refused, late or failed");
+    // API reads was refused (a card's error, or a stale copy served) or did not answer writes it too, with the refusals by
+    // problem type and the failed reads by operation and reason (`lib/failed-reads.ts`).
+    else if (final.headers.get(DEGRADED_HEADER) !== null || problems !== undefined || failed !== undefined) logLine(40, { kind: "page_degraded", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }), ...failedField(failed) }, "a page was answered degraded: a read of it was refused, late or failed");
   };
   // the answers returned unread had their body built before they returned: their count is complete when their line is written
   if (passesAsIs(response)) return (logOutcome(), response);
@@ -294,9 +300,9 @@ const streamed = (context: Parameters<Handler>[0], response: Response, piece: Fi
     // the preloaded sheet too: a page naming it after the headers left was sent without its `Link` (`lib/early-hints.ts`)
     const late = [...(["hasScript", "hasForm", "clarityPage"] as const).filter((k) => (context.locals[k] === true) !== declared[k]), ...((context.locals.preloadSheet ?? null) !== declared.preloadSheet ? ["preloadSheet"] : [])];
     if (late.length > 0) logLine(50, { kind: "csp_late_declaration", key: routeTemplate(context.routePattern), status: response.status, count: late.length }, `a page declared ${late.join(", ")} after its first byte left: the policy sent did not name it`);
-    // #1205 review S3/B1: a verified crawler's own render of a held page family, whole and about no visitor, is kept for its
-    // next miss, with what the whole render declared (a replay leaves in one piece)
-    keepRendered({ method: context.request.method, url: context.url, mapPlatform: context.locals.mapPlatform, cls, perVisitor: context.locals.perVisitor === true, status: response.status, headers: rendered, cookie: context.request.headers.has("cookie"), raw, nonce, flags: flagsNow(), apiRefused: apiProblemsOf(seen) !== undefined, maxAgeMs: context.locals.copyMaxAgeMs });
+    // #1205 review S3/B1: a verified crawler's own render of a held page family, about no visitor, is kept for its
+    // next miss (one with a failed read only where no whole copy is held), with what the whole render declared (a replay leaves in one piece)
+    keepRendered({ method: context.request.method, url: context.url, mapPlatform: context.locals.mapPlatform, cls, perVisitor: context.locals.perVisitor === true, status: response.status, headers: rendered, cookie: context.request.headers.has("cookie"), raw, nonce, flags: flagsNow(), apiRefused: apiProblemsOf(seen) !== undefined, partial: failedReadsOf(seen) !== undefined, maxAgeMs: context.locals.copyMaxAgeMs });
   };
   if (piece?.first === undefined || piece.first.done) {
     ended(piece?.first?.value === undefined ? "" : new TextDecoder().decode(piece.first.value));

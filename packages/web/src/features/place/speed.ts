@@ -104,12 +104,13 @@ function speedCard(lang: Lang, r: BlockRead | null, town: BlockRead | null | und
   const shown = speedRowsOf(r, town, now);
   if (r === null || shown === null) return failedView(lang);
   const rows = [...shown.official, ...shown.osm];
-  // nothing in the circle and nothing by street: the page has no such card
-  if (rows.length === 0) return null;
+  const unread = town === null ? note(BLOCKS_COPY[lang].place.speed.townUnread) : "";
+  // nothing in the circle and nothing by street: the page has no such card, unless the town's own list is not known
+  if (rows.length === 0) return unread === "" ? null : failedView(lang, BLOCKS_COPY[lang].place.speed.townUnread);
   const read = shown.streets || shown.next !== null ? withTownRead(r, town) : r;
   return {
     state: "rows",
-    body: `<p class="pcard__note pcard__notice">${speedNoticeHtml(lang)}</p>` + cardList(speedItems(lang, rows, shown.official, now), fold) + speedNotesHtml(lang, shown.official) + beyondHtml(lang, shown.beyond) + townFold(lang, shown.next) + staleHtml(lang, read, now),
+    body: `<p class="pcard__note pcard__notice">${speedNoticeHtml(lang)}</p>` + cardList(speedItems(lang, rows, shown.official, now), fold) + speedNotesHtml(lang, shown.official) + unread + beyondHtml(lang, shown.beyond) + townFold(lang, shown.next) + staleHtml(lang, read, now),
     credits: footOf(lang, { ...read, meta: withoutNotes(read.meta, isSpeedNotice) }, rows),
   };
 }

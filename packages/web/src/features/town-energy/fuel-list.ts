@@ -23,7 +23,7 @@ type TownFuel = { readonly read: BlockRead; readonly of: number | null };
 /** The stations of a whole town for a person's view, those with a price of `grade` valid now first, the cheapest on top; null when the API did not answer. */
 export async function readTownFuel(cache: ApiCache, lang: Lang, ags: string, grade: Grade, o: { readonly timeoutMs: number }): Promise<TownFuel | null> {
   const answer = await cache.get<unknown>("/v1/fuel-options", { ags, fuel: grade, sort: "price", limit: TOWN_FUEL_ROWS }, { apiLang: apiLangOf(lang), ...o });
-  const read = blockReadOf(answer);
+  const read = blockReadOf("/v1/fuel-options", answer);
   if (read === null || (answer.state !== "fresh" && answer.state !== "stale")) return null;
   const town = answer.envelope.meta?.["town"];
   return { read, of: isObj(town) ? count(town["stations"]) : null };

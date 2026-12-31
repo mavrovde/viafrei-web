@@ -1,11 +1,12 @@
 /** What one API call came to: its outcome by the answer's status, and what a definitive refusal answers its caller. */
 import type { ApiEnvelope, ApiResponse } from "../client.js";
+import type { ReadFailure } from "../../lib/failed-reads.js";
 import type { CachedAnswer } from "./types.js";
 
 export type Read =
   | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number; readonly cacheControl: string | null; readonly age: string | null }
   | { readonly kind: "not-modified"; readonly cacheControl: string | null; readonly age: string | null }
-  | { readonly kind: "fail"; readonly refused?: true; readonly retryAfterMs?: number; /** the site's own limiter refused it (no API call) */ readonly limiter?: true; /** the call was made and no answer came: its deadline passed, or the connection failed */ readonly unanswered?: true }
+  | { readonly kind: "fail"; /** `given-up`: its callers no longer want it, which is no failure */ readonly why: ReadFailure | "given-up"; readonly refused?: true; readonly retryAfterMs?: number; /** the site's own limiter refused it (no API call) */ readonly limiter?: true; /** the call was made and no answer came: its deadline passed, or the connection failed */ readonly unanswered?: true }
   | { readonly kind: "gone"; readonly status: number; /** the problem a JSON 404 or 410 names (`problemNameOf`) */ readonly problem?: string | null };
 export type ReadOf<K extends Read["kind"]> = Extract<Read, { readonly kind: K }>;
 
@@ -19,7 +20,7 @@ export type ReadOf<K extends Read["kind"]> = Extract<Read, { readonly kind: K }>
 export function answerOfGone(r: ReadOf<"gone">): Extract<CachedAnswer<never>, { readonly state: "not-found" | "error" }> {
   if (r.status === 410 && r.problem === "gone") return { state: "not-found", said: true, gone: true };
   if (r.status === 404) return r.problem === "not-found" ? { state: "not-found", said: true } : { state: "not-found" };
-  return { state: "error" };
+  return { state: "error", why: `status ${r.status}` };
 }
 
 /** A 4xx that settles the answer: every one but 408 (timeout) and 429 (rate limit), which are passing. */
@@ -43,12 +44,12 @@ export const saysJson = (res: ApiResponse): boolean => (res.headers.get("content
 
 /** What a status alone answers at the time `nowMs`, whatever the body: a 304, a settled 4xx, a refusal, no JSON; undefined for a body to read. */
 export function readOfStatus(res: ApiResponse, etag: string | null, nowMs: number): Read | undefined {
-  if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified", ...holdHeaders(res) };
+  if (res.status === 304) return etag === null ? { kind: "fail", why: "status 304" } : { kind: "not-modified", ...holdHeaders(res) };
   if (isDefinitive4xx(res.status)) return { kind: "gone", status: res.status };
   if (res.status === 429) {
     const retryAfterMs = retryAfterMsOf(res.headers.get("retry-after"), nowMs);
-    return retryAfterMs === undefined ? { kind: "fail", refused: true } : { kind: "fail", refused: true, retryAfterMs };
+    return retryAfterMs === undefined ? { kind: "fail", why: "status 429", refused: true } : { kind: "fail", why: "status 429", refused: true, retryAfterMs };
   }
-  if (res.status < 200 || res.status > 299) return { kind: "fail" };
-  return saysJson(res) ? undefined : { kind: "fail" };
+  if (res.status < 200 || res.status > 299) return { kind: "fail", why: `status ${res.status}` };
+  return saysJson(res) ? undefined : { kind: "fail", why: "unreadable" };
 }

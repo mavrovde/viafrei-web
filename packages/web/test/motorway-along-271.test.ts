@@ -289,7 +289,7 @@ describe("an exit page's two directions (getMotorwayExit)", () => {
     expect(all(html, ".exitways__next").map((e) => text(e))).toEqual([fill(c.noStop, { d: "100 km" }), fill(c.noStop, { d: "100 km" })]);
   });
 
-  it("the rest behind a link, at and after the junction, the next stop of each kind, unnamed ends; unread says so; nothing without an answer", () => {
+  it("the rest behind a link, at and after the junction, the next stop of each kind, unnamed ends; unread says so, and so does no answer", () => {
     const s = (k: number, aheadM: number) => ({ id: `s${String(k)}`, copies: [], kind: k === 0 ? "roadworks" : "warning", title: k === 0 ? null : "Gefahr", blocked: false, aheadM, distanceM: Math.abs(aheadM), at: { lat: 52, lon: 13 }, nearExitId: null });
     const stop = (kind: string, aheadM: number, name: string | null) => ({ kind, name, aheadM, distanceM: aheadM, at: { lat: 52, lon: 13 }, id: "x", maxPowerKw: null, sourceFamily: "f" });
     const ways = [
@@ -303,11 +303,11 @@ describe("an exit page's two directions (getMotorwayExit)", () => {
     expect(all(html, ".exitways__more a").map((e) => [e.attrs["href"], text(e)])).toEqual([["#motorway-now-t", "+1"]]);
     expect(all(html, ".exitways__next").map((e) => text(e))).toEqual([`${c.nextStop}: ${c.service} · Rasthof Nord · ${c.atJunction} · Map`, `${c.nextStop}: ${c.charging} · 4.2 km · Map`]);
     expect(exitWaysHtml("en", exit({ ways: [{ ...ways[1], next: stop("parking", 10, "P") }] }))).toContain(c.parking);
+    expect(exitWaysHtml("en", null)).toContain(c.unread);
     const unread = exitWaysHtml("en", exit({ live: "unread", ways }));
     expect(unread).toContain(c.unread);
     expect(first(unread, ".exitways__list")).toBeNull();
     expect(exitWaysHtml("en", exit({ ways: [] }))).toBe("");
-    expect(exitWaysHtml("en", null)).toBe("");
     expect(exitWaysHtml("en", blockOf({ data: [], meta: exit().meta }))).toBe("");
   });
 });

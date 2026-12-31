@@ -1,7 +1,7 @@
 /** The roads of a Land page: the counts with their time, the longest jams, the motorways with reports, the week ahead, the closures that last, the method and the credits. */
 import { esc, raw, sectionHead } from "@viafrei/design";
 import { type Asked, askedHtml } from "../../blocks/asked.js";
-import { berlinWhen, type BlockRead } from "../../blocks/common.js";
+import { berlinWhen } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { isQuiet, NO_REPORTS, reportsText, saidOr } from "../../blocks/quiet.js";
 import { mapLink } from "../../blocks/map-app.js";
@@ -14,8 +14,8 @@ import type { Lang } from "../../site/pages.js";
 import { hoursHtml } from "../motorway/timeline.js";
 import { countsText, type LandNow, landNowOf, type RoadCounts, total } from "./counts.js";
 import { landName } from "../../shared/lands.js";
-import { failedP, foot, honestP, link, methodP, roadFamilies, standText, subhead } from "./parts.js";
-import type { StateReads } from "./read.js";
+import { cutNote, failedP, foot, honestP, link, methodP, roadFamilies, standText, subhead } from "./parts.js";
+import type { ListRead, StateReads } from "./read.js";
 import { STATE_LIMITS } from "./rules.js";
 import { byRoad, longClosures, longestJams, type Report } from "./situations.js";
 import { weekBlock } from "./week.js";
@@ -37,11 +37,11 @@ function summaryHtml(lang: Lang, land: string, now: LandNow, time: string): stri
 }
 
 /** The longest jams: the publisher's words on the German page, the length, the delay and the start on every one. */
-function jamsBlock(lang: Lang, r: BlockRead | null, now: Date): string {
+function jamsBlock(lang: Lang, r: ListRead | null, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   if (r === null) return subhead(t.longestJams) + failedP(t.sectionFailed);
   const jams = longestJams(r);
-  if (jams.length === 0) return "";
+  if (jams.length === 0) return cutNote(lang, r);
   const rows = jams.map((j) => {
     const words = showsOriginal(lang) ? [j.headline, j.subtitle].flatMap((x) => (x === null ? [] : [`<span lang="de">${esc(x)}</span>`])) : [];
     return rowHtml(lang, j, [
@@ -51,7 +51,7 @@ function jamsBlock(lang: Lang, r: BlockRead | null, now: Date): string {
       j.since === null ? "" : esc(fill(t.since, { t: berlinWhen(lang, j.since, now) })),
     ]);
   });
-  return `${subhead(t.longestJams)}<ol class="statepage__jams">${rows.join("")}</ol>`;
+  return `${subhead(t.longestJams)}<ol class="statepage__jams">${rows.join("")}</ol>${cutNote(lang, r)}`;
 }
 
 /** Today's strip of the Land's jams, with the rule that placed them; nothing when no hour was observed. */
@@ -71,10 +71,10 @@ function roadsBlock(lang: Lang, roads: readonly RoadCounts[]): string {
 }
 
 /** The long closures' block: nothing when there are none. */
-export const longBlock = (lang: Lang, r: Asked, now: Date): string =>
+export const longBlock = (lang: Lang, r: Asked<ListRead>, now: Date): string =>
   askedHtml(r, subhead(BLOCKS_COPY[lang].state.longHead) + failedP(BLOCKS_COPY[lang].state.sectionFailed), (a) => longHtml(lang, a, now));
 
-function longHtml(lang: Lang, r: BlockRead, now: Date): string {
+function longHtml(lang: Lang, r: ListRead, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   const rows = longClosures(r, now).map((c) => {
     // the publisher's title on the German page; without one ViaFrei's own word, else the page's word for a closure
@@ -82,7 +82,7 @@ function longHtml(lang: Lang, r: BlockRead, now: Date): string {
     const published = showsOriginal(lang) && c.headline !== null ? `<span lang="de">${esc(c.headline)}</span>` : "";
     return rowHtml(lang, c, [own === null ? published : esc(own), esc(fill(t.since, { t: berlinWhen(lang, c.since, now) }))]);
   });
-  return rows.length === 0 ? "" : `${subhead(t.longHead)}<ol class="statepage__long">${rows.join("")}</ol>`;
+  return rows.length === 0 ? cutNote(lang, r) : `${subhead(t.longHead)}<ol class="statepage__long">${rows.join("")}</ol>${cutNote(lang, r)}`;
 }
 
 export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Date): string {

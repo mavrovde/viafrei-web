@@ -54,7 +54,7 @@ export function stationChips(lang: Lang, r: StationTopRow): string {
   return chip("cancelled", c.cancelled, r.cancelled) + chip("late", c.late, r.late) + chip("alerts", c.alerts, r.alerts) + chip("lifts", c.lifts, r.liftsOut);
 }
 
-/** The catalogue's count from GET /v1/catalogue/stations; null without one. */
+/** The catalogue's count from GET /v1/catalogue/stations; null without one: the button then names no number, and leads to the list all the same. */
 export function totalOf(r: BlockRead | null): number | null {
   const n = r !== null && isObj(r.data) ? r.data["total"] : undefined;
   return typeof n === "number" && Number.isInteger(n) && n >= 0 ? n : null;

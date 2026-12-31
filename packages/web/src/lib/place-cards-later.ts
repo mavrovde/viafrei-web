@@ -39,7 +39,7 @@ import { isEnergySlug } from "../site/energy.js";
 import { isStationSlug } from "../site/stations.js";
 import type { ApiCache, TellDeadline } from "../api/cache.js";
 import { cardsCut, PLACE_CARDS_DEADLINE } from "../api/place-cards.js";
-import { withDeadline } from "./fill.js";
+import { readOrNull, readWithin } from "./failed-reads.js";
 import { currentAgentClass } from "./agent-class.js";
 import { approvedAgentAsks, asksWithoutFetchMetadata, personAsks } from "./fuel-refresh.js";
 import { fuelAnswer } from "./fuel-fragment.js";
@@ -144,7 +144,7 @@ export function cardsLaterAskOf(url: URL): CardsLaterAsk | null {
 
 /** The document's around block when its cards are left to the browser: their frames, no read but the point's Gemeinde the page already holds. */
 export async function cardsLaterArea(a: CardsLaterAsk, place: Promise<PointGemeinde | null> | PointGemeinde | null, signing: CardsLaterSigning = {}): Promise<ObjectArea> {
-  const g = await Promise.resolve(place).catch(() => null);
+  const g = await readOrNull("/v1/location", Promise.resolve(place));
   return { kind: "ok", html: placeCardFramesHtml(a.lang, cardsLaterSignedQuery(a, signing), { label: a.label, ...(g === null ? {} : { pageSlug: g.slug }) }) };
 }
 
@@ -186,10 +186,10 @@ async function renderCards(cache: ApiCache, a: CardsLaterAsk, o: RenderOptions, 
   // one deadline over all of it: the point's Gemeinde, the wait for the permits, the call, the stops' links
   const endsAt = Date.now() + o.timeoutMs;
   const left = (): number => Math.max(1, endsAt - Date.now());
-  const place = withDeadline(gemeindeOfPoint(cache, a.lang, a.at, { timeoutMs: o.timeoutMs, nearest: true, ...lane }), Math.min(PLACE_WAIT_MS, o.timeoutMs), null);
+  const place = readWithin("/v1/location", gemeindeOfPoint(cache, a.lang, a.at, { timeoutMs: o.timeoutMs, nearest: true, ...lane }), Math.min(PLACE_WAIT_MS, o.timeoutMs));
   const bundled = (g: PointGemeinde | null): Promise<PlaceCardReads> => readPlaceCardsBundle(cache, a.lang, a.at, { timeoutMs: left(), tell: TELL, ...lane, ...(g === null ? {} : { placeId: g.slug, town: g.label }) });
   // a bundle another request runs (joined) may end after this deadline: this one is then no card, asked again
-  const reads = place.then((g) => withDeadline(bundled(g), left(), NO_READS));
+  const reads = place.then(async (g) => (await readWithin("/v1/place-cards", bundled(g), left())) ?? NO_READS);
   const own = a.own === undefined ? {} : a.kind === "charging" ? { ownCharging: { slug: a.own } } : a.kind === "station" ? { ownStation: a.own } : {};
   const station = a.kind === "station" ? { open: STATION_CARDS_OPEN, chargingFilter: chargingFilterOf(new URLSearchParams(a.ev ?? "")) } : {};
   const area = await placeCardsArea(cache, a.lang, a.at, a.label, { timeoutMs: o.timeoutMs, endsAt, place, ...own, ...station, reads, ...(o.now === undefined ? {} : { now: o.now() }) });

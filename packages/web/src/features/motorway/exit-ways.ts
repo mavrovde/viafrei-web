@@ -1,5 +1,6 @@
 /** An exit page's two directions (`#exit-ways`, `getMotorwayExit`), in the road's first items' place in the first block. */
 import { esc } from "@viafrei/design";
+import { askedHtml } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { distanceText } from "../../blocks/place-fuel.js";
@@ -84,15 +85,22 @@ function wayHtml(lang: Lang, w: ExitWay, v: ExitWays, whole: boolean): string {
 /**
  * An exit page's two directions (today's `#exit-ways`): per carriageway, headed by where it runs, up to three events
  * within the answer's reach of the junction with where each lies, a link to the rest, and the next stop ahead; "the
- * traffic cannot be read" when the operator's lists were not read. Nothing when the read failed. `whole`: these are all
+ * traffic cannot be read" when the operator's lists were not read, and alone where the exit's answer did not come. `whole`: these are all
  * the reports the page lists, so a direction without one may say that nothing is reported on it.
  */
 export function exitWaysHtml(lang: Lang, r: BlockRead | null, whole = true): string {
-  const v = exitWaysOf(r?.data);
-  if (v === null) return "";
+  const c = BLOCKS_COPY[lang].mw.exitWays;
+  const unread = `<p class="exitways__unread">${esc(c.unread)}</p>`;
+  return askedHtml(r, `<section id="exit-ways">${unread}</section>`, (a) => {
+    const v = exitWaysOf(a.data);
+    return v === null ? "" : waysHtml(lang, v, whole, v.read ? "" : unread);
+  });
+}
+
+function waysHtml(lang: Lang, v: ExitWays, whole: boolean, unread: string): string {
   const c = BLOCKS_COPY[lang].mw.exitWays;
   return (
-    `<section id="exit-ways" aria-labelledby="exit-ways-h"><h2 class="exitways__h" id="exit-ways-h">${esc(fill(c.head, { d: distanceText(lang, v.aroundM) }))}</h2>${v.read ? "" : `<p class="exitways__unread">${esc(c.unread)}</p>`}` +
+    `<section id="exit-ways" aria-labelledby="exit-ways-h"><h2 class="exitways__h" id="exit-ways-h">${esc(fill(c.head, { d: distanceText(lang, v.aroundM) }))}</h2>${unread}` +
     `<div class="exitways__cols">${v.ways.map((w) => wayHtml(lang, w, v, whole)).join("")}</div></section>`
   );
 }

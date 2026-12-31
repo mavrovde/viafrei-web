@@ -2,6 +2,7 @@
  * The kinds read from viafrei-api, each within its own deadline and never waited for past it: a late kind is left out
  * of THAT answer and said ("some results not shown").
  */
+import { readWithin } from "../../lib/failed-reads.js";
 import type { Lang } from "../../site/pages.js";
 import { creditsHtml } from "./credits.js";
 import { attributed, type Group, type Results, shownOf, type SourcedHit } from "./hit.js";
@@ -13,7 +14,7 @@ import { findPlaces, PLACE_LIST_KINDS } from "./place-list.js";
 import { parseSearchQuery, type SearchQuery } from "./query.js";
 import { findRoads } from "./roads.js";
 import { findStations, readStationPoints } from "./stations.js";
-import { inTime, need, readHeldMotorways, type SearchApi } from "./store.js";
+import { need, readHeldMotorways, type SearchApi } from "./store.js";
 
 /** What a source found of its kinds, and those of them a part of it could not answer. */
 type Found = Partial<Record<SearchedKind, readonly SourcedHit[]>> & { readonly missing?: readonly SearchedKind[] };
@@ -56,7 +57,7 @@ export async function searchApi(lang: Lang, raw: string, ask: SearchAsk, o: Sear
   if (q === null) return null;
   const ms = deadlineOf(ask, o);
   const sources = sourcesOf(lang, q, ask, o, ms);
-  const answers = await Promise.all(sources.map(async ({ kinds, find }) => ({ kinds, found: await inTime(find(), ms) })));
+  const answers = await Promise.all(sources.map(async ({ kinds, find }) => ({ kinds, found: await readWithin(`search ${kinds.join(" ")}`, find(), ms) })));
   const { groups, partial } = groupsOf(answers, ask);
   return { groups, partial, credits: creditsHtml(lang, groups.flatMap((g) => g.hits)) };
 }

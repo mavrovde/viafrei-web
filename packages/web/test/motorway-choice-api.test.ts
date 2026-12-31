@@ -5,6 +5,8 @@
  * card cut from the API's road page; a card's no-script pager (the API's cursor), a search, the type filter and the
  * charging filter (`listMotorwayCharging`'s proposed parameters) on a stretch; an old location-code stretch address.
  */
+import { inApiProblems, newApiProblems } from "../src/lib/api-problems.js";
+import { failedReadsOf } from "../src/lib/failed-reads.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache, type ApiCache, type CachedReadOptions } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
@@ -289,11 +291,11 @@ describe("the stretch page's pager, search and filters from the API", () => {
   });
 
   it("web 0.12.11: a page asked ahead that fails is read again along the chain; one asked ahead and not taken is given up", async () => {
-    const road = (jump: boolean, failOnce: string | null) => {
+    const road = (jump: boolean, failOnce: string | null, always = false) => {
       let failed = false;
       return (url: URL): MockReply => {
         const c = url.searchParams.get("cursor");
-        if (c !== null && c === failOnce && !failed) {
+        if (c !== null && c === failOnce && (always || !failed)) {
           failed = true;
           return problem(503, "unavailable");
         }
@@ -312,6 +314,13 @@ describe("the stretch page's pager, search and filters from the API", () => {
     const flaky = setup({ getMotorwayConditions: road(false, "4") });
     expect(ids(await readConditionsPages(flaky.cache, "de", { road: "A3", limit: 2 }, 10, { concurrency: 4 }))).toEqual(["r0", "r1", "r2", "r3", "r4", "r5", "r6"]);
     expect(condCalls(flaky.m).filter((q) => q["cursor"] === "4")).toHaveLength(2);
+    // the page lacks a part, and says so in the log, only where the chain had no answer either
+    const failedOf = async (always: boolean): Promise<unknown> => {
+      const request = newApiProblems();
+      await inApiProblems(request, () => readConditionsPages(setup({ getMotorwayConditions: road(false, "4", always) }).cache, "de", { road: "A3", limit: 2 }, 10, { concurrency: 4 }));
+      return failedReadsOf(request);
+    };
+    expect([await failedOf(false), await failedOf(true)]).toEqual([undefined, { "/v1/motorways/{road}/conditions": { "status 503": 1 } }]);
     // the chain leaves the guesses after page 2 (its cursor 5): the guesses of 4 and 6 are given up (their signals), the
     // taken one is not
     const odd = setup({ getMotorwayConditions: road(true, null) });

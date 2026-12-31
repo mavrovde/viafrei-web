@@ -156,8 +156,10 @@ export const SETTING_SPECS = {
   sourcesRefreshMs: { env: "WEB_SOURCES_REFRESH_MS", def: 600_000, kind: "int", min: 60_000, max: 6_000_000, usedIn: "site/source-list.ts `SOURCES_REFRESH_MS`", doc: "How often the list of the credited sources is asked of the API (/v1/sources): a source it newly lists stands on the site after at most this long, with no build. A failed ask keeps the last good list." },
   sourcesRetryMs: { env: "WEB_SOURCES_RETRY_MS", def: 60_000, kind: "int", min: 6_000, max: 600_000, usedIn: "site/source-list.ts `SOURCES_RETRY_MS`", doc: "How soon the list of the sources is asked again after an ask that failed or an answer that is no such list." },
   sourcesLeast: { env: "WEB_SOURCES_LEAST", def: 50, kind: "int", min: 5, max: 500, usedIn: "site/source-list.ts `SOURCES_LEAST`", doc: "An answer with fewer sources than this is refused as no list of ours: the last good list stays." },
-  newsPageLimit: { env: "WEB_NEWS_PAGE_LIMIT", def: 100, kind: "int", min: 10, max: 1000, usedIn: "blocks/news-traffic.ts `NEWS_PAGE_LIMIT`", doc: "Closures asked per page of the news read." },
-  newsMaxPages: { env: "WEB_NEWS_MAX_PAGES", def: 3, kind: "int", min: 1, max: 30, usedIn: "blocks/news-traffic.ts `NEWS_MAX_PAGES`", doc: "Pages of the news read at most." },
+  newsPageLimit: { env: "WEB_NEWS_PAGE_LIMIT", def: 100, kind: "int", min: 10, max: 1000, usedIn: "blocks/news-traffic.ts `NEWS_PAGE_LIMIT`", doc: "Closures asked per read of the news." },
+  newsMaxPages: { env: "WEB_NEWS_MAX_PAGES", def: 3, kind: "int", min: 1, max: 30, usedIn: "blocks/news-traffic.ts `NEWS_MAX_PAGES`", doc: "Reads of the news' closures at most; a list not read to its end says that entries may be missing." },
+  longListMs: { env: "WEB_LONG_LIST_MS", def: 1000, kind: "int", min: 250, max: 10_000, usedIn: "blocks/long-list.ts `readLongList`", doc: "How long after its start a list longer than one answer (the news' closures, a Land's jams, works and closures) may still be read on, all its later reads together; what is not read by then is said to be missing. The first read has the page's own deadline." },
+  stateListReads: { env: "WEB_STATE_LIST_READS", def: 3, kind: "int", min: 1, max: 10, usedIn: "features/state/read.ts `listOf`", doc: "Reads at most of each list a Land page chooses from (the longest jams, the week's works, the oldest closures), 100 reports each; a list not read to its end says that entries may be missing." },
   roadFactsFreshMs: { env: "WEB_ROAD_FACTS_FRESH_MS", def: 3_600_000, kind: "int", min: 360_000, max: 36_000_000, usedIn: "api/cache/site-rules.ts `SITE_CACHE_RULES`", doc: "What lies on a Bundes- or Landesstraße, without its filling stations (they are never kept): served without asking for this long; past it the old copy answers while a new one is asked for." },
   roadFactsMaxStaleMs: { env: "WEB_ROAD_FACTS_MAX_STALE_MS", def: 86_400_000, kind: "int", min: 8_640_000, max: 86_400_000, usedIn: "api/cache/site-rules.ts `SITE_CACHE_RULES`", doc: "What lies on a Bundes- or Landesstraße: the oldest copy a page shows; a day at most, by the licence ruling that lets the site keep it." },
   roadFactsReadMs: { env: "WEB_ROAD_FACTS_READ_MS", def: 600, kind: "int", min: 60, max: 6000, usedIn: "blocks/road-page.ts `ROAD_FACTS_READ_MS`", doc: "How long a person's road page waits for the road's facts and the road list when the site holds neither; the read runs on for the next view. A verified crawler's page waits through its own budget." },
@@ -308,7 +310,7 @@ export const READ_DEADLINES: readonly SettingKey[] = [
   "searchPageTimeoutMs", "placePageBudgetMs", "pageBudgetMs", "crawlerPageBudgetMs", "readTimeoutCeilingMs",
   "searchSuggestDeadlineMs", "searchResultsDeadlineMs", "liveMapReadMs", "roadFactsReadMs", "headerSuggestTimeoutMs", "essentialMinAttemptMs",
   "placeAsksSsrMs", "placeAsksFillMs", "tileTimeoutMs", "placeTimeoutMs", "cardRetryTimeoutMs",
-  "sidDeadlineMs", "panelDeadlineMs", "motorwayWholeListBudgetMs", "cardsMinMs", "aroundMinMs",
+  "sidDeadlineMs", "panelDeadlineMs", "longListMs", "motorwayWholeListBudgetMs", "cardsMinMs", "aroundMinMs",
 ];
 /** Metres in one degree of latitude, and of longitude on the equator (the WGS 84 mean, rounded up). */
 const METRES_PER_DEG = 111_320;

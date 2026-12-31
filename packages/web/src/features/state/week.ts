@@ -13,7 +13,8 @@ import { entryHtml } from "../situation/entry.js";
 import type { Situation } from "../situation/situation.js";
 import { familiesOfSituation, sourcesOfSituation } from "../situation/sources.js";
 import { landName } from "../../shared/lands.js";
-import { failedP, foot, link, noneP, subhead } from "./parts.js";
+import { cutNote, failedP, foot, link, noneP, subhead } from "./parts.js";
+import type { ListRead } from "./read.js";
 import { SHORT_TERM_PLANS, STATE_LIMITS } from "./rules.js";
 import { byRoad } from "./situations.js";
 
@@ -33,11 +34,13 @@ export function weekOf(r: BlockRead | null, now: Date): readonly Situation[] | n
  * Every planned works of the week, the first five open, the rest in a fold; each the shared entry (its start in the
  * entry's own words); the short-term plans' note under a list that holds one. A read that failed says so; none says none.
  */
-export function weekBlock(lang: Lang, code: string, r: BlockRead | null, now: Date): string {
+export function weekBlock(lang: Lang, code: string, r: ListRead | null, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
   const head = subhead(t.weekHead);
   const works = weekOf(r, now);
   if (r === null || works === null) return head + failedP(t.sectionFailed);
+  // a list not read to its end is not said to be empty
+  if (works.length === 0 && r.cut === true && !gapIn(r)) return head + cutNote(lang, r);
   if (works.length === 0) return head + noneP(isQuiet(lang, { gap: gapIn(r) }) ? fillHtml(t.weekNone, { land: nameHtml(landName(lang, code)) }) : esc(BLOCKS_COPY[lang].gap.note));
   const rows = works.map((x) => {
     const road = roadOf(x);
@@ -48,5 +51,5 @@ export function weekBlock(lang: Lang, code: string, r: BlockRead | null, now: Da
   const rest = rows.slice(STATE_LIMITS.week);
   const fold = rest.length === 0 ? "" : `<details class="pcard__more statepage__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: rows.length }))}</summary>${list(rest)}</details>`;
   const note = works.some((x) => x.sourceFamily === SHORT_TERM_PLANS) ? ownNotesHtml(lang, [{ html: esc(t.akd.note), german: BLOCKS_COPY.de.state.akd.note }]) : "";
-  return head + list(rows.slice(0, STATE_LIMITS.week)) + fold + limitsUnsaidHtml(lang, works) + note + foot(lang, r, new Set(works.flatMap(familiesOfSituation)));
+  return head + list(rows.slice(0, STATE_LIMITS.week)) + fold + cutNote(lang, r) + limitsUnsaidHtml(lang, works) + note + foot(lang, r, new Set(works.flatMap(familiesOfSituation)));
 }

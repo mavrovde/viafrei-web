@@ -72,7 +72,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     const cache = cacheOf(slowApi(10, calls), { limiter });
     // a person's read: waits CEILING - LIMITER_MIN_START_MS for the permit, then fails unstarted
     const p0 = Date.now();
-    expect(await cache.get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: CRAWLER_MS, first: true })).toEqual({ state: "error" });
+    expect(await cache.get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: CRAWLER_MS, first: true })).toMatchObject({ state: "error" });
     expect(Date.now() - p0).toBeLessThan(CEILING);
     // a verified crawler's same read: waits for the permit (past the ceiling) and is answered
     const c0 = Date.now();
@@ -89,7 +89,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     const calls = { n: 0, aborted: 0 };
     const cache = cacheOf(slowApi(CRAWLER_MS * 2, calls));
     const t0 = Date.now();
-    expect(await withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: CRAWLER_MS }))).toEqual({ state: "error" });
+    expect(await withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: CRAWLER_MS }))).toMatchObject({ state: "error" });
     expect(Date.now() - t0).toBeGreaterThanOrEqual(CEILING - 20);
     expect(Date.now() - t0).toBeLessThan(CEILING + 150);
     expect(calls).toEqual({ n: 1, aborted: 1 });
@@ -139,7 +139,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
       const calls = { n: 0, aborted: 0 };
       const cache = cacheOf(slowApi(CRAWLER_MS * 2, calls));
       const t0 = Date.now();
-      expect(await withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,4" }, { timeoutMs: CRAWLER_MS, first: true }))).toEqual({ state: "error" });
+      expect(await withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,4" }, { timeoutMs: CRAWLER_MS, first: true }))).toMatchObject({ state: "error" });
       expect(Date.now() - t0).toBeLessThan(CRAWLER_MS + 150);
       expect(calls).toEqual({ n: 1 + CRAWLER_READ_RETRIES, aborted: 1 + CRAWLER_READ_RETRIES });
       expect(again().map((l) => l["count"])).toEqual(Array.from({ length: CRAWLER_READ_RETRIES }, (_, i) => i + 1));
@@ -150,7 +150,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
       const cache = cacheOf(slowApi(CRAWLER_MS * 2, calls));
       // past the ceiling (so the crawler's longer wait applies), with less than the limiter's least start after one call
       const budget = CEILING + LIMITER_MIN_START_MS / 2;
-      expect(await withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,9" }, { timeoutMs: budget, first: true }))).toEqual({ state: "error" });
+      expect(await withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "1,9" }, { timeoutMs: budget, first: true }))).toMatchObject({ state: "error" });
       expect(calls).toEqual({ n: 1, aborted: 1 });
       expect(again()).toEqual([]);
     });
@@ -165,7 +165,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
       const waiting = [limiter.acquire("card", CRAWLER_MS), limiter.acquire("card", CRAWLER_MS)];
       expect(limiter.stats()).toMatchObject({ inFlight: 1, queued: 2 });
       // its call ends unanswered: the permit goes to the queue, one read still waits, so the crawler's read is not asked again
-      expect(await read).toEqual({ state: "error" });
+      expect(await read).toMatchObject({ state: "error" });
       expect(calls).toEqual({ n: 1, aborted: 1 });
       expect(again()).toEqual([]);
       for (const w of waiting) (await w)?.();
@@ -183,7 +183,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
       let asked = 0;
       const refusing: ApiFetch = () => (asked++, Promise.resolve({ status: 503, headers: { get: () => null }, json: () => Promise.resolve({ type: "https://api.viafrei.de/problems/unavailable" }) }));
       lines.length = 0;
-      expect(await withAgentClass("search", () => cacheOf(refusing).get("/v1/weather-risk", { at: "1,6" }, { timeoutMs: CRAWLER_MS, first: true }))).toEqual({ state: "error" });
+      expect(await withAgentClass("search", () => cacheOf(refusing).get("/v1/weather-risk", { at: "1,6" }, { timeoutMs: CRAWLER_MS, first: true }))).toMatchObject({ state: "error" });
       expect(asked).toBe(1);
       expect(again()).toEqual([]);
     });
@@ -192,7 +192,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
       for (const cls of [null, "crawler", "seo"] as const) {
         const calls = { n: 0, aborted: 0 };
         const cache = cacheOf(missesFirst(1, calls));
-        expect(await withAgentClass(cls, () => cache.get("/v1/weather-risk", { at: "1,7" }, { timeoutMs: CRAWLER_MS, first: true, essential: true })), String(cls)).toEqual({ state: "error" });
+        expect(await withAgentClass(cls, () => cache.get("/v1/weather-risk", { at: "1,7" }, { timeoutMs: CRAWLER_MS, first: true, essential: true })), String(cls)).toMatchObject({ state: "error" });
         expect(calls, String(cls)).toEqual({ n: 1, aborted: 1 });
       }
       expect(again()).toEqual([]);
@@ -217,10 +217,10 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     const calls = { n: 0, aborted: 0 };
     const cache = cacheOf(slowApi(CRAWLER_MS * 2, calls));
     const t0 = Date.now();
-    expect(await cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: CRAWLER_MS })).toEqual({ state: "error" });
+    expect(await cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: CRAWLER_MS })).toMatchObject({ state: "error" });
     expect(Date.now() - t0).toBeLessThan(CEILING + 150);
     const t1 = Date.now();
-    expect(await cache.get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: CEILING - 100 })).toEqual({ state: "error" });
+    expect(await cache.get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: CEILING - 100 })).toMatchObject({ state: "error" });
     expect(Date.now() - t1).toBeLessThan(CEILING);
     expect(calls).toEqual({ n: 2, aborted: 2 });
   });
@@ -233,7 +233,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     const crawler = withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "9,9" }, { timeoutMs: CRAWLER_MS, essential: true }));
     await new Promise((r) => setTimeout(r, 10));
     const t0 = Date.now();
-    expect(await cache.get("/v1/weather-risk", { at: "9,9" }, { timeoutMs: CEILING })).toEqual({ state: "error" });
+    expect(await cache.get("/v1/weather-risk", { at: "9,9" }, { timeoutMs: CEILING })).toMatchObject({ state: "error" });
     expect(Date.now() - t0).toBeLessThan(CEILING + 100);
     // the crawler's own read is not cut by the person's leaving
     expect((await crawler).state).toBe("fresh");
@@ -253,7 +253,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     const person = cache.get("/v1/weather-risk", { at: "7,7" }, { timeoutMs: CEILING });
     await new Promise((r) => setTimeout(r, 10));
     const crawler = withAgentClass("search", () => cache.get("/v1/weather-risk", { at: "7,7" }, { timeoutMs: CRAWLER_MS, essential: true }));
-    expect(await person).toEqual({ state: "error" });
+    expect(await person).toMatchObject({ state: "error" });
     // the person's miss is not the crawler's answer: it waits for its own permit and is answered
     expect((await crawler).state).toBe("fresh");
     await freed;
@@ -270,7 +270,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     await new Promise((r) => setTimeout(r, 20));
     expect(limiter.stats().queued).toBe(1);
     gone.abort();
-    expect(await crawler).toEqual({ state: "error" });
+    expect(await crawler).toMatchObject({ state: "error" });
     // left at the abort, long before the permit came back or its own deadline
     expect(Date.now() - t0).toBeLessThan(HOLD_MS);
     expect(limiter.stats().queued).toBe(0);
@@ -296,7 +296,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     // its call, with a free permit, still ends at the ceiling
     const slow = cacheOf(slowApi(CRAWLER_MS * 2, calls));
     const t1 = Date.now();
-    expect(await slow.get("/v1/weather-risk", { at: "4,5" }, { timeoutMs: CRAWLER_MS, waitMs: CRAWLER_MS })).toEqual({ state: "error" });
+    expect(await slow.get("/v1/weather-risk", { at: "4,5" }, { timeoutMs: CRAWLER_MS, waitMs: CRAWLER_MS })).toMatchObject({ state: "error" });
     expect(Date.now() - t1).toBeLessThan(CEILING + 150);
     expect(calls).toEqual({ n: 2, aborted: 1 });
   });
@@ -311,7 +311,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     await new Promise((r) => setTimeout(r, 20));
     expect(limiter.stats().queued).toBe(1);
     gone.abort();
-    expect(await read).toEqual({ state: "error" });
+    expect(await read).toMatchObject({ state: "error" });
     expect(Date.now() - t0).toBeLessThan(HOLD_MS);
     expect(limiter.stats().queued).toBe(0);
     await freed;
@@ -333,7 +333,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     expect(limiter.stats().queued).toBe(1);
     gone.abort();
     // the first leaves at once, with what a miss of its own would give
-    expect(await first).toEqual({ state: "error" });
+    expect(await first).toMatchObject({ state: "error" });
     await new Promise((r) => setTimeout(r, 10));
     // the shared read is still queued for the second
     expect(limiter.stats().queued).toBe(1);
@@ -348,7 +348,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     const only = withAgentClass("search", () => lone.get("/v1/weather-risk", { at: "6,9" }, opt), gone2.signal);
     await new Promise((r) => setTimeout(r, 10));
     gone2.abort();
-    expect(await only).toEqual({ state: "error" });
+    expect(await only).toMatchObject({ state: "error" });
     expect(l2.stats().queued).toBe(0);
     await f2;
     expect(calls).toEqual({ n: 1, aborted: 0 });
@@ -364,7 +364,7 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     await new Promise((r) => setTimeout(r, 20));
     expect(limiter.stats().queued).toBe(1);
     gone.abort();
-    expect(await read).toEqual({ state: "error" });
+    expect(await read).toMatchObject({ state: "error" });
     expect(Date.now() - t0).toBeLessThan(HOLD_MS);
     expect(limiter.stats().queued).toBe(0);
     await freed;
@@ -382,9 +382,9 @@ describe("a verified crawler's read waits through its own budget (crawlerWaitMs)
     await new Promise((r) => setTimeout(r, 10));
     const t0 = Date.now();
     const patient = cache.get("/v1/weather-risk", { at: "8,8" }, { timeoutMs: CEILING * 3, waitMs: CEILING * 3, first: true });
-    expect(await person).toEqual({ state: "error" });
+    expect(await person).toMatchObject({ state: "error" });
     // its own read after the person's miss waits no longer than what was left of its wait, not until the permit is back
-    expect(await patient).toEqual({ state: "error" });
+    expect(await patient).toMatchObject({ state: "error" });
     expect(Date.now() - t0).toBeLessThan(CEILING * 4);
     release();
     expect(calls).toEqual({ n: 0, aborted: 0 });

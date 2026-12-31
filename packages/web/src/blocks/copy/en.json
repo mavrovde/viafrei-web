@@ -1274,6 +1274,7 @@
       "hgv": "HGV",
       "unnamed": "place without a street",
       "moreTown": "Further entries of the official list, not shown here: {n}",
+      "townUnread": "This municipality's list of speed checks could not be read just now.",
       "direction": "direction {d}",
       "stale": "data from {year}, over a year old",
       "yearly": "according to the yearly statistics for {year}",
@@ -2286,7 +2287,8 @@
   },
   "gap": {
     "note": "Not every source has answered just now: closures and other reports may be missing here.",
-    "partial": "Not every source is included here: entries may be missing."
+    "partial": "Not every source is included here: entries may be missing.",
+    "cut": "This list is not complete: more entries may be missing here."
   },
   "hazards": {
     "thunderstorm": "Thunderstorm",

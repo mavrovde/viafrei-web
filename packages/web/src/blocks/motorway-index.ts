@@ -230,6 +230,7 @@ function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: IndexQuery
   // the sums say "none" of a kind, so they stand only over an answer that lacks no source
   const summary = query.q === "" && current && !lacksSources(x.list) ? summaryOf(rows) : null;
   const description = summary === null ? null : indexDescriptionOf(lang, summary);
+  // without the map's lines there is no map and no word of it: the list below holds every road with its counts
   const map = x.map === null ? "" : liveMapHtml(lang, x.map, { id: LIVE_MAP_INDEX_ID, frame: null, title: BLOCKS_COPY[lang].lmap.mapTitle, heading: true, order: listed.map((r) => r.road) });
   const thumb = map === "" ? "" : `<a class="motorway__thumb" href="#mw-ov-h" aria-label="${esc(c.extras.mapHead)}"><svg viewBox="0 0 ${String(VG2500.width)} ${String(VG2500.height)}" aria-hidden="true" focusable="false"><use href="#mw-ov-g"/></svg></a>`;
   const described = description === null ? "" : ` data-description="${esc(description)}"`;

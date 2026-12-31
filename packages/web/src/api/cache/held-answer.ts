@@ -34,5 +34,5 @@ function partsNow(rule: CacheRule, parts: Parts | undefined, now: number): { rea
 /** A copy handed on as `state`, with its age and its parts. */
 export const copyAnswer = (state: "fresh" | "stale", e: Copy, rule: CacheRule, now: number): CachedAnswer<unknown> => ({ state, envelope: e.envelope, ageMs: now - e.storedAt, ...partsNow(rule, e.parts, now) });
 
-/** A read that did not answer in time: the copy held within the rule's stale time, else an error. */
-export const missedAnswer = (e: Copy | undefined, rule: CacheRule, now: number): CachedAnswer<unknown> => (e !== undefined && now - e.storedAt <= rule.maxStaleMs ? copyAnswer("stale", e, rule, now) : { state: "error" });
+/** A read that did not answer in time, or was given up (`why`): the copy held within the rule's stale time, else an error. */
+export const missedAnswer = (e: Copy | undefined, rule: CacheRule, now: number, why: "deadline" | "given-up" = "deadline"): CachedAnswer<unknown> => (e !== undefined && now - e.storedAt <= rule.maxStaleMs ? copyAnswer("stale", e, rule, now) : { state: "error", why });

@@ -19,7 +19,7 @@ import { esc, jumpLinks, LAND_KEYS, landNameOf, PAGE_HEAD_COPY, raw, statusLine,
 import type { ApiCache } from "../api/cache.js";
 import { currentAgentClass } from "../lib/agent-class.js";
 import { noteApiProblem, ROAD_FACTS_UNREAD } from "../lib/api-problems.js";
-import { withDeadline } from "../lib/fill.js";
+import { readWithin } from "../lib/failed-reads.js";
 import { roadIsLasting } from "../lib/road-list.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
@@ -405,7 +405,7 @@ export const roadIsIndexable = (listed: boolean | null, permanent: boolean | nul
  * A read beside the page's reports: a person's page waits `ROAD_FACTS_READ_MS` for it at most, then does without it (the
  * read runs on, and the next view finds its answer held); a verified crawler's waits as long as its page may.
  */
-const besideReports = <T>(p: Promise<T>, missed: T): Promise<T> => (currentAgentClass() === "search" ? p : withDeadline(p, ROAD_FACTS_READ_MS, missed));
+const besideReports = <T>(operation: string, p: Promise<T>): Promise<T | null> => (currentAgentClass() === "search" ? p : readWithin(operation, p, ROAD_FACTS_READ_MS));
 
 /** One road's page by its canonical id; an answer under another id is a move to it. */
 export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: RoadPageOptions = {}): Promise<RoadRead> {
@@ -416,11 +416,11 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: R
   // the page's own read (`first`): it starts before every card read when calls queue, as a station's, a place's or a
   // motorway's own does; in the card lane it waited behind other pages' cards and failed at its deadline (a 503)
   const answerP = cache.get<unknown>(ROAD_SITUATIONS_PATH, { ...road, limit: ROAD_SITUATIONS_READ }, { apiLang: apiLangOf(lang), first: true, ...t });
-  const factsP = besideReports(cache.get<unknown>(ROAD_FACTS_PATH, road, { apiLang: apiLangOf(lang), first: true, ...t }), { state: "error" });
+  const factsP = besideReports(ROAD_FACTS_PATH, cache.get<unknown>(ROAD_FACTS_PATH, road, { apiLang: apiLangOf(lang), first: true, ...t }));
   // the live map's two reads, the index's, the Land's and the home's (kept and shared): asked after the road's own and
   // beside it, dropped past the map's budget, never waited for by a page whose road read failed
   const liveP = readLiveMapWithin(cache, lang, LIVE_MAP_READ_MS, t);
-  const listedP = o.catalogue === undefined ? null : besideReports(roadIsLasting(o.catalogue, id, o.timeoutMs), null);
+  const listedP = o.catalogue === undefined ? null : besideReports("/v1/catalogue/{kind} roads", roadIsLasting(o.catalogue, id, o.timeoutMs));
   const answer = await answerP;
   // a road no reading names is a 200 with an empty list, its page
   if (answer.state !== "fresh" && answer.state !== "stale") return toldBy(answer);
@@ -431,8 +431,9 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: R
   const read: BlockRead = { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
   const m = roadPageModel(read, o.now?.() ?? new Date(Date.parse(meta.generatedAt) + answer.ageMs));
   if (m === null) return { state: "untold" };
-  const [live, listed, factsAnswer] = await Promise.all([liveP, listedP, factsP]);
-  const facts = roadFactsOf(blockReadOf(factsAnswer));
+  const [live, listed, factsRead] = await Promise.all([liveP, listedP, factsP]);
+  const factsAnswer = factsRead ?? { state: "error" as const, why: "late" as const };
+  const facts = roadFactsOf(blockReadOf(ROAD_FACTS_PATH, factsAnswer));
   // the API's own 404: the road has no point in the location-code list and no stored message, so nothing lasting
   const none = "said" in factsAnswer;
   // facts missing for any other reason: counted on the page's log line, which also keeps this render from being the

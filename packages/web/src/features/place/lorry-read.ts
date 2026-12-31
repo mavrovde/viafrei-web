@@ -1,4 +1,5 @@
 /** The read of the lorry card. */
+import { creditsOfReads } from "../../blocks/long-list.js";
 import type { ApiCache } from "../../api/cache.js";
 import { type BlockRead, readBlock, withRows } from "../../blocks/common.js";
 import { SETTINGS } from "../../lib/settings.js";
@@ -76,6 +77,5 @@ export function mergedRows(a: BlockRead | null, b: BlockRead | null): BlockRead 
   const head = a;
   const rows = reads.flatMap((x) => x.data as unknown[]);
   const dist = (x: unknown): number => (isObj(x) && typeof x["distanceM"] === "number" ? x["distanceM"] : Number.POSITIVE_INFINITY);
-  const attribution = reads.flatMap((x) => x.meta.attribution).filter((x, i, all) => all.findIndex((y) => y.family === x.family && y.text === x.text) === i);
-  return { ...head, data: [...rows].sort((x, y) => dist(x) - dist(y)), meta: { ...head.meta, attribution }, stale: reads.some((x) => x.stale) };
+  return { ...head, data: [...rows].sort((x, y) => dist(x) - dist(y)), meta: { ...head.meta, attribution: creditsOfReads(reads) }, stale: reads.some((x) => x.stale) };
 }

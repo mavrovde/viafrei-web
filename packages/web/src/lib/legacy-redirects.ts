@@ -53,7 +53,7 @@ import { logLine } from "./log.js";
 import { readBlock } from "../blocks/common.js";
 import { choiceJunctionsOf, choiceOf } from "./motorway-choice.js";
 import { motorwayViewQuery } from "./motorway.js";
-import { withDeadline } from "./fill.js";
+import { withDeadline } from "./read-deadline.js";
 import type { NoPage } from "./page-answer.js";
 import { budgetFrom, budgetLeft, withinBudget } from "./page-budget.js";
 

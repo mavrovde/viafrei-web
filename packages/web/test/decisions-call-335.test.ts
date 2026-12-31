@@ -38,7 +38,7 @@ describe("one call", () => {
     const t = caller({ waits: 1000 - LIMITER_LATE_START_MS });
     const r = t.c.read(ASK);
     await settle(1000);
-    expect([await r, t.c.calls(), t.held(), t.answers]).toEqual([{ kind: "fail", limiter: true }, 0, 0, [false]]);
+    expect([await r, t.c.calls(), t.held(), t.answers]).toEqual([{ kind: "fail", why: "limiter", limiter: true }, 0, 0, [false]]);
     const intime = caller({ waits: 999 - LIMITER_LATE_START_MS });
     void intime.c.read(ASK);
     await settle(960);
@@ -52,14 +52,14 @@ describe("one call", () => {
     await settle(50);
     stop.abort();
     await settle(50);
-    expect([await r, t.c.calls(), t.held(), t.answers]).toEqual([{ kind: "fail" }, 0, 0, [false]]);
+    expect([await r, t.c.calls(), t.held(), t.answers]).toEqual([{ kind: "fail", why: "given-up" }, 0, 0, [false]]);
     const sent = caller();
     const later = new AbortController();
     const s = sent.c.read({ ...ASK, stop: later.signal });
     await settle();
     later.abort();
     await settle();
-    expect([await s, sent.held()]).toEqual([{ kind: "fail" }, 0]);
+    expect([await s, sent.held()]).toEqual([{ kind: "fail", why: "given-up" }, 0]);
   });
 
   it("reads a body once, as fetch lets it, and keeps the length it came in", async () => {
@@ -93,27 +93,27 @@ describe("one call", () => {
   it("one refused by the limiter is never sent", async () => {
     const t = caller();
     const c = createCaller({ fetchImpl: t.fetchImpl, env: {}, limiter: { ...t.limiter, acquire: () => Promise.resolve(null) }, bodiesOpenMax: 2, trim: undefined });
-    expect([await c.read(ASK), c.calls()]).toEqual([{ kind: "fail", limiter: true }, 0]);
+    expect([await c.read(ASK), c.calls()]).toEqual([{ kind: "fail", why: "limiter", limiter: true }, 0]);
   });
 
   it("no answer by its deadline is a missed one, before the head or in the body; an answer that cannot be read is none", async () => {
     const late = caller();
     const r = late.c.read(ASK);
     await settle(1000);
-    expect(await r).toEqual({ kind: "fail", unanswered: true });
+    expect(await r).toEqual({ kind: "fail", why: "deadline", unanswered: true });
     const refused = caller();
     const f = refused.c.read(ASK);
     await settle();
     refused.calls[0]!.fail();
-    expect(await f).toEqual({ kind: "fail", unanswered: true });
+    expect(await f).toEqual({ kind: "fail", why: "unreachable", unanswered: true });
     const body = async (text: () => Promise<string>, ms: number): Promise<unknown> => {
       const c = createCaller({ fetchImpl: () => Promise.resolve({ ...say(), text }), env: {}, limiter: open().limiter, bodiesOpenMax: 2, trim: undefined });
       const read = c.read(ASK);
       await settle(ms);
       return read;
     };
-    expect(await body(() => new Promise((_, no) => setTimeout(() => no(new Error("aborted")), 1001)), 1001)).toEqual({ kind: "fail", unanswered: true });
-    expect(await body(() => Promise.resolve("<html>"), 0)).toEqual({ kind: "fail" });
+    expect(await body(() => new Promise((_, no) => setTimeout(() => no(new Error("aborted")), 1001)), 1001)).toEqual({ kind: "fail", why: "deadline", unanswered: true });
+    expect(await body(() => Promise.resolve("<html>"), 0)).toEqual({ kind: "fail", why: "unreadable" });
   });
 
   it("tells its deadline when it has one to tell, and leaves no timer behind", async () => {
@@ -139,8 +139,8 @@ describe("one call", () => {
     const body = { type: "https://viafrei.de/problems/not-found" };
     expect([await said({ status: 404, body }), await said({ status: 410, body: {} }), await said({ status: 400, body }), await said({ status: 404, body, headers: { "content-type": "text/html" } })]).toEqual([{ kind: "gone", status: 404, problem: "not-found" }, { kind: "gone", status: 410, problem: null }, { kind: "gone", status: 400 }, { kind: "gone", status: 404 }]);
     // the API's refusal is no 404, so it names no problem of the read's
-    expect(await said({ status: 503, body })).toEqual({ kind: "fail" });
-    for (const none of [null, "text", 5, {}, []]) expect(await said({ body: none }), JSON.stringify(none)).toEqual({ kind: "fail" });
+    expect(await said({ status: 503, body })).toEqual({ kind: "fail", why: "status 503" });
+    for (const none of [null, "text", 5, {}, []]) expect(await said({ body: none }), JSON.stringify(none)).toEqual({ kind: "fail", why: "unreadable" });
   });
 
   it("an answer is measured by its own bytes, a trimmed one by what is left of it", async () => {

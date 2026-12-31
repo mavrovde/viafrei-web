@@ -1274,6 +1274,7 @@
       "hgv": "Lastbiler",
       "unnamed": "sted uden gade",
       "moreTown": "Øvrige poster på den officielle liste, ikke vist her: {n}",
+      "townUnread": "Kommunens liste over fartkontroller kunne ikke læses lige nu.",
       "direction": "retning {d}",
       "stale": "data fra {year}, over et år gamle",
       "yearly": "ifølge årsstatistikken for {year}",
@@ -2286,7 +2287,8 @@
   },
   "gap": {
     "note": "Ikke alle kilder har svaret lige nu: spærringer og andre meldinger kan mangle her.",
-    "partial": "Ikke alle kilder er med her: der kan mangle poster."
+    "partial": "Ikke alle kilder er med her: der kan mangle poster.",
+    "cut": "Denne liste er ikke fuldstændig: der kan mangle flere poster her."
   },
   "hazards": {
     "thunderstorm": "Tordenvejr",

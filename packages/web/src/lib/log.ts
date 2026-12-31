@@ -26,6 +26,8 @@ type LogFields = {
   readonly cache?: { readonly entries: number; readonly bytes: number; readonly budgetBytes: number; readonly oldSpaceBytes: number };
   /** The API's refusals a page met, by status and problem type (`lib/api-problems.ts`): only the fixed keys are written. */
   readonly problems?: Readonly<Record<string, number | undefined>>;
+  /** The API reads that did not answer, by operation and reason (`lib/failed-reads.ts`): on a page's line, or a line of their own. */
+  readonly failed?: Readonly<Record<string, Readonly<Record<string, number>>>>;
   /** An API cache's pinned entries at a refused pin (`ApiCache.pin`): the bytes pinned and their cap, bytes. */
   readonly pin?: { readonly pinnedBytes: number; readonly capBytes: number };
   /** An API cache's eviction line: of its evictions, those its route quota made (`ROUTE_QUOTA_PERCENT`). */
@@ -103,6 +105,7 @@ export function formatLogLine(level: LogLevel, fields: LogFields, message: strin
     const kept = Object.entries(fields.problems).filter((e): e is [string, number] => isApiProblemKey(e[0]) && typeof e[1] === "number");
     if (kept.length > 0) out["problems"] = Object.fromEntries(kept);
   }
+  if (fields.failed !== undefined) out["failed"] = fields.failed;
   if (fields.err !== undefined) out["err"] = serializeLogError(fields.err);
   out["msg"] = boundMessage(message);
   return `${JSON.stringify(out)}\n`;

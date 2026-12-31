@@ -38,3 +38,6 @@ export function foot(lang: Lang, r: BlockRead, families: ReadonlySet<string> | n
 
 /** The sources of a Land's road figures: the motorways' sweep, the districts' register, and every source of a report the answer lists. */
 export const roadFamilies = (r: BlockRead): ReadonlySet<string> => new Set([SWEEP, TOWN_REGISTER, ...reportsOf(r).map((x) => x.family)]);
+
+/** Under a list not read to its end (`blocks/long-list.ts`): entries may be missing. */
+export const cutNote = (lang: Lang, r: { readonly cut?: boolean }): string => (r.cut === true ? honestP(BLOCKS_COPY[lang].gap.cut) : "");

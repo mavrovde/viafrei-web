@@ -35,7 +35,7 @@ export async function roadFuelRoute(req: Request, o: { readonly cache: ApiCache;
   // the view's own read: the answer whole, and nothing of it held (`visitor`)
   const answer = await o.cache.get<unknown>("/v1/roads/{road}/facts", { road: q.road, ...(q.state === null ? {} : { state: q.state }) }, { apiLang: apiLangOf(lang), visitor: true, timeoutMs: o.timeoutMs });
   if ("said" in answer) return block("");
-  const read = blockReadOf(answer);
+  const read = blockReadOf("/v1/roads/{road}/facts", answer);
   if (read === null) return fuelAnswer(502, "");
   const c = BLOCKS_COPY[lang];
   const rows = objectsHtml(lang, read, objectsOf(read, "fuel"), c.mw.amenity.words.fuel, "fuel");

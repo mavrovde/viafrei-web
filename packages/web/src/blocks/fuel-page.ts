@@ -188,7 +188,7 @@ async function readFuelStation(cache: ApiCache, lang: Lang, slug: string, o: { r
   if (!isEnergySlug(slug)) return { state: "unknown" };
   const answer = await cache.get<unknown>(FUEL_STATION_API_PATH, { fuelId: slug }, { apiLang: apiLangOf(lang), first: true, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
   if (answer.state !== "fresh" && answer.state !== "stale") return toldBy(answer);
-  const read = blockReadOf(answer);
+  const read = blockReadOf(FUEL_STATION_API_PATH, answer);
   const station = read === null ? null : fuelStationOf(read.data);
   const moved = movedOf(answer, "fuel", lang, { slug }, station?.slug);
   if (moved !== null) return moved;
@@ -220,7 +220,7 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
   // the sites nearby need the station's point alone: without the bundle (a person's page) they are read
   // beside the whereabouts, one stage, not after it (2026-12-22: the page's reads ran station, whereabouts, nearby)
   const [nearBeside, whereabouts] = await Promise.all([later ? nearReadOf(api.cache, lang, at, t) : null, api.cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang: apiLangOf(lang), ...t })]);
-  const location = blockReadOf(whereabouts);
+  const location = blockReadOf(LOCATION_PATH, whereabouts);
   // #1188: the around block — the place cards of the station's point, headed by its brand (else name), street and town,
   // as the charging page heads its own; the point's Gemeinde is the whereabouts already read, never asked twice
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);
@@ -242,7 +242,7 @@ type ReadTimeout = { readonly timeoutMs?: number };
 
 /** The charging sites nearby, from the charging card's own read, where the page does not read the cards. */
 async function nearReadOf(cache: ApiCache, lang: Lang, at: string, t: ReadTimeout): Promise<BlockRead | null> {
-  const card = blockReadOf(await cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang: apiLangOf(lang), ...t }));
+  const card = blockReadOf(CHARGING_NEAR_PATH, await cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang: apiLangOf(lang), ...t }));
   return nearOf(card);
 }
 

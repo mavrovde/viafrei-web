@@ -3,7 +3,7 @@ import type { ApiCache } from "../../api/cache.js";
 import { apiLangOf } from "../../api/client.js";
 import { readBlock } from "../../blocks/common.js";
 import { metaOf } from "../../shared/answer-meta.js";
-import { withDeadline } from "../../lib/fill.js";
+import { readWithin } from "../../lib/failed-reads.js";
 import { isObj } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import type { LiveMapReads } from "./figure.js";
@@ -22,7 +22,7 @@ export async function readLiveMap(cache: ApiCache, lang: Lang, o: Timeout = {}):
 
 /** The same, or null past `ms`: a late or failed read drops only the live map, and the page draws its base map instead. */
 export const readLiveMapWithin = (cache: ApiCache, lang: Lang, ms: number, o: Timeout = {}): Promise<LiveMapReads | null> =>
-  withDeadline(readLiveMap(cache, lang, o).catch(() => null), ms, null);
+  readWithin(LINES_PATH, readLiveMap(cache, lang, o), ms);
 
 /** The overlay's reads, now or at a past full hour of today; null when the lines or the states are not read, "no-hour" for an hour the API does not offer. */
 export async function readOverlay(cache: ApiCache, lang: Lang, hour: number | null, o: Timeout = {}): Promise<OverlayReads | "no-hour" | null> {

@@ -1314,6 +1314,7 @@
       "hgv": "Camioane",
       "unnamed": "loc fără stradă",
       "moreTown": "Alte înregistrări din lista oficială, neafișate aici: {n}",
+      "townUnread": "Lista controalelor de viteză ale acestei localități nu a putut fi citită acum.",
       "direction": "direcția {d}",
       "stale": "date din {year}, mai vechi de un an",
       "yearly": "conform statisticii anuale pe {year}",
@@ -2344,7 +2345,8 @@
   },
   "gap": {
     "note": "Nu toate sursele au răspuns acum: aici pot lipsi închideri și alte anunțuri.",
-    "partial": "Nu toate sursele sunt incluse aici: pot lipsi înregistrări."
+    "partial": "Nu toate sursele sunt incluse aici: pot lipsi înregistrări.",
+    "cut": "Această listă nu este completă: aici pot lipsi și alte înregistrări."
   },
   "hazards": {
     "thunderstorm": "Furtună cu descărcări electrice",

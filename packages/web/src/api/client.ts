@@ -15,12 +15,13 @@
  * the contract's `lang` query parameter, sent only to an operation that takes it.
  *
  * Every read has a deadline (the caller's, at most `API_MAX_TIMEOUT_MS`), and every outcome other than a 2xx JSON
- * envelope is `null`, so a page shows its loading or error state and never a half-read answer.
+ * envelope is `null`, noted with its reason (`lib/failed-reads.ts`), so a page shows its loading or error state and never a half-read answer.
  */
 import { API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-operations.js";
 import { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
 import { germanOrEnglish } from "../i18n/original.js";
 import type { RefreshTarget } from "../lib/fuel-refresh.js";
+import { noteFailedRead, type ReadFailure } from "../lib/failed-reads.js";
 import { readDeadline } from "../lib/read-deadline.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
@@ -164,15 +165,19 @@ export function createApiClient(o: ApiClientOptions): ApiClient {
     get: async <T, P extends ApiGetPath = ApiGetPath>(path: P, params?: ApiParams<P>, opt?: { readonly timeoutMs?: number; readonly lang?: ApiLang }): Promise<ApiEnvelope<T> | null> => {
       const timeoutMs = Math.min(opt?.timeoutMs ?? API_MAX_TIMEOUT_MS, API_MAX_TIMEOUT_MS);
       const deadline = readDeadline(timeoutMs);
+      const failed = (why: ReadFailure): null => {
+        noteFailedRead(path, why);
+        return null;
+      };
       try {
         const res = await fetchImpl(apiUrlOf(o.baseUrl, path, params, opt?.lang), { headers: apiHeaders(env), signal: deadline.signal });
-        if (res.status < 200 || res.status > 299) return null;
-        if (!(res.headers.get("content-type") ?? "").includes("json")) return null;
+        if (res.status < 200 || res.status > 299) return failed(`status ${res.status}`);
+        if (!(res.headers.get("content-type") ?? "").includes("json")) return failed("unreadable");
         const body = await res.json();
-        if (body === null || typeof body !== "object" || !("data" in body)) return null;
+        if (body === null || typeof body !== "object" || !("data" in body)) return failed("unreadable");
         return body as ApiEnvelope<T>;
       } catch {
-        return null;
+        return failed(deadline.signal.aborted ? "deadline" : "unreachable");
       } finally {
         deadline.clear();
       }

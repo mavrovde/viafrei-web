@@ -84,7 +84,7 @@ const tx = (n: string | El, sel: string): string | null => {
 const read = (body: Env, stale = false): BlockRead => ({ data: body.data, meta: { ...(body.meta as unknown as BlockRead["meta"]), notesByFamily: {} }, heldMs: 0, stale });
 
 describe("the long closures from the API", () => {
-  it("asks all of Germany's closures a day long, once, and writes the main app's fragment", async () => {
+  it("asks all of Germany's closures of a day and more, once, and writes the main app's fragment", async () => {
     const { m, html } = await fragment("de");
     expect(m.calls.map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`)).toEqual(["/v1/states/de/road-conditions?kinds=closure&limit=100&min_duration_h=24&lang=de"]);
     expect(html.startsWith('<ul class="news-list news-traffic">')).toBe(true);

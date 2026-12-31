@@ -71,6 +71,22 @@ describe("the world's national reading (state=de)", () => {
   });
 });
 
+describe("the world's catalogue", () => {
+  it("names stations, places, junctions and Länder, and every other kind by its slug alone, as the API does", async () => {
+    const named = async (kind: string): Promise<readonly (string | null)[]> => ((await get(`/v1/catalogue/${kind}`)).data["items"] as { readonly name: string | null }[]).map((x) => x.name);
+    expect((await named("states")).slice(0, 2)).toEqual(["Schleswig-Holstein", "Hamburg"]);
+    expect(await named("places")).toContain("Köln");
+    expect(await named("stations")).toContain("Köln Hbf");
+    // the location-code list gives some junctions no name
+    const exits = await named("exits");
+    expect([exits.length > 2, exits.filter((n) => n === null).length]).toEqual([true, 1]);
+    for (const kind of ["charging", "fuel", "roads", "stops"]) {
+      const names = await named(kind);
+      expect([kind, names.length > 0, names.every((n) => n === null)]).toEqual([kind, true, true]);
+    }
+  });
+});
+
 describe("the world's quiet A61", () => {
   it("has nothing along it: every asked part read and empty, no town", async () => {
     const along = await get("/v1/motorways/A61/along");

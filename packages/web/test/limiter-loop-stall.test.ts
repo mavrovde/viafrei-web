@@ -72,12 +72,12 @@ describe("a stalled event loop does not fail a queued read whose permit an answe
       const wait = 500 - LIMITER_MIN_START_MS;
       const second = cache.get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: 500 });
       stall(wait + 100);
-      expect(await second).toEqual({ state: "error" });
+      expect(await second).toMatchObject({ state: "error" });
       const p = apiProblemsNow() ?? {};
       expect(p).toMatchObject({ limiter: 1, limiter_in_flight: 1, limiter_queued: 0 });
       expect(p.limiter_late_ms).toBeGreaterThanOrEqual(80);
       expect(p.limiter_oldest_ms).toBeGreaterThanOrEqual(wait + 80);
-      expect(await first).toEqual({ state: "error" });
+      expect(await first).toMatchObject({ state: "error" });
     });
   });
   it("a grant delayed so late that LIMITER_LATE_START_MS or less is left is refused unstarted and counted, with no call", async () => {
@@ -97,7 +97,7 @@ describe("a stalled event loop does not fail a queued read whose permit an answe
       const second = cache.get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: 600 });
       stall(600 - LIMITER_LATE_START_MS + 20);
       expect(await first).toMatchObject({ state: "fresh" });
-      expect(await second).toEqual({ state: "error" });
+      expect(await second).toMatchObject({ state: "error" });
       expect(calls).toBe(1);
       const p = apiProblemsNow() ?? {};
       expect(p).toMatchObject({ limiter: 1, limiter_in_flight: 0, limiter_queued: 0 });

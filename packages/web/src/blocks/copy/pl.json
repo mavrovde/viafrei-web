@@ -1354,6 +1354,7 @@
       "hgv": "Ciężarowe",
       "unnamed": "miejsce bez ulicy",
       "moreTown": "Pozostałe wpisy oficjalnej listy, niepokazane tutaj: {n}",
+      "townUnread": "Nie udało się teraz odczytać listy kontroli prędkości tej gminy.",
       "direction": "kierunek {d}",
       "stale": "dane z {year} r., starsze niż rok",
       "yearly": "według statystyki rocznej za {year} r.",
@@ -2402,7 +2403,8 @@
   },
   "gap": {
     "note": "Nie wszystkie źródła teraz odpowiedziały: może tu brakować zamknięć i innych komunikatów.",
-    "partial": "Nie uwzględniono tu wszystkich źródeł: niektórych wpisów może brakować."
+    "partial": "Nie uwzględniono tu wszystkich źródeł: niektórych wpisów może brakować.",
+    "cut": "Ta lista nie jest pełna: może tu brakować innych wpisów."
   },
   "hazards": {
     "thunderstorm": "Burza",

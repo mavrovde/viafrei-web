@@ -8,8 +8,9 @@ import { type NewPlaceCardKey, offersCard, PLACE_CARDS_PATH, type PlaceCardKey }
 import { CHARGING_LIST_PATH, chargingCardQuery } from "../charging/rules.js";
 import { type BlockRead, readBlock } from "../../blocks/common.js";
 import { metaOf } from "../../shared/answer-meta.js";
+import { noteFailedRead, type ReadFailure } from "../../lib/failed-reads.js";
 import { SETTINGS } from "../../lib/settings.js";
-import { arr, isObj, str } from "../../shared/json.js";
+import { arr, isObj, num, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import type { PlaceCard } from "./card.js";
 import { type Point, pointOf } from "./cells.js";
@@ -208,6 +209,13 @@ export function withBundleNotes(meta: Readonly<Record<string, unknown>>, bundle:
   return Object.keys(add).length === 0 ? meta : { ...meta, notesByFamily: { ...own, ...add } };
 }
 
+/** Why a card of the bundle gave no answer: its own status, or an answer of another shape. */
+function cardFailure(data: unknown, k: PlaceCardKey | NewPlaceCardKey): ReadFailure {
+  const c = isObj(data) ? data[k] : undefined;
+  const status = isObj(c) ? num(c["status"]) : null;
+  return status === null || status === 200 ? "unreadable" : `status ${status}`;
+}
+
 /**
  * Every read of `at` the registered cards ask for, in one request (`listPlaceCards`), as `readPlaceCards` and the zone read (`zoneQuery`) answer them,
  * with the neighbouring towns of `placeId` when it is given: each card is its own operation's answer at the query
@@ -248,7 +256,9 @@ export async function readPlaceCardsBundle(
     const now = cardOf(answer.envelope.data, k, answer.ageMs, answer.state === "stale");
     const held = answer.parts?.[k];
     // a card this answer failed: its last good answer, stale, while the site may serve it (`partsOf`)
-    return now !== null || held === undefined ? now : cardOf({ [k]: held.value }, k, held.ageMs, true);
+    const shown = now !== null || held === undefined ? now : cardOf({ [k]: held.value }, k, held.ageMs, true);
+    if (shown === null) noteFailedRead(`${PLACE_CARDS_PATH} ${k}`, cardFailure(answer.envelope.data, k));
+    return shown;
   };
   // a card the API does not offer is absent, no failure (`offersCard`); nor is one of a bundle that was not read, whose
   // other cards say so

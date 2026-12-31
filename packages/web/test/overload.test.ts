@@ -122,7 +122,7 @@ describe("#1205: a refused, late or failed fragment is a person's loading page, 
   });
 
   it("the middleware logs a degraded answer (page_degraded), so the refusal stays counted", () => {
-    expect(read("packages/web/src/middleware.ts")).toMatch(/headers\.get\(DEGRADED_HEADER\) !== null \|\| problems !== undefined\) logLine\(40, \{ kind: "page_degraded"/);
+    expect(read("packages/web/src/middleware.ts")).toMatch(/headers\.get\(DEGRADED_HEADER\) !== null \|\| problems !== undefined \|\| failed !== undefined\) logLine\(40, \{ kind: "page_degraded"/);
   });
 });
 

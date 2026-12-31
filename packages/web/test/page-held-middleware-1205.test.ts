@@ -87,6 +87,64 @@ describe("#1205 review N7: the middleware holds only a verified crawler's own re
   });
 });
 
+describe("a page with a part that could not be read", () => {
+  const partly = (marker: string) => (locals: Locals) => async (): Promise<Response> => {
+    const { createApiCache } = await import("../src/api/cache.js");
+    const cache = createApiCache({ baseUrl: "http://api.test", env: {}, fetchImpl: () => Promise.reject(new TypeError("fetch failed")) });
+    // twice at once: the second joins the first's call, and its part is missing all the same
+    await Promise.all([cache.get("/v1/nearby", { at: "1,1" }, {}), cache.get("/v1/nearby", { at: "1,1" }, {})]);
+    return page(marker)(locals)();
+  };
+
+  it("is answered, and is one line with the operation and the reason", async () => {
+    const { setLogSink } = await import("../src/lib/log.js");
+    const lines: string[] = [];
+    const restore = setLogSink((l) => lines.push(l));
+    try {
+      expect((await run("crawler", partly("one-part-missing"))).status).toBe(200);
+    } finally {
+      restore();
+    }
+    const said = lines.map((l) => JSON.parse(l) as Record<string, unknown>).filter((l) => "failed" in l);
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatchObject({ level: 40, kind: "page_degraded", key: "/:lang/place/:slug", status: 200, failed: { "/v1/nearby": { unreachable: 2 } } });
+    expect(JSON.stringify(said)).not.toContain("1,1");
+  });
+
+  /** What a verified crawler's 503 is answered with after these renders. */
+  const replayedAfter = async (...renders: readonly ((l: Locals) => () => Promise<Response>)[]): Promise<readonly string[]> => {
+    for (const r of renders) await run("crawler", r);
+    const miss = await run("crawler", unavailable);
+    return miss.status === 200 ? all(await miss.text(), "h1").map(textOf) : [String(miss.status)];
+  };
+  it("is held where no whole copy is, never in the place of one, and gives way to the next whole one", async () => {
+    expect(await replayedAfter(page("whole"), partly("partial"))).toEqual(["whole"]);
+    clearHeldPages();
+    expect(await replayedAfter(partly("partial"))).toEqual(["partial"]);
+    expect(await replayedAfter(partly("later partial"))).toEqual(["later partial"]);
+    expect(await replayedAfter(page("whole"))).toEqual(["whole"]);
+    expect(await replayedAfter(page("newer whole"))).toEqual(["newer whole"]);
+  });
+  it("one past its time is no whole copy any more", async () => {
+    const real = Date.now;
+    await run("crawler", page("for a minute", (l) => (l["copyMaxAgeMs"] = 60_000)));
+    try {
+      Date.now = () => real() + 61_000;
+      expect(await replayedAfter(partly("partial"))).toEqual(["partial"]);
+    } finally {
+      Date.now = real;
+    }
+  });
+  it("one the API refused a read of is not held, as before", async () => {
+    const refused = (locals: Locals) => async (): Promise<Response> => {
+      const { createApiCache } = await import("../src/api/cache.js");
+      await createApiCache({ baseUrl: "http://api.test", env: {}, fetchImpl: () => Promise.resolve({ status: 503, headers: { get: () => null }, json: () => Promise.resolve({}) }) }).get("/v1/nearby", { at: "1,1" }, {});
+      return page("refused")(locals)();
+    };
+    expect(await replayedAfter(refused)).toEqual(["503"]);
+  });
+});
+
 describe("a page nobody can tell now", () => {
   it("200, 503, 503: a 503 keeps the copy, both are answered with it", async () => {
     await run("crawler", page("old-page"));

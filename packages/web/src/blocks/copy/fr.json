@@ -1275,6 +1275,7 @@
       "hgv": "Poids lourds",
       "unnamed": "lieu sans rue",
       "moreTown": "Autres entrées de la liste officielle, non affichées ici : {n}",
+      "townUnread": "La liste des contrôles de vitesse de cette commune n'a pas pu être lue pour le moment.",
       "direction": "direction {d}",
       "stale": "données de {year}, de plus d’un an",
       "yearly": "selon les statistiques annuelles de {year}",
@@ -2287,7 +2288,8 @@
   },
   "gap": {
     "note": "Toutes les sources n'ont pas répondu à l'instant : des fermetures et d'autres messages peuvent manquer ici.",
-    "partial": "Toutes les sources ne sont pas incluses ici : des entrées peuvent manquer."
+    "partial": "Toutes les sources ne sont pas incluses ici : des entrées peuvent manquer.",
+    "cut": "Cette liste n'est pas complète : d'autres entrées peuvent manquer ici."
   },
   "hazards": {
     "thunderstorm": "Orage",

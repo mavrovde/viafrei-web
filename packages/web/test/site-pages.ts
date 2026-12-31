@@ -65,7 +65,24 @@ export const ROOT_CASES = [
 /** Answers that are no page: they carry a 404. */
 export const NO_PAGE = ["404.astro", `${IN_LANG}404.astro`];
 
-const ENV = { IMPRESSUM_NAME: "Page Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "probe@example.invalid", WEB_MCP_URL: "http://127.0.0.1:9/mcp" };
+/**
+ * Every wait of a page and every deadline of a read as long as the settings allow together: a page here is what its reads
+ * answered, never what a busy machine had not read yet. What a late read does is tested where it is made late.
+ */
+const PATIENT = {
+  ...Object.fromEntries(["API_MAX_TIMEOUT", "READ_TIMEOUT_CEILING", "TILE_TIMEOUT", "PLACE_TIMEOUT", "PAGE_BUDGET", "CRAWLER_PAGE_BUDGET", "PLACE_PAGE_BUDGET"].map((k) => [`WEB_${k}_MS`, "18000"])),
+  WEB_PLACE_PAGE_CARDS_MS: "12000",
+  WEB_PLACE_LATE_RELOAD_MS: "6000",
+  WEB_PLACE_SPEED_TOWN_WAIT_MS: "4000",
+  WEB_PLACE_ASKS_SSR_MS: "4000",
+  WEB_LIVE_MAP_READ_MS: "6000",
+  WEB_ROAD_FACTS_READ_MS: "6000",
+  WEB_PANEL_DEADLINE_MS: "5000",
+  WEB_LONG_LIST_MS: "10000",
+  WEB_SEARCH_PAGE_TIMEOUT_MS: "15000",
+  WEB_SEARCH_RESULTS_DEADLINE_MS: "12000",
+};
+const ENV = { ...PATIENT, IMPRESSUM_NAME: "Page Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "probe@example.invalid", WEB_MCP_URL: "http://127.0.0.1:9/mcp" };
 type Component = Parameters<AstroContainer["renderToResponse"]>[0];
 
 export type SitePages = {

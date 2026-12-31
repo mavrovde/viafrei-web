@@ -173,7 +173,8 @@ function gapsHtml(lang: Lang, road: string, lines: BlockRead, junctions: readonl
  * its two ends and its junctions, the scale, the north arrow and the Land names, the parking sites, the chargers and the
  * road-weather stations, and a mark at each closure, roadworks and jam that carries a point, every mark linked to its
  * row. "" when the lines are not read or hold no line of the road: today's page draws no map for a road whose course it
- * does not hold, and its heading goes with it.
+ * does not hold, and its heading goes with it. Nor does a read that failed leave a word: every report of the map is in the
+ * lists below it.
  */
 export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date): string {
   const { lines } = i;

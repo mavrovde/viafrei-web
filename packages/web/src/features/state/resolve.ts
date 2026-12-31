@@ -36,7 +36,7 @@ export async function resolveStatePage(lang: Lang, raw: string, api: StateApi): 
   const t = timeoutOf(api);
   // the page's own read asks first, so it holds its permit before the card reads queue for theirs
   const roadsP = readStateRoads(api.cache, lang, code, t);
-  const parts = readStateParts(api.cache, lang, code, t, api.index);
+  const parts = readStateParts(api.cache, lang, code, t, api.index, api.now?.());
   const roads = await roadsP;
   if (roads === null) return { state: "untold" };
   const html = parts.then((p) => renderStatePage(lang, code, { roads, ...p }, api.now?.() ?? new Date()));

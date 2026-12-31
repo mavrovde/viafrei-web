@@ -1349,6 +1349,7 @@
       "hgv": "Nákladné",
       "unnamed": "miesto bez ulice",
       "moreTown": "Ďalšie položky úradného zoznamu, tu neuvedené: {n}",
+      "townUnread": "Zoznam meraní rýchlosti tejto obce sa teraz nepodarilo načítať.",
       "direction": "smer {d}",
       "stale": "údaje z roku {year}, staršie ako rok",
       "yearly": "podľa ročnej štatistiky za rok {year}",
@@ -2382,7 +2383,8 @@
   },
   "gap": {
     "note": "Práve neodpovedali všetky zdroje: uzávery a iné hlásenia tu môžu chýbať.",
-    "partial": "Nie sú tu zahrnuté všetky zdroje: niektoré záznamy môžu chýbať."
+    "partial": "Nie sú tu zahrnuté všetky zdroje: niektoré záznamy môžu chýbať.",
+    "cut": "Tento zoznam nie je úplný: ďalšie záznamy tu môžu chýbať."
   },
   "hazards": {
     "thunderstorm": "Búrka",

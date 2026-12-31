@@ -1323,6 +1323,7 @@
       "hgv": "Nákladní",
       "unnamed": "místo bez ulice",
       "moreTown": "Další položky úředního seznamu, zde neuvedené: {n}",
+      "townUnread": "Seznam měření rychlosti této obce se teď nepodařilo načíst.",
       "direction": "směr {d}",
       "stale": "údaje z roku {year}, starší než rok",
       "yearly": "podle roční statistiky za rok {year}",
@@ -2353,7 +2354,8 @@
   },
   "gap": {
     "note": "Ne každý zdroj právě odpověděl: uzavírky a další hlášení zde mohou chybět.",
-    "partial": "Nejsou zde zahrnuty všechny zdroje: některé záznamy mohou chybět."
+    "partial": "Nejsou zde zahrnuty všechny zdroje: některé záznamy mohou chybět.",
+    "cut": "Tento seznam není úplný: další záznamy zde mohou chybět."
   },
   "hazards": {
     "thunderstorm": "Bouřka",

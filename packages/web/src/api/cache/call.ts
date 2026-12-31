@@ -64,7 +64,7 @@ export function createCaller(o: CallerOptions): { readonly read: (a: ReadAsk) =>
     noteApiMost("limiter_in_flight", st.inFlight);
     noteApiMost("limiter_queued", st.queued);
     noteApiMost("limiter_oldest_ms", limiter.oldestHeldMs?.() ?? 0);
-    return { kind: "fail", limiter: true };
+    return { kind: "fail", why: "limiter", limiter: true };
   };
 
   // an answer's status, then its body (`headAt`: when its head was read); a 429 or a 503 is counted by its problem type,
@@ -80,7 +80,7 @@ export function createCaller(o: CallerOptions): { readonly read: (a: ReadAsk) =>
     const raw: unknown = text === undefined ? await res.json() : undefined;
     a.mark.bodyRead(performance.now() - headAt);
     const body: unknown = text === undefined ? raw : JSON.parse(text);
-    if (body === null || typeof body !== "object" || !("data" in body)) return { kind: "fail" };
+    if (body === null || typeof body !== "object" || !("data" in body)) return { kind: "fail", why: "unreadable" };
     const kept = o.trim === undefined ? body : o.trim(a.path, body);
     // an answer kept whole is measured by its own bytes; only a trimmed one is written again to be measured
     const bytes = Buffer.byteLength(kept === body && text !== undefined ? text : JSON.stringify(kept));
@@ -124,7 +124,9 @@ export function createCaller(o: CallerOptions): { readonly read: (a: ReadAsk) =>
       // no answer: the call's own deadline passed (before the answer, or while its body arrived) or the connection
       // failed; a read every caller gave up (`stop`) and an answer that came but could not be read are not that
       const stopped = stop?.aborted === true;
-      return !stopped && (headAt === undefined || deadline.signal.aborted) ? { kind: "fail", unanswered: true } : { kind: "fail" };
+      if (stopped) return { kind: "fail", why: "given-up" };
+      if (deadline.signal.aborted) return { kind: "fail", why: "deadline", unanswered: true };
+      return headAt === undefined ? { kind: "fail", why: "unreachable", unanswered: true } : { kind: "fail", why: "unreadable" };
     } finally {
       deadline.clear();
       if (headAt === undefined) mark.called(performance.now() - sentAt);
@@ -147,7 +149,7 @@ export function createCaller(o: CallerOptions): { readonly read: (a: ReadAsk) =>
       mark.queued(performance.now() - t0);
       if (a.stop?.aborted === true) {
         release?.(false);
-        return { kind: "fail" };
+        return { kind: "fail", why: "given-up" };
       }
       if (release === null) return limiterRefusal(t0, waitMs);
       if (isTooLate(timeoutMs - (performance.now() - t0), tell)) {
