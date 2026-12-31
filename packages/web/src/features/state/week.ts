@@ -39,10 +39,9 @@ export function weekBlock(lang: Lang, code: string, r: ListRead | null, now: Dat
   const head = subhead(t.weekHead);
   const works = weekOf(r, now);
   if (r === null || works === null) return head + failedP(t.sectionFailed);
-  if (works.length === 0) {
-    if (!isQuiet(lang, { gap: gapIn(r) })) return head + noneP(esc(BLOCKS_COPY[lang].gap.note));
-    return head + (r.cut === true ? cutNote(lang, r) : noneP(fillHtml(t.weekNone, { land: nameHtml(landName(lang, code)) })));
-  }
+  // a list not read to its end is not said to be empty
+  if (works.length === 0 && r.cut === true && !gapIn(r)) return head + cutNote(lang, r);
+  if (works.length === 0) return head + noneP(isQuiet(lang, { gap: gapIn(r) }) ? fillHtml(t.weekNone, { land: nameHtml(landName(lang, code)) }) : esc(BLOCKS_COPY[lang].gap.note));
   const rows = works.map((x) => {
     const road = roadOf(x);
     const shield = road === "" ? "" : `${link(motorwayPath(lang, road), road)} `;
