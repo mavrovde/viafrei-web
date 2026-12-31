@@ -72,7 +72,7 @@ export function cuisineText(lang: Lang, values: readonly string[], most: number 
 function accessSaid(lang: Lang, v: string): { readonly flag: "yes" | "no" } | { readonly html: string } {
   if (v === "yes" || v === "designated" || v === "permissive") return { flag: "yes" };
   if (v === "no") return { flag: "no" };
-  return { html: esc(ruleText(lang, { who: [own(ACCESS, v) ?? ""], vehicles: undefined, byName: false }) ?? "") };
+  return { html: esc(ruleText(lang, { who: [own(ACCESS, v) ?? ""], vehicles: undefined, byName: false, byAccess: true }) ?? "") };
 }
 /** The same in one word of a condition; null for a rule we do not know: the condition then stands as it was stated. */
 function accessWord(lang: Lang, v: string): string | null {

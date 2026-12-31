@@ -55,6 +55,14 @@ describe("who may use a place", () => {
     expect(rule(["employees"], null, ["name"])).toBe("only for staff, by its name");
     expect(rule(["employees"], null, ["access", "name"])).toBe("only for staff");
   });
+  it("says who has business there where the access alone states it, and visitors where the name has a part in it", () => {
+    const { groups, destination } = BLOCKS_COPY.en.facts.rule;
+    expect(rule(["visitors"])).toBe(`only for ${destination}`);
+    expect(rule(["visitors"], null, ["name"])).toBe(`only for ${groups.visitors}, by its name`);
+    expect(rule(["public", "visitors"], null, ["access", "name"])).toBe(`public, also for ${groups.visitors}`);
+    expect(rule(["visitors", "customers"], null, ["access", "name"])).toBe(`only for ${groups.visitors} and customers`);
+    expect(rule(["visitors"], null, null)).toBe(`only for ${groups.visitors}`);
+  });
   it("nothing stated is nothing said, and no rule for the car", () => {
     for (const none of [{}, { whoMayPark: null, forVehicles: null, ruleStatedBy: null }, { whoMayPark: [], forVehicles: [] }]) {
       expect([ruleHtml("de", ruleOf(none)), isReserved(ruleOf(none), "car")]).toEqual(["", false]);
@@ -66,7 +74,7 @@ describe("who may use a place", () => {
   });
   it.each(LIVE_LANGS)("%s names every group and vehicle of the lists", (lang) => {
     const c = BLOCKS_COPY[lang].facts.rule;
-    for (const [group, word] of Object.entries(c.groups)) expect(ruleText(lang, ruleOf({ whoMayPark: [group] })), group).toBe(c.only.replace("{list}", group === "visitors" ? c.destination : word));
+    for (const [group, word] of Object.entries(c.groups)) expect(ruleText(lang, ruleOf({ whoMayPark: [group], ruleStatedBy: ["access"] })), group).toBe(c.only.replace("{list}", group === "visitors" ? c.destination : word));
     for (const [kind, word] of Object.entries(c.vehicles)) expect(ruleText(lang, ruleOf({ forVehicles: [kind] })), kind).toBe(c.only.replace("{list}", word));
     expect(ruleText(lang, ruleOf({ whoMayPark: ["members"] }))).toBe(c.unknown);
   });
