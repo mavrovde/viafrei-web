@@ -313,10 +313,11 @@ retries are the limiter's (`lib/fragment-retry.ts`).
 | `WEB_AGES_REPAINT_MS` | 30000 | 3000–300000 | lib/motorway-filter.ts `AGES_REPAINT_MS` (its scripts' config) | How often a page repaints its freshness signs' relative ages ("vor 3 Min.") in the browser. |
 | `WEB_PAGER_RELOAD_MS` | 1200 | 120–12000 | lib/card-more.ts `PAGER_RELOAD_MS` (its script's config) | How long a fold whose card changed under it (a 409) says so before the page reloads. |
 | `WEB_SHARED_ASSETS_KEEP_DAYS` | 14 | 2–90 | server/publish-assets.ts `keepDays` | How long the shared folder keeps the browser files of a release after another one took its place, days. |
+| `WEB_SHARED_ASSETS_KEEP_RELEASES` | 3 | 1–20 | server/publish-assets.ts `keepReleases` | How many releases, those started last, keep their browser files in the shared folder whatever their age: a release that serves on after a rollout was taken back is not started again. |
 | `WEB_SHARED_ASSETS_PUBLISH_MAX_MS` | 20000 | 2000–120000 | server/publish-assets.ts `publishMaxMs` | How long the step that puts a release's browser files into the shared folder may take; then the site starts without it. |
 | `WEB_SHARED_ASSETS_FILE_MAX_BYTES` | 2000000 | 200000–16000000 | server/shared-assets.ts, server/publish-assets.ts `fileMaxBytes` | The largest browser file that is put into the shared folder or read from it, bytes. |
 | `WEB_SHARED_ASSETS_READ_MS` | 1000 | 100–5000 | server/shared-assets.ts `readMs` | How long a request for another release's browser file waits for the shared folder. |
-| `WEB_SHARED_ASSETS_READS_AT_ONCE` | 2 | 1–3 | server/shared-assets.ts `readsAtOnce` | Reads of the shared folder at once. Node reads files on four threads: at most 3, so that a folder that hangs leaves one for the site's own files. |
+| `WEB_SHARED_ASSETS_READS_AT_ONCE` | 2 | 1–2 | server/shared-assets.ts `readsAtOnce` | Reads of the shared folder at once. Node reads files on four threads: at most 2, so that a folder that hangs leaves two for the site's own files. |
 
 ## The shared folder (not in the table: it is no number)
 

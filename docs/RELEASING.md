@@ -251,13 +251,17 @@ image. So the instances share a folder (`WEB_SHARED_ASSETS_DIR`, a volume of the
 
 - **Before an instance serves**, a step of its own runs the same image and command with the argument `publish-assets`
   and the volume writable (`packages/web/src/server/publish-assets.ts`). It puts the release's `/_a/` files there, never over another content
-  under the same name, and removes the files that no release of the last `WEB_SHARED_ASSETS_KEEP_DAYS` days names. A
-  release's days begin when another one takes its place.
+  under the same name, and removes the files that no kept release names. Kept are the releases of the last
+  `WEB_SHARED_ASSETS_KEEP_DAYS` days, a release's days beginning when another one takes its place, and always the
+  `WEB_SHARED_ASSETS_KEEP_RELEASES` started last: after a rollout that was taken back the serving release is not
+  started again, and must not count as replaced.
 - **The site** has the volume read-only (`packages/web/src/server/shared-assets.ts`). It answers its own files from its
   own image, always, and asks the folder only for a name it does not have.
 - **A folder that is missing, full or slow stops nothing.** The step says in the log what it could not do
-  (`shared_assets_publish`, level 50) and ends well within `WEB_SHARED_ASSETS_PUBLISH_MAX_MS`. The site answers another
+  (`shared_assets_publish`, level 50) and ends well: a second process does the work, and is killed after
+  `WEB_SHARED_ASSETS_PUBLISH_MAX_MS`, also while the folder hangs. The site answers another
   release's file with a 503 when the folder fails, and with the 404 of any unknown name when the folder has no such file.
+  While a read of the folder has not ended in its time, the site does not ask the folder again.
 
 The folder needs a file system with hard links, and every instance must reach it: a volume of the node is enough on one
 node; with more nodes it has to be one that many nodes can mount at once.

@@ -6,9 +6,10 @@
  * asked for a file it has not got reads it there. Its own files always come from its own image: a folder that is
  * missing, full or slow costs a reader of this release nothing.
  *
- * A folder that hangs may not take the process with it: at most `readsAtOnce` reads are under way (node reads files on
- * four threads, which the site's own files need too), and a reader waits `readMs` at most. A read that hangs keeps its
- * place until it ends, so no further one is started for it.
+ * A folder that hangs may not take the process with it. Node reads files on four threads, which the site's own files need
+ * too, and a read that hangs holds one until it ends. So at most `readsAtOnce` reads are under way, half of the threads,
+ * and a reader waits `readMs` at most. While a read is out that did not end in that time, the folder is not asked at all:
+ * the answer comes at once. It is asked again as soon as those reads have ended.
  */
 import { constants } from "node:fs";
 import { open, readdir, type FileHandle } from "node:fs/promises";
@@ -22,8 +23,8 @@ import { readSettings, readSharedAssetsDir } from "../lib/settings.js";
 /** Where the files lie in the shared folder: apart from what the publishing keeps for itself, which is never served. */
 export const FILES_DIR = "_a";
 const PREFIX = "/_a/";
-/** A name the build gives a file: one path segment that does not start with a dot. */
-const NAME = /^\w[\w.-]*$/;
+/** A name the build gives a file: one path segment that does not start with a dot, no longer than a file system takes. */
+const NAME = /^\w[\w.-]{0,254}$/;
 export const isAssetName = (name: string): boolean => NAME.test(name);
 
 const TYPES: Readonly<Record<string, string>> = {
@@ -66,13 +67,20 @@ type Reader = (name: string) => Promise<Buffer | null>;
 export function sharedReader(o: SharedOptions, read: typeof readAsset = readAsset): Reader {
   const turns = createApiLimiter(o.readsAtOnce);
   const late = `the shared folder did not answer within ${String(o.readMs)} ms`;
+  let overdue = 0;
   return async (name) => {
+    if (overdue > 0) throw new Error(`the shared folder is not asked: ${String(overdue)} of its reads did not end`);
     const endsAt = performance.now() + o.readMs;
     const release = await turns.acquire("first", o.readMs);
     if (release === null) throw new Error(late);
     const reading = read(join(o.dir, FILES_DIR, name), o.fileMaxBytes).finally(() => { release(); });
     const body = await withDeadline(reading, endsAt - performance.now(), undefined);
-    if (body === undefined) throw new Error(late);
+    if (body === undefined) {
+      overdue += 1;
+      const ended = (): void => { overdue -= 1; };
+      void reading.then(ended, ended);
+      throw new Error(late);
+    }
     return body;
   };
 }

@@ -227,7 +227,7 @@ describe("#1332: the shell's server entry", () => {
     const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const restore = setLogSink(() => undefined);
     const argv = process.argv;
-    process.argv = [argv[0]!, "entry.mjs", "publish-assets"];
+    process.argv = [argv[0]!, "entry.mjs", "publish-assets", "work"];
     try {
       adapter.mode = "standalone";
       for (const [dir, code] of [["", 0], ["/dev/null/shared", 0], ["shared", 1]] as const) {

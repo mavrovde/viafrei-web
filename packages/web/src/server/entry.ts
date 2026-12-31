@@ -79,11 +79,11 @@ export async function bootChecked(env: Env, exit: Exit = exitProcess): Promise<S
   }
 }
 
-/** Publishes this release's browser files and ends the process, also while a folder that hangs still holds a read. */
+/** Publishes this release's browser files and ends the process. */
 async function publishAndExit(env: Env): Promise<void> {
   try {
-    const { publishCommand } = await import("./publish-assets.js");
-    await publishCommand(env, OWN_ASSETS);
+    const { publishStep } = await import("./publish-assets.js");
+    await publishStep(env, OWN_ASSETS);
   } catch (e) {
     refuse(e, exitProcess);
     return;
