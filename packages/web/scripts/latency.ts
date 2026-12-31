@@ -50,7 +50,7 @@ export function p95(xs: readonly number[]): number {
 }
 
 /** One round of requests: the milliseconds of each, and how many did not answer 200. */
-export type Round = { readonly ms: readonly number[]; readonly bad: number };
+type Round = { readonly ms: readonly number[]; readonly bad: number };
 
 /**
  * A round judged: fewer samples than `N` is "could not check", a p95 over its bound or an answer that is no 200 is
@@ -108,13 +108,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const healthy = await startApiStandIn();
     const s1 = await startShell(18981, { VIAFREI_API_URL: healthy.url });
     const ms: number[] = [];
+    let bad = 0;
     for (let i = 0; i < N; i++) {
       const r = await timed("http://127.0.0.1:18981/de");
-      if (r.status !== 200) throw new Error(`request ${i + 1} answered ${r.status}`);
+      if (r.status !== 200) bad++;
       ms.push(r.ms);
     }
     s1.kill(); await healthy.close();
-    take(judgeRound("healthy", { ms, bad: 0 }, P95_MAX_MS));
+    take(judgeRound("healthy", { ms, bad }, P95_MAX_MS));
 
     // 2. every API answer 1.9 s slow
     const slow = await startApiStandIn({ delayMs: 1900 });
