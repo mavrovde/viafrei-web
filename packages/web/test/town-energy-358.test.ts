@@ -125,6 +125,9 @@ describe.each(LIVE_LANGS)("the pages whole: %s", (lang) => {
     const folded = all(html, "#towns details.pcard__rest .townenergy__towns a").length;
     expect([all(html, "#towns .townenergy__towns a").length - folded, folded > 0]).toEqual([PAGE_ROWS, true]);
     expect(all(html, "#lands a").filter((a) => a.attrs["href"]!.startsWith(`/${lang}/state/`))).toHaveLength(16);
+    // so are the Länder: a page's worth of them in view, not all sixteen
+    const lands = all(html, "#lands .townenergy__lands h3").length;
+    expect([lands, all(html, "#lands details.pcard__rest .townenergy__lands h3").length]).toEqual([16, 16 - PAGE_ROWS]);
     expect(first(html, "#tile-charging, .tile")).not.toBeNull();
     expect(text(first(html, "title")!).length).toBeLessThanOrEqual(TITLE_FIT);
     expect(jsonLd(html).map((n) => n["@type"])).toContain("BreadcrumbList");
@@ -406,6 +409,8 @@ describe("the overview's towns", () => {
     const uncounted: PlaceIndexEntry = { slug: town(4).slug, name: town(4).name, ags: town(4).ags };
     const html = overviewTowns("de", [town(0, { chargingSites: 0 }), town(1, { ags: null }), town(2, { slug: "12345-x" }), town(3), uncounted]);
     expect(hrefs(html)).toEqual([`/de/place/${town(3).slug}/charging`, `/de/place/${town(4).slug}`]);
+    // a Land with no town left to name has no list, not an empty one
+    expect(all(html, "ul").filter((ul) => all(ul, "li").length === 0)).toEqual([]);
   });
   it("without the national figures the towns stand and the card says it cannot be read; without the towns there is no page", async () => {
     expect(text(first(overviewFigures("de", null), "article")!)).toContain("Gerade nicht lesbar");
@@ -414,6 +419,8 @@ describe("the overview's towns", () => {
     expect(await resolveChargingOverview("de", o({ listCatalogue: down }))).toBeNull();
     const national = (await readNational(world().cache, "de", { timeoutMs: 2000 }))!;
     expect(overviewFigures("de", national)).toContain("Ladepunkte");
+    // an answer held for a day is a day older than it was told
+    expect(overviewFigures("de", { ...national, heldMs: 86_400_000 })).not.toBe(overviewFigures("de", { ...national, heldMs: 0 }));
     // sources that only tell a state count no point: there is no figure to show
     const { charging } = national.national.tiles as unknown as { readonly charging: { readonly figures: { readonly counts: readonly object[] } } };
     const statusOnly = { ...charging, figures: { ...charging.figures, counts: charging.figures.counts.map((x) => ({ ...x, statusOnly: true })) } };

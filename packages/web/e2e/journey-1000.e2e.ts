@@ -145,9 +145,9 @@ describe("#1000: the owner's journey, one click a step, each target agreeing wit
   });
 });
 
-/** The internal links of a body that lead to a motorway or a place page (the graph #1000 is about). */
+/** The internal links of a body that lead to a motorway or a place page, a town's fuel and charging among them (the graph #1000 is about). */
 const graphLinks = (body: string): string[] =>
-  [...new Set([...body.matchAll(/href="(\/de\/(?:autobahn|place)(?:\/[^"#?]*)?)"/g)].map((m) => m[1]!))].filter((h) => !h.endsWith("/fuel"));
+  [...new Set([...body.matchAll(/href="(\/de\/(?:autobahn|place)(?:\/[^"#?]*)?)"/g)].map((m) => m[1]!))];
 
 describe("#1000: three hops from a motorway page and a place page", () => {
   it("finds no missing page, no empty page and no dead end", async () => {
@@ -163,7 +163,7 @@ describe("#1000: three hops from a motorway page and a place page", () => {
             const r = await fetch(`${BASE}${path}`, { redirect: "manual" });
             const body = r.status === 200 ? await r.text() : "";
             const links = graphLinks(body);
-            const empty = r.status === 200 && !/class="(?:lead motorway__intro|pcard |motorway-index)/.test(body) && !/id="pcard-/.test(body);
+            const empty = r.status === 200 && !/class="(?:lead motorway__intro|pcard[ "]|motorway-index)/.test(body) && !/id="pcard-/.test(body);
             seen.set(path, { status: r.status, links: links.length, empty });
             if (hop < 3) for (const l of links) if (!seen.has(l)) next.push(l);
           }),
@@ -176,6 +176,7 @@ describe("#1000: three hops from a motorway page and a place page", () => {
     expect(pages.length).toBeGreaterThan(20);
     expect(pages.some(([p]) => /^\/de\/autobahn\/a\d+\/.+/.test(p))).toBe(true);
     expect(pages.filter(([p]) => p.startsWith("/de/place/")).length).toBeGreaterThanOrEqual(3);
+    for (const kind of ["fuel", "charging"]) expect(pages.some(([p]) => p.startsWith("/de/place/") && p.endsWith(`/${kind}`)), kind).toBe(true);
     expect(pages.filter(([, v]) => v.status !== 200).map(([p, v]) => `${p} ${String(v.status)}`)).toEqual([]);
     expect(pages.filter(([, v]) => v.empty).map(([p]) => p)).toEqual([]);
     expect(pages.filter(([, v]) => v.links === 0).map(([p]) => p)).toEqual([]);

@@ -7,6 +7,7 @@ import { type ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApiStandIn } from "./api-stand-in.js";
+import { PERSON_UA } from "./cards-later.js";
 import { startShell } from "./server.js";
 
 const PORT = 8872;
@@ -26,8 +27,9 @@ afterAll(async () => {
   shell?.kill();
   await api?.close();
 });
+/** A page as a person opens it: prices are for people, and a headless browser says by its name that it is none. */
 async function open<T>(path: string, o: Parameters<Browser["newContext"]>[0], look: (page: Page) => Promise<T>): Promise<T> {
-  const context = await browser.newContext(o);
+  const context = await browser.newContext({ userAgent: PERSON_UA, ...o });
   try {
     const page = await context.newPage();
     expect((await page.goto(`${BASE}${path}`))?.status()).toBe(200);

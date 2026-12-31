@@ -272,11 +272,11 @@ describe("the fuel fragment (M16–M22)", () => {
   it("(a, b, c) its path is disallowed in every robots group; every answer is private, no-store and noindex; a crawler gets the sentence only", async () => {
     const robots = (await get("/robots.txt")).body;
     const groups = robots.split("\n").filter((l) => l.startsWith("User-agent:")).length;
-    // since #1065 (C2) every group disallows the whole fragment prefix, which covers this path; no place line is written
+    // since #1065 (C2) every group disallows the whole fragment prefix, which covers this path; the one place line is the towns' fuel pages', which hold observed prices (viafrei-web#358)
     expect(MOTORWAY_FUEL_PATH.startsWith(FRAGMENT_DISALLOW)).toBe(true);
     expect(groups).toBeGreaterThan(1);
     expect(robots.split("\n").filter((l) => l === `Disallow: ${FRAGMENT_DISALLOW}`)).toHaveLength(groups);
-    expect(robots).not.toMatch(/^Disallow: .*\/place\//m);
+    expect([...new Set(robots.split("\n").filter((l) => l.startsWith("Disallow:") && l.includes("/place/")))]).toEqual(["Disallow: /*/place/*/fuel"]);
     const person = await get(`${MOTORWAY_FUEL_PATH}?road=A7&lang=de`, { "user-agent": PERSON_UA, "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" });
     const crawler = await get(`${MOTORWAY_FUEL_PATH}?road=A7&lang=de`, { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "sec-fetch-site": "same-origin" });
     for (const r of [person, crawler]) {

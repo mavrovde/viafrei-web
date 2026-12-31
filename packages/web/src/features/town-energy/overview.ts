@@ -6,6 +6,7 @@
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../../api/cache.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
+import { ctxOf } from "../../home/from-api.js";
 import { type NationalRead, readNational } from "../../home/national.js";
 import { placesTile } from "../../home/tiles/places.js";
 import { pagedRows } from "../../lib/card-rows.js";
@@ -32,20 +33,20 @@ function landHtml(lang: Lang, land: (typeof LANDS)[number], towns: readonly Plac
   return own.length === 0 ? head : head + townList(lang, own);
 }
 
-/** The lists of towns, each its first page and the rest behind its line; `index`: every place, the largest first. */
+/** The lists of towns and of the Länder, each its first page and the rest behind its line; `index`: every place, the largest first. */
 export function overviewTowns(lang: Lang, index: readonly PlaceIndexEntry[]): string {
   const c = TOWN_ENERGY_WORDS[lang].overview;
   const towns = index.filter((t) => t.chargingSites !== 0 && t.ags !== null && isPlaceSlug(t.slug));
   const largest = towns.slice(0, OVERVIEW_TOWNS);
   const rest = towns.slice(OVERVIEW_TOWNS);
-  const lands = LANDS.map((land) => landHtml(lang, land, rest));
-  return energyCard("towns", c.largest, townList(lang, largest), townsCredit(lang)) + energyCard("lands", c.lands, lands.join(""));
+  const lands = pagedRows(lang, LANDS.map((land) => `<li>${landHtml(lang, land, rest)}</li>`), '<ul class="townenergy__lands">');
+  return energyCard("towns", c.largest, townList(lang, largest), townsCredit(lang)) + energyCard("lands", c.lands, lands);
 }
 
 /** What each source counts in all Germany, or that it cannot be read now. */
 export function overviewFigures(lang: Lang, r: NationalRead | null): string {
   if (r === null) return energyCard("figures", BLOCKS_COPY[lang].place.title.charging, lead(BLOCKS_COPY[lang].place.error));
-  return placesTile({ lang, meta: r.national.meta, heldS: Math.floor(r.heldMs / 1000) }, "charging", r.national.tiles.charging)?.html ?? "";
+  return placesTile(ctxOf(lang, r.national.meta, r.heldMs), "charging", r.national.tiles.charging)?.html ?? "";
 }
 
 /** The page's body; null when the towns could not be read: a page without them would lead nowhere. */
