@@ -71,7 +71,7 @@ export function pricesOf(v: unknown, furtherFee: unknown): Prices | null {
 }
 
 /** An amount as published, to its six decimals; at least the cents. */
-function money(lang: Lang, amount: number, currency: string): string {
+export function money(lang: Lang, amount: number, currency: string): string {
   const digits = { minimumFractionDigits: 2, maximumFractionDigits: 6 };
   if (!/^[A-Z]{3}$/u.test(currency)) return `${numberFormat(TAGS[lang], digits).format(amount)} ${currency}`;
   return numberFormat(TAGS[lang], { style: "currency", currency, ...digits }).format(amount);

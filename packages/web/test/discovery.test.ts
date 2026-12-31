@@ -62,6 +62,9 @@ const FRAGMENT_LINES: readonly string[] = ["Disallow: /fragment/", "Allow: /frag
 /** #1111: the search page's two lines, in every group after the fragments' line. */
 const SEARCH_LINES: readonly string[] = SEARCH_DISALLOW.map((p) => `Disallow: ${p}`);
 
+/** viafrei-web#358: the pages on fuel in a town, closed to whoever is kept off the fuel board. */
+const TOWN_FUEL_LINE = "Disallow: /*/place/*/fuel";
+
 describe("robots.txt (#531)", () => {
   const txt = robotsTxt();
   const groups = txt.split(/\n\n+/).filter((g) => g.startsWith("User-agent:"));
@@ -98,7 +101,7 @@ describe("robots.txt (#531)", () => {
     for (const ua of SEO_CRAWLERS) {
       const g = groups.find((x) => x.startsWith(`User-agent: ${ua}\n`));
       // #1182 (data-steward ruling 2026-11-08, B3): the fuel page is disallowed in an SEO tool's own group too
-      expect(g?.split("\n").filter((l) => l !== ""), ua).toEqual([`User-agent: ${ua}`, "Allow: /", ...FRAGMENT_LINES, ...SEARCH_LINES, ...LIVE_LANGS.map((l) => `Disallow: ${pathFor("fuel", l)}`), "Crawl-delay: 10"]);
+      expect(g?.split("\n").filter((l) => l !== ""), ua).toEqual([`User-agent: ${ua}`, "Allow: /", ...FRAGMENT_LINES, ...SEARCH_LINES, ...LIVE_LANGS.map((l) => `Disallow: ${pathFor("fuel", l)}`), TOWN_FUEL_LINE, "Crawl-delay: 10"]);
     }
     // Nobody else is asked to wait: the search engines, the other AI agents and * carry no Crawl-delay.
     expect(txt.split("\n").filter((l) => l.startsWith("Crawl-delay:"))).toHaveLength(SEO_CLASS_TOKENS.length);
@@ -112,7 +115,7 @@ describe("robots.txt (#531)", () => {
   it("paces Meta's search indexer like the SEO tools; its AI crawler is an AI crawler again, unpaced (owner 2026-10-23; #1205 review S2)", () => {
     expect([...PACED_CRAWLERS]).toEqual(["meta-webindexer"]);
     const g = groups.find((x) => x.startsWith("User-agent: meta-webindexer\n"));
-    expect(g?.split("\n").filter((l) => l !== "")).toEqual(["User-agent: meta-webindexer", "Allow: /", ...FRAGMENT_LINES, ...SEARCH_LINES, ...LIVE_LANGS.map((l) => `Disallow: ${pathFor("fuel", l)}`), "Crawl-delay: 10"]);
+    expect(g?.split("\n").filter((l) => l !== "")).toEqual(["User-agent: meta-webindexer", "Allow: /", ...FRAGMENT_LINES, ...SEARCH_LINES, ...LIVE_LANGS.map((l) => `Disallow: ${pathFor("fuel", l)}`), TOWN_FUEL_LINE, "Crawl-delay: 10"]);
     const ext = groups.filter((x) => x.startsWith("User-agent: meta-externalagent\n"));
     expect(ext).toHaveLength(1);
     // Still a corpus crawler: kept off the fuel page; no longer asked to wait (#1205 review S2)
@@ -126,16 +129,16 @@ describe("robots.txt (#531)", () => {
     const group = (ua: string): string[] => groups.find((g) => g.startsWith(`User-agent: ${ua}\n`))!.split("\n").filter((l) => l !== "");
     expect([...CORPUS_CRAWLERS]).toEqual(CORPUS_EXPECTED);
     // No corpus crawler is paced since #1205 (review S2): meta-externalagent carries no Crawl-delay line any more.
-    for (const ua of CORPUS_CRAWLERS) expect(group(ua), ua).toEqual([`User-agent: ${ua}`, "Allow: /", ...FRAGMENT_LINES, ...SEARCH_LINES, ...fuel.map((f) => `Disallow: ${f}`)]);
+    for (const ua of CORPUS_CRAWLERS) expect(group(ua), ua).toEqual([`User-agent: ${ua}`, "Allow: /", ...FRAGMENT_LINES, ...SEARCH_LINES, ...fuel.map((f) => `Disallow: ${f}`), TOWN_FUEL_LINE]);
     for (const ua of ["*", ...SEARCH_AGENTS]) {
       expect(group(ua), ua).toEqual([`User-agent: ${ua}`, "Allow: /", ...FRAGMENT_LINES, ...SEARCH_LINES]);
     }
     // nothing but the fuel pages and the fragments is disallowed to anyone — the motorway and place pages stay open (M28, #1065)
     const dis = txt.split("\n").filter((l) => l.startsWith("Disallow:"));
     const groupsN = txt.split("\n").filter((l) => l.startsWith("User-agent:")).length;
-    expect(dis).toHaveLength((CORPUS_CRAWLERS.length + SEO_CRAWLERS.length + PACED_CRAWLERS.length) * fuel.length + groupsN * (1 + SEARCH_LINES.length));
+    expect(dis).toHaveLength((CORPUS_CRAWLERS.length + SEO_CRAWLERS.length + PACED_CRAWLERS.length) * (fuel.length + 1) + groupsN * (1 + SEARCH_LINES.length));
     expect(dis.some((l) => /\/(autobahn|motorway)(\/|$)/.test(l))).toBe(false); // no motorway PAGE is disallowed
-    expect(dis.every((l) => [...fuel, FRAGMENT_DISALLOW, ...SEARCH_DISALLOW].includes(l.slice("Disallow: ".length)))).toBe(true);
+    expect(dis.every((l) => [...fuel, "/*/place/*/fuel", FRAGMENT_DISALLOW, ...SEARCH_DISALLOW].includes(l.slice("Disallow: ".length)))).toBe(true);
   });
 
   /**
@@ -152,7 +155,8 @@ describe("robots.txt (#531)", () => {
     it("(1) no /<lang>/place/ line in any group — the 22 languages × 20 corpus groups are gone", () => {
       expect(LIVE_LANGS).toHaveLength(22);
       expect(txt).not.toMatch(/^Disallow: \/[a-z]{2}\/place\//m);
-      for (const ua of uas) expect(group(ua).some((l) => l.includes("/place/")), ua).toBe(false);
+      // a town's page on fuel alone is closed (viafrei-web#358), to those kept off the fuel board
+      for (const ua of uas) expect(group(ua).filter((l) => l.includes("/place/")), ua).toEqual([...CORPUS_CRAWLERS, ...SEO_CRAWLERS, ...PACED_CRAWLERS].some((x) => x === ua) ? [TOWN_FUEL_LINE] : []);
     });
     it("(2) the 22 /<lang>/fuel lines stay in each of the 21 corpus groups and, since #1182 (ruling 2026-11-08 B3), the 9 SEO-tool groups and the paced crawler's — in no other", () => {
       const kept: readonly string[] = [...CORPUS_CRAWLERS, ...SEO_CRAWLERS, ...PACED_CRAWLERS];

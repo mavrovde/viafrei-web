@@ -182,7 +182,8 @@ export async function fetchTilesFromApi(lang: Lang, o: ApiTileOptions): Promise<
   };
 }
 
-const ctxOf = (lang: Lang, meta: RenderContext["meta"], heldMs: number): RenderContext => ({ lang, meta, heldS: Math.floor(heldMs / 1000) });
+/** What a tile is written with: an answer held `heldMs` in the cache is that much older than it says. */
+export const ctxOf = (lang: Lang, meta: RenderContext["meta"], heldMs: number): RenderContext => ({ lang, meta, heldS: Math.floor(heldMs / 1000) });
 
 /** The page's tiles from the two reads; null where a read gave nothing (its tiles are then error tiles, its facts left out). */
 export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowRead | null, motorways: MotorwaysRead | null, fuel: FuelNational | null = null, fuelWithheld = false): PageTiles {

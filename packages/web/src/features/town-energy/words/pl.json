@@ -1,0 +1,63 @@
+{
+  "fuel": {
+    "title": "{town}: tanie tankowanie – ceny znanych nam stacji paliw",
+    "name": "{town}: tanie tankowanie",
+    "description": "{town}: znane nam stacje paliw ({n}), uporządkowane według ceny Super E10, Super E5 lub oleju napędowego. Przy każdej cenie podana jest jej godzina.",
+    "known": "{town}: znane nam stacje paliw – {n}",
+    "head": "Ceny, najpierw najniższe",
+    "order": "Kolejność listy: najpierw ceny wybranego paliwa ważne teraz, najniższa na górze, potem ceny z ostatnich 24 godzin, na końcu starsze.",
+    "age": "Cena może mieć ponad dobę, jeśli nie znamy nowszej. Dlatego przy każdej podajemy godzinę. Obowiązuje cena na dystrybutorze.",
+    "from": "Stacje zgłaszają ceny do niemieckiego rejestru cen paliw (MTS-K). Odczytujemy je przez Tankerkönig.de.",
+    "all": "Stacje paliw we wszystkich krajach związkowych"
+  },
+  "charging": {
+    "title": "{town}: ładowanie – tanie, bliskie i mocne stacje",
+    "name": "{town}: ładowanie samochodów elektrycznych",
+    "description": "{town}: znane nam stacje ładowania ({sites}) i punkty ładowania ({points}).",
+    "offer": "Najniższe znane nam ceny bez umowy.",
+    "offerBare": "Najbliższe i najmocniejsze.",
+    "known": "{town}: znane nam stacje ładowania – {n}",
+    "points": "Punkty ładowania: {n}",
+    "power": "Największa moc: {kw}",
+    "open": "Według źródła otwarte całą dobę: {n}",
+    "leavesOut": "Nie wliczono pobliskich stacji, których adres nie wskazuje miejscowości możliwej do potwierdzenia.",
+    "class": {
+      "ac": "AC (prąd przemienny)",
+      "dc_below_150": "DC poniżej 150 kW",
+      "from_150": "od 150 kW"
+    },
+    "cheapest": "Najtaniej: {class}",
+    "first": "Najniższa znana nam cena jednorazowa (ładowanie bez umowy) w tym zestawieniu, klasa mocy {class}, stan na {date}.",
+    "share": "Tylko około {p}% punktów ładowania publikuje cenę; inne mogą być tańsze, a z umową obowiązują inne ceny.",
+    "shareAll": "Wszystkie te punkty ładowania publikują cenę; inne mogą być tańsze, a z umową obowiązują inne ceny.",
+    "last": "Uporządkowano według ceny za kWh z VAT. Obowiązuje cena na stacji ładowania.",
+    "busy": "Stacja, na której według danych na żywo nie ma teraz wolnego punktu, stoi dalej na liście.",
+    "compared": "Cena do porównania: {p}/kWh z VAT",
+    "vatOurs": "VAT {vat}% obliczony przez nas",
+    "feeSpread": "opłata startowa rozłożona na {kwh} kWh",
+    "feeIn": "z ewentualną opłatą startową rozłożoną na {kwh} kWh",
+    "notCompared": "Cena znana, ale nieporównywana",
+    "reasons": {
+      "tax_not_stated": "brak informacji o podatku",
+      "price_old": "cena starsza niż {days} dni",
+      "price_date_not_stated": "brak daty ceny",
+      "fee_by_time": "może dojść opłata za czas",
+      "fee_not_readable": "inna opłata nie jest dokładnie znana",
+      "zero_not_confirmed": "nie potwierdzono, że cena 0 oznacza bezpłatnie",
+      "other_currency": "cena w innej walucie"
+    },
+    "noPrice": "Brak opublikowanej ceny za kWh: {list}",
+    "nearest": "Najbliżej centrum",
+    "strongest": "Najpierw najmocniejsze",
+    "every": "Wszystkie stacje ładowania, najpierw najbliższe centrum"
+  },
+  "listed": "Pokazano: {n} z {m}",
+  "town": "{town}: wszystkie informacje",
+  "overview": {
+    "title": "Stacje ładowania w Niemczech: miasta i kraje związkowe",
+    "description": "Stacje ładowania w Niemczech: tanie, bliskie i mocne punkty ładowania według miast, z ceną bez umowy, jej datą i źródłem.",
+    "lead": "Proszę wybrać miasto: na jego stronie są najniższe znane nam ceny bez umowy według klasy mocy oraz najbliższe i najmocniejsze stacje. Każdą inną miejscowość znajdzie wyszukiwarka u góry.",
+    "largest": "Największe miasta",
+    "lands": "Inne miasta według krajów związkowych"
+  }
+}

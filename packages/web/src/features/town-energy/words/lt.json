@@ -1,0 +1,63 @@
+{
+  "fuel": {
+    "title": "{town}: pigūs degalai – mums žinomų degalinių kainos",
+    "name": "{town}: pigūs degalai",
+    "description": "{town}: mums žinomos degalinės ({n}), surikiuotos pagal Super E10, Super E5 arba dyzelino kainą. Prie kiekvienos kainos nurodytas jos laikas.",
+    "known": "{town}: mums žinomos degalinės – {n}",
+    "head": "Kainos, pirmiausia mažiausios",
+    "order": "Kaip surikiuotas sąrašas: pirmiausia dabar galiojančios pasirinktų degalų kainos, mažiausia viršuje, tada paskutinių 24 valandų kainos, pabaigoje senesnės.",
+    "age": "Kaina gali būti senesnė nei para, jei naujesnės nežinome. Todėl prie kiekvienos nurodytas laikas. Galioja kaina prie kolonėlės.",
+    "from": "Degalinės praneša kainas Vokietijos degalų kainų registrui (MTS-K). Mes jas gauname per Tankerkönig.de.",
+    "all": "Degalinės visose federalinėse žemėse"
+  },
+  "charging": {
+    "title": "{town}: įkrovimas – pigios, artimos ir galingos stotelės",
+    "name": "{town}: elektromobilių įkrovimas",
+    "description": "{town}: mums žinomos įkrovimo stotelės ({sites}) ir įkrovimo taškai ({points}).",
+    "offer": "Mažiausios mums žinomos kainos be sutarties.",
+    "offerBare": "Artimiausios ir galingiausios stotelės.",
+    "known": "{town}: mums žinomos įkrovimo stotelės – {n}",
+    "points": "Įkrovimo taškai: {n}",
+    "power": "Didžiausia galia: {kw}",
+    "open": "Šaltinio duomenimis, atviros visą parą: {n}",
+    "leavesOut": "Netoliese esančios stotelės, kurių adresas nenurodo patvirtinamos vietovės, neįskaičiuotos.",
+    "class": {
+      "ac": "AC (kintamoji srovė)",
+      "dc_below_150": "DC mažiau nei 150 kW",
+      "from_150": "nuo 150 kW"
+    },
+    "cheapest": "Pigiausia: {class}",
+    "first": "Mažiausia mums žinoma vienkartinė kaina (įkrovimas be sutarties) šiame sąraše, galios klasė {class}, {date} duomenimis.",
+    "share": "Kainą skelbia tik apie {p} % įkrovimo taškų; kiti gali būti pigesni, o su sutartimi galioja kitos kainos.",
+    "shareAll": "Visi šie įkrovimo taškai skelbia kainą; kiti gali būti pigesni, o su sutartimi galioja kitos kainos.",
+    "last": "Surikiuota pagal kWh kainą su PVM. Galioja kaina įkrovimo stotelėje.",
+    "busy": "Stotelė, kurioje tiesioginiais duomenimis dabar nėra laisvo taško, sąraše yra žemiau.",
+    "compared": "Palyginimo kaina: {p}/kWh su PVM",
+    "vatOurs": "{vat} % PVM apskaičiavome mes",
+    "feeSpread": "pradžios mokestis paskirstytas {kwh} kWh",
+    "feeIn": "įskaičiuotas galimas pradžios mokestis, paskirstytas {kwh} kWh",
+    "notCompared": "Kaina žinoma, bet nelyginama",
+    "reasons": {
+      "tax_not_stated": "nenurodytas mokestis (PVM)",
+      "price_old": "kaina senesnė nei {days} d.",
+      "price_date_not_stated": "nenurodyta kainos data",
+      "fee_by_time": "gali prisidėti mokestis už laiką",
+      "fee_not_readable": "kitas mokestis tiksliai nežinomas",
+      "zero_not_confirmed": "nepatvirtinta, kad kaina 0 reiškia nemokamą įkrovimą",
+      "other_currency": "kaina kita valiuta"
+    },
+    "noPrice": "kWh kaina nepaskelbta: {list}",
+    "nearest": "Arčiausiai centro",
+    "strongest": "Pirmiausia galingiausios",
+    "every": "Visos įkrovimo stotelės, pirmiausia arčiausiai centro"
+  },
+  "listed": "Rodoma: {n} iš {m}",
+  "town": "{town}: visa informacija",
+  "overview": {
+    "title": "Įkrovimo stotelės Vokietijoje: miestai ir žemės",
+    "description": "Įkrovimo stotelės Vokietijoje: pigūs, artimi ir galingi įkrovimo taškai pagal miestus, su kaina be sutarties, jos data ir šaltiniu.",
+    "lead": "Pasirinkite miestą: jo puslapyje rasite mažiausias mums žinomas kainas be sutarties pagal galios klasę, artimiausias ir galingiausias stoteles. Bet kurią kitą vietovę rasite paieška viršuje.",
+    "largest": "Didžiausi miestai",
+    "lands": "Kiti miestai pagal federalines žemes"
+  }
+}

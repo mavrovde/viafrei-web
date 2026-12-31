@@ -1,0 +1,63 @@
+{
+  "fuel": {
+    "title": "Cheap fuel in {town}: prices of known stations",
+    "name": "Cheap fuel in {town}",
+    "description": "Cheap fuel in {town}: {n} filling stations we know, sorted by the price of Super E10, Super E5 or diesel. Every price is shown with its time.",
+    "known": "Filling stations we know in {town}: {n}",
+    "head": "Prices, cheapest first",
+    "order": "How the list is sorted: first the prices valid now for the chosen fuel, cheapest on top, then prices from the last 24 hours, and older ones last.",
+    "age": "A price can be more than a day old if we know no newer one. That is why each one is shown with its time. The price at the pump applies.",
+    "from": "Filling stations report their prices to the German fuel price register (MTS-K). We read them through Tankerkönig.de.",
+    "all": "Filling stations in every German state"
+  },
+  "charging": {
+    "title": "Charging in {town}: cheap, close and fast stations",
+    "name": "Charging in {town}",
+    "description": "Charging in {town}: {sites} charging stations with {points} charge points we know.",
+    "offer": "The cheapest prices known to us without a contract.",
+    "offerBare": "The closest and the fastest.",
+    "known": "Charging stations we know in {town}: {n}",
+    "points": "Charge points: {n}",
+    "power": "Highest power: {kw}",
+    "open": "Open around the clock according to the source: {n}",
+    "leavesOut": "Charging stations nearby whose address names no town that can be confirmed are not counted.",
+    "class": {
+      "ac": "AC (alternating current)",
+      "dc_below_150": "DC below 150 kW",
+      "from_150": "150 kW and more"
+    },
+    "cheapest": "Cheapest: {class}",
+    "first": "Cheapest ad hoc price known to us (charging without a contract) in this selection, power class {class}, as of {date}.",
+    "share": "Only about {p}% of the charge points publish a price; others may be cheaper, and other prices apply with a contract.",
+    "shareAll": "All of these charge points publish a price; others may be cheaper, and other prices apply with a contract.",
+    "last": "Sorted by price per kWh incl. VAT. The price at the charging station applies.",
+    "busy": "A station where no point is free right now, according to its live status, is listed further down.",
+    "compared": "Price for comparison: {p}/kWh incl. VAT",
+    "vatOurs": "{vat}% VAT calculated by us",
+    "feeSpread": "start fee spread over {kwh} kWh",
+    "feeIn": "any start fee is included, spread over {kwh} kWh",
+    "notCompared": "Price known but not compared",
+    "reasons": {
+      "tax_not_stated": "tax information is missing",
+      "price_old": "price older than {days} days",
+      "price_date_not_stated": "the date of the price is missing",
+      "fee_by_time": "a fee by time may be added",
+      "fee_not_readable": "a further fee is not exactly known",
+      "zero_not_confirmed": "a price of 0 is not confirmed to be free of charge",
+      "other_currency": "price in another currency"
+    },
+    "noPrice": "No price per kWh published: {list}",
+    "nearest": "Closest to the centre",
+    "strongest": "Highest power first",
+    "every": "All charging stations, closest to the centre first"
+  },
+  "listed": "Shown: {n} of {m}",
+  "town": "Everything about {town}",
+  "overview": {
+    "title": "Charging stations in Germany: cities and states",
+    "description": "Find charging stations in Germany: cheap, close and fast charge points by city, with the price without a contract, its date and source.",
+    "lead": "Choose a city: its page names the cheapest prices known to us without a contract by power class, and the closest and fastest charging stations. Find any other place with the search at the top.",
+    "largest": "Largest cities",
+    "lands": "More cities by state"
+  }
+}

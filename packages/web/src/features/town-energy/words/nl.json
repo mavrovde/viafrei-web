@@ -1,0 +1,63 @@
+{
+  "fuel": {
+    "title": "Goedkoop tanken in {town}: prijzen bij bekende stations",
+    "name": "Goedkoop tanken in {town}",
+    "description": "Goedkoop tanken in {town}: de tankstations die wij kennen ({n}), gesorteerd op de prijs van Super E10, Super E5 of diesel. Bij elke prijs staat het tijdstip.",
+    "known": "Tankstations die wij kennen in {town}: {n}",
+    "head": "Prijzen, de laagste eerst",
+    "order": "Zo is de lijst gesorteerd: eerst de prijzen die nu gelden voor de gekozen brandstof, de laagste bovenaan, dan die van de laatste 24 uur, als laatste oudere.",
+    "age": "Een prijs kan ouder dan een dag zijn als wij geen nieuwere kennen. Daarom staat bij elke prijs het tijdstip. De prijs aan de pomp geldt.",
+    "from": "Tankstations melden hun prijzen aan het Duitse register voor brandstofprijzen (MTS-K). Wij lezen ze via Tankerkönig.de.",
+    "all": "Tankstations in alle deelstaten"
+  },
+  "charging": {
+    "title": "Laden in {town}: goedkope, nabije en snelle laadstations",
+    "name": "Elektrisch laden in {town}",
+    "description": "Laden in {town}: de laadstations ({sites}) en laadpunten ({points}) die wij kennen.",
+    "offer": "De laagste ons bekende prijzen zonder contract.",
+    "offerBare": "De dichtstbijzijnde en de krachtigste.",
+    "known": "Laadstations die wij kennen in {town}: {n}",
+    "points": "Laadpunten: {n}",
+    "power": "Hoogste vermogen: {kw}",
+    "open": "Volgens de bron dag en nacht open: {n}",
+    "leavesOut": "Laadstations in de buurt waarvan het adres geen plaats noemt die te bevestigen is, zijn niet meegeteld.",
+    "class": {
+      "ac": "AC (wisselstroom)",
+      "dc_below_150": "DC onder 150 kW",
+      "from_150": "vanaf 150 kW"
+    },
+    "cheapest": "Goedkoopst: {class}",
+    "first": "Laagste ons bekende ad-hocprijs (laden zonder contract) in deze selectie, vermogensklasse {class}, stand {date}.",
+    "share": "Slechts ongeveer {p}% van de laadpunten publiceert een prijs; andere kunnen goedkoper zijn, en met een contract gelden andere prijzen.",
+    "shareAll": "Al deze laadpunten publiceren een prijs; andere kunnen goedkoper zijn, en met een contract gelden andere prijzen.",
+    "last": "Gesorteerd op prijs per kWh incl. btw. De prijs aan de laadpaal geldt.",
+    "busy": "Een station waar volgens de livestatus nu geen punt vrij is, staat verder naar achteren.",
+    "compared": "Vergelijkingsprijs: {p}/kWh incl. btw",
+    "vatOurs": "{vat}% btw door ons berekend",
+    "feeSpread": "starttarief verdeeld over {kwh} kWh",
+    "feeIn": "inclusief een eventueel starttarief, verdeeld over {kwh} kWh",
+    "notCompared": "Prijs bekend, maar niet vergeleken",
+    "reasons": {
+      "tax_not_stated": "belastinggegevens ontbreken",
+      "price_old": "prijs ouder dan {days} dagen",
+      "price_date_not_stated": "datum van de prijs ontbreekt",
+      "fee_by_time": "er kan een tarief naar tijd bijkomen",
+      "fee_not_readable": "een ander tarief is niet precies bekend",
+      "zero_not_confirmed": "niet bevestigd dat een prijs van 0 gratis betekent",
+      "other_currency": "prijs in een andere valuta"
+    },
+    "noPrice": "Geen prijs per kWh gepubliceerd: {list}",
+    "nearest": "Het dichtst bij het centrum",
+    "strongest": "Hoogste vermogen eerst",
+    "every": "Alle laadstations, de dichtstbijzijnde bij het centrum eerst"
+  },
+  "listed": "Getoond: {n} van {m}",
+  "town": "Alles over {town}",
+  "overview": {
+    "title": "Laadstations in Duitsland: steden en deelstaten",
+    "description": "Laadstations in Duitsland vinden: goedkope, nabije en krachtige laadpunten per stad, met de prijs zonder contract, de datum en de bron.",
+    "lead": "Kies een stad: haar pagina noemt de laagste ons bekende prijzen zonder contract per vermogensklasse en de dichtstbijzijnde en krachtigste laadstations. Elke andere plaats vindt u met de zoekfunctie bovenaan.",
+    "largest": "Grootste steden",
+    "lands": "Meer steden per deelstaat"
+  }
+}

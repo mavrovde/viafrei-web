@@ -1,0 +1,63 @@
+{
+  "fuel": {
+    "title": "Carburante economico a {town}: distributori noti",
+    "name": "Carburante economico a {town}",
+    "description": "Carburante economico a {town}: i distributori che conosciamo ({n}), ordinati per prezzo di Super E10, Super E5 o diesel. Ogni prezzo è indicato con la sua ora.",
+    "known": "Distributori che conosciamo a {town}: {n}",
+    "head": "Prezzi, prima il più basso",
+    "order": "Come è ordinato l’elenco: prima i prezzi validi ora per il carburante scelto, il più basso in alto, poi quelli delle ultime 24 ore, infine i più vecchi.",
+    "age": "Un prezzo può avere più di un giorno se non ne conosciamo uno più recente. Per questo ognuno è indicato con la sua ora. Vale il prezzo alla pompa.",
+    "from": "I distributori comunicano i prezzi al registro tedesco dei prezzi dei carburanti (MTS-K). Noi li leggiamo tramite Tankerkönig.de.",
+    "all": "Distributori in tutti i Länder"
+  },
+  "charging": {
+    "title": "Ricarica a {town}: stazioni economiche, vicine e potenti",
+    "name": "Ricarica a {town}",
+    "description": "Ricarica a {town}: le stazioni ({sites}) e i punti di ricarica ({points}) che conosciamo.",
+    "offer": "I prezzi più bassi a noi noti senza contratto.",
+    "offerBare": "Le più vicine e le più potenti.",
+    "known": "Stazioni di ricarica che conosciamo a {town}: {n}",
+    "points": "Punti di ricarica: {n}",
+    "power": "Potenza massima: {kw}",
+    "open": "Aperte 24 ore su 24 secondo la fonte: {n}",
+    "leavesOut": "Le stazioni vicine il cui indirizzo non indica una località verificabile non sono conteggiate.",
+    "class": {
+      "ac": "AC (corrente alternata)",
+      "dc_below_150": "DC sotto 150 kW",
+      "from_150": "da 150 kW"
+    },
+    "cheapest": "Il più economico: {class}",
+    "first": "Prezzo ad hoc più basso a noi noto (ricarica senza contratto) in questa selezione, classe di potenza {class}, aggiornato al {date}.",
+    "share": "Solo circa il {p} % dei punti di ricarica pubblica un prezzo; altri possono essere più economici e con un contratto valgono altri prezzi.",
+    "shareAll": "Tutti questi punti di ricarica pubblicano un prezzo; altri possono essere più economici e con un contratto valgono altri prezzi.",
+    "last": "Ordinato per prezzo al kWh IVA inclusa. Vale il prezzo alla stazione di ricarica.",
+    "busy": "Una stazione in cui, secondo lo stato in tempo reale, nessun punto è libero ora si trova più in basso.",
+    "compared": "Prezzo di confronto: {p}/kWh IVA inclusa",
+    "vatOurs": "IVA del {vat} % calcolata da noi",
+    "feeSpread": "costo di avvio ripartito su {kwh} kWh",
+    "feeIn": "incluso l’eventuale costo di avvio, ripartito su {kwh} kWh",
+    "notCompared": "Prezzo noto, ma non confrontato",
+    "reasons": {
+      "tax_not_stated": "manca l’indicazione dell’imposta",
+      "price_old": "prezzo più vecchio di {days} giorni",
+      "price_date_not_stated": "manca la data del prezzo",
+      "fee_by_time": "può aggiungersi una tariffa a tempo",
+      "fee_not_readable": "un’altra tariffa non è nota con precisione",
+      "zero_not_confirmed": "non è confermato che il prezzo 0 significhi gratis",
+      "other_currency": "prezzo in un’altra valuta"
+    },
+    "noPrice": "Nessun prezzo al kWh pubblicato: {list}",
+    "nearest": "Più vicine al centro",
+    "strongest": "Prima le più potenti",
+    "every": "Tutte le stazioni di ricarica, prima le più vicine al centro"
+  },
+  "listed": "Mostrate: {n} di {m}",
+  "town": "Tutto su {town}",
+  "overview": {
+    "title": "Stazioni di ricarica in Germania: città e Länder",
+    "description": "Trovare stazioni di ricarica in Germania: punti economici, vicini e potenti per città, con il prezzo senza contratto, la data e la fonte.",
+    "lead": "Scelga una città: la sua pagina indica i prezzi più bassi a noi noti senza contratto per classe di potenza e le stazioni più vicine e più potenti. Ogni altra località si trova con la ricerca in alto.",
+    "largest": "Città più grandi",
+    "lands": "Altre città per Land"
+  }
+}

@@ -21,6 +21,12 @@ export const PENDING_GET_OPERATIONS = {} as const;
  */
 export const PENDING_GET_PARAMETERS = {
   "/v1/parking-options": { operationId: "listParkingOptions", path: [], query: ["at", "radius_m", "limit", "accept_terms", "free_min", "kind", "facilities", "include", "share_alike", "lang", "cursor", "osm_cursor"] },
+  "/v1/charging-options": { operationId: "listChargingOptions", path: [], query: ["at","radius_m","limit","min_kw","max_kw","connector","operator","conditions","only_available","access","group","lang", "ags", "sort", "power_class", "cursor"] },
+  "/v1/fuel-options": { operationId: "listFuelOptions", path: [], query: ["at","radius_m","fuel","brand","name","open_now","open_at","whole_day","sort","limit","lang", "ags"] },
 } as const;
 /** The proposed names of `PENDING_GET_PARAMETERS`, by operation id. */
-export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = { listParkingOptions: ["cursor", "osm_cursor"] };
+export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = {
+  listParkingOptions: ["cursor", "osm_cursor"],
+  listChargingOptions: ["ags", "sort", "power_class", "cursor"],
+  listFuelOptions: ["ags"],
+};

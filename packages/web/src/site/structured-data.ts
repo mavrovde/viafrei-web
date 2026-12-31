@@ -43,6 +43,8 @@
  * what every page and language would print.
  */
 import { openingSpecs } from "../shared/opening-spec.js";
+import { BLOCKS_COPY } from "../blocks/copy.js";
+import { energyPath, townEnergyPath } from "./energy.js";
 import { searchPath } from "./search.js";
 import { t } from "../i18n/index.js";
 import { BRIDGE_REPO, NPM_PACKAGE, SMITHERY_LISTING } from "./connect-prompts.js";
@@ -169,6 +171,8 @@ export function structuredData(page: PageId, lang: Lang, version: string | undef
   if (page === "states") graph.push(...pageNodes(lang, meta, pathFor(page, lang), statesCrumbs(lang)));
   // the road hub (2026-12-21) is the parent of every road page: the WebPage and the trail its route renders (`roadIndexJsonLd`).
   if (page === "roads") graph.push(...pageNodes(lang, meta, pathFor(page, lang), roadsCrumbs(lang)));
+  // the overview of charging is the parent of every charging site's page and of every town's on charging (viafrei-web#358)
+  if (page === "charging") graph.push(...pageNodes(lang, meta, pathFor(page, lang), chargingCrumbs(lang)));
   return { "@context": "https://schema.org", "@graph": graph };
 }
 
@@ -263,8 +267,8 @@ export function stateJsonLd(lang: Lang, name: string, iso: string, title: string
 }
 
 /**
- * #1076: a fuel station's trail — home → the fuel page → the station; a charging site's — home → the site. The fuel
- * page is a page of the map; there is no charging index page, so that trail has no middle step.
+ * #1076: a fuel station's trail — home → the fuel page → the station; a charging site's — home → the overview of charging
+ * → the site. Both middle steps are pages of the map.
  */
 /**
  * `board`: the fuel board's name for a fuel station (its crumb links the board), null for a charging site. The
@@ -273,9 +277,32 @@ export function stateJsonLd(lang: Lang, name: string, iso: string, title: string
  */
 export const energyCrumbs = (kind: "fuel" | "charging", lang: Lang, name: string, path: `/${string}`, board: string | null): readonly Crumb[] => [
   crumb(t(lang, "seo.crumbHome"), pathFor("start", lang)),
-  ...(kind === "fuel" && board !== null ? [crumb(board, pathFor("fuel", lang))] : []),
+  ...(board === null ? [] : [crumb(board, pathFor(kind, lang))]),
   crumb(name, path),
 ];
+
+/** The trail of a town's page on fuel or charging: home → the kind's page of all Germany (`overview`, its name) → the town → the page. */
+export const townEnergyCrumbs = (kind: "fuel" | "charging", lang: Lang, overview: string, town: { readonly slug: string; readonly name: string }, name: string): readonly Crumb[] => [
+  crumb(t(lang, "seo.crumbHome"), pathFor("start", lang)),
+  crumb(overview, pathFor(kind, lang)),
+  crumb(town.name, placePath(lang, town.slug)),
+  crumb(name, townEnergyPath(kind, lang, town.slug)),
+];
+
+/**
+ * The graph of such a page: the page, its trail and, on the page on charging, the sites it links in its order, by name
+ * and address alone. The page on fuel hands over no site: its graph holds no datum of a filling station (data steward,
+ * 2026-12-30), nor does any graph hold a price.
+ */
+export function townEnergyJsonLd(lang: Lang, meta: PageMeta, crumbs: readonly Crumb[], sites: readonly { readonly name: string; readonly slug: string }[]): string {
+  const path = crumbs.at(-1)!.path;
+  const itemListElement = sites.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: `${SITE_ORIGIN}${energyPath("charging", lang, s.slug)}` }));
+  const list = { "@type": "ItemList", "@id": `${SITE_ORIGIN}${path}#sites`, numberOfItems: sites.length, itemListElement };
+  return jsonLdText({ "@context": "https://schema.org", "@graph": [...siteNodes(lang), ...pageNodes(lang, meta, path, crumbs), ...(sites.length === 0 ? [] : [list])] });
+}
+
+/** The trail of the overview of charging. */
+export const chargingCrumbs = (lang: Lang): readonly Crumb[] => [crumb(t(lang, "seo.crumbHome"), pathFor("start", lang)), crumb(BLOCKS_COPY[lang].place.title.charging, pathFor("charging", lang))];
 
 /** #1076: what a station page's graph says beyond its name — its address, read off the fragment's head. */
 type EnergyJsonLdFacts = {
@@ -314,7 +341,7 @@ export function energyJsonLd(kind: "charging" | "fuel", lang: Lang, name: string
     "@context": "https://schema.org",
     "@graph": [
       ...siteNodes(lang),
-      ...pageNodes(lang, { title, description }, path, energyCrumbs(kind, lang, name, path, kind === "fuel" ? board : null), id),
+      ...pageNodes(lang, { title, description }, path, energyCrumbs(kind, lang, name, path, board), id),
       { "@type": kind === "fuel" ? "GasStation" : "Place", "@id": id, name, address, ...geo, ...shown },
     ],
   });

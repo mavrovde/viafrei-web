@@ -24,6 +24,7 @@ import { VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
 import { startApiMockServer } from "./api-mock-server.js";
 import { exampleOf, problem, RELEASE_A, snapshotOf, type MockReply } from "./api-mock.js";
 import { catalogueOf } from "./place-api-fake.js";
+import { TOWN_LISTS } from "./town-energy-api.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SITE = "stromwerk-fulda-ladeweg";
@@ -58,17 +59,19 @@ const conditions = (url: URL): MockReply => {
   return { status: 200, body: url.pathname.includes("/A3/") ? c : { ...c, data: { ...c.data, situations: [] } } };
 };
 /** The API where every page of the table stands. */
-const GOOD: Respond = { getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: register(), getMotorwayConditions: conditions, listCatalogue: catalogueOf([["koeln", "Köln", "05315000"], ["frankfurt-am-main", "Frankfurt am Main", "06412000"], ["frankfurt-oder", "Frankfurt (Oder)", "12053000"]]) };
+const GOOD: Respond = { getChargingSite: under(recorded("getChargingSite"), SITE), getFuelStation: under(recorded("getFuelStation"), SITE), listMotorways: register(), getMotorwayConditions: conditions, ...TOWN_LISTS, listCatalogue: catalogueOf([["koeln", "Köln", "05315000"], ["frankfurt-am-main", "Frankfurt am Main", "06412000"], ["frankfurt-oder", "Frankfurt (Oder)", "12053000"]]) };
 
 /**
  * One row per kind: its page's address; `op`, the read that decides it (absent: the road and Land numbers and names the
  * site knows by itself, which no read can end); an address that moved with where to; one no page has; a malformed one.
  */
-type Row = { readonly page: string; readonly op?: string; readonly moved: readonly (readonly [from: string, to: string])[]; readonly unknown: string; readonly malformed: string };
+type Row = { readonly page: string; readonly op?: string; readonly moved: readonly (readonly [from: string, to: string])[]; readonly unknown: string; readonly malformed: string; /** Where no one read decides the page: the one that says the address holds nothing. */ readonly denies?: string };
 const KINDS: Readonly<Record<ObjectKind, Row>> = {
   station: { page: STATION, op: "getStationPage", moved: [["/de/station/K%C3%B6ln-Hbf", STATION]], unknown: "/de/station/nirgendwo-hbf", malformed: "/de/station/%2D" },
   stop: { page: STOP, op: "getStationPage", moved: [["/de/station/Koeln-Hbf/stop/de-05315-11212", STOP]], unknown: `${STATION}/stop/de-05315-99999`, malformed: `${STATION}/stop/x` },
   place: { page: PLACE, op: "getPlaceOverview", moved: [], unknown: "/de/place/nirgendwo", malformed: "/de/place/09999999-nirgendwo" },
+  townFuel: { page: `${PLACE}/fuel`, moved: [], unknown: "/de/place/nirgendwo/fuel", malformed: "/de/place/09999999-nirgendwo/fuel", denies: "getPlaceOverview" },
+  townCharging: { page: `${PLACE}/charging`, moved: [], unknown: "/de/place/nirgendwo/charging", malformed: "/de/place/09999999-nirgendwo/charging", denies: "getPlaceOverview" },
   charging: { page: CHARGING, op: "getChargingSite", moved: [], unknown: "/de/charging/nobody-nowhere", malformed: "/de/charging/No%20Slug" },
   fuel: { page: `/de/fuel/${SITE}`, op: "getFuelStation", moved: [], unknown: "/de/fuel/nobody-nowhere", malformed: "/de/fuel/No%20Slug" },
   road: { page: ROAD, op: "listRoadSituations", moved: [["/de/road/B51", ROAD]], unknown: "/de/road/b9999", malformed: "/de/road/k12" },
@@ -270,7 +273,8 @@ describe("every kind of object page, in every state", () => {
   it("unknown and malformed: the 404 page; an unknown motorway or exit says so and leads on, never a redirect", async () => {
     for (const [kind, row] of rows) {
       // what the site cannot know by itself the API says
-      await api(row.op === undefined || kind === "stop" ? {} : { [row.op]: () => problem(404, "not-found") });
+      const denies = row.denies ?? (kind === "stop" ? undefined : row.op);
+      await api(denies === undefined ? {} : { [denies]: () => problem(404, "not-found") });
       for (const address of [row.unknown, row.malformed]) {
         const r = await fetched(address, "person");
         expect([r.status, r.headers.location, r.headers["cache-control"], codeShown(r.html)], `${kind} ${address}`).toEqual([404, undefined, "no-store", "404"]);

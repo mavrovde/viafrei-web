@@ -30,10 +30,10 @@ describe("#1182 fuel index: the visitor's place, person-gated", () => {
 });
 
 describe("#1182 fuel index: the cities", () => {
-  it("every big city's place page, by its own name, and no figure", () => {
+  it("every big city's page on fuel, by its own name, and no figure; its own page while no station is counted there", () => {
     for (const lang of LIVE_LANGS) {
-      const html = fuelCitiesHtml(lang);
-      for (const p of POPULAR_PLACES) expect(html, lang).toContain(`href="${placePath(lang, popularSlug(p))}"`);
+      const html = fuelCitiesHtml(lang, (slug) => slug !== "koeln");
+      for (const p of POPULAR_PLACES) expect(html, lang).toContain(`href="${placePath(lang, popularSlug(p))}${p.name === "Köln" ? "" : "/fuel"}"`);
       expect(html, lang).not.toMatch(PRICE);
     }
   });
@@ -43,7 +43,7 @@ describe("#1182 fuel index: the page", () => {
   const src = readFileSync(fileURLToPath(new URL("../src/layouts/FuelPage.astro", import.meta.url)), "utf8");
   it("the place first, then the cities, then the board; the fuel script only with a slot; never cached for another visitor", () => {
     const here = src.indexOf("fuelHereHtml(lang, here)");
-    const cities = src.indexOf("fuelCitiesHtml(lang)");
+    const cities = src.indexOf("fuelCitiesHtml(lang,");
     // the board's section, `id="board"`, is built by `fuelBoardSectionHtml` since the ruling of 2026-11-08 (B2)
     const board = src.indexOf("fuelBoardSectionHtml(lang,");
     expect(here).toBeGreaterThan(0);

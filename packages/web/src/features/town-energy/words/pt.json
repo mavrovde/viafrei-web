@@ -1,0 +1,63 @@
+{
+  "fuel": {
+    "title": "Combustível barato em {town}: preços que conhecemos",
+    "name": "Combustível barato em {town}",
+    "description": "Combustível barato em {town}: os postos que conhecemos ({n}), ordenados pelo preço de Super E10, Super E5 ou gasóleo. Cada preço aparece com a sua hora.",
+    "known": "Postos de combustível que conhecemos em {town}: {n}",
+    "head": "Preços, primeiro o mais baixo",
+    "order": "Como a lista está ordenada: primeiro os preços válidos agora para o combustível escolhido, o mais baixo no topo, depois os das últimas 24 horas e por fim os mais antigos.",
+    "age": "Um preço pode ter mais de um dia se não conhecermos outro mais recente. Por isso cada um aparece com a sua hora. Vale o preço na bomba.",
+    "from": "Os postos comunicam os preços ao registo alemão de preços de combustíveis (MTS-K). Lemo-los através de Tankerkönig.de.",
+    "all": "Postos de combustível em todos os estados"
+  },
+  "charging": {
+    "title": "Carregamento em {town}: postos baratos e próximos",
+    "name": "Carregamento em {town}",
+    "description": "Carregamento em {town}: os postos ({sites}) e pontos de carregamento ({points}) que conhecemos.",
+    "offer": "Os preços mais baixos que conhecemos sem contrato.",
+    "offerBare": "Os mais próximos e os mais potentes.",
+    "known": "Postos de carregamento que conhecemos em {town}: {n}",
+    "points": "Pontos de carregamento: {n}",
+    "power": "Potência máxima: {kw}",
+    "open": "Abertos 24 horas segundo a fonte: {n}",
+    "leavesOut": "Os postos próximos cuja morada não indica uma localidade que se possa confirmar não são contados.",
+    "class": {
+      "ac": "AC (corrente alternada)",
+      "dc_below_150": "DC abaixo de 150 kW",
+      "from_150": "a partir de 150 kW"
+    },
+    "cheapest": "Mais barato: {class}",
+    "first": "Preço pontual mais baixo que conhecemos (carregamento sem contrato) nesta seleção, classe de potência {class}, à data de {date}.",
+    "share": "Apenas cerca de {p} % dos pontos de carregamento publicam um preço; outros podem ser mais baratos, e com contrato aplicam-se outros preços.",
+    "shareAll": "Todos estes pontos de carregamento publicam um preço; outros podem ser mais baratos, e com contrato aplicam-se outros preços.",
+    "last": "Ordenado por preço por kWh com IVA. Vale o preço no posto de carregamento.",
+    "busy": "Um posto onde, segundo o estado em direto, nenhum ponto está livre agora aparece mais abaixo.",
+    "compared": "Preço para comparação: {p}/kWh com IVA",
+    "vatOurs": "IVA de {vat} % calculado por nós",
+    "feeSpread": "taxa de início repartida por {kwh} kWh",
+    "feeIn": "inclui a eventual taxa de início, repartida por {kwh} kWh",
+    "notCompared": "Preço conhecido, mas não comparado",
+    "reasons": {
+      "tax_not_stated": "falta a indicação do imposto",
+      "price_old": "preço com mais de {days} dias",
+      "price_date_not_stated": "falta a data do preço",
+      "fee_by_time": "pode acrescer uma taxa por tempo",
+      "fee_not_readable": "outra taxa não é conhecida com exatidão",
+      "zero_not_confirmed": "não está confirmado que o preço 0 signifique gratuito",
+      "other_currency": "preço noutra moeda"
+    },
+    "noPrice": "Sem preço por kWh publicado: {list}",
+    "nearest": "Mais próximos do centro",
+    "strongest": "Primeiro os mais potentes",
+    "every": "Todos os postos de carregamento, primeiro os mais próximos do centro"
+  },
+  "listed": "Mostrados: {n} de {m}",
+  "town": "Tudo sobre {town}",
+  "overview": {
+    "title": "Postos de carregamento na Alemanha: cidades e estados",
+    "description": "Encontrar postos de carregamento na Alemanha: pontos baratos, próximos e potentes por cidade, com o preço sem contrato, a data e a fonte.",
+    "lead": "Escolha uma cidade: a sua página indica os preços mais baixos que conhecemos sem contrato por classe de potência e os postos mais próximos e mais potentes. Qualquer outra localidade encontra-se com a pesquisa no topo.",
+    "largest": "Maiores cidades",
+    "lands": "Mais cidades por estado"
+  }
+}

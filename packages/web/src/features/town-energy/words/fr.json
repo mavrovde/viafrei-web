@@ -1,0 +1,63 @@
+{
+  "fuel": {
+    "title": "Carburant pas cher à {town} : prix des stations connues",
+    "name": "Carburant pas cher à {town}",
+    "description": "Carburant pas cher à {town} : les stations-service que nous connaissons ({n}), triées par prix du Super E10, du Super E5 ou du diesel. Chaque prix est affiché avec son heure.",
+    "known": "Stations-service que nous connaissons à {town} : {n}",
+    "head": "Prix, le moins cher en premier",
+    "order": "Ordre de la liste : d’abord les prix valables maintenant pour le carburant choisi, le plus bas en haut, puis ceux des dernières 24 heures, enfin les plus anciens.",
+    "age": "Un prix peut dater de plus d’un jour si nous n’en connaissons pas de plus récent. C’est pourquoi chacun est affiché avec son heure. Le prix à la pompe fait foi.",
+    "from": "Les stations déclarent leurs prix au registre allemand des prix des carburants (MTS-K). Nous les lisons via Tankerkönig.de.",
+    "all": "Stations-service dans tous les Länder"
+  },
+  "charging": {
+    "title": "Recharge à {town} : bornes pas chères et rapides",
+    "name": "Recharge à {town}",
+    "description": "Recharge à {town} : les stations ({sites}) et points de recharge ({points}) que nous connaissons.",
+    "offer": "Les prix sans contrat les plus bas que nous connaissons.",
+    "offerBare": "Les plus proches et les plus puissantes.",
+    "known": "Stations de recharge que nous connaissons à {town} : {n}",
+    "points": "Points de recharge : {n}",
+    "power": "Puissance maximale : {kw}",
+    "open": "Ouvertes jour et nuit selon la source : {n}",
+    "leavesOut": "Les stations proches dont l’adresse n’indique aucune commune vérifiable ne sont pas comptées.",
+    "class": {
+      "ac": "AC (courant alternatif)",
+      "dc_below_150": "DC moins de 150 kW",
+      "from_150": "150 kW et plus"
+    },
+    "cheapest": "Le moins cher : {class}",
+    "first": "Prix ponctuel le plus bas que nous connaissons (recharge sans contrat) dans cette sélection, classe de puissance {class}, au {date}.",
+    "share": "Seuls {p} % environ des points de recharge publient un prix ; d’autres peuvent être moins chers, et d’autres prix s’appliquent avec un contrat.",
+    "shareAll": "Tous ces points de recharge publient un prix ; d’autres peuvent être moins chers, et d’autres prix s’appliquent avec un contrat.",
+    "last": "Tri par prix au kWh, TVA comprise. Le prix affiché à la borne fait foi.",
+    "busy": "Une station où aucun point n’est libre en ce moment, selon l’état en direct, figure plus bas.",
+    "compared": "Prix de comparaison : {p}/kWh TVA comprise",
+    "vatOurs": "TVA de {vat} % calculée par nos soins",
+    "feeSpread": "frais de démarrage répartis sur {kwh} kWh",
+    "feeIn": "frais de démarrage éventuels compris, répartis sur {kwh} kWh",
+    "notCompared": "Prix connu, mais non comparé",
+    "reasons": {
+      "tax_not_stated": "indication de la taxe manquante",
+      "price_old": "prix datant de plus de {days} jours",
+      "price_date_not_stated": "date du prix manquante",
+      "fee_by_time": "des frais à la durée peuvent s’ajouter",
+      "fee_not_readable": "un autre frais n’est pas connu précisément",
+      "zero_not_confirmed": "rien ne confirme qu’un prix de 0 signifie gratuit",
+      "other_currency": "prix dans une autre devise"
+    },
+    "noPrice": "Aucun prix au kWh publié : {list}",
+    "nearest": "Les plus proches du centre",
+    "strongest": "Les plus puissantes en premier",
+    "every": "Toutes les stations de recharge, les plus proches du centre en premier"
+  },
+  "listed": "Affichées : {n} sur {m}",
+  "town": "Tout sur {town}",
+  "overview": {
+    "title": "Bornes de recharge en Allemagne : villes et Länder",
+    "description": "Trouver une borne de recharge en Allemagne : points pas chers, proches et puissants par ville, avec le prix sans contrat, sa date et sa source.",
+    "lead": "Choisissez une ville : sa page indique les prix sans contrat les plus bas que nous connaissons par classe de puissance, ainsi que les stations les plus proches et les plus puissantes. Tout autre lieu se trouve avec la recherche en haut.",
+    "largest": "Plus grandes villes",
+    "lands": "Autres villes par Land"
+  }
+}

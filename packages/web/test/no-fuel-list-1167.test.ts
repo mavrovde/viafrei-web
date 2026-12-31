@@ -66,10 +66,10 @@ function paramsOf(file: string): Record<string, string>[] {
 describe("the fuel station pages are listed by address and day alone", () => {
   const files = readdirSync(PAGES_DIR).filter((f) => /^sitemap.*\.xml\.ts$/u.test(f));
 
-  it("reads the sitemap route files (a sweep of nothing would agree with anything), one of them for fuel", () => {
+  it("reads the sitemap route files (a sweep of nothing would agree with anything), one of them for the stations and one for the towns", () => {
     expect(files.length).toBeGreaterThanOrEqual(9);
-    expect(files.filter((f) => f.includes("fuel"))).toEqual(["sitemap-fuel-[lang].xml.ts"]);
-    expect(ALL_SITEMAPS.filter((f) => f.includes("fuel"))).toEqual(LIVE_LANGS.map((l) => `/sitemap-fuel-${l}.xml`));
+    expect(files.filter((f) => f.includes("fuel"))).toEqual(["sitemap-fuel-[lang].xml.ts", "sitemap-town-fuel-[lang].xml.ts"]);
+    expect(ALL_SITEMAPS.filter((f) => f.includes("fuel"))).toEqual(["fuel", "town-fuel"].flatMap((k) => LIVE_LANGS.map((l) => `/sitemap-${k}-${l}.xml`)));
   });
 
   it("every sitemap every route file serves, in every language: fuel pages in their own file only, and no station data", async () => {
@@ -97,7 +97,7 @@ describe("the fuel station pages are listed by address and day alone", () => {
 
   it("robots.txt names the fuel file of each language and keeps the corpus crawlers off every fuel page; llms*.txt names no fuel station URL", () => {
     const robots = robotsTxt();
-    expect(robots.match(/^Sitemap: .*fuel.*$/gmu)).toEqual(LIVE_LANGS.map((l) => `Sitemap: https://viafrei.de/sitemap-fuel-${l}.xml`));
+    expect(robots.match(/^Sitemap: .*fuel.*$/gmu)).toEqual(["fuel", "town-fuel"].flatMap((k) => LIVE_LANGS.map((l) => `Sitemap: https://viafrei.de/sitemap-${k}-${l}.xml`)));
     for (const l of LIVE_LANGS) expect(CORPUS_DISALLOW, l).toContain(`/${l}/fuel`);
     for (const [name, txt] of [["llms.txt", llmsTxt()], ["llms-full.txt", llmsFullTxt()]] as const) {
       expect(txt.length, name).toBeGreaterThan(1000);

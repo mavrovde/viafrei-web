@@ -29,7 +29,7 @@ const ERROR_TILE = '<section class="tile is-error" id="tile-fuel"><p>Nicht verfÃ
 
 /** One page body as `FuelPage.astro` composes it, in its order: the place, the cities, the board's section. */
 const page = (lang: Lang, ua: string, board: string = BOARD): string =>
-  fuelHereHtml(lang, { label: "Alsdorf", slug: "alsdorf" }) + fuelCitiesHtml(lang) + fuelBoardSectionHtml(lang, boardWithheld(ua) ? null : board);
+  fuelHereHtml(lang, { label: "Alsdorf", slug: "alsdorf" }) + fuelCitiesHtml(lang, () => true) + fuelBoardSectionHtml(lang, boardWithheld(ua) ? null : board);
 
 
 afterEach(() => {
@@ -61,7 +61,7 @@ describe("B2: the disclosure sits directly before the board", () => {
     expect(src).toContain('<PageHead as="div" wrap={false} h1={t(lang, "fuelPage.title")} />');
     expect(src).not.toContain('"fuelPage.lead"');
     expect(src).not.toContain("visually-hidden");
-    expect(src.indexOf("fuelBoardSectionHtml(lang,")).toBeGreaterThan(src.indexOf("fuelCitiesHtml(lang)"));
+    expect(src.indexOf("fuelBoardSectionHtml(lang,")).toBeGreaterThan(src.indexOf("fuelCitiesHtml(lang,"));
     expect(src).toContain('const withheld = boardWithheld(Astro.request.headers.get("user-agent") ?? "");');
     // the board is asked only when not withheld: the API's site-only board
     expect(src).toMatch(/withheld\s*\?\s*Promise\.resolve\(null\)\s*:\s*fuelBoardFromApi\(siteApiCache\(env\.apiUrl\), lang,/u);

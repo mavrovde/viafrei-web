@@ -24,13 +24,13 @@ import {
   TANKERKOENIG_CREDIT,
   TANKERKOENIG_URL,
   fuelHereFromApi,
-  placeFuelApiRoute,
   placeFuelError,
   placeFuelRefused,
   placePointOf,
   readPlaceFuel,
   renderPlaceFuel,
 } from "../src/blocks/place-fuel.js";
+import { placeFuelApiRoute } from "../src/blocks/place-fuel-route.js";
 import { robotsTxt, familyLines, notForCrawlersLines, assistantLines } from "../src/site/discovery.js";
 import { fuelBoardSectionHtml, fuelCitiesHtml, fuelHereHtml } from "../src/lib/fuel-index.js";
 import type { GeoIp } from "../src/location/geoip.js";
@@ -294,7 +294,7 @@ describe("the fuel fragment from the API: a person's view", () => {
 describe("the route", () => {
   it("answers from the API alone, with the site cache, the place deadline and the site door", () => {
     const src = readFileSync(new URL("../src/pages/fragment/place-fuel.ts", import.meta.url), "utf8");
-    expect(src).toMatch(/return placeFuelApiRoute\(request, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.placeTimeoutMs, refreshUrl: refreshTarget\(env\.apiUrl\) \}\);/u);
+    expect(src).toMatch(/return placeFuelApiRoute\(request, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.placeTimeoutMs, refreshUrl: refreshTarget\(env\.apiUrl\), agsOf: \(slug\) => keyOfTown\(sitemapApiCache\(env\.apiUrl\), slug, env\.placeTimeoutMs\) \}\);/u);
     expect(src).not.toContain("placeFuelRoute(");
   });
 });
@@ -356,7 +356,7 @@ describe("the fuel fragment from the API: never for a crawler", () => {
       outputs.push([`${lang} board`, fuelBoardSectionHtml(lang, null)]);
       outputs.push([`${lang} here`, fuelHereHtml(lang, { label: "Köln", slug: "koeln" })]);
       outputs.push([`${lang} no here`, fuelHereHtml(lang, null)]);
-      outputs.push([`${lang} cities`, fuelCitiesHtml(lang)]);
+      outputs.push([`${lang} cities`, fuelCitiesHtml(lang, () => true)]);
     }
     for (const [name, text] of outputs) expect(DATA.filter((d) => text.includes(d)), name).toEqual([]);
     for (const [name, text] of outputs.filter(([n]) => !n.includes(".txt"))) expect(leaks(text), name).toEqual([]);

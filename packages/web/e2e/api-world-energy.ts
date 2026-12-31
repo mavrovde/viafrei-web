@@ -45,8 +45,8 @@ export function autohofFuel(id: string): Record<string, unknown> | undefined {
 }
 
 /** A charge point of a planted site: its power, its last report (`state` `ageMin` minutes old) and its plug, as the fixture had them. */
-type PlantedPoint = { readonly kw: number | null; readonly state?: "available" | "occupied" | "out_of_order"; readonly ageMin?: number; readonly plug?: "ccs2" | "type2" };
-type PlantedSite = { readonly family: string; readonly id: string; readonly name: string; readonly operator: string | null; readonly operatorKey: string | null; readonly street: string; readonly number: string; readonly city: string; readonly lat: number; readonly lon: number; readonly distanceM: number; readonly slug?: string; /** `ChargingSite.sourceVersion`; none: null. */ readonly sourceVersion?: string; readonly points: readonly PlantedPoint[] };
+export type PlantedPoint = { readonly kw: number | null; readonly state?: "available" | "occupied" | "out_of_order"; readonly ageMin?: number; readonly plug?: "ccs2" | "type2" };
+export type PlantedSite = { readonly family: string; readonly id: string; readonly name: string; readonly operator: string | null; readonly operatorKey: string | null; readonly street: string; readonly number: string; readonly city: string; readonly lat: number; readonly lon: number; readonly distanceM: number; readonly slug?: string; /** `ChargingSite.sourceVersion`; none: null. */ readonly sourceVersion?: string; readonly points: readonly PlantedPoint[] };
 const times = (n: number, pt: PlantedPoint): readonly PlantedPoint[] => Array.from({ length: n }, () => pt);
 
 /**
@@ -73,6 +73,9 @@ const PLANTED_CHARGING: readonly PlantedSite[] = [
   { family: "bnetza_lsr", id: "c9", slug: "tesla-germany-gmbh-huerth-theresienhoehe-qikpfvbjnb", name: "Supercharger Hürth", operator: "Tesla Germany GmbH", operatorKey: "tesla", street: "Theresienhöhe", number: "1", city: "Hürth", lat: 50.8806, lon: 6.8764, distanceM: 12500, points: times(8, { kw: 250, plug: "ccs2" }) },
 ];
 
+/** The planted sites of the Köln world. */
+export const plantedSites = (): readonly PlantedSite[] => PLANTED_CHARGING;
+
 /** The charging sites beside the Autohof (`AUTOHOF_NEAR`), each with its page: what a read at the Autohof's point finds. */
 const AUTOHOF_NEIGHBOURS: readonly PlantedSite[] = AUTOHOF_NEAR.map((n) => ({
   family: n.feed, id: n.siteId, name: n.name, operator: n.operator, operatorKey: null, street: n.street, number: "1", city: "Kitzingen",
@@ -84,7 +87,7 @@ const atAutohof = (at: string | null): boolean => at !== null && /^49\.742\d*,10
 const CHARGING_PARAMS = new Set(["at", "radius_m", "limit", "min_kw", "max_kw", "connector", "operator", "only_available", "lang"]);
 
 /** A planted site in the contract's shape (`ChargingSite`), its points kept by `keep` (every point unless `min_kw` narrows them). */
-function chargingSite(x: PlantedSite, lang: string, keep: (p: PlantedPoint) => boolean): Record<string, unknown> {
+export function chargingSite(x: PlantedSite, lang: string, keep: (p: PlantedPoint) => boolean): Record<string, unknown> {
   const at = (m: number): string => new Date(NOW.getTime() - m * 60_000).toISOString();
   const pts = x.points.filter(keep);
   const plugName = (p: "ccs2" | "type2"): string => (p === "ccs2" ? "CCS2" : lang === "de" ? "Typ 2" : "Type 2");

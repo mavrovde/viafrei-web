@@ -75,7 +75,8 @@ describe("the mock answers the contract and nothing else", () => {
     // and the time the cards' caller waits (viafrei-api 2.22.0)
     expect(Object.keys(PROPOSED_CHANGES)).toEqual([]);
     // the next page of either list of car parks waits for the release that states it (viafrei-api 2.39.0)
-    expect(PROPOSED_QUERY).toEqual({ listParkingOptions: ["cursor", "osm_cursor"] });
+    // and so do a town's own lists of charging sites and filling stations
+    expect(PROPOSED_QUERY).toEqual({ listParkingOptions: ["cursor", "osm_cursor"], listChargingOptions: ["ags", "sort", "power_class", "cursor"], listFuelOptions: ["ags"] });
     const declared = (path: string, name: string) => {
       const op = RELEASED.paths[path]?.["get"] as { readonly parameters?: readonly { readonly name?: string; readonly schema?: Readonly<Record<string, unknown>> }[] } | undefined;
       return op?.parameters?.find((p) => p.name === name)?.schema;
@@ -165,7 +166,7 @@ describe("the site's client against the API's document", () => {
       if (path.length === 0) expect(props[field], `${k} is released`).toBeUndefined();
       else expect(props[path[0] ?? ""], `${k}: ${path.join(".")} is a released property`).toBeDefined();
       expect(v.description, k).toMatch(/\w/u);
-      expect(v["x-source"], k).toMatch(/main app's digest/u);
+      expect(v["x-source"], k).toMatch(/main app's digest|viafrei-api \d/u);
     }
     // Operations, parameters and fixes beside them: each says what it means and where the site shows it today.
     const doc = PROPOSED as unknown as Readonly<Record<string, Readonly<Record<string, unknown>> | undefined>>;

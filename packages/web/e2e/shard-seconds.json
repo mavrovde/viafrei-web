@@ -112,6 +112,7 @@
   "packages/web/e2e/terms.e2e.ts": 1,
   "packages/web/e2e/tiles.e2e.ts": 162,
   "packages/web/e2e/topic-filter-1050.e2e.ts": 17,
+  "packages/web/e2e/town-energy-358.e2e.ts": 15,
   "packages/web/e2e/transit-card-1147.e2e.ts": 5,
   "packages/web/e2e/vbb-lifts-1075.e2e.ts": 1,
   "packages/web/e2e/visual-clock.e2e.ts": 1

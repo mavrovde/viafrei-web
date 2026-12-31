@@ -1,0 +1,63 @@
+{
+  "fuel": {
+    "title": "Günstig tanken in {town}: Preise bekannter Tankstellen",
+    "name": "Günstig tanken in {town}",
+    "description": "Günstig tanken in {town}: {n} Tankstellen, die wir kennen, sortiert nach Preis für Super E10, Super E5 oder Diesel. Jeder Preis steht mit seiner Uhrzeit.",
+    "known": "Tankstellen in {town}, die wir kennen: {n}",
+    "head": "Preise, das günstigste Angebot zuerst",
+    "order": "So ist die Liste sortiert: zuerst die gerade gültigen Preise der gewählten Sorte, der günstigste oben, dann die Preise der letzten 24 Stunden, zuletzt ältere.",
+    "age": "Ein Preis kann älter als ein Tag sein, wenn wir keinen neueren kennen. Darum steht bei jedem seine Uhrzeit. Es gilt der Preis an der Zapfsäule.",
+    "from": "Die Tankstellen melden ihre Preise der Markttransparenzstelle für Kraftstoffe (MTS-K). Wir lesen sie über Tankerkönig.de.",
+    "all": "Tankstellen in allen Bundesländern"
+  },
+  "charging": {
+    "title": "Laden in {town}: günstige, nahe und starke Ladestationen",
+    "name": "Laden in {town}",
+    "description": "Laden in {town}: {sites} Ladestationen mit {points} Ladepunkten, die wir kennen.",
+    "offer": "Die günstigsten uns bekannten Preise ohne Vertrag.",
+    "offerBare": "Die nächsten und die stärksten.",
+    "known": "Ladestationen in {town}, die wir kennen: {n}",
+    "points": "Ladepunkte: {n}",
+    "power": "Höchste Leistung: {kw}",
+    "open": "Laut Quelle rund um die Uhr geöffnet: {n}",
+    "leavesOut": "Ladestationen in der Nähe, deren Adresse keinen sicher bestimmbaren Ort nennt, sind nicht mitgezählt.",
+    "class": {
+      "ac": "AC (Wechselstrom)",
+      "dc_below_150": "DC unter 150 kW",
+      "from_150": "ab 150 kW"
+    },
+    "cheapest": "Am günstigsten: {class}",
+    "first": "Günstigster uns bekannter Ad-hoc-Preis (Laden ohne Vertrag) in dieser Auswahl, Leistungsklasse {class}, Stand {date}.",
+    "share": "Nur etwa {p} % der Ladepunkte veröffentlichen einen Preis; andere können günstiger sein, und mit Vertrag gelten andere Preise.",
+    "shareAll": "Alle diese Ladepunkte veröffentlichen einen Preis; andere können günstiger sein, und mit Vertrag gelten andere Preise.",
+    "last": "Sortiert nach Preis je kWh inkl. MwSt. Es gilt der Preis an der Ladesäule.",
+    "busy": "Ist an einer Ladestation laut Live-Status gerade kein Punkt frei, steht sie weiter hinten.",
+    "compared": "Vergleichspreis: {p}/kWh inkl. MwSt.",
+    "vatOurs": "{vat} % MwSt. von uns berechnet",
+    "feeSpread": "Startgebühr auf {kwh} kWh verteilt",
+    "feeIn": "eine etwaige Startgebühr ist eingerechnet, auf {kwh} kWh verteilt",
+    "notCompared": "Preis bekannt, aber nicht verglichen",
+    "reasons": {
+      "tax_not_stated": "Steuerangabe fehlt",
+      "price_old": "Preis älter als {days} Tage",
+      "price_date_not_stated": "Datum des Preises fehlt",
+      "fee_by_time": "eine Gebühr nach Zeit kann dazukommen",
+      "fee_not_readable": "eine weitere Gebühr ist nicht genau bekannt",
+      "zero_not_confirmed": "Preis 0 ist nicht als kostenlos bestätigt",
+      "other_currency": "Preis in einer anderen Währung"
+    },
+    "noPrice": "Kein Preis je kWh veröffentlicht: {list}",
+    "nearest": "Am nächsten zum Zentrum",
+    "strongest": "Höchste Leistung zuerst",
+    "every": "Alle Ladestationen, die nächsten zum Zentrum zuerst"
+  },
+  "listed": "Gezeigt: {n} von {m}",
+  "town": "Alles zu {town}",
+  "overview": {
+    "title": "Ladestationen in Deutschland: Städte und Bundesländer",
+    "description": "Ladestationen in Deutschland finden: günstige, nahe und starke Ladepunkte je Stadt, mit Preis ohne Vertrag, Datum und Quelle.",
+    "lead": "Wählen Sie eine Stadt: Ihre Seite nennt die günstigsten uns bekannten Preise ohne Vertrag je Leistungsklasse und die nächsten und stärksten Ladestationen. Jeden anderen Ort finden Sie über die Suche oben.",
+    "largest": "Größte Städte",
+    "lands": "Weitere Städte nach Bundesland"
+  }
+}

@@ -12,7 +12,7 @@ import { energyPath } from "../../site/energy.js";
 import type { Lang } from "../../site/pages.js";
 import { cardList, type CardView, cardWords, failedView, lead, note, placeCard, watchWords } from "./card.js";
 import type { PlaceChargingFilter } from "./charging-read.js";
-import { ageOf, footOf, ring, type Row } from "./parts.js";
+import { ageOf, energyPageLink, footOf, ring, type Row } from "./parts.js";
 import { anchored, rowMarks, withinRing } from "./rows.js";
 import { CHARGING_CARD_RADIUS_M, PLACE_RINGS_M, PLACE_SHOWN } from "./rules.js";
 
@@ -120,7 +120,10 @@ export const CHARGING = placeCard({
   icon: "🔌",
   refresh: "states",
   asks: ["charging"],
-  view: ({ charging }, c) => chargingCard(c.lang, charging, c.now, c.ownCharging ?? null, c.chargingFilter, c.fold),
+  view: ({ charging }, c) => {
+    const v = chargingCard(c.lang, charging, c.now, c.ownCharging ?? null, c.chargingFilter, c.fold);
+    return { ...v, body: v.body + energyPageLink("charging", c) };
+  },
   fresh: ({ charging }, c) => ageOf(charging, c),
   ringM: PLACE_RINGS_M.charging,
   map: { rank: 5, marks: ({ charging }, c) => (charging === null ? [] : rowMarks(c, "charging", "charging", charging, markedRows(charging, c.ownCharging ?? null), { name: (x) => str(x["name"]) ?? str(x["operator"]) })) },

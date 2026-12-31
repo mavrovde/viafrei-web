@@ -1,0 +1,60 @@
+---
+/**
+ * Fuel or charging in a town (viafrei-web#358): `/<lang>/place/<town>/fuel` and `…/charging`, one form for both, written by
+ * `features/town-energy/`. The switcher and the alternates name the same town in every language.
+ *
+ * The page on fuel (data steward, 2026-12-30) says how many stations we know and nothing of any one of them, in its body,
+ * title, description and graph; the prices are a person's to ask, by the script of every fuel card. It is kept by no
+ * archive (`noarchive`) and closed to the crawlers that collect text (`site/discovery.ts` `CORPUS_DISALLOW`).
+ */
+import Base from "./Base.astro";
+import Ages from "../components/Ages.astro";
+import Crumbs from "../components/Crumbs.astro";
+import PageHead from "../components/PageHead.astro";
+import { BLOCKS_COPY, fill } from "../blocks/copy.js";
+import type { TownEnergyPageData } from "../features/town-energy/resolve.js";
+import { overviewName, TOWN_ENERGY_WORDS } from "../features/town-energy/words.js";
+import { PLACE_FUEL_FRAGMENT_ON, placeFuelScript } from "../lib/place-fuel.js";
+import { type EnergyKind, townEnergyPath } from "../site/energy.js";
+import { fitDescription, townEnergyTitle } from "../site/meta.js";
+import { LIVE_LANGS, pathFor, type Lang } from "../site/pages.js";
+import { placePath } from "../site/places.js";
+import { townEnergyCrumbs, townEnergyJsonLd } from "../site/structured-data.js";
+import townEnergyCss from "../styles/town-energy.css?raw";
+
+interface Props {
+  kind: EnergyKind;
+  lang: Lang;
+  page: TownEnergyPageData;
+}
+const { kind, lang, page } = Astro.props;
+const { town } = page;
+const words = TOWN_ENERGY_WORDS[lang];
+const name = fill(words[kind].name, { town: town.name });
+const path = townEnergyPath(kind, lang, town.slug);
+const meta = { title: townEnergyTitle(kind, lang, town.name), description: fitDescription(page.description) };
+const overview = overviewName(kind, lang);
+const crumbs = townEnergyCrumbs(kind, lang, overview, town, name);
+const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, townEnergyPath(kind, l, town.slug)])) as Record<Lang, `/${string}`>;
+const other = kind === "fuel" ? "charging" : "fuel";
+const script = kind === "fuel" && PLACE_FUEL_FRAGMENT_ON;
+if (script) Astro.locals.hasScript = true;
+Astro.response.headers.set("Cache-Control", "no-store");
+const pageCss = townEnergyCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
+---
+
+<Base lang={lang} page={kind} {...(kind === "fuel" ? { robots: "noarchive" as const } : {})} dynamic={{ ...meta, path, alternates, jsonLd: townEnergyJsonLd(lang, meta, crumbs, page.sites) }}>
+  <style is:inline slot="head" set:html={pageCss}></style>
+  <Crumbs lang={lang} crumbs={crumbs} />
+  <PageHead h1={name} h1Names={[town.name]} />
+  <div class="wrap townenergy place">
+    <Fragment set:html={page.html} />
+    <ul class="townenergy__links">
+      <li><a class="place__page" href={placePath(lang, town.slug)}>{fill(words.town, { town: town.name })}</a></li>
+      {page.other && <li><a href={townEnergyPath(other, lang, town.slug)}>{fill(words[other].name, { town: town.name })}</a></li>}
+      <li><a href={pathFor(kind, lang)}>{kind === "fuel" ? words.fuel.all : words.overview.title}</a></li>
+    </ul>
+  </div>
+  {script && <Ages lang={lang} />}
+  {script && <script is:inline set:html={placeFuelScript()} />}
+</Base>

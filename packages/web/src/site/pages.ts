@@ -25,7 +25,7 @@ export type Lang = (typeof LIVE_LANGS)[number];
 /** German is the binding language of the legal pages and the site's default (A4). */
 export const DEFAULT_LANG: Lang = "de";
 
-export const PAGE_IDS = ["start", "connect", "developers", "business", "fuel", "news", "motorways", "stations", "states", "roads", "examples", "about", "impressum", "datenschutz", "terms", "404"] as const;
+export const PAGE_IDS = ["start", "connect", "developers", "business", "fuel", "charging", "news", "motorways", "stations", "states", "roads", "examples", "about", "impressum", "datenschutz", "terms", "404"] as const;
 export type PageId = (typeof PAGE_IDS)[number];
 
 export type Page = {
@@ -57,6 +57,11 @@ export const PAGES: readonly Page[] = [
   // page"): it was ~43 KB folded into every home page. The home's fuel tile is
   // the summary and links here; reached from there, not from the header.
   { id: "fuel", slug: "/fuel", legal: false, issue: 423, nav: null },
+  // The overview of charging (viafrei-web#358): what each source counts, the largest towns and the Länder, each town linked
+  // to its page on charging (`/<lang>/place/koeln/charging`). The parent of every charging site's page
+  // (`/<lang>/charging/<slug>`). Reached from those, from the charging card of a place and from the strip of links between pages, not
+  // from the header.
+  { id: "charging", slug: "/charging", legal: false, issue: 358, nav: null },
   // News (#588): what is new, and the long closures we hold. Reached from the
   // home's teaser, not from the header. (`/de/neuigkeiten` until #892: a
   // temporary 301, `legacy-redirects.ts`.)

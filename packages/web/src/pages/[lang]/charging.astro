@@ -1,0 +1,18 @@
+---
+/** `/<lang>/charging`: the overview of charging in Germany (viafrei-web#358); any other first segment is the 404. */
+import ChargingIndexPage from "../../layouts/ChargingIndexPage.astro";
+import { isLang } from "../../i18n/index.js";
+import { resolveChargingOverview } from "../../features/town-energy/overview.js";
+import { siteApiCache } from "../../home/from-api.js";
+import { readEnv } from "../../lib/env.js";
+import { untoldAnswer } from "../../lib/page-answer.js";
+import { sitemapApiCache } from "../../lib/sitemap-api.js";
+
+const lang = Astro.params["lang"] ?? "";
+if (!isLang(lang)) return Astro.rewrite("/404");
+const env = readEnv();
+const html = await resolveChargingOverview(lang, { cache: siteApiCache(env.apiUrl), index: sitemapApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs });
+if (html === null) return untoldAnswer(lang, Astro.request);
+---
+
+<ChargingIndexPage lang={lang} html={html} />

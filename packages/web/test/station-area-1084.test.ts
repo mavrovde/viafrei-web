@@ -66,7 +66,7 @@ describe("#1084: one place card of a station page refreshed in place, from viafr
 describe("2.5.2 review: a station's area card waits a tile's deadline, never the place page's", () => {
   it("/fragment/card reads the API under WEB_TILE_TIMEOUT_MS, not WEB_PLACE_TIMEOUT_MS", () => {
     const route = readFileSync(new URL("../src/pages/fragment/card.ts", import.meta.url), "utf8");
-    expect(route).toContain("cardRefreshRoute(request, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs })");
+    expect(route).toContain("cardRefreshRoute(request, { cache: siteApiCache(env.apiUrl), towns: sitemapApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs })");
     expect(route).not.toMatch(/placeTimeoutMs/u);
   });
 });

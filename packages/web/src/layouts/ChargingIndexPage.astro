@@ -1,0 +1,31 @@
+---
+/**
+ * The overview of charging in Germany (viafrei-web#358): what the towns' pages hold, the largest towns and the Länder, what
+ * each source counts. Any other town is found by the search in the header. A row of the page map ("charging"), so its title,
+ * alternates and graph come from the map.
+ */
+import Base from "./Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import PageHead from "../components/PageHead.astro";
+import { TOWN_ENERGY_WORDS } from "../features/town-energy/words.js";
+import type { Lang } from "../site/pages.js";
+import { chargingCrumbs } from "../site/structured-data.js";
+import townEnergyCss from "../styles/town-energy.css?raw";
+
+interface Props {
+  lang: Lang;
+  html: string;
+}
+const { lang, html } = Astro.props;
+Astro.response.headers.set("Cache-Control", "no-store");
+const pageCss = townEnergyCss.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
+---
+
+<Base lang={lang} page="charging">
+  <style is:inline slot="head" set:html={pageCss}></style>
+  <Crumbs lang={lang} crumbs={chargingCrumbs(lang)} />
+  <PageHead h1={TOWN_ENERGY_WORDS[lang].overview.title}>
+    <p class="lead">{TOWN_ENERGY_WORDS[lang].overview.lead}</p>
+  </PageHead>
+  <div class="wrap townenergy" set:html={html} />
+</Base>

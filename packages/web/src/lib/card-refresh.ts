@@ -91,14 +91,14 @@ export function cardRefreshAsk(params: URLSearchParams): CardRefreshAsk | null {
   return { origin: { place }, card, lang, params: ev };
 }
 
-type CardRefreshOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date };
+type CardRefreshOptions = { readonly cache: ApiCache; /** The place index the process holds: the pages of its own a town's card links. */ readonly towns?: ApiCache; readonly timeoutMs: number; readonly now?: () => Date };
 
 /** The card's article re-read from viafrei-api with its hooks: null for a page that no longer shows it, undefined when a read failed. */
 async function refreshedCard(ask: CardRefreshAsk, o: CardRefreshOptions): Promise<string | null | undefined> {
   const { origin, card, lang } = ask;
   if ("place" in origin) {
     const ev = ask.params.toString();
-    const r = await slugCardsFromApi(lang, origin.place, { cache: o.cache, timeoutMs: o.timeoutMs, ...(o.now === undefined ? {} : { now: o.now }), ...(ev === "" ? {} : { ev }) });
+    const r = await slugCardsFromApi(lang, origin.place, { cache: o.cache, ...(o.towns === undefined ? {} : { towns: o.towns }), timeoutMs: o.timeoutMs, ...(o.now === undefined ? {} : { now: o.now }), ...(ev === "" ? {} : { ev }) });
     if (r.kind === "missing") return null;
     if (r.kind !== "place") return undefined;
     return articleOf(r.place.html, cardAnchorOf("pcard-", card));

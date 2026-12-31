@@ -41,9 +41,9 @@ describe("#1077 (1) complete: every page family, an English and a German example
     expect([...covered].sort()).toEqual([...ids].sort());
     expect(new Set(covered).size).toBe(covered.length);
   });
-  it("the dynamic families are there: a town, a motorway, a stretch, a junction, a station, a Bundesstraße, a Landesstraße (#1027) and a Land (#1074)", () => {
+  it("the dynamic families are there: a town, a motorway, a stretch, a junction, a station, a Bundesstraße, a Landesstraße (#1027), a Land (#1074), and fuel and charging in a town (viafrei-web#358)", () => {
     const dyn = PAGE_FAMILIES.filter((f) => f.pages.length === 0).map((f) => f.example("en"));
-    expect(dyn).toEqual(["/en/place/koeln", "/en/autobahn/a7", "/en/autobahn/a7/nesselwang-to-kempten", "/en/autobahn/a7/exit-138-nesselwang", "/en/station/koeln-hbf", "/en/road/b51", "/en/road/nw/l249", "/en/state/bayern"]);
+    expect(dyn).toEqual(["/en/place/koeln", "/en/autobahn/a7", "/en/autobahn/a7/nesselwang-to-kempten", "/en/autobahn/a7/exit-138-nesselwang", "/en/station/koeln-hbf", "/en/road/b51", "/en/road/nw/l249", "/en/state/bayern", "/en/place/koeln/fuel", "/en/place/koeln/charging"]);
   });
   for (const [name, txt] of FILES) {
     it(`${name}: one line per family with both examples, /terms included`, () => {
@@ -311,8 +311,8 @@ describe("#1077 drift: a language or a sitemap added is in robots.txt", () => {
     const lastGroup = lines.length - 1 - [...lines].reverse().findIndex((l) => l.startsWith("User-agent: "));
     expect(lines.findIndex((l) => l.startsWith("Sitemap: "))).toBeGreaterThan(lastGroup);
   });
-  it("the corpus groups keep the fuel page off in exactly the live languages", () => {
-    expect([...CORPUS_DISALLOW].sort()).toEqual(LIVE_LANGS.map((l) => pathFor("fuel", l)).sort());
+  it("the corpus groups keep the fuel page off in exactly the live languages, and the pages on fuel in a town in all of them", () => {
+    expect([...CORPUS_DISALLOW].sort()).toEqual([...LIVE_LANGS.map((l) => pathFor("fuel", l)), "/*/place/*/fuel"].sort());
   });
   for (const [name, txt] of FILES) {
     it(`${name}: names every live language`, () => {

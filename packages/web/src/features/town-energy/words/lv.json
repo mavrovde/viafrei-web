@@ -1,0 +1,63 @@
+{
+  "fuel": {
+    "title": "{town}: lēta degviela – zināmo staciju cenas",
+    "name": "{town}: lēta degviela",
+    "description": "{town}: mums zināmās degvielas uzpildes stacijas ({n}), sakārtotas pēc Super E10, Super E5 vai dīzeļdegvielas cenas. Pie katras cenas norādīts tās laiks.",
+    "known": "{town}: mums zināmās degvielas uzpildes stacijas – {n}",
+    "head": "Cenas, vispirms zemākās",
+    "order": "Kā sakārtots saraksts: vispirms izvēlētās degvielas pašlaik spēkā esošās cenas, zemākā augšā, tad pēdējo 24 stundu cenas, beigās vecākas.",
+    "age": "Cena var būt vecāka par diennakti, ja jaunāku nezinām. Tāpēc pie katras norādīts tās laiks. Spēkā ir cena pie sūkņa.",
+    "from": "Degvielas uzpildes stacijas paziņo cenas Vācijas degvielas cenu reģistram (MTS-K). Mēs tās saņemam caur Tankerkönig.de.",
+    "all": "Degvielas uzpildes stacijas visās federālajās zemēs"
+  },
+  "charging": {
+    "title": "{town}: uzlāde – lētas, tuvas un jaudīgas stacijas",
+    "name": "{town}: elektroauto uzlāde",
+    "description": "{town}: mums zināmās uzlādes stacijas ({sites}) un uzlādes punkti ({points}).",
+    "offer": "Zemākās mums zināmās cenas bez līguma.",
+    "offerBare": "Tuvākās un jaudīgākās stacijas.",
+    "known": "{town}: mums zināmās uzlādes stacijas – {n}",
+    "points": "Uzlādes punkti: {n}",
+    "power": "Lielākā jauda: {kw}",
+    "open": "Pēc avota datiem atvērtas visu diennakti: {n}",
+    "leavesOut": "Tuvumā esošas stacijas, kuru adresē nav apstiprināmas apdzīvotas vietas, nav ieskaitītas.",
+    "class": {
+      "ac": "AC (maiņstrāva)",
+      "dc_below_150": "DC zem 150 kW",
+      "from_150": "no 150 kW"
+    },
+    "cheapest": "Lētāk: {class}",
+    "first": "Zemākā mums zināmā vienreizējā cena (uzlāde bez līguma) šajā izlasē, jaudas klase {class}, dati uz {date}.",
+    "share": "Cenu publicē tikai aptuveni {p} % uzlādes punktu; citi var būt lētāki, un ar līgumu ir spēkā citas cenas.",
+    "shareAll": "Visi šie uzlādes punkti publicē cenu; citi var būt lētāki, un ar līgumu ir spēkā citas cenas.",
+    "last": "Sakārtots pēc cenas par kWh ar PVN. Spēkā ir cena uzlādes stacijā.",
+    "busy": "Stacija, kurā pēc tiešsaistes datiem pašlaik nav brīva punkta, sarakstā ir zemāk.",
+    "compared": "Cena salīdzināšanai: {p}/kWh ar PVN",
+    "vatOurs": "{vat} % PVN aprēķinājām mēs",
+    "feeSpread": "sākuma maksa sadalīta uz {kwh} kWh",
+    "feeIn": "ieskaitot iespējamo sākuma maksu, sadalītu uz {kwh} kWh",
+    "notCompared": "Cena zināma, bet nav salīdzināta",
+    "reasons": {
+      "tax_not_stated": "nav norādes par nodokli",
+      "price_old": "cena vecāka par {days} dienām",
+      "price_date_not_stated": "nav cenas datuma",
+      "fee_by_time": "var pievienoties maksa par laiku",
+      "fee_not_readable": "cita maksa nav precīzi zināma",
+      "zero_not_confirmed": "nav apstiprināts, ka cena 0 nozīmē bez maksas",
+      "other_currency": "cena citā valūtā"
+    },
+    "noPrice": "Nav publicētas cenas par kWh: {list}",
+    "nearest": "Vistuvāk centram",
+    "strongest": "Vispirms jaudīgākās",
+    "every": "Visas uzlādes stacijas, vispirms tuvākās centram"
+  },
+  "listed": "Parādīts: {n} no {m}",
+  "town": "{town}: visa informācija",
+  "overview": {
+    "title": "Uzlādes stacijas Vācijā: pilsētas un zemes",
+    "description": "Uzlādes stacijas Vācijā: lēti, tuvi un jaudīgi uzlādes punkti pa pilsētām, ar cenu bez līguma, tās datumu un avotu.",
+    "lead": "Izvēlieties pilsētu: tās lapā ir zemākās mums zināmās cenas bez līguma pēc jaudas klases, kā arī tuvākās un jaudīgākās stacijas. Jebkuru citu vietu atradīsiet ar meklēšanu augšā.",
+    "largest": "Lielākās pilsētas",
+    "lands": "Citas pilsētas pa federālajām zemēm"
+  }
+}

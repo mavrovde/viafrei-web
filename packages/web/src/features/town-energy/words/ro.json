@@ -1,0 +1,63 @@
+{
+  "fuel": {
+    "title": "Carburant ieftin în {town}: prețuri la stații cunoscute",
+    "name": "Carburant ieftin în {town}",
+    "description": "Carburant ieftin în {town}: benzinăriile pe care le cunoaștem ({n}), ordonate după prețul pentru Super E10, Super E5 sau motorină. Fiecare preț apare cu ora lui.",
+    "known": "Benzinării cunoscute de noi în {town}: {n}",
+    "head": "Prețuri, cele mai mici mai întâi",
+    "order": "Cum este ordonată lista: întâi prețurile valabile acum pentru carburantul ales, cel mai mic sus, apoi prețurile din ultimele 24 de ore, la final cele mai vechi.",
+    "age": "Un preț poate fi mai vechi de o zi dacă nu cunoaștem unul mai nou. De aceea fiecare apare cu ora lui. Este valabil prețul de la pompă.",
+    "from": "Benzinăriile își raportează prețurile la registrul german al prețurilor la carburanți (MTS-K). Noi le citim prin Tankerkönig.de.",
+    "all": "Benzinării din toate landurile"
+  },
+  "charging": {
+    "title": "Încărcare în {town}: stații ieftine și rapide",
+    "name": "Încărcare în {town}",
+    "description": "Încărcare în {town}: stațiile ({sites}) și punctele de încărcare ({points}) pe care le cunoaștem.",
+    "offer": "Cele mai mici prețuri fără contract cunoscute de noi.",
+    "offerBare": "Cele mai apropiate și cele mai puternice.",
+    "known": "Stații de încărcare cunoscute de noi în {town}: {n}",
+    "points": "Puncte de încărcare: {n}",
+    "power": "Puterea maximă: {kw}",
+    "open": "Deschise non-stop, conform sursei: {n}",
+    "leavesOut": "Stațiile din apropiere a căror adresă nu indică o localitate care poate fi confirmată nu sunt numărate.",
+    "class": {
+      "ac": "AC (curent alternativ)",
+      "dc_below_150": "DC sub 150 kW",
+      "from_150": "de la 150 kW"
+    },
+    "cheapest": "Cel mai ieftin: {class}",
+    "first": "Cel mai mic preț ad-hoc cunoscut de noi (încărcare fără contract) din această selecție, clasa de putere {class}, la data de {date}.",
+    "share": "Doar aproximativ {p} % dintre punctele de încărcare publică un preț; altele pot fi mai ieftine, iar cu contract se aplică alte prețuri.",
+    "shareAll": "Toate aceste puncte de încărcare publică un preț; altele pot fi mai ieftine, iar cu contract se aplică alte prețuri.",
+    "last": "Ordonat după prețul pe kWh cu TVA. Este valabil prețul de la stația de încărcare.",
+    "busy": "O stație la care, conform stării live, nu este liber niciun punct acum apare mai jos.",
+    "compared": "Preț de comparație: {p}/kWh cu TVA",
+    "vatOurs": "TVA de {vat} % calculat de noi",
+    "feeSpread": "taxa de pornire împărțită la {kwh} kWh",
+    "feeIn": "include eventuala taxă de pornire, împărțită la {kwh} kWh",
+    "notCompared": "Preț cunoscut, dar necomparat",
+    "reasons": {
+      "tax_not_stated": "lipsesc datele despre taxă",
+      "price_old": "preț mai vechi de {days} de zile",
+      "price_date_not_stated": "lipsește data prețului",
+      "fee_by_time": "se poate adăuga o taxă pe timp",
+      "fee_not_readable": "o altă taxă nu este cunoscută exact",
+      "zero_not_confirmed": "nu este confirmat că prețul 0 înseamnă gratuit",
+      "other_currency": "preț în altă monedă"
+    },
+    "noPrice": "Niciun preț pe kWh publicat: {list}",
+    "nearest": "Cele mai apropiate de centru",
+    "strongest": "Cele mai puternice mai întâi",
+    "every": "Toate stațiile de încărcare, cele mai apropiate de centru mai întâi"
+  },
+  "listed": "Afișate: {n} din {m}",
+  "town": "Totul despre {town}",
+  "overview": {
+    "title": "Stații de încărcare în Germania: orașe și landuri",
+    "description": "Găsiți stații de încărcare în Germania: puncte ieftine, apropiate și puternice pe orașe, cu prețul fără contract, data și sursa lui.",
+    "lead": "Alegeți un oraș: pagina lui arată cele mai mici prețuri fără contract cunoscute de noi, pe clase de putere și stațiile cele mai apropiate și mai puternice. Orice alt loc îl găsiți cu căutarea de sus.",
+    "largest": "Cele mai mari orașe",
+    "lands": "Alte orașe, pe landuri"
+  }
+}

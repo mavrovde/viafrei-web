@@ -1,0 +1,17 @@
+---
+/** `/<lang>/place/<town>/fuel`: fuel in a town (viafrei-web#358). The code of every other answer: `lib/page-answer.ts`. */
+import TownEnergyPage from "../../../../layouts/TownEnergyPage.astro";
+import { resolveTownEnergy } from "../../../../features/town-energy/resolve.js";
+import { siteApiCache } from "../../../../home/from-api.js";
+import { readEnv } from "../../../../lib/env.js";
+import { objectPage } from "../../../../lib/page-answer.js";
+import { withinBudget } from "../../../../lib/page-budget.js";
+import { sitemapApiCache } from "../../../../lib/sitemap-api.js";
+
+const env = readEnv();
+const { timeoutMs } = withinBudget({ timeoutMs: env.placeTimeoutMs }, Astro.locals.budgetEndsAt);
+const a = await objectPage(Astro, "townFuel", (lang) => resolveTownEnergy("fuel", lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), index: sitemapApiCache(env.apiUrl), timeoutMs, request: Astro.request }));
+if (a instanceof Response) return a;
+---
+
+<TownEnergyPage kind="fuel" lang={a.lang} page={a} />
