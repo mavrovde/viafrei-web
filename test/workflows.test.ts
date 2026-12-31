@@ -925,6 +925,22 @@ describe("release-please", () => {
   });
 });
 
+describe("release-please.yml makes the page dates of its pull request", () => {
+  const rp = text("release-please.yml");
+  it("in a job that may write nothing, on the release branch, and commits them before CI is let run", () => {
+    const dates = job(rp, "dates");
+    expect(dates).toContain("    permissions:\n      contents: read\n    steps:\n");
+    expect(dates).toContain("          ref: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}\n          persist-credentials: false\n");
+    expect(dates).toContain("lastmod.ts --check-fresh\n");
+    const approve = job(rp, "approve");
+    expect(approve).toContain("    needs: [release-please, dates]\n");
+    // it holds the right to write, so it checks out main, never the branch
+    expect(approve).not.toMatch(/^ {10}ref:/mu);
+    expect(approve.indexOf("scripts/commit-lastmod.sh")).toBeGreaterThan(0);
+    expect(approve.indexOf("scripts/commit-lastmod.sh")).toBeLessThan(approve.indexOf("scripts/approve-release-runs.sh"));
+  });
+});
+
 describe("release-please.yml creates the annotated tag and reads it back", () => {
   const SHA = "f".repeat(40);
   // The step's own shell text (its `run:` block), run behind a stub gh; `lag` read-backs of the new ref answer 404 first.

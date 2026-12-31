@@ -10,8 +10,9 @@ to npm: `@viafrei/web` and `@viafrei/design` are private workspaces.
 
 ```text
 a Conventional Commit lands on main
-  -> release-please keeps a release pull request open: package.json's version, CHANGELOG.md
-the release pull request is finished: its lastmod map is committed (below)
+  -> release-please keeps a release pull request open: package.json's version, CHANGELOG.md, and the
+     lastmod map, made and committed by release-please.yml each time (below)
+the release pull request is finished
   -> gh workflow run pre-release.yml --ref <its branch>: the browser tests and the pictures of the pages
      that changed since the last release (under 5 minutes)
 merge of the release pull request into main, once that run is green and no night has an open fault (docs/nights.md)
@@ -259,14 +260,17 @@ moves when the page's own words or pictures in that language change, never for a
 artefact: no feature commit changes it, and at the release it must be current
 (`scripts/check_lastmod_commits.sh`, run by `Site gates` on every pull request over its own
 commits; on the release pull request, whose range moves the version, it also runs
-`lastmod.ts --check-fresh`). Release Please rewrites its branch whenever `main` moves, so the map
-is regenerated last, just before the release pull request is merged:
+`lastmod.ts --check-fresh`).
+
+Nobody makes it by hand. Release Please rewrites its branch whenever `main` moves; `release-please.yml` then makes the map
+on that branch (the job `The page dates of the release pull request`, which may write nothing), commits it as
+`chore(release): lastmod` (`scripts/commit-lastmod.sh`) and only then lets CI run. Should that job fail, CI on the release
+pull request is red and names the two commands that make the map.
+
+The pre-release run comes last: a later commit on the branch needs a new one.
 
 ```bash
-gh pr checkout <the release pull request>   # its branch starts release-please--
-npx tsx packages/web/scripts/lastmod.ts
-git commit -am "chore(release): lastmod" && git push
-gh workflow run pre-release.yml --ref <that branch>   # last: a later commit needs a new run
+gh workflow run pre-release.yml --ref <the branch of the release pull request>
 ```
 
 ## The browser files of the releases before
