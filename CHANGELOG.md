@@ -2,6 +2,19 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.45.0](https://github.com/mavrovde/viafrei-web/compare/v0.44.0...v0.45.0) (2026-12-31)
+
+
+### Added
+
+* **web:** the news of December ([#410](https://github.com/mavrovde/viafrei-web/issues/410)) ([88491ad](https://github.com/mavrovde/viafrei-web/commit/88491ad47397b92d5cc57bee7cda73c51e1dd7af))
+
+
+### Build and CI
+
+* a release goes out when it is ready, the night is insurance ([#413](https://github.com/mavrovde/viafrei-web/issues/413)) ([fd84f25](https://github.com/mavrovde/viafrei-web/commit/fd84f25b98c840f4e0cf1824ce415f8e9ae0ede6))
+* before a release the changed pages, every page once a night ([#411](https://github.com/mavrovde/viafrei-web/issues/411)) ([e585a87](https://github.com/mavrovde/viafrei-web/commit/e585a8733b5cc4ee45d0048cad040b9010d0cd77))
+
 ## [0.44.0](https://github.com/mavrovde/viafrei-web/compare/v0.43.0...v0.44.0) (2026-12-31)
 
 
