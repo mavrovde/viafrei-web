@@ -40,7 +40,10 @@ type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: strin
 const snap = (id: string): Env => {
   const s = snapshotOf<Env>(id);
   if (s === undefined) throw new Error(`no recorded ${id}`);
-  return structuredClone(s);
+  const copy = structuredClone(s);
+  // the recording is a first page of twenty; the page asks a hundred, and here they are the whole list
+  if (id === "listStateRoadConditions") (copy.meta as { page?: unknown }).page = { limit: 100, hasMore: false, nextCursor: null };
+  return copy;
 };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
 const NOW = new Date(snap("listStateRoadConditions").meta.generatedAt);

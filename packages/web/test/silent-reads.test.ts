@@ -127,7 +127,7 @@ describe("a read that fails", () => {
     }
     expect(silent, "say it (`blocks/asked.ts`), or name it in `UNSAID` with the reason").toEqual([]);
     expect(unlogged, "without a line in the log").toEqual([]);
-  }, 60_000);
+  }, 120_000);
   it("each exception is still one", () => {
     expect(UNSAID.filter((x) => !used.has(x)).map((x) => x.operation)).toEqual([]);
   });

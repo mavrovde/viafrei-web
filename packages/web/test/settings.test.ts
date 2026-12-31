@@ -95,7 +95,7 @@ describe("the ranges are plausible", () => {
       expect(s.max, k).toBeLessThanOrEqual(s.kind === "frac" ? 1 : (OFF_BY_DEFAULT_MAX[k] ?? s.def * 10));
       // the named lower bound: the limiter's wide bypass at 0 is strictly first in, first out (the rollback)
       // and the late hold's gate is a sum of page-type bits, 0 the rollback (every type lifts on the sheet alone)
-      const namedMin: Partial<Record<SettingKey, number>> = { limiterWideBypassMs: 0, lateHoldGatePages: 0 };
+      const namedMin: Partial<Record<SettingKey, number>> = { limiterWideBypassMs: 0, lateHoldGatePages: 0, newsFirstMinDurationH: 24 };
       expect(s.min, k).toBeGreaterThanOrEqual(s.kind === "frac" ? s.def / 10 - 1e-9 : (namedMin[k] ?? Math.floor(s.def / 10)));
     }
   });
@@ -108,6 +108,8 @@ describe("the ranges are plausible", () => {
     ["departuresStepLimit", 2, 20], ["departuresStepPerStop", 2, 15], ["searchDistrictAskLimit", 1, 10], ["searchPlaceSuggestLimit", 1, 10],
     ["departuresStepRadiusM", 100, 1_000], ["fuelNearRadiusM", 1_000, 25_000], ["fuelOuterRadiusM", 1_000, 25_000], ["aroundDefaultKm", 2, 100],
     ["degradedRefreshS", 3, 50],
+    // from the day a closure is called long to the API's most
+    ["newsFirstMinDurationH", 24, 8_760],
     // the late hold's gate: one bit per late-sheet page type (news 1 … station 32), so 0 to all six
     ["lateHoldGatePages", 0, 63],
   ] as const)("%s: %i to %i, the default inside, both edges taken and one past each refused", (k, lo, hi) => {

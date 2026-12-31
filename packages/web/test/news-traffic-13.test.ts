@@ -84,9 +84,9 @@ const tx = (n: string | El, sel: string): string | null => {
 const read = (body: Env, stale = false): BlockRead => ({ data: body.data, meta: { ...(body.meta as unknown as BlockRead["meta"]), notesByFamily: {} }, heldMs: 0, stale });
 
 describe("the long closures from the API", () => {
-  it("asks all of Germany's closures a day long, once, and writes the main app's fragment", async () => {
+  it("asks all of Germany's longest closures, from a day on where they are fewer than it shows, and writes the main app's fragment", async () => {
     const { m, html } = await fragment("de");
-    expect(m.calls.map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`)).toEqual(["/v1/states/de/road-conditions?kinds=closure&limit=100&min_duration_h=24&lang=de"]);
+    expect(m.calls.map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`)).toEqual([2184, 24].map((h) => `/v1/states/de/road-conditions?kinds=closure&limit=100&min_duration_h=${String(h)}&lang=de`));
     expect(html.startsWith('<ul class="news-list news-traffic">')).toBe(true);
     const rows = all(html, "li.news-entry--traffic");
     // the longest first: the A1 (27 days, folded), the A45 (BASt, 25 days), the A3 (5), the A4 (5 days from now, 2 long); none of the four refused
@@ -132,7 +132,7 @@ describe("the long closures from the API", () => {
     down = true;
     t = 60_000; // the cache's copy past its life: the API fails, the kept answer is served (stale)
     const later = await newsTrafficFromApi("de", { cache, now: at(4 * 24 * H + 1) });
-    expect(m.calls).toHaveLength(2);
+    expect(m.calls).toHaveLength(4);
     // the A3 ended at four days: gone; the A4's end (five days) still to come
     expect(all(later, "li").map((r) => r.attrs["id"])).toEqual(["autobahn:a1-beispiel", "bast:a45-talbruecke", "autobahn:a4-future"].map(announcementId));
   });

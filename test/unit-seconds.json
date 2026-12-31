@@ -542,5 +542,6 @@
   "test/offline-guard.test.ts": 0.1,
   "test/unit-sequencer.test.ts": 0.1,
   "test/workflows.test.ts": 0.4,
-  "test/zap-verdict.test.ts": 0.4
+  "test/zap-verdict.test.ts": 0.4,
+  "packages/web/test/silent-reads.test.ts": 210
 }

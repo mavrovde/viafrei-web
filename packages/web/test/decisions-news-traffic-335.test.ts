@@ -3,8 +3,9 @@ import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import type { ApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { announcementsOf, closuresOf, NEWS_MAX_PAGES, newsTrafficFromApi, readNewsTraffic, renderNewsTraffic, whatOf } from "../src/blocks/news-traffic.js";
+import { announcementsOf, closuresOf, NEWS_MAX_PAGES, NEWS_PAGE_LIMIT, newsTrafficFromApi, readNewsTraffic, renderNewsTraffic, whatOf } from "../src/blocks/news-traffic.js";
 import { setLogSink } from "../src/lib/log.js";
+import { SETTINGS } from "../src/lib/settings.js";
 import type { Lang } from "../src/site/pages.js";
 import { answer, credit, each, hours, links, NOON, words } from "./fixtures/motorway-decisions.js";
 
@@ -210,28 +211,68 @@ describe("the pages read", () => {
     const { pages } = await readNewsTraffic(t.cache, "de");
     return [pages?.length ?? null, t.calls.map((c) => ("cursor" in c.params ? c.params["cursor"] : "-"))];
   };
-  it("asks the closures of a day and more in all of Germany, page after page while there is more", async () => {
-    const t = told(page("b"), page(null, { hasMore: false }));
-    await readNewsTraffic(t.cache, "de");
-    expect(t.calls[0]).toMatchObject({ path: "/v1/states/{state}/road-conditions", params: { state: "de", kinds: "closure", min_duration_h: 24 } });
-    expect(await reads(page("b"), page("c"), page(null, { hasMore: false }))).toEqual([3, ["-", "b", "c"]]);
-    expect(await reads(page("b", { hasMore: false }))).toEqual([1, ["-"]]);
-    expect(await reads(page(""))).toEqual([1, ["-"]]);
-    expect(await reads(page(5))).toEqual([1, ["-"]]);
-    expect(await reads(page(null, { meta: META }))).toEqual([1, ["-"]]);
+  const FIRST_H = SETTINGS.newsFirstMinDurationH;
+  it("asks the closures that last longest in all of Germany, and from a day on where they are too few", async () => {
+    const t = told(page("b"), page(null, { hasMore: false }), page(null));
+    await readNewsTraffic(t.cache, "de", { now: () => NOON });
+    expect(t.calls.map((c) => c.params)).toEqual([{ state: "de", kinds: "closure", min_duration_h: FIRST_H, limit: NEWS_PAGE_LIMIT }, expect.objectContaining({ min_duration_h: FIRST_H, cursor: "b" }), { state: "de", kinds: "closure", min_duration_h: 24, limit: NEWS_PAGE_LIMIT }]);
+    for (const last of [page("b", { hasMore: false }), page(""), page(5), page(null, { meta: META })]) expect((await reads(last, last))[1]).toEqual(["-", "-"]);
     expect((await reads(...Array.from({ length: NEWS_MAX_PAGES + 2 }, () => page("b"))))[0]).toBe(NEWS_MAX_PAGES);
   });
-  it("a list that goes on past the last page read is in the log; one that ends there is not", async () => {
+  it("a list not read to its end is cut: in the log, and on the page never as none", async () => {
     const lines: string[] = [];
     const restore = setLogSink((l) => lines.push(l));
     try {
-      await reads(...Array.from({ length: NEWS_MAX_PAGES - 1 }, () => page("b")), page(null));
+      expect((await readNewsTraffic(told(page(null), page(null)).cache, "de")).cut).toBe(false);
       expect(lines).toEqual([]);
-      await reads(...Array.from({ length: NEWS_MAX_PAGES }, () => page("b")));
+      const pages = Array.from({ length: NEWS_MAX_PAGES }, () => page("b"));
+      expect(words(await newsTrafficFromApi("de", { cache: told(...pages).cache }))).toMatch(/^Nicht jede Quelle hat gerade geantwortet/u);
     } finally {
       restore();
     }
-    expect(lines.map((l) => JSON.parse(l) as unknown)).toMatchObject([{ level: 40, kind: "news_list_cut", key: "/v1/states/state/road-conditions", count: NEWS_MAX_PAGES }]);
+    expect(lines.map((l) => JSON.parse(l) as unknown)).toMatchObject([{ level: 40, kind: "list_cut", key: "/v1/states/state/road-conditions", count: NEWS_MAX_PAGES }]);
+  });
+
+  /** The API over `rows`: those of at least the hours asked, in the order given, a page at a time; and the hours each read asked. */
+  const api = (rows: readonly Row[]): { readonly cache: ApiCache; readonly asked: number[] } => {
+    const asked: number[] = [];
+    const get = (_: string, q: { readonly min_duration_h: number; readonly limit: number; readonly cursor?: string }): unknown => {
+      asked.push(q.min_duration_h);
+      const lasts = (x: Row): number => { const v = x["validity"] as { readonly from: string; readonly until: string }; return (Date.parse(v.until) - Date.parse(v.from)) / 3_600_000; };
+      const kept = rows.filter((x) => lasts(x) >= q.min_duration_h);
+      const [from, to] = [Number(q.cursor ?? 0), Number(q.cursor ?? 0) + q.limit];
+      const more = to < kept.length;
+      return Promise.resolve({ state: "fresh", ageMs: 0, envelope: { data: { situations: kept.slice(from, to) }, meta: { ...META, attribution: [credit("autobahn")], page: { limit: q.limit, hasMore: more, nextCursor: more ? String(to) : null } } } });
+    };
+    return { asked, cache: { get } as unknown as ApiCache };
+  };
+  /** `n` closures in force, by road as the API lists them; how long each lasts has nothing to do with its place, and the longest stand last. */
+  const many = (n: number, lasts: (i: number) => number): readonly Row[] => {
+    const all = Array.from({ length: n }, (_, i) => ({ i, h: lasts((i * 7919) % n) }));
+    const longest = new Set([...all].sort((a, b) => b.h - a.h).slice(0, 8));
+    return [...all.filter((x) => !longest.has(x)), ...longest].map(({ i, h }, k) => closure({ id: `c${String(i)}`, road: `A${String(1 + Math.floor(k / 25))}`, headline: `Sperrung ${String(i)}`, validity: { from: hours(-1 - (i % 20)), until: hours(h - 1 - (i % 20)) } }));
+  };
+  const lengthOf = (x: Row): number => { const v = x["validity"] as { readonly from: string; readonly until: string }; return Date.parse(v.until) - Date.parse(v.from); };
+  it.each([
+    ["2,000, any length up to a year equally often", 2000, (i: number) => 26 + i * 4.3],
+    ["2,000, most of them short", 2000, (i: number) => 26 + 8000 * (i / 2000) ** 6],
+    ["900, none as long as asked first", 900, (i: number) => 26 + i * 2],
+    ["40", 40, (i: number) => 26 + i * 200],
+    ["five", 5, (i: number) => 26 + i * 200],
+  ])("of %s: the eight longest, in three reads at most", async (_, n, lasts) => {
+    const rows = many(n, lasts);
+    const { cache, asked } = api(rows);
+    const { pages, cut } = await readNewsTraffic(cache, "de", { now: () => NOON });
+    expect(cut).toBe(false);
+    expect(asked.length).toBeLessThanOrEqual(3);
+    const shown = all(renderNewsTraffic("de", { pages, cut }, NOON), "li.news-entry").map((x) => /Sperrung \d+/u.exec(text(x))?.[0]);
+    expect(shown).toEqual([...rows].sort((a, b) => lengthOf(b) - lengthOf(a)).slice(0, 8).map((x) => x["headline"]));
+  });
+  it("more than can be read of closures that all last a year and more: those shown stand with the note", async () => {
+    const { cache } = api(many(2000, (i) => 9000 + i));
+    const html = await newsTrafficFromApi("de", { cache, now: () => NOON });
+    expect(all(html, "li.news-entry")).toHaveLength(8);
+    expect(html).toContain("Nicht jede Quelle");
   });
   it("a first page not given is no answer; a later one leaves those read", async () => {
     expect([await reads({ state: "error" }), await reads(page("b", { meta: {} })), await reads(page("b"), { state: "error" })]).toEqual([[null, ["-"]], [null, ["-"]], [1, ["-", "b"]]]);
@@ -249,7 +290,7 @@ describe("the pages read", () => {
     const some = told({ ...page(null), envelope: { data: { situations: [closure()] }, meta: { ...META, attribution: [credit("autobahn")] } } });
     expect(words(await newsTrafficFromApi("de", { cache: none.cache }))).toMatch(/^Die Verkehrsmeldungen konnten/u);
     expect(words(await newsTrafficFromApi("de", { cache: some.cache, timeoutMs: 321, now: () => NOON }))).toContain("bis 6. Januar 2027, 12:00 Uhr");
-    expect([...none.calls, ...some.calls].map((c) => ("timeoutMs" in c.opt ? c.opt["timeoutMs"] : "-"))).toEqual(["-", 321]);
+    expect([...none.calls, ...some.calls].map((c) => ("timeoutMs" in c.opt ? c.opt["timeoutMs"] : "-"))).toEqual(["-", 321, 321]);
     expect(Object.keys(some.calls[0]!.opt)).not.toContain("cache");
   });
 });
