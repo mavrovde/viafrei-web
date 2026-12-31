@@ -9,7 +9,7 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { EXAMPLE_FUEL, exampleFuelRoute } from "../src/blocks/example-fuel.js";
 import { fuelStationApiRoute } from "../src/blocks/fuel-page.js";
 import { motorwayFuelApiRoute } from "../src/blocks/motorway-fuel.js";
-import { placeFuelApiRoute } from "../src/blocks/place-fuel.js";
+import { placeFuelApiRoute } from "../src/blocks/place-fuel-route.js";
 import { roadFuelRoute } from "../src/blocks/road-fuel.js";
 import { personsFragment } from "../src/lib/fuel-refresh.js";
 import { requestAgentClass, VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";

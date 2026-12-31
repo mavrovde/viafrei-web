@@ -1,0 +1,9 @@
+/*
+ * The pages on fuel and charging in a town and the overview of charging in Germany, their own rules. Carried INLINE on
+ * those pages only (`layouts/TownEnergyPage.astro`, `layouts/ChargingIndexPage.astro`): site.css is the one stylesheet of
+ * every page and the home's gzip budget pays for each byte of it.
+ */
+.townenergy { display: grid; gap: var(--s-3); }
+.townenergy > p { margin: 0; }
+.townenergy :is(.townenergy__links, .townenergy__towns) { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
+.townenergy :is(.townenergy__links, .townenergy__towns) a { display: inline-block; padding-block: calc((var(--target) - 1lh) / 2); }

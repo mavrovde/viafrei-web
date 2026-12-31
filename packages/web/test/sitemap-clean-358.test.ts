@@ -43,7 +43,7 @@ describe("every sitemap file", () => {
 
   it("robots.txt, the site's index and the routes name the same files: the page map's and, in every language, the strong kinds'", async () => {
     const files = await sitemapFiles();
-    const kinds = ["places", "motorways", "exits", "stations", "roads", "states", "fuel"];
+    const kinds = ["places", "motorways", "exits", "stations", "roads", "states", "fuel", "town-fuel", "town-charging"];
     const lists = ["/sitemap.xml", ...LIVE_LANGS.flatMap((l) => kinds.map((k) => `/sitemap-${k}-${l}.xml`))].sort();
     expect(files.filter((f) => !f.declared)).toEqual([]);
     expect(files.filter((f) => !f.index).map((f) => f.path).sort()).toEqual(lists);
@@ -59,8 +59,8 @@ describe("every sitemap file", () => {
   it("a list is the same pages in every language", async () => {
     const files = await sitemapFiles();
     const german = files.filter((f) => !f.index && /-de\.xml$/u.test(f.path));
-    // places, motorways, exits, stations, roads, Länder, filling stations
-    expect(german).toHaveLength(7);
+    // places, motorways, exits, stations, roads, Länder, filling stations, fuel and charging in a town
+    expect(german).toHaveLength(9);
     for (const f of german) {
       for (const l of LIVE_LANGS) {
         const other = files.find((x) => x.path === f.path.replace(/-de(?=\.)/u, `-${l}`));

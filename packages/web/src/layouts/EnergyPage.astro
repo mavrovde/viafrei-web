@@ -30,6 +30,7 @@ import { LIVE_LANGS, type Lang } from "../site/pages.js";
 import { energyPath, type EnergyKind } from "../site/energy.js";
 import { fitDescription, fitTitle, headingOf } from "../site/meta.js";
 import { t } from "../i18n/index.js";
+import { overviewName } from "../features/town-energy/words.js";
 import { energyCrumbs, energyJsonLd } from "../site/structured-data.js";
 import type { EnergyHead } from "../lib/energy-page.js";
 import { liftPlaceFirst } from "../lib/place-head.js";
@@ -55,7 +56,7 @@ const name = head.name ?? slug.replace(/-[a-z]{10}$/, "");
 const path = energyPath(kind, lang, slug);
 const title = head.title ?? `${name} – ViaFrei`;
 const graph = kind !== "fuel" || Astro.locals.lastReportedAt === undefined;
-const board = kind === "fuel" ? t(lang, "fuelPage.title") : null;
+const board = kind === "fuel" ? t(lang, "fuelPage.title") : overviewName(kind, lang);
 const meta = { title: fitTitle(title), description: fitDescription(head.description ?? title) };
 const h1 = head.h1 ?? headingOf(title);
 // #1178: what a person came for stands right under the heading
@@ -81,7 +82,7 @@ if (refills) Astro.locals.hasScript = true;
   dynamic={{ ...meta, path, alternates, ...(graph ? { jsonLd: energyJsonLd(kind, lang, name, meta.title, meta.description, path, { street: head.street, postcode: head.postcode, city: head.city, lat: head.lat, lon: head.lon, phone: head.phone, website: head.website, hours: head.hours }, board) } : {}) }}
 >
   <style is:inline slot="head" set:html={pageCss}></style>
-  <Crumbs lang={lang} crumbs={energyCrumbs(kind, lang, name, path, board)} namesFrom={kind === "fuel" ? 2 : 1} />
+  <Crumbs lang={lang} crumbs={energyCrumbs(kind, lang, name, path, board)} namesFrom={2} />
   <PageHead h1={h1} h1Name={head.h1Name ?? ""} h1Where={head.h1Where ?? ""} first={lifted.first} />
   <div class="wrap" set:html={lifted.html} />
   <AroundBlock lang={lang} area={area} path={path} topics={topicsOf(Astro.url.searchParams)} />

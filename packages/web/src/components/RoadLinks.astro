@@ -2,12 +2,13 @@
 /**
  * The internal links between the live pages (#715, 2.1.13): the one-digit
  * motorways, their index and the one of the federal and state roads, then the largest cities' place pages and the index of the Länder, whose pages list every place
- * (viafrei-web#358: each within three clicks of the home page). On the home,
+ * (viafrei-web#358: each within three clicks of the home page), and the overview of charging. On the home,
  * every place page and every motorway page — a crawler reaches every motorway
  * page from the index and every place page from its sitemap, and a person
  * reaches the next page without the search box. Plain links, a few hundred
  * bytes: inside the page budget (`npm run web:budget`).
  */
+import { overviewName } from "../features/town-energy/words.js";
 import { t } from "../i18n/index.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { LINKED_MOTORWAYS, motorwayPath } from "../site/motorways.js";
@@ -25,5 +26,5 @@ const places = POPULAR_PLACES.map((p) => ({ name: p.name, href: placePath(lang, 
 
 <nav class="wrap roadlinks" aria-label={t(lang, "seo.linksMotorways")}>
   <p class="roadlinks__row"><span class="roadlinks__h">{t(lang, "seo.linksMotorways")}:</span> {roads.map((r) => <a href={r.href} translate="no">{r.name}</a>)} <a href={pathFor("motorways", lang)}>{t(lang, "seo.allMotorways")} →</a> <a href={pathFor("roads", lang)}>{t(lang, "roadPages.h1")} →</a></p>
-  <p class="roadlinks__row"><span class="roadlinks__h">{t(lang, "seo.linksPlaces")}:</span> {places.map((p) => <a href={p.href} translate="no">{p.name}</a>)} <a href={pathFor("states", lang)}>{t(lang, "statePages.crumb")} →</a></p>
+  <p class="roadlinks__row"><span class="roadlinks__h">{t(lang, "seo.linksPlaces")}:</span> {places.map((p) => <a href={p.href} translate="no">{p.name}</a>)} <a href={pathFor("states", lang)}>{t(lang, "statePages.crumb")} →</a> <a href={pathFor("charging", lang)}>{overviewName("charging", lang)} →</a></p>
 </nav>

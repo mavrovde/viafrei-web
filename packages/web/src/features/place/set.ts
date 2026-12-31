@@ -8,6 +8,7 @@ import { esc, PAGE_HEAD_COPY } from "@viafrei/design";
 import type { ApiCache } from "../../api/cache.js";
 import { withDeadline } from "../../lib/fill.js";
 import { logLine } from "../../lib/log.js";
+import type { EnergyKind } from "../../site/energy.js";
 import type { Lang } from "../../site/pages.js";
 import { motorwayPath } from "../../site/motorways.js";
 import { placePath } from "../../site/places.js";
@@ -96,6 +97,8 @@ export type PlaceCardsOptions = {
    * credits the OpenStreetMap match of a page it decided. Absent or null: the stops are named, not linked.
    */
   readonly stations?: BlockRead | null;
+  /** The pages of its own on fuel and charging the town has, which their cards link; absent or empty: none. */
+  readonly energy?: readonly EnergyKind[];
   /** The place's official key, for its lead; absent where it is not known. */
   readonly ags?: string | null;
   /** How many cards stand open before the rest fold on a phone: {@link CARDS_OPEN}, or a station page's {@link STATION_CARDS_OPEN}. */

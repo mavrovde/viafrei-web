@@ -43,6 +43,8 @@ import { fuelBoardFromApi } from "../features/fuel-board/read.js";
 import { siteApiCache } from "../home/from-api.js";
 import { nationalKeeperOf } from "../home/national-keeper.js";
 import { PANEL_DEADLINE_MS } from "../lib/fill.js";
+import { heldCountsOfSlug } from "../lib/place-catalogue.js";
+import { sitemapApiCache } from "../lib/sitemap-api.js";
 import { errorTile } from "../lib/tiles.js";
 import { boardWithheld, fuelBoardSectionHtml, fuelCitiesHtml, fuelHereHtml } from "../lib/fuel-index.js";
 import { PLACE_FUEL_FRAGMENT_ON, placeFuelScript } from "../lib/place-fuel.js";
@@ -78,7 +80,7 @@ Astro.response.headers.set("Vary", "Accept-Language, X-Forwarded-For");
   <div class="block fuel-index">
     <div class="wrap">
       <Fragment set:html={fuelHereHtml(lang, here)} />
-      <Fragment set:html={fuelCitiesHtml(lang)} />
+      <Fragment set:html={fuelCitiesHtml(lang, (slug) => (heldCountsOfSlug(sitemapApiCache(env.apiUrl), slug).fuelStations ?? 0) > 0)} />
     </div>
   </div>
 

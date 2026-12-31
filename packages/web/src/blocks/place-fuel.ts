@@ -23,10 +23,8 @@ import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
-import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
 import { duration } from "../shared/moments.js";
-import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personAsks, type FuelNote, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
-import { PLACE_FUEL_FRAGMENT_ON, placeFuelQuery } from "../lib/place-fuel.js";
+import type { FuelNote } from "../lib/fuel-refresh.js";
 import { motorwayIpCell } from "../location/server.js";
 import type { GeoIp } from "../location/geoip.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
@@ -196,7 +194,7 @@ function byGrade(stations: readonly FuelStation[], grades: readonly Grade[], gra
 export const addressText = (a: Address): string => [[a.street, a.number].filter((x) => x !== null).join(" "), [a.postcode, a.place].filter((x) => x !== null).join(" ")].filter((x) => x !== "").join(", ");
 
 /** One station's head and its price table (the main app's `fuelStationsHtml`). */
-function stationHtml(lang: Lang, s: FuelStation, grades: readonly Grade[], cheapest: ReadonlySet<string>, compared: number, now: Date): string {
+export function stationHtml(lang: Lang, s: FuelStation, grades: readonly Grade[], cheapest: ReadonlySet<string>, compared: number, now: Date): string {
   const c = BLOCKS_COPY[lang].fuel;
   const seen = (iso: string): string => refreshedHtml(lang, new Date(iso), now);
   const once = new Set(s.prices.map((p) => refreshedOn(lang, new Date(p.reportedAt), now))).size <= 1;
@@ -239,15 +237,16 @@ function stationHtml(lang: Lang, s: FuelStation, grades: readonly Grade[], cheap
 
 /** The fragment's root with nothing in it: the page's script hides the card. */
 export const FUEL_NONE = `<div class="place-fuel place-fuel--none"></div>`;
-const ROOT = `<div class="place-fuel">`;
+/** The root of every answer of the fuel fragment. */
+export const FUEL_ROOT = `<div class="place-fuel">`;
 
 /** The sentence a request that is not a person's view gets: no datum, and nothing was asked. */
-export const placeFuelRefused = (lang: Lang): string => `${ROOT}<p class="pcard__note">${esc(BLOCKS_COPY[lang].fuel.viewOnly)}</p></div>`;
+export const placeFuelRefused = (lang: Lang): string => `${FUEL_ROOT}<p class="pcard__note">${esc(BLOCKS_COPY[lang].fuel.viewOnly)}</p></div>`;
 /** The card's error sentence: an answer the site cannot show (no ruling line, a broken shape). */
-export const placeFuelError = (lang: Lang): string => `${ROOT}<p class="pcard__lead">${esc(BLOCKS_COPY[lang].fuel.error)}</p></div>`;
+export const placeFuelError = (lang: Lang): string => `${FUEL_ROOT}<p class="pcard__lead">${esc(BLOCKS_COPY[lang].fuel.error)}</p></div>`;
 
 /** The fuel answer read for a place: the read and the ring it was asked in. */
-type FuelRead = { readonly read: FuelBlock; readonly radiusM: number };
+export type FuelRead = { readonly read: FuelBlock; readonly radiusM: number };
 /** A `listFuelOptions` read: the block's frame and the envelope's `osmWithoutPrice`. */
 type FuelBlock = BlockRead & { readonly osm?: unknown };
 
@@ -273,16 +272,14 @@ export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, n
   const gradeSwitch =
     o.gradeSwitch === false || order.grades.length < 2
       ? ""
-      : `<p class="fuelg" role="group" aria-label="${esc(c.sortBy)}"><span class="fuelg__label">${esc(c.sortBy)}</span> ` +
-        order.grades.map((g) => `<button type="button" class="chip fuelg__opt" value="${g}" aria-pressed="${g === grade ? "true" : "false"}">${esc(c.grades[g])}</button>`).join(" ") +
-        `</p>`;
+      : gradeSwitchHtml(lang, order.grades, grade);
   const items = order.stations.map((s) => `<li>${stationHtml(lang, s, order.grades, shown.cheapest, shown.compared, now)}</li>`).join("");
   const list = `<ul class="pcard__list">${items}</ul>`;
   const older = olderPricesText(lang, shown.stations.flatMap((s) => (s.openingState === "closed" ? [] : s.prices)));
   const notes = [...(shown.cheapest.size > 0 ? [c.note] : []), ...(older === null ? [] : [older]), ...(f.read.stale ? [c.stale] : [])].map((n) => `<p class="pcard__note">${esc(n)}</p>`).join("");
   const osm = osmHtml(lang, ctx, f.read, now);
   return (
-    ROOT +
+    FUEL_ROOT +
     `<p class="pcard__lead">${esc(fill(c.nearest, { d: ring }))}</p>` +
     gradeSwitch +
     list +
@@ -290,6 +287,16 @@ export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, n
     `${fuelFootHtml(lang, ctx, tk)}` +
     osm +
     `</div>`
+  );
+}
+
+/** The switch of the grade a list is sorted by. */
+export function gradeSwitchHtml(lang: Lang, grades: readonly Grade[], chosen: string | null): string {
+  const c = BLOCKS_COPY[lang].fuel;
+  return (
+    `<p class="fuelg" role="group" aria-label="${esc(c.sortBy)}"><span class="fuelg__label">${esc(c.sortBy)}</span> ` +
+    grades.map((g) => `<button type="button" class="chip fuelg__opt" value="${g}" aria-pressed="${g === chosen ? "true" : "false"}">${esc(c.grades[g])}</button>`).join(" ") +
+    `</p>`
   );
 }
 
@@ -353,56 +360,6 @@ export async function placePointOf(cache: ApiCache, lang: Lang, slug: string, o:
   return `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}`;
 }
 
-/** The read without the station whose page slug is `slug` (rows of another shape stay, for `renderPlaceFuel` to judge). */
-function withoutStation(f: FuelRead, slug: string): FuelRead {
-  if (!Array.isArray(f.read.data)) return f;
-  const data: unknown[] = f.read.data.filter((r: unknown) => !(isObj(r) && r["slug"] === slug));
-  return { ...f, read: { ...f.read, data } };
-}
-
-type PlaceFuelApiOptions = {
-  readonly cache: ApiCache;
-  readonly timeoutMs: number;
-  readonly now?: () => Date;
-  /** #712: the site door a person's view asks first (none: nothing asked), and an injectable POST for the tests. */
-  readonly refreshUrl?: RefreshTarget | undefined;
-  readonly refreshFetch?: PostLike;
-};
-
-/**
- * `GET /fragment/place-fuel` on the API path: 404 for a malformed request or a slug that is no place, the sentence with
- * no read for a request that is not a person's view, 503 when the place could not be read, 502 when the prices could
- * not, else 200 with the card. A pager's page (`from`) is not this path's: its card lists no more than it shows.
- */
-export async function placeFuelApiRoute(req: Request, o: PlaceFuelApiOptions): Promise<Response> {
-  const q = placeFuelQuery(new URL(req.url));
-  if (q?.page !== "") return fuelAnswer(404, "");
-  const lang = q.lang as Lang;
-  // (h) the off switch and (c) the D4 gate: anything but a person's view is the sentence, and the API is asked nothing
-  const person = PLACE_FUEL_FRAGMENT_ON && personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment");
-  if (!person) return fuelAnswer(200, placeFuelRefused(lang));
-  const at = await placePointOf(o.cache, lang, q.slug, { timeoutMs: o.timeoutMs });
-  if (at === null) return fuelAnswer(404, "");
-  if (at === undefined) return fuelAnswer(503, "");
-  // #712: a person's view asks the site door first, about the place's point answered as its Gemeinde (`snap`, #564);
-  // `held=1` (the home's automatic reload) asks nothing. A refresh still pending in the queue is wrapped to be re-read
-  // (`data-vf-refill`) until it settles.
-  const reqUrl = new URL(req.url);
-  const note = q.held ? null : await askRefresh(`pt:${at}`, { url: o.refreshUrl, timeoutMs: FUEL_REFRESH_BG_MS, snap: true, ...(o.refreshFetch === undefined ? {} : { fetchImpl: o.refreshFetch }) });
-  const polls = fillCounter(Number(reqUrl.searchParams.get("polls")), FUEL_FILL_POLLS_SEEN);
-  const head = fillCounter(Number(reqUrl.searchParams.get("head")), FUEL_FILL_HEAD_STEPS);
-  const next = fillOf(note, polls > 0 ? "fill" : "page", polls, head);
-  const f = await readPlaceFuel(o.cache, lang, at, { timeoutMs: o.timeoutMs });
-  if (f === null) return fuelAnswer(502, "");
-  const grade = /grade=([a-z0-9_]{1,16})/.exec(q.grade)?.[1] ?? null;
-  // #1188 AC 2: under a fuel station's own page its station is no row of the card (`not`, a page slug by its shape)
-  const own = q.not === "" ? null : q.not.slice("&not=".length);
-  const drawn = renderPlaceFuel(lang, own === null ? f : withoutStation(f, own), grade, o.now?.());
-  const card = drawn === FUEL_NONE ? drawn : withFuelNote(drawn, fuelNoteHtml(lang, note));
-  // an empty card has no place for the wait, and is not asked again
-  return fuelAnswer(200, next === null ? card : refillOf("place-fuel", card, next.delayMs ?? FUEL_FILL_MIN_MS, next.polls, next.head));
-}
-
 /**
  * The refresh's outcome as one line under the prices (the main app's place card): asked just now, waiting (with the
  * queue place when it waits), not answered, or paused (#1221, owner 2026-11-08: "if the limit is over we must show the
@@ -416,12 +373,6 @@ export function fuelNoteHtml(lang: Lang, n: FuelNote | null): string {
       ? fill(r.queued, { n: String(n.queue.position), t: duration(lang, Math.max(60, Math.ceil((n.queue.etaMs ?? 0) / 60_000) * 60)) })
       : r[n.state];
   return `<p class="pcard__fresh pcard__fresh--${n.state}">${esc(text)}</p>`;
-}
-
-/** The card with the note as its last line (inside its root element); no note leaves it as it is. */
-function withFuelNote(card: string, note: string): string {
-  const end = card.lastIndexOf("</div>");
-  return card.slice(0, end) + note + card.slice(end);
 }
 
 /**

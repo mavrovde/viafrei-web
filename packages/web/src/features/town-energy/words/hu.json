@@ -1,0 +1,60 @@
+{
+  "fuel": {
+    "title": "{town}: olcsó tankolás – az ismert benzinkutak árai",
+    "name": "{town}: olcsó tankolás",
+    "description": "{town}: az általunk ismert benzinkutak ({n}) a Super E10, a Super E5 vagy a dízel ára szerint rendezve. Minden ár mellett ott áll az időpontja.",
+    "known": "{town}: általunk ismert benzinkutak – {n}",
+    "head": "Árak, elöl a legalacsonyabb",
+    "order": "Így van rendezve a lista: először a választott üzemanyag most érvényes árai, felül a legalacsonyabb, majd az utolsó 24 óra árai, végül a régebbiek.",
+    "age": "Egy ár egy napnál régebbi is lehet, ha nem ismerünk újabbat. Ezért áll mindegyik mellett az időpontja. A kútoszlopon látható ár érvényes.",
+    "from": "A benzinkutak a német üzemanyagár-nyilvántartásnak (MTS-K) jelentik az áraikat. Mi a Tankerkönig.de oldalon keresztül olvassuk be őket.",
+    "all": "Benzinkutak az összes tartományban"
+  },
+  "charging": {
+    "title": "{town}: töltés – olcsó, közeli, erős állomások",
+    "name": "{town}: elektromos autók töltése",
+    "description": "{town}: az általunk ismert töltőállomások ({sites}) és töltőpontok ({points}). A legalacsonyabb szerződés nélküli árak teljesítményosztályonként, a legközelebbi és a legerősebb állomások.",
+    "known": "{town}: általunk ismert töltőállomások – {n}",
+    "points": "Töltőpontok: {n}",
+    "power": "Legnagyobb teljesítmény: {kw}",
+    "open": "A forrás szerint éjjel-nappal nyitva: {n}",
+    "leavesOut": "Azok a közeli állomások, amelyek címéből a település nem állapítható meg biztosan, nincsenek beleszámolva.",
+    "class": {
+      "ac": "AC (váltóáram)",
+      "dc_below_150": "DC 150 kW alatt",
+      "from_150": "150 kW-tól"
+    },
+    "cheapest": "Legolcsóbb: {class}",
+    "first": "Az általunk ismert legalacsonyabb eseti ár (töltés szerződés nélkül) ebben a válogatásban, teljesítményosztály: {class}, állapot: {date}.",
+    "share": "A töltőpontoknak csak körülbelül {p} %-a tesz közzé árat; mások olcsóbbak lehetnek, szerződéssel pedig más árak érvényesek.",
+    "shareAll": "Ezek a töltőpontok mind közzétesznek árat; szerződéssel más árak érvényesek.",
+    "last": "Az áfát tartalmazó kWh-ár szerint rendezve. A töltőállomáson látható ár érvényes.",
+    "busy": "Az az állomás, ahol az élő állapot szerint most nincs szabad pont, hátrébb szerepel.",
+    "compared": "Összehasonlító ár: {p}/kWh áfával",
+    "vatOurs": "a {vat} % áfát mi számítottuk",
+    "feeSpread": "az indítási díj {kwh} kWh-ra elosztva",
+    "notCompared": "Ismert, de össze nem hasonlított árak",
+    "reasons": {
+      "tax_not_stated": "hiányzik az adó adata",
+      "price_old": "az ár {days} napnál régebbi",
+      "price_date_not_stated": "hiányzik az ár dátuma",
+      "fee_by_time": "időalapú díj is hozzáadódhat",
+      "fee_not_readable": "egy további díj nem ismert pontosan",
+      "zero_not_confirmed": "nincs megerősítve, hogy a 0 ár ingyenest jelent",
+      "other_currency": "az ár más pénznemben van"
+    },
+    "noPrice": "Nincs közzétett kWh-ár: {list}",
+    "nearest": "A központhoz legközelebb",
+    "strongest": "Elöl a legnagyobb teljesítményűek",
+    "every": "Az összes töltőállomás, elöl a központhoz legközelebbiek"
+  },
+  "listed": "Megjelenítve: {n} / {m}",
+  "town": "{town}: minden információ",
+  "overview": {
+    "title": "Töltőállomások Németországban: városok és tartományok",
+    "description": "Töltőállomások Németországban: olcsó, közeli és nagy teljesítményű töltőpontok városonként, szerződés nélküli árral, dátummal és forrással.",
+    "lead": "Válasszon várost: az oldala megmutatja a legalacsonyabb szerződés nélküli árakat teljesítményosztályonként, valamint a legközelebbi és a legerősebb állomásokat. Minden más hely a fenti keresővel található meg.",
+    "largest": "Legnagyobb városok",
+    "lands": "További városok tartományonként"
+  }
+}

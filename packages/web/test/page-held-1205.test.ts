@@ -102,10 +102,10 @@ describe("#1205 review S3: a verified crawler's miss is answered with the copy a
       return out;
     };
     const files = walk(dir).filter((f) => f.endsWith(".astro") && /\b(?:objectPage|untoldAnswer)\(/u.test(readFileSync(f, "utf8")));
-    expect(files.length).toBe(12);
+    expect(files.length).toBe(15);
     for (const f of files) {
       const route = `/de/${f.slice(dir.length + 1).replace(/\.astro$/, "").replace(/\[\.\.\.[a-z]+\]|\[[a-z]+\]/g, "x")}`;
-      expect(HELD_PAGE.test(route), route).toBe(!route.startsWith("/de/fuel"));
+      expect(HELD_PAGE.test(route), route).toBe(!route.startsWith("/de/fuel") && !route.endsWith("/fuel"));
     }
     for (const p of ["/de", "/de/connect", "/de/news", "/de/search", "/sitemap.xml", "/de/fuel", "/de/fuel/aral-koeln", "/en/fuel/x"]) expect(HELD_PAGE.test(p), p).toBe(false);
   });

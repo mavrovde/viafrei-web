@@ -5,13 +5,15 @@
  * (`site/sitemaps.ts`) and kept, else the last one kept, else the 503 (`sitemap-held.ts`).
  */
 import { siteApiCache } from "../home/from-api.js";
+import { COUNTED_AS } from "../features/town-energy/rules.js";
 import { isLang } from "../i18n/index.js";
+import type { EnergyKind } from "../site/energy.js";
 import { DEFAULT_LANG, type Lang } from "../site/pages.js";
 import { readEnv } from "./env.js";
 import { readExits } from "./exit-list.js";
 import { readRoads } from "./road-list.js";
 import { fuelEntriesOf, placeSlugsOf, readCatalogue, readMotorwayRoads, sitemapApiCache, stateEntriesOf, stationEntriesOf } from "./sitemap-api.js";
-import { exitsLangXml, fuelLangXml, motorwaysLangXml, placesLangXml, roadsLangXml, stationsLangXml, statesLangXml } from "../site/sitemaps.js";
+import { exitsLangXml, fuelLangXml, motorwaysLangXml, placesLangXml, roadsLangXml, stationsLangXml, statesLangXml, townEnergyLangXml } from "../site/sitemaps.js";
 import { sitemapInLang, SITEMAP_RETRY_AFTER_S, type SitemapWritten } from "./sitemap-held.js";
 import { SETTINGS } from "./settings.js";
 
@@ -19,11 +21,18 @@ import { SETTINGS } from "./settings.js";
 const EXITS_RETRY_AFTER_S = SETTINGS.sitemapExitsRetryAfterS;
 
 /** The language files read from the API, in the order the warm-up builds them. Each list reader answers null for an empty list (`placeSlugsOf`, `readMotorwayRoads`, `stationEntriesOf`, `roadEntriesOf`, `stateEntriesOf`, `fuelEntriesOf`): never an empty urlset. */
-export const SITEMAP_FILE_KINDS = ["places", "motorways", "exits", "stations", "roads", "states", "fuel"] as const;
+export const SITEMAP_FILE_KINDS = ["places", "motorways", "exits", "stations", "roads", "states", "fuel", "town-fuel", "town-charging"] as const;
 export type SitemapFileKind = (typeof SITEMAP_FILE_KINDS)[number];
 
 /** The kept file's key of a kind: one for all languages (`site/sitemaps.ts` `urlsetIn`). */
 export const sitemapFileKey = (kind: SitemapFileKind): string => `sitemap-${kind}`;
+
+/** The file of the towns' pages on fuel or charging, from the towns' own list: those with a known station or site. Null while the API has counted none. */
+const townsWith = async (kind: EnergyKind, apiUrl: string): Promise<SitemapWritten | null> => {
+  const rows = await readCatalogue(sitemapApiCache(apiUrl), "places");
+  const slugs = rows === null ? null : placeSlugsOf(rows.filter((r) => (r[COUNTED_AS[kind]] ?? 0) > 0));
+  return slugs === null ? null : { xml: townEnergyLangXml(kind, DEFAULT_LANG, slugs) };
+};
 
 /** Each kind's file, written in German from the list read now; null without a list. */
 const WRITTEN: Readonly<Record<SitemapFileKind, (apiUrl: string) => Promise<SitemapWritten | null>>> = {
@@ -64,6 +73,8 @@ const WRITTEN: Readonly<Record<SitemapFileKind, (apiUrl: string) => Promise<Site
     const list = rows === null ? null : fuelEntriesOf(rows);
     return list === null ? null : { xml: fuelLangXml(DEFAULT_LANG, list) };
   },
+  "town-fuel": (apiUrl) => townsWith("fuel", apiUrl),
+  "town-charging": (apiUrl) => townsWith("charging", apiUrl),
 };
 
 /**

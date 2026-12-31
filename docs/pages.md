@@ -15,6 +15,8 @@ The route words are the same in every language; only the language token changes.
 | motorway exit | `/<lang>/autobahn/a3/exit-16-breitscheid` | the motorway's page, opened at that junction |
 | federal and Land road | `/<lang>/road/b51` | |
 | place | `/<lang>/place/<slug>` | |
+| fuel or charging in a place | `/<lang>/place/<slug>/fuel`, `/<lang>/place/<slug>/charging` | only where we know a station or a charging site there: any other place answers 404 and links its own page |
+| charging in Germany | `/<lang>/charging` | the towns' pages, by size and by Land |
 | station | `/<lang>/station/<slug>` | a stop near it: `/<lang>/station/<slug>/stop/<key>` |
 | Land | `/<lang>/state/hessen` | |
 | fuel station, charging site | `/<lang>/fuel/<slug>`, `/<lang>/charging/<slug>` | the slug is the description; a short key is added only where two pages share it, and a former slug leads to the present one |
@@ -36,6 +38,12 @@ The route words are the same in every language; only the language token changes.
   (`packages/web/src/location/island/locate.ts`).
 - **Fuel prices** of a place are asked for when its fuel card comes into view; the place page's own HTML holds none. The
   fuel board `/<lang>/fuel` shows prices, so `robots.txt` keeps the crawlers that collect texts for AI training off it.
+- **Fuel in a town.** The page `/<lang>/place/<slug>/fuel` says how many stations we know there and how a list is sorted. No
+  price, name, brand, address or link of a station stands in its HTML, title, description or graph; the prices are asked
+  for like those of a place's fuel card. It is `noarchive` and closed to the same crawlers as the fuel board.
+- **The cheapest charging.** A town's page compares prices within one class of power, by the API's own rule, and says
+  beside each list what it holds, of which day, and how many of the charge points publish a price at all. A price the API
+  does not compare stands apart with its reason (`packages/web/src/features/town-energy/charging-view.ts`).
 - **Truck-parking occupancy** of Toll Collect's Stellplatz-Informationsdienst appears only after the reader accepts the
   terms of use, section 2. The browser remembers that acceptance, and "forget my acceptance" takes it back
   (`packages/web/src/lib/sid.ts`).

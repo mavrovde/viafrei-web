@@ -9,7 +9,10 @@ import type { PlaceLorry } from "../../blocks/place-lorry.js";
 import { creditsOf } from "../../shared/credit-lines.js";
 import type { Attribution } from "../../shared/answer-meta.js";
 import { arr, isObj, num } from "../../shared/json.js";
+import { fillHtml, nameHtml } from "../../shared/html.js";
+import { type EnergyKind, townEnergyPath } from "../../site/energy.js";
 import type { Lang } from "../../site/pages.js";
+import { TOWN_ENERGY_WORDS } from "../town-energy/words.js";
 import type { CardContext } from "./card.js";
 import { PR_FAMILIES } from "./rules.js";
 import { esc } from "@viafrei/design";
@@ -31,6 +34,12 @@ export function lampHtml(lang: Lang, lamp: Lamp | null): string {
   const w = lamp === null ? "grey" : LAMP_WORD[lamp];
   return `<span class="mw-lamp mw-lamp--${w}"><span class="mw-lamp__dot" aria-hidden="true"></span>${esc(fill(c.crossings.lamp, { lamp: lamp === null ? c.crossings.grey : c.ampel.lamp[LAMP_WORD[lamp]] }))}</span>`;
 }
+
+/** The link from a town's fuel or charging card to its page on that alone; "" where it has none, and on a point's cards. */
+export const energyPageLink = (kind: EnergyKind, c: Pick<CardContext, "lang" | "label" | "slug" | "energy">): string =>
+  c.slug === null || c.energy?.includes(kind) !== true
+    ? ""
+    : `<p class="pcard__note"><a href="${esc(townEnergyPath(kind, c.lang, c.slug))}">${fillHtml(TOWN_ENERGY_WORDS[c.lang][kind].name, { town: nameHtml(c.label) })}</a></p>`;
 
 export const ring = (lang: Lang, m: number): string => distanceText(lang, m);
 

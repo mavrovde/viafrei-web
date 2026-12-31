@@ -7,6 +7,8 @@
  *     the lists that name a station carry prices and are loaded in the reader's browser. The page of a single charging
  *     site or stop is online and may be indexed, but no sitemap, no index and no line of robots.txt names it: a stop is
  *     linked from its station, a charging site from places near it.
+ *   - The pages on fuel and on charging in a town are named by the same rule as the town's own (the same people, the same
+ *     order), where we know a station or a site there.
  *   - A file lists only pages that name themselves as their canonical (a copy of the German page, `i18n/original.ts`, is
  *     in none), and all of its kind that may be indexed; of the towns those of `PLACE_SITEMAP_MIN_POPULATION` people or
  *     more, the largest first.
@@ -25,7 +27,7 @@ import { placePath } from "./places.js";
 import { motorwayExitPath, motorwayPath } from "./motorways.js";
 import { stationPath } from "./stations.js";
 import { roadPath } from "./roads.js";
-import { energyPath } from "./energy.js";
+import { energyPath, type EnergyKind, townEnergyPath } from "./energy.js";
 import { statePath } from "./states.js";
 import { codeUnitOrder } from "../lib/text-scan.js";
 import { SETTINGS } from "../lib/settings.js";
@@ -46,6 +48,8 @@ export const stationsSitemap = (lang: Lang): `/${string}` => `/sitemap-stations-
 export const roadsSitemap = (lang: Lang): `/${string}` => `/sitemap-roads-${lang}.xml`;
 /** The filling station pages of one language (`/sitemap-fuel-<lang>.xml`). */
 export const fuelSitemap = (lang: Lang): `/${string}` => `/sitemap-fuel-${lang}.xml`;
+/** The pages on fuel or charging in a town of one language (`/sitemap-town-fuel-<lang>.xml`, `/sitemap-town-charging-<lang>.xml`). */
+export const townEnergySitemap = (kind: EnergyKind, lang: Lang): `/${string}` => `/sitemap-town-${kind}-${lang}.xml`;
 /** #1074: the sixteen Land pages of one language (`/sitemap-states-<lang>.xml`). */
 export const statesSitemap = (lang: Lang): `/${string}` => `/sitemap-states-${lang}.xml`;
 
@@ -76,6 +80,11 @@ export const urlsetIn = (lang: Lang, german: string): string => (lang === DEFAUL
 /** The place pages in one language, in the order given (population descending). No lastmod: no list gives a day a page changed. */
 export function placesLangXml(lang: Lang, slugs: readonly string[]): string {
   return urlset(slugs.map((slug) => urlEntry(lang, (l) => placePath(l, slug), null)));
+}
+
+/** The pages on fuel or charging in a town in one language, in the order given (population descending). No lastmod, as the towns' own. */
+export function townEnergyLangXml(kind: EnergyKind, lang: Lang, slugs: readonly string[]): string {
+  return urlset(slugs.map((slug) => urlEntry(lang, (l) => townEnergyPath(kind, l, slug), null)));
 }
 
 /** The motorway pages in one language, natural order. No lastmod: what is reported on a road moves by the minute, what it lastingly holds has no day. */
@@ -146,6 +155,8 @@ export function indexFiles(days: IndexDays = { stations: null, roads: null, fuel
     ...dated(roadsSitemap, days.roads),
     ...dated(fuelSitemap, days.fuel),
     ...dated(statesSitemap, null),
+    ...dated((l) => townEnergySitemap("fuel", l), null),
+    ...dated((l) => townEnergySitemap("charging", l), null),
   ];
 }
 

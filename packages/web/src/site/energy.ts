@@ -13,6 +13,7 @@
  * Place pages link the charging sites near them, not every one; hardly any plain link leads to a filling station. `llms*.txt` names no `/<lang>/fuel/<slug>`, and the corpus crawlers stay off `/<lang>/fuel` in robots.txt.
  */
 import type { Lang } from "./pages.js";
+import { placePath } from "./places.js";
 import { ROUTE_WORDS, hasInternalId, isSlug } from "./slug.js";
 
 export type EnergyKind = "fuel" | "charging";
@@ -32,3 +33,5 @@ export function energyPath(kind: EnergyKind, lang: Lang, slug: string): `/${stri
   return `/${lang}/${ROUTE_WORDS[kind]}/${slug}`;
 }
 
+/** The page on fuel or charging in a town (viafrei-web#358): under the town's own, `/<lang>/place/<town>/charging`. */
+export const townEnergyPath = (kind: EnergyKind, lang: Lang, town: string): `/${string}` => `${placePath(lang, town)}/${ROUTE_WORDS[kind]}`;

@@ -16,7 +16,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { PLACE_FUEL_PATH, placeFuelQuery, placeFuelScript } from "../src/lib/place-fuel.js";
-import { placeFuelApiRoute, placeFuelRefused } from "../src/blocks/place-fuel.js";
+import { placeFuelRefused } from "../src/blocks/place-fuel.js";
+import { placeFuelApiRoute } from "../src/blocks/place-fuel-route.js";
 import { placeApi } from "./place-api-fake.js";
 import { exampleOf, snapshotOf } from "./api-mock.js";
 

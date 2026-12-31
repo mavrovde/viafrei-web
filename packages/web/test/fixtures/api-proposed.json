@@ -14,6 +14,32 @@
   },
   "paths": {},
   "x-proposed-fields": {
+    "CatalogueEntry.chargingSites": {
+      "schema": {
+        "type": "integer",
+        "format": "int64"
+      },
+      "description": "A place's: how many charging sites we know in the Gemeinde, those listChargingOptions lists with its key as ags. Absent for every other kind and while they are not counted: absent is not zero.",
+      "x-source": "viafrei-api 2.39.0, the catalogue of places",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
+    },
+    "CatalogueEntry.fuelStations": {
+      "schema": {
+        "type": "integer",
+        "format": "int64"
+      },
+      "description": "A place's: how many filling stations we know in the Gemeinde, as chargingSites; listFuelOptions states the same number with its key as ags.",
+      "x-source": "viafrei-api 2.39.0, the catalogue of places",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
+    },
     "RoadSituation.jamEndM": {
       "schema": {
         "type": [
@@ -101,6 +127,84 @@
       "x-consumers": ["web", "mcp"],
       "x-breaksConsumers": false,
       "x-final": false
+    },
+    "listChargingOptions.ags": {
+      "schema": {
+        "description": "A whole town in place of a circle: a Gemeinde by its official key (AGS). An object belongs to the town its published address names, among the Gemeinden within 20 km of it: the one of that very name first, else the nearest whose name begins the same way. One whose address names no town that can be confirmed is in no town (leavesOut says when there are any near).",
+        "pattern": "^[0-9]{8}$",
+        "type": "string"
+      },
+      "description": "A whole town in place of a circle: a Gemeinde by its official key (AGS). An object belongs to the town its published address names, among the Gemeinden within 20 km of it: the one of that very name first, else the nearest whose name begins the same way. One whose address names no town that can be confirmed is in no town (leavesOut says when there are any near).",
+      "x-source": "viafrei-api 2.39.0",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
+    },
+    "listChargingOptions.sort": {
+      "schema": {
+        "description": "distance (default, nearest first), power (the highest power of the points kept first) or price (the lowest price per kWh first, as chargePoints[].ranking compares it; then the sites whose price is shown and not compared; then those that publish none). price needs power_class, since slow charging is always cheaper than fast, and is for consumer answers alone (403 for a key of commercial use). Within blocks of the order by price (charging.price_block, 50 sites) a site whose live status says that no point is free yields to the others.",
+        "enum": [
+          "distance",
+          "price",
+          "power"
+        ],
+        "type": "string"
+      },
+      "description": "distance (default, nearest first), power (the highest power of the points kept first) or price (the lowest price per kWh first, as chargePoints[].ranking compares it; then the sites whose price is shown and not compared; then those that publish none). price needs power_class, since slow charging is always cheaper than fast, and is for consumer answers alone (403 for a key of commercial use). Withi",
+      "x-source": "viafrei-api 2.39.0",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
+    },
+    "listChargingOptions.power_class": {
+      "schema": {
+        "description": "Only points of this class, whose prices are compared with one another: ac, dc_below_150 (direct current below 150 kW) or from_150 (150 kW and more). A point whose source does not state enough to tell is in none.",
+        "enum": [
+          "ac",
+          "dc_below_150",
+          "from_150"
+        ],
+        "type": "string"
+      },
+      "description": "Only points of this class, whose prices are compared with one another: ac, dc_below_150 (direct current below 150 kW) or from_150 (150 kW and more). A point whose source does not state enough to tell is in none.",
+      "x-source": "viafrei-api 2.39.0",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
+    },
+    "listChargingOptions.cursor": {
+      "schema": {
+        "description": "Pages of the list: 0 for the first, then the meta.page.nextCursor of the page before. Not with only_available.",
+        "pattern": "^[0-9]{1,7}$",
+        "type": "string"
+      },
+      "description": "Pages of the list: 0 for the first, then the meta.page.nextCursor of the page before. Not with only_available.",
+      "x-source": "viafrei-api 2.39.0",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
+    },
+    "listFuelOptions.ags": {
+      "schema": {
+        "description": "A whole town in place of a circle: a Gemeinde by its official key (AGS). An object belongs to the town its published address names, among the Gemeinden within 20 km of it: the one of that very name first, else the nearest whose name begins the same way. One whose address names no town that can be confirmed is in no town (leavesOut says when there are any near).",
+        "pattern": "^[0-9]{8}$",
+        "type": "string"
+      },
+      "description": "A whole town in place of a circle: a Gemeinde by its official key (AGS). An object belongs to the town its published address names, among the Gemeinden within 20 km of it: the one of that very name first, else the nearest whose name begins the same way. One whose address names no town that can be confirmed is in no town (leavesOut says when there are any near).",
+      "x-source": "viafrei-api 2.39.0",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
     }
   },
   "x-api-fixes": {

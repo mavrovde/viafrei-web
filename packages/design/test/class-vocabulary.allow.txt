@@ -1140,3 +1140,6 @@ statusline--red
 statusline--unknown
 pagelead
 pagehead__what
+townenergy
+townenergy__links
+townenergy__towns

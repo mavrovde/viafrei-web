@@ -1,6 +1,7 @@
 /** A place's fuel card: which stations and prices stand and in what order, what is called the cheapest, when no price may be shown, and what is asked for it. */
 import { describe, expect, it } from "vitest";
-import { addressText, distanceText, FUEL_CARD_NEAREST, FUEL_NONE, FUEL_STATIONS_READ, fuelFootHtml, fuelHereFromApi, fuelNoteHtml, gemeindeOf, gemeindeOfPoint, MTSK_NOTE, placeFuelApiRoute, placeFuelError, placePointOf, priceText, readPlaceFuel, renderPlaceFuel, rulingLinesOf, stationOf, TANKERKOENIG_CREDIT, TANKERKOENIG_URL } from "../src/blocks/place-fuel.js";
+import { addressText, distanceText, FUEL_CARD_NEAREST, FUEL_NONE, FUEL_STATIONS_READ, fuelFootHtml, fuelHereFromApi, fuelNoteHtml, gemeindeOf, gemeindeOfPoint, MTSK_NOTE, placeFuelError, placePointOf, priceText, readPlaceFuel, renderPlaceFuel, rulingLinesOf, stationOf, TANKERKOENIG_CREDIT, TANKERKOENIG_URL } from "../src/blocks/place-fuel.js";
+import { placeFuelApiRoute } from "../src/blocks/place-fuel-route.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { contextOf } from "../src/blocks/common.js";
 import { FUEL_FILL_MIN_MS } from "../src/lib/fuel-refresh.js";

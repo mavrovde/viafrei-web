@@ -13,12 +13,14 @@ import { GET as placesIndex } from "../src/pages/sitemap-places.xml.js";
 import { GET as roads } from "../src/pages/sitemap-roads-[lang].xml.js";
 import { GET as states } from "../src/pages/sitemap-states-[lang].xml.js";
 import { GET as stations } from "../src/pages/sitemap-stations-[lang].xml.js";
+import { GET as townCharging } from "../src/pages/sitemap-town-charging-[lang].xml.js";
+import { GET as townFuel } from "../src/pages/sitemap-town-fuel-[lang].xml.js";
 import { GET as pages } from "../src/pages/sitemap.xml.js";
 import { robotsTxt } from "../src/site/discovery.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 
 const FIXED: Readonly<Record<string, APIRoute>> = { "/sitemap.xml": pages, "/sitemap-index.xml": index, "/sitemap-places.xml": placesIndex };
-const KINDS: Readonly<Record<string, APIRoute>> = { exits, fuel, motorways, places, roads, states, stations };
+const KINDS: Readonly<Record<string, APIRoute>> = { exits, fuel, motorways, places, roads, states, stations, "town-charging": townCharging, "town-fuel": townFuel };
 
 /** The path of a page of one charging site or stop: online and linked, in no sitemap. */
 export const SINGLE_SITE = /^\/[a-z]{2}\/(?:charging\/|station\/[^/]+\/stop\/)/u;
@@ -28,7 +30,7 @@ type SitemapFile = { readonly path: string; readonly declared: boolean; readonly
 
 /** A sitemap file's XML through the route its name leads to; throws for a file that does not answer 200. */
 async function xmlOf(path: string): Promise<string> {
-  const [, kind = "", lang = ""] = /^\/sitemap-([a-z]+)-([a-z]{2})\.xml$/u.exec(path) ?? [];
+  const [, kind = "", lang = ""] = /^\/sitemap-([a-z-]+)-([a-z]{2})\.xml$/u.exec(path) ?? [];
   const route = FIXED[path] ?? KINDS[kind];
   if (route === undefined) throw new Error(`no route for ${path}`);
   const r = (await route({ params: { lang }, url: new URL(`${SITE_ORIGIN}${path}`), request: new Request(`${SITE_ORIGIN}${path}`) } as unknown as APIContext)) as Response;

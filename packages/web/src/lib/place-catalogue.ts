@@ -6,15 +6,15 @@
  * catalogue rule says (`CATALOGUE_RULE`): a refresh that does not answer keeps the list the cache holds.
  */
 import type { ApiCache } from "../api/cache.js";
-import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, CATALOGUE_PATH, SITEMAP_API_TIMEOUT_MS, nextCursorOf, sitemapApiCache } from "./sitemap-api.js";
+import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, CATALOGUE_PATH, SITEMAP_API_TIMEOUT_MS, type EnergyCounts, energyCountsOf, nextCursorOf, sitemapApiCache } from "./sitemap-api.js";
 import { withDeadline } from "./fill.js";
 import { SETTINGS } from "./settings.js";
 import { PLACE_SITEMAP_MIN_POPULATION } from "../site/place-threshold.js";
 import { isPlaceSlug } from "../site/places.js";
 import { isObj } from "../shared/json.js";
 
-/** One place page of the catalogue: its slug, its name and its Gemeinde key. */
-export type PlaceIndexEntry = { readonly slug: string; readonly name: string; readonly ags: string | null };
+/** One place page of the catalogue: its slug, its name, its Gemeinde key and what we know there to charge and to fill up at. */
+export type PlaceIndexEntry = { readonly slug: string; readonly name: string; readonly ags: string | null } & EnergyCounts;
 
 /** The list asks every Gemeinde, not the sitemap's largest (the proposed `min_population=0`). */
 const PLACE_INDEX_MIN_POPULATION = 0;
@@ -28,7 +28,7 @@ function entriesOf(d: unknown): { readonly total: number; readonly rows: readonl
     const code = typeof it["municipalityCode"] === "string" && /^\d{8}$/u.test(it["municipalityCode"]) ? it["municipalityCode"] : null;
     // a place without a name is listed under its slug's words, never left out (its page exists)
     const name = typeof it["name"] === "string" && it["name"].trim() !== "" ? it["name"].trim() : it["slug"];
-    rows.push({ slug: it["slug"], name, ags: code });
+    rows.push({ slug: it["slug"], name, ags: code, ...energyCountsOf(it) });
   }
   return { total: d["total"], rows };
 }
@@ -143,4 +143,16 @@ export function heldAgsOfSlug(index: ApiCache, slug: string): string | null | un
   if (h.entries === null) return undefined;
   const code = h.entries.find((e) => e.slug === slug)?.ags ?? null;
   return code === null ? null : `ags:${code}`;
+}
+
+/** The official key of a place by its page's slug, eight digits, from the held index, a cold process waiting `timeoutMs` for it; undefined when it did not arrive, null for no such page or no key. */
+export async function keyOfTown(index: ApiCache, slug: string, timeoutMs: number): Promise<string | null | undefined> {
+  const entries = await cachedPlaceIndex(index, timeoutMs);
+  return entries === null ? undefined : (entries.find((e) => e.slug === slug)?.ags ?? null);
+}
+
+/** What we know to charge and to fill up at in a place, from the held index alone, never waiting; {} where it does not say. */
+export function heldCountsOfSlug(index: ApiCache, slug: string): EnergyCounts {
+  const town = refreshPlaceIndex(index).h.entries?.find((e) => e.slug === slug);
+  return town === undefined ? {} : energyCountsOf(town);
 }

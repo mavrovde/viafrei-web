@@ -32,6 +32,7 @@ import { AI_CRAWLERS, CORPUS_CRAWLERS, PACED_CRAWLERS, SEO_CRAWLERS } from "./cr
 import { pageMeta } from "./meta.js";
 import { LIVE_LANGS, PAGES, pathFor, type Lang, type PageId } from "./pages.js";
 import { POPULAR_PLACES, placePath, popularSlug } from "./places.js";
+import { townEnergyPath } from "./energy.js";
 import { SEARCH_DISALLOW } from "./search.js";
 import { LINKED_MOTORWAYS, MOTORWAY_REGISTER, motorwayPath } from "./motorways.js";
 import { ALL_SITEMAPS, SITEMAP_INDEX, SITEMAP_LANGS, stationsSitemap, statesSitemap } from "./sitemaps.js";
@@ -66,8 +67,11 @@ export { AI_CRAWLERS, CORPUS_CRAWLERS, PACED_CRAWLERS, SEO_CRAWLERS } from "./cr
  * since #1065 its fuel card is a frame with no price, no station row and no
  * MTS-K figure, and the prices are the deferred fragment `/fragment/place-fuel`,
  * under `FRAGMENT_DISALLOW` — the motorway page's pattern (#716, M14–M22).
+ *
+ * viafrei-web#358 (data steward, 2026-12-30): the page on fuel in a town stands under the town's own, so its one line needs
+ * the wildcard. A crawler that does not honour it reads a page without a price or a station.
  */
-export const CORPUS_DISALLOW: readonly string[] = LIVE_LANGS.map((l) => pathFor("fuel", l));
+export const CORPUS_DISALLOW: readonly string[] = [...LIVE_LANGS.map((l) => pathFor("fuel", l)), "/*/place/*/fuel"];
 
 /**
  * #716 (steward M16 a), #1065: the deferred fuel prices — the motorway layer's
@@ -203,6 +207,9 @@ export const PAGE_FAMILIES: readonly PageFamily[] = [
   { name: "German states", pages: ["states"], example: (l) => pathFor("states", l), answers: "the sixteen Länder, each with its motorway closures, jams and roadworks now", tools: ["check_autobahn_traffic"] },
   { name: "One state", pages: [], route: "state/[slug].astro", example: (l) => statePath(l, "bayern"), answers: "one Land: its motorways now (counts, the longest jams, the motorways with reports, Autobahn GmbH reports only), its area, capital and neighbours, and its largest towns", tools: ["check_autobahn_traffic"] },
   { name: "Fuel", pages: ["fuel"], example: (l) => pathFor("fuel", l), answers: "fuel prices for a reader's place, as consumer information when the reader asks (not crawlable as data, see below)", tools: ["find_cheapest_fuel"] },
+  { name: "Fuel in a town", pages: [], route: "place/[slug]/fuel.astro", example: (l) => townEnergyPath("fuel", l, "koeln"), answers: "how many filling stations are known in one town and how a reader's list of prices is sorted; the prices themselves are loaded for a reader alone", tools: ["find_cheapest_fuel"] },
+  { name: "Charging", pages: ["charging"], example: (l) => pathFor("charging", l), answers: "charging in Germany: what each source counts, the largest towns and the Länder", tools: ["find_charging_station"] },
+  { name: "Charging in a town", pages: [], route: "place/[slug]/charging.astro", example: (l) => townEnergyPath("charging", l, "koeln"), answers: "the cheapest known prices without a contract by class of power, each with its date, the nearest and the strongest sites, and how many are known in the town", tools: ["find_charging_station"] },
   { name: "Examples", pages: ["examples"], example: (l) => pathFor("examples", l), answers: "real answers of the tools, each with its time and source", tools: [] },
   { name: "News", pages: ["news"], example: (l) => pathFor("news", l), answers: "what is new and what is planned", tools: [] },
   { name: "Connect", pages: ["connect"], example: (l) => pathFor("connect", l), answers: "how to add ViaFrei to an assistant, and the sources", tools: [] },

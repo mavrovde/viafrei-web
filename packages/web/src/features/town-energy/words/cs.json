@@ -1,0 +1,60 @@
+{
+  "fuel": {
+    "title": "{town}: levné tankování – ceny známých čerpacích stanic",
+    "name": "{town}: levné tankování",
+    "description": "{town}: čerpací stanice, které známe ({n}), seřazené podle ceny Super E10, Super E5 nebo nafty. U každé ceny je uveden její čas.",
+    "known": "{town}: čerpací stanice, které známe – {n}",
+    "head": "Ceny od nejnižší",
+    "order": "Jak je seznam seřazen: nejdříve právě platné ceny zvoleného paliva, nejnižší nahoře, potom ceny z posledních 24 hodin, nakonec starší.",
+    "age": "Cena může být starší než jeden den, pokud novější neznáme. Proto je u každé uveden její čas. Platí cena u stojanu.",
+    "from": "Čerpací stanice hlásí ceny do německého registru cen pohonných hmot (MTS-K). My je čteme přes Tankerkönig.de.",
+    "all": "Čerpací stanice ve všech spolkových zemích"
+  },
+  "charging": {
+    "title": "{town}: nabíjení – levné, blízké a výkonné stanice",
+    "name": "{town}: nabíjení elektromobilů",
+    "description": "{town}: nabíjecí stanice ({sites}) a nabíjecí body ({points}), které známe. Nejnižší ceny bez smlouvy podle výkonové třídy, nejbližší a nejvýkonnější.",
+    "known": "{town}: nabíjecí stanice, které známe – {n}",
+    "points": "Nabíjecí body: {n}",
+    "power": "Nejvyšší výkon: {kw}",
+    "open": "Podle zdroje otevřeno nepřetržitě: {n}",
+    "leavesOut": "Blízké stanice, jejichž adresa neuvádí ověřitelnou obec, nejsou započítány.",
+    "class": {
+      "ac": "AC (střídavý proud)",
+      "dc_below_150": "DC do 150 kW",
+      "from_150": "od 150 kW"
+    },
+    "cheapest": "Nejlevnější: {class}",
+    "first": "Nejnižší nám známá jednorázová cena (nabíjení bez smlouvy) v tomto výběru, výkonová třída {class}, stav k {date}.",
+    "share": "Cenu zveřejňuje jen asi {p} % nabíjecích bodů; jiné mohou být levnější a se smlouvou platí jiné ceny.",
+    "shareAll": "Všechny tyto nabíjecí body zveřejňují cenu; se smlouvou platí jiné ceny.",
+    "last": "Seřazeno podle ceny za kWh s DPH. Platí cena u nabíjecí stanice.",
+    "busy": "Stanice, kde podle aktuálního stavu právě není volný žádný bod, je v seznamu níže.",
+    "compared": "Cena pro srovnání: {p}/kWh s DPH",
+    "vatOurs": "DPH {vat} % jsme dopočítali",
+    "feeSpread": "startovací poplatek rozpočítán na {kwh} kWh",
+    "notCompared": "Cena známá, ale neporovnaná",
+    "reasons": {
+      "tax_not_stated": "chybí údaj o dani",
+      "price_old": "cena starší než {days} dní",
+      "price_date_not_stated": "chybí datum ceny",
+      "fee_by_time": "může se připočítat poplatek za čas",
+      "fee_not_readable": "další poplatek není přesně znám",
+      "zero_not_confirmed": "není potvrzeno, že cena 0 znamená zdarma",
+      "other_currency": "cena v jiné měně"
+    },
+    "noPrice": "Cena za kWh není zveřejněna: {list}",
+    "nearest": "Nejblíže centru",
+    "strongest": "Nejdříve nejvýkonnější",
+    "every": "Všechny nabíjecí stanice, nejdříve nejbližší k centru"
+  },
+  "listed": "Zobrazeno: {n} z {m}",
+  "town": "{town}: všechny informace",
+  "overview": {
+    "title": "Nabíjecí stanice v Německu: města a spolkové země",
+    "description": "Nabíjecí stanice v Německu: levné, blízké a výkonné nabíjecí body podle měst, s cenou bez smlouvy, jejím datem a zdrojem.",
+    "lead": "Vyberte město: jeho stránka uvádí nejnižší ceny bez smlouvy podle výkonové třídy a nejbližší a nejvýkonnější stanice. Každé jiné místo najdete vyhledáváním nahoře.",
+    "largest": "Největší města",
+    "lands": "Další města podle spolkových zemí"
+  }
+}

@@ -5,6 +5,7 @@
  */
 import { SETTINGS } from "../src/lib/settings.js";
 import { pathFor, type Lang } from "../src/site/pages.js";
+import { townEnergyPath } from "../src/site/energy.js";
 import { placePath } from "../src/site/places.js";
 import { roadPath } from "../src/site/roads.js";
 import { stationPath } from "../src/site/stations.js";
@@ -36,6 +37,9 @@ export const PAGE_TYPES: readonly PageType[] = [
   { id: "road", file: "road/[...rest].astro", cards: 0, path: async (b, l) => roadPath(l, (await firstHref(b, "/sitemap-roads-de.xml", /<loc>https?:\/\/[^/]+(\/[^<]+)<\/loc>/u, "road")).slice(roadPath("de", "").length)) },
   { id: "states", file: "states.astro", cards: 0, path: at((l) => `/${l}/states`) },
   { id: "state", file: "state/[slug].astro", cards: 0, path: at((l) => `/${l}/state/bayern`) },
+  { id: "fuel in a town", file: "place/[slug]/fuel.astro", cards: 2, path: at((l) => townEnergyPath("fuel", l, "koeln")) },
+  { id: "charging in a town", file: "place/[slug]/charging.astro", cards: 5, path: at((l) => townEnergyPath("charging", l, "berlin")) },
+  { id: "charging", file: "charging.astro", cards: 2, path: at((l) => `/${l}/charging`) },
   { id: "charging site", file: "charging/[slug].astro", cards: 5, path: at((l) => `/${l}/charging/${AUTOHOF_CHARGING_SLUG}`) },
   { id: "fuel", file: "fuel.astro", cards: 1, path: at((l) => `/${l}/fuel`) },
   { id: "fuel station", file: "fuel/[slug].astro", cards: 5, path: at((l) => `/${l}/fuel/${AUTOHOF_FUEL_SLUG}`) },

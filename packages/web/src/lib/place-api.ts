@@ -16,6 +16,7 @@ import { readPlacePunctuality } from "../blocks/place-punctuality.js";
 import { readTownSpeed } from "../blocks/speed-town.js";
 import { placeCardsArea, type PlaceOutside, placeCardsNow, renderPlaceCards } from "../features/place/set.js";
 import { namedPointOf } from "../blocks/place-cards.js";
+import { COUNTED_AS } from "../features/town-energy/rules.js";
 import { stationLinksOf } from "../features/place/station-links.js";
 import { placeChargingFilter, placeChargingReads } from "../features/place/charging-read.js";
 import { blockReads, readPlaceCards, readPlaceCardsBundle } from "../features/place/reads.js";
@@ -27,6 +28,7 @@ import { keptByReader } from "./degraded.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pickCardsHtml, placePointOfPickFromApi } from "../blocks/place-pick.js";
 import { isPickKey, pointOfKey } from "../location/ladder.js";
+import type { EnergyKind } from "../site/energy.js";
 import type { Lang } from "../site/pages.js";
 import { isPlaceSlug } from "../site/places.js";
 import { EMPTY_ASKS } from "./ask.js";
@@ -35,7 +37,7 @@ import { personAsks, type AskingRequest } from "./fuel-refresh.js";
 import { toldBy } from "./page-answer.js";
 import type { PlaceFragment } from "./place.js";
 import { PLACE_ASKS_SSR_MS, readPlaceAsks, spliceAnswers } from "./place-asks.js";
-import { heldAgsOfSlug, slugOfAgs } from "./place-catalogue.js";
+import { heldAgsOfSlug, heldCountsOfSlug, slugOfAgs } from "./place-catalogue.js";
 import { withRefreshHooks } from "./card-hooks.js";
 import { isObj } from "../shared/json.js";
 
@@ -58,6 +60,8 @@ export type PlaceApiOptions = {
    * card's region lead is taken from it without waiting. Absent, or not yet held: no region lead.
    */
   readonly index?: ApiCache;
+  /** The same index for a card read anew alone: what we know to charge and to fill up at there, whose pages the card links. Absent: `index`. */
+  readonly towns?: ApiCache;
 };
 
 type PlaceApiAnswer =
@@ -69,6 +73,12 @@ type PlaceApiAnswer =
 
 
 const asking = (o: PlaceApiOptions): boolean => o.request !== undefined && personAsks(o.request, o.view ?? "document");
+
+/** Which pages of its own on fuel and charging a town has. */
+const energyPagesOf = (index: ApiCache | undefined, slug: string): readonly EnergyKind[] => {
+  const n = index === undefined ? {} : heldCountsOfSlug(index, slug);
+  return (["fuel", "charging"] as const).filter((kind) => (n[COUNTED_AS[kind]] ?? 0) > 0);
+};
 
 /** The official key an overview gives as its place's id; null for any other id. */
 function agsOf(overview: unknown): string | null {
@@ -113,7 +123,7 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   const stations = await stationLinksOf(o.cache, reads.stops, Math.max(1, endsAt - Date.now()));
   const now = o.now?.() ?? new Date();
   const asks = answers === null ? EMPTY_ASKS : await withDeadline(answers, o.asksMs ?? PLACE_ASKS_SSR_MS, EMPTY_ASKS);
-  const cardsHtml = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, ags: typeof key === "string" ? key.slice("ags:".length) : agsOf(ov.envelope.data), now: placeCardsNow(reads, now), chargingFilter, ...(stations === undefined ? {} : { stations }), ...(outside === undefined ? {} : { outside }) }), lang, asks, now);
+  const cardsHtml = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, energy: energyPagesOf(o.towns ?? o.index, slug), ags: typeof key === "string" ? key.slice("ags:".length) : agsOf(ov.envelope.data), now: placeCardsNow(reads, now), chargingFilter, ...(stations === undefined ? {} : { stations }), ...(outside === undefined ? {} : { outside }) }), lang, asks, now);
   // rows #13: each card refreshes in place from the API (`/fragment/card`, its ↻ and its cadence)
   const html = withRefreshHooks(lang, cardsHtml, { place: slug });
   return { kind: "place", place: { html, at: `slug:${slug}`, label: name, point: false, slug } };

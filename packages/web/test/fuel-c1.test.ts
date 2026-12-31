@@ -14,7 +14,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { placeRoute } from "../src/lib/fragment-route.js";
-import { placeFuelApiRoute, placeFuelRefused } from "../src/blocks/place-fuel.js";
+import { placeFuelRefused } from "../src/blocks/place-fuel.js";
+import { placeFuelApiRoute } from "../src/blocks/place-fuel-route.js";
 import { HELD, type PostLike } from "../src/lib/fuel-refresh.js";
 import { placeFirstRender } from "../src/lib/place-first.js";
 import { resolvePlacePage } from "../src/lib/place-page.js";

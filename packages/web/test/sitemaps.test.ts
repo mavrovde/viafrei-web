@@ -10,7 +10,7 @@ import { all, text as nodeText } from "@viafrei/design/testing";
 import { robotsTxt, CORPUS_CRAWLERS, CORPUS_DISALLOW } from "../src/site/discovery.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { LIVE_LANGS, PAGES, pathFor, type Lang } from "../src/site/pages.js";
-import { ALL_SITEMAPS, SITEMAP_LANGS, exitsLangXml, exitsSitemap, fuelSitemap, indexFiles, SITEMAP_MAX_URLS, urlset, roadsLangXml, stationsLangXml, urlsetIn, statesLangXml, roadsSitemap, stationsSitemap, statesSitemap, motorwaysLangXml, motorwaysSitemap, placeIndexFiles, placesLangXml, placesSitemap, sitemapIndexXml } from "../src/site/sitemaps.js";
+import { townEnergySitemap, ALL_SITEMAPS, SITEMAP_LANGS, exitsLangXml, exitsSitemap, fuelSitemap, indexFiles, SITEMAP_MAX_URLS, urlset, roadsLangXml, stationsLangXml, urlsetIn, statesLangXml, roadsSitemap, stationsSitemap, statesSitemap, motorwaysLangXml, motorwaysSitemap, placeIndexFiles, placesLangXml, placesSitemap, sitemapIndexXml } from "../src/site/sitemaps.js";
 import { isCopy } from "../src/i18n/original.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { GET as placesRoute } from "../src/pages/sitemap-places-[lang].xml.js";
@@ -76,17 +76,17 @@ describe("the sitemap rule", () => {
   it("the index names the pages file and every language's file; /sitemap-places.xml names the place files", () => {
     const idx = sitemapIndexXml(indexFiles());
     expect(all(idx, "sitemapindex").length).toBeGreaterThan(0);
-    expect(locs(idx)).toEqual(["/sitemap.xml", ...SITEMAP_LANGS.map(placesSitemap), ...SITEMAP_LANGS.map(motorwaysSitemap), ...SITEMAP_LANGS.map(exitsSitemap), ...SITEMAP_LANGS.map(stationsSitemap), ...SITEMAP_LANGS.map(roadsSitemap), ...SITEMAP_LANGS.map(fuelSitemap), ...SITEMAP_LANGS.map(statesSitemap)].map((p) => `https://viafrei.de${p}`));
+    expect(locs(idx)).toEqual(["/sitemap.xml", ...SITEMAP_LANGS.map(placesSitemap), ...SITEMAP_LANGS.map(motorwaysSitemap), ...SITEMAP_LANGS.map(exitsSitemap), ...SITEMAP_LANGS.map(stationsSitemap), ...SITEMAP_LANGS.map(roadsSitemap), ...SITEMAP_LANGS.map(fuelSitemap), ...SITEMAP_LANGS.map(statesSitemap), ...(["fuel", "charging"] as const).flatMap((k) => SITEMAP_LANGS.map((l) => townEnergySitemap(k, l)))].map((p) => `https://viafrei.de${p}`));
     expect(locs(sitemapIndexXml(placeIndexFiles()))).toEqual(SITEMAP_LANGS.map((l) => `https://viafrei.de${placesSitemap(l)}`));
   });
-  it("robots.txt names seven files a language and three of the whole site", () => {
-    expect(robotsTxt().split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(3 + 7 * LIVE_LANGS.length);
+  it("robots.txt names nine files a language and three of the whole site", () => {
+    expect(robotsTxt().split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(3 + 9 * LIVE_LANGS.length);
   });
   it("a sitemap of what is no language of the site answers 404, before the API is asked", async () => {
     const ctx = (lang?: string): APIContext => ({ params: { lang } }) as unknown as APIContext;
     for (const route of [placesRoute, motorwaysRoute, exitsRoute, stationsRoute, roadsRoute, statesRoute, fuelRoute]) for (const l of ["xx", undefined]) expect(((await route(ctx(l))) as Response).status).toBe(404);
   });
-  it("robots.txt names every sitemap, and the corpus crawlers are kept off the fuel pages — not off the place pages (#1065) or the motorway pages", () => {
+  it("robots.txt names every sitemap, and the corpus crawlers are kept off the fuel pages, a town's too — not off the place pages (#1065) or the motorway pages", () => {
     const txt = robotsTxt();
     for (const s of ALL_SITEMAPS) expect(txt).toMatch(new RegExp(`^Sitemap: https://viafrei\\.de${s.replace(/\./g, "\\.")}$`, "m"));
     expect(txt.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(ALL_SITEMAPS.length);
@@ -95,7 +95,7 @@ describe("the sitemap rule", () => {
       expect(CORPUS_DISALLOW.some((d) => `/${l}/place/koeln`.startsWith(d)), l).toBe(false);
       expect(CORPUS_DISALLOW.some((d) => `${pathFor("motorways", l)}/a7`.startsWith(d))).toBe(false);
     }
-    for (const c of CORPUS_CRAWLERS) expect(txt.split(`User-agent: ${c}\n`)[1]!.split("\n\n")[0]).not.toContain("/place/");
+    for (const c of CORPUS_CRAWLERS) expect(txt.split(`User-agent: ${c}\n`)[1]!.split("\n\n")[0]!.split("\n").filter((l) => l.includes("/place/"))).toEqual(["Disallow: /*/place/*/fuel"]);
   });
   it("#1027: the road file lists each road's page in its language with the digest's day, a Land's road under its Land", () => {
     const xml = roadsLangXml("en", [{ id: "b51", day: "2026-11-01" }, { id: "nw/l249", day: "2026-11-02" }]);

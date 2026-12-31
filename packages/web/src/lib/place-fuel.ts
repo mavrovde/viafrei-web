@@ -21,7 +21,7 @@
  *  - (g) the shell's uniform nginx rate limit, nothing more;
  *  - (h) `PLACE_FUEL_FRAGMENT_ON`, the off switch, pinned by a test.
  *
- * The route is `placeFuelApiRoute` (`blocks/place-fuel.ts`): the place's point from the API, then the prices around
+ * The route is `placeFuelApiRoute` (`blocks/place-fuel-route.ts`): the place's point from the API, then the prices around
  * it (`listFuelOptions`). The page's document render asks nothing at all (#981 C1).
  *
  * WHAT EACH ANSWER MEANS (#1222; held by test/place-fuel-1065.test.ts "#1222"),
@@ -75,9 +75,10 @@ const ROOT = "place-fuel";
 /**
  * The query: a stored place slug, a site language, `held=1` (ask nothing), and (#1061) the pager's `from` and `v` —
  * the stations from `from` on, pinned to the list's version; a pager's request is always `held` (it asks nothing).
+ * `town=1`: the whole town in the order of price in place of the stations around its centre (its page on fuel).
  * Anything else is dropped.
  */
-export function placeFuelQuery(url: URL): { readonly slug: string; readonly lang: string; readonly held: boolean; readonly page: string; readonly grade: string; readonly not: string } | null {
+export function placeFuelQuery(url: URL): { readonly slug: string; readonly lang: string; readonly held: boolean; readonly page: string; readonly grade: string; readonly not: string; readonly town: boolean } | null {
   const slug = url.searchParams.get("place") ?? "";
   const lang = url.searchParams.get("lang") ?? "";
   if (slug.length > 80 || !isPlaceSlug(slug) || !isLang(lang)) return null;
@@ -92,7 +93,7 @@ export function placeFuelQuery(url: URL): { readonly slug: string; readonly lang
   // #1188 AC 2: on a fuel station's page, its own station is left out of the card under it (a page slug, by its shape)
   const n = url.searchParams.get("not") ?? "";
   const not = isEnergySlug(n) ? `&not=${n}` : "";
-  return { slug, lang, held: url.searchParams.get("held") === "1" || page !== "", page, grade, not };
+  return { slug, lang, held: url.searchParams.get("held") === "1" || page !== "", page, grade, not, town: url.searchParams.get("town") === "1" };
 }
 
 /**
@@ -125,6 +126,6 @@ export const PLACE_FUEL_RESCAN_EVENTS = ["vf:swapped", "vf:filled", "vf:loaded"]
 
 /** The page's one fuel script: asks each fuel slot's prices when it comes into view, again after each of {@link PLACE_FUEL_RESCAN_EVENTS}. */
 export function placeFuelScript(): string {
-  const loader = fuelLoaderJs({ path: PLACE_FUEL_PATH, root: ROOT, params: `const p=new URLSearchParams({place:m[2],lang:m[1]});if(held||n<0)p.set("held","1");if(g)p.set("grade",g);if(own)p.set("not",own);if(n<0)n=0;` });
+  const loader = fuelLoaderJs({ path: PLACE_FUEL_PATH, root: ROOT, params: `const p=new URLSearchParams({place:m[2],lang:m[1]});if(held||n<0)p.set("held","1");if(g)p.set("grade",g);if(own)p.set("not",own);if(s.dataset&&s.dataset.town)p.set("town","1");if(n<0)n=0;` });
   return `(()=>{const held=new URLSearchParams(location.search).get("r")==="auto";const own=((location.pathname||"").match(/^\\/[a-z]{2}\\/fuel\\/([a-z0-9-]{1,120})$/)||[])[1]||"";const one=s=>{const o=s.querySelector(".pcard__fuelout"),l=s.querySelector(".pcard__fuelloading"),f=s.querySelector(".pcard__fuelfailed"),j=s.querySelector(".pcard__fueljs"),c=s.closest(".place"),a=c?c.querySelector("a.place__page"):null,m=a?(a.getAttribute("href")||"").match(/^\\/([a-z]{2})\\/place\\/([a-z0-9-]+)$/):null;if(!o)return;if(j)j.hidden=true;if(!m){if(f)f.hidden=false;return}if(l){l.hidden=false;l.style.visibility="hidden"}let g=null;try{g=localStorage.getItem(${scriptLiteral(FUEL_GRADE_STORE)})}catch(x){}${loader}o.addEventListener("click",e=>{const b=e.target&&e.target.closest?e.target.closest("button.fuelg__opt"):null;if(!b||!/^[a-z0-9_]{1,16}$/.test(b.value))return;g=b.value;try{localStorage.setItem(${scriptLiteral(FUEL_GRADE_STORE)},g)}catch(x){}load(-1,0).catch(()=>{if(f)f.hidden=false})});const go=async()=>{await shown();if(l){l.hidden=false;l.style.visibility=""}try{await load(0,0);const e=o.firstElementChild;if(e&&e.classList.contains("place-fuel--none")){const k=s.closest(".pcard");if(k)k.hidden=true}}catch(x){if(f)f.hidden=false}finally{if(l)l.hidden=true}};if(typeof IntersectionObserver!=="function"){go();return}const v=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){v.disconnect();go()}});v.observe(s)};const seen=new WeakSet();const all=()=>{for(const s of document.querySelectorAll(".pcard__fuelslot"))if(!seen.has(s)){seen.add(s);one(s)}};all();for(const e of ${JSON.stringify(PLACE_FUEL_RESCAN_EVENTS)})document.addEventListener(e,all)})();`;
 }

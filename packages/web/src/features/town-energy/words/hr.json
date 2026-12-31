@@ -1,0 +1,60 @@
+{
+  "fuel": {
+    "title": "{town}: jeftino gorivo – cijene na postajama",
+    "name": "{town}: jeftino gorivo",
+    "description": "{town}: benzinske postaje koje poznajemo ({n}), poredane po cijeni za Super E10, Super E5 ili dizel. Uz svaku cijenu stoji njezino vrijeme.",
+    "known": "{town}: benzinske postaje koje poznajemo – {n}",
+    "head": "Cijene, prvo najniže",
+    "order": "Kako je popis poredan: prvo cijene odabranog goriva koje sada vrijede, najniža na vrhu, zatim cijene iz zadnja 24 sata, na kraju starije.",
+    "age": "Cijena može biti starija od jednog dana ako ne znamo noviju. Zato uz svaku stoji njezino vrijeme. Vrijedi cijena na crpki.",
+    "from": "Benzinske postaje prijavljuju cijene njemačkom registru cijena goriva (MTS-K). Mi ih čitamo preko Tankerkönig.de.",
+    "all": "Benzinske postaje u svim saveznim zemljama"
+  },
+  "charging": {
+    "title": "{town}: punjenje – jeftine, bliske i snažne postaje",
+    "name": "{town}: punjenje električnih vozila",
+    "description": "{town}: punionice ({sites}) i mjesta za punjenje ({points}) koja poznajemo. Najniže cijene bez ugovora po razredu snage, najbliže i najsnažnije.",
+    "known": "{town}: punionice koje poznajemo – {n}",
+    "points": "Mjesta za punjenje: {n}",
+    "power": "Najveća snaga: {kw}",
+    "open": "Prema izvoru otvoreno danonoćno: {n}",
+    "leavesOut": "Obližnje punionice čija adresa ne navodi mjesto koje se može potvrditi nisu uračunate.",
+    "class": {
+      "ac": "AC (izmjenična struja)",
+      "dc_below_150": "DC ispod 150 kW",
+      "from_150": "od 150 kW"
+    },
+    "cheapest": "Najjeftinije: {class}",
+    "first": "Najniža nama poznata jednokratna cijena (punjenje bez ugovora) u ovom izboru, razred snage {class}, stanje {date}.",
+    "share": "Samo oko {p} % mjesta za punjenje objavljuje cijenu; druga mogu biti jeftinija, a uz ugovor vrijede druge cijene.",
+    "shareAll": "Sva ova mjesta za punjenje objavljuju cijenu; uz ugovor vrijede druge cijene.",
+    "last": "Poredano po cijeni za kWh s PDV-om. Vrijedi cijena na punionici.",
+    "busy": "Punionica na kojoj prema stanju uživo trenutačno nema slobodnog mjesta nalazi se niže na popisu.",
+    "compared": "Cijena za usporedbu: {p}/kWh s PDV-om",
+    "vatOurs": "PDV od {vat} % izračunali smo mi",
+    "feeSpread": "početna naknada raspoređena na {kwh} kWh",
+    "notCompared": "Cijena poznata, ali nije uspoređena",
+    "reasons": {
+      "tax_not_stated": "nedostaje podatak o porezu",
+      "price_old": "cijena starija od {days} dana",
+      "price_date_not_stated": "nedostaje datum cijene",
+      "fee_by_time": "može se dodati naknada po vremenu",
+      "fee_not_readable": "druga naknada nije točno poznata",
+      "zero_not_confirmed": "nije potvrđeno da cijena 0 znači besplatno",
+      "other_currency": "cijena u drugoj valuti"
+    },
+    "noPrice": "Bez objavljene cijene po kWh: {list}",
+    "nearest": "Najbliže središtu",
+    "strongest": "Prvo najsnažnije",
+    "every": "Sve punionice, prvo najbliže središtu"
+  },
+  "listed": "Prikazano: {n} od {m}",
+  "town": "{town}: sve informacije",
+  "overview": {
+    "title": "Punionice u Njemačkoj: gradovi i savezne zemlje",
+    "description": "Punionice u Njemačkoj: jeftina, bliska i snažna mjesta za punjenje po gradovima, s cijenom bez ugovora, datumom i izvorom.",
+    "lead": "Odaberite grad: njegova stranica navodi najniže cijene bez ugovora po razredu snage te najbliže i najsnažnije punionice. Svako drugo mjesto naći ćete pretragom na vrhu.",
+    "largest": "Najveći gradovi",
+    "lands": "Ostali gradovi po saveznim zemljama"
+  }
+}

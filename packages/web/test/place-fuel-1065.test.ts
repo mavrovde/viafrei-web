@@ -15,7 +15,8 @@ import { FUEL_GRADE_STORE, PLACE_FUEL_FRAGMENT_ON, PLACE_FUEL_PATH, placeFuelQue
 import { FRAGMENT_DISALLOW, robotsTxt } from "../src/site/discovery.js";
 import { CRAWLER, CRAWLER_WORDS, crawlerPattern, AI_CRAWLERS, CORPUS_CRAWLERS, ROBOTS_CRAWLERS } from "../src/site/crawlers.js";
 import { personAsks } from "../src/lib/fuel-refresh.js";
-import { placeFuelApiRoute, placeFuelRefused } from "../src/blocks/place-fuel.js";
+import { placeFuelRefused } from "../src/blocks/place-fuel.js";
+import { placeFuelApiRoute } from "../src/blocks/place-fuel-route.js";
 import { catalogueOf, placeApi } from "./place-api-fake.js";
 import { exampleOf, problem } from "./api-mock.js";
 import { PLACE_FRAGMENT_HEADERS, placeRoute } from "../src/lib/fragment-route.js";
@@ -62,7 +63,7 @@ describe("/fragment/place-fuel (#1065, the motorway page's M16)", () => {
 
   it("(h) the off switch is a constant, on — and the route and the page both consult it", () => {
     expect(PLACE_FUEL_FRAGMENT_ON).toBe(true);
-    const lib = readFileSync(join(SRC, "blocks", "place-fuel.ts"), "utf8");
+    const lib = readFileSync(join(SRC, "blocks", "place-fuel-route.ts"), "utf8");
     expect(lib).toContain("const person = PLACE_FUEL_FRAGMENT_ON && personAsks(");
     const block = readFileSync(join(SRC, "components", "PlaceBlock.astro"), "utf8");
     expect(block).toContain("const fuelScript = PLACE_FUEL_FRAGMENT_ON;");
@@ -129,7 +130,7 @@ describe("/fragment/place-fuel (#1065, the motorway page's M16)", () => {
   });
 
   it("reads the query: a stored slug and a site language, anything else is none", () => {
-    expect(placeFuelQuery(new URL("https://viafrei.de/fragment/place-fuel?place=koeln&lang=de"))).toEqual({ slug: "koeln", lang: "de", held: false, page: "", grade: "", not: "" });
+    expect(placeFuelQuery(new URL("https://viafrei.de/fragment/place-fuel?place=koeln&lang=de"))).toEqual({ slug: "koeln", lang: "de", held: false, page: "", grade: "", not: "", town: false });
     expect(placeFuelQuery(new URL("https://viafrei.de/fragment/place-fuel?place=ags:05315000&lang=de"))).toBeNull();
   });
 

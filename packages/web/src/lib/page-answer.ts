@@ -18,7 +18,7 @@ import { stationStopPath, STOP_KEY } from "../features/station/stops.js";
 import { isLang, t } from "../i18n/index.js";
 import type { MessageKey } from "../i18n/index.js";
 import { isObj } from "../shared/json.js";
-import { energyPath, isEnergySlug } from "../site/energy.js";
+import { energyPath, isEnergySlug, townEnergyPath } from "../site/energy.js";
 import { canonicalMotorway, motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
@@ -134,6 +134,8 @@ export const OBJECT_KINDS = {
   station: slugAt("station/[slug].astro", isStationSlug, stationPath),
   stop: { route: "station/[slug]/stop/[stop].astro", path: (lang, { slug = "", stop = "" }) => (isStationSlug(slug) && STOP_KEY.test(stop) ? stationStopPath(lang, slug, stop) : null) },
   place: slugAt("place/[slug].astro", isPlaceSlug, placePath),
+  townFuel: slugAt("place/[slug]/fuel.astro", isPlaceSlug, (lang, slug) => townEnergyPath("fuel", lang, slug)),
+  townCharging: slugAt("place/[slug]/charging.astro", isPlaceSlug, (lang, slug) => townEnergyPath("charging", lang, slug)),
   charging: slugAt("charging/[slug].astro", isEnergySlug, (lang, slug) => energyPath("charging", lang, slug)),
   fuel: slugAt("fuel/[slug].astro", isEnergySlug, (lang, slug) => energyPath("fuel", lang, slug)),
   road: { route: "road/[...rest].astro", path: (lang, { rest = "" }) => (roadAddress(rest).kind === "id" ? roadPath(lang, rest) : null) },

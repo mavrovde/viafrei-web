@@ -1,0 +1,60 @@
+{
+  "fuel": {
+    "title": "Billigt brændstof i {town}: priser på tankstationer",
+    "name": "Billigt brændstof i {town}",
+    "description": "Billigt brændstof i {town}: de tankstationer, vi kender ({n}), sorteret efter prisen på Super E10, Super E5 eller diesel. Hver pris vises med sit tidspunkt.",
+    "known": "Tankstationer, vi kender i {town}: {n}",
+    "head": "Priser, den laveste først",
+    "order": "Sådan er listen sorteret: først de priser, der gælder nu for det valgte brændstof, den laveste øverst, så priser fra de seneste 24 timer, til sidst ældre.",
+    "age": "En pris kan være mere end et døgn gammel, hvis vi ikke kender en nyere. Derfor vises hver pris med sit tidspunkt. Prisen på standeren gælder.",
+    "from": "Tankstationerne indberetter deres priser til det tyske register over brændstofpriser (MTS-K). Vi læser dem via Tankerkönig.de.",
+    "all": "Tankstationer i alle delstater"
+  },
+  "charging": {
+    "title": "Opladning i {town}: billige og nære stationer",
+    "name": "Opladning i {town}",
+    "description": "Opladning i {town}: de ladestationer ({sites}) og ladepunkter ({points}), vi kender. De laveste priser uden kontrakt efter effektklasse, de nærmeste og de kraftigste.",
+    "known": "Ladestationer, vi kender i {town}: {n}",
+    "points": "Ladepunkter: {n}",
+    "power": "Højeste effekt: {kw}",
+    "open": "Døgnåbne ifølge kilden: {n}",
+    "leavesOut": "Ladestationer i nærheden, hvis adresse ikke nævner et sted, der kan bekræftes, er ikke talt med.",
+    "class": {
+      "ac": "AC (vekselstrøm)",
+      "dc_below_150": "DC under 150 kW",
+      "from_150": "fra 150 kW"
+    },
+    "cheapest": "Billigst: {class}",
+    "first": "Laveste ad hoc-pris, vi kender (opladning uden kontrakt), i dette udvalg, effektklasse {class}, pr. {date}.",
+    "share": "Kun omkring {p} % af ladepunkterne offentliggør en pris; andre kan være billigere, og med kontrakt gælder andre priser.",
+    "shareAll": "Alle disse ladepunkter offentliggør en pris; med kontrakt gælder andre priser.",
+    "last": "Sorteret efter pris pr. kWh inkl. moms. Prisen ved ladestanderen gælder.",
+    "busy": "En station, hvor intet punkt er ledigt lige nu ifølge livestatus, står længere nede.",
+    "compared": "Pris til sammenligning: {p}/kWh inkl. moms",
+    "vatOurs": "{vat} % moms beregnet af os",
+    "feeSpread": "startgebyr fordelt på {kwh} kWh",
+    "notCompared": "Pris kendt, men ikke sammenlignet",
+    "reasons": {
+      "tax_not_stated": "oplysning om moms mangler",
+      "price_old": "prisen er mere end {days} dage gammel",
+      "price_date_not_stated": "prisens dato mangler",
+      "fee_by_time": "der kan komme et gebyr efter tid oveni",
+      "fee_not_readable": "et andet gebyr kendes ikke præcist",
+      "zero_not_confirmed": "det er ikke bekræftet, at prisen 0 betyder gratis",
+      "other_currency": "pris i en anden valuta"
+    },
+    "noPrice": "Ingen offentliggjort pris pr. kWh: {list}",
+    "nearest": "Tættest på centrum",
+    "strongest": "Højeste effekt først",
+    "every": "Alle ladestationer, dem tættest på centrum først"
+  },
+  "listed": "Vist: {n} af {m}",
+  "town": "Alt om {town}",
+  "overview": {
+    "title": "Ladestationer i Tyskland: byer og delstater",
+    "description": "Find ladestationer i Tyskland: billige, nære og kraftige ladepunkter efter by, med prisen uden kontrakt, dato og kilde.",
+    "lead": "Vælg en by: dens side viser de laveste priser uden kontrakt efter effektklasse og de nærmeste og kraftigste ladestationer. Alle andre steder findes med søgningen øverst.",
+    "largest": "Største byer",
+    "lands": "Flere byer efter delstat"
+  }
+}

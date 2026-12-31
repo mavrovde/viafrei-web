@@ -24,6 +24,7 @@
 import { escQuoted } from "../shared/html.js";
 import { t } from "../i18n/index.js";
 import { placePath, POPULAR_PLACES, popularSlug } from "../site/places.js";
+import { townEnergyPath } from "../site/energy.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { CORPUS_CRAWLERS, SEO_CRAWLERS, isAutomationAgent } from "../site/crawlers.js";
 
@@ -53,9 +54,9 @@ export function fuelHereHtml(lang: Lang, here: FuelHere | null): string {
   );
 }
 
-/** The cities: the big cities' place pages, each with its own person-gated prices; no figure here. */
-export function fuelCitiesHtml(lang: Lang): string {
-  const items = POPULAR_PLACES.map((p) => `<li><a href="${escQuoted(placePath(lang, popularSlug(p)))}"><span translate="no">${escQuoted(p.name)}</span></a></li>`).join("");
+/** The cities: the big cities' pages on fuel, each with its own person-gated prices; no figure here. `known`: whether we know a station in the city; until the API has counted them, its own page is linked. */
+export function fuelCitiesHtml(lang: Lang, known: (slug: string) => boolean): string {
+  const items = POPULAR_PLACES.map((p) => `<li><a href="${escQuoted(known(popularSlug(p)) ? townEnergyPath("fuel", lang, popularSlug(p)) : placePath(lang, popularSlug(p)))}"><span translate="no">${escQuoted(p.name)}</span></a></li>`).join("");
   return `<section class="fuel-cities" id="fuel-cities" aria-labelledby="fuel-cities-h"><h2 class="fuel-cities__h" id="fuel-cities-h">${escQuoted(t(lang, "fuelPage.cities"))}</h2><p class="fuel-cities__lead">${escQuoted(t(lang, "fuelPage.citiesLead"))}</p><ul class="fuel-cities__list">${items}</ul></section>`;
 }
 

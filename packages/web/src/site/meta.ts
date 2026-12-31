@@ -9,8 +9,11 @@
  * written here and a page in Turkish is described in Turkish only (#449).
  */
 import { ABOUT } from "../about/words.js";
+import { fill } from "../blocks/copy.js";
 import { motorwayHead, placeDescription, stationHead, stopHead } from "../blocks/heads.js";
+import { TOWN_ENERGY_WORDS } from "../features/town-energy/words.js";
 import { t } from "../i18n/index.js";
+import type { EnergyKind } from "./energy.js";
 import { SITE_ORIGIN } from "./endpoints.js";
 import type { Lang, PageId } from "./pages.js";
 
@@ -67,6 +70,9 @@ export function rawPageMeta(page: PageId, lang: Lang): PageMeta {
       return { title: t(lang, "roadPages.title"), description: t(lang, "roadPages.description") };
     case "examples":
       return { title: titled(lang, t(lang, "seo.examplesTitle")), description: t(lang, "examplesPage.lead") };
+    // the overview of charging (viafrei-web#358): its words stand beside those of the towns' pages
+    case "charging":
+      return { title: titled(lang, TOWN_ENERGY_WORDS[lang].overview.title), description: TOWN_ENERGY_WORDS[lang].overview.description };
     case "about":
       return { title: ABOUT[lang].title, description: ABOUT[lang].description };
     // #1020: each legal page has a description of its own (they shared the site's, so two results read the same).
@@ -131,6 +137,15 @@ export function fitDescription(text: string, max: number = DESCRIPTION_MAX): str
     out = next;
   }
   return out.length >= DESCRIPTION_FIT_MIN ? out : cutAtWord(text, max);
+}
+
+/** The title of a town's page on fuel or charging: with what it holds, or, for a long name, the page's name alone. */
+export function townEnergyTitle(kind: EnergyKind, lang: Lang, town: string): string {
+  const words = TOWN_ENERGY_WORDS[lang][kind];
+  const title = fill(words.title, { town });
+  if (title.length <= TITLE_FIT) return title;
+  const name = fill(words.name, { town });
+  return name.length <= TITLE_FIT ? name : cutAtWord(name, TITLE_FIT);
 }
 
 /** The text cut at its last whole word within `max` characters, "…" included. */

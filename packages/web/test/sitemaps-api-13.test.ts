@@ -220,9 +220,9 @@ describe("the sitemap routes", () => {
     expect(await readIndexDays(sitemapApiCache(API_BASE))).toEqual(days);
     const named = locs(r.text).map((u) => u.replace("https://viafrei.de", ""));
     expect(named.every((p) => ALL_SITEMAPS.includes(p as `/${string}`))).toBe(true);
-    // of the filling stations it names their files alone
+    // of the filling stations it names their files and those of the towns' pages alone
     expect(r.text).not.toMatch(FUEL);
-    expect(named.filter((p) => p.includes("fuel"))).toEqual(LIVE_LANGS.map((l) => `/sitemap-fuel-${l}.xml`));
+    expect(named.filter((p) => p.includes("fuel"))).toEqual(["fuel", "town-fuel"].flatMap((k) => LIVE_LANGS.map((l) => `/sitemap-${k}-${l}.xml`)));
   });
 
   it("the index without the days of the lists: every file named, none with a day the lists would have given", async () => {

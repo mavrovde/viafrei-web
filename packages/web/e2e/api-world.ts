@@ -21,6 +21,7 @@ import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } fr
 import { addressesList, locationGemeinde, locationOutside, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
 import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG } from "./energy-autohof.js";
 import { autohofCharging, autohofFuel, CHARGING_REQUESTS, chargingOptions, ENERGY_REQUESTS, plantedCharging } from "./api-world-energy.js";
+import { TOWN_COUNTS, townCharging, townFuel } from "./api-world-town.js";
 import { germanyNowCredits, germanyNowTopics } from "./api-world-home.js";
 import { stateRoads } from "./api-world-states.js";
 import { transitDisruptions } from "./api-world-punctuality.js";
@@ -33,7 +34,7 @@ export type WorldAnswer = { readonly status?: 404; /** `data`'s fields go over t
 const ago = (m: number): string => new Date(NOW.getTime() - m * 60_000).toISOString();
 
 /** A catalogue entry with every field the kind does not carry at null (CatalogueEntry). */
-const entry = (slug: string, over: Partial<Record<"lastModified" | "name" | "town" | "land" | "municipalityCode" | "sourceFamily", string | null>> & { readonly category?: number | null } = {}) => ({
+const entry = (slug: string, over: Partial<Record<"lastModified" | "name" | "town" | "land" | "municipalityCode" | "sourceFamily", string | null>> & { readonly category?: number | null; readonly chargingSites?: number; readonly fuelStations?: number } = {}) => ({
   slug,
   lastModified: null,
   name: null,
@@ -59,7 +60,7 @@ const STATION_ENTRIES = [
 ];
 
 /** The place catalogue: the fixture's place pages (`setPlaceSlugs`): the popular places, then Nürnberg, largest first as listed. */
-const PLACE_ENTRIES = [...POPULAR_PLACES, { ags: "09564000", name: "Nürnberg" }].map((p) => entry(slugify(p.name), { name: p.name, municipalityCode: p.ags }));
+const PLACE_ENTRIES = [...POPULAR_PLACES, { ags: "09564000", name: "Nürnberg" }].map((p) => entry(slugify(p.name), { name: p.name, municipalityCode: p.ags, ...TOWN_COUNTS(p.ags) }));
 
 /** The road catalogue: the fixture's two road pages (`ROAD_ROWS`, #1027), each dated by its newest row's first sighting. */
 const ROAD_ENTRIES = ["b51", "nw/l249"].map((slug) => ({ ...entry(slug, { lastModified: ago(3 * 1440 - 5) }), permanent: true }));
@@ -326,6 +327,12 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   }
   if (path === "/v1/germany") return { merge: true, data: {}, meta: GERMANY_NOTES };
   // #1081: the place reads' charging world (`api-world-energy.ts`), the API's filter kept as it keeps it
+  // a whole town (viafrei-web#358): its lists and the figures of all of it
+  if (path === "/v1/charging-options" && q.has("ags")) {
+    const c = townCharging(q)!;
+    return { data: c.rows, page: { limit: c.limit, hasMore: c.rows.length < c.total, nextCursor: null, total: c.total }, meta: { ...NO_NOTES, attribution: attributionOf(c.area), area: c.area } };
+  }
+  if (path === "/v1/fuel-options" && q.has("ags")) return townFuel(q);
   if (path === "/v1/charging-options") {
     const c = chargingOptions(q);
     if (c !== undefined) return { data: c.rows, page: { limit: c.limit, hasMore: c.rows.length < c.total, total: c.total }, meta: { ...NO_NOTES, attribution: attributionOf(c.rows) } };

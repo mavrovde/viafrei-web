@@ -1,0 +1,60 @@
+{
+  "fuel": {
+    "title": "{town}: ucuz yakıt – bildiğimiz istasyonların fiyatları",
+    "name": "{town}: ucuz yakıt",
+    "description": "{town}: bildiğimiz akaryakıt istasyonları ({n}), Super E10, Super E5 veya dizel fiyatına göre sıralı. Her fiyat saatiyle birlikte gösterilir.",
+    "known": "{town} için bildiğimiz akaryakıt istasyonları: {n}",
+    "head": "Fiyatlar, en ucuzu önce",
+    "order": "Liste nasıl sıralanır: önce seçilen yakıtın şu an geçerli fiyatları, en ucuzu en üstte, sonra son 24 saatin fiyatları, en sonda daha eskiler.",
+    "age": "Daha yenisini bilmiyorsak bir fiyat bir günden eski olabilir. Bu yüzden her fiyatın yanında saati yazar. Pompadaki fiyat geçerlidir.",
+    "from": "İstasyonlar fiyatlarını Almanya’nın akaryakıt fiyat siciline (MTS-K) bildirir. Biz bunları Tankerkönig.de üzerinden okuruz.",
+    "all": "Tüm eyaletlerdeki akaryakıt istasyonları"
+  },
+  "charging": {
+    "title": "{town}: şarj – ucuz, yakın ve güçlü istasyonlar",
+    "name": "{town}: elektrikli araç şarjı",
+    "description": "{town}: bildiğimiz şarj istasyonları ({sites}) ve şarj noktaları ({points}). Güç sınıfına göre sözleşmesiz en düşük fiyatlar, en yakın ve en güçlü istasyonlar.",
+    "known": "{town} için bildiğimiz şarj istasyonları: {n}",
+    "points": "Şarj noktaları: {n}",
+    "power": "En yüksek güç: {kw}",
+    "open": "Kaynağa göre günün her saati açık: {n}",
+    "leavesOut": "Adresi doğrulanabilir bir yer belirtmeyen yakındaki istasyonlar sayılmamıştır.",
+    "class": {
+      "ac": "AC (alternatif akım)",
+      "dc_below_150": "150 kW altı DC",
+      "from_150": "150 kW ve üzeri"
+    },
+    "cheapest": "En ucuz: {class}",
+    "first": "Bu seçimde bildiğimiz en düşük tek seferlik fiyat (sözleşmesiz şarj), güç sınıfı {class}, {date} itibarıyla.",
+    "share": "Şarj noktalarının yalnızca yaklaşık %{p} kadarı fiyat yayımlıyor; diğerleri daha ucuz olabilir, sözleşmeyle başka fiyatlar geçerlidir.",
+    "shareAll": "Bu şarj noktalarının hepsi fiyat yayımlıyor; sözleşmeyle başka fiyatlar geçerlidir.",
+    "last": "KDV dâhil kWh fiyatına göre sıralanmıştır. Şarj istasyonundaki fiyat geçerlidir.",
+    "busy": "Canlı duruma göre şu an boş noktası olmayan bir istasyon listede daha aşağıda yer alır.",
+    "compared": "Karşılaştırma fiyatı: {p}/kWh, KDV dâhil",
+    "vatOurs": "%{vat} KDV tarafımızdan hesaplandı",
+    "feeSpread": "başlangıç ücreti {kwh} kWh’ye dağıtıldı",
+    "notCompared": "Fiyatı bilinen ama karşılaştırılmayanlar",
+    "reasons": {
+      "tax_not_stated": "vergi bilgisi eksik",
+      "price_old": "fiyat {days} günden eski",
+      "price_date_not_stated": "fiyatın tarihi eksik",
+      "fee_by_time": "süreye bağlı bir ücret eklenebilir",
+      "fee_not_readable": "başka bir ücret tam olarak bilinmiyor",
+      "zero_not_confirmed": "0 fiyatının ücretsiz anlamına geldiği doğrulanmadı",
+      "other_currency": "fiyat başka bir para biriminde"
+    },
+    "noPrice": "kWh fiyatı yayımlanmamış: {list}",
+    "nearest": "Merkeze en yakın olanlar",
+    "strongest": "Önce en güçlüler",
+    "every": "Tüm şarj istasyonları, merkeze en yakın olanlar önce"
+  },
+  "listed": "Gösterilen: {n} / {m}",
+  "town": "{town} hakkında her şey",
+  "overview": {
+    "title": "Almanya’daki şarj istasyonları: şehirler ve eyaletler",
+    "description": "Almanya’da şarj istasyonu bulun: şehirlere göre ucuz, yakın ve güçlü şarj noktaları; sözleşmesiz fiyat, tarihi ve kaynağıyla.",
+    "lead": "Bir şehir seçin: sayfasında güç sınıfına göre sözleşmesiz en düşük fiyatlar ile en yakın ve en güçlü istasyonlar yer alır. Başka her yeri yukarıdaki aramayla bulabilirsiniz.",
+    "largest": "En büyük şehirler",
+    "lands": "Eyaletlere göre diğer şehirler"
+  }
+}

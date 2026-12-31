@@ -17,8 +17,10 @@ export const EDITORIAL_LICENCE = "ViaFrei editorial content (informational, not 
  */
 export type InView = { readonly form: "inside" | "name" | "changed" | "holders" | "prescribed" | "altered" | "notice"; readonly caution?: undefined } | { readonly form: "labelled" | "unruled"; readonly label: string; readonly caution?: undefined } | { readonly form: "cautioned"; readonly label: string; readonly caution: Caution };
 
+/** The fuel prices of the MTS-K, bound to one purpose. */
+const MTS_K = [/\bMTS-K\b/u, { form: "cautioned", label: "MTS-K", caution: "consumer_only" }] as const;
 const CLASSES: readonly (readonly [RegExp, InView])[] = [
-  [/\bMTS-K\b/u, { form: "cautioned", label: "MTS-K", caution: "consumer_only" }],
+  MTS_K,
   [/^Nutzungsbedingungen\b.*\bSID\b/u, { form: "cautioned", label: "SID", caution: "uncertain" }],
   [/\bODbL\b|Open Database Licen[cs]e/u, { form: "labelled", label: "ODbL" }],
   [/\bGeoNutzV\b/u, { form: "changed" }],
@@ -35,13 +37,15 @@ const CLASSES: readonly (readonly [RegExp, InView])[] = [
 ];
 
 /**
- * Two publishers whose own law asks more than the licence the API names (§ 7 DWDG; the BKG's terms of use): their line
- * says so until the API states it of a source (`credit_placement=at_data`); then these two go.
+ * Publishers whose own law or terms ask more than the licence the API names (§ 7 DWDG; the BKG's terms of use; the purpose
+ * of the MTS-K's prices): their line says so until the API states it of a source (`credit_placement=at_data`); then these go.
  */
 const BY_LAW: readonly (readonly [RegExp, InView])[] = [
   [/Datenbasis: Deutscher Wetterdienst/u, { form: "altered" }],
   [/Deutscher Wetterdienst/u, { form: "prescribed" }],
   [/© BKG\b/u, { form: "notice" }],
+  // the purpose the fuel prices are bound to, also where a list calls their licence CC BY alone
+  MTS_K,
 ];
 
 /** The licences as a credit line names them, for a line whose source states none apart. */

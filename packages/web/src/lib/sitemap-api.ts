@@ -35,7 +35,7 @@ import type { IndexDays } from "../site/sitemaps.js";
 import { PLACE_SITEMAP_MIN_POPULATION } from "../site/place-threshold.js";
 import { codeUnitOrder } from "./text-scan.js";
 import { SETTINGS } from "./settings.js";
-import { isObj } from "../shared/json.js";
+import { isCount, isObj } from "../shared/json.js";
 
 /** The catalogue's kinds the sitemaps list. */
 export type SitemapCatalogueKind = "places" | "stations" | "roads" | "states" | "fuel";
@@ -52,8 +52,8 @@ export const SITEMAP_API_TIMEOUT_MS = SETTINGS.sitemapApiTimeoutMs;
 export const CATALOGUE_PAGE_LIMIT = SETTINGS.cataloguePageLimit;
 export const CATALOGUE_MAX_PAGES = SETTINGS.catalogueMaxPages;
 
-/** The fields of a catalogue record the site reads from this store: the files' (slug, day, lasting) and a place's name and key (`place-catalogue.ts`). */
-const RECORD_FIELDS = ["slug", "lastModified", "permanent", "name", "municipalityCode"] as const;
+/** The fields of a catalogue record the site reads from this store: the files' (slug, day, lasting) and a place's name and key and how many charging sites and filling stations it has (`place-catalogue.ts`). */
+const RECORD_FIELDS = ["slug", "lastModified", "permanent", "name", "municipalityCode", "chargingSites", "fuelStations"] as const;
 /** What the store holds of an answer: of a catalogue record those of its fields that say something. */
 export function trimListAnswer(path: ApiGetPath, e: ApiEnvelope<unknown>): ApiEnvelope<unknown> {
   if (path !== CATALOGUE_PATH || !isObj(e.data) || !Array.isArray(e.data["items"])) return trimSiteAnswer(path, e);
@@ -80,8 +80,13 @@ export function sitemapApiCache(apiUrl: string): ApiCache {
   return shared.cache;
 }
 
+/** How many charging sites and filling stations we know in a town. Absent: the API has not counted them, which is never "none". */
+export type EnergyCounts = { readonly chargingSites?: number; readonly fuelStations?: number };
+/** A place record's counts, those it states. */
+export const energyCountsOf = (r: Readonly<Record<string, unknown>>): EnergyCounts => ({ ...(isCount(r["chargingSites"]) ? { chargingSites: r["chargingSites"] } : {}), ...(isCount(r["fuelStations"]) ? { fuelStations: r["fuelStations"] } : {}) });
+
 /** One record of the catalogue as the API states it. */
-export type CatalogueRow = { readonly slug: string; readonly lastModified: string | null; /** A road's: its page holds something lasting. */ readonly permanent?: true };
+export type CatalogueRow = { readonly slug: string; readonly lastModified: string | null; /** A road's: its page holds something lasting. */ readonly permanent?: true } & EnergyCounts;
 
 /** An instant the API states (RFC 3339 with its zone), or null; anything else is no instant. */
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -100,7 +105,7 @@ function cataloguePageOf(d: unknown, kind: string): { readonly total: number; re
     if (!isObj(it) || typeof it["slug"] !== "string" || it["slug"] === "") return null;
     const at = instantOf(it["lastModified"]);
     if (at === undefined) return null;
-    rows.push({ slug: it["slug"], lastModified: at === null ? null : at.toISOString(), ...(it["permanent"] === true ? { permanent: true } : {}) });
+    rows.push({ slug: it["slug"], lastModified: at === null ? null : at.toISOString(), ...(it["permanent"] === true ? { permanent: true } : {}), ...energyCountsOf(it) });
   }
   return { total: d["total"], rows };
 }
