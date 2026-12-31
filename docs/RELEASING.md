@@ -118,6 +118,8 @@ While the version is `0.x`: `feat:` raises the minor, `fix:` the patch, and `fea
 that alters what a visitor or the edge sees (a route, a route's status, the static pages, the image's
 paths, an environment variable) is said in the release pull request's body.
 
+A release or a repair of the site is never tied to a change of a pipeline: they go separately.
+
 ## When a release stops
 
 A version tag is never reused, moved or deleted:
@@ -126,8 +128,10 @@ A version tag is never reused, moved or deleted:
   runs again in full.
 - **The image is tagged, the release page is not:** `gh run rerun <run-id> --failed`.
 - **The tag job failed before the tag existed:** fix the cause, `gh run rerun <run-id> --failed`.
-- **The tag job failed after the tag existed:** `gh workflow run release.yml --ref vX.Y.Z`, then
-  `gh workflow run release-please.yml --ref main` for the next release pull request.
+- **The tag job failed after the tag existed:** look at the runs of `release.yml` first. When one of the tag is there and
+  only waits for a machine (`queued`), it starts by itself: a second one would publish, and the first then refuse. With
+  none, `gh workflow run release.yml --ref vX.Y.Z`. Then `gh workflow run release-please.yml --ref main` for the next
+  release pull request.
 - **The tag job or the gate found no green pre-release run on the tree:** nothing was tagged or built. Run
   `gh workflow run pre-release.yml --ref main` while `main` still stands at the release commit (else push a branch at
   that commit and name it), wait until it is green, then `gh run rerun <run-id> --failed`.
@@ -269,6 +273,8 @@ from main's pages (the job `The page dates of the release pull request`, which m
 branch: that differs from main in version and changelog alone), commits it as
 `chore(release): lastmod` (`scripts/commit-lastmod.sh`) and only then lets CI run. Should that job fail, CI on the release
 pull request is red and names the two commands that make the map. So it is when a page was changed by hand on that branch.
+Dates and approval follow the pull request that is open, whether the run changed it or not. When GitHub started no run of CI
+or Security for its commit, `scripts/reopen-release-pr.sh` closes and opens it once: that is the event the runs start on.
 
 The pre-release run comes last: a later commit on the branch needs a new one.
 

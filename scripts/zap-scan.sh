@@ -38,9 +38,12 @@ for _ in $(seq 1 120); do
 done
 [ "$ready" = true ] || { echo "✗ the shell never answered /healthz within 120 s — the scan did not run" >&2; docker logs --tail 20 vfweb-zap-app >&2 || true; exit 2; }
 
+# -P: by itself the scan draws ZAP's port from 32768-61000, the range the kernel also gives to outgoing connections. ZAP
+# binds it only after it has fetched its add-ons, and any connection of the container can hold it by then: ZAP then ends
+# with "Address already in use", and the scan waits 600 s for it. 8090 is outside that range.
 set +e
 docker run --name vfweb-zap --network "$NET" --entrypoint sh "$ZAP_IMAGE" -c \
-  'mkdir -p /zap/wrk && cat >/zap/wrk/rules.tsv && exec zap-baseline.py -t http://vfweb-zap-app:8792/de -c rules.tsv -r zap.html -J zap.json -I' \
+  'mkdir -p /zap/wrk && cat >/zap/wrk/rules.tsv && exec zap-baseline.py -P 8090 -t http://vfweb-zap-app:8792/de -c rules.tsv -r zap.html -J zap.json -I' \
   <"$ROOT/scripts/zap-rules.tsv"
 status=$?
 set -e

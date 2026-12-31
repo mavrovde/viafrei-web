@@ -116,7 +116,7 @@ jobs:
       created: ${{ steps.rp.outputs.release_created }}
       tag: ${{ steps.rp.outputs.tag_name }}
       sha: ${{ steps.rp.outputs.sha }}
-      pr: ${{ steps.pr.outputs.pr }}
+      proposal: ${{ steps.proposal.outputs.branch }}
     steps:
       # Releases only: a merged release pull request becomes a draft release.
       - id: rp
@@ -158,6 +158,19 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
           skip-github-release: true
+      # The action names the pull request only when it changed it. One it left as it was may still lack its dates or its
+      # approval, when an earlier run was cancelled or failed after it: so the jobs below follow the OPEN one.
+      - name: The open release pull request
+        id: proposal
+        if: steps.tagged.outputs.tagged == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          branch=$(gh api --paginate "repos/$GH_REPO/pulls?state=open&base=main&per_page=100" \
+            --jq ".[] | select(.head.repo.full_name == \"$GH_REPO\" and .user.login == \"github-actions[bot]\") | .head.ref | select(startswith(\"release-please--\"))")
+          [[ -z $branch || $branch =~ ^release-please--branches--main(--[A-Za-z0-9._-]+)?$ ]] || { echo "::error::not one release pull request of main: '$branch'"; exit 1; }
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
 
   # The page dates of the sitemaps (docs/RELEASING.md). The release branch differs from main in the version, the changelog
   # and these dates alone, so the pages are read from MAIN: no code of the branch runs here, its map comes as data. The job
@@ -165,7 +178,7 @@ jobs:
   dates:
     name: The page dates of the release pull request
     needs: release-please
-    if: needs.release-please.outputs.pr != ''
+    if: needs.release-please.outputs.proposal != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -187,12 +200,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          PR: ${{ needs.release-please.outputs.pr }}
+          BRANCH: ${{ needs.release-please.outputs.proposal }}
         run: |
-          branch=$(jq -r '.headBranchName // empty' <<<"$PR")
-          [[ $branch =~ ^release-please--branches--main(--[A-Za-z0-9._-]+)?$ ]] || { echo "::error::'$branch' is not the release branch of main"; exit 1; }
           map=packages/web/src/generated/lastmod.json
-          gh api -H "Accept: application/vnd.github.raw+json" "repos/$GH_REPO/contents/$map?ref=$branch" > "$RUNNER_TEMP/lastmod.json"
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$GH_REPO/contents/$map?ref=$BRANCH" > "$RUNNER_TEMP/lastmod.json"
           cp "$RUNNER_TEMP/lastmod.json" "$map"
       - name: The dates of the pages, today's for each whose words changed
         run: npx --no-install tsx packages/web/scripts/lastmod.ts && npx --no-install tsx packages/web/scripts/lastmod.ts --check-fresh
@@ -207,12 +218,13 @@ jobs:
     name: Approve CI and Security on the release pull request
     needs: [release-please, dates]
     # also without the dates: CI on the pull request then says that they are missing
-    if: ${{ !cancelled() && needs.release-please.outputs.pr != '' }}
+    if: ${{ !cancelled() && needs.release-please.outputs.proposal != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write # commits the page dates on the release branch
       actions: write # approves CI and Security on the release pull request
+      pull-requests: write # opens it anew when GitHub started no run for it
     steps:
       # The approval script is read from main's checkout, not the release branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -229,20 +241,24 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          PR: ${{ needs.release-please.outputs.pr }}
+          BRANCH: ${{ needs.release-please.outputs.proposal }}
         run: |
-          branch=$(jq -r '.headBranchName // empty' <<<"$PR")
-          scripts/commit-lastmod.sh "$branch" "$RUNNER_TEMP/dates/lastmod.json"
+          scripts/commit-lastmod.sh "$BRANCH" "$RUNNER_TEMP/dates/lastmod.json"
       # also when the dates could not be committed: CI then says that they are missing
       - name: Approve CI and Security on the release pull request
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          PR: ${{ needs.release-please.outputs.pr }}
+          BRANCH: ${{ needs.release-please.outputs.proposal }}
         run: |
-          branch=$(jq -r '.headBranchName // empty' <<<"$PR")
-          scripts/approve-release-runs.sh "$branch"
+          rc=0; scripts/approve-release-runs.sh "$BRANCH" || rc=$?
+          # 1: GitHub started no run for this commit, and none will come by waiting: the pull request is opened anew
+          if [[ $rc == 1 ]]; then
+            scripts/reopen-release-pr.sh "$BRANCH"
+            rc=0; scripts/approve-release-runs.sh "$BRANCH" || rc=$?
+          fi
+          exit "$rc"
 
   tag:
     name: Annotated tag
