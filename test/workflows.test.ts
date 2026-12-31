@@ -971,6 +971,21 @@ describe("release-please", () => {
   });
 });
 
+describe("the names of a night's steps say whether a red one is a finding (scripts/night.sh, BROKEN)", () => {
+  const broken = new RegExp((/^BROKEN="(.*)"$/mu.exec(read("scripts/night.sh"))?.[1] ?? "(no BROKEN)").replaceAll("\\$", "$").replace("$REPORT_STEP", "Close the issue"), "u");
+  const steps = readdirSync(join(REPO, ".github", "workflows")).filter((f) => f.endsWith("-nightly.yml")).flatMap((f) => text(f).split(/^ {6}- /mu).slice(1).map((s) => {
+    const uses = /^(?: {8})?uses: ([^@\s]+)/mu.exec(s)?.[1] ?? "";
+    return { where: `${f}: ${/^(?: {8})?name: (.*)$/mu.exec(s)?.[1] ?? `Run ${uses}`}`, name: /^(?: {8})?name: (.*)$/mu.exec(s)?.[1] ?? `Run ${uses}`, uses };
+  }));
+  it("an image that does not build is one, an upload that fails is none", () => {
+    const of = (action: string): typeof steps => steps.filter((s) => s.uses === action);
+    expect(of("docker/build-push-action").length).toBeGreaterThan(0);
+    expect(of("docker/build-push-action").filter((s) => broken.test(s.name)).map((s) => s.where)).toEqual([]);
+    expect(of("actions/upload-artifact").length).toBeGreaterThan(0);
+    expect(of("actions/upload-artifact").filter((s) => !broken.test(s.name)).map((s) => s.where)).toEqual([]);
+  });
+});
+
 describe("release-please.yml makes the page dates of its pull request", () => {
   const rp = text("release-please.yml");
   it("in a job that may write nothing, on the release branch, and commits them before CI is let run", () => {
