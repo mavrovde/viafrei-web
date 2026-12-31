@@ -265,9 +265,10 @@ commits; on the release pull request, whose range moves the version, it also run
 `lastmod.ts --check-fresh`).
 
 Nobody makes it by hand. Release Please rewrites its branch whenever `main` moves; `release-please.yml` then makes the map
-on that branch (the job `The page dates of the release pull request`, which may write nothing), commits it as
+from main's pages (the job `The page dates of the release pull request`, which may write nothing and runs no code of the
+branch: that differs from main in version and changelog alone), commits it as
 `chore(release): lastmod` (`scripts/commit-lastmod.sh`) and only then lets CI run. Should that job fail, CI on the release
-pull request is red and names the two commands that make the map.
+pull request is red and names the two commands that make the map. So it is when a page was changed by hand on that branch.
 
 The pre-release run comes last: a later commit on the branch needs a new one.
 

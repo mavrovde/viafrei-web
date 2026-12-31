@@ -159,8 +159,9 @@ jobs:
           manifest-file: .release-please-manifest.json
           skip-github-release: true
 
-  # The page dates of the sitemaps, made from the pages as they are on the release branch (docs/RELEASING.md). This job
-  # runs the branch's code, so it may write nothing; the next one commits what it made.
+  # The page dates of the sitemaps (docs/RELEASING.md). The release branch differs from main in the version, the changelog
+  # and these dates alone, so the pages are read from MAIN: no code of the branch runs here, its map comes as data. The job
+  # may write nothing; the next one commits what it made.
   dates:
     name: The page dates of the release pull request
     needs: release-please
@@ -172,7 +173,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}
+          ref: main
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -182,6 +183,18 @@ jobs:
         with:
           node-version: 26.13.1 # the Node of the image (Dockerfile)
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      # a page keeps the day the release branch gives it already, while its words stay
+      - name: Prepare the dates the release branch holds
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ needs.release-please.outputs.pr }}
+        run: |
+          branch=$(jq -r '.headBranchName // empty' <<<"$PR")
+          [[ $branch =~ ^release-please--branches--main(--[A-Za-z0-9._-]+)?$ ]] || { echo "::error::'$branch' is not the release branch of main"; exit 1; }
+          map=packages/web/src/generated/lastmod.json
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$GH_REPO/contents/$map?ref=$branch" > "$RUNNER_TEMP/lastmod.json"
+          cp "$RUNNER_TEMP/lastmod.json" "$map"
       - name: The dates of the pages, today's for each whose words changed
         run: npx --no-install tsx packages/web/scripts/lastmod.ts && npx --no-install tsx packages/web/scripts/lastmod.ts --check-fresh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -210,7 +223,7 @@ jobs:
         if: needs.dates.result == 'success'
         with:
           name: lastmod
-          path: ${{ runner.temp }}
+          path: ${{ runner.temp }}/dates # a folder of its own: it can overwrite nothing
       # before the approval, so CI runs once, on the finished pull request
       - name: Commit the page dates on the release branch
         if: needs.dates.result == 'success'
@@ -220,8 +233,10 @@ jobs:
           PR: ${{ needs.release-please.outputs.pr }}
         run: |
           branch=$(jq -r '.headBranchName // empty' <<<"$PR")
-          scripts/commit-lastmod.sh "$branch" "$RUNNER_TEMP/lastmod.json"
+          scripts/commit-lastmod.sh "$branch" "$RUNNER_TEMP/dates/lastmod.json"
+      # also when the dates could not be committed: CI then says that they are missing
       - name: Approve CI and Security on the release pull request
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}

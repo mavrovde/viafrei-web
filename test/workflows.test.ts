@@ -976,12 +976,17 @@ describe("release-please.yml makes the page dates of its pull request", () => {
   it("in a job that may write nothing, on the release branch, and commits them before CI is let run", () => {
     const dates = job(rp, "dates");
     expect(dates).toContain("    permissions:\n      contents: read\n    steps:\n");
-    expect(dates).toContain("          ref: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}\n          persist-credentials: false\n");
+    // main's code over main's pages: nothing of the branch but its map is read, and nothing of it runs
+    expect(dates.match(/^ +ref: .*$/gmu)).toEqual(["          ref: main"]);
+    expect(dates).not.toMatch(/git (?:checkout|switch|fetch)|gh pr checkout/u);
+    expect(dates.match(/ref=\$branch/gu)).toHaveLength(1);
     expect(dates).toContain("lastmod.ts --check-fresh\n");
     const approve = job(rp, "approve");
     expect(approve).toContain("    needs: [release-please, dates]\n");
     // it holds the right to write, so it checks out main, never the branch
     expect(approve).not.toMatch(/^ {10}ref:/mu);
+    expect(approve).toContain("          path: ${{ runner.temp }}/dates");
+    expect(approve).toContain("      - name: Approve CI and Security on the release pull request\n        if: ${{ !cancelled() }}\n");
     expect(approve.indexOf("scripts/commit-lastmod.sh")).toBeGreaterThan(0);
     expect(approve.indexOf("scripts/commit-lastmod.sh")).toBeLessThan(approve.indexOf("scripts/approve-release-runs.sh"));
   });
