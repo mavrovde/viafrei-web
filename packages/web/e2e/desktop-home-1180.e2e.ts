@@ -184,7 +184,7 @@ describe("one component order at every width (#1180 AC 2)", () => {
   // 1024 px the left column in it and the right column (the address; the plans and the long closures) in it, beside
   const PAGES = [
     { name: "connect", path: pathFor("connect", "de"), left: ["main h1", "#phone", "#clients", "#asks", "#answers", "#sources"], right: ["#endpoint"] },
-    { name: "news", path: pathFor("news", "de"), left: ["main h1", "#new"], right: ["#plans", "#traffic"] },
+    { name: "news", path: pathFor("news", "de"), left: ["main h1", "#new"], right: ["#better", "#plans", "#traffic"] },
   ] as const;
   for (const p of PAGES) {
     const dom = p.name === "connect" ? ["main h1", "#endpoint", ...p.left.slice(1)] : [...p.left, ...p.right];
@@ -304,7 +304,7 @@ describe("the news page's right column scrolls with the page (#1196)", () => {
         const { ctx, page } = await open(pathFor("news", lang), v);
         const inner = await page.evaluate(() => {
           const out: string[] = [];
-          for (const c of document.querySelectorAll(".desk--news > :is(#plans, #traffic)")) {
+          for (const c of document.querySelectorAll(".desk--news > :is(#better, #plans, #traffic)")) {
             for (const e of [c, ...c.querySelectorAll("*")]) {
               if (e.closest("pre, .table-scroll")) continue;
               if (/auto|scroll/u.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1) out.push(e.id || e.className);

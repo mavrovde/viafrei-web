@@ -21,6 +21,8 @@ import { LIVE_LANGS, pageAt, pathFor } from "../src/site/pages.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const CREDIT_IDS = catalogue.credits.map((c) => c.id);
+/** The ids the API lists beyond the image's copy that an entry names, with their lines as the site listed them on 2026-12-31. */
+const LISTED_IDS = Object.keys(JSON.parse(readFileSync(join(ROOT, "packages", "web", "test", "fixtures", "news-credits.json"), "utf8")) as Record<string, string>);
 
 describe("the entries (#588)", () => {
   it("every credits id is named by an entry or was live before the page — a new integration is FLAGGED; draft it with `npx tsx packages/web/scripts/news-draft.ts`", () => {
@@ -48,8 +50,12 @@ describe("the entries (#588)", () => {
   });
 
   it("every entry's credits exist in the register, and the baseline lists no id an entry also claims", () => {
-    for (const e of NEWS_ENTRIES) for (const c of e.credits) expect(CREDIT_IDS, `${e.id}: ${c}`).toContain(c);
-    const claimed = new Set(NEWS_ENTRIES.flatMap((e) => e.credits));
+    for (const e of NEWS_ENTRIES) for (const c of e.credits) expect([...CREDIT_IDS, ...LISTED_IDS], `${e.id}: ${c}`).toContain(c);
+    // the lines beside the copy are those an entry names and the copy lacks, no more
+    const named = new Set(NEWS_ENTRIES.flatMap((e) => e.credits));
+    expect(LISTED_IDS.filter((id) => !named.has(id) || CREDIT_IDS.includes(id))).toEqual([]);
+    // an entry of a release tells of its integration's first day; one without a release may say more of a source that was there
+    const claimed = new Set(NEWS_ENTRIES.filter((e) => e.release !== null).flatMap((e) => e.credits));
     for (const id of CREDITS_BEFORE_NEWS) expect(claimed.has(id), id).toBe(false);
     for (const id of CREDITS_BEFORE_NEWS) expect(CREDIT_IDS, `${id} in the baseline is no longer a credits id`).toContain(id);
   });
@@ -87,7 +93,8 @@ describe("the entries (#588)", () => {
     const plans = NEWS_ENTRIES.filter((e) => e.kind === "plan");
     // the three the owner labelled `planned` on 2026-10-12 (#637, #623, #690); #637 shipped in 2.2.4
     // ("umweltzone-am-punkt" credits the Umweltbundesamt's register), so its plan is gone
-    expect(plans.map((e) => e.issue).sort()).toEqual([623, 690]);
+    // 2026-12-31: the owner's three, under viafrei-web#358
+    expect(plans.map((e) => e.issue).sort()).toEqual([358, 358, 358, 623, 690]);
     expect(NEWS_ENTRIES.find((e) => e.credits.includes("uba_umweltzonen"))?.kind).toBe("new");
     for (const e of plans) {
       expect(e.release, e.id).toBeNull();
@@ -99,6 +106,48 @@ describe("the entries (#588)", () => {
     // a plan with no credits neither trips the credits sweep nor needs a baseline row
     expect(uncoveredCredits(CREDIT_IDS, plans, CREDITS_BEFORE_NEWS).length).toBe(uncoveredCredits(CREDIT_IDS, [], CREDITS_BEFORE_NEWS).length);
     expect(uncoveredCredits(CREDIT_IDS)).toEqual([]);
+  });
+
+  it("what works better names no source, and its feed entry ends with its question", () => {
+    const better = NEWS_ENTRIES.filter((e) => e.kind === "better");
+    expect(better.length).toBeGreaterThan(0);
+    for (const e of better) {
+      expect([e.release, e.credits], e.id).toEqual([null, []]);
+      for (const l of LIVE_LANGS) {
+        const xml = atomFeed(l, [e]);
+        expect(all(xml, "category").map((c) => c.attrs["term"]), `${l} ${e.id}`).toEqual(["better"]);
+        expect(all(xml, "summary").map(nodeText), `${l} ${e.id}`).toEqual([`${e.text[l]!.body} ${t(l, "newsPage.askLabel")}: ${e.text[l]!.ask}`]);
+      }
+    }
+  });
+
+  it("the page has a part and a chip for every kind, each named in every language, and says the day alone of what no release brought", () => {
+    const read = (p: string): string => readFileSync(join(ROOT, "packages", "web", "src", p), "utf8");
+    const [page, item] = [read("layouts/NewsPage.astro"), read("components/NewsItem.astro")];
+    const parts = { new: ["#new", "newsPage.chipNew", "newsPage.newHeading", "newsPage.badgeNew"], better: ["#better", "newsPage.chipBetter", "newsPage.betterHeading", "newsPage.badgeBetter"], plan: ["#plans", "newsPage.chipPlans", "newsPage.plansHeading", "newsPage.badgePlan"] } as const;
+    expect(Object.keys(parts)).toEqual([...NEWS_KINDS]);
+    for (const kind of NEWS_KINDS) {
+      const [anchor, chip, heading, badge] = parts[kind];
+      expect(page, kind).toContain(`e.kind === "${kind}"`);
+      expect(page, kind).toContain(`href="${anchor}">{t(lang, "${chip}")}`);
+      expect(page, kind).toContain(`id="${anchor.slice(1)}"`);
+      expect(page, kind).toContain(heading);
+      expect(item, kind).toContain(`${kind}: "${badge}"`);
+      for (const l of LIVE_LANGS) for (const key of [chip, heading, badge]) expect(t(l, key).trim(), `${l} ${key}`).not.toBe("");
+    }
+    expect(item).toContain("e.release === null ? calendarDay(e.date, lang)");
+  });
+
+  it("the ten newest stand on the page and the rest behind one line; the entries of December name days, never a day to come", () => {
+    const fresh = entriesFor("de").filter((e) => e.kind === "new");
+    expect(fresh.length).toBeGreaterThan(10);
+    expect(fresh.slice(0, 10).every((e) => e.date >= "2026-12-23")).toBe(true);
+    for (const e of NEWS_ENTRIES) {
+      expect(e.date, e.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(Date.parse(berlinDay(e.date)), `${e.id}: ${e.date}`).toBeLessThanOrEqual(Date.now());
+      expect(catalogue.tools.map((x) => x.name), e.id).toContain(e.tool);
+    }
+    expect(new Set(NEWS_ENTRIES.map((e) => e.id)).size).toBe(NEWS_ENTRIES.length);
   });
 
   it("a plan's feed entry says planned, no date, and carries no source line", () => {
