@@ -19,6 +19,9 @@
  *    `no-store` alone is NOT a refusal: every database page layout sends it for freshness (no cache may serve a
  *    closure that has ended), so refusing it would hold nothing; what makes a render one visitor's is named above;
  *  - it is not a whole 200 (a degraded answer, any other status, a HEAD).
+ * A WHOLE COPY IS NEVER LOST TO A PARTIAL ONE: a render a read of which failed (`lib/failed-reads.ts`: some part is missing
+ * or says that it could not be read) is held only where no whole copy is, marked `partial`, and the next whole render
+ * takes its place. A render the API or our own limiter refused a read of (`lib/api-problems.ts`) is not held at all.
  * A PAGE THAT IS GONE IS FORGOTTEN: when the API says itself that a page's slug names nothing, or that the page stands under another one, whoever asked, every copy
  * held of that page is dropped (`forgetGone`), so a later 503 never hands a crawler the old 200. Any other answer keeps
  * it: a 503, a timeout, a cut answer, a 404 of an address no page reads.
@@ -49,7 +52,7 @@ export const PAGE_HELD_ENTRY_MAX_BYTES = SETTINGS.pageHeldEntryMaxBytes;
 /** What the replay needs besides the body: the page's own declarations, which pick its CSP. */
 type HeldFlags = { readonly hasScript: boolean; readonly hasForm: boolean; readonly clarityPage: boolean; readonly preloadSheet: string | null; readonly cacheControl: string | null };
 
-const store = new HeldStore<{ readonly flags: HeldFlags; readonly renderedAt: Date }>(PAGE_HELD_MAX_BYTES, PAGE_HELD_ENTRY_MAX_BYTES);
+const store = new HeldStore<{ readonly flags: HeldFlags; readonly renderedAt: Date; readonly partial: boolean }>(PAGE_HELD_MAX_BYTES, PAGE_HELD_ENTRY_MAX_BYTES);
 let refused = 0;
 
 /** The key of a page's copy: its address (path and query) and the map platform its links were written for. */
@@ -60,8 +63,9 @@ const withoutEndSlash = (path: string): string => path.replace(/\/+$/, "");
 const pageOfKey = (key: string): string => withoutEndSlash(key.includes("?") ? key.slice(0, key.indexOf("?")) : key.slice(0, key.lastIndexOf("|")));
 
 /** Keep `raw` (the body as rendered, before the middleware's nonce) for `key`, its `nonce` attribute removed. */
-function holdPage(key: string, raw: string, nonce: string, flags: HeldFlags, maxAgeMs?: number): boolean {
-  return store.set(key, raw.split(` nonce="${nonce}"`).join(""), { flags, renderedAt: new Date() }, maxAgeMs);
+function holdPage(key: string, raw: string, nonce: string, meta: { readonly flags: HeldFlags; readonly partial: boolean }, maxAgeMs?: number): boolean {
+  if (meta.partial && store.metaOf(key)?.partial === false) return false;
+  return store.set(key, raw.split(` nonce="${nonce}"`).join(""), { ...meta, renderedAt: new Date() }, maxAgeMs);
 }
 
 /** The copy held for `key` (moved to the young end), or null. */
@@ -130,13 +134,15 @@ export function keepRendered(o: {
   readonly flags: Omit<HeldFlags, "cacheControl">;
   /** The render met an API refusal (`lib/api-problems.ts`): some card is its error, so it never replaces a fuller copy. */
   readonly apiRefused?: boolean;
+  /** A read of the render failed (`lib/failed-reads.ts`): held only where no whole copy is. */
+  readonly partial?: boolean;
   /** How long the copy may be replayed, when the page says so (`locals.copyMaxAgeMs`). */
   readonly maxAgeMs?: number | undefined;
 }): boolean {
   if (o.cls !== "search" || o.perVisitor || o.cookie || o.apiRefused === true) return false;
   if (o.method !== "GET" || o.status !== 200 || o.headers.get(DEGRADED_HEADER) !== null || !HELD_PAGE.test(o.url.pathname)) return false;
   if (answerIsPerClient(o.headers)) return false;
-  return holdPage(heldKey(o.url, o.mapPlatform), o.raw, o.nonce, { ...o.flags, cacheControl: o.headers.get("cache-control") }, o.maxAgeMs);
+  return holdPage(heldKey(o.url, o.mapPlatform), o.raw, o.nonce, { flags: { ...o.flags, cacheControl: o.headers.get("cache-control") }, partial: o.partial === true }, o.maxAgeMs);
 }
 
 /**

@@ -5,8 +5,8 @@
  *
  * A request's failures stand on its one line (`page_degraded`, `route_5xx`, `page_loading`, `ssr_exception`), counted by
  * operation and reason, as its refusals do (`lib/api-problems.ts`), so a burst is one line per page. One outside a request,
- * or after its line was written, is a line of its own (`api_read_failed`). A render with one lacks a part, so it is never
- * the copy a verified crawler's later misses get (`lib/page-held.ts`).
+ * or after its line was written, is a line of its own (`api_read_failed`). A render with one lacks a part, so it never
+ * takes the place of a whole copy held for a verified crawler (`lib/page-held.ts`).
  */
 import { apiRequestNow } from "./api-problems.js";
 import { withDeadline } from "./read-deadline.js";

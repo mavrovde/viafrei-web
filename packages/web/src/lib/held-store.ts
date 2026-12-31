@@ -65,6 +65,12 @@ export class HeldStore<M> {
     return { text: gunzipSync(e.gz).toString("utf8"), meta: e.meta };
   }
 
+  /** What was kept beside the text held for `key`, or null: a look, which leaves its place in the order as it is. */
+  metaOf(key: string): M | null {
+    const e = this.held.get(key);
+    return e === undefined || e.until < Date.now() ? null : e.meta;
+  }
+
   /** Entries held, the bytes counted, and (tests) the bytes their backing allocations really hold. */
   stats(): { readonly entries: number; readonly bytes: number; readonly backingBytes: number } {
     let backing = 0;
