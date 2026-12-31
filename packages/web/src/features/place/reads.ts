@@ -16,7 +16,7 @@ import type { PlaceCard } from "./card.js";
 import { type Point, pointOf } from "./cells.js";
 import { mergedRows, readLorry } from "./lorry-read.js";
 import { placeCards } from "./register.js";
-import { BAY_RADIUS_M, BAY_ROWS, NEEDS, PLACE_LIMITS, PLACE_RINGS_M } from "./rules.js";
+import { BAY_RADIUS_M, BAY_ROWS, NEEDS, PLACE_LIMITS, PLACE_RINGS_M, ROADS_AHEAD_DAYS } from "./rules.js";
 import { readSpeedCell } from "./speed-read.js";
 
 /**
@@ -129,7 +129,7 @@ export type ReadSources = { readonly [K in ReadKey]: undefined extends PlaceCard
  */
 const SOURCES: ReadSources = {
   roads: {
-    alone: ({ cache, lang, at, t }) => readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: PLACE_RINGS_M.roads, limit: PLACE_LIMITS.roads }, t),
+    alone: ({ cache, lang, at, t }) => readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: PLACE_RINGS_M.roads, limit: PLACE_LIMITS.roads, horizon_days: ROADS_AHEAD_DAYS }, t),
     bundled: (b) => b.card("roads"),
   },
   weather: { alone: ({ cache, lang, at, t }) => readBlock(cache, lang, "/v1/weather-risk", { at }, t), bundled: (b) => b.card("weather") },

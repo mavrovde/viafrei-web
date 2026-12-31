@@ -1991,8 +1991,8 @@
       "alertsMore": "Weitere Meldungen: {n}",
       "germanOnly": ""
     },
-    "weekHead": "Baustellen, die in den nächsten 7 Tagen beginnen",
-    "weekNone": "In {land} beginnt in den nächsten 7 Tagen keine geplante Baustelle.",
+    "weekHead": "Baustellen und Sperrungen, die in den nächsten 7 Tagen beginnen",
+    "weekNone": "In {land} beginnt in den nächsten 7 Tagen keine geplante Baustelle oder Sperrung.",
     "stationsHead": "Bahnhöfe mit den meisten Ausfällen und Verspätungen",
     "stationsNone": "In {land} hat gerade kein Bahnhof Ausfälle oder Verspätungen in der nächsten Stunde.",
     "stationsAll": "Alle Bahnhöfe in {land}",

@@ -19,8 +19,8 @@ import { madeOf } from "../lib/sources-line.js";
 import { BLOCKS_COPY, closedOnce, fill, plural } from "./copy.js";
 import { gapIn, isQuiet, saidOr } from "./quiet.js";
 import { whatText } from "../features/situation/headline.js";
-import { closureIdle, greenText, lampedNow } from "../features/situation/lamp.js";
-import { rowNow } from "../features/situation/phase.js";
+import { greenText, isListedOnly, lampedNow } from "../features/situation/lamp.js";
+import { byTime, holdsNow } from "../features/situation/phase.js";
 import type { Situation } from "../features/situation/situation.js";
 import { familiesOfSituation } from "../features/situation/sources.js";
 import { calendarDay, TAGS, berlinDayOf } from "../lib/dates.js";
@@ -226,9 +226,9 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
   const rows = read ? (roads.data as { situations: unknown[] }).situations.filter(isObj).slice(0, PLACE_LIMITS.roads) as unknown as readonly Situation[] : [];
   const lamp: StatusLamp = read ? (FIRST_LAMP[/\bampel--(red|yellow|green)\b/u.exec(ampel)?.[1] ?? ""] ?? "unknown") : "unknown";
   const cardOf = (s: Situation): keyof typeof FIRST_SEVERITY => (FIRST_CARD as Readonly<Record<string, keyof typeof FIRST_SEVERITY>>)[s.kind] ?? "warnings";
-  // a closure still to come, or over, is listed, not counted; a green lamp over it says that nothing in force is reported
-  const n = (k: keyof typeof FIRST_SEVERITY): number => rows.filter((s) => cardOf(s) === k && (k !== "closures" || rowNow(s, now) === "in_force")).length;
-  const idle = roads !== null && rows.some((s) => closureIdle(s, now)) ? fill(greenText(lang, rows, now), { t: berlinWhen(lang, atOf(roads), now) }) : null;
+  // a message still to come, or a closure that is over, is listed, not counted; a green lamp over it says that nothing in force is reported
+  const n = (k: keyof typeof FIRST_SEVERITY): number => rows.filter((s) => cardOf(s) === k && holdsNow(s, now)).length;
+  const idle = roads !== null && rows.some((s) => isListedOnly(s, now)) ? fill(greenText(lang, rows, now), { t: berlinWhen(lang, atOf(roads), now) }) : null;
   const counted = [plural(lang, w.closures, n("closures")), plural(lang, w.jams, n("jams")), plural(lang, w.warnings, n("warnings")), plural(lang, w.roadworks, n("roadworks"))].filter((_, i) => [n("closures"), n("jams"), n("warnings"), n("roadworks")][i]! > 0);
   // no road row and not green: the Ampel's first reason is the sentence ("nothing reported" would contradict the lamp)
   const byReason = read && counted.length === 0 && lamp !== "green" && reason !== undefined;
@@ -237,10 +237,12 @@ export function placeFirstHtml(lang: Lang, ampel: string, reason: string | undef
   // each item links to its row where a card lists it (the roads card's listed rows, the motorways card's Autobahn rows,
   // which are all listed), else to the roads card: an anchor no listed row carries is never linked
   const anchors = roadAnchorsOf(rows);
-  const split = roadRowsOf(roads, at);
+  const split = roadRowsOf(roads, now, at);
   const shown = new Set([...(split?.listed ?? []), ...(split?.motorways ?? [])].map((x) => x.anchor));
-  const items: TopItem[] = rows.map((s, i) => {
-    const id = shown.has(anchors[i]!) ? anchors[i]! : "pcard-roads";
+  // what holds now; what is still to come only where nothing does
+  const [come, ahead] = byTime(rows.map((s, i) => ({ s, anchor: anchors[i]! })), (x) => x.s, now);
+  const items: TopItem[] = (come.length > 0 ? come : ahead).map(({ s, anchor }) => {
+    const id = shown.has(anchor) ? anchor : "pcard-roads";
     const card = cardOf(s);
     const section = [s.position?.junctionFrom, s.position?.junctionTo].filter((v): v is string => v !== null && v !== undefined && v.trim() !== "").join(" - ");
     const where = [s.road ? `<span translate="no">${esc(s.road)}</span>` : "", section === "" ? "" : sectionNameHtml(lang, section)].filter((x) => x !== "").join(" ");

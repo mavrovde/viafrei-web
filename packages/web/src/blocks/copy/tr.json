@@ -1991,8 +1991,8 @@
       "alertsMore": "Diğer bildirimler: {n}",
       "germanOnly": "Ulaşım şirketlerinin bildirim metinleri Almanca sayfadadır."
     },
-    "weekHead": "Önümüzdeki 7 gün içinde başlayan yol çalışmaları",
-    "weekNone": "{land} içinde önümüzdeki 7 gün içinde planlı bir çalışma başlamıyor.",
+    "weekHead": "Önümüzdeki 7 gün içinde başlayan yol çalışmaları ve kapatmalar",
+    "weekNone": "{land} içinde önümüzdeki 7 gün içinde planlı bir çalışma veya kapatma başlamıyor.",
     "stationsHead": "En çok iptal ve gecikme olan istasyonlar",
     "stationsNone": "Şu anda {land} içindeki hiçbir istasyonda önümüzdeki saatte iptal veya gecikme yok.",
     "stationsAll": "{land} içindeki tüm istasyonlar",

@@ -8,7 +8,7 @@ import type { StationChips } from "./chips.js";
 import { type Departure, departuresOf } from "./departures.js";
 import { stationFirstHtml } from "./first.js";
 import { liftCountsOf } from "./lifts.js";
-import { reportsNear } from "./roads.js";
+import { reportsNear, roadsAheadOnly } from "./roads.js";
 import { headerOf, platformsOf, type StationSections } from "./sections.js";
 
 /** The station's lamp on a page kept past its life: a green one is yellow for its limited sight, and no line stands green. */
@@ -21,7 +21,7 @@ function oldAmpelOf(a: unknown): unknown {
 }
 
 /** The first screen's figures from the reads (`stationFirstHtml` writes it): the lamp, the Stand, the lifts, the alerts, the departures. */
-export function firstHtml(lang: Lang, page: BlockRead, s: StationSections, lifts: BlockRead | null, now: Date, board: BlockRead | null, cards: { readonly board: string; readonly lifts: string; readonly alerts: string }, lead: string, roads?: BlockRead | null, at: Parameters<typeof reportsNear>[1] = null): string {
+export function firstHtml(lang: Lang, page: BlockRead, s: StationSections, lifts: BlockRead | null, now: Date, board: BlockRead | null, cards: { readonly board: string; readonly lifts: string; readonly alerts: string }, lead: string, roads?: BlockRead | null, at: Parameters<typeof reportsNear>[2] = null): string {
   const asOf = Date.parse(str(s["rail_ampel"]?.["asOf"]) ?? "");
   const stand = fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, Number.isNaN(asOf) ? atOf(page) : new Date(asOf), now) });
   const alerts = s["service_alerts"]?.["alerts"];
@@ -33,7 +33,8 @@ export function firstHtml(lang: Lang, page: BlockRead, s: StationSections, lifts
       stand,
       lifts: liftCountsOf(lifts),
       alerts: Array.isArray(alerts) ? alerts.length : null,
-      roads: reportsNear(roads ?? null, at),
+      roads: reportsNear(roads ?? null, now, at),
+      roadsAhead: roads != null && roadsAheadOnly(roads, now, at) ? berlinWhen(lang, atOf(roads), now) : null,
       gap: gapIn(page, lifts, board, roads) || !Array.isArray(alerts),
       departures: boardDeparturesOf(board),
       hasPlatforms: platformsOf(s).length > 0,

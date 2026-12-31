@@ -1991,8 +1991,8 @@
       "alertsMore": "Meer meldingen: {n}",
       "germanOnly": "De eigen tekst van de vervoerders bij de meldingen staat op de Duitse pagina."
     },
-    "weekHead": "Wegwerkzaamheden die in de komende 7 dagen beginnen",
-    "weekNone": "In {land} begint in de komende 7 dagen geen gepland werk.",
+    "weekHead": "Wegwerkzaamheden en afsluitingen die in de komende 7 dagen beginnen",
+    "weekNone": "In {land} begint in de komende 7 dagen geen gepland werk en geen afsluiting.",
     "stationsHead": "Stations met de meeste uitvallen en vertragingen",
     "stationsNone": "Geen station in {land} heeft nu uitval of vertraging in het komende uur.",
     "stationsAll": "Alle stations in {land}",

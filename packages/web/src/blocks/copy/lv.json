@@ -2048,8 +2048,8 @@
       "alertsMore": "Citi paziņojumi: {n}",
       "germanOnly": "Transporta uzņēmumu oriģinālais paziņojumu formulējums ir vāciskajā lapā."
     },
-    "weekHead": "Ceļa darbi, kas sākas tuvāko 7 dienu laikā",
-    "weekNone": "{land} tuvāko 7 dienu laikā nesākas neviens plānots ceļa darbs.",
+    "weekHead": "Ceļa darbi un slēgšanas, kas sākas tuvāko 7 dienu laikā",
+    "weekNone": "{land} tuvāko 7 dienu laikā nesākas neviens plānots ceļa darbs vai slēgšana.",
     "stationsHead": "Stacijas ar visvairāk atceltiem un kavētiem reisiem",
     "stationsNone": "Nevienā {land} stacijā šobrīd nākamajā stundā nav atceltu vai kavētu reisu.",
     "stationsAll": "Visas stacijas: {land}",

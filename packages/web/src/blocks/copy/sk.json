@@ -2085,8 +2085,8 @@
       "alertsMore": "Ďalšie hlásenia: {n}",
       "germanOnly": "Vlastné znenie hlásení dopravných podnikov je na nemeckej stránke."
     },
-    "weekHead": "Stavby, ktoré sa začínajú v nasledujúcich 7 dňoch",
-    "weekNone": "V {land} sa v nasledujúcich 7 dňoch nezačína žiadna plánovaná stavba.",
+    "weekHead": "Stavby a uzávery, ktoré sa začínajú v nasledujúcich 7 dňoch",
+    "weekNone": "V {land} sa v nasledujúcich 7 dňoch nezačína žiadna plánovaná stavba ani uzávera.",
     "stationsHead": "Stanice s najviac zrušenými a meškajúcimi spojmi",
     "stationsNone": "Žiadna stanica v {land} teraz nemá zrušené ani meškajúce spoje v nasledujúcej hodine.",
     "stationsAll": "Všetky stanice: {land}",

@@ -1992,8 +1992,8 @@
       "alertsMore": "Autres avis : {n}",
       "germanOnly": "Le texte original des avis des entreprises de transport figure sur la page allemande."
     },
-    "weekHead": "Travaux qui commencent dans les 7 prochains jours",
-    "weekNone": "Aucun chantier prévu ne commence en {land} dans les 7 prochains jours.",
+    "weekHead": "Travaux et fermetures qui commencent dans les 7 prochains jours",
+    "weekNone": "Aucun chantier ni fermeture prévus ne commencent en {land} dans les 7 prochains jours.",
     "stationsHead": "Gares avec le plus de suppressions et de retards",
     "stationsNone": "Aucune gare en {land} n'a de suppressions ou de retards dans l'heure qui vient.",
     "stationsAll": "Toutes les gares de {land}",

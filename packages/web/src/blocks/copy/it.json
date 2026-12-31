@@ -1992,8 +1992,8 @@
       "alertsMore": "Altri avvisi: {n}",
       "germanOnly": "Il testo originale degli avvisi delle aziende di trasporto si trova nella pagina in tedesco."
     },
-    "weekHead": "Cantieri che iniziano nei prossimi 7 giorni",
-    "weekNone": "In {land} non inizia nessun cantiere previsto nei prossimi 7 giorni.",
+    "weekHead": "Cantieri e chiusure che iniziano nei prossimi 7 giorni",
+    "weekNone": "In {land} non inizia nessun cantiere né chiusura prevista nei prossimi 7 giorni.",
     "stationsHead": "Stazioni con più cancellazioni e ritardi",
     "stationsNone": "Al momento nessuna stazione in {land} ha cancellazioni o ritardi nella prossima ora.",
     "stationsAll": "Tutte le stazioni in {land}",

@@ -13,6 +13,8 @@ export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry
  * main app's rule (`withinRing`); speed asks the API's most (50), as the main app lists every site in its ring.
  */
 export const PLACE_LIMITS = { roads: 20, stations: 5, parking: 20, lorry: 3, charging: CHARGING_CARD_LIMIT, speed: 50 } as const;
+/** How many days ahead the road messages around a point are asked for: what holds now, and what begins within the coming day. */
+export const ROADS_AHEAD_DAYS = 1;
 
 /** The rows a listing card shows (the main app's `CARD_ROWS`). */
 export const PLACE_SHOWN = 3;

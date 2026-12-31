@@ -1991,8 +1991,8 @@
       "alertsMore": "Flere meldinger: {n}",
       "germanOnly": "Trafikselskabernes egen ordlyd af meldingerne står på den tyske side."
     },
-    "weekHead": "Vejarbejder, der begynder inden for 7 dage",
-    "weekNone": "I {land} begynder intet planlagt vejarbejde inden for de næste 7 dage.",
+    "weekHead": "Vejarbejder og spærringer, der begynder inden for 7 dage",
+    "weekNone": "I {land} begynder intet planlagt vejarbejde og ingen spærring inden for de næste 7 dage.",
     "stationsHead": "Stationer med flest aflysninger og forsinkelser",
     "stationsNone": "Ingen station i {land} har lige nu aflysninger eller forsinkelser i den næste time.",
     "stationsAll": "Alle stationer i {land}",

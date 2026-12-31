@@ -1992,8 +1992,8 @@
       "alertsMore": "Mais avisos: {n}",
       "germanOnly": "O texto original dos avisos das empresas de transporte está na página em alemão."
     },
-    "weekHead": "Obras que começam nos próximos 7 dias",
-    "weekNone": "Em {land} não começa nenhuma obra prevista nos próximos 7 dias.",
+    "weekHead": "Obras e cortes que começam nos próximos 7 dias",
+    "weekNone": "Em {land} não começa nenhuma obra nem corte previsto nos próximos 7 dias.",
     "stationsHead": "Estações com mais supressões e atrasos",
     "stationsNone": "Nenhuma estação em {land} tem agora supressões ou atrasos na próxima hora.",
     "stationsAll": "Todas as estações em {land}",

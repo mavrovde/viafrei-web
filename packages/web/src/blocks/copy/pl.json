@@ -2105,8 +2105,8 @@
       "alertsMore": "Kolejne komunikaty: {n}",
       "germanOnly": "Oryginalna treść komunikatów przewoźników jest na niemieckiej stronie."
     },
-    "weekHead": "Roboty drogowe rozpoczynające się w ciągu 7 dni",
-    "weekNone": "W {land} w ciągu najbliższych 7 dni nie zaczynają się żadne planowane roboty.",
+    "weekHead": "Roboty drogowe i zamknięcia rozpoczynające się w ciągu 7 dni",
+    "weekNone": "W {land} w ciągu najbliższych 7 dni nie zaczynają się żadne planowane roboty ani zamknięcia.",
     "stationsHead": "Dworce z największą liczbą odwołań i opóźnień",
     "stationsNone": "Obecnie żaden dworzec w {land} nie ma odwołań ani opóźnień w najbliższej godzinie.",
     "stationsAll": "Wszystkie dworce: {land}",

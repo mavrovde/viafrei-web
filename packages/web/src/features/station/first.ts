@@ -71,8 +71,10 @@ type StationFirstInput = {
   readonly lifts: { readonly out: number; readonly units: number } | null;
   /** The alerts the page answer lists; null when it states no list. */
   readonly alerts: number | null;
-  /** The reports on the roads around that the page lists. */
+  /** The reports on the roads around that hold now. */
   readonly roads: Reports;
+  /** The time of the answer about those roads where it lists messages and none of them holds now; else null. */
+  readonly roadsAhead: string | null;
   /** An answer of the page did not come, is old, or lacks a source. */
   readonly gap: boolean;
   /** The board's departures; null when it could not be read. */
@@ -97,7 +99,9 @@ function statusHtml(lang: Lang, x: StationFirstInput, a: Row): string {
   const alerts = (x.alerts ?? 0) === 0 ? null : link(`#${anchor("alerts")}`, fill(c.alert, { n: x.alerts ?? 0 }));
   const roads = reportsText(lang, x.roads);
   const near = roads === null ? null : link(`#${anchor("nearby")}`, `${BLOCKS_COPY[lang].state.roads}: ${roads}`);
-  if (parts.length === 0 && out === 0) parts.push(alerts ?? (isQuiet(lang, { gap: x.gap }) ? (near ?? esc(c.green)) : esc(BLOCKS_COPY[lang].gap.note)));
+  const quiet = isQuiet(lang, { gap: x.gap });
+  const idle = quiet && x.roadsAhead !== null ? link(`#${anchor("nearby")}`, fill(BLOCKS_COPY[lang].mw.ampel.greenListed, { t: x.roadsAhead })) : null;
+  if (parts.length === 0 && out === 0) parts.push(alerts ?? (quiet ? (near ?? idle ?? esc(c.green)) : esc(BLOCKS_COPY[lang].gap.note)));
   if (out > 0) parts.push(`<a class="railampel__why" href="#${anchor("lifts")}">${esc(fill(BLOCKS_COPY[lang].stationTop.lifts, { n: out }))}</a>`);
   return String(statusLine({ lamp, lampWord: raw(esc(lampWord(lang, lamp))), sentence: raw(parts.join(" · ")), stand: raw(esc(x.stand)), id: "station-status" }));
 }

@@ -69,7 +69,7 @@ function linksHtml(lang: Lang, nearest: string): string {
 type NearBlock = { readonly html: string; readonly credits: string; readonly urgent: boolean };
 /** The operator's messages near the place, off the road read: they stand here and not on the roads card. */
 function messagesNear(lang: Lang, roads: BlockRead | null, page: string | null, now: Date): NearBlock {
-  const rows = roadRowsOf(roads)?.motorways ?? [];
+  const rows = roadRowsOf(roads, now)?.motorways ?? [];
   if (roads === null || rows.length === 0) return { html: "", credits: "", urgent: false };
   const html = `<div class="pcard__near"><p class="pcard__subhead">${esc(BLOCKS_COPY[lang].place.motorways.near)}</p>${list(roadItems(lang, roads, rows, page), "near")}</div>`;
   return { html: html + roadNotesHtml(lang, rows), credits: footLines(lang, roads, rows.map((x) => x.s), false), urgent: rows.some((x) => isShut(x.s, now)) };
@@ -104,5 +104,5 @@ export const MOTORWAYS = placeCard({
   asks: ["nearby", "roads"],
   view: ({ nearby, roads }, c) => motorwaysCard(c.lang, nearby, c.now, roads, c.slug, c.fold),
   fresh: ({ nearby }, c) => ageOf(nearby, c),
-  map: { rank: 2, marks: ({ roads }, c) => roadMarks("motorways", roadRowsOf(roads)?.motorways, roads, c) },
+  map: { rank: 2, marks: ({ roads }, c) => roadMarks("motorways", roadRowsOf(roads, c.now)?.motorways, roads, c) },
 });

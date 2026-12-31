@@ -1991,8 +1991,8 @@
       "alertsMore": "További közlemények: {n}",
       "germanOnly": "A közlekedési vállalatok saját közleményszövegei a német oldalon olvashatók."
     },
-    "weekHead": "A következő 7 napban induló útépítések",
-    "weekNone": "{land} területén a következő 7 napban nem indul tervezett útépítés.",
+    "weekHead": "A következő 7 napban induló útépítések és lezárások",
+    "weekNone": "{land} területén a következő 7 napban nem indul tervezett útépítés vagy lezárás.",
     "stationsHead": "A legtöbb kimaradással és késéssel érintett állomások",
     "stationsNone": "{land} területén most egyik állomáson sincs kimaradás vagy késés a következő órában.",
     "stationsAll": "Minden állomás itt: {land}",

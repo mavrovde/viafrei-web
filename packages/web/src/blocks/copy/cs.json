@@ -2057,8 +2057,8 @@
       "alertsMore": "Další hlášení: {n}",
       "germanOnly": "Původní znění hlášení dopravců je na německé stránce."
     },
-    "weekHead": "Stavby, které začínají v příštích 7 dnech",
-    "weekNone": "V {land} v příštích 7 dnech nezačíná žádná plánovaná stavba.",
+    "weekHead": "Stavby a uzavírky, které začínají v příštích 7 dnech",
+    "weekNone": "V {land} v příštích 7 dnech nezačíná žádná plánovaná stavba ani uzavírka.",
     "stationsHead": "Nádraží s nejvíce zrušenými a zpožděnými spoji",
     "stationsNone": "Žádné nádraží v {land} teď nemá zrušené ani zpožděné spoje v příští hodině.",
     "stationsAll": "Všechna nádraží v {land}",
