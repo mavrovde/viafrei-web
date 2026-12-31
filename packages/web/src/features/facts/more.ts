@@ -103,12 +103,15 @@ export function moreSaid(lang: Lang, name: string, v: string | number): Said {
   // the facts said in one or some words of a list
   const lists = new Map<string, Words>([
     ["parking", word.parking], ["surface", word.surface], ["speciality", word.speciality], ["sport", word.sport], ["religion", word.religion], ["denomination", word.denomination],
-    ["social_facility", word.social_facility], ["social_facility_for", word.social_facility_for], ["internet_access", word.internet_access], ["fuels", { ...FUEL_NAMES, ...word.fuels }],
+    ["social_facility", word.social_facility], ["social_facility_for", word.social_facility_for], ["internet_access", word.internet_access], ["fuels", word.fuels],
   ]);
   const list = lists.get(name);
   if (list !== undefined) {
-    const known = words.flatMap((w) => own(list, same(name, w)) ?? []);
-    if (known.length > 0) return { html: esc(listed(known)) };
+    const known = words.flatMap((w) => {
+      const [said, named] = [own(list, same(name, w)), name === "fuels" ? own(FUEL_NAMES, w) : undefined];
+      return said !== undefined ? esc(said) : named !== undefined ? nameHtml(named) : [];
+    });
+    if (known.length > 0) return { html: listed(known) };
     // internet, and nobody says how, is a plain yes
     if (name !== "internet_access") return null;
   }

@@ -10,7 +10,7 @@ import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { berlinDayOf, calendarDay, TAGS } from "../../lib/dates.js";
 import { numberFormat } from "../../lib/intl-formats.js";
 import { moreFold } from "../../shared/folds.js";
-import { nameHtml } from "../../shared/html.js";
+import { fillHtml, nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
 import { conditionHtml, daysText, durationText, isAlways, partsOf, saidHtml, timesText } from "./condition.js";
 import { type PlaceFacts, weekOf } from "./facts.js";
@@ -67,10 +67,11 @@ function heightText(lang: Lang, f: PlaceFacts): string | null {
   return h.centimetres === null ? BLOCKS_COPY[lang].facts.unlimited : numberFormat(TAGS[lang], { style: "unit", unit: "meter", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(h.centimetres / 100);
 }
 const PAY_NAMES: Readonly<Record<string, string>> = { girocard: "girocard", visa: "Visa", mastercard: "Mastercard", maestro: "Maestro", american_express: "American Express", apple_pay: "Apple Pay", google_pay: "Google Pay" };
-/** The means of payment; one the site does not know is another one. */
-function payText(lang: Lang, means: readonly string[]): string {
-  const words: Readonly<Record<string, string>> = { ...BLOCKS_COPY[lang].facts.word.payment, ...PAY_NAMES };
-  return listed(means.map((m) => (Object.hasOwn(words, m) ? words[m] : undefined) ?? BLOCKS_COPY[lang].facts.word.payment.other));
+const PAY_NAME_HTML: ReadonlyMap<string, string> = new Map(Object.entries(PAY_NAMES).map(([m, name]) => [m, nameHtml(name)]));
+/** The means of payment, each name marked as one; one the site does not know is another one. */
+function payHtml(lang: Lang, means: readonly string[]): string {
+  const words: Readonly<Record<string, string>> = BLOCKS_COPY[lang].facts.word.payment;
+  return listed(means.map((m) => PAY_NAME_HTML.get(m) ?? esc((Object.hasOwn(words, m) ? words[m] : undefined) ?? BLOCKS_COPY[lang].facts.word.payment.other)));
 }
 
 /** What a fact is called. */
@@ -99,7 +100,7 @@ function shortHtml(lang: Lang, f: PlaceFacts, name: FactName, now: Date): string
     case "spaces": return (f.spaces ?? null) === null ? null : esc(fill(c.place.parking.spaces, { n: f.spaces ?? 0 }));
     case "bays": return (f.bays ?? 0) === 0 ? null : named(numberFormat(TAGS[lang]).format(f.bays ?? 0));
     case "wheelchair": return (f.wheelchair ?? null) === null ? null : named(c.facts.value[f.wheelchair ?? "no"]);
-    case "payment": return (f.payment?.accepted.length ?? 0) === 0 ? null : named(payText(lang, f.payment?.accepted ?? []));
+    case "payment": return (f.payment?.accepted.length ?? 0) === 0 ? null : `${esc(capital(lang, labelOf(lang, name)))}: ${payHtml(lang, f.payment?.accepted ?? [])}`;
     case "cuisine": return named(cuisineText(lang, f.cuisine ?? [], CUISINES_SHOWN));
     case "brand": return (f.brand ?? null) === null ? null : nameHtml(f.brand ?? "");
     case "who":
@@ -178,7 +179,7 @@ function websitesHtml(stated: string): string | null {
 }
 function paymentHtml(lang: Lang, f: PlaceFacts): string {
   const { accepted = [], refused = [] } = f.payment ?? {};
-  return esc([accepted.length === 0 ? "" : payText(lang, accepted), refused.length === 0 ? "" : fill(BLOCKS_COPY[lang].facts.refused, { list: payText(lang, refused) })].filter((t) => t !== "").join(" · "));
+  return [accepted.length === 0 ? "" : payHtml(lang, accepted), refused.length === 0 ? "" : fillHtml(BLOCKS_COPY[lang].facts.refused, { list: payHtml(lang, refused) })].filter((t) => t !== "").join(" · ");
 }
 
 /** A fact as the fold lists it: `html` null, its source does not state it; undefined, the answer does not have it, or says it in no word the site knows. `name`: its name in the table, for one that a kind may ask for. */
