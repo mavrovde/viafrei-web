@@ -486,6 +486,14 @@ describe("the workflows", () => {
       expect(job(t, "report")).toContain(`    needs: [question, ${parts.join(", ")}]\n    if: \${{ always() && github.ref == 'refs/heads/main' }}\n`);
       expect(new Set([...t.matchAll(/secrets\.(\w+)/gu)].map((m) => m[1]))).toEqual(new Set(["GITHUB_TOKEN"]));
       expect(t.split("issues: write").length - 1, `${f}: the report alone writes issues`).toBe(1);
+      // a check that could not be made is passed on, and fails the job under the one name that is no finding (night.sh try)
+      for (const p of parts) {
+        const tried = [...job(t, p).matchAll(/\n {8}id: (\w+)\n(?:(?! {6}- )[^\n]*\n)*?[^\n]*scripts\/night\.sh try /gu)].map((m) => m[1] ?? "");
+        const guard = `      - name: The check could be made\n        env:\n          UNCHECKED: ${tried.map((id) => `\${{ steps.${id}.outputs.unchecked }}`).join("")}\n        run: test -z "$UNCHECKED"\n`;
+        expect(job(t, p).split("night.sh try ").length - 1, `${f} ${p}: each has an id`).toBe(tried.length);
+        expect(tried.length === 0 ? !job(t, p).includes("The check could be made") : job(t, p).trimEnd().endsWith(guard.trimEnd()), `${f} ${p}`).toBe(true);
+        expect(tried.length > 0, `${f} ${p}`).toBe(["pictures", "weight", "lighthouse", "scan"].includes(p));
+      }
       // a step that only fetches is named so: its failure is a broken machine, not a finding (night.sh)
       for (const m of t.matchAll(/^ {6}- (?:uses: \.\/|run: )(.*)$/gmu)) expect(m[0], `${f}: a step without a name`).toBe("");
     }
@@ -503,7 +511,7 @@ describe("the workflows", () => {
     const mutants = job(text("mutation-nightly.yml"), "mutants");
     expect(mutants).toContain("        shard: [1, 2, 3, 4, 5, 6, 7, 8]\n");
     expect(mutants).toContain('run: npm run --silent mutation -- "--shard=$SHARD/8" | tee -a "$GITHUB_STEP_SUMMARY"\n        shell: bash ');
-    expect(job(night, "pictures")).toContain('        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual -- --shard="$SHARD/2"\n');
+    expect(job(night, "pictures")).toContain('        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" scripts/night.sh try npm run web:visual -- --shard="$SHARD/2"\n');
     expect(night, "a whole night is never a choice").not.toMatch(/WEB_AUDIT_PAGES|--small|--pages/u);
   });
 

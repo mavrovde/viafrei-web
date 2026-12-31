@@ -27,7 +27,8 @@ nights follow one another: viafrei-database 00:37, viafrei-mcp 02:47, this one, 
   stops it, because a known fault is not ready: repair it on `main`, repeat the red parts there, and release then. That
   holds until a later run is green, however old the finding is and whatever was cut or cancelled since.
 - **Everything else is a notice** in the summary of the release's job, and the release goes on: a night that never ran,
-  is still running, was cut, was cancelled or lost its machine, a last green night older than 48 hours, an answer GitHub
+  is still running, was cut, was cancelled or lost its machine, a check that could not be made (Lighthouse without a score, a scan without
+  a report: exit 2, after one repeat), a last green night older than 48 hours, an answer GitHub
   does not give.
 
 ```sh

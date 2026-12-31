@@ -14,15 +14,16 @@ cat > "$T/gh" <<'G'
 printf '%s\n' "$*" >> "$T/calls"
 no() { [[ " ${FAIL:-} " != *" $1 "* ]] || exit 1; }
 answer() { local f=$1; shift; while [[ $1 != --jq ]]; do shift; done; jq -r "$2" "$T/$f"; }
+runs() { if [[ $2 == *"status=completed&"* ]]; then jq '.workflow_runs[]? |= select((.status // "completed") == "completed")' "$T/$1" > "$T/ended.json"; else cp "$T/$1" "$T/ended.json"; fi; }
 case "$*" in
   "workflow run "*) no start ;;
   "run download "*) no download; while [[ $1 != -D ]]; do shift; done; mkdir -p "$2"; cp "$T/report.md" "$2/" 2>/dev/null || : ;;
   *"-F milestone="*) no milestone; no write; echo "https://github.com/o/r/issues/1" ;;
   *"/comments "* | *"/issues "* | *"-X PATCH "*) no write; echo "https://github.com/o/r/issues/1" ;;
-  *"status=completed&"*) no runs; w=${2#*/workflows/}; w=${w%%/*}; f=runs.json; echo x >> "$T/asked"; if [[ -e $T/late.json && $(wc -l < "$T/asked") -ge 3 ]]; then f=late.json; fi; [[ -e $T/$w.json ]] && f=$w.json; answer "$f" "$@" ;;
+  *"/runs?branch=main&"*) no runs; w=${2#*/workflows/}; w=${w%%/*}; f=runs.json; echo x >> "$T/asked"; if [[ -e $T/late.json && $(wc -l < "$T/asked") -ge 3 ]]; then f=late.json; fi; [[ -e $T/$w.json ]] && f=$w.json; runs "$f" "$2"; answer ended.json "$@" ;;
   *"/annotations"*) no notes; echo "${NOTE:-The operation was canceled.}" ;;
-  *"/jobs?per_page"*) no jobs; r=${3#*/runs/}; answer "jobs-${r%%/*}.json" "$@" ;;
-  *"/actions/runs/"*) no run; answer "run-${2##*/}.json" "$@" ;;
+  *"/jobs?per_page"*) no jobs; r=${3#*/runs/}; r=${r%%/jobs*}; answer "jobs-${r//\//-}.json" "$@" ;;
+  *"/actions/runs/"*) no run; r=${2#*/runs/}; answer "run-${r//\//-}.json" "$@" ;;
   *"/issues?state=open"*) no issues; answer issues.json "$@" ;;
   *) exit 9 ;;
 esac
@@ -181,24 +182,41 @@ noticed() { said "^::notice::.*$1" && grep -q -- "$1" "$T/summary"; }
 clears() { : > "$T/summary"; run clear; }
 night success 47; clears; r=$?; [[ $r = 0 && ! -s $T/summary ]] && said 'no night has an open fault' && said 'b-nightly.yml: green 47 hours' && ! called '-f ' && ! called 'ci.yml'; check "each night green: a release goes on, and nothing is written" $?
 night failure 1 5 $B; jobs 5 x "Load and faults: soak=success" "Load and faults: spike=failure=go"
-clears; r=$?; [[ $r = 1 ]] && said '^::error::A night of b-nightly.yml found a fault.*-f repeat=5' && said 'finding Load and faults: spike: failure (go)' && said 'a-nightly.yml: green' && grep -q 'found a fault' "$T/summary"; check "a finding in one night of two: refused, with what it is and the way to repeat it" $?
+clears; r=$?; [[ $r = 1 ]] && said '^::error::Run 5 of b-nightly.yml found a fault.*-f repeat=5' && said 'finding Load and faults: spike: failure (go)' && said 'a-nightly.yml: green' && grep -q 'found a fault' "$T/summary"; check "a finding in one night of two: refused, with what it is and the way to repeat it" $?
 night failure 60 5 $B; clears; r=$?; [[ $r = 1 ]] && said 'found a fault' && said 'too old to be repeated' && ! said 'repeat=5'; check "an old finding nobody repaired: refused, with a whole night as the way" $?
 night success 48 5 $B; clears; r=$?; [[ $r = 0 ]] && noticed '48 hours old'; check "a green night that is too old: a notice" $?
 NIGHT_MAX_AGE_HOURS=50 clears; r=$?; [[ $r = 0 && ! -s $T/summary ]]; check "…within a longer NIGHT_MAX_AGE_HOURS none" $?
 NIGHT_MAX_AGE_HOURS=soon run clear; [[ $? = 2 && ! -s $T/calls ]]; check "a limit that is no number is a wrong call" $?
 echo '{"workflow_runs":[]}' > "$T/$B"; clears; r=$?; [[ $r = 0 ]] && noticed 'No night of b-nightly.yml has said anything'; check "a night that never ran, or whose first run is still going: a notice" $?
-called 'status=completed'; check "…for only completed runs are asked for" $?
+jq -n --arg s "$old" '{workflow_runs: [{id: 5, event: "schedule", status: "in_progress", conclusion: null, run_attempt: 1, head_sha: $s, created_at: (now | floor | todateiso8601)}]}' > "$T/$B"
+clears; r=$?; [[ $r = 0 ]] && said 'run 5 is still going' && noticed 'has said anything'; check "…and so is a first run that has not ended" $?
 jq -n '{workflow_runs: [{id: 99, event: "pull_request", conclusion: "failure", created_at: (now | floor | todateiso8601)}]}' > "$T/$B"
 clears; r=$?; [[ $r = 0 ]] && noticed 'has said anything'; check "a pull request's run is no night" $?
 night cancelled 1 5 $B; jobs 5 x "Load and faults: soak=cancelled" "Load and faults: spike=success"
 clears; r=$?; [[ $r = 0 ]] && said "run 5 ended 'cancelled' and found nothing" && noticed 'has said anything'; check "a night that was cancelled: a notice" $?
 night failure 1 5 $B; jobs 5 x "Load and faults: soak=timed_out" "Load and faults: spike=failure=Pull the images of the stack"
 clears; r=$?; [[ $r = 0 ]] && noticed 'has said anything'; check "a night that was cut and lost a machine: a notice" $?
+jobs 5 x "Judged: weight=failure=The check could be made" "Mutation check: mutants=failure=Prepare the next cost file"
+clears; r=$?; [[ $r = 0 ]] && said 'found nothing' && noticed 'has said anything'; check "a check that could not be made and a helper that failed: a notice" $?
 FAIL=jobs clears; r=$?; [[ $r = 0 ]] && noticed 'jobs of run 5 .* could not be read'; check "a red night whose jobs cannot be read: a notice" $?
 # later ID CONCLUSION TITLE: one more run of the second workflow, newer than those there are
 later() { cp "$T/$B" "$T/runs.json"; before "$1" "$2" "$sha" "$3"; cp "$T/runs.json" "$T/$B"; night success 1; }
 night failure 9 5 $B; jobs 5 x "Load and faults: spike=failure=go"; later 6 cancelled x; jobs 6 x "Load and faults: spike=cancelled"
-clears; r=$?; [[ $r = 1 ]] && said "run 6 ended 'cancelled'" && said 'found a fault.*repeat=5'; check "a finding, and a later run that was cut: the fault is still open, refused" $?
+clears; r=$?; [[ $r = 1 ]] && said "run 6 ended 'cancelled'" && said 'Run 5 of b-nightly.yml found a fault.*repeat=6'; check "a finding, and a later run that was cut: the fault is still open, refused" $?
+# the command clear prints, given to plan
+accepted() { local n; n=$(sed -n 's/^::error::.*-f repeat=\([0-9]*\).*/\1/p' "$T/out"); [[ -n $n ]] || return 1; cp "$T/$B" "$T/load-nightly.yml.json"; EVENT=workflow_dispatch REF=o/r/.github/workflows/load-nightly.yml@x REPEAT=$n run plan soak spike; local r=$?; rm "$T/load-nightly.yml.json"; return $r; }
+accepted; r=$?; [[ $r = 0 && $(head -n 1 "$T/out") = run=true ]]; check "…with a command that plan accepts" $?
+night failure 60 5 $B; later 6 cancelled x; clears; r=$?; [[ $r = 1 ]] && said 'Run 5 .*repeat=6'; check "…an old finding with a young run after it: that one is repeated" $?
+accepted; check "…which plan accepts too" $?
+night failure 9 5 $B; later 6 cancelled x
+# rerun ID ATTEMPT: that run is run again and has not ended
+rerun() { jq --argjson id "$1" --argjson n "$2" '.workflow_runs |= map(if .id == $id then . + {status: "in_progress", conclusion: null, run_attempt: $n} else . end)' "$T/$B" > "$T/more.json" && mv "$T/more.json" "$T/$B"; }
+cp "$T/$B" "$T/kept.json"; night failure 1 5 $B; rerun 5 2; jobs 5 x "Load and faults: spike=success"
+echo '{"conclusion":"failure"}' > "$T/run-5-attempts-1.json"; cp "$T/jobs-5.json" "$T/jobs-now.json"; jobs 5 x "Load and faults: spike=failure=go"; mv "$T/jobs-5.json" "$T/jobs-5-attempts-1.json"; mv "$T/jobs-now.json" "$T/jobs-5.json"
+clears; r=$?; [[ $r = 1 ]] && said 'Run 5 .*found a fault.*wait for run 5'; check "a finding whose run is being run again: judged by the attempt before, refused" $?
+FAIL=run clears; r=$?; [[ $r = 0 ]] && noticed 'attempt before could not be read'; check "…which cannot be read: a notice" $?
+echo '{"conclusion":"success"}' > "$T/run-5-attempts-1.json"; clears; r=$?; [[ $r = 0 && ! -s $T/summary ]]; check "…which was green: a release goes on" $?
+mv "$T/kept.json" "$T/$B"; jobs 5 x "Load and faults: spike=failure=go"
 later 7 success "x, repeats run 5"; clears; r=$?; [[ $r = 0 && ! -s $T/summary ]]; check "…until the repeat of its red parts is green" $?
 later 8 failure "x, repeats run 5"; jobs 8 x "What this night runs=failure=The parts of this night"; clears; r=$?; [[ $r = 0 ]]; check "a refused repeat after it does not stop a release" $?
 later 9 failure x; jobs 9 x "What this night runs=success" "Load and faults: soak=failure=go"; clears; [[ $? = 1 ]]; check "a new finding does" $?
@@ -213,5 +231,13 @@ done
 rm "$T"/w/*-nightly.yml; clears; r=$?; [[ $r = 0 ]] && noticed 'holds no night workflow'; check "no night workflow: a notice" $?
 run other; [[ $? = 2 && ! -s $T/calls ]]; check "another word is a wrong call" $?
 
+# --- try
+for n in 0 1 2 3; do
+  : > "$T/output"; GITHUB_OUTPUT=$T/output bash "$S" try bash -c "exit $n" > "$T/out" 2> "$T/err"; r=$?
+  if [[ $n = 2 ]]; then [[ $r = 0 && $(cat "$T/output") = unchecked=true ]] && said '::warning::the check could not be made'; else [[ $r = "$n" && ! -s $T/output ]]; fi
+  check "a check that ends with $n" $?
+done
+bash "$S" try > "$T/out" 2> "$T/err"; [[ $? = 2 ]]; check "try without a command is a wrong call" $?
+
 echo "night.test.sh: $pass passed, $fail failed"
-[[ $fail -eq 0 && $pass -ge 102 ]]
+[[ $fail -eq 0 && $pass -ge 114 ]]

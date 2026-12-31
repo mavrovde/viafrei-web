@@ -19,7 +19,7 @@
  *      hang says within the two-second ceiling that nobody can tell now what
  *      it finds: its own page, a 503 with Retry-After (`features/search/page.ts`).
  * Exit 1 names the case over its bound; exit 2 is "could not check" (no
- * answer at all, or fewer samples than asked).
+ * answer at all, or fewer samples than asked); a case over its bound outranks it.
  *
  *   npm run build -w @viafrei/web && npx tsx packages/web/scripts/latency.ts
  */
@@ -81,7 +81,7 @@ async function suggestRound(port: number): Promise<{ readonly ms: number[]; read
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const lines: string[] = [];
   let code: 0 | 1 | 2 = 0;
-  const fail = (m: string): void => { lines.push(`✗ ${m}`); code = code === 2 ? 2 : 1; };
+  const fail = (m: string): void => { lines.push(`✗ ${m}`); code = 1; };
   try {
     // 1. healthy
     const healthy = await startApiStandIn();
@@ -93,7 +93,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       ms.push(r.ms);
     }
     s1.kill(); await healthy.close();
-    if (ms.length !== N) { code = 2; lines.push(`✗ latency: could not check — ${ms.length} of ${N} samples`); }
+    if (ms.length !== N) { if (code === 0) code = 2; lines.push(`✗ latency: could not check — ${ms.length} of ${N} samples`); }
     const q = p95(ms);
     lines.push(`  healthy: ${N} requests, p95 ${q.toFixed(0)} ms (bound ${P95_MAX_MS})`);
     if (q > P95_MAX_MS) fail(`p95 ${q.toFixed(0)} ms > ${P95_MAX_MS} ms`);
@@ -124,7 +124,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const s4 = await startShell(18984, { VIAFREI_API_URL: h4.url });
     const fast = await suggestRound(18984);
     s4.kill(); await h4.close();
-    if (fast.ms.length !== N) { code = 2; lines.push(`✗ latency: could not check — ${fast.ms.length} of ${N} suggestion samples`); }
+    if (fast.ms.length !== N) { if (code === 0) code = 2; lines.push(`✗ latency: could not check — ${fast.ms.length} of ${N} suggestion samples`); }
     const q4 = p95(fast.ms);
     lines.push(`  suggest: ${N} POSTs, p95 ${q4.toFixed(0)} ms (bound ${P95_MAX_MS}), ${fast.bad} not a 200`);
     if (q4 > P95_MAX_MS || fast.bad > 0) fail(`suggest p95 ${q4.toFixed(0)} ms / ${fast.bad} not a 200`);
@@ -139,7 +139,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     lines.push(`  search page, API hanging: HTTP ${cold.status} (Retry-After ${cold.retryAfter}) in ${cold.ms.toFixed(0)} ms (bound ${SEARCH_COLD_MAX_MS})`);
     if (cold.status !== 503 || !(cold.retryAfter > 0) || !cold.body.includes("ss-none") || cold.ms > SEARCH_COLD_MAX_MS) fail(`the cold search page over a hanging API took ${cold.ms.toFixed(0)} ms / HTTP ${cold.status}`);
   } catch (e) {
-    code = 2;
+    if (code === 0) code = 2;
     lines.push(`✗ latency: could not check — ${(e as Error).message}`);
   }
   for (const l of lines) console.log(l);

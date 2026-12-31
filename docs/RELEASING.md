@@ -160,7 +160,7 @@ Everything is verified locally before the single push, and nothing is pushed to 
 |---|---|---|
 | CI | `pull_request` and `push` to `main`; `workflow_dispatch` | first the `Changes` job (`scripts/changes.sh`): when every changed file is prose, every other job is skipped. Otherwise every job, the unit tests in four shards; on `main` only for a release's merge (`chore: release X.Y.Z`), its unit shards spared when the same tree is tested. No browser check: that is Pre-release |
 | Security | the same | the same `Changes` job, then CodeQL, the licences, gitleaks; dependency review on a pull request; on `main` only for a release's merge |
-| Pre-release | `workflow_dispatch` on a branch; a pull request that changes the workflow itself | the browser tests (up to ten machines) and the pictures (two) of the pages that changed since the last release. Nothing published |
+| Pre-release | `workflow_dispatch` on a branch; a pull request that changes the workflow itself | the browser tests (up to sixteen machines) and the pictures (two) of the pages that changed since the last release. Nothing published |
 | Pages nightly, Mutation nightly | every night; `workflow_dispatch` | everything heavy ([What runs at night](nights.md)). A red night opens one issue; what it found stops every release until it is repaired |
 | Pictures | `workflow_dispatch` on a branch | records the pictures of the pages it is given, to be committed |
 | Release Please | `workflow_run` of CI and Security on `main`, `workflow_dispatch` | the release pull request, the draft, the tag |
