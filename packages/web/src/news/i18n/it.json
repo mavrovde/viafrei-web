@@ -49,6 +49,11 @@
     "body": "Nuovi sono i punti di ricarica di Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP e altri, spesso con l’indicazione libero o occupato. Ogni stato riporta la sua ora; se è vecchio, viene detto.",
     "ask": "Quali stazioni di ricarica nel centro di Lipsia sono libere adesso?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "Le pagine rispondono «occupato» molto meno spesso",
+    "body": "Di recente alcune pagine, a ondate, mostravano solo l’avviso che ViaFrei era sovraccarico. Il 31 dicembre abbiamo trovato una causa e l’abbiamo corretta; da allora succede molto meno spesso. Non possiamo escluderlo del tutto.",
+    "ask": "Com’è la situazione sulla A3 in questo momento?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "Quello che manca viene detto",
     "body": "Se una scheda non è riuscita a caricare un dato, ora lo dice, invece di sembrare vuota come se non ci fosse nulla. I vecchi indirizzi delle pagine su carburante e ricarica portano alla pagina attuale; se una pagina non esiste più, è scritto lì.",

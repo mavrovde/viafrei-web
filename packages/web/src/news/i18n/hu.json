@@ -49,6 +49,11 @@
     "body": "Újak többek között a Stadtwerke Leipzig, a Virta, az EVRY, a LADE és a PUMP töltőpontjai, gyakran azzal, hogy szabadok vagy foglaltak. Minden állapotnál ott az időpont; ha régi, az is ott áll.",
     "ask": "Mely töltőállomások szabadok most Lipcse belvárosában?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "Az oldalak jóval ritkábban utasítanak el",
+    "body": "Az utóbbi időben egyes oldalak hullámokban csak azt az üzenetet mutatták, hogy a ViaFrei túlterhelt. December 31-én megtaláltunk és elhárítottunk egy okot; azóta ez jóval ritkábban fordul elő. Teljesen kizárni nem tudjuk.",
+    "ask": "Milyen most a helyzet az A3-on?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "Megmondjuk, mi hiányzik",
     "body": "Ha egy kártya nem tudott betölteni valamit, most megmondja, ahelyett hogy üresnek látszana, mintha nem volna semmi. A tankolási és töltési oldalak régebbi címei a mostani oldalra vezetnek; ha egy oldal már nem létezik, ez áll ott.",

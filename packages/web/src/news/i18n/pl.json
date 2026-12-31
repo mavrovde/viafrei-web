@@ -49,6 +49,11 @@
     "body": "Nowe są punkty ładowania między innymi Stadtwerke Leipzig, Virta, EVRY, LADE i PUMP, często z informacją, czy są wolne, czy zajęte. Każdy stan ma swoją godzinę; jeśli jest stary, to też jest napisane.",
     "ask": "Które stacje ładowania w centrum Lipska są teraz wolne?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "Strony wyraźnie rzadziej odmawiają",
+    "body": "Ostatnio niektóre strony falami pokazywały tylko komunikat, że ViaFrei jest przeciążone. 31 grudnia znaleźliśmy jedną przyczynę i ją usunęliśmy; od tego czasu zdarza się to wyraźnie rzadziej. Całkiem wykluczyć tego nie możemy.",
+    "ask": "Jaka jest teraz sytuacja na A3?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "Mówimy, czego brakuje",
     "body": "Jeśli karta nie mogła wczytać jakiejś informacji, teraz to mówi, zamiast wyglądać na pustą, jakby nic nie było. Starsze adresy stron o tankowaniu i ładowaniu prowadzą do obecnej strony; jeśli strony już nie ma, jest to tam napisane.",

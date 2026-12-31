@@ -49,6 +49,11 @@
     "body": "Noi sunt punctele de încărcare ale Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP și altele, adesea cu mențiunea dacă sunt libere sau ocupate. Fiecare stare are ora ei; dacă este veche, se spune și asta.",
     "ask": "Ce stații de încărcare din centrul orașului Leipzig sunt libere acum?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "Paginile refuză mult mai rar",
+    "body": "În ultima vreme, unele pagini afișau în valuri doar mesajul că ViaFrei este supraîncărcat. Pe 31 decembrie am găsit o cauză și am remediat-o; de atunci se întâmplă mult mai rar. Nu putem exclude complet acest lucru.",
+    "ask": "Care este situația pe A3 acum?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "Ce lipsește este spus",
     "body": "Dacă un card nu a putut încărca o informație, acum o spune, în loc să pară gol, ca și cum nu ar fi nimic. Adresele mai vechi ale paginilor despre carburant și încărcare duc la pagina actuală; dacă o pagină nu mai există, acest lucru este scris acolo.",
