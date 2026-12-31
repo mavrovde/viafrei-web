@@ -33,10 +33,13 @@
 #              - red otherwise, cancelled by hand, or in a run that is a repeat: one issue, or a comment in the open one,
 #                with the jobs, the head of the report (artifact REPORT_ARTIFACT, file REPORT_FILE) and the command that
 #                repeats the parts. Exit 1.
-#   clear    a release asks, and it waits for no run. For every night workflow of this checkout the newest completed run on
-#            main must have passed and be younger than NIGHT_MAX_AGE_HOURS (48: one night may be missed, two may not). A
-#            red night therefore stops every release until a night, or the repeat of its red parts, is green. An answer
-#            that cannot be read, and a workflow that never ran, are refusals.
+#   clear    a release asks. It goes out when it is ready, and the nights are its insurance: only a FAULT a night found and
+#            nobody is seen to have repaired stops it (exit 1). For every night workflow of this checkout the completed runs
+#            on main are asked, the newest first, up to the first that says something: a green one is enough, one with a
+#            finding stops the release until its repeat, or a night, is green, however old it is. A run that was cut,
+#            cancelled or lost its machine says nothing, so the one before it is asked. That no run says anything, that the
+#            last green one is older than NIGHT_MAX_AGE_HOURS (48), and that GitHub's answer cannot be read are notices,
+#            in the job's summary too, and the release goes on.
 # A repeat that plan refused judged nothing: it is passed over wherever the newest run is asked for.
 #
 # Needs GH_REPO, GH_TOKEN (plan, collect, since and clear: actions: read; report: actions: write, checks: read and issues: write), GITHUB_SHA and,
@@ -58,6 +61,7 @@ REPORT_STEP='Close the issue of a green night, repeat what was cut, report what 
 # any failed step was cut or lost its machine. Every other failed step is a finding. GitHub calls an unnamed command
 # "Run <its first line>", which can look like an action: in a night workflow every command has a name.
 BROKEN="^(Set up job\$|Set up runner\$|Initialize containers\$|Complete job\$|Post |Run [A-Za-z0-9_.-]+/|Pull |Upload SARIF |Every needed job passed\$|The parts of this night\$|$REPORT_STEP\$)"
+A_NIGHT='^[0-9]+ [a-z_]+ -?[0-9]+ [0-9a-f]{40} (true|false)$' # a line of nights
 usage="usage: GH_REPO=owner/name GITHUB_SHA=<commit> $0 COMMAND
   plan PART... | collect DIR PART... | since PART | report | clear"
 wrong() { echo "$usage" >&2; exit 2; }
@@ -73,15 +77,22 @@ if [[ $1 != clear ]]; then
   TITLE="The night is red: $GITHUB_WORKFLOW"
 fi
 
-# newest WORKFLOW: "id conclusion hours sha" of its newest completed run on main that judged anything, or none. Only a night
-# of this repository counts: a pull request from a fork's own main is listed under branch=main too.
+# nights WORKFLOW: "id conclusion hours sha again" of its completed runs on main, the newest first, or none; again says
+# whether the run repeats another. Only a night of this repository counts: a pull request from a fork's own main is listed
+# under branch=main too.
+nights() {
+  local workflow=$1
+  "$GH" api "repos/$GH_REPO/actions/workflows/$workflow/runs?branch=main&status=completed&per_page=100" \
+    --jq 'if (.workflow_runs | type) != "array" then "unreadable" else [.workflow_runs[] | select(.event == "schedule" or .event == "workflow_dispatch")] | if . == [] then "none" else .[] | "\(.id) \(.conclusion) \((now - (.created_at | fromdateiso8601)) / 3600 | floor) \(.head_sha) \((.display_title // "") | test(" repeats run [0-9]+$"))" end end'
+}
+
+# newest WORKFLOW: "id conclusion hours sha" of the newest of them that judged anything, or none.
 newest() {
   local got id conclusion hours sha again planned
-  got=$("$GH" api "repos/$GH_REPO/actions/workflows/$1/runs?branch=main&status=completed&per_page=100" \
-    --jq 'if (.workflow_runs | type) != "array" then "unreadable" else [.workflow_runs[] | select(.event == "schedule" or .event == "workflow_dispatch")] | if . == [] then "none" else .[] | "\(.id) \(.conclusion) \((now - (.created_at | fromdateiso8601)) / 3600 | floor) \(.head_sha) \((.display_title // "") | test(" repeats run [0-9]+$"))" end end') || return 1
+  got=$(nights "$1") || return 1
   while read -r id conclusion hours sha again; do
     [[ $id != none ]] || break
-    [[ "$id $conclusion $hours $sha $again" =~ ^[0-9]+\ [a-z_]+\ -?[0-9]+\ [0-9a-f]{40}\ (true|false)$ ]] || return 1
+    [[ "$id $conclusion $hours $sha $again" =~ $A_NIGHT ]] || return 1
     if [[ $again == true && $conclusion != success ]]; then
       planned=$("$GH" api --paginate "repos/$GH_REPO/actions/runs/$id/jobs?per_page=100" --jq ".jobs[] | select(.name == \"$PLAN_JOB\") | .conclusion") || return 1
       if [[ $planned != success ]]; then echo "run $id is a repeat that was refused: passed over" >&2; continue; fi
@@ -285,7 +296,7 @@ report() {
       echo "::warning::the repeat could not be started, so an issue says it"
     fi
   fi
-  body="The night of commit $GITHUB_SHA is red. No release goes out until it is green.
+  body="The night of commit $GITHUB_SHA is red. A finding stops every release until its repeat is green; what was only cut stops none.
 
 $link
 
@@ -319,35 +330,46 @@ ${text:0:20000}"
   refuse "the night is red"
 }
 
+# tell KIND TEXT: a notice or an error of clear, in the log and in the summary of the job.
+tell() {
+  local kind=$1 text=$2
+  echo "::$kind::$text"
+  if [[ -n ${GITHUB_STEP_SUMMARY:-} ]]; then echo "- $text" >> "$GITHUB_STEP_SUMMARY"; fi
+}
+
+# judged WORKFLOW: does what its nights say let a release go on? 1 when a fault is open.
+judged() {
+  local name=$1 got id conclusion hours sha again found link unread="so nobody knows what the night says. The release goes on"
+  got=$(nights "$name") || { tell notice "The runs of $name on main could not be read, $unread"; return 0; }
+  while read -r id conclusion hours sha again; do
+    [[ $id != none ]] || break
+    [[ "$id $conclusion $hours $sha $again" =~ $A_NIGHT ]] || { tell notice "The runs of $name on main could not be read, $unread"; return 0; }
+    link="$SERVER/$GH_REPO/actions/runs/$id"
+    if [[ $conclusion == success ]]; then
+      if [[ $hours -lt $NIGHT_MAX_AGE_HOURS ]]; then echo "$name: green $hours hours ago"; return 0; fi
+      tell notice "The last green night of $name is $hours hours old: the nights do not run as they should. The release goes on ($link)"
+      return 0
+    fi
+    found=$(trouble "$id") || { tell notice "The jobs of run $id of $name could not be read, $unread ($link)"; return 0; }
+    if grep '^finding ' <<<"$found"; then
+      again="gh workflow run $name --ref main -f repeat=$id"
+      [[ $hours -lt $NIGHT_MAX_AGE_HOURS ]] || again="gh workflow run $name --ref main (a run of $hours hours is too old to be repeated)"
+      tell error "A night of $name found a fault, and no later one is green: no release goes out with a known fault. Repair it on main, then $again, and when that is green start this job again ($link)"
+      return 1
+    fi
+    echo "$name: run $id ended '$conclusion' and found nothing: cut, cancelled or without its machine ($link)"
+  done <<<"$got"
+  tell notice "No night of $name has said anything on main yet. The release goes on"
+}
+
 clear() {
-  local file name got id conclusion hours failed=0 asked=0
+  local file failed=0
   for file in "$WORKFLOWS"/*-nightly.yml; do
-    [[ -e $file ]] || refuse "$WORKFLOWS holds no night workflow: nobody knows what the nights say"
-    name=${file##*/}
-    asked=$((asked + 1))
-    if ! got=$(newest "$name"); then
-      echo "::error::the runs of $name on main could not be read, so nobody knows what the night says: start this job again"
-      failed=1
-      continue
-    fi
-    if [[ $got == none ]]; then
-      echo "::error::$name has never run on main. Start it by hand, gh workflow run $name --ref main, and when it is green start this job again"
-      failed=1
-      continue
-    fi
-    read -r id conclusion hours _ <<<"$got"
-    if [[ $conclusion != success ]]; then
-      echo "::error::the newest run of $name on main ended '$conclusion': a red night stops every release. Repair it on main, then gh workflow run $name --ref main -f repeat=$id, and when that is green start this job again ($SERVER/$GH_REPO/actions/runs/$id)"
-      failed=1
-    elif [[ $hours -ge $NIGHT_MAX_AGE_HOURS ]]; then
-      echo "::error::the newest run of $name on main is $hours hours old, and the limit is $NIGHT_MAX_AGE_HOURS: the nights do not run. Start it by hand, gh workflow run $name --ref main, and when it is green start this job again ($SERVER/$GH_REPO/actions/runs/$id)"
-      failed=1
-    else
-      echo "$name: green $hours hours ago"
-    fi
+    [[ -e $file ]] || { tell notice "$WORKFLOWS holds no night workflow. The release goes on"; return; }
+    judged "${file##*/}" || failed=1
   done
   [[ $failed -eq 0 ]] || exit 1
-  echo "all $asked night workflows are green"
+  echo "no night has an open fault"
 }
 
 command=$1

@@ -14,12 +14,13 @@ a Conventional Commit lands on main
 the release pull request is finished: its lastmod map is committed (below)
   -> gh workflow run pre-release.yml --ref <its branch>: the browser tests and the pictures of the pages
      that changed since the last release (under 5 minutes)
-merge of the release pull request into main, once that run is green and no night is red (docs/nights.md)
+merge of the release pull request into main, once that run is green and no night has an open fault (docs/nights.md)
   -> CI and Security succeed on that commit (the newest run of each, a push to main), and every
      required job of each ran and passed: a run of skipped jobs concludes success too, so the run
      alone is not evidence (scripts/ci-gate.sh reads its jobs)
   -> the pre-release run passed on exactly this commit's tree (scripts/pre-release-passed.sh)
-  -> no night is red, and none is older than 48 hours (scripts/night.sh clear)
+  -> no night found a fault that is still open; a missing, old or cut night is only a notice
+     (scripts/night.sh clear)
   -> a draft GitHub release, then the annotated tag vX.Y.Z on that commit
      (all of it checked first; an existing tag is refused, never moved)
   -> release.yml, started on that tag:
@@ -129,8 +130,9 @@ A version tag is never reused, moved or deleted:
 - **The tag job or the gate found no green pre-release run on the tree:** nothing was tagged or built. Run
   `gh workflow run pre-release.yml --ref main` while `main` still stands at the release commit (else push a branch at
   that commit and name it), wait until it is green, then `gh run rerun <run-id> --failed`.
-- **A night is red** (the tag job refuses and names the run, before the tag exists). What was at fault decides:
-  - *Only a test or a picture, or the machine.* Repair it on `main`, repeat the red parts there
+- **A night found a fault** (the tag job refuses and names the run, before the tag exists; a night that was only cut
+  stops nothing). What was at fault decides:
+  - *Only a test or a picture.* Repair it on `main`, repeat the red parts there
     ([What runs at night](nights.md)), and once that is green `gh run rerun <run-id> --failed`, as long as only the test
     was repaired since: then the site of the release commit is the one the night passed.
   - *The site.* Do not run the job again: it would tag the old commit, with the fault in it, behind a green gate. A pull
@@ -159,7 +161,7 @@ Everything is verified locally before the single push, and nothing is pushed to 
 | CI | `pull_request` and `push` to `main`; `workflow_dispatch` | first the `Changes` job (`scripts/changes.sh`): when every changed file is prose, every other job is skipped. Otherwise every job, the unit tests in four shards; on `main` only for a release's merge (`chore: release X.Y.Z`), its unit shards spared when the same tree is tested. No browser check: that is Pre-release |
 | Security | the same | the same `Changes` job, then CodeQL, the licences, gitleaks; dependency review on a pull request; on `main` only for a release's merge |
 | Pre-release | `workflow_dispatch` on a branch; a pull request that changes the workflow itself | the browser tests (up to ten machines) and the pictures (two) of the pages that changed since the last release. Nothing published |
-| Pages nightly, Mutation nightly | every night; `workflow_dispatch` | everything heavy ([What runs at night](nights.md)). A red night opens one issue and stops every release |
+| Pages nightly, Mutation nightly | every night; `workflow_dispatch` | everything heavy ([What runs at night](nights.md)). A red night opens one issue; what it found stops every release until it is repaired |
 | Pictures | `workflow_dispatch` on a branch | records the pictures of the pages it is given, to be committed |
 | Release Please | `workflow_run` of CI and Security on `main`, `workflow_dispatch` | the release pull request, the draft, the tag |
 | Release | `push` of a `v*` tag, `workflow_dispatch` on a tag | the gate, the publish, the verification, the tags, the release page |

@@ -11,8 +11,8 @@
 # Which pages: scripts/changed-pages.ts asks what the files changed since the last release reach, and says so in the
 # run's summary. What reaches every page has the small set, one page of every kind, on a phone and on a desktop, light
 # and dark. All pages in all tests, all pictures, the page weight, the latency, Lighthouse, the scan of the running
-# container and the catalogues' mutants run once a night (pages-nightly.yml, mutation-nightly.yml), and a red night
-# stops the release as a red run here does.
+# container and the catalogues' mutants run once a night (pages-nightly.yml, mutation-nightly.yml), and a fault
+# they found stops the release as a red run here does.
 #
 # A pull request that changes this file runs it too, so the workflow proves itself before it is merged; such a run is no
 # evidence for a release (the event is not a dispatch). The jobs read no private image and hold no secret; the only cache
@@ -64,11 +64,11 @@ jobs:
         id: choice
         run: node scripts/changed-pages.ts
       # said here, before anybody merges; the tag is refused for it (release-please.yml)
-      - name: Whether a night is red, as a warning
+      - name: Whether a night has an open fault, as a warning
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: scripts/night.sh clear || echo "::warning::a release of this branch would be refused now, a night on main is red or missing (docs/nights.md)"
+        run: scripts/night.sh clear || echo "::warning::a release of this branch would be refused now, a night on main found a fault (docs/nights.md)"
 
   web-e2e:
     name: Web browser suite

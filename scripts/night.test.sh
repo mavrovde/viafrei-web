@@ -175,26 +175,43 @@ unset RESULTS RUN REPEAT
 # --- clear
 mkdir "$T/w"; touch "$T/w/a-nightly.yml" "$T/w/b-nightly.yml" "$T/w/ci.yml"
 export NIGHT_WORKFLOWS=$T/w REF=
-night success 47; run clear; r=$?; [[ $r = 0 ]] && said 'all 2 night workflows are green' && ! called '-f ' && ! called 'ci.yml'; check "each night green: a release goes on, and nothing is written" $?
-night failure 1 5 b-nightly.yml.json; run clear; r=$?; [[ $r = 1 ]] && said "b-nightly.yml on main ended 'failure'.*-f repeat=5" && said 'a-nightly.yml: green'; check "one red night of two: refused, with the way to repeat it" $?
-night cancelled 1 5 b-nightly.yml.json; run clear; [[ $? = 1 ]]; check "a night that was cut: refused" $?
-night success 48 5 b-nightly.yml.json; run clear; r=$?; [[ $r = 1 ]] && said '48 hours old, and the limit is 48'; check "a green night that is too old: refused" $?
-NIGHT_MAX_AGE_HOURS=50 run clear; [[ $? = 0 ]]; check "…within a longer NIGHT_MAX_AGE_HOURS it is not" $?
+export GITHUB_STEP_SUMMARY=$T/summary
+B=b-nightly.yml.json
+noticed() { said "^::notice::.*$1" && grep -q -- "$1" "$T/summary"; }
+clears() { : > "$T/summary"; run clear; }
+night success 47; clears; r=$?; [[ $r = 0 && ! -s $T/summary ]] && said 'no night has an open fault' && said 'b-nightly.yml: green 47 hours' && ! called '-f ' && ! called 'ci.yml'; check "each night green: a release goes on, and nothing is written" $?
+night failure 1 5 $B; jobs 5 x "Load and faults: soak=success" "Load and faults: spike=failure=go"
+clears; r=$?; [[ $r = 1 ]] && said '^::error::A night of b-nightly.yml found a fault.*-f repeat=5' && said 'finding Load and faults: spike: failure (go)' && said 'a-nightly.yml: green' && grep -q 'found a fault' "$T/summary"; check "a finding in one night of two: refused, with what it is and the way to repeat it" $?
+night failure 60 5 $B; clears; r=$?; [[ $r = 1 ]] && said 'found a fault' && said 'too old to be repeated' && ! said 'repeat=5'; check "an old finding nobody repaired: refused, with a whole night as the way" $?
+night success 48 5 $B; clears; r=$?; [[ $r = 0 ]] && noticed '48 hours old'; check "a green night that is too old: a notice" $?
+NIGHT_MAX_AGE_HOURS=50 clears; r=$?; [[ $r = 0 && ! -s $T/summary ]]; check "…within a longer NIGHT_MAX_AGE_HOURS none" $?
 NIGHT_MAX_AGE_HOURS=soon run clear; [[ $? = 2 && ! -s $T/calls ]]; check "a limit that is no number is a wrong call" $?
-echo '{"workflow_runs":[]}' > "$T/b-nightly.yml.json"; run clear; r=$?; [[ $r = 1 ]] && said 'b-nightly.yml has never run on main'; check "a workflow that never ran: refused" $?
-jq -n '{workflow_runs: [{id: 99, event: "pull_request", conclusion: "success", created_at: (now | floor | todateiso8601)}]}' > "$T/b-nightly.yml.json"
-run clear; r=$?; [[ $r = 1 ]] && said 'has never run on main'; check "a pull request's green run is no night" $?
-echo '{"message":"Not Found"}' > "$T/b-nightly.yml.json"; run clear; r=$?; [[ $r = 1 ]] && said 'could not be read'; check "an answer without runs is not read as none: refused" $?
-echo '{"workflow_runs":[{"id": 88, "event": "schedule", "conclusion":"success"}]}' > "$T/b-nightly.yml.json"; run clear; [[ $? = 1 ]]; check "a run without its time: refused" $?
-FAIL=runs run clear; [[ $? = 1 ]]; check "runs that cannot be read: refused" $?
-night success 1; before 90 failure "$sha" "Load nightly, repeats run 88"; cp "$T/runs.json" "$T/b-nightly.yml.json"; jobs 90 x "What this night runs=failure=The parts of this night"
-run clear; [[ $? = 0 ]]; check "a refused repeat of a green night does not stop a release" $?
-jobs 90 x "What this night runs=success" "Load and faults: soak=failure=go"; run clear; [[ $? = 1 ]]; check "a red one does" $?
+echo '{"workflow_runs":[]}' > "$T/$B"; clears; r=$?; [[ $r = 0 ]] && noticed 'No night of b-nightly.yml has said anything'; check "a night that never ran, or whose first run is still going: a notice" $?
+called 'status=completed'; check "…for only completed runs are asked for" $?
+jq -n '{workflow_runs: [{id: 99, event: "pull_request", conclusion: "failure", created_at: (now | floor | todateiso8601)}]}' > "$T/$B"
+clears; r=$?; [[ $r = 0 ]] && noticed 'has said anything'; check "a pull request's run is no night" $?
+night cancelled 1 5 $B; jobs 5 x "Load and faults: soak=cancelled" "Load and faults: spike=success"
+clears; r=$?; [[ $r = 0 ]] && said "run 5 ended 'cancelled' and found nothing" && noticed 'has said anything'; check "a night that was cancelled: a notice" $?
+night failure 1 5 $B; jobs 5 x "Load and faults: soak=timed_out" "Load and faults: spike=failure=Pull the images of the stack"
+clears; r=$?; [[ $r = 0 ]] && noticed 'has said anything'; check "a night that was cut and lost a machine: a notice" $?
+FAIL=jobs clears; r=$?; [[ $r = 0 ]] && noticed 'jobs of run 5 .* could not be read'; check "a red night whose jobs cannot be read: a notice" $?
+# later ID CONCLUSION TITLE: one more run of the second workflow, newer than those there are
+later() { cp "$T/$B" "$T/runs.json"; before "$1" "$2" "$sha" "$3"; cp "$T/runs.json" "$T/$B"; night success 1; }
+night failure 9 5 $B; jobs 5 x "Load and faults: spike=failure=go"; later 6 cancelled x; jobs 6 x "Load and faults: spike=cancelled"
+clears; r=$?; [[ $r = 1 ]] && said "run 6 ended 'cancelled'" && said 'found a fault.*repeat=5'; check "a finding, and a later run that was cut: the fault is still open, refused" $?
+later 7 success "x, repeats run 5"; clears; r=$?; [[ $r = 0 && ! -s $T/summary ]]; check "…until the repeat of its red parts is green" $?
+later 8 failure "x, repeats run 5"; jobs 8 x "What this night runs=failure=The parts of this night"; clears; r=$?; [[ $r = 0 ]]; check "a refused repeat after it does not stop a release" $?
+later 9 failure x; jobs 9 x "What this night runs=success" "Load and faults: soak=failure=go"; clears; [[ $? = 1 ]]; check "a new finding does" $?
+echo '{"message":"Not Found"}' > "$T/$B"; clears; r=$?; [[ $r = 0 ]] && noticed 'runs of b-nightly.yml on main could not be read'; check "an answer without runs: a notice" $?
+echo '{"workflow_runs":[{"id": 88, "event": "schedule", "conclusion":"success"}]}' > "$T/$B"; clears; r=$?; [[ $r = 0 ]] && noticed 'could not be read'; check "a run without its time: a notice" $?
+FAIL=runs clears; r=$?; [[ $r = 0 ]] && noticed 'runs of a-nightly.yml on main could not be read'; check "runs that cannot be read: a notice" $?
+night failure 1 5 a-nightly.yml.json; jobs 5 x "Load and faults: spike=failure=go"; clears; r=$?; [[ $r = 1 ]] && noticed 'runs of b-nightly.yml'; check "…and they hide no finding of the other night" $?
+rm "$T/a-nightly.yml.json"
 for f in "$here"/../.github/workflows/*-nightly.yml; do
   : > "$T/out"; grep -qx '    name: What this night runs' "$f" && grep -qx '        name: The parts of this night' "$f" && grep -qx '      - name: Close the issue of a green night, repeat what was cut, report what is red' "$f"; check "${f##*/} has the names this script goes by" $?
 done
-rm "$T"/w/*-nightly.yml; run clear; r=$?; [[ $r = 1 ]] && said 'holds no night workflow'; check "no night workflow: refused" $?
+rm "$T"/w/*-nightly.yml; clears; r=$?; [[ $r = 0 ]] && noticed 'holds no night workflow'; check "no night workflow: a notice" $?
 run other; [[ $? = 2 && ! -s $T/calls ]]; check "another word is a wrong call" $?
 
 echo "night.test.sh: $pass passed, $fail failed"
-[[ $fail -eq 0 && $pass -ge 95 ]]
+[[ $fail -eq 0 && $pass -ge 102 ]]
