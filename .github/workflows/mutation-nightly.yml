@@ -1,0 +1,146 @@
+# Do the tests notice a wrong decision? Once a night, every mutant of the modules that decide what is shown must make a test
+# fail (packages/web/scripts/mutation/, CONTRIBUTING.md). One that lives is an annotation at its file and line, and red.
+# No pull request waits for it: npm run mutation -- <module> judges a changed one before the push.
+# scripts/night.sh says what a night runs and what becomes of a red one (docs/nights.md); every workflow named
+# *-nightly.yml goes by it:
+#   - by schedule on main, left out when the commit passed already, and by hand:
+#       gh workflow run mutation-nightly.yml --ref main
+#   - what was cut by its time limit or lost its machine is repeated once by itself;
+#   - a red night opens one issue, or comments it while it is open, and stops every release until it is green. Repair it
+#     on main, then repeat its red parts there:
+#       gh workflow run mutation-nightly.yml --ref main -f repeat=<id of the run>
+# When: docs/nights.md. Two crons, for GitHub counts in UTC; in the days between a change of the clocks and the next month
+# the night is an hour off.
+name: Mutation nightly
+run-name: Mutation nightly${{ inputs.repeat && format(', repeats run {0}', inputs.repeat) || '' }}
+
+on:
+  schedule:
+    - cron: "7 3 * 1-3,11,12 *" # UTC, November to March
+    - cron: "7 2 * 4-10 *" # UTC, April to October
+  workflow_dispatch:
+    inputs:
+      repeat:
+        description: The id of the red run whose failed parts are run again; empty for a whole night
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-nightly
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 26.13.1 # the Node of the image (Dockerfile)
+
+jobs:
+  question:
+    name: What this night runs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # the earlier runs of this workflow
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      parts: ${{ steps.plan.outputs.parts }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            scripts
+      - id: plan
+        name: The parts of this night
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          REPEAT: ${{ inputs.repeat }}
+        shell: bash # with pipefail
+        run: scripts/night.sh plan mutants catalogues | tee -a "$GITHUB_OUTPUT"
+
+  # The shards are disjoint and together every module of the scope (packages/web/scripts/mutation/check.ts).
+  mutants:
+    name: "Mutation shard ${{ matrix.shard }}: mutants"
+    needs: question
+    if: contains(needs.question.outputs.parts, '"mutants"')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Pull the packages
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Pull the pinned database's files
+        run: npm run pinned
+      - name: The mutants of this part
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: npm run --silent mutation -- "--shard=$SHARD/8" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash # with pipefail: the check's own exit code is the step's
+
+  # The proof that the catalogue parity sweep can say no: five mutants per catalogue, every catalogue.
+  catalogues:
+    name: "Catalogue parity mutants: catalogues"
+    needs: question
+    if: contains(needs.question.outputs.parts, '"catalogues"')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Pull the packages
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      # Exits 1 on a survivor and 2 on a red unmutated control, so neither reads as a pass.
+      - name: Every catalogue parity mutant
+        run: bash scripts/web-i18n-mutation.sh
+
+  report:
+    name: Report the night
+    needs: [question, mutants, catalogues]
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # the jobs of this run, and the one repeat of what was cut
+      checks: read # whether somebody cancelled it
+      issues: write # one issue, a comment in it, its end
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            scripts
+      - name: Close the issue of a green night, repeat what was cut, report what is red
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          REPEAT: ${{ inputs.repeat }}
+          RUN: ${{ needs.question.outputs.run }}
+          RESULTS: question=${{ needs.question.result }} mutants=${{ needs.mutants.result }} catalogues=${{ needs.catalogues.result }}
+          ASSIGNEE: mavrovde
+        run: scripts/night.sh report

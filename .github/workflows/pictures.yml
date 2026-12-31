@@ -1,0 +1,71 @@
+# Records the pictures of the pages a change was meant to change, as this Linux renders them:
+#
+#   gh workflow run pictures.yml --ref <branch> -f pages=news,station     # the kinds of packages/web/e2e/pages-tested.json
+#   gh workflow run pictures.yml --ref <branch> -f pages=all
+#   gh run download <id> --dir recorded, then copy the PNGs into packages/web/e2e/__screenshots__/linux/ and look at each
+#
+# It compares nothing and is no evidence for a release. A change that reaches every page changes every page's picture: the
+# release looks at a few of them, the night at all, and a red night stops the next release, so record "all" then.
+name: Pictures
+run-name: Pictures of ${{ inputs.pages }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: The kinds of pages, separated by commas (packages/web/e2e/pages-tested.json), or all
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 26.13.1 # the Node of the image (Dockerfile)
+
+jobs:
+  record:
+    name: Record shard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/packages/web/e2e/__screenshots__/
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Pull the packages
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Pull the pinned database's files
+        run: npm run pinned
+      - name: Pull the browser
+        uses: ./.github/actions/chromium
+      - name: The site builds
+        run: npm run web:build
+      - name: The pictures of these pages, one shard
+        env:
+          PAGES: ${{ inputs.pages }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          chosen=()
+          if [[ $PAGES != all ]]; then chosen=("--pages=$PAGES"); fi
+          VISUAL_OUT_DIR="$RUNNER_TEMP/recorded" npm run web:visual -- --update "${chosen[@]}" --shard="$SHARD/2"
+      - name: Upload them to be committed
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-linux-${{ matrix.shard }}
+          path: ${{ runner.temp }}/recorded
+          if-no-files-found: ignore # a short choice may leave a shard without one
+          retention-days: 7

@@ -1,7 +1,8 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
-import { BOARD_SHOTS, BOARD_SHOT_COUNT, CHARGING_FILTER_SHOT, chargingFilterShotName, CITY_SHOT, CITY_SHOT_COUNT, cityShotName, MAX_DIFF_RATIO, MENUS, MENU_WIDTHS, QUIET_ROAD, QUIET_WIDTHS, RELATED_ROAD, RELATED_SHOTS, RELATED_WIDTHS, STEADY_TRIES, boardShotName, compare, menuShotName, quietShotName, relatedShotName, shotName, steadyShot, Unsettled, VISUAL_STALL_MS, progressWatch } from "../scripts/visual.js";
+import { allShots, chosenShots, BOARD_SHOTS, CHARGING_FILTER_SHOT, chargingFilterShotName, CITY_SHOT, cityShotName, MAX_DIFF_RATIO, MENUS, MENU_WIDTHS, QUIET_ROAD, QUIET_WIDTHS, RELATED_ROAD, RELATED_SHOTS, RELATED_WIDTHS, STEADY_TRIES, boardShotName, compare, menuShotName, quietShotName, relatedShotName, shotName, steadyShot, Unsettled, VISUAL_STALL_MS, progressWatch } from "../scripts/visual.js";
 
 /** A w×h PNG filled with one colour, with `dots` single pixels flipped to black. */
 function png(w: number, h: number, dots = 0): Buffer {
@@ -51,7 +52,6 @@ describe("the visual gate's comparison (#381 item 6) — planted differences", (
       ["station-board", "/de/station/koeln-hbf", "#pcard-station-board", [320, 360, 390, 1280]],
       ["place-stations", "/de/place/koeln", "#pcard-stations", [360]],
     ]);
-    expect(BOARD_SHOT_COUNT).toBe(5);
     expect(boardShotName("station-board", 320, "dark")).toBe("board-station-board-de-320-dark.png");
     expect(boardShotName("place-stations", 360, "light")).toBe("board-place-stations-de-360-light.png");
   });
@@ -62,8 +62,40 @@ describe("the visual gate's comparison (#381 item 6) — planted differences", (
   });
   it("names the surroundings blocks' shots apart (viafrei-web#306 to #309): Bonn's cards, German and Russian, phone and desktop", () => {
     expect(CITY_SHOT).toEqual({ slug: "bonn", langs: ["de", "ru"], widths: [375, 1280], cards: ["parking", "roads", "stations"] });
-    expect(CITY_SHOT_COUNT).toBe(4);
     expect(cityShotName("ru", 1280, "dark")).toBe("city-cards-bonn-ru-1280-dark.png");
+  });
+});
+
+describe("the shots a run takes", () => {
+  const names = (argv: readonly string[]): string[] => [...chosenShots(argv)].sort();
+  it("are, without a choice, exactly the committed baselines", () => {
+    // as git has them: CI's unit job does not check the pictures out
+    const listed = execFileSync("git", ["ls-files", "e2e/__screenshots__/linux/"], { cwd: new URL("..", import.meta.url), encoding: "utf8" });
+    const committed = listed.split("\n").filter((f) => f.endsWith(".png")).map((f) => f.slice(f.lastIndexOf("/") + 1));
+    expect(committed.length).toBeGreaterThan(0);
+    expect(names([])).toEqual(committed.sort());
+    expect(new Set(allShots().map((s) => s.name)).size).toBe(allShots().length);
+  });
+  it("are those of the chosen kinds of pages, and the named ones beside them", () => {
+    expect(names(["--pages=news"])).toEqual(allShots().filter((s) => /^(?:de|en)-news-/u.test(s.name)).map((s) => s.name).sort());
+    expect(names(["--pages=news"])).toHaveLength(12);
+    expect(names(["--pages=station", "--shots=de-news-375-dark.png"])).toEqual([...allShots().filter((s) => s.name.startsWith("board-station-board-")).map((s) => s.name), "de-news-375-dark.png"].sort());
+    // a stop's page has no picture, and nothing else stands in for it
+    expect(names(["--pages=stop"])).toEqual([]);
+  });
+  it("are, in the small set, every kind with a picture on a phone and on a desktop, light and dark, in German", () => {
+    const small = allShots().filter((s) => chosenShots(["--small"]).has(s.name));
+    for (const page of new Set(allShots().map((s) => s.page))) {
+      const widths = small.filter((s) => s.page === page).map((s) => s.width);
+      expect(Math.min(...widths), page).toBeLessThanOrEqual(390);
+      expect(Math.max(...widths), page).toBeGreaterThanOrEqual(1120);
+    }
+    for (const s of small) expect([s.lang, small.some((o) => o.name === s.name.replace(/(?:light|dark)\.png$/u, "") + (s.name.endsWith("dark.png") ? "light.png" : "dark.png"))], s.name).toEqual(["de", true]);
+    expect(small.length).toBeLessThan(allShots().length / 2);
+  });
+  it("are refused when nobody knows the page or the shot", () => {
+    expect(() => chosenShots(["--pages=news,bahnhof"])).toThrow(/no kind of page is called 'bahnhof'/u);
+    expect(() => chosenShots(["--shots=de-gone-375-dark.png"])).toThrow(/no shot is called 'de-gone-375-dark\.png'/u);
   });
 });
 

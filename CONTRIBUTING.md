@@ -42,11 +42,12 @@ bash scripts/visual-container.sh            # compare
 bash scripts/visual-container.sh --update   # re-record packages/web/e2e/__screenshots__/linux/
 ```
 
-In CI the browser suite, the visual comparison, Lighthouse, latency and the page-weight budget run
-once per release, in `pre-release.yml` before the tag is made, and on no pull request
-or push, so a page change is checked here, in the container, before the push (see
-[RELEASING](docs/RELEASING.md#visual-baselines)). `gh workflow run pre-release.yml --ref <branch>`
-runs them on a branch.
+In CI the browser tests and pictures of the pages a release touches run before its tag, in
+`pre-release.yml`; every page, Lighthouse, latency and the page weight run once a night
+([What runs at night](docs/nights.md)). No pull request or push runs any of it, so a page change
+is checked here, in the container, before the push (see
+[RELEASING](docs/RELEASING.md#visual-baselines)), or with `gh workflow run pre-release.yml --ref <branch>`.
+A red night stops every release.
 
 ## Rules the gates hold
 
@@ -62,8 +63,8 @@ runs them on a branch.
   assets are listed as `browser`; that class is trusted by review, not enforced.
   The one reviewed list is `scripts/backends.allow`; a backend the site still reaches today is
   `pending`, with the issue that removes it, and an entry nothing uses fails as stale.
-- **Every job has a `timeout-minutes`**: at most 15 in `release.yml`, `pre-release.yml` and
-  `mutation.yml`, at most 30 elsewhere
+- **Every job has a `timeout-minutes`**: at most 15 in `release.yml`, `pre-release.yml`, `pictures.yml`
+  and the nights, at most 30 elsewhere
   (`test/workflows.test.ts`); a longer job is split into parallel jobs.
 - **The lastmod map changes only at a release** (`scripts/check_lastmod_commits.sh`; see
   [RELEASING](docs/RELEASING.md#the-lastmod-map-at-the-cut)).
@@ -71,13 +72,13 @@ runs them on a branch.
   for body text (`scripts/web-contrast.mjs` over `packages/design/tokens.css`).
 - **Every catalogue has every key in every language** (`packages/web/test/i18n-parity.test.ts`).
   `scripts/web-i18n-mutation.sh` proves that check can fail: five mutants per catalogue, each
-  on a copy. `pre-release.yml` runs them all before every release; `--list` prints them.
+  on a copy. `mutation-nightly.yml` runs them all every night; `--list` prints them.
 - **Every mutant of a deciding module is killed** (`packages/web/scripts/mutation/`). The check plants one small bug
   at a time (a condition, a boundary, a fallback, a sort left out, a call dropped), and a test must fail.
-  - `npm run mutation -- src/api/cache/rule.ts` judges one module. `scope.ts` there lists the ones held: `mutation.yml`
-    judges the changed ones on a pull request and all of them every night. A pull request that changes the check itself
-    (its rules, `equivalent.json`) has all of them judged too. One that changes only tests has none: a test that no
-    longer notices a mutant is found the night after the merge.
+  - `npm run mutation -- src/api/cache/rule.ts` judges one module. `scope.ts` there lists the ones held: `mutation-nightly.yml`
+    judges all of them every night, each mutant of each module, and no pull request. Judge the modules you change before
+    the push, with `npm run mutation -- --since=$(git merge-base origin/main HEAD)`: what lives is found the night after the merge, and
+    then stops every release.
   - Left out, and counted on every run, is what decides nothing: how a decided thing is written (a class, a comma), what
     the type checker would refuse, and what another mutant tells already. `written.ts` and `refused.ts` hold the rule.
   - `npm run mutation -- src/shared/credit-lines.ts --quick` is a first look at a part that is not held yet. It leaves out

@@ -171,6 +171,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
           SHA: ${{ steps.tag.outputs.commit }}
         run: scripts/pre-release-passed.sh "$SHA"
+      - name: No night is red
+        if: steps.tag.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: scripts/night.sh clear
 
   publish:
     name: Build, check, sign, attest, publish

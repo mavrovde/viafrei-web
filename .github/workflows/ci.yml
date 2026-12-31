@@ -278,6 +278,8 @@ jobs:
       - run: npm run pinned
       - name: The prose rule of the Changes jobs, its self-test
         run: bash scripts/changes.test.sh
+      - name: What the nights run, repeat, report and stop (night.sh's self-test)
+        run: bash scripts/night.test.sh
       - name: Pins (images.pin parses; pins.sh self-test)
         run: bash scripts/pins.sh lint && bash scripts/pins.test.sh
       - name: The releases before a release are found and carried (self-test)
