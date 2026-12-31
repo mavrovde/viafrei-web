@@ -249,7 +249,7 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Pull the scanner
-        run: docker pull --quiet "$(sed -nE 's/^ZAP_IMAGE="([^"]+)"$/\1/p' scripts/zap-scan.sh)"
+        run: scripts/again.sh docker pull --quiet "$(sed -nE 's/^ZAP_IMAGE="([^"]+)"$/\1/p' scripts/zap-scan.sh)"
       - name: ZAP baseline against the shell
         id: zap
         env:

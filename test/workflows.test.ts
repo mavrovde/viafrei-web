@@ -388,6 +388,19 @@ describe("the workflows", () => {
     for (const result of ["failure", "cancelled", "skipped"]) expect(Boolean(evalExpr(condOf(ci, "sonar"), { "github.event_name": "pull_request", "github.event.head_commit.message": "", "needs.changes.outputs.code": "true", "needs.unit.result": result })), result).toBe(false);
   });
 
+  it("ask SonarCloud again when it does not answer, and carry on after an error in that one step alone", () => {
+    const sonar = job(text("ci.yml"), "sonar");
+    expect(read("sonar-project.properties")).toMatch(/^sonar\.host\.url=https:\/\/sonarcloud\.io$/mu);
+    expect(sonar).toContain("        id: scan\n        continue-on-error: true ");
+    expect(sonar).toContain("        if: steps.scan.outcome == 'failure'\n        env:\n          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}\n        run: scripts/sonar-again.sh\n");
+    expect(files.flatMap((f) => [...text(f).matchAll(/^ +continue-on-error:/gmu)].map(() => f))).toEqual(["ci.yml"]);
+  });
+
+  it("ask the registry and the signing service again in a release", () => {
+    for (const line of text("release.yml").split("\n")) if (/^ +(?:run: )?(?:\S+again\.sh )?(?:cosign (?:sign|attest|verify)|gh attestation verify|docker pull|docker buildx imagetools create)/u.test(line)) expect(line).toMatch(/^ +(?:run: )?scripts\/again\.sh /u);
+    expect(text("release.yml").match(/scripts\/again\.sh /gu)?.length).toBe(7);
+  });
+
   it("give every job a name of its own: a required check two jobs report under one name is either of them", () => {
     const names = files.flatMap((f) => [...text(f).matchAll(/^ {4}name: (.+)$/gmu)].map((m) => (m[1] ?? "").trim()));
     expect(names.length).toBeGreaterThan(20);
@@ -821,7 +834,40 @@ describe("the coverage report", () => {
   });
 });
 
+/** What in .github/dependabot.yml would let its pull requests take the machines from our own work. */
+export function dependabotFaults(text: string): string[] {
+  const entries = text.split(/^ {2}- (?=package-ecosystem: )/mu).slice(1);
+  if (entries.length === 0) return ["it watches nothing"];
+  return entries.flatMap((e) => {
+    const name = /^package-ecosystem: (\S+)/u.exec(e)?.[1] ?? "?";
+    const faults: string[] = [];
+    if (!/^ {4}rebase-strategy: disabled$/mu.test(e)) faults.push(`${name}: every merge restarts its pull requests`);
+    if (!/^ {6}time: "2[23]:\d\d"\n {6}timezone: Europe\/Berlin$/mu.test(e)) faults.push(`${name}: it does not run in its slot at night`);
+    if (!/^ {4}open-pull-requests-limit: [0-3]\b/mu.test(e)) faults.push(`${name}: more than three of its pull requests may be open`);
+    if (name === "npm" && !/^ {8}patterns: \["vitest", "@vitest\/\*"\]$/mu.test(e)) faults.push(`${name}: a new major of the test runner comes without its coverage part`);
+    if (!/^ {8}applies-to: security-updates\n {8}patterns: \["\*"\]$/mu.test(e)) faults.push(`${name}: each security update is a pull request of its own`);
+    if (name === "github-actions" && !/^ {8}patterns: \["github\/codeql-action\*"\]$/mu.test(e)) faults.push(`${name}: the parts of CodeQL come one by one, and each alone is red`);
+    return faults;
+  });
+}
+
 describe("dependabot", () => {
+  it("takes no machine from our own work", () => {
+    const text = read(".github/dependabot.yml");
+    expect(dependabotFaults(text)).toEqual([]);
+    expect(dependabotFaults("version: 2\nupdates: []\n")).toEqual(["it watches nothing"]);
+    for (const [from, to, said] of [
+      ["    rebase-strategy: disabled\n", "", "npm: every merge restarts its pull requests"],
+      ["time: \"22:", "time: \"12:", "npm: it does not run in its slot at night"],
+      ["open-pull-requests-limit: 3", "open-pull-requests-limit: 5", "npm: more than three of its pull requests may be open"],
+      ['patterns: ["vitest", "@vitest/*"]', 'patterns: ["vitest"]', "npm: a new major of the test runner comes without its coverage part"],
+      ["applies-to: security-updates", "applies-to: version-updates", "npm: each security update is a pull request of its own"],
+      ['patterns: ["github/codeql-action*"]', 'patterns: ["github/codeql-action/init"]', "github-actions: the parts of CodeQL come one by one, and each alone is red"],
+    ] as const) {
+      expect(text, from).toContain(from);
+      expect(dependabotFaults(text.replace(from, () => to))).toEqual([said]);
+    }
+  });
   it("proposes no TypeScript beyond typescript-eslint's peer range", () => {
     const lock = JSON.parse(read("package-lock.json")) as { packages: Record<string, { peerDependencies?: Record<string, string> }> };
     const peer = lock.packages["node_modules/typescript-eslint"]?.peerDependencies?.["typescript"] ?? "";
@@ -922,6 +968,27 @@ describe("release-please", () => {
 
   it("a tag read that fails for another reason than 404 fails the step", () => {
     expect(() => runTagStep("0.1.0", "error")).toThrow();
+  });
+});
+
+describe("release-please.yml makes the page dates of its pull request", () => {
+  const rp = text("release-please.yml");
+  it("in a job that may write nothing, on the release branch, and commits them before CI is let run", () => {
+    const dates = job(rp, "dates");
+    expect(dates).toContain("    permissions:\n      contents: read\n    steps:\n");
+    // main's code over main's pages: nothing of the branch but its map is read, and nothing of it runs
+    expect(dates).not.toMatch(/^ +ref:/mu);
+    expect(dates).not.toMatch(/git (?:checkout|switch|fetch)|gh pr checkout/u);
+    expect(dates.match(/ref=\$branch/gu)).toHaveLength(1);
+    expect(dates).toContain("lastmod.ts --check-fresh\n");
+    const approve = job(rp, "approve");
+    expect(approve).toContain("    needs: [release-please, dates]\n");
+    // it holds the right to write, so it checks out main, never the branch
+    expect(approve).not.toMatch(/^ {10}ref:/mu);
+    expect(approve).toContain("          path: ${{ runner.temp }}/dates");
+    expect(approve).toContain("      - name: Approve CI and Security on the release pull request\n        if: ${{ !cancelled() }}\n");
+    expect(approve.indexOf("scripts/commit-lastmod.sh")).toBeGreaterThan(0);
+    expect(approve.indexOf("scripts/commit-lastmod.sh")).toBeLessThan(approve.indexOf("scripts/approve-release-runs.sh"));
   });
 });
 
