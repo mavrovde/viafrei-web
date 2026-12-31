@@ -70,6 +70,8 @@ describe("the page judged", () => {
   it("throws when the run was redirected to another page, naming where it ended", () => {
     expect(() => { assertJudgedPage("/de", "http://127.0.0.1:18960/en"); }).toThrow("/de: Lighthouse ended on http://127.0.0.1:18960/en");
     expect(() => { assertJudgedPage("/de/connect", "http://127.0.0.1:18960/de/connect/"); }).toThrow(/ended on/u);
+    // a finding (exit 1), not "could not check": a redirect is the site's
+    expect(() => { assertJudgedPage("/de", "http://127.0.0.1:18960/en"); }).toThrow(PageFault);
   });
 });
 

@@ -975,12 +975,15 @@ describe("the names of a night's steps say whether a red one is a finding (scrip
   const broken = new RegExp((/^BROKEN="(.*)"$/mu.exec(read("scripts/night.sh"))?.[1] ?? "(no BROKEN)").replaceAll("\\$", "$").replace("$REPORT_STEP", "Close the issue"), "u");
   const steps = readdirSync(join(REPO, ".github", "workflows")).filter((f) => f.endsWith("-nightly.yml")).flatMap((f) => text(f).split(/^ {6}- /mu).slice(1).map((s) => {
     const uses = /^(?: {8})?uses: ([^@\s]+)/mu.exec(s)?.[1] ?? "";
-    return { where: `${f}: ${/^(?: {8})?name: (.*)$/mu.exec(s)?.[1] ?? `Run ${uses}`}`, name: /^(?: {8})?name: (.*)$/mu.exec(s)?.[1] ?? `Run ${uses}`, uses };
+    return { where: `${f}: ${/^(?: {8})?name: (.*)$/mu.exec(s)?.[1] ?? `Run ${uses}`}`, name: /^(?: {8})?name: (.*)$/mu.exec(s)?.[1] ?? `Run ${uses}`, uses, text: s };
   }));
   it("an image that does not build is one, an upload that fails is none", () => {
     const of = (action: string): typeof steps => steps.filter((s) => s.uses === action);
-    expect(of("docker/build-push-action").length).toBeGreaterThan(0);
-    expect(of("docker/build-push-action").filter((s) => broken.test(s.name)).map((s) => s.where)).toEqual([]);
+    expect(of("docker/build-push-action")).toEqual([]);
+    // the registry and npm are asked inside the build: again.sh asks them again, so that one missing answer is no finding
+    const builds = steps.filter((s) => s.text.includes("docker buildx build"));
+    expect(builds.length).toBeGreaterThan(0);
+    expect(builds.filter((s) => broken.test(s.name) || !s.text.includes("scripts/again.sh docker buildx build")).map((s) => s.where)).toEqual([]);
     expect(of("actions/upload-artifact").length).toBeGreaterThan(0);
     expect(of("actions/upload-artifact").filter((s) => !broken.test(s.name)).map((s) => s.where)).toEqual([]);
   });
@@ -1005,7 +1008,7 @@ describe("release-please.yml makes the page dates of its pull request", () => {
     expect(approve.indexOf("scripts/commit-lastmod.sh")).toBeGreaterThan(0);
     expect(approve.indexOf("scripts/commit-lastmod.sh")).toBeLessThan(approve.indexOf("scripts/approve-release-runs.sh"));
     // a commit GitHub started no run for: the pull request is opened anew, and its runs are waited for once more
-    expect(approve).toMatch(/if \[\[ \$rc == 1 \]\]; then\n +scripts\/reopen-release-pr\.sh "\$BRANCH"\n +rc=0; scripts\/approve-release-runs\.sh "\$BRANCH" \|\| rc=\$\?\n/u);
+    expect(approve).toMatch(/if \[\[ \$rc == 3 \]\]; then\n +scripts\/reopen-release-pr\.sh "\$BRANCH"\n +rc=0; scripts\/approve-release-runs\.sh "\$BRANCH" \|\| rc=\$\?\n/u);
   });
 
   /** The step that names the open release pull request, run behind a gh that answers PULLS to its own filter. */

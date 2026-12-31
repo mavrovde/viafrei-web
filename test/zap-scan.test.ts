@@ -19,8 +19,8 @@ case "$*" in
   "network create "*) [[ $BREAK != network ]] ;;
   "run -d "*) [[ $BREAK != app ]] ;;
   "exec "*) [[ $BREAK != healthz ]] ;;
-  "run "*) if [[ " $* " == *" --interactive "* ]]; then cat > "$DIR/rules"; fi ;;
-  "cp "*zap.json*) printf '%s' "$REPORT" > "\${!#}/zap.json" ;;
+  "run "*) if [[ " $* " == *" --interactive "* ]]; then cat > "$DIR/rules"; fi; [[ $BREAK != zap ]] || exit 3 ;;
+  "cp "*zap.json*) [[ $BREAK != sarif ]] || echo 'process.exit(1)' > "$DIR/scripts/zap-sarif.mjs"; printf '%s' "$REPORT" > "\${!#}/zap.json" ;;
 esac
 `,
 );
@@ -43,6 +43,13 @@ describe("zap-scan.sh", () => {
   it("is 1 for a finding: an alert without a rule, an image that never answers", () => {
     expect(scan({ report: alert }).code).toBe(1);
     expect(scan({ broken: "healthz" }).code).toBe(1);
+  });
+  it("is 1 for a finding in a readable report, though ZAP ended with an error or the report has no SARIF form", () => {
+    for (const broken of ["zap", "sarif"]) {
+      expect(scan({ broken, report: alert }).code, broken).toBe(1);
+      expect(scan({ broken }).code, broken).toBe(2);
+      copyFileSync(join(REPO, "scripts", "zap-sarif.mjs"), join(dir, "scripts", "zap-sarif.mjs"));
+    }
   });
   it("is 2 for a scan that could not be made: no network, no container, no report, a cut-off one", () => {
     for (const o of [{ broken: "network" }, { broken: "app" }, { report: "" }, { report: alert.slice(0, -9) }]) expect(scan(o).code, JSON.stringify(o)).toBe(2);

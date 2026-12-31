@@ -93,9 +93,9 @@ export function runWith<R>(
   return (url, port, page) => lh(url, { port, output: "json", logLevel: "error" }, lighthouseConfig(page));
 }
 
-/** A run that ended anywhere but where it was asked judged another page: it throws, naming where it ended. */
+/** A run that ended anywhere but where it was asked judged another page, which is a fault of the site (a redirect): it throws, naming where it ended. */
 export function assertJudgedPage(page: string, finalDisplayedUrl: string): void {
-  if (new URL(finalDisplayedUrl).pathname !== page) throw new Error(`${page}: Lighthouse ended on ${finalDisplayedUrl}`);
+  if (new URL(finalDisplayedUrl).pathname !== page) throw new PageFault(`${page}: Lighthouse ended on ${finalDisplayedUrl}`);
 }
 
 /** A home that no longer reloads as the owner's D3 says is wrong, whatever its scores: it throws, naming what is gone. */
@@ -188,8 +188,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       while (rs.length < RUNS && attempts < RUNS + 2) {
         attempts++;
         const r = await measureOnce(`http://127.0.0.1:${port}${page}`, page, chromeLaunch(chromeLauncher.launch, chromium.executablePath()), runWith(lighthouse));
-        if (r) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
         const s = attemptScores(page, attempts, r, console.log);
+        // only a run that is complete: where one without a score ended is the tool's fault, and it is asked again
+        if (s !== null && r !== undefined) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
         if (s !== null) rs.push(s);
         const why = s === null || r === undefined ? null : metricsLine(page, attempts, s.performance, r.lhr.audits);
         if (why !== null) console.log(why);

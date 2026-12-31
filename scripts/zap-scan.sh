@@ -52,14 +52,17 @@ set -e
 docker cp vfweb-zap:/zap/wrk/zap.html "$OUT/" 2>/dev/null || true
 docker cp vfweb-zap:/zap/wrk/zap.json "$OUT/" 2>/dev/null || true
 [ -s "$OUT/zap.json" ] || { echo "✗ ZAP produced no report — the scan did not run" >&2; exit 2; }
-node "$ROOT/scripts/zap-sarif.mjs" <"$OUT/zap.json" >"$OUT/zap.sarif" || { echo "✗ ZAP's report cannot be read, it may be cut off" >&2; exit 2; }
-# -I only stops ZAP failing on WARN; the verdict on every alert is ours.
+sarif=0
+node "$ROOT/scripts/zap-sarif.mjs" <"$OUT/zap.json" >"$OUT/zap.sarif" || sarif=$?
+# -I only stops ZAP failing on WARN; the verdict on every alert is ours. A finding in a readable report comes first, however
+# ZAP ended and whether the report has a SARIF form or not.
 verdict=0
 node "$ROOT/scripts/zap-verdict.ts" "$OUT/zap.json" "$ROOT/scripts/zap-rules.tsv" || verdict=$?
-if [ "$verdict" -eq 2 ]; then exit 2; fi
+if [ "$verdict" -eq 1 ]; then exit 1; fi
 case "$status" in
   0) ;;
   1) echo "✗ ZAP exited 1: a FAIL-level alert" >&2; exit 1 ;;
   *) echo "✗ ZAP exited $status: the scan did not complete" >&2; exit 2 ;;
 esac
+if [ "$sarif" -ne 0 ]; then rm -f "$OUT/zap.sarif"; echo "✗ ZAP's report has no SARIF form, it may be cut off" >&2; exit 2; fi
 exit "$verdict"
