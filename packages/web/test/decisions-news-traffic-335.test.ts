@@ -147,6 +147,12 @@ describe("the block", () => {
     for (const pages of [[lacking, read([])], [read([]), lacking]]) expect(say(pages)).toMatch(/^Nicht jede Quelle hat gerade geantwortet/u);
     expect(say([read([closure()], { families: ["nms_events"] })])).toBe(NONE);
   });
+  it("a list whose later page did not come says so, with entries and without", () => {
+    const cut = (rows: readonly Row[]): string => words(renderNewsTraffic("de", { pages: [read(rows)], cut: true }, NOON));
+    expect(cut([])).toMatch(/^Nicht jede Quelle hat gerade geantwortet/u);
+    expect(cut([closure()])).toMatch(/.Nicht jede Quelle hat gerade geantwortet/u);
+    expect(html([closure()])).not.toContain("Nicht jede Quelle");
+  });
   it("one event on two pages of the answer is one entry", () => {
     const pages = [read([closure()]), read([closure({ id: "y", sourceFamily: "nms_events" })])];
     expect(all(renderNewsTraffic("de", { pages }, NOON), "li")).toHaveLength(1);

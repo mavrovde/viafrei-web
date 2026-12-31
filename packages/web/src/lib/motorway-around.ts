@@ -12,6 +12,7 @@
  * `listMotorways`; the main block for the radius's stretch is the motorway page's
  * own (`fetchMotorwayPageFromApi`). The answer is `no-store`.
  */
+import { readOrNull } from "./failed-reads.js";
 import { chargingFilterForward } from "./charging-filter.js";
 import { isLang } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
@@ -152,7 +153,7 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
   const main =
     !withMain || span === null
       ? null
-      : await fetchMotorwayPageFromApi(lang, road, o.api, {
+      : await readOrNull("/v1/motorways/{road}/conditions", fetchMotorwayPageFromApi(lang, road, o.api, {
           timeoutMs: o.timeoutMs,
           choice: { from: code(span.lo), to: code(span.hi), ...(dir === null ? {} : { dir }) },
           layers: layers === null ? null : new Set(layers),
@@ -167,7 +168,7 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
           },
           // the position, so the cards keep the answer's own rows and the map draws it (#901, #982)
           you: pageYouOf(a, found, label === "" ? null : label, dir),
-        }).catch(() => null);
+        }));
   const mainHtml = main !== null && main.kind === "page" ? motorwayHeadOf(road, main.html).html : null;
   // #901's one rule: the count line says what the cards below it say, kind by kind (the cards' own counts, the
   // share-alike sites and the rows a card keeps out never counted), so the count and the filter summary agree

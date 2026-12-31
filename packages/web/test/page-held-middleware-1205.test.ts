@@ -87,6 +87,38 @@ describe("#1205 review N7: the middleware holds only a verified crawler's own re
   });
 });
 
+describe("a page with a part that could not be read", () => {
+  const partly = (marker: string) => (locals: Locals) => async (): Promise<Response> => {
+    const { createApiCache } = await import("../src/api/cache.js");
+    const cache = createApiCache({ baseUrl: "http://api.test", env: {}, fetchImpl: () => Promise.reject(new TypeError("fetch failed")) });
+    // twice at once: the second joins the first's call, and its part is missing all the same
+    await Promise.all([cache.get("/v1/nearby", { at: "1,1" }, {}), cache.get("/v1/nearby", { at: "1,1" }, {})]);
+    return page(marker)(locals)();
+  };
+
+  it("is answered, is one line with the operation and the reason, and is never the copy held for a verified crawler", async () => {
+    const { setLogSink } = await import("../src/lib/log.js");
+    const lines: string[] = [];
+    const restore = setLogSink((l) => lines.push(l));
+    try {
+      expect((await run("crawler", partly("one-part-missing"))).status).toBe(200);
+    } finally {
+      restore();
+    }
+    const said = lines.map((l) => JSON.parse(l) as Record<string, unknown>).filter((l) => "failed" in l);
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatchObject({ level: 40, kind: "page_degraded", key: "/:lang/place/:slug", status: 200, failed: { "/v1/nearby": { unreachable: 2 } } });
+    expect(JSON.stringify(said)).not.toContain("1,1");
+    expect(heldPages().pages).toBe(0);
+    expect((await run("crawler", unavailable)).status).toBe(503);
+  });
+
+  it("a whole one is held as before", async () => {
+    await run("crawler", page("whole"));
+    expect(heldPages().pages).toBe(1);
+  });
+});
+
 describe("a page nobody can tell now", () => {
   it("200, 503, 503: a 503 keeps the copy, both are answered with it", async () => {
     await run("crawler", page("old-page"));

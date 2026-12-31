@@ -18,6 +18,10 @@ export const svgName = (n: string): string => `<tspan translate="no">${esc(n)}</
 /** A junction named in the SVG's words, as {@link junctionNameHtml} names it, its name a `tspan`. */
 export const svgJunction = (lang: Lang, n: string): string => junctionNameHtml(lang, n).replace(/<span translate="no">/gu, '<tspan translate="no">').replace(/<\/span>/gu, "</tspan>");
 
+/**
+ * What the map is drawn of. A layer whose read did not come draws no mark and says nothing: each site is a row of a card,
+ * and that card says that it could not be read.
+ */
 export type RoadMapInput = {
   readonly lines: BlockRead | null;
   /** A render for a radius: the position, drawn on top with its legend line (and off the road the entry and the way to it). */
