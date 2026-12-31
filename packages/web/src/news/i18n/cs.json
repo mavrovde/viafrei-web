@@ -49,6 +49,11 @@
     "body": "Nové jsou nabíjecí body mimo jiné od Stadtwerke Leipzig, Virta, EVRY, LADE a PUMP, často s údajem, zda jsou volné, nebo obsazené. U každého stavu je čas; když je starý, stojí to tam také.",
     "ask": "Které nabíjecí stanice v centru Lipska jsou právě volné?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "Stránky odmítají výrazně méně často",
+    "body": "Poslední dobou některé stránky ve vlnách ukazovaly jen hlášení, že je ViaFrei přetížené. 31. prosince jsme jednu příčinu našli a odstranili; od té doby se to stává výrazně méně často. Úplně to vyloučit nemůžeme.",
+    "ask": "Jaká je teď situace na A3?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "Co chybí, to se řekne",
     "body": "Když karta nemohla něco načíst, teď to řekne, místo aby vypadala prázdná, jako by nic nebylo. Starší adresy stránek o tankování a nabíjení vedou na současnou stránku; když stránka už neexistuje, je to tam napsáno.",

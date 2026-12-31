@@ -49,6 +49,11 @@
     "body": "Jauni ir, starp citiem, Stadtwerke Leipzig, Virta, EVRY, LADE un PUMP uzlādes punkti, bieži ar norādi, vai tie ir brīvi vai aizņemti. Pie katra stāvokļa ir tā laiks; ja tas ir vecs, arī to pasakām.",
     "ask": "Kuras uzlādes stacijas Leipcigas centrā pašlaik ir brīvas?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "Lapas krietni retāk atsaka",
+    "body": "Pēdējā laikā dažas lapas viļņveidīgi rādīja tikai paziņojumu, ka ViaFrei ir pārslogots. 31. decembrī atradām vienu cēloni un to novērsām; kopš tā laika tas notiek krietni retāk. Pilnībā to izslēgt nevaram.",
+    "ask": "Kāda pašlaik ir situācija uz A3?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "Ja kaut kā trūkst, to pasakām",
     "body": "Ja kartīte kaut ko nevarēja ielādēt, tagad tā to pasaka, nevis izskatās tukša, it kā nekā nebūtu. Degvielas un uzlādes lapu vecākās adreses ved uz pašreizējo lapu; ja lapas vairs nav, tas tur ir rakstīts.",

@@ -49,6 +49,11 @@
     "body": "Neu sind Ladepunkte unter anderem von den Stadtwerken Leipzig, Virta, EVRY, LADE und PUMP, oft mit der Angabe, ob sie frei oder belegt sind. Beim Status steht seine Uhrzeit; ist er alt, steht auch das dabei.",
     "ask": "Welche Ladestationen in der Leipziger Innenstadt sind gerade frei?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "Seiten sagen deutlich seltener ab",
+    "body": "Zuletzt kam auf manchen Seiten in Schüben nur der Hinweis, dass ViaFrei gerade ausgelastet ist. Am 31. Dezember haben wir eine Ursache gefunden und behoben; seitdem kommt das deutlich seltener vor. Ganz ausschließen können wir es nicht.",
+    "ask": "Wie ist die Lage auf der A3 gerade?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "Was fehlt, wird gesagt",
     "body": "Konnte eine Karte eine Angabe nicht laden, sagt sie das jetzt, statt leer auszusehen, als gäbe es nichts. Ältere Adressen von Tank- und Ladeseiten führen zur heutigen Seite; gibt es eine Seite nicht mehr, steht das dort.",

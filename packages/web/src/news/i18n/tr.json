@@ -49,6 +49,11 @@
     "body": "Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP ve başkalarının şarj noktaları yeni; çoğu zaman boş mu dolu mu oldukları da belli. Her durumun saati yazıyor; eskiyse bu da belirtiliyor.",
     "ask": "Leipzig şehir merkezinde şu anda hangi şarj istasyonları boş?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "Sayfalar belirgin biçimde daha az geri çeviriyor",
+    "body": "Son zamanlarda bazı sayfalar dalga dalga yalnızca ViaFrei'nin aşırı yüklü olduğu mesajını gösteriyordu. 31 Aralık'ta bir nedenini bulup giderdik; o zamandan beri bu belirgin biçimde daha az oluyor. Tamamen olmayacağını söyleyemeyiz.",
+    "ask": "A3'te şu anda durum nasıl?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "Eksik olan söyleniyor",
     "body": "Bir kart bir bilgiyi yükleyemediyse artık bunu söylüyor; hiçbir şey yokmuş gibi boş görünmüyor. Yakıt ve şarj sayfalarının eski adresleri bugünkü sayfaya götürüyor; bir sayfa artık yoksa orada bu yazıyor.",

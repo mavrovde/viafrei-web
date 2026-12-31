@@ -49,6 +49,11 @@
     "body": "Nova su mjesta za punjenje, među ostalima, Stadtwerke Leipzig, Virta, EVRY, LADE i PUMP, često s podatkom jesu li slobodna ili zauzeta. Uz svako stanje stoji vrijeme; ako je staro, i to piše.",
     "ask": "Koje su punionice u središtu Leipziga trenutačno slobodne?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "Stranice znatno rjeđe odbijaju",
+    "body": "U posljednje vrijeme neke su stranice u valovima prikazivale samo obavijest da je ViaFrei preopterećen. 31. prosinca pronašli smo jedan uzrok i uklonili ga; otad se to događa znatno rjeđe. Posve to ne možemo isključiti.",
+    "ask": "Kakvo je trenutačno stanje na A3?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "Što nedostaje, to se kaže",
     "body": "Ako kartica nije mogla učitati neki podatak, sada to kaže, umjesto da izgleda prazno kao da ničega nema. Starije adrese stranica o gorivu i punjenju vode na sadašnju stranicu; ako stranice više nema, to ondje piše.",
