@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { choose, FEW, MACHINE_S, machines, MACHINES, pictureArgs, touched, type Choice, type Table, type World } from "../scripts/changed-pages.ts";
-import { outside, reach, readGraph, sayers } from "../scripts/page-reach.ts";
+import { asks, globsOf, importsOf, outside, reach, readGraph, sayers, withoutComments } from "../scripts/page-reach.ts";
 import { shardSeconds } from "../packages/web/e2e/shard-plan.ts";
 import { REPO } from "./helpers.js";
 
@@ -180,7 +180,7 @@ describe("the choice before a release", () => {
         const r = spawnSync(process.execPath, [join(REPO, "scripts/changed-pages.ts"), base], { encoding: "utf8", env: { PATH: process.env["PATH"] ?? "", GITHUB_OUTPUT: out } });
         return { out: r.status === 0 ? readFileSync(out, "utf8") : r.stderr, said: r.stdout, status: r.status };
       };
-      const same = run("HEAD");
+      const same = run(spawnSync("git", ["-C", REPO, "rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim());
       expect(same.status, same.out).toBe(0);
       expect(same.out).toMatch(/^suite=\[\{"machine":1,"files":"packages\/web\/e2e\/[^\n]+\npages=all\npictures=--small\n$/u);
       expect(same.said).toContain("one page of every kind (the small set)");
@@ -201,5 +201,43 @@ describe("the map of the sources", () => {
       expect(graph.files.has(p), p).toBe(true);
       expect(shell.has(p), p).toBe(true);
     }
+  });
+});
+
+describe("the small parser of the sources", () => {
+  it("names every form of an import, and no type, text or string that quotes one", () => {
+    const source = `import a, {
+  b,
+} from "./a.js";
+import "./side.css";export * from './all.js';
+<script>import C from "./C.astro";</script>
+const lazy = () => import("./lazy.js"), more = await import(
+  "./more.js"
+);
+export type Own = string;
+@import "./x.css"; @import url("./y.css");
+import type { T } from "./type.js";
+export type { U } from "./type.js";
+const text = 'import q from "./quoted.js"', from = "./no.js", word = "import";
+<p>words from "nowhere"</p>`;
+    expect(importsOf(source)).toEqual(["./a.js", "./side.css", "./all.js", "./C.astro", "./lazy.js", "./more.js", "./x.css", "./y.css"]);
+  });
+
+  it("leaves comments out and strings whole, whatever they hold", () => {
+    expect(withoutComments('a /* "b" */ c\n  // d "e\nf "/*g*/" \'//h\' `/*\n//i` j // k\n/**/l')).toBe('a  c\n  \nf "/*g*/" \'//h\' `/*\n//i` j // k\nl');
+    expect(withoutComments(String.raw`"a\"/*b*/" /*c*/d`)).toBe(String.raw`"a\"/*b*/" d`);
+    // an apostrophe opens no string, and a comment without an end hides nothing
+    expect(withoutComments("it's /* x */ so\n/* open")).toBe("it's  so\n/* open");
+  });
+
+  it("reads the patterns of import.meta.glob, one or a list, and says nothing where it cannot", () => {
+    expect(globsOf('import.meta.glob<X>("./a/*.ts", { query: "?raw" }); import.meta.glob([\n"./b/{c,d}.ts",\n"!./e.ts",\n], { eager: true })')).toEqual([["./a/*.ts"], ["./b/{c,d}.ts", "!./e.ts"]]);
+    expect(globsOf("import.meta.glob(PATTERN)")).toEqual([[]]);
+    expect(globsOf("no glob")).toEqual([]);
+  });
+
+  it("an endpoint is asked by its whole address alone", () => {
+    expect(asks("fetch(`/fragment/near?x=1`)", "near")).toBe(true);
+    for (const other of ["/fragment/nearby", "/fragment/near.json", "pages/fragment/near", "/near"]) expect(asks(other, "near"), other).toBe(false);
   });
 });
