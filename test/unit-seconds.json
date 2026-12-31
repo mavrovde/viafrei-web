@@ -543,5 +543,6 @@
   "test/unit-sequencer.test.ts": 0.1,
   "test/workflows.test.ts": 0.4,
   "test/zap-verdict.test.ts": 0.4,
-  "packages/web/test/silent-reads.test.ts": 210
+  "packages/web/test/silent-reads-1.test.ts": 105,
+  "packages/web/test/silent-reads-2.test.ts": 105
 }
