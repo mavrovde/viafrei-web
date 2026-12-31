@@ -73,7 +73,7 @@ describe("the two lines, by the kind of the place", () => {
 describe("behind the tap", () => {
   it("every fact, with links to call and to the place's own page", () => {
     expect(fold(NEED, "shop", "en")).toBe(
-      "All details Opening hours Mon–Fri 06:00–20:00 Sat, public holidays 08:00–18:00 Sun closed Payment cash, girocard, contactless · not: credit cards Wheelchair access yes Yes organic Only self-service Address Feldstraße 4 Operator Markt GmbH Brand Kette Phone +49 4103 5550100 Website markt.example Details as of 11 May 2024".replace(/06:00–20:00 Sat/u, "06:00–20:00Sat").replace(/18:00 Sun/u, "18:00Sun"),
+      "All details Opening hours Mon–Fri 06:00–20:00 Sat, public holidays 08:00–18:00 Sun closed Payment cash, girocard , contactless · not: credit cards Wheelchair access yes Yes organic Only self-service Address Feldstraße 4 Operator Markt GmbH Brand Kette Phone +49 4103 5550100 Website markt.example Details as of 11 May 2024".replace(/06:00–20:00 Sat/u, "06:00–20:00Sat").replace(/18:00 Sun/u, "18:00Sun"),
     );
     const links = all(factsHtml("de", factsOf(NEED, NOW, "shop"), NOW), "a").map((a) => a.attrs);
     expect(links).toMatchObject([{ href: "tel:+4941035550100" }, { href: "https://www.markt.example/filiale", rel: "nofollow noopener noreferrer" }]);
@@ -247,6 +247,11 @@ describe("the open lists", () => {
   it.each<[string, string | number]>([["sauna", "yes"], ["organic", "somewhat"], ["sport", "quidditch"], ["speciality", "constructor"], ["constructor", "yes"], ["stars", "many"], ["wheelchair", "designated"], ["organic", " "], ["dogs", "designated"]])("a name or a word nobody here knows says nothing, not even that it is not stated: %s=%s", (name, v) => {
     expect(fold({ operator: "X", moreFacts: { [name]: v } }, "other")).toBe("Alle Angaben Betreiber X");
     expect(moreLabel("de", name) === null || moreSaid("de", name, v) === null).toBe(true);
+  });
+  it("a means of payment and a fuel that have a name are marked as names, for they stand so in every language; our words are not", () => {
+    const facts = factsOf({ payment: { accepted: ["cash", "girocard", "apple_pay"], refused: ["visa", "cheque"] }, moreFacts: { fuels: "adblue;diesel;e10" } }, NOW, "shop");
+    for (const lang of LIVE_LANGS) expect(all(factsHtml(lang, facts, NOW), '[translate="no"]').map(textIn).filter((t) => t !== ""), lang).toEqual(["girocard", "Apple Pay", "Visa", "AdBlue", "E10"]);
+    expect(textIn(first(factsHtml("ru", facts, NOW), "dd")!)).toMatch(/^наличные, girocard, Apple Pay · не принимают: Visa, /u);
   });
   it("an unknown kitchen is left out beside a known one, an unknown means of payment is another one, an unknown wheelchair word is nothing", () => {
     expect(fold({ cuisine: ["martian", "pizza", "italian_pizza"] }, "food")).toMatch(/^Alle Angaben Küche Pizza/u);

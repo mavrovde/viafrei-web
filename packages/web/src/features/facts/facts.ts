@@ -15,7 +15,7 @@ type Stated<T> = T | null | undefined;
 /** The hours of some days, as the API writes them: "HH:MM" in Berlin time. */
 type DayHours = { readonly days: readonly string[]; readonly holidays: boolean; readonly from: string; readonly to: string };
 /** `text` null: there is one, and neither its times nor its words could be read. */
-type HoursException = { readonly from: Date; readonly to: Date; readonly open: boolean } | { readonly text: string | null };
+export type HoursException = { readonly from: Date; readonly to: Date; readonly open: boolean } | { readonly text: string | null };
 type Hours = {
   /** Null: the published hours could not be read whole, only `text` says them. */
   readonly always: boolean | null;
