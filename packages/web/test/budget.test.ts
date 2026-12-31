@@ -46,28 +46,33 @@ describe("page-weight gate (#381 item 2) — planted failures", () => {
   it("no page measured is exit 2, never a pass (§5b)", () => {
     expect(judge([]).code).toBe(2);
   });
-  it("a page that did not answer is exit 2", () => {
-    expect(judge([ok, { ...ok, status: 502 }]).code).toBe(2);
+  it("a page that did not answer is red", () => {
+    expect(judge([ok, { ...ok, status: 502 }]).code).toBe(1);
   });
-  // v1.8.18 (review S1): three ways a page weighs LESS than production's, each "could not check"
-  it("a content page with an error tile is exit 2 and named — a tile that did not render is not weighed", () => {
+  it("a page over its limit is named beside one that did not render", () => {
+    const v = judge([{ ...ok, status: 500 }, { ...ok, path: "/en", requests: 9 }]);
+    expect(v.code).toBe(1);
+    expect(v.lines.join("\n")).toMatch(/answered 500[^]*\/en: 9 requests/u);
+  });
+  // v1.8.18 (review S1): three ways a page weighs LESS than production's, each the fault of the site, for the answers are our own stand-in's
+  it("a content page with an error tile is red and named — a tile that did not render is not weighed", () => {
     const v = judge([ok, { ...ok, path: "/ru", errorTiles: 1 }]);
-    expect(v.code).toBe(2);
+    expect(v.code).toBe(1);
     expect(v.lines.join("\n")).toMatch(/\/ru carries 1 error tile/);
     expect(judge([{ ...ok, path: "/de/404", page: "404", status: 404, errorTiles: 0 }]).code).toBe(0);
   });
-  it("a fuel page without every Land at the board's bound is exit 2 — 16 × FUEL_BOARD_PER_LAND, never fewer or more", () => {
+  it("a fuel page without every Land at the board's bound is red — 16 × FUEL_BOARD_PER_LAND, never fewer or more", () => {
     expect(BOARD_STATIONS).toBe(16 * FUEL_BOARD_PER_LAND);
     expect(judge([ok, fuel]).code).toBe(0);
     for (const n of [0, 6, BOARD_STATIONS - 1, BOARD_STATIONS + 1]) {
       const v = judge([ok, { ...fuel, boardStations: n }]);
-      expect(v.code, String(n)).toBe(2);
+      expect(v.code, String(n)).toBe(1);
       expect(v.lines.join("\n")).toMatch(new RegExp(`/de/fuel carries ${String(n)} board stations`));
     }
   });
-  it("a 404 from any page but the 404 page is exit 2; the 404 page's own 404 is not", () => {
-    expect(judge([ok, { ...fuel, status: 404 }]).code).toBe(2);
-    expect(judge([{ ...ok, status: 404 }]).code).toBe(2);
+  it("a 404 from any page but the 404 page is red; the 404 page's own 404 is not", () => {
+    expect(judge([ok, { ...fuel, status: 404 }]).code).toBe(1);
+    expect(judge([{ ...ok, status: 404 }]).code).toBe(1);
     expect(judge([ok, { ...ok, path: "/en/404", page: "404", status: 404 }]).code).toBe(0);
   });
   it("a fuel page carrying an analytics script or the consent island is red (review S4: the page is not measured); the header's scripts are not analytics (#1198)", () => {
@@ -154,21 +159,21 @@ describe("#1064: the motorway pages are measured at production's size", () => {
     expect(motorwayCards("<main>no cards</main>")).toEqual({});
   });
 
-  it("a page at production's profile is judged; one card below it is exit 2, named with both counts (M2: the floor)", () => {
+  it("a page at production's profile is judged; one card below it is red, named with both counts (M2: the floor)", () => {
     expect(lighterThanProfile(motorwayCards(atProfile()))).toEqual([]);
     expect(judge([motorwayRow(atProfile())]).code).toBe(0);
     const light = atProfile().replace(card("cities", MOTORWAY_PROFILE.cards["cities"]!), card("cities", 0));
     const v = judge([motorwayRow(light)]);
-    expect(v.code).toBe(2);
+    expect(v.code).toBe(1);
     expect(v.lines.join("\n")).toContain(`/de/autobahn/a1 [A1] [ip] is lighter than production (${MOTORWAY_PROFILE.measured}): cities 0 < ${String(MOTORWAY_PROFILE.cards["cities"])}`);
     // a heavier fixture is never refused
     expect(judge([motorwayRow(atProfile().replace(card("jams", MOTORWAY_PROFILE.cards["jams"]!), card("jams", 99)))]).code).toBe(0);
   });
 
-  it("a page that is the shell alone — no motorway fragment, no card — is exit 2, never a pass (M1: measuring only the shell)", () => {
+  it("a page that is the shell alone — no motorway fragment, no card — is red, never a pass (M1: measuring only the shell)", () => {
     const shellOnly = motorwayRow('<main><p class="motorway__error">Die Autobahn konnte nicht geladen werden.</p></main>');
     const v = judge([shellOnly]);
-    expect(v.code).toBe(2);
+    expect(v.code).toBe(1);
     for (const k of Object.keys(MOTORWAY_PROFILE.cards)) expect(v.lines.join("\n")).toContain(`${k} 0 < `);
   });
 
@@ -213,7 +218,7 @@ describe("#1061: the crossings card is measured at production's shape — one or
     expect(crossingsShape(crossings([1, 2, 1]).replace("</ul></section>", `</ul>${related}</section>`))).toEqual({ rows: 3, links: [1, 2, 1] });
   });
 
-  it("12 rows of one or two is production's shape; fewer links than its rate, a row over 3, or no row is off — and the judge refuses it as 'could not check'", () => {
+  it("12 rows of one or two is production's shape; fewer links than its rate, a row over 3, or no row is off — and the judge says no", () => {
     expect(crossingsOffProfile(crossingsShape(crossings(Array.from({ length: 12 }, () => 1))))).toEqual([]);
     expect(crossingsOffProfile(crossingsShape(crossings([2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1])))).toEqual([]);
     expect(crossingsOffProfile(crossingsShape(crossings([0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])))[0]).toContain("crossings links 11 < 12");
@@ -222,7 +227,7 @@ describe("#1061: the crossings card is measured at production's shape — one or
     expect(crossingsOffProfile(null)).toEqual(["crossings: no row shown"]);
     const heavy = crossings(Array.from({ length: 12 }, () => 15));
     const v = judge([motorwayRow(atProfile() + heavy, { crossings: crossingsShape(heavy) })]);
-    expect(v.code).toBe(2);
+    expect(v.code).toBe(1);
     expect(v.lines.join("\n")).toContain("crossings row with 15 motorways > 3");
     expect(judge([motorwayRow(atProfile(), { crossings: crossingsShape(crossings(Array.from({ length: 12 }, () => 1))) })]).code).toBe(0);
   });

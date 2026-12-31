@@ -22,7 +22,7 @@
  * since v0.2.0. A browser per run measured 35 of 35 runs at perf 100, blocking time 0.
  *
  * Exit 1 names each page and category under its floor; exit 2 is "could not check" — a run that produced no score, or
- * fewer runs than asked (§5b: a gate over zero runs is not a pass).
+ * fewer runs than asked (§5b: a gate over zero runs is not a pass) — and no other page is under its floor.
  *
  *   npm run build -w @viafrei/web && npx tsx packages/web/scripts/lighthouse.ts
  */
@@ -33,6 +33,7 @@ import { chromium } from "playwright";
 import { startGzipFront } from "../e2e/gzip-front.js";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { startShell } from "../e2e/server.js";
+import { PageFault, verdictOf, worst, type Verdict } from "./verdict.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { HOME_REFRESH_CONTENT, homeReload } from "../src/lib/auto-reload.js";
 
@@ -137,23 +138,26 @@ export function median(xs: readonly number[]): number {
   return s[Math.floor(s.length / 2)]!;
 }
 
-/** Judge per-page runs: exit 2 when a page has fewer than RUNS complete runs, 1 when a median is under its floor. */
+/** Judge per-page runs: 1 when a median of the pages with all their runs is under its floor, else 2 when a page has fewer than RUNS. */
 export function judge(runs: ReadonlyMap<string, readonly Scores[]>): { readonly code: 0 | 1 | 2; readonly lines: readonly string[] } {
   if (runs.size === 0) return { code: 2, lines: ["✗ lighthouse: could not check — no page was audited"] };
   const lines: string[] = [];
+  let code: Verdict = 0;
   for (const [page, rs] of runs) {
-    if (rs.length < RUNS) return { code: 2, lines: [`✗ lighthouse: could not check — ${page} has ${rs.length} of ${RUNS} runs`] };
-  }
-  let red = false;
-  for (const [page, rs] of runs) {
+    if (rs.length < RUNS) {
+      code = worst(code, 2);
+      lines.push(`✗ lighthouse: could not check — ${page} has ${rs.length} of ${RUNS} runs`);
+      continue;
+    }
     const med = Object.fromEntries((Object.keys(FLOORS) as Category[]).map((c) => [c, median(rs.map((r) => r[c]))])) as Record<Category, number>;
     const bad = (Object.keys(FLOORS) as Category[]).filter((c) => med[c] < FLOORS[c]);
     const verdict = bad.length ? "   ✗ " + bad.join(", ") : "";
     lines.push(`  ${page.padEnd(16)} perf ${med.performance}  a11y ${med.accessibility}  seo ${med.seo}  best ${med["best-practices"]}${verdict}`);
-    if (bad.length) red = true;
+    if (bad.length) code = 1;
   }
-  lines.push(red ? "✗ lighthouse: a median is under its floor" : `✓ lighthouse: ${runs.size} page(s) × ${RUNS} runs, every median at or above perf 95 · a11y 100 · seo 95 · best 95`);
-  return { code: red ? 1 : 0, lines };
+  if (code === 1) lines.push("✗ lighthouse: a median is under its floor");
+  if (code === 0) lines.push(`✓ lighthouse: ${runs.size} page(s) × ${RUNS} runs, every median at or above perf 95 · a11y 100 · seo 95 · best 95`);
+  return { code, lines };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -164,7 +168,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const shell = await startShell(shellPort, { VIAFREI_API_URL: api.url });
   const front = await startGzipFront(port, shellPort);
   const runs = new Map<string, Scores[]>();
-  let code: 0 | 1 | 2 = 2;
+  let met: Verdict = 0;
   try {
     for (const page of PAGES) {
       const rs: Scores[] = [];
@@ -172,7 +176,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (home) {
         const html = await (await fetch(`http://127.0.0.1:${port}${page}`)).text();
         const reload = homeReload(html);
-        if (reload.noscript !== HOME_REFRESH_CONTENT || !reload.script) throw new Error(`${page}: the reload is gone (noscript refresh ${reload.noscript ?? "absent"}, script ${String(reload.script)}); the home reloads by ${HOME_REFRESH_CONTENT}`);
+        if (reload.noscript !== HOME_REFRESH_CONTENT || !reload.script) throw new PageFault(`${page}: the reload is gone (noscript refresh ${reload.noscript ?? "absent"}, script ${String(reload.script)}); the home reloads by ${HOME_REFRESH_CONTENT}`);
       }
       // A run Lighthouse returns without every category is retried, at most twice per page — and said. The usual cause is
       // the tool's own NO_NAVSTART (a trace without the navigation's start), a fault of Lighthouse and not of a page: read
@@ -191,15 +195,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (attempts > RUNS) console.log(`  (${page}: ${attempts} attempts for ${rs.length} complete runs)`);
       runs.set(page, rs);
     }
-    const v = judge(runs);
-    for (const l of v.lines) console.log(l);
-    code = v.code;
   } catch (e) {
-    console.log(`✗ lighthouse: could not check — ${(e as Error).message}`);
+    met = verdictOf(e);
+    console.log(`✗ lighthouse: ${met === 2 ? "could not check — " : ""}${(e as Error).message}`);
   } finally {
     await new Promise<void>((done) => front.close(() => done()));
     shell.kill();
     await api.close();
   }
-  process.exit(code);
+  // also what was audited before an error is judged
+  const v = judge(runs);
+  if (met === 0 || v.code === 1) for (const l of v.lines) console.log(l);
+  process.exit(worst(met, v.code));
 }

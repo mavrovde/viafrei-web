@@ -49,6 +49,7 @@ import { placePath } from "../src/site/places.js";
 import { PAGES, pathFor, type Lang } from "../src/site/pages.js";
 import TABLE from "../e2e/pages-tested.json" with { type: "json" };
 import { shardArg, shardWalk } from "./shard-arg.js";
+import { PageFault, verdictOf, worst } from "./verdict.js";
 
 /** A person's browser: Playwright's default UA says HeadlessChrome, which the site treats as automation (crawlers.ts) and serves the crawler variant — the fuel board withheld. The shots are of what a person sees. */
 const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -645,7 +646,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       mark("the navigation"); await page.goto(`http://127.0.0.1:18990${placePath(lang, CITY_SHOT.slug)}`, { waitUntil: "networkidle" });
       await settled(page);
       // a picture without one of the four is no picture of them
-      for (const what of [...CITY_BLOCKS.map(cityRows), CITY_FORECAST]) if ((await page.locator(what).count()) === 0) throw new Error(`the city cards' page does not hold ${what}`);
+      for (const what of [...CITY_BLOCKS.map(cityRows), CITY_FORECAST]) if ((await page.locator(what).count()) === 0) throw new PageFault(`the city cards' page does not hold ${what}`);
       const target = page.locator("#place-cards .place__cards");
       await target.evaluate((cards, keep) => {
         for (const c of cards.querySelectorAll<HTMLElement>("article.pcard")) if (!keep.includes(c.id)) c.style.display = "none";
@@ -658,8 +659,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (png !== null) judgeShot(name, png);
     }
   } catch (e) {
-    if (code === 0) code = 2;
-    lines.push(`✗ visual: could not check — ${(e as Error).message}`);
+    code = worst(code, verdictOf(e));
+    lines.push(`✗ visual: ${verdictOf(e) === 2 ? "could not check — " : ""}${(e as Error).message}`);
   } finally {
     step("closing");
     await browser.close();

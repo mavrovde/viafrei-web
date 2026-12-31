@@ -2,6 +2,7 @@
  * The Lighthouse gate's pure pieces (scripts/lighthouse.ts): each page is measured in its own language, a run that
  * ended on another page is refused, and the medians of RUNS runs are judged against the floors.
  */
+import { PageFault, verdictOf, worst } from "../scripts/verdict.js";
 import { describe, expect, it } from "vitest";
 import { HOME_REFRESH_URL, LIVE_LANGS } from "../src/site/pages.js";
 import { autoReloadScript, HOME_REFRESH_CONTENT, HOME_REFRESH_S, homeReload } from "../src/lib/auto-reload.js";
@@ -80,6 +81,20 @@ describe("the median and the judgement", () => {
   it("could not check: nothing measured, or fewer runs than RUNS", () => {
     expect(judge(new Map()).code).toBe(2);
     expect(judge(new Map([["/de", runsOf(ok).slice(1)]])).code).toBe(2);
+    expect(judge(new Map([["/de", runsOf(ok).slice(1)], ["/en", runsOf(ok)]])).code).toBe(2);
+  });
+  it("a page under its floor is red, whichever page beside it has too few runs", () => {
+    const short = runsOf(ok).slice(1);
+    const low = runsOf({ ...ok, seo: 60 });
+    for (const pages of [[["/de", short], ["/en", low]], [["/de", low], ["/en", short]]] as const) {
+      const v = judge(new Map(pages));
+      expect(v.code).toBe(1);
+      expect(v.lines.join("\n")).toMatch(/has 4 of 5 runs/u);
+    }
+  });
+  it("the verdict of several: wrong, then could not check, then right; an error says wrong when it is the page's", () => {
+    expect([worst(), worst(0, 2), worst(2, 1, 0), worst(1, 2)]).toEqual([0, 2, 1, 1]);
+    expect([verdictOf(new PageFault("x")), verdictOf(new Error("x"))]).toEqual([1, 2]);
   });
 });
 
