@@ -8,7 +8,7 @@ import { cardHtml, freshHtml, unreadCard } from "../../blocks/motorway-card.js";
 import { junctionAnchor } from "../../blocks/motorway-first.js";
 import { pagedRows } from "../../lib/card-rows.js";
 import { numberFormat } from "../../lib/intl-formats.js";
-import { overviewOf } from "../../lib/sources-line.js";
+import { madeOf, overviewOf } from "../../lib/sources-line.js";
 import { creditsOfAnswer } from "../../shared/answer-credits.js";
 import { fillHtml } from "../../shared/html.js";
 import { arr, isObj } from "../../shared/json.js";
@@ -91,7 +91,7 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
   const related = relatedOf(r);
   const rel = relatedHtml(lang, road, related, junctions);
   // the lamps are made of every source of the answer, and no publisher's own figure is shown
-  const credits = overviewOf(creditsOfAnswer(lang, r));
+  const credits = (rows.length + related.length === 0 ? overviewOf : madeOf)(creditsOfAnswer(lang, r));
   // a page cut to a stretch with none inside it is not "the road meets none": the card is only empty (today's #1049)
   if (rows.length === 0) return cardHtml(lang, "crossings", c.cards.kind.crossings, related.length, freshHtml(lang, r, now), (filtered ? "" : `<p class="pcard__note">${esc(fill(c.crossings.none, { road }))}</p>`) + rel + credits);
   const roads = new Set(rows.flatMap((x) => x.roads.map((y) => y.road)));

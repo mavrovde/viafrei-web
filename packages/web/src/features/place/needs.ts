@@ -5,6 +5,9 @@ import { distanceText } from "../../blocks/place-fuel.js";
 import { nameHtml } from "../../shared/html.js";
 import { isObj, num, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
+import { factsOf } from "../facts/facts.js";
+import { factsHtml, nowHtml } from "../facts/html.js";
+import { groupOf } from "../facts/table.js";
 import { cardList, type CardView, cardWords, failedView, lead, type PlaceCard, placeCard } from "./card.js";
 import { footOf, locationMap, ring } from "./parts.js";
 import { type Need, NEEDS } from "./rules.js";
@@ -38,7 +41,9 @@ function needCard(lang: Lang, need: Need, r: BlockRead | null, now: Date, fold =
     const sub = [dist === null ? "" : esc(distanceText(lang, dist)), street === "" ? "" : nameHtml(street)].filter((t) => t !== "").join(" · ");
     const kindHtml = k === null ? "" : `<span class="pcard__need">${esc(c.needs.kind[k])}</span> `;
     const nameSpan = name === null ? "" : `<span class="pcard__stop">${nameHtml(name)}</span> `;
-    return `<li>${kindHtml}${nameSpan}<span class="pcard__sub">${sub}${locationMap(lang, x["location"])}</span></li>`;
+    // its street stands beside the distance
+    const facts = { ...factsOf(x, now, groupOf(x["kind"])), address: undefined };
+    return `<li>${kindHtml}${nameSpan}<span class="pcard__sub">${sub}${locationMap(lang, x["location"])}</span>${nowHtml(lang, facts, now)}${factsHtml(lang, facts, now)}</li>`;
   });
   return { state: "rows", body: lead(fill(part["widened"] === true ? c.needs.leadWide : c.needs.lead, { d })) + cardList(items, fold) + staleHtml(lang, r, now), credits: footOf(lang, r, rows) };
 }

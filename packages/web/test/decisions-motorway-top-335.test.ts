@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BlockRead } from "../src/blocks/common.js";
 import { countsOf, fetchMotorwayTopFromApi, motorwayTopRows, renderMotorwayTop, topChips, worstFirst } from "../src/blocks/motorway-top.js";
 import type { ApiCache } from "../src/api/cache.js";
-import { answer, each, hours, links, words } from "./fixtures/motorway-decisions.js";
+import { answer, credit, each, hours, links, words } from "./fixtures/motorway-decisions.js";
 
 type Row = Readonly<Record<string, unknown>>;
 const counts = (closures = 0, jams = 0, warnings = 0, roadworks = 0) => ({ closures, jams, warnings, roadworks });
@@ -76,6 +76,20 @@ describe("the block", () => {
     // the way to every motorway stands in every state, a list in none of these
     expect(words(b.html)).toContain(LINK);
     expect(all(b.html, "li")).toEqual([]);
+  });
+  describe("the sources it names in view", () => {
+    const by = (family: string, licence: string): ReturnType<typeof credit> => ({ ...credit(family), licence });
+    const marks = (rows: readonly Row[], own = "GeoNutzV"): string[] => {
+      const r = answer(rows, [by("autobahn", own), by("works", "GeoNutzV"), by("osm", "ODbL 1.0")].filter((a) => a.licence !== ""), { meta: { freshness: [{ family: "autobahn", dataAsOf: hours(-1), stale: false }] } });
+      return [...renderMotorwayTop("de", r).html.matchAll(/<p(?: data-(\w+))? class="credit/gu)].map((m) => m[1] ?? "shown");
+    };
+    it("a delay by the one source that states any, the counts by all of them, a list of none by nobody", () => {
+      expect(marks([road("A1", counts(0, 1), { worstDelayS: 60 })])).toEqual(["shown", "made", "made"]);
+      expect(marks([road("A1", counts(0, 1), { worstDelayS: 59 })])).toEqual(["made", "made", "made"]);
+      expect(marks([road("A1", counts(1), { worstDelayS: 600 })])).toEqual(["made", "made", "made"]);
+      expect(marks([road("A1", counts(0, 0, 1))])).toEqual(["overview", "overview", "overview"]);
+      expect(marks([road("A1", counts(0, 1), { worstDelayS: 60 })], ""), "its line is missing: it may be any").toEqual(["unsaid", "unsaid"]);
+    });
   });
   describe("on a phone that shows three rows", () => {
     afterEach(() => {

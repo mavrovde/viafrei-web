@@ -74,7 +74,7 @@ export function reportLine(lang: Lang, x: Row, occ: Row): SiteLine {
 
 /** The facts of a site beside its reading: a site reported closed is not said to be open by its hours, and its spaces stand on its line (`counted`). */
 export function siteFacts(x: Row, counted: boolean, now: Date): PlaceFacts {
-  const f = factsOf(x, now);
+  const f = factsOf(x, now, "carPark");
   return { ...f, ...(shownOccupancy(x)?.["state"] === "closed" ? { now: null } : {}), ...(counted ? { spaces: undefined } : {}) };
 }
 

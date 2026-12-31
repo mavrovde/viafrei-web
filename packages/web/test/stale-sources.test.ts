@@ -8,7 +8,7 @@ import { all, parse, text as textOf, type El } from "@viafrei/design/testing";
 import { berlinWhen, staleHtml, staleSourcesHtml, type BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { cardSourcesRewriter } from "../src/lib/card-sources.js";
-import { oneOfThem, overviewOf } from "../src/lib/sources-line.js";
+import { madeOf, oneOfThem, overviewOf } from "../src/lib/sources-line.js";
 import { creditsFor } from "../src/shared/answer-credits.js";
 import { crossingsCard } from "../src/features/motorway/crossings.js";
 import { fetchMotorwayPageFromApi } from "../src/features/motorway/read.js";
@@ -115,6 +115,7 @@ describe("the line", () => {
     expect(lines(overviewOf(a + b)), "no row at all").toEqual([word]);
     const current = creditsFor("de", allLive(r), new Set(["source_a"]));
     expect(lines(current + overviewOf(b)), "current rows are not called old").toEqual([]);
+    expect([lines(current + madeOf(b)), lines(madeOf(a + b))], "nor beside a figure made of many").toEqual([[], [word]]);
     expect(lines(current + oneOfThem(b))).toEqual([word]);
     expect(lines(oneOfThem(current) + overviewOf(b))).toEqual([]);
     for (const x of [a + overviewOf(b), overviewOf(a + b), current + overviewOf(b)]) expect(inside(x).some((l) => l.startsWith("Landkreis Beispiel · "))).toBe(true);

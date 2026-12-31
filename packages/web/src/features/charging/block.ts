@@ -7,10 +7,12 @@ import { publicationText, TAGS } from "../../lib/dates.js";
 import { numberFormat } from "../../lib/intl-formats.js";
 import { nameHtml } from "../../shared/html.js";
 import type { Lang } from "../../site/pages.js";
+import { factsOf, type PlaceFacts } from "../facts/facts.js";
+import { factsHtml, nowHtml, ruleHtml } from "../facts/html.js";
 import { addressOf } from "./address.js";
 import { plugHtml } from "./plugs.js";
 import { POWER_CLASS_NAME, powerClassOf } from "./power.js";
-import { maxPowerOf, plugsOf, REGISTER_FAMILY, type Site, tallyOf } from "./site.js";
+import { maxPowerOf, plugsOf, REGISTER_FAMILY, ruleOfSite, type Site, tallyOf } from "./site.js";
 import { chargerBayHtml, chargingAvailabilityHtml, dotsHtml, endedSourceLine } from "./status.js";
 
 /** The site's map link (an OpenStreetMap point), or "". */
@@ -34,17 +36,29 @@ export const chargingMapPart = (lang: Lang, s: Site): string => {
  *  4. only when present: the bay beside the charger and the register marker with the register's own date;
  *  5. only when the source states it: when the site's data was published, on a line of its own, apart from the live
  *     status and its time (`Site.published`). It names no publisher (a collected feed's is not the operator): the
- *     credit line does. A register row's date stands with its marker.
+ *     credit line does. A register row's date stands with its marker;
+ *  6. the facts of the place (`features/facts`): open now, the greatest height, the means of payment, the rest behind one tap.
  */
 export function chargingBlockHtml(lang: Lang, s: Site, now: Date, where: string, page: string | null = null): string {
   return `${chargingHead(s, where, page)}${chargingPowerLine(lang, s)}${pricesLine(lang, s.points, false, now)}${chargingStateHtml(lang, s, now)}`;
 }
 
-/** What a feed and the site's own data say of it, points 3 to 5: all a site's own page takes from here, its lead says the rest. */
-export function chargingStateHtml(lang: Lang, s: Site, now: Date): string {
+/** What the site's operator states of the place; its name, operator and address stand in the block's first line. Where its hours are not stated, its register's word that it is open at all hours is. */
+export function siteFacts(s: Site, now: Date): PlaceFacts {
+  const facts = factsOf(s.row, now, "charging");
+  const always: Partial<PlaceFacts> = s.wholeDay && facts.hours === null ? { now: { open: true, next: null }, hours: { always: true, times: [], holidays: "stated", exceptions: [], text: null } } : {};
+  return { ...facts, ...always, rule: ruleOfSite(s.row), operator: undefined, address: undefined };
+}
+/** Whether a site's own page says in its lead that it is open at all hours: never against its stated hours. */
+export const leadSaysAlways = (s: Site, f: PlaceFacts): boolean => s.wholeDay && (f.hours === undefined || f.hours?.always === true) && f.now?.open !== false;
+
+/** What a feed and the site's own data say of it, points 3 to 6: all a site's own page (`own`) takes from here, its lead says the rest. */
+export function chargingStateHtml(lang: Lang, s: Site, now: Date, own = false): string {
   const extra = [...(s.bay === null ? [] : [chargerBayHtml(lang, s.bay, now)]), ...(s.family === REGISTER_FAMILY ? [registerHtml(lang, s)] : [])];
   const extraLine = extra.length === 0 ? "" : `<div class="evst__extra">${extra.join(" · ")}</div>`;
-  return `${chargingLive(lang, s, now)}${extraLine}${siteDataLine(lang, s)}`;
+  const stated = siteFacts(s, now);
+  const facts = own && leadSaysAlways(s, stated) ? { ...stated, now: null } : stated;
+  return `${chargingLive(lang, s, now)}${extraLine}${siteDataLine(lang, s)}${ruleHtml(lang, facts.rule)}${nowHtml(lang, facts, now)}${factsHtml(lang, facts, now)}`;
 }
 
 /** The register marker, with the day of the register the row was read from, when stated. */

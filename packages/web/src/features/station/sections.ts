@@ -75,6 +75,7 @@ export function factsOf(lang: Lang, s: StationSections): StationFacts {
     lon: p?.lon ?? null,
     stepless: step !== null && STEPLESS.has(step) ? (step as "yes" | "partial" | "no") : null,
     amenities: isObj(f) ? strs(f["flags"]).flatMap((x) => (Object.hasOwn(names, x) ? (names[x] ?? []) : [])) : [],
+    phone: h.stationNo === null || !isObj(f) ? null : str(f["servicePhone"]),
     source: h.stationNo === null ? "delfi_zhv" : "db_stada",
     ...landOf(lang, h.land),
     place: null,

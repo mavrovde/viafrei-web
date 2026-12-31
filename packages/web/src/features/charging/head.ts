@@ -4,6 +4,8 @@ import { BLOCKS_COPY } from "../../blocks/copy.js";
 import type { ChargingFacts, EnergyHeading } from "../../blocks/heads.js";
 import { SETTINGS } from "../../lib/settings.js";
 import type { Lang } from "../../site/pages.js";
+import type { PlaceFacts } from "../facts/facts.js";
+import { hoursText, websiteUrls } from "../facts/graph.js";
 import { CONNECTOR_NAME, CONNECTORS } from "./plugs.js";
 import { AC_MAX_KW, kwText } from "./power.js";
 import type { Point, Site } from "./site.js";
@@ -33,7 +35,7 @@ export const dataAttr = (name: string, v: string | null): string => (v === null 
 export const headingAttrs = (h: EnergyHeading): string => dataAttr("h1", h.object) + dataAttr("h1-name", h.name) + dataAttr("h1-where", h.where);
 
 /** The page's head attributes (the shell reads and strips them). */
-export function headAttrs(o: { heading: EnergyHeading; title: string; description: string; name: string; street: string | null; postcode: string | null; city: string | null; slug: string }): string {
+export function headAttrs(o: { heading: EnergyHeading; title: string; description: string; name: string; street: string | null; postcode: string | null; city: string | null; slug: string; facts: PlaceFacts }): string {
   return (
     ` data-kind="charging" data-slug="${esc(o.slug)}"` +
     headingAttrs(o.heading) +
@@ -41,7 +43,10 @@ export function headAttrs(o: { heading: EnergyHeading; title: string; descriptio
     ` data-robots="index, follow"` +
     dataAttr("street", o.street) +
     dataAttr("postcode", o.postcode) +
-    dataAttr("city", o.city)
+    dataAttr("city", o.city) +
+    dataAttr("phone", o.facts.phone?.split(";")[0]?.trim() ?? null) +
+    dataAttr("website", websiteUrls(o.facts.website)[0] ?? null) +
+    dataAttr("hours", hoursText(o.facts))
   );
 }
 

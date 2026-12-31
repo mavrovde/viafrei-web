@@ -2,10 +2,10 @@
 import { esc } from "@viafrei/design";
 import type { Asked } from "../../blocks/asked.js";
 import type { BlockRead } from "../../blocks/common.js";
+import { capital } from "../../blocks/context-block.js";
 import { BLOCKS_COPY } from "../../blocks/copy.js";
 import { cardHtml, freshHtml, listHtml } from "../../blocks/motorway-card.js";
 import { showsOriginal } from "../../i18n/original.js";
-import { TAGS } from "../../lib/dates.js";
 import { creditsFor } from "../../shared/answer-credits.js";
 import { fillHtml, nameHtml } from "../../shared/html.js";
 import { nonBlank, objs } from "../../shared/json.js";
@@ -19,7 +19,7 @@ function bridgesHtml(lang: Lang, r: BlockRead, p: Row, now: Date): string {
   const rows = items.map((x, k) => {
     // a bridge its publisher names nothing for (API 2.22, `nameBy`): the page's own word, never marked as a name
     const own = BLOCKS_COPY[lang].mw.roadWeather.segment.bridge;
-    const named = x["nameBy"] === "viafrei" ? esc(own.charAt(0).toLocaleUpperCase(TAGS[lang]) + own.slice(1)) : nameHtml(strOr(x["name"], ""));
+    const named = x["nameBy"] === "viafrei" ? esc(capital(lang, own)) : nameHtml(strOr(x["name"], ""));
     const state = `<strong>${esc(x["state"] === "closed" ? b.closed : b.restricted)}</strong>`;
     const text = nonBlank(x["text"]);
     const words = showsOriginal(lang) && text !== null ? ` · ${fillHtml(b.state, { state: `<q lang="de">${esc(text)}</q>` })}` : "";

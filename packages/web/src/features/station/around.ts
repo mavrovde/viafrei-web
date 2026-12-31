@@ -8,6 +8,9 @@ import { pagedRows } from "../../lib/card-rows.js";
 import { nameHtml } from "../../shared/html.js";
 import { arr, isObj, num, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
+import { factsOf, type PlaceFacts } from "../facts/facts.js";
+import { factsHtml, nowHtml } from "../facts/html.js";
+import { groupOf } from "../facts/table.js";
 import { askedFoot, footOf, leadP, STATIC_LIST, staticCard } from "./card-parts.js";
 import { STATION_AROUND_M } from "./rules.js";
 
@@ -24,9 +27,9 @@ const STATION_POI_KINDS = {
 type StationPoiKind = keyof typeof STATION_POI_KINDS;
 const STATION_POI_ORDER: readonly StationPoiKind[] = ["pharmacy", "food", "supermarket", "police", "atm", "hotel"];
 
-export type AroundItem = { readonly kind: StationPoiKind; readonly name: string; readonly street: string | null; readonly houseNo: string | null; readonly metres: number; readonly lat: number | null; readonly lon: number | null; readonly family: string | null };
+export type AroundItem = { readonly kind: StationPoiKind; readonly name: string; readonly street: string | null; readonly houseNo: string | null; readonly metres: number; readonly lat: number | null; readonly lon: number | null; readonly family: string | null; readonly facts: PlaceFacts };
 /** The places of the nearby answer's needs within `STATION_AROUND_M`, by kind, nearest first, at most so many a kind. */
-export function aroundItemsOf(data: unknown): readonly AroundItem[] | null {
+export function aroundItemsOf(data: unknown, now: Date): readonly AroundItem[] | null {
   if (!isObj(data) || !Array.isArray(data["needs"])) return null;
   const needs = data["needs"].filter(isObj);
   return STATION_POI_ORDER.flatMap((kind) => {
@@ -39,7 +42,7 @@ export function aroundItemsOf(data: unknown): readonly AroundItem[] | null {
         const pair = str(x["kind"]);
         if (name === null || metres === null || metres > STATION_AROUND_M || pair === null || !(k.pairs as readonly string[]).includes(pair)) return [];
         const loc = isObj(x["location"]) ? x["location"] : {};
-        return [{ kind, name, street: str(x["street"]), houseNo: str(x["houseNo"]), metres, lat: num(loc["lat"]), lon: num(loc["lon"]), family: str(x["sourceFamily"]) }];
+        return [{ kind, name, street: str(x["street"]), houseNo: str(x["houseNo"]), metres, lat: num(loc["lat"]), lon: num(loc["lon"]), family: str(x["sourceFamily"]), facts: { ...factsOf(x, now, groupOf(pair)), address: undefined } }];
       })
       .sort((a, b) => a.metres - b.metres)
       .slice(0, STATION_AROUND_PER_KIND);
@@ -52,7 +55,7 @@ export const AROUND_FAMILY = "osm";
 /** Around the station: the pharmacies, food, supermarkets, police, cash machines and hotels within a walk, by kind. */
 export function aroundCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const k = BLOCKS_COPY[lang].station.around;
-  const items = r === null ? null : aroundItemsOf(r.data);
+  const items = r === null ? null : aroundItemsOf(r.data, now);
   if (r === null || items === null) return staticCard("around", k.title, leadP(k.error));
   // no OpenStreetMap data read around the point: no card, as prod 0.11.7's digest wrote none for an extract not loaded
   // (station-page-html.ts line 167 at v2.6.65, `around.state` "absent": analysis/station-page.ts lines 110 and 173);
@@ -64,7 +67,7 @@ export function aroundCard(lang: Lang, r: BlockRead | null, now: Date): string {
     if (xs.length === 0) return [];
     const li = xs.map((x) => {
       const addr = x.street === null ? "" : ` · ${nameHtml(x.houseNo === null ? x.street : `${x.street} ${x.houseNo}`)}`;
-      return `<li>${nameHtml(x.name)} <span class="pcard__sub">${esc(distanceText(lang, x.metres))}${addr}${mapPart(lang, x.lat, x.lon)}</span></li>`;
+      return `<li>${nameHtml(x.name)} <span class="pcard__sub">${esc(distanceText(lang, x.metres))}${addr}${mapPart(lang, x.lat, x.lon)}</span>${nowHtml(lang, x.facts, now)}${factsHtml(lang, x.facts, now)}</li>`;
     });
     return [`<h3 class="stpage__h3">${esc(k.kinds[kind])}</h3>${pagedRows(lang, li, STATIC_LIST)}`];
   });

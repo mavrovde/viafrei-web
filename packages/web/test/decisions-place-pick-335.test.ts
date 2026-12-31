@@ -1,4 +1,5 @@
 /** A key picked in the search: the point and label the API's rows give it, what counts as unknown or as failed, and the cards at that point. */
+import { classesOf, type El, first, text } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ApiCache } from "../src/api/cache.js";
 import { createApiCache } from "../src/api/cache.js";
@@ -66,6 +67,18 @@ describe("a postcode", () => {
 
 describe("a point of interest", () => {
   const poi = { name: "Apotheke", town: "Kassel", ...AT };
+  it("its facts are said by the clock where nobody hands a time in: an old statement names its year", async () => {
+    const p = await placePointOfPickFromApi("poi:4711", "de", { cache: told(fresh({ ...poi, kind: "pharmacy", openingHours: "24/7", factsUpdatedAt: "2015-03-01T00:00:00Z" })).cache });
+    expect(p.kind === "point" ? p.facts : p.kind).toContain("2015");
+  });
+  it("a closing time that is long past says nothing of now", async () => {
+    const facts = async (o: Row): Promise<string | undefined> => {
+      const p = await placePointOfPickFromApi("poi:4711", "de", { cache: told(fresh({ ...poi, kind: "pharmacy", openingHours: "24/7", ...o })).cache });
+      return p.kind === "point" ? p.facts : p.kind;
+    };
+    expect(await facts({ openingState: "open", openUntil: "2015-03-01T10:00:00Z" })).toBe(await facts({}));
+    expect(await facts({ openingState: "open", openUntil: null })).not.toBe(await facts({}));
+  });
   it.each<[string, Row, string]>([
     ["its name with its town", fresh(poi), `Apotheke, Kassel ${POINT}`],
     ["a town of the same name is said once", fresh({ ...poi, town: "Apotheke" }), `Apotheke ${POINT}`],
@@ -121,6 +134,16 @@ describe("the cards at a picked point", () => {
     const t = told({ state: "error" });
     expect(await pickCardsHtml("de", PICK, { cache: t.cache, timeoutMs: 321 }, false)).toBeNull();
     expect(new Set(t.calls.map((c) => c.opt["timeoutMs"]))).toEqual(new Set([321]));
+  });
+  it("what the picked place states of itself stands right under its name, and nothing stands there for one that states nothing", async () => {
+    // what follows the heading: its text when it is the picked place's own, else null
+    const after = async (facts?: string): Promise<string | null> => {
+      const html = (await pickCardsHtml("de", { ...PICK, ...(facts === undefined ? {} : { facts }) }, { ...world(), now: () => NOON }, false))!;
+      const [head, next] = first(html, "section.place")!.children.filter((n): n is El => "tag" in n);
+      expect(head?.tag).toBe("h2");
+      return next !== undefined && classesOf(next).includes("pcard__osm") ? text(next) : null;
+    };
+    expect([await after("<p>Tag und Nacht</p>"), await after(""), await after()]).toEqual(["Tag und Nacht", null, null]);
   });
   it("the fuel prices only for a person: the refusal, the error, or the read with the deadline", async () => {
     const t = told({ state: "error" });

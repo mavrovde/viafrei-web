@@ -44,8 +44,8 @@ export function whereHtml(lang: Lang, x: Obj): string {
   return `${far}${mapPart(lang, num(at["lat"]), num(at["lon"]))}`;
 }
 
-/** A text with its first letter in upper case, as the start of a line or a sentence. */
-export const capital = (lang: Lang, t: string): string => `${t.charAt(0).toLocaleUpperCase(TAGS[lang])}${t.slice(1)}`;
+/** A text with its first letter in upper case, as the start of a line or a sentence. Greek keeps the accent there, which its rule for whole words in capitals takes away. */
+export const capital = (lang: Lang, t: string): string => `${lang === "el" ? t.charAt(0).toUpperCase() : t.charAt(0).toLocaleUpperCase(TAGS[lang])}${t.slice(1)}`;
 /** A line of a row under its first; "" for one that says nothing. */
 export const lineHtml = (lang: Lang, text: string): string => (text === "" ? "" : ` <span class="pcard__sub">${esc(capital(lang, text))}</span>`);
 

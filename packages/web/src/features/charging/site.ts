@@ -1,6 +1,7 @@
 /** A charging site as the API answers it, and the states of its points. */
 import { type Prices, pricesOf } from "../../blocks/charging-prices.js";
-import { arr, isObj, num, str } from "../../shared/json.js";
+import { arr, isObj, num, objOf, str } from "../../shared/json.js";
+import { type Rule, ruleOf } from "../facts/rule.js";
 import { type Connector, connectorsOf } from "./plugs.js";
 
 /** A point's state as the page judges it: free only for a current `available`; reserved is taken; anything else unknown. */
@@ -22,6 +23,8 @@ export type Site = {
   readonly points: readonly Point[];
   /** `ChargingSite.terms.open247`: open around the clock, as the register states its hours; false where nothing says so. */
   readonly wholeDay: boolean;
+  /** The answer's row, whose facts (`features/facts`) stand under it. */
+  readonly row: Readonly<Record<string, unknown>>;
   readonly family: string;
   /** `ChargingSite.bay`: the on-street bay sensors beside the charger, when any report. */
   readonly bay: BayTally | null;
@@ -78,7 +81,7 @@ export function siteOf(data: unknown): Site | null {
     const types = arr(p["connectors"]).flatMap((c) => (isObj(c) && typeof c["type"] === "string" ? [c["type"]] : []));
     return { state: stateOf(av?.["state"]), at: at === null || Number.isNaN(Date.parse(at)) ? null : new Date(at), maxKw: num(p["maxPowerKw"]), plugs: connectorsOf(types), published: av !== null, prices: pricesOf(p["prices"], p["furtherFee"]) };
   });
-  return { id, slug: str(data["slug"]), name: str(data["name"]), operator: str(data["operator"]), lat: num(loc["lat"]), lon: num(loc["lon"]), street: str(a["street"]), number: str(a["number"]), postcode: str(a["postcode"]), city: str(a["city"]), points, wholeDay: isObj(data["terms"]) && data["terms"]["open247"] === true, family, bay: bayOf(data["bay"]), ended: endedOf(data["sourceEnded"]), published: str(data["sourceVersion"]) };
+  return { id, slug: str(data["slug"]), name: str(data["name"]), operator: str(data["operator"]), lat: num(loc["lat"]), lon: num(loc["lon"]), street: str(a["street"]), number: str(a["number"]), postcode: str(a["postcode"]), city: str(a["city"]), points, wholeDay: isObj(data["terms"]) && data["terms"]["open247"] === true, row: data, family, bay: bayOf(data["bay"]), ended: endedOf(data["sourceEnded"]), published: str(data["sourceVersion"]) };
 }
 
 export function tallyOf(points: readonly Point[]): Tally {
@@ -96,3 +99,6 @@ export function maxPowerOf(s: Pick<Site, "points">): number | null {
 export const plugsOf = (s: Pick<Site, "points">): readonly Connector[] => [...new Set(s.points.flatMap((p) => p.plugs))];
 /** How many points a feed states a current state of (free, taken or out of order). */
 export const currentOf = (t: Tally): number => t.available + t.occupied + t.out_of_order;
+
+/** Whom it is for: customers alone where its register says so; a site with restricted access whose rule nobody states has one we do not know. */
+export const ruleOfSite = (x: Readonly<Record<string, unknown>>): Rule => ruleOf({ whoMayPark: objOf(x["terms"])?.["public"] === false ? ["customers"] : x["access"] === "restricted" ? ["restricted"] : undefined });

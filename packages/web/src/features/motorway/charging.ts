@@ -58,6 +58,7 @@ function chargingSiteOf(v: Record<string, unknown>): Site | null {
     city: nonBlank(a["city"]),
     points: [...published, ...rest],
     wholeDay: false,
+    row: v,
     family,
     bay: null,
     ended: v["sourceEnded"] === true ? { lastBodyAt: last === null ? null : new Date(last) } : null,

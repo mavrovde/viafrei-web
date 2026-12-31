@@ -62,8 +62,8 @@ describe("the motorways listed", () => {
     // the sums say "none" of a kind as well
     expect([await page([road("A1")]), await page([road("A1")], { meta: partial })].map((html) => all(html, ".motorway-summary").length)).toEqual([1, 0]);
   });
-  it("its sources are those of an overview, which may be counted", async () => {
-    expect(all(await page([road("A1")], { meta: { attribution: [credit("autobahn"), { ...credit("stadt"), licence: "CC BY 4.0" }] } }), "footer.motorway__foot .credit").filter((x) => text(x).startsWith("Amt ")).map((x) => "data-overview" in x.attrs)).toEqual([true, true]);
+  it("its sources are those of figures made of them all", async () => {
+    expect(all(await page([road("A1")], { meta: { attribution: [credit("autobahn"), { ...credit("stadt"), licence: "CC BY 4.0" }] } }), "footer.motorway__foot .credit").filter((x) => text(x).startsWith("Amt ")).map((x) => "data-made" in x.attrs)).toEqual([true, true]);
   });
   it("of a town: all that the API matched", async () => expect(await roads(ALL, { q: "Kassel" })).toEqual(["A1", "A3", "A7", "A30"]));
 

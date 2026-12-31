@@ -8,11 +8,11 @@ import { distanceText } from "../../blocks/place-fuel.js";
 import { isListed, isSameMapped } from "../../lib/parking-names.js";
 import { firstPage } from "../../lib/card-rows.js";
 import { compassEighth } from "../../shared/geo.js";
-import { nameHtml } from "../../shared/html.js";
 import { count, isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { factsOf } from "../facts/facts.js";
 import { factsHtml, nowHtml, ruleHtml } from "../facts/html.js";
+import { placeNameHtml } from "../facts/name.js";
 import { ruleOf } from "../facts/rule.js";
 import { list, note } from "./card.js";
 import { type Point, pointAt } from "./cells.js";
@@ -84,10 +84,10 @@ export function compassWord(lang: Lang, from: Point | null, to: Point | null): s
 
 /** One car park: its name and who may park there, how far and where it lies; what holds now, and every fact behind one tap. */
 export function mappedItem(lang: Lang, x: Row, at: Point | null, now: Date): string {
-  const facts = factsOf(x, now);
-  const { name, at: place } = placedOf(x);
+  const facts = factsOf(x, now, "carPark");
+  const { at: place } = placedOf(x);
   const parts = [
-    name === null ? esc(BLOCKS_COPY[lang].place.parking.kind.other) : nameHtml(name),
+    placeNameHtml(lang, x),
     ruleHtml(lang, facts.rule),
     esc(`${distanceText(lang, num(x["distanceM"]) ?? 0)} ${compassWord(lang, at, place)}`.trimEnd()),
   ];

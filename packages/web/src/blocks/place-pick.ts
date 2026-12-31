@@ -14,6 +14,10 @@
 import { unsaidOf } from "../lib/sources-line.js";
 import type { ApiCache } from "../api/cache.js";
 import { offerOsmHtml } from "../lib/answer-html.js";
+import { factsOf } from "../features/facts/facts.js";
+import { factsHtml, nowHtml } from "../features/facts/html.js";
+import { placeName } from "../features/facts/name.js";
+import { groupOf } from "../features/facts/table.js";
 import { ruleOf, ruleText } from "../features/facts/rule.js";
 import { placeCardsArea } from "../features/place/set.js";
 import { FUEL_NONE, placeFuelError, placeFuelRefused, readPlaceFuel, renderPlaceFuel } from "./place-fuel.js";
@@ -32,7 +36,7 @@ export type PickApiOptions = { readonly cache: ApiCache; readonly timeoutMs?: nu
  * `digest` for a key the API has no read for.
  */
 type PickFromApi =
-  | { readonly kind: "point"; readonly at: string; readonly label: string; readonly read: BlockRead }
+  | { readonly kind: "point"; readonly at: string; readonly label: string; readonly read: BlockRead; /** What a point of interest states of itself, as markup. */ readonly facts?: string }
   | { readonly kind: "missing" }
   | { readonly kind: "failed" };
 
@@ -62,8 +66,8 @@ async function districtFromApi(id: string, lang: Lang, o: PickApiOptions): Promi
 }
 
 /**
- * A point of interest by its id (Release A, GET /v1/pois/{poiId}): its point, and its name with the place it lies in
- * as the label; `missing` for the API's 404.
+ * A point of interest by its id (Release A, GET /v1/pois/{poiId}): its point, its name with the place it lies in
+ * as the label, and its facts; `missing` for the API's 404.
  */
 async function poiFromApi(id: string, lang: Lang, o: PickApiOptions): Promise<PickFromApi> {
   const a = await o.cache.get<unknown>("/v1/pois/{poiId}", { poiId: id }, { apiLang: apiLangOf(lang), ...waitOf(o) });
@@ -74,13 +78,15 @@ async function poiFromApi(id: string, lang: Lang, o: PickApiOptions): Promise<Pi
   if (meta === null || !isObj(p)) return { kind: "failed" };
   const read: BlockRead = { data: p, meta, heldMs: a.state === "stale" ? a.ageMs : 0, stale: a.state === "stale" };
   const at = pointOf(p);
-  const name = str(p["name"]);
+  const name = placeName(lang, p);
   if (at === null || name === null) return { kind: "failed" };
   // the town it lies in (`PoiPicked.town`, the Gemeinde its point is inside)
   const part = str(p["town"]);
   // a car park is never named without its rule
   const label = [name, ruleText(lang, ruleOf(p)), part === name ? null : part].filter((t) => t !== null).join(", ");
-  return { kind: "point", at, label, read };
+  const now = o.now?.() ?? new Date();
+  const stated = factsOf(p, now, groupOf(p["kind"], p["category"]));
+  return { kind: "point", at, label, read, facts: nowHtml(lang, stated, now) + factsHtml(lang, stated, now) };
 }
 
 export async function placePointOfPickFromApi(pick: string, lang: Lang, o: PickApiOptions): Promise<PickFromApi> {
@@ -118,9 +124,9 @@ export async function pickCardsHtml(lang: Lang, p: Extract<PickFromApi, { kind: 
   if (area.kind !== "ok") return null;
   const offers = p.read.meta.attribution.filter((a) => a.family === "osm" && a.shareAlike && a.shareAlikeOffer !== null && /^https:\/\//u.test(a.shareAlikeOffer)).map((a) => offerOsmHtml(lang, a.shareAlikeOffer!));
   const credits = `<div class="place__pick-credits">${unsaidOf(p.read.meta.attribution.length, creditsOf(contextOf(lang, p.read)))}${[...new Set(offers)].join("")}</div>`;
-  // the cards always stand in their frame, a section
-  const end = area.html.lastIndexOf("</section>");
-  return area.html.slice(0, end) + credits + area.html.slice(end);
+  // the cards always stand in their frame, a section; what the picked place states of itself comes first, right under its name
+  const [head, end] = [area.html.indexOf("</h2>") + "</h2>".length, area.html.lastIndexOf("</section>")];
+  return area.html.slice(0, head) + (p.facts ? `<div class="pcard__osm">${p.facts}</div>` : "") + area.html.slice(head, end) + credits + area.html.slice(end);
 }
 
 /**

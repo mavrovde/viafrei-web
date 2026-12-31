@@ -14,6 +14,7 @@
  * FIXTURE: SYNTHETIC postcode rows in the recorded `listPlaces` frame; the osm attribution is the recorded one of
  * `describeLocation`; the cards answer their recorded reads.
  */
+import { UNNAMED } from "./fixtures/next-facts.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
@@ -143,7 +144,17 @@ describe("viafrei-web#103: a picked key from the API", () => {
     mocks.push(town);
     const named = await placeRoute(post("poi:4711"), { timeoutMs: 500 }, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: town.fetch, env: {} }), timeoutMs: 2000 });
     expect(decodeURIComponent(named.headers.get("place-label") ?? "")).toBe("Allianz Arena, München");
-    expect(first(await res.text(), "#place-cards")).not.toBeNull();
+    // the contract of today states no fact of it: its cards alone
+    const today = await res.text();
+    expect(first(today, "#place-cards")).not.toBeNull();
+    expect(today).not.toContain("pcard__now");
+    // what the picked place states of itself stands right under its name, its credit at the end as before; one without a name lies near a street
+    const stated = createApiMock({ offered: ["getPoi"], fields: ["StopBoard.slug"], respond: { getPoi: () => ({ status: 200, body: { ...base, data: { ...base.data, ...UNNAMED, id: 4711, category: "amenity", kind: "parking", town: "Alsdorf" } } }) } });
+    mocks.push(stated);
+    const near = await placeRoute(post("poi:4711"), { timeoutMs: 500 }, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: stated.fetch, env: {} }), timeoutMs: 2000 });
+    expect(decodeURIComponent(near.headers.get("place-label") ?? "")).toBe("Car park near Bahnhofstraße, public, Alsdorf");
+    const html = await near.text();
+    expect(html.split("</h2>")[1]).toMatch(/^<div class="pcard__osm"><span class="pcard__sub pcard__now">Fee charged at times<\/span>/u);
   });
 
   it("AC 2: a point of interest the API does not know is a 404, and no card is read", async () => {

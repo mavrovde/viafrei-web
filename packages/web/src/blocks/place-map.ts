@@ -19,6 +19,7 @@ import { VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Lang } from "../site/pages.js";
 import { withEntryLink } from "../site/source-entry.js";
 import { berlinWhen, type BlockRead } from "./common.js";
+import { capital } from "./context-block.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { whatText } from "../features/situation/headline.js";
 import { rowNow } from "../features/situation/phase.js";
@@ -136,7 +137,7 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
     byKind.size === 0 ? "" : esc(`${[...byKind].map(([k, n]) => `${fill(mc.grouped, { n })} ${k}`).join(", ")}.`),
     all.length > marks.length ? esc(fill(mc.more, { n: all.length - marks.length })) : "",
     // a sentence of its own: its first letter capitalised ("as of 19:10" → "As of 19:10.")
-    stand === null ? "" : `${esc(stand.charAt(0).toLocaleUpperCase(lang) + stand.slice(1))}.`,
+    stand === null ? "" : `${esc(capital(lang, stand))}.`,
   ]
     .filter((x) => x !== "")
     .join(" ");
