@@ -223,7 +223,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          GITHUB_SHA: ${{ needs.release-please.outputs.sha }}
         run: scripts/night.sh clear
       - name: Create the annotated tag (an existing tag is refused, never moved)
         env:

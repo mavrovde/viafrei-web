@@ -6,15 +6,17 @@
  *   node scripts/changed-pages.ts <commit>   against another commit
  *
  * Each file that differs is asked which pages it reaches (page-reach.ts):
- *   - few kinds of pages (FEW at the most): all the browser tests of those pages (packages/web/e2e/pages-tested.json) and
- *     all their pictures;
- *   - more than that (the layout, a global style, a shared module, the fixtures, a dependency): the small set, which is one
- *     page of every kind in German, on a phone and on a desktop, light and dark;
+ *   - a kind of page whose own code changed always has all its browser tests (packages/web/e2e/pages-tested.json) and all
+ *     its pictures, however much else changed. Its own are its page file, its folder under src/features, and what no other
+ *     kind is made of; and so are the texts of the catalogue that one of these says;
+ *   - few kinds of pages (FEW at the most) by a file they share: the same for them;
+ *   - more than that (the layout, a global style, a shared module, the fixtures, a dependency), or a way that ends outside
+ *     the pages (the middleware): the small set beside them, which is one page of every kind in German, on a phone and on
+ *     a desktop, light and dark;
  *   - a browser test or a picture that changed itself: that one;
  *   - none (prose, a unit test, a tool): nothing.
  * What touches no page has the small set all the same, and so has every change that cannot be judged, with a warning: the
- * answer is never empty. When the chosen tests would take longer than a release may wait, the kinds that cost most are
- * left to the small set and to the night, with a warning that names them.
+ * answer is never empty. No chosen test is left out for its time: more tests take more machines.
  *
  * It prints the choice with its reasons, and for the workflow `suite` (the test files of each machine), `pages` (what
  * the audit of accessibility opens) and `pictures` (the arguments of visual.ts) into $GITHUB_OUTPUT.
@@ -24,13 +26,16 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { planShards, shardSeconds } from "../packages/web/e2e/shard-plan.ts";
-import { CATALOGUE, flat, PAGES_DIR, readGraph, reach, sayers, type Graph } from "./page-reach.ts";
+import { CATALOGUE, flat, outside, PAGES_DIR, readGraph, reach, sayers, type Graph } from "./page-reach.ts";
 
 /** A file that reaches more kinds of pages than this is a shared one. */
 export const FEW = 6;
-/** The planned seconds of tests a machine takes, and the most machines: with 80 s to set one up, under five minutes. */
+/**
+ * The planned seconds of tests a machine takes, and the most machines, of the 20 of the account (two take the pictures):
+ * with 80 s to set one up, under five minutes. Beyond them each takes more; every test of every kind is 130 s on 16.
+ */
 export const MACHINE_S = 130;
-export const MACHINES = 10;
+export const MACHINES = 16;
 /** The audit of accessibility: both schemes of one page. */
 const AUDIT_S = 3;
 const AUDIT = "a11y-axe-1";
@@ -42,11 +47,13 @@ export type Table = {
   readonly pages: Readonly<Record<string, string>>;
   /** The kinds each browser file tests; "site": what all pages have in common. */
   readonly tests: Readonly<Record<string, readonly string[] | "site">>;
+  /** The kinds each folder of src/features belongs to; none: what several kinds share. */
+  readonly features: Readonly<Record<string, readonly string[]>>;
   /** The browser files of the small set. */
   readonly small: readonly string[];
 };
 
-/** What a changed file touches: kinds of pages, "all" of them, one test, one picture, or nothing. */
+/** What a changed file touches: kinds of pages, "all" of them (which is the small set, beside the kinds), one test, one picture, or nothing. */
 export type Touch = { readonly pages?: readonly string[]; readonly all?: true; readonly test?: string; readonly picture?: string; readonly why: string };
 
 export type Change = { readonly file: string; readonly gone: boolean };
@@ -61,8 +68,10 @@ export type World = {
 /** Files that no page is made of, with the reason. */
 const NO_PAGE: readonly (readonly [RegExp, string])[] = [
   [/\.md$|^docs\/|^LICENSE$|^NOTICE$/u, "prose"],
-  [/^test\/|^packages\/web\/test\//u, "a unit test"],
-  [/^scripts\/|^packages\/web\/scripts\/|^\.github\/|^packages\/web\/design\//u, "a tool"],
+  // what else stands beside the unit tests and the scripts of the site, the browser tests and the pictures are made of:
+  // the stand-in of the API, its recorded answers, visual.ts, budget.ts
+  [/^test\/|^packages\/web\/test\/.*\.test\.ts$/u, "a unit test"],
+  [/^scripts\/(?!site-pages\.txt$)|^packages\/web\/scripts\/mutation\/|^\.github\/|^packages\/web\/design\//u, "a tool"],
   [/^(?:\.release-please-manifest|release-please-config)\.json$|^\.gitleaks\.toml$|^(?:.*\/)?\.gitignore$|^eslint\.config\.js$|^sonar-project\.properties$|^(?:.*\/)?tsconfig[a-z.]*\.json$/u, "a setting of the tools"],
   [/^packages\/web\/static\//u, "a page of the edge, which check_static_pages.sh judges"],
   [/^packages\/web\/src\/generated\/lastmod\.json$/u, "the sitemaps' dates"],
@@ -82,6 +91,15 @@ function kindsAmong(table: Table, files: Iterable<string>): string[] {
   const seen = new Set(files);
   const root = PAGES_DIR.replace("[lang]/", "");
   return Object.entries(table.pages).filter(([, f]) => seen.has(PAGES_DIR + f) || seen.has(root + f)).map(([kind]) => kind);
+}
+
+/** The kinds a file reaches and those it is their own code of; the ways that end outside the pages. */
+function reached(file: string, w: World): { readonly kinds: readonly string[]; readonly own: readonly string[]; readonly outside: readonly string[] } {
+  const all = reach(w.graph(), file);
+  const kinds = kindsAmong(w.table, all);
+  const folder = /^packages\/web\/src\/features\/([^/]+)\//u.exec(file)?.[1];
+  const own = new Set([...kindsAmong(w.table, [file]), ...(folder === undefined ? [] : (w.table.features[folder] ?? [])), ...(kinds.length === 1 ? kinds : [])]);
+  return { kinds, own: [...own], outside: outside(w.graph(), all) };
 }
 
 export function touched({ file, gone }: Change, w: World): Touch {
@@ -110,11 +128,14 @@ export function touched({ file, gone }: Change, w: World): Touch {
     from = [...new Set(by.flatMap(([, f]) => f))];
     if (from.length === 0) return { why: "no text that is said" };
   }
-  const reached = from.flatMap((f) => [...reach(graph, f)]);
-  const kinds = kindsAmong(w.table, reached);
-  if (kinds.length === 0) return { all: true, why: "no page is seen to be made of it" };
-  if (kinds.length > FEW) return { all: true, why: `${String(kinds.length)} kinds of pages` };
-  return { pages: kinds, why: "its pages" };
+  const by = from.map((f) => reached(f, w));
+  const kinds = [...new Set(by.flatMap((r) => r.kinds))];
+  const own = [...new Set(by.flatMap((r) => r.own))];
+  const ends = by.flatMap((r) => r.outside)[0];
+  const few = kinds.length <= FEW;
+  const pages = Object.keys(w.table.pages).filter((k) => (few && kinds.includes(k)) || own.includes(k));
+  const all = kinds.length === 0 ? "no page is seen to be made of it" : !few ? `${String(kinds.length)} kinds of pages` : ends === undefined ? null : `it reaches ${ends}, which is no page's`;
+  return { ...(pages.length > 0 ? { pages } : {}), ...(all === null ? {} : { all: true as const }), why: all ?? "its pages" };
 }
 
 export type Choice = {
@@ -130,29 +151,19 @@ export type Choice = {
 const seconds = (tests: readonly string[], cost: Readonly<Record<string, number>>, audited: number): number => tests.reduce((s, t) => s + (t === AUDIT ? audited * AUDIT_S : (cost[`${E2E}${t}.e2e.ts`] ?? 60)), 0);
 
 /** The choice for these changes; null instead of them: they could not be read. */
-export function choose(changes: readonly Change[] | null, w: World, cost: Readonly<Record<string, number>>, broken = ""): Choice {
+export function choose(changes: readonly Change[] | null, w: World, broken = ""): Choice {
   const { table } = w;
   const known = Object.keys(table.pages);
   if (changes === null) return { pages: [], small: true, tests: [...table.small].sort(), pictures: [], warning: `what changed could not be told (${broken}): the small set runs, one page of every kind`, reasons: [] };
   const by = changes.map((c) => [c.file, touched(c, w)] as const);
-  const says = by.filter(([, t]) => t.pages !== undefined || t.all || t.test !== undefined || t.picture !== undefined).map(([f, t]) => `${f}: ${t.pages?.join(", ") ?? (t.all ? "every page" : "itself")}${t.pages ? "" : ` (${t.why})`}`);
-  let pages = known.filter((k) => by.some(([, t]) => t.pages?.includes(k)));
+  const says = by.filter(([, t]) => t.pages !== undefined || t.all || t.test !== undefined || t.picture !== undefined).map(([f, t]) => `${f}: ${[...(t.pages ?? []), ...(t.all ? ["every page"] : t.pages ? [] : ["itself"])].join(", ")}${t.pages && !t.all ? "" : ` (${t.why})`}`);
+  const pages = known.filter((k) => by.some(([, t]) => t.pages?.includes(k)));
   // the parts of the audit are one here (a11y-axe.ts), and a test nobody listed is found by its own unit test
   const own = by.flatMap(([, t]) => (t.test === undefined ? [] : [t.test.startsWith("a11y-axe-") ? AUDIT : t.test]));
   const pictures = by.flatMap(([, t]) => (t.picture === undefined ? [] : [t.picture])).sort();
-  let small = pages.length === 0 || by.some(([, t]) => t.all);
-  const testsOf = (kinds: readonly string[]): string[] => Object.entries(table.tests).filter(([, k]) => k !== "site" && k.some((x) => kinds.includes(x))).map(([f]) => f);
-  const all = (): string[] => [...new Set([AUDIT, ...own, ...(small ? table.small : []), ...testsOf(pages)])].sort();
-  const costOf = (kind: string): number => seconds(testsOf([kind]), cost, 0);
-  const left: string[] = [];
-  while (pages.length > 0 && seconds(all(), cost, small ? known.length : pages.length) > MACHINE_S * MACHINES) {
-    const most = pages.reduce((a, b) => (costOf(b) > costOf(a) ? b : a));
-    left.push(most);
-    pages = pages.filter((k) => k !== most);
-    small = true;
-  }
-  const warning = left.length === 0 ? null : `the tests of ${left.join(", ")} would take longer than a release waits: the small set stands for them, and the night runs them all`;
-  return { pages, small, tests: all(), pictures, warning, reasons: says };
+  const small = pages.length === 0 || by.some(([, t]) => t.all);
+  const tests = Object.entries(table.tests).filter(([, k]) => k !== "site" && k.some((x) => pages.includes(x))).map(([f]) => f);
+  return { pages, small, tests: [...new Set([AUDIT, ...own, ...(small ? table.small : []), ...tests])].sort(), pictures, warning: null, reasons: says };
 }
 
 /** The files of each machine: as many machines as keep each inside MACHINE_S, one at least. */
@@ -193,9 +204,9 @@ if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.
       base = git("rev-parse", "--verify", `${process.argv[2] ?? git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "HEAD").trim()}^{commit}`).trim();
       const lines = git("diff", "--no-renames", "--name-status", "-z", base, "HEAD").split("\0").filter((x) => x !== "");
       const changes = lines.flatMap((l, i) => (i % 2 === 0 ? [{ gone: l === "D", file: lines[i + 1] ?? "" }] : []));
-      choice = choose(changes, world, cost);
+      choice = choose(changes, world);
     } catch (e) {
-      choice = choose(null, world, cost, ((e as Error).message.split("\n")[0] ?? "").slice(0, 200));
+      choice = choose(null, world, ((e as Error).message.split("\n")[0] ?? "").slice(0, 200));
     }
     if (choice.warning !== null) console.log(`::warning::${choice.warning}`);
     console.log(told(choice));

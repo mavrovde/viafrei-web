@@ -148,6 +148,21 @@
     "vbb-lifts-1075": ["place"],
     "visual-clock": "site"
   },
+  "features": {
+    "charging": ["charging", "charging-site"],
+    "desk": [],
+    "facts": [],
+    "fuel-board": ["fuel"],
+    "live-map": [],
+    "map": [],
+    "motorway": ["motorways", "motorway"],
+    "place": ["place"],
+    "search": ["search"],
+    "situation": [],
+    "state": ["states", "state"],
+    "station": ["stations", "station", "stop"],
+    "town-energy": ["town-fuel", "town-charging"]
+  },
   "small": [
     "a11y-axe-1",
     "answers",

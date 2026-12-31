@@ -54,13 +54,19 @@ The merge of an up-to-date branch has exactly the branch's tree, so what passed 
 import a component, a block, a script or a style, however deep, and which say a text of the catalogue. It prints the pages
 it chose, and why, in the run's summary.
 
-- **A few kinds of pages:** every browser test of those pages, all their pictures and their audit of accessibility. What
-  each browser file tests is in `packages/web/e2e/pages-tested.json`; a new one is entered there.
-- **Every page** (the layout, a global style, the middleware, a shared module, a dependency): the small set, which is one
-  page of every kind in German, on a phone and on a desktop, light and dark, with the tests all pages share. The pages
-  that changed themselves run whole beside it.
+- **A page whose own code changed** (its page file, its folder under `src/features`, what no other page is made of, a text
+  one of these says) always has every browser test of its kind, all its pictures and its audit of accessibility, however
+  much else changed; so have the pages of a file that few kinds share. What each browser file tests and whose each folder
+  is stands in `packages/web/e2e/pages-tested.json`; a new one is entered there.
+- **Every page** (the layout, a global style, the middleware and what it is made of, a shared module, a dependency,
+  what the browser tests are made of): the small set, which is one
+  page of every kind in German, on a phone and on a desktop, light and dark, with the tests all pages share, beside
+  the pages above.
 - **Never nothing.** No page touched, or a change that cannot be judged, is the small set too, the latter with a warning.
-  When the chosen tests would take more than ten machines, the costliest pages are left to the night, by name.
+- **No chosen test is left out for its time:** more tests take more machines, sixteen at the most.
+
+The audit of accessibility opens only pages the site map lists (`src/site/pages.ts`): a single place, station, motorway,
+road, state, charging or fuel page is judged by its own browser tests and pictures, and not by the audit, here or at night.
 
 Everything, on every page, runs [once a night](nights.md). `node scripts/changed-pages.ts` shows the choice on a laptop.
 

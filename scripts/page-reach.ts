@@ -6,13 +6,14 @@
  * An edge goes from a file to what it is made of:
  *   - every module it imports or exports from, statically or on demand, `.astro`, `.svelte`, `.css` and `.json` too, by a
  *     path of its own or through the exports of @viafrei/design;
+ *   - every file a pattern of `import.meta.glob` takes;
  *   - the stylesheets a stylesheet imports;
  *   - the endpoint under `src/pages/fragment` whose address it names, for a page asks it once it stands.
  * What only stands in a type (`import type`) is no part of a page and is left out. More than the truth is no harm, for it
  * only runs a test more: an import counts whole, whichever of its names is used.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join, normalize } from "node:path";
+import { dirname, join, matchesGlob, normalize } from "node:path";
 
 const SOURCE = "packages/web/src";
 const DESIGN = "packages/design";
@@ -33,8 +34,12 @@ function walk(root: string, dir: string): string[] {
 const MEETING = new Map([
   [`${SOURCE}/site/meta.ts`, "the titles and descriptions of all pages"],
   [`${SOURCE}/styles/first-screen.ts`, "the first styles of all kinds of pages"],
+  [`${SOURCE}/lib/page-preload.ts`, "loads the module of every page when the server starts"],
 ]);
 const IMPORT = /(?:^|[\s;}>])(?:import|export)\s+(?!type\b)(?:[^"'`;]*?\sfrom\s+)?["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)|@import\s+(?:url\()?["']([^"']+)["']/gu;
+/** A string, kept, or a comment, left out: a pattern such as "./x/*.ts" opens none. */
+const COMMENT = /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|^[ \t]*\/\/.*$/gmu;
+const GLOB = /import\.meta\.glob\s*(?:<[^()]*>)?\(\s*(\[[^\]]*\]|["'`][^"'`]+["'`])/gu;
 
 export type Graph = {
   /** Every file of the site's source and of the design package. */
@@ -90,10 +95,20 @@ export function readGraph(root: string): Graph {
   };
   for (const file of files) {
     if (!/\.(?:ts|astro|svelte|css|mjs|js)$/u.test(file)) continue;
-    const source = text(file).replace(/\/\*[\s\S]*?\*\//gu, "").replace(/^\s*\/\/.*$/gmu, "");
+    const source = text(file).replace(COMMENT, "$1");
     for (const m of source.matchAll(IMPORT)) {
       const part = resolve(file, m[1] ?? m[2] ?? m[3] ?? "");
       if (part !== null) link(part, file);
+    }
+    const globs = [...source.matchAll(GLOB)];
+    if (globs.length !== source.split("import.meta.glob").length - 1) throw new Error(`${file}: a pattern of import.meta.glob that cannot be read`);
+    for (const m of globs) {
+      const names = [...(m[1] ?? "").matchAll(/["'`]([^"'`]+)["'`]/gu)].map((n) => n[1] ?? "");
+      const at = (name: string): string => normalize(join(dirname(file), name));
+      const [out, taken] = [names.filter((n) => n.startsWith("!")).map((n) => at(n.slice(1))), names.filter((n) => !n.startsWith("!")).map(at)];
+      const parts = [...files].filter((f) => f !== file && taken.some((g) => matchesGlob(f, g)) && !out.some((g) => matchesGlob(f, g)));
+      if (parts.length === 0) throw new Error(`${file}: import.meta.glob(${names.join(", ")}) takes no file`);
+      for (const f of parts) link(f, file);
     }
     for (const f of fragments) {
       const address = f.slice(FRAGMENTS.length).replace(/\.ts$/u, "");
@@ -114,6 +129,31 @@ export function reach(graph: Graph, file: string): ReadonlySet<string> {
       todo.push(by);
     }
   return seen;
+}
+
+const madeOf = new WeakMap<Graph, ReadonlySet<string>>();
+
+/**
+ * The files among these that are part of no page and no endpoint: the middleware, the server's own start, what only they
+ * use. What ends in one of them can change any page, whichever pages it reaches beside it.
+ */
+export function outside(graph: Graph, files: Iterable<string>): string[] {
+  let inside = madeOf.get(graph);
+  if (inside === undefined) {
+    const parts = new Map<string, string[]>();
+    for (const [part, by] of graph.usedBy) for (const whole of by) parts.set(whole, [...(parts.get(whole) ?? []), part]);
+    const seen = new Set([...graph.files].filter((f) => f.startsWith(`${SOURCE}/pages/`)));
+    const todo = [...seen];
+    for (let f = todo.pop(); f !== undefined; f = todo.pop())
+      for (const p of parts.get(f) ?? []) {
+        if (seen.has(p)) continue;
+        seen.add(p);
+        todo.push(p);
+      }
+    inside = seen;
+    madeOf.set(graph, inside);
+  }
+  return [...files].filter((f) => !inside.has(f));
 }
 
 /** A catalogue's texts by their dotted key. */

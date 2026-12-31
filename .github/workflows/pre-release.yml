@@ -39,6 +39,9 @@ jobs:
     name: Which pages
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # the nights
     outputs:
       suite: ${{ steps.choice.outputs.suite }}
       pages: ${{ steps.choice.outputs.pages }}
@@ -60,6 +63,12 @@ jobs:
       - name: The pages this change touches
         id: choice
         run: node scripts/changed-pages.ts
+      # said here, before anybody merges; the tag is refused for it (release-please.yml)
+      - name: Whether a night is red, as a warning
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: scripts/night.sh clear || echo "::warning::a release of this branch would be refused now, a night on main is red or missing (docs/nights.md)"
 
   web-e2e:
     name: Web browser suite

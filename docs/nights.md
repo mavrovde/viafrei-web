@@ -24,7 +24,8 @@ nights follow one another: viafrei-database 00:37, viafrei-mcp 02:47, this one, 
   repeated by itself.
 - **A red night** opens one issue, "The night is red: …", or comments it while it is open. The next green run closes it.
 - **A red night stops every release**, and so does one that did not run for 48 hours, or never ran. There is no
-  exception: repair it on `main`, repeat the red parts there, and release then.
+  exception: repair it on `main`, repeat the red parts there, and release then. So the first release after a night
+  workflow is new or renamed needs one green run of **both** workflows on `main` first; start them by hand.
 
 ```sh
 gh workflow run pages-nightly.yml --ref main                     # a whole night by hand
