@@ -1,11 +1,12 @@
 /**
  * The pages on fuel and charging in a town (viafrei-web#358) in a real browser, over the built site and the API's stand-in:
- * a person's prices come into the page on fuel by themselves and by the grade picked, a crawler's browser and one without
+ * a person's prices come into the page on fuel by themselves and by the grade picked, an automatic browser and one without
  * JavaScript get none; the page on charging folds past its first rows, and nothing is wider than a phone.
  */
 import { type ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { PERSON_UA } from "./cards-later.js";
 import { startShell } from "./server.js";
@@ -50,6 +51,15 @@ describe("fuel in a town", () => {
       await out.locator('button[value="diesel"]').click();
       expect(new URL((await asked).url()).searchParams.get("town")).toBe("1");
       await out.locator('button[value="diesel"][aria-pressed="true"]').waitFor();
+    });
+  });
+  it("an automatic browser: the list is refused, and no price stands on the page", async () => {
+    await open("/de/place/koeln/fuel", { userAgent: PERSON_UA.replace("Chrome/", "HeadlessChrome/") }, async (page) => {
+      const out = page.locator(".pcard__fuelout .place-fuel");
+      await out.waitFor();
+      expect(await out.innerText()).toContain(BLOCKS_COPY.de.fuel.viewOnly);
+      expect(await out.locator(".fuelst__head").count()).toBe(0);
+      expect(await page.locator("main").innerText()).not.toMatch(PRICE);
     });
   });
   it("without JavaScript: no price, and the sentence that says why", async () => {

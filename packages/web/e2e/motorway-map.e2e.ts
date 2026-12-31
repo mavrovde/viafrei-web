@@ -272,7 +272,7 @@ describe("the fuel fragment (M16–M22)", () => {
   it("(a, b, c) its path is disallowed in every robots group; every answer is private, no-store and noindex; a crawler gets the sentence only", async () => {
     const robots = (await get("/robots.txt")).body;
     const groups = robots.split("\n").filter((l) => l.startsWith("User-agent:")).length;
-    // since #1065 (C2) every group disallows the whole fragment prefix, which covers this path; the one place line is the towns' fuel pages', which hold observed prices (viafrei-web#358)
+    // since #1065 (C2) every group disallows the whole fragment prefix, which covers this path; the one place line is the towns' fuel pages', whose prices are loaded for a person only (viafrei-web#358)
     expect(MOTORWAY_FUEL_PATH.startsWith(FRAGMENT_DISALLOW)).toBe(true);
     expect(groups).toBeGreaterThan(1);
     expect(robots.split("\n").filter((l) => l === `Disallow: ${FRAGMENT_DISALLOW}`)).toHaveLength(groups);
