@@ -673,7 +673,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   for (const l of lines) console.log(l);
   // a shard may hold none of a short choice; the choice itself is never empty
-  if (walk.seen() !== chosen.size || shots !== walk.taken()) { if (code === 0) code = 2; console.log(`✗ visual: could not check — ${shots} screenshots taken of the shard's ${walk.taken()}, ${walk.seen()} of ${chosen.size} walked`); }
+  if (walk.seen() !== chosen.size || shots !== walk.taken()) {
+    code = worst(code, 2);
+    console.log(`✗ visual: could not check — ${shots} screenshots taken of the shard's ${walk.taken()}, ${walk.seen()} of ${chosen.size} walked`);
+  }
   if (update) console.log(`✓ visual: ${shots} baseline(s) written to ${outDir}`);
   else if (code === 0) console.log(`✓ visual: ${shots} screenshot(s) of shard ${shard.index}/${shard.count} within ${MAX_DIFF_RATIO * 100} % of their Linux baselines`);
   process.exit(code);

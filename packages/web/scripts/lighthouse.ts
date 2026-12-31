@@ -33,7 +33,7 @@ import { chromium } from "playwright";
 import { startGzipFront } from "../e2e/gzip-front.js";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { startShell } from "../e2e/server.js";
-import { PageFault, verdictOf, worst, type Verdict } from "./verdict.js";
+import { PageFault, ending, worst, type Verdict } from "./verdict.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { HOME_REFRESH_CONTENT, homeReload } from "../src/lib/auto-reload.js";
 
@@ -96,6 +96,12 @@ export function runWith<R>(
 /** A run that ended anywhere but where it was asked judged another page: it throws, naming where it ended. */
 export function assertJudgedPage(page: string, finalDisplayedUrl: string): void {
   if (new URL(finalDisplayedUrl).pathname !== page) throw new Error(`${page}: Lighthouse ended on ${finalDisplayedUrl}`);
+}
+
+/** A home that no longer reloads as the owner's D3 says is wrong, whatever its scores: it throws, naming what is gone. */
+export function assertReloads(page: string, html: string): void {
+  const reload = homeReload(html);
+  if (reload.noscript !== HOME_REFRESH_CONTENT || !reload.script) throw new PageFault(`${page}: the reload is gone (noscript refresh ${reload.noscript ?? "absent"}, script ${String(reload.script)}); the home reloads by ${HOME_REFRESH_CONTENT}`);
 }
 
 /** Why a run is not complete (a category without a score), naming Lighthouse's runtime error with it; null when every category scored. */
@@ -168,16 +174,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const shell = await startShell(shellPort, { VIAFREI_API_URL: api.url });
   const front = await startGzipFront(port, shellPort);
   const runs = new Map<string, Scores[]>();
-  let met: Verdict = 0;
+  let met: unknown;
   try {
     for (const page of PAGES) {
       const rs: Scores[] = [];
       const home = LIVE_LANGS.some((l) => page === pathFor("start", l));
-      if (home) {
-        const html = await (await fetch(`http://127.0.0.1:${port}${page}`)).text();
-        const reload = homeReload(html);
-        if (reload.noscript !== HOME_REFRESH_CONTENT || !reload.script) throw new PageFault(`${page}: the reload is gone (noscript refresh ${reload.noscript ?? "absent"}, script ${String(reload.script)}); the home reloads by ${HOME_REFRESH_CONTENT}`);
-      }
+      if (home) assertReloads(page, await (await fetch(`http://127.0.0.1:${port}${page}`)).text());
       // A run Lighthouse returns without every category is retried, at most twice per page — and said. The usual cause is
       // the tool's own NO_NAVSTART (a trace without the navigation's start), a fault of Lighthouse and not of a page: read
       // 2026-12-22 over eight release runs it struck six, 1 to 5 attempts a run of at least 35, on changing pages.
@@ -196,15 +198,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       runs.set(page, rs);
     }
   } catch (e) {
-    met = verdictOf(e);
-    console.log(`✗ lighthouse: ${met === 2 ? "could not check — " : ""}${(e as Error).message}`);
+    met = e;
   } finally {
     await new Promise<void>((done) => front.close(() => done()));
     shell.kill();
     await api.close();
   }
   // also what was audited before an error is judged
-  const v = judge(runs);
-  if (met === 0 || v.code === 1) for (const l of v.lines) console.log(l);
-  process.exit(worst(met, v.code));
+  process.exit(ending("lighthouse", met, judge(runs), console.log));
 }

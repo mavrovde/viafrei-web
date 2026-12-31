@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
-import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, personPage, crossingsShape, firstPaintRequests, inspect, measuredRow, moduleScripts, judge, lighterThanProfile, motorwayCards, motorwayPlan, startStandIns, subresources, type Measured } from "../scripts/budget.js";
+import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, personPage, crossingsShape, firstPaintRequests, inspect, measure, measuredRow, moduleScripts, judge, lighterThanProfile, motorwayCards, motorwayPlan, renderFault, startStandIns, subresources, type Measured } from "../scripts/budget.js";
+import { PageFault } from "../scripts/verdict.js";
 import { setMotorwayScale } from "../e2e/api-world-motorway.js";
 import { askAll, resetSiteExamples, SITE_EXAMPLES } from "../src/lib/site-examples.js";
 import { stubDeps } from "./mcp-stub.js";
@@ -357,6 +358,48 @@ describe("#1076 AC 6: the biggest station pages are measured under the issue's 5
     expect(src).toMatch(/const \{ api, mcp, close \} = await startStandIns\(\);/);
     // the row carries its own limit into the judge (measure → Measured.rawMax)
     expect(src).toContain("...(as.rawMax === undefined ? {} : { rawMax: as.rawMax })");
+  });
+});
+
+describe("a page that did not render as production serves it is refused, not weighed", () => {
+  const css = '<link rel="stylesheet" href="/s.css">';
+  const answer = '<div class="qa-answer live-ask__answer">x</div>';
+  const top = '<section id="motorway-top"></section>';
+  const sign = '<figure class="sign sign--a" data-live="1"></figure>';
+  const home = css + top + sign + answer.repeat(3);
+  const around = '<main data-vf-around><section class="place" id="place-cards" aria-labelledby="place-title"><article class="pcard"></article></section></main>';
+  const map = '<figure class="motorway__map motorway-overview lmap"></figure>';
+
+  it("passes the page that carries everything", () => {
+    expect(renderFault("start", "/de", 200, home)).toBeNull();
+    expect(renderFault("motorways", "/de/m", 200, css + map)).toBeNull();
+    expect(renderFault("stations", "/de/s", 200, css + around, { label: " [s]", expect: /place-cards/, around: true })).toBeNull();
+    // a place page is no home, a labelled motorway page no index, any other page neither
+    expect(renderFault("start", "/de/koeln", 200, css, { label: PLACE_PAGE_FILTERED.label })).toBeNull();
+    expect(renderFault("motorways", "/de/A1", 200, css, { label: " [A1]" })).toBeNull();
+    expect(renderFault("fuel", "/de/fuel", 200, css)).toBeNull();
+  });
+  it.each([
+    ["the stylesheet", "start", home.replace(css, ""), {}, "/de: no stylesheet in the page (HTTP 500) — the shell did not render"],
+    ["the place block", "start", home, { label: " [ip]", expect: /id="place-cards"/ }, "/de [ip]: the place block did not render"],
+    ["the around block", "stations", css, { label: " [s]", around: true }, "/de [s]: the around block did not render"],
+    ["the home's motorway block", "start", home.replace(top, ""), {}, "/de: the home's motorway block did not render"],
+    ["the index's map", "motorways", css, {}, "/de: the index's overview map did not render"],
+    ["the Wegweiser's answer", "start", home.replace(' data-live="1"', ""), { label: " [far]" }, "/de [far]: the Wegweiser carries no live answer"],
+    ["one of the three answers of the strip", "start", home.replace(answer, ""), {}, "/de: 2 live answer(s) in the Heute strip, 3 expected"],
+  ] as const)("without %s", (_, page, html, as, said) => {
+    expect(renderFault(page, "/de", 500, html, as)).toBe(said);
+  });
+  it("measure weighs a rendered page with its stylesheet, and throws a PageFault for one that did not render", async () => {
+    vi.stubGlobal("fetch", (url: string) => Promise.resolve(new Response(url.endsWith("/s.css") ? "body{}" : url.endsWith("/de") ? home : "<p>half a page</p>")));
+    try {
+      const row = await measure("http://s", "start", "/de", new Map());
+      expect(row).toMatchObject({ path: "/de", status: 200, requests: 2, rawHtml: Buffer.byteLength(home) });
+      expect(row.gzipTotal).toBeGreaterThan(0);
+      await expect(measure("http://s", "start", "/en", new Map())).rejects.toBeInstanceOf(PageFault);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

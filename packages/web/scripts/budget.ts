@@ -84,7 +84,7 @@ import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub, type McpStub } fro
 import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG, AUTOHOF_POINTS } from "../e2e/energy-autohof.js";
 import { energyPath } from "../src/site/energy.js";
 import { startShell } from "../e2e/server.js";
-import { PageFault, verdictOf, worst, type Verdict } from "./verdict.js";
+import { PageFault, ending } from "./verdict.js";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -364,7 +364,28 @@ export async function personPage(base: string, doc: string): Promise<{ readonly 
   return { html: doc.replace(CARDS_FRAMES, () => cards), extraGzip: gzipSync(cards).length };
 }
 
-async function measure(base: string, page: PageId, path: string, cache: Map<string, number>, as: MeasureAs = {}): Promise<Measured> {
+/**
+ * Why a page did not render as production serves it, or null: each case makes it lighter than production's, so its
+ * weight would read as a pass about markup that never rendered. `html` is the page a person ends with (`personPage`).
+ */
+export function renderFault(page: PageId, path: string, status: number, html: string, as: MeasureAs = {}): string | null {
+  const name = `${path}${as.label ?? ""}`;
+  if (subresources(html).css.length === 0) return `${path}: no stylesheet in the page (HTTP ${String(status)}) — the shell did not render`;
+  // A rung measured without its block would weigh less than production's: refuse it.
+  if (as.expect !== undefined && !as.expect.test(html)) return `${name}: the place block did not render`;
+  if (as.around === true && !AROUND_BLOCK.test(html)) return `${name}: the around block did not render`;
+  // an index without its overview map (since #1183 the figure carries the live map's `lmap` class beside the two, so
+  // the class list is matched by its head).
+  if (page === "motorways" && as.label === undefined && !/class="motorway__map motorway-overview(?: [^"]*)?"/.test(html)) return `${path}: the index's overview map did not render`;
+  if (page !== "start" || as.label?.startsWith(PLACE_PAGE.label) === true) return null;
+  // 2.1.16 (#716 C1): a home without its motorway catalogue; #744: one without its live answers.
+  if (!/id="motorway-top"/.test(html)) return `${name}: the home's motorway block did not render`;
+  if (!/<figure class="sign[^"]*" data-live="1"/.test(html)) return `${name}: the Wegweiser carries no live answer`;
+  const paired = (html.match(/class="qa-answer live-ask__answer/g) ?? []).length;
+  return paired < 3 ? `${name}: ${String(paired)} live answer(s) in the Heute strip, 3 expected` : null;
+}
+
+export async function measure(base: string, page: PageId, path: string, cache: Map<string, number>, as: MeasureAs = {}): Promise<Measured> {
   const res = await fetch(base + path, { redirect: "manual", headers: as.ip === undefined ? {} : { "x-forwarded-for": as.ip } });
   const doc = await res.text();
   const { css, js } = subresources(doc);
@@ -378,20 +399,8 @@ async function measure(base: string, page: PageId, path: string, cache: Map<stri
     if (!cache.has(u)) cache.set(u, gzipSync(Buffer.from(await (await fetch(base + u)).arrayBuffer())).length);
     gz += cache.get(u)!;
   }
-  if (css.length === 0) throw new PageFault(`${path}: no stylesheet in the page — the shell did not render`);
-  // A rung measured without its block would weigh less than production's: refuse it.
-  if (as.expect !== undefined && !as.expect.test(html)) throw new PageFault(`${path}${as.label ?? ""}: the place block did not render`);
-  if (as.around === true && !AROUND_BLOCK.test(html)) throw new PageFault(`${path}${as.label ?? ""}: the around block did not render`);
-  // 2.1.16 (#716 C1): a home measured without its motorway catalogue would weigh less than production's; an index without its overview map too
-  // (since #1183 the figure carries the live map's `lmap` class beside the two, so the class list is matched by its head).
-  if (page === "start" && as.label?.startsWith(" [place page]") !== true && !/id="motorway-top"/.test(html)) throw new PageFault(`${path}${as.label ?? ""}: the home's motorway block did not render`);
-  if (page === "motorways" && as.label === undefined && !/class="motorway__map motorway-overview(?: [^"]*)?"/.test(html)) throw new PageFault(`${path}: the index's overview map did not render`);
-  // #744: a home without its live answers weighs less than production's.
-  if (page === "start" && as.label?.startsWith(" [place page]") !== true) {
-    if (!/<figure class="sign[^"]*" data-live="1"/.test(html)) throw new PageFault(`${path}${as.label ?? ""}: the Wegweiser carries no live answer`);
-    const paired = (html.match(/class="qa-answer live-ask__answer/g) ?? []).length;
-    if (paired < 3) throw new PageFault(`${path}${as.label ?? ""}: ${String(paired)} live answer(s) in the Heute strip, 3 expected`);
-  }
+  const fault = renderFault(page, path, res.status, html, as);
+  if (fault !== null) throw new PageFault(fault);
   return measuredRow(page, path, res.status, html, gz, thirdParty, as);
 }
 
@@ -439,7 +448,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     ...SHELL_SWITCHES,
   });
   const rows: Measured[] = [];
-  let met: Verdict = 0;
+  let met: unknown;
   try {
     // the shell holds the examples from its first pass on, as a running site does; measured before it, a home is lighter
     await examplesHeld(`http://127.0.0.1:${port}`, mcp);
@@ -464,8 +473,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         }),
       );
   } catch (e) {
-    met = verdictOf(e);
-    console.log(`✗ budget: ${met === 2 ? "could not check — " : ""}${(e as Error).message}`);
+    met = e;
   } finally {
     shell.kill();
     await close();
@@ -473,7 +481,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   // also what was measured before an error is judged
   for (const r of rows) console.log(`  ${r.path.padEnd(34)} raw ${String(r.rawHtml).padStart(6)} B  gzip ${String(r.gzipTotal).padStart(6)} B  req ${r.requests}`);
-  const v = judge(rows);
-  if (met === 0 || v.code === 1) for (const l of v.lines) console.log(l);
-  process.exit(worst(met, v.code));
+  process.exit(ending("budget", met, judge(rows), console.log));
 }
