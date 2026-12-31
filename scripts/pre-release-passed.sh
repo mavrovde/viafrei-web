@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# pre-release-passed.sh SHA: did the pre-release run (pre-release.yml: the browser suite, the page budgets, the visual
-# comparison, the DAST scan and the catalogue mutants) pass on EXACTLY the tree of SHA?
+# pre-release-passed.sh SHA: did the pre-release run (pre-release.yml: the pages the change touches, in the browser
+# and against their pictures) pass on EXACTLY the tree of SHA? What runs at night is night.sh's to ask.
 #
 # The release branch is run before it is merged, and the squash merge of an up-to-date branch has the branch's tree, so
 # the tag needs no second run. Passes only when all of it holds:

@@ -76,7 +76,7 @@ asked by itself and which part of the one request carries it. The compiler asks 
 - `npm test`: the unit tests of both packages.
 - `npm run coverage`: the same, with a coverage report for `packages/`.
 - The browser suite (`npm run web:e2e`), the visual comparison and Lighthouse run on Linux in the
-  Playwright container, never with a browser installed on a laptop. CI runs them once per release, in `pre-release.yml`, before the tag is made.
+  Playwright container, never with a browser installed on a laptop. CI runs those of the pages a release touches before its tag, in `pre-release.yml`, and all of them [once a night](nights.md).
 - Shell scripts carry their own self-tests, next to them as `*.test.sh`; run them with `bash`.
 
 [CONTRIBUTING](../CONTRIBUTING.md) has the full list a change should pass before it is pushed, and

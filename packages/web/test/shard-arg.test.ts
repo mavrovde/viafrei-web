@@ -31,7 +31,9 @@ describe("--shard of the visual gate", () => {
     const t = readFileSync(new URL("../scripts/visual.ts", import.meta.url), "utf8");
     const loops = t.split("\n").flatMap((l, i, all) => (/^ {4}for \(const .*of SCHEMES\) \{$/u.test(l) ? [all[i + 1] ?? ""] : []));
     expect(loops.length).toBe(7);
-    for (const l of loops) expect(l).toBe("      if (!walk.mine()) continue;");
-    expect(t).toContain("if (walk.seen() !== wanted || shots !== walk.taken() || shots === 0)");
+    for (const l of loops) expect(l).toMatch(/^ {6}if \(!mine\(\w*[sS]hotName\(.*\)\)\) continue;$/u);
+    // of the shots that are chosen alone, and a loop that walks another name than its list says leaves the count short
+    expect(t).toContain("const mine = (name: string): boolean => chosen.has(name) && walk.mine();");
+    expect(t).toContain("if (walk.seen() !== chosen.size || shots !== walk.taken())");
   });
 });

@@ -12,13 +12,14 @@ to npm: `@viafrei/web` and `@viafrei/design` are private workspaces.
 a Conventional Commit lands on main
   -> release-please keeps a release pull request open: package.json's version, CHANGELOG.md
 the release pull request is finished: its lastmod map is committed (below)
-  -> gh workflow run pre-release.yml --ref <its branch>: the browser suite in nine shards, page weight,
-     latency, Lighthouse, the visual comparison, the DAST scan, the catalogue mutants (about 8 minutes)
-merge of the release pull request into main, once that run is green
+  -> gh workflow run pre-release.yml --ref <its branch>: the browser tests and the pictures of the pages
+     that changed since the last release (under 5 minutes)
+merge of the release pull request into main, once that run is green and no night is red (docs/nights.md)
   -> CI and Security succeed on that commit (the newest run of each, a push to main), and every
      required job of each ran and passed: a run of skipped jobs concludes success too, so the run
      alone is not evidence (scripts/ci-gate.sh reads its jobs)
   -> the pre-release run passed on exactly this commit's tree (scripts/pre-release-passed.sh)
+  -> no night is red, and none is older than 48 hours (scripts/night.sh clear)
   -> a draft GitHub release, then the annotated tag vX.Y.Z on that commit
      (all of it checked first; an existing tag is refused, never moved)
   -> release.yml, started on that tag:
@@ -46,6 +47,22 @@ The merge of an up-to-date branch has exactly the branch's tree, so what passed 
 - **The unit shards** are spared on the release's merge when the pull request's CI run passed on the same tree
   (`scripts/same-tree.sh`, the job `Tree tested already`). Every required job still runs, and what cannot be told
   runs the shards.
+
+### The pages before a release
+
+`scripts/changed-pages.ts` compares the branch with the last release and asks what each changed file reaches: which pages
+import a component, a block, a script or a style, however deep, and which say a text of the catalogue. It prints the pages
+it chose, and why, in the run's summary.
+
+- **A few kinds of pages:** every browser test of those pages, all their pictures and their audit of accessibility. What
+  each browser file tests is in `packages/web/e2e/pages-tested.json`; a new one is entered there.
+- **Every page** (the layout, a global style, the middleware, a shared module, a dependency): the small set, which is one
+  page of every kind in German, on a phone and on a desktop, light and dark, with the tests all pages share. The pages
+  that changed themselves run whole beside it.
+- **Never nothing.** No page touched, or a change that cannot be judged, is the small set too, the latter with a warning.
+  When the chosen tests would take more than ten machines, the costliest pages are left to the night, by name.
+
+Everything, on every page, runs [once a night](nights.md). `node scripts/changed-pages.ts` shows the choice on a laptop.
 
 The images are built for `linux/amd64` alone. Older releases also carry `linux/arm64`; what is published stays.
 
@@ -106,6 +123,15 @@ A version tag is never reused, moved or deleted:
 - **The tag job or the gate found no green pre-release run on the tree:** nothing was tagged or built. Run
   `gh workflow run pre-release.yml --ref main` while `main` still stands at the release commit (else push a branch at
   that commit and name it), wait until it is green, then `gh run rerun <run-id> --failed`.
+- **A night is red** (the tag job refuses and names the run, before the tag exists). What was at fault decides:
+  - *Only a test or a picture, or the machine.* Repair it on `main`, repeat the red parts there
+    ([What runs at night](nights.md)), and once that is green `gh run rerun <run-id> --failed`, as long as only the test
+    was repaired since: then the site of the release commit is the one the night passed.
+  - *The site.* Do not run the job again: it would tag the old commit, with the fault in it, behind a green gate. A pull
+    request repairs the site and takes the release commit back (`package.json`, `package-lock.json`, `CHANGELOG.md`,
+    `.release-please-manifest.json`), and the draft release is deleted by hand: without the tag of the manifest's version
+    no release pull request is built. After the merge repeat the red parts. The next proposal is the same version again,
+    with the repair in it.
 - **A pre-release job failed:** a flaky one: `gh run rerun <run-id> --failed`; the run is judged by its last attempt.
   A real fault is fixed on the release branch or on `main`, before anything is merged or tagged.
 - **The fault is in the tagged commit:** fix it on `main` and release a new patch.
@@ -126,18 +152,19 @@ Everything is verified locally before the single push, and nothing is pushed to 
 |---|---|---|
 | CI | `pull_request` and `push` to `main`; `workflow_dispatch` | first the `Changes` job (`scripts/changes.sh`): when every changed file is prose, every other job is skipped. Otherwise every job, the unit tests in four shards; on `main` only for a release's merge (`chore: release X.Y.Z`), its unit shards spared when the same tree is tested. No browser check: that is Pre-release |
 | Security | the same | the same `Changes` job, then CodeQL, the licences, gitleaks; dependency review on a pull request; on `main` only for a release's merge |
-| Pre-release | `workflow_dispatch` on a branch; a pull request that changes the workflow itself | the browser suite (nine shards), page weight, latency, Lighthouse, visual (two shards), DAST, the catalogue mutants. Nothing published |
-| Mutation | `pull_request`; every night; `workflow_dispatch` | the mutants of the modules that decide what is shown ([CONTRIBUTING](../CONTRIBUTING.md)): of the changed ones on a pull request (of every one when it changes the check), of every one at night, in eight parts. A red night opens one issue |
+| Pre-release | `workflow_dispatch` on a branch; a pull request that changes the workflow itself | the browser tests (up to ten machines) and the pictures (two) of the pages that changed since the last release. Nothing published |
+| Pages nightly, Mutation nightly | every night; `workflow_dispatch` | everything heavy ([What runs at night](nights.md)). A red night opens one issue and stops every release |
+| Pictures | `workflow_dispatch` on a branch | records the pictures of the pages it is given, to be committed |
 | Release Please | `workflow_run` of CI and Security on `main`, `workflow_dispatch` | the release pull request, the draft, the tag |
 | Release | `push` of a `v*` tag, `workflow_dispatch` on a tag | the gate, the publish, the verification, the tags, the release page |
 
 Lighthouse sometimes returns a run without a performance score (`NO_NAVSTART`: its trace lacks the start of
 the navigation). That is a fault of the tool, on changing pages. Of eight release runs read on 2026-12-22, six
 had it, 1 to 5 times among at least 35 audits, and one of them failed for it. `packages/web/scripts/lighthouse.ts` repeats an
-incomplete audit, twice a page at the most; a third on one page ends the `Web judged (Lighthouse)` job with "could not check".
-Then run that one job again. The number of audits a page is not lowered.
+incomplete audit, twice a page at the most; a third on one page is "could not check",
+and the job asks once more from the beginning. The number of audits a page is not lowered.
 
-Only Mutation has a `schedule`, for its night. CI and Security cancel a pull request's older run
+Only the nights have a `schedule`. CI and Security cancel a pull request's older run
 (`cancel-in-progress`). Dependabot opens its pull requests monthly.
 
 The push to `main` stays because the release gate (`scripts/ci-gate.ts`) requires CI and Security
@@ -302,12 +329,21 @@ never `latest`, `edge` or a bare tag: `pins.sh lint` refuses each.
 
 The visual test compares screenshots against `packages/web/e2e/__screenshots__/linux/`. They are
 recorded on Linux only, in the amd64 Playwright container (on a laptop, never install a browser),
-and `pre-release.yml` compares against them. To re-record after an intended change:
+and `pre-release.yml` and `pages-nightly.yml` compare against them. To re-record after an intended change, let GitHub
+render the pages that were meant to change, by their kinds in `packages/web/e2e/pages-tested.json`, or `all`:
+
+```bash
+gh workflow run pictures.yml --ref <branch> -f pages=news,station
+gh run download <run id> --dir recorded   # look at each, then copy the PNGs into packages/web/e2e/__screenshots__/linux/
+```
+
+or render every one in the container:
 
 ```bash
 npm run pinned
 bash scripts/visual-container.sh --update   # writes packages/web/e2e/__screenshots__/linux/
 ```
 
-and commit the changed PNGs in the same pull request as the change, saying why each moved. The comparison runs in CI once per release, in `pre-release.yml`, and on a dispatch of it on any branch; the run uploads
-the screenshots it took when the comparison fails.
+and commit the changed PNGs in the same pull request as the change, saying why each moved. A release compares the pictures of the pages it
+touches, also on a dispatch of `pre-release.yml` on any branch, and the night compares all; both upload the screenshots
+that failed, as they were taken.

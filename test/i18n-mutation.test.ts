@@ -1,4 +1,4 @@
-// The catalogue parity mutants (scripts/web-i18n-mutation.sh, pre-release.yml): the list holds five for every catalogue
+// The catalogue parity mutants (scripts/web-i18n-mutation.sh, mutation-nightly.yml): the list holds five for every catalogue
 // but the German one, a new catalogue's included, and a bad argument is refused before any mutant or control runs.
 import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";

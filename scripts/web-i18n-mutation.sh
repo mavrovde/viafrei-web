@@ -12,7 +12,7 @@
 # `WEB_I18N_MUTATION_LANGS="fr pl"` narrows the run (a language's own commit);
 # with nothing set every catalogue in the directory is mutated.
 #
-#   bash scripts/web-i18n-mutation.sh           every mutant (pre-release.yml, before every release)
+#   bash scripts/web-i18n-mutation.sh           every mutant (mutation-nightly.yml, once a night)
 #   bash scripts/web-i18n-mutation.sh --list    print the selected mutants, run nothing
 #
 # The list is every catalogue but de.json in C-locale order, times the five

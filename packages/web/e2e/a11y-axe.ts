@@ -5,6 +5,9 @@
  * light and dark; together the parts audit every page in both schemes (`axePaths`, judged in test/shard-plan.test.ts).
  * Against the BUILT shell with tiles from the API stand-in: axe-core (WCAG 2.0/2.1/2.2 A and AA) reports zero
  * `serious` or `critical` violations. A part that audited no page is a failure, not a pass (§5b).
+ *
+ * Before a release WEB_AUDIT_PAGES chooses (scripts/changed-pages.ts): the kinds of pages, or `all`, each once, in German,
+ * and all in part 1. Without it, as every night, the parts audit every page in every language.
  */
 import type { ChildProcess } from "node:child_process";
 import { AxeBuilder } from "@axe-core/playwright";
@@ -19,11 +22,15 @@ import { startApiStandIn } from "./api-stand-in.js";
 /** How many files the axe audit is cut into. */
 export const AXE_PARTS = 4;
 
+/** One address of each page of the map that is chosen. */
+const a11yPathsOf = (pages: string): readonly string[] => PAGES.filter((p) => pages === "all" || pages.split(",").includes(p.id)).map((p) => pathFor(p.id, "de"));
+
 /** Every page of the map in every live language, in the map's order. */
 export const a11yPaths = (): readonly string[] => PAGES.flatMap((p) => LIVE_LANGS.map((l) => pathFor(p.id, l)));
 
 /** Part `part` (1 … AXE_PARTS) of the pages: those at the positions p with p mod AXE_PARTS = part − 1. */
-export const axePaths = (part: number): readonly string[] => a11yPaths().filter((_, p) => p % AXE_PARTS === part - 1);
+export const axePaths = (part: number, chosen: string | undefined = process.env["WEB_AUDIT_PAGES"]): readonly string[] =>
+  chosen === undefined ? a11yPaths().filter((_, p) => p % AXE_PARTS === part - 1) : part === 1 ? a11yPathsOf(chosen) : [];
 
 /** The axe audit of one part, on its own shell at `port`. */
 export function axeSuite(part: number, port: number): void {
@@ -77,7 +84,8 @@ export function axeSuite(part: number, port: number): void {
     }
     it("audited every page of its part in both schemes — not nothing", () => {
       expect(audited).toHaveLength(paths.length * 2);
-      expect(audited.length).toBeGreaterThanOrEqual(8);
+      // a release's choice may hold no page of the map (a station's page alone)
+      if (process.env["WEB_AUDIT_PAGES"] === undefined) expect(audited.length).toBeGreaterThanOrEqual(8);
     });
   });
 }

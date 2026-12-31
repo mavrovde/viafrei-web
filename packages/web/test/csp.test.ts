@@ -66,7 +66,7 @@ describe("contentSecurityPolicy (src/security/csp.ts)", () => {
     expect(csp).toContain("frame-ancestors 'none'");
   });
 
-  // The DAST scan reads these from the running container once per release (pre-release.yml); a pull request reads them here.
+  // The DAST scan reads these from the running container once a night (pages-nightly.yml); a pull request reads them here.
   it("every policy the site can send refuses framing, a foreign base and every source it does not name", () => {
     const policies: Record<string, string> = { redirect: CSP_NO_SCRIPT };
     for (const tag of [undefined, "G-0"]) {

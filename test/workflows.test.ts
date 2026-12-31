@@ -170,9 +170,12 @@ const condOf = (t: string, id: string): string => jobIf(job(t, id)).replace(/^"(
 /** The one step that installs the browser, for every job that opens a page. */
 const CHROMIUM = ".github/actions/chromium/action.yml";
 
+/** The workflows of the night: every page and every mutant (scripts/night.sh, docs/nights.md). */
+const NIGHTS = files.filter((f) => f.endsWith("-nightly.yml"));
+
 describe("the workflows", () => {
-  it("are the six this repository runs", () => {
-    expect(files).toEqual(["ci.yml", "mutation.yml", "pre-release.yml", "release-please.yml", "release.yml", "security.yml"]);
+  it("are the eight this repository runs", () => {
+    expect(files).toEqual(["ci.yml", "mutation-nightly.yml", "pages-nightly.yml", "pictures.yml", "pre-release.yml", "release-please.yml", "release.yml", "security.yml"]);
   });
 
   it("pin every action by a full commit sha, with its version beside it, and the sha the siblings pin", () => {
@@ -329,9 +332,9 @@ describe("the workflows", () => {
     for (const image of ["VF_DATABASE_IMAGE", "VF_API_IMAGE"]) expect(read("docker-compose.yml")).toMatch(new RegExp(` {4}platform: linux/amd64[^\\n]*\\n {4}image: \\$\\{${image}:`, "u"));
   });
 
-  it("save CI minutes: no schedule but the night of the mutants, prose skips every job but one, main runs a release's merge only", () => {
+  it("save CI minutes: no schedule but the nights, prose skips every job but one, main runs a release's merge only", () => {
     for (const f of files) {
-      if (f !== "mutation.yml") expect(text(f), `${f} has a schedule`).not.toMatch(/^\s+schedule:/mu);
+      if (!NIGHTS.includes(f)) expect(text(f), `${f} has a schedule`).not.toMatch(/^\s+schedule:/mu);
       expect(text(f), `${f} runs on a push to any branch`).not.toMatch(/^ {2}push:\n(?! {4}(branches: \[main\]|tags:))/mu);
     }
     for (const f of ["ci.yml", "security.yml"]) {
@@ -388,7 +391,8 @@ describe("the workflows", () => {
   it("give every job a name of its own: a required check two jobs report under one name is either of them", () => {
     const names = files.flatMap((f) => [...text(f).matchAll(/^ {4}name: (.+)$/gmu)].map((m) => (m[1] ?? "").trim()));
     expect(names.length).toBeGreaterThan(20);
-    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+    // the nights share two names, which night.sh goes by, and are no check of a pull request
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual(["What this night runs", "Report the night"].slice(0, 2 * (NIGHTS.length - 1)));
   });
 
   it("judge a pull request by the base's copy of the rules, and fail when it cannot be read", () => {
@@ -456,38 +460,99 @@ describe("the workflows", () => {
     expect(pre).not.toContain("docker/login-action@");
   });
 
-  it("run the browser suite, the budgets, the visual gate, the DAST scan and the mutants in pre-release.yml, and nowhere else", () => {
-    const pre = text("pre-release.yml");
-    for (const s of ["npm run web:e2e", "uses: ./.github/actions/chromium", "npm run web:build", "npm run web:budget", "npm run web:lighthouse", "npm run web:latency", "npm run web:visual", "scripts/zap-scan.sh", "scripts/web-i18n-mutation.sh"]) {
-      expect(pre.includes(s) || pre.includes(s.replace("npm run ", "\" npm run ")), s).toBe(true);
-      for (const f of files.filter((x) => x !== "pre-release.yml")) expect(text(f), `${f} runs ${s}`).not.toContain(s);
+  it("run what is heavy at night alone: every page and picture, the budgets, Lighthouse, the scan, every mutant", () => {
+    expect(NIGHTS).toEqual(["mutation-nightly.yml", "pages-nightly.yml"]);
+    const heavy = ["npm run web:budget", "npm run web:lighthouse", "npm run web:latency", "scripts/zap-scan.sh", "scripts/web-i18n-mutation.sh", "npm run --silent mutation", 'npm run web:e2e -- --shard=', 'npm run web:visual -- --shard=']
+    for (const run of heavy) {
+      expect(NIGHTS.filter((f) => text(f).includes(run)), run).toHaveLength(1);
+      for (const f of files.filter((x) => !NIGHTS.includes(x))) expect(text(f), `${f} runs ${run}`).not.toContain(run);
     }
-    expect(pre).toMatch(/\non:\n {2}workflow_dispatch:\n {2}pull_request:\n {4}paths: \[\.github\/workflows\/pre-release\.yml\]\n\n/u);
-    expect(pre, "a red step must be red").not.toContain("continue-on-error");
-    // the browser suite in nine disjoint file shards cut by measured time (packages/web/e2e/shard-plan.ts), all reported
-    const e2e = job(pre, "web-e2e");
+    for (const f of NIGHTS) {
+      const t = text(f);
+      // on main by schedule and by hand, on nothing else, and at one hour of Berlin in winter and in summer
+      const [, winter, summer] = /\non:\n {2}schedule:\n {4}- cron: "7 (\d) \* 1-3,11,12 \*"[^\n]*\n {4}- cron: "7 (\d) \* 4-10 \*"[^\n]*\n {2}workflow_dispatch:\n {4}inputs:\n {6}repeat:\n/u.exec(t.replaceAll('"27 ', '"7 ')) ?? [];
+      expect(Number(winter) - Number(summer), `${f}: the two crons`).toBe(1);
+      expect(t, "a red step must be red").not.toContain("continue-on-error");
+      expect(t, "a night is never cut by the next").toContain(`concurrency:\n  group: ${f.replace(".yml", "")}\n  cancel-in-progress: false\n`);
+      // the parts the plan is asked for are the jobs, by the last word of their names, and the report reads each
+      const parts = /run: scripts\/night\.sh plan ([a-z ]+) \|/u.exec(t)?.[1]?.split(" ") ?? [];
+      expect(parts.length, f).toBeGreaterThan(1);
+      for (const p of parts) {
+        const j = job(t, p);
+        expect(j, `${f} ${p}`).toMatch(new RegExp(`^ {4}name: "[^\\n]+: ${p}"\\n {4}needs: question\\n {4}if: contains\\(needs\\.question\\.outputs\\.parts, '"${p}"'\\)\\n`, "u"));
+        expect(job(t, "report"), `${f}: the report reads ${p}`).toContain(` ${p}=\${{ needs.${p}.result }}`);
+        expect(j, `${f} ${p}: one red shard hides no other`).not.toMatch(/matrix:/u.test(j) ? /fail-fast: true/u : /fail-fast/u);
+      }
+      expect(job(t, "report")).toContain(`    needs: [question, ${parts.join(", ")}]\n    if: \${{ always() && github.ref == 'refs/heads/main' }}\n`);
+      expect(new Set([...t.matchAll(/secrets\.(\w+)/gu)].map((m) => m[1]))).toEqual(new Set(["GITHUB_TOKEN"]));
+      expect(t.split("issues: write").length - 1, `${f}: the report alone writes issues`).toBe(1);
+      // a step that only fetches is named so: its failure is a broken machine, not a finding (night.sh)
+      for (const m of t.matchAll(/^ {6}- (?:uses: \.\/|run: )(.*)$/gmu)) expect(m[0], `${f}: a step without a name`).toBe("");
+    }
+    // the account's machines at once: the shards of both nights, for the two may meet when GitHub starts one late
+    const machines = (t: string): number => [...t.matchAll(/^ {8}shard: \[([\d, ]+)\]$/gmu)].reduce((n, m) => n + (m[1]?.split(",").length ?? 0), 0) + [...t.matchAll(/^ {4}name: "[^"$]+: [a-z]+"$/gmu)].length;
+    expect(NIGHTS.map((f) => machines(text(f)))).toEqual([9, 14]);
+  });
+
+  it("run every browser file in nine shards of a night, and every picture in two", () => {
+    const night = text("pages-nightly.yml");
+    const e2e = job(night, "browser");
     expect(e2e).toContain("    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9]\n");
     expect(e2e).toContain('          SHARD: ${{ matrix.shard }}\n        run: npm run web:e2e -- --shard="$SHARD/9"\n');
     expect(read("packages/web/test/shard-plan.test.ts")).toContain("\nconst SHARDS = 9;\n");
-    const visual = job(pre, "web-visual");
-    expect(visual).toContain("    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2]\n");
-    expect(visual).toContain('        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual -- --shard="$SHARD/2"\n');
-    expect(visual, "the baselines are in this checkout").not.toContain("sparse-checkout");
-    // the shots that failed are uploaded as this run took them, and the bootstrap runs only without any baseline
-    expect(visual).toContain("        if: failure() && steps.visual.outcome == 'failure'\n        uses: actions/upload-artifact@");
-    expect(visual.split("&& hashFiles('packages/web/e2e/__screenshots__/linux/**') == ''\n").length - 1).toBe(2);
-    expect(visual.split("\n        if:").length - 1, "no other step is conditional").toBe(3);
-    for (const [id, steps] of [["web-e2e", ["npm run web:e2e"]], ["web-weight", ["npm run web:budget", "npm run web:latency"]], ["web-lighthouse", ["npm run web:lighthouse"]], ["web-visual", ["npm run web:visual -- --shard"]]] as const) {
-      const w = job(pre, id);
+    const mutants = job(text("mutation-nightly.yml"), "mutants");
+    expect(mutants).toContain("        shard: [1, 2, 3, 4, 5, 6, 7, 8]\n");
+    expect(mutants).toContain('run: npm run --silent mutation -- "--shard=$SHARD/8" | tee -a "$GITHUB_STEP_SUMMARY"\n        shell: bash ');
+    expect(job(night, "pictures")).toContain('        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual -- --shard="$SHARD/2"\n');
+    expect(night, "a whole night is never a choice").not.toMatch(/WEB_AUDIT_PAGES|--small|--pages/u);
+  });
+
+  it("run the pages a change touches before a release, chosen by one job, and pictures of them", () => {
+    const pre = text("pre-release.yml");
+    expect(pre).toMatch(/\non:\n {2}workflow_dispatch:\n {2}pull_request:\n {4}paths: \[\.github\/workflows\/pre-release\.yml\]\n\n/u);
+    expect(pre, "a red step must be red").not.toContain("continue-on-error");
+    const choice = job(pre, "pages");
+    expect(choice, "the last release's tag is in the checkout").toContain("          fetch-depth: 0 ");
+    expect(choice).toContain("        id: choice\n        run: node scripts/changed-pages.ts\n");
+    for (const o of ["suite", "pages", "pictures"]) {
+      expect(choice).toContain(`      ${o}: \${{ steps.choice.outputs.${o} }}\n`);
+      expect(pre.split(`needs.pages.outputs.${o}`).length - 1, o).toBe(1);
+    }
+    const e2e = job(pre, "web-e2e");
+    expect(e2e).toContain("      fail-fast: false\n      matrix:\n        part: ${{ fromJSON(needs.pages.outputs.suite) }}\n");
+    expect(e2e).toContain("          WEB_AUDIT_PAGES: ${{ needs.pages.outputs.pages }}\n");
+    expect(job(pre, "web-visual")).toContain('npm run web:visual -- "${chosen[@]}" --shard="$SHARD/2"\n');
+    // the names a meant change is recorded by are the same kinds
+    const pictures = text("pictures.yml");
+    expect(pictures).toMatch(/\non:\n {2}workflow_dispatch:\n {4}inputs:\n {6}pages:\n/u);
+    expect(pictures).toContain('npm run web:visual -- --update "${chosen[@]}" --shard="$SHARD/2"\n');
+  });
+
+  it("prepare every job with a browser alike, and upload the pictures that failed as they were taken", () => {
+    for (const [f, id, steps] of [
+      ["pre-release.yml", "web-e2e", ["npm run web:e2e"]],
+      ["pre-release.yml", "web-visual", ["npm run web:visual --"]],
+      ["pictures.yml", "record", ["npm run web:visual --"]],
+      ["pages-nightly.yml", "browser", ["npm run web:e2e"]],
+      ["pages-nightly.yml", "pictures", ["npm run web:visual -- --shard"]],
+      ["pages-nightly.yml", "weight", ["npm run web:budget", "npm run web:latency"]],
+      ["pages-nightly.yml", "lighthouse", ["npm run web:lighthouse"]],
+    ] as const) {
+      const w = job(text(f), id);
       let at = -1;
       for (const st of ["npm ci --ignore-scripts", "npm run pinned", "uses: ./.github/actions/chromium", "npm run web:build", ...steps]) {
         const i = w.indexOf(st);
-        expect(i, `${id} runs ${st} after the step before`).toBeGreaterThan(at);
+        expect(i, `${f} ${id} runs ${st} after the step before`).toBeGreaterThan(at);
         at = i;
       }
-      expect(w, `${id}: no cache of its own, the browser by the shared step alone`).not.toMatch(/actions\/cache|web:browsers/u);
-      if (id !== "web-visual") expect(w, `${id}: no step is conditional`).not.toMatch(/\n {8}if:/u);
-      expect(w, id).not.toMatch(/cache: npm/u);
+      expect(w, `${f} ${id}: no cache of its own, the browser by the shared step alone`).not.toMatch(/actions\/cache|web:browsers|cache: npm/u);
+      const compares = w.includes("id: visual\n");
+      expect(w.split("\n        if:").length - 1, `${f} ${id}: conditional steps`).toBe(compares ? 1 : 0);
+      if (compares) {
+        expect(w, "the baselines are in this checkout").not.toContain("sparse-checkout");
+        expect(w).toContain("        if: failure() && steps.visual.outcome == 'failure'\n        uses: actions/upload-artifact@");
+        expect(w).toContain('VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual"');
+      }
     }
   });
 
@@ -513,18 +578,18 @@ describe("the workflows", () => {
       expect(pre, from).toContain(from);
       return fanInFaults(pre.replace(from, to)).join("; ");
     };
-    expect(plant("web-visual, zap, mutants]", "web-visual, mutants]")).toContain("does not need zap");
-    expect(plant("mutants]\n    if: always()\n", "mutants]\n    if: ${{ !cancelled() }}\n")).toContain("does not run on every end");
-    expect(plant("LIGHTHOUSE VISUAL DAST MUTANTS; do", "LIGHTHOUSE VISUAL MUTANTS; do")).toContain("passes with DAST skipped");
+    expect(plant("[pages, web-e2e, web-visual]", "[pages, web-visual]")).toContain("does not need web-e2e");
+    expect(plant("web-visual]\n    if: always()\n", "web-visual]\n    if: ${{ !cancelled() }}\n")).toContain("does not run on every end");
+    expect(plant("CHOICE BROWSER_SUITE VISUAL; do", "CHOICE BROWSER_SUITE; do")).toContain("passes with VISUAL skipped");
     expect(plant("== success ]] ||", "!= failure ]] ||")).toContain("passes with BROWSER_SUITE skipped");
-    expect(plant("DAST: ${{ needs.zap.result }}", "DAST: ${{ needs.mutants.result }}")).toContain("does not read zap");
+    expect(plant("VISUAL: ${{ needs.web-visual.result }}", "VISUAL: ${{ needs.web-e2e.result }}")).toContain("does not read web-visual");
   });
 
-  it("publish only what the gate let through: CI, Security and the pre-release run of exactly the tag's tree", () => {
+  it("publish only what the gate let through: CI, Security and the pre-release run of exactly the tag's tree and the nights", () => {
     const r = text("release.yml");
     const gate = job(r, "gate");
-    for (const s of ['bash scripts/ci-gate.sh "$SHA"', 'run: scripts/pre-release-passed.sh "$SHA"']) expect(gate).toContain(s);
-    expect(gate.split("        if: steps.tag.outputs.publish == 'true'\n").length - 1, "the setup and the two checks").toBe(3);
+    for (const s of ['bash scripts/ci-gate.sh "$SHA"', 'run: scripts/pre-release-passed.sh "$SHA"', "run: scripts/night.sh clear"]) expect(gate).toContain(s);
+    expect(gate.split("        if: steps.tag.outputs.publish == 'true'\n").length - 1, "the setup and the three checks").toBe(4);
     for (const [result, publish, want] of [["success", "true", true], ["failure", "true", false], ["skipped", "", false], ["cancelled", "true", false], ["success", "false", false], ["success", "", false]] as const) {
       expect(Boolean(evalExpr(condOf(r, "publish"), { "needs.gate.result": result, "needs.gate.outputs.publish": publish })), `gate ${result}, publish='${publish}'`).toBe(want);
     }
@@ -539,14 +604,15 @@ describe("the workflows", () => {
     expect(runStep(on, { TAG: "v1.2.3", GITHUB_REF: "refs/tags/v1.2.3" }).status).toBe(0);
     // and before the tag is made, so a release without its run spends no version
     const tag = job(text("release-please.yml"), "tag");
-    const at = ["bash scripts/ci-gate.sh", 'scripts/pre-release-passed.sh "$SHA"', "- name: Create the annotated tag"].map((s) => tag.indexOf(s));
+    const at = ["bash scripts/ci-gate.sh", 'scripts/pre-release-passed.sh "$SHA"', "run: scripts/night.sh clear", "- name: Create the annotated tag"].map((s) => tag.indexOf(s));
     expect(at[0]).toBeGreaterThan(0);
     expect(at[1]).toBeGreaterThan(at[0] ?? 0);
     expect(at[2]).toBeGreaterThan(at[1] ?? 0);
+    expect(at[3]).toBeGreaterThan(at[2] ?? 0);
   });
 
   // viafrei-web#51 (the owner's decision 18 in #55): every test pipeline here stays at or under 30 minutes.
-  it("cap every job of every workflow at 30 minutes, those of the release, the pre-release and the mutants at 15", () => {
+  it("cap every job of every workflow at 30 minutes, those of the release, the pre-release, the pictures and the nights at 15", () => {
     let n = 0;
     for (const f of files) {
       const t = text(f);
@@ -558,7 +624,7 @@ describe("the workflows", () => {
         const m = /^ {4}timeout-minutes: (\d+)$/mu.exec(j);
         expect(m, `${f} ${id} has timeout-minutes`).not.toBeNull();
         // the release's jobs at the owner's 15 minutes per job (release run 47804545479: a 25-minute shard)
-        expect(Number(m?.[1]), `${f} ${id}`).toBeLessThanOrEqual(f.endsWith("release.yml") || f === "mutation.yml" ? 15 : 30);
+        expect(Number(m?.[1]), `${f} ${id}`).toBeLessThanOrEqual(f.endsWith("release.yml") || f === "pictures.yml" || NIGHTS.includes(f) ? 15 : 30);
         n++;
       }
     }
@@ -624,7 +690,7 @@ function fanInFaults(pre: string): string[] {
   const out: string[] = [];
   const fan = job(pre, "pre-release");
   const ids = [...(pre.split("\njobs:\n")[1] ?? "").matchAll(/^ {2}([a-z0-9-]+):\n/gmu)].map((m) => m[1] ?? "").filter((id) => id !== "pre-release");
-  if (ids.length !== 6) out.push(`${String(ids.length)} jobs read, not six`);
+  if (ids.length !== 3) out.push(`${String(ids.length)} jobs read, not three`);
   const needs = (/^ {4}needs: \[(.+)\]$/mu.exec(fan)?.[1] ?? "").split(", ");
   for (const id of ids) {
     if (!needs.includes(id)) out.push(`the fan-in does not need ${id}`);
